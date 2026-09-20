@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="topBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0078D7" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#4CA1E7" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="dataGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0078D7" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#4CA1E7" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+      <feOffset dx="0" dy="2" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.12"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <rect x="40" y="40" width="10" height="40" fill="#0078D7"/>
+  <text x="70" y="70" font-family="Microsoft YaHei" font-size="36" font-weight="bold" fill="#002E5D">本体驱动 + 赋能服务闭环</text>
+  <line x1="40" y1="100" x2="1240" y2="100" stroke="#E0E0E0" stroke-width="1"/>
+
+  <!-- 核心理念 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="115" width="1160" height="55" rx="10" fill="#F0F7FF" stroke="#0078D7" stroke-width="1"/>
+  </g>
+  <text x="85" y="140" font-family="Microsoft YaHei" font-size="14" fill="#333333">核心理念：以本体集为语义整合核心，数据中台作为AI产品的</text>
+  <text x="520" y="140" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0078D7">"指标服务提供商"</text>
+  <text x="680" y="140" font-family="Microsoft YaHei" font-size="14" fill="#333333">，构建</text>
+  <text x="730" y="140" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0078D7">"需求→赋能→反馈→优化"</text>
+  <text x="950" y="140" font-family="Microsoft YaHei" font-size="14" fill="#333333">轻量闭环</text>
+  <text x="85" y="160" font-family="Microsoft YaHei" font-size="13" fill="#666666">打通结构化/非结构化数据、指标/标签的关联，满足AI/图谱的机器可读、语义明确、关联完整需求</text>
+
+  <!-- 双向赋能架构图 -->
+  <!-- DATA侧 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="190" width="280" height="120" rx="10" fill="#0078D7"/>
+  </g>
+  <text x="200" y="225" font-family="Microsoft YaHei" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">数据治理 (DATA侧)</text>
+  <text x="200" y="250" font-family="Microsoft YaHei" font-size="13" fill="#A0C4E3" text-anchor="middle">本体集构建与维护</text>
+  <text x="200" y="270" font-family="Microsoft YaHei" font-size="13" fill="#A0C4E3" text-anchor="middle">指标标准管理</text>
+  <text x="200" y="290" font-family="Microsoft YaHei" font-size="13" fill="#A0C4E3" text-anchor="middle">赋能服务运营</text>
+
+  <!-- Arrow 1: DATA → AI -->
+  <polygon points="350,230 420,250 350,270" fill="#4CA1E7"/>
+  <text x="385" y="215" font-family="Microsoft YaHei" font-size="12" fill="#0078D7" text-anchor="middle">赋能</text>
+
+  <!-- AI侧 -->
+  <g filter="url(#cardShadow)">
+    <rect x="430" y="190" width="280" height="120" rx="10" fill="#4CA1E7"/>
+  </g>
+  <text x="570" y="225" font-family="Microsoft YaHei" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">AI产品部门 (AI侧)</text>
+  <text x="570" y="250" font-family="Microsoft YaHei" font-size="13" fill="#FFFFFF" text-anchor="middle">场景需求提出</text>
+  <text x="570" y="270" font-family="Microsoft YaHei" font-size="13" fill="#FFFFFF" text-anchor="middle">数据订阅使用</text>
+  <text x="570" y="290" font-family="Microsoft YaHei" font-size="13" fill="#FFFFFF" text-anchor="middle">使用效果反馈</text>
+
+  <!-- Arrow 2: AI → DATA -->
+  <polygon points="720,230 790,250 720,270" fill="#0078D7"/>
+  <text x="755" y="215" font-family="Microsoft YaHei" font-size="12" fill="#4CA1E7" text-anchor="middle">反哺</text>
+
+  <!-- 数据治理优化 -->
+  <g filter="url(#cardShadow)">
+    <rect x="800" y="190" width="420" height="120" rx="10" fill="#002E5D"/>
+  </g>
+  <text x="1010" y="225" font-family="Microsoft YaHei" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">数据治理优化</text>
+  <text x="1010" y="250" font-family="Microsoft YaHei" font-size="13" fill="#A0C4E3" text-anchor="middle">使用反馈 → 指标优化 → 本体迭代</text>
+  <text x="1010" y="270" font-family="Microsoft YaHei" font-size="13" fill="#A0C4E3" text-anchor="middle">推荐准确率持续提升</text>
+  <text x="1010" y="290" font-family="Microsoft YaHei" font-size="13" fill="#A0C4E3" text-anchor="middle">数据资产价值释放</text>
+
+  <!-- Arrow 3: 优化 → DATA -->
+  <polygon points="800,250 780,250 790,240" fill="#002E5D" fill-opacity="0.3"/>
+
+  <!-- 赋能内容标签 -->
+  <rect x="350" y="320" width="70" height="25" rx="12" fill="#0078D7" fill-opacity="0.1"/>
+  <text x="385" y="337" font-family="Microsoft YaHei" font-size="11" fill="#0078D7" text-anchor="middle">本体化资产</text>
+
+  <rect x="720" y="320" width="70" height="25" rx="12" fill="#4CA1E7" fill-opacity="0.1"/>
+  <text x="755" y="337" font-family="Microsoft YaHei" font-size="11" fill="#4CA1E7" text-anchor="middle">场景化推荐</text>
+
+  <!-- 八大建设内容 -->
+  <text x="60" y="375" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#0078D7">▎八大核心建设内容</text>
+
+  <!-- P0级 -->
+  <text x="60" y="400" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#E60012">P0级（必须完成）</text>
+
+  <!-- P0 Cards Row 1 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="415" width="280" height="80" rx="10" fill="#FFFFFF" stroke="#E60012" stroke-width="1"/>
+  </g>
+  <rect x="60" y="415" width="6" height="80" fill="#E60012"/>
+  <text x="200" y="445" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">三层本体集构建</text>
+  <text x="200" y="468" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">业务+指标+场景本体</text>
+  <text x="200" y="485" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">支持动态扩展</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="355" y="415" width="280" height="80" rx="10" fill="#FFFFFF" stroke="#E60012" stroke-width="1"/>
+  </g>
+  <rect x="355" y="415" width="6" height="80" fill="#E60012"/>
+  <text x="495" y="445" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">指标标准AI适配属性</text>
+  <text x="495" y="468" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">7大类属性完善</text>
+  <text x="495" y="485" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">S/A/B/C四级分级</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="650" y="415" width="280" height="80" rx="10" fill="#FFFFFF" stroke="#E60012" stroke-width="1"/>
+  </g>
+  <rect x="650" y="415" width="6" height="80" fill="#E60012"/>
+  <text x="790" y="445" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">AI场景-指标匹配引擎</text>
+  <text x="790" y="468" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">自然语言场景描述</text>
+  <text x="790" y="485" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">智能推荐指标方案</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="945" y="415" width="280" height="80" rx="10" fill="#FFFFFF" stroke="#E60012" stroke-width="1"/>
+  </g>
+  <rect x="945" y="415" width="6" height="80" fill="#E60012"/>
+  <text x="1085" y="445" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">数据门户本体化改造</text>
+  <text x="1085" y="468" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">本体化资产展示</text>
+  <text x="1085" y="485" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">场景化推荐+订阅服务</text>
+
+  <!-- P0 Card Row 2 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="510" width="280" height="80" rx="10" fill="#FFFFFF" stroke="#E60012" stroke-width="1"/>
+  </g>
+  <rect x="60" y="510" width="6" height="80" fill="#E60012"/>
+  <text x="200" y="540" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">反馈闭环机制</text>
+  <text x="200" y="563" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">轻量闭环+运营考核</text>
+  <text x="200" y="580" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">持续优化</text>
+
+  <!-- P1级 -->
+  <text x="360" y="535" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#4CA1E7">P1级（重要提升）</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="360" y="550" width="280" height="80" rx="10" fill="#FFFFFF" stroke="#4CA1E7" stroke-width="1"/>
+  </g>
+  <rect x="360" y="550" width="6" height="80" fill="#4CA1E7"/>
+  <text x="500" y="580" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">智能治理引擎</text>
+  <text x="500" y="603" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">本体自动构建</text>
+  <text x="500" y="620" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">质量规则自动生成</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="655" y="550" width="280" height="80" rx="10" fill="#FFFFFF" stroke="#4CA1E7" stroke-width="1"/>
+  </g>
+  <rect x="655" y="550" width="6" height="80" fill="#4CA1E7"/>
+  <text x="795" y="580" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">四大赋能服务场景</text>
+  <text x="795" y="603" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">特征工程+隐性特征</text>
+  <text x="795" y="620" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">质量监控+格式适配</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="950" y="550" width="270" height="80" rx="10" fill="#FFFFFF" stroke="#4CA1E7" stroke-width="1"/>
+  </g>
+  <rect x="950" y="550" width="6" height="80" fill="#4CA1E7"/>
+  <text x="1085" y="580" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#333333" text-anchor="middle">数据质量动态监控</text>
+  <text x="1085" y="603" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">AI训练数据动态监控</text>
+  <text x="1085" y="620" font-family="Microsoft YaHei" font-size="12" fill="#666666" text-anchor="middle">异常告警</text>
+
+  <!-- Footer -->
+  <rect x="0" y="690" width="1280" height="30" fill="#F5F5F5"/>
+  <text x="1240" y="710" font-family="Arial" font-size="14" fill="#666666" text-anchor="end">11</text>
+  <text x="40" y="710" font-family="Microsoft YaHei" font-size="14" fill="#999999">CONFIDENTIAL - INTERNAL USE ONLY</text>
+
+</svg>

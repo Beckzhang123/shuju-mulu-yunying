@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="topBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0078D7" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#4CA1E7" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+      <feOffset dx="0" dy="2" result="offsetblur"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.12"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <rect x="40" y="40" width="10" height="40" fill="#0078D7"/>
+  <text x="70" y="70" font-family="Microsoft YaHei" font-size="36" font-weight="bold" fill="#002E5D">三层本体集与指标AI适配体系</text>
+  <line x1="40" y1="100" x2="1240" y2="100" stroke="#E0E0E0" stroke-width="1"/>
+
+  <!-- 左半部分：三层本体集 -->
+  <text x="60" y="130" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#0078D7">▎三层本体集结构</text>
+
+  <!-- 场景本体集 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="150" width="560" height="100" rx="10" fill="#F0F7FF" stroke="#0078D7" stroke-width="1"/>
+  </g>
+  <rect x="60" y="150" width="6" height="100" fill="#0078D7"/>
+  <text x="85" y="180" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#0078D7">场景本体集（新增）</text>
+  <text x="85" y="205" font-family="Microsoft YaHei" font-size="13" fill="#333333">核心实体：AI场景</text>
+  <text x="85" y="225" font-family="Microsoft YaHei" font-size="12" fill="#666666">场景编码、场景名称、所属业务域、核心目标、关键要素</text>
+  <text x="85" y="243" font-family="Microsoft YaHei" font-size="12" fill="#666666">关系：场景-依赖→指标；场景-关联→业务对象</text>
+
+  <!-- 指标本体集 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="260" width="560" height="100" rx="10" fill="#F0F7FF" stroke="#4CA1E7" stroke-width="1"/>
+  </g>
+  <rect x="60" y="260" width="6" height="100" fill="#4CA1E7"/>
+  <text x="85" y="290" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#4CA1E7">指标本体集（基于指标目录）</text>
+  <text x="85" y="315" font-family="Microsoft YaHei" font-size="13" fill="#333333">核心实体：指标标准、维度、标签</text>
+  <text x="85" y="335" font-family="Microsoft YaHei" font-size="12" fill="#666666">指标编码、业务定义（三段式）、计算逻辑、AI适配度分级</text>
+  <text x="85" y="353" font-family="Microsoft YaHei" font-size="12" fill="#666666">关系：指标-关联→业务对象；指标-适配→维度/标签</text>
+
+  <!-- 业务本体集 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="370" width="560" height="100" rx="10" fill="#F0F7FF" stroke="#0078D7" stroke-width="1"/>
+  </g>
+  <rect x="60" y="370" width="6" height="100" fill="#0078D7"/>
+  <text x="85" y="400" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#0078D7">业务本体集（沿用业务目录）</text>
+  <text x="85" y="425" font-family="Microsoft YaHei" font-size="13" fill="#333333">L1域 → L2主题 → L3业务对象 → L4数据实体 → L5属性</text>
+  <text x="85" y="445" font-family="Microsoft YaHei" font-size="12" fill="#666666">L4含：结构化表 + 非结构化文件（图片/文本）</text>
+  <text x="85" y="463" font-family="Microsoft YaHei" font-size="12" fill="#666666">关系：结构化表-关联→非结构化文件</text>
+
+  <!-- 本体动态迭代机制 -->
+  <g filter="url(#cardShadow)">
+    <rect x="60" y="490" width="560" height="80" rx="10" fill="#FFF9F0" stroke="#FAAD14" stroke-width="1"/>
+  </g>
+  <rect x="60" y="490" width="6" height="80" fill="#FAAD14"/>
+  <text x="85" y="515" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#FAAD14">本体动态迭代机制</text>
+  <text x="85" y="538" font-family="Microsoft YaHei" font-size="12" fill="#666666">定期触发：每月1次，基于AI产品反馈、指标优化、新场景新增</text>
+  <text x="85" y="558" font-family="Microsoft YaHei" font-size="12" fill="#666666">事件触发：新场景落地 / 指标优化≥10个 / 新增非结构化类别 / 推荐采纳率&lt;70%</text>
+
+  <!-- 右半部分：指标属性体系 -->
+  <text x="660" y="130" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#0078D7">▎指标标准7大类属性</text>
+
+  <!-- 7大类属性 -->
+  <g filter="url(#cardShadow)">
+    <rect x="660" y="150" width="560" height="55" rx="8" fill="#FFFFFF" stroke="#0078D7" stroke-width="1"/>
+  </g>
+  <rect x="660" y="150" width="6" height="55" fill="#0078D7"/>
+  <text x="685" y="172" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#333333">业务属性</text>
+  <text x="685" y="192" font-family="Microsoft YaHei" font-size="11" fill="#666666">指标编码、名称、三段式定义、计算公式+示例、场景分类/实例</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="660" y="215" width="560" height="55" rx="8" fill="#FFFFFF" stroke="#4CA1E7" stroke-width="1"/>
+  </g>
+  <rect x="660" y="215" width="6" height="55" fill="#4CA1E7"/>
+  <text x="685" y="237" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#333333">业务规则</text>
+  <text x="685" y="257" font-family="Microsoft YaHei" font-size="11" fill="#666666">统计周期、计算逻辑、取数范围</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="660" y="280" width="560" height="55" rx="8" fill="#FFFFFF" stroke="#0078D7" stroke-width="1"/>
+  </g>
+  <rect x="660" y="280" width="6" height="55" fill="#0078D7"/>
+  <text x="685" y="302" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#333333">关联关系</text>
+  <text x="685" y="322" font-family="Microsoft YaHei" font-size="11" fill="#666666">关联业务实体、维度、标签、非结构化数据</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="660" y="345" width="560" height="55" rx="8" fill="#FFFFFF" stroke="#4CA1E7" stroke-width="1"/>
+  </g>
+  <rect x="660" y="345" width="6" height="55" fill="#4CA1E7"/>
+  <text x="685" y="367" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#333333">AI适配</text>
+  <text x="685" y="387" font-family="Microsoft YaHei" font-size="11" fill="#666666">适用AI模型类型、特征重要性、数据格式</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="660" y="410" width="560" height="55" rx="8" fill="#FFFFFF" stroke="#0078D7" stroke-width="1"/>
+  </g>
+  <rect x="660" y="410" width="6" height="55" fill="#0078D7"/>
+  <text x="685" y="432" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#333333">质量规则</text>
+  <text x="685" y="452" font-family="Microsoft YaHei" font-size="11" fill="#666666">数据完整性阈值（非空率≥98%等）</text>
+
+  <g filter="url(#cardShadow)">
+    <rect x="660" y="475" width="560" height="55" rx="8" fill="#FFFFFF" stroke="#4CA1E7" stroke-width="1"/>
+  </g>
+  <rect x="660" y="475" width="6" height="55" fill="#4CA1E7"/>
+  <text x="685" y="497" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#333333">管理属性</text>
+  <text x="685" y="517" font-family="Microsoft YaHei" font-size="11" fill="#666666">指标状态、管理部门</text>
+
+  <!-- AI适配度分级 -->
+  <text x="660" y="560" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#0078D7">▎AI适配度四级分级</text>
+
+  <!-- S级 -->
+  <g filter="url(#cardShadow)">
+    <rect x="660" y="575" width="130" height="90" rx="8" fill="#F6FFF6" stroke="#52C41A" stroke-width="1"/>
+  </g>
+  <text x="725" y="600" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#52C41A" text-anchor="middle">S级</text>
+  <text x="725" y="620" font-family="Microsoft YaHei" font-size="11" fill="#666666" text-anchor="middle">优先推荐</text>
+  <text x="725" y="640" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">属性≥95%</text>
+  <text x="725" y="655" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">场景≥3个</text>
+
+  <!-- A级 -->
+  <g filter="url(#cardShadow)">
+    <rect x="800" y="575" width="130" height="90" rx="8" fill="#F0F7FF" stroke="#0078D7" stroke-width="1"/>
+  </g>
+  <text x="865" y="600" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#0078D7" text-anchor="middle">A级</text>
+  <text x="865" y="620" font-family="Microsoft YaHei" font-size="11" fill="#666666" text-anchor="middle">正常推荐</text>
+  <text x="865" y="640" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">属性≥90%</text>
+  <text x="865" y="655" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">场景≥2个</text>
+
+  <!-- B级 -->
+  <g filter="url(#cardShadow)">
+    <rect x="940" y="575" width="130" height="90" rx="8" fill="#FFF9F0" stroke="#FAAD14" stroke-width="1"/>
+  </g>
+  <text x="1005" y="600" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#FAAD14" text-anchor="middle">B级</text>
+  <text x="1005" y="620" font-family="Microsoft YaHei" font-size="11" fill="#666666" text-anchor="middle">谨慎推荐</text>
+  <text x="1005" y="640" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">属性≥85%</text>
+  <text x="1005" y="655" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">场景≥1个</text>
+
+  <!-- C级 -->
+  <g filter="url(#cardShadow)">
+    <rect x="1080" y="575" width="130" height="90" rx="8" fill="#FFF5F5" stroke="#E60012" stroke-width="1"/>
+  </g>
+  <text x="1145" y="600" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#E60012" text-anchor="middle">C级</text>
+  <text x="1145" y="620" font-family="Microsoft YaHei" font-size="11" fill="#666666" text-anchor="middle">不推荐</text>
+  <text x="1145" y="640" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">属性&lt;85%</text>
+  <text x="1145" y="655" font-family="Microsoft YaHei" font-size="10" fill="#666666" text-anchor="middle">无适配场景</text>
+
+  <!-- Footer -->
+  <rect x="0" y="690" width="1280" height="30" fill="#F5F5F5"/>
+  <text x="1240" y="710" font-family="Arial" font-size="14" fill="#666666" text-anchor="end">12</text>
+  <text x="40" y="710" font-family="Microsoft YaHei" font-size="14" fill="#999999">CONFIDENTIAL - INTERNAL USE ONLY</text>
+
+</svg>
