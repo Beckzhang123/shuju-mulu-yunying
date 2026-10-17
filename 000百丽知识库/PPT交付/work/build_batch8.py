@@ -59,6 +59,10 @@ def grad(sh, c2="E8F6E3"):
     for ch in list(ln): ln.remove(ch)
     sf = etree.SubElement(ln, qn('a:solidFill')); etree.SubElement(sf, qn('a:srgbClr'), val="CDDFC8")
     ln.set('w','9525')
+    eff = spPr.find(qn('a:effectLst'))
+    if eff is not None:
+        for el in (g, ln):
+            spPr.remove(el); eff.addprevious(el)
 
 def card(sp, add, x, y, w, h, name, bar_color="008B00"):
     c = add(MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, name); grad(c)
