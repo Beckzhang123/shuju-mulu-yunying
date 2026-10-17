@@ -53,6 +53,11 @@ def main():
             ox = min(a[1]+a[3], b[1]+b[3]) - max(a[1], b[1])
             oy = min(a[2]+a[4], b[2]+b[4]) - max(a[2], b[2])
             if ox > 2 and oy > 2:
+                # 豁免：完全包含关系（父容器承载子元素，设计内布局）
+                contains_ab = (a[1] <= b[1]+1 and a[2] <= b[2]+1 and a[1]+a[3] >= b[1]+b[3]-1 and a[2]+a[4] >= b[2]+b[4]-1)
+                contains_ba = (b[1] <= a[1]+1 and b[2] <= a[2]+1 and b[1]+b[3] >= a[1]+a[3]-1 and b[2]+b[4] >= a[2]+a[4]-1)
+                if contains_ab or contains_ba:
+                    continue
                 problems.append(f"OVERLAP {a[0]} × {b[0]}: 交叠{ox:.0f}×{oy:.0f}pt")
     real_fail = [p for p in problems if p.startswith(("OVERFLOW", "OVERLAP"))]
     if real_fail:
