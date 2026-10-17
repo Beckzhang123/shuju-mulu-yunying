@@ -103,6 +103,17 @@ scripts/wps_native_probe.py <母版.pptx> --out <母版证据.json> --masters-on
 scripts/design_plan_validator.py <页面设计合同.json> --out <合同校验.json>
 ```
 
+**Linux 环境入口（无 WPS COM 时的替代取证，2026-10-17 增）**：
+
+```text
+scripts/wps_ooxml_probe.py <源.pptx> --out <证据.json> [--render-dir <渲染目录>] [--masters] [--pages N]
+```
+
+- 通道：python-pptx + lxml 解析 OOXML 声明值；LibreOffice 7.4 无头渲染 + pdftoppm 出像素基线。
+- 覆盖：对象清单/几何/旋转/Z序、填充与渐变停靠点、描边、阴影与3D存在性、文字 runs 与 East Asian 字体、连接线端点(stCxn/endCxn)、slide→layout→master→theme 链与 clrMap。
+- **证据分级为 E2-LO**（OOXML 声明值 + LibreOffice 渲染交叉核对）：LibreOffice 对 WPS 特有效果（材质/部分渐变阴影）保真度有限，产出不得冒充或升格为 WPS 原生 E1 证据；继承未展开的占位符坐标如实保留 null，不编造。
+- 需要 WPS 原生保真（E1/E2）时，仍在 Windows+WPS 环境运行 wps_native_probe.py。
+
 效果实验：`scripts/wps_native_ablation.py --source <本次源稿> --reference-image <源p12原生渲染> --out-dir <新的输出目录>`。它仅针对已核对的p12与168–171四对象，不是任意PPT通用工具。
 
 迁移试验：`scripts/wps_transfer_example.py --template <2026基础模版.pptx> --out-dir <新的输出目录>`。它依赖基础模版第5页/版式6；业务内容是虚构测试，不代表百丽现行流程。原生图形/文本/连线可编辑，不宣称已获用户认可。完整文件关系解析留在证据索引指定的外部路径。
