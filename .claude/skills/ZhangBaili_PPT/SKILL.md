@@ -114,6 +114,17 @@ scripts/wps_ooxml_probe.py <源.pptx> --out <证据.json> [--render-dir <渲染�
 - **证据分级为 E2-LO**（OOXML 声明值 + LibreOffice 渲染交叉核对）：LibreOffice 对 WPS 特有效果（材质/部分渐变阴影）保真度有限，产出不得冒充或升格为 WPS 原生 E1 证据；继承未展开的占位符坐标如实保留 null，不编造。
 - 需要 WPS 原生保真（E1/E2）时，仍在 Windows+WPS 环境运行 wps_native_probe.py。
 
+**Linux 版保存回读与效果修复（2026-10-17 增，与 Windows 版接口对齐）**：
+
+```text
+scripts/repair_native_effects.py --source <源.pptx> --output <新稿.pptx> --spec <效果spec.json> --report <报告.json>
+scripts/ooxml_saved_readback.py --source <已保存稿.pptx> --page 3 --out-dir <检查目录> --report <报告.json> [--reference-image <参考.png>] [--semantic-link <名> ...] [--expect-effects <名> ...]
+```
+
+- `repair_native_effects.py` 本为纯 lxml/zip 实现（不调 WPS），Linux 直接可运行；已实测（v2.2.0 安全纪律保持：另存新稿、source_unchanged、未命中部件字节不变）。
+- `ooxml_saved_readback.py` 为无 COM 回读器：直接核对保存文件 OOXML 序列化结果（比 COM 运行时视图更接近"文件里写了什么"）、效果持久化检查（--expect-effects）、LibreOffice 彩色/灰度/缩略图三件套、参考图差异比例。状态 PASS_MECHANICAL_ONLY / PARTIAL_MECHANICAL_CHECK / FAIL，退出码 0/2；同样不认证审美，UNKNOWN 不并入 PASS。
+- 闭环已实测：repair（加渐变+阴影）→ readback（OOXML 持久化 true + 渲染三件套）→ 目视核对渲染与 spec 参数一致。证据分级 E2-LO。
+
 效果实验：`scripts/wps_native_ablation.py --source <本次源稿> --reference-image <源p12原生渲染> --out-dir <新的输出目录>`。它仅针对已核对的p12与168–171四对象，不是任意PPT通用工具。
 
 迁移试验：`scripts/wps_transfer_example.py --template <2026基础模版.pptx> --out-dir <新的输出目录>`。它依赖基础模版第5页/版式6；业务内容是虚构测试，不代表百丽现行流程。原生图形/文本/连线可编辑，不宣称已获用户认可。完整文件关系解析留在证据索引指定的外部路径。
