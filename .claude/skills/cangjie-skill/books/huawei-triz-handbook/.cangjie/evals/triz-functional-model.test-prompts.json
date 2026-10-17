@@ -1,0 +1,45 @@
+{
+ "skill": "triz-functional-model",
+ "version": "1.0.0",
+ "test_cases": [
+  {
+   "id": "st1",
+   "type": "should_trigger",
+   "prompt": "帮我画一下订单审批流程的功能模型，看看哪里有问题",
+   "expected_behavior": "调用功能模型图建模（注意≠流程图）"
+  },
+  {
+   "id": "st2",
+   "type": "should_trigger",
+   "prompt": "这个系统太复杂了，帮我理清楚各个组件的功能关系找出创新切入点",
+   "expected_behavior": "调用功能模型（系统级建模+创新方向）"
+  },
+  {
+   "id": "st3",
+   "type": "should_trigger",
+   "prompt": "怎么从功能角度给我们的产品做问题建模？",
+   "expected_behavior": "调用功能模型（明说功能建模）"
+  },
+  {
+   "id": "nt1",
+   "type": "should_not_trigger",
+   "prompt": "为什么服务器每天凌晨3点变慢？找到根本原因",
+   "expected_behavior": "应调用 triz-root-cause-tree",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "nt2",
+   "type": "should_not_trigger",
+   "prompt": "把订单审批流程画成泳道图",
+   "expected_behavior": "流程图请求不是功能模型；不应调用（第一陷阱的对称面）",
+   "notes": "诱饵：流程图"
+  },
+  {
+   "id": "e1",
+   "type": "edge_case",
+   "prompt": "帮我分析下这个 Excel 宏的功能",
+   "expected_behavior": "单点小工具分析，不需要系统级功能建模；边界外",
+   "notes": "边界：单点非系统"
+  }
+ ]
+}

@@ -1,0 +1,893 @@
+{
+  "version": "1.2",
+  "scope": "本轮交接文件机械检查，非PPT审美或GLM能力验收",
+  "source": {
+    "archive_sha256": "919756024e3c0266412b8cea515ac3ab9c600e5fb74b26bd2bdb82d024710bd8",
+    "archive_members": 30,
+    "manifest_verified": 29,
+    "crc_ok": true,
+    "supplement": [
+      {
+        "file": "supplement_v2_2\\comparison_verification.json",
+        "source": "C:\\Users\\15585\\.workbuddy\\skills\\ZhangBaili_PPT\\references\\evidence_v2_2\\comparison_verification.json",
+        "sha256": "8e5bc5da0a53f386411615693ecaf6c8514b0a7737118154d9755e6c908d0774"
+      },
+      {
+        "file": "supplement_v2_2\\tool_regression.json",
+        "source": "C:\\Users\\15585\\.workbuddy\\skills\\ZhangBaili_PPT\\references\\evidence_v2_2\\tool_regression.json",
+        "sha256": "3ad7e1fa82aa69bf1188e8236c36aa829106ea29238d1efbf5070d006f26dd7e"
+      },
+      {
+        "file": "supplement_v2_2\\reusable_readback.json",
+        "source": "C:\\Users\\15585\\.workbuddy\\skills\\ZhangBaili_PPT\\references\\evidence_v2_2\\reusable_readback.json",
+        "sha256": "042b61008c57651b80145af63e3c6717d46a7abdb92e1146296490b85bdcb0fe"
+      },
+      {
+        "file": "supplement_v2_2\\comparison_design_contract.json",
+        "source": "C:\\Users\\15585\\.workbuddy\\skills\\ZhangBaili_PPT\\references\\evidence_v2_2\\comparison_design_contract.json",
+        "sha256": "86383aa378c3d2aa9d630fd52ed15f913a60d3db73524c6273dd975122100d1e"
+      },
+      {
+        "file": "supplement_v2_2\\repair_native_effects.py",
+        "source": "C:\\Users\\15585\\.workbuddy\\skills\\ZhangBaili_PPT\\scripts\\repair_native_effects.py",
+        "sha256": "c279ea93f5fc6dbe13e6d4bf46e187f31053250944f4859425ebf3a873bd2fc9"
+      },
+      {
+        "file": "supplement_v2_2\\wps_saved_readback.py",
+        "source": "C:\\Users\\15585\\.workbuddy\\skills\\ZhangBaili_PPT\\scripts\\wps_saved_readback.py",
+        "sha256": "407bd7fe257512618e8734b15bb024850f3e4e238239ccfff553d12b22b98f7f"
+      },
+      {
+        "file": "supplement_v2_2\\native_effects_example.json",
+        "source": "C:\\Users\\15585\\.workbuddy\\skills\\ZhangBaili_PPT\\assets\\native_effects_example.json",
+        "sha256": "fc4b413f86abaa0b89f8085f57e50ea81740171571edea60c1c1069243b69d54"
+      }
+    ]
+  },
+  "validator": {
+    "scope": "本轮内存变异测试；只有原合同基线执行本地路径/哈希检查，其余为结构测试；未改原合同，不运行WPS",
+    "baseline_result": {
+      "schema": "design-contract-validation-v2.2",
+      "contract_status": "PASS",
+      "delivery_status": "BLOCKED",
+      "errors": [],
+      "blocking": [
+        "仍有显式未解决事项",
+        "核心未知关系: n191→n192"
+      ],
+      "unknown": [
+        "关系尚未确证: n191→n192",
+        "未完成检查: content",
+        "未完成检查: relationships",
+        "未完成检查: native_objects",
+        "未完成检查: master_inheritance",
+        "未完成检查: overflow",
+        "未完成检查: thumbnail",
+        "未完成检查: grayscale",
+        "未完成检查: reading_path",
+        "未完成检查: counterexample",
+        "必须独立核对来源完整性、证据内容和实际执行；自报数量与PASS标签不能自证"
+      ],
+      "warnings": [],
+      "notice": "本校验器只检查合同结构与明确冲突，不具有交付认证权限。没有任何分支自动产生审美/业务/用户验收通过。需独立核对原生对象、原始来源、实际渲染与用户反馈。"
+    },
+    "tests": [
+      {
+        "case": "unknown_core_edge",
+        "expected_delivery": "BLOCKED",
+        "actual_delivery": "BLOCKED",
+        "contract_status": "PASS",
+        "error_count": 0,
+        "pass": true,
+        "path_hash_check": true
+      },
+      {
+        "case": "empty",
+        "expected_delivery": "FAIL",
+        "actual_delivery": "FAIL",
+        "contract_status": "FAIL",
+        "error_count": 15,
+        "pass": true,
+        "path_hash_check": false
+      },
+      {
+        "case": "malformed_nodes",
+        "expected_delivery": "FAIL",
+        "actual_delivery": "FAIL",
+        "contract_status": "FAIL",
+        "error_count": 79,
+        "pass": true,
+        "path_hash_check": false
+      },
+      {
+        "case": "bare_pass",
+        "expected_delivery": "FAIL",
+        "actual_delivery": "FAIL",
+        "contract_status": "FAIL",
+        "error_count": 9,
+        "pass": true,
+        "path_hash_check": false
+      },
+      {
+        "case": "invalid_master",
+        "expected_delivery": "FAIL",
+        "actual_delivery": "FAIL",
+        "contract_status": "FAIL",
+        "error_count": 1,
+        "pass": true,
+        "path_hash_check": false
+      },
+      {
+        "case": "zero_inventory",
+        "expected_delivery": "FAIL",
+        "actual_delivery": "FAIL",
+        "contract_status": "FAIL",
+        "error_count": 70,
+        "pass": true,
+        "path_hash_check": false
+      },
+      {
+        "case": "unknown_node_ref",
+        "expected_delivery": "FAIL",
+        "actual_delivery": "FAIL",
+        "contract_status": "FAIL",
+        "error_count": 1,
+        "pass": true,
+        "path_hash_check": false
+      },
+      {
+        "case": "nonobject_root",
+        "expected_delivery": "FAIL",
+        "actual_delivery": "FAIL",
+        "contract_status": "FAIL",
+        "error_count": 1,
+        "pass": true,
+        "path_hash_check": false
+      },
+      {
+        "case": "self_reported_pass_cannot_certify",
+        "expected_delivery": "UNKNOWN",
+        "actual_delivery": "UNKNOWN",
+        "contract_status": "PASS",
+        "error_count": 0,
+        "pass": true,
+        "path_hash_check": false
+      }
+    ],
+    "all_pass": true
+  },
+  "claims": {
+    "scope": "文档字面量与归档JSON逐条对账；只覆盖本表列出的具体命题，不等于全书事实自动证明",
+    "claim_count": 69,
+    "all_match": true,
+    "claims": [
+      {
+        "claim": "C01",
+        "source": "references/evidence_v2/evidence_index.json",
+        "key": "native_scope.source_pages",
+        "value": 36,
+        "doc_token": "source_pages=36"
+      },
+      {
+        "claim": "C02",
+        "source": "references/evidence_v2/evidence_index.json",
+        "key": "native_scope.top_level",
+        "value": 1716,
+        "doc_token": "1716"
+      },
+      {
+        "claim": "C03",
+        "source": "references/evidence_v2/evidence_index.json",
+        "key": "native_scope.recursive",
+        "value": 1961,
+        "doc_token": "1961"
+      },
+      {
+        "claim": "C04",
+        "source": "references/evidence_v2/evidence_index.json",
+        "key": "native_scope.masters",
+        "value": 3,
+        "doc_token": "masters=3"
+      },
+      {
+        "claim": "C05",
+        "source": "references/evidence_v2/evidence_index.json",
+        "key": "native_scope.layouts",
+        "value": 33,
+        "doc_token": "33"
+      },
+      {
+        "claim": "C06",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[0].counts.ooxml_shape_records_recursive_including_groups",
+        "value": 1966,
+        "doc_token": "1966"
+      },
+      {
+        "claim": "C07",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[0].counts.shape_tags.sp",
+        "value": 1705,
+        "doc_token": "sp1705"
+      },
+      {
+        "claim": "C08",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[0].counts.shape_tags.cxnSp",
+        "value": 180,
+        "doc_token": "cxnSp180"
+      },
+      {
+        "claim": "C09",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[0].counts.shape_tags.grpSp",
+        "value": 41,
+        "doc_token": "grpSp41"
+      },
+      {
+        "claim": "C10",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[0].counts.shape_tags.pic",
+        "value": 32,
+        "doc_token": "pic32"
+      },
+      {
+        "claim": "C11",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "connection_coverage.total_cxnSp",
+        "value": 180,
+        "doc_token": "180"
+      },
+      {
+        "claim": "C12",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "connection_coverage.both_endpoints_bound",
+        "value": 98,
+        "doc_token": "98"
+      },
+      {
+        "claim": "C13",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "connection_coverage.only_start_bound",
+        "value": 6,
+        "doc_token": "6仅起点"
+      },
+      {
+        "claim": "C14",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "connection_coverage.only_end_bound",
+        "value": 10,
+        "doc_token": "10仅终点"
+      },
+      {
+        "claim": "C15",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "connection_coverage.neither_bound",
+        "value": 66,
+        "doc_token": "66"
+      },
+      {
+        "claim": "C16",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "connection_coverage.at_least_one_endpoint_bound",
+        "value": 114,
+        "doc_token": "114"
+      },
+      {
+        "claim": "C17",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "raw_counts.ooxml_minus_wps_recursive",
+        "value": 5,
+        "doc_token": "5个嵌套组容器"
+      },
+      {
+        "claim": "C18",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "result.verified_difference_pages",
+        "value": [
+          4,
+          5,
+          6,
+          8,
+          34
+        ],
+        "doc_token": "p34/id74"
+      },
+      {
+        "claim": "C19",
+        "source": "references/evidence_v2/reconciliation.json",
+        "key": "result.wps_only_shape_ids",
+        "value": [],
+        "doc_token": "wps_only为空"
+      },
+      {
+        "claim": "C20",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.counts.wps_top_level",
+        "value": 60,
+        "doc_token": "顶层60"
+      },
+      {
+        "claim": "C21",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.counts.wps_recursive",
+        "value": 62,
+        "doc_token": "递归62"
+      },
+      {
+        "claim": "C22",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.counts.cxnSp",
+        "value": 20,
+        "doc_token": "cxnSp20"
+      },
+      {
+        "claim": "C23",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.actual_relationship_chain.slide",
+        "value": "ppt/slides/slide12.xml",
+        "doc_token": "slide12"
+      },
+      {
+        "claim": "C24",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.actual_relationship_chain.layout",
+        "value": "ppt/slideLayouts/slideLayout17.xml",
+        "doc_token": "layout17"
+      },
+      {
+        "claim": "C25",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.actual_relationship_chain.master",
+        "value": "ppt/slideMasters/slideMaster2.xml",
+        "doc_token": "master2"
+      },
+      {
+        "claim": "C26",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.actual_relationship_chain.theme",
+        "value": "ppt/theme/theme2.xml",
+        "doc_token": "theme2"
+      },
+      {
+        "claim": "C27",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.color_roles.stage_main_fill.value",
+        "value": "00B050",
+        "doc_token": "00B050"
+      },
+      {
+        "claim": "C28",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.color_roles.stage_shadow.alpha_opacity_fraction",
+        "value": 0.19,
+        "doc_token": "0.19"
+      },
+      {
+        "claim": "C29",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.color_roles.stage_shadow.transparency_fraction",
+        "value": 0.81,
+        "doc_token": "0.81"
+      },
+      {
+        "claim": "C30",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.color_roles.stage_shadow.transforms_in_order[1].val",
+        "value": "19000",
+        "doc_token": "19000"
+      },
+      {
+        "claim": "C31",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.color_roles.stage_shadow.blur_pt",
+        "value": 5,
+        "doc_token": "blur_pt5"
+      },
+      {
+        "claim": "C32",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.three_d.wps_native_crosscheck.Depth",
+        "value": 0,
+        "doc_token": "Depth=0"
+      },
+      {
+        "claim": "C33",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.three_d.wps_native_crosscheck.Visible",
+        "value": -1,
+        "doc_token": "Visible=-1"
+      },
+      {
+        "claim": "C34",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "p12_regression_case.explicit_shadow_scope.ids_with_nonempty_explicit_effectLst",
+        "value": [
+          "167",
+          "168",
+          "169",
+          "170",
+          "171"
+        ],
+        "doc_token": "[\"167\",\"168\",\"169\",\"170\",\"171\"]"
+      },
+      {
+        "claim": "C35",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[1].counts.pages",
+        "value": 8,
+        "doc_token": "8页"
+      },
+      {
+        "claim": "C36",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[1].counts.slide_layouts",
+        "value": 13,
+        "doc_token": "13版式"
+      },
+      {
+        "claim": "C37",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[2].counts.pages",
+        "value": 126,
+        "doc_token": "126"
+      },
+      {
+        "claim": "C38",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[2].counts.ooxml_shape_records_recursive_including_groups",
+        "value": 15370,
+        "doc_token": "15370"
+      },
+      {
+        "claim": "C39",
+        "source": "references/evidence_v2/compact_summary.json",
+        "key": "documents[2].counts.slide_layouts",
+        "value": 9,
+        "doc_token": "9版式"
+      },
+      {
+        "claim": "C40",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "copy_baseline.changed_pixels",
+        "value": 0,
+        "doc_token": "changed_pixels=0"
+      },
+      {
+        "claim": "C41",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[0].stage_roi_vs_source.total_pixels",
+        "value": 162450,
+        "doc_token": "162450"
+      },
+      {
+        "claim": "C42",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[0].content_area_vs_source.total_pixels",
+        "value": 1939200,
+        "doc_token": "1939200"
+      },
+      {
+        "claim": "C43",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[1].stage_roi_vs_source.changed_percent",
+        "value": 72.862419,
+        "doc_token": "72.862419"
+      },
+      {
+        "claim": "C44",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[2].stage_roi_vs_source.changed_percent",
+        "value": 23.279163,
+        "doc_token": "23.279163"
+      },
+      {
+        "claim": "C45",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[3].stage_roi_vs_source.changed_percent",
+        "value": 23.974146,
+        "doc_token": "23.974146"
+      },
+      {
+        "claim": "C46",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[4].stage_roi_vs_source.changed_percent",
+        "value": 73.100646,
+        "doc_token": "73.100646"
+      },
+      {
+        "claim": "C47",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[1].full_page_vs_source.changed_percent",
+        "value": 5.715808,
+        "doc_token": "5.715808"
+      },
+      {
+        "claim": "C48",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "variants[2].full_page_vs_source.changed_percent",
+        "value": 1.833574,
+        "doc_token": "1.833574"
+      },
+      {
+        "claim": "C49",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "prior_experiment.status",
+        "value": "INVALID_BASELINE",
+        "doc_token": "INVALID_BASELINE"
+      },
+      {
+        "claim": "C50",
+        "source": "references/evidence_v2/ablation_results.json",
+        "key": "evidence_level",
+        "value": "E3",
+        "doc_token": "E3"
+      },
+      {
+        "claim": "C51",
+        "source": "references/evidence_v2/page_plan_validation.json",
+        "key": "contract_status",
+        "value": "PASS",
+        "doc_token": "contract_status=PASS"
+      },
+      {
+        "claim": "C52",
+        "source": "references/evidence_v2/page_plan_validation.json",
+        "key": "delivery_status",
+        "value": "BLOCKED",
+        "doc_token": "delivery_status=BLOCKED"
+      },
+      {
+        "claim": "C53",
+        "source": "references/evidence_v2/visual_review.json",
+        "key": "reviewed_source_pages_with_retained_detail",
+        "value": [
+          1,
+          12,
+          13,
+          15,
+          24,
+          26,
+          34,
+          36
+        ],
+        "doc_token": "p1、p12、p13、p15、p24、p26、p34、p36"
+      },
+      {
+        "claim": "C54",
+        "source": "references/evidence_v2/visual_review.json",
+        "key": "full_deck_review.detailed_visual_review_status",
+        "value": "PARTIAL",
+        "doc_token": "PARTIAL"
+      },
+      {
+        "claim": "C55",
+        "source": "manifest_v2.json",
+        "key": "version",
+        "value": "2.1.0",
+        "doc_token": "2.1.0"
+      },
+      {
+        "claim": "C56",
+        "source": "assets/page_plan_p12.json",
+        "key": "len(source_inventory)/len(nodes)/len(edges)/len(checks)/coverage.expected_items",
+        "value": [
+          62,
+          62,
+          7,
+          9,
+          62
+        ],
+        "doc_token": "62来源、62节点、7关系、9检查"
+      },
+      {
+        "claim": "C57",
+        "source": "assets/page_plan_p12.json",
+        "key": "edges[id=e232]",
+        "value": {
+          "id": "e217",
+          "from": "n174",
+          "to": "n190",
+          "status": "CONFIRMED",
+          "evidence_level": "E2"
+        },
+        "doc_token": "232仅191起点绑定"
+      },
+      {
+        "claim": "C58",
+        "source": "references/evidence_v2/semantic_pages.json",
+        "key": "begin/end_shape_id",
+        "value": [
+          "(174, 190)",
+          "(191, None)"
+        ],
+        "doc_token": "174→190"
+      },
+      {
+        "claim": "C59",
+        "source": "references/evidence_v2/saved_roundtrip_validation.json",
+        "key": "saved_render_checks[].page/…exact_pixels",
+        "value": [
+          [
+            1,
+            true
+          ],
+          [
+            1,
+            true
+          ]
+        ],
+        "doc_token": "两份文稿各第1页"
+      },
+      {
+        "claim": "C60",
+        "source": "references/evidence_v2/saved_roundtrip_validation.json",
+        "key": "active_master_layout_media count/byte_identical",
+        "value": [
+          6,
+          true
+        ],
+        "doc_token": "6项存在且字节一致"
+      },
+      {
+        "claim": "C61",
+        "source": "references/evidence_v2/release_checks.json",
+        "key": "validator_regressions case/delivery",
+        "value": [
+          [
+            "unknown_core_edge",
+            "BLOCKED"
+          ],
+          [
+            "empty",
+            "FAIL"
+          ],
+          [
+            "malformed_nodes",
+            "FAIL"
+          ],
+          [
+            "bare_pass",
+            "FAIL"
+          ],
+          [
+            "invalid_master",
+            "FAIL"
+          ],
+          [
+            "zero_inventory",
+            "FAIL"
+          ],
+          [
+            "unknown_node_ref",
+            "FAIL"
+          ],
+          [
+            "nonobject_root",
+            "FAIL"
+          ],
+          [
+            "self_reported_pass_cannot_certify",
+            "UNKNOWN"
+          ]
+        ],
+        "doc_token": "unknown_core_edge"
+      },
+      {
+        "claim": "C62",
+        "source": "按键取值",
+        "key": "p12 counts.both_bound_cxnSp",
+        "value": 13,
+        "doc_token": "双端13"
+      },
+      {
+        "claim": "C63",
+        "source": "按键取值",
+        "key": "p12 counts.one_bound_cxnSp",
+        "value": 2,
+        "doc_token": "单端2"
+      },
+      {
+        "claim": "C64",
+        "source": "按键取值",
+        "key": "p12 counts.unbound_cxnSp",
+        "value": 5,
+        "doc_token": "未绑定5"
+      },
+      {
+        "claim": "C65",
+        "source": "按键取值",
+        "key": "documents[0].counts.shape_tags.graphicFrame",
+        "value": 8,
+        "doc_token": "graphicFrame8"
+      },
+      {
+        "claim": "C66",
+        "source": "按键取值",
+        "key": "documents[1].counts.slide_masters",
+        "value": 1,
+        "doc_token": "1母版"
+      },
+      {
+        "claim": "C67",
+        "source": "按键取值",
+        "key": "pages[11].text_objects",
+        "value": 37,
+        "doc_token": "文字37"
+      },
+      {
+        "claim": "C68",
+        "source": "按键取值",
+        "key": "len(unused_or_changed_media)",
+        "value": 6,
+        "doc_token": "另6项未使用媒体"
+      },
+      {
+        "claim": "C69",
+        "source": "按键取值",
+        "key": "differences[0].xml_only[0].id",
+        "value": "79",
+        "doc_token": "p4/id79"
+      }
+    ]
+  },
+  "entry_files": {
+    "roles": [
+      "主控启动指令",
+      "A 原生与结构取证",
+      "B 业务语义建模",
+      "C 视觉设计与批评",
+      "D 独立质量审计"
+    ],
+    "source": "02_GLM启动指令与四代理任务书.md",
+    "output_sha256": {
+      "附_主控启动指令_可直接粘贴.md": "0fbb04caf1d4307a2a428eeae1e07d68c0efe72fa830922236915197af80bb9f",
+      "附_四代理任务书_可分别派发.md": "10fac786158179112319ebdac8452a2157aa71c429b2e247414794421f47c9d2"
+    }
+  },
+  "documents": {
+    "documents": [
+      {
+        "file": "01_完整经验与执行手册.md",
+        "sha256": "85560dedc2c12a83cdc9729c4d0a0d91bb7aeae059ff180c7baadd77b04b436c",
+        "characters": 23849,
+        "lines": 626,
+        "table_rows": 182,
+        "headings": 80
+      },
+      {
+        "file": "02_GLM启动指令与四代理任务书.md",
+        "sha256": "aa5f7aa44f7a13203897651c9511473c3e4d9f0ea9e7d2c8e99fd4a1c2ba1eef",
+        "characters": 5667,
+        "lines": 192,
+        "table_rows": 20,
+        "headings": 11
+      },
+      {
+        "file": "03_门禁检查表_模板与能力测验.md",
+        "sha256": "618332a6987f36a9f99b54fa5f9e008fee4251b396af4928d5abe06f9834c2df",
+        "characters": 8698,
+        "lines": 309,
+        "table_rows": 112,
+        "headings": 20
+      },
+      {
+        "file": "04_证据索引与版本边界.md",
+        "sha256": "722cb7569adbfa0985707bd38b0e1aea731555f3306d8ec0847ef26d89f80a46",
+        "characters": 8789,
+        "lines": 149,
+        "table_rows": 84,
+        "headings": 10
+      },
+      {
+        "file": "05_修复清单与交付状态.md",
+        "sha256": "34147a66fc116adc3dbb6ef5719260d6d3e765f3f7b46118cb6d47f18d98510f",
+        "characters": 5650,
+        "lines": 93,
+        "table_rows": 54,
+        "headings": 6
+      },
+      {
+        "file": "README_先读我.md",
+        "sha256": "52635acecaca93f9ae77e976bbf424429948d9d2d5ffa1cc492ab5cc101841f3",
+        "characters": 2086,
+        "lines": 65,
+        "table_rows": 14,
+        "headings": 8
+      },
+      {
+        "file": "附_主控启动指令_可直接粘贴.md",
+        "sha256": "0fbb04caf1d4307a2a428eeae1e07d68c0efe72fa830922236915197af80bb9f",
+        "characters": 1597,
+        "lines": 42,
+        "table_rows": 0,
+        "headings": 1
+      },
+      {
+        "file": "附_四代理任务书_可分别派发.md",
+        "sha256": "10fac786158179112319ebdac8452a2157aa71c429b2e247414794421f47c9d2",
+        "characters": 2284,
+        "lines": 88,
+        "table_rows": 0,
+        "headings": 5
+      }
+    ],
+    "src_ids": [
+      "SRC01",
+      "SRC02",
+      "SRC03",
+      "SRC04",
+      "SRC05",
+      "SRC06",
+      "SRC07",
+      "SRC08",
+      "SRC09",
+      "SRC10",
+      "SRC11",
+      "SRC12",
+      "SRC13",
+      "SRC14",
+      "SRC15",
+      "SRC16",
+      "SRC17",
+      "SRC18",
+      "SRC19",
+      "SRC20",
+      "SRC21"
+    ],
+    "supplement_ids": [
+      "SUP01",
+      "SUP02",
+      "SUP03",
+      "SUP04",
+      "SUP05",
+      "SUP06",
+      "SUP07"
+    ],
+    "chapters": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "checklist_items": 48,
+    "calibration_questions": 12,
+    "ast_checked": 7,
+    "json_parsed": 23,
+    "scope": "仅结构与引用ID存在性；不是逐命题真实性自动证明"
+  },
+  "reader": {
+    "combined_characters": 49431,
+    "combined_lines": 1375,
+    "html_anchors": 135,
+    "offline": true,
+    "html_rendering_visual_acceptance": "NOT_CLAIMED_BY_SCRIPT",
+    "output_sha256": {
+      "00_一次性投喂GLM_完整合并版.md": "9f34612a1871d95749e88f23ac5f4c3ee6116660214b00a1915450d58a637f99",
+      "交接手册_阅读版.html": "0632c68a0ee5d77d43ae3c958994ab821c25d75d0ba3251cfef1c9cc656a94d7",
+      "四代理协作与质量门禁总图.png": "7851db279fdbfbc18a13ad1220ec386fdb96fb0ae05f069872f459b2060a63d3",
+      "README_先读我.md": "52635acecaca93f9ae77e976bbf424429948d9d2d5ffa1cc492ab5cc101841f3",
+      "附_主控启动指令_可直接粘贴.md": "0fbb04caf1d4307a2a428eeae1e07d68c0efe72fa830922236915197af80bb9f",
+      "附_四代理任务书_可分别派发.md": "10fac786158179112319ebdac8452a2157aa71c429b2e247414794421f47c9d2"
+    }
+  },
+  "build_script_sha256": "859e56a644ae2ad0285539399feaf5097ccb5f47f378765699fed97b83de0005",
+  "browser": {
+    "status": "PASS_DOM_LAYOUT_ONLY",
+    "report": "阅读版_布局核验.json",
+    "html_sha256": "0632c68a0ee5d77d43ae3c958994ab821c25d75d0ba3251cfef1c9cc656a94d7"
+  }
+}

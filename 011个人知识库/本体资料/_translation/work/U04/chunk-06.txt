@@ -1,0 +1,3342 @@
+
+===== [原文第 367 页] =====
+
+344 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Despite the possible dependency relations that might hold from the
+part to the whole, there are also (specific or generic) dependency relations
+that might hold from the whole to the parts. That is, a whole object can be
+existentially dependent on a specific part (essential), or generically
+dependent on the universal that a part instantiates (mandatory part).
+Shareability and inseparability/essentiality are completely orthogonal
+meta-properties, i.e., there are shared parts which are essential (and/or
+inseparable), and there are exclusive (non-shareable) parts which are only
+mandatory. An example of the former is depicted in figure 5.33. In an
+instance of that model, a particular Lecture can be shared by a Regular
+Course and by a Studium Generale Course. Nonetheless, the lecture is an
+inseparable part of both courses. An example of the latter is depicted in
+figure 8.13.b. A heart is not an essential part of a particular human being.
+However, it is a non-shareable part.
+Finally, as discussed in depth in section 7.2, only rigid universals can
+participate as wholes in essential parthood relations. In the case of anti-
+rigid universals, the modal necessity of the parts can only be a case of de
+dicto necessity. These parts are named immutable parts instead.
+In order to eliminate the construct overload aforementioned we
+propose that shared/composition notation in UML to be used to represent
+only shareability. To represent mandatory parts and mandatory wholes we
+use the minimum cardinalities of the represented parthood relation in the
+corresponding way: a minimum multiplicity of one in the side of the part
+represents a generic dependence from the whole to the part (mandatory
+part); a minimum multiplicity of one in the side of the whole represents a
+generic dependence from the part to the whole (mandatory whole).
+Additionally, we extend the original UML aggregation notation with the
+following tagged values: (a) {inseparable = true}: represents inseparable parts
+(i.e., every part is existentially dependent of a specific whole); (b) {essential
+= true}: represents essential parts (i.e., every whole is existentially
+dependent of a specific part); (c) {immutable = true}: represents immutable
+parts (i.e., every whole bears a parthood relation to a specific part in all
+circumstances that it instantiates that specific whole universal). Since
+inseparability of parts is a stronger constraint than generic dependence,
+then whenever {inseparable = true} the minimum cardinality constraint in
+the association end connected to the whole must be one. Likewise,
+whenever {essential = true} or {immutable = true} the minimum cardinality
+constraint in the association end connected to the part must be one.
+Finally, in definition 5.14, we have introduced the notion of an
+extensional individual, i.e., an individual for which all parts are essential.
+We represent a universal whose instances are extensional entities by a
+tagged value {extensional} on top of the classifier representing that universal.
+A natural constraint is that all parthood relations in which an {extensional}
+
+===== [原文第 368 页] =====
+
+AGGREGATION AND COMPOSITION 345
+classifier participates as a whole, must have the meta-property {essential =
+true}.
+Although defined above for the componentOf relation, these meta-
+properties can also be used to qualify the other types of partOf relations. In
+the sequel, we analyze each of these relations separately.
+subQuantityOf: As discussed in section 5.5.1, a quantity stands for a
+maximally-connected-amount-of-matter. Since a quantity is maximal, it
+cannot have as a part a quantity of the same kind. For the same reason, a
+subQuantityOf relation is always non-sharable. For example, take a case in
+which this relation holds between a quantity of alcohol x and a quantity of
+wine y. Since y is self-connected it occupies a self-connected portion of
+space. The same holds for x. In addition, the topoid71 occupied by x must
+be a (improper) part of the topoid occupied by y. Now suppose that there
+is a portion of wine z (different from y) such that x is a subQuantityOf z. A
+consequence of this is that z and x overlap, and since they are both self-
+connected, we can define a portion of wine w which is itself self-connected.
+In this case, both z and x are part of w and therefore, they are not
+maximally-self-connected-portions. This contradicts the premises that x and z
+were quantities. Hence, we can conclude that the subQuantityOf (Q) relation
+is always non-sharable.
+Since every part of a quantity is itself a quantity, Q-parthood must have
+a cardinality constraint of one and exactly one in the subquantity side. Take
+once more the alcohol-wine example above. Since alcohol is a quantity
+(and, hence, maximal), there is exactly one quantity of alcohol which is part
+of a specific quantity of wine.
+As discussed in section 5.6, quantities are mereologically invariant, i.e.,
+the change of any of its parts changes the identity of the whole. In other
+words, all parts of a quantity are essential. The consequences of this
+characteristic are: (i) subQuantityOf relations are essential parthood relations;
+(ii) since essential parthood relations are always transitive, subQuantityOf is
+always transitive (i.e., for all a,b,c, if Q(a,b) and Q(b,c) then Q(a,c)); (iii)
+since quantities are extensional entities, the weak supplementation axiom (3)
+defined to hold for all partOf relations can be replaced by the adoption of
+the strong supplementation axiom (chapter 5) for the case of the subQuantityOf
+relation.
+The axiomatization of the subQuantityOf relation thus includes the basic
+axioms of any mereological theory, namely, irreflexivity, anti-symmetry and
+transitivity of the proper-part relation. But also the strong supplementation
+axiom and the extensionality principle (see section 5.1.2). Moreover, it includes
+71A Topoid is a region of space with a certain mereotopological structure (Guizzardi &
+Herre & Wagner, 2002a).
+
+===== [原文第 369 页] =====
+
+346 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+the exclusive parthood (definition 5.9) and the essential parthood
+(definition 5.11) axioms.
+In other words, the axiomatization of this relation is the one of
+Extensional Mereology (EM), with non-shareable parts. That means that two
+quantities are the same iff they have the same parts, and no two instance of
+the same quantity kind overlap.
+subCollectionOf: Like quantities, collectives are maximal entities.
+However, in contrast with quantities, the unifying relation of a collective is
+not necessarily one of physical connection. For this reason, a collective can
+be shared by two or more collectives. For instance, the crowd C occupying
+1
+street St and the crowd C occupying street St can both have as a part
+1 2 2
+(subCollectionOf) the crowd C occupying the intersection between streets St
+3 1
+and St . Therefore, subCollectionOf (C) can be shareable in some case while
+2
+non-shareable in others.
+In this example, the crowds C and C (or C ) are not unified by the
+3 1 2
+same type of relation. In fact, the unifying relation of the former is a
+refinement of that of the latter. Since a collective is a maximal entity, it is
+not the case that a collective can have as part another collective of the same
+type (i.e., unified by the same relation). Moreover, for the same reason, any
+collective can have at maximum one subcollection of a given type. Finally, as
+discussed in section 5.5.2, since every subcollection of a collective is
+obtained by refining the unifying relation of the latter, the subCollectionOf
+relation is always transitive.
+As discussed in section 5.6, unlike quantities, collectives do not
+necessarily have an extensional criterion of identity. That is, whereas for
+some collectives the addition or subtraction of a subcollection (or a
+member) renders a different individual, it is not the case that this holds for
+all of them.
+In summary, if cardinality constraints are fully specified, then the C-
+parthood is as such that: (i) the cardinality constraints in the association end
+relative to the part is one and exactly one; (ii) only holds between
+collectives; (iii) it is transitive, i.e., for all a,b,c, if C(a,b) and C(b,c) then
+C(a,c). Every subCollectionOf relation is irreflexive, anti-symmetric, transitive
+and obeys the weak supplementation axiom. That is to say that the
+axiomatization of the subCollectionOf relation is the one of the Minimum
+Mereology (MM).
+memberOf: The member-collection relation is one that holds between a
+singular entity (either a complex or a collective considered as a unity) and a
+collective. As discussed in section 5.6, memberOf (M) relations are never
+transitive, i.e., they are intransitive. This is to say that for all a,b,c, if M(a,b)
+¬
+and M(b,c) then M(a,c). Nonetheless, transitivity does hold across M and
+
+===== [原文第 370 页] =====
+
+AGGREGATION AND COMPOSITION 347
+C, i.e., if we have M(x,y) and C(y,z) then it is also the case that M(x,z). In
+other words, if an individual x is a memberOf a collective Y, which is itself a
+subCollectionOf collective Z, then x is also a memberOf Z.
+Typically members can be shared by more than one collective.
+However, it is also conceivable to have non-shareable memberOf relations.
+As previously mentioned, collectives are not necessarily extensional
+individuals. However, when this is the case, all memberOf relations that the
+extensional collective participates as a whole are relations of essential
+parthood. Since a collective (by definition) has a uniform structure, then all
+members of a collective are supposed to be indistinguishable. As a
+consequence, it cannot be the case that some members of a collection are
+essential and others not. In summary, memberOf relations are only relations
+of essential parthood if the collective in the association end connected to
+the whole entity is an extensional individual.
+In figure 8.15 below we present a revision of the UML meta-model in
+order to faithfully represent the ontological distinctions discussed in this
+section. As previously discussed, the original UML metamodel only allows
+for the distinction among parthood relations w.r.t. the shareability meta-
+property (via the meta-attribute aggregationKind). In other words, parthood
+relations are treated as ordinary associations which can have the meta-
+property of being an aggregation or a composition. This is a poor modeling
+choice for several reasons. Firstly, because it does not make justice to the
+special meta-properties and semantics of parthood relations. Secondly,
+because it is imprecise on the meaning of non-shareability represented,
+which collapses both the representations for shareability and inseparability
+in one single construct. Finally, because it does not sufficiently constrain
+the metamodel, the current representation of part-whole relations in UML
+allows for the representation of state of affairs which are not truthful to the
+underlying conceptualization. For example, one can define a parthood
+association in which both association ends have incompatible values for the
+aggregationKind meta-attribute. Moreover, like dependency relations,
+parthood relations are directed binary relations and therefore cannot be
+allowed to have more than two association ends. However, in the original
+UML metamodel, one can define a parthood association with arity higher
+than two.
+In our proposed revised metamodel, we separate the representation of
+standard domain association from meronymic associations, allowing for a
+faithful representation and special semantic treatment for the latter.
+Moreover, we explicitly represent the different kinds of meronymic
+relations (distinguished by the category of entities they relate) and provide
+mechanisms to fully qualify them in terms of the ontological meta-
+properties considered. Finally, we proscribe the use of standard UML
+associations to represent part-whole relations. In other words, we require
+
+===== [原文第 371 页] =====
+
+348 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+that in any implementation of this metamodel the meta-attribute aggregation
+of the UML metaclass Property must have the value none.
+The metamodeling choices adopted (e.g., by making a meronymic
+relationship a special type of directed binary relationship) entails a cleaner
+metamodel and one that approximates the class of possible models to that
+of intended ones (see chapter 3).
+Figure 8-15 Revised Element MultiplicityElement
+fragment of the UML 2.0 /upper:UnlimitedNatural [0..1]
+/lower:Integer [0..1]
+metamodel according to
+the ontological
+categories of figure 8.14
+Relationship StructuralFeature
+Property
+associationEnd
+isDerived:Boolean = false
+Directed Relationship Association isReadOnly:Boolean = false
+0..1 2..* endType:Type[0..1]
+aggregation:AggregationKind
+Directed Binary Relationship source 1 target 1
+0..1
+0..1
+Meronymic
+isShareable:Boolean Dependency Relationship
+isEssential:Boolean
+isInseparable:Boolean target:Property {readOnly}
+subQuantityOf
+isShareable = false {readOnly} subCollectionOf memberOf componentOf Characterization Mediation Derivation
+isEssential = true {readOnly}
+Once more, we have defined a modelling profile implementing the
+corresponding revised fragment of the UML metamodel. In table 8.4, we
+summarize the results of this section by presenting this profile that
+implements the leaf ontological distinctions among meronymic relations
+depicted figure 8.14, together with the syntatical constraints that
+characterize these relations. This profile extends the ones presented in
+tables 8.1 to 8.3.
+Table 8-4 Extensions to Metaclass Description
+the UML profile of tables Meronymic Abstract metaclass representing the general properties of all
+8.1 to 8.3 which
+meronymic relations. Meronymic has no concrete syntax. Thus,
+implement the revised
+symbolic representations are defined by each of its concrete
+metamodel of figure
+subclasses.
+8.15
+
+===== [原文第 372 页] =====
+
+AGGREGATION AND COMPOSITION 349
+Non-reflexivity, Anti-Symmetry, Non-Transitivity and Weak Supplementation.
+Constraints
+1. Weak Supplementation: Let U be a universal whose instances are wholes and let
+{C…C} be a set of universals related to U via aggregation relations. Let lower be the
+1 2 Ci
+value of the minimum cardinality constraint of the association end connected to C in the
+i
+aggregation relation. Then, we have that
+n
+( ∑ lower ) ≥ 2;
+Ci
+i=1
+2. Essential Parthood: The isEssential attribute represents whether the meronymic relation is
+one of essential parthood, i.e., whether the part is essential to the whole. In case the
+classifier connected to the association end representing the whole is an anti-rigid classifier,
+then the meta-attribute isEssential must be false, whereas the meta-attribute isImmutable
+may be true. However, if isEssential is true (in case of a rigid classifier with essential parts)
+then isImmutable must also be true. The concrete representation of this meta-property is via
+the tagged value {essential} decorating the association;
+3. Inseparable Parthood: The isInseparable attribute represents whether the meronymic
+relation is one of inseparable parthood, i.e., whether the whole is essential to the part. The
+concrete representation of this meta-property is via the tagged value {inseparable}
+decorating the association;
+4. Shareable Parthood: The isShareable attribute represents whether the meronymic relation
+is (locally) shareable, i.e., whether the part can be related to more than a whole of that kind.
+The concrete representation of this meta-property is via the color property of the symbol
+used to depict this relation (a diamond with or without a decorating letter): if (isShareable =
+true) then the symbol is shown in white color, otherwise, it is shown in black.
+
+===== [原文第 373 页] =====
+
+350 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Metaclass Description and Concrete Syntax
+componentOf componentOf is a parthood relation between two complexes.
+Examples include: (a) my hand is part of my arm; (b) a car
+engine is part of a car; (c) an Arithmetic and Logic Unit (ALU)
+is part of a Central Process Unit (CPU); (d) a heart is part of a
+circulatory system. Since this is by far the most used in
+conceptual modeling, we propose the use of the standard
+UML symbolic representation for aggregation/composition to
+represent this relation, i.e., we use the symbols
+and to represent the
+shareable and non-shareable componentOf relations,
+respectively.
+Meta-Properties
+Non-reflexivity, Anti-Symmetry, Non-Transitivity and Weak Supplementation.
+Constraints
+1. The classes connected to both association ends of this relation must represent
+universals whose instances are functional complexes. A universal X is a universal whose
+instances are functional complexes if it satisfies the following conditions: (i) If X is a
+sortal universal, then it must be either stereotyped as «kind» or be a subtype of a class
+stereotyped as «kind»; (ii) Otherwise, if X is a mixin universal, then for all classes Y such
+that Y is a subtype of X, we have that Y cannot be either stereotyped as «quantity» or
+«collective», and Y cannot be a subtype of class stereotyped as either «quantity» or
+«collective».
+Metaclass Description and Concrete Syntax
+subQuantityOf subQuantityOf is a parthood relation between two quantities.
+Examples include: (a) alcohol is part of Wine; (b) Plasma is
+part of Blood; (c) Sugar is part of Ice Cream; (d) Milk is part
+of Cappucino. We propose the icon Q to
+represent this relation.
+Meta-Properties
+Non-reflexivity, Anti-Symmetry, Transitivity and Strong Supplementation (Extensional
+Mereology).
+
+===== [原文第 374 页] =====
+
+AGGREGATION AND COMPOSITION 351
+Constraints
+1. This relation is always non-shareable (isShareable = false);
+2. All entities stereotyped as «quantity» are extensional individuals and, thus, all
+parthood relations involving quantities are essential parthood relations;
+3. The maximum cardinality constraint in the association end connected to the part must
+be one (self.target.upper = 1).
+4. The classes connected to both association ends of this relation must represent
+universals whose instances are quantities. A universal X is a universal whose instances
+are quantities if it satisfies the following conditions: (i) If X is a sortal universal, then it
+must be either stereotyped as «quantity» or be a subtype of a class stereotyped as
+«quantity»; (ii) Otherwise, if X is a mixin universal, then for all classes Y such that Y is a
+subtype of X, we have that Y cannot be either stereotyped as «kind» or «collective», and
+Y cannot be a subtype of class stereotyped as either «kind» or «collective».
+Metaclass Description and Concrete Syntax
+subCollectionOf subCollectionOf is a parthood relation between two
+collectives. Examples include: (a) the north part of the Black
+Forest is part of the Black Forest; (b) The collection of Jokers
+in a deck of cards is part of that deck of cards; (c) the
+collection of forks in cutlery set is part of that cutlery set; (d)
+the collection of male individuals in a crowd is part of that
+crowd. We use the symbols C and
+C to represent the shareable and non-
+shareable subCollectionOf relations, respectively.
+Meta-Properties
+Non-reflexivity, Anti-Symmetry, Transitivity and Weak Supplementation (Minimum
+Mereology).
+
+===== [原文第 375 页] =====
+
+352 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Constraints
+1. The classes connected to both association ends of this relation must represent
+universals whose instances are collectives. A universal X is a universal whose instances are
+collectives if it satisfies the following conditions: (i) If X is a sortal universal, then it must
+be either stereotyped as «collective» or be a subtype of a class stereotyped as
+«collective»; (ii) Otherwise, if X is a mixin universal, then for all classes Y such that Y is a
+subtype of X, we have that Y cannot be either stereotyped as «kind» or «quantity», and Y
+cannot be a subtype of class stereotyped as either «kind» or «quantity».
+2. The maximum cardinality constraint in the association end connected to the part must
+be one (self.target.upper = 1).
+Metaclass Description and Concrete Syntax
+memberOf memberOf is a parthood relation between a complex or a
+collective (as a part) and a collective (as a whole). Examples
+include: (a) a tree is part of forest; (b) a card is part of a deck
+of cards; (c) a fork is part of cutlery set; (d) a club member is
+part of a club. We use the symbols M and
+M to represent the shareable and non-
+shareable memberOf relations, respectively.
+Meta-Properties
+Non-reflexivity, Anti-Symmetry, Intransitivity and Weak Supplementation.
+Although transitivity does not hold across two memberOf relations, an memberOf relation
+followed by subCollectionOf is transitive. That is, for all a,b,c, if memberOf(a,b) and
+memberOf(b,c) then ¬memberOf(a,c), but if memberOf(a,b) and subCollectionOf(b,c)
+then memberOf(a,c).
+Constraints
+1. This relation can only represent essential parthood (isEssential = true) if the object
+representing the whole on this relation is an extensional (isExtensional = true) individual.
+In this case, all parthood relations in which this individual participates as a whole are
+essential parthood relations;
+2. The classifier connected to association end relative to the whole individual must be a
+universal whose instances are collectives. The classifier connected to the association
+end relative to the part can be either a universal whose instances are collectives, or a
+universal whose instances are functional complexes.
+
+===== [原文第 376 页] =====
+
+AN APPLICATION OF THE RE-DESIGNED UML 353
+8.4 An Application of the re-designed UML
+In (Ríos, 2003), an architecture for an ontology-based context-aware
+service platform is proposed72. This platform, depicted in figure 8.16
+below, employs distributed ontologies to define the semantics of syntactic
+items which are used to compose the messages exchanged by the platform
+and its environment. These messages include both context-aware
+applications service subscriptions and context-information supplied by
+external (context) providers.
+Figure 8-16 An Service Providers
+ontology-based version
+SP
+of the WASP platform SP
+Context Providers
+WASP Applications CP
+R
+WASP Platform CP
+R
+CP
+accesses
+defined in defined in
+terms of terms of
+Set of ontologies
+As demonstrated by Ríos, the use of ontologies in this version of the
+WASP platform brings a number of important benefits to the original
+proposal (Costa, 2003). These benefits include:
+1. More intelligent behaviour and the ability to reason about context
+information;
+2. Reusability: the platform can (re)use already existing ontologies for the
+modeling of context information;
+3. Flexibility: in contrast to the original proposal the platform is not closed
+w.r.t. a pre-defined set of context modeling concepts.
+Due to these benefits, ontologies are being considered in practically all the
+architectural evolutions of this platform (Costa, 2004b; Santos, 2004).
+72 This platform is discussed in more detail in chapter 3 of this thesis. For a complete
+description of the proposed architecture one should refer to (Ríos, 2003).
+
+===== [原文第 377 页] =====
+
+354 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+In spite of these benefits, in (Ríos, 2003), the author discusses the
+insufficiency of semantic web languages (and the lightweight ontologies
+produced) to prevent interoperability problems when different ontologies
+are integrated. Ríos, proposes the following illustrative example on the
+integration of five independent domain ontologies.
+The first ontology (which has a fragment depicted in figure 8.17) is a
+Spatial ontology that defines the concepts of Spatial Location and Physical Object
+and their corresponding properties (e.g., Spatial Location includes
+attributes such as latitude and longitude coordinates). This ontology might be
+considered as a very simple upper level ontology, as it does not define
+knowledge related to any specific domain. Thus, it can be referred or
+imported by different domain ontologies. For example, this ontology could
+be used by a GPS sensor agent to provide a service to track the location of
+physical objects in a context-aware platform.
+Figure 8-17 Fragment Spatial
+of a Spatial Ontology Location p:includes
+(from Ríos, 2003)
+p:isInside p:occupies
+Physical
+Object
+There are two axioms defined for the Spatial ontology:
+1. For every two arbitrary physical objects X and Y, if there are two
+spatial locations A, B, such that X occupies A, Y occupies B, and A
+is equal to B, then X and Y are the same physical object.
+This axiom helps the users of this ontology to identify an object in a given
+time instant (synchronic identity). However, it cannot distinguish if two
+physical objects X and Y at different spatial locations in different time
+instants are the same objects (diachronic identity). For this reason, the
+ontology prescribes the following axiom.
+2. For every two arbitrary physical objects X and Y, X is equal to Y if
+and only if they have the same parts, i.e., the identity criterion for
+physical objects is determined by the sum of its parts (extensional
+identity criterion).
+A second ontology presented is a fragment of a Medical ontology (figure
+8.18) defining some medically related concepts such as Human Organ or
+Human Being and Surgery Room. Ríos presents a situation, in which the
+
+===== [原文第 378 页] =====
+
+AN APPLICATION OF THE RE-DESIGNED UML 355
+Medical ontology imports the concepts of Spatial Location and Physical Object
+from the Spatial ontology (symbolized by the i: character in the name of the
+class representing these concepts). The idea is to allow for the possibility of
+defining applications for checking location of patients, locate organs for
+transplants, and so forth.
+Figure 8-18 Fragment i:Spatial i:Physical
+of a Medical Ontology Location Object
+(from Ríos, ibid.)
+Surgery Biological Inanimate
+Room Object Object
+Human Human
+Organ Being
+Human
+Heart
+Male Female
+A third ontology presented is shown in figure 8.19. The idea is to represent
+a fragment of Legal ontology, which represents legal aspects of people and
+that can be used by bureaucratic applications. This ontology imports the
+concepts of Human Being, Male and Female from the Medical ontology. This
+import allows, for example, legal applications to refer to the medical
+histories of people; to have access to their personal data (e.g., blood type,
+skin colour, fingerprints, height, weight); to differentiate people by sex; or
+to maintain a record of living and deceased people in a community.
+
+===== [原文第 379 页] =====
+
+356 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Figure 8-19 Fragment
+of a Legal Ontology
+(from Ríos, ibid.)
+Figure 8.20 shows a fragment of Museum ontology, which imports the Spatial
+and the Medical ontology to define spatial locations like galleries within a
+museum, or inanimate objects like statues. These imported ontologies allow
+for applications to locate objects within the museum (e.g., statues,
+paintings) using the Museum ontology.
+Figure 8-20 Fragment
+of a Museum Ontology
+(from Ríos, ibid.)
+Finally figure 8.21 represents a fragment of a Musical Ontology containing
+some related concepts. Ríos defines as an application for the complete
+ontology (to which this fragment belongs) an Event Advisor, which notifies
+users about upcoming events that match their personal interests. The Music
+ontology imports from the Legal ontology concepts like person (and its
+possible attributes, like name, age, sex, etc.).
+Figure 8-21 Fragment
+of a Music Ontology
+(from Ríos, ibid.)
+
+===== [原文第 380 页] =====
+
+AN APPLICATION OF THE RE-DESIGNED UML 357
+Ríos describes the following problems that can occur with the integration of
+these ontologies:
+1. “An application using the Medical ontology can derive the following
+wrong information: if a human being receives a heart transplant, he/she
+becomes a different human being. This is due to the extensional identity
+criteria, which is defined for physical objects in the Spatial ontology. If
+the identity of an object is defined by the sum of its parts, then changing
+one of the parts changes the identity of the object. Similarly, consider a
+tourist route planner application that plans a route including tourist
+points of interest or events never seen by the user of the application.
+Due to an accident, a human statue known by the user has lost a hand.
+The application will consider this statue different from the one the user
+visited; therefore it will be included in the route plan by error. This
+example uses a physical object (statue) for the purpose of illustration of
+the problem, but an analogous situation can be imagined with events
+such as a play or a concert”;
+2. “Suppose an application for the obituary section of a music newspaper,
+which sends information about artists who die. It uses the Musical
+ontology, which imports the Legal ontology (to reuse the concept of
+person). The application will malfunction and it will send information
+about every person who dies, since [according to the ontology of figure
+8.21] every person is a performer artist. The intention in the ontology
+represented in figure [8.21] is to represent that either persons or bands
+are performer artists. However, as a side effect, the ontology also states
+that every person is a performer artist”;
+3. “Since Musical ontology imports the Legal ontology, which imports the
+Medical ontology, the heart (and all other parts) of a person can be
+inferred to be part of a band, due to transitivity of the “partOf” relation,
+which can cause undesirable inferences to be derived”.
+A fragment of a Music Ontology such as the one presented in figure 8.21 can
+be found in practice in the MusicBrainz II Metadata proposal73. A simplified
+version of the MusicBrainz database structure is presented in figure 8.22.
+73 MusicBrainz is a large database of music metadata (http://www.musicbrainz.org/).
+
+===== [原文第 381 页] =====
+
+358 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+p:creatorOf
+Album
+Figure 8-22 Fragment
+of the MusicBrainz p:track
+metadata proposal
+p:creatorOf
+Artist Track
+Person Group
+partOf
+In fact, this model excerpt can be seen as an extension of a more general
+pattern found in the FOAF (Friend-of-a-Friend) ontology74 (Brickley & Miller,
+2003) shown in figure 8.23 below. The FOAF ontology is a proposal for
+capturing concepts related to the representation of personal information
+and social relationships. Its purpose is to serve as a basis for developing
+computational support for online communities. The FOAF ontology is also
+used by the SOUPA ontology (see discussion below) to support the
+expression and reasoning about a person’s profile and social connections in
+pervasive computing applications.
+Figure 8-23 Fragment p:memberOf
+Agent
+of the FOAF (Friend-of-
+a-Friend) ontology
+Person Group
+p:knows
+Organization
+The conceptualization modelled in the fragment of figure 8.23 has an
+analogous representation in the SOUPA (Standard Ontology for the Ubiquitous
+and Pervasive Application)75 Ontology (Chen, 2004; Chen et al., 2004). The
+SOUPA ontology also includes a Spatial Ontology (such as the one of figure
+8.17), whose fragment is presented in figure 8.24.
+74 See The FOAF Project (http://www.foaf-project.org/) and the FOAF Vocabulary
+Specification (http://xmlns.com/foaf/0.1/)
+75 http://pervasive.semanticweb.org.
+
+===== [原文第 382 页] =====
+
+AN APPLICATION OF THE RE-DESIGNED UML 359
+LocationCoordinates
+Figure 8-24 Fragment p:hasLocation longitude
+of the SOUPA (Standard SpatialThing latitude
+Ontology for the altitude
+Ubiquitous and
+Pervasive Applications)
+GeographicSpace
+dealing with spatial
+concepts and relations
+p:spatiallySubsumedBy p:spatiallySubsumes
+SOUPA is a proposal for a standard ontology for supporting pervasive and
+ubiquitous computing application. It integrates parts of several other
+ontologies such as FOAF, DAML-Time (Hobbs, 2002; Pan & Hobbs,
+2004), OpenCyC76 and OpenGIS (Cox et al., 2003) (Spatial Entities), Rei
+Policy ontology (Kagal & Finin & Joshi, 2003), and COBRA-ONT (Chen &
+Finin & Joshi, 2004), but also an ontology defining agent related concepts
+named MoGATU BDI ontology (see figure 8.25)77.
+Figure 8-25 Fragment p:believes
+of the MoGATU BDI Agent Belief
+ontology p:higherThan
+p:desires p:hasPriorityLevel
+desire ProrityLevel
+p:moreImportantThan p:asImportantAs
+p:intends p:hasPriority
+Intention Prority
+p:lessImportantThan
+In the sequel, we apply the ontologically well-founded version of UML
+redesigned in this chapter, together with the modelling techniques
+proposed throughout this thesis, to illustrate the use of the language in
+making explicit the underlying ontological commitments and in producing
+an adequate conceptual model representation that integrates the ontologies
+used in the examples of (Ríos, 2003) as well as the fragments of
+MusicBrainz II, FOAF, SOUPA and MoGATU BDI presented above.
+The result of redesigning the integrated model is shown in figure 8.26
+below.
+76 http://www.opencyc.org/.
+77 http://mogatu.umbc.edu/bdi/.
+
+===== [原文第 383 页] =====
+
+360 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+1..* Locat « io d n a C ta o ty o p r e d » inates location Ma « t c e a r t i e a g l o E r n y» tity «category» «kind»
+latitude:LatituteValue Inanimate Entity Statue
+location longitude:LongitudeValue 1 0..1
+* altitute:AltitudeValue * isCo « n f s o ti r t m ut a e l d » By > Bio « lo ca g t i e c g a o l r E y n » tity 2..*
+«formal»
+«category» /locatedIn «quantity»
+SpatialThing Physical Object «formal»
+* 1. / . s * pati « a f ll o y r S m u a b l s » umes «kind» * 1 Hu « m ca a te n g O or r y g » an /moreImportantThan *
+Human Heart
+«mode»
+Geag « r c a a p t h eg ic o a ry lS » pace 1 Me « n m ta o l d S e t » ate * Intention
+* «mode» *
+«ch 1 a .. r * acterization» Belief
+«kind» «kind» «kind» «mode»
+SurgeryRoom Gallery Museum desire
+1
+1 priority
+«mixin» *
+ActiveAgent {extensional} «datatype»
+«collective» ProrityLevel
+«phase» «phase» Group
+Deceased Person Living Person
+M «formal» *
+«category» 2..* * 1 higherThan
+Agent
+{essential}
+2..*
+«formal»
+{disjoint,complete} < isConstitutedBy
+«phase»
+ActiveOrganization
+«role» «phase»
+Offspring ExtinctOrganization *
+«mediation» 1 *
+1..* 1 Org « a k n in iz d a » tion
+«kind»
+Person 1 1..*
+«material» «mediation» «mixin»
+parentOf Performer Artist
+1 1..*
+«mediation»
+1..*
+«relator» 1..2 Male Person Female Person «role»
+Registration Individual Artist
+1..* «role» «role» «material»
+«mediation» 1..2 «role» Father Mother 1..* Band «r M ole e » mber 2..* /records >1..* Band
+1..2 Parent 1..*
+1..* «relator»
+«relator» Authorship
+Recording
+1..* 1
+«role» 1 «mediation»
+AlbumTrack «mediation» 1 «kind»
+2..* Track 1
+1..* «kind»
+Album
+Figure 8-26 An
+integrated ontology
+using the ontologically
+well-founded version of
+UML proposed in this
+thesis
+
+===== [原文第 384 页] =====
+
+AN APPLICATION OF THE RE-DESIGNED UML 361
+In producing this conceptual specification we have been forced to make a
+number of assumptions. This is due to the lack of information provided by
+the integrated ontologies w.r.t. the real-world semantics of the concepts
+represented. We emphasize, nonetheless, that the goal here is to
+demonstrate the suitability of the modelling language proposed. Thus, the
+underlying conceptualization which results from the set of assumptions
+made is of lesser relevance.
+First of all, in the model of figure 8.26, we separate physical spaces
+such as Surgery Room, Gallery and Museum from their spatial location (as
+informed by a GPS system), as it is the case in the SOUPA ontology. Firstly,
+because some geographical spaces (e.g., university) can have several location
+coordinates, but also because different geographical spaces can be
+associated with a particular set of location coordinates in different
+circumstances. Thus, whereas the physical spaces are represented by the
+general category of spatial thing, the spatial location of these physical spaces
+is modelled here as a quality domain composed of the quality dimensions
+latitude, longitude and altitude. The relation includes between spatial locations
+in figure 8.17 is represented by the relation spatiallySubsumes between
+geographical spaces in figure 8.26.
+A physical object is said to be located in (isInside) a geographical space if
+the location of the former is included in that of the latter. Additionally, we
+assume that, in contrast with physical objects, Biological Entities, Persons and
+Inanimate Entities do not carry extensional principles of identity. Therefore,
+we differentiate a Biological Entity, such as a heart, from the quantity of
+cellular tissue that constitutes this entity. Likewise, we differentiate an
+inanimate object, such as a statute, from the raw material that constitutes it
+(e.g., a lump of clay).
+A person is composed of a number of biological entities that amount to
+the person’s body and its constituent parts. A person has the spatial location
+of its body, which in turn is derived from the spatial location of its
+constituent physical object. The analogous holds for inanimate entities. By
+separating the universals that carry different principles of identity, we avoid
+the problems mentioned by Ríos in (1) above.
+The problem mentioned in (2) is solved in figure 8.26 by applying the
+role modelling design pattern proposed in chapter 4. Performer Artist is a
+mixin universal, since it has as instances individuals that obey incompatible
+principles of identities, namely, bands (which are kinds of organizations)
+and individual artists (which are persons). However, in this case the mixin
+universal Performer Artist is a semi-rigid mixin (as opposed to a role mixin),
+since it is a rigid universal for some of its instances (bands) and anti-rigid
+for others (individual artists).
+Figure 8.27 below presents an excerpt of the specification of figure 8.26
+that focuses on the alleged derived meronymic relation between a human
+
+===== [原文第 385 页] =====
+
+362 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+heart of a band member and its band. As this specification shows, the
+relation between a Human Heart and a Band Member is one of indirect
+functional parthood (i ) and the relation between a Band Member and a Band
+1
+is one of direct functional parthood (d ). As discussed in chapter 7, transitivity
+1
+does not hold across i and d . Thus, in this specific specification, a Human
+1 1
+Heart is not part of a Band.
+Figure 8-27 1 1
+Instantiation of the «kind» «kind» «mixin»
+Human Heart Person Performer Artist
+pattern that exemplifies d1
+situations in which
+transitivity does not hold 1
+across functional «role»
+parthood relations Individual Artist
+0..1 2..* 1..*
+«role»
+Band Member Band
+i1 d1
+X
+As an agent, a Person can be a member of a group (figure 8.26). For
+example, Eric Clapton is a member of the British Guitar Players. However,
+Clapton’s hands are not members of this group. That is, also in this case,
+transitivity does not hold across the two meronymic relations represented,
+since the combination of componentOf and memberOf relations is never
+transitive (figure 8.28).
+Figure 8-28 Although a 1 1
+human heart can be part «kind» «kind»
+Human Heart Person
+of an individual artist,
+which in turn is part of a
+group of artists, a human 1
+0..1 2..* 1..*
+heart is never a part of a
+«role»
+group of artists. This is Individual Artist M «collective»
+because the Group of Artists
+combination of
+componentOf and X
+memberOf parthood
+relations is never
+transitive
+There are a number of material relations in the model of figure 8.26. As it
+can be noticed, the explicit representation of the foundations of these
+relations contributes to make their meaning evident. Take for instance the
+relation parentOf between Parent and Offspring. In this case, we assume that
+parent is considered in this conceptualization in the legal not in the
+biological sense, and that in legal terms a person is a parent of another
+
+===== [原文第 386 页] =====
+
+AN APPLICATION OF THE RE-DESIGNED UML 363
+(offspring) iff the former is registered and legally recognized as such.
+Therefore, we explicit represent the Registration relators that connect
+parents to their offsprings.
+The explicit representation of the relator universal allows for the
+unambiguous representation of the cardinality constraints associated to the
+relating universals. This is also the case for the records relation between the
+universals Performer Artist and Track. The multiplicity one-to-many from
+Track to Performer Artist leaves open several possible interpretations for
+the meaning of this relation. Does this multiplicity mean that a track like
+Georgia on my mind can have several recordings (e.g., one by Ray Charles,
+and another by Jerry Lee Lewis)? By explicitly representing the Recording
+relator, the model makes clear that what is meant by a track is the result of
+specific recording. However, several artists can participate in one single
+recording (e.g., both Clapton and B.B.King participate in the recording of
+Riding with the King). Thus, the track Georgia on my mind recorded by Ray
+Charles, and the one recorded by Jerry Lee Lewis are different tracks.
+The model of figure 8.22 duplicates the relation creator between artist
+and album, and artist and track. The intention is to allow for the
+representation of tracks that are not parts of albums (i.e., that only exist as
+digital tracks). This situation is modeled in figure 8.26 by having AlbumTrack
+as a restriction of the type Track, in which the restriction condition is to be a
+part of an Album. However, it is unclear in the original model whether
+these two relations have the same real-world semantics. One interpretation
+is that, in case a track is part of an album, then the creator of the track must
+be same as the creator of that album. Still in this interpretation, in the case
+that different artists participate in the recording of different tracks of the
+same album (a song collection) they would all be considered creators of that
+album. The problem is that this interpretation does not allow for the
+situation in which an artist participates in the recording of one of more
+tracks of a given album, but is not considered an author of that album.
+Take, for example, U2’s Rattle & Hum. Although B.B.King participates in
+the recording of Angel of Harlem, he is not considered an author of that
+album. We therefore assume that the relation between an artist and an
+album is one of legal rights. This is model in figure 8.26 by an Authorship
+relator universal.
+In FOAF, the concept of an agent includes both living and deceased78
+persons. It has also an excessively informal concept of a Group, “covering
+informal and ad-hoc groups, long-lived communities, organizational groups within a
+workplace, etc”79. It also allows, for example, for the formation of groups
+78 The FOAF ontology also allows for both real and imaginary characters. We excluded
+imaginary characters in this specification for the sake of simplicity.
+79 FOAF Vocabulary Specification (http://xmlns.com/foaf/0.1/).
+
+===== [原文第 387 页] =====
+
+364 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+containing only deceased persons. The concept of group in FOAF, hence,
+seems to include entities that range from collectives with extensional
+identity principles to social complexes (organizations). We assume here that
+organizations should be considered as agents, but that mere extensional
+collections should not. Thus, Agents can be parts of Groups and, in
+particular, organizations are constituted by Groups. However, Groups are
+not considered here to be agents.
+At first, it seems that the concepts of an agent in FOAF and in
+MoGATU BDI are equivalent. However, in MoGATU, an agent bears
+mental states such as beliefs, desires and intentions. We assume here that
+only living persons and actual organizations can bear these mental states.
+We use the universal Active Agent to model the MoGATU concept of an
+agent. Active Agent is mixin subsuming both Living Person and Active
+Organization. Consequently, under these assumptions, a MoGATU agent is
+an anti-rigid universal. So, for instance, although Aristotle is a (FOAF)
+Agent, it cannot in the present world have mental states and, consequently,
+it is not an instance of Active Agent. We have an analogous situation for
+Organizations. For example, The Beatles cannot be considered a MoGATU
+agent in the present world.
+Mental states are existentially dependent entities. For example, a belief
+depends rigidly on a specific bearer active agent, i.e., a particular belief
+cannot exist without inhering one (and always the same) active agent.
+Mental states are therefore special types of intrinsic moments (modes) and
+are represented here as such.
+By objectifying intrinsic moments we can also represent their attributes
+and the relations they participate. For instance, every intention has an
+inhering priority quality, which is modeled in figure 8.26 via an attribute
+function that maps intentions to priority qualia in a priority level quality
+dimension. This quality dimension is a finite set of values ranging from level
+0 to level 10 and totally ordered under the higherThan and lowerThan
+relations.
+The relations moreImportantThan, lessImportantThan and asImportantAs
+relations between intentions are formal relations derived from the
+individual priority levels of their relata. The first two relations are anti-
+symmetric and transitive. The last one is an equivalence relation. As
+discussed in chapter 6, these meta-properties are derived from the meta-
+properties of the relations between qualia in the corresponding underlying
+quality dimension.
+
+===== [原文第 388 页] =====
+
+FINAL CONSIDERATIONS 365
+8.5 Final Considerations
+In chapter 2 of this thesis we have proposed a framework for language
+evaluation and design. This framework establishes a systematic way to
+evaluate the domain appropriateness of a modelling language by comparing
+a concrete representation of the universe of discourse referred by the
+language (represented in terms of a reference ontology) and a meta-model
+of this language. The goal is to reinforce the strongest possible
+homomorphism between these two entities.
+In this chapter, we provide an exemplification of this framework. As a
+representation of the selected general (meta-level) domain, we have the
+foundational cognitive ontology produced throughout chapters 4 to 7 of
+this thesis. As a selected language, we take the Unified Modeling Language
+(UML) as a candidate language for conceptual modelling of structural
+aspects of application domains. The choice for UML is based on the fact
+that this language is currently a de facto standard, and because it represents
+an interesting case study due to the complexity of its metamodel.
+Furthermore, there is a growing interest in the adoption of UML as a
+language for conceptual modelling and ontology representation (Cranefield
+& Purvis, 1999; Baclawski et al., 2001; Kogut et al., 2002). A more explicit
+statement of interest on applying UML for this purpose is made by the
+OMG Ontology Metamodel Definition Request for Proposals (OMG,
+2003a): “The familiarity of users with UML, the availability of UML tools, the
+existence of many domain models in UML, and the similarity of those models to
+ontologies suggest that UML could be a means towards more rapid development of
+ontologies. This approach continues the Object Management Group's ‘gradual move to
+more complete semantic models’ as noted in the Model Driven Architecture paper. It
+would also create a link between the UML community and the emerging Semantic
+Web community, much as other metamodels and profiles have created links with the
+developer and middleware communities.”
+As demonstrated in sections 8.1 to 8.3 of this chapter, the foundational
+ontology used suitably supports the redesign of the language’s metamodel to
+obtain a conceptual cleaner, semantically unambiguous and ontologically
+well-founded version of UML.
+Although not discussed here, an extension of this foundational ontology
+that includes perdurants and intentional and social entities has been employed to
+provide a foundation for agent modelling concepts (Guizzardi & Wagner,
+2005b), and to analyze the ontological semantics of the some enterprise
+modeling languages and frameworks (Guizzardi & Wagner, 2005a), among
+them most notably the REA (Resource-Event-Agent) framework (Geert &
+McCarthy, 2002). Moreover, a preliminary version of the ontologically
+well-founded UML produced in this chapter has been used with interesting
+
+===== [原文第 389 页] =====
+
+366 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+results for analyzing conceptual models of genome sequence applications in
+(Guizzardi & Wagner, 2002).
+Finally, in order to show the usefulness of the redesigned version of
+UML produced, we employ it to tackle some semantically intetoperability
+problems highlighted by (Ríos, 2003), which can happen in the integration
+of lightweight ontologies. These problems happen exactly because of the
+inadequacy of the modelling language used (OWL) in making explicit the
+underlying ontological commitments of the conceptualizations involved.
+The conceptual modelling language proposed here was proven useful in
+addressing these problems. First, by precisely representing the (modal)
+meta-properties of the underlying concepts, it allows for an explicit account
+of their ontological commitments. Second, by providing solutions to
+classical and recurrent problems in conceptual modelling (e.g.,
+representation of roles with multiple allowed types, the problem of
+transitivity of parthood relations, the problem of collapsing single-tuple and
+multiple-tuple multiplicity constraints in the representation of associations,
+among others), it allows for the production of conceptually clean and
+semantically unambiguous integrated models.
+This case study exemplifies the approach defended in this thesis for
+semantic interoperation of conceptual models (discussed in chapter 3). We
+defend that in a first phase of off-line meaning negotiation, an ontologically
+well-founded modelling language should be used. The main requirements
+of this language are domain and comprehensibility appropriateness. Once this
+meaning negotiation and semantic interoperation phase is complete, then a
+knowledge representation language can be used to express the results
+produced on this phase. The requirements of this second language instead
+are high computational efficiency and machine-understandability.
+In the original scenario proposed by Ríos, the ontologies used are
+created for the purpose of the example, with the aim to represent
+stereotypical cases. However, in section 8.4, we demonstrate that real
+ontologies exist in current Semantic web efforts which are structurally
+similar to the ones proposed by Ríos, and which are used by practitioners in
+concrete semantic web applications. Moreover, we also show that there are
+concrete efforts to unify these separate lightweight ontologies in context-
+aware applications (e.g., SOUPA) in a manner analogous to the one
+described in the scenario proposed by Ríos.
+
+===== [原文第 390 页] =====
+
+9
+Chapter
+9. Conclusions
+“Life can only be understood backwards
+but it must be lived forwards”
+Soren Kierkegaard
+In this chapter we discuss some final conclusions about the work presented
+in this thesis. In each of the previous chapters, we have already presented a
+final considerations section including a detailed discussion of the benefits of
+the approach proposed in that chapter, as well as its main advantages when
+compared to related work in the literature. For this reason, in the
+remaining of this chapter we focus mainly on two topics, namely, the most
+important research contributions of this thesis (sections 9.1 to 9.12), and
+plans for future work (section 9.13).
+9.1 Language Evaluation and (Re)Design Framework
+In chapter 2 of this thesis, we elaborate on the relation between a
+modeling language and a set of real-world phenomena that this language is
+supposed to represent. We focus on two aspects of this relation, namely,
+the domain appropriateness, i.e., the suitability of a language to model
+phenomena in a given domain, and its comprehensibility appropriateness, i.e.,
+how easy is for a user of the language to recognize what that language’s
+constructs mean in terms of domain concepts and, how easy is to
+understand, communicate and reason with the specifications produced in
+that language. We defend that both these properties can be systematically
+evaluated for a modeling language w.r.t. a given domain in reality by
+comparing a concrete representation of the worldview underlying this
+language (captured in a metamodel of the language), with an explicit and
+
+===== [原文第 391 页] =====
+
+368 CHAPTER 9 CONCLUSIONS
+formal representation of a conceptualization of that domain, or a reference
+ontology.
+We therefore propose a framework for language evaluation and
+(re)design which aims, in a methodological way, to approximate or to
+increase the level of homomorphism, between a metamodel of a language
+and a reference ontology. This framework comprises a number of
+properties (lucidity, soundness, laconicity, completeness) that must be reinforced
+for an isomorphism to take place between these two entities.
+The framework proposed combines two existing proposals in the
+literature:
+1. the one of Corin Gurr (Gurr, 1998, 1999), which focuses on the
+evaluation of individual representations;
+2. the one of Yair Wand and Ron Weber (Wand & Weber, 1989, 1990;
+Weber, 1997), which aims at the evaluation of representation systems.
+In addition, our framework extends these two proposals in several ways.
+Compared to them, our framework possesses the following advantages:
+– Gurr uses regular algebraic structures to model a domain
+conceptualization. We strongly defend the idea that the more we know
+about a domain the better we can evaluate and (re)design a language for
+domain and comprehensibility appropriateness. As we show in chapter
+2, there are important meta-properties of domain entities (e.g., rigidity,
+relational dependency) that are not captured by ontologically-neutral
+mathematical languages (such as algebras or standard set-theories), and
+that the failure to consider these meta-properties hinders the possibility
+of accounting for other important aspects in the design of visual
+modeling languages.
+– In Wand & Weber’s work, no attention at all is paid to pragmatic
+aspects of modeling languages. Here we show how the ontological meta-
+properties of the domain concepts captured in a reference ontology can
+be exploited in the design of efficient visual pragmatics for visual
+modeling languages.
+– Wand & Weber’s work focuses solely on the design of general
+conceptual modeling languages. The framework and the principles
+proposed here instead can be applied to the design of conceptual
+modeling languages irrespective to which generalization level they
+belong, i.e., it can be applied both at the level of material domains and
+corresponding domain-specific modeling languages, and at the (meta)
+level of a domain-independent (meta) conceptualization that underpins
+
+===== [原文第 392 页] =====
+
+ONTOLOGICAL FOUNDATIONS FOR CONCEPTUAL MODELING 369
+a general conceptual (ontology) modeling language. In fact, this
+ontology-based framework amounts to an important contribution to the
+area of domain-specific languages design methodologies (as
+acknowledged, for instance, in Girardi & Serra, 2004).
+– As in Wand & Weber’s proposal, the focus of our framework is on the
+level of systems of representations, i.e., on the evaluation of modeling
+languages, as opposed to a focus on individual diagrams produced using
+a language. Nevertheless, as it is shown in chapter 2, by considering
+desirable properties of the mapping of individual diagrams onto what
+they represent, we are able to account for desirable properties of the
+modeling languages used to produce these diagrams, extending in this
+aspect Wand & Weber’s work.
+Wand & Weber’s framework addresses solely the relation between
+ontological categories and the modeling primitives of a language. It pays no
+attention to the possible constraints governing the relation between these
+categories. Moreover, it does not consider the necessary mapping from
+these constraints to equivalent ones, to be established between the language
+constructs representing these ontological categories. For example, consider
+two ontological categories A and B, which are represented in a language
+metamodel by two constructs C and D. If there are constraints on the
+admissible relations between A and B, these constraints must be also
+represented in the language metamodel in terms of the possible relations
+between C and D. In chapter 3, we refine our framework, by establishing a
+formal relation between the set of valid models that can be produced in a
+domain modeling language, and the set of state of affairs which are deemed
+admissible by a conceptualization of that domain. To put it simply: let O be
+an ontology of a domain conceptualization C such that M is a valid model of
+O iff it represents a state of affairs deemed admissible by C. Now, let S be
+L
+the set of valid models of language L delimited by L’s metamodel MT; let
+S be the set of valid models of ontology O. We can formally define how
+O
+truthful L is to the domain conceptualization C, by comparing how close
+the sets S and S are. In an ideal situation, these sets coincide and MT and
+L O
+O are isomorphic. In other words, in this case, L admits as valid models all
+and only those that represent admissible state of affairs according to C.
+9.2 Ontological Foundations for Conceptual Modeling
+The language evaluation and design framework proposed here can be
+applied both at the level of material domains (e.g., genomics, archeology,
+
+===== [原文第 393 页] =====
+
+370 CHAPTER 9 CONCLUSIONS
+multimedia, fishery, law, etc.) and corresponding domain-specific modeling
+languages, and at the (meta) level of a domain-independent (meta)
+conceptualization that underpins a general conceptual (ontology) modeling
+language. Nevertheless, due to the objectives of this thesis, we have focused
+on the level of meta-conceptualizations and of general conceptual modeling
+languages.
+The domain appropriateness of a domain modeling language can be
+precisely defined in terms of the difference between the set of valid models
+of this language, and the set of intended models according to a given
+conceptualization of that domain. To put it baldly, an intended model
+according to a conceptualization C is a model that represents a state of
+affairs deemed admissible by C. Now, let C be a conceptualization of
+material domain in reality, such as genealogy. The possible state of affairs
+according to C would exclude, for instance, one in which a person is its
+own parent. As discussed in depth in chapter 3, the definition of which
+possible state of affairs comprises a material conceptualization C is far from
+arbitrary, but determined by the set of laws that constitute reality. So, we
+can define a meta-conceptualization C’, which contains all material
+conceptualizations C that are truthful to reality, i.e., domain
+i
+conceptualizations that admit only state of affairs that can actually exist in
+reality. By applying the same line of reasoning to this meta-level of
+abstraction we have that a suitable general conceptual (ontology) modeling
+language that can be used to create domain ontologies (or conceptual
+models of material domains) is one which valid models are exactly the
+intended models of the meta-conceptualization C’.
+Defining a repertoire of real-world categories (meta-conceptualization
+C’) that can be used to articulate domain conceptualizations of reality is the
+very business of the discipline of formal ontology in philosophy. Thus, this
+task can greatly benefit from the conceptual tools and theories that have
+been developed along the years in this area. A meta-ontology representing a
+meta-conceptualization C’ constructed using the theories developed by
+formal ontology in philosophy is named a foundational ontology.
+From an ontological point of view, most conceptual modeling
+languages (e.g., UML, ER, LINGO, CCT, OWL) commit to a simplistic
+set-theoretical meta-conceptualization, and to an inadequate theory of
+universals (either class or predicate nominalism). These ontological choices can
+be warranted for the so-called lightweight ontology representation languages
+(e.g., the Semantic web languages), by arguing in favor of mathematical
+simplicity and convenience, or to justify practical performance trade-offs.
+However, as discussed in depth in chapter 6, there are many serious
+philosophical problems with these commitments, which make them
+unsuitable as a foundation for a general conceptual modeling language.
+
+===== [原文第 394 页] =====
+
+THEORY OF UNIVERSALS AND UNIVERSALS TAXONOMIC STRUCTURES 371
+One of the main contributions of this thesis is to construct a meta-
+ontology which can be used as a foundation for conceptual modeling
+concepts and languages. As discussed in chapter 3, due to the objectives of
+conceptual modeling languages, this foundational ontology should be the
+result of a descriptive metaphysics effort. Thus, the conceptual modeling
+ontology proposed here considers not only results from metaphysics, but
+also from areas such as cognitive science and linguistics, with the main
+objective of capturing the ontological distinctions underlying natural
+language and human cognition.
+The foundational ontology proposed here is one of the few and one of
+the most comprehensives approaches for developing cognitive ontological
+foundations for conceptual modeling languages found in the literature. The
+benefits of such a choice have been demonstrated in the related work
+sections of chapters 4 to 7 of this thesis.
+The ontological foundations for conceptual modeling proposed here
+have been developed in four complementary parts, namely, classes and class
+hierarchies (chapter 4), part-whole relations (chapter 5), properties
+(chapter 6) and roles (chapter 7). In the following four subsections, we
+discuss the contributions of this thesis in each of these topics, respectively.
+9.3 Theory of Universals and Universals Taxonomic
+Structures
+In chapter 4, we present a well-founded theory of universals to address
+the topic of universals in conceptual (ontology) modeling. Universals are
+fundamental for conceptual modeling, being represented in all major
+conceptual modeling languages (e.g., OO classes, EER Entity types, OWL
+concepts, etc.), and in the practice of conceptual modeling, a set of
+concepts is often used to represent distinctions in different sorts of
+universals (Type, Role, State, Mixin, among others).
+However, there is still a deficiency of methodological support for
+helping the user of the language to decide how to model elements that
+denote universal properties in a given domain and, hence, modeling choices
+are often made in ad hoc manner. Likewise it is the judgment of what are
+the admissible relations between these concepts. In addition, as also
+discussed in chapter 4, there is still much debate in the conceptual
+modeling literature regarding the meaning of these categories.
+The theory of universals we propose is founded in a number of results
+in the literature of philosophy of language and descriptive metaphysics and
+supported by substantial empirical evidence from research in cognitive
+psychology. By using a number of formally defined meta-properties
+
+===== [原文第 395 页] =====
+
+372 CHAPTER 9 CONCLUSIONS
+(identity supply, identity carry, rigidity, relational dependency) we can
+generate a typology of universals, in which modeling concepts like types,
+roles, phases and mixins (among others) can be defined. Moreover, by
+considering the postulates proposed by this theory, we can formally define
+constraints on the possible relations to be established between these
+modeling concepts.
+This theory represents an important contribution to the theory of
+conceptual modeling. First, because it can be used to formally characterize
+these concepts which are ubiquitous in conceptual modeling, and to
+provide methodological guidelines for how to apply these modeling
+concepts in practice, e.g., by helping the user to choose the most suitable
+concept to model a given general term in the universe of discourse. In
+addition, the theory can serve as a well-founded basis to harmonize
+different conceptions of these entities found in the literature.
+Second, the theory can be used to evaluate the conceptual quality of
+type hierarchies (or concept taxonomies), and to solve recurrent modeling
+problems in the practice of conceptual modeling (as demonstrated in
+chapter 4). In particular, as discussed in section 9.7 below, by employing
+the categories and postulates of this theory we have been able to propose a
+design pattern capturing a solution to a recurrent and much discussed
+problem in role modeling.
+9.4 Two Systems of Modal Logic with Sortal
+Quantification
+In order to formally characterize the ontological distinctions and
+postulates proposed by the theory of universals aforementioned, we have
+presented two different (albeit complementary) extensions to traditional
+systems of quantified modal logics, namely, the languages L and L
+1 2
+discussed in chapter 4. Although far from complete, these languages are
+successful in formally characterizing in a simpler way the important
+distinction between sortals and general property universals (non-sortals)
+w.r.t. to the former’s exclusive ability to supply a principle of persistence
+and transworld identity to its instances. By doing this, we can address the
+limitations of classical (unrestricted extensional) modal logics, which
+reduces ontologically very different categories to the same logical footing.
+In particular, in the case of L we have employed the notion of
+1
+individual concept, as a possible ontological interpretation to the notion of
+object identifiers in conceptual modeling. Moreover, as demonstrated by
+(Heller et al., 2004), a language such as L can play an important role in
+1
+
+===== [原文第 396 页] =====
+
+THEORY OF CONCEPTUAL PART-WHOLE RELATIONS 373
+relating endurantistic and perdurantistic views of entities (views of an entity as
+an object and as a process, respectively).
+The language L is a system of intentional modal logic based on the first of
+1
+the four systems proposed in (Gupta, 1980). However, it contains some
+important differences. In one sense, it can be seen as an extension of
+Gupta’s proposal by elaborating on different types of sortal universals.
+However, differently from Gupta, it assumes an absolute qualified view of
+identity (van Leeuwen, 1991), as opposed to a contingent view. Thus, in our
+approach, although all principle of identities are sortal supplied, if two
+objects are identical according to one principle, then they are necessarily
+identitical. For Gupta, conversely, two objects can be identical in a given
+world and diverse in other. The disadvantage of this contingent view of
+identity is that it denies the so-called Leibniz’s Law, which is generally
+accepted as an axiom for the identity relation. As a result, it equates the
+identity relation with any equivalence relation.
+9.5 Theory of Conceptual Part-Whole Relations
+Part-whole relations are fundamental concepts both from a cognitive
+perspective, for the realization of many important cognitive tasks (Tversky,
+1989), and from an ontological perspective, serving as a foundational for
+the formalization of other entities that compose a foundational ontology.
+Parthood has been represented in practically all conceptual/object-
+oriented modeling languages (e.g., OML, UML, EER, LINGO), and
+although it has not yet been adopted as a modeling primitive in the
+Semantic web languages, some authors have already pointed out its
+relevance for reasoning in description logics (e.g., Lambrix, 2000).
+Nonetheless, in conceptual modeling, the concepts of part and whole
+are often understood only superficially. Consequently, the representation of
+these concepts in conceptual modeling languages is based on the very
+minimal axiomatization that these notions require. Moreover, despite it
+being an active topic in the conceptual modeling literature, there is still
+much disagreement on what characterizes this relation and about the
+properties that part-whole relations should have from a conceptual point of
+view.
+In chapter 5 we propose an ontological well-founded theory of
+conceptual part-whole relations, which aims at providing precise formal
+characterizations and real-world semantics for these concepts. This theory
+is organized in a typology of parthood relations. The categories in this
+typology are generated in the following manner. First, we consider a
+number of theories of parts from formal ontology in philosophy
+(Mereologies). These formal theories provide an important starting point
+
+===== [原文第 397 页] =====
+
+374 CHAPTER 9 CONCLUSIONS
+for the understanding and axiomatization of the notion of part. However,
+despite their importance, these theories concentrate merely on a formal
+notion of part and, hence, they fall short in fully characterizing the relation
+of parthood from a conceptual point of view. Thus as an extension to the
+mereological core of our typology, on the basis of the literature on
+meronymic relations in linguistic and cognitive sciences, we recognize the
+existence of not one but four types of part-whole relations, based on the
+type on ontological entities they relate. As a second dimension to create
+categories in this typology, we consider a number of meta-properties that
+part-whole can possess. These meta-properties designate: (i) whether
+objects can share parts; (ii) whether an object only exists being part of a
+specific whole (or of a whole of certain kind); (iii) whether an object only
+exists having a specific object as part (or a part of a specific kind). All these
+meta-properties are formally characterized using a modal logics approach.
+The theory also shows that these two dimensions are not completely
+orthogonal, i.e., by selecting the type of a parthood relation based on the
+first dimension (i.e., based on the ontological category of its relata), a
+number of meta-properties on the second dimension are implied. In
+addition, each type of parthood selected in the first dimension determines a
+particular type of mereology (e.g., minimal, extensional) that should
+constitute the basic axioms of that specific relation.
+This typology contributes to the theory of conceptual modeling by
+providing ontological foundations and real-world semantics for this
+important construct of conceptual modeling languages. Moreover, it helps
+to precisely characterize the relation between some of the entities forming
+this typology and one of the most important modeling concepts in
+conceptual modeling, namely, the concept of roles (see chapter 7). In
+particular, we use the distinction between de re and de dicto modality in the
+literature of philosophical logic to characterize the different formal
+properties of the relations of specific dependent parthood from the whole to the
+part, depending whether the whole universal is rigid or anti-rigid.
+The explicit consideration of the modal meta-properties of part-whole
+relations together with those of the universals instantiated by their relata,
+constitute an important contribution not only to conceptual modeling, but
+also to the areas of software design and implementation. For example,
+inseparability and essentiality of parts in a part-whole relation constitute a
+sort of existential dependence relation, which imposes constraints on the
+relation between the life cycles of the relata. Understanding and making
+explicit these constraints is of fundamental importance not only for
+understanding and describing reality, but also, for example, for correctly
+specifying the relation between the life cycles of objects in object-oriented
+programming.
+
+===== [原文第 398 页] =====
+
+CONTRIBUTIONS TO THE PROBLEM OF TRANSITIVITY IN CONCEPTUAL PART-
+WHOLE RELATIONS 375
+9.6 Contributions to the Problem of Transitivity in
+Conceptual Part-Whole Relations
+The problem of transitivity of part-whole relations is a much debated
+topic not only in conceptual modeling but also in the linguistic and
+cognitive science literatures.
+In many conceptual modeling languages (e.g., UML) part-whole
+relations are always considered transitive. However, as discussed in chapter
+5, examples of fallacious cases of transitivity among part-whole relations
+abound.
+In chapter 5, we discuss the relation between transitivity and the
+unifying relations characterizing the parts of a given whole. We conclude that
+if we consider a unique general sense of parthood, transitivity cannot be
+said to hold unrestricted, but only with respect to certain contexts. The
+delimitation of contexts, however, typically requires extensive knowledge of
+the domain being modeled.
+In order to provide methodological assistance to the conceptual
+modeler in this task, we build on the different types of part-whole relations
+comprising the typology discussed in section 9.5. We demonstrate in
+chapter 5 that, by selecting the type of a part-whole relation in the first
+dimension aforementioned (i.e., according to the ontology category of its
+relata), we can determine which combination of parthood relations is
+transitive. The four types of part-whole relations considered in this respect
+are: (a) subQuantityOf; (b) subCollectionOf; (c) memberOf; (d) componentOf. As
+we have demonstrated, the combinations (a) + (a), (b) + (b) and (c) +
+(b) are always transitive. Thus, chains such as (a) + … + (a), or (c) + (b)
++ … + (b) will always delineate contexts. The combinations (c) + (c),
+(d) + (c), in contrast, are never transitive. Since most individuals
+represented in conceptual models are functional complexes, most part-
+whole relations represented are of the sort (d). This combination (d) + (d)
+is however itself non-transitive, and holds only in certain contexts. Other
+combinations such as (a) + (d), (b) + (d) are not possible. In these cases,
+the involved relations require relata of incompatible types. For instance, the
+combination x is a subQuantity of y, and y is a componentOf z is not possible
+since y cannot be both a quantity and a functional complex.
+The precise definition of these contexts for functional parthood
+relations is of great importance not only for problem-solving in conceptual
+modeling, but also for software design and implementation. As discussed in
+(Odell & Bock, 1998), the transitivity of parthood relations has a strong
+impact on the propagation of properties and method invocations in object-
+oriented languages. For this reason, by building on the pioneering theory of
+transitivity of linguistic functional parthood relations proposed by (Vieu &
+
+===== [原文第 399 页] =====
+
+376 CHAPTER 9 CONCLUSIONS
+Aurnague, 2005), we propose a number of visual patterns that can be used
+to identify these contexts in conceptual class diagrams (chapter 7).
+9.7 The Role Modeling with Disjoint Admissible Types
+Design Pattern
+A known and much discussed problem in role modeling in the literature
+is the problem of specifying admissible types for Roles that can be filled by
+instances of disjoint types. This problem led (Steimann, 2000b), for
+example, to propose a complete separation of role and type hierarchies in
+conceptual models. As discussed in chapter 4, this solution implies a radical
+transformation to the metamodels of most of the current conceptual
+modeling languages.
+By employing the theory of universals discussed in section 9.3, we
+propose an ontological design pattern capturing a standard solution to this
+problem. The adequacy of this design pattern is demonstrated by several
+examples throughout the thesis.
+We believe that ontological design patterns such as this one, which
+captures standard solutions for recurrent conceptual modeling problems,
+represent an important contribution to the task of defining sound
+engineering tools and principles for the practice of conceptual modeling.
+9.8 A Foundation for Harmonizing Different Concepts
+of Roles in the Literature
+In (Wieringa et al., 1995), the authors offer an interesting alternative to
+the traditional notion of roles in conceptual and object-oriented modeling.
+They also propose a separation of role and type hierarchies, but for radically
+different reasons. Their main motivation is based on a philosophical
+problem known as The Counting Problem (Gupta, 1980). As we have shown
+in chapter 7, this problem is actually fallacious and, thus, the separation of
+role and type hierarchies cannot be argued for on this basis. Nonetheless,
+there is an important truth highlighted by their argument which is generally
+neglected in most conceptual modelling approaches, namely, that in
+different situations one might want to count “role instances” in different
+senses.
+The notion of role proposed by Wieringa et al. is one in which role
+individuals are entities that are existentially dependent of their players.
+Moreover, role universals are responsible for supplying principles of identity
+
+===== [原文第 400 页] =====
+
+AN ARISTOTELIAN ONTOLOGY FOR ATTRIBUTES, WEAK ENTITIES AND
+RELATIONSHIPS 377
+for their instances, which are different from the ones supplied by the
+universals of their players. This view is also shared by (Loebe, 2003).
+By relying of the ontological categories of moments and qua individuals
+discussed in chapter 6, we manage to provide an ontological interpretation
+for the notion of roles proposed by Wieringa et al. and Loebe. Moreover,
+we manage to harmonize it with the more common view of roles taken in
+the literature (and, in particular, in the typology of section 9.3), and the
+one which more naturally represents the commonsense use of roles in
+ordinary language, namely, the conception of roles as relationally dependent
+and anti-rigid substantial universals.
+Finally, by explicitly representing roles as both substantial universals
+and qua individual universals, we can account in an unambiguous way for the
+alternative senses of counting “role instances” previously mentioned.
+9.9 An Aristotelian Ontology for Attributes, Weak
+Entities and Relationships
+In chapter 6, we present the core of the foundational ontology proposed
+here, organized in terms of the so-called Aristotelian ontological square
+comprising the category pairs Substantial-Substantial Universal, Moment-
+Moment Universal. This ontology constitutes an important contribution to the
+theory of conceptual modeling, by enabling simple, unambiguous and
+ontologically interesting real-world semantics to be defined for the
+conceptual modeling categories of attributes, weak entities and relationships.
+From a metaphysical point of view, these categories allow for the
+construction of a parsimonious ontology, based on the primitive and
+formally defined notion of existential dependency. This has been possible since,
+(i) by using this existential dependency meta-property we can differentiate
+which particulars in the domain are substantials and which are moments; (ii)
+based on the multiplicity of entities a moment depends on, we can
+distinguish between qualities and relators; (iii) with qualities we can explain
+formal relations and weak entities, and with relators, material relations; (iv)
+finally, with moments we can explain the relation of exemplification, and with
+exemplification characterization.
+From a conceptual point of view, this ontology allows for the creation
+of a conceptual modeling language with great simplicity and preciseness of
+its constructs. For example, in the UML profile generated in chapter 8 all
+represented universals are either universals of independent entities
+(substantial universals), or universals which instances are existentially
+dependent of other instances (moment universals). In addition, all material
+associations can be reduced to primitive relations of existential dependence.
+
+===== [原文第 401 页] =====
+
+378 CHAPTER 9 CONCLUSIONS
+As a consequence, the user of this modeling language is guided in the
+choice of how to model the elements of the universe of discourse by a
+formally defined and, thus, unambiguous relation of existential dependence.
+As discussed in chapter 6, despite being ubiquitous in conceptual
+modeling languages, relationships are particularly problematic and
+ambiguous constructs. However, by employing (explicitly represented)
+relators, we can provide not only an ontologically well-founded
+interpretation for them, but also one that can accommodate more subtle
+linguistic distinctions. Additionally, from a conceptual point of view, we can
+produce models that are free of cardinality constraint ambiguities, i.e.,
+models in which single-tuple and multiple-tuple cardinality constraints are
+explicitly differentiated and represented. Furthermore, with the notions of
+qualities and relators we can define qua individuals, and with the latter we
+have managed to provide a foundation and terminological clarification,
+which harmonizes two competing notions of roles present in the conceptual
+modeling literature (see section 9.8). Furthermore, the ontological category
+of relators shall play an important role in extending our ontology with: (i)
+an ontology of perdurants: relators are typically founded on individual processes
+or events and, as discussed in chapter 6, they can play an important role as a
+mechanism for consistency preservation between static and dynamic
+conceptual models; (ii) an ontology of social and intentional entities: many social
+bonds (e.g., commitments, claims) are types of relators (Guizzardi &
+Wagner, 2005a). Moreover, the notion of relators presented here is akin to
+the one of affordances in organizational semiotics (Stamper et al., 2000).
+9.10 Ontological Foundations for Attributes Values and
+Attribute Value Spaces
+Traditionally, in conceptual modeling, value domains are taken for
+granted. In general, in conceptual modeling languages, they are only
+superficially considered by taking primitive datatypes as representing
+familiar mathematical sets (e.g., natural, integer, real, Boolean) and the
+focus has been almost uniquely on mathematical specification techniques.
+In chapter 6, besides the entities that constitute the four-categorical
+ontology aforementioned, we explicitly take into account the conceptual
+measurement structures in which particular qualities are perceived (and
+conceived). By employing the theory of conceptual spaces, we can provide an
+ontological interpretation for the conceptual modeling notion of attribute
+values and attribute value domains.
+As discussed in chapter 6, many benefits arise from the use of conceptual
+spaces and related notions (e.g., quality domains and quality dimensions), as
+
+===== [原文第 402 页] =====
+
+AN ONTOLOGICALLY WELL-FOUNDED UML VERSION FOR CONCEPTUAL
+MODELING AND ONTOLOGY REPRESENTATION 379
+theoretical tools for conceptualizing attribute values and value domains.
+Firstly, quality domains and the constraints relating different quality
+dimensions captured in its structure can provide a sound basis for the
+conceptual modeling representations of the associated structured datatypes,
+constraining the possible values that their fields can assume. In other words,
+whatever constraints should be specified for a datatype, they must reflect
+the geometrical structure of the quality domain underlying this datatype.
+Moreover, as demonstrated in chapters 6 and 7, from the structure of a
+certain quality domain, one can derive meta-properties (e.g., reflexivity,
+asymmetry, transitivity) for the formal relations based on this domain. That
+is to say, explicitly represented characteristics of conceptual spaces can
+provide an ontological explanation for these meta-properties.
+Other approaches to ontology-based conceptual modeling in the
+literature (e.g., Evermann & Wand, 2001b) propose that the conceptual
+modeling representations of natural Kinds (a type of substance sortals) should
+be accompanied by a constraint specification, which restricts the possible
+values that the attributes of a substantial thing can assume, i.e., which
+delineates the lawful state space of that kind. As discussed in chapter 6, a
+conceptual space associated with a substance sortal is the cognitive
+counterpart of the lawful state space of that substance sortal. However,
+differently from the lawful state spaces, the conceptual spaces approach
+acknowledges that quality domains can themselves be multidimensional,
+exhibiting a constrained substructure that can occur in the definition of
+conceptual spaces associated with possibly different substantial universals.
+For this reason, we believe that the explicit representation of quality
+domains (associated with quality universals) as datatypes not only provides a
+further degree of structuring on lawful state spaces, but it also allows for a
+potential reuse of specifications of a subset of its constraints.
+Finally, the explicit account of conceptual spaces and their constituent
+domains and dimensions afford the conceptualization of alternative
+measurement structures for a given ontological entity. Furthermore, the
+possibility of defining transformations and projections between these
+explicitly represented structures facilitates the tasks of knowledge sharing
+and semantic interoperability.
+9.11 An Ontologically Well-Founded UML version for
+Conceptual Modeling and Ontology Representation
+The ontology constructed throughout chapters 4 to 7 of this thesis is
+aimed at providing ontological foundations for conceptual modeling
+concepts and real-world semantics for the related constructs. The choice of
+
+===== [原文第 403 页] =====
+
+380 CHAPTER 9 CONCLUSIONS
+concepts on which we focus in this ontology (types and their instances, type
+taxonomies, associations, attributes, attribute values and attribute value
+spaces, part-whole relations) was strongly influenced by their importance in
+the practice of conceptual modeling, but also by their generality as being
+represented in constructs of existing conceptual modeling languages.
+In chapter 8, we apply this foundational ontology as a reference for
+analyzing the ontological appropriateness of the Unified Modeling Language
+(UML) for the purpose of conceptual modelling and ontology
+representation. This effort is meant first as a case study of the language
+evaluation and (re)design framework proposed here. However, due to the
+following reasons, the ontologically well-founded re-designed version of
+UML proposed represents itself an important research contribution of this
+thesis: (i) the current status of UML as de facto standard modeling language;
+(ii) the growing interest in its adoption as a language for conceptual
+modelling and ontology representation; (iii) the current scarcity of
+foundational (as opposed to lightweight) conceptual modelling languages.
+We emphasize, however, that this foundational ontology is independent
+of particular modeling languages and, hence, it can in principle be used as a
+foundation for analyzing any structural conceptual modeling language (e.g.,
+EER, OML, LINGO, OWL). For instance, in (Guizzardi & Wagner,
+2005a), an extension of the foundational ontology proposed here has been
+employed to analyze the ontological semantics of some enterprise modeling
+languages and frameworks (e.g., the REA framework) and, in (Wagner &
+Taveter, 2004), as the ontological foundation of the AORML agent-
+modeling language.
+By using the evaluation and (re)design framework proposed here, we
+have managed to demonstrate cases in which each of the properties of a
+suitable representation mapping is lacking in the current UML meta-model
+when interpreted in terms of our reference ontology. In other words, as a
+conceptual modelling and ontology representation language, the UML
+meta-model can be shown to contain cases of construct incompleteness,
+overload, redundancy and excess.
+In order to remedy this situation, we have proposed a number of
+modifications to the UML meta-model, producing a conceptually cleaner,
+semantically unambiguous and ontologically well-founded version of the
+language. Moreover, since the constructs in the re-designed meta-model
+can be unambiguously identified by formally defined ontological meta-
+properties, this approach provides the important additional benefit of
+methodologically supporting the user of the language in deciding how to
+model the elements of the universe of discourse.
+We believe that one should attempt to shield as much as possible the
+user of a conceptual modelling language from the complexity of the
+underlying ontological theory. Therefore, it is our strategy to (whenever
+
+===== [原文第 404 页] =====
+
+A CASE STUDY ON THE INTEGRATION AND ANALYSIS OF SEMANTIC WEB
+ONTOLOGIES 381
+possible) represent the ontological principles underlying a language in terms
+of syntactical constraints of this language. For example, since the postulate 4.2
+of our typology of universals (see section 9.3) is represented as a constraint
+in the redesigned UML meta-model, a user’s model in which a class
+regarded as anti-rigid (e.g., customer) is a subclass of one regarded as rigid
+(e.g., person) is a syntactically (grammatically) incorrect model. Therefore, even
+if a conceptual modeller is unlearned about the ontological foundations of a
+given language, he can still produce only ontologically correct models
+(intended models) just by being accurate in the use of that language’s
+grammar.
+Finally, we emphasize that this strategy follows an analogous process
+occurring in human natural languages, since, according to (Chomsky,
+1986), the grammars of natural languages have the properties they do to
+reflect the properties of ontological categories underpinning human
+cognition. Thus, as exemplified in chapter 4, some natural language
+constructions are ungrammatical for ontological reasons (e.g., only general
+terms representing sortal universals can be combined with quantifiers and
+determiners).
+9.12 A Case Study on the Integration and Analysis of
+Semantic Web Ontologies
+In chapter 3, we discuss the two-level approach defended in this thesis
+for semantic interoperation of conceptual models. We defend that in a first
+phase of off-line meaning negotiation, an expressive and ontologically
+adequate modelling language should be used for comparing the candidate
+models and making explicit their underlying ontological commitments.
+Once this meaning negotiation and semantic interoperation phase is
+complete, then a computationally efficient representation language can be
+used to express the results of this phase.
+In chapter 8, we exemplify the first phase of this process by using the
+UML version proposed here to analyze and integrate several Semantic web
+lightweight ontologies. The scenario analyzed is on the integration of
+Semantic web ontologies in the scope of a context-aware service platform.
+This scenario was originally proposed in (Ríos, 2003) to illustrate the
+inadequacy of Semantic web languages in making explicit the underlying
+ontological commitments of the conceptualizations involved. Here, this
+scenario has been extended by considering real Semantic web models,
+which are structurally similar to the ones proposed by Ríos, and which are
+used by practitioners in concrete Semantic web applications.
+
+===== [原文第 405 页] =====
+
+382 CHAPTER 9 CONCLUSIONS
+As shown in chapter 8, through this case study, we have managed to
+demonstrate the adequacy of the language proposed and, consequently, of
+its underlying foundational ontology. In particular, this case study
+exemplifies the importance of the results achieved here to Semantic web-
+related projects such as A-MUSE80 (Architecture Modelling Utility for
+Service Enabling) and AWARENESS81 (AWARE Mobile NEtwork and
+ServiceS).
+Finally, in chapter 2 we have illustrated the design of a domain-specific
+modelling language based on a domain ontology of geneology. In that
+chapter, this example is presented as an illustration of the language
+evaluation and (re)design framework proposed. However, as discussed
+there, the derivation of suitable syntactical and pragmatic constraints for the
+designed language depends on suitability of the domain ontology
+represented. Therefore, that example can now be seen also as an additional
+exemplification of the usefulness of the modelling language and the
+ontological concepts proposed here.
+9.13 Future Work
+In this thesis, we aim at developing ontological foundations for
+structural conceptual modeling concepts. As a result, the foundational
+ontology proposed is centered in the ontological category of endurants and
+endurant universals. In (Guizzardi & Wagner, 2004; 2005a; 2005b), we
+present an extension of this ontology as a component of a larger one named
+UFO (Unified Foundational Ontology).
+UFO is organized in three incrementally layered compliance sets:
+1. UFO-A: essentially the foundational ontology proposed here;
+2. UFO-B: defines, as an increment to UFO-A, terms related to
+perdurants;
+3. UFO-C: defines, as an increment to UFO-B, terms explicitly related to
+the spheres of intentional and social things, including linguistic things.
+This division reflects a certain stratification of our “world”. It also
+reflects different degrees of scientific consensus: there is more consensus
+about the ontology of endurants than about the ontology of perdurants, and
+there is more consensus about the ontology of perdurants than about the
+ontology of intentional and social things.
+80 http://a-muse.freeband.nl/
+81 http://awareness.freeband.nl/
+
+===== [原文第 406 页] =====
+
+FUTURE WORK 383
+The usefulness of this extended ontology has been already
+demonstrated in analyzing agent related concepts (Guizzardi & Wagner,
+2004; 2005b) and enterprise modeling languages (Guizzardi & Wagner,
+2005a). Nevertheless, UFO-B and UFO-C are still in a preliminary stage of
+development and, thus, substantial work still needs to be done in
+understanding and formally characterizing the entities constituting these
+ontologies.
+As discussed in chapter 3, in domain engineering, ontology
+representation languages can play an important role, providing useful
+abstractions for representing domain models. However, once a domain
+model (domain ontology) is represented, there is still the problem of
+systematically deriving from it reusable artifacts (e.g., frameworks), which
+preserve the characteristics of the conceptualization expressed in that
+model. The same situation occurs in traditional software engineering, in
+which design and implementation specifications should also preserve the
+real-world semantics of the domain conceptualization (captured in a
+conceptual model of the domain). This problem is known as the impedance
+mismatch problem (Guizzardi & Falbo & Pereira Filho, 2001a).
+In (Guizzardi & Falbo & Pereira Filho, 2001a,b; 2002) and (Falbo &
+Guizzardi & Duarte, 2002), we propose a systematic and semantics-
+preserving approach for deriving object-oriented frameworks from domain
+ontologies expressed in LINGO. The derivation methodology proposed
+comprises a spectrum of techniques, namely, mapping directives, design
+patterns and formal translation rules. For example, in (Guizzardi & Falbo &
+Pereira Filho, 2002) a design pattern is proposed that guarantees the
+preservation of some ontological properties of part-whole relations
+(irreflexivity, asymmetry, transitivity and shareability) in object-oriented
+implementations.
+When evaluated in terms of the foundational ontology proposed here,
+LINGO can be shown to be seriously incomplete. A natural extension of
+the work aforementioned is the investigation of similar methodological
+mechanisms for deriving object-oriented implementations and frameworks
+that preserve the ontological properties of domain models expressed in the
+conceptual modeling language proposed here.
+There are also interesting possibilities for future work on the topic of
+domain-specific visual languages evaluation and (re)design. Firstly, a more
+systematic account is needed of the connection between ontological meta-
+categories (and their meta-properties) and, systems of visual signs. An
+interesting approach to pursue this topic would be in the lines of the
+Algebraic Semiotics program proposed in (Goguen, 1999), since such an
+approach should consider a more comprehensive exploration of semiotic
+theory, but doing it in a precise way. However, differently from the latter,
+domain models should be suitably represented in terms of expressive
+
+===== [原文第 407 页] =====
+
+384 CHAPTER 9 CONCLUSIONS
+domain ontologies, in which ontological meta-properties of the elements of
+a conceptualization are explicitly represented, as opposed to focusing solely
+on abstract (algebraic and category-theoretical) domain specifications.
+The establishment of systematic connections between real-world
+semantic domains, meta-models, and visual systems of concrete syntaxes
+shall provide a solid basis for the construction of semantic aware (meta)
+modeling case tools for domain-specific visual language evaluation and
+(re)design. Additionally, with the development of systematic approaches for
+deriving frameworks from expressive domain ontologies (along the lines
+previously discussed) these tools can also support the creation of libraries of
+reusable domain artifacts, thus, bridging the gap between domain-specific
+conceptual modeling and design/implementation. One should refer to
+(Falbo et al., 2002b; Falbo et al., 2003) for an example of an ontology-
+based semantic software engineering environment based on the frameworks
+derivation approach aforementioned.
+In this thesis, we have shown many conceptual modeling benefits
+resulting from the application of the theory of conceptual spaces in the
+foundation ontology proposed here. However, there are many other aspects
+of this theory, which were not explored in this work, but which shall be
+pursued in future investigations.
+For example, as briefly discussed in chapter 6, conceptual spaces can
+be used for the construction of Portions (Gerlst & Pribbenow, 1995), i.e.,
+dynamically assembled collectives built by selecting certain parts of an
+integral object, according to certain internal properties of this object.
+Examples include: (a) the reddish parts of an object; (b) the tall animals in
+the group. The notion of contrast classes in the theory of conceptual spaces
+(Gardenfors 2000; 2004) can allow for interesting cases of non-monotomic
+reasoning in situations such as depicted in (b). For instance, although every
+squirrel is an animal, a tall squirrel is not a tall animal. As argued by (Gerlst
+& Pribbenow, 1995), Portions can play an important role in reasoning about
+physical objects. In particular, they can be useful in context-dependent
+reasoning, by supporting the construction of dynamically created aggregates
+depending on a given context (e.g., the crowded areas of a geographical
+location, the restored parts of a museum).
+Another aspect of this theory that could be useful in context-aware
+scenarios is the notion of context matrices, which can be used to emphasize
+certain quality dimensions of conceptual spaces in detriment of others
+depending on the circumstance. Take, for instance, a wayfinding service. In a
+day context, the best wayfinding landmark to be used by this service could be
+a façade with the most contrasting color. In contrast, in a night context, it
+can be simply the highest or widest landmark (Raubal, 2004).
+Finally, conceptual spaces provide a sound mechanism for accounting
+for relations such as resemblance, complementation, and opposition between
+
+===== [原文第 408 页] =====
+
+FUTURE WORK 385
+universals. As a consequence, one can also account for relations such as
+these between individuals instantiating those universals. Besides the
+theoretical importance of this mechanism for a theory of conceptual
+modeling (as discussed in chapter 6), it allows for the construction of
+conceptual models which can support approximate (inexact) reasoning
+applications (e.g., inexact service matching). This topic should also be explored
+in future research.
+Besides contributing to the development of a philosophically and
+cognitive principled theory of conceptual modeling, it is also a general
+objective of this thesis to work towards the development of sound practical
+tools for the disciplines of conceptual modeling and ontological
+engineering. We believe that the development of these tools constitutes an
+important step, contributing to the maturity of these disciplines as
+engineering disciplines.
+In this thesis, we have pursue this latter goal in several manners, for
+instance, by proposing a systematic evaluation and (re)design method, by
+providing methodological guidelines for helping the user in deciding how to
+model elements of given conceptualization, by proposing a modeling
+language in which ontological principles are incorporated as the language’s
+syntax constraints, or by proposing formal languages in which these
+ontological principles are embedded in the language’s semantic theory.
+Moreover, an important contribution of this thesis in this direction is the
+creation of an ontological design pattern that captures a situation-independent
+solution for a classical and recurrent problem in conceptual modeling. With
+the extension of the ontological theory proposed here to incorporate other
+aspects of reality (UFO-B and UFO-C), we shall continue to investigate the
+development of conceptual modeling engineering tools in all these
+directions.
+
+===== [原文第 409 页] =====
+
+
+
+===== [原文第 410 页] =====
+
+References
+Abrial, J-R. ‘Data semantics’, Klimbie and Koffeman (eds.) Data Management Systems, North-
+Holland, 1974.
+Aguiar, A., Baillargeon, R. ‘2.5-month-old infants_ reasoning about when objects should and
+should not be occluded’. Cognitive Psychology, 39, 116–157, 1999.
+Albano, A.; Bergamini, R.; Ghelli, G.; Orsini, R. ‘An object data model with roles’, in: R.
+Agrawal, S. Baker, D. Bell (Eds.), Proceedings of the 19th International
+Conference on Very Large Databases, Morgan Kaufmann, Dublin, pp. 39-51,
+1993.
+Alberts L. K. ‘YMIR: a sharable ontology for the formal representation of engineering design
+knowledge’, Formal Design Methods for Computer-Aided Design, Elsevier/IFIP,
+1994.
+Almeida J.P.A; Guizzardi,G.; Pereira Filho, J.G. ‘Agent-Mediators in Media on Demand
+Eletronic Commerce’, VII International Congress of new technologies and
+Computer Applications, Cuba, 2000.
+Angelelli, I. ‘On identity and interchangeability in leibniz and frege’. Notre Dame Journal of
+Formal Logic, 8(1-2):94–100, 1967.
+Anglin, J.M. ‘Word, Object and Conceptual Development’, New York, Norton, 1977.
+Anscombe, G. E. M. ‘Under a description’. Nous, 13(2), 1979.
+Arango, G, Williams, G., and Iscoe, N. ‘Domain Modeling for Software Engineering’,
+Proceedings of ICSE 1991: The International Conference on Software
+Engineering. ACM Press, Austin, Texas, 1991.
+Arango, G. ‘Domain Analysis Methods’, Workshop on Software Architecture, Los Angeles. Los
+Angeles: USC Center for Software Engineering, 1994.
+Arango, G., Prieto-Diaz, R. ‘Domain Analysis Concepts and Research Directions’. Workshop on
+Software Architecture, USC Center for Software Engineering, Los Angeles, EUA.
+Los Angeles,1994.
+Aristotle. ‘Complete Works’, edited by Jonathan Barnes, 2 vols., Princeton: Princeton
+University Press, 1984.
+Armstrong, D.M. ‘A World of State of Affairs’, Cambridge Studies in Philosophy, Cambridge
+University Press, 1997.
+Armstrong, D.M. ‘Universals: An Opinionated Introduction’, Westview Press, 1989.
+
+===== [原文第 411 页] =====
+
+388 REFERENCES
+Artale, A., Franconi, E., Guarino, N., and Pazzi, L., ‘Part-Whole Relations in Object-Centered
+Systems: an Overview’, Data and Knowledge Engineering, 20(3), 1996, pp. 347-
+383.
+Baader F., Horrocks, I., Sattler, U. ‘Description logics as ontology languages for the semantic
+web’. Lecture Notes in Artificial Intelligence. Springer, 2003.
+Baclawski K. et al. ‘Extending UML to Support Ontology Engineering for the Semantic Web’,
+Fourth International Conference on the Unified Modeling Language: UML 2001,
+Toronto, Canada, 2001.
+Bacon, J. ‘Universals and Property Instances. The Alphabet of Being’, Oxford: Blackwell, 1995.
+Baek, A. ‘Syllogism with reduplication in Aristotle’. Notre Dame Journal of Formal Logic,
+23(4):453–458, 1982.
+Balaguer, M. ‘Platonism in Metaphysics’, Stanford Encyclopedia of Philosophy, [online:
+http://plato.stanford.edu/entries/platonism/], capture in 2004.
+Baldinger, K. ‘Semantic Theory: Towards a Modern Semantics’, Palgrave Macmillan, 1980.
+Batra, D.; Hoffler, J. A.; Bostrom, R. P. ‘Comparing representations with relational and EER
+models’, Communications of the ACM, v.33 n.2, p.126-139, Feb. 1990
+Bechhofer, S.; van Harmelen, F.; Hendler, J.; Horrocks, I.; McGuiness, D.; Patel-Shneider, P.;
+Stein, L.A., ‘OWL Web Ontology Language Reference’, W3C Recommendation,
+Feb. 2004, [online: http://www.w3.org/TR/owl-ref/], 2004.
+Berners-Lee T. ‘Information Management: A Proposal’. CERN Report, [online:
+http://www.w3.org/History/1989/proposal.html], 1989-1990.
+Berners-Lee T., Hendler, J., Lassila, O. ‘The Semantic Web’, Scientific American, May, 2001.
+Bézivin, J., Gerbé, O., ‘Towards a Precise Definition of the OMG/MDA Framework’, ASE'01,
+Automated Software Engineering, San Diego, USA, November 26-29, 2001.
+Bock, C.; Odell, J. ‘A More Complete Model of Relations and Their Implementation: Relations
+as Object Types’, Journal of Object-Oriented Programming Vol 10, No 3. June,
+1997a.
+Bock, C.; Odell, J. A ‘More Complete Model of Relations and Their Implementation:
+Mappings’, Journal of Object-Oriented Programming, October, pp.28-30, 1997b.
+Bock, C.; Odell, J.: ‘A More Complete Model of Relations and their Implementation: Roles’.
+Journal of OO Programming, May, 1998, 51–54.
+Bodart, F., Patel, A., Sim, M., Weber, R. ‘Should Optional Properties Be Used in Conceptual
+Modelling? A Theory and Three Empirical Tests’, Information Systems Research,
+Vol.12, No. 4, December, pp.384-405, 2001.
+Bonatti, L., Frot, E., Zangl, R., & Mehler, J. ‘The human first hypothesis: identification of
+conspecifics and individuation of objects in the young infant’. Cognitive
+Psychology, 44, 388–426, 2002.
+Booch, G., ‘Object-Oriented Analysis and Design’, Benjamin-Cummings, 1994.
+Booth, Amy E. & Waxman, Sandra R. ‘Mapping words to the world in infancy: Infants’
+expectations for count nouns and adjectives’. Journal of Cognition and
+Development, 4(3), 357-381, 2003.
+Borgida, A. ‘Knowledge Representation, Semantic Data Modeling: What’s the Difference?’,
+Proceedings of the 9th International Conference on Conceptual Modeling,
+Lausanne, Switzerland, 1990.
+
+===== [原文第 412 页] =====
+
+REFERENCES 389
+Borst, W. N. ‘Construction of Engineering Ontologies’, Centre for Telematica and Information
+Technology, University of Twente, Enschede, The Netherlands, 1997.
+Botazzi, E., Catenacci, C., Gangemi, A., Lehmann, J. ‘From Collective Intentionality to
+Intentional Collectives: An Ontological Perspective’, revised version of the paper
+presented at Collective Intentionality IV, Siena, 2004. Submitted to Cognitive
+Systems Research, Special Issue on Cognition and Collective Intentionality,
+Elsevier, 2006.
+Bottoni, P., Minas, M. editors ‘Graph Transformation and Visual Modeling Techniques’, volume
+72/3 of Electronic Notes in Theoretical Computer Science. Elsevier Science
+Publishers, 2003.
+Boyd, R. ‘Realism, Anti-Foundationalism and the Enthusiasm for Natural Kinds’. Philosophical
+Studies 61: 127–148, 1991.
+Brachman, R. J. ‘On the Epistemological Status of Semantic Networks’, In N. V. Findler (Ed.),
+Associative Networks: Representation and Use of Knowledge by
+Computers.Academic Press, 1979.
+Brachman, R. J. and J. G. Schmolze ‘An Overview of the KL-ONE Knowledge Representation
+System’, Cognitive Science 9, 171-216. Carrara, M. 1992. Identità e persona nella
+riflession, 1985.
+Breu, R.; Hinkel, U.; Hofmann, C.; Klein, C.; Paech, B.; Rumpe, B.; Thurner, V. ‘Towards a
+Formalization of the Unified Modeling Language’, Proceedings fo the 11th
+European Conference on Object-Oriented Programming (ECOOP), Jyväskylä,
+Finland, 1997.
+Brickley, D.; Miller, L. ‘FOAF Vocabulary Specification’, revision 1.47 edition, 2003.
+Bunge M. ‘Ontology I: The Furniture of the World’, Treatise on Basic Philosophy, vol. 3, D.
+Reidel Publishing, New York, 1977.
+Bunge M. ‘Ontology II: A World of Systems’, Treatise on Basic Philosophy, vol. 4, Reidel
+Publishing Company, Dordrecht, Holland, 1979.
+Campbell, K. ‘Abstract Particulars’, Blackwell, Cambridge, 1990.
+Caplinskas, A. ‘An Ontology-based Approach to Enterprise Engineering’, Emerging Database
+Research in East Europe, Proceedings of the Pre-Conference Workshop of VLDB
+2003.
+Cartwright, H. M. ‘Heraclitus and the Bath Water’. Philosophical Review 74, 1965.
+Casati, R.; Varzi, A.C. ‘Holes and Other Superficialities’, Cambridge, Mass.:MIT Press, 1994.
+Chen S.L. ‘Information technology in business processes’, Business Process Management
+Journal, Vol. 6 No. 3, 2000.
+Chen, H. L. ‘An Intelligent Broker Architecture for Pervasive Context-Aware Systems’, PhD
+Thesis, Department of Computer Science and Electrical Engineering, University of
+Maryland Baltimore County (UMBC), USA, 2004.
+Chen, H. L.; Finin, T.; Joshi, A. ‘An Ontology for Context-Aware Pervasive Computing
+Environments’, Special Issue on Ontologies for Distributed Systems, Knowledge
+Engineering Review, 18(3):197–207, 2004.
+
+===== [原文第 413 页] =====
+
+390 REFERENCES
+Chen, H. L.; Perich, F.; Finin, T.; Joshi, A. ‘SOUPA: Standard Ontology for Ubiquitous and
+Pervasive Applications’, In Proceedings of the First Annual International
+Conference on Mobile and Ubiquitous Systems: Networking and Services
+(Mobiquitous 2004), Boston, MA, August 22-26, 2004.
+Chen, H., Finin, T. and Joshi, A. ‘The Role of the Semantic Web in Pervasive Context-Aware
+Systems’, Draft submitted to ISWC03, Sanibel Island, Florida, USA, October
+2003.
+Chen. P. ‘The entity-relationship model: Towards a unified view of data’, ACM Transactions on
+Database Systems 1(1), 1976.
+Chisholm, R.M. ‘A Realistic Theory of Categories: An Essay on Ontology’, Cambridge:
+Cambridge University Press, 1996.
+Chomsky, N. ‘Aspects of a Theory of Syntax’. Cambridge, Massachusetts, MIT Press, 1965.
+Chomsky, N. ‘Knowledge of Language: Its Nature, Origin and Use’. New York, Praeger, 1986.
+Chomsky, N. ‘Rules and Representations’. New York, Columbia University Press, 1980.
+Chu, W.W.; Zhang, G. ‘Associations and roles in object-oriented modeling’, in: D.W. Embley,
+R.C. Goldstein (Eds.), Proceedings of the 16th International Conference on
+Conceptual Modeling: ER'97, Springer, Berlin, pp. 257-270, 1997.
+Ciocoiu, M., Nau D. ‘Ontology-Based Semantics’, In: Proceedings of the Seventh International
+Conference on Principles of Knowledge Representation and Reasoning (KR'2000),
+Breckenbridge, Colorado, April 12-17, 2000.
+Ciocoiu, M.; Gruninger, M. ‘Ontologies for Integrating Engineering Applications’, Journal of
+Computing and Information Science in Engineering 1(1): 12-22, 2000.
+Clancy, W. J. ‘The Knowledge Level Reinterpreted: Modelling Socio-Technical Systems’,
+International Journal of Intelligent Systems, 8: 33-49, 1993.
+Cocchiarella, Nino ‘Logical Investigations of Predication Theory and the Problem of Universals’.
+Napoli: Bibliopolis, 1986.
+Codd, E.F. ‘A Relational Model of Data for Large Shared Data Banks’, Communications of the
+ACM, June, p.377-387, 1970.
+Cohen, L.B.; Younger, B.A. ‘Perceptual Categorization in the Infant, in New Trends in
+Conceptual Representation’, E.K.Scholnick (ed.), Hillsdale, New Jersey, Erlbaum,
+197-200, 1983.
+Corazzon, R.; ‘Notes on the History of Ontology, Descriptive and Formal Ontology: A resource
+guide to contemporary research’, [online: www.formalontology.it], captured in
+2004.
+Costa, P.D. ‘Towards a Service Platform for Context-Aware Applications’, Master Dissertation
+in Telematics, University of Twente, The Netherlands, 2003.
+Costa, P.D.; Ferreira Pires, L.; van Sinderen, M.; Filho, J.G.P. ‘Towards a Services Platform for
+Mobile Context-Aware Applications’, First International Workshop on Ubiquitous
+Computing (IWUC 2004), Portugal, April 2004a.
+Costa, P.D.; Ferreira Pires, L.; van Sinderen, M.; Rios, D. ‘A services platform for context-aware
+applications’, 2nd European Symp. on Ambient Intelligence (EUSAI 2004), LNCS
+3295, 8-10 November 2004, Eindhoven, The Netherlands, 2004b.
+
+===== [原文第 414 页] =====
+
+REFERENCES 391
+Cota, R.I., Menezes, C.S., Falbo, R.A. ‘Organizational Modeling using Ontologies and Analysis
+Patterns’ (in Portuguese: Modelagem Organizacional Usando Ontologias e Padroes
+de Analise), VII Iberoamerican Workshop on Requirements Engineering and
+Sofware Development Environments (IDEAS'2004), Arequipa, Perú, 2004.
+Cox, S.; Daisey, P.; Lake, R; Portele, C.; Whiteside, A. ‘Geography markup language (gml 3.0)’.
+In OpenGIS Documents. OpenGIS Consortium, 2003.
+Cranefield, S., Purvis M. ‘UML as an ontology modelling language’, Proceedings of the
+Workshop on Intelligent Information Integration, 16th International Joint
+Conference on Artificial Intelligence (IJCAI-99), Germany, University of
+Karlsruhe, 46-53, 1999.
+Cruz, I. ‘NSF Information and Data Management Program Report on the International
+Semantic Web Working Symposium (SWWS)’, Stanford University, California,
+USA, July 30 - August 1, 2001.
+Davidson, D. ‘The Logical Form of Action Sentences’. In [28], pp. 105-148, 1980.
+Davies, J., Fensel, D., & van Harmelen, F. ‘Towards the Semantic Web: Ontology-driven
+Knowledge Management’, West Sussex: Wiley, 2003.
+Davis, R., Shrobe, H. & Szolovits, P. ‘What Is a Knowledge Representation?’, AI Magazine,
+Spring, 1993.
+de Saussure, F. ‘Course in General Linguistics’, Roy Harris (trans.), Open Court Publishing
+Company, 1986 (original from 1916).
+Degen, W., Heller B., Herre H., Smith, B. GOL: ‘Towards an axiomatized upper level
+ontology’. In B. Smith and N. Guarino (eds.), Proc. of 2nd Intl. Conf. of Formal
+Ontologies and Information Systems (FOIS’01), Ogunquit, Maine, USA, ACM
+Press, 2001.
+Devedžić, V. ‘Understanding Ontological Engineering’, Communications of the ACM, April
+2002, Vol.45, no. 4ve.
+Dignum, V. ‘A model for organizational interaction: based on agents, founded in logic’, PhD
+Thesis, University of Utrecht, The Netherlands, 2003.
+Dijkman, R.M., Ferreira Pires, L., Joosten, S.M.M. ‘Calculating with Concepts: A Technique for
+the Development of Business Process Support’, In A. Evans, R. France, A. Moreira,
+and B. Rumpe (eds.): Proceedings of the UML 2001 Workshop on Practical
+UML-Based Rigorous Development Methods, Toronto, Canada, pp. 87-98, 2001.
+Eimas, P.; Quinn, P. ‘Studies on the formation of perceptually-based basic-level categories in
+young infants’. Child Development, 65, 903-917, 1994.
+Elmasri, R; Weeldreyer, J.A.; Hevner, A.R. ‘The Category Concept: An Extension to the Entity-
+Relationship Model’, International Journal on Data and Knowledge Engineering,
+1(1):75-116, 1985.
+Ereshefsky, M. ‘Species’, Stanford Encyclopedia of Philosophy, [online:
+http://plato.stanford.edu/entries/species/], 2002.
+Erwig, M. ‘Visual Graphs’, 15th IEEE Symposium on Visual Languages, 122-129, 1999.
+Essink, L.J.B.; Erhart, W.J. ‘Object modelling and system dynamics in the conceptualization
+stages of information systems development’, in: F. van Assche, B. Moulin, C.
+Rolland (Eds.), Proceedings of the IFIP TC8/WG8.1. Working Conference on the
+Object Oriented Approach in Information Systems, North-Holland, Amsterdam,
+pp. 89-116, 1991.
+
+===== [原文第 415 页] =====
+
+392 REFERENCES
+Euzenat, J. ‘Towards a principled approach to semantic interoperability’. In: Proceedings of the
+IJCAI-01, Workshop on Ontologies and Information Sharing, Seattle, USA, 2001.
+Evans, A. and Kent, S. ‘Core meta-modelling semantics of UML: the pUML approach’. In
+UML'99 The Uni_ed Modeling Language – Beyond the Standard: Second
+International Workshop, Fort Collins, CO, October 28-30, 1999.
+Evermann, J. and Wand, Y. ‘An ontological examination of object interaction in conceptual
+modeling’, In Proceedings of the Workshop on Information Technologies and
+Systems WITS'01, New Orleans, December 15-16, 2001a.
+Evermann, J. and Wand, Y. ‘Towards ontologically based semantics for UML constructs’, In H.
+Kunii, S. Jajodia, and A. Solvberg, editors, Proceedings of the 20th International
+Conference on Conceptual Modeling, Yokohama, Japan, Nov. 27-30, 2001b.
+Falbo, R. A., Guizzardi, G., Duarte, K. C. ‘An Ontological Approach to Domain Engineering’,
+In Proceedings of the 14th International Conference on Software Engineering and
+Knowledge Engineering (SEKE), Ischia, Italy, 2002.
+Falbo, R. A., Menezes, C. S., Rocha, A. R. C. ‘A Systematic Approach for Building Ontologies’,
+In Proceedings of the Sixth Iberoamerican Conference on Artificial Intelligence
+(IBERAMIA), Lisboa, Portugal, 1998.
+Falbo, R.A., Natali, A. C. C., Mian, P. G., Bertollo, G., Ruy, F. B. ‘ODE: Ontology-based
+software Development Environment’, IX Argentine Conference on Computer
+Science, La Plata, Argentina, Outubro 2003.
+Falbo, R.A., Ruy, F.B., Bertollo, G., Togneri, D.F. ‘Learning How to Manage Risks Using
+Organizational Knowledge’, Advances in Learning Software Organizations,
+Proceedings of the 6th International Workshop on Learning Software
+Organizations (LSO'2004), Melnik G. and Holz, H. (Eds.): LNCS 3096, pp. 7-18,
+Springer-Verlag Berlin Heidelberg, Banff, Canada, June 2004.
+Falbo, R.A.; Guizzardi, G.; Duarte, K.C.; Natali, A.C.C. ‘Developing Software for and with
+Reuse: An Ontological Approach’, ACIS International Conference on Computer
+Science, Software Engineering, Information Technology, e-Business, and
+Applications (CSITeA-02), Foz do Iguacu, Brazil, 2002a.
+Falbo, R.A.; Guizzardi, G.; Natali, A.C.; Bertollo, G.; Ruy F.; Mian P. ‘Towards Semantic
+Software Engineering Environments’, XIV International Conference on Software
+Engineering and Knowledge Engineering (SEKE-2002), Ischia, Italy, 2002b.
+Fensel, D.; Sycara, K.;Mylopoulos, J.(Eds.): ‘The SemanticWeb - ISWC 2003’, Second
+International SemanticWeb Conference, Sanibel Island, FL, USA, October 20-23,
+2003. published as Lecture Notes in Computer Science, Vol.2870, Springer-
+Verlag, Berlin.
+Fensel, D; Horrocks, I; van Harmelen, F.; McGuinness, D.L.; Patel-Schneider, P. ‘OIL: An
+Ontology Infrastructure for the Semantic Web’. In IEEE Intelligent Systems, Vol.
+16, No. 2, March/April 2001.
+Fernández-López, M., Gómez-Pérez, A., Pazos-Sierra, A., Pazos-Sierra, J. ‘Building a Chemical
+Ontology Using METHONTOLOGY and the Ontology Design Environment’.
+IEEE Intelligent Systems & their applications. January/February Pages 37-46,
+1999.
+Ferrario, R.; Oltramari, A. ‘Towards a Computational Ontology of the Mind’, Proceedings of
+the 3rd International Conference on Formal Ontology in Information Systems
+(FOIS), Torino, Italy, 2004.
+
+===== [原文第 416 页] =====
+
+REFERENCES 393
+Ferreira Pires, L. ‘Architectural Notes: A Framework for Distributed Systems Development’,
+PhD Thesis, Centre for Telematics and Information Technology, University of
+Twente, The Netherlands, 1994.
+Ferreira Pires, L., van Sinderen, M., de Farias, C. R. G., Almeida, J. P. A. ‘Use of Models and
+Modeling Techniques for Service Development’, in Manuel J. Mendes, Reima
+Suomi and Carlos Passos (Eds.), Digital Communities in a Networked Society:
+eCommerce, eGovernment and eBusiness, Kluwer Academic Publishers, pp. 441-
+456, 2004.
+Fettke, P. and Loos, P. ‘Ontological evaluation of reference models using the Bunge-Wand-
+Weber model’, In Proceedings of the 2003 Americas Conference on Information
+Systems, August 4-6, Tampa, Florida, 2003.
+Fielding, J.M.; Simon, J.; Ceusters, W.; Smith, B. ‘Ontological Theory for Ontology
+Engineering’. in: Proceedings of KR 2004, Ninth International Conference on the
+Principles of Knowledge Representation and Reasoning, Whistler, Canada, 2004.
+Fine, K.. ‘Acts, events and things’. In Sixth International Wittgenstein Symposium, Kirchberg-
+Wechsel (Austria), pages 97–105, 1982.
+Fischer Nilsson, Jørgen (1999): ‘A Conceptual Space Logic’. In Proceedings of the 9th
+European-Japanese Conference on Information Modelling and Knowledge Bases,
+pp. 39-53. Hachimantai, Iwate, Japan.
+Fitting, M., Mendelsohn, R.L. ‘First-Order Modal Logic’, Synthese Library Studies in
+Epistemology Logic, Methodology, and Philosophy of Science, Volume 277,
+Kluwer Academic Publishers, 1998.
+Fodor, J.A. ‘The Language of Thought’. New York, Crowell, 1975.
+Frege, G. ‘The Foundations of Arithmentic’, translated from original of 1884 by J.L.Austin,
+Oxford, 1934
+Freund, M.A. ‘A Complete and Consistent Formal System for Sortals’, Studia Logica, 65, pp.
+367-381, Kluwer Academic Publishers, The Netherlands, 2000.
+Funkhouser, E. ‘The Determinable-Determinate Relation’, Nous, 2004.
+Gangemi A., Fisseha F., Pettman, I., Pisanelli, D.; Taconet, M.; Keizer, J. ‘A Formal Ontological
+Framework for Semantic Interoperability in the Fishery Domain’, ECAI-02
+Workshop on Ontologies and Semantic, Lyon, July 22, 2002.
+Gangemi A., Guarino N., Masolo, C.; Oltramari, A. ‘Sweetening Ontologies with DOLCE’. AI
+Magazine, 24(3), Fall 2003.
+Gangemi, A., Guarino, N., Masolo, C., and Oltramari, A ‘Understanding top-level ontological
+distinctions’, Proceedings of International Joint Conference on Artificial
+Intelligence (IJCAI) , Workshop on Ontologies and Information Sharing, 2001.
+Gangemi, A., Pisanelli, D.M., Steve, G. ‘An Overview of the ONIONS project: Applying
+Ontologies to the Integration of Medical Terminologies’, Data and Knowledge
+Engineering, vol. 31, 1999.
+Gangemi, A., Prisco, A., Sagri, M.T., Steve, G., Tiscornia, D. ‘Some ontological tools to support
+legal regulatory compliance, with a case study’, Workshop on Regulatory
+Ontologies and the Modeling of Complaint Regulations (WORM CoRe 2003).
+Part of the International Federated Conferences (OTM'03). Proceedings published
+by Springer LNCS , November 4, 2003, Catania, Sicily, Italy.
+
+===== [原文第 417 页] =====
+
+394 REFERENCES
+Gangemi, A.; Catenacci, C.; Battaglia, M. ‘Inflammation Ontology Design Pattern: an Exercise
+in Building a Core Biomedical Ontology with Descriptions and Situations’, In
+D.M. Pisanelli (ed.) Ontolgies in Medicine, IOS Press, Amsterdam, Berlin, pp. 64-
+80, 2004.
+Gärdenfors, P. ‘Conceptual Spaces: the Geometry of Thought’, MIT Press, Cambridge, USA,
+2000.
+Gärdenfors, P. ‘How to make the Semantic Web more Semantic’. Proceedings of the 3rd
+International Conference on Formal Ontology in Information Systems (FOIS),
+Torino, Italy, 2004.
+Geert, G. & McCarthy, W. E. ‘An Ontological Analysis of the Primitives of the Extended-REA
+Enterprise Information Architecture’, The International Journal of Accounting
+Information Systems, Vol. 3, 2002, pp. 1-16.
+Gelman, S.; Taylor, M. ‘How 2-year-old children interpret proper and common names for
+unfamiliar objects’. Child Development 55:1535-1540, 1984.
+Gemino, A. ‘Empirical Comparisons of Systems Analysis Modeling Techniques’, Ph.D. thesis,
+University of British Columbia, Canada, 1999.
+Genesereth, M. R.; Nilsson, N. J. ‘Logical Foundation of Artificial Intelligence’, Morgan
+Kaufmann, Los Altos, California, 1987.
+Gentner, D. ‘Why Nouns are Learned Before Verbs’. In Language Development, S. Kuczav
+(ed.), Hillsdale, New Jersey, Erlbaum, Vol.2, 1982.
+Gerstl, P. and Pribbenow, S., 1995, ‘Midwinters, End Games, and Bodyparts. A Classification of
+Part-Whole Relations’, International Journal of Human-Computer Studies 43: 865-889.
+Girardi, R.; Serra, I. ‘Using Domain Ontologies for the Specification of Domain-Specific
+Languages in Multi-Agent Domain Engineering’, Sixth International Bi-Conference
+Workshop on Agent-Oriented Information Systems (AOIS 2004), 16th
+International Conference on Advances in Information Systems Engineering
+(CAiSE), Latvia, 2004.
+Gleitman, H. ‘Psychology’, W.W.Norton & Company, New York-London, 1991.
+Goguen, J. ‘An Introduction to Algebraic Semiotics, with Applications to User Interface Design,
+in Computation for Metaphor, Analogy and Agents’, Chrystopher Nehaniv (ed.),
+Springer Lecture Notes in Artificial Intelligence, volume 1562, 1999.
+Goguen, J.; Malcom, G. ‘Software Engineering with OBJ: Algebraic Specification in Action’,
+Kluwer, 2000.
+Gómez-Pérez, A., Fernández-López, M., Corcho, O. ‘Ontological Engineering’, Springer Verlag,
+Berlin, 2004.
+Gómez-Pérez, A.; Corcho, O.; Fernández-López, M. ‘Ontological Engineering: With Examples
+from the Areas of Knowledge Management, E-Commerce and Semantic Web’,
+Advanced Information and Knowledge Processing, Springer-Verlag, Berlin, 2002.
+Goodman, N. ‘A World of Individuals’, reprinted in N.Goodman, Problems and Projects,
+Bobbs-Merril Co., New York, 1972, 1956.
+Goodman, N. ‘The Structure of Appearance’, Harvard University Press, Cambridge, USA, 1951.
+Gottlob, G.; Schrefl, M.; Rock, B. ‘Extending object-oriented systems with roles’, ACM
+Transactions on Information Systems 14 (3), 268-296, 1996.
+
+===== [原文第 418 页] =====
+
+REFERENCES 395
+Green, P. and Rosemann, M. ‘Ontological analysis of integrated process modelling’, Information
+Systems, 25(2), 2000.
+Grice, H.P. ‘Further notes on logic and conversation’, In: Syntax and semantics 9: Pragmatics
+(P. Cole, ed.). Academic Press, New York, pp. 113-128, 1978.
+Grice, H.P. ‘Logic and conversation’, In: Syntax and Semantics: Vol 3, Speech Acts (P. Cole & J.
+Morgan, eds). Academic Press, New York, pp. 43-58, 1975.
+Griffin, N. ‘Relative Identity’, Oxford, 1977.
+Grosso, W. ‘Knowledge Modeling at the Milennium (The Design and Evolution of Protégé-
+2000)’. Knowledge Aquisition Workshop, Banff, Canada, 1999.
+Gruber, T. R. ‘Toward Principles for the Design of Ontologies Used for Knowledge Sharing’,
+International Journal of Human and Computer Studies, 43(5/6): 907-928, 1995.
+Gruber, T. R., & Olsen, G. R. ‘An ontology for engineering mathematics’, In J. Doyle, P.
+Torasso, & E. Sandewall (Eds.), Fourth International Conference on Principles of
+Knowledge Representation and Reasoning, Gustav Stresemann Institut, Bonn,
+Germany, Morgan Kaufmann, 1994.
+Gruninger, M., and Fox, M.S. ‘The Role of Competency Questions in Enterprise Engineering’,
+Proceedings of the IFIP WG5.7 Workshop on Benchmarking - Theory and
+Practice, Trondheim, Norway, 1994a.
+Gruninger, M., and Fox, M.S., ‘The Design and Evaluation of Ontologies for Enterprise
+Engineering’, Workshop on Implemented Ontologies, European Workshop on
+Artificial Intelligence, Amsterdam, The Netherlands, 1994b.
+Gruninger, M., Atefi, K., and Fox, M.S. ‘Ontologies to Support Process Integration in
+Enterprise Engineering’, Computational and Mathematical Organization Theory,
+Vol. 6, No. 4, pp. 381-394, 2000.
+Guarino, N. ‘Formal Ontology and Information Systems’, In Guarino, N. (ed.) Formal Ontology
+in Information Systems, Proceedings of the International Conference on Formal
+Ontology and Information Systems (FOIS), Trento, Italy, June 6-8. IOS Press,
+Amsterdam: pp. 3-15, 1998.
+Guarino, N. ‘Formal Ontology, Conceptual Analysis and Knowledge Representation’,
+International Journal of Human and Computer Studies, 43(5/6): pp. 625-640,
+1995.
+Guarino, N. ‘The Ontological Level’, In R. Casati, B. Smith and G. White (eds.), Philosophy and
+the Cognitive Science. Holder-Pivhler-Tempsky, Vienna: pp. 443-456, 1994.
+Guarino, N. ‘Understanding, Building, and Using Ontologies: A Commentary to "Using Explicit
+Ontologies in KBS Development"’, by van Heijst, Schreiber, and Wielinga.
+International Journal of Human and Computer Studies, 46: pp. 293-310, 1997.
+Guarino, N. and Giaretta, P. ‘Ontologies and Knowledge Bases: Towards a Terminological
+Clarification’, In N. Mars (ed.) Towards Very Large Knowledge Bases: Knowledge
+Building and Knowledge Sharing. IOS Press, Amsterdam: pp. 25-32., 1995.
+Guarino, N.; Welty, C., ‘A Formal Ontology of Properties’, Proceedings of the 12th Int.Conf.
+on Knowledge Engineering and Knowledge Management, 2000.
+Guarino, N.; Welty, C., ‘An Overview of OntoClean’, in S. Staab, R. Studer (eds.), Handbook
+on Ontologies, Springer Verlag, pp. 151-159, 2004.
+
+===== [原文第 419 页] =====
+
+396 REFERENCES
+Guarino, N.; Welty, C., ‘Evaluating Ontological Decisions with OntoClean’, Communications of
+the ACM, 45(2), pp.61-65, 2002a.
+Guarino, N.; Welty, C., ‘Identity and Subsumption’, in R. Green, C. A. Bean, S. Hyon Myaeng
+(eds.), The Semantics of Relationships: An Interdisciplinary Perspective, Kluwer,
+pp.111-126, 2002b.
+Guizzardi, G. ‘Role Modeling in UML’ (Invited presentation), Technologies for Interactive
+Cognitive and Communicative Agents, Final Workshop, Trento, Italy, [online:
+http://www.loa-cnr.it/Social_Roles.html], 2004.
+Guizzardi, G. “Agent Roles, Qua Individuals and The Counting Problem”, Invited Chapter in
+Software Engineering of Multi-Agent Systems, P. Giorgini, A.Garcia, C. Lucena, R.
+Chores (eds.), Springer-Verlag, 2005.
+Guizzardi, G., Herre, H., Wagner G. ‘On the General Ontological Foundations of Conceptual
+Modeling’. In Proc. of 21st Intl. Conf. on Conceptual Modeling (ER 2002),
+Springer-Verlag, Berlin, Lecture Notes in Computer Science, 2002a.
+Guizzardi, G., Herre, H., Wagner G. ‘Towards Ontological Foundations for UML Conceptual
+Models’. In Proc. of 1st Intl. Conf. on Ontologies, Databases and Applications of
+Semantics (ODBASE 2002), Lecture Notes in Computer Science, Springer-Verlag,
+Berlin, 2002b.
+Guizzardi, G., Wagner, G. ‘Some Applications of a Unified Foundational Ontology in Business
+Modeling’, In Ontologies and Business Systems Analysis, Michael Rosemann and
+Peter Green (Eds.), IDEA Publisher, 2005a.
+Guizzardi, G.; Falbo, R.A.; Pereira Filho, J.G. ‘From Domain Ontologies to Object Oriented
+Frameworks’, Workshop on Ontologies (ONTO-2001), Joint German-Austrian
+Conference on Artificial Intelligence, Vienna, Austria, 2001a.
+Guizzardi, G.; Falbo, R.A.; Pereira Filho, J.G. ‘Using objects and Patterns to implement domain
+ontologies’, Journal of Brazilian Computer Society (JBCS), Special Issue on
+Software Engineering (ISSN 0104-6500), Volume 8, Number 1, July 2002.
+Guizzardi, G.; Falbo, R.A.; Pereira Filho, J.G. ‘Using objects and Patterns to implement domain
+ontologies’, XV Brazilian Symposium on Software Engineering (SBES-2001), Rio
+de Janeiro, 2001b.
+Guizzardi, G.; Ferreira Pires, L.; van Sinderen, M. ‘An Ontology-Based Approach for Evaluating
+the Domain Appropriateness and Comprehensibility Appropriateness of Modeling
+Languages’, ACM/IEEE 8th International Conference on Model Driven
+Engineering Languages and Systems, Montego Bay, Jamaica, 2005a, Lecture Notes
+in Computer Science LNCS (forthcoming), Springer-Verlag.
+Guizzardi, G.; Ferreira Pires, L.; van Sinderen, M. ‘On the role of Domain Ontologies in the
+Design of Domain-Specific Visual Languages’, 2nd Workshop on Domain-Specific
+Visual Languages, 17th ACM Conference on Object-Oriented Programming,
+Systems, Languages and Applications (OOPSLA 2002), Seattle, Washington, USA,
+2002. Helsinki School of Economics Printing (ISSN 1235-5674).
+Guizzardi, G.; Ferreira Pires, L.; van Sinderen, M. ‘Ontology-Based Evaluation and Desing of
+Domain-Specific Visual Modeling Languages’, Proceedings of the 14th
+International Conference on Information Systems Development, Karlstad, Sweden,
+2005b.
+
+===== [原文第 420 页] =====
+
+REFERENCES 397
+Guizzardi, G.; Wagner G. ‘Using Formal Ontologies to Define Real-World Semantics for UML
+Conceptual Models’, 1st Workshop on Ontologies for Biology, Heidelberg,
+Germany, 2002.
+Guizzardi, G.; Wagner, G. ‘On the Ontological Foundations of Agent Concepts’, Sixth
+International Bi-Conference Workshop on Agent-Oriented Information Systems
+(AOIS 2004), 16th International Conference on Advances in Information Systems
+Engineering (CAiSE), Latvia, 2004.
+Guizzardi, G.; Wagner, G. ‘Towards Ontological Foundations for Agent Modeling Concepts
+using UFO’, Agent-Oriented Information Systems (AOIS), selected revised papers
+of the Sixth International Bi-Conference Workshop on Agent-Oriented
+Information Systems. Lecture Notes on Artificial Intelligence (LNAI) 3508,
+Springer-Verlag, 2005b, ISBN 3-540-25911-2.
+Guizzardi, G.; Wagner, G.; Guarino, N.; van Sinderen, M. ‘An Ontologically Well-Founded
+Profile for UML Conceptual Models’, 16th International Conference on Advances
+in Information Systems Engineering (CAiSE), Latvia, 2004. Springer-Verlag,
+Berlin, Lecture Notes in Computer Science.
+Guizzardi, G.; Wagner, G.; Herre, H. ‘On the Foundations of UML as an Ontology
+Representation Language’, 14th International Conference on Knowledge
+Engineering and Knowledge Management (EKAW), Northamptonshire, UK, 2004.
+Springer-Verlag, Berlin, Lecture Notes in Computer Science 3257 Springer 2004,
+ISBN 3-540-23340-7.
+Guizzardi, G.; Wagner, G.; van Sinderen, M. ‘A Formal Theory of Conceptual Modeling
+Universals’, Procedings of the Workshop on Philosophy and Informatics (WSPI),
+Cologne, Germany, 2004.
+Guizzardi, R.S.S., Aroyo, L., Wagner, G. ‘Help&Learn: A Peer-to-Peer Architecture to Support
+Knowledge Management in Collaborative Learning Communities’, Proceedings of
+XIV Brazilian Symposium on Computers in Education, Rio de Janeiro, Nov. 2003.
+Gupta, A. ‘The Logic of Common Nouns: an investigation in quantified modal logic’, Yale
+University Press, New Haven, 1980.
+Gurr, C.A. ‘Effective Diagrammatic Communication: Syntatic, Semantic and Pragmatic Issues’,
+Journal of Visual Languages and Computing, 10, 317-342, 1999.
+Gurr, C.A. ‘On the isomorphism, or lack of it, of representations’, In: Theory of Visual
+Languages, Chap. 10 (K. Marriot & B. Meyer, eds), Springer, Berlin, 1998.
+Hahn, J.; Kim, J. ‘Why are some Diagrams Easier to Work With?: Effects of Diagrammatic
+Representation on the Cognitive Integration Process of Systems Analysis and
+Design’, In: ACM Transactions of Computer-Human Interaction, 6/3, 1999.
+Hall, G. D. ‘Continuity and the Persistence of Objects: When the Whole Is Greater Than the
+Sum of the Parts’, Cognitive Psychology 37, 28–59, 1998.
+Halpin, T. ‘ UML Data Models from an ORM Perspective: Part One’, Journal of Conceptual
+Modeling, Issue 1, April, 1998.
+Harel, D.; Rumpe, B. ‘Modeling Languages: Syntax, Semantics and All That Stuff’, technical
+paper number MCS00-16, The Weizmann Institute of Science, Rehovot, Israel,
+2000.
+Hayes P. ‘The Naïve Physics Manifesto’, In D. Ritchie (Ed.) Expert Systems in Microeletronics
+age. Edinburgh University Press, pp 242-270, 1978.
+
+===== [原文第 421 页] =====
+
+398 REFERENCES
+Hayes, P. ‘Naïve Physics I: Ontology for Liguids’, in Hobbs & Moore, pp.71-107, 1985.
+Heller, B., Herre, H. ‘Ontological Categories in GOL’, Axiomathes 14: 71-90 Kluwer Academic
+Publishers, 2004.
+Heller, B.; Herre, H.; Burek, P.; Loebe, F.; Michalek, H. ‘General Ontological Language’,
+Technical Report no. 7/2004, Institute for Medical Informatics, Statistics and
+Epidemiology (IMISE), University of Leipzig, Germany, 2004.
+Henderson-Sellers, B., Barbier F. ‘What Is This Thing Called Aggregation?’, proceedings of
+Technology of Object-Oriented Languages and Systems Europe’99, Nancy, France,
+IEEE Computer Society Press, pp. 236-250, June 7-10, 1999 (ISBN: 0-7695-
+0275-X).
+Hirsch, E. ‘The Concept of Identity’, Oxford University Press, New York, Oxford, 1982.
+Hirschheim, R., Klein, H., and Lyytinen, K. ‘Information Systems Development and Data
+Modeling – Conceptual and Philosophical Foundations’, Cambridge University
+Press, Cambridge, UK, 289 pages, 1995.
+Hitchman, S. ‘An interpretive study of how practitioners use entity-relationship modeling in a
+ternary relationship situation’, Communications of the Association for Information
+Systems , 2003, 11, 451-485
+Hobbs, J. R. ‘A DAML ontology of time’, [online:
+http://www.cs.rochester.edu/_ferguson/daml/daml-time-20020830.txt], 2002.
+Hornsby, K. Egenhofer, M. J. ‘Identity-Based Change Operations for Composite Objects’,
+Proceedings of the 8th International Symposium on Spatial Data Handling,
+Vancouver, Canada, 1998.
+Horrocks, I., Patel-Schneider, P., van Harmelen, F. ‘From SHIQ and RDF to OWL: The
+making of a web ontology language’, Journal of Web Semantics, 1(1):7-26, 2003.
+Howells, M. ‘Standards for Technology in Genealogy’, Ancestry Magazine, Vol.16/2, 1998.
+Husserl, E. ‘Logical Investigations’, Eng. trans. by J.N. Findlay, London: Routledge and Kegan
+Paul, 1970 (from original Logische Untersuchungen. Zweiter Band. Untersuchungen zur
+Phänomenologie und Theorie der Erkenntnis 1900/1901) .
+Jackendoff, R ‘The Architecture of the language faculty’, Cambridge, Mass. MIT Press, 1997.
+Jackendoff, R. ‘Semantic Structures’, Cambridge, Mass., MIT Press, 1990.
+Jackendoff, R. ‘Semantics and Cognition’, Cambridge, Mass., MIT Press, 1983.
+Jacobson, I., Booch, G., Rumbaugh, J., ‘The Unified Software Development Process’, Addison-
+Wesley, 1998.
+Jardine, D.A. ‘The ANSI/SPARC DBMS model’, proceedings of the second SHARE Working
+Conference on Data Base Management Systems, Montreal, Canada, April 26-30,
+1976.
+Johansson, I. ‘On the Transitivity of the Parthood Relations’, in H. Hochberg and K. Mulligan
+(eds.) Relations and Predicates, ontos verlag, Frankfurt 2004, pp.161-181, 2004.
+Johnson, W.E. ‘Logic, Vol. 1’, Cambridge University Press, 1921.
+Jungclaus, R.; Saake, G.; Hartmann, T.; Sernadas, C. ‘Object-Oriented Specification of
+Information Systems: The TROLL Language’, Informatik Berichte 91-04 TU
+Braunschweig, Braunschweig, 1991.
+Kagal, L; Finin, T.; Joshi, A. ‘A Policy Based Approach to Security for the Semantic Web’. In
+2nd International Semantic Web Conference (ISWC2003), September 2003.
+
+===== [原文第 422 页] =====
+
+REFERENCES 399
+Kaneiwa, K.; Mizoguchi, R. ‘Ontological Knowledge Base Reasoning with Sort-Hierarchy and
+Rigidity’, Proc. of the Ninth International Conference on the Principles of
+Knowledge Representation and Reasoning (KR2004), Canada, 2004.
+Katz, N.; Baker, E.; Mcnamara, J. ‘What’s in a name? A study of how children learn common
+nouns and proper names’. Child Development 45:469-473, 1974.
+Keil, F. ‘Semantic and Conceptual Development: An Ontological Perspective’, Cambridge, MA:
+Harvard University Press, 1979.
+Keil, F.C. ‘Concept, Kinds and Cognitive Development’, MIT Press, 1992.
+Kelly, S., Tolvanen, J.-P. ‘Visual domain-specific modeling: Benefits and experiences of using
+metaCASE tools’, International workshop on Model Engineering, European
+Conference on Object-Oriented Programming (ECOOP) ed. J. Bezivin, J. Ernst.,
+2000.
+Klien, E., Einspanier, U., Lutz, M. & Hübner, S. ‘An Architecture for Ontology-Based Discovery
+and Retrieval of Geographic Information’, 7th Conference on Geographic
+Information Science (AGILE 2004).
+Kogut, P, Cranefield, S., Hart, L., Dutra, M., Baclawski, K., Kokar, M, Smith, J. ‘UML for
+Ontology Development’, Knowledge Engineering Review Journal Special Issue on
+Ontologies in Agent Systems, Vol. 17, 2002.
+Koivunen, M.R.; Miller, E., ‘W3C Semantic Web Activity’, proceedings of the Semantic Web
+Kick-off Seminar in Finland Nov 2, 2001.
+Kreuse, D. ‘On a Quasi-Set Theory’, Notre Dame Journal on Formal Logic, 33, 402-11, 1992.
+Kripke, S. ‘Naming and Necessity’, Harvard University Press, 1982.
+Kristensen, B.B. ‘Object-oriented modeling with roles’, in: J. Murphy, B. Stone (Eds.), OOIS
+'95: Proceedings of the International Conference on Object-Oriented Information
+Systems, Dublin, pp. 57-71, 1995.
+Krogstie, J. ’Evaluating UML: A Practical Application of a Framework for the Understanding of
+Quality in Requirements Specifications and Conceptual Modeling’, Norwegian
+Informatics Conference (NIK), 2000.
+Lambrix, P., ‘Part-Whole Reasoning in an Object-Centered Framework’, Lecture Notes in
+Artificial Intelligence 1771, Springer Verlag, 2000.
+Landman, F. ‘Plurality’. In S. Lappin (Ed.), Handbook of Contemporary Semantics (425-457).
+Oxford: Blackwell, 1996.
+Leibniz, G.W. von ‘New Essays on Human Understanding’, translated by P.Remnant &
+J.Bennet, Cambridge University Press, Cambridge, 1981 (original from 1705).
+Lenat, D.B.; Guha, R.V. ‘Building Large Knowledge-Based Systems: Representation and
+Inference in the Cyc Project’, Addison-Wesley, 1990.
+Leonard, H. S. and Goodman, N., 1940, ‘The Calculus of Individuals and Its Uses’, Journal of
+Symbolic Logic 5: 45-55.
+Lesniewski, S., ‘Foundations of the General Theory of Sets. I’, Eng. trans. by D. I. Barnett:, in S.
+Lesniewski, Collected Works, ed. S. J. Surma, J. Srzednicki, D. I. Barnett, and F. V.
+Rickey, Dordrecht: Kluwer, 1992, Vol. 1, pp. 129-173., original from 1916.
+Lewis, D. K. ‘On the Plurality of Worlds’, Oxford, Blackwell, 1986.
+Lidz, J.; Waxman, S.; Freedman, J. ‘What Infants know about syntax but couldn’t have learned:
+experimental evidence for syntactic structure at 18 months’, Cognition, 89, 2003.
+
+===== [原文第 423 页] =====
+
+400 REFERENCES
+Link, G. ‘Algebraic Semantics in Language and Philosophy’. Stanford, CA: CSLI Lecture Notes,
+1997.
+Little, E. ‘A Proposed Methodology for The Development of Application-Based Formal
+Ontologies’, in Pierre Grenon Ed., Reference Ontologies and Application
+Ontologies, Institute for Formal Ontology and Medical Information Science
+(IFOMIS) reports (ISSN 1611-4019), 2003.
+Loebe, F. ‘An Analysis of Roles’, Master thesis in Computer Science, University of Leipzig,
+2003.
+Loux, M. J. ‘The Problem of Universals’, in Metaphysics: contemporary readings, M. J. Loux,
+(ed.), Routledge, 2001.
+Lowe, E. J. ‘Kinds of Being: A Study of Individuation, Identity and the Logic of Sortal Terms’,
+Oxford: Blackwell, 1989.
+Lowe, E.J. ‘The possibility of Metaphysics: Substance, Identity and Time’, Oxford University
+Press, 2001.
+Majithia, S.; Walker, D.W; Gray, W.A. ‘Automated Web Service Composition using Semantic
+Web Technologies’, Proceedings of the International Conference on Autonomic
+Computing (ICAC’04), New York, USA, 2004.
+Markman, E. ‘Categorization and naming in children’. MIT Press, 1989.
+Markman, E. M.; Hutchinson, J. E. ‘Children’s sensitivity to constraints on word meaning:
+taxonomic vs. thematic relations’. Cognitive Psychology, 16, p.1-27, 1984.
+Marks, J.; Reiter, E. ‘Avoiding unwanted conversational implicature in text and graphics’, In:
+Proceedings of AAAI-90, pp. 450-456. 1990.
+Martin, C. B. ‘Substance Substantiated’, Australasian Journal of Philosophy, 58, 1980.
+Masolo, C., Borgo, S., Gangemi, A., Guarino, N., Oltramari, A. ‘Ontology Library’,
+WonderWeb Deliverable D18, 2003a.
+Masolo, C., Vieu, L., Bottazzi, E., Catenacci, C., Ferrario, R., Gangemi, A., Guarino, N. ‘Social
+Roles and their Descriptions’, in D. Dubois, C. Welty, M.A. Williams (eds.),
+Proceedings of the Ninth International Conference on the Principles of Knowledge
+Representation and Reasoning (KR2004), Whistler, Canada, June 2-5, 2004, pp.
+267-277, 2004.
+Masolo, C.; Guizzardi, G.; Vieu, L.; Botazzi, E.; Ferrario, R. ‘Relational Roles and Qua
+Individuals’, AAAI Fall Symposium on Roles, an Interdisciplinary Perspective,
+Virginia, USA, 2005.
+Masolo, C; Oltramari, A; Gangemi, A.; Guarino, N; Vieu, L. ‘The Perspective of Applied
+Ontology’ (in Italian: La Prospettiva dell’Ontologia Applicata). Rivista di Estetica
+(22), 2003b.
+Maturana, H.R.; Varela, F.J. ‘The Tree of Knowledge – The Biological Roots of Human
+Understanding’. Shambhala, Boston, 1987.
+Mayfield, J; Finin, T. ‘Information retrieval on the Semantic Web: Integrating inference and
+retrieval’, SIGIR Workshop on the Semantic Web, Toronto, 2003.
+McGuinness, D.L; Fikes, R.; Hendler, J.; Stein, L.A. ‘DAML+OIL: An Ontology Language for
+the Semantic Web’, In IEEE Intelligent Systems, Vol. 17, No. 5, pages 72-80,
+2002a.
+
+===== [原文第 424 页] =====
+
+REFERENCES 401
+McGuinness, D.L;Fikes, R.; Stein, L.A.; Hendler, J. ‘DAML-ONT: An Ontology Language for
+the Semantic Web’, In Dieter Fensel, Jim Hendler, Henry Lieberman, and
+Wolfgang Wahlster, editors. Spinning the Semantic Web: Bringing the World
+Wide Web to Its Full Potential. MIT Press, 2002b.
+McIlraith, S.; Son, T.C.; Zeng, H. ‘Semantic Web Services’, IEEE Intelligent Systems. Special
+Issue on the Semantic Web. 16(2):46-53, March/April, 2001.
+Mcnamara, J, ‘The Cognitive Basis of Language Learning in Children’, Psychological Review
+79:1-13, 1972.
+Mcnamara, J, ‘Names for Things: A Study of Human Learning’. Cambridge, MIT Press, 1982.
+McNamara, J. ‘A Border Dispute, the Place of Logic in Psychology’. Cambridge, M.I.T. Press,
+1986.
+McNamara, J. ‘Logic and Cognition’. In McNamara, J.; Reyes, G. (eds.), The Logical
+Foundations of Cognition, Vancouver Studies in Cognitive Science, Vol. 4 (1994)
+Mealy, G. H. ‘Another Look at Data’, Proceedings of the Fall Joint Computer Conference,
+November 14–16, Anaheim, California (AFIPS Conference Proceedings, Volume
+31), Washington, DC: Thompson Books, London: Academic Press, 525–534,
+1967.
+Merriam-Webster Dictionary, [online:www.m-w.com], captured in 2004.
+Mervis, C. B.; Crisafi, M. A. ‘Order of Acquisition of subordinate-, basic-, and superordinate-
+level categories’. Child Development, 53, p. 258-266, 1982.
+Mian, P. G., Falbo, R.A., ‘Building Ontologies in a Domain Oriented Software Engineering
+Environment’, IX Argentine Conference on Computer Science, La Plata,
+Argentina, Outubro 2003.
+Mian, P. G., Falbo, R.A., ‘Supporting Ontology Development with ODEd’, Proceedings of the
+2nd Ibero-American Symposium on Software Engineering and Knowledge
+Engineering, Salvador, Brazil, 2002.
+Mian, P. G., Natali, A. C. C., Carvalho, A. L., Falbo, R.A. ’Domain Orientation in ODE’ (in
+Portuguese: Orientação a domínio em ODE). Proceedings of the XXVIII Latin-
+American Conference on Informatics. CLEI'2002, Montevideo, Uruguay, 2002.
+Milikan, R.G. ‘A common structure for concepts of individuals, stuffs, and real kinds: More
+Mama, more milk, and more mouse’, Behavioral and Brain Sciences, 21, 55–100,
+1998.
+Milton, S.K., Kamierczak, E. ‘An Ontology of Data Modeling Languages: A Study Using a
+Common-Sense Realistic Ontology’, Journal of Database Management, Special
+Issue on Ontological Analysis, Evaluation, and Engineering Of Business Systems
+Analysis Methods, 18 pages, 2004.
+Montague, R. ‘Formal philosophy : selected papers of Richard Montague’, Yale University Press,
+1974.
+Moore, G. E. 1919-20. ‘External and internal relations’. Proceedings of the Aristotelian Society
+20, pp. 40-62.
+Moore, M.K.; Borton, R.; Darby, B.L. ‘Visual tracking in young infants: evidence for object
+identity or object permanence?’, Journal of Experimental Child Psychology, 25,
+183-198, 1978.
+
+===== [原文第 425 页] =====
+
+402 REFERENCES
+Morris, C.W. ‘Foundations of a theory of signs’, In: International Encyclopedia of Unified
+Science (O. Neurath, R. Carnap & C. Morris, eds), Chicago University Press,
+Chicago, pp. 77-138, 1938.
+Mulligan, K., Simons, P., Smith, B., ‘Truth-Makers’, Philosophy and Phenomenological
+Research, 44, 287–321, 1984.
+Mulligan, K.; Smith, B. ‘A Relational Theory of the Act’, Topoi (5/2), 115-30,1986.
+Mylopoulos, J. ‘Conceptual modeling and Telos’, In P. Loucopoulos and R. Zicari, editors,
+Conceptual modeling, databases, and CASE, chapter 2, pages 49--68. Wiley, 1992.
+Mylopoulos, J. ‘Information Modeling in the Time of the Revolution’, Information Systems
+23(3-4), June, 1998.
+Natali, A. C. C., Falbo, R.A., ‘Knowledge Management in Software Engineering Environments’,
+Proceedings of the XVI Brazilian Symposium on Software Engineering
+(SBES'2002), pp.238-253, Gramado, Brazil, October 2002.
+Neighbors J. ‘Software Construction Using Components’, Phd Thesis, University of Califórnia,
+Irvine, EUA, 1981.
+Neuhaus, F.; Grenon, P.; Smith, B. ‘A Formal Theory of Substances, Qualities, and Universals’.
+Proceedings of the 3rd International Conference on Formal Ontology in
+Information Systems (FOIS), Torino, Italy, 2004.
+Object Management Group ‘Ontology Definition Metamodel Request for Proposals’, OMG
+Document ad/2003-03-40, 2003a.
+Object Management Group, ‘UML 2.0 Infrastructure Specification’, Doc.# ptc/03-09-15, Sep.
+2003b.
+Object Management Group, ‘UML 2.0 Superstructure Specification’, Doc.# ptc/03-08-02,
+2003c.
+Object Management Group, ‘Unified Modeling Language Specification (version 1.4)’, 2001.
+Odell, J.; Bock, C. ‘A Foundation for Composition’, in Advanced Object-Oriented Analysis and
+Design Using UML by James J. Odell, Cambridge University Press, 1998.
+Odell, J.; Nodine, M.; Levy, R. ‘ A Metamodel for Agents, Roles, and Groups’, Agent-Oriented
+Software Engineering (AOSE) IV, James Odell, P. Giorgini, Jörg Müller, eds.,
+Lecture Notes on Computer Science volume (forthcoming), Springer, Berlin,
+2005.
+Odell, J.; Parunak, H.V.D; Fleischer, M. ‘The Role of Roles in Designing Effective Agent
+Organizations,’, Software Engineering for Large-Scale Multi-Agent Systems, Garcia,
+A.; Lucena, C.; Zambonelli, F.; Omicini, A.; Castro, J. (eds.), Lecture Notes on
+Computer Science volume 2603, Springer, Berlin, 2003, pp 27-28.
+Odell, J.J. ‘Six Different Kinds of Composition’, in Advanced Object-Oriented Analysis and
+Design Using UML, Cambridge University Press, 1998.
+Ogden, C. K., Richards, I. A. ‘The Meaning of Meaning: A Study of the Influence of Language
+Upon Thought and of the Science of Symbolism’, New York: Harcourt Brace
+Jovanovich, 1923.
+Opdahl A., Henderson-Sellers, B., Barbier F. ‘Ontological Analysis of whole-part relationships
+in OO-models’, Information and Software Technology 43, pp. 387-399, 2001.
+Opdahl, A. L., Henderson-Sellers, B. ‘Grounding the OML metamodel in ontology’, The
+Journal of Systems and Software, 57(2), 119-143, 2001.
+
+===== [原文第 426 页] =====
+
+REFERENCES 403
+Opdahl, A., Henderson-Sellers, B., Barbier, F. ‘An ontological evaluation of the OML
+metamodel’, In E. Falkenberg and K. Lyytinen, editors, Information System
+Concepts: An Integrated Discipline Emerging. IFIP/Kluwer, 1999.
+Pan, F.; Hobbs, J. R. ‘Time in OWL-S’. In Proceedings of AAAI-04 Spring Symposium on
+Semantic Web Services, Stanford University, California, 2004.
+Pan, J.; Horrocks, I. ‘RDFS(FA) and RDF MT: Two semantics for RDFS’, In Dieter Fensel,
+Katia Sycara, and John Mylopoulos, editors, Proc. of the 2003 International
+Semantic Web Conference (ISWC 2003), number 2870 in Lecture Notes in
+Computer Science, pages 30-46. Springer, 2003.
+Paolucci, M. ; Sycara, K.; Kawamura, T. ‘Delivering Semantic Web Services’, Techinical Report
+CMU-RI-TR-02-32, Robotics Institute, Carnegie Mellon University, May, 2003.
+Parsons, J. and Wand, Y. ‘The object paradigm - two for the price of one?’, In Proceedings of
+the Workshop on Information Technology and Systems WITS 1991, pages 308-
+319, 1991.
+Parsons, J.; Wand, Y. ‘Emancipating instances from the tyranny of classes in information
+modeling’, ACM Transactions on Database Systems (TODS), Volume 25 Issue 2,
+2000.
+Parsons, T. ‘Events in the Semantics of English: A Study in Subatomic Semantics’.
+Cambridge/MA: MIT Press, 1990.
+Partridge, C. ‘The Role of Ontology in Integrating Semantically Heterogeneous Databases’,
+LADSEB-CNR Technical Report 05/2002.
+Peirce, C. S. ‘Collected Papers of Charles Sanders Peirce’, Volume II. C. Hartshorne and P.
+Weiss (eds.), Cambridge, Mass., Harvard University Press, 1960.
+Peirce, C. S. ‘Scientific Metaphysics’, Vol. VI of the Collected Papers, Cambridge, Mass.:
+Harvard University Press, 1935 (original from 1892-1893).
+Peitgen, H-O; Jurgens, H.; Saupe, D. ‘Chaos and Fractals: New Frontiers of Science’, Springer-
+Verlag, New York, 1992.
+Penrose, R. ‘The Large, The Small and The Human Mind’, Cambridge University Press, 2000.
+Perry, J. ‘The same F’. Philosophical Review (1970)
+Petre, M.; Green, T.R.G. ‘Requirements of graphical notations for professional users:
+electronics CAD systems as a case study’, Le Travail Humain 55, 47-70, 1992.
+Pinker, S. & Bloom, P. ‘Natural language and natural selection’. Behavioral and Brain Sciences,
+1990, 13:4, 707-784.
+Pisanelli D., Gangemi A., Steve G. ‘An Ontological Analysis of the UMLS Methatesaurus’,
+Proceedings of AMIA 98 Conference, 1998.
+Pisanelli, D.M., Zaccagnini, D., Capurso, L., Koch, M. ‘An ontological approach to evidence-
+based medicine and meta-analysis’, Proceedings of Medical Informatics Europe
+(MIE), St. Malo, France, May 2003.
+Poli, R. ‘Qua-theories’. In Shapes of Forms. Kluwer, Dordrecht, 1998.
+Pribbenow, S. ‘Meronymic Relationships: From Classical Mereology to Complex Part-Whole
+Relations’, The Semantics of Relationships, R.Green and C. A. Bean (ed.), Kluwer
+Academic Publishers, 2002.
+Price, H.H. ‘Thinking and Experience’, Hutchinson, 1953.
+
+===== [原文第 427 页] =====
+
+404 REFERENCES
+Putnam H.: ‘Logic and Psychology’. In McNamara, J.; Reyes, G. (eds.), The Logical Foundations
+of Cognition,Vancouver Studies in Cognitive Science, Vol 4 (1994).
+Quine, W. V. O. ‘On What There Is’, as reprinted in From a Logical Point of View, New York:
+Harper & Row, 1953.
+Quine, W. V. O. ‘Ontological relativity’, and Other Essays, New York: Columbia University
+Press, 1969.
+Quine, W.V.O. ‘Word and Object’, MIT Press, Cambridge, 1960.
+Quinton, A. ‘Properties and Classes’, Proceedings of the Aristotelian Society, vol. 58, 1957.
+Raubal, M. ‘Formalizing Conceptual Spaces’, Proceedings of the 3rd International Conference
+on Formal Ontology in Information Systems (FOIS), Torino, Italy, 2004.
+Rector A., Solomon W., Nowlan W., Rush T. ‘A Terminology Server for Medical Language and
+Medical Information Systems’, Methods of Information in Medicine, Vol. 34, 147-
+157, 1995.
+Richardson, J.; Schwartz, P. ‘Aspects: Extending objects to support multiple, independent
+roles’, in: J. Cli.ord, R. King (Eds.), Proceedings of the 1991 ACM SIGMOD
+International Conference on Management of Data, SIGMOD Record ACM Press,
+vol. 20, no. 2, pp. 298-307, 1991.
+Rios, D. ‘Using Ontologies in Context-Aware Service Platforms’, Master Thesis in Telematics,
+University of Twente, The Netherlands, 2003.
+Rios, D.; Costa, P.D.; Guizzardi, G.; Ferreira Pires, L.; Pereira Filho, J.G., van Sinderen, M.;
+‘Using Ontologies for Modeling Context-Aware Service Platforms’, OOPSLA 2003
+Workshop on Ontologies to Complement Software Architectures, Anaheim, CA,
+USA, October 26-30, 2003.
+Rosch, E.; Mervis, C. B.; Gray, W. D.; Johnson, D.M.; Boyes-Braem, P. ‘Basic objects in natural
+categories’, Cognitive Psychology, Volume 8, Issue 3, July 1976, p. 382-439,
+1976.
+Rowe, D., Leaney, J.R., ‘Evaluating evolvability of computer based systems architectures - an
+ontological approach’, Proceedings of the 10th International Conference on the
+Engineering of Computer Based Systems (ECBS'97), Monterey, California, 1997.
+Rowe, D., Leaney, J.R., Lowe, D.B, ‘Defining systems evolvability - a taxonomy of change’,
+Proceedings of the 11th IEEE Conference and Workshop n Engineering of
+Computer-Based Systems (ECBS'98), Jerusalem, Israel, 1998.
+Russel, B. ‘An Enquire into Meaning and Truth’, Allen and Unwin, 1940.
+Russel, B. ‘Human Knowledge, its Scopes and Limits’, Allen and Unwin, 1948.
+Russel, B. ‘On Denoting’, Mind, 14:479-93, 1905.
+Russel, B., ‘The Philosophy of Logical Atomism’, 1918.
+Sagri, M.T ‘Project for the Development of an Online Lexical Juridical Network through the
+specification of ItalWordnet’ (in italian: Progetto per lo svulippo di una rete
+lessicale giuridica on line attraverso la specializzazione di ItalWordnet). Informatica
+e Diritto, ESI, Napoli, 2003.
+Sagri, M.T; Tiscornia, D; Gangemi, A. ‘An Ontology-Based Model for Representing “Bundle-of-
+Rights’, Submitted to the Workshop on Regulatory Ontologies and the Modeling
+of Complaint Regulations (WORM CoRe 2004). Part of the International
+Federated Conferences (OTM'04), Larnaca, Cyprus, 2004.
+
+===== [原文第 428 页] =====
+
+REFERENCES 405
+Saksena, M.; France, R. B.; Larrondo-Petrie, M. ‘A Characterization of Aggregation’, in
+Proceedings of the 5th International Conference on Object-Oriented Information
+Systems (OOIS'98), September 1998.
+Saksena, M.; Larrondo-Petrie, M.; France, R. B.; Evett, M. ‘Extending Aggregation Constructs
+in UML’, UML'98: Beyond the Notation - International Workshop, 1998.
+Santos, L.O.B.S. ‘Semantic Services Support for Context-Aware Platforms’, Master Dissertation,
+Department of Computer Science, Federal University of Espirito Santo, Brazil,
+2004.
+Schlenoff, C., Gruninger M., Tissot, F., Valois, J., Lubell, J., Lee, J. ‘The Process Specification
+Language (PSL): Overview and Version 1.0 Specification’, NISTIR 6459, National
+Institute of Standards and Technology, Gaithersburg, MD, 2000.
+Schneider, L. ‘Formalised Elementary Formal Ontology’, ISIB-CNR Technical Report 03/2002,
+[online: http://www.loa-cnr.it/Publications.html], 2002.
+Schneider, L. ‘Foundational Ontologies and the Realist Bias’, in Pierre Grenon Ed., Reference
+Ontologies and Application Ontologies, Institute for Formal Ontology and Medical
+Information Science (IFOMIS) reports (ISSN 1611-4019), 2003a.
+Schneider, L., ‘Designing Foundational Ontologies: The Object-Centered High-Level Reference
+Ontology OCHRE as a Case Study’, 22th International Conference on Conceptual
+Modeling (ER), USA, 2003b.
+Schunn, C. D., & Vera, A. H. ‘Causality and the categorization of objects and events’. Thinking
+& Reasoning, 1(3), 237-284, 1995.
+Schwartz, S. ‘Natural Kinds and Nominal Kinds’, Mind 89, pp. 182-195, 1980.
+Shanks, G.; Tansley, E.; Weber, R. ‘Using ontology to validate conceptual models’, Special
+Section on Conceptual modeling and system architecting, Communications of the
+ACM, Volume 46 Issue 10, Oct. 2003.
+Shepard, R. N. ‘The Analysis of Proximities: multidimensional scaling with an unknown distance
+function’. I, Psychometrika 27: 125-140, 1962a.
+Shepard, R. N. ‘The Analysis of Proximities: multidimensional scaling with an unknown distance
+function’. II, Psychometrika 27: 219-246, 1962b.
+Sheth, A.P., Kashyap, V. ‘So Far (Schematically) yet So Near (Semantically)’, Proceedings of the
+IFIP WG 2.6 Database Semantics Conference on Interoperable Database Systems
+(DS-5), Victoria, Australia, 1992.
+Shimojima, A. ‘Operational constraints in diagrammatic reasoning’, In: Logical Reasoning with
+Diagrams. Oxford University Press, New York, pp. 27-48, 1996.
+Simons, P. ‘ Particular in Particular Clothing: Three Trope theories of Substance’, Philosophy
+and Phenomenological Research, 54, 553-576. Reprinted in: S. Laurence and C.
+Macdonald (eds.), Contemporary Readings in Foundations of Metaphysics.
+Oxford: Blackwell, 1998, 364-384, 1994.
+Simons, P. ‘Relational Tropes’, Haefliger, G., Simons, P. (eds.). Analytic Phenomenology: Essays
+in Honor of Guido Küng. Dordrecht: Kluwer, 1995.
+Simons, P.M. ‘Parts. An Essay in Ontology’, Oxford: Clarendon Press, 1987.
+Smith, B, ‘On Substances, Accidents and Universals’. In Defence of a Constituent Ontology”.
+Philosophical Papers 27, pp. 105-127, 1997.
+
+===== [原文第 429 页] =====
+
+406 REFERENCES
+Smith, B. ‘Formal Ontology, Commonsense and Cognitive Science’, International Journal of
+Human and Computer Studies, 43(5/6): pp. 625-640, 1995.
+Smith, B. ‘Logic and Formal Ontology’, in J. N. Mohanty and W. McKenna, eds., Husserl's
+Phenomenology: A Textbook, Lanham: University Press of America, 29-67, 1989.
+Smith, B. ‘Ontology: Philosophical and Computational’, [online:
+http://ontology.buffalo.edu/ontology(PIC).pdf], capture in Ago/13, 2004.
+Smith, B. ‘The Basic Tools of Formal Ontology’, from Nicola Guarino (ed.), Formal Ontology
+in Information Systems Amsterdam, Oxford, Tokyo, Washington, DC: IOS Press
+(Frontiers in Artificial Intelligence and Applications), 19–28, 1998.
+Smith, B., ‘Fiat Objects’, 11th European Conference on Artificial Intelligence, The Netherlands,
+1994.
+Smith, B.; Brogaard, B. ‘Quantum Mereotopology’, Annals of Mathematics and Artificial
+Intelligience , 35/1-2 (2002), 153-175, 2002.
+Smith, B.; Mulligan, K. ‘Framework for Formal Ontology’, Topoi 2: 73-85, 1983.
+Smith, B.; Welty, C. ‘Ontology: Towards a new synthesis’, In Chris Welty and Barry Smith, eds.,
+Formal Ontology in Information Systems. Pp. iii-x. Ongunquit, Maine: ACM Press,
+2001.
+Smith, E. E.; Medin, D. L. ‘Categories and concepts’. Harvard University Press, 1981.
+Snoeck, M.; Dedede, G. ‘Existential Dependency: The Key to semantic integrity between
+structural and behavioral aspects of object types’, IEEE Transactions on Software
+Engineering, Vol.24, No.4, Apr.1998.
+Snoeck, M.; Dedene, G. ‘Core Modelling Concepts to define Aggregation’, L'Objet , vol. 7, no.
+3, pp.281-306. Extended version published as CTEO Research Report OR 0034
+Characterising Aggregations with Existence Dependency 38 p. by Monique Snoeck
+and Guido Dedene, 2001.
+Soffer P., Golany, B.; Dori, D.; Wand, Y. ‘Modelling Off-the-Shelf Information Systems
+Requirements: An Ontological Approach’, Requirements Engineering 6(3): 183-
+199, 2001.
+Sowa, J. ‘Knowledge Representation: Logical, Philosophical and Computational Foundations’,
+Brooks/Cole, 2000.
+Sowa, J.F. ‘Conceptual Structures: Information Processing in Mind and Machine’, Addison-
+Wesley, New York, 1984.
+Sowa, J.F. ‘Using a lexicon of canonical graphs in a semantic interpreter’, in: M.W. Evens (Ed.),
+Relational Models of the Lexicon:Representing Knowledge in Semantic Networks,
+Cambridge University Press, Cambridge; 1988, pp. 113-137, 1988.
+Spelke, E. S., Kestenbaum, R., Simons, D. J., & Wein, D. ‘Spatio-temporal continuity,
+smoothness of motion and object identity in infancy’. British Journal of
+Developmental Psychology, 13, 113–142, 1995
+Spelke, E.S. ‘Principles of object perception’. Cognitive Science, 14, 29-56, 1990.
+Spivey, J. M. ‘Understanding Z’, Cambridge University Press, 1988.
+Stamper, R.; Liu, K; Hafkamp, M.; Ades, Y. ‘Understanding the roles of signs and norms in
+organizations - a semiotic approach to information systems design’, Behaviour &
+Information Technology, 2000, Vol. 19, No. 1, 15-27.
+
+===== [原文第 430 页] =====
+
+REFERENCES 407
+Steimann, F. ‘A radical revision of UML's role concept’. In: A Evans, S Kent, B Selic (eds.),
+UML 2000 Proc. of the 3rd Intl. Conf., Springer (2000a) 194–209
+Steimann, F. ‘Role = Interface: a merger of concepts’. Journal of Object-Oriented
+Programming 14:4 (2001) 23–32
+Steimann, F.: ‘On the representation of roles in object-oriented and conceptual modeling’. Data
+& Knowledge Engineering 35:1 (2000b) 83–106
+Stout, G.F. ‘The Nature of Universals and Propositions’, Oxford University Press (British
+Academy Lecture, reprinted in G. F. Stout, Studies in Philosophy and Psychology,
+Mcmillan, 1930), 1921.
+Strang, T.; Linnhoff-Popien, C.; Korbinian. F. ‘CoOL: A Context Ontology Language to enable
+Contextual Interoperability’, Lecture Notes in Computer Science 2893, pp. 236-
+247, 2003.
+Strawson, P. F. ‘Individuals. An Essay in Descriptive Metaphysics’, London and New York:
+Routledge , 1959.
+Szabó, Z.G. ‘On qualification’. Philosophical Perspectives, 17(1):385, February 2003.
+Thomasson, A. L. ‘Methods of Categorization’. Proceedings of the 3rd International Conference
+on Formal Ontology in Information Systems (FOIS), Torino, Italy, 2004.
+Thompson, E. ‘Color Vision, Evolution and Perceptual Content’, Synthese 104: 1-32, 1995.
+Tolvanen, J.-P., Gray, J., Rossi, M., (editors) ‘Domain-Specific Modeling with Visual Languages,
+Special Issue of the Journal of Visual Languages and Computing, Elsevier Science,
+2004.
+Tversky, B. ‘Parts, Partonomies and Taxonomies’, Developmental Psychology, Vol. 25, No 6,
+pp. 983-995, 1989.
+Tversky, B., & Hemenway, K. ‘Objects, parts, and categories’. Journal of Experimental
+Psychology: General, 113, 169-193, 1984.
+Ullmann, S. ‘Semantics: An Introduction to the Science of Meaning’, Basil Blackwell, Oxford,
+1972.
+Uschold, M., King, M., Moralee, S., Zorgios, Y. ‘The Enterprise Ontology’, The Knowledge
+Engineering Review, Vol. 13, Special Issue on Putting Ontologies to Use (eds.
+Mike Uschold and Austin Tate). Also available from AIAI as AIAI-TR-195, 1998.
+van Belle, J.P. ‘Moving Towards Generic Enterprise Information Models: From Pacioli to CyC’.
+Proceedings of the 10th Australasian Conference on Information Systems,
+Wellington, 1999.
+van der Vet, P. E., Mars, N. J. I. ‘Bottom-Up Construction of Ontologies: The Case of an
+Ontology of Pure Substances’, IEEE Transactions IEEE Transactions on
+Knowledge and Data Engineering 10(4) (July/August 1998), 513-526., 1995.
+van der Vet, P. E., Mars, N. J. I. ‘The Plinius Ontology of Ceramic Materials’, In: Workshop on
+the Comparison of Implemented Ontologies, Amsterdam: N.J.I. Mars, 1994.
+van Leeuwen, J. ‘Individuals and sortal concepts : an essay in logical descriptive metaphysics’,
+PhD Thesis, Univ. of Amsterdam, 1991.
+van Sinderen, M. ‘On the Design of Application Protocols’, PhD Thesis, University of Twente,
+The Netherlands, 1995.
+
+===== [原文第 431 页] =====
+
+408 REFERENCES
+Varejao, F. M., Menezes, C. S., Garcia, A. C. B., Souza, C. S., Fromherz, M. ‘Towards an
+Ontological Framework for Knowledge-Based Design Systems’, In: VI
+International Conference on Artificial Intelligence in Design - AID 2000,
+Worcester, Massachussets, EUA, 2000.
+Varela, F. J. ‘Principles of Biological Autonomy’, Appleton & Language, 1979.
+Varzi, A. ‘Mereology’, Stanford Encyclopedia of Philosophy, [online:
+http://plato.stanford.edu/entries/mereology/], 2003.
+Varzi. A.C.: ‘Parts, wholes, and part-whole relations: The prospects of mereotopology’. Journal
+of Data and Knowledge Engineering, 20:259–286, 1996.
+Veres, C.; Hitchman, S, ‘Using Psychology to Understand Conceptual Modeling’, 10th
+European Conference on Information Systems (ECIS 2002), Poland.
+Veres, C.; Mansson, G. ‘Cognition and Modeling: Foundations for Research and Practice’,
+JITTA: Journal of Information Technology Theory & Application. vol. 7, no. 1, 93-
+10, 2005.
+Vermeer, M.W.W. ‘Semantic interoperability for legacy databases’, PhD Thesis, University of
+Twente, The Netherlands, 1997.
+Vermeer, M.W.W., Apers, P.M.G. ‘On the Applicability of Schema Integration Techniques to
+Database Interoperation’, ER 1996, 1996: p. 179-194.
+Vieu, L.; Aurnague, M. ‘Part-of Relations, Functionality and Dependence’, In: M. Aurnague, M.
+Hickmann & L. Vieu (eds.), Categorization of Spatial Entities in Language and
+Cognition. Amsterdam: John Benjamins, 2005.
+Vigna, S. ‘ERW: The Manual’, [online: http://erw.dsi.unimi.it/ERW/index.html], 2004.
+Vissers C. A.; Ferreira Pires L.; van Sinderen, M., Quartel D. ‘The Design of Telematics
+Systems’, Lecture Notes, University of Twente, The Netherlands, 2000.
+Vissers, C. A.; van Sinderen, M.; Ferreira Pires, L. ‘What Makes Industry Believe in Formal
+Methods’, In André Danthine, Guy Leduc, and Pierre Wolper, editors, Protocol
+Specification, Testing, and Verification, XIII, pages 326, the Netherlands, Elsevier
+Science Publishers B.V. (North-Holland), 1993.
+Vögele, T; Hübner, S.; Schuster, G. ‘BUSTER - An Information Broker for the Semantic Web’,
+KI - Künstliche Intelligenz 3, pp. 31-34, July, 2003.
+Wagner, G. ‘The Agent-Object-Relationship Metamodel: Towards a Unified View of State and
+Behavior’. Information Systems 28:5, 2003.
+Wagner, G.; Taveter; K. ‘Towards Radical Agent-Oriented Software Engineering Processes
+Based on AOR Modeling’, Proceedings of the IEEE/WIC/ACM International
+Conference on Intelligent Agent Technology (IAT), 2004.
+Wand, Y. & Weber, R. ‘Mario Bunge's Ontology as a formal foundation for information systems
+concepts’, In Weingartner, P. & Dorn, G.J.W. (eds.), Studies on Mario Bunge's
+Treatise, Rodopi, Atlanta, 1990.
+Wand, Y. and Weber, R. ‘An ontological evaluation of systems analysis and design methods’, In
+E. Falkenberg and P. Lingreen, editors, Information System Concepts: An In-
+Depth Analysis. Elsevier Science Publishers B.V., North-Holland, 1989.
+Wand, Y. and Weber, R. ‘On the ontological expressiveness of information systems analysis and
+design grammars’. Journal of Information Systems, (3), 217-237, 1993.
+
+===== [原文第 432 页] =====
+
+REFERENCES 409
+Wand, Y. and Weber, R. “On the Deep Structure of Information Systems.” Information
+Systems Journal, 1995, 3, 203-223.
+Wand, Y., Storey, V. C., and Weber, R. ‘An ontological analysis of the relationship construct in
+conceptual modeling’, ACM Transactions on Database Systems, 24(4), 494-528,
+1999.
+Wand. Y., Wang, R. ‘Anchoring Data Quality Dimensions in Ontological Foundations’,
+Communications of the ACM, Vol.39, no. 11, 1996.
+Wandinger, N. ‘Masses of Stuff and Identity’, Erkenntnis 48: 303–307, Kluwer Academic
+Publishers, 1998.
+Waxman, S. R., & Markow, D. R. ‘Words as invitations to form categories: Evidence from 12-
+to 13-month-old infants’. Cognitive Psychology, 29, 257-302, 1995.
+Weber, R. ‘Ontological Foundations of Information Systems’, Coopers & Lybrand, Melbourne,
+Australia, 1997.
+Weisstein, E. W. MathWorld, Wolfram Research, online:[http://mathworld.wolfram.com/],
+(captured in 2004).
+Welty, C., Guarino, N. ‘Supporting Ontological Analysis of Taxonomic Relationships’. Data and
+Knowledge Engineering, 39(1), 51-74, 2001.
+Whitehead, A.N. ‘Process and Reality: An Essay in Cosmology’, corrected edition, D.R.Griffin &
+D.W.Sherburne (eds.), Free Press, New York, 1978 (original from 1929).
+Wieringa, R.J. de Jonge, W., Spruit, P.A.: ‘Using dynamic classes and role classes to model
+object migration’. Theory and Practice of Object Systems, 1(1), 61-83, 1995.
+Wiggins, D. ‘Sameness and Substance Renewed’. Cambridge University Press, 2001.
+Williams, D.C. ‘The Elements of Being’, in Principles of Empirical Realism, by D.C. Williams,
+Charles Thomas, 1966.
+Wilson, R. A.; Keil, F. C. (ed.) ‘The MIT Encyclopedia of the Cognitive Sciences’, MIT Press,
+1999.
+Winston M.E.; Chaffin R.; Herrman D. ‘A taxonomy of part-whole relations’, Cognitive Science
+11 (1987), pp.417-444.
+Wittgenstein, L. ‘Tractactus Logico-Philosophicus’, 1922.
+WordNet ‘WordNet 2.0: A Lexical Database for The English Language’, [online:
+http://wordnet.princeton.edu/], captured in May, 3rd, 2005.
+Xu, F. ‘Categories, kinds, and object individuation in infancy’. in L. Gershkoff-Stowe and
+D. Rakison (eds.), Building object categories in developmental time. Papers from
+the 32nd Carnegie Symposium on Cognition. New Jersey: Lawrence, 2004.
+Xu, F., Carey, S. ‘Infants’ metaphysics: The case of numerical identity’, Cognitive Psychology,
+30(2), 111-153, 1996.
+Xu, F.; Baker, A. ‘Object individuation in 10-month-old infants using a simplified manual
+search method’. Journal of Cognition and Development, 2003.
+Xu, F.; Carey, S.; Quint, N. ‘The Emergence of Kind-Based Object Individuation in Infancy’,
+Cognitive Psychology, 40, 155-190, 2004.
+Zimmerman, D. W. ‘Theories of Masses and Problems of Constitution’, The Philosophical
+Review 104, 53–110.
+
+===== [原文第 433 页] =====
+
+
+
+===== [原文第 434 页] =====
+
+Index
+“no entity without identity”, 99 category, 112, 317
+“no identity without a Sortal”, 99 characterization, 221, 325, 334,
+abstract syntax, 19 375
+aggregation (UML), 337 ontological clarity, 29
+allowed type, 104,110, 280, 373 class (Object-Orientation),
+amounts of matter, 154, 174, 106, 243, 309, 310, 311,
+215 313, 314
+maximally-connected-amount-of- class taxonomies, 309
+matter, 343 class theories of universals,
+anti-rigidity, 39, 102, 316 203
+applied ontology, 56 class nominalism, 368
+architectural semantics, 20 classifier, 310, 311, 318
+Aristotelian ontological square, 374 cognitive ontology, 115
+Assembly Theory, 143 coincidence, 138
+assignment (logics), 125, 132 collections, 180
+association, 223, 252, 311, collective, 313, 316, 339, 350
+320, 325, 327 competence questions, 62
+association class, 320, 331 ontological completeness, 34, 366
+attribute, 320, 322, 336, 374 component-functional complex, 187,
+attribute function, 245, 323, 306, 339, 348, 360, 373
+324, 326 composition (UML), 337
+attribute value domains, 275, comprehensibility appropriateness,
+375 27, 365
+attribute values, 275, 375 conceptual modeling, 92
+Attributes and Data Types, 244 conceptual modeling languages,
+attribution, 202 94
+bare particular, 122, 263 general conceptual modeling
+bearer of a Moment, 214 language, 45
+bundle of universals, 262 conceptual model underlying the
+Bunge-Wand-Weber (BWW), 135, language, 36
+192, 261
+
+===== [原文第 435 页] =====
+
+412 INDEX
+conceptual spaces, 222, 376, 377, development to reuse and with reuse,
+382 59, 63
+conceptualism, 231 Functional Dependence, 187,
+generic dependence, 167 292
+historical dependence, 238 direct functional dependence, 206,
+identificationally dependent, 177, 301
+244, 312 individual functional dependence,
+conceptualization, 79, 80, 94 297
+domain conceptualization, 26 Generic Functional Dependence,
+concrete syntax, 19 292
+constitution, 173 specific functional dependence,
+construct excess, 32, 331 292
+construct incompleteness, 322, 325, directed binary relationship, 331,
+340 346
+construct overload, 30, 257, 324, direction of explanation, 206
+327, 341 directness, 22
+construct redundancy, 33, 324 dispersive universal, 105, 317
+context, 276 domain appropriateness, 27, 365
+context-awareness, 74, 351 domain engineering, 58
+context-dependent reasoning, domain modeling, 60
+382, 276 domain ontology, 46, 61, 94
+continuant, 95, 274 domain-specific language, 44, 94
+conversational maxims, 23 dynamic classes, 103, 285
+cooperative principle, 23 elementary specification, 220, 323
+counterpart, 124, 126 endurant, 95, 210, 312
+DAML+OIL, 74 entity-relationship model, 58
+DAML-ONT, 74 epistemological level, 87
+datatype, 311, 319, 321, 377 essence, 155
+datatype fields, 248 exemplification, 220, 375
+structured datatype, 248, 324 existential dependence, 137, 164,
+de re and de dicto modality, 282 213, 217, 331, 375
+derivation relation, 241, 325, 327, expressiveness, 29
+328, 331, 335 extensionality, 316, 342
+derived from relation, 259, 327 extensional identity criteria, 352
+derterminable and extensional individual, 168
+determinate, 202, 231, 234 extensionality principle, 153,
+super-determinable, 202 205, 343
+super-determinate, 202 formal relations, 235, 240,
+description logics, 74 254, 325, 336, 375
+descriptive metaphysics, 91, 368 formal comparative relations, 225,
+descriptively adequate, 114 236, 253, 322
+design pattern, 279, 370 basic formal relations, 236
+internal relations, 236, 330
+
+===== [原文第 436 页] =====
+
+INDEX 413
+formal ontology, 37, 55, 86, 93, intensional sortal modal logics,
+368 118, 370
+foundation relation, 238 separated intensional properties,
+foundational ontology, 46, 123
+86, 89, 94, 309 intensional structure, 80
+descriptive foundational ontology, intensional symmetry, 260
+93 interface, 311, 319, 321, 331
+Four-category ontology, 211 kind, 38, 88, 108, 270, 312, 315
+framework (object-orienation), 60 kind-based individuation system,
+free-rides, 22, 225 116
+functional complex, 183, 313, 315, laconicity, 33, 366
+339, 348 language evaluation and (re)design,
+functional schema, 270 365
+functionalist semantics, 19 language metamodel, 37, 365
+Generalization, 310 law, 265, 270
+GeneralizationSet, 109, 310, lawful state space, 377
+311 lawful states, 198
+heavyweight extension, 106, 279 nomological essentialism, 197
+homeomerousity, 174 nomological state space, 85, 198
+identity of indiscernibles, 263 domain nomological state space,
+immutable part, 284, 342 85
+impedance mismatch problem, 381 Leibniz’s Law, 371
+implicature, 327 lightweight extension, 106
+indiscernability of identicals, 262 lightweight ontologies, 90, 203,
+individual concept, 120, 122, 130, 310, 352, 368
+370 logical competence, 114
+individuals, 95, 210 logical model, 124, 132
+inherence, 138, 213, 326 logical model (database), 57
+inheritance by delegation, 137, 286 lucidity, 30, 366
+inseparable part, 134, 169, 194, machine-understandable, 70
+342, 347 mappings, 259, 324
+integral whole, 156, 199 material domain, 44
+persisting integral wholes, 199 Material Relations, 236, 240,
+intended meaning, 88 242, 255, 259, 322, 325,
+intended models, 81, 82, 368, 379 327, 335, 375
+intended world structures, 80, 82, material facts, 258
+107, 314 maximally-self-connected portions,
+intentional and social entities, 364, 180
+376 mediates rekation, 239
+intensional modal logics, 90, mediation, 240, 325, 328, 331,
+370 333
+intensional properties, 120, 123, member-collection, 175, 185, 306,
+131 344, 345, 350, 360, 373
+
+===== [原文第 437 页] =====
+
+414 INDEX
+mereology, 142 negative object, 216
+mereological atom, 150 Nominalism, 207
+mereological complement, 148 non-migration principle, 214
+mereological continuism, 165, notionally dependent, 135
+298 Nuclear Theory, 264
+mereological fusion, 147 Objects, 215, 314, 313, 315
+mereological Product, 147 OIL, 74
+meronymic, 346 OntoClean, 134
+Minimal Mereology (MM), 143, Ontologia, 52
+145, 346 ontological clarity, 30
+Closure Extensional Mereology ontological commitment, 81
+(CEM), 147 ontological design pattern, 280,
+Classical Extensional Mereology, 374, 383
+149 ontological expressiveness, 35
+mereologically disjoint, 145 ontological extravagance, 154, 204
+Extensional Mereology (EM), ontological incompleteness, 107, 313
+146, 344 ontological level, 86
+mereological overlap, 144 ontologically exuberance, 155
+mereological Difference, 148 ontology and conceptualization, 78
+Ground Mereology (M), 143 ontology representation language, 45
+mixin, 113, 134, 202, 318, 317 ontology-based semantics, 47
+modal constancy, 100 OWL (Ontology Web Language), 74
+mode, 213, 237, 242, 250, 322, partition, 311
+333 perdurants, 210, 364, 376
+externally dependent modes, 237 persistents, 120
+model, 26 phase, 38, 103, 109, 316
+model structure (logic), 122, 130 phase partition, 103, 109, 137
+modeling language, 27 phased-sortals, 102
+Moment, 212, 218, 321, 375 Physical Object, 116
+moment persistent, 274 maximally-self-connected-physical-
+intrinsic moment, 213 object, 153
+monadic universal, 312, 313, 321 possibilia, 130
+multiplicationism, 128 possible worlds, 205
+multiplicity constraints, 255 powertype, 273
+multiple-tuple multiplicity pragmatics, 21
+constraints, 255, 376 predicate nominalism, 207, 368
+single-tuple multiplicity constraint, presentials (GOL), 120
+255, 376 principle of application, 98, 119
+Natural Class theory, 204 principle of identity, 39, 88, 98,
+natural Kinds, 270, 377 119
+navigable ends, 248, 320, 324 principle of individuation, 98
+negative and disjunctive predicates, principle of instantiation, 221
+207 principle of unity, 142, 199
+
+===== [原文第 438 页] =====
+
+INDEX 415
+problem of universals, 201 quality structure, 223, 275
+profile, 315 simple qualities, 232
+Part-Whole indirect qualities, 231, 246
+proper part, 143, 144 complex quality, 232, 249
+Odell's Six Different Kinds of multidimensional quality
+Composition, 189 structures, 324
+specific dependent parthood, 372 integral and separable quality
+contingent parts, 280 dimensions, 223
+direct functional parthood, 297, quantity, 180, 216, 313, 316,
+298, 360 339, 343
+indirect functional parthood, 360 quantity/mass relation, 184, 306,
+conceptual part-whole relations, 339, 343, 348, 373
+371 RDF 72
+essential parts, 154, 164, 280, RDF Schema (RDFS), 73
+342, 347 real-world semantics, 20
+essential part with optional whole, reference ontology, 46, 90,
+169 365
+shareable parts, 161, 194, 340, domain reference ontology, 37
+347 referential semantics, 19
+separability of parts, 164 relational dependency, 42, 280,
+secondary properties or part-whole 294, 330
+relations, 161, 340 relation, 325
+parts of roles, 282 anadic relation, 260
+mandatory part, 164, 167, 282 relationships, 375
+mandatory whole, 170 relational universal, 257, 327
+properties(UML), 319 relator, 213, 236, 239, 258, 322,
+property, 123, 201 333, 375
+emergent property, 193 resemblance structures, 273
+property instance, 212 resemblance theory, 219
+property value, 226 revisionary methaphysics, 91
+mutual property, 264 rigidity, 39, 42, 100, 288
+particularized properties, 265 semi-rigidity, 102, 318
+intrinsic property, 264 semi-rigid mixin, 359
+essential properties, 118 non-rigidity, 101, 113
+prototype, 228 rigid specific dependence, 331
+qua individual, 200, 239, 290, role, 38, 103, 110, 137, 138,
+292, 294, 322, 375, 376 239, 287 , 330, 332,
+quale, 215, 223, 323 roles with disjoint allowed types
+quality, 213, 223, 375 design pattern, 111, 374
+quality dimension, 215, 245, role mixin, 281, 320,331, 332
+222, 376 role modeling, 370
+quality domain, 223, 376, 377 material roles, 239, 322
+quality region, 226, 228 formal roles, 112
+
+===== [原文第 439 页] =====
+
+416 INDEX
+semantic model (database), 58 UML 2.0 Superstructure
+semantic value (logics), 126, 133 Specification, 308
+semantic web, 70, 75 UML profile, 37, 106, 377
+semantic web languages, 201, unifying condition, 155, 158, 199,
+271, 352 373
+semantics, 19 universals, 95, 106, 201, 218
+semantics structures, 267 urelements, 209
+sets, 209 weak entities, 251, 322, 375
+Sortal weak supplementation principle, 145,
+sort, 131, 123 151, 343
+sortal and characterizing Wieringa et al., 137, 287, 374
+universals, 98, 202 Winston & Chaffin & Herrmann,
+basic-level sortal, 200 171
+ultimate sortal, 99 transitivity of parth-whole relations,
+substance sortal, 100, 108, 118, 83, 164, 173, 174, 182, 183,
+197, 270, 315, 377 204, 205, 206, 208, 209,
+soundness, 31, 366 210, 211, 212, 213, 214,
+specification, 27 217, 218, 219, 221, 294,
+state of a thing, 271 312, 316, 319, 322, 322,
+state space, 85 324, 325, 326, 327, 360,
+strong supplementation principle, 364, 365, 368, 369, 370,
+146, 343 371, 376, 381, 385, 395, 403
+subcollection-collection, 185, 186,
+308, 339, 344, 349, 373
+subkind, 38, 108
+Substantial, 95, 375, 215
+substantial property, 228
+substance-attribute view, 262
+substantial universal, 107, 138,
+218, 313, 321
+typology of substantial universals,
+105, 369
+substratum, 263
+syntax, 18
+syntactical constraints, 379
+systematicity, 22
+The Counting Problem, 286, 374
+theory of wholes, 152
+thing (BWW)s, 262
+trope, 212
+Ullmann’s triangle, 26, 81
+UML, 378
+UML 2.0 metamodel, 309
+
+===== [原文第 440 页] =====
+
+
+
+===== [原文第 441 页] =====
+
+ONTOLOGICAL
+FOUNDATIONS
+FOR STRUCTURAL
+CONCEPTUAL
+MODELS
+ONTOLOGICAL
+FOUNDATIONS
+FOR
+STRUCTURAL
+CONCEPTUAL
+MODELS
+GIANCARLO
+GUIZZARDI
+Telematica Instituut,
+On top of technology.
+This publication is a collaborative
+result of the Telematica Instituut
+and the Centre for Telematics and
+Information Technology. It is published
+as a part of the Telematica Instituut
+Fundamental Research Series.
+Part of the research presented in this
+thesis was done in the context of the
+A-MUSE (Architectural Modeling Utility
+for Service Enabling) project. A-MUSE
+is a Freeband project which aims at
+developing an advanced methodology,
+comprising architectures, methods,
+techniques and tools, to facilitate
+the development and provisioning of
+services.
+Telematica Instituut (www.telin.nl)
+is a unique partnership between the
+business community, research centres
+and government, to perform research
+in the field of telematics for the public
+and private sectors. The emphasis is
+on rapidly translating fundamental
+knowledge into market-oriented
+applications. The institute’s objective is
+to strengthen the competitiveness and
+innovative strength of Dutch business,
+as well as improving the quality of our
+society through the proper application
+of telematics. To achieve this, the
+institute brings together leading
+researchers from various institutions
+and disciplines. The Dutch government
+supports Telematica Instituut under
+its `leading technological institutes’
+scheme. Participation in the Telematica
+Instituut Consortium is open to other
+companies and research centres.
+The Centre for Telematics and
+Information Technology (www.ctit.
+utwente.nl) is one of the key research
+institutes of the University of Twente
+(UT), Enschede, The Netherlands. It conducts research on the design
+of complex ICT systems and their
+application in a variety of domains.
+Over 300 researchers actively
+participate in the CTIT programme. In
+addition, CTIT closely co-operates with
+many public and private organizations,
+including industrial companies.
+GIANCARLO GUIZZARDI
+GNIGIDONTIU
+ed
+nav
+nenowjib
+teh
+roov
+tiu
+u
+ki gidon
+jibreiH
+tfirhcsfeorp
+njim
+nav
+gnigidedrev
+erabnepo
+SNOITADNUOF
+LACIGOLOTNO
+LARUTCURTS
+ROF
+SLEDOM
+LAUTPECNOC
+nav
+II
+laazegelloc
+ni
+ruu
+54.61
+mo
+rebotko
+72
+gadrednod
+po
+.etnewT
+tietisrevinU
+ed
+nav
+legeipS
+wuobeg
+ruu
+03.61
+mo
+ki
+laz
+gnigidedrev
+ed
+naa
+dnaagfarooV
+.tfirhcsfeorp
+teh
+nav
+duohni
+ed
+po
+neveg
+gnithcileot
+nee
+.eitpecer
+ed
+po
+moklew
+etrah
+nav
+u
+tneb
+poolfa
+aN
+IDRAZZIUG
+OLRACNAIG
+53
+grubsiuhknirB
+edehcsnE
+JM
+1157
+ln.etnewtu.sc@drazziug
+:liam-E
+57238784-60
+:noofeleT
+Ontological Foundations For
+Structural Conceptual Models
+Giancarlo Guizzardi
+The main objective of this thesis is to contribute
+to the theory of Conceptual Modeling by
+proposing ontological foundations for structural
+conceptual models.
+Conceptual Modeling is a discipline of great
+importance to several areas in Computer Science.
+Its main objective is concerned with identifying,
+analyzing and describing the essential concepts
+and constraints of a universe of discourse, with
+About the author the help of a (diagrammatic) modeling language
+Giancarlo Guizzardi has a master’s that is based on a set of basic modeling concepts
+degree (MSc) in Computer Science (forming a metamodel).
+In this thesis, we show how conceptual modeling
+from the Federal University of Espírito
+languages can be evaluated and (re)designed
+Santo, Brazil.
+with the purpose of improving their ontological
+Since 1998, he has been
+adequacy. In simple terms, ontological adequacy
+investigating the application of Formal is a measure of how close the models produced
+Ontologies to computer science. From using a modeling language are to the situations
+2000 to 2005, he worked in the ASNA in the reality they are supposed to represent. The
+group at the University of Twente, The thesis starts by proposing a systematic evaluation
+method for comparing a metamodel of the Netherlands. In this period, he has
+concepts underlying a language to a reference participated in a number of research
+ontology of the corresponding domain in reality.
+projects, and has developed his PhD
+The focus of this thesis is on general conceptual
+research, which resulted in this book. modeling languages (as opposed to domain
+He has authored many international specific ones). Hence, the proposed reference
+publications, including conference, ontology is a foundational (or upper-level)
+journal and book chapter contributions. ontology. Moreover, since, it focuses on structural
+Among these, two of his conference modeling aspects (as opposed to dynamic ones),
+this foundational ontology is an ontology of
+publications were granted Best Paper
+objects, their properties and relations, their
+Awards. He has served as a program parts, the roles they play, and the types they
+committee member of several instantiate.
+international workshops and journals, The proposed ontology was developed by
+and has co-chaired the International adapting and extending a number of theories
+Workshop on Vocabularies, Ontologies coming, primarily, from formal ontology in
+and Rules for The Enterprise (VORTE philosophy, but also from cognitive science
+and linguistics. Once developed, every sub-
+2005), held at the 9th IEEE EDOC
+theory of the ontology is used in the creation
+conference.
+of methodological tools (e.g., modeling Since April 2005, he has been
+profiles, guidelines and design patterns). The working at the Laboratory for Applied expressiveness and relevance of these tools are
+Ontology (LOA) at the Institute for shown throughout the thesis to solve some
+Cognitive Sciences and Technology classical and recurrent conceptual modeling
+(ISTC) in Trento, Italy. problems.
+Finally, the thesis demonstrates the applicability
+and usefulness of both the method and the
+proposed ontology by analyzing and extending
+a fragment of the Unified Modeling Language
+(UML) which deals with the construction of
+structural conceptual models.
+3-18
+-67157-09
+NBSI

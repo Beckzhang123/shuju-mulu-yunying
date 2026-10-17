@@ -1,0 +1,94 @@
+# U08（GFO 规范 Report Nr. 8）新术语定译表
+
+格式：英文 | 中文 | 首次出现页
+
+- chronoid | 时间体 | 22
+- topoid | 空间体 | 22
+- presential | 现存体 | 25（目录见 4）
+- persistant | 持续体 | 20（目录见 4；区别于持存体 endurant）
+- endurant | 持存体 | 25（沿术语表）
+- perdurant | 续存体 | 5（沿术语表）
+- occurrent | 发生体 | 8（沿术语表；GFO 中为范畴名）
+- situoid | 情境体 | 11
+- configuroid | 构形体 | 11
+- configuration | 构形 | 11
+- situation | 情境 | 11（沿术语表）
+- material structure | 物质结构 | 4
+- material object | 物质对象 | 29
+- material boundary | 物质边界 | 28
+- material surface / material line / material point | 物质面 / 物质线 / 物质点 | 28
+- substrate | 基底 | 27
+- (presential) amount of substrate | （现存）基底量 | 28
+- relator | 关系体 | 19
+- relational role / processual role / social role | 关系角色 / 过程角色 / 社交角色 | 5、39
+- abstract role | 抽象角色 | 45
+- player | 扮演者 | 43
+- context | 语境 | 43
+- natural universal | 自然共相 | 44
+- property universal / property individual | 性质共相 / 性质个体 | 36
+- property value | 性质取值 | 37
+- value structure | 取值结构 | 37
+- measurement system | 测量系统 | 37
+- quality（DOLCE 对照） | 性质（quality） | 59
+- quale / qualia | 感质 | 58
+- quality space | 性质空间 | 58
+- factual universal | 事实共相 | 41
+- presential fact | 现存事实 | 41
+- ontical connectedness / ontic(x,y) | 实在连通 | 26
+- substrate-connectedness | 基底连通 | 53
+- categorial abstraction | 范畴抽象 | 17
+- meta-category | 元范畴 | 17
+- abstract top level / abstract core level / basic level | 抽象顶层 / 抽象核心层 / 基本层 | 7、11
+- stratum / layer / level | 层 / 亚层 / 层次 | 21
+- levels of reality | 实在层次 | 21
+- extension space (inner space) | 广延空间（内空间） | 27
+- framing (tframe / sframe) | 框定 | 20、47
+- projection relation (prt / prb) | 投影关系 | 26
+- process boundary | 过程边界 | 25（沿术语表）
+- processual role | 过程角色 | 32
+- structural layer | 结构层 | 32
+- process aggregate / generalized process | 过程聚合体 / 广义过程 | 32
+- intrinsic / extrinsic change | 内在变化 / 外在变化 | 33
+- history | 历史 | 34
+- situational history | 情境史 | 43
+- discreteness/continuous process | 离散过程 / 连续过程 | 33
+- simple / complex process | 简单过程 / 复合过程 | 34
+- inherence | 内居 | 19
+- bearer | 承载者 | 27
+- instantiation | 实例化 | 9（沿术语表）
+- immanent category / immanent universal | 内在范畴 / 内在共相 | 12
+- urelement / item | 元素项 | 17
+- class-urelement | 类—元素项 | 49
+- ontological embedding | 本体论嵌入 | 21
+- domain-upper linking axiom | 领域—上层链接公理 | 21
+- foundationalization mapping | 基础化映射 | 16
+- glass continuum | 玻璃连续统 | 23
+- Brentano space | 布伦塔诺空间 | 24
+- coincidence | 重合 | 23
+- adjacency | 邻接 | 51
+- congruence | 全等 | 24
+- saturated quality-bundle | 饱和性质束 | 42
+- temporal extension / structural extension | 时间扩张 / 结构扩张 | 42
+- function structure | 功能结构 | 46
+- function determinant | 功能决定项 | 47
+- functional item | 功能项 | 46
+- realization / realizer | 实现 / 实现者 | 47
+- qua-individual | qua-个体 | 48
+- malfunction | 功能失灵 | 48
+- intended-has-functions | 意图—具有—功能 | 48
+- template (of an individual) | 模板 | 26
+- support (of a set) | 支持 | 49
+- particular | 殊相 | 63
+- stative | 状态类 | 66
+- homeomericity / cumulativity | 同质部分性 / 累积性 | 66
+- state of affairs | 事态 | 40
+- infon / situation type | 信息子 / 情境类型 | 40
+- chunk of reality | 实在的块 | 47
+- final state | 终态 | 47
+- social structure | 社交结构 | 45
+- amount of substrate (DOLCE: amount of matter) | 基底量（物质量） | 68
+- anti-rigid | 反刚性 | 46
+- adic relation | 变元关系 | 39
+- substantiality condition | 实体性条件 | 43
+- ontological signature | 本体签名 | 14
+- code (interpretability) | 码（可解释性） | 15

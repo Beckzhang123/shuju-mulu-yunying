@@ -1,0 +1,2983 @@
+
+===== [原文第 51 页] =====
+
+2.6.5.3 Conformance Classes
+AP207 has 14 Conformance Classes, the conformance classes are characterized as follows:
+• cc 1: Product management (PM) and identification information without shape
+• cc 2: cc 1 and sheet metal part process plan data without shape
+• cc 3: cc 1 and shapes represented by topologically bounded wireframe models
+• cc 4: cc 1 and shapes represented by geometrically bounded wireframe and surface models
+• cc 5: cc 1 and shapes represented by manifold surface models with topology
+• cc 6: cc 1 and shapes represented by faceted B-Rep
+• cc 7: cc 1 and shapes represented by advanced B-Rep
+• cc 8: cc 1 and shapes represented by constructive solid geometry (CSG)
+• cc 9: cc 2 and shapes represented by topologically bounded wireframe models
+• cc 10: cc 2 and shapes represented by geometrically bounded wireframe and surface models
+• cc 11: cc 2 and shapes represented by manifold surface models with topology
+• cc 12: cc 2 and shapes represented by faceted B-Rep
+• cc 13: cc 2 and shapes represented by advanced B-Rep
+• cc 14: cc 2 and shapes represented by constructive solid geometry (CSG)
+2.6.6 AP209
+Composite and Metallic Structural Analysis and Related Design (ISO 10303-209:2001)
+"This part of ISO 10303 specifies computer-interpretable composite and metallic structural product
+definition including their shape, their associated finite element analysis (FEA) model and analysis results,
+and material properties.
+2.6.6.1 Scope
+The following are within the scope of this part of ISO 10303:
+• the definition of composite structural parts;
+• the definition of metallic structural parts;
+• linear statics finite element analysis;
+• the product definition and configuration control information pertaining to the design through
+analysis stages of a product's development;
+• the information relating the part to the adjoining components in an assembly by either explicit or
+external reference;
+• the 2D and 3D models depicting the product shape;
+• the five types of geometric and topologic model representations which include:
+a) wireframe and surface without topology;
+b) wireframe geometry with topology;
+c) manifold surfaces with topology;
+d) faceted boundary representation; and
+e) advanced boundary representation.
+• the representations for design and analysis disciplines and the association of the design, idealized
+design and finite element node shape representations;
+• the association of the constituents of composite and metallic parts with the constituent shape
+model;
+45
+
+===== [原文第 52 页] =====
+
+• the depiction of composite laminate tables describing the material, stacking sequence, orientation,
+and constituents of the composite or a portion of the composite with a defined shape;
+• the identification of material specifications from internal and external sources and their properties
+for a specific operating environment;
+• the finite element analysis model, analysis controls, and analysis results information;
+• the plane stress and simple plane strain types of linear static finite element structural analyses;
+• the 2D vector graphical presentation of:
+a) finite element model maps ;
+b) analysis output information displays upon finite element model mesh;
+c) line drawings which document the part aspects subjected to detail analyses
+• the tabular presentation of the analysis assumptions, loadings, and critical locations in finite
+element and detail analyses performed for the assessment of the margin of safety;
+• the administrative information necessary to track the approval and configuration control of the
+design and analysis of a product at a point in the life cycle when approval and configuration
+control are necessary;
+• a change to a design and an analysis, including information to identify the change, at a point in
+the life cycle when tracking a change is necessary;
+• the identification, when required, of the contract under which a design is developed and an
+analyses is performed;
+• the identification of the security classification of a part.
+2.6.6.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• the business information for the management of a design and analysis project;
+• the product definition and configuration control information pertaining to any information other
+than that necessary for design and analysis;
+• alternate representation of the information by disciplines outside of design and analysis such as
+manufacturing;
+• the use of constructive solid geometry for the representation of the shape of the product;
+• the explicit representation of a bill-of-material;
+• the other types of finite element analysis beyond linear statics, such as dynamic and non-linear
+statics;
+• the explicit graphical presentations derivable from design or analysis product representations;
+• specification of filament wound structures;
+• the composite fabrication process information;
+the product definition of initial or in-process part shapes.
+2.6.6.3 Conformance Classes
+AP209 has 10 Conformance Classes.
+"…Support for a particular conformance class requires support of all the elements specified in that class.
+Conformance to this part of ISO 10303 requires conformance to at least one of the primary conformance
+classes 7 through 10.
+46
+
+===== [原文第 53 页] =====
+
+Classes 2 through 6 are the shape representation conformance classes that may be used for ISO 10303-
+209. One or more shape representation conformance classes may be selected by an implementation and
+combined with the primary conformance classes 7 through 10."
+The conformance classes are characterized as follows:
+• cc 1: Support for configuration control without shape information.
+• cc 2: Support for Class 1 plus shapes represented by non-topological surface and wireframe.
+• cc 3: Support for Class 1 plus shapes represented by wireframe with topology.
+• cc 4: Support for Class 1 plus shapes represented by manifold surface with topology.
+• cc 5: Support for Class 1 plus shapes represented by faceted boundary representation.
+• cc 6: Support for Class 1 plus shapes represented by advanced boundary representation.
+• cc 7: Support for material, part composite constituents, composite constituent representation, part
+laminate table, and zone composite constituents and their representation.
+• cc 8: Support for Class 7 plus finite element analysis model and analysis report.
+• cc 9: Support for Classes 7 and 8, plus finite element analysis control.
+• cc 10: Support for Classes 7, 8 and 9, plus finite element analysis results.
+2.6.7 AP210
+Electronic Assembly, Interconnect and Packaging Design (ISO 10303-210:2001)
+"ISO 10303-210 specifies the information requirements for the design of electrical printed circuit
+assemblies.
+2.6.7.1 Scope
+The following are within the scope of ISO 10303-210:
+• The hierarchical description of the printed circuit assembly (PCA) that identifies the functional
+objects that are used in the PCA composition;
+• The description of the functional objects that are combinations of one or more parts or functional
+objects;
+• The configuration management of the functional objects that are being developed concurrently;
+• The configuration management of analytical models that are being developed concurrently;
+• The reference to analytic models that are used to define the behavior of a part or PCA or printed
+circuit board (PCB);
+• The description of the connection among the functional objects, packaged parts, and the
+requirements for physical interconnection;
+• The physical layout of the PCA, including a description of the placement of the parts and their
+interconnections;
+• The description of the bare printed circuit board, including the conductive and non-conductive
+layers of the board;
+• The functional and physical description of parts and components, both printed and packaged
+including material characteristics and composition;
+• The description of the requirements and constraints on the design of the PCA that assure product
+performance, incorporate quality, and enhance manufacturing process capabilities;
+• The configuration management of PCA descriptions;
+• The description of PCAs and PCBs to implement various functional domains including, but not
+limited to, analog, digital, video, RF, and microwave;
+47
+
+===== [原文第 54 页] =====
+
+• The configuration management of constituent parts that are PCAs and PCBs and are being
+concurrently developed;
+• The allocation of requirements to functional objects, physical objects, and the physical
+implementation;
+• The allocation of requirements from functional objects to their physical implementation;
+• The configuration management of documents that contain requirements;
+• The association of characteristics to functional objects, parts and components;
+• The identification of actual parameters for parts and functional objects;
+• The identification of planned parameters for functional objects, PCAs, and PCBs.
+2.6.7.2 Outside scope
+The following are outside the scope of ISO 10303-210:
+• The presentation of the part and the PCA descriptions;
+• The process plans for the fabrication of the PCB;
+• The classification and categorization of data element types;
+• The process plans for the assembly of the PCA;
+• The definition and interpretation of external file formats for analytic models
+• The management of the process used to design a PCA;
+• The management of the manufacture of the parts used by a PCA;
+• The administrative procurement and cost data used by an enterprise.
+2.6.7.3 Conformance Classes
+AP210 has 30 Conformance Classes, the conformance classes are characterized as follows:
+• cc 1 - Device Functional and Physical Characterization
+• cc 2 - Interconnect Technology Constraints
+• cc 3 - Assembly Technology Constraints
+• cc 4 - Assembly Functional Requirements
+• cc 5 - Assembly Physical Requirements
+• cc 6 - Interconnect Functional Requirements
+• cc 7 - Interconnect Physical Requirements
+• cc 8 - Assembly Physical Design
+• cc 9 - Interconnect Design
+• cc 10 - Interconnect Design (Microwave)
+• cc 11 - Geometric Dimensioning and Tolerancing
+• cc 12 - Product Rule
+• cc 13 - Functional Decomposition
+• cc 14 - Package Functional and Physical Characterization
+• cc 15 - Geometrically Bounded Surface Model
+• cc 16 - Wireframe Model with Topology
+• cc 17 - Advanced Boundary Representation
+• cc 18 - Constructive Solid Geometry
+• cc 19 - Extruded Solid
+• cc 20 - Geometrically Bounded 2d Wireframe Model
+• cc 21 - Wireframe 2d Model with Topology
+• cc 22 - Curve 2d
+48
+
+===== [原文第 55 页] =====
+
+• cc 23 - Basic Curve 2d
+• cc 24 - Laminate Assembly Design
+• cc 25 - Connection Zone Based Model Extraction
+• cc 26 - Functional Specification
+• cc 27 - Physical Unit Physical Characterization
+• cc 28 - Packaged Part White Box Model
+• cc 29 - Printed Part Functional and Physical Characterization
+• cc 30 - Open Shell Model
+Conformance to this part of ISO 10303 requires conformance to one of the following:
+• any combination of the conformance classes 1 through 7
+• conformance class 8
+• any combination of the conformance classes 9, 10, 24
+• any combination of the conformance classes 24 through 29
+• any combination of the conformance classes 13, 14
+Conformance class 12 may be used for ISO 10303-210.
+Conformance classes 15 through 23, and class 30, are shape representation conformance classes that may
+be used for ISO 10303-210.
+Conformance to a particular conformance class requires that all AIM entities, types, and associated
+constraints defined as part of that class be supported.
+Conformance to a particular conformance class requires conformance to each conformance class included
+in that class. All entities specified, either directly or indirectly, by required attributes of the required AIM
+entities shall be supported.
+Conformance to a particular conformance class requires that all ARM constraints for UoFs implemented
+by this class be supported.
+cc 1: Device Functional and Physical Characterization
+Device Data includes following information: device black box model, package data, functional data,
+environmental constraints, performance data, simulation models. Formal encapsulation of external data
+type definitions is made for parametric data and analysis models. Pin mapping is provided to ensure
+consistency between device views. Shape, material, technology, tolerance on shape and on parameters,
+units are included.
+Shapes included may be categorized according to discipline (e.g. thermal analysis, vibration analysis),
+and analysis environment (e.g., design, assembly, end-user). Geometric Dimensioning and Tolerancing is
+included.
+The functional data includes two distinct data sets: hierarchical functional decomposition into behavioural
+elements embedded in a network represented at each level by a nodal formulation; collection of device
+terminals (e.g., connector terminals, printed circuit board interface areas, jumper ends) that implement the
+functionality of a network node. Configuration management information and design management
+information is provided.
+This data includes at least one geometric representation.
+49
+
+===== [原文第 56 页] =====
+
+cc 2: Interconnect Technology Constraints
+This Data includes all information provided to the design team by fabrication vendors from which may be
+derived default land and passage definitions, based on the desired yield for fabrication and assembly
+processes. Typical Data includes minimum annular ring, maximum passage aspect ratio, minimum
+deposition thickness, maximum terminal size supported for through hole technology class, and other
+critical material processing properties. Configuration management information and design management
+information is provided. This data includes at least one geometric representation.
+cc 3: Assembly Technology Constraints
+This Data includes all information provided to the design team by assembly vendors from which may be
+derived constraints on which packages may be selected, mounting arrangements to be specified, permitted
+mounting areas, clearances, etc. Typical bond shape for each unique assembly process is available.
+Extensive use of formal encapsulation of external data type definitions is made for parametric data.
+Configuration management information and design management information is provided. This data
+includes at least one geometric representation.
+cc 4: Assembly Functional Requirements
+This Data includes all information required to specify the behaviour of the assembly, including interface
+definition. Explicit structural definition is provided for the functional network, including representations
+of usage view and design view, representations of folded and elaborated network hierarchy. This includes
+gate allocation information. Explicit allocation of each functional network node to the implementing
+component is included. Extensive use of formal encapsulation is provided for signal definition,
+mathematical models, etc. This data includes information required to support embedded components in an
+interconnect product. Configuration management information and design management information is
+provided.
+cc 5: Assembly Physical Requirements
+This Data includes all information provided to the design team that may be represented by shape data,
+including customer requirements, and technology selected to implement those requirements. Explicit
+allowed volumetric shape, external connection locations are included. Component grouping, keepout,
+keepin, etc is included. This data includes information required to support embedded components in an
+interconnect product. Configuration management information and design management information is
+provided. Preferred parts and packages may be specified by inclusion in design library. This data includes
+at least one geometric representation.
+cc 6: Interconnect Functional Requirements
+This Data includes the device data from conformance class 1 (only the functional device information)
+specific to an interconnect product (e.g., pcb, substrate, flex board). The functional view of Devices
+which are fabricated as part of the interconnect product fabrication process ( e.g., printed inductors,
+printed connectors, printed capacitors) are included in the functional definition. Devices which are
+embedded are considered to be external to the interconnect product since they are not fabricated as part of
+the product and their shape does not directly contribute to the shape definition of the interconnect product.
+Configuration management information and design management information is provided.
+cc 7: Interconnect Physical Requirements
+This Data includes all information related to shape and position requirements. Trace, via and other
+passage spacing, keepin, keepout, etc. is included. Explicit allowed volumetric shape, required connection
+locations, material specifications, etc. are included. Those layout items whose placement is driven by
+thermal considerations or electromagnetic interference may be specified. Configuration management
+information and design management information is provided. This data includes at least one geometric
+representation.
+50
+
+===== [原文第 57 页] =====
+
+cc 8: Assembly Physical Design
+This data includes all data that defines the physical relationships between the components in the
+assembly. This data includes all the components that exist in the assembly, and specifies those that
+provide physical interfaces to the next level of assembly. Several types of assembly joint may be
+specified. Design re-use is explicitly supported with traceability. Complete traceability back to
+requirements is provided. This data identifies those components that do not meet design requirements.
+Appropriate elements of Geometric Dimensioning and Tolerancing are provided. This data includes both
+design view and usage view of the assembly. Configuration management information and design
+management information is provided. This data includes at least one geometric representation.
+cc 9: Interconnect Design
+This data provides functional and physical layout information sufficient to allow manufacture and test of
+an interconnect. Design re-use is explicitly supported with traceability. Complete traceability back to
+requirements is provided. Product connection requirements, shape requirements, product specifications,
+process specifications, material specifications including manufacturing view of stackup, Geometric
+Dimensioning and Tolerancing are provided. This data identifies those elements that do not meet design
+requirements. This data includes both design view and usage view of the interconnect product. Support
+for specification of signal prioritization is provided. Support for specifying the explicit network topology
+to be implemented is provided. Configuration management information and design management
+information is provided. This data includes at least one geometric representation.
+cc 10: Interconnect Design (Microwave)
+This data is similar to Class 9, with the exception that the metallization may be considered to be
+microstrip or stripline, with a specified shape element of the cross-section(i.e., point, edge, cutting plane)
+acting as the terminal(terminal pair, port) of the line or component. Use of formal external definitions is
+provided to link in models with the product definition data. Analytical model terminals may be
+distributed. This data identifies those elements that do not meet design requirements. This data includes
+both design view and usage view of the interconnect product. Support for specification of signal
+prioritization is provided. Support for specifying the explicit network topology to be implemented is
+provided. Configuration management information and design management information is provided. This
+data includes at least one geometric representation.
+cc 11: Geometric Dimensioning and Tolerancing
+This data includes the 14 geometric tolerances in ISO 1101. Angularity, circularity, circular run-out,
+concentricity, cylindricity, flatness, parallelism, perpendicularity, position, profile of any line, profile of
+any surface, straightness, symmetry, and total run-out. This data includes dimension, limits and fits. This
+data includes datum system definition. This data includes the tolerance zones in ISO 1101 and ASME
+Y14.5.(e.g., cylindrical, parallelepiped, projected, and conical). Configuration management information
+and design management information is provided.
+cc 12: Product Rule
+This data includes support for rule creation, management, assignment to product data or features,
+assignment to product or requirement parameters. Complete specification of this capability is deferred
+until the expression work integration is completed. Configuration management information and design
+management information is provided.
+51
+
+===== [原文第 58 页] =====
+
+cc 13: Functional Decomposition
+This data includes specification of the folded and unfolded (elaborated) hierarchical product definition in
+the functional view. Support is provided for a usage view and a design view. The ability to exchange data
+defining a functional test bench and functional specification based on signals is included. Signal
+definition relies on external definition, but signal properties may be represented. Support is provided for
+both lumped element and distributed port properties. Analysis models may be included in the exchange
+structure with close integration accomplished by pin mapping. Configuration management information
+and design management information is provided.
+cc 14: Package Functional and Physical Characterization
+Package Data includes following information: Case style, material identification, environmental
+constraints, performance data, simulation models. Formal encapsulation of external data type definitions
+is made for parametric data and analysis models. Terminal identification is provided to ensure consistency
+between device views. Package body material is included. Terminals may have core and surface
+materials. Shape, material, technology, tolerance on shape and on parameters, units are included. Shapes
+included may be categorized according to discipline (e.g, thermal analysis, vibration analysis), and
+analysis environment (e.g., assembly, end-user). Geometric Dimensioning and Tolerancing is included.
+Complex packages may be treated by the design owner as an interconnect product and publish the
+information in package as the customer view. Formal Reference information to a defining document is
+provided. Configuration management information and design management information is provided. This
+data includes at least one geometric representation.
+cc 15: Geometrically Bounded Surface Model
+This class shall not be implemented by itself.
+• The class requires the implementation of the following Units of Functionality:
+• geometrically_bounded_2d_wireframe
+• non_topological_surface
+cc 16: Wireframe Model With Topology
+This class shall not be implemented by itself.
+• The class requires the implementation of the following Units of Functionality:
+• wireframe_2d_model_with_topology
+• wireframe_with_topology
+cc 17: Advanced Boundary Representation
+This class shall not be implemented by itself.
+• The class requires the implementation of the following Units of Functionality:
+• advanced_boundary_representation
+cc 18: Constructive Solid Geometry
+This class shall not be implemented by itself.
+• The class requires the implementation of the following Units of Functionality:
+• constructive_solid_geometry
+cc 19: Extruded Solid
+This class shall not be implemented by itself.
+• The class requires the implementation of the following Units of Functionality:
+• solid_of_linear_extrusion
+52
+
+===== [原文第 59 页] =====
+
+cc 20: Geometrically Bounded 2d Wireframe Model
+This class shall not be implemented by itself.
+cc 21: Wireframe 2d Model With Topology
+This class shall not be implemented by itself.
+cc 22: Curve 2d
+This class shall not be implemented by itself.
+cc 23: Basic Curve 2d
+Includes Only Lines, Circle and Arc Subtype of Conic. This class shall not be implemented by itself.
+cc 24: Laminate Assembly Design
+This data provides physical assembly information sufficient to allow communication of the arrangement
+of laminates in an interconnect product, and required interconnections among the materials assembled.
+Configuration management information and design management information is provided.
+cc 25: Connection Zone Based Model Extraction
+This data provides information sufficient to allow communication of the explicit geometric basis for
+connection points of analysis models. Configuration management information and design management
+information is provided.
+cc 26: Functional Specification
+This data provides information sufficient to allow communication of the behavioural specification of
+product functions. Formal encapsulation of external data type definitions is made for parametric data and
+signal characterization. Configuration management information and design management information is
+provided.
+cc 27: Physical Unit Physical Characterization
+Physical Unit Physical Characterization data includes following information: Material identification,
+environmental constraints, performance data, simulation models. Formal encapsulation of external data
+type definitions is made for parametric data and analysis models. Shape, material, technology, tolerance
+on shape and on parameters, units are included. Shapes included may be categorized according to
+discipline (e.g, thermal analysis, vibration analysis), and analysis environment (e.g., assembly, end-user).
+Geometric Dimensioning and Tolerancing is included. A Formal Reference capability to the defining
+document is provided. Configuration management information and design management information is
+provided. This data includes at least one geometric representation.
+cc 28: Packaged Part White Box Model
+Packaged Part White Box Model Data includes following information: device model, package data,
+functional data, environmental constraints, performance data, and simulation models. Assembly
+arrangement of devices included in the package to compose the packaged part is explicitly provided.
+Mapping of analysis model connection points to package terminals is provided. Formal encapsulation of
+external data type definitions is made for parametric data and analysis models. Pin mapping is provided to
+ensure consistency between device views. Shape, material, technology, tolerance on shape and on
+parameters, units are included. Shapes included may be categorized according to discipline (e.g. thermal
+analysis, vibration analysis), and analysis environment (e.g., design, assembly, end-user). Geometric
+Dimensioning and Tolerancing is included. The functional data includes two distinct data sets:
+hierarchical functional decomposition into behavioural elements embedded in a network represented at
+each level by a nodal formulation; collection of device terminals (e.g., connector terminals, printed circuit
+board interface areas, jumper ends) that implement the functionality of a network node. Configuration
+53
+
+===== [原文第 60 页] =====
+
+management information and design management information is provided. This data includes at least one
+geometric representation.
+cc 29: Printed Part Functional and Physical Characterization
+Printed Part Data includes following information: device model, layout template data, functional data,
+environmental constraints, performance data, simulation models. Mapping of analysis model connection
+points to printed part terminals is provided. Formal encapsulation of external data type definitions is made
+for parametric data and analysis models. Pin mapping is provided to ensure consistency between device
+views. Shape, material, technology, tolerance on shape and on parameters, units are included. Shapes
+included may be categorized according to discipline (e.g. thermal analysis, vibration analysis), and
+analysis environment (e.g., design, assembly, end-user). Geometric Dimensioning and Tolerancing is
+included. The functional data includes two distinct data sets: hierarchical functional decomposition into
+behavioural elements embedded in a network represented at each level by a nodal formulation; collection
+of device terminals that implement the functionality of a network node. Configuration management
+information and design management information is provided. This data includes at least one geometric
+representation.
+cc 30: Open Shell Model
+This class shall not be implemented by itself.
+• The class requires the implementation of the following AIM entities:
+• manifold_surface_shape_representation
+2.6.8 AP212
+Electrotechnical Design and Installation (ISO 10303-212:2001)
+This Part of ISO 10303 specifies information requirements for the exchange of design information of
+electrotechnical plants and industrial systems.
+There is no restriction whether those systems are used to equip a building, a plant, or transportation
+systems like cars or ships. This covers equipment for power-transmission, power-distribution, and
+power-generation, electrical machinery, electric light and heat, control and automation systems.
+This Application protocol includes the description of the data needed for design, installation and
+commissioning of electrotechnical plants, and for their representation in documents, as specified in IEC
+1082: Preparation of documents used in electrotechnology. That includes the hierarchical structure of
+products and functions, their interrelations, their connectivity and their schematic representation.
+2.6.8.1 Scope
+The following are within the scope of this Part of ISO 10303.
+• The data needed to describe an electrotechnical plant throughout the phases of design, installation
+and delivery although those data will be used throughout the life cycle of the product;
+• Data needed to describe terminals and interfaces of electrotechnical products;
+• Data needed to describe the functional decomposition of an electrotechnical product;
+• Data needed to describe the cabling and harnesses of devices and equipment;
+• Data needed to describe cable tracks and to give the required mounting instructions;
+• Data needed for the reference designation of the design's building blocks;
+• Data needed to specify the pieces of information exchanged between the various parts of the
+design;
+54
+
+===== [原文第 61 页] =====
+
+• Objects to furnish the design with appropriate technical data;
+• Data that are necessary for the tracking of a design's release;
+• Data that are necessary to track the approval of a design or a design aspect.
+2.6.8.2 Outside scope
+The following are outside the scope of this Part of ISO 10303.
+• Data describing design changes before the initial approval (e.g. design corrections from
+checking);
+• The business data for the management of a design project (e.g. budget, schedule);
+• Data needed for the simulation and testing of a design (e.g. test patterns, behavioural
+models);
+• The mechanical design of electric/electronic products.
+2.6.8.3 Conformance Classes
+AP212 has 4 Conformance Classes, the conformance classes are characterized as follows:
+cc 1: Configuration Controlled Design and Documentation
+This conformance class supports the following areas:
+• "classification and item designation;
+• configuration controlled design
+• documentation using two-dimensional schematic diagrams;
+• product oriented connectivity;
+• product structure;
+• work flow related information.
+Note - This conformance class describes the equipment used in an electrotechnical system and its
+documentation throughout all stages of the design of the system and its installation."
+cc 2: Functional Aspects and Information Flow
+This conformance class supports the following areas in addition to the content of CC1:
+• "allocation of the functional aspects to the physical aspects of the design;
+• functional aspects of the electrotechnical system;
+• functional networks;
+• information flow in the electrotechnical system.
+Note - This conformance class describes the functional aspects of an electrotechnical system throughout all
+stages of the design of the system and its installation."
+cc 3: Installation and Arrangement of Electrotechnical Equipment
+This conformance class supports the following areas in addition to the content of CC1:
+• "documentation using two-dimensional dimensioned drawings;
+• information related to the arrangement and positioning of the equipment;
+• installation of the system.
+Note - This conformance class describes the spatial aspects of an electrotechnical system throughout all
+stages of the design of the system and its installation and its documentation."
+55
+
+===== [原文第 62 页] =====
+
+cc 4: Description of the Entire Electrotechnical System
+This conformance class supports the information content of cc 1 to cc 3.
+Note - This conformance class provides information about all aspects of an electrotechnical systems throughout its
+design and installation.
+2.6.9 AP214
+Core Data for Automotive Mechanical Design Processes (ISO 10303-214:2001)
+"The AP Scope - the exchange of information between various applications which support the
+development process of a vehicle.
+2.6.9.1 Scope
+The following are within the scope of this part of ISO-10303:
+• Products of automotive manufacturers and suppliers that include parts, assemblies of parts, tools,
+and assemblies of tools. The parts include the constituents of the car body, power train, chassis,
+and interior. (The tools include those specific to the product produced and used by various
+manufacturing technologies, such as shaping, transforming, separating, coating, or fitting; Typical
+technologies for primary shaping are molding or casting, for transforming are bending or
+stamping, for separating are milling or lathing, for coating are painting or surface coating, and for
+fitting are welding or riveting);
+• Process plan information to manage the relationships among parts and the tools used to
+manufacture them and to manage the relationships between intermediate stages of parts or tools,
+referred to as in-process parts;
+• Product definition data and configuration control data pertaining to the design phase of a
+product's development;
+• Changes of a design, including tracking of the versions of a product and data related to the
+documentation of the change process;
+• Management of alternate representations of parts and tools during the design phase;
+• Identification of standard parts based on international, national, or industrial standards and library
+parts, based on company or project conventions.
+• Release and approval data for various kinds of product data;
+• Data that identify the supplier of a product and any related contract information;
+• Any of eight types of representation of the shape of a part or tool:
+a. 2D-wireframe representation;
+b. 3D-wireframe representation;
+c. geometrically bounded surface representation;
+d. topologically bounded surface representation;
+e. faceted-boundary representation;
+f. boundary representation;
+g. compound shape representation;
+h. constructive solid geometry representation.
+• Shape representation of parts or tools that is a mixture of the types of shape representation given
+above (hybrid model);
+• Data that pertains to the presentation of the shape of the product;
+• Representation of portions of the shape of a part or a tool by form features;
+• Product documentation represented by explicit and associative draughting;
+• References to product documentation represented in a form or format other than that specified by
+ISO 10303 (Other forms or formats may be physical clay models, digital data in other standard
+56
+
+===== [原文第 63 页] =====
+
+formats such as NC-data according to ISO 6983, or text data according to ISO/IEC 8879 Standard
+Generalized Mark-up Language (SGML));
+• The simulation data for the description of kinematic structures and configurations of discrete
+tasks;
+• Kinematics simulation of a windshield wiper.
+• Properties of parts or tools;
+• Surface conditions;
+• Tolerance data.
+2.6.9.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• Product definition data pertaining to any life cycle phase of a product not related to design;
+• Business or financial data for the management of a design project;
+• A general parametric representation of the shape of the part or tool;
+• Data describing the pneumatic, hydraulic, electric, or electronic functions of a product;
+• Continuous kinematics simulations over time;
+• Data describing the input or output of finite element analysis.
+2.6.9.3 Conformance Classes
+AP214 has 20 Conformance Classes, the conformance classes are defined for the following application
+areas:
+• conformance classes 1 to 5 for CAD/CAM;
+• conformance classes 6 to 10 for product structure and configuration management;
+• conformance classes 11 to 13 for process planning;
+• conformance classes 14 and 15 for feature based design;
+• conformance classes 16 and 17 for simulation and quality control;
+• conformance classes 18 and 19 for configuration control of process planning with 3D digital
+mockup data exchange and sharing;
+• conformance class 20 for complete data storage and retrieval.
+The conformance classes are characterized as follows:
+cc 1: Component design with 3D shape representation
+This conformance class supports the following areas:
+• component design of car body, power train, chassis, or interior parts;
+• component design of tools.
+This conformance class includes requirements that match those defined in the conformance classes 2, 4, 5,
+and 6 of ISO 10303--203, with the additional requirement for geometric presentation (P1), csg model
+(G7), and element structure (S2). In the area of configuration control information this conformance class
+requires product management data (S1), which is a subset of conformance class 1 of ISO 10303--203.
+cc 2: Assembly design with 3D shape representation
+This conformance class supports the following areas:
+• conceptual design including assembly definitions;
+• mountability examination;
+• packaging layout.
+57
+
+===== [原文第 64 页] =====
+
+This conformance class includes requirements that match those defined in the conformance classes 2, 4, 5,
+and 6 of ISO 10303--203, with the additional requirement for geometric presentation (P1), csg model
+(G7), element structure (S2), and external reference mechanism (E1). In the area of configuration control
+information this conformance class requires product management data (S1) and item definition structure
+(S3), which is a subset of conformance class 1 of ISO 10303-203.
+cc 3: Component drawings with wireframe or surface shape representation
+This conformance class supports the following areas:
+• component drawings or sketches for car body or some interior parts;
+• component drawings or sketches for tools.
+This conformance class includes requirements that match those defined in ISO 10303-201, with additional
+requirements for wireframe model 3d (G2) and connected surface model (G3).
+cc 4: Assembly drawings with wireframe, surface or solid shape representation
+This conformance class is suitable for use in the following areas:
+• component or assembly drawings for power train, chassis, or interior parts;
+• component or assembly drawings for tools.
+This conformance class includes requirements that match those defined in the conformance classes 3, 5, 7,
+9, and 10 of ISO 10303--202, with the additional requirement for item definition structure (S3), external
+reference mechanism (E1), and csg model (G7).
+This conformance class includes the requirements as defined for the conformance classes 2 and 3 of this
+part of ISO 10303.
+cc 5: Styling data
+This conformance class is suitable for use in the following areas:
+• digital mockup;
+• styling.
+cc 6: Product data management (PDM) without shape representation
+This conformance class is suitable for use in the following areas:
+• product data management systems that manage CAD models as files;
+• administrative data of parts, assemblies, documents, and models.
+This conformance class includes requirements that match those defined in the conformance class 1 of ISO
+10303--203.
+cc 7: Product data management (PDM) with 3D shape representation
+This conformance class supports the following areas:
+• administrative data of parts, assemblies, documents, and models;
+• conceptual design including assembly definitions;
+• mountability examination;
+• packaging layout;
+• data exchange between product data management systems linked to CAD/CAM systems.
+This conformance class includes requirements that match those defined in the conformance classes 1, 2, 4,
+5, and 6 of ISO 10303--203, with the additional requirement for geometric presentation (P1), csg model
+(G7), element structure (S2), and external reference mechanism (E1).
+This conformance class includes the requirements as defined for the conformance classes 2 and 6 of this
+part of ISO 10303.
+58
+
+===== [原文第 65 页] =====
+
+cc 8: Configuration controlled design without shape representation
+This conformance class is suitable for use in the following areas:
+• configuration control for power train, chassis, car body, or interior parts;
+• configuration control for tools.
+This conformance class includes the requirements as defined for the conformance class 6 of this part of
+ISO 10303, with the additional requirement for specification control (S7).
+cc 9: Configuration controlled design with 3D shape representation
+This conformance class supports the following areas:
+• configuration control for power train, chassis, car body, or interior parts;
+• configuration control for tools;
+• administrative and configuration control data of parts, assemblies, documents, and models;
+• product data management systems for control of a large number of product variants.
+This conformance class includes requirements that match those defined in the conformance classes 1, 2, 4,
+5, and 6 of ISO 10303--203, with the additional requirement for geometric presentation (P1), csg model
+(G7), element structure (S2), external reference mechanism (E1), and specification control (S7).
+This conformance class includes the requirements as defined for the conformance classes 7 and 8 of this
+part of ISO 10303.
+cc 10: Configuration controlled design with shape representation and draughting data
+This conformance class supports the following areas:
+• configuration control and assembly drawings for power train, chassis, car body, or interior parts;
+• configuration control and assembly drawings for tools;
+• administrative and configuration control data of parts, assemblies, documents, and models;
+• product data management systems for control of a large number of product variants with links to
+CAD/CAM systems.
+This conformance class includes the requirements as defined for the conformance classes 4 and 9 of this
+part of ISO 10303.
+cc 11: Process planning of components
+This conformance class supports process planning for components (piece parts) with shape and
+draughting data.
+This conformance class includes the requirements as defined for the conformance class 1 of this part of
+ISO 10303, without the requirement for geometrically bounded surface model (G8), and the conformance
+class 3 of this part of ISO 10303, without the requirement for geometrically bounded surface model (G8),
+and the conformance class 3 of this part of ISO 10303.
+cc 12: Process planning of components with form feature and tolerance data
+This conformance class supports process planning data for components (piece parts) with shape,
+draughting, form feature, tolerance, and surface condition data.
+This conformance class includes the requirements as defined for the conformance class 11 of this part of
+ISO 10303, with the additional requirement for user defined feature (FF1), pre defined feature (FF2),
+generative featured shape (FF3), surface condition (C1), dimension tolerance (T1), and geometric
+tolerance (T2).
+cc 13: Effectivity controlled process planning of assemblies
+This conformance class supports process planning with effectivity control for assemblies with shape,
+draughting, form feature, tolerance, and surface condition data.
+59
+
+===== [原文第 66 页] =====
+
+This conformance class includes the requirements as defined for the conformance class 12 of this part of
+ISO 10303, with the additional requirement for item definition structure (S3) and effectivity (S4).
+cc 14: Feature based design
+This conformance class supports the following areas:
+• feature based conceptual design for components and assemblies, including manufacturing
+information such as tolerance and surface condition data;
+• feature based mountability examination.
+This conformance class allows for identification of form features on the final shape of a component or of
+an assembly.
+This conformance class includes requirements that match those defined in ISO 10303--
+224, with the additional requirement for geometric presentation (P1), wireframe model 3d (G2),
+connected surface model (G3), faceted b rep model (G4), csg model (G7), external reference mechanism
+(E1), and surface condition (C1).
+This conformance class includes the requirements as defined for the conformance class 2 of this part of
+ISO 10303,
+cc 15: Feature based design with flexible feature placement
+This conformance class supports the following areas:
+• feature based conceptual design for components and assemblies, supporting efficient design
+changes through flexible feature placement;
+• feature based mountability examination.
+This conformance class allows for an independent feature definition, e.g. in a feature library, and its usage
+through placement on the shape of a component or of an assembly.
+This conformance class includes the requirements as defined for the conformance class 14 of this part of
+ISO 10303, with the additional requirement for generative featured shape (FF3).
+cc 16: Kinematic simulations for components and assemblies with 3D shape representation
+This conformance class supports the following areas:
+• collision detection;
+• support of kinematics modules of CAD systems.
+This conformance class includes the requirements as defined for the conformance class 2 of this part of
+ISO 10303, without the requirement for geometrically bounded surface model (G8) and with the
+additional requirement for kinematics (K1) and item property (PR1).
+cc 17: Measured data
+This conformance class supports the following areas:
+• exchange of scanned (measured) data from a measuring system to a CAD/CAM system;
+• quality control.
+cc 18: Configuration controlled process planning of components and assemblies with 3D shape
+representation and kinematic data
+cc 19: Configuration controlled process planning of components and assemblies with 3D shape
+representation including form features and kinematic data
+cc 20: Data storage and retrieval systems
+60
+
+===== [原文第 67 页] =====
+
+This conformance class supports database implementations to store, retrieve, or archive all of the data
+specified in this part of ISO 10303. Data manipulation functionality as performed in application systems
+is not expected to be implemented within the scope of this conformance class.
+This conformance class includes all requirements as defined for the conformance classes 1 to 19 of this
+part of ISO 10303.
+2.6.9.4 AP214 second edition
+The second edition of STEP AP214 was published in December 2003 by ISO. The document eliminates
+in-consistencies and minor errors detected during applicaion of AP214. There was no change in scope or
+functionality compared with the first edition. As with the first edition, the standard is available in PDF
+and HTML format. A HTML version has also been created in which the changes are marked in color.
+Processing of the change requests and creation of the document was coordinated by the ProSTEP iViP
+“Maintenance” work-ing group. The second edition, like all documents relating to standards, can be
+obtained from your relevant national standardization organization.
+2.6.9.5 AP214 third edition
+The main component of the next version is harmonization with the OMG specification PLM Services and
+the linking of the two standards. It was also decided that the HTML version will become the normative
+reference and that there will be no need for the PDF document in the future.
+SC4 has launched activities dealing with the quality of product data. It is planned that an initial standard
+for the quality of 3D models be drawn up based on the SASIG Product Data Quality Guideline and thus
+on the VDA Recommendation 4955. Other product data quality standards will follow.
+Electronic catalogs and reference libraries were further topics at the ISO meeting. SC4 is involved with
+the definition of the processes needed to maintain and publish related standards.
+2.6.10 AP215
+Ship arrangement (ISO 10303-215:2003)
+This part of ISO 10303 specifies the use of the integrated resources necessary for the scope and
+information requirements for the exchange of three-dimensional product definition data and its
+configuration status information for Naval and commercial ship arrangements. Configuration in this
+context pertains to data specific to revision tracking and change history of selected ship spatial entities
+within the Product model. The term exchange is used to narrow the scope to only those data that are
+transferred between enterprise systems. This is to distinguish it from a data model supporting distributed,
+multi-user database applications.
+NOTE - The application activity model in annex F provides a graphical representation of the processes and
+information flows that are the basis for the definition of the scope of this part of ISO 10303.
+2.6.10.1 Scope
+The following are within the scope of this part of ISO 10303:
+• data describing the general subdivision of a ship into spatially bounded regions;
+61
+
+===== [原文第 68 页] =====
+
+• data identifying physical boundaries partitioning the ship into compartments suitable for the
+stowage of cargo, operation of machinery, and occupancy by crew and passengers;
+• data identifying logical boundaries subdividing the ship into zones for the purpose of controlling
+access, designating design authority, or applying specific design requirements;
+• data required for the definition of spatial boundaries based on references to moulded form regions
+or geometric surfaces;
+• configuration management data for identification of versions of compartment designs and for
+management of changes to the design during the design life cycle phase;
+• data identifying the intended functions of compartments and zones;
+• data required for recording the volumetric capacities of cargo compartments at various
+combinations of vessel heel and vessel trim;
+• data required for calculation of the magnitude and location of loads acting upon a ship’s structural
+systems due to the weight of cargos contained in compartments;
+• data required for the determination of adjacency of compartments;
+• data identifying spaces related by common functional purpose, position within the ship, or
+connection by engineering systems;
+EXAMPLE - Port and starboard wing tank pairs are spaces related by position.
+• data identifying dimensional aspects of spaces;
+• data identifying the product structuring of engineering parts and structural parts contained within
+a space;
+• data identifying the product structuring of compartments in an area the ship;
+• data required for the definition of design requirements placed on a space by systems within the
+ship;
+• data required for the identification of cargos, stores and consumables and allocation of those
+items to compartments and tanks for design analysis or on specific voyages during the operation
+of the ship;
+• definition of loading conditions for analysis of the floating position of the ship under different
+cargo loading scenarios;
+• data required for the analysis of stability of the ship after damage.
+NOTE - Annex L provides additional information pertaining to the industrial use of this part of ISO 10303.
+2.6.10.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• data defining the representation of moulded surfaces of structural or non-structural bulkheads;
+NOTE - Moulded forms are referenced by external instance references to 10303-216.
+• data defining the representation of structural systems and parts.
+NOTE - Structural systems and parts are referenced by external instance references to 10303-218.
+2.6.10.3 Conformance Classes
+ISO/DIS 10303-215 has the following conformance classes:
+• Class 1 is a conformance class to exchange early design data regarding ship arrangements;
+• Class 2 is a conformance class to exchange detail design data regarding ship arrangements;
+• Class 3 is a conformance class to exchange operational data regarding ship arrangements;
+• Class 4 is a conformance class to exchange analysis data regarding ship arrangements.
+62
+
+===== [原文第 69 页] =====
+
+Support for a particular conformance class requires support of all the options specified in that class.
+Conformance to a particular class requires that all of the AIM elements defined in Clause 6 as part of that
+class be supported.
+2.6.11 AP216
+Ship moulded forms (ISO 10303-216:2004)
+This part of ISO 10303 specifies the scope and information requirements for the exchange of ship
+moulded form definitions, geometric representations, and related hydrostatic properties.
+NOTE - The application activity model in annex F provides a graphical representation of the processes and
+information flows which are the basis for the definition of the scope of this part of ISO 10303.
+2.6.11.1 Scope
+The following are within the scope of this part of ISO 10303:
+• definition of moulded form geometry related to commercial and naval ships;
+• definition of moulded form geometry of the preliminary design, detailed design, and production
+stages of the life cycle of a ship;
+• definition of moulded form geometry that describe the hull moulded form of the ship, including
+mono hullforms, multi-hullforms, the bulbous bow, transom stern, thruster tunnels, and additional
+appendages;
+EXAMPLE - Types of moulded form geometry are bilge keel, spray rails, shaft struts, and shaft bossings
+that are part of the final moulded form of the ship hull.
+• definition of moulded form geometry that describe the moulded form of propellers and rudders;
+• definition of moulded geometry that describe the moulded form of decks including camber and
+sheer;
+• definition of moulded geometry of internal ship compartment boundaries and the moulded form
+geometry of ship structural and non-structural elements;
+EXAMPLE - Bulkheads, girders, and profiles are examples of moulded form geometry of ship structural
+elements.
+• definition of general characteristics;
+EXAMPLE - Main dimensions, ship type, shipyard, ship owner, and classification data are examples of
+general characteristics.
+• definition of design parameters for the ship hull, bulbous bow, propeller, rudder, and appendages
+that are necessary to describe the moulded form, and are required to calculate hydrostatic
+properties;
+• definition of hydrostatic properties of the ship moulded form that depend on the draught of the
+ship;
+EXAMPLE - Displacement, centre of buoyancy, centre of flotation, metacentric height, and cross curves
+of stability are examples of hydrostatic properties.
+• definition of global and local co-ordinate systems and spacing tables used in naval architecture
+for position purposes;
+• shape definition of ship moulded forms that use one of the following specified types of geometric
+representation:
+• offset table representation;
+• wireframe representation;
+• surface representation.
+63
+
+===== [原文第 70 页] =====
+
+• geometric representations containing geometric elements used in naval architecture;
+EXAMPLE: Waterlines and buttock lines are examples of geometric representations.
+• version control and approval of moulded forms and related hydrostatics.
+2.6.11.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• product definition data related to hull plating defined on the moulded form;
+• product definition data related to ship compartmentation and ship arrangements;
+NOTE - Reference ISO 10303-215
+• product definition data related to ship structures and ship assemblies;
+NOTE - Reference ISO 10303-218
+• product definition data related to ship machinery and ship superstructures;
+NOTE - Reference ISO 10303-226
+• mechanical systems and material aspects of propellers, rudders and control surfaces;
+NOTE - Reference ISO 10303-226
+• product definition data from the decommissioning stage of the ship life cycle;
+• hydromechanic properties of the ship;
+EXAMPLE - Motion response and ship maneuvering are examples of hydromechanic properties.
+• damage stability properties of ships;
+NOTE - Reference compartmentation damage stability properties of ISO 10303-215.
+• ship longitudinal strength.
+2.6.11.3 Conformance Classes
+AP216 has the following conformance classes:
+• Class 1 is a conformance class to exchange hydrostatic data;
+• Class 2 is a conformance class to exchange moulded form geometry as an offset table;
+• Class 3 is a conformance class to exchange moulded form geometry as a wireframe
+representation;
+• Class 4 is a conformance class to exchange moulded form geometry as a surface representation;
+• Class 5 is a conformance class to exchange moulded form geometry as a surface representation
+with hull applicability;
+Conformance to a particular class requires that all of the AIM elements defined in Clause 6 as part of that
+class be supported.
+2.6.12 AP218
+Ship structures (ISO10303-218:2004)
+This part of ISO 10303 specifies the use of the integrated resources necessary for the scope and
+information requirements for the exchange of product definition data and its configuration and approval
+status information for ship structural systems. Configuration in this context pertains to data specific to
+revision tracking and change history of selected ship structural entities within the product model.
+Approval pertains to the company internal approval and the classification society approval. This
+Application Protocol supports the shipbuilding activities and applications associated with the design
+phase and the manufacturing phase.
+64
+
+===== [原文第 71 页] =====
+
+2.6.12.1 Scope
+The following are within the scope of this part of ISO 10303:
+• product definition data pertaining to the ship's structure which includes hull structure,
+superstructure and all other internal structures of commercial and naval ships;
+• product definition data pertaining to the ship's structure
+• product definition data pertaining to the pre-design phase of the ship's structure;
+• product definition data pertaining to the main design phase of the ship's structure;
+• product definition data pertaining to the manufacturing phase of the ship's structure;
+• product definition data pertaining to the product structuring of ships, including the structuring by
+system and by assemblies within the ship;
+• product definition data identifying the ship's general characteristics which are relevant to the
+design of the ship's structure;
+NOTE - The general characteristics include ship's main dimensions, designations and principle
+characteristics, as well as the rules, regulations and standards applicable to the ship. It also includes
+lightships weight distribution and free-board characteristics for the purpose of design and design approvals.
+• product definition data pertaining to the ship's global co-ordinate system, local co-ordinate
+systems and spacing grids, which are used for defining the geometry of the ship's structure;
+• product definition data pertaining to the geometrical representation of the ship's structure parts
+and assemblies;
+• product definition data pertaining to the hull plating and the stiffener profiles, and the definition
+of structural features, which comprise the ship's structure parts and assemblies, including
+functional descriptions;
+EXAMPLES - edge, corner and interior cut-outs are structural features.
+• product definition data pertaining to the design of the welded connections and joints of ship's
+structure parts and assemblies, including edge preparations and weld type and size;
+• product definition data pertaining to the specification of transverse cross-sections through the
+ship's structure for the purpose of approval of strength;
+• product definition data pertaining to ship's design loads, including shear forces and bending
+moments acting on the ship's structure, for the purpose of determining the longitudinal strength of
+the ship;
+• product definition data pertaining to the weights and centres of gravity of the ship's structure parts
+and assemblies;
+• product definition data pertaining to the materials of ship's structure, required to manufacture the
+ship or a part of it;
+• product definition data pertaining to the configuration management of the ship's structure,
+including approval, versioning and change administration;
+• product definition data pertaining to external references, technical documentation and other
+supporting concepts which are necessary and pertinent to the design and manufacture of the ship's
+structure parts and assemblies.
+2.6.12.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• product definition data pertaining to the ship's structure at the operation and de-commissioning
+phases of the ship's life cycle;
+• business data for the management of a ship development project, such as budgets, schedules and
+resource requirements;
+• product definition data pertaining to the direct calculation of ship's structure in the design stage;
+65
+
+===== [原文第 72 页] =====
+
+• product definition data pertaining to the coating of structural parts as well as the production
+tolerances;
+• product definition data pertaining to the ship's subdivision;
+• product definition data pertaining to the ship's distribution systems;
+EXAMPLES - The electrical, piping and HVAC systems
+• product definition data pertaining to the ship's machinery and propulsion systems;
+• product definition data pertaining to the ship's outfit and furnishing;
+• product definition data pertaining to ship's hull structure parts which are manufactured by forging
+or casting.
+EXAMPLES - Stern frames, rudder horns and propeller shaft brackets
+2.6.12.3 Conformance Classes
+AP218 has the following conformance classes:
+Each conformance class grouping has been further qualified by a specific geometry option, indicating that
+representations of the data that will be created with the given AIC geometry.
+• Option A – Edge based wire frame representation
+• Option B – Geometrically bounded wire frame representation
+• Option C – Non-manifold surface shape representation
+• Option D – Advanced boundary representation
+• Option H – Hull Applicability
+If a geometry option is not specified, it is assumed that either no representation is present or that it is
+defined implicitly by the optional parameters on design_definition.
+Classes 1 – 3: ship structures definition and approval data that is created at the preliminary design stage
+of a ship, has structural definitions and shape representations of this stage, shall be exchanged between
+the shipyard and the subcontractor; and, the early class approval data for the preliminary design of the
+ship, including the definition of hull cross sections, has class approvals with regard to the detailed design
+definitions, shall be exchanged between the subcontractor and shipyard, and between the shipyard and the
+classification society;
+Class 1 has Option A
+Class 2 has Option C
+Class 3 has Options C & H
+Classes 4 – 6: ship structures definition and approval data that is elaborated at the detailed design stage of
+a ship, under consideration of the production design of ship structures, shall be exchanged between the
+shipyard and the subcontractor;
+Class 4 has Option D
+Class 5 has Option C
+Class 6 has Options C, D & H
+Classes 7 – 13: ship structures definition and approval data that is completed at the product manufacturing
+stage of a ship, has manufacturing and welding definitions, shall be exchanged between the design
+department and the manufacturing department of the shipyard;
+Class 7 has Option A
+Class 8 has Options A & H
+Class 9 has Options C
+66
+
+===== [原文第 73 页] =====
+
+Class 10 has Options C & H
+Class 11 has Option B
+Class 12 has Option D
+Class 13 has Options D & H
+Classes 14 – 15: class approval data for the structural parts (plates and profiles) of the ship, has class
+approvals with regard to the manufacturing definitions, shall be exchanged between the shipyard and the
+classification society.
+Class 14 has Option C
+Class 15 has Options C & H
+Conformance to a particular class requires that all of the AIM elements defined in Clause 6 as part of that
+class be supported.
+2.6.13 AP224
+Mechanical Product Definition for Process Planning Using Machining Features (ISO
+10303-224 (Ed 1):1999, ISO 10303-224 (Ed 3):2006)
+" This Part of ISO 10303 specifies the information needed to define product data necessary for
+manufacturing single piece mechanical parts. The product data is based on existing part designs that have
+their shapes represented by machining features. This part supports digital representation for computer
+integrated manufacturing.
+2.6.13.1 Scope
+The following are within the scope of this Part of ISO 10303:
+• A single mechanical part manufactured by machining processes;
+• Products that are to be manufactured by either milling or turning processes;
+• Machining features for defining shapes necessary for manufacturing (Note: The
+machining feature set is defined in this part of ISO 10303);
+• Machining features definition items necessary for creating machining form features;
+• Customer order administrative data to track receipt of an order for a part to the shop
+floor, but not including tracking of the order on the shop floor;
+• Approval data to authorize the manufacture of a part;
+• Requisition administrative data to identify requirements and track the status of materials
+and equipment needed to manufacture a part;
+• Identification of the status of a part work order;
+• Track the state of raw stock for documenting the manufacturing history of a part;
+• Track the design exception notice of a part (NOTE: The design exception notice relates to
+discrepancies in the machining features used to describe a part's shape);
+2.6.13.2 Outside scope
+The following are outside the scope of this Part of ISO 10303:
+• Results from process planning;
+• Representation of assemblies;
+• Representation of composite material parts;
+67
+
+===== [原文第 74 页] =====
+
+• Representation of sheet metal parts;
+• Representation of part pedigree;
+• Design features of a part;
+• Schedule for completing a work order through the manufacturing process;
+• Configuration control."
+2.6.13.3 Conformance Classes
+AP224 has a single Conformance Class: Feature based process planning and shape represented by
+advanced B-Rep.
+2.6.13.4 AP224 Edition 2 (ISO 10303-224 (Ed 2):2001
+The scope is extended to address the Representation of Manufactured Assemblies.
+The content of AP224 is expanded to include:
+• several new machining features (cutout, recess, rib top, and shape profile),
+• the enhancement of several existing machining features (planar face, n-gon profile, n-gon base
+shape, and the addition of a rectangular boss subtype),
+• the ability to group features.
+Features, dimensions, and tolerances are harmonized with AP214.
+2.6.13.5 AP224 Edition 3 (ISO 10303-224 (Ed 3):2006
+Expand the scope of AP224 to include Gears.
+2.6.14 AP225
+Building Elements Using Explicit Shape Representation (ISO 10303-225:1999)
+"This part of ISO 10303 specifies the building element shape, property, and spatial arrangement
+information requirements for building elements. Such information can be used at all stages of the life
+cycle of a building, including the design process, construction, and maintenance; the purpose is to enable
+software application systems in all building and construction industry sectors to exchange building
+element shape, property, and spatial arrangement information. Building element shape, property, and
+spatial arrangement information requirements specified in this part support the following activities:
+• concurrent design processes or building design iterations;
+• integration of building structure designs with building systems designs to enable design analysis;
+• building design visualization;
+• specifications for construction and maintenance; and
+• analysis and review. (e.g., A design analysis function combines the building structure design with
+building service systems designs (for systems such as heating, ventilation, and air conditioning
+(HVAC) and piping) to check for physical clashes of the building structural elements with piping
+or air conditioning elements.
+68
+
+===== [原文第 75 页] =====
+
+2.6.14.1 Scope
+The following are within the scope of this part of ISO 10303:
+• Explicit representation of the 3D shape of building elements (The shape of the building elements
+are represented explicitly using boundary representation (B-rep) solid models, swept solid
+models, and constructive solid geometry (CSG) models.);
+• The spatial arrangement of building elements that comprise the assembled building;
+• Building structures that represent physically distinct buildings that are part of a single building
+complex;
+• Non-structural elements that enclose a building or separate areas within a building;
+• The shape and arrangement of equipment and service elements that provide services to a building;
+• The shape and arrangement of fixtures in a building;
+• Service elements include items such as plumbing, ductwork, and conduits. Equipment includes
+items such as compressors, furnaces, or water heaters.
+• Fixtures include items such as furniture and installed items like doorknobs.
+• Specification of spaces and levels (Spaces include rooms, accesses, and hallways. Levels include
+concepts such as floors and mezzanines of a building);
+• The shape of the site on which the building will be erected;
+• Specification of properties of building elements, including material composition;
+• Specification of classification information (Elements may be classified for reasons which include
+cost analysis, acoustics, or safety);
+• Association of properties and classification information to building elements;
+• Changes to building element shape, property, and spatial arrangement information;
+• Association of approvals with building element shape, property, and spatial arrangement
+information;
+• As-built record of the building.
+2.6.14.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• 2D shape representation and draughting presentation;
+• The contents of building standards;
+• Implicit representation of building elements through selection of standard parameters;
+• Structural analysis of building structures, including loads, connections, and material properties
+required for analysis;
+• Thermal analysis of buildings;
+• The assembly process, joining methods, and detailed connectivity of building elements;
+• Building maintenance history, requirements, and instructions;
+• Approval, revision, versioning, and design change histories;
+• Building elements without explicit shape representation;
+• Bills of quantities (Note: In industries other than AEC, bills of quantities are often referred to as
+bills of material)."
+69
+
+===== [原文第 76 页] =====
+
+2.6.14.3 Conformance Classes
+AP225 has 14 Conformance Classes:
+The three identified levels of geometric complexity are defined as follows:
+• Faceted - geometric representations composed of lines and planes
+• Elementary - geometric representations composed of faceted elements and the following curves
+and surfaces: circles, ellipses, hyperbolas, parabolas, b-spline curves, conical surface, cylindrical
+surface, spherical surface, and toroidal surface
+• Advanced - geometric representation composed of elementary elements and b-spline surfaces
+The conformance classes are characterized as follows:
+cc 1: Building element and component property, classification, identification, and administration
+information; building composition and building element spatial arrangement; single level
+assemblies; and building element and component shape using faceted geometric shape
+representations.
+cc 2: Building element and component property, classification, identification, and administration
+information; building composition and building element spatial arrangement; single level
+assemblies; and building element and component shape using faceted shape representations.
+Note - The term "geometric shape representation encompasses both geometric sets and b-reps. Omission of
+the word "geometric" implies that in addition to geometric sets and b-reps, CSG representations are also
+included.
+cc 3: Building element and component property, classification, identification, and administration
+information; building composition and building element spatial arrangement; single level
+assemblies; building site shape; and building element and component shape using faceted and
+elementary geometric shape representations.
+cc 4: Building element and component property, classification, identification, and administration
+information; building composition and building element spatial arrangement; single level
+assemblies; building site shape; and building element and component shape using faceted and
+elementary shape representations.
+cc 5: Building element and component property, classification, identification, and administration
+information; building composition and building element spatial arrangement; single level
+assemblies; building site shape; and building element and component shape using faceted,
+elementary , and advanced geometric shape representations.
+cc 6: Same as cc 1 except that it includes multi-level assemblies.
+cc 7: Same as cc 2 except that it includes multi-level assemblies.
+cc 8: Same as cc 3 except that it includes multi-level assemblies.
+cc 9: Same as cc 4 except that it includes multi-level assemblies.
+cc 10: Same as cc 5 except that it includes multi-level assemblies.
+cc 11: Building composition and arrangement of spaces; spaces and space property, classification,
+identification, and administrative information; and space shape using faceted and ground face
+space representations.
+70
+
+===== [原文第 77 页] =====
+
+cc 12: Building composition and arrangement of spaces; spaces and space property, classification,
+identification, and administrative information; and space shape using faceted, ground face, and
+elementary space representations.
+cc 13: Building composition and arrangement of spaces; spaces and space property, classification,
+identification, and administrative information; and space shape using faceted, ground face,
+elementary, and advanced space representations.
+cc 14: Building complex and surrounding grounds shape and position.
+2.6.15 AP227
+Plant Spatial Configuration (ISO 10303-227 (Ed 1):2001)
+This part of ISO 10303 specifies the use of the integrated resources necessary for the exchange of spatial
+configuration information of process plants. The spatial configuration information includes the shape,
+spatial arrangement, and other characteristics of the plant piping systems.
+Components of the plant piping system include pipes, fittings, pipe supports, valves, in-line equipment,
+and instruments. Shape and spatial arrangement information for equipment and non-piping plant systems
+are also included. The primary life cycle phase intended for this AP is design. Other life cycle phases
+that can make beneficial use of this data include fabrication, installation, and maintenance of plant piping
+systems.
+2.6.15.1 Scope
+The following are within the scope of this part of ISO 10303:
+• The shape and spatial arrangement of plant systems within the process plant;
+• Explicit representation of the 3D shape of plant piping systems;
+• Explicit representation of the 3D external shape of plant piping system components and
+equipment (The representation may include envelope, outline and detailed representations as well
+as a parametric representation of the external shape);
+• The logical configuration of the plant piping system and the relationship of the logical
+configuration to the planned physical piping system design;
+• Basic engineering data as needed for spatial layout and configuration of the plant piping system;
+• References to functional requirements of the plant piping system, such as stream data and
+operational characteristics;
+• References to or designation of functional characteristics of piping components and connected
+equipment;
+• The identification, shape, location, and orientation of reserved areas, volumes, and space-
+occupying elements of a plant that are not part of heating, ventilation, and air conditioning
+(HVAC), piping, structural, electrical, or instrumentation and controls systems;
+• References to specifications, standards, guidelines, or regulations, for the plant piping systems,
+components, or connected equipment that may specify physical characteristics of the system or
+component;
+• Status of spatial arrangement of piping components, piping components, and connected
+equipment;
+71
+
+===== [原文第 78 页] =====
+
+• Connections and connection requirements for piping components and equipment;
+• Definition of piping component design data sufficient for the acquisition of the components;
+• Change request, approval, notification, verification, tracking of differences between versions of
+piping system design information, tracking of changes to plant items and attributes of plant items;
+• Specification of the chemical composition of the streams carried by the plant piping systems in
+sufficient detail to evaluate the suitability of piping components for the desired process.
+2.6.15.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• 2D schematic representations;
+• The contents of specifications, standards, guidelines, or regulations;
+• Information required for the assembly and erection of non-piping plant systems or the
+manufacture of components of these systems;
+• Specification of the chemical composition of the streams carried by the plant piping system in
+sufficient detail for process flow design;
+• Process design;
+• Plant operating procedures;
+• Commercial aspects of procurement procedures;
+• Internal design of equipment.
+2.6.15.3 Conformance Classes
+AP227 (Ed 1) has 4 Conformance Classes:
+The conformance classes are characterized as follows:
+cc 1: Piping System Functional Information
+"This conformance class provides piping system functional information. This conformance class
+contains functional information of the piping system and catalogue reference information, but no
+shape or spatial information. This conformance class enables … exchange of functional
+information on plant piping systems. (The purpose of this conformance class is to provide an
+interface with ISO 10303 - 221 and piping functional design and schematics software.)"
+cc 2: Equipment and Component Spatial Information
+"This conformance class provides equipment and component spatial information. This
+conformance class contains basic equipment performance characteristics, connector location and
+orientation information, material specifications, version information, explicit shape, and
+catalogue reference information. This conformance class enables the exchange of minimal
+vendor equipment and component information."
+cc 3: Plant Layout and Piping Design Information
+"This conformance class provides plant layout and piping design information. This conformance
+class contains design, layout, and spatial information for the plant, and catalogue reference
+information. This conformance class enables the exchange of plant layout and piping design
+information for the following activities:
+• Area classification;
+• Space analysis;
+• Plant arrangement (placement of space occupying elements);
+72
+
+===== [原文第 79 页] =====
+
+• Spatial design of piping systems including pipe routing and component placement and
+placement of pipe supports;
+• Operation and maintenance analysis;
+• Constructability reviews;
+• Interference checking;
+• Development of equipment list and line list;
+• Development of equipment takeoffs;
+• Development of material takeoffs for piping and piping components;
+• Connectivity and topology checks;
+• Material and connection compatibility checks;
+• Provision of spatial design information to support fabrication and construction;
+• Spool and weld identification;
+• Plant startup;
+• Plant commissioning;
+• Plant operation;
+• Configuration management of plant items and piping system information.
+Although not explicitly cited above, this conformance class also supports the activities listed for the other
+conformance classes."
+cc 4: Piping Fabrication and Installation Information
+"This conformance class provides piping fabrication and installation information. This conformance class
+contains system, plant item, and line identification, piping information, plant item characteristics and
+shape, and catalogue reference information. This conformance class enables the exchange of piping
+fabrication and installation information."
+All four conformance classes include information concerning plant item characterization, piping
+component characterization, connectors, connections, and change information.
+2.6.15.4 AP227 – Second edition
+Plant Spatial Configuration (ISO 10303-227 (Ed 2):2005)
+Edition 2 of ISO 10303-227 is being balloted as a Committee Draft (CD) from 30 November 2001 to 28
+February 2002. It includes ship piping and HVAC, and it replaces AP217.
+The Scope of Edition 2 of ISO 10303-227 specifies the use of the integrated resources necessary for the
+scope and information requirements for the exchange of spatial configuration information of process
+plants, plant systems and ship systems. The spatial configuration information focuses on the shape and
+spatial arrangement of the components of the systems. The spatial configuration information principally
+supports the engineering, fabrication and installation life-cycle phases, but may be useful in the
+downstream life-cycle phases of operations and maintenance. This part accommodates the disciplines of
+plant design, system design, fabrication, inspection, installation and construction.
+2.6.15.4.1 Scope
+The following additional items are have been added to the scope of Edition 2 of ISO 10303-227:
+• the shape and spatial arrangement of items in systems within a process plant or ship;
+73
+
+===== [原文第 80 页] =====
+
+• information required for the design, analysis, fabrication and installation of piping components
+and piping systems;
+• information on the inspection of fabricated piping; (NOTE: The functional configuration entails
+connectivity, sequencing, component size, and schedule, and may include other information, such
+as equipment tag numbers and requirements to perform consistency checks between the
+functional and physical representations of the design.)
+• the identification of catalogue information associated with a component;
+• the identification of catalogues that contain component definitions;
+• status of components and connected equipment and of their spatial arrangement;
+• data exchange;
+• external reference to classification systems;
+• external reference to standard parts;
+• external reference to representations of standard parts.
+2.6.15.4.2 Outside scope
+The following additional items are outside the scope of Edition 2 of ISO 10303-227:
+• preparation of piping specifications;
+• logistics and materials management;
+• process design and conceptual engineering (e.g., process material and heat balances, process flow
+diagram development, and determination of equipment sizes);
+• testing, commissioning, handover, maintenance, and disposal of a plant;
+• information necessary to manage the evolution and growth of data sets through the life-cycle of a
+product or project other than indications of changes and approvals;
+• history data;
+• internal design and maintenance of equipment.
+2.6.15.4.3 Conformance Classes
+Edition 2 of ISO 10303-227 has added five (5) conformance classes grouped as follows:
+Conformance class 1 - Piping system functional information (Same as Edition 1);
+Conformance class 2 - Equipment and component spatial information (Same as Edition 1);
+Conformance class 3 - Plant layout and piping design information (Same as Edition 1);
+Conformance class 4 - Piping fabrication and installation information (Same as Edition 1);
+Conformance class 5 - Piping inspection information (New)
+This conformance class provides piping inspection information in addition to the piping
+fabrication and installation information provided in conformance class 4. This conformance class
+contains system, plant item, and line identification, piping information, plant item characteristics
+and shape, catalogue reference information, and piping inspection information. This conformance
+class enables the exchange of piping inspection information in addition to piping fabrication and
+installation information.
+Conformance class 6 - HVAC system functional information (New)
+This conformance class provides HVAC system functional information. This conformance class
+contains functional information of the HVAC system and catalogue reference information, but no
+74
+
+===== [原文第 81 页] =====
+
+shape or spatial information. This conformance class enables the exchange of functional
+information on heating, ventilation, and air-conditioning (HVAC) systems.
+Conformance class 7 - HVAC spatial information (New)
+This conformance class provides HVAC layout and design information. This conformance class
+contains design, layout, and spatial information for the HVAC systems within the plant, and
+catalogue reference information. This conformance class enables the exchange of HVAC layout
+and design information and supports the following activities:
+• area classification;
+• space analysis;
+• plant arrangement (placement of space occupying elements);
+• spatial design of HVAC systems including component placement;
+• HVAC operation and maintenance analysis;
+• HVAC constructability reviews;
+• interference checking;
+• development of HVAC equipment list and line list;
+• development of HVAC equipment takeoffs;
+• development of material takeoffs for HVAC and HVAC components;
+• connectivity and topology checks;
+• material and connection compatibility checks;
+• provision of spatial design information to support HVAC fabrication and construction.
+Conformance class 8 - Cableway spatial information (New)
+This conformance class provides cableway spatial information. This conformance class contains
+layout and spatial information for the cableway systems within the plant. This conformance class
+enables the exchange of cableway layout and spatial information, but does not provide the details
+of the cableway contents or the operating characteristics. Details of cableway contents or
+operating are beyond the scope of this edition of ISO 10303-227.
+Conformance class 9 - Piping and HVAC analysis information (New)
+This conformance class provides piping and HVAC analysis information. It enables the exchange
+of sufficient information about a piping or HVAC system for the performance of stress or flow
+analysis on the receiving system. It does not, however, include exchange of the results of such an
+analysis.
+Options within a conformance class (New)
+Several conformance classes have several shape representation options to allow for various geometric
+representations.
+• Option A in any conformance class provides for the exchange of Brep shape representation
+• Option B in any conformance class provides for the exchange of Pure CSG shape representation.
+This includes only primitive CSG solids, excluding swept, extruded, or Brep solids
+• Option C in any conformance class provides for the exchange of Hybrid CSG shape
+representations. These include all CSG solids and Brep solids
+The units of functionality for site_characterization and change information are also included as optional
+within each conformance class.
+• Site_characterization, in particular, allows the file to be specified as applying to a "ship" rather
+than to a traditional "process plant"
+• Change information allows revision history to be optionally included in an ISO 10303-227 file for
+any conformance class
+75
+
+===== [原文第 82 页] =====
+
+2.6.16 AP232
+Technical Data Packaging Core Information and Exchange (ISO 10303-232:2002)
+This part of ISO 10303 specifies the integrated resources necessary for the scope and information
+requirements for Technical Data Packages (TDPs) to be exchanged among product data management
+systems.
+Each enterprise uses content, format, and the level of configuration control as parameters when
+establishing its product exchange or access requirements among business partners. Because of the diverse
+set of products, product data, and lifecycle processes PDM systems support, this part of ISO 10303 allows
+many combinations of these parameters.
+Using a defined set of these parameters, the disclosure of product information needs to be sufficient to
+satisfy the business purpose of the TDP.
+NOTE 1 TDPs may be prepared to a level where the product information is sufficient to evaluate a product
+definition concept. Or a TDP may be prepared to a level where the product information is sufficient to enable full
+design disclosure.
+Requirements for this part of ISO 10303 were derived from functions that create and use TDPs and reside
+throughout the product’s life cycle. The key informational aspects addressed in this part of ISO 10303 are
+shared and exchanged throughout the product’s life cycle.
+NOTE 2 Within a product's life cycle, there are many functions that create and use the technical information about a
+product. Figure 3 illustrates the functional usage of technical data within each life cycle phase of a product. The
+largest percentage of the technical data is developed in the concept development, concept and validation, and
+product and process development lifecycle phases. The operations and support lifecycle phase, for most products or
+commodities, is the longest and is impacted the greatest by the quality and usability of the TDP information. The
+production lifecycle phase typically has the second largest usage of the information contained within the TDP. In
+the production and product process development lifecycle phase, TDP data is used to build and deliver the product.
+NOTE 3 The application activity model in annex F provides a graphical representation of the processes and
+information flows that are the basis for the definition of the scope of this part of ISO 10303.
+EXAMPLE 1 The following represent different types of Technical Data Packages through a product’s life cycle:
+• Conceptual Design Drawings and Associated Lists;
+• Developmental Design Drawings and Associated Lists;
+• Product Drawings and Associated Lists;
+• Commercial Drawings and Associated Lists;
+• Special Inspection Equipment Drawings and Associated Lists;
+• Special Tooling Drawings and Associated Lists.
+NOTE 4 Definitions for the preceding types of TDPs are given in .
+The content, form, and format of the data are critical to the core information content for exchange or
+access of the TDP.
+76
+
+===== [原文第 83 页] =====
+
+2.6.16.1.1 Scope
+The following are within the scope of this part of ISO 10303:
+• All products and their commodity types;
+NOTE 5 This part of ISO 10303 is defined independently of product or commodity.
+• Product definition data and product configuration control data pertaining to the concept
+development, concept and validation, product and process development, production, operations
+and support, and retirement phases of a product (herein called the product life cycle);
+NOTE 6 ISO 10303 standards are referenced throughout the documentation of the requirements of this
+part of ISO 10303. This part utilizes ISO 10303 standards through the use of application interpreted
+constructs.
+• Relationship of the product to a technical data package element, see ;
+• Identification of drawings related to the product that require configuration control, exchange, or
+access;
+NOTE 7 ISO 10303-201 and ISO 10303-202 are referenced throughout the documentation of the
+requirements of this part of ISO 10303. This part utilizes ISO 10303-201 and ISO 10303-202 through use
+of application interpreted constructs for drawings.
+• The data content requirements for parts lists, data lists, index lists, indentured data lists, and other
+associated lists that are associated to a drawing or a product data set, according to 3.5;
+• The data content requirements for product data set that represent geometric product shape;
+• Identification of alternate geometric representations of the product definition data by different
+disciplines during the product life cycle;
+NOTE 8 Alternate geometric representations are defined in ISO 10303-201, ISO 10303-202, ISO 10303-
+203, ISO 10303-209, and other parts of ISO 10303.
+• Identification of any group of technical data related to the product that needs configuration
+control exchange or access;
+EXAMPLE 2 A finite element analysis (models, controls, and results) is a group of technical data.
+EXAMPLE 3 Testing reports is a group of technical data.
+• Identification of specifications and standards that define or describe the product or product unique
+processes;
+• Identification of documentation that define or describe change activity to the product or product
+related documentation;
+EXAMPLE 4 Change activity is documented in the form of Drawing Revision Notices, Engineering
+Change Notices, and Drawing Change Notices.
+NOTE 9 ISO 10303-208 identifies exchange and access requirements for the life cycle change
+information.
+• The Identification of standard parts (see ) for the purpose of their inclusion in a product's design;
+• The visual presentation for human understanding of the associated list data and the product data
+set;
+NOTE 10 Visual presentation can be for data content defined within this part of ISO 10303 or for
+additional data that is not explicitly specified in this part of ISO 10303.
+NOTE 11 ISO 8879 Standard Generalized Markup Language (SGML), ISO 10744 HyTime, and ISO
+10179 Document Style Semantics and Specification Language, satisfy presentation of associated lists with
+relationships into this part of ISO 10303.
+• The data requirements for configuration control exchange of Technical Data Packages;
+NOTE 12 Identification of document version will be defined by this part of ISO 10303.
+• The identification and relationship of Technical Data Package elements within a TDP exchange;
+• The identification of file and file format for Technical Data Package elements;
+NOTE 13 File and file format information may be defined by this part of ISO 10303, another part of ISO
+10303, National Standards or through mutual agreement between the sending and receiving parties of the
+TDP elements.
+77
+
+===== [原文第 84 页] =====
+
+• The identification of digital and non-digital media for specific technical data package elements.
+EXAMPLE 5 Digital media is floppy disk, diskette, compact disk, and 9-track tape.
+EXAMPLE 6 Non-digital media is paper, mylar, aperture card, and vellum.
+2.6.16.1.2 Conformance Classes
+The following are outside the scope of this part of ISO 10303:
+• Data content requirements for technological data used in, or resulting from, the analysis or test of
+a design that is used as evidence for consideration of a change to a design;
+NOTE 14 A product data set may contain analysis or test data in a format other than this part of ISO
+10303.
+• Data content requirements for technological data that results in changes to the design
+during the initial design evolution prior to release;
+NOTE 15 Changes prior to release are considered informal change activity.
+NOTE 16 ISO 10303-209 defines requirements for informal change activity prior to engineering release.
+• Data content requirements for business management data for a design project;
+EXAMPLE 7 Business data is schedule, cost, time standards, risk, and related management information.
+• Data content requirements for alternate representations of the data by different disciplines outside
+of that required to define, manufacture, or procure the product;
+• Data content requirements for definition of digital or non-digital media for a TDP exchange;
+• Data content requirements for definition of procedures to record the digital TDP files to digital
+media.
+2.6.16.2 Conformance Classes
+AP232 has 14 Conformance Classes:
+The conformance classes are characterized as follows:
+cc 1: Data definition exchange (DDE) for files;
+cc 2: Data definition exchange (DDE) for TDP elements;
+cc 3: Data definition exchange (DDE) for indentured methods;
+cc 4: Parts list (PL);
+cc 5: Data list (DL);
+cc 6: Indentured data list (IDL);
+cc 7: Index list (IL);
+cc 8: Other list (OL);
+cc 9: List with presentation (cc 9 shall be implemented with one or more of cc 1 - 8.);
+cc 10: Reference document identification and drawing identification;
+cc 11: Reference document identification and drawing identification with ISO 10303-201 and
+ISO 10303-202 drawing presentation identification;
+cc 12: Product data set (PDS) without presentation format (includes 3D models with surfaces
+and solids);
+cc 13: Product data set (PDS) with shading (includes conformance class 12 and shading
+information);
+cc 14: Product data set (PDS) with presentation format (includes cc 13, tolerances, annotation,
+and presentation information for human readability.
+cc 11 combines conformance class 10 with the drawing structure and administration capability
+found in ISO 10303-505.
+78
+
+===== [原文第 85 页] =====
+
+cc 14 combines the capability of product shape geometry with presentation annotation and
+tolerances
+NOTE: AP232 contains the PDM Schema as a proper subset.
+2.6.17 AP239
+Product life cycle support (PLCS) (ISO/AWI 10303-239)
+The Product Life Cycle Core AP will provide a framework for integrating, exchanging and managing the
+technical data required to maintain a complex, and changing product over its life cycle.
+The Product Life Cycle Core is the first in a series of ISO Specifications planned by PLCS, Inc. which
+together will provide an integration and exchange capability for product life cycle support data.
+The Core will provide a comprehensive configuration definition for the products needing support, down
+to the level of a serialised product instance. The Core can also be used to identify, integrate, navigate,
+approve and control the effectivity of a wide range of related information required to deliver product life
+cycle support.
+2.6.17.1.1 Scope
+The following are within the scope of this part of ISO 10303:
+• information for defining a complex product and its support solution;
+• information required to maintain a complex product;
+• information required for through life configuration change management of a product and its
+support solution;
+• the representation of product assemblies including:
+• the identification and representation of parts, their versions, definitions, and documentation and
+management information, such as dates and approvals assigned to parts;
+• the representation of multiple product structure views and product breakdowns;
+• the representation of the shape of an assembly as the composition of the shape representation of
+its components;
+• the identification of positions within an assembly of parts to which component parts may be
+attached;
+• the association of valued properties to a part or to an assembly;
+• the representation of interfaces between products;
+• the classification of parts, documents and assemblies.
+• the representation of a product through life including:
+• the representation of product requirements and their fulfilment;
+• the representation of existing or potential future products;
+• the identification of the configuration of a product for a given role;
+• the specification of effectivity constraints applied to configuration of a product;
+• the representation of predicted and observed states of products.
+• the specification and planning of activities for a product including:
+• the specification of tasks to be performed on a product;
+• the representation of conditions for performing the tasks, including the resources required and the
+location of the resources and product;
+• the representation of the type of person and skills required for performing a task;
+79
+
+===== [原文第 86 页] =====
+
+• the representation of planning and scheduling of the tasks and the management and authorization
+of the subsequent work.
+• the representation of the activity history of a product including:
+• the recording of the usage of a product and the resource usage;
+• the recording of the activities performed on a product and the resource usage.
+• the representation of the product history including:
+• a historical record of the states of a product;
+• a historical record of the configuration status of the product;
+• the location of product data;
+• the observation of product data.
+2.6.17.1.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• the representation of business transactions for ordering, supplying or returning products and other
+resources needed for product support;
+• the representation of business transactions concerning the transportation, shipment and receipt of
+products and other resources needed for product support.
+2.6.17.2 Conformance Classes
+This part of ISO 10303 provides for only one option that may be supported by an implementation:
+CC1: Product Life Cycle Support.
+This option shall be supported by a single class of conformance that consists of all the ARM elements
+defined in the AP module (ISO 10303-439).
+Conformance to a particular class requires that all ARM elements defined as part of that class be
+supported.
+The conformance class, Product Life Cycle Support has been declared against the module: AP239
+product life cycle support (ISO 10303-439).
+NOTE - Conformance to Product Life Cycle Support requires that all ARM and MIM elements defined
+in the AP module (ISO 10303-439) be supported.
+The scope of the Product Life Cycle Support conformance class is:
+• information for defining a complex product and its support solution;
+• information required to maintain a complex product;
+• information required for through life configuration change management of a product and its
+support solution;
+• the representation of product assemblies including:
+• the identification and representation of parts, their versions, definitions, and documentation and
+management information, such as dates and approvals assigned to parts;
+• the representation of multiple product structure views and product breakdowns;
+• the representation of the shape of an assembly as the composition of the shape representation of
+its components;
+• the identification of positions within an assembly of parts to which component parts may be
+attached;
+80
+
+===== [原文第 87 页] =====
+
+• the association of valued properties to a part or to an assembly;
+• the representation of interfaces between products;
+• the classification of parts, documents and assemblies.
+• the representation of a product through life including:
+• the representation of product requirements and their fulfillment;
+• the representation of existing or potential future products;
+• the identification of the configuration of a product for a given role;
+• the specification of effectivity constraints applied to configuration of a product;
+• the representation of predicted and observed states of products.
+• the specification and planning of activities for a product including:
+• the specification of tasks to be performed on a product;
+• the representation of conditions for performing the tasks, including the resources required and the
+location of the resources and product;
+• the representation of the type of person and skills required for performing a task;
+• the representation of planning and scheduling of the tasks and the management and authorization
+of the subsequent work.
+• the representation of the activity history of a product including:
+• the recording of the usage of a product and the resource usage;
+• the recording of the activities performed on a product and the resource usage.
+• the representation of the product history including:
+• a historical record of the states of a product;
+• a historical record of the configuration status of the product;
+• the location of product data;
+• the observation of product data.
+2.6.17.2.1 Modules
+Table 9 — AP239 modules
+Application module Application module Application module
+ISO/TS 10303-1004 ISO/TS 10303-1106 ISO/TS 10303-1266
+ISO/TS 10303-1006 ISO/TS 10303-1113 ISO/TS 10303-1267
+ISO/TS 10303-1010 ISO/TS 10303-1114 ISO/TS 10303-1268
+ISO/TS 10303-1010 ISO/TS 10303-1118 ISO/TS 10303-1269
+ISO/TS 10303-1011 ISO/TS 10303-1121 ISO/TS 10303-1270
+ISO/TS 10303-1012 ISO/TS 10303-1122 ISO/TS 10303-1271
+ISO/TS 10303-1013 ISO/TS 10303-1123 ISO/TS 10303-1272
+ISO/TS 10303-1014 ISO/TS 10303-1124 ISO/TS 10303-1273
+ISO/TS 10303-1015 ISO/TS 10303-1126 ISO/TS 10303-1274
+ISO/TS 10303-1016 ISO/TS 10303-1127 ISO/TS 10303-1275
+ISO/TS 10303-1017 ISO/TS 10303-1128 ISO/TS 10303-1276
+ISO/TS 10303-1018 ISO/TS 10303-1133 ISO/TS 10303-1277
+ISO/TS 10303-1019 ISO/TS 10303-1134 ISO/TS 10303-1278
+ISO/TS 10303-1020 ISO/TS 10303-1140 ISO/TS 10303-1280
+ISO/TS 10303-1021 ISO/TS 10303-1141 ISO/TS 10303-1281
+ISO/TS 10303-1022 ISO/TS 10303-1142 ISO/TS 10303-1282
+ISO/TS 10303-1023 ISO/TS 10303-1164 ISO/TS 10303-1283
+ISO/TS 10303-1024 ISO/TS 10303-1210 ISO/TS 10303-1285
+ISO/TS 10303-1025 ISO/TS 10303-1214 ISO/TS 10303-1286
+81
+
+===== [原文第 88 页] =====
+
+Application module Application module Application module
+ISO/TS 10303-1026 ISO/TS 10303-1215 ISO/TS 10303-1287
+ISO/TS 10303-1027 ISO/TS 10303-1216 ISO/TS 10303-1288
+ISO/TS 10303-1030 ISO/TS 10303-1217 ISO/TS 10303-1289
+ISO/TS 10303-1032 ISO/TS 10303-1218 ISO/TS 10303-1290
+ISO/TS 10303-1033 ISO/TS 10303-1233 ISO/TS 10303-1292
+ISO/TS 10303-1034 ISO/TS 10303-1240 ISO/TS 10303-1293
+ISO/TS 10303-1036 ISO/TS 10303-1241 ISO/TS 10303-1294
+ISO/TS 10303-1038 ISO/TS 10303-1242 ISO/TS 10303-1295
+ISO/TS 10303-1040 ISO/TS 10303-1243 ISO/TS 10303-1296
+ISO/TS 10303-1041 ISO/TS 10303-1244 ISO/TS 10303-1297
+ISO/TS 10303-1042 ISO/TS 10303-1245 ISO/TS 10303-1298
+ISO/TS 10303-1043 ISO/TS 10303-1246 ISO/TS 10303-1300
+ISO/TS 10303-1044 ISO/TS 10303-1248 ISO/TS 10303-1301
+ISO/TS 10303-1046 ISO/TS 10303-1249 ISO/TS 10303-1304
+ISO/TS 10303-1047 ISO/TS 10303-1250 ISO/TS 10303-1306
+ISO/TS 10303-1049 ISO/TS 10303-1251 ISO/TS 10303-1307
+ISO/TS 10303-1054 ISO/TS 10303-1252 ISO/TS 10303-1340
+ISO/TS 10303-1055 ISO/TS 10303-1253 ISO/TS 10303-1248
+ISO/TS 10303-1056 ISO/TS 10303-1254 ISO/TS 10303-1357
+ISO/TS 10303-1057 ISO/TS 10303-1255 ISO/TS 10303-1358
+ISO/TS 10303-1058 ISO/TS 10303-1256 ISO/TS 10303-1364
+ISO/TS 10303-1059 ISO/TS 10303-1257 ISO/TS 10303-1365
+ISO/TS 10303-1060 ISO/TS 10303-1258
+ISO/TS 10303-1061 ISO/TS 10303-1259
+ISO/TS 10303-1062 ISO/TS 10303-1260
+ISO/TS 10303-1064 ISO/TS 10303-1261
+ISO/TS 10303-1065 ISO/TS 10303-1262
+ISO/TS 10303-1070 ISO/TS 10303-1263
+ISO/TS 10303-1105 ISO/TS 10303-1265
+2.6.18 AP240
+Numerical Control Process Plans for Machined Parts (ISO 10303-240:2005)
+(AP213 has been inactive since the 1996/1997 timeframe (after completing its DIS Ballot). It has become
+somewhat “out of date” as new related STEP Application Protocols have evolved. The scope given
+below represents the original AP213 Scope. During the First Quarter of 2002, AP213 will be reinitiated
+as a NWI as part of SCRA’s execution of the TACOM N-STEP Project. Proposed changes to the
+scope/requirements for the “new” AP240 are given at the end of this section. For more detail/discussion,
+see Documents 14, 15, and 16 in Appendix A.)
+This part of ISO 10303 specifies information requirements for the exchange, archival and sharing of
+computer-interpretable numerical control (NC) process plan information and associated product definition
+data.
+82
+
+===== [原文第 89 页] =====
+
+2.6.18.1.1 Scope
+The following are within the scope of this part of ISO 10303:
+• Information from the planning activity that is contained in the NC process plans for machined
+parts;
+• Work instructions for the tasks required to manufacture a part, using numerical control, which
+include:
+• references to the resource required to perform the work;
+• the sequences of the work instructions;
+• relationships of the work to the part geometry;
+• references to standards and specifications declared in the process plan;
+• information required to support NC programming of processes specified in the process plan (This
+includes product definition, administrative data, machine, tooling, and material requirements);
+• Information required to support in-process inspection specified in the process plan (In-process
+inspection includes such tasks as using gage blocks or performing a probing operation to verify
+the dimensional constraints placed upon the part);
+• shop floor information specified in the process plan (Shop floor information containing such
+items as part routing, machine setup, and part loading instructions).
+2.6.18.1.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• NC process information derived from, or required for, manufacturing preplanning activities (This
+includes information from activities such as factory capacity planning , scheduling, producibility
+analysis, and statistical process control);
+• production control and scheduling analysis;
+• production planning functions;
+• actual execution of the process plan;
+• continuous processes (Continuous process is the control of a process that requires feedback to
+determine new parameters such as those used in the manufacture of chemical and plating
+products);
+• make or buy analysis activities;
+• costing data;
+• NC program, source programs, and specific machine tool controller codes;
+• form features;
+• drawing and production illustration contents;
+• the process planning activity itself;
+• inspection processes that require an inspection plan (Inspection processes refer to inspection that
+occurs outside the context of the NC machining process, such as removing the part and
+remounting it on a Coordinate Measuring Machine (CMM)).
+2.6.18.2 Conformance Classes
+AP240 has 6 Conformance Classes
+The conformance classes are characterized as follows:
+cc 1: NC process plan information without shape;
+cc 2: cc 1 and shapes represented by non topological surface and wireframe models;
+83
+
+===== [原文第 90 页] =====
+
+cc 3: cc 1 and shapes represented by wireframe models with topology;
+cc 4: cc 1 and shapes represented by manifold surface models with topology;
+cc 5: cc 1 and shapes represented by faceted b-rep;
+cc 6: cc 1 and shapes represented by advanced b-rep.
+cc 1 is a prerequisite for cc 2 through 6. If an implementation conforms to any of cc 2 through 6, then it
+shall also conform to cc 1.
+2.7 SCOPES of AP’s that are "Soon To Be" International Standards:
+2.7.1 AP219
+Manage dimensional inspection of solid parts or assemblies (ISO/DIS 10303-219)
+This part of ISO 10303 specifies the use of the integrated resources necessary for the scope and
+information requirements for analyzing the data and reporting the results of dimensional inspections of
+solid parts or assemblies. Dimensional inspection can occur at any stage of the life cycle of a product
+where checking for conformance with a design specification is required.
+NOTE The application activity model, in Annex F, provides a graphical representation of the processes and information flows
+which are the basis for the definition of the scope of this part of ISO 10303.
+2.7.1.1.1 Scope
+The following are within the scope of this part of ISO 10303:
+• data for administering, planning;
+• data for executing dimensional inspection;
+• data for archiving the results of a dimensional inspection;
+• interface for capturing technical data out of the upstream application protocols;
+• machining feature classification structure;
+• geometric and dimensional tolerances of the parts being manufactured;
+• references to standards and specifications declared in the dimensional inspection.
+2.7.1.1.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• dimensional inspection of liquid surfaces,
+• materials properties of parts,
+• manufacturing activities;
+• mathematical algorithms to perform the dimensional inspection analysis;
+• developing or modifying manufacturing process information;
+• generating geometry (creating the CAD model);
+• generating tolerance requirements;
+• inspection of material properties.
+84
+
+===== [原文第 91 页] =====
+
+2.7.1.2 Conformance Classes
+This part of ISO 10303 provides for only one option that may be supported by an implementation. This
+option shall all be supported by a single class of conformance which consist of all the units of
+functionality for this part of ISO 10303.
+This conformance class is characterized as follows: dimensional inspection and shape represented by
+advanced b-rep.
+2.7.2 AP221
+Functional data and their schematic representation for process plants (ISO/CD 10303-221)
+This part of ISO 10303 specifies the use of the integrated resources necessary for the scope and
+information requirements for functional data about a physical object within a process plant
+2.7.2.1.1 Scope
+The following are within the scope of this part of ISO 10303:
+• functional data about a physical object within a process plant;
+Functional data consists of:
+o the identification of a physical object;
+o the decomposition of a physical object into sub-assemblies or sub-systems;
+o connections between physical objects;
+o the classifications of a physical object;
+o the properties of a physical object.
+A physical object within a process plant is one of the following:
+• a system;
+• an individual item of equipment;
+• a component of a system or of an item of equipment;
+• a batch of process or utility material; or
+• a stream of process or utility material.
+EXAMPLE 1 Crude oil is a process material.
+EXAMPLE 2 Cooling water is a utility material.
+A system within a process plant is one of the following:
+• a system that handle process materials and utility materials;
+• an auxiliary system for an equipment item;
+• a process control and monitoring system;
+• a safety, health and environmental control and monitoring system; or
+• an electrical power generation, transmission and distribution systems with a process
+plant.
+EXAMPLE 3 A lubricating oil system is an auxiliary system for an equipment item.
+EXAMPLE 4 Equipment items and components within scope include:
+• process equipment, such as vessels, columns, reactors, pumps, compressors, heat
+exchangers, boilers, furnaces, storage tanks, and their auxiliary systems;
+• instrumentation items, such as control and safety/relief valves, gauges, and
+thermocouples;
+• piping and pipe fittings;
+85
+
+===== [原文第 92 页] =====
+
+• safety health and environmental system hardware, such as intrusion alarms, site access
+controls, weigh bridges, fire alarms, building automation systems, HVAC, smoke
+detectors, and sniffers.
+• specification of an activity carried out by or on a system within a process plant;
+The specification of an activity consists of:
+• the identification an activity;
+• the decomposition an activity into sub-activities;
+• the connection between activities, where connecction means that information or material
+flows from one activity to another;
+• the classifications of an activity;
+• the properties of an activity;
+• the involvement of systems, equipment items and components, batches and streams of
+material, people, and organisations in an activity.
+The activities within scope are:
+• the transformation of a batch or stream of material;
+• the transportation of a batch of material;
+• the change of properties of a batch or stream of material;
+• the change of properties, composition relationships, or connection relationships for a
+system or equipment item;
+• the storage of a batch of material.
+EXAMPLE 5 A chemical reaction is a transformation.
+EXAMPLE 6 A flow through a pipe or wire, or via a conveyor belt, is a transportation.
+EXAMPLE 7 The heating of a fluid is a change of property.
+EXAMPLE 8 The holding of a batch of liquid in a tank is a storage activity.
+• a schematic diagram, and the links between symbols on a schematic diagram and records of the
+physical objects or activities that that stand for;
+The link between a symbol on a schematic and a physical object or activity makes the schematic
+'intelligent'. An application can use this link to support access to data about the physical object or
+activity by clicking on the symbol.
+The schematic diagrams within scope are:
+o process flow diagram;
+o piping and instrumentation diagram;
+o logic diagram;
+o instrument loop diagram.
+• a represention of a reference data library of classes;
+Classes represented by this part of ISO 10303 can specify the nature of the following:
+o an individual physical object;
+o an indvidual activity;
+o an individual document, organisation or person;
+o a composition or connection relationship between physical objects or activities;
+o a property of a physical object or activity;
+o the involvement of a physical object, document, organisation or person in an activity.
+• a reference to a class within a reference data library;
+A reference can be made to a class within a reference data represented in any format, provided
+that the format gives each class within the library a unique identifier.
+86
+
+===== [原文第 93 页] =====
+
+Formats that provide such identification include those defined by this part of ISO 10303, by ISO
+15926-2, and by ISO 13584-42.
+• a person and organisation and information about a person and organisation.
+EXAMPLE 9 Information about a person or organisation includes:
+o identification;
+o employment relationships;
+o classification;
+o the involvment of a person or organisation in an activity.
+2.7.2.1.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• conceptual process design, using process simulators;
+• simulation or functional testing of systems;
+• 3D shape representation of the plant items, and their spatial configuration in a 3D model;
+This is in the scope of ISO 10303-227.
+• detailed building automation installation information;
+This is in the scope of ISO 10303-212 and ISO 10303-225.
+• detailed physical design of process controls and monitoring systems and of electrotechnical
+systems;
+This is in the scope of ISO 10303-212. However, the conceptual functional and physical design of process
+controls and monitoring systems and of electrotechnical systems is also in the scope of this part of ISO
+10303.
+• information about the plant infrastructure, where infrastructure includes items such as buildings,
+steel structures, concrete structures, roads, platforms, and ladders;
+• management and cost information related to procurement and construction;
+• measurements of actual stream properties such as flow rate, pressure, temperature, and
+composition, and measurements of actual equipment properties such as vibration levels;
+• information related to plant operations and maintenance;
+• content of a reference data library of classes.
+Reference data library content relevant to process plants is within the scope of ISO 15926-4.
+2.7.2.1.3 Modules
+AP221, like AP203 2nd edition and AP239 contains several modules. To get a complete list of all the
+modules, review the modules listed in the table below.
+Table 10 — AP221 Modules
+Application module Application module Application module
+ISO/TS 10303-421:2005 ISO/TS 10303-1213:2005 ISO/TS 10303-1203:2005
+ISO/TS 10303-1151:2005 ISO/TS 10303-1151:2005
+2.7.2.2 Conformance Classes
+This part of ISO 10303 provides for a number of options that may be supported by an implementation.
+These options have been grouped into the following conformance classes:
+• CC1: functional_data_and_their_schematic_representation_for_process_plant_cc1;
+87
+
+===== [原文第 94 页] =====
+
+• CC2: functional_data_and_their_schematic_representation_for_process_plant_cc2;
+• CC3: reference_data_library_and_their_schematic_representation_for_process_plant_cc3.
+Support for a particular conformance class requires support of all the options specified in that class.
+Conformance to a particular class requires that all ARM elements defined as part of that class be
+supported. Table 1 defines the classes to which each ARM element belongs. Table 2 defines the classes to
+which each MIM element belongs.
+Conformance class for functional_data_and_their_schematic_representation_for_process_plant_-
+cc1 (CC1)
+The conformance class,
+functional_data_and_their_schematic_representation_for_process_plant_cc1 has been declared
+against the module: Functional data and schematic representation (ISO 10303-421).
+NOTE Conformance to unctional_data_and_their_schematic_representation_for_process_plant_cc1 requires
+that all ARM and MIM elements defined in the AP module (ISO 10303-421) be supported.
+The scope of the functional_data_and_their_schematic_representation_for_process_plant_cc1
+conformance class is:
+• the classification, structure, properties and identification of products, activities, documents,
+organisations and people;
+The structure of products includes both composition and connection relationships. A composition
+relationship can be either physical or functional. Similarly a functional relationship can be either
+physical or functional. Types or classes of relationship are defined in a Reference Data Library.
+The type of a relationship indicates whether it is functional or physical.
+EXAMPLE 1 'Bolted connection' is a class of connection that is physical. The connection between pipe
+segment 'S12' and the inlet nozzle of vessel 'V4506' is a connection of this class.
+EXAMPLE 2 'Signal connection' is a class of connection that is functional. The connection between
+instrument signal line 'i1' and the flow instrument '45-FT-501' is a connection of this class.
+This capability is provided by the referenced Functional_data application module.
+• schematic diagrams that presents the classification, structure, properties and identification of
+products, activities, documents, organisations and people by the relative position of symbols;
+This capability is provided by the referenced Schematic_and_symbolization application module.
+• associations between symbols on a schematic diagram and the things that the symbols represent.
+This capability is provided by the referenced Schematic_and_symbolization application
+module.Application software can use the associations to make the schematic diagram 'intelligent'.
+This means that a user of the software can select a symbol on the diagram, and thereby obtain
+further information about the object that is represented.
+Conformance class for functional_data_and_their_schematic_representation_for_process_plant_-
+cc2 (CC2)
+The conformance class,
+functional_data_and_their_schematic_representation_for_process_plant_cc2 has been declared
+against the module: Functional data (ISO 10303-1151).
+The scope of the functional_data_and_their_schematic_representation_for_process_plant_cc2
+conformance class is:
+88
+
+===== [原文第 95 页] =====
+
+• individual product, library of classes of product, product structure and classification;
+This capability is provided by the referenced Product_structure_and_classification application
+module.
+• individual activity, library of classes of activity, activity structure and classification, involvement
+of a product, document, organization or person in an activity;
+This capability is provided by the referenced Activity_structure_and_classification application
+module.
+• properties of products and activities;
+This capability is provided by the referenced Property_and_property_assignment application
+module.
+Conformance class for reference_data_library_and_their_schematic_representation_for_process_-
+plant_cc3 (CC3)
+The conformance class, reference_data_library_and_their_schematic_representation_for_process_-
+plant_cc3 has been declared against the module: Reference data library (ISO 10303-1213).
+The scope of the reference_data_library_and_their_schematic_representation_for_process_plant_-
+cc3 conformance class is:
+• a library of classes of product and their composition, connection, and containment relationships;
+This capability is provided by the reference
+2.7.3 AP236
+Furniture product data and project data (ISO/WD 10303-236)
+The model described by this AP concerns the relationship among the manufactures, suppliers and the end-
+user (retailers, major retailers and private customers) in the scope of the furniture industry. This AP refers
+to product definition (furniture) and interior design projects (decorating projects) in order to allow the
+exchange of Product Libraries (catalogues and decorating projects) and Orders, including graphic
+information.
+2.7.4 AP238
+Application interpreted model for computerized numerical controllers (STEP-NC)
+(ISO/PWI 10303-238)
+This part of ISO 10303 specifies the use of the integrated resources necessary for the scope and
+information requirements for manufacturing using numerical controlled machining and associated
+processes, including the scope and information requirements defined by the ISO 14649 data model for
+computerized numerical controllers.
+NOTE 1 The application activity model in annex F provides a graphical representation of the processes and
+information flows that are the basis for the definition of the scope of this part of ISO 10303.
+89
+
+===== [原文第 96 页] =====
+
+2.7.4.1 Scope
+The following are within the scope of this part of ISO 10303:
+• mechanical parts for manufacturing;
+• manufacturing process descriptions, including manufacturing operations, sequences of operations,
+and associated information as defined in ISO 14649;
+• the AS-IS and TO-BE shapes of a mechanical part;
+• manufacturing features of a part;
+• manufacturing tolerance requirements of a part;
+• tool requirements for machining operations;
+• tool paths for machining operations;
+• manufacture of mechanical products using manufacturing processes defined in ISO 14649;
+• manufacturing product discipline view.
+2.7.4.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• composite material parts;
+• description of manufacturing activities not related to automatic execution by a computerized
+• numerical controller;
+NOTE 2 This includes activities such as factory capacity planning and scheduling.
+• a catalog of machines available on a factory floor;
+• a catalog of tools available in a machine tool magazine;
+• design features of a part;
+• manufacturing preplanning activities;
+• product discipline views other than manufacturing.
+2.7.4.3 Conformance Classes
+This part of ISO 10303 provides for a number of options that may be supported by an implementation.
+These options have been grouped into the following conformance classes:
+• CNC-independent tool paths (CC1);
+• Intelligent setup (CC2);
+• Conditional programming (CC3);
+• Generative programming (CC4).
+These conformance classes are defined so that each class includes all the options specified by the
+proceeding class. Support for a particular conformance class requires support of all the options specified
+in that class.
+EXAMPLE CC2 contains everything in CC1, plus additional options. CC3 contains everything in CC2, plus
+additional options. CC4 contains everything in CC3, plus all remaining options.
+Conformance to a particular class requires that all AIM elements defined as part of that class be
+supported.
+Conformance Class for CNC-independent tool paths (CC1)
+This conformance class supports the description of machining programs containing a single sequence of
+operations, each of which is described using the machine-independent path of the tool center point, using
+90
+
+===== [原文第 97 页] =====
+
+a simplified set of curves types, as well as tool requirements, management information about the program,
+and all technology-specific process parameters.
+This conformance class includes all application objects from the management, measure, operation,
+project, workpiece, process data for milling, cutting tools for milling, process data for turning, and cutting
+tools for turning UoFs.
+NOTE - Since this conformance class requires a toolpath for every operation, any specified strategy is simply for
+additional information. In the absence of any other useful information, it is recommended that the machining
+operation be specified as a Freeform_operation with no associated strategies.
+This conformance class includes the following application objects and their supertypes from the
+executable UoF:
+• Machining_tool and the supporting objects Cutting_tool, Cutting_component, Cutting_edge_-
+technological_data, and Tool_body;
+• Machining_workingstep;
+• NC_function, the subtypes Display_message, NC_legacy_function, Optional_stop, Program_-
+stop, Set_mark, Wait_for_mark, and the supporting object Channel;
+• Rapid_movement and the subtype Return_home;
+• Setup and the supporting objects Workpiece_setup and Setup_instruction;
+• Workplan.
+This conformance class includes the following application objects and their supertypes from the toolpath
+UoF:
+• Cutter_location_trajectory;
+• Feedstop;
+• Toolpath_speed.
+In addition, the following apply to use of the application objects in this conformance class:
+• the its_toolpath shall be specified for each Operation object;
+• the its_feature need not be specified for a particular Machining_workingstep object;
+• the final_features shall not be specified for any Machining_workingstep object;
+• the dataset shall contain exactly one Workplan object;
+• the basiccurve, its_toolaxis, and surface_normal for each Cutter_location_trajectory object shall
+be described using only polylines, composite or trimmed curves based upon lines or conics;
+• no geometric shape information shall be specified for Machining_workingstep its_effect,
+Manufacturing_
+• feature explicit_representation, Workpiece its_geometry or its_bounding_geometry,
+• Workpiece_setup its_restricted_area, or Workplan its_effect.
+Conformance Class for intelligent setup (CC2)
+This conformance class extends the previous conformance class to support the description of machining
+programs with the full range of toolpath specifications as well as full shape information for the
+workpiece, rawpiece and restricted areas on the setup.
+This conformance class includes everything specified by CC1, plus all remaining application objects from
+the toolpath UoF and the Parallel application object from the executable UOF.
+In addition, the following apply to use of the application objects in this conformance class:
+• the dataset may contain multiple, nested Workplan objects;
+91
+
+===== [原文第 98 页] =====
+
+• the basiccurve, its_toolaxis, and surface_normal for each Cutter_location_trajectory object may
+be described by any bounded_curve type;
+• geometric shape information may be specified for Machining_workingstep its_effect, Workpiece
+its_geometry or its_bounding_geometry, Workpiece_setup its_restricted_area, or Workplan
+its_effect.
+Conformance Class for conditional programming (CC3)
+This conformance class extends the previous conformance class to support the description of machining
+programs using the full range of executable constructs and manufacturing process features defined by
+implicit parameters.
+This conformance class includes everything specified by CC2, plus all application objects from the
+manufacturing feature and manufacturing feature for turning UOFs and all remaining application objects
+from the executable UoF.
+In addition, the following apply to use of the application objects in this conformance class:
+• the its_toolpath need not be specified for a particular Operation object;
+• the its_feature shall be specified for all Machining_workingstep objects.
+Conformance Class for generative programming (CC4)
+This conformance class extends the previous conformance class to support the description of geometric
+dimension and tolerance information sufficient to compute optimal speeds and feeds, manufacturing
+features appearing on the final product shape, and features with linkage to explicit geometry.
+This conformance class includes everything specified by CC3, plus all application objects from the
+geometric dimensioning and tolerancing UOF and all remaining application objects from other UoFs.
+In addition, the following apply to use of the application objects in this conformance class:
+• the final_features may be specified for any Machining_workingstep object;
+• the explicit_representation may be specified for any Manufacturing_feature object.
+2.8 SCOPES of AP’s that are “In Process”
+2.8.1 AP223
+Exchange of design and manufacturing product information for cast parts (ISO/PWI
+10303-223)
+This part of ISO 10303 specifies the use of the integrated resources necessary for the scope and
+information requirements for exchange, archiving and sharing of design and manufacturing product
+information for cast parts.
+NOTE 1 The application activity model, in Annex F, provides a graphical representation of the processes and information flows
+which are the basis for the definition of the scope of this part of ISO 10303.
+92
+
+===== [原文第 99 页] =====
+
+2.8.1.1 Scope
+The following are within the scope of this part of ISO 10303:
+• the manufacturing of a cast part made by sand, die, and investment casting processes;
+• parts that are to be manufactured by casting processes;
+• design data for cast parts, including geometry, materials, tolerances, required physical and
+mechanical properties, required tests;
+• casting features for defining shapes necessary for casting processes;
+NOTE 2 The casting feature set is defined in this part of ISO 10303.
+• manufacturing features for defining shapes necessary for machining processes;
+• manufacturing features for defining shapes necessary for casting process;
+• explicit representation of the 3D shape of casting features through bounded geometry
+representations;
+• geometric and dimensional tolerances of the parts being manufactured;
+• materials, and properties of the parts being manufactured.
+• characterization of products used to make cast parts, including molds, dies, equipment, materials,
+and consumable items;
+• customer order administrative data to track receipt of an order for a cast part to the shop floor, but
+not including tracking of the order on the shop floor;
+• approval data to authorize the manufacture of a cast part;
+• requisition administrative data to identify requirements and track the status of materials and
+equipment needed to manufacture a cast part;
+• work order data to track and identify the status of a cast part;
+• tracking the state of raw stock for documenting the manufacturing history of a cast part;
+• tracking a design exception notice of a cast part.
+NOTE 3 The design exception notice relates to discrepancies in the features used to describe a cast part's shape.
+• process plans for parts that are made by sand, die, and investment casting processes;
+• process data for part routing which includes manufacturing process and setup sequencing;
+• process data for operation.
+• work instructions for the tasks required to manufacture a cast part, using which include:
+o references to the resources required to perform the work;
+o the sequences of the work instructions;
+o relationships of the work to the part geometry.
+• specifications for patterns and die assemblies;
+• input to and output from casting process simulation software;
+• data exchange between customer and foundry, within the foundry, and between foundry and
+supplier;
+• use of data for foundry automation and shop floor control;
+• use of data for archiving of design and manufacturing data for cast parts.
+NOTE 4 Data supported by this AP may need to be archived to meet legal and regulatory requirements, and to meet
+quality objectives.
+2.8.1.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• centrifugal cast parts;
+• data describing rules, guidelines and expert knowledge used to design and manufacture cast parts;
+93
+
+===== [原文第 100 页] =====
+
+• data describing why a particular design or manufacturing decision was made;
+• forging data;
+• pit molding;
+• shop floor scheduling data;
+• process plans for making patterns, dies, and other tooling;
+• algorithms used to obtain simulation results.
+2.8.1.3 Conformance Classes
+The conformace classes are specified using combinations of UoFs as given in table 1. Conformace class
+1 is required as a minimum conformace, classes 2 thru 8 conform to class 1 as well as their own
+conformace. This part of ISO 10303 uses three AICs. These AIC define boundary representation
+geometry, machining features, and geometric tolerances which are used by all conformace classes.
+Conformance to a particular class requires that all AIM elements defined as part of that class be
+supported. Table 2 defines the classes to which each AIM element belongs.
+The conformance classes are characterized as follows:
+• Class 1: Minimum for all conformance classes;
+• Class 2: Customer to metal caster;
+• Class 3: Metal caster to inspection;
+• Class 4: Metal caster to simulation;
+• Class 5: Metal caster to tooling shop;
+• Class 6: Metal caster to other operations;
+• Class 7: Customer to simulation;
+• lass 8: Casting process planning.
+2.8.2 AP229
+Design and manufacturing product information for forged parts (ISO/NWI 10303-229)
+This AP will address the exchange, archival storage and sharing of design and manufacturing product
+information for forged parts. The forging process involves transforming the primary stock into a finished
+part with possibly a number of intermediate stages. Distinct products which make up stages in this
+sequence, and which are defined in this AP, include: primary stock, preform, near-net shape part after
+forging and net shape or finished part after finishing operation. Included are the characteristics of any of
+the above listed parts such as geometry, tolerances, surface finish, functional requirements, e.g.,
+maximum design stress, material, and inspection and testing results. The characteristics of the forging
+process are also included, such as forging method, forging steps and lubrication. Also included within the
+scope of this AP is the tooling and equipment specification.
+The following are outside the scope of this AP:
+• process selection for near net shape manufacturing,
+• product design modification for forging,
+• management decisions used to forge a part,
+• processing of the primary stock,
+• forging die making,
+• process control method,
+94
+
+===== [原文第 101 页] =====
+
+• forging process simulation methods,
+• finishing techniques and equipment,
+• inspection techniques and equipment.
+2.8.3 AP233
+Systems engineering data representation (ISO/WD 10303-233)
+STEP AP233 (Systems engineering data representation) describes the key systems engineering product
+data information that must be exchanged between dissimilar requirements tools and product model
+definition systems. Industries that can benefit from using AP233 are Automotive, Aerospace,
+Shipbuilding, Process Planning (e.g., Petroleum), Electronics, and others with complex products and
+processes.
+2.8.3.1 Scope
+The following are within the scope of this part of ISO 10303:
+• project management (management resources, organization structure, project breakdown,
+schedule, work structure)
+• system requirements (text and function based requirements)
+• system behavior (function based behavior with place holder for state based behavior)
+• system structure (breakdown, interface, analytical mode, rules, model parameter)
+• system risk
+2.8.3.2 Outside scope
+AP233 is still under construction and the out of scope statement has not yet been developed.
+2.8.3.3 Modules
+The System Engineering Project is following a modularized approach to develop standardized data
+models for systems engineering information. By breaking down systems engineering into well-defined
+sub-domains that map to existing commercial software tools and products, the project plans to package its
+accomplishments as a series of phased deliveries through 2007.
+The following modular capabilities are planned and under development in the project:
+• Text-based Requirements [TBR ] - a data model that describes requirements as text strings with
+traceability, allocation, weighting, and risk identified with each requirement
+• Property-based Requirements [PBR] - a data model that describes requirements as structured
+and quantified formalisms (including tables, spreadsheets, graphs, charts, pictures and equations)
+that may be derived from text-based requirements
+95
+
+===== [原文第 102 页] =====
+
+• Structural Models - a data model that:
+• Describes how a system is built
+• Defines the static relationships among the subsystems, components, or parts that actually
+constitute the system
+• Describes what is designed, built and maintained
+• Contains specifications for design, manufacture, and maintenance, and information about
+actual manufactured parts and their verification and maintenance
+• Behavioral Models - a data model that describes how a system performs; includes functions,
+inputs, outputs and control operators which define the ordering of functions; the model describes
+Functional Flow Block Diagrams, Finite State Machines, Causal Chain, Data Flow Diagrams, and
+Sequence Diagrams
+• Data Presentation - a consistent set of presentation mechanisms and advanced schematics
+product model definition designed to present the computer sensible model data (defined in
+representation model space) onto a human understandable schematic diagram (presentation
+space), conforming to conventional and/or future draughting standards
+• Risk Analysis - a data model that identifies risk(s), describes their status, specifies relationships,
+likelihood, consequence, impact approach strategy, and contingencies
+• Cost Models - a data model that describes direct, indirect, fixed, variable, material,
+administrative, finance, and contingency costs, and provides linkage to system product
+structure(s)
+• Scheduling - a data model that identifies activities, dependencies, durations, and milestones
+associated with products described in the WBS, and includes Workflow Diagrams, Network
+Schedules, Gantt Charts, and Resource Leveling
+2.8.3.4 Conformance Classes
+This part of ISO 10303 provides for only one option that may be supported by an
+implementation:
+• CC1: System engineering and design.
+This option shall be supported by a single class of conformance that consists of all the ARM
+elements defined in the AP module (ISO 10303-433).
+Conformance to a particular class requires that all ARM elements defined as part of that class be
+supported. Table 1 defines the classes to which each ARM element belongs. Table 2 defines the
+classes to which each MIM element belongs.
+Conformance class for System engineering and design (CC1)
+The conformance class, System engineering and design has been declared against the module:
+AP233 system engineering and design (ISO 10303-433).
+96
+
+===== [原文第 103 页] =====
+
+NOTE - Conformance to System engineering and design requires that all ARM and MIM elements defined in the
+AP module (ISO 10303-433) be supported.
+The scope of the System engineering and design conformance class is:
+• project management (management resources, organization structure, project breakdown,
+schedule, work structure)
+• system requirements (text and function based requirements)
+• system behavior (function based behavior with place holder for state based behavior)
+• system structure (breakdown, interface, analytical mode, rules, model parameter)
+• system risk
+2.8.4 AP235
+Engineering properties for product design and validation (ISO/WD 10303-235)
+Abstract
+This Part of ISO 10303 specifies the information objects and information structure to represent data for
+engineering properties of products. The nature of engineering properties depends on the methods of
+measurement and the magnitude of the value obtained depends on the conditions used during the
+measurement. This application protocol provide the means to describe the processes and the conditions
+involved in deriving engineering properties used for design, together with the administrative and
+supporting information that ensures that those processes were valid. The specification can be used for
+any engineering property measured by any method and is not limited to so-called material properties. The
+names and details of such methods and their properties are not included in this standard but are assumed
+to be defined in a computer-processable dictionary to which this standard can make reference.
+Scope
+The following are within the scope of this part of ISO 10303:
+• descriptions and definitions of the manufactured product, the sample of the product and the
+testable version of the sample;
+• description of the composition and substance of the product;
+• description of the processes used in the measurement;
+• descriptions of the data values produced by the measurement, with the specification of the
+conditions in which the data is valid;
+• references to standards and other documents wherein sampling, measurement and other details of
+testing and measurement processes may be specified or described;
+• descriptions and qualifications of the personnel and or organisations responsible for the
+measurement;
+• specification of the requirements, conditions and tolerances to be satisfied in the measurement
+and a description of the outcome;
+• descriptions of the locations of the measurement process and the effectivity of the results.
+• descriptions of the approval that establishes the validity of the measurements and the use of the
+properties for product design and design validation.
+The following are outside the scope of this part of ISO 10303:
+• data describing rules, guidelines and expert knowledge in the testing of products;
+• names of properties and test methods;
+97
+
+===== [原文第 104 页] =====
+
+• data describing why a decision was made to use a particular process;
+• scheduling data for measurement processes;
+• algorithms used for data evaluation and data processing.
+NOTE The names and definitions of properties and test methods are assumed to be provided in computer
+processable dictionaries, conforming to ISO 13584 Parts Libraries, or reference data libraries conforming to ISO
+15926.
+Conformance classes
+Not determined yet. Will be specified in the DIS.
+Modules used
+The AP does not use modules.
+UoFs
+The UoFs and some indication of their contents are shown in the table below.
+activity – activities planned and realised, activity administration – date, time, event, event
+relationships, resources relationship, contract, project, specification
+approval - approval, certificate, security condition – condition, condition assignment,
+classification condition relationship
+document management - document, document effectivity – effectivity, effectivity
+relationship, digital record, file, file location, relationship, dated, lot, serial, time-interval
+hardcopy effectivity
+engineering property – engineering property, geometry – axis placement, cartesian point,
+property representation, property value, property curve, Cartesian transformation, shape, shape
+environment dimension, shape element
+geometric tolerance – angularity, coaxiality, location – address, global location,
+concentricity, flatness parallelism, straightness, organization location product location
+symmetry
+measure – numerical measure, unit, unit person organization – person, organisation,
+conversion, maths value, maths function, qualification, address
+qualifiers, uncertainties
+product – product type and individual, planned quality assurance – class defined by
+and realised, product relationship evaluated condition, class defined by
+requirement
+requirement – required resource, resource state – derived state, process state, property
+assignment, resource relationship, requirement state, state type, state type relationship
+source
+substance – chemical element, element amount, tolerance datum – target area, circle, point,
+composition, structure, structure element, rectangle, straight line
+structure element relationship
+2.9 STEP Application Suites
+This section provides some descriptions of "suites" of STEP Application Protocols as they apply to
+general application domains. In contrast to the way in which AP214 (ISO 10303-214:2001) - "Core Data
+for Automotive Mechanical Design Processes" addresses the Automotive domain in a single Application
+Protocol, the following "suites" use a series of Application Protocols, Integrated Resources, and
+Application Integrated Resoures to address the application domain. Here, we briefly identify the
+98
+
+===== [原文第 105 页] =====
+
+Manufacturing Suite, the Shipbuilding Suite, the Electromechanical Suite, the Process Plant Suite, the
+System Engineering Suite, the Engineering Analysis Core Model, Product Life Cycle Support, and
+funSTEP and indicate some of the pilot/prototype/prove-out activities in these application domains.
+Some additional references are cited for further information.
+2.9.1 Manufacturing Suite
+STEP in, STEP out, STEP throughout With Machining features
+AP harmonization
+An integral part of the development of APs for manufacturing is to harmonize elements of requirements
+that are common across these different manufacturing domains. AP219, AP223, AP224, AP238, and
+AP240 define different data representations for the different manufacturing life cycles of data. However
+these APs all have data within their scope and context that is common with the other APs, for example:
+dimensional and geometric tolerances, boundary representation geometry, properties, raw material data,
+and machining features. The intention of the standards organization is that vendors will supply software
+products which will exchange and interpret product data according to the specification prescribed in an
+application protocol. A primary criterion will be a product’s adherence to one or more STEP APs.
+Therefore harmonization of “like” concepts such as machining features is extremely important and will
+more completely ensure data integrity of the product data of the design throughout the manufacturing
+domains. Figure 3 and Figure 7 reflect the need for design to manufacturing domain interaction and
+correspondence.
+(Note: AP229, Design and manufacturing product information for forged parts, is currently a STEP New
+Work Item in the early stages of development and will be added to the STEP Manufacturing Suite (SMS)
+in the near future.)
+Features as key elements
+Manufacturing processes are placing new demands for more intelligent product data. Applications are
+now capable of handling a more semantically rich data set for the product data and require more than just
+geometric definitions. To meet these requirements features are being used to define more semantically
+endowed information about the part product information. To understand the use of features for
+manufacturing a few terms are defined:
+Features: The geometric elements and orientation that define surface information and volumes without
+any semantics.
+Semantics: the meaning or implication associated with the manufacturing process for the removal of a
+volume of material.
+Machining feature: is the combination of a feature and semantics. Therefore it is the geometric
+information about a well defined shape, and the manufacturing semantics that aid in associating
+manufacturing volume removal process.
+Manufacturing feature: is the combination of a feature and the implication that material volume has
+been removed creating a feature. This is the case for the “casting feature”.
+99
+
+===== [原文第 106 页] =====
+
+Figure 3 — APs using Machining features
+Feature design structure
+A consistent approach was used to develop the structure of a feature. Features are primarily defined as
+the combination of a profile shape and a path shape.
+Feature profile shapes
+Feature profile shapes are two dimensional implicit or explicit shape definitions with attributes such as
+length, width, height, corner radius, radius, and diameter are combined to define a two dimensional shape.
+For example a V profile is defined implicitly as the length of two lines, an angle between the lines, and a
+corner radius as depicted in Figure 4.
+In order to create a wide range of features, several profiles have been defined in two different categories,
+open profiles are those that have an open end, and closed profiles are those that are defined as an enclosed
+area.
+In cases where features are created and the shape profile can not be defined in clear-cut distinct shapes,
+general shape profiles are explicitly defined with two-dimensional geometry, such as curves or splines.
+100
+
+===== [原文第 107 页] =====
+
+Feature path shapes
+Feature paths are similar to profiles; they are implicit shape definitions or three dimensional explicit
+shape definitions that define a path in which the entire feature profile is defined.
+For example an outer diameter to shoulder feature is defined as a V profile defined along a complete
+circular path, see Figure 4.
+Example of
+Outer diameter to shoulder
+»
+V profile
+»
+Complete circular path
+Figure 4 — Example of complete circular path with V profile
+In cases where features are created and the shape path can not be defined in clear-cut distinct shapes,
+general shape paths are explicitly defined with three-dimensional geometry, such as curves or splines.
+Feature specific definition elements
+Besides path and profiles, features contain additional structural elements to further define their semantics.
+Each feature has an orientation attribute to define location and direction for placement of the feature on
+the part. Features may also have a taper element to define a tapered feature such as a tapered hole, draft,
+pocket, or boss. In addition, certain features have implicit or explicit shape definitions to define feature
+end conditions. Slot feature has slot end type definitions, pocket features have bottom type definitions,
+the boss feature has a top definition, and a hole has a bottom definition. Figure 5 shows examples for the
+bottom of a hole feature, the shape is either flat, spherical, conical, or there is no hole bottom; thus the
+hole goes all the way through the part.
+101
+
+===== [原文第 108 页] =====
+
+Figure 5 — Hole bottom types
+Machining features
+The machining feature design structure is used to create a suite of features that can be machined by
+machine operations. By combining paths, profiles, tapers, and end conditions a large variety of
+machining features is defined. A ‘step feature’ is created by combining a linear path, and a linear profile,
+a ‘slot feature’ can be created by using any type of path element, any type of open profile definition, and
+two slot end shape definitions. A ‘hole feature’ can be created by a linear path element, complete circular
+profile element, a hole bottom definition, and optionally a taper definition. A ‘counterbore hole’ is the
+combination of two holes, one larger than the other. For cases where shapes can not be well defined with
+implicit feature definitions protrusion and general geometric shape entity have been created. These
+features are defined by any irregular shape definition.
+102
+
+===== [原文第 109 页] =====
+
+[Thread_E1] 2 times
+Thread
+[ P H la e n a a d r _ _ E fa 1 c ] e Planar face Planar_face
+[Slot_E1]
+（Finish)
+Planar_face
+(Rough)
+Planar_face
+(Rough)
+Clamping [Thread_D1] Planar_face
+Direction 2 times
+[Head_D1] Planar_face
+Planar_face [Slot_D1] [Hole_D1] 2
+Slot times
+（ )
+Clamping
+Direction
+Compound feature
+Countersunk hol Rectangular bo Rectangular_open_pock
+General_outside_profi Countersunk_hole
+Thread
+Step
+Planar_face
+Slot Countersunk hole
+Groov
+Countersunk_hole
+Slot Countersunk_hole
+Planar_face Countersunk_h
+Clamping
+Direction
+Countersunk_hole
+General_outside_profile
+Compound_feature Slot General cutout
+[Round_hole +
+Counterbore_hole]
+Figure 6 — Machining feature example
+There are some features that are not defined geometrically but need to be defined as machining features;
+these are features like Thread, Marking, Knurl, and Gear. A design engineer will typically define where
+on the part these features occur, and constructs a note to indicate where to find the specifications to make
+any one of these four features, such as an ISO or ANSI specification. These four machining features are
+defined in the same manor, i.e., the location on the part and an identifiable shape are defined for the
+feature along with an attribute to reference an external document that specifies the specific attributes for
+creating one of these four machining features.
+Additional feature characteristics
+The requirements for machining features also include the capability to define feature combinations. This
+is achieved through the compound feature and replicate feature. The compound feature enables the
+creation of a feature that is a combination of features. For example, a compound feature could be a hole
+feature inside another hole feature as shown in Figure 6. Or another possibility of a compound feature is
+a recess feature in the bottom of a pocket feature. The replicate feature allows for replication of any
+feature in a circular pattern, rectangular pattern, or a general pattern. With the replicate feature only one
+base feature needs to be defined along with the number of replications of the base feature. This is
+convenient, for example, when replicating a pattern of holes on a part.
+103
+
+===== [原文第 110 页] =====
+
+Relating critical data to machining features
+Besides representing the semantics of shape, machining features are extremely useful in relating
+manufacturing information to the semantic shape. When a part is designed, there is valuable design
+information that is directly related to the specific features on the part. Much of this design information is
+provided to control the form, fit and function of the part during the manufacturing process. Geometric
+dimensioning and tolerancing is the means used by this suite of APs to relate the information about the
+precision of the manufactured part. In addition, certain property specifications and conditions may be a
+part of the design information supplied to the manufacturing domain. Examples are a cylindricity
+tolerance applied to a hole feature, or a hardness property applied to a planar face feature. Exchanging
+this information to manufacturing processes gives a more complete and precise definition of the feature
+with its associated tolerances and properties.
+Dimensional tolerances
+When the designer defines a feature on a part, tolerance information is added to indicate the required
+precision to manufacture the part. This precision is established by defining size and location dimensional
+tolerances. For example a 2” diameter hole may have a diameter dimensional tolerance of a plus or minus
+tolerance of .005”. This type of tolerance can be applied to the implicit parameters of a hole feature. One
+of the attributes of the hole feature is diameter, the size tolerance can be applied directly to that attribute.
+Or the diameter dimensional tolerance could be applied to the geometric shape that defines the hole, or
+the tolerance could be applied to both. Likewise a location tolerance may be used to locate the hole
+feature with respect to another hole feature on the part. This tolerance could be related to the two hole
+features, or to the explicit geometry of the hole features.
+Geometric tolerances
+AP224 was the first ISO 10303 AP to define exchange data to support the ISO 1101 and ANSI Y14.5M
+geometric tolerances which includes: Angularity tolerance, Circular_runout_tolerance, Circularity
+tolerance, Concentricity tolerance, Cylindricity tolerance, Flatness tolerance, Linear profile tolerance,
+Parallelism tolerance, Perpendicularity tolerance, Position tolerance, Straightness tolerance, Surface -
+profile tolerance, Symmetry tolerance, and Total runout tolerance.
+Like dimensional tolerances, geometric tolerances may be used with respect to the features on the part, or
+the geometric shapes that define the features. For example a hole feature may have a dimensional
+tolerance defining the diameter and depth of the hole, and may also have a concentricity tolerance with
+respect to some datum defining the geometric tolerance.
+Properties
+Properties may be something that is defined for use on the entire part, or they may only apply to a portion
+of the part. Besides tolerances there may also be a useful advantage to associate properties to a feature
+during manufacturing. A part may have several types of properties; some of which may include material,
+process, or surface properties. For example, a planar face feature may need to have a heat treat process
+applied to it, or a pocket feature may require a protective finish treatment. By attaching these properties
+directly to the feature, we can use the semantics of the feature to precisely define where these properties
+are applied.
+In summary, the feature semantics not only give us a more robust user understandable definition for shape
+on a part, but it also allows for relating the feature definition to critical data such as tolerances and
+104
+
+===== [原文第 111 页] =====
+
+properties. This gives the design domain the capability of exchanging a nearly complete packet of digital
+information about the part to the manufacturing domain. The old cliché of – “engineering throwing the
+design over the wall to manufacturing” is basically gone. All domains are now using the same digital
+information for the part.
+Manufacturing applications using machining features
+To this point this section of the document has explained manufacturing features, their semantics,
+definition elements, and relating critical data. However there are several APs using manufacturing
+features to support product data for different life cycle information pertaining to part manufacturing.
+Now the usage of machining features in ISO 10303 standards for manufacturing will be discussed.
+STEP In, STEP Out,
+STEP Throughout
+ISO-13399 Input from
+Cutting tools Micro PP Finis hed
+Part
+CMM Inspection
+ISO-13584 Macro Micro AP240
+fasteners Process Process AP219
+Planning Planning NC programming
+STEP
+Function Product Data AP240 AP240 AP238
+Generation
+and
+AP224 AP238
+AP202 & AP203
+Standards AP223
+AP203
+Shop
+Floor
+(DESIGN) (FACTORY) (FACTORY) (FACTORY)
+Figure 7 — A STEP Manufacturing Suite
+Design to Process Planning
+As previously mentioned AP224 was the first AP to define and use machining features within ISO 10303
+to be published as an ISO Standard. The purpose of AP224 is to bridge the gap between design and
+manufacturing by providing machine part information that ensures the design information is 100-percent
+complete, accurate, computer-interpretable and reusable. Many computer-aided process planning (CAPP)
+systems on the market enable automated process planning from product data in a digital format. The
+AP224 standard provides the mechanism to define the digital data that contains the information necessary
+to manufacture a required part.
+105
+
+===== [原文第 112 页] =====
+
+Drawing notes
+•
+Material property
+•
+Surface finish
+•
+Process property
+•
+Hardness
+Materials
+Tolerances
+Part information
+Dimensions
+Features Security
+•
+Major component for AP
+Approvals
+Figure 8 — AP224
+AP224 defines the exchange of information from design to manufacturing; an example of a typical AP224
+exchange is shown graphically in Figure 8 – AP224, using a typical part drawing as a reference. The AP
+defines the explicit feature with geometry using boundary representation (B-rep), and implicit feature
+with the machining feature definitions. AP224 defines the dimensional and geometric tolerances that can
+reference either the B-rep geometry, or the implicit feature definition. AP224 also defines part, process,
+material, and surface properties that can reference B-rep geometry or the implicit feature definition. Also
+defined in this AP is the implicit or explicit base shape of the part, in other words, the starting raw stock
+definition from which to manufacture the part. The explicit shape may be considered as a cast or forged
+shape, the implicit shape is defined as a piece of bar stock. The raw stock definitions also reference the
+machining features, that define the material removal.
+A manufactured assembly was added in the second edition of this AP, and machining features play an
+important role as several parts in the assembly have features in common. For example there may be two
+parts that require several holes to be machined through both parts. Therefore these hole features and
+associated data such as tolerances and properties can be defined across both parts. A process plan would
+contain product data for both parts to be placed together on a machine, so the hole could be machined
+through both parts at the same time. Creating a hole feature that has a relationship with both parts will aid
+process planning and reduce process time.
+106
+
+===== [原文第 113 页] =====
+
+Process plans for machined parts
+AP240 defines the macro, high level, process plans for machining parts. AP240 uses machining features,
+dimensional tolerances, geometric tolerances, properties, shape geometry, and part definition in precisely
+the same way they are used in AP224 and have been harmonized with other APs for manufacturing as
+previously mentioned. This AP then utilizes machining features in many ways for the product definition
+in the process plan.
+Features assigned to process
+A part may have many features on several sides of the part. In order to machine the part it may require
+several setups on one or more machines, and each setup may have several machining operations to
+remove material from the part. The AP240 process plan defines the sequence of machine processes.
+Each machining process identifies the machine tool, the machine setup, clamping positions, a list of
+machine operations, and a list of machining features that are eligible to be machined per process. This list
+of machining features is not the list of all features on the part, but a subset of the part features that are
+eligible to be machined for a particular machine setup and machining process on a specified machine.
+Features assigned to operations
+Each machining setup identifies one or more machining operations. A machine operation may be rough
+mill, finish mill, drill, tap or countersink. A list of machining features is specified for each operation. For
+example, a countersink operation would identify a countersunk hole, or a rough mill operation would
+identify a pocket.
+Clamping position
+The part is secured to the machine before a machining operation. AP240 defines the type of clamp to use,
+location on either the machine tool or fixture, and what portion of the part shape is being affected by the
+clamp position. If there are no machining features at this clamping location, the geometric shape is
+identified and machining continues; however, the machining feature is specified if the clamp location is
+positioned on top of the feature and the feature may not be machined during that setup.
+Feature dependency tree
+When machining a part certain features require machining prior to the machining of additional features.
+For example if there is a counterbore hole feature in the bottom of a pocket feature, the pocket would
+need to be machined first, and the counterbore hole afterwards. The process plan information includes a
+feature dependency tree. This tree is an ordered list of machining features indicating a sequential order
+for processing features. An example of a sequential list of operations is shown in Figure 9 – AP240.
+107
+
+===== [原文第 114 页] =====
+
+Planar_face Planar_face
+•
+sequential operations
+Planar_face
+(Rough)
+Planar_face
+(Rough)
+Planar_face
+Planar_face
+Clamping
+Direction
+Machining process
+No Machine Setup activity
+(Strategy for Feature Assignment)
+Planar_face of Plane-B,
+Horizontal
+1 Planar_face of Plane-D(Roughing)
+Machining Center
+a nd Planar_face of Plane-E(Roughing)
+Horizontal
+2 All Features of Plane-A and Plane-C
+Machining Center
+Horizontal
+3 All Features of Plane-D and Plane-E
+Machining Center
+Figure 9 — AP240
+Application interpreted model for computerized numerical controllers
+AP238 is the next step in manufacturing after AP240; this AP defines the micro process planning function
+(see Figure 10 – AP238). Where AP240 defined the high level details for manufacturing a part, this AP
+defines the specific controller information for a specific machine. This AP defines specific process
+information like boring, drilling, reaming or tapping. AP238 defines the setup, sequential working steps,
+cutting tool specifications for tools like drills, taps, boring tools, and reamers. AP238 describes how to
+make geometry from a piece of stock by removing metal volume defined as AP224 machining features in
+a sequential order with specific tolerances with tools that meet all engineering and design requirements.
+AP238 may use the process plan output from AP240 and defines a machine work plan that contains a
+sequence of working steps, these working steps specify what machining feature is being machined. Each
+working step consists of a set of machining operations. These machining operations specify the specific
+operation like plane milling, drilling, etc., cutting tool, machining strategy, machining technology and the
+specific machining feature. Tool path geometry is created based on this machining feature.
+108
+
+===== [原文第 115 页] =====
+
+Machining features
+geometry workpiece workplan
+S[0:?] L[0:?]
+geometry machining_feature machining_workingstep
+1 L[0:?]
+pocket plane hole region machining_operation
+1 L[0:?]
+plane_milling side_milling drilling tool
+geometry toolpath technology
+1
+strategy
+cutter_contact_trajectory cutter_location_trajectory parameterised_path
+Figure 10 — AP238
+Exchange of Design and Manufacturing Product Information for Cast Parts
+AP223 defines product data to cover a broad range of life cycle data for the casting industry. This AP
+supports unique requirements specific for cast parts. Many times the “as designed” product data from the
+customer is not adequate to produce a cast part; therefore modifications to the “as designed” data must be
+made. The product data is modified to meet foundry specification, without affecting fit and function, of
+the part to be cast. The modified data is now the “as cast design” for the product data and must receive
+customer approval. The product data now contains additional information such as; draft angles,
+machining stock allowances, parting line assignments, surface finish specifications, and material property
+specifications if the “as designed” product data had not fully defined the material specification. From the
+“as cast design” product data, pattern tooling is fabricated and this tooling is used to form the mold cavity
+needed to produce the desired cast part for the customer.
+Like AP224 and AP240, AP223 defines the “as designed” product data and process planning product
+data. This AP’s process plan defines activities and operations needed to support the casting foundry.
+AP223 also supports design information for the mold used to make the cast part. A variety of features,
+tooling, and terms unique to the casting process, e.g., cope, drag, sprue basin, runners, parting lines, etc
+are components of the molds for producing a cast part. Besides feature overlaps with existing APs,
+AP223 has additional requirements for simulation data, to simulate pouring molten metal into a mold
+cavity and analyzing the simulated cast part. The mold and casting are analyzed for cold shut, hot spots,
+high stress/strain areas, chill areas, vent placement, riser placement, pouring pressures, solidification
+109
+
+===== [原文第 116 页] =====
+
+rates, and gating system for optimum metal flow. The machining features from the design shape become
+an integral part of castings in defining the cast shape and in developing the mold information.
+To produce a cast part for a customer, the customer must either supply the pattern tooling to the foundry
+or the foundry, manufacturing the part, must provide the pattern tooling. In addition, the foundry must
+have available in-house the capability to produce the cast part. This would include; flask of correct size,
+molding machines, melts capacity, and testing equipment.
+Machining features needed for Pattern Tooling
+Before a part can be cast, pattern tooling for that part must be constructed. Pattern tooling is defined as
+one or more patterns (cope and/or drag) on a parting medium with core boxes as required producing the
+cast part. AP223 uses the customer “as designed” product data as input data, to either the foundry or the
+pattern shop, to produce the “as cast design” product data for the cast part. The requirements for the cast
+part data are set to meet the foundry specification and best practice procedures for the foundry casting the
+part. The pattern tooling will embody most if not all the casting features for the casting. The term
+casting here is defined as the cast part and includes the gating, venting, and filtration systems. There
+must be a one to one relationship between each casting feature on the cast part that requires a machining
+operation at the machine shop and the machining feature in the “as designed” product data from the
+customer. In addition, there will be many instances where a casting feature will be identified, but within
+that casting feature there will be machining features defined in the “as designed” product data from the
+customer. An example is a drafted cast pocket with one or more countersunk holes in the bottom of the
+pocket but the holes are cast solid. In this case, at least drilling operations performed by a machine shop
+will be required.
+Casting features
+AP223 uses the machining features to define the casting features. Features for castings have a different
+semantic definition as well as different requirements and for foundry practices a different set of features
+are required to augment a selected set of machining features. Casting features are listed in Figure 11 –
+Casting Features.
+These features like machining features define a geometric shape for shapes used for metal casting, and
+they also add user terminology to the shape and a more implicit definition to the shape.
+Machining features
+AP223 uses machining features to define the “as designed” part and also uses most of the machining
+features to define the “as cast design” product data. Although the names of the casting features may be
+different, AP240 maps the casting feature to the machining feature for the machine shop and the required
+machining operation. For example the casting feature “ear or lug” is really a combination of the
+“planar_face” feature and the “step” features. Where the casting features and the machining features have
+the same name and semantics there is a one to one correspondence between the casting features and the
+machining features.
+Dimensional Inspection Information Exchange
+This Application Protocol will specify the information requirements to manage dimensional inspection of
+solid parts or assemblies, which includes administering, planning, and executing dimensional inspection
+110
+
+===== [原文第 117 页] =====
+
+as well as analyzing and archiving the results. Dimensional inspection can occur at any stage of the life
+cycle of a product where checking for conformance with a design specification is required.
+Mold locks Chill area
+Boss Core
+Basin Core print
+Contact Loose piece
+Drafted surface Vent
+Parting surface Pad
+Chaplet Rounded corner
+Chill Rib
+Cope Slot
+Drag Step
+Ear/Lug Runner
+Fillet Ingate
+Filter/strainer Feeder
+Finish/machining allowance Sprue
+Hole Riser
+Pocket Well
+Gating system
+Ejector system
+Figure 11 — AP223 Casting Features
+Inspection features
+AP219 uses machining features to define the “as designed” part, however for the purposes of dimensional
+inspection a different set of features are required. Features for inspection have a different semantic
+definition as well as different requirements. The product data from design and process planning use
+features that define the entire shape of a geometric area on a part, for example a hole. Dimensional
+inspection defines features that interrogate a machine feature in more detail. For example a machine hole
+feature will be represented by several dimensional inspection circle features. Each circle feature defines
+the area where measurement points shall be taken.
+Machining_feature
+AP219 uses machining features to define the “as designed” machining feature, and uses this information
+to create the inspection feature to define data “as inspected” This AP then defines the calculated values
+from the inspection and links this data to the “as designed feature” and the “as inspected feature” for
+analysis. Measurement results can be evaluated against the “as designed feature”.
+111
+
+===== [原文第 118 页] =====
+
+DM view
+Manufacturing view
+Manufacturing info Measurement Measurement data
+results
+Part
+Dimensional
+Measurement
+Feature
+Machining
+Feature
+Parameter
+Dimensional
+Calculated
+Measurement
+Value
+Parameter
+Parameter
+Nominal
+Dimensional
+Calculated
+Parameter Measurements
+Value
+Tolerance
+Figure 12 — AP219
+Conclusions
+The architecture of all of the ISO 10303 manufacturing application protocols are tightly integrated around
+machining features. Whether a part is to be machined from a solid block of metal, bar stock, or from a
+casting the “as designed” product data should be represented in a neutral format that can be used or
+modified by multiple disciplines throughout the manufacturing process for a part. By using the neutral
+format of the machining features, these features may be tailored to meet the specific requirements for the
+manufacturing domain that need them. When a customer develops the design of a part using machining
+features and passes that design file to a machine shop, process planer, foundry, pattern shop, and
+inspection and these domains have ISO 10303 compliant software to use the product data files there will
+be little chance for error in meeting the form, fit, and function for the part. This paper has defined
+machining features and the use of these features across all of these APs. STEP driven manufacturing is
+based on machining feature driven manufacturing.
+STEP R&D Projects That Address Manufacturing
+There are several on-going Research and Development (R&D) projects through out the world that are
+addressing STEP and Manufacturing.
+• The Rapid Acquisition of Manufactured Parts (RAMP) Project began in 1986 addressing
+standards driven applications for the manufacture of mechanical and electrical parts and
+assemblies. Early versions of STEP AP224 were developed and implemented as a part of the
+RAMP Program. Standards driven applications were developed in an R&D environment and put
+112
+
+===== [原文第 119 页] =====
+
+into production at DoD Depots and several commercial sites. This program was initially funded
+by the Naval Supply Systems Command (NAVSUP) and later by the Defense Logistics Agency
+(DLA).
+• The TACOM NAC is the current sponsor of the Technology under DLA’s Strategic Sourcing
+Technologies (SST) contract. Much of the work in the mechanical domain will be an integral part
+of the N-STEP Program under TACOM NAC (For more information, see Section 6 and visit
+http://isg-scra.org/STEP/index.html for a copy of The STEP Manufacturing Suite White Paper.)
+• TACOM also sponsors the Army Ground Systems Industrial Lean Enterprise (AGILE) program,
+which is an R&D and implementation program that applies SCRA and STEP Tools, Inc.
+technology to improve U.S. Army industrial base operations at Depots and arsenals.
+• The U.S. Army Armament Research Development and Engineering Center (ARDEC) sponsors
+the Lean Munitions program, implemented by SCRA and UTRS. This program applies STEP
+technology to the Armament and Munitions mission areas and includes R&D and implementation
+components.
+• The UK RAMP Program is an implementation of the RAMP technology in the United Kingdom.
+This program has been in place since 1998 and is used in production. It is funded by the UK
+Ministry of Defence.
+• The European Commission’s STEP-NC Program is funded by ESPRIT. It is a highly visible
+Program with participants worldwide in Europe, the Far East and the United States. A primary
+objective of this program is the development and prove-out of the ISO 14649 standards as a
+replacement for ISO 6983:1982 and to eventually eliminate the use of the RS274D M- and G-
+codes for programming NC Controller. Participants include Industry, Universities and NC Tool
+Vendors. The Program started in January 1999 and will end in December 2001. (For more
+information, visit http://www.step-nc.org)
+• STEP Tools, Inc’s Super Model Project is the name given to the Model Driven Intelligent Control
+of Manufacturing Project and is funded under NIST’s Advanced Technology Program (ATP).
+Its goal is to “utilize the STEP-NC and other standards in order to develop an open database of all
+the information necessary to design and manufacture apart. “Related to this project is STEP
+Tools, Inc’s participation in the EC STEP-NC Project and their STEP-NC prototype
+demonstrations using STEP and ISO 14649 technology. (For more information visit
+http://www.steptools.com)
+• The Intelligent Manufacturing Systems (IMS) Program is a worldwide consortium addressing
+many areas in the manufacturing domain. (For more information visit http://www.ims.org)
+• The Rapid Response Manufacturing (RRM) Program was a National Center for Manufacturing
+Sciences (NCMS) program in the early 1990’s funded initially by Defense Advanced Research
+Projects Agency (DARPA) and a later follow-on by NIST ATP. It had an objective of modeling
+manufacturing resource data.
+2.9.2 Shipbuilding Suite
+ISO 10303 for Ship Product Model Data Exchange
+The STEP development community is working to ensure these standards support international product
+model exchange requirements. The ship community is participating to ensure that their product model
+data can be exchanged to support real business processes. Integrated Resource parts in STEP address
+geometry, materials, tolerances, configuration management, and other general requirements. Application
+Protocol (APs) parts have been developed to address specific products and processes.
+113

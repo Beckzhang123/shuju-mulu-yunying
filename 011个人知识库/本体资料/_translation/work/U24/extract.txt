@@ -1,0 +1,1291 @@
+
+===== [原文第 1 页] =====
+
+From Granular Financial Contract
+Data to Risk Analytics and Smart
+Financial Contracts
+A conversation with
+Hon. Allan I. Willi Brammertz, Mark Francis Parr,
+Mendelowitz, Ph.D. Ph.D. Greenslade Ph.D.
+.
+President, ACTUS Founder Head of R&D Standards Development
+Financial Research Ariadne Business Casper ACTUS Financial
+Foundation Analytics Association Research Foundation
+1
+
+===== [原文第 2 页] =====
+
+Moderated by Mike Meriton
+Co-Founder & COO, EDM Council
+• Joined EDM Council full-time 2015 to lead Industry Engagement
+• EDM Council Co-Founder & First Chairman (2005-2007)
+• EDM Council Finance Board Chair (2007-2015)
+• Former CEO GoldenSource (2002-2015)
+• Former Executive for D&B Software and Oracle
+• FinTech Innovation Lab – Executive Mentor (2011 – Present)
+2
+
+===== [原文第 3 页] =====
+
+Today’s panel
+Hon. Allan I. Willi Brammertz Mark Greenslade Francis Parr, Ph.D.
+Mendelowitz, Ph.D. Founder Head of Research & Open Software
+President, Ariadne Business Development, Casper ACTUS FRF
+Analytics Association
+ACTUS Financial Research
+Foundation
+© 2022 EDM Council Inc. 3
+
+===== [原文第 4 页] =====
+
+From
+Granular Financial Contract Data
+to
+Risk Analytics and Smart Financial Contracts
+1. Introduction to ACTUS concepts Allan I. Mendelowitz
+2. What regulators could have seen at SVB Willi Brammertz
+3. ACTUS and Smart Financial Contracts Mark Greenslade
+4. Using Open Source ACTUS software Francis Parr
+5. Your questions – discussion – summary
+
+===== [原文第 5 页] =====
+
+Introduction to ACTUS concepts
+• Data is valuable based on what you can do with it.
+• The ACTUS Financial Research Foundation has created an
+open-source, royalty-free algorithmic financial contract
+standard that is transformative because it has multiple uses
+across finance and regulation
+• This webinar will present the foundations of this innovation
+and provide a few examples of how it can be used.
+
+===== [原文第 6 页] [OCR] =====
+
+Core Activities in the Financial Sector  *"=>
+
+n= Issuance of financial contract
+“Gy
+
+Life cycle management of financial contract
+
+Trading and securitization of financial contracts
+
+Analysis of financial contracts
+
+===== [原文第 7 页] =====
+
+Crucial Features of Financial Contracts
+Pure exchange of sequences of cash-flows
+Cash flows are units of account and can be represented by
+pure numbers
+The sequence of cash-flows are determined by algorithms
+(with some external input in some cases)
+The different sequence-patterns of algorithms are limited
+in number
+
+===== [原文第 8 页] =====
+
+Financial Contracts Today
+Endre vullumsandio dion endipsummy nos dolobore
+vel ut alis amet autem dionseq uismodigna feumsan
+dionse dolor ullandre magna feuipsummy nullum
+ad tin ….
+Bank shall pay the sum of ___1_00_0_____ USD on
+__2_0_2_3_.0_5_.2_5_ (date) to M_r_. S_m__ith_ (obligor). Obligor will
+pay an interest of __9__ % on a semi-annual basis and
+repay the full amount in ____ years.
+10
+Date, Signature
+8
+
+===== [原文第 9 页] =====
+
+These underlying insights are at the heart of the
+ACTUS Standard:
+§ Financial contracts are agreements to exchange promised payments.
+§ While financial contracts are written in natural language, the words of
+the contracts have to be converted into algorithms to compute the
+amounts and timing of the payment obligations.
+§ Despite the thousands of different financial products, there is a relatively
+small number of cash flow patterns . Most financial contracts’ payment
+obligations can be represented by less than 3 dozen algorithms that
+compute the payment obligations of the natural language contracts.
+9
+
+===== [原文第 10 页] =====
+
+The ACTUS Standard consists of:
+§ A set of such algorithms that we call Contract Types (CTs),
+§ A Data Dictionary of Contract terms (interest rates, payment cycles, day count
+method, etc.) and the CTs they are applied to in order to compute a specific
+contract’s cash flow obligations,
+§ The technical specifications of each Contract Type, and
+§ A reference implementation in java that is downloadable from the ACTUS
+GitHub.
+10
+
+===== [原文第 11 页] =====
+
+Why is this important?
+Almost every activity in the financial world starts out with the payment
+obligations of financial contracts:
+transaction processing, risk analytics, liquidity analysis, pre-trade
+analysis, forward business planning, better regulatory reporting,
+and even accounting records.
+Despite a common starting point, existing financial data systems fail to
+take advantage of the potential efficiencies and other benefits available
+from using a validated standardized financial contract standard for all of
+these uses.
+11
+
+===== [原文第 12 页] =====
+
+Why is this important?
+Today we will provide a few examples of the use of the ACTUS Standard
+and the related benefits:
+§ The use of granular financial contract data in the ACTUS Standard for
+far better and less burdensome regulatory reporting and oversight –
+the case of Silicon Valley Bank
+§ The use of ACTUS as the computational core of smart financial
+contracts in the DeFi world
+§ Analysis of a real bank’s balance sheet and how you can access the
+ACTUS standard and test it out for yourselves for similar analytics.
+12
+
+===== [原文第 13 页] [OCR] =====
+
+COTUS Sl tentaees —
+
+ALGORITHMIC CONTRACT TYPES UNIFIED STANDARDS
+
+ut
+
+An Early Warning System
+What regulators could have seen at SVB well before the fact
+
+Willi Brammertz
+
+===== [原文第 14 页] [OCR] =====
+
+Table of Content
+
+Preliminary Remarks
+Data
+- Analysis
+
+Static, End of Day
+
+Stress tests
+
+fall
+
+ARIADNE
+
+===== [原文第 15 页] =====
+
+Intention of the exercise
+Demonstrating the benefits of standardized data (ACTUS) for the analytic
+•
+use case
+We use SVB as a demonstration case
+•
+We reverse engineer the contractual data from the Call-Report
+•
+The intention of this exercise is not to generate an exact picture of
+SVB (not possible from the source) but to demonstrate the analytic
+insight any regulator could have on the spot if the data were
+directly delivered in the ACTUS standard.
+
+===== [原文第 16 页] [OCR] =====
+
+Table of Content
+
+Preliminary Remarks
+Data
+- Analysis
+
+Static, End of Day
+
+Stress tests
+
+fall
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+===== [原文第 17 页] =====
+
+What do we find in Call-Reports
+Data is per End Of June 2022
+Book and some market values
+•
+Remaining maturity grouped in rough buckets
+•
+Income from where rates can be somehow reengineered
+•
+The stable market conditions pre 2022 are also helpful for guessing rates.
+However, rates are least precise of the three information sets
+
+===== [原文第 18 页] =====
+
+What we added
+Market data on treasury yield curves and rating: For valuation
+•
+Counterparty information: This will let us demonstrate exposure analysis,
+•
+especially large exposures.
+Swaps: This is based on press reports. We include swap data for
+•
+demonstration purposes.
+
+===== [原文第 19 页] [OCR] =====
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+Data in the ACTUS Standard — and the algorithms
+
+Fall
+
+SiliconValleyBank Contract Data a pe |
+
+earch Hs
+AuuiucU
+Treasury ContractiD ContractType ContractRole StatusDate NotionalPrincipal PremiumDiscountAtlED ContractDealDate InitialExchangeDate MaturityDate
+$ Cash and cash equivalents
+4 Stocks SVBSecuritiesHeldToMaturityFixedRate0S PAM RPA 2022-06-30 15100 -200 2022-06-29 00:00:00 2022-06-30 00:00:00 2041-03-01
+00:00:00 00:00:00
+Own
+High Tech Com SVBSecuritiesHeldToMaturityFixedRateO7 PAM RPA 2022-06-30 25200 -200 2022-06-29 00:00:00 2022-06-30 00:00:00 2038-03-01
+4 @ Securities 00:00:00 00:00:00
+@ Available-for-sale SVBSecuritiesHeldToMaturityFixedRatel4 PAM RPA 2022-06-30 2680 -200 2022-06-29 00:00:00 2022-06-30 00:00:00 2032-03-01
+@ Held-to-maturity , 00:00:00
+G)
+4 @ Mortgage Loans at amortized cost SVBSecuritiesHeldToMaturityFixedRate0S P, ee -30 00:00:00 2033-03-01
+@ Long Term Floating SVBSecuritiesHeld ToMaturityFixedRate0s ContractID CashFlows | Export CashFlow| 00:00:00
+@ Long Term Fixed
+SVBSecuritiesHeldToMaturityFixedRate02 P -30 00:00:00 2026-03-01
+@ Medium Term Fixed 00:00:00
+4 @ Corp Loans at amortized cost EventDate EventType EventValue
+A SVBSecuritiesHeldToMaturityFixedRate03 PR, EUS SUL -U | UUUU-UU r 620.9 -30 00:00:00 2028-03-01
+@ Medium Term Fixed 2034-07-01 00:00:00 IP 226.5 00:00:00
+@® Long Term Fixed 2035-07-01 00:00:00 IP 226.5
+@ Credit lines - facilities SVBSecuritiesHeldToMaturityFixedRated1 P 2036-07-01 00:00:00 IP 226.5 -30 00:00:00 svonoe
+4 @ Liabilities 2037-07-01 00:00:00 IP 226.5 “~
+Accrued SVBSecuritiesHeldToMaturityFixedRate06 P 2038-07-01 00:00:00 IP 226.5 -30 00:00:00 2035-03-01
++ 2039-07-01 00:00:00 IP 226.5 00:00:00
+reasury 2041-03-01 00:00:00 IP 377.5
+4 3X interest-bearing deposits 2041-03-01 00:00:00 MD 15100
+¥ Insured
+¥ Noninsured 16000
+4 ‘ Noninterest-bearing deposits 14000
+12000
+Y Insured ' MIP 226.5
+8000 = MD 0
+6000
+4000
+2000
+° Ul T T T T
+2023-07-01 2027-11-30 2032-04-30 2036-08-29 2041-02-0
+
+mI omMD
+
+===== [原文第 20 页] [OCR] =====
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+fall
+
+Conclusion
+
+It is well possible that there is more data available from the call report if
+correctly scrutinized. For a demonstration purpose we consider the exploited
+information as sufficient.
+
+===== [原文第 21 页] [OCR] =====
+
+Table of Content
+
+Preliminary Remarks
+Data
+- Analysis
+
+Static, End of Day
+
+Stress tests
+
+fall
+
+ARIADNE
+
+===== [原文第 22 页] [OCR] =====
+
+June 30, 2022: End of Day Balance Sheets
+
+Y fm sve
+
+Liquidity Liquidity Gap
+
+v re) Balance Sheet
+
+>
+
+ny
+ Assers
+
+v
+
+>
+>
+
+Acaued te
+
+Treasury
+
+$ Cash and cash equivalents
+
+High Tech Com
+curities
+® Availd
+
+) Held-to-maturity
+
+8
+
+a) Mortgage Loans at amortized cost
+
+@ Long Term Floating
+a) Long Term Fixed
+
+@ Medium Term Fixed
+
+A) Corp Loans at amortized cost
+
+@ Medium Term Fixed
+@ Long Term Fixed
+
+@ Credit lines - facilities
+
+Tressury
+
+Y interest-bearing deposits
+
+8
+8
+
+Y Noninterest-bearing deposits
+
+@ Short-term borrowings
+@ Long-term debt
+@ Other liabilities
+
+Equity
+
+8
+8
+
+6
+
+20,059.00
+
+20,059.00
+
+Dur/Conv
+
+0.00 0.00 0.00
+0.00 0.00 0.00
+e 15,208 ESO
+0.00 6,600.00
+0.00 3,200.00
+0.00 3,300.00
+101,682.54
+26,223.00 23,961.23
+96,124.00 77,721.31
+
+42,050.00
+
+10,000.00
+20,050.00
+
+12,000.00
+
+8,000.00
+20,000.00
+
+0.00
+
+-2,721.00
+
+20,059.00
+
+sTisss5
+10,136.05
+19,329.63
+
+11,879.27
+
+-3,649.57
+-2,753.49
+-2,625.74
+
+18,165.03
+
+FZ 190.00
+10,020.00
+20,080.00
+12,030.00
+38,100.00
+8,050.00
+20,050.00
+
+0.00
+
+fall
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+===== [原文第 23 页] [OCR] =====
+
+June 30, 2022: Liquidity Gap, LCR
+
+AccountName
+
+LCR Classification
+Market Liquidity Level Type
+
+Level1
+
+Level 2A
+(must not comprise more than 15% of the total stock of HOLA)
+
+Level-2B RMBS - Residential mortgage-backed securities (RMBS)
+(not issued bya ial institution or any of its affili entities)
+
+Level-2B Corp Debt Securities
+(not issued bya ial institution or any of its i entities)
+
+Level-2B Common Equity
+(not issued by a financial institution or any of its affili entities)
+
+Miquid
+
+SUM - Stock of HOLA
+
+Cash out flow Originator Type
+Stable Deposits
+
+Stable Deposits with Insurance Scheme
+
+Less Stable Retail Deposits
+(deposits that are not fully covered by an effective deposit insurance scheme)
+
+Operational Deposits gen by Clearing Custody and Cash Mgmt activities
+Other Deposits
+SUM - Total expected cash outflows
+
+Cash inflows
+Secured lending including reverse repos and securities borrowing
+Committed facilities
+Retail and small business customer inflows
+Wholesale inflows
+Other cash inflows
+Total expected cash inflows
+
+Total net cash outflows over the next 30 calendar days
+
+Total net cash outflows over the next 30 = Total cash -Min
+
+days
+{total expected cash inflows; 75% of total expected cash outflows)
+
+LCR
+
+Stock of HOLA
+Total net cash outflows over the next 30 calendar days
+
+= 100%
+
+LCR calculations highly approx
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+Fall
+
+After After After
+
+NominalValue AfterCups Fair Value After Haircuts
+
+Haircuts Haircuts Haircuts 1023-06-30
+
+Cash
+
+Marketable securities
+Marketable securities
+guaranteed by sovereigns, central
+
+41'621.00 41'621.00 39'359.23 39'359.23 39'359.23 39'359.23 41'621.00
+
+96'124.00 81'705.40 66'063.11 15'813.35 $1773.40 18'169.89 81'705.40
+
+60'119.96
+
+Insured:
+Interest-bearing deposits -28'191.75
+NonInterest-bearing deposits
+
+Noninsured:
+
+Interest-bearing deposits -159'753.25
+
+NonInterest-bearing deposits
+
+-15'975.33 -15'975.33 -15'975.33 -15'975.33 -15'975.33 -15'975.33
+
+187'945.00  16'821.08 16'821.08 187'945.00 16'821.08 16'821.08 187'945.00 16'821.08 187'945.00 16'321.08
+
+0.30 0.30 0.30 0.30 0.30 0.30 0.30
+
+187'944.70 16'820.78 16'820.78 187'944.70 16'820.78 16'820.78 187'944.70 16'820.78 .00 187'944.70 16'820.78
+
+ST 38 720%" #DIv/o!
+
+81% 733%
+
+The problem was not the LCR but the unaccounted losses
+
+===== [原文第 24 页] [OCR] =====
+
+June 30, 2022: Sensitivity (Duration)
+
+Value Liquidity Liquidity Gap-CUM Rate Reset Gap Dur/Conv
+Account Fair Value Duration Convexity
+
+Y fi) SVB 18,165.03 57.78 552.95
+¥ @ Balance Sheet 5,241.99 286.66 3,435.67
+
+> @ Assets 202,215.79 7.55 89.91
+
+> @ Liabilities -196,973.80 0.13 0.87
+
+> (to) Equity 18,165.03 57.78 552 95
+
+> @ Off Balance Sheet 12,923.04 35.06 614.97
+
+eal
+
+With Swap
+Without Swap
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+===== [原文第 25 页] [OCR] =====
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+fall
+
+une 30, 2022: Large Exposure
+
+Note: This report is not based on any available data and for
+demonstration purpose only
+
+CounterParty Top Exposures $-USD
+
+Account Gross Exposure NV Gross Exposure FV Net Exposure NV Net Exposure FV LGD NV LGD FV
+Vv SVECPsExposures 270,447.00 247,170.44 152,205.05 129,235.72 7,195.08 9,080.88
+VY Counterparty Class 202,397.00 180,217.79 127,955.05 105,969.26 2,345.08 2,964.81
+US Agency 122,347.00 101,682.54 122,347.00 101,682.54 1,223.47 58.58
+Retail CPs 42,050.00 41,344.95 -1,750.00 -250.00 -7,300.83
+Corporates CPs 28,000.00 37,190.30 7,358.05 1,471.61 -5,722.56
+¥ industry 68,050.00 66,952.65 24,250.00 4,850.00 6,116.07
+Private Individuals 42,050.00 41,344.95 -1,750.00 -250.00 -7,300.83
+HighTechDats 7,500.00 7,268.91 7,500.00 7,368.91 1,500.00 97.94
+SmartTechnology 7,500.00 7,409.08 7,500.00 7,409.08 1,500.00 495.27
+ElectricVehicles 7,800.00 7,690.95 7,800.00 7,690.95 1,560.00 355.86
+
+StarUps 3,200.00 3,138.75 3,200.00 3,138.75 640.00 235.69
+
+===== [原文第 26 页] [OCR] =====
+
+Table of Content
+
+- Preliminary Remarks
+- Data
+- Analysis
+
+- Static, End of Day
+
+Stress tests
+
+eal
+
+ARIADNE
+
+===== [原文第 27 页] [OCR] =====
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+eal
+
+June 30, 2022: Market + Credit Stress
+No Swaps
+
+-MR Liquidity Gap -CUM
+
+iD Market Scenario Credit Scenario Behavior Scenario
+ca Canonical Canonical Canonical
+e c2 Canonics! Csnonical
+c3 100bp down Canonics! Csnonical
+ce 200bp up Canonical Canonical
+cS Up and flatten Canonical Canonical
+4 fm SVB ce Canonical SVB Stress CPs Canonical
+4 @ Balance Sheet c7 100bp up SVB Stress CPs Csnonical
+4 o) Assets
+Accrued BO
+Treasury
+
+$ Cash and cash equivalents
+
+» Stocks 40.0009
+» ® Securities 0,000 4
+4 @ Mortgage Loans at amortized cost
+~ 20,000 +
+® Long Term Floating
+@ Long Term Fixed 10,000 5
+a
+> Medium Term Fixed o4 |_| i
+4 oO) Corp Loans at amortized cost | |
+-10,000 4
+@ Medium Term Fixed
+@ Long Term Fixed -20,000 4
+® Credit lines - facilities
+a -¥,000 4
+4 @ Liabilities
+Accrued Fair Value ' IFRS
+
+mci mc2 mcs mc4 mcs mC6é mC7 mcs co mct0
+
+===== [原文第 28 页] [OCR] =====
+
+ARIADNE
+
+BUSINESS ANALYTICS
+
+Fall
+
+June 30, 2022: Market + Credit Stress
+With Swaps
+
+Value Liquidity Gap - MR Liquidity Gap -CUM
+
+BSS|S nValleyBank @
+
+4 fm svB
+4 @ Balance Sheet
+4@ Assets
+Accrued
+Treasury
+
+$ Cash and cash equivalents
+
+* Stocks 45,000 +
+> ® Securities 40.000 4 | |
+4 @ Mortgage Loans at amortized cost 38.000 4
+a 30,000 4
+@® Long Term Floating
+25,000 4
+@ Long Term Fixed 20,000 4
+@® Medium Term Fixed 15,000 4
+4 ® Corp Loans at amortized cost 10,000 4
+@ Medium Term Fixed 5,000 4 |
+@ Long Term Fixed o4 |
+6,004
+® Credit lines - facilities
+-10,000 4
+4 @ Liabilities
+-15,000 4 1 T
+Accrued Fair Value IFRS
+
+mci mc2 mc3 mc4 mcs mc6 mc7 mcs’ mco mci0
+
+===== [原文第 29 页] =====
+
+ACTUS + DLT = SFC
+Smart Financial Contracts
+Mark Greenslade May ‘23
+
+===== [原文第 30 页] =====
+
+ACTUS + DLT = SFC SFC Pillars
+SFC SFC SFC
+Integrity Tokenisation Payments
+ACTUS + DLT = SFC May '23
+
+===== [原文第 31 页] =====
+
+ACTUS + DLT = SFC SFC Integrity
+ACTUS
+(Counter Parties, Term Set, Algorithm, Cash Flow)
+Cryptographic Proofs
+(Attestations, Signatures, Fingerprints, ZK-Proofs)
+DLT
+(Smart Contract)
+ACTUS + DLT = SFC May '23
+
+===== [原文第 32 页] =====
+
+ACTUS + DLT = SFC SFC Tokenisation
+Minting
+(Identifiers, Dimensions, Counter Parties, Balances, Metadata)
+DLT
+(Smart Contract)
+Servicing
+(Auditors, Rating, Regulators, Markets)
+ACTUS + DLT = SFC May '23
+
+===== [原文第 33 页] =====
+
+ACTUS + DLT = SFC SFC Payments
+ACTUS Cash Flow
+(Timestamp, Direction, Amount, Denomination)
+Payments Engine
+(Verify, Calculate, Open, Close, Default, Notify)
+DLT
+(Smart Contract)
+ACTUS + DLT = SFC May '23
+
+===== [原文第 34 页] =====
+
+ACTUS + DLT = SFC SFC Principles
+•
+Occams Razor
+As Little As Possible, As Much
+As Necessary
+•
+Chain Agnostic
+SFC Principles
+Standard Smart Contracts
+•
+Privacy Preserving
+Who, What, When, Why
+•
+Trust But Verify
+Cryptographic Proofs Everywhere
+ACTUS + DLT = SFC May '23
+
+===== [原文第 35 页] =====
+
+ACTUS + DLT = SFC
+Smart Financial Contracts
+Mark Greenslade May ‘23
+
+===== [原文第 36 页] [OCR] =====
+
+Using the ACTUS open source (royalty-free}
+reference implementation software
+
+For (1) bank analysis demo for the FDIC
+(2) dockerized, risk factor enabled, portfolio analysis
+
+Francis Parr - May 2023
+
+36
+
+===== [原文第 37 页] =====
+
+FDIC prototype: ACTUS technology with contract data from a working bank
+• In 2020-21 the FDIC initiated competitive demonstrations of relevant
+future regulatory technology as a planning exercise.
+• ACTUS FRF obtained contract level data for the holdings of a small US
+commercial bank
+• The “demonstration delivered to the FDIC involved:
+• Converting spreadsheet data on the holdings into ACTUS contracts,
+• Simulating future cashflows for these contracts for up and down yield curve shifts
+using an actus server
+• Generating simple visual reports on expected future bank profits and liquidity for
+these scenarios
+37
+
+===== [原文第 38 页] =====
+
+FDIC prototype: ACTUS technology with contract data from a working bank
+• This work was done by a team of 6 – working part time for the 8 months
+of the FDIC project
+• The ACTUS proposal successfully advanced to the third/final round of
+competition
+• This establishes:
+• => The feasibility of mapping the holdings of a bank into an ACTUS
+contract portfolio
+• => The value of having fine grained contract level data for
+forward looking risk
+38
+
+===== [原文第 39 页] =====
+
+ACTUS Solution For the FDIC Competition to Replace the Call Report
+ACTUS Input Data + Contract Type Algorithms è Output Events Process Flow
+Risk Factor Scenarios
+and Assumptions
+Counterparty Data
+Counterparty Data
+External Risk Model API Scenarios
+ACTUS Contracts
+Contract Cash Flows
+ACTUS Standard Scenario 1
+Financial Contract
+Scenario 2
+Data
+Scenario 3
+. . .
+ACTUS Standard Financial
+Scenario n
+Contract Algorithms Library
+Balance Sheet
+EXTRACT, TRANSFORM, LOAD
+Multiple Scenario
+Forward-looking
+Cash Flow Results
+Position Data from pBank
+speadsheets
+39
+
+===== [原文第 40 页] [OCR] =====
+
+In a nutshell, to recap: ACTUS FDIC PoC -- from Core Systems of Record ...
+
+OOnN OOS WN =
+
+i i ee
+
+LN-TYPE-
+CODE
+
+10
+15
+15
+15
+15
+15
+15
+26
+11
+11
+11
+10
+10
+10
+10
+02
+06
+11
+04
+04
+04
+04
+04
+04
+06
+12
+10
+10
+12
+10
+
+LN-CURR-BAL
+
+y|
+1116782.89
+148017.16
+-111012.80
+3360571.44
+2520428.58
+1005681.77
+-754261.32
+738467.00
+4635908.61
+1643940.04
+3588073.15
+1418693.35
+-425937.14
+-425937.14
+-283958.11
+835649.36
+7246556.95
+1001750.37
+1548352.00
+1599233.75
+551177.00
+950000.00
+584921.42
+
+768083.23|
+
+1135702.91
+1234278.16
+1120882.87
+
+359539.14
+1225072.58
+1097273.51
+
+Loan Data
+ia eee ee aca crng- LN-BALLOON-LN-AMORT- LN-PMT-
+DATE DATE CODE FREQ
+DATE
+|| [| |~| |v] \
+5.75” 04052027” 04052022” 00000000 rid
+5.00” 05312027” 10012020” 00000000 id
+4.00” 05312027” 10012020” 00000000 vy?
+5.00” 06052045” 10012020” 00000000 1d
+4.00” 06052045” 10012020” 00000000 id
+5.00” 06052045” 10012020” 00000000 vy?
+4.00” 06052045” 10012020” 00000000 yr
+1.00” 05012022” 00000000” 00000000 id
+4.00” 12112020” 00000000” 00000000 N”
+4.25” 12182020” 00000000” 00000000 N”
+4.50” 10082020” 00000000” 00000000 N”
+6.40” 11302037” 05302025” 00000000 14
+5.90” 11302037” 05302025” 00000000 vy?
+5.90” 11302037” 05302025” 00000000 14
+5.90” 11302037” 05302025” 00000000 Y”
+5.85” 03152024" 00000000" 03152024 vy’
+4.75” 12082027” 00000000” 00000000 14
+3.00” 10302020” 00000000” 00000000 N”
+3.00” 11062020” 00000000” 00000000 N”
+4.50” 11262020” 00000000” 00000000 N”
+4.25” 05292021” 00000000” 00000000 N”
+4.75” 10022020” 00000000” 00000000 N”
+3.75” 12192020" o0000000” 00000000 N”
+4.75” 01292021” 00000000” 00000000 N”
+5.25” 07102030" 08102025” 00000000 id
+4.95” 10012024” 00000000” 00000000 vy?
+4.00” 05132025” 05132025” 00000000 vy’
+6.13” 01302025” 01302025” 00000000 "1d
+5.50” 02012022” 00000000” 00000000 vy’
+6.75” 01212025” 01212025” 00000000 v?
+
+LN-PMT-DUILN-PMT-
+an DT TYPE
+
+c
+7610.48”
+2179.15”
+
+1.00”
+19742.28”
+1.00”
+5908.06”
+1.00”
+39191.75”
+0.00”
+0.00”
+0.00”
+7734.51”
+1.00”
+1.00”
+1.00”
+6209.18”
+42367.18”
+0.00”
+0.00”
+0.00”
+0.00”
+0.00”
+0.00”
+0.00”
+9305.18”
+
+10292.90”
+6005.71”
+2665.42”
+9508.16”
+8539.85”
+
+Ly]
+10052020”
+10102020”
+10102020”
+10102020”
+10102020”
+10102020”
+10102020”
+05012021”
+10122020”
+10192020”
+10082020”
+09302020”
+10302020”
+10302020”
+10302020”
+10152020”
+10082020”
+10302020”
+10062020”
+11012020”
+09292020”
+10022020”
+10192020”
+10292020”
+10102020”
+11012020”
+10132020”
+10152020”
+10152020”
+10212020”
+
+[v]
+07
+07
+07
+07
+07
+07
+07
+07
+01
+01
+01
+07
+07
+07
+07
+07
+07
+01
+01
+01
+01
+01
+01
+01
+07
+07
+07
+07
+07
+07
+
+LN-FORE-
+STATUS
+
+LN-CEILING
+
+|v] y|
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000'
+N” 000099000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000000000000!
+N” 000099000000!
+N” 000099000000!
+N” 000000000000!
+N” 000018000000!
+N” 000018000000!
+N” 000018000000!
+N” 000018000000!
+N” 000018000000!
+N” 000018000000!
+N” 000000000000!
+N” 000099000000!
+N” 000000000000!
+N” 000000000000!
+N” 000099000000!
+N” 000000000000!
+
+40
+
+===== [原文第 41 页] =====
+
+Open source (royalty free) ACTUS as a Regulatory Data Strategy
+• Dockerized ACTUS-webapp easily modified /extended to read data from small or
+midsized banks – and create an ACTUS contract view
+• No change required on the existing systems or operating procedures of the banks
+• Add-on software for this could be made available by regulator at no/low -cost
+• Some “forward looking” cash flow analytics available to the using banks – bonus
+for the installation
+• Regulator has access to ACTUS holdings data from the banks hence reliable
+systemic analysis – regulator seeing same holdings as bank executives
+41
+
+===== [原文第 42 页] =====
+
+User exploration of ACTUS using docker container components
+• ACTUS original demo: https://demo.actusfrf.org:8080
+• Illustrates ACTUS cashflow event timeline for each contract type
+• Deployed shiny demo: https://dadfir3.shinyapps.io/DaDFiR3demo/
+• Simple profit and cashflow portfolio reports for selected interest rate scenarios
+• Docker containers for R Shiny demo, and actus-webappV1.1: https://github.com/fnparr/docker-actus
+• Same demo as above – but componentized standalone desktop demo with risk factor API
+To public server at
+https://demo.actusfrf.org:8080
+Actus-webappV1.0
+Containerized EITHER
+ACTUS demo
+Point browser at interactive
+Reactive application app actus-webapp
+actus-core
+(Shiny, R OR v1.1 server
+.jar
+FEMSdev)
+Containerized
+Mongodb
+ACTUS Demo
+scenarios
+downloadable docker containers
+42
+
+===== [原文第 43 页] [OCR] =====
+
+An ACTUS cloud demo — https://dadfir3demo.rshiny.io
+
+> oO
+
+@ fnparr.shinyapps.io ©
+
+R_ Dock... jon} Repr... (=) FEM... ll Logi... local... © Shar... © Imag... iP | Dock...
+
+DaDFiR3 Demo Interest Rate Scenarios © LoanContract Cashflow Portfolio Analysis © Uploaded Portfolio Analysis Help
+
+Choose your Portfolio
+
+BondPortfolio
+
+Cumulative Monthly Liquidity
+Net Interest + Capital Flows
+
+Choose the analysis type
+
+accumulated liquidity
+
+Choose the Risk Factor Scenario
+
+increasing Rates
+
+ov
+
+2
+
+$s
+
+€
+
+- Ss -5000-
+VU
+-10000-
+2015 2020 2025
+Date
+
+Show 25 4 entries Search:
+contractType statusDate contractRole contractID nominallinterestRate currency
+PAM 2015-01-01 RPA 101 0.00 EUR
+PAM 2015-01-01 RPL 102 0.00 EUR
+PAM 2015-01-01 RPA 103 0.01 EUR
+
+© HoH +
+
+©) fnpar... == DaDFir...
+
+ACTUS
+
+ALGORITHMIC CONTRACT TYPES UNIFIED STANDARDS
+
+initi:
+
+2015-
+
+2015-
+
+2015-
+
+43
+
+===== [原文第 44 页] =====
+
+Summary
+• A containerized open source fine grained contract standard
+makes it significantly easier to add a forward-looking cash
+flow analysis to existing financial systems
+• The breadth of contract types defined in ACTUS allows a
+complete forward- looking view across all asset types in
+complex institutions
+• Because ACTUS is an open standard, with open source,
+royalty free reference implementations and risk APIs allows
+regulators and bank executives to have “the same” risk
+analysis tools
+44
+
+===== [原文第 45 页] [OCR] =====
+
+Questions?
+
+ALGORITHMIC CONTRACT TYPES UNIFIED STANDARDS
+
+===== [原文第 46 页] [OCR] =====
+
+Getting the Most From
+Your Financial Data:
+
+Risk, Regulation, Operations,
+DeFi and Literacy
+
+‘
+
+BCTUS
+
+ALGORITHMIC CONTRACT TYPES UNIFIED STANDARDS
+
+46
+
+===== [原文第 47 页] =====
+
+Join our membership community
+of companies…
+350+ Member Firms
+Cross-industry,
+including Regulators
+25,000+
+Professionals
+Worldwide
+Americas, Europe,
+Africa, Asia, Australia
+edmcouncil.org
+47
+© 2023 EDM Council Inc.
+
+===== [原文第 48 页] [OCR] =====
+
+EDM
+Thank you!
+
+FOR MORE INFORMATION:
+
+Allan |. Mendelowitz
+
+CEO, ACTUS Financial Research Foundation
+Email: Allan.Mendelowitz@ACTUSfrf.org
+
+EDMCouncil

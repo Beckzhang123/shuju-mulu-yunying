@@ -1,0 +1,1402 @@
+
+===== [原文第 51 页] =====
+
+47
+zero-dimensional spatial region
+ELUCIDATION: A zero-dimensional spatial region is a point in space. [037-001]
+one-dimensional spatial region
+ELUCIDATION: A one-dimensional spatial region is a line or aggregate of lines stretching from one
+point in space to another. [038-001]
+EXAMPLES: an edge of a cube-shaped portion of space.
+A line is a one-dimensional spatial region.
+two-dimensional spatial region (a spatial area)
+ELUCIDATION: A two-dimensional spatial region is a spatial region that is of two dimensions. [039-
+001]
+EXAMPLES: the surface of a sphere-shaped part of space, an infinitely thin plane in space.
+A surface is a two-dimensional spatial region.
+three-dimensional spatial region (a spatial volume)
+ELUCIDATION: A three-dimensional spatial region is a spatial region that is of three dimensions.
+[040-001]
+EXAMPLES: a cube-shaped region of space, a sphere-shaped region of space,
+Location
+The occupies_spatial_region relation
+DEFINITION: an independent continuant entity c occupies_spatial_region r at t iff every part of
+c occupies some part of r at t and no part of c occupies any spatial region that is not a part of r at t
+[041-002]
+DOMAIN: independent continuant
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 52 页] =====
+
+48
+RANGE: spatial region
+EXAMPLE: part of Amundsen’s foot occupies_spatial_region the South Pole at (some temporal instant in
+the temporal region) December 14, 1911
+Occupies_spatial_region is a primitive relation between an independent continuant, a spatial region which
+it occupies, and a time. This is a relation of exact location; the size, shape, orientation and location of b fit
+exactly to the size, shape and location of r. Thus for example if there are cavities in the interior of b then
+there are corresponding holes in the interior of r.
+Clearly, normal usage will involve not assertions of exact location, but rather more liberal statements for
+example: John is in London, Mary is in her hotel room, Carlo is in his mother’s womb, which will involve
+assertions of which are formulated using the located_in relation as defined below.
+Axiom: every region r occupies_spatial_region r at all times. [042-002]
+Axiom: if b occupies_spatial_region r at t & b continuant_part_of b at t, then there is some r
+which is continuant_part_of r at t such that b occupies_spatial_region r at t. [043-001]
+The located_in relation
+The located_in relation links independent continuants which are not spatial regions.
+DEFINITION: b located_in c at t = Def. b and c are independent continuants, and the region at which
+b is located at t is a (proper or improper) continuant_part_of the region at which c is located at
+t. [045-001]
+Two independent continuants are related by the located_in relation at some time t iff the spatial region
+which the first occupies at t is a (proper or improper) continuant_part_of the spatial region which the
+second occupies at t
+DOMAIN: independent continuant
+RANGE: independent continuant
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 53 页] =====
+
+49
+EXAMPLES: your arm located_in your body; this stem cell located_in this portion of bone marrow;
+this portion of cocaine located_in this portion of blood; Mary located_in Salzburg; the Empire
+State Building located_in New York.
+AXIOM: Located_in is transitive. [046-001]
+b located_in c at t and c located_in d at t, then b located_in d at t
+AXIOM: For any independent continuant b and any time t there is some spatial region r such that b
+is located_in r at t. [134-001]
+AXIOM: For any independent continuant b and any time t, if b is located_in r at t then there is some
+region r that is continuant_part_of r and such that b is occupies_spatial_region r at t. [135-
+001]
+For all independent continuants a and b, parthood implies location.
+AXIOM: if b continuant_part_of c at t and b is an independent continuant, then b is located_in c
+at t. [047-002]
+Sites and boundaries, too, may stand in the located_in relation, as for example when we say that 5th Avenue
+is located in New York, or that a portion of the Franco-German boundary is located in the Rhein valley.
+Problem cases for the located_in relation
+As pointed out in [52] there are problem cases for this account, in that, for example an insect located near
+the stem of a wine glass would be counted as located_in the wine glass; similarly crumbs placed in the hole
+of a donut would be counted as located_in the donut. Briefly, users of located_in should use an intuitive
+test to the effect that: if b is not in the interior of c but is rather in some hole or cavity attached to c’s outer
+boundary, then b located_in c will obtain only if this hole is a fillable hole in the sense defined by Casati
+and Varzi [52]. The cup-shaped hole in the wine glass is fillable in this sense; not however the concave
+spaces around the stem.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 54 页] =====
+
+50
+Chaining rules
+AXIOM: for all independent continuants b, c, and d: if b continuant_part_of c at t & c located_in
+d at t, then b located_in d at t. [048-001]
+AXIOM: for all independent continuants b, c, and d: if b located_in c at t & c continuant_part_of
+d at t, then b located_in d at t. [049-001]
+3.7 Specifically dependent continuant
+DEFINITION: b is a specifically dependent continuant = Def. b is a continuant & there is some
+independent continuant c which is not a spatial region and which is such that b s-depends_on c at
+every time t during the course of b’s existence. [050-003]
+DEFINITION: b is a relational specifically dependent continuant = Def. b is a specifically dependent
+continuant and there are n > 1 independent continuants c , … c which
+1 n
+(1) are not spatial regions
+(2) are such that for all 1  i < j  n, c and c share no common parts,
+i j
+(3) are such that for each 1  i  n, b s-depends_on c at every time t during the course
+i
+of b’s existence [131-004].
+EXAMPLES: of one-sided specifically dependent continuants: the mass of this tomato, the pink color
+of a medium rare piece of grilled filet mignon at its center, the smell of this portion of mozzarella,
+the disposition of this fish to decay, the role of being a doctor, the function of this heart: to pump
+blood, the shape of this hole.
+EXAMPLES: of relational dependent continuants (multiple bearers): John’s love for Mary, the
+ownership relation between John and this statue, the relation of authority between John and his
+subordinates.
+John’s ownership of his statue is an instance of an ownership relation, a relationally dependent continuant
+that starts to exist at a certain time and ceases to exist at some later time, for example because the statue is
+destroyed.
+Sub-types of specifically dependent continuant recognized by BFO are:
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 55 页] =====
+
+51
+Intuitively s-dependence holds only where the s-dependent entity or entities have no material parts. The
+accused in a court of law has an s-dependent role, but he himself is a human being, and thus not an s-
+dependent entity.
+AXIOM: If b is s-depends_on something at some time, then b is not a material entity. [052-001]
+The inheres_in and bearer_of relations
+DEFINITION: b inheres_in c at t =Def. b is a dependent continuant & c is an independent continuant
+that is not a spatial region & b s-depends_on c at t. [051-002]
+DOMAIN: specifically dependent continuant
+RANGE: independent continuant that is not a spatial region
+Inherence is a subrelation of s-depends_on which holds between a dependent continuant and an
+independent continuant that is not a spatial region. Since dependent continuants cannot migrate from one
+independent continuant bearer to another, it follows that if b s-depends_on independent continuant c at
+some time, then b s-depends_on c at all times at which b exists. Inherence is in this sense redundantly time-
+indexed. Thus inheres_in is just the s-depends_on relation as it holds between specifically
+dependent continuants and the independent continuants that are not spatial regions upon which
+they depend.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 56 页] =====
+
+52
+For example, consider the particular instance of openness inhering in my mouth at t as I prepare to take a
+bite out of a donut, followed by a closedness at t+1 when I bite the donut and start chewing. The openness
+instance is then shortlived, and to say that it s-depends_on my mouth at all times at which this openness
+exists, means: at all times during this short life. Every time you make a fist, you make a new (instance of
+the universal) fist. (Every time your hand has the fist-shaped quality, there is created a new instance of the
+universal fist-shaped quality.)
+DEFINITION: b bearer_of c at t =Def. c s-depends_on b at t & b is an independent continuant that
+is not a spatial region. [053-004]
+DOMAIN: independent continuant that is not a spatial region
+RANGE: specifically dependent continuant
+Bearer_of in contrast to inherence, is not redundantly time-indexed, since if b is a bearer of some c only at
+some time during which b exists, but c cannot similarly inhere in b only at some times during which c exists.
+See also the discussion of has_material_basis_in below.
+No s-dependence of higher order
+BFO does not recognize universals of higher order (for example, the universal universal). All universals
+are instantiated by instance entities which are not universals.
+Similarly, BFO does not recognize s-dependence of higher order. Thus there are no s-dependence
+structures of the sort in Figure 6:
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 57 页] =====
+
+53
+a
+b
+c
+Figure 6: Higher-order dependence: c would here be an independent continuant, b a dependent continuant dependent on
+c, and a a second dependent continuant dependent on b but not on c.
+If b is dependent on c and c is dependent on d then it must be that there obtains some structure as in Figure
+7:
+b c b c
+d d
+Figure 7: Examples of (left:) Mutual dependence and (right:) transitive dependence
+In case of mutual dependence (Figure 7, left), b and c are both (one-sidedly) dependent on d and
+(reciprocally) dependent on each other.
+Cases like those on the left in Figure 7 may be called reciprocally s-dependent continuants:
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 58 页] =====
+
+54
+EXAMPLE: Reciprocal specifically dependent continuants: the function of this key to open this lock
+and the mutually dependent disposition of this lock: to be opened by this key; the mutual
+dependence of the role predator and the role prey as played by two organisms in a given interaction;
+the mutual dependence of proton donors and proton acceptors in chemical reactions [79].
+For BFO there are, for example, no qualities of roles; and similarly there are no roles of qualities; however,
+there are qualities – such as the quality of pressure and temperature of a body of gas in a certain container
+– which are both dependent on each other and on their common bearer.
+There are no dispositions of qualities and no functions of dispositions. Some dispositions are functions, but
+no disposition has a function. And there are no higher order processes in which processes themselves would
+change. (See the section on Process Profiles below.) In all such cases, the recommendation on developers
+of BFO-conformant ontologies is to seek a relevant relatum in the underlying material bearer (the thing or
+res), called ‘material basis’ in what follows.
+In a sense, therefore, qualities of qualities are qualities of the underlying bearer. The shape of the redness
+on John’s arm, for example, is not a quality of the redness. It is, like the redness itself, a quality of a certain
+(fiat) portion of the surface of the arm.
+The above can be summarized as follows:
+AXIOM: if b s-depends_on c at t & c s-depends_on d at t then b s-depends_on d at t. [054-002]
+Mutual dependence and transitive chains such as are illustrated in Figure 7 always bottom out in some
+independent continuant that is not a spatial region.
+EXAMPLES: John’s role of husband to Mary is dependent on Mary’s role of wife to John, and both are
+dependent on the object aggregate comprising John and Mary as member parts joined together through
+the relational quality of being married.
+THEOREM: If b s-depends_on something at t, then there is some c, which is an independent
+continuant and not a spatial region, such that b s-depends_on c at t. [136-001]
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 59 页] =====
+
+55
+Note that this theorem applies also to occurrents in the sense that every occurrent that is
+not a temporal or spatiotemporal region is s-dependent on some independent continuant that is
+not a spatial region. The theorem does not apply to sites and continuant fiat boundaries, but an
+analogous theorem could be formulated for these using the relation of what might be called
+boundary dependence. To see what this would mean, consider a rectangular block of marble. The
+surface of the block is a boundary of two dimensions, its edges are of one dimension, and its
+corners are of zero dimension. Each of these boundaries is dependent on the cuboid, but in a new
+sense of “dependence”. The boundary a of an object b is boundary-dependent on object b if and
+only if it is necessarily such that a can exist only if either b exists or there exists some part of b
+that includes a as part. To see what is at issue here, imagine that there is some capsule of a
+supremely powerful corrosive acid inside the marble block that is eating the marble away, by
+degrees, from the inside. As the marble is progressively destroyed its boundaries are at first
+unaffected. They will continue to exist for just as long as there is at least some remaining part of
+the block that includes them as part. Since this remaining part can be arbitrarily thin, there is a
+sense in which the boundary itself is of zero thickness.
+Quality
+BFO 2.0 acknowledges two major familiars of s-dependent continuants, namely qualities and realizable
+dependent continuants. (Again, no claims are made as to the exhaustiveness of this classification.)
+Solubility, in order to be realized or manifested, requires a dissolving process which may have some solid
+piece of salt or sugar as participant. The crystalline quality of salt or sugar, in contrast, does not need any
+realization process.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 60 页] =====
+
+56
+ELUCIDATION: a quality is a specifically dependent continuant that, in contrast to roles and
+dispositions, does not require any further process in order to be realized. [055-001]
+EXAMPLES: the color of a tomato, the ambient temperature of this portion of air, the length of the
+circumference of your waist, the shape of your nose, the shape of your nostril, the mass of this piece
+of gold.
+Note that in the above list of examples we encounter a further type of dependence, turning on the fact that,
+for example, the color of a tomato depends in some sense on processes involving photons. This type of
+dependence is not dealt with in the BFO 2.0 specification, but will be treated in the future.
+Quality is a rigid universal:
+AXIOM: If an entity is a quality at any time that it exists, then it is a quality at every time that it
+exists. [105-001]
+DEFINITION: b quality_of c at t = Def. b is a quality & c is an independent continuant that is not a
+spatial region & b s-depends_on c at t. [056-002]
+DOMAIN: quality
+RANGE: independent continuant that is not a spatial region
+Qualities of spatial regions are restricted to qualities of size and shape.
+Relational quality
+There are relational qualities, which have a plurality of independent continuants as their bearers [6].
+DEFINITION: b is a relational quality = Def. for some independent continuants c, d and for some
+time t: b quality_of c at t & b quality_of d at t. [057-001]
+DEFINITION: b is a relational quality iff for some independent continuants c, d and for some time t, b is
+a quality & b specifically_depends_on c at t & b specifically_depends_on d at t
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 61 页] =====
+
+57
+EXAMPLES: a marriage bond, an instance of love, an obligation between one person and another.
+Examples of relational processes such as kissing or hitting are discussed below.
+Relational qualities, like qualities in general, are entities in their own right; relational processes such as
+kissing or hitting are also entities in their own right. This means that they have counterparts both on the
+level of instances and on the level of universals. (This does not hold for relations such as instance_of or
+part_of, for which it does not make sense to speak of instances,)
+Internal relations such as comparatives (larger-than, heavier-than …) are also not entities in their own right.
+If John is taller than Mary, then this is accounted for exclusively in terms of John’s and Mary’s respective
+height qualities, and in terms of the fact (not an extra entity in the BFO sense) that each of these heights
+instantiates a certain determinate height universal and that the totality of such universals form a certain
+linear order. (If Mary is a human being then there is similarly no extra entity – for example, no instance of
+the relation of instantiation – that is needed to make this true.)
+Realizable entity
+ELUCIDATION: To say that b is a realizable entity is to say that b is a specifically dependent
+continuant that inheres in some independent continuant which is not a spatial region and is of a
+type instances of which are realized in processes of a correlated type. [058-002]
+EXAMPLES: the role of being a doctor, the role of this boundary to delineate where Utah and
+Colorado meet, the function of your reproductive organs, the disposition of your blood to coagulate,
+the disposition of this piece of metal to conduct electricity.
+Here examples of correlated process types are, respectively: diagnosing, inseminating, formation of a clot,
+transmission of an electric current.
+Relation of realization
+ELUCIDATION: to say that b realizes c at t is to assert that
+there is some material entity d
+& b is a process which has participant d at t
+& c is a disposition or role of which d is bearer_of at t
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 62 页] =====
+
+58
+& the type instantiated by b is correlated with the type instantiated by c. [059-003]
+DOMAIN: process
+RANGE: realizable entity
+THEOREM: if a realizable entity b is realized in a process p, then p stands in the has_participant
+relation to the bearer of b. [106-002]
+AXIOM: All realizable dependent continuants have independent continuants that are not spatial
+regions as their bearers. [060-002]
+There are reciprocal realizable dependent continuants in the sense defined above (e.g. the husband and wife
+roles, as described in [28, 79]).
+Role (externally-grounded realizable entity)
+ELUCIDATION: b is a role means:
+b is a realizable entity
+& b exists because there is some single bearer that is in some special physical,
+social, or institutional set of circumstances in which this bearer does not have to
+be
+& b is not such that, if it ceases to exist, then the physical make-up of the bearer is
+thereby changed. [061-001]
+EXAMPLES: the priest role, the student role, the role of subject in a clinical trial, the role of a stone
+in marking a property boundary, the role of a boundary to demarcate two neighboring
+administrative territories, the role of a building in serving as a military target
+‘Role’ is another name for what we might call an extrinsic or externally-grounded realizable entity. An
+entity has a certain role not because of the way it itself is, but because of something that happens or obtains
+externally, for example a student is enrolled in an institution of learning, a patient is enrolled in a clinical
+trial.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 63 页] =====
+
+59
+Optionality of roles
+Because a role is not a consequence of the in-built physical make-up of its bearer, roles are optional in the
+sense that the bearer of a role can lose this role without being thereby physically changed. If the role ceases
+to exist, then it is not the case that the bearer must physically change. Roles characteristically involve some
+form of social ascription or imputation.
+Some qualities and dispositions are non-optional in the sense that, if they cease to exist, then their bearer
+ceases to exist. (Consider for example the quality mass.) Such cases will be dealt with in a future version
+of BFO.
+Having a role vs. playing a role
+An entity is sometimes said to play a role, as when a passenger plays the role of a pilot on a commercial
+plane in an emergency, or a forged bearer bond plays the role of providing security for a loan; but neither
+the person nor the bearer bond actually have those roles. BFO 2.0 only specifies the has_role relation.
+Disposition (internally-grounded realizable entity)
+ELUCIDATION: b is a disposition means:
+b is a realizable entity
+& b’s bearer is some material entity
+& b is such that if it ceases to exist, then its bearer is physically changed,
+& b’s realization occurs when and because this bearer is in some special physical
+circumstances,
+& this realization occurs in virtue of the bearer’s physical make-up. [062-002]
+EXAMPLES: an atom of element X has the disposition to decay to an atom of element Y, the cell
+wall is disposed to transport cellular material through endocytosis and exocytosis, certain people
+have a predisposition to colon cancer, children are innately disposed to categorize objects in
+certain ways.
+There are no relational dispositions. Thus each disposition is the disposition of exactly one bearer.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 64 页] =====
+
+60
+Unlike roles, dispositions are not optional. If an entityhas a certain physical structure, then it has a certain
+disposition. If its physical makeup is changed then it may lose that disposition. A disposition can for this
+reason also be referred to as an internally-grounded realizable entity. That is, it is a realizable entity that is
+a reflection of the (in-built or acquired) physical make-up of the material entity in which it inheres.
+AXIOM: If b is a realizable entity then for all t at which b exists, b s-depends_on some material
+entity at t. [063-002]
+Dispositions exist along a strength continuum, depending on threshold which has to be overcome for the
+bearer to realize the disposition. Weaker dispositions are realized in only a fraction of triggering cases.
+Stronger dispositions are realized in a much larger fraction [89].
+Each disposition type is associated with one or more characteristic realization process types – types which
+are instantiated by those processes in which the respective disposition instance is realized. Dispositions
+may also be associated with characteristic trigger process types – instantiated by processes (for example,
+for the disposition we call ‘fragility’, the process of being dropped on a hard surface) in which they are
+realized. The term ‘causality’ is often applied to refer to such trigger-and-realization process pairs. BFO
+does not yet incorporate a theory of causality, though it is presumed that any such theory will take such
+process pairs – alongside our treatment of types of causality unity above – as its starting point.
+Diseases are dispositions according to OGMS [27]. We are referring to dispositions also when we consider
+genetic and other risk factors for specific diseases. The latter are predispositions to disease – in other words
+they are dispositions (elevated risks) to acquire certain further dispositions. The realization of such a
+predisposition consists in processes which change the physical makeup of its bearer in such a way that parts
+of this bearer then serve as the material basis for a disease.
+Function
+ELUCIDATION: A function is a disposition that exists in virtue of the bearer’s physical make-up and
+this physical make-up is something the bearer possesses because it came into being either through
+evolution (in the case of natural biological entities) or through intentional design (in the case of
+artifacts), in order to realize processes of a certain sort. [064-001]
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 65 页] =====
+
+61
+EXAMPLES: the function of amylase in saliva to break down starch into sugar, the function of a
+hammer to drive in nails, the function of a heart pacemaker to regulate the beating of a heart through
+electricity
+Functions are realized in processes called functionings. Each function has a bearer with a specific type of
+physical make-up. This is something which, in the biological case, the bearer is of a type which has naturally
+evolved to carry this function (as in the hypothalamus’ secretion of hormones). In the artifact case, it is
+something which the bearer is of a type which is the result of design (as in an Erlenmeyer flask designed to
+hold liquid) or also (as in the case of penicillin) has been deliberately selected for. The cavity (site) in the
+interior of the flask does not have a function in its own right, but only by inheritance from its material host.
+It is not accidental or arbitrary that a given eye has the function to see or that a given screwdriver has been
+designed and constructed with the function of fastening screws. Rather, these functions are integral to these
+entities in virtue of the fact that the latter have evolved, or been constructed, to have a corresponding
+physical make-up. Thus the heart’s function is to pump blood, and not merely to produce thumping sounds.
+The latter are by-products of the heart’s proper functioning. The screwdriver’s function is in addition bound
+together with the disposition of the screw: the two are mutually dependent on each other (a case of reciprocal
+generic dependence – see below – since the screwdriver function can be realized with the aid of many
+different screws).
+Like dispositions of other sorts, a function is an internally-grounded realizable entity: it is such that, if it
+ceases to exist, then its bearer is physically changed. In some cases an entity may preserve its function even
+while it is physically changed in ways which make it unable to function. For a lung or attic fan to be non-
+functioning is an indication that the physical make-up of these things has changed – in the case of the lung
+perhaps because of a cancerous lesion; in the case of the attic fan because of a missing screw. But these
+entities then still have their functions; it is simply that they are unable to exercise these functions until the
+physical defect is rectified, for example through clinical intervention or mechanical repair. The entities
+would lose their function only if they were changed drastically, for example, in the case of the lung, through
+the death of the host organism [90].
+In the past, we have distinguished two varieties of function, artifactual function and biological function.
+These are not asserted subtypes of BFO:function however, since the same function – for example: to pump,
+to transport – can exist both in artifacts and in biological entities. The asserted subtypes of function that
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 66 页] =====
+
+62
+would be needed in order to yield a separate monoheirarchy are not artifactual function, biological function,
+etc., but rather transporting function, pumping function, etc.
+Defined relations
+DEFINITION: a role_of b at t =Def. a is a role and a inheres_in b at t. [065-001]
+DEFINITION: a disposition_of b at t =Def. a is a disposition and a inheres_in b at t. [066-001]
+DEFINITION: a function_of b at t =Def. a is a function and a inheres_in b at t. [067-001]
+DEFINITION: a has_role b at t =Def. b role_of a at t. [068-001]
+DEFINITION: a has_disposition b at t =Def. b disposition_of a at t. [069-001]
+DEFINITION: a has_function b at t =Def. b function_of a at t. [070-001]
+Material basis
+Dispositions (and thus also functions) are introduced into BFO in order to provide a means for referring to
+what we can think of as the potentials or powers of things in the world without the need to quantify over
+putative ‘possible worlds’ or ‘possible objects’. Whenever a disposition exists, then it is a disposition of
+some thing, namely its material bearer. Dispositions exist in every case because there is some corresponding
+portion of reality that is non-dispositional in nature, which we call the material basis of the disposition. The
+relevant relation can be elucidated as follows:
+ELUCIDATION: b has_material_basis c at t means:
+b is a disposition
+& c is a material entity
+& there is some d bearer_of b at t
+& c continuant_part_of d at t
+& d has_disposition b at t because c continuant_part_of d at t. [071-002]
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 67 页] =====
+
+63
+EXAMPLES: the material basis of the disposition to wear unevenly of John’s tires is the worn
+suspension of his car; the material basis of John’s current disposition to cough includes the viral
+infection in his upper respiratory tract; the neurons in his throat that are able to detect abnormal
+sensations; the neurons in the brain that initiate the cough response; the motor neurons that move
+the diaphragm; (some part of) the diaphragm itself; and (some part of) John’s lungs.
+In some cases the material basis is associated with a certain quality. Thus if a portion of glass is transparent,
+then the material basis of this transparency is the portion of glass itself. But more can be said, namely that
+the transparency obtains because the molecules in this portion of glass are currently organized in a certain
+way, thus the aggregate of molecules has a quality: lattice structure.
+3.8 Generically dependent continuant
+ELUCIDATION: b g-depends on c at t
+1
+means: b exists at t
+1
+and c exists at t
+1
+& for some type B it holds that (c instantiates B at t )
+1
+& necessarily, for all t (if b exists at t then some instance_of C exists at t)
+& not (b s-depends_on c at t ). [072-003]
+1
+DOMAIN: generically dependent continuant
+RANGE: independent continuant
+AXIOM: if b g-depends_on c at some time t, then b g-depends_on something at all times at which
+b exists. [073-001]
+DEFINITION: b is a generically dependent continuant = Def. b is a continuant that g-depends_on
+one or more other entities. [074-001]
+EXAMPLES: the pdf file on your laptop, the pdf file that is a copy thereof on my laptop; the sequence
+of this protein molecule; the sequence that is a copy thereof in that protein molecule.
+As we saw, BFO’s specifically dependent continuants are subject to the axiom of non-migration – they
+cannot migrate from one bearer to another. Generically dependent continuants, in contrast, can in a sense
+migrate, namely through a process of exact copying which allows, for example, the very same information
+artifact to be saved to multiple storage devices.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 68 页] =====
+
+64
+We can think of generically dependent continuants, intuitively, as complex continuant patterns (complex
+qualities) of the sort created by authors or designers, or (in the case of DNA sequences) through the
+processes of evolution. Further examples of generically dependent continuants include: the chessboard
+pattern, the Coca Cola logo, the pattern of a traffic sign. Each such pattern exists only if it is concretized in
+some counterpart specifically dependent continuant – the pattern of black and white squares on this wooden
+chessboard here before me; the pattern of red and white swirls on the label of this Coca Cola bottle; the
+pattern of paint on this traffic signboard.
+Such patterns can be highly complex. A certain pattern (of letters of the alphabet and associated punctuation
+and spacing) which is a work of literature is concretized in the patterns of ink marks in this and that
+particular copy of the work. When you create a novel, you first of all create an s-dependent pattern of
+inkmarks on your manuscript, a pattern that only exists when ink marks are spread around in a certain way.
+In addition, you create also a particular instance of the generically dependent continuant type novel. When
+you print further copies in book form, then you create multiple particular instances of the independent
+continuant type book.
+Relation of concretization
+ELUCIDATION: b concretizes c at t means:
+b is a specifically dependent continuant
+& c is a generically dependent continuant
+& for some independent continuant that is not a spatial region d,
+b s-depends_on d at t
+& c g-depends on d at t
+& if c migrates from bearer d to another bearer e than a copy of b will be created
+in e. [075-002]
+DOMAIN: specifically dependent continuant
+RANGE: generically dependent continuant
+The entries in your database are patterns instantiated as quality instances in your hard drive. The database
+itself is an aggregate of such patterns. When you create the database you create a particular instance of the
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 69 页] =====
+
+65
+generically dependent continuant type database. Each entry in the database is an instance of the generically
+dependent continuant type IAO: information content entity.
+Generically dependent continuants can be concretized in multiple ways; you may concretize a poem as a
+pattern of memory traces in your head. You may concretize a piece of software by installing it in your
+computer. You may concretize a recipe that you find in a cookbook by turning it into a plan which exists
+as a realizable dependent continuant in your head.
+AXIOM: if b g-depends on c at some time t, then there is some d, such that d concretizes b at t and
+d s-depends_on c at t. [076-001]
+Works of music and experimental protocols
+In the case of a work of music such as Beethoven’s 9th Symphony, there is a certain abstract pattern, a
+generically dependent continuant, which we shall call #9. #9 is an instance of the type symphony, which is
+itself a subtype of the type musical work. #9 is concretized in certain specifically dependent continuant
+patterns of ink marks that we find in printed copies of the score, or (for example) in certain specifically
+dependent continuant patterns of grooves in vinyl disks. The score is an instance of the generically
+dependent continuant type plan specification, specifying how to create a corresponding musical
+performance. This plan specification is concretized in distributed fashion in the form of a network of
+subplans distributed across the minds of the conductor and the members of the orchestra, together forming
+a plan to create a musical performance of #9. This complex realizable dependent continuant is then realized
+when conductor and orchestra work together to create a certain pattern of air vibrations conforming to the
+score and audible to an audience through certain associated patterns of excitations of their auditory nerves.
+One consequence of the above is that we cannot in fact listen to Beethoven’s 9th Symphony, but rather only
+to performances thereof.
+Analogously, when a research team decides to perform an experiment by following a published protocol,
+the protocol itself is a generically dependent continuant instance of the type plan specification. The leader
+of the research team concretizes this protocol in her mind to create that specifically dependent realizable
+continuant which is her plan for carrying out this experiment. At the same time, she creates a series of sub-
+protocols, which are plan specifications for each of her various team members. Each of the latter is then
+concretized in the mind of the appropriate team member as a plan for carrying out corresponding
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 70 页] =====
+
+66
+subactivities within the experiment. The experiment itself is the total realization of these plans, having
+outputs such as publications, databases, and so forth, as described in the Ontology for Biomedical
+Investigations (OBI).
+3.9 Occurrent
+ELUCIDATION: An occurrent is an entity that unfolds itself in time or it is the instantaneous
+boundary of such an entity (for example a beginning or an ending) or it is a temporal or
+spatiotemporal region which such an entity occupies_temporal_region or
+occupies_spatiotemporal_region. [077-002]
+The realm of occurrents has fewer natural units than the realm of independent continuants. Thus no
+counterpart of ‘object’ can be found here. In BFO 1.0 ‘process’ served as such a counterpart. In BFO 2.0
+‘process’ is, rather, the occurrent counterpart of ‘material entity’. Those natural – as contrasted with
+engineered, deliberately executed – units which do exist in the realm of occurrents are typically either
+parasitic on the existence of natural units on the continuant side, or they are fiat in nature. Thus we can
+count lives; we can count football games; we can count chemical reactions performed in experiments or in
+chemical manufacturing. We cannot count the processes taking place, for instance, in an episode of insect
+mating behavior.
+Even where natural units are identifiable, for example cycles in a cyclical process such as the beating of a
+heart, the processes in question form a sequence with no discontinuities. Thus there are here no temporal
+gaps that are analogous to the spatial gaps that separate for instance billiard balls or planets. Lives of
+organisms are process units, but they too result from a continuous series of pre-life, processes, and they
+unfold in turn into a continuous series of post-life processes. Clear examples of boundaries of processes are
+almost always of the fiat sort (midnight, a time of death as declared in an operating theater or on a death
+certificate, the initiation of a state of war).
+Occurrents are processes, or the boundaries of processes, or temporal or spatial temporal regions. Processes
+can be arbitrarily summed and divided. In particular, we can identify sub-processes – temporal parts –
+which are fiat segments occupying constituent temporal intervals of the temporal interval occupied by the
+process as a whole. Relation of temporal parthood
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 71 页] =====
+
+67
+We introduced above the relation occurrent_part_of. We can now identify in its terms the sub-relation
+temporal_part_of which holds between two occurrents when the former is a phase or subprocess (a slice
+or segment) of the latter:
+temporal
+part of
+process p process p
+e
+time
+Figure 1: Temporal part of process
+e
+DEFINITION: b temporal_part_of c =Def.
+b occurrent_part_of c &
+& for some temporal region t, b occupies_temporal_region t
+& for all occurrents d, t (if d occupies_temporal_region t & t occurrent_part_of t
+then (d occurrent_part_of b iff d occurrent_part_of c)). [078-003]
+Thus b is exactly the restriction of c to t. The process of a footballer’s heart beating once is an occurrent
+part but not a temporal_part of a game of football.
+EXAMPLES: your heart beating from 4pm to 5pm today is a temporal part of the process of your heart
+beating; the 4th year of your life is a temporal part of your life. The first quarter of a game of football is
+a temporal part of the whole game. The process of your heart beating from 4pm to 5pm today is a
+temporal part of the entire process of your heart beating. The 4th year of your life is a temporal part of
+your life, as is the process boundary which separates the 3rd and 4th years of your life.
+DEFINITION: b proper_temporal_part_of c =Def. b temporal_part_of c & not (b = c). [116-001]
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 72 页] =====
+
+68
+THEOREM: if b proper_temporal_part_of c, then there is some d which is a
+proper_temporal_part_of c and which shares no parts with b. [117-002]
+Check [117-002] provable as theorem from definition and axioms of mereology.
+Temporal parts are often referred to as stages or phases of an occurrent.
+AXIOM: b is an occurrent entity iff b is an entity that has temporal parts. [079-001]
+Since temporal regions are temporal parts (though not temporal proper parts) of themselves, this means,
+in particular, that zero-dimensional temporal regions (temporal instants) are also occurrents.
+Subtypes of occurrent are:
+process
+process profile (experimental)
+history
+process boundary
+temporal region
+zero-dimensional temporal region
+one-dimensional temporal region
+spatiotemporal region
+Projection relations
+ELUCIDATION: To say that each spatiotemporal region s temporally_projects_onto some temporal
+region t is to say that t is the temporal extension of s. [080-003]
+ELUCIDATION: To say that spatiotemporal region s spatially_projects_onto spatial region r at t is
+to say that r is the spatial extent of s at t. [081-003]
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 73 页] =====
+
+69
+Every spatiotemporal region projects onto some temporal region, and at every time instant within its extent
+onto some spatial region (all of this relative to some frame).
+The occupies and occurs_in relations
+ELUCIDATION: p occupies_spatiotemporal_region s. This is a primitive relation between an
+occurrent p and the spatiotemporal region s which is its spatiotemporal extent. [082-003]
+DOMAIN: occurrent
+RANGE: spatiotemporal region
+ELUCIDATION: p occupies_temporal_region t. This is a primitive relation between an occurrent p
+and the temporal region t upon which the spatiotemporal region p
+occupies_spatiotemporal_region projects. [132-001]
+DOMAIN: occurrent
+RANGE: temporal region
+AXIOM: Every temporal region occupies_temporal_region itself. [137-001]
+The occupies_spatiotemporal_region and occupies_temporal_region relations are the counterpart, on
+the occurrent side, of the relation occupies_spatial_region.
+DEFINITION: b occurs_in c iffb is a process and c is a material entity or
+immaterial entity& there exists a spatiotemporal region r and b
+occupies_spatiotemporal_region r& for all t, if b exists_at t then c exists_at t & there
+exist spatial regions s and s' where
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 74 页] =====
+
+70
+b spatially_projects_onto s at t
+& c occupies_spatial_region s' at t
+& s is a proper_continuant_part_of s' at t [143-001]
+3.10 Processes
+Process
+DEFINITION: p is a process = Def. p is an occurrent that has temporal proper parts and for some
+time t, p s-depends_on some material entity at t. [083-003]
+EXAMPLES: the life of an organism, a process of sleeping, a process of cell-division, a beating of
+the heart, a process of meiosis, the course of a disease, the flight of a bird, your process of aging.
+Histories are one important subtype of process.
+Just as there are relational qualities, so also there are relational processes, which s-depends_on multiple
+material entities as their relata.
+Examples of relational processes: John seeing Mary [1, 4], a moving body’s crashing into a wall, a game
+of snooker, the videotaping of an explosion.
+History
+ELUCIDATION: A history is a process that is the sum of the totality of processes taking place in the
+spatiotemporal region occupied by a material entity or site, including processes on the surface of
+the entity or within the cavities to which it serves as host. [138-001]
+See the OGMS definition of ‘extended organism’ and also the treatment of embryontology in [13].) The
+history of a material entity will include, on the above account, the movements of neutrinos within the
+interior of the entity as they pass through. In OGMS (Check) we define the life course of an organism as
+the process which has as parts all the processes in which the organism is participant.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 75 页] =====
+
+71
+The relation between a material entity and its history is one-to-one. Histories are thus very special kinds of
+processes, since not only is it the case that, for any material entity a, there is exactly one process which is
+the history of a, but also is it the case that for every history there is exactly one material entity which it is
+the history of.
+ELUCIDATION: b history_of c if c is a material entity or site and b is a history that is the unique
+history of cAXIOM: if b history_of c and b history_of d then c=d [XXX-001]DOMAIN: history
+[XXX-001]
+RANGE: material entity or site [XXX-001]
+DEFINITION: b has_history c iff c history_of b [XXX-001]Histories are additive. Thus for any two
+material entities b and c, the history of the sum of b and c is the sum of their histories.
+Process boundary
+DEFINITION: p is a process boundary =Def. p is a temporal part of a process & p has no proper
+temporal parts. [084-001]
+AXIOM: Every process boundary occupies_temporal_region a zero-dimensional temporal region.
+[085-002]
+EXAMPLE: the boundary between the 2nd and 3rd year of your life.
+Relation of participation
+ELUCIDATION: has_participant is an instance-level relation between a process, a continuant, and
+a temporal region at which the continuant participates in some way in the process. [086-003]
+DOMAIN: process
+RANGE: independent continuant that is not a spatial region, specifically dependent continuant,
+generically dependent continuant
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 76 页] =====
+
+72
+AXIOM: if b has_participant c at t then b is an occurrent. [087-001]
+AXIOM: if b has_participant c at t then c is a continuant. [088-001]
+AXIOM: if b has_participant c at t then c exists at t. [089-001]
+AXIOM: if b has_participant c at t & c is a specifically dependent continuant, then there is some
+independent continuant that is not a spatial region d, c s-depends_on d at t & b s-depends_on d
+at t. [090-003]
+AXIOM: if b has_participant c at t & c is a generically dependent continuant, then there is some
+independent continuant that is not a spatial region d, and which is such that c g-depends on d at t
+& b s-depends_on d at t. [091-003]
+Thus both specifically and generically dependent entities participate in processes – for example when a file
+is copied from one hard drive to another – but only via the bearers of their specifically dependent
+concretizations.
+Spatial regions do not participate in processes.
+On the participation of qualities in processes see the treatment of qualitative change, below.
+3.11 Qualities and processes as s-dependent entities
+The ontological square
+BFO generalizes Zemach’s idea of a continuant entity by allowing not only things (such as pencils and
+people) as continuants, but also entities that are dependent on things, such as qualities, roles and
+dispositions. BFO thereby draws not merely on Aristotle’s distinction between universals and particulars,
+but also on his division of substances and accidents, which reappears in BFO as the opposition between
+independent and dependent continuants.
+Determinable and Determinate Quality Universals
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 77 页] =====
+
+73
+Qualities, in BFO, are entities in their own right (of the sort referred to elsewhere in the literature as
+tropes, or individual accidents). They are entities which are dependent on the independent continuant
+entities (such as planets, organisms, molecules) which are their bearers.
+Qualities instantiate quality universals, which are divided into determinable (such as temperature, length
+and mass) and determinate (such as: 37.0°C temperature, 1.6 meter length, and 4 kg mass). (Anticipating
+our discussion of ‘process profile universals’ later in this document, we might refer to determinate quality
+universals as quality profiles.) [84]
+Determinable quality universals are rigid, in the sense that, if a determinable quality universal is
+exemplified by a particular bearer at any time during which this bearer exists, then it is exemplified at
+every such time. John’s temperature (a certain quality instance inhering in John from the beginning to the
+end of his existence, instantiates the same determinable universal temperature from the beginning to the
+end of John’s existence. Determinate quality universals, on the other hand, are non-rigid: the same quality
+instance may instantiate different determinate universals at different times, as in Figure 8. A parallel
+distinction between determinable and determinate applies also to realizable entities.
+Figure 8: John's temperature and some of the determinable and determinate universals it instantiates at different times
+We note in passing that the determinate temperature universals are independent of whatever system of
+units is used to describe them. The universals here referred to in terms of degrees Celsius would be
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 78 页] =====
+
+74
+instantiated even in a world in which a system of units for measuring temperature had never been
+established.
+When clinicians speak for example of John’s temperature as being within some ‘normal’ range, then they
+are referring to the determinate qualities inhering in John, but they are describing them in relation to the
+average of the corresponding qualities inhering in other persons in the same reference population. A
+single person has a normal temperature only relative to (the temperature qualities of) persons in one or
+other larger population (for example healthy persons at rest in an indoor environment, persons recovering
+from pneumonia, and so on).
+Our primary concern here is with BFO’s treatment of occurrents, which include processes, process
+boundaries (for example beginnings and endings), and the temporal intervals and temporal instants which
+processes and process boundaries occupy. Because processes are extended in time, this means that, for
+each process, we can identify arbitrarily many sub-processes occupying sub-intervals of the temporal
+interval occupied by the process as a whole.
+The assertion that one entity is an occurrent part of a second entity means simply that both are occurrents
+and that the first is a part of the second. The sum of processes taking place in your upper body during the
+course of your life is a proper continuant part of the sum of all processes taking place in your whole body
+during the same interval of time. There is however a narrower relation which holds between one
+occurrent and another when the former is exactly the restriction of the latter to a temporal region that is a
+proper part of the temporal region occupied by the latter. What it is for one entity to be a temporal part
+of a second entity is defined above.
+The problem of process measurement data
+Process measurements, and processes of measurement, and measurement data, do not, strictly speaking,
+fall within the province of a formal ontology such as BFO. However, it is of value to explore what
+happens when BFO is used to annotate the results of measurements of qualities. In a typical case, for
+example the measurement of your height, the following elements can be distinguished:
+(1) the BFO:object that is you,
+(2) the BFO:quality that is your height,
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 79 页] =====
+
+75
+(3) the BFO:two-dimensional spatial region that is the distance from the top of your head to the
+base of your feet that is measured when we measure your height,
+The result of this measurement is referred to by means of
+(4) the IAO:scalar measurement datum: ‘1.7 m tall’.
+Each item on this list is unproblematically identifiable as instantiating a BFO category. (4) is a data item,
+for instance a record in some file on your laptop. The data item is said to be ‘generically dependent’ upon
+its bearer, since it can be transferred to another laptop through a process of exact copying. The
+temperature of your laptop, in contrast, is specifically dependent on the laptop, since the temperature of a
+material entity (the temperature trope, this specific instance of the universal temperature), cannot migrate
+to another material entity.
+When attempts were made to develop a corresponding analysis in BFO terms of the data resulting from
+measurements of processes, a problem arose. In the case of a body moving with constant speed, for
+example, we can here distinguish at least the following elements:
+(1) the BFO:object that is moving,
+(2) the BFO:process of moving,
+(3) the BFO:temporal region occupied by this process,
+(4) the BFO:spatiotemporal region occupied by this process (path of the motion),
+(5) the speed of the process at some temporal instant t,
+where (5) is referred to by means of
+(6) the IAO:scalar measurement datum: ‘3.12 meters per second’.
+Each of items (1)-(4) and (6) instantiates a readily identifiable BFO category. Item (5), on the other hand,
+presents a problem, since the obvious candidate category of process quality, a counterpart on the
+occurrent side of BFO:quality on the side of continuants, is not recognized by BFO. To see why not,
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 80 页] =====
+
+76
+consider the following scenario, which is designed to illustrate the contrasting logico-ontological orders
+governing the continuant and occurrent realms as BFO conceives them. [14]
+Why processes do not change
+Imagine, first, John, a BFO:object, who, on the first of the month, either does or does not go on a one-
+month diet. In the former case John’s determinable weight quality will decrease; in the latter case this
+quality will remain constant. In either case at the end of the month, John will remain the same object as he
+was on the first of the month. Both John and his weight are first class entities, thus instantiating universals
+(person, and weight) represented in corresponding BFO-conformant ontologies.
+In the case of a process – for example John’s life – in contrast, no parallel scenario is imaginable. Of
+course we can imagine John’s life as varying under two different scenarios – life with diet; life without
+diet. But then, however small the variation from one imagined life to another, we are here imagining two
+different lives.
+As Galton and Mizoguchi point out [53], persuasive arguments have been presented in the literature to the
+effect that processes cannot change, because processes are changes (they are changes in those continuant
+entities which are their participants). Certainly we have ways of speaking whose surface grammar
+suggests that processes can change. But when we say, for example, let’s speed up this process, then what
+we mean is: let’s ensure that some on-going process is one which will be quicker than the process that
+would have occurred had we not made some specific extra effort.
+Because independent continuants may gain and lose parts over time, the instance-level parthood relation
+on the side of continuants is indexed by time. The instance-level parthood relation on the side of
+occurrents, in contrast, holds always in a non-indexed way. Certainly a process can have as successive
+temporal parts subprocesses which differ in manifold ways. But it is here the participants in the process
+that change – and these participants are in every case continuants.
+Some continuant universals, such as larva or fetus are non-rigid, in the sense that if some organism b
+instantiates the universal larva at t, then it does not follow that b instantiates larva at all times at which b
+exists, since larva is a non-rigid universal. Universals on the side of occurrents, in contrast, are always
+rigid, so that if an occurrent instantiates a universal at some time, then it instantiates this universal at all
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 81 页] =====
+
+77
+times. [16] This is because, while continuants can change their type from one time to the next (as when
+an embryo becomes a fetus, which in turn becomes an infant [13], no similar sort of change can be
+identified on the side of occurrents.
+First approximation to a solution of the problem of process measurement data
+The problem lies properly in the coverage domain of IAO. Yet it needs to be dealt with here, since it gets
+to the heart of one seeming shortcoming of the BFO framework.
+A process of running can be described as increasing speed continuously over a certain interval of time.
+But again, it is more precisely the moving body that is changing, and not the process in which that body
+participates. Now we can of course talk as if given, say, a running with speed v, then there is some
+attribute of this process in addition to the running itself – namely the attribute that it is a process of
+increasing speed. And if BFO is to serve the needs of scientists in providing the basis for common
+vocabularies to be used in annotating measurement information, then it is of course essential that BFO
+provides some simple means for annotating attributions of this sort on the side of occurrents, just as it
+provides the means to annotate measurements and other of qualities of objects on the side of continuants.
+But our argument is that, for occurrents, such attributions are just a way of speaking: there is no extra
+first-class entity, in addition to the running process itself, which makes them true. How, then, do we
+respond to the need on the part of the users of BFO to annotate data deriving from measurement and other
+attributions which have processes as their targets?
+Our response is, in first approximation, very simple: when we predicate, for instance, ‘has speed 3.12
+m/s’, to a certain process of motion, then we are asserting not that that the process in question has some
+special quality (which the same process, in another scenario, might have lacked); rather, we are asserting
+that this process is of a certain special type. Thus an assertion to the effect that
+(1) motion p has speed v at t
+is analogous, not to:
+(2) rabbit r has weight w at t,
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 82 页] =====
+
+78
+but rather to:
+(3) rabbit r instance_of universal rabbit at t.
+(1), in other words, should be interpreted as being of the form:
+(4) motion p instance_of universal: motion with speed v at t.
+Note that this does not imply that a process can change its type from one moment to the next (any more
+than a rabbit can change its species. Rather, when a process is a process of moving at speed v a time t and
+a process of moving at speed v+ at time t+, then this is because parts of the process existing around time t
+instantiate a different types from parts of the process existing around t+.
+Note, too, that the above treatment of attribution in terms of instantiation reflects standard policy
+throughout the BFO ontology – part of a strategy to maintain BFO’s ontological simplicity. There are no
+qualities of occurrents, in BFO, just as there are no qualities of qualities, and also no qualities of spatial or
+temporal regions. Leaving aside the single case of qualities of independent continuants, attributions in
+BFO are quite generally treated in terms of the relation of instantiation, as in Table 1:
+spatial region r has volume w r instance_of universal spatial region with volume w
+volume quality q has value 2 cubic meters bearer of q exactly located in spatial region r and r
+at t instance_of universal 1 cubic meter spatial region
+temporal region t has duration d t instance_of universal temporal region with duration d
+process p has duration d process p occupies temporal region t and t instance_of
+universal temporal region with duration d
+temperature quality q has value 63° Celsius q instance_of universal 63° Celsius temperature quality
+Table 1: Examples of attributions in BFO
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 83 页] =====
+
+79
+3.12 Processes as dependent entities
+Processes themselves stand to the independent continuants which are their participants as qualities stand
+to the independent continuants which are their bearers. Our strategy is to use the instantiation relation
+between process instances and process universals as basis for an account of how process attributions
+(veridical process attribution talk) relate to the underlying reality. To make an approach along these lines
+work, however, we will need to find a way to do justice to the fact that the processes with which
+experimenters have to deal are typically highly complex in nature. A running process, for example, might
+simultaneously make true assertions to the effect that it is not merely an instance of determinable
+universals such as:
+ running process
+ constant speed running process
+ cardiovascular exercise process
+ air-displacement process
+ compression sock testing process
+but also of quantitatively determinate universals such as
+running process of 30 minute duration
+3.12 m/s motion process
+9.2 calories per minute energy burning process
+30.12 liters per kilometer oxygen utilizing process
+and so on.
+That processes involve change is then reflected in the fact that some of the universals on this list may hold
+non-rigidly; thus John’s process of running may be a 9.2 calories per minute energy burning process at
+one time and an 8.7 calories per minute energy burning process at another.
+Figure 9 illustrates the cardiac events occurring in the left ventricle in a single beat of a human heart. This
+figure tells us that each successive beating of the heart is such as to involve (at least) six different sorts of
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 84 页] =====
+
+80
+physiological processes, corresponding to measurements along the six distinct dimensions of aortic
+pressure, atrial pressure, ventricular pressure, ventricular volume, electrical activity, and voltage,
+respectively. (Here voltage is used as a proxy for the intensity of sound.) (As de Bono, et al., point out,
+these measurements reflect the variables encoded in models of human physiology created by scientists
+using of ordinary differential equations [85].)
+Figure 9. A Wiggers diagram, showing the cardiac events occurring in the left ventricle
+http://en.wikipedia.org/wiki/Cardiac_cycle.
+The figure illustrates how, when measuring activity in a complex system such as a human organism, it is
+variations only along specific structural dimensions of the corresponding whole process to which our
+measuring processes and the resultant measurement data relate. In the running case, these different
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 85 页] =====
+
+81
+measuring processes are directed to structural dimensions within the whole process pertaining to speed of
+motion, energy consumed, oxygen utilized, and so forth. In each case we focus on one structural
+dimension and ignore, or strip away in a process of selective abstraction, all other dimensions within the
+whole process.
+When measuring processes, selective abstraction yields in the simplest possible case representations of
+sequences of qualities. Such sequences of qualities are one simple example of what, in what follows, we
+shall call process profiles. When we measure, for example, the process of temperature increase in patient
+John, then John himself is the bearer of the temperature qualities that we measure and record on John’s
+temperature chart. And when we measure John’s growth process by taking measurements of his height
+and weight at regular intervals, then there, too, it is John who is the bearer of the qualities that we
+measure and record. Process profiles of this simple sort can be represented by means of a graph in which
+measures of a certain quality are plotted against time.
+Mutual dependence among qualities and their parts
+When we measure continuants, too, there is a similar process of selective abstraction, which yields –
+again in the simplest possible case – representations of qualities (of height, mass, and so on). In the realm
+of colour qualities, we can distinguish three dimensions of variation, corresponding to three reciprocally
+s-dependent parts of hue, brightness and saturation which can be measured independently. An instance of
+colour-hue cannot of its nature exist, except as bound up with some instance of brightness and saturation;
+instances of brightness and saturation, similarly, cannot exist except as bound up with some specific
+instance of colour hue [45]. This yields a dependence structure of the sort depicted in Figure 10. [3, 20]
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 86 页] =====
+
+82
+Figure 10: Three-sided mutual dependence of the three instance-level parts (a, b, c) of a colour instance: hue (),
+brightness () and saturation ().
+The parts represented in this Figure can be, again, separated out by the observer through a process of
+selective attention – as when we measure the saturation of a colour sample and ignore its hue and
+brightness – but they cannot exist except in the context of some whole of the given sort.
+3.13 Process profiles (experimental)
+We can identify dependence relations among processes and their parts of a variety of different sorts.
+When a key is used to open a lock, for example, then the movement of key and lock form a mutually
+dependent process pair, and something similar holds when a pair of boxers are sparring in the ring, or a
+pair of rumba dancers are moving together across the dance floor.
+For many families of processes, for example of human metabolism or physiology, researchers have
+identified complex repertoires of what we shall henceforth call process profile universals. It is instances
+of such universals that are represented in many of the assertions clinicians make when reporting process
+measurements in the form of time-series graphs (medical charts) of, for example, temperature, respiration
+or pulse rate. (See the Vital Sign Ontology [91] for further details.)
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 87 页] =====
+
+83
+We introduce, first, the relation process_profile_of between one process and another surrounding
+process, as a special sort of occurrent parthood relation, which we elucidate as follows:
+ELUCIDATION: b process_profile_of c holds when
+b proper_occurrent_part_of c
+& there is some proper_occurrent_part d of c which
+has no parts in common with b
+& is mutually dependent on b
+& is such that b, c and d occupy the same temporal region [094-005]
+We can now define process profile as follows:
+DEFINITION: b is a process_profile =Def. b is a process and there is some process c such that b
+process_profile_of c [093-002]
+A special subtype of such mutual dependence among process parts arises in cases such as are illustrated in
+Figure 9, where the process profile parts in question are of the sort that serve as the target of a process of
+measurement. The key to annotating many process measurement data in BFO terms is to identify the process
+profiles represented by the corresponding measurement charts created in the salient domains.
+When John is exercising and at the same time John is participating in a compression sock testing process,
+then the process profile which is John’s performance of the test is mutually dependent on the process profile
+which is John’s exercising. When heat is applied to a volume of gas in a closed container then the pressure
+of the gas will rise; when we measure the rise in temperature or in pressure of the gas then in each case we
+rely on selective abstraction, which enables us to identify and measure two distinct process profile parts of
+a single whole process. Here the process profiles involved are: increase in pressure of gas and increase in
+temperature of gas.
+Figure 9 is to be interpreted as representing a collection of mutually dependent process parts, just as Figure
+10 represented mutually dependent quality parts.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 88 页] =====
+
+84
+Quality process profiles
+The simplest type of process profiles are what we shall call ‘quality process profiles’, which are the
+process profiles which serve as the foci of the sort of selective abstraction that is involved when
+measurements are made of changes in single qualities, as illustrated, for example, by process profiles of
+mass, temperature, aortic pressure, and so on.
+Rate process profiles
+On a somewhat higher level of complexity are what we shall call rate process profiles, which are the
+targets of selective abstraction focused not on determinate quality magnitudes plotted over time, but
+rather on certain ratios between these magnitudes and elapsed times. A speed process profile, for
+example, is represented by a graph plotting against time the ratio of distance covered per unit of time.
+Since rates may change, and since such changes, too, may have rates of change, we have to deal here with
+a hierarchy of process profile universals at successive levels, including:
+ speed profile
+constant speed profile
+2 mph constant speed profile
+3 mph constant speed profile
+increasing speed profile
+acceleration profile
+constant acceleration profile
+32ft/s2 acceleration profile
+33 ft/s2 acceleration profile
+variable acceleration profile
+increasing acceleration profile
+and so on.
+Clearly, the types and subtypes listed here are analogous to the determinable and determinable types and
+subtypes of qualities recognized by BFO-conformant ontologies on the continuant side discussed already
+above. Here again the reader must bear in mind that in both sets of examples the determinate universals in
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 89 页] =====
+
+85
+question, while they need to be referred to using specific units of measure, are in fact unit-specification
+independent.
+Beat process profiles
+One important sub-family of rate process profiles is illustrated by the beat or frequency profiles of
+cyclical processes, illustrated by the 60 beats per minute beating process of John’s heart, or the 120 beats
+per minute drumming process involved in one of John’s performances in a rock band, and so on.
+Each such process includes what we shall call a beat process profile instance as part, a subtype of rate
+process profile in which the salient ratio is not distance covered but rather number of beat cycles per unit
+of time. Each beat process profile instance instantiates the determinable universal beat process profile.
+But it also instantiates multiple more specialized universals at lower levels of generality, selected from
+rate process profile
+beat process profile
+regular beat process profile
+3 bpm beat process profile
+4 bpm beat process profile
+irregular beat process profile
+increasing beat process profile
+and so on.
+In the case of a regular beat process profile, a rate can be assigned in the simplest possible fashion by
+dividing the number of cycles by the length of the temporal region occupied by the beating process profile
+as a whole. Irregular process profiles of this sort, for example as identified in the clinic, or in the readings
+on an aircraft instrument panel, are often of diagnostic significance.
+In the case of rate process profiles in general, measurement data are often expressed not in terms of the
+process profile instantiated across a temporal interval, but rather of what holds at some specific temporal
+instant. The latter is then defined in terms of the former in the following way:
+(5) John is moving with speed v at time instant t
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 90 页] =====
+
+86
+is to assert, in first approximation, that there is some temporal interval (t , t ), including t in its interior, in
+1 2
+which the speed v process profile is instantiated. More precisely (in order to take account of the fact that
+John may be moving with a continuously changing speed in the neighborhood of t), (5) must be
+formulated in something like the following terms:
+(6) Given any ε, however small, we can find some interval (t , t ), including t in its interior, during
+1 2
+which the speed w at which John is moving is such that the difference between w and v is less
+than ε.
+Note that the logical significance of the ‘at time instant t’ in (5) is distinct from what it is, for example, in
+(7) John has temperature 64° Celsius at time instant t
+In (7), we are using ‘at t’ as part of an assertion concerning the instantation by an individual of a
+continuant universal; in (5), we are using ‘at t’ to pick out a part of a process which instantiates an
+occurrent universal – where the instantiation relation itself is (as it were) timeless.
+3.14 Spatiotemporal region
+ELUCIDATION: A spatiotemporal region is an occurrent entity that is part of spacetime. [095-001]
+‘Spacetime’ here refers to the maximal instance of the universal spatiotemporal region.
+Spatiotemporal regions are such that they can be occupied_by processes.
+EXAMPLES: the spatiotemporal region occupied by a human life, the spatiotemporal region
+occupied by the development of a cancer tumor, the spatiotemporal region occupied by a process
+of cellular meiosis.
+AXIOM: All parts of spatiotemporal regions are spatiotemporal regions. [096-001]
+AXIOM: Each spatiotemporal region projects_onto some temporal region. [098-001]
+AXIOM: Each spatiotemporal region at any time t projects_onto some spatial region at t. [099-001]
+The projection relation will need to be defined in each case in terms of the frame employed.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 91 页] =====
+
+87
+AXIOM: Every spatiotemporal region s is such that s occupies_spatiotemporal_region s. [107-
+002]
+AXIOM: Every occurrent occupies_spatiotemporal_region some spatiotemporal region. [108-
+001]
+AXIOM: Every spatiotemporal region occupies_spatiotemporal_region itself.
+Temporal region
+3.15
+Given a temporal reference frame R, we can define ‘time ’ as the maximal instance of the universal
+R
+temporal region.
+ELUCIDATION: A temporal region is an occurrent entity that is part of time as defined relative to
+some reference frame. [100-001]
+AXIOM: Every temporal region t is such that t occupies_temporal_region t. [119-002]
+AXIOM: All parts of temporal regions are temporal regions. [101-001]
+A temporal region is an occurrent entity upon which a process can be projected. Temporal regions are
+introduced in BFO to provide a basis for consistent representation of temporal data, for example as
+described in [68].
+zero-dimensional temporal region
+ELUCIDATION: A zero-dimensional temporal region is a temporal region that is without extent.
+[102-001]
+EXAMPLES: a temporal region that is occupied by a process boundary; right now; the moment at
+which a finger is detached in an industrial accident; the moment at which a child is born, the
+moment of death.
+SYNONYM: temporal instant.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 92 页] =====
+
+88
+one-dimensional temporal region
+ELUCIDATION: A one-dimensional temporal region is a temporal region that is extended. [103-001]
+EXAMPLE: the temporal region during which a process occurs.
+one-dimensional temporal regionA temporal interval is a special kind of one-dimensional temporal region,
+namely one that is self-connected (is without gaps or breaks).
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 93 页] =====
+
+89
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 94 页] =====
+
+90
+4 References
+1. Kevin Mulligan and Barry Smith, “A Relational Theory of the Act”, Topoi, 5/2 (1986), 115–130.
+2. Barry Smith, “Logic, Form and Matter”, Proceedings of the Aristotelian Society, Supplementary
+Volume 55 (1981), 47–63.
+3. Barry Smith and Kevin Mulligan, “Framework for Formal Ontology”, Topoi, 3 (1983), 73–85.
+4. Barry Smith, “Acta cum fundamentis in re”, Dialectica, 38 (1984), 157–178.
+5. Barry Smith, “Mereotopology: A Theory of Parts and Boundaries”, Data and Knowledge Engineering,
+20 (1996), 287–303. Published version
+6. Barry Smith, “On Substances, Accidents and Universals: In Defence of a Constituent Ontology”,
+Philosophical Papers, 26 (1997), 105–127.
+7. Barry Smith and Achille Varzi, “The Niche”, Nous, 33:2 (1999), 198–222.
+8. Barry Smith, “Fiat Objects”, Topoi, 20: 2 (September 2001), 131–148.
+9. Barry Smith and Achille Varzi, “Fiat and Bona Fide Boundaries”, Philosophy and Phenomenological
+Research, 60: 2 (March 2000), 401–420.
+10. Barry Smith and Achille Varzi, “Surrounding Space: The Ontology of Organism-Environment
+Relations”, Theory in Biosciences, 121 (2002), 139–162.
+11. Barry Smith and Berit Brogaard, “A Unified Theory of Truth and Reference”, Logique et Analyse, No.
+169-170 (2000, published 2003), 49–93.
+12. Barry Smith and David M. Mark, “Do Mountains Exist? Towards an Ontology of Landforms”,
+Environment and Planning B (Planning and Design), 30(3) (2003), 411–427.
+13. Barry Smith and Berit Brogaard, “Sixteen Days”, The Journal of Medicine and Philosophy, 28 (2003),
+45–78.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 95 页] =====
+
+91
+14. Pierre Grenon and Barry Smith, “SNAP and SPAN: Towards Dynamic Spatial Ontology”, Spatial
+Cognition and Computation, 4: 1 (March 2004), 69–103.
+15. Barry Smith and Pierre Grenon, “The Cornucopia of Formal-Ontological Relations”, Dialectica, 58: 3
+(2004), 279–296.
+16. Barry Smith, Werner Ceusters, Bert Klagges, Jacob Köhler, Anand Kumar, Jane Lomax, Chris
+Mungall, Fabian Neuhaus, Alan Rector and Cornelius Rosse, “Relations in Biomedical Ontologies”,
+Genome Biology (2005), 6 (5), R46. PMC1175958
+17. David P. Hill, Barry Smith, Monica S. McAndrews-Hill, Judith A. Blake, “Gene Ontology Annotations:
+What they mean and where they come from”, BMC Bioinformatics, 2008; 9(Suppl 5): S2. PMC2367625
+18. Thomas Bittner, Maureen Donnelly and Barry Smith, “A Spatio-Temporal Ontology for Geographic
+Information Integration”, International Journal for Geographical Information Science, 23 (6), 2009,
+765-798.
+19. Barry Smith and Werner Ceusters, “Ontological Realism as a Methodology for Coordinated Evolution
+of Scientific Ontologies”, Applied Ontology, 5 (2010), 139–188. PMC3104413
+20. Barry Smith and Kevin Mulligan, “Pieces of a Theory”, in Barry Smith (ed.), Parts and Moments.
+Studies in Logic and Formal Ontology, Munich: Philosophia, 1982, 15–109.
+21. Pierre Grenon, Barry Smith and Louis Goldberg, “Biodynamic Ontology: Applying BFO in the
+Biomedical Domain”, in D. M. Pisanelli (ed.), Ontologies in Medicine: Proceedings of the Workshop
+on Medical Ontologies, Rome October 2003 (Studies in Health and Technology Informatics, 102
+(2004)), Amsterdam: IOS Press, 2004, 20–38.
+22. Fabian Neuhaus, Pierre Grenon and Barry Smith, “A Formal Theory of Substances, Qualities, and
+Universals”, Achille Varzi and Laure Vieu (eds.), Formal Ontology and Information Systems.
+Proceedings of the Third International Conference (FOIS 2004), Amsterdam: IOS Press, 2004, 49–58.
+23. Barry Smith, “The Logic of Biological Classification and the Foundations of Biomedical Ontology”,
+in Petr Hájek, Luis Valdés-Villanueva and Dag Westerståhl (ed.), Logic, Methodology and Philosophy
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 96 页] =====
+
+92
+of Science. Proceedings of the 12th International Conference, London: King’s College Publications,
+2005, 505–520.
+24. Barry Smith, “Against Fantology”, in Johann C. Marek and Maria E. Reicher (eds.), Experience and
+Analysis, Vienna: HPT&ÖBV, 2005, 153–170.
+25. Barry Smith, Waclaw Kusnierczyk, Daniel Schober, Werner Ceusters, “Towards a Reference
+Terminology for Ontology Research and Development in the Biomedical Domain”, O. Bodenreider,
+ed., Proceedings of KR-MED, 2006, 57-66. Also available online at: http://ceur-ws.org/Vol-222.
+26. Robert Arp and Barry Smith, “Function, Role, and Disposition in Basic Formal Ontology”, Proceedings
+of Bio-Ontologies Workshop (ISMB 2008), Toronto, 45-48.Revised version.
+27. Richard H. Scheuermann, Werner Ceusters, and Barry Smith, “Toward an Ontological Treatment of
+Disease and Diagnosis”, Proceedings of the 2009 AMIA Summit on Translational Bioinformatics, 2009,
+116-120.
+28. Albert Goldfain, Barry Smith and Lindsay G. Cowell, “Dispositions and the Infectious Disease
+Ontology”, in Antony Galton and Riichiro Mizoguchi (eds.), Formal Ontology in Information Systems.
+Proceedings of the Sixth International Conference (FOIS 2010), Amsterdam: IOS Press, 2010, 400-
+413.
+29. Lars Vogt, “Spatio-structural granularity of biological material entities”, BMC Bioinformatics, Vol. 11,
+Issue 1, May 2010.
+30. Pierre Grenon: “Spatio-temporality in Basic Formal Ontology: SNAP and SPAN, Upper-Level
+Ontology, and Framework for Formalization”, IFOMIS Technical Report, 2003.
+31. Pierre Grenon: “BFO in a Nutshell: A Bi-Categorial Axiomatization of BFO and Comparison with
+DOLCE”, IFOMIS Technical Report, 2003.
+32. Pierre Grenon: “Nuts in BFO’s Nutshell: Revisions to the Bi-Categorial Axiomatization of BFO”,
+IFOMIS Technical Report, 2003.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 97 页] =====
+
+93
+33. Pierre Grenon, “The Formal Ontology of Spatio-Temporal Reality and its Formalization,” in
+Foundations and Applications of Spatio-Temporal Reasoning, H. Guesguen, D. Mitra, and J. Renz
+(eds.), Amsterdam: AAAI Press, 2003, 27-34.
+34. Maureen Donnelly, “On parts and holes: the spatial structure of the human body”, IFOMIS REPORTS,
+03/2003.
+35. Thomas Bittner, “Axioms for Parthood and Containment Relations in Bio-Ontologies”, in Hahn, U.
+(ed.), Proceedings of the First International Workshop on Knowledge Representation in Medicine (KR-
+Med04), CEUR Workshop Proceedings, vol. 102, 4-11.
+36. Thomas Bittner and Maureen Donnelly, “Logical Properties of Foundational Relations in Bio-
+Ontologies”, Artificial Intelligence in Medicine, 39 (2007), 197-216. ftp
+37. Maureen Donnelly, Thomas Bittner and Cornelius Rosse, “A Formal Theory for Spatial Representation
+and Reasoning in Biomedical Ontologies,” Artificial Intelligence in Medicine, 36(2006), 1-27.
+38. Maureen Donnelly, “Relative Places”, Applied Ontology,1 (2005), 55-75. ftp
+39. Maureen Donnelly, “A Formal Theory for Reasoning about Parthood, Connection, and Location”,
+Artificial Intelligence, 160 (2004), 145-172.
+40. Thomas Bittner and Maureen Donnelly, “A temporal mereology for distinguishing between integral
+objects and portions of stuff,” in R. Holte and A. Howe (eds.), Proceedings of the Twenty-Second AAAI
+Conference on Artificial Intelligence (AAAI-07), 287-292.
+41. Maureen Donnelly, “Containment Relations in Anatomical Ontologies” in Proceedings of Annual
+Symposium of the American Medical Informatics Association (AMIA), 2005, 206-10.
+42. Ingvar Johansson, “Functions, Function Concepts, and Scales”, The Monist 87 (2004), 96-114.
+43. Cornelius Rosse and J. L. V. Mejino Jr., “A reference ontology for biomedical informatics: the
+Foundational Model of Anatomy”, Journal of Biomedical Informatics, 36 (2003), 478-500.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 98 页] =====
+
+94
+44. Cornelius Rosse and J. L. V. Mejino Jr., “The Foundational Model of Anatomy Ontology”, in A.
+Burger, D. Davidson, and R. Baldock, eds., Anatomy Ontologies for Bioinformatics: Principles and
+Practice, London: Springer, 2007, 59-117.
+45. Bernard Harrison, Form and Content, Oxford: Blackwell, 1973.
+46. Peter M. Simons, Parts: A Study in Ontology, Oxford: Oxford University Press, 1987.
+47. Roman Ingarden, Man and Value, Munich: Philosophia, 1983.
+48. Roberto Casati and Achille Varzi, Holes and Other Superficialities, Cambridge, MA: MIT Press, 1994.
+49. Max J. Egenhofer and David M. Mark, “Naive Geography”, in A. U. Frank and W. Kuhn, (eds.), Spatial
+Information Theory: A Theoretical Basis for GIS, Berlin: Springer-Verlag (Lecture Notes in Computer
+Sciences No. 988), 1995, 1-15.
+50. Bernard de Bono, Robert Hoehndorf, Sarala Wimalaratne, George Gkoutos, and Pierre Grenon, “The
+RICORDO approach to semantic interoperability for biomedical data and models: strategy, standards
+and solutions”, BMC Research Notes 2011, 4:313.
+51. Kerry Trentelman, Alan Ruttenberg and Barry Smith, “An Axiomatisation of Basic Formal Ontology
+with Projection Functions”, Advances in Ontologies, Proceedings of the Sixth Australasian Ontology
+Workshop, Adelaide, 7 December 2010, Kerry Taylor, Thomas Meyer and Mehmet Orgun (eds.), 2010,
+Sydney: ACS, 71-80.
+52. Roberto Casati and Achille C. Varzi, “Spatial Entities”, in: Oliviero Stock (ed.), Spatial and Temporal
+Reasoning, Dordrecht: Kluwer, 1997, pp. 73-96.
+53. Antony Galton and Riichiro Mizoguchi, “The water falls but the waterfall does not fall: New
+perspectives on objects, processes and events”, Applied Ontology, 4 (2), 2009, 71-107.
+54. Fred Dretske, “Can events move?”, Mind, 76:479–92, 1967.
+55. D. H. Mellor, Real Time, Cambridge: Cambridge University Press, 1981.
+56. P. M. S. Hacker, “Events and objects in space and time”, Mind, 91:1–19, 1982.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 99 页] =====
+
+95
+57. W. Charlton. Aristotle’s Physics, Books I and II, translated with Introduction and Notes.
+58. Barry Smith, “Husserl, Language and the Ontology of the Act”, in D. Buzzetti and M. Ferriani (eds.),
+Speculative Grammar, Universal Grammar, and Philosophical Analysis of Language, Amsterdam:
+John Benjamins, 1987, 205–227.
+59. Kevin Mulligan, “Promising and Other Social Acts”, in K. Mulligan (ed.), Speech Act and Sachverhalt:
+Reinach and the Foundations of Realist Phenomenology, Dordrecht/Boston/Lancaster: Nijhoff, 1987,
+1–27.
+60. Eddy Zemach, “Four Ontologies”, Journal of Philosophy 23 (1970), 231-247.
+61. Werner Ceusters and Barry Smith, “A Unified Framework for Biomedical Terminologies and
+Ontologies”, Proceedings of Medinfo 2010, Cape Town, South Africa (Studies in Health Technology
+and Informatics 2010, 160) 1050-1054.
+62. Peter T. Geach, “Some Problems about Time,” Proceedings of the British Academy, 51 (1965), 321-
+36. Reprinted in P. T. Geach, Logic Matters (Oxford: Basil Blackwell, 1972).
+63. Thomas Bittner and Barry Smith, “A Theory of Granular Partitions”, in K. Munn and B. Smith (eds.),
+Applied Ontology: An Introduction, Frankfurt/Lancaster: ontos, 2008, 125-158.
+64. Edmund Husserl, Logical Investigations, 2 vols., Eng. trans. by J. N. Findlay, 1970, London: Routledge
+and Kegan Paul, 1970.
+65. Fabrice Correia, Existential Dependence and Cognate Notions, 2005, Munich: Philosophia Verlag.
+66. Barry Smith, “Truthmaker Realism”, Australasian Journal of Philosophy, 77 (3) (1999), 274–291.
+67. Werner Ceusters, “Towards a Realism-Based Metric for Quality Assurance in Ontology Matching”,
+Formal Ontology in Information Systems (FOIS 2006), Brandon Bennett and Christiane Fellbaum
+(eds.), New York: IOS Press, 2006, 321-332.
+68. Werner Ceusters, F. Steurs, P. Zanstra, E. Van Der Haring, Jeremy Rogers, “From a Time Standard for
+Medical Informatics to a Controlled Language for Health,” International Journal of Medical
+Informatics, 1998. 48 (1-3), 85-101.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 100 页] =====
+
+96
+69. Antony Galton, Qualitative Spatial Change, Oxford: Oxford University Press, 2000.
+70. Brandon Bennett, “Space, time, matter and things”, in C. Welty and B. Smith (eds.), Proceedings of
+the 2nd international conference on Formal Ontology in Information Systems(FOIS 2001), 105-116.
+71. Ingvar Johansson, “Determinables as Universals”, The Monist, 83 (1), 2000, 101-121.
+72. Barry Smith, “Characteristica Universalis”, in K. Mulligan (ed.), Language, Truth and Ontology,
+Dordrecht/Boston/London: Kluwer, 1992, 48–77.
+73. Barry Smith and Roberto Casati, “Naive Physics: An Essay in Ontology”, Philosophical Psychology,
+7/2 (1994), 225-244.
+74. Ludger Jansen and Stefan Schulz, “Grains, components and mixtures in biomedical ontologies”,
+Journal of Biomedical Semantics 2011, 2(Suppl 4):S2.
+75. E. Jonathan Lowe, “Ontological Dependence”, The Stanford Encyclopedia of Philosophy (Spring 2010
+Edition), Edward N. Zalta (ed.).
+76. Thomas Bittner, Maureen Donnelly and Barry Smith, “Individuals, Universals, Collections: On the
+Foundational Relations of Ontology”, in: A.C. Varzi and L. Vieu (eds.), Proceedings of the Third
+Conference on Formal Ontology in Information Systems (FOIS 2004), Amsterdam: IOS Press, 37-48.
+77. Janna Hastings, Colin Batchelor and Stefan Schulz, “Parts and wholes, shapes and holes in living
+beings”, in O. Kutz, J. Hastings, M. Bhatt and S. Borgo (eds.), Proceedings of the first SHAPES
+workshop (SHAPES 1.0), CEUR-WS Volume 812.
+78. Ludger Jansen, Stefan Schulz: “The Ten Commandments of Ontological Engineering”, in Proceedings
+of the 3rd Workshop of Ontologies in Biomedicine and Life Sciences (OBML), Berlin, October 2011
+79. Colin Batchelor, Janna Hastings and Christoph Steinbeck, “Ontological dependence, dispositions and
+institutional reality in chemistry”, in Antony Galton and Riichiro Mizoguchi (eds.), Formal Ontology
+in Information Systems. Proceedings of the Sixth International Conference (FOIS 2010), Amsterdam:
+IOS Press, 2010, 271-284.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 101 页] =====
+
+97
+80. Nicola Guarino, “Some Ontological Principles for Designing Upper Level Lexical Resources”, in Pro-
+ceedings of the First International Conference on Language Resources and Evaluation, Granada, 1998,
+527–534.
+81. Ingvar Johansson, “Four Kinds of ‘Is A’ Relation”, in Katherine Munn and Barry Smith (eds.), Applied
+Ontology: An Introduction, Frankfurt: ontos, 2008, 235-254.
+82. Lars Vogt, Peter Grobe, Björn Quast, Thomas Bartolomaeus, “Accommodating Ontologies to
+Biological Reality – Top-Level Categories of Cumulative-Constitutively Organized Material Entities”,
+PLoS One, 2012; 7(1): e30004.
+83. Alan L. Rector Modularisation of domain ontologies implemented in Description Logics and related
+formalisms including OWL, Proceedings of K-CAP 2003.
+84. Ingvar Johansson, ‘Determinables are Universals,’ The Monist, 83 (2000), 101–121.
+85. Bernard de Bono, Robert Hoehndorf, Sarala Wimalaratne, George Gkoutos and Pierre Grenon, “The
+RICORDO approach to semantic interoperability for biomedical data and models: strategy, standards
+and solutions”, BMC Research Notes 4 (2011), 31.
+86. Giuseppe Peano, “The principles of arithmetic, presented by a new method”, in Jean van Heijenoort
+(ed.), A Source Book in Mathematical Logic, 1879–1931. Harvard University Press, 1967, 83–97.
+87. Roman Ingarden, Time and Modes of Being, translated by Helen R. Michejda, Springfield, Illinois:
+Charles C. Thomas, 1964.
+88. José L.V. Mejino, Jr, Augusto V. Agoncillo, Kurt L. Rickard, and Cornelius Rosse, “Representing
+Complexity in Part-Whole Relationships within the Foundational Model of Anatomy”, AMIA Annual
+Symposium, Proceedings, 2003, 450–454.
+89. Ludger Jansen, “Tendencies and Other Realizables in Medical Information Sciences”, The Monist, 90
+(4), 2007, 534-555.
+90. Andrew D. Spear, Werner Ceusters, Barry Smith, “Functions in Basic Formal Ontology”, Applied
+Ontology, 11 (2), (2016), 103-128.
+BFO 2.0 Specification and User’s Guide
+
+===== [原文第 102 页] =====
+
+98
+91. Albert Goldfain, Barry Smith, Sivaram Arabandi, Mathias Brochhausen, William R. Hogan, “Vital
+Sign Ontology”, Proceedings of the Workshop on Bio-Ontologies, ISMB, Vienna, June 2011, 71-74.
+BFO 2.0 Specification and User’s Guide

@@ -1,0 +1,41 @@
+{
+  "id": "U20",
+  "title": "FIBO 金融业务与商业规范（FBC）",
+  "dir": "/workspace/011个人知识库/本体资料/03-行业本体/金融监管-FIBO_OMG_ACTUS/FIBO",
+  "input": [
+    "work/U20/chunk-01.txt",
+    "work/U20/chunk-02.txt"
+  ],
+  "input_kind": "extract",
+  "pages": 128,
+  "chunks": [
+    {
+      "id": "U20-01",
+      "file": "work/U20/chunk-01.txt",
+      "pages": 61,
+      "status": "translated"
+    },
+    {
+      "id": "U20-02",
+      "file": "work/U20/chunk-02.txt",
+      "pages": 67,
+      "status": "translated"
+    }
+  ],
+  "status": "assembled",
+  "output_docx": "/workspace/011个人知识库/本体资料/03-行业本体/金融监管-FIBO_OMG_ACTUS/FIBO/FIBO Financial Business and Commerce 金融业务与商业规范 (OMG FBC 1.0)（中文全译）.docx",
+  "qa": {
+    "status": "pass",
+    "issues": [],
+    "checked": "批次F",
+    "detail": {
+      "board_reconcile": "PASS: status=assembled, 2/2 chunks translated, docx 106272B 在 FIBO 目录, python-docx 打开正常 (864 段+88 表, 103107 原始字符)",
+      "page_marks": "PASS: 128/128 页标 1→128 连续有序无缺号无重复 (XML 层含表格全局核验)",
+      "placeholder_scan": "PASS: TODO/待补/待译/（略）/[TABLE]/TBD/FIXME 等全文档(段落+表格+页眉)零命中; 54 处 [图]整页插图为项目既定图片处理约定",
+      "stitching_61_62": "PASS: p61 末 SavingsAssociation/SelfRegulatingOrganization/Underwriter 三行完整收束+页脚51, p62 起 UnitInvestmentTrust 行与 extract 逐行对应, 无重复段落无断裂半句",
+      "accuracy_sample_seed20": "PASS: 抽中 pp.26/39/67 — p26 命名空间构造/斜杠井号/导入闭包逐点忠实; p39 证券法定定义长枚举+∀/=1 属性限制完整; p67 整页插图约定+图注句精确; 术语与 U18/U19 口径一致 (法律实体/司法管辖区/注册标识符/构造型/一致性点/导入闭包/档案)",
+      "tail_check": "PASS: extract 末页 This page intentionally left blank. → 本页有意留白。+页脚118, 参考文献链接[1][2][3]逐条对应",
+      "volume_check": "PASS: docx 可见字符 93900 vs final.zh.md 94508, 逐页差均≤200 (markdown 语法噪声级); 注: 首轮 id() 去重致表格字量假性偏低, 经 XML w:t 层复核排除"
+    }
+  }
+}

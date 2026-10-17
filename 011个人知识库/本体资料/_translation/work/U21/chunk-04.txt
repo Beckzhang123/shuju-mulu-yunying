@@ -1,0 +1,3135 @@
+
+===== [原文第 207 页] =====
+
+14.3.5.8 owl:equivalentClass Class Axiom
+Description
+owl:equivalentClass is a built-in property that links a class description to another class description. The meaning of
+such a class axiom is that the two class descriptions involved have the same class extension (i.e., both class extensions
+contain exactly the same set of individuals). A class axiom may contain (multiple) owl:equivalentClass statements.
+Stereotype and Base Class
+«equivalentClass» with base class of UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between classes.
+[2] (Semantic). The classes have exactly the same instances.
+Graphical Representation
+Dashed line between two classes with stereotype label. An arrowhead should be used opposite from the class that will have
+owl:equivalentClass in XML syntax. Shorthand notation that eliminates the arrowhead may be used within an ontology, but
+XML production in this case should result in two instances of «equivalentClass» – one for each “side” of the bidirectional
+constraint.
+<<owlClass>> <<owlClass>>
+<<equivalentClass>>
+Human Being Person
+Figure 14.41 - Example Using owl:equivalentClass
+Alternatively two UML::Generalizations may be used, again within a given ontology, if such circular definitions are
+supported by the tool (i.e., class a generalizes class b and vice versa).
+In cases where there are multiple participants in the same «equivalentClass» class axiom, a constraint note with stereotype
+label and dashed lines to more than one class should be used, similarly to the example used for «disjointWith».
+14.3.6 Properties
+OWL distinguishes between two main categories of properties:
+(cid:129) Object properties link individuals to individuals.
+(cid:129) Datatype properties link individuals to data values.
+Ontology Definition Metamodel (ODM), v1.1 193
+
+===== [原文第 208 页] =====
+
+Note: OWL also has the notion of annotation properties (owl:AnnotationProperty) and ontology properties
+(owl:OntologyProperty).
+A property axiom defines characteristics of a property. In its simplest form, a property axiom just defines the existence of
+a property. Often, property axioms define additional characteristics of properties. OWL supports the following constructs
+for property axioms:
+(cid:129) RDF Schema constructs: rdfs:subPropertyOf, rdfs:domain and rdfs:range
+(cid:129) relations to other properties: owl:equivalentProperty and owl:inverseOf
+(cid:129) global cardinality restrictions: owl:FunctionalProperty and owl:InverseFunctionalProperty
+(cid:129) logical property characteristics: owl:AsymmetricProperty, owl:IrreflexiveProperty,
+owl:ReflexiveProperty, owl:SymmetricProperty, and owl:TransitiveProperty
+The relevant RDF Schema concepts are defined in 14.2.7; global cardinality restrictions and logical property
+characteristics are represented as UML properties on either «owlProperty» or «objectProperty», as given below.
+14.3.6.1 owl:DatatypeProperty
+Description
+A datatype property is defined as an instance of the built-in OWL class owl:DatatypeProperty. The built-in class,
+owl:DatatypeProperty, is a subclass of the built-in class rdf:Property.
+Note: In OWL Full, object properties and datatype properties are not disjoint. Because data values can be treated as
+individuals, datatype properties are effectively subclasses of object properties. In OWL Full owl:ObjectProperty is
+equivalent to rdf:Property. In practice, this mainly has consequences for the use of
+owl:InverseFunctionalProperty.
+Stereotype and Base Class
+«datatypeProperty» with base class of UML::Class, UML::AssociationClass, UML::Property, and UML::Association.
+Parent
+«owlProperty».
+Properties
+None.
+Constraints
+[1] (Semantics) The values of a property stereotyped by «datatypeProperty» must be either strings that can be
+represented as UML::LiteralString stereotyped by «rdfsLiteral», values corresponding to the enumerated literals
+represented as a UML::Enumeration stereotyped by «dataRange», or instances of a UML::Class stereotyped by
+«rdfsDatatype» (i.e., one of the XML Schema Datatypes or a built-in datatype).
+14.3.6.2 Object Properties in OWL
+Description
+An object property is defined as an instance of the built-in OWL class owl:ObjectProperty. The built-in class,
+owl:ObjectProperty, is a subclass of the built-in class rdf:Property.
+194 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 209 页] =====
+
+If a property is declared to be inverse-functional, then the object of a property statement uniquely determines the subject
+(some individual). More formally, if we state that P is an owl:InverseFunctionalProperty, then this asserts that a
+value y can only be the value of P for a single instance x, i.e., there cannot be two distinct instances x and x such that
+1 2
+both pairs (x , y) and (x , y) are instances of P. See 4.3.2 of [OWL Reference] for additional detail, including an
+1 2
+explanation of the notion of global cardinality restrictions and use of owl:InverseFunctionalProperty to represent
+keys in the context of a relational database.
+A symmetric property is a property for which holds that if the pair (x, y) is an instance of P, then the pair (y, x) is also an
+instance of P.
+When one defines a property P to be a transitive property, this means that if a pair (x, y) is an instance of P, and the pair
+(y, z) is also instance of P, then we can infer the pair (x, z) is also an instance of P.
+Stereotype and Base Class
+«objectProperty» with base class of UML::Class, UML::AssociationClass, UML::Property, and UML::Association.
+Parent
+«owlProperty».
+Properties
+(cid:129) isInverseFunctional: Boolean [0..1] – when true, indicates that the property in question is inverse functional.
+(cid:129) isSymmetric: Boolean [0..1] – when true, indicat es that the property in question is symmetric.
+(cid:129) isTransitive: Boolean [0..1] – when true, indicat es that the property in question is transitive.
+(cid:129) isAsymmetric: Boolean [0..1] - when true, indicates that the property in question is asymmetric.
+(cid:129) isIrreflexive: Boolean [0..1] - when true, indicates that the property is irreflexive.
+(cid:129) isReflexive: Boolean [0..1] - when true, indicates that the property is reflexive.
+Constraints
+[1] The type of a property stereotyped by «objectProperty» must be a UML::Class stereotyped by «owlClass».
+[2] The isAsymmetric, isInverseFunctional, isIrreflexive, isReflexive, isSymmetric, and isTransitive properties apply
+only to properties stereotyped by «objectProperty».
+[3] The type of a property with isSymmetric set to true must be the same as the class on which it is defined.
+[4] In OWL DL, no local or global cardinality restrictions can be declared on a property with isTransitive set to true, or
+on any of its super properties, nor on its inverse or on any super properties of its inverse.
+14.3.6.3 owl:Property
+Description
+The notion of an owl:Property, as defined in the metamodel and redefined here in the profile is an abstract class.
+A functional property is a property that can have only one (unique) value y for each instance x, i.e., there cannot be two
+distinct values y and y such that the pairs (x, y ) and (x, y ) are both instances of this property. Both object properties and
+1 2 1 2
+datatype properties can be declared as “functional,” thus, we introduce it at owl:Property.
+Ontology Definition Metamodel (ODM), v1.1 195
+
+===== [原文第 210 页] =====
+
+Stereotype and Base Class
+«owlProperty» with base class of UML::Class, UML::AssociationClass, UML::Property, and UML::Association.
+Parent
+«rdfProperty».
+Properties
+(cid:129) isDeprecated: Boolean [0..1] – indicates a particular property definition is deprecated.
+(cid:129) isFunctional: Boolean [0..1] – when true, indicates that the property in question is functional.
+Constraints
+[1] The isFunctional property applies only to properties stereotyped by «owlProperty», «objectProperty», or
+«datatypeProperty».
+14.3.6.4 owl:equivalentProperty Relation
+Description
+owl:equivalentProperty can be used to state that two properties have the same property extension. Syntactically,
+owl:equivalentProperty is a built-in OWL property with rdf:Property as its domain and range.
+Note: Property equivalence is not the same as property equality. Equivalent properties have the same “values” (i.e., the
+same property extension), but may have different intensional meaning (i.e., denote different concepts). Property equality
+should be expressed with the owl:sameAs construct. As this requires that properties are treated as individuals, such
+axioms are only allowed in OWL Full.
+Stereotype and Base Class
+«equivalentProperty» stereotype of UML::Constraint between classes stereotyped as «rdfProperty», «owlProperty»,
+«objectProperty», or «datatypeProperty».
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between properties with «rdfGlobal» applied, or properties on the class at which they
+are introduced.
+[2] (Semantic) Instances of equivalent properties (property extensions, or sets of tuples) are the same.
+Graphical Representation
+Dashed line between two association classes with stereotype label. An arrowhead should be used opposite from the
+association class that will have «equivalentProperty» in XML syntax. Shorthand notation that eliminates the arrowhead may
+be used within an ontology, but XML production should result in two instances of «equivalentProperty» – one for each
+“side” of the bidirectional constraint.
+196 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 211 页] =====
+
+In cases where there are multiple participants in the same «equivalentProperty» relation, a constraint note with stereotype
+label and dashed lines to more than one association class representing the property should be used, similarly to the example
+for «disjointWith».
+14.3.6.5 owl:inverseOf Relation
+Description
+OWL properties have a direction, from domain to range. In practice, people often find it useful to define relations in both
+directions: persons own cars, cars are owned by persons. owl:inverseOf can be used to define such an inverse relation
+between properties.
+Syntactically, owl:inverseOf is a built-in OWL property with owl:ObjectProperty as its domain and range. An
+OWL axiom of the form P1 owl:inverseOf P2 asserts that for every pair (x, y) in the property extension of P1, there
+is a pair (y, x) in the property extension of P2, and vice versa. Thus, owl:inverseOf is a symmetric property.
+Stereotype and Base Class
+«inverseOf» with base class of UML::Association, or use bidirectional associations with no stereotype.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to associations with «rdfGlobal» applied, or to properties on the class at which they are introduced.
+[2] Applies only to binary, unidirectional associations.
+[3] (UML) A property cannot be an inverse of itself (use the isSymmetric property).
+Graphical Representation
+We describe several options for modeling/representing inverses in UML.
+A. The first is to use a simple association with properties as ends, i.e., a line between classes with properties on the
+ends closest to their ranges, for example, as shown in Figure 14.42.
+<<owlClass>> +sisterOf +brotherOf <<owlClass>>
+Male Female
+Figure 14.42 - Using owl:inverseOf With Bidirectional Representation
+Additional constraint if this approach is taken:
+[4] (UML) A property can have at most one inverse.
+Ontology Definition Metamodel (ODM), v1.1 197
+
+===== [原文第 212 页] =====
+
+B. Alternatively, one could use an «inverseOf» stereotype of UML::Constraint between association classes for
+binary, unidirectional associations, as shown in Figure 14.43. An arrowhead should be used opposite from the
+association class that will have owl:inverseOf in XML syntax. Shorthand notation that eliminates the
+arrowhead may be used within an ontology, but XML production should result in two instances of
+«inverseOf» – one for each “side” of the bidirectional constraint.
+<<objectProperty>>
+brotherOf
+<<inverseOf>>
+<<inverseOf>>
+<<objectProperty>>
+sisterOf
++brotherOf
+<<owlClass>> <<owlClass>>
+Male Female
++sisterOf
+Figure 14.43 - Using owl:inverseOf Between Association Classes
+C. A third notational option would be to use a stereotype «inverse» of a UML::Property with a property:
+OF of type UML::Property
+Using a similar representation to the approach taken in 14.3.5.3 for owl:someValuesFrom and owl:hasValue, put
+before the property name: “«inverse» {of = <property-name>, <property-name>}”.
+Additional constraint if this approach is taken:
+[5]Value of OF property must refer to a property with «rdfGlobal» applied, or to properties on the class at which they
+were introduced.
+14.3.6.6 surrogateObjectProperty
+Description
+A surrogate object property is a “stand-in” for an OWL object property, similar to RDF surrogates as defined in 14.2.7.3.
+As in the RDF case, OWL surrogates are intended for use on diagrams where one wants to show relationships between
+properties without “dragging all of the related baggage” (domain and range classes, for example) onto those diagrams.
+Examples where surrogates are useful include property hierarchies, complex restrictions, and property chains.
+Stereotype and Base Class
+«surrogateObjectProperty» with base class of UML::Class.
+Parent
+«surrogateProperty»
+198 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 213 页] =====
+
+Properties
+None.
+Constraints
+[1] A surrogate object property can only be defined for an existing UML property, association, or association class
+representing the OWL base object property.
+[2] A dependency stereotyped by «surrogateFor», linking the surrogate to its base property definition is required.
+Graphical Notation
+Figure 14.44 provides an example of definition of a surrogate for a hasCode property, representing a common pattern used
+in terminology development.
+Figure 14.44 - Surrogate object property definition
+The surrogate property can be used to simplify diagrams for other property/restriction definitions, shown in Figure 14.45.
+Ontology Definition Metamodel (ODM), v1.1 199
+
+===== [原文第 214 页] =====
+
+Figure 14.45 - Surrogate object property usage example
+14.3.6.7 surrogateDatatypeProperty
+Description
+A surrogate datatype property is a “stand-in” for an OWL datatype property, similar to RDF surrogates and OWL object
+property surrogates.
+Stereotype and Base Class
+«surrogateDatatypeProperty» with base class of UML::Class.
+Parent
+«surrogateProperty».
+Properties
+None.
+Constraints
+[1] A surrogate datatype property can only be defined for an existing UML property, association, or association class
+representing the OWL base datatype property.
+[2] A dependency stereotyped by «surrogateFor», linking the surrogate to its base property definition is required.
+14.3.7 Individuals
+Individuals are defined with individual axioms (also called “facts”). These include:
+(cid:129) Facts about class membership and property values of individuals
+(cid:129) Facts about individual identity
+200 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 215 页] =====
+
+Many languages have a so-called “unique names” assumption: different names refer to different things in the world. On
+the web, such an assumption is not possible. For example, the same person could be referred to in many different ways
+(i.e., with different IRIs).
+OWL provides three constructs for stating facts about the identity of individuals:
+(cid:129) owl:sameAs is used to state that two IRIs refer to the same individual.
+(cid:129) owl:differentFrom is used to state that two IRIs refer to different individuals.
+(cid:129) owl:AllDifferent provides an idiom for stating that a list of individuals are all different.
+14.3.7.1 Class Membership and Property Values of Individuals
+Description
+Many facts typically are statements indicating class membership of individuals and property values of individuals.
+Individual axioms need not necessarily be about named individuals: they can also refer to anonymous individuals.
+Stereotype and Base Class
+«owlIndividual» with a base class of UML::InstanceSpecification, typed by a class having the properties desired for the
+individual. The class may be stereotyped by «singleton» to indicate it is for a specific individual5. Classes stereotyped by
+«singleton» are not translated to OWL, and their properties appear in OWL as properties of the individual.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Classes stereotyped by «singleton» have exactly one instance each.
+[2] The instance specification stereotyped by «owlIndividual» has only one value, i.e., it specifies a single individual.
+Graphical Representation
+Instance specifications use the same symbol as classes, but their names are underlined, and have a colon separating the
+instance name from the class name. Singleton classes can be anonymous, omitted from the representation, and generated
+by tools. Instances of anonymous classes show nothing after the colon.
+14.3.7.2 owl:sameAs Relation
+Description
+owl:sameAs links an individual to an individual, indicating that two IRIs actually refer to the same thing: the individuals
+have the same “identity.” owl:sameAs statements are often used in defining mappings between ontologies.
+Additionally, in OWL Full, where a class can be treated as instances of (meta)classes, owl:sameAs can be used to define
+class equality, thus indicating that two concepts have the same intensional meaning.
+5. UML supports individuals without classes and properties on such individuals, for tools that choose to support it.
+Ontology Definition Metamodel (ODM), v1.1 201
+
+===== [原文第 216 页] =====
+
+Stereotype and Base Class
+«sameAs» with base class of UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between instance specifications, or for modeling OWL Full, between instances or
+between classes.
+Graphical Representation
+Dashed line between two instances (or classes) with stereotype label. An arrowhead can be used opposite from the
+instance (or class) that will have «sameAs» in XML syntax.
+Shaggy : Dog <<sameAs>> Our Dog : Dog
+Figure 14.46 - Using owl:sameAs Between Instances
+Constraint note with stereotype label and dashed lines to more than one instance (or class - translates to multiple
+«sameAs» statements).
+<<sameAs>>
+Shaggy : Dog Our Dog : Dog Hey You : Dog
+Figure 14.47 - Using owl:sameAs Between Instances
+14.3.7.3 owl:differentFrom Relation
+Description
+The built-in owl:differentFrom property links an individual to an individual, indicating that two IRIs refer to different
+individuals.
+Stereotype and Base Class
+«differentFrom» with base class of UML::Constraint.
+202 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 217 页] =====
+
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between instance specifications.
+Graphical Representation
+Dashed line between two instances with stereotype label. An arrowhead can be used opposite from the instance that will
+have «differentFrom» in XML syntax.
+Shaggy : Dog <<differentFrom>> Lassie : Dog
+Figure 14.48 - Using owl:differentFrom Between Instances
+Constraint note with stereotype label and dashed lines to more than one instance (translates to multiple «differentFrom»
+statements).
+<<differentFrom>>
+Shaggy : Dog Lassie : Dog Goofy : Dog
+Figure 14.49 - Using owl:differentFrom Between Instances
+14.3.7.4 owl:AllDifferent Construct
+Description
+For ontologies in which the unique-names assumption holds, the use of owl:differentFrom is likely to lead to a large
+number of statements, as all individuals have to be declared pairwise disjoint. For such situations OWL provides a special
+idiom in the form of owl:AllDifferent. owl:AllDifferent is a special built-in OWL class, for which the property
+owl:distinctMembers is defined, which links an instance of owl:AllDifferent to a list of individuals. The intended
+meaning of such a statement is that all individuals in the list are all different from each other.
+Stereotype and Base Class
+«allDifferent» with base class of UML::Constraint.
+Parent
+None.
+Ontology Definition Metamodel (ODM), v1.1 203
+
+===== [原文第 218 页] =====
+
+Properties
+None.
+Constraints
+[1] Applies only to constraints between instance specifications.
+Graphical Representation
+Constraint note with stereotype label and dashed lines to more than one instance.
+<<allDifferent>>
+Shaggy : Dog Lassie : Dog Goofy : Dog
+Figure 14.50 - Using owl:AllDifferent Between Instances
+14.3.7.5 Individual Property Values
+Description
+In RDF, RDF Schema and OWL properties of individuals are accessed essentially through the triples (or statements),
+where the individual is the subject of the triple. In this profile, while we have optionally provided explicit access to the
+elements of the triple in a way that identifies the subject for this purpose, we also provide a more intuitive representation
+from a UML perspective.
+Stereotype and Base Class
+No stereotype, use UML::Slot to represent properties on individuals.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Values must conform to constraints on the property, such as type and multiplicity.
+Graphical Representation
+Put values after equal sign at end of property entry in instance.
+14.3.8 Datatypes and Data Ranges
+OWL 2 ontologies can refer to data values such as strings or integers. Similar to datatypes in UML, each of these kinds
+of values is called a datatype. Each datatype is identified by an IRI and is defined by the following components:
+204 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 219 页] =====
+
+(cid:129) The value space is the set of values of the datatype . Elements of the value space are called data values.
+(cid:129) The lexical space is a set of strings that can be used to re fer to data values. Each member of the lexical space is called
+a lexical form, and it is mapped to a particular data value.
+(cid:129) The facet space is a set of pairs of the form ( F , v ) where F is an IRI called a constraining facet, and v is an arbitrary
+data value called the constraining value. Each such pair is mapped to a subset of the value space of the datatype.
+Datatypes, such as xsd:string or xsd:integer, and literals such as "1"^^xsd:integer, can be used to express data
+ranges - sets of tuples of literals, where tuples consisting of only one literal are identified by the literal itself. Data ranges
+can be used as the range of a data property or in restrictions on data properties. Figure 14.51 depicts the set of stereotypes
+available for use in the OWL profile to support datatypes and data ranges.
+Ontology Definition Metamodel (ODM), v1.1 205
+
+===== [原文第 220 页] =====
+
+Figure 14.51 Datatypes and Data Ranges
+206 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 221 页] =====
+
+OWL makes use of the RDF datatyping scheme, which provides a mechanism for referring to XML Schema datatypes.
+Data values are instances of the RDF Schema class rdfs:Literal. Datatypes are instances of the class
+rdfs:Datatype.
+The RDF Semantics document recommends use of a subset of the simple built-in XML Schema datatypes. The set of
+XML Schema datatypes that are allowable for use in OWL DL are given in the model library provided in Annex A.
+14.3.8.1 Datatype Definitions
+Description
+A datatype definition relates a custom datatype, to its data range. This provides a mechanism for naming custom data
+ranges, where the source for the dependency is an «rdfsDatatype» and target may include another «rdfsDatatype» or
+«DataRange».
+Stereotype and Base Class
+«hasDataRange» with base class of UML::Dependency
+Parent
+None.
+Properties
+None.
+Constraints
+None.
+14.3.8.2 Data Ranges
+Description
+Data ranges can be used in the range of a data property directly or in restrictions on data properties. Specializations of this
+stereotype provide for the standard set-theoretic operations on data ranges; in logical languages these are usually called
+conjunction, disjunction, and negation, respectively. They also provide facilities for enumerated literals and defining
+restrictions on the value space of a datatype by a constraining facet.
+Note that a number of the stereotypes required for use with data ranges are defined in 14.3.5 and repeated on Figure 14.51
+for convenience.
+Stereotype and Base Class
+«DataRange» with base class of UML::Datatype.
+Parent
+None.
+Properties
+None.
+Ontology Definition Metamodel (ODM), v1.1 207
+
+===== [原文第 222 页] =====
+
+Constraints
+None.
+14.3.8.3 Complement Data Range
+Description
+A complement data range contains all tuples of literals that are not contained in its complement (i.e., it represents the
+logical complement, and is used to effectively support negation). In a UML diagram, the relationship between this
+«ComplementDatatype» and its complement data range is represented via a dependency stereotyped by «complementOf».
+Stereotype and Base Class
+«ComplementDatatype» with base class of UML::Datatype.
+Parent
+«DataRange».
+Properties
+None.
+Constraints
+None.
+14.3.8.4 Datatype Facets
+Description
+As an alternative to representation of datatype facets using properties on a «DatatypeRestriction», the ODM provides a set
+of optional stereotypes that may be used to link explicitly modeled facet values («literal»s) to the restriction. Their
+definitions correspond to those provided for the equivalent properties defined on «DatatypeRestriction» in 14.3.8.5.
+Stereotype and Base Class
+«datatypeFacet», an abstract stereotype with base class of UML::Dependency.
+«langRange», «length», «maxExclusive», «maxInclusive», «maxLength», «minExclusive», «minInclusive», «minLength»,
+«pattern», all with base class of UML::Dependency and parent of «datatypeFacet».
+Parent
+none for «datatypeFacet», «datatypeFacet» for the others.
+Properties
+None.
+Constraints
+None.
+208 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 223 页] =====
+
+14.3.8.5 Datatype Restrictions
+Description
+A datatype restriction consists of a datatype and n pairs of facets together with the appropriate facet values. The resulting
+data range is unary and is obtained by restricting the value space of the datatype according to the semantics of all of the
+pairs (multiple pairs are interpreted conjunctively). The constraining facet must be appropriate for the datatype, per the
+XML Schema specification.
+Two approaches are taken to modeling datatype facets on restrictions in this profile: (1) using the properties provided
+below, or (2) by creating literals that specify the facet values and linking those to the datatype restriction via
+dependencies, as specified later in this sub clause. Figure 14.34 provides an example of how to construct datatype
+restrictions using the properties on the stereotype.
+Stereotype and Base Class
+«DatatypeRestriction» with base class of UML::Datatype.
+Parent
+«DataRange».
+Properties
+(cid:129) langRange: String [0..1] - basic language ranges as specified in the OWL 2 specification (on string datatypes)
+(cid:129) length: String [0..1] - exact string length
+(cid:129) maxExclusive: String [0..1] - maximum exclusive value (on numeric datatypes)
+(cid:129) maxInclusive: String [0..1] - maximum inclusive value (on numeric datatypes)
+(cid:129) maxLength: String [0..1] - maximum string length
+(cid:129) minExclusive: String [0..1] - minimum exclusive value (on numeric datatypes)
+(cid:129) minInclusive: String [0..1] - minimum inclusive value (on numeric datatypes)
+(cid:129) minLength: String [0..1] - minimum string length
+(cid:129) pattern: String [0..1] - pattern expressions constraining string datatypes
+Constraints
+None.
+14.3.8.6 Enumeration of Literals
+Description
+An enumeration of literals contains exactly the explicitly specified literals. In UML, the enumerated literals are specified
+as UML instance specifications or literal strings stereotyped by «literal», and linked to the DataEnumeration via a
+dependency stereotyped by «oneOf».
+Note that enumeration literals are not used, due to the fact that their semantics in UML differ from the intended usage in
+OWL, in part because of the difficulty in providing alternative graphical notations that would use them (i.e., with the
+«oneOf» stereotype vs. as an enumeration) or for managing large numbers of them in the context of a single enumeration.
+Ontology Definition Metamodel (ODM), v1.1 209
+
+===== [原文第 224 页] =====
+
+Stereotype and Base Class
+«DataEnumeration» with base class of UML::Datatype.
+Parent
+«DataRange».
+Properties
+None.
+Constraints
+None.
+14.3.8.7 Intersection Data Range
+Description
+An intersection data range contains all pairs of literals that are contained in each data range in the intersection. In UML,
+the pairs themselves are specified as data ranges that are linked to the «IntersectionDatatype» via a dependency
+stereotyped by «intersectionOf».
+Stereotype and Base Class
+«IntersectionDatatype» with base class of UML::Datatype.
+Parent
+«DataRange».
+Properties
+None.
+Constraints
+None.
+14.3.8.8 Union Data Range
+Description
+A union data range contains all tuples of literals that are contained in at least one data range in the union. In UML, the
+pairs are specified as data ranges that are linked to the «UnionDatatype» via a dependency stereotyped by «unionOf».
+Stereotype and Base Class
+«UnionDatatype» with base class of UML::Datatype.
+Parent
+«DataRange».
+210 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 225 页] =====
+
+Properties
+None.
+Constraints
+None.
+Ontology Definition Metamodel (ODM), v1.1 211
+
+===== [原文第 226 页] =====
+
+212 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 227 页] =====
+
+15 The Topic Map Profile
+15.1 General
+This clause defines a UML2 profile to support the usage of UML notation for the modeling of Topic Maps.
+Note that the structure of Topic Maps differs considerably from UML, making the profiles somewhat misleading. UML
+specifies a class structure, with instances specified by a generic instances model. Topic Map constructs are largely at the
+individual level, in some cases gathered into classes via a type association.
+In particular, the stereotype Topic extends UML Class. An instance of Class is itself a class, while an instance of Topic in
+the TM metamodel is generally not, although some instances of Topic serve as types for others. The profile only models
+instances of Topic which are types.
+Further, the stereotype Association extends UML Association. An instance of UML Association specifies a set of tuples.
+An instance of TM Association specifies a particular link among particular individual instances of Topic. However, a TM
+Association is linked to an instance of Topic which serves as its type. So the stereotype models the instance of Topic
+which is the type of the TM Association.
+15.2 Stereotypes
+15.2.1 Topic Map
+The Topic Map stereotype is defined as an extension of the UML Package base meta-class, as shown in Figure 15.1.
+<<stereotype>> <<extension>> <<metaclass>>
+TopicMap Package
+Figure 15.1 - Topic Map Stereotype
+Applying this stereotype to a package requires that the UML constructs contained within the package be interpreted
+according to this profile definition.
+Tagged Values
+(cid:129) itemIdentifiers - used to specify the storage lo cation of the Topic Map, it must be a URI String.
+15.2.2 Topic
+The Topic stereotype extends the UML Class meta-class, as shown in Figure 15.2. Its application indicates that the UML
+Class is interpreted as a Topic which has been declared as a type which takes other instances of Topic as instances.
+Ontology Definition Metamodel (ODM), v1.1 213
+
+===== [原文第 228 页] =====
+
+<<stereotype>>
+Topic <<extension>> <<metaclass>>
+subjectLocators : string Class
+subjectIdentifiers : string
+Figure 15.2 - Topic Stereotype
+Tagged Values
+(cid:129) subjectIdentifiers - used to reference the Topi c’s subjectIdentifier, it must be a URI string.
+(cid:129) subjectLocators - used to reference the Topic’s subjectLocators, it must be a URI string.
+(cid:129) itemIdentifiers - used to specify the storage location of the Topic Map, it must be a URI String.
+15.2.3 Association
+The association stereotype extends the UML Association meta-class, as shown in Figure 15.3. Its application indicates the
+UML Association is interpreted as a Topic Map Association. Both binary and n-ary associations are supported.
+Note that the Topic Maps Association construct is an individual-level concept. The stereotype represents the topic which
+is the type of a set of instances of Association. An association in UML includes a set of ends which are instances of
+Property with associated Types. So, each instance of the Topic Map Association must be associated with the same pattern
+of instances of AssociationRole which have the same corresponding instances of Topic as type, corresponding to the
+UML association end properties. Further, each instance of Topic linked to an AssociationRole must be in a type-instance
+relationship with an instance of Topic corresponding to the UML type of the corresponding UML property.
+<<stereotype>> <<extension>> <<metaclass>>
+Association UML Association
+Figure 15.3 - Association Stereotype
+Tagged Values
+(cid:129) itemIdentifiers - used to specify the storage location of the Association, it must be a URI String.
+15.2.4 Characteristics
+The abstract class Characteristic is not a concept from [TMDM] nor is it used in the ODM Topic Maps metamodel. It is
+used here to define a shared set of stereotypes that extend the UML Properties meta-class, as shown in Figure 15.4. All
+the metaclasses extending Characteristics are individual-level concepts, so that the stereotypes all represent topics which
+are either the type or scope of collections of instances.
+Tagged Values
+(cid:129) name - used to specify the name of the Characteristic. Must be a String which can be a URI.
+(cid:129) datatype - used to specify the datatype of the Characteristic. Must be a String.
+(cid:129) value - used to specify the value of the Characteristic. Must be a String.
+214 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 229 页] =====
+
+<<stereotype>> <<extension>> <<metaclass>>
+Characteristic Property
+<<stereotype>> <<stereotype>>
+AssociationRole TopicName
+value : String
+<<stereotype>>
+<<stereotype>>
+Variant
+Occurrence
+value : string
+name : string
+datatype : String
+datatype : string
+Figure 15.4 - Characteristic Stereotype
+AssociationRole
+The AssociationRole stereotype is used to indicate an UML Association owned end Property is a Topic Map
+AssociationRole. The owning UML Association must be stereotyped using the Association stereotype.The stereotype
+represents the instance of Topic which is the type of a collection of instances of AssociationRole.
+Occurrence
+The Occurrence stereotype may be applied to either a UML Attribute or a UML Association owned-end Property. Values
+of this property are interpreted as Topic Map Occurrence values. The property itself represents the topic which is the type
+of the collection of instances of Occurrence.
+TopicName
+The TopicName stereotype may be applied to char array or string typed attributes to indicate that values of the attribute
+represent Topic Names. The property itself represents the topic which is the type of the collection of instances of
+TopicName. The TopicName stereotyped Property may have multiple values for the tagged value ‘variant’ indicating a set
+of Variant stereotype Properties that are associated with this TopicName.
+Variant
+The Variant stereotype may be applied to any UML Property, including attributes and association ends, to indicate these
+values represent Variants. The property itself represents the topic which is the scope of the collection of instances of
+Variant. The Variant stereotype Property is required to have a tagged value ‘parent’ linking the variant to a parent
+TopicName.
+15.3 Abstract Bases
+Several abstract base meta-classes are defined in the profile. They purpose is to define shared tagged values for sets of
+stereotype meta-classes.
+Ontology Definition Metamodel (ODM), v1.1 215
+
+===== [原文第 230 页] =====
+
+15.3.1 TopicMapElement
+All stereotypes in the profile are specializations of the TopicMapELement abstract base class, as shown in Figure 15.5.
+This class provides all profile stereotypes with the ‘itemIdentifiers’ tagged value.
+TopicMapConstruct
+itemIdentifiers : string
+<<stereotype>> <<stereotype>> <<stereotype>> <<stereotype>>
+TopicMap Topic Association Characteristic
+Figure 15.5 - TopicMapElement Stereotypes
+Tagged Values
+(cid:129) itemIdentifiers - used to optionally provide an application specific unique identifier to the stereotyped elements; it
+must be a URI String.
+15.3.2 Scoped Element
+Some stereotyped elements in a profiled model, as shown in Figure 15.6, may have ‘scope’ tagged values that define
+when this scoped element is applicable.
+ScopedElement
+scope : Topic
+<<stereotype>> <<stereotype>> <<stereotype>> <<stereotype>>
+Occurrence TopicName Association Variant
+Figure 15.6 - ScopedElement Stereotypes
+Tagged Values
+(cid:129) scope – a set of references to Topic Stereotype d elements that define the scope of the element.
+15.3.3 TypedElement
+Some stereotyped elements in the profiled model, as shown in Figure 15.7, may have a ‘type’ tagged value. This value
+references a Topic stereotyped class that defines the general nature of the owning element.
+216 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 231 页] =====
+
+TypedElement
+type : Topic
+<<stereotype>> <<stereotype>> <<stereotype>> <<stereotype>>
+Association AssociationRole Occurrence TopicName
+Figure 15.7 - TypedElement Stereotypes
+Tagged Values
+(cid:129) type – a reference to a Topic stereotyped element that is the type of this element.
+15.4 Example
+Figure 15.8, show an example profile applied to a simple UML model of:
+(cid:129) A Personal Car is a Car, which may be owned by a Person.
+(cid:129) A Car is a Vehicle, which may have a Color.
+(cid:129) Carl is a person that owns one Personal Car that is red and another that is blue.
+Ontology Definition Metamodel (ODM), v1.1 217
+
+===== [原文第 232 页] =====
+
+<<topic>>
+Vehicle
+<<topic>> <<topic>>
+Car <<association>> +ColorOf Color
++isColor
+hasColor
+<<topic>> <<topic>>
+PersonalCar <<association>> +owner Person
++owned
+ownership
+CarlsRedCar : PersonalCar Red : Color
+Carl : Person
+CarlsBlueCar : PersonalCar Blue : Color
+Figure 15.8 - Example Profile
+218 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 233 页] =====
+
+16 Mapping Topic Maps to OWL
+16.1 Overview
+The mappings in this and the other mapping chapters of the ODM are expressed in the Relations language of QVT [MOF
+QVT]. A brief tutorial on this system is given in Annex H, MOF QVT: A Brief Tutorial.
+The mappings in this clause are semantic mappings in terms of the W3C Semantic Web Best Practices and Deployment
+Group work-in-progress paper [RDF/TM], and where possible follow its suggestions. A Working Group Note or
+Recommendation is planned which may require that these mappings be revised during Finalization.
+Note that the suggestions in [RDF/TM] are based on an earlier version of the Topic Maps Data Model than the ODM. The
+more recent version has many changes. Further, the mappings referred to in [RDF/TM] are all to RDF, whereas the
+mappings in the ODM are to OWL Full.
+There is a significant structural mismatch between Topic Maps and OWL, which is at least partly mediated by the ODM
+OWL metamodel. In Topic Maps, as in UML, all objects are contained in packaging structures, which in Topic Maps is
+the metaclass TopicMap. In OWL, all objects are instances of the metaclass RDFSResource. In RDFS, a resource is
+conceived of as an object “in the world” which an ontology may make statements about. An ontology is a collection
+(graph) of statements, each of which refers to resources, but given a resource we can’t in principle navigate to the
+statements which refer to it. This is analogous to the fact that a web page may be linked to by many other web pages, but
+there is no reverse navigation. The site <omg.org> is the target of links from many sites, but there is no easy way for the
+OMG to know what those sites are.
+However, a resource referred to in an OWL ontology is always an instance of one of the ODM OWL metaclasses. The
+declaration (in OWL) that a resource is an instance of one of the OWL metaclasses is a statement in a definite OWL
+ontology. It is possible to navigate from that declaration to the ontology it is asserted in. This situation is modeled in the
+OWL metamodel by the structures shown in Figure 11.8.
+16.2 Topic Maps to OWL Full Mapping
+16.2.1 Overview
+The elements of the Topic Maps MOF meta-model are mapped into the OWL Full MOF metamodel as shown in the QVT
+statements below.
+transformation TMapOntoSource (tmap:TopicMapMetamodel, owlont:OWLMetamodel)
+{
+QVT needs to know how the various constructs are identified. The key statement can tell which model the class is in if
+the class’ name is unique within the two models.
+16.2.1.1 RDFS/OWL Objects
+key OWLUniverse(uriRef, ontology);
+All objects in OWL (Full) are instances of Individual. But QVT does not support overlapping subtypes, so that the
+identifier is supplied by the common supertype of all OWL objects, OWLUniverse (Figure 11.8). The identifier URI is
+inherited from the superclass RDFSResource. URI is a unique identifier if the object has a URI. But in OWL the type of
+a resource depends on the ontology.
+Ontology Definition Metamodel (ODM), v1.1 219
+
+===== [原文第 234 页] =====
+
+key OWLOntology(uriRef);
+An OWL Ontology is identified by its base URI.
+key OWLUniverse(nodeID, ontology);
+A blank node does not have a URI. It is identified by a nodeID. The subclass BlankNode of OWLUniverse is defined by
+the presence of a nodeID attribute. The attribute nodeID is unique within a given repository population. It is the
+responsibility of the ontology server to main this uniqueness. But there is no requirement that the value of nodeID will be
+the same for different queries to the repository. Note that in OWL blank nodes occur only as restriction classes and the
+like, so are always used in declarations which are statements in a particular ontology.
+key Statement(RDFSsubject, RDFSpredicate, RDFSobject, ontology);
+16.2.1.2 Topic Map Objects
+Topic Maps has a most general constuct, the abstract class TopicMapConstruct.
+Topic map constructs have a complex system of identifiers. A construct has a possibly empty set of itemIdentifiers, each
+which is identifying. A topic has in addition a possibly empty set of subjectIdentifiers and a possibly empty set of
+subjectLocators, each of which is identifying. There is a constraint that an instance of TopicMapConstruct has at least one
+identifier, so that it is not valid for all of the properties to be empty.
+Since different subclasses of TopicMapConstruct have different identification schemes, they are enumerated in the key
+statements. But Topic has several alternate keys. The following key declarations have the semantics that the first applies
+unless its property is empty. In that case, the second applies, and so on.
+In each case the key is the set of property values.
+key TopicMap(itemidentifiers);
+key Topic(itemIdentifiers, parent);
+key Association(itemIdentifiers, parent);
+key TypeAble(itemIdentifiers, parent); //each subclass has a parent property
+key Variant(itemIdentifiers, parent); //belongs to exactly one TopicName
+key Topic(subjectIdentifiers); // alternative for Topic only
+key Topic(subjectLocators); // alternative for Topic only
+The basic packaging construct in Topic Maps is TopicMap, while the basic packaging construct in OWL is
+OWLOntology. In each case, the package can contain other packages. In TM, a TopicMap can have a reifer which belongs
+to another topic map, while in OWL, one OWLOntology can import another. Instance models of these are shown in
+Figure 16.1.
+We assume the topic map to be transformed is normalized as follows:
+(cid:129) Topic maps are nested as a tree. Therefore there is a top topic map.
+(cid:129) The top topic map has an IRI among its identifiers. If not, one can be added.
+Each topic map has an IRI among its itemIdentifiers. (If a topic map does not have an IRI among its identifiers, it can be
+merged with its parent.)
+The dependency structure of the Topic Maps metamodel includes:
+(cid:129) Topic and Association depend on TopicMap (parent)
+(cid:129) Association depends on Topic (type) and TopicMap (parent)
+220 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 235 页] =====
+
+(cid:129) AssociationRole depends on Topic (pla yer, type) and Association (parent)
+(cid:129) Occurrence depends on Topic (parent, type)
+(cid:129) TopicName depends on Topic (parent, type)
+(cid:129) Variant depends on TopicName (parent) and Topic (scope)
+16.2.2 Packaging Construct: TopicMap
+reifier parent
+tma :TopicMap tmb :TopicMap
+:Topic
+itemIdentifiers itemIdentifiers
+importingOntology
+onta :OWLOntology ontb :OWLOntology
+uriRef uriRef
+Figure 16.1 - Container structures in TM and OWL
+The packaging construct TopicMap goes to OWLOntology. Topic Maps included in other topic maps are mapped to
+ontologies which are imported by other ontologies.
+function TMiri(identifier : string) : boolean
+// True if the identifier conforms to the syntax of a URI
+{
+// Details left to concrete implementations
+} // TMiri
+top relation TMapToOnto // Map topic map to ontology
+{
+checkonly domain tmap tm:TopicMap{};
+enforce domain owlont ont:OWLOntology{};
+where{
+TopTMapToOnto(tm, ont);
+IntTMapToOnto(tm, ont);
+}
+} //TMapToOnto
+function TopTopicMap(tm:TopicMap): Boolean
+// true if tm is a top topic map. Either no reifier or reifier is in the same topic map.
+{
+if ((tm.reifer->IsEmpty) or
+(not tm.reifier.parent->exists(tmp | tmp <> tm)) then true
+else false
+endif;
+} //TopTopicMap
+relation TopTMapToOnto //Map the top topic map to an ontology
+{
+tmb : string;
+checkonly domain tmap tm:TopicMap {itemIdentifiers = tmb};
+Ontology Definition Metamodel (ODM), v1.1 221
+
+===== [原文第 236 页] =====
+
+enforce domain owlont ont:OWLOntology {uriRef = :URIReference{uri=:UniformResourceIdentifier{name=tmb}}};
+when {
+TopTopicMap(tm );
+}
+} //TopTMapToOnto
+relation IntTMapToOnto //Map other than top topic map to an ontology
+{
+tma : string;
+checkonly domain tmap tm:TopicMap {itemIdentifiers = tma,
+reifier = top: Topic {parent = tmb : TopicMap}};
+enforce domain owlont ont:OWLOntology {uriRef = :URIReference{uri=:UniformResourceIdentifier{name=tma}}
+importingOntology = ontb : OWLOntology};
+when {
+not TopTopicMap(tm);
+tm.reifer.parent->exists(tmb:TopicMap | TMapToOnto(tmb, ontb);
+}
+} //IntTMapToOnto
+16.2.3 Most General Structure: TopicMapConstruct
+Instances of TopicMapConstruct can all map to instances of OWLUniverse. Mapping is constructed on demand when
+mapping more specific constructs.
+relation TMCToOntoObjs
+// Map links from topic map constructs in a TM to objects in an ontology.
+// Modeled on AttributeToColumn [MOF QVT], p 172.
+{
+tm : TopicMap;
+checkonly domain tmap tmc:TopicMapConstruct {};
+enforce domain owlont ind:OWLUniverse {uriRef = ref : URIReference,
+RDFtype = c : OWLClass{uriRef = :URIReference{uri = :UniformResourceIdentifier{name = ‘owl:Thing’}}},
+ontology = ont:Ontology};
+when {
+// The semantics of QVT provide that there are multiple executions of these relations, each of which generates an
+alternative binding for ref. The OR connector results in the three relations being executed in separate instantiations, each
+generating a binding for ref.
+(TMCToOntoURIRef(tmc, ref) OR
+TopicSIToOntoRef(tmc, ref) OR // Applies only if tmc is a Topic
+TopicSLToOntoRef(tmc, ref)); // Applies only if tmc is a Topic
+not OWLUniverse.allInstances-> exists(i | i <> ind and TMCToOntoObjs(tmc, i));
+// prevents more than one target object from being constructed. So in this case, the target object is constructed with the
+first instantiation of ref, which can come from any of the alternatives. See the key declarations for TopicMapConstruct.
+tm = TMCToTM(tmc);
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+}
+where {
+MultItemIDsToSameAs(tmc, ind2); // Map the rest of identifiers to resources
+}
+} // TMCToOntoObjs
+function TMCToTM(tmc:TopicMapConstruct) : TopicMap
+// Returns the topic map containing the topic map construct.
+// Every topic map construct is either a Topic, Association, Occurrence, AssociationRole, TopicName, Variant or TopicMap
+Figure 13.1, Figure 13.2.
+222 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 237 页] =====
+
+{
+if tmc.oclIsTypeOf(Topic) or tmc.oclIsTypeOf(Association) then tmc.parent
+else if tmc.oclIsTypeOf(Occurrence) or tmc.oclIsTypeOf(AssociationRole) or
+tmc.oclIsTypeOf(TopicName) then tmc.parent.parent
+else tmc.oclIsTypeOf(Variant) then tmc. parent.parent.parent
+else tmc // tmc is a Topic Map
+endif
+endif;
+} // TMCToTm
+relation IDtoURIRef
+// if ident is a uri then return ident else make uri reference from base and ident
+checkonly domain tmap ident:string, base:string{};
+enforce domain owlont uriref: URIReference {};
+where {
+if TMiri(ident) then URItoURIRef(ident, uriref)
+else FragToURIRef(ident, base, uriref);
+}
+} // IDtoURIRef
+relation URItoURIRef
+// string is already uri
+checkonly domain tmap ident:string{};
+enforce domain owlont uriref: UniformResourceIdentifier{name = ident};
+} // URItoUIRRef
+relation FragToURIRef
+// construct uri from base and fragment
+checkonly domain tmap ident:string, base:string {};
+enforce domain owlont uriref : URIReference{uri = :UniformResourceIdentifier{name = base},
+fragmentIdentifier = :LocalName{name = ident}};
+} // UFragToURIRef
+top relation TMCToOntoURIRef
+//Map item identifiers in a topic map construct to a URI reference in an ontology.
+{
+base : string;
+tm: TopicMap;
+ont : OWLOntology;
+checkonly domain tmap tmc:TopicMapConstruct { }; // Figure 13.1.
+enforce domain owlont ref:URIReference { };
+when {
+tm = TMCToTM(tmc);
+TMapToOnto(tm, ont);
+}
+where {
+base = ont.uriRef.uri.name;
+IDtoURIRef(tmc.itemIdentifiers, base, ref);
+}
+} // TMCToOntoURIRef
+Ontology Definition Metamodel (ODM), v1.1 223
+
+===== [原文第 238 页] =====
+
+16.2.4 Multiple Identifiers to SameAs
+A topic map construct can have several instances of itemIdentifiers, all of which are identifying. A topic has also
+subjectIdentifiers and subjectLocators. Each gets mapped to a distinct Individual. The identifiers need to be tied together
+with SameAs. Subordinate to TopicMapConstruct.
+relation MultItemIDsToSameAs
+//Tie together distinct instances of itemIdentifers from an instance TopicMapConstruct with SameAs
+{
+checkonly domain tmap tmc:TopicMapConstruct { }; // Figure 13.1.
+enforce domain owlont ind:OWLIndividual {uriRef = ref,
+OWLsameAs = ind1: OWLIndividual}; // Figure 11.6
+when {
+// The semantics of QVT provide that there are multiple executions of these relations, each of which generates an
+alternative binding for ref. The OR connector results in the three relations being executed in separate instantiations, each
+generating a binding for ref.
+(TMCToOntoURIRef(tmc, ref) OR
+TopicSIToOntoRef(tmc, ref) OR // Applies only if tmc is a Topic
+TopicSLToOntoRef(tmc, ref)); // Applies only if tmc is a Topic
+TMCToOntoObjs(tmc, ind1);
+// The target object is constructed with other than the first instantiation of ref, which can come from any of the
+alternatives. The generated object is identified with the first instantiation. See the key declarations for
+TopicMapConstruction.
+}
+} // MultItemIDsToSameAs
+16.2.5 Topic to OWL Class
+Some topics are mapped to classes in OWL.
+(cid:129) Topics which are the type of an association but not a structural type
+(cid:129) Topics playing a type role in an association of type ‘type-instance’
+(cid:129) Either type in a subtype/ supertype relationship.
+:Topic
+subjectIdentifiers = ‘tmcore:type’
+inst:Topic
+type
+asr:AssociationRole :Association
+roles parent
+:Topic
+subjectIdentifiers = ‘tmcore:type-instance’’ type
+Figure 16.2 Type-instance structure in TM. Instances of Figure 13.2 and Figure 13.3
+function TypeTopic(top: Topic) : Boolean
+{
+// True if a topic instance is considered a class, as an OCL expression on the TM metamodel.
+if ((top.typedConstruct ->exists(assoc: Association) and not StructuralType(top))
+224 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 239 页] =====
+
+// Topic is a type of an association, but not a structural type
+OR
+(top.roles->exists(asr | (asr.type.subjectIdentifiers = ‘tmcore:type’) and
+(asr.parent.type.subjectIdentifiers = ‘tmcore:type-instance’))) OR
+// condition in Figure 16.2
+top.roles->exists(asr | asr.parent.type.subjectIdentifiers = ‘tmcore:supertype-subtype’)
+// Topic is either a subtype or a supertype, therefore a type.
+) then true
+else false
+endif;
+} // TypeTopic
+top relation TopicToClass // Map topic to a class
+{
+checkonly domain tmap inst:Topic { };
+enforce domain owlont oc:OWLClass { };
+when {
+TypeTopic(inst);
+}
+where {
+TMCToOntoObjs(inst, oc); // Create resource
+}
+} // TopicToClass
+16.2.6 Subtype to Subclass
+The subtype-supertype relationship is mapped to the subclass relationship. Depends on Topic.
+:Topic
+subjectIdentifiers = ‘tmcore:subType’
+type
+roles
+player
+subt:Topic asr_subt:AssociationRole assoc:Association
+supert:Topic asr_supert:AssociationRole
+player roles
+type
+:Topic
+subjectIdentifiers = ‘tmcore:superType’
+type
+:Topic
+subjectIdentifiers = ‘tmcore:superType-subType’
+Figure 16.3 - Subtype-supertype structure in TM. Instance of Figure 13.2 and Figure 13.3
+Ontology Definition Metamodel (ODM), v1.1 225
+
+===== [原文第 240 页] =====
+
+top relation ClassHierarchy // Map subtype-supertype to subclassOf (Figure 16.3)
+{
+subID : string;
+checkonly domain tmap assoc:Association {};
+enforce domain owlont osubc : OWLClass {RDFSsubClassOf = osuperc:OWLClass};
+when {
+assoc.type.subjectIdentifiers->exists(subID | subID = 'tmcore:superType-subType');
+assoc.roles->exists(asr_subt | asr_subt.type.subjectIdentifiers = 'tmcore:subType' and
+asr_subt.player->exists(subt : Topic | assoc.roles->exists(asr_supert |
+asr_supert.type.subjectIdentifiers = 'tmcore:superType' and
+asr_supert.player-> exists(supert : Topic |
+TopicToClass(subt, subc) and TopicToClass(supert, superc)))));
+}
+} // ClassHierarchy
+16.2.7 Topic to Property
+A topic which is a type of an Occurrence, AssociationRole or TopicName is mapped to a property. Called from those
+constructs, so is not a top relation.
+relation TopicToProperty // Map topic to a property
+{
+checkonly domain tmap inst:Topic { };
+enforce domain owlont op:Property { };
+when {
+inst.typedConstruct->(exists(occ : Occurrence) or exists(ar : AssociationRole) or
+exists(n : TopicName));
+}
+where {
+TMCToOntoObjs(inst, op); // Create resource
+}
+} // TopicToProperty
+16.2.8 Topic to Individual
+A topic which is not a type is an individual-level object, so is mapped to an individual. The individual may belong to a
+class more specific than owl:Thing if the topic plays an ‘instance’ role in an association of type ‘type-instance.’ Depends
+on Topic (the individual’s type, if any).
+top relation TopicToIndividual // Map topic to an individual.
+{
+checkonly domain tmap inst:Topic { };
+enforce domain owlont oind:Individual { };
+when {
+not TypeTopic(inst);
+}
+where {
+TopicToTypedIndividual(inst, oind);
+TMCToOntoObjs(inst, oind); // Create resource. Topic to untyped individual.
+}
+} // TopicToIndividual
+226 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 241 页] =====
+
+:Topic
+subjectIdentifiers = ‘tmcore:instance’
+type
+parent
+inst:Topic asr_ii:AssociationRole assn:Association
+roles
+typetop:Topic asr_tt:AssociationRole
+player roles
+type
+type
+:Topic :Topic
+subjectIdentifiers = ‘tmcore:type’ subjectIdentifiers = ‘tmcore:type-instance’
+Figure 16.4 - Topic structure for typed Individual. Instances of Figure 13.2 and Figure 13.3
+relation TopicToTypedIndividual // Map topic to a typed individual.
+{
+checkonly domain tmap inst:Topic { };
+enforce domain owlont oind:Individual {RDFtype = topclass : OWLClass};
+when {
+inst.roles->exists(asr_ii : AssociationRole |
+(asr_ii.type.subjectIdentifiers = ‘tmcore:instance) and
+asr_ii.parent->exists(assn : Association | (assn.type.subjectIdentifiers =
+tmcore:type-instance’) and
+assn.roles->exists(asr_tt : AssociationRole | (asr_tt.type.
+subjectIdentifiers = ‘tmcore:type’) and asr_tt.player->
+exists(typetop : Topic | TopicToClass(typetop, topclass)))));
+// Diagrammed in Figure 16.4
+//type topic is a class
+}
+} // TopicToTypedIndividual
+16.2.9 Topic Subject Identifiers
+A topic has subject identifiers which are identifying. They are mapped to URI References.
+top relation TopicSIToOntoRef
+//Map a subject identifier in a topic to URI reference in an ontology.
+{
+base : string;
+tm: TopicMap;
+ont : OWLOntology;
+checkonly domain tmap top:Topic { }; // Figure 13.2.
+enforce domain owlont ref:URIReference { };
+when {
+tm = TMCToTM(top);
+TMapToOnto(tm, ont); //Ontology providing base URI
+}
+where {
+Ontology Definition Metamodel (ODM), v1.1 227
+
+===== [原文第 242 页] =====
+
+base = ont.uriRef.uri.name;
+IDtoURIRef(top.subjectIdentifiers, base, ref);
+}
+} // TopicSIToOntoRef
+16.2.10 Topic Subject Locators
+A topic has subject locators which are mapped to resources. They are mapped to URI references.
+top relation TopicSLToOntoRef
+//Map a subject locator in a topic to URI reference in an ontology.
+{
+base : string;
+tm: TopicMap;
+ont : OWLOntology;
+checkonly domain tmap top:Topic { }; // Figure 13.3.
+enforce domain owlont ref:URIReference { };
+when {
+tm = TMCToTM(top);
+TMapToOnto(tm, ont); //Ontology providing base URI
+}
+where {
+base = ont.uriRef.uri.name;
+IDtoURIRef(top.subjectLocators, base, ref);
+}
+} // TopicSLToOntoRef
+16.2.11 Association to Individual
+An association is an individual-level object, more like an instance of an association class in UML. So an association is
+mapped to an OWL individual. All associations have a type, so the type is mapped to a class of which the individual is an
+instance. Depends on Topic.
+An n-ary association is linked to n instances of AssociationRole, each of which is mapped to a property. Like the mapping
+of UML association classes, this strategy does not privilege binary associations. Binary associations in Topic Maps do not
+provide sufficient information to specify the directionality of an OWL property. On the other hand, this approach works
+for unary associations as well as any other.
+Several association types are used for structural purposes, so are excluded from this mapping.
+rtype :Topic atype :Topic
+type type
+roles
+top :Topic role:AssociationRole assoc:Association
+player
+Figure 16.5 - Associations. Instance of Figure 13.2 and Figure 13.3
+function StructuralType(top:Topic): Boolean
+// True if topic is a structural type
+{
+228 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 243 页] =====
+
+if top.subjectIdentifiers->
+exists(t | t = ‘tmcore:type-instance’ or t = ‘tmcore:superType-subType’)
+then true
+else false
+endif;
+} // StructuralType
+top relation AssocToTypedInd // Map association to a typed individual. Figure 16.5
+{
+checkonly domain tmap assoc:Association {type = atype:Topic };
+enforce domain owlont op:Individual {RDFtype = aclass:OWLClass};
+when {
+not StructuralType(atype);
+TopicToClass(atype, aclass);
+}
+where {
+TMCToOntoObjs(assoc, op); // Create resource
+}
+} // AssocToTypedInd
+16.2.12 Association Role to Property
+Association roles are also individual-level objects, which have types. An association role must be linked both to a Topic
+and an Association, as in Figure 16.5. So an association role maps to a statement in RDF whose predicate is the result of
+a mapping of the association role’s type. Depends on Association and Topic.
+Excluded are roles of structural associations.
+top relation RoleToStatement // Map Association Roles to OWL statements.
+{
+ont : Ontology;
+tm : TopicMap;
+checkonly domain tmap role:AssociationRole {
+parent = assoc : Association {type = atype : Topic},
+player = top : Topic};
+enforce domain owlont ost:Statement
+{RDFSPredicate = prop : OWLObjectProperty,
+RDFSSubject = assocobj : Individual, RDFSObject = topobj : Individual,
+ontology = ont};
+when {
+not StructuralType(atype);
+AssocToTypedInd(assoc, assocobj); // Created typed individual
+TopicToIndividual(top, topobj); // Created typed individual
+}
+where {
+TopicToProperty(typetop, prop); // Create Property
+tm = TMCToTM(role); // Find ontology corresponding to AssociationRole
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+}
+} // RoleToStatement
+Ontology Definition Metamodel (ODM), v1.1 229
+
+===== [原文第 244 页] =====
+
+16.2.13 Occurrence to Property
+An occurrence is mapped also to a statement. An occurrence is linked to a topic and has a type, so the predicate is a
+property mapped from the type. If the occurrence datatype is ‘uri’ the property is an object property, otherwise a datatype
+property. The subject of the statement is mapped from the topic. Depends on Topic.
+parent
+occ : Occurrence type
+top :Topic value = vname toptype :Topic
+datatype : string
+Figure 16.6 - Occurrence Instances. Instance of Figure 13.2 and Figure 13.3
+top relation OccurInstToStatement // Occurrence to OWL statement. Figure 16.6
+{
+ont : Ontology;
+tm : TopicMapl
+checkonly domain tmap occ:Occurrence {};
+enforce domain owlont ost:Statement {ontology = ont};
+where {
+OccurInstToObjStatement(occ, ost);
+OccurInstToDTStatement(occ, ost);
+tm = TMCToTM(occ); // Find ontology corresponding to Occurrence
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+}
+} // OccurInstToStatement
+relation OccurInstToObjStatement //Instance of object property statement
+{
+turi : string;
+checkonly domain tmap occ:Occurrence {parent = top : Topic, type = toptype : Topic,
+datatype = ‘uri’, value = turi};
+enforce domain owlont ost:Statement {RDFSPredicate = op : OWLObjectProperty,
+RDFSSubject = sub : Individual,
+RDFSObject = obj : Individual {uriRef = :URIReference{uri = :UniformResourceIdentifier{name = turi}}}};
+when {
+TopicToIndividual(top, sub); // Created Individual
+}
+where {
+TopicToProperty(toptype, op); // Create Property
+}
+} // OccurInstToObjStatement
+relation OccurInstToDTStatement //Instance of datatype property statement
+{
+v, dt : string;
+checkonly domain tmap occ:Occurrence {parent = top : Topic, type = toptype : Topic };
+enforce domain owlont ost:Statement {RDFSPredicate = dtp : OWLDatatypeProperty,
+RDFSSubject = sub : Individual,
+RDFSObject = obj : PlainLiteral {lexicalForm = v}};
+when {
+occ.datatype->exists(dt | dt <> ‘uri’) and occ.value->exists(v);
+TopicToIndividual(top, sub); // Created Individual
+230 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 245 页] =====
+
+}
+where {
+TopicToProperty(toptype, dtp); // Create Property
+}
+} // OccurInstToDTStatement
+16.2.14 Topic Names to Object Properties, Variants to Property Values
+A topic name is a typed construct. It would be natural to map a topic name to a label, but a topic name can have variants,
+so must be able to be the subject of a property. TopicName is therefore mapped to an Individual, which has the value of
+the name as a label. Depends on Topic.
+Variant names are mapped to values of a property whose uri is the Topic Map published subject ‘tmcore:variant-name’.
+Some variants are resources while some are literals. But all variants have a scope, so the object of a variant is mapped to
+an Individual. The value of the variant whose datatype is not URI is mapped to a label of the object Individual. In this
+case the indiidual will be a blank node. The repository is responsible for assigning differentiating nodeID attributes to
+blank nodes.
+topicNames
+n : TopicName
+:Topic
+value = tn
+type v :Variant
+toptype:Topic
+value = vname
+variants
+datatype : string
+scope
+st:Topic
+Figure 16.7 - Topic Name and Variant Name. Instances of Figure 13.2 and Figure 13.3
+top relation TopicNamesToObjProp // Names go to object property statements. Figure 16.7
+{
+tn : string;
+oind : Statement;
+ont : Ontology;
+tm : topicMap;
+checkonly domain tmap inst:Topic {topicNames = n:TopicName
+{value = tn, type = toptype}};
+enforce domain owlont ost:Statement {RDFSPredicate = op : OWLObjectProperty,
+RDFSSubject = sub : Individual,
+RDFSObject = obj : Individual {RDFSlabel = pl : PlainLiteral {lexicalForm = tn}},
+ontology = ont};
+when {
+TopicToIndividual(inst, sub); // Created Individual
+}
+where {
+TopicToProperty(toptype, op); // Create Property
+TMCToOntoObjs(n, obj); // Create Individual
+tm = TMCToTM(inst); // Find ontology corresponding to Topic
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+VariantToObjProp(n, oind);
+VariantToDTProp(n, oind);
+}
+Ontology Definition Metamodel (ODM), v1.1 231
+
+===== [原文第 246 页] =====
+
+} // TopicNamesToDTProp
+relation VariantToObjProp
+// Variant which is a resource to object property statement. Figure 13.2
+{
+vname : string;
+sst : Statement;
+ont : Ontology;
+tm : TopicMap;
+checkonly domain tmap n:TopicName {
+variants = v:Variant {datatype = ‘uri’, value = vname}};
+enforce domain owlont ost:Statement {
+RDFSpredicate = op : OWLObjectProperty {uriRef = :UniformResourceIdentifier
+{name= ‘tmcore:variant-name’}},
+RDFSsubject = sub : Individual,
+RDFSobject = obj : Individual{uriRef = :UniformResourceIdentifier{name = vname}},
+ontology = ont};
+when {
+TMCToOntoObjs(n, sub); // Created Individual
+}
+where {
+tm = TMCToTM(n); // Find ontology corresponding to TopicName
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+TMCToOntoObjs(v, obj); // Create Individual
+VariantScope(v, sst : Statement);
+}
+} // VariantToObjProp
+relation VariantToDTProp
+// Variant which is not a uri to object property statement whose object has the value as a label. Figure 13.2 Object will be
+a blank node. Repository is responsible for assigning differentiating values of nodeID to blank nodes.
+{
+vname : string;
+sst : Statement;
+ont : Ontology;
+tm : TopicMap;
+checkonly domain tmap n:TopicName {variants = v:Variant};
+enforce domain owlont ost:Statement {
+RDFSpredicate = op : OWLObjectProperty {uriRef = :UniformResourceIdentifier
+{name = ‘tmcore:variant-name’}),
+RDFSsubject = sub : Individual,
+RDFSobject = obj : Individual {RDFSlabel = pl : PlainLiteral {lexicalForm = vname}},
+ontology = ont};
+when {
+v.datatype->exists(dt | dt <> ‘uri’) and
+v.value->exists(vname);
+TMCToOntoObjs(n, sub); // Created Individual
+}
+where {
+TMCToOntoObjs(v, obj); // Created Individual
+tm = TMCToTM(n); // Find ontology corresponding to TopicName
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+VariantScope(v, sst : Statement);
+}
+} // VariantToDTProp
+232 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 247 页] =====
+
+16.2.15 Scope to Property Values
+There is no concept in OWL comparable to the Topic Map concept scope, but we can map scope relationships to
+statements whose predicate is the uri ‘tmcore:scope.’ Depends on the subclasses of ScopeAble, Variant, and Topic.
+top relation ScopeToStatement
+{
+tm : TopicMap;
+ont : Ontology;
+checkonly domain tmap s:ScopeAble {scope = st : Topic};
+enforce domain owlont ost:Statement {
+RDFSpredicate = op : OWLObjectProperty {uriRef = :UniformResourceIdentifier{name = ‘tmcore:scope’}},
+RDFSsubject = sub : Individual,
+RDFSobject = obj : Individual,
+ontology = ont};
+when {
+TMCToOntoObjs(s, sub); // Created Individual
+TopicToIndividual(st, obj); // Created Individual
+}
+where {
+tm = TMCToTM(s); // Find ontology corresponding to ScopeAble object
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+}
+} // ScopeToStatement
+relation VariantScope
+// All variants have a scope. Mapped to a statement. Depends on Variant and Topic (scope).
+{
+tm : TopicMap;
+ont : Ontology;
+checkonly domain tmap v:Variant {scope = st : Topic};
+enforce domain owlont ost:Statement {
+RDFSpredicate = op : OWLObjectProperty {uriRef = :UniformResourceIdentifier{name = ‘tmcore:scope’}},
+RDFSsubject = sub : Individual,
+RDFSobject = obj : Individual,
+ontology = ont};
+when {
+TMCToOntoObjs(v, sub); // Created Individual
+TopicToIndividual(st, obj); // Created Individual
+}
+where {
+tm = TMCToTM(v); // Find ontology corresponding to Variant
+TMapToOnto (tm, ont); // Assumes ontolory target already exists. OK because relation is a top relation
+}
+} // VariantScope
+} // transformation TMapOntoSource
+16.3 OWL to Topic Maps
+transformation OntoTMapSource (owlont:OWLMetamodel, tmap:TopicMapMetamodel)
+{
+Ontology Definition Metamodel (ODM), v1.1 233
+
+===== [原文第 248 页] =====
+
+ontology
+OWLOntology owlUniverse OWLUniverse
+OWLimports importingOntology
+Individual Property OWLClass
+Figure 16.8 - Package structure of OWL
+key OWLUniverse (uriRef, ontology);
+// All objects in an OWL model instance are instances of OWLUniverse. Figure 16.8.
+key TopicMap(itemidentifiers);
+key Topic(itemIdentifiers, parent);
+key Association(itemIdentifiers, parent);
+key TypeAble(itemIdentifiers, parent); //each subclass has a parent property
+key Variant(itemIdentifiers, parent); //belongs to exactly one TopicName
+key Topic(subjectIdentifiers); // alternative for Topic only
+key Topic(subjectLocators); // alternative for Topic only
+16.3.1 Packaging Construct: OWLOntology
+top relation OntoToTMap //Map ontology to a topic map.
+{
+checkonly domain owlont ont:OWLOntology { };
+enforce domain tmap tm:TopicMap { };
+where {
+TopOntoToTMap(ont, tm);
+IntOntoToTMap(ont, tm);
+}
+} // OntoToTmap
+relation TopOntoToTMap //Map top ontology to a topic map. Figure 16.1.
+{
+tmi : string;
+checkonly domain owlont ont:OWLOntology {uriRef = :UniformResourceIdentifier{name = tmi}};
+enforce domain tmap tm:TopicMap {itemIdentifiers = tmi};
+when {
+ont.importingOntology->isEmpty;
+}
+} //TopOntoToTMap
+relation IntOntoToTMap //Map imported ontology to a topic map. Figure 16.1.
+{
+tmi : string;
+checkonly domain owlont ont:OWLOntology {uriRef = :UniformResourceIdentifier{name = tmi},
+importingOntology = onta : OWLOntology};
+enforce domain tmap tm:TopicMap {itemIdentifiers = tmi,
+reifier = t:Topic {subjectLocators = tmi, parent = tma}};
+when {
+OntoToTmap(onta, tma);
+}
+} //IntOntoToTMap
+234 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 249 页] =====
+
+16.3.2 Class to Topic
+Classes in OWL are identified by uri, except for restriction classes which are blank nodes. A class in Topic Maps is a
+topic which has a specific role in a specific association. See Figure 16.2.
+top relation ClassToTopic
+{
+checkonly domain owlont cl:OWLClass { };
+enforce domain tmap top:Topic {
+roles = asr : AssociationRole {
+type = tt : Topic {subjectIdentifiers = ‘tmcore:type’}},
+parent = assn : Association {
+type = tc : Topic {subjectIdentifiers = ‘tmcore:type-instance’}}
+};
+where {
+UClassToTopic(cl, top);
+RestrictionToTopic(cl, top);
+}
+} // ClassToTopic
+16.3.3 Class Identified by URI
+relation UClassToTopic
+// map an OWL class identified by uri to a topic.
+{
+identifier : string;
+checkonly domain owlont cl:OWLclass {uriRef = :UniformResourceIdentifier{name = identifier},
+ontology = ont:OWLOntology};
+// Note that an instance of OWLRestriction fails to have a uri, so is excluded
+enforce domain tmap top:Topic {parent = tm, itemIdentifiers = identifier,
+subjectLocators = identifier};
+when {
+OntoToTMap(ont, tm);
+}
+} // UClassToTopic
+16.3.4 Restriction to Topic
+relation RestrictionToTopic
+// map an OWL restriction to a topic.
+{
+ID : string;
+checkonly domain owlont res:OWLRestriction {nodeID = ID,
+ontology = ont:OWLOntology };
+// Note that an instance of OWLRestriction is a blank node
+enforce domain tmap top:Topic {parent = tm, itemIdentifiers = ID,
+subjectLocators = ID};
+when {
+OntoToTMap(ont, tm);
+}
+} // RestrictionToTopic
+Ontology Definition Metamodel (ODM), v1.1 235
+
+===== [原文第 250 页] =====
+
+16.3.5 Individual to Topic
+top relation IndividualToTopic
+// map an OWL individual to a topic. An individual is an instance of at least one class, so the topic is linked to another topic
+which is the class. See Figure 13.4.
+{
+identifier : string;
+checkonly domain owlont ind:Individual {uriRef = :UniformResourceIdentifier{name = identifier},
+RDFType = cl:OWLClass, ontology = ont:OWLOntology};
+enforce domain tmap top:Topic {parent = tm, itemIdentifiers = identifier,
+subjectLocators = identifier
+roles = asri : AssociationRole{type = ti : Topic{subjectIdentifiers = ‘tmcore:instance’}
+parent = assn : Association
+{type = ta : Topic {subjectIdentifiers = ‘tmcore:type-instance’},
+roles = asrt : AssociationRole
+{type = ti : Topic {subjectIdentifiers = ‘tmcore:type}
+player = cltop : Topic}
+}
+}
+} ;
+when {
+OntoToTMap(ont, tm);
+ClassToTopic(cl,cltop);
+}
+} // IndividualToTopic
+16.3.6 Hierarchy: RDFSsubclassOf
+top relation SubclassToSubtype
+// map the RDFSsubclassOf meta-association to a TM subclass/superclass relationship. See Figure 16.3.
+{
+identifier : string;
+checkonly domain owlont subcl:OWLClass {uriRef = :UniformResourceIdentifier{name = identifier},
+RDFSsubClassOf = supercl : OWLClass,
+ontology = ont:OWLOntology};
+enforce domain tmap subcltop:Topic {
+roles = asrsub : AssociationRole{type =
+tsub : Topic{subjectIdentifiers = ‘tmcore:subType’},
+parent = assn : Association
+{type = ta : Topic {subjectIdentifiers = ‘tmcore:superType-subType’},
+roles = asrsuper : AssociationRole
+{type = tsuper : Topic {subjectIdentifiers = ‘tmcore:superType’},
+player = supercltop : Topic}
+}
+}
+} ;
+when {
+OntoToTMap(ont, tm);
+ClassToTopic(subcl, subcltop);
+ClassToTopic(supercl, supercltop);
+} // SubclassToSubtype
+236 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 251 页] =====
+
+16.3.7 Object Property to Association Type
+tsub:Topic
+subjectIdentifiers = ‘rdf:subject’ proptop:Topic
+type type
+roles
+subtop:Topic asrsub:AssociationRole assoc:Association
+player
+roles
+objtop:Topic asrobj:AssociationRole
+player
+type
+topj:Topic
+subjectIdentifiers = ‘rdfobject’
+Figure 16.9 - Topic Map target of object property statement Figure 13.2 and Figure 13.3
+top relation ObjPropToAssocType
+// map an OWL object property to a topic intended to be the type of an association to which the property instance
+statements are mapped. See Figure 16.9.
+{
+identifier : string;
+checkonly domain owlont op:OWLObjectProperty {uriRef = :UniformResourceIdentifier{name = identifier},
+ontology = ont:OWLOntology};
+enforce domain tmap top:Topic {parent = tm, itemIdentifiers = identifier,
+subjectLocators = identifier};
+when {
+OntoToTMap(ont, tm);
+}
+} // ObjPropToAssocType
+16.3.8 Object Property Instance Statement to Association Instance
+This mapping is very different from the mapping of associations to object properties. It gives a much better representation
+of an object property, but with very specialized types of association roles. The types are taken from RDF.
+top relation ObjPropStateToAssocInst
+// Map an OWL statement whose predicate is an object property to an instance of an association. See Figure 16.9.
+{
+ID, asrsub, asrob : string;
+checkonly domain owlont os:Statement {ontology = ont:OWLOntology,
+RDFSsubject = sub: Individual, RDFSpredicate = prop: OWLObjectProperty,
+RDFSobject = obj : Individual};
+enforce domain tmap assoc : Association {parent = tm, itemIdentifiers = ID,
+type = proptop : Topic,
+roles = : AssociationRole {itemIdentifiers =asrsub, type = : Topic
+{subjectIdentifiers = ‘rdf:subject’},
+player = subtop : Topic}
+Ontology Definition Metamodel (ODM), v1.1 237
+
+===== [原文第 252 页] =====
+
+roles = : AssociationRole {itemIdentifiers = asrobj, type = : Topic
+{subjectIdentifiers = ‘rdf:object’},
+player = objtop : Topic}
+} ;
+when {
+ObjPropToAssocType(prop, proptop);
+IndividualToTopic(sub, subtop);
+IndividualToTopic(obj, objtop);
+}
+where {
+ID = genTMCItemidentifier(tm);
+asrsub = genTMCItemidentifier(tm);
+asrobj = genTMCItemidentifier(tm);
+}
+} // ObjPropStateToAssocInst
+function genTMCItemidentifier(tm : TopicMap) : string
+// Generates a string which can be used as itemIndentifiers of a topic map construct, unique to topic map tm
+{
+} // genTMCItemidentifier
+16.3.9 Datatype Property to Occurrence
+top relation DTPropToOccurType
+// map an OWL datatype property to a topic intended to be the type of an occurrence to which the property instance
+statements are mapped. See Figure 16.6.
+{
+identifier : string;
+checkonly domain owlont dtp:OWLDataTypeProperty {uriRef = :UniformResourceIdentifier{name = identifier},
+ontology = ont:OWLOntology};
+enforce domain tmap top:Topic {parent = tm, itemIdentifiers = identifier,
+subjectLocators = identifier};
+when {
+OntoToTMap(ont, tm);
+}
+} // DTPropToOccurType
+16.3.10 Datatype Property Instance Statement to Occurrence
+top relation DTPropStateToOccurrence
+// Map an OWL statement whose predicate is a datatype property to an instance of an occurrence. See Figure 16.6.
+{
+ID, dt , lexf : string;
+checkonly domain owlont os:Statement {ontology = ont:OWLOntology,
+RDFSsubject = sub: Individual, RDFSpredicate = prop: OWLDatatypeProperty,
+RDFSobject = obj : Literal{ lexicalForm = lexf}};
+enforce domain tmap occ : Occurrence {parent = subtop, itemIdentifiers = ID,
+type = proptop : Topic, value = lexf, datatype = dt} ;
+when {
+DTPropToOccurType(prop, proptop);
+IndividualToTopic(sub, subtop);
+}
+where {
+dt = datatypeOf(obj);
+ID = genTMCItemidentifier(tm);
+238 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 253 页] =====
+
+}
+} // DTPropStateToOccurrence
+function datatypeOf(obj : Literal) : string
+{
+if obj.datatypeURI->exists(dt : string) then dt
+else ‘’
+endif;
+} // datatypeOf
+16.3.11 SameAs, EquivalentClass, EquivalentProperty
+Individuals, classes and properties all map to Topics. SameAs, equivalentClass and equivalentProperty therefore all map
+to assertions that two topics are the same. Topic Maps has a normative procedure for merging topics.
+relation mergeTopics
+{
+// as specified in [TMDM]
+} // mergeTopics
+top relation SameAsToMerge
+{
+checkonly domain owlont ind:Individual {OWLsameAs = ind1 : Individual};
+when {
+IndividualToTopic(ind, top);
+IndividualToTopic(ind1, top1);
+}
+where {
+mergeTopics(top, top1);
+}
+} // SameAsToMerge
+top relation EquivClassToMerge
+{
+checkonly domain owlont cl : OWLClass {OWLequivalentClass = cl1 : OWLClass};
+when {
+ClassToTopic(cl, top);
+ClassToTopic(cl1, top1);
+}
+where {
+mergeTopics(top, top1);
+}
+} // EquivClassToMerge
+top relation EquivPropToMerge
+{
+checkonly domain owlont prop:Property {OWLequivalentProperty = prop1 : Property};
+when {
+PropertyToTopic(prop, top);
+PropertyToTopic (prop1, top1);
+}
+where {
+mergeTopics(top, top1);
+}
+} // EquivPropToMerge
+Ontology Definition Metamodel (ODM), v1.1 239
+
+===== [原文第 254 页] =====
+
+relation PropertyToTopic
+// Property is an abstract class, so any instance is an instance of one of its subtypes
+{
+checkonly domain owlont prop:Property { };
+enforce domain tmap top : Topic { };
+when {
+(ObjPropToAssocType(prop, top) OR
+DTPropToOccurType(prop, top));
+}
+} // PropertyToTopic
+} // transformation OntoTMapSource
+240 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 255 页] =====
+
+17 Mapping RDFS and OWL to CL
+17.1 Overview
+Mapping from the W3C Semantic Web languages, the Resource Description Framework [RDF Primer] [RDF Concepts]
+and the Web Ontology Language [OWL S&AS] to Common Logic (CL) is relatively straightforward, as per the draft
+mapping under development by Pat Hayes [SCL Translation] for incorporation in ISO 24707 [ISO 24707]. The mapping
+supports translation of RDF vocabularies and OWL ontologies from the RDFS and OWL metamodels, respectively, to the
+CL metamodel, in the spirit of the language mapping. Users are encouraged to familiarize themselves with the original
+translation specification and to recognize that the overarching goal is to preserve not only the abstract syntax of the source
+languages but their underlying semantics, such that CL reasoners can accurately represent and reason about content
+represented in knowledge bases that reflect those models. The mapping, as it stands, is intended to take an RDFS/OWL
+ontology as input and map it directly to CL from the triple format. Additional work, including (1) a direct mapping from
+an RDFS/OWL ontology represented solely in a UML/MOF environment using the metamodels and profiles contained
+herein, (2) representation of the mappings using MOF QVT, (3) a lossy, reverse mapping from CL to RDFS/OWL using
+MOF QVT to preserve lossy information, and (4) bi-directional mappings from CL to and from UML 2, again using MOF
+QVT to preserve lossy information, are planned.
+Note that we have not attempted to address the issues raised in [SCL Translation] regarding the distinction between an
+embedded or translation approach to determining how to map language constructs – such decisions are left to the vendor,
+depending on the target application(s).
+17.2 RDFS to CL Mapping
+The separation between RDF and RDF Schema given in [SCL Translation] is not maintained in the ODM, which supports
+RDF Schema by design. As discussed in the Design Rationale, maintaining that separation from a MOF/UML perspective
+did not make sense, since (1) it is difficult, at best, to separate the abstract syntax of RDF from that of RDF Schema, and
+(2) the goal of ODM is to support ontology definition in MOF and UML tools, which is most commonly done using RDF
+Schema, OWL, or another knowledge representation language. Basic RDF graphs can be translated to CL using the
+mapping described herein, however.
+17.2.1 RDF Triples
+Any simple RDF triple (expressed as subject predicate object), can be embedded in CL as (rdf_triple subject
+predicate object)1 and/or translated to an CL atomic sentence directly (predicate subject object)2. These
+mappings can be expressed in terms of the metamodel elements shown in Table 17.1.
+Table 17.1 - RDF Triple to CL Mapping
+RDFS Metamodel RDFS Metamodel CL Metamodel Element CL Metamodel Property
+Element Property
+RDFStatement Relation1 predicate: rdf_triple
+RDFsubject arguments [1]
+RDFpredicate arguments [2]
+RDFobject arguments [3]
+Ontology Definition Metamodel (ODM), v1.1 241
+
+===== [原文第 256 页] =====
+
+Table 17.1 - RDF Triple to CL Mapping
+RDFStatement RDFpredicate Relation2 predicate
+RDFsubject arguments [1]
+RDFobject arguments [2]
+These two approaches are completely compatible, and the relationship between them can be expressed through the axiom:
+(forall (x y z)(iff (rdf_triple y x z)(x y z)))
+The translation extends this notion further through to ensure that the predicate expressed by the triple is indeed a valid
+RDF property, the “cautious translation approach.”
+RDF Property Axiom
+(forall (x y z)(iff (rdf_triple y x z)(and (rdf:Property x)(x y z))))
+RDF Promiscuity Axiom
+(forall (x)(rdf:Property x))
+For the purposes of this specification, any RDF or RDFS predicate that is not explicitly mapped to CL can be translated
+directly using this method.
+17.2.2 RDF Literals
+Literals in RDF can be defined as either “plain literals” or “typed literals,” corresponding to classes of the same names in
+the RDFS metamodel. Plain literals translate into CL quoted strings, possibly paired with a language tag, and in both RDF
+and CL they are understood to denote themselves. The function stringInLang is used to indicate the pair consisting of
+a plain literal and a language tag. Typed literals in RDFS and OWL have two parts: a character string representing the
+lexical form of the literal, and a datatype name that indicates a function from a lexical form to a value. In RDFS/OWL
+these two components are incorporated into a special literal syntax; in CL, the datatype is represented as a function name
+applied to the lexical form as an argument. Table 17.2 provides the corresponding metamodel mappings.
+17.2.3 RDF URIs and Graphs
+URIs and URI references can be used directly as CL names. Blank nodes in an RDF graph translate to existentially bound
+variables with a quantifier whose scope is the entire graph. A graph is the conjunction of the triples it contains. Basic
+translation for the corresponding metamodel elements is given in Table 17.2.
+Table 17.2 - Basic RDF to CL Mapping
+RDFS Metamodel RDFS Metamodel Property CL Metamodel CL Metamodel Property
+Element Element
+RDFSResource URI reference “aaa” –or– LogicalName string: aaa
+namespace and local name “aaa” –or–
+blank node ID “_:aaa”
+PlainLiteral lexicalForm: “aaa” SpecialName specialNameKind:
+quotedString,
+string: aaa
+242 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 257 页] =====
+
+Table 17.2 - Basic RDF to CL Mapping
+PlainLiteral lexicalForm: “aaa” Function operator:
+languageTag: “tag” stringInLang,
+arguments [1]: aaa,
+arguments [2]: tag
+TypedLiteral lexicalForm: “aaa” Function operator: ddd
+datatypeURI: “ddd” arguments [1]: aaa
+RDFDescription contains: RDFSResource CLModule CLText: Phrase
+RDF graph Sentence (exists(bbb ...bbb )
+1 m
+(set of triples) (and ttt 1 ... ttt n )
+{ttt 1 ,...,ttt n } where _:bbb 1 ... _:bbb m
+are all the blank node
+IDs in the graph.
+For example, the RDF graph
+_:x ex:firstName "Jack"^^xsd:string .
+_:x rdf:type ex:Human .
+_:x Married _:y .
+_:y ex:firstName "Jill"^^xsd:string .
+maps into the CL sentence:
+(exists (x y)(and
+(ex:firstName x (xsd:string 'Jack'))
+(rdf:type x ex:Human)
+(Married x y)
+(ex:firstName y (xsd:string 'Jill'))
+))
+The RDF vocabularies for reification, containers and values have no special semantic conditions, so translate uniformly
+into CL using the above conversion methods.
+17.2.4 RDF Lists
+[SCL Translation] includes a discussion relevant to both RDFS and OWL ontologies regarding the mapping of lists that
+represent relations between multiple arguments to CL. Since RDF triple syntax can directly express only unary and binary
+relations, relations of higher arity must be encoded, and OWL in particular uses lists to do this encoding. Axioms for
+translating such lists, derived from [Fikes & McGuinness], are provided in [SCL Translation] and are incorporated herein
+by reference.
+17.2.5 RDF Schema
+As discussed in [SCL Translation], RDF Schema extends RDF through semantic constraints that impose additional
+meaning on the RDFS vocabulary. In particular, it gives a special interpretation to rdf:type as being a relationship between
+a ‘thing’ and a 'class,' which approximates the set-membership relationship in set theory. This relationship is captured in
+several axioms, repeated here due to their importance with regard to streamlining the mapping.
+RDFS Class Axiom
+(forall (x y)(iff (rdf:type x y) (and (rdfs:Class y)(y x))))
+Ontology Definition Metamodel (ODM), v1.1 243
+
+===== [原文第 258 页] =====
+
+RDFS Promiscuity Axiom
+(forall (x) (rdfs:Class x))
+RDFS Universal Resource Axiom
+(forall (x) (rdfs:Resource x))
+Taken together, these axioms justify the more efficient mapping of RDFS triples to CL given in Table 17.3, to be used in
+place of Table 17.1.
+Table 17.3 - RDFS Triple to CL Mapping
+RDFS Metamodel Element RDFS Metamodel Property CL Metamodel Element CL Metamodel Property
+(1) RDFStatement RDFsubject (aaa) Relation predicate: bbb
+RDFpredicate (rdf:type) arguments [1]: aaa
+RDFobject (bbb)
+(2) RDFStatement, (any RDFsubject (aaa) Relation predicate: ppp
+other triple) RDFpredicate (ppp) arguments [1]: aaa
+RDFobject (bbb) arguments [2]: bbb
+The translations are ordered, with the second used only when the first does not apply.
+The above example now translates into the more intuitive form
+(exists (x y)
+(and
+(ex:firstName x (xsd:string 'Jack'))
+(ex:Human x)
+(Married x y)
+(ex:firstName y (xsd:string 'Jill'))
+))
+where ex:Human is a genuine predicate.
+Similarly to the case for RDF, this assumes that every unary predicate corresponds to an RDFS class; to be more cautious,
+one would omit the promiscuity axiom and insert an extra assumption explicitly as part of the translation process: if (1),
+add axiom (rdfs:Class bbb); otherwise, (2) add axiom: (rdf:Property ppp).
+17.2.6 RDFS Semantics
+In [RDF Semantics], several of the constraints are expressed as RDFS assertions (“axiomatic triples”), but others are too
+complex to be represented in RDFS and so must be stated explicitly as external model-theoretic constraints on RDFS
+interpretations. All of these can be expressed directly as CL axioms, however. A CL encoding of RDFS is obtained by
+following the translation rules and adding a larger set of axioms. RDFS interpretations of a graph can be identified with
+CL interpretations of the translation of the graph with the RDF and RDFS axioms added.
+A series of tables encoding numerous axioms is provided in [SCL Translation] which reflect the axiomatic triples, RDFS
+“semantic conditions,” and extensional axioms, as well as axioms for interpreting datatypes, which are incorporated
+herein by reference. Some of these are summarized in an RDFS extensional logical form translation table, which may be
+more efficient than deriving the translation from the embedding and axioms.
+244 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 259 页] =====
+
+These are provided in Table 17.4, mapped to the appropriate metamodel elements.
+Table 17.4 - RDFS Extensional Logical Form Translation
+RDFS Metamodel RDFS Metamodel CL Metamodel CL Metamodel Property ‘Cautious’ Axiom(s)
+Element Property Element
+RDFStatement RDFsubject (aaa) Relation predicate: bbb (rdfs:Class bbb)
+RDFpredicate (rdf:type) arguments [1]: aaa
+RDFobject (bbb)
+RDFStatement RDFsubject (aaa) Universal Binding: Term: u (rdfs:Class bbb)
+RDFpredicate Quantification Term: y (rdf:Property
+(rdfs:domain) aaa)
+RDFobject (bbb)
+Implication antecedent: (aaa u y)3
+consequent: (bbb u)
+3Relation predicate: aaa
+arguments [1]: u
+arguments [2]: y
+Relation predicate: bbb
+arguments [1]: u
+RDFStatement RDFsubject (aaa) Universal Binding: Term: u (rdfs:Class bbb)
+RDFpredicate Quantification Term: y (rdf:Property
+(rdfs:range) aaa)
+RDFobject (bbb)
+Implication antecedent: (aaa u y)
+consequent: (bbb y)
+Relation predicate: aaa
+arguments [1]: u
+arguments [2]: y
+Relation predicate: bbb
+arguments [1]: y
+RDFStatement RDFsubject (aaa) Universal Binding: Term: u (rdfs:Class bbb)
+RDFpredicate Quantification (rdfs:Class aaa)
+(rdfs:subClassOf)
+RDFobject (bbb)
+Implication antecedent: (aaa u)
+consequent: (bbb u)
+Relation predicate:aaa
+arguments [1]: u
+Relation predicate: bbb
+arguments [1]: u
+RDFStatement RDFsubject (aaa) Universal Binding: Term: u (rdf:Property
+RDFpredicate Quantification Term: y bbb)
+(rdfs:subPropertyOf) (rdf:Property
+RDFobject (bbb) aaa)
+Ontology Definition Metamodel (ODM), v1.1 245
+
+===== [原文第 260 页] =====
+
+Table 17.4 - RDFS Extensional Logical Form Translation
+Implication antecedent: (aaa u y)
+consequent: (bbb u y)
+Relation predicate: aaa
+arguments [1]: u
+arguments [2]: y
+Relation predicate: bbb
+arguments [1]: u
+arguments [2]: y
+RDFStatement (any RDFsubject (aaa) Relation predicate: ppp (rdf:Property
+other triple) RDFpredicate (ppp) arguments [1]: aaa ppp)
+RDFobject (bbb) arguments [2]: bbb
+Where possible clauses included in sentences, such as the antecedent and consequent of an implication, are expanded for
+further clarification. The translations are ordered, with the final one used only when the others do not apply.
+17.3 OWL to CL Mapping
+As described in the relevant specifications, the Web Ontology Language (OWL) is actually three closely related dialects
+rather than a single language, which share a common set of basic definitions but differ in scope and by the degree to
+which their syntactic forms are restricted. The OWL metamodel given in Clause 11 of this specification is intended to
+represent the abstract syntax for OWL Full, but can also represent the abstract syntax for OWL DL, as long as restrictions
+to support the more constrained semantics of OWL DL are applied.
+The discussion provided in [SCL Translation] provides additional insight into the variations among OWL dialects. It then
+provides an unrestricted translation from the OWL vocabulary to CL, and further refines it for each dialect given a
+common starting point. There are a number of important considerations provided in that discussion, including a series of
+axioms applicable to any CL reasoning environment designed to support OWL ontologies as input.
+Table 17.5 provides a summary translation from RDFS/OWL triples, as represented in the metamodel triple constructs,
+mapped to the appropriate high-level CL metamodel sentence constructs. We’ve taken this approach in keeping with the
+translation, but also due to the fact that what is mapped in some cases is actually a subgraph consisting of multiple RDFS/
+OWL statements as well as for increased clarity. Further refinement of some of the CL sentences will be accomplished
+during the finalization phase of the specification, along with inclusion of examples. The translation assumes the axioms
+stated in 17.1 and 17.2, as well as the following identity axioms:
+(forall ((x owl:Thing)(y owl:Thing))(iff (owl:differentFrom x y)(not (= x y)) ))
+(forall ((x owl:Thing))(not (owl:Nothing x)))
+Note that OWL assertions involving annotation and ontology properties are not covered explicitly, and should be simply
+transcribed as atomic assertions in CL, using the same mechanisms described for RDF triples.
+To use the table below to translate an OWL/RDF graph, simply generate the corresponding CL for every subgraph that
+matches the pattern specified in the leftmost two columns. The notation ALLDIFFERENT is used as a shorthand for
+conjunction of n(n-1) “inequations” which assert that the terms are all distinct:
+[ALLDIFFERENT x1 ... xn]
+means:
+(and
+246 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 261 页] =====
+
+(not (= x1 x2)) (not (=x1 x3)) ... (not (= x1 xn))
+(not (= x2 x3)) ... (not (= x2 xn))
+(not (= x3 xn)) ...
+...
+(not (= xn-1 xn))
+)
+Note that the negation of this is a disjunction of equations. owl_Property should be read as shorthand for the union of
+owl:DatatypeProperty and owl:ObjectProperty.
+Unlike the RDFS translation, this translates entire RDF subgraphs into logical sentences. To achieve a full translation, all
+matching subgraphs must be translated, and then any remaining triples rendered into logical atoms using the RDF
+translation. Note that a triple in the graph may occur in more than one subgraph; in particular, the owl:onProperty triples
+will often occur in several subgraph patterns when cardinality and value restrictions are used together.
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFS/OWL RDFS/OWL CL Metamodel CL Metamodel Property Assumption(s)
+Metamodel Metamodel Element
+Element Property
+Subgraph: Universal Binding: (Term: (x (owl:Restriction
+RDFStatement RDFsubject (rrr) Quantification owl:Thing)) rrr)
+RDFpredicate (rdf:Property
+(owl:onProperty) Implication antecedent: (rrr x) ppp)
+RDFobject (ppp) consequent:
+(exists ((x owl:Thing) ...
+1
+RDFStatement RDFsubject (rrr) (x owl:Thing)) (and
+n
+RDFpredicate [ALLDIFFERENT x ... x ]
+1 n
+(owl:minCardinality) (ppp x x ) ...(ppp x x )
+1 n
+RDFobject (n) ))
+subgraph: Universal Binding: ( (owl:Restriction
+RDFStatement RDFsubject (rrr) Quantification Term:(x owl:Thing) rrr)
+RDFpredicate Term:(x owl:Thing) (rdf:Property
+1
+(owl:onProperty) ... ppp)
+RDFobject (ppp) Term: (x owl:Thing)
+n+1
+)
+RDFStatement RDFsubject (rrr)
+RDFpredicate Implication antecedent:
+(owl:maxCardinality) (and (rrr x)
+RDFobject (n) (ppp x x ) ...(ppp x x )
+1 n+1
+)
+consequent: (not
+[ALLDIFFERENT x ... x ])
+1 n+1
+Ontology Definition Metamodel (ODM), v1.1 247
+
+===== [原文第 262 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+subgraph Universal Binding: (Term: (x (owl:Restriction
+RDFStatement RDFsubject (rrr) Quantification owl:Thing)) rrr)
+RDFpredicate (rdf:Property
+(owl:onProperty) Implication antecedent: (rrr x) ppp)
+RDFobject (ppp) consequent:
+(exists ((x owl:Thing) ...
+1
+RDFStatement RDFsubject (rrr) (x owl:Thing)) (and
+n
+RDFpredicate [ALLDIFFERENT x ... x ]
+1 n
+(owl:cardinality) (ppp x x ) ...(ppp x x )
+1 n
+RDFobject (n) (forall ((z
+owl:Thing))(implies
+(ppp x z)
+(or (= z x ) ... (= z
+1
+x ))
+n
+))
+))
+subgraph Universal Binding: (Term: (x (owl:Restriction
+RDFStatement RDFsubject (rrr) Quantification owl:Thing)) rrr)
+RDFpredicate (rdf:Property
+(owl:onProperty) Equivalence lvalue: (rrr x) ppp)
+RDFobject (ppp) rvalue: (forall (y)(implies
+(ppp x y)(ccc y)))
+RDFStatement RDFsubject (rrr)
+RDFpredicate
+(owl:allValuesFrom)
+RDFobject (ccc)
+subgraph Universal Binding: (Term: (x (owl:Restriction
+RDFStatement RDFsubject (rrr) Quantification owl:Thing)) rrr)
+RDFpredicate (rdf:Property
+(owl:onProperty) Equivalence lvalue: (rrr x) ppp)
+RDFobject (ppp) rvalue: (exists (y)(and (ppp x
+y)(ccc y)))
+RDFStatement RDFsubject (rrr)
+RDFpredicate
+(owl:someValuesFrom
+)
+RDFobject (ccc)
+subgraph Universal Binding: (Term: (x (owl:Restriction
+RDFStatement RDFsubject (rrr) Quantification owl:Thing)) rrr)
+RDFpredicate (rdf:Property
+(owl:onProperty) Equivalence lvalue: (rrr x) ppp)
+RDFobject (ppp) rvalue: (ppp x vvv)
+RDFStatement RDFsubject (rrr)
+RDFpredicate
+(owl:hasValue)
+RDFobject (vvv)
+248 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 263 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFStatement RDFsubject (ppp) Conjunction UniversalQuantification: (owl_Property
+RDFpredicate Binding: ( ppp)
+(rdf:type) Term: (x owl:Thing)
+RDFobject Term: (y owl:Thing)
+(owl:Functional Term: (z owl:Thing)
+Property) )
+Implication: (
+antecedent: (and (ppp x
+y)(ppp x z))
+consequent: (= y z)
+Universal )
+Quantification
+Binding: (
+Term: (x owl:Thing)
+-or- Term: (y rdfs:Literal)
+Term: (z rdfs:Literal)
+)
+Implication
+antecedent: (and (ppp x y)(ppp
+x z))
+consequent: (= y z)
+RDFStatement RDFsubject (ppp) Universal Binding: ( (owl:Object
+RDFpredicate Quantification Term: (x owl:Thing) Property ppp)
+(rdf:type) Term: (y owl:Thing)
+RDFobject(owl: Term: (z owl:Thing)
+InverseFunctional )
+Property)
+Implication antecedent: (and (ppp y x)(ppp
+z x))
+consequent: (= y z)
+RDFStatement RDFsubject (ppp) Universal Binding: ( (owl:Object
+RDFpredicate Quantification Term: (x owl:Thing) Property ppp)
+(rdf:type) Term:(y owl:Thing)
+RDFobject )
+(owl:Symmetric
+Property) Implication antecedent: (ppp x y)
+consequent: (ppp y x)
+RDFStatement RDFsubject (ppp) Universal Binding: ( (owl:Object
+RDFpredicate Quantification Term: (x owl:Thing) Property ppp)
+(rdf:type) Term: (y owl:Thing)
+RDFobject Term: (z owl:Thing)
+(owl:Transitive )
+Property)
+Implication antecedent: (and (ppp x y)(ppp
+y z))
+consequent: (ppp x z)
+Ontology Definition Metamodel (ODM), v1.1 249
+
+===== [原文第 264 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFStatement RDFsubject (ppp) Universal Binding: ( (owl_Property
+RDFpredicate(owl: Quantification Term: (x owl:Thing) ppp)
+equivalentProperty) Term:(y owl:Thing) (owl_Property
+RDFobject (qqq) ) qqq)
+Implication antecedent: (ppp x y)
+consequent: (qqq x y)
+RDFStatement RDFsubject (ppp) Universal Binding: ( (owl_Property
+RDFpredicate Quantification Term: (x owl:Thing) ppp)
+(owl:inverseOf) Term:(y owl:Thing) (owl_Property
+RDFobject (qqq) ) qqq)
+Implication antecedent: (ppp x y)
+consequent: (qqq y x)
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:Class ccc)
+RDFpredicate Quantification owl:Thing)) (owl:Class ddd)
+(owl:equivalentClass)
+RDFobject (ddd) Implication antecedent: (ccc x)
+consequent: (ddd x)
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:Class ccc)
+RDFpredicate Quantification owl:Thing)) (owl:Class ddd)
+(owl:disjointWith)
+RDFobject (ddd) Negation Sentence: (
+Conjunction: (
+Sentence: (ccc x)
+Sentence: (ddd x)
+))
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:Class ccc)
+RDFpredicate Quantification owl:Thing)) (owl:Class ddd)
+(owl:complementOf)
+RDFobject (ddd) Implication antecedent: (ccc x)
+consequent: (not(ddd x))
+250 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 265 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:Class ccc)
+RDFpredicate Quantification owl:Thing))
+(owl:intersectionOf)
+RDFobject (lll-1) Implication antecedent: (ccc x)
+consequent: (and (aaa-1 x) ...
+RDFStatement RDFsubject (lll-1) (aaa-n x) )
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-1)
+RDFsubject (lll-1)
+RDFpredicate
+(rdf:rest)
+RDFobject (lll-2)
+… …
+RDFStatement RDFsubject (lll-n)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-n)
+RDFsubject (lll-n)
+RDFpredicate
+(rdf:rest)
+RDFobject (rdf:nil)
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:Class ccc)
+RDFpredicate Quantification owl:Thing))
+(owl:unionOf)
+RDFobject (lll-1) Implication antecedent: (ccc x)
+consequent: (or (aaa-1 x) ...
+RDFStatement RDFsubject (lll-1) (aaa-n x) )
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-1)
+RDFsubject (lll-1)
+RDFpredicate
+(rdf:rest)
+RDFobject (lll-2)
+… …
+RDFStatement RDFsubject (lll-n)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-n)
+RDFsubject (lll-n)
+RDFpredicate
+(rdf:rest)
+RDFobject (rdf:nil)
+Ontology Definition Metamodel (ODM), v1.1 251
+
+===== [原文第 266 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:Class ccc)
+RDFpredicate Quantification owl:Thing))
+(owl:oneOf)
+RDFobject (lll-1) Implication antecedent: (ccc x)
+consequent: (or (= aaa-1 x)
+RDFStatement RDFsubject (ccc) ... (= aaa-n x) )
+RDFpredicate
+(rdf:type)
+RDFobject (owl:Class)
+RDFStatement RDFsubject (lll-1)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-1)
+RDFsubject (lll-1)
+RDFpredicate
+(rdf:rest)
+RDFobject (lll-2)
+… …
+RDFStatement RDFsubject (lll-n)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-n)
+RDFsubject (lll-n)
+RDFpredicate
+(rdf:rest)
+RDFobject (rdf:nil)
+252 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 267 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:DataRange
+RDFpredicate Quantification rdfs:Literal)) ccc)
+(owl:oneOf)
+RDFobject (lll-1) Implication antecedent: (ccc x)
+consequent: (or (= aaa-1 x)
+RDFStatement RDFsubject (ccc) ... (= aaa-n x) )
+RDFpredicate
+(rdf:type)
+RDFobject
+(owl:DataRange)
+RDFStatement RDFsubject (lll-1)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-1)
+RDFsubject (lll-1)
+RDFpredicate
+(rdf:rest)
+RDFobject (lll-2)
+… …
+RDFStatement RDFsubject (lll-n)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-n)
+RDFsubject (lll-n)
+RDFpredicate
+(rdf:rest)
+RDFobject (rdf:nil)
+Ontology Definition Metamodel (ODM), v1.1 253
+
+===== [原文第 268 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFStatement RDFsubject (ccc) Universal Binding: (Term: (x (owl:Class ccc)
+RDFpredicate Quantification owl:Thing))
+(rdf:type)
+RDFobject Implication antecedent: (ccc x)
+(owl:AllDifferent) consequent: (or (= aaa-1 x)
+... (= aaa-n x) )
+RDFStatement RDFsubject (ccc) Sentence
+RDFpredicate(owl:dist [ALLDIFFERENT aaa-1 ... aaa-
+inctMembers) n]
+RDFobject (lll-1)
+RDFStatement RDFsubject (lll-1)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-1)
+RDFsubject (lll-1)
+RDFpredicate
+(rdf:rest)
+RDFobject (lll-2)
+… …
+RDFStatement RDFsubject (lll-n)
+RDFpredicate
+(rdf:first)
+RDFobject (aaa-n)
+RDFsubject (lll-n)
+RDFpredicate
+(rdf:rest)
+RDFobject (rdf:nil)
+RDFStatement RDFsubject (aaa) Relation predicate: bbb (owl:Class bbb)
+RDFpredicate arguments [1]: aaa
+(rdf:type)
+RDFobject (bbb)
+RDFStatement RDFsubject (aaa) Universal Binding: ( (owl:Class bbb)
+RDFpredicate Quantification Term: (u rdfs:Resource) (rdf:Property
+(rdfs:domain) Term: (y rdfs:Resource) aaa)
+RDFobject (bbb) )
+Implication antecedent: (aaa u y)
+consequent: (bbb u)
+RDFStatement RDFsubject (aaa) Universal Binding: ( (owl:Class bbb)
+RDFpredicate Quantification Term: (u rdfs:Resource) (rdf:Property
+(rdfs:range) Term: (y rdfs:Resource) aaa)
+RDFobject (bbb) )
+Implication antecedent: (aaa u y)
+consequent: (bbb y)
+254 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 269 页] =====
+
+Table 17.5 - RDFS/OWL to CL Metamodel Translation
+RDFStatement RDFsubject (aaa) Universal Binding: Term: (u (owl:Class bbb)
+RDFpredicate Quantification rdfs:Resource) (owl:Class aaa)
+(rdfs:subClassOf)
+RDFobject (bbb) Implication antecedent: (aaa u)
+consequent: (bbb u)
+RDFStatement RDFsubject (aaa) Universal Binding: ( (rdf:Property
+RDFpredicate(rdfs:sub Quantification Term: (u rdfs:Resource) bbb)
+PropertyOf) Term: (y rdfs:Resource) (rdf:Property
+RDFobject (bbb) ) aaa)
+Implication antecedent: (aaa u y)
+consequent: (bbb u y)
+any other triple RDFsubject (aaa) Relation predicate: ppp (rdf:Property
+RDFStatement RDFpredicate (ppp) arguments [1]: aaa ppp)
+RDFobject (bbb) arguments [2]: bbb
+In addition, depending on the dialect of OWL (OWL DL or OWL Full) in question, certain hierarchical axioms are
+assumed, which enforce the distinction between owl:ObjectProperty and owl:DatatypeProperty, for example. For OWL
+DL, they also enforce the strict segregation between classes, properties, and individuals. These are summarized below for
+comparison purposes.
+OWL Hierarchy Axioms
+(forall ((x owl:Thing)(y owl:Thing))(iff (owl:sameAs x y)(= x y) ))
+(forall (x) (implies (rdfs:Class x) (rdfs:Resource x))
+(forall (x) (implies (rdf:Property x) (rdfs:Resource x))
+(forall (x) (implies (rdfs:Datatype x) (rdfs:Class x))
+(forall (x) (implies (owl:Thing x) (rdfs:Resource x))
+(forall (x) (implies (owl_Property x) (rdf:Property x))
+(forall (x) (implies (owl:Class x) (rdfs:Class x))
+(forall (x) (implies (owl:DataRange x) (rdfs:Class x))
+(forall (x) (implies (owl:Restriction x) (owl:Class x))
+(forall (x) (implies (owl:ObjectProperty x) (owl_Property x))
+(forall (x) (implies (owl:DatatypeProperty x) (owl_Property x))
+(forall (x) (implies (owl:Thing x) (rdfs:Resource x))
+(forall (x) (not (and (owl:Thing x)(rdfs:Literal x))))
+(forall (x) (not (and (owl:Thing x)(owl:Ontology x))))
+(forall (x) (not (and (owl:ObjectProperty x)(owl:DatatypeProperty x))))
+OWL-DL Specific Hierarchy Axioms
+(forall (x) (not (and (owl:Thing x)(owl_Property x))))
+(forall (x) (not (and (owl:Thing x)(owl:Class x))))
+(forall (x) (not (and (owl:Class x)(owl_Property x))))
+(forall (x) (not (and (owl:OntologyProperty x)(owl_Property x))))
+(forall (x) (not (and (owl:AnnotationProperty x)(owl_Property x))))
+Ontology Definition Metamodel (ODM), v1.1 255
+
+===== [原文第 270 页] =====
+
+17.4 RDFS to CL Mapping in MOF QVT
+transformation RDFS2CL(in src:RDFS,out dest:CL);
+configuration property EMBED_TRIPLES := false; -- default value
+------------------------------------------------------------------
+------------- Conversion of RDF Triples --------------------------
+------------------------------------------------------------------
+query RDFRessource::isSchemaType() : Boolean =
+if self.RDFpredicate.isTypeOf(TypedLiteral)
+and self.lexicalForm='xsd:type' then true
+else false
+endif;
+mapping RDFStatement::convertTriple() : AtomicSentence {
+init {
+result := if EMBED_TRIPLES=true then
+self.convertTripleEmbedded()
+else
+if not self.RDFpredicate.isSchemaType()
+then self.convertTripleDirect()
+else self.convertTripleDirectWithSchemaType()
+endif
+endif;
+}
+}
+mapping RDFStatement::convertTripleDirect() : AtomicSentence {
+predicate := self.RDFpredicate.map convertRessource();
+arguments := {
+self.RDFsubject.map convertRessource();
+self.RDFobject.map convertRessource();
+};
+}
+mapping RDFStatement::convertTripleDirectWithSchemaType() : AtomicSentence {
+predicate := self.RDFobject.map convertRessource();
+arguments := self.RDFsubject.map convertRessource();
+end { -- TODO: Add here the implied axioms
+}
+}
+mapping RDFStatement::convertTripleEmbedded() : AtomicSentence {
+predicate := new LogicalName('rdf_triple');
+arguments := {
+self.RDFpredicate.map convertRessource();
+self.RDFsubject.map convertRessource();
+self.RDFobject.map convertRessource();
+};
+end { -- axioms
+result.parent().phrase += {
+self.map addPropertyAxiom();
+self.map addPromiscuityAxiom();
+};
+}
+256 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 271 页] =====
+
+}
+------------------------------------------------------------------
+------------- Conversion of RDF Ressources -----------------------
+------------------------------------------------------------------
+mapping RDFRessource::convertRessource() : Sentence
+disjuncts PlainLiteral::convertLiteral,
+TypedLiteral::convertLiteral,
+Graph::convertGraph
+{}
+mapping PlainLiteral::convertLiteral() : FunctionalTerm {
+operator := new LogicalName("stringInLang");
+arguments := {
+new LogicalName(self.lexicalForm);
+if self.language then new LogicalName(self.language);
+};
+}
+mapping TypedLiteral::convertLiteral() : FunctionalTerm {
+operator := new LogicalName(self.datatypeURI);
+-- TODO: is datatypeURI a string?
+arguments := new LogicalName(self.lexicalForm);
+}
+mapping Graph::convertGraph() : Sentence {
+init {
+result := new ExistentialQuantification(
+self.statement[#BlankNode]->nodeID->asOrderedSet(),
+new Conjunction(self.statement->map convertTriple())
+);
+}
+}
+--------------------------------------------------------------------------
+---------------- Axioms when embedding triples ---------------------------
+--------------------------------------------------------------------------
+mapping RDFStatement::addPropertyAxiom() : Sentence {
+-- (forall (x y z)(iff (rdf_triple y x z)(and (rdf:Property x)(x y z))))
+init {
+result := new UniversalQuantification(
+Sequence{'x','y','z'},
+new Biconditional(
+new AtomicSentence('rdf_triple',Sequence{'y','x','z'}),
+new Conjunction(
+Sequence {
+new AtomicSentence('rdf:Property',Sequence{'x'}),
+Sequence{'x','y','z'}
+}
+)
+Ontology Definition Metamodel (ODM), v1.1 257
+
+===== [原文第 272 页] =====
+
+)
+);
+}
+}
+mapping RDFStatement::addPromiscuityAxiom() : Sentence {
+-- (forall (x)(rdf:Property x))
+init {
+result := new UniversalQuantification(
+Sequence{'x'},
+new AtomicSentence(new LogicalName('rdf:Property'),Sequence{'x'})
+);
+}
+}
+-------------------------------------------------------------------
+--- Constructor operations for main CL concepts -------------------
+-------------------------------------------------------------------
+constructor LogicalName(lname:String) {
+name := lname;
+}
+constructor UniversalQuantification(names:Sequence(String),s:Sentence) {
+boundName := names->object(n) LogicalName {name:=n;};
+body := s;
+}
+constructor Biconditional(left:Sentence,right:Sentence) {
+lvalue := left;
+rvalue := right;
+}
+constructor AtomicSentence(pName:String,args:Sequence(Any)) {
+predicate := new LogicalName(pName);
+arguments := args->collect(a |
+if a.isKindOf(String) then new LogicalName(name=a)
+else a endif);
+}
+constructor Conjunction(lsentence : Sequence(Sentence)) {
+conjunct := lsentence;
+}
+258 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 273 页] =====
+
+18 References (non-normative)
+[BCMNP] F. Baader, D. Calvanese, D.L. McGuinness, D. Nardi, P.F. Patel-Schneider editors;The
+Description Logic Handbook: Theory, Implementation and Applications; Cambridge
+University Press, January 2003
+[CGS] Sowa, J.F., Conceptual Structures: Information Processing in Mind and Machine.
+Addison-Wesley, Reading, MA, 1984
+[DOLCE] A. Gangemi, N. Guarino, C. Masolo, A. Oltramari and L. Schneider, Sweetening
+Ontologies with DOLCE, 13th International Conference on Knowledge Engineering and
+Knowledge Management (EKAW02), 1-4 October 2002, Siguenza, Spain
+[Fikes & An Axiomatic Semantics for RDF, RDF Schema and DAML+OIL
+McGuinness] <http://www.ksl.stanford.edu/people/dlm/daml-semantics/abstract-axiomatic-semantics-
+august2001.html> Fikes, R., McGuinness, D. L., KSL Technical Report KSL-01-01,
+August 2001
+[GE] J. Paul, S. Withanachchi, R. Mockler, M. Gartenfeld, W. Bistline and D. Dologite,
+Enabling B2B Marketplaces: the case of GE Global Exchange Services, in Annals Of
+Cases On Information Technology, Hershey, PA : Idea Group, 2003
+[GuarWel] N. Guarino and C. Welty, Identity, Unity and Individuality: Towards a Formal Toolkit for
+Ontological Analysis, in: W. Horn (ed) Proceedings of ECAI-2000: The European
+Conference on Artificial Intelligence IOS Press, Amsterdam, 2000
+[KIF] M. R. Genesereth & R. E. Fikes, Knowledge Interchange Format, Version 3.0 Reference
+Manual. KSL Report KSL-92-86, Knowledge Systems Laboratory, Stanford University,
+June 1992
+[MSDW] R. Colomb, A. Gerber and M. Lawley, Issues in Mapping Metamodels in the Ontology
+Definition Metamodel, 1st International Workshop on the Model-Driven Semantic Web
+(MSDW 2004) Monterey, California, USA. 20-24 September, 2004
+[Nary] W3C Defining N-ary Relations on the Semantic Web: Use with Individuals. Working
+Draft 21 July 2004.
+http://www.w3.org/TR/2004/WD-swbp-n-aryRelations-20040721/
+[ODM RFP] Ontology Definition Metamodel Request for Proposal, OMG Document ad/2003-03-40
+[OntoClean] N. Guarino and C. Welty. Evaluating Ontological Decisions with OntoClean,
+Communications of the ACM, 45(2) (2002) 61-65
+[OWL OV] OWL Web Ontology Language Overview, W3C Recommendation 10 February 2004.
+Deborah L. McGuinness and Frank van Harmelen eds. Latest version is available at:
+http://www.w3.org/TR/owl-features/
+[OWL Reference] OWL Web Ontology Language Reference. W3C Recommendation 10 February 2004,
+Mike Dean, Guus Schreiber, eds. Latest version is available at http://www.w3.org/TR/
+owl-ref/
+Ontology Definition Metamodel (ODM), v1.1 259
+
+===== [原文第 274 页] =====
+
+[OWL XML OWL Web Ontology Language XML Presentation Syntax. Masahiro Hori, Jérôme
+Syntax] Euzenat, and Peter F. Patel-Schneider, Editors. W3C Note, 11 June 2003. Latest version
+is available at http://www.w3.org/TR/owl-xmlsyntax/
+[PartWhole] W3C Simple part-whole relations in OWL Ontologies. W3C Working Draft 15 January
+2005. http://www.cs.man.ac.uk/~rector/swbp/simple-part-whole/simple-part-whole-
+relations-v0-2.html
+[RDF/TM] W3C A survey of RDF/Topic Maps Interoperability Proposals W3C Working Draft 29
+March, 2005. Latest version is available at http://www.w3.org/TR/2005/WD-rdftm-
+survey-20050329
+[Rose] IBM Rational Rose, http://www-130.ibm.com/developerworks/rational/products/rose
+[SCL Translation] Translating Semantic Web Languages into SCL, Patrick Hayes, IHMC, November 2004.
+Latest version available at http://www.ihmc.us/users/phayes/CL/SW2SCL.htm
+[UML2.1 Infra] Unified Modeling Language: Infrastructure, version 2.1. OMG Specification, ptc/06-04-
+03. Latest version (convenience document) is available at http://www.omg.org/docs/ptc/
+06-04-03.pdf
+[UML2.1] Unified Modeling Language: Superstructure, version 2.1. OMG Specification, ptc/06-
+04-02. Latest version (convenience document) is available at http://www.omg.org/docs/
+ptc/06-04-02.pdf
+[WinChafHerr] M. Winston, R. Chaffin, and D. Herrmann, (1987). A taxonomy of part-whole relations.
+Cognitive Science 11, 417-444
+[XSCHD] XML Schema Datatypes in RDF and OWL, W3C Working Group Note 14 March 2006,
+Jeremy J. Carroll, Jeff Z. Pan, eds. Latest version is available at http://www.w3.org/TR/
+swbp-xsch-datatypes/
+260 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 275 页] =====
+
+Annex A
+Foundation Library (M1) for RDF and OWL
+(normative)
+A.1 Introduction
+This annex includes several libraries: (1) an M1 library to be used with the RDF metamodel, (2) an M1 library to be
+used with the OWL metamodel in addition to the RDF library, (3) a model library to be used with the RDF profile,
+and (4) a model library for use with the OWL profile in addition to the RDF profile model library.
+A.2 RDF Metamodel Library Elements
+An M1 instance of either the RDF or OWL metamodels will generally require the use of some built-in resources as
+M1 instances of some M2 classes. Table A.1 gives a foundation library containing resources that may be required for
+use with the RDF Metamodel.
+Table A.1 - Foundation Library (M1) for Use with the RDF Metamodel
+M1 Object Metaclass/Classifier Properties Description, Constraints
+RDF Model Library UML::Package n/a Contains the set of M1 model elements
+defined in this table
+nil RDF::RDFS::RDFList n/a The value of RDFfirst is nil; the value of
+RDFrest is nil; Special instance of
+RDFList - the empty list
+label RDF::RDFS::RDFProperty language: String [0..1] label is an optional property of RDFS
+Resource; the value of the label property
+must be a UML::LiteralString; A human-
+readable label for a resource
+comment RDF::RDFS::RDFProperty language: String [0..1] comment is an optional property of
+RDFSResource; the value of the
+comment property must be a
+UML::LiteralString; A human-readable
+comment associated with a resource
+seeAlso RDF::RDFS::RDFProperty n/a seeAlso is an optional property of
+RDFSResource; its type must also be
+RDFSResource; a reference providing
+further information about the resource
+that classifies it
+isDefinedBy RDF::RDFS::RDFProperty n/a isDefinedBy is a subproperty of seeAlso;
+a reference providing definitional
+information about the resource that
+classifies it
+Ontology Definition Metamodel (ODM), v1.1 261
+
+===== [原文第 276 页] =====
+
+Table A.1 - Foundation Library (M1) for Use with the RDF Metamodel
+M1 Object Metaclass/Classifier Properties Description, Constraints
+_1, _2, _3, _4, _5, _6, RDF:RDFS::RDFSContainer n/a Ordered properties (meaning that the
+_7, _8, _9, _10, etc. MembershipProperty properties themselves are ordered by
+their number, essentially indices)
+indicating that their object is a member
+of the container that is their subject;
+every instance of
+RDFSContainerMembershipProperty is a
+subPropertyOf member
+value RDF::RDFBase::RDF n/a Distinguished instance of RDFProperty
+Property with no specific interpretation. Intended
+to be used to, for example, indicate the
+principal value in a complex of
+properties others of which provide
+context (units, for example). Deprecated
+in the ODM.
+XMLLiteral RDF::RDFS::RDFSDatatype The value of datatypeURI A distinguished RDF datatype, which is
+for XMLLiteral is http:// a subclass of TypedLiteral, used for
+www.w3.org/1999/02/22- embedding XML in RDF.
+rdf-syntax-
+ns#XMLLiteral.
+A subset of the XML Schema Datatypes, specified in, are also available for use in RDF. We provide these in a
+separate M1 package. All others are considered unsuitable for use with RDF and should not be used.
+Table A.2 - Foundation Library (M1) Defining XML Schema Datatypes For Use with RDF
+M1 Object Metaclass/Classifier Properties Description, Constraints
+XSD Model Library UML::Package n/a The package containing the set of M1
+model elements defined in this table
+string RDF::RDFS::RDFSDatatype The value of datatypeURI for string is a subclass of TypedLiteral
+string is http://www.w3.org/
+TR/xmlschema-2/#string
+boolean RDF::RDFS::RDFSDatatype The value of datatypeURI for boolean is a subclass of TypedLiteral
+boolean is http://www.w3.org/
+TR/xmlschema-2/#boolean
+decimal RDF::RDFS::RDFSDatatype The value of datatypeURI for decimal is a subclass of TypedLiteral
+decimal is http://www.w3.org/
+TR/xmlschema-2/#decimal
+float RDF::RDFS::RDFSDatatype The value of datatypeURI for float is a subclass of TypedLiteral
+float is http://www.w3.org/TR/
+xmlschema-2/#float
+double RDF::RDFS::RDFSDatatype The value of datatypeURI for double is a subclass of TypedLiteral
+double is http://www.w3.org/
+TR/xmlschema-2/#double
+262 Ontology Definition Metamodel (ODM). v1.1
+
+===== [原文第 277 页] =====
+
+Table A.2 - Foundation Library (M1) Defining XML Schema Datatypes For Use with RDF
+dateTime RDF::RDFS::RDFSDatatype The value of datatypeURI for dateTime is a subclass of TypedLiteral
+dateTime is http://
+www.w3.org/TR/xmlschema-2/
+#dateTime
+time RDF::RDFS::RDFSDatatype The value of datatypeURI for time is a subclass of TypedLiteral
+time is http://www.w3.org/TR/
+xmlschema-2/#time
+date RDF::RDFS::RDFSDatatype The value of datatypeURI for date is a subclass of RDFSLiteral
+date is http://www.w3.org/TR/
+xmlschema-2/#date
+gYearMonth RDF::RDFS::RDFSDatatype The value of datatypeURI for gYearMonth is a subclass of RDFS
+gYearMonth is http:// Literal
+www.w3.org/TR/xmlschema-2/
+#gYearMonth
+gYear RDF::RDFS::RDFSDatatype The value of datatypeURI for gYear is a subclass of RDFSLiteral
+gYear is http://www.w3.org/
+TR/xmlschema-2/#gYear
+gMonthDay RDF::RDFS::RDFSDatatype The value of datatypeURI for gMonthDay is a subclass of RDFS
+gMonthDay is http:// Literal
+www.w3.org/TR/xmlschema-2/
+#gMonthDay
+gDay RDF::RDFS::RDFSDatatype The value of datatypeURI for gDay is a subclass of RDFSLiteral
+gDay is http://www.w3.org/
+TR/xmlschema-2/#gDay
+gMonth RDF::RDFS::RDFSDatatype The value of datatypeURI for gMonth is a subclass of RDFSLiteral
+gMonth is http://www.w3.org/
+TR/xmlschema-2/#gMonth
+hexBinary RDF::RDFS::RDFSDatatype The value of datatypeURI for hexBinary is a subclass of RDFS
+hexBinary is http:// Literal
+www.w3.org/TR/xmlschema-2/
+#hexBinary
+base64Binary RDF::RDFS::RDFSDatatype The value of datatypeURI for base64Binary is a subclass of
+base64Binary is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#base64Binary
+anyURI RDF::RDFS::RDFSDatatype The value of datatypeURI for anyURI is a subclass of RDFSLiteral
+anyURI is http://www.w3.org/
+TR/xmlschema-2/#anyURI
+normalizedString RDF::RDFS::RDFSDatatype The value of datatypeURI for normalizedString is a subclass of
+normalizedString is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#normalizedString
+token RDF::RDFS::RDFSDatatype The value of datatypeURI for token is a subclass of RDFSLiteral
+token is http://www.w3.org/
+TR/xmlschema-2/#token
+Ontology Definition Metamodel (ODM), v1.1 263
+
+===== [原文第 278 页] =====
+
+Table A.2 - Foundation Library (M1) Defining XML Schema Datatypes For Use with RDF
+language RDF::RDFS::RDFSDatatype The value of datatypeURI for language is a subclass of RDFSLiteral
+language is http://www.w3.org/
+TR/xmlschema-2/#language
+NMTOKEN RDF::RDFS::RDFSDatatype The value of datatypeURI for NMTOKEN is a subclass of RDFS
+NMTOKEN is http:// Literal
+www.w3.org/TR/xmlschema-2/
+#NMTOKEN
+Name RDF::RDFS::RDFSDatatype The value of datatypeURI for Name is a subclass of RDFSLiteral
+Name is http://www.w3.org/
+TR/xmlschema-2/#Name
+NCName RDF::RDFS::RDFSDatatype The value of datatypeURI for NCName is a subclass of RDFSLiteral
+NCName is http://
+www.w3.org/TR/xmlschema-2/
+#NCName
+integer RDF::RDFS::RDFSDatatype The value of datatypeURI for integer is a subclass of RDFSLiteral
+integer is http://www.w3.org/
+TR/xmlschema-2/#integer
+nonPositiveInteger RDF::RDFS::RDFSDatatype The value of datatypeURI for nonPositiveInteger is a subclass of
+nonPositiveInteger is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#nonPositiveInteger
+negativeInteger RDF::RDFS::RDFSDatatype The value of datatypeURI for negativeInteger is a subclass of
+negativeInteger is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#negativeInteger
+long RDF::RDFS::RDFSDatatype The value of datatypeURI for long is a subclass of RDFSLiteral
+long is http://www.w3.org/TR/
+xmlschema-2/#long
+int RDF::RDFS::RDFSDatatype The value of datatypeURI for int is a subclass of RDFSLiteral
+int is http://www.w3.org/TR/
+xmlschema-2/#int
+short RDF::RDFS::RDFSDatatype The value of datatypeURI for short is a subclass of RDFSLiteral
+short is http://www.w3.org/TR/
+xmlschema-2/#short
+byte RDF::RDFS::RDFSDatatype The value of datatypeURI for byte is a subclass of RDFSLiteral
+byte is http://www.w3.org/TR/
+xmlschema-2/#byte
+nonNegativeInteger RDF::RDFS::RDFSDatatype The value of datatypeURI for nonNegativeInteger is a subclass of
+nonNegativeInteger is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#nonNegativeInteger
+unsignedLong RDF::RDFS::RDFSDatatype The value of datatypeURI for unsignedLong is a subclass of
+unsignedLong is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#unsignedLong
+264 Ontology Definition Metamodel (ODM). v1.1
+
+===== [原文第 279 页] =====
+
+Table A.2 - Foundation Library (M1) Defining XML Schema Datatypes For Use with RDF
+unsignedInt RDF::RDFS::RDFSDatatype The value of datatypeURI for unsignedInt is a subclass of
+unsignedInt is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#unsignedInt
+unsignedShort RDF::RDFS::RDFSDatatype The value of datatypeURI for unsignedShort is a subclass of
+unsignedShort is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#unsignedShort
+unsignedByte RDF::RDFS::RDFSDatatype The value of datatypeURI for unsignedByte is a subclass of
+unsignedByte is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#unsignedByte
+positiveInteger RDF::RDFS::RDFSDatatype The value of datatypeURI for positiveInteger is a subclass of
+positiveInteger is http:// RDFSLiteral
+www.w3.org/TR/xmlschema-2/
+#positiveInteger
+A.3 OWL Metamodel Library Elements
+Table A.3 gives a foundation library containing resources that may be required for use with the OWL Metamodel.
+Table A.3 - Foundation Library (M1) for Use with the OWL Metamodel
+M1 Object Metaclass Properties Description, Constraints
+OWL Model Library UML::Package Contains the set of M1 model elements
+defined in this table
+Nothing OWL::OWLBase::OWLClass [1] Nothing is an RDFSsubclassOf every
+instance of OWLClass; [2] Thing is the
+complement of Nothing.
+Thing OWL::OWLBase::OWLClass [1] Every instance of OWLClass is an
+RDFSsubclassOf Thing; [2] Thing is the
+default domain and range of every
+instance of OWLObjectProperty; [3]
+Thing is the default domain of every
+instance of OWLDatatypeProperty.
+versionInfo OWL::OWLBase::OWL
+AnnotationProperty
+RDF Model Library::label OWL::OWLBase::OWL Redefines label from Table A.1
+AnnotationProperty
+RDF Model OWL::OWLBase::OWL Redefines comment from Table A.1
+Library::comment AnnotationProperty
+RDF Model OWL::OWLBase::OWL Redefines seeAlso from Table A.1
+Library::seeAlso AnnotationProperty
+RDF Model OWL::OWLBase::OWL Redefines isDefinedBy from Table A.1
+Library::isDefinedBy AnnotationProperty
+Ontology Definition Metamodel (ODM), v1.1 265
+
+===== [原文第 280 页] =====
+
+A.4 UML Profile for RDF Library Elements
+Table A.4 gives a foundation library containing resources that may be used in addition to and with the RDF Profile.
+Rather than creating a separate package for these elements, they augment the RDF profile package described in 14.2.
+In the table below:
+(cid:129) The first column, M1 Object, represents the element in the model library being described.
+(cid:129) The second column, Base Class & Stereotype, the base class is the UML metamodel element that the M1 Object
+is an instance of, and the stereotype, if any, is the stereotype applied to the M1 object.
+(cid:129) The third column, Parent, represents the classifier that generalizes the M1 object if the M1 object is itself a
+classifier.
+(cid:129) The Properties column provides UML properties of the M1 object if that object is a classifier.
+(cid:129) Finally, the Description, Constraints column describes the M1 object and identifies additional constraints on that
+object, if any
+Table A.4 - Foundation Library (M1) for Use with the RDF Profile
+M1 Object Base Class & Parent Properties Description, Constraints
+Stereotype
+_1, _2, _3, _4, _5, _6, UML::Property, Ordered properties (meaning that
+_7, _8, _9, _10, etc. UML:Association; the properties themselves are
+«rdfsContainer ordered by their number, essentially
+Membership indices) indicating that their object
+Property» is a member of the container that is
+their subject
+nil UML::Instance [1] The classifier for the Instance
+Specification, no Specification must be RDFList; [2]
+stereotype The value of the first property must
+be nil; [3] the value of the rest
+property must be nil; Special
+instance of RDFList - the empty
+list.
+RDFAlt UML::Datatype; no RDFSContainer This is the class of RDF
+stereotype “Alternative” containers. «rdfAlt» is
+used conventionally to indicate to a
+human reader that typical
+processing will be to select one of
+the members of the container. The
+first member of the container, i.e.,
+the value of the rdf:_1 property,
+is the default choice.
+RDFBag UML::Datatype; no RDFSContainer This is the class of RDF “Bag”
+stereotype containers. It is used conventionally
+to indicate that the container is
+intended to be unordered and allow
+duplicate members.
+266 Ontology Definition Metamodel (ODM). v1.1
+
+===== [原文第 281 页] =====
+
+Table A.4 - Foundation Library (M1) for Use with the RDF Profile
+RDFList UML::Datatype; no uriRef: String [1] This class represents descriptions of
+stereotype – the URI RDF collections, conventionally
+reference(s) for called lists and other list-like
+the list; first: structures, corresponding to 10.6.3
+[0..1] – the (“RDFList”).
+resource [1] The value of the uriRef property
+representing the must be a UML::LiteralString that is
+first element in stereotyped by «uriReference»;
+the list; rest: [2] The value of the first property
+RDFList [0..1] – must be an instance of something
+a sublist stereotyped by «rdfsResource»;
+excluding the [3] The value of the rest property
+first element of must be an instance of RDFList.
+the original list
+RDFSContainer UML::Datatype; no uriRef: String [1] This is a super-class of RDF
+stereotype – the URI container classes, corresponding to
+reference(s) for 10.6.4 (“RDFSContainer”).
+the container [1] The value of the uriRef property
+must be a UML::LiteralString that is
+stereotyped by «uriReference».
+RDFSeq UML::Datatype; no RDFSContainer This is the class of RDF “Sequence”
+stereotype containers. It is used conventionally
+to indicate that the numerical
+ordering of the container
+membership properties of the
+container is intended to be
+significant.
+value UML::Property; no Distinguished instance of
+stereotype RDFProperty with no specific
+interpretation. Intended to be used
+to, for example, indicate the
+principal value in a complex of
+properties others of which provide
+context (units, for example).
+Deprecated in the ODM.
+Table A.5 gives a foundation library defining the set of XML Schema Datatypes that may be used with the RDF and
+OWL Profiles. All others are considered unsuitable for use with RDF and should not be used.
+Ontology Definition Metamodel (ODM), v1.1 267
+
+===== [原文第 282 页] =====
+
+Table A.5 - Foundation Library (M1) Defining XML Schema Datatypes For Use with the RDF Profile
+M1 Object Base Class & Parent Properties Description, Constraints
+Stereotype
+XSD Library UML::Package The package containing the set of M1
+model elements defined in this table.
+string UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#string.”
+boolean UML::Datatype;«rdfsD [1] The value of uriRef for boolean is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#boolean.”
+decimal UML::Datatype;«rdfsD [1] The value of uriRef for decimal is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#decimal.”
+float UML::Datatype;«rdfsD [1] The value of uriRef for float is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#float.”
+double UML::Datatype;«rdfsD [1] The value of uriRef for double is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#double.”
+dateTime UML::Datatype;«rdfsD [1] The value of uriRef for dateTime is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#dateTime.”
+time UML::Datatype;«rdfsD [1] The value of uriRef for time is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#time.”
+date UML::Datatype;«rdfsD [1] The value of uriRef for date is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#date.”
+gYearMonth UML::Datatype;«rdfsD [1] The value of uriRef for gYearMonth is
+atatype» an instance of UML::Datatype, with a value
+of the value property: “http://www.w3.org/
+TR/xmlschema-2/#gYearMonth.”
+gYear UML::Datatype;«rdfsD [1] The value of uriRef for gYear is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#gYear.”
+268 Ontology Definition Metamodel (ODM). v1.1
+
+===== [原文第 283 页] =====
+
+Table A.5 - Foundation Library (M1) Defining XML Schema Datatypes For Use with the RDF Profile
+gMonthDay UML::Datatype;«rdfsD [1] The value of uriRef for gMonthDay is
+atatype» an instance of UML::Datatype, with a value
+of the value property: “http://www.w3.org/
+TR/xmlschema-2/#gMonthDay.”
+gDay UML::Datatype;«rdfsD [1] The value of uriRef for gDay is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#gDay.”
+gMonth UML::Datatype;«rdfsD [1] The value of uriRef for gMonth is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#gMonth.”
+hexBinary UML::Datatype;«rdfsD [1] The value of uriRef for hexBinary is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#hexBinary.”
+base64Binary UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#base64Binary.”
+anyURI UML::Datatype;«rdfsD [1] The value of uriRef for anyURI is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#anyURI.”
+normalizedString UML::Datatype;«rdfsD [1] The value of uriRef for
+atatype» normalizedString is an instance of
+UML::Datatype, with a value of the value
+property: “http://www.w3.org/TR/
+xmlschema-2/#normalizedString.”
+token UML::Datatype;«rdfsD [1] The value of uriRef for token is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#token.”
+language UML::Datatype;«rdfsD [1] The value of uriRef for language is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#language.”
+NMTOKEN UML::Datatype;«rdfsD [1] The value of uriRef for NMTOKEN is
+atatype» an instance of UML::Datatype, with a value
+of the value property: “http://www.w3.org/
+TR/xmlschema-2/#NMTOKEN.”
+Name UML::Datatype;«rdfsD [1] The value of uriRef for Name is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#Name.”
+Ontology Definition Metamodel (ODM), v1.1 269
+
+===== [原文第 284 页] =====
+
+Table A.5 - Foundation Library (M1) Defining XML Schema Datatypes For Use with the RDF Profile
+NCName UML::Datatype;«rdfsD [1] The value of uriRef for NCName is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#NCName.”
+integer UML::Datatype;«rdfsD [1] The value of uriRef for integer is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#integer.”
+nonPositiveInteger UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#nonPositiveInteger.”
+negativeInteger UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#negativeInteger.”
+long UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#long.”
+int UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#int.”
+short UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#short.”
+byte UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#byte.”
+nonNegativeInteger UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#nonNegativeInteger.”
+unsignedLong UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#unsignedLong.”
+unsignedInt UML::Datatype;«rdfsD [1] The value of uriRef for string is an
+atatype» instance of UML::Datatype, with a value of
+the value property: “http://www.w3.org/TR/
+xmlschema-2/#unsignedInt.”
+270 Ontology Definition Metamodel (ODM). v1.1
+
+===== [原文第 285 页] =====
+
+Table A.5 - Foundation Library (M1) Defining XML Schema Datatypes For Use with the RDF Profile
+unsignedShort UML::Datatype;«rdfsD [1] The value of uriRef for unsignedShort is
+atatype» an instance of UML::Datatype, with a value
+of the value property: “http://www.w3.org/
+TR/xmlschema-2/#unsignedShort.”
+unsignedByte UML::Datatype;«rdfsD [1] The value of uriRef for unsignedByte is
+atatype» an instance of UML::Datatype, with a value
+of the value property: “http://www.w3.org/
+TR/xmlschema-2/#unsignedByte.”
+positiveInteger UML::Datatype;«rdfsD [1] The value of uriRef for positiveInteger
+atatype» is an instance of UML::Datatype, with a
+value of the value property: “http://
+www.w3.org/TR/xmlschema-2/
+#positiveInteger.”
+A.5 UML Profile for OWL Library Elements
+Table A.6 gives a foundation library containing resources that may be used in addition to and with the OWL Profile.
+Rather than creating a separate package for these elements, they augment the OWL profile package described in 14.3.
+Table A.6 - Foundation Library (M1) for Use with the OWL Profile
+M1 Object Base Class & Parent Properties Description, Constraints
+Stereotype
+Nothing UML::Class; [1] Nothing is generalized by every
+«owlClass» M1 class stereotyped by
+«owlClass»; [2] There is a
+«complementOf» constraint
+between Nothing and Thing.
+Thing UML::Class; [1] Thing generalizes every M1
+«owlClass» class stereotyped by «owlClass».
+Ontology Definition Metamodel (ODM), v1.1 271
+
+===== [原文第 286 页] =====
+
+272 Ontology Definition Metamodel (ODM). v1.1

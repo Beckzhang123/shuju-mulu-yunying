@@ -1,0 +1,1825 @@
+
+===== [原文第 1 页] =====
+
+implementation
+guide
+Technical aspects
+Author, ELI Task Force
+THIRD EDITION
+I
+
+===== [原文第 2 页] =====
+
+More information on the European Union is available on the internet (http://eu-
+ropa.eu).
+These methodology guidelines have been drafted with the support of ISA². ISA² is
+a EUR 131 million programme of the European Commission that develops digital
+solutions that enable interoperable cross-border and cross-sector public services
+for the benefit of public administrations, businesses and citizens across the EU. ISA²
+supports a large range of actions and solutions. The ISA² solutions can be used free
+of charge and are open source when related to IT.
+ISA² — IT solutions for less bureaucracy
+You click, we link.
+Follow us on Twitter.
+Luxembourg: Publications Office of the European Union, 2024
+Print ISBN 978-92-78-43991-0 doi:10.2830/937300 OA-09-24-036-EN-C
+PDF ISBN 978-92-78-43990-3 doi:10.2830/570657 OA-09-24-036-EN-N
+© European Union, 2024
+Reproduction is authorised provided the source is acknowledged.
+Printed by the Publications Office of the European Union in Luxembourg
+PRINTED ON 100% RECYCLED PAPER
+
+===== [原文第 3 页] =====
+
+implementation
+guide
+Technical aspects
+Author, ELI Task Force
+THIRD EDITION
+1
+
+===== [原文第 4 页] =====
+
+ELI implementation guide: Technical aspects
+2
+
+===== [原文第 5 页] =====
+
+Contents
+1. Introduction and scope of the document .........................9
+1.1 Intended audience ........................................................................................9
+1.2 ELI ontology version .....................................................................................9
+1.3 How to read this document ....................................................................9
+1.4 URI Abbreviations used in this document ...................................10
+2. ELI URI identifiers ..............................................................11
+2.1 Understanding ELI URI identifiers .....................................................11
+2.1.1 What is a URI? What is the difference with a URL? .....11
+2.1.2 How to forge ELI identifiers? ...................................................12
+2.1.3 How can I use “aliases URIs”? What is the benefit? .....12
+2.1.4 What are “incomplete ELIs”? What should be the asso-
+ciated behaviour?...........................................................................13
+2.1.5 What are examples of ELI URI identifiers? .......................13
+2.1.6 Where are the ELI identifier schemes published? ......14
+2.2 Building URI identifiers.............................................................................15
+2.2.1 Which components can I use to forge ELI identifiers? ...15
+2.2.2 Should I use 2-letter codes or 3-letter codes for the
+{language} component in ELI identifiers? .......................16
+2.2.3 How should I create ELIs for subdivisions (articles and
+paragraphs)? ......................................................................................16
+3. ELI ontology (data model) ................................................17
+3.1 ELI ontology overview .............................................................................17
+3.1.1 What is the ELI ontology?..........................................................17
+3.1.2 What is the ELI ontology namespace? ..............................17
+3.1.3 What is the rationale behind the ELI ontology? ..........17
+3.1.4 What is _not_ the ELI ontology? ...........................................18
+3.1.5 What is the scope of ELI ontology, and can it deal with
+draft legislation (bills, legislative projects, etc.)? ..........18
+3.1.6 Why is the ELI ontology based on English terms? Is it
+translated? ..........................................................................................18
+3.1.7 What is the ELI ontology release history? .......................19
+3.2 Other ontologies reused by ELI ..........................................................20
+3.2.1 What is FRBR and why is ELI based on it?........................20
+3.2.2 What is Dublin Core and why is ELI based on it? .......21
+3
+
+===== [原文第 6 页] =====
+
+ELI implementation guide: Technical aspects
+3.2.3 What is SKOS and why is ELI based on it? .......................21
+3.3 ELI “backbone” classes ..............................................................................22
+3.3.1 What is a “eli:LegalResource”? .................................................22
+3.3.2 What is a “eli:LegalExpression”? ..............................................23
+3.3.3 What is a “eli:Format”? ..................................................................23
+3.3.4 Why does ELI include eli:Work, eli:Expression,
+eli:Manifestation? ............................................................................24
+3.3.5 Should I use eli:Work, eli:Expression, eli:Manifestation? .24
+3.3.6 How can legal resources be grouped together (physi-
+cally or logically)? ...........................................................................24
+3.3.7 What is an “Abstract Legal Resource”? ...............................25
+3.4 ELI properties .................................................................................................25
+3.4.1 What are the mandatory properties in ELI? ...................25
+3.4.2 What are the important properties in the ELI ontol-
+ogy? ........................................................................................................26
+3.4.3 What kind of links between LegalResource or LegalEx-
+pression can be asserted using ELI? ...................................27
+3.4.4 What are the different dates associated to an act
+in ELI? .....................................................................................................28
+3.4.5 How do I link from a national legislation to an EU leg-
+islation? .................................................................................................28
+3.4.6 What are the properties common to the 3 levels
+eli:LegalResource, eli:LegalExpression and eli:Format? ..29
+3.4.7 Why is the domain/range of some properties defined
+as (eli:LegalResource or eli:LegalExpression)? ...............29
+3.4.8 Why are some properties duplicated as object and da-
+tatype properties (e.g. eli:publisher vs. eli:publisher_
+agent?) ..................................................................................................30
+3.4.9 Why does ELI uses a custom annotation property to map
+to Dublin Core, rather than “rdfs:subPropertyOf”? .....31
+3.5 ELI controlled vocabularies ...................................................................31
+3.5.1 What are the possible values for eli:in_force? ..............31
+3.5.2 What are the possible values for eli:legal_value? .......32
+3.5.3 What are the possible values for eli:language? ...........33
+3.5.4 What are the possible values for eli:relevant_for and
+eli:jurisdiction? .................................................................................33
+3.5.5 What are the possible values for eli:format? ..................33
+3.6 Combining and extending ELI ontology ......................................34
+4
+
+===== [原文第 7 页] =====
+
+3.6.1 I can’t find the property/class I need in ELI, but I know
+it exists in some other ontology. Can I use it in combi-
+nation with ELI? ...............................................................................34
+3.6.2 I can’t find the property/class I need in ELI, or any-
+where else. Can I extend ELI with my own property/
+class? ......................................................................................................35
+3.7 Implementing the ELI ontology in my context ........................35
+3.7.1 What should I identify in the context of ELI? ................35
+3.7.2 What should I consider a LegalResource, and what
+should I consider a LegalExpression? ................................36
+3.7.3 My legal resources are all monolingual. Should I still
+use the FRBR distinction between a LegalResource
+and a LegalExpression?...............................................................37
+3.7.4 I want to link to an EU directive with eli:transposes,
+eli_ensures_implementation_of or eli:applies. Should
+I refer to the LegalResource of the EU Directive, or to
+one of its language specific LegalExpression? .............37
+3.7.5 ELI ontology defines inverse properties (eli:changes/
+eli:changed_by, eli:realizes/eli:is_realized_by, etc.).
+Should I express the information both ways, or can I
+express it only in one way? ......................................................37
+3.7.6 What is the recommended way to describe a subdivi-
+sion of a legal act in ELI, like a section or article? .......38
+3.7.7 How can I describe an annex of a document? ............38
+3.7.8 How to describe draft legislation (bills, legislative pro-
+jects. etc.)? ...........................................................................................38
+3.7.9 The level of details in the legislative corpus is not ho-
+mogeneous. Is it OK to populate some ELI fields only
+for some acts and not for others? ........................................39
+3.8 Defining my own controlled values for ELI properties ........39
+3.8.1 What are the lists of values I need to define? ...............39
+3.8.2 How can I define my own lists of values? .......................39
+4. ELI publication ...................................................................40
+4.1 Using RDFa to disseminate my metadata ....................................40
+4.1.1 What are the recommended ways of disseminating
+ELI metadata? ...................................................................................40
+4.1.2 Where can I learn more about RDFa? ................................40
+4.1.3 Do I need “RDFa Lite” or “RDFa Core”? .................................40
+4.1.4 Do you have a simple example of an HTML page with
+ELI metadata added as RDFa? ................................................41
+5
+
+===== [原文第 8 页] =====
+
+ELI implementation guide: Technical aspects
+4.1.5 How can I test if my RDFa markup is correct? ..............41
+4.1.6 The structure of my HTML pages is complex and does
+not allow easy RDFa tagging. What are possible work-
+arounds? ..............................................................................................41
+4.1.7 Should the content of the text itself be tagged in
+RDFa? .....................................................................................................42
+4.1.8 Which RDFa programming library can I use to parse
+RDFa metadata? ..............................................................................42
+4.1.9 My pages are dynamically generated with JavaScript,
+including the ELI metadata. Is it a problem? .................42
+4.2 Using JSON-LD to disseminate my metadata ...........................43
+4.2.1 What are the differences between RDFa and JSON-LD? 43
+4.2.2 Where can I learn more about JSON-LD? ........................43
+4.2.3 Which tool can I use to validate if my ELI metadata in
+RDFa or JSON-LD is correct? ....................................................43
+4.3 The dissemination process ....................................................................44
+4.3.1 My publication process relies on XML; can I embed ELI
+metadata inside XML documents? .....................................44
+4.3.2 We don’t have structured metadata associated to our
+legislation files, can we create ELI notices by hand? 44
+4.3.3 ELI is RDF. Do I need an RDF database (triplestore) to
+publish ELI metadata in RDF? .................................................44
+4.3.4 Should I use a redirect or a forward to implement ELI
+URI access? .........................................................................................45
+4.4 Disseminating SKOS vocabularies ....................................................45
+4.4.1 How can I publish and advertise the lists of values I
+define? Which tool can I use? .................................................45
+4.5 ELI tools .............................................................................................................46
+4.5.1 What is the ELI validator?...........................................................46
+4.5.2 What is the ELI annotation tool? ...........................................46
+4.5.3 What is ELI/XML? ............................................................................47
+4.6 Other semantic-web related questions ........................................48
+4.6.1 Which tools can I use to visualize the graph of RDF
+triples encoded in a page? .......................................................48
+4.6.2 What is content negotiation? .................................................49
+4.6.3 Where can I search for tools and technologies on se-
+mantic web in general? ..............................................................50
+4.6.4 What is schema.org and what is the “Legislation exten-
+sion”? How can I use it? What will be the benefits? .....50
+6
+
+===== [原文第 9 页] =====
+
+5. ELI synchronisation (“Pillar IV”) .......................................52
+5.1 ELI Pillar IV overview ..................................................................................52
+5.1.1 What is ELI Pillar IV and why is it important? .................52
+5.1.2 What should I publish to be compliant with ELI Pil-
+lar IV? ......................................................................................................52
+5.2 ELI Pillar IV implementation ..................................................................53
+5.2.1 When should I publish multiple sitemaps?....................53
+5.2.2 What is the relation of the ELI sitemap with existing
+traditional sitemaps? ....................................................................53
+5.2.3 Can I include extra metadata in the sitemap and/or
+the Atom feed? ................................................................................53
+5.2.4 Which tool(s) can I use to generate the sitemaps and
+Atom feeds? .......................................................................................53
+5.2.5 Should I implement a message queue or pub/sub sys-
+tem to generate the Atom feed? .........................................54
+6. Annex A: ELI implementation in Denmark ......................55
+7. Annex B: ELI implementation in France...........................66
+8. Annex C: ELI implementation in Ireland ..........................75
+9. Annex D: ELI implementation in Italy ..............................94
+7
+
+===== [原文第 10 页] =====
+
+ELI implementation guide: Technical aspects
+This document is a technical guide written in the form of a FAQ
+(Frequently Asked Questions) on the implementation of the Euro-
+pean Legislation Identifier (ELI) by member states. It covers the fol-
+lowing aspects:
+ ELI URI identifiers.
+ ELI ontology.
+ ELI metadata publishing.
+ ELI Pillar IV specifications.
+ ELI use-cases in annex.
+Target audiences are developers or project managers that need to
+implement ELI in their legal publishing system.
+Revision history
+Version Date Author Modifications
+Draft version including
+v0.1 12/12/2014 Thomas Francart ontology part
+Included Danish use-case as an
+v0.2 12/05/2015 Thomas Francart Annex
+Proper styling, header and
+v0.3 01/06/2015 Thomas Francart footer applied
+Reworked doc structure for
+v0.4 23/06/2015 Thomas Francart validation by ELI taskforce
+First version of all the answers
+v0.5 27/08/2015 Thomas Francart and questions
+Integration of feedback from
+FR and integration of workshop
+reports as annexes (FR, IR and
+V1.0 30/10/2015 Thomas Francart IT).
+Integration of feedback from FR,
+V1.1 11/11/2015 Thomas Francart DA + Office of Publications
+Updated the guide for the v1.1
+V1.2 01/09/2016 Thomas Francart of the ELI ontology
+V1.3 10/10/2017 Thomas Francart
+V1.4 21/10/2020 Thomas Francart Update based on ELI 1.3
+Update based on ELI 1.4 and ELI
+V1.5 01/08/2023 Thomas Francart Pillar IV
+8
+
+===== [原文第 11 页] =====
+
+1. Introduction and scope
+of the document
+1.1 Intended audience
+ELI (European Legislation Identifier) is an initiative to improve ac-
+cess to European legislation and to the legislation of its member
+states.
+This document is written with a technical audience in mind and is
+made to help developers and project managers to implement ELI
+in their country.
+1.2 ELI ontology version
+This guide refers to the version 1.4 of the ELI ontology.
+1.3 How to read this document
+This document is written as a FAQ (Frequently Asked Questions). It
+tries to be as close as possible to the real questions that the imple-
+mentation of ELI can raise from a technical point of view. It builds
+on the questions and the feedbacks gathered from the ELI imple-
+mentations in member states.
+This document is divided in 4 main parts, corresponding to the
+4 pillars of ELI:
+ ELI URI identifiers.
+ ELI ontology (data model).
+ ELI publication.
+ ELI synchronisation (“Pillar IV”).
+Each section title in this document corresponds to a question, with
+the answer given in the text of the section. After each answer are
+also included references to other questions in the document
+about related topics.
+This document also includes as annexes some feedback from ELI
+technical workshops that were conducted with some of the Mem-
+ber States wishing to implement ELI:
+ Annex 1: ELI implementation in Denmark
+ Annex 2: ELI implementation in France
+9
+
+===== [原文第 12 页] =====
+
+ELI implementation guide: Technical aspects
+ Annex 3: ELI implementation in Ireland
+ Annex 4: ELI implementation in Italy
+1.4 URI Abbreviations used in this document
+Full URIs are cited in the text of this document in monospace font,
+enclosed by angle brackets, e.g.,
+<http://example.org/ns/
+.
+example>
+URIs are also cited in the text of this document in an abbreviated
+form. Abbreviated URIs are cited in monospace font without angle
+brackets and should be expanded using the table of abbreviations
+below.
+URI Abbreviation
+http://data.europa.eu/eli/ontology# eli:
+http://data.europa.eu/eli/eli-draft-
+legislation-ontology# eli-dl:
+http://www.w3.org/1999/02/22-rdf-syntax-ns# rdf:
+http://www.w3.org/2000/01/rdf-schema# rdfs:
+http://www.w3.org/2004/02/skos/core# skos:
+http://purl.org/dc/terms/ dct:
+https://www.iana.org/assignments/media-
+types/ iana:
+So, for example, eli:LegalResource is an abbreviation of
+<http://
+.
+data.europa.eu/eli/ontology#LegalResource>
+10
+
+===== [原文第 13 页] =====
+
+2. ELI URI identifiers
+2.1 Understanding ELI URI identifiers
+2.1.1 What is a URI? What is the difference with a URL?
+URI stands for Uniform Resource Identifier. As such, a URI serves to
+identify things on the web: documents, people, concepts, areas,
+etc. Anything (from the real world) can be identified by a URI.
+URL stands for Uniform Resource Locator. As such, a URL serves
+to locate a document on the web: a page, an image, a video, etc.
+Every document has (at least) one URL on the web.
+As URI are unique identifiers for real-world things, they do not nec-
+essarily correspond to the URL of a document. In other words, if
+you copy-paste a URI in the address bar of your browser, you may
+get an HTTP 404 “Document not found” error. This is OK though and
+does not mean that this URI is wrong or that the system is broken.
+That being said, a lot of URIs are also URLs and will indeed return to
+a page when dereferenced.
+In the context of ELI, URIs are used to identify legal resources, their
+expressions in specific languages and formats, agents that passed
+or made the law, geographic areas, languages, and other concepts.
+Anything needed to express ELI metadata is identified by a URI.
+In the context of ELI, URI are said to be constructed using “com-
+ponents”; a URI component is a piece of information used as part
+the URI, like {year}, {type_document}, {language}, etc. Components
+are usually separated by “/”, e.g. http://exemple.eu/eli/{type_docu-
+ment}/{year}/{language}.
+See also:
+ What should I identify in the context of ELI?
+ Should I use a redirect or a forward to implement ELI URI
+access?
+11
+
+===== [原文第 14 页] =====
+
+ELI implementation guide: Technical aspects
+2.1.2 How to forge ELI identifiers?
+There are some guidelines to follow when creating URIs in the con-
+text of ELI:
+ Create identifiers that are close to how your users cite legisla-
+tion; don’t use opaque or obscure identifiers that no one would
+understand; the identifier should be “readable” by end users.
+ Create identifiers with components that are stable over time.
+A typical counter-example are the names of ministries: they
+change quite often, and identifiers should not be based on
+them.
+ Create identifiers using a sensible and “hackable” hierarchical
+structure of components; your users should be able to “hack”
+the URI by removing components from it (typically by removing
+the last components).
+See also:
+ What are examples of ELI URI identifiers?
+ Which components can I use to forge ELI identifiers?
+2.1.3 How can I use “aliases URIs”? What is the benefit?
+We can distinguish 2 types of ELI identifiers:
+1. Canonical URIs: the official URI to identify a resource; typically
+this URI would be used as the subject of the RDF triples used to
+encode the data, and would be the one stored as the primary
+key in a metadata database, if such a database exists.
+2. Aliases URIs: other URIs to refer to resources that are identified
+by a canonical URI. These aliases URIs can serve as alternative
+ways for users to identify or access the corresponding resource
+but are typically not used when expressing metadata internally.
+France, for example, already uses an identifier for legislation called
+“NOR”. This technical identifier, although unique, is unknown to
+most users. This is why 2 ELIs are defined, one using the NOR, and
+one using the natural number; this allows users that do not know
+the NOR to still create a link or process the metadata associated
+to the legislation. As an example, the ELI using the NOR http://
+legifrance.gouv.fr/eli/loi/2014/10/13/AGRX1324417L/jo/texte has
+the alias http://legifrance.gouv.fr/eli/loi/2014/10/13/2014-1170/jo/
+texte.
+12
+
+===== [原文第 15 页] =====
+
+See also:
+ What are examples of ELI URI identifiers?
+2.1.4 What are “incomplete ELIs”? What should be the as-
+sociated behaviour?
+Full ELI URI (canonical or aliases) serve as identifiers for legislation.
+Furthermore, it is desirable that these URI have a sensible behav-
+iour when a user is creating a link to the beginning of the URI only,
+with only the first URI components. This allows users to more easily
+find their way in legislation.
+For example, the Office of Publications defines the canonical ELI for
+directives and regulations as
+/eli/{typedoc}/{year}/{nat-
+. Consequently, the following URI patterns are
+ural_number}/oj
+also defined with their associated behaviour:
+ should return a (paginated) list of all the
+/eli/{typedoc}
+documents of the given type.
+ should return a (paginated) list of
+/eli/{typedoc}/{year}
+all the documents of the given type published in the given year.
+ should re-
+/eli/{typedoc}/{year}/{natural_number}
+direct to the latest consolidated version or base act of the docu-
+ment with the given document type, year, and number.
+Although the “incomplete ELIs” are not “identifiers” strictly speaking,
+in the sense that they don’t identify a resource in the system, they
+ease resource discovery and make the system more consistent.
+2.1.5 What are examples of ELI URI identifiers?
+The ELI patterns given below should not be regarded as a full docu-
+mentation of the ELI of each institution but are here to serve as an
+illustration of how ELIs can be defined. Special cases do apply for
+each of the given patterns.
+Office of Publications:
+
+http://data.europa.eu/eli/{typedoc}/{year}/
+: canonical ELI to identify a directive
+{natural_number}/oj
+or regulation.
+
+http://data.europa.eu/eli/{typedoc}/{year}/
+{natural_number}/corrigendum/{publication_
+: canonical ELI to identify a corrigendum.
+date}/oj
+13
+
+===== [原文第 16 页] =====
+
+ELI implementation guide: Technical aspects
+
+http://data.europa.eu/eli/{typedoc}/{year}/
+: canonical ELI to
+{natural_number}/{point-in-time}
+identify a corrigendum.
+ (and others).
+France:
+
+/eli/{type}/{year}/{month}/{day}/{natural
+identifier}/{version}/{level}/{point-in-time}/
+: canonical identifier for texts except codes.
+fr/{format}
+
+/eli/{type}/{year}/{month}/{day}/{natural
+identifier}/{version}/texte/{point-in-time}:
+shortcut for the HTML version of the text.
+ (and others).
+The {natural identifier} component can be the NOR (unique
+text identifier) or an identifier based on the year and law num-
+ber.
+Ireland:
+
+http://www.irishstatutebook.ie/eli/{year}/
+identifies an Act as en-
+{type}/{natural identifier}:
+acted and published on the electronic Irish Statute Book (eISB).
+ cons/{point in
+http://www.irishstatutebook.ie/eli/
+time} /{language}: the version of the Constitution in the given
+language as published on the eISB at a particular point in time
+(publication date).
+ (and others).
+Luxembourg:
+
+http://eli.legilux.public.lu/eli/etat/leg/
+: identifies a law
+{type}/{year}/{month}/{day}/{id}
+published in the Memorial.
+ (and others).
+Other URI patterns are described in the ELI registry on Eur-Lex.
+2.1.6 Where are the ELI identifier schemes published?
+The Office of Publications keeps a registry of the ELI identifier
+schemes used by the member states that have implemented ELI (1).
+(1) ELI registry on Eur-Lex: http://eur-lex.europa.eu/eli-register/about.html
+14
+
+===== [原文第 17 页] =====
+
+2.2 Building URI identifiers
+2.2.1 Which components can I use to forge ELI identifiers?
+ELI proposes to use the following components to create URIs. They
+are all optional, and can be used in any order, depending on how
+the law is cited; the recommended format provides a guideline for
+the value, but is not an absolute requirement.
+Recommended
+ELI Component format Additional remarks
+2 letter country
+{jurisdiction} codes
+codes for administrative hierarchical structures and
+{agent} and {sub- No recommended substructures. Member States need to define their own
+agent} format values.
+{year}: 4 digits
+{year}, {month}and {month} and {day}: The components don’t have to be used together (e.g. {year}
+{day} 2 digits can be used without {month} or {day})
+No recommended Nature of the act (law, decree, draft bill, etc.). Member
+{type} and {subtype} format States need to define their own values.
+No recommended
+{natural identifier} format
+Thematic classification. Member States need to define their
+{domain} own values.
+No recommended
+{level 1} {level 2} and format but see also Reference to a subdivision, or smaller subdivision of a
+{level N} 2.2.3 legislation (e.g. articles and paragraph)
+To retrieve the version of the legislation valid at a given
+date. Note that the Council conclusions inviting the
+introduction of the European Legislation Identifier only
+YYYYMMDD or recommends YYYYMMDD but implementations using
+{point-in-time} YYYY-MM-DD YYYY-MM-DD would still be valid.
+No recommended To distinguish between a base act or a consolidated
+{version} format version.
+3-letters language
+{language} codes (ISO-639-1) To distinguish different linguistic variants of a legislation.
+Note that the Council conclusions inviting the introduction
+of the European Legislation does not list this component
+A file format, like explicitly, but it is always part of the URIs to identify the
+{format} “pdf” or “html” eli:Format level.
+Note that ELI-DL also proposes additional URI components for ELI-
+DL URIs. These additional components are documented in the ELI-
+DL URI specification document (2).
+(2) ELI-DL URI specification document: https://joinup.ec.europa.eu/sites/default/files/
+distribution/access_url/2022-03/425ea67e-2eec-4c07-9af0-a6aee3915919/ELI-DL-v2.zip
+15
+
+===== [原文第 18 页] =====
+
+ELI implementation guide: Technical aspects
+See also:
+ What should I identify in the context of ELI?
+2.2.2 Should I use 2-letter codes or 3-letter codes for the
+{language} component in ELI identifiers?
+ELI explicitly recommends using 3-letter codes for the {language}
+component when building ELI URIs (ISO-639-2). See the code list
+page3 for the list of language codes.
+That being said, implementations using 2-letters language codes
+would still be valid. It is expected in that case that an alias mecha-
+nism be implemented from one to the other.
+2.2.3 How should I create ELIs for subdivisions (articles
+and paragraphs)?
+When crafting ELIs for subdivisions, one need to combine a code to
+identify the subdivision type (section, article, paragraphs, etc.) and
+the number or identifier of the subdivision (1, A, 1.5.9, etc.). There is
+2 ways to make this combination:
+a. Separate the subdivision type and number with a slash, like
+other components in the URI, e.g. /eli/law/2015/123/article/3/
+paragraph/2.
+b. Concatenate the subdivision type and its number in a single
+component, using another separator, typically underscore “_”;
+e.g. /eli/law/2015/123/article_3/paragraph_2.
+Solution b. above is preferred, since solution a. would imply incom-
+plete ELIs that don’t make sense, like /eli/law/2015/123/article/3/
+paragraph and /eli/law/2015/123/article.
+See also:
+ What are “incomplete ELIs”? What should be the associ-
+ated behaviour?
+ What is the recommended way to describe a subdivision
+of a legal act in ELI, like a section or article?
+(3) ISO-639-3 codes list: http://www-01.sil.org/iso639-3/codes.asp
+16
+
+===== [原文第 19 页] =====
+
+3. ELI ontology (data
+model)
+3.1 ELI ontology overview
+3.1.1 What is the ELI ontology?
+The ELI ontology defines a core model for describing legal resourc-
+es, aimed at supporting linked data publishing of these legal re-
+sources metadata, specifically across European Union. It is based
+on the FRBR model and accommodates the differences of national
+legal systems to build a semantic web of legal gazettes and official
+journals.
+See also:
+ What is _not_ the ELI ontology?
+ What is FRBR and why is ELI based on it?
+ What is the scope of ELI ontology, and can it deal with
+draft legislation (bills, legislative projects, etc.)?
+3.1.2 What is the ELI ontology namespace?
+http://data.europa.eu/eli/ontology#, usually abbreviated by the
+prefix . This URI resolves to the OWL file of the ontology.
+eli:
+3.1.3 What is the rationale behind the ELI ontology?
+The ELI ontology is a model for sharing legal resources metadata
+across the web. As such, it tries to be:
+ flexible to accommodate the different point of view of the vari-
+ous European legal systems.
+ generic to foster interoperability between the legal metadata
+published.
+ easy to use and well documented to allow for simple deploy-
+ment by member states.
+ open by building on standard semantic web technologies (RDF,
+OWL) and vocabularies (FRBR, SKOS, Dublin Core).
+17
+
+===== [原文第 20 页] =====
+
+ELI implementation guide: Technical aspects
+3.1.4 What is _not_ the ELI ontology?
+The ELI ontology is not:
+ the definitive model to describe legal resources; it is the result
+of compromises for publishing metadata about legal resources
+on the web, and as such makes simplifications on the attributes
+and relations used; other data models, used internally in edito-
+rial systems for example, are much more detailed.
+ a document model to describe the structure of the legal docu-
+ments themselves; ELI captures only the metadata of the docu-
+ments.
+3.1.5 What is the scope of ELI ontology, and can it deal
+with draft legislation (bills, legislative projects, etc.)?
+ELI aims at describing the legal corpus of a country; as such, it does
+not include the necessary constructs to describe draft legislation,
+which are described in a separate extension called ELI-DL (4) (ELI for
+Draft Legislation). You should rely on ELI-DL if you need to describe
+draft legislation.
+However, ELI does include a few generic FRBR classes, not particular-
+ly focused on legislation (eli:Work, eli:Expression, eli:Manifestation)
+that can serve as the basis to type and describe non-legislation
+documents.
+See also:
+ Why does ELI include eli:Work, eli:Expression,
+eli:Manifestation?
+ Should I use eli:Work, eli:Expression, eli:Manifestation?
+3.1.6 Why is the ELI ontology based on English terms? Is it
+translated?
+ELI URIs are technical identifiers. As such, they should be unique
+for the notion they represent. They could have been based on to-
+tally opaque strings of characters (e.g. ), but building
+eli:ab09j5
+identifiers based on words makes the model and the data more
+readable; English was chosen since other vocabularies already use
+English words as the basis for their identifiers, and it was a language
+shared by all the members of the ELI task force.
+(4) ELI-DL: https://joinup.ec.europa.eu/collection/eli-european-legislation-identifier/
+solution/eli-ontology-draft-legislation-eli-dl
+18
+
+===== [原文第 21 页] =====
+
+Member States have contributed to the translation of the labels
+and definitions of the ELI ontology. The translations have been
+published on Joinup (5) and are available for Portuguese, Italian,
+French, Maltese and Irish.
+3.1.7 What is the ELI ontology release history?
+An history of the version of the ELI ontology can be found in the
+EU Vocabularies website (6). Each version comes with a detailed re-
+lease note. The ELI ontology OWL file itself provides an history note.
+ELI 1.4 (2022):
+ Introduced eli:ComplexWork and eli:WorkSubdivision.
+ Broaden domain and ranges of some properties so they are ap-
+plicable to generic FRBR classes.
+ELI 1.3 (2020):
+ Introduced necessary changes for compatibility with ELI-DL.
+ Introduced countersignature, ensures implementation of, type
+of subdivision.
+ELI 1.2 (2018):
+ Introduced media_type on Format.
+ Introduced is_translation_of link between Expressions.
+ Introduced cited_by_case_law to link to representative case
+laws.
+ELI 1.1 (2016):
+ Refined the legal analysis links to provide amendments, repeals,
+commencement or correction links.
+ Introduced number, date of applicability, and jurisdiction meta-
+data.
+ Introduced literal variant of the responsible, publisher and right-
+sholder properties.
+ELI 1.0 (2014):
+ Provided necessary FRBR-based structure to describe legal re-
+sources.
+(5) ELI translations: https://joinup.ec.europa.eu/solution/eli-ontology-translations
+(6) ELI version history: https://op.europa.eu/en-GB/web/eu-vocabularies/model/-/
+resource/dataset/eli
+19
+
+===== [原文第 22 页] =====
+
+ELI implementation guide: Technical aspects
+3.2 Other ontologies reused by ELI
+3.2.1 What is FRBR and why is ELI based on it?
+FRBR stands for Functional Requirements for Bibliographic Records.
+It is a conceptual model created by library experts, and it separates
+the information attached to a record in 4 categories:
+ properties describing the individual exemplar (e.g., author’s
+dedication on the first page).
+ properties of the edition to which the exemplar belongs (e.g.,
+the publisher).
+ properties of its textual content (e.g., the language of the text).
+ properties of the artistic creation (e.g., keywords).
+These 4 categories are named in FRBR:
+ Item.
+ Manifestation.
+ Expression.
+ Work.
+FRBR is formalized and refined into a more specific model called
+FRBRoo (7), for “object-oriented FRBR”. FRBRoo is then implemented
+in an RDFS ontology in the namespace
+http://iflastandards.
+.
+info/ns/fr/frbr/frbroo/
+ELI includes generic FRBR classes, eli:Work, eli:Expression,
+eli:Manifestation that extend the FRBRoo model. The Item
+level is not part of ELI. ELI then refines the notions of Work,
+Expression and Manifestation with classes that apply specifi-
+cally to legislation: extends
+eli:LegalResource eli:Work
+extends and
+eli:LegalExpression eli:Expression
+extends .
+eli:Format eli:Manifestation
+The separation into multiple conceptual levels allows to:
+ create links to or from a precise description level: to an electroni-
+cally signed OJ, a given consolidated version of a text, or the text
+in general.
+ factor some information and not repeat e.g. the type of the
+document (“Directive”) for every single format of it (“PDF”, “Print”,
+“HTML”, “XHTML”, etc.): the type of document is a property ex-
+pressed at the Work, and is not repeated for each Manifestation.
+(7) FRBRoo: http://www.cidoc-crm.org/frbroo/
+20
+
+===== [原文第 23 页] =====
+
+See also:
+ What is a “eli:LegalResource”?
+ What is a “eli:LegalExpression”?
+ What is a “eli:Format”?
+ My legal resources are all monolingual. Should I still use
+the FRBR distinction between a LegalResource and a Le-
+galExpression?
+3.2.2 What is Dublin Core and why is ELI based on it?
+Dublin Core Metadata Terms is a set of 55 metadata attributes that
+can be used to describe web resources (video, images, web pag-
+es, etc.), as well as physical resources such as books or CDs, and
+objects like artworks. It covers generic notions like “creator”, “date”,
+“rights”, etc.
+ELI properties are mapped to the corresponding Dublin Core
+metadata. For example, the ELI properties
+eli:title_alter-
+and are mapped to the Dublin
+native eli:title_short
+Core metadata , or the ELI proper-
+“alternative (title)”
+ties / , /
+eli:transposes eli:transposed_by eli:cites
+and all the other relations in ELI are mapped to
+eli:cited_by
+the Dublin Core metadata “ ” .
+relation
+This mapping declaration makes the model easier to understand.
+In ELI 1.1, the mapping is not declared using
+“ ”, but rather using a custom annotation
+rdfs:subPropertyOf
+property “ ”.
+eli:isSpecificPropertyOf
+See also:
+ What are the important properties in the ELI ontology?
+ Why does ELI uses a custom annotation property to map
+to Dublin Core, rather than “rdfs:subPropertyOf”?
+3.2.3 What is SKOS and why is ELI based on it?
+SKOS stands for Simple Knowledge Organization System. It is a
+data model to structure controlled vocabularies, thesauri, author-
+ity tables, etc. Central in SKOS is the notion of “Concept”, and these
+Concepts can be:
+ labelled with preferred or alternative labels.
+21
+
+===== [原文第 24 页] =====
+
+ELI implementation guide: Technical aspects
+ organised with semantic relations, hierarchical or transversal.
+ documented by definitions, notes, examples, etc.
+ mapped to Concepts of other vocabularies.
+ELI uses SKOS to declare the list of possible values for the properties
+, and .
+eli:in_force eli:format eli:legal_value
+ELI also uses SKOS to state that some other properties need to have
+a value in a controlled value set, but leaves open the list of possible
+values. This is the case for , ,
+eli:is_abouteli:type_document
+, , ,
+eli:type_subdivision eli:version eli:passed_by
+, and .
+eli:relevant_for eli:jurisdiction
+See also:
+ What are the possible values for eli:in_force?
+ What are the possible values for eli:legal_value?
+ What are the possible values for eli:format?
+ What are the lists of values I need to define?
+3.3 ELI “backbone” classes
+3.3.1 What is a “eli:LegalResource”?
+A legal resource is a distinct intellectual creation (i.e., the intellec-
+tual content) in a legislative corpus. For example, the notion of e.g.
+“act 3 of 2005”, without specifying in which language (if in a multi-
+lingual context), and without specifying in which format, would be
+considered a legal resource.
+Legal resources can be described and linked together using prop-
+erties defined in the model. A legal resource can represent a legal
+act or any component of a legal act, like an article. A specific sub-
+class of LegalResource, LegalResourceSubdivision, has been intro-
+duced in ELI 1.1 and can be used to give the type of components
+of legal acts.
+22
+
+===== [原文第 25 页] =====
+
+See also:
+ What should I consider a LegalResource, and what should
+I consider a LegalExpression?
+ How can legal resources be grouped together?
+ What is the recommended way to describe a subdivision
+of a legal act in ELI, like a section or article?
+3.3.2 What is a “eli:LegalExpression”?
+A legal expression is the intellectual realisation of a legal resource
+in the form of a “sequence of signs” (typically alpha-numeric char-
+acters).
+For example, any version of the legal resource whose content is
+specified and different from others for any reason: language, etc.
+Legal expressions must be linked to the legal resource they express
+using the property. A legal expression cannot ex-
+eli:realizes
+ist without being linked to one and only one legal resource, and
+the property is mandatory.
+eli:realizes
+See also:
+ What should I consider a LegalResource, and what should
+I consider a LegalExpression?
+ My legal resources are all monolingual. Should I still use
+the FRBR distinction between a LegalResource and a Le-
+galExpression?
+3.3.3 What is a “eli:Format”?
+A format is the physical embodiment of a legal expression, either
+on paper or in any electronic format.
+For example, any electronic or physical format of the legal expres-
+sion (XML, TIFF, PDF, etc.); e.g. PDF version of act 3 of 2005, would
+be considered a format.
+Formats must be linked to the legal expression they embody, using
+an property.
+eli:embodies
+Formats refer to the actual file URL of the corresponding document
+with the property.
+eli:is_exemplified_by
+23
+
+===== [原文第 26 页] =====
+
+ELI implementation guide: Technical aspects
+See also:
+ What are the possible values for eli:legal_value?
+ What are the possible values for eli:format?
+3.3.4 Why does ELI include eli:Work, eli:Expression,
+eli:Manifestation?
+, and
+eli:LegalResource eli:LegalExpression
+are intended to describe documents within a leg-
+eli:Format
+islative or regulatory corpus. If a document is not a legal act (or
+a consolidated legislation) then it should not be typed as an
+.
+eli:LegalResource
+ELI also include more generic classes: ,
+eli:Work
+and , that can be used
+eli:Expression eli:Manifestation
+to describe documents that are not in a legislative corpus. This is
+typically the case when describing opinions or reports prepared
+during the drafting of the legislation: they are not part of the legis-
+lative corpus. Using to type them is possible.
+eli:Work
+See also:
+ What is an “Abstract Legal Resource”?
+3.3.5 Should I use eli:Work, eli:Expression,
+eli:Manifestation?
+If you are an official journal describing legislation, or a regulation
+agency describing regulations, no, you should not use them. If you
+are a parliament describing documents in the course of the legisla-
+tion drafting, yes you should use them.
+3.3.6 How can legal resources be grouped together
+(physically or logically)?
+Legal resources can be grouped together using either
+eli:has_
+and , for physical/structural inclusion, or
+part eli:is_part_of
+and for logical/tempo-
+eli:has_member eli:is_member_of
+ral inclusion.
+When you need to declare that a legal resource is included in an
+Official Journal, this is a physical relation, so you will use
+eli:is_
+When you need to declare that the consolidated ver-
+part_of.
+sion of an act “belongs to” the same abstract act as the base act, this
+is a temporal/logical relation, so you will use .
+eli:is_member_of
+24
+
+===== [原文第 27 页] =====
+
+There are no restrictions in ELI on the levels of partitions that can be
+asserted: / or
+eli:has_part eli:is_part_of eli:has_mem-
+can be used to construct a complete
+ber/eli:is_member_of
+hierarchy of legal resources.
+See also:
+ What should I consider a LegalResource, and what should
+I consider a LegalExpression?
+ What is an “Abstract Legal Resource”?
+3.3.7 What is an “Abstract Legal Resource”?
+It is often desirable to group under the same “header” different le-
+gal resources that represent the same act at different stages of its
+“lifecycle”. For example, the base act and all of its consolidated ver-
+sions can be grouped together; or, in common law, the enacted
+and revised versions of an act can be grouped together.
+This grouping is done using the and
+eli:has_member eli:is_
+properties. The “header” under which the legal re-
+member_of
+sources are grouped represent the legislation independently of
+one of its temporal versions. It allows users to refer to it when they
+can’t know, or don’t need to know, to which specific version of the
+legislation they refer to.
+In that case, this “header” legal resource is often referred to as an “Ab-
+stract Legal Resource”. It does not correspond to a specific class in
+the ELI ontology, and is declared using the
+eli:LegalResource
+class.
+In its generic FRBR classes, ELI does include the
+eli:ComplexWork
+class to describe these works that can have other works as mem-
+bers. You should use it when working with the generic FRBR level.
+3.4 ELI properties
+3.4.1 What are the mandatory properties in ELI?
+Only a few ELI properties are actually mandatory. It is mandatory
+to assert at least:
+ the on an .
+eli:type_document eli:LegalResource
+ the property of an
+eli:realizes eli:LegalExpression
+(to link it to an ).
+eli:LegalResource
+ the of an .
+eli:title eli:LegalExpression
+25
+
+===== [原文第 28 页] =====
+
+ELI implementation guide: Technical aspects
+ the of an
+eli:language eli:LegalExpression.
+ the of an .
+eli:format eli:Format
+ the of an (to link it to an
+eli:embodies eli:Format
+).
+eli:LegalExpression
+Each Member State can define a stricter ELI ontology for their use
+(as long as it remains a subset of the current ontology)
+3.4.2 What are the important properties in the ELI ontol-
+ogy?
+Although only a few properties are strictly speaking mandatory
+in the ELI ontology, some descriptive metadata are important to
+achieve a good level of interoperability:
+ : link to the ELI of a Directive transposed by
+eli:transposes
+an act or an article. This is key for achieving interoperability and
+linking European laws.
+ : indicate the subjects of the legislation, prefer-
+eli:is_about
+ably expressed using the Eurovoc Thesaurus (8);
+ and : to in-
+eli:date_document eli:date_publication
+dicate respectively the date or adoption or signature, and the
+date of publication of the official version of the legislation.
+ : to indicate the type of a subdivi-
+eli:type_subdivision
+sion, when subdivisions are described.
+For more information you should refer to the full documentation
+of the ELI ontology.
+See also:
+ What are the different dates associated to an act in ELI?
+ How do I link from a national legislation to an EU legisla-
+tion?
+ I want to link to an EU directive with eli:transposes, eli_en-
+sures_implementation_of or eli:applies. Should I refer to
+the LegalResource of the EU Directive, or to one of its lan-
+guage specific LegalExpression?
+(8) Eurovoc Thesaurus: http://eurovoc.europa.eu
+26
+
+===== [原文第 29 页] =====
+
+3.4.3 What kind of links between LegalResource or Legal-
+Expression can be asserted using ELI?
+ELI defines a number of properties to relate LegalResource or Le-
+galExpression together. These links are organized in the following
+property hierarchy (inverse properties are not listed for clarity):
+
+eli:applies
+
+eli:transposes
+
+eli:ensures_implementation_of
+
+eli:based_on
+
+eli:changes
+
+eli:amends
+
+eli:commences
+
+eli:repeals
+
+eli:corrects
+
+eli:cites
+
+eli:consolidates
+
+eli:is_another_publication_of
+
+eli:is_derivative_of
+
+eli:is_annex_of
+
+eli:related_to
+Note that the semantic of covers the notions of
+eli:changes
+legal change, hence , used to describe the correc-
+eli:corrects
+tions of typos in the text, is not a subproperty of .
+eli:changes
+If an assertion cannot be precisely expressed with one of the prop-
+erty above, you should use the generic link or
+eli:related_to
+if it is a legal change, and contact the ELI taskforce
+eli:changes
+to describe your use-case.
+For more details you should refer to the full documentation of the
+ELI ontology.
+See also:
+ How can I describe an annex of a document?
+27
+
+===== [原文第 30 页] =====
+
+ELI implementation guide: Technical aspects
+3.4.4 What are the different dates associated to an act
+in ELI?
+ELI introduces various date properties to describe the lifecycle of
+the legal resource:
+ : the date at which the act was signed,
+eli:date_document
+thus making it a law.
+ : the date at which the act was of-
+eli:date_publication
+ficially published in an OJ.
+ and
+eli:first_date_entry_in_force eli:date_no_
+: the date at which the act respectively en-
+longer_in_force
+tered into force and was no longer in force (entirely).
+ : the date at which the act be-
+eli:date_applicability
+came applicable.
+3.4.5 How do I link from a national legislation to an EU
+legislation?
+There are 3 properties to articulate a national legislation with an
+EU legislation:
+ : this link is to be used only for official trans-
+eli:transposes
+positions of EU directives in national legislative corpus.
+ : this covers links to EU
+eli:ensures_implementation_of
+regulations and decisions that are not strictly “transposed” but
+for which the national legislative corpus needs to be adapted
+to avoid conflicts.
+ : while and
+eli:applies eli:transposes eli:ensures_
+have a legal meaning, this properties is
+implementation_of
+informal and covers the cases when:
+ a pre-existing law already conforms to a recent EU directive.
+ a non-EU member state ensures that its legislation is compat-
+ible with EU legislation.
+See also:
+ I want to link to an EU directive with eli:transposes, eli_en-
+sures_implementation_of or eli:applies. Should I refer to
+the LegalResource of the EU Directive, or to one of its lan-
+guage specific LegalExpression?
+28
+
+===== [原文第 31 页] =====
+
+3.4.6 What are the properties common to the 3 levels
+eli:LegalResource, eli:LegalExpression and eli:Format?
+2 properties are global in the ELI ontology and can be assert-
+ed on , and
+eli:LegalResource eli:LegalExpression
+:
+eli:Format
+ indicates a corresponding identifier in an exist-
+eli:id_local
+ing system (for example an existing identifier of a law, like the
+NOR in France).
+ indicates the URI template used to build
+eli:uri_schema
+the URI of the legal resource, legal expression or format; this
+is expressed using the URI template syntax, with components
+between “{“ and “}”, for example: http://exemple.eu/{typedoc}/
+{year}/{number}
+3.4.7 Why is the domain/range of some properties de-
+fined as (eli:LegalResource or eli:LegalExpression)?
+The following properties can describe either an eli:LegalResource or
+an eli:LegalExpression (or some apply to eli:Work or eli:Expression):
+
+eli:number
+
+eli:relevant_for
+
+eli:jurisdiction
+
+eli:in_force
+
+eli:date_publication
+
+eli:first_date_entry_in_force, eli:date_no_
+and
+longer_in_force eli:in_force
+
+eli:date_applicability
+
+eli:description
+ and
+eli:version eli:version_date
+ The following links:
+
+eli:related_to
+ and
+eli:changes eli:changed_by
+
+eli:basis_for
+
+eli:cites
+ and
+eli:consolidates eli:consolidated_by
+ and
+eli:commences eli:commenced_by
+29
+
+===== [原文第 32 页] =====
+
+ELI implementation guide: Technical aspects
+ and
+eli:repeals eli:repealed_by
+ and
+eli:corrects eli:corrected_by
+ and
+eli:amends eli:amended_by
+ ,
+eli:transposes eli:ensures_implementation_of
+and
+eli:applies
+ and
+eli:cited_by_case_law eli:cited_by_case_
+law_reference
+ and
+eli:is_derivative_of eli:has_derivative
+ and
+eli:is_annex_of eli:has_annex
+This is on purpose, since it allows the ELI model to accommodate
+different points of view on what should be considered a legal re-
+source or a legal expression.
+For example, a consolidated version can be viewed as new legal
+expression of the same legal resource representing the act. In
+that case, the consolidated version will be an instance of the class
+, and an property
+eli:LegalExpression eli:consolidates
+will be asserted on it to link to the modifiers or corrigenda being
+consolidated. But, depending on modelling choices, a consolidat-
+ed version can be considered as a separate legal resource, distinct
+from the one representing the act. In that case, the consolidated
+version will be an instance of the class , and
+eli:LegalResource
+the property will be asserted at this level.
+eli:consolidates
+3.4.8 Why are some properties duplicated as object and
+datatype properties (e.g. eli:publisher vs. eli:publisher_
+agent?)
+To allow data publishers to use a URI value when there is one avail-
+able, or use a string value otherwise, while keeping the ELI ontol-
+ogy an OWL-friendly ontology.
+This is the case for the following pairs or properties:
+Datatype property Object property
+eli:publisher eli:publisher_agent
+eli:rightsholder eli:rightsholder_agent
+eli:published_in eli:published_in_format
+eli:responsibility_of eli:responsibility_of_
+agent
+Note that has no datatype equivalent and thus
+eli:passed_by
+requires a URI value. This is on purpose.
+30
+
+===== [原文第 33 页] =====
+
+See also:
+ Why does ELI uses a custom annotation property to map
+to Dublin Core, rather than “rdfs:subPropertyOf”?
+3.4.9 Why does ELI uses a custom annotation property to
+map to Dublin Core, rather than “rdfs:subPropertyOf”?
+To allow object properties and datatype properties to be mapped
+to the same Dublin Core metadata.
+ELI 1.0 used to map to DublinCore. This
+rdfs:subPropertyOf
+has the following disadvantages:
+ Since Dublin Core is not available as an OWL file, it cannot be
+imported from the ELI ontology; thus, the Dublin Core metadata
+needed to be redeclared within the ELI ontology.
+ By doing so, ELI forces the Dublin Core metadata to be either
+datatype or object properties (because in OWL the 2 sets of
+properties are disjoint).
+ A lot of inferences are automatically generated by reasoners,
+which are not necessarily useful in all situations.
+In ELI 1.1, the links to Dublin Core
+rdfs:subPropertyOf
+has been replaced with a custom annotation property
+. Using this:
+eli:isSpecificPropertyOf
+ ELI properties pairs
+eli:rightsholder /
+and
+eli:rightsholder_agent eli:publisher /
+can be mapped to their respec-
+eli:publisher_agent
+tive Dublin Core counterparts and
+dct:rightsholder
+.
+dct:publisher
+ The Dublin Core metadata do not need to be redeclared within
+the ELI ontology, and ELI does not force a Dublin Core metadata
+to be interpreted as a datatype or an object property;
+ Reasoners cannot infer automatically the Dublin Core metadata
+from ELI, but it can be easily done with a single query by applica-
+tions that need to do so;
+3.5 ELI controlled vocabularies
+3.5.1 What are the possible values for eli:in_force?
+The ELI ontology defines a set of values for the property
+eli:in_
+. These values are “in force”, “partially in force” and “not in
+force
+31
+
+===== [原文第 34 页] =====
+
+ELI implementation guide: Technical aspects
+force”. They are defined as SKOS concepts. They are summarized in
+the table below:
+URI Label
+eli:InForce-inForce in force
+eli:InForce-notInForce not in force
+eli:InForce-partiallyInForce authoritative
+Note that ELI currently does not include a value to state that the
+enforcement status of an act is unknown, in case where it depends
+on an external event. In this case, the metadata can simply be omit-
+ted.
+Note that the value of will change over time when
+eli:in_force
+an act is repealed by another.
+3.5.2 What are the possible values for eli:legal_value?
+The ELI ontology defines a set of values for the property
+. This property is asserted on
+eli:legal_value eli:Format
+since the legal value depends on the format of the document (a
+signed PDF does not have the same legal value as the HTML ver-
+sion of the same legislation). Possible values are “unofficial”, “official”,
+“authoritative” and “definitive”. They are defined as SKOS concepts
+and organised hierarchically: the notion of being “definitive” is more
+precise than the notion of being “authoritative” which is itself a spe-
+cial case of being “official”. They are summarized in the table below:
+URI Label Definition skos:broader
+Document has no particular or
+eli:LegalValue-
+Unofficial special standing. None
+unofficial
+Document is published by an
+organisation with the public
+task of making the information
+available (A consolidated version
+of an EU directive published by EU
+eli:LegalValue-
+Official Publications Office.) None
+official
+The publisher gives some special
+status to the publication of the
+document. (“The Queens Printer”
+version of a UK Act of Parliament).
+This status is specific to UK
+where no text can be considered
+eli:LegalValue-
+Authoritative « definitive ». eli:LegalValue-official
+authoritative
+Document for which the text is
+conclusively what the law says.
+(The digitally signed version of an eli:LegalValue-
+eli:LegalValue-
+Definitive Official Journal.) authoritative
+definitive
+32
+
+===== [原文第 35 页] =====
+
+3.5.3 What are the possible values for eli:language?
+The property can use the values defined in the
+eli:language
+language authority table published by the Publications Office of
+the European Union (9). ELI does not define a set of identifiers for
+languages. There is no need for member states to declare their own
+identifiers for languages.
+3.5.4 What are the possible values for eli:relevant_for and
+eli:jurisdiction?
+The and properties
+eli:relevant_for eli:jurisdiction
+can use the values defined in the Administrative Territorial Unit ta-
+ble published of the Publications Office of the European Union (10).
+Member States don’t have to recreate their own list of values.
+3.5.5 What are the possible values for eli:format?
+The ELI ontology defines a set of values for the property
+. This property is asserted on to in-
+eli:format eli:Format
+dicate the format of a resource from an application or user per-
+spective, as opposed to a pure technical perspective, captured by
+.
+eli:media_type
+ELI proposes the following set of values for . This set
+eli:format
+of values can be extended by Member States for their own pur-
+poses.
+(9) Language authority table of the Office of Publications: https://op.europa.eu/en/
+web/eu-vocabularies/at-dataset/-/resource/dataset/language
+(10) Administrative Territorial Unit authority table of the Office of Publications: http://
+publications.europa.eu/mdr/authority/atu
+33
+
+===== [原文第 36 页] =====
+
+ELI implementation guide: Technical aspects
+URI Description
+iana:application/xml
+iana:application/akn+xml
+iana:text/html
+iana:application/xhtml+xml
+iana:text/plain
+iana:application/pdf
+iana:application/pdf;type=archival ELI introduces this value to describe PDF files that are intended for
+long-term archival.
+iana:application/pdf;type=generated ELI introduces this value to describe PDF files that are generated on-
+the-fly from base XML formats.
+iana:application/pdf;type=scanned ELI introduces this value to describe PDF files that are scanned copies
+of a paper version.
+iana:application/pdf;type=signed ELI introduces this value to describe PDF files that are signed
+electronically.
+eli:print_format ELI introduces this value to describe printed/paper versions of the
+legislation.
+3.6 Combining and extending ELI ontology
+3.6.1 I can’t find the property/class I need in ELI, but I
+know it exists in some other ontology. Can I use it in com-
+bination with ELI?
+Yes. If the data you publish is not just about legal resources, but
+about other things that are outside of the scope of the ELI mod-
+el, you can publish them using your own ontology(-ies), or well-
+known existing ontologies.
+To describe draft legislation, you should use the ELI-DL ontology.
+A typical example for that is if you want to publish the descrip-
+tions of the agents (persons or organisations) that passed or made
+the laws. ELI does not provide classes and properties for this, but
+you can use the FOAF (11) or ORG (12) vocabularies to publish them,
+alongside the legal resource’s descriptions.
+Another typical use-case of combining ELI with another ontology
+is to use properties from other vocabularies (e.g. Dublin Core) to
+assert on legal resources, legal expressions or formats, additional
+information that are not covered by ELI.
+(11) FOAF: http://xmlns.com/foaf/spec/
+(12) ORG: http://www.w3.org/TR/vocab-org/
+34
+
+===== [原文第 37 页] =====
+
+See also:
+ How to describe draft legislation (bills, legislative projects.
+etc.)?
+3.6.2 I can’t find the property/class I need in ELI, or any-
+where else. Can I extend ELI with my own property/class?
+ELI is not a one-size-fit-all model for describing legal resources. It
+is perfectly fine to refine it with your own, more precise, semantic
+(although this is an advanced use-case).
+A typical example for that is to refine the ge-
+eli:related_to
+neric property and create your own types of link between legal
+resources. You do that by first creating your own OWL ontology
+and importing the ELI ontology in it. You can then create your own
+property and declare it as a subproperty of .
+eli:related_to
+By doing so you won’t lose the precise semantic of your data, and
+ELI-compatible systems (like the ELI validator) will still be able to
+understand these links as .
+eli:related_to
+To describe draft legislation, you should use the ELI-DL ontology.
+See also:
+ What is the ELI validator?
+ How to describe draft legislation (bills, legislative projects.
+etc.)?
+3.7 Implementing the ELI ontology in my
+context
+3.7.1 What should I identify in the context of ELI?
+In order to implement ELI, you should at a minimum give an identi-
+fier to the legislations that fall within the scope of ELI (it is OK to
+implement ELI for only part of the legislation). These legislations
+will actually be decomposed in 3 identifiers corresponding to the 3
+levels of the ELI ontology skeleton:
+ An identifier for the LegalResource corresponding to the intel-
+lectual content of the document.
+ One or more identifiers for the LegalExpression(s) of the docu-
+ment.
+35
+
+===== [原文第 38 页] =====
+
+ELI implementation guide: Technical aspects
+ One or more identifiers for the Format(s) of each expression of
+the document.
+Additionally, you can also choose to identify “abstract” LegalRe-
+sources; such resources would represent a single legislation, but
+independently from any of its temporal version. As such this is an
+abstract notion and does not correspond to any real-world physi-
+cal object.
+Additionally, in a more advanced ELI deployment, you can also
+identify the subparts of the documents, such as articles and para-
+graphs.
+See also:
+ How can legal resources be grouped together (physically
+or logically)?
+ What is an “Abstract Legal Resource”?
+ What is the recommended way to describe a subdivision
+of a legal act in ELI, like a section or article?
+ The level of details in the legislative corpus is not homo-
+geneous. Is it OK to populate some ELI fields only for some
+acts and not for others?
+3.7.2 What should I consider a LegalResource, and what
+should I consider a LegalExpression?
+It depends. The question arises principally regarding the consolida-
+tion of laws. A “LegalResource” represent the intellectual content
+of a document, and a “LegalExpression” represent the realisation of
+that intellectual content in the form of a sequence of signs. Given
+these definitions, you can choose either to:
+a) Consider that the consolidated versions of a law represent the
+same intellectual content, with different sequences of signs. In
+this perspective consolidations would be LegalExpressions of
+the same LegalResource.
+b) Consider that the consolidated versions of a law each have a
+distinct intellectual content, and consider them as distinct Le-
+galResource; in that perspective you can additionally link these
+LegalResources to an “abstract” LegalResource representing
+the document independent from its temporal version using
+and ;
+eli:has_member eli:is_member_of
+36
+
+===== [原文第 39 页] =====
+
+When the legislative system is multilingual, the scenario a) de-
+scribed above needs to be considered with care, since LegalEx-
+pression are in this case used to identify the various translations
+of a document, and will at the same time be used to identify the
+temporal version of a document.
+Most, if not all ELI stakeholders have chosen scenario b).
+See also:
+ What is an “Abstract Legal Resource”?
+ How can legal resources be grouped together (physically
+or logically)?
+3.7.3 My legal resources are all monolingual. Should I still
+use the FRBR distinction between a LegalResource and a
+LegalExpression?
+Yes. Even if they are non-official, you may have translations of some
+of your laws in other languages; others may also provide transla-
+tions of your laws, thus creating a new LegalExpression of your
+LegalResource. The distinction between the Legal Resource and
+Legal Expression level is important to create future links to the cor-
+rect notion.
+3.7.4 I want to link to an EU directive with eli:transposes,
+eli_ensures_implementation_of or eli:applies. Should I
+refer to the LegalResource of the EU Directive, or to one of
+its language specific LegalExpression?
+It is the Directive itself that is transposed, not one of its language
+variant. So when using or to as-
+eli:transposes eli:applies
+sert that a legislation transposes or implements a directive, then
+the link must refer to the ELI identifying the LegalResource of the
+Directive, not to an ELI identifying one of its language-specific Le-
+galExpression.
+3.7.5 ELI ontology defines inverse properties (eli:changes/
+eli:changed_by, eli:realizes/eli:is_realized_by, etc.).
+Should I express the information both ways, or can I ex-
+press it only in one way?
+If it is technically easy to do, try to add the information both ways:
+you will make the work of data consumers a little easier. But this
+should not be an absolute requirement and if for any reason you
+can express the relation in only one way, this is still valid.
+37
+
+===== [原文第 40 页] =====
+
+ELI implementation guide: Technical aspects
+3.7.6 What is the recommended way to describe a subdivi-
+sion of a legal act in ELI, like a section or article?
+ Give an ELI URI to each of the subdivision you need to identify.
+ Use the class as the type
+eli:LegalResourceSubdivision
+of these resources.
+ Use the property to indicate the
+eli:type_subdivision
+type of the subdivision. To do that you also need to define a
+controlled vocabulary of the possible subdivision types.
+ Optionally, use to describe the number of the
+eli:number
+section or the article.
+ Use to link the subdivision to the whole act
+eli:is_part_of
+URI and/or to its parent subdivision in the text.
+ Since is a subclass of
+eli:LegalResourceSubdivision
+, you can use any other ELI metadata
+eli:LegalResource
+to further refine the description of the subdivision (indicate rel-
+evant area, date of entry into force for the article, etc.).
+See also:
+ How should I create ELIs for subdivisions (articles and par-
+agraphs)?
+3.7.7 How can I describe an annex of a document?
+If you consider the annex as a subdivision of the main document,
+then please refer to the corresponding section to describe a sub-
+division.
+If you consider the annex as a separate work:
+ Give an ELI URI of the annex.
+ Use the class as the type of this resource,
+eli:LegalResource
+or if it is not part of a legislative corpus.
+eli:Work
+ Use the property to relate the annex to the
+eli:is_annex_of
+URI of the main document.
+ Use to describe the number of the annex.
+eli:number
+3.7.8 How to describe draft legislation (bills, legislative
+projects. etc.)?
+To describe draft legislation, you should use ELI-DL (13), an exten-
+sion of the ELI ontology.
+(13) ELI-DL: https://joinup.ec.europa.eu/collection/eli-european-legislation-identifier/
+38
+
+===== [原文第 41 页] =====
+
+3.7.9 The level of details in the legislative corpus is not
+homogeneous. Is it OK to populate some ELI fields only for
+some acts and not for others?
+Yes, this is OK as long as this is clearly documented in the scope of
+your ELI implementation. This happens typically for subject index-
+ing ( ) that is done only for recent legislation.
+eli:is_about
+3.8 Defining my own controlled values for ELI
+properties
+3.8.1 What are the lists of values I need to define?
+According to the ELI ontology, state members need to provide
+their own identifiers for the values of the following properties:
+ ; identifiers for possible document types
+eli:type_document
+in the legislative system;
+ ; identifiers for possible subdivision
+eli:type_subdivision
+types in the legislative system (if you choose to describe sub-
+divisions).
+ ; identifiers for agents and organisations that
+eli:passed_by
+pass or made the laws (typically ministries);
+3.8.2 How can I define my own lists of values?
+You can define your list of values using SKOS. Each value should
+have a URI identifier, and a label. Additionally, each value can also
+have translations in other languages, synonyms, or can be organ-
+ized hierarchically with other values.
+The easiest way to start for these lists is to create an Excel spread-
+sheet with 2 columns: URI and label, for each of the lists you need
+to define. Additionally, the workshop reports in annex gives SKOS
+file templates that can be used as starting point to create a list of
+values.
+The ELI annotation tool can also help you to create and publish
+these controlled lists.
+See also:
+ What is SKOS and why is ELI based on it?
+ What is the ELI annotation tool?
+solution/eli-ontology-draft-legislation-eli-dl/release/final1
+39
+
+===== [原文第 42 页] =====
+
+ELI implementation guide: Technical aspects
+4. ELI publication
+4.1 Using RDFa to disseminate my metadata
+4.1.1 What are the recommended ways of disseminating
+ELI metadata?
+ELI recommends publishing ELI-compatible metadata using either
+the RDFa or JSON-LD syntaxes within the existing HTML pages of
+the law-publishing portal.
+See also:
+ What are the differences between RDFa and JSON-LD?
+4.1.2 Where can I learn more about RDFa?
+The recommended reading to start learning about RDFa in general
+is the RDFa primer published by the W3C (14).
+The RDFa core specification (15) can be worth referring to when in
+doubt about the result of an RDFa markup.
+The rdfa.info portal (16) is also a good entry point, listing tools and
+distillers that can take RDFa input and convert it to other RDF for-
+mats and validators of RDFa markup.
+See also:
+ Where can I search for tools and technologies on semantic
+web in general?
+4.1.3 Do I need “RDFa Lite” or “RDFa Core”?
+RDFa comes in 2 flavors: “RDFa lite” and “RDFa core”. RDFa lite is a
+small and simple subset of RDFa core, using only 5 attributes, and
+covering simple data structuring use-cases. Yet, marking up ELI
+metadata will very probably go beyond what is possible with RDFa
+lite and require some features from RDFa core.
+(14) RDFa Primer: http://www.w3.org/TR/xhtml-rdfa-primer/
+(15) RDFa Core specification: http://www.w3.org/TR/rdfa-core/
+(16) RDFa info portal: http://rdfa.info/
+40
+
+===== [原文第 43 页] =====
+
+4.1.4 Do you have a simple example of an HTML page with
+ELI metadata added as RDFa?
+We provide as annexes to this document 2 versions of the same
+page, illustrating 2 ways of adding ELI metadata markup in a legis-
+lation web page.
+3. The first version adds all the RDFa markup right after the <body>
+tag, leaving the page content unmodified.
+4. The second version tries as much as possible to mark the infor-
+mation where it is displayed in the page, thus avoiding repeti-
+tions.
+4.1.5 How can I test if my RDFa markup is correct?
+The easiest option is to use the W3C RDFa validator (17), which will
+validate if the markup is correct and produce a validation report.
+You can also use the “distiller” service (18) to turn your RDFa markup
+into a set of RDF triples and see if the content is correct according
+to the ELI ontology.
+These tools can validate the conformance of your RDF syntax in a
+generic way but cannot validate the actual content of the markup
+against the ELI ontology. To do so you should use the ELI validator
+service.
+See also:
+ Which tools can I use to visualize the graph of RDF triples
+encoded in a page?
+ Which RDFa programming library can I use to parse RDFa
+metadata?
+ Where can I search for tools and technologies on semantic
+web in general?
+4.1.6 The structure of my HTML pages is complex and
+does not allow easy RDFa tagging. What are possible
+workarounds?
+You can either:
+1. Add all the RDFa markup in the <head> section of the page,
+without impacting the HTML page structure (see the first ver-
+sion of the page in the provided examples). This solution re-
+(17) W3C RDFa validator: http://www.w3.org/2012/pyRdfa/Validator.html
+(18) W3C RDFa distiller service: http://www.w3.org/2012/pyRdfa/
+41
+
+===== [原文第 44 页] =====
+
+ELI implementation guide: Technical aspects
+quires that, in the publishing process, you have access to all the
+metadata information allowing to build this RDFa part;
+2. Use JSON-LD to expose your metadata;
+See also:
+ Do you have a simple example of an HTML page with ELI
+metadata added as RDFa?
+ What are the differences between RDFa and JSON-LD?
+4.1.7 Should the content of the text itself be tagged in
+RDFa?
+Usually not. Only the metadata part of the page is interesting to
+convey ELI metadata. The text of the legislation itself does not need
+to be tagged.
+4.1.8 Which RDFa programming library can I use to parse
+RDFa metadata?
+The rdfa.info portal lists some possible libraries to use.
+ In Java, you can use RDF4J (19);
+ In PHP, you can use EasyRDF (20);
+ In C, look at librdfa (21);
+ In Python, look at PyRDFa (22) which is the library used by the
+W3C RDFa validator.
+4.1.9 My pages are dynamically generated with JavaS-
+cript, including the ELI metadata. Is it a problem?
+The short answer is: no. The long answer is: for major web search
+engines such as Google, this is certainly not a problem; and for
+other clients that may parse ELI metadata, it requires them to work
+with a “headless browser” to read the DOM of the page as it is gen-
+erated by Javascript, and not as it is originally received from the
+HTTP request.
+(19) RDF4J: http://rdf4j.org
+(20) EasyRDF: http://www.easyrdf.org/
+(21) Librdfa: https://github.com/rdfa/librdfa/
+(22) PyRDFa: http://www.w3.org/2012/pyRdfa/Overview.html#distribution
+42
+
+===== [原文第 45 页] =====
+
+4.2 Using JSON-LD to disseminate my metadata
+4.2.1 What are the differences between RDFa and JSON-LD?
+With RDFa (RDF in [XML] Attributes) you can add semantic markup
+to the HTML formatting markup. This solution:
+ avoids duplicating the information (in the page header or in a
+separated file) if it is already presented in the page.
+ stores the metadata along the piece of content being anno-
+tated.
+ has small impact on existing publishing systems since it can
+be implemented by updating the HTML generation templates
+without modifying the entire publishing workflow.
+With JSON-LD you can add a metadata header on top the web-
+pages you need to annotate. This solution:
+ duplicates the information if it is already in the page.
+ dissociates the metadata from the piece of content annotated.
+ generates a readable and manageable metadata header.
+4.2.2 Where can I learn more about JSON-LD?
+The recommended reading to start learning about JSON-LD in
+general is the JSON-LD primer published by the W3C (23).
+The JSON-LD core specification (24) can be worth referring to when
+in doubt about the interpretation of a JSON-LD structure.
+The JSON-LD portal (25) is also a good entry point and contains a
+“playground” to test the parsing of a JSON-LD data structure.
+schema.org (26) also contains a lot of JSON-LD examples.
+4.2.3 Which tool can I use to validate if my ELI metadata in
+RDFa or JSON-LD is correct?
+Use the ELI validator. It supports both RDFa and JSON-LD. See the
+corresponding section below.
+See also:
+ What is the ELI validator?
+(23) JSON-LD Primer: https://json-ld.org/primer/latest/
+(24) JSON-LD specification: https://www.w3.org/TR/json-ld/
+(25) JSON-LD portal: https://json-ld.org/
+(26) Schema.org: http://schema.org
+43
+
+===== [原文第 46 页] =====
+
+ELI implementation guide: Technical aspects
+4.3 The dissemination process
+4.3.1 My publication process relies on XML; can I embed
+ELI metadata inside XML documents?
+Yes. The ELI/XML schema is provided for that purpose. See the cor-
+responding section below. Basically, you can import the ELI XSD
+schema into your own XML structure and add the corresponding
+ELI metadata into your XML. XSLT stylesheets are then provided to
+generate ELI RDFa markup or RDF/XML files from the ELI XML meta-
+data.
+See also:
+ What is ELI/XML?
+4.3.2 We don’t have structured metadata associated to
+our legislation files, can we create ELI notices by hand?
+Yes. The ELI annotation tool is provided to create ELI metadata no-
+tices by hand. The tool generates basic HTML notices pages with
+the proper ELI RDFa metadata embedded inside. See the corre-
+sponding section below.
+See also:
+ What is the ELI annotation tool?
+4.3.3 ELI is RDF. Do I need an RDF database (triplestore) to
+publish ELI metadata in RDF?
+No. Adding RDFa markup or JSON-LD headers to encode struc-
+tured metadata in web pages does not require an RDF database to
+be used in the publishing process; it is merely a question of modify-
+ing the pages generation templates to add the new markup.
+There are other ways of disseminating RDF data, such as provid-
+ing RDF files for download, or giving access to the data using the
+SPARQL query language, that may require to use an RDF database.
+A detailed analysis of content publication and data dissemination
+scenarios is required to determine if an RDF database can bring
+value to your publishing system.
+44

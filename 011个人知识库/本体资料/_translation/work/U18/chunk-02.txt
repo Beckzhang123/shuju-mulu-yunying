@@ -1,0 +1,1889 @@
+
+===== [原文第 57 页] =====
+
+10 Model Content Reports
+Intended Audience: Business Analysts, other business stakeholders
+This clause shows the content of the model from a business perspective. Model content is presented both as
+diagrams and as tables. Readers do not need to be conversant with the Web Ontology Language or other
+modeling languages in order to be able to interpret what is presented here. However, some familiarity with the
+“set theoretic” interpretation of the model content is required.
+This clause has a sub clause for each ontology that is automatically generated from the ODM representation of
+that ontology, and is designed to be more human-readable than the raw OWL file.
+10.1 Module: Utilities
+Table 10.1 - Utilities Module Metadata
+Metadata Term Value
+sm:moduleName Utilities
+sm:moduleAbbreviation FIBO-FND-UTL
+sm:moduleVersion 1.0
+sm:moduleAbstract Ontologies which provide annotations and
+business facing datatypes to be used in other
+ontologies. These ontologies are not expected
+to be used directly by business stakeholders
+and are for the definition of material which
+is used by semantic modelers in Foundations
+and in other FIBO ontologies.
+10.1.1 Ontology: Annotation Vocabulary
+This vocabulary provides a set of metadata annotations for use in describing FIBO ontology elements. The
+annotations extend properties defined in the OMG's Specification Metadata Recommendation, in the Dublin
+Core Metadata Terms Vocabulary and in the W3C Simple Knowledge Organization System (SKOS) Vocabulary,
+and have been customized to suit the FIBO specification development process.
+Note that any of the original properties provided in Dublin Core and SKOS can be used in addition to the terms
+provided herein. However, any Dublin Core terms that are not explicitly defined as OWL annotation properties
+in this ontology or in any of its imports must be so declared in the ontologies that use them.
+Financial Industry Business Ontology: Foundations (FND), v1.2 49
+
+===== [原文第 58 页] =====
+
+Figure 10.1 - Term and Definition Annotations
+50 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 59 页] =====
+
+Figure 10.2 - Explanatory Annotations
+Financial Industry Business Ontology: Foundations (FND), v1.2 51
+
+===== [原文第 60 页] =====
+
+Figure 10.3 - Alternate Label Annotations
+52 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 61 页] =====
+
+Figure 10.4 - Element Change Management Annotations
+Table 10.2 - Annotation Vocabulary Metadata
+Metadata Term Value
+sm:filename Annotation Vocabulary
+sm:fileAbbreviation fibo-fnd-utl-av
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/AnnotationVocabulary/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/Utilities/AnnotationVocabulary/
+Table 10.3 - Annotation Vocabulary Details
+Annotation Properties
+Name Annotations Property Axioms
+termOrigin (term Definition: Document from which a given term was taken directly; the Parent Property: sm:directSource
+origin) range for this annotation can be a string (either xsd:string or fibo-fnd-
+Financial Industry Business Ontology: Foundations (FND), v1.2 53
+
+===== [原文第 62 页] =====
+
+Name Annotations Property Axioms
+utl-bt:text), URI (either xsd:anyURI or fibo-fnd-utl-bt:uri), or Bibli-
+ographicCitation
+nameOrigin (name Definition: provides the means to document the name of the original Parent Property: sm:directSource
+origin) term in the source referenced via termOrigin; the range for this annota-
+tion can be a string (either xsd:string or fibo-fnd-utl-bt:text), URI (
+either xsd:anyURI or fibo-fnd-utl-bt:uri), or BibliographicCitation
+definitionOrigin (defi- Definition: document from which a given definition was taken directly; Parent Property: sm:directSource
+nition origin) the range for this annotation can be a string (either xsd:string or fibo-
+fnd-utl-bt:text), URI (either xsd:anyURI or fibo-fnd-utl-bt:uri), or
+BibliographicCitation
+adaptedFrom (adapted Definition: the document from which a given term (or its definition) Parent Property: sm:directSource
+from) was adapted; the range for this annotation can be a string (either
+xsd:string or fibo-fnd-utl-bt:text), URI (either xsd:anyURI or fibo-fnd-
+utl-bt:uri), or BibliographicCitation
+ModifiedOn (modified Definition: identifies the date a model element in the body of an Parent Property: terms:modified
+on) ontology was changed
+modifiedBy (modified Definition: identifies the organization or person responsible for making Parent Property: sm:contributor
+by) a change to a model element in the body of an ontology
+abbreviation (abbrevia- Definition: an abbreviation is short form for a particular designation Parent Property: core:altLabel
+tion) that can be substituted for the primary representation.
+Adapted from: ISO 1087-1 Terminology work – Vocabulary
+synonym (synonym) Definition: a synonym is another designation that can be substituted for Parent Property: core:altLabel
+the primary representation. It is a designation for the same concept.
+Adapted from: ISO 1087-1 Terminology work - Vocabulary
+explanatoryNote (ex- Definition: a note that provides additional explanatory information Parent Property: core:note
+planatory note) about a given concept
+usageNote (usage note) Definition: a note that provides information about how a given concept Parent Property: core:note
+is used in the FIBO context
+10.1.2 Ontology: Business Facing Types
+This ontology provides high level definitions for business facing datatypes for use in other FIBO ontology
+elements. These types are essentially aliases of existing RDF datatypes, and are provided in order to be able to
+present datatype properties to a business audience with non-technical names, for example yes or no in place of
+boolean and text in place of string. All datatype properties in the FIBO ontologies are framed in terms of these
+business-facing types and not in terms of the underlying technically-named datatypes.
+54 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 63 页] =====
+
+Figure 10.5 - General Purpose Business Types
+As shown in Figure 10.5, a number of business types are defined for use in other definitions in FIBO. These are
+provided to facilitate understanding by business subject matter experts, using common language rather than
+technical nomenclature. Note that a non-negative number is defined using a datatype restriction, fibo-fnd-utl-bt-
+01, that can be interpreted as saying that a non-negative number is declared to be of type whose
+xsd:decimal
+values must be greater than or equal to zero.
+Financial Industry Business Ontology: Foundations (FND), v1.2 55
+
+===== [原文第 64 页] =====
+
+Figure 10.6 - Percentage Definitions
+Figure 10.6 depicts the definition of two datatypes that can be used in other FIBO definitions for the purposes of
+specifying percentage values. These include (1) percentage, which is declared as an (and can be
+xsd:decimal
+negative), and (2) restricted percentage, which must be an xsd:decimal whose values are restricted (in fibo-fnd-
+utl-bt-02) to range from zero to one.
+Figure 10.7 - Basis Points Definition
+Figure 10.7 declares the definition of basis points to be an whose values must be greater than or
+xsd:integer
+equal to zero (fibo-fnd-utl-bt-03).
+56 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 65 页] =====
+
+Table 10.4 - Business-Facing Types Ontology Metadata
+Metadata Term Value
+sm:filename Business Facing Types Ontology
+sm:fileAbbreviation fibo-fnd-utl-bt
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/
+Utilities/BusinessFacingTypes/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/20141101/
+Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+Table 10.5 - Business Facing Types Definitions
+Datatype Definition Equivalent Datatype Concept Type Definition Source
+basisPoints A basis point is a unit equal to one hundredth fibo-fnd-utl-bt-03 Datatype
+of a percentage point, or one part per ten
+thousand, 1/10000.
+negativeWholeNumber negativeInteger Datatype
+nonNegativeNumber fibo-fnd-utl-bt-01 Datatype
+nonNegativeWholeNumber nonNegativeInteger Datatype
+number A number is a mathematical object used to decimal Datatype
+count, label, and measure.
+percentageValue the value of a percentage expressed as a decimal Datatype
+number or ratio as a fraction of 100
+positiveWholeNumber positiveInteger Datatype
+restrictedPercentageValue A type defining a percentage specified as fibo-fnd-utl-bt-02 Datatype
+decimal from 0 to 1. A percentage of 5%
+would be represented as 0.05. The maximum
+value is 100%, i.e., 1.
+text the contents of an ordinary sequential file String Datatype
+readable as textual material without much
+processing
+URI a uniform resource identifier (URI) is a string anyURI Datatype
+of characters used to identify a name or a
+web resource.
+wholeNumber integer
+yesOrNo something which has two states, interpreted boolean
+as Yes and No in the context in which this is
+used
+Financial Industry Business Ontology: Foundations (FND), v1.2 57
+
+===== [原文第 66 页] =====
+
+Table 10.6 - Business Facing Types Details
+Classes
+Name Annotations Class Expressions
+Percentage (percent- Definition: a proportion of something expressed as a percentage
+age) amount
+RestrictedPercentage Definition: a proportion of something expressed as a percentage Parent Class:
+(Restricted percentage) amount and not exceeding 100% of that of which it is the percentage Percentage
+Property Restriction: ∀ hasPer-
+centageVal-
+ue.RestrictedPercentageValue
+(fibo-fnd-utl-bt-04)
+Properties
+Name Annotations Property Axioms
+hasPercentageValue Definition: indicates a value expressed as a percentage Domain: Percentage
+(has percentage value)
+Range: Percentage value
+isPercentageOf (is Definition: that of which the percentage is a ratio, expressed as a frac- Domain: Percentage
+percentage of) tion of 100 where 100 represents the whole of that thing or quantity
+10.1.3 Ontology: Analytics
+This ontology provides mathematical abstractions for use in other ontologies, including for example the basic
+components of formulae, parameters and values.
+58 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 67 页] =====
+
+Figure 10.8 - Definition of Measure and Statistical Measure
+Figure 10.8 provides core definitions for concepts including measure and statistical measure, which for
+extension by numerous domain-specific concepts in FIBO, including but not limited to rates such as interest
+rates and foreign exchange rates, as well as for specifying indices and indicators, market valuation related
+concepts, commodities, for comparison of the performance of various instruments, and so forth.
+Financial Industry Business Ontology: Foundations (FND), v1.2 59
+
+===== [原文第 68 页] =====
+
+Figure 10.9 - Expressions and Formulae
+Figure 10.9 provides a view of the concepts needed to express various kinds of formulae, calculations, and other
+expressions. As was the case with measure and statistical measure, these properties are needed for extension in
+a number of FIBO domains, to document valuation formulas, interest rate calculations, comparisons between
+values for a number of concepts, etc.
+Table 10.7 - Analytics Ontology Metadata
+Metadata Term Value
+sm:filename Analytics
+sm:fileAbbreviation fibo-fnd-utl-alx
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Utilities/Analytics/
+http://www.omg.org/spec/EDMC-
+owl:versionIRI
+FIBO/FND/20160201/Utilities/Analytics/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+Table 10.8 - Analytics Details
+Classes
+Name Annotations Class Expressions
+CalculationFormula Definition: a mathematical formula that transforms one or more inputs Parent Class: Formula
+(calculation formula) into an amount or number of something
+60 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 69 页] =====
+
+Adapted from:
+http://www.oxforddictionaries.com/definition/english/calculation
+Adapted from: https://en.wikipedia.org/wiki/Calculation
+Constant (constant) Definition: a symbol that represents a constant in a formula or expres- Parent Class: Reference
+sion
+Expression (expression) Definition: a finite combination of symbols that are well-formed ac- Parent Class: Reference
+cording to applicable rules
+Property Restriction: ≥ 0 ha-
+sArgument.Constant
+(fibo-fnd-utl-alx-03)
+Property Restriction: ≥ 0 ha-
+sArgument.Variable
+(fibo-fnd-utl-alx-01)
+Formula (formula) Definition: a general fact or rule expressed in letters and symbols; may Parent Class: Reference
+consist of one or more expressions
+Property Restriction: ∃ hasEx-
+Adapted from: http://www.merriam-webster.com/dictionary/formula pression.Expression
+(fibo-fnd-utl-alx-02)
+Measure (measure) Definition: an amount or degree of something; the dimensions, Parent Class: Reference
+capacity, or amount of something ascertained by measuring
+Adapted from: http://www.merriam-webster.com/dictionary/measure
+StatisticalMeasure Definition: A summary (means, mode, total, index, etc.) of the individ- Parent Class: Measure
+(statistical measure) ual quantitative variable values for the statistical units in a specific
+group (study domains).
+Definition origin: http://stats.oecd.org/glossary/detail.asp?ID=5068
+Variable (variable) Definition: a symbol that represents a parameter in a formula or Parent Class: Measure
+expression
+Properties
+Name Annotations Property Axioms
+forYear (for year) Definition: a predicate indicating the calendar year for which the Domain: StatisticalMeasure
+statistical measure is applicable
+Range: ExplicitDatePeriod
+hasApplicableDate- Definition: a predicate indicating the date period for which the Parent Property: hasDatePeriod
+Period (has applicable statistical measure is applicable
+date period) Domain: StatisticalMeasure
+Range: DatePeriod
+hasArgument (has Definition: indicates a specific input to a function, formula or Parent Property: has
+argument) expression, also known as an independent variable
+Domain: Reference
+Range: Reference
+hasExpression (has Definition: indicates a mathematical or other formal expression, which Parent Property: has
+expression) may be part of a formula
+Domain: Reference
+Range: Expression
+hasFormula (has for- Definition: indicates a concise way of expressing information symboli- Parent Property: has
+mula) cally, as in a mathematical or chemical formula
+Range: Formula
+Financial Industry Business Ontology: Foundations (FND), v1.2 61
+
+===== [原文第 70 页] =====
+
+hasOperand (has Definition: indicates the operand of a mathematical argument, Parent Property: has
+operand) parameter or other similar concept
+Domain: Reference
+Range: Referent
+isMeasureOf (is a Definition: a predicate indicating the concept being measured Parent Property: appliesTo
+measure of)
+Domain: Measure
+has Applicable Definition: a predicate indicating the end of the period for which the Parent Property: hasDateTime-
+PeriodEnd (has statistical measure is applicable Value
+applicable period end)
+Domain: StatisticalMeasure
+Range: dateTime
+hasApplicablePeriod- Definition: a predicate indicating the start of the period for which the Parent Property: hasDateTime-
+Start (has applicable statistical measure is applicable Value
+period start)
+Domain: StatisticalMeasure
+Range: dateTime
+hasMeasurementDate Definition: a predicate indicating the date on which the measure was Parent Property: hasDateValue
+(has measurement date) taken
+Domain: Measure
+Range: dateValue
+hasMeasurement Definition: a predicate indicating the coverage period for which the Domain: Measure
+PeriodInMonths (has measure is applicable expressed in months
+measurement period in Range: integer
+months)
+62 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 71 页] =====
+
+10.2 Module: Relations
+Table 10.9 - Relations Module Metadata
+Metadata Term Value
+sm:moduleN6me Relations
+sm:moduleAbbreviation FIBO-FND-REL
+sm:moduleVersion 1.0
+sm:moduleAbstract This module contains an ontology defining a
+number of reusable relationships. These are
+used, refined or restricted to define
+relationships among more specific concepts in
+other FIBO ontologies. Some of these
+relationships stand in for relationships which
+are defined in external standards ontologies.
+10.2.1 Ontology: Relations
+This ontology defines a set of general-purpose relations for use in other FIBO ontology elements. These include
+a number of properties required for reuse across the foundations and business entities models.
+Figure 10.10 - Data Properties Textual
+Financial Industry Business Ontology: Foundations (FND), v1.2 63
+
+===== [原文第 72 页] =====
+
+Figure 10.11 - Data Properties Numeric
+Figure 10.12 - Singular Relations
+64 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 73 页] =====
+
+Figure 10.13 - Simple Physical Relations
+Figure 10.14 - Construct Relations
+Financial Industry Business Ontology: Foundations (FND), v1.2 65
+
+===== [原文第 74 页] =====
+
+Figure 10.15 - The ‘has’ Relations
+66 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 75 页] =====
+
+Figure 10.16 - Reference and Referent Concepts and Relations
+Figure 10.17 - Designation and Appointment
+Financial Industry Business Ontology: Foundations (FND), v1.2 67
+
+===== [原文第 76 页] =====
+
+Table 10.10 - Relations Ontology Metadata
+Metadata Term Value
+sm:filename Relations Ontology
+sm:fileAbbreviation fibo-fnd-rel-rel
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20170201/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+Table 10.11 - Relations Details
+Classes
+Name Annotations Class Expressions
+AutonomousAgent Definition: Proxy for AutonomousAgent
+(autonomous agent)
+Reference (reference) Definition: a concept that refers to (or stands in for) another concept
+Adapted From: http://grammar.about.com/od/rs/g/referenceterm.htm
+Referent (referent) Definition: the concept that another concept stands for or refers to
+Adapted From: http://grammar.about.com/od/rs/g/referentterm.htm
+Properties
+Name Annotations Property Axioms
+appliesTo (applies to) Definition: a relation indicating something that is pertinent or relevant Parent Property: refers to
+to the concept
+Domain: Reference
+causes (causes) Definition: the relationship between an event (the cause) and a second Inverse: is caused by
+event (the effect), where the second event is understood as a conse-
+quence of the first; also, the relationship between a set of factors
+(causes) and a phenomenon (the effect)
+characterizes (charac- Definition: describes the character or quality of Parent Property: refers to
+terizes)
+Domain: Reference
+classifies (classifies) Definition: arranges in classes; assigns to a category Parent Property: refers to
+Adapted From: Merriam-Webster Dictionary Domain: Reference
+68 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 77 页] =====
+
+Name Annotations Property Axioms
+Inverse: is classified by
+comprises (comprises) Definition: includes, especially within a particular scope, is made up of
+Usage Note: Note that something can be comprised of something(s)
+that may or may not be understood as separable parts, and thus is not
+defined as being explicitly transitive.
+Adapted From: https://www.merriam-webster.com/dictionary/comprise
+confers (confers) Definition: grants or bestows by virtue of some authority Inverse: is conferred by
+Explanatory Note: This property should be read as describing the con-
+ferral of some legal power or duty, some commitment or some social
+construct, and is a property of some social construct such as an agree-
+ment or some legal authority. These concepts, which would describe the
+kind of thing of which this is a property, and the kinds of thing in terms
+of which this property is framed, are outside the scope of this mode
+land so are not shown.
+Adapted From: Merriam-Webster Online Dictionary
+defines (defines) Definition: determines or identifies the essential qualities or meaning Parent Property: represents
+of, discovers and sets forth the meaning of, fixes or marks the limits of,
+demarcates Domain: Reference
+Inverse: has definition
+denotes (denotes) Definition: represents, calls by a distinctive title, term, or expression Parent Property: represents
+Domain: Reference
+Inverse: has denotation
+designates (designates) Definition: to name something officially or appoint someone to a posi- Domain: AutonomousAgent
+tion officially
+Adapted From:
+http://www.dictionarycentral.com/definition/designate.html
+embodies (embodies) Definition: is an expression of, or gives a tangible or visible form to (an
+idea, quality, or feeling), makes concrete and perceptible Explanatory
+Note: This property should be interpreted as being the property of a
+union of concrete things and information constructs, and as referring to
+some abstract thing or to some mediating thing or both, in the informa-
+tive ontology of conceptual abstractions.
+Adapted From: http://www.merriam-webster.com/dictionary/govern
+governs (governs) Definition: prevails or has decisive influence over; exercises authority Inverse: is governed by
+Explanatory Note: This property should be read as being the property
+of a logical union of social construct (in the informative abstractions
+ontology) and legal person, and as referring to 'thing'.
+Adapted From: http://www.merriam-webster.com/dictionary/govern
+has (has) Definition: indicates that someone (or something) possesses something,
+as a characteristic, attribute, feature, capability, and so forth
+Editorial Note: As used in FIBO, this definition of has specifically ex-
+cludes possession in the sense of ownership.
+Adapted From: Encarta Webster's Dictionary of the English Language
+(2004)
+hasAcquisitionDate Definition: links an asset or owner/controller/controllee to the date of Range: xsd:dateTime
+(has acquisition date) acquisition
+Financial Industry Business Ontology: Foundations (FND), v1.2 69
+
+===== [原文第 78 页] =====
+
+Name Annotations Property Axioms
+hasAlias (has alias) Definition: Any other name by which an individual or organization is Parent Property: has name
+known
+Range: text
+Editorial Note: Added at SME Review, to meet AML requirements
+hasCommonName (has Definition: a name by which something is frequently referred, without Parent Property: has name
+common name) reference to any formal usage or structure
+Range: text
+hasContext (has con- Definition: provides a context in which something is defined, ex- Parent Property: has
+text) pressed, or represented
+Explanatory Note: This property should be read as referring to some
+context (known as 'mediating thing') in the informative upper ontology
+which is not included in this model. It should also be read as being the
+property of some contextually defined thing (known in the informative
+upper ontology as 'relative thing').
+hasDefinition (has def- Definition: specifies a form of words that conveys the meaning associ- Parent Property: has representa-
+inition) ated with something tion
+Range: Reference
+Inverse: defines
+hasDenotation (has Definition: relates a concept (or something else, but typically a con- Parent Property: has representa-
+denotation) cept) to a representation or denotation for that concept tion
+Range: Reference
+Inverse: denotes
+hasDesignation (has Definition: relates an individual or organization to a position, role, or Domain: AutonomousAgent
+designation) other designation
+hasDispositionDate Definition: links something, such as an asset or its own- Range: xsd:dateTime
+(has disposition date) er/controller/controllee to the date something was sold, transferred,
+destroyed, etc.
+hasFormalName (has Definition: a name by which something is known for some official Parent Property: has name
+formal name) purpose or context, or which is structured in some way such as to al-
+ways follow the same format regardless of usage Range: text
+hasIdentity (has identi- Definition: provides a means for identifying something that fills a par- Parent Property: has
+ty) ticular role
+Explanatory Note: This property should be read as being a property of
+some kind of 'relative thing' as defined externality to this ontology. The
+property is usually but not exclusively framed with reference to some
+'independent thing' but may take other forms and so should be regarded
+as having a target of 'thing'.
+hasLegalName (has Definition: the name used to refer to an person or organization in legal Parent Property: has formal
+70 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 79 页] =====
+
+Name Annotations Property Axioms
+legal name) communications name
+Range: text
+hasMember (has mem- Definition: relates something, typically a group or organization, to Inverse: is member of
+ber) some discrete thing identified as a part (member) of itExplanatory
+Note: This property should be read as being the property of a logical
+union of group and organization (not shown).
+hasRepresentation (has Definition: relates a concept to some textual or other symbol which is Parent Property: has
+representation) intended to convey the sense of that concept or to some form of words
+which sets out the meaning of that concept Range: Reference
+Inverse: represents
+hasUniqueIdentifier Definition: has some textual or numeric information which when taken Range: text
+(has unique identifier) in combination with some associated scheme is unique to the thing and
+may be used to distinguish it from other things of the same or different
+type
+Explanatory Note: With reference to a given (possibly implicit) set of
+objects, a unique identifier (UID) is any identifier which is guaranteed
+to be unique among all identifiers used for those objects and for a spe-
+cific purpose. The uniqueness requires and is guaranteed by the exist-
+ence of a scheme associated with the identifier.
+holds (holds) Definition: is the relationship between an individual or organization Domain: AutonomousAgent
+and something it possesses, or over which it exercises some ownership
+or control or has at its discretion the ability to dispose of it as it sees fit Inverse: is held by
+involves (involves) Definition: (of a situation or event) includes (something) as a necessary
+part or result
+isAppointedBy (is ap- Definition: indicates the individual or group that has assigned or ap- Domain: AutonomousAgent
+pointed by) pointed someone to an office or position
+Range: AutonomousAgent
+Inverse: appoints
+isCausedBy (is caused Definition: is the relationship between an event (the effect) and a sec- Inverse: causes
+by) ond event (the cause), where the first event is understood as a conse-
+quence of the second; also, the relationship between a set of factors
+(causes) and a phenomenon (the effect)
+isClassifiedBy (is clas- Definition: indicates the classification scheme used to classify some- Range: Reference
+sified by) thing
+Inverse: classifies
+isConferredBy (is con- Definition: a relationship between a right or obligation and the vehicle, Inverse: confers
+ferred by) such as an agreement or contract, that vests (or confers) said right or
+obligation
+Explanatory Note: This property should be read as describing some
+legal power or duty, some commitment or some social construct being
+conferred as a result of some social construct such as an agreement or
+some legal authority. These concepts, which would describe the kind of
+thing of which this is a property, and the kinds of thing in terms of
+which this property is framed, are outside the scope of this model and
+so are not shown.
+Financial Industry Business Ontology: Foundations (FND), v1.2 71
+
+===== [原文第 80 页] =====
+
+Name Annotations Property Axioms
+isConferredOn (is Definition: that on which the conferred thing is conferred Range: AutonomousAgent
+conferred on)
+isControlledBy (is Definition: is influenced, managed, or directed by Inverse: controls
+controlled by)
+isGovernedBy (is gov- Definition: a relationship between a contract, agreement, jurisdiction, Inverse: governs
+erned by) or other legal construct and the regulation, policy, procedure, or legal
+person that regulates or oversees (governs) it
+Explanatory Note: This property should be read as being the property
+of some thing and as referring to a logical union of social construct (in
+the informative abstractions ontology) and legal person.
+isHeldBy (is held by) Definition: something that is possessed by and at least partially under Range: AutonomousAgent
+the control of something which can be used or acted on by the holder,
+regardless of ownership Inverse: holds
+isIncludedIn (is includ- Definition: relates something to something that contains it Inverse: comprises
+ed in)
+isIssuedBy (is issued Definition: identifies an office or organization responsible for circulat- Range: AutonomousAgent
+by) ing, distributing, or publishing something
+Adapted From: http://www.thefreedictionary.com/issue
+isManagedBy (is man- Definition: relates something to another thing that has some role in Inverse: manages
+aged by) directing its affairs
+Explanatory Note: The target or range of this property should be read as
+always being some kind of 'relative thing', that is a thing defined in
+some context. Generally this will be a 'party in role'. This property is
+not intended to be used to relate a thing to some independent thing
+which it is managed by, only to something in the role of being that
+which manages it.
+isMandatedBy (is Definition: relates a responsibility, capacity, or action to that which Parent Property: is conferred by
+mandated by) requires it
+Explanatory Note: This prooerty should be read as being a property of
+some social construct as defined in the informative ontology for con-
+ceptual abstractions, to some other social construct such as a legal in-
+strument or an agreement.
+isMemberOf (is mem- Definition: belonging, either individually or collectively, to a group Inverse: has member
+ber of)
+Explanatory Note: This property should be read as being framed in
+terms of a logical union of group and organization (not shown).
+isProvidedBy (is pro- Definition: is made available by Inverse: provides
+vided by)
+Explanatory Note: The target or range of this property should be read as
+always being some kind of 'relative thing', that is a thing defined in
+some context. Generally this will be a 'party in role'. This property is
+not intended to be used to relate a thing to some independent thing
+which it is provided by, only to something in the role of being that
+which provides it.
+isUsedBy (is used by) Definition: relates something to a thing that has the ability to employ or Inverse: uses
+deploy it as appropriate
+72 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 81 页] =====
+
+Name Annotations Property Axioms
+manages (manages) Definition: relates an autonomous agent to something that it directs in Inverse: is managed by
+some way
+Explanatory Note: This property should be read as always being a
+property of some kind of 'relative thing', that is a thing defined in some
+context. Generally this will be a 'party in role'. This property is not
+intended to be used to relate some independent thing to that which it
+manages, instead it must only be a property of something in the role of
+being that which manages some thing.
+provides (provides) Definition: makes something available Inverse: is provided by
+Explanatory Note: This property should be read as always being a
+property of some kind of 'relative thing', that is a thing defined in some
+context. Generally this will be a 'party in role'. This property is not
+intended to be used to relate some independent thing to that which it
+provides, instead it must only be a property of something in the role of
+being that which provides some thing.
+refersTo (refers to) Definition: the relationship between a reference and the concept it Domain: Reference
+stands for or refers to, i.e., the referent for that reference
+represents (represents) Definition: relates some textual or other symbol or some set of words to Parent Property: refers to
+some concept that has the sense or meaning the representation is in-
+tended to convey Domain: Reference
+Inverse: has representation
+uses (uses) Definition: relates something to something else that it has the ability to Inverse: is used by
+employ in some way
+wasFormerlyKnownAs Definition: a name by which something was known in the past Parent Property: has name
+(was formerly known
+as) Range: text
+appoints (appoints) Definition: assigns a job or role to someone, selects or designates to fill Parent Property: designates
+an office or a position, fixes or sets by authority or by mutual agree-
+ment Domain: AutonomousAgent
+Adapted From: Free Online Dictionary Range: AutonomousAgent
+Inverse: is appointed by
+hasPart (has part ) Definition: indicates any portion of a thing, regardless of whether the Inverse: is a part of
+portion itself is attached to the remainder or detached; cognitively sali-
+ent or arbitrarily demarcated; self-connected or disconnected; homoge-
+neous or gerrymandered; material or immaterial; extended or unextend-
+ed; spatial or temporal
+Explanatory Note: This property relates a thing to anything which is a
+proper part of that thing. This is not parthood in the sense of a the role
+of part which may be played by interchangeable things such as wheels;
+instead this property relates an independent thing to something which
+makes up a part of it.
+Adapted From: Stanford Encyclopedia of Philosophy at
+http://plato.stanford.edu/entries/mereology/
+Financial Industry Business Ontology: Foundations (FND), v1.2 73
+
+===== [原文第 82 页] =====
+
+Name Annotations Property Axioms
+isPartOf (is a part of) Definition: relates something to a thing that it is some component or Inverse: has part
+portion of, regardless of how that whole-part relationship is manifested,
+i.e., attached to the remainder or detached; cognitively salient or arbi-
+trarily demarcated; self-connected or disconnected; homogeneous or
+gerrymandered; material or immaterial; extended or unextended; spatial
+or temporal; the most generic part relation, reflexive, asymmetric, and
+transitive
+Explanatory Note: This property represents what is also known in the
+literature of 'proper parthood',that is the recursive (transitive) relation-
+ship whereby things have parts which have parts and so on. This is
+distinct from a separate meaning of 'has part' which would refer to an
+item playing the named role of a part such as a nearside front wheel. for
+the avoidance of doubt, this is not that relationship, and this property
+applies betwen independent things and other independent things which
+may make up their parts.
+Adapted From: Stanford Encyclopedia of Philosophy at
+http://plato.stanford.edu/entries/mereology/
+controls (controls) Definition: exercises authoritative or dominating influence over; directs Inverse: is controlled by
+Adapted From: The American Heritage(R) Dictionary of the English
+Language, Fourth Edition
+74 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 83 页] =====
+
+10.3 Module: Goals and Objectives
+Table 10.12 - Goals and Objectives Module Metadata
+Metadata Term Value
+sm:moduleName Goals and Objectives
+sm:moduleAbbreviation FIBO-FND-GAO
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies for goals and
+objectives which may be pursued by people or
+organizations. Goals form the basis for the
+definition of an organization, and objectives
+and related concepts are required for
+describing business plans.
+10.3.1 Ontology: Goals
+This ontology defines the concept of a goal, for use in other FIBO ontology elements. Goal is defined in general
+terms and forms one of the basic properties of organizations.
+Figure 10.18 - Goals Concepts
+Table 10.13 - Goals Ontology Metadata
+Metadata Term Value
+sm:filename Goals Ontology
+sm:fileAbbreviation fibo-fnd-gao-gl
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+Financial Industry Business Ontology: Foundations (FND), v1.2 75
+
+===== [原文第 84 页] =====
+
+Metadata Term Value
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/GoalsAndObjectives/Goals/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+Table 10.14 - Goals Details
+Classes
+Name Annotations Class Expressions
+Goal (goal) Definition: a goal is a desired result that a person, organization or sys-
+tem envisions or plans, or to which it commits, in order to achieve a
+desired state
+Explanatory Note: Many people endeavor to reach goals within a finite
+time by setting deadlines.
+Adapted From: http://en.wikipedia.org/wiki/Goal
+10.3.2 Ontology: Objectives
+This ontology defines the concept of an objective, for use in other FIBO ontology elements. Objectives are
+defined as being distinct from goals, in that they constitute time limited and measurable targets which some
+entity may seek to attain in pursuit of its goals.
+Figure 10.19 - Objectives Concepts
+Table 10.15 - Objectives Ontology Metadata
+Metadata Term Value
+sm:filename Objectives Ontology
+76 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 85 页] =====
+
+Metadata Term Value
+sm:fileAbbreviation fibo-fnd-gao-obj
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Objectives/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/GoalsAndObjectives/Objectives/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+Table 10.16 - Objectives Details
+Classes
+Name Annotations Class Expressions
+Objective (objective) Definition: a statement of a quantitative, measurable result that a per-
+son, organization, or system seeks to attain in order to achieve its goals
+Explanatory Note: This provides an attainable, time-limited, and meas-
+urable result that defines strategy and that a person, organization, or
+system seeks to meet in order to achieve its goals.
+Definition Origin: Forrester Research
+Financial Industry Business Ontology: Foundations (FND), v1.2 77
+
+===== [原文第 86 页] =====
+
+10.4 Module: Parties
+Table 10.17 - Parties Module Metadata
+Metadata Term Value
+sm:moduleName Parties
+sm:moduleAbbreviation FIBO-FND-PTY
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies defining
+concepts that are highly contextual in nature,
+such as the meaning of a party in a role, an
+agent playing a role, and so on. Also covers
+independent roles themselves.
+The definitions for agents and parties in
+roles provide general, reusable patterns for
+talking about agents performing roles in
+specific contexts. For example the same person
+in the context of aviation could be a pilot,
+and in the context of family could be a
+mother. These pattern will be refined in
+other FIBO ontologies to define concepts such
+as issuer, counterparty, underwriter, etc.
+10.4.1 Ontology: Parties
+This ontology defines the high-level concepts of parties in roles, for use in other FIBO ontology elements. The
+concept of a party in a role describes some entity defined specifically in terms of some role which it performs in
+some formal contractual or transactional relationship. The ontology includes one or more basic party in role
+concepts. The ontology also includes one or more logical combinations of types of autonomous entity which
+may perform some of the party roles defined elsewhere in this ontology, such as the role of ownership.
+78 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 87 页] =====
+
+Figure 10.20 - Independent Parties
+Figure 10.21 - Definition of Party In Role
+Financial Industry Business Ontology: Foundations (FND), v1.2 79
+
+===== [原文第 88 页] =====
+
+Figure 10.22 - Organization Member
+Table 10.18 - Parties Ontology Metadata
+Metadata Term Value
+sm:filename Parties Ontology
+sm:fileAbbreviation fibo-fnd-pty-pty
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Parties/Parties/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/Organizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/People/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+80 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 89 页] =====
+
+Table 10.19 - Parties Details
+Classes
+Name Annotations Class Expressions
+IndependentParty Definition: any person or organization capable of performing any busi- Parent Class: (Person ∪ Organi-
+(independent party) ness party role, such as an individual, a corporation, a partnership, an zation)
+association, a joint-stock company, a business trust, or an unincorpo- (fibo-fnd-pty-pty-05)
+rated organization
+Adapted from: www.ecfr.gov
+OrganizationMember Definition: identifies that which has a membership role in some organi- Parent Class: PartyInRole
+(organization member) zation
+Property Restriction: ∃
+isPlayedBy (∀ isMember-
+Of.Organization)
+(fibo-fnd-pty-pty-03, fibo-fnd-
+pty-pty-04)
+PartyInRole (party in Definition: a relative concept that ties an independent party to a specific Parent Class: AgentInRole
+role) role they are standing in in which they play some part i.e. are party to
+Property Restriction: = 1
+Example: Examples include organization member, issuer, owner, part- hasIdentity.IndependentParty
+ner in a partnership, shareholder, etc. (fibo-fnd-pty-pty-01)
+Scope note: The concept of a party in a role refers only to those con- Property Restriction: = 1
+texts in which in natural English one would call someone a 'party' for hasCommencementDate.Date
+example being party to a contract or to a transaction; it does not cover (fibo-fnd-pty-pty-02)
+entities as performing some role in some activity or process (the sepa-
+rate concept Actor covers that). A good test is whether the relative thing
+defined as PartyInRole can be sensibly said to have a part or play a part
+in something. Corresponds to the English (not data modeling) sense of
+the word 'Party'.
+Adapted from: OMG Property and Casualty Information Models,
+dtc/12-01-04, Annex A, Glossary of Data Model Terms and Definitions
+Properties
+Name Annotations Property Axioms
+hasCommencement- Definition: the date a party relationship comes into force Parent Property: hasStartDate
+Date (has commence-
+ment date) Domain: PartyInRole
+Range: Date
+hasParty (has party) Definition: identifies an independent party associated with an agree- Parent Property: has
+ment, contract, policy, regulation, or other business arrangement
+Range: IndependentParty
+hasPartyInRole (has Definition: identifies a party acting in a specific role as related to the Parent Property: has
+party in role) particular agreement, contract, policy, regulation, or other business
+relationship Range: PartyInRole
+isAPartyTo (is a party Definition: identifies an agreement, contract, policy, regulation, or oth- Domain: IndependentParty
+to) er business transaction that an independent party is associated with
+Property Axiom: inverse of has-
+Party
+10.4.2 Ontology: Roles
+This ontology defines some high-level concepts of roles for use in other FIBO ontology elements. These
+concepts include the basic property whereby something has some role, along with the high-level concept of an
+Financial Industry Business Ontology: Foundations (FND), v1.2 81
+
+===== [原文第 90 页] =====
+
+agent in a role. The agent in role concept provides the basis for party in role concepts in the PartyRoles ontology
+and is framed as some entity defined specifically in respect to some role which it performs in some context.
+Figure 10.23 - Role Definitions
+Table 10.20 - Roles Ontology Metadata
+Metadata Term Value
+sm:filename Roles Ontology
+sm:fileAbbreviation fibo-fnd-pty-rl
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/Parties/Roles/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+82 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 91 页] =====
+
+Table 10.21 - Roles Details
+Classes
+Name Annotations Class Expressions
+Role (role) Definition: A role is a set of connected behaviors, rights, obligations,
+beliefs, and norms as conceptualized by actors in the context of some
+situation.
+AgentInRole (agent in Definition: An agent-in-role is a relative concept that ties an autono- Parent Class: ThingInRole
+role) mous agent to a role they are playing in a given situational context.
+Property Restriction: =1
+hasIdentity.AutonomousAgent
+(fibo-fnd-pty-rl-03)
+ThingInRole (thing in Definition: A thing-in-role is a relative concept that ties some thing to a Property Restriction: =1
+role) role it plays in a given situational context. hasIdentity
+(fibo-fnd-pty-rl-01)
+Property Restriction: =1
+hasRole.Role
+(fibo-fnd-pty-rl-02)
+Properties
+Name Annotations Property Axioms
+hasRole (has role) Definition: provides a means for relating a person, organization, group, Parent Property: has
+or other entity to a role that entity plays in some relationship and con-
+text Domain: thing in role
+Range: role
+isPlayedBy (is played Definition: indicates the actor (the independent thing) that performs a Parent Property: has identity
+by) role.
+Domain: thing in role
+Inverse: playsRole
+playsRole (plays role) Definition: indicates the role that an actor (independent thing) per- Range: thing in role
+forms.
+Inverse: isPlayedBy
+Financial Industry Business Ontology: Foundations (FND), v1.2 83
+
+===== [原文第 92 页] =====
+
+10.5 Module: Arrangements
+Table 10.22 - Arrangements Module Metadata
+Metadata Term Value
+sm:moduleName Arrangements
+sm:moduleAbbreviation FIBO-FND-ARR
+sm:moduleVersion 1.0
+sm:moduleAbstract This module contains ontologies that define
+abstract concepts, structures and schemata,
+such as identifiers and identification
+schemes, indices and indexing schemes, codes
+and coding schemes, classification strategies,
+and quantities.
+10.5.1 Ontology: Arrangements
+This ontology defines abstract structural concepts, including arrangement and collection, for use in other FIBO
+ontology elements. These abstract concepts are further refined to support definition of identifiers, codes,
+quantities, and schemata that organize and classify such identifiers and codes.
+Figure 10.24 - Arrangements Concepts
+Table 10.23 - Arrangements Ontology Metadata
+Metadata Term Value
+sm:filename Arrangements.rdf
+sm:fileAbbreviation fibo-fnd-arr-arr
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/Arrangements/
+84 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 93 页] =====
+
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/20170201/
+Arrangements/Arrangements/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+Table 10.24 - Arrangements Details
+Classes
+Name Annotations Class Expressions
+Arrangement (ar- Definition: a structure or means of organizing information such as a
+rangement) schema, numbering system, organization scheme, measurement system,
+taxonomy, or language for organizing information
+Collection (collection) Definition: a grouping of some variable number of things (may be zero)
+that have some shared significance
+StructuredCollection Definition: a collection that has a clearly defined structure or organiza- Parent Class: Collection
+(structured collection) tion
+10.5.2 Ontology: Classification Schemes
+This ontology defines abstract concepts for representation of classification schemes that themselves are intended
+to permit the classification of arbitrary concepts into hierarchies (or partial orders) for use in other FIBO
+ontology elements.
+Metadata defining the primary metadata elements for the Classification Schemes ontology are given in Table
+10.25.
+Table 10.25 - Classification Schemes Ontology Metadata
+Metadata Term Value
+sm:filename ClassificationSchemes.rdf
+sm:fileAbbreviation fibo-fnd-arr-cls
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/
+Arrangements/ClassificationSchemes/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/
+20150801/Arrangements/ClassificationSchemes/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/Arrangements/
+Figure 10.25 provides an overview of the concepts defined in the Classification Schemes ontology.
+Financial Industry Business Ontology: Foundations (FND), v1.2 85
+
+===== [原文第 94 页] =====
+
+Figure 10.25 - Classification Schemes Concepts
+Detailed content of the Classification Schemes ontology is provided in Table 10.26.
+Table 10.26 - Classification Schemes Details
+Classes
+Name Annotations Class Expressions
+ClassificationScheme Definition: a system for allocating classifiers (elements in a classifica- Parent Class: Arrangement
+(classification scheme) tion scheme) to objects, similar to identifiers in some cases; such classi-
+fication schemes are intended to permit the classification of arbitrary Property Restriction: ∀de-
+objects into hierarchies (or partial orders) fines.Classifier
+(fibo-fnd-arr-cls-01)
+Explanatory note: A classification scheme may be a taxonomy, a net-
+work, an ontology, or any other terminological system. The classifica-
+tion may also be just a list of controlled vocabulary of property words
+(or terms). The list might be taken from the 'leaf level' of a taxonomy.
+Adapted from: ISO/IEC 11179-3 Information technology - Metadata
+registries (MDR) - Part 3: Registry metamodel and basic attributes,
+Third edition, 2013-02-15
+Classifier (classifier) Definition: a standardized classification or delineation for something, Parent Class: Reference
+per some scheme for such delineation, within a specified context
+Property Restriction: = 1
+Adapted from: ISO/IEC 11179-3 Information technology - Metadata
+isMemberOf. Classifica-
+registries (MDR) - Part 3: Registry metamodel and basic attributes,
+tionScheme
+Third edition, 2013-02-15
+(fibo-fnd-arr-cls-04)
+Property Restriction: = 1
+hasDefini-
+86 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 95 页] =====
+
+Name Annotations Class Expressions
+tion.ClassificationScheme
+(fibo-fnd-arr-cls-02)
+Restriction: ≥ 1 classifies
+(fibo-fnd-arr-cls-03)
+IndustrySectorClassi- Definition: a system for allocating classifiers to organizations by indus- Parent Class: Classifica-
+ficationScheme (indus- try sector tionScheme
+try sector classification
+scheme) Example: Examples include the North American Industry Classification
+System (NAICS), and older Standardized Industry Classification (SIC),
+which is still used today by the US Securities and Exchange Commis-
+sion (SEC), developed by government to classify industries, and com-
+mercial classification schemes, such as the Global Industry Standard
+Classification (GICS) developed jointly by Morgan Stanley Capital
+International (MSCI) and Standard and Poor's, or competing schemes
+including the Industry Classification Benchmark (ICB) system, main-
+tained by Dow Jones and London's FTSE Group, among others.
+Adapted from: Barron's Dictionary of Business and Economics Terms,
+2012
+See Also: http://www.investopedia.com/terms/g/gics.asp
+IndustrySectorClassi- Definition: a standardized classification or delineation for an organiza- Parent Class: Classifier
+fier (industry sector tion, or possibly for a security representing an interest in a given organ-
+classifier) ization, per some scheme for such delineation, by industry
+Adapted from: Barron's Dictionary of Business and Economics Terms,
+2012
+10.5.3 Ontology: Codes
+This ontology defines abstract concepts for representation of codes and coding schemes for use in other FIBO
+ontology elements.
+Financial Industry Business Ontology: Foundations (FND), v1.2 87
+
+===== [原文第 96 页] =====
+
+Figure 10.26 - Codes
+Table 10.27 - Codes Ontology Metadata
+Metadata Term Value
+sm:filename Codes
+sm:fileAbbreviation fibo-fnd-arr-cd
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/Codes/
+http://www.omg.org/spec/EDMC-
+owl:versionIRI
+FIBO/FND/20141101/Arrangements/Codes/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/Arrangements/
+Table 10.28 - Codes Details
+Classes
+Name Annotations Class Expressions
+CodeElement (code Definition: a sequence of characters, capable of identifying that with Property Restriction: =1 denotes
+element) which it is associated for some purpose, within a specified context, i.e., (fibo-fnd-arr-cd-01)
+a code set, according to a pre-established set of rules
+Property Restriction: =1
+isMemberOf.CodeSet
+88 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 97 页] =====
+
+Name Annotations Class Expressions
+(fibo-fnd-arr-cd-04)
+CodeSet (code set) A system of valid symbols that substitute for specified values, e.g., Property Restriction: ∀ defines.
+alpha, numeric, symbols and/or combinations CodeElement
+(fibo-fnd-arr-cd-02)
+Property Restriction: ∀ com-
+prises.CodeElement
+(fibo-fnd-arr-cd-03)
+10.5.4 Ontology: IdentifiersAndIndices
+This ontology defines abstract concepts for representation of identifiers, identification schemes, indices and
+indexing schemes for use in other FIBO ontology elements.
+Figure 10.27 - Indices and Indexing Schemes
+Financial Industry Business Ontology: Foundations (FND), v1.2 89
+
+===== [原文第 98 页] =====
+
+Figure 10.28 - Identifiers and Identification Schemes
+Table 10.29 - IdentifiersAndIndices Ontology Metadata
+Metadata Term Value
+sm:filename IdentifiersAndIndices.rdf
+sm:fileAbbreviation fibo-fnd-arr-id
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/IdentifiersAndIndices/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/20141101/
+Arrangements/IdentifiersAndIndices/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Arrangements/Arrangements/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+90 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 99 页] =====
+
+Table 10.30 - Identifiers and Indices Details
+Classes
+Name Annotations Class Expressions
+IdentificationScheme Definition: system for allocating identifiers to objects Parent Class: Arrangement
+(identification scheme)
+Adapted from: ISO/IEC 11179-3 Information technology - Metadata Property Restriction: ∀ de-
+registries (MDR) - Part 3: Registry metamodel and basic attributes, fines.Identifier
+Third edition, 2013-02-15 (fibo-fnd-arr-id-04)
+Identifier (identifier) Definition: sequence of characters, capable of uniquely identifying that Parent Class: Reference
+with which it is associated, within a specified context
+Property Restriction: ≥1
+isMember-
+Of.IdentificationScheme
+(fibo-fnd-arr-id-03)
+Property Restriction: =1 identi-
+fies
+(fibo-fnd-arr-id-02)
+Property Restriction: =1
+hasUniqueIdentifier.text
+(fibo-fnd-arr-id-01)
+Index (index) Definition: an indirect shortcut derived from and pointing into, a great- Parent Class: Arrangement
+er volume of values, data, information or knowledge
+Property Restriction: =1 isIn-
+dexTo
+(fibo-fnd-arr-id-05)
+Property Restriction: =1
+isMemberOf.IndexingScheme
+(fibo-fnd-arr-id-06)
+IndexingScheme (in- Definition: system for indexing values, data, information, or knowledge Parent Class: Reference
+dexing scheme)
+Property Restriction: ∀ De-
+fines.Index
+(fibo-fnd-arr-id-07)
+Properties
+Name Annotations Property Axioms
+isIndexTo (is index to) Definition: that to which the index refers Parent Property: refersTo
+Domain: Index
+10.5.5 Ontology: Documents
+This ontology defines abstract concepts for representation documents for use in other FIBO ontology elements.
+Financial Industry Business Ontology: Foundations (FND), v1.2 91
+
+===== [原文第 100 页] =====
+
+Figure 10.29 - Documents Concepts
+Table 10.31 - Documents Ontology Metadata
+Metadata Term Value
+sm:filename Documents
+sm:fileAbbreviation fibo-fnd-arr-doc
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/Documents/
+http://www.omg.org/spec/EDMC-
+owl:versionIRI
+FIBO/FND/20170201/Arrangements/Documents/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+Table 10.32 - Documents Details
+Classes
+Name Annotations Class Expressions
+Document (document) Definition: something tangible that records something, such as a
+recording or a photograph, or a writing that can be used to furnish
+evidence or information
+Explanatory Note: A document serves to establish one or several
+facts, and can be relied upon as a proof thereof.
+Adapted From:
+92 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 101 页] =====
+
+https://en.oxforddictionaries.com/definition/document
+Adapted From:
+http://www.businessdictionary.com/definition/document.html
+LegalDocument (legal Definition: a written or printed paper that bears the original, offi- Parent Class: Document
+document) cial, or legal form of something and can be used to furnish deci-
+sive evidence or information
+Record (record) Definition: a memorialization and objective evidence of activities Parent Class: Collection
+performed, events occurred, results achieved, or statements made,
+regardless of its characteristics, media, physical form, or the man-
+ner in which it is recorded or stored
+Example: Records include accounts, agreements, books, drawings,
+letters, magnetic/optical disks, memos, micrographics, etc.
+Explanatory Note: Records are created or received by an organiza-
+tion in routine transaction of its business or in pursuance of its
+legal obligations.
+Adapted From:
+http://www.businessdictionary.com/definition/record.html
+ReferenceDocument Definition: a document that provides pertinent details for consulta- Parent Class: Document
+(reference document) tion about a subject
+Adapted From: ISO/IEC 11179-3 Information technology -
+Metadata registries (MDR) - Part 3: Registry metamodel and basic
+attributes, Third edition, 2013-02-15
+Properties
+Name Annotations Property Axioms
+hasDateOfIssuance Definition: links something, typically an agreement, contract, or docu- Parent Property: hasDate
+(has date of issuance) ment, with the date it was issued
+Type: FunctionalProperty
+Domain: Document
+Range: Date
+hasExpirationDate Definition: links something, typically an agreement, contract, docu- Parent Property: hasDate
+(has expiration date) ment, or perishable item, with an expiration date
+Domain: Document
+Range: Date
+Financial Industry Business Ontology: Foundations (FND), v1.2 93
+
+===== [原文第 102 页] =====
+
+10.6 Module: Agents and People
+Table 10.33 - Agents and People Module Metadata
+Metadata Term Value
+sm:moduleName Agents and People
+sm:moduleAbbreviation FIBO-FND-AAP
+sm:moduleVersion 1.0
+sm:moduleAbstract This module contains ontologies of concepts
+relating to types of autonomous entity, that
+is things in the world which are able to
+determine their own behavior. Includes
+ontologies for people and for autononomous
+entities in general.
+10.6.1 Ontology: Agents
+This ontology defines the concept of autonomous agent for use in other FIBO ontology elements. As defined
+here, autonomous agent corresponds to what is often referred to as "agent" in software and other systems. It is
+defined as any entity which is able to act on its own part, and embraces all such things, including people,
+animals, software agents, organizations and all forms of legal persons, although not all of these concepts are
+elaborated in FIBO as not all are relevant to financial services.
+94 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 103 页] =====
+
+Figure 10.30 - Agents Concepts
+Table 10.34 - Agents Ontology Metadata
+Metadata Term Value
+sm:filename Agents Ontology
+sm:fileAbbreviation fibo-fnd-aap-agt
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+Financial Industry Business Ontology: Foundations (FND), v1.2 95
+
+===== [原文第 104 页] =====
+
+Table 10.35 - Agents Details
+Classes
+Name Annotations Class Expressions
+AutonomousAgent Definition: An agent is an autonomous individual that can adapt to and Property Restriction: ≥ 0 isI-
+(autonomous agent) interact with its environment. dentifiedBy
+(fibo-fnd-aap-agt-01)
+Property Restriction: ≥ 0 has-
+Name.text
+(fibo-fnd-aap-agt-02)
+Properties
+Name Annotations Property Axioms
+hasName (has name) Definition: that by which some thing is known; may apply to anything Range: text
+identifies (identifies) Definition: is the relationship between something and that which pro- Inverse: isIdentifiedBy
+vides a unique reference for it
+isIdentifiedBy (is iden- Definition: provides a unique identifier for something Inverse: identifies
+tified by)
+10.6.2 Ontology: People
+This ontology defines concepts for people and human related terms, for use in other FIBO ontology elements.
+People as defined here are human persons only. This ontology sets out a number of basic properties that are held
+by people or are definitive of a small number of specific types of people such as minors or adults. Primary use
+cases for determining the set of personal information definitions included are the common elements required to
+(1)open a bank account, (2) identify a sophisticated investor, and (3) establish foreign account ownership for
+money laundering purposes.
+Figure 10.31 - Person Fundamentals
+96 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 105 页] =====
+
+Figure 10.32 - Person Types
+Figure 10.33 - People Names
+Financial Industry Business Ontology: Foundations (FND), v1.2 97
+
+===== [原文第 106 页] =====
+
+Figure 10.34 - People Identification Basics
+98 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 107 页] =====
+
+Figure 10.35 - Identification Documents
+Table 10.36 - People Ontology Metadata
+Metadata Term Value
+sm:filename People Ontology
+sm:fileAbbreviation fibo-fnd-aap-ppl
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/People/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/AgentsAndPeople/People/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/Documents/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/IdentifiersAndIndices/
+http://www.omg.org/spec/EDMC-
+Financial Industry Business Ontology: Foundations (FND), v1.2 99
+
+===== [原文第 108 页] =====
+
+Metadata Term Value
+FIBO/FND/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+Table 10.37 - People Details
+Classes
+Name Annotations Class Expressions
+Adult (adult) Definition: a person who has attained the age of majority as de- Parent Class: Person
+fined by given jurisdiction
+Adapted from: https://en.wikipedia.org/wiki/Adult
+BirthCertificate (birth Definition: an original document certifying the circumstances of Parent Class: IdentityDocument
+certificate, certificate of the birth, or a certified copy of or representation of the ensuing
+live birth) registration of that birth
+Explanatory note: A birth certificate is a vital record that docu-
+ments the birth of a child. Depending on the jurisdiction, a record
+of birth might or might not contain verification of the event by
+such as a midwife or doctor.
+Adapted from: https://en.wikipedia.org/wiki/Birth_certificate
+DriversLicense (driv- Definition: an official document which states that a person may Parent Class: IdentityDocument
+er’s license, driving operate a motorized vehicle, such as a motorcycle, car, truck or a
+license) bus, on a public roadway
+Adapted from: https://en.wikipedia.org/wiki/Non-
+driver_identification_card
+EmancipatedMinor Definition: a minor who is allowed to conduct a business or any Parent Class: Minor
+(emancipated minor) other occupation on his or her own behalf or for their own account
+outside the control of a parent or guardian
+Explanatory note: The minor will then have full contractual capac-
+ity to conclude contracts with regard to the business. Whether
+parental consent is needed to achieve emancipated status varies
+from case to case. In some cases, court permission is necessary.
+Protocols vary by jurisdiction.
+Adapted from: https://en.wikipedia.org/wiki/Emancipated_minor
+IdentityDocument Definition: any legal document which may be used to verify as- Parent Class: LegalDocument
+(identity document, pects of a person's identity
+Property Restriction: = 1
+identity card)
+Explanatory note: If issued in the form of a small, mostly stand- hasDateOfIssuance.Date (fibo-fnd-
+ard-sized card, it is usually called an identity card (IC). Countries aap-ppl-12)
+which do not have formal identity documents may require infor-
+Property Restriction: = 1 isIs-
+mal documents. In the absence of a formal identity document,
+suedBy.FormalOrganization (fibo-
+driving licenses can be used in many countries as a method of
+fnd-aap-ppl-09)
+proof of identity, although some countries do not accept driving
+licenses for identification, often because in those countries they Property Restriction: = 1 verifies-
+don’t expire as documents and can be old and easily forged. Most PlaceOfBirth.string (fibo-fnd-aap-
+countries accept passports as a form of identification. Most coun- ppl-04)
+tries have the rule that foreign citizens need to have their passport
+or occasionally a national identity card from their country availa- Property Restriction: = 1 veri-
+100 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 109 页] =====
+
+Name Annotations Class Expressions
+ble at any time if they do not have residence permit in the country. fiesDateOfBirth.string (fibo-fnd-
+aap-ppl-19)
+Adapted from: https://en.wikipedia.org/wiki/Identification_card
+Property Restriction: ≤ 1 veri-
+fiesAddress.PhysicalPlace (fibo-fnd-
+aap-ppl-16)
+Property Restriction: = 1 hasExpira-
+tionDate.Date (fibo-fnd-aap-ppl-10)
+Property Restriction: = 1
+hasUniqueIdentifier (fibo-fnd-aap-
+ppl-11)
+Property Restriction: ∃ identi-
+fies.Person (fibo-fnd-aap-ppl-08)
+Incapacitated Adult Definition: an adult who is legally identified as not having legal Parent Class: Adult
+(incapacitated adult) capacity, typically as a result of some inherent physical or mental
+Class Axiom: ¬ LegallyCapablePer-
+incapacity or as a result of having contracted some illness which
+son
+temporarily deprives them of such capacity
+Explanatory note: Individuals may have an inherent physical con-
+dition which prevents them from achieving the normal levels of
+performance expected from persons of comparable age, or their
+inability to match current levels of performance may be caused by
+contracting an illness. Whatever the cause, if the resulting condi-
+tion is such that individuals cannot care for themselves, or may act
+in ways that are against their interests, those persons are vulnera-
+ble through dependency and require the protection of the state
+against the risks of abuse or exploitation. Hence, any agreements
+that were made are voidable, and a court may declare that person a
+ward of the state and grant power of attorney to an appointed legal
+guardian.
+Adapted from: https://en.wikipedia.org/wiki/Capacity_(law)
+LegallyCapableAdult Definition: a person who has attained the age of majority as de- Parent Class: Adult
+(legally capable adult) fined by given jurisdiction and is allowed to conduct a business or
+any other occupation on his or her own behalf or for their own
+account
+LegallyCapablePerson Definition: a person who is allowed to conduct a business or any Class Axiom: ≡ (EmancipatedMinor
+(legally capable person) other occupation on his or her own behalf or for their own account ∪ LegallyCapableAdult) (fibo-fnd-
+aap-ppl-18)
+Minor (minor) Definition: a person under a certain age, usually the age of majori- Parent Class: Person
+ty in a given jurisdiction, which legally demarcates childhood
+from adulthood
+Explanatory note: The age depends upon jurisdiction and applica-
+tion, but is generally 18.
+Adapted from: https://en.wikipedia.org/wiki/Minor_(law)
+NationalIdentifica- Definition: a number or text which appears on an identity docu- Parent Class: LegalDocument
+tionNumber (national ment issued by a country or jurisdiction
+Property Restriction: = 1 isIs-
+identification number,
+Explanatory note: A national identification number, national iden- suedBy.FormalOrganization (fibo-
+national identity num-
+tity number, or national insurance number is used by the govern- fnd-aap-ppl-14)
+ber, national insurance
+ments of many countries as a means of tracking their citizens,
+number) Property Restriction: = 1
+permanent residents, and temporary residents for the purposes of
+hasUniqueIdentifier (fibo-fnd-aap-
+work, taxation, government benefits, health care, and other gov-
+ppl-15)
+ernmentally-related functions. The number will appear on an iden-
+tity document issued by a country. Property Restriction: = 1 identi-
+Financial Industry Business Ontology: Foundations (FND), v1.2 101
+
+===== [原文第 110 页] =====
+
+Name Annotations Class Expressions
+The ways in which such a system is implemented are dependent fies.Person (fibo-fnd-aap-ppl-13)
+on the country, but in most cases, a citizen is issued an identifica-
+tion number at birth or when they reach a legal age (typically the
+age of 18). Non-citizens may be issued such numbers when they
+enter the country, or when granted a temporary or permanent resi-
+dence permit.
+Many countries issued such numbers ostensibly for a singular
+purpose, but over time, they become a de facto national identifica-
+tion number. For example, the United States originally developed
+its Social Security number system as a means of disbursing Social
+Security benefits. However, due to function creep, the number has
+become utilized for other purposes to the point where it is almost
+essential to have one to, among other things, open a bank account,
+obtain a credit card, or drive a car.
+Adapted from:
+http://en.wikipedia.org/wiki/National_identification_number
+Passport (passport) Definition: a document, issued by a national government, which Parent Class: IdentityDocument
+certifies the identity and nationality of its holder for the purpose of
+international travel
+Explanatory note: The elements of identity contained in all stand-
+ardized passports include information about the holder, including
+name, date of birth, gender and place of birth.
+Adapted from: https://en.wikipedia.org/wiki/Passport
+Person (person, natural Definition: a person; any member of the species homo sapiens Parent Class: AutonomousAgent
+person)
+Property Restriction: = 1
+hasDateOfBirth.Date (fibo-fnd-aap-
+ppl-01)
+Property Restriction: = 1 has-
+PlaceOfBirth.PhysicalLocation
+(fibo-fnd-aap-ppl-17)
+Property Restriction: = 1
+hasGender.text (fibo-fnd-aap-ppl-
+02)
+Property Restriction: ≥ 0 isIdenti-
+fiedBy.NationalIdentificationNumb
+er (fibo-fnd-aap-ppl-07)
+Property Restriction: ≥ 0 isIdenti-
+fiedBy.IdentityDocument (fibo-fnd-
+aap-ppl-06)
+Property Restriction: ≥ 0 hasAdd-
+ress.PhysicalAddress (fibo-fnd-aap-
+ppl-03)
+Property Restriction: ≥ 0 hasCitizen-
+ship.Country (fibo-fnd-aap-ppl-05)
+Properties
+Name Annotations Property Axioms
+hasCitizenship (has Definition: links a person to their country of citizenship Parent Property: has
+citizenship)
+Domain: Person
+102 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 111 页] =====
+
+Range: Country
+hasDateOfBirth (has Definition: links a person with their date of birth Parent Property: hasDate
+date of birth)
+Type: FunctionalProperty
+Domain: Person
+Range: Date
+hasPlaceOfBirth (has Definition: links a person with their place of birth Parent Property: has
+place of birth)
+Domain: Person
+Range: PhysicalLocation
+verifiesAddress (veri- Definition: verifies a person's address as recorded in an identity docu- Parent Property: hasAddress
+fies address) ment
+Domain: Person
+Range: PhysicalAddress
+hasFamilyName (has Definition: the patronymic or family name of a person Parent Property: hasPersonName
+family name)
+Property Axiom: ≡ hasLastName
+Property Axiom: ≡ hasSurname
+Domain: Person
+Range: text
+hasFirstName (has first Definition: the given name or first name of a person, that is the name Parent Property: hasPersonName
+name) chosen for them at birth or changed by them subsequently from the
+Property Axiom: ≡ has-
+name given at birth
+GivenName
+Domain: Person
+Range: text
+hasFullLegalName Definition: the legally complete name of a person, as used in formal Parent Property: hasPersonName
+(has full legal name) dealings of a legal or contractual nature
+Domain: Person
+Range: text
+hasGender (has gender) Definition: links a particular gender value with a person Type: FunctionalProperty
+Domain: Person
+Range: text
+hasGivenName (has Definition: the given name or first name of a person, that is the name Parent Property: hasPersonName
+given name) chosen for them at birth or changed by them subsequently from the
+Domain: Person
+name given at birth
+Range: text
+hasLastName (has last Definition: the patronymic or family name of a person Parent Property: hasPersonName
+name)
+Property Axiom: ≡ hasSurname
+Domain: Person
+Range: text
+hasMaidenName (has Definition: the patronymic or family name which a person was born Parent Property: hasPersonName
+maiden name) with and which predates any changes of name due to marriage
+Domain: Person
+Range: text
+hasMiddleNameOrIni- Parent Property: hasPersonName
+tial (has middle name or
+Financial Industry Business Ontology: Foundations (FND), v1.2 103
+
+===== [原文第 112 页] =====
+
+initial) Domain: Person
+Range: text
+hasPersonName (has Definition: links any sort of name to an individual person Parent Property: hasName
+person name)
+Domain: Person
+Range: text
+hasSurname (has sur- Definition: the patronymic or family name of a person Parent Property: hasPersonName
+name)
+Domain: Person
+Range: text
+verifiesDateOfBirth Definition: verifies the person's date of birth Domain: IdentityDocument
+(verifies date of birth)
+Range: string
+verifiesPlaceOfBirth Definition: verifies the person's place of birth Domain: IdentityDocument
+(verifies place of birth)
+Range: string
+104 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 113 页] =====
+
+10.7 Module: Places
+Table 10.38 - Places Module Metadata
+Metadata Term Value
+sm:moduleName Places
+sm:moduleAbbreviation FIBO-FND-PLC
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies defining
+concepts to do with real or virtual places and
+the addresses to such places. Note that most
+of these terms are proxies for terms which
+exist or which are expected to be published in
+the future in formal ontologies for those
+concepts (e.g. geophysical, geopolitical, as
+well as the address components in physical
+standards like VCard).
+10.7.1 Ontology: Locations
+This ontology provides a placeholder for use in mapping geographic location-oriented concepts to the
+appropriate standards.
+Financial Industry Business Ontology: Foundations (FND), v1.2 105
+
+===== [原文第 114 页] =====
+
+Figure 10.36 - Locations Concepts
+Table 10.39 - Locations Ontology Metadata
+Metadata Term Value
+sm:filename Locations Ontology
+sm:fileAbbreviation fibo-fnd-plc-loc
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/Places/Locations/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+Table 10.40 - Locations Details
+Classes
+Name Annotations Class Expressions
+RealEstate Definition: Land plus anything permanently fixed to it, including build- Parent Class: PhysicalLocation
+(real estate) ings, sheds and other items attached to the structure.
+Explanatory Note: Although media often refers to the "real estate mar-
+106 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 115 页] =====
+
+Name Annotations Class Expressions
+ket" from the perspective of residential living, real estate can be
+grouped into three broad categories based on its use, namely residen-
+tial, commercial and industrial. Examples of real estate include unde-
+veloped land, houses, condominiums, townhomes, office buildings,
+retail store buildings and factories.
+Definition Origin: http://www.investopedia.com/terms/r/realestate.asp
+PhysicalLocation Definition: A location in physical space Parent Class: Location
+(physical location)
+Location Definition: Anything that can be defined as the answer to a question of
+(location) the form, Where is...?
+Scope Note: This includes physical places such as towns, cities, physi-
+cal addresses, buildings etc. and also abstract places such as on-line
+trading venues or financial marketplaces.
+Properties
+Name Annotations Property Axioms
+isLocatedAt (is located Definition: a property linking something to a location or place, which Range: Location
+at) might be physical or virtual
+10.7.2 Ontology: Countries
+This ontology provides a very high level definition of country related concepts, essentially a placeholder for use
+in mapping countries and intra-country concepts to the appropriate regional standards or to some as yet
+undefined global address ontology, for use in other FIBO ontology elements. A minimal set of geopolitical and
+geophysical terms are included as required for financial risk management and other application use cases, and
+these are all to be considered as placeholders for suitable standard ontologies for these concepts as these become
+available. These terms may also be mapped to controlled vocabulary standards such as ISO 3166.
+Financial Industry Business Ontology: Foundations (FND), v1.2 107
+
+===== [原文第 116 页] =====
+
+Figure 10.37 - Countries Concepts
+Table 10.41 - Countries Ontology Metadata
+Metadata Term Value
+sm:filename Countries Ontology
+sm:fileAbbreviation fibo-fnd-plc-cty
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/Places/Countries/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+Table 10.42 - Countries Details
+Classes
+Name Annotations Class Expressions
+PopulatedPlace (popu- Definition: a community in which people live or have lived, without Parent Class: PhysicalLocation
+lated place) being specific as to size, population or importance
+GeopoliticalEntity Definition: any country, federal province, city or other administrative Parent Class: PhysicalLocation
+(geopolitical entity) unit which is both geographical and political in its identity
+108 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 117 页] =====
+
+Name Annotations Class Expressions
+FederalState (federal Definition: a self-governing geopolitical unit which forms part of a Parent Class: GeopoliticalEnti-
+state) wider geopolitical unit that is recognized as a country ty
+Explanatory Note: This type of entity, variously referred to as a state,
+province or canton, has a level of self government including its own
+legal system and court jurisdiction, but cedes a level of autonomy to the
+federation of which it forms a part.
+FederalCapitalArea Definition: The capital administrative region of a country which is a Parent Class: GeopoliticalEnti-
+(federal capital adminis- federation, if the physical area of this region does not form a part of any ty
+trative area) of the states or pronvinces which make up the federal country.
+Country (country) Definition: A self-governing geopolitical unit that is recognized as a Parent Class: GeopoliticalEnti-
+country by the United Nations ty
+BusinessCenter (busi- Definition: a municipality where business is conducted, especially one Parent Class: Municipality
+ness center) that is considered a financial center
+Adapted from: FpML Business Center and related codes, see
+http://www.fpml.org/coding-scheme/business-center-7-14.xml
+Municipality (munici- Definition: an urban administrative division having corporate status and Parent Class: GeopoliticalEnti-
+pality) usually powers of self-government or jurisdiction ty
+Explanatory Note: A municipality is a general-purpose administrative
+subdivision, as opposed to a special-purpose district.
+Adapted from: http://en.wikipedia.org/wiki/Municipality
+10.7.3 Ontology: Addresses
+This ontology provides a very high level definition of address, essentially a placeholder for use in mapping
+addresses to the appropriate regional standards or to some as yet undefined global address ontology, for use in
+other FIBO ontology elements. A minimal set of address related terms are included as required for financial risk
+management and other application use cases, and these are all to be considered as placeholders for suitable
+global address standards as these become available.
+Financial Industry Business Ontology: Foundations (FND), v1.2 109
+
+===== [原文第 118 页] =====
+
+Figure 10.38 - Addresses Concepts
+Table 10.43 - Addresses Ontology Metadata
+Metadata Term Value
+sm:filename Addresses Ontology
+sm:fileAbbreviation fibo-fnd-plc-adr
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+Table 10.44 - Addresses Details
+Classes
+Name Annotations Class Expressions
+Address (address) Definition: an index to a location to which communications may be Parent Class: Index
+delivered
+Property Restriction: = 1 ap-
+110 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 119 页] =====
+
+pliesTo.Location (fibo-fnd-plc-
+adr-04)
+Property Restriction: = 1
+hasDefini-
+tion.AddressingScheme (fibo-
+fnd-plc-adr-03)
+AddressingScheme Definition: a system for allocating addresses to objects Parent Class: IndexingScheme
+(addressing scheme)
+Property Restriction: ∀ de-
+fines.Address (fibo-fnd-plc-adr-
+01)
+PostCodeArea (post Definition: a physical area uniquely identified by some postal code Parent Class: PhysicalLocation
+code area)
+PostalAddress (postal Definition: a physical address where postal communications can be Parent Class: PhysicalAddress
+address) addressed, for any kind of organization or person
+PhysicalAddress (phys- Definition: a physical address where communications can be addressed, Parent Class: Address
+ical address) papers served or representatives located for any kind of organization or
+Property Restriction: = 1 ap-
+person
+pliesTo.PhysicalLocation (fibo-
+Scope note: An address is a collection of information, presented in a fnd-plc-adr-02)
+mostly fixed format, used for describing the location of a building,
+apartment, or other structure or a plot of land, generally using political
+boundaries and street names as references, along with other identifiers
+such as house or apartment numbers. Some addresses also contain
+special codes to aid routing of mail and packages, such as a ZIP code or
+post code. (Wikipedia)
+VirtualAddress (virtual Definition: an address identifying a virtual, i.e. non-physical location Parent Class: Address
+address)
+Class Axiom: ¬ PhysicalAd-
+dress
+Properties
+Name Annotations Property Axioms
+hasAddress (has ad- Definition: has a means by which the entity may be located or contact- Parent Property: has
+dress) ed or may receive correspondence
+Range: Address
+10.7.4 Ontology: Facilities
+This ontology provides scaffolding for use in describing concepts related to facilities, both virtual and physical,
+including physical sites that provide various facilities.
+Financial Industry Business Ontology: Foundations (FND), v1.2 111
+
+===== [原文第 120 页] =====
+
+Figure 10.39 - Site Types
+Figure 10.40 - Site Definition
+112 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 121 页] =====
+
+Figure 10.41 - Facilities Concepts
+Table 10.45 - Facilities Ontology Metadata
+Metadata Term Value
+sm:filename Facilities
+sm:fileAbbreviation fibo-fnd-plc-fac
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Places/Facilities/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/Places/Facilities/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+Financial Industry Business Ontology: Foundations (FND), v1.2 113
+
+===== [原文第 122 页] =====
+
+Table 10.46 - Facilities Concepts
+Classes
+Name Annotations Class Expressions
+Facility (facility) Definition: something that is built, contrived, established, or installed to Parent Class: ThingInRole
+serve a particular purpose, or make some course of action or operation
+easier, or provide some capability or service Property Restriction: ∃ pro-
+vides.Capability
+Explanatory Note: A facility may be concrete (as in a manufacturing (fibo-fnd-plc-fac-02)
+facility) or abstract. Concrete facilities may be permanent, semi-
+permanent, or temporary structures, providing one or more capabilities Property Restriction: ∀ isSitu-
+at a given site. A single site may include multiple facilities and a given atedAt.Site
+facility may span multiple sites. (fibo-fnd-plc-fac-03)
+Venue (venue) Definition: A place where something happens, described in the context Parent Class: Site
+of the event or activity that occurs there
+Property Restriction: ≥ 1
+hasContext.
+(fibo-fnd-plc-fac-04)
+Capability (capability) Definition: A capability represents the ability to perform a particular Property Restriction: ∃ in-
+type of work and may involve people with particular skills and volves.Facility
+knowledge, intellectual property, defined practices, operating facilities, (fibo-fnd-plc-fac-08)
+tools and equipment.
+PhysicalSite (physical Definition: A physical site is a an actual location that situates some- Parent Class: Site
+site) thing, typically a structure or building, archeological dig, landing loca-
+tion for an aircraft or spacecraft, etc. From biology, this could also be Property Restriction: = 1 isLo-
+the site of a wound, and active site, and so forth. A physical site has catedAt.PhysicalLocation
+certain characteristics that contribute to the context it provides, includ- (fibo-fnd-plc-fac-01)
+ing area, shape, accessibility, and in the case of a geographic site, land-
+forms, soil and ground conditions, climate, and so forth. Property Restriction: = 1
+hasIdentity.Address
+(fibo-fnd-plc-fac-07)
+Site (site) Definition: A site is a place, setting, or context in which something is Parent Class: ThingInRole
+situated.
+Property Restriction: ∃
+isPlayedBy.(∀ situates)
+(fibo-fnd-plc-fac-05, fibo-fnd-
+plc-fac-09)
+Property Restriction: =1 isLo-
+catedAt.Location
+fibo-fnd-plc-fac-06)
+Properties
+Name Annotations Property Axioms
+hasLatitude (has lati- Definition: Latitude values indicate the angular distance between the Range: string
+tude) Equator and points north or south of it on the surface of the Earth.
+hasLongitude (has lon- Definition: Lines of longitude, called meridians, run perpendicular to Range: string
+gitude) lines of latitude, and all pass through both poles. Longitude values
+indicate the angular distance between the Prime Meridian and points
+east or west of it on the surface of the Earth.
+isSituatedAt (is situated Definition: indicates that something has been positioned, located or Inverse: situates
+at) placed at some site, or in some setting, situation, or context
+situates (situates) Definition: indicates the place, setting, or context in which something is Inverse: isSituatedAt
+situated
+114 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 123 页] =====
+
+10.7.5 Ontology: VirtualPlaces
+This ontology provides scaffolding for use in describing virtual location-oriented concepts.
+Figure 10.42 - Virtual Places
+Table 10.47 - VirtualPlaces Ontology Metadata
+Metadata Term Value
+sm:filename VirtualPlaces
+sm:fileAbbreviation fibo-fnd-plc-vrt
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Places/VirtualPlaces/
+http://www.omg.org/spec/EDMC-
+owl:versionIRI
+FIBO/FND/20141101/Places/VirtualPlaces/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+Financial Industry Business Ontology: Foundations (FND), v1.2 115
+
+===== [原文第 124 页] =====
+
+Table 10.48 - Virtual Places Concepts
+Classes
+Name Annotations Class Expressions
+NotionalPlace (notion- Definition: A place described in terms of some abstract description or Parent Class: Location
+al place) as a list of commonly understood concepts such as domestic, Eurozone
+etc.
+VirtualLocation (vir- Definition: A place which has no physical location. Parent Class: Location
+tual location)
+NetworkLocation Definition: A network address is location in a telecommunications net- Parent Class: VirtualLocation
+(network location) work that may be identified by a network address (an identifier for a
+node or interface) Property Restriction: = 1 isIden-
+tifiedBy.Address
+(fibo-fnd-plc-vrt-01)
+Properties
+Name Annotations Property Axioms
+hasURL (has url) Range: URI
+116 Financial Industry Business Ontology: Foundations (FND), v1.2

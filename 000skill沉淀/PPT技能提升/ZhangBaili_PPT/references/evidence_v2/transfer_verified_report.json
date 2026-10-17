@@ -1,0 +1,769 @@
+{
+  "created": "2026-10-17T16:34:18.045445",
+  "source": "E:\\百丽经验\\百丽风格PPT\\PPT模板\\2026年PPT基础模版.pptx",
+  "source_hash": "045fbf4a40f4ae27bfc36ebd03527ec9721d10f3a4136a3ee03f2cdebfa1d764",
+  "engine": "D:\\WPS\\WPS Office\\12.1.0.29161\\office6",
+  "example_status": "HYPOTHETICAL_NOT_USER_ACCEPTED",
+  "native_master_method": "byte-copy base and retain original slide5/customLayout6",
+  "nodes": [
+    {
+      "key": "claim",
+      "id": 3,
+      "label": "退货数据标准：业务与系统对齐，确认后再发布",
+      "role": "annotation"
+    },
+    {
+      "key": "context",
+      "id": 4,
+      "label": "迁移试验 · 虚构业务示例，非百丽现行流程；阶段条为导航，不表示职责泳道",
+      "role": "annotation"
+    },
+    {
+      "key": "stage1",
+      "id": 6,
+      "label": "1  双源梳理",
+      "role": "navigation"
+    },
+    {
+      "key": "stage2",
+      "id": 7,
+      "label": "2  差异对齐",
+      "role": "navigation"
+    },
+    {
+      "key": "stage3",
+      "id": 8,
+      "label": "3  标准确认",
+      "role": "navigation"
+    },
+    {
+      "key": "stage4",
+      "id": 9,
+      "label": "4  发布与变更",
+      "role": "navigation"
+    },
+    {
+      "key": "input_zone",
+      "id": 10,
+      "label": "",
+      "role": "container"
+    },
+    {
+      "key": "input_label",
+      "id": 11,
+      "label": "输入｜保留两种视角",
+      "role": "annotation"
+    },
+    {
+      "key": "business",
+      "id": 12,
+      "label": "业务口径\r退货条件 · 原因分类",
+      "role": "input"
+    },
+    {
+      "key": "system",
+      "id": 13,
+      "label": "系统记录\r订单状态 · 入库记录",
+      "role": "input"
+    },
+    {
+      "key": "anchor",
+      "id": 14,
+      "label": "同一退货单\r作为匹配锚点",
+      "role": "annotation"
+    },
+    {
+      "key": "align",
+      "id": 15,
+      "label": "对齐退货对象\r与关键字段",
+      "role": "action"
+    },
+    {
+      "key": "decision",
+      "id": 16,
+      "label": "一致？",
+      "role": "decision"
+    },
+    {
+      "key": "confirm",
+      "id": 17,
+      "label": "确认标准清单",
+      "role": "action"
+    },
+    {
+      "key": "publish",
+      "id": 18,
+      "label": "发布可用目录",
+      "role": "action"
+    },
+    {
+      "key": "input_business",
+      "id": 19,
+      "role": "relation",
+      "from": "business",
+      "to": "align",
+      "bound": true
+    },
+    {
+      "key": "input_system",
+      "id": 20,
+      "role": "relation",
+      "from": "system",
+      "to": "align",
+      "bound": true
+    },
+    {
+      "key": "to_decision",
+      "id": 21,
+      "role": "relation",
+      "from": "align",
+      "to": "decision",
+      "bound": true
+    },
+    {
+      "key": "yes_confirm",
+      "id": 22,
+      "role": "relation",
+      "from": "decision",
+      "to": "confirm",
+      "bound": true
+    },
+    {
+      "key": "confirm_publish",
+      "id": 23,
+      "role": "relation",
+      "from": "confirm",
+      "to": "publish",
+      "bound": true
+    },
+    {
+      "key": "yes",
+      "id": 24,
+      "label": "是",
+      "role": "annotation"
+    },
+    {
+      "key": "rework",
+      "ids": [
+        25,
+        26,
+        27
+      ],
+      "role": "relation",
+      "bound": false,
+      "points": [
+        [
+          656.5,
+          276
+        ],
+        [
+          656.5,
+          252
+        ],
+        [
+          445,
+          252
+        ],
+        [
+          445,
+          274
+        ]
+      ],
+      "evidence": "explicit geometry; requires visual tracking"
+    },
+    {
+      "key": "rework_text",
+      "id": 28,
+      "label": "否：补充规则与映射",
+      "role": "annotation"
+    },
+    {
+      "key": "change_feedback",
+      "ids": [
+        29,
+        30,
+        31
+      ],
+      "role": "relation",
+      "bound": false,
+      "points": [
+        [
+          835,
+          421
+        ],
+        [
+          835,
+          434
+        ],
+        [
+          445,
+          434
+        ],
+        [
+          445,
+          346
+        ]
+      ],
+      "evidence": "explicit geometry; requires visual tracking"
+    },
+    {
+      "key": "feedback_text",
+      "id": 32,
+      "label": "变更：返回差异对齐",
+      "role": "annotation"
+    },
+    {
+      "key": "result_band",
+      "id": 33,
+      "label": "交付物  /  对象定义 · 字段映射 · 责任人 · 版本号",
+      "role": "deliverable"
+    }
+  ],
+  "layout": {
+    "name": "蓝白绿-新",
+    "index": 6,
+    "master": "视点",
+    "follow_master": -1,
+    "display_master_shapes": -1
+  },
+  "shape_count": 30,
+  "bound_connectors": [
+    {
+      "id": 19,
+      "begin": -1,
+      "end": -1,
+      "begin_id": 12,
+      "end_id": 15
+    },
+    {
+      "id": 20,
+      "begin": -1,
+      "end": -1,
+      "begin_id": 13,
+      "end_id": 15
+    },
+    {
+      "id": 21,
+      "begin": -1,
+      "end": -1,
+      "begin_id": 15,
+      "end_id": 16
+    },
+    {
+      "id": 22,
+      "begin": -1,
+      "end": -1,
+      "begin_id": 16,
+      "end_id": 17
+    },
+    {
+      "id": 23,
+      "begin": -1,
+      "end": -1,
+      "begin_id": 17,
+      "end_id": 18
+    },
+    {
+      "id": 25,
+      "begin": 0,
+      "end": 0,
+      "begin_id": null,
+      "end_id": null
+    },
+    {
+      "id": 26,
+      "begin": 0,
+      "end": 0,
+      "begin_id": null,
+      "end_id": null
+    },
+    {
+      "id": 27,
+      "begin": 0,
+      "end": 0,
+      "begin_id": null,
+      "end_id": null
+    },
+    {
+      "id": 29,
+      "begin": 0,
+      "end": 0,
+      "begin_id": null,
+      "end_id": null
+    },
+    {
+      "id": 30,
+      "begin": 0,
+      "end": 0,
+      "begin_id": null,
+      "end_id": null
+    },
+    {
+      "id": 31,
+      "begin": 0,
+      "end": 0,
+      "begin_id": null,
+      "end_id": null
+    }
+  ],
+  "text_bounds": [
+    {
+      "id": 3,
+      "name": "claim",
+      "text": "退货数据标准：业务与系统对齐，确认后再发布",
+      "shape": [
+        34.0,
+        22.0,
+        890.0,
+        39.0
+      ],
+      "text_bound": [
+        34.0,
+        25.450000762939453,
+        525.0,
+        30.0
+      ],
+      "overflow": false
+    },
+    {
+      "id": 4,
+      "name": "context",
+      "text": "迁移试验 · 虚构业务示例，非百丽现行流程；阶段条为导航，不表示职责泳道",
+      "shape": [
+        36.0,
+        65.0,
+        880.0,
+        27.0
+      ],
+      "text_bound": [
+        36.0,
+        70.1500015258789,
+        439.8500061035156,
+        15.600000381469727
+      ],
+      "overflow": false
+    },
+    {
+      "id": 6,
+      "name": "stage1",
+      "text": "1  双源梳理",
+      "shape": [
+        38.0,
+        104.0,
+        219.0,
+        33.0
+      ],
+      "text_bound": [
+        101.69999694824219,
+        110.19999694824219,
+        83.3499984741211,
+        19.200000762939453
+      ],
+      "overflow": false
+    },
+    {
+      "id": 7,
+      "name": "stage2",
+      "text": "2  差异对齐",
+      "shape": [
+        254.0,
+        104.0,
+        223.0,
+        33.0
+      ],
+      "text_bound": [
+        323.79998779296875,
+        110.19999694824219,
+        83.3499984741211,
+        19.200000762939453
+      ],
+      "overflow": false
+    },
+    {
+      "id": 8,
+      "name": "stage3",
+      "text": "3  标准确认",
+      "shape": [
+        474.0,
+        104.0,
+        223.0,
+        33.0
+      ],
+      "text_bound": [
+        543.7999877929688,
+        110.19999694824219,
+        83.3499984741211,
+        19.200000762939453
+      ],
+      "overflow": false
+    },
+    {
+      "id": 9,
+      "name": "stage4",
+      "text": "4  发布与变更",
+      "shape": [
+        694.0,
+        104.0,
+        227.0,
+        33.0
+      ],
+      "text_bound": [
+        757.7999877929688,
+        110.19999694824219,
+        99.3499984741211,
+        19.200000762939453
+      ],
+      "overflow": false
+    },
+    {
+      "id": 11,
+      "name": "input_label",
+      "text": "输入｜保留两种视角",
+      "shape": [
+        57.0,
+        185.0,
+        216.0,
+        25.0
+      ],
+      "text_bound": [
+        57.0,
+        186.5500030517578,
+        153.0,
+        20.399999618530273
+      ],
+      "overflow": false
+    },
+    {
+      "id": 12,
+      "name": "business",
+      "text": "业务口径\r退货条件 · 原因分类",
+      "shape": [
+        57.0,
+        223.0,
+        215.0,
+        65.0
+      ],
+      "text_bound": [
+        93.82299041748047,
+        235.62298583984375,
+        141.35000610351562,
+        38.400001525878906
+      ],
+      "overflow": false
+    },
+    {
+      "id": 13,
+      "name": "system",
+      "text": "系统记录\r订单状态 · 入库记录",
+      "shape": [
+        57.0,
+        334.0,
+        215.0,
+        65.0
+      ],
+      "text_bound": [
+        93.82299041748047,
+        346.62298583984375,
+        141.35000610351562,
+        38.400001525878906
+      ],
+      "overflow": false
+    },
+    {
+      "id": 14,
+      "name": "anchor",
+      "text": "同一退货单\r作为匹配锚点",
+      "shape": [
+        333.0,
+        183.0,
+        222.0,
+        40.0
+      ],
+      "text_bound": [
+        399.0,
+        184.35000610351562,
+        90.0,
+        36.0
+      ],
+      "overflow": false
+    },
+    {
+      "id": 15,
+      "name": "align",
+      "text": "对齐退货对象\r与关键字段",
+      "shape": [
+        335.0,
+        274.0,
+        220.0,
+        72.0
+      ],
+      "text_bound": [
+        387.9647216796875,
+        286.3647155761719,
+        114.0,
+        45.599998474121094
+      ],
+      "overflow": false
+    },
+    {
+      "id": 16,
+      "name": "decision",
+      "text": "一致？",
+      "shape": [
+        609.0,
+        276.0,
+        95.0,
+        70.0
+      ],
+      "text_bound": [
+        634.0,
+        301.3500061035156,
+        45.0,
+        18.0
+      ],
+      "overflow": false
+    },
+    {
+      "id": 17,
+      "name": "confirm",
+      "text": "确认标准清单",
+      "shape": [
+        750.0,
+        278.0,
+        170.0,
+        66.0
+      ],
+      "text_bound": [
+        780.9718017578125,
+        299.42181396484375,
+        108.0,
+        21.600000381469727
+      ],
+      "overflow": false
+    },
+    {
+      "id": 18,
+      "name": "publish",
+      "text": "发布可用目录",
+      "shape": [
+        750.0,
+        374.0,
+        170.0,
+        47.0
+      ],
+      "text_bound": [
+        780.9943237304688,
+        385.9443359375,
+        108.0,
+        21.600000381469727
+      ],
+      "overflow": false
+    },
+    {
+      "id": 24,
+      "name": "yes",
+      "text": "是",
+      "shape": [
+        711.0,
+        276.0,
+        28.0,
+        23.0
+      ],
+      "text_bound": [
+        711.0,
+        278.5,
+        14.0,
+        16.799999237060547
+      ],
+      "overflow": false
+    },
+    {
+      "id": 28,
+      "name": "rework_text",
+      "text": "否：补充规则与映射",
+      "shape": [
+        510.0,
+        226.0,
+        215.0,
+        22.0
+      ],
+      "text_bound": [
+        510.0,
+        228.0,
+        126.0,
+        16.799999237060547
+      ],
+      "overflow": false
+    },
+    {
+      "id": 32,
+      "name": "feedback_text",
+      "text": "变更：返回差异对齐",
+      "shape": [
+        508.0,
+        407.0,
+        210.0,
+        24.0
+      ],
+      "text_bound": [
+        508.0,
+        410.0,
+        126.0,
+        16.799999237060547
+      ],
+      "overflow": false
+    },
+    {
+      "id": 33,
+      "name": "result_band",
+      "text": "交付物  /  对象定义 · 字段映射 · 责任人 · 版本号",
+      "shape": [
+        39.0,
+        453.0,
+        881.0,
+        38.0
+      ],
+      "text_bound": [
+        294.54998779296875,
+        461.04998779296875,
+        369.8999938964844,
+        20.399999618530273
+      ],
+      "overflow": false
+    }
+  ],
+  "source_unchanged": true,
+  "output_hash": "4cda548a5f6bcd135f272078e88830208618eadabf5b3672d6ce1e5fb75fd23a",
+  "checks": {
+    "native_text_bounds": "PASS",
+    "human_reading": "UNKNOWN",
+    "user_acceptance": "UNKNOWN"
+  },
+  "package_master_comparison": [
+    {
+      "part": "layout",
+      "source": "ppt/slideLayouts/slideLayout6.xml",
+      "output": "ppt/slideLayouts/slideLayout6.xml",
+      "byte_identical": true,
+      "source_sha256": "a02891ac5be9d7eaea561e4c9c24d906ffde9e4e55e6a737847b4a850c41b07e",
+      "output_sha256": "a02891ac5be9d7eaea561e4c9c24d906ffde9e4e55e6a737847b4a850c41b07e"
+    },
+    {
+      "part": "master",
+      "source": "ppt/slideMasters/slideMaster1.xml",
+      "output": "ppt/slideMasters/slideMaster1.xml",
+      "byte_identical": false,
+      "source_sha256": "5a574b61345f65262b1f5ff10fe0973768693966c4f111205bf42e27f798f799",
+      "output_sha256": "3ad0129cf6e7f07a54703a7e9889f6eb856fb77b4aac0bcba43600f498688c99"
+    },
+    {
+      "part": "theme",
+      "source": "ppt/theme/theme1.xml",
+      "output": "ppt/theme/theme1.xml",
+      "byte_identical": true,
+      "source_sha256": "35f0294e46b549dbef6499f71e3717d36f9bb205f3d5c1e67aaa54b18950b410",
+      "output_sha256": "35f0294e46b549dbef6499f71e3717d36f9bb205f3d5c1e67aaa54b18950b410"
+    }
+  ],
+  "native_editable": {
+    "text_nodes": 40,
+    "slide_pictures": 0,
+    "shapes": 30,
+    "note": "品牌背景可含母版图片，主体未栅格化"
+  },
+  "master_xml_differences": [
+    {
+      "path": "/p:sldMaster/p:cSld/p:spTree/p:sp/p:txBody/a:lstStyle/a:lvl1pPr/a:defRPr/a:latin",
+      "changed_attributes": {
+        "panose": {
+          "before": "020B0502040204020203",
+          "after": "020B0503020204020204"
+        }
+      },
+      "tag_or_text_changed": false
+    },
+    {
+      "path": "/p:sldMaster/p:cSld/p:spTree/p:sp/p:txBody/a:lstStyle/a:lvl1pPr/a:defRPr/a:ea",
+      "changed_attributes": {
+        "panose": {
+          "before": "020B0502040204020203",
+          "after": "020B0503020204020204"
+        }
+      },
+      "tag_or_text_changed": false
+    },
+    {
+      "path": "/p:sldMaster/p:cSld/p:spTree/p:sp/p:txBody/a:lstStyle/a:lvl1pPr/a:defRPr/a:cs",
+      "changed_attributes": {
+        "panose": {
+          "before": "020B0502040204020203",
+          "after": "020B0503020204020204"
+        }
+      },
+      "tag_or_text_changed": false
+    },
+    {
+      "path": "/p:sldMaster/p:txStyles/p:titleStyle/a:lvl1pPr/a:defRPr/a:latin",
+      "changed_attributes": {
+        "panose": {
+          "before": "020B0502040204020203",
+          "after": "020B0503020204020204"
+        }
+      },
+      "tag_or_text_changed": false
+    },
+    {
+      "path": "/p:sldMaster/p:txStyles/p:titleStyle/a:lvl1pPr/a:defRPr/a:ea",
+      "changed_attributes": {
+        "panose": {
+          "before": "020B0502040204020203",
+          "after": "020B0503020204020204"
+        }
+      },
+      "tag_or_text_changed": false
+    },
+    {
+      "path": "/p:sldMaster/p:txStyles/p:titleStyle/a:lvl1pPr/a:defRPr/a:cs",
+      "changed_attributes": {
+        "panose": {
+          "before": "020B0502040204020203",
+          "after": "020B0503020204020204"
+        }
+      },
+      "tag_or_text_changed": false
+    },
+    {
+      "path": "/p:sldMaster/p:txStyles/p:titleStyle/a:lvl1pPr/a:defRPr/a:sym",
+      "changed_attributes": {
+        "panose": {
+          "before": "020B0502040204020203",
+          "after": "020B0503020204020204"
+        }
+      },
+      "tag_or_text_changed": false
+    }
+  ],
+  "master_xml_difference_interpretation": "7个字体Panose分类元数据被WPS保存规范化；版式与主题字节相同。此结论来自逐节点属性比较，不把母版字节不等视作完全相同。",
+  "master_changes_only_panose": true,
+  "template_media_preserved": {
+    "source_assets": 21,
+    "byte_identical_by_path": 15
+  },
+  "visual_review": {
+    "status": "REVIEWED_WITH_LIMITS",
+    "reviewed": [
+      "full-color",
+      "grayscale",
+      "480x270-thumbnail"
+    ],
+    "fixes": [
+      "将一致？保持单行",
+      "移开匹配锚点与返工说明",
+      "删除覆盖母版页脚的说明",
+      "确认节点与判定横向对齐"
+    ],
+    "human_reading": "UNKNOWN",
+    "user_acceptance": "UNKNOWN",
+    "scope": "主线程静态阅图，不等于人类首次阅读实验"
+  }
+}

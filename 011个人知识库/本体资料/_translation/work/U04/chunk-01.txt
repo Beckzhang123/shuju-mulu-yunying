@@ -1,0 +1,2840 @@
+
+===== [原文第 1 页] =====
+
+ONTOLOGICAL
+FOUNDATIONS
+FOR STRUCTURAL
+CONCEPTUAL
+MODELS
+ONTOLOGICAL
+FOUNDATIONS
+FOR
+STRUCTURAL
+CONCEPTUAL
+MODELS
+GIANCARLO
+GUIZZARDI
+Telematica Instituut,
+On top of technology.
+This publication is a collaborative
+result of the Telematica Instituut
+and the Centre for Telematics and
+Information Technology. It is published
+as a part of the Telematica Instituut
+Fundamental Research Series.
+Part of the research presented in this
+thesis was done in the context of the
+A-MUSE (Architectural Modeling Utility
+for Service Enabling) project. A-MUSE
+is a Freeband project which aims at
+developing an advanced methodology,
+comprising architectures, methods,
+techniques and tools, to facilitate
+the development and provisioning of
+services.
+Telematica Instituut (www.telin.nl)
+is a unique partnership between the
+business community, research centres
+and government, to perform research
+in the field of telematics for the public
+and private sectors. The emphasis is
+on rapidly translating fundamental
+knowledge into market-oriented
+applications. The institute’s objective is
+to strengthen the competitiveness and
+innovative strength of Dutch business,
+as well as improving the quality of our
+society through the proper application
+of telematics. To achieve this, the
+institute brings together leading
+researchers from various institutions
+and disciplines. The Dutch government
+supports Telematica Instituut under
+its `leading technological institutes’
+scheme. Participation in the Telematica
+Instituut Consortium is open to other
+companies and research centres.
+The Centre for Telematics and
+Information Technology (www.ctit.
+utwente.nl) is one of the key research
+institutes of the University of Twente
+(UT), Enschede, The Netherlands. It conducts research on the design
+of complex ICT systems and their
+application in a variety of domains.
+Over 300 researchers actively
+participate in the CTIT programme. In
+addition, CTIT closely co-operates with
+many public and private organizations,
+including industrial companies.
+GIANCARLO GUIZZARDI
+GNIGIDONTIU
+ed
+nav
+nenowjib
+teh
+roov
+tiu
+u
+ki gidon
+jibreiH
+tfirhcsfeorp
+njim
+nav
+gnigidedrev
+erabnepo
+SNOITADNUOF
+LACIGOLOTNO
+LARUTCURTS
+ROF
+SLEDOM
+LAUTPECNOC
+nav
+II
+laazegelloc
+ni
+ruu
+54.61
+mo
+rebotko
+72
+gadrednod
+po
+.etnewT
+tietisrevinU
+ed
+nav
+legeipS
+wuobeg
+ruu
+03.61
+mo
+ki
+laz
+gnigidedrev
+ed
+naa
+dnaagfarooV
+.tfirhcsfeorp
+teh
+nav
+duohni
+ed
+po
+neveg
+gnithcileot
+nee
+.eitpecer
+ed
+po
+moklew
+etrah
+nav
+u
+tneb
+poolfa
+aN
+IDRAZZIUG
+OLRACNAIG
+53
+grubsiuhknirB
+edehcsnE
+JM
+1157
+ln.etnewtu.sc@drazziug
+:liam-E
+57238784-60
+:noofeleT
+Ontological Foundations For
+Structural Conceptual Models
+Giancarlo Guizzardi
+The main objective of this thesis is to contribute
+to the theory of Conceptual Modeling by
+proposing ontological foundations for structural
+conceptual models.
+Conceptual Modeling is a discipline of great
+importance to several areas in Computer Science.
+Its main objective is concerned with identifying,
+analyzing and describing the essential concepts
+and constraints of a universe of discourse, with
+About the author the help of a (diagrammatic) modeling language
+Giancarlo Guizzardi has a master’s that is based on a set of basic modeling concepts
+degree (MSc) in Computer Science (forming a metamodel).
+In this thesis, we show how conceptual modeling
+from the Federal University of Espírito
+languages can be evaluated and (re)designed
+Santo, Brazil.
+with the purpose of improving their ontological
+Since 1998, he has been
+adequacy. In simple terms, ontological adequacy
+investigating the application of Formal is a measure of how close the models produced
+Ontologies to computer science. From using a modeling language are to the situations
+2000 to 2005, he worked in the ASNA in the reality they are supposed to represent. The
+group at the University of Twente, The thesis starts by proposing a systematic evaluation
+method for comparing a metamodel of the Netherlands. In this period, he has
+concepts underlying a language to a reference participated in a number of research
+ontology of the corresponding domain in reality.
+projects, and has developed his PhD
+The focus of this thesis is on general conceptual
+research, which resulted in this book. modeling languages (as opposed to domain
+He has authored many international specific ones). Hence, the proposed reference
+publications, including conference, ontology is a foundational (or upper-level)
+journal and book chapter contributions. ontology. Moreover, since, it focuses on structural
+Among these, two of his conference modeling aspects (as opposed to dynamic ones),
+this foundational ontology is an ontology of
+publications were granted Best Paper
+objects, their properties and relations, their
+Awards. He has served as a program parts, the roles they play, and the types they
+committee member of several instantiate.
+international workshops and journals, The proposed ontology was developed by
+and has co-chaired the International adapting and extending a number of theories
+Workshop on Vocabularies, Ontologies coming, primarily, from formal ontology in
+and Rules for The Enterprise (VORTE philosophy, but also from cognitive science
+and linguistics. Once developed, every sub-
+2005), held at the 9th IEEE EDOC
+theory of the ontology is used in the creation
+conference.
+of methodological tools (e.g., modeling Since April 2005, he has been
+profiles, guidelines and design patterns). The working at the Laboratory for Applied expressiveness and relevance of these tools are
+Ontology (LOA) at the Institute for shown throughout the thesis to solve some
+Cognitive Sciences and Technology classical and recurrent conceptual modeling
+(ISTC) in Trento, Italy. problems.
+Finally, the thesis demonstrates the applicability
+and usefulness of both the method and the
+proposed ontology by analyzing and extending
+a fragment of the Unified Modeling Language
+(UML) which deals with the construction of
+structural conceptual models.
+3-18
+-67157-09
+NBSI
+
+===== [原文第 2 页] =====
+
+ONTOLOGICAL FOUNDATIONS FOR STRUCTURAL CONCEPTUAL MODELS
+
+===== [原文第 3 页] =====
+
+Telematica Instituut Fundamental Research Series
+001 G. Henri ter Hofte, Working apart together: Foundations for component groupware
+002 P. J.H. Hinssen, What difference does it make? The use of groupware in small groups
+003 D.D. Velthausz, Cost Effective Network Based Multimedia Information Retrievel
+004 L. van de Wijngaert, Matching Media: Information Need and New Media Choice
+005 R.H.J. Demkes, COMET: A Comprehensive Methodology for Supporting Telematics Investment
+Decisions
+006 O. Tettero, Intrinsic Information Security: Embedding Information Security in the Design Process
+of Telematics Systems
+007 M. Hettinga, Understanding Evolutionary Use of Groupware
+008 A. van Halteren, Towards and Adaptable QoS Aware Middleware for Distributed Objects
+009 M. Wegdam, Dynamic Reconfiguration and Load Distribution in Component Middleware
+010 I. Mulder, Understanding Designers, Designing for Understanding
+011 R. Slagter, Dynamic Groupware Services – Modular Design of Tailorable Groupware
+012 N.K. Diakov, Monitoring Distributed Object and Component Communication
+013 C.N. Chong, Experiments in Rights Control: Expression and Enforcment
+014 C. Hesselman, Distribution of Multimedia Streams to Mobile Internet Users
+
+===== [原文第 4 页] =====
+
+Ontological Foundations for
+Structural Conceptual Models
+Giancarlo Guizzardi
+Enschede, The Netherlands, 2005
+CTIT PhD Thesis Series, No. 05-74
+Telematica Instituut Fundamental Research Series, No. 015(TI/FRS/015)
+
+===== [原文第 5 页] =====
+
+Cover Design: Studio Oude Vrielink, Losser and Jos Hendrix, Groningen
+Book Design: Lidwien van de Wijngaert and Henri ter Hofte
+Printing: Universal Press, Veenendaal, The Netherlands
+Cover Painting: “In-formation” by Melissa Guizzardi, Trento, Italy, 2005.
+Samenstelling promotiecommissie:
+Voorzitter, secretaris: prof.dr.ir. A.J. Mouthaan (Universiteit Twente)
+Promotor: prof.dr.ir. C.A. Vissers (Universiteit Twente)
+Assistent Promotoren: dr. L. Ferreira Pires (Universiteit Twente)
+dr.ir. M.J. van Sinderen (Universiteit Twente)
+Leden: prof.dr. P.M.G. Apers (Universiteit Twente)
+prof.dr. H. Herre (University of Leipzig)
+prof.dr. G. Wagner (Brandenburg University of Technology at Cottbus)
+prof.dr. R.J. Wieringa (Universiteit Twente)
+dr. P.E. van der Vet (Universiteit Twente)
+CTIT PhD.-thesis series, No. 05-74
+ISSN 1381-3617; No. 05-74
+Centre for Telematics and Information Technology, University of Twente
+P.O. Box 217, 7500 AE Enschede, The Netherlands
+Telematics Instituut Fundamental Research Series, No. 015
+ISSN 1388-1795; No. 015
+ISBN 90-75176-81-3
+Telematics Instituut, P.O. Box 589, 7500AN Enschede, The Netherlands
+Copyright © 2005, G. Guizzardi, The Netherlands
+All rights reserved. Subject to exceptions provided for by law, no part of this publication may be reproduced, stored
+in a retrieval system, or transmitted, in any form or by any means, electronic, mechanical, photocopying,
+recording or otherwise, without the prior written permission of the copyright owner. No part of this publication
+may be adapted in whole or in part without the prior written permission of the author.
+
+===== [原文第 6 页] =====
+
+ONTOLOGICAL FOUNDATIONS FOR
+STRUCTURAL CONCEPTUAL MODELS
+PROEFSCHRIFT
+ter verkrijging van
+de graad van doctor aan de Universiteit Twente,
+op gezag van de rector magnificus,
+prof.dr. W.H.M. Zijm,
+volgens besluit van het College voor Promoties
+in het openbaar te verdedigen
+op donderdag 27 oktober 2005 om 16.45 uur
+door
+Giancarlo Guizzardi
+geboren op 22 april 1975
+te Vitória, Brazilië
+
+===== [原文第 7 页] =====
+
+Dit proefschrift is goedgekeurd door:
+prof.dr.ir. C.A. Vissers (promotor), dr.L. Ferreira Pires (assistent-promotor) en
+dr.ir. M. J. van Sinderen (assistent-promotor).
+
+===== [原文第 8 页] =====
+
+To Anizio Guizzardi and
+Rita de Cássia R. L. Guizzardi,
+For making the world so big
+and the earth so small
+To Renata S.S. Guizzardi,
+For being the heart of my reasoning
+and the reason of my heart
+
+===== [原文第 9 页] =====
+
+
+
+===== [原文第 10 页] =====
+
+As Coisas (Arnaldo Antunes, 1993)
+As coisas têm peso,
+massa, volume, tamanho,
+tempo, forma, cor,
+posição, textura, duração,
+densidade, cheiro, valor,
+consistência, profundidade,
+contorno, temperatura,
+função, aparência, preço,
+destino, idade, sentido.
+As coisas não têm paz.
+The Things (Arnaldo Antunes, 1993)
+The things have weight,
+mass, volume, size,
+time, shape, color,
+position, texture, duration,
+density, smell, value,
+consistency, depth,
+boundaries, temperature,
+function, appearance, price,
+fate, age, significance.
+The things have no peace.
+
+===== [原文第 11 页] =====
+
+
+
+===== [原文第 12 页] =====
+
+Preface
+“The idea came to me as one switches on a light, one day
+when by chance there fell into my hands an old dusty diagram,
+the work of some unknown predecessor of mine…
+Since a chemist does not think, indeed does not live without models,
+I idly went about representing them for myself,
+drawing on paper the long chains of silicon, oxygen,
+iron and magnesium, with the nickel caught between their links…
+and I did not feel much different from the remote
+hunter of Altamira who painted an antilope
+on the rock wall so that the next day’s hunt would be lucky.”
+Primo Levi, The Periodic Table, 1975
+A model is an abstraction of reality according to a certain conceptualization.
+Once represented as a concrete artifact, a model can support
+communication, learning and analysis about relevant aspects of the
+underlying domain. As in the passage above by the brilliant Italian writer
+Primo Levi, a represented model (a dusty diagram) created by an unknown
+predecessor is a medium to preserve and communicate a certain view of the
+world, and can serve as a vehicle for reasoning and problem solving, and for
+acquiring new knowledge (maybe having striking new ideas!) about this view
+of the world.
+As a concrete artifact, a represented model must be expressed in some
+“suitable” language. For instance, in the chemical domain evoked by Levi, a
+language that we would consider “suitable” would include features such as:
+comprise constructs that represent concepts such as atoms, molecules and
+their links; be clear and intuitive for chemists to use; not allow for the
+construction of diagrams that represent situations that are deemed
+impossible by the laws of chemistry, etc... In summary, we could say that
+
+===== [原文第 13 页] =====
+
+XII PREFACE
+such a language should be truthful to the domain in reality it is supposed to
+represent.
+In the work presented in this thesis, we systematically study some of
+the relations between a modeling language and a set of real-world
+phenomena in a given domain. Thus, one of the questions which are
+addressed here is: how can we assess the ontology adequacy of a given
+modeling language? In simple terms, ontological adequacy is a measure of
+how close the models produced using a modeling language are to the
+situations in reality they are supposed to represent.
+In this thesis, we show how modeling languages can be evaluated and
+(re)designed with the purpose of improving their ontological adequacy, by
+proposing a systematic evaluation method for comparing a metamodel of
+the concepts underlying a language to a reference ontology of the
+corresponding domain in reality.
+However, unlike Levi, the languages in which we have interest here are
+not the ones of chemistry, but the general conceptual modeling languages that
+are used in computer science to create domain models in areas such as
+artificial intelligence, software engineering, domain engineering, database
+design and integration, enterprise modeling, information systems
+engineering, among many others. Accordingly, the reference ontology which is
+needed is not one of a specific domain such as chemistry, but a formal (i.e.,
+domain independent) system of categories and their ties that can be used to
+construct models of specific domain in realities, i.e., a Foundational Ontology.
+Moreover, since conceptual modeling languages are intended to support
+human activities such as communication, domain learning and problem
+solving, this foundational ontology must be one that takes human cognition
+explicitly into account.
+The main objective of this work is, thus, to contribute to the theory of
+conceptual modeling by proposing a reference ontology that can be used to
+provide ontological foundations for general conceptual modeling concepts, and
+to analyze, (re) design and provide real-world semantics for general
+conceptual modeling languages. In particular, we focus here on structural
+conceptual models (also named domain models, information models, semantic
+data models). Consequently, the corresponding foundational ontology
+developed here is an ontology of endurants (objects), as opposed to perdurants
+(events, processes). More specifically, this ontology addresses issues such as:
+(i)the general notions of types and their instances; (ii)objects, their
+intrinsic properties and property-value spaces; (iii) the relation between
+identity and classification; (iii) distinctions among sorts of types (e.g., kinds,
+roles, phases, mixins) and their admissible relations; (iv)distinctions among
+sorts of relational properties; (v) Part-whole relations.
+This ontology has been developed by adapting and extending a number
+of theories coming from the areas of formal ontology in philosophy. The
+
+===== [原文第 14 页] =====
+
+PREFACE XIII
+chosen theories have been corroborated by thought experiments in
+philosophy and/or are supported by empirical evidence in cognitive
+psychology. Once developed, every sub-theory of the ontology is used in the
+creation of methodological tools (e.g., modeling profiles, guidelines and
+design patterns). The expressiveness and relevance of these tools are shown
+throughout the thesis to solve some classical recurrent problems found in
+the conceptual modeling and ontological engineering literature.
+The thesis demonstrates the applicability and usefulness of both the
+language evaluation and re-engineering method, and of the foundational
+ontology proposed by developing a case study. The target of this case study
+is the fragment of the Unified Modeling Language (UML) that deals with
+the construction of structural models. In this case study we (i) evaluate the
+ontological correctness of current conceptual representations produced
+using the language; (ii) provide guidelines for how the UML constructs
+should be used in conceptual modeling; (iii) justify extensions to the
+language in order to capture important ontological distinctions.
+As a result of this process, we manage to produce a conceptually
+cleaner, semantically unambiguous and ontologically well-founded version
+of the UML fragment that is mostly used for conceptual modeling, namely,
+the UML class diagrams.
+After that, we also carry out a second case study which uses this UML
+version proposed to analyze and integrate several semantic web ontologies
+in the scope of a context-aware services platform.
+The subject of this thesis is of an inherently complex, abstract and
+interdisciplinary nature. For this reason, we felt obliged to carefully justify
+our ontological choices and, in many passages, to construct a minimum
+theoretical background for the argumentation that would follow. As a
+result, the text of this dissertation is longer than the average PhD thesis in
+computer science. Nonetheless, we think this disadvantage is compensated
+by the benefits of having a detailed and precise understanding of the issues
+discussed here.
+
+===== [原文第 15 页] =====
+
+
+
+===== [原文第 16 页] =====
+
+Acknowledgements
+“The lines I trace with my feet
+walking to the museum
+are more important and more beautiful
+than the lines I find there
+hang up on the walls”
+Friedensreich Hundertwasser
+This thesis is about objects (things, endurants). However, I strongly believe
+that even more important than the produced object (the artifact), doing a
+PhD is about the process of becoming something else. There are several
+people that deserve my immense gratitude and appreciation for helping me
+in many possible ways in this transformation process of growing as a person
+and as a scientist that culminated with this thesis.
+I will start by thanking my promoter Chris Vissers for giving me the
+opportunity to develop the research reported in this PhD thesis. I am a
+great admirer of his seriousness towards science and his attitude with
+respect to understanding things in their essence. I also would like to thank
+my daily supervisors: Marten van Sinderen and Luís Ferreira Pires, who
+painstakingly read and commented almost every paragraph of the original
+monograph. Their comments played an essential role in improving the
+quality and accessibility of this dissertation. I have learned many things from
+them, and I have a deep respect for their commitment and loyalty to their
+research group.
+Two people played a fundamental role in the development of the ideas
+presented here: Gerd Wagner and Nicola Guarino. Gerd has been a great
+scientific mentor and I doubt I would have made this particular PhD thesis
+at all if it were not for him. I am indebted to his patience, commitment,
+encouragement, strategic guidance, and for the various fruitful and exciting
+discussions in Eindhoven or in countless phone meetings we had over the
+years. Nicola’s pioneering work on the application of philosophical ontology
+
+===== [原文第 17 页] =====
+
+XVI ACKNOWLEDGEMENTS
+in computer science has inspired me for the past eight years. It was a great
+pleasure to meet and work with him since 2003. We have met in a very
+critical period of my PhD, and his immediate understanding and strong
+support for my ideas were of indescribable importance for giving me
+courage and desire for pursuing this specific thesis. These two people are
+among the best examples I know of how scientific excellence and kindness
+go very well together.
+I am grateful to Heinrich Herre for giving me the opportunity of an
+invaluable collaboration in the context of the GOL/GFO research project in
+Leipzig. I have a great admiration for how, despite all the obstacles, he has
+manage to lead one of the most interesting, serious and inspiring research
+efforts in the area of formal ontology nowadays.
+I am honoured to have Professor Peter Apers, Professor Heinrich Herre,
+Dr. Paul van der Vet, Professor Gerd Wagner and Professor Roel Wieringa
+in my committee. I am grateful to them for devoting their time to read my
+dissertation and to participate in my defense.
+In these years in the ASNA group in the University of Twente, I had the
+opportunity and pleasure to meet and interact with a number of interesting
+people that also had a positive influence on my work and my life. A non-
+exhaustive list of these people includes José Gonçalves Pereira Filho, João
+Paulo Andrade Almeida, Alex Slingerland, Diego Ríos, Patricia Dockhorn
+Costa, Pablo Gomes Ludermir, José Laurino dos Santos, Clever Farias,
+Marcos Salvador, Ciro Barbosa, David Remondo Bueno, Ricardo Neisse,
+Gloria Tuquerres, Stanislav Pokraev, Remco Dijkman, Nilolay Diakov,
+Christian Tsolov, Maarten Wegdam, Remco van de Meent, Robert
+Párhonyi, Val Jones, Minh van Le, Helen Kool, Marlous Weghorst, and
+Annelies Klos. Two people among these that deserve my special gratitude
+are José Gonçalves Filho and João Paulo Almeida. José has been an
+important and constant influence in my scientific career in these nine years
+of friendship and collaboration. It was a pleasure to have the opportunity to
+work closely with him again in the years of 2002 and 2003 when he held a
+visiting professor position at the University of Twente. João, besides being
+an invaluable friend, was my officemate for a couple of years. I will always
+remember with great joy our exciting (and endless) discussions about life,
+the universe, and specially, the meaning of everything.
+During many occasions since 2003, I have had the opportunity to visit
+and work in the Laboratory for Applied Ontology (LOA) led by Nicola
+Guarino in Trento. The fruitful interdisciplinary environment set at LOA
+had an immediate positive influence on my work. Moreover, the friends and
+colleagues I have made there during my first extended stay (from May to
+September, 2003) strongly influenced my decision to return in other
+research visits, and to accept with great pleasure a research position there
+since april 2005. I am grateful to Claudio Masolo, Laure Vieu, Emanuele
+
+===== [原文第 18 页] =====
+
+ACKNOWLEDGEMENTS XVII
+Bottazzi, Alessandro Oltramari, Roberta Ferrario, Stefano Borgo, John
+Mylopoulos, Paolo Giorgini, Luiz Olavo Bonino, Laurent Prevot, Pawel
+Garbacz and Robert Trypuz for the many hours of intellectually stimulating
+and pleasant discussions in Trento. Claudio and Laure deserve my special
+gratitude for the way they made me fell at home there from the beginning.
+I am indebted to Ricardo Falbo for many years of friendship and
+stimulating collaboration. He was the person who introduced me to the
+topic of ontologies eight years ago.
+I also would like to thank some additional friends that contributed
+significantly for making so much worth the experience of the past five years
+in The Netherlands and in Italy. These include Dalva Silva Souza, Gustavo
+Moraes, Anton Bovens, Mariana Costa, Thomas Bovens, Peter de Jong,
+Diana Ros, Marike Hasperhoven, Flavia Machado (in The Netherlands),
+Luiz Olavo and Luciana Bonino (our Italian Family). A special recognition
+goes to my quasi-brother Leonardo Dardengo. He was an essential part of
+this whole adventure, and it was very comforting having him close by for its
+dark and joyful moments.
+I am immeasurably proud of my brother Antonini and my sisters
+Melissa and Tricia. I am grateful to them, for all their love, care and
+everlasting support in these many years of physical distance. I am also
+thankful to Melissa for her work of art entitled In-formation, which was
+specially created for the cover of this thesis.
+Finally, there are no words I could possibly write to articulate my
+gratitude to my parents, Anizio and Rita, and to my beloved wife Renata.
+This thesis is dedicated to them, for everything they taught me.
+Giancarlo Guizzardi
+Trento, Italy, September 2005
+
+===== [原文第 19 页] =====
+
+
+
+===== [原文第 20 页] =====
+
+Contents
+CHAPTER 1. Introduction 1
+1.1 Background 1
+1.2 Motivation 7
+1.3 Objectives 9
+1.4 Scope 11
+1.5 Approach and Structure 12
+CHAPTER 2. Language Evaluation and Design 17
+2.1 Elements of Language Design 18
+2.2 A Framework for Language Evaluation 28
+2.3 Conceptualization and Ontology 36
+2.4 Ontology-Based Semantics and Language Comparability 46
+2.5 Final Considerations 48
+CHAPTER 3. Ontology 51
+3.1 Ontology in Philosophy 52
+3.2 Ontology in Computer and Information Sciences 56
+3.3 Terminological Clarifications and Formal Characterizations 77
+3.4 Final Considerations 93
+CHAPTER 4. Universals and Taxonomic Structures 95
+4.1 A Theory of Universal Types: Philosophical and Psychological
+Foundations 97
+4.2 An Ontologically Well-Founded Profile for Conceptual Modeling
+Universals 105
+4.3 Psychological Evidence 114
+4.4 Formal Characterization 118
+4.5 Related Work 134
+4.6 Final Considerations 139
+
+===== [原文第 21 页] =====
+
+XX CONTENTS
+CHAPTER 5. Parts and Wholes 141
+5.1 Formal Theories of Parts 142
+5.2 Problems with Mereology as a Theory of Conceptual Parts 151
+5.3 Integral Wholes 156
+5.4 Secondary Properties of Part-Whole relations 160
+5.5 Part-Whole Theories in Linguistics and Cognitive Sciences 171
+5.6 The Problem of Transitivity Revisited 183
+5.7 Related Work 189
+5.8 Final Considerations 196
+CHAPTER 6. Properties 201
+6.1 The Problem of Universals 202
+6.2 Basic Ontological Categories 208
+6.3 An Ontological Foundation for Conceptual Modeling most Basic
+Concepts 242
+6.4 Related Work 261
+6.5 Final Considerations 271
+CHAPTER 7. Roles 279
+7.1 An Ontological Design Pattern for Role Modeling 280
+7.2 Parts of Roles 282
+7.3 Harmonizing different notions of Roles in Conceptual Modeling 287
+7.4 Qua Individuals and the problem of transitivity in mandatory parthood
+relations between functional complexes 294
+7.5 Final Considerations 308
+CHAPTER 8. A Case Study on Ontology-Based Evaluation and Re-Design 311
+8.1 Classes and Generalization 312
+8.2 Classifiers and Properties 320
+8.3 Aggregation and Composition 339
+8.4 An Application of the re-designed UML 353
+8.5 Final Considerations 365
+CHAPTER 9. Conclusions 367
+9.1 Language Evaluation and (Re)Design Framework 367
+9.2 Ontological Foundations for Conceptual Modeling 369
+9.3 Theory of Universals and Universals Taxonomic Structures 371
+9.4 Two Systems of Modal Logic with Sortal Quantification 372
+9.5 Theory of Conceptual Part-Whole Relations 373
+9.6 Contributions to the Problem of Transitivity in Conceptual Part-
+Whole Relations 375
+9.7 The Role Modeling with Disjoint Admissible Types Design Pattern 376
+
+===== [原文第 22 页] =====
+
+CONTENTS XXI
+9.8 A Foundation for Harmonizing Different Concepts of Roles in the
+Literature 376
+9.9 An Aristotelian Ontology for Attributes, Weak Entities and
+Relationships 377
+9.10 Ontological Foundations for Attributes Values and Attribute Value
+Spaces 378
+9.11 An Ontologically Well-Founded UML version for Conceptual
+Modeling and Ontology Representation 379
+9.12 A Case Study on the Integration and Analysis of Semantic Web
+Ontologies 381
+9.13 Future Work 382
+References 387
+Index 411
+
+===== [原文第 23 页] =====
+
+
+
+===== [原文第 24 页] =====
+
+1
+Chapter
+1. Introduction
+This thesis contributes to the definition of general ontological foundations
+for the area of conceptual modeling. This chapter presents the background
+of the thesis (section 1.1) and motivates the relevance of the work reported
+here (section 1.2). It also defines the main objectives of our research
+(section 1.3) and its scope (section 1.4). The chapter concludes by
+presenting the approach we follow to accomplish these objectives together
+with an overview of the thesis structure (section 1.5).
+1.1 Background
+Telematics is an area concerned with the support of the interactions
+between people or automated processes or both, by applying information
+and communication technology (ICT). In general terms, information and
+communication technology has a radical impact on its users, their work,
+and their working environments. In its various manifestations, ICT
+processes data, gathers information, stores collected materials, accumulates
+knowledge, and expedites communication. In fact, it plays a role in many, if
+not most, of the everyday operations of today's business world (Chen,
+2000).
+Telematic Systems are developed to support the enaction of telematic
+services. Users of telematic services are placed in a social context and, in
+order to satisfy the needs of these users, telematic services have to be
+strongly related to the design of the activities in the social context that these
+services support (Vissers et al., 2000).
+An important constituent of the context in which a telematics service is
+embedded is the so-called subject domain (or universe of discourse) of this
+service. For instance, a medical treatment reservation service refers to concepts in
+a universe of discourse comprising entities such as patients, treatments,
+medical insurance, physicians, medical units, among others. The correct
+
+===== [原文第 25 页] =====
+
+2 CHAPTER 1 INTRODUCTION
+operation of this service, thus, depends on the correct representation of this
+subject domain. In particular, the representations of situations in reality
+used by a given system should stand for actual state of affairs of its subject
+domain. For example, if two people are said to be married in a system, or if
+a student is said to have graduated by a given university, these should reflect
+the actual state of affairs holding in reality.
+Abstractions of a given portion of reality are constructed in terms of
+concepts, i.e., abstract representations of certain aspects of entities that
+exist in that domain. We name here a conceptualization the set of concepts
+used to articulate abstractions of state of affairs in a given domain. The
+abstraction of a given portion of reality articulated according to a domain
+conceptualization is termed here a model.
+Conceptualizations and models are abstract entities that only exist in
+the mind of the user or a community of users of a language. In order to be
+documented, communicated and analyzed, these entities must be captured
+in terms of some concrete artifact. The representation of a conceptual
+model is named here a model specification. Moreover, in order to represent a
+specification, a specification (or modeling) language is necessary. The relation
+between conceptualizations, models, specifications and modeling languages
+is depicted in figure 1.1 below.
+Figure 1-1 Relations
+between represented by
+conceptualization, Conceptualization Modeling
+Language
+Model, Modeling interpreted as
+Language and
+Specification
+used to used to
+instance of compose instance of compose
+represented by
+Model Model
+interpreted as Specification
+A language can be seen as determining all possible specifications (i.e., all
+grammatically valid specifications) that can be constructed using that
+language. Likewise, a conceptualization can be seen as determining all
+possible models (standing for state of affairs) admissible in that domain
+(Guarino, 1998). Therefore, for example, in a conceptualization describing
+genealogical relations, there cannot be a model in which a person is his own
+biological parent, because such a state of affairs cannot obtain in reality.
+In this thesis, we are interested in the so-called class of conceptual
+modeling languages, as opposed to, for instance, languages aimed primarily at
+
+===== [原文第 26 页] =====
+
+BACKGROUND 3
+systems design and implementation. In a seminal paper, John Mylopoulos
+(Mylopoulos, 1992) defines the discipline of conceptual modeling as
+“the activity of formally describing some aspects of the physical and social world
+around us for purposes of understanding and communication…Conceptual
+modelling supports structuring and inferential facilities that are psychologically
+grounded. After all, the descriptions that arise from conceptual modelling activities
+are intended to be used by humans, not machines... The adequacy of a conceptual
+modelling notation rests on its contribution to the construction of models of reality
+that promote a common understanding of that reality among their human users.”
+The specification of a conceptual model is, hence, a description of a
+given subject domain independent of specific design or technological
+choices that should influence particular telematics systems based on that
+model. Conceptual specifications are used to support understanding
+(learning), problem-solving, and communication, among stakeholders about a
+given subject domain. Once a sufficient level of understanding and
+agreement about a domain is accomplished, then the conceptual
+specification is used as a blueprint for the subsequent phases of a system’s
+development process.
+The quality of a telematics system and services, therefore, depend to a
+large extent on the quality of the conceptual specifications on which their
+development is based. The latter, in turn, is strongly dependent of the
+quality of the conceptual modeling language used in its description. For
+instance, if a modeling language is imprecise and coarse in the description
+of a given domain, then there can be specifications of the language which,
+although grammatically valid, do not represent admissible state of affairs.
+This situation is depicted in figure 1.2.
+Figure 1-2
+Consequences of a Situations represented by Admissible state of affairs
+Modeling Language as the valid specifications of according to a
+an imprecise language L conceptualization C
+representation of a
+domain
+conceptualization
+The difference between the two sets illustrated in figure 1.2 gives us a
+measure of the truthfulness to reality, or the so-called domain appropriateness
+of a given conceptual modeling language (Krogstie, 2000). In summary, we
+can state that the more we know about a given domain and the more
+precise we are on representing it, the bigger the chance that we have of
+
+===== [原文第 27 页] =====
+
+4 CHAPTER 1 INTRODUCTION
+constructing computational systems and services that are consistent with the
+reality of that domain.
+Having a precise representation of a given conceptualization becomes
+even more critical when we want to integrate different independently
+developed models (or systems based on those models). Suppose the
+situation in which we want to have the interaction between two
+independently developed systems, which commit to two different
+conceptualizations. In order for these systems to function properly
+together, we must guarantee that they ascribe compatible meanings to real-
+world entities of their shared subject domain. In particular, we want to
+reinforce that they have compatible sets of admissible situations, whose
+union (in the ideal case) equals the admissible state of affairs delimited by
+the conceptualization of their shared subject domain. The ability of systems
+to interoperate (i.e., operate together), while having compatible real-world
+semantics is known as semantic interoperatibility (Vermeer, 1997).
+Now, suppose we have the situation depicted in figure 1.3. C and C
+A B
+represent the conceptualizations of the subject domains of systems A and B,
+respectively. As illustrated in figure 1.3, these conceptualizations are not
+compatible. However, because these systems are based on poor
+representations of these conceptualizations, their sets of possible situations
+considered overlap. As a result, systems A and B agree exactly on situations
+that are neither admitted by C nor by C . To put it simply, although these
+A B
+systems seem to have a shared view of reality, the portions of reality that
+each of them aims at representing are not compatible together. This
+problem, termed The False Agreement Problem was first highlighted in
+(Guarino, 1998).
+Figure 1-3 False FALSE AGREEMENT
+Semantic Agreement
+between two
+Communicating Entities Admissible State of Affairs Admissible State of Affairs
+according to System A according to System B
+CA CB
+Admissible state of affairs Admissible state of affairs
+according to according to
+conceptualization CA conceptualization CB
+Another important quality criterion for conceptual specifications is
+pragmatic efficiency. Since these specifications are meant to be used by
+humans, their conceptual clarity and ability to support communication,
+understanding and reasoning about the domain plays a fundamental role.
+This quality criterion of conceptual specifications is also termed
+comprehensibility appropriateness (Krogstie, 2000).
+
+===== [原文第 28 页] =====
+
+BACKGROUND 5
+Thus, on one hand, a modeling language should be sufficiently
+expressive to suitably characterize the conceptualization of its subject
+domain, on the other hand, the semantics of the produced specifications
+should be clear, i.e., it should be easy for a specification designer to
+recognize what language constructs mean in terms of domain concepts.
+Moreover, the specification produced using the language should facilitate
+the user in understanding and reasoning about the represented state of
+affairs.
+In this thesis we defend that the suitability of a conceptual modeling
+language to represent a set of real-world phenomena in a given domain
+(i.e., its domain and comprehensibility appropriateness) can be
+systematically evaluated by comparing the level of homomorphism between
+a concrete representation of the world view underlying the language
+(captured in a specification of the language metamodel), with an explicit and
+formal representation of a conceptualization of that domain, which is
+termed here a reference ontology.
+In philosophy, ontology is the most fundamental branch of
+metaphysics. It is a mature discipline, which has been systematically
+developed in western philosophy at least since Aristotle. The business of
+ontology “…is to study the most general features of reality” (Peirce, 1935),
+as opposed to the several specific scientific disciplines (e.g., physics,
+chemistry, biology), which deal only with entities that fall within their
+respective domain. However, there are many ontological principles that are
+utilized in scientific research, for instance, in the selection of concepts and
+hypothesis, in the axiomatic reconstruction of scientific theories, in the
+design of techniques, and in the evaluation of scientific results (Bunge,
+1977, p.19). Thus, to quote the physicist and philosopher of science Mario
+Bunge: “every science presupposes some metaphysics”.
+In the beginning of the 20th century, the German philosopher Edmund
+Husserl coined the term Formal Ontology as an analogy to Formal Logic.
+Whilst Formal Logic deals with formal1 logical structures (e.g., truth,
+validity, consistency) independently of their veracity, Formal Ontology deals
+with formal ontological structures (e.g., theory of parts, theory of wholes,
+types and instantiation, identity, dependence, unity), i.e., with formal
+aspects of objects irrespective of their particular nature. The unfolding of
+Formal Ontology as a philosophical discipline aims at developing a system
+of general categories and their ties, which can be used in the development
+of scientific theories and domain-specific common sense theories of reality.
+1The adjective Formal here refers to its more ancient meaning, namely, referring only to
+Form, in the sense of independent of Content. The use of formal as synonym for precise or
+mathematical originates from the fact that mathematical theories are typically Formal in the
+first sense.
+
+===== [原文第 29 页] =====
+
+6 CHAPTER 1 INTRODUCTION
+More recently, ontology has been applied in a multitude of areas in
+computer science. In many cases, however, the term is employed with a
+more liberal meaning and, instead of referring to a general (i.e., domain-
+independent) system of categories, it is also used to refer to specific
+theories about material domains (e.g., law, medicine, archeology, molecular
+biology, etc.), named domain ontologies. Thus, if in the philosophical sense,
+ontology is the study of existence and modes of existence in a general sense, in
+computer science, a domain ontology is the study of what exists in a given
+domain or universe of discourse.
+The activity of constructing domain ontologies is known in the
+literature as Ontological Engineering. An ontological engineering process
+typically comprises activities such as: Purpose Identification and Requirements
+Specification, Ontology Modeling, Ontology Codification, Reuse and Integration,
+Evaluation and Documentation (see, for instance, Falbo & Guizzardi & Duarte,
+2002; Gómez-Pérez & Fernández-López & Corcho, 2004). Here, we
+consider a domain ontology as a special type of conceptual specification
+and, hence, ontology modeling as a special type of conceptual modeling.
+Therefore, in figure 1.1, if by a conceptualization we mean a
+conceptualization of a material domain, then by modeling language we
+mean a domain-specific modeling language. In contrast, if in figure 1.1 by a
+conceptualization we mean a formal (i.e., domain- independent)
+conceptualization, then by a modeling language we mean a general conceptual
+modeling language (or ontology representation language).
+The design of domain-specific modeling languages is a current and
+important research topic (Kelly & Tolvanen, 2000; Tolvanen, Gray & Rossi,
+2004; Bottoni & Minas, 2003) in conceptual modelling and, as we show on
+chapter 2, some results of this thesis also contribute to the area of domain-
+specific language evaluation and design. Nonetheless, the focus of this work
+is not on domain-specific languages and domain ontologies but, conversely,
+on general conceptual modeling languages and their underlying formal
+conceptualizations, if only because (as we demonstrate in chapters 2 and 3),
+the design of the former presupposes the existence of a suitable general
+conceptual modeling language. Thus, henceforth we simply use the term
+conceptual modeling language when referring to a general conceptual modeling
+language.
+Conceptual (Ontology) Modeling is a fundamental discipline in
+computer science, playing an essential role in areas such as database and
+information systems design, software and domain engineering, design of
+knowledge-based systems, requirements engineering, information
+integration, semantic interoperability, natural language processing,
+enterprise modeling, among many others. In particular, domain ontologies
+have a central position in the so-called Semantic Web vision (Berners-Lee,
+Hendler, Lassila, 2001). In this context, web resources (information nodes
+
+===== [原文第 30 页] =====
+
+MOTIVATION 7
+and computational services) have their semantics informed by association
+with one or more domain ontologies. For example, the systems A and B in
+the pattern of figure 1.3 could correspond to two independently developed
+semantically annotated web services (McIlraith & Son & Zeng, 2001). Since
+web services can be considered as special kinds of telematics services
+(Ferreira Pires et al., 2004), the results developed throughout this thesis
+amount to a contribution to the general area of telematic services.
+However, more generally, the systems A and B in the pattern of figure 1.3
+could also correspond to two interacting software agents, social
+organizations, or human stakeholders. Therefore, the results presented here
+contribute more broadly to all the areas aforementioned in computer
+science in which conceptual modeling play an essential role.
+In summary, we defend in this thesis that the truthfulness to reality of a
+given system, as well as the semantic interoperability of concurrently
+developed systems, strongly depend on the availability of conceptual
+modeling languages that are able of making explicit and precise
+representations of the conceptualizations of their underlying subject
+domains. Therefore, two central research questions are: How can we define
+a suitable formal conceptualization (and consequently a formal ontology) that a
+conceptual modeling language should commit to? How can we (re)design a
+conceptual modeling language that conforms to this formal conceptualization
+(ontology)? These questions are answered throughout this thesis.
+1.2 Motivation
+Nowadays, many languages exist that are used for the purpose of creating
+representations of real-world conceptualizations. These languages are
+sometimes named domain modeling languages2 (e.g., LINGO), ontology
+representation languages (e.g., OWL), semantic data modeling languages (e.g.,
+ER), among other terms. We shall refer to these languages as conceptual
+modeling languages henceforth.
+Although these languages are employed in practice for conceptual
+modeling, they are not designed with the specific purpose of being truthful
+to reality. For instance, LINGO (Falbo & Menezes & Rocha, 1998; Falbo &
+Guizzardi & Duarte, 2002) was designed with the specific objective of
+achieving a positive trade-off between expression power of the language and
+the ability to facilitate bridging the gap between the conceptual and
+2 The term domain modeling language is used in this sense to refer to domain-independent
+languages which can be used to create specifications of different material domain
+conceptualizations, not to refer to domain-specific modeling languages as previously
+discussed.
+
+===== [原文第 31 页] =====
+
+8 CHAPTER 1 INTRODUCTION
+implementation levels. This preoccupation also seems to be present in Peter
+Chen’s original proposal for ER diagrams (Chen, 1976). OWL (Horrocks &
+Patel-Schneider & van Harmelen, 2003) has been designed with the main
+purpose of achieving computational efficiency in an automatic reasoning
+process. Some other languages, such as Z (Spivey, 1988) and CC Technique
+(Dijkman & Ferreira Pires & Joosten, 2001), take advantage of the
+simplicity of the well-defined mathematical framework of set theory.
+Finally, some of the languages used nowadays for conceptual modeling were
+created for different purposes, the most notorious example being the UML
+(OMG, 2003c), which initially focused on software design.
+As we show in this thesis, the worldviews underlying these languages
+(their ontological metamodels), cannot be considered as adequate
+conceptualizations of reality. As a consequence, they fall short in offering
+their users suitable sets of modeling concepts for constructing precise and
+explicitly characterized representations of their subject domains of interest.
+We defend here that the focus of a conceptual modeling language
+should be on representation adequacy (i.e., truthfulness to reality and
+pragmatic efficiency). Conceptual modeling is primarily about “describing some
+aspects of the physical and social world around us for purposes of understanding and
+communication”, not systems design. Moreover, conceptual modeling
+languages should be highly-expressive, even at the cost of sacrificing
+computational efficiency and tractability. After all, although conceptual
+modeling can greatly benefit from efficient tool support in activities such as
+model manipulation and visualization, storage, syntactic verification and
+reasoning, among others, “the descriptions that arise from conceptual modelling
+activities are intended to be used [primarily] by humans, not machines.”
+Currently, there is no commonly agreed language for describing real-
+world phenomena in computer science. For this reason, in order to
+overcome the deficiencies of existing modeling languages for this purpose, a
+number of recent research efforts have investigated the use of Formal
+Ontological theories to evaluate and redesign these languages, as well as
+equip them with adequate real-world semantics. Examples include (Shanks
+& Tansley & Weber, 2003; Evermann & Wand, 2001b; Bodart et al., 2001;
+Opdahl & Henderson-Sellers, 2001; Green & Rosemann, 2000).
+The approach proposed here differs from the ones mentioned above in
+two main characteristics: First, each of the approaches presented focus on
+specific sets of concepts. For example, the ontological analysis presented in
+(Opdahl & Henderson-Sellers, 2001) is targeted at part-whole relations, the
+one of (Bodart et al, 2001) is targeted at properties, and the one of
+(Evermann & Wand, 2001b) analyses classes, class hierarchies and properties
+(among other non-structural concepts, such as interaction). Our approach
+is broader in scope and, hence, can be considered in this sense an extension
+of these efforts. Consequently, it provides a comprehensive set of
+
+===== [原文第 32 页] =====
+
+OBJECTIVES 9
+ontological theories, which covers all fundamental conceptual modeling
+concepts, and tackles a number of conceptual modeling problems that have
+not yet been satisfactorily addressed by any of the existing approaches in the
+conceptual modeling literature.
+Second, the type of ontological investigation carried out here is
+different from the investigation in these other approaches. One
+characteristic common to all the efforts aforementioned is that they employ
+the same ontological theory, namely an ontology named BWW (Bunge-
+Wand-Weber) based on the original methaphysics proposed in (Bunge,
+1977, 1979). Mario Bunge is a physicist and a philosopher of science and
+his theory is meant to serve as a foundation for specific scientific disciplines.
+As a consequence, it subscribes to an approach of ontological investigation
+that is committed to capture the intrinsic nature of the world in a way that
+is independent of conceptualizing agents and, consequently, an approach in
+which cognition and human language play a minor or non-existent role.
+As we demonstrate in the development of this thesis, an ontology that
+can be used for providing foundations for conceptual modeling should be a
+philosophically well-founded one, but also one that aims at capturing the
+ontological distinctions underlying human cognition and common sense.
+Nonetheless, this ontology should not be regarded as less scientific, in the
+sense that the very existence of its constituting categories can be empirically
+uncovered by research in cognitive sciences (Keil, 1979; Xu & Carey, 1996;
+Mcnamara, 1986) in a manner that is analogous to the way philosophers of
+science have attempted to elicit the ontological commitments of the natural
+sciences.
+In summary, the position defended here subscribes to Mylopoulos’
+dictum (Mylopoulos, 1992) that “[t]he adequacy of a conceptual modelling
+notation rests on its contribution to the construction of models of reality that promote
+a common understanding of that reality among their human users.”
+1.3 Objectives
+In this thesis, we aim at contributing to the theory of conceptual modeling
+and ontology representation. Our main objective here is to provide
+ontological foundations for the most fundamental concepts in conceptual
+modeling. These foundations comprise a number of ontological theories,
+which are built on established work on philosophical ontology, cognitive
+psychology, philosophy of language and linguistics. Together these theories
+amount to a system of categories and formal relations known as a
+foundational ontology (Masolo et al., 2003a).
+Besides philosophical and cognitive adequacy, we intend our
+foundational ontology to be precise. Therefore, we make use of some
+
+===== [原文第 33 页] =====
+
+10 CHAPTER 1 INTRODUCTION
+modal logics concepts to formally characterize the entities that constitute
+our ontology. In case the ontological distinctions proposed cannot be
+properly characterized by standard formal approaches, we have proposed
+some extensions to these standard formal approaches to accomplish the
+characterization required.
+Once constructed, we have used this foundational ontology as a reference
+model prescribing the concepts that should be countenanced by a well-
+founded conceptual modeling language, and providing real-world semantics
+for the language constructs representing these concepts.
+In the reference ontology proposed, we have focused on providing
+foundations for the most fundamental and widespread constructs for
+conceptual modeling, namely, types and type taxonomies, roles, attributes,
+attribute values and attribute value spaces, relationships, and part-whole
+relations.
+Besides the theoretical work, we have addressed existing conceptual
+modeling problems, and contributed to the creation of sound engineering
+tools that can be used in the conceptual modeling practice. These have been
+realized in the form of ontological design patterns, capturing standard
+solutions to recurrent conceptual modeling problems, and methodological
+directives. However, more importantly, we have instantiated the approach
+defended here, by proposing a concrete conceptual modeling language that
+incorporates the foundations captured in our reference ontology.
+The ontology proposed serves as a reference for designing new
+conceptual modeling language, but also for analyzing the ontological
+adequacy of existing ones. However, to conduct these activities in a
+principled manner, we have established a systematic relation between a
+modeling language and the ontology representing the real-world
+conceptualization of a given domain. Once this relationship has been
+precisely understood, we have analyzed and redesigned a specific modeling
+language, namely, the Unified Modeling Language (UML) (OMG, 2003c).
+The objective has been to propose an ontologically well-founded version of
+UML that can be used as an appropriate conceptual modeling language.
+The choice for UML lies on two main points: (i) the current status of UML
+as de facto standard modeling language; (ii) the growing interest in its
+adoption as a language for conceptual modelling and ontology
+representation (OMG, 2003a; Kogut, 2002). Because of these reasons, the
+re-designed version of UML is in itself an important research contribution
+of this thesis.
+Finally, in order to demonstrate the suitability of the conceptual
+modeling language proposed we have developed a case study in a domain
+where we can exercise both (i) the capabilities of the language in precisely
+characterising the domain elements; (ii) the use of the language in
+supporting the semantic integration of different domain models. In
+
+===== [原文第 34 页] =====
+
+SCOPE 11
+particular, in (ii), we have shown the importance of a suitable conceptual
+modelling language in making explicit the ontological commitments of the
+conceptualizations underlying the individual models and, consequently, in
+helping to prevent false agreement in their integration.
+In summary, the objectives of this thesis have been:
+1. To establish a systematic relation between a modeling language and a
+reference ontology, and to propose a methodological approach to analyze
+and (re)design modeling languages to reinforce representation adequacy
+exploiting this relation;
+2. To construct philosophical and cognitive foundational ontology for
+conceptual modeling and to formally characterize the elements
+constituting this ontology;
+3. To demonstrate the usefulness of the ontological categories and theories
+that were proposed to address existing conceptual modeling problems;
+4. To demonstrate the adequacy of the approach proposed in (1) and of
+the foundational ontology constructed in (2) by analyzing and
+redesigning an existing conceptual modeling language for representation
+adequacy;
+5. To demonstrate the adequacy of the ontologically well-founded
+conceptual modeling language produced in (4) in the activity of
+improving the domain representation of existing conceptual
+specifications, and supporting their semantic integration.
+1.4 Scope
+The focus of this thesis is on general (i.e., domain independent) conceptual
+modeling languages. For this reason, we focus here on the construction of
+formal ontological theories instead of (domain-specific) material ones.
+Our objective is to provide foundations for structural (i.e., static) aspects
+of conceptual modeling languages, as opposed to dynamic ones. This class
+of languages includes languages known as data modeling frameworks, ontology
+representation languages, knowledge representation languages, semantic data
+modeling languages, among others. To put it in simple terms, we restrict
+ourselves here to objects, the types they instantiate, the roles they play in
+certain contexts, their constituent parts, their intrinsic and relational properties,
+and the structures in which their features are valued, among other things. In
+contrast, we do not elaborate on processes and events. To put it in
+
+===== [原文第 35 页] =====
+
+12 CHAPTER 1 INTRODUCTION
+philosophical terms, the foundational ontology developed here is an ontology
+of Endurants (continuants) not one of Perdurants (occurents) (van Leeuwen,
+1991; Masolo et al., 2003a). This is far from denying to the latter the status
+of ontological entities. Actually, in (Guizzardi & Wagner, 2005a), we
+elaborate on the role of an ontology of perdurants as an extension of the work
+presented in this thesis. In summary, the restriction of the discussion
+promoted here to the ontological category of endurants is merely a matter
+of scope.
+The objective of this thesis is also to evaluate the suitability of languages
+to represent phenomena in a given domain. In terms of quality criteria for
+modeling languages, our scope is on expressiveness and clarity. Thus, it is not
+the objective here to discuss specific language technologies related to the
+definition of metamodel specifications, concrete syntax or formal
+semantics. Moreover, we do not discuss aspects related to systems design
+and, in particular, we do not address the impact on design choices of the
+modeling concepts proposed here. Finally, the target of our work is on
+conceptual modeling concepts and languages conceived for representation
+adequacy, aimed at being employed by human users in activities such as
+communication, domain understanding (learning) and analysis. Therefore,
+the study of properties such as computational efficiency and tractability of
+these languages fall outside the scope of this work.
+1.5 Approach and Structure
+The structure of this thesis reflects the successive elaboration of the
+objectives identified in section 1.4. The approach followed here to
+accomplish these objectives is detailed in the sequel.
+(O1). Objective 1: To establish a systematic relation between a modeling
+language and a reference ontology, and to propose a methodological
+approach to analyze and (re)design modeling languages to reinforce
+representation adequacy exploiting this relation
+This objective is accomplished in chapters 2 and 3 of this thesis. We start
+chapter 2 by discussing the various aspects that comprise a system of
+representations, or simply, a language. After briefly discussing the issues of
+(abstract and concrete) syntax, (formal and real-world) semantics and
+pragmatics, we concentrate on the definition of an evaluation framework
+that can be used to precisely evaluate the suitability of a language to
+represent phenomena according to a given real-world conceptualization. In
+our approach, this property can be systematically evaluated by comparing
+the level of homomorphism between a concrete representation of the world
+
+===== [原文第 36 页] =====
+
+APPROACH AND STRUCTURE 13
+view underlying the language (captured in the specification of a metamodel of
+the language), and an explicit and formal representation of a
+conceptualization of that domain, or a reference ontology. The framework
+proposed comprises a number of properties (lucidity, soundness, laconicity,
+completeness) that must be reinforced for an isomorphism to take place
+between these two entities.
+Although the focus of our work is on general conceptual modeling
+languages, the framework and the principles presented can be applied to
+the design of conceptual modeling languages irrespective of the
+generalization level to which they belong. In particular, they can also be
+used for the design of domain-specific modeling languages. In chapter 2,
+the approach presented is illustrated with a small case study in the design of
+a domain-specific visual modeling language for the domain of genealogy.
+The evaluation and redesign of a general conceptual modeling language is
+the main case study of this thesis, which is presented in chapter 8.
+In chapter 3, we elaborate on some of the concepts of this framework
+by presenting a formal characterization of a conceptualization and its intended
+models (the models standing for admissible state of affairs), the ontological
+commitment of a language, and of the role of an ontology to approximate the
+valid specifications of a language to the intended models of its underlying
+conceptualization.
+The main objective of chapter 3 is, however, to discuss the topic of
+ontologies both from philosophical and computer science points of view.
+We first give a historical perspective on ontology from a philosophical
+perspective, and discuss the importance of ontological investigations for
+science, in general, and for conceptual modeling, in particular. The formal
+characterization aforementioned is also used in this chapter to harmonize
+the original uses of ontology in philosophy with the several senses the term
+is employed in computer science. By doing this, we offer a precise
+definition of the meaning of the term, which is assumed for the remaining
+of this work.
+(O2). Objective 2: To construct a philosophical and cognitive foundational
+ontology for conceptual modeling and to formally characterize the
+elements constituting this ontology.
+(O3). Objective 3: To demonstrate the usefulness of the ontological
+categories and theories that are proposed to address existing conceptual
+modeling problems.
+The accomplishment of these objectives constitutes the core of this thesis.
+The construction of the foundation ontology proposed here is organized in
+four complementary chapters in the following manner:
+
+===== [原文第 37 页] =====
+
+14 CHAPTER 1 INTRODUCTION
+(a). In Chapter 4, we provide a theory for defining ontological distinctions
+on the category of conceptual modeling object universals, as well as
+constraints on the construction of taxonomic structures using these
+distinctions. By using a number of formally defined meta-properties,
+we can generate a typology of universals, which in turn can be used to give
+real-world semantics for important conceptual modeling concepts such
+as types, roles, phases and mixins. Besides providing unambiguous
+definition for these concepts, the elements of our theory function as a
+methodological support for helping the user of the language to decide
+how to represent elements that denote universal properties in a given
+domain. The usefulness of this approach is demonstrated in this
+chapter by showing how the theory can be used to evaluate and
+improve the conceptual quality of class hierarchies and concept
+taxonomies. Finally, in order to provide a suitable formal
+characterization of the ontological distinctions and postulates present
+in this theory, we present some extensions to a traditional system of
+modal logics;
+(b). In Chapter 5, we concentrate on the topic of part-whole relations. First,
+we extend the insufficient axiomatization offered for these relations in
+present conceptual modeling languages, by considering a number of
+theories of parts from formal ontology in philosophy
+(Mereologies)(Simons, 1987). Thus, by building on the literature of
+meronymic3 relations on linguistics and cognitive sciences, we extend
+the formal notion of parthood to a typology composed of four different
+conceptual part-whole relations. The elements in this typology are also
+characterized by additional formal meta-properties (e.g., essentiality,
+exclusiveness, separability, transitivity);
+(c). In Chapter 6, we present the core of the foundational ontology
+proposed here, by addressing the categories of attributes, attribute values
+and attribute value spaces, relationships and weak entities. This fragment of
+our ontology is presented in a parsimonious theory, which is used to
+provide unambiguous real-world semantics for these concepts. In
+particular, this chapter offers a simple, precise and ontologically well-
+founded semantics for the problematic concept of relations, but also
+one that can accommodate more subtle linguistic distinctions. As it is
+demonstrated, this foundation for relations has a direct impact in
+3Meronym: a word that names a part of a larger whole; brim and crown are meronyms of
+hat. The contrary idea is that of Holonym, i.e., a word that names a whole of which a given
+word is part. In this example, hat is a holonym for brim and crown (WordNet, 2005).
+
+===== [原文第 38 页] =====
+
+APPROACH AND STRUCTURE 15
+improving the representation of these entities in conceptual
+specifications. Additionally, it provides a principled basis for an
+ontological interpretation and for the specification of structured
+datatypes;
+(d). In Chapter 7, we employ some of the results of Chapter 6 to fully
+describe the modeling concept of roles. The chapter also serves as an
+exemplification of the usefulness of the categories proposed in our
+foundational ontology. Firstly, by employing the categories and
+postulates of the theory of universals constructed in Chapter 4, we
+propose an ontological design pattern capturing a solution to a recurrent
+and much discussed problem in role modeling. Secondly, with some
+definitions offered in Chapter 6, we have investigated the link between
+some of the formal meta-properties defined for part-whole relations
+and those meta-properties by which roles are characterized. Thirdly, by
+borrowing some results from Chapters 4 and 6, we have managed to
+harmonize some different conceptions of roles used in the literature.
+Finally, by building on an existing theory of transitivity of linguistic
+functional parthood relations, and on some material from Chapter 6, we
+have proposed a number of visual patterns that can be used as
+methodological support for the identification of the scope of transitivity
+for the most common type of part-whole relations in conceptual
+modeling.
+(O4). Objective 4: To demonstrate the adequacy of the approach proposed
+to fulfil (O1) and of the foundational ontology constructed to fulfil (O2)
+by analyzing and redesigning an existing conceptual modeling language
+for representation adequacy.
+(O5). Objective 5: To demonstrate the adequacy of the ontologically well-
+founded conceptual modeling language produced to accomplish (O4) in
+the activity of improving the domain representation of existing
+conceptual specifications, and supporting their semantic integration.
+In Chapter 8, we present the two major case studies of this thesis. As a first
+case study to exemplify the adequacy of the framework and foundation
+ontology proposed, we use the latter as a reference for analyzing the
+ontological appropriateness of the Unified Modeling Language (UML) for
+the purpose of conceptual modeling. Moreover, by employing the
+systematic evaluation method comprising the framework, we have identified
+a number of deficiencies and recommended modifications to the UML
+metamodel specification accordingly. As a result of this process, we have
+
+===== [原文第 39 页] =====
+
+16 CHAPTER 1 INTRODUCTION
+managed to produce a conceptually cleaner, semantically unambiguous and
+ontologically well-founded version of the language.
+As an attempt to shield as much as possible the user of a conceptual
+modeling language from the complexity of the underlying ontological
+theory, we take the approach of (whenever possible) representing the
+ontological principles underlying a language in terms of syntactical
+constraints of this language. As a consequence, we manage to produce a
+modeling language whose grammatically valid specifications approximate as
+much as possible the intended models of its underlyimg conceptualization.
+Finally, in Chapter 8, we also carry out a second case study, which uses
+the version of UML proposed in that chapter to analyze and integrate
+several semantic web ontologies in the scope of a context-aware service
+platform. This case study aims at demonstrating the adequacy of this
+version of UML as a conceptual modeling language and as a tool to support
+minimizing the false agreement problem previously discussed. Accordingly,
+it has also demonstrated the suitability of the ontological foundations
+underpinning this language for these purposes.
+An overview of structure of this thesis is presented in figure 1.4 below.
+Figure 1-4 Overview of Introduction Chapter 1
+the thesis structure
+relating the objectives of
+this thesis with the Language Evaluation and (Re)Design Chapter 2
+chapters in which they Objective 1
+are accomplished Ontology Chapter 3
+Theoretical Background
+Universals and Taxonomic Structures Chapter 4
+Objective 2
+Part-Whole Relations Chapter 5
+Properties Chapter 6
+Objective 3
+Roles Chapter 7
+Ontological Foundations of Conceptual Modeling
+Objective 4 UML: A Case Study on Ontology Based Chapter 8
+Language Evaluation and Redesign
+Objective 5 Case Studies
+Conclusion Chapter 9
+
+===== [原文第 40 页] =====
+
+2
+Chapter
+2. Language Evaluation and Design
+The objective of this chapter is to discuss the relation between a modeling
+language and a set of real-world phenomena that this language is supposed
+to represent. By exploring this relation, we propose a systematic way to
+design and evaluate modeling languages with the objective of reinforcing
+truthfulness to the corresponding domain in reality and conceptual clarity
+of the specifications produced using those languages.
+In section 2.1, we discuss the various aspects that comprise a system of
+representations, or simply, a language. In that background section, we
+briefly discuss the issues of (abstract and concrete) syntax, (formal and real-
+world) semantics and pragmatics.
+In section 2.2, we concentrate on the definition of an evaluation
+framework that can be used to systematically assess the real-world semantics of
+an artificial modeling language, i.e. how suitable a modeling language is to
+model phenomena according to a given real-world conceptualization.
+Since conceptualizations are abstract entities, in order to precisely
+conduct the evaluation framework advocated in section 2.2, a concrete
+representation of a conceptualization must be made available. In this thesis,
+a domain conceptualization is expressed in terms of a shared conceptual
+specification of the domain, named here a domain ontology. In section 2.3,
+we discuss the role that ontologies of material domains (such as law,
+medicine, archaeology, genetics) play in formalizing the semantic domain of
+domain-specific languages and informing properties that can be exploited in
+the design of efficient visual pragmatics for these languages. In particular,
+we illustrate our approach with an example in the domain of genealogy.
+Since one of our main objectives in this thesis is to evaluate and improve
+the quality of general conceptual modeling languages, in section 2.3 we also
+discuss the characteristics that are required for a domain independent
+meta-conceptualization that to which a general conceptual modeling
+language should commit.
+
+===== [原文第 41 页] =====
+
+18 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+In section 2.4, we discuss the role that explicit represented domain
+ontologies can play in semantically interoperating (e.g., integrating,
+comparing, translating) models produced in languages that diverge in syntax
+and semantics but whose underlying real-world conceptualizations overlap.
+This topic, albeit related, falls outside the central concern of this thesis. For
+this reason, it is only briefly discussed.
+In section 2.5, we present some final considerations.
+2.1 Elements of Language Design
+According to (Morris, 1938) a language comprises three parts: syntax,
+semantics and pragmatics. Syntax is devoted to “the formal relation of signs to
+one another”, semantics to “the relation of signs to real world entities they
+represent” and pragmatics to “the relation of signs to (human) interpreters”. In the
+following subsections we elaborate upon these three definitions.
+2.1.1 Syntax
+In (Harel & Rumpe, 2000), the authors discuss the distinction between the
+purist notion of information and its syntactical representation as data,
+which is the medium used to communicate and store information. Data is
+essential to give a concrete and persistent status to some information, but it
+is in itself, however, vacuous in terms of meaning. Thus, to extract the
+information behind a piece of data, an interpretation is necessary that
+assigns meaning to it. The same piece of information may be represented as
+different data (e.g., “December 31st, 2002” and “the last day of the year 2002”
+refer to the same entity). Likewise, the same piece of data may serve as a
+representation for different things for different people at different points in
+time. The difference between data and information resembles the
+difference between a language syntax and semantics, respectively.
+In order to communicate, agents must agree on a common
+communication language. This fixes the sets of signs that can be exchanged
+(syntax) and how these signs can be combined in order to form valid
+expressions in the language (syntactical rules). In sentential languages, the
+syntax is first defined in terms of an alphabet (set of characters) that can be
+grouped into valid sequences forming words. This is called a lexical layer
+and it is typically defined using regular expressions. Words can be grouped
+into sentences according to precisely defined rules defined in a context-free
+grammar, resulting in an abstract syntax tree. Finally, these sentences are
+constrained by given context conditions. The list of valid words of a
+language is called its vocabulary.
+
+===== [原文第 42 页] =====
+
+ELEMENTS OF LANGUAGE DESIGN 19
+In diagrammatic (graphical) languages, conversely, the vocabulary of
+the language is not defined in terms of linear sequence of characters but in
+terms of pictorial signs. The set of available graphic modeling primitives
+forms the lexical layer (the concrete syntax) and the language’s abstract
+syntax is typically defined in terms of an abstract visual graph (Erwig, 1999)
+or a metamodel specification. The latter alternative applies to the OMG’s
+Model Driven Architecture (MDA) initiative (Bézivin & Gerbé, 2001) and it
+is the one that is considered in this thesis. Finally, the language metamodel
+specification is enriched by context conditions given in some constraint
+description language, such as, OCL or first-order logic (FOL). In either
+case, context conditions are intended to constrain the language syntax by
+defining the set of correct (well-formed) sentences of the language. Some of
+these constraints are motivated by semantic considerations (laws of the
+domain being modeled) while others can be motivated by pragmatic issues
+(discussed in section 2.1.3).
+In summary, in the context of this thesis, a language metamodel
+specification (defining the abstract syntax of a language) defines the rules for
+the creation of well-formed models in that language. In other words, it
+defines the set of grammatically correct models that can be constructed
+using that language. In contrast, the vocabulary, or concrete syntax of that
+language, provides a concrete representational system for expressing the
+elements of that metamodel.
+2.1.2 Semantics
+Besides agreeing on a common vocabulary, participants in a communication
+process must share the same meaning for the syntactical constructs being
+communicated, i.e., they must interpret in a compatible way the
+expressions of the communication language being used. Without a proper
+way to extract information, the data being exchanged is worthless.
+Semantics deals with the meaning of signs and symbols or, in other words,
+with the information behind a piece of data.
+Although most authors agree that semantics concern the relation
+between the expressions of a language and their meanings, opinions diverge
+when explaining the nature of this relation. As a consequence, there is a
+long-standing philosophical dispute concerning the meaning of “meaning”
+(Gärdenfors, 2000). A major divergence on the ontological status of the
+semantic relation concerns whether semantics is referential or not. In
+referential semantics, there are some kinds of objects (things in the world
+or mental entities) that are the meanings of linguistic expressions. Within
+the area of philosophy of language there is also a functionalist tradition of
+meaning which is non-referential. According to (Gärdenfors, ibid.), the
+most well-known proponent of this view is the later Wittgenstein, who
+
+===== [原文第 43 页] =====
+
+20 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+defended the view that is often summarized by the slogan “meaning is use”,
+i.e., that the (linguistic) meaning of a linguistic expression is its (canonical,
+proper) communicative function, i.e., its potential contribution to the
+communicative function of utterances of which it forms part. To put it
+simply, in a functionalist approach the meaning of a word is not given by a
+reference to an extra-linguistic entity, but by a set of circumstances and
+intentions in which the word is used.
+From now on we concentrate on the referential approach, due to its
+suitability to the enterprise pursued in this thesis and its compatibility with
+the semantic tradition of fact-based conceptual modeling languages
+(Hirschheim, Klein & Lyytinen, 1995), which are the focus of this work.
+In general terms, a semantic definition for a language L consists of two
+parts: (i) a semantic domain D; (ii) a semantic mapping (or interpretation
+→
+function) from the syntax to the semantic domain, formally I: L D
+(Harel & Rumpe, 2000). The semantic mapping tells us about the meaning
+of each of the language’s expressions in terms of an element of the semantic
+domain.
+In computer science, the relation between the semantic domain and
+the domain conceptualization can be interpreted according to two different
+stances to semantics. In AI research, semantics denote “some form of
+correspondence specified between a surrogate and its intended referent in the world; the
+correspondence is the semantics for the representation” (Davis & Shrobe &
+Szolovits, 1993). In other words, semantics is a mapping (interpretation)
+from the language vocabulary to concepts that stand for entities in the real
+world. Conversely, approaches with heritage in other traditions of
+programming consider semantics without a commitment to a specific real-
+world conceptualization. In these approaches, the term “semantics” is used
+to denote rules for program compilation or automated interpretation.
+According to these approaches, the semantic domain is a mathematical
+domain not necessarily related to a real-world conceptualization. In the AI
+approach, conversely, the semantic domain is typically a material domain,
+such as, engineering, business, medicine or telematics. In (Ferreira Pires,
+1994; Vissers & van Sinderen & Ferreira Pires, 1993), these are called
+formal and architectural semantics, respectively. From now on, we use the term
+domain conceptualization when referring to a real-world conceptualization and
+the term mathematical conceptualization when referring to purely
+mathematical one. Architectural semantics, under the term real-world
+semantics (Partridge, 2002; Sheth & Kashyap, 1992; Vermeer, 1997;
+Vermeer & Apers, 1996), have been perceived as fundamental for
+semantically interoperability and semantic integration of information
+sources. In (Partridge, 2002), for instance, it is claimed that: “Underlying the
+variety of forms of integrating data and applications there is a common semantic task -
+what can be called the ‘semantic matching’. There is a reasonably clear recognition
+
+===== [原文第 44 页] =====
+
+ELEMENTS OF LANGUAGE DESIGN 21
+that the analysis stage of this task needs to focus on identifying the entities that the
+data describes, i.e. the ‘real-world semantics’”.
+In (Ferreira Pires, 1994; Vissers & van Sinderen & Ferreira Pires, 1993),
+it is argued that designers should concentrate on the elaboration of models,
+using the modeling language merely as a vehicle for the representation of
+design characteristics. A modeling language can only be useful for its
+community of users, if its vocabulary, syntax, semantic and pragmatics, are
+defined based on the needs of this community for the elaboration of
+specifications. This view, supported here, emphasizes the precedence of
+real-world concepts over mathematical concepts in the design and
+evaluation of modeling languages or, in other words, the precedence of
+real-world semantics over purely mathematical semantics.
+In section 2.2 we discuss in detail the relation between a language (as a
+set of interrelated modeling primitives) and a domain conceptualization, in
+the definition of the real-world semantics of this language.
+2.1.3 Pragmatics
+Following Morris’ definition (Morris, 1938), pragmatics concerns “the
+relation of signs to (human) interpreters”. Human users have contact with a
+modeling language (and with specifications produced in this language) via
+the language’s concrete syntax.
+A system of concrete syntax may be considered to be a collection of
+objects and some relations between these objects. The type (visual or
+otherwise) of a particular representation, and more generally of a language,
+is determined by the characteristics of the symbols used to express these
+objects and relations (Gurr, 1999). Throughout this discussion we use the
+term symbol in a broad sense. Thus, our symbol definition includes visual
+features (e.g., morphological, geometric, spatial and topological relations)
+used by diagrammatic languages to represent objects and relations.
+In sentential languages, there is a clear separation between vocabulary,
+syntax and semantics. The syntactic rules which permit construction of
+sentences, may be completely independent of the chosen vocabulary, and
+may be clearly distinguished from a definition of semantics. For example,
+let P be a propositional logic whose vocabulary consists of the propositions
+∧ ¬
+p and q, and the symbols and representing the logical connectives ‘and’
+and ‘not’, respectively. The syntactic and semantic rules for P tell us,
+respectively, how to construct and interpret formulas using this vocabulary.
+∧¬
+However, we may substitute the symbols {p,q, , } for {X,Y,&,~}
+throughout P to produce a logic which is effectively equivalent to P.
+Alternatively, we could retain the vocabulary and syntax of P, while altering
+the semantics to produce a vastly different logic (ibid.).
+
+===== [原文第 45 页] =====
+
+22 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+The same does not hold for graphical languages, in which vocabulary,
+syntax and semantics are not clearly separable. For example, a graphical
+vocabulary may include shapes such as circles, squares, arcs and arrows, all
+of differing sizes and colors. These objects often fall naturally into a
+hierarchical typing which almost certainly constrains the syntax and,
+furthermore, informs about the semantics of the system. Likewise, spatial
+relations, such as inclusion, are part of the vocabulary but clearly constrain
+the construction of potential diagrams and are likely to be mapped onto
+semantic relations with similar logical properties (ibid.). This idea is
+illustrated by Figure 2.1 below, in which two different languages are used to
+express logical syllogisms. The sentential language of (Figure 2.1.a) and the
+visual language of (Figure 2.1.b) are semantically equivalent. Despite that,
+the inference step that culminates with conclusion (iii) is performed in a
+much more straightforward way in the language of Euler’s circles (figure
+2.1.b). This classic example shows how semantic information can be
+directly captured in a visual symbol. Here a sequence of valid operations is
+performed which cause some consequence to become manifest in a
+diagram, where that consequence is not explicitly insisted upon by the
+operations. This is because the partial order properties of the set inclusion
+relation are expressed via the similarly transitive, irreflexive and asymmetric
+visual properties of proper spatial inclusion in the plane, i.e. the
+representing relation has the same semantic properties as the represented
+relation. This argument is given a formal account by (Shimojima, 1996)
+where immediate inferences like in (Figure 2.1.b) are termed “free-rides”.
+Figure 2-1 Logical
+C
+Syllogism represented
+B
+in a sentential language B
+(a) and in the visual (i) All A are B A
+A
+language of Euler’s (ii) All B are C
+Circles (b) (iii) Ergo, All A are C
+(a) (b)
+In sentential languages, the relationships between symbols are necessarily
+captured in terms of the concatenation relation, which must then be
+interpreted by some intermediate abstract syntax (Gurr, 1999). In visual
+languages, intrinsic properties of the representation system can be
+systematically used to directly correspond to properties in the represented
+domain. Gurr uses the term directness to denote the correspondence
+between properties of representations and the properties of which they
+represent, and the term systematicity to denote the systematic application of
+directness in the design of systems of concrete syntax.
+
+===== [原文第 46 页] =====
+
+ELEMENTS OF LANGUAGE DESIGN 23
+A notion of key importance to the discussion promoted here is the one
+of implicature proposed by the philosopher of language H. P. Grice (Grice,
+1975, 1978). An implicature is anything that is inferred from an utterance
+but that is not a condition for the truth of the utterance. Grice distinguishes
+between the meaning of a sentence and what is implied by it. For instance,
+the utterance “John has 14 children” commonly implicates “John has precisely
+14 children”, even though it would be compatible with John having 20
+children. Likewise, the sentences “You should work as well as study” and “You
+should study as well as work”, despite of perhaps being semantically equivalent,
+can implicate different things. A conversational implicature is founded on
+the assumption that conversational participants will adhere to, what Grice
+names, a cooperative principle. According to Grice, the cooperative principle
+governs informative conversational discourse and is based upon the
+assumption that conversational participants adhere to certain rules, named
+conversational maxims, and, as consequence, that they will construct and
+recognize utterances as carrying intended implied information and, avoiding
+unwanted implications. Conversational maxims state that a speaker is
+assumed to make contributions in a dialogue which are relevant, clear,
+unambiguous, brief, not overly informative and true according to the speaker’s
+knowledge. When a statement breaches any one of these maxims, additional
+meaning is inferred. To illustrate this idea the following dialogue is
+presented:
+A. How are you doing?
+B. Still alive.
+In this example, the conversational maxim of relevance is broken. This
+leads to the interpretation by implicature – in addition to the obvious
+interpretation that the person is alive – that the person is not in good health
+or is experiencing some difficulties.
+The relevance of notion such as systematicity, implicatures, and
+conversational maxims to the design of (visual) modeling languages can be
+motivated as follows. When correctly employed, systematicity can result in
+major increases in the effectiveness of the diagram for performing specific
+tasks. For instance, in (Hahn & Kim, 1999), the authors show how three
+semantically equivalent languages, namely, UML activity, sequence and
+collaboration diagrams can differ drastically in terms of effectiveness when
+employed for model integration. In contrast, whenever misused or
+neglected, implicatures can communicate incorrect information and induce
+the user to make incorrect inferences about the semantics of the domain.
+To illustrate this idea, we show in figure 2.2, 2.3 and 2.4 three versions of
+the same diagram. This example is cited by (Gurr, 1999) and has been
+
+===== [原文第 47 页] =====
+
+24 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+taken from (Marks & Reiter, 1990). Figure 2.2 represents a computer’s
+disk subsystem. The visual concrete syntax also expresses relations and
+intrinsic properties of represented domain entities via either icons or other
+visual features such as the use of spatial inclusion within a box drawn with a
+dotted line denoting membership of a subsystem. In figure 2.3, the
+inherent ordering of graphical symbols used to represent the nodes can be
+incorrectly interpreted that all nodes in the represented network fall into a
+single conceptual category, in which they are similarly ordered. In figure
+2.4 we can find several examples of directly inferred incorrect information:
+(i) one of the device queues in the upper section of the diagram has been
+laid out irregularly which can be interpreted that this queue must be
+different than the others somehow; (ii) in the lower section of the diagram
+the disk-symbols are organized as two separated groups, wrongly
+implicating that this division reflects some grouping in the domain; (iii) the
+line-width used for the lower queue in the channel facility differs from the
+one used for all other queues in the diagram; (iv) a different font has been
+used for the channel facility’s text label, wrongly implying that it must have
+different subsystem status.
+Figure 2-2
+Representation of a
+computer’s disk
+subsystem
+
+===== [原文第 48 页] =====
+
+ELEMENTS OF LANGUAGE DESIGN 25
+Figure 2-3 Semantically
+equivalent alternative
+representation of the
+model depicted in figure
+2-2
+\
+Figure 2-4 Semantically
+equivalent alternative
+representation of the
+model depicted in figure
+2-2
+All three diagrams of Figures 2.2, 2.3 and 2.4 faithfully portray all the
+features of the assumed network model, i.e., diagrams 2.3 and 2.4 cannot
+be considered misleading through purely semantic considerations. The
+problematic implications of these diagrams do not follow from the
+incorrect use of the symbols but rather by various aspects of its semantics
+which are not explicitly specified, but that can be misleading (Gurr, 1999).
+While examples of Figures 2.3 and 2.4 illustrate the potential traps of
+ignoring pragmatic aspects of diagrams, other research has shown that the
+efficacy of diagrams for communicating information can be increased by the
+correct usage of such aspects. Studies by Petre and Green (Petre & Green,
+1992) of engineers using CAD systems for designing computer circuits,
+demonstrated that the most significant difference between novices and
+experts is in the use of layout to capture domain information. In such
+circuit diagrams, the layout of components is not specified as being
+
+===== [原文第 49 页] =====
+
+26 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+semantically significant. Nevertheless, experienced designers exploit layout
+to carry important information, e.g. by grouping together components that
+are functionally related. By contrast, certain diagrams produced by novices
+were considered poor because they either failed to use layout or, in
+particularly ‘awful’ examples, were especially confusing through the misuse
+of common layout conventions informally adopted by experienced
+engineers (Gurr, 1999).
+2.1.4 Real-World Semantics
+One of the main success factors behind the use of a modeling language is its
+ability to provide to its target users a set of modeling primitives that can
+directly express relevant domain abstractions. Domain abstractions are
+constructed in terms of concepts, i.e., abstract representations of certain
+aspects of entities that exist in a given domain that we name here a domain
+conceptualization. An abstraction of a certain state of affairs expressed in terms
+of a set of domain concepts, i.e., according to a certain conceptualization, is
+termed a model in this work (Ferreira Pires, 1994; van Sinderen, 1995).
+Take as an example the domain of genealogical relations in reality. A certain
+conceptualization of this domain can be constructed by considering
+concepts such as Person, Man, Woman, Father, Mother, Offspring, being the father
+of, being the mother of, among others. By using these concepts, we can
+articulate a conceptual model of certain facts in reality such as, for instance,
+that a man named John is the father of another man named Paul.
+Conceptualizations and Models are abstract entities that only exist in the
+mind of the user or a community of users of a language. In order to be
+documented, communicated and analyzed they must be captured, i.e.
+represented in terms of some concrete artifact. This implies that a language
+is necessary for representing them in a concise, complete and unambiguous
+way.
+Figure 2.5 represents the relation between a language, a
+conceptualization and the portion of reality that this conceptualization
+abstracts. This picture depicts the well-known Ullmann’s triangle (Ullmann,
+1972). This triangle derives from that of Ogden and Richards (Ogden &
+Richards, 1923) and from Ferdinand de Saussure (de Saussure, 1986), on
+whose theories practically the whole modern science of language is based.
+
+===== [原文第 50 页] =====
+
+ELEMENTS OF LANGUAGE DESIGN 27
+Concept
+(conceptualization)
+Figure 2-5 Ullmann’s
+Triangle: the relations
+between a thing in
+reality, its
+represents abstracts
+conceptualization and a
+symbolic representation
+of this conceptualization
+Symbol refers to Thing
+(language) (reality)
+The represents relation concerns the definition of language L real-world
+semantics. The dotted line between language and reality in this figure
+highlights the fact that the relation between language and reality is always
+intermediated by a certain conceptualization (Baldinger, 1980). This
+relation is elaborated in Figure 2.6 that depicts the distinction between a
+model and its representation, and their relationship with the
+conceptualization and representation language. In the scope of this work
+the representation of a model in terms of a representation language L is
+called a model specification (simply specification, or representation) and the
+language L used for its creation is called a modeling (or specification) language.
+Figure 2-6 Relations
+between represented by
+conceptualization, Conceptualization L M a o n d g e u l a in g g e
+Model, Modeling interpreted as
+Language and
+Specification
+used to used to
+instance of compose instance of compose
+represented by
+Model Specification
+interpreted as
+As previously mentioned, we defend the precedence of real-world concepts
+over formal concepts and implementational issues in the design of
+conceptual modeling languages. In particular, this thesis is not concerned
+with specific aspects of language technology such as formal syntax and
+semantics but with the so-called domain appropriateness and comprehensibility
+appropriateness of a given language (Krogstie, 2000; Halpin, 1998). In order
+for a specification S to faithfully represent a model M, the modelling
+primitives of the language L used to produce S should faithfully represent
+the domain conceptualization C used to articulate the represented model
+
+===== [原文第 51 页] =====
+
+28 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+M. The domain Appropriateness of language is a measure of the suitability of a
+language to model phenomena in a given domain, or in other words, of its
+truthfulness of a language to a given domain reality. On a different aspect,
+different languages and specifications have different measures of pragmatic
+adequacy. Comprehensibility appropriateness refers to how easy is for a user a
+given language to recognize what that language’s constructs mean in terms
+of domain concepts and, how easy is to understand, communicate and
+reason with the specifications produced in that language.
+The measures of these two quality criteria for a given language and
+domain are aspects of the represents relation depicted in figure 2.6. In the
+following section we elaborate on these aspects and present a framework to
+systematically evaluate the domain and comprehensibility appropriateness
+in accordance with a domain conceptualization. The abstract relation in
+figure 2.5 is discussed in chapter 3.
+2.2 A Framework for Language Evaluation
+The purpose of the current chapter is to discuss the design and evaluation
+of artificial modeling languages for capturing phenomena in a given material
+domain according to a conceptualization of this domain. Before we aim at
+this target at a language level, i.e., at a level of a system of representations,
+we start discussing the simpler relation between a particular specification
+and a particular abstraction of a portion of reality, i.e., a particular model.
+In (Gurr, 1998, 1999), the author presents a framework to formally
+evaluate the relation between the properties of a representation system and
+the properties of the domain entities they represent. According to him,
+representations are more or less effective depending on the level of
+homomorphism between the algebras used to represent what he terms the
+representing and the represented world, which correspond to the specification
+and model in our vocabulary, respectively.
+Isomorphism is defined in mathematics as follows. Let A and B be two
+algebras, we say that a mapping between A and B is homomorphic iff the
+structure of relations over the elements of A is preserved by the relations
+which hold over the corresponding elements in B. However, if a
+homomorphism exists from A to B it does not mean that they are identical.
+It may be, for instance, that there are elements in B which are not mapped
+onto any element in A. Alternatively there can be individual elements in B
+which are mapped by to more than one element of A. If there is a
+homomorphic mapping between A and B and every element of B is mapped
+to by a unique element of A then the two algebras are identical and are said
+to be isomorphic (Gurr, 1999).
+
+===== [原文第 52 页] =====
+
+A FRAMEWORK FOR LANGUAGE EVALUATION 29
+For example, consider the diagram depicted in figure 2.7 as a
+representation of four integers (e.g., from 1 to 4) and their ordering, where
+integers are represented by squares labeled with capital letters and the less-
+than relation is represented by the transitive closure of is-arrow-connected. In
+this case we may use the algebras ({1, 2, 3, 4},{<}) and ({A, B, C,
+D},{transitive closure of is-arrow-connected}) to describe the model and
+specification (diagram), respectively. One possible representational
+mapping between these entities maps 1-4 to A-D, respectively, and < to
+the transitive closure of is-arrow-connected. The individuals in the model
+which are represented by each of the symbols A-D are shown between
+brackets in the picture 2.7. This kind of semantic correspondence (that also
+appears in figure 2.9, 2.11, 2.13, 2.14 and 2.16) is not part of the language
+itself and is shown in the pictures with the only purpose of enhancing
+clarity of our explanations.
+Figure 2-7 A
+A B C D
+representation for the
+numbers domain
+{1} {2} {3} {4}
+Gurr argues at length that the stronger the match between a model and its
+representing diagram, the easier is to reason with the latter. The easiest case
+is when these matches are isomorphisms. The implication of this for the
+human agent who interprets the diagram is that his interpretation correlates
+precisely and uniquely with an abstraction being represented. By contrast,
+where the correlation is not an isomorphism then there may potentially be
+a number of different models which would match the interpretation.
+The evaluation framework proposed by Gurr focuses on evaluating the
+match between individual diagrams and the state of affairs they represent.
+In (Wand & Weber, 1989, 1990; Weber, 1997), another framework is
+defined for evaluating expressiveness and clarity of modeling grammars, i.e.,
+with the focus on the system of representations as a whole. In our work,
+these two proposals are merged in one single evaluation framework. We
+focus our evaluation on the level of the system of representations.
+Nevertheless, as it will be shown in the following subsections, by
+considering desirable properties of the mapping of individual diagrams onto
+what they represent, we are able to account for desirable properties of the
+modeling languages used to produce these diagrams, extending in this way
+Wand & Weber’s original proposal.
+In (Gurr, 1999), four properties are defined, which are required to
+hold for a homomorphic correlation to be an isomorphism: lucidity,
+soundness, laconicity and completeness. These properties are discussed as
+follows.
+
+===== [原文第 53 页] =====
+
+30 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+2.2.1 Lucidity and Construct Overload
+A specification S is called lucid with respect to (w.r.t.) a model M if a
+(representation) mapping from M to S is injective. A mapping between M
+and S is injective iff every entity in the specification S represents at most
+one (although perhaps none) entity of the model M. An example of an
+injective mapping is depicted in figure 2.8.
+Figure 2-8 Example of a
+Lucid representation
+mapping from Model to
+Specification
+Model Specification
+The notion of lucidity at the level of individual diagrams is strongly related
+to the notion of ontological clarity at the language level as discussed in
+(Weber, 1997; Wand & Wang, 1996; Wand & Weber, 1989). In (Weber,
+1997), the author states that the ontological clarity of a modeling grammar
+is undermined by what they call construct overload: “construct overload occurs
+when a single grammatical construct can stand for two or more ontological constructs,
+The grammatical construct is overloaded because it is being used to do more than one
+job.”
+The notions of lucidity and ontological clarity albeit related are not
+identical. A construct can be overloaded in the language level, i.e. it can be
+used to represent different concepts, but every manifestation of this
+construct in individual specifications is used to represent only one of the
+possible concepts. An example of construct overload w.r.t. the
+conceptualization proposed in chapters 4 to 7 occurs in the relation
+construct in the relational data model (Codd, 1970), which is used both to
+represent object types (e.g. Person, Car, Student) and types whose instances are
+mutual properties shared by individual objects (e.g., enrolment, marriage).
+However, it is not the case that in a particular model the relation construct
+is used to represent a type whose instances are both objects and mutual
+properties. Figure 2.9 exemplifies a non-lucid representation. In this case,
+the construct X is used to represent two entities of the model, namely the
+numbers 2 and 3. In this case, although the representation system does not
+have a case of construct overload (since labeled boxes only represent
+numbers and arcs only represent the less-than relation between numbers)
+the resulting specification is non-lucid. In summary, the absence of
+construct overload in a language does not directly prevent the construction
+
+===== [原文第 54 页] =====
+
+A FRAMEWORK FOR LANGUAGE EVALUATION 31
+of non-lucid representations in this language. Additionally, construct
+overload does not entail non-lucidity.
+Nevertheless, non-lucidity can also be manifested at a language level.
+We say that a language (system of representation) is non-lucid according to
+a conceptualization if there is a construct of the language which is non-
+lucid, i.e., a construct that when used in a specification of a model
+(instantiation of this conceptualization) stands for more than one entity of
+the represented model. As demonstrated in chapter 6, the UML construct
+of an association class can be seen as a non-lucid construct (according to
+the conceptualization presented in that chapter) since it represents
+simultaneously a mutual property shared by a multitude of entities (e.g.,
+marriage) and a relation4 (e.g., being-the-husband-of, being-the-wife-of, being-
+married-to) induced by this property. Non-lucidity at the language level can
+be considered as a special case of construct overload that does entail non-
+lucidity at the level of individual specifications.
+Construct overload is considered an undesirable property of a modeling
+language since it causes ambiguity and, hence, undermines clarity. When a
+construct overload exists, users have to bring additional knowledge not
+contained in the specification to understand the phenomena which are
+being represented. For instance, in the relational data model example given
+above, users have to examine the relations to determine whether an object
+type or a mutual property type is being represented. A non-lucid
+representation language entails non-lucid representations which clearly
+violate the Gricean conversational maxim that requires contributions to be
+neither ambiguous nor obscure. In summary, a modeling language should
+not contain construct overload and every instance of a modeling construct
+of this language should represent only one individual of the represented
+domain abstraction.
+Figure 2-9 Example of a
+A X D
+Non-Lucid diagram
+{1} {2,3} {4}
+2.2.2 Soundness and Construct Excess
+A specification S is called sound w.r.t. a model M if a (representation)
+mapping from M to S is surjective. A representation mapping from M to S is
+surjective iff the corresponding interpretation mapping from S and M is
+total, i.e. iff every entity in the specification S represents at least one entity
+4 The notions of object type, mutual property (relator type) and relation among others are
+defined and discussed in depth in chapter 6 of this thesis.
+
+===== [原文第 55 页] =====
+
+32 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+of the model M (although perhaps several). An example of a surjective
+representation mapping is depicted in figure 2.10.
+Figure 2-10 Example of
+a Sound representation
+mapping from Model to
+Specification
+Model Specification
+An example of an unsound diagram is illustrated in figure 2.11. The arc
+connecting the labeled boxes D and A does not stand for any relation in the
+represented world.
+Unsoundness at the level of individual specifications is strongly related
+to unsoundness at language level, a property that is termed construct excess
+by Weber: “construct excess occurs when a grammatical construct does not map onto
+an ontological construct” (Weber, 1997).
+In analyzing information system grammars in terms of an ontological
+theory, Weber advocates that the common notion of an optional attribute can
+be considered a case of construct excess. He claims that according to the
+theory used, there is no such a thing as an optional property. For instance,
+it is not the case that a person has the “optional property” of having children
+but, instead that there is a subtype of Person, say Parent, whose instances
+all have this property. Although construct excess can result in the creation
+of unsound specifications, soundness at the language level does not prohibit
+the creation of unsound specifications. For example, there is no construct
+excess in the language used to produce the specification of figure 2.11.
+An unsound diagram violates the Gricean cooperative principle since any
+represented construct will be assumed to be meaningful by users of the
+language. Since no mapping is defined for the exceeding construct, its
+meaning becomes uncertain, hence, undermining the clarity of the
+specification. According to (Weber, 1997), users of a modeling language
+must be able to make a clear link between a modeling construct and its
+interpretation in terms of domain concepts. Otherwise, they will be unable
+to articulate precisely the meaning of the specifications they generate using
+the language. Therefore, a modeling language should not contain construct
+excess and every instance of its modeling constructs must represent an
+individual in the domain.
+
+===== [原文第 56 页] =====
+
+A FRAMEWORK FOR LANGUAGE EVALUATION 33
+A B C D
+Figure 2-11 Example of
+an Unsound diagram {1} {2} {3} {4}
+2.2.3 Laconicity and Construct Redundancy
+A specification S is called laconic w.r.t. a model M if the interpretation
+mapping from S to M is injective, i.e. iff every entity in the model M is
+represented by at most one (although perhaps none) entity in the
+representation S. An example of an injective interpretation mapping is
+depicted in figure 2.12. The notion of laconicity in the level of individual
+specifications is related to the notion of construct redundancy in the
+language level in (Weber, 1997): “construct redundancy occurs when more than
+one grammatical construct can be used to represent the same ontological construct.”
+Figure 2-12 Example of
+a Laconic Interpretation
+mapping from
+Specification to Model
+Model Specification
+Once again, despite of being related, laconicity and construct excess are two
+different (even opposite) notions. On one hand, construct redundancy does
+not entail non-laconicity. For example, a language can have two different
+constructs to represent the same concept. However, in every situation the
+construct is used in particular specifications it only represents a single
+domain element. On the other hand, the lack of construct redundancy in a
+language does not prevent the creation of non-laconic specifications in that
+language. An example of a non-laconic diagram is illustrated in figure 2.13.
+In this picture, the same domain entity (the number 3) is represented by
+two different elements (C and C ) although the representation language
+1 2
+used does not contain construct redundancy.
+
+===== [原文第 57 页] =====
+
+34 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+C1
+Figure 2-13 Example of
+a Non-Laconic diagram {3}
+A B D
+{1} {2} {4}
+C2
+{3}
+Non-laconicity can also be manifested at the language level. We say that a
+language is non-laconic if it has a non-laconic modeling construct, i.e. a
+construct that when used in a specification of a model causes an entity of
+this model to be represented more than once. For instance, take a version
+of the labeled boxes language used so far and let the less-than relation
+between numbers be represented both as the transitive closure of the is-arrow-
+connected and by the is-smaller-than relation between labeled boxes. All
+specifications using this representation (e.g. figure 2.14) are deemed non-
+laconic. Non-laconicity at the language level can be considered as a special
+case of construct redundancy that does entail non-laconicity at the level of
+individual diagrams.
+Figure 2-14 Example of
+a Non-Laconic diagram
+generated by a Non-
+D
+Laconic language C
+B
+A
+{1} {2} {3} {4}
+In (Weber, 1997), the authors claim that construct redundancy ”adds
+unnecessarily to the complexity of the modeling language” and that “unless users have
+in-depth knowledge of the grammar, they may be confused by the redundant construct.
+They might assume for example that the construct somehow stands for some other type
+of phenomenon.” Therefore, construct redundancy can also be considered to
+undermine representation clarity. Non-laconicity also violates the Gricean
+principle, since redundant representations can be interpreted as standing
+for a different domain element. In summary, a modeling language should
+not contain construct redundancy, and elements in the represented domain
+should be represented by at most one instance of the language modeling
+constructs.
+2.2.4 Completeness
+A specification S is called complete w.r.t. a model M if an interpretation
+mapping from S to M is surjective. An interpretation mapping from S to M is
+surjective iff the corresponding representation mapping from M to S is
+
+===== [原文第 58 页] =====
+
+A FRAMEWORK FOR LANGUAGE EVALUATION 35
+total, i.e., iff every entity in a model (instance of the domain
+conceptualization) is represented by at least one (although perhaps many)
+entity in the representation S. An example of a surjective interpretation
+mapping is depicted in figure 2.15.
+Figure 2-15 Example of
+a Complete
+Interpretation mapping
+from Specification to
+Model
+Model Specification
+The notion of completeness at the level of individual specifications is
+related to the notion of ontological expressiveness and, more specifically,
+completeness at the language level, which is perhaps the most important
+property that should hold for a representation system. A modeling language
+is said to be complete if every concept in a domain conceptualization is
+covered by at least one modeling construct of the language. Language
+incompleteness entails lack of expressivity, i.e., that there are phenomena in
+the considered domain (according to a domain conceptualization) that
+cannot be represented by the language. Alternatively, users of the language
+can choose to overload an existing construct, thus, undermining clarity.
+In chapter 8 of this thesis, when evaluating the Unified Modeling
+Language (UML) in terms of the conceptualization proposed in chapters 4
+to 7, examples of incompleteness abound. To mention two cases, there are
+several different sorts of object types and part-whole relations in the
+conceptualizations proposed in chapter 4 and 5, respectively, which are not
+directly represented by any construct of the language. In both cases, the
+distinct concepts present in the conceptualization are overloaded by the
+language constructs of class and aggregation/composition, respectively.
+An incomplete modeling language is bound to produce incomplete
+specifications unless some existing construct is overloaded. However, the
+converse is not true, i.e. a complete modeling language can still be used to
+produce incomplete specifications. An example of the latter is shown in
+figure 2.16. In this picture, a domain element (the 3 < 4 relation) is not
+present in the representation. In accordance with the detailed account of
+Grice’s cooperative principle (specifically, that all necessary information is
+included), specification and language designers should attempt to ensure
+completeness as most readers assume this to be true. In summary, a
+modeling language should be complete w.r.t. a domain conceptualization
+and every element in a domain abstraction (instance of this domain
+
+===== [原文第 59 页] =====
+
+36 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+conceptualization) must be represented by an element of a specification
+built using this language.
+Figure 2-16 Example of
+A B C D
+an Incomplete diagram
+{1} {2} {3} {4}
+2.3 Conceptualization and Ontology
+In section 2.2, we advocate that the suitability of a language to create
+specifications in a given domain depends on how “close” the structure of the
+specifications constructed using that language resemble the structure of the
+models (domain abstractions) they are supposed to represent. To put it
+more technically, a specification S produced in a language L should be, at
+least, a homomorphism of the model M that S represents.
+The framework presented in section 2.2 is ultimately based on the
+analysis of the relation between the structure of a modeling language and
+the structure of a domain conceptualization.
+What is referred by structure of a language can be accessed via the
+description of the specification of conceptual model underlying the language,
+i.e., a description of worldview embedded in the language’s modeling
+primitives. In (Milton & Kamierczak, 2004), this is called the ontological
+metamodel of the language, or simply, the ontology of the language. From a
+philosophical standpoint, this view is strongly associated with Quine
+(Quine, 1969), who proposes that an ontology can be found in the
+ontological commitments of a given language, that is, the entities the primitives
+of a language commit to the existence of. For example, Peter Chen’s Entity
+Relationship model (Chen, 1976) commits to a worldview that accounts for
+the existence of three types of things: entity, relationship and attribute.
+This idea can be understood in analogy to the distinction between a
+conceptual model and design model in information systems and software
+engineering. Whilst the former is only concerned with modeling a view of
+the domain according to a given application, the latter is committed to
+translating the model of this view on the most suitable implementation
+according to the underlying implementational environment and also
+considering a number of non-functional requirements (e.g., security, fault-
+tolerance, adaptability, reusability, etc.). Likewise, the specification of the
+conceptual model underlying a language is the description of what the
+primitives of a language are able to represent in terms of real-world
+phenomena. In some sense (formally characterized in chapter 3), it is the
+representation of a conceptualization of the domain in terms of the
+
+===== [原文第 60 页] =====
+
+CONCEPTUALIZATION AND ONTOLOGY 37
+language’s vocabulary. In the design of a language, these conceptual
+primitives can be translated into a different set of primitives. For example,
+it can be the case that a conceptual primitive is not directly represented in
+the actual abstract syntax of a language, but its modeling capabilities (the
+real world concept underlying it) can be translated to several different
+elements in the language’s abstract syntax due to non-functional
+requirements (e.g., pragmatics, efficiency). Nonetheless, the design of a
+language is responsible for guaranteeing that the language’s syntax, formal
+semantics and pragmatics are conformant with this conceptual model.
+From now on, the Modeling Language icon depicted in figure 2.6 represents
+the specification of the conceptual model underlying the language, or what
+we shall name the language metamodel specification.
+The structure of domain conceptualization must also be made accessible
+through an explicit and formal description of the corresponding portion of
+reality in terms of a concrete artifact, which is termed here a domain reference
+ontology, or simply, a domain ontology. The idea is that a reference ontology
+should be constructed with the sole objective of making the best possible
+description of the domain in reality w.r.t. to a certain level of granularity
+and viewpoint. Additionally, it should be constructed using formal and
+methodological tools which have been developed by the area of formal
+ontology (Husserl, 1970) in philosophy. Finally, it should be application
+independent and not be biased towards a specific mathematical model or
+formal theory.
+The notion of ontology as well as its role in the explicit representation
+of conceptualizations is discussed in depth and given a formal
+characterization in chapter 3.
+2.3.1 Designing a Visual Modeling Language for the Domain of
+Genealogy: An Example
+In the sequel we illustrate these rather abstract notions discussed so far
+with an example in the domain of genealogical relations. This domain is
+simple and familiar and, hence, can be useful for illustration purposes.
+Nonetheless, it is still not a completely artificial example since there are,
+in practice, standard modeling languages to represent genealogical
+relations and a number of applications that make use of these standards
+(Howells, 1998). A certain conceptualization of this domain can be
+articulated by considering concepts such as person, living person, deceased
+person, father, mother, offspring, fatherOf and motherOf. These concepts are
+related to each other and have their interpretation constrained by
+axioms imposed on their definitions. Figure 2.17 depicts a domain
+ontology representing a possible conceptualization in this domain. The
+modeling primitives of the UML profile (OMG, 2003b) used to represent
+
+===== [原文第 61 页] =====
+
+38 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+this ontology are part of the ontology representation language proposed
+throughout this work. The class stereotypes present in this specification
+(kind, subkind, role and phase), in particular, are discussed in depth in
+chapter 4.
+The diagram in this picture is complemented by the following axioms:
+– A person x is a parentOf person y iff x is fatherOf y or x is motherOf y;
+– A person x is a ancestorOf person y iff x is parentOf y or there is a person z
+such that z is an parentOf y and x is ancestorOf z;
+– A person cannot be its own ancestor (i.e., the ancestorOf relation is
+irreflexive);
+– If a person x is an ancestorOf person y then y cannot be an ancestorOf x
+(i.e., the ancestorOf relation is asymmetric);
+– If a person x is an ancestorOf person y and y is an ancestorOf person z then
+x is an ancestorOf z (i.e., the ancestorOf relation is transitive).
+Figure 2-17 An
+«phase»
+Ontology for the LivingPerson
+Genealogy Domain
+«phase» {disjoint,complete}
+DeceasedPerson
+«kind»
+Person
+{disjoint,complete}
+«subKind» «subKind»
+Man Woman
+«role» «role»
+Ancestor Parent «role»
+Offspring
+1..2 1..*
+motherOf
+«role»
+Mother
+0..1 1..*
+«role»
+Father
+fatherOf
+0..1
+{disjoint,complete}
+/parentOf 1..*
+/ancestorOf
+«role»
+1..* Descendent
+By representing a conceptualization of this domain in terms of this concrete
+artifact we can design a language to express phenomena in this domain
+capturing characteristics that this conceptualization deems relevant. For
+instance, according to this domain ontology, Person is an abstract type, i.e.,
+one that cannot have direct instances. This is represented in this notation
+
+===== [原文第 62 页] =====
+
+CONCEPTUALIZATION AND ONTOLOGY 39
+by depicting the name of type in italics. The abstract type Person is
+partitioned in two independent suptyping structures:
+1. Man, Woman: this partition represents that every individual person
+(instance of type Person) in the universe of discourse is either a man (an
+instance of Man) or woman (instance of Woman). Moreover, due to the
+«subKind» stereotype, it states that every man is necessarily a man (in the
+modal logics sense), i.e., every instance of the type man is a man in
+every possible situation considered by the model. We say in this case
+that Man is a rigid classifier (see chapter 4). Mutatis Mutandis the same
+applies to instances of the type Woman. Finally, it states that both
+individual man and woman obey a principle of identity supplied by the type
+Person (due to the presence of the «kind» stereotype). The notion of a
+principle of identity is discussed in depth in chapter 4. For now, we can
+say that every instance of Person maintains its identity (i.e., it is the same
+Person) in every circumstance considered by the model;
+2. LivingPerson, DeceasedPerson: this partition represents that every
+individual person in the universe of discourse is either a living person or
+a deceased one. However, in contrast to the 〈Man,Woman〉 partition,
+an instance of LivingPerson is not necessarily so (in the modal sense),
+i.e., LivingPerson is a anti-rigid classifier (see chapter 4). Every instance
+of LivingPerson is only contingently an instance of LivingPerson (again in the
+modal sense). That is to say that for every x such that x is LivingPerson
+there is a counterfactual situation in which x is not a LivingPerson, which
+in this case, implies that x is a DeceasedPerson in this counterfactual
+situation. One more, Mutatis Mutandis, the same applies to instances of
+DeceasedPerson. These facts are implied by the presence of «phase»
+stereotyped classifiers and the associated constraint that they must be
+defined in a partition.
+A cross-relation of these two partitions give us four concrete classifiers, i.e.,
+classifiers that can have direct instances, let us name them LivingMan,
+DeceasedMan, LivingWoman and DeceasedWoman. Every instance of person in a
+given situation is necessarily an instance of one of these classifiers. A
+suitable modeling language must have modeling primitives that conform to
+these constraints. Other constraints of the possible models according to this
+ontology include: that every offspring can have at maximum one father and
+one mother; the ancestorOf relation (defined to hold between instances of
+Person) is irreflexive, antisymmetric and antitransitive. The set of constraints
+captured in this ontology represents part of the conceptualized structure of
+
+===== [原文第 63 页] =====
+
+40 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+the domain. This structure must be taken into account in the design (an
+evaluation) of a language to model genealogical relations.
+By having a conceptualization (abstract entity) represented in terms of a
+domain ontology, and by applying the framework discussed in section 2.2,
+one can, in a precise manner, design a suitable modeling language for that
+given domain. In this particular case, we are able to design a language L
+1
+whosemetamodel specificationS is isomorphic to the ontology of figure
+L1
+2.17. The primitives of this language are presented in figure 2.18 below.
+Figure 2-18 Domain Language composition of
+Concepts and their L1 is-arrow-path-connected
+with the above
+representing modelling relation in the plane,
+e.g.
+primitives in L
+1 or
+(is-arrow-
+directly- or or
+connected) or
+or
+Ontology
+Living Deceased Living Deceased
+ParentOf Father Mother Offspring AncestorOf
+Man Man Woman Woman
+A number of characteristics should be observed about language L . To start
+1
+with, the language contains modeling primitives that represent all concrete
+classifiers (LivingMan, DeceasedMan, LivingWoman, DeceasedWoman) and non-
+derived relations present in the ontology (fatherOf, motherOf). Consequently,
+we can say that the language is expressive enough to represent all
+characteristics of the domain that are considered relevant by the underlying
+ontology. Moreover, in the mapping from ontology O of figure 2.17 to the
+metamodel specification S (of language L ) there is no case of construct
+L1 1
+redundancy, construct overload or construct excess.
+In regards to the property of completeness, when mapping the
+elements of a domain ontology to a language metamodel specification we
+must guarantee that these elements are represented in their full formal
+descriptions. In other words, the language metamodel specification S
+L1
+representing the domain ontology O of figure 2.17 must also represent in
+its well-formedness rules this ontology’s full axiomatization. In formal,
+model-theoretic terms, this means that these entities should have the same
+set of logical models. In chapter 3, we discuss this topic in depth and
+present a formal treatment of this idea. The set of logical models of O
+represent the state of affairs in reality deemed possible by a given domain
+conceptualization. In contrast, the set of logical models of S stand for the
+
+===== [原文第 64 页] =====
+
+CONCEPTUALIZATION AND ONTOLOGY 41
+world structures which can be represented by the grammatically correct
+specifications of language L . In summary, we can state that if a domain
+1
+ontology O is fully represented in a language metamodel specification S of
+L1
+L , then the only grammatically correct models of L will be those which
+1 1
+represent state of affairs in reality deemed possible by the domain
+conceptualization represented by O.
+In this example, since we assume that O is fully represented in S , as a
+L1
+consequence, the specifications depicted in figures 2.19.a, 2.19.b and
+2.19.c cannot be considered syntactically valid specification of language L .
+1
+Figure 2-19 Examples
+of grammatically invalid
+models in language L Jack
+1
+Ross Carol Susan
+Ben Ben Ben
+(a) (b) (c)
+In contrast, a valid specification in language L is depicted in 2.20 below.
+1
+Figure 2-20 Example of
+a valid model in
+language L
+1
+Althea
+Jack Judy
+Carol Ross Monica Rachel
+Ben Emma
+
+===== [原文第 65 页] =====
+
+42 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+Another aspect that should be noticed is how the ontology of figure 2.17
+contributes for improving pragmatic efficiency in the concrete syntax of L .
+1
+In (Gurr, 1999), when introducing the framework that has been adapted in
+section 2.2, the author uses regular algebraic structures to model a domain
+conceptualization. We claim that many additional benefits arise from a
+more complete representation of the domain conceptualization than the
+algebra used in his work. We defend the idea that the more we know about
+a domain the better we can design pragmatically effective languages. In
+particular, there are important meta-properties of domain entities (e.g.,
+rigidity, relational dependency) that are not captured by ontologically-neutral
+mathematical languages (see chapter 3, section 3.4.2). The failure to
+consider these meta-properties hinders the possibility of accounting for
+other direct aspects of visual syntaxes. In the case of language L , one can
+1
+observe that:
+1. The types Man and Woman are kinds and, thus, rigid types, which means
+that instances of these types will continue to be so as long as they exist
+in the model. In contrast, an individual man (or woman) can have the
+(intrinsic) properties of begin alive or being dead in different situations. In
+any case, the man which is alive in one circumstance and dead in
+another is the same man, i.e., he maintains his identity across situations.
+In language L , the icons5 used to represent instances of Person
+1
+maintain the stable visual percept, which represents the dichotomy of
+the rigid types Man and Woman. The phases living and deceased are
+represented as variations of this visual percept, that is, the same visual
+percept can appear in different situations as one of the two variations;
+2. The types modeled as concrete Roles in the ontology are Father, Mother
+and Offspring. These types are not only anti-rigid but also relationally
+dependent, i.e., the same instance x of Father can exist in another situation
+in the model without being a Father. Moreover, to be a Father is to be a
+Man who has (at least) one Offspring, i.e., for x to be a Father he must
+share a relational property with another individual who is an instance of
+Offspring. In L , the Parent role is represented by the adjacency relation
+1
+between the icon representing a Person and the arrow-head of the
+symbol representing the parentOf relation. Additionally, the Offspring
+role is represented by the adjacency relation between the icon
+representing a Person and the arrow-tail of the symbol representing the
+parentOf relation. This representation choice highlights the dependency
+of these roles on relations, which in turn, stand for mutual properties
+5 Icon is used here in the Peircean sense, i.e. as a sign that physically resembles what it ‘stands
+for’ (Peirce, 1960).
+
+===== [原文第 66 页] =====
+
+CONCEPTUALIZATION AND ONTOLOGY 43
+shared by their relata. Moreover, it allows for the representation that x
+qua Man maintains its identity in the scope of different relations and
+across different situations.
+3. The ancestorOf relation is represented by the above relation in the plane
+associated with the arrow-path-connectedness, i.e., if x and y are two
+persons that are path-connected and x is above y in the plane then x is
+an ancestorOf y. The composed relation above-path-connect is also
+irreflexive, asymmetric and transitive, i.e., a strict partial order relation.
+These are exactly the same meta-properties as enjoyed by the
+ancestorOf relation. For this reason, the conclusion that (x ancestorOf
+z) if (x ancestorOf y) and (y ancestorOf z) is directly inferred from (x is
+above-path-connected-to z) if (x above-path-connected-to y) and (y
+above-path-connected-to z).
+By instantiating the pattern of figure 2.6 to this domain we obtain the
+correspondence depicted in figure 2.21. The ontology O of figure 2.17 is a
+concrete representation of a given conceptualization of the genealogy
+domain. In this case, we have the ideal situation that the metamodel of
+language L is identical to this ontology. The genealogy concepts
+1
+represented in O are used to articulate models of individual state of affairs
+in reality. A specification in language L (such as the one of figure 2.20) is a
+1
+concrete artifact representing one of these models.
+Figure 2-21 Instantiating
+the pattern of figure 2.6 con g ce e p n t e u a a lo li g za y t ion represented by Lan c g o u m ag p e o L s 1 e u t s h e e d to
+for the domain of represented in the specification in
+genealogy ontology of interpreted as Fig.2.20
+fig. 2.17
+instance of c u o s m e p d o t s o e instance of c u o s m e p d o t s o e
+Model of represented by
+state of affairs Specification in
+depicted in fig. Fig.2.20
+2.20 interpreted as
+In this example, the suitability of language L is evaluated w.r.t. a specific
+1
+conceptualization and, more precisely, w.r.t. a specification of this
+conceptualization captured in the domain ontology of figure 2.17. A
+question that one may ask is how to evaluate the adequacy of a
+conceptualization and the corresponding ontology? In other words, how
+good is a conceptualization as an abstraction of a given universe of discourse
+or portion of reality (see abstracts relation in figure 2.5) and how good is an
+ontology as a representation of this conceptualization. The construction of a
+
+===== [原文第 67 页] =====
+
+44 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+particular conceptualization, i.e. a particular shared abstraction of reality,
+should be based on the consensus of a community of domain experts, and
+could be supported by both theoretical and empirical evidence. An
+ontology, conversely, is a concrete artifact which is developed by an
+engineering process (Gómez-Pérez, Fernández-López, & Corcho, 2004),
+which includes the activities of requirements specification and evaluation
+(among others). We shall resume the discussion about these issues in
+chapter 3.
+2.3.2 Meta-Conceptualization and General Conceptual
+Modeling Languages
+A domain such as the genealogy discussed in previous section is what we
+have previously named a material domain (Smith, 1989; Little, 2003) and a
+language, such as L ,designed to model phenomena in this domain is called
+1
+a domain-specific language. The design of domain-specific languages is a
+current and important research topic (Kelly & Tolvanen, 2000; Tolvanen,
+Gray & Rossi, 2004; Bottoni & Minas, 2003) whose main benefits can be
+summarized by the following quote from Tolvanen, Gray and Rossi (ibid.):
+“A [domain-specific language] raises the level of abstraction, while at the same time
+narrowing down the design space. The language follows the domain abstractions and
+semantics, allowing developers to perceive themselves as working directly with domain
+concepts. Industrial experiences of this approach show major improvements in
+productivity, time-to-market responsiveness and training time.”
+In this work, however, the focus is not on designing or evaluating
+domain-specific languages. Contrariwise, one of the objectives is to propose
+a domain independent language, such as the UML profile used in figure
+2.17, which can be used to represent domain ontologies in different
+material domains. Since a domain ontology is also a concrete artifact, it
+must be represented in some specification language L . To be consistent
+0
+with the position defended here, the language L used to represent
+0
+individual domain ontologies should also be based on a domain
+conceptualization, in this case, a meta-conceptualization. This idea is
+depicted in figure 2.22.
+
+===== [原文第 68 页] =====
+
+CONCEPTUALIZATION AND ONTOLOGY 45
+Figure 2-22 Relations Meta- represented by Rep O r n es to e l n o t g a y ti on
+between a Material Conceptualization Language (LO)
+Domain
+Conceptualization,
+Meta-Level
+Domain Ontology,
+Level
+G
+Co
+en
+n
+e
+c
+r
+e
+a
+p
+l
+t u
+M
+a
+e
+li
+t
+z
+a
+a
+-
+tion and
+insta nce of
+Ontology Representation C M o a n t c e e r p ia t l u D al o iz m a a ti i o n n represented by O D n o t m ol a o i g n y
+Language (O)
+Since we consider here a domain ontology as a special type of conceptual
+model specification, we also consider an ontology representation language as a
+special type of general conceptual modeling language. From now on, we simply
+use the term conceptual modeling languages to refer to the class of domain-
+independent languages that are used to create conceptual specifications in
+material domains.
+With regard to figure 2.22 some questions that come to the mind are:
+What kinds of entities compose a meta-conceptualization? How to
+construct a suitable meta-conceptualization that a general conceptual
+modeling language should commit to? As we discuss in chapter 3 of this
+thesis, in the specific case of existing conceptual modeling and ontology
+representation languages, their design has been strongly influenced by goals
+other than domain appropriateness. Some of these languages have been
+created in an ad hoc way, in a manner which is governed much more by
+intuition and generalization of specific practical cases than based on a deep
+analysis of the underlying reality. Others have been purposefully biased by
+design and implementation issues or in favor of mathematical models that
+simplify the definition of the formal semantics of the language. Examples
+include conceptual modeling languages that only account for concepts that
+can be represented in current database of programming technology or, like
+most knowledge representation languages, which only consider concepts
+that can be treated efficiently in automatic inference process.
+The position strongly advocated here is that a suitable conceptual
+modeling language should commit to a general (i.e., domain independent)
+theory of real-world categories that account for the ontological distinctions
+underlying language and cognition. This is exactly the business of the
+branch of philosophy called Formal Ontology and, in particular, descriptive
+metaphysics. The term Formal Ontology has been coined by Edmund
+Husserl (Husserl, 1970) as an analogy to Formal Logic. Whilst Formal
+Logic deals with formal logical structures (e.g. truth, validity, consistency),
+Formal Ontology deals with formal ontological structures (e.g. theory of
+parts, theory of wholes, types and instantiation, identity, dependence,
+
+===== [原文第 69 页] =====
+
+46 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+unity) which apply to all domains. The term Formal here is, thus, less
+related to the sense of precise, mathematical and more related to its more
+ancient meaning, namely, of something that obtains in all material spheres
+of reality.
+In summary, while domain conceptualizations and, consequently, domain
+ontologies are established by the consensus of a community of users w.r.t. a
+material domain, a conceptual modeling language that can be used to
+express these domain ontologies must be rooted in a domain independent
+philosophically and cognitively well-founded system of real-world
+categories, i.e. a foundational (upper-level) ontology (Schneider, 2003a;
+Masolo et al., 2003a; Heller & Herre, 2004).
+These issues are discussed in detail in chapter 3.
+2.4 Ontology-Based Semantics and Language
+Comparability
+In the discussions carried out so far we have considered just one aspect of
+the relation between ontology and language. We have proposed that a
+reference ontology should be constructed as the best possible representation of
+a conceptualization, with the sole purpose of being a truthful representation
+of the domain in reality. Therefore, a modeling language in a domain can
+be designed (or evaluated) for domain appropriateness and
+comprehensibility appropriateness via the harmonization of the worldview
+underlying the language (i.e, the ontological metamodel of the language)
+with the one described by the domain ontology.
+However, there is another scenario in which reference ontologies can
+play an important role, namely, when comparing models produced by
+different languages whose domain conceptualizations overlap. Suppose we
+have two languages L and L that commit to the conceptualizations C and
+1 2 1
+C , respectively. Now supposed that C and C can be combined in a more
+2 1 2
+general conceptualization C. Assume the two languages have been developed
+to be used in different problem-solving tasks and intend to represent
+different (aspects of) entities of the domain conceptualization C. As a
+consequence, the languages have different syntaxes and semantics. One
+question that arises is: how to relate (compare, translate) specifications
+written in L and L ?
+1 2
+Since they have different syntaxes and semantics, L and L should not
+1 2
+be compared only in syntactical terms. Languages can have equal syntaxes
+with radically different semantics as much as they can have different
+syntaxes with equivalent mappings to a common semantic domain. For the
+
+===== [原文第 70 页] =====
+
+ONTOLOGY-BASED SEMANTICS AND LANGUAGE COMPARABILITY 47
+case of automatic translation, the formal semantics of L and L cannot
+1 2
+guarantee consistency in the results either. For example, if C is a
+(alternative) conceptualization that refers to a domain of family relations,
+the expression (x related-to y) in L can be wrongly translated to an
+1
+expression brother(a,b) in L , since the related-to relation satisfies all the
+2
+formal axioms of brotherhood (irreflexive, symmetric, transitive).
+Semantic comparability is a challenge in enterprise engineering due to
+the lack of interoperability among different (yet coexistent) process models.
+Many manufacturing engineering and business software applications use
+process information, including manufacturing simulation, production
+scheduling, manufacturing process planning, workflow, business process
+reengineering, product realization process modeling, and project
+management. Since each of these applications utilizes process information
+in a different way, process information is also represented differently in
+each application. This problem is even more critical, since enterprise
+systems must manage the heterogeneity inherent to its various sub-
+domains, by integrating different models into coherent frameworks (e.g.,
+enterprise models for processes, structure, goals, deontic assignments).
+This problem has been currently addressed by the NIST PSL (Process
+Specification Language) Project6 and the community working on the
+Semantic Web (Euzenat, 2001). For instance, (Ciocoiu & Nau, 2000)
+provide a formal definition of what they term ontology-based semantics for
+enabling automated model translation between different first-order
+declarative languages. Their proposal is that, for a domain-specific language
+L, a domain ontology O can serve as a specification of the implicit
+assumptions of the conceptualization underlying L. If a mapping from the
+constructs of L to formulas in O can be defined, this mapping can, in turn,
+be used to derive the (ontology-based) semantics of L. In simple terms, the
+ontology-based semantics of a specification S in language L is defined in
+terms of a set of logical models U of S such that U has the desired property
+of obeying the constraints imposed by ontology O. Finally, the notion of
+ontology-based models is used to define translations between a specification
+S in language L and a specification S in language L , namely, S is an
+1 1 2 2 2
+ontology-based partial translation of S iff every ontology-based model of S is
+1 1
+also an ontology-based model model of S . Then, a specification S in
+2 2
+language L is an ontology-based translation of specification S in language L
+2 1 1
+iff S is an ontology-based partial translation of S and S is an ontology-
+2 1 1
+based partial translation of S .
+2
+6 http://ats.nist.gov/psl/
+
+===== [原文第 71 页] =====
+
+48 CHAPTER 2 LANGUAGE EVALUATION AND DESIGN
+In (Ciocoiu & Gruninger, 2000), this approach is exemplified via the
+translation between process models written in ILOG and IDEF3. This idea
+is illustrated in Figure 2.23. The solution creates logical interpretations i
+1
+and i that relate the constructs of L and L to a common domain ontology
+2 1 2
+O. The assumption here is that O is general enough so that its underlying
+conceptualization subsumes the parts of a conceptualization C targeted by
+L and L . More than that, O is a formal logic theory through which the
+1 2
+semantics of the conceptualization shared by L and L can be defined.
+1 2
+Unlike the conceptual metamodels of L and L , O is not biased towards a
+1 2
+selection of concepts in C for the solution of specific tasks. It is a
+specification of domain-knowledge perceived as important by a community
+in order to address the needs of possibly several different applications.
+We shall no longer discuss the topic of ontology-based translations in
+this thesis. The reader should refer to (Ciocoiu & Nau, 2000) for formal
+definitions of the approach just described, and to (Ciocoiu & Gruninger,
+2000) for an interesting exemplification of these ideas.
+Figure 2-23 Defining the
+S D
+La
+e o
+n
+m m
+g
+a a
+u
+n i
+a
+n t
+g
+i - c
+e
+S s
+s
+p o
+v
+e f
+i
+c
+a
+t i w f
+a
+ic o
+s hared
+Conce M pt e u t a a l - ization represented by R L e a p n O r g n e u s to a e l g n o e t g a ( y t L i o O) n
+Domain Ontology
+Meta-Level
+Level
+insta nce of
+Material Domain
+Conceptualization represented by Domain
+Ontology
+(O)
+i 1 i 2
+Interpreted as
+Interpreted as L1 L2
+2.5 Final Considerations
+In this chapter we discuss the relation between a conceptual modeling
+language and the domain in reality that this language is supposed to
+
+===== [原文第 72 页] =====
+
+FINAL CONSIDERATIONS 49
+represent. We propose that the domain appropriateness and comprehensibility
+appropriateness of a modeling language can be systematically evaluated by
+comparing a concrete representation of the worldview underlying the
+language captured in the language metamodel specification, with an explicit and
+formal representation of a conceptualization, or a reference ontology. We
+advocate that in the best case, these two models are isomorphic and, hence,
+we propose a framework comprising of a number of properties (lucidity,
+soundness, laconicity, completeness) that must be reinforced for this
+isomorphism to take place. This framework combines the proposals of
+(Wand & Weber, 1989, 1990; Weber, 1997), which aim at the evaluation
+of representation systems, and (Gurr, 1998, 1999), which focus on the
+evaluation of individual representations.
+If described formally, ontologies can also be beneficial as axiomatized
+theories through which the semantics of modeling languages can be defined
+for the purpose of semantic model interoperation (e.g., integration,
+comparison, translation). Additionally, if described in a language that
+commits to a suitable meta-conceptualization, ontologies can play an
+important role in informing properties that support the design of
+pragmatically efficient systems of visual concrete syntax.
+The discussion carried out in this chapter encompasses both the level
+of material domains and corresponding domain-specific modeling
+languages, and the (meta) level of a domain-independent (meta)
+conceptualization that underpins a general conceptual (ontology) modeling
+language. The idea of maintaining a discussion in general terms was
+intended to show that the evaluation framework and the principles
+discussed here can be applied to the design of conceptual modeling
+languages irrespective of the generalization level to which they belong.
+Nevertheless, due to the objectives and scope of this thesis, in the
+following chapters our discussion will focus on the level of meta-
+conceptualizations and of general conceptual modeling languages. Although
+the proposals made here contribute to the area of domain-specific
+languages design methodologies (as acknowledged, for instance, in Girardi
+& Serra, 2004), the focus of this thesis is certainly not on the design of this
+class of languages, neither with domain conceptualizations nor domain
+ontologies.
+
+===== [原文第 73 页] =====
+
+
+
+===== [原文第 74 页] =====
+
+3
+Chapter
+3. Ontology
+In this chapter we discuss the topic of ontologies, which is a cornerstone of
+the work developed throughout this thesis.
+We start, in section 3.1, by giving a historical perspective on ontology
+from a philosophical point of view. First, we present the different
+definitions of the term ontology in philosophy, and, subsequently, discuss
+the importance of ontological investigations for science, in general, and for
+conceptual modeling, in particular.
+The past decades have observed an increasing interest in ontologies in a
+wide range of computer-related applications. Section 3.2 discusses four
+areas that, historically, have been prominently responsible for creating the
+demand for the use of ontologies in computer science, namely, information
+systems, domain engineering, artificial intelligence and the semantic web.
+For each of these areas we briefly discuss the expected benefits and provide
+examples of ontologies and ontology-based applications that have been
+developed along the years. In addition, we discuss the characteristics of
+ontology modeling languages that are typically used in some of these areas.
+Although ontology has a clear definition in philosophy, there is a
+substantial terminological confusion in the different areas of computer
+science regarding what the term is supposed to denote. Section 3.3 is the
+most important section of this chapter and aims at a terminological
+clarification and at establishing a formal characterization of the way the
+term is used in the remaining of this work. Furthermore, the section
+elaborates on the relation between the definition provided and the notions
+of conceptualization and language as discussed in chapter 2.
+In section 3.4, we present some final considerations.

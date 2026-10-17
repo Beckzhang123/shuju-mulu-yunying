@@ -1,0 +1,544 @@
+schema_version: 1
+bundle_id: bundle.huawei-triz-handbook
+book:
+  title: 华为高质量创新之道：TRIZ实战手册
+  author: 华为首席 TRIZ 专家（国际 TRIZ 学会 Fellow；姓名 OCR 识别受限，以纸质书为准）
+  source_pack: /workspace/011个人知识库/华为高质量创新指导（TRIZ实践手册）.pdf
+  baseline_tag: ocr-v1-2026-10-15
+entry:
+  name: huawei-triz-handbook
+  description: 华为 TRIZ 实战手册蒸馏的能力包。覆盖创意心法、最终理想解（IFR 七步）、根因树分析、资源盘点、九宫格系统思维、40 发明原则、技术/物理矛盾求解（含本地化
+    39×39 矛盾矩阵数据）、功能模型图、ARIZ-2017C 四阶段与软件领域 TRIZ。适用于技术创新难题求解、工程权衡问题破局、软件架构权衡等场景；不适用于纯信息查询与书摘式阅读。
+  core_principles:
+  - 创新可工程化：先定义理想（IFR），再倒推障碍与资源，不从试错开始
+  - 矛盾是机会：技术矛盾查矩阵得原则，物理矛盾用四大分离原则，两者可转化
+  - 先看清问题再求解：根因树、资源盘点、九宫格、功能建模是四个分析透镜
+  - 40 发明原则是跨行业专利提炼的通用解法字典，矩阵推荐结果需结合工程判断具体化
+  - 原书为 ITRIZS 一级框架，矩阵推荐是经验概率启发而非标准答案
+  out_of_scope:
+  - 书摘、读后感、作者角色扮演
+  - 高级别 TRIZ 工具（物场分析、76 标准解、MSA/FAA——原书一级框架不涉及）
+  - TRIZ.huawei.com / IWB 平台界面操作（外部不可复现，已本地化替代）
+  stop_conditions:
+  - 问题不是技术矛盾/创新问题（如纯执行类任务）时停止并说明
+  - 矛盾无法翻译为工程参数时，转物理矛盾路径或声明缺口
+  - 需要精确 24×24 软件矩阵数据时，声明需 Bukhman 原著并给降级方案
+router_entry:
+  name: huawei-triz-router
+  description: 华为 TRIZ 手册来源路由入口。当用户提到 TRIZ、发明问题解决理论、创新方法、华为创新实践，或需要创意心法、资源盘点、九宫格、ARIZ-2017C
+    总流程等未晋级为独立 Skill 的能力时使用；也用于把具体任务路由到技术矛盾、物理矛盾、IFR、根因分析、40 原则、功能模型、软件 TRIZ 等独立技能。不处理非
+    TRIZ 的一般咨询。
+promotion_budget: 8
+capabilities:
+- capability_id: cap.huawei-triz-handbook.triz-idea-mindset
+  revision: 1
+  status: active
+  slug: triz-idea-mindset
+  title: 创意心法（外求·内求·实时记录）
+  importance: medium
+  importance_rationale: task-13 全书心智前提（Ch1 完整章节+8 案例+7 反例）；但作为日常独立触发频率低于矛盾求解类
+  one_liner: 缺的不是灵感而是记录习惯——外求新输入、内求被忽略元素、实时记录点子
+  intents:
+  - 没有创新灵感怎么办
+  - 如何产生好点子
+  - 如何训练创新思维
+  keywords:
+  - 创意心法
+  - 思维惯性
+  - 心理惯性
+  - 外求
+  - 内求
+  - 灵感记录
+  - creativity
+  - idea
+  card: cards/triz-idea-mindset.md
+  frontmatter:
+    description: 用户抱怨"没灵感/想不出点子"、点子被自我或他人质疑消灭、想训练创新思维习惯时使用。基于脑科学机制（思维惯性/杏仁核挑战/短期记忆
+      10 分钟窗口）给出外求·内求·实时记录三招。不适用于已有明确技术矛盾需要求解的场景（那用矛盾求解技能）。
+    tags:
+    - creativity
+    - habit
+    - triz
+  source_evidence:
+  - source_id: src-main-book
+    location: 第1章 创意心法（印1-21/PDF18-38）
+  promotion:
+    destination: router
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: false
+      independent_eval: true
+    notes: 契约偏习惯建议类，独立触发频率中等；保留为路由入口能力卡，与创意习惯类问题精准匹配
+  also_read: []
+- capability_id: cap.huawei-triz-handbook.triz-ifr-seven-steps
+  revision: 1
+  status: active
+  slug: triz-ifr-seven-steps
+  title: 最终理想解（IFR）七步法
+  importance: critical
+  importance_rationale: task-01+task-12；作者称 TRIZ 项目第一个工具，Ch2 完整七问+分级+五路径+STC/HIVI/金鱼法，12
+    条案例绑定（超空泡鱼雷/洗衣机全流程示范）
+  one_liner: 以终为始——用 Q1-Q7 七个问题从系统最终目的倒推理想解、障碍、资源与跨界借鉴
+  intents:
+  - 定义理想方案
+  - 这个问题怎么破局
+  - 从最终目的倒推方案
+  - 设计新系统从哪入手
+  keywords:
+  - 最终理想解
+  - IFR
+  - 理想度
+  - 七步
+  - STC
+  - HIVI
+  - 金鱼法
+  - 次理想解
+  - ideal final result
+  card: cards/triz-ifr-seven-steps.md
+  frontmatter:
+    description: 用户要设计新系统/新产品、为创新项目定目标、问"怎么才能不增加成本又解决问题"、需要从理想状态倒推方案时使用。执行 Q1-Q7 七问（最终目的→理想解分级→障碍→根因→突破→资源→跨领域借鉴），产出理想解清单与攻关方向。不适用于已明确是两参数权衡的场景（直接用技术/物理矛盾技能）。
+    tags:
+    - triz
+    - ifr
+    - goal-setting
+    - design
+  source_evidence:
+  - source_id: src-main-book
+    location: 第2章 最终理想解（印22-46/PDF39-63）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 全部五条通过；创新项目起手式，pack 高频入口
+  also_read:
+  - triz-root-cause-tree
+  - triz-resource-analysis
+- capability_id: cap.huawei-triz-handbook.triz-root-cause-tree
+  revision: 1
+  status: active
+  slug: triz-root-cause-tree
+  title: 根因分析（根因树+5Why+工具族）
+  importance: high
+  importance_rationale: task-02；Ch3 完整七要点+5Why 终止判据+鱼骨图/亲和图/脑力激写规则；跨域通用（运维/质量/管理），6
+    条反例提供边界
+  one_liner: 打破砂锅问到底——根因树展开+5Why 追问至项目组可控范围为止，多原因分支不漏解
+  intents:
+  - 为什么会出现这个问题
+  - 找到根本原因
+  - 问题反复出现怎么解
+  - 做根因分析
+  keywords:
+  - 根因分析
+  - 根因树
+  - 因果网络
+  - 5Why
+  - 五问法
+  - 鱼骨图
+  - 5M1E
+  - 亲和图
+  - 头脑风暴
+  - root cause
+  card: cards/triz-root-cause-tree.md
+  frontmatter:
+    description: 用户问"为什么会出现 X"、问题反复治标不治本、需要系统性追溯根因时使用。构建根因树（因果网络）并用 5Why 逐节点追问，终止判据=项目组可控范围；输出根因清单+对策+验证计划。注意区分相关与因果；不适用于已有明确技术矛盾要直接求解的场景。
+    tags:
+    - triz
+    - root-cause
+    - analysis
+    - troubleshooting
+  source_evidence:
+  - source_id: src-main-book
+    location: 第3章 穷根究底（印47-73/PDF64-90）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 全部五条通过；超出 TRIZ 场景的通用高频能力
+  also_read:
+  - triz-ifr-seven-steps
+- capability_id: cap.huawei-triz-handbook.triz-resource-analysis
+  revision: 1
+  status: active
+  slug: triz-resource-analysis
+  title: 资源分析（三方向×六维度盘点）
+  importance: high
+  importance_rationale: task-03；Ch4 完整框架（直接/间接/差动×物质/场/功能/空间/时间/信息）+华为亲历案例；IFR Q6
+    的系统化支撑
+  one_liner: 一切都是资源——按三方向×六维度盘点系统内外可用资源，超系统免费资源优先
+  intents:
+  - 盘点可用资源
+  - 低成本解决问题
+  - 还有什么资源可以利用
+  keywords:
+  - 资源分析
+  - 差动资源
+  - 免费资源
+  - 超系统资源
+  - 场资源
+  - resource analysis
+  card: cards/triz-resource-analysis.md
+  frontmatter:
+    description: 用户要低成本解决问题、盘点手头可用资源、觉得"资源不够"时使用。按直接/间接/差动三方向 × 物质/场/功能/空间/时间/信息六维度系统盘点，超系统免费资源优先。常作为
+      IFR 七步法 Q6 的展开工具；不适用于直接求解矛盾的场景。
+    tags:
+    - triz
+    - resources
+    - cost-reduction
+  source_evidence:
+  - source_id: src-main-book
+    location: 第4章 善用资源（印74-87/PDF91-104）
+  promotion:
+    destination: router
+    gate:
+      independent_intent: false
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 用户很少单独提出"盘点资源"，多为 IFR Q6 支撑调用；保留路由能力卡
+  also_read:
+  - triz-ifr-seven-steps
+  - triz-nine-windows
+- capability_id: cap.huawei-triz-handbook.triz-nine-windows
+  revision: 1
+  status: active
+  slug: triz-nine-windows
+  title: 九宫格（九屏幕系统思维）
+  importance: medium
+  importance_rationale: task-04；Ch5 完整三步骤+时间维度规则+华为黑光案例+密封药瓶 17 点子例题；独立意图中等（"换个角度看问题"）
+  one_liner: 跳出系统看问题——系统/超系统/子系统 × 过去/现在/未来九屏幕展开，海因里希法则看苗头
+  intents:
+  - 换个角度看这个问题
+  - 系统性思考这个问题
+  - 还有什么没考虑到的维度
+  keywords:
+  - 九宫格
+  - 九屏幕
+  - 系统思维
+  - 超系统
+  - 子系统
+  - 海因里希
+  - nine windows
+  - system operator
+  card: cards/triz-nine-windows.md
+  frontmatter:
+    description: 用户被困在单一视角、需要系统性展开问题空间、想发现被忽略的时间/层级维度时使用。按九屏幕（3×3）展开分析，时间维度单选（过去/现在/未来），过去子系统用海因里希法则（1:29:300）看预警苗头。不适用于已明确要解决技术矛盾的场景。
+    tags:
+    - triz
+    - systems-thinking
+    - perspective
+  source_evidence:
+  - source_id: src-main-book
+    location: 第5章 九宫格（印88-108/PDF105-125）
+  promotion:
+    destination: router
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: false
+      independent_eval: true
+    notes: 预算内排序靠后（触发频率低于矛盾/根因类）；router 可达不失联
+  also_read:
+  - triz-resource-analysis
+- capability_id: cap.huawei-triz-handbook.triz-40-principles
+  revision: 1
+  status: active
+  slug: triz-40-principles
+  title: 40 发明原则速查（含软件重解读）
+  importance: critical
+  importance_rationale: task-08；Ch6 逐条定义+a/b/c 子项+软件 13 条重解读；矩阵推荐结果的展开字典与跨界启发源（爱迪生试错法批评的正面替代）
+  one_liner: 40 条跨行业专利提炼的通用解法字典——查原则、懂定义、得启发、软件硬件皆可用
+  intents:
+  - 发明原则X是什么
+  - 有哪些创新思路可以借鉴
+  - 矩阵推荐了原则怎么用
+  - 查 TRIZ 原则
+  keywords:
+  - 发明原则
+  - 40原则
+  - 分割
+  - 嵌套
+  - 预先反作用
+  - 复合材料
+  - inventive principles
+  - TRIZ principles
+  card: cards/triz-40-principles.md
+  resources:
+  - resources/principles_33_34_35_supplement.md
+  frontmatter:
+    description: 用户查询某个发明原则的含义与用法、矩阵/分离原则推荐了原则编号需要展开、需要跨行业创新思路启发时使用。提供 40 原则逐条定义+具体表现+软件领域
+      13 条重解读；原则 33/34/35 因原书缺页按 TRIZ 经典定义补齐（已标注）。不用于从零定义矛盾（先用矛盾求解技能）。
+    tags:
+    - triz
+    - principles
+    - reference
+    - creativity
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章 发明原则（印109-131/PDF126-148）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 全部五条通过；字典型高频入口，矩阵求解的下依赖
+  also_read:
+  - triz-technical-contradiction
+  - triz-physical-contradiction
+- capability_id: cap.huawei-triz-handbook.triz-technical-contradiction
+  revision: 1
+  status: active
+  slug: triz-technical-contradiction
+  title: 技术矛盾求解（39 参数+矛盾矩阵查表）
+  importance: critical
+  importance_rationale: task-05；TRIZ 标志性解题引擎，Ch7 完整规则+5G 天线亲历案例；矩阵数据已本地化（1248 格经 4
+    重验证），查表能力不再依赖外部平台
+  one_liner: 改善 A 恶化 B——翻译成 39 工程参数，查矛盾矩阵得推荐发明原则，多组合查询频次优先
+  intents:
+  - 既要A又要B怎么解
+  - 改善X会导致Y恶化
+  - 技术权衡怎么破
+  - 查矛盾矩阵
+  keywords:
+  - 技术矛盾
+  - 矛盾矩阵
+  - 39参数
+  - 工程参数
+  - 跷跷板
+  - 查表
+  - contradiction matrix
+  card: cards/triz-technical-contradiction.md
+  resources:
+  - resources/contradiction_matrix_39x39.csv
+  - resources/contradiction_matrix_39x39.py
+  - resources/matrix_39x39_provenance.md
+  frontmatter:
+    description: 用户描述"改善 X 会导致 Y 恶化"的工程权衡（如容量vs重量、强度vs成本）、明确要解技术矛盾时使用。流程：跷跷板模板陈述矛盾→翻译
+      39 通用工程参数→查本地化矛盾矩阵（1248 格数据内嵌）→推荐原则具体化。多矛盾逐一解、多参数组合都查、二次问题迭代。不是"同一参数既要又要"（那用物理矛盾技能）。
+    tags:
+    - triz
+    - contradiction
+    - matrix
+    - trade-off
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 矛盾理论（印132-141/PDF149-158）+封二拉页（已本地化验证）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 全部五条通过；pack 首选入口，本地矩阵资源是差异化能力
+  also_read:
+  - triz-40-principles
+  - triz-physical-contradiction
+  - triz-functional-model
+- capability_id: cap.huawei-triz-handbook.triz-physical-contradiction
+  revision: 1
+  status: active
+  slug: triz-physical-contradiction
+  title: 物理矛盾求解（七步提炼+四大分离+矛盾转化）
+  importance: critical
+  importance_rationale: task-06+task-07；与 cap-07 互补的第二条解题路径，Ch7 完整七步模板+分离原则+对应表+转化法，7
+    条案例绑定
+  one_liner: 同一参数既要又要——七步提炼物理矛盾，按空间/时间/系统/条件四大分离原则拆解，可与技术矛盾互转
+  intents:
+  - X要大又要小怎么办
+  - 同一参数有相反要求
+  - 物理矛盾怎么解
+  - 分离原则怎么用
+  keywords:
+  - 物理矛盾
+  - 四大分离原则
+  - 空间分离
+  - 时间分离
+  - 系统分离
+  - 条件分离
+  - 矛盾转化
+  - physical contradiction
+  card: cards/triz-physical-contradiction.md
+  resources:
+  - resources/contradiction_matrix_39x39.csv
+  frontmatter:
+    description: 用户对同一对象/参数提出相反要求（屏幕要大又要小、材料要硬又要软）、需要用分离原理破局、或在技术矛盾与物理矛盾之间转化时使用。流程：七步模板提炼物理矛盾定义句→依次尝试空间/时间/系统/条件四大分离原则→结合
+      40 原则具体化；含控制参数转化法。不是两个不同参数的权衡（那用技术矛盾技能）。
+    tags:
+    - triz
+    - contradiction
+    - separation
+    - trade-off
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 矛盾理论（印142-153/PDF159-170）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 全部五条通过；与技术矛盾 trigger 可分（同一参数相反需求 vs 两参数此消彼长）
+  also_read:
+  - triz-40-principles
+  - triz-technical-contradiction
+- capability_id: cap.huawei-triz-handbook.triz-functional-model
+  revision: 1
+  status: active
+  slug: triz-functional-model
+  title: 功能模型图（问题建模+创新方向）
+  importance: high
+  importance_rationale: task-09；Ch8 系统级建模工具（创新的语言），完整建模规则+四问+四策略+创新方向规则+Do/Don't 清单；IWB
+    手动替代路径，7 条反例是全书最密集边界素材
+  one_liner: 用功能语言给问题建模——有用方框/有害圆框/产生阻碍双箭头，从模型直接导出创新方向与矛盾点
+  intents:
+  - 分析这个系统的问题结构
+  - 画功能模型图
+  - 系统建模找创新方向
+  - 这个问题太复杂怎么理清
+  keywords:
+  - 功能模型图
+  - 问题建模
+  - 创新的语言
+  - 创新方向
+  - 有害功能
+  - 因果网
+  - functional model
+  card: cards/triz-functional-model.md
+  resources:
+  - resources/iwb_platform_alternatives.md
+  frontmatter:
+    description: 用户面对复杂系统问题需要结构化建模、要找出系统中的有害功能与创新切入点、提到功能模型图/问题建模时使用。构建单向因果网络（有用方框/有害圆框/产生-阻碍箭头），经完整性四问校验，按三类功能×三类方向规则导出创新方向与矛盾点。注意：不是流程图（第一陷阱）；IWB
+      软件功能已手动等效。
+    tags:
+    - triz
+    - modeling
+    - analysis
+    - function
+  source_evidence:
+  - source_id: src-main-book
+    location: 第8章 功能模型图（印154-193/PDF171-210）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 全部五条通过；系统级分析主入口
+  also_read:
+  - triz-technical-contradiction
+- capability_id: cap.huawei-triz-handbook.triz-ariz-2017c
+  revision: 1
+  status: active
+  slug: triz-ariz-2017c
+  title: ARIZ-2017C 四阶段流程（总纲）
+  importance: high
+  importance_rationale: task-10；Ch9 端到端项目流程（问题调研/建模/创意发想/评估实现）+全套模板（问题收集/VOC/卡诺/普氏/5W2H），华为内部项目标准动作
+  one_liner: TRIZ 项目全流程——问题调研→问题建模→创意发想→评估实现四阶段，各阶段配标准工具
+  intents:
+  - 完整走一遍TRIZ创新流程
+  - 做一个创新项目
+  - 从需求收集到方案落地
+  keywords:
+  - ARIZ
+  - ARIZ-2017C
+  - 解题步骤
+  - 四阶段
+  - VOC
+  - 卡诺
+  - 普氏矩阵
+  - 5W2H
+  card: cards/triz-ariz-2017c.md
+  frontmatter:
+    description: 用户要端到端执行 TRIZ 创新项目（从需求收集到方案落地）、问创新项目怎么管、提到 ARIZ 或解题步骤时使用。编排四阶段（问题调研：问题收集模板+VOC+客户区隔→问题建模：IFR/根因/资源/功能模型→创意发想：矛盾求解+40原则→评估实现：努力-影响/普氏/5W2H），各阶段工具深挖引用相邻技能。单点问题不需要全流程（直接用对应工具技能）。
+    tags:
+    - triz
+    - ariz
+    - workflow
+    - project
+  source_evidence:
+  - source_id: src-main-book
+    location: 第9章 TRIZ解题步骤ARIZ-2017C（印194-221/PDF211-238）
+  promotion:
+    destination: router
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: false
+      independent_reuse: true
+      independent_eval: true
+    notes: 判据3边缘——本质是编排器，各阶段工具需引用兄弟能力；作为路由入口内总纲能力卡与其性质契合，完整流程经路由入口使用
+  also_read:
+  - triz-ifr-seven-steps
+  - triz-root-cause-tree
+  - triz-functional-model
+  - triz-technical-contradiction
+  - triz-physical-contradiction
+- capability_id: cap.huawei-triz-handbook.triz-software
+  revision: 1
+  status: active
+  slug: triz-software
+  title: 软件领域 TRIZ（24 参数+继承规则）
+  importance: high
+  importance_rationale: task-11；华为特色扩展（Ch10），24 软件参数+三层适配+13 条软件原则重解读+两条亲历案例（识别准确率/Nand
+    Flash）；用户工作空间为数据/软件领域，日常相关度高
+  one_liner: 软件问题也用 TRIZ——24 软件参数翻译矛盾，继承硬件全套工具，降级查表方案内置
+  intents:
+  - 软件架构权衡怎么破
+  - 软件的性能和可靠性矛盾
+  - 用TRIZ解软件问题
+  - 接口慢和安全检查多的权衡
+  keywords:
+  - 软件TRIZ
+  - 24参数
+  - 软件矛盾矩阵
+  - 存储空间
+  - 可靠性
+  - 资源消耗
+  - software TRIZ
+  card: cards/triz-software.md
+  resources:
+  - resources/software_matrix_24x24.md
+  - resources/contradiction_matrix_39x39.csv
+  frontmatter:
+    description: 用户面对软件领域权衡问题（性能vs可靠性、存储vs成本、速度vs安全等）、明确要用 TRIZ 解软件/数据/架构问题时使用。将矛盾翻译为
+      24 软件工程参数，按三层降级方案查表（锚点格直查→语义映射 39×39 本地矩阵→空白格规则），推荐原则用软件 13 条重解读具体化。纯硬件问题用通用矛盾求解技能。
+    tags:
+    - triz
+    - software
+    - architecture
+    - trade-off
+  source_evidence:
+  - source_id: src-main-book
+    location: 第10章 软件领域TRIZ实践（印222-232/PDF239-249）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+    notes: 全部五条通过；贴合用户数据/软件领域日常工作流（用户已选 pack 接入日常工作流）
+  also_read:
+  - triz-technical-contradiction
+  - triz-40-principles

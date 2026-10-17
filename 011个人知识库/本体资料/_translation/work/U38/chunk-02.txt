@@ -1,0 +1,2080 @@
+
+===== [原文第 45 页] =====
+
+5.5.1.1 Classification of Node Elements
+Collection Node element: In general, a Collection Node element is a Node element that defines a
+syntactic construct that is a collection. In LegalRuleML’s RDF-based metamodel, these constructs are of
+type rdf:List and have a metamodel type arising from the type of the members of the collection. The
+naming convention of Collection Nodes in LegalRuleML uses the plural of the type of the members of the
+collection. For example, a collection for constructs of type lrmlmm:Authority is specified with an
+<lrml:Authorities> element. The specialized metamodel types of collection Node elements use the
+suffix Collection; e.g. lrmlmm:AuthorityCollection. RuleML has no Collection Nodes.
+Document Node element: In general, a Document Node element is a Node element that can serve as
+the root node of an instance document. In LegalRuleML, the element <lrml:LegalRuleML> is the only
+Document Node element, and it has type lrmlmm:LegalRuleMLDocument.
+Annotation Node element: In general, an Annotation Node element contains mixed content and is
+intended to hold marked-up text. In LegalRuleML, the Annotation Nodes are the Node elements
+<lrml:Comment> and <lrml:Paraphrase>. RuleML has no Annotation Nodes.
+In general, Node elements may have Leaf (see section 5.10.2), Branch (see section 5.10.3), or
+Leaf/Branch (see section 5.10.4) types. In the LegalRuleML namespace, all Nodes types are Leaf/Branch
+type, while in the RuleML namespace, Nodes types are mostly Leaf or Branch types, with a few
+exceptional Leaf/Branch types.
+Commentable Node element: The Node elements (in the LegalRuleML and RuleML namespaces) that
+may contain a comment belong to the class of Commentable Node elements, which is the union of
+LegalRuleML Node elements and RuleML Branch or Leaf/Branch Node elements.
+Expression Node element: LegalRuleML Expression Node elements are Node elements in the
+LegalRuleML and RuleML namespaces that render one or more Legal Norms or a fragment of a Legal
+Norm. This Node class is the union of RuleML Branch or Leaf/Branch Node elements, together with the
+LegalRuleML Override and Reparation Nodes. Node elements in the LegalRuleML Expression class
+may contain a paraphrase. The types of RuleML Branch or Leaf/Branch Node element have been
+extended in the LegalRuleML syntax so that RuleML elements within a LegalRuleML document may
+optionally have a child element that attaches a paraphrase to it, specified in an <lrml:Paraphrase>
+element (see Section 5.14 Annotations - Comment and Paraphraser).
+Additional Node classes are Associator, Associable, Alternative, Actor, and Collector:
+• Associator Nodes are Node elements that can define associations - these are <lrml:Context>
+and <lrml:Association>.
+• Associable Nodes are Node elements that can participate in associations - these are
+<lrml:Association>, <lrml:Strength>, <lrml:Temporal Characteristic(s)>,
+<lrml:Authority>, <lrml:Jurisdiction>, <lrml:Source>,<lrml:LegalSource>.
+• Alternative Nodes are Node elements that can belong to an Alternatives collection - these are
+<lrml:Statement> or <lrml:Statements>.
+• Actor Nodes are Node elements that can fill a Role - these are <lrml:Agent> and
+<lrml:Figure>.
+• Collector Nodes are Node elements that can contain a collection - these are
+<lrml:LegalRuleML>, the root element, <lrml:(Legal)Sources>, and
+<lrml:Statements>.
+Attributes of Node Elements for most LegalRuleML Node elements (called in the schemas
+commonLRMLNodeInit.attlist) are the following:
+* @key
+* @keyref
+* @type
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 45 of 92
+
+===== [原文第 46 页] =====
+
+with the exception of <lrml:Reference> and <lrml:LegalReference>, which are not allowed to
+have these attributes. See Sections 5.11 and 5.12 for details of the usage of @key and @keyref
+attributes, and see Section 5.13 for details of the usage of @type.
+Common optional attributes for most RuleML Node elements within LegalRuleML documents are
+* @key
+* @keyref
+* @xml:id
+The @key and @keyref attributes in RuleML elements have a different content model than the
+corresponding attribute in LegalRuleML elements (see Section 5.11). The usage of the @xml:id attribute
+is described in Section 5.15.
+The root element of every LegalRuleML document is a Document Node element (in particular,
+<lrml:LegalRuleML>). This root element may optionally have the following attributes:
+* @xml:base
+* @hasCreationDate
+* @xsi:schemaLocation
+in addition to the common optional Node attributes. The semantics of @xml:base and
+@xsi:schemaLocation are defined by the https://www.w3.org/TR/xmlschema-1/ , respectively. The
+@hasCreationDate attribute has semantics related to Dublin Core’s
+http://dublincore.org/documents/dcmi-terms/#terms-created, except that the Dublin Core property takes a
+literal value, while @hasCreationDate takes a local identifier reference to a <ruleml:Time> entity.
+Specialized attributes may be optional or required for a subset of Node elements, as follows:
+* @pre, on <lrml:Prefix>
+* @refID, on <lrml:Prefix>, <lrml:Reference> or <lrml:LegalReference>
+* @sameAs on <lrml:Source>, <lrml:LegalSource>, <lrml:Agent>, <lrml:Authority>,
+<lrml:Jurisdiction>
+* @iri on Annotation Nodes, Role Nodes, LegalRuleML Deontic Nodes and Deontic Key Nodes (see
+Section 5.15)
+* @refersTo (on <lrml:Reference> and <lrml:LegalReference>)
+* @refType, @refIDSystemName, @refIDSystemSource (on <lrml:Reference>,
+<lrml:References>, <lrml:LegalReference>, <lrml:LegalReferences>)
+* @memberType (on Collection Node elements)
+* @hasCreationDate (on <lrml:LegalRuleML> and <lrml:Context>)
+* @strength (on <ruleml:Rule>)
+* @over, @under (on <lrml:Override>)
+Additionally, @xml:base is allowed on <ruleml:Data> elements with an explicit datatype of
+xsd:anyURI.
+5.5.2 Edge Elements
+The naming convention for Edge elements is lowerCamelCase local names.
+5.5.2.1 Classifications of Edge Elements
+Collection Membership Edge: In the LegalRuleML namespace, collection membership edges are the
+children of Collection Nodes (i.e. elements of type lrmlmm:Collection) that define the membership of
+the collection. The local names of these edges begin with ‘has’, followed by the name of the collection
+member type. For example, the collection membership edge for a <lrml:Authorities> collection is
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 46 of 92
+
+===== [原文第 47 页] =====
+
+<lrml:hasAuthority> - the parent of an <lrml:hasAuthority> element is always
+<lrml:Authorities>, and its child is always <lrml:Authority>. English grammar conventions are
+followed when relating the plural form used in the name of the collection with the singular form used in the
+collection edge. Note that not all edges whose local name begins with ‘has’ are collection edges. In the
+RuleML namespace, an edge is a collection edge if and only if it has an @index attribute. The local
+names of RuleML collection edges are <ruleml:arg>, <ruleml:content> and <ruleml:formula>.
+The first two are always collection edges, while <ruleml:formula> is only a collection edge when its
+parent is <ruleml:And>, <ruleml:Or>, <ruleml:Operation>, or <lrml:SuborderList>.
+Document Edge: In LegalRuleML, document edges are the edges whose parent Node element is the
+Document Node element, the root of the XML document. The local names of these edges begin with
+‘has’, followed by the name of the (unique) child element; e.g. <lrml:hasReferences>
+Annotation Edge: In LegalRuleML, annotation edges contain an Annotation Node element. The local
+names of these edges begin with ‘has’, followed by the name of the (unique) child element; e.g.
+<lrml:hasComment>.
+The types of edge elements may be classified by syntactic type as Leaf (see Section 5.10.2), Branch (see
+Section 5.10.3), or Leaf/Branch (see Section 5.10.4) types. RuleML edge elements have only Branch
+types, while LegalRuleML edge elements have mostly Leaf or Branch type with a few exceptional
+Leaf/Branch types.
+The qualified name of an edge element corresponds, in most cases, to a property of the syntactic
+construct defined by its parent Node element, i.e., the property of a triple in the RDF-based abstract-
+syntax representation see Section 3.9). The IRI of the metamodel property is constructed by
+concatenating the local name of the edge element with the appropriate IRI prefix:
+* http://docs.oasis-open.org/legalruleml/ns/v1.0/metamodel# for Node elements in the
+LegalRuleML namespace
+* http://docs.oasis-open.org/legalruleml/ns/v1.0/rule-metamodel# for Node
+elements in the RuleML namespace
+with the exception of collection edges. The order in the collection is specified by the order of the sibling
+collection edges in the LegalRuleML document.(new sentence from Tara also about index attribute
+collection edges for putting the order – new version)
+Edge elements may be classified as skippable or non-skippable, relative to the syntax. In the
+LegalRuleML namespace, it is exactly the Branch-type edge elements that are skippable, while Leaf-type
+and Leaf/Branch-type elements are non-skippable. Branch-type edges are the following:
+* collection edges
+* document edges
+* annotation edges
+* the edges <lrml:hasTemplate>, except within <lrml:FactualStatement>
+The RuleML edge elements that are considered skippable within LegalRuleML documents are the
+following:
+* <ruleml:arg>
+* <ruleml:op>
+* <ruleml:formula>
+* <ruleml:declare>
+* <ruleml:strong>
+* <ruleml:weak>
+* <ruleml:left>
+* <ruleml:right>
+* <ruleml:torso>
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 47 of 92
+
+===== [原文第 48 页] =====
+
+Attributes of Edge Elements for non-skippable LegalRuleML edge elements (called in the schemas
+commonLRMLEdgeInit.attlist) are defined and contain only the following:
+* @xml:id
+The value of this attribute provides an identifier for the corresponding triple in the RDF-based abstract
+syntax representation.
+Leaf-type edge elements have a required attribute, which points to the object of the relationship they
+define. If the object is required to have a local identifier, then @keyref is the required attribute, otherwise
+it is @iri. Note that the Source, LegalSource, Reference, and LegalReference constructs are provided
+so that external resources can be aliased with a local identifier that may then be used as the value of an
+@keyref attribute.
+5.6 Generic Node elements
+A generic element is a main element whose syntax and/or semantics is underspecified unless an
+attached attribute or header element provides a predefined value or an IRI pointer to a user-defined
+specification
+For example, <ruleml:Operation> represents the application of a generic operator, which may be
+used for modal operators or logical connectives such as exclusive disjunction. Generic elements provide
+extension points for user-defined syntactic and semantic variation. The following table provides a listing of
+Generic Node elements and the attributes or header elements that may be used to specialize them.
+<ruleml:Operation> @type @style
+<ruleml:Negation> @type @style
+<ruleml:Rule> @strength @style @hasStrength
+5.7 Serializations
+Two equivalent normative serializations are defined in the Relax NG and XSD schemas – a normalized
+serialization and a compact serialization.
+5.7.1 Normalized Serialization
+In many cases, edge elements are redundant because they could be reconstructed based on the type or
+position of the parent and child node elements. In the RuleML syntax, such edges are skippable.
+LegalRuleML syntax allows the two extreme cases - either no edge tags are skipped in the document (the
+normalized serialization) or the tags of all skippable edges in the document are omitted (the compact
+serialization). The normalized serialization may be reconstructed from a document in compact serialization
+by applying the normalizer XSLT transformation (xslt/lrml-xml/normalizer/lrml_normalizer.xslt), which
+reconstructs the skipped edge tags.
+5.7.2 Compact Serialization
+The compact serialization of LegalRuleML reduces verbosity without loss of information.
+The compact serialization may be derived from the normalized serialization by removing the start and end
+tags of skippable edge elements.
+The compact serialization may be obtained from a document in normalized serialization by applying the
+compactifier XSLT transformation (xslt/lrml-xml/compactifier/lrml_compactifier.xslt).
+Note that RuleML has a relaxed serialization that allows edges to be optionally skipped and also allows a
+(mostly) arbitrary ordering of child elements. RuleML in the relaxed serialization is not allowed to be
+embedded within LegalRuleML – the embedded RuleML must be in either normalized or compact
+serialization, consistent with the serialization of the parent LegalRuleML.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 48 of 92
+
+===== [原文第 49 页] =====
+
+5.8 Basic Dialect
+In order to provide a simple path for checking the conformance, a basic dialect of the compact
+serialization was introduced. The basic dialect is a proper sublanguage of the compact serialization that
+does not allow
+* the use of the CURIE abbreviation for IRIs
+* the <ruleml:content> edge.
+With these restrictions, it is possible to confirm conformance as a Basic Dialect XML file through only XSD
+validation.
+5.9 General Design Patterns
+5.8.1 LegalRuleML Design Pattern Overview
+Inside of LegalRuleML, we employ four well-known design patterns:
+1. container, which is a structure of elements having independent existence (e.g.,
+<lrml:Context> can include several <lrml:Association> sub-elements);
+2. collection, a subpattern of container that is in the form of a list of elements of the same type (e.g.,
+<lrml:Roles> that is a sequence of <lrml:Role> elements);
+3. recursive element (e.g., <lrml:Obligation> can have descendants that are other
+<lrml:Obligation> elements);
+4. marker, an element that uses attribute @sameAs for identifying a source, e.g.,
+<lrml:LegalSource key="sec504-clsa-pnt1" sameAs="&UScode;#title17-chp5-
+sec504-clsa-lst1-pnt1"/>.
+5.9.1 Collection Design Pattern
+LegalRuleML uses a collection design pattern for efficiently organizing, representing and referring to
+metadata, e.g. metamodel class lrmlmm:AuthorityCollection and corresponding Node
+<lrml:Authorities>. The lrmlmm:Collection class in the LegalRuleML metamodel is the
+superclass for the collection syntactic constructs, which is in turn a subclass of rdf:List. The
+lrmlmm:hasMember property is the superproperty for the properties of collections indicated by edges
+such as <hasAuthority>. The name of the collection element indicates the type of its members.
+Properties may be assigned to all members using an attribute on or header child element within the
+Collection element. For example, the member type for a particular collection may be specialized using the
+attribute @memberType or a child element <lrml:hasMemberType>. Metadata collections must occur
+in a prescribed order in a LegalRuleML document (see 5.16).
+Like other Node elements, collections may be labeled with an @key attribute, which is referenced with
+@keyref for distributed definition of collections. The semantics of LegalRuleML collections is that of sets,
+i.e. unordered and without duplication.
+5.9.2 Recursive Element Pattern
+The RuleML syntax uses recursive elements, i.e. elements that may have descendants of the same
+name, to represent the inherently recursive nature of logical connectives and functional expressions.
+LegalRuleML introduces some specialized logical connectives which are similarly recursive, as follows:
+* <lrml:Obligation>
+* <lrml:Permission>
+* <lrml:Prohibition>
+* <lrml:Right>
+In order to reduce redundancy through modularization, some of the collections elements are recursive, as
+follows:
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 49 of 92
+
+===== [原文第 50 页] =====
+
+* <lrml:Sources>
+* <lrml:LegalSources>
+Similarly, the element that is used to efficiently construct contextual relationships is recursive to facilitate
+modularization:
+* <lrml:Association>
+5.9.3 Marker Interface Pattern
+The marker interface pattern is used in programming to annotate entities. In LegalRuleML, external
+entities are in many cases required to be aliased with a local identifier, which may then be referenced as
+the subject or object of annotations. The syntax that implements the marker interface pattern in
+LegalRuleML consists of the following attributes:
+* @key
+* @keyref
+* @sameAs
+* @refersTo
+* @refID
+5.10 Specialized Design Patterns
+5.10.1 Ordered-Children Design Pattern
+There are three different cases for addressing order, or lack thereof, in child XML elements within RuleML
+and LegalRuleML documents:
+1. The order of children has semantic significance.
+In the normalized serialization, when the order of some children is significant to the semantics of
+the parent Node element, an index attribute is required on the edges so that the order is made
+explicit. In the compact serialization, the edge elements that would have an index attribute are
+skipped, so that the order of occurrence of children in the XML document is significant as it is the
+only indication of the order. Examples of this design pattern include <lrml:SuborderList> and
+the positional (<ruleml:arg>) children of <ruleml:Atom> and <ruleml:Expr>.
+2. The order of children has no semantic significance, but a canonical order of element types is
+prescribed by the schema.
+This case applies for most LegalRuleML elements, e.g. the document root
+<lrml:LegalRuleML> as well as in the normalized and compact serializations of RuleML.
+3. The order of children has no semantic significance, and a canonical order is not prescribed by the
+schema.
+This case applies in the relaxed or mixed serializations of RuleML, and within certain
+LegalRuleML elements, e.g. <lrml:Sources>, which allows nested <lrml:Sources>
+collections as well as collection member <lrml:Source>, and <lrml:Association>.
+5.10.2 Leaf Edges
+LegalRuleML introduces a syntactic pattern that is not present in RuleML – the leaf edge element. The
+purpose of this pattern is decreased verbosity of the XML documents. A Leaf edge element is an edge
+element that is necessarily empty. I.e., its type, as defined in the Relax NG or XSD schemas, does not
+allow content, only attributes. These elements are required to have at least one attribute, typically
+@keyref.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 50 of 92
+
+===== [原文第 51 页] =====
+
+5.10.3 Branch Edges
+In the previous section, we defined a Leaf edge element. A Branch edge element is defined similarly; it is
+an edge element that is necessarily non-empty. I.e., its type, as defined in the Relax NG or XSD
+schemas, does not allow the absence of content.
+5.10.4 Leaf/Branch Edges
+A Leaf/Branch edge element is an edge element that is not necessarily empty or non-empty. I.e., its type,
+as defined in the Relax NG or XSD schemas, has optional content. Like the Leaf edge, this pattern is not
+used in RuleML.
+5.10.5 Slot Design Pattern
+In RuleML, the slot design pattern is used in atomic formulas and functional expressions for labeled
+arguments. The label is called the “slot key” while the argument is the “slot filler”. Multiple occurrences of
+the same slot key within an atom or functional expression allowed. LegalRuleML adopts the slot design
+pattern as implemented in RuleML for expressing properties of deontic formulas. This design pattern
+comes from frame language and serves to store information about a frame as a "property-value" pair (e.g.
+<lrml:Bearer>).
+5.11 CURIES, Relative IRIs and the xsd:ID Datatype
+LegalRuleML employs a variety of syntactic forms for labeling components with identifiers and for
+referring to these or other identifiers. In this section, we discuss the syntactic forms that are based on the
+IRI system, and compare to the corresponding forms employed in RuleML. In RuleML 1.02 elements,
+attribute values that are intended to be IRIs may be expressed without abbreviation or may be
+abbreviated using the CURIE syntax (https://www.w3.org/TR/rdfa-syntax/). LegalRuleML has adopted the
+RuleML 1.02 approach to expressing IRIs, and modifies it on elements in the LegalRuleML namespace
+as follows:
+* CURIE prefixes are defined (only) by <lrml:Prefix> elements
+*@key values on elements in the LegalRuleML namespace are expressed with datatype xsd:ID, the
+same type of values as @xml:id
+* @keyref values are expressed (only) with "same-document" relative IRIs, starting with '#'
+5.12 Distributed Syntax
+The @key and @keyref attributes are used to enable the distributed definition of syntactic constructs in
+both RuleML and LegalRuleML namespaces. The @key attribute supplies a local identifier for the
+syntactic construct. In particular, the value of the @key attribute, of datatype xs:ID, is concatenated with
+the base IRI of the LegalRuleML document (as specified by the xml:base attribute on the root, if
+present, and otherwise determined according to https://www.ietf.org/rfc/rfc3986.txt) to construct the IRI of
+the syntactic construct defined by the parent Node element of the @key attribute.
+The @keyref attribute is used to reference the local identifiers defined by @key attributes. It is a syntactic
+error for a @keyref attribute to have a value that does not correspond to a local identifier in the same
+document.
+When @keyref occurs on an element with no attributes or content, then it is a reference to the syntactic
+construct having that local identifier. When @keyref occurs on a parent element that has attributes
+and/or content, it refers to a new syntactic construct that is based on the referenced construct, modified
+by the attributes and/or content of the parent. Such elements are translated into the abstract syntax using
+the lrmlmm:mergerOf property.
+Taking into account the simultaneous occurrence of @key and @keyref attributes on the same element,
+these references form a directed graph which must be acyclic; it is a syntactic error if this graph is not
+acyclic.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 51 of 92
+
+===== [原文第 52 页] =====
+
+5.13 Metamodel Refinement
+The @type attribute is used to refine the semantics of LegalRuleML elements by reference to external
+resources. An @type attribute on any element is translated into the abstract syntax as an RDF triple with
+property rdf:type. From this, it may be inferred that the resource is an rdf:Class, and the syntactic
+construct defined by the element on which it occurred is an instance of that class as well as an instance
+of the class of the LegalRuleML metamodel corresponding to the element’s name. Note that the @type
+attribute has quite different semantics on RuleML elements (see
+http://wiki.ruleml.org/index.php/Glossary_of_Consumer_RuleML_1.02#.40type).
+5.14 Annotations - Comment and Paraphrase
+The Annotation Node elements <lrml:Comment> and <lrml:Paraphrase> may contain arbitrary
+well-formed XML. Both are semantically neutral - their absence, presence or content have no semantic
+effect on their parent element. All Branch Node elements, in the LegalRuleML and RuleML namespaces,
+may optionally have one <lrml:Comment> child (compact serialization) or <lrml:hasComment> child
+(normalized serialization). The <lrml:Paraphrase> element is restricted to the content of LegalRuleML
+Expressions
+5.15 Identifiers - @xml:id and @iri
+The @xml:id attribute is optionally allowed on most non-skippable edge elements in the LegalRuleML
+namespace and all elements in the RuleML namespace. The value of this attribute provides a syntactic
+label that has no semantic effect. Therefore, it is ignored when translating to the abstract syntax.
+A number of elements in the LegalRuleML and RuleML namespaces may contain an @iri attribute,
+whose value may be an IRI (not a relative IRI reference) or a CURIE that expands to an IRI upon
+application of the Prefix mapping. An @iri attribute on a Node element corresponds to an owl:sameAs
+relationship in the abstract syntax.
+5.16 Order of Elements within a LegalRuleML Document
+Most of the top-level elements of LegalRuleML XML serialization fall into four categories follow a precise
+prescriptive order, but the order of elements within a particular category is arbitrary. The following list
+shows this order. The list uses the regular-expression-like syntax convention adopted by Relax NG,
+where an asterisk (*) means ‘zero or more’ elements; ? means ‘zero or one’ element, ‘,’ means an
+ordered sequence, and ‘&’ means interleaved sequences:
+Comment*
+& (Prefix*,
+(LegalReferences
+| LegalSources
+| References
+| Sources
+| Times
+| TemporalCharacteristics
+| Agents
+| Figures
+| Roles
+| Authorities
+| Jurisdictions)*,
+Associations*,
+(Alternatives | Context | Statements)*)
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 52 of 92
+
+===== [原文第 53 页] =====
+
+The first category of elements is Prefix.
+The second category of elements is metadata elements, (LegalReferences, LegalSources, References,
+Sources, Times, TemporalCharacteristics, Agents, Figures, Roles, Authorities, and Jurisdictions).
+The third category of elements is associations (Associations).
+The fourth category of elements is statement-related (Alternatives, Context, Statements).
+Multiple Comment elements can appear at any location within this sequence.
+5.17 Relax NG Schema Design
+5.17.1 Modules
+The normative definition of the LegalRuleML syntax is provided by modular Relax NG schemas in the
+Relax NG Compact (RNC) syntax.
+The Relax NG schema modules are written in the “chameleon” style (see
+http://books.xmlschemata.org/relaxng/relax-CHP-11-SECT-5.html), without specifying a target
+namespace, to maximize the potential for re-use.
+The LegalRuleML modules follow the monotonic design pattern [4] developed for the RuleML 1.0 Relax
+NG schemas and again employed in RuleML Version 1.01 and 1.02, for best compatibility with the
+included RuleML modules.
+This design pattern is based on restricting the Relax NG syntax in a manner that guarantees monotonicity
+when schema modules are mixed together. That is, a language defined by a subset of the modules of
+another language will be a sublanguage of it.
+5.17.2 Suites and Drivers
+The fine-grained Relax NG modules are assembled into driver schemas through re-usable module
+"suites", as follows.
+5.17.2.1 Core Suites
+LegalRuleML core suites define the essential features of a LegalRuleML schema, aside from RuleML
+modules. There are two module suites considered to be at the "core" level, as follows:
+* "relaxng/suites/core.rnc", the main core suite,
+* "relaxng/suites/core-basic.rnc", the basic core suite.
+The basic core suite is a subset of the module in the main core suite, excluding only the prefix module.
+5.17.2.2 Basic, Compact, and Normal Suites
+There are three module suites that expand on the core suites to include serialization aspects:
+* "relaxng/suites/basic.rnc", the basic suite, expands the basic core suite to include the stripe-skipping
+module.
+* "relaxng/suites/compact.rnc", the compact serialization suite, expands the main core suite to include the
+"stripe_skipping" module.
+* "relaxng/suites/normal.rnc", the normalized serialization suite, expands the main core suite to include
+the "stripe_optional" modules.
+5.17.2.3 LegalRuleML Drivers
+The Relax NG schemas that are used directly for validation or generation of other artifacts are called
+"drivers". There are three groups of drivers, according to their purposes, as follows:
+* Validation drivers are intended to be used directly for validation of LegalRuleML instances.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 53 of 92
+
+===== [原文第 54 页] =====
+
+** "relaxng/lrml-basic.rnc" may be used to validate LegalRuleML instances in the basic dialect. This driver
+expands the basic suite with serialization modules and the Relax NG schema module for a basic version
+of the RuleML grammar.
+** "relaxng/lrml-compact.rnc" may be used to validate LegalRuleML instances in the compact serialization
+** "relaxng/lrml-normal.rnc” may be used to validate LegalRuleML instances in the normalized
+serialization
+* XSD-conversion drivers are intended to be used only for generation of the corresponding XSD
+schemas, as described in Section 5.18 XSD Schema Derivation.
+** "generation/lrml4xsd-basic.rnc" is the source used to generate the XSD basic dialect schema, "xsd-
+schema/basic/lrml-basic.xsd" as well as its companion schema "xsd-schema/basic/ruleml.xsd" for the
+RuleML namespace
+** "generation/lrml4xsd-compact.rnc" is the source used to generate the XSD compact serialization
+schema, "xsd-schema/compact/lrml-compact.xsd" as well as its companion schema "xsd-
+schema/compact/ruleml.xsd" for the RuleML namespace
+** "generation/lrml4xsd-normal.rnc" is the source used to generate the XSD normalized serialization
+schema, lrml-normal.xsd as well as its companion schema "xsd-schema/normal/ruleml.xsd" for the
+RuleML namespace
+** "generation/lrml4xsd-normal.rnc" is the source used to generate the basic dialect simplified schema,
+"simplified/lrml-basic4simp.rnc"
+** "generation/drivers4simp/lrml-compact4simp.rnc" is the source used to generate the compact
+serialization simplified schema, "simplified/lrml-compact4simp.rnc"
+** "generation/drivers4simp/lrml-normal4simp.rnc"is the source used to generate the normalized
+serialization simplified schema, "simplified/lrml-normal4simp.rnc"
+5.18 XSD Schema Derivation
+5.18.1 XSD-Conversion Drivers
+To accomplish the automated conversion from Relax NG to XSD, XSD-conversion drivers were
+constructed (generation/lrml4xsd-basic.rnc, generation/lrml4xsd-compact.rnc, and generation/lrml4xsd-
+normal.rnc). These schemas differ from the normative Relax NG schemas only in the following ways:
+* inclusion of a different module (generation/modules/time4xsd_module.rnc) defining the type of the
+content of <ruleml:Data> within <ruleml:Time> to be xsd:dateTime, xsd:date, or
+xsd:duration, omitting the explicit implementation of the @xsi:type attribute because it is inherently
+implemented in XSD schemas.
+* inclusion of a different module (generation/modules/stripe_required_4xsd_module.rnc) defining the
+Leaf/Branch-type edge elements by a lenient pattern that is exactly expressible in XSD
+* inclusion of a modified RuleML schema suitable for conversion to XSD.
+5.18.2 Conversion using Trang
+The Trang software (https://code.google.com/p/jing-trang/downloads/detail?name=trang-20091111.zip)
+was used to convert the Relax NG schemas into XSD, selecting the options to disable abstract elements
+and perform lax processing of elements of type xs:anyType.
+5.18.3 Post-processing with XSLT
+Due to differences in the expressivity of the Relax NG and XSD schema languages, and the particularities
+of the Trang software used to make the conversion, some post-processing of the generated XSD was
+necessary to obtain a valid XSD schema that appropriately approximates the original Relax NG schemas.
+The post-processing was accomplished with XSLT transformations generation/xslt-xsd/basic-rnc2xsd.xslt,
+generation/xslt-xsd/compact-rnc2xsd.xslt and generation/xslt-xsd/normal-rnc2xsd.xslt, as appropriate.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 54 of 92
+
+===== [原文第 55 页] =====
+
+These XSLT transformations eliminate duplicate include statements and unused definitions, fix the
+definitions of elements with wildcard content to have xs:anyType in the XSD (<ruleml:Data>,
+<lrml:Comment>, <lrml:Paraphrase>), fix the definitions of elements with required @index
+attribute, sets the datatype of the @key and @refersTo attributes to xs:ID.
+5.19 Differences between Relax NG and XSD Schemas
+5.19.1 @xsi:type
+XSD schemas do not have the capability to constrain the appearance of the @xsi:type attribute (as in
+http://www.w3.org/TR/xmlschema-1/#no-xsi), nor may they alter the definition from the definition built into
+XSD schemas (https://www.w3.org/2001/XMLSchema.xsd). As a consequence, to be XSD valid, the
+value of any @xsi:type attribute must correspond to some predefined type (e.g. xsd:string) or a
+user-defined type in the schema, such as the RuleML complex types, e.g. ruleml:integer that permits
+attributes (e.g. @key) on the <ruleml:Data> element while still constraining the content to be of type
+xsd:integer. Further, XSD validation requires that the attributes and content of the element on which
+the @xsi:type attribute appears must conform to that specified type definition.
+Relax NG intentionally treat @xsi:type attributes just like any other attribute, so it must be explicitly
+implemented. It is not possible to implement the @xsi:type attribute in Relax NG in a way that is
+equivalent to its nature in XSD schemas.
+RuleML uses the @xsi:type attribute on the <ruleml:Data> element to manage the datatype. The
+RuleML Relax NG schemas implement a limited form of the @xsi:type attribute on <ruleml:Data>,
+such that only certain types are allowed. In particular, the XSD datatypes are allowed, and user-defined
+datatypes in the RuleML namespace are implemented which allow attributes on the <ruleml:Data>
+element in addition to simple content according to a particular XSD datatype. Otherwise, RuleML does
+not permit the use of @xsi:type on elements in the RuleML namespace, a constraint enforced by the
+normative Relax NG schemas.
+LegalRuleML introduces no additional elements where the use of @xsi:type is appropriate and does
+allow embedded <ruleML:Data> with @xsi:type attributes to be validated by the LegalRuleML Relax
+NG schemas, through importing the corresponding Relax NG schema module. In addition, LegalRuleML
+derives a restricted <ruleml:Data> element for use in temporal characteristics. This use of @xsi:type
+is fully supported in the XSD schemas by default, but the XSD schemas are not able to express the
+constraint against other uses of @xsi:type attributes, and thus are lenient in this regard, relative to the
+Relax NG schemas.
+5.19.2 @xsi:schemaLocation
+Like other attributes in the xsi namespace, XSD schemas may not constrain the occurrence of the
+@xsi:schemaLocation attribute or alter the definition from the definition built into XSD schemas
+https://www.w3.org/2001/XMLSchema.xsd).
+Relax NG treats @xsi:schemaLocation just like any other attribute. RuleML implements the
+@xsi:schemaLocation attribute in the Relax NG schemas, and allows it to appear on any element.
+For LegalRuleML, the occurrence of the @xsi:schemaLocation attribute on a skippable edge causes
+problems in regard to objective #7, due to inability to reconstruct the attribute because it is deleted along
+with the edge tags during compactification. Because there does not appear to be any usecase for the
+@xsi:schemaLocation attribute on any element other than the root element of the LegalRuleML
+document, the @xsi:schemaLocation attribute is implemented in the LegalRuleML Relax NG schemas
+in this restricted fashion, and the RuleML module that implements the @xsi:schemaLocation attribute
+on elements in the RuleML namespace is not included into the LegalRuleML Relax NG drivers. This is a
+sacrifice of objective #4 in favor of objective #7.
+Therefore, the Relax NG schemas are more restrictive than the XSD schemas in this regard.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 55 of 92
+
+===== [原文第 56 页] =====
+
+5.19.3 @xsi:nil and @xsi:noNamespaceSchemaLocation
+Again, XSD schemas allow the @xsi:nil and @xsi:noNamespaceSchemaLocation attributes to
+occur anywhere. In both LegalRuleML and RuleML, these attributes are not defined in the Relax NG
+schemas, and so are not permitted anywhere in instances that meet the Relax NG conformance criterion.
+Again, the Relax NG schemas are more restrictive than the XSD schemas in this regard.
+5.19.4 @xml:base
+Attributes in the xml namespace do not have built-in definitions in either XSD or Relax NG schemas, and
+so must be explicitly defined if their use is desired.
+In RuleML, the @xml:base attribute may appear only on the <ruleml:Data> element, where it may be
+used in the resolution of a data value that is a relative IRI.
+In LegalRuleML, the @xml:base attribute is additionally permitted on the document root
+<lrml:LegalRuleML> element.
+Relax NG and XSD schemas express this equivalently.
+5.19.5 @xml:id
+In the original RuleML grammar, the @xml:id attribute is allowed on any element, although there is a
+compatibility requirement with an @xsi:type attribute if both appear on a <ruleml:Data> element.
+This causes problems in regard to objective #7 if @xml:id appears on a skippable edge, since the
+information is lost upon compactification.
+In LegalRuleML, @xml:id, or any other attribute, is not allowed on skippable edges in the lrml
+namespace through the LegalRuleML Relax NG schemas.
+In order to satisfy objective #7 as fully as possible, while somewhat sacrificing #8, the @xml:id attribute
+is disallowed on skippable RuleML edges that are embedded in LegalRuleML documents. This is
+accomplished in both Relax NG and XSD schemas through redefining the imported RuleML Relax NG
+modules prior to conversion to XSD.
+A separate issue is in regard to enforcing the uniqueness of @xml:id values within a document. This is
+partially accomplished by the XSD schemas. It is not possible to enforce this at all in the RELAX NG
+schemas due to some interference from wild card patterns, a known issue (
+https://github.com/relaxng/jing-trang/issues/178). This means the XSD schemas are necessarily more
+restrictive than the RELAX NG schemas in this regard.
+5.19.6 @key/@keyref
+In the original RuleML grammar, the key and keyref attributes are allowed on all elements, including
+skippable edges. Since @key has an IRI (or CURIE) datatype rather than an @xsd:ID datatype, it is not
+incompatible with the @xml:id attribute, and so both are allowed to occur on the same element. Like
+@xml:id discussed above, this causes problems in regard to objective #7. This is only an issue on
+skippable edges in the RuleML namespace. In RuleML, what is "skippable" varies somewhat depending
+on the expressivity. In some languages, <ruleml:if> and <ruleml:then> edges are skippable, and
+in others they are not. In LegalRuleML, <ruleml:if> and <ruleml:then> edges, within either
+<ruleml:Rule> or <ruleml:Implies> elements, are not skippable.
+In order to satisfy objective #7 as fully as possible, while somewhat sacrificing #8, the @key attribute is
+disallowed on skippable RuleML edges that are embedded in LegalRuleML documents. This is
+accomplished in both RELAX NG and XSD schemas through redefining the imported RuleML RELAX NG
+modules prior to conversion to XSD.
+As mentioned in item 5.16.5, the xsd:ID datatype for @key on LegalRuleML elements is enforced by the
+XSD but not the RELAX NG schemas. This imposes a uniqueness requirement on the @key attribute but
+only relative to other attributes with xsd:ID datatype, which does not include @key on RuleML elements,
+but does include @xml:id attributes.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 56 of 92
+
+===== [原文第 57 页] =====
+
+5.19.7 Document Root Element
+The LegalRuleML RELAX NG schemas enforce the requirement that the root element is
+lrml:LegalRuleML. This requirement is not enforced in the XSD schemas, although it could be done with a
+refactoring of the definitions. The challenge is that any element defined at the global level in an XSD
+schema is allowed to be the root element. To restrict the XSD schema so that only LegalRuleML
+elements may be the root, all element definitions would have to be contained within the definition of the
+LegalRuleML element. For enhanced readability of the XSD schemas, this requirement is thus only
+enforced by the RELAX NG schemas.
+5.19.8 Leaf/Branch Type Edges
+Edges of this type, which only occur in the LegalRuleML namespace, may optionally have a child element
+and optionally may have attributes. When there is a child, the attributes on the edge are typically
+meaningless, except for @xml:id which serves simply to label the edge. When the conversion is made to
+the RDF-based representation of the abstract syntax, the @key and @keyref attributes are ignored,
+while an @xml:id attribute is honored. Thus if a document is parsed into the abstract syntax through the
+XSLT to RDF, and then serialized back into the XML syntax, the (meaningless) @key and @keyref
+attributes are lost. The ideal solution would be to disallow the @key and @keyref attributes on this type
+of edge element.
+Unfortunately, it is not possible to construct an XSD 1.0 schema that allows attributes on an element only
+when it does not have a child. However this is possible with RELAX NG, and with Schematron or XSD
+1.1. Also, the removal of such (meaningless) attributes is easily accomplished with XSLT, so a validating
+XSLT transformation can be constructed for this constraint.
+The RELAX NG schema main drivers (relaxng/lrml-compact.rnc and relaxng/lrml-normal.rnc) implement
+the choice (exclusive or) between attributes and content on edges of Leaf/Branch type. This favors
+objective #3, as well as clarity, at the expense of an additional deviation between Relax NG and XSD
+schemas. The Relax NG schema drivers that are used for the conversion to XSD (generation/lrml4xsd-
+compact.rnc and generation/lrml4xsd-normal.rnc) implement the attributes and content of Leaf/Branch-
+type edges as an “inclusive or”, so that the converter does not need to approximate.
+There is a validator XSLT (xslt/lrml-xml/validator/lrml_validator-leaf-branch.xslt) that strips these attributes
+away from a LegalRuleML document, and also uses the xsl:message capability to inform the user when
+such attributes were present in the input.
+5.20 Prefix Mapping XSLT Transformation
+A number of RuleML and LegalRuleML attributes have values which should be treated as CURIEs. That
+is, they should be evaluated to IRIs according to a prefix mapping, which is defined by the
+<lrml:Prefix> element.
+The XSLT at xslt/lrml-xml/normalizer/lrml_normal_canonicalizer.xslt performs CURIE evaluation, in
+addition to some other modifications, as preparation for applying the parsing XSLT that produces RDF
+(xslt/lrml-rdf/triplifyMerger-ids.xsl)
+This evaluation also applies to the values of @refID within <lrml:Reference> and
+<lrml:LegalReference>, which are not constrained to be IRIs or CURIEs. The choice of xs:string
+for the datatype of the prefix mapping (also called @refID) enables this usage, allowing CURIE-like
+abbreviation to be used within <lrml:Reference> and <lrml:LegalReference>, as illustrated in
+examples/compactified/ex1-curies-compact.lrml for identifiers of Akoma Ntoso.
+5.21 Validating XSLT Transformations
+Conformance to the additional constraint Section 5.18 point 1 may be checked by applying the XSLT
+transformation xslt/lrml-xml/normalizer/lrml_prefix_evaluation.xslt, and validating the output. This
+transformation is abstract-syntax preserving. Conformance to the additional constraint Section 5.18 point
+2 may be checked through the XLST transformation xslt/lrml-xml/validator/lrml_validator-sequential-
+indexing.xslt.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 57 of 92
+
+===== [原文第 58 页] =====
+
+This transformation is abstract-syntax preserving when applied following the xslt/lrml-xml/validator/lrml_
+validator-sequential-indexing.xslt transformation.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 58 of 92
+
+===== [原文第 59 页] =====
+
+6 Comprehensive Examples (non-normative)
+6.1 Section 29 of the Australian “National Consumer Credit Protection
+Act 2009” (Act No. 134 of 2009)
+In this section we illustrate the use of LegalRuleML by modeling a fragment of Section 29 of the
+Australian “National Consumer Credit Protection Act 2009” (Act No. 134 of 2009). The fragment, entitled
+“Prohibition on engaging in credit activities without a licence”, states:
+A person must not engage in a credit activity if the person does not hold a licence authorising the
+person to engage in the credit activity. Civil penalty: 2,000 penalty units. [. . . ] Criminal penalty:
+200 penalty units, or 2 years imprisonment, or both.
+In the norm, we see that the penalties are stated as separate statements. Accordingly the best way to
+capture the structure is to use <Penalty> elements for them. There is a general statement of a
+prohibition in '...must not...' along with an implied statement of a permission under certain circumstances.
+A preference order is implied, the general statement over the particular circumstances. We paraphrase
+the statements as:
+A person is prohibited from engaging in credit activity.
+A person is permitted to engage in a credit activity if the person holds a licence.
+Based on the observation and paraphrases above we can model the norm with the following rules (and
+auxiliary statements).
+ps1: Person(x) => [FORB]EngageCreditActivity(x)
+ps2: HasLicence(x) => [PERM]EngageCreditActivity(x)
+ps2 > ps1
+pen1: [OBL] PayCivilUnits(x,2000)
+pen2:
+[OBL] PayCriminalUnits(x,200)
+[OBL] Imprisonment(x,2y),
+[OBL] PayPenaltyUnitsPlusImprisonment(x,200,2y)
+rep1: [Violation]ps1, pen1
+rep2: [Violation]ps1, pen2
+This norm can be represented in LegalRuleML as follows38:
+<lrml:LegalSources>
+<lrml:LegalSource key="ls1"
+sameAs="http://www.comlaw.gov.au/Details/C2009A00134/Html/Text#param43"/>
+</lrml:LegalSources>
+the block above is for declaring the source of the legal provisions and to give it a key to refer to it. An
+Associations block links legal provisions with the rules (and other statements) that model them
+<lrml:Context key="psInfo1">
+<lrml:appliesAssociations>
+<lrml:Associations>
+<lrml:Association>
+<lrml:appliesSource keyref="#ls1/>
+<lrml:toTarget keyref="#ps1"/>
+<lrml:toTarget keyref="#ps2"/>
+38 examples/compactified/ex5-section29new-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 59 of 92
+
+===== [原文第 60 页] =====
+
+<lrml:toTarget keyref="#pen1"/>
+<lrml:toTarget keyref="#pen2"/>
+</lrml:Association>
+</lrml:Associations>
+</lrml:appliesAssociations>
+</lrml:Context>
+In this case, the norm referred to by the key ls1 is modelled by a set of statements, namely ps1, ps2,
+pen1, pen2, rep1, and rep2. The LegalRuleML statements for representing the statements ps1, pen2,
+rep1, and rep2 are given in the code below.
+<lrml:Statements key="textblock1">
+<lrml:hasQualification>
+<lrml:Override over="#ps2" under="#ps1"/>
+</lrml:hasQualification>
+<lrml:PrescriptiveStatement key="ps1">
+<ruleml:Rule key=":rule1" closure="universal">
+<lrml:hasStrength>
+<lrml:DefeasibleStrength key="str1" iri="&defeasible-
+ontology;#defeasible1"/>
+</lrml:hasStrength>
+<ruleml:if>
+<ruleml:Atom>
+<ruleml:Rel iri=":person"/>
+<ruleml:Var>X</ruleml:Var>
+</ruleml:Atom>
+</ruleml:if>
+<ruleml:then>
+<lrml:SuborderList>
+<lrml:Prohibition>
+<ruleml:Atom>
+<ruleml:Rel iri=":engageCreditActivity"/>
+<ruleml:Var>X</ruleml:Var>
+</ruleml:Atom>
+</lrml:Prohibition>
+</lrml:SuborderList>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:PrescriptiveStatement>
+<lrml:PenaltyStatement key="pen2">
+<lrml:SuborderList>
+<lrml:Obligation>
+<ruleml:Atom>
+<ruleml:Rel iri=":payPenalUnits"/>
+<ruleml:Var>X</ruleml:Var>
+<ruleml:Ind>200</ruleml:Ind>
+</ruleml:Atom>
+</lrml:Obligation>
+<lrml:Obligation>
+<ruleml:Atom>
+<ruleml:Rel iri=":imprisonment"/>
+<ruleml:Var>X</ruleml:Var>
+<ruleml:Ind>2 years</ruleml:Ind>
+</ruleml:Atom>
+</lrml:Obligation>
+<lrml:Obligation>
+<ruleml:Atom>
+<ruleml:Rel iri=":payPenalUnitPlusImprisonment"/>
+<ruleml:Var>X</ruleml:Var>
+<ruleml:Ind>200</ruleml:Ind>
+<ruleml:Ind>2 years</ruleml:Ind>
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 60 of 92
+
+===== [原文第 61 页] =====
+
+</ruleml:Atom>
+</lrml:Obligation>
+</lrml:SuborderList>
+</lrml:PenaltyStatement>
+<lrml:ReparationStatement key="rep1">
+<lrml:Reparation key="assoc1">
+<lrml:appliesPenalty keyref="#pen1"/>
+<lrml:toPrescriptiveStatement keyref="#ps1"/>
+</lrml:Reparation>
+</lrml:ReparationStatement>
+<lrml:ReparationStatement key="rep2">
+<lrml:Reparation keyref="#assoc1">
+<lrml:appliesPenalty keyref="#pen2"/>
+<lrml:toPrescriptiveStatement keyref="#ps1"/>
+</lrml:Reparation>
+</lrml:ReparationStatement>
+</lrml:Statements>
+6.2 Case 18/96, Bologna Tribunal, Imola Section
+In this section, we examine a case (taken from the Italian legal system and jurisprudence, originally
+discussed in [23]), where there are multiple (alternative) interpretations of a norm. We show possible
+formalisations of the case and the interpretations using LegalRuleML. The case is based on a dispute of
+Art. 1, Comma 2, Law 379/1990. The article recites:
+The benefit referred to in comma 1 shall be paid in an amount equal 80 per cent of five-twelfths of
+the income earned and reported for tax purposes by the freelancer in the second year preceding
+the year of application.
+The case 18/96, Bologna Tribunal, Imola Section, concerns the interpretation of the conjunction in phrase
+"...the income earned and reported for tax purposes...".
+A fundamental and indisputable fact of the law is its close connection with natural language; in particular,
+the interpretation of a textual provision should be the ordinary meaning conveyed by the text of the
+provision taking into account its context in the act in which it appears and the purpose or object
+underlying the act. For example, in the Italian legal systems, this connection is prescribed by Article 12 of
+the Preleggi, Italian Civil Code, stating:
+In applying a statute, the interpreter should not attribute to it a meaning different from that made
+evident by the proper meaning of the words and by their connection, as well as by the intention of
+the law maker.
+Accordingly, the literal interpretation of the above norm of Art. 1, Comma 2, Law 379/1990 is given by the
+following rule:
+(earned ($income, $year-2)  reported ($income, $year-2))=>[OBL
+auxiliary=%freelancer, bearer=%employer] paybenefit (f($income),$year) (1)
+The arguments of the predicates earned and reported are the income $income earned/reported by the
+freelancer in the year in the second argument (year-2). Similarly for paybenefit, where the function
+f encodes the computation of the value of the benefit based on the value of the income.
+However, according to the Italian taxation legislation in force at the time of the dispute the income
+received in one year is reported for tax purposes the year after the year in which it has been earned.
+Thus, for example, the income earned in 1995 is reported in 1996. This principle can be formulated as
+follows:
+earned($income, $year) -> reported($income, $year + 1) (2)
+reported($income, $year) -> earned($income, $year - 1) (3)
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 61 of 92
+
+===== [原文第 62 页] =====
+
+Consider now the Amount constant obtained by applying Russell’s definite description operator (⍳) on the
+conjunction in the left-hand side of (1).
+Amount = ⍳x(earned($income, $year)  reported($income, $year)) (4)
+The problem is that the constant Amount does not have a denotation, though the interpretation of
+Amount does; that is, there is no income “entity” that is earned and reported in one and the same year.
+Hence, the left hand side of the rule in (1) never holds, and the rule never fires, against the intentions of
+the legislator.
+Based on the textual provision, two possible interpretations are possible: in the first interpretation the
+temporal expression “in the second year preceding the year of application” refers to the income earned in
+the second year preceding the application; in the second interpretation the temporal expression refers to
+the income reported for tax purposes in the second year preceding the application. For example, for an
+application in year 1998, the first interpretation bases the computation on the income earned in 1996 (and
+reported in 1997), while for the second interpretation, the value of the benefit is computed starting from
+the income reported in 1996 (and earned in 1995).
+Accordingly, the first interpretation, proposed by the freelancer in the case, can be formalized by the rule
+earned($income, $year -2) =>[OBL auxiliary=%freelancer, bearer=%employer]
+paybenefit (f($income),$year) (5)
+In contrast, the second interpretation, the interpretation proposed by the employer, can be represented by
+the rule
+The task of the Judge was to decide which of the two interpretations has to be used for the application of
+the norm. In the case the Judge argued in favour of the interpretation advanced by the freelancer.We
+have presented three possible interpretations of the norm: the literal interpretation (example 1), the
+interpretation of the freelancer (example 5), and the interpretation of the employer (example 6). Each
+interpretation is formalized in LegalRuleML fragments. The formalisations of these three statements can
+be represented as prescriptive rules which are encoded by <lrml:PrescriptiveStatement> blocks
+in LegalRuleML, each containing one <ruleml:Rule> Template. Since LegalRuleML is built on top of
+RuleML we can reuse all RuleML facilities, in particular we can use <ruleml:Expr> and
+<ruleml:Fun> to encode the computation of the benefit to be paid to the freelancer.
+reported($income, $year -2) )=>[OBL auxiliary=%freelancer, bearer=%employer]
+paybenefit (f($income),$year) (6)
+The following fragment corresponds to the literal interpretation, i.e., (1)
+<lrml:PrescriptiveStatement key="literal">
+<ruleml:Rule closure="universal" key=":literal-template">
+<ruleml:if>
+<ruleml:And>
+<ruleml:Atom key=":atom-earned">
+<ruleml:Rel iri=":earned"/>
+<ruleml:Var>income</ruleml:Var>
+<ruleml:Expr>
+<ruleml:Fun iri=":subtract"/>
+<ruleml:Var>year</ruleml:Var>
+<ruleml:Data xsi:type="xs:integer">2</ruleml:Data>
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 62 of 92
+
+===== [原文第 63 页] =====
+
+</ruleml:Expr>
+</ruleml:Atom>
+<ruleml:Atom key=":atom-reported">
+<ruleml:Rel iri=":reported"/>
+<ruleml:Var>income</ruleml:Var>
+<ruleml:Expr>
+<ruleml:Fun iri=":subtract"/>
+<ruleml:Var>year</ruleml:Var>
+<ruleml:Data xsi:type="xs:integer">2</ruleml:Data>
+</ruleml:Expr>
+</ruleml:Atom>
+</ruleml:And>
+</ruleml:if>
+<ruleml:then>
+<lrml:Obligation key="obl-paybenefit">
+<ruleml:slot>
+<lrml:Bearer/>
+<ruleml:Var>Employer</ruleml:Var>
+</ruleml:slot>
+<ruleml:slot>
+<lrml:AuxiliaryParty/>
+<ruleml:Var>Freelancer</ruleml:Var>
+</ruleml:slot>
+<ruleml:Atom>
+<ruleml:Rel iri=":paybenefit"/>
+<ruleml:Expr>
+<ruleml:Fun iri=":80_percent_of_five-twelfths_of"/>
+<ruleml:Var>income</ruleml:Var>
+</ruleml:Expr>
+<ruleml:Var>year</ruleml:Var>
+</ruleml:Atom>
+</lrml:Obligation>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:PrescriptiveStatement>
+The next snippet captures the interpretation of the freelancer, i.e., (5). Notice that inside this statement we
+can use keyrefs to refer to the elements already defined in the block corresponding to the literal
+interpretation.
+<lrml:PrescriptiveStatement key="freelancer">
+<ruleml:Rule closure="universal" key=":freelancer-template">
+<ruleml:if>
+<ruleml:Atom keyref=":atom-earned"/>
+</ruleml:if>
+<ruleml:then>
+<lrml:Obligation keyref="#obl-paybenefit"/>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:PrescriptiveStatement>
+Similar considerations apply to the block modeling (6), the employer’s interpretation, below.
+<lrml:PrescriptiveStatement key="employer">
+<ruleml:Rule closure="universal" key=":employer-template">
+<ruleml:if>
+<ruleml:Atom keyref=":atom-reported"/>
+</ruleml:if>
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 63 of 92
+
+===== [原文第 64 页] =====
+
+<ruleml:then>
+<lrml:Obligation keyref="#obl-paybenefit"/>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:PrescriptiveStatement>
+The following LegalRuleML Constitutive Statement represents the principle expressed in (2), that earned
+income will be reported in the following year. Because a Constitutive Statement defines concepts and
+does not prescribe behaviours, the consequent of its <ruleml:Rule> Template does not contain deontic
+operators.
+<lrml:ConstitutiveStatement key="tax1">
+<ruleml:Rule closure="universal">
+<lrml:Paraphrase>If income is earned in some year, then it is reported
+in the following year.
+</lrml:Paraphrase>
+<ruleml:if>
+<ruleml:Atom>
+<ruleml:Rel iri=":earned"/>
+<ruleml:Var>income</ruleml:Var>
+<ruleml:Var>year</ruleml:Var>
+</ruleml:Atom>
+</ruleml:if>
+<ruleml:then>
+<ruleml:Atom>
+<ruleml:Rel iri=":reported"/>
+<ruleml:Var>income</ruleml:Var>
+<ruleml:Expr key=":year+1">
+<ruleml:Fun iri=":add"/>
+<ruleml:Var>year</ruleml:Var>
+<ruleml:Data xsi:type="xs:integer">1</ruleml:Data>
+</ruleml:Expr>
+</ruleml:Atom>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:ConstitutiveStatement>
+Similarly, the following fragment represents the principle that reported income was earned in the previous
+year, as expressed in (3).
+<lrml:ConstitutiveStatement key="tax2">
+<ruleml:Rule closure="universal">
+<lrml:Paraphrase>If income is reported in some year, then it was
+earned in the previous year.
+</lrml:Paraphrase>
+<ruleml:if>
+<ruleml:Atom>
+<ruleml:Rel iri=":reported"/>
+<ruleml:Var>income</ruleml:Var>
+<ruleml:Var>year</ruleml:Var>
+</ruleml:Atom>
+</ruleml:if>
+<ruleml:then>
+<ruleml:Atom>
+<ruleml:Rel iri=":earned"/>
+<ruleml:Var>income</ruleml:Var>
+<ruleml:Expr key=":year-1">
+<ruleml:Fun iri=":subtract"/>
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 64 of 92
+
+===== [原文第 65 页] =====
+
+<ruleml:Var>year</ruleml:Var>
+<ruleml:Data xsi:type="xs:integer">1</ruleml:Data>
+</ruleml:Expr>
+</ruleml:Atom>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:ConstitutiveStatement>
+After the renderings of the alternative interpretations and the relationships between the predicates earned
+and reported given by the three constitutive rules, we have to specify that they are mutually exclusive
+formalisations of the same norm. This can be achieved by following Alternatives block that represents a
+mutually-exclusive collection of renderings of the Legal Norms from the Legal Source #ls1. The
+<lrml:LegalSource> with key #ls1, not shown in the text, contains the references to the actual text of
+the norm.
+<lrml:Alternatives key="maternity-alts">
+<lrml:Comment>
+These alternatives are mutually incompatible formalizations of the same
+legal source: keyref="#ls1".
+</lrml:Comment>
+<lrml:hasAlternative keyref="#literal"/>
+<lrml:hasAlternative keyref="#freelancer"/>
+<lrml:hasAlternative keyref="#employer"/>
+</lrml:Alternatives>
+A <lrml:Context> block is used to render a collection of Associations, e.g. the Association of a Legal
+Source with a rendering of it as a LegalRuleML Statement, or to constrain other Contexts with respect to
+Alternatives. The following Context establishes a constraint that at most one of the Alternatives from the
+collection #maternity-alts may be selected by each Context. The <Context> metadata, e.g. authorship,
+source, authority, temporal and jurisdictional properties, are specified in an external (to the <Contex<t)
+<Association> block with identifier asn-alts, not shown in the paper, which is referenced using
+@keyref. Similarly other <Context> blocks (also not shown in the paper) are given with the metadata
+about the authors of the various Statements. This allows us to establish the provenance of the
+interpretations.
+<lrml:Context key="maternity-alts-ctxt">
+<lrml:appliesAssociations keyref="#asn-alts"/>
+<lrml:appliesAlternatives keyref="#maternity-alts"/>
+</lrml:Context>
+In the following fragment, a particular Alternative – that proposed by the freelancer – is selected, leading
+to the generation of the corresponding <ruleml:Rule> from the rule Template :freelancer-
+template.
+<lrml:Context key="adjudication">
+<lrml:appliesAssociation keyref="#asn-adjudication"/>
+<lrml:inScope keyref="#freelancer"/>
+</lrml:Context>
+Unlike the first <Context> block, this one contains an <lrml:inScope> element. Such Contexts render
+interpretations that select one or more Statements as their scope of interpretation. When a Context is
+processed for presentation or inference, Legal rules are generated from the <ruleml:Rule>. Templates
+of in-scope Statements, annotated and optionally modified semantically by the Associations of the
+Context.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 65 of 92
+
+===== [原文第 66 页] =====
+
+In this example the external Association asn-adjudication links the metadata for the adjudication of the
+case with a particular rendering of the norm, the rendering freelancer, corresponding to the interpretation
+proposed by the freelancer and confirmed by the judge39.
+6.3 US Code section 504
+We use a fragment of the US Code, Title 17, sec. 504, point (c) on copyright infringement to present how
+LegalRuleML can model complex legal norms in elegant way. Section 504 was modified seven times over
+several years. However only three versions are relevant in our scenario: i) the version entered into force at
+Oct. 19, 1976; ii) the version entered into force at Oct. 31, 1988; iii) the version entered into force at Dec.
+9, 1999 that is valid till today. The original version is:
+17 USC Sec. 504
+(c) Statutory Damages.
+(1) Except as provided by clause (2) of this subsection, the copyright owner
+may elect, at any time before final judgement is rendered, to recover, instead of
+actual damages and profits, an award of statutory damages for all infringements
+involved in the action, with respect to any one work, for which any one infringer
+is liable individually, or for which any two or more infringers are liable jointly
+and severally, in a sum of not less than $250 or more than $10,000 as the court
+considers just. For the purposes of this subsection, all the parts of a compilation
+or derivative work constitute one work.
+(2) In a case where the copyright owner sustains the burden of proving, and the
+court finds that infringement was committed willfully, the court in its discretion
+may increase the award of statutory damages to a sum of not more than $50,000.
+In a case where the infringer sustains the burden of proving, and the court finds,
+that such infringer was not aware and had no reason to believe that his or her
+acts constituted an infringement of copyright, the court in its discretion may
+reduce the award of statutory damages to a sum of not less than $100.
+The Copyright Act establishes conditions to protect various types of intellectual property or work, by
+preventing, in general, the use of such works without a license and by providing exceptions to the general
+provision. The conditions can be paraphrased using the following prescriptive rule:
+R1: if a piece of work is covered by copyright, then it is forbidden to use
+it. (1)
+And its companion constitutive rule:
+C1: an infringer is defined as somebody who used a piece of work when it was
+forbidden to use it. (2)
+The provisions in Section 504 can now be paraphrased as follows:
+– R2: if the copyright owner claims statutory damages then the penalty for the infringer is to pay
+statutory damages of between USD250 and USD10,000.
+– R3: if the copyright owner sustains the burden of proof and the infringer infringes copyright
+willfully then the penalty for the infringer is to pay statutory damages of between USD250 and
+USD50,000.
+– R4: if the infringer sustains the burden of proof and the infringer infringes NOT willfully then the
+penalty for the infringer is to pay statutory damages of between USD100 and USD10,000.
+– Defeasability: R4 > R3 > R2
+39 The full example is available from examples/compactified/ex5-section29new-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 66 of 92
+
+===== [原文第 67 页] =====
+
+Over time the penalties change as follow:
+Statutory Damages
+Interval of efficacy of min max Willfully Not Willfully
+the norm
+[1976-10-19, 1995- USDUSD250 USD10,000 USD50,000 USD100
+03-01[
+[1995-03-01, 2001- USD500 USD20,000 USD100,000 USD200
+02-01[
+[2001-02-01, today [ USD750 USD30,000 USD150,000 USD200
+The prescriptive rule that represents the first case is the following:
+<lrml:PrescriptiveStatement key="ps2-tblock1">
+<ruleml:Rule key=":rule2-tblock1" closure="universal">
+<ruleml:if>
+<ruleml:And>
+<ruleml:Atom keyref=":rule0-ruleml-Atom1"/>
+<ruleml:Atom key=":rule2-tblock1-ruleml-Atom1">
+<ruleml:Rel
+iri="glevo:claimStatutoryDamages"> claims statutory damages
+</ruleml:Rel>
+<ruleml:Var
+type="lovo:copyrightOwner">X</ruleml:Var>
+</ruleml:Atom>
+</ruleml:And>
+</ruleml:if>
+<ruleml:then>
+<lrml:Reparation keyref="#rep1-tblock1"/>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:PrescriptiveStatement>
+The <lrml:Reparation keyref=”#rep1-tblock1”/> is a reference to the following fragment of
+code that connects penalty1 related to the time tblock1 (keyref="#penalty1-tblock1") with the
+prescriptive rule #ps1 that is violated:
+<lrml:ReparationStatement>
+<lrml:Reparation key="rep1-tblock1">
+<lrml:appliesPenalty keyref="#penalty1-tblock1"/>
+<lrml:toPrescriptiveStatement keyref="#ps1"/>
+</lrml:Reparation>
+</lrml:ReparationStatement>
+Finally the penalty is modelled in the following way for representing the range of the sanction:
+<lrml:PenaltyStatement key="penalty1-tblock1">
+<lrml:Obligation key="penalty1-tblock1-obl1">
+<ruleml:slot>
+<lrml:Bearer iri="deovo:oblBearer"/>
+<ruleml:Var>Y</ruleml:Var>
+</ruleml:slot>
+<ruleml:slot>
+<lrml:AuxiliaryParty
+iri="deovo:auxParty"/>
+<ruleml:Var>X</ruleml:Var>
+</ruleml:slot>
+<ruleml:Atom key=":penalty1-tblock1-obl1-axm1">
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 67 of 92
+
+===== [原文第 68 页] =====
+
+<ruleml:Rel
+iri="lovo:payStatutoryDamages"/>
+<ruleml:slot>
+<ruleml:Ind iri="lovo:payMin"/>
+<ruleml:Ind>$250</ruleml:Ind>
+</ruleml:slot>
+<ruleml:slot>
+<ruleml:Ind iri="lovo:payMax"/>
+<ruleml:Ind>$10,000</ruleml:Ind>
+</ruleml:slot>
+</ruleml:Atom>
+</lrml:Obligation>
+</lrml:PenaltyStatement>
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 68 of 92
+
+===== [原文第 69 页] =====
+
+7 Conformance
+#1 A XML file is compliant with the LegalRuleML specifications as a LegalRuleML-XML file if it is a well
+formed XML file whose root is <lrml:LegalRuleML> and it is valid against at least one XML LegalRuleML
+Schema:
+1. As a Basic Dialect XML File, it MUST be valid against the LegalRuleML XSD Schema for the basic
+dialect of the compact serialization (xsd-schema/basic/lrml-basic.xsd).
+2. As a Compact XML File
+2.1. the Compact XML File MUST be valid against the LegalRuleML XSD Schema for the compact
+serialization (xsd-schema/compact/lrml-compact.xsd) OR
+2.2. the Compact XML File MUST be valid against the LegalRuleML RelaxNG schema for the
+compact serialization (relaxng/lrml-compact.rnc) OR
+2.3. the Compact XML File MUST be valid against both schemas (xsd-schema/compact/lrml-
+compact.xsd and relaxng/lrml-compact.rnc).
+3. As a Normalized XML file
+3.1. the Normalized XML File MUST be valid against the LegalRuleML XSD schema for the normal
+serialization (xsd-schema/normal/lrml-normal.xsd) OR
+3.2. the Normalized XML File MUST be valid against the LegalRuleML RelaxNG schema for the
+normal serialization (relaxng/lrml-normal.rnc) OR
+3.3. the Normalized XML File MUST be valid against both schemas (xsd-schema/normal/lrml-
+normal.xsd and relaxng/lrml-normal.rnc).
+#2 The following compliance conditions for LegalRuleML-XML Files are enforced by neither Relax NG nor
+XSD schema
+1. Every conformance claim under this section MUST hold for both the original document and the
+modified document after application of the Prefix mapping.
+2. RuleML collection edges, i.e. those edges with @index attributes, MUST have values of @index in
+agreement with their position in the node set of sibling collection edges.
+3. IRIs occurring as attribute values, whether originally expressed as an IRI or a CURIE, are REQUIRED
+to be fully conformant to [RFC 3987]. In the case of CURIEs, this restriction applies after expansion to an
+IRI according to the prefix.
+4. Each occurrence within any LegalRuleML document of @key on LegalRuleML and RuleML elements
+MUST have a value (after deletion of the leading colon on values of @key within RuleML elements) that is
+unique within that document.
+5. In the LegalRuleML RDF abstract syntax representation, triples whose properties correspond to
+skippable edges in the concrete syntax MUST NOT be reified with @rdf:id.
+#3. The RDF graph MUST be RDFS-entailed [1] by the graph that would be obtained if the normative ...
+XSLT were applied to the normative LegalRuleML XSLT (xslt/lrml-rdf/triplifyMerger-ids.xsl) to an
+LegalRuleML-XML file that is a manifestation of the LegalRuleML document.
+#4 An implementation conforms with LegalRuleML specifications if it handles Basic Dialect or Normal or
+Compact LegalRuleML-XML files that satisfy respectivelyconditions #1.1 or #1.2 or #1.3, and #2 and
+optionally RDF files that satisfy condition #3.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 69 of 92
+
+===== [原文第 70 页] =====
+
+8 Bibliography
+1. Alchourrón, C.E., Bulygin, E.: Permission and permissive norms. In: Krawietz, W., Scheskey, H.,
+Winkler, G., and Schramm, A. (eds.) Theorie der Normen. pp. 349–371. Duncker & Humblot, Berlin 1984.
+2. Antoniou, G.: Defeasible logic with dynamic priorities. International Journal of Intelligent Systems.
+19, 5, 463–472 (2004). {http://onlinelibrary.wiley.com/doi/10.1002/int.20008/full}
+3. Antoniou, G., Billington, D., Governatori, G., Maher, M.J.: Representation Results for Defeasible
+Logic. ACM Transactions on Computational Logic. 2, 2, 255–287 (2001).
+{http://dx.doi.org/10.1145/371316.371517}
+4. Athan, Tara, and Harold Boley. 2011. “Design and Implementation of Highly Modular Schemas for
+XML: Customization of RuleML in Relax NG.” In Rule - Based Modeling and Computing on the Semantic
+Web, edited by Frank Olken, Monica Palmirani, and Davide Sottara, 7018:17–32. Lecture Notes in
+Computer Science. Springer Berlin Heidelberg. {http://dx.doi.org/10.1007/978-3-642-24908-2_9}.
+5. Athan, T., Governatori, G., Palmirani, M., Paschke, A., Wyner, A.Z.: Legal Interpretations in
+LegalRuleML. In: Villata, S., Peroni, S., and Palmirani, M. (eds.) SW4LAW 2014. CEUR 1296. CEUR-
+WS.org 2014. {http://ceur-ws.org/Vol-1296/paper2.pdf}
+6. Bench-Capon, T.J.M. et al.: A history of AI and Law in 50 papers: 25 years of the international
+conference on AI and Law. Artificial Intelligence and Law. 20, 3, 215–319 (2012).
+{http://doi.org/10.1007/s10506-012-9131-x}
+7. Bench-Capon, T.J.M., Coenen, F.P.: Isomorphism and Legal Knowledge Based Systems. Artificial
+Intelligence and Law. 1, 1, 65–86 (1992). {http://doi.org/10.1007/BF00118479}
+8. Benjamins, V.R., Casanovas, P., Breuker, J., Gangemi, A.: Law and the Semantic Web. an
+Introduction in Law and the Semantic Web: Legal Ontologies, Methodologies, Legal Information Retrieval
+and Applications. Springer (2005). {http://doi.org/10.1007/978-3-540-32253-5_1}
+9. Berners-Lee, T.: Long Live the Web: A Call for Continued Open Standards and Neutrality.
+Scientific American. 22 November, 1–6 (2010). {https://www.scientificamerican.com/article/long-live-the-
+web/}
+10. Boer, A., Winkels, R., Vitali, F.: MetaLex XML and the Legal Knowledge Interchange Format. In:
+Casanovas, P., Sartor, G., Casellas, N., and Rubino, R. (eds.) Computable Models of the Law,
+Languages, Dialogues, Games, Ontologies. LNCS 4884. pp. 21–41. Springer 2008.
+{http://doi.org/10.1007/978-3-540-85569-9_2}
+11. Breuker, J., Boer, A., Hoekstra, R., van den Berg, K.: Developing Content for LKIF: Ontologies and
+Frameworks for Legal Reasoning. In: van Engers, T.M. (ed.) JURIX 2006. pp. 169–174. IOS Press 2006.
+12. Dattolo, A., Di Iorio, A., Duca, S., Feliziani, A.A., Vitali, F.: Structural Patterns for Descriptive
+Documents. In: Baresi, L., Fraternali, P., and Houben, G.-J. (eds.) ICWE 2007. LNCS 4607. pp. 421–426.
+Springer 2007. {http://doi.org/10.1007/978-3-540-73597-7_35}
+13. de Saussure, F.: Cours de Linguistique Générale. Payot (1916).
+14. Dworkin, R.: The Model of Rules I. Taking Rights Seriously. Harvard University Presss 1977.
+15. Francesconi, E., Montemagni, S., Peters, W., Tiscornia, D.: Semantic processing of legal texts:
+Where the language of law meets the law of language. Springer (2010). {http://doi.org/10.1007/978-3-
+642-12837-0}
+16. Gordon, T.F.: Constructing Legal Arguments with Rules in the Legal Knowledge Interchange
+Format (LKIF). In: Casanovas, P., Casellas, N., Rubino, R., and Sartor, G. (eds.) Computable Models of
+the Law, Languages, Dialogues, Games, Ontologies. LNCS 4884. pp. 162–184. Springer 2008.
+{http://doi.org/10.1007/978-3-540-85569-9_11}
+17. Gordon, T.F.: The Pleadings Game; An Artificial Intelligence Model of Procedural Justice. Springer
+(1995).
+18. Gordon, T.F., Governatori, G., Rotolo, A.: Rules and Norms: Requirements for Rule Interchange
+Languages in the Legal Domain. In: Governatori, G., Hall, J., and Paschke, A. (eds.) RuleML 2009. LNCS
+58. pp. 282–296. Springer 2009. {http://doi.org/10.1007/978-3-642-04985-9_26}
+19. Gordon, T.F., Prakken, H., Walton, D.N.: The Carneades model of argument and burden of proof.
+Artificial Intelligence. 171, 875–896 (2007). {https://doi.org/10.1016/j.artint.2007.04.010}
+20. Governatori, G.: Business Process Compliance: An Abstract Normative Framework. IT -
+Information Technology. 55, 6, 231–238 (2013). {https://doi.org/10.1515/itit.2013.2003}
+21. Governatori, G.: On the Relationship between Carneades and Defeasible Logic. In: van Engers,
+T.M. (ed.) ICAIL 2011. ACM Press 2011.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 70 of 92
+
+===== [原文第 71 页] =====
+
+22. Governatori, G.: Representing business contracts in RuleML. International Journal of Cooperative
+Information Systems. 14, 2-3, 181–216 (2005). {http://dx.doi.org/10.1142/S0218843005001092}
+23. Governatori, G.: Un modello formale per il ragionamento giuridico. University of Bologna (1997).
+24. Governatori, G., Olivieri, F., Rotolo, A., Scannapieco, S.: Computing Strong and Weak
+Permissions in Defeasible Logic. Journal of Philosophical Logic. 42, 6, 799–829 (2013).
+{http://www.jstor.org/stable/42001261}
+25. Governatori, G., Rotolo, A.: Logic of Violations: A Gentzen System for Reasoning with Contrary-
+To-Duty Obligations. Australasian Journal of Logic. 4, 193–215 (2006).
+{https://ojs.victoria.ac.nz/ajl/article/download/1780/1631}
+26. Governatori, G., Rotolo, A., Sartor, G.: Temporalised Normative Positions in Defeasible Logic. In:
+Sartor, G. (ed.) ICAIL 2005. 2. pp. 25–34. ACM Press 2005.
+27. Hart, H.L.A.: The Concept of Law, 2nd ed. Clarendon Press (1994).
+28. Herrestad, H., Krogh, C.: Obligations Directed from Bearers to Counterparts. In: McCarty, L.T.
+(ed.) ICAIL 1995. pp. 210–218. ACM Press 1995.
+29. Lappin, S. ed: The Handbook of Contemporary Semantic Theory. Blackwell Publishers (1997).
+30. Lupo, C. et al.: General XML format(s) for legal sources - Estrella European Project IST-2004-
+027655. (2007).
+31. Nute, D.: Handbook of Logic in Artificial Intelligence and Logic Programming. 3. pp. 353–395.
+Oxford University Press 1994.
+32. Palmirani, M., Contissa, G., Rubino, R.: Fill the Gap in the Legal Knowledge Modelling. In:
+Governatori, G., Hall, J., and Paschke, A. (eds.) RuleML 2009. LNCS 5858. pp. 305–314. Springer 2009.
+{https://doi.org/10.1007/978-3-642-04985-9_28}
+33. Prakken, H., Sartor, G.: A Dialectical Model of Assessing Conflicting Argument in Legal
+Reasoning. Artificial Intelligence and Law. 4, 3-4, 331–368 (1996).
+34. Prakken, H., Sartor, G.: Argument-Based Extended Logic Programming with Defeasible Priorities.
+Journal of Applied Non-Classical Logics. 7, 1, (1997).
+35. Raz, J.: Between authority and interpretation: on the theory of law and practical reason. Oxford
+University Press (2009). {https://doi.org/10.1093/acprof:oso/9780199562688.001.0001}
+36. Sartor, G.: Legal concepts as inferential nodes and ontological categories. Artificial Intelligence
+and Law. 17, 3, 217–251 (2009). {https://doi.org/10.10071/s10506-009-9079-7}
+37. Sartor, G.: Legal Reasoning: A Cognitive Approach to the Law. Springer (2005).
+38. Scalia, A., Garner, B.A.: Reading Law: The Interpretation of Legal Texts. West (2012).
+39. Searle, J.R.: The Construction of Social Reality. The Free Press (1996).
+40. Stavropoulos, N.: Legal Interpretivism. In: Zalta, E.N. (ed.) The Stanford Encyclopedia of
+Philosophy. {https://plato.stanford.edu/archives/sum2014/entries/law-interpretivist/} 2014.
+41. Wright, von, G.H.: Norm and action: A logical inquiry. Routledge and Kegan Paul (1963).
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 71 of 92
+
+===== [原文第 72 页] =====
+
+Appendix 1 - Acknowledgments
+The following individuals have participated in the creation of this specification and are gratefully
+acknowledged.
+Participants:
+Tara Athan, Individual
+Harold Boley, RuleML, Inc.
+Guido Governatori, Commonwealth Scientific and Industrial Research Organisation, Data61
+Monica Palmirani, CIRSFID, University of Bologna
+Adrian Paschke, RuleML, Inc.
+Adam Wyner, University of Aberdeen
+The following organizations have participated in the creation of this specification and are gratefully
+acknowledged.
+Organizations:
+RuleML Inc. that provides the Consumer RuleML 1.02 package.
+NICTA that provides SPINdle engine for testing LegalRuleML. NICTA is funded by the Australian
+Government through the Department of Communications and the Australian Research Council through the
+ICT Centre of Excellence Program.
+"InnoProfile-Corporate Smart Content" project that provides proof-of-concept for LegalRuleML in patent
+law. "InnoProfile-Corporate Smart Content" project of the AG Corporate Semantic Web group at Freie
+Universität Berlin funded by the German Federal Ministry of Education and Research (BMBF) and the
+BMBF Innovation Initiative for the New German Laender - Entrepreneurial Regions.
+LIME development group founded by University of Bologna, CIRSFID, that provides web editor and
+prototype tools for testing LegalRuleML jointly with Akoma Ntoso.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 72 of 92
+
+===== [原文第 73 页] =====
+
+Annex A - RelaxNG schema
+Zip linked with hyperlink to the folder
+relaxng
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 73 of 92
+
+===== [原文第 74 页] =====
+
+Annex B - XML-schema
+Zip linked with hyperlink to the folder
+xsd-schema
+xsd-schema/basic
+xsd-schema/compact
+xsd-schema/datatypes
+xsd-schema/normal
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 74 of 92
+
+===== [原文第 75 页] =====
+
+Annex C - RDFS and XSLT
+Zip linked with hyperlink to the folder
+rdfs
+xslt/lrml-rdf
+xslt/lrml-xml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 75 of 92
+
+===== [原文第 76 页] =====
+
+Annex D – Metamodel Graph – (non-normative)
+Zip linked with hyperlink to the folder
+diagrams
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 76 of 92
+
+===== [原文第 77 页] =====
+
+Annex E – Examples – (non-normative)
+Zip linked with hyperlink to the folder
+examples/normalized
+examples/compactified
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 77 of 92
+
+===== [原文第 78 页] =====
+
+Annex F – Example Fragments in Normal Form– (non-
+normative)
+Example 1 (normal form)40:
+<lrml:hasStatement>
+<lrml:OverrideStatement>
+<lrml:hasTemplate>
+<lrml:Override over="#cs2" under="#cs1"/>
+</lrml:hasTemplate>
+</lrml:OverrideStatement>
+</lrml:hasStatement>
+Example 2 (normal form)41:
+<lrml:hasContext>
+<lrml:Context key="ruleInfo1">
+<lrml:appliesStrength
+iri="http://www.w3.org/2001/XMLSchema#defeasible2"/>
+<lrml:inScope keyref="#cs1"/>
+</lrml:Context>
+</lrml:hasContext>
+Example 3 (normal form)42:
+<ruleml:Rule key=":ruletemplate3" keyref=":ruletemplate2">
+<lrml:hasStrength>
+<lrml:Defeater key="str4"/>
+</lrml:hasStrength>
+</ruleml:Rule>
+Example 4 (normal form)43:
+<lrml:hasStatements>
+<lrml:Statements key="textblock2">
+<lrml:hasStatement>
+<lrml:PrescriptiveStatement key="ps1">
+<lrml:hasTemplate>
+<ruleml:Rule key="ex:key1">
+<lrml:hasStrength>
+<lrml:StrictStrength
+key="str3" iri="http://www.w3.org/2001/XMLSchema#strict1"/>
+</lrml:hasStrength>
+<ruleml:if>
+<ruleml:Atom
+key=":atom1"></ruleml:Atom>
+40 examples/normalized/ex8-defeasible-normal.lrml
+41 examples/normalized/ex8-defeasible-normal.lrml
+42 examples/normalized/ex8-defeasible-normal.lrml
+43 examples/normalized/ex8-defeasible-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 78 of 92
+
+===== [原文第 79 页] =====
+
+</ruleml:if>
+<ruleml:then>
+<lrml:SuborderList></lrml:SuborderList>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:hasTemplate>
+</lrml:PrescriptiveStatement>
+</lrml:hasStatement>
+</lrml:Statements>
+</lrml:hasStatements>
+Example 5 (normal form)44:
+<lrml:hasStatements>
+<lrml:Statements key="textblock2">
+<lrml:hasStatement>
+<lrml:ConstitutiveStatement key="ps1">
+<lrml:hasTemplate>
+<ruleml:Rule key="ruleml:key1">
+<lrml:hasStrength>
+<lrml:DefeasibleStrength
+key="str1" iri="http://www.w3.org/2001/XMLSchema#defeasible1"/>
+</lrml:hasStrength>
+<ruleml:if>
+<ruleml:Atom key=":atom1">
+</ruleml:Atom>
+</ruleml:if>
+<ruleml:then>
+<ruleml:Atom key=":atom1">
+</ruleml:Atom>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:hasTemplate>
+</lrml:ConstitutiveStatement>
+</lrml:hasStatement>
+</lrml:Statements>
+</lrml:hasStatements>
+Example 6 (normal form):
+<lrml:Obligation
+key="oblig1"
+iri="ex:achievementObligation">
+...
+</lrml:Obligation>
+Example 7 (normal form)45:
+<lrml:hasAssociations>
+<lrml:Associations key="sourceBlock1">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesModality
+iri="ex:maintenanaceObligation"/>
+<lrml:toTarget keyref="#obl101"/>
+44 examples/normalized/ex8-defeasible-normal.lrml
+45 examples/normalized/ex3-deontic-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 79 of 92
+
+===== [原文第 80 页] =====
+
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+Example 8 (normal form)46:
+<ruleml:formula index="1">
+lrml:Obligation key="oblig1" iri="ex:obl1">
+<ruleml:formula>
+<ruleml:Atom/>
+</ruleml:formula>
+</lrml:Obligation>
+</ruleml:formula>
+<ruleml:formula index="1">
+<lrml:Obligation key="oblig2" iri="ex:obl1">
+<ruleml:slot>
+<lrml:Bearer iri="ex:oblBearer"/>
+<ruleml:Ind>Y</ruleml:Ind>
+</ruleml:slot>
+<ruleml:formula>
+<ruleml:Atom key="ex:atom2">
+<ruleml:op>
+<ruleml:Rel iri="ex:rel2"/>
+</ruleml:op>
+<ruleml:arg index="1">
+<ruleml:Ind>X</ruleml:Ind>
+</ruleml:arg>
+</ruleml:Atom>
+</ruleml:formula>
+</lrml:Obligation>
+</ruleml:formula>
+Example 9 (normal form)47:
+<lrml:hasStatements>
+<lrml:Statements>
+<lrml:hasStatement>
+<lrml:PenaltyStatement key="pen1">
+<lrml:hasTemplate>
+<lrml:SuborderList> </lrml:SuborderList>
+</lrml:hasTemplate>
+</lrml:PenaltyStatement>
+</lrml:hasStatement>
+</lrml:Statements>
+</lrml:hasStatements>
+Example 10 (normal form)48:
+<lrml:hasStatements>
+<lrml:Statements>
+<lrml:hasStatement>
+<lrml:ReparationStatement key="reps1">
+<lrml:hasTemplate>
+<lrml:Reparation key="rep1">
+46 examples/normalized/ex3-deontic-normal.lrml
+47 examples/normalized/ex3-deontic-normal.lrml
+48 examples/normalized/ex3-deontic-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 80 of 92
+
+===== [原文第 81 页] =====
+
+<lrml:appliesPenalty
+keyref="#pen1"/>
+<lrml:toPrescriptiveStatement
+keyref="#ps1"/>
+</lrml:Reparation>
+</lrml:hasTemplate>
+</lrml:ReparationStatement>
+</lrml:hasStatement>
+</lrml:Statements>
+</lrml:hasStatements>
+Example 11 (normal form)49:
+<lrml:hasAlternatives>
+<lrml:Alternatives key="alt1">
+<lrml:fromLegalSources keyref="#ls5"/>
+<lrml:hasAlternative keyref="#ps1"/>
+<lrml:hasAlternative keyref="#cs2"/>
+</lrml:Alternatives>
+</lrml:hasAlternatives>
+Example 12 (normal form)50:
+<lrml:hasAssociations>
+<lrml:Associations key="s1">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule1"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+<lrml:hasAssociations>
+<lrml:Associations key="s2">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref3"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule2"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+<lrml:hasAlternatives>
+<lrml:Alternatives key="alt1">
+<lrml:hasAlternative keyref="#s1"/>
+<lrml:hasAlternative keyref="#s2"/>
+</lrml:Alternatives>
+</lrml:hasAlternatives>
+49 examples/normalized/ex9-alternatives-normal.lrml
+50 examples/normalized/ex9-alternatives-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 81 of 92
+
+===== [原文第 82 页] =====
+
+Example 13 (normal form)51:
+<lrml:Alternatives key="alt3">
+<lrml:fromLegalSources keyref="#ref1"/>
+<lrml:hasAlternative keyref="#ss1"/>
+<lrml:hasAlternative keyref="#ss2"/>
+</lrml:Alternatives>
+<lrml:Statements key="ss1">
+<lrml:ConstitutiveStatement keyref="#ps1"/>
+<lrml:ConstitutiveStatement keyref="#ps2"/>
+</lrml:Statements>
+<lrml:Statements key="ss2">
+<lrml:ConstitutiveStatement keyref="#ps3"/>
+</lrml:Statements>
+Example 14 (normal form)52:
+<lrml:hasAssociations>
+<lrml:Associations key="s1">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule1"/>
+<lrml:toTarget keyref="#rule2"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+<lrml:hasAssociations>
+<lrml:Associations key="s2">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule2"/>
+<lrml:toTarget keyref="#rule3"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+<lrml:hasAlternatives>
+<lrml:Alternatives key="alt4">
+<lrml:hasAlternative keyref="#s1"/>
+<lrml:hasAlternative keyref="#s2"/>
+</lrml:Alternatives>
+</lrml:hasAlternatives>
+Example 15 (normal form)53:
+<lrml:hasLegalReferences>
+51 examples/normalized/ex9-alternatives-normal.lrml
+52 examples/normalized/ex9-alternatives-normal.lrml
+53 examples/normalized/ex2-references-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 82 of 92
+
+===== [原文第 83 页] =====
+
+<lrml:LegalReferences xmlns:appex="http://docs.oasis-
+open.org/legalruleml/examples/approved/"
+refType="http://example.legalruleml.org/lrml#LegalSource">
+<lrml:hasLegalReference>
+<lrml:LegalReference refersTo="ref1" refID="/au/2012-
+05-30/C628:2012/eng@/main#sec2.2" refIDSystemName="AkomaNtoso3.0-2016-03"/>
+</lrml:hasLegalReference>
+<lrml:hasLegalReference>
+<lrml:LegalReference refersTo="ref6"
+refID="ECLI:country:court:year:number" refIDSystemName="European Case Law
+Identifier" refIDSystemSource="OJ:C:2011:127:0001:0007:EN:PDF"/>
+</lrml:hasLegalReference>
+</lrml:LegalReferences>
+</lrml:hasLegalReferences>
+Example 16 (normal form)54:
+<lrml:hasLegalSources>
+<lrml:LegalSources>
+<lrml:hasLegalSource>
+<lrml:LegalSource key="ref2"
+sameAs="http://www.law.cornell.edu/uscode/text/17/504#psection-1"/>
+</lrml:hasLegalSource>
+</lrml:LegalSources>
+</lrml:hasLegalSources>
+Example 17 (normal form)55:
+<lrml:hasSources>
+<lrml:Sources>
+<lrml:hasSource>
+<lrml:Source key="ex-rule_1b"
+sameAs="http://example.com/ex2.1.1-references-b#rule_1b"/>
+</lrml:hasSource>
+<lrml:hasSource>
+<lrml:Source key="oasis-rule_1b"
+sameAs="http://docs.oasis-open.org/legalruleml/examples/approved/ex2.1.1-
+references-b#rule_1b"/>
+</lrml:hasSource>
+</lrml:Sources>
+</lrml:hasSources>
+Example 18 (normal form)56:
+<lrml:hasAssociations>
+<lrml:Associations key="sourceBlock2">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:toTarget keyref="#rule1"/>
+<lrml:toTarget keyref="#rule2"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+54 examples/normalized/ex2-references-normal.lrml
+55 examples/normalized/ex2-references-normal.lrml
+56 examples/normalized/ex9-alternatives-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 83 of 92
+
+===== [原文第 84 页] =====
+
+Example 19 (normal form)57:
+<lrml:hasAssociations>
+<lrml:Associations key="sourceBlock3">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule1"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+Example 20 (normal form)58:
+<lrml:hasAgents>
+<lrml:Agents>
+<lrml:hasAgent>
+<lrml:Agent key="mp"
+sameAs="http:example.org/agents#MonicaPalmirani">
+<lrml:hasType
+iri="http://example.org/types#Person"/>
+</lrml:Agent>
+</lrml:hasAgent>
+<lrml:hasAgent>
+<lrml:Agent key="ta"
+sameAs="http://example.org/agents#TaraAthan"/>
+</lrml:hasAgent>
+</lrml:Agents>
+</lrml:hasAgents>
+Example 21 (normal form)59:
+<lrml:hasFigures>
+<lrml:Figures>
+<lrml:hasMemberType iri="http://example.org/figure-
+types#LegislativeFigure"/>
+<lrml:hasFigure>
+<lrml:Figure key="fs">
+<lrml:hasFunction
+iri="http://example.org/functions#Senator"/>
+<lrml:hasActor keyref="#ta"/>
+</lrml:Figure>
+</lrml:hasFigure>
+</lrml:Figures>
+</lrml:hasFigures>
+Example 22 (normal form)60:
+<lrml:hasRoles>
+<lrml:Roles>
+<lrml:hasRole>
+57 examples/normalized/ex9-alternatives-normal.lrml
+58 examples/normalized/ex4-meta-normal.lrml
+59 examples/normalized/ex4-meta-normal.lrml
+60 examples/normalized/ex4-meta-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 84 of 92
+
+===== [原文第 85 页] =====
+
+<lrml:Role key="role1"
+iri="http://example.org/roles#author">
+<lrml:filledBy keyref="#mp"/>
+<lrml:filledBy keyref="#ta"/>
+<lrml:forExpression keyref="#rule1a"/>
+</lrml:Role>
+</lrml:hasRole>
+<lrml:hasRole>
+<lrml:Role key="role2"
+iri="http://example.org/roles#author">
+<lrml:filledBy keyref="#mp"/>
+<lrml:forExpression keyref="#atom2a"/>
+<lrml:forExpression keyref="#atom2b"/>
+</lrml:Role>
+</lrml:hasRole>
+</lrml:Roles>
+</lrml:hasRoles>
+Example 23 (normal form)61:
+<lrml:hasJurisdictions>
+<lrml:Jurisdictions>
+<lrml:hasJurisdiction>
+<lrml:Jurisdiction key="us"
+sameAs="http://example.org/jurisdiction#unitedStatesOfAmerica"/>
+</lrml:hasJurisdiction>
+</lrml:Jurisdictions>
+</lrml:hasJurisdictions>
+Example 24 (compact form)62:
+<lrml:hasJurisdictions>
+<lrml:Jurisdictions>
+<lrml:hasJurisdiction>
+<lrml:Jurisdiction key="exd"
+sameAs="http://example.org/jurisdiction#executiveDepartments"/>
+</lrml:hasJurisdiction>
+</lrml:Jurisdictions>
+</lrml:hasJurisdictions>
+Example 25 (normal form)63:
+<lrml:hasAuthorities>
+<lrml:Authorities>
+<lrml:hasAuthority>
+<lrml:Authority key="house"
+sameAs="http://example.org/authority#house-of-representatives"/>
+</lrml:hasAuthority>
+</lrml:Authorities>
+</lrml:hasAuthorities>
+Example 26 (normal form)64:
+<lrml:hasTimes>
+<lrml:Times>
+61 examples/normalized/ex4-meta-normal.lrml
+62 examples/normalized /ex4-meta-normal.lrml
+63 examples/normalized/ex4-meta-normal.lrml
+64 examples/normalized/ex12-USC_17_504_context-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 85 of 92
+
+===== [原文第 86 页] =====
+
+<lrml:hasTime>
+<ruleml:Time key=":t1">
+<ruleml:arg index="1">
+<ruleml:Data xsi:type="xs:dateTime">1978-
+01-01T00:00:00</ruleml:Data>
+</ruleml:arg>
+</ruleml:Time>
+</lrml:hasTime>
+</lrml:Times>
+</lrml:hasTimes>
+Example 27 (normal form)65:
+<lrml:hasTemporalCharacteristics>
+<lrml:TemporalCharacteristics key="tblock1">
+<lrml:hasTemporalCharacteristic>
+<lrml:TemporalCharacteristic key="nev1">
+<lrml:forStatus iri="http://docs.oasis-
+open.org/legalruleml/ns/v1.0/vocab#Efficacious"/>
+<lrml:hasStatusDevelopment
+iri="http://docs.oasis-open.org/legalruleml/ns/v1.0/vocab#Starts"/>
+<lrml:atTime keyref="#t1"/>
+</lrml:TemporalCharacteristic>
+</lrml:hasTemporalCharacteristic>
+<lrml:hasTemporalCharacteristic>
+<lrml:TemporalCharacteristic key="nev2">
+<lrml:forStatus iri="http://docs.oasis-
+open.org/legalruleml/ns/v1.0/vocab#InForce"/>
+<lrml:hasStatusDevelopment
+iri="http://docs.oasis-open.org/legalruleml/ns/v1.0/vocab#Starts"/>
+<lrml:atTime keyref="#t2"/>
+</lrml:TemporalCharacteristic>
+</lrml:hasTemporalCharacteristic>
+</lrml:TemporalCharacteristics>
+</lrml:hasTemporalCharacteristics>
+Example 28 (compact form)66:
+<lrml:hasAssociations>
+<lrml:Associations>
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:toTarget keyref="#nev1"/>
+<lrml:toTarget keyref="#nev2"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+Example 29 (normal form)67:
+<lrml:hasAssociations>
+<lrml:Associations key="ascs1">
+<lrml:hasAssociation>
+<lrml:Association>
+65 examples/normalized/ex6-temporal-normal.lrml
+66 examples/normalized/ex6-temporal-normal.lrml
+67 examples/normalized/ex6-temporal-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 86 of 92
+
+===== [原文第 87 页] =====
+
+<lrml:appliesTemporalCharacteristics
+keyref="#tblock1"/>
+<lrml:toTarget keyref="#rule1"/>
+<lrml:toTarget keyref="#atom1"/>
+<lrml:toTarget keyref="#body1"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+<lrml:hasContext>
+<lrml:Context key="ruleContext1">
+<lrml:appliesAssociations keyref="#ascs1"/>
+<lrml:inScope keyref="#stmt1"/>
+</lrml:Context>
+</lrml:hasContext>
+Example 30 (normal form)68:
+<lrml:hasAssociations>
+<lrml:Associations key="sourceBlock1">
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesTemporalCharacteristics
+keyref="#tblock1"/>
+<lrml:toTarget keyref="#ps1"/>
+<lrml:toTarget keyref="#ps2"/>
+</lrml:Association>
+</lrml:hasAssociation>
+<lrml:hasAssociation>
+<lrml:Association>
+<lrml:appliesAuthority keyref="#congress"/>
+<lrml:appliesJurisdiction keyref="#us"/>
+<lrml:toTarget keyref="#ps1"/>
+<lrml:toTarget keyref="#ps3"/>
+</lrml:Association>
+</lrml:hasAssociation>
+</lrml:Associations>
+</lrml:hasAssociations>
+Example 31 (normal form)69:
+<lrml:appliesModality iri="/ontology/deontic/"/>
+Example 32 (normal form)70:
+<lrml:appliesSource keyref="#sec504-clsc-pnt1"/>
+Example 33 (normal form)71:
+<lrml:appliesTemporalCharacteristics keyref="#tblock1"/>
+Example 34 (normal form)72:
+<lrml:appliesStrength iri="/ontology/defeasible"/>
+68 examples/normalized/ex9-alternatives-normal.lrml
+69 examples/normalized/ex12-USC_17_504_context-normal.lrml
+70 examples/normalized/ex12-USC_17_504_context-normal.lrml
+71 examples/normalized/ex12-USC_17_504_context-normal.lrml
+72 examples/normalized/ex12-USC_17_504_context-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 87 of 92
+
+===== [原文第 88 页] =====
+
+Example 35 (normal form)73:
+<lrml:appliesAuthority keyref="#congress"/>
+Example 36 (normal form)74:
+<lrml:appliesJurisdiction keyref="#us"/>
+Example 37 (normal form)75:
+<lrml:hasContext>
+<lrml:Context key="Context1">
+<lrml:appliesSource keyref="#sec504-clsc-pnt1"/>
+<lrml:appliesTemporalCharacteristics keyref="#tblock1"/>
+<lrml:appliesModality iri="/ontology/deontic/"/>
+<lrml:appliesStrength iri="/ontology/defeasible"/>
+<lrml:appliesAuthority keyref="#congress"/>
+<lrml:appliesJurisdiction keyref="#us"/>
+<lrml:appliesAssociations keyref="#assoc1"/>
+<lrml:appliesAlternatives keyref="#alt2"/>
+<lrml:inScope keyref="#s1"/>
+</lrml:Context>
+</lrml:hasContext>
+Example 38 (normal form)76:
+<lrml:hasContext>
+<lrml:Context key="ruleInfo4" hasCreationDate="#t1">
+<lrml:appliesSource keyref="#sec504-clsc-pnt2"/>
+<lrml:appliesTemporalCharacteristics keyref="#tblock1"/>
+<lrml:appliesStrength iri="/ontology/defeater"/>
+<lrml:appliesAuthority keyref="#congress"/>
+<lrml:appliesJurisdiction keyref="#us"/>
+<lrml:appliesAssociations keyref="#assoc1"/>
+<lrml:appliesAlternatives keyref="#alt2"/>
+<lrml:inScope keyref="#rule1"/>
+<lrml:inScope keyref="#rule4"/>
+</lrml:Context>
+</lrml:hasContext>
+73 examples/normalized/ex12-USC_17_504_context-normal.lrml
+74 examples/normalized/ex12-USC_17_504_context-normal.lrml
+75 examples/normalized/ex12-USC_17_504_context-normal.lrml
+76 examples/normalized/ex12-USC_17_504_context-normal.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 88 of 92
+
+===== [原文第 89 页] =====
+
+Annex G – Generation – (non-normative)
+This material aims to provide tools for automatically generate xsd-schemas from relaxng schemas. For
+more details see Section 5.18 XSD Schema Derivation.
+generation
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 89 of 92
+
+===== [原文第 90 页] =====
+
+Appendix 2 - Revision History
+Revision Date Editor Changes Made
+[01] [09 May 2014] [Monica Palmirani] [Creation]
+[02] [1 July 2014] [Monica Palmirani] [Inclusion of fragment of text]
+[03] [17 July 2014] [Monica Palmirani] [Inclusion of fragment of text]
+[04] [05 August [Monica Palmirani] [Updating of the paragraph 4.2.1, 4.2.3, 4.2.4,
+2014] 4.2.5.]
+[05] [12 August [Tara Athan] [Updating of the paragraph 5.2., 5.3., 5.4.]
+2014]
+[06] [2 October [Guido Governatori] [Updating of paragraph 4.1, 4.1.1, swapped
+2013] order between Deontic (4.1.2 ) and
+Constitutive/Prescriptive (4.1.3), updated new
+4.1.2]
+[07] [2 October [Monica Palmirani] [Accepted all the revisions]
+2013]
+[08] [2 October [Monica Palmirani] [Accepted all the revisions. Revised 4.2.6 and
+2013] 4.2.7]
+[09] [7 January [Guido Governatori] [5.1 part: Modelling Legal Norms]
+2015]
+[10] [7 January [Adam Wyner, Tara [revision and comments]
+2015] Athan]
+[11] [12 January [Monica Palmirani] [consolidation and editing]
+2015]
+[12] [12 January [Guido Governatori] [refining some little part]
+2015]
+[13] [12 January [Guido Governatori, [refining some little part]
+2015] Adam Wyner, Tara
+Athan, Monica
+Palmirani]
+[14] [09 March [Guido Governatori, [refining part concerning the metadata]
+2015] Adam Wyner, Tara
+Athan, Monica
+Palmirani]
+[15] [2 July 2015] Monica Palmirani [including parts]
+[16] [9 July 2015] Monica Palmirani, [including parts]
+Tara Athan
+[17] [15 July 2015] Adam Wyner [refining]
+[18] [17 July 2015] Monica Palmirani, [including parts]]
+Tara Athan
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 90 of 92
+
+===== [原文第 91 页] =====
+
+[19] [24 July 2015] Monica Palmirani, [including parts and refining]
+Adam Wyner
+[20] [26 August All [refining]
+2015]
+[21] [3 Spet. 2015] All [refining]
+[22] [25 Sept 2015] Guido Governatori, [Bibliography and 3.7]
+Tara Athan
+[24] [3 Nov. 2015] Tara Athan [chapter 5]
+[25] [3 Nov. 2015] Tara Athan, Guido [Suborderlist definition and Deontic
+Governatori, Specification]
+[26] [3 Nov. 2015] Tara Athan [revision of chapter 5]
+[27] [5 Jan. 2016] Tara Athan [revision of chapter 5]
+[28] [12 Jan. 2016] Tara Athan [revision of chapter 5]
+[29] [12 Jan. 2016] Tara Athan [revision of chapter 5]
+[30] [21 Jan 2016] Guido Governatori [updated references in the text, cleared some
+formatting issues, corrected typos on
+<overrides>, mismatch in snippets and text]
+[31] [10 March Monica Palmirani [revision of all the examples in normal and
+2016] compact forms]
+[32] [4 April 2016] Monica Palmirani [revision of all the examples in normal and
+compact forms]
+[33] [11 April 2016] Adam Wyner [revision]
+[34] [12 April 2016] All [common revision of the text]
+[35] [24 May 2016] All [common revision of the text]
+[36] [2 June 2016] All [common revision of the text]
+[37] [8 June 2016] All [common revision of the text]
+[38] [21 June 2016] All [common revision of the text]
+[39] [23 June 2016] All [Tara revision of 1.4 and conformance
+paragraph]
+[40] [12 July 2016] Guido Governatori Applied typographical convention up to Section
+4 (included)
+[41] [19 August Monica Palmirani Applied typographical convention up to Section
+2016] 6 (included) and some editorial modifications
+[42] [20 August Monica Palmirani Refinement of the conformance rules.
+2016]
+[43] [21 September Monica Palmirani, Refinement of the conformance rules.
+2016] Guido Governatori
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 91 of 92
+
+===== [原文第 92 页] =====
+
+[44] [5 October Monica Palmirani, Refinement of the conformance rules.
+2016] Guido Governatori
+Tara Athan
+[45] [19 October Monica Palmirani, Refinement of the conformance rules.
+2016] Guido Governatori
+Tara Athan
+[46] [26 October Monica Palmirani Inserted the HTTP links, correct <Overrides>
+2016] typos, inserted the referecenes into the text.
+[46] [26 October All Editing
+2016]
+[47] [28 October Monica Palmirani Folder of material, links check
+2016]
+[48] [24 April 2017] All Implementation of the public review comments
+[49] [10 March All Correction of some typos in the paragraphs
+2020] 5.11 and 5.16 and related schemas XML.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 92 of 92

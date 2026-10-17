@@ -1,0 +1,1740 @@
+
+===== [原文第 125 页] =====
+
+10.8 Module: Organizations
+Table 10.49 - Organizations Module Metadata
+Metadata Term Value
+sm:moduleName Organizations
+sm:moduleAbbreviation FIBO-FND-ORG
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes several ontologies
+defining organizations, features of an
+organization and different types of
+organization. These include formal versus
+informal organizations, legitimate and illicit
+organizations and so on. They are
+purposefully underspecified to facilitate
+mapping to specific organization ontologies,
+such as the emerging W3C organization and
+formal organization ontologies, organization
+from a BMM or BPMN perspective, organization
+from a records management (RMS) perspective,
+and so forth.
+10.8.1 Ontology: Organizations
+This ontology defines high-level concepts for organizations and related terms, for use in other FIBO ontology
+elements. It is purposefully underspecified to facilitate mapping to specific organization ontologies, such as the
+emerging W3C organization ontology, organization from a BMM or BPMN perspective, organization from a
+records management (RMS) perspective, and so forth.
+Financial Industry Business Ontology: Foundations (FND), v1.2 117
+
+===== [原文第 126 页] =====
+
+Figure 10.43 - Organizations Concepts
+Table 10.50 - Organizations Ontology Metadata
+Metadata Term Value
+sm:filename Organizations Ontology
+sm:fileAbbreviation fibo-fnd-org-org
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/
+Organizations/Organizations/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/20160201/
+Organizations/Organizations/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+Table 10.51 - Organizations Details
+Classes
+Name Annotations Class Expressions
+Organization (organi- Definition: a social unit of people, systematically structured and Parent Class: AutonomousAgent
+managed to meet a need or pursue collective goals on a continuing
+118 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 127 页] =====
+
+zation) basis Property Restriction: ∀ hasMem-
+ber.AutonomousAgent (fibo-fnd-
+Example: This may be a business entity or a government, interna-
+org-org-01)
+tional or non profit organization.
+Property Restriction: ∀ has-
+Definition origin: http://www.BusinessDictionary.com/
+Part.Organization (fibo-fnd-org-org-
+02)
+Property Restriction: ∃ has.Goal
+(fibo-fnd-org-org-03)
+Property Restriction: ≥ 0 hasAdd-
+ress.PhysicalAddress (fibo-fnd-org-
+org-04)
+10.8.2 Ontology: Formal Organizations
+This ontology defines the high-level concept of formal organization for use in other FIBO ontology elements. It
+is purposefully underspecified to facilitate mapping to other formal organization ontologies, such as the
+emerging W3C formal organization ontology, or others defined for specific business and financial services
+standards. The concepts in this ontology extend those in the Organizations ontology.
+Figure 10.44 - Formal Organizations Concepts
+Table 10.52 - Formal Organizations Ontology Metadata
+Metadata Term Value
+sm:filename Formal Organizations Ontology
+Financial Industry Business Ontology: Foundations (FND), v1.2 119
+
+===== [原文第 128 页] =====
+
+Metadata Term Value
+sm:fileAbbreviation fibo-fnd-org-fm
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Organizations/FormalOrganizations/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/Organizations/
+Table 10-53. Formal Organizations Details
+Classes
+Name Annotations Class Expressions
+FormalOrganization Definition: an organization that is recognized in some legal jurisdiction, Parent Class: Organization
+(formal organization) with associated rights and responsibilities
+Class Axiom: ¬ InformalOrgan-
+Example: Examples include a Corporation, Charity, Government or ization
+Church.
+Property Restriction: ∀ isDomi-
+Adapted from: W3C Organization Ontology ciledIn.GeopoliticalEntity
+(fibo-fnd-org-fm-02)
+Group (group) Definition: a collection of autonomous entities Parent Class: Collection
+Property Restriction: ∀
+hasMem-
+ber.AutonomousAgent) (fibo-
+fnd-org-fm-01)
+InformalOrganization Definition: An organization which is not formally constituted in some Parent Class: Organization
+(informal organization) way.
+Properties
+Name Annotations Property Axioms
+isDomiciledIn (is dom- Definition: identifies the permanent home or principal establishment of Domain: AutonomousAgent
+iciled in) an individual or organization
+Explanatory note: Note that residence is not the same as domicile, as a
+person or organization can have many transient residences but only one
+120 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 129 页] =====
+
+legal domicile. The domicile of a formal organization is the address Range: GeopoliticalEntity
+(location) where the establishment is maintained or where the govern-
+ing power of the organization is exercised.
+Adapted from: Barron's Dictionary of Business and Economics Terms,
+Fifth Edition, 2012.
+Adapted from: http://thelawdictionary.org/domicile/
+10.8.3 Ontology: Legitimate Organizations
+This ontology defines the concepts of legitimate and illicit organizations for use in other FIBO ontology
+elements. These distinctions are provided in order to facilitate modeling of concepts relevant to money
+laundering. Legitimate organizations such as clubs are defined. These, along with the distinctions of formal
+versus informal organizations, provide the universe of possible kinds of organizations which may perform
+specific roles such as holding shares, having control of assets of companies and so on.
+Figure 10.45 - Legitimate and Illicit Organizations Concepts
+Table 10.54 - Legitimate Organizations Ontology Metadata
+Metadata Term Value
+sm:filename Legitimate Organizations Ontology
+sm:fileAbbreviation fibo-fnd-org-lg
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/
+Organizations/LegitimateOrganizations/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/20141101/
+Financial Industry Business Ontology: Foundations (FND), v1.2 121
+
+===== [原文第 130 页] =====
+
+Metadata Term Value
+Organizations/LegitimateOrganizations/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/Organizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+Table 10.55 - Legitimate and Illicit Organizations Details
+Classes
+Name Annotations Class Expressions
+Club (club) Definition: An informal organization formed to pursue some common Parent Class: LegitimateOrgan-
+interest among its members ization
+CrimeSyndicate (crime Definition: An informal grouping formed for the purposes of organized Parent Class: IllegalOrganiza-
+syndicate) criminal activities tion
+IllegalCartel (illegal Definition: A collection of companies that come together to manipulate Parent Class: IllegalOrganiza-
+cartel) the market in some way, e.g. price fixing tion
+Property Restriction: ∀
+hasMem-
+ber.FormalOrganization (fibo-
+fnd-org-lg-01)
+IllegalOrganization Definition: A kind of organization which has been set up specifically to Parent Class: Organization
+(illegal organization) perform illegal acts or has become such
+Class Axiom: ¬
+Explanatory Note: This is not to do with performing illicit acts. We can LegitimateOrganization
+narrow down on a definition for Illicit Organization - one which has
+been set up specifically to perform illicit acts or has become such. This
+relates to the purpose of the organization, and the purposes of the enti-
+ties which control that entity. And the acts which the entity may per-
+form. (definition adopted from the above note, with Illicit changed to
+Illegal for clarity). Typically, a money laundering entity may perform
+(will perform) legal acts and is explicitly set up for such, but will also
+perform illicit acts. The definition of illicit is framed entirely with
+respect to law and not morality.
+LegitimateOrganiza- Definition: An organization that exists to serve some lawful purpose Parent Class: Organization
+tion (legitimate organi-
+zation) Class Axiom: ¬
+IllegalOrganization
+122 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 131 页] =====
+
+10.9 Module: Agreements
+Table 10.56 - Agreements Module Metadata
+Metadata Term Value
+sm:moduleName Agreements
+sm:moduleAbbreviation FIBO-FND-AGR
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies describing
+agreements between parties and contracts that
+formalize those agreements. These cover
+written and verbal contracts, including
+contracts which may be transferred from one
+party to another. The latter form the basis
+for financial securities contracts. The
+Contracts ontology also describes fundamental
+properties of contracts such as contractual
+terms, contract parties and so on, many of
+which form the basis for more specialized
+financial industry concepts such as interest
+payment terms, bond issuers and so on.
+10.9.1 Ontology: Agreements
+This ontology defines concepts for agreements, for use in other ontology elements. Agreements as defined here
+are the actual agreements between parties, and this ontology is intended to be referred to in conjunction with the
+contracts ontology which defines the actual contracts which formalize such agreements. The concepts of
+agreement and contract are intended to be kept distinct in the FIBO ontologies, that is neither is intended to be
+regarded as a sub type of the other.
+Financial Industry Business Ontology: Foundations (FND), v1.2 123
+
+===== [原文第 132 页] =====
+
+Figure 10.46 - Agreements Concepts
+Table 10.57 - Agreements Ontology Metadata
+Metadata Term Value
+sm:filename Agreements Ontology
+sm:fileAbbreviation fibo-fnd-agr-agr
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Agreements/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Agreements/Agreements/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+124 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 133 页] =====
+
+Metadata Term Value
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/Organizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/People/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+Table 10.58 - Agreements Details
+Classes
+Name Annotations Class Expressions
+Agreement (agreement) Definition: A negotiated and usually legally enforceable understanding
+between two or more legally competent parties. Property Restriction: ∃ con-
+Explanatory Note: Although a binding contract can (and often does) fers.Commitment
+result from an agreement, an agreement typically documents the give- (fibo-fnd-agr-agr-02)
+and-take of a negotiated settlement and a contract specifies the mini-
+mum acceptable standard of performance.
+Property Restriction: = 2 has-
+Explanatory Note: An agreement provides language that defines the PartyInRole.PartyInRole
+terms and conditions of a legally binding contract among the identified (fibo-fnd-agr-agr-04)
+parties, ordinarily leading to a contract.
+Explanatory Note: An agreement may be formalized in the form of a
+Contract or other formal instrument, or it may not. In either case, the
+agreement is that which may be referred to as the agreement between or
+among the parties, and the contract is framed as defining (and usually
+as exclusively defining) the agreement between two parties.
+Definition Origin:
+http://www.businessdictionary.com/definition/agreement.html
+Commitment (com- Definition: A legal construct which represents the undertaking on the
+mitment) part of some party to act or refrain from acting in some manner.
+Editorial Note: The undertaking by some party to act or refrain from
+acting results in an obligation on the part of that party, and usually re-
+sults in the existence of some corresponding right on the party of some
+other party, in the event that the commitment is to such party. Thus
+Obligations and Rights are considered as reciprocal aspects of this
+Commitment concept.
+CommitmentAtLarge Definition: a commitment made by some party without direct involve- Parent Class: UnilateralCom-
+(commitment at large) ment from the potential beneficiaries of that commitment mitment
+Scope Note: Forms the basis for negotiable securities including trans-
+ferable contracts and potentially other types of agreement such as soft-
+ware licenses.
+IndividualUnilateral- Definition: a commitment made by some party unilaterally to another Parent Class: UnilateralCom-
+Commitment (Individ- specific party mitment
+ual unilateral commit-
+ment)
+Financial Industry Business Ontology: Foundations (FND), v1.2 125
+
+===== [原文第 134 页] =====
+
+Name Annotations Class Expressions
+MutualAgreement Definition: an agreement between two or more specific named parties. Parent Class: Agreement
+(mutual agreement) The rights and obligations pertaining to either party cannot be trans-
+ferred to another party without prior agreement Property Restriction: ∃ con-
+fers.MutualCommitment
+Scope Note: This may or may not be a contractual agreement - it also (fibo-fnd-agr-agr-05)
+forms the basis of REA transaction models which may or may not refer
+to contractual agreements, since REA is also used to frame transactions
+internal to an individual organization.
+MutualCommitment Definition: A commitment between two or more parties Parent Class: Commitment
+(mutual commitment)
+UnilateralCommit- Definition: A commitment made by one party without reference to the Parent Class: Commitment
+ment (unilateral com- party to which the commitment is made.
+mitment)
+10.9.2 Ontology: Contracts
+This ontology defines concepts relating to contracts, for use in other FIBO ontology elements. These include
+written contracts which are the concrete evidence of agreements between parties, along with verbal contracts.
+Contracts are further broken down into bilateral and transferable contracts, the latter being the basis for most
+financial instruments. Properties of contracts are also defined, in particular contractual terms and contract
+parties. These concepts all form the basis of concepts in the financial services industry, for example interest
+payment terms are a kind of contract terms set, and security holders are a kind of contract counterparty.
+126 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 135 页] =====
+
+Figure 10.47 - Contracts Basic Concepts
+Financial Industry Business Ontology: Foundations (FND), v1.2 127
+
+===== [原文第 136 页] =====
+
+Figure 10.48 - Contract Parties
+Figure 10.49 - Contract Types
+128 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 137 页] =====
+
+Figure 10.50 - Contractual Commitments
+Figure 10.51 - Deprecated Contract Terms and Elements
+Financial Industry Business Ontology: Foundations (FND), v1.2 129
+
+===== [原文第 138 页] =====
+
+Table 10.59 - Contracts Ontology Metadata
+Metadata Term Value
+sm:filename Contracts Ontology
+sm:fileAbbreviation fibo-fnd-agr-ctr
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Contracts/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/201760201/Agreements/Contracts/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/Documents/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+http://www.omg.org/spec/EDMC-FIBO/FND/Law/Jurisdiction/
+http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Agreements/
+Table 10.60 - Contracts Details
+Classes
+Name Annotations Class Expressions
+ConditionsPrecedent Definition: Conditions precedent on some obligation. These are Parent Class: ContractualElement
+(conditions precedent) conditions which would alter the Obligation as it is otherwise
+stated.
+Contract (contract) Definition: a voluntary, deliberate, and legally binding agreement Parent Class: Agreement
+between two or more competent parties
+Explanatory note: Contracts are usually written but may be spoken
+Property Restriction: ≥ 2 hasCon-
+or implied, and generally have to do with employment, sale or
+tractParty.ContractParty (fibo-fnd-
+lease, or tenancy.
+agr-ctr-02)
+Definition origin:
+Property Restriction: = 1 isAssigna-
+http://www.businessdictionary.com/definition/contract.html
+ble.yesOrNo (fibo-fnd-agr-ctr-04)
+Property Restriction: = 1 hasEffec-
+tiveDate.Date (fibo-fnd-agr-ctr-03)
+Property Restriction: ∃ hasContrac-
+tualElement.ContractualElement
+(fibo-fnd-agr-ctr-12)
+ContractCounterparty Definition: in the event that a contract identifies either party to that Parent Class: ContractParty
+(contract counterparty) contract as being the principal, this is the other party to that con-
+tract
+Explanatory note: Where no party is identified as the principal to a
+contract, both or all parties are simply identified as being parties to
+130 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 139 页] =====
+
+Name Annotations Class Expressions
+the contract. That is, the concept counterparty as defined here is
+specifically in opposition to principal; other usages of the word
+counterparty exist.
+ContractDocument Definition: a written document, whether physical or electronic, Parent Class: LegalDocument
+(contract document) which sets out the formal terms and conditions of some written
+contract
+Scope note: Written here does not necessarily mean a paper docu-
+ment but includes situations in which the contract is expressed
+electronically, whether as an electronic representation of a formal
+document such as in PDF form or as an electronic message, pro-
+vided in the latter case that the message is expressly given formal
+contractual standing, for example as indicated in a separate cover-
+ing agreement between the parties.
+ContractOriginator Definition: the party that originates the contract and acts as the Parent Class: ContractPrincipal
+(contract originator) principal in that contract regardless of the owner or counterparty
+ContractParty (con- Definition: a party to the contract, that is a contractually capable Parent Class: PartyInRole
+tract party) person or organization which is a signatory to the contract, and
+which grants or concedes certain rights and obligations as defined
+in the contract
+ContractPrincipal Definition: the party identified as being the principal or first party Parent Class: ContractParty
+(contract principal) to a contract, in the event that the contract distinguishes any party
+as the principal
+Explanatory note: In law, the principal is the party that has the
+primary responsibility in a liability or obligation, as opposed to an
+endorser, guarantor, or surety.
+Definition origin:
+http://www.businessdictionary.com/definition/principal.html
+ContractTermsSet Definition: the terms and conditions that set the rights and obliga- Parent Class: ContractualElement,
+(contract terms set, dep- tions of the contracting parties when a contract is awarded or en- Commitment
+recated) tered into
+Scope note: These include general conditions which are common
+Property Restriction: ∀ has-
+to all types of contracts, such as general and special arrangements,
+Part.ContractTermsSet (fibo-fnd-
+provisions, requirements, rules, specifications, and standards that
+agr-ctr-01)
+form an integral part of an agreement or contract, as well as spe-
+cial conditions which are peculiar to a specific contract (such as,
+contract change conditions, payment conditions, price variation
+clauses, penalties).
+Adapted From:
+http://www.businessdictionary.com/definition/conditions-of-
+contract.html
+ContractThirdParty Definition: someone who may be indirectly involved but is not a Parent Class: PartyInRole
+(contract third party) principal party to an arrangement, contract, deal, lawsuit, or trans-
+action
+Definition origin:
+http://www.businessdictionary.com/definition/third-party.html
+ContractualCommit- Definition: terms and conditions that define the commitment made Parent Class: Commitment, Con-
+ment (contractual by the contracting parties, such as rights and obligations when a tractualElement
+commitment) contract is awarded or entered into
+Property Restriction: ∀ has-
+Scope Note: These include general conditions which are common Part.ContractualElement (fibo-fnd-
+to all types of contracts, such as general and special arrangements, agr-ctr-11)
+provisions, requirements, rules, specifications, and standards that
+form an integral part of an agreement or contract, as well as spe-
+Financial Industry Business Ontology: Foundations (FND), v1.2 131
+
+===== [原文第 140 页] =====
+
+Name Annotations Class Expressions
+cial conditions which are peculiar to a specific contract (such as,
+contract change conditions, payment conditions, price variation
+clauses, penalties).
+Adapted From:
+http://www.businessdictionary.com/definition/conditions-of-
+contract.html
+ContractualDefinition Definition: a contractual element that defines something in a con- Parent Class: ContractualElement
+(contractual definition) tract or other legal instrument
+ContractualElement Definition: general and special arrangements, provisions, require-
+(contractual element) ments, rules, specifications, and standards that form an integral
+part of an agreement or contract
+Adapted From:
+http://www.businessdictionary.com/definition/terms-and-
+conditions.html
+MutualContractu- Definition: a contract between two or more specific named parties; Parent Class: MutualAgreement
+alAgreement (mutual the rights and obligations pertaining to either party cannot be
+Parent Class: Contract
+contractual agreement, transferred to another party without prior written permission or a
+bilateral contract) change to the contract itself Property Restriction: ≥ 2 hasCon-
+tractParty.ContractParty (fibo-fnd-
+agr-ctr-05)
+Class Axiom: ¬ UnilateralContract
+NonBindingTerms Definition: contractual commitments that do not have binding Parent Class: ContractualCommit-
+(non-binding terms) legal standing on the issuer or holder ment
+NonBindingTermsSet Definition: terms that do not have binding legal standing on the Parent Class: ContractTermsSet
+(non-binding terms set, issuer or holder
+deprecated)
+PromissoryNote (prom- Definition: a promissory note is a written, signed, unconditional, Parent Class: UnilateralContract
+issory note) and unsecured promise by one party (the maker or promisor) to
+another (the payee or promisee) that commits the maker to pay a
+specified sum on demand, or on a fixed or a determinable date Parent Class: WrittenContract
+Explanatory note: Promissory notes (such as bank or currency
+notes) are negotiable instruments.
+Definition origin:
+http://www.businessdictionary.com/definition/promissory-
+note.html
+TransferableContract Definition: a contract in which the rights and obligations of one Class Axiom: ≡ (WrittenContract ∪
+(transferable contract) party (the holder) may be transferred to another party, which (∃ confers.CommitmentAtLarge) ∪
+thereby takes on the same rights and obligations with respect to (∃ hasCounterpar-
+the other party to the contract ty.TransferableContractHolder) ∪
+Explanatory note: Note that the ability to transfer ownership of (∃ hasPrinci-
+one side of a contract, and the concept of assignability, are dis- pal.ContractOriginator)) (fibo-fnd-
+tinct. In one case the contract may be freely traded; in the other agr-ctr-13, fibo-fnd-agr-ctr-06, fibo-
+case, some legal transfer of rights to a third party takes place, fnd-agr-ctr-07, fibo-fnd-agr-ctr-08)
+without a change in who are the signatories of a (typically bilat-
+eral) contract.
+Definition origin: http://www.edmcouncil.org/
+TransferableContrac- Definition: a party that holds a transferable contract and enjoys the Parent Class: ContractCounterparty
+tHolder (transferable benefits defined in that contract while they hold it
+contract holder)
+132 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 141 页] =====
+
+Name Annotations Class Expressions
+UnilateralContract Definition: a contract in which only one party makes an express Parent Class: Contract
+(unilateral contract) promise, or undertakes a performance without first securing a
+Property Restriction: ∀ con-
+reciprocal agreement from the other party
+fers.UnilateralCommitment (fibo-
+Explanatory note: In a unilateral, or one-sided, contract, one party, fnd-agr-ctr-09)
+known as the offeror, makes a promise in exchange for an act (or
+abstention from acting) by another party, known as the offeree. If
+the offeree acts on the offeror’s promise, the offeror is legally
+obligated to fulfill the contract, but an offeree cannot be forced to
+act (or not act), because no return promise has been made to the
+offeror. After an offeree has performed, only one enforceable
+promise exists, that of the offeror.
+A unilateral contract differs from a Bilateral Contract, in which the
+parties exchange mutual promises. Bilateral contracts are com-
+monly used in business transactions; a sale of goods is a type of
+bilateral contract.
+Definition origin: http://legal-
+dictionary.thefreedictionary.com/Unilateral+contract
+VerbalContract (verbal Definition: a contract that exists as a result of some verbal ex- Parent Class: Contract
+contract) change
+Class Axiom: ¬ WrittenContract
+WrittenContract (writ- Definition: a formal contract that is written and signed by the par- Parent Class: Contract
+ten contract) ties thereto
+Property Restriction: ∃
+isEvidencedBy.ContractDocument
+(fibo-fnd-agr-ctr-10)
+Properties
+Name Annotations Property Axioms
+definesTermsFor (de- Definition: the contract sets out the terms for the something Domain: Contract
+fines terms for)
+hasContractParty (has Definition: has a party which is a signatory to the contract and to which Parent Property: hasPartyInRole
+contract party) is granted certain rights and obligations as defined in the contract and
+Domain: Contract
+which concedes certain rights to and imposes certain obligations upon
+the other party as defined in the contract Range: ContractParty
+hasContractualEle- Definition: indicates an element, such as contractual definitions, terms Parent Property: comprises
+ment (has contractual describing commitments and the like, that forms part of a contract
+Domain: Contract
+element)
+Range: ContractualElement
+hasCounterparty (has Definition: identifies a counterparty to a contract Parent Property: hasContractPar-
+counterparty) ty
+Domain: Contract
+Range: ContractCounterparty
+hasEffectiveDate (has Definition: the date a contract, relationship, or policy comes into force Parent Property: hasDate
+effective date)
+Range: Date
+hasGoverningJurisdic- Definition: the jurisdiction governing the contract, as agreed by all Parent Property: isGovernedBy
+tion (has governing parties
+Domain: Contract
+jurisdiction)
+Explanatory Note: In a written contract this is generally identified, for
+Range: Jurisdiction
+example, as Governing Law, namely the jurisdiction in which any dis-
+putes arising from the contract are to be resolved.
+Financial Industry Business Ontology: Foundations (FND), v1.2 133
+
+===== [原文第 142 页] =====
+
+Name Annotations Property Axioms
+hasNonBindingTerms Definition: refers to terms that are included in the contract but are not Parent Property: hasContractu-
+(has non-binding terms) considered binding alElement
+Explanatory Note: In other words, a breach of such terms in the future Domain: Contract
+would not be considered to be a breach of the contract.
+Range: NonBindingTerms
+hasPrincipal (has prin- Definition: identifies the main or principal party to a contract Parent Property: hasContractPar-
+cipal) ty
+Domain: Contract
+Range: ContractPrincipal
+hasTerms (has terms, Definition: identifies the written terms which define and describe the Parent Property: has
+deprecated) commitments, rights and obligations of the parties to the contract and
+Domain: Contract
+set out commonly agreed definitions, calculations and the like, and
+which form part of the contract Range: ContractTermsSet
+Explanatory Note: These are generally grouped for convenience as
+definitions, such as debt repayment terms, and may or may not equate
+to a formal clause, section, paragraph or other textual construct of the
+contract.
+hasThirdParty (has Definition: identifies a party which is not signatory to the party but has Parent Property: hasPartyInRole
+third party) some role in the overall context defined by the contract.
+Domain: Contract
+Range: ContractThirdParty
+isEvidenceFor (is evi- Definition: the contract document provides formal documentary evi- Domain: ContractDocument
+dence for) dence for and sets out the details of some written contract
+Range: WrittenContract
+Inverse: isEvidencedBy
+isEvidencedBy (is evi- Definition: the written contract has some formal written document, Domain: WrittenContract
+denced by) whether in physical or electronic form, which evidences and formalizes
+Range: ContractDocument
+the terms and conditions of that contract
+isQualifiedBy (is quali- Definition: indicates a constraint or other refinement on a contractual Domain: ContractualCommit-
+fied by) commitment ment
+supersedes (supersedes) Definition: the or any earlier contract which this contract supersedes Domain: Contract
+Range: Contract
+isAssignable (is assign- Definition: indicates whether the contract and the rights thereunder may Domain: Contract
+able) be assigned by one of the signatories to some other party
+Range: yesOrNo
+Explanatory Note: An assignment (Latin cessio) is a term used with
+similar meanings in the law of contracts and in the law of real estate. In
+both instances, it encompasses the transfer of rights held by one party,
+the assignor, to another party, the assignee. The details of the assign-
+ment determines some additional rights and liabilities (or duties). Typi-
+cally a third-party is involved in a contract with the assignor, and the
+contract is in effect transferred to the assignee.
+History Note: Concept and notes originate from SMER - OTC Deriva-
+tives
+134 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 143 页] =====
+
+10.10 Module: Law
+Table 10.61 - Law Module Metadata
+Metadata Term Value
+sm:moduleName Law
+sm:moduleAbbreviation FIBO-FND-LAW
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes several ontologies
+defining legal concepts, including
+constitutions, laws and jurisdictions. It also
+includes the definition of legal capacities
+such as signatory capacity, contractual
+capability and the like.
+10.10.1 Ontology: Legal Core
+This ontology defines high-level legal concepts for use in other FIBO ontology elements. These concepts
+include law and constitution, both of which are framed at a more abstract level than national or state laws and
+constitutions, so that law forms the basis both for statutes and for company by-laws, and constitution forms the
+basis both for national or state constitutions and for instruments which are constitutive of incorporated legal
+entities. This ontology also defines some of the variants of these such as governmental constitutions and
+ordinances. Other types of law are provided in the Jurisdictions ontology as extensions of concepts in this
+ontology. Court of Law is also defined here.
+Financial Industry Business Ontology: Foundations (FND), v1.2 135
+
+===== [原文第 144 页] =====
+
+Figure 10.52 - Legal Core Concepts
+Table 10.62 - Legal Core Ontology Metadata
+Metadata Term Value
+sm:filename Legal Core Ontology
+sm:fileAbbreviation fibo-fnd-law-cor
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCore/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/Law/LegalCore/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+136 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 145 页] =====
+
+Table 10.63 - Legal Core Details
+Classes
+Name Annotations Class Expressions
+Constitution (constitu- Definition: A constitution defines the basic principles and laws of a Property Restriction: ∀ gov-
+tion) nation, state, or social group that determine the powers and duties of erns.Law
+the government and guarantee certain rights to the people in it. (fibo-fnd-law-cor-01)
+Editorial Note: This defines the framework in which laws (for a country
+constitution), rules and regulations (for a party or organization constitu-
+tion) or contractual commitments are made and in which they have
+force.
+Definition Origin: Merriam-Webster Online Dictionary
+CourtOfLaw (court of Definition: A court of law is a court that hears cases and decides them Parent Class: FormalOrganiza-
+law) on the basis of statutes or the common law. tion
+Definition Origin: Merriam-Webster Online Dictionary
+GovernmentalConsti- Definition: a set of rules and principles that define the nature and extent Parent Class: Constitution
+tution (governmental of government.
+constitution)
+Editorial Note: This defines the framework in which laws are made and
+in which they have force.
+Explanatory Note: Most constitutions seek to regulate the relationship
+between institutions of the state, in a basic sense the relationship be-
+tween the executive, legislature and the judiciary, but also the relation-
+ship of institutions within those branches. For example, executive
+branches can be divided into a head of government, government de-
+partments/ministries, executive agencies and a civil ser-
+vice/administration. Most constitutions also attempt to define the rela-
+tionship between individuals and the state, and to establish the broad
+rights of individual citizens. It is thus the most basic law of a territory
+from which all the other laws and rules are hierarchically derived; in
+some territories it is in fact called Basic Law.
+Definition Origin:
+http://en.wikipedia.org/wiki/Constitution#Governmental_constitutions
+Law (law) Definition: a system of rules and guidelines which are enforced through
+social institutions to govern behavior.
+Editorial Note: Any law or body of law, which may have force in some
+context, including national laws, company bylaws and the like.
+Explanatory Note: Law is a term which does not have a universally
+accepted definition. Certain Laws are made by governments, specifical-
+ly by their legislatures. The formation of laws themselves may be in-
+fluenced by a constitution (written or unwritten) and the rights encoded
+therein. The law shapes politics, economics and society in countless
+ways and serves as a social mediator of relations between people.
+Definition Origin: http://en.wikipedia.org/wiki/Law
+Ordinance (ordinance) Definition: An authoritative rule or law; a decree or command; a public Parent Class: Law
+injunction or regulation, such as a city ordinance against excessive horn
+blowing. (Source: Dictionary.com)
+Financial Industry Business Ontology: Foundations (FND), v1.2 137
+
+===== [原文第 146 页] =====
+
+Properties
+Name Annotations Property Axioms
+constrains (constrains) Definition: forces, compels, or obliges Domain:Law
+Definition Origin: http://dictionary.reference.com/browse/constrains Range:AutonomousAgent
+Inverse: isConstrainedBy
+hasInForce (has in Definition: relates a jurisdiction or situation to a rule, regulation or law Range:Law
+force) (collectively ‘law’) that is currently in force in that situation or jurisdic-
+tion Inverse: isInForceIn
+isConstrainedBy (is Definition: identifies the policy, rule, regulation, contract, or other thing Domain:AutonomousAgent
+constrained by) that compels or obliges someone to act in some way
+Range:Law
+Inverse: constrains
+isInforceIn (is in force Definition: identifies a jurisdiction or similar context in which some Domain:Law
+in) law (including by-law, company by-law and state law) has effect
+Inverse: hasInForce
+10.10.2 Ontology: Jurisdiction
+This ontology defines high level concepts relating to jurisdictions for use in other FIBO ontology elements. This
+includes a general definition of jurisdiction along with some basic types of jurisdiction, along with the factors
+which distinguish one type of jurisdiction from another. This ontology also defines basic types of legal system,
+and extends the basic concept of law which is in the LegalCore ontology.
+138 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 147 页] =====
+
+Figure 10.53 - Jurisdiction Basic Concepts
+Financial Industry Business Ontology: Foundations (FND), v1.2 139
+
+===== [原文第 148 页] =====
+
+Figure 10.54 - Civil Law Jurisdiction
+140 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 149 页] =====
+
+Figure 10.55 - Common Law Jurisdiction
+Financial Industry Business Ontology: Foundations (FND), v1.2 141
+
+===== [原文第 150 页] =====
+
+Figure 10.56 - Statute Law
+Table 10.64 - Jurisdiction Ontology Metadata
+Metadata Term Value
+sm:filename Jurisdiction Ontology
+sm:fileAbbreviation fibo-fnd-law-jur
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Law/Jurisdiction/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/Law/Jurisdiction/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCore/
+Table 10.65 - Jurisdiction Details
+Classes
+Name Annotations Class Expressions
+CivilLawJurisdiction Definition: a civil law jurisdiction Parent Class: Jurisdiction
+(civil law jurisdiction)
+Property Restriction: ∀ isGov-
+142 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 151 页] =====
+
+Name Annotations Class Expressions
+ernedBy.CivilLawSystem
+(fibo-fnd-law-jur-07)
+CivilLawSystem (civil Definition: a legal system originating in Europe, intellectualized within Parent Class: LegalSystem
+law system) the framework of late Roman law, and whose most prevalent feature is
+that its core principles are codified into a referable system which serves Property Restriction: ∃ ap-
+as the primary source of law pliesIn.CivilLawJurisdiction
+(fibo-fnd-law-jur-05)
+Explanatory Note: This can be contrasted with common law systems
+whose intellectual framework comes from judge-made decisional law
+which gives precedential authority to prior court decisions on the prin-
+ciple that it is unfair to treat similar facts differently on different occa-
+sions (doctrine of judicial precedent).
+Definition Origin:
+http://en.wikipedia.org/wiki/Civil_law_(legal_system)
+CommonLawJurisdic- Definition: a jurisdiction based on common law Parent Class: Jurisdiction
+tion (common law ju-
+risdiction) Property Restriction: ∀ isGov-
+ernedBy.CommonLawSystem
+(fibo-fnd-law-jur-08)
+CommonLawSystem Definition: Common law, also known as case law or precedent, is law Parent Class: LegalSystem
+(common law system) developed by judges through decisions of courts and similar tribunals
+Property Restriction: ∃ ap-
+Explanatory Note: A jurisdiction which is based in Common Law will pliesIn.CommonLawJurisdicti
+also have alongside a legislature that passes statutes. on (fibo-fnd-law-jur-06)
+Explanatory Note: By contrast, civil law (codified/continental law) is
+set on statutes adopted through the legislative/parliamentary process
+and/or regulations issued by the executive branch on base of the par-
+liamentary statutes. A common law system is a legal system that gives
+great potential precedential weight to common law, on the principle that
+it is unfair to treat similar facts differently on different occasions. The
+body of precedent is called common law and it binds future decisions.
+In cases where the parties disagree on what the law is, a common law
+court looks to past precedential decisions of relevant courts. If a similar
+dispute has been resolved in the past, the court is bound to follow the
+reasoning used in the prior decision (this principle is known as stare
+decisis). If, however, the court finds that the current dispute is funda-
+mentally distinct from all previous cases (called a matter of first im-
+pression), judges have the authority and duty to make law by creating
+precedent. Thereafter, the new decision becomes precedent, and will
+bind future courts.
+Definition Origin: http://en.wikipedia.org/wiki/Common_law
+Jurisdiction (jurisdic- Definition: the limits or territory within which authority may be exer- Property Restriction: ∀ isGov-
+tion) cised; the power, right, or authority to interpret and apply the law ernedBy.LegalSystem
+(fibo-fnd-law-jur-02)
+Definition Origin: Merriam-Webster Online Dictionary
+Property Restriction: ∃
+hasReach.Location
+(fibo-fnd-law-jur-01)
+LegalSystem (legal Definition: Legal regimen of a country consisting of (1) a written or Property Restriction: ∀ ap-
+system) oral constitution, (2) primary legislation (statutes) enacted by the legis- pliesIn.Jurisdiction
+lative body established by the constitution, (3) subsidiary legislation (fibo-fnd-law-jur-03)
+(bylaws) made by person or bodies authorized by the primary legisla-
+tion to do so, (4) customs applied by the courts on the basis of tradi- Property Restriction: ∀ isGov-
+tional practices, and (5) principles or practices of civil, common, Ro- ernedBy.GovernmentalConstit
+man, or other code of law. ution
+(fibo-fnd-law-jur-04)
+Editorial Note: This is a Mediating Thing, that is some context in which
+Financial Industry Business Ontology: Foundations (FND), v1.2 143
+
+===== [原文第 152 页] =====
+
+Name Annotations Class Expressions
+things have their meaning and existence - in this case, laws and the
+interpretation thereof by courts.
+Explanatory Note: The contemporary legal systems of the world are
+generally based on one of three basic systems: civil law, common law,
+and religious law, or combinations of these. However, the legal system
+of each country is shaped by its unique history and so incorporates
+individual variations.
+Definition Origin: http://www.businessdictionary.com/definition/legal-
+system.html
+StatuteLaw (statute Definition: written law (as opposed to oral or customary law) set down Parent Class: Law
+law) by a legislature or by a legislator (in the case of an absolute monarchy).
+Property Restriction: ∀ isIn-
+Explanatory Note: Statutes may originate with national, state legisla- ForceIn.Jurisdiction
+tures or local municipalities. Statutory laws are subordinate to the high- (fibo-fnd-law-jur-09)
+er constitutional laws of the land.
+Definition Origin: http://en.wikipedia.org/wiki/Statute_law
+Properties
+Name Annotations Property Axioms
+appliesIn (applies in) Definition: indicates the jurisdiction in which a particular legal system Parent Property: governs
+applies
+Domain: LegalSystem
+Range: Jurisdiction
+hasReach (has reach) Definition: indicates the geopolitical unit (country, federal province or Domain: Jurisdiction
+municipality) or geophysical extent in which the jurisdiction has effect
+Range: Location
+10.10.3 Ontology: Legal Capacity
+This ontology defines high-level legal concepts, especially those related to legal responsibilities, for use in other
+FIBO ontology elements. The ontology defines things which are conferred upon some entity by some legal
+instrument, and elaborates this into a number of specific capacities, responsibilities and powers, each of which
+forms the basis for many of the concepts used elsewhere in FIBO in defining legal personhood, executive
+powers and the like.
+144 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 153 页] =====
+
+Figure 10.57 - Legal Capacity Class Hierarchy
+Figure 10.57 provides an overview of the concepts in the Legal Capacity ontology. Subsequent diagrams
+provide more detailed views on several of the concepts, with a focus on the logical restrictions that further
+define them.
+Figure 10.58 - Definition of Legal Capacity
+Figure 10.58 defines legal capacity in terms of who that capacity can be conferred on, who has that capacity, and
+the legal basis for that capacity.
+Financial Industry Business Ontology: Foundations (FND), v1.2 145
+
+===== [原文第 154 页] =====
+
+Figure 10.59 - Definition of Statutory Responsibility
+Figure 10.59 defines statutory responsibility as something that is mandated by at least one statute (statute law).
+146 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 155 页] =====
+
+Figure 10.60 - Definition of Licensing
+Figure 10.60 provides the definitions for concepts and relationships for basic licensing.
+Financial Industry Business Ontology: Foundations (FND), v1.2 147
+
+===== [原文第 156 页] =====
+
+Table 10.66 - Legal Capacity Ontology Metadata
+Metadata Term Value
+sm:filename Legal Capacity Ontology
+sm:fileAbbreviation fibo-fnd-law-lcap
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCapacity/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Law/LegalCapacity/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/Organizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/People/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCore/
+http://www.omg.org/spec/EDMC-FIBO/FND/Law/Jurisdiction/
+http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Agreements/
+http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Contracts/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/IdentifiersAndIndices/
+Table 10.67- Legal Capacity Details
+Classes
+Name Annotations Class Expressions
+ContractualCapability Definition: the capacity to enter into legally binding contracts Parent Class: LegalCapacity
+(contractual capability)
+DelegatedLegalAu- Definition: institutionalized and legal power inherent in a particular Parent Class: LegalCapacity
+thority (delegated legal job, function, or position that is meant to enable its holder to success-
+authority) fully carry out his or her responsibilities, where such power has been
+delegated through some formal means
+Editorial note: This is always accompanied by an equal responsibility
+for one's actions or a failure to act.
+Scope note: This specifically means the authority to make legally bind-
+148 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 157 页] =====
+
+Name Annotations Class Expressions
+ing commitments.
+Duty (duty) Definition: some obligation which exists and is imposed on some indi- Parent Class: LegalConstruct
+vidual
+LegalCapacity (legal Definition: the capacity to carry out certain actions or to have certain Parent Class: LegalConstruct
+capacity) rights
+LegalConstruct (legal Definition: something which is conferred by way of law or contract, Property Restriction: ≥ 0 isCon-
+construct) such as a right ferredOn.AutonomousAgent
+(fibo-fnd-law-lcap-03)
+Property Restriction: ≥ 0 isCon-
+ferredBy (Contract ∪ Consti-
+tution ∪ Law)
+(fibo-fnd-law-lcap-01, fibo-fnd-
+law-lcap-04)
+LiabilityCapacity (lia- Definition: the ability to be sued at law Parent Class: LegalCapacity
+bility capacity)
+LitigationCapacity Definition: the legal capacity to pursue a litigation action in law Parent Class: LegalCapacity
+(litigation capacity)
+License (license) Definition: grant of permission needed to do something Parent Class: Agreement
+Adapted from: Barron's Dictionary of Business and Economics Terms, Property Restriction: ∃ con-
+Fifth Edition, 2012 fers.LegalCapacity
+(fibo-fnd-law-lcap-05)
+Licensee (licensee) Definition: a party to whom a license has been granted Parent Class: PartyInRole
+Adapted from: Barron's Dictionary of Business and Economics Terms, Property Restriction: ∃
+Fifth Edition, 2012 isPlayedBy (≥ 1 isAParty-
+To.License)
+(fibo-fnd-law-lcap-07, fibo-fnd-
+law-lcap-08)
+LicenseIdentifier (li- Definition: an identifier associated with a license Parent Class: Identifier
+cense identifier)
+Property Restriction: = 1 identi-
+fies.License
+(fibo-fnd-law-lcap-06)
+Licensor (licensor) Definition: a party who grants a license Parent Class: PartyInRole
+Adapted from: Barron's Dictionary of Business and Economics Terms, Property Restriction: ∃
+Fifth Edition, 2012 isPlayedBy (≥ 1 isAParty-
+To.License)
+(fibo-fnd-law-lcap-09, fibo-fnd-
+law-lcap-10)
+Property Restriction: ≥ 1 licens-
+es (fibo-fnd-law-lcap-11)
+SignatoryCapacity Definition: the capacity of some natural person to sign agreements on Parent Class: LegalCapacity
+(signatory capacity) the part of some organization or legal person
+StatutoryResponsibil- Definition: an obligation which is defined under some body of law Parent Class: Duty
+ity (statutory responsi- (statute)
+bility) Property Restriction: ≥ 1 is-
+MandatedBy.StatuteLaw
+(fibo-fnd-law-lcap-02)
+Properties
+Financial Industry Business Ontology: Foundations (FND), v1.2 149
+
+===== [原文第 158 页] =====
+
+Name Annotations Property Axioms
+hasCapacity (has ca- Definition: identifies an individual or organization that has some capa- Parent Property: has
+pacity) bility to carry out certain actions, or has certain rights or obligations
+Domain: AutonomousAgent
+Range: LegalCapacity
+Inverse: isCapacityOf
+isCapacityOf (is capac- Definition: identifies an individual or organization on which a given Parent Property: isConferredOn
+ity of) legal capacity has been conferred
+Domain: LegalCapacity
+Scope note: This includes capacities specific to duties at law (such as
+those for corporate officers) as well as the ability or capacity to incur Range: AutonomousAgent
+liability.
+isLicensedBy (is li- Definition: indicates the regulatory agency that regulates something Parent Property: isGovernedBy
+censed by)
+Range: PartyInRole
+Inverse: licenses
+licenses (licenses) Definition: issues a license required in order to perform some task, Parent Property: governs
+provide some service, exercise some privilege, or pursue some line of
+business or occupation to some party Domain: PartyInRole
+Adapted from: http://www.merriam-webster.com/dictionary/regulate
+10.11 Module: Ownership and Control
+Table 10.68 - Ownership and Control Module Metadata
+Metadata Term Value
+sm:moduleName Ownership and Control
+sm:moduleAbbreviation FIBO-FND-OAC
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies defining the
+meanings of ownership, asset and owner, and of
+types of control such as de jure and de facto
+control. These form the basis of ownership
+and control relationship hierarchies as well
+as what it means to own or to control
+something.
+10.11.1 Ontology: Control
+This ontology defines high-level, control-related concepts for use in other FIBO ontology elements. The
+ontology covers basic concepts around control, along with a distinction between de jure and de facto control, the
+former being derived with reference to terms in the LegalCapacity ontology.
+150 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 159 页] =====
+
+Figure 10.61 - Controlling Capacity Definitions
+Financial Industry Business Ontology: Foundations (FND), v1.2 151
+
+===== [原文第 160 页] =====
+
+Figure 10.62 - Control Property Definitions
+Table 10.69 - Control Ontology Metadata
+Metadata Term Value
+sm:filename Control Ontology
+sm:fileAbbreviation fibo-fnd-oac-ctl
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/OwnershipAndControl/Control/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/OwnershipAndControl/Control/
+152 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 161 页] =====
+
+Metadata Term Value
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/BusinessDates/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCapacity/
+Table 10.70 - Control Details
+Classes
+Name Annotations Class Expressions
+Control (control) Definition: the possession by a party, direct or indirect, of the power to Property Restriction: ≥ 1
+direct or cause the direction of the management and policies of a thing, hasPartyInCon-
+whether through the ownership of voting shares, by contract, or other- trol.PartyInRole
+wise (fibo-fnd-oac-ctl-07)
+Property Restriction: ≥ 1
+isInCon-
+trolOfThing.ThingInRole
+(fibo-fnd-oac-ctl-08)
+Property Restriction: ∀
+holdsDuring.DatePeriod
+(fibo-fnd-oac-ctl-09)
+ControlledThing (con- Definition: thing over which some party exercises some form of control Parent Class: ThingInRole
+trolled thing) in some context
+Property Restriction: ∃
+isPlayedBy (≥ 1 isCon-
+trolledBy)
+(fibo-fnd-oac-ctl-05, (fibo-
+fnd-oac-ctl-06)
+ControllingCapacity Definition: the possession, direct or indirect, of the power to direct or
+(Controlling capacity) cause the direction of the thing which is controlled.
+ControllingParty (con- Definition: Party which exercises some form of control in some con- Parent Class: PartyInRole
+trolling party) text.
+Property Restriction: ∃
+Editorial Note: At this level of abstraction it is not defined whether the isPlayedBy (≥ 1 controls)
+control is some degree of controlling interest, or some level of actual (fibo-fnd-oac-ctl-02, fibo-
+control (asserted or calculated) in some entity. fnd-oac-ctl-01)
+DeFactoControl (de Definition: control that is understood, due to condition or situation Parent Class: Controlling-
+facto control) treated as standard or official, even if not explicitly stated (or actually Capacity
+standardized)
+Class Axiom: ¬ DeJureCon-
+trol
+DeJureControl (de jure Definition: control that is formalized in law, or codified in some legal Parent Class: LegalCon-
+control) instrument struct
+Parent Class: Controlling-
+Capacity
+Financial Industry Business Ontology: Foundations (FND), v1.2 153
+
+===== [原文第 162 页] =====
+
+Name Annotations Class Expressions
+Class Axiom: ¬ DeFacto-
+Control
+Properties
+Name Annotations Property Axioms
+hasPartyInControl Definition: indicates the party in a control relationship where a party Domain: Control
+(control by party) controls a thing
+Range: ControllingParty
+Inverse: isControllingPartyIn-
+Role
+isInControlOfThing (is Definition: Indicates the thing in a control relationship where a party Domain: Control
+in control of thing) controls a thing
+Range: ControlledThing
+Inverse: isControlledThingIn-
+Role
+isControlledThingIn- Definition: indicates the context of control in which the thing plays the Domain: ControlledThing
+Role (is a controlled role of being controlled
+thing in role) Range: Control
+Inverse: isInControlOfThing
+isControllingPartyIn- Definition: indicates the context of control in which the party plays the Domain: ControllingParty
+Role (is a controlling role of controlling some thing
+party in role) Range: Control
+Inverse: hasPartyInControl
+10.11.2 Ontology: Ownership
+This ontology defines high-level, ownership-related concepts for use in other FIBO ontology elements. These
+include the concept of owner, asset and ownership along with relationships between them whereby an asset is
+something owned by some owner.
+154 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 163 页] =====
+
+Figure 10.63 - Ownership Definition
+Figure 10.64 - Owner Definition
+Financial Industry Business Ontology: Foundations (FND), v1.2 155
+
+===== [原文第 164 页] =====
+
+Figure 10.65 - Asset Definition
+156 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 165 页] =====
+
+Figure 10.66 - Relative Ownership Relations
+Table 10.71 - Ownership Ontology Metadata
+Metadata Term Value
+sm:filename Ownership Ontology
+sm:fileAbbreviation fibo-fnd-oac-own
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/OwnershipAndControl/Ownership/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/OwnershipAndControl/Ownership/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/Organizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+http://www.omg.org/spec/EDMC-
+Financial Industry Business Ontology: Foundations (FND), v1.2 157
+
+===== [原文第 166 页] =====
+
+Metadata Term Value
+FIBO/FND/AgentsAndPeople/People/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+Table 10.72 - Ownership Details
+Classes
+Name Annotations Class Expressions
+Asset (asset) A thing held by some party and having some value. Property Restriction: = 1 ha-
+sAcquisitionDate.dateTime
+(fibo-fnd-oac-own-01)
+Property Restriction: = 1
+isPlayedBy
+(fibo-fnd-oac-own-02)
+Property Restriction: ≥ 1 is-
+OwnedBy.Owner
+(fibo-fnd-oac-own-03)
+Owner (owner) A party in the ownership role; one that owns something. The thing Parent Class: PartyInRole
+owned is an Asset to that Party.
+Property Restriction: ∃
+isPlayedBy (≥ 1 owns)
+(fibo-fnd-oac-own-06, fibo-fnd-
+oac-own-04)
+Ownership (ownership) Ownership is the context in which some Party is said to own some Property Restriction: ≥ 1 has-
+Independent Thing. The Party is defined as such due to its being the OwningParty.PartyInRole
+owning party to that Thing. (fibo-fnd-oac-own-05)
+Property Restriction: ∀
+holdsDuring.DatePeriod
+(fibo-fnd-oac-own-07)
+Property Restriction: ≥ 1 has-
+OwnedThing.ThingInRole
+(fibo-fnd-oac-own-08)
+Properties
+Name Annotations Property Axioms
+hasOwnedThing (has Definition: indicates the party in an ownership relationship where a Domain: Ownership
+owned thing) party owns a thing
+Range: Asset
+Inverse: isOwnedThingInRole
+hasOwningParty (has Definition: indicates the thing in an ownership relationship where a Domain: Ownership
+owning party) party owns a thing
+Range: Owner
+Inverse: isOwningPartyInRole
+isOwnedBy (is an asset Definition: identifies the party that owns the asset Domain: Asset
+of)
+Range: Owner
+isOwnedThingInRole Definition: indicates the context of ownership in which the thing plays Domain: Asset
+(is an owned thing in the role of an asset
+158 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 167 页] =====
+
+Name Annotations Property Axioms
+role) Range: Ownership
+Inverse: hasOwnedThing
+isOwningPartyInRole Definition: indicates the context of ownership in which the party plays Domain: owner
+(is an owning party in the role of owner
+role) Range: ownership
+Inverse: hasOwningParty
+owns (owns) Definition: to have (something) as one's own, possess Domain: independent party
+Inverse: isOwnedBy
+10.11.3 Ontology: OwnershipAndControl
+This ontology defines high-level, ownership-related concepts for use in other FIBO ontology elements. These
+include the concept of owner, asset and ownership along with relationships between them whereby an asset is
+some thing owned by some owner.
+Figure 10.67 - Ownership and Control
+Financial Industry Business Ontology: Foundations (FND), v1.2 159
+
+===== [原文第 168 页] =====
+
+Table 10.73 - OwnershipAndControl Ontology Metadata
+Metadata Term Value
+sm:filename OwnershipAndControl
+sm:fileAbbreviation fibo-fnd-oac-oac
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/OwnershipAndControl/OwnershipAndControl/
+http://www.omg.org/spec/EDMC-
+owl:versionIRI
+FIBO/FND/20141101/OwnershipAndControl/OwnershipAndControl/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+sm:dependsOn
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/AnnotationVocabulary/
+Table 10.74 - Ownership and Control Details
+Classes
+Name Annotations Class Expressions
+IndependentParty Definition: Proxy for IndependentParty Class Axiom: ≡ Independent-
+(independent party) Party
+OwnershipAndControl Definition: The intersection of ownership and control reflects the Class Axiom: ≡ (Ownership ∩
+(ownership and control) unique case where an Iindependent Party both owns and controls an- Control)
+other Independent Thing. (fibo-fnd-oac-oac-01)
+Properties
+Name Annotations Property Axioms
+isOwnedAndCon- Definition: a relationship between some thing and the party that owns, Range: IndependentParty
+trolledBy (is owned and influences, manages and directs it
+controlled by)
+ownsAndControls Definition: directs and exercises authoritative or dominating influence Domain: IndependentParty
+(owns and controls) over some thing that is also owned
+Inverse: isOwnedAndCon-
+Editorial Note: basic rule: if x controls y and x owns y then x owns and trolledBy
+controls y
+SWRL rule: controls(?x, ?y), owns(?x, ?y) -> ownsAndControls(?x, ?y)
+160 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 169 页] =====
+
+10.12 Module: Accounting
+Table 10.75 - Accounting Module Metadata
+Metadata Term Value
+sm:moduleName Accounting
+sm:moduleAbbreviation FIBO-FND-ACC
+sm:moduleVersion 1.0
+sm:moduleAbstract This module contains ontologies of general
+accounting concepts including debt, equity,
+interest and so on, as well as currency
+amounts.
+10.12.1 Ontology: Accounting Equity
+This ontology defines equity-related concepts for use in defining other FIBO ontology elements. These are
+based on basic accounting principles as they relate to equity, debt, assets and liabilities of a firm. Equity forms
+the basis for ownership of certain forms of corporate body.
+Financial Industry Business Ontology: Foundations (FND), v1.2 161
+
+===== [原文第 170 页] =====
+
+Figure 10.68 - Equity Concepts
+162 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 171 页] =====
+
+Figure 10.69 - Capital and Asset
+Table 10.76 - Accounting Equity Ontology Metadata
+Metadata Term Value
+sm:filename Accounting Equity Ontology
+sm:fileAbbreviation fibo-fnd-acc-aeq
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Accounting/AccountingEquity/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Accounting/AccountingEquity/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/Goals/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/Organizations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Organizations/FormalOrganizations/
+http://www.omg.org/spec/EDMC-
+Financial Industry Business Ontology: Foundations (FND), v1.2 163
+
+===== [原文第 172 页] =====
+
+Metadata Term Value
+FIBO/FND/AgentsAndPeople/People/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/OwnershipAndControl/Ownership/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Accounting/CurrencyAmount/
+The content of the AccountingEquity ontology is defined in Table 10.77, below.
+Table 10.77 - Accounting Equity Details
+Classes
+Name Annotations Class Expressions
+Capital (capital) Definition: financial capital, which represents obligations, and is liqui- Property Restriction: ∀
+dated as money for trade, and owned by legal entities takesForm.MonetaryAmount
+(fibo-fnd-acc-aeq-03)
+Explanatory note: Financial capital is in the form of capital assets, trad-
+ed in financial markets. Its market value is not based on the historical
+accumulation of money invested but on the perception by the market of
+its expected revenues and of the risk entailed.
+Definition origin: http://en.wikipedia.org/wiki/Capital_(economics).
+CapitalSurplus (capital Definition: Capital surplus is that amount which a firm raises in excess Parent Class: Equity
+surplus, additional paid of the par value (nominal value) of the shares (common stock).
+in capital)
+Explanatory note: Capital surplus is a term that frequently appears as a
+balance sheet item as a component of shareholders equity.
+Definition origin:
+http://en.wikipedia.org/wiki/Additional_paid_in_capital
+Equity (equity) Definition: the value of an ownership interest in property, including Property Restriction: = 1 repre-
+shareholders equity in a business sentsAnInteres-
+tIn.FormalOrganization (fibo-
+Definition origin: http://en.wikipedia.org/wiki/Equity
+fnd-acc-aeq-02)
+Property Restriction: ∀
+takesForm.MonetaryAmount
+(fibo-fnd-acc-aeq-01)
+FinancialAsset (finan- Definition: An asset consisting of one or more financial instruments, Parent Class: Asset
+cial asset) treated as an asset
+IssuedEquity (issued Definition: externally-held stockholders equity that may be transferred Parent Class: Stockholder-
+equity) from one party to another sEquity
+OwnersEquity (own- Definition: equity owned in some concern as recorded on the books of Parent Class: Equity
+ers’ equity) that concern
+Property Restriction: ∃ has-
+Part.StockholdersEquity (fibo-
+fnd-acc-aeq-04)
+Property Restriction: ∃ has-
+Part.CapitalSurplus (fibo-fnd-
+acc-aeq-05)
+RetainedEarnings Definition: the portion of net income which is retained by the corpora- Parent Class: Equity
+(retained earnings) tion rather than distributed to its owners as dividends
+164 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 173 页] =====
+
+Name Annotations Class Expressions
+Explanatory note: If the corporation takes a loss, then that loss is re-
+tained and called variously retained losses, accumulated losses or ac-
+cumulated deficit. Retained earnings and losses are cumulative from
+year to year with losses offsetting earnings.
+Definition origin: http://en.wikipedia.org/wiki/Retained_earnings
+StockholdersEquity Definition: equity held in a concern by stockholders Parent Class: Equity
+(stockholders' equity)
+Explanatory note: When total assets are greater than total liabilities,
+stockholders have a positive equity (positive book value). Conversely,
+when total liabilities are greater than total assets, stockholders have a
+negative stockholders equity (negative book value, also sometimes
+called stockholders’ deficit.
+Definition origin: http://en.wikipedia.org/wiki/Retained_earnings
+Properties
+Name Annotations Property Axioms
+representsAnInterestIn Definition: Equity always represents an interest in some business Domain: Equity
+(represents an interest in) organization. This is the organization, company or venture in which
+the holder of the equity has a stake in by virtue of holding that equi-
+ty
+takesForm (takes form) Definition: the form taken by some amount of money defined ac-
+cording to its purpose, such as capital or equity
+10.12.2 Ontology: Currency Amount
+This ontology defines currency and monetary amount related concepts for use in defining other FIBO ontology
+elements. There are two distinct kinds of concepts that correspond to money and amounts: a concrete, actual
+amount of money, and the monetary measure of something denominated in some currency. These are
+dimensionally the same but whereas "money amount" is defined as an amount of money, "monetary amount" is
+an abstract monetary measure.
+The definition of currency provided herein is compliant with the definitions given in ISO 4217. ISO 4217
+provides universally applicable coded representations of names of currencies and funds, used internationally for
+financial transaction support. The ontology has been partitioned into 2 parts: (1) the essential concept system
+describing the standard (this module), and (2) ISO4217-1-CurrencyCodes, which contains all of the individuals
+specified in ISO 4217.
+Financial Industry Business Ontology: Foundations (FND), v1.2 165
+
+===== [原文第 174 页] =====
+
+Figure 10.70 - Definitions for Currency and Currency Identifiers
+Figure 10.70 provides the complete definition of Currency and CurrencyIdentifier as specified in the ISO 4217
+standard. It also depicts a MoneyAmount as a kind of QuantityValue that has a base money unit of Currency.
+166 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 175 页] =====
+
+Figure 10.71 - Definition of Exchange and Interest Rates
+Figure 10.71 depicts definitions for interest and exchange rates for extension by other domain-specific concepts
+in FIBO, including but not limited to various reference rates (e.g., the Fed Rate, LIBOR, EURIBOR, etc.).
+Financial Industry Business Ontology: Foundations (FND), v1.2 167
+
+===== [原文第 176 页] =====
+
+Figure 10.72 - Definition of Price
+Figure 10.72 shows the definitions for price, monetary price, and calculated price for extension by other
+domain-specific concepts in FIBO, including prices related to market valuation of securities, prices for financial
+services, prices associated with financial products including but not limited to securities, and so forth.
+168 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 177 页] =====
+
+Figure 10.73 - Monetary Amounts and Measures
+Figure 10.74 - Deprecated Class Definition for MoneyAmount
+The concept called MoneyAmount, shown in Figure 10.74 above, has been deprecated in favor of
+AmountOfMoney. Implementers should note that the MoneyAmount class will likely be eliminated from the
+FIBO Foundations standard in a future release.
+Metadata defining the primary metadata elements for the CurrencyAmount ontology are given in Table 10.78,
+below.
+Financial Industry Business Ontology: Foundations (FND), v1.2 169
+
+===== [原文第 178 页] =====
+
+Table 10.78 - Currency Amount Ontology Metadata
+Metadata Term Value
+sm:filename CurrencyAmount.rdf
+sm:fileAbbreviation fibo-fnd-acc-cur
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Accounting/CurrencyAmount/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Accounting/CurrencyAmount/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/BusinessFacingTypes/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/Codes/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/IdentifiersAndIndices/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Places/Countries/http://www.omg.org/spec/EDMC-
+FIBO/FND/Utilities/Analytics
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Quantities/QuantitiesAndUnits/
+The content of the CurrencyAmount ontology is defined in Table 10.79, below.
+Table 10.79 - Currency Amount Details
+Classes
+Name Annotations Class Expressions
+AmountOfMoney Definition: a sum of money Parent Class: QuantityValue
+(amount of money,
+cash) Explanatory note: This is an actual sum of money, not the measure of a Property Restriction: ≥ 1 has-
+sum of money in monetary units, although it has the same basic proper- BaseMoneyUnit.Currency
+ties (decimal number with a currency unit). (fibo-fnd-acc-cur-03)
+CalculatedPrice (calcu- Definition: a monetary price determined by a formula Parent Class: MonetaryPrice
+lated price)
+Adapted from: http://www.businessdictionary.com/definition/price.html Property Restriction: = 1 has-
+Formula.CalculationFormula
+(fibo-fnd-acc-cur-19)
+Currency (currency) Definition: medium of exchange value, defined by reference to the Property Restriction: = 1 has-
+geographical location of the authorities responsible for it CurrencyName.string
+(fibo-fnd-acc-cur-06)
+Definition origin: Codes for the representation of currencies and funds,
+ISO 4217, Seventh edition, 2008-07-15, section 3.1. Property Restriction: = 1
+hasNumericCode.string
+(fibo-fnd-acc-cur-07)
+170 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 179 页] =====
+
+Name Annotations Class Expressions
+Property Restriction: ≤ 1 has-
+MinorUnit.string
+(fibo-fnd-acc-cur-08)
+Property Restriction: ≤ 1 repre-
+sentsRedenomination.boolean
+(fibo-fnd-acc-cur-09)
+Property Restriction: ∀ is-
+UsedBy.GeopoliticalEntity
+(fibo-fnd-acc-cur-05)
+CurrencyIdentifier Definition: the trigraph representing the currency or fund Parent Class: CodeElement
+(currency identifier)
+Explanatory note: The first (left-most) two characters of the currency
+Parent Class: Identifier
+identifier provide a code unique to the currency authority to which it is
+assigned. Wherever practicable, it is derived from the geographical
+Property Restriction: = 1 has-
+location of the currency authority, as described in ISO 3166.
+CurrencyTag.string
+(fibo-fnd-acc-cur-12)
+The third (right-most) character of the identifier (alphabetic code) is an
+indicator, preferably mnemonic, derived from the name of the major
+currency unit or fund. Property Restriction: ∀ de-
+notes.Currency
+Where the currency is not associated with a single geographical entity (fibo-fnd-acc-cur-10)
+as described in ISO 3166-1, a specially allocated identifier (alpha-2
+code) will be used to describe the currency authority. This code will be Property Restriction: ∀ identi-
+allocated by the Maintenance Agency from within the user-assigned fies.Currency
+range of codes XA to XZ specified in 8.1.3 of ISO 3166-1:1997. The (fibo-fnd-acc-cur-11)
+character following X will be a mnemonic, where possible, derived
+from the name of the geographical area concerned.
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+ExchangeRate (ex-
+Definition: a rate at which one currency can be exchanged for another Parent Class: Mone-
+change rate)
+taryMeasure, Rate
+Example: The exchange rate between the U.S. dollar and British pound
+is distinct from the exchange rate between the U.S. dollar and the euro. Property Restriction: ∀ hasRat-
+eValue.decimal
+Adapted from: Barron's Dictionary of Finance and Investment Terms,
+(fibo-fnd-acc-cur-12)
+Ninth Edition, 2014.
+Property Restriction: ∀
+hasQuanti-
+tyKind.MonetaryMeasure
+(fibo-fnd-acc-cur-13)
+Property Restriction: = 1 has-
+BaseCurrency.Currency
+(fibo-fnd-acc-cur-14)
+Property Restriction: = 1
+hasDealtCurrency.Currency
+(fibo-fnd-acc-cur-15)
+InterestRate (interest
+Definition: an amount charged, expressed as a percentage of principal, Parent Class: Mone-
+rate)
+by a lender to a borrower for the use of assets taryMeasure, Rate
+ExplanatoryNote: Interest rates are typically noted on an annual basis, Property Restriction: ∀ hasRat-
+known as the annual percentage rate (APR). The assets borrowed could eValue.decimal
+include cash, consumer goods, and large assets such as a vehicle or (fibo-fnd-acc-cur-17)
+building. The rate is derived by dividing the amount of interest by the
+amount of principal borrowed. Interest rates are quoted on bills, notes, Property Restriction: ∀
+Financial Industry Business Ontology: Foundations (FND), v1.2 171
+
+===== [原文第 180 页] =====
+
+Name Annotations Class Expressions
+bonds, credit cards, and many kinds of consumer and business loans. hasQuanti-
+tyKind.MonetaryMeasure
+Adapted from: Barron's Dictionary of Finance and Investment Terms,
+(fibo-fnd-acc-cur-16)
+Ninth Edition, 2014.
+Property Restriction: ∀ hasCur-
+rency.Currency
+(fibo-fnd-acc-cur-18)
+MonetaryAmount Definition: the measure which is an amount of money specified in Parent Class: Mone-
+(monetary amount) monetary units taryMeasure
+Explanatory note: This is an abstract concept, not to be confused with a Property Restriction: ∀ hasA-
+sum of money (Money Amount). mount.decimal
+(fibo-fnd-acc-cur-02)
+Property Restriction: ∀ hasCur-
+rency.Currency
+(fibo-fnd-acc-cur-04)
+MonetaryPrice (mone- Parent Class: MonetaryA-
+Definition: a price that that is expressed as a monetary amount
+tary price) mount, Price
+ExplanatoryNote: As the consideration given in exchange for transfer
+of ownership, price forms the essential basis of commercial transac-
+tions. It may be fixed by a contract, left to be determined by an agreed
+upon formula at a future date, or discovered or negotiated during the
+course of dealings between the parties involved. In commerce, price is
+determined by what (1) a buyer is willing to pay, (2) a seller is willing
+to accept, and (3) the competition is allowing to be charged.
+Adapted from: http://www.businessdictionary.com/definition/price.html
+Adapted from:
+http://www.oxforddictionaries.com/definition/english/price
+MonetaryMeasure Definition: some measure of some sum of money Parent Class: Measure
+(monetary measure)
+Explanatory note: This may be a measure expressed in terms of decimal
+plus currency, or it may be a measure expressed in terms of a percent-
+age amount with reference to some other monetary amount or to some
+Money Amount (actual amount of money)..
+MoneyAmount (money Definition: a sum of money Parent Class: QuantityValue
+amount)
+Deprecated: true Class Axiom: ≡ AmountOf-
+Money
+PercentageMonetar- Definition: a measure of some amount of money expressed as a per- Parent Class: Mone-
+yAmount (percentage centage of some other amount, some notional amount or some concrete taryMeasure
+monetary amount) money amount
+Property Restriction: ∀ isPer-
+Explanatory note: This will have a relationship to what it is a percent- centageOf.MonetaryAmount
+age of. Alternatively and for some applications of this term, there may (fibo-fnd-acc-cur-01)
+be an enumerated list of possible things it is a percentage of.
+Price (price) Parent Class: QuantityValue
+Definition: an amount of money, goods, or services requested, ex-
+pected, required, or given in exchange for something else
+Adapted from: http://www.businessdictionary.com/definition/price.html
+Adapted from:
+http://www.oxforddictionaries.com/definition/english/price
+172 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 181 页] =====
+
+Properties
+Name Annotations Property Axioms
+hasBaseCurrency (has
+Definition: a predicate indicating the base currency in an exchange rate; Parent Property: hasCurrency
+base currency)
+one unit of this currency represents R units of the dealt currency, where
+Object Property Axiom (Type):
+R is the exchange rate value
+InverseFunctionalProperty
+Range: Currency
+hasBaseMoneyUnit Definition: the currency in which the money amount is denominated Parent Property: has
+(has base money unit)
+Domain: AmountOfMoney
+Range: Currency
+hasCurrency (has cur- Definition: the currency in which the monetary amount is defined Parent Property: has
+rency)
+Domain: AmountOfMoney
+Range: Currency
+hasDealtCurrency (has
+Definition: a predicate indicating the dealt currency in an exchange Parent Property: hasCurrency
+dealt currency)
+rate; R units of this currency represent one unit of the base currency
+Range: Currency
+hasNotionalAmount Definition: has a notional value expressed as some monetary amount, Parent Property: has
+has notional amount) that is a number and a currency in which that number is denominated
+Range: MonetaryAmount
+hasPrice (has price)
+Definition: indicates the value of something expressed as an amount of Parent Property: has
+money or goods
+Range: Price
+isTenderIn (is tender Definition: a region or country in which the currency is exchangeable Domain: Currency
+in) for goods and services
+Range: GeopoliticalEntity
+Explanatory note: Commonly referred to also as legal tender, however
+this definition does not hold literally in some countries e.g. Scotland.
+hasAmount (has Definition: a total number or quantity Parent Property: hasNumer-
+amount) icValue
+Range: decimal
+hasCurrencyName Definition: provides the full currency name, including diacritical marks Parent Property: hasName
+(has currency name)
+Domain: Currency
+Range: string
+hasCurrencyTag (has Definition: relates a unique three-character string to the identifier for a Parent Property: hasUniqueI-
+currency tag) currency dentifier
+Domain: CurrencyIdentifier
+Range: string
+hasMinorUnit (has Definition: relates a code for the minor unit of currency to the currency Domain: Currency
+minor unit) or fund
+Range: string
+Scope note: Requirements sometimes arise for values to be expressed
+in terms of minor units of currency. When this occurs, it is necessary to
+know the decimal relationship that exists between the currency con-
+cerned and its minor unit.
+-0 means that there is no minor unit for the currency;
+-1, 2, and 3 signify a ratio of 10 to 1, 100 to 1 and 1000 to 1 respec-
+tively.
+hasNumericCode (has Definition: relates a numeric code to the currency or fund Domain: Currency
+numeric code)
+Financial Industry Business Ontology: Foundations (FND), v1.2 173
+
+===== [原文第 182 页] =====
+
+Name Annotations Property Axioms
+Scope note: The numeric currency code is derived, where possible, Range: string
+from the United Nations Standard Country or Area Code. Additional
+codes to meet special requirements (as described in 5.1.3) and in re-
+spect of funds will be allocated as necessary from within the user-
+assigned range of codes 950 to 998. Funds codes are allocated in de-
+scending order commencing at 998.
+hasRateValue (has rate Range: decimal
+Definition: has a value for a rate expressed as a number (may be a per-
+value)
+centage or raw number)
+representsRedenomi- Definition: indicates that a currency has been redenominated Domain: Currency
+nation (represents re-
+denomination) Scope note: Where a currency is redenominated, the Maintenance Range: boolean
+Agency shall assign an alpha and a numeric code to the redenominated
+currency which will enable it to be distinguished from the original de-
+nomination of that currency.
+174 Financial Industry Business Ontology: Foundations (FND), v1.2

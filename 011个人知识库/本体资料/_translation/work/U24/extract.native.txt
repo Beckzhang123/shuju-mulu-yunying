@@ -1,0 +1,532 @@
+
+===== [原文第 1 页] =====
+
+From Granular Financial Contract
+Data to Risk Analytics and Smart
+Financial Contracts
+A conversation with
+Hon. Allan I. Willi Brammertz, Mark Francis Parr,
+Mendelowitz, Ph.D. Ph.D. Greenslade Ph.D.
+.
+President, ACTUS Founder Head of R&D Standards Development
+Financial Research Ariadne Business Casper ACTUS Financial
+Foundation Analytics Association Research Foundation
+1
+
+===== [原文第 2 页] =====
+
+Moderated by Mike Meriton
+Co-Founder & COO, EDM Council
+• Joined EDM Council full-time 2015 to lead Industry Engagement
+• EDM Council Co-Founder & First Chairman (2005-2007)
+• EDM Council Finance Board Chair (2007-2015)
+• Former CEO GoldenSource (2002-2015)
+• Former Executive for D&B Software and Oracle
+• FinTech Innovation Lab – Executive Mentor (2011 – Present)
+2
+
+===== [原文第 3 页] =====
+
+Today’s panel
+Hon. Allan I. Willi Brammertz Mark Greenslade Francis Parr, Ph.D.
+Mendelowitz, Ph.D. Founder Head of Research & Open Software
+President, Ariadne Business Development, Casper ACTUS FRF
+Analytics Association
+ACTUS Financial Research
+Foundation
+© 2022 EDM Council Inc. 3
+
+===== [原文第 4 页] =====
+
+From
+Granular Financial Contract Data
+to
+Risk Analytics and Smart Financial Contracts
+1. Introduction to ACTUS concepts Allan I. Mendelowitz
+2. What regulators could have seen at SVB Willi Brammertz
+3. ACTUS and Smart Financial Contracts Mark Greenslade
+4. Using Open Source ACTUS software Francis Parr
+5. Your questions – discussion – summary
+
+===== [原文第 5 页] =====
+
+Introduction to ACTUS concepts
+• Data is valuable based on what you can do with it.
+• The ACTUS Financial Research Foundation has created an
+open-source, royalty-free algorithmic financial contract
+standard that is transformative because it has multiple uses
+across finance and regulation
+• This webinar will present the foundations of this innovation
+and provide a few examples of how it can be used.
+
+===== [原文第 6 页] =====
+
+Core Activities in the Financial Sector
+Issuance of financial contract
+Life cycle management of financial contract
+Trading and securitization of financial contracts
+Analysis of financial contracts
+
+===== [原文第 7 页] =====
+
+Crucial Features of Financial Contracts
+Pure exchange of sequences of cash-flows
+Cash flows are units of account and can be represented by
+pure numbers
+The sequence of cash-flows are determined by algorithms
+(with some external input in some cases)
+The different sequence-patterns of algorithms are limited
+in number
+
+===== [原文第 8 页] =====
+
+Financial Contracts Today
+Endre vullumsandio dion endipsummy nos dolobore
+vel ut alis amet autem dionseq uismodigna feumsan
+dionse dolor ullandre magna feuipsummy nullum
+ad tin ….
+Bank shall pay the sum of ___1_00_0_____ USD on
+__2_0_2_3_.0_5_.2_5_ (date) to M_r_. S_m__ith_ (obligor). Obligor will
+pay an interest of __9__ % on a semi-annual basis and
+repay the full amount in ____ years.
+10
+Date, Signature
+8
+
+===== [原文第 9 页] =====
+
+These underlying insights are at the heart of the
+ACTUS Standard:
+§ Financial contracts are agreements to exchange promised payments.
+§ While financial contracts are written in natural language, the words of
+the contracts have to be converted into algorithms to compute the
+amounts and timing of the payment obligations.
+§ Despite the thousands of different financial products, there is a relatively
+small number of cash flow patterns . Most financial contracts’ payment
+obligations can be represented by less than 3 dozen algorithms that
+compute the payment obligations of the natural language contracts.
+9
+
+===== [原文第 10 页] =====
+
+The ACTUS Standard consists of:
+§ A set of such algorithms that we call Contract Types (CTs),
+§ A Data Dictionary of Contract terms (interest rates, payment cycles, day count
+method, etc.) and the CTs they are applied to in order to compute a specific
+contract’s cash flow obligations,
+§ The technical specifications of each Contract Type, and
+§ A reference implementation in java that is downloadable from the ACTUS
+GitHub.
+10
+
+===== [原文第 11 页] =====
+
+Why is this important?
+Almost every activity in the financial world starts out with the payment
+obligations of financial contracts:
+transaction processing, risk analytics, liquidity analysis, pre-trade
+analysis, forward business planning, better regulatory reporting,
+and even accounting records.
+Despite a common starting point, existing financial data systems fail to
+take advantage of the potential efficiencies and other benefits available
+from using a validated standardized financial contract standard for all of
+these uses.
+11
+
+===== [原文第 12 页] =====
+
+Why is this important?
+Today we will provide a few examples of the use of the ACTUS Standard
+and the related benefits:
+§ The use of granular financial contract data in the ACTUS Standard for
+far better and less burdensome regulatory reporting and oversight –
+the case of Silicon Valley Bank
+§ The use of ACTUS as the computational core of smart financial
+contracts in the DeFi world
+§ Analysis of a real bank’s balance sheet and how you can access the
+ACTUS standard and test it out for yourselves for similar analytics.
+12
+
+===== [原文第 13 页] =====
+
+An Early Warning System
+What regulators could have seen at SVB well before the fact
+Willi Brammertz
+
+===== [原文第 14 页] =====
+
+Table of Content
+Preliminary Remarks
+•
+Data
+•
+Analysis
+•
+Static, End of Day
+•
+Stress tests
+•
+
+===== [原文第 15 页] =====
+
+Intention of the exercise
+Demonstrating the benefits of standardized data (ACTUS) for the analytic
+•
+use case
+We use SVB as a demonstration case
+•
+We reverse engineer the contractual data from the Call-Report
+•
+The intention of this exercise is not to generate an exact picture of
+SVB (not possible from the source) but to demonstrate the analytic
+insight any regulator could have on the spot if the data were
+directly delivered in the ACTUS standard.
+
+===== [原文第 16 页] =====
+
+Table of Content
+Preliminary Remarks
+•
+Data
+•
+Analysis
+•
+Static, End of Day
+•
+Stress tests
+•
+
+===== [原文第 17 页] =====
+
+What do we find in Call-Reports
+Data is per End Of June 2022
+Book and some market values
+•
+Remaining maturity grouped in rough buckets
+•
+Income from where rates can be somehow reengineered
+•
+The stable market conditions pre 2022 are also helpful for guessing rates.
+However, rates are least precise of the three information sets
+
+===== [原文第 18 页] =====
+
+What we added
+Market data on treasury yield curves and rating: For valuation
+•
+Counterparty information: This will let us demonstrate exposure analysis,
+•
+especially large exposures.
+Swaps: This is based on press reports. We include swap data for
+•
+demonstration purposes.
+
+===== [原文第 19 页] =====
+
+Data in the ACTUS Standard – and the algorithms
+
+===== [原文第 20 页] =====
+
+Conclusion
+It is well possible that there is more data available from the call report if
+correctly scrutinized. For a demonstration purpose we consider the exploited
+information as sufficient.
+
+===== [原文第 21 页] =====
+
+Table of Content
+Preliminary Remarks
+•
+Data
+•
+Analysis
+•
+Static, End of Day
+•
+Stress tests
+•
+
+===== [原文第 22 页] =====
+
+June 30, 2022: End of Day Balance Sheets
+
+===== [原文第 23 页] =====
+
+June 30, 2022: Liquidity Gap, LCR
+LCR calculations highly approximative
+The problem was not the LCR but the unaccounted losses
+
+===== [原文第 24 页] =====
+
+June 30, 2022: Sensitivity (Duration)
+With Swap
+Without Swap
+
+===== [原文第 25 页] =====
+
+June 30, 2022: Large Exposure
+Note: This report is not based on any available data and for
+demonstration purpose only
+
+===== [原文第 26 页] =====
+
+Table of Content
+Preliminary Remarks
+•
+Data
+•
+Analysis
+•
+Static, End of Day
+•
+Stress tests
+•
+
+===== [原文第 27 页] =====
+
+June 30, 2022: Market + Credit Stress
+No Swaps
+
+===== [原文第 28 页] =====
+
+June 30, 2022: Market + Credit Stress
+With Swaps
+
+===== [原文第 29 页] =====
+
+ACTUS + DLT = SFC
+Smart Financial Contracts
+Mark Greenslade May ‘23
+
+===== [原文第 30 页] =====
+
+ACTUS + DLT = SFC SFC Pillars
+SFC SFC SFC
+Integrity Tokenisation Payments
+ACTUS + DLT = SFC May '23
+
+===== [原文第 31 页] =====
+
+ACTUS + DLT = SFC SFC Integrity
+ACTUS
+(Counter Parties, Term Set, Algorithm, Cash Flow)
+Cryptographic Proofs
+(Attestations, Signatures, Fingerprints, ZK-Proofs)
+DLT
+(Smart Contract)
+ACTUS + DLT = SFC May '23
+
+===== [原文第 32 页] =====
+
+ACTUS + DLT = SFC SFC Tokenisation
+Minting
+(Identifiers, Dimensions, Counter Parties, Balances, Metadata)
+DLT
+(Smart Contract)
+Servicing
+(Auditors, Rating, Regulators, Markets)
+ACTUS + DLT = SFC May '23
+
+===== [原文第 33 页] =====
+
+ACTUS + DLT = SFC SFC Payments
+ACTUS Cash Flow
+(Timestamp, Direction, Amount, Denomination)
+Payments Engine
+(Verify, Calculate, Open, Close, Default, Notify)
+DLT
+(Smart Contract)
+ACTUS + DLT = SFC May '23
+
+===== [原文第 34 页] =====
+
+ACTUS + DLT = SFC SFC Principles
+•
+Occams Razor
+As Little As Possible, As Much
+As Necessary
+•
+Chain Agnostic
+SFC Principles
+Standard Smart Contracts
+•
+Privacy Preserving
+Who, What, When, Why
+•
+Trust But Verify
+Cryptographic Proofs Everywhere
+ACTUS + DLT = SFC May '23
+
+===== [原文第 35 页] =====
+
+ACTUS + DLT = SFC
+Smart Financial Contracts
+Mark Greenslade May ‘23
+
+===== [原文第 36 页] =====
+
+Using the ACTUS open source (royalty-free)
+reference implementation software
+For (1) bank analysis demo for the FDIC
+(2) dockerized, risk factor enabled, portfolio analysis
+Francis Parr
+- May 2023
+36
+
+===== [原文第 37 页] =====
+
+FDIC prototype: ACTUS technology with contract data from a working bank
+• In 2020-21 the FDIC initiated competitive demonstrations of relevant
+future regulatory technology as a planning exercise.
+• ACTUS FRF obtained contract level data for the holdings of a small US
+commercial bank
+• The “demonstration delivered to the FDIC involved:
+• Converting spreadsheet data on the holdings into ACTUS contracts,
+• Simulating future cashflows for these contracts for up and down yield curve shifts
+using an actus server
+• Generating simple visual reports on expected future bank profits and liquidity for
+these scenarios
+37
+
+===== [原文第 38 页] =====
+
+FDIC prototype: ACTUS technology with contract data from a working bank
+• This work was done by a team of 6 – working part time for the 8 months
+of the FDIC project
+• The ACTUS proposal successfully advanced to the third/final round of
+competition
+• This establishes:
+• => The feasibility of mapping the holdings of a bank into an ACTUS
+contract portfolio
+• => The value of having fine grained contract level data for
+forward looking risk
+38
+
+===== [原文第 39 页] =====
+
+ACTUS Solution For the FDIC Competition to Replace the Call Report
+ACTUS Input Data + Contract Type Algorithms è Output Events Process Flow
+Risk Factor Scenarios
+and Assumptions
+Counterparty Data
+Counterparty Data
+External Risk Model API Scenarios
+ACTUS Contracts
+Contract Cash Flows
+ACTUS Standard Scenario 1
+Financial Contract
+Scenario 2
+Data
+Scenario 3
+. . .
+ACTUS Standard Financial
+Scenario n
+Contract Algorithms Library
+Balance Sheet
+EXTRACT, TRANSFORM, LOAD
+Multiple Scenario
+Forward-looking
+Cash Flow Results
+Position Data from pBank
+speadsheets
+39
+
+===== [原文第 40 页] =====
+
+In a nutshell, to recap: ACTUS FDIC PoC -- from Core Systems of Record …
+40
+
+===== [原文第 41 页] =====
+
+Open source (royalty free) ACTUS as a Regulatory Data Strategy
+• Dockerized ACTUS-webapp easily modified /extended to read data from small or
+midsized banks – and create an ACTUS contract view
+• No change required on the existing systems or operating procedures of the banks
+• Add-on software for this could be made available by regulator at no/low -cost
+• Some “forward looking” cash flow analytics available to the using banks – bonus
+for the installation
+• Regulator has access to ACTUS holdings data from the banks hence reliable
+systemic analysis – regulator seeing same holdings as bank executives
+41
+
+===== [原文第 42 页] =====
+
+User exploration of ACTUS using docker container components
+• ACTUS original demo: https://demo.actusfrf.org:8080
+• Illustrates ACTUS cashflow event timeline for each contract type
+• Deployed shiny demo: https://dadfir3.shinyapps.io/DaDFiR3demo/
+• Simple profit and cashflow portfolio reports for selected interest rate scenarios
+• Docker containers for R Shiny demo, and actus-webappV1.1: https://github.com/fnparr/docker-actus
+• Same demo as above – but componentized standalone desktop demo with risk factor API
+To public server at
+https://demo.actusfrf.org:8080
+Actus-webappV1.0
+Containerized EITHER
+ACTUS demo
+Point browser at interactive
+Reactive application app actus-webapp
+actus-core
+(Shiny, R OR v1.1 server
+.jar
+FEMSdev)
+Containerized
+Mongodb
+ACTUS Demo
+scenarios
+downloadable docker containers
+42
+
+===== [原文第 43 页] =====
+
+An ACTUS cloud demo – https://dadfir3demo.rshiny.io
+43
+
+===== [原文第 44 页] =====
+
+Summary
+• A containerized open source fine grained contract standard
+makes it significantly easier to add a forward-looking cash
+flow analysis to existing financial systems
+• The breadth of contract types defined in ACTUS allows a
+complete forward- looking view across all asset types in
+complex institutions
+• Because ACTUS is an open standard, with open source,
+royalty free reference implementations and risk APIs allows
+regulators and bank executives to have “the same” risk
+analysis tools
+44
+
+===== [原文第 45 页] =====
+
+Questions?
+YOUR LOGO HERE
+45
+
+===== [原文第 46 页] =====
+
+46
+
+===== [原文第 47 页] =====
+
+Join our membership community
+of companies…
+350+ Member Firms
+Cross-industry,
+including Regulators
+25,000+
+Professionals
+Worldwide
+Americas, Europe,
+Africa, Asia, Australia
+edmcouncil.org
+47
+© 2023 EDM Council Inc.
+
+===== [原文第 48 页] =====
+
+Thank you!
+FOR MORE INFORMATION:
+Allan I. Mendelowitz
+CEO, ACTUS Financial Research Foundation
+Email: Allan.Mendelowitz@ACTUSfrf.org
+48

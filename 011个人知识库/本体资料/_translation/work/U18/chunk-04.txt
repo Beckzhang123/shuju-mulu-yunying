@@ -1,0 +1,2181 @@
+
+===== [原文第 183 页] =====
+
+10.13 Module: Dates and Times
+Table 10.80 - Dates and Times Module Metadata
+Metadata Term Value
+sm:moduleName Dates and Times
+fibo-fnd-dt
+sm:moduleAbbreviation
+1.0
+sm:moduleVersion
+This module includes ontologies describing
+sm:moduleAbstract
+date and time concepts which are of specific
+reference in financial services. These cover
+foundational date and time concepts in a form
+usable for financial subject matter ontolo-
+gies, including occurrences and conventions
+for business days and the like. The business
+day convention concepts are to be further ex-
+tended in specialized ontologies for securi-
+ties and derivatives, building on the ontolo-
+gies in this module.
+10.13.1 Ontology: FinancialDates
+This ontology provides definitions of date and schedule concepts for use in other FIBO ontologies.
+Figure 10.75 - Time Intervals
+Financial Industry Business Ontology: Foundations (FND), v1.2 175
+
+===== [原文第 184 页] =====
+
+Time intervals are defined as segments of the time axis and locations from the perspective of the time/space
+continuum. The concept of a time interval is introduced herein as a structural concept that is the parent for
+calendar periods, date periods, durations, and recurrence intervals.
+Figure 10.76 - Calendar Periods and Time Directions
+176 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 185 页] =====
+
+Figure 10.77 - Date Definitions
+Financial Industry Business Ontology: Foundations (FND), v1.2 177
+
+===== [原文第 186 页] =====
+
+Figure 10.78 - Recurrence Interval Definitions
+178 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 187 页] =====
+
+Figure 10.79 - Date Time and Date Time Stamp Definitions
+Financial Industry Business Ontology: Foundations (FND), v1.2 179
+
+===== [原文第 188 页] =====
+
+Figure 10.80 - Schedule Definitions
+180 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 189 页] =====
+
+Figure 10.81 - Date Period Definitions
+Figure 10.82 - Explicit Dates, Periods, and Durations
+Financial Industry Business Ontology: Foundations (FND), v1.2 181
+
+===== [原文第 190 页] =====
+
+Figure 10.83 - Duration Definitions
+Table 10.81 - FinancialDates Ontology Metadata
+Metadata Term Value
+sm:filename FinancialDates
+sm:fileAbbreviation fibo-fnd-dt-fd
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20174021101/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/Arrangements/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Quantities/QuantitiesAndUnits/
+Table 10.82 - Financial Dates Details
+Classes
+Name Annotations Class Expressions
+AdHocSchedule (ad Definition: a schedule that consists of (comprises) AdHocScheduleEn- Parent Class: Schedule
+182 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 191 页] =====
+
+Name Annotations Class Expressions
+hoc schedule) tries, each of which specifies a date
+Explanatory Note: Other ontologies can extend AdHocSchedule and/or Property Restriction: ∃ compris-
+AdHocScheduleEntry as needed to relate the date to something. In es.AdHocScheduleEntry (fibo-
+particular, the Occurrences ontology extends AdHocScheduleEntry to fnd-dt-fd-18)
+associate an OccurrenceKind with each entry. The intended meaning is
+that an Occurrence of the OccurrenceKind happens on the correspond-
+ing Date.
+AdHocScheduleEntry Definition: an entry, including a date, among multiple ad hoc schedule Property Restriction: = 1
+(ad hoc schedule entry) entries that jointly make up an AdHocSchedule hasDate.Date (fibo-fnd-dt-fd-
+24)
+Usage Note: Other ontologies can extend AdHocScheduleEntry as
+needed. In particular, the Occurrences ontology extends AdHocSchedu-
+leEntry to comprise an OccurrenceKind. The meaning is that an ad hoc
+schedule entry comprises a date and an event which is scheduled to
+occur on that date; in other words Occurrence of the OccurrenceKind
+should happen on the Date of the OccurrenceKind.
+Usage Note: The Date of an AdHocScheduleEntry can be an Explic-
+itDate or any kind of CalculatedDate, such as:
+* An OccurrenceBasedDate -- a Date that itself is defined by an Occur-
+rence (see the Occurrences ontology)
+* A RelativeDate - a Date relative to another Date, such as T+3
+* A SpecifiedDate - a Date that is defined by an arbitrary rule
+CalculatedDate (calcu- Definition: a date that is or will be calculated in some way Parent Class: Date
+lated date)
+Class Axiom: ¬ ExplicitDate
+Explanatory Note: The 'hasDateValue' property of a CalculatedDate is
+not set until the Date is calculated. Since the calculation may depend
+upon future events that may or may not ever happen, the 'hasDateValue'
+property may never be set.
+CalendarPeriod (cal- Definition: an enumeration that indicates whether a CalendarSpeci- Parent Class: TimeInterval
+endar period) fiedDate is figured with respect to a calendar week, a calendar month, a
+calendar quarter, or a calendar year.
+Editorial Note: The terms "’calendar xxx’" are intended to reinforce
+that these are periods on a calendar, not durations.
+For example, a calendar year always starts on a January 1 and ends on a
+December 31. The term "’calendar year’" does not mean the same thing
+as a duration (an amount of time) of 1 year, nor can a calendar year
+start on any arbitrary day of a year. For example, a calendar year never
+starts on September 1.
+Similar points apply to other kinds of calendar periods, such as "calen-
+dar week", "calendar month", and "calendar quarter".
+CalendarSpecifiedIn- Definition: a RecurrenceInterval that it is specified as the nth day of Parent Class: RecurrenceInter-
+terval (calendar speci- some CalendarPeriod (such as a calendar month), and a TimeDirection val
+fied interval) (forward from the beginning of the month, or backwards from the end).
+Property Restriction: = 1
+hasCalendarPeri-
+The nth day is an ordinal number, not a cardinal number. '1' means the
+od.CalendarPeriod (fibo-fnd-
+first day of the calendar period.
+dt-fd-14)
+Example: The 15th day of each calendar month.
+Property Restriction: = 1 has-
+Example: The last day of each quarter, specified as RelativeDay 1, and TimeDirection.TimeDirection
+TimeDirection set to FromEnd. (fibo-fnd-dt-fd-15)
+Property Restriction: = 1 has-
+OrdinalNumber.integer (fibo-
+Financial Industry Business Ontology: Foundations (FND), v1.2 183
+
+===== [原文第 192 页] =====
+
+Name Annotations Class Expressions
+fnd-dt-fd-16)
+Class Axiom: ¬ ExplicitRecur-
+renceInterval
+Date (date) Definition: a calendar day on some calendar. Property Restriction: ≤ 1
+hasDateValue.string (fibo-fnd-
+Usage Note: A Date may or may not have a value, and may be explicit
+dt-fd-01)
+or calculated. A Date that has a value is one that is either explicitly set
+as a literal when it is created, or is some form of CalculatedDate. In an
+instance of Date, the existence of the 'hasDateValue' property both indi-
+cates that the Date is known, and gives the value of the Date. A Date
+that does not have a value is one that is some form of CalculatedDate,
+in which the actual date has not (yet) been established.
+DatePeriod (date peri- Definition: a time span over one or more calendar days, defined by at Parent Class: TimeInterval
+od) least two of three properties: (1) a start date, (2) an end date, and (3) a
+Property Restriction: ≤ 1 has-
+date period (duration); if more than one of these properties is missing,
+StartDate.Date (fibo-fnd-dt-fd-
+the DatePeriod is invalid
+06)
+Usage Note: A DatePeriod is unknown if either the startDate or the
+Property Restriction: ≤ 1
+endDate has no value. If a DatePeriod is unknown, then the duration
+hasEndDate.Date (fibo-fnd-dt-
+should either be omitted or unknown (have no value).
+fd-07)
+Property Restriction: ≤ 1 has-
+Duration.Duration (fibo-fnd-
+dt-fd-08)
+DateTime (date time) Definition: a combination of a date and a time, without a time zone. Property Restriction: = 1
+hasDateTimeValue.dateTime
+Usage Note: Use DateTime for the combination of a Date and a time,
+(fibo-fnd-dt-fd-09)
+without a time zone. Use DateTimeStamp for the combination of a Date
+and a time and a time zone.
+Usage Note: 'hasDateTimeValue' is omitted if the DateTime is not (yet)
+known.
+DateTimeStamp (date Definition: a combination of a date, a time, and a time zone. Property Restriction: = 1
+time stamp, time stamp) hasDateTimeStampValue.date
+Usage Note: Use DateTimeStamp when the time stamp includes a time
+TimeStamp (fibo-fnd-dt-fd-10)
+zone field. Use DateTime for the combination of a Date and a time,
+without a time zone.
+Usage Note: 'hasDateTimeStampValue' is omitted if the
+DateTimeStamp is not (yet) established.
+Duration (duration) Definition: an interval of time of some specific length Parent Class: TimeInterval
+Usage Note: The 'hasDurationValue' property is absent if the duration is Property Restriction: ≤ 1 has-
+not (yet) known. DurationValue.string (fibo-fnd-
+dt-fd-11)
+ExplicitDate (explicit Definition: a date in which the ’hasDateValue’ property is required Parent Class: Date
+date)
+Property Restriction: = 1
+hasDateValue.string (fibo-fnd-
+dt-fd-05)
+ExplicitDatePeriod Definition: A date period where the start date, end date, and duration Parent Class: DatePeriod
+(explicit date period) are all explicit
+Property Restriction: ≤ 1
+Usage Note: As with DatePeriod, any one of {start date, end date, dura- hasEndDate.ExplicitDate
+tion} may be omitted because the missing property can be inferred (fibo-fnd-dt-fd-25)
+from the other two.
+Property Restriction: ≤ 1 has-
+StartDate.ExplicitDate (fibo-
+fnd-dt-fd-27)
+184 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 193 页] =====
+
+Name Annotations Class Expressions
+Property Restriction: ≤ 1 has-
+Duration.ExplicitDuration
+(fibo-fnd-dt-fd-26)
+ExplicitDuration (ex- Definition: a duration for which the 'hasDurationValue' property must Parent Class: Duration
+plicit duration) be set
+Property Restriction: = 1 has-
+Explanatory Note: This class is used when a duration is guaranteed to DurationValue.string (fibo-fnd-
+be known when it is created. dt-fd-12)
+ExplicitRecurren- Definition: a recurrence interval defined via an explicit duration Parent Class: RecurrenceInter-
+ceInterval (explicit val
+recurrence interval)
+Property Restriction: = 1 has-
+DurationValue.string (fibo-fnd-
+dt-fd-13)
+RecurrenceInterval Definition: a time interval that is consistent between elements of a Parent Class: TimeInterval
+(recurrence interval, regular schedule
+frequency)
+RegularSchedule (reg- Definition: a schedule whose time intervals recur regularly Parent Class: Schedule
+ular schedule)
+Editorial Note: The BusinessDates ontology extends 'RegularSchedule' Property Restriction: ≤ 1
+with an optional BusinessDayAdjustment that specifies what should hasInitialStub.ScheduleStub
+happen if a scheduled date falls on a weekend or a holiday. (fibo-fnd-dt-fd-19)
+Explanatory Note: A RegularSchedule is a Schedule defined as a set of Property Restriction: ≤ 1 hasFi-
+Dates that start on a recurrence start date and repeat after each recur- nalStub.ScheduleStub (fibo-
+rence interval. The size of this set is defined by a count. fnd-dt-fd-20)
+Property Restriction: = 1
+The ’initial ScheduleStub’ associated with a RegularSchedule identifies
+hasRecurrenceInter-
+any special treatment applied before the recurrence start date. Similar-
+val.RecurrenceInterval (fibo-
+ly, a ’final ScheduleStub’ identifies any special handling at the end of
+fnd-dt-fd-21)
+the recurrences. For example, a mortgage loan that is due each calen-
+dar month may have an initial payment due before the first calendar Property Restriction: = 1
+month, or a final payment due after the last monthly payment. hasRecurrenceStartDate.Date
+(fibo-fnd-dt-fd-22)
+Example: A corporate bond pays interest for 10 years starting on the
+first day of 2015. Interest payments are due 15 days after the expira-
+tion of each 6 month period: on July 15 and January 16.
+Property Restriction:
+The payment schedule is a RegularSchedule, with these properties:
+= 1 hasCount.positiveInteger
+*comprises: identifies the interest payment details
+(fibo-fnd-dt-fd-23)
+*overall DatePeriod starting date is '2015-01-01', ending date is '2025-
+01-15', and duration is 'P10Y15D'
+*hasCount is 20 (2 payments per year for 10 years)
+*hasRecurrenceInterval is 'P6M'
+*hasRecurrenceStartDate is '2015-01-15'
+Example: A 30 year mortgage is payable monthly on the 10th of the
+month, starting July 2015. The mortgage is issued on June 15, 2015 so
+the first payment is for the period June 15-June 30, and the last pay-
+ment is for June 1-14 2045.
+The payment schedule is a RegularSchedule with these properties:
+*comprises: regular payment OccurrenceKind (with payment details)
+(see the 'comprises' property of the Occurrences ontology)
+*hasInitialStub: June 15-30, 2015 for initial payment
+*hasFinalStub: June 1-14, 2045 for final payment
+Financial Industry Business Ontology: Foundations (FND), v1.2 185
+
+===== [原文第 194 页] =====
+
+Name Annotations Class Expressions
+*hasCount: 358
+*hasOverallPeriod starting Date: June 15, 2015 with a duration of 30
+years
+*hasRecurrenceInterval: specifies 10th day of each calendar month
+*hasRecurrenceStartDate: July 1, 2015
+Explanatory Note: A RegularSchedule is a Schedule defined as a set of
+Dates that start on a recurrence start date and repeat after each recur-
+rence interval. The size of this set is defined by a count.
+The 'initial ScheduleStub' associated with a RegularSchedule identifies
+any special treatment applied before the recurrence start date. Similar-
+ly, a 'final ScheduleStub' identifies any special handling at the end of
+the recurrences. For example, a mortgage loan that is due each calen-
+dar month may have an initial payment due before the first calendar
+month, or a final payment due after the last monthly payment.
+Usage Note: Other ontologies can extend RegularSchedule as needed.
+In particular, the Occurrences ontology extends RegularSchedule to
+'comprise' an 'OccurrenceKind'. The intended meaning is that a regular
+schedule comprises a number of scheduled dates and an event which is
+scheduled to occur on each of those dates, in other words an Occur-
+rence of the OccurrenceKind should happen on each Date defined by
+the RegularSchedule.
+Usage Note: The recurrence start date can be an ExplicitDate or any
+kind of CalculatedDate. Hence, the starting date could be relative to
+another Date (e.g. T+3) or triggered by the Occurrence of an Occur-
+renceKind, etc.
+The recurrence start date can also be relative to the starting Date of the
+overall DatePeriod of the Schedule.
+RelativeDate (relative Definition: a calculated date that is some duration before or after anoth- Parent Class: CalculatedDate
+date) er date
+Property Restriction: = 1
+Explanatory Note: When the 'hasRelativeDuration' property is negative, hasRelativeDuration.string
+the RelativeDate is before the 'isRelativeTo' Date; otherwise the Rela- (fibo-fnd-dt-fd-02)
+tiveDate is after the 'isRelativeTo' Date.
+Property Restriction: = 1 isRela-
+Example: A settlement date, defined as T+3: three days after the trade tiveTo.Date (fibo-fnd-dt-fd-03)
+date. The 'hasRelativeDuration' property is set to '3D'.
+Class Axiom: ¬ SpecifiedDate
+Schedule (schedule) Definition: a collection of events or things that will be done and the Parent Class: Collection
+dates and/or times when they will be done
+Property Restriction: = 1 has-
+Explanatory Note: The overall period covers the entire DatePeriod of OverallPeriod.DatePeriod
+the Schedule, from the earliest Date to the final Date of the Schedule. (fibo-fnd-dt-fd-17)
+Schedules may be ad hoc, essentially a list of dates and events without
+any consistency in the durations between events, regular, in which case
+there is a consistently recurring interval between events, or a combina-
+tion of the two.
+Adapted From: http://www.merriam-webster.com/dictionary/schedule
+ScheduleStub (sched- Definition: a date period before the start of the recurring part of a Parent Class: Collection
+ule stub) schedule or after the end of the recurring part, which may be associated
+Property Restriction: = 1
+with a specific occurrence kind
+hasDatePeriod.DatePeriod
+Example: A 30 year mortgage calls for monthly payments on the first (fibo-fnd-dt-fd-28)
+day of each month, according to a RegularSchedule. If the mortgage
+does not start on the first day of a calendar month, then an initial
+ScheduleStub specifies the payment due for the DatePeriod up to the
+186 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 195 页] =====
+
+Name Annotations Class Expressions
+first day of the next calendar month. Similarly, a final ScheduleStub
+specifies the last payment due for the DatePeriod after the end of the
+last full calendar month.
+Editorial Note: The Occurrences ontology extends ScheduleStub to
+'comprise' an OccurrenceKind. The meaning is that a schedule stub
+comprises a date period and an event which is scheduled to occur dur-
+ing that date period; in other words that an Occurrence of the Occur-
+renceKind should happen during the DatePeriod of the ScheduleStub.
+SpecifiedDate (speci- Definition: a calculated date that is defined by a rule, which is captured Parent Class: CalculatedDate
+fied date) as a string by the ’hasDateSpecification’ property.
+Property Restriction: = 1
+hasDateSpecification.string
+(fibo-fnd-dt-fd-04)
+TimeDirection (time Definition: calendar specified date is figured from the start or the end
+direction) of a calendar period
+TimeInterval (time Definition: a segment of the time axis, a location in time Parent Class: Location
+interval)
+Explanatory Note: Every time interval has a beginning, an end, and a
+duration, even if not known. Every time interval is 'finite', a bounded
+segment of the time axis. The beginning or end of a time interval may
+be defined by reference to events that occur for a time interval that is
+not known.
+Explanatory Note: Time intervals may be indefinite, meaning that their
+beginning is primordiality or their end is perpetuity, or both (eternity).
+This vocabulary assumes that indefinite time intervals exist and have
+some duration, but their duration is unknown.
+Example: the lifetime of Henry V
+Example: the day whose Gregorian calendar date is September 11,
+2001
+Adapted From: http://www.omg.org/spec/DTV/
+Properties
+Name Annotations Property Axioms
+hasCalendarPeriod Definition: a calendar period used in computing a CalendarSpecified- Parent Property: has
+(has calendar period) Date, such as a calendar week, calendar month, calendar quarter, or
+Range: CalendarPeriod
+calendar year
+hasCount (has count) Definition: indicates the number of things in a collection, such as the Parent Property: hasNumer-
+number of entries in a RegularSchedule icValue
+Range: xsd:positiveInteger
+hasDate (has date) Definition: identifies a specific date Parent Property: has
+Range: Date
+hasDatePeriod (has Definition: identifies a specific period of time, including a start date, Parent Property: has
+date period) end date and or duration
+Range: DatePeriod
+hasDateSpecification Definition: A rule that specifies how a SpecifiedDate is computed. Domain: SpecifiedDate
+(has date specification)
+Editorial Note: The rule is modeled as a simple String because OWL2 Range: xsd:string
+provides no way to model the semantics of such a rule.
+hasDateTime (has date Definition: identifies a specific date and time of day, excluding the time Parent Property: has
+Financial Industry Business Ontology: Foundations (FND), v1.2 187
+
+===== [原文第 196 页] =====
+
+Name Annotations Property Axioms
+time) zone Range: DateTime
+hasDateTimeStamp Definition: identifies a specific date and time of day, including the time Parent Property: has
+(has date time stamp) zone
+Range: DateTimeStamp
+hasDateTimeStampVal Definition: specifies an actual literal (explicit) date and time, including Range: xsd:dateTimeStamp
+ue (has date time stamp the time zone
+value)
+hasDateTimeValue Definition: specifies an actual literal (explicit) date and time Range: xsd:dateTime
+(has date time value)
+hasDateValue (has date Definition: specifies an actual literal (explicit) date captured in the Range: xsd:string
+value) format specified for xsd:date (i.e., ISO 8601 format), WITHOUT the
+time or timezone information; the semantics are identical to those of
+xsd:date
+Example: 2002-10-10 means October 10, 2002
+Usage Note: For consistency with FPML (reference FPML Coding
+Schemes 30 June 2014, Version 1.56, section 2.1.1), the year MUST be
+specified as 4 digits, and the month and day MUST be specified as 2
+digits with a leading zero if needed. Times and timezones should NOT
+be specified.
+hasDuration (has dura- Definition: the duration of a date period or similar concept, such as the Parent Property: has
+tion) tenor of a contract
+Range: Duration
+Usage Note: This duration may be omitted or unknown if either the
+Type: Functional
+start or end Date of the DatePeriod is a CalculatedDate or an Explic-
+itDate.
+hasDurationValue (has Definition: specifies a literal (explicit) duration (amount of time) cap- Domain: Duration
+duration value) tured in the format specified for xsd:duration (i.e., ISO 8601 format);
+Range: xsd:string
+the semantics are identical to those of xsd:duration
+Usage Note: Negative durations are used to indicate relative dates that
+are before (rather than after) some other Date.
+Example: PT5M means 5 minutes
+Example: -P3D means negative 3 days duration. This is used with Off-
+setDates to specify 3 days before (prior) to some other Date.
+Example: PT6S means 6 seconds
+Example: PT4H means 4 hours
+Example: P2M means 2 months
+Example: P3D means 3 days
+Example: P1Y2M3DT4H5M6S means 1 year, 2 months, 3 days, 4
+hours, 5 minutes, 6 seconds
+Example: P1Y means 1 year
+hasEndDate (has end Definition: the ending date of some Schedule or DatePeriod Parent Property: hasDate
+date)
+Type: Functional
+hasExplicitDate (has Parent Property: hasDate
+explicit date)
+Range: ExplicitDate
+Type: Functional
+hasFinalStub (has final Definition: identifies any special period at the end of a regular schedule Parent Property: hasStub
+stub)
+188 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 197 页] =====
+
+Name Annotations Property Axioms
+hasInitialStub (has Definition: identifies any special period at the start of a regular sched- Parent Property: hasStub
+initial stub) ule
+hasOrdinalNumber Definition: An ordinal number meaning 1st, 2nd, 3rd, etc. Range: xsd:integer
+(has ordinal number)
+Explanatory Note: Negative ordinal numbers mean 1st before, 2nd
+before, etc.
+hasOverallPeriod (has Definition: includes all the Dates of a Schedule, including any Schedul- Parent Property: hasDatePeriod
+overall period) eStubs
+Domain: Schedule
+hasRecurrenceInterval Parent Property: has
+(has recurrence interval)
+Range: RecurrenceInterval
+hasRecurren- Definition: the starting Date of the first recurrence of a RegularSched- Parent Property: hasStartDate
+ceStartDate (has recur- ule
+rence start date)
+hasRelativeDuration Definition: a duration between two explicit dates, specified in the form Parent Property: hasDuration-
+(has relative duration) described for the hasDurationValue property Value
+Explanatory Note: A relative duration may be negative. Range: xsd:string
+hasSchedule (has Definition: indicates a schedule for something Parent Property: has
+schedule)
+Range: Schedule
+hasStartDate (has start Definition: the starting date of something Parent Property: hasDate
+date)
+Type: Functional
+hasStub (has stub) Parent Property: has
+Domain:RegularSchedule
+Range: ScheduleStub
+hasTimeDirection (has Definition: A TimeDirection indicates whether a CalendarSpecified- Parent Property: has
+time direction) Date is figured from the beginning or end of a calendar period.
+Range: TimeDirection
+isRelativeTo (is relative Definition: indicates a RelativeDate or RelativeDatePeriod is defined Range: Date
+to) relative to this Date
+Individuals
+Name Annotations Axioms
+CalendarMonth (cal- Definition: time interval resulting from the division of a calendar year Type: CalendarPeriod
+endar month) in 12 time intervals, each with a specific name and containing a specific
+number of calendar days
+Normative Reference: ISO 8601, clause 2.2.11
+CalendarQuarter (cal- Definition: time interval of 3 months, starting on January 1, April 1, Type: CalendarPeriod
+endar quarter) July 1, or October 1
+CalendarWeek (calen- Definition: time interval of seven calendar days starting on a Monday Type: CalendarPeriod
+dar week)
+Normative Reference: ISO 8601, clause 2.2.8
+CalendarYear (calen- Definition: cyclic time interval in a calendar which is required for one Type: CalendarPeriod
+dar year) revolution of the Earth around the Sun and approximated to an integral
+number of calendar days; a year in the Gregorian calendar
+Normative Reference: ISO 8601, clause 2.2.13
+Financial Industry Business Ontology: Foundations (FND), v1.2 189
+
+===== [原文第 198 页] =====
+
+Name Annotations Axioms
+Friday (Friday) Definition: time interval that has duration 1 day and that meets a Satur- Type: TimeInterval
+day
+FromEnd (from end) Definition: The CalendarSpecifiedDate is the nth date from the end of a Type: TimeDirection
+calendar period.
+Example: Two days before the end of a calendar month.
+FromStart (from start) Definition: The CalendarSpecifiedDate is the nth day from the begin- Type: TimeDirection
+ning of a calendar period.
+Monday (Monday) Definition: time interval that has duration 1 day and that meets a Tues- Type: TimeInterval
+day
+Saturday (Saturday) Definition: time interval that has duration 1 day and that meets a Sun- Type: TimeInterval
+day
+Explanatory Note: One Saturday is the time interval that has duration 1
+day and that starts Gregorian year 2000. This requirement anchors the
+repeating sequence of days of week to specific Gregorian days. It re-
+quires that January 1, 2000 is a Saturday. It follows that January 2,
+2000 must be the Sunday that it meets, and so on.
+Sunday (Sunday) Definition: time interval that has duration 1 day and that meets a Mon- Type: TimeInterval
+day
+Thursday (Thursday) Definition: time interval that has duration 1 day and that meets a Friday Type: TimeInterval
+Tuesday (Tuesday) Definition: time interval that has duration 1 day and that meets a Type: TimeInterval
+Wednesday
+Wednesday (Wednes- Definition: time interval that has duration 1 day and that meets a Type: TimeInterval
+day) Thursday
+10.13.2 Ontology: Occurrences
+This ontology extends definitions of date and schedule concepts from the FinancialDates ontology with concepts
+defining occurrences (i.e., event-related concepts) for use in other FIBO ontologies.
+190 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 199 页] =====
+
+Figure 10.84 - Occurrence and Occurrence Kind Definition
+Figure 10.85 - Extensions to FinancialDates
+Financial Industry Business Ontology: Foundations (FND), v1.2 191
+
+===== [原文第 200 页] =====
+
+Figure 10.86 - Occurrence Based Date Definition
+Table 10.83 - Occurrences Ontology Metadata
+Metadata Term Value
+sm:filename Occurrences
+sm:fileAbbreviation fibo-fnd-dt-oc
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/Occurrences/
+http://www.omg.org/spec/EDMC-
+owl:versionIRI
+FIBO/FND/20141101/DatesAndTimes/Occurrences/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+192 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 201 页] =====
+
+Table 10.84 - Occurrences Details
+Classes
+Name Annotations Class Expressions
+Occurrence (occur- Definition: An Occurrence is a happening of an OccurrenceKind. Each Property Restriction: = 1 isLo-
+rence) Occurrence has a DateTimeStamp, which identifies when the Occur- catedAt.Location
+rence happened, and a Location (possibly virtual), that identifies where (fibo-fnd-dt-oc-04)
+the Occurrence happened.
+Property Restriction: = 1 exem-
+Editorial Note: In order for other ontologies to accept FinancialDates plifies.OccurrenceKind
+without committing to the particular notions of 'Occurrence' and (fibo-fnd-dt-oc-05)
+'OccurrenceKind' that is modeled here, all aspects of Occurrences are
+captured in this ontology.
+OccurrenceBasedDate Definition: An OccurrenceBaseDate is a CalculatedDate that is defined Parent Class: CalculatedDate
+(occurrence based date) with respect to the Occurrence of some OccurrenceKind. The 'hasDat-
+eValue' property of an OccurrenceBasedDate is not set until the Occur- Property Restriction: = 1 isTrig-
+rence happens. The 'triggeredBy' property relates an Occurrence- geredBy.OccurrenceKind
+BasedDate to the OccurrenceKind that gives the meaning of the Occur- (fibo-fnd-dt-oc-07)
+renceBasedDate.
+Class Axiom: ¬ RelativeDate
+Class Axiom: ¬ SpecificedDate
+OccurrenceKind (oc- Definition: An OccurrenceKind is a type of event, which has a descrip- Property Restriction: = 1 hasDe-
+currence kind) tion. An OccurrenceKind may or may not ever happen, and thus does scription.string
+not have a Date. An OccurrenceKind happens as an Occurrence, which (fibo-fnd-dt-oc-06)
+does have a Date.
+Editorial Note: In order for other ontologies to accept FinancialDates
+without committing to the particular notions of 'Occurrence' and
+'OccurrenceKind' that is modeled here, all aspects of Occurrences are
+captured in this ontolog
+AdHocScheduleEntry Definition: Proxy for AdHocScheduleEntry Property Restriction: = 1 com-
+(ad hoc schedule entry) prises.OccurrenceKind
+(fibo-fnd-dt-oc-01)
+RegularSchedule (reg- Definition: Proxy for RegularSchedule Property Restriction: = 1 com-
+ular schedule) prises.OccurrenceKind
+(fibo-fnd-dt-oc-02)
+ScheduleStub (sched- Definition: Proxy for ScheduleStub Property Restriction: = 1 com-
+ule stub) prises.OccurrenceKind
+(fibo-fnd-dt-oc-03)
+Properties
+Name Annotations Property Axioms
+hasDescription (has Definition: a textual description of something Range: string
+description)
+isTriggeredBy (is trig- Definition: An OccurrenceBasedDate is triggered by an Occurrence Domain: OccurrenceBasedDate
+gered by) that exemplifies the OccurrenceKind.
+Range: OccurrenceKind
+hasOccurrence (has Definition: identifies occurrences of a given occurrence kind Parent Property: has
+occurrence)
+Domain: OccurrenceKind
+Range: Occurrence
+isExemplifiedBy (is Definition: identifies examples of a given concept Domain: OccurrenceKind
+exemplified by)
+Range: Occurrence
+Inverse: exemplifies
+Financial Industry Business Ontology: Foundations (FND), v1.2 193
+
+===== [原文第 202 页] =====
+
+Name Annotations Property Axioms
+exemplifies (exempli- Definition: illustrates by example Domain: Occurrence
+fies)
+Range: OccurrenceKind
+Inverse: hasOccurrence
+10.13.3 Ontology: BusinessDates
+This ontology extends definitions of date and schedule concepts from the FinancialDates ontology with concepts
+defining dates that may be adjusted when they fall on weekends or holidays as defined in a given business cen-
+ter, for use in other FIBO ontologies.
+Figure 10.87 - Business Conventions
+A number of conventions are used for adjusting dates in schedules, such as payment schedules for
+mortgages and holiday schedules for employees among others. Figure 10.87 provides an overview of these
+concepts as represented in the Business Dates ontology.
+194 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 203 页] =====
+
+Figure 10.88 - Recurrence Intervals
+Figure 10.88 depicts a number of business recurrence intervals that are frequently used in defining business
+schedules, including recurring days of the month, the day of the week, and the end of the month.
+Figure 10.89 - Business Day Conventions
+Specific conventions and related rules are often required in order to state exactly what should happen when
+a payment date, settlement date, or other date that is relative to some calendar and start date occurs on a
+holiday or other non-business day such as on a weekend, as shown in Figure 10.89.
+Financial Industry Business Ontology: Foundations (FND), v1.2 195
+
+===== [原文第 204 页] =====
+
+Figure 10.90 - Calculated Dates
+The concept of a calculated date, which is defined in the Financial Dates ontology, is extended in Business
+Dates to incorporate an axiom that states that a calculated date has at most one business day adjustment.
+Table 10-85. BusinessDates Ontology Metadata
+Metadata Term Value
+sm:filename BusinessDates
+sm:fileAbbreviation fibo-fnd-dt-bd
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/BusinessDates/
+http://www.omg.org/spec/EDMC-
+owl:versionIRI
+FIBO/FND/20174021101/DatesAndTimes/BusinessDates/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+Table 10-86. Business Dates Details
+Classes
+Name Annotations Class Expressions
+BusinessDayAdjust- Definition: a business day convention that specifies what happens when Parent Class: Convention
+ment (business day a date falls on a day that is a weekend or a holiday in some business
+Property Restriction: = 1 has-
+adjustment) center
+BusinessDayConven-
+196 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 205 页] =====
+
+Name Annotations Class Expressions
+tion.BusinessDayConvention
+(fibo-fnd-dt-bd-01)
+Property Restriction: = 1 has-
+Busi-
+nessCenter.BusinessCenter
+(fibo-fnd-dt-bd-03)
+BusinessDayConven- Definition: an enumeration of the possible ways to handle a Date that Parent Class: Convention
+tion (business day con- falls on a weekend or holiday
+vention)
+BusinessRecurren- Definition: a recurrence interval that is specified using a business recur- Parent Class: RecurrenceInter-
+ceInterval (business rence interval convention val
+recurrence interval)
+Property Restriction: = 1 has-
+BusinessRecurrenceInterval-
+Conven-
+tion.BusinessRecurrenceInterv
+alConvention (fibo-fnd-dt-bd-
+04)
+BusinessRecurren- Definition: a convention for modeling recurring days, such as the end Parent Class: Convention
+ceIntervalConvention of the month, a particular day of the month, a day of the week, or more
+(business recurrence specifically, a t-bill auction date
+interval convention)
+CalculatedDate Proxy for CalculatedDate (from Financial Dates) Property Restriction: ≤ 1 has-
+BusinessDayAdjust-
+ment.BusinessDayAdjustment
+(fibo-fnd-dt-bd-05)
+Convention (conven- Definition: a widely accepted or established way of doing 'something'
+tion) within some community of practice
+Adapted From: Barron's Dictionary of Business and Economics Terms,
+Fifth Edition, 2012
+Adapted From: https://en.oxforddictionaries.com/definition/convention
+DayOfMonth (day of Definition: a business recurrence interval that indicates a specific, re- Parent Class: BusinessRecur-
+the month) curring day of the month renceInterval
+Scope Note: This class is only used or meaningful when a regular peri- Property Restriction: = 1 has-
+od in a schedule is monthly, i.e., period is 1 month. Ordinal-
+Number.nonNegativeInteger
+(fibo-fnd-dt-bd-06)
+DayOfWeek (day of the Definition: a business recurrence interval that indicates a specific, re- Parent Class: BusinessRecur-
+week) curring day of the week renceInterval
+Scope Note: This class is only used or meaningful when a regular peri- Class Expression: ≡ oneOf
+od in a schedule is weekly, i.e., period is 1 week. {Monday, Tuesday, Wednesday,
+Thursday, Friday, Saturday,
+Sunday}
+EndOfMonth (end of Definition: a business recurrence interval that indicates the last day of a Parent Class: BusinessRecur-
+the month) calendar month, regardless of the length of that month renceInterval
+RegularSchedule Proxy for RegularSchedule (from Financial Dates) Property Restriction: ≤ 1 has-
+BusinessDayAdjust-
+ment.BusinessDayAdjustment
+(fibo-fnd-dt-bd-02)
+Financial Industry Business Ontology: Foundations (FND), v1.2 197
+
+===== [原文第 206 页] =====
+
+Properties
+Name Annotations Property Axioms
+hasBusinessCenter Definition: identifies a location where business is conducted, and hence Parent Property: has
+(has business center) the business calendar used to adjust dates
+Domain: BusinessDayAdjust-
+ment
+Range: BusinessCenter
+hasBusinessDa- Definition: identifies a convention for adjustment of the business day Parent Property: has
+yAdjustment (has busi- for handling weekends and holidays
+Range: BusinessDayAdjustment
+ness day adjustment)
+hasBusinessDayCon- Definition: identifies a convention regarding how a date should be han- Parent Property: has
+vention (has business dled when it falls on a day that is not a business day
+Domain: BusinessDayAdjust-
+day convention)
+ment
+Range: BusinessDayConvention
+hasBusinessRecurren- Definition: identifies a convention regarding how certain recurring Parent Property: has
+ceIntervalConvention dates should be handled with respect to a given schedule, such as the
+Domain: BusinessRecurren-
+(has business recurrence end of the month
+ceInterval
+interval convention)
+Range: BusinessRecurren-
+ceIntervalConvention
+holdsDuring (holds Definition: a relationship that states that some condition or state holds Parent Property: hasDatePeriod
+during) during a specified date period
+Individuals
+Name Annotations Axioms
+BusinessDayFollowing Definition: BusinessDayFollowing is a BusinessDayConvention that Type: BusinessDayConvention
+(business day following) means a non-business date will be adjusted to the first following day
+that is a business day.
+Normative Reference: FPML 5.1 ‘BusinessDayConventionEnum’
+BusinessDayModified- Definition: BusinessDayModifiedFollowing is a BusinessDayConven- Type: BusinessDayConvention
+Following (business day ion that means a non-business date will be adjusted to the first follow-
+modified following) ing day that is a business day unless that day falls in the next calendar
+month, in which case that date will be the first preceding day that is a
+calendar date.
+Normative Reference: FPML 5.1 ‘BusinessDayConventionEnum’
+BusinessDayModi- Definition: BusinessDayModifiedPreceding is a BusinessDayConven- Type: BusinessDayConvention
+fiedPreceding (business tion that means that a non-business date will be adjusted to the first
+day modified preceding) preceding day that is a business day unless that day falls in the previous
+month, in which case that date will be the first following day that is a
+business day.
+Normative Reference: FPML 5.1 ‘BusinessDayConventionEnum’
+BusinessDayNearest Definition: BusinessDayNearest is a BusinessDayConvention that Type: BusinessDayConvention
+(business day nearest) means that a non-business date will be adjusted to the nearest day that
+is a business day -- i.e. if the non-business day falls on any day other
+than a Sunday or a Monday, it will be the first preceding day that is a
+business day, and will be the first following business day if it falls on a
+Sunday or a Monday.
+Normative Reference: FPML 5.1 ‘BusinessDayConventionEnum’
+198 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 207 页] =====
+
+Name Annotations Axioms
+BusinessDayNone Definition: BusinessDayNone is a BusinessDayConvention that means Type: BusinessDayConvention
+(business day none) that a date will not be adjusted if it falls on a day that is not a business
+day.
+Normative Reference: FPML 5.1 ‘BusinessDayConventionEnum’
+BusinessDayPreceding Type: BusinessDayConvention
+(business day preced-
+ing)
+BusinessRecurren- Definition: The last day of a calendar month irrespective of the length Type: BusinessRecurren-
+ceInter- of the calendar month. ceIntervalConvention
+valEndOfMonth (busi-
+Normative Reference: FIX 5.0SP2 ‘LegDateRollConvention/EOM’
+ness recurrence interval
+end-of-month) Normative Reference: FPML 5.1 ‘RollConventionEnum/EOM’
+Financial Industry Business Ontology: Foundations (FND), v1.2 199
+
+===== [原文第 208 页] =====
+
+10.14 Module: Quantities
+Metadata defining the primary metadata elements for the Quantities module are given in Table 10.87, below.
+Table 10.87 - Quantities Module Metadata
+Metadata Term Value
+sm:moduleName Quantities
+sm:moduleAbbreviation FIBO-FND-QT
+sm:moduleVersion 1.0
+sm:moduleAbstract This module contains ontologies that define concepts related to
+quantities, units, dimensions, and quantity values.
+10.14.1 Ontology: QuantitiesAndUnits
+This ontology provides an initial set of concepts supporting the representation of quantities, units, systems of
+quantities, and systems of units for use in FIBO. It is compatible with and can be mapped directly to the OMG
+Date Time Vocabulary (DTV) Quantities Ontology, but has been integrated into FND to provide local coverage
+of quantities and measurements and eliminate the SBVR mark-up.
+Metadata defining the primary metadata elements for the QuantitiesAndUnits ontology are given in Table 10-88,
+below.
+Table 10.88 - QuantitiesAndUnits Ontology Metadata
+Metadata Term Value
+sm:filename QuantitiesAndUnits.rdf
+sm:fileAbbreviation fibo-fnd-qt-qtu
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/Quantities/QuantitiesAndUnits/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/Quantities/QuantitiesAndUnits/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/Arrangements/
+Figure 10.91 provides an overview of the concepts defined in the QuantitiesAndUnits ontology. Subsequent
+diagrams provide more detailed views on several of the concepts, with a focus on the logical restrictions that
+further define them.
+200 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 209 页] =====
+
+Figure 10.91 - QuantitiesAndUnits Ontology Overview
+Figure 10.92 defines quantities in more detail, including the properties and restrictions relevant to the Quantity,
+MeasurementUnit, BaseUnit, and DerivedUnit classes.
+Figure 10.92 - Definitions for Quantities and Measurement Units
+Figure 10.93 defines quantity kinds in more detail, including the properties and restrictions relevant to the
+QuantityKind, BaseQuantity, and DerivedQuantity classes.
+Financial Industry Business Ontology: Foundations (FND), v1.2 201
+
+===== [原文第 210 页] =====
+
+Figure 10.93 - Definitions for Quantity Kinds
+Figure 10.94 provides the set of definitions relevant to SystemsOfQuantities and SystemsOfUnits.
+Figure 10.94 - Definitions for SystemsOfQuantities and SystemsOfUnits
+Finally, Figure 10.95 provides the set of definitions characterizing quantity values.
+Figure 10.95 - Definitions for Quantity Values
+Detailed content of the QuantitiesAndUnits ontology is provided in Table 10.89, below.
+202 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 211 页] =====
+
+Table 10.89 - Quantities and Units Details
+Classes
+Name Annotations Class Expressions
+BaseQuantity (base Definition: a quantity kind in a conventionally chosen subset of a given Parent Class: QuantityKind
+quantity) system of quantities, where no subset quantity can be expressed in
+terms of the others Property Restriction: = 1
+hasDefini-
+Example: The International System of Quantities (ISQ) comprises these tion.SystemOfQuantities
+base quantities (with their SI base measurement units): length (meter), (fibo-fnd-qt-qtu-06)
+mass (kilogram), duration (second), electric current (ampere), thermo-
+dynamic temperature (kelvin), amount of substance (mole), and lumi-
+nous intensity (candela). These base quantities are not mutually com-
+parable. All quantities of any one of these kinds are, however, mutually
+comparable.
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+Base Unit (base unit) Definition: a measurement unit that is defined by a system of units to Parent Class: MeasurementUnit
+be the reference measurement unit for a base quantity
+Property Restriction: = 1
+Explanatory note: Quantity units that are not base units are derived
+hasDefinition.SystemOfUnits
+units.
+(fibo-fnd-qt-qtu-04)
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+DerivedQuantity (de- Definition: a quantity kind, in a system of quantities, that is not a base Parent Class: QuantityKind
+rived quantity) quantity of the system but may be defined in terms of base quantities of
+the system Property Restriction: = 1
+isDerivedFrom.BaseQuantity
+Example: velocity (length/time), mass density (mass/length3) (fibo-fnd-qt-qtu-07)
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+DerivedUnit (derived Definition: a measurement unit for a derived quantity Parent Class: MeasurementUnit
+unit)
+Explanatory note: Every derived unit is defined in terms of base units. Property Restriction: = 1
+isDerivedFrom.BaseUnit
+Example: 1 minute = 60 seconds (fibo-fnd-qt-qtu-05)
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+MeasurementUnit Definition: a quantity, defined and adopted by convention, with which Parent Class: Quantity
+(measurement unit) any other quantity of the same kind can be compared to express the
+ratio of the two quantities as a number Property Restriction: ≥ 1 ap-
+pliesTo.QuantityKind
+Example: week, day, hour, minute, second, kilogram, joule, meter (fibo-fnd-qt-qtu-03)
+Definition origin: http://www.omg.org/spec/DTV/1.1/ Property Restriction: ≥ 1
+hasDefinition.SystemOfUnits
+(fibo-fnd-qt-qtu-02)
+ParticularQuantity Definition: a property that is of an individual thing and is quantifiable Parent Class: Measure
+(particular quantity) as an instance of some quantity kind
+Explanatory note: A particular quantity is given by a definite descrip-
+tion, which identifies the individual thing and the property. Particular
+quantities are properties of particular things and are generally expressed
+by a term for the property and a quantity value.
+Example: The weight of a given person, the mass of the Earth, the
+speed of light, and the distance between and are said to be ‘particular
+quantities.’
+Financial Industry Business Ontology: Foundations (FND), v1.2 203
+
+===== [原文第 212 页] =====
+
+Name Annotations Class Expressions
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+Quantity (quantity) Definition: a property of a phenomenon, body, or substance, to which a Parent Class: Measure
+number can be assigned with respect to a reference
+Property Restriction: ∃
+Explanatory note: A quantity as defined here is said to be a ‘scalar’ as hasQuanti-
+distinct from a ‘vector’. However, a vector or a tensor whose compo- tyKind.QuantityKind
+nents are quantities is also considered to be a quantity. (fibo-fnd-qt-qtu-01)
+Example: second, kilogram, joule, meter. These are quantities in a gen-
+eral sense, which is what is meant here by quantity.
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+QuantityKind (quantity Definition: a categorization type for “quantity” that characterizes quan- Parent Class: Classifier
+kind) tities as being mutually comparable
+Explanatory note: Every instance of “quantity kind” is also a speciali-
+zation of “quantity”. So the concept “duration” is an instance of “quan-
+tity kind” and it is a specialization of “quantity”, i.e., it is a classifier of
+actual quantities. But a given duration (i.e., the duration of something)
+is an instance of “duration” and thus a “particular quantity” not an in-
+stance of “quantity kind”. For example, a “year” is not an instance of
+quantity kind; it is an instance of quantity, but not a category of quanti-
+ty.
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+QuantityValue (quanti- Definition: number and measurement unit together giving magnitude of Parent Class: Measure
+ty value) a quantity
+Property Restriction: = 1 has-
+Explanatory note: The quantity expressed by a quantity value is the Measuremen-
+quantity whose ratio to the measurement unit is the number. tUnit.MeasurementUnit
+(fibo-fnd-qt-qtu-15)
+Example: 2 days, 3.5 hours, 150 lb, 45.5 miles
+Property Restriction: = 1
+Definition origin: http://www.omg.org/spec/DTV/1.1/ hasNumericValue.decimal
+(fibo-fnd-qt-qtu-14)
+Rate (rate) Parent Class: Quantity
+Definition: a quantity measured with respect to some other quantity
+Adapted from: http://www.thefreedictionary.com/rate
+Adapted from: http://www.icoachmath.com/math_dictionary/rate.html
+SystemOfQuantities Definition: set of quantities together with a set of non-contradictory Parent Class: Classifica-
+(system of quantities) equations relating those quantities tionScheme
+Definition origin: http://www.omg.org/spec/DTV/1.1/ Property Restriction: ∀ de-
+fines.BaseQuantity
+(fibo-fnd-qt-qtu-09)
+Property Restriction: ∀ in-
+volves.DerivedQuantity
+(fibo-fnd-qt-qtu-08)
+SystemOfUnits (system Definition: a set of measurement units associated with a system of Parent Class: Classifica-
+of units) quantities, together with a set of rules that assign one measurement unit tionScheme
+to be the base unit for each base quantity in the system of quantities and
+a set of rules for the derivation of other units from the base units Property Restriction: = 1 ap-
+pliesTo.SystemOfQuantities
+Example: The International System of Units (SI) is a system of units. (fibo-fnd-qt-qtu-13)
+Definition origin: http://www.omg.org/spec/DTV/1.1/ Property Restriction: ≥ 1 de-
+204 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 213 页] =====
+
+Name Annotations Class Expressions
+fines.MeasurementUnit
+(fibo-fnd-qt-qtu-10)
+Property Restriction: ≥ 1 de-
+fines.BaseUnit
+(fibo-fnd-qt-qtu-12)
+Property Restriction: ≥ 1 de-
+fines.DerivedUnit
+(fibo-fnd-qt-qtu-11)
+Properties
+Name Annotations Property Axioms
+hasMeasurementUnit Definition: a quantity value is expressed in terms of a particular meas- Parent Property: has
+(has measurement unit) urement unit
+Domain: QuantityValue
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+Range: MeasurementUnit
+hasQuantityKind (has Definition: a quantity is an instance of the category of quantity that is Parent Property: has
+quantity kind) the quantity kind
+Domain: Quantity
+Example: hour (the duration) is an instance of “duration” - a specific
+quantity of time. So the quantity kind of “hour” is “duration”. Range: QuantityKind
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+isDerivedFrom (is Definition: a derived quantity is derived from a base quantity; a derived
+derived from) unit is derived from a base unit
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+hasNumericValue (has Definition: a number associated with a quantity value Range: decimal
+numeric value)
+Definition origin: http://www.omg.org/spec/DTV/1.1/
+Financial Industry Business Ontology: Foundations (FND), v1.2 205
+
+===== [原文第 214 页] =====
+
+10.15 Module: Products and Services
+Metadata defining the primary metadata elements for the ProductsAndServices module are given in Table 10.90,
+below.
+Table 10.90 - ProductsAndServices Module Metadata
+Metadata Term Value
+sm:moduleName Products and Services
+sm:moduleAbbreviati FIBO-FND-PAS
+on
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies defining concepts such as
+buyers, sellers, customers, clients, products and services
+generally, as well as very high-level relationships between
+them, for use in other FIBO ontologies.
+10.15.1 Ontology: Products and Services
+This ontology defines fundamental concepts for buyers, sellers, clients, customers, products, goods and services
+for use in other FIBO ontologies.
+Metadata defining the primary metadata elements for the ProductsAndServces ontology are given in Table
+10.91, below.
+Table 10.91 - ProductsAndServices Ontology Metadata
+Metadata Term Value
+sm:filename ProductsAndServices.rdf
+sm:fileAbbreviation fibo-fnd-pas-pas
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/ProductsAndServices/ProductsAndServices/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/20160201/
+ProductsAndServices/ProductsAndServices/
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/AgentsAndPeople/Agents/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/Documents/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Arrangements/IdentifiersAndIndices/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/Occurrences/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+206 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 215 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/FND/Places/Facilities/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Accounting/CurrencyAmount/
+http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Contracts/
+Figure 10.96 provides an overview of the concepts in the ProductsAndServices ontology. Subsequent diagrams
+provide more detailed views on several of the concepts, with a focus on the logical restrictions that further
+define them.
+Figure 10.96 - Products and Services Class Hierarchy
+Figure 10.97 refines the definition of a product in terms of producers and suppliers.
+Financial Industry Business Ontology: Foundations (FND), v1.2 207
+
+===== [原文第 216 页] =====
+
+Figure 10.97 - Definition of Product – Producers and Suppliers
+Figure 10.98 refines the definition of a product in terms of buyers and sellers.
+Figure 10.98 - Definitions of Buyer and Seller
+Figure 10.99 refines the definition of a service provider.
+208 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 217 页] =====
+
+Figure 10.99 - Definition of Service Provider
+Figure 10.100 depicts the definition of a service agreement.
+Financial Industry Business Ontology: Foundations (FND), v1.2 209
+
+===== [原文第 218 页] =====
+
+Figure 10.100 - Definition of Service Agreement
+Figure 10.101 shows the definition of a customer.
+Figure 10.101 Definition of Customer
+Figure 10.102 shows the definition of a client. Note that some parties may be both customers and clients. In the
+context of many banking products, such as various kinds of accounts, for example, account holders are both
+clients and customers. The identifiers assigned to clients (and/or customers) may or may not be the same as an
+account number in such a context. These identifiers are essential to addressing use cases including, but not
+limited to, “Know Your Customer (KYC)” and, in conjunction with legal entity identifiers (defined in the FIBO
+Business Entities Specification [FIBO BE]), counterparty identification and risk management.
+210 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 219 页] =====
+
+Figure 10.102 - Definition of Client
+Figure 10.103 provides definitions of transaction events and transaction confirmations.
+Figure 10.103 - Transaction Events and Confirmations
+Finally, Figure 10.104 refines the definition of service.
+Financial Industry Business Ontology: Foundations (FND), v1.2 211
+
+===== [原文第 220 页] =====
+
+Figure 10.104 - Definition of Service
+Detailed content for the Products and Services ontology is provided in Table 10.92, below.
+Table 10.92 Products and Services Ontology Details
+Classes
+Name Annotations Class Expressions
+Buyer (buyer, purchas- Definition: a party that acquires, or agrees to acquire, ownership (in Parent Class: PartyInRole
+er) case of goods), or benefit or usage (in case of services), in exchange for
+money or other consideration under a contract of sale Property Restriction: ≥ 1
+buys.Product
+Adapted from: (fibo-fnd-pas-pas-06)
+http://www.businessdictionary.com/definition/buyer.html
+Client (client) Definition: a party that acquires, or agrees to acquire, ownership (in Parent Class: PartyInRole
+case of goods), or benefit or usage (in case of services), in exchange for
+money or other consideration under a contract of sale Property Restriction: ≥ 0 isIden-
+tifiedBy.ClientIdentifier
+Adapted from: (fibo-fnd-pas-pas-16)
+http://www.businessdictionary.com/definition/buyer.html
+Property Restriction: ∃
+isPlayedBy (≥ 1 isAParty-
+To.ServiceAgreement)
+(fibo-fnd-pas-pas-17, fibo-fnd-
+pas-pas-18)
+ClientIdentifier (client Definition: an identifier for a client Parent Class: Identifier
+identifier)
+Property Restriction: = 1 identi-
+fies.Client
+(fibo-fnd-pas-pas-19)
+Commodity (commodi- Definition: a basic good used in commerce that is interchangeable with Parent Class: Good
+ty) other commodities of the same type
+Explanatory note: Commodities are most often used as inputs in the
+production of other goods or services. The quality of a given commodi-
+ty may differ slightly, but it is essentially uniform across producers.
+Adapted from: http://www.investopedia.com/terms/c/commodity.asp
+Customer (customer) Definition: a buyer that receives or consumes products (goods or ser- Parent Class: Buyer
+vices) and has the ability to choose between different products and
+212 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 221 页] =====
+
+Name Annotations Class Expressions
+suppliers Property Restriction: ≥ 1
+buysFrom.Supplier
+Adapted from: (fibo-fnd-pas-pas-13)
+http://www.businessdictionary.com/definition/customer.html
+Property Restriction: ≥ 0 isIden-
+tifiedBy.CustomerIdentifier
+(fibo-fnd-pas-pas-14)
+CustomerIdentifier Definition: an identifier for a customer Parent Class: Identifier
+(customer identifier)
+Property Restriction: = 1 identi-
+fies.Customer
+(fibo-fnd-pas-pas-15)
+Good (good) Definition: any tangible thing that is not money or real estate Class Axiom: ¬ AmountOf-
+Money
+Explanatory note: An inherently useful and relatively scarce tangible
+item produced from agricultural, construction, manufacturing, or min- Class Axiom: ¬ RealEstate
+ing activities. According to the UN Convention On Contract For The
+International Sale Of Goods, the term ‘good’ does not include (1) items
+bought for personal use, (2) items bought at an auction or foreclosure
+sale, (3) aircraft or oceangoing vessels.
+Adapted from: http://www.businessdictionary.com/definition/good.html
+Producer (producer) Definition: the manufacturer of a product, also called maker Parent Class: PartyInRole
+Adapted from: http://www.investorwords.com/3872/producer.html Property Restriction: ≥ 1 pro-
+duces.Product
+(fibo-fnd-pas-pas-04)
+Product (product) Definition: A commercially distributed good that is (1) tangible proper- Parent Class: Good ∩ Service
+ty, (2) the output or result of a fabrication, manufacturing, or produc- (fibo-fnd-pas-pas-25)
+tion process, or (3) something that passes through a distribution chan-
+Property Restriction: ∀ isIdenti-
+nel before being consumed or used.
+fiedBy.ProductIdentifier
+Adapted from: (fibo-fnd-pas-pas-01)
+http://www.businessdictionary.com/definition/product.html
+Property Restriction: ≥ 1 isPro-
+ducedBy.Producer
+(fibo-fnd-pas-pas-02)
+ProductIdentifier Definition: an identifier for a product Parent Class: Identifier
+(product identifier)
+Property Restriction: = 1 identi-
+fies.Product
+(fibo-fnd-pas-pas-05)
+Seller (seller, vendor) Definition: a party that makes, offers or contracts to make a sale to an Parent Class: PartyInRole
+actual or potential buyer
+Property Restriction: ≥ 1
+Adapted from: sells.Product
+http://www.businessdictionary.com/definition/seller.html (fibo-fnd-pas-pas-07)
+Service (service) Definition: a type of economic activity that is intangible, is not stored Property Restriction: ≥ 1 pro-
+and does not result in ownership; a service is consumed at the point of vides.Capability
+sale (fibo-fnd-pas-pas-22)
+Example: Services include intangible products, such as accounting, Property Restriction: ∀ isPro-
+banking, cleaning, consultancy, education, insurance, expertise, medi- videdBy.ServiceProvider
+cal treatment, or transportation services. (fibo-fnd-pas-pas-23)
+Adapted from: http://www.investorwords.com/6664/service.html Property Restriction: ∀ isProvi-
+sionedBy.ServiceProvider
+Adapted from: (fibo-fnd-pas-pas-24)
+http://www.businessdictionary.com/definition/services.html
+Financial Industry Business Ontology: Foundations (FND), v1.2 213
+
+===== [原文第 222 页] =====
+
+Name Annotations Class Expressions
+ServiceAgreement Definition: a written contract between a client and service provider Parent Class: MutualContractu-
+(service agreement, whereby the service provider supplies some service in the form of time, alAgreement
+service contract) effort, and/or expertise in exchange for compensation
+Parent Class: WrittenContract
+Adapted from: http://www.businessdictionary.com/definition/service-
+contract.html Property Restriction: ∀ gov-
+erns.Service
+(fibo-fnd-pas-pas-11)
+Property Restriction: = 1
+hasContractPar-
+ty.ServiceProvider
+(fibo-fnd-pas-pas-12)
+ServiceProvider (ser- Definition: a party that provides and typically provisions professional Parent Class: PartyInRole
+vice provider) services, such as consulting, financial, legal, real estate, education,
+communications, storage, or processing services, to other parties, typi- Property Restriction: ≥ 1 pro-
+cally defined in a service agreement vides.Service
+(fibo-fnd-pas-pas-08)
+Adapted from: http://en.wikipedia.org/wiki/Service_provider
+Property Restriction: ≥ 1 provi-
+sions.Service
+(fibo-fnd-pas-pas-09)
+Property Restriction: ≥ 0 iprovi-
+sions.Facility
+(fibo-fnd-pas-pas-10)
+Supplier (supplier) Definition: a party that supplies goods or services Parent Class: PartyInRole
+Explanatory note: A supplier may be distinguished from a contractor or Property Restriction: ≥ 1 sup-
+subcontractor, who commonly adds specialized input to deliverables. plies.Product
+(fibo-fnd-pas-pas-03)
+Adapted from:
+http://www.businessdictionary.com/definition/supplier.html
+TransactionConfirma- Definition: written communication from a seller or service provider Parent Class: LegalDocument
+tion (transaction con- reciting the relevant details of a transaction
+firmation) Property Restriction: = 1
+Adapted from: Barron's Dictionary of Banking Terms, Sixth Edition, isEvidenceFor.TransactionEve
+2012 nt
+(fibo-fnd-pas-pas-21)
+TransactionEvent Definition: any sale, assignment, lease, license, loan, advance, contri- Parent Class: OccurrenceKind
+(transaction event) bution, or other transfer of any interest in or right to use any property
+(tangible or intangible) or money, however that transaction is effected, Property Restriction: ≥ 0
+and regardless of whether the terms of the transaction are formally isEvidencedBy.TransactionCo
+documented nfirmation
+(fibo-fnd-pas-pas-21)
+Adapted from: Barron's Dictionary of Banking Terms, Sixth Edition,
+2012
+Properties
+Name Annotations Property Axioms
+buys (buys) Definition: Domain: Buyer
+Range: Product
+buysFrom (buys from) Definition: Domain: Buyer
+Range: Seller
+isProducedBy (is pro- Definition: identifies the producer that fabricates, manufactures or cre- Parent Property: isProvidedBy
+duced by) ates the product through some production process
+Domain: Product
+214 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 223 页] =====
+
+Name Annotations Property Axioms
+Range: Producer
+Inverse: produces
+isProvisionedBy (is Definition: identifies the service provider that provisions the service or Parent Property: isProvidedBy
+provisioned by) facility
+Range: ServiceProvider
+Inverse: provisions
+isSuppliedBy (is sup- Definition: Parent Property: provides
+plied by)
+Domain: Product
+Range: Supplier
+Inverse: supplies
+produces (produces) Definition: identifies the product that is fabricated, manufactured or Parent Property: provides
+created via some production process
+Domain: Producer
+Range: Product
+provisions (provisions) Definition: customizes, provides, or outfits something required for use Parent Property: provides
+in delivering a service
+Domain: ServiceProvider
+sells (sells) Definition: Domain: Seller
+Range: Product
+sellsTo (sells to) Definition: Domain: Seller
+Range: Buyer
+supplies (supplies) Definition: Parent Property: provides
+Domain: Supplier
+Range: Product
+10.15.2 Ontology: Payments and Schedules
+This ontology defines basic concepts such as payment, payee, payer, and payment schedule, extending the
+scheduling concepts from the Dates and Times module, among others.
+Metadata defining the primary metadata elements for the PaymentsAndSchedules ontology are given in Table
+10.93, below.
+Table 10.93 - PaymentsAndSchedules Ontology Metadata
+Metadata Term Value
+sm:filename PaymentsAndSchedules.rdf
+sm:fileAbbreviation fibo-fnd-pas-psch
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FND/ProductsAndServices/PaymentsAndSchedules/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/FND/20160201/
+ProductsAndServices/PaymentsAndSchedules/
+Financial Industry Business Ontology: Foundations (FND), v1.2 215
+
+===== [原文第 224 页] =====
+
+Metadata Term Value
+http://www.omg.org/spec/EDMC-
+sm:dependsOn
+FIBO/FND/Utilities/AnnotationVocabulary/
+http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/FinancialDates/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/DatesAndTimes/Occurrences/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/Accounting/CurrencyAmount/
+http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Agreements/
+http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Contracts/
+http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCapacity/
+http://www.omg.org/spec/EDMC-
+FIBO/FND/ProductsAndServices/ProductsAndServices/
+Figure 10.105 provides an overview of the concepts in the PaymentsAndSchedules ontology. Subsequent
+diagrams provide more detailed views on several of the concepts, with a focus on the logical restrictions that
+further define them.
+Figure 10.105 - Payments and Schedules Class Hierarchy
+Figure 10.106 shows the definition of a Payment.
+216 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 225 页] =====
+
+Figure 10.106 - Definition of Payment
+Figure 10.107 provides the definition of a Payee.
+Figure 10.107 - Definition of Payee
+Figure 10.108 provides the definition of a Payer.
+Financial Industry Business Ontology: Foundations (FND), v1.2 217
+
+===== [原文第 226 页] =====
+
+Figure 10.108 Definition of Payer
+Figure 10.109 depicts the definition of a PaymentEvent.
+Figure 10.109 - Definition of Payment Event
+Figure 10.110 depicts the definition of a PaymentObligation.
+218 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 227 页] =====
+
+Figure 10.110 Definition of Payment Obligation
+Finally, Figure 10.111 depicts the definition of a PaymentSchedule.
+Figure 10.111 Definition of Payment Schedule
+Detailed content of the Payments and Schedules ontology is provided in Table 10.94, below.
+Financial Industry Business Ontology: Foundations (FND), v1.2 219
+
+===== [原文第 228 页] =====
+
+Table 10.94 - Payments and Schedules Ontology Details
+Classes
+Name Annotations Class Expressions
+Payee (payee) Definition: a party to whom a debt should be paid, or to whose order a Parent Class: PartyInRole
+bill of exchange, note, or check is made payable
+Property Restriction: ∃
+Adapted from: Barron's Dictionary of Business and Economics Terms, isPlayedBy (≥ 1 isAParty-
+Fifth Edition, 2012 To.PaymentObligation)
+(fibo-fnd-pas-psch-05, fibo-fnd-
+pas-psch-06)
+Payer (payer) Definition: a party who pays a bill or fees Parent Class: PartyInRole
+Adapted from: Barron's Dictionary of Business and Economics Terms, Property Restriction: ∀ hasOb-
+Fifth Edition, 2012 ligation.PaymentObligation
+(fibo-fnd-pas-psch-07)
+Payment (payment) Definition: delivery of money in fulfillment of an obligation, such as to Parent Class: Occurrence
+satisfy a claim or debt
+Property Restriction: = 1 fulfill-
+Adapted from: Barron's Dictionary of Business and Economics Terms,
+sObliga-
+Fifth Edition, 2012
+tion.PaymentObligation
+(fibo-fnd-pas-psch-03)
+Property Restriction: ∃ hasPar-
+tyInRole.Payee
+(fibo-fnd-pas-psch-02)
+Property Restriction: ∃ hasPar-
+tyInRole.Payer
+(fibo-fnd-pas-psch-01)
+Property Restriction: ∀
+hasPaymentAmount. Mone-
+taryAmount
+(fibo-fnd-pas-psch-04)
+PaymentEvent (pay- Definition: an event that involves delivery of money in fulfillment of an Parent Class: TransactionEvent
+ment event) obligation
+Property Restriction: = 1 ap-
+Adapted from: Barron's Dictionary of Business and Economics Terms, pliesTo.PaymentObligation
+Fifth Edition, 2012 (fibo-fnd-pas-psch-09)
+Property Restriction: = 1 in-
+volves.Payment
+(fibo-fnd-pas-psch-08)
+PaymentObligation Definition: a legally enforceable duty to pay a sum of money, or agree Parent Class: Commitment
+(payment obligation) to do something (or not to do something), according to the terms stated
+in a contract Parent Class: Duty
+Example: the duty of a borrower to repay a loan, and the legal right of a Property Restriction: ∀ isCon-
+lender to enforce payment ferredBy.Contract
+(fibo-fnd-pas-psch-11)
+Adapted from: Barron's Dictionary of Business and Economics Terms,
+Fifth Edition, 2012 Property Restriction: ∀
+isObligationOf.Payer
+(fibo-fnd-pas-psch-10)
+PaymentSchedule Definition: schedule for delivery of money in fulfillment of an obliga- Parent Class: Schedule
+(payment schedule) tion, such as a coupon payment schedule, loan payment schedule, inter-
+est payment schedule
+Property Restriction: = 1 com-
+prises.PaymentEvent
+Adapted from: Barron's Dictionary of Business and Economics Terms,
+(fibo-fnd-pas-psch-12)
+Fifth Edition, 2012
+220 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 229 页] =====
+
+Properties
+Name Annotations Property Axioms
+fulfillsObligation (ful- Definition: satisfies a requirement for payment of some claim, debt, or Domain: Payment
+fills obligation) other obligation
+Range: PaymentObligation
+hasObligation (has Definition: identifies a duty or obligation that a given party has taken Parent Property: has
+obligation) on
+Domain: Payer
+Range: PaymentObligation
+Inverse: isObligationOf
+hasPaymentAmount Definition: specifies the amount of money involved in a payment Parent Property: has
+(has payment amount)
+Domain: Payment
+Range: MonetaryAmount
+isObligationOf (is obli- Definition: identifies a party that has incurred a given obligation Parent Property: isConferredOn
+gation of)
+Domain: PaymentObligation
+Range: Payer
+Financial Industry Business Ontology: Foundations (FND), v1.2 221
+
+===== [原文第 230 页] =====
+
+This page intentionally left blank.
+222 Financial Industry Business Ontology: Foundations (FND), v1.2
+
+===== [原文第 231 页] =====
+
+Annex A: Machine Readable Files Part of This
+Specification
+(normative)
+The FIBO ontologies are delivered as (1) RDF/XML serialized OWL (normative and definitive), (2) UML XMI,
+serialized from UML with the ODM profiles for RDF and OWL applied (normative), (3) ODM XMI, serialized based on
+the ODM MOF metamodels for RDF and OWL (normative), and (4) Visual Ontology Modeler (VOM) model files, based
+on the VOM plug-in to MagicDraw (informative). If there are differences between the OWL files, ODM XMI, and UML
+XMI, the OWL files take precedence, followed by the UML XMI, and finally the ODM XMI.
+Regardless of their form, each of the ontologies included in Foundations makes normative reference to the DCMI Dublin
+Core Metadata Terms4, W3C Simple Knowledge Organization System (SKOS) Recommendation5, and the OMG
+Architecture Board’s Specification Metadata Recommendation6, which are not part of this specification.
+The individual RDF/XML files are organized by module (directory), and within a given module, alphabetically by name,
+as shown in the URI structure for each individual OWL file. These files are UTF-8 conformant XML Schema files that
+are also OWL 2 compliant, and may be examined using any text editor, XML editor, or RDF or OWL editor. They have
+been verified for syntactic correctness via the W3C RDF Validator and University of Manchester OWL 2 Validator. They
+have also been checked for logical consistency using the Pellet OWL 2 reasoner from Clark & Parsia as well as the Her-
+miT OWL 2 reasoner from Oxford University. It is anticipated that the OWL ontologies will be dereference-able, together
+with technical documentation (HTML) from the OMG site once the specification is adopted.
+Note that the ontologies use features of the OWL 2 language and other ODM revisions that will not be available in the
+Ontology Definition Metamodel (ODM) until the ODM 1.1 specification is published. The ODM RTF has published a
+convenience document, available to OMG members, that incorporates specification changes required for FIBO that have
+already been resolved by the working group, and which we anticipate will be available later this year once the report and
+related specification is published.
+4 http://www.dublincore.org/documents/dcmi-terms/
+5 http://www.w3.org/TR/2009/REC-skos-reference-20090818/
+6 http://www.omg.org/techprocess/ab/SpecificationMetadata/
+Financial Industry Business Ontology Foundations, v1.2 223
+
+===== [原文第 232 页] =====
+
+This page intentionally left blank.
+224 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 233 页] =====
+
+Annex B: Shared Semantics Treatments
+(normative)
+B.1 Introduction
+Intended Audiences: Semantic Modelers; Technical architects
+The model content is grounded in terms which come from outside the realm of business entities of financial services.
+These are maintained in the Foundations ontology. Wherever possible, terms in this annex are cross referenced to terms
+set out by suitable standards bodies and academic bodies, so that the meanings of these terms are grounded in a broader
+community of semantics modeling.
+Some of these external standards are in the form of formal ontologies, modeled typically but not necessarily in the Web
+Ontology Language (OWL) and in any case grounded in formal first order logic. In addition, some terms are derived
+from models which are not formally grounded in first order logic but which in some way or another are identified as
+meaningful concepts, either by explicit mark-up of the model content, by some separate theory of meaning, or by some
+statement at the level of the model identifying it as a semantic model. Such models are typically in the Unified Modeling
+Language (UML) or some other formalism such as that of the eXtensible Business Reporting Language (XBRL).
+Some of the models are only referred to in part, for example because the scope of the standard, as identified by its
+business requirement, is very different to the scope of the concepts in the Foundations ontologies, or because the
+ontology contains formal axioms or facts which are at odds with Foundations.
+This annex describes the range of treatments by which such external standards are cross referenced in the Foundations
+ontologies. A number of such treatments have been identified, depending on the nature of the standard or vocabulary
+referred to in FIBO Foundations, the language in which it is framed or the extent to which we are confident of making
+direct formal reference to it. For example, for some ontologies we wish to make direct, explicit reference, whereas for
+others we may have less visibility or confidence in the maintenance arrangements of that model's content and so have
+elected to create a local 'snapshot' of that ontology with its own namespace.
+B.2 Shared Semantics Treatments
+Case 1: Complete, stable OWL Ontologies
+Treatment: If an ODM representation does not already exist as part of the standard, create a surrogate of the ontology
+using ODM.
+Because this is in ODM, it shall have the actual URIs of the external standard. The material in FIBO represents a direct
+use of that ontology with its original namespace.
+Case 2: Ontology Snapshot
+If the external ontology is in OWL but we want to make a snapshot of it at a point in time
+Treatment:
+• Create clone copy of the ontology in our repository
+• Allocate a URI which identifies this as a clone (to include the elements of the original URI plus "/fiboclone/")
+• Use OWL equivalentClass, to point from an element in the FIBO clone to the corresponding element in that
+ontology.
+Financial Industry Business Ontology Foundations, v1.2 225
+
+===== [原文第 234 页] =====
+
+When to use snapshot
+This is used when for any reason we don't want to reference changes to the external ontology.
+Case 3: Partial Snapshot
+This treatment is for when the external ontology has a broader or different business requirement and range of concepts,
+such that we may not wish to refer to or replicate them all.
+Treatment: Create a clone of only those the parts of the ontology we wish to refer to.
+Otherwise the treatment is the same as for Case 2, except that in place of the URI fragment “/fiboclone”, the fragment
+“/fibopartialclone” should be used.
+226 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 235 页] =====
+
+Annex C: Logical versus Conceptual Models comparison
+(informative)
+Intended Audiences: Technology Management
+C.1 Comparison Table
+The principal differences between a logical data model and a semantic model are shown in Table C1.1.
+Table C1.1 Model Comparisons
+Logical Data Model Semantic Model
+Represents elements in a database design Should not include design information but is a
+model of business concepts
+Represents data model design components Represents "Things" using set theory concepts
+(Classes in OO design; tables in relational
+database design)
+Combines common data structures for reuse and No efficiency considerations because it is not a
+efficiency design; reiterates concepts as they apply
+Single inheritance hierarchy Multiple inheritance
+May define a number of optional properties of a Defines what facts are applicable to a given type
+class, such that the application developer would of thing.
+know whether these apply or not
+Uses enumerations to quality classes Enumerates classes ("Things")
+Closed World Assumption (CWA) Open World Assumption (OWA)
+These are explained further in the sub clauses which follow.
+C.2 Detailed Models Comparison
+Design Elements versus Business Concepts
+A logical data model represents the design of some data structure such as a database or a message design. This differs
+from a physical data model in that it is not specific to any one implementation or platform. That is, a logical data model is
+a kind of "Platform Independent Model" or PIM, as distinct from a "Platform Specific Model" or PSM.
+While a logical data model is not specific to any one physical implementation, it does represent some design. That is, the
+logical data model, like any logical design, represents the results of some design effort by some designer.
+A semantic model does not represent any design of any solution, but explicitly represents facts about the problem
+domain.
+If a designer sets out to design something, there should normally be something that they are working from. In the design
+of software, designers work from formal business requirements statements, such as "Use Case" models or a requirements
+specification document. For data, the equivalent is a semantic model. That is to say, a designer of a data model should be
+expected to work from some source of knowledge of the items which are to be catered for in the database or messages for
+which they are carrying out the design.
+Financial Industry Business Ontology Foundations, v1.2 227
+
+===== [原文第 236 页] =====
+
+Components that are Represented (Classes, Tables or Things)
+In order to create a model which represents the logical design of some database or message scheme, the modeler will
+create a model which represents components of that design. For example, in a relational database they will create a model
+of database tables, along with relationships between those tables, public and private keys and so on. A logical
+representation of the design is therefore a representation of database constructs, namely tables, relationships, keys and so
+forth. The logical data model design is therefore couched in a notation which has formal representations of those
+elements. This may take the form of an Entity Relationship Model (ERM) or an object oriented model in the form of a
+Class Model in the UML design notation.
+Depending on the model notation chosen by the developer therefore, the model may be an ERM model of data entities
+and relationships, or a UML class model of classes, associations, composition relationships and so on. These are the
+items to which elements of the model refer.
+By contrast, a semantic model does not represent a logical design, and the things in the semantic model represent instead
+the real world entities in the business domain itself.
+For example, a logical data model for securities may contain a representation of data tables for data about shares, bonds
+and so on, whereas a semantic model of the securities domain will contain representations of shares and bonds
+themselves, as kinds of "Thing".
+The relationship between a semantic model element and the things it represents is made explicit in the Semantic Web
+"Web Ontology Language" or OWL notation. In an OWL model, every kind of "Thing" in the model (also known as
+"Classes") is a set theory construct which defines membership of the set in terms of the properties of its members. All
+classes in an OWL ontology model are sub-classes of a class known as the "Universal" set, commonly labeled as
+"Thing". This is the set of which everything is a member. In this way it is made explicit that everything in the model is
+some thing.
+Reuse
+It is sensible when carrying out data model design, to identify similar sets of terms and combine these into reusable sets.
+A semantic model may end up combining common concepts if the concept can be described as a more general, more
+abstract variant of the kind of thing. However, this is not a requirement for model design - things may be combined
+according to similarity in the data structures without reference to their meaning.
+This is really another aspect of the basic fact that, since a semantic model is not a design, it has no design constraints
+(note this may not the case for an individual semantic technology application, where constraints are rightly applied but
+are very different to those for relational database or message design).
+Single versus Multiple Inheritance
+A limitation of some (though not all) relational design environments and notations is that the classes would be arranged
+in a hierarchy of classes. These would be in a single inheritance "tree" i.e. each class has only one parent class of which it
+is a specialization (ignoring polymorphism for now).
+Semantic models more closely reflect the real world dispensation of taxonomies of kinds of thing, namely that a set of
+classes may defined according to more than one property. For example, a whale is both a marine animal and a mammal
+according to two different kinds of classification hierarchy, and an individual whale, being a member of the class of
+things which are a whale, is classified as both kinds of thing.
+This is particularly valuable in modeling of kinds of security for different applications. For example risk management
+and securities trading performance analysis have different requirements, based on asset types, cash flow behaviors and so
+on. One application would need to classify things according to one set of requirements. Regulators have different
+requirements to traders, and even different regulators or different areas of regulatory analysis and systemic risk analysis
+may dictate different ways in which the universe of instruments may be "sliced" for analysis.
+Optionality
+In standards, particularly message standards, it is good practice to have a number of properties that may or may not apply
+to a given category of data element (for example, for a data element for a debt security), and make all of these optional.
+This is practical: for any debt instrument, not all the properties necessarily apply, but someone wanting to send a message
+228 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 237 页] =====
+
+from one point to another will be able to populate the message with those properties that exist for that security.
+This, by definition, does not represent the knowledge that business practitioners may have about what facts necessarily
+must apply for a given instrument of a given type. In order to provide a message which is complete and correct, the
+sending party needs to apply knowledge from outside the model, about what facts necessarily apply to a given
+instrument. This intelligence would typically need to be built into the application that builds the message which is sent
+according to that schema. The knowledge is not represented in the schema.
+At base this is simply another way of saying that the logical design of the message is not a representation of the
+knowledge about the instrument. Needless to say, this is not a criticism of such a message, it is simply a statement of why
+the message schema is not a record of the knowledge about the instruments.
+Enumerations
+A valid and good design approach to different kinds of thing is to provide a single data element which is an enumeration,
+containing entries for each of a number of entries that distinguish these things.
+In a semantic model, each thing in the enumeration is a separate class of "Thing". The presence of enumerations in a
+model indicates that this is a logical model.
+Note that for simplicity is it sometimes the practice to provide an enumeration (of textual strings, or 'literals') in a
+semantic model. However this is usually a pointer to the need to develop the semantics of the model further.
+Open versus Closed World Assumption
+FIBO specifications are expressed in OWL, which uses the Open World Assumption.
+• Open World Assumption: Absence of evidence is not evidence of absence
+• Closed World Assumption: Absence of evidence is evidence of absence
+What this means in practice is that facts can be asserted about a thing in a semantic model without consideration to
+whether these facts are represented by actual data. For example, a fact about any event is that it has a cause, however
+causes of events need not be known or represented.
+On a more detailed level, a semantic model can describe and represent facts about things without those facts being
+represented as data. Very often the facts, which define the nature of a thing, may not correspond directly to data. For
+example, many financial instrument types are defined in terms of the legal rights and obligations that they represent to
+one or other party to the contract. These rights and obligations may correspond indirectly to data elements, but the legal
+facts themselves may be more abstract, i.e. a fact stated in terms of "has right to" or "commits to" may refer to the
+abstract concept of a right, while the data may contain details of those rights and obligations, which may be regarded as a
+sort of signature revealing the existence of those rights and obligations.
+This would be true of anything which is defined and classified according to facts which are themselves abstract. This
+would include most legal concepts.
+C.3 Model Partitioning
+The FIBO Foundations concepts are partitioned into several non-mutually exclusive categories, in the sense in which the
+term “partition” is used in the semantic modeling community. These are:
+• Independent, Relative and Mediating things
+• Concrete and Abstract things
+• Continuant and Occurrent things.
+Each partition is represented as a class of OWL Thing and as a sub-type of the OWL Thing class, without additional
+archetype indications.
+Terms defined in the model in this specification, and any terms defined in future additions to this specification or in local
+ontologies derived by extension of this specification, may not have a direct parent class of 'OWL Thing'. All classes of
+Financial Industry Business Ontology Foundations, v1.2 229
+
+===== [原文第 238 页] =====
+
+thing in the model described in this specification are given a parent which is either an archetype class of Thing or has an
+archetype as an ancestor, and all archetypes are given a parent from each of the three partitions listed above, with the
+exception of temporal terms which exist in a separate partition to the above.
+Users of parts of this model may optionally ignore the above partitions in order to dispose model content under separate
+partitions of their own.
+C.3.1 Independent, Relative and Mediating Things
+This set of partitions provides a division into the model according to categories which have been arrived at through a
+considerable body of philosophical literature, notably that of C. S. Peirce. This partitioning relies on the claim in that
+literature that all things which can be named and classified fall into one and only one of these categories. This principle is
+reflected in the model described in this specification.
+An independent thing is something which is defined in its own right and without reference to any context. For example, a
+business entity is an independent thing.
+A relative thing is something the definition and meaning of which is specific to some specific context. That which is
+defined in that context is itself identified as some independent thing, or in some cases some other kind of relative thing,
+which stands in the role or relationship defined as the relative thing. For example a party to a contract is a relative thing,
+being itself some independent thing, in this case some business entity.
+A mediating thing is the context in which some thing is defined as being some relative thing. For example, the context of
+contractual relationships, or of the context in which some specific kind of contract is entered into, is the mediating thing
+in which the business entity is identified as being some contract party. The term 'Mediating Thing' is synonymous with
+'context' in the broadest sense of that term.
+Relative things always have a relationship of 'identity' with some thing which may stand in the role identified by the
+relative thing. This is usually but not always some independent thing. In some cases the identity relationship may refer to
+some other relative thing, for example a securities issuer may be a 'Special Purpose Vehicle' which itself is defined as a
+kind of relative entity, the identity of which may be a company incorporated by the issue of shares, a limited liability
+partnership or some other form of legal entity. For this reason, while relative things should normally have an identity
+relationship to some independent thing, the most general application of this relationship is to the universal class 'Thing'.
+C.3.2 Concrete and Abstract Things
+This partition simply identifies whether something is a concrete item with weight and mass, or an abstract construct.
+Many of the concepts formally identified in the financial services industry are by their nature abstract.
+Archetypes may only be identified as concrete or abstract if this is necessarily the case for all things of that archetype.
+Note that things which have legal standing and which may be either provided on paper or in a dematerialized form are
+identified in this model as concrete. The intention of the Abstract partition is to define things which by their very nature
+are abstractions, such as goals.
+One important class of abstract things is those things that are made up of information. According to the modeling
+principals, only things which are real may be represented in this model. This necessarily excludes things like database
+keys and locally defined identifiers. A common sense test needs to be applied to any kind of information before it is
+considered to be real and therefore able to be modeled here. Public information constructs such as security identifiers,
+business entity identifiers, credit ratings and the like pass this test because they are published by some party. In addition,
+documents and messages and the like which are passed between entities or parties in the course of carrying out some
+business process are equally real even though they are not published. The test for their reality is passed because
+information constructs such as documents have some real business, legal or financial import, that is some impact on
+something which is itself modeled as being part of the real world and not part of the technical design of some data or
+application.
+230 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 239 页] =====
+
+C.3.3 Continuant and Occurrent Things
+This partition segregates things which by their nature have some existence of a period of time, with a beginning and an
+end to their existence, and things which by their nature occur at a point in time. The precise timescales on which a thing
+may be said to occur or to have an ongoing existence is itself dependent on the domain being modeled, in this case all
+concepts relating to business entities and more broadly to the carrying out of business activities in the human world. So
+for example a human being would be considered on an astronomical scale as an occurrent thing, the difference in
+granularity in the time scales being determined according to the context in which the ontology is to be used. More
+precisely, a human being could still be considered as a Continuant Thing, with a human life being the corresponding
+Occurrent Thing, so in many cases it is reasonable to try to frame definitions of things which are clearly either continuant
+or occurrent.
+For the avoidance of doubt, the partitioning of continuant from occurrent things is not formally represented by any
+axioms, and is definitional only. This means that terms in this model may be cross referenced to terms in models which
+use different formal ways of distinguishing continuant from occurrent things, for example what are called four
+dimensional, three dimensional, and similar modeling arrangements. The partitioning given in the model described in this
+specification contains no such assertions and is provided to enable the problem domain to be partitioned according to the
+basic nature of what is defined. This enables the model to contain concepts to do with events, processes, states and the
+like, though these are not utilized in the business entities semantic model.
+Financial Industry Business Ontology Foundations, v1.2 231
+
+===== [原文第 240 页] =====
+
+This page intentionally left blank.
+232 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 241 页] =====
+
+Annex D: How to extend FIBO ontologies
+(informative)
+Intended Audiences: The intended audience for this Annex is semantic modelers, who are expected to have some famili-
+arity with the basic principles of semantic modeling but not necessarily with the principles specific to FIBO. Basic OWL
+principles are also reiterated here. This annex is not intended for purely business audiences or purely technical audienc-
+es.
+This Annex should be read in conjunction with the clause on Conformance (2).
+D.1 Terminology used in this Annex
+There are several sets of terminology in use throughout this specification, and the meanings of some terms (such as
+'thing') may be different in different specialized usages. Here the intended sense of these words, unless otherwise stated,
+is the sense used for business communication of the ontology content, and not the sense used in technical modeling or
+conventional Semantic Web terminology. If a formal definition of a term is not given or referred to via the "Definitions"
+clause of this specification (4), the normal, English language sense of a word should be assumed, and not that of any
+technical body of knowledge or community of practice.
+The model described in this specification follows the principles of the Web Ontology Language (OWL). This defines the
+concept of a 'Class' as a set theory construct and is not to be confused with the usage of the word ‘Class’ in the UML
+modeling paradigm. In descriptions aimed as business audiences, we usually use the word ‘Thing’ in place of this, and on
+the basis that the OWL library class “Thing” is the ultimate parent of all classes in an OWL model (so they are all things).
+This also precludes having to explain to a business audience the very nuanced distinctions between UML and OWL
+Classes. The specialized technical usage of the word 'Thing' to refer to an OWL individual is not the sense used in this
+Annex.
+In this Annex, the term 'class' and 'thing' will be used interchangeably to describe the OWL classes as set theory
+constructs, that is in the natural language (dictionary) sense in which one speaks of classes of thing (for example in the
+sentence "what class of locomotive is this?" or "what class of animal is a fish?"). This corresponds to the OWL usage of
+the term but not (or not without some qualification) to the UML usage of the term.
+D.2 Overview
+D.2.1 Classes of Thing
+In OWL and therefore in FIBO models, membership of a class may be defined intensionally by way of properties which
+define the membership (the extension) of that class, or extensionally by way of listing the members of the set which
+makes up that class.
+In the model described in this specification, all classes are defined intensionally except where extensional models are
+unavoidable. The modeling notation employed here supports the definition of extensional classes but this is discouraged
+except for the definition of classes which are necessarily extensional such as days of the week.
+D.2.2 Model relationship to Subject Matter
+The formal statement by which everything in the model has an ultimate super-class which is the universal set of 'Thing' is
+the means by which this model is formally identified as being a business conceptual model and not a data model
+representation.
+In order to preserve the integrity of the model as a model of business concepts, all classes which are added to the model
+must:
+Financial Industry Business Ontology Foundations, v1.2 233
+
+===== [原文第 242 页] =====
+
+1. Be given a superclass (a class with which the new class has a sub-class relationship) from one of the existing
+classes in the model,
+2. Represent something in the business domain itself, and
+3. Represent a set of possible members which in all cases would also be members of the set defined by the super-
+class in (1).
+D.2.3 How to Model New Classes
+In modeling semantics, it is a requirement to model each new kind of "Thing" (hereafter referred to as 'classes') in the
+model according to the following two criteria:
+• What kind of thing is this?
+• What facts distinguish it from other things?
+The consequence of addressing these questions is that for each kind (or class) of thing in the domain of discourse (in this
+case business entities and legal entities), this will be defined in terms of the following question:
+"What is the simplest kind of thing that this is one of?"
+By defining classes in terms of simpler kinds of thing, future changes will be additive. This benefit only applies if each
+class in the model is adequately generalized into some more abstract concept.
+Failure to adequately generalize classes of "Thing" in the taxonomic hierarchy will have the result that future additions to
+that part of the taxonomy may prove to be disruptive. When the model is extended in the future to cover additional
+concepts, if the model components are not adequately abstracted then it will become necessary to break the existing chain
+of generalization to interpose new terms to support these new concepts. It is therefore important that modelers exercise
+imagination in this regard.
+D.2.4 Declaring Class Disjointness
+A disjointness relationship indicates that two classes of thing are mutually exclusive, that is that members of one may not
+also be members of the other.
+Class disjointness refers to the situation whereby the members of one class may not also be members of another class
+when there is a disjoint relationship between the two. In OWL this relationship uses the 'isDisjoint' construct.
+New 'isDisjoint' relationships should be labeled with the natural language label of "mutually exclusive"
+Classes may have several separate sets of sub-classes which are mutually disjoint.
+Note that disjointness is inherited through sub-class relationships. If a disjoint is misapplied this may cause
+inconsistencies. Conversely, if there is an inconsistency and disjointness has been correctly applied, then somewhere in
+the model there is an incorrect statement which would assert that some individual may be a member of more than one
+mutually disjoint class. The application of disjoint relationships therefore provides a useful diagnostic for subsequent
+extensions to the model, provided it is implemented correctly.
+D.2.5 How to Model New Facts about Things
+There are two kinds of "fact" in the model (in formal modeling terms, two kinds of "Property"):
+1. Relationship Properties (known in OWL as Object Properties);
+2. Simple Properties (known in OWL as Datatype Properties)
+These are similar in their intent, in that they assert something about the class of which they are a property, but are shown
+differently in model diagrams.
+Facts (properties) should be presented in the model only at the level of the class to which they apply. If a fact is not
+always applicable or relevant to the meaning of some concept, it should be applied to one or more sub-types of that class
+234 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 243 页] =====
+
+where it would be applicable. Similarly a property should not be applied to sub-classes where they would not always be
+true.
+As an example, vertebrates are a class of things which are an animal and which have a backbone. It would not be
+appropriate to model the term "has backbone" as an optional property of all animals. Nor would it be sensible to say, for
+each class of things which is a vertebrate, that this class of vertebrates also has a backbone.
+Note that there is a difference here from data modeling. In a data model it may be more efficient to assign a property to a
+class, make it optional, and then have some sub-classes which use that property and some which do not. This is
+appropriate for a data model because such a model is not intended to convey the meanings of those classes; rather, the
+user of the model has to know which sub-classes would have data for that property and which of them would not. In
+contrast, the semantic model in FIBO is intended to convey the knowledge that such a user would need to have. For this
+reason, considerations of efficiency which would be brought to bear on a data model design exercise, should not be
+considered when extending FIBO models.
+Impact on Sub-classes
+When adding a new Relationship Property or Simple Property to an existing class, ensure that this fact would be true of
+all the classes that are sub-classes of this class, and that are sub-classes of their classes and so on. If the meaning asserted
+by the addition of the new property is not necessarily true of all the descendent classes of thing, then it would not be
+correct to add it to this class. Instead it should be added to those of the sub-classes to which it does apply (that is, those to
+which it contributes something of the meaning of what it is to be a member of that class).
+If there is a clearly identifiable group of those sub-classes for which the property is applicable, then it is possible that
+these could be grouped together as a new sub-class with that property. However, the addition of such a class, being as it
+would be interposed into an existing class hierarchy, should be handled with care - this constitutes a disruptive rather than
+an additive change, and will have different and more stringent change management requirements.
+Adding a Relationship Property
+Wherever possible, a Relationship Property should be a specialization of another Relationship Property which is already
+in the model. When adding the Relationship Property, the RDF construct "subPropertyOf" should be used to assert what
+is the parent property.
+The new property should extend or refine the meaning of the parent property in some way.
+It is also allowable to have more than one parent property. This is appropriate in cases where the meaning of one
+Relationship Property is recognizably derivable from the meanings of two or more other Relationship Properties. This
+construction should be used sparingly and with care.
+Types of Relationship Property
+In terms of the OWL language, there are a number of distinctions between kinds of relationship which may be asserted in
+this model. For example, it is possible to assert that a relationship is symmetric, or that it is 'functional'. Functional
+relationships are relationships where only one individual of the type that's shown as the range of the property, may be that
+thing.
+In the UML modeling environment, the information about what kind of relationship a given relationship is, is provided
+by means of tagged values.
+At present the terms distinguishing different types of relationship are not widely used in the model. If in doubt,
+relationships should be added without attempting to populate this information.
+When adding a new relationship and making it a sub-property of some existing relationship, modelers should check the
+parent relationship and any of its parents, to verify whether these are defined as being one of these specialized types of
+OWL object property. If they are, then the new relationship will also take on this type, so modelers must ensure that this
+would be correct for the relationship being added.
+Financial Industry Business Ontology Foundations, v1.2 235
+
+===== [原文第 244 页] =====
+
+Adding a Simple Property
+Simple Properties may only have a range (the object of the predicate) which is a simple information type or an
+enumerated data range.
+The simple information types may be found in the model sub clause "Business Types". These include concepts such as
+text, numbers, dates, and yes/no answers.
+Simple Properties should not have ranges which are technical datatypes (the XML primitive datatype set or the datatypes
+made available within a UML modeling framework). XML primitive datatypes are allowable in RDF/XML based OWL
+ontologies, and would be used in an operational ontology derived from these models, but for the purposes of business
+understanding of the model these are all either given aliases (like 'yes/no' for boolean), or have more detailed types
+derived from them such as the various kinds of number.
+There are no "Complex Types" in FIBO. For presentation purposes in different UML editing environments it is possible
+to consider rendering certain Relationship Properties (OWL object properties) as if they were simple types, i.e. using the
+UML "attribute" construct, but this is not formally supported in the sub-set of ODM defined in this specification. If this
+technique is used, such properties must be formally identified as OWL object properties; datatypes properties may not
+refer to classes which themselves have properties, such as monetary amounts or dated values.
+D.2.6 Inverse Relationships
+Whenever two relationships are in an inverse pair, this must be indicated by adding a relationship between those
+relationships, using the OWL construct 'inverseOf'. This should be labeled with the natural language label of 'inverse'.
+Many Relationship Properties about things in the real world come in pairs, where one is the inverse of the other. For
+example "Account held by Account Holder" and "Account Holder holds Account" are two ways of saying the same thing,
+from the two perspectives of the Account and the Account Holder.
+All relationships in the semantic notation used here and in the Semantic Web are unidirectional, that is they are 'triples' of
+the form Sub verb Object.
+This is different to the way relationships are treated in data modeling. The 'ends' of a relationship in a data modeling
+format may be considered as being analogous to the separate relationships in a semantic model.
+When to add these: Where it is considered relevant in defining the meanings of concepts, Relationship Properties (other
+than symmetric ones - see 'Types of Relationship Property') may also be given an inverse. It is not a formal requirement
+to indicate all the inverses that may possibly exist. Such relationships should be present in the model and extensions to
+the model if the two senses are in common use, if they correspond to a named term for which there is a formal definition
+in use in the financial industry, or if Relationship Properties that are commonly defined for sub-types of the class that
+they are a fact about, are commonly specified or referred to in the opposite direction to the one which has already been
+specified.
+For this reason, the addition of new classes of thing in the model, given that these specialize existing things, may
+sometimes require the addition of the inverse of some existing Relationship Property, which was previously implied but
+not present as a property in the model.
+D.2.7 How and When to Use Enumerations
+There are two kinds of enumeration in the modeling notation:
+• Enumerated Data Range
+• Enumerated Class
+Enumerated data ranges look a lot like enumerated datatypes in data models. However, these are used differently and will
+not usually correspond.
+The 'Enumerated Data Range' construct should be used to enumerate possible data literals, that is pieces of text, numbers
+and so on, any one and only one of which may be the literal value of that datatype property for one instance of that class.
+236 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 245 页] =====
+
+Where a data model enumerations may enumerate types of real thing and are frequently used to "flag" some class to say
+what kind of thing this is, this arrangement cannot be used in the FIBO semantic model. If a class of thing may be of
+several types, then these should be modeled as distinct classes, each of them a sub-class of the class of thing that they are
+all types of.
+Where a class is to be defined by enumerating its members (extensional definition of the class), then the class itself
+should be modeled not as an OWL Class but as an OWL Enumeration Class.
+D.2.8 Foundations Concepts Usage
+Because it was a requirement that classes of thing be abstracted to their simplest possible types, the modeling already
+carried out in FIBO necessarily required the creation of a set of classes which, by their nature, are not unique to business
+entities or financial services terms and definitions.
+There is a second scenario in which terms are required which are not unique to financial services. This is when a
+relationships fact (OWL object property) about some business entity has a relationship to something which is not itself a
+concept unique to the context of the financial services sector.
+The terms which are not unique to the financial services sector are maintained in a separate part of the model repository
+and are given a separate namespace. These are packaged as the FIBO Foundations ontologies. Use of the appropriate
+terms in these ontologies is normative for this specification, but in many cases these ontologies are being evolved,
+improved upon and better aligned with other publicly available standard ontologies and with relevant academic work.
+In Semantic Web terms, these are mid level ontologies. These are additionally supplemented by the inclusion of an
+"Upper Ontology" consisting of three sets of underspecified, high level partitions into which all model content is divided.
+When adding new classes or Relationship Properties, modelers should seek out and select concepts from within the
+Foundations ontologies which represent the terms they need to specialize or refer to. They should also recognize and
+adequately respect the 'Archetype' of that term, if available. In particular, the ontology partitions under which the
+required archetype term resides should be inspected and understood, in order not to give rise to inconsistencies in the
+resultant ontology.
+New general terms should not be added without first seeking the appropriate terms in these Foundations ontologies or in
+some recognized external ontology, which must itself be cross referenced using one of the methods described in Annex C
+(Shared Semantics Treatments), in order to create the necessary relationships.
+D.2.9 Content Creation Summary
+In summary, there are two scenarios where classes of thing are needed in any ontology for business entities, for financial
+securities, loans, derivatives and so on:
+• The kind of "Thing" which something is;
+• Things which are referred to in facts about things.
+The first question will lead the modeler to find a more general class of thing of which to make the new class a sub-class.
+This should be sought initially in the ontology which is being extended, and after exhausting this, in the appropriate
+Foundations ontology, which must be inspected and fully understood before implementing the new sub-class ('is a')
+relationship.
+The second question will lead the modeler to seek out the appropriate class of thing to which they need to refer. Often,
+but not necessarily, this will require the creation of some new class of thing. For example, a new class of 'Interest
+Payment Terms' might be appropriate in order to define a property of a new class of interest-bearing instrument which is
+defined by way of unique interest payment terms.
+Modelers should look in the first instance for some class of thing which is exactly appropriate to the new relationship.
+For example, concepts like "Monetary Amount" or "Dated Monetary Amount" may be appropriate targets ("Ranges" in
+Semantic Web parlance) for more than one Relationship Property about more than one class of thing.
+In the absence of such a class, modelers should add a suitable sub-class of some existing class of thing which is broader
+Financial Industry Business Ontology Foundations, v1.2 237
+
+===== [原文第 246 页] =====
+
+in meaning but otherwise identical to the class to which the new Relationship Property is to refer. In the interest payment
+terms example above, they would add a new sub-type of the class which is 'Interest Payment Terms Set' or perhaps 'Fixed
+Interest Payment Terms Set' or 'Bond Fixed Interest Payment Terms Set' as appropriate. This should be labeled with a
+suitably business-facing label which uniquely describes it within that ontology and which as far as possible reflects what
+is unique about its meaning (note that meanings do not follow from these labels, but that business comprehension of the
+model follows from their allocation).
+Where a term is not available for specialization within the ontology which the modeler is extending, these are to be found
+in the FIBO Foundations ontologies, which have been created for the purpose of providing such terms. These are
+ontologies of things which are not specific to financial services. These include legal concepts like contracts, business
+concepts such as service provision, as well as an extensive set of concepts for times, dates, mathematical constructs,
+events and activities, and so on.
+If a suitable general term cannot be found then it may be necessary to extend one of the FIBO Foundations ontologies.
+This should be undertaken as a collaborative effort since this term will almost certainly be needed again in the future and
+by others. Such terms should be defined with formal reference to other, publicly available ontologies (these being defined
+either in Semantic Web formats or in some presentation, notation of theoretical grounding which makes it unambiguously
+clear that the terms in question are not part of a data model or other logical design).
+D.3 Presentation Considerations
+The presentation conformance requirements described in this specification are mainly a consideration for those creating
+or setting up editing environments in different modeling tools, and are not covered in this Annex. However, in the course
+of creating extensions to the model content there are a number of considerations which the modeler should keep in mind,
+as described in this sub clause.
+D.3.1 Labeling
+All classes, Relationship Properties and Simple Properties should be given natural language labels. These should be
+rendered with spaces just as normal text is written.
+These labels should conform to the following style requirements:
+• Classes: Names should be in Upper Sentence Case
+Abbreviations (if used) should be in their normal upper case rendition e.g. ABC.
+o
+Small words (of, and etc.) should also be capitalized (this is to enable technical users to compress the
+o
+names without loss of sense)
+• Relationship Properties: Names should take the form Subject predicate Object with the casing as shown
+Subject and Object to have the full name of the classes themselves except where this is cumbersome
+o
+The predicate (verb part) of the relationship name should be in all lower case, with spaces
+o
+ If possible, relationship lines (which are displayed in 'simple' diagrams that don't have the
+boxes that come with the Relationship Properties), should be labeled with only the predicate.
+• Simple Properties: Names should be in Upper Sentence Case
+• Other types of "Thing" construct (OWL Union Classes, Intersection Classes, Enumerated Classes and
+Enumerated Data Ranges) should follow the same naming convention as classes.
+In addition to the above constructs, which define the terms in the business domain, there are a number of built in
+constructs which make additional statements, in set theory terms, about the classes and properties. These should be
+labeled as follows:
+• Logical Union relationships: these are rendered using the UML construct of a generalization set (UML
+"GeneralizationSet"). Such sets have one name. This name should be a natural language label, with spaces and
+238 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 247 页] =====
+
+in lower case. The label should make clear the sense that it is a union relationship defining the logical union of
+the classes which participate in the generalization set, for example by ending the label with the word 'union'.
+• Disjoints (OWL disjointWith): should always have the label "mutually exclusive"
+• Inverses of relationships (OWL inverseOf): should always have the label "inverse"
+D.3.2 Ontologies
+These are implemented using the UML base class of 'Package'. Names for these should be in Upper Sentence Case.
+Wherever possible short or one word names should be considered.
+D.3.3 UML Considerations
+UML Diagrams
+Diagrams are not transferred from any modeling environment into or out of the model repository. Diagrams are to be
+created by the modeler for presentation to business domain experts in the area in which they are working, or in the case
+of new submissions of the model content for future updates, to the wider community, and must be designed to be
+readable by business domain experts.
+UML Notation
+No explicitly UML notation should be present on any diagram.
+The guiding principle here is one of language: any diagram which includes anything which belongs in or looks as though
+it belongs in some technical notation, will signal to the business reviewer that this diagram is in a language for which
+they have had no formal training. No matter how obvious the meaning of a diagram appears to be, the appearance of any
+technical notation means that it will appear to be something that requires some technical training to parse its meaning.
+This means that
+• no repurposed punctuation marks may be present on the diagrams. For example:
+no curly braces and therefore no OCL
+o
+no guillemets - so stereotype indications must be disabled
+o
+no plus signs at the ends of relationships or next to attribute names
+o
+• UML class partitions that are unused (such as the operations partition) must be made invisible - either by
+manually resizing the class box until the extra line disappears, or by some other means;
+• Exceptions may be made for relationship multiplicities, but the implications of these must be clearly explained
+to business domain experts who are expected to review the model content
+• The Generalization arrowhead is an exception to the above: although this represents a technical notation
+(Generalization in UML), its meaning is more universal and can be explained to business domain experts ahead
+of any review. Such explanations must either reference Aristotelian syllogisms or be described in terms of the "is
+a" relationship with examples from natural taxonomy, depending on the knowledge of the business audience, but
+should not make reference to UML or words like Generalization or transitivity.
+• Namespace indications: in some tools these are indicated with a double colon, which breaks the first rule above.
+Diagrams with these on may be created and maintained so that maintainers of the content can keep track of what
+is in what ontology, but these diagrams should not be considered as suitable for general business domain
+distribution.
+Financial Industry Business Ontology Foundations, v1.2 239
+
+===== [原文第 248 页] =====
+
+Diagram Layout
+Modelers should take care to lay out these in a clear and consistent way.
+Generalization relationships should be laid out with the "arrowhead" pointing vertically upwards, in either the vertical
+tree style or direct style of routing. This is because this relationship, while technology neutral (it represents a basic
+Aristotelian syllogism), has to be explained to business domain experts and should therefore be presented in the same
+visual layout in which it has been explained, namely to represent taxonomic hierarchies with the most general terms at
+the top and the most specific at the bottom. These generalization relationships should never be drawn or found pointing
+downwards or sideways.
+Where possible, the physical arrangement of the concepts in a diagram should try to follow the layout of the
+corresponding concepts in the archetype diagrams for those concepts.
+Where large numbers of concepts are found in the same ontology, modelers should try to create separate diagrams which
+emphasize separate aspects of the subject matter (for example, segregating contractual terms from legal obligations, or
+events from parties).
+The relationship sub-property relationships are a particular hazard to creating clear, clean diagrams. However, these
+should rarely be shown to business domain experts. Where practicable, modelers are encouraged to create, for each
+separate thematic diagram, a set of three diagrams: one with all the material that needed to be modeled, one without the
+class component of the Relationship Properties, and one without the Simple Properties (compressing the class glyph as
+needed to remove the appearance of the attributes partition boundary).
+Diagram Notes
+Diagrams may also be decorated with informative notes. However, nothing of substance to the model content should be
+included in these, since these will not be retained when the model is transferred into the model repository or into other
+modeling environments.
+UML Diagram Boundaries
+As with notes, these may be included in business diagrams to aid in readability, but these UML boundaries do not form
+part of the model content and are not retained when the model content is transferred between environments.
+UML Packages
+UML Packages do not form part of the model, unless the package is stereotyped as an OWL Ontology.
+OWL ontology packages may not be nested within other OWL ontology packages.
+Modelers may arrange packages as appropriate for the usage to which they intend to put the model, and as part of this
+they may elect to make hierarchical structures of packages. Packages which are not stereotypes as OWL ontologies may
+be used for the purposes of such organization. Such packages may only contain other such packages or OWL ontology
+packages (that is, they should contain no loose classes or other constructs). Such packages do not form part of the model
+content, and will not be retained when the model content is transferred between environments.
+No relationships between packages should be interpreted as, or created to imply, any relationship between ontologies.
+All ontology imports must be explicitly modeled using the ODM "owlImports" construct. Each ontology should contain a
+diagram showing the full set of OWL imports required for that ontology, up to and including the "Lattice" ontology.
+240 Financial Industry Business Ontology Foundations, v1.2
+
+===== [原文第 249 页] =====
+
+Annex E: Creating Applications with FIBO (Informative)
+E1. Introduction
+This annex contains guidelines on the production of operational applications that take the various FIBO Business
+Conceptual Ontologies as a point of reference. Such applications include operational OWL ontologies and applications
+based on conventional data models. The sub clauses below set out the overarching principles for creating such
+applications, and itemize the things to consider when deriving operational ontologies or logical data models from the
+content in those FIBO specifications.
+E.1.1 Principles
+These are the basic principles in order to avoid making assertions which contradict those assertions already made in
+FIBO:
+1. It is not necessary to include all the ancestor classes but disjoints asserted between those ancestor classes must
+be respected
+2. Two classes cannot be introduced into the same logical class hierarchy which have ancestors which are disjoint
+in FIBO. This is because otherwise it becomes possible to introduce contradictions or data structures which cor-
+respond to contradictory or untrue (or absurd) facts about the world.
+3. Relationships which have restrictions defined for them (for example functional object properties) may not be
+extended to have looser multiplicity in logical data models but they may be further restricted.
+4. New facts or relationships should not be introduced which directly contradict some fact in the FIBO terms
+which are used, or in any FIBO terms which are not directly used but which have a bearing on the terms which
+are used.
+E.1.2 Operational Ontologies
+The following questions are to be considered when creating an operational OWL ontology using terms set out in one or
+more of the FIBO Business Conceptual Ontologies:
+- When to replace an object property with a Boolean
+- Shortening the inheritance hierarchy
+- Using independent things without relative things
+- Redefining Relative Things as Independent Things
+This is valid when the context of the application matches the “Mediating Thing” that is the context in
+o
+which the Relative Thing is defined
+Example: Legal Entity is a relative thing but for an application whose scope is constrained to one
+o
+jurisdiction or LEI issuer, it can be treated as an Independent Thing
+- Use of property chains
+- Extraction of single-inheritance (monohierarchical) taxonomy
+May also be conformant, as a sub-set of the FIBO material
+o
+- OWL Restrictions versus rdfsSubPropertyOf relations between multiple object properties.
+Financial Industry Business Ontology Foundations, v1.2 241
+
+===== [原文第 250 页] =====
+
+E.1.3 Conventional Applications
+The following questions are to be considered when creating a logical data model using terms set out in one or more of the
+FIBO Business Conceptual Ontologies:
+- Possible architectures
+Use of semantically under-specified classes, with enumerations to identify semantics
+o
+Other styles –e.g., a direct rendition of the ontology with addition of database keys
+o
+- General
+Enumerations – don’t have mixed semantics in one enumerated datatype (causes combinational
+o
+explosions).
+Text: when to collapse a chain of properties that end in a text field, with just an attribute that has text as
+o
+a datatype.
+Combining pairs of object properties into one association – with the object property names as the labels
+o
+of the ends of the association.
+- UML considerations
+When to render object properties with a specific archetype, as UML Associations or Generalizations
+o
+Multiplicity
+o
+- Relative Things
+These may be treated as independent classes when the context of the application matches the
+o
+“Mediating Thing” that is the context in which the Relative Thing is defined.
+Example: Legal Entity is a relative thing but for an application whose scope is constrained to one
+o
+jurisdiction or LEI issuer, it can be treated as an Independent Thing.
+- Localization within a part of the taxonomy
+Patterns for taking a starting point within the hierarchy (e.g., MBS versus Bond versus Security), and
+o
+navigating each of the object properties that apply at that level, navigating downwards (but not
+upwards) in the taxonomy of things that are the range of the object property, and defining these as the
+full possible scope of the model.
+- Extraction via Context
+From a given “Mediating Thing,” navigate to each of the “Relative Things” defined in that context, and
+o
+each of the “Independent Things” that may take on the “identity” property of those relative things – this
+should result in a set of all and only those things needed for the application.
+242 Financial Industry Business Ontology Foundations, v1.2

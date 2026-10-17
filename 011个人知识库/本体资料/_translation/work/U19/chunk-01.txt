@@ -1,0 +1,2000 @@
+
+===== [原文第 1 页] =====
+
+An OMG® FIBO® Business Entities Publication
+OBJECT MANAGEMENT GROUP
+Financial Industry Business Ontology –
+Business Entities
+Version 1.0
+OMG Document Number: formal/2018-01-01
+Release Date: January 2018
+Normative Reference: http://www.omg.org/spec/EDMC-FIBO / BE /1.0/
+Normative Machine Consumable Files:
+http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/Corporations/Corporations.rdf
+http://www.omg.org/spec/EDMC-FIBO/ BE /FunctionalEntities/FunctionalEntities.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/FunctionalEntities/FunctionalEntities.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/FunctionalEntities/Publishers.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/FunctionalEntities/Publishers.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/CorporateBodies.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/CorporateBodies.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/FormalBusinessOrganizations.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/FormalBusinessOrganizations.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/LegalPersons.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/LegalPersons.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/LEIEntities.rdf
+
+===== [原文第 2 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/LegalEntities/LEIEntities.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/ControlParties.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/ControlParties.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateControl.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/CorporateControl.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateOwnership.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/CorporateOwnership.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/Executives.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/OwnershipAndControl/Executives.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/OwnershipParties.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/OwnershipParties.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/Partnerships/Partnerships.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/Partnerships/Partnerships.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/PrivateLimitedCompanies/PrivateLimitedCompanies.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/PrivateLimitedCompanies/PrivateLimitedCompanies.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/SoleProprietorships/SoleProprietorships.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/SoleProprietorships/SoleProprietorships.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/Trusts/Trusts.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/Trusts/Trusts.rdf
+http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/Corporations/Corporations.xml
+http://www.omg.org/spec/EDMC-FIBO/ BE / FunctionalEntities/FunctionalEntities .xml
+http://www.omg.org/spec/EDMC-FIBO/ BE /201 50201 /FunctionalEntities/FunctionalEntities.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/FunctionalEntities/Publishers.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/FunctionalEntities/Publishers.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/CorporateBodies.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/CorporateBodies.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/FormalBusinessOrganizations.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/FormalBusinessOrganizations.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/LegalPersons.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/LegalPersons.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/LEIEntities.xml
+FIBO-Business Entities, v1.0 ii
+
+===== [原文第 3 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/LegalEntities/LEIEntities.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/ControlParties.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/ControlParties.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateControl.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/CorporateControl.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateOwnership.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/CorporateOwnership.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/Executives.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/OwnershipAndControl/Executives.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/OwnershipParties.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/OwnershipParties.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/Partnershipsl/Partnerships.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/Partnerships/Partnerships.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/PrivateLimitedCompanies/PrivateLimitedCompanies.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/PrivateLimitedCompanies/PrivateLimitedCompanies.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/SoleProprietorships/SoleProprietorships.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/SoleProprietorships/SoleProprietorships.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/Trusts/Trusts.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/Trusts/Trusts.xml
+http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/Corporations/Corporations.xmi
+http://www.omg.org/spec/EDMC-FIBO/ BE / FunctionalEntities/FunctionalEntities .xmi
+http://www.omg.org/spec/EDMC-FIBO/ BE /201 50201 / FunctionalEntities/FunctionalEntities.xm i
+http://www.omg.org/spec/EDMC-FIBO/BE/FunctionalEntities/Publishers.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/FunctionalEntities/Publishers.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/CorporateBodies.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/CorporateBodies.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/FormalBusinessOrganizations.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/FormalBusinessOrganizations.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/LegalPersons.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/LegalEntities/LegalPersons.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/LegallEntities/LEIEntities.xmi
+FIBO-Business Entities, v1.0 iii
+
+===== [原文第 4 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/LegalEntities/LEIEntities.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/ControlParties.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/ControlParties.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateControl.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/CorporateControl.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateOwnership.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/CorporateOwnership.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/Executives.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/OwnershipAndControl/Executives.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/OwnershipParties.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/OwnershipAndControl/OwnershipParties.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/Partnershipsl/Partnerships.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/Partnerships/Partnerships.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/PrivateLimitedCompanies/PrivateLimitedCompanies.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/PrivateLimitedCompanies/PrivateLimitedCompanies.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/SoleProprietorships/SoleProprietorships.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20160201/SoleProprietorships/SoleProprietorships.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/Trusts/Trusts.xmi
+http://www.omg.org/spec/EDMC-FIBO/BE/20150201/Trusts/Trusts.xmi
+__________________________________________________
+Note: The latest version of each of the machine-readable files listed above (normative and informative) can also
+be found at the corresponding non-versioned URL, i.e., at the URL listed without the “/201xxxxx/” component.
+FIBO-Business Entities, v1.0 iv
+
+===== [原文第 5 页] =====
+
+Copyright © 2014-2017, EDM Council
+Copyright © 2014-2017, Object Management Group, Inc.
+USE OF SPECIFICATION – TERMS, CONDITIONS & NOTICES
+The material in this document details an Object Management Group specification in accordance with the terms,
+conditions and notices set forth below. This document does not represent a commitment to implement any
+portion of this specification in any company's products. The information contained in this document is subject to
+change without notice.
+LICENSES
+The companies listed above have granted to the Object Management Group, Inc. (OMG) a nonexclusive,
+royalty-free, paid up, worldwide license to copy and distribute this document and to modify this document and
+distribute copies of the modified version. Each of the copyright holders listed above has agreed that no person
+shall be deemed to have infringed the copyright in the included material of any such copyright holder by reason
+of having used the specification set forth herein or having conformed any computer software to the
+specification.
+Subject to all of the terms and conditions below, the owners of the copyright in this specification hereby grant
+you a fully-paid up, non-exclusive, nontransferable, perpetual, worldwide license (without the right to
+sublicense), to use this specification to create and distribute software and special purpose specifications that are
+based upon this specification, and to use, copy, and distribute this specification as provided under the Copyright
+Act; provided that: (1) both the copyright notice identified above and this permission notice appear on any
+copies of this specification; (2) the use of the specifications is for informational purposes and will not be copied
+or posted on any network computer or broadcast in any media and will not be otherwise resold or transferred for
+commercial purposes; and (3) no modifications are made to this specification. This limited permission
+automatically terminates without notice if you breach any of these terms or conditions. Upon termination, you
+will destroy immediately any copies of the specifications in your possession or control.
+PATENTS
+The attention of adopters is directed to the possibility that compliance with or adoption of OMG specifications
+may require use of an invention covered by patent rights. OMG shall not be responsible for identifying patents
+for which a license may be required by any OMG specification, or for conducting legal inquiries into the legal
+validity or scope of those patents that are brought to its attention. OMG specifications are prospective and
+advisory only. Prospective users are responsible for protecting themselves against liability for infringement of
+patents.
+GENERAL USE RESTRICTIONS
+Any unauthorized use of this specification may violate copyright laws, trademark laws, and communications
+regulations and statutes. This document contains information which is protected by copyright. All Rights
+Reserved. No part of this work covered by copyright herein may be reproduced or used in any form or by any
+means--graphic, electronic, or mechanical, including photocopying, recording, taping, or information storage
+and retrieval systems--without permission of the copyright owner.
+FIBO-Business Entities, v1.0 v
+
+===== [原文第 6 页] =====
+
+DISCLAIMER OF WARRANTY
+WHILE THIS PUBLICATION IS BELIEVED TO BE ACCURATE, IT IS PROVIDED "AS IS" AND MAY
+CONTAIN ERRORS OR MISPRINTS. THE OBJECT MANAGEMENT GROUP AND THE COMPANIES
+LISTED ABOVE MAKE NO WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, WITH REGARD TO
+THIS PUBLICATION, INCLUDING BUT NOT LIMITED TO ANY WARRANTY OF TITLE OR
+OWNERSHIP, IMPLIED WARRANTY OF MERCHANTABILITY OR WARRANTY OF FITNESS FOR A
+PARTICULAR PURPOSE OR USE. IN NO EVENT SHALL THE OBJECT MANAGEMENT GROUP OR
+ANY OF THE COMPANIES LISTED ABOVE BE LIABLE FOR ERRORS CONTAINED HEREIN OR FOR
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, RELIANCE OR COVER DAMAGES,
+INCLUDING LOSS OF PROFITS, REVENUE, DATA OR USE, INCURRED BY ANY USER OR ANY
+THIRD PARTY IN CONNECTION WITH THE FURNISHING, PERFORMANCE, OR USE OF THIS
+MATERIAL, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+The entire risk as to the quality and performance of software developed using this specification is borne by you.
+This disclaimer of warranty constitutes an essential part of the license granted to you to use this specification.
+RESTRICTED RIGHTS LEGEND
+Use, duplication or disclosure by the U.S. Government is subject to the restrictions set forth in subparagraph (c)
+(1) (ii) of The Rights in Technical Data and Computer Software Clause at DFARS 252.227-7013 or in
+subparagraph (c)(1) and (2) of the Commercial Computer Software - Restricted Rights clauses at 48 C.F.R.
+52.227-19 or as specified in 48 C.F.R. 227-7202-2 of the DoD F.A.R. Supplement and its successors, or as
+specified in 48 C.F.R. 12.212 of the Federal Acquisition Regulations and its successors, as applicable. The
+specification copyright owners are as indicated above and may be contacted through the Object Management
+Group, 109 Highland Avenue, Needham, MA 02494, U.S.A.
+TRADEMARKS
+CORBA®, CORBA logos®, FIBO®, Financial Industry Business Ontology®, FINANCIAL INSTRUMENT
+GLOBAL IDENTIFIER®, IIOP®, IMM®, Model Driven Architecture®, MDA®, Object Management Group®,
+OMG®, OMG Logo®, SoaML®, SOAML®, SysML®, UAF®, Unified Modeling Language®, UML®, UML Cube
+Logo®, VSIPL®, and XMI® are registered trademarks of the Object Management Group, Inc.
+For a complete list of trademarks, see: http://www.omg.org/legal/tm_list.htm. All other products or company
+names mentioned are used for identification purposes only, and may be trademarks of their respective owners.
+COMPLIANCE
+The copyright holders listed above acknowledge that the Object Management Group (acting itself or through its
+designees) is and shall at all times be the sole entity that may authorize developers, suppliers and sellers of
+computer software to use certification marks, trademarks or other special designations to indicate compliance
+with these materials.
+Software developed under the terms of this license may claim compliance or conformance with this
+specification if and only if the software compliance is of a nature fully matching the applicable compliance
+points as stated in the specification. Software developed only partially matching the applicable compliance
+points may claim only that the software was based on this specification, but may not claim compliance or
+conformance with this specification. In the event that testing suites are implemented or approved by Object
+FIBO-Business Entities, v1.0 vi
+
+===== [原文第 7 页] =====
+
+Management Group, Inc., software developed using this specification may claim compliance or conformance
+with the specification only if the software satisfactorily completes the testing suites.
+OMG's Issue Reporting Procedure
+All OMG specifications are subject to continuous review and improvement. As part of this process we
+encourage readers to report any ambiguities, inconsistencies, or inaccuracies they may find by completing the
+Issue Reporting Form listed on the main web page http://www.omg.org, under Documents, Report a Bug/Issue
+(http://issues.omg.org/issues/create-new-issue).
+FIBO-Business Entities, v1.0 vii
+
+===== [原文第 8 页] =====
+
+This page intentionally left blank.
+FIBO-Business Entities, v1.0 viii
+
+===== [原文第 9 页] =====
+
+Table of Contents
+1 Scope........................................................................................................................1
+1.1 Overview.......................................................................................................................1
+1.2 Scope of Financial Industry Business Ontologies for Business Entities.........................1
+1.2.1 How This Specification Fits with the Overall FIBO..................................................................1
+1.2.2 Business Scope......................................................................................................................1
+1.3 Definitions.....................................................................................................................2
+1.3.1 Definitions Policy....................................................................................................................2
+2 Conformance............................................................................................................2
+2.1 Applications for which Conformance Points Exist..........................................................2
+2.2 Conformance Points......................................................................................................3
+2.2.1 Conformant Technical Applications.........................................................................................3
+2.2.2 Conformant Extensions..........................................................................................................3
+3 References...............................................................................................................4
+3.1 Normative References...................................................................................................4
+3.2 Non-normative References............................................................................................5
+4 Terms and Definitions...............................................................................................5
+5 Symbols and Abbreviations......................................................................................6
+5.1 Symbols........................................................................................................................6
+5.2 Abbreviations.................................................................................................................6
+6 Additional Information...............................................................................................6
+6.1 Audience.......................................................................................................................6
+6.1.1 Standards Community............................................................................................................7
+6.1.2 Finance Industry Business and Regulatory Community.........................................................7
+6.1.3 Information Technology (IT) Architects, Enterprise Architects, and Developers......................7
+6.1.4 Taxonomists and Ontologists..................................................................................................7
+6.2 Acknowledgements.......................................................................................................7
+6.3 Notation.........................................................................................................................9
+7 Introduction.............................................................................................................11
+7.1 Audiences....................................................................................................................11
+7.1.1 Audience for this sub clause.................................................................................................11
+7.1.2 Reading this Standard..........................................................................................................11
+7.2 Specification Overview................................................................................................11
+7.2.1 Non-Technical Overview.......................................................................................................11
+7.2.2 Technical Overview...............................................................................................................11
+7.3 Business Usage Scenarios..........................................................................................12
+7.3.1 Business Entities Usage Scenarios......................................................................................12
+8 Architecture.............................................................................................................13
+8.1 Overview.....................................................................................................................13
+8.2 Dependencies on Other FIBO Specifications..............................................................13
+FIBO-Business Entities, v1.0 ix
+
+===== [原文第 10 页] =====
+
+8.3 “About” BE Vocabularies.............................................................................................13
+8.4 Namespace Definitions................................................................................................13
+9 Model Content Reports...........................................................................................17
+9.1 Overview.....................................................................................................................17
+9.2 Module: Legal Entities.................................................................................................17
+9.2.1 Ontology: Legal Persons......................................................................................................17
+9.2.2 Ontology: Formal Business Organizations............................................................................27
+9.2.3 Ontology: Corporate Bodies.................................................................................................36
+9.2.4 Ontology: LEI Entities...........................................................................................................42
+9.3 Module: Corporations..................................................................................................45
+9.3.1 Ontology: Corporations.........................................................................................................45
+9.4 Module: Partnerships..................................................................................................50
+9.4.1 Ontology: Partnerships.........................................................................................................51
+9.5 Module: Trusts.............................................................................................................62
+9.5.1 Ontology: Trusts....................................................................................................................62
+9.6 Module: Ownership and Control..................................................................................70
+9.6.1 Ontology: Ownership Parties................................................................................................70
+9.6.2 Ontology: Control Parties......................................................................................................77
+9.6.3 Ontology: Corporate Ownership...........................................................................................89
+9.6.4 Ontology: Corporate Control................................................................................................93
+9.6.5 Ontology: Executives..........................................................................................................103
+9.7 Module: Functionally Defined Business Entities.........................................................117
+9.7.1 Ontology: Functional Entities..............................................................................................117
+9.7.2 Ontology: Publishers...........................................................................................................121
+9.8 Module: Sole Proprietorships....................................................................................123
+9.8.1 Ontology: Sole Proprietorships...........................................................................................124
+9.9 Module: Private Limited Companies..........................................................................126
+9.9.1 Ontology: Private Limited Companies.................................................................................126
+Annex A: Deliverables Included with this Specification (normative).........................129
+FIBO-Business Entities, v1.0 x
+
+===== [原文第 11 页] =====
+
+Preface
+OMG
+Founded in 1989, the Object Management Group, Inc. (OMG) is an open membership, not-for-profit computer
+industry standards consortium that produces and maintains computer industry specifications for interoperable,
+portable, and reusable enterprise applications in distributed, heterogeneous environments. Membership includes
+Information Technology vendors, end users, government agencies, and academia.
+OMG member companies write, adopt, and maintain its specifications following a mature, open process.
+OMG’s specifications implement the Model Driven Architecture® (MDA®), maximizing ROI through a full-
+lifecycle approach to enterprise integration that covers multiple operating systems, programming languages,
+middleware and networking infrastructures, and software development environments. OMG’s specifications
+include: UML® (Unified Modeling Language®); CORBA® (Common Object Request Broker Architecture);
+CWM™ (Common Warehouse Metamodel™); and industry-specific standards for dozens of vertical markets.
+More information on the OMG is available at http://www.omg.org/.
+OMG Specifications
+As noted, OMG specifications address middleware, modeling and vertical domain frameworks. All OMG
+Specifications are available from the OMG website at:
+http://www.omg.org/spec
+All of OMG’s formal specifications may be downloaded without charge from our website. (Products
+implementing OMG specifications are available from individual suppliers.) Copies of specifications, available
+in PostScript and PDF format, may be obtained from the Specifications Catalog cited above or by contacting the
+Object Management Group, Inc. at:
+OMG Headquarters
+109 Highland Avenue
+Needham, MA 02494
+USA
+Tel: +1-781-444-0404
+Fax: +1-781-444-0320
+Email: pubs@omg.org
+Certain OMG specifications are also available as ISO standards. Please consult http://www.iso.org
+Issues
+The reader is encouraged to report any technical or editing issues/problems with this specification via the report
+form at:
+http://issues.omg.org/issues/create-new-issue
+FIBO-Business Entities, v1.0 xi
+
+===== [原文第 12 页] =====
+
+This page intentionally left blank.
+FIBO-Business Entities, v1.0 xii
+
+===== [原文第 13 页] =====
+
+1 Scope
+1.1 Overview
+The FIBO Business Entities (BE) specification provides general and finance domain-specific concepts that define legal
+and business entities, including, but not limited to, any entity that may open an account, take out a loan, participate in
+any public or private offering of securities, or other business activities that require financial services (e.g., sole
+proprietorship, corporation, partnership, or trust, as well as governmental and not for profit organizations).
+The Business Entities (BE) Specification is part of a family of specifications called the Financial Industry Business
+Ontology (FIBO). FIBO is a modularized formal model of the concepts represented by finance industry terms as used
+in official communications such as contracts, product/service specifications and governance and regulatory compliance
+reporting. The scope of finance industry encompasses a broad range of organizations that manage money, including
+credit unions, banks, credit card companies, insurance companies, consumer finance companies, stock brokerages,
+investment funds and some government sponsored enterprises. The high-level legal and business entities concepts
+required to support the definition of financial services entities and the relationships between them, as well as other
+business entities that may require financial services of any kind are provided in this specification.
+The [Foundations] specification describes the modeling notation which has been employed and the requirements for
+presentation of this material to domain experts.
+1.2 Scope of Financial Industry Business Ontologies for Business
+Entities
+1.2.1 How This Specification Fits with the Overall FIBO
+This specification describes a set of ontologies of and relating to business entities, including legal entities and specific
+forms of entity, within the overall framework and heading of the Financial Industry Business Ontology (FIBO). The
+ontology content described in this specification is developed and maintained using the same modeling framework as all
+FIBO ontologies. It uses, either by extension or by reference, a sub-set of the “Foundational” mid-level ontologies
+described in [Foundations].
+1.2.2 Business Scope
+The business scope of this specification is all terms relating to and descriptive and/or definitive of a range of business
+entities and legal entities that are considered by financial industry firms, regulators and other industry participants to be
+of relevance in the financial services domain.
+The scope of the concepts in this specification are those common to:
+• Legal entities.
+• Formal organizations.
+• Terms definitive of or descriptive of companies incorporated by the issuance of shares and other forms of
+incorporated entity.
+• Terms which define the existence of other kinds of legal entity.
+• Terms specific to trusts.
+• Terms defining the relationships for example of ownership and control between and among the kinds of
+organization listed above.
+FIBO-Business Entities, v1.0 1
+
+===== [原文第 14 页] =====
+
+• Entities defined not by their legal structure but according to their role or function, including but not limited to
+banks, non-profit entities, government bodies, non-government and quasi-non government organizations,
+international bodies and the like.
+1.3 Definitions
+The human readable definitions associated with every concept, property, and individual defined herein have been
+developed following guidelines specified in ISO 704 [ISO 704] for construction of definitions, similar to typical
+Aristotelian styling for definition development. They have been adapted from a number of standard business and
+financial industry references as well as from the relevant regulations, by a team of business subject matter experts.
+Source materials for these definitions are referenced to the degree possible. The process by which team development of
+FIBO content is accomplished has evolved significantly since the original FIBO Foundations [Foundations] RFC
+submission, and minutes from most of the working group sessions are available from the EDM Council wiki.
+Contributors from a variety of IT and business backgrounds, from a number of leading institutions and related
+consultancies have reviewed this material internally as a part of that process. Content was also derived from the original
+EDM Council Semantics Repository as appropriate.
+1.3.1 Definitions Policy
+In some cases, definitions have been obtained from third party sources. The policy for arriving at definitions for the
+FIBO industry terms was as follows (and remains so for future iterations and extensions):
+1. In the absence of a definition endorsed by the subject matter experts for a term, “Barrons DICTIONARY OF
+FINANCE AND INVESTMENT TERMS, 8th Edition John Downes and Jordan Elliot Goodman” shall be
+used.
+2. If a term and its acceptable definition is not in the Barrons Dictionary, then
+http://www.investopedia.com/dictionary/ shall be the authoritative source, subject to licensing requirements
+being met.
+3. If a term and its acceptable definition is not in either the Barrons Dictionary or the investopedia dictionary,
+then http://www.bankersalmanac.com/addcon/dictionary/ shall be the authoritative source.
+4. If a term has no acceptable definition in these Financial Industry sources or does not exist in these Financial
+Industry sources, then http://www.merriam-webster.com shall be the authoritative source.
+5. When there is a conflict with the definition of a Financial Industry term with the same term in another
+Industry, the Financial Industry definition will be used within FIBO.
+In all cases the source from which the definition was obtained, or from which it was adapted, is recorded in annotation
+metadata for that concept.
+2 Conformance
+2.1 Applications for which Conformance Points Exist
+This clause defines conformance points for the following types of artifacts:
+• Technical applications of FIBO such as logical data models, XML schemas, operational ontologies, code, and
+other technical artifacts
+• Extensions of FIBO
+2 FIBO-Business Entities, v1.0
+
+===== [原文第 15 页] =====
+
+• Representations of FIBO for business consumption
+o In diagrams
+o In spreadsheets or tables
+Conformance of technical applications of FIBO is the most important conformance point, because it addresses the core
+issue of what it means to conform to the ontologies that FIBO defines.
+Note that in addition to conformant applications, there are a number of scenarios in which someone may make use of
+the FIBO ontologies as a business conceptual model while applying their own design to meet their requirements. It is
+not possible to define specific conformance points for each of the possible ways in which one may legitimately develop
+a conventional database application or an operational OWL ontology that would be a good application.
+2.2 Conformance Points
+These consist of the generic FIBO conformance points defined in further detail in [Foundations], applied to the specific
+ontologies in this Specification.
+This specification has the following conformance points:
+2.2.1 Conformant Technical Applications
+• If a technical application is FIBO Model Conformant† with the complete set of FIBO BE ontologies, then the
+application satisfies Full FIBO BE Model Conformance.
+• If a technical application is FIBO Model Conformant with a particular FIBO BE ontology, then the application
+satisfies FIBO BE Ontology Conformance for that particular ontology. There is thus a separate conformance
+point for each ontology in Clause 9.
+† “FIBO Model Conformant” is defined in [Foundations].
+2.2.2 Conformant Extensions
+• If an ontology is FIBO Extension Conformant† for an ontology in BE, and FIBO ODM Conformant†, then it
+satisfies FIBO BE Extension in ODM for that ontology. If this holds for all the ontologies in BE, then it
+satisfies FIBO BE-Full Extension in ODM.
+• If an ontology is FIBO Extension Conformant† for an ontology in BE, and FIBO OWL Conformant†, then it
+satisfies FIBO BE Extension in OWL for that ontology. If this holds for all the ontologies in BE, then it satisfies
+FIBO BE-Full Extension in OWL.
+† “FIBO Extension Conformant”, “FIBO ODM Conformant” and “FIBO OWL Conformant” are defined in
+[Foundations].
+FIBO-Business Entities, v1.0 3
+
+===== [原文第 16 页] =====
+
+3 References
+3.1 Normative References
+The following normative documents contain provisions which, through reference in this text, constitute provisions of
+this specification. For dated references, subsequent amendments to, or revisions of, any of these publications do not
+apply.
+Reference Description
+[Dublin Core] DCMI Metadata Terms, Issued 2013-06-14 by the Dublin Core Metadata
+Initiative. Available at http://www.dublincore.org/documents/dcmi-terms/.
+[FIBO Foundations] Financial Industry business Ontology (FIBO) – Foundations. Available at
+http://www.omg.org/spec/EDMC-FIBO/FND/.
+[ISO 1087] ISO 1087-1:2000 Terminology — Vocabulary — Part 1: Theory and
+application
+[MOF Core] Meta Object Facility (MOF™) Core, v2.4.1. OMG Available
+Specification, formal/2011-08-07. Available at
+http://www.omg.org/spec/MOF/2.4.1/.
+[MOF XMI] MOF 2/XMI (XML Metadata Interchange) Mapping Specification, v2.4.1.
+OMG Available Specification, formal/2011-08-09. Available at
+http://www.omg.org/spec/XMI/2.4.1/.
+[ODM] Ontology Definition Metamodel™ (ODM™). Available at
+http://www.omg.org/spec/ODM/.
+[OMG AB Specification Metadata] OMG Architecture Board recommendations for specification of ontology
+metadata, Available at
+http://www.omg.org/techprocess/ab/SpecificationMetadata/
+[OWL 2] OWL 2 Web Ontology Language Quick Reference Guide (Second
+Edition), W3C Recommendation 11 December 2012. Available at
+http://www.w3.org/TR/2012/REC-owl2-quick-reference-20121211/.
+[RDF 1.1] RDF 1.1 Concepts and Abstract Syntax, W3C Last Call Working Draft.
+Latest version Available at http://www.w3.org/TR/2013/WD-rdf11-
+concepts-20130723/
+[RDF Concepts] Resource Description Framework (RDF): Concepts and Abstract Syntax.
+Graham Klyne and Jeremy J. Carroll, Editors. W3C Recommendation, 10
+February 2004. Latest version is available at http://www.w3.org/TR/rdf-
+concepts/.
+[RDF Schema] RDF Vocabulary Description Language 1.0: RDF Schema. Dan Brickley
+and R.V. Guha, Editors. W3C Recommendation, 10 February 2004. Latest
+version is available at http:// www.w3.org/TR/rdf-schema/.
+[SKOS] SKOS Simple Knowledge Organization System Reference, W3C
+Recommendation 18 August 2009. Available at
+http://www.w3.org/TR/2009/REC-skos-reference-20090818/.
+[UML2] Unified Modeling Language™ (UML®), version 2.4.1. OMG
+Specification, formal/2011-08-06. Available at
+http://www.omg.org/spec/UML/2.4.1/.
+4 FIBO-Business Entities, v1.0
+
+===== [原文第 17 页] =====
+
+[Unicode] The Unicode Standard, Version 3, The Unicode Consortium, Addison-
+Wesley, 2000. ISBN 0-201-61633-5, as updated from time to time by the
+publication of new versions. (See http://
+www.unicode.org/unicode/standard/versions/ for the latest version and
+additional information on versions of the standard and of the Unicode
+Character Database).
+[UTF-8] RFC 3629: UTF-8, a transformation format of ISO 10646. F. Yergeau.
+IETF, November 2003, http://www.ietf.org/rfc/rfc3629.txt
+[W3C Datatypes in RDF and OWL] XML Schema Datatypes in RDF and OWL, W3C Working Group Note 14
+March 2006, Available at http://www.w3.org/TR/2006/NOTE-swbp-xsch-
+datatypes-20060314/.
+[XML Schema Datatypes] XML Schema Part 2: Datatypes. W3C Recommendation 02 May 2000.
+Latest version is available at http://www.w3.org/TR/xmlschema-2/.
+3.2 Non-normative References
+The following informative documents are referenced throughout this text or in parts of the Annexes.
+Reference Description
+[ODM 1.1 RTF Report] ODM 1.1 RTF Report, November 2013. Available from the ODM 1.1 RTF as
+document number ptc/13-08-01. Available at http://www.omg.org/cgi-
+bin/doc?ptc/13-08-01
+[OMV] Ontology Metadata Vocabulary (OMV) - http://omv2.sourceforge.net/ (a
+standard giving metadata for ontology-level information)
+[W3C Organization Ontology] W3C Organization Ontology. Available at: http://www.w3.org/TR/vocab-org/
+4 Terms and Definitions
+For the purposes of this specification, the following terms and definitions apply.
+Content
+Definition: Subject matter or meta-content.
+Business conceptual model
+Definition: A model which represents and only represents business subject matter without
+reference to the design of any solution or data model representation.
+Ontology
+Definition: A formalization of a conceptualization. For the purposes of this specification the
+formalization is in OWL, using ODM as a means to render this, and the
+conceptualization is that of business subject matter.
+Operational Ontology
+Definition: An ontology which is intended for use within some application.
+FIBO-Business Entities, v1.0 5
+
+===== [原文第 18 页] =====
+
+Subject matter
+Definition: Information about things in the universe of discourse; the essential facts, data, or
+ideas that constitute the basis of spoken, written, or artistic expression or
+representation; often : the substance as distinguished from the form especially of an
+artistic or literary production.
+Taxonomy
+Definition: A set of terms which stand in some classification relation to one another.
+5 Symbols and Abbreviations
+5.1 Symbols
+There are no symbols introduced by this specification.
+5.2 Abbreviations
+The following abbreviations are used throughout this specification:
+• LEI – Legal Entity Identifier
+• OWL – Web Ontology Language
+• ODM – Ontology Definition Metamodel
+• RDF – Resource Definition Framework
+• SME – Subject Matter Expert
+• UML – Unified Modeling Language
+• URI – Uniform Resource Identifier
+• URL – Uniform Resource Locator
+• XMI – XML Metadata Interchange
+• XML – eXtensible Markup Language
+Additional symbols and abbreviations that are used only in annexes to this specification are given in those annexes.
+6 Additional Information
+6.1 Audience
+This specification has the following audiences:
+• The standards community
+• The finance industry business and regulatory community
+• Information Technology (IT) architects
+• Taxonomists and Ontologists
+6 FIBO-Business Entities, v1.0
+
+===== [原文第 19 页] =====
+
+6.1.1 Standards Community
+This audience is intended to be able to follow and validate the way in which this specification documents the models
+(ontologies) defined herein.
+6.1.2 Finance Industry Business and Regulatory Community
+As noted in the clause on conformance (Clause 2) this specification defines concepts, relationships among those
+concepts, logical sentences that refine the meaning of those concepts, and well-known individuals (such as for specific
+regulatory agencies, central banks, and registries) that instantiate those concepts for use by business subject matter
+experts. There may be technical details in some of the diagrams, as well as logic expressions in tables that are not
+targeted at this audience, but the concepts and annotations, including definitions, examples, explanatory notes, and so
+on, in the tables accompanying the diagrams should be consumable and relevant for this audience.
+6.1.3 Information Technology (IT) Architects, Enterprise Architects, and
+Developers
+These include but are not limited to:
+• Tool vendors and developers
+• Other content providers / enriched content providers
+• Business Analysts – anyone who use the model on site, whether they are a modeler, a metadata analyst, etc.
+• Technology Management
+The bulk of the “Architecture” section is intended to be read and understood by these audiences and by the
+‘Taxonomists and Ontologists’ audience.
+6.1.4 Taxonomists and Ontologists
+Much of the material in this specification is intended to be read and understood by those responsible for developing
+taxonomies and ontologies for the business. Such individuals must be familiar with first order logic, description logics,
+and the W3C family of specifications for the RDF [RDF Concepts] and OWL [OWL 2] languages. They should also be
+familiar with the Ontology Definition Metamodel [ODM] representation of these languages. The entire specification,
+including the details relevant to conformance (Clause 2), and as well as the architecture and overall approach (Clause
+8), and especially the content of the ontologies (Clause 9), is important for this audience.
+6.2 Acknowledgements
+The following organization submitted this specification:
+• Enterprise Data Management Council
+The following companies have provided significant expertise and resources in the development of its content and
+architecture:
+• Adaptive Inc.
+• Australia and New Zealand Banking Group
+• AVOX/DTCC
+• Bank of America
+• Barclays Capital
+FIBO-Business Entities, v1.0 7
+
+===== [原文第 20 页] =====
+
+• BBH
+• Bloomberg LP
+• Business Semantics
+• CIBC
+• Citigroup Inc.
+• Credit Suisse Group AG
+• CUSIP
+• The Federal National Mortgage Association (Fannie Mae)
+• David Frankel Consulting
+• FacetApp
+• Fidelity
+• GoldenSource Corporation
+• HSBC Holdings plc
+• JPMorgan Chase & Co.
+• The Manufacturers Life Insurance Company
+• Michigan State University
+• Model Driven Solutions
+• Model Systems
+• Morgan Stanley
+• MphasiS
+• National Australia Bank
+• No Magic
+• Nomos Software
+• Nordea Bank
+• Oakland University
+• OntoAge
+• OpenFinance
+• PricewaterhouseCoopers L.L.P
+• Revelytix
+• Sallie Mae
+• SAP
+• Semantic Arts
+• State Street
+• Sungard
+• SWIFT
+• Tahoe Blue
+• Thematix Partners LLC
+• Thomson Reuters
+• UBS AG
+• University of British Columbia
+• University College Cork
+8 FIBO-Business Entities, v1.0
+
+===== [原文第 21 页] =====
+
+• Wells Fargo
+• Wizdom Systems, Inc.
+6.3 Notation
+The diagrams included herein are ODM-compliant UML diagrams, in other words, they conform to the UML Profiles
+for RDF and OWL specified in the OMG’s Ontology Definition Metamodel [ODM] Specification. This includes the set
+of UML stereotypes and graphical notation used in the diagrams provided.
+The color scheme employed in these diagrams includes:
+• Basic OWL Classes: white for classes defined within the current (local) ontology, amber for classes defined
+within an imported (referenced) ontology
+• OWL Restriction Classes and other Class Expressions (unions, intersection, complements): green
+• OWL Object Properties: blue
+• OWL Data Properties: dark gray
+• OWL Datatypes: pink
+• OWL Individuals: light gray
+Within the context of this specification (and the FIBO specifications on which it depends), a module is group of
+ontologies, organized as a subdomain with respect to the BE namespace and as a folder from a file management
+perspective. One or more ontologies are contained in each of the modules in this specification (e.g., Corporations, Legal
+Entities, Partnerships). For each module there is an “about” file, which provides metadata about the module, specified
+in tabular form. Each of the primary ontologies in a given module is defined as an ODM-compliant UML model as well
+as in OWL (aside from the “about” file, which is expressed in RDF/XML only). The normative ontology is expressed in
+ODM XMI (i.e., XMI that conforms to the ODM metamodels for RDF and OWL), ODM UML XMI (i.e., that
+conforms to the UML Profiles for RDF and OWL in the ODM specification), and in RDF/XML serialized OWL 2.
+The notation used to represent description logic expressions (i.e., the expressions in the Parent columns in class tables
+containing ontology details) is consistent with the notation defined in the Description Logic Handbook [DL Handbook].
+Some of the basics are described in Table 6.1. Note that this is not intended to be comprehensive, but includes the
+primary patterns that are used in the FIBO IND specification, for property restrictions in particular.
+Table 6.1 - Description Logic Expressions Notation
+Construct Description Notation
+Boolean Connectives and Enumeration
+intersection The intersection of two classes consists of exactly those C Ç D
+individuals which are instances of both classes.
+union The union of two classes contains every individual which is C È D
+contained in at least one of these classes.
+enumeration An enumeration defines a class by enumerating all its oneOf (i , i , i , … i )
+1 2 3 n
+instances.
+Property Restrictions
+universal quantification Universal quantification is used to describe a class of "R.C, where R is the relation
+individuals for which all related individuals must be instances (property) and C is the class
+of a given class (i.e., allValuesFrom in OWL). that constrains all values for
+related individuals
+FIBO-Business Entities, v1.0 9
+
+===== [原文第 22 页] =====
+
+existential quantification Existential quantification is used to define a class as the set of $R.C, where R is the relation
+all individuals that are connected via a particular property to at (property) and C is the class
+least one individual which is an instance of a certain class (i.e.,that constrains some values of
+someValuesFrom in OWL). related individuals
+individual value Individual value restrictions are used to describe classes of "R.I, where R is the relation
+individuals that are related to one particular individual (i.e., (property) and I is the
+hasValue in OWL). individual
+exact cardinality Cardinality (number) restrictions define classes by restricting = n R (for unqualified
+the cardinality on the sets of fillers for roles (relationships, or restrictions)
+properties in OWL). Exact cardinality restrictions restrict the
+= n R.C (for qualified
+cardinality of possible fillers to exactly the number specified.
+restrictions, i.e., including
+onClass or on DataRange)
+maximum cardinality Maximum cardinality restrictions restrict the cardinality of ≤ n R (for unqualified
+possible fillers to at most the number specified (inclusive). restrictions)
+≤ n R.C (for qualified
+restrictions)
+minimum cardinality Minimum cardinality restrictions restrict the cardinality of ≥ n R (for unqualified
+possible fillers to at least the number specified (inclusive). restrictions)
+≥ n R.C (for qualified
+restrictions)
+Class Axioms
+equivalent classes Two classes are considered equivalent if they contain exactly º C
+the same individuals.
+disjoint classes Disjointness means that membership in one class specifically Ø C
+excludes membership in another.
+Within the tabular representation for restrictions in the tables included herein, the identifiers for the restrictions shown
+in the diagrams are included parenthetically following the logic expressions. These are not part of the logic, but are
+included for comparison purposes. The identifiers are named based on the precedent set in the FIBO Foundations
+[FIBO Foundations] specification, which includes the namespace prefix for the ontology followed by a unique number.
+Additionally, some restrictions are nested, whereby the content of an embedded (nested) restriction is also included
+parenthetically. In these cases, all of the identifiers will be included, also parenthetically, following the complete
+specification of the complex restriction. Note too that in the case of complex restrictions, where there are nested
+elements in parentheses, the “dot notation” used as a separator between a property and the role filler is replaced with
+the embedded parenthetical filler definition. A “role” from a description logic perspective is essentially a property in
+OWL, and the role “filler” is the class or individual that provides the value for that role in a given axiom (i.e., in a
+restriction or other logic expression).
+For the vast majority of the property restrictions specified in FIBO, the restrictions are defined as necessary conditions
+for class membership, rather than sufficient conditions. As a result, the tables assume that necessary conditions is the
+default and only in cases where a restriction imposes sufficient conditions will that be stated.
+10 FIBO-Business Entities, v1.0
+
+===== [原文第 23 页] =====
+
+7 Introduction
+7.1 Audiences
+Readers are encouraged to read sub clause 6.1 on the different intended audiences for this standard.
+7.1.1 Audience for this sub clause
+The audience for this sub clause is anyone who wishes to understand this standard, whether from a business or
+technical standpoint.
+7.1.2 Reading this Standard
+Technical audiences (in both conventional and semantic technology) are directed at the “Architecture” section (Clause
+8).
+Business audiences (financial industry participants, regulators and others) are directed at this Introduction.
+The business content defined in this standard is intended to be presented both in a business-facing format and in a
+complete, technical format. The latter is intended for consumption by technical and standards audiences only. This
+specification defines the content of the standard and the ways in which it is to be presented to business readers.
+7.2 Specification Overview
+7.2.1 Non-Technical Overview
+Audience: Business
+This specification provides a model of business entities terms, definitions, and relationships. The model contains no
+technical design content and is a representation of the business entities concepts. This specification describes the
+technical arrangements by which this has been brought about, the requirements to be placed upon semantic modelers
+who are to extend this content locally or to propose updates to the model, and the requirements by which the content of
+this and future extensions are to be presented to business domain participants, so that they may understand and review
+the model content without the need for any formal technical training.
+7.2.2 Technical Overview
+Audience: Technical architects
+The model content is developed and maintained using the Unified Modeling Language as a modeling tool framework,
+but with all model content built using the formal constructs of the Web Ontology Language (OWL). This is achieved
+using the OMG's Ontology Definition Metamodel (ODM) specification.
+The use of the ODM specification in this specification is limited to a specific sub-set of OWL constructs, and is also
+limited to the range of UML base classes that is allowed for each of the OWL constructs that are used, as defined in the
+[FIBO Foundations] specification.
+The model content is made available as serialized ODM UML in the form of XMI files (“ODM XMI”); as serialized
+UML in the form of XMI files (“UML XMI”) and as OWL files in the RDF/XML syntax. The deliverables are
+described in Annex A.
+FIBO-Business Entities, v1.0 11
+
+===== [原文第 24 页] =====
+
+7.3 Business Usage Scenarios
+7.3.1 Business Entities Usage Scenarios
+A number of business scenarios are supported by this specification. These include:
+• Legal Entity Identification
+o The ownership and control hierarchies which complement the (dumb) LEI will be maintained
+somewhere; the FIBO for Business Entities contains the semantics of these relationships and would
+form a conceptual model from which to build this supporting utility.
+• Transaction tracking
+• Counterparty Credit Risk
+12 FIBO-Business Entities, v1.0
+
+===== [原文第 25 页] =====
+
+8 Architecture
+8.1 Overview
+The overarching approach to a modular ontology architecture is provided in the FIBO Foundations [FIBO Foundations]
+Specification. The Business Entities (BE) Specification leverages that modular approach and architecture. It extends the
+Foundations specification with a number of additional modules: (1) Corporations, (2) Functional Entities, (3) Legal
+Entities, (4) Ownership and Control, (5) Partnerships, (6) Private Limited Companies, (7) Sole Proprietorships, and (8)
+Trusts.
+8.2 Dependencies on Other FIBO Specifications
+As mentioned above, BE extends concepts defined in the [Foundations] specification. The Foundations ontologies
+include legal concepts like contracts, business concepts such as products and service provision, general concepts such
+as classification schemes, identification schemes, dates and times, etc. BE also depends on concepts for ISO 3166
+Country Codes and Country Subdivisions from the Languages, Countries, and Codes (LCC) Specification[1], which
+[Foundations] uses to specify currency codes. In addition, the BE specification depends on the OMG Architecture
+Board’s Specification Metadata recommendation[2].
+8.3 “About” BE Vocabularies
+The “about” files for Business Entities (and for all FIBO specifications) provide content describing BE and each of the
+modules, complementing the content in this specification and in some cases duplicating it in the form of RDF/XML
+metadata. These files are designed to (1) describe the machine-readable content of the specification for people who
+download that content directly, via content negotiations, and import it into tools that can interpret and display those
+files, (2) for potential use in tagging the specification document on the OMG site, and (3) to provide a high-level
+ontology in the case of AboutBE-1.0.rdf that imports all of the others, including all of FND, to support ease of use.
+8.4 Namespace Definitions
+The namespaces and prefixes corresponding to external elements required for use in BE include all of those listed in the
+FIBO Foundations specification. Table 8.1 lists the prefixes and namespaces on which BE depends that are external to
+FIBO. Table 8.2 provides those required for use of the Business Entities specification. The relevant namespaces and
+prefixes required for use of the [Foundations] specification are provided therein and are not duplicated here. The
+prefixes provided in Tables 8.1 and 8.2 are considered normative, and their usage is required in any conformant
+extension.
+Table 8.1 - Prefix and Namespaces for referenced/external vocabularies
+Namespace Prefix Namespace
+rdf http://www.w3.org/1999/02/22-rdf-syntax-ns#
+rdfs http://www.w3.org/2000/01/rdf-schema#
+owl http://www.w3.org/2002/07/owl#
+xsd http://www.w3.org/2001/XMLSchema#
+FIBO-Business Entities, v1.0 13
+
+===== [原文第 26 页] =====
+
+dct http://purl.org/dc/terms/
+skos http://www.w3.org/2004/02/skos/core#
+sm http://www.omg.org/techprocess/ab/SpecificationMetadata/
+lcc-lr http://www.omg.org/spec/LCC/Languages/LanguageRepresentation/
+lcc-639-1 http://www.omg.org/spec/LCC/Languages/ISO639-1-LanguageCodes/
+lcc-cr http://www.omg.org/spec/LCC/Countries/CountryRepresentation/
+lcc-3166-1 http://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/
+As described in the [Foundations] specification, the namespace approach taken for FIBO is based on OMG guidelines
+and is constructed as follows:
+• A standard prefix http://www.omg.org/spec/
+• The family name, EDMC-FIBO
+• The abbreviation for the specification: in this case BE
+• The module name
+• The ontology name
+Note that the URI/IRI strategy for the ontologies in FIBO takes a “slash” rather than “hash” approach, in order to
+accommodate server-side applications. Namespace prefixes are constructed as follows with the components separated
+by “-”:
+• The specification family name fibo
+• The specification abbreviation: be
+• An abbreviation for the module name
+• An abbreviation for the ontology name
+The namespaces and prefixes corresponding to the FIBO Business Entities (BE) ontologies are summarized in Table
+8.2. These are given by module, and within a module in alphabetical order, rather than with any intent to show imports
+relationships. The table includes the namespace definitions for the “about” files that are part of the machine-readable
+deliverables for the specification, but that are not required for imports closure over the primary ontologies.
+Table 8.2 - Prefix and Namespaces for FIBO Business Entities
+Namespace Prefix Namespace
+fibo-be http://www.omg.org/spec/EDMC-FIBO/BE/AboutBE/
+fibo-be-1.0 http://www.omg.org/spec/EDMC-FIBO/BE/1.0/AboutBE-1.0/
+fibo-be-corp-mod http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/AboutCorporations/
+fibo-be-corp-corp http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations/
+14 FIBO-Business Entities, v1.0
+
+===== [原文第 27 页] =====
+
+Namespace Prefix Namespace
+fibo-be-fct-mod http://www.omg.org/spec/EDMC-
+FIBO/BE/FunctionalEntities/AboutFunctionalEntities/
+fibo-be-fct-fct http://www.omg.org/spec/EDMC-FIBO/BE/FunctionalEntities/FunctionalEntities/
+fibo-be-fct-pub http://www.omg.org/spec/EDMC-FIBO/BE/FunctionalEntities/Publishers/
+fibo-be-le-mod http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/AboutLegalEntities/
+fibo-be-le-cb http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/CorporateBodies/
+http://www.omg.org/spec/EDMC-
+fibo-be-le-fbo
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+fibo-be-le-lp http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LegalPersons/
+fibo-be-le-lei http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LEIEntities/
+http://www.omg.org/spec/EDMC-
+fibo-be-oac-mod
+FIBO/BE/OwnershipAndControl/AboutBEOwnershipAndControl/
+fibo-be-oac-cpty http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/ControlParties/
+fibo-be-oac-cctl http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateControl/
+fibo-be-oac-cown http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/CorporateOwnership/
+fibo-be-oac-exec http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/Executives/
+fibo-be-oac-opty http://www.omg.org/spec/EDMC-FIBO/BE/OwnershipAndControl/OwnershipParties/
+fibo-be-ptr-mod http://www.omg.org/spec/EDMC-FIBO/BE/Partnerships/AboutPartnerships/
+fibo-be-ptr-ptr http://www.omg.org/spec/EDMC-FIBO/BE/Partnerships/Partnerships/
+fibo-be-plc-mod http://www.omg.org/spec/EDMC-
+FIBO/BE/PrivateLimitedCompanies/AboutPrivateLimitedCompanies/
+fibo-be-plc-plc http://www.omg.org/spec/EDMC-
+FIBO/BE/PrivateLimitedCompanies/PrivateLimitedCompanies/
+fibo-be-spa-mod http://www.omg.org/spec/EDMC-
+FIBO/BE/SoleProprietorships/AboutSoleProprietorships/
+fibo-be-spa-spa http://www.omg.org/spec/EDMC-FIBO/BE/SoleProprietorships/SoleProprietorships/
+fibo-be-tr-mod http://www.omg.org/spec/EDMC-FIBO/BE/Trusts/AboutTrusts/
+FIBO-Business Entities, v1.0 15
+
+===== [原文第 28 页] =====
+
+Namespace Prefix Namespace
+fibo-be-tr-tr http://www.omg.org/spec/EDMC-FIBO/BE/Trusts/Trusts/
+16 FIBO-Business Entities, v1.0
+
+===== [原文第 29 页] =====
+
+9 Model Content Reports
+9.1 Overview
+This clause defines the terms, definitions, relationships, and additional logic specified in the ontologies that make up
+the content of the Business Entities (BE) specification.
+9.2 Module: Legal Entities
+Table 9.1 - Logical Entities Module Metadata
+Metadata Term Value
+sm:moduleName Legal Entities
+sm:moduleAbbreviation FIBO-BE-LE
+sm:moduleVersion 1
+sm:moduleAbstract This module contains ontologies which define the basis
+for legal personhood and business entities generally.
+They include definition of the formal semantics of types
+of entities including those considered "Legal Entity" in
+the sense of the ISO Legal Entity Identifier (LEI)
+effort, relationships between entities, parts of
+organizations, membership, classification, address
+relations and so on.
+It depends on and extends a number of the FIBO
+Foundations modules, particularly those describing
+formal organizations, ownership, and control
+relationships, and therefore on the ontologies that they
+depend on, either directly or indirectly.
+9.2.1 Ontology: Legal Persons
+This ontology defines legal personhood concepts. A legal person as defined here is any natural person or organization
+which is capable of accruing liability on its own part.
+Table 9.2 - Legal Persons Ontology Metadata
+Metadata Term Value
+sm:filename Indicators
+sm:fileAbbreviation fibo-ind-ind-ind
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/IND/Indicators/Indicators/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/IND/20160801/Indicators/Indicators/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+FIBO-Business Entities, v1.0 17
+
+===== [原文第 30 页] =====
+
+Figure 9.1 - Signatory Definition
+18 FIBO-Business Entities, v1.0
+
+===== [原文第 31 页] =====
+
+Figure 9.2 - Definition of Legal Person
+A legal person is an agent that has liability capacity and is recognized as a legal person in some jurisdiction. A legal
+person may have an objective and may designate a signatory.
+FIBO-Business Entities, v1.0 19
+
+===== [原文第 32 页] =====
+
+Figure 9.3 - Power of Attorney Definition
+Figure 9.4 - Legal Entity Definition
+A legal entity is a legal person that is organized in exactly one jurisdiction and that cannot be a natural person (i.e., it
+cannot be a human being).
+20 FIBO-Business Entities, v1.0
+
+===== [原文第 33 页] =====
+
+Figure 9.5 - Definition of Business Entity
+A business entity is a formal organization that has at least one business objective and may hold any number of licenses.
+Examples of business entities include corporations, partnerships, sole proprietorships, certain kinds of limited liability
+organizations, certain kinds of trusts, and so forth.
+FIBO-Business Entities, v1.0 21
+
+===== [原文第 34 页] =====
+
+Figure 9.6 - Definition of Business License
+A business license is a license that is recognized in some jurisdiction, applies to exactly one business entity, and holds
+during exactly one date period. It typically allows the business to conduct operations within the jurisdiction that
+recognizes it.
+22 FIBO-Business Entities, v1.0
+
+===== [原文第 35 页] =====
+
+Figure 9.7 - Legal Persons Hierarchy
+Table 9.3 - Legal Persons Concepts
+Classes
+Name Annotations Class Expressions
+BusinessEntity (business Definition: an entity that is formed and administered as Parent Class: FormalOrganization
+entity) per commercial law in order to engage in business
+activities Property Restriction:
+Explanatory note: There are many types of business hasObjective.Business
+entities defined in the legal systems of various countries. Objective (fibo-be-le-lp-08)
+These include corporations, cooperatives, partnerships,
+sole proprietorships, sole traders, limited liability Property Restriction: ≥ 0
+companies, certain trusts and trust companies, and so holds.License
+forth. The rules vary by country and by state or province. (fibo-be-le-lp-09)
+Some of the more widely recognized types in the US,
+UK, and EU are defined in FIBO, by region. However,
+the regulations governing particular types of entity, even
+those described as roughly equivalent, differ from
+jurisdiction to jurisdiction.
+Adapted from:
+http://en.wikipedia.org/wiki/Types_of_business_entity
+Adapted from: Barron's Dictionary of Business and
+Economics Terms, Fifth Edition, 2012
+FIBO-Business Entities, v1.0 23
+
+===== [原文第 36 页] =====
+
+Name Annotations Class Expressions
+BusinessLicense (business Definition: a license that allows the holder to conduct Parent Class: License
+license) business or carry out a specific profession within some
+jurisdiction for some period of time Property Restriction:
+Adapted from: Barron's Dictionary of Business and isRecognizedIn.Jurisdiction
+Economics Terms, Fifth Edition, 2012 (fibo-be-le-lp-11)
+Property Restriction: = 1
+appliesTo.BusinessEntity
+(fibo-be-le-lp-12)
+Property Restriction: = 1
+holdsDuring.DatePeriod
+(fibo-be-le-lp-13)
+BusinessObjective (business Definition: an objective that reflects the strategic goals Parent Class: Objective
+objective) and direction of a business
+Explanatory note: Business objectives allow an
+organization to define its goals and direction. A company
+uses strategy and tactics at every level of its operation to
+achieve its objectives. These define the way a company
+allocates its resources and the strengths, weaknesses and
+opportunities it may have. Companies usually do not alter
+their objectives once they are implemented, unless
+changes in circumstances arise. Setting a clear course for
+the organization is key to its success.
+Adapted from: Barron's Dictionary of Business and
+Economics Terms, Fifth Edition, 2012
+CharteredLegalPerson Definition: a legal person created by a royal charter or Parent Class: JuridicalPerson
+(chartered legal person) decree
+Example: Anything with ’Royal Institute’ in the name.
+Also universities are generally set up by royal charter in a
+monarchy or principality, (often pre-dating any Privy
+Council i.e., directly be the monarch in the case of older
+universities). The Bank of England and the British
+Broadcasting Council (BBC) are also incorporated
+through Royal Charter.
+JuridicalPerson (juridical Definition: an entity, as a firm, that is not a single natural Parent Class: LegalEntity,
+person, artificial person, person, as a human being, authorized by law with duties FormalOrganization
+juridical entity, juristic person) and rights, recognized as a legal authority having a
+distinct identity, a legal personality
+Definition origin: Black’s Law Dictionary Free Online,
+see http://thelawdictionary.org/juridical-person
+24 FIBO-Business Entities, v1.0
+
+===== [原文第 37 页] =====
+
+Name Annotations Class Expressions
+LegalEntity (legal entity) Definition: a partnership, corporation, or other Parent Class: LegalPerson
+organization having the capacity to negotiate contracts,
+assume financial obligations, and pay off debts, organized Property Restriction: = 1
+under the laws of some jurisdiction isOrganizedIn.Jurisdiction
+Example: Examples of eligible legal entities include, (fibo-be-le-lp-07)
+without limitation:
+Class Axiom: NaturalPerson
+ all financial intermediaries;
+ banks and finance companies;
+ all entities that issue equity, debt, or other
+securities for other capital structures;
+ all entities listed on an exchange;
+ all entities that trade stock or debt, investment
+vehicles, including mutual funds, pension funds
+and alternative investment vehicles constituted
+as corporate entities or collective investment
+agreements (including umbrella funds as well as
+funds under an umbrella structure, hedge funds,
+private equity funds, etc.);
+ all entities under the purview of a financial
+regulator and their affiliates, subsidiaries, and
+holding companies;
+ counterparties to financial transactions.
+Scope note: The term ‘legal entities’ includes, but is not
+limited to, unique parties that are legally or financially
+responsible for the performance of financial transactions
+or have the legal right in their jurisdiction to enter
+independently into legal contracts, regardless of whether
+they are incorporated or constituted in some other way
+(e.g., trust, partnership, contractual). It excludes natural
+persons, but includes governmental organizations and
+supranationals.
+Adapted from: Barron's Dictionary of Business and
+Economics Terms, Fifth Edition, 2012, definition of legal
+entity
+Adapted from: ISO 17442, Financial services - Legal
+Entity Identifier (LEI), first edition, 2012-06-01, section
+3.1
+LegalPerson (legal person) Definition: any entity which can incur legal obligation Parent Class: AutonomousAgent
+and can be sued at law
+Explanatory note: To have legal personality means to be Property Restriction: ≥ 1
+capable of having legal rights and duties within a certain isRecognizedIn.Jurisdiction
+legal system, such as to enter into contracts, sue, and be (fibo-be-le-lp-06)
+sued. Legal personality is a prerequisite to legal capacity,
+the ability of any legal person to amend (enter into, Property Restriction: ≥ 1
+transfer, etc.) rights and obligations. hasCapacity.Liability
+Adapted from: Capacity
+http://en.wikipedia.org/wiki/Legal_personalit (fibo-be-le-lp-01)
+NaturalPerson (natural Definition: A person of maturity who in the eyes of the Parent Class: LegalPerson, Adult
+person) law is able to assume obligations.
+Class Axiom: IncapacitatedAdult
+FIBO-Business Entities, v1.0 25
+
+===== [原文第 38 页] =====
+
+Name Annotations Class Expressions
+NotForProfitObjective (not Definition: an objective that reflects the charitable, Parent Class: Objective
+for profit objective) educational, religious, humanitarian, public services, or
+other not for profit goals of an organization Class Axiom: ProfitObjective
+Explanatory note: The objective of all business activities
+is not to earn profits for its owners. All of the money
+earned by or donated to a not for profit organization is
+used in pursuing the organization’s objectives.
+Adapted from: Barron’s Dictionary of Business and
+Economics Terms, Fifth Edition, 2012
+Adapted from: http://www.investopedia.com/terms/n/not-
+for-profit.asp
+PowerOfAttorney (power of Definition: Written legal authority given by one party (the Parent Class: LegalCapacity
+attorney) principal) to another (the agent or attorney-in-fact) to act
+on the principals behalf. It may be a (1) General power Of Property Restriction: ≥ 1
+attorney that authorizes the agent to act generally on isConferredOn.Natural
+behalf of the principal, or (2) Special power of attorney Person
+that is limited to a specific act or situation. Decisions (fibo-be-le-lp-02)
+made and actions taken by an attorney in fact (within the
+scope of his or her authority) are legally binding on the
+principal. A power of attorney can remain in force only so
+long as the principal is alive and does not become
+disabled or incapacitated. Although it is often conferred
+on the principals attorney, one does not need to be an
+attorney at law to be an attorney-in-fact.
+Adapted from:
+http://www.businessdictionary.com/definition/power-of-
+attorney.html
+ProfitObjective (profit Definition: an objective that reflects pursuit of a financial Parent Class: BusinessObjective
+objective, for profit objective) benefit that may be realized when the amount of revenue
+gained from a business activity exceeds the expenses,
+costs and taxes needed to sustain that activity
+Explanatory note: Any profit that is gained goes to the
+business’s owners, who may or may not decide to spend it
+on the business.
+Adapted from: Barron’s Dictionary of Business and
+Economics Terms, Fifth Edition, 2012
+Adapted from:
+http://www.investopedia.com/terms/p/profit.asp
+PublicPurpose (public Definition: an objective that reflects values generally Parent Class: Objective
+purpose, public interest) thought to be shared by and that is intended to benefit the
+populace as a whole
+Adapted from: Barron’s Dictionary of Business and
+Economics Terms, Fifth Edition, 2012
+Adapted from: http://www.yourdictionary.com/public-
+purpose
+ReligiousObjective (religious Definition: a not for profit objective that reflects the Parent Class: NotForProfitObjective
+objective) religious goals of an organization
+26 FIBO-Business Entities, v1.0
+
+===== [原文第 39 页] =====
+
+Name Annotations Class Expressions
+Signatory (signatory) Definition: Some agent who has the capacity to sign Parent Class: PartyInRole
+contracts on the part of some legal person
+Property Restriction: = 1
+hasIdentity.NaturalPerson
+(fibo-be-le-lp-03)
+Property Restriction: isPlayedBy (≥
+1 hasCapacity.Signatory
+Capacity) (fibo-be-le-lp-04, fibo-be-
+le-lp-05)
+StatutoryBody (statutory Definition: a body set up by a government to consider Parent Class: JuridicalPerson
+body) evidence and make judgements in some field of activity
+Adapted from:
+http://www.collinsdictionary.com/dictionary/english/statu
+tory-body
+Properties
+Name Annotations Property Axioms
+designatesSignatory Definition: designates a party able to sign contracts Parent Property: designates
+(designates signatory) on the part of the legal person
+Domain: LegalPerson
+Range: Signatory
+hasObjective (has objective) Definition: relates an agent to a specific objective Parent Property: has
+(result) that the agent aims to achieve within a time
+frame and with available resources Domain: AutonomousAgent
+Adapted from: Range: Objective
+http://www.businessdictionary.com/definition/objecti
+ve.html
+isOrganizedIn (is organized Definition: indicates the juridiction whose laws a Parent Property: isRecognizedIn
+in) legal entity is organized under
+Domain: LegalEntity
+Range: Jurisdiction
+isRecognizedIn (is recognized Definition: indicates the jurisdiction in which a legal Domain: (Agreement LegalPerson)
+in) person is authorized to conduct business or an
+agreement may be acknowledged and possibly Range: Jurisdiction
+enforceable
+9.2.2 Ontology: Formal Business Organizations
+This ontology defines formal business organizations and related concepts. The ontology covers parts of organizations,
+membership, classification, address relations and other properties which are applicable to formal business organizations
+generally. The concept of a formal business organization forms the basis for articulation of types of organization, both
+incorporated and non-incorporated, in other FIBO-BE ontologies.
+FIBO-Business Entities, v1.0 27
+
+===== [原文第 40 页] =====
+
+Table 9.4 - Formal Business Organizations Ontology Metadata
+Metadata Term Value
+sm:filename FormalBusinessOrganizations
+sm:fileAbbreviation fibo-be-le-fbo
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/LegalEntities/FormalBusinessOrganizations/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/LegalPersons/
+Figure 9.8 - Formal Business Organization Hierarchy
+28 FIBO-Business Entities, v1.0
+
+===== [原文第 41 页] =====
+
+Figure 9.9 - Formally Constituted Organization Members
+FIBO-Business Entities, v1.0 29
+
+===== [原文第 42 页] =====
+
+Figure 9.10 - Formally Constituted Organizations
+30 FIBO-Business Entities, v1.0
+
+===== [原文第 43 页] =====
+
+Figure 9.11 - Industry Sector Classification
+Figure 9.12 - Organization Identifiers
+FIBO-Business Entities, v1.0 31
+
+===== [原文第 44 页] =====
+
+Figure 9.13 - Not for Profit Organizations
+Table 9.5 - Formal Business Organizations Concepts
+Classes
+Name Annotations Class Expressions
+Branch (branch) Definition: A part of a business organization or company, Parent Class: OrganizationalSubUnit
+identified as a branch.
+Division (division) Definition: a part of a company, such as a line of Parent Class: OrganizationalSubUnit
+business, that may have separate accounting or reporting
+requirements
+32 FIBO-Business Entities, v1.0
+
+===== [原文第 45 页] =====
+
+Name Annotations Class Expressions
+FormallyConstitutedOrganiz Definition: Any organization with some formal Parent Class: FormalOrganization
+ation (formally constituted contractual agreement among its principals
+organization) Property Restriction: ≥ 0
+isClassifiedBy.Organization
+Industry
+SectorClassification
+(fibo-be-le-fbo-01)
+Property Restriction: ≥ 1
+isGovernedBy.OrganizationCoveri
+ngAgreement
+(fibo-be-le-fbo-02)
+Property Restriction: ≥ 0
+isIdentifiedBy.Organization
+Identifier
+(fibo-be-le-fbo-06)
+FormallyConstitutedOrganiz Definition: A member of some formally constituted Parent Class: OrganizationMember
+ationMember (formally organization.
+constituted organization Property Restriction: isPlayedBy (
+member) isMemberOf.
+FormallyConstitutedOrganization)
+(fibo-be-le-fbo-04, fibo-be-le-fbo-07)
+JointVenture (joint venture) Definition: A formal venture between two or more Parent Class:
+business entities FormallyConstitutedOrganization
+NonGovernmentalOrganizati Definition: a not for profit organization that is a citizen- Parent Class:
+on (non-governmental based group that functions independently of government NotForProfitOrganization
+organization, NGO) Explanatory note: NGOs are neither a part of a
+government nor a conventional for-profit business. Property Restriction:
+Usually set up by ordinary citizens, NGOs may be funded hasObjective.PublicPurpose
+by governments, foundations, businesses, or private (fibo-be-le-fbo-10)
+persons.
+Explanatory note: NGOs, sometimes called civil
+societies, are organized on community, national and
+international levels to serve specific social or political
+purposes, and are cooperative, rather than commercial, in
+nature.
+Explanatory note: Some NGOs avoid formal funding
+altogether and are run primarily by volunteers. NGOs are
+highly diverse groups of organizations engaged in a wide
+range of activities, and take different forms in different
+parts of the world. Some may have charitable status,
+while others may be registered for tax exemption based
+on recognition of social purposes. Others may be fronts
+for political, religious, or other interests.
+Adapted from:
+http://www.investopedia.com/ask/answers/13/what-is-
+non-government-organization.asp
+Adapted from: https://en.wikipedia.org/wiki/Non-
+governmental_organization
+FIBO-Business Entities, v1.0 33
+
+===== [原文第 46 页] =====
+
+Name Annotations Class Expressions
+NotForProfitOrganization Definition: an organization that uses its surplus revenues Parent Class: FormalOrganization
+(not for profit organization, to further achieve its purpose or mission, rather than
+non-profit organization) distributing its surplus income to the organization's Property Restriction: hasObjective.
+owners (directors, investors, or equivalents) as profit or NotForProfitObjective
+dividends (fibo-be-le-fbo-08)
+Explanatory note: In the US, a nonprofit organization is
+an association that explicitly is not required to pay taxes Property Restriction: (
+on its income. Such organizations are qualified for this hasObjective.ProfitObjective)
+exemption due to their socially desirable objective (e.g. (fibo-be-le-fbo-09)
+hospitals, charitable organizations, etc., or because they
+meet some set of requirements as determined by the US
+Internal Revenue Service.
+Explanatory note: The nonprofit landscape is highly
+varied, although many people have come to associate
+NPOs with charitable organizations. Although charities
+do comprise an often high profile or visible aspect of the
+sector, there are many other types of nonprofits. Overall,
+they tend to be either member-serving or community-
+serving. Member-serving organizations include mutual
+societies, cooperatives, trade unions, credit unions,
+industry associations, sports clubs, retired serviceman's
+clubs and other organizations that benefit a particular
+group of people - the members of the organization.
+Typically, community-serving organizations are focused
+on providing services to the community in general, either
+globally or locally: organizations delivering human
+services programs or projects, aid and development
+programs, medical research, education and health
+services, and so on.
+Adapted from: Barron’s Dictionary of Business and
+Economics Terms, Fifth Edition, 2012
+Adapted from:
+https://en.wikipedia.org/wiki/Nonprofit_organization
+OrganizationCoveringAgree Definition: A formal agreement between the principals in Parent Class: WrittenContract
+ment (organization covering a formal organization which covers the relationship
+agreement) between the principals, and between the principals and
+the entity.
+OrganizationIdentificationSc Definition: A formal scheme defining identification codes Parent Class: IdentificationScheme
+heme (organization for a business entity.
+identification scheme) Property Restriction:
+defines.OrganizationIdentifier
+(fibo-be-le-fbo-03)
+OrganizationIdentifier Definition: A textual code which uniquely identifies a Parent Class: Identifier
+(organization identifier) formal organization; Further Notes: Things which may
+identified by this kind of code Include but are not
+restricted to Legal Entity. At this most general level, this
+may be the identifier for a Fund, for a Legal Entity, for a
+Trust, or for the LEI scope of Artificial Person plus Trust.
+OrganizationIndustry Definition: The classification of an organization in terms Parent Class: Reference
+SectorClassification of the industry sector in which it carries out business.
+(organization industry sector Property Restriction:
+classification) classifies.FormallyConstituted
+Organization (fibo-be-le-fbo-05)
+34 FIBO-Business Entities, v1.0
+
+===== [原文第 47 页] =====
+
+Name Annotations Class Expressions
+OrganizationalSub Definition: an organization that is part of a larger formal Parent Class: FormalOrganization
+Unit (organizational sub-unit) organization and only has full recognition within the
+context of that formal organization; In other words, it is
+not a legal entity in its own right.
+RegisteredAddress (registered Definition: The address at which an entity is registered Parent Class: PostalAddress
+address) and at which legal papers may be served. (PhysicalAddress)
+Properties
+Name Annotations Property Axioms
+hasEquity (has equity) Definition: the formally constituted organization has Parent Property: has
+some form of stockholders equity
+Domain:
+FormallyConstitutedOrganization
+Range: StockholdersEquity
+hasInternalEntity (has internal Definition: the organization has some part which is Parent Property: hasSubUnit
+entity) formally defined as an Internal Entity, for example
+for reporting, management or accounting purposes Domain:
+FormallyConstitutedOrganization
+Range: OrganizationalSubUnit
+hasOperatingAddress (has Definition: address at which the organization carries Parent Property: has
+operating address) out its operations
+Domain:
+FormallyConstitutedOrganization
+Range: Address
+hasPrimaryAddress (has Definition: The main address at which Parent Property: has
+primary address) communications to the organization may be
+addressed; its headquarters address. Domain:
+FormallyConstitutedOrganization
+Range: Address
+hasRegisteredAddress (has Definition: The organization has an address at which Parent Property: has
+registered address) it is registered and at which legal papers may be
+served on it. Domain:
+FormallyConstitutedOrganization
+Range: RegisteredAddress
+hasSignatory (has signatory) Definition: has a party which is authorized to sign Parent Property: hasPartyInRole
+contracts on behalf of the entity
+Domain:
+FormallyConstitutedOrganization
+Range: Signatory
+hasSubUnit (has sub-unit) Definition: The company has a branch, which is part Parent Property: hasPart
+of that company. This may be in another country or
+in the country in which that company is registered Property Axiom: inverse of isSubUnitOf
+(incorporated).
+FIBO-Business Entities, v1.0 35
+
+===== [原文第 48 页] =====
+
+Name Annotations Property Axioms
+Domain:
+FormallyConstitutedOrganization
+Range: OrganizationalSubUnit
+isSubUnitOf (is sub-unit of) Definition: The organization is a sub-unit of a Parent Property: isPartOf
+formally constituted organization and has the role
+and function of being a formal part of that Domain: OrganizationalSubUnit
+organization, such as a branch.
+Range: FormallyConstitutedOrganization
+9.2.3 Ontology: Corporate Bodies
+This ontology defines the basic mechanisms that establish legal personhood for judicial or artificial persons,
+specifically those that are corporate bodies, including bodies incorporated by equity, by guarantee, and by agreement.
+Table 9.6 - Corporate Bodies Ontology Metadata
+Metadata Term Value
+sm:filename CorporateBodies
+sm:fileAbbreviation fibo-be-le-cb
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/CorporateBodies/
+owl:VersionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/LegalEntities/CorporateBodies/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/LegalPersons/
+36 FIBO-Business Entities, v1.0
+
+===== [原文第 49 页] =====
+
+Figure 9.14 - Kinds of Corporations
+Figure 9.15 - Corporation Definition
+FIBO-Business Entities, v1.0 37
+
+===== [原文第 50 页] =====
+
+Figure 9.16 - Kinds of Constitutions
+Figure 9.17 - Corporate Bodies Taxonomy
+38 FIBO-Business Entities, v1.0
+
+===== [原文第 51 页] =====
+
+Table 9.7 - Corporate Bodies Concepts
+Classes
+Name Annotations Class Expressions
+BenefitCorporation (benefit Definition: a not for profit corporation set up under Parent Class:
+corporation) specific state legislation to provide some stated societal NotForProfitCorporation
+benefit, and with some corresponding relaxation of the
+obligation to maximize shareholder return
+Explanatory note: This is a US-specific type of non-profit
+corporation defined in recent legislation in a number of
+states. In California, for example, benefit corporations
+may be defined as public benefit or mutual benefit
+corporations, depending on their purpose.
+Adapted from: www.bcorporation.net
+See also:
+http://www.business.ca.gov/Portals/0/Home/Docs/AB
+%202641%20SOS.pdf
+BodyIncorporatedThroughAg Definition: A body with legal personhood, incorporated Parent Class: Corporation
+reement (body incorporated through some agreement among the principals, and
+through agreement) without equity or guarantee instruments which would
+isolate the principals from liability.
+BodyIncorporatedWithGuara Definition: Incorporated entity without share capital, and Parent Class: Corporation
+ntee (body incorporated with in which the liability of its members is limited to the
+guarantee) amount each one of them undertakes to contribute at the Class Axiom:
+time the firm is wound up. BodyIncorporatedThrough
+Agreement
+Property Restriction: ≥ 0
+isGovernedBy.
+BodyLimitedByGuarantee
+PrincipalsAgreement
+(fibo-be-le-cb-06)
+BodyLimitedBy Definition: The formal agreement between the principals Parent Class:
+GuaranteePrincipals of a body limited by guarantee. OrganizationCoveringAgreement
+Agreement (body limited by
+guarantee principals agreement)
+CommonInterest Definition: a not for profit corporation set up under Parent Class:
+Development specific state legislation as a business entity for NotForProfitCorporation
+Corporation (common interest homeowners' associations
+development corporation) Explanatory note: A common interest development is
+typically a type of housing, composed of individually
+owned units, such as condominiums, townhouses, or
+single-family homes, that share ownership of common
+areas, such as swimming pools, landscaping, and parking.
+Common interest developments (also known as
+community interest developments or CIDs) are managed
+by homeowners' associations.
+Example: http://www.dre.ca.gov/files/pdf/re39.pdf
+Adapted from: http://www.nolo.com/dictionary/common-
+interest-development-term.html
+CompanyIncorporatedByGua Definition origin: www.investorwords.com Parent Class:
+rantee (company incorporated BodyIncorporatedWithGuarantee
+by guarantee)
+FIBO-Business Entities, v1.0 39
+
+===== [原文第 52 页] =====
+
+Name Annotations Class Expressions
+Corporation (corporation) Definition: a formal organization treated as an entity - an Parent Class:
+artificial person or legal entity distinct from its owners - FormallyConstitutedOrganization
+created by or under the authority of the laws of a state or
+nation Parent Class: JuridicalPerson
+Explanatory note: A corporation has three distinguishing Property Restriction: = 1
+characteristics: (1) separation of ownership from isConstitutedBy.InstrumentOf
+management and general liability, i.e., its liability to Incorporation
+creditors is limited to its resources, unlike some (fibo-be-le-cb-09)
+partnerships and sole proprietorships, (2) the ability to
+negotiate contracts and own property, and (3) transferable Property Restriction: ≥ 1
+ownership, irrespective of changes in membership or the hasLegalName.text
+lifetimes of its stockholders. (fibo-be-le-cb-05)
+Explanatory note: A corporation is managed by or under Property Restriction: ≥ 1
+the direction of a board of directors, which generally isDomiciledIn.Country
+determines corporate policy. Officers manage the day-to- (fibo-be-le-cb-07)
+day affairs of the corporation.
+Property Restriction: = 1
+Adapted from: Barron’s Dictionary of Business and isIncorporatedIn.Jurisdiction
+Economics Terms, Fifth Edition, 2012, definition of (fibo-be-le-cb-01)
+corporation
+Adapted from: http://thelawdictionary.org/corporation/
+ForProfitCorporation (for Definition: a corporation whose objective is to make Parent Class: Corporation
+profit corporation) money, in other words, to ensure realization of a financial
+benefit such that the amount of revenue gained from a Class Axiom:
+business activity exceeds the expenses, costs and taxes NotForProfitCorporation
+needed to sustain that activity
+Adapted from: Property Restriction:
+http://www.investopedia.com/terms/p/profit.asp hasObjective.ProfitObjective
+(fibo-be-le-cb-10)
+Incorporation Definition: A guarantee which is part of the means by Parent Class: Constitution
+Guarantee (incorporation which some incorporated entity is incorporated by
+guarantee) guarantee. Property Restriction: = 1
+hasNotionalAmount.Monetary
+Amount
+(fibo-be-le-cb-03)
+Property Restriction: = 1
+isProvidedBy
+(fibo-be-le-cb-02)
+InstrumentOfIncorporation Definition: Some legal instrument by which some legal Parent Class: Constitution
+(instrument of incorporation) entity which is not a natural person is made to exist. Property Restriction: = 1
+isGovernedBy.Jurisdiction
+(fibo-be-le-cb-08)
+40 FIBO-Business Entities, v1.0
+
+===== [原文第 53 页] =====
+
+Name Annotations Class Expressions
+NotForProfit Definition: a corporation approved by its jurisdictional Parent Class: Corporation
+Corporation (not for profit oversight and taxing authorities as operating for
+corporation, non-profit educational, charitable, social, religious, civic or Parent Class:
+corporation) humanitarian purposes NotForProfitOrganization
+Explanatory note: A not for profit corporation is formed
+by incorporators, and has a board of directors and
+officers, but no shareholders. These incorporators,
+directors and officers may not receive a distribution of
+(any money from) profits, but officers and management
+may be paid reasonable salaries for services to the
+corporation.
+Adapted from: http://legal-
+dictionary.thefreedictionary.com/nonprofit+corporation
+StockCorporation (stock Definition: a corporation that has shareholders Parent Class: Corporation
+corporation) (stockholders), each of whom receives a portion of the
+ownership of the corporation through shares of stock Class Axiom:
+Explanatory note: The shares in a stock corporation may BodyIncorporatedThrough
+receive a return on their investment in the form of Agreement
+dividends. Shares are used for voting on matters of
+corporate policy or to elect directors, at the corporation's Class Axiom:
+annual meeting and at other meetings of the corporation. BodyIncorporatedWithGuarantee
+Adapted from:
+http://biztaxlaw.about.com/od/glossarys/g/stockcorp.htm Property Restriction:
+Adapted from: issuesEquity.IssuedEquity
+http://www.oecd.org/daf/ca/CorporateGovernanceFactboo (fibo-be-le-cb-04)
+k.pdf
+Properties
+Name Annotations Property Axioms
+isConstitutedBy (is constituted Definition: the instrument by which an entity is Domain: Corporation
+by) incorporated
+Range: Constitution
+isIncorporatedIn (is Definition: the legal jurisdiction under which the Parent Property: isOrganizedIn
+incorporated in) legal entity is incorporated
+Domain: Corporation
+Range: Jurisdiction
+issuesEquity (issues equity) Definition: relates a stock corporation to the equity Domain: StockCorporation
+(in the form of shares) it issues through incorporation
+and subsequent corporate actions Range: IssuedEquity
+FIBO-Business Entities, v1.0 41
+
+===== [原文第 54 页] =====
+
+9.2.4 Ontology: LEI Entities
+This ontology defines concepts around contractually capable business entities. The terms defined here are those which
+are relevant to the Legal Entity Identifier (LEI) work. The term known as legal entity in that work is identified as a
+formal organization which is recognized in some jurisdiction as being capable of incurring some liability, whether or
+not is a legal person as understood by the legal community. This is labeled as contractually capable entity, to avoid
+confusion with the accepted legal term for Legal Entity. Such entities are recognized as requiring an LEI, but the
+identifier itself is allocated to the formal organization which is recognized as being contractually capable.
+Table 9.8 - LEI Entities Ontology Metadata
+Metadata Term Value
+sm:filename LEIEntities
+sm:fileAbbreviation fibo-be-le-lei
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/LEIEntities/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20150201/LegalEntities/LEIEntities/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/LegalPersons/
+42 FIBO-Business Entities, v1.0
+
+===== [原文第 55 页] =====
+
+Figure 9.18 - LEI Entities
+Table 9.9 - LEI Entities Concepts
+Classes
+Name Annotations Class Expressions
+ContractuallyCapable Definition: A unique entity that is legally or financially Parent Class: AgentInRole
+Entity (contractually capable responsible for the performance of financial transactions,
+entity) or has the legal right in its jurisdiction to enter Property Restriction: = 1
+independently into legal contracts, regardless of whether hasIdentity.LegalEntity
+it is incorporated or constituted in some other way (e.g. (fibo-be-le-lei-03)
+trust, partnership, contractual). This excludes natural
+persons, but includes governmental organizations and
+supranationals.
+Adapted from: ISO 17442
+LegalEntity (extends Property Restriction: = 1
+LegalEntity from Legal isIdentifiedBy.LegalEntity
+Persons) Identifier
+(fibo-be-le-lei-04)
+LegalEntityIdentifier (legal Definition: an organization identifier that uniquely Parent Class: OrganizationIdentifier
+entity identifier) identifies a legal entity as defined in ISO 17442
+Property Restriction: = 1
+identifies.LegalEntity
+(fibo-be-le-lei-02)
+LegalEntityIdentifier Definition: the scheme that defines the LEI Parent Class:
+Scheme (legal entity identifier OrganizationIdentificationScheme
+scheme) Property Restriction:
+defines.LegalEntityIdentifier
+(fibo-be-le-lei-01)
+FIBO-Business Entities, v1.0 43
+
+===== [原文第 56 页] =====
+
+Name Annotations Class Expressions
+MunicipalEntity (municipal Definition: Municipal entity in the sense of a legal entity, Parent Class: LegalEntity
+entity) that is, what it is that incurs debt for a municipality, i.e.
+the Municipality in the sense of the legal entity, as Class Axiom: Sovereign
+distinct from the Municipal government. Draft definition:
+The legal entity which is a city or municipality. This has a Class Axiom: SupranationalEntity
+Government which sets laws applicable within the
+geographical area corresponding to this legal entity. It is
+identified as a legal entity as well as the setter of laws
+because it is able to incur debt in its own right.
+Sovereign (sovereign) Definition: the legal person corresponding to a state or Parent Class: LegalEntity
+country
+Class Axiom: SupranationalEntity
+SupranationalEntity Definition: a governmental or non-governmental entity Parent Class: LegalEntity
+(supranational entity) that is established by international law or treaty or
+incorporated at an international level; an international
+organization, or union, whereby member states transcend
+national boundaries or interests to share in the decision-
+making and vote on issues pertaining to the wider
+grouping
+Explanatory note: The European Union and the World
+Trade Organization are both supranationals. In the EU,
+each member votes on policy that will affect each
+member nation. The benefits of this construct for the EU
+are the synergies derived from social and economic
+policies along with a stronger presence on the
+international stage.
+Adapted from: ISO 17442, Financial services - Legal
+Entity Identifier (LEI), section 3.2
+Adapted from:
+http://www.investopedia.com/terms/s/supranational.asp
+Properties
+Name Annotations Property Axioms
+hasAddressOfLegal Definition: indicates the address of legal formation Parent Property: hasRegisteredAddress
+Formation (has address of for the entity, in the jurisdiction in which the entity is
+legal formation) established, used for registration purposes with Domain: LegalEntity
+respect to obtaining an LEI
+Range: RegisteredAddress
+44 FIBO-Business Entities, v1.0
+
+===== [原文第 57 页] =====
+
+9.3 Module: Corporations
+Table 9.10 - Corporations Module Metadata
+Metadata Term Value
+sm:moduleName Corporations
+sm:moduleAbbreviation FIBO-BE-CORP
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies describing the essential
+features of companies incorporated by the issuance of shares.
+The terms in these ontologies build on terms about
+incorporated bodies more generally, and include terms about
+shareholding, which form the basis of relationships of
+ownership and control of or among these kinds of entities.
+9.3.1 Ontology: Corporations
+This ontology defines the fundamental concepts for companies incorporated by the issuance of shares. Terms defined in
+this ontology are those which are applicable to all such entities. Many of these concepts form the basis of the
+relationships of ownership and control which obtain between entities of this type.
+Table 9.11 - Corporations Ontology Metadata
+Metadata Term Value
+sm:filename Corporations
+sm:fileAbbreviation fibo-be-corp-corp
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/Corporations/Corporations/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/Corporations/Corporations/
+sm:dependsOn http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/CorporateBodies/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/LegalPersons/
+FIBO-Business Entities, v1.0 45
+
+===== [原文第 58 页] =====
+
+Figure 9.19 - Definition of Stock Corporation
+46 FIBO-Business Entities, v1.0
+
+===== [原文第 59 页] =====
+
+Figure 9.20 - Corporations Class Hierarchy
+Figure 9.21 - Religious Corporation Definition
+FIBO-Business Entities, v1.0 47
+
+===== [原文第 60 页] =====
+
+Table 9.12 - Corporations Concepts
+Classes
+Name Annotations Class Expressions
+BoardAgreement (board Definition: a formal, legally binding agreement between Parent Class:
+agreement) members of the Board of Directors of the organization OrganizationCoveringAgreement
+JointStockCompany (joint Definition: 1. In the UK, the original (17th century) name Parent Class: StockCorporation
+stock company) for a corporation in which the liability of the owners is
+limited to the nominal value of the stock (shares) held by
+them.
+2. In the US, a corporation with unlimited liability for the
+shareholders. Investors in a US joint stock company
+receive stock (shares) which can be transferred, and can
+elect a board of directors, but are jointly-and-severally
+liable for companys debts and obligations. A US joint
+stock company cannot hold title to a real property.
+Definition origin:
+http://www.businessdictionary.com/definition/joint-stock-
+company.html
+PrivatelyHeldCompany Definition: A firm whose issued shares are all held by a Parent Class: StockCorporation
+(privately held company, closed family or a small group of investors and, therefore, cannot
+corporation, privately held be bought by the public.
+corporation) Definition origin:
+http://www.businessdictionary.com/definition/closed-
+corporation.html
+PubliclyHeldCompany Definition: a company whose shares are traded and held Parent Class: StockCorporation
+(publicly held company) publicly
+RegistrationIdentifier Definition: an identifier that is officially allocated to the Parent Class: OrganizationIdentifier
+(registration identifier) organization at the time of registration in a jurisdiction in
+which said organization is organized or registered, used in Property Restriction: = 1
+that jurisdiction to identify the organization isGovernedBy.Jurisdiction
+Explanatory note: This may be required for official (fibo-be-corp-corp-06)
+communications and is publicly available.
+Scope note: In some jurisdictions, such as the State of
+California, registration identifiers are issued to
+corporations, including non-profit corporations, limited
+liability companies, certain partnerships, and foreign
+corporations doing business in California. The same or a
+very similar process is used for registration of
+corporations across the US. See
+http://www.business.ca.gov/StartaBusiness/DefiningaBusi
+ness/Corporation.aspx for additional details.
+48 FIBO-Business Entities, v1.0
+
+===== [原文第 61 页] =====
+
+Name Annotations Class Expressions
+ReligiousCorporation Definition: a not for profit organization whose objective Parent Class:
+(religious corporation) is specific to some fundamental set of beliefs and NotForProfitCorporation
+practices generally agreed upon by a number of people,
+and that is incorporated under the law Property Restriction:
+Explanatory note: Often religious corporations are hasObjective.ReligiousObjective
+recognized under the law on a sub-national level, for (fibo-be-corp-corp-09)
+instance by a state or provincial government. The
+government agency responsible for regulating such
+corporations is usually the official holder of records, for
+instance a state department of corporations.
+Adapted from:
+https://en.wikipedia.org/wiki/Religious_corporation
+StockCorporation (extends Property Restriction:
+stock corporation from isGovernedBy.Board
+Corporate Bodies) Agreement
+(fibo-be-corp-corp-02)
+Property Restriction: = 1
+isIdentifiedBy.Registration
+Identifier
+(fibo-be-corp-corp-03)
+Property Restriction: = 1
+hasDateOfIncorporation.Date
+(fibo-be-corp-corp-08)
+Property Restriction: ≥ 0
+hasDateOfRegistration.Date
+(fibo-be-corp-corp-07)
+Property Restriction: ≥ 0
+hasLegalFormAbbreviation.
+text
+(fibo-be-corp-corp-04)
+Property Restriction: = 1
+hasNominalCapital.MonetaryAmou
+nt
+(fibo-be-corp-corp-01)
+Property Restriction: = 1
+hasIssuedCapital.Monetary
+Amount
+(fibo-be-corp-corp-05)
+Properties
+Name Annotations Property Axioms
+hasDateOf Definition: the formal date of incorporation as stated Parent Property: hasDate
+Incorporation (has date of in filing documents Range: Date
+incorporation)
+hasDateOf Definition: a date on which the corporation has Parent Property: hasDate
+Registration (has date of registered in some jurisdiction for regulatory and / or Range: Date
+registration) for tax purposes
+FIBO-Business Entities, v1.0 49
+
+===== [原文第 62 页] =====
+
+Name Annotations Property Axioms
+hasNominalCapital (has Definition: Nominal capital is an alternate term for Parent Property: has
+nominal capital, has authorized authorized share capital. The maximum value of
+capital, has authorized stock, securities that a company can legally issue. This Range: MonetaryAmount
+has nominal share capital, has number is specified in the memorandum of
+registered capital) association (or articles of incorporation in the US)
+when a company is incorporated, but can be changed
+later with shareholders approval. Authorized share
+capital may be divided into (1) Issued capital - par
+value of the shares actually issued, (2) Paid up
+capital - money received from the shareholders in
+exchange for shares, and (3) Uncalled capital -
+money remaining unpaid by the shareholders for the
+shares they have bought.
+Definition origin:
+http://www.businessdictionary.com/definition/authori
+zed-share-capital.html
+hasIssuedCapital (has issued Definition: The total of a corporation's shares that are Parent Property: hasNominalCapital
+capital, has subscribed capital, held by shareholders. A corporation can, at any time,
+has subscribed share capital) issue new shares up to the full amount of authorized Range: MonetaryAmount
+share capital.
+Definition origin:
+http://www.businessdictionary.com/definition/issued-
+share-capital.html
+hasLegalForm Definition: The precise form of the incorporated Range: text
+Abbreviation (has legal form company abbreviation as defined in the jurisdiction
+abbreviation) in which it is registered, for example LLC, LLP, Ltd,
+PLC, Corp.
+9.4 Module: Partnerships
+Table 9.13 - Partnerships Module Metadata
+Metadata Term Value
+sm:filename Partnerships
+sm:fileAbbreviation fibo-be-ptr-ptr
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/Partnerships/Partnerships/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/Partnerships/Partnerships/
+sm:dependsOn http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/ControlParties/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/CorporateBodies/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+50 FIBO-Business Entities, v1.0
+
+===== [原文第 63 页] =====
+
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/LegalPersons/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/OwnershipParties
+9.4.1 Ontology: Partnerships
+This ontology defines partnerships and related concepts. The concepts distinguish general from limited partners, as well
+as the types of equity that they hold. Included are abstract definitions of partnership types based on whether they have
+general, limited or both kinds of partners. Both legally incorporated and non incorporated forms of partnerships are
+covered.
+Table 9.14 - Partnerships Ontology Metadata
+Metadata Term Value
+sm:filename Partnerships
+sm:fileAbbreviation fibo-be-ptr-ptr
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/Partnerships/Partnerships/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/Partnerships/Partnerships/
+sm:dependsOn http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/ControlParties/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/CorporateBodies/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/LegalPersons/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/OwnershipParties
+FIBO-Business Entities, v1.0 51
+
+===== [原文第 64 页] =====
+
+Figure 9.22 - Partnership Agreement Definition
+52 FIBO-Business Entities, v1.0
+
+===== [原文第 65 页] =====
+
+Figure 9.23 - Limited Partner Definition
+FIBO-Business Entities, v1.0 53
+
+===== [原文第 66 页] =====
+
+Figure 9.24 - Partnerships Class Hierarchy
+54 FIBO-Business Entities, v1.0
+
+===== [原文第 67 页] =====
+
+Figure 9.25 - Partnership Definition
+FIBO-Business Entities, v1.0 55
+
+===== [原文第 68 页] =====
+
+Figure 9.26 - General Partner Definition
+56 FIBO-Business Entities, v1.0
+
+===== [原文第 69 页] =====
+
+Figure 9.27 - Partner Definition
+Figure 9.28 - Corporate Limited Partner Definition
+FIBO-Business Entities, v1.0 57
+
+===== [原文第 70 页] =====
+
+Table 9.15 - Partnerships Concepts
+Classes
+Name Annotations Class Expressions
+CorporateLimited Definition: A limited partner in a partnership, who Parent Class: LimitedPartner
+Partner (corporate limited is and may only be a Corporate Legal Person (i.e.,
+partner) not a natural person) Property Restriction: = 1
+hasIdentity.Corporation
+(fibo-be-ptr-ptr-02)
+EquityApportionment Definition: Terms setting out the apportionment of Parent Class: ContractTermsSet
+TermsSet (equity apportionment equity in some formal business organization.
+terms set)
+GeneralPartner (general partner) Definition: a partner in a partnership, who holds Parent Class: Partner
+some part of the general partner equity and
+typically is jointly and severally liable with the Parent Class:
+other partners for the liabilities incurred by that DeJureControllingInterestParty
+partnership
+Property Restriction: = 1
+hasIdentity.NaturalPerson
+(fibo-be-ptr-ptr-10)
+Property Restriction: isPlayedBy (
+holdsPartnershipEquityIn.
+GeneralPartnerEquity)
+(fibo-be-ptr-ptr-18, fibo-be-ptr-ptr-23)
+Property Restriction: isPlayedBy (
+hasCapacity. LiabilityCapacity)
+(fibo-be-ptr-ptr-12, fibo-be-ptr-ptr-22)
+GeneralPartnerEquity (general Definition: Equity in a partnership held by general Parent Class: PartnershipEquity
+partner equity) partners; this is typically accompanied by full
+liability capability on the part of the holders of the Parent Class: ControllingEquity
+equity.
+Property Restriction:
+confers.ConstitutionalDeJureControl
+(fibo-be-ptr-ptr-11)
+LegallyIncorporated Definition: Any partnership which is defined as a Parent Class: Corporation
+Partnership (legally incorporated legal person within a given jurisdiction, for
+partnership) example a limited liability partnership (if that is a Parent Class: Partnership
+legal person).
+Property Restriction: ≥ 2
+hasMember.LegallyIncorporatedPartne
+rshipMember
+(fibo-be-ptr-ptr-05)
+LegallyIncorporated Definition: a party that is a member or partner in a Parent Class: Partner
+PartnershipMember (legally legally incorporated partnership such as an LLC or
+incorporated partnership member) LLP
+LiabilityApportionmentTermsS Definition: Terms setting out the apportionment of Parent Class: ContractTermsSet
+et (liability apportionment terms liabilities for debts or other liabilities accrued by
+set) some formal business organization.
+58 FIBO-Business Entities, v1.0

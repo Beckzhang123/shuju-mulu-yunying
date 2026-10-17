@@ -1,0 +1,2861 @@
+
+===== [原文第 287 页] =====
+
+Annex B
+Conceptual Entity Relationship Modeling
+B.1 Overview
+UML is considered a basic conceptual modeling language from an ODM perspective. It is frequently used for this purpose,
+and is also critical for leveraging existing artifacts as a basis for ontology modeling, either through migration to one of the
+ontology-specific languages represented in the ODM, or integration with other components represented in these languages.
+Many resources that may be leveraged for ontology development are modeled not in UML, but in one of the dialects of the
+Entity-Relationship system. The ODM team considered including an ER metamodel, but in the end did not do so for several
+reasons: (1) there is no existing ISO or other standard reference for ER (as there is for each of the other conceptual modeling
+languages included herein), (2) there are many “dialects” for Entity Relationship Modeling implemented by various tools,
+without discriminating features that might be useful if implemented in an ODM conceptual ER metamodel, and (3) we believe
+that the best place for developing such a metamodel is the upcoming information modeling effort that will ultimately replace
+the current Common Warehouse Metamodel (CWM).
+Even so, the team also believes that:
+(cid:129) A significant percentage of conceptual modeling is done in an ER framework.
+(cid:129) This will continue to be the case indefinitely.
+(cid:129) ER-style modeling is sufficiently similar to logical modeling in UML that providing an appendix describing a general
+mapping strategy from ER to UML and ODM would be useful.
+This informative appendix shows the relationship between common ER constructs and comparable UML constructs. The only
+aspect of ER modeling without a close correspondence to UML is the concept of identifiers. Here, we describe an optional
+package sufficient to represent ER identifiers.
+B.2 Basic Constructs: Entity, Attribute, Relationship
+The basic constructs of ER correspond directly to UML constructs:
+(cid:129) Entity or entity type corresponds to class.
+(cid:129) Attribute corresponds to Attribute (a proper ty which is an ownedAttribute of a class).
+(cid:129) Value set or Domain of an attribute corresponds to the type of the property.
+(cid:129) A composite attribute has a domain corresponding to a type which itself has attributes (in UML).
+(cid:129) Relationship or relationship type corresponds to association.
+(cid:129) Role in a relationship corresponds to a property at a memberEnd.
+(cid:129) A relationship which can have attributes, or itself participat e in other relationships, corresponds to an association class.
+B.3 Cardinality Constraints
+A number of constructs in ER correspond to UML multiplicity constraints.
+Ontology Definition Metamodel (ODM), v1.1 273
+
+===== [原文第 288 页] =====
+
+(cid:129) Multiple valued attributes correspond to properties whose maximum multiplicity is greater than 1.
+(cid:129) Attributes which can be null correspond to properties whose minimum multiplicity is 0.
+(cid:129) Total participation of an entity playing a role corresponds to a minimum multiplicity greater than 0 in the
+corresponding property.
+(cid:129) Partial participation of an entity playing a role corresponds to a minimum multiplicity of 0 in the corresponding
+property.
+(cid:129) Cardinality ratio of 'one' corresponds to a maximum multiplicity of 1 in the corresponding property.
+(cid:129) Cardinality ratio of 'many' corresponds to a maximum multiplicity of ‘*’ in the corresponding property.
+(cid:129) Min-max notation for cardinality constraints corresponds approximately to multiplicity notation in UML, with slight
+variation. In ER, the constraints refer to the number of instances of the entity playing the role which can appear in the
+relationship set. In UML, the multiplicities refer to the number of instances of the class that is the type of the property
+which can be associated with a fixed collection of instances for the other memberEnds. So for a binary relationship, the
+min-max cardinality corresponds to the multiplicities for the opposite property. For relationships with degree greater
+than two, there is no simple correspondence between ER min-max cardinality constraints and UML multiplicities.
+B.4 Generalization
+The enhanced ER (EER) system has a generalization/specialization mechanism that corresponds to that in UML. The
+disjointness and completeness constraints for specialization correspond respectively to the isDisjoint and isCovering attributes
+of a GeneralizationSet in the UML PowerTypes package.
+B.5 Identity
+The major feature of ER modeling lacking in UML is the concept of identity. The MOF has a primitive identity construct, the
+isID attribute of Property in the Identities package, but UML does not support identity at all.
+Identity is supported in ER in several ways:
+(cid:129) An entity instance can be identified by an attribute (key), or by a combination of attributes (compound key).
+(cid:129) An entity instance can be identified by the key of another entity it has a relationship with. For example, in a dialect of
+ER in which relationships cannot have attributes, that a student is given a grade in respect of enrollment in a course can
+be modeled by treating the enrollment as an entity identified by the keys of the student and course entities it is related
+to.
+(cid:129) In the special case of a weak entity, an instance of an entity is identified by a compound of local attributes (partial key)
+and the key of another (identifying or owner) entity it is in an identifying relationship with.
+The ER identity feature can be supported by the following MOF package which could be included in UML. Class and Property
+are both from the UML2 Classes diagram, while NamedElement is from the Namespaces diagram of the UML2 Kernel
+package.
+274 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 289 页] =====
+
+NamedElement
+Identifier
++identifier
+00....nn 00....nn+identifier
+IdentifierClass
+IdentifierProperty
++identifiedClass 11 +identifyingProperty
+Class 11....nn {ordered}
+Property
+Figure B.1 - Identifiers (Keys) Diagram
+B.5.1 Identifier
+Description
+Connects a class with one or more properties constituting a (possibly compound) key for the class.An instance of Identifier is
+identified by the property identifiedClass together with name from NamedElement. If there is only one instance of Identifier
+associated with an instance of Class, then name can be absent.
+Attribute
+(cid:129) No additional attributes.
+Associations
+(cid:129) identifiedClass [1] the class identified.
+(cid:129) identifyingProperty [1..n] the collection of one or more properties constituting the identifier.
+Constraints
+Identifier has a name if its identifiedClass has more than one identifier.
+context Identifier inv:
+(self.identifiedClass.identifier->sizeOf()>1)implies (self.name->
+exists(n : string | (self.identifiedClass.identifier.name->
+forAll(m: string | m = n implies
+(self = self.identifiedClass.identifier))
+)
+)
+)
+All the identifying properties of the class must be associated with the class identified or a superclass, either as owned attributes
+or the type of a property at another memberEnd of an association.
+Ontology Definition Metamodel (ODM), v1.1 275
+
+===== [原文第 290 页] =====
+
+context Identifier inv:
+(self.identifyingProperty-> forAll(p:Property |
+(self.identifiedClass.ownedAttribute->(exists (pp:Property | pp= p)) or
+(self.allparents().ownedAttribute->exists(pp:Property | pp= p)) or
+(self.identifiedClass.oclIsKindOf(p.opposite.type))
+))
+B.6 Profile for Identity
+An optional package for UML is not very useful unless it has some way of drawing it. The easiest way to get a notation is to
+define a profile.
+If a Class and Identifier are fixed, we have a set of Property. It therefore makes sense to profile Identifier as an extension of the
+metaclass Property, as shown in Figure B.2.
+<<stereotype>>
+<<extension>> <<metaclass>>
+Identifier
+Property
+alt : String
+Figure B.2 - Profile for Identity
+Tagged Values
+(cid:129) alt : string - name of instance of alternative identifier if there are more than one identifiers for a given class.
+B.7 Example
+We show an example of use of identifiers, employing the notation specified in Figure B.2, in Figure B.3. The application is
+keeping track of results in a sporting competition like the Olympics.
+Team and Event are identified by single attributes: country for Team and eID for Event.
+Competitor has a single composite identifier, the attribute cName and the property team. This identifier carries the tag ‘a’ for
+alt.
+CompetesIn has no identifier. Instances are identified by OID, as is usual for UML classes. It could, however, be identified by
+the composite of the properties competitor and event.
+The subclass MedalAwarded of CompetesIn does have an identifier, the attribute medal and the property event of its superclass
+CompetesIn. This identifier carries the tag ‘b’ for alt.
+The subclass MedalWinner of Competitor has an additional identifier, carrying tag ‘c’ for alt. Besides the identifier inherited
+from its superclass Competitor, an instance of MedalWinner is identified by the property wins. So a medal winner is identified
+by the identifier of MedalAwarded, which is the medal and the event.
+Strictly, the tag ‘b’ for alt is not needed in the identifier for MedalAwarded, as there is only one identifier for that class. The tag
+is used to improve readability.
+276 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 291 页] =====
+
+Team Event
+<<Identifier>> country : string <<Identifier>> eID : String
++team 11 +event 11
+<<Identifier alt = b>>
+<<Identifier alt = a>>
+Competitor +competesIn CompetesIn
+<<Identifier alt = a>> cName : string
+11 00....nn
++competitor
+<<Identifier alt = c>>
++wins MedalAwarded
+MedalWinner
+<<Identifier alt = b>> medal : MedalKind
+11
+MedalKind
+Figure B.3 - Example of Identifier Usage
+Ontology Definition Metamodel (ODM), v1.1 277
+
+===== [原文第 292 页] =====
+
+278 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 293 页] =====
+
+Annex C
+A Description Logic Metamodel
+C.1 Introduction
+This annex provides an introduction to Description Logics through the elaboration of an exemplar Description Logic Meta-
+Model.
+The Description Logic (DL) meta-model defines a basic, minimally constrained DL. In use, DLs are typically found in the
+Knowledge-Base of a Knowledge Representation System, as shown in Figure C.1.
+TTBBooxx
+TTBBooxx
+DDeessccrriippttiioonn
+DDeessccrriippttiioonn
+RReeaassoonneerr
+RReeaassoonneerr
+LLaanngguuaaggee
+LLaanngguuaaggee
+AABBooxx
+AABBooxx
+KKnnoowwlleeddggee BBaassee
+KKnnoowwlleeddggee RReepprreesseennttaattiioonn SSyysstteemm
+Figure C.1 - Knowledge Representation System
+A DL Knowledge Base is traditionally divided into three principal parts:
+1. Terminology or schema, the vocabulary of application domain, called the “TBox.”
+2. Assertions, which are named individuals expressed in terms of the vocabulary, called the “ABox.”
+3. Description Language that define terms and operators for build expressions.
+Note that the TBox and ABox elements represent two separate meta-levels in the application domain.
+Ontology Definition Metamodel (ODM), v1.1 279
+
+===== [原文第 294 页] =====
+
+C.2 Containers
+Basic containment constructs of this DL meta-model, as shown in Figure C.2, are provided through the TBox and ABox
+elements, which correspond directly to the TBox and ABox concepts from description logics.
+iinnssttaannttiiaatteess
+++iinnssttaanncceess
+00....nn
+1111 ++tteerrmmiinnoollooggyy TTeerrmm
+TTBBooxx IIddeennttiiffiieerr :: SSttrriinngg
+ccoonnttaaiinnmmeenntt
+1111 ++ccoonntteenntt 0000........nnnn
+{{rreeddeeffiinneess}}
+AABBooxx
+ccoonnttaaiinnmmeenntt IInnssttaannccee
+1111 ++ccoonntteenntt 0000........nnnn
+Figure C.2 - Basic Containment Constructs
+C.2.1 TBox
+Description
+A TBox contains all of a DL model’s terminology. The TBox may include Terms and any of the sub-classes of Term. Note that
+this includes Instances to allow supporting predefined, delineated instances as ‘special terms’ in the ABox. An example of this
+would be OWL Thing.
+Associations
+(cid:129) Containment.content[0..n]: Term – the terminology contained in this TBox.
+(cid:129) instances[0..n]: ABox – the TBox that uses terms and instances from this TBox.
+(cid:129) terminology[1]: TBox – the TBox that contains the terminology used by this TBox (or ABox)
+C.2.2 ABox
+Description
+An ABox contains all of a DL model’s instances. The ABox extends TBox and restricts its content to be only the sub-classes
+Instance.
+Associations
+(cid:129) Containment.content[0..n]: Instance – the instances contained in this ABox, redefining containment from TBox.
+280 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 295 页] =====
+
+Semantics
+All the instances in an ABox are expressed using the terminology from exactly one TBox.
+C.3 Concepts and Roles
+C.3.1 Element
+Description
+Element is an abstract base class of all atomic components in a DL as seen in Figure C.3. It defines the notion of unique
+identity so that references may be made to elements using that identifier.
+TBox Element
+Elements UniqueIdentifier : String
+ABox
+Elements
+Concept Role
+{unique type.UniqueIdentifier}
+11....nn
++type 11....nn
++type
+isA Instance isA
+11 11
++object +subject
++member
++member
+00....nn object subject 00....nn
+00....nn 00....nn {unique member.UniqueIdentifier}
+Individual Assertion
+Figure C.3 - Element Model
+Attributes
+(cid:129) UniqueIdentifier: String - Uniquely identifies a Element and all Elements are identified by a single value. That is if
+UniqueIdentifiers of two Elements are different, then the Elements are different. Note that this is different than URIs.
+UniqueIdentifier is required.
+C.3.2 Concept
+Description
+Concept is a set of Instances which are define as having something in common.
+Ontology Definition Metamodel (ODM), v1.1 281
+
+===== [原文第 296 页] =====
+
+Concept is a specialization of Element.
+Similar Terms
+Class, Entity, Topic, Type
+Associations
+(cid:129) isA.member: Individual[0..n] -- The set of In dividuals that are the extent of the concept.
+C.3.3 Instance
+Description
+Instance provides an abstract base class for all ABox constructs. Instance is a specialization of Term.
+Similar Terms
+Object, Instantiation
+C.3.4 Role
+Description
+A Role is a set of binary tuples, specifically (subject, object), that asset that this role for subject is satisfied by object. Role is a
+specialization of Element.
+Similar Terms
+Association, Attribute, Property, Slot
+Associations
+(cid:129) isA.member: Assertion [0..n] -- The set of As sertions that are the extent of the concept.
+C.3.5 Individual
+Description
+Individual is an instance of a Concept. An Individual is a specialization of Instance
+Similar Terms
+Object
+Associations
+(cid:129) isA.type: Concept[1..n] – The set of concept sets that has this individual as a member.
+282 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 297 页] =====
+
+C.3.6 Assertion
+Description
+Assertions are the specific binary tuples that are instances of Roles. An Assertion is a specialization of Instance.
+Similar Terms
+Link, Statement, Fact
+Associations
+(cid:129) subject.subject: Instance[1] – The Instance that is the subject of the assertion.
+(cid:129) object.object: Instance[1] – The Instan ce that is the object of the assertion.
+(cid:129) sA.type: Concept[1..n] – The set of Roles that has this assertion as a member.
+(cid:129) predicate: Instance[1] – A derived reference to the Role whic h this assertion is an instance of. (Not shown in diagram.)
+C.4 Datatypes
+C.4.1 Datatype
+Description
+A Datatype is a specialization of Concept. Datatypes are those concepts whose members have no identity except their value,
+that is the members of a datatype are literals, as shown in Figure C.4. Datatype may represent primitive types, for example
+integer, string, or boolean; or user defined type, for example time-interval or length-in-meters.
+Concept
+DataType
+{unique type.UniqueIdentifier} 00....nn
++type
+Individual
+isA
++member
+{unique member.UniqueIdentifier} 00....nn
+Literal
+value : Any
+Figure C.4 - DataType Model
+Associations
+(cid:129) isA.member: Literal[0..n] – the set of literals that are members of this datatype.
+Ontology Definition Metamodel (ODM), v1.1 283
+
+===== [原文第 298 页] =====
+
+C.4.2 Literal
+Description
+Literals are the specification of instances of datatypes. The UniqueIdentifier inherited from Element is for a literal, uniquely
+defined by the literal’s value itself.
+Attributes
+(cid:129) value: Any – The implementation and Datatype dependent value of this literal.
+Associations
+(cid:129) type: Datatype[0..n] – the possibly empty set of datatypes in which this literal is a member.
+Constraints
+Restricts range of Concept.type to a set of Datatypes.
+Semantics
+Element.UniqueIdentifier has a functional relation with Literal.value.
+Literal.value has a functional relation with Element.UniqueIdentifier.
+C.5 Collections
+C.5.1 Collection
+Description
+A Collection is a specialization of Concept. Collection allows instances to be brought together as a group and referenced as a
+single collective. The class diagram for Collection is shown in Figure C.5.
+284 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 299 页] =====
+
+Collection is conceptually a ‘bag’, that is un-order and allowing duplicate members..
+Concept
+Collection
+11....nn
++type
+Instance
+Set List
+00....nn
++contains
+Individual
++member
+00....nn
+Extent
+Figure C.5 - Collection Model
+Similar Terms
+Container; and Sequence, List, Bag, Set as specific types.
+Associations
+(cid:129) isA.member: Extent[0..n] – The set of inst ances of a particular kind of collection.
+C.5.2 List
+Description
+List is a specialization of Collection. List requires that the member instances that are in the collection are ordered in a user
+defined way.
+Semantics
+For all a , a members of the list, there is a comparator function C() such that C(a) < C(a) if i < j
+i j i j
+C.5.3 Set
+Description
+Set is a specialization of Collection. Set requires that the member instances in the collection are unique.
+Semantics
+For all a , a members of the list, there is a identity function I() such that I(a)=I(a) iff i = j
+i j i j
+Ontology Definition Metamodel (ODM), v1.1 285
+
+===== [原文第 300 页] =====
+
+C.5.4 Extent
+Description
+Extent is a specialization of Instance. Extent is the set of all instances of a collection of a particular type, for example the set of
+all Alphabetical-Lists.
+Associations
+(cid:129) containment.contains: Instance[0..n] – Those inst ances that are in this instance of a collection.
+(cid:129) isA.type: Collection - The set of collection sets that has this extent as a member.
+C.6 Expressions and Constructors
+Expressions provide the mechanism for constructing class definitions and implications about TBox elements. They provide a
+hook for more expressive constraint and rule languages.
+A number of common expression constructors, shown in Figure C.6, are provided as specializations of Constructor.
++term_2 Term 11
+Identifier : String
+00....11 +term_1
+Expression
++constructor
+11
+Constructor
+Negation Intersect Union Quantifie Definitio Implicati Inclusion
+ion r n on
+Existential ForAll NumberRestiction
+Figure C.6 - Specializations of Constructor
+286 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 301 页] =====
+
+C.6.1 Term
+Description
+Terms are the components used to build expressions. They are an abstract root class of most DL classes, excluding only ABox,
+TBox, and Constructors.
+Similar Terms
+Word, Component
+Attributes
+(cid:129) Identifier: String [0..1] – An optional identifier for this term.
+C.6.2 Expression
+Description
+Expressions are the representation of the DL Knowledge Base Description Language, shown in Figure C.1. Expressions are an
+extension of Term and are also constructed from Terms using Constructors. Thus allowing arbitrarily complex expressions to
+be created.
+Similar Terms
+Statement, Formula
+Associations
+(cid:129) term_1: Term[1] – The required term for the constructor.
+(cid:129) term_2: Term[0..1] – The optional term for the constructor.
+(cid:129) constructor: Constructor[1] – a monadic or dyadic operator applied to the terms.
+C.6.3 Constructor
+Description
+A Constructor is an operator that is used to build expressions. A Constructor may be either monadic or dyadic.
+Note that individual specializations of constructor may have additional semantics and restrictions that are not elaborated here.
+Similar Terms
+Operator
+Semantics
+(cid:129) Monadic constructors have term_2.multiplicity = 0
+(cid:129) Dyadic constructors have term_2.multiplicity = 1
+Ontology Definition Metamodel (ODM), v1.1 287
+
+===== [原文第 302 页] =====
+
+C.6.4 Intersection
+Description
+The Intersection constructor is a dyadic constructor. It results in the set of instances that are members of both the left-hand
+term and the right-hand term.
+C.6.5 Negation
+Description
+The Negation constructor is a monadic constructor. It results in the set containing all instances not contained in the right-hand
+term.
+C.6.6 Union
+Description
+The Union constructor is a dyadic constructor. It results is the set containing any instance that is a member of either the left-
+hand or right-hand term.
+C.6.7 Quantifier
+Description
+A Quantifier is a specialization of Constructor. It is a monadic constructor. They are operators that bind the number of a role’s
+assertions by specifying their quantity in a logical formula.
+C.6.8 ForAll
+Description
+ForAll is a specialization of Quantifier. ForAll specifies that all members of term_1 must have the binding value for the
+specified role.
+C.6.9 Existential
+Description
+Existential is a specialization of Quantifier. Existential specifies that at least one member of term_1 has the binding value for
+the specified role.
+C.6.10 NumberRestriction
+Description
+NumberRestriction is a specialization of Quantifier. NumberRestriction specifies that a specified number of members have a
+value for the specified role, similar to cardinality or multiplicity.
+Further specializations of NumberRestriction may include upper bound, lower bound and exact number specifications.
+288 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 303 页] =====
+
+C.6.11 Definition
+Description
+Definition is a specialization of Constructor. It is dyadic. Definition is used in axioms to define the left-hand term as exactly
+the right-hand term.
+C.6.12 Implication
+Description
+Implication is a specialization of Constructor. It is dyadic. Implication is a logical relationship between the term_1 and term_2,
+that states term_2 is true if term_1 is true.
+C.6.13 Inclusion
+Description
+Inclusion is a specialization of Constructor. It is dyadic. Inclusion is a relation between the term_1 and the term_2 that states
+all members of the first are also members of the second. Inclusion is similar to sub-types, in that all members of a sub-type are
+included in the super-type.
+C.7 Examples
+The following two examples, in Figure C.7 and Figure C.8, illustrate the representation of simple statements as instance
+models of the DL meta-model.
+Ontology Definition Metamodel (ODM), v1.1 289
+
+===== [原文第 304 页] =====
+
+C.7.1 Example One
+A PersonalCar is a Car
+that is owned by a person.
+PersonalCar :
+Concept
+Car is a type of Vehicle.
+e1 : Expression : Definition
+e2 : Expression : Intersection
+e4 : Expression : Existential
+Car : Concept
+owns : Role Person : Concept
+: Inclusion e5 : Expression
+Vehicle : Concept
+Figure C.7 - Example One
+290 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 305 页] =====
+
+C.7.2 Example Two
+'owns' is more
+Carl owns a car that is red Carl : Individual association-like.
+and another car that is blue.
+subject
+: Assertion owns : Role
+object
+e : Extent
+content
+content
+type member
+thing1 : Car : Concept thing2 :
+Individual
+Individual member type
+subject
+subject 'color' is more
+attribute-like
+a : Assertion color : Role b : Assertion
+object object
+red : Color : DataType type member blue :
+Literal Literal
+member type
+Figure C.8 - Example Two
+Ontology Definition Metamodel (ODM), v1.1 291
+
+===== [原文第 306 页] =====
+
+C.8 Overview Diagram
+Figure C.9 provides a overview of the complete class hierarchy and key associations in the DL meta-model.
+containment
+Term 00....nn +content
+TBox
+Identifier : String 11
+00....11 +term_2
+11 +term_1
+TBox
+Elements Element Expression Constructor
+UniqueIdentifier : String
+ABox +constructor11
+Elements
+Concept Role
+11....nn 11....nn
++type +type
++content
+DataType Collection Instance 00....nn 11 ABox
+isA containment
+{redefines}
++ 00 t .. y ..nn pe + 11.. t .. y nn pe +cont 00 a .. in ..nn s +subjec 11 t + 11 object isA
++member
+00....nn
+isA
+isA
+Individual subject object +member
+00....nn 00....nn 00....nn
+Assertion
++member +member
+00....nn 00....nn containment
+Literal Extent
+value : Any
+Figure C.9 - Complete DL Metamodel
+292 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 307 页] =====
+
+Annex D
+Mapping UML to OWL
+D.1 Introduction
+This annex provides an informative comparison between UML and the mandated ontology representation language OWL.
+It compares the features of OWL Full (as summarized in OWL Web Ontology Language Overview [OWL OV]) with the
+features of UML 2.0 [UML2]. It first looks at the features the two have in common, although sometimes represented
+differently, then reviews the features that are prevalent in one but not the other. Little attempt is made to distinguish the
+features of OWL Lite or OWL DL from those of OWL Full. This overview also ignores secondary features such as
+headers, comments, and version control. In the features in common, a sketch is given of the translation from a model
+expressed in UML to an OWL expression. In several cases, there are alternative ways to translate UML constructs to
+OWL constructs. This annex selects a particular way in each case, but the translation is not intended to be normative. In
+particular applications, other choices may be preferable.
+This annex also includes informative formal mappings from UML to OWL and from OWL to UML, both expressed in
+QVT [MOF QVT].
+UML models are defined within a larger meta-modeling framework standardized by OMG. This framework defines a
+series of metalevels for UML:
+(cid:129) M3 is the MOF, the universal modeling language in which modeling systems are specified.
+(cid:129) M2 is the model of a particular modeling system. The UML metamodel is an M2 construct, as it is specified in the M3
+MOF.
+(cid:129) M1 is the model of a particular ap plication represented in a particular modeling system. The UML Class diagram
+model of an order entry system is an M1 construct expressed in the M2 metamodel for the UML Class diagram.
+(cid:129) M0 is the population of a particular application. The population of a particular order entry system at a particular time is
+an M0 construct.
+Ontology Definition Metamodel (ODM), v1.1 293
+
+===== [原文第 308 页] =====
+
+D.2 Features in Common (More or Less)
+D.2.1 UML Kernel
+Type +type
+00....11
+Generalization +ownedAttribute
++general
+nn
+Classifier Property
+22....nn
++specific nn
++memberEnd
++ownedEnd
+00....11
+Class Association
+00....11
+00....11
+Figure D.1 - Key Aspects of UML Class Diagram
+The M2 model definition is quite different from OWL. We need to understand the relationship between an M1/M0 model
+in UML and the equivalent model in OWL, so we need to understand how the M1 model is represented in the M2
+structure shown. First, a few observations from Figure D.1.
+(cid:129) Most of the content of a UML model instance is in the M1 specification. The M0 model can be anything that meets the
+specification of the M1 model.
+(cid:129) There is no direct linkage between Association and Class. The linkage is mediated by Property.
+(cid:129) A Property is a structural feature (not shown), which is typed. The M1 model is built from structural features.
+(cid:129) Both Class and Association are types.
+(cid:129) A class can have properties that characterize instances of the class.
+(cid:129) A property may or may not be owned by a class. A property may be either navigable or not navigable. Associations
+ends are properties.
+It will help if we represent a simple M1 model in this structure (Figure D.2).
+Course
+Student
+code enrolled
+ID
+description
+nam e
+Num Enrolled
+Figure D.2 - Simple M1 Model
+294 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 309 页] =====
+
+The properties with their types are listed in Table D.1.
+Table D.1 - Properties and Types in Simple Model
+Property Type
+code CourseIdentifier
+description string
+NumEnrolled integer
+ID StudentIdentifier
+name string
+The classes are: Course, Student.
+Classes are represented by sets of ownedAttribute properties.
+Table D.2 - Classes and Owned Properties in Simple Model
+Class ownedAttribute Properties
+Course code, description, NumEnrolled
+Student ID, name
+Associations are: enrolled.
+The association can be modeled in a number of different ways, depending on how classes are implemented. If classes are
+implemented as in Table D.2, one way is as the disjoint union of the owned attributes of the two classes.
+Table D.3 - Implementation of Association in Simple Model
+Association Implementation
+enrolled code, description, NumEnrolled, ID, name
+But there are other ways to implement a class. If it is known that the property code identifies instances of Course and that
+the property ID identifies instances of Student, then an alternative implementation of enrolled is shown below:
+Table D.4 - Alternative Implementation of Association in Simple Model
+Association Implementation
+enrolled code, ID
+In this case, the properties code and ID would be of type Course and Student respectively.
+Ontology Definition Metamodel (ODM), v1.1 295
+
+===== [原文第 310 页] =====
+
+D.2.2 Class and Property - Basics
+Both OWL and UML are based on classes. A class in OWL is a set of zero or more instances. A class in UML is a more
+general construct, but one of its uses is as a set of instances. The set of instances associated at a particular time with a
+class is called the class’ extent. There are subtle differences between OWL classes and UML classes that represent sets.
+In UML the extent of a class is a set of zero or more instances of M0 objects. (Instances may be specified at the M1 level
+in a model library, but they specify possibly several M0 objects.) An instance consists of a set of slots each of which
+contains a value drawn from the type of the property of the slot. The instance is associated with one or more classifiers.
+An instance of the class Course might be as shown in Table D.5.
+Table D.5 - Example Course Instance
+Classifier code description NumEnrolled
+Course INFS3101 Ontology and the Semantic Web 0
+In OWL, the extent of a class is a set of individuals identified by URIs. Individual is defined independently of classes.
+There is a universal class Thing whose extent is all individuals in a given OWL model, and all classes are subclasses of
+Thing. The main difference between UML and OWL in respect of instances is that in OWL an individual may be an
+instance of Thing and not necessarily any other class, so could be outside the system in a UML model. It is of course
+possible to include a universal class in an M1 model library, but the concept is central to OWL.
+An OWL class is declared by assigning a name to the relevant type. For example:
+<owl:Class rdf:ID=”Course”/>
+An individual is at bottom an RDFS resource, which is essentially a name, so the individual INFS3101 will be declared
+with something like
+<owl:Thing rdf:ID=“INFS3101”/>
+Relationships among classes in OWL are called properties. That the class course has the relationship with the class
+student called enrolled, which was represented in the UML model as the association enrolled, is represented in OWL as a
+property.
+<owl:ObjectProperty rdf:ID = “enrolled”/>
+Properties are not necessarily tied to classes. By default, a property is a binary relation between Thing and Thing.
+So, in order to translate the M1 model of Figure D.2 to OWL, UML Class goes to owl:Class.
+Table D.6 - Simple Model Classes Translated to OWL
+Class OWL equivalent
+Course <owl:Class rdf:ID="Course"/>
+Student <owl:Class rdf:ID="Student"/>
+The relationships among classes represented in OWL by owl:ObjectProperty and owl:DatatypeProperty come from two
+different sources in the UML model. One source is the M2 association ownedAttribute between Class and Property, which
+generates the representation of a class as a bundle of owned attributes as in Table D.2. An M1 instance of Class
+ownedAttribute Property would translate as properties whose domain is Class and whose range is the type of Property.
+296 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 311 页] =====
+
+The UML ownedAttribute instance would translate to owl:ObjectProperty if the type of Property were a UML Class, and
+owl:DatatypeProperty otherwise. The translation of Table D.2 is shown in Table D.7. Note that UML ownedAttribute M2
+associations are distinct, even if ownedAttributes have the same name associated with different classes. The owl property
+names must therefore be unique. One way to do this is to use a combination of the class name and the owned property
+name. Note also that since instances of ownedAttribute are always relationships among types, the equivalent OWL
+properties all have domain and range specified.
+An alternative way to give domain and range to OWL properties is to use restriction to allValuesFrom the range class
+when the property is applied to the domain class. This is probably a more natural OWL specification. However, since all
+OWL properties arising from a UML model are distinct, the method employed in this chapter is adequate. Should a
+translation of a UML model be intended as a base for further development in OWL, an appropriate translation can be
+employed (see D.23).
+Table D.7 - Simple Model Associations Translated to OWL
+Class Owned Type of OWL equivalent
+property owned
+property
+Course code CourseID <owl:ObjectProperty rdf:ID="CourseCode">
+<rdfs:domain rdf:resource="Course"/>
+<rdfs:range rdf:resource="CourseID"/>
+</owl:ObjectProperty>
+description string <owl:DatatypeProperty rdf:ID="CourseDescription">
+<rdfs:domain rdf:resource="Course"/>
+<rdfs:range rdf:resource="http://www.w3.org/2001/
+XMLSchema#string"/>
+</owl:DatatypeProperty>
+Num integer <owl:DatatypeProperty rdf:ID="CourseEnrolled">
+Enrolled <rdfs:domain rdf:resource="Course"/>
+<rdfs:range rdf:resource="http://www.w3.org/2001/
+XMLSchema#integer"/>
+</owl:DatatypeProperty>
+Student ID StudentIdent <owl:ObjectProperty rdf:ID="StudentID">
+<rdfs:domain rdf:resource="Student"/>
+<rdfs:range rdf:resource="StudentIdent"/>
+</owl:ObjectProperty>
+name string <owl:DatatypeProperty rdf:ID="StudentName">
+<rdfs:domain rdf:resource="Student"/>
+<rdfs:range rdf:resource="http://www.w3.org/2001/
+XMLSchema#string"/>
+</owl:DatatypeProperty>
+Note that the translation in Table D.7 assumes that a single name is an identifier for instances of the corresponding class.
+This is not always true. That is, there are cases in which a relational database implementation would use a compound key
+to identify an instance of a class. The translation of the UML class, when using compound keys, would construct a unitary
+name for an OWL individual from the value of the individual property. For example, if the association enrolled were
+treated as a class (UML association class), its representing property might be a concatenation of Course.code and
+Ontology Definition Metamodel (ODM), v1.1 297
+
+===== [原文第 312 页] =====
+
+Student.id, so that the link for student 1234 enrolled in course INFS3101 might be translated to an OWL individual with
+name a globalized equivalent of 1234.INFS3101. Alternatively, a system-defined name could be assigned, linked to each
+name in the compound key by system-defined properties.
+The second source of owl properties in a UML M1 model is the M1 population of the M2 class association (see 16.2.3
+for details).
+Table D.8 - Sample Associations Translated to OWL
+Association Assn end 1 Assn end 2 OWL equivalent
+Property Type Property Type
+enrolled Course Student <owl:ObjectProperty rdf:ID="enrolled">
+<rdfs:domain rdf:resource="Course"/>
+<rdfs:range rdf:resource="Student"/>
+</owl:ObjectProperty>
+Both languages support the subclass relationship (OWL rdfs:subClassOf, UML generalization). Both also support
+subproperties (UML generalization of association or meta-associations among properties like subsetting or redefining).
+UML defines generalization at the supertype classifier, while in OWL subtype and subproperty are separately but
+identically defined.
+The translation from UML to OWL is straightforward. If <S, G> is an M1 instance of the UML M2 metaclass
+generalization (S is a subclassifier of G), then if both S and G are classes and TS, TG are respectively the types of the
+identifying owned property of S, G respectively, the OWL equivalent is the addition of the clause <rdfs:subClassOf
+rdf:resource="TG"/> to the definition of the OWL class TS. Similarly if S and G are both associations, the owl equivalent
+is the addition of the clause <rdfs:subPropertyOf rdf:resource="G"/> to the definition of the OWL object property S. Note
+that subassociations can be defined in a number of ways, including by OCL.
+Course Student
+code enrolled ID
+description name
+NumEnrolled
+enrolled
+grade
+instructor
+Staff
+ID
+name
+Figure D.3 - M1 Model with Association Class
+An association in UML can be N-ary. It can have its own ends (ownedEnd). An association can also be a class
+(association class), so can participate in further associations. In OWL DL, classes and properties are disjoint, but in OWL
+Full they are potentially overlapping. However, there is limited syntactic mechanism in the documents so far published to
+298 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 313 页] =====
+
+support this overlap. There is an advantage in translating these more complex UML associations to structures supported
+by OWL DL. In any case, the translations described are not normative, so those responsible for a particular application
+can use more powerful features of OWL if there is an advantage to doing so.
+This specification takes advantage of the fact that both an N-ary relation among types T ... T and an association class
+1 N
+with attributes are formally equivalent to a set R of identifiers together with N projection functions P , ..., P , where P:R
+1 N i
+-> T. Thereby both association classes and N-ary UML associations are translated to OWL classes with bundles of binary
+i
+functional properties.
+Figure D.3 extends the model of Figure D.2 by making enrolled an association class that owns an attribute grade. Some
+students enrolled in a given course may be assigned to one staff member as instructor, some as another.
+The model of Figure D.3 is represented in table form in Table D.9.
+Table D.9 - Sample Model Association Classes
+Association Parts Type
+enrolled end 1 Course
+end 2 Student
+attri-bute Grade
+Reification enrolledR
+instructor end 1 enrolledR
+end 2 Staff
+The association class enrolled is represented by its two end classes, Course and Student, the attribute of the association
+class Grade, and by an owned attribute enrolledR that implements the association class as a class, in the same way as in
+Table D.3 and Table D.4.
+The implementation of enrolled and Instructor in Table D.9 is translated into OWL as follows:
+<owl:Class rdf:ID="enrolled" / >
+<owl:FunctionalProperty rdf:ID="enrolledCourse">
+<rdfs:domain rdf:resource="enrolled/>
+<rdfs: range rdf:resource="Course"/>
+</owl:FunctionalProperty >
+<owl:FunctionalProperty rdf:ID="enrolledStudent">
+<rdfs:domain rdf:resource=enrolled/>
+<rdfs: range rdf:resource="Student"/>
+</owl:FunctionalProperty >
+<owl:FunctionalProperty rdf:ID="enrolledGrade">
+<rdfs:domain rdf:resource=enrolled/>
+<rdfs: range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+</owl:FunctionalProperty >
+<owl:FunctionalProperty rdf:ID="enrolledenrolledR">
+<rdfs:domain rdf:resource=enrolled/>
+<rdfs: range rdf:resource=enrolledR/>
+</owl:FunctionalProperty >
+<owl:FunctionalProperty rdf:ID="instructor">
+<rdfs:domain rdf:resource=enrolledR/>
+Ontology Definition Metamodel (ODM), v1.1 299
+
+===== [原文第 314 页] =====
+
+<rdfs: range rdf:resource=Staff/>
+</owl:FunctionalProperty >
+D.2.3 More Advanced Concepts
+There are a number of more advanced concepts in both UML and OWL. In the cases where the UML concept occurs in
+OWL, the translation is often quite straightforward, so will not always be shown in this section (see D.23 and D.24 for
+full details).
+Both languages support a module structure, called package in UML and ontology in OWL. The translation of package to
+ontology is straightforward. Both languages also support namespaces.
+Both UML and OWL support a fixed defined extent for a class (OWL oneOf, UML enumeration). Note that in UML
+enumeration is a datatype rather than a class.
+UML has the option for associations to have distinguished ends that can be navigable or non-navigable. A navigable
+property is one that is owned by a class or optionally an association, while a non-navigable is not (the end might be of
+type integer, say). OWL properties always are binary and have distinguished ends called domain and range. A UML
+binary association with one navigable end and one non-navigable end will be translated into a property whose domain is
+the non-navigable end. A UML binary association with two navigable ends will be translated into a pair of OWL
+properties, where one is inverseOf the other.
+A key difference is that in OWL a property is defined by default as having range and domain both Thing. A given
+property therefore can in principle apply to any class. So a property name has global scope and is the same property
+wherever it appears. In UML the scope of a property is limited to the subclasses of the class on which it is defined. A
+UML association name can be duplicated in a given diagram, with each occurrence having a different semantics. It is
+possible, though not customary, to include a universal superclass in an M1 model library.
+An OWL individual can be difficult to represent in a UML model. UML has a facility dynamic classification that allows
+an instance of one class to be changed into an instance of another, which captures some of the features of Individual, but
+an object must always be an instance of some class. UML models rarely include universal classes.
+Both languages allow a class to be a subclass of more than one class (multiple inheritance). Both allow any subclasses
+of a class to be declared disjoint. UML allows a collection of subclasses to be declared to cover a superclass, that is to
+say every instance of the superclass is an instance of at least one of the subclasses. The corresponding OWL construct is
+the declare the superclass to be the union of the subclasses, using the construct unionOf.
+UML has a strict separation of metalevels, so that the population of M1 classes is distinct from the population of M0
+instances and also the M1 model libraries. OWL Full permits classes to be instances of other classes. UML only models
+classes of classes in the context of declaration of disjoint or covering powertypes.
+In OWL, a property restriction applied to a class can impose a cardinality constraint giving the minimum
+(minCardinality), maximum (maxCardinality), or exact number of instances that can participate in a relation (of the
+specified type) with an instance of that class. In addition, an OWL property can be globally declared as functional
+(functionalProperty) or inverse functional (inverseFunctional). A functional property has a maximum cardinality of 1
+on its range, while an inverse functional property has a maximum cardinality of 1 on its domain. In UML an association
+can have minimum and maximum cardinalities (multiplicity) specified for any of its ends. OWL allows individual-valued
+properties (objectProperty) to be declared in pairs, one the inverse of the other.
+So if a binary UML association has a multiplicity on a navigable end, the corresponding OWL property will have the
+same multiplicity. If a binary UML association has a multiplicity on both its ends, then the corresponding OWL property
+will be an inverse pair, each having one of the multiplicity declarations.
+300 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 315 页] =====
+
+For an N-ary UML association, multiplicities are more problematic to map to OWL. For example, in Figure D.4 the
+multiplicities show that:
+(cid:129) given instances of event, Olympiad, and competitor there is at most one instance of result.
+(cid:129) given instances of event, Olympiad, and result there is at most one instance of competitor.
+(cid:129) given instances of Olympiad, competitor, and result there may be many instances of event (an athlete may compete at
+several events in the same Olympiad and finish in the same place in each).
+(cid:129) given instances of event, competitor, and result there may be many instances of Olympiad (an athlete may compete in
+the same event at several Olympiads and finish in the same place in each).
+For an N-ary UML association, any multiplicity associated with one of its end classes will apply to the OWL property
+translating the corresponding projection from the association class to the translated end class.
+competes 0..*
+Olympiad
+0..* year
+Event
+eventID
+0..1
+0..1 Result
+Competitor position
+name
+Figure D.4 - Example N-ary Association with Multiplicity
+The N-ary association in Figure D.4 would be translated as a class competes whose instances are instances of links in the
+association, and four properties whose domain is competes and whose ranges are the classes attached to the member ends
+of the association. Since one instance of a link includes only one instance of the class at each member end, all the
+properties are functional. The multiplicities on the UML diagram do not translate to OWL in a straightforward way.
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rdf:RDF [
+<!ENTITY owl "http://www.w3.org/2002/07/owl#">
+<!ENTITY rdf "http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<!ENTITY rdfs "http://www.w3.org/2000/01/rdf-schema#">
+<!ENTITY xsd "http://www.w3.org/2001/XMLSchema#">
+]>
+<rdf:RDF xmlns:rdf="&rdf;"
+xmlns:rdfs="&rdfs;"
+xmlns:owl="&owl;"
+xmlns:xsd="&xsd;"/>
+<owl:Class rdf:ID="competes">
+<owl:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="competesEvent"/>
+<owl:minCardinality
+rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</owl:subClassOf>
+<owl:subClassOf>
+Ontology Definition Metamodel (ODM), v1.1 301
+
+===== [原文第 316 页] =====
+
+<owl:Restriction>
+<owl:onProperty rdf:resource="competesCompetitor"/>
+<owl:minCardinality
+rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</owl:subClassOf>
+<owl:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="#competesOlympiad"/>
+<owl:minCardinality
+rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</owl:subClassOf>
+<owl:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="#competesResult"/>
+<owl:minCardinality
+rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</owl:subClassOf>
+<owl:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="#competesResult"/>
+<owl:maxCardinality
+rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</owl:subClassOf>
+</owl:Class>
+<owl:FunctionalProperty rdf:ID="competesEvent">
+<rdfs:domain rdf:resource="#competes"/>
+<rdfs:range rdf:resource="#Event"/>
+</owl:FunctionalProperty>
+<owl:FunctionalProperty rdf:ID="competesCompetitor">
+<rdfs:domain rdf:resource="#competes"/>
+<rdfs:range rdf:resource="#Competitor"/>
+</owl:FunctionalProperty>
+<owl:FunctionalProperty rdf:ID="competesOlympiad">
+<rdfs:domain rdf:resource="#competes"/>
+<rdfs:range rdf:resource="#Olympiad"/>
+</owl:FunctionalProperty>
+<owl:FunctionalProperty rdf:ID="competesResult">
+<rdfs:domain rdf:resource="#competes"/>
+<rdfs:range rdf:resource="&xsd;string> >
+</owl:FunctionalProperty>
+</rdf:RDF>
+In UML, multiplicities can be defined on both ends of an association. In OWL, general multiplicities apply to the range
+instances associated with a given domain instance. In both cases, multiplicities can be strengthened (minimim increased
+or maximum decreased) when associations/properties are applied to subclasses.
+Note that the class might be the domain of a property for which the individual might not have a value. This can happen if
+the mincardinality of the domain of the property is 0, in which case the property is optional (or partial) for that class. The
+same can happen in UML. An instance of a class is constrained to participate only in properties that are mandatory,
+302 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 317 页] =====
+
+minimum cardinality > 0. So an instance can lack optional properties. (The somewhat strange construct maxCardinality <
+minCardinality is syntactically correct in OWL and has the semantics that the property has no instances. It can occur where
+multiple autonomous ontologies are merged, for example.)
+However, even if the property is mandatory (mincardinality > 0 and maxcardinality >= mincardinality), there may not be
+definite values for the property. Consider a class (K) for which a property (P) is mandatory. In this case, the individual (I)
+must satisfy the predicate
+[M]: I instance of K -> exists X such that P(I) = X.
+UML and OWL do not require that there is a constant C such that X = C, e.g., all horses have color, but we may not know
+what color a particular horse has. As consequence of this possible indeterminacy, it may not be possible to compute a
+transitive closure for a property across several ontologies, even if they share individuals.
+In UML, there is a strict separation between the M1 and M0 levels. If an association is mandatory (minimum cardinality
+greater than 0), it exactly matches the predicate [M]. Any difference between UML and OWL must come from the
+treatment of the model of the M1 theory at the M0 level. In practice, implementations derived from UML models tend to
+be ground Herbrand models implemented by something like an SQL database manager. For these cases, if we know a
+horse has a color, then we know what color it has. To the extent that UML tools and modeling build this expectation into
+products, conflict can occur when interoperating with an OWL ontology.
+But UML does not mandate Herbrand compliance. It is possible for a particular application to introduce a special constant
+“unknown” into a class, and define special treatment by the programs. UML does not forbid an implementation of a class
+model in one of these ways. There is no difference in principle between UML and OWL for properties that are declared
+to have minCardinality greater than 0 (and maxCardinality >= minCardinality) for a class.
+An OWL property can have its range restricted when applied to a particular class such that the range is limited (subtype
+of the property's range if declared) (allValuesFrom). UML permits these and other restrictions using the facilities: subsets,
+specializes, or redefines. Often the specific restriction is defined in OCL.
+OWL allows properties to be declared symmetric (SymmetricProperty) or transitive (TransitiveProperty). In both
+cases, if the domain and range are not type compatible, the property is empty. UML uses OCL for this purpose.
+OWL permits declaration of a property whose value is the same for all instances of a class, so the property value is in
+effect attached to the class (OWL DL property declared as allValuesFrom a singleton set for that class). OWL full allows
+properties to be directly assigned to classes without special machinery. In OWL, if class A is an instance of class B, then
+a property P whose domain includes B will designate a value P(A) that can apply to the class A so it can be derived for
+all instances of A.
+A classifier in UML can be declared abstract. An abstract classifier typically cannot be instantiated, but may be a
+superclass of concrete classifiers. There is no OWL equivalent for this.
+Two different objects modeled in UML may have dependencies that are not represented by UML named (model)
+elements, so that a change in one (the supplier) requiring a change in the other (the client) will not be signaled by, for
+example, association links. Two such objects may be declared dependent. There are a number of subclasses of
+dependency, including abstraction, usage, permission, realization, and substitution. OWL does not have a comparable
+feature except as annotations, but RDF, the parent of OWL, permits an RDF:property relation between very general
+elements classified by RDFS:Class. Therefore, a dependency relationship between a supplier and client UML model
+element will be translated to a reserved name RDF:Property relation whose domain and range are both RDF:Class.
+Population of the property will include the individuals, which are the target of the translation of the supplier and client
+named elements.
+Ontology Definition Metamodel (ODM), v1.1 303
+
+===== [原文第 318 页] =====
+
+D.2.4 Summary of More-or-Less Common Features
+This sub clause has described features of UML and OWL that are in most respects similar. Table D.10 summarizes the
+features of UML in this feature space, giving the equivalent OWL features. UML features are grouped in clusters that
+translate to a single OWL feature or a cluster of related OWL features. The column Package shows the section of the
+UML Superstructure document [UML2] where the relevant features are documented.
+Table D.10 - Common Features of UML and OWL
+UML elements Package OWL elements Comment
+class, property ownedAttribute, 7.3.7 Classes class
+typea 7.3.8 Classifiers
+7.3.32 Multiplicities
+instance 7.3.22 Instances individual OWL individual independent
+of class
+ownedAttribute, 7.3.7 Classes property OWL property can be global
+binary association
+subclass, 7.3.7 Classes subclass
+generalization 7.3.8 Classifiers subproperty
+N-ary association, association class 7.3.7 Classes class, property
+7.3.4 Association Classes
+enumeration 7.3.11 Datatypes oneOf
+disjoint, cover 7.3.21 Generalization sets disjointWith,
+unionOf
+multiplicity 7.3.32 Multiplicities minCardinality OWL cardinality declared only
+maxCardinality for range
+package 7.3.37 Packages ontology
+dependency 7.3.12 Dependencies reserved name
+RDF:property
+a. This cell summarizes the relationship between UML class and OWL class mediated by property, own-edAttribute and type. It does
+not signify that the latter three are themselves translated to OWL class.
+All of the UML features considered in the scope of the ODM have more-or-less satisfactory OWL equivalents. Some
+UML features have no OWL equivalents, as summarized in Table D.11. Some OWL features in this feature space have no
+UML equivalent, so are omitted from Table D.10. They are summarized in Table D.12. Besides the small differences in
+the features in the feature space common to UML and OWL, there are some more general differences described in D.25
+and D.26.
+304 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 319 页] =====
+
+Table D.11 - UML features with no OWL equivalent
+navigable, non-navigable
+derived
+abstract classifier
+Table D.12 - OWL features with no UML equivalent
+Thing, global properties, autonomous individual
+someValuesFrom
+SymmetricProperty, TransitiveProperty
+Classes as instances (in OWL Full)
+complementOf
+D.3 UML to OWL
+This sub clause describes mappings from [UML2] models to ODM OWL models. The UML2 metamodel is based on
+ptc/04-10-02. This mapping is limited to OWL DL, which means only OWL-DL constructs will be used in mapping
+definitions. There are many abstract metaclasses in UML2 kernel package, so only important concrete classes are mapped
+to OWL constructs.
+Mappings are expressed in QVT [MOF QVT]. A brief tutorial is presented in Annex H.
+Mappings are shown for all constructs in Table D.10 for which there is an OWL equivalent, except for Instance. The
+Instance model is not part of the class model, and is intended to show partial specifications of instances rather than
+concrete instances.
+D.3.1 Naming Issues
+In OWL, all objects are identified either by uniform resource identifiers (URI) or optionally by an arbitrarily assigned
+identifier unique within the ontology (blank nodes). A typical method is for elements within an ontology to be identified
+by URI reference, which adds a local name to a base URI that identifies the ontology. It is also possible for an element to
+have a URI independent of that of the ontology. Blank node identifiers can be treated as local names during the course of
+the mapping, even though they do not persist. A URI is conceptually global. It universally identifies the same element no
+matter where it appears.
+In UML, elements can be identified by name within a minimally disambiguating context. If there are several packages
+involved in a mapping, the packages themselves must have unique names within the scope of the mapping and provide
+scope for the elements they contain. But other packages may exist elsewhere that have the same name. Within a package,
+classes, associations, and other elements can be identified by names unique to the package. Lower level elements such as
+properties are identified by names unique within their parent element. For example, several different classes may have
+attributes with the same name.
+Ontologies in OWL are free-standing objects that can import one another. Packages in UML can also import one another,
+but in addition there is a standard procedure by which several packages may be merged into one.
+Ontology Definition Metamodel (ODM), v1.1 305
+
+===== [原文第 320 页] =====
+
+A critical problem in mapping between UML and OWL is the generation of appropriate identifiers for objects in the target
+model instance given the identifiers of the relevant objects found in the relevant pattern in the source model instance.
+Since the mappings proceed from the packaging constructs to their components, the first problem is generation of an
+identifier for the target packaging construct given the identifier of the source packaging construct. If the source is an
+OWL ontology, one possibility is to identify the target package with the same uri as the ontology. However, this method
+violates the spirit of the uri, since the same uri now identifies two different objects that could evolve independently. If the
+source is a package, a base uri must be constructed for the target ontology. There is not enough information available in
+the UML model instance to generate a globally unique uri.
+Because of these incompatibilities, we have made use of two only partly specified relations, PackageNameToUriBase and
+URIRefToName. PackageNameToUriBase takes a package name and creates a uri suitable to be extended by fragment
+identifiers. URIRefToName takes a uri reference, possibly a fragment on a base uri, and generates a name unique to the
+uri reference. (The relation takes distinct uri references to distinct names.)
+Further, in mapping from UML to OWL, the target of objects whose names are unique within packages are identified by
+uri references that are fragments on the uri base of the corresponding ontology. Targets of objects whose names are unique
+only within a narrower context are identified by fragment identifiers generated by concatenating the name of the source
+object with the names of its context objects starting with the object whose name is unique to a package. Thus an attribute
+bar of a class foo would map to an object with fragment identifier foobar.
+D.3.2 Package To Ontology
+Each object in both the source and target model instance must have an identification scheme. Both UML and OWL
+support the concept of a namespace represented as a packaging construct, called Package in UML and ontology in OWL.
+Individual objects are contained in packaging constructs, and identified with respect to the identifier of their packaging
+construct.
+A package is a namespace for its members, and may contain other packages. Only packageable elements can be owned
+members of a package. By virtue of being a namespace, a package can import either individual members of other
+packages, or all the members of other packages.
+306 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 321 页] =====
+
+Figure D.5 - Map UML Package to OWL Ontology
+transformation UMLToOWL (uml:UML, owl:OWL)
+// transform UML model to OWL model
+{
+// Objects in UML have names relative to other constructs, ultimately to Package
+key Package(name);
+key Class(name, owningPackage);
+key Association(name, owningPackage);
+key UML::...::Kernel::Property(name, class);
+key UML::...::Kernel::Property(name, association);
+// All objects in an OWL model instance are instances of OWLUniverse. Figure D.10.
+key OWLOntology(uriRef);
+key OWLUniverse (uriRef, ontology);
+key OWLUniverse (nodeID, ontology); // anonymous classes
+top relation PackageToOntology
+//map packages in UML to ontologies in OWL
+{
+pn:String;
+checkonly domain uml p: Package {name=pn};
+Ontology Definition Metamodel (ODM), v1.1 307
+
+===== [原文第 322 页] =====
+
+enforce domain owl o: OWLOntology{uriRef=ref:URIReference};
+when {
+PackageNameToUriBase (pn, ref)
+}
+}// PackageToOntology
+relation PackageNameToUriBase
+{
+primitive domain pn: string;
+enforce domain owl ref: URIReference{};
+// Details of this relation are left to specific mappings
+} // PackageNameToUriBase
+top relation ImportedPackageToOWLImports
+//map imported packages in UML to OWLImports links in OWL
+{
+checkonly domain uml p: Package{packageImport = :PackageImport
+{importedPackage = imp : Package}};
+enforce domain owl o: OWLOntology{OWLImports= io:OWLOntology};
+when{
+PackageToOntology(p, o);
+PackageToOntology(imp, io);
+}
+}//ImportedPackageToOWLImports
+D.3.3 Class To Class
+The mapping from Class to OWLClass includes the transformation of generalization relationships between Classes.
+A generalization is a taxonomic relationship between a more general classifier and a more specific classifier. Each
+instance of the specific classifier is also an indirect instance of the general classifier. It has the same semantics of
+RDFSsubClassOf in RDF Schema, and the two ends of the generalization relationships can be accessed by the source and
+target that are defined in DirectedRelationship.
+308 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 323 页] =====
+
+Figure D.6 - Map UML Class to OWL Class [1]
+Ontology Definition Metamodel (ODM), v1.1 309
+
+===== [原文第 324 页] =====
+
+Figure D.7 - Map UML Class to OWL Class [2]
+top relation UClassToOClass
+//map UML Class to OWL Class
+{
+cn:String;
+checkonly domain uml uc:Class{name=cn, owningPackage=p:Package};
+enforce domain owl oc:OWLClass{uriRef=:URIReference {uri = ref : UniformResourceIdenti-
+fier,
+fragmentIdentifier=:LocalName{name=cn}}, ontology=o};
+// no need to name the larger constructs unless they are used or generated elsewhere
+when{
+PackageToOntology(p, o);
+ref = o.uri; // Provides a base uri for the fragment identifier
+}
+}//UClassToOClass
+top relation GeneralizationToSubClassOf
+//map generalization hierarchy to rdfs:subClassof
+{
+checkonly domain uml uc:Class{superClass=gen:Class};
+enforce domain owl oc:OWLClass{RDFSsubClassOf=super:OWLClass};
+when{
+UClassToOClass(uc, oc);
+UClassToOClass(gen, super);
+310 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 325 页] =====
+
+}
+}// GeneralizationToSubClassOf
+D.3.4 Attribute to Property
+The ownedAttribute defines the attributes owned by the class. It is an ordered set of Properties, which can be mapping to
+either OWLDatatypeProperty or OWLObjectProperty. If a property is part of the memberEnds of an Association, the
+mapping of it will be discussed in Association mapping sub clauses [defined in D.23.5 and D.23.6].
+If the type of the property is a PrimitiveType, the property is mapped to the OWLDatatypeProperty. If the type of the
+property is an Enumeration, and the ownedLiteral of the Enumeration has specification as ValueSpecification, then the
+property is OWLDatatypeProperty.
+If the type of the property is Class, or the ownedLiteral of an Enumeration type has at least one classifier, (which does not
+map to a member of the XSD model library or some user defined type), the property can be mapped to
+OWLObjectProperty.
+top relation AttributeToObjectProperty
+// maps ownedAttribute where property's type is a class to an object property
+// notice that the enforce creates the more specific object OWLObjectProperty, then the more
+general structure Property is created in the where clause. The when clause both forces the
+relation to wait until the classes have been mapped, and gives the mappings for the
+classes.
+{
+checkonly domain uml prop : Property{class = cl : Class, type = tp : Class};
+enforce domain owl op : OWLObjectProperty{RDFSdomain = dom : OWLClass, RDFSrange = ran :
+OWLClass};
+when {
+UClassToOClass(cl, dom);
+UClassToOClass(tp, ran);
+}
+where {
+PropertyToProperty(prop, op);
+}
+} // AttributeToObjectProperty
+relation PropertyToProperty
+// not a top relation. Intended to be called in a where clause of the relation mapping one of
+the more specific metaclasses. It fills in the structures relevant to the superclass Prop-
+erty. Assumes the naming conventions for a property used as an attribute.
+{
+cn, pn : string;
+checkonly domain uml prop : Property{name = pn, class = :Class{
+name = cn, owningPackage=p:Package}};
+enforce domain owl op : Property{uriRef=:URIReference
+{uri = ref : UniformResourceIdentifier, fragmentIdentifier=:LocalName{name=cnpn}},
+ontology=o};
+when{
+PackageToOntology(p, o);
+ref = o.uri; // Provides a base uri for the fragment identifier
+}
+where {
+cnpn = cn + pn; // Follows naming conventions to disambiguate property name
+Ontology Definition Metamodel (ODM), v1.1 311
+
+===== [原文第 326 页] =====
+
+}
+} // PropertyToProperty
+top relation AttributeToDatatypeProperty
+// maps ownedAttribute where property's type is a primitive type to datatype property
+{
+checkonly domain uml prop : Property{class = cl : Class, type = tp : PrimitiveType};
+enforce domain owl op : OWLDatatypeProperty{RDFSdomain = dom : OWLClass, RDFSrange = ran :
+Literal};
+when {
+UClassToOClass(cl, dom);
+UMLPrimTypeToLiteral(tp, ran};
+}
+where {
+PropertyToProperty(prop, op);
+}
+} // AttributeToDatatypeProperty
+top relation UMLPrimTypeToLiteral
+// maps UML primitive type names to OWL literal type names
+// To be implemented
+{} // UMLPrimTypeToLiteral
+D.3.5 Binary Association To Object Property
+A binary association specifies a relationship that can occur between typed instances. It has exactly two ends represented
+by properties, each of which is connected to the type of the end. The AssociationToObjectProperty relation is used to set
+OWLinverseOf relationships between inverse properties.
+Note that in this strategy the UML association name is not mapped, so even though the OWL to UML mapping
+recognizes inverse pairs and maps them to associations, the association name is not recoverable.
+312 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 327 页] =====
+
+Figure D.8 - Map UML Association to OWL ObjectProperty
+top relation AssociationToPropertyPair
+// Association whose ends are of different types goes to pair of inverse properties
+{
+checkonly domain uml assn : Association{
+memberEnd = ps : Sequence(Property){
+prop1 : Property {type = tp1:Class},
+prop2 : Property{type = tp2 : Class}}};
+// Note checkonly clause succeeds only when there are exactly two memberEnds
+enforce domain owl oprop1 : OWLObjectProperty{
+RDFSdomain = cl2:OWLClass, RDFSrange = cl1 : Class, OWLinverseOf = oprop2 : OWLOb-
+jectProperty{
+RDFSdomain = cl1:OWLClass, RDFSrange = cl2 : Class}};
+when {
+not prop1.type = prop2.type; // ends are of different type
+UClassToOClass(tp1, cl1);
+Ontology Definition Metamodel (ODM), v1.1 313
+
+===== [原文第 328 页] =====
+
+UClassToOClass(tp2, cl2);
+}
+where {
+EndPropertyToProperty(prop1, oprop1);
+EndPropertyToProperty(prop2, oprop2);
+}
+} // AssociationToPropertyPair
+relation EndPropertyToProperty
+// not a top relation. Intended to be called in a where clause of the relation mapping one of
+the more specific metaclasses. It fills in the structures relevant to the superclass Prop-
+erty. Assumes the naming conventions for a property used as an association end.
+{
+an, pn : string;
+checkonly domain uml prop : Property{name = pn, association = :Association{
+name = an, owningPackage=p:Package}};
+enforce domain owl op : Property{uriRef=:URIReference
+{uri = ref : UniformResourceIdentifier, fragmentIdentifier=:LocalName{name=anpn}},
+ontology=o};
+when{
+PackageToOntology(p, o);
+ref = o.uri; // Provides a base uri for the fragment identifier
+}
+where {
+anpn = an + pn; // Follows naming conventions to disambiguate property name
+}
+} // EndPropertyToProperty
+top relation SymAssociationToSymProperty
+// Association where both properties are of the same type to symmetric property
+{
+checkonly domain uml assn : Association{
+memberEnd = ps : Sequence(Property) {
+prop1 : Property{type = tp :Class},
+prop2 : Property{type = tp :Class}}};
+// checkonly clause succeeds only if there are exactly two member ends.
+enforce domain owl oprop1:SymmetricProperty{RDFSdomain = cl:OWLClass, RDFSrange = cl:OWL-
+Class};
+when {
+UClassToOClass(tp, cl);
+}
+where {
+EndPropertyToProperty(prop1, oprop1);
+}
+} // SymAssociationToSymProperty
+D.3.6 Association Classes and N-ary Associations
+An AssociationClass can be seen as an association that also has class properties, or as a class that also has association
+properties. It not only connects a set of classifiers but also defines a set of features that belong to the relationship itself
+and not to any of the classifiers.
+Both association classes and N-ary associations are mapped to a class that is the domain of properties derived from each
+of its ends.
+314 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 329 页] =====
+
+Association Class
+top relation AssociationClassToOWLClass
+{
+checkonly domain uml asc : AssociationClass{};
+enforce domain owl cl : OWLClass{};
+where {
+UClassToOClass(asc, cl);
+}
+} // AssociationClassToOWLClass
+top relation AssociationClassToOWLProps
+// Generates the properties coming from the member ends.
+{
+checkonly domain uml asc : AssociationClass{memberEnd = uprop : Property{type = tp}};
+enforce domain owl oprop : OWLObjectProperty{RDFSdomain = cl : OWLClass,
+RDFSrange = rancl : OWLClass};
+when {
+AssociationClassToOWLClass(asc,cl);
+UClassToOClass(tp, rancl);
+EndPropertyToProperty(uprop, oprop);
+}
+} // AssociationClassToOWLProps
+top relation OwnedEndAttributeToObjectProperty
+// maps ownedEnd property where property's type is a class to an object property
+{
+checkonly domain uml asc : AssociationClass{ownedEnd = uprop : Property{type = tp}};
+enforce domain owl op : OWLObjectProperty{RDFSdomain = dom : OWLClass, RDFSrange = ran :
+OWLClass};
+when {
+AssociationClassToOWLClass(asc,dom);
+UClassToOClass(tp, ran);
+}
+where {
+PropertyToProperty(uprop, op);
+}
+} // OwnedEndAttributeToObjectProperty
+top relation OwnedEndAttributeToDatatypeProperty
+// maps ownedAttribute where property's type is a primitive type to datatype property
+{
+checkonly domain uml asc : AssociationClass{ownedEnd = uprop : Property{type = tp : Primi-
+tiveType}};
+enforce domain owl op : OWLDatatypeProperty{RDFSdomain = dom : OWLClass, RDFSrange = ran :
+Literal};
+when {
+AssociationClassToOWLClass(asc,dom);
+UMLPrimTypeToLiteral(tp, ran};
+}
+where {
+PropertyToProperty(prop, op);
+}
+} // OwnedEndAttributeToDatatypeProperty
+Ontology Definition Metamodel (ODM), v1.1 315
+
+===== [原文第 330 页] =====
+
+N-ary Association
+top relation NaryAssociationToOWLClass
+// Maps n-ary association where n > 2 to an OWL class
+{
+checkonly domain uml asc : Association{};
+enforce domain owl cl : OWLClass{};
+when {
+asc.memberEnd->size() > 2; // only associations with more than two ends
+}
+where {
+UClassToOClass(asc, cl);
+}
+} // NaryAssociationToOWLClass
+top relation NaryAssociationToOWLProps
+// Generates the properties coming from the member ends.
+{
+checkonly domain uml asc : Association{memberEnd = uprop : Property{type = tp}};
+enforce domain owl oprop : OWLObjectProperty{RDFSdomain = cl : OWLClass,
+RDFSrange = rancl : OWLClass};
+when {
+NaryAssociationToOWLClass(asc,cl);
+UClassToOClass(tp, rancl);
+EndPropertyToProperty(uprop, oprop);
+}
+} // NaryAssociationToOWLProps
+316 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 331 页] =====
+
+Figure D.9 - Map UML AssociationClass to OWL
+D.3.7 Multiplicity
+In UML, property is a MultiplicityElement, which defines upperValue and lowerValue to express cardinality. However,
+OWL uses Restrictions to represent Cardinality. So in addition to map Class to OWLClass, some OWLRestrictions will
+be generated based on multiplicity definitions of the ownedProperties and corresponding RDFSsubClassOf relationships
+between OWLClass and OWLRestriction will also be created.
+The relation mapping multiplicity can be a top relation, since having PropertyToProperty in the when clause delays its
+execution until the RDFSdomain = structure in the enforce clause already exists. It is possible that there are several
+domains for the property. This relation will force them all to be subclasses of the restriction class.
+top relation UpperMultToMaxCard
+// Upper multiplicity
+{
+m, n : string;
+checkonly domain uml p : Property{upperValue = :ValueSpecification{value = m}};
+Ontology Definition Metamodel (ODM), v1.1 317
+
+===== [原文第 332 页] =====
+
+enforce domain owl owlp : Property{propertyRestriction = rest:MaxCardinalityRestriction{
+OWLmaxCardinality = :TypedLiteral{lexicalForm = m, datatypeURI = :URIRef{
+uri = :UniformResourceIdentifier{name = "xsd:integer"}}},
+RDFSdomain = :OWLClass{RDFSSubClassOf = rest}};
+when {
+not m = '*'; // Excludes infinitity, which is no restriction
+PropertyToProperty(p, owlp);
+}
+where {
+BlankNodeID(rest);
+}
+} // UpperMultToMaxCard
+relation BlankNodeID
+// Make sure Blank node has a nodeID
+{
+n : string;
+checkonly domain owl rest : OWLRestriction{};
+enforce domain owl rest : OWLRestriction{nodeID = n};
+where {
+if rest.nodeID->isEmpty n = genAnonNodeID();
+// Generates a unique blank node identifier
+}
+} // BlankNodeID
+top relation LowerMultToMinCard
+// Lower multiplicity
+{
+m, n : string;
+checkonly domain uml p : Property{lowerValue = :ValueSpecification{value = m}};
+enforce domain owl owlp : Property{propertyRestriction = rest:MinCardinalityRestriction{
+OWLminCardinality = :TypedLiteral{lexicalForm = m, datatypeURI = :URIRef{
+uri = :UniformResourceIdentifier{name = "xsd:integer"}}},
+RDFSdomain = :OWLClass{RDFSSubClassOf = rest}};
+when {
+not m = 0; // Excludes zero, which is no restriction
+PropertyToProperty(p, owlp);
+}
+where {
+BlankNodeID(rest);
+}
+} // LowerMultToMinCard
+D.3.8 Association Generalization
+Several kinds of generalizations of properties and associations in UML are mapped to subproperty and subclass
+relationships in OWL:
+(cid:129) subsetted properties to subPropertyOf
+(cid:129) properties at member ends of a gene ralized association to subPropertyOf
+(cid:129) generalized n-ary associations or association classes to subClassOf
+top relation SubsetsPropertyToSubproperty
+318 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 333 页] =====
+
+// Map a subsetted property to subPropertyOf
+{
+checkonly domain uml prop:Property{subsettedProperty = superprop : Property};
+enforce domain owl oprop : Property{RDFSsubPropertyOf = osuperprop : OWLProperty};
+when {
+PropertyToProperty(prop, oprop);
+PropertyToProperty(superprop, osuperprop);
+}
+} // SubsetsPropertyToSubproperty
+top relation AssocGeneralToSubProp
+// Maps each member end of a generalized association to a subproperty
+// Steps through the member ends by successive instantiations of the set comprehension pattern
+{
+p1, p2 : OWL::...::OWLBase::Property;
+checkonly domain uml assn : Association{general = superassn : Association{
+memberEnd = supSeq : Sequence(Property){usuper | true}},
+memberEnd = subSeq : Sequence(Property){uprop | true}}
+{supSeq->indexOf(usuper) = subSeq->indexOf(uprop)}; // steps through both sequences
+in tandem
+enforce domain owl oprop:Property{RDFSsubPropertyOf = osuper : Property};
+when {
+(AssociationToPropertyPair(assn, p1); AssociationToPropertyPair(superassn, p2))OR
+(SymAssociationToSymProperty(assn, p1); SymAssociationToSymProperty(superassn,
+p2))OR
+(NaryAssociationToOWLProps(assn, p1); NaryAssociationToOWLProps(superassn, p2))OR
+(AssociationClassToOWLProps(assn, p1); AssociationClassToOWLProps(superassn, p2));
+// Makes sure associations are both mapped
+EndPropertyToProperty(usuper, osuper); // Extracts mapping of end properties
+EndPropertyToProperty(uprop, oprop); // Corresponding ends in super and sub
+}
+} // AssocGeneralToSubProp
+top relation GeneralizesNaryToSubclass
+// Creates subclass relationship for mapped n-ary associations
+{
+checkonly domain uml assn : Association{general = superassn : Association};
+enforce domain owl oclass : OWLClass{RDFSsubclassOf = osuper : OWLClass};
+when {
+NaryAssociationToOWLClass(assn, oclass);
+NaryAssociationToOWLClass(superassn, osuper);
+}
+} // GeneralizesNaryToSubclass
+top relation GeneralizesAssocClassToSubclass
+// Creates subclass relationship for mapped association class generalization
+{
+checkonly domain uml assn : AssociationClass{general = superassn : AssociationClass};
+enforce domain owl oclass : OWLClass{RDFSsubclassOf = osuper : OWLClass};
+when {
+AssociationClassToOWLClass(assn, oclass);
+AssociationClassToOWLClass(superassn, osuper);
+}
+} // GeneralizesAssocClassToSubclass
+Ontology Definition Metamodel (ODM), v1.1 319
+
+===== [原文第 334 页] =====
+
+D.3.9 Enumeration
+An enumeration in UML is typically a designated collection of literals, and in that case corresponds to an enumerated
+datatype in OWL.
+top relation EnumerationToEnumeratedDatatype
+//Created an enumerated datatype from an enumeration
+(
+checkonly domain uml enum:Enumeration{ownedLiteral = ul : EnumerationLiteral};
+enforce domain owl edt:OWLDataRange{OWLoneOf = ol:RDFSLiteral};
+where {
+UMLLiteralToOWLLiteral(ul, ol); // not supplied
+UClassToOClass(enum, edt);
+}
+) // EnumerationToEnumeratedDatatype
+D.3.10 Powertypes
+If a generalization set is covering, the general classifier is the union of the specific classifiers. If a generalization set is
+disjoint, then the specific classifiers are pairwise disjoint. OWL does not support the equivalent for properties, so
+generalization sets involving Associations are not mapped.
+top relation IsCoveringToUnion
+// Covering generalization set of classes goes to union
+{
+checkonly domain uml genset : GeneralizationSet{isCovering = true,
+powertype = super : Class,
+generalization = :Generalization{specific = speccl : Class}};
+enforce domain owl ucl: UnionClass{OWLunionOf = osc : OWLClass};
+when {
+UClassToOClass(super, ucl);
+UClassToOClass(speccl, osc);
+}
+}// IsCoveringToUnion
+top relation IsDisjointToDisjoint
+// Disjoint generalization to disjoint subclasses. Will generate sufficient pairs to make the
+mappings all pairwise disjoint
+{
+checkonly domain uml genset : GeneralizationSet{isDisjoint = true,
+powertype = super : Class,
+generalization = :Generalization{specific = scl1 : Class},
+generalization = :Generalization{specific = scl2 : Class}};
+// Succeeds if there are more than one specific class
+enforce domain owl cl1 : OWLClass{OWLdisjointWith = cl2 : OWLClass};
+when {
+scl1.name < scl2.name;
+UClassToOClass(scl1, cl1);
+UClassToOClass(scl2, cl2);
+}
+} // IsDisjointToDisjoint
+} // transformation UMLToOWL
+320 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 335 页] =====
+
+D.4 OWL to UML
+D.4.1 Problematic Features of OWL
+D.4.1.1 Mapping for Individuals
+In the profile, Individual is represented as a singleton class. This works well in a profile, because a profile is a tool of the
+OWL ontology creator. The ontology creator would only model individuals in a profile if there were some special reason
+to. They could, and probably would, choose not to represent the vast bulk of individuals in this way.
+The mappings on the other hand have to treat all individuals uniformly. It would be possible to map individuals to
+singleton classes, but then the mapping would have to deal with the RDFtype association. If an object is modeled as a
+singleton class, then the subclass relationship is equivalent to the instance relationship, so it would be necessary to map
+the RDFtype associations to subclass relationships in UML. This is probably not at all what one would generally want. In
+terms of Gruber's ontology quality measures, this is enormous encoding bias.
+In these informative mappings, mapping Individual is not specified.
+D.4.1.2 Mapping for Enumerated Classes
+Enumerated classes are represented in OWL as owl:oneOf class restrictions, where the enumeration is either a data range
+(literals) or a set of individuals. Since individuals are not mapped, only the data range version of oneOf class restriction
+is mapped.
+D.4.1.3 Mapping for complementOf and disjointWith
+UML has constructions corresponding to the OWL complementOf and disjointWith constructions in the PowerSets
+package. These have been mapped in the UML to OWL mappings. However, in OWL these constructs are pairwise rather
+than applying to an entire generalization set. Mapping pairwise restrictions like this is complicated, leading to a difficult-
+to-read UML model. In these informative mappings, mappings for OWLcomplementOf and OWLdisjointWith are not
+specified.
+D.4.1.4 Multiple Domains or Ranges for Properties
+It is possible for a property to have multiple classes specified as either the domain or range of a property. In this case,
+OWL specifies that the domain or range is the intersection of all. The mappings specified here take this into account.
+A problem is that multiple instances of domain or range specifications can come from a number of sources.
+(cid:129) Domain of the inverse of a property is range of the pr operty, the range of the inverse is domain of a property
+(cid:129) Domain and range can be specified on superproperties of a property
+(cid:129) Domain and range can be derived from other equivalent properties
+(cid:129) Combinations of these
+The mappings assume that the OWL model instance mapped includes the deductive closure of all domain and range
+specifications.
+D.4.2 Transformation Header
+transformation OntoUMLSource (owl:OWLMetamodel, uml:UMLMetamodel)
+{
+Ontology Definition Metamodel (ODM), v1.1 321
+
+===== [原文第 336 页] =====
+
+ontology
+OWLOntology owlUniverse Universe
+OWLimports importingOntology
+Individual Property OWLClass
+Figure D.10 - Package structure of OWL
+key OWLOntology(uriRef);
+key OWLUniverse (uriRef, ontology);
+key OWLUniverse (nodeID, ontology); // anonymous classes
+// All objects in an OWL model instance are instances of OWLUniverse. Figure D.10.
+// Objects in UML have names relative to other constructs, ultimately to Package
+key Package(name);
+key Class(name, owningPackage);
+key Association(name, owningPackage);
+key UML::...::Kernel::Property(name, class);
+key UML::...::Kernel::Property(name, association);
+D.4.3 Packaging Construct: OWLOntology
+D.4.3.1 Ontology to Package
+top relation OntoToPackage //Map ontology to Package.
+{
+checkonly domain owl ont:OWLOntology { };
+enforce domain uml pack:Package { };
+where {
+TopOntoToPackage(ont, pack);
+IntOntoToPackage(ont, pack);
+}
+} // OntoToPackage
+relation TopOntoToPackage //Map top ontology to Package (Figure D.5 ).
+{
+n, un : string;
+checkonly domain owl ont:OWLOntology {uriRef = :UniformResourceIdentifier{name = n}};
+enforce domain uml pack:Package {name = un};
+when {
+ont.importingOntology->isEmpty;
+}
+where {
+URIRefToName(n, un);
+}
+} //TopOntoToPackage
+relation IntOntoToPackage //Map imported ontology to Package (Figure D.5).
+{
+n, un : string;
+checkonly domain owl ont:OWLOntology {uriRef = :UniformResourceIdentifier{name = n},
+322 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 337 页] =====
+
+importingOntology = onta : OWLOntology};
+enforce domain uml pack:Package {name = un,
+_packageImport = :PackageImport{importingNamespace = packa:Package}};
+when {
+OntoToPackage(onta, packa);
+}
+where {
+URIRefToName(n, un);
+}
+} //IntOntoToPackage
+D.4.3.2 Ontology Properties to Comments
+The Package construct in UML cannot be the source of properties. The only related structure is the facility to attach
+comments inherited from NamedElement. Other than the mapping between importingOntology and packageImport,
+ontology properties are therefore mapped to comments. Note that OWLversionInfo is not an Ontology property, but an
+annotation property.
+top relation PriorVersionInfoToComment
+{
+v : string;
+checkonly domain owl ont : OWLOntology{OWLpriorVersion = :RDFSLiteral{lexicalForm = v}};
+enforce domain uml pack : Package{ownedComment = :Comment{body = (“Prior Version “ + v)}};
+when {
+OntoToPackage(ont, pack);
+}
+} // PriorVersionInfoToComment
+top relation IncompatibleWithToComment
+{
+n : string;
+checkonly domain owl ont:OWLOntology {OWLincompatibleWith = :OWLOntology{
+uriRef = :UniformResourceIdentifier{name = n}}};
+enforce domain uml pack : Package{ownedComment = :Comment{body = (“Incompatible With “ +
+n)}};
+when {
+OntoToPackage(ont, pack);
+}
+} // IncompatibleWithToComment
+top relation BackwardsCompatibleWithToComment
+{
+n : string;
+checkonly domain owl ont:OWLOntology {OWLbackwardsCompatibleWith = :OWLOntology{
+uriRef = :UniformResourceIdentifier{name = n}}};
+enforce domain uml pack : Package{ownedComment = :Comment{body = (“Backwards Compatible
+With “ + n)}};
+when {
+OntoToPackage(ont, pack);
+}
+} // BackwardsCompatibleWithToComment
+Ontology Definition Metamodel (ODM), v1.1 323
+
+===== [原文第 338 页] =====
+
+D.4.4 Classes
+D.4.4.1 OWL Class to UML Class
+Classes in OWL are identified by uri, except for restriction classes that are blank nodes. A class in UML is identified by
+name within package.
+top relation OClassToUClass
+{
+checkonly domain owl cl:OWLClass {ontology = ont : OWLOntology};
+enforce domain uml ucl:Class {owningPackage = pack : Package};
+when {
+OntoToPackage(ont, pack)
+};
+where {
+UClassToClass(cl, ucl);
+AnonClassToClass(cl, ucl);
+}
+} // OClassToUClass
+D.4.4.2 Class Identified by URI
+relation UClassToClass
+// map an OWL class identified by uri to a topic.
+{
+identifier, un : string;
+checkonly domain owl cl:OWLclass {uriRef = :UniformResourceIdentifier{name = identifier}};
+// Note that an instance of an anonymous class fails to have a uri, so is excluded
+enforce domain uml ucl:Class {name = un};
+where {
+URIRefToName(identifier, un);
+}
+} // UClassToClass
+D.4.4.3 Anonymous Class to Class
+An anonymous class in OWL is a blank node and is identified by a nodeID. This is unique within an ontology, if not
+persistent. This identifier will serve as a name for the corresponding UML class, where the name is persistent.
+relation AnonClassToClass
+// map an anonymous OWL class to a UML class.
+{
+ID : string;
+checkonly domain owl aclass:OWLClass {nodeID = ID};
+enforce domain uml ucl : Class {name = ID};
+when{
+aclass.uriRef->isEmpty; // Some classes have also uri refs. These classes are not
+anonymous.
+}
+} // AnonClassToClass
+324 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 339 页] =====
+
+D.4.5 Hierarchy
+D.4.5.1 Subclass, Equivalent Class
+top relation SubclassToGeneralization
+// map the RDFSsubclassOf meta-association to a UML subclass/superclass relationship (Figure
+D.6).
+{
+checkonly domain owl subcl:OWLClass {RDFSsubClassOf = supercl : OWLClass};
+enforce domain uml usubcl:Class {superClass = usuper : Class};
+when {
+OClassToUClass(subcl, usubcl);
+OClassToUClass(supercl, usuper);
+} // SubclassToGeneralization
+top relation EquivalentClassToMutualGeneralization
+// map equivalent classes to a pair of UML subclass/superclass relationships (Figure D.6).
+{
+checkonly domain owl class1:OWLClass {OWLEquivalentClass = class2 : OWLClass};
+enforce domain uml uclass1:Class {superClass = class2 : Class{superClass = class1}};
+when {
+OClassToUClass(class1, uclass1);
+OClassToUClass(class2, uclass2);
+} // EquivalentClassToMutualGeneralization
+D.4.5.2 Universal Superclass
+OWL has a universal superclass called owl:Thing acting as a default domain and range for object properties. A
+comparable model library element for use in UML is available in Annex A, sub clause A.6, Table A.4 and is created for
+use in the QVT mapping below.
+top relation UniversalSuperclass
+{
+owlcl : OWLClass;
+checkonly domain owl ont : OWLOntology{};
+enforce domain uml thing : Class(name = “Thing”, owningPackage = pack : Package,
+_class = ucl : Class}; // _class is opposite metaproperty to superClass
+when {
+OntoToPackage(ont, pack);
+owlcl = ont.owlUniverse; // will instantiate for each OWL object which is an OWL-
+Class
+ucl = pack.ownedMember; // will instantiate for each ownedMember which is a Class
+SubclassToGeneralization(owlcl, ucl); // forces wait until subclasses structure has
+been generated
+ucl.superClass->isEmpty; // selects only those classes without superclasses
+}
+} //UniversalSuperclass
+D.4.6 Constructed Classes
+OWL allows classes to be constructed by union, intersection, and difference. OWL also allows classes to be declared
+disjoint. Union and intersection can be mapped to subclass relationships, while disjoint and difference are not mapped.
+top relation IntersectionToUML
+Ontology Definition Metamodel (ODM), v1.1 325
+
+===== [原文第 340 页] =====
+
+// OWL intersection to subclass relationships
+// Wil generate an instance of superClass for each instance of OWLintersectionOf
+{
+checkonly domain owl interclass : IntersectionClass{OWLintersectionOf = oclass : OWLClass,
+ontology = ont : OWLOntology};
+enforce domain uml usub:Class{superClass = uclass : Class, owningPackage = pack : Package};
+when {
+OntoToPackage(ont, pack);
+OClassToUClass(interclass, usub);
+OClassToUClass(oclass, uclass);
+}
+} // IntersectionToUML
+top relation UnionToUML
+// OWL union to subclass relationships
+// Wil generate an instance of _Class for each instance of OWLunionOf
+{
+checkonly domain owl unclass : UnionClass{OWLunionOf = oclass : OWLClass,
+ontology = ont : OWLOntology};
+enforce domain uml usuper:Class{_Class = uclass : Class, owningPackage = pack : Package};
+when {
+OntoToPackage(ont, pack);
+OClassToUClass(unclass, usuper);
+OClassToUClass(oclass, uclass);
+}
+} // UnionToUML
+D.4.7 Data Range
+A data range in OWL is either a literal type or an enumeration of literals. The mapping of literal types is application
+specific, but the enumeration corresponds to the enumeration in UML.
+top relation EnumerationToEnumeration
+{
+checkonly domain owl edt:OWLDataRange{OWLoneOf = ol:RDFSLiteral{lexicalForm = v}};
+enforce domain uml enum:Enumeration{ownedLiteral = ul : EnumerationLiteral};
+where {
+OWLLiteralToUMLLiteral(ol, ul); // Not supplied
+OClassToUClass(edt, enum);
+}
+} // EnumerationToEnumeration
+D.4.8 Range Restriction Restriction Classes
+The restriction classes allValuesFrom, someValuesFrom, and HasValue define subclasses of the domain on which the
+specified property has constrained values. The mapping provided here uses an anonymous class, declared as a subclass of
+the domain of the property (if any), with the restriction indicated in an attached comment. The mapping for hasValue only
+includes the case where the value is a literal.
+top relation AllValuesFromToClass
+{
+cn, pn : string;
+up : UML:...:Kernel:Property;
+checkonly domain owl avr : AllValuesFromRestriction{OWLallValuesFrom = oc : OWLClass,
+326 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 341 页] =====
+
+OWLonProperty = op : RDFProperty};
+enforce domain uml rcl : Class{comment = (“AllValuesFrom “ + cn + “ on “ pn)};
+when {
+OClassToUClass(avr, rcl);
+OWLPropToUMLProp(op, up);
+}
+where {
+cn = rcl.name;
+pn = up.name;
+SubclassOfPropDomain(op, rcl);
+}
+} // AllValuesFromToClass
+relation SubclassOfPropDomain
+// Makes UML mapping of restriction class subclas of mapping of property domain, if any
+{
+checkonly domain owl op:Property{RDFSdomain = oc : OWLClass};
+enforce domain uml uc:Class{superClass = uc};
+when {
+OClassToUclass(oc, uc);
+}
+} // SubclassOfPropDomain
+top relation SomeValuesFromToClass
+{
+cn, pn : string;
+up : UML::...::Kernel::Property;
+checkonly domain owl svr : SomeValuesFromRestriction{OWLsomeValuesFrom = oc : OWLClass,
+OWLonProperty = op : RDFProperty};
+enforce domain uml rcl : Class{comment = (“SomeValuesFrom “ + cn + “ on “ pn)};
+when {
+OClassToUClass(svr, rcl);
+OWLPropToUMLProp(op, up);
+}
+where {
+cn = rcl.name;
+pn = up.name;
+SubclassOfPropDomain(op, rcl);
+}
+} // SomeValuesFromToClass
+top relation HasValueToClass
+// Only applies to case where value is a literal
+{
+v, pn : string;
+up : UML:...:Kernel:Property;
+checkonly domain owl hvr : HasValueRestriction{OWLhasValue = olit : RDFSLiteral{lexicalForm
+= v},
+OWLonProperty = op : RDFProperty};
+enforce domain uml rcl : Class{comment = (“HasValue “ + v + “ on “ pn)};
+when {
+OClassToUClass(hvr, rcl);
+OWLPropToUMLProp(op, up);
+}
+where {
+Ontology Definition Metamodel (ODM), v1.1 327
+
+===== [原文第 342 页] =====
+
+pn = up.name;
+SubclassOfPropDomain(op, rcl);
+}
+} // HasValueToClass
+D.4.9 Properties in OWL
+Properties in OWL are similar in concept to properties and associations in UML, but quite different in detail The
+mappings follow as closely as possible the profiles given in 14.3.6.
+An OWL property will be mapped to a UML property, which is an ownedAttribute of a Class in case:
+(cid:129) It is a datatype property.
+(cid:129) It is an object property with no inverse and is not inverse functional.
+An OWL property will be mapped to a UML binary association in case:
+(cid:129) It is an object property with an inverse (including symmetric property). In this case the property and its inverse will be
+mapped to the two ends of the association.
+(cid:129) It is inverse functional. An inverse functional property generates a partition of its range. Even if it has no inverse, it
+must be mapped to an association because the corresponding multiplicity must apply to the end opposite the end
+corresponding to the inverse functional property.
+Cardinality constraints will be mapped to multiplicities, this includes functional and inverse functional properties.
+A property can have possibly several classes declared as its domain, and possibly several declared as its range. In either
+case the result is
+(cid:129) no classes declared - owl:Thing
+(cid:129) one class declared - the class
+(cid:129) more than one class declared - the intersection of the declared classes.
+D.4.9.1 Property to Owned Attribute
+top relation DTPropToAttribute
+{
+identifier, un : string;
+checkonly domain owl dtp:OWLDataTypeProperty {uriRef = :UniformResourceIdentifier{name =
+identifier},
+RDFSrange = :TypedLiteral {datatypeURI = dt},
+ontology = ont:OWLOntology};
+enforce domain uml prop : Property{name =un, owningPackage = pack : Package, type = tp :
+PrimitiveType};
+when {
+OntoToPackage(ont, pack);
+LiteralToPrimitiveType(dt ,tp); // relates RDF literal types to UML primitive types
+}
+where {
+URIRefToName(identifier, un);
+}
+} //DTPropToAttribute
+328 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 343 页] =====
+
+top relation ObjPropToAttribute
+{
+identifier, un : string;
+checkonly domain owl op:OWLObjectProperty {uriRef = :UniformResourceIdentifier{name =
+identifier},
+ontology = ont:OWLOntology};
+enforce domain uml prop : Property{name =un, owningPackage = pack : Package};
+when {
+OntoToPackage(ont, pack);
+op.inverseProperty->isEmpty; // no inverse
+op.OWLinverseOf->isEmpty;
+not op.oclIsTypeOf(SymmetricProperty); // not its own inverse
+not op.oclIsTypeOf(InverseFunctional); // not inverse functional
+}
+where {
+URIRefToName(identifier, un);
+}
+} //ObjPropToAttribute
+top relation AddAttributeClass
+// Property and domain already mapped. Add Class.
+{
+checkonly domain owl prop:Property{};
+enforce domain uml upr:Property{class = cl : Class};
+when {
+ObjPropToAttribute(prop, upr) OR DTPropToAttribute(prop, upr);
+PropDomain(prop, cl);
+}
+} //AddAttributeClass
+top relation AddAttributeType;
+// property and range already mapped. Add type.
+{
+checkonly domain owl prop:Property{};
+enforce domain uml upr:Property{type = cl};
+when {
+ObjPropToAttribute(prop, upr);
+PropRange(prop, cl);
+}
+} // AddAttributeType
+D.4.9.2 Property to Association
+top relation PropertyPairToAssociation
+// Property and its inverse go to an association whose name is the concatenation of the prop-
+erty names.
+{
+assocID : string;
+pack1 : Package;
+checkonly domain owl prop:Property{ontology = ont:OWLOntology,
+OWLinverseOf = invp : Property{ontology = invont : OWLOntology}};
+enforce domain uml assn : Association(memberEnd = ps : Sequence(Property) {p1, p2},
+name = assocID, owningPackage = pack : Package};
+when {
+OntoToPackage(ont, pack); // association will be in this package
+Ontology Definition Metamodel (ODM), v1.1 329
+
+===== [原文第 344 页] =====
+
+OntoToPackage(invont, pack1); // even though the inverse might be in another ontol-
+ogy
+invp.equivalentProperty->isEmpty; // no equivalent properties
+invp.OWLEquivalentProperty->isEmpty;
+}
+where {
+PropertyToAProperty(prop, p1);
+PropertyToAProperty(invp, p2);
+assocID = p1.name + p2.name; // Association name is concatenation of property names
+}
+} // PropertyPairToAssociation
+top relation SymmetricPropToAssociation
+// Symmetric property goes to an association both of whose member ends are the same property
+{
+assocID : string;
+checkonly domain owl prop:SymmetricProperty{ontology = ont:OWLOntology};
+enforce domain uml assn : Association{memberEnd = ps : Sequence(Property) {p1, p1},
+name = assocID, owningPackage = pack : Package};
+when {
+OntoToPackage(ont, pack); // association will be in this package
+}
+where {
+PropertyToAProperty(prop, p1);
+assocID = p1.name;
+}
+} // SymmetricPropToAssociation
+top relation InverseFunctToAssociation
+// Inverse functional property with no inverse go to an association
+{
+checkonly domain owl prop:InverseFunctionalProperty{ontology = ont:OWLOntology};
+enforce domain uml assoc:Association{memberEnd = ps : Sequence(Property){p1, p2},
+name = assocID, owningPackage = pack : Package};
+when {
+prop.OWLinverseOf->isEmpty; // The inverse functional property has no inverse
+declared
+prop.inverseProprety->IsEmpty;
+OntoToPackage(ont, pack); // association will be in this package
+}
+where {
+PropertyToAProperty(prop, p1);
+PropertyToOppProperty(prop, p2);
+assocID = p1.name;
+}
+} //InverseFunctToAssociation
+relation PropertyToAProperty
+// OWL property to UML property in context of an association end
+{
+identifier, un : string;
+checkonly domain owl prop:Property{uriRef = :UniformResourceIdentifier{name = identi-
+fier}};
+enforce domain uml uprop : Property{name = un};
+where {
+330 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 345 页] =====
+
+URIRefToName(identifier, un);
+}
+} // PropertyToAProperty
+relation PropertyToOppProperty
+// OWL property to opposite UML property in context of an association end (for inverse func-
+tional properties)
+// This property has no corresponding OWL property, so can be fully specified.
+{
+identifier, un, onopp : string;
+checkonly domain owl prop:Property{uriRef = :UniformResourceIdentifier{name = identi-
+fier}};
+enforce domain uml uprop : Property{name = unopp, lowerValue = ‘0’, upperValue = ‘1’};
+where {
+URIRefToName(identifier, un);
+unopp = “opposite_” + un;
+}
+} // PropertyToAProperty
+top relation AddTypeAssocEnd
+// association already mapped. Add types to properties at association ends.
+// The type of the association end property is the class corresponding to the range of the cor-
+responding OWL property
+{
+checkonly domain owl prop:Property{};
+enforce domain uml Assn:Association(memberEnd = upr : Property{type = ran : Class}};
+when {
+PropertyToAProperty(prop, upr);
+PropRange(prop, ran);
+}
+} // AddTypeAssocEnd
+relation OWLPropToUMLProp
+// Returns the UML property corresponding to an OWL Property. The UML property has already
+been created.
+{
+checkonly domain owl prop:Property{};
+enforce domain uml uprop : Property{};
+when {
+DTPropToAttribute(prop, uprop) OR
+ObjPropToAttribute(prop, uprop) OR
+PropertyToAProperty(prop, uprop);
+}
+} // OWLPropToUMLProp
+D.4.10 Domains, Ranges and Property Types
+D.4.10.1Domains
+top relation PropDomain
+{
+checkonly domain owl prop:Property {};
+enforce domain uml cl : Class{};
+where {
+DefaultDomain(prop, cl);
+Ontology Definition Metamodel (ODM), v1.1 331
+
+===== [原文第 346 页] =====
+
+SingleDomain(prop, cl);
+MultDomain(prop, cl);
+}
+} // PropDomain
+relation DefaultDomain
+// Create default domain for property
+{
+checkonly domain owl prop:Property{ontology = ont : OWLOntology};
+enforce domain uml usuper : Class{};
+when {
+prop.RDFSdomain->isEmpty; // no domains declared, so default
+UniversalSuperclass(ont, usuper); // usuper has already been created for this ontol-
+ogy
+}
+} // DefaultDomain
+relation SingleDomain
+// Find single domain for property
+{
+checkonly domain owl prop:Property{RDFSdomain = dom: OWLClass, ontology = ont : OWLOntol-
+ogy};
+enforce domain uml domcl : Class{};
+when {
+prop.RDFSdomain->size() = 1; // only one domain declared
+OClassToUClass(dom, domcl);
+}
+} // SingleDomain
+relation MultDomain
+// Find intersection of multiple domains for property as subclass called “DomainIntersection_”
++ name of property
+// Assumed that the collection of domains of a property is the deductive closure of all sources
+of domains, in particular a range of an inverseOf property
+{
+din : string;
+obj : NamedElement;
+checkonly domain owl prop:Property{RDFSdomain = dom: OWLClass, ontology = ont : OWLOntol-
+ogy};
+enforce domain uml domintcl : Class{name = rin, superClass = domcl: Class,
+owningPackage = pack :Package};
+when {
+prop.RDFSdomain->size() > 1; // if more than one domain declared
+OClassToUClass(dom, domcl); // will be instantiated once for each class
+OWLPropToUMLObj(prop, obj); // Need the property to be created so can get its name
+OntoToPackage(ont, pack);
+}
+where {
+din = “DomainIntersection_” + obj.name;
+}
+} // MultDomain
+D.4.10.2Ranges
+top relation PropRange
+332 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 347 页] =====
+
+{
+checkonly domain owl prop:Property {};
+enforce domain uml cl : Class{};
+where {
+DefaultRange(prop, cl);
+SingleRange(prop, cl);
+MultRange(prop, cl);
+}
+} // PropRange
+relation DefaultRange
+// Create default range for property
+{
+checkonly domain owl prop:Property{ontology = ont : OWLOntology};
+enforce domain uml usuper : Class{};
+when {
+prop.RDFSrange->isEmpty; // no ranges declared, so default
+UniversalSuperclass(ont, usuper); // usuper has already been created for this ontol-
+ogy
+}
+} // DefaultRange
+relation SingleRange
+// Find single range for property
+{
+checkonly domain owl prop:Property{RDFSrange = ran: OWLClass, ontology = ont : OWLOntol-
+ogy};
+enforce domain uml rancl : Class{};
+when {
+prop.RDFSrange->size() = 1; // only one range declared
+OClassToUClass(ran, rancl);
+}
+} // SingleRange
+relation MultRange
+// Find intersection of multiple ranges for property as subclass called “RangeIntersection_” +
+name of property
+// Assumed that the collection of ranges of a property is the deductive closure of all sources
+of ranges, in particular a domain of an inverseOf property
+{
+rin : string;
+obj : NamedElement;
+checkonly domain owl prop:Property{RDFSrange = ran: OWLClass, ontology = ont : OWLOntol-
+ogy};
+enforce domain uml ranintcl : Class{name = rin, superClass = rancl: Class,
+owningPackage = pack : Package};
+when {
+prop.RDFSrange->size() > 1; // if more than one range declared
+OClassToUClass(ran, rancl); // will be instantiated once for each class
+OWLPropToUMLObj(prop, obj); // Need the property to be created so can get its name
+OntoToPackage(ont, pack);
+}
+where {
+rin = “RangeIntersection_” + obj.name;
+}
+Ontology Definition Metamodel (ODM), v1.1 333
+
+===== [原文第 348 页] =====
+
+} // MultRange
+D.4.11 Cardinalities and Multplicities
+top relation CardinalityToMultiplicitiy
+{
+checkonly domain owl oprop : Property{};
+enforce domain uml uprop : Property{};
+when {
+OWLPropToUMLProp(oprop, uprop); // Delays until properties have been created
+}
+where {
+if oprop.oclIsTypeOf(FunctionalProperty) {
+FunctionalToUMult(oprop, uprop);
+FunctionalInverseFunToULMult(oprop, uprop);
+} } else if oprop.oclIsTypeOf(InverseFunctionalProperty){
+InvFunctionalToUMult(oprop, uprop);
+} else {
+CardToULMult(oprop, uprop);
+MaxCardToUMult(oprop, uprop);
+MinCardToLMult(oprop, uprop);
+}
+AddUnlimitedMax(uprop);
+AddZeroMin(uprop);
+}
+} // CardinalityToMultiplicitiy
+relation CardToULMult
+// max and min cardinality are the same
+{
+c : string;
+checkonly domain owl oprop : Property{
+propertyRestriction = :CardinalityRestriction{OWLCardinality = :TypedLiteral{lexi-
+calForm = c}};
+enforce domain uml uprop : Property{upperValue = c, lowerValue = c};
+} //MaxMinCardToULMult
+relation MaxCardToUMult
+// max cardinality
+{
+u : string;
+checkonly domain owl oprop : Property{
+propertyRestriction = :MaxCardinalityRestriction{OWLmaxCardinality = :TypedLit-
+eral{lexicalForm = u}}};
+enforce domain uml uprop : Property{upperValue = u};
+} //MaxCardToUMult
+relation MinCardToLMult
+// min cardinality
+{
+l : string;
+checkonly domain owl oprop : Property{
+propertyRestriction = :MinCardinalityRestriction{OWLminCardinality = :TypedLit-
+eral{lexicalForm = l}}};
+enforce domain uml uprop : Property{lowerValue = l};
+334 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 349 页] =====
+
+} //MinCardToLMult
+relation FunctionalToUMult
+// Functional property
+{
+checkonly domain owl oprop : FunctionalProperty{};
+enforce domain uml uprop : Property{upperValue = “1”};
+} //FunctionalToUMult
+relation InvFunctionalToUMult
+// If a inverse functional property has an inverse, the multiplicity goes on the inverse
+{
+checkonly domain owl ifprop : InverseFunctionalProperty{};
+enforce domain uml opprop : Property{upperValue = ‘1’};
+when {
+ifprop.OWLinverseOf->exists(invprop : Property | PropertyToAProperty(invprop,
+opprop))
+or
+ifprop.inverseProperty->exists(invprop : Property | PropertyToAProperty(invprop,
+opprop))
+}
+} // InvFunctionalToUMult
+relation AddUnlimitedMax
+// Add unlimited max cardinalities to UML properties with no max cardinality
+{
+enforce domain uml prop:Property{upperValue = “*”};
+when {
+prop.upperValue->isEmpty;
+}
+} // AddUnlimitedMax
+relation AddZeroMin
+// Add zero min cardinalities to UML properties with no min cardinality
+{
+enforce domain uml prop:Property{lowerValue = “0”};
+when {
+prop.lowerValue->isEmpty;
+}
+} // AddZeroMin
+D.4.12 Subproperty, Equivalent Property
+top relation SubpropertyToGeneralization
+// a property generalizes by subsetting
+{
+checkonly domain owl prop: Property{RDFSsubPropertyOf = superprop : Property};
+enforce domain uml uprop{subsettedProperty = superuprop : Property};
+when {
+OWLPropToUMLObj(prop, uprop);
+OWLPropToUMLObj(superprop, superuprop);
+}
+} //SubpropertyToGeneralization
+top relation EquivPropertyToGeneralizations
+Ontology Definition Metamodel (ODM), v1.1 335
+
+===== [原文第 350 页] =====
+
+// a Equivalent properties by mutual subsetting
+{
+checkonly domain owl prop: Property{OWLequivalentProperty = equivprop : Property};
+enforce domain uml uprop : Property{subsettedProperty = equivuprop : Property{
+subsettedProperty = uprop}};
+when {
+OWLPropToUMLObj(prop, uprop);
+OWLPropToUMLObj(equivprop, equivuprop);
+}
+} //EquivPropertyToGeneralizations
+D.4.13 Annotation Properties to Comments
+OWL has an annotation property facility, including several built-in annotation properties, whose domain is
+OWLUniverse, while UML has only comments on NamedElement. Note that OWLversionInfo is an annotation property,
+not an ontology property. Note also that since the mapping doesn’t map Individuals to UML, annotation properties on
+individuals are not mapped.
+The built-in annotation properties are modeled as meta-associations, while the user-defined annotation properties are
+instances of OWLAnnotationProperty.
+top relation VersionInfoToComment
+{
+v : string;
+checkonly domain owl res :OWLUniverse{OWLversionInfo = :RDFSLiteral{lexicalForm = v}};
+enforce domain uml ne :NamedElement{ownedComment = :Comment{body = (“Version “ + v)}};
+when {
+UniverseToNamedElement(res, ne);
+}
+} // VersionInfoToComment
+relation UniverseToNamedElement
+{
+checkonly domain owl res :OWLUniverse{};
+enforce domain uml ne :NamedElement{};
+when {
+OntoToPackate(res, ne) OR
+OClassToUClass(res, ne) OR
+OWLPropToUMLProp(res, ne);
+}
+} // UniverseToNamedElement
+function StringFromURIRef(uriref : URIReference) : string
+{
+uriref.fragmentIdentifier.name->isEmpty then uriref.name
+else uriref.name + “#” + uriref.fragmentIdentifier.name;
+} // StringFromURIRef
+top relation RDFSCommentToComment
+{
+com : string;
+checkonly domain owl res:OWLUniverse{RDFScomment = :RDFSLiteral{lexicalForm = com}};
+enforce domain uml ne:NamedElement(comment = com);
+when {
+336 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 351 页] =====
+
+UniverseToNamedElement(res, ne);
+}
+} // RDFSCommentToComment
+top relation RDFSLabelToComment
+{
+com : string;
+checkonly domain owl res:OWLUniverse{RDFSlabel = :RDFSLiteral{lexicalForm = com}};
+enforce domain uml ne:NamedElement(comment = com);
+when {
+UniverseToNamedElement(res, ne);
+}
+} // RDFSLabelToComment
+top relation SeeAlsoToComment
+{
+com : string;
+checkonly domain owl res:OWLUniverse{RDFSseeAlso = sr : RDFSResource};
+enforce domain uml ne:NamedElement(comment = com};
+when {
+UniverseToNamedElement(res, ne);
+}
+where {
+if sr->oclIsTypeOf(RDFSLiteral) then com = sr.lexicalForm
+else com = StringFromURIRef(sr.uriRef);
+}
+} // SeeAlsoToComment
+top relation IsDefinedByToComment
+{
+com : string;
+checkonly domain owl res:OWLUniverse{RDFSisDefinedBy = sr : RDFSResource};
+enforce domain uml ne:NamedElement(comment = com};
+when {
+UniverseToNamedElement(res, ne);
+}
+where {
+if sr->oclIsTypeOf(RDFSLiteral) then com = sr.lexicalForm
+else com = StringFromURIRef(sr.uriRef);
+}
+} // IsDefinedByToComment
+top relation AnnotationPropertyToComment
+// Map instances of annotation properties to comments. Excludes built-in annotation proper-
+ties.
+{
+propuribase, propfrag, note : string;
+checkonly domain owl ap :OWLAnnotationProperty{uriRef = propuri:URIReference,
+predicateStatement = :RDFStatement{
+RDFsubject = res : OWLUniverse, RDFobject = obj : RDFSResource};
+enforce domain uml ne:NamedElement{comment = (propname + “ “ + note)};
+when {
+UniverseToNamedElement(res, ne);
+}
+where {
+Ontology Definition Metamodel (ODM), v1.1 337
+
+===== [原文第 352 页] =====
+
+propname = StringFromURIRef(propuri);
+if obj->oclIsTypeOf(RDFSLiteral) then note = obj.lexicalForm
+else note = StringFromURIRef(obj.uriRef);
+}
+} // AnnotationPropertyToComment
+} // transformation OWLUMLSource
+D.5 OWL but not UML
+D.5.1 Predicate Definition Language
+OWL permits a subclass to be declared using subClassOf or to be inferred from the definition of a class in terms of other
+classes. It also permits a class to be defined as the set of individuals that satisfy a restriction expression. These
+expressions can be a boolean combination of other classes (intersectionOf, unionOf, complementOf), or property value
+restriction on properties (requirement that a given property have a certain value – hasValue). The property
+equivalentClass applied to restriction expressions can be used to define classes based on property restrictions.
+For example, the class definition6
+<owl:Class rdf:ID=”TexasThings”>
+<owl:equivalentClass>
+<owl:Restriction>
+<owl:onProperty rdf:resource=”#locatedIn” />
+<owl:allValuesFrom rdf:resource=”#TexasRegion” />
+</owl:Restriction>
+</owl:equivalentClass>
+</owl:Class>
+defines the class TexasThings as a subclass of the domain of the property locatedIn. These individuals are precisely those
+for which the range of locatedIn is in the class TexasRegion. Given that we know an individual to be an instance of
+TexasThings, we can infer that it has the property locatedIn, and all of the values of locatedIn associated with it are
+instances of TexasRegion. Conversely, if we have an individual that has the property locatedIn and all of the values of
+locatedIn associated with that individual are in TexasRegion, we can infer that the individual is an instance of
+TexasThings.
+Because it is possible to infer from the properties of an individual that it is a member of a given class, we can think of the
+complex classes and property restrictions as a sort of predicate definition language.
+UML provides but does not mandate the predicate definition language OCL. Note that a subsumption reasoner could be
+built for UML. But because UML is strongly typed, it could work in the way mandated for OWL only if there were a
+universal superclass provided in the model library, which is rarely provided in practice.
+OCL and CL (Common Logic) are two predicate definition languages that are relevant to the ODM. Both are more
+expressive than the complex class and property restriction expressions of OWL Full. There are also other predicate
+definition languages of varying expressive powers that particular applications might wish to use.
+The ODM does not mandate any particular predicate definition language, but will provide a place for a package enabling
+the predicate definition language of choice for an application. In particular, the ODM includes a metamodel for CL.
+6. OWL Web Ontology Language Guide http://www/w3/org/TR/2003/PR-owl-guide-20031215/ section 3.4.1
+338 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 353 页] =====
+
+D.5.2 Names
+A common assumption in computing applications is that within a namespace the same name always refers to the same
+object, and that different names always refer to different objects (the unique name assumption). As a consequence,
+given a set of names, one can count the names and infer that the names refer to that number of objects.
+Names in OWL do not by default satisfy the unique name assumption. The same name always refers to the same object,
+but a given object may be referred to by several different names. Therefore counting a set of names does not warrant the
+inference that the set refers to that number of objects. Names, however, are conceptually constants, not variables.
+OWL provides features to discipline names. The unique name assumption can be declared to apply to a set of names
+(allDifferent). One name can be declared to refer to the same object as another (sameAs). One name can be declared to
+refer to something different from that referred to by any of a set of names (differentFrom).
+Two classes can be stated to be equivalent (equivalentClass) and two properties can be stated to be equivalent
+(equivalentProperty). Equivalent classes have the same extents, equivalent properties link the same pairs.
+Although a UML class may be defined to contain a definite collection of names, names at the M0 level are not prescribed.
+Applications modeled in UML are frequently implemented using systems like SQL that default the unique name
+assumption, but this is not mandated. UML places no constraints on names at the M0 level.
+In particular, it is permitted for applications modeled in UML to be implemented at the M0 level using names that are
+existentially quantified variables. Note that the UML constraint language OCL uses variables. OWL does not support
+variables at all.
+D.6 In UML But Not OWL
+D.6.1 Behavioral and Related Features
+UML allows the specification of behavioral features, which declare capabilities and dynamic aspects of the system. OCL
+can be used to restrict derived properties. Facilities of UML that can be used to describe application programs include:
+(cid:129) operations, which describe the parameters of methods;
+(cid:129) static operations, which have a shared implementation for all subclasses;
+(cid:129) interface classes, which specify an interface to a set of attr ibutes and operations that could be implemented by one or
+more classes; and
+(cid:129) active classes, which are classes that have a se parate thread of execution control for each instance.
+ODM omits these features of UML.
+D.6.2 Complex Objects
+UML supports various flavors of the part-of relationship between classes. In general, a class (of parts) can have a part-of
+relationship with more than one class (of wholes). One flavor (composition) specifies that every instance of a given class
+(of parts) can be a part of at most one whole. Another (aggregation) specifies that instances of parts can be shared among
+instances of wholes.
+Ontology Definition Metamodel (ODM), v1.1 339
+
+===== [原文第 354 页] =====
+
+Composite structures defined in classes specify runtime instances of classes collaborating according to connectors.
+They are used to show the valid combination of instances of internal classes and how these instances are combined to
+form the structure of the containing class. These diagrams extend the capabilities of class diagrams, which do not specify
+how internal parts are organized within a containing class and have no direct means of specifying how interfaces of
+internal parts interact with its environment.
+Ports model how internal instances are to be organized. Ports define an interaction point between a class and its
+environment, or a class and its contents. They allow you to group the required and provided interfaces into logical
+interactions that a component has with the outside world. Collaboration provides constructs for modeling roles played by
+connectors.
+Although not strictly part of the complex object feature set, the feature template (parameterized class) is most useful
+where the parameterized class is complex. One could for example define a multimedia object class for movies, and use it
+as a template for a collection of classes of genres of movie, or a complex object giving the results of the instrumentation
+on a fusion reactor that would be a template for classes containing the results of experiments with different objectives.
+Although it is recognized that there is a need for facilities to model mereotopological relationships in ontologies, and
+UML provides a capability in this space, there does not seem to be sufficient agreement on the scope and semantics of
+existing models for inclusion of specific mereotopological modeling features into the ODM at this stage.
+D.6.3 Access Control
+UML permits a property to be designated read-only. It also allows classes to have public and private elements. ODM
+omits access control features.
+D.6.4 Profiles
+UML has a facility called Profile, whereby a specialist developer can make lightweight extensions to the modeling
+language by defining stereotypes, which define subclasses of metaclasses. This enables the developer to either articulate
+the metaclass into a number of kinds or to rename the metaclass.
+OWL DL does not have a facility like this. One can achieve the same effect in OWL Full by defining subclasses of
+owl:Class or rdf:Property, since OWL is its own metalanguage.
+Profiling makes it possible to reuse UML graphical rendering conventions, and take advantage of UML graphical editors
+and other tools. Stereotypes are used to extend the functionality of basic symbols, and thus reduce the number of symbols
+users are required to remember. While OWL does not have a standard graphical representation, the ODM profiles for
+RDF and OWL provide one. Because OWL DL does not support an equivalent of stereotypes, and because the functional
+equivalent of stereotypes in OWL Full is a user capability rather than a metamodeler capability as in UML, the mappings
+from UML to OWL and from OWL to UML disregard this feature.
+340 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 355 页] =====
+
+Annex E
+Mappings - Informative, Not Normative
+In developing the mappings for the various ODM languages, the team concluded that the mappings we specify cannot in
+practice be normative.
+In our discussion in 10.2.3, for example we see that there are two different ways to map n-ary associations from UML to OWL,
+depending on whether we take OWL Full or OWL DL as target. In 10.2.2, we note that OWL has a mandatory universal
+superclass (owl:Thing) which can map to a universal superclass in UML, but this is contrary to normal practice in UML
+modeling. A particular project might analyze the uses of universal properties in the OWL source model and choose to declare
+a number of more general but not universal superclasses in the UML target.
+In the W3C Semantic Web Best Practices and Deployment task force’s report on Topic Map mappings [RDF/TM], the point is
+made several times that there are different ways to map particular structures, and that each way has its advantages and
+disadvantages. In any particular project, design decisions will be taken in favor of advantages and against disadvantages so
+different projects will map in different ways.
+There are several kinds of problems. One we can call structure conflation, where two constructs in one system map to a single
+construct in the other. In this case, a general-purpose mapping doesn't round trip. UML binary associations and class-valued
+attributes map to OWL properties, for example. In topic maps, three different kinds of identifiers map to one kind in OWL.
+But there is nothing to stop a particular project from specifying naming conventions so there is a record in the target of what
+construct the source was, and from maintaining that convention in subsequent development.
+A second kind of problem we will call structure loss. Here a complex construct is mapped to a collection of simpler constructs.
+There is insufficient information in the target metamodel for a general mapping to map collections of simple constructs to
+complex constructs in the source metamodel. Examples here are UML N-ary associations and association classes, which get
+mapped to a class and a collection of properties. In Topic Maps, the Association construct is typed itself and has N typed roles.
+The association maps to a class and the typed roles to properties. It is in general impossible to reliably map the reverse.
+But again, there is nothing to stop a particular project from using naming conventions or annotations to retain a memory of the
+structure, and maintaining those conventions in subsequent maintenance so as to be able to reverse map.
+Alternatively, a TM project could decide to limit itself to binary associations, making possible mapping associations directly to
+properties in that particular case.
+The third kind of problem we will call trapdoor mappings, where a kind of construct in the source is mapped to a very specific
+arrangement of a general structure in the target. The analogy is with cryptography, where the encryption function takes any
+plaintext into an encrypted text, but almost no encrypted texts map back to plain text.
+In topic maps, this occurs with the mapping of scope and variant names to specific properties in OWL identified with TM
+URIs. OWL properties map to TM associations with specific roles named with OWL URIs. Unless the source for a reverse
+mapping happened to maintain these conventions, it would be impossible to reverse in a sensible way.
+A fourth kind of problem stems from what we will call feature lack, that the target metamodel lacks a feature present in the
+source. In this case there is no apparent general way to map the feature from the source. But in a particular project the feature
+may for example be used in a particular way leading to a mapping to target features particularized by naming conventions.
+OWL restriction classes relative to UML or Topic Map are of this kind.
+Ontology Definition Metamodel (ODM), v1.1 341
+
+===== [原文第 356 页] =====
+
+The fifth kind of problem is what we will call incompatible structural principles. The different metamodels are organized very
+differently. UML is organized around classes, with instances as subordinate objects. OWL has both classes and individuals
+typed only by a universal superclass. In Topic Maps, a Topic instance can be either typed or not. But a particular project might
+use a particular discipline in its use of these structures leading to mappings not otherwise feasible.
+In practice, the mappings provided in the ODM can be useful, though. First, they show feasibility of one set of design choices
+for the mappings, providing a baseline from which a particular project can vary. Second, they bring clearly to the fore the
+detailed relationships among the metamodels. These relationships can help those who understand one of the target languages
+to come to an understanding of the others. UML is similar to ER, but both are very different from RDFS/OWL, and all are
+quite different from TM. CL has far greater functionality than any of the others.
+So although normative mappings are not feasible, we argue that the mappings presented have strong informative value.
+342 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 357 页] =====
+
+Annex F
+The Relationship of the Business Nomenclature
+Metamodel to the ODM
+The Business Nomenclature (BN) metamodel from the CWM standard is shown in Figure F.1.
+Package
+related element
+child
+parent
+Vocabulary element
+Business domain Nomenclature namespace owned element
+Definition :string
+Example :string element
+namespace
+Usage :string
+taxonomy glossary
+Taxonomy Glossary
+owned element
+Language
+/namespace concept term
+/namespace Concept narrowerTerm Term synonym
+/owned element
+widerTerm preferredTerm
+/owned element
+Figure F.1 - The Business Nomenclature Metamodel
+The metamodel has been redrawn and slightly modified to simplify the picture without losing anything essential:
+(cid:129) Derived attributes have been omitted
+(cid:129) The aggregation notation on the associations whose source is Nomenclature have been removed
+(cid:129) The cardinality constraints have been omitted
+(cid:129) The Model Element metaclass has been omitted
+(cid:129) Two associations at Concept and Term derived from element/relatedelement have been omitted.
+In this note we show that BN can be comfortably represented as an M1 model in place of its native M2 model, and in the three
+key ODM metamodels: UML, OWL and Topic Maps.
+We can exhibit BN as an UML model simply by reinterpreting the diagram.
+(cid:129) The terms represented in rectangles (the upper rectangl e where two rectangles are conjoined) are natively MOF
+classes. To see BN as a UML model, we interpret the rectangles as UML Classes.
+(cid:129) The terms represented as attached to ends of unadorned lines are names of pairs of MOF associations and their
+opposites. In the UML interpretation, these are interpreted as UML associations and their opposites.
+(cid:129) Terms represented in the lower of two attached rectangles are names of MOF attributes. In the UML interpretation,
+these are interpreted as UML attributes.
+Ontology Definition Metamodel (ODM), v1.1 343
+
+===== [原文第 358 页] =====
+
+The systems of lines terminating in an arrow represent the MOF subclass relationship, with the MOF classes at the unadorned
+ends being MOF subclasses of the MOF class at the end with the arrow. In the UML interpretation, the system of lines
+represents the UML subclass relationship.
+Similarly, MOF cardinality constraints (not shown) would be interpreted as UML cardinality constraints.
+We now want to see BN as an OWL model. Note that OWL does not have a native graphic notation. However, the mapping
+from UML to OWL in Chapter 16 allows us to interpret the MOF diagram as a visualization of an OWL ontology:
+(cid:129) UML classes are OWL classes.
+(cid:129) UML associations are pairs of OWL object properties with their inverses.
+(cid:129) UML attributes are OWL datatype properties.
+(cid:129) UML subclasses are M1 instances of the RDFsubclassOf MOF association.
+(cid:129) UML cardinality constraints are OWL cardinality restrictions.
+So with these interpretations, Figure F.1 is a visualization of an OWL model.
+In a similar way, by following the mapping in Clause 17, Mapping Topic Maps to OWL, the BN metamodel can be interpreted
+as a Topic Map:
+(cid:129) OWL classes are Topics.
+(cid:129) OWL object properties are TM Topics which are types of associations. The names of the ends are interpreted as TM
+Topics which are types of association roles.
+(cid:129) OWL datatype properties are TM Topics which are types of occurrences.
+(cid:129) OWL subclasses are M1 instances of TM Association participating in the TM type meta-association with the M1
+instance 'supertype-subtype' of Topic, with M1 instances of Topic playing roles of supertype and subtype.
+(cid:129) OWL cardinality constraints are not mapped, since TM does not support a comparable feature.
+With these interpretations, Figure F.1 is a visualization of a Topic Map.
+An instance of BN in the various systems is:
+(cid:129) An M1 instance of the MOF metamodel in Figure F.1 would be something like the INSPEC thesaurus. All the
+metaclasses would be populated with concrete strings representing the vocabulary elements and higher-level
+constructs organizing this particular thesaurus.
+(cid:129) An M0 instance of the UML model would be exactly the same thing using the UML instance model rather than the
+MOF instance model.
+(cid:129) The INSPEC thesaurus is an OWL ontology M1 model instance of BN with an M0 population of Individual and
+Statement.
+(cid:129) The INSPEC thesaurus is a Topic Ma p is a collection of instances of Topic linked by instances of Association. (The
+Topic Maps metamodel is a mixture of M2 and M1 level constructs, so some of the instances of Topic are M1 and
+others are M0.)
+Finally, the fact that an M1 instance of BN is identical to an M0 instance of the equivalent UML model suggests that BN is
+more appropriately modeled at the UML M1 level than the MOF M2 level. M1 instances of the ODM metamodels can be left
+344 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 359 页] =====
+
+unpopulated if there are no M1 instances of their instances models. BN does not have its own instance model, instead relying
+on the MOF instance model, hence the instances models of the other metamodels.
+That the ODM casts light on the strategy for modeling other systems suggests a further use for ODM components. In
+particular, the component Common Logic has a sound model theory, so that CL can be used to ground other models like SBVR
+(Semantics of Business Vocabulary and Business Rules) or PRR (Production Rule Representation).
+Ontology Definition Metamodel (ODM), v1.1 345
+
+===== [原文第 360 页] =====
+
+346 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 361 页] =====
+
+Annex G
+MOF QVT: A Brief Tutorial
+G.1 General
+Mappings are expressed in the Final Adopted Specification version of the MOF Query / Views / Transformations [MOF QVT].
+Since this is very new, we present here some key points on QVT Relations which may assist the reader. More detailed points
+are included as comments where they appear in the individual mapping clauses.
+G.2 Sketch of QVT
+A transformation is represented as a Relation statement, which has four parts. Two of the parts, the checkonly and when
+clauses, describe patterns of objects in the models being transformed. Elements of these patterns are named by variables. If a
+collection of objects exists in the models which satisfy the pattern, the elements in positions named by variables instantiate the
+variables. If more than one such collection exists, the variables are instantiated multiple times, once for each collection.
+The other two parts, the enforce and where clauses, carry out the transformation. The enforce clause describes a pattern in the
+same way as the checkonly clause, but where the pattern described does not exist in the model, sufficient objects are added to
+the model to satisfy the pattern. The where clause indicates further transformations which must be executed by calling other
+relations. A transformation is carried out for each set of instantiations of the variables.
+The when clause includes calls to relations which are treated as predicates, returning true if the predicates in the checkonly and
+when clauses are satisfied, and if the enforce clauses in the relations called in the where clause find that the patterns specified
+to be constructed already exist. No work is done via a when clause. The when clause can also contain OCL expressions, which
+can also instantiate variables. In the when clause, the various predicates are connected by either semicolon, interpreted as
+conjunction, or “or,” interpreted as disjunction. In evaluating a disjunction, each variable instantiation making the disjunction
+true is successively generated.
+OCL functions can be used.
+There are two kinds of variables in QVT: a native QVT variable and the variables appearing in iterators in OCL statements.
+Native QVT variables have scope the relation they occur in. All variables must be declared as to type, but the declaration can
+occur in the checkonly or enforce clauses as well as by specific declaration. A variable cannot be declared in a relation call.
+OCL iterator variables have scope as in OCL, namely limited to the subexpression they appear in. But a QVT relation call
+containing OCL variables can appear in the body of an iterator.
+Relations are executed in two different ways. A top relation is executed by the system. Relations not top are executed by being
+called in a where clause. Both kinds of relations can be called in a when clause. The guard patterns in the checkonly and when
+clauses control the sequence of evaluation of top relations.
+When a relation is called, its parameters are passed as for a normal procedure call. The variables declared in domains in
+checkonly and where clauses are treated as formal parameters, associated sequentially with variables in the calling sequence.
+Once an object is created, its type is fixed. An object will match a pattern specifying a supertype, but not one specifying a
+subtype. Therefore an object must be created with the most specific type applying to it. Properties of the object specified in
+supertypes can be added by relations in the where clause, so the common MOF model architecture of abstract classes is
+supported. Note that subclass relationships must be directly declared in the MOF model. QVT does not recognize overlapping
+subclasses.
+Ontology Definition Metamodel (ODM), v1.1 347
+
+===== [原文第 362 页] =====
+
+In case a model element (A) depends on another model element (B) (has an association with lower multiplicity greater than 0
+at the member end), the mapping of A can be delayed until after the mapping of B by placing the relation mapping B in the
+when clause of the relation mapping A.
+In case a model element (B) is subordinate to another model element A, the relation mapping B is placed in the where clause
+of the relation mapping A, so B is mapped after A. A subordinate model element B is a part of A which makes little sense apart
+from A. B often would have an identifier which includes the identifier of A. But the decision to consider one element as
+subordinate another is a design choice. There is no absolute criterion.
+G.3 Repository Issues
+Mappings in QVT involve finding instances of patterns. It therefore becomes important to know what populations of the
+various ODM model instances must be accessible in the repository serving the QVT pattern matching engine. These same
+considerations apply to any reasoning procedures that a repository may be called upon to perform.
+Four of the five metamodels have a packaging construct. In UML, the packaging construct is called Package, in OWL
+OWLOntology, in Topic Maps the Topic Map and in Common Logic the Module. In these metamodels, structural declarations
+and constraints are bounded in scope by the packaging constructs containing them, and by the packaging construct contents
+that may be imported into them.
+RDFS on the other hand does not have a bounded packaging construct. RDFS elements are instances of Statement, which are
+grouped into Graphs, which may optionally be named. But an instance of Graph does not necessarily have any semantic
+relevance. In particular, it does not necessarily bound the scope of a structural declaration.
+There is a relationship between the Graph metaclass of RDFS and the OWLOntology metaclass of OWL. All OWL
+declarations are equivalent to RDF statements, so OWL declarations involve RDF Graphs. However, a given instance of RDF
+Graph can contain (parts of) possibly several Ontologies, and a given Ontology can have parts in possibly several RDF
+Graphs.
+So when performing a mapping using QVT or performing any reasoning task, the repository must make accessible the relevant
+packaging structure contents and the contents of imported structures. The computation of patterns and other reasoning
+computations are limited in scope to the relevant packaging structure contents. However, in the case of RDFS the application
+is responsible for making the relevant RDF Graphs accessible to whatever reasoning mechanisms the repository may be called
+upon to perform. The mechanisms for specifying the relevant graphs is outside the scope of the ODM.
+There is also a relationship between the population of a model instance accessible to a repository procedure and the MOF
+concept of navigability. A process in a repository can link from one object to another via any property, whether designated
+navigable or not. Designating a property navigable is an instruction to repository designers to make it easy to find links using
+that property, by for example providing indexes. Although using a non-navigable property is legal, is discouraged on the
+grounds that it not necessarily efficiently supported.
+For example, in UML there is no specified property linking an instance of Package to a package that may import it. This
+reflects the fact that a package does not necessarily know which other package might import it. However, if the repository is
+known to contain the contents of all relevant packages, it is possible to find all packages importing a given package, relative to
+the content of the repository.
+348 Ontology Definition Metamodel (ODM), v1.1

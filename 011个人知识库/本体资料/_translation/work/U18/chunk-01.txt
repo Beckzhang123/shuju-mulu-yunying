@@ -1,0 +1,1995 @@
+
+===== [原文第 1 页] =====
+
+An OMG
+®
+FIBO
+®
+Foundations Publication
+Financial Industry Business Ontology: Foundations
+Version 1.2
+__________________________________________________
+OMG Document Number: formal/17-08-03
+Date: December 2017
+Standard document URL: http://www.omg.org/spec/EDMC-FIBO/FND/1.2/
+Normative Machine Consumable File(s):
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Accounting/AccountingEquity.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Accounting/CurrencyAmount.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Accounting/ISO4217-CurrencyCodes.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/AgentsAndPeople/Agents.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/AgentsAndPeople/People.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Agreements/Agreements.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Agreements/Contracts.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Arrangements/Arrangements.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Arrangements/ClassificationSchemes.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Arrangements/Codes.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Arrangements/Documents.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Arrangements/IdentifiersAndIndices.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/DatesAndTimes/BusinessDates.rdf
+
+===== [原文第 2 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/DatesAndTimes/FinancialDates.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/DatesAndTimes/Occurrences.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/GoalsAndObjectives/Goals.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/GoalsAndObjectives/Objectives.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Law/Jurisdiction.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Law/LegalCapacity.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Law/LegalCore.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Organizations/FormalOrganizations.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Organizations/LegitimateOrganizations.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Organizations/Organizations.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/OwnershipAndControl/Control.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/OwnershipAndControl/Ownership.rdf
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/OwnershipAndControl/OwnershipAndControl.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Parties/Parties.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Parties/Roles.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Places/Addresses.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Countries.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Facilities.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Locations.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/VirtualPlaces.rdf
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/ProductsAndServices/PaymentsAndSchedules.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/ProductsAndServices/ProductsAndServices.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Quantities/QuantitiesAndUnits.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Relations/Relations.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Utilities/Analytics.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Utilities/AnnotationVocabulary.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Utilities/BusinessFacingTypes.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Accounting/AccountingEquity.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Accounting/CurrencyAmount.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Accounting/ISO4217-CurrencyCodes.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/AgentsAndPeople/Agents.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/AgentsAndPeople/People.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Agreements/Agreements.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Agreemeents/Contracts.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Arrangements/Arrangements.xml
+
+===== [原文第 3 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Arrangements/ClassificationSchemes.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Arrangements/Arrangements/Codes.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Arrangements/Arrangements/Documents.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Arrangements/IdentifiersAndIndices.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/DatesAndTimes/BusinessDates.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/DatesAndTimes/FinancialDates.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/DatesAndTimes/Occurrences.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/GoalsAndObjectives/Goals.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/GoalsAndObjectives/Objectives.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Law/Jurisdiction.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Law/LegalCapacity.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Law/LegalCore.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Organizations/FormalOrganizations.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Organizations/LegitimateOrganizations.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Organizations/Organizations.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/OwnershipAndControl/Control.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/OwnershipAndControl/Ownership.xml
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/OwnershipAndControl/OwnershipAndControl.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Parties/Parties.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Parties/Roles.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Places/Addresses.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Countries.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Facilities.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Locations.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/VirtualPlaces.xml
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/ProductsAndServices/PaymentsAndSchedules.xml
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/ProductsAndServices/ProductsAndServices.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Quantities/QuantitiesAndUnits.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Relations/Relations.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Utilities/Analytics.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Utilities/AnnotationVocabulary.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Utilities/BusinessFacingTypes.xml
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Accounting/AccountingEquity.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Accounting/CurrencyAmount.xmi
+
+===== [原文第 4 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Accounting/ISO4217-CurrencyCodes.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/AgentsAndPeople/Agents.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/AgentsAndPeople/People.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Agreements/Agreements.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Agreements/Contracts.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Arrangements/Arrangements.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Arrangements/ClassificationSchemes.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Arrangements/Codes.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Arrangements/Documents.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Arrangements/IdentifiersAndIndices.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/DatesAndTimes/BusinessDates.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/DatesAndTimes/FinancialDates.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/DatesAndTimes/Occurrences.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/GoalsAndObjectives/Goals.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/GoalsAndObjectives/Objectives.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Law/Jurisdiction.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20150801/Law/LegalCapacity.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Law/LegalCore.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Organizations/FormalOrganizations.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Organizations/LegitimateOrganizations.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Organizations/Organizations.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/OwnershipAndControl/Control.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/OwnershipAndControl/Ownership.xmi
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20141101/OwnershipAndControl/OwnershipAndControl.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Parties/Parties.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Parties/Roles.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Places/Addresses.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Countries.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Facilities.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/Locations.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Places/VirtualPlaces.xmi
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/ProductsAndServices/PaymentsAndSchedules.xmi
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20160201/ProductsAndServices/ProductsAndServices.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Quantities/QuantitiesAndUnits.xmi
+
+===== [原文第 5 页] =====
+
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Relations/Relations.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20160201/Utilities/Analytics.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Utilities/AnnotationVocabulary.xmi
+http://www.omg.org/spec/EDMC-FIBO/FND/20141101/Utilities/BusinessFacingTypes.xmi
+Informative Machine Consumable File(s):
+http://www.omg.org/spec/EDMC-FIBO/FND/20140801/AboutFND.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/AboutFND-1.2.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Accounting/AboutAccounting.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/AgentsAndPeople/AboutAgentsAndPeople.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Agreements/AboutAgreements.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Arrangements/AboutArrangements.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/DatesAndTimes/AboutDatesAndTimes.rdf
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20170201/GoalsAndObjectives/AboutGoalsAndObjectives.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Law/AboutLaw.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Organizations/AboutOrganizations.rdf
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20170201/OwnershipAndControl/AboutOwnershipAndControl.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Parties/AboutParties.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Places/AboutPlaces.rdf
+http://www.omg.org/spec/EDMC-
+FIBO/FND/20170201/ProductsAndServices/AboutProductsAndServices.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Quantities/AboutQuantities.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20170201/Relations/AboutRelations.rdf
+http://www.omg.org/spec/EDMC-FIBO/FND/20140801/Utilities/AboutUtilities.rdf
+_________________________________________________
+Note: The latest version of each of the machine-readable files listed above (normative and informa-
+tive) can also be found at the corresponding non-versioned URL, i.e., at the URL listed without the
+“/201xxxxx/” component.
+
+===== [原文第 6 页] =====
+
+Copyright © 2014-2017, EDM Council
+Copyright © 2014-2017, Object Management Group, Inc.
+USE OF SPECIFICATION - TERMS, CONDITIONS & NOTICES
+The material in this document details an Object Management Group specification in accordance with the terms,
+conditions and notices set forth below. This document does not represent a commitment to implement any
+portion of this specification in any company's products. The information contained in this document is subject to
+change without notice.
+LICENSES
+The companies listed above have granted to the Object Management Group, Inc. (OMG) a nonexclusive,
+royalty-free, paid up, worldwide license to copy and distribute this document and to modify this document and
+distribute copies of the modified version. Each of the copyright holders listed above has agreed that no person
+shall be deemed to have infringed the copyright in the included material of any such copyright holder by reason
+of having used the specification set forth herein or having conformed any computer software to the
+specification.
+Subject to all of the terms and conditions below, the owners of the copyright in this specification hereby grant
+you a fully-paid up, non-exclusive, nontransferable, perpetual, worldwide license (without the right to
+sublicense), to use this specification to create and distribute software and special purpose specifications that are
+based upon this specification, and to use, copy, and distribute this specification as provided under the Copyright
+Act; provided that: (1) both the copyright notice identified above and this permission notice appear on any
+copies of this specification; (2) the use of the specifications is for informational purposes and will not be copied
+or posted on any network computer or broadcast in any media and will not be otherwise resold or transferred for
+commercial purposes; and (3) no modifications are made to this specification. This limited permission
+automatically terminates without notice if you breach any of these terms or conditions. Upon termination, you
+will destroy immediately any copies of the specifications in your possession or control.
+PATENTS
+The attention of adopters is directed to the possibility that compliance with or adoption of OMG specifications
+may require use of an invention covered by patent rights. OMG shall not be responsible for identifying patents
+for which a license may be required by any OMG specification, or for conducting legal inquiries into the legal
+validity or scope of those patents that are brought to its attention. OMG specifications are prospective and
+advisory only. Prospective users are responsible for protecting themselves against liability for infringement of
+patents.
+GENERAL USE RESTRICTIONS
+Any unauthorized use of this specification may violate copyright laws, trademark laws, and communications
+regulations and statutes. This document contains information which is protected by copyright. All Rights
+Reserved. No part of this work covered by copyright herein may be reproduced or used in any form or by any
+means--graphic, electronic, or mechanical, including photocopying, recording, taping, or information storage
+and retrieval systems--without permission of the copyright owner.
+DISCLAIMER OF WARRANTY
+WHILE THIS PUBLICATION IS BELIEVED TO BE ACCURATE, IT IS PROVIDED "AS IS" AND MAY
+CONTAIN ERRORS OR MISPRINTS. THE OBJECT MANAGEMENT GROUP AND THE COMPANIES
+LISTED ABOVE MAKE NO WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, WITH REGARD TO
+
+===== [原文第 7 页] =====
+
+THIS PUBLICATION, INCLUDING BUT NOT LIMITED TO ANY WARRANTY OF TITLE OR
+OWNERSHIP, IMPLIED WARRANTY OF MERCHANTABILITY OR WARRANTY OF FITNESS FOR A
+PARTICULAR PURPOSE OR USE. IN NO EVENT SHALL THE OBJECT MANAGEMENT GROUP OR
+ANY OF THE COMPANIES LISTED ABOVE BE LIABLE FOR ERRORS CONTAINED HEREIN OR FOR
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, RELIANCE OR COVER DAMAGES,
+INCLUDING LOSS OF PROFITS, REVENUE, DATA OR USE, INCURRED BY ANY USER OR ANY
+THIRD PARTY IN CONNECTION WITH THE FURNISHING, PERFORMANCE, OR USE OF THIS
+MATERIAL, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+The entire risk as to the quality and performance of software developed using this specification is borne by you.
+This disclaimer of warranty constitutes an essential part of the license granted to you to use this specification.
+RESTRICTED RIGHTS LEGEND
+Use, duplication or disclosure by the U.S. Government is subject to the restrictions set forth in subparagraph (c)
+(1) (ii) of The Rights in Technical Data and Computer Software Clause at DFARS 252.227-7013 or in
+subparagraph (c)(1) and (2) of the Commercial Computer Software - Restricted Rights clauses at 48 C.F.R.
+52.227-19 or as specified in 48 C.F.R. 227-7202-2 of the DoD F.A.R. Supplement and its successors, or as
+specified in 48 C.F.R. 12.212 of the Federal Acquisition Regulations and its successors, as applicable. The
+specification copyright owners are as indicated above and may be contacted through the Object Management
+Group, 109 Highland Avenue, Needham, MA 02494, U.S.A.
+TRADEMARKS
+CORBA®, CORBA logos®, FIBO®, Financial Industry Business Ontology®, FINANCIAL INSTRUMENT
+GLOBAL IDENTIFIER®, IIOP®, IMM®, Model Driven Architecture®, MDA®, Object Management Group®,
+OMG®, OMG Logo®, SoaML®, SOAML®, SysML®, UAF®, Unified Modeling Language®, UML®, UML Cube
+Logo®, VSIPL®, and XMI® are registered trademarks of the Object Management Group, Inc.
+For a complete list of trademarks, see: http://www.omg.org/legal/tm_list.htm. All other products or company
+names mentioned are used for identification purposes only, and may be trademarks of their respective owners.
+COMPLIANCE
+The copyright holders listed above acknowledge that the Object Management Group (acting itself or through its
+designees) is and shall at all times be the sole entity that may authorize developers, suppliers and sellers of
+computer software to use certification marks, trademarks or other special designations to indicate compliance
+with these materials.
+Software developed under the terms of this license may claim compliance or conformance with this
+specification if and only if the software compliance is of a nature fully matching the applicable compliance
+points as stated in the specification. Software developed only partially matching the applicable compliance
+points may claim only that the software was based on this specification, but may not claim compliance or
+conformance with this specification. In the event that testing suites are implemented or approved by Object
+Management Group, Inc., software developed using this specification may claim compliance or conformance
+with the specification only if the software satisfactorily completes the testing suites.
+
+===== [原文第 8 页] =====
+
+OMG’s Issue Reporting Procedure
+All OMG specifications are subject to continuous review and improvement. As part of this process we encour-
+age readers to report any ambiguities, inconsistencies, or inaccuracies they may find by completing the Issue
+Reporting Form listed on the main web page http://www.omg.org, under Documents, Report a Bug/Issue
+(http://issues.omg.org/issues/create-new-issue).
+
+===== [原文第 9 页] =====
+
+Table of Contents
+1 Scope ............................................................................................................................ 7
+1.1 Overview .................................................................................................................... 7
+1.2 Applications and Uses of FIBO ................................................................................. 7
+1.3 How FIBO is Different from Operational Ontologies ............................................... 8
+1.4 How FIBO is Different from Data Models ................................................................ 8
+1.5 Definitions.................................................................................................................. 9
+1.5.1. Definitions Policy .............................................................................................. 9
+2 Conformance .............................................................................................................. 11
+2.1 Overview .................................................................................................................. 11
+2.2 Conformant Technical Applications of Model Content ........................................... 11
+2.2.1 Assessing FIBO Model Conformance ................................................................. 11
+2.2.2 Assessing FIBO ODM Conformance .................................................................. 12
+2.3 FIBO Extension Conformance ................................................................................. 12
+2.3.1 Labeling ............................................................................................................... 12
+2.3.2 Model Consistency ............................................................................................... 12
+2.3.3 Relationship to Subject Matter ............................................................................. 13
+2.4 Conformant Business Presentation of Model Content ............................................. 13
+2.4.1 General Requirements .......................................................................................... 13
+2.4.2 FIBO Business Diagram Conformance ............................................................... 14
+2.4.3 FIBO Business Table Conformance ..................................................................... 14
+3 References .................................................................................................................. 17
+3.1 Normative References .............................................................................................. 17
+3.2 Non-Normative References ..................................................................................... 18
+3.3 Changes to Adopted OMG Specifications ............................................................... 18
+4 Terms and Definitions ................................................................................................ 19
+5 Symbols and Abbreviations ....................................................................................... 23
+5.1 Symbols.................................................................................................................... 23
+5.2 Abbreviations ........................................................................................................... 23
+6 Additional Information .............................................................................................. 25
+6.1 How to Read this Specification ................................................................................ 25
+Financial Industry Business Ontology: Foundations, v 1.2 1
+
+===== [原文第 10 页] =====
+
+6.1.1 Audiences ............................................................................................................. 25
+6.2 Acknowledgements .................................................................................................. 26
+6.3 Notation.................................................................................................................... 27
+6.4 Interpreting the Business Model Content ................................................................ 29
+6.4.1 Introduction ...................................................................................................... 29
+6.4.2 The Model ............................................................................................................ 29
+6.4.3 Interpretation ........................................................................................................ 30
+7 Introduction ................................................................................................................ 33
+7.1 Reading this Standard .............................................................................................. 33
+7.2 Usage Scenarios ....................................................................................................... 33
+7.2.1 Model Driven Development ................................................................................ 33
+7.2.2 Semantic Technology Development .................................................................... 34
+7.2.3 Integration of systems and/or data feeds .............................................................. 34
+8 Architecture ............................................................................................................... 35
+8.1 Ontology Definition Metamodel (ODM) Usage and Adaptations ........................... 35
+8.2 Ontology Architecture and Namespaces .................................................................. 35
+8.3 FIBO-Based Reporting ............................................................................................ 40
+8.3.1 Business-Facing Approach................................................................................... 40
+9 Additional Metadata .................................................................................................. 43
+9.1 Introduction .............................................................................................................. 43
+9.2 Family and Specification Metadata ......................................................................... 43
+9.3 Module Metadata ..................................................................................................... 45
+9.4 Ontology-Level Metadata ........................................................................................ 45
+9.5 The ‘About’ Files ..................................................................................................... 46
+9.5.1 EDM Council FIBO Family About File............................................................... 46
+9.5.2 Specification About File ...................................................................................... 46
+9.5.3 Specification Version About File ......................................................................... 46
+9.5.4 Module About File ............................................................................................... 46
+9.6 Ontology Entity-Level Metadata ............................................................................. 46
+9.6.1 Definitions, Notes, and Labels ............................................................................. 46
+9.6.2 Synonymous Terms .............................................................................................. 47
+9.6.3 Provenance and Cross-reference Annotation ....................................................... 47
+2 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 11 页] =====
+
+9.6.4 Change Management Annotation ......................................................................... 48
+10 Model Content Reports .............................................................................................. 49
+10.1 Module: Utilities ...................................................................................................... 49
+10.1.1 Ontology: Annotation Vocabulary ................................................................... 49
+10.1.2 Ontology: Business Facing Types .................................................................... 54
+10.1.3 Ontology: Analytics ......................................................................................... 58
+10.2 Module: Relations .................................................................................................... 63
+10.2.1 Ontology: Relations ......................................................................................... 63
+10.3 Module: Goals and Objectives ................................................................................. 75
+10.3.1 Ontology: Goals ............................................................................................... 75
+10.3.2 Ontology: Objectives ....................................................................................... 76
+10.4 Module: Parties ........................................................................................................ 78
+10.4.1 Ontology: Parties ............................................................................................. 78
+10.4.2 Ontology: Roles ............................................................................................... 81
+10.5 Module: Arrangements ............................................................................................. 84
+10.5.1 Ontology: Arrangements .................................................................................. 84
+10.5.2 Ontology: Classification Schemes ................................................................... 85
+10.5.3 Ontology: Codes .............................................................................................. 87
+10.5.4 Ontology: IdentifiersAndIndices ..................................................................... 89
+10.5.5 Ontology: Documents ...................................................................................... 91
+10.6 Module: Agents and People ..................................................................................... 94
+10.6.1 Ontology: Agents ............................................................................................. 94
+10.6.2 Ontology: People ............................................................................................. 96
+10.7 Module: Places ....................................................................................................... 105
+10.7.1 Ontology: Locations ....................................................................................... 105
+10.7.2 Ontology: Countries ....................................................................................... 107
+10.7.3 Ontology: Addresses ...................................................................................... 109
+10.7.4 Ontology: Facilities ........................................................................................ 111
+10.7.5 Ontology: VirtualPlaces ................................................................................. 115
+10.8 Module: Organizations ........................................................................................... 117
+10.8.1 Ontology: Organizations ................................................................................ 117
+10.8.2 Ontology: Formal Organizations ................................................................... 119
+10.8.3 Ontology: Legitimate Organizations .............................................................. 121
+Financial Industry Business Ontology: Foundations, v 1.2 3
+
+===== [原文第 12 页] =====
+
+10.9 Module: Agreements .............................................................................................. 123
+10.9.1 Ontology: Agreements ................................................................................... 123
+10.9.2 Ontology: Contracts ....................................................................................... 126
+10.10 Module: Law ...................................................................................................... 135
+10.10.1 Ontology: Legal Core .................................................................................... 135
+10.10.2 Ontology: Jurisdiction .................................................................................... 138
+10.10.3 Ontology: Legal Capacity .............................................................................. 144
+10.11 Module: Ownership and Control ....................................................................... 150
+10.11.1 Ontology: Control .......................................................................................... 150
+10.11.2 Ontology: Ownership ..................................................................................... 154
+10.11.3 Ontology: OwnershipAndControl .................................................................. 159
+10.12 Module: Accounting........................................................................................... 161
+10.12.1 Ontology: Accounting Equity ........................................................................ 161
+10.12.2 Ontology: Currency Amount.......................................................................... 165
+10.13 Module: Dates and Times .................................................................................. 175
+10.13.1 Ontology: FinancialDates .............................................................................. 175
+10.13.2 Ontology: Occurrences .................................................................................. 190
+10.13.3 Ontology: BusinessDates ............................................................................... 194
+10.14 Module: Quantities............................................................................................. 200
+10.14.1 Ontology: QuantitiesAndUnits ...................................................................... 200
+10.15 Module: Products and Services .......................................................................... 206
+10.15.1 Ontology: Products and Services ................................................................... 206
+10.15.2 Ontology: Payments and Schedules ............................................................... 215
+Annex A: Machine Readable Files Part of This Specification ...................................... 223
+Annex B: Shared Semantics Treatments ....................................................................... 225
+B.1 Introduction ................................................................................................................ 225
+B.2 Shared Semantics Treatments...................................................................................... 225
+Annex C: Logical versus Conceptual Models comparison ............................................ 227
+C.1 Comparison Table .................................................................................................. 227
+C.2 Detailed Models Comparison ................................................................................ 227
+C.3 Model Partitioning ................................................................................................. 229
+C.3.1 Independent, Relative and Mediating Things ................................................ 230
+4 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 13 页] =====
+
+C.3.2 Concrete and Abstract Things ........................................................................ 230
+C.3.3 Continuant and Occurrent Things .................................................................. 231
+Annex D: How to extend FIBO ontologies ................................................................... 233
+D.1 Terminology used in this Annex ............................................................................ 233
+D.2 Overview ................................................................................................................ 233
+D.2.1 Classes of Thing ............................................................................................. 233
+D.2.2 Model relationship to Subject Matter ............................................................ 233
+D.2.3 How to Model New Classes ........................................................................... 234
+D.2.4 Declaring Class Disjointness ......................................................................... 234
+D.2.5 How to Model New Facts about Things ........................................................ 234
+D.2.6 Inverse Relationships ..................................................................................... 236
+D.2.7 How and When to Use Enumerations ............................................................ 236
+D.2.8 Foundations Concepts Usage ......................................................................... 237
+D.2.9 Content Creation Summary ............................................................................ 237
+D.3 Presentation Considerations ................................................................................... 238
+D.3.1 Labeling ......................................................................................................... 238
+D.3.2 Ontologies ...................................................................................................... 239
+D.3.3 UML Considerations ...................................................................................... 239
+Annex E: Creating Applications with FIBO (Informative) ........................................... 241
+E1. Introduction ............................................................................................................ 241
+E.1.1 Principles........................................................................................................ 241
+E.1.2 Operational Ontologies .................................................................................. 241
+E.1.3 Conventional Applications ............................................................................. 242
+Financial Industry Business Ontology: Foundations, v 1.2 5
+
+===== [原文第 14 页] =====
+
+Preface
+OMG
+Founded in 1989, the Object Management Group, Inc. (OMG) is an open membership, not-for-profit computer
+industry standards consortium that produces and maintains computer industry specifications for interoperable,
+portable, and reusable enterprise applications in distributed, heterogeneous environments. Membership includes
+Information Technology vendors, end users, government agencies, and academia.
+OMG member companies write, adopt, and maintain its specifications following a mature, open process. OMG’s
+specifications implement the Model Driven Architecture® (MDA®), maximizing ROI through a full-lifecycle
+approach to enterprise integration that covers multiple operating systems, programming languages, middleware
+and networking infrastructures, and software development environments. OMG’s specifications include: UML®
+(Unified Modeling Language™); CORBA® (Common Object Request Broker Architecture); CWM™
+(Common Warehouse Metamodel); and industry-specific standards for dozens of vertical markets.
+More information on the OMG is available at http://www.omg.org/.
+OMG Specifications
+As noted, OMG specifications address middleware, modeling and vertical domain frameworks. All OMG Speci-
+fications are available from the OMG website at:
+http://www.omg.org/spec
+All of OMG’s formal specifications may be downloaded without charge from our website. (Products implement-
+ing OMG specifications are available from individual suppliers.) Copies of specifications, available in Post-
+Script and PDF format, may be obtained from the Specifications Catalog cited above or by contacting the Object
+Management Group, Inc. at:
+OMG Headquarters
+109 Highland Avenue
+Needham, MA 02494
+USA
+Tel: +1-781-444-0404
+Fax: +1-781-444-0320
+Email: pubs@omg.org
+Certain OMG specifications are also available as ISO standards. Please consult http://www.iso.org
+Issues
+The reader is encouraged to report any technical or editing issues/problems with this specification via the report
+form at:
+http://issues.omg.org/issues/create-new-issue
+6 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 15 页] =====
+
+1 Scope
+1.1 Overview
+This specification is part of a family of specifications called the Financial Industry Business Ontology (FIBO).
+FIBO is a modularized formal model of the concepts represented by finance industry terms as used in official
+financial organization documents such as contracts, product/service specifications and governance and
+regulatory compliance documents. This is referred to as a Business Conceptual Model as distinct from models or
+descriptions of data or IT implementations.
+The scope of finance industry encompasses a broad range of organizations that manage money, including credit
+unions, banks, credit card companies, insurance companies, consumer finance companies, stock brokerages,
+investment funds and some government sponsored enterprises.
+This particular specification defines the Foundations module of FIBO: a set of business concepts which are
+intended to support the financial industry terms semantics presented in other FIBO specifications.
+Foundations is itself segmented into a number of models or ontologies.
+The FIBO Foundations models define general concepts that are not unique to the financial industry, but needed
+to help define the financial concepts. FIBO Foundations therefore includes a number of basic legal, contractual
+and organizational concepts, among others. Concepts which are available in other industry standards are not
+included, but in some cases a “Proxy” concept is included for reference, for example for address and country
+concepts. The rationale for including these is two-fold:
+• Concepts in the financial industry are generally specializations of more general, non-financial concepts
+such as contracts, commitments, transactions, organizations and so on. These are included in FIBO
+Foundations so that specializations of them may be defined in other FIBO specifications;
+• Properties of financial industry concepts frequently need to be framed in terms of relationships to non-
+financial concepts such as countries, jurisdictions, addresses and the like. These are included in FIBO
+Foundations so that properties in other FIBO specifications may make reference to them.
+FIBO concepts are documented using two forms of definition:
+1. a structured ontology specification of the concept, and its relationships to others, represented using the
+Web Ontology Language (OWL).
+2. natural language definitions which represent the concepts in natural language using the vocabulary of
+the finance industry.
+This specification covers both the content of the models, and the underlying architecture employed for
+producing and presenting the model.
+A number of informative annexes are provided to assist potential users with adoption and implementation of this
+and other FIBO specifications.
+1.2 Applications and Uses of FIBO
+One of the key benefits of FIBO with respect to data, message or reasoning metamodels is that it can provide a
+semantic anchor firmly rooted in the concepts as understood and used by people in the finance industry. FIBO
+enables the creation of logical data models such that those logical models derive their formal semantics from
+FIBO.
+Financial Industry Business Ontology: Foundations, v 1.2 7
+
+===== [原文第 16 页] =====
+
+FIBO supports the derivation of ontologies to support semantic reasoning and querying applications. Since
+FIBO itself is framed using the formal constructs of the OWL language, such operational ontologies may be
+derived directly from the FIBO conceptual ontologies, with adaptation as necessary to support any application
+specific constraints.
+FIBO allows disambiguation of new and existing regulation. To the extent that regulatory requirements refer-
+ence the formal concepts in FIBO, terms referred to in these regulatory requirements, or in reports that are man-
+dated, would be semantically unambiguous.
+One important goal of FIBO is for the formal business definitions to be used in legal documents such as con-
+tracts, terms and conditions of sales and payment, IP protection, compliance reports; and to underpin less formal
+language used in advertising and customer-facing websites.
+The business terms and definitions in this specification may be used as a reference model to which firms would
+tie their own proprietary models (semantic models or ontologies); and also as a catalog for all of the relevant
+data models.
+1.3 How FIBO is Different from Operational Ontologies
+Intended Audiences: Technical modellers, data architects
+An ontology, regardless of how it is to be used, sets out formally a representation of items in a real-world
+domain of discourse. There are two distinct uses to which this applies:
+• A business ontology (business conceptual model) as described in this specification – this uses the full
+expressive power of the chosen notation to formally define items in the domain of discourse, without
+taking application technical constraints into account
+• An operational ontology is constrained to operate within the parameters of a specific semantic
+application. Typically, this will contain a sub-set of the constructs in the business conceptual ontology,
+and that sub-set will typically comprise a decidable ontology.
+It is necessarily the case that when something is to be used in an application, there will be technical constraints
+imposed upon that application. This is just as true when the application includes an ontology, as for other
+technologies.
+The technical constraints that may apply to an operational ontology, necessarily do not apply to a business
+conceptual ontology. That is, the existence of some technical constraint in the application domain should not in
+any way influence the way in which business facts are formally captured and modeled in a business conceptual
+ontology.
+1.4 How FIBO is Different from Data Models
+FIBO can be distinguished from document/message/data/reasoning schemas of all kinds.
+• FIBO models things in the real or planned world of the finance industry.
+• FIBO will only contain instances of its own concepts under the specific conditions listed below. With
+these exceptions, FIBO contains only concepts - even if those concepts have just single instances in the
+real or planned world of finance.
+Instances which are needed in order to define properties which refer to them;
+o
+Classes of thing which are defined extensionally; and
+o
+Examples
+o
+• FIBO is not any kind of a data, message or reasoning model, although it adds great value to these. It
+does not model document/message/data content or schemas optimized for reasoning.
+FIBO will not include concepts about the structure of content, messages, information or data, even if that data is
+in turn about the finance industry.
+8 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 17 页] =====
+
+The FIBO model is referred to here as a "Business Conceptual Model”, corresponding to Level 2 of the
+Zachman Framework for Information Architecture.
+The distinctions between the scope of the FIBO model, and that of both logical and physical models, are further
+described in Annex C.
+1.5 Definitions
+The human readable definitions have been constructed by and with the input of business subject matter experts.
+Many definitions have been derived from definitions of data elements corresponding to those terms in industry
+data or messaging standards. These have been adapted where necessary to ensure that they are descriptive of the
+thing or fact itself and not of data elements for data about those things or facts, and have then been reviewed by
+industry subject matter experts to ensure that such adaptation accurately captures the sense of the business
+concept. In cases where the definition in a data or message standard was incomplete, context-specific or
+tautologous, a fresh definition was framed by the industry subject matter experts who participated in these
+reviews, or a third-party definition was proposed and adopted.
+1.5.1. Definitions Policy
+In some cases, definitions have been obtained from third party sources. The policy for arriving at definitions for
+the FIBO industry terms was as follows (and remains so for future iterations and extensions):
+1. In the absence of a definition endorsed by the subject matter experts for a term, "Barrons DICTION-
+ARY OF FINANCE AND INVESTMENT TERMS, 8th Edition John Downes and Jordan Elliot
+Goodman" shall be used.
+2. If a term and its acceptable definition is not in the Barrons Dictionary, then
+http://www.investopedia.com/dictionary/ shall be the authoritative source, subject to licensing re-
+quirements being met.
+3. If a term and its acceptable definition is not in either the Barrons Dictionary or the investopedia dic-
+tionary, then http://www.bankersalmanac.com/addcon/dictionary/ shall be the authoritative source.
+4. If a term has no acceptable definition in these financial industry sources or does not exist in these
+sources, then http://www.merriam-webster.com shall be the authoritative source.
+5. When there is a conflict with the definition of a Financial Industry term with the same term in another
+Industry, the Financial Industry definition will be used within FIBO.
+In all cases the source from which the definition was obtained, or from which it was adapted, is recorded in
+annotation metadata for that concept.
+Financial Industry Business Ontology: Foundations, v 1.2 9
+
+===== [原文第 18 页] =====
+
+This page intentionally left blank.
+10 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 19 页] =====
+
+2 Conformance
+2.1 Overview
+This clause defines conformance points for the following types of artifacts:
+• Technical applications of FIBO such as logical data models, XML schemas, operational ontologies,
+code, and other technical artifacts
+• Extensions of FIBO
+• Representations of FIBO for business consumption
+In diagrams
+o
+In spreadsheets or tables
+o
+Conformance of technical applications of FIBO is the most important conformance point, because it addresses
+the core issue of what it means to conform to the ontologies that FIBO defines. In comparison, conformance of
+extensions and representations, while still important, are somewhat secondary concerns.
+Note that in addition to conformant applications, there are a number of scenarios in which someone may make
+use of the FIBO ontologies as a business conceptual model while applying their own design to meet their
+requirements. It is not possible to define specific conformance points for each of the possible ways in which one
+may legitimately develop a conventional database application or an operational OWL ontology that would be a
+good application. The non-normative annex [Annex E] describes a number of acceptable model architectures
+which may adequately reflect the material in FIBO Foundations and any of the other FIBO specifications.
+2.2 Conformant Technical Applications of Model Content
+Technical applications of FIBO content are logical data models, XML schemas, operational ontologies, code
+artifacts, and other technical artifacts that purport to conform to FIBO.
+2.2.1 Assessing FIBO Model Conformance
+Given that a technical application includes a set of information elements some of which correspond to the con-
+cepts in FIBO, then the application is FIBO Model Conformant if and only if:
+• At least one of those information elements corresponds to a concept in the FIBO ontology for which
+conformance is claimed
+• The application does not permit actual data to exist which would not be valid set of instances of those
+corresponding FIBO concepts: in other words if the data is represented as a set of individuals of the
+corresponding FIBO concepts then they will constitute a valid FIBO model with no contradictions
+It is permissible for the information elements to have additional information or to be more constrained than
+those in FIBO.
+2.2.1.1 Full FIBO Foundations Model Conformance
+If a technical application is FIBO Model Conformant with the complete set of FIBO Foundations ontologies,
+then the application satisfies Full FIBO Foundations Model Conformance.
+Financial Industry Business Ontology: Foundations, v 1.2 11
+
+===== [原文第 20 页] =====
+
+2.2.1.2 FIBO Ontology Model Conformance
+If a technical application is FIBO Model Conformant with a particular FIBO Foundations ontology, then the
+application satisfies FIBO Ontology Conformance for that particular ontology. There is thus a separate
+compliance point for each ontology in Clause 10.
+2.2.2 Assessing FIBO ODM Conformance
+An extension of FIBO is FIBO ODM conformant if it is expressed in ODM (the OMG Ontology Definition
+Metamodel) and also restricts itself to using only the sub-set of ODM modeling constructs defined in the
+Architecture clause of this specification (8)
+If the technical application is not an OWL ontology, then by definition the application is not FIBO ODM
+Conformant.
+2.3 FIBO Extension Conformance
+This definition of conformance points applies both to extension of the model content for use locally and to the
+preparation for submission of new model content for FIBO itself. The following conformance points may be
+asserted for each ontology that extends FIBO itself:
+• FIBO-Full Extension in ODM: Satisfies FIBO Extension Conformance (see below) and FIBO ODM
+Conformance
+• FIBO-Full Extension in OWL: Satisfies FIBO Extension Conformance (see below) and OWL2
+Conformance
+In turn, for FIBO Extension Conformance an ontology must satisfy FIBO Model Conformance (see 2.2.1) and
+the rules in the following three sub-clauses related to labeling, model consistency and relationship to subject
+matter.
+2.3.1 Labeling
+Business-facing labels shall be provided for all named model constructs. These labels must conform to the
+following formal requirements:
+• Labels shall use normal English expression including spaces and punctuation, using lowercase except
+for proper nouns.
+• Labels shall represent a plain English name (in US English spelling) which is that most commonly used
+by the finance industry.
+• Labels do not need to be unique across the model.
+• At least one business-facing label shall be present which is not in the form of, or contain, acronyms
+(including business acronyms) except where these are the only means by which the concept may be
+referred in the business domain (for example "CDO Squared").
+2.3.2 Model Consistency
+Reasoning is the mechanism by which the logical assertions made in an ontology and related knowledge base
+are evaluated by an inference engine. A logical assertion is simply an explicit statement that declares that a cer-
+tain premise is true. Such assertions, taken together, form a logical theory, and a consistent theory is one that
+does not contain any logical contradictions. This means that there is at least one interpretation of the theory in
+which all of the axioms contained therein are provably true. The logical assertions expressed in the FIBO Foun-
+dations ontologies have been checked using multiple inference engines, designed specifically to support OWL 2,
+for internal logical consistency (i.e., for consistency within that single ontology), and for logical consistency
+with imports closure (meaning, consistency including all axioms in any imported ontology in addition to those
+in the single ontology in question).
+12 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 21 页] =====
+
+In order for any extension to FIBO to be conformant, it must be verified as being logically consistent (internally
+and with respect to imports) in addition to syntactically correct according to the OWL specifications. Examples
+of reasoning engines that can be used to verify logical consistency of an OWL 2 ontology are discussed in an
+article on Wikipedia1. Members of the OMG Ontology Special Interest Group (ontology@omg.org) can also
+make recommendations for tooling that might assist FIBO users in verifying their extensions.
+In addition to being logically consistent, a conformant FIBO extension must be a conservative extension of each
+FIBO ontology that it imports i.e. the extension must not prove new logical assertions about the concepts de-
+fined in the imported ontologies. More formally, any logical assertion regarding concepts drawn exclusively
+from the vocabulary of an imported FIBO ontology is provable in a conformant extension if and only if it is
+provable within the imported ontology. This condition ensures that conformant FIBO extensions use the con-
+cepts defined in the imported FIBO ontologies without changing their meanings by narrowing or constraining
+them and supports composability of conformant FIBO extensions. As for logical consistency, reasoners can be
+used to verify that an OWL2 ontology is a conservative extension of an imported ontology but in general it is a
+more difficult problem so reasoners will take longer to determine this. Pragmatic guidelines like prohibiting
+restrictions on imported concepts can help ensure that extensions are conservative but in general it is possible to
+restrict imported concepts indirectly in subtle ways and so a reasoner should be used to verify conformance.
+2.3.3 Relationship to Subject Matter
+In any extension to FIBO model content each model element which is a class, an object property or a datatype
+property shall correspond to some item in the real world. No model element shall refer to some technical con-
+struct such as a database field, internal identifier, database key and the like.
+An exception is made for information constructs which are themselves important and publicly shared parts of
+the business domain, such as publicly issued identifiers, security identifiers, ratings codes and the like. In each
+such case, there shall be some formally identified scheme in which the code in question is defined.
+A suitable test for types of "Information" to be considered real is whether that information is publicly shared or,
+if private, made available across the business supply chain. Examples include Legal Entity Identifier, securities
+prospectuses, published indices, interest rates.
+2.4 Conformant Business Presentation of Model Content
+There are two conformance points for presentation of FIBO content:
+• FIBO Business Diagram
+• FIBO Business Table
+Any tool which asserts support for one or other or both of business presentation conformance points must be
+able to import the available FIBO content in at least one of the available serialization formats (UML XMI, ODM
+XMI or OWL), and produce diagrams and/or tables which conform with the requirements defined for the
+conformance point.
+For the avoidance of doubt, this sub-clause describes diagrams which are to be presented to business subject
+matter expert and not diagrams which form part of this specification itself. FIBO Model Conformance may be
+asserted without reference to this conformance point, and model content may be presented to various audiences
+including business audiences without asserting conformance to this sub-clause.
+2.4.1 General Requirements
+It is a requirement of this specification that content of the models is made available to people in the business
+domain in one or more of a set of diagrams and tables which are described in this specification. A presentation
+of FIBO model content is not a conformant FIBO Business Presentation (i.e., a conformant FIBO Business
+Diagram or a conformant FIBO Business Table) if the only means for the reader to view the model’s terms,
+1 http://en.wikipedia.org/wiki/Semantic_reasoner
+Financial Industry Business Ontology: Foundations, v 1.2 13
+
+===== [原文第 22 页] =====
+
+definitions and relationships is one which requires some formal understanding of some model language such as
+UML or OWL, beyond the knowledge conveyed by the annexes to this specification. For the avoidance of
+doubt, a non-conformant business presentation is any format which contains symbols, whether diagrammatic or
+textual, which have a meaning other than the meaning which a reasonably educated but non-technical person
+would ascribe to those items
+2.4.2 FIBO Business Diagram Conformance
+OWL features such as restrictions on properties or classes, where these are present in the model content, shall be
+rendered in some way that communicates their business intent without reference to the way in which the OWL
+syntax represents these constructions.
+OWL constructs shall be represented by simple constructs which do not require specialist technical training,
+such as boxes, arrows and lines.
+All notations on all diagrams shall only represent features of OWL, except where this is clearly identified as
+additional annotation (intended to enhance an understanding of the business content of the model and not part of
+the model itself).
+In diagrams generated from OWL tools or other non UML based tooling, no features shall be present which do
+not represent some feature of OWL except where these are clearly identified as visual decorations intended to
+enhance an understanding of the business content of the model.
+If UML Generalization notation is used, this shall be laid out with the "arrowhead" pointing vertically upwards,
+in either the vertical tree style or direct style of routing. Generalization relationships may also be represented
+using more intuitive, non UML notations, in which case this requirement shall not apply.
+2.4.3 FIBO Business Table Conformance
+This sub clause concerns tabular presentations. These may range from basic presentation of terms, definitions
+and synonyms, to tables which represent all of the model content or all model content except relationships
+between relationships. Conformant FIBO Business Tables may be rendered as spreadsheets or as textual
+documents in a tabular layout.
+2.4.3.1 Basic Tables
+A conformant FIBO Business Table using the "Basic" tabular format shall show only the following entries:
+• Term (preferred label for concept)
+Classes and properties may be in the same column or different columns
+o
+Synonyms can be in the same column (in parentheses under the preferred label) or a separate
+o
+column headed Synonyms
+• Definition
+These shall be labeled as such.
+This table shall only show those constructs from the FIBO model content, which represent meaningful business
+concepts, and not the additional constructs which deal with the set theoretic logic of the model. That is, the basic
+table shall show only (differentiating between them):
+• Class
+• Relationship Property
+• Simple Property
+14 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 23 页] =====
+
+2.4.3.2 Extended Tables
+A conformant FIBO Business Table using the Extended Tabular format shall conform to the following
+requirements.
+The extended table shall encompass each of the basic model features, as follows (they may be covered by
+separate columns or multiple features may be grouped into a smaller number of columns, distinguished by sub-
+headings)
+• Term
+• Definition
+• Synonym
+• Range of Simple Properties (titled as "Simple Type")
+• Range of Relationship Properties (titled as "Related Thing")
+• Property type
+• Super (class or property) (can be labeled as “Parent”)
+• Disjoints (labeled "mutually exclusive")
+• Additional metadata may or may not be shown, at the discretion of the modeler and as appropriate to
+the intended usage (for example, review notes annotations).
+The following model constructs shall be included in the Extended Table reports, in or near the following order:
+• Class (including classes which are equivalent to logical unions and classes which are enumerations of
+individuals)
+• Relationship Property
+• Simple Property
+• The relationship between any named class which represents a logical union, and those classes which
+are members of that union
+• Individuals
+'typeOf ' relationships from Individual to Class (labeled "type of")
+o
+• Enumerated sets of individuals
+‘oneOf relationships from the enumerated class to each of the individual members of that set
+o
+• Annotations – there are no specific requirements for how these are presented.
+Object Properties and Datatype Properties shall be included once in all reports across the model, and this shall
+be for the ontology which defines that property.
+The intention of these requirements is that the report shows each type of fact, once only and in a logical order.
+Financial Industry Business Ontology: Foundations, v 1.2 15
+
+===== [原文第 24 页] =====
+
+This page intentionally left blank.
+16 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 25 页] =====
+
+3 References
+3.1 Normative References
+The following normative documents contain provisions which, through reference in this text, constitute
+provisions of this specification. For dated references, subsequent amendments to, or revisions of, any of these
+publications do not apply.
+Reference Description
+[Dublin Core] DCMI Metadata Terms, Issued 2013-06-14 by the Dublin Core Metadata Initiative.
+Available at http://www.dublincore.org/documents/dcmi-terms/.
+[ISO 1087] ISO 1087-1:2000 Terminology — Vocabulary — Part 1: Theory and application
+[ISO 4217a] ISO 4217 Codes for the representation of currencies and funds, Seventh edition,
+2008-07-15
+[ISO 4217b] ISO 4217 Currency and funds code list, 2014-03-28
+[MOF Core] Meta Object Facility (MOF™) Core, v2.4.1. OMG Available Specification, for-
+mal/2011-08-07. Available at http://www.omg.org/spec/MOF/2.4.1/.
+[MOF XMI] MOF 2/XMI (XML Metadata Interchange) Mapping Specification, v2.4.1. OMG
+Available Specification, formal/2011-08-09. Available at
+http://www.omg.org/spec/XMI/2.4.1/.
+[ODM 1.0] Ontology Definition Metamodel (ODM), v1.0. Available Specification, for-
+mal/2009-05-01. Available at http://www.omg.org/spec/ODM/1.0/.
+[ODM 1.1] Convenience Specification for the Ontology Definition Metamodel (ODM), v1.1,
+available from the ODM 1.1 RTF.
+[OMG AB Specification OMG Architecture Board recommendations for specification of ontology metadata,
+Metadata] Available at http://www.omg.org/techprocess/ab/SpecificationMetadata/
+[OWL 2] OWL 2 Web Ontology Language Quick Reference Guide (Second Edition), W3C
+Recommendation 11 December 2012. Available at
+http://www.w3.org/TR/2012/REC-owl2-quick-reference-20121211/.
+[RDF 1.1] RDF 1.1 Concepts and Abstract Syntax, W3C Last Call Working Draft. Latest ver-
+sion Available at http://www.w3.org/TR/2013/WD-rdf11-concepts-20130723/
+[RDF Concepts] Resource Description Framework (RDF): Concepts and Abstract Syntax. Graham
+Klyne and Jeremy J. Carroll, Editors. W3C Recommendation, 10 February 2004.
+Latest version is available at http://www.w3.org/TR/rdf-concepts/.
+[RDF Schema] RDF Vocabulary Description Language 1.0: RDF Schema. Dan Brickley and R.V.
+Guha, Editors. W3C Recommendation, 10 February 2004. Latest version is availa-
+ble at http:// www.w3.org/TR/rdf-schema/.
+[SKOS] SKOS Simple Knowledge Organization System Reference, W3C Recommendation
+18 August 2009. Available at http://www.w3.org/TR/2009/REC-skos-reference-
+20090818/.
+[UML2] Unified Modeling Language™ (UML®). . Available at
+http://www.uml.org/index.htm
+[Unicode] The Unicode Standard, Version 3, The Unicode Consortium, Addison-Wesley,
+2000. ISBN 0-201-61633-5, as updated from time to time by the publication of
+new versions. (See http:// www.unicode.org/unicode/standard/versions/ for the
+Financial Industry Business Ontology: Foundations, v 1.2 17
+
+===== [原文第 26 页] =====
+
+Reference Description
+latest version and additional information on versions of the standard and of the
+Unicode Character Database).
+[UTF-8] RFC 3629: UTF-8, a transformation format of ISO 10646. F. Yergeau. IETF, No-
+vember 2003, http://www.ietf.org/rfc/rfc3629.txt
+[W3C Datatypes in RDF XML Schema Datatypes in RDF and OWL, W3C Working Group Note 14 March
+and OWL] 2006, Available at http://www.w3.org/TR/2006/NOTE-swbp-xsch-datatypes-
+20060314/.
+[XML Schema Datatypes] XML Schema Part 2: Datatypes. W3C Recommendation 02 May 2000. Latest ver-
+sion is available at http://www.w3.org/TR/xmlschema-2/.
+3.2 Non-Normative References
+The following informative documents are referenced throughout this text or in parts of the Annexes:
+Reference Description
+[DOLCE] A. Gangemi, N. Guarino, C. Masolo, A. Oltramari, and L. Schneider. Sweetening ontolo-
+gies with DOLCE. In Proceedings of EKAW, Siguenza, Spain, 2002.
+[ISO Common Information Technology - Common Logic ISO/IEC 24707:2007
+Logic] http://www.iso.org/iso/iso_catalogue/catalogue_tc/catalogue_detail.htm?csnumber=39175
+[ISO MDR] Information technology — Metadata registries (MDR) —
+Part 3: Registry metamodel and basic attributes, ISO/IEC 11179-3:2013, Available at
+http://www.iso.org/iso/home/store/catalogue_tc/catalogue_detail.htm?csnumber=50340
+[Knowledge Rep- Knowledge Representation: Logical, Philosophical and Computational Foundations,
+resentation] Sowa, John F., Brooks/Cole. 2000
+[Model Theory] Mathematical Logic: An Introduction to Model Theory, Lightstone, A. H., New York:
+Plenum Press, 1978, H. B. Enderton (ed).
+[OMV] Ontology Metadata Vocabulary (OMV) - http://omv2.sourceforge.net/ (a standard giving
+metadata for ontology-level information)
+[C S Peirce] A Comprehensive Bibliography and Index of the Published Works of Charles Sanders
+Peirce, with a Bibliography of Secondary Studies, Ketner, K. L. et al., Johnson Associates
+(Greenwich, Connecticut): 1977
+[W3C Organization W3C Organization Ontology. Available at: http://www.w3.org/TR/vocab-org/
+Ontology]
+[Zachman] Zachman Framework http://www.zachman.com/
+3.3 Changes to Adopted OMG Specifications
+This specification does not change or replace any OMG specifications. It does, however, depend on pending
+changes to the Ontology Definition Metamodel (ODM) 1.1 Specification, in support of OWL 2 and RDF 1.1.
+18 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 27 页] =====
+
+4 Terms and Definitions
+For the purposes of this specification, the following terms and definitions apply.
+Content
+Definition: Subject matter or meta-content.
+Business conceptual model
+Definition: A model which represents and only represents business subject matter without
+reference to the design of any solution or data model representation.
+Business publication
+Definition: Representation of a subject matter view in a form that is understandable and usa-
+ble by business users.
+Example: Text document, web page, audio recording, interactive search dialog
+Business subject matter
+Definition: Subject matter that defines and describes the kinds of people (and the roles they
+play), organizations and other things that an enterprise has to deal with in the
+course of its operational business, regardless of how this content is presented to
+the people in the organization (e.g. in text documents, web pages, audio broad-
+casts).
+Example: Business concepts, such as: OTC derivative, business day
+Example: Relationships between business concepts, such as: swap transaction has ISDA
+confirmation
+Example: Constraints, such as: Each ISDA confirmation is of exactly one swap transaction
+Example: Descriptions, such as: ISDA is the largest trade organization of participants in the
+OTC derivatives market.
+Example: Business processes (defined in terms of the business concepts), such as:
+If a Disputing Party reasonably disputes the Value of any transfer of Eligible
+Credit Support, then the Disputing Party will notify the other party not later than
+the close of business on the Local Business Day following.
+Note: Business subject matter is mainly about kinds of thing, but may include individu-
+als, in three roles: (1) as one-of-a-kind things referenced in the subject matter,
+such as ISDA, Dodd-Frank Act, EC Treaty; (2) As types defined by enumeration,
+such as the currencies in which a trading business maintains accounts; (3) in ex-
+amples.
+Note: Business subject matter is usually scoped by area of business jurisdiction (or
+something similar), such as, say, derivatives trading. The business subject matter
+is about the business of derivatives trading.
+Other areas of responsibility in the enterprise have different subject matter. For
+example, the IS department’s subject matter includes information models of
+things in the operational business (including derivatives trading). The finance
+department’s subject matter includes financial models of things in the operational
+business.
+From the derivatives trading perspective (the relevant parts of) these information
+and financial models would be considered meta-content.
+Financial Industry Business Ontology: Foundations, v 1.2 19
+
+===== [原文第 28 页] =====
+
+Business subject matter view
+Definition: Subset of business subject matter that is intended to be presented in some busi-
+ness publication.
+Example: Concept definitions; relationship definitions with constraints.
+Extension
+Definition: The membership of some class of thing. This is distinct from its intension, that is
+the properties intrinsic to that class of thing. In applying the intension of some
+class to some collection of individuals, one arrives at the extension of that class
+for that collection.
+Extensional
+Definition: Logic explicable solely in terms of extensions; ignoring differences of meaning
+that do not affect the extension.
+Extensional Definition of Class Membership
+Definition: The definition of membership of a class by direct articulation of those members
+(that is, by articulation of the Extension of that class.
+Intension
+Definition: The properties intrinsic to some class of thing.
+Intensional
+Definition: Logic (of a predicate) incapable of explanation solely in terms of the set of ob-
+jects to which it is applicable; requiring explanation in terms of meaning or un-
+derstanding.
+Intensional Definition of Class Membership
+Definition: The definition of membership of a class according to properties intrinsic to
+members of that class.
+Meta-content
+Definition: Information about subject matter
+Example: Control information, such as: date and author of last update, external source,
+owner
+Example: Connection of subject matter items to content outside the subject matter scope,
+such as data model elements that correspond to them (and point to the storage of
+instance data).
+Model-Theoretic Conformance
+Definition: The manner in which some model conforms with some theory about what it is in-
+tended to model and how it is intended to model it.
+Ontology
+Definition: A formalization of a conceptualization. For the purposes of this specification the
+formalization is in OWL, using ODM as a means to render this, and the concep-
+tualization is that of business subject matter.
+Operational Ontology
+Definition: An ontology which is intended for use within some application.
+Subject matter
+20 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 29 页] =====
+
+Definition: Information about things in the universe of discourse; the essential facts, data, or
+ideas that constitute the basis of spoken, written, or artistic expression or repre-
+sentation; often, the substance as distinguished from the form especially of an ar-
+tistic or literary production.
+Taxonomy
+Definition: A set of terms which stand in some classification relation to one another.
+Terminology
+Definition: The overall disposition of ontologies of concepts and vocabularies of terms, in
+relation to one another.
+Vocabulary
+Definition: A set of words, each giving one or more formal definitions which apply to a
+meaningful concept that is referred to by that word.
+Financial Industry Business Ontology: Foundations, v 1.2 21
+
+===== [原文第 30 页] =====
+
+This page intentionally left blank.
+22 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 31 页] =====
+
+5 Symbols and Abbreviations
+5.1 Symbols
+There are no symbols introduced by this specification.
+5.2 Abbreviations
+The following abbreviations are used throughout this specification:
+• OWL – Web Ontology Language
+• ODM – Ontology Definition Metamodel
+• RDF – Resource Definition Framework
+• SME – Subject Matter Expert
+• UML – Unified Modeling Language
+• URI – Uniform Resource Identifier
+• URL – Uniform Resource Locator
+• XMI – XML Metadata Interchange
+• XML – eXtensible Markup Language
+Additional symbols and abbreviations that are used only in annexes to this specification are given in those
+annexes.
+Financial Industry Business Ontology: Foundations, v 1.2 23
+
+===== [原文第 32 页] =====
+
+This page intentionally left blank.
+24 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 33 页] =====
+
+6 Additional Information
+6.1 How to Read this Specification
+6.1.1 Audiences
+This specification has the following audiences:
+• The standards community
+• The finance industry business community
+• The regulatory community
+• Technical architects
+• Semantic Modelers
+Each clause opens with a statement identifying the intended audience for that clause. The language in that clause
+is then framed appropriately for readers from that audience. Where “Intended Audience” is not stated the
+material in that clause is intended to be comprehensible to all general readers.
+6.1.1.1 Standards Community
+This audience is intended to be able to follow and validate the way in which this specification sets out the
+arrangements for the production and maintenance of model content, and the production of business facing
+reports and diagrams representing parts of that content.
+6.1.1.2 The Finance Industry Business Community
+As noted in the clause on conformance (2) this specification includes detailed requirements for the production of
+diagrams and reports that are intended for consumption by business subject matter experts. This specification
+also contains material addressed at this audience, this being an informative annex on “Interpreting Model
+Content”. This audience is not intended to read and understand the remaining parts of this specification.
+6.1.1.3 The Regulatory Community
+As for Finance Industry Business Community.
+6.1.1.4 Technical Architects
+These include but are not limited to:
+• Tooling vendors and developers
+• Other content providers / enriched content providers
+• Business Analysts – anyone who use the model on site, whether they are a modeler, a metadata analyst,
+etc.
+• Technology Management
+The bulk of the “Architecture” clause is intended to be read and understood by these audiences and by the
+‘Semantic Modelers’ audience.
+6.1.1.5 Semantic Modelers
+Much of the material in this specification is intended to be read and understood by semantic modelers. This
+includes the 'Conformance' clause (2), the ‘Architecture’ clause (8) and the non-normative Annex D on
+implementing and extending this model and proposing new model content.
+Financial Industry Business Ontology: Foundations, v 1.2 25
+
+===== [原文第 34 页] =====
+
+The Semantic modeler audience is not the same as the technical audience, although some individuals may
+possess skills in both. Clauses of this specification which are written for a semantic modeling audience do not
+require any training in any formal technology in order to understand and act upon their contents. These clauses
+do require a clear understanding of semantics and formal logic. It is not necessarily the case that technical
+readers are expected to be able to read and understand all aspects of the semantic modeling material. It should
+also be noted that some terms which have specific meanings in one or more technology environments, may have
+different (or often only subtly different) meanings to the semantic modeling audience. Where both semantics
+and technical audiences are intended to read a clause, care has been taken to try to use all of the applicable terms
+and qualify words which have multiple different usages to these audiences.
+6.2 Acknowledgements
+The following organization submitted this specification:
+• Enterprise Data Management Council
+The following companies have provided significant expertise and resources in the development of its content
+and architecture:
+• Adaptive Inc.
+• Australia and New Zealand Banking Group
+• AVOX/DTCC
+• Bank of America
+• Barclays Capital
+• BBH
+• Bloomberg
+• Business Semantics
+• CIBC
+• Citigroup Inc.
+• Credit Suisse Group AG
+• CUSIP
+• The Federal National Mortgage Association (Fannie Mae)
+• David Frankel Consulting
+• FacetApp
+• Fidelity
+• GoldenSource Corporation
+• HSBC Holdings plc
+• JPMorgan Chase & Co.
+• The Manufacturers Life Insurance Company
+• Michigan State University
+• Model Driven Solutions
+• Model Systems
+• Morgan Stanley
+• MphasiS
+26 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 35 页] =====
+
+• National Australia Bank
+• No Magic
+• Nomos Software
+• Nordea Bank
+• Oakland University
+• OntoAge
+• OpenFinance
+• PricewaterhouseCoopers LLP
+• Revelytix
+• Sallie Mae
+• SAP
+• Semantic Arts
+• State Street
+• Sungard
+• SWIFT
+• Tahoe Blue
+• Thematix Partners LLC
+• Thomson Reuters
+• UBS AG
+• University of British Columbia
+• University College Cork
+• Wells Fargo
+• Wizdom Systems, Inc.
+6.3 Notation
+The diagrams included herein are ODM-compliant UML diagrams, in other words, they conform to the UML
+Profiles for RDF and OWL specified in the OMG’s Ontology Definition Metamodel [ODM] Specification. This
+includes the set of UML stereotypes and graphical notation used in the diagrams provided.
+The color scheme employed in these diagrams includes:
+• Basic OWL Classes: white for classes defined within the current (local) ontology, amber for classes
+defined within an imported (referenced) ontology
+• OWL Restriction Classes and other Class Expressions (unions, intersection, complements): green
+• OWL Object Properties: blue
+• OWL Data Properties: dark gray
+• OWL Datatypes: pink
+• OWL Individuals: light gray
+Within the context of this specification (and the FIBO specifications on which it depends), a module is group of
+ontologies, organized as a subdomain with respect to the FND namespace and as a folder from a file
+Financial Industry Business Ontology: Foundations, v 1.2 27
+
+===== [原文第 36 页] =====
+
+management perspective. One or more ontologies are contained in each of the modules in this specification.
+For each module, there is an “about” file, which provides metadata about the module, specified in tabular form.
+Each of the primary ontologies in a given module is defined as an ODM-compliant UML model as well as in
+OWL (aside from the “about” file, which is expressed in RDF/XML only). The normative ontology is expressed
+in ODM XMI (i.e., XMI that conforms to the ODM metamodels for RDF and OWL), ODM UML XMI (i.e.,
+that conforms to the UML Profiles for RDF and OWL in the ODM specification), and in RDF/XML serialized
+OWL 2.
+The notation used to represent description logic expressions (i.e., the expressions in the Parent columns in class
+tables containing ontology details) is consistent with the notation defined in the Description Logic Handbook
+[DL Handbook]. Some of the basics are described in Table 6-1, below. Note that this is not intended to be
+comprehensive, but includes the primary patterns that are used in the FIBO FND specification, for property
+restrictions in particular.
+Table 6-1 Description Logic Expressions Notation
+Construct Description Notation
+Boolean Connectives and Enumeration
+intersection The intersection of two classes consists of exactly those C ∩ D
+individuals which are instances of both classes.
+union The union of two classes contains every individual which is C ∪ D
+contained in at least one of these classes.
+An enumeration defines a class by enumerating all its oneOf (i, i, i , … i )
+1 2 3 n
+enumeration instances.
+Property Restrictions
+Universal quantification is used to describe a class of indi- ∀R.C, where R is the relation
+universal quantification viduals for which all related individuals must be instances of (property) and C is the class
+a given class (i.e., allValuesFrom in OWL). that constrains all values for
+related individuals
+Existential quantification is used to define a class as the set ∃R.C, where R is the relation
+existential of all individuals that are connected via a particular property (property) and C is the class
+quantification to at least one individual which is an instance of a certain that constrains some values of
+class (i.e., someValuesFrom in OWL). related individuals
+Individual value restrictions are used to describe classes of ∀R.I, where R is the relation
+individual value individuals that are related to one particular individual (i.e., (property) and I is the indi-
+hasValue in OWL). vidual
+Cardinality (number) restrictions define classes by restrict- = n R (for unqualified
+exact cardinality ing the cardinality on the sets of fillers for roles (relation- restrictions)
+ships, or properties in OWL). Exact cardinality restrictions = n R.C (for qualified re-
+restrict the cardinality of possible fillers to exactly the strictions, i.e., including on-
+number specified. Class or on DataRange)
+Maximum cardinality restrictions restrict the cardinality of ≤ n R (for unqualified
+maximum cardinality possible fillers to at most the number specified (inclusive). restrictions)
+≤ n R.C (for qualified
+restrictions)
+Minimum cardinality restrictions restrict the cardinality of ≥ n R (for unqualified
+minimum cardinality possible fillers to at least the number specified (inclusive). restrictions)
+≥ n R.C (for qualified
+restrictions)
+Class Axioms
+Two classes are considered equivalent if they contain ≡ C
+equivalent classes exactly the same individuals.
+Disjointness means that membership in one class ¬ C
+disjoint classes specifically excludes membership in another.
+28 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 37 页] =====
+
+Within the tabular representation for restrictions in the tables included herein, the identifiers for the restrictions
+shown in the diagrams are included parenthetically following the logic expressions. These are not part of the
+logic, but are included for comparison purposes. The identifiers are named based on the namespace prefix for
+the ontology followed by a unique number.
+Additionally, some restrictions are nested, whereby the content of an embedded (nested) restriction is also
+included parenthetically. In these cases, all of the identifiers will be included, also parenthetically, following the
+complete specification of the complex restriction. Note too that in the case of complex restrictions, where there
+are nested elements in parentheses, the “dot notation” used as a separator between a property and the role filler
+is replaced with the embedded parenthetical filler definition. A “role” from a description logic perspective is
+essentially a property in OWL, and the role “filler” is the class or individual that provides the value for that role
+in a given axiom (i.e., in a restriction or other logic expression).
+For the vast majority of the property restrictions specified in FIBO, the restrictions are defined as necessary
+conditions for class membership, rather than sufficient conditions. As a result, the tables assume that necessary
+conditions is the default and only in cases where a restriction imposes sufficient conditions will that be stated.
+6.4 Interpreting the Business Model Content
+Intended Audiences: Business Subject Matter experts
+6.4.1 Introduction
+The model content is intended by read and understood by business domain experts with knowledge of business
+entities and legal concepts. It requires no knowledge of modeling theory, technical modeling languages,
+technology development, or data modeling.
+The following knowledge is required to interpret the model content:
+• Set theory
+• Logic
+• Business (commerce, law, finance)
+6.4.2 The Model
+6.4.2.1 What the Model Contains
+The model described in this specification contains elements called 'Things', Simple Properties about those things
+in the form of unstructured information, and Relationship Properties in the form of relationships between one
+'Thing' and another. Things, Simple Properties and Relationship Properties all have as a minimum the definition
+for the term that they represent, plus additional information on usage, review history, sources of terms and
+definitions and so forth.
+6.4.2.2 Model Views
+Whereas the information given in this specification conveys all of the model content, supplementary diagrams
+and tables may be created for a business audience which will not show all of this information, but only a sub-set.
+This sub clause makes reference to such formats and views, and is to be read by a business audience to
+understand what those views show. This sub clause contains no technical language about OWL or other
+modeling constructs but uses plain English alternative terms for those concepts.
+The content of the model may be rendered in two basic forms: visual information in the form of diagrams, and
+textual information in the form of tables. Diagrams may be made available in varying levels of detail and
+created to show different sets of terms and relationships across or within sections of the model. Textual
+information may be created as web based tabular reports and as spreadsheets. These should contain basic
+information of term, definition and synonym and in some cases will contain additional information about the
+types of thing or the types of information to which facts in the model refer. Business tables and spreadsheets
+Financial Industry Business Ontology: Foundations, v 1.2 29
+
+===== [原文第 38 页] =====
+
+need not show relationships between relationships as such information would be difficult to visualize in the
+tabular format.
+Diagrams and tables should reflect the information retained in the underlying model repository directly. For
+example, if two 'Thing' elements have a relationship between them and they appear on the same diagram, the
+relationship between them should always appear.
+6.4.2.3 Business Diagrams
+Business diagrams reflect any set of terms in the model, within or across sections of the content. These may be
+rendered with varying levels of detail. Diagrams created during reviews of the subject matter will typically
+contain a greater range of terms than diagrams created for presentation to the wider community of potential
+users.
+6.4.3 Interpretation
+The model conveys 'Things' and 'Facts'. Facts are in two forms:
+• 'Simple Properties': these are a statement about something which is framed in terms of some simple
+type of information, such as textual entries, yes/no answers, dates, numbers and selections of textual
+information.
+• 'Relationship Properties': these are a statement about something which is framed in terms of something
+else, that other thing also being framed as a kind of 'Thing'.
+In addition, there are relationships which represent additional set theory concepts, notably logical unions, mutual
+exclusivity.
+Each 'Thing' also has a 'Parent' relationship, with the sense of 'is a', typically shown as an upward point arrow on
+the diagrams. This relationship indicates that the thing from the non-arrowed end is “a kind of” the thing at the
+end with the arrow.
+These concepts are described in the sub-clauses which follow.
+6.4.3.1 Thing
+A Thing is a set theory construct. This is shown on the diagrams as a box with a name. On some diagrams,
+additional textual entries in the box show the Simple Properties about that thing.
+A Thing is defined as the set of individuals which are defined according the facts (properties) given for that kind
+of thing. Membership of the set is defined in the sense that any individual in the world of which the stated facts
+are true or applicable, is a member of that set. In terms of logical theory, these sets are defined intensionally. It is
+also possible to define a set explicitly as a list of its members (in logical theoretic terms, an extensional
+definition).
+6.4.3.2 Inheritance: the Parent 'is a' relationship
+Each Thing in the model has one or more parent Things. The relationship between the Thing and its parent may
+be interpreted as an 'is a' form of relationship, meaning that the thing of which the parent relationship is shown
+is a kind of the thing to which the arrow in the Parent relationship is pointing.
+This relationship formally indicates that the thing that has the Parent, inherits all of the facts about that parent. In
+addition, this relationship is transitive, meaning that the parent relationships of the parent are passed on to the
+child term. For example, if a share is a security and a security is a transferable contract then a share is a
+transferable contract.
+The relationships of this type create a formal inheritance structure called a Taxonomy. Taxonomies in this sense
+may be single inheritance (as is often seen in technical model designs) or multiple inheritance. In the FIBO
+models these are multiple inheritance, meaning that types of thing (such as types of contract) may be classified
+in more than one way. So, for example, an interest rate swap is both a swap and an interest rate derivative.
+30 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 39 页] =====
+
+As an example of multiple inheritance, one might say that in terms of the Linnaeus Taxonomy of Species, a
+whale is a mammal, while one may also create a set of taxonomic classifications based on habitat, in terms of
+which a whale may also be a marine animal.
+On a technical note, the Parent relationship is functionally identical to the relationship known as 'Generalization'
+in the UML modeling language.
+6.4.3.3 Simple Properties
+Simple Properties are assertions about things in a class, which may be framed in terms of some simple type of
+information.
+Types of information about which Simple Properties are asserted are:
+• Text
+• Date
+• Number
+• Whole number
+• Yes/no answer
+• Selection of textual descriptors
+To a technical person these may easily be identified with what are called 'datatypes'. However, these represent
+the types of information not data as such. A special case is the selection of possible answers - this refers to a list
+of entries (see Selection Lists).
+6.4.3.4 Relationship Properties
+A Relationship Property is defined as a fact about something which is framed in terms of a relationship to some
+other thing.
+Relationship Properties are of the form subject-relationship-object where the subject is the Thing from which the
+relationships is drawn and the object is the thing to which the relationship points.
+There are additional pieces of information about these Relationship Properties, such as whether they are
+symmetric, transitive and so on. The use and interpretation of these refinements to Relationship Properties are
+beyond the scope of this explanatory sub clause.
+6.4.3.5 Logical Unions
+Logical unions indicate that any individual which is a member of any of the classes of 'Thing' of which the
+union is a union, are members of that union.
+Graphical methods for presenting a logical union for a business audience may vary, but should ideally present as
+a named class of Thing with relationships clearly identifiable as being “in union” relations, to the classes of
+thing which are members of the union. The underlying model consists of an anonymous union element and a
+named class, with an equivalence asserted between these two.
+Relationship Properties may refer to unions in the same way that they refer to other classes of Thing.
+6.4.3.6 Mutually Exclusive sets
+Given that each thing is a set of potential members defined by their properties (facts), it is possible for any one
+thing in the world to be defined as being a member of more than one set, if the properties asserted for one set are
+not related to the properties asserted for another set.
+Financial Industry Business Ontology: Foundations, v 1.2 31
+
+===== [原文第 40 页] =====
+
+Where membership of one set necessarily precludes membership of another set (that is, where a set is defined
+such as to specifically exclude members of another set), this should be shown by a relationship on the diagrams,
+labeled 'mutually exclusive'.
+Where classes of 'Thing' are not indicated as being mutually exclusive (or have parents which belong to classes
+of Thing which are mutually exclusive), then any individual in the domain of discourse (the world) may belong
+to both sets.
+This is formally known as a 'disjoint' relationship.
+6.4.3.7 Relationship Properties hierarchies
+Relationship Properties are themselves disposed in a hierarchy similar to that given for the classes of 'Thing'.
+These are indicated on more advanced diagrams by a relationship in a similar style to the Parent relationship
+line. The Relationship Property to which the arrow refers represents a more general meaning, of which the
+Relationship Property at the bottom of the relationship represents a narrower definition of the same meaning.
+This is formally known as a “sub property of’ relationship.
+In many cases Relationship Properties are reused in a narrower context without change to the meaning of the
+property. Such reuses are implemented in the model by the use of a kind of logical assertion called a
+“Restriction.” Business facing diagrams should aim to represent these in a clearly understandable way which
+indicates what property is reused and how its use is narrowed down.
+The narrowing of these meanings frequently occurs in conjunction with the narrowing of the meanings of
+classes of 'Thing' in the taxonomy. For example, types of bond are classified (a narrowing or specialization of
+the meaning of 'bond') according to, among other things, a narrowing of the relationship 'issued by' with the
+latter relationships being distinguished form one another by the nature of the kind of party which is the issuer.
+6.4.3.8 Inverse relationships
+These are need only be shown on diagrams that relationships between relationships.
+Relationship Properties in the model are all one-directional, by virtue of their being framed as 'subject-verb-
+object' triples. In the business domain, meaningful terms and definitions may exist in either direction between
+one class of thing and another (for example, a bank has a customer versus a person has an account at the bank.
+In theoretical terms, this relationship only applies between relationships which are known as 'functional'
+relationships. An explanation of this is beyond the scope of this sub clause.
+6.4.3.9 Selection Lists
+A list of possible entries for a simple type is displayed as a box on the diagrams, with a list of the possible
+entries. These are displayed as text, and generally refer to lists of possible textual values for the Simple
+Property.
+It should be noted that these do not or should not represent lists of kinds of 'Thing' - those would be represented
+as a taxonomy of actual things. This is an important difference between this and a data model, since many data
+models have similar selection lists, called 'enumerations' in the data modeling world, which may represent kinds
+of thing or classifications of the thing which has these as a property.
+6.4.3.10 Selections of Things
+This is a class or set of things of which the members are explicitly listed (in theoretical terms, an extensional
+definition of the class).
+An extensional set of things as described above (also known as an enumeration – this is not the same thing as a
+data enumeration) takes the form of a named class of Thing and a set of “Individuals,” with a “one of”
+relationship between each individual thing and the named set of which it is a member.
+32 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 41 页] =====
+
+7 Introduction
+7.1 Reading this Standard
+Technical audiences (in both conventional and semantic technology) are directed at the “Architecture” clause
+(8).
+Business audiences (financial industry participants, regulators and others) are directed at the sub clause on
+interpreting model content (6.3) and the model content itself in Clause 10.
+The business content defined in this standard is intended to be presented both in a business-facing format and in
+a complete, technical format. The latter is intended for consumption by technical and standards audiences only.
+This specification defines the content of the standard and the ways in which it is to be presented to business
+readers.
+7.2 Usage Scenarios
+Intended Audiences: Technical implementers (conventional and semantic technology); technology management
+The model defined in this specification is intended for use as a business conceptual model.
+The uses envisaged for the model are as follows:
+• Model driven development
+Of database schemas
+o
+Of message schemas
+o
+Of common messaging across a business unit or organization
+o
+• Semantic Technology development
+• Integration of systems and/or data feeds
+In addition, the model may be extended locally to extend the scope of what is modeled, prior to using such local
+extensions in any of the above usage scenarios.
+7.2.1 Model Driven Development
+Model Driven Development refers to the top town development of technical artifacts starting with a high level,
+business view of the requirements (for programs) or the data semantics (for data).
+The model defined in this specification is intended to be situated within any model driven development
+framework, as a conceptual model and potentially extended locally with additional concepts. This is the case
+whether the development is for databases, messages or a combination of the two.
+Analysis of the model and metadata provided may enable the automation or partial automation of the production
+of logical data models, or at least of a candidate starting point for the development of the logical data model
+prior to the addition of keys and other database requirements.
+The model described and presented within this specification supports multiple inheritance between classes,
+whereas most logical data models would be developed using a single inheritance taxonomy (as this is often a
+constraint on the logical or physical models development). This model will contain metadata which defines, for
+multiple inheritance taxonomies, such information can be interrogated to extract from the model a suitable
+single inheritance taxonomy appropriate to the requirements of the development.
+Financial Industry Business Ontology: Foundations, v 1.2 33
+
+===== [原文第 42 页] =====
+
+If this model is used within a UML tool, users may create formal mappings between logical data model
+constructs and the semantics corresponding to these in the FIBO model content. This simplifies the validation
+and verification of technical data model artifacts.
+7.2.2 Semantic Technology Development
+As part of this specification, model content is made available in the Web Ontology Language (OWL) format,
+which is the format used in semantic technology applications.
+However, semantic technology developers should be aware that the physical and technical constraints, which
+rightly apply to semantic technology applications, have not been imposed, since its primary purpose is to serve
+as a conceptual model at the business level.
+Similarly, it should be noted that in defining the formal meanings of terms in the business domain, most of those
+meanings are “grounded” with reference to legal constructs, accounting constructs and so on. This may or may
+not correspond to instance data in the application. Typically a semantic technology application, like any other
+application, will operate on actual data.
+There is therefore a distinct difference between the terms defined in this model to satisfy the requirements of a
+business conceptual model, and the terms required or to be found in an ontology that would be used in a
+semantic technology application.
+Semantic Technology developers will therefore need to extract from the model content, some suitable and
+decidable sub-set of that content.
+This specification does not detail exactly how to derive decidable sub-sets of the content, such as OWL-DL. It is
+left to the semantic technology developer to make the necessary transformations.
+Some of the metadata provided with this model may assist in this.
+7.2.3 Integration of systems and/or data feeds
+The simplest application of this conceptual model is to simply use the terms as a common point of reference
+when comparing terms within different logical or physical data models. This would be of value for example
+when integrating different systems.
+Many systems may not have a formally stated ontology for the data elements that they use, or the database
+schema may be considered to be the only record of the meanings of the terms therein. Typically, whenever two
+or more systems need to be integrated, there is a time consuming and almost open ended “mapping” exercise in
+which the meanings of each of the terms in each of the databases or message schemas involved in the
+integration, are guessed and perhaps written down.
+In reality, even when the intended meanings of the elements in each database and message schema are known,
+there is not an easy one-to-one mapping between one system and another. This is typically the result of good
+design: the more the designs have made use of reusable common data structures, the more efficient that design
+is, but correspondingly the less explicit is the semantics of the terms.
+In an integration project that brings together data elements from more than two systems or data feeds, the
+number of mappings that need to be carried out between one system or feed and another is a geometrical
+function of the number of such data sources and feeds. In order to have a mapping exercise which is only
+arithmetically related to the number of data sources and feeds, it is necessary to have a single “hub” of terms
+which are able to be used as a common point of reference between each of the data models.
+While this can often be achieved using a single data model, in practice the limitations on data models (such as
+single inheritance taxonomies in many cases, though not all) mean that no one model can be found against
+which all terms in all data models and feeds may be cross referenced. The model presented as part of this
+specification, being a semantic model, contains full definitions of the meaningful concepts which may be
+referred to by any of the data elements in the data sources or feeds that need to be integrated, as long as this
+model may be extended locally to cover areas of scope which are not part of the current specification.
+34 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 43 页] =====
+
+8 Architecture
+Intended Audience: Technical, including Enterprise and Information Architects, Implementers.
+This clause provides an overview of the ontology architecture and modeling strategies used to develop the
+Foundations ontology.
+• Usage and restriction of the Ontology Definition Metamodel (ODM) standard
+• Notional architecture and intended use of the Foundations ontologies
+• Application and adaptation of semantic modeling techniques and notations for business presentation.
+The technical content, including diagrams, incorporated in Clause 10 of this specification, was generated from
+the same models used to generate the RDF/XML serialized OWL, further ensuring correctness and completeness
+of the specification itself.
+8.1 Ontology Definition Metamodel (ODM) Usage and
+Adaptations
+The model content is developed and maintained using the Unified Modeling Language as a modeling tool
+framework, but with all model content built using the formal constructs of the Web Ontology Language (OWL).
+This is achieved using the OMG's Ontology Definition Metamodel (ODM) specification.
+The Ontology Definition Metamodel (ODM) specification provides a means to represent OWL constructs using
+UML tools. This is achieved using UML’s extension capability called 'profiles' for OWL and for RDF Schema.
+The ODM UML Profiles define a number of stereotypes which apply to standard UML metaclasses and may be
+used to represent OWL constructs in a consistent and meaningful way.
+8.2 Ontology Architecture and Namespaces
+The ontology architecture for FIBO is designed to facilitate reuse and ontology evolution to the degree possible.
+It is also designed to facilitate mapping to other standards, in particular, to financial industry domain standards,
+such as FpML (Financial Products Mark-up Language2). There are countless standards used for financial
+reporting, many of which are complex and lengthy, with overlap and jurisdiction-specific semantics. An
+approach to the foundational terminology that provides very high-level, abstract conceptual knowledge designed
+to facilitate mapping is an important design goal of FIBO Foundations.
+Proxy concepts for Goal, Objective, Address, and Country, for example, that are included in the Foundations
+with little embellishment, are designed to provide hooks for mapping to the OMG’s Business Motivation Model,
+ISO standards for Country code representations, US Publication 28 and other national postal addressing
+standards, and so forth. The basic building blocks for the Foundations Ontology are shown in Figure 8.1, below.
+As shown in the diagram, the Foundations ontologies are divided up into a number of modules. For example, the
+Utilities module includes: a general purpose BusinessTypes.owl ontology, a general Relations.owl ontology, and
+an AnnotationVocabulary.owl ontology, that captures FIBO-specific annotations.
+The Foundations modules will ultimately depend on (1) Basic Terminology and Ontology Metadata (in light
+gray in the figure), and (2) a number of external modules, representing concepts for Natural Language,
+Geopolitical Entities (for example ISO 3166 Country codes, regional and municipal designations), Postal
+Addressing (from standards such as US Publication 28), and concepts defining dates, times, calendars, and
+schedules. A sample set of these anticipated external resources are given in the dark gray layer in the figure.
+2 See http://www.fpml.org/.
+Financial Industry Business Ontology: Foundations, v 1.2 35
+
+===== [原文第 44 页] =====
+
+In this initial version, the Foundations standard reuses metadata definitions, as highlighted in Figure 8.1 in the
+Basic Terminology and Ontology Metadata layer, from:
+• The Dublin Core Metadata Terms Standard
+• The W3C Simple Knowledge Organization System (SKOS)
+• The OMG Architecture Board’s Specification Metadata Recommendation
+SKOS and the OMG Specification Metadata are explicitly imported, while the Dublin Core is not, due to the
+fact it is an RDF Vocabulary and only OWL ontologies may be formally imported.
+Figure 8.1 Foundations Ontology Architecture
+Table 8.1 lists the prefixes and namespaces considered external to FIBO.
+Table 8.1 - Prefix and Namespaces for referenced/external vocabularies
+Namespace Namespace
+Prefix
+rdf http://www.w3.org/1999/02/22-rdf-syntax-ns#
+rdfs http://www.w3.org/2000/01/rdf-schema#
+owl http://www.w3.org/2002/07/owl#
+xsd http://www.w3.org/2001/XMLSchema#
+dct http://purl.org/dc/terms/
+skos http://www.w3.org/2004/02/skos/core#
+sm http://www.omg.org/techprocess/ab/SpecificationMetadata/
+lcc-lr http://www.omg.org/spec/LCC/Languages/LanguageRepresentation/
+36 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 45 页] =====
+
+Namespace Namespace
+Prefix
+lcc-639-1 http://www.omg.org/spec/LCC/Languages/ISO639-1-LanguageCodes/
+lcc-cr http://www.omg.org/spec/LCC/Countries/CountryRepresentation/
+lcc-3166- http://www.omg.org/spec/LCC/Countries/ISO3166-1-CountryCodes/
+1
+The namespace approach taken for FIBO is based on OMG guidelines and is constructed as follows:
+• A standard prefix
+http://www.omg.org/spec/
+• The family name, EDMC-FIBO
+• The abbreviation for the specification: in this case FND
+• The module name
+• The ontology name
+Note that the URI/IRI strategy for the ontologies in FIBO takes a “slash” rather than “hash” approach, in order
+to accommodate server-side applications. Though not technically necessary, this specification does mandate
+namespace prefixes to be used. These are constructed as follows with the components separate by “-“:
+• The specification family name
+fibo
+• The specification abbreviation:
+fnd
+• An abbreviation for the module name
+• An abbreviation for the ontology name
+The namespaces and prefixes corresponding to FIBO Foundations ontologies are summarized in Table 8-2 for
+convenience. These are given in alphabetical order, by module, rather than with any intent to show imports
+relationships.
+Table 8.2 - Prefix and Namespaces for FIBO Foundations
+Namespace Prefix Namespace
+fibo-fnd-acc-mod http://www.omg.org/spec/EDMC-FIBO/FND/Accounting/AboutAccounting/
+fibo-fnd-acc-aeq http://www.omg.org/spec/EDMC-FIBO/FND/Accounting/AccountingEquity/
+fibo-fnd-acc-cur http://www.omg.org/spec/EDMC-FIBO/FND/Accounting/CurrencyAmount/
+fibo-fnd-acc-4217 http://www.omg.org/spec/EDMC-FIBO/FND/Accounting/ISO4217-CurrencyCodes/
+fibo-fnd-aap-mod http://www.omg.org/spec/EDMC-FIBO/FND/AgentsAndPeople/AboutAgentsAndPeople/
+fibo-fnd-aap-agt http://www.omg.org/spec/EDMC-FIBO/FND/AgentsAndPeople/Agents/
+fibo-fnd-aap-ppl http://www.omg.org/spec/EDMC-FIBO/FND/AgentsAndPeople/People/
+Financial Industry Business Ontology: Foundations, v 1.2 37
+
+===== [原文第 46 页] =====
+
+Namespace Prefix Namespace
+fibo-fnd-agr-mod http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/AboutAgreements/
+fibo-fnd-agr-agr http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Agreements/
+fibo-fnd-agr-ctr http://www.omg.org/spec/EDMC-FIBO/FND/Agreements/Contracts/
+fibo-fnd-arr-mod http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/AboutArrangements/
+fibo-fnd-arr-arr http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/Arrangements
+fibo-fnd-arr-cls http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/ClassificationSchemes/
+fibo-fnd-arr-cd http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/Codes
+fibo-fnd-arr-doc http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/Documents
+fibo-fnd-arr-id http://www.omg.org/spec/EDMC-FIBO/FND/Arrangements/IdentifiersAndIndices
+fibo-fnd-dt-mod http://www.omg.org/spec/EDMC-FIBO/FND/DatesAndTimes/AboutDatesAndTimes/
+fibo-fnd-dt-bd http://www.omg.org/spec/EDMC-FIBO/FND/DatesAndTimes/BusinessDates
+fibo-fnd-dt-fd http://www.omg.org/spec/EDMC-FIBO/FND/DatesAndTimes/FinancialDates
+fibo-fnd-dt-oc http://www.omg.org/spec/EDMC-FIBO/FND/DatesAndTimes/Occurrences
+fibo-fnd-gao-mod http://www.omg.org/spec/EDMC-
+FIBO/FND/GoalsAndObjectives/AboutGoalsAndObjectives/
+fibo-fnd-gao-gl http://www.omg.org/spec/EDMC-FIBO/FND/GoalsAndObjectives/Goals/
+fibo-fnd-gao-obj http://www.omg.org/spec/EDMC-FIBO/FND/GoalsAndObjectives/Objectives/
+fibo-fnd-law-mod http://www.omg.org/spec/EDMC-FIBO/FND/Law/AboutLaw/
+fibo-fnd-law-jur http://www.omg.org/spec/EDMC-FIBO/FND/Law/Jurisdiction/
+fibo-fnd-law-lcap http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCapacity/
+fibo-fnd-law-cor http://www.omg.org/spec/EDMC-FIBO/FND/Law/LegalCore/
+38 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 47 页] =====
+
+Namespace Prefix Namespace
+fibo-fnd-org-mod http://www.omg.org/spec/EDMC-FIBO/FND/Organizations/AboutOrganizations/
+fibo-fnd-org-fm http://www.omg.org/spec/EDMC-FIBO/FND/Organizations/FormalOrganizations/
+fibo-fnd-org-lg http://www.omg.org/spec/EDMC-FIBO/FND/Organizations/LegitimateOrganizations/
+fibo-fnd-org-org http://www.omg.org/spec/EDMC-FIBO/FND/Organizations/Organizations/
+fibo-fnd-oac-mod http://www.omg.org/spec/EDMC-
+FIBO/FND/OwnershipAndControl/AboutOwnershipAndControl/
+fibo-fnd-oac-ctl http://www.omg.org/spec/EDMC-FIBO/FND/OwnershipAndControl/Control/
+fibo-fnd-oac-oac http://www.omg.org/spec/EDMC-FIBO/FND/OwnershipAndControl/OwnershipAndControl
+fibo-fnd-oac-own http://www.omg.org/spec/EDMC-FIBO/FND/OwnershipAndControl/Ownership/
+fibo-fnd-pty-mod http://www.omg.org/spec/EDMC-FIBO/FND/Parties/AboutParties/
+fibo-fnd-pty-pty http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Parties/
+fibo-fnd-pty-rl http://www.omg.org/spec/EDMC-FIBO/FND/Parties/Roles/
+fibo-fnd-plc-mod http://www.omg.org/spec/EDMC-FIBO/FND/Places/AboutPlaces/
+fibo-fnd-plc-adr http://www.omg.org/spec/EDMC-FIBO/FND/Places/Addresses/
+fibo-fnd-plc-cty http://www.omg.org/spec/EDMC-FIBO/FND/Places/Countries/
+fibo-fnd-plc-fac http://www.omg.org/spec/EDMC-FIBO/FND/Places/Facilities
+fibo-fnd-plc-loc http://www.omg.org/spec/EDMC-FIBO/FND/Places/Locations/
+fibo-fnd-plc-vrt http://www.omg.org/spec/EDMC-FIBO/FND/Places/VirtualPlaces
+http://www.omg.org/spec/EDMC-
+fibo-fnd-pas-mod
+FIBO/FND/ProductsAndServices/AboutProductsAndServices/
+fibo-fnd-pas-psch http://www.omg.org/spec/EDMC-FIBO/FND/ProductsAndServices/PaymentsAndSchedules/
+fibo-fnd-pas-pas http://www.omg.org/spec/EDMC-FIBO/FND/ProductsAndServices/ProductsAndServices/
+fibo-fnd-qt-mod http://www.omg.org/spec/EDMC-FIBO/FND/Quantities/AboutQuantities/
+Financial Industry Business Ontology: Foundations, v 1.2 39
+
+===== [原文第 48 页] =====
+
+Namespace Prefix Namespace
+fibo-fnd-qt-qtu http://www.omg.org/spec/EDMC-FIBO/FND/Quantities/QuantitiesAndUnits/
+fibo-fnd-rel-mod http://www.omg.org/spec/EDMC-FIBO/FND/Relations/AboutRelations/
+fibo-fnd-rel-rel http://www.omg.org/spec/EDMC-FIBO/FND/Relations/Relations/
+fibo-fnd-utl-mod http://www.omg.org/spec/EDMC-FIBO/FND/Utilities/AboutUtilities/
+fibo-fnd-utl-alx http://www.omg.org/spec/EDMC-FIBO/FND/Utilities/Analytics
+fibo-fnd-utl-av http://www.omg.org/spec/EDMC-FIBO/FND/Utilities/AnnotationVocabulary/
+fibo-fnd-utl-bt http://www.omg.org/spec/EDMC-FIBO/FND/Utilities/BusinessFacingTypes/
+8.3 FIBO-Based Reporting
+8.3.1 Business-Facing Approach
+There are a number of ways of presenting the ontology to domain experts, and the intent is to standardize two of
+these.
+Diagrammatic Presentation
+The FIBO ontologies (model) may be presented to business domain experts in a number of forms, with views
+that express different levels of detail and different aspects of the model to aid in understanding. Critical
+requirements for business-facing diagrams include limiting or eliminating technical detail while retaining it in
+the underlying model, and hiding, to the degree possible:
+• stereotype names on diagrams, although English labels and icons may be used where important to
+express the meaning of a line or box;
+• technical tags, such as visibility, and optionally names, on property endpoints;
+• empty partitions in boxes representing classes and association classes; and
+• the class in an association class representation of an object, data, or annotation property.
+This does not preclude the incorporation of diagramming elements to represent fundamental concepts from set
+theory, first order logic, etc., that are needed to understand the ontology. Other requirements for diagramming
+style will be forthcoming as the specification achieves broader adoptions.
+An example, showing a simplified OWL diagram, is given in Figure 8.2.
+40 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 49 页] =====
+
+class Legal Capacity Simple
+UNION OF Law AND
+is conferred Contract AND
+by Constitution
+is conferred
+by
+Legal Construct
+is
+conferred
+on Constitution governs Law Contract
+Assignability :yes or no
+Effective Date :date
+has capacity
+Legal Capacity is Autonomous Agent
+capacity
+of
+is capable of
+Liability Capacity1 Legal Person
+accrues to
+has
+C C on a t p r a a b c i t l u it a y l i c c c s o o an n pt t ar r a a bc c ilt t iu u tya a l l Contractu E a n l t l i y ty Capable
+capability
+of
+Figure 8.2 - Example Business-Facing FIBO Diagram
+The strategy for representation for subject matter experts may include use of color to highlight certain lines, in
+addition to labeling them in English, for example, by using blue lines for object properties, green lines for data
+properties (if they are not shown using an attribute style, inside the class box), dashed red dependency for
+disjointness, and so forth.
+Tabular or Textual Presentation
+In addition to the presentation via diagrams, there is a need to provide business domain experts with a more
+spreadsheet-like view of the terms, relationships, formal definitions, and other annotations in particular, for
+review, understanding, and use.
+There are two levels of detail that shall be made available in reports. These are the 'Basic' view of Term,
+Definition and Synonym, and an extended view giving most or all of the same information that is seen in the
+diagrams. This shall include line entries for each thing and each fact (Relationship Property and Simple
+Property) as well as the set theory constructs and relationships modeled (unions, parent terms, etc.). It is not
+necessary to show relationships between relationships in these tables, such as sub property hierarchies or
+property inverses.
+The constructs shall be represented with an English language name, including spaces between words rather than
+camel case; those that are substantially different from their OWL language equivalents include: “Is A” for
+subclass relationships, “Type” for datatypes, “type of” rather than rdfType, “Simple Property” for datatype
+properties, “Relationship Property” for object properties, and “mutually exclusive” for disjointness
+relationships. These names are in US English and may be replaced in reports with definitionally equivalent
+labels in other natural languages and possibly additional terms that may be added to support parallel,
+collaborative development processes required for FIBO financial product-specific ontologies.
+Financial Industry Business Ontology: Foundations, v 1.2 41
+
+===== [原文第 50 页] =====
+
+This page intentionally left blank.
+42 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 51 页] =====
+
+9 Additional Metadata
+9.1 Introduction
+As discussed in Clause 8, the FIBO Foundations and specifications that depend on it reuse existing metadata
+standards, including:
+• The Dublin Core Metadata Terms Standard
+• The W3C Simple Knowledge Organization System (SKOS)
+• The OMG Architecture Board’s Specification Metadata Recommendation
+These metadata definitions are not inherent elements of RDF Schema or OWL, although the standard makes
+extensive use of in particular. This clause of the specification describes the metadata used
+rdfs:label
+throughout the standard and provides examples where appropriate for clarification purposes.
+9.2 Family and Specification Metadata
+The Foundations specification has a set of common metadata which is specified in this sub clause and is given in
+the specification and version ‘About’ ontologies as described in the sub-clause on the About ontologies. This
+information is included regardless of whether the About ontologies are serialized as RDF/XML OWL,
+UML/XMI with the ODM profiles for RDF and OWL applied, or as ODM XMI.
+The use of the “sm” namespace prefix in the abbreviated IRI for the metadata term refers to the Specification
+Metadata ontology, as described in Table 8.1.
+Table 9.1 - FIBO Foundations Specification Family Metadata
+Metadata Term Value
+sm:familyTitle Financial Industry Business Ontology (FIBO)
+sm:familyAbbreviation FIBO
+sm:familyURL http://www.omg.org/spec/EDMC-FIBO/
+sm:familyAbstract The content that comprises the Financial
+Industry Business Ontology (FIBO) is
+documentation, interpretable in formal logic,
+of the concepts represented by finance
+industry terms as used in official financial
+organization documents such as contracts,
+product/service specifications and governance
+and regulatory compliance documents.
+sm:technologyArea formal semantics
+sm:topicArea finance
+sm:keyword Financial Industry Business Ontology, FIBO,
+ontology, vocabulary
+Financial Industry Business Ontology: Foundations, v 1.2 43
+
+===== [原文第 52 页] =====
+
+Table 9.2 - FIBO Foundations Specification Metadata
+Metadata Term Value
+sm:specificationTitle Financial Industry Business Ontology (FIBO)
+Foundations Specification
+sm:specificationAbbrevia FIBO-FND
+tion
+sm:specificationURL http://www.omg.org/spec/EDMC-FIBO/FND/
+FIBO Foundations is a set of business concepts
+sm:specificationAbstract
+which are intended to support the financial in-
+dustry terms semantics presented in other FIBO
+specifications.
+The FIBO Foundations models define concepts
+which are not unique to the financial services
+industry. From these, financial industry terms
+in other FIBO specifications may be derived by
+extension. Terms are also included which may be
+referred to by properties of things in those
+specifications. FIBO Foundations therefore
+includes a number of basic terms about legal,
+contractual and organizational concepts, among
+others.
+http://www.omg.org/techprocess/ab/SpecificationM
+sm:dependsOn
+etadata/
+Foundational vocabulary
+sm:keyword
+Table 9.3 - FIBO Foundations Specification Version Metadata
+Metadata Term Value
+sm:thisVersion 1.2
+sm:publicationDate 2017-02-20T18:00:00
+sm:specificationVersionURL http://www.omg.org/spec/EDMC-FIBO/FND/1.2/
+sm:specificationVersionStatus Formal Specification
+This version of the FIBO FND specification
+skos:historyNote
+incorporates modifications as specified in
+the FIBO FND Revision Task Force (RTF) 1.2
+report, RFC, submitted at the Reston, VA
+Meeting in March 2017, primarily addressing
+issues that have come up during implementa-
+44 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 53 页] =====
+
+Metadata Term Value
+tion and development of domain-specific,
+downstream FIBO ontologies.
+Revisions to FIBO Foundations are managed
+per the process outlined in the Policies and
+Procedures for OMG standards, with the in-
+tent to maintain backwards compatibility in
+the ontologies to the degree possible.
+The RDF/XML serialized OWL for the
+Foundations ODM/OWL ontologies have been
+checked for syntactic errors and logical
+consistency with Protege 5
+(http://protege.stanford.edu/), HermiT 1.3.8
+(http://www.hermit-reasoner.com/) and Pellet
+2.2 (http://clarkparsia.com/pellet/).
+sm:addressForComments http://www.omg.org/issues/
+9.3 Module Metadata
+Every module will have unique metadata specific to that module, as given in Clause 10, below. Additionally,
+every ontology will include curation metadata. Explicit use of the MIT License3 for software (including OWL
+ontologies, UML models, ODM XMI) is intended to assure users of the ontologies that the ontologies are freely
+available, for use with attribution, and without warranty. This module metadata is given in the module “About”
+ontology as described in the sub-clause on the About ontologies.
+9.4 Ontology-Level Metadata
+Each Foundations ontology has a set of curation and rights metadata which is specified in this sub clause rather
+than being repeated for each ontology. This information is included regardless of whether the ontology is
+serialized as RDF/XML OWL, UML/XMI with the ODM profiles for RDF and OWL applied, or as ODM XMI.
+Table 9.4 - FIBO Foundations Specification Curation and Rights Metadata
+Metadata Term Value
+sm:copyright Copyright (c) 2013-2017 EDM Council, Inc.
+Copyright (c) 2013-2017 Object Management Group, Inc.
+dct:license http://www.omg.org/techprocess/ab/SpecificationMetadat
+a/MITLicense
+sm:responsibleTask http://fdtf.omg.org/
+Force
+3 See http://opensource.org/licenses/mit-license.php
+Financial Industry Business Ontology: Foundations, v 1.2 45
+
+===== [原文第 54 页] =====
+
+Finally, each ontology will include ontology-specific metadata, using the OMG Specification Metadata
+ontology. These details are provided with the individual ontologies in Clause 10.
+9.5 The ‘About’ Files
+Each FIBO specification is to be accompanied by a set of files containing the metadata for the FIBO Family, the
+individual FIBO specification, and the specifications for each module. This is so that metadata for each of these
+elements of a FIBO specification do not need to be repeated in each ontology. These are collectively known as
+“About files”
+The About files are:
+• About the EDMC-FIBO Family
+• About the Specification
+• About the specification version
+• About each Module
+9.5.1 EDM Council FIBO Family About File
+This is to be included with each FIBO specification. It has the filename AboutTheEDMC-FIBOFamily.rdf and
+includes the family level metadata described in sub-clause 9.2.
+9.5.2 Specification About File
+This is unique to each FIBO specification and is named according to the specification 3- or 4-letter abbreviation,
+for example (for Foundations) AboutFND.rdf.
+This file includes the specification-level metadata described in sub-clause 9.2.
+9.5.3 Specification Version About File
+This is unique to each FIBO specification and is named according to the specification 3- or 4-letter abbreviation
+and its version, for example (for Foundations) AboutFND-1.0.rdf.
+This file includes the specification version metadata described in sub-clause 9.2.
+9.5.4 Module About File
+This is unique to each FIBO module and is named according to the module full name, for example (for Founda-
+tions): AboutAgreements.rdf.
+This file includes the module-level metadata described in sub-clause 9.3.
+9.6 Ontology Entity-Level Metadata
+This sub clause describes the metadata that are applied to each named concept (Class and Property) in the
+ontologies.
+9.6.1 Definitions, Notes, and Labels
+Table 9.5 - Definitions, Labeling, and Notes
+Term Requirement Term Type Annotation Usage Notes
+Definition Definition skos:definition Main formal definition of term. Must always
+be present.
+46 Financial Industry Business Ontology: Foundations, v1.2
+
+===== [原文第 55 页] =====
+
+Change history Note skos:changeNote Notes indicating why something was
+modified.
+General note, editorial Note skos:editorialNote The bulk of the “Further Notes” narrative is
+comment expressed this way.
+Examples Note skos:example Examples
+Explanatory note Note Notes providing additional explanation about
+fibo-utl-
+the concept.
+av:explanatoryNote
+Historical note Note skos:historyNote Notes regarding the history of the concept.
+Note Note skos:note Used when no specific note annotation is
+appropriate.
+Scope note Note skos:scopeNote Clarifying information about the scope of the
+term or concept.
+Usage note Note fibo-utl- Used to suggest how a particular concept is
+av:usageNote intended to be used.
+Preferred Label Label skos:prefLabel Replaces rdfs:label if there is a preferred label
+for the concept.
+Alternate Label Label skos:altLabel Alternate label additional to prefLabel.
+Should be used instead of rdfs:label for
+alternatives.
+9.6.2 Synonymous Terms
+Synonyms are fundamental to the reporting required for business domain view and review of the ontologies,
+which, at a basic level, may only require the concept, a label, its formal definition in text form, and any
+synonyms.
+Fundamentally, an ontology, and any extensions derived from it, should contain only a single element defining a
+given concept, with synonyms captured using the annotation property. Within a
+fibo-utl-av:synonym
+given ontology, use of separate classes with the same meaning, together with the OWL construct for class
+equivalence (equivalentClass) is not considered best practice. Such an approach may be necessary to align or
+map ontologies to one another, however, where the same concepts exist in different namespaces.
+fibo-utl-
+may be used to specify abbreviations and acronyms associated with concepts as
+av:abbreviation
+appropriate.
+9.6.3 Provenance and Cross-reference Annotation
+Where possible, every effort is made in the FIBO ontologies to provide references for the origin of terms and
+their definitions, including cases where those definitions have been adapted for FIBO usage. While less
+important for Foundations, any FIBO ontology that includes terminology from a particular standard, such as
+FpML, ISO 20022, any regulatory publication, and so forth should note it as the source for a given concept or its
+definition.
+Four annotation properties are provided in the FIBO AnnotationVocabulary to facilitate provenance
+documentation for the terminology and definitions specified in the standard. These are:
+• – used where the text in the is adapted
+fibo-fnd-utl-av:adaptedFrom skos:definition
+from the definition of the term defined in the range of this property (range can be a string, URI, or
+BibliographicCitation). Note that this initial version of Foundations does not recommend a specific
+standard for citatations. There are a number of ontologies that might be considered for this purpose,
+Financial Industry Business Ontology: Foundations, v 1.2 47
+
+===== [原文第 56 页] =====
+
+and the OMG Specification Metadata provides a class called BibliographicCitation that can be used as
+the range of this annotation and can be mapped to the preferred citation definition for a given
+application, organization, or repository.
+• – used where the text in the is
+fibo-fnd-utl-av:definitionOrigin skos:definition
+a direct copy of the definition of the term defined in the range of this property (range can be a string,
+URI, or BibliographicCitation).
+• – which provides the means to document the source of a term,
+fibo-fnd-utl-av:termOrigin
+in a standard, in some other document, or by some organization. The range of this property is the
+document and / or organization from which the term was derived (range can be a string, URI, or
+BibliographicCitation).
+• – which provides the means to document the name of the
+fibo-fnd-utl-av:nameOrigin
+original term in the standard, other document or organization referenced via the annotation fibo-utl-
+av:termOrigin.
+9.6.4 Change Management Annotation
+In addition to the version information provided at the specification level for a given FIBO ontology, additional
+annotations for change management purposes may be appropriate at the concept level. These may include:
+•
+skos:changeNote
+• – identifying the person and/or organization responsible for the
+fibo-fnd-utl-av:modifiedBy
+change
+• – identifying the date and time of the change
+fibo-fnd-utl-av:modifiedOn
+48 Financial Industry Business Ontology: Foundations, v1.2

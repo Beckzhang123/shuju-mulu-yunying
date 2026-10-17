@@ -1,0 +1,1352 @@
+
+===== [原文第 1 页] =====
+
+— The European
+Legislation Identifier
+Good practices and guidelines
+Author: ELI Taskforce
+SECOND EDITION
+
+===== [原文第 2 页] =====
+
+More information on the European Union is available on the internet (http://europa.eu).
+These methodology guidelines have been drafted with the support of ISA². ISA² is a EUR 131 million
+programme of the European Commission that develops digital solutions that enable interoperable cross-
+border and cross-sector public services for the benefit of public administrations, businesses and citizens
+across the EU. ISA² supports a large range of actions and solutions. The ISA² solutions can be used free of
+charge and are open source when related to IT.
+ISA² — IT solutions for less bureaucracy
+You click, we link.
+Follow us on Twitter.
+Luxembourg: Publications Office of the European Union, 2018
+Print ISBN 978-92-78-41433-7 doi:10.2830/737565 OA-04-17-130-EN-C
+PDF ISBN 978-92-78-41429-0 doi:10.2830/44907 OA-04-17-130-EN-N
+ePUB ISBN 978-92-78-41432-0 doi:10.2830/535911 OA-04-17-130-EN-E
+© European Union, 2018
+Reproduction is authorised provided the source is acknowledged.
+Printed in Luxembourg
+Printed on elemental chlorine-free bleached paper (ecf)
+
+===== [原文第 3 页] =====
+
+— The European
+Legislation Identifier
+Good practices and guidelines
+Author: ELI Taskforce
+SECOND EDITION
+
+===== [原文第 4 页] =====
+
+
+
+===== [原文第 5 页] =====
+
+Contents
+Foreword......................................................................................................................................5
+Introduction ...............................................................................................................................6
+Purpose ...........................................................................................................................6
+Structure ..........................................................................................................................6
+Target audience ...........................................................................................................6
+Scope .................................................................................................................................7
+PART 1: An introduction
+to the European Legislation Identifier .......................................9
+Background ..............................................................................................................................10
+Origins .........................................................................................................................................11
+Objectives .................................................................................................................................11
+Governance ..............................................................................................................................14
+ELI benefits ...............................................................................................................................15
+PART 2: ELI implementation methodology .............................19
+Overview of the ELI implementation methodology ......................................20
+Organisation and policy ...................................................................................................22
+STEP 1: Identify the business case ..................................................................22
+STEP 2: Estimate resources ..................................................................................25
+STEP 3: Set up a governance structure .......................................................30
+STEP 4: Set up an ELI implementation project .......................................33
+STEP 5: Formulate statements about URI
+and metadata services provided ....................................................................36
+Pillar 1: How to put in place legislation identifiers
+based on ELI HTTP URIs ........................................................................................38
+STEP 1: Capture requirements for HTTP URIs ..........................................39
+STEP 2: Design the URI template.....................................................................42
+STEP 3: Configure web server for ELI URI resolution ...........................52
+Pillar 2: How to design an ELI metadata schema ..............................................57
+STEP 1: Capture requirements for metadata ............................................58
+STEP 2: Design and publish controlled
+vocabularies and metadata schemas ..........................................................61
+STEP 3: Annotate legal resources (automatically or manually) .....65
+Pillar 3: How to render ELI metadata machine-reusable ..............................68
+STEP 1: Add RDFa tags to web pages to facilitate parsing and
+extraction ......................................................................................................................69
+3
+
+===== [原文第 6 页] =====
+
+ELI — Good practices and guidelines
+PART 3: Beyond the ELI pillars ...................................................73
+Align metadata values with other vocabularies (Eurovoc) .........................74
+Use other metadata dissemination channels .....................................................74
+Use ELI as an opportunity to improve publishing workflows ...................75
+Make your legislation more visible for web search engines ......................76
+ANNEXES .....................................................................................77
+ANNEX I: Glossary .................................................................................................................78
+ANNEX II: ELI ontology .......................................................................................................84
+ANNEX III: Self-assessment check list ........................................................................85
+4
+
+===== [原文第 7 页] =====
+
+Foreword
+The present guide was created by the ELI Taskforce and is aimed at de-
+velopers or project managers who want to implement ELI into their legal
+publishing systems.
+The ELI Taskforce was set up in December 2012, under the auspices of
+the Council of the European Union Working Party on E-law, to study the
+future development of the ELI standard.
+The taskforce aims to help Member States wishing to adopt ELI by sharing
+knowledge and expertise.
+More information is available on the website: http://eurlex.europa.eu/eli.
+5
+
+===== [原文第 8 页] =====
+
+ELI — Good practices and guidelines
+Introduction
+Purpose
+The purpose of this document is to provide publishers of legal infor-
+mation with a step-by-step methodology on how to implement the
+European Legislation Identifier (ELI).
+The current document is an updated edition of the ELI methodology
+guide that includes lessons learned from national ELI implementations
+and feedback received during hands-on workshops organised by the
+ELI Taskforce.
+Structure
+This document consists of three parts.
+ Part 1 provides an overview of ELI together with the main benefits
+derived from the implementation of ELI.
+ Part 2 provides a set of steps and good practices that publishers of
+legal information can apply in order to implement ELI. This part also
+provides an estimate of the resources needed to implement each
+of the three pillars of ELI.
+ Part 3 provides information on how ELI implementers can further
+enhance discoverability of legal information beyond the imple-
+mentation of ELI.
+Target audience
+The target audience of this document is as follows.
+ Decision-makers. Individuals who make decisions concerning
+the implementation of ELI in their countries. This group typically
+includes countries that have not yet implemented ELI but that are
+interested in learning more about the potential associated benefits
+and the experiences of those who have already implemented ELI.
+ Technology experts. Individuals who want to learn how to imple-
+ment ELI.
+ ELI implementers. Those that who already implemented ELI in
+whole or in part and that are interested in the progress of other ELI
+implementers.
+ Legal professionals. Individuals with a legal background that
+could be interested in learning more about URI templates in order
+to know how to better search for legal information.
+6
+
+===== [原文第 9 页] =====
+
+Figure 1 — Countries that have implemented ELI
+Scope
+Originally, the guidelines in this document were based on the find-
+ings gathered in a study carried out in the first quarter of 2015 with 11
+Member States/European Free Trade Association (EFTA) countries (i.e.
+France, Germany, Ireland, Italy, Luxembourg, Malta, the Netherlands,
+Norway, Slovakia, Switzerland and the United Kingdom), along with
+the Publications Office of the European Union (OP).
+In the course of 2015, 2016 and 2017, ELI workshops were delivered to Den-
+mark, France, Ireland, Italy, Albania, Luxembourg, Malta, Finland, Austria,
+Serbia, Latvia, Spain, Portugal, Hungary and Croatia. The objective of the
+workshops was to provide technical consultancy to support the imple-
+mentation of ELI in existing publishing systems.
+Thanks to the feedback received in the context of these workshops,
+the methodology guidelines were enriched and refined.
+7
+
+===== [原文第 10 页] =====
+
+
+
+===== [原文第 11 页] =====
+
+PART 1:
+An introduction
+to the European Legislation
+Identifier
+9
+
+===== [原文第 12 页] =====
+
+ELI — Good practices and guidelines
+Background
+The conclusions of the Council of the European Union inviting the intro-
+duction of ELI explain that: ‘… a European area of freedom, security and
+justice in which judicial cooperation can take place requires not only
+knowledge of European law, but also mutual knowledge of the legal sys-
+tems of other Member States, including national legislation’ (1).
+The exchange of legal information is key in this regard, but despite the
+increased availability of documents in electronic format, the Council con-
+clusions report that the exchange of legal information originating from
+regional and national authorities at the European level is far from opti-
+mal, due to existing differences between national legal systems, includ-
+ing the technical systems used to store and display legislation through
+their websites.
+To overcome such obstacles and improve interoperability between legal
+systems, the ELI Council conclusions invite the Member States to use
+identification of legislation and metadata properties describing each legal
+resource, and render the ELI metadata machine-reusable to reference na-
+tional legislation in official journals and legal gazettes, so as to enable ef-
+fective, user-friendly and faster search and exchange of legal information.
+This is in line with the European Union’s commitment to open up leg-
+islation as part of the implementation of the G8 Open Data Charter (2),
+which aims to promote, among other things, transparency and govern-
+ment accountability. It also meets the recommendations included in the
+European interoperability framework (3) on how to improve interoperabil-
+ity within the EU and across Member State borders and sectors, and also
+the directive on better regulation (4) on access to, and interconnection of,
+electronic communications networks and associated facilities.
+By making legislation available on the web in a structured way, it will be
+easier to find, share and reuse legislation, as prescribed by the public sec-
+tor information directive (5). Allowing the smart reuse of legal data and
+creating opportunities for the development of new services, ELI contrib-
+utes to the development of the digital single market (6). Finally, ELI aims to
+promote the access and exchange of legal information within and across
+(1) OJ C 441, 22.12.2017, pp. 8-12 (http://eur-lex.europa.eu/legal-content/EN/TXT/?uri=C
+ELEX:52017XG1222(02)).
+(2) EU implementation of the G8 Open Data Charter (https://ec.europa.eu/
+digital-agenda/en/news/eu-implementation-g8-open-data-charter).
+(3) COM (2010) 744 final, Annex 2, Brussels, 16.12.2010.
+(4) Directive 2009/140/EC (http://eur-lex.europa.eu/legal-content/en/
+ALL/?uri=CELEX:32009L0140).
+(5) Directive 2003/98/EC (http://eur-lex.europa.eu/legal-content/en/
+TXT/?uri=CELEX:32003L0098) and amending Directive 2013/37/EU (http://eur-lex.
+europa.eu/legal-content/EN/TXT/?uri=celex:32013L0037).
+(6) https://ec.europa.eu/priorities/digital-single-market_en
+10
+
+===== [原文第 13 页] =====
+
+PART 1: An introduction to the European Legislation Identifier
+borders, thereby contributing to the development of the common area
+of freedom, security and justice.
+The ELI initiative has been supported since 2014 by the European Com-
+mission’s ‘Interoperability solutions for European public administrations’
+(ISA) programme. Since 1 January 2016 work on ELI has been pursued
+with the support of the ISA2 programme (1) as action 2016.08 (2).
+Origins
+First established in the context of the European Forum of Official Gaz-
+ettes (3), ELI has been further supported by the subgroup mandated by
+the Council of the European Union in the framework of the Working
+Party on E-law (4).
+ELI stems from the acknowledgment that the World Wide Web defines
+a new paradigm for legal information access, sharing and enrichment.
+In this context, consumers and publishers of legal information are faced
+with opportunities and challenges. On the one hand, there are new
+opportunities to access legal information in a more interconnected
+and interoperable way across legal information systems; on the other
+hand, there is a need to maintain the flexibility of each national legal
+system. Keeping this in mind, ELI is based on a progressive approach
+entailing the implementation of the following elements:
+ identification of legislation via HTTP URIs;
+ description of legal resources through metadata;
+ rendering the ELI metadata machine-reusable through the serialisa-
+tion of the metadata in compliance with the ELI ontology.
+These three elements are commonly referred to as the three pillars of ELI.
+Objectives
+The purpose of ELI is to facilitate the access, sharing and interconnec-
+tion of legal information published through national, European and
+global legal information systems. ELI aims primarily to facilitate the
+search, exchange and interconnection of legal information through
+national and European IT systems.
+(1) http://ec.europa.eu/isa/isa2/index_en.htm
+(2) ISA2 work programme, 2018, p. 407 (https://ec.europa.eu/isa2/sites/isa/files/docs/
+pages/isa2_wp_2018_detailed_descriptions_part_1.pdf).
+(3) https://publications.europa.eu/en/web/forum_official_gazettes
+(4) http://www.consilium.europa.eu/en/council-eu/preparatory-bodies/working-party-e-law
+11
+
+===== [原文第 14 页] =====
+
+ELI — Good practices and guidelines
+The European Legislation Identifier is used to:
+1. identify legislation with a unique identifier that is recognisable,
+readable and understandable by both humans and computers, and
+is compatible with existing technological standards;
+2. describe legislation with a set of machine-readable metadata elem-
+ents in compliance with a recommended ontology.
+According to the Council of the European Union conclusions:
+‘ELI shall guarantee cost-effective public access to reliable and up-to-
+date legislation and is subject to voluntary and gradual introduction. To
+this end:
+a) ELI creates a unique identifier for the legislation, which is readable by
+both humans and computers, and which is compatible with existing
+technological standards (“ELI pillar 1”);
+b) ELI proposes a set of metadata elements to describe legislation in
+compliance with a reference ontology (“ELI pillar 2”);
+c) ELI permits a greater and faster exchange of data: when this metadata
+is embedded in the respective webpages of the Official Journals and
+Legal Gazettes or legal information systems, information can be ex-
+changed automatically and efficiently, thanks to the benefits from the
+emerging architecture of the semantic web, which enables information
+to be directly processed by computers and humans alike (“ELI pillar 3”).
+ELI gives the Member States and the European Union a flexible, self-
+documenting, consistent and unique way to reference legislation
+across different legal systems. ELI URIs are a stable means of uniquely
+identifying any legislative act throughout the European Union, while
+taking into account the specificities of national legal systems (1).
+ELI takes into account not only the complexity and specificity of
+regional, national and European legislative systems, but also changes
+in legal resources (e.g. consolidations, repealed acts etc.). It is designed
+to work seamlessly on top of existing systems using structured data
+and can be taken forward by any national legislation publisher at
+European level and beyond at their own pace.
+Apart from Member States, candidate countries, Lugano States (2) and
+others are encouraged to use the ELI-system.’
+(1) The European Case Law Identifier (ECLI), applicable on a voluntary basis, provides
+a European system for the identification of case-law. ELI identifies legislative texts
+which have different and more complex characteristics, and the two systems are
+complementary. The Council requested the introduction of the European Case Law
+Identifier and a minimum set of uniform metadata for case law by way of conclusions
+(OJ C 127, 29.4.2011, p. 1).
+(2) Iceland, Norway and Switzerland.
+12
+
+===== [原文第 15 页] =====
+
+PART 1: An introduction to the European Legislation Identifier
+While legal information has been available online via national legal in-
+formation systems for a long time, ELI enables the putting in place of
+a genuine network of legal information, available as open data and
+reusable by all.
+To achieve these objectives ELI relies on the infrastructure of the World
+Wide Web and the technologies of the semantic web. ELI is based on
+an approach that is characterised by the progressive adoption by the
+publishers of legal information of the following elements.
+1. Pillar 1 on the identification of legislation: URI templates at the
+European, national and regional levels based on a defined set of com-
+ponents.
+2. Pillar 2 on metadata properties describing each legal resource:
+definition of a set of metadata and its expression in a formal ontology.
+3. Pillar 3 to render the ELI metadata machine-reusable: integration
+of metadata into the legislative websites. In the annex to the Council
+conclusions it is suggested that the ELI metadata elements may be
+serialised in compliance with the World Wide Web Consortium (W3C)
+recommendation ‘RDFa in XHTML: syntax and processing’.
+The ELI Council conclusions do not specify as a technical requirement
+that the order of the pillars should be followed in order to implement
+ELI. However, the most common approach is to progressively imple-
+ment ELI in line with the numbering of pillars.
+ELI is based on the well-established model of ‘Functional requirements
+for bibliographic records’ (FRBR). FRBR distinguishes between the con-
+cepts of ‘work’ (intellectual or artistic creation), ‘expression’ (intellectual
+or artistic realisation of a work) and ‘manifestation’ (materialisation of
+one of the expressions of a work). Each time a ‘work’ is realised it takes
+the form of an ‘expression’. The physical embodiment of an expression is
+a ‘manifestation’. Figure 2 below illustrates how these concepts map to
+the ELI Council conclusions (1) as published in EUR-Lex. More specifically,
+the following can be stated.
+ LegalResource is the conceptual entity that represents the intel-
+lectual content of the ELI Council conclusions, which is what the
+various language versions share. The intellectual content of the
+Council conclusions is realised by the text, which is expressed in
+various language versions.
+ LegalExpressions are the language versions that are presented
+horizontally and express the intellectual content in actual text. The
+language versions are embodied by physical files.
+(1) OJ C 325, 26.10.2012.
+13
+
+===== [原文第 16 页] =====
+
+ELI — Good practices and guidelines
+ Formats are the physical files presented vertically under each lan-
+guage.
+LegalResource
+LegalExpressions
+Formats
+Figure 2 — Screenshot from the EUR-Lex website depicting the three conceptual
+entities of the ELI model
+Governance
+At the meeting of the Working Party on E-law on 20 December 2012,
+the chair of the working party proposed that an ELI Taskforce should
+be set up to further study and define the development of a unique
+identifier for national and EU legislation.
+The ELI Taskforce was initially composed of France, Luxembourg (chair),
+the United Kingdom and the Publications Office of the European Union;
+Denmark, Finland, Ireland, Italy, Norway and Portugal joined the task-
+force subsequently. In order to help Member States, candidate coun-
+tries, EFTA countries and others to adopt ELI, the taskforce aims to share
+knowledge/expertise without imposing a strict schema on how ELI
+should be implemented and by taking into account national specifi-
+cities. For this purpose a change-and-release management process is in
+place, and users can contact the Publications Office for any information
+they would like to receive and to provide feedback and comments on
+ELI (1).
+In 2017 the Council of the European Union further expressed its sup-
+port to the ELI initiative by creating an expert group exclusively dedi-
+cated to driving forward the European Legislation Identifier.
+ELI is an action funded under the ‘Interoperability solutions for public
+administrations, businesses and citizens’ programme (ISA2). The Pub-
+lications Office ensures the compliance of the activities conducted
+(1) Contact: OP-ELI-MAILBOX@publications.europa.eu
+14
+
+===== [原文第 17 页] =====
+
+PART 1: An introduction to the European Legislation Identifier
+with the objectives of the ISA2 work programme and regularly reports
+to the Commission’s ISA2 coordination structure on the main achieve-
+ments (1).
+ELI benefits
+The implementation of ELI brings a number of benefits for public admin-
+istrations and publishers of legal information, as well as citizens at large.
+Benefit 1: access to legislation
+The large amounts of legislation, along with its diversity, can make ac-
+cess to it cumbersome. Thus, it is important that legislation be pub-
+lished in a way that allows people to use it easily and readily.
+First of all the assignment of persistent identifiers as specified by ELI
+provides for a homogeneous mechanism to identify legal informa-
+tion on the web, making it easier for users to look for legal information
+within and across legal systems.
+The predictable nature of the ELI identifiers, which are designed in
+such a way as to stay as close as possible to the way legislation is cited,
+allows users to easily compose URIs to refer to published legislation.
+What is more, the design patterns of the ELI-compliant HTTP URIs are
+conceived to assist users looking for legal information when they do
+not have all the necessary elements to identify the specific piece of
+legislation. In this case, the user will be directed towards the right in-
+formation through a partial input, based on the available information.
+ELI also facilitates access to legal information by citizens, along with
+potential reusers of legal information. It allows legislation to be refer-
+enced at different levels of granularity, thus enabling different uses of
+legal information, such as social media discussions about particular
+elements of legislation, references to legislation in research papers or
+developments of applications by businesses.
+Furthermore, a common structure for metadata to describe legislation
+across national and European legislation services, as proposed by ELI,
+makes searching across the distributed collections easier. It also creates
+opportunities for aggregation services to harvest metadata from vari-
+ous sources to build indexes across collections.
+Additionally, ELI promotes the access and reuse of legal information
+across Europe through multilingualism that is facilitated by the use of
+its ontology, multilingual controlled vocabularies and the alignment of
+controlled vocabularies with EU vocabularies.
+(1) https://ec.europa.eu/isa2/actions/facilitating-exchange-legislation-data-europe_en
+15
+
+===== [原文第 18 页] =====
+
+ELI — Good practices and guidelines
+Benefit 2: development of new services
+The ever-evolving social, economic and technological environment in
+which publication services are operating enables smart reuse of data.
+The persistence of identifiers, the common specification of structured
+metadata and the publication format proposed by ELI give businesses
+the opportunity to develop innovative and sustainable added-value
+services on the basis of the published legal information.
+Furthermore, the increased semantic interoperability in the context of
+legal information achieved through the adoption of ELI contributes to
+the development of the digital single market, which will lead to the
+modernisation of traditional industry, and bring estimated significant
+gains in terms of additional annual growth, along with a substantial
+boost for job creation in Europe.
+Benefit 3: cost savings
+Failure to link or share legislation within and between different public
+administrations results in inefficient public services and high informa-
+tion collection costs, increasing the burden on public administrations
+and citizens.
+ELI promotes the publication of legislation in a structured and machine-
+readable way to promote linking and reuse of legal data. This also leads
+to cost savings for publishers, in terms of improved effectiveness of in-
+formation flows and shorter time required to publish legislation.
+The ELI approach aims to construct common building blocks for nam-
+ing and citing legal information in a flexible way so as to respect each
+country’s unique legislative and legal tradition. This flexibility — to-
+gether with the fact that ELI can be implemented in a progressive way
+on top of existing IT solutions and databases, and that it is designed to
+work seamlessly on top of existing systems — makes it a cost-effective
+solution for publishers that want to make legal information available for
+reuse purposes.
+Benefit 4: quality and reliability of data
+The increased reuse of legislation triggers a growing demand to im-
+prove the quality of the published information. The structured pub-
+lication of legal information based on the ELI specifications enables
+review and feedback from users, which can help increase the quality
+and reliability of information.
+Furthermore, ELI allows better structuring of legal information in
+terms of internal links within a text and external links to other docu-
+ments that are mentioned within a text (for example laws, decrees or
+EU legislation).
+16
+
+===== [原文第 19 页] =====
+
+PART 1: An introduction to the European Legislation Identifier
+Quality and reliability of data is key in order to establish more effective,
+simplified and user-friendly services that are crucial for fostering the
+trust of businesses and citizens in digital services.
+Benefit 5: transparency
+There is an ever-growing demand for openness and transparency in
+modern societies. Increased transparency is an important objective
+across public administrations, as demonstrated in the context of the
+European Union, where the principles of openness and transparency
+feature in primary EU law.
+By making legislation more accessible, ELI contributes to making it
+easier for citizens and watchdog organisations to be better informed
+and to monitor the work done by governments. Transparency guar-
+antees greater legitimacy and accountability of the administration in
+a democratic system because citizens have the opportunity to better
+understand the considerations underpinning the law in order to exer-
+cise their democratic rights.
+Benefit 6: interoperability
+ELI is based on the architecture of the semantic web and linked open
+data, enabling greater and faster exchange of data through the auto-
+matic and efficient exchange of information. This is achieved through
+semantic interoperability. Semantic interoperability is a means to achieve
+greater efficiencies where there is a clear need and where there is clear
+demand from relevant users.
+The ELI approach is based on the idea that in order to generate greater
+efficiencies it is necessary to reach a minimum level of agreement on
+the way legislation is identified and described. The ELI approach thus
+allows legislation to be structured and identified in a sufficiently uniform
+way, and at the same time takes into account the specificities of each
+national legal system by providing a flexible and progressive approach
+to its implementation.
+ELI also provides a standard way to publish legislation as machine-read-
+able open data, creating opportunities to automatically discover and re-
+use published legislation and to ensure legal reference certainty.
+By allowing humans and machines to have improved access to legal in-
+formation, ELI sets the basis for a web of legal information. Making legal
+information part of the web of data allows users to easily discover legal
+information across countries and to reference legal information more
+easily, as well as to improve their understanding of legal information
+thanks to the interconnections between different sources of informa-
+tion across domains.
+17
+
+===== [原文第 20 页] =====
+
+
+
+===== [原文第 21 页] =====
+
+PART 2: ELI implementation methodology
+PART 2:
+ELI implementation
+methodology
+19
+
+===== [原文第 22 页] =====
+
+ELI — Good practices and guidelines
+Overview of the
+ELI implementation
+methodology
+This section introduces the ELI implementation methodology, provid-
+ing a step-by-step approach that publishers of legal information can
+follow to implement one or more ELI pillars. This is accompanied by a
+set of good practices that have been identified based on the experi-
+ence of stakeholders that have already implemented one or more of
+the ELI pillars. The ELI implementation methodology consists of two
+parts, as depicted in Figure 3 below.
+1. Organisation and policy: this part mainly addresses decision-
+makers and is composed of five main steps.
+2. Technical implementation: this part addresses a more technical
+audience that is involved with the actual ELI implementation. It is
+divided according to the three ELI pillars, and for each pillar a num-
+ber of steps have been outlined.
+The ELI implementation methodology is generic enough to cover a
+large number of possible use cases. To be effective, the methodology
+should be tailored and adapted to match the use case of the imple-
+menter. Despite the order of pillars and their steps forming a coherent
+flow — i.e. (1) design and implement ELI identifiers for legislation, (2)
+design and implement metadata management and (3) publish legis-
+lation enriched with metadata — not all pillars and steps have to be
+implemented at once. Some may decide to limit their implementation
+only to using ELI identifiers for all their published legislation. Others
+may implement all three pillars at once for a limited part of their pub-
+lished legislation, and then gradually for all of it.
+20
+
+===== [原文第 23 页] =====
+
+PART 2: ELI implementation methodology
+Organisation and policy
+Step 1: Step 2: Step 3: Step 4: Step 5:
+Identify Estimate Establish Set up ELI Formulate
+business resources governance implementation statements about
+case projects URI and metadata
+services
+provided
+Technical implementation
+Pillar 1 Pillar 2 Pillar 3
+Step 1: Capture Step 1: Capture Step 1: Add RDFa tags to
+requirements requirements web pages to facilitate
+for HTTP URIs for metadata parsing and extraction
+Step 2: Design Step 2: Design and publish
+the URI template controlled vocabularies and
+metadata schema
+Step 3: Configure Step 3: Annotate legal
+web server for ELI URI resources (automatically
+resolution or manually)
+Figure 3 — Overview of the ELI implementation methodology
+21
+
+===== [原文第 24 页] =====
+
+ELI — Good practices and guidelines
+Organisation and policy
+STEP 1: Identify the business case
+Publishers of legal information should develop a business case to help
+decision-makers decide whether to implement ELI and the allocation
+of resources that are necessary to implement it. The business case
+should include the following elements.
+ An executive summary that outlines the ELI project and contains
+the key considerations that will be discussed in the business case,
+including the timeline for business case implementation and com-
+pletion, along with the projected benefits and costs.
+ The scope defining the coverage of ELI implementation from both
+a chronological and a type(s) of collection perspective. With regard
+to the chronological aspect, publishers of legal information need to
+decide whether ELI will be implemented in relation to all legislation
+that has ever existed or to a subpart, such as only newly adopted
+legislation. This decision depends significantly on what legislation is
+available online or is planned to be made available online.
+With regard to the type(s) of collection, publishers of legal infor-
+mation may decide that ELI will be applied only to legislation or
+to a broader range of legal information. For example, on the one
+hand, France decided to include summaries of legislation within the
+scope of ELI because this collection is regularly consulted by users
+to get a better understanding of legislation; on the other hand, the
+Publications Office decided to limit the scope of ELI implementa-
+tion to the EU legislation published in the Official Journal L series.
+ A problem statement highlighting the issue or goal that the
+business case for the implementation of ELI aims to solve. The ‘ELI
+benefits’ presented in Part 1 of this guide can provide guidance on
+common issues and objectives that ELI aims to address. An example
+of a concrete problem statement entails the need to establish clear
+links between an EU directive and related national implementing
+measures. The issue relates to the fact that it is not always easy to
+establish which national provision transposes which EU directive,
+and even if the relationship is identified there is a need to ensure
+that such information is kept up to date. In the past, public admin-
+istrations used static tables of correspondence that were manually
+maintained. Such an exercise was not only extremely cumbersome,
+it also led to information that was not always accurate and up to
+date.
+22
+
+===== [原文第 25 页] =====
+
+PART 2: ELI implementation methodology
+ A proposed solution that describes the project and options avail-
+able to solve the business problem, explaining how the implemen-
+tation of ELI addresses and resolves the problem statement. For
+example, ELI provides a useful means to improve the links between
+EU directives and national implementing measures as it promotes
+semantic interoperability between legal information systems across
+countries.
+ An estimate of resources that indicates what is needed to imple-
+ment ELI, including the allocation of resources, a timeline for im-
+plementation and the resources needed. For guidance on how to
+define the resources necessary for ELI implementation the reader is
+invited to move to the next step, ‘Estimate resources’.
+23
+
+===== [原文第 26 页] =====
+
+ELI — Good practices and guidelines
+Good practice 1:
+Building on the knowledge, experience and
+tools of others (support by the ELI Taskforce)
+Problem statement
+When approaching ELI implementation, publishers of legal informa-
+tion may be inclined to work in isolation, without looking for exist-
+ing experience and know-how. This leads to inefficiencies as time and
+money may be spent investigating aspects that are already known
+inside other organisations that have already implemented ELI.
+Recommendation
+Publishers of legal information can learn from the experience of those
+who have already implemented ELI and can ask for help and assistance
+from the ELI Taskforce. The references of ELI coordinators and ELI Task-
+force members is made available on the EUR-Lex website (1). EUR-Lex
+also provides a list of tools that can help in the implementation of ELI (2).
+Additionally, the Publications Office’s Metadata Registry provides refer-
+ences to the ELI URI template components and ELI ontology, as well as
+to the serialisation of ELI metadata elements (3).
+Building on shared knowledge allows publishers of legal information to
+anticipate risks and avoid mistakes made by others in the past, saving
+time and resources. Learning from the findings of legal analysis already
+carried out by other publishers, and from technical implementation, helps
+DOs avoid reinventing the wheel and optimises the use of resources.
+For instance, some countries greatly benefited from the support provided
+• Learn from the
+by the ELI Taskforce, in terms of both technical support and more general
+experience of those
+background knowledge, in order to acquire a better understanding of
+who have already
+how ELI works and the benefits derived from its implementation.
+implemented any
+of the pillars of ELI
+• Share lessons learned
+BENEFITS
+while implementing ELI
+and provide feedback to
+the ELI Taskforce Quality and reliability
+Avoids common pitfalls
+DON’Ts
+Development of new services
+Optimisation of resources and better focus on aspects
+• Work in isolation
+to promote the development of added-value services
+• Reinvent the wheel
+(1) http://eur-lex.europa.eu/eli-register/implementation.html
+(2) http://eur-lex.europa.eu/
+(3) http://publications.europa.eu/mdr/eli/index.html
+24
+
+===== [原文第 27 页] =====
+
+PART 2: ELI implementation methodology
+STEP 2: Estimate resources
+When estimating the resources to implement ELI, publishers of legal
+information should take into account the fact that the effort required
+for ELI implementation varies depending on:
+ each ELI pillar; and
+ the degree of digitalisation of the existing publication process for
+legal information.
+To help publishers carry out such an analysis, this document provides
+the following overview of the resources that should be allocated de-
+pending on whether:
+1. a publisher of legal information needs to start implementation from
+the very beginning (Scenario 1); or
+2. a publisher of legal information is already well advanced (Scenario 2).
+For each scenario, it is possible to identify:
+ the resources estimate associated with each of the implementation
+steps, which are further explained in the remainder of this docu-
+ment; and
+ relevant professional profiles.
+The following two key professional profiles are considered relevant.
+• Knowledge information officer: should have a good under-
+standing of information technologies in general and the semantic
+web in particular, and expert knowledge of legal information. Ex-
+perience in working with multiple metadata standards, frameworks
+and controlled vocabularies, familiarity with XML and XML schema
+languages together with knowledge of XPath, XSLT or XQuery are
+recommended. Furthermore, experience in creating and imple-
+menting metadata schemas and taxonomies and controlled vo-
+cabularies, together with gathering user requirements, is a plus.
+• Semantic web programmer/developer: should be proficient
+in software development in general, and have basic experience
+with semantic web technologies. Skills necessary for a web pro-
+grammer/developer are experience in transforming data format
+using XSLT and adding RDFa or JSON metadata into HTML pages.
+25
+
+===== [原文第 28 页] =====
+
+ELI — Good practices and guidelines
+Figures 4, 5 and 6 below provide an overview of the estimated resources
+for the implementation of each ELI pillar. Implementation efforts are
+expressed in full-time equivalent (FTE), which is a unit to indicate the
+workload of an employed person.
+Activity
+26
+egnaR
+Person days Profile
+Scenario (1) Legislation is published online without a consistent URL or numbering scheme
+Step 1: Capture requirements for HTTP URIs – 5 nim
+–
+3 nim
+–
+2 nim
+–
+5 nim
+–
+3 nim
+–
+2 nim
+01 xam
+02
+xam
+01
+xam
+01
+xam
+02
+xam
+01
+xam
+Knowledge information officer
+Step 2: Design the URI template Knowledge information officer
+Step 3: Configure web server
+Semantic web programmer/developer for ELI URI resolution
+person
+days 0-10 11-20 21-30 31-40
+Scenario (2) Legislation is published online with a consistent (non-ELI) URL scheme
+Step 1: Capture requirements
+Knowledge information officer for HTTP URIs
+Step 2: Design the URI template Knowledge information officer
+Step 3: Configure web server
+Semantic web programmer/developer for ELI URI resolution
+Legend: p da e y rs s on 0-10 11-20 21-30 31-40
+Best-case scenario
+Average scenario
+Worst-case scenario
+Figure 4 — Resources allocation Pillar 1
+
+===== [原文第 29 页] =====
+
+PART 2: ELI implementation methodology
+Activity
+Scenario (1) No metadata is available
+Semantic web programmer/developer
+Scenario (2) Required metadata is available, but not aligned to ELI
+Step 2: Design metadata schema Knowledge information officer
+Step 4: Deploy legislation metadata Semantic web programmer/developer
+27
+egnaR
+Person days Profile
+Step 1: Capture requirements Knowledge information officer for metadata
+Step 2: Design and publish Semantic web programmer/developer metadata schema
+Step 3: Develop metadata Knowledge information officer publishing routines
+Step 4: Deploy legislation
+metadata
+– 5 nim
+– 51 nim
+– 01 nim
+– 02
+nim
+– 2 nim
+–
+3 nim
+51 xam
+03 xam
+02 xam
+04
+xam
+5 xam
+01
+xam
+person
+days 0-10 11-20 21-30 31-40
+Legend: p da e y rs s on 0-10 11-20 21-30 31-40
+Best-case scenario
+Average scenario
+Worst-case scenario
+Figure 5 — Resources allocation Pillar 2
+
+===== [原文第 30 页] =====
+
+ELI — Good practices and guidelines
+Activity
+Scenario (1) Legislation is at least held electronically, but metadata is not available on the website
+Semantic web programmer/developer
+Step 2: Provide an application
+programming interface (API) Semantic web programmer/developer
+Scenario (2) Legislation is at least held electronically; metadata is available, but not ELI aligned
+Semantic web programmer/developer
+Semantic web programmer/developer
+28
+egnaR
+Person days Profile
+Step 1: Add microdata or RDFa
+tags in web pages to facilitate
+parsing and extraction
+Step 1: Add microdata or RDFa
+tags in web pages to facilitate
+parsing and extraction
+Step 2: Provide an application
+programming interface (API)
+–
+0 nim
+–
+3 nim
+02
+xam
+01
+xam
+person days 0-10 11-20 21-30 31-40
+– 3 nim
+–
+5 nim
+51 xam
+02
+xam
+person
+days 0-10 11-20 21-30 31-40
+Legend:
+Best-case scenario
+Average scenario
+Worst-case scenario
+Figure 6 — Resources allocation Pillar 3
+
+===== [原文第 31 页] =====
+
+PART 2: ELI implementation methodology
+Good practice 2:
+Estimating implementation costs
+Problem statement
+In order to decide whether to implement ELI, it is fundamental to pro-
+vide an accurate estimate of implementation costs. The development
+of semantic web solutions such as ELI necessitates publishers of legal
+information to take into account not only the technical developments
+required to implement ELI but also other associated costs.
+Recommendation
+To secure the appropriate allocation of funds, publishers of legal infor-
+mation should take into account three main cost drivers:
+ product, including hardware and software;
+DOs
+ process, including organisational aspects;
+• Estimate effort, for
+ personnel, taking into account the need for different profiles.
+example using full-
+To ensure accurate estimates, publishers of legal information should time equivalent (FTE),
+identify constraints so as to ensure that the estimates are meaningful. which is a unit that
+indicates the workload
+The cost estimate should take into account not only the costs encoun-
+of an employed person
+tered during the development of each ELI pillar, but also the maintenance
+in a way that makes
+of the service provided. Publishers of legal information can rely on a
+workloads across
+variety of approaches to carry out their cost estimate including:
+various contexts
+1. consulting the estimate of resources provided in this document; comparable
+2. comparing costs encountered by other publishers of legal informa- • Estimate cost for
+tion when implementing ELI or similar projects; hardware and software
+3. involving technical experts to estimate the necessary effort. • Estimate cost to
+manage risks
+DON’Ts
+BENEFITS • Estimate
+implementation effort
+without consulting
+Quality and reliability
+technical experts
+Support to the effective implementation of ELI with
+appropriate allocation of resources • Underestimate
+coordination efforts
+29
+
+===== [原文第 32 页] =====
+
+ELI — Good practices and guidelines
+STEP 3: Set up a governance structure
+Once the decision to implement ELI has been taken, publishers of legal
+information should ensure that all stakeholders involved in the imple-
+mentation project have a clear understanding of the decision-making
+process. For this purpose it is recommended that a governance struc-
+ture be set up that, for example, could be composed of: a steering
+committee, providing direction for implementation and review of the
+progress of ELI implementation; a governance committee, in charge of
+managing the operational team(s); and an operational team (or several
+such teams), mainly composed of technical staff, responsible for the
+implementation and maintenance of ELI.
+When setting up the governance structure, publishers of legal infor-
+mation should take into account the ELI Council conclusions, which
+establish, in Title VI, that Member States should appoint a central or-
+ganisation as the national coordination point for ELI. More specifically,
+the annex states the following.
+‘On national implementation
+1.1. The national ELI coordinator
+1. Each country using ELI must appoint a single national ELI-
+coordinator.
+2. The national ELI-coordinator is responsible for:
+a) reporting on the ELI implementation status;
+b) sharing and reporting on the applicable URI template(s);
+c) sharing and reporting available metadata and its relation-
+ship to the ELI metadata schema (if applicable);
+d) providing the above information to the ELI TF and the Ex-
+pert Group for publishing on the ELI-Register website.’
+30
+
+===== [原文第 33 页] =====
+
+PART 2: ELI implementation methodology
+Setting up a national coordination point facilitates the adoption of
+common policies relevant in the context of the ELI implementation,
+such as policies on persistent identifiers and metadata. Establishing a
+common policy, while not obligatory, can help in ensuring that rele-
+vant technical and organisational aspects are identified and tackled in
+a coordinated manner before any project is started. The references of
+all national ELI coordinators are available on the ELI website (EUR-Lex).
+Once the organisational structure is established, publishers of legal infor-
+mation can then define change-and-release management procedures
+and quality control procedures. The ELI Taskforce can provide guidance
+in this regard, if their assistance is requested.
+31
+
+===== [原文第 34 页] =====
+
+ELI — Good practices and guidelines
+Good practice 3:
+Setting up a central organisation as
+a national coordination point for ELI
+implementation
+Problem statement
+ELI implementation requires carrying out a number of tasks which, de-
+pending on the existing administrative structure, might be assigned
+to different entities. Such a decentralised organisation, however, might
+lead to a number of drawbacks, most notably:
+ inconsistencies in formulating coherent URI and metadata policies;
+ increased costs for ELI implementation and maintenance.
+Recommendation
+In line with Title VI and the annex to the ELI Council conclusions, pub-
+lishers of legal information should appoint a national ELI coordinator
+responsible for:
+‘ a) reporting on the ELI implementation status;
+b) sharing and reporting on the applicable URI template(s);
+c) sharing and reporting available metadata and its relationship
+DOs
+to the ELI metadata schema (if applicable);
+• Follow the ELI Council d) providing the above information to the ELI TF and the Expert
+conclusions and appoint Group for publishing on the ELI-Register website.’
+a national coordinator
+The national coordination points for ELI implementation are available
+for ELI implementation
+on the ELI website.
+DON’Ts
+• Allow a decentralised
+ELI implementation
+at national level
+BENEFITS
+Interoperability
+Coherent URI and metadata policies implemented at
+national level
+Quality and reliability
+Increased opportunities to align ELI implementation
+efforts at national level
+32
+
+===== [原文第 35 页] =====
+
+PART 2: ELI implementation methodology
+STEP 4: Set up an ELI implementation project
+ELI can be implemented progressively. This means that publishers do not
+have to go through the full implementation of the three pillars at once.
+Instead, it is possible to take a step-by-step approach. For example, Den-
+mark, France, Italy, Luxembourg, Finland and the Publications Office im-
+plemented the three ELI pillars all at once, but reduced the scope of the
+implementation to certain content types (i.e. statutory instruments, basic
+acts excluding consolidated texts, or Official Journal issues). Following
+such an implementation approach, the next steps should iteratively in-
+crease the scope of work to include the remaining content types. Another
+example of structuring an ELI implementation project comes from the
+United Kingdom, which, at the time of drafting this methodology, had im-
+plemented the first of the three pillars. The United Kingdom provides ELI-
+compliant URI patterns. There is work in progress to convert and publish
+current metadata to ELI equivalents. Similarly, Ireland first implemented
+Pillar 1, and waited for the implementation of its new legal portal before
+implementing Pillars 2 and 3.
+ELI implementation can be split into multiple phases to increase control
+over the implementation. Each phase could start out small in scope by
+including only a certain type of content (e.g. statutory instruments), and
+could iteratively scale up by including the remaining types of content (e.g.
+consolidated texts, Official Journal issues) as the implementation advances
+and the expected results become tangible.
+Some countries that already have well-structured legislation may imple-
+ment all of the pillars of ELI in the first phase, as a prototype with little or
+no impact on the publication processes. In the next phase the result of the
+prototype could be integrated within the publication processes. Other
+countries with very little metadata could include Pillars 1 and 2 in the first
+phase to define a minimum set of metadata, design ELI URI patterns and
+enrich legislation with metadata. In the next phase the implementation
+would continue with Pillar 3, to annotate and publish legal information.
+The fact that publishers of legal information decide at a certain point to
+limit ELI implementation to one or two pillars does not exclude the pos-
+sibility of implementing the third one later on. Keeping this flexibility in
+mind, the key steps that publishers of legal information need to take into
+account when setting up the ELI implementation project are as follows.
+1. Define priorities based on user requirements (cf. ‘Organisation and
+policy’, Step 1) and policy agendas. Since ELI can be implemented
+following a step-by-step approach, publishers of legal information
+can prioritise deliverables between ‘must have’ and ‘nice to have’.
+2. Set up a team including a project manager, a user representative,
+experts in information management and the semantic web and add-
+itional stakeholders who are impacted by the implementation of ELI.
+33
+
+===== [原文第 36 页] =====
+
+ELI — Good practices and guidelines
+3. Choose an implementation approach that emphasises the use
+of iterative developments whereby regular releases are envisaged
+(for example every 3 months) that allow ELI implementation to be
+built and refined based on user feedback and use cases.
+4. Build the project timeline taking into account the time required
+to design, build and deploy the ELI pillars. By following the iterative
+implementation approach the timeline will consist of short iterations
+of the design, construction and deployment phases for each pillar.
+5. Implement the ELI pillars in line with the developed timeline and
+following the implementation steps provided in this document (cf.
+Pillar 1, ‘How to put in place legislation identifiers based on ELI HTTP
+URIs’, Pillar 2 ‘How to design an ELI metadata schema’ and Pillar 3
+‘How to render ELI metadata machine-reusable’).
+6. Encourage use and raise awareness by providing relevant docu-
+mentation and presenting the service via workshops, webinars and
+conferences.
+Setting up the ELI implementation project will help to:
+ identify high-level implementation options: typically this would en-
+tail an analysis of implementing Pillar 1 only, the first two pillars or
+all three pillars;
+ understand whether to go ahead with the implementation and
+with which pillars;
+ define the efforts required for ELI implementation and for the dead-
+lines to be met;
+ target the main functionalities to be implemented while adopting
+ELI.
+34
+
+===== [原文第 37 页] =====
+
+PART 2: ELI implementation methodology
+Good practice 4:
+Structuring your implementation project
+Problem statement
+Each ELI pillar can be implemented progressively. Therefore, publishers
+of legal information have flexibility in deciding how to go about the
+implementation of ELI. However, the great flexibility offered by ELI may
+be challenged by the absence of a well-structured project, as it can be
+difficult to identify the right scope and activities.
+Recommendation
+In order to ensure the successful implementation of ELI, publishers of
+legal information need to have a structured methodology for all the
+execution phases of the project. The methodology described in this
+document can be used to structure the work plan. Overall, key steps to
+be taken into account include:
+ gathering requirements;
+ analysing existing publication processes;
+ designing the solution;
+ testing against real data;
+ implementation.
+Publishers of legal information can decide upon the scope of implementa-
+tion based on content types (i.e. statutory instruments, basic acts exclud-
+DOs
+ing consolidated texts, or Official Journal issues). For each content type,
+the implementation of the three ELI pillars can be broken down as follows.
+• Build a proof of concept
+ Pillar 1 (HTTP URIs): 1. capture requirements for ELI HTTP URIs; 2. de- to demonstrate ELI
+sign the URI template; 3. configure the web server for ELI URI resolution. implementation
+feasibility
+ Pillar 2 (metadata): 1. capture requirements for metadata; 2. design
+• Break down the large-
+and publish the metadata schema; 3. develop metadata extraction rou-
+scale implementation
+tines; 4. deploy legislation metadata.
+into phases
+ Pillar 3 (rendering ELI metadata machine-reusable): 1. add RDfa
+• Take into account risks
+markup to web pages to facilitate parsing and extraction.
+BENEFITS DON’Ts
+Quality and reliability • Initiate project before
+carrying out assessment
+Project management in a control environment
+and planning
+helps to deliver within agreed scope, budget,
+time and quality • Postpone scope
+definition
+35
+
+===== [原文第 38 页] =====
+
+ELI — Good practices and guidelines
+STEP 5: Formulate statements about URI and
+metadata services provided
+Once publishers of legal information decide to implement one or
+more ELI pillars it is advisable to formulate a statement indicating the
+key aspects offered by the service provided. Important elements that
+the statement should contain are as follows.
+ Governance: the national coordination point for ELI should be
+described as being the authoritative source of information for the
+implementation of ELI.
+ ELI URI template(s): the statement should provide information
+about the URI template(s) for each type of published document (i.e.
+statutory instrument, consolidated texts or Official Journal issues).
+The statement could be published on the ELI website.
+ Metadata: the statement should also refer to the metadata for each
+type of published document if the ELI implementation also includes
+the second pillar. Such information should also provide information
+on existing relationships supported by the ELI metadata, along with
+mappings with other standards (cf. Pillar 2, Steps 2, 3 and 4). Further-
+more, information about the quality of metadata could be included,
+as this is also important in terms of liability for the publishers of legal
+information.
+In general, publishers of legal information are encouraged to say what
+level of commitment they want to set up, without having to necessarily
+quantify it.
+Finally, the statement should also address technical and non-technical
+profiles and should be published on the ELI website to raise awareness
+and promote the reuse of legal information.
+Examples of statements about ELI URI can be found by following the
+links below.
+PARTICIPANT REFERENCE TO DOCUMENTATION
+France http://www.eli.fr/en/constructionURI.html
+Ireland http://www.irishstatutebook.ie/pdf/ELI_URI_schema.pdf
+Publications Office http://publications.europa.eu/mdr/eli/documentation/uri_templates.html
+United Kingdom http://www.legislation.gov.uk/developer/uris
+Denmark https://www.retsinformation.dk/eli/
+36
+
+===== [原文第 39 页] =====
+
+PART 2: ELI implementation methodology
+Good practice 5:
+Writing a policy document providing
+guarantees for long-term persistence
+Problem statement
+The absence of sufficient guarantees for the persistence of URIs and
+metadata when implementing ELI can have a negative impact on the
+level of trust among potential consumers of legislation. Reduced trust
+may, in turn, result in limited use of the legal information published,
+therefore limiting the potential for the creation of added-value services.
+Recommendation
+DOs
+By drafting a policy document that provides sufficient guarantees
+with regard to the persistence and quality of the information provided,
+• Take into account the
+publishers increase confidence in relying on HTTP URIs and metadata
+persistence requirement
+to access and reuse legal information. Such a policy document should
+when designing ELI URIs
+address the following.
+• Write and publish a
+1. Needs: for example, the need for stable URIs or the need to avoid
+policy document for
+duplication of identifiers for the same resource.
+persistent ELI URIs
+2. Governance structure: there should be a short description of how and metadata on a
+the management of URIs and metadata is performed and who is re- dedicated ELI website
+sponsible for the proper maintenance of the publication service. • Describe how
+persistence will be
+3. Technical aspects: the policy document should make reference to
+ensured if the national
+the technical aspects of the URI policy and metadata policy. The policy
+coordination point
+document should be published on the ELI website and promoted by
+changes
+the publishers of legal information.
+• Consult policy
+documents of those
+who have already
+BENEFITS
+implemented ELI
+Access to legislation
+Clear understanding of access and reuse requirements DON’Ts
+Interoperability
+• Ignore the needs of
+Promotion of greater interoperability thanks to clear consumers of legislation
+documentation to have guarantees of
+persistence
+Quality and reliability
+• Take for granted the
+Increased level of commitment to provide a quality
+trust of consumers of
+data service
+legislation in service
+levels
+37
+
+===== [原文第 40 页] =====
+
+Pillar 1:
+How to put in place
+legislation identifiers
+based on ELI HTTP URIs
+38
+
+===== [原文第 41 页] =====
+
+PART 2: ELI implementation methodology
+STEP 1: Capture requirements for HTTP URIs
+The first step that publishers of legal information should take when
+approaching the implementation of the first ELI pillar (i.e. HTTP URIs)
+is to get a detailed understanding of user needs and, if necessary, up-
+date the business case (cf. ‘Organisation and policy’, Step 1). Many tech-
+niques are available for gathering user requirements. In order to gain
+a complete overview of the requirements that are relevant for the im-
+plementation of ELI HTTP URIs, publishers of legal information might
+consider the following approaches.
+ Interviews: publishers of legal information should gather detailed
+information on what type of tasks users carry out with legal infor-
+mation, and understand how they cite legal information and what
+type of information they expect to find online. Interviews are very
+useful in this regard because they allow an in-depth analysis to be
+carried out and new requirements uncovered.
+ Questionnaires: questionnaires are useful when publishers of legal
+information need to gather a large number of requirements from a
+wide audience, including users in remote locations that cannot be
+interviewed individually. It is advisable to complement the results
+gathered via questionnaires with more in-depth approaches.
+ Prototyping: this technique allows requirements to be gathered
+that will help publishers of legal information to build the initial ver-
+sion of the HTTP URI. The development of a prototype on HTTP
+URIs will help users provide feedback that will be used to refine the
+HTTP URI implementation. This process should continue until the
+HTTP URI template meets the critical mass of user needs.
+ Use cases: use cases are useful to describe how and for what purpose
+HTTP URIs for each type of content are used. Examples of use cases
+for HTTP URIs might include: consultation of legislation as it stood at
+a specific point in time; access to the consolidated version of specific
+piece of legislation; references to legal information in social media.
+On top of gathering user requirements, publishers of legal information
+should take into account needs that are more related to the charac-
+teristics of legal information and to the environment where the HTTP
+URIs will be developed, such as the following.
+ Whether there is a single authority that attributes the identifiers
+or whether the attribution of identifiers is done in a decentralised
+manner. For example, in a federal system like Germany, since there
+are 16 Bundesländer that promulgate legislation, the attribution of
+identifiers is decentralised.
+ The fact that legal information might not all have an identifier to
+be used to uniquely identify legal information, which means that
+39
+
+===== [原文第 42 页] =====
+
+ELI — Good practices and guidelines
+alternative options should be considered. This is the case for Lux-
+embourg where, for example the following regulation:
+Règlement grand-ducal du 2 février 2015 portant organisation de la
+Conférence nationale des élèves
+is identified uniquely with an ELI-compliant HTTP URI by adding a
+sequential number (cf. ‘n7’), as shown below
+http://eli.legilux.public.lu/eli/etat/leg/rgd/2015/02/02/n7 (1).
+Another example can be seen in Norway. Before Lovdata (2) existed
+not all regulations had numbers. As a result, when Lovdata came
+into existence it introduced numbers to legislation in a systematic
+way. Where numbers did not exist (i.e. for regulations and statutes
+published before 1982) Lovdata retroactively assigned them, and
+from 1982 all regulations got an official number published in the
+Legal Gazette.
+ The fact that legislation may be published in different websites,
+with different domain names. For example, in Italy, basic acts are
+published on the Gazzetta Ufficiale website, while consolidations
+can be browsed on the Normattiva website. Domain-agnostic URIs
+(e.g. http: // data. country. eu/eli/, etc.) may help in this situation.
+ The need to identify whether legislation is published as an indi-
+vidual resource, or in the context of an official journal, or both. For
+example, Italy provides ELI for both of the following.
+• Official journal:
+http://www.gazzettaufficiale.it/eli/gu/2015/1/13/9/sg/html.
+• Individual resource:
+http://www.gazzettaufficiale.it/eli/Decreto/2013/65/art4.
+For information on the different URI template components, please
+see the Italy page of the ELI website: http://eur-lex.europa.eu/eli-
+register/italy.html.
+ Take into account when consolidation takes place (when applicable).
+For example, France consolidates legislation immediately after the
+amending act has been adopted and has put in place a specific
+database for it, which is called ‘LEGI’. Ireland instead consolidates
+legislation on a case-by-case basis, and mostly for large acts.
+(1) The elements of the ELI templates are explained here:
+etat = jurisdiction/agent, country-wide
+leg = type, legislation
+rgd = subtype, règlement grand ducal
+2.2.2015 = date of signature
+n7 = sequence number, distinguishing legislation signed on the same day
+(2) Lovdata is a foundation which publishes judicial information on Norway
+(https://lovdata.no/info/information_in_english).
+40

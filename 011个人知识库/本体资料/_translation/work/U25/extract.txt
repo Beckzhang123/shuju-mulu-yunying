@@ -1,0 +1,530 @@
+
+===== [原文第 1 页] =====
+
+The Industrial Ontologies Foundry (IOF) Core
+Ontology
+MilosDrobnjakovic1,∗, Boonserm(Serm)Kulvatunyou1, FarhadAmeri2, ChrisWill3,
+BarrySmith4 and AlbertJones1
+1NationalInstituteofStandardsandTechnology,100BureauDrive,Gaithersburg,MD20899,USA
+2TexasStateUniversity,601UniversityDr,SanMarcos,TX78666,USA
+3DassaultSystèmes,7135SDecaturBlvd,LasVegas,Nevada89118,USA
+4UniversityatBuffalo,Buffalo,NY14260,USA
+Abstract
+The Industrial Ontologies Foundry (IOF) was formed to create a suite of interoperable ontologies.
+Ontologiesthatwouldserveasafoundationfordataandinformationinteroperabilityinallareasof
+manufacturing.Toensurethateachontologyisdevelopedinastructuredandmutuallycoherentmanner,
+theIOFhascommittedtothetieredarchitectureofontologybuildingbasedontheBasicFormalOntology
+(BFO)astoplevel. Oneofthecriticalelementsofasuccessfultieredarchitecturebuildisthedomain
+mid-levelontologies.However,thusfartherehasbeennomid-levelmanufacturingontologythatisbased
+onBFO.TheIOFhasrecentlyreleasedtheIOFCoreversion1betatofillthisgap.Thispaperdocuments
+thedevelopmentprocessandgivesanoverviewofthecurrentcontentoftheIOFCore.Finally,thepaper
+describeshowtheIOFCorecanbeusedasthebasisforamoredomain-specificSupplyChainOntology.
+Keywords
+Ontology,Semanticinteroperability,IndustrialOntologiesFoundry,Manufacturing,Industry4.0
+1. Introduction
+Withtheever-growingimportanceofusingdigitaldataasinputstomanufacturing-based,
+enterprise-intelligence,softwaretools,thereisaneedtorepresentthatdatainaconsistentand
+interoperable manner – regardless of the manufacturing domains [1, 2]. To meet this need,
+“interface”standardshavehistoricallybeenthecrucialenablers. Recently,however,ontologies
+havebeenrecognizedasamoremodernandtechnicallysoundwaytomeetthatsameneed.
+Ontologiescanbethoughtofasthenextgenerationof“smartmanufacturing”standards[3].
+While manufacturing-related ontologies do exist, they have been developed independently
+fromeachotherandare,thus,basedonviewpointsandprinciplesthatmightnotbemutually
+coherentandconsistent. Consequently,theseontologiesaredifficultandcostlytousetoconnect
+dataacrosseachmanufacturingdomain. TheIndustrialOntologiesFoundry(IOF)initiativewas
+formedtoovercomesuchbarriers[3,4].
+FOMI2022:12thInternationalWorkshoponFormalOntologiesmeetIndustry,September12-15,2022,Tarbes,France
+∗Correspondingauthor.
+Envelope-Openmilos.drobnjakovic@nist.gov(M.Drobnjakovic);boonserm.kulvatunyou@nist.gov(B.(.Kulvatunyou);
+ameri@txstate.edu(F.Ameri);chris.will@outlook.com(C.Will);phismith@buffalo.edu(B.Smith);
+albert.jones@nist.gov(A.Jones)
+©2022Copyrightforthispaperbyitsauthors.UsepermittedunderCreativeCommonsLicenseAttribution4.0International(CCBY4.0).
+CWPr Eoo UrckR esehdoinpgshISttSpN:// c1e6u1r3-w-0s0.o7r3g CEURWorkshopProceedings(CEUR-WS.org)
+
+===== [原文第 2 页] =====
+
+TheIOFinitiativecomprisesaninternationalcommunityofacademia,industry,andresearch
+institutes. Itwasformedtocreateasetofmutuallyconsistent,open-sourceontologies. On-
+tologiesthatwouldprovideabasisfordataandknowledgerepresentationacrossallaspects
+of manufacturing. To be that basis, the IOF ontological suite must provide a modular and
+simplegroundingpointuponwhichdomain-dependentorapplication-specificontologiescan
+bedeveloped[4]. ThecurrentworkoftheIOFhasbeeninspiredbythesuccessfulandbeneficial
+efforts of the Open Biomedical Ontology (OBO) Foundry. OBO has already provided many
+benefitsinthebiologicaldomain[5].
+TheIOFusesthetieredarchitectureapproach[2]forbuildingitsontologicalsuite. Itinvolves,
+first,committingtoadomain-independent(top-level)ontology,whichwillserveasahubor
+topmosttier. Next,oneormoremid-leveltierontologiesaredevelopedbyutilizingthetop-tier
+ontologydefinitionsasastartingpoint. Theresulting,mid-levelontologiesarestillquitegeneral
+buttheymodelineachcaseparticulargeneraldomainsofinterest(here,themanufacturing
+domain). Fromthemid-levelontologies,domain-specificontologiesthataremorespecialized
+(e.g.,asupplychainontology)canbedeveloped. Finally,fromthedomainontologies,application
+ontologiesthatmodelanarrowdomainofagivenontologicalapplication,forexamplerelating
+tosupplychainproducts,canbederived[4].
+Thedescribedapproachensuresthattheontologiesaredevelopedinastructured,mutually
+coherent manner. While the top-level and domain-specific ontologies currently exist, there
+isalackofmid-levelmanufacturingontologiesthatarebroadenoughtobeabasisacrossall
+manufacturingdomains[3]. Thatis,thecurrentlyavailablemid-levelmanufacturingontologies
+-suchastheManufacturingSemanticsOntology(MASON)[6]ortheManufacturingReference
+ontology(MRO)[7]-coveronlyasubsetoftheentiremanufacturingdomain[8](e.g.,product
+manufacturinganddesign)andtheyhavelimitedmutualinteroperability[2]. Therefore,the
+IOF has developed its own mid-level manufacturing ontology: the IOF Core ontology. The
+resultsofourefforttocreatetheIOFCoreontology,towhichmoredomain-specificontologies
+withintheIOFecosystemwillbealigned,arepresentedinwhatfollows.
+Intherestofthepaper,therecentlyreleasedIOFCoreversion1betaisdiscussed. First,we
+discussourdevelopmentprocessandprovidearationalebehindourtermselections. Next,an
+overviewoftheclassesandtheirrespectivedefinitionswillbeprovided. Finally,todemonstrate
+theapplicabilityofthecoreasabasisforadomainontology,ausecaseoftheIOFCoreasa
+basisfortheSupplyChainReferenceOntology(SCRO)willbeoutlined.
+2. IOF Core Development Methodology
+TheIOFCorestartedasaproof-of-conceptproject5yearsagoandhasbeenbuiltusingthe
+top-downapproach[9],whichinvolvedselectinghigh-leveltermsfromroughly30submissions
+fromthemanufacturingdomainexperts. Termsinthe30submissionsweremappedaccording
+totheprovidednaturallanguagedefinitionsandabout20mostcitedtermswereselectedfor
+formalization. Theselectedtermswerethenfurtherrefined,typicallywiththeaidofdomain
+expertsandinacollaborativewaythatensuresthatthetermsthatformthebasisofaspecific
+domainarepresentandmodeledinadomain-consistentmanner. Thedetailsofthemapping
+procedureandfurtherrationalefortermselectionaregivenin[3].
+
+===== [原文第 3 页] =====
+
+Afterthe20-termsetwasformalized,newtermswereaddedtotheIOFCore. Thoseadded
+termswererequiredfortworeasons. First,sothatwecouldprovideaxiomsforeachtermin
+the20-termset. Second,sothattheotherIOFworkinggroupscanusetheIOFCoreasabasis
+formorespecializeddomainontologies.
+To adhere to the tiered approach, the IOF Core was developed from, and aligned with, a
+domain-independent(sometimescalledadomainneutral)ontology. Therearetwoadvantages
+of aligning with such a domain-neutral ontology. First, it provides and enables a domain-
+independentstartingpoint. Second,itenforcesafurtherstructureonthemid-levelontology. A
+structurewhereeachtermpromotesahigh-levelconsistencyevenbeforerelationsoutsideof
+thedomainofinterestcanbeestablished.
+Forthispurpose,theIOFCoreisalignedwithadomain-neutralontologycalledtheBasic
+FormalOntology(BFO)[10]. Thereareseveralreasonsforthisalignment. BFOhasalready
+demonstrateditsvalueformakingdisparateontologiesordatamodelswithinthebiologicaland
+otherdomainsinaninteroperablemanner[11]. BFOhasalargeuserbase. And,BFOcanbe
+consideredatop-levelontologychoicefor1)mid-levelontologiessuchastheCommonCore[12]
+aswellas2)moredomain-specificontologiessuchasthePhysics-BasedSimulationOntology[13]
+and many more [14]. BFO is already a top-level ontology of choice for multiple domain
+and application manufacturing ontologies, such as ROMAIN [15] (a reference ontology for
+industrialmaintenance)andtheProductLifecycle(PLC)OntologyforAdditiveManufacturing
+[16]. Moreover,BFOisrelativelycompact,havingonly35classes,whichmakesitsutilization
+comparativelymorestraightforwardthansomelarger,top-levelontologies[17]. Finally,BFOis
+welldocumentedandmaintainedinamannerthatensureslong-termsupportandstability[10]
+thathasbeenaccreditedasatop-levelontologyinISO/IEC21838-2.
+3. IOF Core Version 1 Beta Overview and Hierarchy
+Priortoitsrelease,theIOFCoreversionbetawentthroughtwointernalreviewcycles. There,
+theIOFmembersreviewedthecoreandaddedsuggestionsforclassandpropertyimprovements
+orpointedoutanyinconsistenciesbyusingJira. Intotal,around60distinctcommentswere
+createdandsubsequentlyaddressedbytheIOFCoredevelopmentteam. Afterward,theIOF
+CorewasassessedandvotedonbytheIOFworkinggroup(WG)chairsforrelease. Therelease
+criteriaconsideredbytheWGchairsincluded1)termapplicabilityinoneormoremanufacturing
+domains 2) annotation completeness and conformance with the established IOF annotation
+guidelines3)comprehensibilityoftermsbythesubject-matterexperts(SMEs)4)axiomaticand
+naturallanguagecoherencywiththecommondomainunderstandingofterms5)absenceof
+redundancywithintheterm-set. Asanadditionaltest,theIOFCorewasalsoclassifiedwith
+Hermitreasoner[18]andshowednologicalinconsistencies.
+The released version beta of the IOF Core ontology is publicly available at https://github.
+com/iofoundry/Core.Itconsistsof57OWLclassesand38OWLproperties. Therearetwotypes
+ofclasses: primitiveanddefined. Primitiveclassesareeither1)sobasictoourunderstanding
+thatitisimpossibletodefinethemwithoutcircularity,2)wecurrentlycannotidentifyauseful
+setofnecessaryandsufficientconditions,3)thereareinsufficienttermsinourcurrentscopeto
+formulatesuchconditions,or4)thereisstillinsufficientagreementamongdomainexpertsasto
+
+===== [原文第 4 页] =====
+
+whatsuchconditionsshouldbe. Primitiveclasses,inmostcases,areprovidedwithnecessary
+conditions,alongwithexamplestohelpusersunderstandtheintendedmeaning.
+Ontheotherhand,definedclassesprovideatruedefinitionoftheterm. ’True’meansthatwe
+canformulatebothasetofnecessaryconditionsandasetofsufficientconditions. OftheIOF
+Core’scurrent57classes,37areprimitivewhile20aredefined. Itshouldbenotedthatthenumber
+ofprimitiveclassescanbereducedbyintroducingnewpropertiesasprimitives. Nevertheless,
+the IOF Core development team seeks, as far as possible, to reuse existing properties. An
+overviewoftheIOFCoreclasshierarchyanditsalignmentwithBFOareshowninFigure1.
+[a]
+[b]
+Figure1: FragmentoftheBFOclasshierarchyalignedwithIOFCoreclasses. [a]depictsalignment
+withtheoccurrentandgenericallydependentcontinuantbranchesofBFO.[b]depictsalignmentwith
+theindependentcontinuantandspecificallydependentcontinuantbranchesofBFO.
+
+===== [原文第 5 页] =====
+
+TheIOFCore,justliketheBFO,dividesallentitiesintothetwodisjointcategories: continuant
+andoccurrent [19]. Continuants aredefinedas”entitiesthatcontinuetopersistthroughtime
+whilemaintainingtheiridentity”. Theycanbefurthersplitintoindependentanddependent
+continuants. Independentcontinuants donotdependonotherentities(whichwouldbetheir
+bearers)fortheirexistence(e.g.,person,machine,product). Dependentcontinuants cannotexist
+withoutanindependentcontinuant bearer. Examplesofdependentcontinuantsarethequalities
+of a product or the role of a person within some organization. Dependent continuants can
+befurthersplitintogenericallydependentcontinuants andspecificallydependentcontinuants.
+Genericallydependentcontinuants canmigratebetweenmultiplebearersduringitsexistence;
+specificallydependentcontinuants cannot. Examplesofgenericallydependentcontinuants (GDC)
+areinformationcontententitiessuchasanemailoranimageoraspecification.
+Occurents,ontheotherhand,are”entitiesthatoccur,happenorunfoldintime”. Occurrents
+thuscanbeentitiesthat1)areapartoftime,suchasatimeinstantortimeperiod,or2)existin
+timebyoccurringorhappeningsuchasamanufacturingprocess,or3)representaboundaryof
+anoccurrenceorhappeningsuchasthebeginningofaprocess.
+IOFCorealsocommitstomaintainingwhatiscalledamono-hierarchyofclasses. Inother
+words,eachclassisexplicitlyassertedtobeasubclassofmaximallyone,immediate,parentclass.
+Eachcasemay,however,bedeterminedbyinferencetobeasubclassofotherclassesbasedon
+theirnecessaryandsufficientconditions. IOFCorethusmakesadistinctionbetweenasserted
+andinferredrelationsbetweenitsclasses,wheretheformerconstitutesamono-hirearchy.
+The terms provided by BFO represent a domain-neutral foundation for modeling many
+differentdomains. Consequently,toappropriatelymodeladomainofinterest,theframework
+providedbyBFOneedstobeexpandedwithasetofmutuallyconsistentanddomain-specific
+terms. The following section provides an explanation of how the IOF Core extends BFO to
+represent any industrial domain at a high level. The remainder of the text will be focused
+primarilyonclassesthataredirectsubclassesofBFOclasses.
+3.1. InformationContentEntities
+Aninformationcontententity canbedefinedasa”GDCthatisabout someentity”. Theis
+about relationshipisagenericonethatconnectstheinformationcontententitytotheentityto
+whichitreferences. Thechoiceofthisdefinitionhastwoimportantconsequences. First,by
+makingtheinformationcontententityasubclassofGDC,and bynotimposinganyfurther
+requirementsconcerningthenatureofitsbearer,theinformationisnotyetboundtothemedium
+onwhichitisexpressed. Thus,iftheinformationisthesameacrossmultiplebearers,itwillbe
+identifiedasasingleinformationcontententity[12]. Second,theisabout relationshipallowsus
+todrawacleardistinctionbetweenapieceofinformationandtheentitytowhichitreferences
+[20].
+Theisabout relationshipimposesnofurtherrestrictionsonhowthepieceofinformation
+referencesaparticularentity. However,inmanyindustrialusecases,itisessentialtoknowifa
+pieceofinformationspecifies(asinagoalortarget),characterizes,oruniquelyidentifiesan
+entity. Therefore,sub-classesofisabout havebeenadaptedfromCommonCore: designates,
+prescribes,anddescribes. Theserelationsserveastheprimarybuildingblocksfordefiningmost
+oftheIOFCoresubclassesofinformationcontententities.
+
+===== [原文第 6 页] =====
+
+Forexample,designates relatesaninformationcontententitytoanentitythatituniquely
+identifies. Itisusedinthedefinitionofbothlocationidentificationandbusinessidentification.
+Prescribes relationshipisutilizedindefiningmanyspecificationsthatareessentialtoindustrial
+practices(seeTable1). Prescribes relatesaninformationcontententitytoanentityforwhichit
+servesasaruleoraguideiftheentityisanoccurrentorasamodel–inthesenseofpattern–
+ifitisacontinuant.
+Table1
+Naturallanguagedefinitionsforclassesthatrepresentspecificationsdeemedessentialforstandard
+industrypractice(italicizedfontindicatesanontologicalterm)
+Class Naturallanguagedefinition
+actionspecification informationcontententity thatprescribes
+whatparticipantsshalldoinaprocess
+objectivespecification informationcontententitythatprescribes
+whattheoutcomeof(outputof)someprocessshouldbe
+planspecification informationcontententity thathasactionspecifications
+andobjectivespecificationsasparts
+designspecification informationcontententity thatprescribessomethingman-made
+requirementspecification informationcontententity thatprescribesasetofrequirements
+OneofthemostimportantclassesinTable1isplanspecification,whichcontainsinformation
+onhowaprocessshouldunfold. Inotherwords,aplanspecificationconsistsof1)information
+ontheobjectivesofaparticularprocessand2)correspondingactionstheparticipantsshould
+taketoachievetheseobjectives. Thisdefinitionisalignedwiththetypicalunderstandingof
+processdesignandexperimentalprotocols. Hence,itcanserveasafoundationfordefining
+informationcontententitiesthatarespecializedforanymanufacturingprocesstype. Examples
+includediscrete,continuous,orbatchmanufacturing.
+Inadditiontodefiningprocesses,industrialactivitiesinvolvedesigningandthusprescribing
+manyman-madeentitiesthatrangefromverysimpletoolstocomplexrealanddigitalsystems.
+ThedesignspecificationclasswasincludedintheIOFCoreforthispurpose. Whilethenotion
+ofdesignisapplicabletobothprocesses andcontinuants,axiomatizationofthedesignspecifi-
+cationexplicitlyconstrainsittoprescribe onlythecontinuant branchofBFO.Thiswasdone
+intentionallytoclearlydelineatebetweenplanspecificationanddesignspecification. Thereason
+wastoensurethattheusageandfurthersubclassingofeachtermwouldbeunambiguous.
+3.2. MaterialEntities
+A material entity is defined in BFO as an ”independent continuant that has some portion
+ofmatterasitspart”. Giventhisbroaddefinition,materialentitymaybeusedasabasisfor
+definingmanytypesofentitiesintheindustrialdomain. Entitiesthatvaryincomplexity,size,
+andgranularity. AnimportantsubclassofmaterialentityinBFOisobject,whichisdefinedasa
+”materialentitythatpossessesacausalunity”. Therelevanttypesofcausalunitiesinclude1)
+protectivecoverings(forexampletheskinofahumanbeing),2)internalphysicalforces(for
+examplecovalentbondswithinamoleculeofwater),and3)engineeredassemblyofcomponents
+
+===== [原文第 7 页] =====
+
+(forexamplescrewsandjointsthatconnectpartsofamachinetogether)[21].
+Industrialprocessesinvolvetheutilizationofmanyman-madeobjects. Examplesincludea
+machine,ascrewdriver,orascrew. Eachsuchobjectcanbedistinguishedfromothertypesof
+objectssincetheywereintentionallydesignedtorealizeacertainfunction. . TheIOFcorehas
+thereforedecidedtoadopttheclassartifact fromtheCommonCoreOntology;butrelabelingit
+asmaterialartifact. Amaterialartifact isdefinedasan”objectdeliberatelycreatedtohavea
+certainfunction”. Thenotionof’deliberatelycreatedtohaveacertainfunction’iscaptured
+axiomaticallybyimposingaconditionthatthefunctionofthematerialartifactisprescribedby a
+correspondingdesignspecification. Inadditiontoobject,BFOhasdefinedaclassthatrepresents
+agroupingofobjects,namelyobjectaggregate. Theonlyconstraintimposedontheclassisthat
+itneedstohaveatleastoneobject asitsmemberpart. Thisensuresthebroadnessoftheterm
+andprovidestheflexibilitylefttotheusertodefinetheircriteriaforgrouping.
+TheIOFhasidentifiedtwoimportantsubclassesofBFO:ObjectAggregate: systemandgroup
+ofagents. Asystemisanobjectaggregatethathastwoormoreelementsthatinteractwitheach
+otherasitsmemberparts. Thisdefinitionisquitegeneral. Itallowsfurtherspecializationsof
+thesystemclasswithindifferentmanufacturingcontexts. Onesuchspecialization,importantin
+theindustrialdomain,isengineeredsystem,whichisdistinguishedfromothersystemsbasedon
+beingdesigned(prescribedby adesignspecification)toprovidecertaincapabilities.
+Agroupofagentsisdefinedasan”objectaggregatethatconsistsofonlyagentsasitsmember
+parts”. Thisisabroadclassthatdoesnotimposeanyfurtherrestrictionsontheselectioncriteria
+thatisusedforincludingspecificagentsinagroup. Forinstance,anorganizedgroupofagents
+comprises agents based on their pursuit of a set of common plans and objectives. In other
+words,agents areinanorganizedgrouptocollectivelyrealize acertainfunctionprescribedby
+aninformationcontententity (forexampleanobjectivespecification). Consequently,theclass
+is broad enough to be a foundation for defining a wide array of functional units. Units that
+comprisemultipleagentssuchasbusinessorganizationsandautomatedmanufacturingcells.
+Inindustry,itiscrucialtocapturethedifferentlifecyclephasesofagivenmaterialentity;
+phasesthatdependonthecurrentsetofcircumstancesofthatentity. Forexample,amaterial
+entity thatisthefinalproduct ofmanufacturerAcanbeutilizedatanotherpointintimeasraw
+material bymanufacturerB.Whilethegeneralproperties,andhencetheidentity,ofthematerial
+entityinbothphasesdonotchange; itsrole changesquitedrastically. Forthispurpose, the
+IOFCorehasdefinedseveralindustry-relevanttermsthatarerelatedtotheroles ofamaterial
+entity,asshowninTable2.
+AlltheclassesinTable2aredefinedclassesthatfollowthepattern: materialentity (orsome
+setofsubclassesofmaterialentity)thathasrole somerolex. Thespecificrolesinvolvedwill
+bedescribedinmoredetailinthenextsection. Definedclasseswereusedtoensurethatthe
+phaseofamaterialentity (e.g.,thephaseofbeingamaterialproduct)canbeinferredthrough
+inspectionoftherole,whileitsidentity(e.g.,itbeingamachine)isstillmaintainedandmade
+explicit.
+3.3. Roles
+InBFO,arole isdefinedasan”externallygroundedrealizableentity”. ’Externallygrounded’
+meansthataroleexistsbecauseitsbearerisinsomespecialphysical,social,orinstitutionalset
+
+===== [原文第 8 页] =====
+
+Table2
+Naturallanguagedefinitionsforclassesthatrepresentspecificphasesinalifecycleofanentity(italicized
+fontindicatesanontologicalterm)
+Class Naturallanguagedefinition
+agent person,groupofpersons,orengineeredsystemwithanagentrole
+maintainablematerialitem materialartifact orengineeredsystemwhichhas
+themaintainablematerialitemrole
+materialcomponent materialentity whichhasthematerialcomponentrole
+materialproduct materialentity whichhasthematerialproductrole
+materialresource materialentity whichhasthematerialresourcerole
+rawmaterial materialentity whichhastherawmaterialrole
+ofcircumstances. Thisinturnmeansthattherolecanceasetoexisteventhoughitsbeareris
+notphysicallychanged. Tosaythataroleisarealizableentitymeansthatitisexhibitedonly
+whenitsbearerparticipatesincertainprocesses[19].
+ThedifferentrolesubclassesthatareincludedintheIOFCorearedescribedbelow. Theywere
+usedprimarilytoidentifythecontextinwhichamaterialentityexhibitsarolebyparticipating
+inaparticularprocesses. Materialproductrole isdefinedasa”roleheldbyamaterialentity
+whenitisbeingofferedforsale,orforsupplyingorisbeingbought”. Thisrolethusindicates
+thatamaterialentity isinapositiontoparticipateinthoseprocesses. Thatsamematerialentity
+can be registered as a material product from the moment it is available for customers. As a
+result,itisimportanttonotethat,this’role’conceptisflexibleenoughtoallow,ifneeded,a
+materialentitytoremainamaterialproductinadatabaseevenafterthetransactionsoccur.
+Material component role is defined as a ”role held by a material entity when it is a proper
+part of another material entity or is planned to be a proper part of another material entity”.
+Theintroductionofthisroleprovidestwobenefits. First,itallowsustoidentifywhatmaterial
+entities are currently proper parts of other material entities. Second, it allows us to identify
+whichmaterialentitiesshouldbecomepartsof othermaterialentitiesinthefuture.
+Maintainablematerialitemrole isdefinedasa”roleplayedbyanasset(materialartifactor
+engineeredsystem)whenthereisamaintenancestrategyprescribingitsmaintenanceprocess”.
+In other words, the maintainable material item role can 1) identify which material artifacts
+orengineeredsystems requiremaintenanceand2)beusedtoconnectthoseartifactstotheir
+associatedmaintenancestrategy. Themaintenancestrategyprovidesinformationonhow,when,
+andbywhomthemaintenanceshouldbeperformed.
+Material resource role is defined as a ”role played by a material entity that consists in its
+being available to a person or to a group of agents or to an engineered system”. Use of this
+role allows us to pinpoint those material entities that are readily available for utilization in
+a particular process (e.g., manufacturing process, maintenance process) over a specific time
+interval. Forexample,ascrewdriverhasamaterialresourcerolewhenitavailabletobeusedby
+amaintenanceworkerinamachinerepairprocess.
+Raw material role is defined as a ”role held by a material entity when it is acquired by a
+business organization with the plan to be transformed or modified in a product production
+process”. Thischoiceofdefinitionsetstwoimportantconstraints. First,itrequiresabusiness
+
+===== [原文第 9 页] =====
+
+organization to acquire the material entity. Second, it constrains the raw materials to only
+thosematerialentitiesthatcomefromanexternalsource. Combined,theyexcludematerial
+entities(forexamplework-in-process)thatareproducedinternallybythebusinessorganization.
+Bybeinglinkedtotheproductproductionprocess,therawmaterialroleexcludesexternally
+acquiredentitiesthatmaybeusedfordifferentpurposes,suchasmaintenance. Consequently,
+therawmaterialrolecanbeusedtopreciselyidentifythoseexternallysourcedmaterialentities
+that are vital to production planning and execution. For example, a roll of aluminum has a
+rawmaterialrolewhenitispurchasedbythemanufacturertobeconsumedinaluminumcan
+productionprocess.
+Agentrole isdefinedasa”rolethatsomeoneorsomethinghaswhentheyactonbehalfofa
+person,engineeredsystemoragroupofagents”. Actingonbehalfof meansthatsomeoneor
+something(somex)isparticipatinginaprocesstoaccomplishobjectivessetbythepersonora
+groupofpersonsonwhosebehalfxisacting. Examplesofagentrolesincludecustomerrole,
+manufacturerrole,buyerrole,andsupplierrole. Atthispoint,agentsinIOFcanbepersons,
+groupsofagents,orengineeredsystems. (Entitiesreferredtoas‘chemical’or‘biologicalagents’
+willbeconsideredatalaterstage.)
+Allclassesdefinedaboverepresentsubclassesofcontinuants. Inaddition,themanufacturing
+domaininvolvesmanyentitiesthatunfoldovertime. Assuch,theyareentitiesthatfallunder
+thesubclassofoccurrents,whicharedescribedinthenextsection.
+3.4. Occurrent
+Occurrents are entities whose existence strictly unfolds in time. Process is a subclass of
+occurrent thathasatleastonematerialentity asitsparticipant. Processesoccupybothspaceand
+time[19]. Consequently,theprocessclasscanrepresentavastarrayofreal-worldoccurrents
+thatincludecelldivision,partmachining,componentassembling,andbuyingabusiness.
+Giventhatmostindustrialprocessesareplanned(protocol-driven),theIOFCorehasintro-
+duced the planned process class. A planned process is a process that is prescribed by a plan
+specification. Thisdefinitionimpliesthataplannedprocessencompassesallprocesseswith
+thecorrespondingdefinedsetofgoalsandallplannedactionsinvolvedintheachievementof
+such goals. Note, that the IOF Core does not impose any further constraints on the level of
+successattainedinachievingsuchgoals. Giventheimportanceofprocessplanning,thisclass
+encompassesawidearrayofindustry-relatedprocesses,suchasmaterialtransport,commercial
+services,trading,andmanufacturingprocesses.
+Anotherimportantsubclassofprocess,whichwasintroducedbyIOFisstate. Astateisa
+processinwhichoneormoreoftheattributesofaparticipantintheprocessremainconstantor
+withinspecifiedranges. Theattributehererepresentsspecificallydependentcontinuants(e.g.,
+BFOqualities)orphysicallocations. Makingstateasubclassofprocessimposestwocrucial
+requirements: astatecannotbeinstantaneousandtheentitieswhosestatesarebeingcaptured
+are actual physical objects. Finally, in incorporating ‘specified ranges’ in the definition, the
+ontologyimposesnofurtherconstraintsonhownarrowthechangeofanattributeneedstobe
+overacertainperiodforittoberegisteredasastate.
+Formodelingmanymanufacturing-relatedactivities(e.g.,productionplanningandschedul-
+ing), it is also essential to account for recognizable occurrences. These occurrences simply
+
+===== [原文第 10 页] =====
+
+happenunderspecificconditionsandcanthusbeeitherplannedorunplanned. Forthispurpose,
+theIOFCorehasintroducedtheclassevent. Aneventisanoccurrentthatisrecognizedbyan
+agentandtypicallyrecorded. Byclassifyingeventsasoccurrents,theIOFCoredoesnotimpose
+anyconstraintsontheirdurations;thisallowsforflexibilityinimplementation. Thus,theIOF
+Corecanaccountforbothinstantaneouseventsandeventsthatunfoldovertime. Additionally,
+therequirementthateveryeventisrecognizedbyanagent,impliesthateveryeventcanbe
+registeredordetected. However,nolimitationofthetemporalcoincidenceofaneventandthe
+recognitionoftheeventhasbeenimposed. Examplesincludeamachine-failureeventanda
+bioreactor-harvestevent.
+Finally,toadequatelydescribethecharacteristicsofaprocess,acounterpartofaspecifically
+dependentcontinuant–onethatdependsonthatprocessforitsexistence,isneeded. Forthis
+purpose,theIOFCorehasintroducedtheclassprocesscharacteristic,whichisanoccurrentthat
+isanattributeofaprocess. Anattributehereisanon-technicaltermanddefiningitsfullscope
+isaworkinprogress. Nevertheless,theclasscurrentlydefinedissuitableforrepresentingrates
+of a process such as the rate of production of a product production process and the rate of
+temperaturechangeresultingfromaheatingprocess.
+4. Discussion
+A main objective of the IOF Core development team is to go beyond providing a mere
+taxonomyanddictionaryofterms. Todoso,theteamplacedconsiderableemphasisonproviding
+differentia andassociatedformalaxiomsforitsincludedclasses. These,whencombinedwith
+definitions curated by subject matter experts, has enabled the IOF Core to provide many
+high-levelclassesandrelations. Bothofwhichcanbeusedacross,andarecrucialfor,every
+specialized, industrialdomain. Moreover, theIOFCoreensuresthatmanufacturing-specific
+materialentitiesandphysicalprocessesarelinkedtotheircorrespondinginformationcontent
+entities. Finally,theIOFCoreestablishesasolidbasisforrepresentingvariouslifecyclephases
+ofentitiesthrough1)theutilizationofrolesand2)theassociateddefinedclasses.
+Thecurrentversionoftheontologyfocusesprimarilyonthephysicalaspectsofmanufac-
+turing. Giventheincreasingrelianceonindustry-specificsoftwareapplications,theIOFCore
+will need to establish coherent patterns for 1) the representation of digital artifacts, 2) their
+connectionstohardware,and3)totheirvariouslifecyclephases. Asthestartingpoint,theIOF
+Corehasintroducedalgorithmandcomputingprocess classes. Howweshouldtreatalgorithm
+inputsandoutputs,thedifferentiationbetweenalgorithmspecificationandimplementation,
+andissuessuchassoftwareversioningandhardwarerequirementsarequestionsforthefuture.
+Digitaltwinshavealsobeenrecognizedascriticalindustrialenablers. Digitaltwinsarehigh-
+fidelity,virtualmodelsofphysicalentitiesandphysicalprocesses. Whencombined,theycan
+predictthereal-worldbehaviorofboth. Thosepredictionscanprovideusefuldigitalfeedbackto,
+forexample,thephysical-processsoftwarecontroller[22]. Therefore,bidirectionalconnections
+between digital twins of physical entities and digital twins of physical processes need to be
+enabled by and supported by the future IOF ontological suite. In a future release, the IOF
+Corewillincludeasetofclasses,properties,andontologicalpatternsthatenableboththose
+connections and the proper representation of each model type. The IOF Core will ensure
+
+===== [原文第 11 页] =====
+
+thattheapproachcomplieswithbestmodel-basedsystemengineering(MBSE)practices, as
+itwillenableanadequateformalizationofhierarchiesofcomplexindustrialsystemsandthe
+appropriateestablishmentofrelationshipsbetweendigitalmodelsofdifferentphasesorparts
+ofthosesystems[23].
+AnotherimportanttopicthattheIOFCoreneedstoaddressisthedigitalrepresentationof
+various physical measurements. Currently, the ontology contains measurement information
+contententityandmeasurementprocessclasses. However,threethingsarestillnotresolved. First,
+isthescopeofmeasurableentitieswithintheBFOframework. Secondis,howtoadequately
+representtheconnectionsbetweenthemeasurementandtheentitythemeasurementisabout.
+Third,patternstorepresentvariousmeasurementunits,includingtimeunits,needtobecreated.
+Asapotentialfirststep,theIOFCoremightexplorehowtheQuantities,Units,Dimensions,
+andTypes(QUDT)Ontology[24]canbeutilizedwithinthecurrentIOFCoreframework.
+Finally, process characteristic needs to be further defined. The scope and limitation of
+’attribute’needtobeclarified,aswellaspatternsforrepresentingthedependencyofprocess
+characteristicsontheparticipantsinthecorrespondingprocess.
+5. Extending BFO and IOF to the Supply Chain
+Mostmajormanufacturershaveanextendedsupplychain,oftenworldwide. Asupplychain
+hasstructure(membersandtheirroles,functions,capabilities,relations,andresources)and
+operations (processes and flow of material and information). The Supply Chain Reference
+Ontology(SCRO)providesthebasic,ontologicalconstructsneededtorepresentboth. SCROis
+apilotontologythatextendsBFOandIOFCoretoformalizestructureandoperations.
+The continuant classes of IOF Core provide adequate, mid-level support for most SCRO
+structure-related classes. For example, the agent and agent-role classes have been used ex-
+tensively in SCRO to represent the various roles that supply-chain members can have (e.g.,
+consignorrole,wholesalerrole,andretailerrole). Thereificationofrelationshipsisparticularly
+usefulforrepresentingN-aryrelationsamongthosemembers. Hence,SCROhasintroducedthe
+classsupplychainrelationship,whichisdefinedasarelationalqualitythatexistsbetweentwo
+ormoreagentsinasupplychainwhenoneagentsuppliesaproductorservicetoanotheragent
+inawaythatisprescribedby anagreementorcontract. Examplesofsupplychainrelationships
+includesupplyingrawmaterials,components,orlogisticsservices.
+TheIOFCorehasnotextendedtheBFO:Functionclass. Inthesupplychaindomain,functions
+can uniquely represent various types of organizations based on their primary function. To
+fillthisgap,SCROhasintroducedthetermbusinessfunctiontorefertofunctionsthatinhere
+in some business organization. Given the generic nature of the business function class, it is
+envisionedthatthisclasswillberefactoredasanIOFCoreclassinthefuture.
+The occurrentside of IOF Coreprovides the necessary mid-levelclasses for all the occur-
+rentscurrentlypresentinSCRO.Here,thereisnoneedtodirectlysubclassanyBFOclassin
+SCRO.Plannedprocessandbusinessprocesswereformalizedwithadequatedomain-independent
+semantics,andtheywerereadilyspecializedtorepresentsupplychainprocesses(operations)
+suchaslogisticsservice andreceivingprocess.
+The relationships collectively provided by BFO and IOF Core offer a solid foundation for
+
+===== [原文第 12 页] =====
+
+axiomatizing many essential SCRO classes. However, they are still insufficient to represent
+the precedence relations between temporal intervals. Such relationships are beneficial for
+representingvariousstatesofashipmentinasupplychain,suchasanin-transitstatewherea
+carrierhaspickedupashipmentandthecarrierisstillinphysicalcontrol(possession)ofthe
+shipment,oradeliveredstatewhereaconsignee(receiver)hasreceivedtheshipmentandisin
+physicalcontroloftheshipment.
+6. Summary
+The Industrial Ontologies Foundry (IOF) was founded with the purpose of creating an
+interoperablesetofontologiesthatspantheentireindustrialdomain. Toachievethisgoal,the
+IOFhascommittedtoatieredarchitectureapproachforontologicaldevelopment. Thispaper
+describestheBasicFormalOntology(BFO)asthetoptierandarguesthatforextendingthat
+toptier,themanufacturingdomainwillrequiremanufacturing-relatedmid-levelontologies.
+Currently,nosuchontologiesbasedontheBFOexist. TheIOFhasrecentlyreleasedtheIOF
+Coreversion1betatofillthisgap. Thispaperdocumentsthedevelopmentprocessandgives
+anoverviewofthecurrentcontentoftheIOFCore. Finally,thepaperdescribeshowtheIOF
+CorecanbeusedasabasisforaSupplyChainOntology.
+References
+[1] A.deBemMachadoetal.,”KnowledgemanagementanddigitaltransformationforIndustry
+4.0: astructuredliteraturereview”,KnowledgeManagementResearchamp;Practice,vol.
+20,no.2,pp.320-338,2021.
+[2] C.Palmeretal.,”Interoperablemanufacturingknowledgesystems”,InternationalJournal
+ofProductionResearch,vol.56,no.8,pp.2733-2752,2017.
+[3] B.Kulvatunyouetetal.,”TheIndustrialOntologiesFoundryProof-of-ConceptProject”,
+AdvancesinProductionManagementSystems.SmartManufacturingforIndustry4.0,pp.
+402-409,2018.
+[4] M.Karrayetal.,“TheIndustrialOntologiesFoundry(IOF)perspectives”,IndustrialOntol-
+ogyFoundry(IOF)-achievingdatainteroperabilityWorkshop,InternationalConference
+onInteroperabilityforEnterpriseSystemsandApplications,Tarbes,2021.
+[5] R.Jacksonetal.,”OBOFoundryin2021: operationalizingopendataprinciplestoevaluate
+ontologies”,Database,vol.2021,2021.
+[6] S.Lemaignanetal.,”MASON:AProposalForAnOntologyOfManufacturingDomain”,IEEE
+WorkshoponDistributedIntelligentSystems: CollectiveIntelligenceandItsApplications
+(DIS’06).
+[7] Z. Usman et al., ”Towards a formal manufacturing reference ontology”, International
+JournalofProductionResearch,vol.51,no.22,pp.6553-6572,2013.
+[8] E.Sanfilippoetal.,”Formalontologiesinmanufacturing”,AppliedOntology,vol.14,no.2,
+pp.119-125,2019.
+[9] E.Francesconietal.,”IntegratingaBottom–UpandTop–DownMethodologyforBuilding
+
+===== [原文第 13 页] =====
+
+Semantic Resources for the Multilingual Legal Domain”, Semantic Processing of Legal
+Texts,pp.95-121,2010.
+[10] J.Otteetal.,”BFO:BasicFormalOntology1”,AppliedOntology,vol.17,no.1,pp.17-43,
+2022.
+[11] R. Hoehndorf et al., ”The role of ontologies in biological and biomedical research: a
+functionalperspective”,BriefingsinBioinformatics,vol.16,no.6,pp.1069-1080,2015.
+[12] “AnOverviewoftheCommonCoreOntologies.”,2019.
+[13] H.CheongandA.Butscher,”Physics-basedsimulationontology: anontologytosupport
+modellingandreuseofdataforphysics-basedsimulation”,JournalofEngineeringDesign,
+vol.30,no.10-12,pp.655-687,2019.
+[14] http://basic-formal-ontology.org/users.html
+[15] M.Karrayetal.,”ROMAIN:TowardsaBFOcompliantreferenceontologyforindustrial
+maintenance”,AppliedOntology,vol.14,no.2,pp.155-177,2019.
+[16] M.MohdAlietal.,”Aproductlifecycleontologyforadditivemanufacturing”,Computers
+inIndustry,vol.105,pp.191-203,2019.
+[17] CPartridge,“AsurveyofTop-LevelOntologies.”,2020.
+[18] B.Glimmetal.,”HermiT:AnOWL2Reasoner”,JournalofAutomatedReasoning,vol.53,
+no.3,pp.245-269,2014.
+[19] R.Arpetal.,Buildingontologieswithbasicformalontology.Cambridge,Massachusetts
+[etc.]: MITPress,2015.
+[20] W.Ceusters,andB.Smith,”Aboutness: Towardsfoundationsfortheinformationartifact
+ontology”,2015.
+[21] B.Smith,“OnClassifyingMaterialEntitiesinBasicFormalOntology”,2012.
+[22] F.Taoetal.,”DigitalTwinsandCyber–PhysicalSystemstowardSmartManufacturingand
+Industry4.0: CorrelationandComparison”,Engineering,vol.5,no.4,pp.653-661,2019.
+[23] X.Zhengetal.,”Theemergenceofcognitivedigitaltwin: vision,challengesandopportu-
+nities”,InternationalJournalofProductionResearch,pp.1-23,2021.
+[24] R.Haasetal.,“Quantities,units,Dimensionsandtypes(QUDT)schema-version2.1.11,”
+technicalreport,topquadrantandNASA,2014.

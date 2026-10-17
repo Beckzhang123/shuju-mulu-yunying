@@ -1,0 +1,3367 @@
+
+===== [原文第 293 页] =====
+
+270 CHAPTER 6 PROPERTIES
+connected to these classes must be specified equal to zero. This problem
+disappears in figure 6.29.
+Notice that the specification of figure 6.28 contradicts the BWW rule
+that proscribes the representation of optional properties (Weber, 1997). In
+other words, the BWW model represented in this figure is inconsistent
+even w.r.t. to the rules prescribed by the BWW approach. Moreover, this
+will be the case for almost all n-ary relations with n > 2.
+Finally, the approach taken in figure 6.29 allows for the explicit
+representation of the relations between Thief (Person) and Establishment (a
+material relation mediated by a relator robbery) and the indirect relation
+between Thief and Location. Notice that robs can be hardly said to be a real
+ternary relation in the first place, since Location and Establishment are
+strongly coupled. In fact, once the establishment is fixed the location of the
+robbery is derived from the location of the establishment.
+Figure 6-28 The
+representation of the
+sentence Person robs
+Person
+Establishment in
+Location according to
+the BWW approach
+is-a
+Establishmen t
+Thief * *
+robs
+*
+Location
+Figure 6-29 The /location
+«datatype»
+representation of the
+AddressDomain
+sentence Person robs «kind» * 1
+Establishment in Person
+Location according to «mediation» «relator» «mediation»
+our approach Robbery
+1..* 1..*
+1..* 1
+«material»
+«role» /robs «kind»
+Thief Establishment
+1..* 1..*
+Despite what has been discussed so far, the claim that “the practice of
+representing domain attribute and relationship types as UML classes is
+ontologically incorrect” made by the BWW authors is, in our view, not-
+
+===== [原文第 294 页] =====
+
+RELATED WORK 271
+warranted. At maximum, one can say that this practice produces conceptual
+models that are non-conformant with the BWW ontology. However,
+models obeying this practice would conform to several other philosophically
+sound foundational ontologies in computer science (e.g., Heller et al.,
+2004; Masolo et al., 2003; Schneider, 2002; Neuhaus & Grenon & Smith,
+2004, Veres & Mansson, 2005). In fact, we believe that the evidence shown
+here should support not only a case in favor of our ontological choices, but
+also a case against the suitability of Bunge’s ontology as a proper ontological
+foundation for conceptual modeling.
+6.4.4 Natural Kinds and Substantial Universals
+In BWW, the definition of a class is based on the notion of the scope of a
+property. A scope s of a property P is a function assigning to each property
+that exists in a domain a set of things from that domain, i.e., s(P) is the set
+of things in the domain that possess property P. A class is then defined as
+the scope of a property.
+If we have a non-empty set P of properties, the intersection of the
+scopes of all members of P is called a kind. Finally, a kind whose properties
+satisfy certain laws is called a natural kind.
+A model that describes things with common properties is named a
+functional schema. A functional schema comprises a finite sequence of
+functions F = 〈F ..F 〉, such that each function F (named an attribute)
+1 n i
+represents a property shared by the members of the class described by the
+functional schema. For every attribute F there is a co-domain V of values.
+i i
+Evermann and Wand claim that a CM-type cannot be mapped to any of the
+BWW concepts of class, kind or natural kind, because the latter are defined
+extensionally (as special sets), while the former is defined intensionally and
+has an extension at run-time. They, therefore, propose that a CM-type is
+equivalent to a functional schema of a natural kind.
+As we discuss in section 4.5.1, the notion of a natural kind is equivalent
+to our substance sortal, or simply, a kind. In that section, we argue that a kind
+is only one of the many types of substantial universals that are needed for
+conceptual modeling. Clearly, some of the classifiers that are used in the
+examples provided by the BWW authors (e.g., student in figure 6.26) are
+not natural kinds according to this definition.
+Evermann and Wand propose that the conceptual modeling
+representations of Natural Kinds (i.e., functional schemas) should be
+accompanied of a constraints specification that restricts the possible values
+that the attributes of a substantial thing can assume. This idea has its origins
+in Bunge’s ontology itself. Bunge defines a function F(t) as the state function
+of the thing, such that F(t’)= 〈F (t’)..F (t’)〉 is said to represent the state of a
+1 n
+
+===== [原文第 295 页] =====
+
+272 CHAPTER 6 PROPERTIES
+× ×
+thing at time t’. The set V … V (i.e., the Cartesian product of all co-
+1 n
+domains) is termed the state space of a thing. Now, since the properties of
+instances of a natural kind are lawfully related, it is not the case that the
+× ×
+coordinates of state vectors can vary freely. The subset of V … V
+1 n
+constrained by the laws of the natural kind being described is named by
+Bunge the lawful state space of a thing. In other words, the lawful state space
+associated with a natural kind defines all possible states that instances of this
+kind can assume.
+In our approach the lawful state spaces are the realist counterpart of
+conceptual spaces associated with substance sortals. As in the BWW, we claim
+that the conceptual model representation a universal U should be
+constrained by the laws relating the properties of U, or in a less than ideal
+case, by the known structure of the conceptual space associated with U.
+Nonetheless, unlike in BWW, we acknowledge that the value domains V
+i
+can themselves be multidimensional, exhibiting a constrained structure that
+occurs in the definition of quality domains associated with possibly different
+substantial universals. For this reason, we believe the explicit representation
+of quality domains (associated with quality universals) as datatypes not only
+provides a further degree of structuring on lawful state spaces, but it also
+allows for a potential reuse of specifications of a subset of its constraints.
+6.5 Final Considerations
+In this chapter, we provide ontological foundations for some of the most
+basic conceptual modeling constructs, namely, classes, attributes and
+relationships. These are fundamental constructs in the sense that they are
+present in practically all conceptual modeling languages (e.g., UML, ER,
+LINGO, CCT), and in particular, in the so-called semantic web languages.
+However, in these languages, these constructs are understood only on a
+superficial level, and typically interpreted as sets of elements, or as the
+extensions of certain modeling predicates. According to (Wand & Storey &
+Weber, 1997) the relationship construct seems to be particularly
+problematic. Despite of being perceived as very important in practice and
+widespread in the literature, empirical evidence shows that the use of this
+construct is often problematical as a way of communicating meaning in an
+application domain. For example, in studying the process of logical database
+design, (Batra & Hoffler & Bostrom, 1990, p.137) conclude “that the most
+commonly occurring errors pertain to the connectivity of relationships.”
+In pace with Wand and colleagues, we believe that this is mainly due to
+the lack of consensus and imprecise definitions of the meaning of these
+categories. As a consequence, “users of conceptual modeling languages are
+frequently confused about whether to show an association between things
+
+===== [原文第 296 页] =====
+
+FINAL CONSIDERATIONS 273
+via a relationship, an entity, or an attribute.” (Wand & Storey & Weber,
+1999, p.494). In fact, an inspection in the conceptual modeling literature
+shows that these constructs receive a mere superficial characterization in
+most conceptual modeling languages, such as that “associations represent a
+semantic link between objects” (OMG, 2003c). Thus, in practice, a
+relationship is simply taken to stand for any n-ary predicate in natural
+language.
+In this chapter, we have shown that taking entity and relationship
+universals as sets does not provide any explanation for what it means for
+something to have a certain property (e.g., a certain atomic number), or for
+multiple things to be related (e.g., John being married to Mary). For this
+reason, any philosophically and cognitively well-founded ontology must
+countenance a number of more fundamental urelements that should
+complement the set-theoretical ontologies underlying existing conceptual
+modeling languages. To put it in a different way, Barrichello’s Ferrari is red
+because it bears its particular redness, and Peter is kissing Sarah because there
+is a particular kiss in which both of them participate.
+The foundational ontology developed in this chapter is centred in an
+Aristotelian ontological square depicted in figure 6.30. Ordinary
+mesoscopic objects of our every-day experience belong to the category of
+substantial. Examples are an apple, a cat, my car, Queen Beatrix, the Dutch
+part of the North Sea, etc. These objects are characterized by certain
+particular qualities. For instance, an apple x has a certain particular color y,
+which is a quality of this apple, and numerically distinct from the particular
+colors of all other apples. Because x bears y, which is an instance of a
+universal Y, x is said to exemplify Y, in the way, for example, that Monica
+Bellucci is said to exemplify beauty, or that Stephen Hawking is said to
+exemplify intelligence. Additionally, if every x exemplifies a number of
+(moment) universals Y …Y , we say that these universals characterize the
+1 n
+(substantial) universal X that x instantiates60.
+Figure 6-30 The characterizes
+Substantial Universal Moment Universal
+Ontological Square
+exemplifies
+instantiates instantiates
+Substantial Particular inheres in Moment Particular
+As we have discussed along the chapter, there is strong support in the
+cognitive and philosophical literature for accepting the existence of
+particularized properties and particularized relations. Actually, in agreement
+60This is far from saying that the meaning of a substantial universals correspond to an
+enumeration of properties common to all its instances (see discussion in Keil, 1992).
+
+===== [原文第 297 页] =====
+
+274 CHAPTER 6 PROPERTIES
+with (Schneider, 2002), we believe that moments are indeed “the
+immediate objects of everyday experience”. From an ontological point of
+view, the acceptance of these entities enables the construction of a
+foundational ontology in which minimum metaphysical commitments are
+made. In section 6.4.1, we have discussed that it allows for an ontology that
+can dispense both with the controversial “identity of the indiscernibles”
+principle, and with a mysterious substratum or bare particular. However,
+another philosophical advantage can be pointed out in favour of this
+approach. In section 6.2.5, we are intentionally neutral w.r.t. to the nature
+of universals. However, in an ontology that accepts moments, there is open
+the possibility of conceiving universals as special sorts of particulars, such as,
+for example, resemblance structures (Armstrong, 1989; Schneider, 2003b).
+The advantage of such a view is that, if being a first-order particular is to be
+part of a resemblance structure then the same can be said for higher-order
+ones. In fact, in this case, higher-order instantiation could be explained in
+terms of mereological relations between resemblance structures. For
+instance, if the first-order universal Eagle is thought of as a particular then
+not only it can bear its own moments (e.g., life expectancy), which are not
+exemplified in any particular eagle, but it easily can be thought of as a
+instance (part of) the higher-order universal (resemblance structure) Bird
+species. There is support in the philosophy of biology literature for
+conceptualizing biological species as individuals, or more precisely as
+integral wholes unified by the characterizing relation of common ancestry
+(Erenefsky, 2004; Milikan, 1998). Although we shall not entertain this
+possibility here, it should be investigated in future extensions of our
+ontological framework. This idea, in principle, could be used to provide an
+ontological foundation for the important (but only vaguely explained)
+concept of Powertype in conceptual modeling.
+One formal relation that plays a paramount role here is existential
+dependency. This simple notion, which has been formally defined in chapter
+5 allow us to precisely characterize: (i) the distinction between substantial
+and moments; (ii) inherence (mediation) relation between moments and
+substantials. In other words, once we have a formal notion of existential
+dependence, we can differentiate which particulars in the domain are
+substantials and which are moments. Based on the multiplicity of entities a
+particular depends on, we can distinguish between intrinsic and relational
+moments. With qualities we can explain comparative formal relations, and with
+relators, the material ones. In particular, by employing (explicitly
+represented) relators, we can provide not only an ontologically well-
+founded interpretation for the (otherwise problematic) relationship
+construct, but also one that can accommodate more subtle linguistic
+distinctions. Additionally, from a conceptual point of view, we can produce
+
+===== [原文第 298 页] =====
+
+FINAL CONSIDERATIONS 275
+models that are free of cardinality constraint ambiguities. Furthermore,
+with the notions of modes and relators we can define qua individuals. Finally,
+with moments we can explain exemplification, and with exemplification
+characterization. In summary, practically the whole core of the urelement
+segment of our foundational ontology is based on the primitive and
+unambiguous notion of existential dependency.
+In this chapter, we have also been intentionally neutral to whether
+substantials and moments should be interpreted as continuants or as snapshot
+entities (i.e., momentary states of continuants)61. In the latter case, moment
+continuants can be thought as logical constructions from world-bounded
+moment snapshots, in the same way that in L (see section 4.4.1)
+1
+substantials are considered as logical constructions from world-bounded
+substantial snapshots. We name these moment counterparts of substantial
+individual concepts as moment persistents (after Heller et al., 2004). This
+interpretation can provide an interesting explanation for some linguistic
+cases regarding properties. Take the following example from (Masolo et al.,
+2003a):
+1. This rose is red.
+2. Red is a color.
+3. This rose has a color.
+4. The color of this rose turned to brown in one week.
+5. The rose’s color is changing.
+6. Red is opposite to green and close to brown.
+In (1), the predicate red is applied to an individual rose. As an adjective,
+red is a characterizing universal of the substantial universal rose, i.e., a
+mixin. In (2), red is intended as a noun, i.e., red is taken as abstract
+particular, a quality region in a quality domain (another abstract particular).
+The same hold for (6), in which a particular shade on red can be
+interpreted as a region of a quality domain that, due to the structure of that
+domain, bears certain relations to some other regions (brown and green).
+Sentence (3) can be interpreted as a case of inherence. Specially, when
+taken together with (4) and (5). In sentences (4) and (5) one is not
+speaking of a shade of color, neither of a characterizing universals but of
+something that changes while maintaining its identity. In DOLCE, this is
+explained by having a quality color that can change with time. This position
+is at odds with most approaches in the literature that take even super-
+determinate moment universals to be rigid. In other words, if a particular is
+an instance of redness, it cannot cease to be so, ergo, it cannot become and
+instance of brownness. Therefore, in most theories of particularized
+61 See discussion in section 4.4.
+
+===== [原文第 299 页] =====
+
+276 CHAPTER 6 PROPERTIES
+properties, these changes are explained by having one particular quality
+replaced by another. However, in this case, there is no quality there that
+persists while keeping its identity. Now, if individuals are interpreted as
+snapshots then we can have:
+(i) in world w a moment x instance of color c inhering in r
+1 1 1 1
+(rose snapshot);
+(ii) in world w a moment x instance of color c inhering in r
+2 2 2 2
+(rose snapshot);
+(iii) r and r are states of the same continuant rose because there
+1 2
+is an individual concept R (in the extensional of the universal
+rose) such that R(w ) = r and R(w ) = r ;
+1 1 2 2
+(iv) x and x are states of the same moment continuant Color
+1 2
+because there is an moment persistent62 C such that C(w ) = x
+1 1
+and C(w ) = x .
+2 2
+In this case, C is exactly what persists in (4) and (5) while maintaining its
+identity, and which is capable of changes in a genuine sense.
+Finally, besides the concrete urelements that constitute our ontology,
+we explicitly take into account the conceptual measurement structures in
+which particular qualities are perceived (and conceived). By employing the
+theory of conceptual spaces, we can provide a theoretical foundation for the
+conceptual modeling notion of attribute values and attribute value domains.
+Traditionally, in conceptual modeling, value domains are taken for granted.
+In general, they are considered by taking primitive datatypes as representing
+familiar mathematical sets (e.g., natural, integer, real, Boolean) and the
+focus has been almost uniquely on mathematical specification techniques.
+Once more, we defend that understanding what should be represented is
+prior to delving on specific ways of specifying it. Whatever constraints
+should be specified for a datatype must reflect the geometry and topology
+of the quality structure underlying this datatype. Moreover, as discussed in
+section 6.3.3, by understanding the structure of a certain quality domain,
+we can derive meta-properties (e.g., reflexivity, asymmetry, transitivity) for
+the comparative formal relations that are based on this domain.
+We emphasize that there are other benefits for conceptual modeling in
+adopting a notion such as the one of conceptual spaces. For example, in
+(Gerlst & Pribbenow, 1995), besides their classification of parts as
+quantities, elements or components (see discussion on section 5.5), the authors
+62 In the case that a substance bears only one moment of each kind, C can be logically
+constructed by taking in each world the unique individual x that instantiates the super-
+i
+determinable universal Color. We aimed at generality here to account for situations in
+which this is not the case, such as in the case of qua individuals.
+
+===== [原文第 300 页] =====
+
+FINAL CONSIDERATIONS 277
+propose an orthogonal criterion of classification, which is independent of
+the inherent compositional structure of the entity considered as a whole.
+The authors name a Portion as an aggregate constructed by selecting certain
+parts of an integral object, according to certain internal properties of this
+object. For example,
+a. the red parts of a painting;
+b. the exciting parts of a story;
+c. the reddish parts of an object;
+d. the dark (colored) parts of a picture;
+e. the tall animals in the group.
+The resulting portions are those parts of the whole that provide the
+requested value of the relevant property. However, some sentences like (c)
+and (d) make it clear that the construction of portions with respect to a
+specific property must be rely on the underlying structure in which a
+certain property takes it values. Sentence (e) actually exemplifies a situation
+where the use of contrast classes in conceptual spaces can allow for interesting
+cases of non-monotomic reasoning (Gardenfors 2000; 2004). Since, for
+instance, although every squirrel is an animal, a tall squirrel is not a tall
+animal.
+By explicitly representing conceptual spaces and their constituent
+domains and dimensions, one can analyze the same object in different
+measurement structures. In particular, one can define transformations and
+projections between conceptual spaces that facilitate knowledge sharing and
+semantic interoperability. Moreover, one can allow for context-aware
+reasoning, by providing context matrices that emphasize certain dimensions
+in detriment of others in certain circumstances. In (Raubal, 2004), the
+author demonstrates how conceptual spaces have been used to model
+façades of buildings as landmarks for a wayfinding service in Vienna. First,
+different conceptual spaces are associated with the same landmarks for
+different purposes. For example, in a database system that stores and
+manipulates information about the landmarks, the color domain assumed is
+the RGB model, and a cultural importance dimension of the landmarks is
+considered. For the wayfinding service, a color model based on human
+perception (HSB, see figures 6.7 and 6.8) is used instead, and the cultural
+importance dimension is not taken into account. Finally, weight matrices are
+used to highlight different dimensions in different contexts. As discussed by
+Raubal, people select different landmarks for wayfinding during the day and
+at night. Thus, while in a day context, the best landmark to be used by the
+service could be a façade with the most contrasting color, in a night
+context, it can be simply the highest or widest landmark.
+
+===== [原文第 301 页] =====
+
+
+
+===== [原文第 302 页] =====
+
+7
+Chapter
+7. Roles
+In this chapter, we employ some of the results of our previous chapter to
+describe the modeling concept of roles.
+Roles represent a fundamental notion for our conceptualization of
+reality. This notion has received much attention both in philosophical
+investigation (van Leeuwen, 1991; Wiggins, 2001; Loebe, 2003; Masolo et
+al., 2004, 2005) and in the conceptual modeling literature in topics such as
+object-oriented modeling (Bock & Odell, 1998), agent-oriented modeling
+(Odell & Parunak & Fliescher, 2003; Odell & Nodine & Levy, 2005), and
+organizational modeling (Dignum, 2004), among others. In a
+comprehensive study on this topic, Friedrich Steimman (2000b) defends
+that the role concept naturally complements those of objects and relationships,
+standing on the same level of importance. However, Steimann also
+recognizes that “the role concept, although equally fundamental, has long not
+received the widespread attention it deserved”, and that “although there appears to be
+a general awareness that roles are an important modelling concept, until now no
+consensus has been reached as to how roles should be represented or integrated into the
+established modeling frameworks” (ibid., p.84). The last statement can be
+verified by inspecting the diversity and incompatibility of the several
+conceptualizations of roles currently co-existing in the literature (Wieringa
+& Spruit & de Jong, 1995; Loebe, 2003; Steimann, 2000a,b, 2001; Bock &
+Odell, 1998).
+Recently, not only has the interest in roles grown continuously, but also
+has the interest in finding a common ground on which the different notions
+of roles can be judged and reconciled. In fact, a significant part of the work
+presented in this chapter originated in a material that we prepared for an
+invited presentation in a workshop dedicated to discussing different
+conceptualizations of this concept (see Guizzardi, 2004, but also Masolo et
+al., 2005).
+This chapter also exemplifies the usefulness of the categories proposed
+in our foundational ontology. Firstly, by employing the categories and
+
+===== [原文第 303 页] =====
+
+280 CHAPTER 7 ROLES
+postulates of the theory of universals constructed in chapter 4, we propose
+an ontological design pattern that captures a solution to a recurrent and much
+discussed problem in role modeling (section 7.1). Moreover, with some
+definitions offered in chapter 5, we investigate the link between some of the
+formal meta-properties defined for part-whole relations and those meta-
+properties by which roles are characterized (section 7.2). Furthermore, by
+borrowing some results from chapters 4 and 6, we manage to harmonize
+some different conceptions of roles that are used in the literature (section
+7.3). Finally, by building on an existing theory of transitivity of linguistic
+functional parthood relations, and on the role related notion of qua
+individuals discussed in section 7.3, we propose a number of visual patterns
+that can be used as a methodological support for the identification of the
+scope of transitivity for the most common type of part-whole relations in
+conceptual modeling (section 7.4).
+Section 7.5 concludes the chapter by presenting some final
+considerations.
+7.1 An Ontological Design Pattern for Role Modeling
+Figure 7.1 below exemplifies a recurrent problematic case in the literature
+of role modeling (Steimman, 2001), which is termed here the problem of
+role with multiple disjoint allowed types (Bock & Odell, 1998). Suppose a
+conceptualization in which the social concept of Customer should be
+represented. A Customer, in this conceptualization, is assumed to be a role
+played by an entity in the context of purchasing relation to a Supplier.
+Moreover, in this conceptualization, not only persons but also organizations
+can be customers. Notice that, in this case, customer is indeed a role
+according to the definition of chapter 4, i.e., it is anti-rigid and relationally
+dependent universal. The problem is how to model the relationship
+between the role type Customer and its allowed types Person and
+Organization? This problem is also mentioned in (van Belle, 1999): “how
+would one model the customer entity conceptually? The Customer as a supertype of
+Organisation and Person? The Customer as a subtype of Organisation and Person?
+The Customer as a relationship between or Organisation and (Organization or
+Person)?” The first two alternatives are presented in figures 7.1.a and 7.1.b,
+respectively.
+
+===== [原文第 304 页] =====
+
+AN ONTOLOGICAL DESIGN PATTERN FOR ROLE MODELING 281
+Customer Organization Person
+Figure 7-1 Problems
+with modeling roles with
+multiple allowed types
+Organization Person Customer
+(a) (b)
+In the model of figure 7.1.a, the role Customer is defined as a supertype of
+Person and Organization. This modeling choice violates postulate 4.3 (see
+chapter 4) and produces an ontologically incorrect conceptual model.
+Firstly, not all persons are customers, i.e., it is not the case that the
+extension of Person is necessarily included in the extension of Customer.
+Moreover, an instance of Person is not necessarily a Customer. Both
+arguments are equally valid for Organization.
+In a series of papers (Steimann, 2000a,b, 2001), Steimann discusses the
+difficulties in specifying admissible types for Roles that can be filled by
+instances of disjoint types. As a conclusion, the author claims that the
+solution to this problem lies in the separation of role and type hierarchies,
+which would lead to a radical and counterintuitive revision to the
+metamodel of most current conceptual modeling languages, or to put in
+UML terms, a counterintuitive heavyweight extension to the language (OMG,
+2003b). In the sequel we show that this claim is not warranted. Moreover,
+we propose a design pattern based on the profile introduced in chapter 4 that
+can be used as an ontologically correct solution to this recurrent problem.
+Finally, this solution has a smaller impact to conceptual modeling
+metamodels than the one proposed by the author, since it does not demand
+radical heavyweight extensions to the language.
+In the example above, Customer has in its extension individuals that
+belong to different kinds and, thus, that obey different principles of
+identity. Customer is hence a dispersive or transsortal type (a non-sortal)
+and, by definition, cannot supply a principle of identity for its instances.
+Since an (determinate) individual must obey one and only one principle of
+identity (postulates 4.1 and 4.2 in chapter 4), every instance of Customer
+must be an instance of one of its subtypes (forming a partition) that carry
+that principle of identity. For example, we can define the sortals
+PrivateCustomer and CorporateCustomer as subtypes of Customer. These sortals,
+in turn, carry the (incompatible) principles of identity supplied by the kinds
+Person and Organization, respectively. In summary, if x is a Customer (abstract
+class) then x must be an instance of exactly one of its subtypes (e.g.,
+PrivateCustomer) that carries the principle of identity supplied by an
+appropriate substance sortal (e.g., Person).
+Figure 7.2 shows how this solution can be incorporated in a conceptual
+modeling design pattern. In this picture the abstract class A is the role mixin
+
+===== [原文第 305 页] =====
+
+282 CHAPTER 7 ROLES
+that covers different role types (e.g., Customer, Participant). Classes B and
+C are the disjoint subclasses of A that can have direct instances,
+representing the sortal roles that carry the principles of identity that govern
+the individuals that fall in their extension. Classes D and E are the ultimate
+substance sortals (kinds) that supply the principles of identity carried by B
+and C, respectively. The association r represents the common specialization
+condition of B and C, which is represented in A. Finally, class F represents
+a type that A is relationally dependent of.
+Figure 7-2 An R
+«roleMixin»
+ontological design A F
+pattern for the problem 1..*
+of specifying roles with
+multiple disjoint allowed
+«kind» «kind»
+types D E
+«role» «role»
+B C
+An application of this pattern is illustrated in figure 7.3 in which it is used
+to produce ontologically correct versions of two stereotypical models of this
+situation (one of them being the model depicted in figure 7.1). In both
+cases, the universal the role mixin depends of, and the association
+representing the specialization condition are omitted for the sake of brevity.
+Figure 7-3 «roleMixin» «kind» «roleMixin» «kind»
+Customer Social Being Participant Social Being
+Ontologically correct
+models of roles with
+disjoint allowed types «kind» Organization «kind» SIG
+obtained by the Person Person
+application of the design
+pattern of figure 7.2 «role» «role» «role» «role»
+PrivateCustomer CorporateCustomer IndividualParticipant CollectiveParticipant
+7.2 Parts of Roles
+In chapter 5, we have presented a division of parthood relations w.r.t.
+ontological dependence containing three possible subtypes:
+– essential parts: characterized by existential dependence from the whole to
+a part;
+– mandatory parts: characterized by generic constant dependence from the
+whole to the universal a part instantiates;
+– contingent parts.
+
+===== [原文第 306 页] =====
+
+PARTS OF ROLES 283
+Let us take the human body as an example. The relation between an
+individual Human Body and an individual Human Brain is an example of
+(i). In contrast, the relation between a Human Body and a Human Heart is
+an example of (ii). In the former case, a Body x depends specifically on the
+existence of a particular Brain y, i.e., for every instance of Human Body x
+there is a unique Brain y such that in every world that x exists, y is part of x.
+In the latter case, contrariwise, the Body x depends on the existence of any
+instance of the Heart universal, not on a specific one. In other words, for
+every Human Body x and in every world that x exists, there is a Human
+Heart y that, in that world, is part of x. These two situations are depicted in
+figure 7.4 together with their corresponding modal logics formalizations.
+For the sake of simplicity, we formalize in this case only the axioms w.r.t.
+the relation from the whole to the part. All other axioms are omitted.
+Moreover, one should remember that we are dealing only with non-trivial
+entities here, i.e., we dispense with entities that are necessarily existent or
+necessarily non-existent.
+Figure 7-4 □((∀Person,x) □(ε(x) →((∃!Heart,y)(y < x))))
+Representation of
+essential and mandatory
+parthood in a conceptual
+specification of the
+«kind»Person «kind»Heart
+human body
+1 1
+1
+{essential = true}
+1
+□((∀Person,x) (∃!Brain,y) □(ε(x) →(y < x)))
+«kind»Brain
+In all examples used in chapter 5, the universals representing wholes are
+kind universals (see chapter 4). Let us now investigate how these different
+types of necessary parthood relations can be used to characterize other non-
+rigid universals, such as Roles. Suppose, for instance, the situation depicted
+in figure 7.5. The figure illustrates the relation between a Boxer and one of
+his hands. What the picture attempts at representing is the statement that
+“every boxer must have a hand”. This relation is certainly not one of
+mandatory parthood, since it is not the case that a Boxer depends
+generically on the universal hand but specifically on one particular hand63.
+It thus appears to be the case that this relation is one of essential parthood.
+63 We are here not considering the possibility of hand transplants. Once more, the point of the
+argumentation is not the specific example.
+
+===== [原文第 307 页] =====
+
+284 CHAPTER 7 ROLES
+However, this is not true either. If a hand were to be considered an
+essential part of a particular boxer then the corresponding formula
+represented in figure 7.5 should be valid. To show that this is not the case,
+suppose the following: let John be a boxer in world w and let x be John’s
+hand in w. What the formula in figure 7.5 states is that in every world w’ in
+which John exists, x must be part of John in w’. This formula is clearly
+falsifiable. One just have to imagine a world w’’, in which John exists
+without being a boxer and without having x as his hand (supposed that x
+has been tragically amputated in w’’). This problem arises from the
+ambiguity of the word “must” in “every boxer must have a hand”.
+Intuitively, the situation that this model intended to express is the valid
+statement that “For every Person x, there is a hand y, such that in every world
+that x is a Boxer, y is a hand of x”.
+Figure 7-5 Problems in «kind»
+the representation of Person
+specifically dependent
+parts for anti-rigid
+universals «role»Boxer
+1 ?
+□((∀Boxer,x) (∃Hand,y) □(ε(x) →(y < x)))
+11..2
+«kind»Hand
+In the example of figure 7.5, Boxer cannot have essential properties and, in
+particular, cannot have essential parts, since it is an anti-rigid universal. In
+other words, if “to be a boxer” is consider as a property, it is not an
+essential property itself of any individual.
+However, this situation can be understood in terms of the
+philosophical distinction between de re and de dicto modality. Take the
+following two sentences:
+(i) The queen of the Netherlands is necessarily queen
+(ii) The number of planets in the solar system is necessarily odd
+In the de re reading, the first sentence expresses that a certain individual
+(Beatrix) is necessarily queen. This is clearly false, since we can conceive a
+different world in which Beatrix decides to abdicate the throne. However,
+in the de dicto reading the sentence simply expresses that it is necessarily
+true that in any circumstance whoever is the Dutch queen is a queen. The
+second sentence works in the converse manner. In the de re reading the
+sentence (ii) expresses that a certain number (9) is necessarily odd. This is
+
+===== [原文第 308 页] =====
+
+PARTS OF ROLES 285
+indeed necessarily true. The de dicto reading of the sentence however is
+false. It is not necessarily the case that the number of planets in the solar
+system is odd. We can imagine a counterfactual situation in which the solar
+system has, for instance, 8 or 10 planets. The Latin expressions de re
+represents a modality which refers to a property of the thing itself (res),
+whereas de dicto represents a modality that refers to an expression (dictum).
+This is made explicit in the logical rendering of the possible readings of
+these two expressions:
+(iii-a) de re (false): ∀ x QueenOfTheNetherlands(x) → □(Queen(x))
+(iii-b) de dicto (true): □( ∀ x QueenOfTheNetherlands(x) → Queen(x))
+(iv-a) de re (true): ∀ x NumberOfPlanets(x) → □(Odd(x))
+(iv-b) de dicto (false): □( ∀ x NumberOfPlanets(x) → Odd(x))
+Take now the expression “every boxer has necessarily a hand”. Once more,
+this expression is true only in one of the readings, namely, the de dicto
+reading. Whilst it is the case that the expression “In any circumstance,
+whoever is boxer has at least one hand” is necessarily true, it is false that “If
+someone is a boxer than he has at least a hand in every possible
+circumstance”. Figure 7.6, expresses a correct representation of this
+situation in the de dicto modality.
+Figure 7-6 Correct «kind»
+representation of Person
+specifically dependent
+parts of anti-rigid
+universals «role»Boxer
+1
+□((∀Boxer,x) (∃Hand,y) □(ε(x)∧ Boxer(x)→(y< x)))
+11..2
+«kind»Hand
+We now have expressed three different types of dependency relations
+between wholes and parts:
+– specific dependence with de re modality;
+– generic dependence with de re modality;
+– specific dependence with de dicto modality.
+The remaining option is, of course, conceivable, i.e., generic dependence
+with de dicto modality. This situation can be captured by the following
+
+===== [原文第 309 页] =====
+
+286 CHAPTER 7 ROLES
+formula (v), in which A represents the (anti-rigid) whole and B represents
+the part. In this formula, the predicate B is used as what we term here a
+guard predicate. Intuitively, this predicate “selects” those worlds, in which
+the parthood relation must hold. The same holds for the predicate Boxer in
+figure 7.6.
+(v) □( ∀ A,x □( ε (x) ∧ A(x) →∃ y B(y) ∧ (y < x)))
+We have seen that essential properties, i.e., specific dependence expressed
+in terms of the de re modality, can only be expressed for rigid universals.
+For anti-rigid universals (e.g. roles), only the corresponding de dicto
+modality can be applied. Nonetheless, it is also true that for every de re
+statement regarding an individual x, we can express a corresponding de dicto
+one, by using as guard predicate the substance sortal that x instantiates. For
+instance, if it is true that “The number of planets in the solar system (9) is
+essentially odd” then it is also true that “In any circumstance, if 9 is a
+number then 9 is odd”. We therefore could rephrase the formulas in figure
+7.4 as follows:
+(vi) □(( ∀ Person,x)( ∃ !Heart,y) □( ε (x) ∧ person(x) → (y < x)))
+(vii) □(( ∀ Person,x) □( ε (x) ∧ person(x) → ( ∃ !Heart,y)(y < x)))
+Since Person is a substance sortal (rigid universal), everything that is person
+is necessarily a person (see chapter 4). In other words, the predicate person
+is modally constant, and for every object selected by the universal
+quantifier, person must be true for this object in every possible world.
+Consequently, (vi) and (vii) are logically equivalent to their counterparts in
+figure 7.4.
+In order to achieve a uniform axiomatization, we therefore propose the
+following formula schemas depicted in figure 7.7, which must hold
+irrespective of the whole universals being rigid or anti-rigid sortals. If the
+universal A is rigid then A(x) is necessarily true (if true) and the antecedent
+ε ∧ ε
+( (x) A(x)) can be expressed only by ( (x)). In this case, the B’s are truly
+essential parts of A’s.
+From now on, we refrain from using the term essential parts for the cases
+in which a mere de dicto modality is expressed. Therefore, for the case of
+specific dependence from instances of roles (and role mixins) to theirs part we
+adopt the term immutable part instead. Of course, every essential part is also
+immutable.
+
+===== [原文第 310 页] =====
+
+HARMONIZING DIFFERENT NOTIONS OF ROLES IN CONCEPTUAL MODELING287
+□((∀A,x) □(ε(x)∧ A(x) →((∃C,y)(y< x))))
+Figure 7-7 General
+representation for
+Immutable and
+Mandatory parts A C
+1
+{immutable = true}
+1
+□((∀A,x) (∃B,y) □(ε(x)∧ A(x) →(y< x)))
+B
+Generalization axioms analogous to those in figure 7.7 can be produced for
+the case of inseparable and mandatory wholes. Figure 7.8 depicts a
+representation of inseparable parts and mandatory wholes, in which guard
+predicates are included to produce generalizations of the axioms in
+definitions 6.14 and 6.15 that are suitable for the cases of both rigid and
+anti-rigid universals.
+Figure 7-8 General □((∀C,x) □(ε(x)∧ C(x) →((∃A,y)(x < y))))
+representation for
+Inseparable Parts and
+Mandatory Wholes
+A C
+1
+{inseparable = true}
+1
+□((∀B,x) (∃A,y) □(ε(x)∧ B(x) →(x < y)))
+B
+7.3 Harmonizing different notions of Roles in
+Conceptual Modeling
+In chapter 4, we have discussed the related work of (Wieringa, de Jong and
+Spruit, 1995), which discusses the need for elaborating on the distinctions
+among the types of universals used in conceptual modeling. Wieringa and
+colleagues propose three classifier categories: static classes, dynamic classes and
+roles. The first two of these correspond to our categories of kinds (and
+subkinds) and phases, respectively. However, differently from our proposal,
+
+===== [原文第 311 页] =====
+
+288 CHAPTER 7 ROLES
+in their approach a role universal is not a phased-sortal. Conversely, their
+roles are rigid universals whose instances are said to be played by instances of
+ordinary (static and dynamic) types. The played by relation (also termed
+inheritance by delegation by the authors) between a role instance r and an
+object o implies that r is existentially dependent on o. This means that r can
+only be played by o, and that r can only exist when played by o. However,
+in contrast, o can possibly be associated via the play by relation to many
+instances of the role class (and to many different role classes). Moreover,
+role universals are responsible for supplying a principle of identity for its
+instances, which is different from the one supplied by the universals
+instantiated by their players. Figure 7.9 depicts an example of ordinary and
+role universals according to the authors.
+Figure 7-9 Example Student
+with Role and Role Person stID
+player universals 1 * averageGrade
+An inspection of the role literature shows, however, that most authors
+conceive role universals in a way which is akin to the notion proposed in
+chapter 4, i.e., as substantial universals. This includes authors both in
+philosophy (Wiggins, 2001; van Leeuwen, 1991) and in conceptual
+modeling in computer science (Bock & Odell, 1998; Essink & Erhart,
+1991; Jungclaus et al., 1991; Sowa, 1984, 1988). Moreover, several authors
+share the view that the identity of a role instance is supplied by a universal
+subsuming the role type that it instantiates (i.e., the role’s allowed type)
+(Gottlob & Schrefl & Rock, 1996; Kristensen, 1995; Albano et al., 1993;
+Richardson & Schwartz, 1991). Finally, there are authors that explicitly
+share both views see (Guarino & Welty, 2004, 2002a,b, 2000; Steimann,
+2001, 2000a,b). In fact, in an extensive study about the topic of roles in the
+conceptual modeling literature, (Steimann, 2000b) deems the approach of
+Wieringa and colleagues to be a singular case in which the identity of role
+instances is not supplied by a universal subsuming the role type they
+instantiate.
+The motivation for such a view proposed by Wieringa and colleagues
+lies in a philosophical problem known as The Counting Problem (Gupta,
+1980). Consider the following argument:
+KLM served four thousand passengers in 2004
+Every passenger is a person
+Ergo, KLM served four thousand persons in 2004
+Thus, as Wieringa et al. write: “if we count persons, we may count 1000, but if
+we count passengers, we may count 4000. The reason for this difference is that if we
+
+===== [原文第 312 页] =====
+
+HARMONIZING DIFFERENT NOTIONS OF ROLES IN CONCEPTUAL MODELING289
+count things we must identify those things, so that we can say which things are the
+same and which are different. But in order to identify them, we must classify them.”
+Although, we appreciate and share the view of connecting counting with
+identity and identity with classification (see chapter 4), we do not agree with the
+conclusion the authors make of this example, namely, that since person and
+passenger do not share a principle of counting then they must not share a
+principle of identity either. Since, as we discuss in chapter 4, a principle of
+identity can only be supplied by a rigid universal. This must be the
+foundation of the authors’ conclusion that a role universal therefore must
+be a rigid universal.
+Why do we think the conclusions made by the authors are not
+warranted? To start with, in line with (van Leeuwen, 1991), we defend that
+the counting problem is actually a fallacy. Take the argument posed by its
+defenders: “The person that boarded flight KL124 on April 22nd, 2004 is a
+different passenger from the person who boarded flight KL256 on
+November 19th, 2004, but the two passengers are the same person”. We do
+not agree that it can be correctly said that the two passengers are the same
+person, or, alternatively, that a single person is distinct passengers (at different
+times), if we are truthful to our commonsense use of the common noun
+passenger. However, let us suppose that this is the case, i.e., the person and
+passenger obey different principles of identity. In this situation, the second
+premise of the argument is no longer valid, i.e., one cannot say anymore
+that every passenger is a person in a reading in which the copula “is” is
+interpreted as a relation of identity. This is because, due to Leibniz Law,
+identity holds necessarily and that identical things necessarily share all their
+properties (principle of indiscernability of the identicals). As a
+consequence, we would arrive at the invalid conclusion that every person
+has all the properties of a passenger in all situations he/she is a person.
+Moreover, since identity is an equivalence relation, we would have that
+“passenger x on flight KL124” is identical to person y
+“passenger z on flight KL256” is identical to person y
+Ergo, “passenger x on flight KL124” is identical to “passenger z on flight
+KL256”
+This conclusion contradicts the initial premise that the two passengers were
+different. Therefore, if we have the second premise interpreted in the
+strong reading, one must conclude that passenger carries the same principle
+of identity as person and, hence, that “passenger x on flight KL124” and
+“passenger z on flight KL256” are indeed numerically the same.
+In this case, though, the first premise ceases to be true, i.e., one can no
+longer say that “KLM served two million passengers in 2004”.We must
+conclude then that the second premise should have a weaker reading in
+
+===== [原文第 313 页] =====
+
+290 CHAPTER 7 ROLES
+which the copula does no represent a relation of identity but one of
+coincidence. But, if this interpretation is taken the whole argument is clearly
+invalid, since the conclusion cannot be expected to follow from the
+premises.
+In summary, the conclusion that different principles of identity must
+be supplied by role types and the types instantiated by their players cannot
+follow from this argument. Furthermore, as pointed out by (Putnam,
+1994), if the principle of identity of passengers were not supplied by a
+unique substantial sortal subsuming passenger (see chapter 4), and if
+passenger were a rigid classifier whose identity would be tied to the context
+of particular flight, we would not be able to make sense of sentences such as
+“The passenger came on flight KL109 and she continued on flight 311”.
+Despite disagreeing with the conclusions, we think there is an
+important truth highlighted by the argument of Wieringa and colleagues. If
+not instances of passengers, what is one counting when stating that “KLM
+served two million passengers in 2004”? Let us analyze the concept of role
+proposed by Wieringa et al.:
+1. a role universal is a rigid classifier;
+2. role instances are (one-sidely) existentially dependent of a unique
+object, which is said to play the role;
+3. objects play these roles only contingently, i.e., the play relation is only a
+contingent relation for the player. As a consequence, ceasing to play the
+role does not alter the identity of the player object.
+A recent work that has a concept of role similar to the one of Wieringa et
+al. is (Loebe, 2003). However, Loebe’s roles are not only existentially
+dependent on their players, but they also depend on the existence of another
+entity (distinct from their players), in the way, for instance, that being a
+student depends on the existence of a education institution, or being a
+husband depends on the existence of a wife, being an employee depends on the
+existence of an employer, etc. This feature of roles is recognized in our
+analysis in chapter 4. In fact, it is generally accepted in the literature that
+roles only exist in a certain context, or in the scope of a certain relation
+(Masolo et al., 2004, 2005; Guarino & Welty, 2004, 2002a,b, 2000;
+Steimann, 2001, 2000a,b; Bock & Odell, 1998; Chu & Zhang, 1997;
+Elmasri & Weeldreyer & Hevner, 1985; Sowa, 1984). Thus, Loebe’s notion
+of roles agrees with that of Wieringa et al. in the points (a), (b) and (c)
+above, but it also characterizes role instances as existentially dependent on
+each other.
+The concept of role in Wieringa et al. and Loebe is equivalent to our
+notion of qua individuals discussed in chapter 6, since we can interpret their
+play by relation as a sort of inherence. Both relations represent a one-side
+
+===== [原文第 314 页] =====
+
+HARMONIZING DIFFERENT NOTIONS OF ROLES IN CONCEPTUAL MODELING291
+monadic existential dependence relation. Thus we can say that, like their
+notion of Roles, our qua individuals (special types of externally dependent
+modes) are: instances of a rigid classifier (a); one-side existentially
+dependent of objects, which are related to their “players” via a contingent
+sort of existential dependence relation (b). Furthermore, a qua individual is
+a complex of externally dependent modes (e.g., in figure 7.9, student id,
+average grade64), which, by definition, depends also on the existence of
+another object extrinsic to its bearer (player). Thus, as in Loebe’s concept
+of roles, asides from the inherence (play) relationship with its bearer
+(player), our qua individuals stand in parthood relationship with a unique
+relator in the scope of a material relation. Since relators consist of at least
+two distinct qua individuals, we conclude that the qua individuals
+composing a relator are existentially dependent on each other.
+Now, how can we relate this notion of roles as qua individuals with the
+one proposed in chapter 4? Let us revisit the example depicted in figure 7.9
+above. To start with, a point that can be argued against this model is the
+representation of optional cardinality constraints. In fact, since no
+restriction is defined for the allowed type of a role classifier, optional
+cardinalities must be represented in both Wieringa’s and Loebe’s
+approaches. As argued in, for instance, (Weber, 1997; Wand & Storey &
+Weber, 1999), from an ontological standpoint, there is no such a thing as
+an optional property and, hence, the representation of optional cardinality
+leads to unsound models (in the technical sense of chapter 2), with
+undesirable consequences in terms of clarity. Moreover, as empirically
+demonstrated in (Bodard et al., 2001), conceptual models without optional
+properties lead to better performance in problem-solving tasks that require
+a deeper-level understanding of the represented domain. To put it simply,
+not all persons bear a student moment, but only those persons that, for
+example, are enrolled in an educational institution. We can then define a
+restriction of the universal Person, whose instances are exactly those
+individuals that bear a student moment, i.e., that are enrolled in an
+educational institution (see figure 7.10).
+Figure 7-10 A Role Person
+universal, its allowed
+type and an
+exemplification relation Student
+«role»
+to a qua individual ? stID
+universal 1 1..* averageGrade
+64 To see that, for example, having a particular student id is an externally dependent moment,
+the reader should imagine a person that is registered in different departments of a
+university, having a different student id for each department.
+
+===== [原文第 315 页] =====
+
+292 CHAPTER 7 ROLES
+Now, the role universal in figure 7.10 is exactly what we mean by a role in
+chapter 4 and it is the one idea of role that accurately corresponds to the
+commonsense use of roles in ordinary language. For this reason, we
+propose to use the role name for the role universal and to create a new
+name for the qua individual universal (see figure 7.11). This choice is also
+supported by Aristotle’s analysis of substantial and moment universals:
+student as a universal is said of subject (de subjecto dici) not exemplified in a
+subject (in subjecto est). That is why the general term Student (Passenger,
+Employee, etc.) belongs to the grammatical category of count nouns, not to
+the category of adjectives65.
+Figure 7-11 A Role Person
+universal, its allowed
+type and an
+exemplification relation
+«role»
+to a qua individual PersonQuaStudent
+Student
+universal (revised 1 1..*
+version)
+Although an improvement of figure 7.10, figure 7.11 is still incomplete in
+the sense that it does not express the additional dependence relation that a
+qua individual has with other objects extrinsic to its bearer (see definition of
+qua individual in chapter 6). This problem is solved in figure 7.12, in which
+relators (as aggregates of qua individuals) are represented explicitly and in
+which the externally dependent moments of a qua individual are
+represented as resultant moments66 of the relator. In this figure, the
+associations between Student and Enrollment and between Education
+Institution and Enrollment stand for formal relations of mediation (see
+chapter 6).
+Figure 7-12 A role «kind»
+universal, its a allowed Person
+type and its associated
+relator universal «mediation» «relator» 1..*«mediation» 1
+«role» Enrollment «kind»
+Student stID Education Institution
+1 1..* averageGrade
+Now, let us return to the “counting problem” previously discussed:
+65 Etymologically the English word noun comes from the latin word substantivus, meaning
+expressing substance. The original form is still preserved in latin languages such as Portuguese
+(substantivo) and Italian (sostantivo), as well as in the English word substantive, which is a
+less familiar synonym for noun. Conversely, one of the meanings of adjective in English is
+“not standing by itself, dependent” (Merriam-Webster, 2004).
+66 Resultant properties of an object are properties that a whole inherits from one of its parts
+(Bunge, 1977, p.97).
+
+===== [原文第 316 页] =====
+
+HARMONIZING DIFFERENT NOTIONS OF ROLES IN CONCEPTUAL MODELING293
+500 students graduated from the University of Twente in 2004
+Every student is a person
+Ergo, 500 persons graduated from the University of Twente in 2004
+In this argument, if the first premise is true than the word student refers to
+the mode Person qua student. The counting of these entities in a given
+situation is equal to the cardinality of the extension of the
+#
+PersonQuaStudent universal in figure 7.11 (i.e., ext(PersonQuaStudent))
+or the cardinality of the extension of the Enrollment classifier in figure 7.12
+#
+(i.e., ext(Enrollment)), since there is always a 1-1 correspondence between
+relators and their composing qua individuals. However, if this
+interpretation for student is assumed, the second premise is simply false,
+since the relation between a student and a person would be one of
+inherence, not one of identity. Alternatively, if the word student is
+interpreted (in the more natural way) as in figure 7.11, then the counting of
+students is equal to the cardinality of the extension of the Student universal
+#
+in this figure (i.e., ext(Student)). Though, in this case, premise one is not
+necessarily true.
+In both cases, the alleged “counting problem” disappears. Nonetheless,
+with the model of figure 7.12 we are still able to represent for both kinds of
+entities (roles and qua individuals) and their respective counting in an
+unambiguous manner. Additionally, this solution is able to make explicit
+and harmonize the two diverse senses of Role which have been used in the
+conceptual modeling literature. Finally, as we demonstrate in section 6.3.3,
+there are other important conceptual modeling benefits of this type of
+representation proposed.
+In the same manner that qua individuals are employed to characterize
+roles in this section, one can think about other types of qua individuals that
+characterize other types of sortal universals. In this spirit, we can think
+about a phase qua-Individual as (potentially complex) intrinsic moments that a
+substantial bears when in a given phase, or a substantial qua-Individual67 as a
+potential complex of essential moments, which thus inhere necessarily in an
+individual. Any attribution (non-sortal) is, in fact, founded on a
+characterization relation to what can be conceived as some sort of qua
+individual universal (in the limit case any moment can be thought as a
+simple qua individual). However, in this thesis, when using the term qua
+individual we mean a relational qua-Individual, i.e., a special type of externally
+67 In the Aristotelian tradition there is always a unique universal that answers the question of
+“what a thing is?” According to Aristotle, seeing an object as an instance of this universal is
+equivalent to seeing the individual qua itself (van Leeuwen, 1991). This universal is named
+here a kind (or substance sortal).
+
+===== [原文第 317 页] =====
+
+294 CHAPTER 7 ROLES
+dependent mode that a substantial has in the context of a certain material
+relationship.
+Finally, we can refine the characteristic relational dependence defined for
+roles in chapter 4 by explicitly relating the notions of role and qua
+individuals discussed in this section. As discussed in section 4.1, roles are
+defined as specializations of a substance sortal according to a relational
+ϕ
+specialization condition . Here, this specialization condition can be
+further analyzed as a material relation being derived from a certain relator
+universal U (see definition 6.17). Consequently, we can state that a role
+R
+universal bears always a mediation relation to a relator universal.
+∀ →∃ ∧
+(1). x Role(x) y RelatorUniversal(y) mediation(x,y)
+Or alternatively, that a role universal is always characterized by a qua
+individual universal:
+∀ →∃ ∧
+(2). x Role(x) y QuaIndividualUniversal(y)
+characterization(x,y)
+As a consequence of formula (1), we have that, in the UML profile defined
+in chapter 8 of this thesis, a UML class stereotyped as «role» must always
+be connected to an association end of a «mediation» relation (see section
+8.2.2).
+7.4 Qua Individuals and the problem of transitivity in
+mandatory parthood relations between functional
+complexes
+As we have discussed in chapter 5, the parts of a complex object have in
+common the fact that they all posses a functional link with the complex. In
+other words, they all contribute to the functionality (or the behavior) of the
+complex. Moreover, parthood between complexes also represents a case of
+functional dependence. In section 5.6, we have addressed the case of specific
+functional dependence between complexes, exemplified, in a given
+conceptualization, by the relation between an individual person and the
+specific brain of that person.
+In figure 7.13, we represent a parthood relation between two
+complexes. However, the functional dependence that is implied by the
+parthood relation in this example is not one of specific dependence.
+Conversely, this type of relationship between the universals Heart and Body
+
+===== [原文第 318 页] =====
+
+QUA INDIVIDUALS AND THE PROBLEM OF TRANSITIVITY IN MANDATORY
+PARTHOOD RELATIONS BETWEEN FUNCTIONAL COMPLEXES 295
+is what is named Generic Functional Dependence between two universals in
+(Vieu & Aurnague, 2005). This relationship can be defined as follows:
+(3). GFD(X,Y) ≡ !( ∀ x (x::X) ∧ F(x,X) → ∃ y ¬ (y = x) ∧ (y::Y) ∧ F(y,Y))
+Figure 7-13 A 1 1
+mandatory parthood Heart Body
+relationship between two
+Complex Object
+Universals The predicate F(x,X) in formula (3) has the meaning x functions as an X. In
+Vieu and Aurnague’s theory, it is not necessary for an X that it functions as
+an X. So for instance, although Engine is a rigid concept, it is not the case
+that in every circumstance an engine functions as an engine. We thus can
+think of a universal XF which is a restriction of X according to the
+restriction condition expressed by the predicate F(x,X), so that every XF is a
+X functioning as a X. We name the universal XF a functional restriction of
+X. Notice that XF in this case is an anti-rigid universal which can be
+characterized by the qua individual q . This qua individual, in turn, stands
+X
+for the moments bearing in an X’s while functioning as such, or the
+particular behaviour of an X while functioning as an X. For instance, an
+engine x can have the property of emitting a certain number of decibels or
+being able to perform certain tasks only when functioning as an engine.
+In figure 7.14, we can create restrictions of the universals Heart and
+Body to the universals HeartF (FunctioningHeart) and BodyF(FunctioningBody).
+In this picture, the arrow with the hollow head represents subsumption.
+The symbols ::, i and ed represent instantiation, inherence and existential
+dependence, respectively. Whenever a heart functions as such, i.e.,
+whenever it instantiates the universal FunctioningHeart, there is a qua
+individual q that inheres in it. Mutatis Mutandis, the same goes to Body and
+h
+FunctioningBody in this picture. As represented in this picture, the qua
+individuals q and q are existentially dependent on each other. In this case,
+h b
+ed(q ,q) can be interpreted as “the heart functioning behavior existentially
+h b
+depends on the body functioning behavior”. In this model the converse also
+holds, i.e., that ed(q,q), or that “the body functioning behaviour
+b h
+existentially depends on the heart functioning behavior”. Additionally,
+according to our model, a heart functioning q must inhere a heart h.
+h
+Likewise, a body functioning q must inhere a body b. From this we have
+b
+that whenever a heart h functions as a heart (i.e., i(q ,h)) there must exist a
+h
+body functioning behavior q (from ed(q,q)), which in turn, inheres a
+b h b
+body b (i.e., i(q,b)). In other words, whenever a heart h functions as a
+b
+heart, there must be a body b functioning as a body. Again, from the model
+of figure 7.14 we can derive the converse information, namely, that
+
+===== [原文第 319 页] =====
+
+296 CHAPTER 7 ROLES
+whenever a body b functions as a body, there must be a heart h functioning
+as a heart.
+Figure 7-14 Heart Body
+Representation of GFD
+universals with Generic
+Functional Dependence HeartF BodyF
+and their Functional
+Restrictions :: ::
+h b
+i i
+q h ed q b
+By definition of the relational qua individuals we are considering here (see
+chapter 6), q and q in figure 7.14 are externally dependent modes that
+h b
+share the same foundation and therefore can be said to compose a relator r
+that, in turn, can be said to mediate the instances of FunctioningHeart and
+FunctioningBody. This idea is depicted in figure 7.15. The symbols m and <
+in this picture represent the mediation relation and the proper parthood
+relation, respectively.
+Figure 7-15 HeartF BodyF
+Representation of the
+relator instance :: ::
+composed of two h b
+functional qua
+individuals i i
+m q h ed q b m
+< <
+r
+::
+R
+As discussed in chapter 6, the relator universal R of which the relator r in
+ϕ
+figure 7.15 is an instance, can be said to induce the material relation
+R
+between the universals FunctioningHeart and FunctioningBody. We shall
+ϕ ≡∃ ∧
+define here the more general binary predicate (x,y) r m(r,x) m(r,y).
+ϕ
+In other words, (x,y) holds iff there is a relator r which mediates these
+ϕ
+two individuals. More naturally, in this case, we can say that hold of x and
+y of type X and Y iff x to function as an X is depends on y functioning as a
+Y, and vice-versa. Notice that the functional restriction FunctioningHeart
+(FunctioningBody) is indeed not only an anti-rigid universal but also a
+relationally dependent one and, consequently, it conforms to the formulas (1)
+and (2) previously discussed: a FunctioningHeart is a Heart functioning as a
+
+===== [原文第 320 页] =====
+
+QUA INDIVIDUALS AND THE PROBLEM OF TRANSITIVITY IN MANDATORY
+PARTHOOD RELATIONS BETWEEN FUNCTIONAL COMPLEXES 297
+Heart in relation to a Body functioning as a Body, and vice-versa. To put in
+different terms, these functional restrictions of universals are types of Roles.
+The predicate ϕ to hold for instances of functional restrictions XF and YF
+requires the presence of a relator r to mediate these instances. This requires
+that the functional qua individuals inhering in the mediated instances of XF
+and YF share a genuine foundation. The formula (3) of generic functional
+dependence between X and Y can then be better expressed as:
+(4). GFD(X,Y) ≡ !( ∀ x (x::X) ∧ F(x,X) → ∃ y (y::Y) ∧ F(y,Y) ∧ ϕ (x,y))
+ϕ
+Notice that the predicate eliminates the possibility that formula (4) is
+trivially satisfied by its consequent being necessarily true. Another
+possibility for this formula being trivially satisfied is if its antecedent were to
+be necessarily false. This would imply that the (
+¬◊∃
+x (x::X)
+∧
+F(x,X)) is
+true, which in turn implies that ( ¬◊∃ x x::XF). However, this amounts at
+stating that the universal XF cannot be possibly instantiated. By adopting an
+Aristotelian theory of universals in chapter 6 and, therefore, rejecting the
+possibility of platonic universals, we require that every universal in the
+theory must be possibly instantiated. We conclude then that formula (4)
+cannot be trivially satisfied. Moreover, as discussed in chapter 6, a relator
+must mediate at least two distinct individuals. As a consequence, we have
+ϕ ¬
+that (x,y) implies (y = x), rendering this condition superfluous in the
+consequent of formula (4).
+Suppose that the universal X is a specialization of another universal A.
+Then not only every X is an A but whenever an X functions as such it also
+functions as an A (Vieu & Aurnague, ibid.). For example, suppose that X
+and A are the universals MechanicHeart and Heart, respectively. Whenever
+a MechanicHeart functions as a MechanicHeart, it also functions as a Heart,
+or alternatively, whenever a MechanicHeart bears the behaviour (or
+properties) of a functioning MechanicHeart, then it also bears the
+properties of a functioning Heart. This is illustrated in figure 7.16.
+Figure 7-16 Heart
+Propagation of
+Functioning to the
+Supertype MechanicHeart
+MechanicHeartF
+:: i
+q h1(h qua heart)
+h
+i q h2(h qua mechanic heart)
+
+===== [原文第 321 页] =====
+
+298 CHAPTER 7 ROLES
+We thus have that
+∧ →
+(5).(F(x,X) Subtype(X,Y)) F(x,Y)
+Moreover, we assume the following to hold:
+→ε
+(6). F(x,X) (x)
+That is to say, if x is functioning as an X in a given world then x exists in
+that world. As previously mentioned, we assume that concrete individuals
+are not necessarily existents. Therefore, we conclude that an individual X
+cannot necessarily function as an X either. In other words, a functional
+restriction of a universal is indeed an anti-rigid universal.
+Suppose the situation depicted in figure 7.17.
+Figure 7-17 C
+Propagation of General
+Functional Dependence
+to the Supertype
+A B
+GFD
+AF BF
+:: ::
+ϕ
+a b
+The universal A is generally functionally dependent on universal B. Thus,
+for every instance a of A that functions as such there is an instance b of B
+ϕ
+functioning as a B. Moreover, the predicate holds for a and b. Now, since
+b is also a C and, due to (5), b also functions as a C. Hence, we have that
+whenever an instance a of A functions as such there is an instance b of C
+ϕ
+that functions as a C. Since (a,b), we can derive that GFD(A,C). Thus, we
+have that the following is always true:
+∧ →
+(7). GFD(X,Y) Subtype(Y,Z) GFD(X,Z)
+Now, suppose the situation depicted in figure 7.18.
+
+===== [原文第 322 页] =====
+
+QUA INDIVIDUALS AND THE PROBLEM OF TRANSITIVITY IN MANDATORY
+PARTHOOD RELATIONS BETWEEN FUNCTIONAL COMPLEXES 299
+A B C
+Figure 7-18 Transitivity GFD GFD
+of General Functional
+Dependence AF BF CF
+:: :: ::
+a b c
+i i i
+q a ed q b ed q c
+ed
+< < <
+r
+In this model, every instance a of A functioning as an A bears a particular
+qbehaviour. The qua individual q is existentially dependent on the qua
+a a
+individual q, i.e., on the behaviour of a b functioning as a B. However, this
+b
+model also represents that if b functions as a B (bears q) there is a c
+b
+functioning as a C, i.e., bearing a C behavior q. Due to transitivity of
+c
+existential dependence, we have that q is existential dependent also on q.
+a c
+Additionally, q and q share the same foundation and so do q and q. Thus,
+a b b c
+q and q also must share the same foundation. In other words, whatever is
+a c
+responsible for creating q and q must also be responsible for creating q.
+a b c
+By definition (see chapter 6), a relator is an aggregation of qua individuals
+that share the same foundation. We can then define a relator r which
+ϕ ϕ
+consists of q, qand q. Consequently, we have that (a,b), (b,c) and
+a b c
+ϕ
+(a,c). Now, we have that for every instance a of A functioning as an A,
+ϕ
+there is an instance of c functioning as a C. Since (a,c), we then have that
+GFD(A,C). This argument shows that the following is always true:
+∧ →
+(8). GFD(X,Y) GFD(Y,Z) GFD(X,Z)
+Although formula (4) defines the notion of general dependence, we need in
+addition to establish that a functional dependence link holds precisely
+between two individual entities x and y:
+≡ ∧ ∧ ∧ →
+(9). IFD(x,X,y,Y) GFD(X,Y) x::X y::Y (F(x,X) F(y,Y))
+This predicate termed individual functional dependence states that if an
+individual x::X is individually functionally dependent of another individual y::Y
+then: (i) there is a generic functional dependence between their types; (ii) x
+
+===== [原文第 323 页] =====
+
+300 CHAPTER 7 ROLES
+and y are classified as those given types in that world; (iii) for x to function
+as a X in that world, then y must function as a Y.
+An example of individual functional dependence is one between a
+particular heart h and a particular body b in figures 7.14 and 7.15. As
+previously discussed, there is a generic functional dependence between the
+universals Heart and Body, and if in a given circumstance a heart h
+functions as a heart there is a body b that functions as a body in that
+circumstance.
+Let us now return to the example of figure 7.13 of a mandatory
+parthood relation between the universals Heart and Body. In this model, a
+particular heart h is not only functionally dependent of a body b in a given
+world, but h is also part of b. This type of the parthood relation is termed
+in (Vieu & Aurnague, 2005) direct functional parthood of type 1:
+Definition 7.1 (Direct Functional Part of type 1): An individual x
+instance of X is a direct functional part of type 1 of an individual y of type Y
+(symbolized as d (x,X,y,Y)) iff x is a part of y and x is individually
+1
+≡ ∧
+functionally dependent of y. Formally, d (x,X,y,Y) ((x < y)
+1
+IFD(x,X,y,Y)).
+■
+Examples of d include cuff-sleeve, stem-plant, carburetor-engine, finger-
+1
+hand, hand-arm, arm-body, hand-body, heart-body, heart-circulatory
+system.
+In conformance with the findings of (Vieu & Aurnague, 2005), we
+propose that a mandatory parthood relation between two functional
+complexes68 (such as the one depicted in figure 7.13) should be interpreted
+as a case of direct functional parthood. In this specific case, the model implies
+that: □( ∀ x x::Heart → (ε (x) → ∃ y y::Body ∧ d (x,Heart,y,Body))).
+1
+Now, suppose that we have a model such as the one represented of
+figure 7.19.
+Figure 7-19 Example of 1 1 1 1
+direct functional parts of Mitral Valve Heart Body
+type 1
+In this case, both the relationships between Heart and Body, and between
+Mitral Valve and Heart, are mapped in the instance level to cases of direct
+functional parthood(1), i.e.,
+(i) □( ∀ x x::Heart → (ε (x) → ∃ y y::Body ∧ d (x,Heart,y,Body)))
+1
+68 See definition of a functional complex in chapter 5.
+
+===== [原文第 324 页] =====
+
+QUA INDIVIDUALS AND THE PROBLEM OF TRANSITIVITY IN MANDATORY
+PARTHOOD RELATIONS BETWEEN FUNCTIONAL COMPLEXES 301
+(ii) □( ∀ x x::MitralValve → (ε (x) → ∃ y y::Heart
+∧
+d (x,MitralValve,y,Heart)))
+1
+The important question at this point is: from (i) and (ii), can we derive
+formula (iii) below?
+(iii) □( ∀ x x::MitralValve → (ε (x) →∃ y y::Body
+∧
+d (x,MitralValve,y, Body)))
+1
+We here adopt the so-called mereological continuism (Simons, 1987), which
+advocates that parthood only holds between existents. Since d implies
+1
+parthood, we conclude that d also holds exclusively between existents.
+1
+Thus, if in every world w that x::X exists there is a y::Y such d (x,X,y,Y) in
+1
+w then in every world w in which x::X exists there is a y::Y which also exists
+in w. Additionally, if in every world w that y::Y exists there is a z::X such
+that d (y,Y,z,Z) in w then in every world w in which y::Y exists there is a
+1
+z::Z which also exists in w. From this we conclude that in every world w
+that x::X exists there are y::Y and z::Z that also exist in w and both
+d (x,X,y,Y) and d (y,Y,z,Z) are true in that world. Consequently, we have
+1 1
+that (iii) follows from (i) and (ii) iff d is transitive. Thus, the question
+1
+above can be rephrased as: is direct functional parthood(1) a transitive
+relation?
+In the sequel we demonstrate that this is indeed the case. The
+abbreviations in the proofs are: (a) TFP (transitivity of formal parthood);
+(b) TLI (transitivity of the logical implication); (c) EC (Elimination of the
+Disjunction), and (d) IC (Introduction of the Disjunction).
+∧ →
+(T1) Theorem 1: d (x,X,y,Y) d (y,Y,z,Z) d (x,X,z,Z)
+1 1 1
+Proof:
+1. d (x,X,y,Y) T1
+1
+2. d (y,Y,z,Z) T1
+1
+3. (x < y)
+∧
+IFD(x,X,y,Y) 1, Definition 7.1
+4. GFD(X,Y)
+∧
+x::X
+∧
+y::Y
+∧
+(F(x,X)
+→
+F(y,Y)) 3, (8)
+5. (y < z)
+∧
+IFD(y,Y,z,Z) 2, Definition 7.1
+6. GFD(Y,Z)
+∧
+y::Y
+∧
+z::Z
+∧
+(F(y,Y)
+→
+F(z,Z)) 5, (8)
+7. (x < z) 3,5, TFP
+8. GFD(X,Z) 4,6, (7)
+9. (x::X)
+∧
+(z::Z) 4,6, EC
+10. (F(x,X)
+→
+F(z,Z)) 4,6, TLI
+11. GFD(X,Z)
+∧
+(x::X)
+∧
+(z::Z) (F(x,X)
+→
+F(z,Z)) 8,9,10, IC
+
+===== [原文第 325 页] =====
+
+302 CHAPTER 7 ROLES
+12. IFD(x,X,z,Z) 11, (8)
+13. (x < z)
+∧
+IFD(x,X,z,Z) 7,12, IC
+14. d (x,X,z,Z) 13, Definition 7.1
+1
+□
+We can generalize this result for any chain of direct functional dependence
+in a model. Another example of such case is depicted in figure 7.20.
+Figure 7-20 Examples 1 1 1 1
+of direct functional parts Carburetor Engine Machine
+of type 1; transitivity
+always hold across
+parthood relations of this In models such 7.13 and 7.20, the mandatory parthood relation represents
+type functional dependence in both directions. Take for instance figure 7.20. As
+discussed in chapter 5, the minimum cardinality constraint of 1 in the
+Engine association end of the aggregation relation between Carburator and
+Engine implies that every instance of Carburator necessitates an Engine to
+function as a Carburator. Likewise, the minimum cardinality constraint of 1
+in the Carburator association end of that relation implies that every Engine
+necessitates a Carburator to function as an Engine. (Vieu & Aurnague,
+2005) name this type of functional parthood in which x is part of y but y as Y
+is individually functionally dependent on x as an X direct functional parthood (2):
+Definition 7.2 (Direct Functional Part of type 2): An individual x
+instance of X is a direct functional part of type 2 of an individual y of type Y
+(symbolized as d (x,X,y,Y)) iff x is a part of y and y is individually
+2
+≡ ∧
+functionally dependent of x. Formally, d (x,X,y,Y) (x < y)
+2
+IFD(y,Y,x,X).
+■
+Examples of d include wall-house, engine-car, electron-atom, atom-
+2
+molecule, finger-hand, hand-arm, cell-heart, and feather-canary.
+In the sequel, we prove that d is also transitive.
+2
+∧ →
+(T2) Theorem 2: d (x,X,y,Y) d (y,Y,z,Z) d (x,X,z,Z)
+2 2 2
+Proof:
+(1). d (x,X,y,Y) T2
+2
+(2). d (y,Y,z,Z) T2
+2
+(3). (x < y)
+∧
+IFD(y,Y,x,X) 1, Definition 7.2
+(4). GFD(Y,X)
+∧
+y::Y
+∧
+x::X
+∧
+(F(y,Y)
+→
+F(x,X)) 3, (8)
+
+===== [原文第 326 页] =====
+
+QUA INDIVIDUALS AND THE PROBLEM OF TRANSITIVITY IN MANDATORY
+PARTHOOD RELATIONS BETWEEN FUNCTIONAL COMPLEXES 303
+(5). (y < z)
+∧
+IFD(z,Z,y,Y) 2, Definition 7.2
+(6). GFD(Z,Y)
+∧
+z::Z
+∧
+y::Y
+∧
+(F(z,Z)
+→
+F(y,Y)) 5, (8)
+(7). (x < z) 3,5, TFP
+(8). GFD(Z,X) 4,6, (7)
+(9). (z::Z)
+∧
+(x::X) 4,6, EC
+(10). (F(z,Z)
+→
+F(x,X)) 4,6, TLI
+(11). GFD(Z,X)
+∧
+(z::Z)
+∧
+(x::X) (F(z,Z)
+→
+F(x,X)) 8,9,10, IC
+(12). IFD(z,Z,x,X) 11, (8)
+(13). (x < z)
+∧
+IFD(z,Z,x,X) 7,12,IC
+(14). d (x,X,z,Z) 13, Definition 7.2
+2
+□
+Whenever in a conceptual model we have a representation of a mandatory
+parthood relation between complex objects such as in figures 7.13 and
+7.20, we have both a case of d and a case of d . In particular, the model of
+1 2
+figure 7.20 implies both formulas below:
+(i) □( ∀ x x::Carburator → (ε (x) → ∃ y y::Engine ∧
+d (x,Carburator,y,Engine)))
+1
+(ii) □( ∀ x x:: Engine → (ε (x) → ∃ y y:: Carburator ∧
+d (y,Carburator,x,Engine)))
+2
+Since both d and d are transitive, we maintain that transitivity holds within
+1 2
+any chain of direct functional dependence relations in a conceptual model.
+Now, take for instance the relationship depicted in figure 7.21 below.
+Figure 7-21 Example of 1 1
+an indirect functional Human Heart «kind»
+parthood of type 1 (from d d 2 d 1 Person
+2
+Human Heart to
+1
+Musician) 0..1
+«role»
+Musician
+i
+1
+Every human heart necessitates a person, and every person necessitates a
+human heart, i.e., both d and d hold between direct instances of human
+1 2
+heart and person. Moreover, every musician is a person. So, as any person,
+a musician necessitates a human heart, i.e., d holds also between instances
+2
+of human heart and musician. However, it is not the case that a direct
+functional dependence holds between human heart and musician. A human
+heart necessitates a person, but this person does not have to be a musician
+(this is made evident by the cardinality 0..1 of the inherited relation
+between these two universals). This type of relationship is termed indirect
+
+===== [原文第 327 页] =====
+
+304 CHAPTER 7 ROLES
+functional parthood (1) in (Vieu & Aurnague, 2005) and it is defined as
+follows:
+≡
+Definition 7.3 (Indirect Functional Part of type 1): i (x,X,y,Y) (x
+1
+∧
+< y) IIFD(x,X,y,Y). IIFD(x,X,y,Y) is the relation of individual indirect
+functional dependence and is defined as
+≡ ∧∃ ∧
+(9). IIFD(x,X,y,Y) y::Y Z (Subtype(Y,Z) IFD(x,X,y,Z)).
+■
+To put it in a simple way, x as an X is individually indirect functional
+dependent of y as a Y iff for x to function as an X, y must function as a Z,
+whereas Z is a more general universal (subsuming that Y) that y instantiates.
+Examples of i include handle-door (with “movable entity” for type
+1
+subsuming “door”), door-house (with “wall, enclosure or building”
+subsuming “house”), engine-car (with “machine” subsuming “car”), brick-
+wall (with “construction” subsuming “wall”), valve-carburetor (with “fluid-
+holding device” subsuming carburetor), cell-heart (with “organ” subsuming
+“heart”), feather-canary (with “bird” subsuming “canary”).
+Now, take the model depicted in figure 7.22 below. There are two
+potential parthood relations A and B. The relation A between Mitral Valve
+and Musician holds iff transitivity holds across (Mitral Valve ⎯ →⎯ d1 Human
+Heart) and (Human Heart ⎯ →⎯ i1 Musician), since in the other reading of
+these relations, i.e., (Mitral Valve
+⎯ →⎯d2
+Human Heart) and (Human
+Heart ⎯ →⎯ d1 Musician), transitivity is already guaranteed by theorem
+∧
+(T2). To put it baldly, relation A is transitive in this case iff d (x,X,y,Y)
+1
+→
+i (y,Y,z,Z) i (x,X,z,Z) is a theorem. Likewise, relation B is transitive
+1 1
+∧ →
+in this case iff i (x,X,y,Y) d (y,Y,z,Z) i (x,X,z,Z) is a theorem.
+1 1 1
+Figure 7-22 Two B (?)
+candidate parthood
+relations due to 1 1 1 1
+transitivity. «kind»
+Mitral Valve Human Heart
+d 2 d1 d2 d 2 d 1 Person
+1
+0..1 1 1
+«role»
+Orchestra
+Musician
+i1 d2 d1
+A (?)
+
+===== [原文第 328 页] =====
+
+QUA INDIVIDUALS AND THE PROBLEM OF TRANSITIVITY IN MANDATORY
+PARTHOOD RELATIONS BETWEEN FUNCTIONAL COMPLEXES 305
+∧ → ∨
+As we show in the sequel, d (x,X,y,Y) i (y,Y,z,Z) d (x,X,z,Z)
+1 1 1
+∧ →
+i (x,X,z,Z) is a theorem (T3) while i (x,X,y,Y) d (y,Y,z,Z)
+1 1 1
+d (x,X,z,Z) ∨ i (x,X,z,Z) is not. Therefore, whilst A is a case of indirect
+1 1
+functional parthood between Mitral Valve and Musician, relation B is not
+warranted and, hence, must not exist in figure 7.22.
+∧ →
+(T3) Theorem 3: d (x,X,y,Y) i (y,Y,z,Z) i (x,X,z,Z)
+1 1 1
+Proof:
+(1). d (x,X,y,Y) T3
+1
+(2). i (y,Y,z,Z) T3
+1
+(3). (x < y)
+∧
+IFD(x,X,y,Y) 1, Definition 7.1
+(4). GFD(X,Y)
+∧
+x::X
+∧
+y::Y
+∧
+(F(x,X)
+→
+F(y,Y)) 3, (8)
+(5). (y < z)
+∧
+IIFD(y,Y,z,Z) 2, Definition 7.3
+(6). z::Z
+∧ ∃
+W (Subtype(Z,W)
+∧
+IFD(y,Y,z,W)) 5, (9)
+(7). GFD(Y,W)
+∧
+y::Y
+∧
+z::W
+∧
+(F(y,Y)
+→
+F(z,W)) 6, (8)
+(8). (x < z) 3,5,TFP
+(9). GFD(X,W) 4,7, (7)
+(10). (x::X)
+∧
+(z::W) 4,7, EC
+(11). (F(x,X)
+→
+F(z,W)) 4,7,TLI
+(12). GFD(X,W)
+∧
+(x::X)
+∧
+(z::W) (F(x,X)
+→
+F(z,W)) 9,10,11,IC
+(13). IFD(x,X,z,W) 12, (8)
+(14). z::Z
+∧ ∃
+W (Subtype(Z,W)
+∧
+IFD(x,X,z,W) 6,13,IC
+(15). IIFD(x,X,z,Z) 14, (9)
+(16). (x < z)
+∧
+IIFD(x,X,z,Z) 8,15, IC
+(17). i (x,X,z,Z) 16, Definition 7.3
+1
+□
+Let us now modify the model of figure 7.22 to depict a more realistic
+conceptualization. In this modified specification (figure 7.23) we have that
+every Blood Pump is part of a Circulatory System and necessitates a
+Circulatory System in order to work as such (d ). Likewise, every
+1
+Circulatory System has as part a Blood Pump and necessitates the latter to
+work as such (d ). As any Blood Pump, a Biological Heart is part of a
+2
+Circulatory System and necessitates a Circulatory System to work as such,
+i.e., direct functional dependence (2) is inherited by Biological Heart from the
+subsuming universal. The same obviously holds for Artificial Heart.
+However, it is not the case that a Circulatory System is directly functionally
+dependent of a Biological Heart specifically. To put it in an alternative way,
+a Circulatory System, in order to function as such, relies on the behavior of
+
+===== [原文第 329 页] =====
+
+306 CHAPTER 7 ROLES
+a Blood Pump, but this behavior does not have to be afforded in the specific
+way a Biological Heart does. In (Vieu & Aurnague, 2005), this type of
+relationship between Biological Heart and Circulatory System is termed
+indirect functional parthood (2) and it is defined as follows:
+≡
+Definition 7.4 (Indirect Functional Part of type 2): i (x,X,y,Y) (x
+2
+∧
+< y) IIFD(y,Y,x,X).
+■
+Examples of i include heart-circulatory system (with “blood pump”
+2
+subsuming “heart”), brick-wall (with “construction material” subsuming
+“brick”).
+Figure 7-23 Example of 1 1
+«category»
+an indirect functional Coronary Circulatory System
+parthood of type 2 (from
+Blood Pump d2 d1
+d1
+Biological Heart to
+1
+Coronary Circulatory 1 1
+System) and of a Heart Cell Biological Heart Artificial Heart
+d d
+candidate parthood 2 1 i2
+relationship (C) due to 0..1
+transitivity
+C (?)
+Once more, we have the question: does transitivity hold across (Heart Cell
+⎯ →⎯d2 Biological Heart) and (Biological Heart ⎯ →⎯ i2 Coronary
+Circulatory System)? In the other reading we have (Heart Cell
+Valve ⎯ →⎯ d1 Biological Heart) and (Biological Heart ⎯ →⎯ d1 Coronary
+Circulatory System), thus, relation C is warranted iff the question above is
+answered affirmatively. The answer in this case is negative, since
+∧ → ∨
+d (x,X,y,Y) i (y,Y,z,Z) d (x,X,z,Z) i (x,X,z,Z) cannot be shown
+2 2 2 2
+to be a theorem in this theory. However, the following is a theorem:
+∧ →
+(T4) Theorem 4: i (x,X,y,Y) d (y,Y,z,Z) i (x,X,z,Z)
+2 2 2
+Proof:
+(15). i (x,X,y,Y) T4
+2
+(16). d (y,Y,z,Z) T4
+2
+(17). (x < y)
+∧
+IIFD(y,Y,x,X) 1, Definition 7.4
+(18). (y < z)
+∧
+IFD(z,Z,y,Y) 2, Definition 7.2
+(19). x::X
+∧∃
+W (Subtype(X,W)
+∧
+IFD(y,Y,x,W)) 3, (9)
+(20). GFD(Y,W)
+∧
+y::Y
+∧
+x::W
+∧
+(F(y,Y)
+→
+F(x,W)) 5, (8)
+
+===== [原文第 330 页] =====
+
+QUA INDIVIDUALS AND THE PROBLEM OF TRANSITIVITY IN MANDATORY
+PARTHOOD RELATIONS BETWEEN FUNCTIONAL COMPLEXES 307
+(21). GFD(Z,Y)
+∧
+z::Z
+∧
+y::Y
+∧
+(F(z,Z)
+→
+F(y,Y)) 4, (8)
+(22). (x < z) 3,4, TFP
+(23). GFD(Z,W) 6,7, (7)
+(24). (z::Z)
+∧
+(x::W) 6,7,EC
+(25). (F(z,Z)
+→
+F(x,W)) 6,7,TLI
+(26). GFD(Z,W)
+∧
+(z::Z)
+∧
+(x::W) (F(z,Z)
+→
+F(x,W)) 9,10,11,IC
+(27). IFD(z,Z,x,W) 12,(8)
+(28). x::X
+∧ ∃
+W (Subtype(X,W)
+∧
+IFD(z,Z,x,W) 5,13,IC
+(29). IIFD(z,Z,x,X) 14,(9)
+(30). (x < z)
+∧
+IIFD(z,Z,x,X) 8,15,IC
+(31). i (x,X,z,Z) 16, Definition 7.4
+2
+□
+Due to this theorem we have that the relation D between Biological Heart
+and Circulatory System (depicted in figure 7.24 below) is warranted, since
+transitivity holds across (Biological Heart ⎯ →⎯ i2 Coronary Circulatory
+System) and (Coronary Circulatory System
+⎯ →⎯d2
+Circulatory System) in
+this case.
+Figure 7-24 Example of 1 1 1 1
+«category»
+an indirect functional Coronary Circulatory System Circulatory System
+p to a r t t r h a o n o si d ti v o i f t y ty ( p fr e o m 2 due Blood Pump d 2 0..1 d 1 1 d 1 d 2 d 1 d 1
+Biological Heart to 1
+Biological Heart
+Circulatory System) i
+i2 2
+0..1
+D
+Figure 7.25 below summarizes the results of this section in the following
+manner: Mandatory parthood between complex objects (functional
+parthood) is a non-transitive relation (i.e., transitive in certain cases and
+intransitive in others). Transitivity can be guaranteed for these relations
+only in cases where the patterns of figures (7.25.a-c) occur.
+
+===== [原文第 331 页] =====
+
+308 CHAPTER 7 ROLES
+A B C A B C
+Figure 7-25 The
+patterns of figures (a), D
+(b) and (c) represent (a) (b)
+cases in which a derived
+transitive parthood
+A B C A B
+relation can be inferred.
+Intransitive cases are
+shown in figures (d) and D D C
+(e) (c)
+X
+B C
+(d)
+A D
+X
+(e)
+7.5 Final Considerations
+In this chapter, we build upon some of the results developed in chapters 4,
+5 and 6 of this thesis to provide a foundation for the modeling concept of
+roles.
+First, by employing the categories from the theory of universals
+presented in chapter 4 and its postulates, we were able to propose a design
+pattern to target a recurrent problem in role modeling discussed in the
+literature. We believe that the definition of design patterns capturing
+standard solutions for ontological modeling problems contribute greatly to
+the task of defining sound engineering tools for conceptual modeling.
+Nonetheless, the investigation of ontological design patterns is still in its
+infancy, and very few examples exist in the literature. Two examples are the
+whole-part design pattern introduced in (Guizzardi & Falbo & Pereira Filho,
+2002) and the Inflammation pattern proposed in (Gangemi & Catenacci &
+Battaglia, 2004).
+In chapter 5, we present a number of modal meta-properties
+characterizing part-whole relations. Here, we use these meta-properties to
+investigate their intertwining with anti-rigid universals and, in particular,
+with role universals standing as wholes in parthood relationships. We use
+the distinction between de re and de dicto modality in the literature of
+philosophical logic to characterize the different formal properties of the
+relations of specific dependence parthood from the whole to the part,
+depending whether the whole universal is rigid or anti-rigid.
+By using the concept of role (as anti-rigid and relationally dependent
+sortals) introduced in chapter 4, and the concept of qua individuals
+
+===== [原文第 332 页] =====
+
+FINAL CONSIDERATIONS 309
+(externally dependent modes) introduced in chapter 6, we manage to
+reconcile two incompatible views of roles present in the literature, as well
+as to present a modeling solution that retains the benefits of both
+approaches.
+Finally, in chapter 5, we have discussed the so-called problem of
+fallacious transitivity in part-whole relations. In that chapter, we address
+this problem for three types of conceptual parthood, namely, the
+subQuantityOf, subCollectionOf and memberOf relations. However, the
+remaining relation (componentOf) is the one which is most commonly
+represented in conceptual models, since most individuals represented in
+these models are functional complexes. As discussed in that chapter,
+transitivity among componentOf relations only holds in certain contexts, but
+the definition of these contexts typically demands a substantial knowledge
+of the modeling domain and of the characterizing relations that unify its
+entities. With the intent to provide some methodological tools for helping
+the modeler in this task, we propose a number of visual patterns that can be
+used to delimit these contexts in conceptual class diagrams. The patterns
+are elaborated by using the concepts of relators, qua individuals and
+existential dependency relations discussed in chapter 6, but chiefly by
+building on the pioneering theory of transitivity of linguistic functional
+parthood relations proposed by (Vieu & Aurnague, 2005).
+
+===== [原文第 333 页] =====
+
+
+
+===== [原文第 334 页] =====
+
+8
+Chapter
+8. A Case Study on Ontology-Based
+Evaluation and Re-Design
+In this chapter, we conduct two complementary case studies of the
+techniques developed in this thesis.
+Firstly, in order to demonstrate the language evaluation framework
+proposed in chapter 2, we systematically analyze and re-design the Unified
+Modeling Language (UML) as a conceptual modeling language. To achieve
+this objective, we employ the foundational ontology proposed throughout
+chapters 4 to 7 of this thesis as a basis for the evaluation of the current
+UML 2.0 metamodel, and for the definition of the real-world semantics of
+the ontologically well-founded version of UML that results from this re-
+designing process. This process is conducted in three complementary
+sections: section 8.1 uses the results mainly from chapter 4 to address the
+UML metamodel elements of class and class taxonomies; section 8.2 uses the
+results mainly from chapter 6, taking a broader view on UML classifiers
+(which include, besides classes, also associations, datatypes and interfaces),
+but also analyzing the UML Property metaclass (e.g., attributes and
+association ends); Finally, section 8.3 uses the results mainly from chapter 5
+to address the representation of meronymic relations (e.g., composition
+and aggregation) in the UML metamodel. We employ the same structure in
+each of these three subsections: each subsection contains two parts; in the
+first part we always present a relevant fragment of the UML metamodel; in
+a second part we do three things, namely, (a) analyze this fragment in terms
+of a suitable part of our foundational ontology; (b) propose a revised
+version of the UML metamodel in conformance with the foundation
+ontology; (c) propose a modelling profile that implements the revised
+metamodel.
+Secondly, once the language has been re-designed, in section 8.5 we
+demonstrate its adequacy in tackling some recurrent representation
+problems as well as some problems of semantic interoperability in the
+
+===== [原文第 335 页] =====
+
+312 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+modeling and integration of lightweight ontologies to be used for context-
+aware service platforms.
+Section 8.5 presents some final considerations for this chapter.
+8.1 Classes and Generalization
+8.1.1 The UML Metamodel
+In this section we briefly present the UML metamodel, focusing on static
+elements and, in particular, those modeling primitives used in the
+construction of UML class diagrams. From now on, we refer to the UML
+2.0 Superstructure Specification (OMG, 2003c) when quoting in italics the
+definition of elements of the UML metamodel.
+Figure 8.1 below depicts a fragment of the UML metamodel featuring
+the metaclasses which are more relevant for the purpose of this discussion.
+In particular, we focus our discussion on those meta-constructs highlighted
+in this figure, namely, Classifier, Class, Generalization and GeneralizationSet.
+Figure 8-1 Excerpt from
+the UML metamodel 1..* /relatedElement
+featuring the Element
+metaclasses Classifier, /source 1..*
+Class, Generalization and NamedElement 1..* /target
+GeneralizationSet name:String[0..1]
+Relationship
+DirectedRelationship
+Type
+specific generalization
+*
+Classifier Generalization
+isAbstract:Boolean = false 1 *
+/general *
+1 general
+Class
+GeneralizationSet *
+isCovering:Boolean = false
+isDisjoint:Boolean = true
+In the UML superstructure specification, a classifier is defined as follows:
+“A classifier is a classification of instances according to their features. [It] may
+participate in generalization relationships with other Classifiers [, in which case] an
+instance of a specific Classifier is also an (indirect) instance of each of the general
+Classifiers. Any constraint applying to instances of the general classifier also applies to
+
+===== [原文第 336 页] =====
+
+CLASSES AND GENERALIZATION 313
+instances of the specific classifier. A Classifier defines a type. Type conformance between
+generalizable Classifiers is defined so that a Classifier conforms to itself and to all of its
+ancestors in the generalization hierarchy. [It] can specify a generalization hierarchy by
+referencing its general classifiers. If [the classifier’s attribute isAbstract =] true, the
+Classifier does not provide a complete declaration and can typically not be instantiated.
+An abstract classifier is intended to be used by other classifiers, e.g. as the target of
+general metarelationships or generalization relationships. [The] default value is false.”
+A classifier in UML is a general abstract metaclass that subsumes other
+metaclasses such as Class, Association, Interface and Datatype. Its main purpose
+is to describe the general aspects of property (attribute) description and
+generalization hierarchies (taxonomies) for its subclasses. As recognized in
+the UML specification, among its different subtypes “class is the most widely
+used classifier”. A class is a type of classifier that “describes a set of Objects sharing
+a collection of Features, including Operations, Attributes and Methods, that are
+common to the set of Objects… [Its purpose] is to specify a classification of objects
+and to specify the features that characterize the structure and behavior of those
+objects”.
+In UML, a generalization is shown as a line with a hollow triangle as an
+arrowhead between the symbols representing the involved classifiers. The
+arrowhead points to the symbol representing the general classifier. A
+generalization relationship may be connected to a GeneralizationSet. This can
+be depicted graphically in one the following ways:
+1. By placing the name of the GeneralizationSet explicitly in an adjacent
+position to that of the generalization symbol. Therefore, all
+Generalization relationships with the same GeneralizationSet name are
+part of the same GeneralizationSet (figure 8.2.a);
+2. By drawing two or more lines (ends of the generalization line symbol)
+that converge to a single arrowhead. This symbolizes that all the specific
+classifiers belong to the same GeneralizationSet (figure 8.2.b);
+3. By drawing a dashed line across those lines with separate arrowheads
+that are meant to be part of the same set. This dashed line designates
+the GeneralizationSet (figure 8.2.c).
+In cases (b) and (c), the representation of the GeneralizationSet name is
+optional.
+A GeneralizationSet defines a particular set of Generalization
+relationships that describe the way in which a specific Classifier (or
+superclass) may be partitioned. For example, in figures 8.2.a, 8.2.b and
+8.2.c below, a GeneralizationSet named gender defines the partitioning of
+class Person in the two subclasses: MalePerson and FemalePerson.
+
+===== [原文第 337 页] =====
+
+314 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+However, in the UML specification, the term partition is not used
+necessarily in the mathematical sense. This is only the case if both attributes
+isCovering and isDisjoint of a GeneralizationSet have the true value. In the case
+of the aforementioned example, if (isCovering = true) then every instance of
+Person must be either an instance of MalePerson or FemalePerson, i.e., in
+every world the extensions of the subclasses that are part of the
+generalization set exhaust the extension of their superclass. If (isDisjoint =
+true) then there is no instance of Person who can be both and instance of
+MalePerson and of FemalePerson, i.e., within a world, the extensions of the
+subclasses that are part of the generalization set are necessarily mutually
+disjoint. The default interpretation in UML is that (isDisjoint = true) but
+(isCovering = false).
+Figure 8-2 Alternative Person Person Person
+representations for a gender gender gender gender
+GeneralizationSet
+MalePerson FemalePerson MalePerson FemalePerson MalePerson FemalePerson
+(a) (b) (c)
+8.1.2 Ontological Interpretation and Re-Design
+In this section we focus in a special sense of the UML metaclass Class. By
+class hereby we mean the notion of a first-order class, as opposed to
+powertypes, and one whose instances are single objects, as opposed to
+association classes, whose instances are tuples of objects.
+In this sense, the ontological interpretation of a UML Class is that of a
+monadic universal (see figure 8.3). Class diagrams are intended to represent
+the static structure of a domain. For this reason, we take here that classes
+should always be interpreted as representing endurant universals. In addition,
+since substantials are prior to Moments from an identification point of
+view, i.e., the latter are identificationally dependent on the former (Schneider,
+2003b), it is typically the case that most classes in a class diagram should be
+interpreted as substantial universals. In fact, we prescribe that a non-
+stereotyped class in a class diagram should be interpreted as a substantial
+universal.
+Classes are therefore the representation of general terms in a
+description of a domain. A general requirement in conceptual modeling
+languages is that the represented instances must have a definite identity
+(Borgida, 1990). For this reason, classes in a class diagram representing
+substantial universals should always be interpreted as Object universals.
+In chapter 4 of this thesis, we present a theory that proposes a number
+of ontological distinctions that refine the category of Object Universal. One of
+the sorts of object universal is a substance sortal, or a Kind. As discussed in
+
+===== [原文第 338 页] =====
+
+CLASSES AND GENERALIZATION 315
+depth in chapter 5 of this thesis, within the category of kinds, we can make
+three further types distinctions, based on the ontological categories of their
+instances. These distinctions are quantity kind, collective kind and functional
+complex kind. Functional complex kinds are certainly the most commonly
+represented kinds in conceptual specifications. For this reason, for now on,
+we simply write kind when referring to a functional complex kind. These
+ontological distinctions are depicted in figure 8.3 below.
+Figure 8-3 Ontological Universal
+Distinctions among
+Substantial Universals {disjoint}
+Monadic Universal Relation
+{disjoint}
+Substantial Universal Moment Universal
+{disjoint, complete}
+SortalUniversal MixinUniversal
+{disjoint, complete} {disjoint, complete}
+AntiRigidSortal RigidMixin NonRigidMixin
+RigidSortal
+{disjoint, complete}
+{disjoint, complete}
+{disjoint, complete}
+AntiRigidMixin SemiRigidMixin
+Substance Sortal SubKind Phase Role Category RoleMixin Mixin
+{disjoint, complete}
+Kind Quantity Collective
+If we make a representation mapping from the ontology of figure 8.3 to the
+UML metamodel, we can map the category of Monadic Universal to the UML
+element of a Class. However, by carrying on this process, we realize that in
+UML there are no modeling constructs that represent the ontological
+categories specializing Object Universal in this figure. In other words, there
+are ontological concepts prescribed by our reference ontology that are not
+represented by any modeling construct in the language. This amounts to a
+
+===== [原文第 339 页] =====
+
+316 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+case of ontological incompleteness at the modeling language level (see
+section 2.3.4).
+Figure 8-4 Revised
+fragment of the UML NamedElement Type 1..* /relatedElement
+metamodel according to name:String[0..1] Element
+the ontological /source 1..*
+categories of figure 8.3 1..* /target
+specific
+*
+Classifier
+isAbstract:Boolean = false 1 Relationship
+/general
+1 general DirectedRelationship
+Class
+generalization
+Generalization
+GeneralizationSet * * *
+isCovering:Boolean = false
+isDisjoint:Boolean = true
+Object Class
+{disjoint, complete}
+Sortal Class Mixin Class
+{disjoint, complete} {disjoint, complete}
+Rigid Sortal Class Anti Rigid Sortal Class Rigid Mixin Class Non Rigid Mixin Class
+{disjoint, complete}
+{disjoint, complete} {disjoint, complete}
+Anti Rigid Mixin Class Semi Rigid Mixin
+Substance Sortal SubKind Phase Role Category RoleMixin Mixin
+{disjoint, complete}
+Collective
+Kind Quantity
+isExtensional:Boolean
+In order to remedy this problem, we propose a first extension to UML that
+represents finer-grained distinctions between different types of classes. We,
+thus, define extensions of the UML metaclass Class to represents each of the
+leaf ontological categories specializing substantial universal in figure 8.3. The
+extended UML metamodel must also include a number of constraints
+(derived from the postulates of the theories presented in chapters 4 and 5)
+that restrict the ways the introduced elements can be related. The goal is to
+have a metamodel such that all syntactically correct specifications according
+to this metamodel have logical models that are intended world structures of the
+conceptualizations they are supposed to represent (see section 3.4.1).
+In figure 8.4 above we present an extension of the UML meta-model in
+order to represent the ontological concepts discussed in this section. The
+
+===== [原文第 340 页] =====
+
+CLASSES AND GENERALIZATION 317
+concrete metaclasses in this figure (highlighted in grey) represent the leaf
+ontological distinctions among the category of Object Universals prescribed by
+our theory.
+In the sequel, we define a profile that implements the metaclasses of this
+(extended) UML metamodel, as well as their interrelationships and
+contraints. By using this profile, the concrete Object classes in figure 8.4 are
+represented in conceptual models as stereotyped classes representing each
+of the considered ontological distinctions. Likewise, the admissible relations
+between these ontological categories, derived from the postulates of our
+theory, are represented in the profile as syntactical constraints governing
+the admissible relations between the corresponding stereotyped classes.
+This modeling profile is presented in table 8.1 below.
+Table 8-1 Ontologically Metaclass Description
+Well-Founded UML Substance Sortal Substance Sortal is an abstract metaclass that represents the general
+modelling profile
+properties of all substance sortals, i.e., rigid, relationally independent
+according to the
+object universals that supply a principle of identity for their instances.
+ontological categories of
+Substance Sortal has no concrete syntax. Thus, symbolic representations
+figure 8.3
+are defined by each of its concrete subclasses.
+Constraints
+1. Every substantial object represented in a conceptual model using this profile must be an
+instance of a substance sortal, directly or indirectly. This means that every concrete element
+of this profile used in a class diagram (isAbstract = false) must include in its general
+collection one class stereotyped as either «kind», «quantity» or «collective». This constraint
+is a refinement of postulate 4.1 in chapter 4;
+2. A substantial object represented in a conceptual model using this profile cannot be an
+instance of more than one ultimate substance sortal. This means that any stereotyped class
+in this profile used in a class diagram must not include in its general collection more than
+one substance sortal class. Moreover, a substance sortal must also not include another
+substance sortal nor a « subkind » in its general collection, i.e., a substance sortal cannot
+have as a supertype a member of {«kind», «subkind», «quantity», «collective»}. This
+constraint is a refinement of postulate 4.2 in chapter 4;
+3. A Class representing a rigid substantial universal cannot be a subclass of a Class
+representing an anti-rigid universal. Thus, a substance sortal cannot have as a supertype
+(must not include in its general collection) a member of {«phase», «role», «roleMixin»}.
+This constraint is a result of postulate 4.3 in chapter 4.
+Stereotype Description
+«kind» A «kind» represents a substance sortal whose instances are functional
+A complexes. Examples include instances of Natural Kinds (such as
+Person, Dog, Tree) and of artifacts (Chair, Car, Television).
+
+===== [原文第 341 页] =====
+
+318 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Stereotype Description
+«quantity» A «quantity» represents a substance sortal whose instances are
+A quantities. Examples are those stuff universals that are typically referred
+in natural language by mass general terms (e.g., Gold, Water, Sand,
+Clay).
+Stereotype Description
+«collective» A «collective» represents a substance sortal whose instances are
+A collectives, i.e., they are collections of complexes that have a uniform
+structure. Examples include a deck of cards, a forest, a group of people,
+a pile of bricks. Collectives can typically relate to complexes via a
+constitution relation. For example, a pile of bricks that constitutes a wall,
+a group of people that constitutes a football team. In this case, the
+collectives typically have an extensional principle of identity, in contrast
+to the complexes they constitute. For instance, The Beatles was in a
+given world w constituted by the collective {John, Paul, George, Pete}
+and in another world w’ constituted by the collective {John, Paul,
+George, Ringo}. The replacement of Pete Best by Ringo Star does not
+alter the identity of the band, but creates a numerically different group of
+people.
+Constraints
+1. A collective can be extensional. In this case the meta-attribute isExtensional defined in
+figure 8.4 is equal to True. This means that all its parts are essential and the change (or
+destruction) of any of its parts terminates the existence of the collective. We use the symbol
+{extensional} to represent an extensional collective.
+Stereotype Description
+«subkind» A «subkind» is a rigid, relationally independent restriction of a substance
+A sortal that carries the principle of identity supplied by it. An example
+could be the subkind MalePerson of the kind Person. In general, the
+A stereotype «subkind» can be omitted in conceptual models without loss
+of clarity.
+Constraints
+1. Following postulate 4.3, a «subkind» cannot have as a supertype (must not include in its
+general collection) a member of {«phase», «role», «roleMixin»}.
+Stereotype Description
+«phase» A «phase» represents the phased-sortals phase, i.e. anti-rigid and
+A relationally independent universals defined as part of a partition of a
+substance sortal. For instance, 〈Catterpillar, Butterfly〉 partitions the kind
+Lepdopterum.
+
+===== [原文第 342 页] =====
+
+CLASSES AND GENERALIZATION 319
+Constraints
+1. Phases are anti-rigid universals and, thus, a «phase» cannot appear in a conceptual model
+as a supertype of a rigid universal (postulate 4.3);
+2. The phases {P…P} that form a phase-partition of a substance sortal S are represented
+1 n
+in a class diagram as a disjoint and complete generalization set. In other words, a
+GeneralizationSet with (isCovering = true) and (isDisjoint = true) is used in a representation
+mapping as the representation for the ontological concept of a phase-partition.
+Stereotype Description
+«role» A «role» represents a phased-sortal role, i.e. anti-rigid and relationally
+A dependent universal. For instance, the role student is played by an
+instance of the kind Person.
+Constraints
+1. Roles anti-rigid universals and, thus, a «role» cannot appear in a conceptual model as a
+supertype of a rigid universal (postulate 4.3);
+2. Let X be a class stereotyped as «role» and r be an association representing X’s restriction
+condition. Then, #X.r ≥ 1. This constraint is elaborated in the next section, after additional
+elements of the UML metamodel are considered.
+Metaclass Description
+Mixin Class Mixin Class is an abstract metaclass that represents the general
+properties of all mixins, i.e., non-sortals (or dispersive universals). Mixin
+Class has no concrete syntax. Thus, symbolic representations are
+defined by each of its concrete subclasses.
+Constraints
+1. Following postulate 4.4 we have that a class representing a non-sortal universal cannot be
+a subclass of a class representing a Sortal. As a consequence of this postulate we have that a
+mixin class cannot have as a supertype (must not include in its general collection) a member
+of {«kind», «quantity», «collective», «subkind», «phase», «role»}.
+2. Moreover, as a consequence of postulate 4.1, a non-sortal cannot have direct instances.
+Therefore, a mixin class must always be depicted as an abstract class (isAbstract = true).
+Stereotype Description
+«category» A «category» represents a rigid and relationally independent mixin, i.e., a
+A dispersive universal that aggregates essential properties which are
+common to different substance sortals. For example, the category
+RationalEntity as a generalization of Person and IntelligentAgent.
+
+===== [原文第 343 页] =====
+
+320 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Constraints
+1. As a consequence of this postulate and of postulate 4.3, we have that a «category» cannot
+have a «roleMixin» as a supertype. In other words, together with condition 1 for all mixins we
+have that a «category» can only be subsumed by another «category» or a «mixin».
+Stereotype Description
+«roleMixin» A «roleMixin» represents an anti-rigid and externally dependent non-
+A sortal, i.e., a dispersive universal that aggregates properties which are
+common to different roles. In includes formal roles such as whole and
+part, and initiatior and responder.
+Constraints
+1. Let X be a class stereotyped as «roleMixin» and r be an association representing X’s
+restriction condition. Then, #X.r ≥ 1. The latter constraint is elaborated in the next section,
+after additional elements of the UML metamodel are introduced.
+Stereotype Description
+«mixin» A «mixin» represents properties which are essential to some of its
+A instances and accidental to others (semi-rigidity). An example is the
+mixin Seatable, which represents a property that can be considered
+essential to the kinds Chair and Stool, but accidental to Crate, Paper Box
+or Rock.
+Constraints
+1. Due to postulates 4.3, we have that a «mixin» cannot have a «roleMixin» as a
+supertype.
+8.2 Classifiers and Properties
+8.2.1 The UML Metamodel
+Classifier is an abstract metaclass in the UML metamodel aimed at describing
+some general aspects that are common to all its subclasses, such as the
+mechanisms for participating in generalization hierarchies and for
+properties description.
+A classifier can posses a number of features. A Feature represents some
+(behavioral or structural) characteristic that is common to all possible
+instances of its featuring classifiers. A structural feature is special type of
+feature that specializes both typed element and multiplicity element. As a
+consequence, it can impose a number of constraints on the range and type
+
+===== [原文第 344 页] =====
+
+CLASSIFIERS AND PROPERTIES 321
+of the values that can be assigned to a given feature of its associated
+classifiers at instantiation time.
+Structural feature is an abstract metaclass. Its most important subclass
+for the present discussion is property. When a property is owned by a class,
+an interface or data type it represents an attribute of that classifier. In this case
+it relates an instance of the classifier to a value of the type of the attribute.
+For instance, the property color can be defined as an attribute of class Apple.
+This property can have a name (since it is a named element), a type (e.g.,
+the dataType colorValue as an enumeration of the colors black, white, blue,
+yellow, red, green), and a multiplicity (e.g., one-to-one). Therefore, every
+instance of apple must instantiate exactly one value of type colorValue for the
+property color.
+Figure 8-5 Excerpt of Element
+the UML metamodel
+featuring classifiers
+NamedElement
+and Properties name:String[0..1]
+1..* 0..1 MultiplicityElement
+Relationship Type TypedElement Feature /upper:UnlimitedNatural [0..1]
+/endType /lower:Integer [0..1]
+StructuralFeature
+Classifier
+0..1
+/attribute Property aggregation A « g e g n re u g m a e t r i a o t n io K n i » nd
+* i i / s s is R D C e e o a r m i d ve O p d o n : s l B y it o : e B o :B o le o o a l o e n l a e = n a n f = a l f s a e lse 1 n s c h o o a m n r e p e o d site
+2..*
+Class DataType Interface
+0..1 memberEnd ownedEnd *
+{subsets
+memberEnd}
+0..1
+Association
+0..1
+AssociationClass
+A property is qualified according to two meta-attributes, namely, isReadOnly
+and isDerived. If the first attribute has the value true it means that the value of
+the property cannot be changed once it has been assigned an initial value.
+The second attribute indicates whether the property is derived, i.e.,
+whether its value can be computed from other information in the model.
+For instance, a description of the class Person can contain the attribute data
+of birth, and the derivable attribute age, which is derived from the former for
+each given circumstance. The default value of both meta-attributes is false.
+When related to an association, a property represents an association end
+of that association. An association describes a set of tuples whose values
+
+===== [原文第 345 页] =====
+
+322 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+refer to typed instances. An instance of an association is called a link. Every
+association must have at least two association ends represented by
+properties, each of which is connected to the type of that property, which
+becomes therefore the type of the association end. Associations can be type
+reflexive, i.e., more than one association end of the same association may
+have the same type. In figure 8.5, association has two different relations with
+the metaclass property: one via memberEnd and another via ownedEnd. As
+represented in this model, the extension of the second one is a subset of
+that of the first. The first relation represents the association ends that are in
+fact owned by one of the associated classifiers. These are termed navigable
+ends and they are semantically equivalent to attributes, thus, merely
+representing an alternative notation. In contrast, in the association
+connected to ownedEnd, the properties represent type and cardinality
+restrictions for the possible tuples that instantiate that association. Figure
+8.6 below exemplifies a navigable end use as an alternative notation for a
+classifier’s attribute.
+Figure 8-6 Navigable age
+End as an alternative Person Person «datatype»
+notation for representing age:Natural Natural
+1
+an Attribute
+(a) (b)
+An association may be refined to have its own set of attributes, i.e.,
+attributes that do not belong to any of the connected classifiers but rather
+to the association itself. Such an association is called an association class. An
+association class is both a kind of association and a kind of a class. As an
+association it can connect a set of classifiers; as class it can have its own
+attributes and participate in other associations. Graphically, it is shown in a
+class diagram as a class symbol attached to the association path by a dashed
+line. Despite of being graphically distinct, the association path and the
+association class symbol represent the same underlying model element,
+which has a single name. An example of an association class is depicted in
+figure 8.7 below.
+Figure 8-7 Exemple of «datatype»
+an Association Class and * startDate Date
+its owned attributes day:Day
+1 monty:Month
+SupplyContract year:Year
+* endDate 1
+Customer Supplier
+1..* 1..*
+
+===== [原文第 346 页] =====
+
+CLASSIFIERS AND PROPERTIES 323
+In the example above, Date is an illustration of a data type. According to the
+UML specification “a data type is a type whose values have no identity (i.e., they
+are pure values)…so two occurrences of the same value cannot be differentiated. A
+DataType defines a kind of classifier in which operations are all pure functions (i.e.,
+they can return data values but they cannot change [them). They are usually] used for
+specification of the type of an attribute. [Additionally, DataTypes] may have an
+algebra and operations defined outside of UML, for example, mathematically.
+[Finally, as any classifier,] a DataType may also contain attributes to support the
+modeling of structured data types”.
+The remaining type of classifier to be discussed is the metaclass Interface.
+An interface is a declaration of a coherent set of features and obligations. It
+can be seen as a kind of contract that partitions and characterizes groups of
+properties that must be fulfilled by any instance of a classifier that
+implements that interface. The obligations that may be associated with an
+interface are in the form of various kinds of constraints (such as pre- and
+postconditions) or protocol specifications, which may impose ordering
+restrictions on interactions through the interface. Since interfaces are
+merely declarations, they are non instantiable model elements. That is to
+say that an interface cannot have direct instances, but only via their
+implementing classifiers. Figure 8.8 below shows an interface (Seatable),
+which is realized by two different classes: Crate and Stool. By implementing
+this interface, these classes commit to provide mechanisms for “maintaining
+the information corresponding to the type and multiplicity of the property and facilitate
+retrieval and modification of that information”.
+Figure 8-8 Example of «interface»
+an Interface and its Crate Seatable Stool
+implementing classifiers maximumWeight(Kg):WeightValue
+8.2.2 Ontological Interpretation and Re-Design
+In section 8.1.2, in an interpretation mapping from the UML metamodel
+to our foundational ontology, we have mapped the UML class to the
+ontological category of monadic universals. However, we have focused our
+discussion on the subcategory of substantial universals. The other kind of
+monadic universal prescribed by our theory is Moment Universal.
+The category of moment universal along with other ontological
+categories which are relevant for the discussion carried out on this section
+are depicted in figure 8.9 below.
+Moment universals can be differentiated from their substantial
+counterparts as follows: a moment universal has the characteristic that all its
+instances inheres in and, thus, is externally existentially dependent on some
+other individual.
+
+===== [原文第 347 页] =====
+
+324 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Within the category of moment universals we can use a different
+criterion to differentiate among its subcategories. An Intrinsic moment
+universal is a universal which instances are existentially dependent of a
+single entity (named its bearer). A Relator universal, conversely, is one
+which instances are existentially dependent of a plurality of entities. Both
+types of entities are fundamental from an ontological and conceptual point
+of view. Intrinsic moments constitute a foundation for attributes and
+comparative formal relations, but also weak entities and qua individuals. Qua
+individuals, in turn, constitute a foundation for material roles. Relators are
+the foundation of material relations.
+Figure 8-9 Relations, Quality Structure Quality Dimension
+Moments, Quality
+Structures and related Entity Abstract * Set Attribute Function Quality Domain
+categories
+* *
+subsetOf
+Non-Sortal RoleMixin
+Object Universal
+Sortal Role
+Monadic Universal *
+Moment Universal
+1..*
+Universal < characterization 1..* mediation > mediation >
+1..* feature
+*
+Relator Universal
+Intrinsic Moment Universal
+< mediation 1..*
+1
+*
+Quality Universal Mode Universal
+< derivation
+Relation Material Relation
+1..*
+Formal Relation
+In a representation mapping from our reference ontology to the UML
+metamodel, we realize that there are no constructs that represent the
+ontological categories of mode universals and relator universals in the UML
+metamodel. Once more, there are ontological concepts prescribed by our
+theory that are not represented by any modeling construct in the language,
+i.e., another case of construct incompleteness at the modeling language
+level.
+According to postulate 6.1, universals of the domain should be
+represented in a conceptual model as Classes. We therefore propose an
+extension of the original UML metamodel of figure 8.5 to incorporate
+
+===== [原文第 348 页] =====
+
+CLASSIFIERS AND PROPERTIES 325
+these entities. Additionally, in a profile implementing this extended
+metamodel, we include two other stereotyped classes (base class UML
+class) to represent these entities. Mode universals are represented via a class
+decorated with the «mode» stereotype. Relator Universals are represented
+via the stereotype «relator».
+Quality universals are typically not represented in a conceptual model
+explicitly but via attribute functions that map each of their instances to points
+in a quality structure (see discussion on chapter 6). For example, suppose
+we have the universal Apple (a substantial universal) whose instances
+exemplify the universal Weight. We say in this case that the quality
+universal Weight characterizes the substantial universal Apple. Thus, for an
+arbitrary instance x of Apple there is a quality w (instance of the quality
+universal Weight) that inheres in x. Associated with the universal Weight,
+and in the context of a given measurement system (e.g., the human
+perceptual system), there is a quality dimension weightValue, which is a set
+isomorphic to the half line of positive integers obeying the same ordering
+structure. Quality structures are taken here to be theoretical abstract
+entities modeled as sets. In this case, we can define an attribute function
+(another abstract theoretical entity) weight(Kg), which maps each instance of
+apple (and in particular x) onto a point in a quality dimension, i.e., its
+qualia.
+Following principle 6.2 (section 6.3.2), attribute functions are
+therefore the ontological interpretation of UML attributes, i.e., UML
+Properties which are owned by a given classifier. That is, an attribute of a
+class C representing a universal U is interpreted as an attribute function
+derived from the elementary specification of the universal U.
+As any property, a UML attribute is a typed element and, thus, it is
+associated to Type. Type constrains the sort of entities that can be assigned
+to slots representing that attribute in instances of their owning classifier.
+Since Classifier is a specialization of Type, we have that both Classes and
+Datatypes can be the associated types of an UML attribute. In other words,
+an attribute represents both an attribute function and a sort of a relational
+image function69 that, for example, in binary relation ownership between the
+classifiers Person and Car, maps a particular Person p to all instances of Car
+that are associated with p via this relation (i.e., all cars owned by p). From a
+software design and implementation point of view, an attribute represents a
+method implemented by the owning class, and the type of the attribute
+69In LINGO (Guizzardi & Falbo & Gonçalves, 2002), for instance, a relational image
+function is formally defined as follows: Let R be a binary relation defined for the two sets X
+and Y. The function Im with signature Im(_,_): X × (X ⇔ Y) →℘(Y) is defined as
+Im(x,R) = {y | (x,y) ∈ R}.
+
+===== [原文第 349 页] =====
+
+326 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+represents the returning type of that method. However, from a conceptual
+point of view, in the UML metamodel an attribute stands both for a
+monadic (instrinsic) and for a relational property and, thus, it can be
+considered a case of construct overload. To eliminate this problem, we
+prescribe that attributes should only be used to represent attribute
+functions. As consequence, their associated types should be restricted to
+DataTypes only. Attributes whose associated types are classes (known as
+mappings in the object-orientation literature) (see for instance Bock &
+Odell, 1997b) are more important from a design and implementation point
+of view than from a conceptual one. We propose here a different treatment
+of relational properties, which is discussed latter in this section.
+The DataType associated with an attribute A of class C is the
+representation of the quality structure that is the co-domain of the attribute
+function represented by A (postulate 6.2). In other words, a quality
+structure is the ontological interpretation of the UML DataType construct.
+Moreover, we have that a multidimensional quality structure (quality
+domain) is the ontological interpretation of the so-called Structured
+DataTypes (postulate 6.3).
+Quality domains are composed of multiple integral dimensions. This
+means that the value of one dimension cannot be represented without
+representing the values of others. The fields of a datatype representing a
+quality domain QD represent each of its integral quality dimensions.
+Alternatively we can say that each field of a datatype should always be
+interpreted as representing one of the integral dimensions of the QD
+represented by the datatype. The constructor method of the datatype
+representing a quality domain must reinforce that its tuples always have
+values for all the integral dimensions. Finally, an algebra can be defined for
+a DataType so that the relations constraining and informing the geometry of
+represented quality dimensions are also suitably characterized.
+UML offers an alternative notation for the representation of attributes,
+namely, navigable end names. That is, the same ontological concept (attribute
+function) is represented in the language via more than one construct, which
+characterizes construct redundancy. This situation could be justified from a
+pragmatic point of view if navigable ends were used to model only
+structured DataTypes (as in figure 8.7), and if the textual notation for
+attributes were only used to model the simple ones (e.g., figure 8.6.a).
+However, as exemplified in figure 8.6, there is no constraint on using both
+notations for both purposes. To eliminate the potential ambiguity of this
+situation, we propose to use navigable ends to represent only attribute
+functions whose co-domains are multidimensional quality structures (quality
+domains). Conversely, those functions whose co-domains are quality
+dimensions should only be represented by the attributes textual notation.
+
+===== [原文第 350 页] =====
+
+CLASSIFIERS AND PROPERTIES 327
+According to the UML specification, “a dataType is a type whose values
+have no identity (i.e., they are pure values)…so two occurrences of the same value
+cannot be differentiated.” What exactly is meant by “have no identity” here?
+Take for instance, the DataType Integer. It is clear that the member values
+of this DataType have identity in the usual sense of the term, i.e., identity
+¬
+statements such as (1=1) and (1=2) are not only meaningful but also
+determinate. However, it is also true that two occurrences of the integer 1
+refer to exactly the same entity. So, a better statement would be that
+different occurrences of the same DataType value do not have a separate
+identity. A universal U (represented by a UML Class) is multiply
+exemplified in each of its numerically distinct instances. A DataType is an
+abstract entity that collects other abstract entities (“pure values”) that can be
+multiply referred. A DataType is therefore not a multiply instantiated
+universal but an individual (set) with other individuals as members.
+The ontological category of relations can be mapped in a representation
+mapping onto the UML concept of associations. Relations can be material or
+formal. The latter in turn can be subdivided in basic formal relations
+(internal relations) and comparative formal relations. Alternatively we can
+classify relations in basic relations and derived relations. The latter includes
+both comparative formal relations (derived from the relations among
+certain qualities) and material relations (derived from relator universals).
+Since class diagrams only represent universals, the only basic formal
+relations among the ones we have considered that should have a
+representation in these models are the relations of characterization, mediation
+and derivation. These concepts have no representation in the UML
+metamodel, which characterizes another case of construct incompleteness.
+Once more we propose an extension of the UML metamodel of figure 8.5
+to include associations (i.e., extensions of the UML association metaclass)
+to represent these ontological distinctions. Moreover, in a profile
+implementing this extended metamodel, we include stereotyped
+associations (i.e., the base class is the UML association) to represent these
+newly introduced formal relations. The relations of characterization and
+mediation are represented by the stereotyped associations
+«characterization» and «mediation», respectively. The relation of derivation
+has a special notation discussed later in this section.
+Object universals are characterized by intrinsic moment universals. As
+previously discussed, in the modelling profile proposed in this section,
+quality universals are not explicit represented in conceptual specifications.
+In contrast, mode universals are represented via a class decorated with the
+«mode» stereotype. The formal relation of characterization that takes place
+between a mode universal and the universal it characterizes is explicitly
+represented by an association stereotyped as «characterization».
+
+===== [原文第 351 页] =====
+
+328 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Associations stereotyped as «characterization» must have in one of its
+association ends a class stereotyped as «mode» representing the
+characterizing mode universal. Likewise, every «mode» must be an
+association end for one «characterization» relation.
+The characterization relation between a mode universal and the universal
+it characterizes is mapped at the instance level onto an inherence relation
+between the corresponding individual modes and their bearer objects. That
+means that every instance m of a class M stereotyped as «mode» is
+existentially dependent of an individual c, which is an instance of the class C
+related to M via the «characterization» relation. Inherence has the following
+characteristics: (a) it is a sort of existential dependence relation; (b) it is a
+binary formal relation; (c) it is a functional relation. These three
+characteristics impose the following metamodel constraints on the
+«characterization» construct:
+1. by (a) and (c), the association end connected to the characterized
+universal must have the cardinality constraints of one and exactly one
+(lower = upper = 1);
+2. by (a), the association end connected to the characterized universal must
+have the meta-attribute (isreadOnly = true);
+3. «characterization» associations are always binary associations
+(#memberEnd = #ownedEnd = 2).
+As discussed in chapter 6, there are no optional properties. For this
+reason, the «characterization» relation must also have a minimum
+cardinality of one on the association end connected to the mode universal.
+For example, if the universal Patient is characterized by the mode universal
+Symptom, then every instance x of patient must bear an instance y of
+symptom. As a consequence we have the following additional constraint:
+4. In a «characterization» relation, the association end connected to the
+characterizing quality universal must have the minimum cardinality
+constraints of one (lower = 1).
+An analogous case can be made for attributes. For example, since every
+apple bears a color quality, and every color quality has a value on the color
+domain, ergo, the corresponding attribute function is a total function. Thus,
+5. A property owned by a classifier (representing an attribute of that class)
+must have the minimum cardinality constraints of one (lower = 1).
+Finally, this constraint also holds for DataTypes. As previously
+mentioned, the fields of a structured DataType represent the integral
+
+===== [原文第 352 页] =====
+
+CLASSIFIERS AND PROPERTIES 329
+quality dimensions that compose the quality domain represented by this
+DataType. By its very definition, a quale in a quality domain must have
+values for all integral dimensions that compose that domain.
+As discussed in section 6.3.3, the association class construct in UML
+exemplifies a case of construct overload, since “an associaton class can have
+as instances either (a) a n-tuple of entities which classifiers are endpoints of
+the association; (b) a n+1-tuple containing the entities which classifiers are
+endpoints of the association plus an instance of the objectified association
+itself” (Breu et al., 1997). This is to say that an association class can be
+interpreted both as a relational universal and as a factual universal. In addition
+to that, since the “instance of the objectified association itself” is supposed to be
+an object identifier for the n-tuple, one cannot represent cases in which the
+same relator mediates multiple occurrences of the same n-tuple. Therefore,
+association classes on one hand represent a case of construct overload, on
+the other land, allow for a case of construct incompleteness at the instance
+level. We propose, therefore, to disallow the use of association classes in
+UML for the purpose of conceptual modeling.
+In contrast, we propose to represent relational properties explicitly.
+We use the stereotype «relator» to represent the ontological category of
+relator universals. Relator universals can induce material relations. For
+instance, if there is a particular Marriage m connecting two persons a and b,
+we then can say that these persons stand up in a married-to relation, or that
+derived-from([a,b],m) holds. We say that a derivation relation holds between
+two universals F and G iff F is material relation (relational universal); G is a
+relator universal; For every instance x of F there is an instance y of G such
+that derived-from(x,y) holds.
+A material relation induced by a relator universal R is represented by a
+UML association stereotyped as «material» (UML base class association).
+The basic formal relation derivation is represented by a dashed line with a
+black circle in one of the ends. A derivation relation is a specialized type of
+relationship between the stereotyped association representing the derived
+«material» association and the stereotyped class representing the founding
+«relator» universal. The black circle represents the role of foundation of the
+relator universal side. Every «material» association must be the association
+end of exactly one derivation relation.
+The use of a different style of concrete syntax for the derivation
+relation than the one adopted for the other formal relations could in
+principle introduce some pragmatic inefficient, since the use of different
+syntax could allow for the misleading implicature (see chapter 2) that the
+represented entity belongs to a different ontological category. However, we
+believe that the drawback of this choice could be compensated by the
+benefit of using a syntax which is already familiar to UML users.
+
+===== [原文第 353 页] =====
+
+330 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Derivation is a (total) functional relation and also a type of existential
+dependency. For this reason we have that every n-tuple x instance of a
+material relation F is derived from exactly one relator individual r and
+existentially dependent on the latter. As a consequence, the black circle end
+of the derivation relation must obey the following constraints: (a) have the
+cardinality constraints of one and exactly one (lower = upper = 1); (b)
+have the (isreadOnly = true).
+The formal mediation relation between a relator universal and the
+universals it mediates is mapped onto the instance level to a mediation (m)
+relation between the corresponding individuals. That means that every
+instance r of a class R stereotyped as «relator» is existentially dependent
+of the individuals c ….c instances of the classes C …C connected to R via
+1 n 1 2
+the «mediation» relation. Mediation (as much as inherence) is a type of
+(binary) existential dependence relation, which imposes the following
+constraints on its representation:
+1. the association ends owned by each of the mediated universals must
+have the minimum cardinality constraints of at least one (lower = 1);
+2. the association ends owned by of the mediated universals must have the
+(isreadOnly = true);
+3. «mediation» associations are always binary associations (#memberEnd
+= #ownedEnd = 2).
+Moreover, since a relator is dependent (mediates) on at least two
+numerically distinct entities, we have the following additional constraint:
+1. Let R be a relator universal and let {C …C } be a set of universals
+1 2
+mediated by R (related to R via a «mediation» relation). Finally, let
+lower be the value of the minimum cardinality constraint of the
+Ci
+association end connected to C in the «mediation» relation. Then, we
+i
+have that
+n
+(∑ lower ) ≥ 2 .
+Ci
+i=1
+Let us suppose that R is a relator universal and that a mediation relation
+holds between R and the universals F and G (see figure 8.10). This means
+that for every instance r::R there is at least one f::F and one g::F such that
+m(r,f) and m(r,g). Now, let H be the material relation between F and G
+derived from R. Then we have that for every r::R there is at least one pair
+[f,g]::H such that derived-from([f,g],r) holds. As a direct consequence, the
+association end connected to H in the derivation relation must have the
+minimum cardinality constraint of one (lower = 1).
+
+===== [原文第 354 页] =====
+
+CLASSIFIERS AND PROPERTIES 331
+Still on figure 8.10, from the cardinality constraints of the two
+«mediation» relations we can derive the maximum cardinality of the
+derivation relation (on the material relation end) and the cardinality
+constrains on both association ends of the material relation itself. For
+instance, the upper constraint δ on the end connected to G in the H
+relation is the result of (d × h); the upper constraint β in the end connected
+to F is the result of (f × b). The upper constraint φ in the end H of the
+×
+derivation relation is the result of (b h). Likewise, we can calculate the
+derived minimum cardinality constraints in the following manner: γ = c ×
+g; α = e × a, and ε = a × g.
+Figure 8-10 Material «mediation» «relator» «mediation»
+Relations and their c..d R e..f
+founding relators (the
+cardinality constraints of
+the derived relation and
+the derivation relation ε..φ
+a..b g..h
+itself can be calculated «material»
+from the corresponding F G
+mediation relations
+α..β
+/H
+γ..δ
+involving the founding
+relators) Two alternative versions of a concrete example of this situation are depicted
+in figures 8.11.a and 8.11.b below. However, due to the lack of expressivity
+of the traditional UML association notation, these two models seem to
+convey the same information (from the perspective of the material relation
+supervised-by), although they describe completely different
+conceptualizations. As discussed in section 6.3.3, the benefits of explicitly
+representing relator universals instead of merely representing material
+relations, becomes even more evident in n-ary relations with n > 2.
+Figure 8-11 «mediation» «relator» «mediation» «mediation» «relator» «mediation»
+Examplification of how 1..* Assignment 1..* 1..* Assignment 1..*
+relators can 1..*
+disambiguate two
+conceptualizations that 1..* «material» 1..* 1 «materi 1 al» 1
+in the standard UML Gradu « a r t o e le S » tudent /supervised-by Su « p r e o r l v e i » sor Gradu « a r t o e le S » tudent /supervised-by Su « p k e in rv d i » sor
+notation would have the 1..* 1..* 1..* 1..*
+same interpretation (a) (b)
+Once more we should highlight that the relator individual is the actual
+instantiation of the corresponding relational property (the objectified
+relation). Material relations stand merely for the facts derived from the
+relator individual and its mediating entities. Therefore, we claim that the
+representation of the relators of material relations must have primacy over
+the representation of the material relations themselves. In other words, the
+representation of «material» relations can be omitted but whenever a
+
+===== [原文第 355 页] =====
+
+332 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+«material» is represented it must be connected to an association end of a
+derivation relation.
+We use the stereotype «formal» to represent domain formal relations.
+Comparative formal relations and material relations are derived relations.
+Whilst the former are derived from intrinsic properties of the related
+entities, the latter are derived from relational properties and their
+mediating entities. Therefore, we prescribe that «material» must have the
+meta-attribute (isDerived = true). Analogously, we use the meta-attribute
+(isDerived = true) to represent formal relations which are not internal
+relations, i.e., which are comparative.
+Once more we should emphasize that there are no optional properties,
+e.g., there is nothing which has the optional property of being married. For
+this reason, «mediation» relations must have a minimum cardinality of one
+on the association end connected to the relator universal. For example, in
+figure 8.11, since the universal Supervisor is mediated by the relator
+universal Assignment, then every instance x of supervisor must have a m(y,x)
+relation with an instance y of assignment. A direct consequence of this rule
+is that the minimum cardinality constraints on both ends of the supervised-by
+material relation (derived from Assignment) must also have a value of at
+least one. The same applies to the association end connected to the material
+relation (supervised-by) in the derivation relation.
+This is especially evident when the mediated entities are Role classifiers.
+Take, for instance, the examples of figure 8.11. As discussed in chapter 4, a
+role is a restriction of kind by means of a relational restriction condition.
+For instance, a supervisor is a Person who supervises graduate students. Thus, being
+related to an assignment is part of the very definition of the universal
+supervisor (in this conceptualization). As we have elaborated in chapter 7,
+for x to be a role individual, then there must a role qua individual y such that
+i(y,x). However, a role qua individual must be part of a relator. In fact, if x
+is an individual such that there is a qua individual y which inheres in x and
+which is part of a relator z then x is mediated by z (see chapter 6). As a
+consequence, we have that for every role individual x there must be a relator
+individual z that mediates x.
+We can thus define the following constraints:
+1. In a «mediation» relation, the association end connected to the relator
+universal must have the minimum cardinality constraints of one (lower
+= 1);
+2. Every relationally dependent entity (role and role mixins) must be
+connected to an association end of a «mediation» relation.
+Finally, in figure 8.5, we have a last subtype of classifier, namely, the
+meta-construct Interface. According to the UML specification, an interface
+
+===== [原文第 356 页] =====
+
+CLASSIFIERS AND PROPERTIES 333
+is a declaration of a coherent set of features and obligations. It can be seen
+as a kind of contract that partitions and characterizes groups of properties
+which must be fulfilled by any instance of a classifier that implements that
+interface. In an interpretation mapping from the UML metamodel to the
+ontology of figure 8.9, an interface qualifies as a case of construct excess.
+This means that, being merely a design and implementation construct,
+there is no category in the conceptual modeling ontology proposed here
+that serve as the ontological interpretation for the UML interface. For this
+reason, we propose that the use of this construct should be disallowed in an
+ontologically well-founded version of UML that is suitable for conceptual
+modeling.
+In this respect we therefore strongly disagree with the works of
+(Steimann, 2000a,b, 2001) that proposes that the ontological concept of
+roles can be the interpretation for the UML interface construct. As
+recognized by the UML specification itself, interfaces are merely
+declarations and, hence, non-instantiable model elements. Interfaces can be
+implemented by classes that obey different principles of identity. Thus, as a
+classifier, an interface can only be interpreted as a non-sortal. So, at most, it
+would be fair to propose the mapping from interface to the ontological
+category of role mixin. However, unlike role mixins, interfaces are neither
+necessarily relationally dependent nor anti-rigid. In summary, there is
+absolutely no ground to propose a (representation) mapping from an anti-
+rigid, relationally dependent sortal to a non-sortal which is not necessarily
+any of these things.
+In figure 8.12, we present a revision of the UML metamodel of figure
+8.5 that faithfully represents the ontological distinctions proposed in this
+section. All the different dependency relations discussed in this section,
+namely, characterization, mediation and derivation have in common that they
+are all directed binary relations. By distinguishing between domain
+associations and formal relations (represented by the directed binary
+relationship metaclass) in the extended metamodel we help to prevent the
+construction of unintended models, i.e., models that portrait state of affairs
+that are excluded by the underlying conceptualization (see chapter 3). In
+particular, we exclude the possibility of constructing models containing
+dependency relations with more than two association ends. In addition, all
+dependency relations on this meta-model stand for relations of existential
+dependence (i.e., rigid specific dependence). This is to say that, at the instance
+level, the dependent instance must be related to one and the same
+depended entity one in all possible worlds. As a consequence, the target
+meta-attribute of Dependency Relations in this meta-model is a readOnly
+meta-attribute, i.e., once assigned it cannot be modified. Finally, it is
+important to emphasize that this metamodel omits those elements which
+
+===== [原文第 357 页] =====
+
+334 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+have no ontological interpretation (interface), or which are ill-defined from
+an ontological point of view (association class).
+Figure 8-12 Revised Classifier Type Element MultiplicityElement
+Fragment of the UML /upper:UnlimitedNatural [0..1]
+/lower:Integer [0..1]
+2.0 metamodel
+according to the
+Relational Classifier
+ontological categories of Relationship StructuralFeature
+figure 8.9
+Datatype associationEnd Property
+Directed Relationship Association isDerived:Boolean = false
+0..1 2..* isReadOnly:Boolean = false
+endType:Type[0..1]
+Formal Association Material Association source 1 target 1
+Class
+Directed Binary Relationship
+0..1
+0..1
+Object Class Moment Class Depedency Relationship {self.source.lowerBound() >= 1
+target:Property {readOnly} self.target.lowerBound() >= 1}
+Role RoleMixin Mode Relator Characterization Mediation Derivation
+The UML metamodel elements proposed in this revised model together
+with their characterizing specific syntactical constraints are implemented in
+a modelling profile. This profile, which extends the one of table 8.1, is
+summarized in tables 8.2 and 8.3 below.
+Table 8-2 Extension to Stereotype Base Class Description
+the UML modelling «role» Class Refinement of the definition of the «role» stereotype
+profile of table 8.1 that
+A presented in table 8.1.
+implements the revised
+metamodel of figure Constraints
+8.12
+1. Refinement of condition 2 of «role» stereotype on table 8.1: Every «role» class must be
+connected to an association end of a «mediation» relation;
+Stereotype Base Class Description
+«roleMixin» Class Refinement of the definition of the «roleMixin» stereotype
+A presented in table 8.1.
+Constraints
+1. Refinement of condition 1 «roleMixin» stereotype on table 8.1: Every «roleMixin» class
+must be connected to an association end of a «mediation» relation;
+
+===== [原文第 358 页] =====
+
+CLASSIFIERS AND PROPERTIES 335
+Stereotype Base Class Description
+«mode» Class A «mode» universal is an intrinsic moment universal.
+A Every instance of mode universal is existentially
+dependent of exactly one entity. Examples include
+skills, thoughts, beliefs, intentions, symptoms, private
+goals.
+Constraints
+1. Every «mode» must be (directly or indirectly) connected to an association end of at
+least one «characterization» relation;
+Stereotype Base Class Description
+«relator» Class A «relator» universal is a relational moment universal.
+A Every instance of relator universal is existentially
+dependent of at least two distinct entities. Relators are
+the instantiation of relational properties such as
+marriages, kisses, handshakes, commitments, and
+purchases.
+Constraints
+1. Every «relator» must be (directly or indirectly) connected to an association end on at least
+one « mediation » relation;
+2. Let R be a relator universal and let {C…C} be a set of universals mediated by R (related
+1 2
+to R via a «mediation» relation). Finally, let lower be the value of the minimum cardinality
+Ci
+constraint of the association end connected to C in the «mediation» relation. Then, we have
+i
+that
+n
+( ∑ lower ) ≥ 2 .
+Ci
+i=1
+Stereotype Base Class Description
+«mediation» Dependency A «mediation» is a formal relation that takes place
+Relationship between a relator universal and the endurant
+universal(s) it mediates. For example, the universal
+Marriage mediates the role universals Husband and
+Wife, the universal Enrollment mediates Student and
+University, and the universal Covalent Bond mediates
+the universal Atom.
+
+===== [原文第 359 页] =====
+
+336 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Constraints
+1. An association stereotyped as «mediation» must have in its source association end a class
+stereotyped as «relator» representing the corresponding relator universal
+(self.source.oclIsTypeOf(Relator)=true);
+2. The association end connected to the mediated universal must have the minimum
+cardinality constraints of at least one (self.target.lower ≥ 1);
+3. The association end connected to the mediated universal must have the property
+(self.target.isreadOnly = true);
+4. The association end connected to the relator universal must have the minimum cardinality
+constraints of at least one (self.source.lower ≥ 1).
+5. «mediation» associations are always binary associations.
+Stereotype Base Class Description
+«characterization» Dependency A «characterization» is a formal relation that takes
+Relationship place between a mode universal and the endurant
+universal this mode universal characterizes. For
+example, the universals Private Goal and Capability
+characterize the universal Agent.
+Constraints
+1. An association stereotyped as «characterization» must have in its source association end a
+class stereotyped as «mode» representing the characterizing mode universal
+(self.source.oclIsTypeOf(Mode)=true);
+2. The association end connected to the characterized universal must have the cardinality
+constraints of one and exactly one (self.target.lower = 1 and self.target.upper = 1);
+3. The association end connected to the characterizing quality universal (source association
+end) must have the minimum cardinality constraints of one (self.source.lower ≥ 1);
+4. The association end connected to the characterized universal must have the property
+(self.target.isreadOnly = true);
+5. « characterization » associations are always binary associations.
+
+===== [原文第 360 页] =====
+
+CLASSIFIERS AND PROPERTIES 337
+Stereotype Base Class Description
+Derivation Relation Dependency A derivation relation represents the formal relation of
+Relationship derivation that takes place between a material relation
+and the relator universal this material relation is
+derived from. Examples include the material relation
+married-to, which is derived from the relator universal
+Marriage, the material relation kissed-by, derived from
+the relator universal Kiss, and the material relation
+purchases-from, derived from the relator universal
+Purchase.
+Constraints
+1. A derivation relation must have one of its association ends connected to a relator
+universal (the black circle end) and the other one connected to a material relation
+(self.target.oclIsTypeOf(Relator)=true, self.source.oclIsTypeOf(Material Association)=true);
+2. derivation associations are always binary associations;
+3. The black circle end of the derivation relation must have the cardinality constraints of one
+and exactly one (self.target.lower = 1 and self.target.upper = 1);
+4. The black circle end of the derivation relation must have the property
+(self.target.isreadOnly = true);
+5. The cardinality constraints of the association end connected to the material relation in a
+derivation relation are a product of the cardinality constraints of the «mediation» relations of
+the relator universal that this material relation derives from. This is done in the manner
+previously shown in this section. However, since «mediation» relations require a minimum
+cardinality of one on both of its association ends, then the minimum cardinality on the
+material relation end of a derivation relation must also be ≥ 1 (self.source.lower ≥ 1).
+Stereotype Base Class Description
+«material» Association A «material» association represents a material relation,
+i.e., a relational universal which is induced by a relator
+universal. Examples include student studies in
+university, patient is treated in medical unit, person is
+married to person.
+
+===== [原文第 361 页] =====
+
+338 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+Constraints
+1. Every «material» association must be connected to the association end of exactly one
+derivation relation;
+2. The cardinality constraints of the association ends of a material relation are derived from
+the cardinality constraints of the «mediation» relations of the relator universal that this
+material relation is derived from. This is done in the manner shown in this section. However,
+since «mediation» relations require a minimum cardinality of one on both of its association
+ends, then the minimum cardinality constraint on each end of the derived material relation
+must also be ≥ 1 ;
+3. Every «material» association must have the property (isDerived = true).
+Stereotype Base Class Description
+«formal» Association A «formal» association represents a formal relation,
+i.e., either a comparative relation (derived from
+intrinsic properties of the relating entities), or an
+internal relation. Examples include Person is older than
+Person, an Atom is heavier than another atom. We use
+UML symbolic representation for derived relations ( / )
+to represent comparative relations.
+Table 8-3 A constraint Metaclass Description
+on properties Property An attribute in the UML metamodel is a property owned by a classifier.
+representing attributes
+Attributes are used in this profile to represent attribute functions derived for
+which is incorporated in
+quality universals. Examples are the attributes color, age, and startingDate.
+this modelling profile
+Constraints
+1. A property owned by a classifier (representing an attribute of that classifier) must have the
+minimum cardinality constraints of one (self.lower ≥ 1).
+
+===== [原文第 362 页] =====
+
+339
+Finally, in the UML 2.0, it is possible to apply a profile to a model, and
+indicate whether the model only have stereotypes of the profile or whether
+elements of the reference metamodel (e.g., the metamodel of figure 8.5)
+are still allowed. This option can be used in models adopting the profile
+proposed in this section to disallow the use of interfaces and association
+classes.
+8.3 Aggregation and Composition
+8.3.1 The UML Metamodel
+We refer once again to the metamodel fragment depicted in figure 8.5, but
+now with the focus on the representation of part-whole relations in UML.
+A part-whole relation is specified in UML in the following manner: “An
+association may represent an aggregation; that is, a whole/part relationship. In this
+case, the association-end attached to the whole element is designated, and the other
+association-end of the association represents the parts of the aggregation. Only binary
+associations may be aggregations.”
+Every member end of an association (being a property) has an attribute
+named aggregation. This attribute indicates whether that association
+represents a part-whole relation and, if so, which kind of part-whole
+relation. The possible values that this attribute can assume are specified in
+the enumeration AggregationKind. They are:
+1. none: indicates that the property has no aggregation, i.e., that the
+association that has this property as a member end does not represent a
+part-whole relation. This is the default value for this property;
+2. shared: indicates that the property has a shared aggregation and,
+consequently, that the corresponding association represents a shareable
+part-whole relation;
+3. composite: indicates that the property has a non-shared aggregation
+and, consequently, that the corresponding association represents a non-
+shareable part-whole relation (composition). Composition is
+represented by the isComposite meta-attribute on the part end of the
+association being set to true.
+The UML specification defines the following semantics for composition:
+“Composite aggregation is a strong form of aggregation, which requires that a part
+
+===== [原文第 363 页] =====
+
+340 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+instance be included in at most one composite at a time and that the composite object
+has sole responsibility for the disposition of its parts. This means that the composite
+object is responsible for the creation and destruction of the parts. In implementation
+terms, it is responsible for their memory allocation. If a composite object is destroyed, it
+must destroy all of its parts. It may remove a part and give it to another composite
+object, which then assumes responsibility for it. If the multiplicity from a part to
+composite is zero-to-one, the composite may remove the part, and the part may assume
+responsibility for itself, otherwise it may not live apart from a composite.”
+Conversely, a shareable aggregation is defined as follows: “A shareable
+aggregation denotes weak ownership; that is, the part may be included in several
+aggregates and its owner may also change over time. However, the semantics of a
+shareable aggregation does not imply deletion of the parts when an aggregate
+referencing it is deleted.”
+In terms of primary meta-properties, “both kinds of aggregations define a
+transitive, antisymmetry relationship; that is, the instances form a directed, non-cyclic
+graph. Composition instances form a strict tree (or rather a forest).”
+A part-whole relation is by default expressed as an aggregation in the
+UML. Otherwise, if the parts in the part-whole relation are non-shareable,
+then the relation is expressed as a composition (black-diamond). The use of
+composition implies the maximum cardinality of 1 w.r.t. the whole. An
+example of part-whole relation with shareable parts is the relation between
+researchers and research groups (researchers can be part of several research
+groups) depicted in figure 8.13.a. Conversely, the relation between a
+person and her heart (e.g., figure 8.13.b) is an instance of a non-shareable
+part-whole relation70. Finally, figure 8.13.c depicts a case of non-shareable
+parthood with optional wholes.
+Figure 8-13 Part-Whole Research Group Researcher
+relations with: (a)
+1..* 1..*
+shareable part; (b) non-
+shareable part and Person Heart
+mandatory whole; (c) 1 1
+mandatory part and
+Car Engine
+optional whole
+0..1 1
+70 We assume here a conceptualization in which a human heart cannot be shared by more
+than one human body, thus, excluding the case of Siamese Twins. Once more, the example
+is used here for illustration purposes only and not to defend a particular ontological
+commitment.
+
+===== [原文第 364 页] =====
+
+AGGREGATION AND COMPOSITION 341
+8.3.2 Ontological Interpretation and Re-Design
+In spite of being a small fragment of the UML metamodel, this part relative
+to the modeling of part-whole relations poses a number of serious
+difficulties from a conceptual modelling point of view.
+To start with, UML defines only one general sort of parthood relation,
+which can, in turn, be qualified in two types, namely aggregation and
+composition. This is because the UML metamodel considers only one
+equally general notion of objects, i.e., it is insensible to the ontological
+distinctions among types of substantial individuals.
+As discussed extensively in chapter 5, in our ontology we consider four
+sorts of conceptual parthood relations, based on the type of entities they
+relate, namely, (a) subQuantityOf, which relates individuals that are
+quantities; (b) subCollectionOf, which relates individuals that are collectives;
+(c) memberOf, which relates individuals that are functional complexes or
+collectives as parts of individuals that are collectives; (d) componentOf, which
+relates individuals that are functional complexes.
+These different sorts of conceptual parthood relations are depicted in
+Figure 8.14 below. These different relations between objects are
+specializations of a more abstract partOf relation defined to hold between
+entities in general.
+Figure 8-14 Different *
+types of meronymic Object Entity
+relations according to
+the ontological category * partOf
+of their relata
+Quantity
+*
+* subQuantityOf
+memberOf
+Member 2..*
+{disjoint, complete}
+CollectiveMember 1..*
+Collective
+*
+* subCollectionOf
+ComplexMember
+Complex
+*
+* componentOf
+In a first analysis, the general notion of aggregation in UML can be thought
+to represent the partOf relation in this ontology. In UML, the general
+aggregation is an asymmetric and transitive relation, but it is not said to be
+irreflexive. This is because, in contrast to the partOf relation, aggregation is a
+
+===== [原文第 365 页] =====
+
+342 CHAP. 8 A CASE STUDY ON ONTOLOGY-BASED EVALUATION AND RE-DESIGN
+relation between types, not between tokens. Therefore, it is, in principle,
+conceivable that we have a relation which is type-reflexive but which is still
+irreflexive at the instance level (i.e., there is no instance that bears this
+relation to itself).
+The partOf relation is an anti-symmetric and non-transitive relation. Non-
+transitivity means that transitivity holds for certain cases but not for others.
+The relation of partOf must be deemed non-transitive since: two of its
+subclasses are transitive (subQuantityOf and subCollectionOf), one is
+intransitive (memberOf), and one is itself non-transitive (componentOf). In
+addition, this relation obeys the irreflexivity axiom and weak supplementation
+principle (i.e., if x is a part of y then there must be a z disjoint of x, which
+also part of y - see chapter 5).
+We conclude then we cannot identify elements of the UML metamodel
+that can be used to represent neither the partOf relation nor any of its
+subclasses. Once more we have a case of construct incompleteness. We
+therefore propose an extension of the UML 2.0 metamodel depicted in
+figure 8.5 to include metaclasses that represent each of these concrete types
+of conceptual parthood relations.
+By far, the most commonly used of these relations in conceptual
+modeling is the componentOf relation. This is because functional complexes are
+also the most commonly represented entities in conceptual specifications.
+For this reason, we use the standard UML symbolic notation for
+aggregation to represent this relation.
+As any partOf relation, componentOf is an irreflexive and anti-symmetric
+relation, which obeys the weak supplementation principle. As a result of
+this last principle, we have the following constraint: Let U be a universal
+whose instances are functional complexes and let {C …C } be a set of
+1 2
+universals related to U via aggregation relations. Finally, let lower be the
+Ci
+value of the minimum cardinality constraint of the association end
+connected to C in the aggregation relation. Then, we have that
+i
+n
+(∑ lower ) ≥ 2 .
+Ci
+i=1
+Mutatis Mutandis, this constraint in fact holds for all types of partOf
+relations.
+The componentOf is a non-transitive relation. Transitivity holds only in
+certain contexts, which can be isolated by following certain model patterns
+defined in sections 5.6 and 7.4.
+In UML, only one of the secondary properties or part-whole relations
+is considered, namely exclusiveness (or shareability). A standard aggregation
+relation, represented as a hollow diamond in the association end
+representing the whole, stands for a non-exclusive (shareable) part-whole
+relation. The composition relation, represented as a black diamond in the
+
+===== [原文第 366 页] =====
+
+AGGREGATION AND COMPOSITION 343
+association end representing the whole, stands for an exclusive (non-
+shareable) one instead. Despite making this distinction, the UML
+specification is not precise on what exactly the distinction is supposed to
+represent. Firstly, the specification states that “composite aggregation is a
+strong form of aggregation, which requires that a part instance be included in at most
+one composite at a time”. In the way it is stated, this sentence is simply wrong:
+since the composition relation is deemed transitive by the specification, an
+object x which is part of composite y is also part of any composite z of
+which y is part. Therefore, it cannot be a necessity for “a part instance [to] be
+included in at most one composite at a time”. Even if we ignore this problem as a
+formulation mistake, it is in principle still possible to interpret the non-
+shareability requirement as a demand for global exclusiveness. Global
+∧
+exclusiveness is defined as follows (definition 5.7): (x < y) = (x < y)
+x df
+∀ → ≤ ∨ ≤
+( z (x < z) (z y) (y z)). This means that if x is an (globally)
+exclusive part of y, then if x is part of z (different from y) then either z is
+part of y, or y is part of z. As discussed in section 5.4.1, we adopt a weaker
+notion of exclusiveness, namely, one of exclusiveness w.r.t. to a given
+universal (or local exclusiveness). Therefore, if x of type X is an exclusive part
+of y of type Y, then there is no other z of type Y such that x is part of z. In
+summary, the composition relation in UML is taken here to represent an
+(locally) exclusive componentOf relation.
+Another problem with the UML concept of composition is that it
+merges two different ontological meta-properties, namely, exclusiveness and
+dependence. This in itself is a case of construct overload. However, the
+specification is even more ambiguous w.r.t. which kind of dependence
+relation is being considered. First, it states that “the composite object is
+responsible for the creation and destruction of the parts… If a composite object is
+destroyed, it must destroy all of its parts.” This seems to imply that there is a
+specific dependence from the parts to the composite, i.e., the parts are
+existentially dependent on the composite. If this were the case, the composite
+relation in UML would also represent a case of inseparable parthood
+(definition 5.15). Nonetheless, in another part of the text, it is specified
+that “[the composite] may remove a part and give it to another composite object,
+which then assumes responsibility for it. If the multiplicity from a part to composite is
+zero-to-one, the composite may remove the part, and the part may assume
+responsibility for itself, otherwise it may not live apart from a composite.” This
+implies that if the minimum multiplicity from a part to composite is one
+then the part is only generically dependent on the universal that the composite
+instantiates, i.e., the part object can be part of any composite of the same
+type (part with mandatory whole). Conversely, if the minimum multiplicity
+from a part to composite is zero-to-one then the part is not at all dependent
+on the composite (part with optional whole).

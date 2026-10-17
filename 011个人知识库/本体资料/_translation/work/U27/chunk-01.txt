@@ -1,0 +1,2138 @@
+
+===== [原文第 1 页] =====
+
+STEP APPLICATION HANDBOOK
+ISO 10303
+VERSION 3
+30 June 2006
+The overall objective of STEP is to provide a mechanism that describes a complete and unambiguous
+product definition throughout the life cycle of a product, independent of any computer system. This
+Handbook is a reference document available to the development and user community at large. It
+provides information on the use of STEP to exchange and archive product data as well as the ISO
+standardization process.
+PREPARED BY:
+5300 INTERNATIONAL BOULEVARD.
+NORTH CHARLESTON, SC 29418
+©Copyright 2006 by SCRA
+Authorization to photocopy this document for general dissemination in the original form, that is, without alteration, changes,
+modifications, or revisions to its contents, is permitted. All other rights reserved by SCRA.
+
+===== [原文第 2 页] =====
+
+Foreword
+The development and implementation of STandard for the Exchange of Product model data (STEP) is
+dynamic and on-going. "STEP" is actually a series of standards, developed by experts worldwide, under
+the auspices of ISO 10303, Technical Committee (TC) 184, Sub-Committee (SC) 4. A handbook such as
+the following represents a “snap shot” of the information as it exists at this point in time.
+This handbook, which updates the previous versions of the STEP Application Handbook (See
+APPENDIX A - Documents), concentrates on identifying the application domains being covered by
+STEP development, identifying commercially available tools for using STEP, and providing guidance on
+using the STEP technology that is currently available. It updates those STEP Application Protocols
+(AP’s) that have achieved (or “very soon” will achieve) International Standard (IS) status, those AP’s that
+are currently active (or about to be activated), those AP’s that are currently implemented and have
+commercially available translators, and those AP’s that have been or are currently being piloted,
+prototyped, or proved-out.
+This handbook is intended as an updated collection of information on the current state of STEP and it’s
+current usability. It is intended to provide information of value to engineering users with a need to
+exchange product data with customers and/or suppliers.
+An attempt has been made to distinguish between what is “real” now and what is theoretically possible in
+the future and to identify some of the current obstacles to achieving the ultimate goal of STEP. (i.e., to
+provide a complete, unambiguous, neutral computer-interpretable standard for representing product data
+throughout the lifecycle of the product)
+SPONSOR
+The sponsor and funding agency for this Version 3 update of the STEP Application Handbook is the
+National Automotive Center, U.S. Army Tank-Automotive Research, Development and Engineering
+Center. SCRA authorized the update under TACOM Contract No. DAAEO7-03-C-LO89. This
+Handbook is available for free download on three websites: SCRA/ISG (http://isg-scra.org/), U.S.
+Product Data Association (https://www.uspro.org/), and SC4 On-Line Information Service
+(http://www.tc184-sc4.org/).
+i
+
+===== [原文第 3 页] =====
+
+Acknowledgements
+Much information has been extracted from the many STEP related Web Sites. An attempt has been made
+to identify the source of most of the information, but in many instances overlapping information came
+from multiple sources. The information in the tables is a compilation of information from many sources.
+Numerous web sites are listed in the body of the handbook and in the Appendix B along with the
+documents Appendix A. Many of the references were the sources of much of this information; some of
+them are simply listed for further reading beyond the intent of this document.
+Particularly helpful were the PDES, Inc. Public Web Site, the SC4 Web Site , the Theorem Solutions Web
+Site, the UK Council for Electronic Business (UKCEB) Web Site, the Naval Surface Warfare Center,
+Carderock Division and the U.S. Product Data Association Sites.
+ii
+
+===== [原文第 4 页] =====
+
+Abstract/Executive Summary
+Purpose:
+Organizations can not do e-commerce if the technical drawings are “in the mail”. Digital technical data
+standards are a cornerstone of e-business. If we are going to do “commerce at light speed”, the use of
+neutral digital technical data standards is one of the requirements. The STandard for the Exchange of
+Product model data (STEP) is an International Organization for Standardization (ISO) product model data
+exchange standard (identified as ISO 10303) that is designed to meet this need.
+This handbook is intended as a collection of information on the current state of STEP and it’s current
+usability. "STEP" is actually a series of standards, developed by experts worldwide, under the auspices of
+ISO 10303/TC184/SC4. It is intended to provide information of value to engineering users with a need to
+exchange product data with customers and/or suppliers.
+The handbook concentrates on identifying the application domains being covered by STEP development,
+identifying commercially available tools for using STEP, providing guidance on using the STEP
+technology that is currently available, and providing sources of additional information.
+Content:
+The handbook presents a brief introduction to STEP along with an indication of how the ISO
+Standardization Process works relative to STEP. The reader is made aware of the current status of STEP
+development with emphasis on those parts of STEP that have achieved International Standard (IS) status
+and those parts that will soon reach that status. The scope of each STEP Application Protocol (AP) is
+presented to indicate what is and what isn't addressed in the AP's. This information is presented so that
+the engineering user is able to see the depth of coverage of the AP's and to identify those STEP AP's and
+their associated conformance classes that best will meet the user's product data exchange (PDE)
+requirements.
+A table is provided showing commercially available PDE translators from the major CAD/CAM vendors.
+This table includes STEP translators as well as direct translators and translators that use other PDE
+formats.
+At this point in time, commercial implementation of STEP is still pretty much limited to several
+conformance classes of AP203 - Configuration Controlled Design and two conformance classes of AP214
+- Core Data for Automotive Mechanical Design Processes which are roughly equivalent to AP203.
+Reference is made to those major companies who have put this current STEP capability into production.
+Despite the limited coverage of STEP AP's in the commercial marketplace, there are (and have been)
+numerous pilot, prototype and proof-of-concept implementations of the many STEP Application
+Protocols as they have been evolving through the stages of ISO standardization. Many of these pilot
+projects are cited in the handbook to emphasize the successful demonstration of the power and robustness
+of the evolving STEP standards.
+An attempt has been made to distinguish between what is “real” now and what is theoretically possible (&
+achievable) in the future and to identify some of the current obstacles to achieving the ultimate goal of
+STEP. (i.e., to provide a complete, unambiguous, neutral computer-interpretable standard for representing
+product data throughout the lifecycle of the product.)
+iii
+
+===== [原文第 5 页] =====
+
+Some guidance is provided for the engineering user in using the currently available STEP capability.
+Many obstacles have been overcome and many lessons have been learned in bringing this "first phase" of
+STEP implementation into production. Some hints, guidelines and checklists are provided and referenced
+to assist in using the currently available STEP technology.
+Summary:
+The STEP-related product that is commercially available to the engineering user community is essentially
+AP203 and its "look alike" AP214 cc 1&2 (i.e., geometry (wireframe, surfaces & solids) with some
+configuration management data). What is available is really very good --- good enough to be in
+production at Boeing, Lockheed Martin, General Motors, General Electric, Pratt & Whitney, Rolls Royce,
+Electric Boat, Northrop Grumman and other large companies and government facilities. But STEP
+presents a much more powerful and robust technology beyond that currently implemented and this is
+being demonstrated in numerous Research & Development environments.
+STEP is still evolving and is now at a point in its evolution when a significant number of Application
+Protocols have achieved International Standard status. There are now 22 STEP Application Protocols that
+are International Standards and others that are steadily moving toward that status. STEP is and will be
+more than AP203. The user community needs to start looking more closely at the AP's and their
+associated conformance classes (cc's) to determine what components/parts of STEP best meet their
+requirements. The user further needs to begin referring to STEP by AP and cc. In order to realize the
+"full" power of STEP, the user community will have to drive vendor implementation of the AP
+conformance classes that meet their business objectives. In order for this to happen, strong business cases
+are going to have to be developed in order to get the CAD/CAM/CAE Vendors on board.
+iv
+
+===== [原文第 6 页] =====
+
+Table of Contents
+1 INTRODUCTION..................................................................................................................................................10
+2 BACKGROUND.....................................................................................................................................................11
+2.1 ISO 10303 (STEP) OVERVIEW...........................................................................................................................11
+2.2 EXISTING/ACTIVE STEP APPLICATION PROTOCOLS..........................................................................................13
+2.3 INTERNATIONAL HARMONIZED STAGE CODES...................................................................................................15
+2.3.1 Examples of the principal abbreviations used in the technical program...................................................16
+2.4 COMMENTS ON STEP AP’S, AIC’S, AM’S AND RPG’S......................................................................................17
+2.4.1 Application Interpreted Construct.............................................................................................................17
+2.4.2 Application Module....................................................................................................................................18
+2.5 STEP AND XML, STEPML, IMPLEMENTATION METHODS.................................................................................29
+2.5.1 Parts 21, 25 & 28.......................................................................................................................................30
+2.6 SCOPES AND CONFORMANCE CLASSES OF APPLICATION PROTOCOLS (AP) WITH IS STATUS.............................34
+2.6.1 AP201........................................................................................................................................................35
+2.6.2 AP202........................................................................................................................................................36
+2.6.3 AP203........................................................................................................................................................38
+2.6.4 AP204........................................................................................................................................................41
+2.6.5 AP207........................................................................................................................................................43
+2.6.6 AP209........................................................................................................................................................45
+2.6.7 AP210........................................................................................................................................................47
+2.6.8 AP212........................................................................................................................................................54
+2.6.9 AP214........................................................................................................................................................56
+2.6.10 AP215......................................................................................................................................................61
+2.6.11 AP216......................................................................................................................................................63
+2.6.12 AP218......................................................................................................................................................64
+2.6.13 AP224......................................................................................................................................................67
+2.6.14 AP225......................................................................................................................................................68
+2.6.15 AP227......................................................................................................................................................71
+2.6.16 AP232......................................................................................................................................................76
+2.6.17 AP239......................................................................................................................................................79
+2.6.18 AP240......................................................................................................................................................82
+2.7 SCOPES OF AP’S THAT ARE "SOON TO BE" INTERNATIONAL STANDARDS:......................................................84
+2.7.1 AP219........................................................................................................................................................84
+2.7.2 AP221........................................................................................................................................................85
+2.7.3 AP236........................................................................................................................................................89
+2.7.4 AP238........................................................................................................................................................89
+2.8 SCOPES OF AP’S THAT ARE “IN PROCESS”.......................................................................................................92
+2.8.1 AP223........................................................................................................................................................92
+2.8.2 AP229........................................................................................................................................................94
+2.8.3 AP233........................................................................................................................................................95
+2.8.4 AP235........................................................................................................................................................97
+2.9 STEP APPLICATION SUITES...............................................................................................................................98
+2.9.1 Manufacturing Suite...................................................................................................................................99
+2.9.2 Shipbuilding Suite....................................................................................................................................113
+2.9.3 Eletromechanical Suite............................................................................................................................117
+2.9.4 Process Plant Suite..................................................................................................................................121
+2.9.5 Systems Engineering Suite.......................................................................................................................122
+2.9.6 Engineering Analysis Core Model...........................................................................................................125
+2.9.7 Product Life Cycle Support (PLCS).........................................................................................................127
+2.10 OVERVIEW.....................................................................................................................................................127
+2.11 DATA EXCHANGE SETS (DEX)......................................................................................................................127
+2.12 THE CONTENTS OF A DEX..............................................................................................................................127
+2.13 CURRENT SET OF DEXS.................................................................................................................................128
+v
+
+===== [原文第 7 页] =====
+
+2.14 BACKGROUND TO PLCS INC..........................................................................................................................128
+2.15 PLCS OASIS TECHNICAL SUBCOMMITTEE....................................................................................................128
+2.16 SPONSORS......................................................................................................................................................128
+2.16.1 funSTEP.................................................................................................................................................129
+3 OTHER PRODUCT DATA EXCHANGE SPECIFICATIONS & STANDARD...........................................131
+4 COMMERCIAL PRODUCTS AND SERVICES..............................................................................................133
+4.1 CADCAM/CAE VENDOR STEP CAPABILITIES...............................................................................................133
+4.2 DIRECT TRANSLATORS, SERVICES, AND TOOLS...............................................................................................143
+4.2.1 Direct Translators....................................................................................................................................143
+4.2.2 Translation Services:...............................................................................................................................143
+4.2.3 Solid Modelers.........................................................................................................................................144
+4.2.4 STEP Tool Vendors..................................................................................................................................144
+5 PILOTS & PROTOTYPES.................................................................................................................................145
+6 PRODUCTION IMPLEMENTATIONS OF STEP..........................................................................................151
+6.1.1 DFX Tool Overview.................................................................................................................................153
+6.1.2 Production Deployment at Rockwell Collins, Inc. (RCI).........................................................................154
+7 GUIDANCE ON USING STEP...........................................................................................................................155
+8 STEP TRANSLATOR IMPLEMENTORS FORUM.......................................................................................158
+9 SUMMARY...........................................................................................................................................................159
+10 APPENDICES.....................................................................................................................................................161
+10.1 APPENDIX A - DOCUMENTS........................................................................................................................161
+10.2 APPENDIX B – WEB SITES...........................................................................................................................163
+10.3 APPENDIX C – STEP ON A PAGE................................................................................................................165
+10.4 APPENDIX D – SCOPES FOR ISO 14649 PARTS............................................................................................173
+Figures
+Figure 1— Contrasting the AP architectures................................................................................19
+Figure 2 — Example of a STEP Part 21 file.................................................................................31
+Figure 3 — APs using Machining features.................................................................................100
+Figure 4 — Example of complete circular path with V profile..................................................101
+Figure 5 — Hole bottom types....................................................................................................102
+Figure 6 — Machining feature example.....................................................................................103
+Figure 7 — A STEP Manufacturing Suite..................................................................................105
+Figure 8 — AP224......................................................................................................................106
+Figure 9 — AP240......................................................................................................................108
+Figure 10 — AP238....................................................................................................................109
+Figure 11 — AP223 Casting Features........................................................................................111
+Figure 12 — AP219....................................................................................................................112
+Figure 13 — System Project Management.................................................................................123
+Figure 14 — Conceptual Data Model for System Specification & Design................................124
+Figure 15 — Product Life Cycle Support...................................................................................129
+Figure 16 — System architecture...............................................................................................149
+vi
+
+===== [原文第 8 页] =====
+
+Figure 17 — Prototype AP210 3-D Package Modeler...............................................................151
+Figure 18 — Rule Result Browsing Interface.............................................................................153
+Figure 19 — DFX Process Flow.................................................................................................154
+Tables
+Table 1 — List of Acronyms.........................................................................................................iii
+Table 2 — Proprietary Names of Vendors and Products.............................................................viii
+Table 3 — STEP Application Protocols.......................................................................................13
+Table 4 — ISO Stage Codes.........................................................................................................15
+Table 5 — ISO Stage Abbreviations............................................................................................16
+Table 6 — Application Interpreted Construct..............................................................................18
+Table 7 — Application Modules...................................................................................................20
+Table 8 — AP203 modules...........................................................................................................40
+Table 9 — AP239 modules...........................................................................................................81
+Table 10 — AP221 Modules........................................................................................................87
+Table 11 — CAD Vendors with STEP Capabilities...................................................................134
+Table 12 — Vendors with other STEP Capabilities...................................................................140
+ii
+
+===== [原文第 9 页] =====
+
+Table 1 — List of Acronyms
+Acronyms Definition
+2D Two Dimensional
+3D Three Dimensional
+ABS American Bureau of Shipping
+ACORN Advanced Control Network
+AEA Aerospace Engine Alliance - AP203/PDM Schema
+AEC Architecture, Engineering, Construction
+AES Atlantec Enterprise Solutions
+AFNOR Association Française de NORmalisation (French Standards Organization)
+AIAG Automotive Industries Action Group
+ANAD ANniston Army Depot
+ANSI American National Standards Institute
+ARDEC Armament Research, Development and Engineering Center
+ASME American Society of Mechanical Engineers
+ATI Advanced Technology Institute
+ATP Advanced Technology Program (NIST)
+AWS Advanced Weapon System (AP203/AP202)
+B-Rep Boundary Representation
+Brite EuRam A research program on raw materials and advanced materials
+BSI British Standards Institute
+CAD Computer Aided Design
+CAE Computer Aided Engineering
+CALS Computer Aided Logistics Support
+Computer-Aided Acquisition & Logistics Support
+Continuous Acquisition and Life-cycle Support
+Commerce At Light Speed
+CALYPSO Computational Fluid Dynamics in the Ship Design Process
+CAM Computer Aided Manufacturing
+CAMP Cleveland Advanced Manufacturing Partnership
+CAPP Computer Aided Process Planning
+CAx Generic name for CAD/CAM/CAE
+CCITT Consultative Committee International for Telegraphy &Telephony (ISO)
+CEB Containment Early Binding
+CEC Center for Electronic Commerce (at ERIM)
+CIM Computer Integrated Manufacturing
+CIMSTEEL Computer Integrated Manufacture for constructional STEELwork - AP230
+CLDATA Cutter Location Data
+CM Configuration Management
+CMM Coordinate Measuring Machine
+CNC Computerized Numerical Control
+COTS Commercial Off-The-Shelf
+CSG Constructive Solid Geometry
+DARPA Defense Advanced Research Program Agency
+DDE Data Definition Exchange
+DIN Deutsches Institut für Normung (German Standards Organization)
+DL Data List(AP232)
+iii
+
+===== [原文第 10 页] =====
+
+Acronyms Definition
+DLA Defense Logistics Agency
+DoD Department of Defense
+DXF Data eXchange Format (Public Domain from Autodesk)
+DTD Document Type Definition
+DWG DraWinG format (Public Domain from Autodesk)
+ECRC Electronic Commerce Resource Center
+EDIF Electronic Design Interchange Format (ANSI/EIA)
+EDIMAR Electronic Data Interchange for the European Maritime Industry
+EDM Electrical Discharge Machining
+EIA Electronic Industries Association
+EMSA European Marine STEP Association
+ERIM Environmental Research Institute of Michigan
+EPISTLE European Process Industries STEP Technical Liaison Executive (AP221)
+ESPRIT European Commission - Specific RTD PRogramme in the field of Information
+Technologies
+ESTEP Evolving STEP
+FEA Finite Element Analysis
+FEM Finite Element Modeling
+FunSTEP Furniture STEP
+GALIA Groupement pour l'Amelioration des Liaisons dans l'Industrie Automoblie
+(French)
+GDLS General Dynamics Land Systems
+GM General Motors
+GOSET Operational Group for the Standard for Exchange and Transfer (French)
+GSCAD Global Shipworks CAD (an Intergraph CAD System)
+IAV Interim Armored Vehicle
+IDL Indentured Data List(AP232)
+IEC International Electrotechnical Commission
+IEEE Institute of Electrical and Electronics Engineers
+IGES Initial Graphics Exchange Specification (ANSI/ASME)
+IL Index List (AP232)
+IMS Integrated Manufacturing Systems
+INCOSE International Council On System Engineering
+IPC Institute for interconnecting and Packaging electronic Circuits (ANSI)
+IPO IGES/PDES Organization
+ISAP International STEP Automotive Project
+ISDP Integrated Ship Design & Production (an Intergraph Suite of Products)
+ISE Integrated Shipbuilding Environment
+ISEC Integrated Shipbuilding Environment Consortium
+ISO International Organisation for Standardisation
+AWI Approved Work Item
+CD Committee Draft
+DIS Draft International Standard
+FDIS Final Draft International Standard
+IS International Standard
+JWG Joint Working Group
+NWI New Work Item
+PWI Preliminary Work Item
+iv
+
+===== [原文第 11 页] =====
+
+Acronyms Definition
+SC Sub Committee
+TC Technical Committee
+WG Working Group
+ITI International TechneGroup, Inc.
+JAMA Japanese Automotive Manufacturers Association
+JECALS Japan EC/CALS
+JEDMICS Joint Engineering Data Management Information & Control System
+JMSA Japan Marine Standards Association
+JSTEP Japan STEP promotion center
+KCS Kockums Computer Systems
+KRISO Korean Research Institute of Ships and Ocean engineering
+KS-STEP Korean Ship – STEP
+KPSI Kvaerner Philadelphia Shipbuilding, Inc.
+LM-TAS Lockheed Martin - Tactical Aircraft Systems
+MariSTEP MariTech STandard for Product Model Exchange
+MATINF MATerial INFormation
+MOF Meta-Object Facility
+MoD Ministry of Defence
+MOSys Models for Operational reliability, integrity, and availability analysis of ship
+machinery Systems
+MOU Memorandum of Understanding
+NAC National Automotive Council
+NASA National Aeronautics and Space Administration
+NASSCO NAtional Steel and Shipbuilding COmpany
+NAVSEA NAVal SEA systems command
+NC Numerical Control
+NIST National Institute of Standards and Technology
+NSRP National Shipbuilding Research Program
+N-STEP NAC-STEP Enabled Production of components
+NURBS Non-Uniform Rational B-Splines
+NWI New Work Item
+ODM On Demand Manufacturing
+OL Other List(AP232)
+OMG Object Management Group
+OSEB Object Serialization Early Binding
+PAS-C PDES Application protocol Suite for Composites
+PDE Product Data Exchange
+PDES Product Data Exchange using STEP
+PDES, Inc. United States/United Kingdom Consortium for Accelerating the Development
+and Implementation of STEP
+PDM Product Data Management
+PDS Product Data Set
+PdXi Process data eXchange Institute (AP231)
+PIEBASE Process Industry Executive for achieving Business Advantage using Standards
+for data Exchange (AP221, AP227, AP231)
+PIPPIN Pilot Implementation of Process Plant Lifecycle Data Exchange Conforming to
+STEP - AP221
+v
+
+===== [原文第 12 页] =====
+
+Acronyms Definition
+PISTEP Process Industries STEP - AP221 & AP227
+PL Parts List(AP232)
+PLCS Product Life Cycle Support
+PLSSPD Parts Library and STEP for Shipbuilding Product Data
+PM Product Management
+POSC Petrotechnical Open Software Corporation
+POSC/Caesar Petrotechnical Open Software Corporation & Caesar Systems, Ltd
+PreAMP Pre-Competative Advanced Manufacturing Program
+ProSTEP The Centre for STEP in Germany
+R&D Research and Development
+RAMP Rapid Acquisition of Manufactured Parts
+DCVE Data Conversion & Verification Environment
+GAPP Generative Assembly Process Planning
+PCA Printed Circuit Assembly
+PCB Printed Circuit Board
+STEPPlan STEP Process Planner
+STEPTrans STEP Translator
+STEPValidator STEP Validator
+RPG Recommended Practice Guide
+SASIG STEP Automotive Special Interest Group (AIAG, GALIA, VDA, JAMA)
+SC Sub-Committee
+SE System Engineering
+SEASPRITE Software architectures for ship product data integration and exchange
+SEDRES System Engineering Representation and Exchange Standardization
+SCRA South Carolina Research Authority
+SEDS SC4 Enhancement and Discrepancy System
+SET Standard d'Exchange et de Transfert (French) (AFNOR)
+SGML Standard Generalized Mark-up Language
+SIS Stereolithography Interface Specification (Public Domain from 3D Systems,
+Inc.)
+SMS STEP Manufacturing Suite
+SOAP STEP On A Page
+Simple Object Access Protocol
+SOLIS SC4 On-Line Information System
+SPI-NL Standard for Plant Information in the NetherLands
+STAMP Supply-chain Technologies for Affordable Missile Products - AP232/STEP PDM
+Schema
+STL Stereolithography
+STEP STandard for the Exchange of Product model data (ISO)
+AAM Application Activity Model
+AIC Application Interpreted Construct
+AIM Application Interpreted Model
+AM Application Module
+AO Application Object
+AP Application Protocol
+AR Application Resource
+ARM Application Resource Model
+ATS Abstract Test Suite
+vi
+
+===== [原文第 13 页] =====
+
+Acronyms Definition
+CC Conformance Class
+IR Integrated Resource
+SDAI Standard Data Access Interface
+UoF Unit of Functionality
+STEPwise STEP web integrated supplier exchange pilot
+STIR STEP TDP Interoperability Readiness pilot
+TACOM Tank automotive and Armament COMmand
+TAG Technical Advisory Group
+TARDEC U.S. Army Tank-Automotive Research, Development and Engineering Center
+TC Technical Committee
+TDP Technical Data Package
+TIGER Team Integrated-Electronic Response
+TS Technical Specification
+UML Unified Modeling Language
+USPro U. S. Product data association
+UK United Kingdom
+UKCEB UK Council for Electronic Business
+UKRAMP United Kingdom RAMP
+VAST Validating Advanced Supply-chain Technology
+VDA-IS Verband der Automobilindustrie - German Standard to exchange 2D CAD
+Geometry & dimensions (DIN)
+VDA-FS Verband der Automobilindustrie - German Standard to exchange Surface Data
+(DIN)
+VHDL Very High Speed Integrated Circuit (VHSIC) Hardware Description Language
+(ANSI/IEEE)
+W3C World Wide Web Consortium
+XMI XML Metadata Interchange
+XML eXtensible Markup Language
+vii
+
+===== [原文第 14 页] =====
+
+Table 2 — Proprietary Names of Vendors and Products
+Product/Vendor Description
+ACIS Geometric Modeling Kernel supporting 3D surfaces and BREP solids
+AutoCAD A CAD system developed and marketed by Autodesk
+Autodesk A CAD/CAM system developer and vendor - Develops and markets AutoCAD
+and Mechanical Desktop
+Bentley A Company that develops and markets CAD/CAM Software
+Board Station A CAE system for Printed Circuit Board (PCB) layout design developed and
+marketed by Mentorgraphics
+Bravo A CAD system developed by Applicon (now part of UGSolutions)
+CADDS 4X/CADDS5 CAD systems developed by Computervision
+Cadence An Electrical/Electronic CAE System Vendor
+CADKEY A CAD system developed and marketed by CADKEY Corporation
+Camand Mutax A CAM system (formerly CAMAX) developed and marketed by SDRC
+CATIA A CAD system developed and marketed by Dassault Systemes & IBM
+Computervision A company, now, within Parametric Technology Corporation
+Dassault Systemes A French CAD/CAM Company that develops and markets CATIA and
+SolidWorks
+Eagle A PC based ECAD System
+ECCO An EXPRESS Compiler developed and marketed by PDTec
+EDM An EXPRESS Compiler developed and marketed by EPM
+EPM A Norwegian Product Data Modeling Software Company
+EXPRESS Data Manager A Suite of tools for application development and integration developed and
+marketed by EPM
+EXPRESS Engine Express Compiler developed by NIST & NASA (Formerly EXPRESSO)
+FBMach A feature-based machining system developed by Honeywell Federal
+Manufacturing and Technologies (formerly Allied Signal)
+FeatureCAM A CAM System developed and marketed by Delcam USA
+FEDEX An (earlier) Express Compiler developed at NIST
+FORAN A CAD System for Ship Structural Design developed and marketed by SENER
+FREEDOM A 3D ECAD System developed and marketed by Zukan-Redac
+GibbsCAM A CAM System developed and marketed by Gibbs and Associates
+ICAD A knowledge-based engine marketed by KTI
+I-DEAS A CAD system developed and marketed by SDRC
+InterData Access (IDA) A company, now, within Spatial Technology, Inc. - Provides data analysis tools
+and services
+Intergraph A company that develops and markets CAD/CAM systems
+IronCAD A CAD System developed and marketed by ICAD
+ISDP/GSCAD A Shipbuilding CAD/CAM System developed and marketed by Intergraph
+ITI International TechneGroupe, Inc. - A Product Data Interoperability Tool
+developer and vendor
+Kockcums Computer A European company that develops and markets CAD/CAM Systems (e.g.,
+Systems (KCS) Tribon)
+KTI Knowledge Technologies International
+LOCAM A CAM system developed and marketed by LSC Group, Ltd
+LKSoft A German Company that develops and markets CAD/CAM/CAE Software
+Tools
+MasterCAM A CAM System developed and marketed by CNC Software, Inc.
+Mechanical Desktop A CAD/CAM system developed and marketed by Autodesk
+viii
+
+===== [原文第 15 页] =====
+
+Product/Vendor Description
+Mentorgraphics An Electrical/Electronic CAE System Vendor
+Parasolid Geometric Modeling Kernel supporting 3D surfaces and BREP solids
+PDGS Product Design Graphics System - A CAD System developed by Ford Motor
+Corporation
+PDTec A German Product Data Modeling Software Company
+PLM A Product Line of EDS/UGSolutions
+Pro/ENGINEER (Pro/E) A CAD System developed and marketed by PTC
+PTC Parametric Technology Corporation
+SDRC Structural Dynamics Research Corporation
+SENER Ingenieria A European Company that develops and markets CAD/CAM systems
+Sistemes, S.A.
+SIMSMART A process engineering simulation tool. Also the name of the Canadian
+company that develops and markets the tool.
+Solid Edge A PC-based CAD system marketed by Unigraphics Solutions
+SolidWorks A PC-based CAD System marketed by Dassault Systemes (Developed by
+SolidWorks Corporation, now a subsidiary of Dassault)
+SmartCAM A CAM system developed and marketed by SDRC
+Spatial Technology, Inc. Develops and markets ACIS and ACIS based tools
+STEP Tools, Inc. Provides STEP related tools, translators, and services
+SurfCAM A CAM system developed and marketed by SDRC
+Theorem Solutions A Product Data Exchange Software Tool Company in the UK
+Tribon A CAD System for Ship Structural Design developed and marketed by
+Kockums Computer Systems (KCS)
+Unigraphics a CAD system developed and marketed by UGSolutions
+Unigraphics Solutions Develops and markets Unigraphics, Solid Edge, Bravo, and Parasolid
+(UGSolutions)
+Zuken Redac An Electrical/Electronic CAE System Vendor
+ix
+
+===== [原文第 16 页] =====
+
+1 Introduction
+The STandard for the Exchange of Product model data (STEP - ISO 10303) provides a neutral computer-
+interpretable representation of product data throughout the life cycle of a product, independent of any
+particular system. STEP is actually a suite of international standards built around an integrated
+architecture of domain specific application protocols (AP) and generic integrated resources. The AP’s
+break STEP into manageable and comprehensible "chunks" that can be more readily implemented.
+Almost everyone involved with product design and/or manufacture, whether it is mechanical,
+electrical/electronic, or electromechanical, agrees on the importance of being able to exchange product
+data effectively among contractors/customers and subcontractors/suppliers who often use different
+CAD/CAM/CAE systems. Manufacturing is frequently outsourced. Accurate, complete product data is
+essential for the production and procurement of quality products. The issue of "standards" usually comes
+up in discussions about data exchange.
+In this handbook, we will present a brief introduction to STEP along with an indication of how the ISO
+Standardization Process works relative to STEP. The current status of STEP development will be
+presented with emphasis on those parts of STEP that have achieved International Standard (IS) status and
+those parts that will soon reach that status. The scopes of these STEP Application Protocols (AP's) are
+presented to indicate what is and isn't addressed in the AP's. This information is presented so that the
+engineering user is able to see the depth of coverage of the AP's and to identify those STEP AP's and their
+associated conformance classes that best will meet the user's product data exchange (PDE) requirements.
+The handbook is intended as a collection of information on the current state of STEP and it’s current
+usability. It is intended to provide information of value to engineering users with a need to exchange
+product data with customers and/or suppliers.
+It identifies the application domains being covered by STEP development and the tools that are
+commercially available for using STEP. It provides some guidance on using the STEP technology that is
+currently available and cites sources of additional information.
+10
+
+===== [原文第 17 页] =====
+
+2 Background
+2.1 ISO 10303 (STEP) Overview
+(from “STEP, A Key Tool in the Global Market”, UK Council for Electronic Business (UKCEB))
+"STEP, Standard for the Exchange of Product Model Data, provides a representation of product
+information along with the necessary mechanisms and definitions to enable product data to be exchanged.
+The exchange is among different computer systems and environments associated with the complete
+product lifecycle including design, manufacture, utilisation, maintenance, and disposal. The information
+generated about a product during these processes is used for many purposes. This use may involve many
+computer systems, including some that may be located in different organisations. In order to support such
+uses, organisations must be able to represent their product information in a common computer-
+interpretable form that is required to remain complete and consistent when exchanged among different
+computer systems.
+STEP is organised as a series of parts, each published separately. These parts fall into one of the
+following series: description methods, integrated resources, application protocols, abstract test suites,
+implementation methods, and conformance testing. STEP uses a formal specification language,
+EXPRESS, to specify the product information to be represented. The use of a formal language enables
+precision and consistency of representation and facilitates development of implementations. STEP uses
+application protocols (APs) to specify the representation of product information for one or more
+applications. It is expected that several hundred APs may be developed to support the many industrial
+applications that STEP is expected to serve.
+An addition to the STEP standard that certainly will enhance its implementability and acceptance is the
+constraint that abstract test suites and conformance testing must be built into the standard.
+The overall objective of STEP is to provide a mechanism that is capable of describing product data
+throughout the life cycle of a product, independent from any particular system. The nature of this
+description makes it suitable not only for neutral file exchange, but also as a basis for implementing and
+sharing product databases and archiving. The ultimate goal is an integrated product information database
+that is accessible and useful to all the resources necessary to support a product over its lifecycle."
+For more information on STEP, the reader is referred to some of the following introductory texts on
+STEP:
+1. Introducing STEP - The Foundation for Product Data Exchange in the Aerospace and Defence
+Sectors, National Research Council Canada, C2-447/1999, Susan Gilles (ed), 1999.
+2. STEP-The Grand Experience, NIST, Sharon J. Kemmerer (ed.), July 1999
+3. STEP:Towards Open Systems-STEP Fundamentals and Business Benefits, Dr. Kais Al-Timimi &
+John MacKrell, CIMdata, September, 1996.
+Several Websites to visit for Introductory/Background Information on STEP are the following:
+1. Team SCRA - RAMP Product Data --- http://ramp.isg-scra.org/pdt_summary.html
+2. PDES Inc. Public Website --- http://pdesinc.aticorp.org/
+3. PDES, Inc. STEP Overview --- http://pdesinc.aticorp.org/step_overview.html
+4. NIST SC4 Website (Updated 2001-11-28): --- http://www.nist.gov/sc5/soap/ STEP On A Page
+11
+
+===== [原文第 18 页] =====
+
+5. UK Council for Electronic Business (UKCEB) Website --- http://www.ukceb.org/ "STEP-A Key
+Tool in the Global Market" (Overview) --- Nice History of STEP
+6. ProSTEP --- http://www.prostep.org/en/services/ (In German)
+7. Canadian Handbook: Introducing STEP --- http://imti-itfi.nrc-cnrc.gc.ca/publns_f.html
+A very useful compact summary of the STEP development process with a periodic status update was
+developed by Jim Nell (@ NIST). Jim is the chairman of ISO TC184/SC5, but was a long time
+participant in the working groups of ISO TC184/SC4 (the "home" of STEP). Jim conceived the concept
+of "STEP On A Page" (SOAP). On the front and back of a single "piece of paper", he was able to capture
+a description of all of the STEP documents and a summary of their development status which he
+continues to maintain/update on a periodic basis. SOAP appears below. SOAP can be found @
+http://www.nist.gov/sc5/soap/ (See APPENDIX C – STEP On A Page).
+PDES, Inc. also created a set of easy to understand graphics that describe the STEP Application Protocols
+which can be referred to as "User Friendly AP's on a Page". They can be found at the PDES, Inc. Public
+Web Site @ http://pdesinc.aticorp.org/aps_modules.html
+Over the years, the International STEP community has worked very closely within the ISO TC184/SC4
+working groups with international meetings occurring 3 or 4 times a year. Within most of the countries,
+national STEP Centers have been established. Often, as important issues would arise or affirmation of
+commitments was felt to be appropriate, Memoranda of Understanding (MOU's) would be signed and
+issued as "Press Releases". Several of the more important MOU's were the MOU's signed (in the mid
+1990's) by the international aerospace companies and automotive companies committing to the support of
+STEP development and implementation. Some of the more recent MOU's were: (see
+http://pdesinc.aticorp.org/ & its archives)
+• the 1997 MOU on the harmonized STEP PDM Schema (viz., for AP's 203, 210, 212, 214, & 232)
+signed by ProSTEP, PDES, Inc., and JSTEP,
+• the 1998 MOU on the use of the STEP PDM Schema for the EuroFighter signed by BAe (UK),
+DASA (Germany), CASA (Spain), and Alenia (Italy),
+• the 1999 MOU on Modular Development and Implementation sign by PDES, Inc., ProSTEP,
+GOSET, and JSTEP, and
+• the 1999 MOU on Conformance Testing and Certification signed by PDES, Inc., GOSET,
+JSTEP, and C-STEP.
+• the 1999 Memorandum of Understanding (MOU) between NAFEMS and PDES, Inc.,
+• the 1999 MOU between PDES, Inc. and ProSTEP to define a Joint Work Plan for developing,
+testing, and implementing STEP capability.
+• the 1999 agreement between PDES, Inc. and ProSTEP on version 1.1 of the Unified PDM
+Schema.
+• the 1999 terms of reference for International STEP Centers (ISC) signed by PDES, Inc.,
+ProSTEP, GOSET, JSTEP. AUSDEC, SWEDSTEP, and UNINOVA.
+12
+
+===== [原文第 19 页] =====
+
+2.2 Existing/Active STEP Application Protocols
+The following list includes STEP Application Protocols that are active.
+Table 3 — STEP Application Protocols
+AP Publishing Ballot Title
+date stage
+AP201 1994 IS Explicit draughting
+AP202 1997 IS Associative draughting
+AP203 1994 IS Configuration controlled 3D designs of mechanical parts
+and assemblies
+1998 TC
+2000 TC
+2004 TS
+AP204 2002 IS Mechanical design using boundary representation
+AP207 1999 IS Sheet metal die planning and design
+2001 TC
+AP209 2001 IS Composite and metallic structural analysis & related
+design
+AP210 2001 IS Electronic assembly, interconnection and exchange
+AP210 2ND DIS
+AP212 2001 IS Electrotechnical design and installation
+Ap214 2001 IS Core data for automotive mechanical design processes
+AP214 2ND 2004 IS
+AP215 2003 IS Ship arrangement
+AP216 2004 IS Ship moulded forms
+AP218 2004 IS Ship structures
+AP219 2006 DIS Manage dimensional inspection of solid parts or
+assemblies
+AP221 2006 DIS Functional data and their schematic representation for
+process plants
+AP223 2006 CD Exchange of design and manufacturing product
+information for cast parts
+AP224 1999 IS Mechanical product definition for process planning using
+machining features
+AP224 2ND 2001 IS
+AP224 3RD 2006 IS
+AP225 1999 IS Building elements using explicit shape representation
+AP227 2001 IS Plant spatial configuration
+AP227 2ND 2005 IS
+AP229 2006 NWI Design and manufacturing product information for forged
+parts
+AP232 2002 IS Technical data packaging core information and exchange
+AP233 2005 AWI Systems engineering data representation
+AP235 2005 CD Materials information for the design and verification of
+products
+AP236 2005 DIS Furniture product data and project data
+13
+
+===== [原文第 20 页] =====
+
+AP Publishing Ballot Title
+date stage
+AP238 2006 DIS Application interpreted model for computerized numeric
+controllers
+AP239 2005 IS Product Life Cycle Support
+AP240 2005 IS Numerical control process plans for machined parts
+Where
+PWI Preliminary Work Item TC Technical Corrigendum
+NWI New Work Item TS Technical Specification
+AWI Approved Work Item
+WD Working Draft
+CD Committee Draft
+DIS Draft International Standard
+IS International Standard
+See the PDES, Inc. public web site: http://pdesinc.aticorp.org/whatsnew/all_aps.html for "user friendly"
+graphics describing most of the STEP AP's individually "on a page".
+PDES, Inc., along with other STEP organizations worldwide, has put forth an initiative to develop STEP
+Application Modules (AM's) that are domain, or even complete AP, building blocks. The initial set of
+AM's (1001-1009) have been published as ISO Technical Specifications (TS) in 2001. This effort is
+aimed at significantly speeding up the ISO standardization process. The AM initiative has widespread
+support, particularly from the user community. The next set of 64 AM’s started the four (4) month
+CD/TS ballot cycle on 2001-10-17. These are the Product Data Management (PDM) Application
+Modules, and are being balloted as eight (8) packages of AM’s.
+AP203 (Edition 2) will be developed using AM’s and is expected to be balloted in 2006 as a Technical
+Specification. It will include the PDM AM’s (replacing the current Configuration Management (CM)
+conformance classes (cc1a & 1b)), colors and layers, validation properties, and the construction history
+and dimensions and tolerance modules which are under development and will be balloted as AM’s in
+2002. The Engineering Analysis Core Model (EACM) and AP233 (Systems Engineering) have also
+committed to a modular approach.
+The following table identifies the stages in the ISO Standardization Process. The process of reaching
+international consensus on a standard can be and often is very arduous. STEP Application Protocol
+development, from the initial proposal for a new project (the Preliminary Work Item) to the publication of
+the International Standard, often has taken five (5) or more years to complete.
+14
+
+===== [原文第 21 页] =====
+
+2.3 International Harmonized Stage Codes
+Table 4 — ISO Stage Codes
+STAGE SUBSTAGE
+00 20 60 90 Decision
+Registration Start of Main Completion 92 93 98 99
+Action of Main Repeat of Repeat Abandon Proceed
+Action Earlier Current
+Phase Phase
+00 00.00 00.20 00.60 00.98 00.99
+Preliminary Proposal for Proposal for Review Proposal for Approval to
+Stage new project new project summary new project ballot proposal
+received under review circulated abandoned for new project
+10 10.00 10.20 10.60 10.92 10.98 10.99
+Proposal Proposal for New Project Voting Proposal New project New project
+Stage new project ballot initiated summary returned to rejected approved
+registered 4 months circulated submitter for
+further
+definition
+20 20.00 20.20 20.60 20.98 20.99
+Preparatory New project Working Draft Comments Project WD approved
+Stage registered in (WD) study summary deleted for registration
+TC/SC work initiated circulated as CD
+program
+30 30.00 30.20 30.60 30.92 30.98 30.99
+Committee Committee CD Comments/ CD referred Project CD approved
+Stage Draft (CD) study/ballot voting back to deleted for registration
+registered initiated summary working as DIS
+4 months-1st circulated group
+3 months-2nd+
+40 40.00 40.20 40.60 40.92 40.93 40.98 40.99
+Enquiry DIS registered DIS ballot Voting Full report Full report Project Full report
+Stage initiated summary circulated: circulated: deleted circulated: DIS
+5 months dispatched DIS referred decision for approved for
+back to TC or new DIS registration as
+SC ballot FDIS
+50 50.00 50.20 50.60 50.92 50.98 50.99
+Approval FDIS FDIS ballot Voting FDIS referred Project FDIS approved
+Stage registered for initiated: summary back to TC or deleted for publication
+formal 2 months. dispatched. SC
+approval Proof sent to Proof
+secretariat returned by
+secretariat
+60 60.00 60.60
+Publication International International
+Stage Standard under Standard
+publication published
+90 90.20 90.60 90.92 90.93 90.99
+Review Stage International Review International Internation Withdrawal of
+Standard under summary Standard to be al Standard International
+periodical dispatched revised confirmed Standard
+review proposed by
+TC or SC
+95 95.20 95.60 95.92 95.99
+Withdrawal Withdrawal Voting Decision not Withdrawal of
+Stage ballot initiated summary to withdraw International
+dispatched International Standard
+Standard
+15
+
+===== [原文第 22 页] =====
+
+2.3.1 Examples of the principal abbreviations used in the technical program
+The following table gives examples of the principal abbreviations used in the ISO technical program,
+together with an indication of the corresponding project stage.
+Table 5 — ISO Stage Abbreviations
+Stage Abbreviation Description
+20 20.00 AWI Approved Work Item, no working draft yet available.
+Preparatory Approved proposal for an Amendment
+stage AWI Amd Approved proposal for a Technical Report or a
+AWI TR or TS Technical Specification
+20.20 WD Working Draft
+WD Amd Working draft of an Amendment
+WD TR or TS Working draft of a Technical Report or a Technical
+Specification
+30 CD Committee Draft
+Committee CD Amd Committee draft of an Amendment
+stage CD Cor Committee draft of a Technical Corrigendum
+CD TR or TS Committee draft of a Technical Report or a Technical
+Specification
+DTR Draft Technical Report
+PDAmd Proposed draft amendment
+40 DIS Draft International Standard
+Enquiry stage DAmd Draft Amendment
+FCD Final Committee draft
+FPDISP Final proposed Draft International Standardized
+Profile
+50 FDIS Final Draft International Standard
+Approval stage FDAmd Final draft amendment
+PRF Proof of a new International Standard
+PRF Amd Proof of an Amendment
+PRF TR or TS Proof of a Technical Report or a Technical
+Specification
+PRF Suppl Proof of a Supplement
+60 ISO International Standard
+Publication ISO/TR or TS Technical Report or Technical Specification
+stage Amd Amendment
+Cor Technical Corrigendum
+NOTES RELATING TO THE ABOVE TABLE
+• The abbreviations in italics apply only to the projects of ISO/IEC JTC 1.
+• The abbreviations AWI (approved work item) and PRF (proof) do not appear in the ISO/IEC
+Directives, Part 1: Procedures for the technical work, 1995, but have been added here to reflect
+the current options. AWI is only used for stage 20.00 (new project registered in TC/SC work
+program) and PRF is applied in cases where projects are passing through the approval stage (50)
+without being subject to a FDIS ballot.
+16
+
+===== [原文第 23 页] =====
+
+2.4 Comments on STEP AP’s, AIC’s, AM’s and RPG’s
+STEP development is reaching a point at which numerous STEP Standards are reaching closure and
+stability. There are now Twenty Two (22) Application Protocols that have achieved IS status. It would
+seem that this is an opportune point in time for CAD/CAM Vendors to expand their implementation
+coverage.
+There are conformance classes (cc) associated with each AP. Conformance classes are subsets of an AP
+that can be implemented "meaningfully" within that application domain without having to implement all
+aspects of the AP. Implementation of selected conformance classes can be seen in those AP's that have
+been commercially implemented to date (viz., AP's 203 and 214).
+As an engineering user, it will be important to know what conformance classes of an AP have been
+implemented. It is not enough to indicate that a Vendor has a STEP or an APxxx translator. The
+engineering user will need to know what conformance classes of APxxx have been implemented and to
+understand the coverage of those conformance classes. As examples: AP203 has 12 conformance classes
+(1a,b through 6a,b). Very few Vendors who claim to have an AP203 translator have implemented cc 5;
+most have implemented cc's 2a, 4a & 6a (i.e., with a "minimal” (but acceptable, by consensus) subset of
+Configuration Management data (viz., cc1a)). Vendors who claim to have an AP214 translator have only
+implemented cc1 and/or cc2 that are essentially identical to AP203 geometry/topology with a somewhat
+different set of configuration management data. Note that AP214 has 20 conformance classes; these 20
+conformance classes cover essentially the entire spectrum of automotive design. It is misleading, at this
+point, for Vendors to claim that they have implemented AP214 without qualifying that statement with the
+conformance classes that have been implemented. There are currently no commercially available AP214
+translators that address other than the AP203 "look alike" conformance classes (i.e., AP214 cc's 1 & 2). It
+should be noted that some of the Vendors now have prototype implementations of the PDM conformance
+classes (cc 6 & 7) of AP214. Extensive effort has been expended in harmonizing the PDM Schema with
+those STEP AP’s addressing PDM data such as AP’s 203, 209, 214, and 232.
+In the following sections, the scope is given for each of the AP's that have been published as ISO 10303
+standards, those that are considered "soon to be IS", and those that are still in the process of being
+developed. The conformance classes associated with each of the AP's that have achieved IS status are
+also provided, as well as many of those that are still in development. The intention here is to provide the
+engineering user with a view of the robustness of the STEP AP's and the potential usefulness of
+implementations of the associated conformance classes. As will be noted later, in the final analysis, it
+will be the engineering user who will drive the Vendor implementations of STEP AP conformance
+classes.
+2.4.1 Application Interpreted Construct
+A concept that was created within the STEP development process was that of the Application Interpreted
+Construct (AIC) which could be referenced by multiple AP's and, thereby, reduce the number of pages in
+AP documents and assure consistency among the AP's referencing the AIC's.
+Almost all of the current STEP AIC's (i.e., 501 - 515, 517, 519, 520) have achieved International Standard
+(IS) status. AIC518 is currently at Draft International Standard (DIS) status, and AIC516 was cancelled.
+AIC521 is new and its five (5) month DIS Ballot began In December 2001.
+The AIC's are reiterated below for reference
+17
+
+===== [原文第 24 页] =====
+
+Table 6 — Application Interpreted Construct
+Application Interpreted Description
+Construct
+10303-501:2000 Edge-based wireframe
+10303-502:2000 Shell-based wireframe
+10303-503:2000 Geometrically Bounded 2D wireframe
+10303-504:2000 Draughting annotation
+10303-505:2000 Drawing structure and administration
+10303-506:2000 Draughting elements
+10303-507:2001 Geometrically bounded surface
+10303-508:2001 Non-manifold surface
+10303-509:2001 Manifold surface
+10303-510:2000 Geometrically bounded wireframe
+10303-511:2001 Topologically bounded surface
+10303-512:1999 Faceted boundary representation
+10303-513:2000 Elementary boundary representation
+10303-514:1999 Advanced boundary representation
+10303-515:2000 Constructive solid geometry
+10303-517:2000 Mechanical design geometric presentation
+10303-518/DIS Mechanical design shaded presentation
+10303-519:2000 Geometric tolerances
+10303-520:1999 Associative draughting elements
+10303-521:2003 Manifold subsurface
+10303-522:2006 Machining features
+10303-523:2004 Curve swept solid
+2.4.2 Application Module
+Application modules are the key component of the modularization of the initial ISO 10303 architecture.
+The modular approach extends the application interpreted construct (AIC) concept of the initial ISO
+10303 architecture through inclusion of the relevant portions of the AP's application reference model. The
+basis of the approach is understanding and harmonizing the requirements, both new and those
+documented in existing APs, grouping the requirements into reuseable modules, documenting the
+modules, and using the modules in the development of an application protocol.
+An AM contains much of the technical content that, in the initial ISO 10303 architecture, was
+documented in an AP. The role of an AP document in the new architecture is to provide a business
+context for the industrial use and implementation of the application modules that are the data specification
+of the AP.
+There are three types of application modules: foundation modules (level 1), implementation modules
+(level 2), and AP modules. Foundation modules provide lower level reusable structures that are not likely
+to be implemented alone, but are highly shareable and reusable. Implementation modules define a
+capability that can be implemented and against which conformance classes may be defined. Each AP
+references a single root module that is an AP module. An AP module is an implementation module, and
+the contents of an AP module are the same as other implementation modules, the only documentation
+difference is in their name and title. The AP module from one AP may be used by another AP. Detailed
+18
+
+===== [原文第 25 页] =====
+
+descriptions of the different application modules are provided in Guidelines for the content of application
+modules.
+The development of the ISO 10303 modular architecture was driven by the following requirements:
+• to reduce the high cost of developing an application protocol;
+• to ensure the ability to implement a combination of subsets of multiple APs or to extend existing
+APs to meet a business need;
+• to ensure the ability to reuse application software developed to support one AP in the
+development of an implementation of another AP with the same, or similar, requirements;
+• to avoid the duplication and repeated documentation of the same requirements in different
+application protocols leading to potentially different solutions for the same requirements; and
+• to ensure the ability to reuse data generated by an implementation of one or more APs by an
+implementation of one or more different APs.
+Figure 1— Contrasting the AP architectures
+19
+
+===== [原文第 26 页] =====
+
+The expected audience for this document includes developers of ISO 10303 application modules and
+application protocols as well as users of application protocols who are interested in a more in-depth
+understanding of the origins of the structure of application protocols.
+Figure 1 contrasts the architecture of an application protocol that uses application modules with the initial
+application protocol architecture. (See APPENDIX C – STEP On A Page).
+The currently planned Module Suites include:
+Table 7 — Application Modules
+Application Description
+Module
+ISO/TS 1001 Appearance assignment
+ISO/TS 1002 Colour
+ISO/TS 1003 Curve appearance
+ISO/TS 1004 Elemental shape
+ISO/TS 1005 Elemental topological shape
+ISO/TS 1006 Foundation representation
+ISO/TS 1007 General surface appearance
+ISO/TS 1008 Layer assignment
+ISO/TS 1009 Shape appearance and layers
+ISO/TS 1010 Date time
+ISO/TS 1011 Person organization
+ISO/TS 1012 Approval
+ISO/TS 1013 Person organization assignment
+ISO/TS 1014 Date time assignment
+ISO/TS 1015 Security classification
+ISO/TS 1016 Product categorization
+ISO/TS 1017 Product identification
+ISO/TS 1018 Product version
+ISO/TS 1019 Product view definition
+ISO/TS 1020 Product version relationship
+ISO/TS 1021 Identification assignment
+ISO/TS 1022 Part and version identification
+ISO/TS 1023 Part view definition
+ISO/TS 1024 Product relationship
+ISO/TS 1025 Alias identification
+ISO/TS 1026 Assembly structure
+ISO/TS 1027 Contextual shape positioning
+ISO/TS 1030 Property assignment
+ISO/TS 1032 Shape property assignment
+ISO/TS 1033 External model
+ISO/TS 1034 Product view definition properties
+ISO/TS 1036 Independent property
+ISO/TS 1038 Independent property representation
+ISO/TS 1039 Geometric validation property representation
+ISO/TS 1040 Process property assignment
+ISO/TS 1041 Product view definition relationship
+ISO/TS 1042 Work request
+20
+
+===== [原文第 27 页] =====
+
+Application Description
+Module
+ISO/TS 1043 Work order
+ISO/TS 1044 Certification
+ISO/TS 1046 Product replacement
+ISO/TS 1047 Activity
+ISO/TS 1049 Activity method
+ISO/TS 1050 Dimension tolerance
+ISO/TS 1051 Geometric tolerance
+ISO/TS 1052 Default tolerance
+ISO/TS 1054 Value with unit
+ISO/TS 1055 Part definition relationship
+ISO/TS 1056 Configuration item
+ISO/TS 1057 Effectivity
+ISO/TS 1058 Configuration effectivity
+ISO/TS 1059 Effectivity application
+ISO/TS 1060 Product concept identification
+ISO/TS 1061 Project
+ISO/TS 1062 Contract
+ISO/TS 1063 Product occurrence
+ISO/TS 1064 Event
+ISO/TS 1065 Time Interval
+ISO/TS 1068 Constructive solid geometry 3d
+ISO/TS 1070 Class
+ISO/TS 1071 Class of activity
+ISO/TS 1074 Property condition
+ISO/TS 1077 Class of product
+ISO/TS 1080 Property space
+ISO/TS 1085 Property identification
+ISO/TS 1091 Maths space
+ISO/TS 1092 Maths value
+ISO/TS 1099 Independent property definition
+ISO/TS 1101 Product property feature definition
+ISO/TS 1102 Assembly feature definition
+ISO/TS 1103 Product class
+ISO/TS 1104 Specified product
+ISO/TS 1105 Multi linguism
+ISO/TS 1106 Extended measure representation
+ISO/TS 1108 Specification based configuration
+ISO/TS 1109 Alternative solution
+ISO/TS 1110 Surface conditions
+ISO/TS 1111 Classification with attributes
+ISO/TS 1112 Specification control
+ISO/TS 1113 Group
+ISO/TS 1114 Classification assignment
+ISO/TS 1115 Part collection
+ISO/TS 1116 Pdm material aspects
+ISO/TS 1118 Measure representation
+ISO/TS 1121 Document and version identification
+21
+
+===== [原文第 28 页] =====
+
+Application Description
+Module
+ISO/TS 1122 Document assignment
+ISO/TS 1123 Document definition
+ISO/TS 1124 Document structure
+ISO/TS 1126 Document properties
+ISO/TS 1127 File identification
+ISO/TS 1128 External item identification assignment
+ISO/TS 1129 External properties
+ISO/TS 1130 Derived shape element
+ISO/TS 1131 Construction geometry
+ISO/TS 1132 Associative text
+ISO/TS 1133 Single part representation
+ISO/TS 1134 Product structure
+ISO/TS 1136 Text appearance
+ISO/TS 1140 Requirement identification and version
+ISO/TS 1141 Requirement view definition
+ISO/TS 1142 Requirement view definition relationship
+ISO/TS 1143 Building component
+ISO/TS 1144 Building item
+ISO/TS 1145 Building structure
+ISO/TS 1146 Location in building
+ISO/TS 1147 Manufacturing configuration effectively
+ISO/TS 1151 Functional data
+ISO/TS 1156 Product structure and classification
+ISO/TS 1157 Class of product structure
+ISO/TS 1158 Class of composition of product
+ISO/TS 1159 Class of connection of product
+ISO/TS 1160 Class of containment of product
+ISO/TS 1161 Class of involvement of product in connection
+ISO/TS 1162 Class of product library
+ISO/TS 1163 Individual product structure
+ISO/TS 1164 Product as individual
+ISO/TS 1165 Involvement of individual product in connection
+ISO/TS 1166 Composition of individual product
+ISO/TS 1167 Connection of individual product
+ISO/TS 1168 Containment of individual product
+ISO/TS 1169 Activity structure and classification
+ISO/TS 1170 Class of activity structure
+ISO/TS 1171 Class of composition of activity
+ISO/TS 1172 Class of connection of activity
+ISO/TS 1173 Class of involvement in activity
+ISO/TS 1174 Class of activity library
+ISO/TS 1175 Individual activity structure
+ISO/TS 1176 Individual activity
+ISO/TS 1177 Composition of individual activity
+ISO/TS 1178 Connection of individual activity
+ISO/TS 1179 Individual involvement in activity
+ISO/TS 1188 Class of person
+22
+
+===== [原文第 29 页] =====
+
+Application Description
+Module
+ISO/TS 1198 Property and property assignment
+ISO/TS 1199 Possession of property
+ISO/TS 1203 Schematic and symbolization
+ISO/TS 1204 Schematic drawing
+ISO/TS 1205 Schematic element
+ISO/TS 1206 Draughting annotation
+ISO/TS 1207 Drawing structure and administration
+ISO/TS 1208 Schematic element library
+ISO/TS 1209 Symbolization by schematic element
+ISO/TS 1210 Set theory
+ISO/TS 1211 Cardinality of relationship
+ISO/TS 1212 Classification
+ISO/TS 1213 Reference data library
+ISO/TS 1214 System breakdown
+ISO/TS 1215 Physical breakdown
+ISO/TS 1216 Functional breakdown
+ISO/TS 1217 Zonal breakdown
+ISO/TS 1218 Hybrid breakdown
+ISO/TS 1228 Representation_with_uncertainty
+ISO/TS 1233 Requirement assignment
+ISO/TS 1240 Organization type
+ISO/TS 1241 Information rights
+ISO/TS 1242 Position in organization
+ISO/TS 1243 Experience
+ISO/TS 1244 Qualifications
+ISO/TS 1245 Type of person
+ISO/TS 1246 Attribute classification
+ISO/TS 1248 Product breakdown
+ISO/TS 1249 Activity method assignment
+ISO/TS 1250 Attachment slot
+ISO/TS 1251 Interface
+ISO/TS 1252 Probability
+ISO/TS 1253 Condition
+ISO/TS 1254 Condition evaluation
+ISO/TS 1255 State definition
+ISO/TS 1256 State observed
+ISO/TS 1257 Condition characterized
+ISO/TS 1258 Observation
+ISO/TS 1259 Activity as realized
+ISO/TS 1260 Scheme
+ISO/TS 1261 Activity method implementation
+ISO/TS 1262 Task specification
+ISO/TS 1263 Justification
+ISO/TS 1265 Envelope
+ISO/TS 1266 Resource management
+ISO/TS 1267 Required resource
+ISO/TS 1268 Resource item
+23
+
+===== [原文第 30 页] =====
+
+Application Description
+Module
+ISO/TS 1269 Resource as realized
+ISO/TS 1270 Message
+ISO/TS 1271 State characterized
+ISO/TS 1272 Activity characterized
+ISO/TS 1273 Resource property assignment
+ISO/TS 1274 Probability distribution
+ISO/TS 1275 External class
+ISO/TS 1276 Location
+ISO/TS 1277 Location assignment
+ISO/TS 1278 Product group
+ISO/TS 1280 Required resource characterized
+ISO/TS 1281 Resource item characterized
+ISO/TS 1282 Resource management characterized
+ISO/TS 1283 Resource as realized characterized
+ISO/TS 1285 Work request characterized
+ISO/TS 1286 Work order characterized
+ISO/TS 1287 AP239 activity recording
+ISO/TS 1288 Management resource information
+ISO/TS 1289 AP239 management resource information
+ISO/TS 1290 Document management
+ISO/TS 1291 Plib class reference
+ISO/TS 1292 AP239 product definition information
+ISO/TS 1293 AP239 Part definition information
+ISO/TS 1294 Interface lifecycle
+ISO/TS 1295 AP239 properties
+ISO/TS 1296 Condition evaluation characterized
+ISO/TS 1297 AP239 document management
+ISO/TS 1298 Activity method characterized
+ISO/TS 1300 Work output
+ISO/TS 1301 Work output characterized
+ISO/TS 1304 AP239 product status recording
+ISO/TS 1306 AP239 task specification resourced
+ISO/TS 1307 AP239 work definition
+ISO/TS 1340 Name assignment
+ISO/TS 1341 Generic expression
+ISO/TS 1342 Expression
+ISO/TS 1343 Product placement
+ISO/TS 1344 Numerical interface
+ISO/TS 1345 Item definition structure
+ISO/TS 1346 Numeric function
+ISO/TS 1347 Wireframe 2d
+ISO/TS 1348 Requirement management
+ISO/TS 1349 Incomplete data reference mechanism
+ISO/TS 1350 Inertia characteristics
+ISO/TS 1351 Catalog data information
+ISO/TS 1352 Catalog data information and shape representation
+ISO/TS 1353 Parameterized catalog data information
+24
+
+===== [原文第 31 页] =====
+
+Application Description
+Module
+ISO/TS 1354 Furniture interior decoration
+ISO/TS 1355 Parameterized catalog data and shape representation
+ISO/TS 1357 Selected item
+ISO/TS 1358 Location assignment characterized
+ISO/TS 1364 Event assignment
+ISO/TS 1365 Time interval assignment
+ISO/TS 1366 Encoded text representation
+ISO/TS 1501 Edge based wireframe
+ISO/TS 1502 Shell based wireframe
+ISO/TS 1507 Geometrically bounded surface
+ISO/TS 1509 Manifold surface
+ISO/TS 1510 Geometrically bounded wireframe
+ISO/TS 1511 Topologically bounded surface
+ISO/TS 1512 Faceted boundary representation
+ISO/TS 1514 Advanced boundary representation
+ISO/TS 1601 Altered package
+ISO/TS 1602 Altered Part
+ISO/TS 1603 Analytical model
+ISO/TS 1604 AP210 assembly functional interface requirements
+ISO/TS 1605 AP210 assembly functional requirements
+ISO/TS 1606 AP210 assembly physical design
+ISO/TS 1607 AP210 assembly physical interface requirements
+ISO/TS 1608 AP210 assembly physical requirements
+ISO/TS 1609 AP210 assembly requirement allocation
+ISO/TS 1610 AP210 assembly technology constraints
+ISO/TS 1611 AP210 connection zone based model extraction
+ISO/TS 1612 AP210 device functional and physical characterization
+ISO/TS 1613 Physical unit non planar design view
+ISO/TS 1614 AP210 functional decomposition
+ISO/TS 1615 AP210 functional requirement allocation
+ISO/TS 1616 AP210 functional specification
+ISO/TS 1617 AP210 interconnect design
+ISO/TS 1618 AP210 interconnect design for microwave
+ISO/TS 1619 AP210 interconnect functional requirements
+ISO/TS 1620 AP210 interconnect physical requirements
+ISO/TS 1621 AP210 interconnect requirement allocation
+ISO/TS 1622 AP210 interconnect technology constraints
+ISO/TS 1623 AP210 laminate assembly design
+ISO/TS 1624 AP210 package functional and physical characterization
+ISO/TS 1625 AP210 packaged Part white box model
+ISO/TS 1626 AP210 physical unit physical characterization
+ISO/TS 1627 AP210 printed part functional and physical characterization
+ISO/TS 1628 AP210 product data management
+ISO/TS 1630 AP210 product rule
+ISO/TS 1631 Area 2d
+ISO/TS 1632 Assembly 2d shape
+ISO/TS 1634 Assembly component placement requirements
+25
+
+===== [原文第 32 页] =====
+
+Application Description
+Module
+ISO/TS 1635 Assembly functional interface requirement
+ISO/TS 1636 Assembly module design
+ISO/TS 1637 Assembly module macro definition
+ISO/TS 1638 Assembly module with cable component 2d
+ISO/TS 1639 Assembly module with cable component 3d
+ISO/TS 1640 Assembly module with macro component
+ISO/TS 1641 Assembly module with subassembly
+ISO/TS 1642 Assembly module usage view
+ISO/TS 1643 Assembly module with interconnect component
+ISO/TS 1644 Assembly module with cable component
+ISO/TS 1645 Assembly module with packaged connector component
+ISO/TS 1646 Assembly shape
+ISO/TS 1647 Assembly physical interface requirement
+ISO/TS 1648 Assembly physical requirement allocation
+ISO/TS 1649 Assembly technology
+ISO/TS 1650 Bare die
+ISO/TS 1651 Basic curve
+ISO/TS 1652 Basic geometry
+ISO/TS 1653 Cable
+ISO/TS 1654 Characteristic
+ISO/TS 1655 Chemical substance
+ISO/TS 1656 Component grouping
+ISO/TS 1657 Component feature
+ISO/TS 1658 Connectivity allocation to physical network
+ISO/TS 1659 Curve swept solid
+ISO/TS 1660 Datum difference based mode
+ISO/TS 1661 Design management
+ISO/TS 1662 Design specific assignment to assembly usage view
+ISO/TS 1663 Design specific assignment to interconnect usage view
+ISO/TS 1664 Device marking
+ISO/TS 1665 Electrical network definition
+ISO/TS 1666 Extended geometric tolerance
+ISO/TS 1667 Extended elemental geometric shape
+ISO/TS 1668 Fabrication joint
+ISO/TS 1669 Fabrication requirement
+ISO/TS 1670 Fabrication technology
+ISO/TS 1671 Feature and connection zone
+ISO/TS 1672 Fill area style
+ISO/TS 1673 Edge shape feature
+ISO/TS 1674 Functional assignment to Part
+ISO/TS 1675 Functional decomposition to assembly design
+ISO/TS 1676 Functional decomposition to design
+ISO/TS 1677 Functional decomposition to interconnect design
+ISO/TS 1678 Functional decomposition with nodal representation to packaged mapping
+ISO/TS 1679 Functional specification
+ISO/TS 1680 Functional unit requirement allocation
+ISO/TS 1681 Generic material aspects
+26
+
+===== [原文第 33 页] =====
+
+Application Description
+Module
+ISO/TS 1682 Interconnect 2d shape
+ISO/TS 1683 Interconnect 3d shape
+ISO/TS 1684 Interconnect module connection routing
+ISO/TS 1685 Interconnect module to assembly module relationship
+ISO/TS 1686 Interconnect module usage view
+ISO/TS 1687 Interconnect module with macros
+ISO/TS 1688 Interconnect non planar shape
+ISO/TS 1689 Interconnect physical requirement allocation
+ISO/TS 1690 Interconnect placement requirements
+ISO/TS 1691 Interface component
+ISO/TS 1692 Land
+ISO/TS 1693 Layered 2d shape
+ISO/TS 1694 Layered 3d shape
+ISO/TS 1695 Layered interconnect module 2d design
+ISO/TS 1696 Layered interconnect module 3d design
+ISO/TS 1697 Layered interconnect module 3d shape
+ISO/TS 1698 Layered interconnect module design
+ISO/TS 1699 Layered interconnect module design with design intent modifications
+ISO/TS 1700 Layered interconnect module with printed component design
+ISO/TS 1701 Layout macro definition
+ISO/TS 1702 Manifold subsurface
+ISO/TS 1703 Model parameter
+ISO/TS 1704 Network functional design view
+ISO/TS 1705 Network functional usage view
+ISO/TS 1706 Non feature shape element
+ISO/TS 1707 Package
+ISO/TS 1708 Packaged connector model
+ISO/TS 1709 Packaged Part white box model
+ISO/TS 1710 Packaged part black box model
+ISO/TS 1711 Part external reference
+ISO/TS 1712 Part feature function
+ISO/TS 1713 Part feature grouping
+ISO/TS 1714 Part feature location
+ISO/TS 1715 Part occurrence
+ISO/TS 1716 Part template 2d shape
+ISO/TS 1717 Part template 3d shape
+ISO/TS 1718 Part template extension
+ISO/TS 1719 Part template non planar shape
+ISO/TS 1720 Part template shape with parameters
+ISO/TS 1721 Physical component feature
+ISO/TS 1722 Physical layout template
+ISO/TS 1723 Physical node requirement to implementing component allocation
+ISO/TS 1724 Physical unit 2d design view
+ISO/TS 1725 Physical unit 3d design view
+ISO/TS 1726 Physical unit 2d shape
+ISO/TS 1727 Physical unit 3d shape
+ISO/TS 1728 Physical unit design view
+27
+
+===== [原文第 34 页] =====
+
+Application Description
+Module
+ISO/TS 1729 Physical unit interconnect definition
+ISO/TS 1730 Physical unit shape with parameters
+ISO/TS 1731 Application module:Constructive solid geometry 2d
+ISO/TS 1732 Physical unit usage view
+ISO/TS 1733 Planned characteristic
+ISO/TS 1734 Pre defined datum symbol
+ISO/TS 1735 Pre defined datum 2d symbol
+ISO/TS 1736 Pre defined datum 3d symbol
+ISO/TS 1737 Printed physical layout template
+ISO/TS 1738 Product identification extension
+ISO/TS 1739 Product rule
+ISO/TS 1740 Requirement decomposition
+ISO/TS 1741 Sequential laminate assembly design
+ISO/TS 1742 Shape composition
+ISO/TS 1743 Shape parameters
+ISO/TS 1744 Shield
+ISO/TS 1745 Signal
+ISO/TS 1746 Software
+ISO/TS 1747 Specification document
+ISO/TS 1748 Stratum non planar shape
+ISO/TS 1749 Styled curve
+ISO/TS 1750 Text representation
+ISO/TS 1751 Test requirement allocation
+ISO/TS 1752 Thermal network definition
+ISO/TS 1753 Value with unit extension
+ISO/TS 1754 Via component
+ISO/TS 1755 Physical connectivity definition
+ISO/TS 1756 Conductivity material aspects
+ISO/TS 1757 Test select product
+ISO/TS 1758 Promissory usage in product concept
+ISO/TS 1759 Ap210 datum difference based model definition
+ISO/TS 1760 Pre defined product data management specialisations
+For more information on the concept and architecture of STEP Application Module Development, visit
+the following web site: http://stepmod.sourceforge.net/
+Selective pilot/prototype testing of modular extensions of AP203 with modules is being done in the Joint
+PDES, Inc./ProSTEP CAx - Implementors Forum (CAx-IF).
+Recommended Practices Guides (RPGs) exist for these modules and several others and can be found on
+the PDES, Inc. public web site.
+28
+
+===== [原文第 35 页] =====
+
+"PDES, Inc. Developed Recommended Practices Documents:
+http://pdesinc.aticorp.org/recommended_practices.html
+AP203 Recommended Practices
+AP209 Recommended Practices
+AP210 Concept of Operations
+AP232 Recommended Practices
+PDES, Inc. and ProSTEP Developed Recommended Practices Documents:
+PDM Schema Usage Guide
+3-D Associative Text Recommended Practices
+Recommended Practices for Dimensions and Dimensional Tolerances
+Recommended Practices for Form Features: Round Hole, Thread and Compound Features
+Recommended Practices for Colors and Layers
+Recommended Practices for Model Viewing
+Recommended Practices for Geometric Validation Properties"
+Other Recommended Practices Guides (RPG's) are in preparation, including AP226 and AP227.
+2.5 STEP and XML, STEPml, Implementation Methods
+Many businesses are turning to XML-based business-to-consumer (e.g. e-retailing) and business-to-
+business (e.g. e-marketplace) solutions to reduce transaction costs, open new markets and better serve
+their customers. These solutions require basic information about products. Missing from these solutions is
+the business information concerning the design, manufacture and support of these goods. This
+information, referred to as product data, has a life that starts when the product is first conceived and runs
+through product development, manufacture, delivery, support and retirement. Solutions in these areas are
+the domain of STEPml.
+Applications must understand content and concepts of business domains to create what Berners-Lee,
+director of the W3C (the consortium developing XML and related standards), calls a 'semantic' Web. In a
+recent IEEE Computer article (December 1999 issue) Berners-Lee is quoted as saying, 'vendors and users
+must develop standard ways of using the technology [web - inserted], so applications will be
+interoperable'.
+STEPml is a library of XML specifications -- Document Type Definitions (DTDs) and/or XML Schemas
+-- for product data. STEPml's content is based on information models from STEP, the international
+product data representation and exchange standard (ISO 10303).
+This STEPml specification addresses the requirements to identify and classify or categorize products,
+components, assemblies (ignoring their structure) and/or parts. Identification and classification are
+concepts assigned to a product by a particular organization. This specification describes the core
+identification capability upon which additional capabilities, such as product structure, are based.
+Scope statement
+The following are within the scope of the STEPml specification:
+• identifying products using a string value that is unique within the organization that assigned the
+value for a type of product;
+• representing the name of a product;
+29
+
+===== [原文第 36 页] =====
+
+• representing an optional description of a product;
+• representing the categorization of the product;
+• the specification of a data structure to identify an organization;
+• the specification of a data structure to identify a person;
+• the specification of a data structure to relate a person to an organization;
+• the specification of a data structure to represent an address;
+• an organization may have a related address;
+• a person in an organization may have a related address;
+• all identified people must be related to organizations;
+• the assignment of an organization to product data;
+• the assignment of a person in an organization to product data;
+• specifying a data structure to record the names of categories for products;
+• specifying a data structure to optionally record the description or definition of a product category;
+• specifying a data structure to relate product categories in a hierarchical manner;
+• optionally recording what organisation or person in organisation defines a category for a product.
+The following are outside the scope of this specification:
+• representing product version information;
+• representing product structure (e.g. assembly or BOM) information;
+• representing change management information related to a product.
+These additional capabilities are or will be addressed in other STEPml specifications.
+For more information on the concept and architecture of STEPml, visit the following web site:
+http://www.stepml.org/index.html .
+2.5.1 Parts 21, 25 & 28
+Part 21
+STEP-File is the most widely used data exchange form of STEP. Due to its ASCII structure it is easy to
+read with typically one instance per line. The format of a STEP-File is defined in ISO 10303-21 Clear
+Text Encoding of the Exchange Structure. ISO 10303-21 defines the encoding mechanism on how to
+represent data according to a given EXPRESS schema, but not the EXPRESS schema itself. STEP-File
+are also called p21-File and STEP Physical File. The file extensions .stp and .step indicate that the file
+contain data conforming to STEP Application Protocols.
+Part 28
+Part 28 provides a representation of data according to the syntax of Extensible Markup Language (XML)
+defined using ISO 10303-11 (the EXPRESS language) and/or for EXPRESS schemas. The mappings are
+specified from the EXPRESS language to the syntax of the representation. Any EXPRESS schema or
+schemas and the data they describe can be represented. (Note: the original Part 28 was subsequently split
+into two parts --- a revised Part 28 and a Part 25. They are both being developed as Technical
+Specifications (TS).)
+30
+
+===== [原文第 37 页] =====
+
+Figure 2 — Example of a STEP Part 21 file
+Scope. "This part of ISO 10303 specifies use of the Extensible Markup Language (XML) to represent
+schemas specified using the EXPRESS data specification language, ISO 10303-11, and data that is
+governed by EXPRESS schemas. The following are within the scope of this part of ISO 10303:
+• specification of XML markup declarations that enable EXPRESS schemas to be
+represented using XML
+• specification of a single XML markup declaration set that is independent of the
+EXPRESS schema and formally describes the XML representation of data governed by
+any schema [NOTE 1: XML markup declarations specified using this method are referred
+to as late bound, in that they may be used without change to represent data governed by
+any EXPRESS schema. This part of ISO 10303 allows for a number of choices in
+representing the data]
+• for an arbitrary EXPRESS schema, specification of an XML markup declaration set that
+corresponds to the schema and formally describes the XML representation of data
+31
+
+===== [原文第 38 页] =====
+
+governed by that schema [NOTE 2: XML markup declarations specified using these
+methods are referred to as early bound, in that they are specific to a given EXPRESS
+schema.]
+• specification of the mapping between XML markup declarations corresponding to a
+specific schema and the XML markup declarations independent of any schema
+• specification of the form of XML documents containing EXPRESS schemas and data
+governed by EXPRESS schemas
+• specification of the representation of EXPRESS primitive data type values as element
+content and as XML attribute values.
+Summary of bindings in Part 28, an ISO project standardizing mappings from EXPRESS to XML:
+• EXPRESS DTD for schema exchange: Maps all of EXPRESS syntax into XML
+• EXPRESS/UML/XMI for schema exchange: Maps a subset of EXPRESS concepts to
+OMG UML Meta-model Class Diagram concepts for OMG XMI use; requires Part 28,
+OMG XMI specification and OMG UML
+• Late Binding DTD for data exchange: Maps EXPRESS simple, defined and entity type
+instances into XML document; is an SGML 'architecture DTD' for ETEB
+• EXPRESS-Typed Early Binding (ETEB): Maps as much of EXPRESS typing into DTD
+as possible; is architecturally related to Late Binding
+• Object Serialization Early Binding: Maps EXPRESS into XML that is parallel to
+programming language constructs; EXPRESS not visible in the DTD; mapped to Late
+Binding via XSLT
+• Containment Early Binding (maybe): Maps a subset of EXPRESS to simple XML using
+containment; human readability is considered; Making 'STEP' (i.e., APs) simple is
+considered; see the OSEB diagrams as CEB fits into the architecture in the same manner.
+Part 25
+Part 25 provides a mapping of EXPRESS into the physical meta-model of UML enabling OMG XMI.
+ISO/TS 10303-28 Implementation methods: XML representation for EXPRESS driven data
+This part of ISO 10303 specifies means by which data and schemas specified using the EXPRESS
+language (ISO 10303-11) can be encoded using XML. XML provides a basic syntax that can be used in
+many different ways to encode information. In this part of ISO 10303, the following uses of XML are
+specified:
+a) A late bound XML architectural element declaration set that enables any EXPRESS schema to be
+encoded;
+b) An extension to the late bound element declaration set to enable data corresponding to any
+EXPRESS schema to be encoded as XML;
+c) An early bound declaration set that uses the late bound set as its basis;
+d) The use of SGML architectures to enable further XML forms to be defined that are compatible
+with the late bound declaration set;
+32
+
+===== [原文第 39 页] =====
+
+e) A mapping from the EXPRESS language to the XML Meta-data Interchange format;
+f) An object based XML binding that is specialised to meet requirements for inter-process
+communication.
+The use of architectures allows for different early bindings to be defined that are compatible with each
+other and can be processed using the architectural elements.
+Scope
+This part of ISO 10303 specifies use of the Extensible Markup Language (XML) to enable the transfer of
+schemas specified using the EXPRESS data specification language (ISO 10303-11) and data that is
+governed by EXPRESS schemas.
+The following are within the scope of this part of ISO 10303.
+• Specification of XML element declarations that enable any EXPRESS schema to be encoded
+using XML.
+• Specification of XML element declarations that enable data that is governed by any EXPRESS
+schema to be encoded as XML. (NOTE: XML element declarations specified using this method
+are referred to as late bound, in that they are independent of any EXPRESS schema. This
+specification allows for a number of choices for encoding the data.)
+• Methods for the specification of XML element declarations that enable data that is governed by a
+specific EXPRESS schema to be encoded as XML, where the mapping from the EXPRESS
+language and XML is independent of the characteristics of any specific EXPRESS schema.
+(NOTE: XML element declarations specified using these methods are referred to as early bound,
+in that they are specific to a given schema.)
+• Methods for the specification of the correspondence between XML element declarations that
+enable encoding of data governed by a specific schema (early bound) and XML element
+declarations that enable encoding of data governed by any schema (late bound).
+• Specification of a mapping from EXPRESS to the XML Metadata Interchange (XMI) Document
+Type Definition.
+The following are outside the scope of this part of ISO 10303.
+• Methods for the specification of XML declarations that enable data that is governed by a specific
+EXPRESS schema to be encoded as XML, where the mapping from the EXPRESS language and
+XML is dependent on the characteristics of the specific EXPRESS schema.
+• Specification of mappings from XML element declarations to an EXPRESS schema. (NOTE:
+Given a set of XML element declarations and one or more corresponding data sets, it is feasible
+to create an EXPRESS schema that describes the data. However, this requires an understanding of
+the meaning and use of the data that may not be captured by the XML element declarations.)
+• Methods for recreation of an EXPRESS schema from an XML encoding of that schema;
+• Methods for recreation of an EXPRESS schema from XML element declarations that have been
+derived from the schema.
+ISO/TS10303-25 Implementation methods: EXPRESS to OMG XMI binding
+“The Object Management Group (OMG) has standardized the XML Metadata Interchange specification
+(XMI) that integrates the OMG Unified Modeling Language (UML) , the OMG Meta-Object Facility
+(MOF) and the World Wide Web Consortium (W3C) Extensible Markup Language (XML) standards.
+XMI is a mechanism for the interchange of metadata between UML-based modeling tools and MOF-
+based metadata repositories. OMG has also standardized an XMI compliant interchange format for the
+UML thus specifying a lexical representation of UML models based on a standardized metamodel of the
+33
+
+===== [原文第 40 页] =====
+
+UML. That lexical representation includes, among other things, the ability to interchange data type
+information, class information (or entities), groupings of classes providing namespaces for the classes (or
+schemas), associations between classes and inheritance between classes (or subtypes).”
+This part of ISO 10303 specifies a mapping of EXPRESS constructs into the UML Interchange
+Metamodel for XMI use.
+The following are within the scope of this part of ISO 10303:
+Mappings for EXPRESS constructs that appear in UML Static Structure Diagrams;
+The following are outside the scope of this part of ISO 10303:
+• Mappings of EXPRESS constructs into UML for purposes other than XMI use;
+• Mappings for EXPRESS expressions into any representation in XMI;
+• Mappings from UML into EXPRESS.
+Implementations of this part of ISO 10303 shall support one or more of the following mechanisms for
+interchange based on the mappings specified in this part of ISO 10303:
+• the XMI 1.1 based UML 1.4 DTD;
+• the XMI 1.0 based UML 1.3 DTD;
+• the XMI 1.1 based UML 1.3 DTD;
+• any later XMI or XMI-related specification defining a representation of UML 1.4 (or UML 1.4
+equivalent UML 1.3) for UML model interchange.
+Not all EXPRESS constructs are mapped as UML does not support everything that EXPRESS supports.
+EXPRESS schemas, being data specifications, are mapped into concepts in UML that appear in UML
+Static Structure Diagrams.
+In the following three (3) sections, the scope is given for each of the AP's that have been published as ISO
+10303 standards, those that are considered "soon to be IS", and those that are still in the process of being
+developed. The conformance classes associated with each of the AP's that have achieved IS status are
+also provided, as well as many of those that are still in development. The intention here is to provide the
+engineering user with a view of the robustness of the STEP AP's and the potential usefulness of
+implementations of the associated conformance classes. It is the engineering user who must drive
+commercial (or internal) implementations of STEP AP conformance classes.
+For more information on the concept and architecture of STEP/EXPRESS and XML, visit the following
+web site: http://xml.coverpages.org/stepExpressXML.html .
+2.6 Scopes and Conformance Classes of Application Protocols (AP) with IS Status
+These scope descriptions are taken from the SC4 Project Management Database that was last updated on
+SC4ONLINE (http://www.tc184-sc4.org/) on Mach 21, 2006. The conformance class descriptions are
+taken from Clause 6 of the International Standard (IS), Draft International Standard (DIS), or Committee
+Draft (CD) document as appropriate for the current stage of the AP. The AP's which have achieved IS
+status are listed first.
+34
+
+===== [原文第 41 页] =====
+
+It should be noted that a conformance class of an ISO 10303 Application Protocol specifies a meaningful
+part of the AP, all of which must be supported by an implementation. Conformance to a particular
+conformance class requires that all AIM entities, types, and associated constraints defined as part of that
+class be supported. Conformance to a particular conformance class requires conformance to each
+conformance class included in that class. Conformance to a particular conformance class requires that all
+Application Resource Model (ARM) constraints for the Units of Functionality (UoF's) implemented by
+this class be supported. (Clause 6 of the Standard spells out the details of each conformance class.)
+This section is intended to give the engineering user insight into the coverage of the specific AP to assist
+in determining what an implementation of some or all of the conformance classes of this AP can provide
+to this user. If more detail is needed, the reader is referred to Clause 6 of the Standard itself.
+2.6.1 AP201
+Explicit Draughting (ISO 10303-201:1994)
+"This part of ISO 10303 is applicable to the inter-organization exchange of computer-interpretable
+drawing information and product definition data.
+2.6.1.1 Scope
+The following are within the scope of this part of ISO 10303:
+• The representation of drawings for the purpose of exchange, especially for mechanical
+engineering, architectural engineering, and construction applications;
+• The representation of the real size of a product depicted in a drawing to enable use by
+applications where true geometric equivalence is required;
+• (The representation of the shape of the product is required to support not only visual equivalence
+of exchanged drawings but also where true geometric equivalence is required by the receiving
+system. Such uses include the calculations of distances or areas and the generation of numerical
+control tool paths.)
+• The representation of a drawing that depicts any phase of the design;
+• The representation of individual drawing revisions;
+• The representation of the two-dimensional draughting shape model depicting the product shape
+and the Transformations used for the generation of the drawing views;
+• The presentation of non-shape product definition data depicted in a drawing by tow-dimensional
+annotations;
+• The hierarchical structure of drawings, drawing sheets, and views of the draughting shape model;
+• The mechanisms for the grouping of the elements depicted on a drawing;
+• The administrative data used for the purpose of drawing management;
+• The administrative data identifying the product versions being documented by the drawing.
+2.6.1.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• The representation of the shape of a product using three-dimensional geometry;
+• The representation of the shape of a product that is not depicted in a drawing;
+• The representation of drawings that are not related to a product;
+• The exchange of drawing history;
+• The definition of annotation in three-dimensional coordinate systems;
+35
+
+===== [原文第 42 页] =====
+
+• The presentation of dimensions and annotation that are associated to viewed geometry and
+annotation;
+• A computer-interpretable bill of material structure except as conveyed by annotation on the
+drawing;
+• Strict enforcement of draughting standards;
+• Drawings containing non-displayable attribute data other than that required as administrative data
+(e.g., density, mass, or moment of inertia);
+• The automatic generation of drawings including views, dimensions, and annotation.
+• The exchange of data used exclusively for the creation of paper or hardcopy versions of the
+drawing (e.g., pen designations, plot scale, or plot color specifications)."
+2.6.1.3 Conformance Classes
+AP201 is a single Conformance Class - Explicit Draughting.
+2.6.2 AP202
+Associative Draughting (ISO 10303-202:1996)
+"This part of ISO 10303 provides for the inter-organization exchange of computer-interpretable drawing
+information and associated product definition data.
+2.6.2.1 Scope
+The following are within the scope of this part of ISO 10303:
+• The structures for representing drawings for the purpose of exchange, suitable for mechanical
+engineering and Architecture, Engineering, Construction (AEC) applications;
+• The structures for representing a drawing that depicts any phase of the life cycle of a product;
+• The structures for representing individual drawing revisions;
+• The structures for representing the two-dimensional or three-dimensional product shape;
+• The structures for representing the transformations of the shape model used for the generation of
+the drawing views;
+• The hierarchical structure of drawings, drawing sheets, and views of the draughting shape model;
+• The presentation of non-shape product definition data depicted in a drawing by two-dimensional
+annotation or planar annotation defined in a three-dimensional coordinate space;
+• Mechanisms for the grouping of the elements depicted on a drawing;
+• The administrative data used for the purpose of drawing management;
+• The administrative data identifying the product versions being documented by the drawing;
+• The structures for representing associations between dimensions or draughting callouts and their
+respective target product shape geometry or annotation;
+• The structures for representing associations between the boundaries of a fill area and the product
+shape geometry or annotation from which they are derived;
+• Seven classes of draughting shape models used to represent product shape which include
+advanced boundary representation, faceted boundary representation, elementary boundary
+representation, manifold surfaces with topology, surface or wireframe geometry without
+topology, wireframe geometry with topology, and elementary curve sets;
+• The presentation of dimensions and annotation that may be, but need not be, associated with
+viewed geometry or annotation.
+36
+
+===== [原文第 43 页] =====
+
+2.6.2.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• A draughting shape model that is not depicted in a drawing nor used as a constituent of another
+draughting shape model;
+• The structures for representing drawings that are not related to a product;
+• The structures for defining the relationship between multiple drawings;
+Note - Drawings could be related to document the assembly structure of a part or define the history
+between multiple versions of the same drawing.
+• Non-planar annotation defined in a three-dimensional coordinate space;
+• A bill of material presented on the drawing by annotation where the information is interpretable
+to a computer as a bill of materials;
+• Enforcement of conventions and rules found in draughting standards;
+• This part of ISO 10303 supports the use of draughting standards but does not redefine them.
+• The exchange of non-displayable attribute data other than that required as administrative data
+(e.g., density, mass, or moment inertia);
+• The automatic generation of drawings including views, dimensions, and annotations;
+• The exchange of data used exclusively for the creation of paper or hard copy versions of the
+drawing (e.g., pen designations, plot scale, or plot colour specifications);
+• The presentation of the shape of a product in a two-dimensional view using light sources and
+shading;
+• The association between geometric tolerances and related geometric elements;
+Note - A geometric tolerance as described above is a combination of geometric characteristics symbols,
+tolerance values, and datum references, where applicable, to express the permissible variation from the
+theoretically exact size, profile, orientation, or location of a feature or datum target. Each of the three
+possible components, geometric characteristic symbols, tolerance values, and datum references are
+computer-identifiable but not computer-interpretable and, therefore, cannot be associated to geometric
+elements.
+• The association between computer-recognizable limit dimensions and shape geometry or
+annotation."
+2.6.2.3 Conformance Classes
+AP202 has 10 Conformance Classes, the conformance classes are characterized as follows:
+• cc 1: Administration, annotation, data organization (layers, groups), and drawing structure
+presentation (colors, fonts) without shape
+• cc 2: cc 1 and elementary 2D geometrically bounded wireframe
+• cc 3: cc 1 and all 2D geometrically bounded wireframe
+• cc 4: cc 1 and 2D topological wireframe
+• cc 5: cc 1 and 3D geometrically bounded wireframe and/or surfaces
+• cc 6: cc 1 and 3D topological wireframe
+• cc 7: cc 1 and faceted B-Rep
+• cc 8: cc 1 and elementary B-Rep
+• cc 9: cc 1 and advanced B-Rep
+• cc 10: cc 1 and manifold surface models with topology
+37
+
+===== [原文第 44 页] =====
+
+2.6.3 AP203
+Configuration Controlled 3D Designs of Mechanical Parts and Assemblies (ISO 10303-
+203:1994)
+2.6.3.1 Scope
+" The following are within the scope of this part of ISO 10303:
+• Products that are mechanical parts and assemblies;
+• Product definition data and configuration control data pertaining to the design phase of a
+product's development;
+• The change of a design and data related to the documentation of the change process;
+• Five types of shape representations of a part that include wireframe and surface without topology,
+wireframe geometry with topology, manifold surfaces with topology, faceted boundary
+representation, and boundary representation;
+• Alternate representation of the data by different disciplines during the design phase of a product's
+life cycle;
+• Identification of government, industry, company or other specifications for design, process,
+surface finish, and materials which are specified by a designer as being applicable to the design of
+the product;
+• The identification of government, industry, company, or other standard parts for the purpose of
+their inclusion in a product's design;
+• Data that are necessary for the tracking of a design's release;
+• Data that are necessary to track the approval of a design; a design aspect, or a configuration
+control aspect of a product;
+• Data that identify the supplier of either the product or the design and, where required by an
+organization, qualification information for the supplier;
+• If a part is being designed under a contract, the identification of , and reference to, that contract
+under which a design is developed;
+• The identification of the security classification of a single part or a part when it is a component in
+an assembly;
+• Data that is used in, or results from, the analysis or test of a design which is used as evidence for
+consideration of a change to a design.
+2.6.3.2 Outside scope
+The following are outside the scope of part of ISO 10303:
+• Data that is used in, or results from, the analysis or test of a design that is not used as evidence for
+consideration of a change to a design;
+• Data that results in changes to the design during the initial design evolution prior to its release;
+• Product definition data and configuration control data pertaining to any life cycle phase of a
+product's development other than design;
+• The business data for the management of a design project;
+• Alternate representations of the data by different disciplines outside of the design phase (e.g.,
+manufacturing);
+• The use of constructive solid geometry for the representation of objects;
+• Data that pertains to the visual presentation of any of the shape or configuration control data."
+38
+
+===== [原文第 45 页] =====
+
+2.6.3.3 Conformance Classes
+AP203 (Edition 1) has 12 Conformance Classes, the conformance classes are characterized as follows:
+• cc 1a, b: Configuration controlled-design information without shape (cc 1a is a specified
+"product identification" subset of cc 1b)
+• cc 2a, b: cc 1a, b and 3D geometrically bounded wireframe and/or surface models
+• cc 3a, b: cc 1a, b and 3D wireframe models with topology
+• cc 4a, b: cc 1a, b and manifold surface models with topology
+• cc 5a, b: cc 1a, b and faceted B-Rep
+• cc 6a, b: cc 1a, b and advanced B-Rep
+2.6.3.4 AP203 – second edition
+Configuration Controlled 3D Designs of Mechanical Parts and Assemblies
+(ISO/TS 10303-203:2004)
+Edition 2 - Will be Modularized – Colours & Layers, Validation Properties, Construction History,
+Validation Properties, Dimensions and Tolerances will be added to the scope, and the Configuration
+Management data (cc 1a & cc 1b) will be replaced by the PDM Schema/Modules.
+2.6.3.4.1 Scope
+This part of ISO 10303 specifies the application module Configuration control 3d design ed2. The
+following are within the scope of this part of ISO 10303:
+products that are mechanical parts and assemblies;
+product definition data and configuration control data pertaining to the design phase of a product's
+development;
+representation of an instance of a part in an assembly through its usage in a sub-assembly;
+six groups of shape representations of a part that includes advanced boundary representation, faceted
+boundary representation, manifold surfaces with topology, geometrically bounded surface and wireframe
+geometry, wireframe with topology, and constructive solid geometry in three-dimensions;
+geometric validation properties to allow the translation of geometric shape representations (advanced
+boundary representation and faceted boundary representation solids) to be checked for quality;
+geometric presentation of geometric shape representations by the application of colours, layers and
+groups;
+geometric and dimensional tolerances applied to geometric shape representations;
+textual annotation and notes applied to geometric shape representations.
+2.6.3.4.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+business data for management of a design project;
+data that results in change to the design during the initial design evolution prior to release;
+product definition data and configuration control data pertaining to any life cycle phase other than design.
+39
+
+===== [原文第 46 页] =====
+
+2.6.3.4.3 Modules
+Table 8 — AP203 modules
+Application module Application module Application module
+ISO/TS 10303-1001:2001 ISO/TS 10303-1064:2003 ISO/TS 10303-1019:2003
+ISO/TS 10303-1017:2003 ISO/TS 10303-1364:2003 ISO/TS 10303-1034:2003
+ISO/TS 10303-1047:2003 ISO/TS 10303-1128:2003 ISO/TS 10303-1041:2003
+ISO/TS 10303-1049:2003 ISO/TS 10303-1033:2003 ISO/TS 10303-1061:2003
+ISO/TS 10303-1514:2003 ISO/TS 10303-1512:2003 ISO/TS 10303-1030:2003
+ISO/TS 10303-1025:2003 ISO/TS 10303-1127:2003 ISO/CD TS 10303-1228
+ISO/CD-TS 10303-1001 ISO/TS 10303-1006:2003 ISO/TS 10303-1015:2003
+ISO/TS 10303-1012:2003 ISO/CD TS 10303-1051 ISO/CD TS 10303-1009
+ISO/CD-TS 10303-1132 ISO/TS 10303-1039:2003 ISO/TS 10303-1032:2003,
+ISO/TS 10303-1044:2003 ISO/TS 10303-1507:2003 ISO/TS 10303-1502:2003
+ISO/TS 10303-1114:2003 ISO/TS 10303-1510:2003 ISO/TS 10303-1065:2003
+ISO/TS 10303-1058:2003 ISO/TS 10303-1021:2003 ISO/CD TS 10303-1365
+ISO/TS 10303-1056:2003 ISO/CD TS 10303-1349 ISO/TS 10303-054:2003
+ISO/CDTS 10303-1131 ISO/TS 10303-1036:2003 ISO/TS 10303-1043:2003
+ISO/TS 10303-1068:2003 ISO/TS 10303-1038:2003 ISO/TS 10303-1042:2003
+ISO/TS 10303-1062:2003 ISO/CD TS 10303-1288
+ISO/TS 10303-1003:2001 ISO/TS 10303-1509:2003
+ISO/TS 10303-1014:2003 ISO/TS 10303-1105:2003
+ISO/CD TS 10303-1052 ISO/TS 10303-1022:2003
+ISO/CD TS 10303-1130 ISO/TS 10303-1055:2003
+ISO/CD TS 10303-1050 ISO/TS 10303-1023:2003
+ISO/TS 10303-1121:2003 ISO/TS 10303-1011:2003
+ISO/TS 10303-1122:2003 ISO/TS 10303-1013:2003
+ISO/TS 10303-1123:2003 ISO/TS 10303-1040:2003
+ISO/CD TS 10303-1290 ISO/TS 10303-1016:2003
+ISO/TS 10303-1124:2003 ISO/TS 10303-1060:2003
+ISO/TS 10303-1501:2003 ISO/TS 10303-1046:2003
+ISO/TS 10303-1059:2003 ISO/CD TS 10303-1134
+ISO/TS 10303-1057:2003 ISO/TS 10303-1018:2003
+ISO/TS 10303-1004:2003 ISO/TS 10303-1020:2003
+2.6.3.4.4 Conformance Classes
+This part of ISO 10303 provides for only one option that may be supported by an implementation:
+cc1: configuration control of 3D design of mechanical parts and assemblies.
+This option shall be supported by a single class of conformance that consists of all the ARM elements
+defined in the AP module (ISO 10303-403).
+Conformance to a particular class requires that all ARM elements defined as part of that class be
+supported.
+40
+
+===== [原文第 47 页] =====
+
+The conformance class, configuration control of 3D design of mechanical parts and assemblies has
+been declared against the module: Configuration control 3d design ed2 (ISO 10303-403).
+NOTE - Conformance to configuration control of 3D design of mechanical parts and assemblies requires that all
+ARM and MIM elements defined in the AP module, (ISO 10303-403), be supported.
+The scope of the configuration control of 3D design of mechanical parts and assemblies conformance
+class is:
+configuration control information;
+document management;
+effectivity;
+product identification data;
+product data managment information;
+product structure;
+presentation;
+shape representations;
+product data management information;
+configuration information;
+effectivity;
+product structure;
+configuration control information;
+geometric dimensions and tolerances;
+advanced B-rep;
+constructive solid geometry;
+assembly information;
+product structure information.
+2.6.4 AP204
+Mechanical design using boundary representation (ISO 10303-204:2002)
+This document describes an application reference environment for the generation and exchange of volume
+based design data in the Computer Aided Mechanical design process, together with appropriate data
+models and a physical file implementation form. The information model supports all geometric and
+topological aspects of a complete description of the shape and size of an object.
+It was originally developed for applications in mechanical engineering design using the CAD modelling
+technique boundary representation (B-rep) solid modelling and may be appropriate for other appliication
+areas using this technique.
+2.6.4.1 Scope
+The following are within the scope of this Part of ISO 10303:
+• Three types of B-rep model that are used to represent shape:
+a) facetted B-rep model;
+b) B-rep model with elementary surfaces;
+c) B-rep model with sculptured surfaces;
+• curve and surface geometry;
+• curves defined in parameter space (pcurves);
+• manifold topology;
+41
+
+===== [原文第 48 页] =====
+
+• product identification information;
+• the association of simple presentation attributes such as line-style, line-width, colour with
+a B-rep model or with geometric or topological elements;
+• preservation of user-defined names of objects;
+• units and measures associated with geometric elements;
+• assemblies of parts and sub-assemblies.
+2.6.4.2 Outside scope
+The following are outside the scope of this Part of ISO 10303:
+• Other types of shape representation:
+a) wireframe models;
+b) surface models;
+c) geometrically trimmed curves and surfaces;
+d) constructive solid geometry models;
+e) compound B-rep models.
+• Geometric and topological data:
+a) 2D geometry;
+b) self-intersecting geometry;
+c) non-manifold topology.
+• Dimensioning;
+• Tolerances;
+• Manufacturing information;
+• Advanced presentation features, such as multiple views, character fonts, symbols;
+• Material information;
+• Meshing information;
+• Analysis models, such as finite element analysis.
+2.6.4.3 Conformance Classes
+This Part of ISO 10303 provides for a number of options that may be supported by an implementation.
+These options have been grouped into the following conformance classes.
+Class 1: B-rep level 1: The definition of a mechanical engineering product model where the shape is
+represented by one or more facetted brep models.
+Class 2: B-rep level 2: The definition of a mechanical engineering product model where the shape is
+represented by one or more elementary brep models.
+Class 3: B-rep level 3: The definition of a mechanical engineering product model where the shape is
+represented by one or more advanced brep models.
+Support for a particular conformance class requires support for all the options specified in that class.
+NOTE 1 - ISO 10303-1204 defines the abstract test suite and test purposes to be used in the assessment of
+conformance.
+42
+
+===== [原文第 49 页] =====
+
+General requirements for all classes are:
+a) The information requirements and relationships of the ARM shall be preserved in the implementation.
+This includes support for all valid combinations of entities and their attributes. No 'substitution' of entities
+shall be permitted. Consequently all construct assertions from clause 4 shall be maintained.
+b) All AIM entities, types, and their associated constraints shall be supported. Treatment of options and
+default values shall conform to the AIM.
+c) All AIM entities, types, and their associated constraints shall be read and processed by a postprocessor.
+2.6.5 AP207
+Sheet Metal Die Planning and Design (ISO 10303-207:1999)
+"This part of ISO 10303 specifies the use of the integrated resources necessary for the scope and
+information requirements for exchange of information between contractors and suppliers to enable the
+eventual manufacture of sheet metal dies used in the production process of sheet metal parts.
+2.6.5.1 Scope
+The following are within the scope of this part of ISO 10303:
+• Types of product supported: (This list describes the types of product for which data is in scope.
+The products themselves are not in scope, because they are not data.)
+a) Sheet metal part design data (Sheet metal part designs may be for sheet metal parts
+intended for the exterior of a product, those intended for the interior of a product, those
+intended to be in view on the final product, or those intended to support loads or maintain
+structure of a product. Sheet metal part designs may also be for sheet metal parts that are
+products in themselves.);
+b) Sheet metal die design data, including die face design and die structure design, for an
+individual die against which sheet metal is formed by processes that do not involve a
+mating die;
+c) Sheet metal die set design data, including die face design and die structure design, for die
+sets used in a stamping press machine to manufacture sheet metal parts;
+d) Sheet metal part manufacture description data.
+• Types of product data supported:
+a) Design data for materials, sheet metal in-process parts, sheet metal parts, die components,
+individual dies, and dies sets;
+b) Process data for sheet metal part manufacture;
+c) Change and schedule data for design of product definition data and manufacture
+description data;
+d) Data ownership, generating system information, and exchange history surrounding
+product definition data and manufacture description data;
+e) The identification of externally designed parts and purchased items;
+f) Design constraints on dies;
+g) Wireframe, surface, and solid geometry;
+h) Data describing the relative position of materials and in-process sheet metal parts to the
+die or dies that will further form them;
+i) Composition of materials, sheet metal parts, and die components;
+43
+
+===== [原文第 50 页] =====
+
+j) (10) Properties associated with materials or with collections of geometric representations,
+such as hardness, porosity, method of manufacture, and function.
+• Stages in the product life cycle supported are data at any stage of completion that describes:
+a) Materials;
+b) Sheet metal in-process parts and sheet metal parts;
+c) Die components, individual dies, and die sets;
+d) Sheet metal part manufacture description data;
+e) Change and schedule data for design of product definition data and manufacture
+description data.
+• The supported exchange scenarios from contractor to supplier are as follows:
+a) Requirements to enable the supplier to create a sheet metal part processing plan for the
+contractor, such as the sheet metal part design, available presses and plants, and plant and
+press constraints;
+b) Requirements to enable the supplier to create a die design for the contractor, such as the
+sheet metal part design and the sheet metal part processing plan. This design may be for
+the die face, or for the die structure, or for both;
+c) Exchanges wherein the contractor and supplier are divisions of the same company;
+d) Exchanges wherein the contractor and supplier are different companies.
+• The supported exchange scenarios from supplier to contractor are as follows:
+a) As part process plan or any portion thereof;
+b) A complete die design or any portion thereof;
+c) A die face design or any portion thereof;
+d) A die structure design or any portion therefore;
+e) A change request;
+f) Exchanges wherein the contractor and supplier are divisions of the same company;
+g) Exchanges wherein the contractor and supplier are different companies.
+2.6.5.2 Outside scope
+The following are outside the scope of this part of ISO 10303:
+• Parts that are not made of sheet metal or are not manufactured by a process involving the use of a
+die or dies;
+• Sheet metal parts that are manufactured by explosive forming or forging;
+• The design of devices used to stretch sheet metal over single convex dies, or the rubber bladder or
+sheet used in hydroforming or trap rubber forming to force sheet metal into a single concave die;
+• Parametric or variational geometry models of sheet metal parts, dies, or die components;
+• Engineering analysis data of any kind;
+• Financial data of any kind;
+• Manufacturing process data for sheet metal dies;
+• Any exchange uses of data in order to:
+a) enable the initial design of sheet metal parts;
+b) enable the design of checking fixtures;
+c) enable the manufacture of the die.
+• Data related to production runs of sheet metal parts."
+44

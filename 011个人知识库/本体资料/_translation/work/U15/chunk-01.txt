@@ -1,0 +1,2291 @@
+
+===== [原文第 1 页] =====
+
+PROV-O: The PROV Ontology
+PROV-O: The PROV Ontology
+W3C Recommendation 30 April 2013
+This version:
+http://www.w3.org/TR/2013/REC-prov-o-20130430/
+Latest published version:
+http://www.w3.org/TR/prov-o/
+Implementation report:
+http://www.w3.org/TR/2013/NOTE-prov-implementations-20130430/
+Previous version:
+http://www.w3.org/TR/2013/PR-prov-o-20130312/
+Editors:
+Timothy Lebo, Rensselaer Polytechnic Institute, USA
+Satya Sahoo, Case Western Reserve University, USA
+Deborah McGuinness, Rensselaer Polytechnic Institute, USA
+Contributors:
+(In alphabetical order)
+Khalid Belhajjame, University of Manchester, UK
+James Cheney, University of Edinburgh, UK
+David Corsar, University of Aberdeen, UK
+Daniel Garijo, Ontology Engineering Group, Universidad Politécnica de Madrid, Spain
+Stian Soiland-Reyes, University of Manchester, UK
+Stephan Zednik, Rensselaer Polytechnic Institute, USA
+Jun Zhao, University of Oxford, UK
+Please refer to the errata for this document, which may include some normative corrections.
+The English version of this specification is the only normative version. Non-normative translations may also be
+available.
+®
+Copyright © 2011-2013 W3C (MIT, ERCIM, Keio, Beihang), All Rights Reserved. W3C liability, trademark and
+document use rules apply.
+Abstract
+The PROV Ontology (PROV-O) expresses the PROV Data Model [PROV-DM] using the OWL2 Web Ontology
+Language (OWL2) [OWL2-OVERVIEW]. It provides a set of classes, properties, and restrictions that can be used to
+represent and interchange provenance information generated in different systems and under different contexts. It can
+also be specialized to create new classes and properties to model provenance information for different applications and
+1
+
+===== [原文第 2 页] =====
+
+domains. The PROV Document Overview describes the overall state of PROV, and should be read before other PROV
+documents.
+The namespace for all PROV-O terms is http://www.w3.org/ns/prov#.
+The OWL encoding of the PROV Ontology is available here.
+Status of This Document
+This section describes the status of this document at the time of its publication. Other documents may supersede this
+document. A list of current W3C publications and the latest revision of this technical report can be found in the W3C
+technical reports index at http://www.w3.org/TR/.
+PROV Family of Documents
+This document is part of the PROV family of documents, a set of documents defining various aspects that are necessary
+to achieve the vision of inter-operable interchange of provenance information in heterogeneous environments such as
+the Web. These documents are listed below. Please consult the [PROV-OVERVIEW] for a guide to reading these
+documents.
+• PROV-OVERVIEW (Note), an overview of the PROV family of documents [PROV-OVERVIEW];
+• PROV-PRIMER (Note), a primer for the PROV data model [PROV-PRIMER];
+• PROV-O (Recommendation), the PROV ontology, an OWL2 ontology allowing the mapping of the PROV data
+model to RDF (this document);
+• PROV-DM (Recommendation), the PROV data model for provenance [PROV-DM];
+• PROV-N (Recommendation), a notation for provenance aimed at human consumption [PROV-N];
+• PROV-CONSTRAINTS (Recommendation), a set of constraints applying to the PROV data model [PROV-
+CONSTRAINTS];
+• PROV-XML (Note), an XML schema for the PROV data model [PROV-XML];
+• PROV-AQ (Note), mechanisms for accessing and querying provenance [PROV-AQ];
+• PROV-DICTIONARY (Note) introduces a specific type of collection, consisting of key-entity pairs [PROV-
+DICTIONARY];
+• PROV-DC (Note) provides a mapping between PROV-O and Dublin Core Terms [PROV-DC];
+• PROV-SEM (Note), a declarative specification in terms of first-order logic of the PROV data model [PROV-
+SEM];
+• PROV-LINKS (Note) introduces a mechanism to link across bundles [PROV-LINKS].
+Endorsed By W3C
+This document has been reviewed by W3C Members, by software developers, and by other W3C groups and interested
+parties, and is endorsed by the Director as a W3C Recommendation. It is a stable document and may be used as
+reference material or cited from another document. W3C's role in making the Recommendation is to draw attention to
+the specification and to promote its widespread deployment. This enhances the functionality and interoperability of the
+Web.
+Please Send Comments
+This document was published by the Provenance Working Group as a Recommendation. If you wish to make comments
+regarding this document, please send them to public-prov-comments@w3.org (subscribe, archives). All comments are
+welcome.
+2
+
+===== [原文第 3 页] =====
+
+This document was produced by a group operating under the 5 February 2004 W3C Patent Policy. W3C maintains a
+public list of any patent disclosures made in connection with the deliverables of the group; that page also includes
+instructions for disclosing a patent. An individual who has actual knowledge of a patent which the individual believes
+contains Essential Claim(s) must disclose the information in accordance with section 6 of the W3C Patent Policy.
+Table of Contents
+• 1. Introduction
+◦ 1.1 Compliance with this Document
+◦ 1.2 Notational Conventions
+◦ 1.3 Namespaces
+• 2. PROV-O at a glance
+• 3. The PROV-O Ontology Description
+◦ 3.1 Starting Point Terms
+◦ 3.2 Expanded Terms
+◦ 3.3 Qualified Terms
+• 4. Cross reference for PROV-O classes and properties
+◦ 4.1 Starting Point Terms
+◦ 4.2 Expanded Terms
+◦ 4.3 Qualified Terms
+◦ 4.4 Term Index
+• A. PROV-O OWL Profile
+• B. Names of inverse properties
+• C. Changes since WD-prov-o-20120724
+• D. Changes since CR-prov-o-20121211
+• E. Changes since PR-prov-o-20130312
+• F. Acknowledgements
+• G. References
+◦ G.1 Normative references
+◦ G.2 Informative references
+1. Introduction
+The PROV Ontology (PROV-O) defines the OWL2 Web Ontology Language encoding of the PROV Data Model
+[PROV-DM]. This document describes the set of classes, properties, and restrictions that constitute the PROV
+Ontology. This ontology specification provides the foundation to implement provenance applications in different
+domains that can represent, exchange, and integrate provenance information generated in different systems and under
+different contexts. Together with the PROV Access and Query [PROV-AQ] and PROV Data Model [PROV-DM], this
+document forms a framework for provenance information interchange in domain-specific Web-based applications.
+PROV-O is a lightweight ontology that can be adopted in a wide range of applications. With the exception of five
+axioms, PROV-O conforms to the OWL-RL profile [OWL2-PRIMER]. The PROV Ontology classes and properties are
+defined such that they can not only be used directly to represent provenance information, but also can be specialized for
+modeling application-specific provenance details in a variety of domains. Thus, the PROV Ontology is expected to be
+both directly usable in applications as well as serve as a reference model for creating domain-specific provenance
+ontologies and thereby facilitates interoperable provenance modeling. To demonstrate the use of PROV-O classes and
+properties, this document uses an example provenance scenario similar to the one introduced in the PROV-Primer
+[PROV-PRIMER].
+3
+
+===== [原文第 4 页] =====
+
+The PROV Data Model [PROV-DM] introduces a set of concepts to represent provenance information in a variety of
+application domains. This document maps the PROV Data Model to PROV Ontology using the OWL2 ontology
+language [OWL2-OVERVIEW].
+We briefly introduce some of the OWL2 modeling terms that will be used to describe the PROV Ontology. An OWL2
+instance is an individual object in a domain of discourse, for example a person named Alice or a car named KITT. A set
+of individuals sharing common characteristics constitutes a class. Person and Car are examples of classes representing
+the set of individual persons and cars respectively. The OWL2 object properties are used to link individuals, classes, or
+create a property hierarchy. For example, the object property "hasOwner" can be used to link car with person. The
+OWL2 datatype properties are used to link individuals or classes to data values, including XML Schema datatypes
+[XMLSCHEMA11-2].
+1.1 Compliance with this Document
+For the purpose of compliance, the normative sections of this document are Section 1.1, Section 1.2, Section 3, Section
+4, and Appendix B
+• Information in tables is normative if it appears in a normative section.
+• All figures and diagrams are informative.
+• All examples are informative.
+1.2 Notational Conventions
+The key words "must", "must not", "required", "shall", "shall not", "should", "should not", "recommended", "may", and
+"optional" in this document are to be interpreted as described in [RFC2119].
+1.3 Namespaces
+This section is non-normative.
+The following namespace prefixes are used throughout this document.
+Table 1: Prefix and Namespaces used in this specification
+prefix namespace IRI definition
+http://www.w3.org/1999/02/22-rdf-syntax-
+rdf The RDF namespace [RDF-CONCEPTS]
+ns#
+XML Schema Namespace
+xsd http://www.w3.org/2000/10/XMLSchema#
+[XMLSCHEMA11-2]
+The OWL namespace [OWL2-
+owl http://www.w3.org/2002/07/owl#
+OVERVIEW]
+prov http://www.w3.org/ns/prov# The PROV namespace [PROV-DM]
+All other namespace prefixes are used in
+examples only.
+(others) (various) In particular, IRIs starting with "http://
+example.com" represent
+some application-dependent IRI [IRI]
+2. PROV-O at a glance
+This section is non-normative.
+4
+
+===== [原文第 5 页] =====
+
+PROV-O users may only need to use parts of the entire ontology, depending on their needs and according to how much
+detail they want to include in their provenance information. For this, the PROV-O terms (classes and properties) are
+grouped into three categories to provide an incremental introduction to the ontology: Starting Point terms, Expanded
+terms, and terms for Qualifying relationships.
+Starting Point classes and properties provide the basis for the rest of the PROV Ontology and thus it is recommended
+that readers become comfortable with how to apply these terms before continuing to the remaining categories. These
+terms are used to create simple provenance descriptions that can be elaborated using terms from other categories. The
+classes and properties in this category are listed below and are discussed in Section 3.1.
+• prov:Entity
+• prov:Activity
+• prov:Agent
+• prov:wasGeneratedBy
+• prov:wasDerivedFrom
+• prov:wasAttributedTo
+• prov:startedAtTime
+• prov:used
+• prov:wasInformedBy
+• prov:endedAtTime
+• prov:wasAssociatedWith
+• prov:actedOnBehalfOf
+Expanded classes and properties provide additional terms that can be used to relate classes in the Starting Point
+category. The terms in this category are applied in the same way as the terms in the Starting Point category. Many of the
+terms in this category are subclasses or subproperties of those in the Starting Point category. The classes and properties
+in this category are listed below and are discussed in Section 3.2.
+• prov:Collection
+• prov:EmptyCollection
+• prov:Bundle
+• prov:Person
+• prov:SoftwareAgent
+• prov:Organization
+• prov:Location
+• prov:alternateOf
+• prov:specializationOf
+• prov:generatedAtTime
+• prov:hadPrimarySource
+• prov:value
+• prov:wasQuotedFrom
+• prov:wasRevisionOf
+• prov:invalidatedAtTime
+• prov:wasInvalidatedBy
+• prov:hadMember
+• prov:wasStartedBy
+• prov:wasEndedBy
+• prov:invalidated
+• prov:influenced
+• prov:atLocation
+5
+
+===== [原文第 6 页] =====
+
+• prov:generated
+Qualified classes and properties provide elaborated information about binary relations asserted using Starting Point
+and Expanded properties. The terms in this category are applied using a pattern that differs from those in the Starting
+Point and Expanded categories. While the relations from the previous two categories are applied as direct, binary
+assertions, the terms in this category are used to provide additional attributes of the binary relations. The pattern used in
+this category allows users to provide elaborate details that are not available using only Starting Point and Expanded
+terms. The classes and properties in this category are listed below and are discussed in Section 3.3.
+• prov:Influence
+• prov:EntityInfluence
+• prov:Usage
+• prov:Start
+• prov:End
+• prov:Derivation
+• prov:PrimarySource
+• prov:Quotation
+• prov:Revision
+• prov:ActivityInfluence
+• prov:Generation
+• prov:Communication
+• prov:Invalidation
+• prov:AgentInfluence
+• prov:Attribution
+• prov:Association
+• prov:Plan
+• prov:Delegation
+• prov:InstantaneousEvent
+• prov:Role
+• prov:wasInfluencedBy
+• prov:qualifiedInfluence
+• prov:qualifiedGeneration
+• prov:qualifiedDerivation
+• prov:qualifiedPrimarySource
+• prov:qualifiedQuotation
+• prov:qualifiedRevision
+• prov:qualifiedAttribution
+• prov:qualifiedInvalidation
+• prov:qualifiedStart
+• prov:qualifiedUsage
+• prov:qualifiedCommunication
+• prov:qualifiedAssociation
+• prov:qualifiedEnd
+• prov:qualifiedDelegation
+• prov:influencer
+• prov:entity
+• prov:hadUsage
+• prov:hadGeneration
+• prov:activity
+• prov:agent
+6
+
+===== [原文第 7 页] =====
+
+• prov:hadPlan
+• prov:hadActivity
+• prov:atTime
+• prov:hadRole
+3. The PROV-O Ontology Description
+This section introduces the terms in each of the following categories:
+• Starting Point Terms
+• Expanded Terms
+• Qualified Terms
+3.1 Starting Point Terms
+The Starting Point category is a small set of classes and properties that can be used to create simple, initial provenance
+descriptions. Three classes provide a basis for the rest of PROV-O:
+• An prov:Entity is a physical, digital, conceptual, or other kind of thing with some fixed aspects; entities may be
+real or imaginary.
+• An prov:Activity is something that occurs over a period of time and acts upon or with entities; it may include
+consuming, processing, transforming, modifying, relocating, using, or generating entities.
+• An prov:Agent is something that bears some form of responsibility for an activity taking place, for the existence
+of an entity, or for another agent's activity.
+The three primary classes relate to one another and to themselves using the properties shown in the following figure.
+Activities start and end at particular points in time (described using properties prov:startedAtTime and
+prov:endedAtTime, respectively) and during their lifespan can use and generate a variety of Entities (described with
+prov:used and prov:wasGeneratedBy, respectively). For example, a blog writing activity may use a particular dataset
+and generate a bar chart. By expressing usage and generation, one can construct provenance chains comprising both
+Activities and Entities.
+In addition, we can say that an Activity prov:wasInformedBy another Activity to provide some dependency information
+without explicitly providing the activities' start and end times. A prov:wasInformedBy relation between Activities
+suggests that the informed Activity used an Entity that was generated by the informing Activity, but the Entity itself is
+unknown or is not of interest. So, the prov:wasInformedBy property allows the construction of provenance chains
+comprising only Activities.
+Provenance chains comprising only Entities can be formed using the prov:wasDerivedFrom property. A derivation is a
+transformation of one entity into another. For example, if the Activity that created the bar chart is not known or is not of
+interest, then we can say that the bar chart prov:wasDerivedFrom the dataset. Arbitrary RDF properties can be used to
+describe the fixed aspects of an Entity that are interesting within a particular application (for example, the file size and
+format of the dataset, or the aspect ratio of the bar chart).
+While the properties prov:used, prov:wasGeneratedBy, prov:wasInformedBy, and prov:wasDerivedFrom can be used to
+construct provenance chains among Activities and Entities, Agents may also be ascribed responsibility for any Activity
+or Entity within a provenance chain. An Agent's responsibility for an Activity or Entity is described using the properties
+prov:wasAssociatedWith and prov:wasAttributedTo, respectively. Agents can also be responsible for other Agents'
+actions. In this case of delegation, the influencing Agent prov:actedOnBehalfOf another Agent that also bears
+responsibility for the influenced Activity or Entity.
+The properties rdf:type and rdfs:label are used to express prov:type and prov:label, respectively.
+7
+
+===== [原文第 8 页] =====
+
+Figure 1. The three Starting Point classes and the properties that relate them.
+The diagrams in this document depict Entities as yellow ovals,
+Activities as blue rectangles, and Agents as orange pentagons.
+The responsibility properties are shown in pink.
+Example 1: The following PROV-O describes the resources involved when creating a chart about crime statistics. The
+example uses only Starting Point terms and serves as a basis for elaboration that will be described in subsequent
+sections. In the example, Derek performs an aggregation of some government crime data, grouping by national regions
+that are described in a separate dataset by a civil action group.
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.org#> .
+:bar_chart
+a prov:Entity;
+prov:wasGeneratedBy :illustrationActivity;
+prov:wasDerivedFrom :aggregatedByRegions;
+prov:wasAttributedTo :derek;
+.
+:derek
+a foaf:Person, prov:Agent;
+foaf:givenName "Derek";
+foaf:mbox <mailto:derek@example.org>;
+prov:actedOnBehalfOf :natonal_newspaper_inc;
+.
+:national_newspaper_inc
+a foaf:Organization, prov:Agent;
+foaf:name "National Newspaper, Inc.";
+.
+:illustrationActivity
+a prov:Activity;
+prov:used :aggregatedByRegions;
+prov:wasAssociatedWith :derek;
+prov:wasInformedBy :aggregationActivity;
+.
+:aggregatedByRegions
+a prov:Entity;
+prov:wasGeneratedBy :aggregationActivity;
+prov:wasAttributedTo :derek;
+.
+:aggregationActivity
+a prov:Activity;
+prov:startedAtTime "2011-07-14T01:01:01Z"^^xsd:dateTime;
+prov:wasAssociatedWith :derek;
+prov:used :crimeData;
+prov:used :nationalRegionsList;
+prov:endedAtTime "2011-07-14T02:02:02Z"^^xsd:dateTime;
+.
+:crimeData
+8
+
+===== [原文第 9 页] =====
+
+a prov:Entity;
+prov:wasAttributedTo :government;
+.
+:government a foaf:Organization, prov:Agent .
+:nationalRegionsList
+a prov:Entity;
+prov:wasAttributedTo :civil_action_group;
+.
+:civil_action_group a foaf:Organization, prov:Agent .
+The example states that the agent :derek was associated with two activities: :aggregationActivity
+and :illustrationActivity. The activity :aggregationActivity used the entities :crimeData (a crime statistics
+dataset) and :nationalRegionsList (a list of national regions), and generated a new entity, :aggregatedByRegions
+that aggregates the statistics in :crimeData according to the regions in :nationalRegionsList.
+The :aggregatedByRegions entity was then used by the :illustrationActivity activity, to generate a new
+entity :bar_chart that depicts the aggregated statistics.
+The example also states that the activity :illustrationActivity was informed by the
+activity :aggregationActivity. Indeed, the former used the entity :aggregatedByRegions, which was generated
+by the latter.
+Because the agent :derek was associated with the activities :aggregationActivity and :illustrationActivity,
+the entities generated by these activities, i.e., :aggregatedByRegions and :bar_chart, were also attributed to him.
+Finally, the example states that the agent :derek acted on behalf of the organization :national_newspaper_inc.
+Figure 2. A graphical illustration of the PROV-O in Example 1, showing how the three Starting Point classes relate.
+The diagrams in this document depict Entities as yellow ovals, Activities as blue rectangles,
+and Agents as orange pentagons. The responsibility properties are shown in pink.
+3.2 Expanded Terms
+The terms introduced in this section provide additional ways to describe the provenance among Entities, Activities, and
+Agents. The additional terms are illustrated in the following figure and can be separated into five different categories.
+Figure 3. The expanded terms build upon those in the Starting Points section.
+The diagrams in this document depict Entities as yellow ovals, Activities as blue rectangles, and Agents as orange
+pentagons.
+The domain of prov:atLocation (prov:Activity or prov:Entity or prov:Agent or prov:InstantaneousEvent) is not
+illustrated.
+The first category extends the Starting Point terms with subclasses, subproperties, and a superproperty.
+Three subclasses of Agent (prov:Person, prov:Organization, and prov:SoftwareAgent) and three subclasses of Entity are
+provided (prov:Collection, prov:Bundle, and prov:Plan).
+A prov:Collection is an Entity that provides a structure (e.g. set, list, etc.) to some constituents (which are themselves
+Entities). The prov:Collection class can be used to express the provenance of the collection itself: e.g. who maintained
+the collection, which members it contained as it evolved, and how it was assembled. The prov:hadMember property is
+used to assert membership in a collection.
+A prov:Bundle is a named set of provenance descriptions, which may itself have provenance. The named set of
+provenance descriptions may be expressed as PROV-O or any other form. The subclass of Bundle that names a set of
+9
+
+===== [原文第 10 页] =====
+
+PROV-O assertions is not provided by PROV-O, since it is more appropriate to do so using other recommendations,
+standards, or technologies. In any case, a Bundle of PROV-O assertions is an abstract set of RDF triples, and adding or
+removing a triple creates a new distinct Bundle of PROV-O assertions.
+A prov:Plan is an entity that represents a set of actions or steps intended by one or more agents to achieve some goals.
+More general and more specific properties are also provided by the expanded terms. More generally, the property
+prov:wasInfluencedBy is a superproperty that relates any influenced Entity, Activity, or Agent to any other influencing
+Entity, Activity, or Agent that had an effect on its characteristics. Three subproperties of prov:wasDerivedFrom are also
+provided for certain kinds of derivation among Entities: prov:wasQuotedFrom cites a potentially larger Entity (such as a
+book, blog, or image) from which a new Entity was created by repeating some or all of the original,
+prov:wasRevisionOf indicates that the derived Entity contains substantial content from the original Entity (e.g., two
+editions of a book), and prov:hadPrimarySource cites a preceding Entity produced by some agent with direct experience
+and knowledge about the topic (such as a reading from a sensor, or a journal written during an historical event).
+The second category of expanded terms relates Entities according to their levels of abstraction, where some Entities
+may present more specific aspects than their more general counterparts. While prov:specializationOf links a more
+specific Entity to a more general one (e.g., today's BBC news home page versus BBC's news home page on any day),
+prov:alternateOf links Entities that present aspects of the same thing, but not necessarily the same aspects or at the same
+time (e.g., the serialization of a document in different formats or a backup copy of a computer file).
+The third category of expanded terms allows further description of Entities. The property prov:value provides a literal
+value that is a direct representation of an entity. For example, the prov:value of a quote could be a string of the
+sentences stated, or the prov:value of an Entity involved in a numeric calculation could be the xsd:integer four. The
+property prov:atLocation can be used to describe the prov:Location of any Entity, Activity, Agent, or
+prov:InstantaneousEvent (i.e., the starting or ending of an activity or the generation, usage, or invalidation of an entity).
+The properties used to describe instances of prov:Location are outside the scope of PROV-O; reuse of other existing
+vocabulary is encouraged.
+The fourth category of expanded terms describes the lifetime of an Entity beyond being generated by an Activity and
+used by other Activities. For example, a painting could not have been displayed before it was painted, and it could not
+be sold after it was destroyed by fire. Similar to how Activities have start and end times, an Entity may be bound by
+points in time for which it was generated or is no longer usable. The properties prov:generatedAtTime and
+prov:invalidatedAtTime can be used to bound the starting and ending moments of an Entity's existence. The Activities
+that led to the generation or invalidation of an Entity can be provided using prov:wasGeneratedBy and
+prov:wasInvalidatedBy, respectively. prov:generated and prov:invalidated are the inverses of prov:wasGeneratedBy and
+prov:wasInvalidatedBy, respectively, and are defined to facilitate Activity-as-subject as well as Entity-as-subject
+descriptions. For more about inverses, see the Appendix B.
+The fifth category of expanded terms describes the lifetime of an Activity beyond its start and end times and
+predecessor Activities. Activities may also be started or ended by Entities, which are described using the properties
+prov:wasStartedBy and prov:wasEndedBy, respectively. Since Entities may start or end Activities, and Agents may be
+Entities, then Agents may also start or end Activities.
+The following examples illustrate the expanded terms by elaborating the crime chart example from the previous section.
+After aggregating the dataset and creating the chart, Derek published a post to exhibit his work.
+Example 2:
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+10
+
+===== [原文第 11 页] =====
+
+@prefix my: <http://www.example.org/vocab#> .
+@prefix : <http://www.example.org#> .
+@base <http://www.example.com/derek-bundle.ttl> .
+<>
+a prov:Bundle, prov:Entity;
+prov:wasAttributedTo :postEditor;
+prov:generatedAtTime "2011-07-16T02:52:02Z"^^xsd:dateTime;
+.
+:derek
+a prov:Person, prov:Agent; ## prov:Agent is inferred from prov:Person
+foaf:givenName "Derek";
+foaf:mbox <mailto:derek@example.org>;
+prov:actedOnBehalfOf :national_newspaper_inc;
+.
+:national_newspaper_inc
+a prov:Organization, prov:Agent; ## prov:Agent is inferred from
+prov:Organization
+foaf:name "National Newspaper, Inc.";
+.
+:postEditor
+a prov:SoftwareAgent, prov:Agent; ## prov:Agent is inferred from
+prov:SoftwareAgent
+foaf:name "Post Editor 3000";
+.
+:more-crime-happens-in-cities
+a sioc:Post, prov:Entity;
+sioc:latest_version :post9821v2;
+sioc:previous_version :post9821v1;
+.
+## Version 1 of the post
+:post9821v1
+a sioc:Post, prov:Entity;
+prov:specializationOf :more-crime-happens-in-cities; ## PERMALINK to the latest
+revision.
+sioc:title "More crime happens in cities";
+prov:value "I was currius..."; ## The text of this version (with
+a typo).
+prov:generatedAtTime "2011-07-16T01:52:02Z"^^xsd:dateTime;
+prov:wasGeneratedBy :publicationActivity1123;
+prov:wasInfluencedBy :aggregatedByRegions; ## This blog was influenced by Derek's
+data analysis.
+prov:hadPrimarySource :crimeData; ## Derek's blog derives from the crime
+data originally
+## gathered by the government.
+prov:invalidatedAtTime "2011-07-16T02:02:02Z"^^xsd:dateTime;
+.
+:publicationActivity1123
+a prov:Activity;
+prov:startedAtTime "2011-07-16T01:01:01Z"^^xsd:dateTime;
+prov:wasStartedBy :derek;
+11
+
+===== [原文第 12 页] =====
+
+prov:wasAssociatedWith :postEditor;
+prov:generated :post9821v1;
+prov:endedAtTime "2011-07-16T01:52:02Z"^^xsd:dateTime;
+prov:wasEndedBy :derek;
+.
+:aggregatedByRegions
+a prov:Entity;
+prov:atLocation <file://Users/aggr.txt>;
+.
+<file://Users/aggr.txt> a prov:Location .
+:crimeData
+a prov:Entity;
+prov:wasAttributedTo :government;
+.
+:government
+a prov:Organization, prov:Agent;
+.
+## Version 2 of the post
+:post9821v2
+a sioc:Post, prov:Entity;
+prov:specializationOf :more-crime-happens-in-cities; ## PERMALINK to the latest
+revision.
+prov:value "I was curious..."; ## The text of this version (with
+fixed typo).
+prov:generatedAtTime "2011-07-16T02:02:02Z"^^xsd:dateTime;
+prov:wasRevisionOf :post9821v1;
+prov:alternateOf :post9821v1;
+.
+Agent :derek, acting again on behalf of the :national_newspaper_inc organization, used the :postEditor tool to
+publish a post about his recent data analysis :aggregatedByRegions. The blog editing tool tracked Derek's actions as
+PROV-O assertions and published them as a Bundle (the current file <>). The tool recorded that :derek started and
+ended the publishing activity (:publicationActivity1123) that generated the post :post9821v1. The post included
+a permanent link where the content of the latest version is available (:more-crime-happens-in-cities) in addition
+to a textual snapshot of the current version (using prov:value). Derek also included additional domain-specific
+descriptions of the post, such as its title.
+Shortly after publishing the post, Derek noticed a typographical error in his narrative. Because the fix would be
+minimal, he did not record the activity that led to the new version. Instead, he related the new version (:post9821v2)
+as a revision of the previous (:post9821v1). Since both versions of the blog are forms of the long-standing blog
+permalink :more-crime-happens-in-cities, the revisions are alternates of one another and each is a
+prov:specializationOf of :more-crime-happens-in-cities.
+Figure 4. An illustration of the PROV-O assertions in Example 2, where Derek
+published two versions of a blog for the National Newspaper, Inc.
+The diagrams in this document depict Entities as yellow ovals, Activities as blue rectangles,
+and Agents as orange pentagons. The responsibility properties are shown in pink.
+Shortly after Derek published his blog post, Monica adapted the text for a wider audience in a new post (:post9822).
+This rewrite is an alternate, abbreviated view of the same topic that Derek wrote about and was created from his
+original text. Since the provenance produced by the activities of Derek and Monica corresponded to different user
+12
+
+===== [原文第 13 页] =====
+
+views, the system automatically published it in a different prov:Bundle. The tool also asserted provenance about the
+bundle that it produced (e.g., the date of creation, its creator, and the fact that it Derek's bundle was used). Because a
+bundle is a kind of entity, all provenance assertions that can be made about entities can also be made about bundles. The
+use of bundles enables the creation of provenance of provenance.
+Example 3:
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://www.example.org#> .
+@base <http://www.example.com/monica-bundle.ttl> .
+<>
+a prov:Bundle, prov:Entity;
+prov:wasAttributedTo :postEditor;
+prov:wasDerivedFrom <http://www.example.com/derek-bundle.ttl> .
+prov:generatedAtTime "2011-07-16T03:03:03Z"^^xsd:dateTime;
+.
+:monica
+a prov:Person, prov:Agent;
+foaf:givenName "Monica";
+foaf:mbox <mailto:monica@example.org>;
+.
+## Revised post for a different audience is a new resource.
+:post9822
+a sioc:Post, prov:Entity;
+sioc:title "More crime happens in cities (for dummies)";
+prov:wasAttributedTo :monica,
+:postEditor;
+prov:alternateOf :more-crime-happens-in-cities; ## This post is an alternate of
+Derek's blog.
+prov:value "A quick overview of Derek's..."; ## Snapshot with the content of
+this version
+prov:wasRevisionOf :post9821v2; ## Monica rewrote Derek's
+version 2 to create hers.
+.
+After some time, John wrote his own conclusions in his own post (:post19201) quoting the previous two posts. Each
+quote that John makes (:quote_from_monica and :quote_from_derek) is a new entity derived from the previous
+blogs and is annotated with the time that the quote was taken. The provenance of John's blog notes that his post is the
+result
+of the quotes that he took from Derek and Monica. The blog post is also derived from Derek's :aggregatedByRegions
+dataset because John inspected it and found a concern that he discusses in his blog. All the provenance statements
+related to John's post are grouped in a new prov:Bundle.
+Example 4:
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+13
+
+===== [原文第 14 页] =====
+
+@prefix : <http://www.example.org#> .
+@base <http://www.example.com/john-bundle.ttl> .
+<>
+a prov:Bundle, prov:Entity;
+prov:wasAttributedTo :postEditor;
+prov:wasDerivedFrom <http://www.example.com/derek-bundle.ttl>,
+<http://www.example.com/monica-bundle.ttl>;
+prov:generatedAtTime "2012-08-08T08:08:08Z"^^xsd:dateTime;
+.
+:publicationActivity1124
+a prov:Activity;
+prov:wasAttributedTo :postEditor,
+:john;
+prov:generated :post19201;
+.
+:post19201
+a sioc:Post, prov:Entity;
+prov:wasAttributedTo :john;
+prov:value "I'm not so sure that...";
+prov:wasDerivedFrom :quote_from_derek,
+:quote_from_monica,
+:aggregatedByRegions;
+prov:wasGeneratedBy :publicationActivity1124;
+.
+:john
+a prov:Person, prov:Agent;
+foaf:name "John";
+.
+:quote_from_derek
+a prov:Entity;
+prov:value "Analysis of the datasets demonstrates that there is more crime.";
+prov:wasQuotedFrom :more-crime-happens-in-cities;
+prov:generatedAtTime "2012-08-08T01:01:01Z"^^xsd:dateTime;
+.
+:quote_from_monica
+a prov:Entity;
+prov:value "In summary, there are clearly more crimes in the country.";
+prov:wasQuotedFrom :post9822;
+prov:generatedAtTime "2012-08-08T02:02:02Z"^^xsd:dateTime;
+.
+Unfortunately, there was a problem in the servers where :post19201 was being stored, and all the data related to the
+post was lost permanently. Thus, the system invalidated the entity automatically and notified John about the error.
+Example 5:
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.org#> .
+14
+
+===== [原文第 15 页] =====
+
+:post19201
+a sioc:Post, prov:Entity;
+prov:invalidatedAtTime "2012-09-02T01:31:00Z"^^xsd:dateTime;
+prov:wasInvalidatedBy :hard_disk_failure;
+.
+:hard_disk_failure
+a prov:Activity;
+prov:endedAtTime "2012-09-02T01:31:00Z"^^xsd:dateTime;
+.
+3.3 Qualified Terms
+The Qualified Terms category is the result of applying the Qualification Pattern [LD-Patterns-QR] to the simple
+(unqualified) relations available in the Starting Point and Expanded categories. The terms in this category are for users
+who wish to provide further details about the provenance-related influence among Entities, Activities, and Agents.
+The Qualification Pattern restates an unqualified influence relation by using an intermediate class that represents the
+influence between two resources. This new instance, in turn, can be annotated with additional descriptions of the
+influence that one resource had upon another. The following two tables list the influence relations that can be qualified
+using the Qualification Pattern, along with the properties used to qualify them. For example, the second row of the first
+table indicates that to elaborate how an prov:Activityprov:used a particular prov:Entity, one creates an instance of
+prov:Usage that indicates the influencing entity with the prov:entity property. Meanwhile, the influenced prov:Activity
+indicates the prov:Usage with the property prov:qualifiedUsage. The resulting structure that qualifies the an Activity's
+usage of an Entity is illustrated in Figure 4a below.
+Seven Starting Point relations can be further described using the Qualification Pattern. They are listed in the
+following normative table.
+Table 2: Qualification Property and Qualified Influence Class used to qualify a Starting-point Property.
+Influenced Unqualified Influencing Qualified Influencer
+Qualification Property
+Class Influence Class Influence Property
+prov:wasGeneratedB
+prov:Entity prov:Activity prov:qualifiedGeneration prov:Generation prov:activity
+y
+prov:wasDerivedFro
+prov:Entity prov:Entity prov:qualifiedDerivation prov:Derivation prov:entity
+m
+prov:Entity prov:wasAttributedTo prov:Agent prov:qualifiedAttribution prov:Attribution prov:agent
+prov:Activity prov:used prov:Entity prov:qualifiedUsage prov:Usage prov:entity
+prov:qualifiedCommunica prov:Communicat
+prov:Activity prov:wasInformedBy prov:Activity prov:activity
+tion ion
+prov:wasAssociated
+prov:Activity prov:Agent prov:qualifiedAssociation prov:Association prov:agent
+With
+prov:actedOnBehalfO
+prov:Agent prov:Agent prov:qualifiedDelegation prov:Delegation prov:agent
+f
+Seven Expanded relations can be further described using the Qualification Pattern. They are listed in the following
+normative table.
+Table 3: Qualification Property and Qualified Influence Class used to qualify an Expanded Property.
+15
+
+===== [原文第 16 页] =====
+
+Unqualified Qualification Qualified Influencer
+Influenced Class Influencing Class
+Influence Property Influence Property
+prov:Entity or prov:Entity or
+prov:wasInflue prov:qualifiedInflu prov:Influenc prov:influenc
+prov:Activity or prov:Activity or
+ncedBy ence e er
+prov:Agent prov:Agent
+prov:hadPrimar prov:qualifiedPrim prov:Primary
+prov:Entity prov:Entity prov:entity
+ySource arySource Source
+prov:wasQuote prov:qualifiedQuo prov:Quotati
+prov:Entity prov:Entity prov:entity
+dFrom tation on
+prov:wasRevisi prov:qualifiedRevi prov:Revisio
+prov:Entity prov:Entity prov:entity
+onOf sion n
+prov:wasInvali prov:qualifiedInva prov:Invalida
+prov:Entity prov:Activity prov:activity
+datedBy lidation tion
+prov:wasStarte
+prov:Activity prov:Entity prov:qualifiedStart prov:Start prov:entity
+dBy
+prov:wasEnded
+prov:Activity prov:Entity prov:qualifiedEnd prov:End prov:entity
+By
+The qualification classes and properties shown in the previous two tables can also be found in the normative cross
+reference in the next section of this document. All influence classes (e.g. prov:Association, prov:Usage) are extensions
+of prov:Influence and either prov:EntityInfluence, prov:ActivityInfluence, or prov:AgentInfluence, which determine the
+property used to cite the influencing resource (either prov:entity, prov:activity, or prov:agent, respectively). Because
+prov:Influence is a broad relation, its most specific subclasses (e.g. prov:Communication, prov:Delegation, prov:End,
+prov:Revision, etc.) should be used when applicable.
+Example 6:
+For example, given the unqualified statement:
+:e1
+a prov:Entity;
+prov:wasGeneratedBy :a1;
+.
+:a1 a prov:Activity .
+One can find that prov:wasGeneratedBy can be qualified using the qualification property prov:qualifiedGeneration, the
+class prov:Generation (a subclass of prov:ActivityInfluence), and the property prov:activity. From this, the influence
+relation above can be restated with the qualification pattern as:
+Example 7:
+:e1
+a prov:Entity;
+prov:wasGeneratedBy :a1;
+prov:qualifiedGeneration :e1Gen; # Add the qualification.
+.
+:e1Gen
+a prov:Generation;
+prov:activity :a1; # Cite the influencing Activity.
+ex:foo :bar; # Describe the Activity :a1's influence upon the
+16
+
+===== [原文第 17 页] =====
+
+Entity :e1.
+.
+:a1 a prov:Activity .
+The asserter can thus attach additional properties to :e1Gen to describe the generation of :e1 by :a1.
+As can be seen in this example, qualifying an influence relation provides a second form (e.g. :e1
+prov:qualifiedGeneration :e1Gen) to express an equivalent influence relation (e.g. :e1
+prov:wasGeneratedBy :a1). It is correct and acceptable for an implementer to use either qualified or unqualified
+forms as they choose (or both), and a consuming application should be prepared to recognize either form. Consuming
+applications should recognize both qualified and unqualified forms, and treat the qualified form as implying the
+unqualified form. Because the qualification form is more verbose, the unqualified form should be favored in cases
+where additional properties are not provided. When the qualified form is expressed, including the equivalent
+unqualified form can facilitate PROV-O consumption, and is thus encouraged.
+In addition to the previous two tables, Figure 4 illustrates the classes and properties needed to apply the qualification
+pattern to ten of the fourteen qualifiable influence relations. For example, while prov:qualifiedUsage, prov:Usage, and
+prov:entity are used to qualify prov:used relations, prov:qualifiedAssociation, prov:Association, and prov:agent are
+used to qualify prov:wasAssociatedWith relations. This pattern applies to the twelve other influence relations that can
+be qualified.
+In subfigure a the prov:qualifiedUsage property parallels the prov:used property and references an instance of
+prov:Usage, which in turn provides attributes of the prov:used relation between the Activity and Entity. The prov:entity
+property is used to cite the Entity that was used by the Activity. In this case, the time that the Activity used the Entity is
+provided using the prov:atTime property and a literal xsd:dateTime value. The prov:atTime property can be used to
+describe any prov:InstantaneousEvent (including prov:Start, prov:Generation, prov:Usage, prov:Invalidation, and
+prov:End).
+Similarly in subfigure j, the prov:qualifiedAssociation property parallels the prov:wasAssociatedWith property and
+references an instance of prov:Association, which in turn provides attributes of the prov:wasAssociatedWith relation
+between the Activity and Agent. The prov:agent property is used to cite the Agent that influenced the Activity. In this
+case, the plan of actions and steps that the Agent used to achieve its goals is provided using the prov:hadPlan property
+and an instance of prov:Plan. Further, the prov:hadRole property and prov:Role class can be used to describe the
+function that the agent served with respect to the Activity. Both prov:Plan and prov:Role are left to be extended by
+applications.
+Figure 4: Illustration of the properties and classes to use (in blue) to qualify the starting point and expanded influence
+relations (dotted black).
+The diagrams in this document depict Entities as ovals, Activities as rectangles, and Agents as pentagons. Quotation,
+Revision, and PrimarySource are omitted because they are special forms of Derivation and follow the same pattern as
+subfigure g.
+The following two examples show the result of applying the Usage and Association patterns to the chart-making
+example from Section 3.1.
+Example 8:
+Qualified Usage
+The prov:qualifiedUsage property parallels the prov:used property to provide an additional description
+to :illustrationActivity. The instance of prov:Usage cites the data used (:aggregatedByRegions) and the time
+the activity used it (2011-07-14T03:03:03Z).
+17
+
+===== [原文第 18 页] =====
+
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.org#> .
+:illustrationActivity
+a prov:Activity; ## Using Starting Point terms,
+prov:used :aggregatedByRegions; ## the illustration activity used the aggregated data
+(to create the bar chart).
+.
+:aggregatedByRegions a prov:Entity .
+:illustrationActivity
+prov:qualifiedUsage [ ## Qualify how
+the :illustrationActivity
+a prov:Usage; ## used
+prov:entity :aggregatedByRegions; ## the
+Entity :aggregatedByRegions
+prov:atTime "2011-07-14T03:03:03Z"^^xsd:dateTime; ## Qualification: The aggregated
+data was used
+## at a particular time to
+create the bar chart..
+];
+.
+Example 9:
+Qualified Association
+The prov:qualifiedAssociation property parallels the prov:wasAssociatedWith property to provide an additional
+description about the :illustrationActivity that Derek influenced. The instance of prov:Association cites the
+influencing agent (:derek) that followed the instructions (:tutorial_blog).
+Further, Derek served the role of :illustrationist during the activity.
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.org#> .
+:illustrationActivity
+a prov:Activity; ## Using Starting Point terms,
+prov:wasAssociatedWith :derek; ## the illustration activity was associated with
+Derek in some way.
+.
+:derek a prov:Agent .
+:illustrationActivity
+prov:qualifiedAssociation [ ## Qualify how the :illustrationActivity
+a prov:Association; ## was associated with
+prov:agent :derek ## the Agent Derek.
+prov:hadRole :illustrationist; ## Qualification: The role that Derek served.
+prov:hadPlan :tutorial_blog; ## Qualification: The plan (or recipe, instructions)
+## that Derek followed when creating the graphical
+chart.
+];
+18
+
+===== [原文第 19 页] =====
+
+.
+:tutorial_blog a prov:Plan, prov:Entity .
+:illustrationist a prov:Role .
+This section finishes with two more examples of qualification as applied to the chart-making example from Section 3.1.
+Example 10:
+Qualified Generation
+The prov:qualifiedGeneration property parallels the prov:wasGeneratedBy property to provide an additional description
+to :bar_chart. The instance of prov:Generation cites the time (2011-07-14T15:52:14Z) that the activity
+(:illustrationActivity) generated the chart (:bar_chart).
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.org#> .
+:bar_chart
+a prov:Entity; ## Using Starting Point terms,
+prov:wasGeneratedBy :illustrationActivity; ## the chart was generated in an
+illustration activity.
+.
+:illustrationActivity a prov:Activity .
+:bar_chart
+prov:qualifiedGeneration [ ## Qualify how the :bar_chart
+a prov:Generation; ## was generated by
+prov:activity :illustrationActivity; ## the
+Activity :illustrationActivity.
+prov:atTime "2011-07-14T15:52:14Z"^^xsd:dateTime; ## Qualification: The Activity
+generated
+## the bar_chart at a particular
+time.
+];
+.
+Example 11:
+Qualified Derivation
+The prov:qualifiedDerivation property parallels the prov:wasDerivedFrom property to provide an additional description
+to :bar_chart. The instance of prov:Derivation cites the activity (:illustrationActivity) and the Usages and
+Generations that the activity conduced to create the :bar_chart.
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.org#> .
+:bar_chart
+a prov:Entity; ## Using Starting Point terms,
+prov:wasDerivedFrom :aggregatedByRegions; ## the chart was derived from the
+aggregated dataset.
+19
+
+===== [原文第 20 页] =====
+
+.
+:aggregatedByRegions a prov:Entity .
+:bar_chart
+prov:qualifiedDerivation [ ## Qualify
+a prov:Derivation; ## how :bar_chart was derived from
+prov:entity :aggregatedByRegions; ## the dataset
+Entity :aggregatedByRegions.
+prov:hadActivity :aggregating_activity; ## Qualification: The activity that
+derived the :bar_chart.
+prov:hadUsage :use_of_aggregatedData; ## Qualification: How the activity
+used :aggregatedByRegions.
+prov:hadGeneration :generation_of_bar_chart; ## Qualification: How the activity
+generated the :bar_chart.
+];
+.
+4. Cross reference for PROV-O classes and properties
+This section provides details for each class and property defined by the PROV Ontology, grouped by the categories
+described above:
+• Starting Point Terms
+• Expanded Terms
+• Qualified Terms
+op dp
+The superscripts and denote that a property is an OWL object property or data property, respectively.
+Each PROV-O term in this cross reference links to the corresponding PROV-DM concept. The PROV-DM's table
+Cross-References to PROV-O and PROV-N provides an overview of the correspondences between PROV-O and
+PROV-DM.
+The qualification classes and properties shown in Table 2 and Table 3 of the previous section can also be found in each
+entry of this cross reference. If the property can be qualified, the can be qualified with header indicates the qualifying
+property and influence class that should be used. Conversely, the qualifies headers in the listings for qualification terms
+indicate the unqualified property that they qualify. In the OWL file itself, the annotation properties prov:qualifiedForm
+and prov:unqualifiedForm provide the same linkages between the unqualified properties and their qualifiying terms.
+Most examples shown in this cross reference are encoded using the Turtle RDF serialization. When it is convenient to
+do so (e.g., when an example describes a prov:Bundle), it may use the [TRIG] syntax. Although this document does not
+specify how to encode Bundles in RDF, TriG's named graph construct is used only to illustrate the concept of creating a
+named set of PROV assertions. Note that all examples are non-normative.
+4.1 Starting Point Terms
+The classes and properties that provide a basis for all other PROV-O terms are discussed in Section 3.1.
+• prov:Entity
+• prov:Activity
+• prov:Agent
+• prov:wasGeneratedBy
+20
+
+===== [原文第 21 页] =====
+
+• prov:wasDerivedFrom
+• prov:wasAttributedTo
+• prov:startedAtTime
+• prov:used
+• prov:wasInformedBy
+• prov:endedAtTime
+• prov:wasAssociatedWith
+• prov:actedOnBehalfOf
+(1) Class: prov:Entityback to starting-point classes
+IRI:http://www.w3.org/ns/prov#Entity
+An entity is a physical, digital, conceptual, or other kind of thing with some fixed aspects; entities may be real or
+imaginary.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:bar_chart
+a prov:Entity;
+dcterms:title "Aggregated statistics from the crime file"^^xsd:string;
+prov:wasAttributedTo :derek;
+.
+:derek a prov:Agent .
+described with properties:
+dp op op op
+prov:invalidatedAtTime , prov:wasAttributedTo , prov:qualifiedGeneration , prov:wasGeneratedBy ,
+op op op op
+prov:wasDerivedFrom , prov:specializationOf , prov:qualifiedDerivation , prov:qualifiedInvalidation ,
+dp op op
+prov:generatedAtTime , prov:qualifiedQuotation , prov:hadPrimarySource , prov:qualifiedPrimarySource
+op op dp op op
+, prov:alternateOf , prov:value , prov:wasInvalidatedBy , prov:qualifiedAttribution ,
+op op op
+prov:wasQuotedFrom , prov:qualifiedRevision , prov:wasRevisionOf
+op op op
+prov:wasInfluencedBy , prov:qualifiedInfluence , prov:atLocation
+in range of
+op op op op op
+prov:hadPrimarySource prov:generated prov:wasDerivedFrom prov:entity prov:specializationOf
+op op op op op
+prov:invalidated prov:used prov:hadMember prov:alternateOf prov:wasStartedBy
+op op op
+prov:wasQuotedFrom prov:wasEndedBy prov:wasRevisionOf
+has subclasses
+prov:Collection , prov:Plan , prov:Bundle
+PROV-DM term
+entity
+21
+
+===== [原文第 22 页] =====
+
+(2) Class: prov:Activityback to starting-point classes
+IRI:http://www.w3.org/ns/prov#Activity
+An activity is something that occurs over a period of time and acts upon or with entities; it may include consuming,
+processing, transforming, modifying, relocating, using, or generating entities.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:graduation
+a prov:Activity, :Graduation;
+prov:startedAtTime "2012-04-15T13:00:00-04:00"^^xsd:dateTime;
+prov:used :ms_smith;
+prov:generated :doctor_smith;
+prov:endedAtTime "2012-04-15T14:30:00-04:00"^^xsd:dateTime;
+.
+:ms_smith a prov:Entity .
+:doctor_smith a prov:Entity .
+described with properties:
+op op op op
+prov:generated , prov:qualifiedAssociation , prov:wasAssociatedWith , prov:qualifiedEnd ,
+op op op op dp
+prov:wasEndedBy , prov:qualifiedUsage , prov:used , prov:invalidated , prov:endedAtTime ,
+op op op dp
+prov:qualifiedStart , prov:wasInformedBy , prov:wasStartedBy , prov:startedAtTime ,
+op
+prov:qualifiedCommunication
+op op op
+prov:wasInfluencedBy , prov:qualifiedInfluence , prov:atLocation
+in range of
+op op op op op
+prov:activity prov:wasInformedBy prov:wasGeneratedBy prov:hadActivity prov:wasInvalidatedBy
+PROV-DM term
+Activity
+(3) Class: prov:Agentback to starting-point classes
+IRI:http://www.w3.org/ns/prov#Agent
+An agent is something that bears some form of responsibility for an activity taking place, for the existence of an entity,
+or for another agent's activity.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix : <http://example.com#> .
+:derek
+22
+
+===== [原文第 23 页] =====
+
+a prov:Agent, prov:Person;
+foaf:givenName "Derek"^^xsd:string;
+foaf:mbox <mailto:derek@example.org>;
+foaf:homePage <http://derek.example.com>;
+prov:actedOnBehalfOf :national_newspaper_inc;
+.
+:national_newspaper_inc
+a prov:Agent, prov:Organization;
+foaf:name "National Newspaper, Inc.";
+.
+described with properties:
+op op
+prov:actedOnBehalfOf , prov:qualifiedDelegation
+op op op
+prov:wasInfluencedBy , prov:qualifiedInfluence , prov:atLocation
+in range of
+op op op op
+prov:actedOnBehalfOf prov:agent prov:wasAssociatedWith prov:wasAttributedTo
+has subclasses
+prov:Organization , prov:Person , prov:SoftwareAgent
+PROV-DM term
+agent
+op
+(4) Property: prov:wasGeneratedBy back to starting-point properties
+IRI:http://www.w3.org/ns/prov#wasGeneratedBy
+Generation is the completion of production of a new entity by an activity. This entity did not exist before generation and
+becomes available for usage after this generation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:bar_chart
+a prov:Entity;
+prov:wasGeneratedBy :illustrating;
+.
+:illustrating a prov:Activity .
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Entity
+has range
+• prov:Activity
+can be qualified with
+• prov:Generation
+23
+
+===== [原文第 24 页] =====
+
+• prov:qualifiedGeneration op
+PROV-DM term
+Generation
+op
+(5) Property: prov:wasDerivedFrom back to starting-point properties
+IRI:http://www.w3.org/ns/prov#wasDerivedFrom
+A derivation is a transformation of an entity into another, an update of an entity resulting in a new one, or the
+construction of a new entity based on a pre-existing entity.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ex: <http://example.com/vocab#> .
+@prefix : <http://example.com/> .
+:bar_chart
+a prov:Entity, ex:Barchart;
+prov:wasDerivedFrom :aggregatedByRegions;
+.
+:aggregatedByRegions
+a prov:Entity, ex:Dataset;
+.
+The more specific subproperties of prov:wasDerivedFrom (i.e., prov:wasQuotedFrom, prov:wasRevisionOf,
+prov:hadPrimarySource) should be used when applicable.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Entity
+has range
+• prov:Entity
+has sub-properties
+• prov:hadPrimarySource
+• prov:wasQuotedFrom
+• prov:wasRevisionOf
+can be qualified with
+• prov:Derivation
+• prov:qualifiedDerivation op
+PROV-DM term
+Derivation
+op
+(6) Property: prov:wasAttributedTo back to starting-point properties
+IRI:http://www.w3.org/ns/prov#wasAttributedTo
+24
+
+===== [原文第 25 页] =====
+
+Attribution is the ascribing of an entity to an agent.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:geneSequencing
+a prov:Activity;
+prov:startedAtTime "2012-04-25T01:30:00Z"^^xsd:dateTime;
+prov:used :drosophilaSample-84;
+prov:wasAssociatedWith :lab-technician-GH-32;
+prov:endedAtTime "2012-04-25T03:40:00Z"^^xsd:dateTime;
+.
+:drosophilaSample-84
+a prov:Entity;
+prov:wasAttributedTo :lab-technician-FE-56;
+.
+:lab-technician-GH-32 a prov:Agent .
+:lab-technician-FE-56 a prov:Agent .
+Attribution is the ascribing of an entity to an agent.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Entity
+has range
+• prov:Agent
+can be qualified with
+• prov:qualifiedAttribution op
+• prov:Attribution
+PROV-DM term
+attribution
+dp
+(7) Property: prov:startedAtTime back to starting-point properties
+IRI:http://www.w3.org/ns/prov#startedAtTime
+Start is when an activity is deemed to have been started by an entity, known as trigger. The activity did not exist before
+its start. Any usage, generation, or invalidation involving an activity follows the activity's start. A start may refer to a
+trigger entity that set off the activity, or to an activity, known as starter, that generated the trigger.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+25
+
+===== [原文第 26 页] =====
+
+@prefix : <http://example.com/> .
+:geneSequencing
+a prov:Activity;
+prov:startedAtTime "2012-04-25T01:30:00Z"^^xsd:dateTime;
+prov:used :drosophilaSample-84;
+prov:wasAssociatedWith :lab-technician-GH-32;
+prov:endedAtTime "2012-04-25T03:40:00Z"^^xsd:dateTime;
+.
+:drosophilaSample-84 a prov:Entity .
+:lab-technician-GH-32 a prov:Agent .
+The time at which an activity started. See also prov:endedAtTime.
+has domain
+• prov:Activity
+has range
+• http://www.w3.org/2001/XMLSchema#dateTime
+can be qualified with
+• prov:Start
+• prov:atTime dp
+PROV-DM term
+Start
+op
+(8) Property: prov:used back to starting-point properties
+IRI:http://www.w3.org/ns/prov#used
+Usage is the beginning of utilizing an entity by an activity. Before usage, the activity had not begun to utilize this entity
+and could not have been affected by the entity.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:sortActivity
+a prov:Activity;
+prov:atTime "2011-07-16T01:52:02Z"^^xsd:dateTime;
+prov:used :datasetA;
+prov:generated :datasetB;
+.
+:datasetA a prov:Entity.
+:datasetB a prov:Entity.
+# See qualified Usage for example on how the role of :datasetA can be described for this
+Activity
+A prov:Entity that was used by this prov:Activity. For example, :baking prov:used :spoon, :egg, :oven .
+26
+
+===== [原文第 27 页] =====
+
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Activity
+has range
+• prov:Entity
+can be qualified with
+• prov:Usage
+• prov:qualifiedUsage op
+PROV-DM term
+Usage
+op
+(9) Property: prov:wasInformedBy back to starting-point properties
+IRI:http://www.w3.org/ns/prov#wasInformedBy
+Communication is the exchange of an entity by two activities, one activity using the entity generated by the other.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:writing-celebrity-gossip
+a prov:Activity;
+prov:wasInformedBy :voicemail-interception;
+.
+:voicemail-interception a prov:Activity .
+An activity a2 is dependent on or informed by another activity a1, by way of some unspecified entity that is generated
+by a1 and used by a2.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Activity
+has range
+• prov:Activity
+can be qualified with
+• prov:Communication
+• prov:qualifiedCommunication op
+PROV-DM term
+Communication
+dp
+(10) Property: prov:endedAtTime back to starting-point properties
+IRI:http://www.w3.org/ns/prov#endedAtTime
+27
+
+===== [原文第 28 页] =====
+
+End is when an activity is deemed to have been ended by an entity, known as trigger. The activity no longer exists after
+its end. Any usage, generation, or invalidation involving an activity precedes the activity's end. An end may refer to a
+trigger entity that terminated the activity, or to an activity, known as ender that generated the trigger.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:geneSequencing
+a prov:Activity;
+prov:startedAtTime "2012-04-25T01:30:00Z"^^xsd:dateTime;
+prov:used :drosophilaSample-84;
+prov:wasAssociatedWith :lab-technician-GH-32;
+prov:endedAtTime "2012-04-25T03:40:00Z"^^xsd:dateTime;
+.
+:drosophilaSample-84 a prov:Entity .
+:lab-technician-GH-32 a prov:Agent .
+The time at which an activity ended. See also prov:startedAtTime.
+has domain
+• prov:Activity
+has range
+• http://www.w3.org/2001/XMLSchema#dateTime
+can be qualified with
+• prov:End
+• prov:atTime dp
+PROV-DM term
+End
+op
+(11) Property: prov:wasAssociatedWith back to starting-point properties
+IRI:http://www.w3.org/ns/prov#wasAssociatedWith
+An activity association is an assignment of responsibility to an agent for an activity, indicating that the agent had a role
+in the activity. It further allows for a plan to be specified, which is the plan intended by the agent to achieve some goals
+in the context of this activity.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:illustrating
+a prov:Activity;
+prov:wasAssociatedWith :derek;
+28
+
+===== [原文第 29 页] =====
+
+.
+:derek a prov:Person, prov:Agent, prov:Entity .
+An prov:Agent that had some (unspecified) responsibility for the occurrence of this prov:Activity.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Activity
+has range
+• prov:Agent
+can be qualified with
+• prov:Association
+• prov:qualifiedAssociation op
+PROV-DM term
+Association
+op
+(12) Property: prov:actedOnBehalfOf back to starting-point properties
+IRI:http://www.w3.org/ns/prov#actedOnBehalfOf
+Delegation is the assignment of authority and responsibility to an agent (by itself or by another agent) to carry out a
+specific activity as a delegate or representative, while the agent it acts on behalf of retains some responsibility for the
+outcome of the delegated work. For example, a student acted on behalf of his supervisor, who acted on behalf of the
+department chair, who acted on behalf of the university; all those agents are responsible in some way for the activity
+that took place but we do not say explicitly who bears responsibility and to what degree.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:derek
+a prov:Agent;
+foaf:givenName "Derek"^^xsd:string;
+foaf:mbox <mailto:derek@example.org>;
+prov:actedOnBehalfOf :national_newspaper_inc;
+.
+:national_newspaper_inc
+a prov:Agent, prov:Organization;
+foaf:name "National Newspaper, Inc.";
+.
+An object property to express the accountability of an agent towards another agent. The subordinate agent acted on
+behalf of the responsible agent in an actual activity.
+29
+
+===== [原文第 30 页] =====
+
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Agent
+has range
+• prov:Agent
+can be qualified with
+• prov:Delegation
+• prov:qualifiedDelegation op
+PROV-DM term
+delegation
+4.2 Expanded Terms
+The additional terms used to describe relations among Starting Point classes are discussed in Section 3.2.
+• prov:Collection
+• prov:EmptyCollection
+• prov:Bundle
+• prov:Person
+• prov:SoftwareAgent
+• prov:Organization
+• prov:Location
+• prov:alternateOf
+• prov:specializationOf
+• prov:generatedAtTime
+• prov:hadPrimarySource
+• prov:value
+• prov:wasQuotedFrom
+• prov:wasRevisionOf
+• prov:invalidatedAtTime
+• prov:wasInvalidatedBy
+• prov:hadMember
+• prov:wasStartedBy
+• prov:wasEndedBy
+• prov:invalidated
+• prov:influenced
+• prov:atLocation
+• prov:generated
+(13) Class: prov:Collectionback to expanded classes
+IRI:http://www.w3.org/ns/prov#Collection
+A collection is an entity that provides a structure to some constituents, which are themselves entities. These constituents
+are said to be member of the collections.
+Example
+30
+
+===== [原文第 31 页] =====
+
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ex: <http://example.com/ontology#> .
+@prefix : <http://example.com/> .
+:todays-us-supreme-court
+a prov:Collection, :RobertsCourt;
+prov:qualifiedGeneration [
+a prov:Generation;
+# The generation is being qualified to be imprecise;
+# prov:generatedAtTime and prov:atTime specify exact instants in time.
+dcterms:date "2012"^^xsd:gYear;
+];
+prov:hadMember
+<http://dbpedia.org/resource/John_Glover_Roberts,_Jr.>,
+<http://dbpedia.org/resource/Antonin_Scalia>,
+<http://dbpedia.org/resource/Anthony_Kennedy>,
+<http://dbpedia.org/resource/Clarence_Thomas>,
+<http://dbpedia.org/resource/Ruth_Bader_Ginsburg>,
+<http://dbpedia.org/resource/Stephen_Breyer>,
+<http://dbpedia.org/resource/Samuel_Alito>,
+<http://dbpedia.org/resource/Sonia_Sotomayor>,
+<http://dbpedia.org/resource/Elena_Kagan>;
+prov:wasDerivedFrom :the-first-us-supreme-court;
+dcterms:description :copied-string;
+.
+:copied-string
+a prov:Entity;
+prov:value """2010–present: A. Scalia A. Kennedy C. Thomas R.B. Ginsburg
+S. Breyer S. Alito S. Sotomayor E. Kagan""";
+prov:wasQuotedFrom :page-by-composition;
+.
+:page-by-seat
+a prov:Entity, ex:WikipediaPage;
+prov:specializationOf <http://purl.org/twc/page/wikipedia/us-supreme-court-by-seat>;
+prov:generatedAtTime "2011-08-31T12:51:00"^^xsd:dateTime;
+.
+:page-by-composition
+a prov:Entity, ex:WikipediaPage;
+prov:specializationOf <http://purl.org/twc/page/wikipedia/us-supreme-court-by-
+composition>;
+prov:generatedAtTime "2012-05-16T14:33:00"^^xsd:dateTime;
+.
+is subclass of
+prov:Entity
+31
+
+===== [原文第 32 页] =====
+
+described with properties:
+op
+prov:hadMember
+has subclass
+prov:EmptyCollection
+PROV-DM term
+collection
+(14) Class: prov:EmptyCollectionback to expanded classes
+IRI:http://www.w3.org/ns/prov#EmptyCollection
+An empty collection is a collection without members.
+Example
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.org/> .
+:c a prov:EmptyCollection . # The collection is believed to not contain members.
+is subclass of
+prov:Collection
+described with properties:
+op
+prov:hadMember
+(15) Class: prov:Bundleback to expanded classes
+IRI:http://www.w3.org/ns/prov#Bundle
+A bundle is a named set of provenance descriptions, and is itself an Entity, so allowing provenance of provenance to be
+expressed.
+Example
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix my: <http://example.com/my#> .
+@prefix : <http://example.com/#> .
+@base <http://www.example.com/example.ttl> .
+<> # A provenance file located at http://www.example.com/example.ttl
+a prov:Bundle;
+prov:generatedAtTime "2012-05-24T09:30:00"^^xsd:dateTime;
+prov:wasAttributedTo :bob;
+.
+:report1
+a my:Report, prov:Entity;
+my:version "1";
+prov:generatedAtTime "2012-05-24T01:00:00"^^xsd:dateTime;
+prov:wasAttributedTo :bob;
+.
+32
+
+===== [原文第 33 页] =====
+
+Note that there are kinds of bundles (e.g. handwritten letters, audio recordings, etc.) that are not expressed in PROV-O,
+but can be still be described by PROV-O.
+is subclass of prov:Entity PROV-DM term bundle-entity
+(16) Class: prov:Personback to expanded classes
+IRI:http://www.w3.org/ns/prov#Person
+Person agents are people.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix : <http://example.com/> .
+<http://dbpedia.org/resource/Pablo_Picasso>
+a prov:Person, prov:Agent;
+foaf:depiction <http://upload.wikimedia.org/wikipedia/commons/9/98/
+Pablo_picasso_1.jpg>;
+.
+is subclass of
+prov:Agent
+described with properties:
+op op
+prov:qualifiedDelegation , prov:actedOnBehalfOf
+PROV-DM term
+agent
+(17) Class: prov:SoftwareAgentback to expanded classes
+IRI:http://www.w3.org/ns/prov#SoftwareAgent
+A software agent is running software.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+# Googlebot is Google's web crawling bot;
+# it can initiate and participate in web-crawling activities.
+:googlebot
+a prov:SoftwareAgent;
+rdfs:label "Googlebot"^^xsd:string;
+.
+33
+
+===== [原文第 34 页] =====
+
+is subclass of
+prov:Agent
+described with properties:
+op op
+prov:qualifiedDelegation , prov:actedOnBehalfOf
+PROV-DM term
+agent
+(18) Class: prov:Organizationback to expanded classes
+IRI:http://www.w3.org/ns/prov#Organization
+An organization is a social or legal institution such as a company, society, etc.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix : <http://example.com/> .
+:W3C
+a prov:Agent, prov:Organization;
+foaf:name "World Wide Web Consortium";
+.
+is subclass of
+prov:Agent
+described with properties:
+op op
+prov:qualifiedDelegation , prov:actedOnBehalfOf
+PROV-DM term
+agent
+(19) Class: prov:Locationback to expanded classes
+IRI:http://www.w3.org/ns/prov#Location
+A location can be an identifiable geographic place (ISO 19112), but it can also be a non-geographic place such as a
+directory, row, or column. As such, there are numerous ways in which location can be expressed, such as by a
+coordinate, address, landmark, and so forth.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix : <http://example.com/> .
+# A Location can be a path or a geographical location.
+34
+
+===== [原文第 35 页] =====
+
+:post9821
+a prov:Entity, sioc:Post;
+prov:wasGeneratedBy :publicationActivity1123;
+prov:atLocation :more-crime-happens-in-cities;
+prov:qualifiedGeneration [
+a prov:Generation;
+prov:activity :publicationActivity1123;
+prov:atTime "2011-07-16T01:52:02Z"^^xsd:dateTime;
+prov:atLocation <http://dbpedia.org/resource/Madrid>;
+];
+.
+:publicationActivity1123 a prov:Activity.
+:more-crime-happens-in-cities a prov:Location.
+<http://dbpedia.org/resource/Madrid> a prov:Location.
+in range of
+op
+prov:atLocation
+PROV-DM term
+attribute-location
+op
+(20) Property: prov:alternateOf back to expanded properties
+IRI:http://www.w3.org/ns/prov#alternateOf
+Two alternate entities present aspects of the same thing. These aspects may be the same or different, and the alternate
+entities may or may not overlap in time.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:bbc a prov:Agent .
+:london_forecast_0412
+a prov:Entity;
+prov:wasAttributedTo :bbc;
+prov:wasGeneratedBy [
+a prov:Activity;
+prov:endedAtTime "2012-04-12T00:00:00-04:00"^^xsd:dateTime;
+];
+prov:alternateOf :london_forecast_0413;
+.
+:london_forecast_0413
+a prov:Entity;
+prov:wasAttributedTo :bbc;
+prov:wasGeneratedBy [
+a prov:Activity;
+prov:endedAtTime "2012-04-13T00:00:00-04:00"^^xsd:dateTime;
+];
+prov:alternateOf :london_forecast_0412;
+35
+
+===== [原文第 36 页] =====
+
+.
+## :london_forecast_0412 and :london_forecast_0413 are both
+## specialization of the more general entity :london_forecast
+:london_forecast
+a prov:Entity;
+prov:wasAttributedTo :bbc;
+.
+:london_forecast_0412
+prov:specializationOf :london_forecast;
+.
+:london_forecast_0413
+prov:specializationOf :london_forecast;
+.
+has domain
+• prov:Entity
+has range
+• prov:Entity
+has sub-properties
+• prov:specializationOf
+PROV-DM term
+alternate
+op
+(21) Property: prov:specializationOf back to expanded properties
+IRI:http://www.w3.org/ns/prov#specializationOf
+An entity that is a specialization of another shares all aspects of the latter, and additionally presents more specific
+aspects of the same thing as the latter. In particular, the lifetime of the entity being specialized contains that of any
+specialization. Examples of aspects include a time period, an abstraction, and a context associated with the entity.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:london_forecast_0412
+a prov:Entity;
+prov:wasAttributedTo :bbc;
+prov:wasGeneratedBy [
+a prov:Activity;
+prov:endedAtTime "2012-04-12T00:00:00-04:00"^^xsd:dateTime;
+];
+.
+:london_forecast_0413
+a prov:Entity;
+prov:wasAttributedTo :bbc;
+prov:wasGeneratedBy [
+36
+
+===== [原文第 37 页] =====
+
+a prov:Activity;
+prov:endedAtTime "2012-04-13T00:00:00-04:00"^^xsd:dateTime;
+];
+.
+:london_forecast
+a prov:Entity;
+prov:wasAttributedTo :bbc;
+.
+## :london_forecast_0412 and :london_forecast_0413 are both
+## specialization of the more general entity :london_forecast
+:london_forecast_0412
+prov:alternateOf :london_forecast_0413;
+prov:specializationOf :london_forecast;
+.
+has super-properties
+• prov:alternateOf op
+has domain
+• prov:Entity
+has range
+• prov:Entity
+PROV-DM term
+specialization
+dp
+(22) Property: prov:generatedAtTime back to expanded properties
+IRI:http://www.w3.org/ns/prov#generatedAtTime
+Generation is the completion of production of a new entity by an activity. This entity did not exist before generation and
+becomes available for usage after this generation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+# A widget was generated 1:35:23 PM on April 3, 2012 UTC
+:widget-789532
+a prov:Entity;
+prov:generatedAtTime "2012-04-03T13:35:23Z"^^xsd:dateTime;
+.
+# The above statement is equivalent to:
+# :widget-789532 prov:qualifiedGeneration [ prov:atTime
+"2012-04-03T13:35:23Z"^^xsd:dateTime ] .
+The time at which an entity was completely created and is available for use.
+37
+
+===== [原文第 38 页] =====
+
+has domain
+• prov:Entity
+has range
+• http://www.w3.org/2001/XMLSchema#dateTime
+can be qualified with
+• prov:Generation
+• prov:atTime dp
+PROV-DM term
+Generation
+op
+(23) Property: prov:hadPrimarySource back to expanded properties
+IRI:http://www.w3.org/ns/prov#hadPrimarySource
+A primary source for a topic refers to something produced by some agent with direct experience and knowledge about
+the topic, at the time of the topic's study, without benefit from hindsight. Because of the directness of primary sources,
+they 'speak for themselves' in ways that cannot be captured through the filter of secondary sources. As such, it is
+important for secondary sources to reference those primary sources from which they were derived, so that their
+reliability can be investigated. A primary source relation is a particular case of derivation of secondary materials from
+their primary sources. It is recognized that the determination of primary sources can be up to interpretation, and should
+be done according to conventions accepted within the application's domain.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix lang: <http://lexvo.org/id/iso639-3/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix frbr: <http://purl.org/vocab/frbr/core#> .
+@prefix : <http://example.com/> .
+## Having an primary source is a particular case of derivation.
+<http://www.gutenberg.org/ebooks/996>
+a prov:Entity, frbr:Work;
+dcterms:title "Don Quixote";
+prov:wasAttributedTo :ormsby;
+dcterms:language lang:eng;
+prov:hadPrimarySource <http://cultura.linkeddata.es/BNE/resource/C1001/XX2197892>;
+.
+#### The English version book is a translation that is based on the original Spanish book
+<http://cultura.linkeddata.es/BNE/resource/C1001/XX2197892>
+a prov:Entity, frbr:Work;
+prov:wasAttributedTo :cervantes;
+dcterms:language lang:spa;
+.
+:cervantes
+a prov:Person;
+38
+
+===== [原文第 39 页] =====
+
+foaf:name "Miguel de Cervantes";
+.
+:ormsby
+a prov:Person;
+foaf:name "John Ormsby";
+.
+has super-properties
+• prov:wasDerivedFrom op
+has domain
+• prov:Entity
+has range
+• prov:Entity
+can be qualified with
+• prov:qualifiedPrimarySource op
+• prov:PrimarySource
+PROV-DM term
+primary-source
+dp
+(24) Property: prov:value back to expanded properties
+IRI:http://www.w3.org/ns/prov#value
+Provides a value that is a direct representation of an entity.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:copied-string
+a prov:Entity;
+prov:value
+"""2010–present: A. Scalia A. Kennedy C. Thomas R.B. Ginsburg
+S. Breyer S. Alito S. Sotomayor E. Kagan""";
+prov:wasQuotedFrom
+<http://purl.org/twc/page/wikipedia/us-supreme-court-by-composition>;
+.
+has domain
+• prov:Entity
+PROV-DM term
+attribute-value
+op
+(25) Property: prov:wasQuotedFrom back to expanded properties
+IRI:http://www.w3.org/ns/prov#wasQuotedFrom
+39
+
+===== [原文第 40 页] =====
+
+A quotation is the repeat of (some or all of) an entity, such as text or image, by someone who may or may not be its
+original author. Quotation is a particular case of derivation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:bl-dagstuhl
+a prov:Entity;
+prov:value """During the workshop, it became clear to me that the consensus
+based models (which are often graphical in nature) can not only be
+formalized but also be directly connected to these database focused
+formalizations. I just needed to get over the differences in syntax.
+This could imply that we could have nice way to trace provenance across
+systems and through databases and be able to understand the
+mathematical properties of this interconnection.""";
+prov:wasQuotedFrom <http://purl.org/twc/page/thoughts-from-the-dagstuhl-workshop>;
+.
+<http://purl.org/twc/page/thoughts-from-the-dagstuhl-workshop>
+a prov:Entity;
+.
+An entity is derived from an original entity by copying, or 'quoting', some or all of it.
+has super-properties
+• prov:wasDerivedFrom op
+has domain
+• prov:Entity
+has range
+• prov:Entity
+can be qualified with
+• prov:qualifiedQuotation op
+• prov:Quotation
+PROV-DM term
+quotation
+op
+(26) Property: prov:wasRevisionOf back to expanded properties
+IRI:http://www.w3.org/ns/prov#wasRevisionOf
+A revision is a derivation for which the resulting entity is a revised version of some original. The implication here is
+that the resulting entity contains substantial content from the original. Revision is a particular case of derivation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+40
+
+===== [原文第 41 页] =====
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix : <http://example.com/> .
+:post9821v1
+a prov:Entity, sioc:Post;
+prov:wasRevisionOf :post9821;
+rdfs:comment ":post9821v1 is a post, which is a revision of the original
+post :post9821.";
+.
+A revision is a derivation that revises an entity into a revised version.
+has super-properties
+• prov:wasDerivedFrom op
+has domain
+• prov:Entity
+has range
+• prov:Entity
+can be qualified with
+• prov:Revision
+• prov:qualifiedRevision op
+PROV-DM term
+revision
+dp
+(27) Property: prov:invalidatedAtTime back to expanded properties
+IRI:http://www.w3.org/ns/prov#invalidatedAtTime
+Invalidation is the start of the destruction, cessation, or expiry of an existing entity by an activity. The entity is no
+longer available for use (or further invalidation) after invalidation. Any generation or usage of an entity precedes its
+invalidation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ex: <http://example.com/ontology#> .
+@prefix : <http://example.com/> .
+:the-Painter
+a prov:Entity, ex:Painting;
+rdfs:label "Le Peintre"@fr, "The Painter"@en;
+prov:wasAttributedTo <http://dbpedia.org/resource/Pablo_Picasso>;
+prov:invalidatedAtTime "1998-09-02T01:31:00Z"^^xsd:dateTime;
+.
+The time at which an entity was invalidated (i.e., no longer usable).
+41
+
+===== [原文第 42 页] =====
+
+has domain
+• prov:Entity
+has range
+• http://www.w3.org/2001/XMLSchema#dateTime
+can be qualified with
+• prov:Invalidation
+• prov:atTime dp
+PROV-DM term
+Invalidation
+op
+(28) Property: prov:wasInvalidatedBy back to expanded properties
+IRI:http://www.w3.org/ns/prov#wasInvalidatedBy
+Invalidation is the start of the destruction, cessation, or expiry of an existing entity by an activity. The entity is no
+longer available for use (or further invalidation) after invalidation. Any generation or usage of an entity precedes its
+invalidation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix : <http://example.com/> .
+:the-Painter
+a prov:Entity, :Painting;
+rdfs:label "Le Peintre"@fr, "The Painter"@en;
+prov:wasAttributedTo <http://dbpedia.org/resource/Pablo_Picasso>;
+prov:wasInvalidatedBy :Swissair_Flight_111_crash; #The painting was destroyed in an
+airplane crash
+.
+<http://dbpedia.org/resource/Pablo_Picasso>
+a prov:Agent;
+foaf:depiction <http://upload.wikimedia.org/wikipedia/commons/9/98/
+Pablo_picasso_1.jpg>;
+.
+:Swissair_Flight_111_crash
+a prov:Activity;
+prov:used <http://dbpedia.org/resource/Swissair_Flight_111>;
+.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Entity
+has range
+• prov:Activity
+42
+
+===== [原文第 43 页] =====
+
+can be qualified with
+• prov:Invalidation
+• prov:qualifiedInvalidation op
+PROV-DM term
+Invalidation
+op
+(29) Property: prov:hadMember back to expanded properties
+IRI:http://www.w3.org/ns/prov#hadMember
+A collection is an entity that provides a structure to some constituents, which are themselves entities. These constituents
+are said to be member of the collections.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ex: <http://example.com/ontology#> .
+@prefix : <http://example.com/> .
+:todays-us-supreme-court
+a prov:Collection, ex:RobertsCourt;
+dcterms:description [
+a prov:Entity;
+prov:value """2010–present: A. Scalia A. Kennedy C. Thomas R.B. Ginsburg S.
+Breyer S. Alito S. Sotomayor E. Kagan""";
+prov:wasQuotedFrom :page-by-composition;
+];
+prov:qualifiedGeneration [
+a prov:Generation;
+# Since we need to be imprecise, we can't use prov:generatedAtTime or prov:atTime
+dcterms:date "2012"^^xsd:gYear;
+];
+prov:wasDerivedFrom :the-first-us-supreme-court;
+prov:hadMember
+<http://dbpedia.org/resource/John_Glover_Roberts,_Jr.>,
+<http://dbpedia.org/resource/Antonin_Scalia>,
+<http://dbpedia.org/resource/Anthony_Kennedy>,
+<http://dbpedia.org/resource/Clarence_Thomas>,
+<http://dbpedia.org/resource/Ruth_Bader_Ginsburg>,
+<http://dbpedia.org/resource/Stephen_Breyer>,
+<http://dbpedia.org/resource/Samuel_Alito>,
+<http://dbpedia.org/resource/Sonia_Sotomayor>,
+<http://dbpedia.org/resource/Elena_Kagan>;
+.
+:page-by-seat
+a prov:Entity, ex:WikipediaPage;
+prov:specializationOf <http://purl.org/twc/page/wikipedia/us-supreme-court-by-seat>;
+prov:generatedAtTime "2011-08-31T12:51:00"^^xsd:dateTime;
+43
+
+===== [原文第 44 页] =====
+
+.
+:page-by-composition
+a prov:Entity, ex:WikipediaPage;
+prov:specializationOf <http://purl.org/twc/page/wikipedia/us-supreme-court-by-
+composition>;
+prov:generatedAtTime "2012-05-16T14:33:00"^^xsd:dateTime;
+.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Collection
+has range
+• prov:Entity
+PROV-DM term
+collection
+op
+(30) Property: prov:wasStartedBy back to expanded properties
+IRI:http://www.w3.org/ns/prov#wasStartedBy
+Start is when an activity is deemed to have been started by an entity, known as trigger. The activity did not exist before
+its start. Any usage, generation, or invalidation involving an activity follows the activity's start. A start may refer to a
+trigger entity that set off the activity, or to an activity, known as starter, that generated the trigger.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+# Use prov:qualifiedStart to see when and where the activity was started
+:experiment
+a prov:Activity;
+prov:wasStartedBy :researcher;
+.
+:researcher a prov:Agent .
+Start is when an activity is deemed to have started. A start may refer to an entity, known as trigger, that initiated the
+activity.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Activity
+has range
+• prov:Entity
+44
+
+===== [原文第 45 页] =====
+
+can be qualified with
+• prov:Start
+• prov:qualifiedStart op
+PROV-DM term
+Start
+op
+(31) Property: prov:wasEndedBy back to expanded properties
+IRI:http://www.w3.org/ns/prov#wasEndedBy
+End is when an activity is deemed to have been ended by an entity, known as trigger. The activity no longer exists after
+its end. Any usage, generation, or invalidation involving an activity precedes the activity's end. An end may refer to a
+trigger entity that terminated the activity, or to an activity, known as ender that generated the trigger.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:experiment
+a prov:Activity;
+prov:wasEndedBy :inconsistentResult;
+prov:qualifiedEnd [
+a prov:End;
+prov:entity :inconsistentResult;
+prov:atTime "2011-07-16T01:52:02Z"^^xsd:dateTime;
+prov:atLocation :scienceLab_003;
+];
+.
+:inconsistentResult a prov:Entity .
+:scienceLab_003 a prov:Location .
+End is when an activity is deemed to have ended. An end may refer to an entity, known as trigger, that terminated the
+activity.
+has super-properties
+• prov:wasInfluencedBy op
+has domain
+• prov:Activity
+has range
+• prov:Entity
+can be qualified with
+• prov:End
+• prov:qualifiedEnd op
+PROV-DM term
+End
+45
+
+===== [原文第 46 页] =====
+
+op
+(32) Property: prov:invalidated back to expanded properties
+IRI:http://www.w3.org/ns/prov#invalidated
+Invalidation is the start of the destruction, cessation, or expiry of an existing entity by an activity. The entity is no
+longer available for use (or further invalidation) after invalidation. Any generation or usage of an entity precedes its
+invalidation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix ex: <http://example.com/ontology#> .
+@prefix : <http://example.com/> .
+:swissair_Flight_111_crash
+a prov:Activity;
+prov:used <http://dbpedia.org/resource/Swissair_Flight_111>;
+prov:invalidated :the-Painter;
+.
+:the-Painter
+a prov:Entity, ex:Painting;
+rdfs:label "Le Peintre"@fr, "The Painter"@en;
+prov:wasAttributedTo <http://dbpedia.org/resource/Pablo_Picasso>;
+# Inferred from prov:invalidated
+prov:wasInvalidatedBy :swissair_Flight_111_crash;
+.
+<http://dbpedia.org/resource/Pablo_Picasso>
+a prov:Agent;
+foaf:depiction <http://upload.wikimedia.org/wikipedia/commons/9/98/
+Pablo_picasso_1.jpg>;
+.
+has super-properties
+• prov:influenced op
+has domain
+• prov:Activity
+has range
+• prov:Entity
+has inverse
+• prov:wasInvalidatedBy
+PROV-DM term
+Invalidation
+op
+(33) Property: prov:influenced back to expanded properties
+IRI:http://www.w3.org/ns/prov#influenced
+46
+
+===== [原文第 47 页] =====
+
+Influence is the capacity of an entity, activity, or agent to have an effect on the character, development, or behavior of
+another by means of usage, start, end, generation, invalidation, communication, derivation, attribution, association, or
+delegation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix w3: <http://example.com/w3/> .
+@prefix tr: <http://example.com/tech-report/> .
+@prefix : <http://example.com/> .
+# prov:influenced is a top-level property that links any
+# Entity, Activity, or Agent to any other
+# Entity, Activity, or Agent that it had an effect upon.
+w3:Consortium
+a prov:Agent;
+prov:influenced tr:WD-prov-dm-20111215;
+.
+has inverse
+• prov:wasInfluencedBy
+has sub-properties
+• prov:generated
+• prov:invalidated
+PROV-DM term
+influence
+op
+(34) Property: prov:atLocation back to expanded properties
+IRI:http://www.w3.org/ns/prov#atLocation
+A location can be an identifiable geographic place (ISO 19112), but it can also be a non-geographic place such as a
+directory, row, or column. As such, there are numerous ways in which location can be expressed, such as by a
+coordinate, address, landmark, and so forth.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sioc: <http://rdfs.org/sioc/ns#> .
+@prefix : <http://example.com/> .
+# A Location can be a path or a geographical location.
+:post9821
+a prov:Entity, sioc:Post;
+prov:wasGeneratedBy :publicationActivity1123;
+prov:atLocation :more-crime-happens-in-cities;
+prov:qualifiedGeneration [
+47
+
+===== [原文第 48 页] =====
+
+a prov:Generation;
+prov:activity :publicationActivity1123;
+prov:atTime "2011-07-16T01:52:02Z"^^xsd:dateTime;
+prov:atLocation <http://dbpedia.org/resource/Madrid>;
+];
+.
+:publicationActivity1123 a prov:Activity .
+:more-crime-happens-in-cities a prov:Location .
+<http://dbpedia.org/resource/Madrid> a prov:Location .
+The Location of any resource.
+This property has multiple RDFS domains to suit multiple OWL Profiles. See PROV-O OWL Profile.
+has domain
+• prov:Activity or prov:Agent or prov:Entity or prov:InstantaneousEvent
+has range
+• prov:Location
+PROV-DM term
+attribute-location
+op
+(35) Property: prov:generated back to expanded properties
+IRI:http://www.w3.org/ns/prov#generated
+Generation is the completion of production of a new entity by an activity. This entity did not exist before generation and
+becomes available for usage after this generation.
+Example
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix : <http://example.com/> .
+:proteinDigestion
+a prov:Activity;
+prov:generated :peptideSample1;
+.
+:peptideSample1 a prov:Entity .
+has super-properties
+• prov:influenced op
+has domain
+• prov:Activity
+has range
+• prov:Entity
+has inverse
+• prov:wasGeneratedBy
+PROV-DM term
+48

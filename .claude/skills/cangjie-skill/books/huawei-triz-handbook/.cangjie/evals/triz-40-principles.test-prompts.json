@@ -1,0 +1,45 @@
+{
+ "skill": "triz-40-principles",
+ "version": "1.0.0",
+ "test_cases": [
+  {
+   "id": "st1",
+   "type": "should_trigger",
+   "prompt": "帮我查一下发明原则7是什么意思，怎么用",
+   "expected_behavior": "调用 triz-40-principles 查询模式，返回定义+子项+应用要点"
+  },
+  {
+   "id": "st2",
+   "type": "should_trigger",
+   "prompt": "矩阵推荐了原则35和原则18，这两个分别怎么具体化到我的散热问题上？",
+   "expected_behavior": "调用 40 原则（矩阵结果的展开）"
+  },
+  {
+   "id": "st3",
+   "type": "should_trigger",
+   "prompt": "有哪些跨行业的创新思路可以借鉴到包装设计上？",
+   "expected_behavior": "调用 40 原则速查（启发源）"
+  },
+  {
+   "id": "nt1",
+   "type": "should_not_trigger",
+   "prompt": "我的机箱要缩小体积但散热不能变差，查矩阵看看推荐什么原则",
+   "expected_behavior": "应调用 triz-technical-contradiction（先翻译参数查表），40原则是被引用方",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "nt2",
+   "type": "should_not_trigger",
+   "prompt": "屏幕既要大又要便携，这个矛盾怎么破？",
+   "expected_behavior": "应调用 triz-physical-contradiction（同参数相反需求）",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "e1",
+   "type": "edge_case",
+   "prompt": "给TRIZ初学者推荐几个最容易上手的发明原则",
+   "expected_behavior": "推荐型学习请求，可轻量列出但不进入完整求解流程",
+   "notes": "边界：学习推荐非解题"
+  }
+ ]
+}

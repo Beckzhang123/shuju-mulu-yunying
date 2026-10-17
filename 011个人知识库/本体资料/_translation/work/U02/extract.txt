@@ -1,0 +1,2091 @@
+
+===== [原文第 1 页] =====
+
+WonderWeb Deliverable D17
+The WonderWeb Library of Foundational Ontologies
+Preliminary Report
+Claudio Masolo, Stefano Borgo, Aldo Gangemi, Nicola Guarino, Alessandro Oltramari, Luc
+Schneider
+ISTC-CNR
+c/o ISIB-CNR, C.so Stati Uniti, 4
+35127 Padova
+Italy
+email: {Nicola.Guarino, Claudio.Masolo, Alessandro.Oltramari,
+Luc.Schneider}@ladseb.pd.cnr.it, gangemi@ip.rm.cnr.it, stborgo@indiana.edu
+Identifier D17
+Class Deliverable
+Version 2.1
+Date 29-05-2003
+Status intermediate report
+Distribution restricted
+Lead Partner ISTC-CNR1
+1 National Research Council, Institute of Cognitive Sciences and Technology. The ontology group
+formerly at LADSEB-CNR has now joined this new institute. The rest of LADSEB-CNR has joined
+another new institute, ISIB-CNR (Institute for Biomedical Engineering). Formal changes to the
+WonderWeb’s contract are in progress.
+
+===== [原文第 2 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+WonderWeb Project
+This document forms part of a research project funded by the IST Programme of the Commission of
+the European Communities as project number IST-2001-33052.
+For further information about WonderWeb, please contact the project co-ordinator:
+Ian Horrocks
+The Victoria University of Manchester
+Department of Computer Science
+Kilburn Building
+Oxford Road
+Manchester M13 9PL
+Tel: +44 161 275 6154
+Fax: +44 161 275 6236
+Email: wonderweb-info@lists.man.ac.uk
+ii
+
+===== [原文第 3 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Revision Information
+V2.0
+Change Rationale
+Adjustements to the main taxonomy:
+The endurant/perdurant distinction does not involve
+qualities
+‘Arbitrary collection’ replaced with ‘Arbitrary sum’
+of endurants
+‘Relevant part’ and ‘Place’ removed from the
+taxonomy (only informal discussion)
+Parts of qualities are not temporally indexed any
+more
+SK(APO, NAPO) −> GK(APO, NAPO)
+MSD_S(TQ,O) −> MSD(TQ,O)
+All function symbols have been replaced by relation
+symbols (thanks to Pawel Garbacz)
+Domain of definition for spatial and temporal qualia
+changed
+Axioms on arguments constraints changed according
+to the changes above
+Axioms relating ‘quality leaves’ to ‘region leaves’
+added
+O(x) → PD(x)
+Assumptions about ways on quantifying on
+univerals changed
+A4 changed
+qt sub fi → qt up fi
+V2.1
+Change Rationale
+1. In (D6) ¬SB substitutes ¬EQ 1. Simplification
+2. In (D10) Χ(ψ) substitutes Χ(φ) 2. Typo
+3. n (D10) ΠΧ is changed in Π 3. Typo
+Χ
+4. In (D13) added condition ψ≠φ 4. This avoids the case PT(ψ,ψ)
+1
+5. In (D31) t’ substitutes t as argument for PC 5. Typo
+6. Changed notes following (D39)
+7. “ALL” substituted by “PARTICULAR” 6.
+8. σ’ is substituted by σ 7. Language
+t
+8. Language
+9. +’ is substituted by +
+t
+9. Language
+10. In (D33) AQ substitutes AD
+10. Typo
+11. In (D38), dropped argument t
+11. Correction
+12. In (D88),(D89),(D90) SD , GD , DGD are
+S S S
+12. Language
+substituted by SDt , GDt , DGDt
+S S S
+13. In (D64) PD(y) substitutes PD(x)
+13. Typo
+14. PRE substitutes PR (present at) to avoid
+14. Language
+confusion with PR (physical region)
+15. Philippe Martin added in aknowldegments
+15.
+iii
+
+===== [原文第 4 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+TABLE OF CONTENTS
+1 INTRODUCTION......................................................................................6
+1.1 The WonderWeb Foundational Ontologies Library.................................................................6
+1.2 OWL and WFOL............................................................................................................................7
+1.3 Paper structure................................................................................................................................8
+2 DOLCE: A DESCRIPTIVE ONTOLOGY FOR LINGUISTIC AND
+COGNITIVE ENGINEERING...........................................................................8
+2.1 Basic assumptions............................................................................................................................8
+2.2 Basic categories................................................................................................................................9
+Endurants and Perdurants.........................................................................................................................10
+Qualities and quality regions...................................................................................................................11
+Space and time locations as special qualities.....................................................................................12
+Direct and indirect qualities................................................................................................................12
+Parts of qualities...................................................................................................................................13
+Abstract entities........................................................................................................................................13
+2.3 Basic functions and relations.......................................................................................................13
+Parthood and Temporary Parthood..........................................................................................................14
+Dependence and Spatial Dependence.....................................................................................................14
+Constitution...............................................................................................................................................15
+Participation..............................................................................................................................................15
+Quality inherence and quality value........................................................................................................16
+2.4 Further distinctions.......................................................................................................................16
+Physical and non-physical endurants......................................................................................................16
+Amounts of matter...............................................................................................................................16
+Objects..................................................................................................................................................16
+Features.................................................................................................................................................16
+Non-physical endurants and the agentive/non-agentive distinction......................................................17
+Kinds of perdurants..................................................................................................................................17
+Kinds of quality........................................................................................................................................18
+3 FORMAL CHARACTERIZATION..........................................................19
+3.1 Notation and introductory notes.................................................................................................19
+3.2 Definitions.......................................................................................................................................20
+Mereological Definitions.........................................................................................................................20
+Quality.......................................................................................................................................................20
+Temporal and Spatial Quale....................................................................................................................20
+Being present............................................................................................................................................21
+Inclusion and Coincidence.......................................................................................................................21
+Perdurant...................................................................................................................................................21
+Participation..............................................................................................................................................22
+Dependence...............................................................................................................................................22
+Spatial Dependence..................................................................................................................................24
+Constitution...............................................................................................................................................24
+iv
+
+===== [原文第 5 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+3.3 Characterization of functions and relations.............................................................................25
+Parthood....................................................................................................................................................25
+Temporary Parthood.................................................................................................................................25
+Constitution...............................................................................................................................................26
+Participation..............................................................................................................................................26
+Quality.......................................................................................................................................................27
+Quale.........................................................................................................................................................27
+Immediate Quale..................................................................................................................................27
+Temporary Quale.................................................................................................................................27
+Dependence and Spatial Dependence.....................................................................................................28
+Being Present............................................................................................................................................28
+3.4 Characterization of Categories...................................................................................................28
+Region.......................................................................................................................................................28
+Quality.......................................................................................................................................................28
+Perdurant...................................................................................................................................................29
+Endurant....................................................................................................................................................29
+Physical endurant.................................................................................................................................29
+Non-physical Endurant........................................................................................................................30
+4 CONCLUSIONS AND FUTURE WORK.................................................30
+5 GLOSSARY OF BASIC CATEGORIES.................................................31
+6 GLOSSARY OF DEFINITIONS..............................................................32
+7 BIBLIOGRAPHY....................................................................................37
+v
+
+===== [原文第 6 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+1 Introduction
+Ontologies are the basic infrastructure for the Semantic Web. Everybody agrees on this, as the
+very idea of the Semantic Web hinges on the possibility to use shared vocabularies for
+describing resource content and capabilities, whose semantics is described in a (reasonably)
+unambiguous and machine-processable form. Describing this semantics, i.e. what is
+sometimes called the intended meaning of vocabulary terms, is exactly the job ontologies do
+for the Semantic Web.
+But what kinds of ontologies do we need? This is still an open issue. Some people believe that
+upper level ontologies are important, others think they are a waste of time, and prefer to
+concentrate on lightweight ontologies, focusing on the minimal terminological structure
+(often just a taxonomy) which fits the needs of a specific community.
+The point is that ontologies can be used in different ways within the Semantic Web. On one
+hand, for instance, they can be used for semantic access to a specific resource; in this case the
+intended meaning of a single term is more or less known in advance, and the ontology can be
+limited to those structural relationships among terms which are relevant for the query (in
+many cases, taxonomic relationships are enough).
+On the other hand, ontologies can be used to negotiate meaning, either for enabling effective
+cooperation between multiple artificial agents, or for establishing consensus in a mixed
+society where artificial agents cooperate with human beings. This is a completely different
+task for ontologies, which requires the explicit representation of ontological commitment in
+terms of a rich axiomatization. The axiomatization’s purpose is to exclude terminological and
+conceptual ambiguities, due to unintended interpretations. In general, meaning negotiation is
+of course an extremely hard task (both conceptually and computationally), but it only needs to
+be undertaken once, before a cooperation process starts. The quality of a meaning negotiation
+process may drastically affect the trust in a service offered by the Semantic Web, but not the
+computational performance of the service itself. For example, a product procurement process
+involving multiple agents with distributed lightweight ontologies may be carried out in an
+efficient way by using simple terminological services, but the risk of semantic mismatch can
+be minimized only if the agents share a (more or less minimal) common ontology.
+1.1 The WonderWeb Foundational Ontologies Library
+In WonderWeb, we use the term “foundational ontologies” for the ontologies of the second
+kind above, ultimately devoted to facilitate mutual understanding. Our vision is to have a
+library of such ontologies, reflecting different commitments and purposes, rather than a single
+monolithic module. Indeed, we believe that the most important challenge for the Semantic
+Web is not so much the agreement on a monolithic set of ontological categories, but rather the
+careful isolation of the fundamental ontological options and their formal relationships. In our
+view, each module in this library should be described in terms of such fundamental options.
+Rationales and alternatives underlying the different ontological choices should be made as
+explicit as possible, in order to form a network of different but systematically related modules
+which the various Semantic Web applications can commit to, according to their ontological
+assumptions. In this view, making people (and computers) understand one another (and
+possibly understanding the reasons of ontological disagreement) is more important than
+enforcing interoperability by the adoption of a single ontology.
+In short, the main goals of the WonderWeb Foundational Ontologies Library (WFOL, see
+Figure 1) are to serve as:
+• a starting point for building new ontologies. One of the most important and critical
+questions when starting a new ontology is determining what things there are in the
+domain to be modeled. Adopting a high level view provides an enormous jump start in
+answering this question;
+• a reference point for easy and rigorous comparisons among different ontological
+6
+
+===== [原文第 7 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+approaches;
+• a foundational framework for analyzing, harmonizing and integrating existing ontologies
+and metadata standards (by manually mapping existing categories into the categories
+assumed by some module(s) in the library).
+In addition, we intend the library to be:
+• minimal – as opposed to other comprehensive ontology efforts, we intend the library to be
+as general as possible, including only the most reusable and widely applicable upper-level
+categories;
+• rigorous – where possible, the ontologies in the libraries will be characterized by means
+of rich axiomatizations, and the formal consequences (theorems) of such characterizations
+will be explored in detail;
+• extensively researched – each module in the library will be added only after careful
+evaluation by experts and consultation with canonical works. The basis for ontological
+choices will be documented and referenced.
+Figure 1. The WonderWeb Foundational Ontologies Library. The tree to the left describes a
+“roadmap” of ontological choices. Grey squares to the right correspond to ontologies
+(possibly) developed according to such choices. In turn, these are organized in modules
+according to domain specificity.
+1.2 OWL and WFOL
+Among other things, the WonderWeb project is committed to develop a layered language
+architecture for representing ontologies in the Semantic Web, based on existing standards
+such as RDF and DAML+OIL. OWL (Ontology Web Language) is a recent name intended to
+replace DAML+OIL. It is intended to be used as a language for representing and querying
+ontologies on the Web, and it is being carefully design in order to offer the best possible
+tradeoff between expressivity and computational efficiency, while guaranteeing at the same
+time important logical properties such as inferential completeness. The result is however a
+logical language whose expressivity is much lower than first-order logic.
+Using such a language for specifying foundational ontologies would be non-sensical: because
+of their very goals and nature, these ontologies need an expressive language, in order to
+suitably characterize their intended models. On the other hand, as we have noted above, their
+computational requirements are less stringent, since they only need to be accessed for
+meaning negotiation, not for terminological services where the intended meaning of terms is
+already agreed upon.
+The strategy we have devised to solve this expressivity problem is the following:
+7
+
+===== [原文第 8 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+1. Describe a foundational ontology on paper, using a full first-order logic with
+modality;
+2. Isolate the part of the axiomatization that can be expressed in OWL, and implement
+it;
+3. Add the remaining part in the form of KIF1 comments attached to OWL concepts.
+1.3 Paper structure
+In this paper we present DOLCE, the first module of the WFOL. It is described using first-
+order logic, according to the point 1 above. In the next section we introduce informally the
+specific assumptions adopted for this module, along with the basic categories, functions, and
+relations. In Section 3 we present a rich axiomatic characterization, aimed at clarifying our
+assumptions and illustrate their formal consequences (theorems).
+2 DOLCE: a Descriptive Ontology for Linguistic and
+Cognitive Engineering
+2.1 Basic assumptions
+The first module of our foundational ontologies library is a Descriptive Ontology for
+Linguistic and Cognitive Engineering (DOLCE). According to the vision introduced above,
+we do not intend DOLCE as a candidate for a “universal” standard ontology. Rather, it is
+intended to act as starting point for comparing and elucidating the relationships with other
+future modules of the library, and also for clarifying the hidden assumptions underlying
+existing ontologies or linguistic resources such as WordNet.
+As reflected by its acronym, DOLCE has a clear cognitive bias, in the sense that it aims at
+capturing the ontological categories underlying natural language and human commonsense.
+We believe that such bias is very important for the Semantic Web (especially if we recognize
+its intrinsic social nature [Castelfranchi 2001]). We do not commit to a strictly referentialist
+metaphysics related to the intrinsic nature of the world: rather, the categories we introduce
+here are thought of as cognitive artifacts ultimately depending on human perception, cultural
+imprints and social conventions (a sort of “cognitive” metaphysics). We draw inspiration here
+from Searle’s notion of “deep background” [Searle 1983], which represents the set of skills,
+tendencies and habits shared by humans because of their peculiar biological make up, and
+their evolved ability to interact with their ecological niches. The consequences of this
+approach are that our categories are at the so-called mesoscopic level [Smith 1995], and they
+do not claim any special robustness against the state of the art in scientific knowledge: they
+are just descriptive notions that assist in making already formed conceptualizations explicit.
+They do not provide therefore a prescriptive (or “revisionary” [Strawson 1959]) framework to
+conceptualize entities. In other words, our categories describe entities in an ex post way,
+reflecting more or less the surface structures of language and cognition.
+DOLCE is an ontology of particulars, in the sense that its domain of discourse is restricted to
+them. The fundamental ontological distinction between universals and particulars can be
+informally understood by taking the relation of instantiation as a primitive: particulars are
+entities which have no instances2; universals are entities that can have instances. Properties
+and relations (corresponding to predicates in a logical language) are usually considered as
+universals. We take the ontology of universals as formally separated from that of particulars.
+Of course, universals do appear in an ontology of particulars, insofar they are used to
+organize and characterize them: simply, since they are not in the domain of discourse, they
+are not themselves subject to being organized and characterized (e.g., by means of
+metaproperties). An ontology of unary universals has been presented in [Guarino and Welty
+2000]. In this paper, we shall occasionally use notions (e.g., rigidity) taken from such work in
+1Indeed, we are considering the new language CL (cl.tamu.edu), which is an extension of KIF.
+2 More exactly, we should say that they can’t have instances. This coincides with saying that they have
+no instances, since we include possibilia (possible instances) in our domain.
+8
+
+===== [原文第 9 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+our meta-language.
+Figure 2. Taxonomy of DOLCE basic categories.
+A basic choice we make in DOLCE is the so-called multiplicative approach: different entities
+can be co-located in the same space-time. The reason why we assume they are different is
+because we ascribe to them incompatible essential properties. The classical example is that of
+the vase and the amount of clay: necessarily, the vase does not survive a radical change in
+shape or topology, while, necessarily, the amount of clay does. Therefore the two things must
+be different, yet co-located: as we shall see, we say that the vase is constituted by an amount
+of clay, but it is not an amount of clay1. Certain properties a particular amount of clay
+happened to have when it was shaped by the vase-master are considered as essential for the
+emergence of a new entity. In language and cognition, we refer to this new entity as a genuine
+different thing: for instance, we say that a vase has a handle, but not that a piece of clay has a
+handle.
+A similar multiplicative attitude concerns the introduction of categories which in principle
+could be reduced to others. For instance, suppose we want to explore whether or not having
+points in addition to regions (or vice versa) in one’s ontology. It seems safe to assume the
+existence of both kind of entities, in order to study their formal relationships (and possibly
+their mutual reducibility), rather than committing on just one kind of entity in advance.
+Hence, when in doubt, we prefer to introduce new categories, since it is easy to explain their
+general behavior, while keeping at the same time the conceptual tools needed to account for
+their specific characteristics.
+2.2 Basic categories
+The taxonomy of the most basic categories of particulars assumed in DOLCE is depicted in
+Figure 2. They are considered as rigid properties, according to the OntoClean methodology
+that stresses the importance of focusing on these properties first. Some examples of “leaf”
+categories instances are illustrated in Table 1.
+1 One of the purposes of the OntoClean methodology [Guarino and Welty 2002, Guarino and Welty
+2002] is to help the user evaluating ontological choices like this one.
+9
+
+===== [原文第 10 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+“Leaf” Basic Category Examples
+Abstract Quality the value of an asset
+Abstract Region the (conventional) value of 1 Euro
+Accomplishment a conference, an ascent, a performance
+Achievement reaching the summit of K2, a departure, a death
+Agentive Physical Object a human person (as opposed to legal person)
+Amount of Matter some air, some gold, some cement
+Arbitrary Sum my left foot and my car
+Feature a hole, a gulf, an opening, a boundary
+Mental Object a percept, a sense datum
+Non-agentive Physical Object a hammer, a house, a computer, a human body
+Non-agentive Social Object a law, an economic system, a currency, an asset
+Physical Quality the weight of a pen, the color of an apple
+Physical Region the physical space, an area in the color spectrum, 80Kg
+Process running, writing
+Social Agent a (legal) person, a contractant
+Society Fiat, Apple, the Bank of Italy
+State being sitting, being open, being happy, being red
+Temporal Quality the duration of World War I, the starting time of the 2000
+Olympics
+Temporal Region the time axis, 22 june 2002, one second
+Table 1. Examples of “leaf” basic categories.
+Endurants and Perdurants
+DOLCE is based on a fundamental distinction between enduring and perduring entities, i.e.
+between what philosophers usually call continuants and occurrents [Simons 1987], a
+distinction still strongly debated both in the philosophical literature [Varzi 2000] and within
+ontology standardization initiatives1. Again, we must emphasise that this distinction is
+motivated by our cognitive bias, and we do not commit to the fact that both these kinds of
+entity “do really exist”.
+Classically, the difference between enduring and perduring entities (which we shall also call
+endurants and perdurants) is related to their behavior in time. Endurants are wholly present
+(i.e., all their proper parts are present) at any time they are present. Perdurants, on the other
+hand, just extend in time by accumulating different temporal parts, so that, at any time they
+are present, they are only partially present, in the sense that some of their proper temporal
+parts (e.g., their previous or future phases) may be not present. E.g., the piece of paper you
+are reading now is wholly present, while some temporal parts of your reading are not present
+any more. Philosophers say that endurants are entities that are in time, while lacking however
+temporal parts (so to speak, all their parts flow with them in time). Perdurants, on the other
+hand, are entities that happen in time, and can have temporal parts (all their parts are fixed in
+time)2.
+Hence endurants and perdurants can be characterised by whether or not they can exhibit
+change in time. Endurants can “genuinely” change in time, in the sense that the very same
+endurant as a whole can have incompatible properties at different times; perdurants cannot
+1 See for instance the extensive debate about the “3D” vs. the “4D” approach at suo.ieee.org, or the
+SNAP/SPAN opposition sketched at ontology.buffalo.edu/bfo
+2 Time-snapshots of perdurants (i.e., in our time structure, perdurants whose temporal location is
+atomic, and which lack therefore proper temporal parts) are a limit case in this distinction. We consider
+them as perdurants since we assume that their temporal location is fixed (a time-snapshot at a different
+time would be a different time-snapshot).
+10
+
+===== [原文第 11 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+change in this sense, since none of their parts keeps its identity in time. To see this, suppose
+that an endurant say “this paper” has a property at a time t “it’s white”, and a different,
+incompatible property at time t' “it’s yellow”: in both cases we refer to the whole object,
+without picking up any particular part of it. On the other hand, when we say that a perdurant
+“running a race” has a property at t “running fast” (say during the first five minutes) and an
+incompatible property at t' “running slow” (say toward the end of the race) there are always
+two different parts exhibiting the two properties.
+Another way of characterizing endurants and perdurants – quite illuminating for our purposes
+– has been proposed recently by Katherine Hawley: something is an endurant iff (i) it exists at
+more than one moment and (ii) statements about what parts it has must be made relative to
+some time or other [Hawley 2001]. In other words, the distinction is based on the different
+nature of the parthood relation when applied to the two categories: endurants need a time-
+indexed parthood, while perdurants do not. Indeed, a statement like “this keyboard is part of
+my computer” is incomplete unless you specify a particular time, while “my youth is part of
+my life” does not require such specification.
+In DOLCE, the main relation between endurants and perdurants is that of participation: an
+endurant “lives” in time by participating in some perdurant(s). For example, a person, which
+is an endurant, may participate in a discussion, which is a perdurant. A person’s life is also a
+perdurant, in which a person participates throughout its all duration.
+In the following, we shall take the term occurrence as synonym of perdurant. We prefer this
+choice to the more common occurrent, which we reserve for denoting a type (a universal),
+whose instances are occurrences (particulars).
+Qualities and quality regions
+Qualities can be seen as the basic entities we can perceive or measure: shapes, colors, sizes,
+sounds, smells, as well as weights, lengths, electrical charges… ‘Quality’ is often used as a
+synonymous of ‘property’, but this is not the case in DOLCE: qualities are particulars,
+properties are universals. Qualities inhere to entities: every entity (including qualities
+themselves) comes with certain qualities, which exist as long as the entity exists.1 Within a
+certain ontology, we assume that these qualities belong to a finite set of quality types (like
+color, size, smell, etc., corresponding to the “leaves” of the quality taxonomy shown in Figure
+2), and are characteristic for (inhere in) specific individuals: no two particulars can have the
+same quality, and each quality is specifically constantly dependent (see below) on the entity it
+inheres in: at any time, a quality can’t be present unless the entity it inheres in is also present.
+So we distinguish between a quality (e.g., the color of a specific rose), and its “value” (e.g., a
+particular shade of red). The latter is called quale, and describes the position of an individual
+quality within a certain conceptual space (called here quality space) [Gärdenfors 2000]. So
+when we say that two roses have (exactly) the same color, we mean that their color qualities,
+which are distinct, have the same position in the color space, that is they have the same color
+quale.
+1. This rose is red
+2. Red is a color
+3. This rose has a color
+4. The color of this rose turned to brown in one week
+5. The rose’s color is changing
+6. Red is opposite to green and close to brown
+Table 2. Some linguistic examples motivating the introduction of individual qualities.
+This distinction between qualities and qualia is inspired by [Goodman 1951] and the so-called
+trope theory [Campbell 1990] (with some differences that are not discussed here2). Its
+1 We do not consider, for the time being, the possibility of a quality that intermittently inheres to
+something (for instance, an object that ceases to have a color while becoming transparent).
+2 An important difference is that standard trope theories explain a qualitative change in terms of a
+11
+
+===== [原文第 12 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+intuitive rationale is mainly due to the fact that natural language – in certain constructs – often
+seems to make a similar distinction (Table 2). For instance, in cases 4 and 5 of Table 2, we
+are not speaking of a certain shade of red, but of something else that keeps its identity while
+its ‘value’ changes.
+On the other hand, in case 6 we are not speaking of qualities, but rather of regions within
+quality spaces. The specific shade of red of our rose – its color quale – is therefore a point (or
+an atom, mereologically speaking) in the color space.1
+Each quality type has an associated quality space with a specific structure. For example,
+lengths are usually associated to a metric linear space, and colors to a topological 2D space.
+The structure of these spaces reflects our perceptual and cognitive bias: this is another
+important reason for taking the notion of “quale”, as used in philosophy of mind, to designate
+quality regions, which roughly correspond to qualitative sensorial experiences of humans2.
+In this approach, we can explain the relation existing between ‘red’ intended as an adjective
+(as in “this rose is red”) and ‘red’ intended as a noun (as in “red is a color”): the rose is red
+because its color is located in the red region within the color space (more exactly, its color
+quale is a part of that region). Moreover, we can explain the difference between “this rose is
+red” and “the color of this rose is red” by interpreting “red” as synonymous of red-thing in
+the first case, and of red-color in the latter case (Figure 3).
+Figure 3. Qualities and quality regions.
+Space and time locations as special qualities
+In our ontology, space and time locations are considered as individual qualities like colors,
+weights, etc. Their corresponding qualia are called spatial (temporal) regions. For example,
+the spatial location of a physical object belongs to the quality type space, and its quale is a
+region in the geometric space. Similarly for the temporal location of an occurrence, whose
+quale is a region in the temporal space. This allows an homogeneous approach that remains
+neutral about the properties of the geometric/temporal space adopted (for instance, one is free
+to adopt linear, branching, or even circular time).
+Direct and indirect qualities
+We distinguish in DOLCE two kinds of quality inherence: direct and indirect inherence. The
+main reason for this choice comes from the symmetric behavior of perdurants and endurants
+with respect to their temporal and spatial locations: perdurants have a well-defined temporal
+location, while their spatial location seems to come indirectly from the spatial location of
+their participants; similarly, most endurants (what we call physical endurants, see below)
+substitution of tropes (an old trope disappears and a new one is created). We assume instead that
+qualities persist in time during a qualitative change (note however that they are not endurants, since the
+parthood relation is not defined for them).
+1 The possibility of talking of qualia as particulars rather than reified properties is another advantage of
+our approach.
+2 We also allow for non-sensorial “qualia” such as “a 1 Euro value” (fixed by social conventions and
+independent from perception)
+12
+
+===== [原文第 13 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+have a clear spatial location, while their temporal location comes indirectly from the that of
+the perdurants they participate in.
+Another argument for this distinction concerns complex qualities like colors, which –
+according to Gardenfors – exhibit multiple dimensions (hue, luminosity, etc.). We model this
+case by assuming that such dimensions are qualities of qualities: the quality color of rose#1
+has a specific hue that directly inheres to it, and indirectly inheres to rose#1.
+Parts of qualities
+As a final comment, we must observe that no parthood relation (neither temporal nor
+atemporal) is defined for qualities in the DOLCE ontology. This seems to us a safe choice,
+since apparently we do not need to reason about parts of qualities (while we certainly do need
+to reason on parts of quality regions). So we do not have to commit on a single kind of
+parthood relationship for them (maybe some of them need a temporal parthood, while others
+do not). Since no parthood is defined, qualities are neither endurants nor perdurants, although
+their persistence conditions may be similar, in certain cases, to those of endurants or
+perdurants.
+Abstract entities
+The main characteristic of abstract entities is that they do not have spatial nor temporal
+qualities, and they are not qualities themselves. The only class of abstract entities we consider
+in the present version of DOLCE is that of quality regions (or simply regions). Quality spaces
+are special kinds of quality regions, being mereological sums of all the regions related to a
+certain quality type. The other examples of abstract entities reported in Figure 2 (sets and
+facts) are only indicative.
+2.3 Basic functions and relations
+According to the general methodology introduced in [Gangemi et al. 2001], before discussing
+the DOLCE backbone properties, we have first to introduce a set of basic primitive relations,
+suitable to characterize our ontological commitments as neutrally as possible. We believe that
+these relations should be, as much as possible,
+• general enough to be applied to multiple domains;
+• such that they do not rest on questionable ontological assumptions about the ontological
+nature of their arguments;
+• sufficiently intuitive and well studied in the philosophical literature;
+• hold as soon as their relata are given, without mediating additional entities.
+In the past, we adopted the term formal relation (as opposite to material relation) for a
+relation that can be applied to all possible domains. Recently, however, [Degen et al. 2001]
+proposed a different notion of formal relation: “A relation is formal if it holds as soon as its
+relata are given. Formal relations are called equivalently immediate relations, since they hold
+of their relata without mediating additional individuals”1. The notion of basic primitive
+relation proposed above combines together the two notions. Roughly, a basic primitive
+relation is an immediate relation that spans multiple application domains.
+The axioms constraining the arguments of primitive relations and functions are reported in
+Table 3, and summarized in Figure 4.
+1 The notion of ‘immediate relation’ seems to be equivalent to what Johansson called ground relation
+[Johansson 1989]. According to Johansson, a ground relation “is derivable from its relata”. We
+understand that the very existence of the arguments is sufficient to conclude whether the relation holds
+or not. This notion seems also equivalent to that of “internal relation”.
+13
+
+===== [原文第 14 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Parthood: “x is part of y”
+P(x, y) → (AB(x) ∨ PD(x)) ∧ (AB(y) ∨ PD(y))
+Temporary Parthood: “x is part of y during t”
+P(x, y, t) → (ED(x) ∧ ED(y) ∧ T(t))
+Constitution: “x constitutes y during t”
+K(x, y, t) → ((ED(x) ∨ PD(x)) ∧ (ED(y) ∨ PD(y)) ∧ T(t))
+Participation: “x participates in y during t”
+PC(x, y, t) → (ED(x) ∧ PD(y) ∧ T(t))
+Quality: “x is a quality of y”
+qt(x, y) → (Q(x) ∧ (Q(y) ∨ ED(y) ∨ PD(y)))
+Quale: “x is the quale of y (during t)”
+ql(x, y) → (TR(x) ∧ TQ(y))
+ql(x, y, t) → ((PR(x) ∨ AR(x)) ∧ (PQ(y) ∨ AQ(y)) ∧ T(t))
+Table 3. Basic axioms on argument restrictions of primitives.
+Parthood and Temporary Parthood
+The endurants/perdurants distinction introduced in the previous section provides evidence for
+the general necessity of having two kinds of parthood relations: a-temporal and time-indexed
+parthood. The latter will hold for endurants, since for them it is necessary to know when a
+specific parthood relationship holds. Consider for instance the classical example of Tibbles
+the cat [Simons 1987]: Tail is part of Tibbles before the cut but not after it. Formally, we can
+write P(Tail, Tibbles, before(cut)) and ¬P(Tail, Tibbles, after(cut)). Atemporal parthood, on
+the other hand, will be used for entities which do not properly change in time (occurrences
+and abstracts). In the present version, parthood will not be defined for qualities.
+With respect to time-indexed parthood, two useful notions can be defined. We shall say that
+an endurant is mereologically constant iff all its parts remains the same during its life, and
+mereologically invariant iff they remain the same across all possible worlds. For example, we
+usually take ordinary material objects as mereologically variable, because during their life
+they can lose or gain parts. On the other hand, amounts of matter are taken as mereologically
+invariant (all their parts are essential parts).
+Dependence and Spatial Dependence
+There are basically two approaches to characterizing the notion of ontological dependence:
+• non-modal accounts (cf. [Fine and Smith 1983] and [Simons 1987] , pp. 310-318)
+• modal accounts (cf. [Simons 1987]).
+Non-modal approaches treat the dependence relation as a quasi-mereological primitive whose
+formal properties are characterized by axioms. However, as Simons has justly observed, such
+axiomatizations cannot rule out non-intended interpretations that are purely topological in
+nature. The only way to save them is actually to link them with modal accounts.
+In a modal approach, dependence of an entity x on an entity y might be defined as follows: x
+depends on y iff, necessarily, y is present whenever x is present. Such a definition seems to be
+in harmony both with commonsense intuition as well as philosophical tradition (Aristotle,
+Husserl), despite the fact that there are some cases where, as Kit Fine has shown, this
+characterization is vacuous. Indeed, according to the definition, everything is trivially
+dependent on necessarily existing or always present objects. However, Simons has shown that
+it is possible to exclude such vacuous examples and while this move might be philosophically
+dubious, it makes perfect sense in an engineering approach to ontologies of everyday
+14
+
+===== [原文第 15 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+contingent objects.
+Our concept of dependence involves the notion of presence in time as well as modality. We
+mainly use two variants of dependence, adapted from [Thomasson 1999]: specific and generic
+constant dependence. The former is defined both for particulars and properties, while the
+latter only for properties. A particular x is specifically constantly dependent on another
+particular y iff, at any time t, x can't be present at t unless y is also present at t. For example, a
+person might be specifically constantly dependent on its brain. This notion is naturally
+extended to properties by defining that a property φ is specifically constantly dependent on a
+property ψ iff every φer is specifically constantly dependent on a ψ(cid:0) (cid:0). A property φ is
+generically constantly dependent on a property ψ iff, for any instance x of φ, at any time t, x
+can't be present at t, unless a certain instance y of ψ is also present at t. For example, a person
+might be generically constantly dependent on having a heart.
+We define spatial dependence as a particular kind of dependence which is grounded not only
+in time (presence), but also in space. The definitions are as above with the further requirement
+that y has to be spatially co-localised with x in addition of being co-present. This notion is
+defined both for endurants and perdurants.
+Constitution
+Constitution has been extensively discussed in the philosophical literature:
+• Doepke (cit. in [Simons 1987] p.238) “x constitutes y at time t iff x could be a substratum
+of y’s destruction.”
+• Simons (cit. in [Simons 1987] p.239) “When x constitutes y, there are certain properties
+of x which are accidental to x, but essential to y. (…) Where the essential properties
+concern the type and disposition of parts, this is often a case of composition, but in other
+cases, such as that of body/person, it is not.”
+Constitution is not Identity – Consider the following classical example. I buy a portion of clay
+(LUMPL) at 9am. At 2pm I made a statue (GOLIATH) out of LUMPL and I put GOLIATH on a
+table. At 3pm I replace the left hand of GOLIATH with a new one and I throw the old hand in
+the dustbin. There are three reasons to support the claim that LUMPL is not GOLIATH:
+(i) Difference in histories
+LUMPL is present a 9am, but GOLIATH is not [Thomson 1998]
+(ii) Difference in persistence conditions
+At 3pm GOLIATH is wholly present on the table, but LUMPL is not wholly present on
+the table (a statue can undergo replacements of certain parts, but not an amount
+(portion) of matter, i.e. all parts of LUMPL are essential but not all parts of GOLIATH
+are essential [Thomson 1998]. LUMPL can survive a change of shape, GOLIATH not.
+(iii) Difference in essential relational properties
+It is metaphysically possible for LUMPL, but not for GOLIATH, to exist in the absence
+of an artworld or an artist or anybody's intentions [Baker 2000].
+Participation
+The usual intuition about participation is that there are endurants “involved” in an occurrence.
+Linguistics has extensively investigated the relation between occurrences and their
+participants in order to classify verbs and verbal expressions. Fillmore's Case Grammar
+[Fillmore 1984] and its developments (Construction Grammar, FrameNet) is one of the best
+attempts at building a systematic model of language-oriented participants. On the other hand,
+the first systematic investigation goes back at least to Aristotle, that defined four “causes”
+(aitiai), expressing the initiator, the destination, the instrument, and the substrate or host of an
+event. Sowa further specified subsets of aitiai on the basis of properties borrowed from
+linguistics (cfr. [Sowa 1999]).
+In an ontology based on a strict distinction between endurants and perdurants, participation
+cannot be simply parthood; the participating endurants are not parts of the occurrences: only
+occurrences can be parts of other occurrences. Moreover, the primitive participation we
+15
+
+===== [原文第 16 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+introduce is time-indexed, in order to account for the varieties of participation in time
+(temporary participation, constant participation).
+Quality inherence and quality value
+Finally, three primitive relations are introduced in order to account for qualities: a generalized
+(direct or indirect) primitive relation1, holding between a quality and what it inheres to, and
+two kinds of “quale” relations (time-indexed and atemporal), holding between a quality and
+its quale, according to whether the entity to which the quality inheres can change in time or
+not.
+2.4 Further distinctions
+Let us discuss in the following some further distinctions we make within our basic categories,
+defined with the help of the functions and relations introduced in the previous section.
+Physical and non-physical endurants
+Within endurants, we distinguish between physical and non-physical endurants, according to
+whether they have direct spatial qualities. Within physical endurants, we distinguish between
+amounts of matter, objects, and features. This distinction is mainly based on the notion of
+unity we have discussed and formalized in [Gangemi et al. 2001]2. In principle, the general
+structure of such distinction is supposed to hold also for non-physical endurants: nevertheless,
+we direct fully exploit it only for physical endurants, since the characteristics of non-physical
+features have not been considered yet.
+Amounts of matter
+The common trait of amounts of matter is that they are endurants with no unity (according to
+[Gangemi et al. 2001], none of them is an essential whole). Amounts of matter – “stuffs”
+referred to by mass nouns like “gold”, “iron”, “wood”, “sand”, “meat”, etc. – are
+mereologically invariant, in the sense that they change their identity when they change some
+parts.
+Objects
+The main characteristic of objects is that they are endurants with unity. However, they have
+no common unity criterion, since different subtypes of objects may have different unity
+criteria. Differently from aggregates, (most) objects change some of their parts while keeping
+their identity, they can have therefore temporary parts. Often objects (indeed, all endurants)
+are ontologically independent from occurrences (discussed below). However, if we admit that
+every object has a life, it is hard to exclude a mutual specific constant dependence between
+the two. Nevertheless, we may still use the notion of dependence to (weakly) characterize
+objects as being not specifically constantly dependent on other objects.
+Features
+Typical examples of features are “parasitic entities” such as holes, boundaries, surfaces, or
+stains, which are generically constantly dependent on physical objects3 (their hosts). All
+features are essential wholes, but, as in the case of objects, no common unity criterion may
+exist for all of them. However, typical features have a topological unity, as they are singular
+entities. Some features may be relevant parts of their host, like a bump or an edge, or places
+like a hole in a piece of cheese, the underneath of a table, the front of a house, which are not
+parts of their host.
+It may be interesting to note that we do not consider body parts like heads or hands as
+1 Direct inherence can be easily defined in terms of indirect inherence. The viceversa seem to be more
+problematic, since it would involve a recursive definition.
+2 In this preliminary report, such formalization has not been included in the axiomatization presented
+below.
+3 We may think that features are specifically constantly dependent on their host, but an example like “a
+whirlpool” is very critical in this sense. Notice that we are not considering as features entities that are
+dependent on mental-objects.
+16
+
+===== [原文第 17 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+features: the reason is that we assume that a hand can be detached from its host (differently
+from a hole or a bump), and we assume that in this case it retains its identity. Should we reject
+this assumption, then body parts would be features.
+Non-physical endurants and the agentive/non-agentive distinction
+Within Physical Objects, a special place have those those to which we ascribe intentions,
+beliefs, and desires. These are called Agentive, as opposite to Non-agentive. Intentionality is
+understood here as the capability of heading for/dealing with objects or states of the world1.
+This is an important area of ontological investigation we haven’t properly explored yet, so our
+suggestions are really very preliminary.
+In general, we assume that agentive objects are constituted by non-agentive objects: a person
+is constituted by an organism, a robot is constituted by some machinery, and so on. Among
+non-agentive physical objects we have for example houses, body organs, pieces of wood, etc.
+Non-physical Objects are divided into Social Objects and Mental Objects according to
+whether or not they are are generically dependent a community of agents. A private
+experience, for istance, is an example of a mental object.
+Social Objects are further divided into Agentive and Non-agentive. Examples of Agentive
+Social Objects are social agents like “the president of United States”: we may think that the
+latter, besides depending generically on a community of US citizens, depends also generically
+on “George Bush qua legal person” (since the president can be substituted), which in turn
+depends specifically on “George Bush qua human being”. Social agents are not constituted by
+agentive physical objects (although they depend on them), while they can constitute societies,
+like the CNR, Mercedes-Benz, etc. Examples of Non-Agentive Social Objects are laws,
+norms, shares, peace treaties ecc., which are generically dependent on societies.
+Kinds of perdurants
+Perdurants (also called occurrences) comprise what are variously called events, processes,
+phenomena, activities and states. They can have temporal parts or spatial parts. For instance,
+the first movement of (an execution of) a symphony is a temporal part of it. On the other side,
+the play performed by the left side of the orchestra is a spatial part. In both cases, these parts
+are occurrences themselves. We assume that objects cannot be parts of occurrences, but rather
+they participate in them.
+In DOLCE we distinguish among different kinds of occurrences mainly on the basis of two
+notions, both extensively discussed in the linguistic and philosophic literature: homeomericity
+and cumulativity. The former is discussed for instance in [Casati and Varzi 1996]; the latter
+has been introduced in [Goodman 1951, pp. 49-51], and refined in [Pelletier 1979].
+Intuitively, we say that an occurrence is homeomeric if and only if all its temporal parts are
+described by the very expression used for the whole occurrence. Every temporal part of the
+occurrence “John sitting here” is still described by “John sitting here”. But if we consider “a
+walk from Ponte dei Sospiri in Venice to Piazza S. Marco”, there are no parts of such an
+event which constitute a walk from these two places. In linguistic as well as in philosophical
+terminology, the notion of the homeomericity of an occurrence is often introduced with
+respect to a property characteristic of (or exemplified by) the occurrence itself. If such
+property holds for all the temporal parts of the occurrence, then the occurrence is
+homeomeric. In our axiomatization, this presupposes a finite list of occurrence-types
+(occurrents) which have to be declared in advance.
+An occurrence-type is stative or eventive according to whether it holds of the mereological
+sum of two of its instances, i.e. if it is cumulative or not. A sitting occurrence is stative since
+the sum of two sittings is still a sitting occurrence. Within stative occurrences, we distinguish
+between states and processes according to homeomericity: sitting is classified as a state but
+running is classified as a process, since there are (very short) temporal parts of a running that
+are not themselves runnings.
+Finally, eventive occurrences (events) are called achievements if they are atomic, otherwise
+they are accomplishments.
+1 See for example [Searle 1983].
+17
+
+===== [原文第 18 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Kinds of quality
+We assume that qualities belong to disjoint quality types according to kinds of entity they
+directly inhere to. That is, temporal qualities are those that directly inhere to perdurants,
+physical qualities those that directly inhere to physical endurants, and abstract qualities those
+that directly inhere to non-physical perdurants (Figure 4). We are aware that, unfortunately,
+this terminology is very problematic: for instance, it should be clear that abstract qualities are
+not abstracts, since they have a temporal location. Better suggestions are welcome.
+Figure 4. Primitive relations between basic categories.1
+1 The dotted lines to the left indicate that we are less confident with what concerns non-physical
+endurants.
+18
+
+===== [原文第 19 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+3 Formal Characterization
+3.1 Notation and introductory notes
+Notation – In the following, we shall adopt the conventions below for variable and constant
+symbols:
+Constants denoting Particulars: a, b, c, …
+Variables ranging on Particulars: x, y, z, …
+Constants denoting Universals: T, R, Q, …
+Variables ranging on Universals: φ, ψ, ϕ, …
+Modality and Time – In this module we shall adopt the simplest quantified modal logic,
+namely S5 plus the Barcan Formula [Hughes and Cresswell 1996]. This means that we
+assume a possibilist view including in the domain of quantification all possibilia – all possible
+entities – independently of their actual existence [Lewis 1983] and that we quantify over a
+constant domain in every possible world (recall that all axioms and theorems are necessarily
+true even if the necessity box  is not present in front of the formulas). In addition we assume
+an eternalist view of time including in the domain of quantification all past, present and
+future entities/intervals.
+Universals – In some cases we shall quantify over properties, and hence one might believe
+we have to adopt a second-order logic. However, for our purpose, we need to quantify only
+over a finite list of predicates, those that are explicitly introduced in the present theory or in
+any theory that specializes (commits to) the present one. We follow therefore the strategy
+proposed by the Common Logic working group1, which is to view, under suitable conditions,
+a second-order axiom (or definition) as syntactic sugar for a finite list of first-order axioms
+(definitions). Formally:
+• all variables φ, ψ, ϕ, … range on a finite set (Π) of explicitly introduced universals;
+• the subclass of Π, that corresponds to the categories introduced Figure 2, is called Π and
+Χ
+it is identified by means of the (meta)predicate Χ: Χ(φ) iff φ ∈ Π ;
+Χ
+∨
+• existential quantifiers on universals, ∃φ(φ(x)), correspond to (ψ(x));
+ψ ∈ Π
+∧
+• universal quantifiers on universals, ∀φ(φ(x)) correspond to (ψ(x));
+ψ ∈ Π
+More explicitly, in DOLCE we consider:
+Π = {PARTICULAR, AB, R, TR, T, PR, S, AR, Q, TQ, TL, PQ, SL, AQ, ED, PED, M, F, POB,
+Χ
+APO, NAPO, NPED, NPOB, MOB, SOB, ASO, SAG, SC, NASO, AS, PD, EV, ACH, ACC,
+STV, ST, PRO};
+We can introduce some useful notions regarding universals:
+(D1) RG(φ) = ∀x(φ(x) → φ(x)) (φ is Rigid)
+df
+(D2) NEP(φ) = ∃x(φ(x)) (φ is Non-Empty)
+df
+(D3) DJ(φ, ψ) = ¬∃x(φ(x) ∧ ψ(x)) (φ and ψ are Disjoint)
+df
+(D4) SB(φ, ψ) = ∀x(ψ(x) → φ(x)) (φ Subsumes ψ)
+df
+(D5) EQ(φ, ψ) = SB(φ, ψ) ∧ SB(ψ, φ) (φ and ψ are Equal)
+df
+(D6) PSB(φ, ψ) = SB(φ, ψ) ∧ ¬SB(φ, ψ) (φ Properly Subsumes ψ)
+df
+1 See cl.tamu.edu.
+19
+
+===== [原文第 20 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+(D7) L(φ) = ∀ψ(SB(φ, ψ) → EQ(φ, ψ)) (φ is a Leaf)
+df
+(D8) SBL(φ, ψ) = SB(φ, ψ) ∧ L(ψ) (ψ is a Leaf Subsumed by φ)
+df
+(D9) PSBL(φ, ψ) = PSB(φ, ψ) ∧ L(ψ) (ψ is a Leaf Properly Subsumed by φ)
+df
+(D10) L (φ) = Χ(φ) ∧ ∀ψ((SB(φ, ψ) ∧ Χ(ψ)) → EQ(φ, ψ)) (φ is a Leaf in Π )
+Χ df Χ
+(D11) SBL (φ, ψ) = SB(φ, ψ) ∧ L (ψ)
+Χ df Χ
+(D12) PSBL (φ, ψ) = PSB(φ, ψ) ∧ L (ψ)
+Χ df Χ
+(D13) PT(ψ, φ , … , φ ) = ψ≠φ ∧ DJ(φ, φ) for 1 ≤ i ≠ j ≤ n ∧
+1 n df 1 i j
+∀x(ψ(x) ↔ (φ (x) ∨ … ∨ φ (x))) (φ , … , φ is a non-trivial Partition of ψ)
+1 n 1 n
+In Π we consider only non-empty universals, and all the predicates in Π are rigid, i.e.:
+Χ
+∀φ(NEP(φ))
+∀φ(Χ(φ) → RG(φ))
+and all the “taxonomic” constraints depicted in Figure 2 have to be considered as PT (except
+for the universals for which the categories they subsume are not completely specified in the
+Figure for which we have only a subsumption constraint), i.e. for example:
+PT(PARTICULAR, AB, Q, ED, PD), PT(R, TR, PR, AR), PT(ED, PED, NEPD, AS), …
+SB(AB, R), SB(TQ, TL), SB(PQ, SL), …
+3.2 Definitions
+Mereological Definitions
+(D14) PP(x, y) = P(x, y) ∧ ¬P(y, x) (Proper Part)
+df
+(D15) O(x, y) = ∃z(P(z, x) ∧ P(z, y)) (Overlap)
+df
+(D16) At(x) = ¬∃y(PP(y, x)) (Atom)
+df
+(D17) AtP(x, y) = P(x, y) ∧ At(x) (Atomic Part)
+df
+(D18) x + y = ιz∀w(O(w, z) ↔ (O(w, x) ∨ O(w, y))) (Binary Sum)
+df
+(D19) σxφ(x) = ιz∀y(O(y, z) ↔ ∃w(φ(w) ∧ O(y, w)))1 (Sum of φ's)
+df
+(D20) PP(x, y, t) = P(x, y, t) ∧ ¬P(y, x, t) (Temporary Proper Part)
+df
+(D21) O(x, y, t) = ∃z(P(z, x, t) ∧ P(z, y, t)) (Temporary Overlap)
+df
+(D22) At(x, t) = ¬∃y(PP(y, x, t)) (Temporary Atom)
+df
+(D23) AtP(x, y, t) = P(x, y, t) ∧ At(x, t) (Temporary Atomic Part)
+df
+(D24) x ≡ y = P(x, y, t) ∧ P(y, x, t) (Coincidence)
+t df
+(D25) CP(x, y) = ∃t(PRE(y, t)) ∧ ∀t(PRE(y, t) → P(x, y, t)) (Constant Part)
+df
+(D26) x + y = ιz∀w,t(O(w, z, t) ↔ (O(w, x, t) ∨ O(w, y, t)))
+t df
+(D27) σxφ(x) = ιz∀y,t(O(y, z, t) ↔ ∃w(φ(w) ∧ O(y, w, t)))2
+t df
+Quality
+(D28) dqt(x, y) = qt(x, y) ∧ ¬∃z(qt(x, z) ∧ qt(z, y)) (Direct Quality)
+df
+(D29) qt(φ, x, y) = qt(x, y) ∧ φ(x) ∧ SBL (Q, φ) (Quality of type φ)
+df Χ
+Temporal and Spatial Quale
+(D30) ql (t, x) = PD(x) ∧ ∃z(qt(TL, z, x) ∧ ql(t, z))
+T,PD df
+(D31) ql (t, x) = ED(x) ∧ t = σt'(∃y(PC(x, y, t'))
+T,ED df
+1 In general, property φ might not belong to Π. However, it is assumed that φ is a property definable in
+the language of DOLCE.
+2 This definition may be problematic if φ depends on time. However, in the following, we apply it only
+to atemporal properties.
+20
+
+===== [原文第 21 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+(D32) ql (t, x) = TQ(x) ∧ ∃z(qt(x, z) ∧ ql (t, z))
+T,TQ df T,PD
+(D33) ql (t, x) = (PQ(x) ∨ AQ(x)) ∧ ∃z(qt(x, z) ∧ ql (t, z))
+T,PQ∨AQ df T,ED
+(D34) ql (t, x) = ql (t, x) ∨ ql (t, x)
+T,Q df T,TQ T,PQ∨AQ
+(D35) ql (t, x) = ql (t, x) ∨ ql (t, x) ∨ ql (t, x) (Temporal Quale)
+T df T,ED T,PD T,Q
+(D36) ql (s, x, t) = PED(x) ∧ ∃z(qt(SL, z, x) ∧ ql(s, z, t))
+S,PED df
+(D37) ql (s, x, t) = PQ(x) ∧ ∃z(qt(x, z) ∧ ql (s, z, t))
+S,PQ df S,PED
+(D38) ql (s, x, t) = PD(x) ∧ ∃z(mppc(z, x) ∧ ql (s, z, t))
+S,PD df S,PED
+(D39) ql (s, x, t) = ql (s, x, t) ∨ ql (s, x, t) ∨ ql (s, x, t) (Spatial Quale)
+S df S,PED S,PQ S,PD
+Note – The temporal quale relation is not defined on abstract entities. The spatial quale
+relation is not defined on non-physical endurants, abstract qualities, non-physical perdurants
+(i.e. perdurants that have only non-physical participants))1, or abstract entities.
+Note – One can generalize the quale relations to include all temporal and physical qualities.
+Being present
+(D40) PRE(x, t) = ∃t'(ql (t', x) ∧ P(t, t')) (Being Present at t)
+df T
+(D41) PRE(x, s, t) = PRE(x, t) ∧ ∃s'(ql (s', x, t) ∧ P(s, s')) (Being Present in s at t)
+df S
+Inclusion and Coincidence
+(D42) x ⊆ y = ∃t,t'(ql (t, x) ∧ ql (t', y) ∧ P(t, t')) (Temporal Inclusion)
+T df T T
+(D43) x ⊂ y = ∃t,t'(ql (t, x) ∧ ql (t', y) ∧ PP(t, t')) (Proper Temporal Inclusion)
+T df T T
+(D44) x ⊆ y = ∃s,s'(ql (s, x, t) ∧ ql (s', y, t) ∧ P(s, s')) (Temporary Spatial Inclusion)
+S,t df S S
+(D45) x ⊂ y = ∃s,s'(ql (s, x, t) ∧ ql (s', y, t) ∧ PP(s, s')) (Temp. Proper Sp. Inclusion)
+S,t df S S
+(D46) x ⊆ y = ∃t(PRE(x, t)) ∧ ∀t(PRE(x, t) → x ⊆ y) (Spatio-temporal Inclusion)
+ST df S,t
+(D47) x ⊆ y = PRE(x, t) ∧ ∀t'(AtP(t', t) → x ⊆ y) (Spatio-temp. Incl. during t)
+ST,t df S,t'
+(D48) x ≈ y = (x ⊆ y ∧ y ⊆ x) (Temporal Coincidence)
+T df T T
+(D49) x ≈ y = (x ⊆ y ∧ y ⊆ x) (Temporary Spatial Coincidence)
+S,t df S,t S,t
+(D50) x ≈ y = (x ⊆ y ∧ y ⊆ x) (Spatio-temporal Coincidence)
+ST df ST ST
+(D51) x ≈ y = PRE(x, t) ∧ ∀t'(AtP(t', t) → x ≈ y) (Spatio-temp. Coincidence dur. t)
+ST,t df S,t'
+(D52) x  y = ∃t,t'(ql (t, x) ∧ ql (t', y) ∧ O(t, t')) (Temporal Overlap)
+T df T T
+(D53) x  y = ∃s,s'(ql (s, x, t) ∧ ql (s', y, t) ∧ O(s, s')) (Temporary Spatial Overlap)
+S,t df S S
+Perdurant
+(D54) P (x, y) = PD(x) ∧ P(x, y) ∧ ∀z((P(z, y) ∧ z ⊆ x) → P(z, x)) (Temporal Part)
+T df T
+(D55) P (x, y) = PD(x) ∧ P(x, y) ∧ x ≈ y (Spatial Part)
+S df T
+(D56) NEP (φ) = SB(PD, φ) ∧ ∃x,y(φ(x) ∧ φ(y) ∧ ¬P(x, y) ∧ ¬P(y, x))
+S df
+(φ is Strongly Non-Empty)
+(D57) CM(φ) = SB(PD, φ) ∧ ∀x,y((φ(x) ∧ φ(y)) → φ(x + y)) (φ is Cumulative)
+df
+(D58) CM˜(φ) = SB(PD, φ) ∧ ∀x,y((φ(x) ∧ φ(y) ∧ ¬P(x, y) ∧ ¬P(y, x)) → ¬φ(x + y))
+df
+(φ is Anti-Cumulative)
+(D59) HOM(φ) = SB(PD, φ) ∧ ∀x,y((φ(x) ∧ P (y, x)) → φ(y)) (φ is Homeomerous)
+df T
+(D60) HOM˜(φ) = SB(PD, φ) ∧ ∀x(φ(x) → ∃y(P (y, x) ∧ ¬φ(y)) (φ is Anti-Homeom.)
+df T
+(D61) AT(φ) = SB(PD, φ) ∧ ∀x(φ(x) → At(x)) (φ is Atomic)
+df
+(D62) AT˜(φ) = SB(PD, φ) ∧ ∀x(φ(x) → ¬At(x)) (φ is Anti-Atomic)
+df
+1 In order to generalize the spatial quale function in the case of non-physical entities we need a function
+that specify (for each temporal interval) the physical endurant on which a non-physical endurant
+depends.
+21
+
+===== [原文第 22 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Participation
+(D63) PC (x, y) = ∃t(PRE(y, t)) ∧ ∀t(PRE(y, t) → PC(x, y, t)) (Constant Participation)
+C df
+(D64) PC (x, y, t) = PD(y) ∧ ∀z((P(z, y) ∧ PRE(z, t)) → PC(x, z, t))
+T df
+(Temporary Total Particip.)
+(D65) PC (x, y) = ∃t(ql (t, y) ∧ PC (x, y, t)) (Total Participation)
+T df T T
+(D66) mpc(x, y) = x = σz(PC (z, y)) (Maximal Participant)
+df t T
+(D67) mppc(x, y) = x = σz(PC (z, y) ∧ PED(z)) (Maximal Physical Participant)
+df t T
+(D68) lf(x, y) = x = σz(PC (y, z)) (Life)
+df T
+Dependence
+(see Figure 5 for a summary of dependence relations between the basic categories)
+(D69) SD(x, y) = (∃t(PRE(x, t)) ∧ ∀t(PRE(x, t) → PRE(y, t))) (Specific Constant Dep.)
+df
+(D70) SD(φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ SD(x, y))) (Specific Const. Dep.)
+df
+(D71) GD(φ, ψ) = DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t(PRE(x, t)) ∧
+df
+∀x,t((φ(x) ∧ At(t) ∧ PRE(x, t)) → ∃y(ψ(y) ∧ PRE(y, t)))) (Generic Const. Dep.)
+(D72) D(φ, ψ) = SD(φ, ψ) ∨ GD(φ, ψ)) (Constant Dependence)
+df
+(D73) OD(φ, ψ) = D(φ, ψ) ∧ ¬D(ψ, φ) (One-sided Constant Dependence)
+df
+(D74) OSD(φ, ψ) = SD(φ, ψ) ∧ ¬D(ψ, φ) (One-sided Specific Constant Dependence)
+df
+(D75) OGD(φ, ψ) = GD(φ, ψ) ∧ ¬D(ψ, φ) (One-sided Generic Constant Dependence)
+df
+(D76) MSD(φ, ψ) = SD(φ, ψ) ∧ SD(ψ, φ) (Mutual Specific Constant Dependence)
+df
+(D77) MGD(φ, ψ) = GD(φ, ψ) ∧ GD(ψ, φ) (Mutual Generic Constant Dependence)
+df
+Note – Regions are not present in time and then the definition of dependence does not make
+sense for these entities.
+22
+
+===== [原文第 23 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Figure 5. Constitution/(Spatial)Dependence relations between basic categories.
+23
+
+===== [原文第 24 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Spatial Dependence
+(see Figure 5 for a summary of spatial dependence relations between the basic categories)
+(D78) SD (x, y) = (∃t,s(PRE(x, s, t)) ∧ ∀s,t(PRE(x, s, t) → PRE(y, s, t)))
+S df
+(Specific Spatial Dependence)
+(D79) PSD (x, y) = (∃t,s(PRE(x, s, t)) ∧ ∀s,t(PRE(x, s, t)→ ∃s'(PP(s', s) ∧ PRE(y, s',
+S df
+t)))) (Partial Specific Spatial Dependence)
+(D80) P-1SD (x, y) = (∃t,s(PRE(x,s,t)) ∧ ∀s,t(PRE(x, s, t)→∃s'(PP(s, s') ∧ PRE(y, s',
+S df
+t))))
+(Inverse Partial Specific Spatial Dependence)
+(D81) SD (φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ SD (x, y)))
+S df S
+(D82) PSD (φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ PSD (x, y)))
+S df S
+(D83) P-1SD (φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ P-1SD (x, y)))
+S df S
+(D84) GD (φ, ψ) = DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t,s(PRE(x, s, t)) ∧
+S df
+∀x,s,t((φ(x) ∧ At(t) ∧ PRE(x, s, t)) → ∃y(ψ(y) ∧ PRE(y, s, t))))
+(Generic Spatial Dependence)
+(D85) PGD (φ, ψ)= DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t,s(PRE(x, s, t)) ∧
+S df
+∀x,s,t((φ(x) ∧ At(t) ∧ PRE(x, s, t)) → ∃y,s'(ψ(y) ∧ PP(s', s) ∧ PRE(y, s', t))))
+(Partial Generic Spatial Dependence)
+(D86) P-1GD (φ, ψ) = DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t,s(PRE(x, s, t)) ∧
+S df
+∀x,s,t((φ(x) ∧ At(t) ∧ PRE(x, s, t)) → ∃y,s'(ψ(y) ∧ PP(s, s') ∧ PRE(y, s', t))))
+(Inverse Partial Generic Spatial Dependence)
+(D87) DGD (φ, ψ) = GD (φ, ψ) ∧ ¬∃ϕ(GD (φ, ϕ) ∧ GD (ϕ, ψ))
+S df S S S
+(Direct Generic Spatial Dependence)
+(D88) SDt (x, y, t) = SD (x, y) ∧ PRE(x, t) (Temporary Specific Spatial Dependence)
+S df S
+(D89) GDt (x, y, t) = ∃φ,ψ(φ(x) ∧ ψ(y) ∧ GD (φ, ψ) ∧ x ≈ y) (Temp. Gen. Sp. Dep.)
+S df S S,t
+(D90) DGDt (x, y, t) = ∃φ,ψ(φ(x) ∧ ψ(y) ∧ DGD (φ, ψ) ∧ x ≈ y)
+S df S S,t
+(Temp. Direct Sp. Dep.)
+(D91) OSD (φ, ψ) = SD (φ, ψ) ∧ ¬D(ψ, φ) (One-sided Specific Spatial Dependence)
+S df S
+(D92) OGD (φ, ψ) = GD (φ, ψ) ∧ ¬D(ψ, φ) (One-sided Generic Spatial Dependence)
+S df S
+(D93) MSD (φ, ψ) = SD (φ, ψ) ∧ SD (ψ, φ) (Mutual Specific Spatial Dependence)
+S df S S
+(D94) MGD (φ, ψ) = GD (φ, ψ) ∧ GD (ψ, φ) (Mutual Generic Spatial Dependence)
+S df S S
+Note – Supposing that DGD (φ, ψ) (cid:0) (cid:0)(cid:0)s (cid:0)(cid:0) (cid:0) (cid:0) (cid:0) (cid:0)(cid:0) that there could not be another ϕ
+S
+such that DGD (ϕ, ψ). That is we do not exclude at the moment the possibility that there are
+S
+might be two different properties which are generically directly spatially dependent on a
+given property. If we allow this, we have no proper stratification with respect to spatial
+dependence, in the sense that there is no total order between the strata. In order to guarantee
+the latter, we would need axioms like the following (an analogue argument is valid for
+constitution):
+(DGD (φ, ψ) ∧ DGD (ϕ, ψ)) → ϕ = φ
+S S
+(DGD (φ, ψ) ∧ DGD (φ, ϕ)) → ϕ = ψ
+S S
+Constitution
+(see Figure 5 for a summary of constitution relations between the basic categories))
+(D95) DK(x, y, t) = K(x, y, t) ∧ ¬∃z(K(x, z, t) ∧ K(z, y, t)) (Direct Constitution)
+df
+(D96) SK(x, y) = (∃t(PRE(x, t)) ∧ ∀t(PRE(x, t) → K(y, x, t)))
+df
+(x is Constantly Specifically Constituted by y)
+(D97) SK(φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ SK(x, y)))
+df
+(φ is Constantly Specifically Constituted by ψ)
+24
+
+===== [原文第 25 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+(D98) GK(φ, ψ) = DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t(PRE(x, t)) ∧
+df
+∀x,t((φ(x) ∧ At(t) ∧ PRE(x, t)) → ∃y(ψ(y) ∧ K(y, x, t))))
+(φ is Constantly Generically Constituted by ψ)
+(D99) K(φ, ψ) = SK(φ, ψ) ∨ GK(φ, ψ)) (φ is Constituted by ψ)
+df
+(D100) OSK(φ, ψ) = SK(φ, ψ) ∧ ¬K(ψ, φ) (φ is One-sided Cons. Specif. Const. by ψ)
+df
+(D101) OGK(φ, ψ) = GK(φ, ψ) ∧ ¬K(ψ, φ) (φ is One-sided Cons. Generic. Const. by ψ)
+df
+(D102) MSK(φ, ψ) = SK(φ, ψ) ∧ SK(ψ, φ) (Mutual Specific Constitution)
+df
+(D103) MGK(φ, ψ) = GK(φ, ψ) ∧ GK(ψ, φ) (Mutual Generic Constitution)
+df
+3.3 Characterization of functions and relations
+Parthood
+We shall adopt for the atemporal parthood the axioms of atomic General Extensional
+Mereology (GEM), and the classical definitions of overlap, proper part, atom, etc.
+Argument Restrictions
+(A1) P(x, y) → (AB(x) ∨ PD(x)) ∧ (AB(y) ∨ PD(y))
+(A2) P(x, y) → (PD(x) ↔ PD(y))
+(A3) P(x, y) → (AB(x) ↔ AB(y))
+(A4) (P(x, y) ∧ SB(R, φ) ∧ Χ(φ)) → (φ(x) ↔ φ(y))
+Ground Axioms
+(A5) (AB(x) ∨ PD(x)) → P(x, x)
+(A6) (P(x, y) ∧ P(y, x)) → x = y
+(A7) (P(x, y) ∧ P(y, z)) → P(x, z)
+(A8) ((AB(x) ∨ PD(x)) ∧ ¬P(x, y)) → ∃z(P(z, x) ∧ ¬O(z, y))
+(A9) (∃xφ(x) ∧ (∀x(φ(x) → AB(x)) ∨ ∀x(φ(x) → PD(x)))) → ∃y(y = σxφ(x))
+Temporary Parthood
+We drop antisymmetry and we slightly modify the axioms for P by introducing the infinite
+sum defined in (D27).
+Argument restrictions
+(A10) P(x, y, t) → (ED(x) ∧ ED(y) ∧ T(t))
+(A11) P(x, y, t) → (PED(x) ↔ PED(y))
+(A12) P(x, y, t) → (NPED(x) ↔ NPED(y))
+Ground Axioms
+(A13) (P(x, y, t) ∧ P(y, z, t)) → P(x, z, t)
+(A14) (ED(x) ∧ ED(y) ∧ PRE(x, t) ∧ PRE(y, t) ∧ ¬P(x, y, t)) → ∃z(P(z, x, t) ∧ ¬O(z, y, t))
+(A15) (∃xφ(x) ∧ ∀x(φ(x) → ED(x))) → ∃y(y = σxφ(x))
+t
+Links With Other Primitives
+(A16) (ED(x) ∧ PRE(x, t)) → P(x, x, t)
+(A17) P(x, y, t) → (PRE(x, t) ∧ PRE(y, t))
+(A18) P(x, y, t) → ∀t'(P(t', t) → P(x, y, t'))
+(A19) (PED(x) ∧ P(x, y, t)) → x ⊆ y
+S,t
+Debatable axiom:
+(AP=) (CP(x, y) ∧ CP(y, x)) → x = y
+Note – With the introduction of (A15) we are accepting the existence of intermittent objects.
+Consider for example the sum of two objects that are temporally extended in disjoint
+intervals. In this case we have a theorem like PRE(c + c , t) ↔ PRE(c , t) ∨ PRE(c , t).
+1 2 1 2
+Alternatively, we could define a different sum of temporally co-extensional endurants. (cf.
+25
+
+===== [原文第 26 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+[Simons 1987] and [Thomson 1998]).
+Note – The unicity of the product is guaranteed only introducing (AP=).
+Note – We can alternatively consider P(x, y, t) defined only on temporal atoms, by
+substituting (A18) wiht P(x, y, t) → At(t).
+Note – It may be interesting to study the cases where the law of substitution restricted to
+coincident entities is valid. In other words, we may want to study the circumstances where
+taken a temporary n+1-ary relation between particulars, Rel(x , …, x , t), then (Rel(x , …, x ,
+1 n 1 n
+t) ∧ x ≡ y ∧ … ∧ x ≡ y ) → Rel(y , …, y , t) holds.
+1 t 1 n t n 1 n
+Note – Clearly, extensionality does not hold in this case. That is, having the same parts does
+not imply being the same. Nevertheless, we have still to decide whether or not having the
+same proper parts means being coincident: P(x, y, t) ↔ ∀z(PP(z, x, t) → P(z, y, t)).
+Constitution
+Argument restrictions
+(A20) K(x, y, t) → ((ED(x) ∨ PD(x)) ∧ (ED(y) ∨ PD(y)) ∧ T(t))
+(A21) K(x, y, t) → (PED(x) ↔ PED(y))
+(A22) K(x, y, t) → (NPED(x) ↔ NPED(y))
+(A23) K(x, y, t) → (PD(x) ↔ PD(y))
+Ground Axioms
+(A24) K(x, y, t) → ¬K(y, x, t)
+(A25) (K(x, y, t) ∧ K(y, z, t)) → K(x, z, t)
+Links with other Primitives
+(A26) K(x, y, t) → (PRE(x, t) ∧ PRE(y, t))
+(A27) K(x, y, t) ↔ ∀t'(P(t', t) → K(x, y, t'))
+(A28) (K(x, y, t) ∧ PED(x)) → x ≈ y
+S,t
+(A29) (K(x, y, t) ∧ P(y', y, t)) → ∃x'(P(x', x, t) ∧ K(x', y', t))
+Links between Categories
+(A30) GK(NAPO, M)
+(A31) GK(APO, NAPO)
+(A32) GK(SC, SAG)
+General Properties
+(T1) ¬K(x, x, t)
+(T2) SK(φ, ψ) → SD(φ, ψ)
+(T3) GK(φ, ψ) → GD(φ, ψ)
+(T4) (SK(φ, ψ) ∧ SK(ψ, ϕ) ∧ DJ(φ, ϕ)) → SK(φ, ϕ)
+(T5) (GK(φ, ψ) ∧ GK(ψ, ϕ) ∧ DJ(φ, ϕ)) → GK(φ, ϕ)
+Debatable Axioms
+SK(x, y) → ¬D(y, x)
+SK(φ, ψ) → ¬D(ψ, φ)
+GK(φ, ψ) → ¬D(ψ, φ)
+K(x, y, t) → (AtP(z, x, t)) ↔ AtP(z, y, t))
+Note – This last axiom is strong but it is also very informative on the distinction between
+spatial dependence and constitution.
+Participation
+Argument restrictions
+(A33) PC(x, y, t) → (ED(x) ∧ PD(y) ∧ T(t))
+Existential Axioms
+(A34) (PD(x) ∧ PRE(x, t)) → ∃y(PC(y, x, t))
+26
+
+===== [原文第 27 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+(A35) ED(x) → ∃y,t(PC(x, y, t))
+Links with other Primitives
+(A36) PC(x, y, t) → (PRE(x, t) ∧ PRE(y, t))
+(A37) PC(x, y, t) ↔ ∀t'(P(t', t) → PC(x, y, t'))
+Ground Properties
+(T6) ¬PC(x, x, t)
+(T7) PC(x, y, t) → ¬PC(y, x, t)
+Note – We consider also non-physical endurants as participants.
+Quality
+Argument restrictions:
+(A38) qt(x, y) → (Q(x) ∧ (Q(y) ∨ ED(y) ∨ PD(y)))
+(A39) qt(x, y) → (TQ(x) ↔ (TQ(y) ∨ PD(y)))
+(A40) qt(x, y) → (PQ(x) ↔ (PQ(y) ∨ PED(y)))
+(A41) qt(x, y) → (AQ(x) ↔ (AQ(y) ∨ NPED(y)))
+Ground Axioms:
+(A42) (qt(x, y) ∧ qt(y, z)) → qt(x, z)
+(A43) (dqt(x, y) ∧ dqt(x, y')) → y = y'
+(A44) (qt(φ, x, y) ∧ qt(φ, x', y)) → x = x'
+(A45) (qt(φ, x, y) ∧ qt(ψ, y, z)) → DJ(φ, ψ)
+Existential Axioms:
+(A46) TQ(x) → ∃!y(qt(x, y) ∧ PD(y))
+(A47) PQ(x) → ∃!y(qt(x, y) ∧ PED(y))
+(A48) AQ(x) → ∃!y(qt(x, y) ∧ NPED(y))
+(A49) PD(x) → ∃y(qt(TL, y, x))
+(A50) PED(x) → ∃y(qt(SL, y, x))
+(A51) NPED(x) → ∃φ,y(SBL(AQ, φ) ∧ qt(φ, y, x))
+(T8) ¬qt(x, x)
+Note – Maybe it is interesting to make explicit, for each kind of entities, which are the types
+of quality they necessarily possess.
+Quale
+Immediate Quale
+Argument restrictions:
+(A52) ql(x, y) → (TR(x) ∧ TQ(y))
+(A53) (ql(x, y) ∧ TL(y)) → T(x)
+Basic Axioms:
+(A54) (ql(x, y) ∧ ql(x', y)) → x = x'
+Existential Axioms:
+(A55) TQ(x) → ∃y(ql(y, x))
+(A56) (L (φ) ∧ φ(x) ∧ φ(y) ∧ ql(r, x) ∧ ql(r', y)) → ∃ψ(L (ψ) ∧ ψ(r) ∧ ψ(r'))
+Χ Χ
+(A57) (L (φ) ∧ φ(x) ∧ ¬φ(y) ∧ ql(r, x) ∧ ql(r', y)) → ¬∃ψ(L (ψ) ∧ ψ(r) ∧ ψ(r'))
+Χ Χ
+Temporary Quale
+Argument restrictions:
+(A58) ql(x, y, t) → ((PR(x) ∨ AR(x)) ∧ (PQ(y) ∨ AQ(y)) ∧ T(t))
+(A59) ql(x, y, t) → (PR(x) ↔ PQ(y))
+(A60) ql(x, y, t) → (AR(x) ↔ AQ(y))
+27
+
+===== [原文第 28 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+(A61) (ql(x, y, t) ∧ SL(y)) → S(x)
+Existential Axioms:
+(A62) ((PQ(x) ∨ AQ(x)) ∧ PRE(x, t)) → ∃y(ql(y, x, t))
+(A63) (L (φ) ∧ φ(x) ∧ φ(y) ∧ ql(r, x, t) ∧ ql(r', y, t)) → ∃ψ(L (ψ) ∧ ψ(r) ∧ ψ(r'))
+Χ Χ
+(A64) (L (φ) ∧ φ(x) ∧ ¬φ(y) ∧ ql(r, x, t) ∧ ql(r', y, t)) → ¬∃ψ(L (ψ) ∧ ψ(r) ∧ ψ(r'))
+Χ Χ
+Link with Parthood and extension:
+(A65) ql(x, y, t) → PRE(y, t)
+(A66) ql(x, y, t) ↔ ∀t'(P(t', t) → ql(x, y, t'))
+Dependence and Spatial Dependence
+Links between categories
+(A67) MSD(TQ, PD)
+(A68) MSD (PQ, PED)
+S
+(A69) MSD(AQ, NPED)
+(A70) OGD(F, NAPO)
+(A71) OSD(MOB, APO)
+(A72) OGD(SAG, APO)
+(A73) OGD(NASO, SC)
+(A74) OD(NPED, PED)
+General properties
+(T9) (SD(φ, ψ) ∧ SD(ψ, ϕ) ∧ DJ(φ, ϕ)) → SD(φ, ϕ)
+(T10) (GD(φ, ψ) ∧ GD(ψ, ϕ) ∧ DJ(φ, ϕ)) → GD(φ, ϕ)
+(T11) (SD(φ, ψ) ∧ GD(ψ, ϕ) ∧ DJ(φ, ϕ)) → GD(φ, ϕ)
+(T12) (GD(φ, ψ) ∧ SD(ψ, ϕ) ∧ DJ(φ, ϕ)) → GD(φ, ϕ)
+(T13) SD (φ, ψ) → SD(φ, ψ)
+S
+(T14) GD (φ, ψ) → GD(φ, ψ)
+S
+Being Present
+(T15) (ED(x) ∨ PD(x) ∨ Q(x)) → ∃t(PRE(x, t))
+(T16) ((PED(x) ∨ PQ(x)) ∧ PRE(x, t)) → ∃s(PRE(s, x, t))
+(T17) (PRE(x, t) ∧ P(t', t)) → PRE(x, t')
+(T18) PRE(s, x, t) → PRE(x, t)
+3.4 Characterization of Categories
+In order to resume all the properties of categories, we shall report in this section also some
+axioms or theorems introduced in the previous sections. We shall mark these
+axioms/theorems with an asterisk.
+Region
+(A4)* (P(x, y) ∧ SB(R, φ) ∧ Χ(φ)) → (φ(x) ↔ φ(y))
+(A59)* ql(x, y, t) → (PR(x) ↔ PQ(y))
+(A60)* ql(x, y, t) → (AR(x) ↔ AQ(y))
+(A62)* ((PQ(x) ∨ AQ(x)) ∧ PRE(x, t)) → ∃y(ql(y, x, t))
+Debatable Axioms
+(??) ◊∃x(R(x) → ¬∃y,t(ql(x, y, t))) or
+(??) ∀x,t(R(x) → (∃y(ql(x, y, t))
+Quality
+(A38)* qt(x, y) → (Q(x) ∧ (Q(y) ∨ ED(y) ∨ PD(y)))
+28
+
+===== [原文第 29 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+(A39)* qt(x, y) → (TQ(x) ↔ (TQ(y) ∨ PD(y)))
+(A40)* qt(x, y) → (PQ(x) ↔ (PQ(y) ∨ PED(y)))
+(A41)* qt(x, y) → (AQ(x) ↔ (AQ(y) ∨ NPED(y)))
+(A46)* TQ(x) → ∃!y(qt(x, y) ∧ PD(y))
+(A47)* PQ(x) → ∃!y(qt(x, y) ∧ PED(y))
+(A48)* AQ(x) → ∃!y(qt(x, y) ∧ NPED(y))
+(A67)* MSD(TQ, PD)
+(A68)* MSD (PQ, PED)
+S
+(A69)* MSD(AQ, NPED)
+(T15)* (ED(x) ∨ PD(x) ∨ Q(x)) → ∃t(PRE(x, t))
+Perdurant
+(A2)* P(x, y) → (PD(x) ↔ PD(y))
+(A39)* qt(x, y) → (TQ(x) ↔ (TQ(y) ∨ PD(y)))
+(A46)* TQ(x) → ∃!y(qt(x, y) ∧ PD(y))
+(A49)* PD(x) → ∃y(qt(TL, y, x))
+(A34)* (PD(x) ∧ PRE(x, t)) → ∃y(PC(y, x, t))
+(T15)* (ED(x) ∨ PD(x) ∨ Q(x)) → ∃t(PRE(x, t))
+Conditions on Perdurant's Leaves
+(A75) PSBL(ACH, φ) → (NEP (φ) ∧ CM˜(φ) ∧ AT(φ))
+S
+(A76) PSBL(ACC, φ) → (NEP (φ) ∧ CM˜(φ) ∧ AT˜(φ))
+S
+(A77) PSBL(ST, φ) → (NEP (φ) ∧ CM(φ) ∧ HOM(φ))
+S
+(A78) PSBL(PRO, φ) → (NEP (φ) ∧ CM(φ) ∧ HOM˜(φ))
+S
+Existential Axioms
+(A79) ∃φ(PSBL(ACH, φ))
+(A80) ∃φ(PSBL(ACC, φ))
+(A81) ∃φ(PSBL(ST, φ))
+(A82) ∃φ(PSBL(PRO, φ))
+Debatable Axioms
+(??) (PD(x) ∧ PD(y) ∧ x ⊆ y) → ∃z(z ≈ x ∧ z ⊆ y)
+T T ST
+Endurant
+(A35)* ED(x) → ∃y,t(PC(x, y, t))
+(T15)* (ED(x) ∨ PD(x) ∨ Q(x)) → ∃t(PRE(x, t))
+Physical endurant
+(A11)* P(x, y, t) → (PED(x) ↔ PED(y))
+(A21)* K(x, y, t) → (PED(x) ↔ PED(y))
+(A40)* qt(x, y) → (PQ(x) ↔ (PQ(y) ∨ PED(y)))
+(A47)* PQ(x) → ∃!y(qt(x, y) ∧ PED(y))
+(A50)* PED(x) → ∃y(qt(SL, y, x))
+(A74)* OD(NPED, PED)
+Debatable Axioms
+(??) (PED(x) ∧ PED(y) ∧ (x ≈ y)) → x = y
+ST
+Amount of Matter
+(A30)* GK(NAPO, M)
+Physical Object
+(A31)* GK(APO, NAPO)
+29
+
+===== [原文第 30 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+(A30)* GK(NAPO, M)
+(A70)* OGD(F, NAPO)
+(A71)* OSD(MOB, APO)
+(A72)* OGD(SAG, APO)
+Feature
+(A70)* OGD(F, NAPO)
+Non-physical Endurant
+(A12)* P(x, y, t) → (NPED(x) ↔ NPED(y))
+(A22)* K(x, y, t) → (NPED(x) ↔ NPED(y))
+(A41)* qt(x, y) → (AQ(x) ↔ (AQ(y) ∨ NPED(y)))
+(A48)* AQ(x) → ∃!y(qt(x, y) ∧ NPED(y))
+(A51)* NPED(x) → ∃φ,y(SBL(AQ, φ) ∧ qt(φ, y, x))
+(A74)* OD(NPED, PED)
+Mental Object
+(A71)* OSD(MOB, APO)
+Social Object
+(A73)* OGD(NASO, SC)
+(A32)* GK(SC, SAG)
+(A71)* OSD(MOB, APO)
+(A72)* OGD(SAG, APO)
+4 Conclusions and future work
+The purpose of this preliminary report is mainly to establish a basis for further discussions
+within the WonderWeb project, and to get feedbacks both from potential users of the
+Foundational Ontologies Library as well as from research groups and institutions active in the
+area of upper level ontologies1. Besides incorporating such feedbacks, our future work will
+include:
+• Clearly marking and isolating the “branching points” corresponding to specific
+ontological choices.
+• Encoding the axiomatization in KIF or CL, and using existing proof-checkers for testing
+its consistency.
+• Establishing a link with WordNet’s categories.
+• Encoding part of this axiomatization in OWL.
+• Using DOLCE (among other things) as the basis for the elaboration of a domain ontology
+on information and information processing.
+We would like to thank the following people who, in various forms, gave us useful feedbacks
+on this report: Bill Anderson, Brandon Bennett, Bob Colomb, Pawel Garbacz, Heinrich
+Herre, Barbara Heller, Leonardo Lesmo, Philippe Martin, Barry Smith, Laure Vieu.
+1 Among those who have already expressed preliminary interest to DOLCE we may mention: the
+University of Amsterdam, the GOL project at the University of Leipzig, the Princeton WordNet’s
+group, the University of Leeds, the FAO project on Agricultural Ontology Service, OntologyWorks
+Inc., the OntoText Lab,
+30
+
+===== [原文第 31 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+5 Glossary of Basic Categories
+AB Abstract Abstract AB
+ACC Accomplishment Abstract Quality AQ
+ACH Achievement Abstract Region AR
+PARTICULA Entity Accomplishment ACC
+R
+Achievement ACH
+APO Agentive Physical Object
+Agentive Physical Object APO
+AQ Abstract Quality
+Agentive Social Object ASO
+AR Abstract Region
+Amount of Matter M
+AS Arbitrary Sum
+Arbitrary Sum AS
+ASO Agentive Social Object
+Endurant ED
+ED Endurant
+Entity PARTICUL
+EV Event AR
+F Feature Event EV
+M Amount of Matter Feature F
+MOB Mental Object Mental Object MOB
+NAPO Non-agentive Physical Non-agentive Physical NAPO
+Object Object
+NASO Non-agentive Social Non-agentive Social NASO
+Object Object
+NPED Non-physical Endurant Non-physical Endurant NPED
+NPOB Non-physical Object Non-physical Object NPOB
+PD Perdurant, Occurrence PD
+Occurrence Perdurant PD
+PED Physical Endurant Physical Endurant PED
+POB Physical Object Physical Object POB
+PQ Physical Quality Physical Quality PQ
+PR Physical Region
+Physical Region PR
+PRO Process Process PRO
+Q Quality Quality Q
+R Region Region R
+S Space region Social Agent SAG
+SAG Social Agent Social Object SOB
+ED Endurant Society SC
+SC Society Space region S
+SL Spatial Location Spatial Location SL
+SOB Social Object State ST
+ST State Stative STV
+STV Stative Endurant ED
+T Time interval Temporal Location TL
+TL Temporal Location
+Temporal Quality TQ
+TQ Temporal Quality Temporal Region TR
+TR Temporal Region Time interval T
+31
+
+===== [原文第 32 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+6 Glossary of Definitions
+Symbol Description and Definition def. n. p.
+At(x) Atom (D16) 20
+At(x) = ¬∃y(PP(y, x))
+df
+At(x, t) Temporary Atom (D22)
+20
+At(x, t) = ¬∃y(PP(y, x, t))
+df
+Atomicity
+AT(φ) (D61) 21
+AT(φ) = SB(PD, φ) ∧ ∀x(φ(x) → At(x))
+df
+Anti-Atomicity (D62) 21
+AT˜(φ)
+AT˜(φ) = SB(PD, φ) ∧ ∀x(φ(x) → ¬At(x))
+df
+Atomic Part
+AtP(x, y) (D17) 20
+AtP(x, y) = P(x, y) ∧ At(x)
+df
+Temporary Atomic Part
+AtP(x, y, t) (D23) 20
+AtP(x, y, t) = P(x, y, t) ∧ At(x, t)
+df
+Cumulativity
+CM(φ) (D57) 21
+CM(φ) = SB(PD, φ) ∧ ∀x,y((φ(x) ∧ φ(y)) → φ(x + y))
+df
+Anti-Cumulativity
+CM˜(φ) CM˜(φ) = SB(PD, φ) ∧ (D58) 21
+df
+∀x,y((φ(x) ∧ φ(y) ∧ ¬P(x, y) ∧ ¬P(y, x)) → ¬φ(x + y))
+Constant Part
+CP(x, y) (D25) 20
+CP(x, y) = ∃t(PRE(y, t)) ∧ ∀t(PRE(y, t) → P(x, y, t))
+df
+Constant Dependence
+D(φ, ψ) (D72) 22
+D(φ, ψ) = SD(φ, ψ) ∨ GD(φ, ψ))
+df
+Temporary Direct Spatial Dependence
+DGDt (x, y, t) (D90) 24
+S
+DGD
+S
+(x, y, t) =
+df
+∃φ,ψ(φ(x) ∧ ψ(y) ∧ DGD
+S
+(φ, ψ) ∧ x ≈S,t y)
+Direct Generic Spatial Dependence
+DGD (φ, ψ) (D87) 24
+S
+DGD (φ, ψ) = GD (φ, ψ) ∧ ¬∃ϕ(GD (φ, ϕ) ∧ GD (ϕ, ψ))
+S df S S S
+φ and ψ are Disjoint classes
+DJ(φ, ψ) (D3) 19
+DJ(φ, ψ) = ¬∃x(φ(x) ∧ ψ(x))
+df
+Direct Constitution
+DK(x, y, t) (D95) 24
+DK(x, y, t) = K(x, y, t) ∧ ¬∃z(K(x, z, t) ∧ K(z, y, t))
+df
+Direct Quality
+dqt(x, y) (D28) 20
+dqt(x, y) = qt(x, y) ∧ ¬∃z(qt(x, z) ∧ qt(z, y))
+df
+φ and ψ are Equal
+EQ(φ, ψ) (D5) 19
+EQ(φ, ψ) = SB(φ, ψ) ∧ SB(ψ, φ)
+df
+Generic Constant Dependence
+GD(φ, ψ) GD(φ, ψ) = DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t(PRE(x, t)) ∧ (D71) 22
+df
+∀x,t((φ(x) ∧ At(t) ∧ PRE(x, t)) → ∃y(ψ(y) ∧ PRE(y, t)))
+Temporary Generic Spatial Dependence
+GDt (x, y, t) (D89) 24
+S
+GD
+S
+(x, y, t) =
+df
+∃φ,ψ(φ(x) ∧ ψ(y) ∧ GD
+S
+(φ, ψ) ∧ x ≈S,t y)
+Generic Spatial Dependence
+GD S (φ, ψ) GD S (φ, ψ) = df DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t,s(PRE(x, s, t)) ∧ (D84) 24
+∀x,s,t((φ(x) ∧ At(t) ∧ PRE(x, s, t)) → ∃y(ψ(y) ∧ PRE(y, s, t))))
+φ is Constantly Generic Constituted by ψ (D98) 25
+32
+
+===== [原文第 33 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+GK(φ, ψ) φ is Constantly Generic Constituted by ψ (D98) 25
+GK(φ, ψ) GHoKm(φe,o ψm)e r=ic iDtyJ (φ, ψ) ∧ (∀x(φ(x) → ∃t(PRE(x, t)) ∧
+HOM(φ) df (D59) 21
+H O M ( φ ) =∀x S,t(B(φ(P(xD), ∧ φ )A ∧t( t) ∧∀ xP,yR((Eφ((xx,) t∧)) P→( ∃y,y (xψ))( y→) ∧φ (Ky())y , x, t)))
+df T
+Symbol Description and Definition def. n. p.
+HOM˜(φ) Anti-Homeomericity (D60) 21
+HOM˜(φ) = SB(PD, φ) ∧ ∀x(φ(x) → ∃y(P (y, x) ∧ ¬φ(y))
+df T
+φ is Constantly Constituted by ψ
+K(φ, ψ) (D99) 25
+K(φ, ψ) = SK(φ, ψ) ∨ GK(φ, ψ))
+df
+Leaf
+L(φ) (D7) 20
+L(φ) = ∀ψ(SB(φ, ψ) → EQ(φ, ψ))
+df
+Leaf in Π
+L (φ) Χ (D10) 20
+Χ
+L (φ) = Χ(φ) ∧ ∀ψ((SB(φ, ψ) ∧ Χ(ψ)) → EQ(φ, ψ))
+Χ df
+lf(x, y) Life
+(D68) 22
+lf(x, y) = x = σz(PC (y, z))
+df T
+Mutual Generic Constant Dependence
+MGD(φ, ψ) (D77) 22
+MGD(φ, ψ) = GD(φ, ψ) ∧ GD(ψ, φ)
+df
+Mutual Generic Spatial Dependence
+MGD (φ, ψ) (D94) 24
+S
+MGD (φ, ψ) = GD (φ, ψ) ∧ GD (ψ, φ)
+S df S S
+Mutual Generic Constitution (D103
+MGK(φ, ψ) 25
+MGK(φ, ψ) = GK(φ, ψ) ∧ GK(ψ, φ) )
+df
+Mutual Specific Constant Dependence
+MSD(φ, ψ) (D76) 22
+MSD(φ, ψ) = SD(φ, ψ) ∧ SD(ψ, φ)
+df
+Mutual Specific Spatial Dependence
+MSD (φ, ψ) (D93) 24
+S
+MSD (φ, ψ) = SD (φ, ψ) ∧ SD (ψ, φ)
+S df S S
+Mutual Specific Constitution (D102
+MSK(φ, ψ) 25
+MSK(φ, ψ) = SK(φ, ψ) ∧ SK(ψ, φ) )
+df
+Maximal Participant
+mpc(x, y) (D66) 22
+mpc(x, y) = x = σz(PC (z, y))
+df t T
+Maximal Physical Participant
+mppc(x, y) (D67) 22
+mppc(x, y) = x = σz(PC (z, y) ∧ PED(z))
+df t T
+φ is Non-Empty
+NEP(φ) (D2) 19
+NEP(φ) = ∃x(φ(x))
+df
+φ is Strongly Non-Empty
+NEP (φ) (D56) 21
+S
+NEP (φ) = SB(PD,φ) ∧ ∃x,y(φ(x) ∧ φ(y) ∧ ¬P(x, y) ∧ ¬P(y, x))
+S df
+Overlap
+O(x, y) (D15) 20
+O(x, y) = ∃z(P(z, x) ∧ P(z, y))
+df
+Temporary Overlap
+O(x, y, t) (D21) 20
+O(x, y, t) = ∃z(P(z, x, t) ∧ P(z, y, t))
+df
+One-sided Constant Dependence
+OD(φ, ψ) (D73) 22
+OD(φ, ψ) = D(φ, ψ) ∧ ¬D(ψ, φ)
+df
+One-sided Generic Constant Dependence
+OGD(φ, ψ) (D75) 22
+OGD(φ, ψ) = GD(φ, ψ) ∧ ¬D(ψ, φ)
+df
+One-sided Generic Spatial Dependence
+OGD (φ, ψ) (D92) 24
+S
+OGD (φ, ψ) = GD (φ, ψ) ∧ ¬D(ψ, φ)
+S df S
+33
+
+===== [原文第 34 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+φ is One-sided Constantly Generic Constituted by ψ (D101
+OGK(φ, ψ) 25
+OGK(φ, ψ) = GK(φ, ψ) ∧ ¬K(ψ, φ) )
+df
+One-sided Specific Constant Dependence
+OSD(φ, ψ) (D74) 22
+OSD(φ, ψ) = SD(φ, ψ) ∧ ¬D(ψ, φ)
+df
+One-sided Specific Spatial Dependence
+OSD (φ, ψ) (D91) 24
+S
+OSD (φ, ψ) = SD (φ, ψ) ∧ ¬D(ψ, φ)
+S df S
+Symbol Description and Definition def. n. p.
+φ is One-sided Constantly Specific Constituted by ψ (D100
+OSK(φ, ψ) 25
+)
+OSK(φ, ψ) = SK(φ, ψ) ∧ ¬K(ψ, φ)
+df
+P (x, y) Spatial Part (D55) 21
+S
+P (x, y) = PD(x) ∧ P(x, y) ∧ x ≈ y
+S df T
+P (x, y) Temporal Part
+T (D54) 21
+P
+T
+(x, y) =
+df
+PD(x) ∧ P(x, y) ∧ ∀z((P(z, y) ∧ z ⊆T x) → P(z, x))
+PC (x, y) Constant Participation (D63) 22
+C
+PC (x, y) = ∃t(PRE(y, t)) ∧ ∀t(PRE(y, t) → PC(x, y, t))
+C df
+PC (x, y, t) Temporary Total Participation (D64)
+T 22
+PC (x, y, t) = PD(y) ∧ ∀z((P(z, y) ∧ PRE(z, t)) → PC(x, z, t))
+T df
+Total Participation
+PC (x, y) (D65) 22
+T PC T (x, y) = df ∃t(ql T (t, y) ∧ PC T (x, y, t))
+Partial Generic Spatial Dependence
+PGD (φ, ψ) = DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t,s(PRE(x, s, t)) ∧
+PGD (φ, ψ) S df (D85) 24
+S
+∀x,s,t((φ(x) ∧ At(t) ∧ PRE(x, s, t)) →
+∃y,s'(ψ(y) ∧ PP(s', s) ∧ PRE(y, s', t))))
+Proper Part
+PP(x, y) (D14) 20
+PP(x, y) = P(x, y) ∧ ¬(x = y)
+df
+Temporary Proper Part
+PP(x, y, t) (D20) 20
+PP(x, y, t) = P(x, y, t) ∧ ¬P(y, x, t)
+df
+Being Present at t
+PRE(x, t) (D40) 21
+PRE(x, t) = df ∃t'(ql T (t', x) ∧ P(t, t'))
+Being Present in s at t
+PRE(x, s, t) (D41) 21
+PRE(x, t) ∧ ∃s'(ql (s', x, t) ∧ P(s, s'))
+S
+Proper Subsumption
+PSB(φ, ψ) (D6) 19
+PSB(φ, ψ) = SB(φ, ψ) ∧ ¬SB(φ, ψ)
+df
+ψ is a Leaf Properly Subsumed by φ
+PSBL(φ, ψ) (D9) 20
+PSBL(φ, ψ) = PSB(φ, ψ) ∧ L(ψ)
+df
+ψ is a Leaf Properly Subsumed by φ in Π
+PSBL (φ, ψ) Χ (D12) 20
+Χ PSBL (φ, ψ) = PSB(φ, ψ) ∧ L (ψ)
+Χ df Χ
+Partial Specific Spatial Dependence between Particulars
+PSD S (x, y) PSD S (x, y) = df (∃t,s(PRE(x, s, t)) ∧ (D79) 24
+∀s,t(PRE(x, s, t) → ∃s'(PP(s', s) ∧ PRE(y, s', t))))
+Partial Specific Spatial Dependence
+PSD (φ, ψ) (D82) 24
+S
+PSD (φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ PSD (x, y)))
+S df S
+φ , … , φ is a Partition of ψ
+1 n
+PT 20
+PT(ψ, φ 1 , … , φ n ) = df ψ≠φ 1 ∧ DJ(φ i , ψ j ) for 1 ≤ i ≠ j ≤ n ∧
+34
+
+===== [原文第 35 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+∀x(ψ(x) ↔ (φ
+1
+(x) ∨ … ∨ φ
+n
+(x)))
+Inverse Generic Partial Spatial Dependence
+P-1GD (φ, ψ) P-1GD S (φ, ψ) = df DJ(φ, ψ) ∧ (∀x(φ(x) → ∃t,s(PRE(x, s, t)) ∧ (D86) 24
+S
+∀x,s,t((φ(x) ∧ At(t) ∧ PRE(x, s, t)) →
+∃y,s'(ψ(y) ∧ PP(s, s') ∧ PRE(y, s', t))))
+Inverse Partial Specific Spatial Dependence between particulars
+P-1SD S (x, y) P-1SD S (x, y) = df (∃t,s(PRE(x, s, t)) ∧ ∀s,t(PRE(x, s, t) → (D80) 24
+∃s'(PP(s, s') ∧ PRE(y, s', t))))
+Inverse Partial Specific Spatial Dependence
+P-1SD (φ, ψ) (D83) 24
+S P-1SD (φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ P-1SD (x, y)))
+S df S
+Spatial Quale
+ql (s, x, t) (D39) 21
+S
+ql S (s, x, t) = df ql S,PED (s, x, t) ∨ ql S,PQ (s, x, t) ∨ ql S,PD (s, x, t)
+Symbol Description and Definition def. n. p.
+Spatial Quale of Perdurants
+ql (t, x) (D38) 21
+S,PD
+ql S,PD (s, x, t) = df PD(x) ∧ ∃z(mppc(z, x) ∧ ql S,PED (s, z, t))
+Spatial Quale of Physical Endurants
+ql (t, x) (D36) 21
+S,PED
+ql S,PED (s, x, t) = df PED(x) ∧ ∃z(qt(SL, z, x) ∧ ql(s, z, t))
+Spatial Quale of Physical Qualities
+ql (t, x) (D37) 21
+S,PQ
+ql S,PQ (s, x, t) = df PQ(x) ∧ ∃z(qt(x, z) ∧ ql S,PED (s, z, t))
+Temporal Quale
+ql (t, x) (D35) 21
+T
+ql T (t, x) = df ql T,ED (t, x) ∨ ql T,PD (t, x) ∨ ql T,Q (t, x)
+Temporal Quale of Endurants
+ql (t, x) (D31) 20
+T,ED
+ql T,ED (t, x) = df ED(x) ∧ t = σt'(∃y(PC(x, y, t'))
+Temporal Quale of Perdurants
+ql (t, x) (D30) 20
+T,PD
+ql T,PD (t, x) = df PD(x) ∧ ∃z(qt(TL, z, x) ∧ ql(t, z))
+Temporal Quale of Physical or Abstract Qualities
+ql (t, x) (D33) 21
+T,PQ∨AQ
+ql T,PQ∨AQ (t, x) = df (PQ(x) ∨ AQ (x)) ∧ ∃z(qt(x, z) ∧ ql T,ED (t, z))
+Temporal Quale of Qualities
+ql (t, x) (D34) 21
+T,Q
+ql T,Q (t, x) = df ql T,TQ (t, x) ∨ ql T,PQ∨AQ (t, x)
+Temporal Quale of Temporal Qualities
+ql (t, x) (D32) 21
+T,TQ
+ql T,TQ (t, x) = df TQ(x) ∧ ∃z(qt(x, z) ∧ ql T,PD (t, z))
+Quality of type φ
+qt(φ, x, y) (D29) 20
+qt(φ, x, y) = qt(x, y) ∧ φ(x) ∧ SBL (Q, φ)
+df Χ
+φ is Rigid
+RG(φ) (D1) 19
+RG(φ) = ∀x(φ(x) → φ(x))
+df
+φ Subsumes ψ
+SB(φ, ψ) (D4) 19
+SB(φ, ψ) = ∀x(ψ(x) → φ(x))
+df
+ψ is a Leaf Subsumed by φ
+SBL(φ, ψ) (D8) 20
+SBL(φ, ψ) = SB(φ, ψ) ∧ L(ψ)
+df
+ψ is a Leaf Subsumed by φ in Π
+SBL (φ, ψ) Χ (D11) 20
+Χ SBL (φ, ψ) = SB(φ, ψ) ∧ L (ψ)
+Χ df Χ
+Specific Constant Dependence between Particulars
+SD(x, y) (D69) 22
+SD(x, y) = (∃t(PRE(x, t)) ∧ ∀t(PRE(x, t) → PRE(y, t)))
+df
+Specific Constant Dependence
+SD(φ, ψ) (D70) 22
+SD(φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ SD(x, y)))
+df
+35
+
+===== [原文第 36 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Specific Spatial Dependence between Particulars
+SD (x, y) (D78) 24
+S
+SD (x, y) = (∃t,s(PRE(x,s,t)) ∧ ∀s,t(PRE(x,s,t) → PRE(y,s,t)))
+S df
+Specific Spatial Dependence
+SD (φ, ψ) (D81) 24
+S
+SD (φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ SD (x, y)))
+S df S
+Temporary Specific Spatial Dependence
+SDt (x, y, t) (D88) 24
+S
+SD (x, y, t) = SD (x, y) ∧ PRE(x, t)
+S df S
+x is Constantly Specifically Constituted by y
+SK(x, y) (D96) 24
+SK(x, y) = (∃t(PRE(x, t)) ∧ ∀t(PRE(x, t) → K(y, x, t)))
+df
+φ is Constantly Specific Constituted by ψ
+SK(φ, ψ) (D97) 24
+SK(φ, ψ) = DJ(φ, ψ) ∧ ∀x(φ(x) → ∃y(ψ(y) ∧ SK(x, y)))
+df
+Sum of φ's
+σxφ(x) (D19) 20
+σxφ(x) = ιz∀y(O(y, z) ↔ ∃w(φ(w) ∧ O(y, w)))
+df
+Asynchronous Sum of φ's
+σxφ(x) (D27) 20
+t
+σxφ(x) = ιz∀y,t(O(y, z, t) ↔ ∃w(φ(w) ∧ O(y, w, t)))
+t df
+Coincidence
+x ≡ y (D24) 20
+t
+x ≡ y = P(x, y, t) ∧ P(y, x, t)
+t df
+Symbol Description and Definition def. n. p.
+Binary Sum
+x + y (D18) 20
+x + y = ιz∀w(O(w, z) ↔ (O(w, x) ∨ O(w, y)))
+df
+Asynchronous Binary Sum
+x + y (D26) 20
+t
+x + y = ιz∀w,t(O(w, z, t) ↔ (O(w, x, t) ∨ O(w, y, t)))
+t df
+Proper Temporal Inclusion
+x ⊂T y (D43) 21
+x ⊂T y = df ∃t,t'(ql T (t, x) ∧ ql T (t', y) ∧ PP(t, t'))
+Temporal Inclusion
+x ⊆T y (D42) 21
+x ⊆T y = df ∃t,t'(ql T (t, x) ∧ ql T (t', y) ∧ P(t, t'))
+Temporary Proper Spatial Inclusion
+x ⊂S,t y (D45) 21
+x ⊂S,t y = df ∃s,s'(ql S (s, x, t) ∧ ql S (s', y, t) ∧ PP(s, s'))
+Temporary Spatial Inclusion
+x ⊆S,t y (D44) 21
+x ⊆S,t y = df ∃s,s'(ql S (s, x, t) ∧ ql S (s', y, t) ∧ P(s, s'))
+Spatio-temporal Inclusion
+x ⊆ST y (D46) 21
+x ⊆ST y =
+df
+∃t(PRE(x, t)) ∧ ∀t(PRE(x, t) → x ⊆S,t y)
+Spatio-temp. Incl. during t
+x ⊆ST,t y (D47) 21
+x ⊆ST y =
+df
+PRE(x, t) ∧ ∀t'(AtP(t', t) → x ⊆S,t' y)
+Temporal Coincidence
+x ≈T y (D48) 21
+x ≈T y =
+df
+(x ⊆T y ∧ y ⊆T x)
+Temporary Spatial Coincidence
+x ≈S,t y (D49) 21
+x ≈S,t y =
+df
+(x ⊆S,t y ∧ y ⊆S,t x)
+Spatio-temporal Coincidence
+x ≈ST y (D50) 21
+x ≈ST y =
+df
+(x ⊆ST y ∧ y ⊆ST x)
+Spatio-temp. Coincidence dur. t
+x ≈ST,t y (D51) 21
+x ≈ST,t y =
+df
+PRE(x, t) ∧ ∀t'(AtP(t', t) → x ≈S,t' y)
+Temporal Overlap
+x  y (D52) 21
+T
+x  T y = df ∃t,t'(ql T (t, x) ∧ ql T (t', y) ∧ O(t, t'))
+Temporary Spatial Overlap
+x  y (D53) 21
+S,t
+x  S,t y = df ∃s,s'(ql S (s, x, t) ∧ ql S (s', y, t) ∧ O(s, s'))
+36
+
+===== [原文第 37 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+7 Bibliography
+Baker, L. R. 2000. Persons and Bodies: AA Constitution view. Cambridge University Press,
+Cambridge, U.K. Belong to Guarino.
+Campbell, K. 1990. Abstract Particulars. Basil Blackwell, Oxford.
+Casati, R. and Varzi, A. (eds.) 1996. Events. Dartmouth, Aldershots, USA.
+Castelfranchi, C. 2001. Information Agents: The Social Nature of Information and the Role
+for Trust. In M. Klusch and F. Zambonelli (eds.), Cooperative Information Agents V, 5th
+International Workshop, CIA 2001. Springer, Modena, Italy: 208-210.
+Degen, W., Heller, B., Herrre, H., and Smith, B. 2001. GOL: A General Ontological
+Language. In Proceedings of Second International Conference on Formal Ontology in
+Information systems (FOIS2001). Ogunquit, USA, ACM Press.
+Fillmore, C. J. 1984. The case for case. In E. Bach and T. Harms (eds.), Universals in
+Linguistic Theory. Rinehart and Wiston, New York.
+Fine, K. and Smith, B. 1983. Husserl (Part One): The Pure Theory. Mimeograph,
+Manchester.
+Gangemi, A., Guarino, N., Masolo, C., and Oltramari, A. 2001. Understanding top-level
+ontological distinctions. In Proceedings of IJCAI-01 Workshop on Ontologies and
+Information
+Sharing. Seattle, USA, AAAI Press: 26-33. http://SunSITE.Informatik.RWTH-
+Aachen.DE/Publications/CEUR-WS/Vol-47/.
+Gärdenfors, P. 2000. Conceptual Spaces: the Geometry of Thought. MIT Press, Cambridge,
+Massachussetts.
+Goodman, N. 1951. The Structure of Appearance. Harvard University Press, Cambridge MA.
+Guarino, N. and Welty, C. 2000. A Formal Ontology of Properties. In R. Dieng and O. Corby
+(eds.), Knowledge Engineering and Knowledge Management: Methods, Models and
+Tools. 12th International Conference, EKAW2000. Springer Verlag, France: 97-112.
+Guarino, N. and Welty, C. 2002. Evaluating Ontological Decisions with OntoClean.
+Communications of the ACM, 45(2): 61-65.
+Guarino, N. and Welty, C. 2002. Identity and subsumption. In R. Green, C. Bean and S.
+Myaeng (eds.), The Semantics of Relationships: an Interdisciplinary Perspective. Kluwer
+(in press).
+Hawley, K. 2001. How Things Persist. Clarendon Press, Oxford, UK.
+Hughes, G. E. and Cresswell, M. J. 1996. A New Introduction to Modal Logic. Routledge,
+London.
+Johansson, I. 1989. Ontological Investigations. An Inquiry into the Categories of Nature, Man
+and Society. Routledge, London.
+Lewis, D. 1983. New Work for a Theory of Universals. Australasian Journal of Philosophy,
+61(4). Reprinted in D.H. Mellor and A. Oliver (eds.), Properties, Oxford University Press
+1997.
+Pelletier, F. J. 1979. Non-Singular References: Some Preliminaries. In F. J. Pelletier (ed.)
+Mass Terms: Some Philosophical Problems. Reidel, Dordrecht: 1-14.
+Searle, J. 1983. Intentionality. Cambridge University Press, Cambridge.
+Simons, P. 1987. Parts: a Study in Ontology. Clarendon Press, Oxford.
+37
+
+===== [原文第 38 页] =====
+
+IST Project 2001-33052 WonderWeb:
+Ontology Infrastructure for the Semantic Web
+Smith, B. 1995. Formal Ontology, Commonsense and Cognitive Science. International
+Journal of Human Computer Studies, 43(5/6): 626-640.
+Sowa, J. F. 1999. Knowledge Representation: Logical, Philosophical, and Computational
+Foundations. PWS Publishing Co., Boston.
+Strawson, P. F. 1959. Individuals. An Essay in Descriptive Metaphysics. Routledge, London
+and New York.
+Thomasson, A. L. 1999. Fiction and Metaphysics. Cambridge University Press, Cambridge.
+Thomson, J. J. 1998. The Statue and the Clay. Nous, 32(2): 149-173.
+Varzi 2000. Foreword to the special issue on temporal parts. The Monist, 83(3).
+38

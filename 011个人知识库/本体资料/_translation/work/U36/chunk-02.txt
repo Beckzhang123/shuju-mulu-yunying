@@ -1,0 +1,2240 @@
+
+===== [原文第 47 页] =====
+
+4.3.4 Should I use a redirect or a forward to implement ELI
+URI access?
+If possible, it is better to use URL forwarding to that the ELI remains
+visible in the address bar of the user. Using a redirect from the ELI
+URI to the original URL does not keep the ELI visible.
+However, using URL forwarding may be more complicated with re-
+spect to relative links. Since ELI URIs have a hierarchical structure of
+components that will certainly be different from the original portal
+URLs, relative links included in the HTML pages code can be bro-
+ken.
+4.4 Disseminating SKOS vocabularies
+4.4.1 How can I publish and advertise the lists of values I
+define? Which tool can I use?
+Typically, you can:
+ Create one HTML page for each list.
+ Give the values of that list in an HTML table in that page, with
+associated definitions or code for each value, if present.
+ Propose a SKOS version of the list values for download.
+As a source of inspiration, you can have a look at what the Office of
+Publications is doing for its authority tables (27).
+Page and SKOS file templates may be provided in the future to ease
+the publication of these lists.
+The ELI annotation tool also provides a feature to publish HTML
+pages from controlled vocabularies in SKOS.
+Skosmos (28) is also a good open-source tool for the dissemination
+of controlled vocabularies expressed in SKOS and is deployed in
+Luxembourg (29).
+See also:
+ What is the ELI annotation tool?
+(27) Office of Publication authority tables: https://op.europa.eu/en/web/eu-vocabularies/
+authority-tables
+(28) Skosmos: http://skosmos.org
+(29) Skosmos deployment in Luxembourg: http://data.legilux.public.lu/vocabulaires/fr/
+45
+
+===== [原文第 48 页] =====
+
+ELI implementation guide: Technical aspects
+4.5 ELI tools
+4.5.1 What is the ELI validator?
+The Eli validator (30) is an online service that can be used to parse
+the RDFa markup or JSON-LD header of an HTML webpage (either
+available online, or by entering its HTML code), and validate its con-
+formance against the ELI ontology.
+The validator produces a report that allows assessing the validity of
+the metadata against the ELI ontology. Validation rules are broken
+down in 3 levels:
+ “Info”: Informative messages give hints to improve the quality
+of the ELI metadata, while not being hard constraints from the
+ELI ontology, strictly speaking; typically can use
+eli:is_about
+Eurovoc URIs as values, but this is indicative only;
+ “Warning”: Warning messages are constraints derived from the
+ELI ontology that would not prevent a data consumer from “un-
+derstanding” the data; typically, constraints on the datatypes of
+some values are encoded as Warnings;
+ “Violations”: Violations are constraints derived from the ELI on-
+tology that would prevent a data consumer from correctly “un-
+derstanding” the data; typically, domain and ranges constraints
+are Violations.
+You should refer to the ELI validator online documentation for
+more details.
+The ELI validator relies on SHACL (31), a constraint language for RDF.
+4.5.2 What is the ELI annotation tool?
+The “ELI annotation tool (32)” is an application allowing organisations
+in charge of the official publication of legal resources, to identify
+and describe those legal resources conforming to the ELI standard,
+and make this description available in the web using structured
+data embedded in HTML pages.
+The application answers the needs of official journals and other
+organisations publishing legal resources that have no, or scarce
+metadata management for their contents.
+ELI annotation tool has two main functional components:
+ Administration of the data model and controlled vocabularies.
+(30) ELI validator: http://eur-lex.europa.eu/eli-register/resources.html
+(31) SHACL: https://www.w3.org/TR/shacl/
+(32) ELI annotation tool: http://eur-lex.europa.eu/eli-register/resources.html
+46
+
+===== [原文第 49 页] =====
+
+ Editing and publishing of legal resources metadata.
+The administration of the data model and controlled vocabularies
+is mainly used to customise the application for local needs, both
+by customising the ELI URI naming convention, the ELI model, and
+managing some local controlled vocabularies.
+The editing and publishing component helps the user to describe
+a legal resource with ELI metadata and publish an HTML page with
+metadata for human users, RDFa metadata for harvesting by third
+parties, and JSON-LD metadata conformant to schema.org to help
+referencing of the legal resources by web search engines and local
+search engine.
+You should refer to the application documentation for more de-
+tails.
+See also:
+ What is schema.org and what is the “Legislation exten-
+sion”? How can I use it? What will be the benefits?
+4.5.3 What is ELI/XML?
+ELI/XML (33) is an XSD schema for expressing ELI metadata in XML
+documents. It is not part of the “official” ELI specification like the
+ELI ontology, and is provided only as a “helper” for generating and
+publishing ELI metadata conformant with the ontology. It helps
+integrating ELI metadata in XML-based production systems and is
+not intended to publish ELI metadata on the web.
+The ELI/XML format hides the (relative) complexity of the RDF fun-
+damentals. In ELI/XML:
+ The order of the ELI metadata in the XML is mandatory; they
+must be listed in alphabetical order (e.g. from
+eli:amended_
+to ).
+by eli:version_date
+ Besides, XML elements corresponding to LegalResource, Legal-
+Expression and Format are embedded in an XML hierarchy, thus
+making it unnecessary to state FRBR structure metadata (e.g.
+, , etc.).
+eli:realized_by eli:embodied_in
+ Controlled values are provided for and
+eli:in_force
+.
+eli:legal_value
+Here is a short example of an ELI/XML document:
+(33) ELI/XML schema: http://eur-lex.europa.eu/eli-register/resources.html
+47
+
+===== [原文第 50 页] =====
+
+ELI implementation guide: Technical aspects
+<eli:LegalResource eli:URI=”http://data.europa.eu/
+eli/dir/1980/181/oj”
+eli:in_force=”InForce-inForce”
+xsi:schemaLocation=”http://data.
+europa.eu/eli/ontology# elixml-v1.xsd”
+xmlns:xsi=”http://www.w3.org/2001/
+XMLSchema-instance”
+xmlns:eli=”http://data.europa.eu/
+eli/ontology#”>
+<eli:based_on eli:URI=”http://publications.europa.
+eu/resource/authority/treaty/TEEC_1957”/>
+<eli:date_document>1979-12-20</eli:date_document>
+<eli:date_publication>1980-02-15</eli:date_
+publication>
+<eli:first_date_entry_in_force>1979-12-21</eli:first_
+date_entry_in_force>
+<eli:id_local>31980L0181</eli:id_local>
+<eli:is_about eli:URI=”http://eurovoc.europa.
+eu/1896”/>
+<eli:is_about eli:URI=”http://eurovoc.europa.
+eu/2159”/>
+<eli:is_about eli:URI=”http://eurovoc.europa.
+eu/2897”/>
+<eli:passed_by eli:URI=”http://publications.europa.
+eu/resource/authority/corporate-body/CONSIL”/>
+<eli:type_document eli:URI=»http://publications.
+europa.eu/resource/authority/resource-type/DIR»/>
+<eli:LegalExpression eli:URI=»http://data.europa.
+eu/eli/dir/1980/181/oj/ell»
+eli:in_force=»InForce-inForce»
+eli:language=»ELL»>
+<eli:title>Οδηγία 80/181/ΕΟΚ του Συμβουλίου της
+20ής Δεκεμβρίου 1979 περί προσεγγίσεως των νομοθεσιών
+των κρατών μελών των αναφερομένων στις μονάδες μετρήσεως
+και καταργήσεως της οδηγίας 71/354/ΕΟΚ</eli:title>
+<eli:Format eli:URI=”http://data.europa.eu/eli/
+dir/1980/181/oj/ell/html”
+eli:format=”text/html”>
+<eli:is_exemplified_by eli:URI=”http://
+publications.europa.eu/resource/celex/31980L0181.ELL.
+html.31980L0181el.html”/>
+<eli:publisher>http://publications.europa.eu/
+resource/authority/corporate-body/PUBL</eli:publisher>
+</eli:Format>
+</eli:LegalExpression>
+</eli:LegalResource>
+You should refer to the ELI/XML XSD schema for more details.
+4.6 Other semantic-web related questions
+4.6.1 Which tools can I use to visualize the graph of RDF
+triples encoded in a page?
+Viewing a raw RDF graph “as-is” with each triple represented as an
+arrow usually does not produce a satisfying result (in the same way
+as viewing a relational database content by showing directly the
+tables and columns is not the best way to display it).
+48
+
+===== [原文第 51 页] =====
+
+That being said, producing a visual graph from RDF triples can
+be useful to make others understand the underlying information
+structure contained inside the web page.
+ A straightforward way to show a simple, non-customizable
+graph of the RDFA-encoded triples within a page is to use the
+“Green Turtle” plugin of the Chrome browser.
+ A tool with more features is Welkin. You can customize the
+graph a little. You should pass the RDF extracted from the RDFa
+markup using a parser like the W3C distiller service.
+ Probably the most comprehensive tool to design graph images
+is Gephi, enhanced with its “SemanticWebImport” plugin to read
+RDF files, but it has a steep learning curve.
+ Note that the ELI validator is able to parse the RDFa markup of
+webpages, and offers the ability to download the parsed RDF
+triples, to be integrated and displayed in another application.
+ Sparnatural is a visual SPARQL query builder that can offer non-
+professional and non-technical users access to a SPARQL triple-
+store.
+See also:
+ What is the ELI validator?
+4.6.2 What is content negotiation?
+The content negotiation mechanism is a way for a single URI to
+return different “representations” of that URI (i.e. different result
+pages) depending on client preferences. These preferences can be
+typically the client preferred language (e.g. “I prefer English first, but
+I can just about get by in French”), or the client preferred file format
+(e.g. “I would like HTML, but if you don’t have then it is OK if you
+have RDF/XML”).
+The client expresses its preferences using HTTP headers in the re-
+quest it sends to the server. The request typically looks like:
+GET /eli/dir/2015/1234 HTTP/1.1
+Accept: application/xml; q=0.8, text/
+html;q=0.9,*/*
+Accept-Language: en,fr;q=0.8,fr-FR;q=0.5,en-
+US;q=0.3
+In practice for ELI, this means a single ELI URI could return either
+an HTML page marked up with RDFa or enhanced with JSON-LD if
+49
+
+===== [原文第 52 页] =====
+
+ELI implementation guide: Technical aspects
+the client accepts HTML (which is the case for all web browser), or
+a technical RDF file containing only the ELI metadata expressed in
+RDF if the client has expressed a preference for RDF files.
+Implementing content negotiation is not required in ELI, it is an
+alternative way of disseminating ELI metadata.
+4.6.3 Where can I search for tools and technologies on
+semantic web in general?
+A collection of general Semantic Web development tools is main-
+tained by the World Wide Web Consortium as part of its Semantic
+Web activity.
+Professional developers from Cambridge have set up Linked Data
+Tools, to provide developers with tools and know-how to use the
+semantic web, with a set of tutorials for various aspects of Semantic
+Web development.
+Validation of RDF data can be done using the RDF validator hosted
+at the World Wide Web Consortium. The data can be submitted
+either by providing a URI that points to RDF data, or by pasting RDF
+data into a text box.
+The Linked Data Patterns catalogue is an online resource listing
+best practices “recipes” for efficient data publication on the web.
+Originally initiated by Google under the name of Google Refine,
+OpenRefine is an Open Source tool to clean, transform and link
+data. An extension to create RDF, RDF Refine, was created by and
+is available for download from the Digital Enterprise Research In-
+stitute.
+4.6.4 What is schema.org and what is the “Legislation
+extension”? How can I use it? What will be the benefits?
+Schema.org is a vocabulary (a “lightweight ontology”) to publish
+structured metadata in webpages that will be understood by
+search engines. It is the vocabulary to use if one wants to ensure
+that major web search engines will “understand” the data inside a
+webpage. Structured data expressed using the schema.org vocab-
+ulary is typically what enables search engines to display “rich snip-
+pets” in a search result page, to give e.g. the rating of a blog post, or
+the cooking time of a recipe.
+Schema.org is a collaborative effort, anyone can propose enhance-
+ments to the vocabulary.
+Nothing existed in the schema.org vocabulary to describe a legal
+act. In accordance with its objective of making Legislation more
+50
+
+===== [原文第 53 页] =====
+
+visible on the web as a whole, the ELI Taskforce decided to propose
+an extension to the schema.org vocabulary to describe a legisla-
+tion document. The ELI ontology was compared to the schema.org
+vocabulary, and properties that did not exist in schema.org were
+proposed in the extension. The extension is now publicly available.
+If you want to make your legislation metadata understandable
+by both ELI partners and major web engines, you need to embed
+structured metadata expressed both in the ELI ontology in RDFa or
+JSON-LD, and in schema.org (using the extension), in either RDFa,
+JSON-LD or Microdata. You should refer to markup examples in-
+cluded in the extension.
+The ELI Taskforce has produced a dedicated guide on how to de-
+scribe legislation using schema.org for detailed recommendations.
+You should refer to that guide for further details.
+Note that you won’t see any immediate benefit in search engines
+ranking, or in the display of the search engine results on your web-
+pages. How the web search engines use the schema.org metadata
+remains opaque, and they are free to read/interpret/use only a
+small percentage of what is described using the schema.org vo-
+cabulary.
+See also:
+ What is the ELI annotation tool?
+51
+
+===== [原文第 54 页] =====
+
+ELI implementation guide: Technical aspects
+5. ELI synchronisation
+(“Pillar IV”)
+5.1 ELI Pillar IV overview
+5.1.1 What is ELI Pillar IV and why is it important?
+ELI makes it easy for data publishers to disseminate structured data
+by including them in webpages. Major search engines that crawl
+the web continuously have the capacity to read all these pages
+and digest the structured data embedded in the pages. Other cli-
+ents, however, do not have these capacities, and need an easier
+way to 1/ retrieve the complete list of ELIs to go through and 2/ be
+notified when a new ELI is published.
+This is the purpose of Pillar IV: to offer an easier way for clients to
+gather a complete dataset of ELI metadata published by one or
+more ELI publishers, and keep it in synch by being notified when
+an ELI is created or modified.
+ELI Pillar IV is an important layer for data dissemination and paves
+the way for a future ELI central dataset, where all ELI metadata
+would be centralised, allowing to implement value-added services
+on top of these data (such as searching, quality checking, dash-
+boards, etc.).
+The specifications of the ELI Pillar IV are available on the ELI registry.
+5.1.2 What should I publish to be compliant with ELI Pil-
+lar IV?
+The pillar IV is constituted of 2 artifacts:
+1. A sitemap, as defined in the sitemap protocol.
+2. An RSS Atom feed, as defined in the Atom specification.
+The sitemap is here to give the client an exhaustive list of ELI URIs,
+while the RSS Atom feed enables the client to be notified each
+time a new ELI is published.
+The minimal information to create those 2 artifacts are:
+1. the complete list of ELI URIs of LegalResources
+2. and their creation date
+52
+
+===== [原文第 55 页] =====
+
+Additionally, it is a good idea to also provide the title of the legisla-
+tion, although not required.
+5.2 ELI Pillar IV implementation
+5.2.1 When should I publish multiple sitemaps?
+The sitemap and RSS feed in the Pillar IV specification come in pair:
+one RSS feed corresponds to one sitemap. The sitemap+rss pair
+must correspond to one domain name. Hence, if the publication of
+legislations is done on multiple domain names, then multiple pairs
+of sitemaps+RSS must be published.
+5.2.2 What is the relation of the ELI sitemap with existing
+traditional sitemaps?
+The ELI sitemap is specifically for ELI clients, and not meant for
+search engines – although nothing prevents to submit such a
+sitemap to a search engine.
+The ELI sitemap can perfectly co-exist with the traditional, com-
+plete sitemap of the entire website.
+5.2.3 Can I include extra metadata in the sitemap and/or
+the Atom feed?
+Yes. Specifically, it can be a good idea to include the title of the leg-
+islation in the Atom RSS feed for compatibility with traditional RSS
+feed clients. Other metadata can be included as well. You should
+refer to the Pillar IV specification for more details.
+5.2.4 Which tool(s) can I use to generate the sitemaps and
+Atom feeds?
+A “Pillar IV helper tool” has been published by the ELI Taskforce to
+facilitate the implementation of ELI Pillar IV by ELI publishers. This
+tool can:
+ Generate the sitemaps and RSS feeds from a CSV file containing
+the URI and creation date;
+ Or generate the RSS feed from the sitemap file.
+53
+
+===== [原文第 56 页] =====
+
+ELI implementation guide: Technical aspects
+5.2.5 Should I implement a message queue or pub/sub
+system to generate the Atom feed?
+No. The Atom feed should contain the latest created or updated
+ELIs in the scope of the feed. This can usually be done by a query
+on the underlying database. It is the responsibility of the client to
+determine which entries it had already fetched by comparing with
+the last time it fetched the feed. There is no need to “push” notifica-
+tion messages to clients using a message queue.
+54
+
+===== [原文第 57 页] =====
+
+6. Annex A:
+ELI implementation in
+Denmark
+This section describes the state of implementation of ELI in Denmark after
+the workshop held in April 2015.
+Context of the use-case
+An ELI workshop was held in Denmark on 23 and 24 March 2015.
+We outline here the important points to understand the context in
+which the ELI implementation takes place in Denmark. This is not an
+exhaustive or detailled description of the Danish legal publishing sys-
+tem.
+Lex Dania: an existing editor in a legislative workflow
+The Danish Ministry of Justice, Department of Civil Affairs, is respon-
+sible for the legal publishing process in Denmark. To that end, a cen-
+tralized application is used throughout the legal publishing process,
+called Lex Dania. Lex Dania handles:
+ legal workflow;
+ schema-based document editor (Lex Dania XML);
+ conversion/transformation;
+ metadata editing, including links to other documents;
+55
+
+===== [原文第 58 页] =====
+
+ELI implementation guide: Technical aspects
+Lex Dania XML: an existing pivot document format
+Common between MoJ and Parliament
+Lex Dania XML is a joint-venture between the Ministry of Justice
+and the Danish Parliament, taking into account requirements from
+both institutions. Making evolutions to this format would thus re-
+quire a validation from both institutions.
+Carries content and metadata
+Lex Dania contains both the document structure and the associ-
+ated metadata. An example of Lex Dania XML is shown below, that
+illustrates the metadata header (in the « Meta » XML tag ») and the
+document content (in the « DokumentIndhold » XML tag).
+56
+
+===== [原文第 59 页] =====
+
+All other formats (HTML, PDF) are styling of this XML
+The other formats of the document are all generated for this pivot
+XML using XSTL stylesheets.
+An existing document metadata repository
+The document metadata, including links to other documents
+(based on, repeals, etc.) are stored in a relational database in Lex
+Dania. This metadata database can serve as a starting point to dis-
+seminate ELI metadata.
+This metadata database is the master, and the metadata header in
+the XML content is fed with content by the Lex Dania system.
+57
+
+===== [原文第 60 页] =====
+
+ELI implementation guide: Technical aspects
+Multiple public front-ends to access the law
+The law is published in various front ends from the same central
+Lex Dania production system:
+ retsinformation.dk: Portal to search and access the law
+ lovtidende.dk: Official Journal where signed PDFs are published
+(+ mobile application)
+ ft.dk: Parliament website
+ offentlighedsportalen.dk
+ others
+No real controlled vocabulary to index the laws
+A simple, flat list of keywords exist to index the laws. This is not
+sufficient and could be improved in the context of ELI implementa-
+tion (see below).
+58
+
+===== [原文第 61 页] =====
+
+Objectives of ELI for Denmark
+Initial plan of implementation
+As expressed by the Ministry of Justice, the initial objective are to:
+ Assign ELI URI to all documents in retsinformation.dk;
+ Make documents accessible using their ELI URI;
+ Add the ability to search using ELI;
+ Participate in Sector 7 use-case (harvesting of NIM metadata in
+EurLex);
+ Automatically fetch EUR-Lex metadata once transposition link is
+created via ELI (Eurovoc keywords);
+ Think about a call for tender to revamp front ends;
+Points discussed on ELI implementation in
+Denmark
+Add structure to the metadata part, not to the content
+itself
+Most of the ELI metadata should not be tagged in the content itself
+(titles, paragraphs), but rather in the structured metadata indicated
+in the right column:
+59
+
+===== [原文第 62 页] =====
+
+ELI implementation guide: Technical aspects
+Different ways of disseminating ELI metadata
+Different ways of disseminating ELI metadata were discussed with
+the Danish team, each with its pros and cons:
+RDFa tagging
+ELI specifically recommends to disseminate the ELI metadata using
+RDFa markup in existing webpage.
+This has the following advantages:
+ easy to put in place since it “only” requires the modification of
+HTML publishing templates;
+ no content duplication (no need to add extra meta information
+if the information is already present in the page);
+This has the following disadvantages:
+ there is a need to cope with the HTML page structure, which
+might add difficulties to correctly structure the ELI metadata,
+especially regarding the FRBR Work/Expression/Manifestation
+model;
+ some extra markup may still be required to encode dates or to
+add metadata not presented to the user;
+ it might be difficult to use with old HTML formats in danish
+backlog;
+JSON-LD header
+JSON-LD (JSON for Linked Data) is a header that can be included
+at the top of the HTML page, in the <head> section, to encode ELI
+metadata. See the following example (not an ELI example) to see
+how a piece of JSON-LD look like:
+60
+
+===== [原文第 63 页] =====
+
+It has the following advantages:
+ decouples metadata publishing from HTML page structure;
+ easier to read for a developer since all the ELI metadata is pre-
+sent in a single place;
+ It has the following disadvantages:
+ harder to implement than RDFa since it requires special addition
+to the HTML page;
+ probably less compatible tools since the specification is more
+recent (16 January 2014)
+61
+
+===== [原文第 64 页] =====
+
+ELI implementation guide: Technical aspects
+content negotiation
+Content negotiation implies that the server is capable of returning
+either the HTML page of the document or an RDF technical file
+containing ELI metadata. This depends on the preference of the
+client requesting the ELI (basically if the client is a human using a
+browser or an application processing linked data).
+It has the following advantages:
+ 100% decouples the HTML page from the metadata part (no ex-
+tra markup like in RDFa, no extra header like in JSON-LD);
+ Client application does not need to parse HTML or JSON to pro-
+cess the data (data is returned directly in its own file);
+It has the following disadvantages:
+ Requires good knowledge of RDF technologies;
+ Requires server modification to implement;
+No notion of “abstract legal resource”
+Denmark does not currently have an identifier for a LegalResource
+independently of its temporal versions. There is something similar
+for some specific kind of laws, but not all of them. This could be
+interesting to put in place in the context of ELI implementation.
+Build ELI identifiers with components that are stable over
+time
+It is noted that ELI URI identifiers should be build with components
+that are stable over time. Typically name of ministries should be
+avoided to build ELI URIs.
+“eli:published_in” link between retsinformation.dk and
+lovtidende.dk
+If a user specifies a format to be PDF, the ELI answer will be the
+signed PDF as promulgated is this specific format is present.
+The eli:published_in metadata can link from the legislation Format
+from retsinformation.dk to the signed PDF in lovtidende.dk.
+Suggested next steps for ELI implementation in Denmark
+1. Specify the ELI URIs
+First step should be to define the structure of the identifiers by
+thinking both in term of modelling (what are the components that
+uniquely identify the legislation?) and in term of user interaction
+62
+
+===== [原文第 65 页] =====
+
+(how do users cite the law in Denmark?). Typically ELI URIs can be
+divided in 3 categories:
+1. Canonical URIs: unique identifier for a text; each text has one ELI
+considered as a canonical identifier.
+2. Aliases URIs: identifiers that are aliases/proxies to a canonical
+URI; this can be the case if for example users have different ways
+of citing the same law;
+3. Incomplete URIs: part of URIs that would not identify a single
+text, but rather return a list of results;
+User behavior should be specified for each pattern.
+2. Determine which metadata can be generated
+Specify which ELI fields can be easily generated from the existing
+metadata in the database, and which fields will be left out.
+3. Understand the ELI ontology model
+Decide on how to interpret the ELI model with respect to Legal
+Resource and Expressions (what should be considered a Legal Re-
+source, what should be considered an Expression?)
+4. Manually create prototypes
+Create prototypes by manually adding RDFa or JSON-LD markup in
+example webpages, to get familiar with the syntax and test if/how
+every envisioned metadata can be inserted in the HTML structure.
+Denmark use-case: questions raised
+Questions on ELI ontology
+Why FRBR in a mono-lingual context?
+The actual position taken in the ELI ontology is that in a mono-
+lingual context, the FRBR structure still need to be used, and the
+LegalResource level still need to be distinguished from the Legal-
+Expression level. Denmark is in that case and does not really need
+such a distinction. In that case there is a 1-1 relationship between
+the LegalResource and the LegalExpression.
+63
+
+===== [原文第 66 页] =====
+
+ELI implementation guide: Technical aspects
+Is the FRBR structure still important even in a mono-lingual con-
+text? Why?
+ Some laws may have translations in other languages, even with
+no legal value (see use-case in France);
+ Attributes that can be expressed exclusively at the LegalExpres-
+sion level are:
+ titles (short, alternative);
+ publisher;
+ language;
+ link to the Format;
+ELI ontology indicates that other, Dublin Core non-ELI attributes
+can be used to indicate title and language at the LegalResource
+level. Could we introduce a direct link between the Format and
+the LegalResource, so that the Expression leval could be bypassed
+completely?
+A LegalResource made another LegalResource come into force
+Denmark needs to have a relation that says a Legal Resource make
+another one enter into force. For example a first law could promul-
+gate a new administrative IT system, without stating a fixed date of
+entry into force, until the IT system is ready; when the IT system is
+actually implemented, a second law is published to state that the
+first one now enters into force.
+In the current ontology version the “eli:changes” link is what comes
+closer to this requirement, but no link exists in the ELI ontology to
+express exactly this.
+Changing ways of citing the law
+Consolidated versions are published in the OJ in Danemark. Which
+means each new consolidated version has a new number. And us-
+ers usually cite a law using the latest consolidated version number.
+This means this number cannot be used as a basis of the ELI for
+an “abstract legal resource”. Some other component needs to be
+found to refer to “this law independently of one of its temporal ver-
+sion”
+Technical solution to disseminate ELI metadata?
+Different technical solutions exist to disseminate ELI metadata
+(RDFa, JSON-LD, content negotiation).
+64
+
+===== [原文第 67 页] =====
+
+Will EurLex be capable of “harvesting” ELI metadata in any format
+(RDFa, JSON-LD, content negociation?). At time of drafting of this
+report, the development of this feature is under discussion.
+How to publish authority tables?
+Denmark, according to what the ELI ontology proposes, will use its
+own value sets for document types, administrative areas, agents/
+corporate bodies, and version statuses.
+The values in these sets need to be identified by a URI, and also
+published somehow. Are there any recommendations on how to
+structure and disseminate these value sets? Should some common
+page templates be used?
+ELI defines URIs for the corresponding to
+skos:ConceptScheme
+the possible value sets:
+ : The set of possible values
+eli:AdministrativeAreaTable
+for describing the relevant area of a resource. ELI does not in-
+clude a set of values for this table.
+ : The set of possible values for de-
+eli:ResourceTypeTable
+scribing the type of a resource. ELI does not include a set of val-
+ues for this table.
+ : The set of possible values for describing
+eli:VersionTable
+the version of a resource. ELI does not include a set of values for
+this table.
+Instances of defined by state members in these ta-
+skos:Concept
+bles can be linked to the table URIs (
+eli:ResourceTypeTable,
+eli:VersionTable, eli:AdministrativeAreaTable),
+using a skos:inScheme property, although this is not strictly re-
+quired.
+65
+
+===== [原文第 68 页] =====
+
+ELI implementation guide: Technical aspects
+7. Annex B:
+ELI implementation in
+France
+This section gives the report of the ELI workshop held in Paris in Sep-
+tember 2015.
+Progress report of ELI implementation in France
+France implemented ELI pillar 1: defining URIs that can be used to
+access the legislation on the Legifrance website (34).
+France also implemented pillars 2 and 3 of ELI: publishing struc-
+tured metadata for the legislations published in the Official Jour-
+nal (OJ), along with links to European directives. This was put into
+production on 1st of July 2015. Additional specification work is
+required to review which metadata can/should be published on
+Legifrance.
+ELI was implemented only for legislation published on the OJ
+(“JORF” database). The DILA, responsible for the OJ publishing in
+France, is currently studying the best way to apply ELI to consoli-
+dated versions (“LEGI” database). This is the next step of deploying
+ELI in France.
+The website http://www.eli.fr documents the URI patterns that
+have been defined and the ELI metadata published on Legifrance.
+Questions about ELI implementation are also an opportunity to
+raise more fundamental questions on the long-term evolutions
+about drafting, creating and publishing legislation in France.
+General questions raised during the workshop
+Links to complimentary documents (impact studies, parlia-
+mentary works, etc.)
+It would be interesting to give access directly in Legifrance, using
+ELI URIs, to complimentary documents around a piece of legisla-
+tion. These can be impact studies, parliamentary reports, or other
+documents.
+(34) http://legifrance.gouv.fr
+66
+
+===== [原文第 69 页] =====
+
+These resources, in terms of ELI, can be linked through the
+“eli:related_to” property (“Indicates a somehow related other docu-
+ment, not necessarily a legal resource”). However, the DILA could
+create its own extension of this property to give it a more precise
+semantic. These complimentary resources are clearly not part of
+the same “Work” in the FRBR sense of the term.
+Extending the ELI ontology
+The DILA is interested by the extension mechanism proposed by
+ELI to extend the semantic of the data model with its own sub-
+classes and subproperties. The procedure to create this kind of ex-
+tension using the Protégé software (35) has been covered in the
+workshop.
+Translation of the ELI ontology
+The DILA expresses its interest to have a French translation of the
+tables of values included in the ELI data model (“In Force”, “Legal
+Value”, etc.) and more generally of the entire ELI ontology (classes
+and properties). A possibility to do that could be to provide an Ex-
+cel file listing the ELI labels to be translated to state members that
+wish to provide translations. The labels can then be manually con-
+solidated in the formal ELI OWL model.
+Handling of consolidated versions as distinct LegalRe-
+sources
+The ELI implementation in France considers the consolidated texts
+as distinct Legal Resources, versus the approach that considers
+them as Legal Expressions of the same Legal Resource. This is be-
+cause:
+ Consolidated versions imply different responsibilities;
+ They imply a distinct intellectual work;
+ They have their own versioning policy;
+Migrating to HTTPS URIs
+The Legifrance website will soon migrate to HTTPS URLs instead of
+HTTP URLs. The ELI URIs will follow this migration. Can this cause a
+problem? probably no since:
+ An HTTP redirect from http:// URLs to https:// URLs will be put in
+place globally and will also work for ELI URIs;
+ Intrinsically, URIs using https:// are not problematic;
+(35) Protégé: http://protege.stanford.edu/
+67
+
+===== [原文第 70 页] =====
+
+ELI implementation guide: Technical aspects
+Review of the ELI model and its application in
+Legifrance
+Attributes on LegalResource or LegalExpression
+Some ELI properties can be expressed either at LegalResource level
+or at LegalExpression level. The DILA has made a number of choic-
+es for these properties, most of the time by choosing to express
+them at the LegalResource level. This is a good choice, however it
+needs to be consistent across all properties, like eli:description (see
+below).
+eli:passed_by
+In the case of France, the value of “eli:passed_by” property is always
+“République Française”, since the President of the Republic signs
+the laws.
+This ELI property requires a controlled URI. The question is raised
+as to either create a single URI for this legal entity or to use a value
+from another referential.
+Further analysis after the workshop has shown that a URI was de-
+fined in the Office of Publication for the country “République Fran-
+çaise”: http://publications.europa.eu/resource/authority/country/
+FRA. This seems to correspond to the required semantic, however
+this URI is defined as a skos:Concept whereas the ELI ontology
+requires an eli:Agent as a value for this property. This difference
+between the type declared for the URI and the expected type in
+the ontology needs to be further analyzed to determine if this is a
+problem or not.
+eli:relevant_for
+The DILA does not have the information to determine if a text
+is applicable to the entire territory of France, including or not its
+overseas territories (Mayotte, etc.) or other specificities. This would
+require an important indexing work in the back-office applications
+(SOLON, STILA) to acquire this metadata. As a consequence this will
+not be published in ELI metadata.
+eli:responsibility_of
+This metadata will contain the name of the ministry linked to the
+legislation. The DILA wishes to study ISNI (36) as a potential solu-
+tion to assign identifiers to ministries, to be used as values for this
+property.
+(36) ISNI: http://www.isni.org/
+68
+
+===== [原文第 71 页] =====
+
+On this subject, we note the question of the evolution over time of
+the name of the ministries, or their hierarchical organization chart.
+The history of the evolutions in the organization chart of the minis-
+tries has no interest for the state in France, from a legal perspective,
+but would certainly have one for many information systems requir-
+ing this type of information.
+eli:consolidates
+This link will reference the modifiers since the latest consolidated
+version (versus all the modifiers since the initial version of the leg-
+islation).
+eli:description
+DILA initially chose to express this property at the LegalExpression
+level. It was suggested to express it rather at the LegalResource
+level to be consistent.
+eli:licence
+This property will not be published in ELI. The DILA does not know
+if a particular licence applies to the texts published in Legifrance.
+eli:rights et eli:rightsholder
+Similarly to eli:licence, the DILA does not know which value to indi-
+cate for the intellectual rights on the laws, if any. The question will
+be escalated to the legal department.
+eli:title_alternative
+This property is interesting for 2 use cases:
+ To indicate for some laws an alternative well-known name with
+the name of the ministry that initiated the law (“loi Weil”, “loi Ma-
+cron”, “loi Deferre”). Beyond the fact that these labels are largely
+used in the media, it also does have an interest for the adminis-
+tration internally;
+ To indicate an identifier composed of the year, the number of OJ
+issue in the year, and the sequence number of the text in that OJ
+issue. We note the possibility to use that technical identifier in
+the property eli:id_local rather than in eli:title_alternative;
+eli:uri_schema
+eli:uri_schema is used to document the ELI URI schema of the re-
+source. The expected value is a URI pattern with each component
+described in English, between curly braces, for example http://legi-
+france.gouv.fr/eli/{type}/{year}/{month}/...
+69
+
+===== [原文第 72 页] =====
+
+ELI implementation guide: Technical aspects
+The URI schema is different for a legislation or an OJ summary. It
+will be filled in automatically at the LegalResource level only, to
+avoid cluttering the LegalExpression and Format levels with this
+optional metadata.
+eli:legal_value
+We concluded that the values to be used for the legal_value table
+are:
+ “Definitive” for the authentic signed OJ;
+ “Authoritative” for the other formats of the texts published in the
+OJ;
+ “Official” for all the other texts, like consolidated versions;
+eli:in_force
+This property will not be used for the texts in the OJ, but only on
+consolidated versions of the LEGI database.
+eli:version and eli:version_date
+The DILA needs to define an authority table of the possible values
+for “eli:version”. These values will indicate if a text is an initial version
+(published in the OJ), or a consolidated version.
+The date associated to the version will correspond to business
+rules to be defined and documented by the DILA, such as “if
+version=consolidated, then version_date corresponds to the date
+of entry into force of this version, if version=abrograted, then ver-
+sion_date corresponds to the date of abrogation”.
+Reference tables
+Required reference tables for ELI implementation in Legi-
+france
+2 reference tables are necessary to ELI metadata in Legifrance:
+1. For eli:type_document, a table to define the list of legislation
+types;
+2. For eli:version, a table to define the possible state of a text dur-
+ing its lifecycle;
+A unique URI must be defined to identify the “République Fran-
+çaise”, to be used as a value for eli:passed_by.
+70
+
+===== [原文第 73 页] =====
+
+A project parallel to ELI is currently ongoing to define identifiers for
+the keywords/concepts to be used for the property eli:is_about.
+This is currently not the priority for DILA.
+Office of Publications language authority table
+The language authority table published by the Office of Publica-
+tions contains regional dialects (Basque, Breton, etc.)
+Creating the SKOS file for the document types table
+Following the workshop, a SKOS file was designed to identify the
+types of legislations necessary for the eli:document_type property.
+We give an extract of the table with a few values below:
+<?xml version=”1.0” encoding=”UTF-8”?>
+<rdf:RDF xmlns:rdf=”http://www.w3.org/1999/02/22-rdf-
+syntax-ns#”
+xmlns:rdfs=”http://www.w3.org/2000/01/rdf-
+schema#”
+xmlns:skos=”http://www.w3.org/2004/02/skos/
+core#”>
+<skos:ConceptScheme rdf:about=”http://www.legifrance.
+gouv.fr/resources/resource-type”>
+<rdfs:label xml:lang=”fr”>Legifrance : table des
+types de ressources</rdfs:label>
+<skos:hasTopConcept rdf:resource=”http://www.
+legifrance.gouv.fr/resources/resource-type#ARRETE” />
+<skos:hasTopConcept rdf:resource=”http://www.
+legifrance.gouv.fr/resources/resource-type#DECRET” />
+<skos:hasTopConcept rdf:resource=”http://www.
+legifrance.gouv.fr/resources/resource-type#LOI” />
+<!-- ... snip : link to other types described … -->
+</skos:ConceptScheme>
+<skos:Concept rdf:about=”http://www.legifrance.gouv.
+fr/resources/resource-type#ARRETE”>
+<skos:inScheme rdf:resource=“http://www.legifrance.
+gouv.fr/resources/resource-type“/>
+<skos:prefLabel xml:lang=“fr“>Arrêté</
+skos:prefLabel>
+<skos:definition xml:lang=”fr”>Les décisions
+des ministres, qu’elles soient individuelles ou
+réglementaires, prennent la forme d’arrêtés. Voir
+http://www.legifrance.gouv.fr/Droit-francais/Guide-de-
+legistique/I.-Conception-des-textes/1.3.-Hierarchie-
+des-normes/1.3.6.-Arretes</skos:definition>
+<skos:notation>5</skos:notation>
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.legifrance.gouv.
+fr/resources/resource-type#DECRET”>
+<skos:inScheme rdf:resource=”http://www.legifrance.
+gouv.fr/resources/resource-type”/>
+<skos:prefLabel xml:lang=”fr”>Décret</
+skos:prefLabel>
+<skos:definition xml:lang=”fr”>On distingue trois
+catégories de décrets réglementaires: les décrets
+simples, les décrets en Conseil d’État et les décrets en
+conseil des ministres, étant précisé que ces derniers
+peuvent également être des décrets en Conseil d’État.
+71
+
+===== [原文第 74 页] =====
+
+ELI implementation guide: Technical aspects
+Les décrets en conseil des ministres sont des décrets
+du Président de la République, tandis que les autres
+décrets relèvent de la compétence de droit commun du
+Premier ministre en application de l’article 21 de
+la Constitution. Voir http://www.legifrance.gouv.fr/
+Droit-francais/Guide-de-legistique/I.-Conception-des-
+textes/1.3.-Hierarchie-des-normes/1.3.3.-Differentes-
+categories-de-decrets</skos:definition>
+<skos:notation>4</skos:notation>
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.legifrance.gouv.
+fr/resources/resource-type#LOI”>
+<skos:inScheme rdf:resource=”http://www.legifrance.
+gouv.fr/resources/resource-type”/>
+<skos:prefLabel xml:lang=”fr”>Loi</skos:prefLabel>
+<skos:definition xml:lang=”fr”> En France, la loi
+désigne les normes juridiques qui, d’une part, émanent
+du pouvoir législatif, par opposition aux décrets ou
+aux règlements qui émanent du pouvoir exécutif et des
+autorités administratives, et d’autre part réglementent
+certaines matières listées dans la Constitution de
+la Ve République, comme les libertés publiques ou la
+détermination des crimes et des délits (d’après http://
+www.vie-publique.fr/decouverte-institutions/justice/
+definition/application-lois/qu-est-ce-que-droit-loi.
+html). Voir aussi http://www.legifrance.gouv.fr/
+Droit-francais/Guide-de-legistique/I.-Conception-des-
+textes/1.3.-Hierarchie-des-normes/1.3.2.-Domaine-de-
+la-loi-et-domaine-du-reglement</skos:definition>
+<skos:notation>2</skos:notation>
+</skos:Concept>
+<!-- snip : other types described … -->
+</rdf:RDF>
+Note that each value was associated to:
+ A label;
+ A definition from legistic guidelines;
+ A code (skos:notation) to indicate a notion of ordering;
+The tools qSkos (37) and SKOS Play (38) have been used by DILA to
+validate the structure of the file and generate HTML pages from
+them.
+Applying ELI on consolidated texts (LEGI
+database)
+Scope of ELI on LEGI database
+The scope of ELI in LEGI will be the same as the scope of ELI in JORF.
+Consolidated versions will have an ELI with “/lc” (“loi consolidée”)
+instead of “/jo”.
+(37) qSKOS: https://github.com/cmader/qSKOS
+(38) SKOS Play: http://labs.sparna.fr/skos-play/
+72
+
+===== [原文第 75 页] =====
+
+Problematic
+The 2 main questions are:
+ Handling of date of start and end of entry into force for consoli-
+dated versions. This notably cover:
+ The notion of deferred applicability of some texts (future
+consolidated versions);
+ The notion of unknown or imprecise dates of entry into force,
+expressed as an event: “when the constitutional council will
+next be renewed”;
+ The notion of “stillborn” legislation, that is legislation abrogat-
+ed before their date of entry into force;
+ Applying ELI at the article level of consolidated texts;
+General behavior
+Articles will have their own ELI and be linked to the ELI of the en-
+compassing text with the links eli:is_part_of/eli:has_part.
+Each article has its own sequence of versions, depending on the
+modifiers on the article. The successive versions each have a date
+of entry into force and a date for which it stops being in force.
+ELIs will be forged with the date of entry into force of the LegalRe-
+source, and the point-in-time in the URL will allow accessing the
+resource at any given date (same behaviour as the one defined in
+the Office of Publications). The consolidated versions with an un-
+known date of entry into force (currently stored as 2222-22-22) will
+not have an ELI.
+Access to codes
+Some codes were republished multiple times with the same name.
+For example the “code rural” was published in 1955 and 1979, but
+the second version did not totally invalidate or replace the first one.
+To cope with this situation the ELIs for the codes will contain the
+publication year of the code: “eli/code/rural/1955” and “eli/code/
+rural/1979”.
+However to facilitate using these URIs we recommend to define a
+default behaviour for the ELI without the year. The ELI without the
+year should redirect to the most recent version of the code.
+“/eli/code/rural” should have the same behaviour as “/eli/code/ru-
+ral/1979”.
+73
+
+===== [原文第 76 页] =====
+
+ELI implementation guide: Technical aspects
+Future ELI ontology enrichments
+The DILA wishes to be able to express the following metadata in
+ELI:
+ A link from an article of a consolidated version to the modifying
+act that created that article (eli:introduced_by?)
+ A notion of “quasi-modification”;
+ A link to the preceding or following article in a text (?), or a link to
+the previous or next temporal version of the same article.
+74
+
+===== [原文第 77 页] =====
+
+8. Annex C:
+ELI implementation in
+Ireland
+This section gives the report of the ELI workshop held in Dublin in Sep-
+tember 2015.
+ELI metadata implementation
+Properties that will definitely be used
+eISB will use the following fields from the ELI ontology to mark up
+its pages:
+ Is_part_of/has_part, is_realized_by/realizes, is_embod-
+ied_by/embodies to create the “skeleton” of the LegalResource,
+LegalExpression and Format;
+ uri_schema; a choice has to be made as to whether:
+ This should be expressed at all levels (LegalResource, Legal-
+Expression, Format). Thomas recommends to use it only at
+the LegalResource level;
+ This should contain the same value with a very generic pat-
+tern for every LegalResource, (e.g. /eli/{year}/{type}/{Natural
+identifier}/{Level 1...}/{Version}/{Point in Time}/{language})
+or a different pattern for each type of resource (e.g. for an
+act /eli/{year}/act/{natural identifier}, for the constitution /
+eli/cons/{language}, for an SI eli/{year}/si/{natural identifier}/
+made, etc.)
+Use cases associated to that property are unclear for now;
+this is not critical as eISB has clearly documented its ELI URI
+schemas (39).
+ Type_document (using the specific resource-type table);
+ Relevant_for: the value will always be a reference to Office
+of Publications country table for the value identifying Ireland,
+http://publications.europa.eu/resource/authority/country/IRL
+ Passed_by: the value for acts will be a URI identifying “Houses
+of Oireachtas”;
+(39) eISB ELI URI schemas documentation: http://www.irishstatutebook.ie/pdf/ELI_URI_
+schema.pdf
+75
+
+===== [原文第 78 页] =====
+
+ELI implementation guide: Technical aspects
+ Date_document: value for Act “date of signature of President” -
+value for SI “date of signature”;
+ Related_to: to link from the “content page” of an act (see below)
+to the act sections;
+ Basis_for / based_on: to link between the Acts and the Statu-
+tory Instruments;
+ Transposes: to link to transposed EU directives;
+ Language: the 2 values EN and GA will come for Office of Pub-
+lications language authority table: http://publications.europa.
+eu/resource/authority/language/ENG and http://publications.
+europa.eu/resource/authority/language/GLE
+ Title; “short title” for Act and “cited as” for SIs
+ Published_in: the value will always be http://www.irishstatute-
+book.ie/
+ Description; “long title” for Act and “explanatory note” for SIs
+ Publisher: value for Act - “Houses of the Oireachtas Service” for
+SI “Government Publications” - Automated. Not suitable for pre-
+1922 Legislation.
+ Format: the 2 relevant values are:
+ http://www.iana.org/assignments/media-types/application/
+pdf for PDF
+ http://www.iana.org/assignments/media-types/text/html
+for HTML
+ Version: using the specific version table;
+ Version_date: Only for Constitution and Revised Acts - value for
+Constitution “date of printed version” and value for Revised Acts
+“date of revision”
+ Rightsholder: “Houses of the Oireachtas Service” as a String
+ Legal_value: value for Acts and SIs “Official” as per ELI defiini-
+tion. Revised Acts will have a null value.
+Properties that could be used (in the future)
+eISB could use the following fields in the future:
+ Id_local to store the bill number (currently not available);
+ Is_about either by reusing Eurovoc or an house-made list of
+terms;
+76
+
+===== [原文第 79 页] =====
+
+ Licence: when an Open Data licence will be published in Ireland
+(pending);
+Properties that will not be used, and why
+Amongst other, eISB will not use the following fields:
+ Is_exemplified_by, since the ELI format URI will directly return
+the physical file (no need to put an additional reference to a
+physical file);
+ Date_publication: because eISB is a re-publisher only and the-
+Official Gazette in Ireland only notifies the text, but don’t publish
+it.
+ In_force, first_date_entry_into_force, date_no_longer_in_
+force: too complex to administer e.g. An individual Act may con-
+tain provisions not yet in force;
+ Transposed_by: because this link is to be indicated by the Of-
+fice of Publications;
+ Rights: it is unclear what should be stated in this property;
+ELI RDFa Markup example
+Markup in a Statutory Instrument page
+It is recommended that, in a first approach, eISB includes the RDFa
+markup in a header at the top of the page, and not directly inside
+the page content. Following is the RDFa “header” that was manu-
+ally created during the workshop.
+<html xmlns=”http://www.w3.org/1999/xhtml”
+xml:lang=”en” lang=”en” prefix=”eli:http://data.europa.
+eu/eli/ontology#
+lr: http://www.irishstatutebook.ie/eli/2015/si/81/”>
+<!-- ELI skeleton -->
+<meta about=”lr:made” typeof=”eli:LegalResource” />
+<meta about=”lr:made/en” typeof=”eli:LegalExpression”
+/>
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/html” typeof=”eli:Format” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/html” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” />
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” property=”eli:is_embodied_by”
+resource=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/html” />
+77
+
+===== [原文第 80 页] =====
+
+ELI implementation guide: Technical aspects
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” property=”eli:realizes” resource=”http://
+www.irishstatutebook.ie/eli/2015/si/81/made” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made” property=”eli:is_realized_by”
+resource=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” />
+<!-- URI schema on LegalResource level only -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made” property=”eli:uri_schema” content=”http://
+www.irishstatutebook.ie/eli/{year}/{type}/{Natural
+identifier}/{Level 1...}/{Version}/{Point in Time}/
+{language}” xml:lang=”” />
+<!-- type of document from the reference table -->
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made” property=”eli:type_document”
+resource=”http://www.irishstatutebook.ie/resources/
+resource-type#SI” />
+<!-- URI value from the PO authority table -->
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made” property=”eli:relevant_for”
+resource=”http://publications.europa.eu/resource/
+authority/country/IRL” />
+<!-- Date of the document -->
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made” property=”eli:date_document”
+content=”2015-03-04” datatype=”xsd:date” />
+<!-- Reference to base act -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made” property=”eli:based_on” resource=”http://
+www.irishstatutebook.ie/eli/1972/act/27/enacted” />
+<!-- Tranposition link to directive -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made” property=”eli:transposes” resource=”http://
+data.europa.eu/eli/dir/2014/68/oj” />
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made” property=”eli:description” content=”The
+European Union (Pressure Equipment) (Amendment)
+Regulations 2015 gives effect to the transposition
+requirements of Article 49(1) of Directive 2014/68/EU
+of the European Parliament and of the Council of the 15
+May 2014 on the harmonisation of the laws of the Member
+States relating to the making available on the market of
+pressure equipment.
+Article 49(1) of Directive 2014/68/EU requires Member
+States to adopt the laws, regulations and administrative
+provisions necessary to comply with Article 13 which
+relates to the Classification of Pressure Equipment.
+The effect of Article 13 is to align the classification of
+pressure equipment with Regulation (EC) No. 1272/2008
+which implements the Globally Harmonised System of
+Classification and Labelling of Chemicals that has been
+adopted at international level within the United Nations
+structure.
+78
+
+===== [原文第 81 页] =====
+
+These Regulations will amend the European Communities
+(Pressure Equipment) Regulations 1999 ( S.I. No. 400 of
+1999 ) and come into operation from 1 June 2015.
+The remaining provisions of Directive 2014/68/EU are due
+to be transposed into national legislation to take effect
+from 19 July 2016.” />
+<!-- Version : made . On the LegalResource. No version_
+date for SI -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made” property=”eli:version” resource=”http://
+www.irishstatutebook.ie/resources/version#MADE” />
+<!-- Language -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” property=”eli:language” resource=”http://
+publications.europa.eu/resource/authority/language/
+ENG” />
+<!-- Title -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” property=”eli:title” content=”European
+Communities (Pressure Equipment) (Amendment) Regulations
+2015.” xml:lang=”en” />
+<!-- Publisher : we choose to put this metadata on the
+expression level -->
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en” property=”eli:publisher”
+content=”Government Publications” xml:lang=”en” />
+<!-- published_in -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/html” property=”eli:published_in”
+content=”http://irishstatutebook.ie/” xml:lang=”” />
+<!-- Format information to tell this is HTML -->
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/html” property=”eli:format”
+resource=”http://www.iana.org/assignments/media-types/
+text/html” />
+<!-- rightsholder. lang ? -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/html” property=”eli:rightsholder”
+content=”Houses of the Oireachtas Service” xml:lang=””
+/>
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/html” property=”eli:licence”
+resource=”http://fill.this.value” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/html” property=”eli:legal_
+value” resource=”http://data.europa.eu/eli/
+ontology#LegalValue-official” />
+<!-- declaration of the PDF format -->
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/pdf” typeof=”eli:Format” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/pdf” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” />
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en” property=”eli:is_embodied_by”
+79
+
+===== [原文第 82 页] =====
+
+ELI implementation guide: Technical aspects
+resource=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/pdf” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/pdf” property=”eli:format”
+resource=”http://www.iana.org/assignments/media-types/
+application/pdf” />
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/pdf” property=”eli:rightsholder”
+content=”Houses of the Oireachtas Service” xml:lang=””
+/>
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/pdf” property=”eli:licence”
+resource=”http://fill.this.value” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2015/si/81/made/en/pdf” property=”eli:legal_
+value” resource=”http://data.europa.eu/eli/
+ontology#LegalValue-official” />
+<meta about=”http://www.irishstatutebook.ie/eli/2015/
+si/81/made/en/pdf” property=”eli:published_in”
+content=”http://irishstatutebook.ie/” xml:lang=”” />
+Markup in year listing page
+eISB provides pages that contain the list of the acts published in a
+given year. These pages can also contain ELI RDFa markup similar to
+the one manually created, that does not contain the full set of ELI
+properties, but just the ones corresponding to the available infor-
+mation in that page: Title and link to the PDF and HTML.
+<!-- Act -->
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1” typeof=”eli:LegalResource” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted” typeof=”eli:LegalResource” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2002/act/1/enacted” property=”eli:is_part_of”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+act/1” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en” typeof=”eli:LegalExpression” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2002/act/1/enacted/en” property=”eli:realizes”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en” property=”eli:title” content=”State
+Authorities (Public Private Partnership Arrangements)
+Act, 2002” xml:lang=”en” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en/pdf” typeof=”eli:Format” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en/pdf” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en/html” typeof=”eli:Format” />
+80
+
+===== [原文第 83 页] =====
+
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en/html” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+act/1/enacted/en” />
+<!-- Constitutional Amendment -->
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26” typeof=”eli:LegalResource” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted” typeof=”eli:LegalResource” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2002/ca/26/enacted” property=”eli:is_part_of”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+ca/26” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en” typeof=”eli:LegalExpression” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2002/ca/26/enacted/en” property=”eli:realizes”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en” property=”eli:title” content=”Twenty-
+Sixth Amendment of the Constitution Act, 2002”
+xml:lang=”en” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga” typeof=”eli:LegalExpression” />
+<meta about=”http://www.irishstatutebook.ie/
+eli/2002/ca/26/enacted/ga” property=”eli:realizes”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga” property=”eli:title” content=”An
+tAcht um anSéú Leasú is Fiche ar an mBunreacht, 2002”
+xml:lang=”ga” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en/pdf” typeof=”eli:Format” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en/pdf” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en/html” typeof=”eli:Format” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en/html” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/en” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga/pdf” typeof=”eli:Format” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga/pdf” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga/html” typeof=”eli:Format” />
+<meta about=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga/html” property=”eli:embodies”
+resource=”http://www.irishstatutebook.ie/eli/2002/
+ca/26/enacted/ga” />
+81
+
+===== [原文第 84 页] =====
+
+ELI implementation guide: Technical aspects
+Implementation of the ELI model
+Use of « 4 layers » variant of the ELI model for Acts
+eISB needs to handle both language-specific versions of the acts
+(English and Irish) and different temporal versions of the acts (en-
+acted or revised). Discussions during the workshop shown that this
+structure fitted nicely with the « 4 layers » variant of the ELI model:
+1. (Abstract) Legal Resource: the top layer represents the act in-
+dependently of its temporal version and its language;
+2. Legal Resource: the second layer represents an act in a specific
+version (enacted or revised at a certain point-in-time), indepen-
+dently of its language;
+3. Legal Expression: the third layer represents a language-spe-
+cific variant of a specific temporal version of an act; it is noted
+however that the acts are published only in the language they
+have been enacted in. English and Irish versions only apply to
+Constitutional Amendment acts;
+4. Format: the PDF or HTML format for one of the expression
+above;
+The overall eISB ELI schema is /eli/{type}/{natural identfier}/{level
+1...}/{version}/{language}. Additionally, multiple formats can be in-
+dicated at the end of the URI. This follows the hierarchy described
+above so this does not imply a change in the URI schema.
+Use of « 3 layers » variant of the ELI model for Statutory
+Instruments
+Statutory Instruments exists only in one version: « made ». They can
+be translated in English and Irish. This means Statutory Instruments
+can be represented using only 3 layers:
+1. Legal Resource: the first layer represents the SI in its “made” ver-
+sion independently of its language;
+2. Legal Expression: the second layer represents a language-spe-
+cific variant of the SI;
+3. Format: the PDF or HTML format for one of the expression
+above;
+Structure of « /contents » page and sections
+URI behaviors
+In eISB, the 3 following URIs give the same result:
+82
+
+===== [原文第 85 页] =====
+
+ The URI for the “Abstract Legal Resource” level of an act (e.g. /
+eli/2012/act/10)
+ The URI for its « enacted » temporal version (e.g. /eli/2012/
+act/10/enacted),
+ The english variant of the enacted version of the act (e.g. /
+eli/2012/act/10/enacted/en)
+The result returned is always the “contents” page.
+Contents page
+The « contents page » gives the table of contents of the sections
+and schedules of the act and also the long title. Links are clickable
+and allow navigating to independent pages for each section (each
+section has its own page). Furthermore a « full page » displaying
+the entire act, including all contents/sections/schedules, already
+exists (for printing purposes).
+It was discussed that the « contents page », being the natural entry
+point for the act, would contain the RDFa metadata, and links to
+the section pages and the full page. The structure of links that was
+discussed between content page, full page, and section pages is
+the following:
+83
+
+===== [原文第 86 页] =====
+
+ELI implementation guide: Technical aspects
+ There is a typical FRBR structure (Abstract LegalResource /
+eli/2012/act/1, LegalResource /eli/2012/act/1/enacted, LegalEx-
+pression /eli/2012/act/1/enacted/en);
+ There are 2 formats in this diagram (more exists in reality, in-
+cluding XML): the “/print” format that displays the full, printable,
+content of the act, and the “/html” format, which is the contents
+page; they both “eli:embodies” the LegalExpression;
+ The ELI RDFa markup for the entire LegalResource is physically
+embedded in the “/html” format page;
+ Separate URIs are created to identify the Table of Content of the
+act, each sections, and each schedule, following the URI pattern
+/eli/{type}/{natural identfier}/{level 1...}; each of these URI will be
+linked to the Abstract LegalResource:
+ “eli:has_part” triples between the Abstract LegalResource and
+each subelement will be encoded in the “/html” format;
+ “eli:is_part_of” triples between a subelement (ToC, section,
+schedule) and the Abstract LegalResource will be encoded in
+each of the subelement HTML page;
+ The ToC subelement URI redirects to the “/html” format of the
+complete LegalResource, since this page already displays the
+Table of Content of the page;
+Sections
+The sections of an act are declared as eli:LegalResource. But only
+the title is an interesting metadata, so it was discussed that:
+ The full LegalResource / LegalExpression / Format skeleton
+would not be implemented for section pages;
+ The title of the section would simply be expressed directly on
+the LegalResource identifying the section using a DublinCore
+dc:title property.
+ The LegalResource for the section is declared as « eli:is_part_of »
+the ELI of the complete act.
+Currently section pages are implemented only for enacted ver-
+sions, not revised versions.
+84
+
+===== [原文第 87 页] =====
+
+Links between Acts
+Links to official translations held on a separate website
+If a link needs to be made to a translation of the same act, but
+published in a separate website, the idea would be the following:
+1. That translation should be regarded as a different Legal Expres-
+sion of the same Act;
+2. As such, the Legal Resource representing the act in one of its
+specific temporal version (enacted or revised) should link to that
+Legal Expression using the “eli:is_realized_by” property;
+3. The translation will not have an ELI URI if ELI is not implemented
+on the external website;
+The result could be the following metadata inserted in the Act
+page:
+<meta about=”http://www.irishstatutebook.ie/eli/2012/
+act/1/enacted” property=”eli:is_realized_by”
+resource=”http://www.link.to.the.external.translation.
+file” />
+Links to revised versions of an act
+Enacted and revised versions of the same act will « implicitly » be
+grouped together under the same « Abstract Legal Resource » URI
+because they will both refer to that same URI using the « eli :is_
+part_of » property :
+In the enacted version of the act, we will have this metadata :
+<meta about=”http://www.irishstatutebook.ie/eli/2012/
+act/1/enacted” property=”eli:is_part_of” resource=”
+http://www.irishstatutebook.ie/eli/2012/act/1” />
+In the revised version of the act, we will have this metadata :
+<meta about=”http://www.irishstatutebook.ie/eli/2012/
+act/1/revised/2013-12-03” property=”eli:is_part_of”
+resource=” http://www.irishstatutebook.ie/eli/2012/
+act/1” />
+If one needs to refer precisely to a revised version of an act in an-
+other ELI property, for example “eli:related_to”, the ELI URI of the
+revised act can be used:
+<meta about=”http://www.irishstatutebook.ie/eli/2013/
+act/45/enacted” property=”eli:related_to” resource=”
+http://www.irishstatutebook.ie/eli/2012/act/1/
+revised/2013-12-03” />
+85
+
+===== [原文第 88 页] =====
+
+ELI implementation guide: Technical aspects
+Table of Acts with enacted version, revised versions and
+official translations
+The eISB website might need to include a table that lists acts, with
+for each of them its enacted version, revised versions and official
+translations. The table may have (very roughly) the following struc-
+ture:
+Official
+Act Enacted version Revised versions translations
+View as revised
+on 22 February
+2013
+No. 12/2007 View as enacted View as revised Official
+(Carbon Fund on the 7th April on 31 december translation in
+Act 2007) 2007 2015 Irish
+No. 30/2014
+(Freedom of View as enacted View as revised
+Information Act on the 10th on 2 September
+2014) January 2015 2015 none
+… … … …
+We give below generic guidelines on how this use case could be
+encoded in ELI. This is not definitive and will require further analysis
+before being actually implemented:
+ Each line in this table, from a conceptual point of view, corre-
+sponds to an “abstract legal resource”, that is, the act indepen-
+dently of of its temporal version.
+ The /enacted/ version and /revised/ versions of each act are
+specific temporal version of the same abstract legal resource;
+ The official translation, as described above in the section above
+“Links to official translations held on a separate website”, is a spe-
+cific Legal Expression of the /enacted/ version of the act (or of
+one of the /revised/ version, if it is the translation of a revised
+version;
+This would lead to the following ELI metadata encoded in the page
+(expressed in Turtle syntax for improved readability):
+We give here only the important structural metadata, other metadata
+like titles, date, versions can also be included following the rules de-
+scribed in the “ELI metadata implementation” section above.
+@prefix eisb: <http://www.irishstatutebook.ie/>
+# this is the abstract LegalResource corresponding to
+the first row
+eisb:eli/2007/act/12 a eli:LegalResource .
+# we declare the /enacted/ and /revised/ versions of
+this act,
+86
+
+===== [原文第 89 页] =====
+
+# and link each of them to the abstract LegalResource
+header
+# using the eli:is_part_of property
+eisb:eli/2007/act/12/enacted a eli:LegalResource .
+eisb:eli/2007/act/12/enacted eli:is_part_of
+eisb:eli/2007/act/12 .
+eisb:eli/2007/act/12/revised/2013-02-22 a
+eli:LegalResource .
+eisb:eli/2007/act/12/revised/2013-02-22 eli:is_part_of
+eisb:eli/2007/act/12 .
+eisb:eli/2007/act/12/revised/2015-12-31 a
+eli:LegalResource .
+eisb:eli/2007/act/12/revised/2013-12-31 eli:is_part_of
+eisb:eli/2007/act/12 .
+# we declare the translation as a LegalExpression of the
+/enacted/ version
+<http://www.link.to.the.external.translation.file> a
+eli:LegalExpression .
+<http://www.link.to.the.external.translation.file>
+eli:realizes eisb:eli/2007/act/12/enacted .
+<http://www.link.to.the.external.translation.file>
+eli:language <http://publications.europa.eu/resource/
+authority/language/GLE>.
+# we declare the abstract LegalResource corresponding
+to the second row
+eisb:eli/2014/act/30 a eli:LegalResource .
+# we declare the /enacted/ and /revised/ versions of
+this act,
+# and link each of them to the abstract LegalResource
+header
+# using the eli:is_part_of property
+eisb:eli/2014/act/30/enacted a eli:LegalResource .
+eisb:eli/2014/act/30/enacted eli:is_part_of
+eisb:eli/2014/act/30 .
+eisb:eli/2014/act/30/revised/2015-09-02 a
+eli:LegalResource .
+eisb:eli/2014/act/30/revised/2015-09-02 eli:is_part_of
+eisb:eli/2014/act/30 .
+Authority lists creation
+Required authority lists
+We have determined that the following authorities list are needed:
+ List of resource types;
+ List of version statuses;
+Additionally, a single value has to be defined for the “eli:passed_by”
+metadata, to identify “Houses of the Oireachtas” (only for Acts).
+87
+
+===== [原文第 90 页] =====
+
+ELI implementation guide: Technical aspects
+Procedure to publish the authority lists
+The procedure to publish these authority lists is the following:
+1. Create a SKOS file to declare the URIs of the values (one file per
+list);
+a. the SKOS file should use a “hash namespace” to declare
+its value, (e.g. http://www.exemple.ie/tables/resource-
+type#VALUE_1);
+b. each value should have at least an English and a Irish label;
+c. each value can include a definition (in English and Irish);
+d. the list of values can be organized hierarchically;
+2. Create an HTML page with the documentation of each of the
+values (typically in a table). It is possible to draw inspiration from
+what the OPEU uses, for example its resource-type table (40);
+3. Make both of the file (SKOS and RDF) accessible on the web
+server, e.g: resource-type.rdf and resource-type.html
+4. (Optional) implement content negotiation on top of the 2 files,
+to return either the RDF variant or the HTML variant depend-
+ing on the client preferences. This can typically be done using
+Apache directives, by following the Recipe 3 from the “Best Prac-
+tices Recipes for publishing RDF vocabularies” (41)
+Resource type authority list as SKOS
+The following SKOS file was created for the declaration of the re-
+source types:
+<rdf:RDF x m l n s : r d f = ” h t t p : / / w w w .
+w3.org/1999/02/22-rdf-syntax-ns#”
+xmlns:rdfs=”http://www.w3.org/2000/01/rdf-
+schema#”
+xmlns:skos=”http://www.w3.org/2004/02/skos/
+core#”>
+<skos:ConceptScheme rdf:about=”http://www.
+irishstatutebook.ie/resources/resource-type”>
+<rdfs:label xml:lang=”en”>Irish Statute Book
+Resource Types Table</rdfs:label>
+</skos:ConceptScheme>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/resource-type#ACT”>
+(40) Office of Publication Resource Type table HTML variant: http://publications.europa.
+eu/mdr/resource/authority/resource-type/html/resourcetypes-eng.html and SKOS
+variant: http://publications.europa.eu/mdr/resource/authority/resource-type/skos/
+resourcetypes-skos.rdf
+(41) Best Practices Recipes for Publishing RDF Vocabularies: http://www.w3.org/TR/swbp-
+vocab-pub/#recipe3
+88
+
+===== [原文第 91 页] =====
+
+<skos:inScheme rdf:resource=“http://www.
+irishstatutebook.ie/resources/resource-type“/>
+<skos:prefLabel xml:lang=”en”>Act</skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”></skos:prefLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/resource-type#SI”>
+<skos:inScheme rdf:resource=”http://www.
+irishstatutebook.ie/resources/resource-type”/>
+<skos:prefLabel xml:lang=”en”>Statutory Instrument</
+skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”></skos:prefLabel>
+<skos:altLabel xml:lang=”en”>Statutory Rules
+Orders</skos:altLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/resource-type#CA”>
+<skos:inScheme rdf:resource=“http://www.
+irishstatutebook.ie/resources/resource-type“/>
+<skos:prefLabel xml:lang=”en”>Constitutional
+Amendment</skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”></skos:prefLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+<skos:broader rdf:resource=”http://www.
+irishstatutebook.ie/resources/resource-type#ACT” />
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/resource-type#PRV”>
+<skos:inScheme rdf:resource=“http://www.
+irishstatutebook.ie/resources/resource-type“/>
+<skos:prefLabel xml:lang=”en”>Private Act</
+skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”></skos:prefLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+<skos:broader rdf:resource=”http://www.
+irishstatutebook.ie/resources/resource-type#ACT” />
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/resource-type#CONS”>
+<skos:inScheme rdf:resource=“http://www.
+irishstatutebook.ie/resources/resource-type“/>
+<skos:prefLabel xml:lang=”en”>Constitution</
+skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”></skos:prefLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+</skos:Concept>
+</rdf:RDF>
+89
+
+===== [原文第 92 页] =====
+
+ELI implementation guide: Technical aspects
+Version statuses authority list as SKOS
+The following SKOS file was created for the declaration of the version
+statuses:
+<rdf:RDF xmlns:rdf=”http://www.w3.org/1999/02/22-
+rdf-syntax-ns#”
+xmlns:rdfs=”http://www.w3.org/2000/01/rdf-
+schema#”
+xmlns:skos=”http://www.w3.org/2004/02/skos/
+core#”>
+<skos:ConceptScheme rdf:about=”http://www.
+irishstatutebook.ie/resources/version”>
+<rdfs:label xml:lang=”en”>Irish Statute Book Version
+Table</rdfs:label>
+</skos:ConceptScheme>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/version#ENACTED”>
+<skos:inScheme rdf:resource=“http://www.
+irishstatutebook.ie/resources/version“/>
+<skos:prefLabel xml:lang=”en”>Enacted</skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”>...</skos:prefLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+<skos:scopeNote xml:lang=”en”>Enacted version
+only applies to Acts and not Statutory Instruments.</
+skos:scopeNote>
+<skos:related rdf:resource=”http://www.
+irishstatutebook.ie/resources/resource-type#ACT” />
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/version#REVISED”>
+<skos:inScheme rdf:resource=“http://www.
+irishstatutebook.ie/resources/version“/>
+<skos:prefLabel xml:lang=”en”>Revised</skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”>...</skos:prefLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+<skos:scopeNote xml:lang=”en”>Revised version
+only applies to Acts and not Statutory Instruments.</
+skos:scopeNote>
+<skos:related rdf:resource=”http://www.
+irishstatutebook.ie/resources/resource-type#ACT” />
+</skos:Concept>
+<skos:Concept rdf:about=”http://www.irishstatutebook.
+ie/resources/version#MADE”>
+<skos:inScheme rdf:resource=“http://www.
+irishstatutebook.ie/resources/version“/>
+<skos:prefLabel xml:lang=”en”>Made</skos:prefLabel>
+<skos:prefLabel xml:lang=”ga”>...</skos:prefLabel>
+<skos:definition xml:lang=”en”>...</skos:definition>
+<skos:scopeNote xml:lang=”en”>Made version only
+applies to Statutory Instruments and not to Acts.</
+skos:scopeNote>
+<skos:related rdf:resource=”http://www.
+irishstatutebook.ie/resources/resource-type#SI” />
+</skos:Concept>
+</rdf:RDF>
+90
+
+===== [原文第 93 页] =====
+
+OP Cellar queries
+Objective
+The objective is to fetch information from the Cellar on the trans-
+posed directives. This additional information will be presented on
+the eISB website to give the user more information about the trans-
+posed directive.
+The information would be in a separate tab in the website, and
+shown only when the user chooses to display it.
+The additional information shown could be similar to what Eur-Lex
+displays on a search result for a directive:
+Here we have (amongst other):
+ the title of the directive (in English);
+ direct access to its PDF and HTML content;
+ its “in force” status;
+ the form of the text (Directive) – probably not needed in the
+case of eISB since only directives will be transposed;
+ a direct access to its latest consolidated version;
+ the author;
+ the date of the document.
+Query exemple
+As a starting point, we have set up the following SPARQL query to
+retrieve the english title and the date of the directive:
+prefix cdm: <http://publications.europa.eu/ontology/
+cdm#>
+select STR(?title) ?date
+where {
+91
+
+===== [原文第 94 页] =====
+
+ELI implementation guide: Technical aspects
+?w a cdm:work .
+?w cdm:resource_legal_eli “http://data.europa.eu/eli/
+dir/1980/181/oj”^^xsd:anyURI .
+OPTIONAL { ?w cdm:work_date_document ?date . }
+?e cdm:expression_belongs_to_work ?w .
+?e cdm:expression_uses_language <http://publications.
+europa.eu/resource/authority/language/ENG> .
+?e cdm:expression_title ?title .
+}
+Pre-generate or on-the-fly
+The query can be either:
+ Run dynamically at the time the user opens the corresponding
+tab.
+ Advantages:
+* Real-time integration with the Cellar – if something
+changes in the Cellar, it is directly reflected in the page;
+ Drawbacks:
+* Extra-loading time for the user;
+* Requires an extra servlet/script on the server side to run
+the query (-ies) to the Cellar and generate the corre-
+sponding content to be displayed;
+* Depending on the number of users on eISB, this could
+send a large number of queries to the Cellar;
+ Run once at the time the HTML is generated from the XML files.
+ Advantages:
+* No extra loading when the end-user navigates;
+* No modification on the site architecture (no addition-
+nal servlet or scrip);
+ Drawbacks:
+If the data changes in the Cellar, the HTML pages need to be regen-
+erated to be refreshed;
+Additional analysis is required to determine the best approach. A
+mixed approach where the query is done dynamically but uses a
+cache to improve performance and avoids stressing the Cellar with
+a large number of requests could be an optimal option.
+Followup actions
+1. Acts – create metadata and RDFa for a sample Act using the
+contents, section(s) and schedule(s) parts of the HTML file. Full
+metadata in “contents” page. Partial metadata in other pages.
+92
+
+===== [原文第 95 页] =====
+
+2. Acts – New URI Schema {level..} property of “contents” required
+for Acts. Example: < http://www.irishstatutebook.ie/eli/2015/
+act/14/contents/enacted/en/> that will resolve also as < http://
+www.irishstatutebook.ie/eli/2015/act/14/enacted/en>.
+3. SIs - create metadata and RDFa for a sample SI.
+4. SIs – Review metadata to be extracted from the OP cellar
+through a SPARQL query and displayed on a tab on the relevant
+eISB SI HTML page. Send to TF for SPARQL query script.
+5. eISB ELI Ontology – extract properties from ELI Ontology to be
+used for the eISB and publish as Excel file.
+6. Resource-type and version tables to be created as SKOS and
+HTML files and published to www.irishstatutebook.ie/resources.
+Apache server configuration changes for content negotiation.
+93
+
+===== [原文第 96 页] =====
+
+ELI implementation guide: Technical aspects
+9. Annex D:
+ELI implementation in
+Italy
+This section gives the report of the ELI workshop held in Paris in October
+2015.
+ELI URIs
+The following ELI URIs have been defined by IPZS:
+Gazzetta Ufficiale (www.gazzettaufficiale.it)
+ELIs identifying LegalResources starts with /eli/id:
+ /eli/id/{yyyy}/{mm}/{dd}/{codiceRedazionale}
+ /eli/id/{yyyy}/{mm}/{dd}/{codiceRedazionale}/{tipoSerie}
+Where:
+ yyyy: year of publication of the legal act
+ mm: month of publication of the legal act
+ dd: day of publication of the legal act
+ codiceRedazionale: unique identifier of the legal act
+ tipoSerie: serie of the Official Gazette
+ numeroAtto: number of the legal act
+ artXX: number of the article of the legal act
+Examples:
+ http://www.gazzettaufficiale.it/eli/id/2015/04/16/15G00055
+ http://www.gazzettaufficiale.it/eli/id/2015/04/16/15G00055/SG
+Besides, additional ELI have been defined to return lists of results,
+these don’t start with /eli/id:
+ /eli/{tipoAtto}/{yyyy}/{numeroAtto}/{artXX}
+ /eli/{tipoAtto}/{yyyy}/{numeroAtto}
+ /eli/{tipoAtto}/{annoAtto}
+ /eli/{tipoAtto}
+94
+
+===== [原文第 97 页] =====
+
+Examples:
+ http://www.gazzettaufficiale.it/eli/DECRETO/2015/41/2
+ http://www.gazzettaufficiale.it/eli/DECRETO/2015/41
+ http://www.gazzettaufficiale.it/eli/DECRETO/2015
+ http://www.gazzettaufficiale.it/eli/DECRETO
+Normattiva (www.normattiva.it)
+A long ELI URI was suggested for Normattiva:
+/eli/it/stato/{ente}/{annoProv}/{meseProvv}/{giornoProvv}/{tipo-
+Provv}/{sottoTipoProvv}/{dominio}/{annoPubbl}{numProvv}/art.
+{art}/{subArt}/{comma}/{dataVigenza}/{versione}/{lingua}
+Where:
+ yyyy: year of the legal act
+ numProvv: number of the legal act
+ art: number of the article of the legal act
+ dataVigenza: the point in time searched, expressed as a date in
+the following format “yyyymmdd”
+ versione: the value “CONSOLIDATED” for the version at a given
+point in time of the legal act., 0 for the original version of the
+legal act. In this last case the “dataVigenza” field is ignored
+Only the parameters in red above are currently implemented. We
+discussed that this URI is too long and complex and needs to be
+e-engineered. A new URI scheme will be proposed by IPZS.
+ELI metadata
+Classes
+Although the Italian legislation is published only in Italian, ELI re-
+quires the full FRBR structure to be used.In particular this requires
+an ELI URI to be defined for the LegalExpression level, although
+there will always be a single expression in Italian. The ELI URI for the
+LegalExpression level can be the same as the LegalResource level,
+with an additional “/ita” at the end.
+The URIs for the Format will have the format code appended to the
+URI of the expression, so “/ita/html”, “/ita/xml”, etc.
+95
+
+===== [原文第 98 页] =====
+
+ELI implementation guide: Technical aspects
+Properties
+Properties that will definitely be implemented
+ Eli:uri_schema: will contain the String “http://www.gazzettauf-
+ficiale.it//eli/id/{yyyy}/{mm}/{dd}/{codiceRedazionale}”. Only ex-
+pressed at the LegalResource level;
+ Eli:id_local: corresponds to the field “codiceRedazionale” in the
+database;
+ Eli:type_document: Corresponds to “tipoAtto” field in the data-
+base; a list of values need to be defined in SKOS;
+ Eli:passed_by: corresponds to “emettitore” value for the Italian
+Official Gazette;
+ Eli:date_document: Corresponds to the date of the legal act
+(data atto);
+ Eli:date_publication: Corresponds to the date of the Official
+Gazzette that contains the legal act;
+ Eli:in_force: This would probably apply to specific consolidated
+versions. This could be determined based on the first date of
+entry into force and the date no longer in force;
+ Eli:first_date_entry_in_force: maps to the “inizioVigenza” date;
+ Eli:date_no_longer_in_force: maps to the “fineVig” date;
+ Eli:changes: emendamenti, errata corrige, avvisi di rettifica
+ Eli:consolidates / eli:consolidated_by: Applies only to Nor-
+mattiva. Link between one consolidated version and the amend-
+ment that is integrated in this version. It could have impact on
+performance for very large acts;
+ Eli:transposes: Maps to the ELI URI of “Recepimenti e direttive
+UE”.
+ Eli:language: Always Italian. Use the URI http://publications.eu-
+ropa.eu/resource/authority/language/ITA
+ Eli:title: Maps to “TITOLO ATTO”. This will be marked up directly
+in the page and not repeated in the RDFa header;
+ Eli:publisher: IPZS for all the formats (URI http://ipzs.it)
+ Eli:format: Possible values are
+ http://www.iana.org/assignments/media-types/application/
+pdf,
+96
+
+===== [原文第 99 页] =====
+
+ http://www.iana.org/assignments/media-types/text/html,
+ and http://www.iana.org/assignments/media-types/text/
+xml;
+ Eli:version: The value will be always “Official Journal” for legal re-
+sources on www.gazzettaufficiale.it and “consolidated”, “original”
+for legal resources on www.normattiva.it. A table of values need
+to be defined in SKOS;
+ Eli:version_date: Date of consolidation for legal resource on
+www.normattiva.it;
+Properties that may be implemented or require additional analysis
+ Eli:relevant_for: Possibly used for the third serie of Official Ga-
+zette. Other serie could be related to national scope (Italy). To
+be evaluated;
+ Eli:is_about: A classification exists: “materia” data. URIs need to
+be defined for each term before this property can be used;
+ Eli:published_in: Actual URI or ELI URI of the Italian Official Ga-
+zette containing the legal resource. This would require the Of-
+ficial Gazette to have a URI (see below);
+ Eli:publishes: This would require the Official Gazette to have a
+URI (see below);
+ELI metadata publishing
+The following RDFa header was produced during the workshop on
+a sample page:
+<!-- FRBR ELI Skeleton -->
+”gu:id/2015/10/08/15A07510/sg”
+<meta about=
+”eli:LegalResource”
+typeof= />
+”gu:id/2015/10/08/15A07510/sg” ”eli:is_
+<meta about= property=
+realized_by”
+resource=”gu:id/2015/10/08/15A07510/sg/ita”/>
+”gu:id/2015/10/08/15A07510/sg/ita”
+<meta about=
+”eli:LegalExpression”
+typeof= />
+”gu:id/2015/10/08/15A07510/sg/ita” ”eli:is_
+<meta about= property=
+embodied_by” ”gu:id/2015/10/08/15A07510/sg/ita/html”
+resource= />
+”gu:id/2015/10/08/15A07510/sg/ita/html”
+<meta about=
+”eli:Format”
+typeof= />
+<!--
+Useful when an ELI URI of the Official Gazette will be
+defined
+<meta about=”gu:id/2015/10/08/15A07510/sg/ita/pdf”
+typeof=”eli:Format” />
+-->
+”gu:id/2015/10/08/15A07510/sg/ita” ”eli:is_
+<meta about= property=
+embodied_by” ”gu:id/2015/10/08/15A07510/sg/ita/xml”
+resource= />
+”gu:id/2015/10/08/15A07510/sg/ita/xml”
+<meta about=
+”eli:Format”
+typeof= />
+97
+
+===== [原文第 100 页] =====
+
+ELI implementation guide: Technical aspects
+<!-- end skeleton -->
+<!-- eli:uri_schema -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:uri_
+<meta about= property=
+schema” ”http://www.gazzettaufficiale.it/eli/id/{yyyy}/{mm}/{dd}/
+content=
+{codiceRedazionale}”
+/>
+<!-- eli:id_local -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:id_
+<meta about= property=
+local” ”15A07510”
+content= />
+<!-- Need to define URI for type of documents -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:type_
+<meta about= property=
+document” ”http://www.gazzettaufficiale.it/eli/tables/
+resource=
+resource-type#DECRETO”
+/>
+<!-- Need to define URI for issuers -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:passed_
+<meta about= property=
+by” ”http://www.gazzettaufficiale.it/eli/tables/
+resource=
+issuers#MINISTERO_DELL_INTERNO”
+/>
+<!-- Need to define URI for classification list -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:is_about”
+<meta about= property=
+”http://www.gazzettaufficiale.it/eli/tables/classification#123”
+resource= />
+”gu:id/2015/10/08/15A07510/sg” ”eli:is_about”
+<meta about= property=
+”http://www.gazzettaufficiale.it/eli/tables/classification#456”
+resource= />
+”gu:id/2015/10/08/15A07510/sg” ”eli:date_
+<meta about= property=
+document” ”2015-09-29” ”xsd:date”
+content= datatype= />
+”gu:id/2015/10/08/15A07510/sg” ”eli:date_pu
+<meta about= property=
+blication” ”2015-10-08” ”xsd:date”
+content= datatype= />
+<!-- Need to be dynamically evaluated using the dates.
+Need to be sure of the information published. Need to
+evaluate the performances (civil code) -->
+<!-- Make sense only for Normattiva portal -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:in_force”
+<meta about= property=
+”http://data.europa.eu/eli/ontology#InForce-inForce”
+resource= />
+<!-- Make sense only for Normattiva portal -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:first_
+<meta about= property=
+date_entry_in_force” ”2222-12-12” ”xsd:date”
+content= datatype= />
+<!-- Make sense only for Normattiva portal -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:date_no_
+<meta about= property=
+longer_in_force” ”2222-12-12” ”xsd:date”
+content= datatype= />
+<!-- eli:changes : makes sense mostly for Normattiva
+portal
+<meta about=”gu:id/2015/10/08/15A07510/
+sg” property=”eli:changes” resource=”gu:
+id/2015/10/08/99999999/sg” />
+-->
+<!-- eli:consolidates : makes sense only for Normattiva
+portal
+<meta about=”gu:id/2015/10/08/15A07510/
+sg” property=”eli:consolidates” resource=”gu:
+id/2015/10/08/99999999/sg” />
+<meta about=”gu:id/2015/10/08/15A07510/
+sg” property=”eli:consolidates” resource=”gu:
+id/2015/10/08/99999999/sg” />
+...
+-->
+98
+
+===== [原文第 101 页] =====
+
+<!-- Need to construct automatically the directive URI
+based on year and number -->
+”gu:id/2015/10/08/15A07510/sg” ”eli:transposes”
+<meta about= property=
+”http://data.europa.eu/eli/[typedocument]/[year]/[number]/
+resource=
+oj”
+/>
+gu:id/2015/10/08/15A07510/sg/ita”
+<meta about=”
+”eli:language” ”http://publications.europa.eu/
+property= resource=
+resource/authority/language/ITA”
+/>
+<!-- eli:title : will be marked up directly in the page
+content. It keeps the line breaks as they are declared
+in the page code. -->
+<!-- eli:published_in relates the Format level.
+Need to have a URI for the Official Gazette
+<meta about=”gu:id/2015/10/08/15A07510/sg/ita/html”
+property=”eli:published_in” resource=”http://www.
+gazzettaufficiale.it/eli/uri.of.the.official.gazette” />
+-->
+<!--
+The eli:publishes metadata could have sense only if
+we mark up the web page containing the list of the
+LegalResource of the Official Gazette
+Need to have a URI for the Official Gazette
+-->
+”gu:id/2015/10/08/15A07510/sg/ita”
+<meta about=
+”eli:publisher” ”http://www.ipzs.it”
+property= resource= />
+”gu:id/2015/10/08/15A07510/sg/ita/html”
+<meta about=
+”eli:format” ”http://www.iana.org/assignments/
+property= resource=
+media-types/text/html”
+/>
+”gu:id/2015/10/08/15A07510/sg/ita/xml”
+<meta about=
+”eli:format” ”http://www.iana.org/assignments/
+property= resource=
+media-types/text/xml”
+/>
+”gu:id/2015/10/08/15A07510/sg” ”eli:version”
+<meta about= property=
+”http://www.gazzettaufficiale.it/eli/tables/versions#OJ”
+resource= />
+URI identifiers for the Italian Official Journal
+The following proposition was discussed to assign an ELI to each
+issue of the Official Journal in Italy, in an idea similar to what legi-
+france.gouv.fr does:
+ /eli/gu/{serie}/{yyyy}/{mm}/{dd} is the base URI for the Italian
+UG. Shorter URIs (without days, month, etc.) don’t really make
+sense. The serie is the first criteria hierarchically.
+ /eli/gu/{serie}/{yyyy}/{mm}/{dd}/{gu_number} would be used in
+special cases where there are multiple numbers for one day. If
+the URI without {gu_number} is used:
+ Either return the corresponding serie if there is just one;
+ or return the list of all numbers published this day if there is
+an anbiguity;
+99
+
+===== [原文第 102 页] =====
+
+ELI implementation guide: Technical aspects
+ Annexes to the UG need to be identified too:
+ /eli/gu/{serie}/{yyyy}/{mm}/{dd}/{annexe_type}/{annexe_
+number} or /eli/gu/{serie}/{yyyy}/{mm}/{dd}/{gu_number}/
+{annexe_type}/{annexe_number} in case there are multiple
+numbers published on a single day;
+ The UG and its annexes exists in various formats, so we have:
+ /eli/gu/{serie}/{yyyy}/{mm}/{dd}/{gu_number}/{format}
+ /eli/gu/{serie}/{yyyy}/{mm}/{dd}/{gu_number}/{annexe_
+type}/{annexe_number}/{format}
+ The format can be html, pdf, or p7m
+All these URIs are not final remain to be validated.
+Other questions raised during the workshop
+Automated construction of ELI URIs
+The point was raised that it is currently impossible to discover au-
+tomatically how to construct the ELI URIs to refer to the legisla-
+tion of a particular country. One needs to read and understand the
+documentation published by the target country (which is not yet
+centralised in a registry), and write the software accordingly.
+It could be interesting to formally describe the structure of the ELI
+schema (using an RDF description or other technique), so that a
+software can automatically construct the ELI URI given the param-
+eters it knows.
+100
+
+===== [原文第 103 页] =====
+
+
+
+===== [原文第 104 页] =====
+
+ISBN 978-92-78-43991-0
+OA-09-24-036-EN-C

@@ -1,0 +1,1782 @@
+
+===== [原文第 62 页] =====
+
+Name Annotations Class Expressions
+UnitInvestmentTrust (unit Definition: an investment company which (a) is Parent Class: InvestmentCompany
+investment trust, unit investment organized under a trust indenture, contract of
+company) custodianship or agency, or similar instrument, (b)
+does not have a board of directors, and (c) issues
+only redeemable securities, each of which
+represents an undivided interest in a unit of
+specified securities; but does not include a voting
+trust
+Definition origin: Section 4, definition of
+investment companies, Investment Company Act
+of 1940 as amended and approved as of 3 January
+2012, see https://www.sec.gov/about/laws/ica40.pdf
+Properties
+Name Annotations Property Axioms
+hasDateEstablished (has date Definition: the date that the financial service provider Parent Property: hasDate
+established) was established
+Range: Date
+hasDateInsured (has date Definition: the date that the financial service provider Parent Property: hasDate
+insured) was first insured for the purposes of protecting client
+Range: Date
+accounts
+regulatesSupplyOf (regulates Definition: relates a regulatory agency to something Parent Property: governs
+supply of) it controls or supervises the availability of in some
+Domain: RegulatoryAgency
+market by means of rules and regulations
+Example: The Federal Reserve System, whose banks
+together comprise the central bank of the United
+States, supervises banking system and regulates the
+money supply in the US.
+9.3.3 Ontology: Markets
+This ontology defines the fundamental concepts for markets, exchanges, regulated markets, and multilateral trading
+facilities for use in the development of downstream FIBO domain ontologies that require them.
+Table 9.9 - Markets Ontology Metadata
+Metadata Term Value
+sm:filename Markets.rdf
+sm:fileAbbreviation fibo-fbc-fct-mkt
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/Markets/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20150801/FunctionalEntities/Markets/
+52 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 63 页] =====
+
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/ProductsAndServices/FinancialProductsAndServices/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegistrationAuthorities/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegulatoryAgencies/
+Figure 9.20 - Markets Class Hierarchy
+FIBO-Financial Business and Commerce, v1.0 53
+
+===== [原文第 64 页] =====
+
+Figure 9.20 provides an overview of concepts in the ontology including inheritance hierarchy and disjointness
+relationships. Subsequent figures highlight various aspects of the markets ontology.
+Figure 9.21 - Definition of Market and Market Identifier
+Figure 9.21 gives the definition of a market along with that of a market identifier.
+54 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 65 页] =====
+
+Figure 9.22 - Definition of an Exchange
+An exchange is required to have a market identifier, whereas the identifier is optional on the more general definition of
+a market, as shown in Figure 9.22.
+FIBO-Financial Business and Commerce, v1.0 55
+
+===== [原文第 66 页] =====
+
+Figure 9.23 - Definition of a Multilateral Trading Facility
+A multilateral trading facility has at least one market identifier, is managed by a financial service provider, and is
+governed by a jurisdiction. A registered multilateral trading facility is also registered with some registration authority,
+as shown in Figure 9.23.
+56 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 67 页] =====
+
+Figure 9.24 - Definition of a Regulated Market
+A regulated market has at least one market identifier, is regulated by a regulatory agency, and is governed by a
+jurisdiction, as shown in Figure 9.24.
+FIBO-Financial Business and Commerce, v1.0 57
+
+===== [原文第 68 页] =====
+
+Figure 9.25 - Definition of an Organized Trading Facility
+An organized trading facility has at least one market identifier, is managed by a financial service provider, and is
+governed by a jurisdiction, as shown in Figure 9.25. It is also disjoint with a regulated market and multilateral trading
+facility.
+Table 9.10 provides the detailed definitions and other annotations for the Markets ontology.
+Table 9.10 - Markets Ontology Details
+Classes
+Name Annotations Class Expressions
+Exchange (exchange) Definition: any organization, association, or group Parent Class: Market
+of persons, whether incorporated or
+Property Restriction: ≥ 1
+unincorporated, which constitutes, maintains, or
+isIdentifiedBy.MarketIdentifier (fibo-
+provides a market place or facilities for bringing
+fbc-fct-mkt-03)
+together purchasers and sellers of securities or for
+otherwise performing with respect to securities the
+functions commonly performed by a stock
+exchange as that term is generally understood, and
+includes the market place and the market facilities
+maintained by such exchange
+Definition origin: Securities Exchange Act of
+1934, as amended 12 August 2012
+Market (market) Definition: a market is a venue that allows buyers Parent Class: Venue
+and sellers of goods, commodities, services, etc. to
+Property Restriction: ≥ 0
+conduct business, including markets where
+isIdentifiedBy.MarketIdentifier (fibo-
+securities may be traded
+fbc-fct-mkt-01)
+58 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 69 页] =====
+
+Name Annotations Class Expressions
+MarketIdentifier (market Definition: identifier or code allocated to places of Parent Class: Identifier
+identifier, MIC) trade, i.e., stock exchanges, regulated markets,
+e.g., Electronic Trading Platforms (ECN), and
+unregulated markets, e.g., Automated Trading Property Restriction: = 1
+Systems (ATS) identifies.Market
+Definition origin: ISO 10383, Securities and (fibo-fbc-fct-mkt-02)
+related financial instruments - Codes for
+exchanges and market identification (MIC), Third
+edition, 2012-10-01.
+MultilateralTradingFacility Definition: a trading system that facilitates the Parent Class: Market
+(multilateral trading facility, exchange of financial instruments between
+MTF) multiple parties
+Property Restriction: ≥ 1
+Explanatory note: Multilateral trading facilities
+isIdentifiedBy.MarketIdentifier (fibo-
+allow eligible contract participants to gather and
+fbc-fct-mkt-04)
+transfer a variety of securities, especially
+instruments that may not have an official market.
+These facilities are often electronic systems
+controlled by approved market operators or larger Property Restriction: "
+investment banks. Traders will usually submit isManagedBy.FinancialServiceProvider
+orders electronically, where a matching software (fibo-fbc-fct-mkt-05)
+engine is used to pair buyers with sellers.
+Adapted from:
+Property Restriction: "
+http://www.investopedia.com/terms/m/multilateral_tradin
+isGovernedBy.Jurisdiction (fibo-fbc-fct-
+g_facility.asp
+mkt-06)
+OrganizedTradingFacility Definition: a multilateral system which is not an Parent Class: Market
+(organized trading facility, OTF) RM or an MTF and in which multiple third-party
+buying and selling interests in bonds, structured
+finance products, emission allowances or Property Restriction: ≥ 1
+derivatives are able to interact in the system in a isIdentifiedBy.MarketIdentifier (fibo-
+way that results in a contract in accordance with fbc-fct-mkt-11)
+the provisions of Title II of MiFID
+Explanatory note: Unlike RMs and MTFs,
+operators of OTFs will have discretion as to how Property Restriction: "
+to execute orders, subject to pre-transparency and isManagedBy.FinancialServiceProvider
+best execution obligations. (fibo-fbc-fct-mkt-12)
+Explanatory note: OTFs were introduced by the
+European Commission as part of MiFID II and are
+Property Restriction: "
+focused on non-equities such as derivatives and
+isGovernedBy.Jurisdiction (fibo-fbc-fct-
+cash bond markets.
+mkt-13)
+OTFs are intended to be similar in scope to a swap
+execution facility (SEF), a type of entity created
+by the Dodd-Frank Act in the U.S. The goal of
+SEFs and OTFs is to bring transparency and
+structure to OTC derivatives trading.
+Adapted from:
+http://www.marketswiki.com/mwiki/Organized_Trading _
+Facility
+FIBO-Financial Business and Commerce, v1.0 59
+
+===== [原文第 70 页] =====
+
+Name Annotations Class Expressions
+RegisteredMultilateralTrading Definition: a multilateral system operated by an Parent Class: MultilateralTradingFacility
+Facility (registered multilateral investment firm or market operator, which brings
+trading facility) together multiple third-party buying and selling
+interests in financial instruments in the system, in
+accordance with non-discretionary rules, in a way
+Property Restriction: " isRegisteredBy.
+that results in a contract in accordance with the
+RegistrationAuthority (fibo-fbc-fct-mkt-
+provisions of Title II of the MiFID II
+07)
+Adapted from: FpML
+RegulatedMarket (regulated Definition: a medium for the exchange of goods or Parent Class: Market
+market, RM) services over which a government body exerts a
+level of control. This control may require market
+participants to comply with environmental Property Restriction: ≥ 1
+standards, product-safety specifications, isIdentifiedBy.MarketIdentifier (fibo-
+information disclosure requirements and so on. fbc-fct-mkt-08)
+Explanatory note: In the financial community in
+the EU, a regulated market is more specifically
+defined as a multilateral system operated by and/or Property Restriction: " isRegulatedBy.
+managed by a market operator, which brings RegulatoryAgency (fibo-fbc-fct-mkt-09)
+together or facilitates the bringing together of
+multiple third-party buying and selling interests in
+financial instruments - in the system and in Property Restriction: "
+accordance with its non-discretionary rules - in a isGovernedBy.Jurisdiction (fibo-fbc-fct-
+way that results in a contract, in respect of the mkt-10)
+financial instruments admitted to trading under its
+rules and/or systems, and which is authorised and
+functions regularly and in accordance with the
+provisions of Title III of MiFID II.
+Adapted from:
+http://www.investopedia.com/terms/r/regulated-
+market.asp
+9.3.4 Ontology: Registration Authorities
+This ontology defines concepts for representation of registration authorities, registrars, registration-specific identifiers
+and related identification schemes, and registration authorities specific to ISO and the financial industry. Examples of
+financial industry registration authorities in the US include the Federal Deposit Insurance Corporation (FDIC) and the
+Securities Exchange Commission (SEC).
+Table 9.11 - Registration Authorities Ontology Metadata
+Metadata Term Value
+sm:filename RegistrationAuthorities.rdf
+sm:fileAbbreviation fibo-fbc-fct-ra
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/FBC/FunctionalEntities/
+RegistrationAuthorities/
+60 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 71 页] =====
+
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20150801/FunctionalEntities/RegistrationAuthorities/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+Figure 9.26 - Registration Authorities Class Hierarchy
+Figure 9.26 provides an overview of the basic concepts in the ontology including the primary inheritance hierarchy
+Subsequent figures highlight various aspects of the registration authorities ontology. Example international registries
+include the ISO registry for currency codes. Regional authorities relevant to FIBO include ESMA for European Union
+MiFID databases of multi-lateral trading facilities and central counterparties as well as legal entity identifier (LEI)
+registries, and national registries include the National Information Center for financial institutions regulated by the
+Federal Reserve in the United States, among others.
+FIBO-Financial Business and Commerce, v1.0 61
+
+===== [原文第 72 页] =====
+
+Figure 9.27 - Definition of Registration Authority
+Registration authorities provide registration services and manage registries as shown in Figure 9.27.
+62 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 73 页] =====
+
+Figure 9.28 - Definition of Registration Service
+Registration services are provided by registration authorities. A registration scheme provides the classification and
+organizational scheme for a registry, and defines the identification scheme for the relevant identifiers registered, as
+shown in Figure 9.28.
+FIBO-Financial Business and Commerce, v1.0 63
+
+===== [原文第 74 页] =====
+
+Figure 9.29 - Definition of Registrar
+A registrar is a person who represents the registration authority and has the capacity to provide registration services on
+behalf of the registration authority, as shown in Figure 9.29.
+64 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 75 页] =====
+
+Figure 9.30 - Definition of Registry Entry
+Figure 9.30 provides the definition of an entry in a given registry, which includes the registry identifier.
+FIBO-Financial Business and Commerce, v1.0 65
+
+===== [原文第 76 页] =====
+
+Figure 9.31 - Definition of Registry
+Figure 9.31 provides the definition of the registry itself, which consists of registry entries. Table 9.12 provides the
+definitions and other annotations for the Registration Authorities ontology.
+Table 9.12 - Registration Authorities Ontology Details
+Classes
+Name Annotations Class Expressions
+Registrar (registrar) Definition: a party that has the capacity to act as a Parent Class: ResponsibleParty
+representative of a registration authority to provide
+Property Restriction: = 1
+registration services, including official record
+hasIdentity.LegallyCapablePerson
+keeping
+(fibo-fbc-fct-ra-08)
+Adapted from: Barron's Dictionary of Business
+and Economic Terms, Fifth Edition, 2012 Property Restriction: $ isPlayedBy ((≥ 1
+hasCapacity.RegistrationCapacity) Ç (=
+1 represents.RegistrationAuthority))
+(fibo-fbc-fct-ra-09, fibo- fbc-fct-ra -10,
+fibo-fbc-fct-ra-11, fibo-fbc-fct-ra-12)
+66 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 77 页] =====
+
+Name Annotations Class Expressions
+RegistrationAuthority Definition: a formally constituted organization and Parent Class: ServiceProvider
+(registration authority, RA) legal entity that is responsible for maintaining a
+Property Restriction: = 1 hasIdentity
+registry and provides registration services
+(FormallyConstitutedOrganization Ç
+Adapted from: ISO/IEC 11179-3 Information LegalEntity)
+technology - Metadata registries (MDR) - Part 3:
+(fibo-fbc-fct-ra-01, fibo-fbc-fct-ra-02)
+Registry metamodel and basic attributes, Third
+edition, 2013-02-15 Property Restriction: ≥ 1
+manages.Registry
+(fibo-fbc-fct-ra-03)
+Property Restriction: $
+provides.RegistrationService
+(fibo-fbc-fct-ra-04)
+RegistrationCapacity Definition: the capacity of some natural person to Parent Class: LegalCapacity
+(registration capacity) formally register information in a registry on
+behalf of some registration authority
+RegistrationScheme (registration Definition: a scheme for organizing information Parent Class: ClassificationScheme
+scheme) and allocating identifiers to items in a registry
+Adapted from: ISO/IEC 11179-3 Information
+Parent Class: IdentificationScheme
+technology - Metadata registries (MDR) - Part 3:
+Registry metamodel and basic attributes, Third
+edition, 2013-02-15
+Property Restriction: $
+characterizes.Registry
+(fibo-fbc-fct-ra-06)
+Property Restriction: $
+defines.RegistryIdentifier
+(fibo-fbc-fct-ra-07)
+RegistrationService (registration Definition: a service provided to individuals Parent Class: Service
+service) and/or organizations to register items in a registry
+Property Restriction: ≥ 1
+isProvidedBy.RegistrationAuthority
+(fibo-fbc-fct-ra-05)
+FIBO-Financial Business and Commerce, v1.0 67
+
+===== [原文第 78 页] =====
+
+Name Annotations Class Expressions
+Registry (registry) Definition: a system, typically an information Parent Class: Collection
+system, that records the registration of items
+Adapted from: ISO/IEC 11179-3 Information
+Property Restriction: "
+technology - Metadata registries (MDR) - Part 3:
+hasRegistryEntry.RegistryEntry
+Registry metamodel and basic attributes, Third
+edition, 2013-02-15 (fibo-fbc-fct-ra-17)
+Property Restriction: = 1
+isCharacterizedBy.RegistrationScheme
+(fibo-fbc-fct-ra-18)
+Property Restriction: = 1
+isManagedBy.RegistrationAuthority
+(fibo-fbc-fct-ra-19)
+RegistryEntry (registry entry) Definition: an entry in a registry that specifies Parent Class: Reference
+something about the thing that is registered
+Adapted from: ISO/IEC 11179-3 Information
+Property Restriction: = 1
+technology - Metadata registries (MDR) - Part 3:
+isCharacterizedBy.RegistrationScheme
+Registry metamodel and basic attributes, Third
+edition, 2013-02-15 (fibo-fbc-fct-ra-13)
+Property Restriction: " isPartOf.Registry
+(fibo-fbc-fct-ra-14)
+Property Restriction: $
+comprises.RegistryIdentifier
+(fibo-fbc-fct-ra-15)
+RegistryIdentifier (registry Definition: an identifier associated with an entry in Parent Class: Identifier
+identifier) a registry, i.e., one that provides an index to the
+registry for the identified item
+Property Restriction: $
+Adapted from: ISO/IEC 11179-3 Information
+isIndexTo.Registry
+technology - Metadata registries (MDR) - Part 3:
+Registry metamodel and basic attributes, Third (fibo-fbc- fct-ra-16)
+edition, 2013-02-15
+68 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 79 页] =====
+
+Properties
+Name Annotations Property Axioms
+hasRegistrationDate (has Definition: Parent Property: hasDate
+registration date)
+Range: Date
+hasRegistryEntry (has registry Definition: Parent Property: hasPart
+entry)
+Domain: Registry
+Range: RegistryEntry
+isRegisteredBy (is registered Definition: indicates the registration authority that Range: RegistrationAuthority
+by) registers something
+isRegisteredIn (is registered Definition: indicates the registry that something is Range: Registry
+in) registered in
+registers (registers) Definition: links a registration authority to something Domain: RegistrationAuthority
+it registers
+specifies (specifies) Definition: states a fact about something
+9.3.5 Ontology: Regulatory Agencies
+This ontology defines general purpose concepts for representation of regulatory agencies, also known as regulatory
+authorities or regulators. Examples of financial industry regulatory agencies in the US include the Securities Exchange
+Commission, FINRA, and the FDIC, among others. The SEC and FINRA are both registration authorities and
+regulatory agencies. The FDIC is a regulatory agency and an insurer, and may be a registration authority for certain
+state-chartered banks in the US without bank holding companies.
+Table 9.13 - Regulatory Agencies Ontology Metadata
+Metadata Term Value
+sm:filename RegulatoryAgencies.rdf
+sm:fileAbbreviation fibo-fbc-fct-rga
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegulatoryAgencies/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20150801/FunctionalEntities/RegulatoryAgencies/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+FIBO-Financial Business and Commerce, v1.0 69
+
+===== [原文第 80 页] =====
+
+Figure 9.32 - Regulatory Agencies Class Hierarchy
+Figure 9.32 provides an overview of the basic concepts in the ontology including the primary inheritance hierarchy
+Subsequent figures highlight various aspects of the regulatory agencies ontology. Example regulatory agencies include
+the European Central Bank (ECB) in the EU, and the Office of the Comptroller of the Currency (OCC), which is part of
+the U.S. Department of the Treasury in the United States. Example government-issued licenses include bank charters
+issued by the OCC and various US state banking oversight agencies.
+70 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 81 页] =====
+
+Figure 9.33 - Definition of Regulatory Agency
+Figure 9.33 defines a regulatory agency as having the identity of both a formal business organization and a statutory
+body. It provides at least one regulatory service, has at least one jurisdiction, and may issue government-issued
+licenses.
+FIBO-Financial Business and Commerce, v1.0 71
+
+===== [原文第 82 页] =====
+
+Figure 9.34 - Definition of Regulatory Service
+A regulatory service is a service that is provided by at least on regulatory agency, as shown in Figure 9.34.
+72 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 83 页] =====
+
+Figure 9.35 - Definition of Examiner
+An examiner is a responsible party whose identity is that of a legally capable person, that is played by an individual
+who represents a regulatory agency and has regulatory capacity, as shown in Figure 9.35.
+FIBO-Financial Business and Commerce, v1.0 73
+
+===== [原文第 84 页] =====
+
+Figure 9.36 - Definition of Regulation
+Figure 9.36 provides the specification for a regulation, which is defined in law, issued by a regulatory agency, identified
+by an identifier, and that governs ‘something.’ Examples in financial services include the various banking regulations in
+the U.S., such as Regulation E, issued by the Federal Reserve, which governs Electronic Funds Transfers (EFT) and
+provides consumer protection related to EFTs.
+74 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 85 页] =====
+
+Figure 9.37 - Licensing Definitions
+Figure 9.37 provides the definitions related to licensing, including those for government-issued licenses. Examples of
+government-issued licenses include bank charters, among others. Table 9.14 provides the definitions and other
+annotations for the Regulatory Agencies ontology.
+Table 9.14 - Regulatory Agencies Ontology Details
+Classes
+Name Annotations Class Expressions
+Examiner (examiner) Definition: a party appointed by, and who has the Parent Class: ResponsibleParty
+capacity to act as an official representative of, a
+regulatory agency to provide examination, review,
+and other regulatory services Property Restriction: = 1
+hasIdentity.LegallyCapablePerson (fibo-
+Adapted from: Black's Law Dictionary, see
+fbc-fct-rga-07)
+http://thelawdictionary.org/examiner
+Property Restriction: $ isPlayedBy ((≥ 1
+hasCapacity.RegulatoryCapacity) Ç (=
+1 represents.RegulatoryAgency))
+(fibo-fbc-fct-rga-08, fibo- fbc-fct-rga -09,
+fibo-fbc-fct-rga-10, fibo-fbc-fct-rga-11)
+FIBO-Financial Business and Commerce, v1.0 75
+
+===== [原文第 86 页] =====
+
+Name Annotations Class Expressions
+GovernmentIssuedLicense Definition: grant of permission needed to legally Parent Class: License
+(government-issued license) perform some task, provide some service, exercise
+a certain privilege, or pursue some business or
+occupation Parent Class: LegalDocument
+Adapted from: Barron's Dictionary of Business
+and Economics Terms, Fifth Edition, 2012
+Property Restriction: $
+isIssuedBy.RegulatoryAgency
+(fibo-fbc-fct-rga-17)
+Property Restriction: = 1
+isIdentifiedBy.LicenseIdentifier (fibo-
+fbc-fct-rga-18)
+Regulation (regulation) Definition: a rule used to carry out a law Parent Class: LegalConstruct
+Explanatory note: Many government agencices
+issue regulations to administer laws.
+Property Restriction: ≥ 1
+Adapted from: Barron's Dictionary of Business hasDefinition.Law
+and Economics Terms, Fifth Edition, 2012
+(fibo-fbc-fct-rga-12)
+Property Restriction: = 1
+isIdentifiedBy.RegulationIdentifier
+(fibo-fbc-fct-rga-13)
+Property Restriction: = 1
+isIssuedBy.RegulatoryAgency (fibo-fbc-
+fct-rga-14)
+Property Restriction: ≥ 1 governs (fibo-
+fbc-fct-rga-15)
+RegulationIdentifier (regulation Definition: an identifier associated with a Parent Class: Identifier
+identifier) regulation
+Property Restriction: = 1
+identifies.Regulation
+(fibo-fbc-fct-rga-16)
+76 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 87 页] =====
+
+Name Annotations Class Expressions
+RegulatoryAgency (regulatory Definition: a public authority or government Parent Class: ServiceProvider
+agency, regulatory authority, agency responsible for exercising autonomous
+Property Restriction: ≥ 1
+regulatory body, regulator) authority over some area of human activity in a
+provides.RegulatoryService
+regulatory or supervisory capacity
+(fibo-fbc-fct-rga-01)
+Explanatory note: Typically, a regulatory agency is
+chartered to protect some constituancy, (e.g.,
+investors in the financial industry), to ensure the
+fairness and integrity of some market (e.g., the Property Restriction: ≥ 1
+securities market), and fair and safe business hasJurisdiction.Jurisdiction
+practices among the service providers in that
+(fibo-fbc-fct-rga-02)
+market.
+Example: See http://www.finra.org/AboutFINRA/
+for an example describing a regulatory agency. Property Restriction: = 1 hasIdentity
+(FormallyConstitutedOrganization Ç
+Adapted from:
+StatutoryBody)
+http://www.thefreedictionary.com/regulatory+agency
+(fibo-fbc-fct-rga-03, fibo-fbc-fct-rga-04)
+Adapted from:
+http://en.wikipedia.org/wiki/Regulatory_agency Property Restriction: ≥ 0
+issues.GovernmentIssuedLicense (fibo-
+fbc-fct-rga-05)
+RegulatoryCapacity (regulatory Definition: the capacity of some natural person to Parent Class: LegalCapacity
+capacity) regulate some industry, organization, or product by
+virtue of some certification program on behalf of
+some regulatory agency
+RegulatoryService (regulatory Definition: a service provided by a regulatory Parent Class: Service
+service) agency, which may include, but not be limited to,
+examination, monitoring, supervision, testing, or
+other capabilities required to ensure the integrity, Property Restriction: ≥ 1
+fairness, safety, or other capacity of a given isProvidedBy.RegulatoryAgency (fibo-
+industry, organization, or product fbc-fct-rga-06)
+Properties
+Name Annotations Property Axioms
+hasJurisdiction (has Definition: indicates the jurisdiction in which the Parent Property: has
+jurisdiction) regulatory agency has authority
+Domain: RegulatoryAgency
+Range: Jurisdiction
+issues (issues) Definition: officially makes something available or Parent Property: provides
+gives something to people to be used
+Domain: PartyInRole
+Adapted from: http://www.merriam-
+webster.com/dictionary/issue
+isIssuedBy (is issued by) Definition: indicates the party that issues something Parent Property: isProvidedBy
+Range: PartyInRole
+Inverse: issues
+isRegulatedBy (is regulated Definition: indicates the party that has issued a Parent Property: isGovernedBy
+by) particular license to some other party
+Range: RegulatoryAgency
+FIBO-Financial Business and Commerce, v1.0 77
+
+===== [原文第 88 页] =====
+
+Name Annotations Property Axioms
+regulates (regulates) Definition: governs or directs according to rule or Parent Property: governs
+law, typically an industry, organization, or product
+Domain: RegulatoryAgency
+Adapted from: http://www.merriam-
+webster.com/dictionary/regulate
+9.4 Module: Products and Services
+Table 9.15 - Products and Services Module Metadata
+Metadata Term Value
+sm:moduleName Products and Services
+sm:moduleAbbreviation FIBO-FBC-PAS
+sm:moduleVersion 1.0
+sm:moduleAbstract This module extends the Products and Services module in the
+Foundations (FND) specification, and includes ontologies
+describing financial products, financial services, financial
+service providers, product catalogs, and the like, as well as
+customer/client accounts.
+9.4.1 Ontology: Financial Products and Services
+This ontology defines concepts that extend the Foundations (FND) Products and Services concepts specifically for the
+financial industry, including financial product, financial service, and financial service provider.
+Table 9.16 - Financial Products and Services Ontology Metadata
+Metadata Term Value
+sm:filename FinancialProductsAndServices.rdf
+sm:fileAbbreviation fibo-fbc-pas-fpas
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/ProductsAndServices/FinancialProductsAndServices/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20160801/ProductsAndServices/FinancialProductsAndServ
+ices/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegulatoryAgencies/
+78 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 89 页] =====
+
+Figure 9.38 - Financial Products and Services Class Hierarchy
+Figure 9.38 provides an overview of the basic concepts in the ontology including the primary inheritance hierarchy
+Subsequent figures highlight various aspects of the financial products and services ontology.
+FIBO-Financial Business and Commerce, v1.0 79
+
+===== [原文第 90 页] =====
+
+Figure 9.39 - Financial Products and Catalogs
+Figure 9.39 shows the definition of a catalog, an extension to the definition of product, and the definition of a financial
+product.
+80 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 91 页] =====
+
+Figure 9.40 - Financial Services and Service Providers
+Figure 9.40 shows the definitions for financial services and service providers.
+FIBO-Financial Business and Commerce, v1.0 81
+
+===== [原文第 92 页] =====
+
+Figure 9.41 - Definition of Regulated Commodity
+Figure 9.41 shows how the definition of a basic commodity is extended to represent regulated commodities.
+82 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 93 页] =====
+
+Figure 9.42 - Definition of Exposure
+Figure 9.42 defines exposure as the extent to which an individual or organization is unprotected and open to damage,
+danger, risk of suffering a loss, or uncertainty, which could be anything, such as financial exposure, credit exposure,
+reputational exposure, legal exposure, and so forth, and financial exposure as being specific to some investment with
+respect to some party.
+FIBO-Financial Business and Commerce, v1.0 83
+
+===== [原文第 94 页] =====
+
+Figure 9.43 - Definition of Holding
+Figure 9.43 depicts a holding as an ownership stake in some asset or set of assets, and a position as a holding in a
+specific asset.
+84 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 95 页] =====
+
+Figure 9.44 - Definition of Trade
+Figure 9.44 defines a trade as transaction that is embodied in some contract, possibly identified by a trade identifier,
+possibly facilitated by a trader, and involving a contract, good, or service.
+FIBO-Financial Business and Commerce, v1.0 85
+
+===== [原文第 96 页] =====
+
+Figure 9.45 - Definition of a Basket
+Figure 9.45 defines a basket as a collection that has at least one constituent, and a basket constituent as something
+playing the role of a constituent of a basket.
+The details for the concepts defined in the financial products and services ontology are given in Table 9.17.
+86 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 97 页] =====
+
+Table 9.17 - Financial Products and Services Ontology Details
+Classes
+Name Annotations Class Expressions
+Basket (basket) Definition: a collection of goods, services, or other Parent Class: Collection
+things (e.g., financial contracts) that can be
+Property Restriction: $
+purchased and sold in some marketplace
+hasConstituent.BasketConstituent (fibo-
+Explanatory note: From a securities perspective, a fbc-pas-fpas-23)
+basket is a collection of products or securities that
+are designated to mimic the performance of a
+market. For investors, the market basket is the
+principal idea behind index funds, which are
+essentially a broad sample of stocks, bonds or
+other securities in the market; this provides
+investors with a benchmark against which to
+compare their investment returns.
+Explanatory note: A basket may be associated with
+a specific market sector, and may be delineated for
+the purposes of statistical analysis, such as for
+calculating CPI. According to the US Bureau of
+Labor Statistics (BLS), with respect to the CPI, a
+market basket is a package of goods and services
+that consumers purchase for day-to-day living. The
+weight of each item is based on the amount of
+expenditure reported by a sample of households.
+Adapted from:
+http://www.investopedia.com/terms/m/market_basket.asp
+Adapted from: http://www.merriam-
+webster.com/dictionary/market%20basket
+BasketConstituent (basket Definition: a component of a basket Parent Class: ThingInRole
+constituent)
+Property Restriction: $ isPlayedBy ($
+isConstituentOf.Basket) (fibo-fbc-pas-
+fpas-24, fibo-fbc-pas-fpas-25)
+Catalog (catalog) Definition: a list of goods and/or services available Parent Class: Publication
+for sale with their description and possibly prices,
+Property Restriction: "
+published as a printed or electronic document (e-
+isIdentifiedBy.Identifier (fibo-fbc-pas-
+catalog)
+fpas-01)
+Adapted from:
+Property Restriction: $
+http://www.businessdictionary.com/definition/catalog.ht
+ml characterizes.Product (fibo-fbc-pas-fpas-
+02)
+Exposure (exposure) Definition: the extent to which an individual or
+organization is unprotected and open to damage,
+danger, risk of suffering a loss, or uncertainty
+Example: Examples include financial exposure,
+credit exposure, legal exposure, credit rating
+exposure, reputational exposure, and so forth.
+Adapted from:
+http://www.businessdictionary.com/definition/exposure.h
+tml
+FIBO-Financial Business and Commerce, v1.0 87
+
+===== [原文第 98 页] =====
+
+Name Annotations Class Expressions
+FinancialExposure (financial Definition: the extent to which an individual or Parent Class: Exposure
+exposure) organization is open to risk of suffering a loss in a
+transaction, or with respect to some investment or
+set of investments, e.g., some holding; the amount Property Restriction: $
+one stands to lose in that transaction or investment appliesTo.PartyInRole (fibo-fbc-pas-fpas-
+11)
+Example: Examples in banking include the total
+amount of unsecured loans, the amount of loans
+advanced to a single borrower, group, industry, or
+country, and the probability of loss from
+devaluation, revaluation, or foreign exchange
+fluctuations.
+Adapted from:
+http://www.businessdictionary.com/definition/exposure.h
+tml
+Adapted from: Barron’s Dictionary of Business
+and Economics Terms, Fifth Edition, 2012
+FinancialIntermediationService Definition: any financial service in which a third Parent Class: FinancialService
+financial intermediation service) party (the intermediary) matches lenders and
+investors with entrepreneurs and other borrowers
+in need of capital
+Explanatory note: Often investors and borrowers
+do not have precisely matching needs, and the
+intermediary’s capital is put at risk to transform
+the credit risk and maturity of the liabilities to
+meet the needs of investors.
+Adapted from: Office of Financial Research (OFR)
+Annual Report, 2012, Glossary
+FinancialProduct (financial Definition: a product provided to consumers and Parent Class: Product
+product) businesses by financial institutions such as banks,
+Property Restriction: $
+insurance companies, brokerage firms, consumer
+isProvidedBy.FinancialServiceProvider
+finance companies, and investment companies all
+(fibo-fbc-pas-fpas-04)
+of which comprise the financial services industry
+Adapted from:
+http://www.investorwords.com/19080/financial_services.
+html
+FinancialService (financial Definition: a service provided to consumers and Parent Class: Service
+service) businesses by financial institutions such as banks,
+Property Restriction: $
+insurance companies, brokerage firms, consumer
+isProvidedBy.FinancialServiceProvider
+finance companies, and investment companies all
+(fibo-fbc-pas-fpas-05)
+of which comprise the financial services industry
+Adapted from:
+http://www.investorwords.com/19080/financial_services.
+html
+88 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 99 页] =====
+
+Name Annotations Class Expressions
+FinancialServiceProvider Definition: a legal entity licensed to provide Parent Class: Business
+(financial service provider) financial services to consumers and/or businesses
+Parent Class: ServiceProvider
+Adapted from:
+Property Restriction: $
+http://www.investorwords.com/19080/financial_services.
+html provides.FinancialService (fibo-fbc-pas-
+fpas-06)
+Property Restriction: = 1 hasIdentity
+(FormalBusinessOrganization Ç
+LegalEntity) (fibo-fbc-pas-fpas-07, fibo-
+fbc-pas-fpas-08)
+Holding (holding) Definition: real or personal property (assets), Parent Class: Ownership
+including but not limited to financial assets, to
+Property Restriction: $
+which one holds title and of which one has
+hasOwnedThing.Asset (fibo-fbc-pas-fpas-
+possession
+12)
+Explanatory note: Note that a holding may refer to
+a single asset, such as a piece of real estate, a
+portfolio of assets, multiple portfolios, and so
+forth, and is frequently aggregated over multiple
+assets.
+Adapted from: http://legal-
+dictionary.thefreedictionary.com/Holding
+Adapted from: Barron’s Dictionary of Business
+and Economics Terms, Fifth Edition, 2012
+Position (position) Definition: an investor’s stake, i.e., a holding, in a Parent Class: Holding
+particular asset (such as an individual security)
+Property Restriction: = 1
+Explanatory note: A position can be long or short, hasOwnedThing.Asset (fibo-fbc-pas-fpas-
+and it can be in any asset class, such as stocks, 13)
+bonds, futures, or options. A position can be open
+(current) or closed (past), but in general use, unless
+a position is specifically referred to as closed, the
+assumption is that it references an open position.
+Adapted from:
+http://www.investorwords.com/3748/position.html
+Adapted from: Barron’s Dictionary of Business
+and Economics Terms, Fifth Edition, 2012
+Product (extended) about: Product (fibo-fnd-pas-pas)
+Property Restriction: ≥ 0
+isCharacterizedBy.Catalog
+(fibo-fbc-pas-fpas-03)
+FIBO-Financial Business and Commerce, v1.0 89
+
+===== [原文第 100 页] =====
+
+Name Annotations Class Expressions
+RegulatedCommodity (regulated Definition: a commodity under the jurisdiction of Parent Class: Commodity
+commodity) the regulatory agency, such as the Commodities
+Futures Trading Commission (CFTF), which
+includes any commodity traded in an organized Property Restriction: $
+contracts market isGovernedBy.Jurisdiction
+Explanatory note: The CFTC polices matters of (fibo-fbc-pas-fpas-09)
+information and disclosure, fair trading practices,
+registration of firms and individuals, protection of
+customer funds, record keeping, and maintenance Property Restriction: "
+of orderly options and futures markets in the
+isRegulatedBy.RegulatoryAgency
+United States.
+(fibo-fbc-pas-fpas-10)
+Adapted from: Barron's Dictionary of Business
+and Economics Terms, Fifth Edition, 2012
+Trade (trade) Definition: an agreement between parties Parent Class: TransactionEvent
+participating in a voluntary negotiation and the
+Property Restriction: $
+exchange of goods and/or services for some
+isEmbodiedIn.Contract (fibo-fbc-pas-fpas-
+consideration (e.g., desired goods and services that
+14)
+someone else possesses)
+≥ 0 isIdentifiedBy.TradeIdentifier (fibo-
+Explanatory note: The advent of money as a
+fbc-pas-fpas-17)
+medium of exchange has allowed trade to be
+conducted in a manner that is much simpler and ≥ 0 isFacilitatedBy.Trader (fibo-fbc-pas-
+effective compared to earlier forms of trade, such
+fpas-19)
+as bartering. In financial markets, trading also can
+mean performing a transaction that involves the $ involves (Contract Ç Good Ç Service)
+selling and purchasing of a security. (fibo-fbc-pas-fpas-15, fibo-fbc-pas-fpas-
+16)
+Explanatory note: The seller must deliver the
+commodity sold to the buyer; the buyer must pay
+the agreed purchase price, which could be in the
+form of other goods or services, on the agreed
+date.
+Explanatory note: Trading activities typically
+include (a) regularly underwriting or dealing in
+securities; interest rate, foreign exchange rate,
+commodity, equity, and credit derivative contracts;
+other financial instruments; and other assets for
+resale, (b) acquiring or taking positions in such
+items principally for the purpose of selling in the
+near term or otherwise with the intent to resell in
+order to profit from short-term price movements,
+and (c) acquiring or taking positions in such items
+as an accommodation to customers or for other
+trading purposes. (Source: Instructions for
+Preparation of Consolidated Reports of Condition
+and Income (FFIEC 031 and 041), Schedule RC-D
+- Trading Assets and Liabilities, 2013.
+Adapted from:
+http://www.investopedia.com/terms/trade.asp
+Adapted from: Deutsche Bank Presentation on the
+Lifecycle of a Trade, available at
+http://www.slideshare.net/ahaline/23512555-
+tradelifecycle
+90 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 101 页] =====
+
+Name Annotations Class Expressions
+TradeIdentifier (trade identifier) Definition: an identifier for a trade Parent Class: Identifier
+Property Restriction: = 1 identifies.Trade
+(fibo-fbc-pas-fpas-18)
+Trader (trader) Definition: an individual or organization or Parent Class: ServiceProvider
+representative thereof that engages in the transfer
+Property Restriction: $ facilitates.Trade
+of financial assets in any financial market on
+(fibo-fbc-pas-fpas-20)
+behalf of a client or the financial services provider
+$ isPlayedBy ($
+Adapted from:
+http://www.investopedia.com/terms/t/trader.asp
+hasCapacity.ContractualCapability) (fibo-
+fbc-pas-fpas-21, fibo-fbc-pas-fpas-22)
+Properties
+Name Annotations Property Axioms
+facilitates (facilitates) Definition: provides the context in which an event, a
+task, a conversation or something else can occur
+Adapted from: http://www.webster-
+dictionary.org/definition/facilitate
+hasConstituent (has Definition: an essential part, component, or element Parent Property: hasPart
+constituent) of some collection or set
+Domain: Collection
+Adapted from: http://www.merriam-
+webster.com/dictionary/constituent
+isConstituentOf (is constituent Definition: identifies the collection that something is Parent Property: isPartOf
+of) an essential part, component, or element of
+Range: Collection
+Adapted from: http://www.merriam-
+Property Axiom: inverse of hasConstituent
+webster.com/dictionary/constituent
+isEmbodiedIn (is embodied in) Definition: identifies the representation or tangible Property Axiom: inverse of embodies
+form of something in some context
+Adapted from:
+http://www.collinsdictionary.com/dictionary/english/embodi
+es
+isFacilitatedBy (is facilitated Definition: identifies someone or something that Property Axiom: inverse of facilitates
+by) expedites some event, transaction, conversation, or
+something else in some context
+Adapted from: http://www.webster-
+dictionary.org/definition/facilitate
+9.4.2 Ontology: Clients and Accounts
+This ontology provides basic concepts such as account, account holder, account provider, relationship manager that are
+commonly used by financial services providers to describe customers and to determine counterparty identities.
+FIBO-Financial Business and Commerce, v1.0 91
+
+===== [原文第 102 页] =====
+
+Table 9.18 - Clients and Accounts Ontology Metadata
+Metadata Term Value
+sm:filename ClientsAndAccounts.rdf
+sm:fileAbbreviation fibo-fbc-pas-caa
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/ProductsAndServices/ClientsAndAccounts/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20150801/ProductsAndServices/ClientsAndAccounts/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/ProductsAndServices/FinancialProductsAndServices/
+Figure 9.46 - Clients and Accounts Class Hierarchy
+Figure 9.46 provides an overview of the basic concepts in the ontology including the primary inheritance hierarchy
+Subsequent figures highlight various aspects of the clients and accounts ontology.
+92 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 103 页] =====
+
+Figure 9.47 - Definition of Account
+Figure 9.47 provides the basic definition of an account, which is a written contract identified by an account number that
+has at least two parties associated with it – the account provider and one or more account holders.
+FIBO-Financial Business and Commerce, v1.0 93
+
+===== [原文第 104 页] =====
+
+Figure 9.48 - Definition of Account Holder and Account Provider
+Figure 9.48 provides the basic definition of an account holder, which is both a client and a customer, and whose identity
+is that of a party to an account, and of an account provider, which is a service provider whose identity is that of a party
+to an account.
+94 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 105 页] =====
+
+Figure 9.49 - Definition of Accounting Transaction Event
+Figure 9.49 provides the definition of an accounting transaction event, which is a transaction event that applies to an
+account.
+FIBO-Financial Business and Commerce, v1.0 95
+
+===== [原文第 106 页] =====
+
+Figure 9.50 - Definition of Account-Specific Service Agreement
+As shown in Figure 9.50, an account-specific service agreement has at least one contract party that is an account
+provider and at least one contract party that is an account holder, and the agreement applies to an account.
+96 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 107 页] =====
+
+Figure 9.51 - Definition of Relationship Manager
+As shown in Figure 9.51, a relationship manager is a responsible party that manages an account. The details for the
+concepts defined in the clients and accounts ontology are given in Table 9.19.
+Table 9.19 - Clients and Accounts Ontology Details
+Classes
+Name Annotations Class Expressions
+Account (account) Definition: a contractual relationship between a Parent Class: WrittenContract
+buyer and a seller under which payment may be
+Property Restriction: = 1
+made at a later time
+isIdentifiedBy.AccountNumber (fibo-
+Adapted from: Barron's Dictionary of Business fbc-pas-caa-01)
+and Economics Terms, Fifth Edition, 2012
+Property Restriction: $
+hasPartyInRole.AccountProvider (fibo-
+fbc-pas-caa-02)
+Property Restriction: $
+hasPartyInRole.AccountHolder (fibo-
+fbc-pas-caa-03)
+AccountHolder (account holder) Definition: a party holding an account Parent Class: Client
+Adapted from: Barron's Dictionary of Business Parent Class: Customer
+and Economics Terms, Fifth Edition, 2012
+Property Restriction: $ isPlayedBy (≥ 1
+isAPartyTo.Account)
+(fibo-fbc-pas-caa-05, fibo-fbc-pas-caa-06)
+FIBO-Financial Business and Commerce, v1.0 97
+
+===== [原文第 108 页] =====
+
+Name Annotations Class Expressions
+AccountingTransactionEvent Definition: event or condition recognized by an Parent Class: TransactionEvent
+(accounting transaction event) entry in the books of an account
+Property Restriction: $
+Adapted from: Barron's Dictionary of Finance and appliesTo.Account (fibo-fbc-pas-caa-09)
+Investment Terms, Ninth Edition, 2014
+AccountNumber (account Definition: an identifier assigned to each client Parent Class: Identifier
+number) account for ease in referring to that party's activity
+Property Restriction: = 1
+Adapted from: Barron's Dictionary of Business identifies.Account (fibo-fbc-pas-caa-04)
+and Economics Terms, Fifth Edition, 2012
+AccountProvider (account Definition: the service provider that provides and Parent Class: ServiceProvider
+provider) services the account
+Property Restriction: $ isPlayedBy (≥ 1
+isAPartyTo.Account)
+(fibo-fbc-pas-caa-07, fibo-fbc-pas-caa-08)
+AccountSpecificService Definition: a service-agreement that is account- Parent Class: ServiceAgreement
+Agreement (account-specific specific, applicable in cases where a client holds
+Property Restriction: $
+service agreement) multiple accounts with differing terms and
+hasContractParty.AccountProvider
+conditions
+(fibo-fbc-pas-caa-10)
+Explanatory note: Customers of financial service
+providers frequently hold multiple accounts -
+brokerage accounts, checking and savings Property Restriction: $
+accounts, trust accounts, and so forth - which may hasContractParty.AccountHolder (fibo-
+have specific terms and conditions associated with fbc-pas-caa-11)
+them.
+Property Restriction: $
+appliesTo.Account (fibo-fbc-pas-caa-12)
+RelationshipManager Definition: a responsible party who manages the Parent Class: ResponsibleParty
+(relationship manager) client's account (or portfolio of accounts) and
+Property Restriction: $ manages.Account
+oversees their relationship with the service
+(fibo-fbc-pas-caa-13)
+provider
+98 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 109 页] =====
+
+10 Jurisdiction-Specific Ontologies
+10.1 Overview
+This clause defines the terms, definitions, relationships, and additional logic specified in the jurisdiction-specific
+ontologies that make up the Financial Business and Commerce specification. Note that these are provided as starting
+points, and are not intended to be comprehensive. Having said this, the definitions provided in this clause reflect some
+of the more important jurisdiction-specific entities identified by contributing subject matter experts (SMEs).
+10.2 U.S. Jurisdiction-Specific Ontologies
+The ontologies defined herein are managed within the FBC Functional Entities module, in a sub-folder called
+NorthAmericanEntities.
+10.2.1 Ontology: U.S. Financial Services Entities
+This ontology extends the primary financial services entities ontology in FBC with additional financial service
+providers that are specific to the United States.
+Table 10.1 - US Financial Services Entities Ontology Metadata
+Metadata Term Value
+sm:filename USFinancialServicesEntities.rdf
+sm:fileAbbreviation fibo-fbc-fct-usfse
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialS
+ervicesEntities/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20160801/FunctionalEntities/NorthAmericanEntities/USF
+inancialServicesEntities/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/ProductsAndServices/FinancialProductsAndServices/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/FinancialServicesEntities/
+FIBO-Financial Business and Commerce, v1.0 99
+
+===== [原文第 110 页] =====
+
+Figure 10.1 - US Financial Services Entities Top-level Class Hierarchy
+Figure 10.1 provides an overview of the basic concepts in the ontology including the primary inheritance hierarchy.
+Note that the primary differentiation between these entities involves (1) the services they provide, (2) who regulates
+those services, and (3) their legal form. Subsequent figures highlight additional content of the U.S. financial services
+entities ontology, including additional depository institutions.
+100 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 111 页] =====
+
+Figure 10.2 - US Specific Depository Institutions Class Hierarchy
+Figure 10.2 provides the hierarchy of depository institutions that are U.S. specific. Note that restrictions differentiating
+some of the more important institutions are provided in the U.S. jurisdiction-specific regulatory agencies ontology
+rather than here, to provide distinctions with respect to who regulates them.
+FIBO-Financial Business and Commerce, v1.0 101
+
+===== [原文第 112 页] =====
+
+Figure 10.3 - Agreement and Edge Corporations
+As shown in Figure 10.3, Agreement and Edge Corporations are identified as corporations by definition.
+The details for the concepts defined in the U.S. jurisdiction-specific financial services entities ontology are given in
+Table 10.2.
+Table 10.2 - US Financial Services Entities Ontology Details
+Classes
+Name Annotations Class Expressions
+AgreementCorporation Definition: a corporation chartered by a state to Parent Class: FinancialServiceProvider
+(agreement corporation) engage in international banking, so named because
+the corporation enters into an 'agreement' with the
+Fed's Board of Governors that it will limit its Property Restriction: = 1
+activities to those permitted hasIdentity.Corporation (fibo-fbc-fct-
+usfse-01)
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+CooperativeBank (cooperative Definition: a state-chartered savings association Parent Class: ThriftInstitution
+bank) located in Massachusetts, New Hampshire, Rhode
+Island or Vermont
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+102 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 113 页] =====
+
+Name Annotations Class Expressions
+CreditUnion (credit union) Definition: a cooperative association organized for Parent Class: ThriftInstitution
+the purpose of promoting thrift among its members
+and creating a source of credit for provident or
+productive purposes
+Explanatory note: As soon as you deposit funds
+into a credit union account, you become a partial
+owner and participate in the union’s profitability.
+Credit unions may be formed by large corporations
+and organizations for their employees and
+members.
+Definition origin:
+http://www.ncua.gov/Legal/Documents/fcu_act.pdf
+See also:
+http://www.investopedia.com/terms/c/creditunion.as p
+EdgeCorporation (edge Definition: a corporation chartered by the Federal Parent Class: FinancialServiceProvider
+corporation) Reserve to engage in international banking and
+financial operations
+Property Restriction: = 1
+Definition origin:
+hasIdentity.Corporation (fibo-fbc-fct-
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+usfse-01)
+FarmCreditSystemInstitution Definition: any federally-chartered financial Parent Class: FinancialInstitution
+(farm credit system institution) institution that is supervised, examined, and
+regulated by the Farm Credit Administration and
+operates in accordance with the Farm Credit Act of
+1971, as amended, 12 U.S.C. 2001 et seq. All
+Farm Credit System institutions are federally-
+chartered instrumentalities of the United States.
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+FIBO-Financial Business and Commerce, v1.0 103
+
+===== [原文第 114 页] =====
+
+Name Annotations Class Expressions
+FinancialHoldingCompany Definition: a financial entity engaged in a broad Parent Class: USBankHoldingCompany
+(financial holding company) range of banking-related activities, created by the
+Gramm-Leach-Bliley Act of 1999
+Explanatory note: These activities include:
+insurance underwriting, securities dealing and
+underwriting, financial and investment advisory
+services, merchant banking, issuing or selling
+securitized interests in bank-eligible assets, and
+generally engaging in any non-banking activity
+authorized by the Bank Holding Company Act.
+The Federal Reserve Board is responsible for
+supervising the financial condition and activities
+of financial holding companies. Similarly, any
+non-bank commercial company that is
+predominantly engaged in financial activities,
+earning 85 percent or more of its gross revenues
+from financial services, may choose to become a
+financial holding company. These companies are
+required to sell any non-financial (commercial)
+businesses within ten years.
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+IndustrialBank (industrial bank) Definition: a limited service financial institution Parent Class: Bank
+that raises funds by selling certificates called
+'investment shares' and by accepting deposits
+Explanatory note: Often called Morris Plan banks
+or industrial loan companies, industrial banks are
+distinguished from commercial loan companies
+because industrial banks accept deposits in
+addition to making consumer loans. Industrial
+banks differ from commercial banks because they
+do not offer demand deposit (checking) accounts.
+Industrial banks are not regulated by the Federal
+Reserve.
+MutualSavingsBank (mutual Definition: a financial institution that accepts Parent Class: SavingsBank
+savings bank) deposits primarily from individuals and places a
+large portion of its funds into mortgage loans
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+NationalBank (national bank) Definition: a commercial bank whose charter is Parent Class: CommercialBank, USBank
+approved by the Office of the Comptroller of the
+Currency (OCC) rather than by a state banking
+department
+Explanatory note: National Banks are required to
+be members of the Federal Reserve System and
+belong to the Federal Deposit Insurance
+Corporation.
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+104 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 115 页] =====
+
+Name Annotations Class Expressions
+NonDepositoryTrustCompany Definition: a trust company that accepts and Parent Class: NonDepositoryInstitution
+(non-depository trust company) executes trusts, but does not issue currency; non-
+depository trust companies can either be Federal
+Reserve Members or Federal Reserve Non-
+members
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+SavingsAndLoanAssociation Definition: a financial institution that accepts Parent Class: ThriftInstitution
+(savings and loan association) deposits primarily from individuals and channels
+its funds primarily into residential mortgage loans
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+SavingsAndLoanHolding Definition: a company that directly or indirectly Parent Class: FinancialServiceProvider
+Company (savings and loan controls a savings association or another savings
+Class Axiom: Ø BankHoldingCompany
+holding company) and loan holding company, and explicitly excludes
+any company that is also a bank holding company
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/In
+stitution%20Type%20Description.htm
+SavingsBank (savings bank) Definition: a banking institution organized to Parent Class: ThriftInstitution
+encourage thrift by paying interest dividends on
+savings; savings banks can have state and federal
+affiliations, for example, State Savings Banks and
+Federal Savings Banks
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+StateCharteredBank (state- Definition: a commercial bank whose charter is Parent Class: CommercialBank, USBank
+chartered bank) approved by a state banking department
+Explanatory note: State-chartered banks may or
+may not be members of the Federal Reserve
+System, but typically belong to the Federal
+Deposit Insurance Corporation, who may be their
+primary federal regulator for those that are not
+FRS members.
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+ThriftInstitution (thrift Definition: an organization that primarily accepts Parent Class: SavingsAssociation
+institution) savings account deposits and invests most of the
+proceeds in mortgages; savings banks and savings
+and loan associations and credit unions are
+examples of thrift institutions
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+FIBO-Financial Business and Commerce, v1.0 105
+
+===== [原文第 116 页] =====
+
+Name Annotations Class Expressions
+USBank (U.S. bank) Definition: a bank that is licensed to conduct Parent Class: Bank
+business in the United States
+Explanatory note: The Bank Holding Company
+Act of 1956 defines a bank as any depository
+financial intermediary that accepts checking
+accounts (checks) or makes commercial loans, and
+its deposits are insured by a federal deposit
+insurance agency. A bank acts as a middleman
+between suppliers of funds and users of funds,
+substituting its own credit judgement for that of
+the ultimate suppliers of funds, collecting those
+funds from three sources: checking accounts,
+savings and time deposits; short-term borrowings
+from other banks; and equity capital. A bank earns
+money by reinvesting these funds in longer-term
+assets.
+Explanatory note: A bank, as specified in the
+Investment Company Act of 1940, is a financial
+intermediary that is (a) a depository institution (as
+defined in section 3 of the Federal Deposit
+Insurance Act) or a branch or agency of a foreign
+bank (as such terms are defined in section 1(b) of
+the International Banking Act of 1978), (b) a
+member bank of the Federal Reserve System, (c)
+any other banking institution or trust company,
+whether incorporated or not, doing business under
+the laws of any State or of the United States, a
+substantial portion of the business of which
+consists of receiving deposits or exercising
+fiduciary powers similar to those permitted to
+national banks under the authority of the
+Comptroller of the Currency, and which is
+supervised and examined by State or Federal
+authority having supervision over banks, and
+which is not operated for the purpose of evading
+the provisions of this title, and (d) a receiver,
+conservator, or other liquidating agent of any
+institution or firm included in clause (a), (b), or (c)
+of this paragraph.
+Adapted from: As defined in the Federal Deposit
+Insurance Act,
+https://www.fdic.gov/regulations/laws/rules/1000-
+400.html#fdic1000sec.3a
+See also: https://www.sec.gov/about/laws/ica40.pdf
+106 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 117 页] =====
+
+Name Annotations Class Expressions
+USBankHoldingCompany (U.S. Definition: a bank holding company that is Parent Class: BankHoldingCompany
+bank holding company) licensed to conduct business in the United States
+and is regulated and supervised by the Federal
+Reserve in accordance with the Bank Holding
+Company Act of 1956
+Explanatory note: According to the FFIEC, a bank
+holding company is a company that owns and/or
+controls one or more U.S. banks or one that owns,
+or has controlling interest in, one or more banks. A
+bank holding company may also own another bank
+holding company, which in turn owns or controls a
+bank; the company at the top of the ownership
+chain is called the top holder. The Board of
+Governors is responsible for regulating and
+supervising bank holding companies, even if the
+bank owned by the holding company is under the
+primary supervision of a different federal agency
+(OCC or FDIC).
+Definition origin:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+10.2.2 Ontology: U.S. Regulatory Agencies
+This ontology extends the primary regulatory agencies ontology in FBC with additional regulators that are specific to
+the United States and augments certain U.S. financial services entities based on who regulates them.
+Diagrams corresponding to this ontology are not included herein, given the number of individuals represented and
+complexity in relationships among them. The additional classes required to represent US-specific regulatory agencies
+are defined in Table 10.4, however. The corresponding machine-readable files are considered to be a normative part of
+this specification.
+Table 10.3 - US Regulatory Agencies Ontology Metadata
+Metadata Term Value
+sm:filename USRegulatoryAgencies.rdf
+sm:fileAbbreviation fibo-fbc-fct-usjrga
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/NorthAmericanEntities/USRegulatory
+Agencies/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20160801/FunctionalEntities/NorthAMericanEntities/USR
+egulatoryAgencies/
+sm:dependsOn http://www.omg.org/spec/LCC/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+FIBO-Financial Business and Commerce, v1.0 107
+
+===== [原文第 118 页] =====
+
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/ProductsAndServices/FinancialProductsAndServices/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/BusinessRegistries/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/FinancialServicesEntities/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegistrationAuthorities/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegulatoryAgencies/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/NorthAmericanEntities/USFinancialS
+ervicesEntities/
+Detailed definitions and related annotations for the US Regulatory Agencies ontology are provided in Table 10.4. Note
+that the table excludes the definitions for the individuals contained in the ontology, some of which are partially modeled
+in the diagrams provided above, and which are available in the machine readable files.
+Table 10.4 - US Regulatory Agencies Ontology Details
+Classes
+Name Annotations Class Expressions
+ABAIINRegistryEntry (ABA IIN Definition: an entry in the ABA IIN registry, a Parent Class: RegistryEntry
+registry entry) repository of financial institution characteristics
+collected by the ABA for those institutions to
+which they issue IINs Property Restriction: $ comprises.
+IssuerIdentificationNumber (fibo-fbc-
+fct-)
+Property Restriction: "
+isPartOf.ABAIINRegistry (fibo-fbc-
+fct-)
+Property Restriction: "
+appliesTo.FinancialInstitution (fibo-fbc-
+fct-)
+108 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 119 页] =====
+
+Name Annotations Class Expressions
+ABARTNRegistryEntry (ABA Definition: an entry in the ABA RTN registry, a Parent Class: RegistryEntry
+RTN registry entry) repository of financial institution characteristics
+collected by the ABA Registrar on behalf of the
+ABA Property Restriction: $ comprises.
+RoutingTransitNumber (fibo-fbc-fct-)
+Definition origin: http://www.accuity.com/aba-
+registrar/ Property Restriction: "
+isPartOf.ABARTNRegistry (fibo-fbc-
+fct-)
+Property Restriction: "
+appliesTo.FinancialInstitution (fibo-fbc-
+fct-)
+ABARTNRegistryEntry (ABA Definition: an entry in the ABA RTN registry, a Parent Class: RegistryEntry
+RTN registry entry) repository of financial institution characteristics
+Property Restriction: $ comprises.
+collected by the ABA Registrar on behalf of the
+RoutingTransitNumber (fibo-fbc-fct-)
+ABA
+Definition origin: http://www.accuity.com/aba-
+registrar/ Property Restriction: "
+isPartOf.ABARTNRegistry (fibo-fbc-
+fct-)
+Property Restriction: "
+appliesTo.FinancialInstitution (fibo-fbc-
+fct-)
+FDICCertificateNumber (FDIC Definition: an identifier issued to a depository Parent Class: RegistryIdentifier
+Certificate Number) institution by the FDIC on approval of that
+Property Restriction: " isRegisteredBy.
+institution's application for insurance
+FederalDepositInsurerAndRegulator
+Adapted from: http://www.fdic.gov/ (fibo-fbc-fct-)
+Property Restriction: " isRegisteredIn.
+FDICInstitutionDirectory (fibo-fbc-fct-)
+Property Restriction: = 1 identifies.
+DepositoryInstitution (fibo-fbc-fct-)
+FDICRegistryEntry (FDIC Definition: an entry in the FDIC institution Parent Class: RegistryEntry
+registry entry) directory, a repository of financial institution
+Property Restriction: $ comprises.
+characteristics collected by the FDIC related to the
+FDICCertificateNumber (fibo-fbc-fct-)
+institutions they insure
+Definition origin:
+https://www2.fdic.gov/idasp/main.asp Property Restriction: " isPartOf.
+FDICInstitutionDirectory (fibo-fbc-fct-)
+Property Restriction: " appliesTo.
+DepositoryInstitution (fibo-fbc-fct-)
+FIBO-Financial Business and Commerce, v1.0 109
+
+===== [原文第 120 页] =====
+
+Name Annotations Class Expressions
+FederalReserveDistrict (Federal Definition: a region of the US identifying the Parent Class: Jurisdiction
+Reserve district) jurisdiction of a Federal Reserve Bank, numbered
+and named for the city in which that reserve bank
+is located Property Restriction: = 1 isIdentifiedBy.
+FederalReserveDistrictIdentifier (fibo-
+Explanatory note: The Federal Reserve officially
+fbc-fct-)
+identifies Districts by number and Reserve Bank
+city. In the 12th District, the Seattle Branch serves
+Alaska, and the San Francisco Bank serves
+Hawaii. The System serves commonwealths and
+territories as follows: the New York Bank serves
+the Commonwealth of Puerto Rico and the U.S.
+Virgin Islands; the San Francisco Bank serves
+American Samoa, Guam, and the Commonwealth
+of the Northern Mariana Islands. The Board of
+Governors revised the branch boundaries of the
+System in February 1996.
+Adapted from: http://federalreserve.gov/otherfrb.htm
+FederalReserveDistrictBank Definition: a Federal Reserve district and member Parent Class: CentralBank,
+(Federal Reserve district bank) bank, with jurisdiction over a specific region of the FRSMemberBank
+US, named for the city in which the reserve bank
+is located
+Property Restriction: = 1 hasJurisdiction.
+Adapted from: http://federalreserve.gov/
+FederalReserveDistrict (fibo-fbc-fct-)
+FederalReserveDistrictIdentifier Definition: an identifier associated with a Federal Parent Class: Identifier
+(Federal Reserve district Reserve district
+identifier)
+Property Restriction: = 1 identifies.
+FederalReserveDistrict (fibo-fbc-fct-)
+FinancialHoldingCompany About : FinancialHoldingCompany
+(extended)
+Property Restriction: "
+hasPrimaryFederalRegulator.
+FederalReserveBoardAsFunctional
+Entity (fibo-fbc-fct-)
+FRSMemberBank (Federal Definition: a Federal Reserve member bank Parent Class: FinancialInstitution
+Reserve System (FRS) member
+bank) Adapted from: / http://federalreserve.gov
+Property Restriction: " isPartOf.
+FederalReserveRegulatoryAgency
+AndCentralBank (fibo-fbc-fct-)
+FRSNonMemberBank (Federal Definition: a financial institution that is not a Parent Class: FinancialInstitution
+Reserve System (FRS) non- Federal Reserve member bank
+Class Axiom: Ø FRSMemberBank
+member bank)
+Adapted from: http://federalreserve.gov /
+110 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 121 页] =====
+
+Name Annotations Class Expressions
+FRSStateMemberBank (Federal Definition: a commercial bank that is state- Parent Class: FRSMemberBank
+Reserve System (FRS) state chartered and a member of the Federal Reserve
+Parent Class: StateCharteredBank
+member bank) System
+Adapted from:
+http://www.ffiec.gov/nicpubweb/Content/HELP/Institutio
+n%20Type%20Description.htm
+InstitutionType (institution type) Definition: a classification scheme for financial Parent Class: IndustrySectorClassifier
+institutions as defined by the National Information
+Property Restriction: $
+Center (NIC) registry
+classifies.FinancialServiceProvider
+(fibo-fbc-fct-)
+Class Axiom: º (AgreementCorporation È
+BankHoldingCompany È BrokerageFirm È
+CommercialBank È CooperativeBank È
+CreditUnion È EdgeCorporation È
+FarmCreditSystemInstitution È
+FinancialHoldingCompany È
+FRSMemberBank È
+FRSNonMemberBank È IndustrialBank È
+InsuranceCompany È NationalBank È
+NonDepositoryTrustCompany È
+SavingsBank È
+SavingsAndLoanAssociation È
+SavingsAndLoanHoldingCompany È
+StateCharteredBank)
+IssuerIdentificationNumber Definition: a numbering system that allows a Parent Class: RegistryIdentifier
+(issuer identification number, IIN) credit, debit, or other card to be identified as
+Property Restriction: " isRegisteredBy.
+having been issued by a particular financial
+AmericanBankersAssociationRegistrati
+institution
+onAuthority (fibo-fbc-fct-)
+Explanatory note: IINs are issued directly by the
+American Bankers Association (ABA) in the US.
+The ABA is the Registration Authority (RA) for Property Restriction: " isRegisteredIn.
+ISO/IEC 7812, which defines the IIN, in other ABAIINRegistry (fibo-fbc-fct-)
+words.
+Property Restriction: = 1
+Explanatory note: The issuer identification number identifies.FinancialInstitution (fibo-fbc-
+(IIN) is a six digit number that is unique to a single fct-)
+card issuer. The number is only used to identify
+the card issuer, and is not used to identify a
+particular product, service, or region associated
+with the card issuer.
+Adapted from:
+http://www.investopedia.com/terms/i/issuer-
+identification-number-iin.asp
+See also:
+https://en.wikipedia.org/wiki/ISO/IEC_7812
+FIBO-Financial Business and Commerce, v1.0 111
+
+===== [原文第 122 页] =====
+
+Name Annotations Class Expressions
+NationalBank (extended) Parent Class: FRSMemberBank
+Property Restriction: "
+hasPrimaryFederalRegulator.
+NationalBakingRegulator (fibo-fbc-fct-)
+NICRegistryEntry (National Definition: an entry in the the National Parent Class: RegistryEntry
+Information Center (NIC) registry Information Center (NIC) repository, a repository
+Property Restriction: $ comprises.
+entry) of financial data and institution characteristics
+ResearchStatisticsSupervisionDiscountI
+collected by the Federal Reserve System
+dentifier (fibo-fbc-fct-)
+Definition origin:
+Property Restriction: $ isPartOf.
+http://www.ffiec.gov/nicpubweb/nicweb/NicHome
+NationalInformationCenterRepository
+.aspx
+(fibo-fbc-fct-)
+Property Restriction: " appliesTo.
+FinancialServiceProvider (fibo-fbc-fct-)
+Property Restriction: $ specifies.
+InstitutionType (fibo-fbc-fct-)
+PrimaryFederalRegulator Definition: the primary federal regulator for an Parent Class: RegulatoryAgency
+(primary federal regulator) institution as defined by the National Information
+Property Restriction: º $ isPlayedBy
+Center (NIC) registry
+oneOf (FarmCreditAdministration,
+Definition origin: FederalDepositInsuranceCorporation,
+http://www.ffiec.gov/nicpubweb/nicweb/NicHome FederalHousingFinanceAgency,
+.aspx FederalReserveSystem,
+NationalCreditUnionAdministration,
+OfficeOfThriftSupervision)
+ResearchStatisticsSupervisionDis Definition: a unique identifier assigned by the Parent Class: RegistryIdentifier
+countIdentifier (Research, Federal Reserve to financial institutions
+Property Restriction: " isRegisteredBy.
+Statistics, Supervision and
+Regulation, and Discount and Adapted from: FederalReserveRegulatoryAgencyAndC
+Credit identifier, RSSD ID) https://cdr.ffiec.gov/CDR/Public/CDRHelp/FAQs1 entralBank (fibo-fbc-fct-)
+205.htm#FAQ16
+Property Restriction: " isRegisteredIn.
+See also: NationalInformationCenterRepository
+http://www.federalreserve.gov/reportforms/mdrm/pdf/RS (fibo-fbc-fct-)
+SD.PDF
+Property Restriction: = 1 identifies.
+FinancialServiceProvider (fibo-fbc-fct-)
+112 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 123 页] =====
+
+Name Annotations Class Expressions
+RoutingTransitNumber (routing Definition: a unique nine digit identifier, used in Parent Class: RegistryIdentifier
+transit number, RTN) the United States, to identify a banking or other
+Property Restriction: " isRegisteredBy.
+financial institution to clear funds or process
+AmericanBankersAssociationRTNRegis
+checks; the routing transit number, as it appears on
+trationAuthority (fibo-fbc-fct-)
+a check, specifically denotes the banking
+institution that holds the account in which funds Property Restriction: " isRegisteredIn.
+from the check are to be drawn. ABARTNRegistry (fibo-fbc-fct-)
+Explanatory note: Routing transit numbers are Property Restriction: = 1
+issued by Accuity on behalf of the American identifies.FinancialInstitution (fibo-fbc-
+Bankers Association (ABA). fct-)
+Explanatory note: The ABA RTN was originally
+designed to facilitate the sorting, bundling, and
+shipment of paper checks back to the drawer's
+(check writer's) account. As new payment methods
+were developed (ACH and Wire), the system was
+expanded to accommodate these payment
+methods.
+The ABA RTN is necessary for the Federal
+Reserve Banks to process Fedwire funds transfers,
+and by the Automated Clearing House to process
+direct deposits, bill payments, and other such
+automated transfers.
+Adapted from:
+http://www.investopedia.com/terms/r/routing_transit_nu
+mber.asp
+See also: http://www.accuity.com/aba-registrar/
+Properties
+Name Annotations Property Axioms
+hasPrimaryFederalRegulator Definition: identifies the primary federal regulator Parent Property: has
+(has primary federal regulator) for an institution
+Domain: FinancialServiceProvider
+Range: PrimaryFederalRegulator
+10.3 Canadian Jurisdiction-Specific Ontologies
+The ontologies defined herein are managed within the FBC Functional Entities module, in a sub-folder called
+NorthAmericanEntities.
+10.3.1 Ontology: Canadian Financial Services Entities
+This ontology extends the primary financial services entities ontology in FBC with additional financial service
+providers that are specific to Canada.
+FIBO-Financial Business and Commerce, v1.0 113
+
+===== [原文第 124 页] =====
+
+Note that the ontology is not intended to be exhaustive, but provides a starting point for development of a richer set of
+financial services entities that serve the Canadian public.
+Table 10.5 - Canadian Financial Services Entities Ontology Metadata
+Metadata Term Value
+sm:filename CAFinancialServicesEntities.rdf
+sm:fileAbbreviation fibo-fbc-fct-cafse
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/NorthAmericanEntities/CAFinancialS
+ervicesEntities/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20160801/FunctionalEntities/NorthAmericanEntities/CAF
+inancialServicesEntities/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/ProductsAndServices/FinancialProductsAndServices/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/FinancialServicesEntities/
+Figure 10.4 - Canadian Financial Services Entities
+114 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 125 页] =====
+
+Figure 10.4 provides an overview of the ontology including the inheritance hierarchy. Note that the primary difference
+between Canadian and US credit unions is the lack of intervening hierarchy between SavingsAssociation and
+CreditUnion.
+Table 10.6 - Canadian Financial Services Entities Ontology Details
+Classes
+Name Annotations Class Expressions
+CreditUnion (credit union) Definition: a not-for-profit financial institution, Parent Class: SavingsAssociation
+typically formed by the employees of a company,
+labor union, or religious group, operated as a
+cooperative association organized for the purpose Property Restriction: = 1
+of promoting thrift among its members and hasIdentity.NotForProfitCorporation
+creating a source of credit for provident or (fibo-fbc-fct-cafse-01)
+productive purposes
+Adapted from: Barron's Dictionary of Business
+and Economics Terms, Fifth Edition, 2012
+See also:
+http://www.investopedia.com/terms/c/creditunion.asp
+10.3.2 Ontology: Canadian Regulatory Agencies
+This ontology extends the primary regulatory agencies ontology in FBC with additional regulators that are specific to
+Canada.
+Note that the ontology is not intended to be exhaustive, but provides a starting point for development of a richer set of
+regulatory agencies that serve the Canadian public. It contains individuals only, and therefore only the relevant
+metadata is included, below. The machine readable files associated with the ontology are considered a normative part of
+this specification, however.
+Table 10.7 - Canadian Regulatory Agencies Ontology Metadata
+Metadata Term Value
+sm:filename CARegulatoryAgencies.rdf
+sm:fileAbbreviation fibo-fbc-fct-cajrga
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/NorthAmericanEntities/CARegulatory
+Agencies/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/FBC/20160801/FunctionalEntities/NorthAmericanEntities/CAR
+egulatoryAgencies/
+sm:dependsOn http://www.omg.org/spec/LCC/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/FinancialServicesEntities
+FIBO-Financial Business and Commerce, v1.0 115
+
+===== [原文第 126 页] =====
+
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegistrationAuthorities/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/RegulatoryAgencies/
+http://www.omg.org/spec/EDMC-
+FIBO/FBC/FunctionalEntities/NorthAmericanEntities/CAFinancialS
+ervicesEntities/
+116 FIBO-Financial Business and Commerce, v1.0
+
+===== [原文第 127 页] =====
+
+Annex A: Deliverables
+(normative)
+The FIBO ontologies are delivered as (1) RDF/XML serialized OWL (normative and definitive), (2) UML XMI,
+serialized from UML with the ODM profiles for RDF and OWL applied (normative), (3) ODM XMI, serialized based
+on the ODM MOF metamodels for RDF and OWL (normative), and (4) Visual Ontology Modeler (VOM) model files,
+based on the VOM plug-in to MagicDraw (ancillary). If there are differences between the OWL files, ODM XMI, and
+UML XMI, the OWL files take precedence, followed by the UML XMI, and finally the ODM XMI.
+Regardless of their form, each of the ontologies included in Financial Business and Commerce (FBC) makes normative
+reference to the DCMI Dublin Core Metadata Terms[1], W3C Simple Knowledge Organization System (SKOS)
+Recommendation[2], and the OMG Architecture Board’s Specification Metadata Recommendation[3], which are not
+part of this specification. Some of the jurisdiction-specific ontologies also reference the OMG’s Languages, Countries
+and Codes (LCC) specification.
+The individual RDF/XML files are organized by module (directory), and within a given module, alphabetically by
+name, as shown in the URI structure for each individual OWL file. These files are UTF-8 conformant XML Schema
+files that are also OWL 2 compliant, and may be examined using any text editor, XML editor, or RDF or OWL editor.
+They have been verified for syntactic correctness via the W3C RDF Validator and University of Manchester OWL 2
+Validator. They have also been checked for logical consistency using the Pellet OWL 2 reasoner from Complexible
+(formerly Clark & Parsia) as well as the HermiT OWL 2 reasoner from Oxford University. It is anticipated that the
+OWL ontologies will be dereference-able, together with technical documentation (HTML) from the OMG site once the
+specification is adopted.
+[1] http://www.dublincore.org/documents/dcmi-terms/
+[2] http://www.w3.org/TR/2009/REC-skos-reference-20090818/
+[3] http://www.omg.org/techprocess/ab/SpecificationMetadata/
+FIBO-Financial Business and Commerce, v1.0 117
+
+===== [原文第 128 页] =====
+
+This page intentionally left blank.
+118 FIBO-Financial Business and Commerce, v1.0

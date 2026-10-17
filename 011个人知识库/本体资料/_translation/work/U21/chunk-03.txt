@@ -1,0 +1,2074 @@
+
+===== [原文第 145 页] =====
+
+14 UML Profile for RDF and OWL
+14.1 General
+This profile is based on the UML Kernel package defined in “Unified Modeling Language: Superstructure,” version 2
+[UML2] as well as on the Profiles section of the same document. It is designed to support modelers developing
+vocabularies in RDF and richer ontologies in the Web Ontology Language (OWL) through reuse of UML notation using
+tools that support UML2 extension mechanisms. The profile:
+(cid:129) Reuses UML constructs when they have the same semantics as OWL, or, when this is not possible, stereotypes UML
+constructs that are consistent and as close as possible to OWL semantics.
+(cid:129) Uses standard UML 2 notation, or, in the few cases wher e this is not possible, follows the clarifications and
+elaborations of stereotype notation defined in UML 2.1 (See [UML2.1], Profiles clause).
+(cid:129) Leverages the model library provided in Annex A.
+The profile has been partitioned to support users who wish to restrict their vocabularies to RDF/S, as well as to reflect the
+structure of the RDF and OWL metamodels (and the languages themselves). It leverages stereotypes extensively and uses
+stereotype properties in traditional fashion. It complements the metamodels defined in Clause 10, and in Clause 11,
+respectively, for overall structure, semantics and language mapping. It also depends on model elements included in
+Annex A, for certain basic definitions, such as the M1 level elements discussed in Clause 8, Design Rationale.
+14.2 UML Profile for RDF
+14.2.1 RDF Profile Package
+Description
+The following sub clauses specify the set of stereotypes that comprise the UML2 profile for using UML to represent
+RDF/S vocabularies. It is designed to support all of RDF, as reflected in the RDF metamodel provided in Clause 10, with
+minor limitations, is based on the presumption that vendors (and users) are interested in developing RDF vocabularies
+that make use of the schema elements of the language in the context of the Web. The document related elements are
+recommended as a basis for exchanging namespace information, at a minimum, even in cases where a document
+representation is not required.
+Figure 14.1 - RDF Profile Package
+Constraints
+[1] All classes in a package stereotyped by «rdfSource», «dataset», or «rdfDocument» must be stereotyped by
+«rdfsClass» (or an appropriate subclass, such as «owlClass»).
+Ontology Definition Metamodel (ODM), v1.1 131
+
+===== [原文第 146 页] =====
+
+14.2.2 RDF Datasets, Documents and Sources
+Stereotypes and other profile elements corresponding to the definitions for datasets, documents, and sources defined in the
+“RDF 1.1 Concepts and Abstract Syntax3” are defined in this sub clause and are shown in Figure 14.2.
+Figure 14.2 RDF Datasets, Documents, and Sources
+3. http://www.w3.org/TR/2013/CR-rdf11-concepts-20131105/
+132 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 147 页] =====
+
+Definitions for RDF graphs and named graphs are given in 14.2.3, together with the basic definition for RDF resource;
+labeled and named resources are defined in 14.2.9, below.
+14.2.2.1 Datasets in RDF
+Description
+An RDF dataset is a collection of RDF graphs. Blank nodes may be shared between graphs in an RDF dataset.
+Stereotype and Base Class
+«dataset» with base class of UML::Package.
+Parent
+«namedResource».
+Properties
+(cid:129) defaultGraph: graph [1] - the default graph for the dataset, which does not have a name and may be empty.
+(cid:129) namedGraph: namedGraph [0..*] - zero or more named graphs; each named graph is a pair consisting of the graph
+name and an RDF graph.
+Constraints
+None.
+14.2.2.2 Internationalized Resource Identifiers (IRIs)
+Description
+An IRI (Internationalized Resource Identifier) is a Unicode string that conforms to the syntax defined in RFC 3987. IRIs
+are a generalization of URIs (Uniform Resource Identifiers, as defined in RFC 3986), that can include a broader range of
+Unicode characters.
+IRIs in the RDF abstract syntax must be absolute, and may contain a fragment identifier. Some concrete RDF syntaxes
+allow the use of relative IRIs as a shorthand notation to make it easier to develop documents independently from their
+final publishing location. Relative IRIs must be resolved against a base IRI to make them absolute. Therefore, the RDF
+graph serialized in such syntaxes is well-defined only if a base IRI can be established per RFC 3986.
+Stereotype and Base Class
+«IRI» with base classes of UML::InstanceSpecification and UML::LiteralString.
+Parent
+None.
+Properties
+IRIs should be encoded directly in the specification property (for InstanceSpecifications) or the value property (for
+LiteralStrings) for the element the stereotype is applied to.
+(cid:129) denotes: resource [0..1] - provides a link to the referent that this IRI denotes, i.e., points to the resource it identifies.
+Ontology Definition Metamodel (ODM), v1.1 133
+
+===== [原文第 148 页] =====
+
+Constraints
+[1] The specification for the «IRI», in the case of an InstanceSpecification, or value, in the case of a LiteralString, must
+conform to the character encoding (including escape sequences, as necessary) defined in RFC 3987.
+[2] The specification or value for the «IRI» must be present (i.e., is required).
+14.2.2.3 Namespace Definitions
+Description
+A namespace is declared using a family of reserved attributes. These attributes, like any other XML attributes, may be
+provided directly or by default. Some names in XML documents (constructs corresponding to the non-terminal Name)
+may be given as qualified names. The prefix provides the namespace prefix part of the qualified name, and must be
+associated with a namespace URI in a namespace declaration.
+Stereotype and Base Class
+«namespaceDefinition» with base class of UML::InstanceSpecification.
+Parent
+None.
+Properties
+(cid:129) namespacePrefix: String [1] - the string representing the namespace prefix.
+(cid:129) namespaceIRI: IRI [1] - the instance specification or literal string representing the namespace IRI.
+Constraints
+[1]The string value of namespacePrefix must conform to the specification given in [XMLNS].
+[2] The string value of the namespace IRI must be a Unicode string that conforms to the syntax defined in RFC 3987,
+normalized according to Clause 5 of RFC 3987 if possible.
+14.2.2.4 Documents in RDF
+Description
+An RDF document represents one of the common realization forms for an RDF/S vocabulary. The statements that
+comprise an RDF vocabulary may be considered ordered in the context of a document. This set of statements may also
+correspond to one or more graphs contained in the document.
+Stereotype and Base Class
+«rdfDocument» with base class of UML::Package.
+Parent
+«rdfSource».
+Properties
+(cid:129) statementForDocument: triple [1 ..*] {ordered} – the set of ordered statements in the document.
+134 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 149 页] =====
+
+Constraints
+None.
+14.2.2.5 Sources of RDF Graphs
+Description
+An RDF source is a persistent yet mutable source or container of RDF graphs. It is a resource that may be said to have a
+state that can change over time. A snapshot of the state can be expressed as an RDF graph. For example, any web
+document that has an RDF-bearing representation may be considered an RDF source. Like all resources, RDF sources
+may be named with IRIs and therefore described in other RDF graphs.
+Stereotype and Base Class
+«rdfSource» with base class of UML::Package.
+Parent
+«namedResource».
+Properties
+(cid:129) defaultNamespace: IRI [0..1] - an optional default namespace for the source.
+(cid:129) namespaceDefinition: namespaceDefinition [0..*] - zero or more namespace definitions for the source, relating
+namespaces to preferred namespace prefixes, including an optional namespace prefix for the source as well as others
+used in the context of the source.
+(cid:129) namespaceSuffixDelimiter: String [0..1] - the default is '/' a nd should not need to be specified; used to indicate when
+"#" is preferred.
+(cid:129) xmlBase: IRI [0..*] - zero or more XML base namespace definitions associated with the source.
+(cid:129) graph: graph [1..*] - one or more graphs associated with the source.
+Constraints
+[1]Either a defaultNamespace or at least one xmlBase must be specified.
+[2] The string value for any defaultNamespace property must conform to the character encoding defined in RFC
+3986.
+[3] The string value for any xmlBase property must conform to the character encoding defined in RFC 3986.
+14.2.2.6 Referencing External Vocabularies
+Description
+Many RDF vocabularies and OWL ontologies refer to or import others. In a UML environment, this is typically
+accomplished through package imports. However, there are important distinctions in OWL in particular between
+referencing and reusing terms from an external ontology and importing it, which means committing to all of the
+statements and axioms in the imported ontology. The «references» stereotype provides the means to refer to an external
+vocabulary or ontology without formally importing it.
+Ontology Definition Metamodel (ODM), v1.1 135
+
+===== [原文第 150 页] =====
+
+Stereotype and Base Class
+«references» with base class of UML::PackageImport.
+Parent
+None.
+Properties
+(cid:129) nsPrefix: String [0..1] - optional namespace prefix for the imported document, dataset or source.
+Constraints
+[1]The target of the «references» stereotype must be a UML::Package stereotyped by «dataset» or «rdfSource», or one
+of their children.
+14.2.2.7 Uniform Resource Identifiers (URIs)
+Description
+The RDF 1.1 abstract syntax is concerned primarily with Internationalized Resource Identifiers, or IRIs, and uses the term
+IRI synonymously with what was called a URI or URI reference in RDF 1.0. A URI is actually defined as having a subset
+of the characters permitted in an IRI, and implementations should be careful to ensure conformance to RFC 3986, if so
+required. This definition and stereotype for URI is included for backwards compatibility purposes and to support
+implementations that require the more constrained URIs over IRIs.
+Note that URIs and IRI/URI references specified using this RDF profile are globally defined, in contrast to naming and
+namespace conventions in UML2, which can be limited to the package level or to a set of nested namespaces.
+Stereotype and Base Class
+«URI» with base class of UML::InstanceSpecification and UML::LiteralString.
+Parent
+«IRI».
+Properties
+None.
+Constraints
+[1]The specification or value for the «URI» must conform to the character encoding (including escape sequences as
+necessary) defined in RFC 3986.
+[2] The specification or value for the «URI» must be present (i.e., is required).
+136 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 151 页] =====
+
+14.2.3 RDF Statements
+Figure 14.3 Graphs and Statements
+The stereotypes and other profile elements corresponding to the RDF base definitions given in 10.2 are defined in this sub
+clause.
+Ontology Definition Metamodel (ODM), v1.1 137
+
+===== [原文第 152 页] =====
+
+14.2.3.1 Blank Nodes
+Description
+A blank node is a node that is not an IRI or a literal. In the RDF abstract syntax, a blank node is simply a unique node
+that can be used in one or more RDF statements, but has no intrinsic name. Blank nodes are an integral part of the RDF
+language, and are used extensively in OWL class descriptions. In practice in a UML tool environment, it is likely that
+they will be needed when reverse engineering RDF vocabularies and OWL ontologies, and most importantly for
+coreference resolution when mapping across ontologies.
+Stereotype and Base Class
+«blankNode» with base classes of UML::Comment, UML::InstanceSpecification, and UML::LiteralString.
+Parent
+«node».
+Properties
+(cid:129) nodeID: String [0..1] – provides an optional blank node identifier.
+Constraints
+[1] A Comment, InstanceSpecification, or LiteralString cannot be stereotyped by more than one of «blankNode»,
+«literal», or «referenceNode» at a time. In other words, «blankNode» is disjoint with «literal» and
+«referenceNode».
+14.2.3.2 Graphs
+Description
+An RDF graph is the container for the set of statements (subject, predicate, object subgraphs) in an RDF/S vocabulary. In
+UML this container is a package. This definition of a graph is included in the profile to support identification /
+componentization of RDF vocabularies through the use of named graphs, and for vocabulary mapping purposes.
+Stereotype and Base Class
+«graph» with base class of UML::Package.
+Parent
+None.
+Properties
+(cid:129) equivalentGraph: graph [0..*] - links a graph to zero or more equivalent graphs.
+(cid:129) subGraphOf: graph [0..*] - links a graph to zero or more graphs that it is a sub-graph of.
+(cid:129) triple: triple [0..*] - links a graph to the triples it contains.
+Constraints
+[1] A package representing the value of an equivalentGraph or subGraphOf property must be stereotyped by «graph» or
+«namedGraph».
+138 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 153 页] =====
+
+[2] The element representing the value of a triple property must be stereotyped by «triple».
+14.2.3.3 Literals
+Description
+Literals are used to identify values such as numbers and dates by means of a lexical representation. Anything represented
+by a literal could also be represented by an IRI, but it is often more convenient or intuitive to use literals.
+A literal may be the object of an RDF statement, but not the subject or the predicate.
+Stereotype and Base Class
+«literal» with base classes of UML::Comment, UML::InstanceSpecification, UML::LiteralString.
+Parent
+«node».
+Properties
+(cid:129) langTag: String [0..1] - an optional language tag.
+(cid:129) datatype: rdfsDatatype [1] - associates a datatype with the literal.
+(cid:129) datatypeIRI: IRI [0..1] - associates the literal with its corresponding datatype IRI.
+Constraints
+[1] The string value associated with a «literal» must be a Unicode string in Normal Form C [Unicode].
+[2] The language tag may only be used if the datatype IRI for the target literal is http://www.w3.org/1999/02/22-rdf-
+syntax-ns#langString.
+[3] Language tags MUST be well-formed according to section 2.2.9 of BCP47.
+[4] If the «literal» stereotype is applied to a literal string, then the value of the literal is the value of the literal string.
+[5] If the «literal» stereotype is applied to an instance specification, then the value of the literal is the value of the
+specification property.
+[6] If the «literal» stereotype is applied to comment, then the value of the literal is the value of the body of the
+comment.
+14.2.3.4 Named Graphs
+Description
+Each named graph is a pair consisting of an IRI or a skolemized blank node (the graph name), and an RDF graph.
+Stereotype and Base Class
+«namedGraph» with base classes of UML::Package.
+Parent
+None.
+Ontology Definition Metamodel (ODM), v1.1 139
+
+===== [原文第 154 页] =====
+
+Properties
+(cid:129) graph: graph [1] - links a named graph to the graph it names.
+(cid:129) graphName: IRI [1] - links a named graph to an IRI or skolemized blank node.
+Constraints
+[1] The specification for the «IRI», in the case of an InstanceSpecification, or value, in the case of a LiteralString, must
+conform to the character encoding (including escape sequences, as necessary) defined in RFC 3987, if present.
+[2] The specification or value for the «IRI» or a skolemized blank node must be present (i.e., is required).
+14.2.3.5 Nodes
+Description
+The set of nodes of an RDF graph is the set of subjects and objects of triples in the graph. It is possible for a predicate
+IRI to also occur as a node in the same graph.
+Stereotype and Base Class
+«node», which is an abstract stereotype, with base classes of UML::Comment, UML::InstanceSpecification, and
+UML::LiteralString.
+Parent
+None.
+Properties
+None.
+Constraints
+None.
+14.2.3.6 The Object of a Triple
+Description
+This stereotype provides one of two mechanisms for referring to the object of a triple or statement.
+Stereotype and Base Class
+«object» with base class of UML::Dependency.
+Parent
+None.
+Properties
+None.
+140 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 155 页] =====
+
+Constraints
+None.
+14.2.3.7 The Predicate of a Triple
+Description
+This stereotype provides one of two mechanisms for referring to the predicate of a triple or statement.
+Stereotype and Base Class
+«predicate» with base class of UML::Dependency.
+Parent
+None.
+Properties
+None.
+Constraints
+None.
+14.2.3.8 Resources
+Description
+Any IRI or literal denotes something in the world (the universe of discourse). These things are called resources. Anything
+can be a resource, including physical things, documents, abstract concepts, numbers and strings; the term is synonymous in
+RDF with entity in other representation paradigms.
+Stereotype and Base Class
+«resource» with base class of UML::Element.
+Parent
+None.
+Properties
+(cid:129) memberOf: IRI [0..*] – zero or more IRIs linking the resource to other resources in terms of membership (i.e., as in a
+class or container).
+Constraints
+[1] If the memberOf property is present, the value(s) must be stereotyped by «IRI», and the specification for the «IRI»,
+in the case of an InstanceSpecification, or value, in the case of a LiteralString, must conform to the character
+encoding (including escape sequences, as necessary) defined in RFC 3987.
+Ontology Definition Metamodel (ODM), v1.1 141
+
+===== [原文第 156 页] =====
+
+14.2.3.9 RDF Statements
+Description
+An RDF statement is an instance of an rdfs:Class used to talk about a particular triple, or element of a triple. It
+provides a link to the elements of the triple and then allows statements to be made about those elements.
+Note that the properties of «statement» are optional in that there are two mechanisms for using the «statement» stereotype
+to connect elements of a triple with something one wants to say about that triple. These are (1) the properties defined on
+the stereotype itself, and (2) the set of dependencies defined in this section that allow users to link to the nodes and arcs
+one is reifying rather than encode them as properties of the stereotype. Modelers can then either link a specific triple that
+makes the statement via the property or use, for example, annotations to make such statements.
+Stereotype and Base Class
+«statement» with base class of UML::InstanceSpecification.
+Parent
+None.
+Properties
+(cid:129) subject: node [0..1] - the resource th at is the subject of the statement.
+(cid:129) predicate: rdfProperty [0..1] - the predicate for the statement.
+(cid:129) object: node [0..1] - the resource that is the object of the statement.
+(cid:129) triple: triple [0..1] - the triple representing the “thing” we want to say about this reified triple (i.e., the statement abo ut
+the reified triple).
+(cid:129) reified: ReificationKind [1] – indicates whether or not a part icular statement (triple) is reified but not asserted, reified,
+or neither; default value is “none.”
+Constraints
+[1] The value of the subject property must be a UML::InstanceSpecification stereotyped by «node» or one of its
+children.
+[2] The value of the predicate property must be stereotyped by «rdfProperty» or one of its children.
+[3] The value of the object property must be a UML::InstanceSpecification stereotyped by «node» or one of its
+children.
+[4] If the value of the reified property is “reified,” then the subject, predicate, and object must be filled.
+14.2.3.10 Reference Nodes
+Description
+The set of nodes in an RDF graph include IRIs, literals, and blank nodes. A predicate IRI can also represent a node in a
+graph. The collection of IRIs, literals, and blank nodes are also called RDF terms. The «referenceNode» stereotype
+represents the terms that are IRIs and predicate IRI nodes.
+142 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 157 页] =====
+
+Stereotype and Base Class
+«referenceNode» with base class of UML::InstanceSpecification and UML::LiteralString.
+Parent
+«node».
+Properties
+(cid:129) hasReferent: namedResource [1] - the model element that the reference node refers to.
+Constraints
+None.
+14.2.3.11 Reification
+Description
+A particular resource may be identified by more than one URI/IRI reference, and may be reified by another resource,
+represented by a dependency between instance specifications (resources) stereotyped by «reifies».
+Stereotype and Base Class
+«reifies» with base class of UML::Dependency.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] The «reifies» stereotype can only be applied to a UML::Dependency that links two model elements that are
+stereotyped by «resource» (or any of its children). The dependency must be navigable from the reifying resource to
+the resource it reifies.
+14.2.3.12 The Subject of a Triple
+Description
+This stereotype provides one of two mechanisms for referring to the subject of a triple or statement.
+Stereotype and Base Class
+«subject» with base class of UML::Dependency.
+Parent
+None.
+Ontology Definition Metamodel (ODM), v1.1 143
+
+===== [原文第 158 页] =====
+
+Properties
+None.
+Constraints
+None.
+14.2.3.13 Triples
+Description
+A triple is the means by which one can say things (i.e., state facts) in RDF. An RDF triple consists of three components:
+(cid:129) the subject, which is an IRI or a blank node.
+(cid:129) the predicate, which is an IRI.
+(cid:129) the object, which is an IRI, a literal or a blank node.
+An RDF triple is conventionally written in the order subject, predicate, object.
+Note that there are a number of ways to represent triples in the RDF profile, which are typically, but not always,
+represented as UML::InstanceSpecifications. Flexibility is provided here to facilitate alternative patterns as needed
+depending on the vocabulary and related modeling use case.
+Stereotype and Base Class
+«triple» with base classes of UML::Comment, UML::Dependency, UML::InstanceSpecification, and UML::Slot.
+Parent
+None.
+Properties
+(cid:129) subject: node [0..1] - the subject of the triple.
+(cid:129) predicate: rdfProperty [0..1] - the predicate of the triple.
+(cid:129) object: node [0..1] - the object of the triple.
+Constraints
+None.
+14.2.4 ReificationKind
+Description
+ReificationKind is an enumerated type used by the reification property on RDFStatement. It has three possible values:
+none (which is the default value), reified (meaning that the statement is both asserted and reified), and reifiedOnly
+(meaning that a statement is reified but not asserted - providing a placeholder in a UML model representing an RDF
+vocabulary for such a statement, which is necessary when we want to say things about statements that occur in some
+external vocabulary that are not available to this model).
+144 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 159 页] =====
+
+Stereotype and Base Class
+No stereotype is defined for this enumeration.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] ReificationKind has three possible values: ‘none,’ ‘reified,’ and ‘reifiedOnly.’
+[2] The default value of ReificationKind is ‘none.’
+14.2.5 Literals
+The stereotypes used to specify literals include the definition for «literal» given in 14.2.3.3, and those defined in this
+section, as shown in Figure 14.4. These include basic literals as well as built-in RDF schema properties such as
+rdfs:label and rdfs:comment.
+Figure 14.4 Literals and Built-in Vocabulary in RDF/S
+Ontology Definition Metamodel (ODM), v1.1 145
+
+===== [原文第 160 页] =====
+
+14.2.5.1 Built-in Vocabulary Element
+Description
+RDF Schema includes four built-in properties whose values are literals or resources. These are rdfs:comment,
+rdfs:isDefinedBy, rdfs:label, and rdfs:seeAlso. In order to properly show these as built-ins, the RDF profile
+includes an abstract stereotype to represent these properties, which each of them extends.
+Typically, rdfs:label and rdfs:comment have string values, with or without language tags, whereas
+rdfs:isDefinedBy and rdfs:seeAlso are primarily used to refer to IRIs or other resources, including bibliographic
+citations. Instances of these built-in properties may have string values that are represented as UML literal strings
+stereotyped by «literal», with a UML dependency bearing the name of the built-in property linking the element being
+modified (e.g., a class or individual) to the literal string. For lengthy definitions or comments, however, it may be more
+convenient to represent these as UML comments directly. In rare circumstances, use of a UML instance specification for
+the target literal may be preferred, for example for representation of IRIs, with the value of the literal encoded in the
+specification of the InstanceSpecification. In this case, the built-in property dependency would point to the
+InstanceSpecification rather than to a LiteralString. This approach is also appropriate in cases where a citation or other
+reference is the target of the property. Use of this common, abstract “builtInVocabularyElement” stereotype that extends
+both UML::Comment and UML::Dependency provides the means for maximum flexibility in modeling these built-in
+properties.
+Stereotype and Base Class
+«builtInVocabularyElement», with base classes of UML::Comment and UML::Dependency.
+Parent
+None.
+Properties
+(cid:129) langTag: String [0..1] - an optional language tag.
+Constraints
+[1] The language tag may only be used if the datatype IRI for the target literal is http://www.w3.org/1999/02/22-rdf-
+syntax-ns#langString.
+[2] Language tags MUST be well-formed according to 2.2.9 of BCP47.
+[3] Language tags may only be used if the base class for the stereotype is UML::Comment.
+14.2.5.2 Comment Property
+Description
+A comment is a literal, contained by the resource it describes, and can be applied to any resource. Typically, an
+rdfs:comment property will be represented as a UML Dependency with a string value as its target, specified as a
+«literal», with or without a language tag, or as a UML Comment.
+Stereotype and Base Class
+«comment» with base classes of UML::Comment and UML::Dependency.
+146 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 161 页] =====
+
+Parent
+«builtInVocabularyElement»
+Properties
+None.
+Constraints
+No additional constraints.
+14.2.5.3 Datatype
+Description
+In cases where LiteralStrings or InstanceSpecifications are used to represent RDF literals, modelers may represent the
+datatype associated with the literal as a property value, using the datatype tag on the «literal», or via a UML dependency
+stereotyped by «datatype» whose target is a UML::Datatype stereotyped by «rdfsDatatype». It can be particularly useful
+when connecting literal values to custom datatypes defined through data restrictions, for example. This datatype
+stereotype is optional, and does not represent an rdfs:Datatype (defined in 14.2.6.3, below), but rather a reference to
+the datatype that types the literal, and simply provides an alternate mechanism for associating a datatype with a literal for
+modeling flexibility.
+Stereotype and Base Class
+«datatype» with base class of UML::Dependency.
+Parent
+None.
+Properties
+None.
+Constraints
+No additional constraints.
+14.2.5.4 IsDefinedBy Property
+Description
+rdfs:isDefinedBy provides a means to indicate that a particular resource (the source, or owning classifier) is defined by
+another resource (the target resource). Note that RDF does not constrain the usage of rdfs:isDefinedBy, though in
+practice, vocabularies that use this construct, such as the Dublin Core, will do so.
+Stereotype and Base Class
+«isDefinedBy» with base classes of UML::Comment and UML::Dependency.
+Parent
+«seeAlso».
+Ontology Definition Metamodel (ODM), v1.1 147
+
+===== [原文第 162 页] =====
+
+Properties
+None.
+Constraints
+None.
+14.2.5.5 - Label Property
+Description
+A label is a literal, contained by the resource it describes, and provides a human-readable label, or “pretty name” that can
+be applied to any resource. Typically, an rdfs:label property will be represented as a UML Dependency with a string
+value as its target, specified as a «literal», with or without a language tag, or as a UML Comment.
+Stereotype and Base Class
+«label» with base class of UML::Comment and UML::Dependency.
+Parent
+«builtInVocabularyElement».
+Properties
+None.
+Constraints
+No additional constraints.
+14.2.5.6 Language Tags
+Description
+Similarly to the «datatype» stereotype defined in 14.2.5.3, where literal strings or instance specifications are used to
+represent RDF literals, modelers may choose to represent the language tag using the langTag tag on the «literal», or via a
+UML dependency stereotyped by «langTag» whose target is another literal, also stereotyped by «literal», whose
+specification or value contains the actual language tag conforming to the constraints defined for language tags as
+described for «literal», above. This «langTag» stereotype is optional and simply provides an alternate mechanism for
+modeling flexibility. Note that language tags defined using this approach can be shared, i.e., have multiple «langTag»
+dependencies pointing to the same «literal» representing the tag.
+Stereotype and Base Class
+«langTag» with base class of UML::Dependency.
+Parent
+None.
+Properties
+None.
+148 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 163 页] =====
+
+Constraints
+None.
+14.2.5.7 SeeAlso Property
+Description
+rdfs:seeAlso indicates that more information about a particular resource (the source, or owning classifier) can be
+found at the target resource.
+Stereotype and Base Class
+«seeAlso» with base class of UML::Comment and UML::Dependency.
+Parent
+«builtInVocabularyElement».
+Properties
+None.
+Constraints
+No additional constraints.
+14.2.6 Classes and Datatypes
+The stereotypes associated with the definitions given in 10.5, in addition to those given above, are defined in this sub
+clause.
+Ontology Definition Metamodel (ODM), v1.1 149
+
+===== [原文第 164 页] =====
+
+Figure 14.5 Classes and Datatypes
+14.2.6.1 Referencing Node Elements
+Description
+One of the primary goals of the Semantic Web and Linked Data is to be able to link to, or reuse, various nodes in any
+vocabulary. The more we can link to other definitions, the more connected we are, or our content is. There is a syntactic
+element in the RDF/XML specification used to reference node elements in the current or an external graph, called
+rdf:about, which we actually need for similar purposes in UML. This allows us to say additional things about the
+element we are referencing, particularly those that are imported from another vocabulary or ontology, in a systematic way.
+Stereotype and Base Class
+«about» with base classes of UML::Dependency, UML::Generalization, and UML::PackageImport.
+Parent
+None.
+Properties
+None.
+Constraints
+None.
+150 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 165 页] =====
+
+14.2.6.2 Classes in RDF Schema
+Description
+The collection of resources that represents RDF Schema classes is itself a class, called rdfs:Class. Classes provide an
+abstraction mechanism for grouping resources with similar characteristics. The members of a class are known as instances
+of the class. Classes are resources. They are often identified by RDF URI References and may be described using RDF
+properties.
+An RDFS class maps closely to the UML definition of a class; one notable exception is that an RDFS class may have a
+URI reference. The definition of the «rdfsClass» stereotype corresponds to 10.5.1.
+Stereotype and Base Class
+«rdfsClass» with base class of UML::Class.
+Parent
+«namedResource».
+Properties
+None.
+Constraints
+None.
+14.2.6.3 Datatypes in RDF Schema
+Description
+rdfs:Datatype represents the class of datatypes in RDF. Instances of rdfs:Datatype correspond to the RDF model of
+a datatype described in the RDF Concepts specification [RDF Concepts]. Note that built-in instances of rdfs:Datatype
+correspond to the subset of datatypes (defined in [XML Schema Datatypes]) allowable for use in RDF, as specified in
+[RDF Concepts]. These are provided for use with the metamodel(s) and profile(s) in the model library given in Annex A
+(“Foundation Library (M1) for RDF and OWL”). Use of user-defined datatypes should be carefully considered against
+any desire for reasoning over an RDF vocabulary, OWL ontology, or knowledge base.
+Stereotype and Base Class
+«rdfsDatatype» with base class of UML::Datatype.
+Parent
+«namedResource».
+Properties
+(cid:129) umlPrimitiveType:PrimitiveType [0..1] - the UML primitive type corresponding to the datatype.
+Constraints
+None.
+Ontology Definition Metamodel (ODM), v1.1 151
+
+===== [原文第 166 页] =====
+
+14.2.6.4 RDF subClassOf Property
+Description
+rdfs:subClassOf indicates that the resource is a subclass of the general class; it has the semantics of UML
+Generalization. However, classes on both ends of the generalization must be stereotyped «rdfsClass», or «owlClass», if
+used with the profile for OWL.
+Note in OWL DL that mixing inheritance among RDFS and OWL classes is permitted, as long as proper subclassing
+semantics is maintained. In order for a model to be well formed an OWL class can be a subclass of an RDFS class but not
+vice versa. In other words for OWL DL, once you're in OWL you need to stay there.
+Stereotype and Base Class
+«subClassOf» with base class of UML::Generalization.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Classes on both ends of the generalization must be stereotyped «rdfsClass», or «owlClass», if used with the profile
+for OWL.
+[2] In OWL DL, a class stereotyped by «owlClass» may specialize a class stereotyped by «rdfsClass», but not vice
+versa.
+14.2.6.5 RDF Types
+Description
+rdf:type maps to the relation between instance and classifier in UML. This can be represented in a UML model by the
+relation between an instance specification and its classifiers. In some cases, it may also be convenient to show this
+relationship directly in a diagram, and therefore we provide this optional stereotype as a dependency from the resource (or
+individual or literal in OWL) to its classifier(s).
+Stereotype and Base Class
+«rdfType» with base class of UML::Dependency.
+Parent
+None.
+Properties
+None.
+Constraints
+None.
+152 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 167 页] =====
+
+14.2.7 Properties in RDF
+Figure 14.6 Properties in RDF
+14.2.7.1 RDF Properties
+Description
+A property in UML can be defined as part of an association or not. When it is not part of an association, the property is
+owned by the class that defines its domain, and the type of the property is the class that defines its range. When a property
+is part of an association, the association is binary, with the class that defines the domain of the property owning that property.
+Properties in RDF and OWL are defined globally, that is, they are available to all classes in all vocabularies and
+ontologies – not only to classes in the vocabulary or ontology they are defined in, but to classes in other vocabularies and
+ontologies, including those that are imported. For RDF properties that are defined without specifying a domain or range,
+the profile allows users to
+Ontology Definition Metamodel (ODM), v1.1 153
+
+===== [原文第 168 页] =====
+
+(cid:129) use an anonymous UML::Class, stereotyped by «rdfsClass», that is either the RDFS library class representing
+rdfs:Resource (analogous to owl:Thing in OWL ontologies) or rdfs:Class, for the “missing” domain end
+class, and
+(cid:129) either of those options or a UML::Datatype, stereo typed by «rdfsDatatype», library element representing
+rdfs:Literal, as appropriate, for the “missing” range end class.
+Stereotype and Base Class
+«rdfProperty» with base class of UML::AssociationClass, UML::Property, and UML::Association.
+Parent
+«namedResource».
+Properties
+None.
+Constraints
+[1] HasIRI: self.identifier->notEmpty() - the IRI (identifier) for the property is required.
+[2] Properties cannot have the same value twice (i.e., in UML, isUnique=true).
+[3] Property values are not ordered (i.e., in UML, isOrdered=false).
+Graphical Representation
+There are several alternatives for representing various aspects of RDF properties in UML, as follows.
+A. There are three ways to represent an RDF property in UML:
+1. As a UML::Property, where the property (attribute) is contained in the class that is its domain; the value type for
+the property is its range. For sub-property relationships, use keyword notation, “subsets x,” where x is the name
+of the property being subsetted (can subset multiple properties). In this case, the «rdfProperty» stereotype on the
+property itself is optional, although required if the property is intended to be used in an OWL Full ontology.
+Properties defined in this way may not be reusable, as each occurrence of the property, when contained in another
+class, will have a distinct UML identifier and will therefore be a different (unique) property definition.
+2. As a UML::Association, where the property is represented by a binary association with uni-directional navigation
+from the domain to the range. The «rdfProperty» stereotype must be applied to the association; property name is
+the name of the role on the target (range) memberEnd of the association, and may optionally be used as the name
+of the association. For sub-property relationships, use keyword notation, “subsets x,” where x is the name of the
+property being subsetted (can subset multiple properties), or a generalization arrow between the associations, with
+stereotype «subPropertyOf» on the generalization. The generalization approach is preferred. Properties defined in
+this way may not be reusable, as again, each occurrence of the property, when defined on another class, will have
+a distinct identifier in UML. See below for mitigation strategies.
+3. As a UML::AssociationClass, where the property is represented by a binary association with uni-directional
+navigation from the domain to the range. The «rdfProperty» stereotype must be applied to the association class and
+may optionally be applied to the association (if the class is not elided in the diagram). The property name is the
+name of the association class and role on the target (range) memberEnd of the association, and may optionally be
+154 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 169 页] =====
+
+used as the name of the association. For sub-property relationships, use keyword notation, “subsets x,” where x is
+the name of the property being subsetted (can subset multiple properties), or a generalization arrow between the
+associations, with stereotype «subPropertyOf» on the generalization. The generalization approach is preferred.
+In order to ensure property reuse, if required in RDF and as often is expected in OWL, properties must be defined on
+anonymous classes, and related to one another and to the various classes that use them via mechanisms such as sub-
+class and sub-property relationships. See Figure 14.9 for an example taken from the Dublin Core vocabulary.
+B. Properties without a specified domain are considered to be defined on an anonymous class, for example, as shown
+in Figure 14.7.
+<<rdfsClass>>
+hasColor : Color
+Figure 14.7 - Property hasColor Without Specified Domain
+From a UML perspective, properties are semantically equivalent to binary associations with unidirectional navigation
+(“one-way” associations).
+<<rdfsClass>> <<rdfsClass>>
++hasColor
+Color
+<<rdfProperty>>
+Figure 14.8 - Property hasColor Without Specified Domain, Alternate Representation
+Figure 14.8 shows that there is efficient navigation from an instance of an anonymous class to an instance of Color
+through the hasColor end, just like a UML property. The only difference from a property on the anonymous class is that
+the underlying repository will have an association with the hasColor property as one of its ends. The other end will be
+owned by the association itself, and be marked as non-navigable.
+RDF properties may be represented as AssociationClasses, as shown in Figure 14.9:
+Figure 14.9 - Property date Without Specified Domain - Association Class Representation
+Ontology Definition Metamodel (ODM), v1.1 155
+
+===== [原文第 170 页] =====
+
+An association class can have properties, associations, and participate in generalizations as any other class. The stereotype
+«rdfProperty» is introduced to highlight such binary, unidirectional association classes. The example shown in Figure 14.9
+gives a basic definition for the Dublin Core date property. Resource is the top level class in RDF Schema, similar to
+owl:Thing, and the resulting RDF/XML, Turtle, N3, or other syntax rendered from such a model should not specify a
+domain. Alternatively, a blank, entirely unnamed class, as shown in Figure 14.8, would give the same result.
+In the examples given in the remainder of the profile, the notation showing properties in association classs is typically
+used, but the other notation options could be used instead.
+C. Properties with a domain are defined on a UML class for the domain, where the property is not inherited from a
+supertype.
+<<rdfsClass>> <<rdfP roperty>> <<rdfsClass>>
+Dog
++chases
+<<rdfP roperty>>
+Chases
+Figure 14.10 - Properties With Defined Domain, Undefined Range
+Normally UML models introduce properties and restrict them with multiplicities in the same class. This translates to
+RDF/OWL as global properties of an anonymous class (or possibly to owl:Thing in OWL, and to restrictions on
+subclasses of owl:Thing). An optional stereotype «rdfGlobal» is introduced to highlight properties on the class where
+they are introduced, which will translate to global properties in OWL. Properties that are inherited are distinguished in
+UML by subsetting or redefinition, as discussed below.
+D. Properties with a defined range have the range class as their type in UML. Properties with no range may have an
+anonymous class as their type in UML, as shown in Figure 14.10.
+E. Properties with a range have the range class as their type in UML. Property types are shown to the right of the
+colon after the property name, as shown in Figure 14.7.
+F. The notation for RDF/S and OWL property subtyping (i.e., rdfs:subPropertyOf) uses UML property/
+unidirectional association subsetting, association class subtyping, or generalization/specialization.
+One option for property subsetting in UML is to use “{subsets <super-property-name>}” at the end of the property entry
+in a class, as shown in Figure 14.11.
+<<rdfsClass>>
+Dog
+follows
+chases { subsets follows }
+Figure 14.11 - Property Subsetting, Notation on Property Entry for Class
+Alternatively, the representation given in Figure 14.12 may be used for unidirectional association subsetting.
+156 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 171 页] =====
+
+Figure 14.12 - Property Subsetting, Unidirectional Association Representation
+For use with association classes, the representation shown in Figure 14.13, which uses a UML Generalization with the
+stereotype «rdfsSubPropertyOf», is preferred. Note that «rdfsSubPropertyOf» may not be required – it does not change
+the semantics, only adds constraints on its own usage.
+Figure 14.13 - Property Subsetting, Association Class Representation
+14.2.7.2 surrogateProperty
+Description
+A surrogate property is a “stand-in” for an RDF property defined in any of the three ways described in 14.2.7.1. Surrogates are
+intended for use on diagrams where one wants to show relationships between properties without “dragging all of the related
+baggage” (domain and range classes, for example) onto those diagrams. Examples where surrogates are useful include
+property hierarchies in RDF or OWL, and complex restrictions in OWL.
+Stereotype and Base Class
+«surrogateProperty» with base class of UML::Class.
+Parent
+«namedResource».
+Properties
+None.
+Constraints
+[1] A surrogate property can only be defined for an existing UML property, association, or association class
+representing the RDF (or OWL) base property (meaning, that the surrogate must have a corresponding “real”
+property, either locally or in an imported model, in order to be considered well-formed).
+Ontology Definition Metamodel (ODM), v1.1 157
+
+===== [原文第 172 页] =====
+
+[2] A dependency stereotyped by «surrogateFor», linking the surrogate to its base property definition is required.
+Graphical Notation
+Figure 14.14 provides an example of definition of a surrogate for the Dublin Core Metadata Terms date property, extending
+the definition given in Figure 14.9.
+Figure 14.14 - Surrogate Property definition
+The surrogate property can be used in sub-property definitions, shown in Figure 14.15.
+Figure 14.15 - Surrogate property usage example – property hierarchy
+14.2.7.3 surrogateFor
+Description
+This dependency links a surrogate property to the UML element that defines the property for which it is a surrogate.
+Stereotype and Base Class
+«surrogateFor» with base class of UML::Dependency.
+158 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 173 页] =====
+
+Parent
+None.
+Properties
+None.
+Constraints
+[1] The «surrogateFor» stereotype can only be applied to a UML::Dependency that links a UML::Class stereotyped by
+«surrogateProperty» (or «surrogateObjectProperty», or «surrogateDatatypeProperty», or their subtypes in OWL)
+and a UML::Property, UML::Association, or UML::AssociationClass stereotyped by «rdfProperty» (or the
+equivalent OWL property). The dependency must be navigable from the surrogate to the base property it stands in
+for.
+14.2.7.4 RDF Global Property
+Description
+An optional stereotype on a unidirectional association class, association, or property with «rdfProperty» applied,
+indicating the property is defined globally, i.e., that the class having the property or non-navigable end of the association,
+is the class on which the class property is introduced, meaning, the property is not inherited from a superclass.
+Stereotype and Base Class
+«rdfGlobal» with base class of UML::AssociationClass, UML::Property, and UML::Association.
+Parent
+«rdfProperty».
+Properties
+None.
+Constraints
+[1] The property being stereotyped must be on an anonymous class (or possibly on an instance of owl:Thing in
+OWL), or on an association class for a unidirectional association that has an anonymous class on the non-navigable
+end.
+14.2.7.5 Domain Property
+Description
+rdfs:domain indicates that RDF resources denoted by the subjects of triples whose predicate is a given property P are
+instances of the class denoted by the domain. When a property has multiple domains, then the resources denoted by the
+subjects of triples whose predicate is P are instances of all of the classes stated by the rdfs:domain properties (In OWL,
+this is typically thought of as an anonymous class representing the intersection of all of the classes said to be in the
+domain of the property).
+Stereotype and Base Class
+«domain» with base class of UML::Dependency.
+Ontology Definition Metamodel (ODM), v1.1 159
+
+===== [原文第 174 页] =====
+
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to dependencies between classes stereotyped by «rdfsClass» (or any of their children, e.g.,
+«owlClass»), and classes stereotyped by «surrogateProperty» (or the equivalent OWL stereotype).
+[2] Dependencies with «domain» applied have as their client a class stereotyped by «surrogateProperty» and have as
+their supplier a class stereotyped by «rdfsClass».
+Graphical Notation
+Figure 14.16 - «domain» stereotype usage example
+14.2.7.6 Range Property
+Description
+rdfs:range indicates that the values of a given property P are instances of the class denoted by the range. When a
+property has multiple rdfs:range properties, then the resources denoted by the objects of triples whose predicate is P
+are instances of all of the classes stated by the rdfs:range properties. (In OWL, this is typically thought of as an
+anonymous class representing the intersection of all of the range classes.)
+Stereotype and Base Class
+«range» with base class of UML::Dependency.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to dependencies between classes stereotyped by «rdfsClass» or «rdfsDatatype» (or any of their
+children, e.g., «owlClass»), and classes stereotyped by «surrogateProperty» (or the equivalent OWL stereotype).
+[2] Dependencies with «range» applied have as their client a class stereotyped by «surrogateProperty» and have as their
+supplier a class stereotyped by «rdfsClass» or «rdfsDatatype».
+160 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 175 页] =====
+
+Graphical Notation
+Figure 14.17 - «range» Stereotype Notation
+14.2.7.7 RDF subPropertyOf Property
+Description
+rdfs:subPropertyOf is used to specialize RDF properties, similar to class generalization/specialization, and indicates
+that all the instances of the extension of the subproperty are instances of the extension of the super property. See above for
+further discussion and representation options, if used.
+Stereotype and Base Class
+«subPropertyOf» with base class of UML::Generalization.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Association classes on both ends of the generalization must be stereotyped «rdfProperty» or «surrogateProperty», or
+«objectProperty», «datatypeProperty», «surrogateObjectProperty», or «surrogateDatatypeProperty» if used with
+the profile for OWL.
+[2] In OWL DL, an association class stereotyped by «objectProperty» or «datatypeProperty» (or their surrogates) may
+specialize a class stereotyped by «rdfProperty» (or its surrogate), but not vice versa.
+14.2.8 Containers and Collections
+Most of the stereotypes associated with the definitions given in 10.7 are defined in Annex A (“Foundation Library (M1)
+for RDF and OWL”) including lists.
+14.2.8.1 Container Membership Property
+Description
+rdfs:ContainerMembershipProperty provides a mechanism for defining ordered properties and linking them to a
+specified container in RDF. Instances of this property include rdf:_1, rdf:_2,rdf:_3 ..., and are used to state that
+the object of the property is member of the container specified as the subject (see 10.7.5).
+Ontology Definition Metamodel (ODM), v1.1 161
+
+===== [原文第 176 页] =====
+
+Stereotype and Base Class
+«containerMembershipProperty» with base class of UML::Property, UML::Association.
+Parent
+«rdfProperty».
+Properties
+None.
+Constraints
+None.
+14.2.9 Labeled and Named Resources
+A number of first class elements in RDF may be labeled and identified via an IRI. In contrast with the UML “name”
+property on an element, there may be multiple labels in any language associated with the same model element, including
+labels that have blanks or special characters in them, which might not be allowed as the UML element name. Any first
+class element in RDF and OWL may (and often must), also have an IRI (identifier), which may or may not be in the same
+namespace as the document (or RDF source). These first class elements include any element that may be referenced from
+a node in a graph that is not a blank node or literal. In order to ensure that the same properties for labels and names
+(identifiers) are used for all stereotypes that represent such resources, two additional abstract stereotypes are introduced:
+«labeledResource» and «namedResource». These stereotypes and their children are shown in Figure 14.18.
+162 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 177 页] =====
+
+Figure 14.18 Labeled and Named Resources
+14.2.9.1 Labeled Resources
+Description
+Any resource in an RDF graph can be labeled using rdfs:label. This stereotype provides the facility to optionally add
+a label, using the same unique property, to any appropriate element using the RDF profile. This optional label stereotype
+is an alternative to using the «label» stereotyped dependency together with a literal string or instance specification
+stereotyped by «literal» for the same purpose. Note that this “shortcut” label tagged value option does not include support
+for multi-lingual labels, which the approach using the «label» dependency with a «literal» provides, unless the language
+is encoded as a part of the label itself.
+Ontology Definition Metamodel (ODM), v1.1 163
+
+===== [原文第 178 页] =====
+
+Annotation properties (e.g., skos:prefLabel) can be used to create multiple, more complex and/or multi-lingual labels
+for any resource in a model.
+Stereotype and Base Class
+«labeledResource», which is an abstract stereotype, with base classes of UML::Element.
+Parent
+«resource».
+Properties
+(cid:129) label: String [0..*] - zero or more strings representing the label(s).
+Constraints
+None.
+14.2.9.2 Named Resources
+Description
+Any node in an RDF graph can be identified via an IRI. This stereotype provides the facility to optionally add an IRI,
+using the same property, to any appropriate element using the RDF profile.
+This capability is especially important in cases where the referenced node is part of an external ontology, for example, for
+use in referencing but not importing elements in other ontologies in OWL as the range of some property, or in extending
+classes in imported or referenced vocabularies and ontologies without creating local copies of those classes. In other
+words, the facility is needed in any scenario where the IRI for the element cannot be computed automatically from the
+context of the vocabulary or ontology. The identifier is optional if the element is part of the current vocabulary or
+ontology, or part of an imported or referenced model that is available in the UML model context, but not otherwise.
+Stereotype and Base Class
+«namedResource», which is an abstract stereotype, with base classes of UML::Element.
+Parent
+«labeledResource».
+Properties
+(cid:129) identifier: IRI [0..1] - an optional identifier for the resource.
+Constraints
+[1] The element representing the value for the identifier must be stereotyped by «IRI».
+[2] The specification for the IRI, in the case of an InstanceSpecification, or value, in the case of a LiteralString, if
+present, must conform to the character encoding (including escape sequences, as necessary) defined in RFC 3987
+and be stereotyped by «IRI».
+164 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 179 页] =====
+
+14.3 UML Profile for OWL
+This sub clause specifies the UML profile for OWL. It is organized loosely on the structure of the OWL metamodel, with
+sections reordered to facilitate understanding and utility.
+14.3.1 OWL Profile Package
+The following sub clauses specify the set of stereotypes, stereotype properties, and other elements that comprise the
+UML2 profile for OWL. As shown in Figure 14.19, the OWL profile package provides the container for the profile and
+imports the «rdf» profile.
+<<profile>>
+RDF
+(from org.omg.odm)
+Imports
+<<profile>>
+OWL
+(from org.omg.odm)
+Figure 14.19 - Web Ontology Language (OWL) Profile Package
+14.3.2 OWL Ontology
+Description
+An OWL ontology consists of zero or more optional ontology headers (typically at most one), which may include a set of
+ontology properties, such as owl:Imports statements, plus any number of class axioms, property axioms, and facts about
+individuals.
+In a UML representation, we capture some of the header constructs by specializing «rdfDocument». Others are specified
+as ontology and annotation properties, defined below.
+Stereotype and Base Class
+«owlOntology» with base class of UML::Package.
+Parent
+«rdfDocument».
+Properties
+None.
+Constraints
+[1] All classes (except association classes) in a package stereotyped by «owlOntology» must be stereotyped by
+«rdfsClass» or by «owlClass» (or an appropriate subclass).
+Ontology Definition Metamodel (ODM), v1.1 165
+
+===== [原文第 180 页] =====
+
+[2] For applications intending to support OWL DL, all classes (except association classes) in a package stereotyped by
+«owlOntology» must be stereotyped by «owlClass» (or one of its subclasses).
+14.3.3 OWL Annotation Properties
+OWL annotation properties correspond, for the most part, to other stereotype properties defined in RDF or in this profile,
+although users may define their own.
+14.3.3.1 Annotation Property
+Description
+«annotationProperty» represents the class of user-defined annotation properties in OWL (corresponding roughly to 11.4.1).
+OWL annotations can be applied to any ontology element (e.g., ontologies, classes, properties, individuals).
+Stereotype and Base Class
+«annotationProperty» with base class of UML::AssociationClass, UML::Property, and UML::Association.
+Parent
+«rdfProperty».
+Properties
+None.
+Constraints
+None.
+14.3.3.2 owl:versionInfo
+Description
+An owl:versionInfo property generally has a string that provides information about the version of the element to
+which it is applied, for example RCS/CVS keywords. It does not contribute to the logical meaning of the ontology other
+than that given by the RDF(S) model theory.
+Although typically used to make statements about ontologies, it may be applied to instance of any OWL construct. For
+example, one could apply an owl:versionInfo property to a class stereotyped by «owlClass», or to an instance of the
+RDFStatement class.
+Stereotype and Base Class
+No stereotype; implemented as a UML Property of the stereotype or model library class it describes.
+(cid:129) versionInfo: String [0..*] – the string containing the version information.
+Parent
+None.
+Properties
+None.
+166 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 181 页] =====
+
+Constraints
+None.
+Graphical Representation
+In the case of an ontology, with a package stereotyped by «owlOntology» or «rdfDocument», the normal stereotype
+notation can be used, with property values specified in braces under the stereotype label4, as shown in Figure 14.20.
+<<rdfDocument>>
+{ versionInfo = "1.1" }
+MyOntology
+Figure 14.20 - Representation for versionInfo Applied to an Ontology or RDF Document
+14.3.4 OWL Ontology Properties
+OWL ontology properties are similar to annotation properties, in that they support annotations on OWL ontologies. The
+«owlOntologyProperty» stereotype can be applied to a property on a package stereotyped by «owlOntology» or
+«rdfDocument», and should be typed by another package that is similarly stereotyped.
+OWL provides several built-in ontology properties, and also allows users to define such properties. Users can use some
+discretion in defining ontology properties, using either UML::Property or UML::Constraint as a base class, as appropriate.
+14.3.4.1 owl:OntologyProperty
+Description
+owl:OntologyProperty represents the class of ontology properties in OWL, both built-in and user defined,
+corresponding to 11.4.4.
+User-defined ontology properties are properties defined on the «owlOntology» or «rdfDocument» stereotypes, that can
+apply only between packages having these stereotypes.
+Stereotype and Base Class
+«owlOntologyProperty» with base class of UML::Property and UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to properties of «owlOntology» or «rdfDocument».
+4. The stereotype property follows the clarifications and elaborations of stereotype notation defined in Unified Modeling Language:
+(UML) Superstructure, Profiles clause, http://www.omg.org/spec/UML..
+Ontology Definition Metamodel (ODM), v1.1 167
+
+===== [原文第 182 页] =====
+
+[2] Types of properties stereotyped by «owlOntologyProperty» must be stereotyped by «owlOntology» or
+«rdfDocument».
+14.3.4.2 owl:backwardCompatibleWith
+Description
+owl:backwardCompatibleWith refers to another ontology, and identifies the specified ontology as a prior version, and
+further indicates that it is backward compatible with it.
+Stereotype and Base Class
+«backwardCompatibleWith» with base class of UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between packages stereotyped by «owlOntology» or «rdfDocument».
+[2] Classes and properties in the new version that have the same name as classes and properties in the earlier version
+must either be equivalent to or extend those in the earlier versions.
+[3] The later version must be logically consistent with the earlier version.
+[4] (Semantic) Identifiers in the later version have the same interpretation in the earlier version.
+Graphical Representation
+Dashed line between two instances with stereotype label, arrowhead towards the earlier version, as shown in Figure
+14.21.
+<<rdfDocument>> <<rdfDocument>>
+{ versionInfo = "1.2" } { versionInfo = "1.1" }
+<<backwardCompatibleWith>>
+MyNewOntology MyOntology
+Figure 14.21 - Stereotype Representation for owl:backwardCompatibleWith
+14.3.4.3 owl:imports
+Description
+owl:imports references another OWL ontology containing definitions, whose meaning is considered to be part of the
+meaning of the importing ontology. Each reference consists of an IRI specifying from where the ontology is to be
+imported.
+168 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 183 页] =====
+
+Stereotype and Base Class
+«owlImports» with base class of UML::PackageImports.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to imports between packages stereotyped by «owlOntology» or «rdfDocument».
+Graphical Representation
+Dashed line between two instances with stereotype label, arrowhead towards the imported ontology, as shown in Figure
+14.22.
+<<rdfDocument>> <<rdfDocument>>
+{ versionInfo = "1.1" } AnotherOntology
+<<owlImports>>
+MyOntology
+Figure 14.22 - Stereotype Representation for owl:imports
+14.3.4.4 owl:incompatibleWith
+Description
+owl:incompatibleWith indicates that the containing ontology is a later version of the referenced ontology, but is not
+necessarily backward compatible with it. Essentially, this allows ontology authors to specify that a document cannot be
+upgraded without verifying consistency with the specified ontology.
+Stereotype and Base Class
+«incompatibleWith» with base class of UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between packages stereotyped by «owlOntology» or «rdfDocument».
+Ontology Definition Metamodel (ODM), v1.1 169
+
+===== [原文第 184 页] =====
+
+Graphical Representation
+Dashed line between two instances with stereotype label, arrowhead towards the earlier version, as shown in Figure
+14.23.
+<<rdfDocument>> <<rdfDocument>>
+{ versionInfo = "1.2" } <<incompatibleWith>> { versionInfo = "1.1" }
+MyNewOntology MyOntology
+Figure 14.23 - Stereotype Representation for owl:incompatibleWith
+Note: While it might seem reasonable to eliminate the arrowhead in this case, and make the relationship bi-directional,
+all RDF graphs and thus such relationships are unidirectional in RDF, RDF Schema, and OWL. Applications that leverage
+this representation may optionally allow the user to indicate that they want a particular instance of «incompatibleWith» to
+be bidirectional, eliminate the arrowhead, and use a single dashed line; the interpretation of such notation should be two
+instances of «incompatibleWith», however.
+14.3.4.5 owl:priorVersion
+Description
+owl:priorVersion identifies the specified ontology as a prior version of the containing ontology. This has no meaning
+in the model-theoretic semantics other than that given by the RDF(S) model theory. However, it may be used by software
+to organize ontologies by versions.
+Because of the lack of semantics, there is no obvious UML element to reuse or stereotype for this particular OWL
+property. However, assuming that the spirit of this property is similar to though not quite as strong as that of
+«backwardCompatibleWith», the same base class is used.
+Stereotype and Base Class
+«priorVersion» with base class of UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between packages stereotyped by «owlOntology» or «rdfDocument».
+Graphical Representation
+Dashed line between two instances with stereotype label, arrowhead towards the earlier version, as shown in Figure
+14.24.
+170 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 185 页] =====
+
+<<rdfDocument>> <<rdfDocument>>
+{ versionInfo = "1.2" } { versionInfo = "1.1" }
+<<priorVersion>>
+MyNewOntology MyOntology
+Figure 14.24 - Stereotype Representation for owl:priorVersion
+14.3.5 Class Expressions
+Classes provide an abstraction mechanism for identifying the common characteristics among a group of resources. Like
+RDF classes, every OWL class is associated with a set of individuals, called the class extension. The individuals in the
+class extension are called the instances of the class. A class has an intensional meaning (the underlying concept) that is
+related but not equal to its class extension. Thus, two classes may have the same class extension, but still be different
+classes, (e.g., classes representing “the morning star” and “the evening star”).
+A class description is the term used in [OWL S&AS] for the basic building blocks of class axioms. A class description
+describes an OWL class, either by a class name or by specifying the class extension of an unnamed anonymous class.
+OWL distinguishes six types of class descriptions:
+1. a class identifier (an IRI)
+2. an exhaustive enumeration of individuals that together form the instances of a class
+3. a property restriction
+4. the intersection of two or more class descriptions
+5. the union of two or more class descriptions
+6. the complement of a class description
+The first type is special in the sense that it describes a class through a class name (syntactically represented as an IRI).
+The other five types of class descriptions typically describe an anonymous class by placing constraints on the class
+extension. They consist of a set of RDF triples in which a blank node represents the class being described. This blank
+node has a type property whose value is «owlClass». Note that multiple class descriptions can be applied to the same
+class, however, such that these anonymous classes can ultimately also be named.
+Class descriptions of type 2-6 describe, respectively, a class that contains exactly the enumerated individuals (2nd type),
+a class of all individuals that satisfy a particular property restriction (3rd type), or a class that satisfies boolean
+combinations of class descriptions (4th, 5th, and 6th type). Intersection, union, and complement can be respectively seen
+as the logical AND, OR, and NOT operators. The four latter types of class descriptions lead to nested class descriptions
+and can thus in theory lead to arbitrarily complex class descriptions. In practice, the level of nesting is usually limited.
+Stereotypes for OWL class descriptions are given below.
+14.3.5.1 OWLClass
+Description
+owl:Class describes a class through a class name, and corresponds to 11.3.1.
+Ontology Definition Metamodel (ODM), v1.1 171
+
+===== [原文第 186 页] =====
+
+Note: owl:Class is defined as a subclass of rdfs:Class. The rationale for having a separate OWL class construct lies
+in the restrictions on OWL DL (and thus also on OWL Lite), which imply that not all RDFS classes are legal OWL DL
+classes. In OWL Full these restrictions do not exist and therefore owl:Class and rdfs:Class are equivalent in OWL
+Full.
+Stereotype and Base Class
+«owlClass» with base class of UML::Class
+Parent
+«rdfsClass»
+Properties
+(cid:129) isDeprecated: Boolean [0..1] – provides an additional an notation that indicates a particular class definition is
+deprecated.
+Constraints
+None.
+14.3.5.2 EnumeratedClass
+Description
+«enumeratedClass» describes a class by enumerating the set of individuals, or UML instance specifications, that are
+members of the class, and corresponds to 11.3.3.
+Stereotype and Base Class
+«enumeratedClass» with base class of UML::Class.
+Parent
+«owlClass»
+Properties
+(cid:129) isComplete: Boolean [0..1] – indicates whether the set of enumerated individuals is complete, meaning, that this
+provides a complete specification for the class.
+Constraints
+None.
+14.3.5.3 Property Restrictions
+Description
+Class expressions can be formed by restricting the possible values of object or data properties in OWL. Such class
+expressions fall into two broad categories: (1) number or cardinality restrictions, which restrict the number of values
+possible for a particular property, and (2) value restrictions, which provide the means for expressing universal and
+existential quantification over property expressions, stating specific value restrictions, and defining self-reflective
+property expressions.
+172 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 187 页] =====
+
+In this sub clause, the set of stereotypes needed for the restriction expressions available in OWL 2 are provided. These
+include a stereotyped UML class to represent the restriction class expression, as stated above, together with a number of
+stereotyped dependencies to further qualify the restriction. Extensive examples are provided to clarify their intended use,
+including the corresponding RDF/XML serialized OWL. While some restrictions can be quite simple in nature, similar to
+UML multiplicity expressions, the majority are typically more complex in practice. Patterns are built up using restrictions
+together with other kinds of class expressions in many cases. Examples of increasingly complex patterns are provided to
+assist implementers in understanding how such expressions can be built up using ODM stereotypes as well.
+Stereotypes and Base Classes
+«owlRestriction» with base class of UML::Class
+«allValuesFrom», «hasValue», «onClass», «onDataRange», «onDatatype», «onProperties», «onProperty», and
+«someValuesFrom» with base class of UML::Dependency.
+Parent
+«owlClass» is the parent of «owlRestriction»
+Properties
+The following are properties on «owlRestriction»:
+(cid:129) cardinality: UnlimitedNatural [0..1] - specifies exact cardinality for the property to which the restriction applies.
+(cid:129) hasSelf: Boolean [0..1] - specifies local reflexivity in terms of a restriction class for a particular property, for example,
+a class of self-regulating processes, that relate members of a class expression to itself.
+(cid:129) maxCardinality: UnlimitedNatural [0..1] - specifies a ceiling on the cardinality (meaning, at most n) for the property
+to which the restriction applies.
+(cid:129) minCardinality: UnlimitedNatural [0..1] - specifies a minimum on the cardinality (meaning, at least n) for the property
+to which the restriction applies.
+Constraints
+[1] (Semantic) Instances of the restriction class in a given class expression are all and only those instances satisfying
+the restriction.
+Graphical Notation for Cardinality Restrictions
+In OWL, like in RDF, it is assumed that any instance of a class may have an arbitrary number (zero or more) of values
+for a particular property. To make a property required (at least one), to allow only a specific number of values for that
+property, or to insist that a property must not occur, cardinality restrictions can be used. OWL provides several constructs
+for restricting the cardinality of properties locally within a class context.
+These constructs can be used to create class expressions consisting of values for the property that conform to the
+restriction, namely at least, at most, or exactly the number of individuals or literal values for that property.
+Figure 14.25 provides a simple example, creating a restriction class of individuals that have exactly one color and a
+second restriction class of individuals that have more than one color. Note that the relationship between the named class
+SingleColoredThing and the restriction class is modeled as an equivalence relationship, meaning that membership in the
+restriction class is a necessary and sufficient condition for being a SingleColoredThing.
+Ontology Definition Metamodel (ODM), v1.1 173
+
+===== [原文第 188 页] =====
+
+Figure 14.25 - Cardinality restrictions with equivalence relation using Association notation for the property
+The RDF/XML serialized OWL corresponding to Figure 14.25 is:
+<owl:ObjectProperty rdf:about="&re;hasColor">
+<rdfs:range rdf:resource="&re;Color"/>
+<rdfs:domain rdf:resource="&re;ColoredThing"/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;ColoredThing"/>
+<owl:Class rdf:about="&re;MultiColoredThing">
+<owl:equivalentClass>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasColor"/>
+<owl:minCardinality rdf:datatype="&xsd;nonNegativeInteger">2</owl:minCardinality>
+</owl:Restriction>
+</owl:equivalentClass>
+</owl:Class>
+<owl:Class rdf:about="&re;SingleColoredThing">
+<owl:equivalentClass>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasColor"/>
+<owl:cardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:cardinality>
+</owl:Restriction>
+</owl:equivalentClass>
+</owl:Class>
+Figure 14.26 depicts a common pattern in OWL used to indicate that in order for an individual to be considered a member
+of a particular class, it must have at least one value for certain properties of that class.
+174 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 189 页] =====
+
+Figure 14.26 - Property restriction for owl:minCardinality with subclass relation using AssociationClass
+notation for the property
+The RDF/XML serialized OWL corresponding to Figure 14.26 is:
+<owl:ObjectProperty rdf:about="&re;hasBloomColor">
+<rdfs:range rdf:resource="&re;Color"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+</owl:ObjectProperty>
+<owl:ObjectProperty rdf:about="&re;hasFlowerForm">
+<rdfs:range rdf:resource="&re;FlowerForm"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+</owl:ObjectProperty>
+<owl:ObjectProperty rdf:about="&re;hasPetalForm">
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+<rdfs:range rdf:resource="&re;PetalForm"/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;FlowerForm"/>
+<owl:Class rdf:about="&re;PetalForm"/>
+<owl:Class rdf:about="&re;FloweringPlantType">
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:minCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+In addition to basic cardinality restrictions, OWL 2 provides the capability to further qualify cardinality by specific
+classes and data ranges, for restrictions on object and data properties respectively. Suppose, for example, that rather than
+explicitly creating a “has<Characteristic>” property for every feature of flowering plants that is important to the use case
+Ontology Definition Metamodel (ODM), v1.1 175
+
+===== [原文第 190 页] =====
+
+for this ontology, one were to instead create a higher level “has characteristic” property that might be reused multiple
+times. The alternative modeling pattern required to stipulate that every flowering plant type must have at least one bloom
+color is given in Figure 14.27.
+Figure 14.27 - Property restriction for owl:minQualifiedCardinality with subclass relation using AssociationClass
+notation for the property
+The RDF/XML serialized OWL corresponding to Figure 14.27 is:
+<owl:ObjectProperty rdf:about="&re;hasCharacteristic">
+<rdfs:range rdf:resource="&re;Characteristic"/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;BloomColor">
+<rdfs:subClassOf rdf:resource="&re;Characteristic"/>
+<rdfs:subClassOf rdf:resource="&re;Color"/>
+</owl:Class>
+<owl:Class rdf:about="&re;Characteristic"/>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;FloweringPlantType">
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasCharacteristic"/>
+<owl:onClass rdf:resource="&re;BloomColor"/>
+<owl:minQualifiedCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:minQualified-
+Cardinality>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+176 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 191 页] =====
+
+Graphical Representation for Universal Quantification (all values) Restrictions
+The owl:allValuesFrom class expression is a built-in OWL construct used to support universal quantification. In other
+words, a restriction containing owl:allValuesFrom specifies a class or data range for which all values of the property
+under consideration are either members of the described class, or are data values within the specified data range.
+Several representation approaches are provided here, in keeping with the representation used for properties in the profile
+for RDF/S. First, we can show the same thing using unidirectional association style properties, as in Figure 14.28.
+Figure 14.28 - Property restriction for owl:allValuesFrom with equivalence relation using unidirectional Association
+notation for the property
+The RDF/XML serialized OWL corresponding to Figure 14.28 is:
+<owl:ObjectProperty rdf:about="&re;hasColor">
+<rdfs:range rdf:resource="&re;Color"/>
+<rdfs:domain rdf:resource="&re;ColoredThing"/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;BrightColor"/>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;ColoredThing"/>
+<owl:Class rdf:about="&re;BrightColoredThing">
+<owl:equivalentClass>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasColor"/>
+<owl:allValuesFrom rdf:resource="&re;BrightColor"/>
+</owl:Restriction>
+</owl:equivalentClass>
+</owl:Class>
+In Figure 14.28, the restriction is explicitly defined as being logically equivalent to the named class BrightColoredThing.
+Figure 14.29 depicts a similar pattern, used here to define the set of flowering plants whose color must be a member of
+the set of red colors specified by the Royal Horticultural Society's classification scheme.
+Ontology Definition Metamodel (ODM), v1.1 177
+
+===== [原文第 192 页] =====
+
+Figure 14.29 - Property restriction for owl:allValuesFrom with subclass relation using AssociationClass
+notation for the property
+The RDF/XML serialized OWL corresponding to Figure 14.29 is:
+<owl:ObjectProperty rdf:about="&re;hasBloomColor">
+<rdfs:range rdf:resource="&re;Color"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;FloweringPlantType">
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:minCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+<owl:Class rdf:about="&re;RHSRedColor">
+<rdfs:subClassOf rdf:resource="&re;Color"/>
+</owl:Class>
+<owl:Class rdf:about="&re;FloweringPlantTypeWithRedBlooms">
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:allValuesFrom rdf:resource="&re;RHSRedColor"/>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+178 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 193 页] =====
+
+The examples given so far show single restrictions whose values are specified by simple named classes. In practice,
+ontologies frequently include complex class expressions defined using multiple restrictions together with other constructs.
+For example, we could replace the single source for color definitions with a broader set, as shown in Figure 14.30.
+Figure 14.30 Property restriction for owl:allValuesFrom with subclass relation using a class expression as the target of
+the restriction
+The RDF/XML serialized OWL corresponding to Figure 14.30 is:
+<owl:ObjectProperty rdf:about="&re;hasBloomColor">
+<rdfs:range rdf:resource="&re;Color"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+</owl:ObjectProperty>
+<owl:ObjectProperty rdf:about="&re;hasBloomColorPattern">
+<rdfs:range rdf:resource="&re;ColorPattern"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType "/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;ASAColor"/>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;ColorPattern"/>
+<owl:Class rdf:about="&re;FloweringPlantType">
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:minCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+<owl:Class rdf:about="&re;RHSColor"/>
+Ontology Definition Metamodel (ODM), v1.1 179
+
+===== [原文第 194 页] =====
+
+<owl:Class rdf:about="&re;Azalea">
+<rdfs:subClassOf rdf:resource="&re;FloweringPlantType"/>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:allValuesFrom>
+<owl:Class>
+<owl:unionOf rdf:parseType="Collection">
+<rdf:Description rdf:about="&re;ASAColor"/>
+<rdf:Description rdf:about="&re;RHSColor"/>
+</owl:unionOf>
+</owl:Class>
+</owl:allValuesFrom>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+In this case, the colors available to describe azalea blooms can only come those defined by the Royal Horticultural
+Society or those defined by the Azalea Society of America.
+Another typical OWL pattern using equivalence relations together with class expressions and restrictions to define given
+class is shown in Figure 14.31. This example more precisely specifies the definition of the class RHSFloweringPlantType
+than the example in Figure 14.30, and can be useful in cases where precise classification is desired.
+Figure 14.31 - Property restriction for owl:allValuesFrom with equivalence relation depicting a typical complex class
+expression
+The RDF/XML serialized OWL corresponding toFigure 14.31 is:
+<owl:ObjectProperty rdf:about="&re;hasBloomColor">
+<rdfs:range rdf:resource="&re;Color"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;FloweringPlantType"/>
+<owl:Class rdf:about="&re;RHSColor"/>
+<owl:Class rdf:about="&re;RHSFloweringPlantType">
+180 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 195 页] =====
+
+<owl:equivalentClass>
+<owl:Class>
+<owl:intersectionOf rdf:parseType="Collection">
+<rdf:Description rdf:about="&re;FloweringPlantType"/>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:allValuesFrom rdf:resource="&re;RHSColor"/>
+</owl:Restriction>
+</owl:intersectionOf>
+</owl:Class>
+</owl:equivalentClass>
+</owl:Class>
+Graphical Representation for Existential Quantification (some values) and Specific Value (has value)
+Restrictions
+Similar to owl:allValuesFrom, owl:someValuesFrom is a built-in OWL property that links a restriction class to
+either a class description or a data range. A restriction containing an owl:someValuesFrom constraint is used to describe
+a class or data range for which at least one value of the property concerned is either a member of the class extension of
+the class description or a data value within the specified data range. In other words, it defines a class of individuals x for
+which there is at least one y (either an instance of the class description or value of the data range) such that the pair (x,y)
+is an instance of P. This does not exclude that there are other instances (x,y') of P for which y' does not belong to the class
+description or data range.
+The value constraint owl:hasValue is a built-in OWL property that links a restriction class to a value V, which can be
+either an individual or a data value (or class in OWL Full). A restriction containing an owl:hasValue constraint
+describes a class of all individuals for which the property concerned has at least one value semantically equal to V (it may
+have other values as well).
+The graphical notation for owl:someValuesFrom and owl:hasValue is similar to that shown above for owl:allValuesFrom.
+Figure 14.32 includes examples of each kind of restriction, used in yet another common pattern. Here, an Azalea is
+defined as having at least one value for hasBloomColorPattern specified by the ASAColorPattern class. A
+SingleColoredAzalea must have a solid color pattern and exactly one bloom color.
+Ontology Definition Metamodel (ODM), v1.1 181
+
+===== [原文第 196 页] =====
+
+Figure 14.32 - Property restrictions for owl:someValuesFrom and owl:hasValue
+The RDF/XML serialized OWL corresponding to Figure 14.32 is:
+<owl:ObjectProperty rdf:about="&re;hasBloomColor">
+<rdfs:range rdf:resource="&re;Color"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+</owl:ObjectProperty>
+<owl:ObjectProperty rdf:about="&re;hasBloomColorPattern">
+<rdfs:range rdf:resource="&re;ColorPattern"/>
+<rdfs:domain rdf:resource="&re;FloweringPlantType"/>
+</owl:ObjectProperty>
+<owl:Class rdf:about="&re;ASAColor"/>
+<owl:Class rdf:about="&re;ASAColorPattern">
+<rdfs:subClassOf rdf:resource="&re;ColorPattern"/>
+</owl:Class>
+<owl:Class rdf:about="&re;Azalea">
+<rdfs:subClassOf rdf:resource="&re;FloweringPlantType"/>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:allValuesFrom>
+<owl:Class>
+<owl:unionOf rdf:parseType="Collection">
+182 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 197 页] =====
+
+<rdf:Description rdf:about="&re;ASAColor"/>
+<rdf:Description rdf:about="&re;RHSColor"/>
+</owl:unionOf>
+</owl:Class>
+</owl:allValuesFrom>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColorPattern"/>
+<owl:someValuesFrom rdf:resource="&re;ASAColorPattern"/>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+<owl:Class rdf:about="&re;Color"/>
+<owl:Class rdf:about="&re;ColorPattern"/>
+<owl:Class rdf:about="&re;FloweringPlantType">
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:minCardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:minCardinality>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+<owl:Class rdf:about="&re;RHSColor"/>
+<owl:Class rdf:about="&re;SingleColoredAzalea">
+<owl:equivalentClass>
+<owl:Class>
+<owl:intersectionOf rdf:parseType="Collection">
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColorPattern"/>
+<owl:hasValue rdf:resource="&re;solid"/>
+</owl:Restriction>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:cardinality rdf:datatype="&xsd;nonNegativeInteger">1</owl:cardinality>
+</owl:Restriction>
+</owl:intersectionOf>
+</owl:Class>
+</owl:equivalentClass>
+<rdfs:subClassOf rdf:resource="&re;Azalea"/>
+</owl:Class>
+<owl:NamedIndividual rdf:about="&re;solid">
+<rdfs:label>solid colored, also called self</rdfs:label>
+<rdf:type rdf:resource="&re;ColorPattern"/>
+</owl:NamedIndividual>
+The graphical notation and patterns typically found in OWL ontologies for data properties are similar to those given
+above for object properties. Figure 14.33 includes example data restrictions using typical patterns, with tag detail shown
+on a number of the elements. Here, the example shows that azaleas prefer a moderate climate and full shade.
+Ontology Definition Metamodel (ODM), v1.1 183
+
+===== [原文第 198 页] =====
+
+Figure 14.33 - Data property restrictions for owl:allValuesFrom and owl:hasValue
+The RDF/XML serialized OWL corresponding to Figure 14.33 is:
+<owl:DatatypeProperty rdf:about="&re;prefersAmountOfLight">
+<rdfs:label>prefers amount of light</rdfs:label>
+<rdfs:range rdf:resource="&re;LightRequirement"/>
+<rdfs:domain rdf:resource="&re;PlantType"/>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="&re;prefersTemperatureRange">
+<rdfs:label>prefers temperature range</rdfs:label>
+<rdfs:range rdf:resource="&re;ClimateZone"/>
+<rdfs:domain rdf:resource="&re;PlantType"/>
+</owl:DatatypeProperty>
+<owl:Class rdf:about="&re;Azalea">
+<rdfs:subClassOf rdf:resource="&re;FloweringPlantType"/>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColorPattern"/>
+<owl:someValuesFrom rdf:resource="&re;ASAColorPattern"/>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;prefersTemperatureRange"/>
+<owl:allValuesFrom rdf:resource="&re;USDAModeratePlantHardinessZone"/>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;prefersAmountOfLight"/>
+<owl:hasValue rdf:datatype="&xsd;string">full shade</owl:hasValue>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:allValuesFrom>
+<owl:Class>
+<owl:unionOf rdf:parseType="Collection">
+<rdf:Description rdf:about="&re;ASAColor"/>
+<rdf:Description rdf:about="&re;RHSColor"/>
+</owl:unionOf>
+</owl:Class>
+</owl:allValuesFrom>
+</owl:Restriction>
+</rdfs:subClassOf>
+184 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 199 页] =====
+
+</owl:Class>
+<owl:Class rdf:about="&re;PlantType">
+<rdfs:label>plant type</rdfs:label>
+</owl:Class>
+<rdfs:Datatype rdf:about="&re;ClimateZone">
+<rdfs:label>climate zone</rdfs:label>
+<owl:equivalentClass>
+<rdfs:Datatype>
+<owl:unionOf rdf:parseType="Collection">
+<rdf:Description rdf:about="&re;SunsetGardenZone"/>
+<rdf:Description rdf:about="&re;USDAPlantHardinessZone"/>
+</owl:unionOf>
+</rdfs:Datatype>
+</owl:equivalentClass>
+</rdfs:Datatype>
+<rdfs:Datatype rdf:about="&re;LightRequirement">
+<rdfs:label>light need or requirement</rdfs:label>
+<owl:equivalentClass>
+<rdfs:Datatype>
+<owl:oneOf>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">filtered sun</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">full shade</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">full sun</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">partial shade</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">partial sun</rdf:first>
+<rdf:rest rdf:resource="&rdf;nil"/>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</owl:oneOf>
+</rdfs:Datatype>
+</owl:equivalentClass>
+</rdfs:Datatype>
+<rdfs:Datatype rdf:about="&re;SunsetGardenZone">
+<rdfs:label>Sunset Garden Zone</rdfs:label>
+</rdfs:Datatype>
+<rdfs:Datatype rdf:about="&re;USDAModeratePlantHardinessZone">
+<rdfs:label>USDA moderate plant hardiness zone</rdfs:label>
+<owl:equivalentClass>
+<rdfs:Datatype>
+<owl:oneOf>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">Zone 6a</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">Zone 6b</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+Ontology Definition Metamodel (ODM), v1.1 185
+
+===== [原文第 200 页] =====
+
+<rdf:first rdf:datatype="&xsd;string">Zone 7a</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">Zone 7b</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">Zone 8a</rdf:first>
+<rdf:rest>
+<rdf:Description>
+<rdf:type rdf:resource="&rdf;List"/>
+<rdf:first rdf:datatype="&xsd;string">Zone 8b</rdf:first>
+<rdf:rest rdf:resource="&rdf;nil"/>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</rdf:rest>
+</rdf:Description>
+</owl:oneOf>
+</rdfs:Datatype>
+</owl:equivalentClass>
+</rdfs:Datatype>
+OWL 2 provides facilities for further refinement of data ranges, as shown in Figure 14.34. The figure includes examples
+of data restrictions restriction, using common patterns, with tag detail shown on a number of the elements. Here, the
+example shows that azaleas prefer a moderate climate and full shade.
+Figure 14.34 - Data property restrictions with refined data range for owl:someValuesFrom
+The RDF/XML serialized OWL corresponding to Figure 14.34 is:
+<owl:ObjectProperty rdf:about="&re;hasAverageLandscapeSize">
+<rdfs:label>has average landscape size</rdfs:label>
+<rdfs:range rdf:resource="&re;AverageLandscapeSize"/>
+<rdfs:domain rdf:resource="&re;PlantType"/>
+</owl:ObjectProperty>
+<owl:DatatypeProperty rdf:about="&re;growsToAverageHeight">
+186 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 201 页] =====
+
+<rdf:type rdf:resource="&owl;FunctionalProperty"/>
+<rdfs:label>grows to an average height in feet</rdfs:label>
+<rdfs:domain rdf:resource="&re;AverageLandscapeSize"/>
+<rdfs:range rdf:resource="&xsd;integer"/>
+</owl:DatatypeProperty>
+<owl:DatatypeProperty rdf:about="&re;growsToAverageWidth">
+<rdf:type rdf:resource="&owl;FunctionalProperty"/>
+<rdfs:label>grows to an average width in feet</rdfs:label>
+<rdfs:domain rdf:resource="&re;AverageLandscapeSize"/>
+<rdfs:range rdf:resource="&xsd;integer"/>
+</owl:DatatypeProperty>
+<owl:Class rdf:about="&re;AverageAzaleaLandscapeSize">
+<rdfs:label>average azalea landscape size</rdfs:label>
+<rdfs:subClassOf rdf:resource="&re;AverageLandscapeSize"/>
+<rdfs:subClassOf>
+<owl:Class>
+<owl:intersectionOf rdf:parseType="Collection">
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;growsToAverageHeight"/>
+<owl:someValuesFrom>
+<rdfs:Datatype>
+<owl:onDatatype rdf:resource="&xsd;integer"/>
+<owl:withRestrictions rdf:parseType="Collection">
+<rdf:Description>
+<xsd:minInclusive rdf:datatype="&xsd;integer">3</xsd:min-
+Inclusive>
+</rdf:Description>
+<rdf:Description>
+<xsd:maxInclusive rdf:datatype="&xsd;integer">5</xsd:max-
+Inclusive>
+</rdf:Description>
+</owl:withRestrictions>
+</rdfs:Datatype>
+</owl:someValuesFrom>
+</owl:Restriction>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;growsToAverageWidth"/>
+<owl:someValuesFrom>
+<rdfs:Datatype>
+<owl:onDatatype rdf:resource="&xsd;integer"/>
+<owl:withRestrictions rdf:parseType="Collection">
+<rdf:Description>
+<xsd:minInclusive rdf:datatype="&xsd;integer">4</xsd:min-
+Inclusive>
+</rdf:Description>
+<rdf:Description>
+<xsd:maxInclusive rdf:datatype="&xsd;integer">6</xsd:max-
+Inclusive>
+</rdf:Description>
+</owl:withRestrictions>
+</rdfs:Datatype>
+</owl:someValuesFrom>
+</owl:Restriction>
+Ontology Definition Metamodel (ODM), v1.1 187
+
+===== [原文第 202 页] =====
+
+</owl:intersectionOf>
+</owl:Class>
+</rdfs:subClassOf>
+</owl:Class>
+<owl:Class rdf:about="&re;AverageLandscapeSize">
+<rdfs:label>average landscape size</rdfs:label>
+</owl:Class>
+<owl:Class rdf:about="&re;Azalea">
+<rdfs:label>azalea</rdfs:label>
+<rdfs:subClassOf rdf:resource="&re;FloweringPlantType"/>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;prefersTemperatureRange"/>
+<owl:allValuesFrom rdf:resource="&re;USDAModeratePlantHardinessZone"/>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;prefersAmountOfLight"/>
+<owl:hasValue rdf:datatype="&xsd;string">full shade</owl:hasValue>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasAverageLandscapeSize"/>
+<owl:allValuesFrom rdf:resource="&re;AverageAzaleaLandscapeSize"/>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColorPattern"/>
+<owl:someValuesFrom rdf:resource="&re;ASAColorPattern"/>
+</owl:Restriction>
+</rdfs:subClassOf>
+<rdfs:subClassOf>
+<owl:Restriction>
+<owl:onProperty rdf:resource="&re;hasBloomColor"/>
+<owl:allValuesFrom>
+<owl:Class>
+<owl:unionOf rdf:parseType="Collection">
+<rdf:Description rdf:about="&re;ASAColor"/>
+<rdf:Description rdf:about="&re;RHSColor"/>
+</owl:unionOf>
+</owl:Class>
+</owl:allValuesFrom>
+</owl:Restriction>
+</rdfs:subClassOf>
+</owl:Class>
+<owl:Class rdf:about="&re;PlantType">
+<rdfs:label>plant type</rdfs:label>
+</owl:Class>
+188 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 203 页] =====
+
+Note that the graphical notation and use of “DatatypeRestriction” together with XML Schema facets for expressing
+numeric data ranges is specified in 14.3.8.
+14.3.5.4 owl:intersectionOf Class Description
+Description
+owl:intersectionOf links a class to a list of class descriptions, describing an anonymous class for which the class
+extension contains precisely those individuals that are members of the class extension of all class descriptions in the list.
+«intersectionOf» is analogous to logical conjunction.
+Stereotype and Base Class
+«intersectionOf» with base class of UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies to generalizations with a common subtype.
+[2] All instances that are instances of every super type along generalizations that are stereotyped by «intersectionOf»
+are instances of the subtype.
+[3] (Semantic) All instances of the subtype are instances of all of the super types.
+Graphical Representation
+Dashed line between generalization lines with stereotype label, as shown in Figure 14.35.
+<<owlClass>> <<owlClass>>
+Person Tall Thing
+<<intersectionOf>> - - - - - - - - - - - - - - - - - - -
+<<owlClass>>
+Tall Person
+Figure 14.35 - Example Using owl:intersectionOf
+The stereotype is based on UML::Generalization rather than UML::Class, so there can be other supertypes not required by
+the intersection. Use of UML::GeneralizationSet was prohibited in this case, because it requires one supertype – its
+semantics refers to the instances of the subtypes, not the supertypes.
+Ontology Definition Metamodel (ODM), v1.1 189
+
+===== [原文第 204 页] =====
+
+14.3.5.5 owl:unionOf Class Description
+Description
+owl:unionOf links a class to a list of class descriptions, describing an anonymous class for which the class extension
+contains those individuals that occur in at least one of the class extensions of the class descriptions in the list.
+owl:unionOf is analogous to logical disjunction.
+Stereotype and Base Class
+No stereotype needed. Use UML::GeneralizationSet with isCovering = true, as shown in Figure 14.36. For consistency
+with the other class descriptions, vendors can also optionally define a «unionOf» stereotype of UML::Constraint, applied
+to UML::Generalization (similar to intersection, above).
+Parent
+None.
+Properties
+None.
+Constraints
+[1] (Semantic) All instances of the supertype are instances of at least one of the subtypes.
+Graphical Representation
+Dashed line between generalization lines labeled with “{complete}.”
+<<owlClass>>
+Gender
+{ complete } - - - - - - - - - - - - - - - - - - - - - - - - -
+<<owlClass>> <<owlClass>>
+Male Female
+Figure 14.36 - Example Using owl:unionOf
+14.3.5.6 owl:complementOf Class Description
+Description
+owl:complementOf links a class to precisely one other class, and describes a class for which the extension contains
+exactly those individuals that do not belong to the extension of the other class. owl:complementOf is analogous to
+logical negation: the class extension consists of those individuals that are NOT members of the extension of the
+complement class.
+190 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 205 页] =====
+
+Stereotype and Base Class
+«complementOf» with base class of UML::Constraint.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies to constraints between exactly two classes.
+[2] (Semantic). All instances (of owl:Thing) are instances of exactly one of the two classes.
+Graphical Representation
+Dashed line between two classes with stereotype label. An arrowhead should be used opposite from the class that will have
+owl:complementOf in XML syntax (since all RDF, RDF Schema, and OWL graphs are unidirectional, by definition).
+Shorthand representation that eliminates the arrowhead may be used within an ontology, but XML production in this case
+should result in two instances of owl:complementOf – one for each “side” of the bidirectional constraint.
+<<owlClass>> <<complementOf>> <<owlClass>>
+Human Being NonHuman
+Figure 14.37 - Example Using owl:complementOf
+14.3.5.7 owl:disjointWith Class Axiom
+Description
+owl:disjointWith is a built-in OWL property with a class description as domain and range. Each owl:disjointWith
+statement asserts that the class extensions of the two class descriptions involved have no individuals in common. A class
+axiom may also contain (multiple) owl:disjointWith statements. Like axioms with rdfs:subClassOf, declaring two
+classes to be disjoint is a partial definition: it imposes a necessary but not sufficient condition on the class.
+Stereotype and Base Class
+«disjointWith» with base class of UML::Constraint, or use disjoint UML generalizations with no stereotype.
+Parent
+None.
+Properties
+None.
+Constraints
+[1] Applies only to constraints between classes.
+Ontology Definition Metamodel (ODM), v1.1 191
+
+===== [原文第 206 页] =====
+
+[2] (Semantic). An individual can only be a member of one class participating in a particular disjoint set of classes.
+Graphical Representation
+Dashed line between two classes with stereotype label. An arrowhead should be used opposite from the class that will have
+«disjointWith» in XML syntax (since all RDF, RDF Schema, and OWL graphs are unidirectional, by definition). Shorthand
+representation that eliminates the arrowhead may be used within an ontology, but XML production in this case should result
+in two instances of «disjointWith» – one for each “side” of the bidirectional constraint.
+<<owlClass>> <<owlClass>>
+<<disjointWith>>
+Male Female
+Figure 14.38 - Example Using owl:disjointWith
+In cases where there are multiple participants in the same «disjointWith» class axiom, a constraint note with stereotype
+label and dashed lines to more than one class should be used, as shown in Figure 14.39.
+<<disjointWith>>
+<<owlClass>> <<owlClass>> <<owlClass>>
+Star Planet Comet
+Figure 14.39 - Example Using owl:disjointWith With Multiple Participants
+Alternatively, if the classes have a common supertype, use UML::GeneralizationSet with isDisjoint = true. Representation is
+dashed line between generalization lines labeled with “{disjoint}.”
+<<owlClass>>
+CelestialBody
+{ disjoint } - - - - - - - - - - - - - - - - - - - - - - - -
+<<owlClass>> <<owlClass>> <<owlClass>>
+Star Planet Comet
+Figure 14.40 - Example Using owl:disjointWith With Common Supertype
+192 Ontology Definition Metamodel (ODM), v1.1

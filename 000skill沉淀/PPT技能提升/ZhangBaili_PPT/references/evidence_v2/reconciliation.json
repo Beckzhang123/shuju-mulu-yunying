@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0",
+  "purpose": "WPS原生记录与OOXML结构计数的只读核对；不改写任一原始计数",
+  "source": {
+    "path": "C:/Users/15585/Desktop/数据目录方法论.pptx",
+    "sha256_before": "e7308e4cd59aa6779c32754674da988aa76e5e400e50469110d71117c5fc0c4d",
+    "sha256_after": "e7308e4cd59aa6779c32754674da988aa76e5e400e50469110d71117c5fc0c4d",
+    "unchanged": true
+  },
+  "evidence_files": {
+    "wps_native": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/wps_native_all.json",
+    "ooxml": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/native_ooxml.json",
+    "summary": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/ooxml_summary.json"
+  },
+  "raw_counts": {
+    "pages": 36,
+    "wps_top_level_shapes": 1716,
+    "wps_recursive_shapes": 1961,
+    "ooxml_recursive_shape_records_including_group_containers": 1966,
+    "ooxml_minus_wps_recursive": 5,
+    "counts_preserved_without_normalization": true
+  },
+  "method": {
+    "page_order": "沿presentation.xml的sldIdLst和presentation.xml.rels定位真实页次",
+    "wps_traversal": "递归已有wps_native_all.json的slides[].shapes[].children，不调用COM",
+    "ooxml_traversal": "使用native_ooxml.json的data.slides[].shapes递归扁平数组",
+    "comparison": "同一源sha256、逐页比较shape Id；保留tag、XML路径、组路径及缺失容器的全部后代Id",
+    "alternate_content_check": "核对五个差异对象XML路径与原始节点；均不是AlternateContent双分支",
+    "scope": "本轮原生证据与文档结构的对象枚举对照；不等于渲染、坐标、文字或视觉效果全面一致"
+  },
+  "differences": [
+    {
+      "page": 4,
+      "part": "ppt/slides/slide4.xml",
+      "ooxml_count": 144,
+      "wps_recursive_count": 143,
+      "xml_only": [{
+        "id": "79",
+        "tag": "grpSp",
+        "name": "组合 78",
+        "xml_path": "/p:sld/p:cSld/p:spTree/p:grpSp[3]/p:grpSp",
+        "parent_id": "137",
+        "parent_name": "组合 136",
+        "alternate_content": false,
+        "descendant_ids": ["44", "48", "90", "3", "4", "6", "9", "11", "13", "14", "15", "16", "23", "24", "25", "26", "27", "28", "29", "30", "37", "38", "34", "35", "36", "41", "43", "45", "46", "50", "51", "115", "119", "120"],
+        "descendant_count": 34,
+        "all_descendant_ids_present_in_wps": true,
+        "missing_descendant_ids": []
+      }],
+      "wps_only": []
+    },
+    {
+      "page": 5,
+      "part": "ppt/slides/slide5.xml",
+      "ooxml_count": 122,
+      "wps_recursive_count": 121,
+      "xml_only": [{
+        "id": "45",
+        "tag": "grpSp",
+        "name": "组合 44",
+        "xml_path": "/p:sld/p:cSld/p:spTree/p:grpSp[4]/p:grpSp",
+        "parent_id": "97",
+        "parent_name": "组合 96",
+        "alternate_content": false,
+        "descendant_ids": ["47", "49", "57"],
+        "descendant_count": 3,
+        "all_descendant_ids_present_in_wps": true,
+        "missing_descendant_ids": []
+      }],
+      "wps_only": []
+    },
+    {
+      "page": 6,
+      "part": "ppt/slides/slide6.xml",
+      "ooxml_count": 125,
+      "wps_recursive_count": 124,
+      "xml_only": [{
+        "id": "125",
+        "tag": "grpSp",
+        "name": "Gruppieren 11",
+        "xml_path": "/p:sld/p:cSld/p:spTree/p:grpSp[3]/p:grpSp",
+        "parent_id": "123",
+        "parent_name": "Gruppieren 9",
+        "alternate_content": false,
+        "descendant_ids": ["126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145"],
+        "descendant_count": 20,
+        "all_descendant_ids_present_in_wps": true,
+        "missing_descendant_ids": []
+      }],
+      "wps_only": []
+    },
+    {
+      "page": 8,
+      "part": "ppt/slides/slide8.xml",
+      "ooxml_count": 47,
+      "wps_recursive_count": 46,
+      "xml_only": [{
+        "id": "11",
+        "tag": "grpSp",
+        "name": "组合 10",
+        "xml_path": "/p:sld/p:cSld/p:spTree/p:grpSp/p:grpSp",
+        "parent_id": "12",
+        "parent_name": "组合 11",
+        "alternate_content": false,
+        "descendant_ids": ["9", "10"],
+        "descendant_count": 2,
+        "all_descendant_ids_present_in_wps": true,
+        "missing_descendant_ids": []
+      }],
+      "wps_only": []
+    },
+    {
+      "page": 34,
+      "part": "ppt/slides/slide34.xml",
+      "ooxml_count": 122,
+      "wps_recursive_count": 121,
+      "xml_only": [{
+        "id": "74",
+        "tag": "grpSp",
+        "name": "组合 73",
+        "xml_path": "/p:sld/p:cSld/p:spTree/p:grpSp[4]/p:grpSp",
+        "parent_id": "72",
+        "parent_name": "组合 71",
+        "alternate_content": false,
+        "descendant_ids": ["75", "76", "77"],
+        "descendant_count": 3,
+        "all_descendant_ids_present_in_wps": true,
+        "missing_descendant_ids": []
+      }],
+      "wps_only": []
+    }
+  ],
+  "result": {
+    "status": "explained_container_difference",
+    "verified_difference_pages": [4, 5, 6, 8, 34],
+    "other_page_id_sets_match": true,
+    "wps_only_shape_ids": [],
+    "explanation": "本轮WPS原生证据未暴露5个嵌套grpSp容器，但这些容器的全部后代Id仍在原生记录中。此差异不是AlternateContent双分支，也不构成丢失5个视觉内容对象的证据。",
+    "not_claimed": [
+      "不把1716顶层计数与1961递归计数混作同一分母",
+      "不将1961与1966改写成统一计数",
+      "不推断WPS内部API在所有文件上都以相同方式折叠组",
+      "不宣称跨引擎渲染完全一致",
+      "不宣称业务语义或视觉质量已验证"
+    ]
+  },
+  "connection_coverage": {
+    "count_basis": "只计源slide XML中的p:cxnSp，不含普通形状的headEnd/tailEnd定义",
+    "total_cxnSp": 180,
+    "both_endpoints_bound": 98,
+    "only_start_bound": 6,
+    "only_end_bound": 10,
+    "neither_bound": 66,
+    "at_least_one_endpoint_bound": 114,
+    "both_bound_coverage": {"numerator": 98, "denominator": 180},
+    "at_least_one_bound_coverage": {"numerator": 114, "denominator": 180},
+    "limits": "未绑定不等于无语义；不得仅按方向或邻近位置补成确证关系。结构端点、箭头端型与业务语义方向分开保存。"
+  }
+}

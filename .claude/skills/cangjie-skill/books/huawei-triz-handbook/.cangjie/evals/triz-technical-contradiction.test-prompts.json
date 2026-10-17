@@ -1,0 +1,52 @@
+{
+ "skill": "triz-technical-contradiction",
+ "version": "1.0.0",
+ "test_cases": [
+  {
+   "id": "st1",
+   "type": "should_trigger",
+   "prompt": "改善电池容量会导致整机重量上升，怎么解决这个权衡？",
+   "expected_behavior": "调用技术矛盾求解：模板陈述→参数翻译→查本地矩阵→原则具体化"
+  },
+  {
+   "id": "st2",
+   "type": "should_trigger",
+   "prompt": "提高结构强度就要加材料，成本就上去了，帮我查矛盾矩阵",
+   "expected_behavior": "调用技术矛盾（明说查矩阵）"
+  },
+  {
+   "id": "st3",
+   "type": "should_trigger",
+   "prompt": "提高生产速度会降低制造精度，TRIZ怎么处理这种此消彼长？",
+   "expected_behavior": "调用技术矛盾（两参数此消彼长）"
+  },
+  {
+   "id": "nt1",
+   "type": "should_not_trigger",
+   "prompt": "卡车的车身材料既要密度高（坚固）又要密度低（省油），怎么解？",
+   "expected_behavior": "应调用 triz-physical-contradiction（同一参数相反需求）",
+   "notes": "跨skill诱饵-近邻"
+  },
+  {
+   "id": "nt2",
+   "type": "should_not_trigger",
+   "prompt": "我们的服务响应慢是因为安全检查多，这是软件问题",
+   "expected_behavior": "应调用 triz-software（软件领域）",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "nt3",
+   "type": "should_not_trigger",
+   "prompt": "帮我查发明原则15动态是什么",
+   "expected_behavior": "应调用 triz-40-principles",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "e1",
+   "type": "edge_case",
+   "prompt": "增加功能会让产品更好用但也会更复杂，这算矛盾吗？",
+   "expected_behavior": "边界：需先翻译成参数对（33易用性 vs 36复杂度）才确认是技术矛盾；应引导先做参数翻译",
+   "notes": "边界：模糊陈述需翻译"
+  }
+ ]
+}

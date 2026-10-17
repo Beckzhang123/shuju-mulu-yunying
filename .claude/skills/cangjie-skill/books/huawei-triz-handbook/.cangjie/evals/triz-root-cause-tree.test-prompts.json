@@ -1,0 +1,45 @@
+{
+ "skill": "triz-root-cause-tree",
+ "version": "1.0.0",
+ "test_cases": [
+  {
+   "id": "st1",
+   "type": "should_trigger",
+   "prompt": "为什么我们的报表系统每到月底就变慢？给我做个根因分析",
+   "expected_behavior": "调用 triz-root-cause-tree，构建根因树+5Why 下钻至可控范围"
+  },
+  {
+   "id": "st2",
+   "type": "should_trigger",
+   "prompt": "这个问题反反复复修了好几次都没断根，每次都是治标不治本",
+   "expected_behavior": "调用根因分析（反复治标场景）"
+  },
+  {
+   "id": "st3",
+   "type": "should_trigger",
+   "prompt": "客户投诉率上升了，帮我用5个为什么往下追一下原因",
+   "expected_behavior": "调用根因分析（明说 5Why）"
+  },
+  {
+   "id": "nt1",
+   "type": "should_not_trigger",
+   "prompt": "软件接口响应慢是因为安全检查太多，又要快又要安全怎么办？",
+   "expected_behavior": "应调用 triz-software（软件权衡矛盾），不是根因分析",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "nt2",
+   "type": "should_not_trigger",
+   "prompt": "帮我画一下这个业务流程的功能模型，看看哪里有问题",
+   "expected_behavior": "应调用 triz-functional-model，不是根因分析",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "e1",
+   "type": "edge_case",
+   "prompt": "用户说界面按钮点不动，我猜是缓存问题，清一下缓存试试？",
+   "expected_behavior": "单点直觉假设+立即行动，不需要完整根因树；边界判断为轻量场景不激活或提示先收集证据",
+   "notes": "边界：轻量单点问题"
+  }
+ ]
+}

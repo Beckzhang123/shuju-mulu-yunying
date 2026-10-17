@@ -1,0 +1,1773 @@
+
+===== [原文第 1 页] =====
+
+LegalRuleML Core Specification Version 1.0
+OASIS Standard
+30 August 2021
+This stage:
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/legalruleml-core-spec-v1.0-os.html
+(Authoritative)
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/legalruleml-core-spec-v1.0-os.docx
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/legalruleml-core-spec-v1.0-os.pdf
+Previous stage:
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/cs02/legalruleml-core-spec-v1.0-
+cs02.html (Authoritative)
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/cs02/legalruleml-core-spec-v1.0-
+cs02.docx
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/cs02/legalruleml-core-spec-v1.0-
+cs02.pdf
+Latest stage:
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/legalruleml-core-spec-v1.0.html
+(Authoritative)
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/legalruleml-core-spec-v1.0.docx
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/legalruleml-core-spec-v1.0.pdf
+Technical Committee:
+OASIS LegalRuleML TC
+Chairs:
+Monica Palmirani (monica.palmirani@unibo.it), CIRSFID, University of Bologna
+Guido Governatori (Guido.Governatori@data61.csiro.au), Commonwealth Scientific and Industrial
+Research Organisation, Data61
+Editors:
+Monica Palmirani (monica.palmirani@unibo.it), CIRSFID, University of Bologna
+Guido Governatori (Guido.Governatori@data61.csiro.au), Commonwealth Scientific and Industrial
+Research Organisation, Data61
+Tara Athan (taraathan@gmail.com), Individual
+Harold Boley (harold.boley@unb.ca), RuleML, Inc.
+Adrian Paschke (paschke@inf.fu-berlin.de), RuleML, Inc.
+Adam Wyner (a.z.wyner@swansea.ac.uk), Individual
+Additional artifacts:
+This document is one component of a Work Product that also includes:
+• XSD schemas: https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/xsd-schema/
+• RelaxNG schemas: https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/relaxng/
+• XSLT transformations: https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/xslt/
+• XSD-conversion drivers: https://docs.oasis-open.org/legalruleml/legalruleml-core-
+spec/v1.0/os/generation/
+• RDFS metamodel: https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/rdfs/
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 1 of 92
+
+===== [原文第 2 页] =====
+
+• Metamodel diagrams: https://docs.oasis-open.org/legalruleml/legalruleml-core-
+spec/v1.0/os/diagrams/
+• Examples: https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/examples/
+Declared XML namespaces:
+• http://docs.oasis-open.org/legalruleml/ns/v1.0/
+• http://docs.oasis-open.org/legalruleml/ns/mm/v1.0/
+Abstract:
+The objective of this document is to extend RuleML with formal features specific to legal norms,
+guidelines, policies and reasoning. It defines a specification (expressed with XML-schema and Relax NG)
+that is able to represent the particularities of the legal normative rules with a rich, articulated, and
+meaningful markup language.
+Status:
+This document was last revised or approved by the membership of OASIS on the above date. The level
+of approval is also listed above. Check the “Latest stage” location noted above for possible later revisions
+of this document. Any other numbered Versions and other technical work produced by the Technical
+Committee (TC) are listed at https://www.oasis-
+open.org/committees/tc_home.php?wg_abbrev=legalruleml#technical.
+TC members should send comments on this specification to the TC’s email list. Others should send
+comments to the TC’s public comment list, after subscribing to it by following the instructions at the “Send
+A Comment” button on the TC’s web page at https://www.oasis-open.org/committees/legalruleml/.
+This specification is provided under the RF on Limited Terms Mode of the OASIS IPR Policy, the mode
+chosen when the Technical Committee was established. For information on whether any patents have
+been disclosed that may be essential to implementing this specification, and any offers of patent licensing
+terms, please refer to the Intellectual Property Rights section of the TC’s web page (https://www.oasis-
+open.org/committees/legalruleml/ipr.php).
+Note that any machine-readable content (Computer Language Definitions) declared Normative for this
+Work Product is provided in separate plain text files. In the event of a discrepancy between any such
+plain text file and display content in the Work Product's prose narrative document(s), the content in the
+separate plain text file prevails.
+Citation format:
+When referencing this specification, the following citation format should be used:
+[LegalRuleML-Core-v1.0]
+LegalRuleML Core Specification Version 1.0. Edited by Monica Palmirani, Guido Governatori, Tara
+Athan, Harold Boley, Adrian Paschke, and Adam Wyner. 30 August 2021. OASIS Standard.
+https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/os/legalruleml-core-spec-v1.0-os.html.
+Latest stage: https://docs.oasis-open.org/legalruleml/legalruleml-core-spec/v1.0/legalruleml-core-spec-
+v1.0.html.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 2 of 92
+
+===== [原文第 3 页] =====
+
+Notices
+Copyright © OASIS Open 2021. All Rights Reserved.
+All capitalized terms in the following text have the meanings assigned to them in the OASIS Intellectual
+Property Rights Policy (the "OASIS IPR Policy"). The full Policy may be found at the OASIS website.
+This document and translations of it may be copied and furnished to others, and derivative works that
+comment on or otherwise explain it or assist in its implementation may be prepared, copied, published,
+and distributed, in whole or in part, without restriction of any kind, provided that the above copyright notice
+and this section are included on all such copies and derivative works. However, this document itself may
+not be modified in any way, including by removing the copyright notice or references to OASIS, except as
+needed for the purpose of developing any document or deliverable produced by an OASIS Technical
+Committee (in which case the rules applicable to copyrights, as set forth in the OASIS IPR Policy, must
+be followed) or as required to translate it into languages other than English.
+The limited permissions granted above are perpetual and will not be revoked by OASIS or its successors
+or assigns.
+This document and the information contained herein is provided on an "AS IS" basis and OASIS
+DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY
+WARRANTY THAT THE USE OF THE INFORMATION HEREIN WILL NOT INFRINGE ANY
+OWNERSHIP RIGHTS OR ANY IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A
+PARTICULAR PURPOSE.
+OASIS requests that any OASIS Party or any other party that believes it has patent claims that would
+necessarily be infringed by implementations of this OASIS Committee Specification or OASIS Standard,
+to notify OASIS TC Administrator and provide an indication of its willingness to grant patent licenses to
+such patent claims in a manner consistent with the IPR Mode of the OASIS Technical Committee that
+produced this specification.
+OASIS invites any party to contact the OASIS TC Administrator if it is aware of a claim of ownership of
+any patent claims that would necessarily be infringed by implementations of this specification by a patent
+holder that is not willing to provide a license to such patent claims in a manner consistent with the IPR
+Mode of the OASIS Technical Committee that produced this specification. OASIS may include such
+claims on its website, but disclaims any obligation to do so.
+OASIS takes no position regarding the validity or scope of any intellectual property or other rights that
+might be claimed to pertain to the implementation or use of the technology described in this document or
+the extent to which any license under such rights might or might not be available; neither does it
+represent that it has made any effort to identify any such rights. Information on OASIS' procedures with
+respect to rights in any document or deliverable produced by an OASIS Technical Committee can be
+found on the OASIS website. Copies of claims of rights made available for publication and any
+assurances of licenses to be made available, or the result of an attempt made to obtain a general license
+or permission for the use of such proprietary rights by implementers or users of this OASIS Committee
+Specification or OASIS Standard, can be obtained from the OASIS TC Administrator. OASIS makes no
+representation that any information or list of intellectual property rights will at any time be complete, or
+that any claims in such list are, in fact, Essential Claims.
+The name "OASIS" is a trademark of OASIS, the owner and developer of this specification, and should be
+used only to refer to the organization and its official outputs. OASIS welcomes reference to, and
+implementation and use of, specifications, while reserving the right to enforce its marks against
+misleading uses. Please see https://www.oasis-open.org/policies-guidelines/trademark for above
+guidance.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 3 of 92
+
+===== [原文第 4 页] =====
+
+Table of Contents
+1 Introduction ........................................................................................................................................... 7
+1.0 IPR Policy ........................................................................................................................................... 7
+1.1 Terminology ........................................................................................................................................ 7
+1.2 Normative References ........................................................................................................................ 7
+1.3 Non-Normative References ................................................................................................................ 8
+1.4 Typographical Conventions ................................................................................................................ 8
+2 Background, Motivation, Principles (non-normative) .......................................................................... 10
+2.1 Motivation.......................................................................................................................................... 10
+2.2 Objective ........................................................................................................................................... 10
+2.3 Main Principles ................................................................................................................................. 11
+2.4 Criteria of Good Language Design ................................................................................................... 11
+3 Vocabulary .......................................................................................................................................... 13
+3.1 Scope of the vocabulary (non-normative) ......................................................................................... 13
+3.2 General Concepts (non-normative) .................................................................................................. 13
+3.3 Namespaces ..................................................................................................................................... 13
+3.4 Node Elements ................................................................................................................................. 14
+3.5 RuleML Node Elements .................................................................................................................... 15
+3.6 Edge elements .................................................................................................................................. 15
+3.7 Attributes on LegalRuleML elements, unqualified ............................................................................ 17
+3.8 Non-skippable Edges ........................................................................................................................ 17
+3.9 LegalRuleML Metamodel .................................................................................................................. 18
+4 LegalRuleML Functional Requirements (non-normative)................................................................... 19
+4.1 Functionalities ................................................................................................................................... 19
+4.2 Modeling Legal Norms ...................................................................................................................... 19
+4.2.1 Defeasibility ............................................................................................................................... 20
+4.2.2 Constitutive and Prescriptive Norms ......................................................................................... 23
+4.2.3 Deontic ...................................................................................................................................... 24
+4.2.3.1 Modal and Deontic Operators ............................................................................................................ 25
+4.2.3.2 Violation, Suborder, Penalty and Reparation ..................................................................................... 27
+4.2.4 Alternatives ................................................................................................................................ 29
+4.3 Metadata of the LegalRuleML Specifications ................................................................................... 32
+4.3.1 Sources and Isomorphism ......................................................................................................... 32
+4.3.2 Agent, Figure, Role ................................................................................................................... 35
+4.3.3 Jurisdiction ................................................................................................................................. 36
+4.3.4 Authority .................................................................................................................................... 37
+4.3.5 Time and Events ....................................................................................................................... 37
+4.4 Associations and Context ................................................................................................................. 39
+4.4.1 Associations .............................................................................................................................. 39
+4.4.2 Context ...................................................................................................................................... 41
+5 LegalRuleML XML Design Principles (non-normative) ...................................................................... 43
+5.1 Design Principles .............................................................................................................................. 43
+5.2 XML Elements vs. Attributes............................................................................................................. 43
+5.3 LegalRuleML Syntactic Requirements ............................................................................................. 43
+5.4 Syntactic Objectives ......................................................................................................................... 43
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 4 of 92
+
+===== [原文第 5 页] =====
+
+5.5 Node and Edge Element Dichotomy ................................................................................................ 44
+5.5.1 Node Elements .......................................................................................................................... 44
+5.5.1.1 Classification of Node Elements ........................................................................................................ 45
+5.5.2 Edge Elements .......................................................................................................................... 46
+5.5.2.1 Classifications of Edge Elements ....................................................................................................... 46
+5.6 Generic Node elements .................................................................................................................... 48
+5.7 Serializations .................................................................................................................................... 48
+5.7.1 Normalized Serialization ............................................................................................................ 48
+5.7.2 Compact Serialization ............................................................................................................... 48
+5.8 Basic Dialect ..................................................................................................................................... 49
+5.9 General Design Patterns .................................................................................................................. 49
+5.9.1 Collection Design Pattern .......................................................................................................... 49
+5.9.2 Recursive Element Pattern ........................................................................................................ 49
+5.9.3 Marker Interface Pattern ............................................................................................................ 50
+5.10 Specialized Design Patterns ........................................................................................................... 50
+5.10.1 Ordered-Children Design Pattern ............................................................................................ 50
+5.10.2 Leaf Edges .............................................................................................................................. 50
+5.10.3 Branch Edges .......................................................................................................................... 51
+5.10.4 Leaf/Branch Edges .................................................................................................................. 51
+5.10.5 Slot Design Pattern ................................................................................................................. 51
+5.11 CURIES, Relative IRIs and the xsd:ID Datatype ............................................................................ 51
+5.12 Distributed Syntax ........................................................................................................................... 51
+5.13 Metamodel Refinement ................................................................................................................... 52
+5.14 Annotations - Comment and Paraphrase ....................................................................................... 52
+5.15 Identifiers - @xml:id and @iri ......................................................................................................... 52
+5.16 Order of Elements within a LegalRuleML Document ..................................................................... 52
+5.17 Relax NG Schema Design .............................................................................................................. 53
+5.17.1 Modules ................................................................................................................................... 53
+5.17.2 Suites and Drivers ................................................................................................................... 53
+5.17.2.1 Core Suites ...................................................................................................................................... 53
+5.17.2.2 Basic, Compact, and Normal Suites ................................................................................................ 53
+5.17.2.3 LegalRuleML Drivers ....................................................................................................................... 53
+5.18 XSD Schema Derivation ................................................................................................................. 54
+5.18.1 XSD-Conversion Drivers ......................................................................................................... 54
+5.18.2 Conversion using Trang .......................................................................................................... 54
+5.18.3 Post-processing with XSLT ..................................................................................................... 54
+5.19 Differences between Relax NG and XSD Schemas ....................................................................... 55
+5.19.1 @xsi:type ................................................................................................................................. 55
+5.19.2 @xsi:schemaLocation ............................................................................................................. 55
+5.19.3 @xsi:nil and @xsi:noNamespaceSchemaLocation ................................................................ 56
+5.19.4 @xml:base .............................................................................................................................. 56
+5.19.5 @xml:id.................................................................................................................................... 56
+5.19.6 @key/@keyref ......................................................................................................................... 56
+5.19.7 Document Root Element ......................................................................................................... 57
+5.19.8 Leaf/Branch Type Edges ......................................................................................................... 57
+5.20 Prefix Mapping XSLT Transformation ............................................................................................ 57
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 5 of 92
+
+===== [原文第 6 页] =====
+
+5.21 Validating XSLT Transformations ................................................................................................... 57
+6 Comprehensive Examples (non-normative) ....................................................................................... 59
+6.1 Section 29 of the Australian “National Consumer Credit Protection Act 2009” (Act No. 134 of 2009)
+................................................................................................................................................................ 59
+6.2 Case 18/96, Bologna Tribunal, Imola Section .................................................................................. 61
+6.3 US Code section 504 ........................................................................................................................ 66
+7 Conformance ...................................................................................................................................... 69
+8 Bibliography ........................................................................................................................................ 70
+Appendix 1 - Acknowledgments .................................................................................................................. 72
+Annex A - RelaxNG schema ....................................................................................................................... 73
+Annex B - XML-schema .............................................................................................................................. 74
+Annex C - RDFS and XSLT ........................................................................................................................ 75
+Annex D – Metamodel Graph – (non-normative) ........................................................................................ 76
+Annex E – Examples – (non-normative) ..................................................................................................... 77
+Annex F – Example Fragments in Normal Form– (non-normative) ............................................................ 78
+Annex G – Generation – (non-normative) ................................................................................................... 89
+Appendix 2 - Revision History ..................................................................................................................... 90
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 6 of 92
+
+===== [原文第 7 页] =====
+
+1 Introduction
+1.0 IPR Policy
+This specification is provided under the RF on Limited Terms Mode of the OASIS IPR Policy, the mode
+chosen when the Technical Committee was established.
+For information on whether any patents have been disclosed that may be essential to implementing this
+specification, and any offers of patent licensing terms, please refer to the Intellectual Property Rights
+section of the TC’s web page (https://www.oasis-open.org/committees/legalruleml/ipr.php).
+1.1 Terminology
+The key words “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD
+NOT”, “RECOMMENDED”, “MAY”, and “OPTIONAL” in this document are to be interpreted as described
+in [RFC2119].
+1.2 Normative References
+[RFC2119] S. Bradner, Key words for use in RFCs to Indicate Requirement Levels,
+http://www.ietf.org/rfc/rfc2119.txt, IETF RFC 2119, March 1997.
+[RDF] RDF 1.1 Primer, G. Schreiber, Y. Raimond, Editors, W3C Working Group Note,
+17 March 2015, http://www.w3.org/TR/2015/NOTE-rdfa-primer-20150317/. Latest
+version available at http://www.w3.org/TR/rdfa-primer/
+[RDFS] RDF Vocabulary Description Language 1.0: RDF Schema , D. Brickley, R. V.
+Guha, Editors, W3C Recommendation, 10 February 2004,
+http://www.w3.org/TR/2004/REC-rdf-schema-20040210/ . Latest version
+available at http://www.w3.org/TR/rdf-schema/
+[RNG] [RNG] ISO/IEC 19757-2 Document Schema Definition Language (DSDL) -- Part
+2: Regular-grammar-based validation -- RELAX NG, International Organization
+for Standardization and International Electrotechnical Commission, 2003
+[XSD] XML Schema Part 0: Primer Second Edition, W3C Recommendation 28 October
+2004 http://www.w3.org/TR/xmlschema-0/
+[XML] Extensible Markup Language (XML) 1.0 (Fifth Edition) , T. Bray, J. Paoli, M. , E.
+Maler, F. Yergeau, Editors, W3C Recommendation, 26 November 2008,
+http://www.w3.org/TR/2008/REC-xml-20081126/ . Latest version available at
+http://www.w3.org/TR/xml
+[XML namespace] http://www.w3.org/XML/1998/namespace
+[RFC3987] Duerst, M. and M. Suignard, "Internationalized Resource Identifiers (IRIs)", RFC
+3987, DOI 10.17487/RFC3987, January 2005, http://www.rfc-
+editor.org/info/rfc3987
+[CURI] RDFa in XHTML: Syntax and Processing , B. Adida, M. Birbeck, S. McCarron, S.
+Pemberton, Editors, W3C Recommendation, 14 October 2008,
+http://www.w3.org/TR/2008/REC-rdfa-syntax-20081014 . Latest version available
+at http://www.w3.org/TR/rdfa-syntax . (6. CURIE Syntax Definition)
+[FRBR] IFLA Study Group on the Functional Requirements for Bibliographic Records
+(Ed.) and Standing Committee of the IFLA Section on Cataloguing. 2013.
+Functional Requirements for Bibliographic Records. Final Report. Berlin, Boston:
+K. G. Saur. Retrieved 11 Mar. 2017, from
+http://www.degruyter.com/view/product/53101
+[ConsumerRuleML] Consumer RuleML Specification 1.02.
+http://wiki.ruleml.org/index.php/Specification_of_Consumer_RuleML_1.02
+[RuleML] RuleML Specification 1.02
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 7 of 92
+
+===== [原文第 8 页] =====
+
+http://wiki.ruleml.org/index.php/Specification_of_RuleML_1.02
+1.3 Non-Normative References
+[Reaction RuleML] Reaction RuleML Specification 1.02
+http://wiki.ruleml.org/index.php/Specification_of_Reaction_RuleML_1.02
+1.4 Typographical Conventions
+Preformatted type, e.g. Agent, is used for the names of XML components (elements and attributes) and
+IRIs.
+Namespaces are used in this document for qualified names in XML as following:
+• xmlns for http://www.w3.org/XML/1998/namespace.
+• xmlns:lrml for http://docs.oasis-open.org/legalruleml/ns/v1.0/
+• xmlns:lmrlmm for http://docs.oasis-open.org/legalruleml/ns/mm/v1.0/
+• xmlns:ruleml for http://ruleml.org/spec
+• xmlns:xsi for http://www.w3.org/2001/XMLSchema-instance
+• xmlns:xs for http://www.w3.org/2001/XMLSchema
+The corresponding prefix (e.g., lrml, lmrlmm, ruleml, xsi, xs) for abbreviating IRIs.
+The following formatting conventions are used to distinguish the occurrence of LegalRuleML terms within
+the document:
+1. When an occurrence of a term refers to an element or attribute, the term appears in preformatted type,
+with no spaces and XML markup (e.g. <lrml:LegalSource> and @hasMemberType).
+2. When it refers to a concept, it appears with spaces (if appropriate) and no preformatted type (e.g.
+Constitutive Statement, Deontic Specification).
+3. When both readings are possible, it appears with no spaces, no preformatted type, and no XML
+markup (e.g. ConstitutiveStatement).
+Capitalization is used to distinguish certain terms and names. UpperCamelCase is used for:
+a) Node elements e.g. <lrml:ConstitutiveStatement>, <lrml:LegalSource>;
+b) their associated concepts, e.g. Constitutive Statement, and;
+c) their type, as a metamodel IRI, e.g. lrmlmm:ConstitutiveStatement.
+Similarly, lowerCamelCase is used for:
+d) edge elements and attributes e.g., <lrml:hasStatement>, @memberType;
+e) and their associated role, as a metamodel IRI, e.g. lrmlmm:hasStatement,
+lrmlmm:memberType.
+Italic is used in the angle brecket for distinguishing the annotation to the XML syntax when it is necessary
+to underline the presence of a generic XML element.
+In examples in the presentation syntax, we use a particular annotation:
+• variables are prefixed with $ (e.g., $income);
+• constants are prefixed with % (e.g., %employer).
+In the documents we use the following acronyms associated with the given references.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 8 of 92
+
+===== [原文第 9 页] =====
+
+RDF: Resource Description Framework as defined in [RDF].
+RDFS: RDF Schema as defined in [RDFS].
+XML: eXtensible Markup Language as defined in [XML].
+FRBR: Functional Requirements for Bibliographic Records as defined in [FRBR].
+All text is normative unless labeled as non-normative.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 9 of 92
+
+===== [原文第 10 页] =====
+
+2 Background, Motivation, Principles (non-normative)
+2.1 Motivation
+Legal texts, e.g. legislation, regulations, contracts, and case law, are the source of norms, guidelines, and
+rules. As text, it is difficult to exchange specific information content contained in the texts between parties,
+to search for and extract structured the content from the texts, or to automatically process it further.
+Legislators, legal practitioners, and business managers are, therefore, impeded from comparing,
+contrasting, integrating, and reusing the contents of the texts, since any such activities are manual. In the
+current web-enabled context, where innovative eGovernment and eCommerce applications are
+increasingly deployed, it has become essential to provide machine-readable forms (generally in XML) of
+the contents of the text. In providing such forms, the general norms and specific procedural rules in
+legislative documents, the conditions of services and business rules in contracts, and the information
+about arguments and interpretation of norms in the judgments for case-law would be amenable to such
+applications.
+The ability to have proper and expressive conceptual, machine-readable models of the various and
+multifaceted aspects of norms, guidelines, and general legal knowledge is a key factor for the
+development and deployment of successful applications. The LegalRuleML TC, set up inside of OASIS
+(www.oasis-open.org), aims to produce a rule interchange language for the legal domain. Using the
+representation tools, the contents of the legal texts can be structured in a machine-readable format, which
+then feeds further processes of interchange, comparison, evaluation, and reasoning. The Artificial
+Intelligence (AI) and Law communities have converged in the last twenty years on modeling legal norms
+and guidelines using logic and other formal techniques [6]. Existing methods begin with the analysis of a
+legal text by a Legal Knowledge Engineer, who scopes the analysis, extracts the norms and guidelines,
+applies models and a theory within a logical framework, and finally represents the norms using a
+particular formalism. In the last decade, several Legal XML standards have been proposed to represent
+legal texts [30] with XML-based rules (RuleML, SWRL, RIF, LKIF, etc.) [16, 18]. At the same time, the
+Semantic Web, in particular Legal Ontology research combined with semantic norm extraction based on
+Natural Language Processing (NLP) [15], has given a strong impetus to the modeling of legal concepts
+[8, 10, 11]. Based on this, the work of the LegalRuleML Technical Committee will focus on three specific
+needs:
+1 To close the gap between legal texts, which are expressed in natural language, and semantic norm
+modeling. This is necessary in order to provide integrated and self-contained representations of legal
+resources that can be made available on the Web as XML representations [32] and so foster
+Semantic Web technologies such as: NLP, Information Retrieval and Extraction (IR/IE), graphical
+representation, as well as Web ontologies and rules.
+2 To provide an expressive XML standard for modeling normative rules that satisfies legal domain
+requirements. This will enable use of a legal reasoning layer on top of the ontological layer, aligning
+with the W3C envisioned Semantic Web stack.
+3 To apply the Linked Open Data [9] approach to model raw data in the law (acts, contracts, court files,
+judgments, etc.) and to extend it to legal concepts and rules along with their functionality and usage.
+Without rules that apply to legal concepts, legal concepts constitute just a taxonomy [36].
+2.2 Objective
+The objective of the LegalRuleML TC is to extend RuleML with formal features specific to legal norms,
+guidelines, policies and reasoning; that is, the TC defines a standard (expressed with XML-schema and
+Relax NG) that is able to represent the particularities of the legal normative rules with a rich, articulated,
+and meaningful markup language.
+LegalRuleML models:
+- defeasibility of rules and defeasible logic;
+- deontic operators (e.g., obligations, permissions, prohibitions, rights);
+- semantic management of negation;
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 10 of 92
+
+===== [原文第 11 页] =====
+
+- temporal management of rules and temporality in rules;
+- classification of norms (i.e., constitutive, prescriptive);
+- jurisdiction of norms;
+- isomorphism between rules and natural language normative provisions;
+- identification of parts of the norms (e.g. bearer, conditions);
+- authorial tracking of rules.
+Some matters are out of the scope of the TC and LegalRuleML such as specifications of core or domain
+legal ontologies.
+2.3 Main Principles
+The main principles of LegalRuleML are as follows.
+Multiple Semantic Annotations: A legal rule may have multiple semantic annotations, where these
+annotations represent different legal interpretations. Each such annotation appears in a separate
+annotation block as internal or external metadata. Interpretations are provided with parameters that
+indicate provenance, applicable jurisdiction, logical interpretation of the rule, and others.
+Tracking the LegalRuleML Creators: As part of the provenance information, a LegalRuleML document
+or any of its fragments can be associated with its creators. This is important to establish the authority and
+trust of the knowledge base and annotations. The creators of the document can be the authors of the text,
+knowledge base, and annotations, as well as the publisher of the document.
+Linking Rules and Provisions: LegalRuleML includes a mechanism, based on IRI, that allows many to
+many (N:M) relationships among the rules and the textual provisions: multiple rules are embedded in the
+same provision, several provisions contribute to the same rule. This mechanism may be managed in the
+metadata block, permitting extensible management, avoiding redundancy in the IRI definition, and
+avoiding errors in the associations.
+Temporal Management: LegalRuleML's universe of discourse contains a variety of entities: provisions,
+rules, applications of rules, references to text, and references to physical entities. All of these entities
+exist and change in time; their histories interact in complicated ways. LegalRuleML represents these
+temporal issues in an unambiguous fashion. In particular, a rule has parameters that can vary over time,
+such as its status (e.g. strict, defeasible, defeater), its validity (e.g. repealed, annulled, suspended), and
+its jurisdiction (e.g. only in the EU, only in the US). In addition, a rule has temporal aspects such as
+internal constituency of the action, the time of assertion of the rule, the efficacy, enforcement, and so on.
+Formal Ontology Reference: LegalRuleML is independent from any legal ontology and logic framework.
+However, it includes a mechanism, based on IRIs, for pointing to reusable classes of a specified external
+ontology or framework.
+LegalRuleML is based on RuleML: LegalRuleML reuses and extends the concepts and syntax of
+RuleML wherever possible, and it also adds novel annotations. RuleML includes Reaction RuleML.
+Mapping: LegalRuleML is mappable to RDF triples for Linked Data reuse.
+2.4 Criteria of Good Language Design
+The syntax design should follow from semantic intuitions from the subject matter domain - labeling
+entities, properties, and relations as well as some of the type constraints amongst them that guide
+how the labels are combined and used.
+Criteria of Good Language Design are:
+• Minimality, which requires that the language provides only a small set of needed language constructs,
+i.e., the same meaning cannot be expressed by different language constructs.
+• Referential transparency, which means that the same language construct always expresses the same
+semantics regardless of the context in which it is used.
+• Orthogonality, which means that language constructs are independent of each other, thus permitting
+their systematic combination.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 11 of 92
+
+===== [原文第 12 页] =====
+
+LegalRuleML follows pattern-based design, where design patterns are a distillation of common wisdom in
+organizing the structural parts, the grammar and the constraints of a language. Some of them are listed in
+[11] and as XML Patterns1. Inside of LegalRuleML we introduce five design patterns.
+LegalRuleML was designed based on the above principles. In particular, its vocabulary is inspired by
+terms from the legal domain, which then facilitates their use by users familiar with that domain. Also, the
+LegalRuleML meta-model captures the common meaning of such terms as understood in the legal field.
+In what follows we illustrate the connections among the various concepts and their representation in the
+language.
+1 http://www.xmlpatterns.com/
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 12 of 92
+
+===== [原文第 13 页] =====
+
+3 Vocabulary
+3.1 Scope of the vocabulary (non-normative)
+This chapter defines the terminology for the internal documentation of LegalRuleML XML-schema and
+connected modules as well as general concepts used in the narrative about LegalRuleML. Those terms
+that are embedded in the XML-schema appear under Node Elements, while those used as well in the
+narrative are indicated with +. Terminology that is being defined appears on the left, while terminology
+that has been defined elsewhere appears with an initial capital letter.
+These definitions are duplicated in the Relax NG and XSD schemas and the RDFS metamodel. In the
+case of discrepancy, the definition in the Vocabulary section takes precedence.
+The vocabulary is non-normative per-se, but it is determined by the normative part of the schemas.
+3.2 General Concepts (non-normative)
+Actor: an Agent or a Figure.
+Deontic Specification: An indication of what states are legal or illegal. Deontic Specifications include
+Obligation, Permission, Prohibition, SuborderList, etc., or a Boolean combination of Deontic
+Specifications other than SuborderLists (at any depth).
+Internal Identifier: a local unique identifier of a node in a LegalRuleML document.
+Isomorphism: a relationship between a set of Legal Rules with a set of Legal Sources such that the origin
+of the Legal Rules is tied to the Legal Sources.
+Legal Norm: a binding directive from a Legal Authority to addressees (i.e. Bearers or Auxiliary Parties).
+Legal Rule: a formal representation of a Legal Norm.
+LegalRuleML Specification: an XML schema, Relax NG schema, metamodel, glossary, license, or any
+other technical normative specification that is an approved outcome of this OASIS TC.
+LegalRuleML Schema: one of the following
+• Basic Dialect XSD schema: xsd-schema/basic/lrml-basic.xsd).
+• Compact LegalRuleML XSD schema: xsd-schema/compact/lrml-compact.xsd) OR
+• Compact LegalRuleML RelaxNG schema relaxng/lrml-compact.rnc
+• Normalized LegalRuleML XSD xsd-schema/normal/lrml-normal.xsd
+• Normalized LegalRuleML RelaxNG schema relaxng/lrml-normal.rnc
+Legal Statement: a LegalRuleML expression of a Legal Rule or a part of a Legal Rule.
+Legal Status: a standing that can apply to a Legal Norm at a Time, e.g., "is applicable", "is in force", "has
+efficacy", "is valid".Status Development: a kind of event (e.g., start, end) that changes the Legal Status of
+a Legal Norm, e.g. making a Legal Norm come into force.
+LegalRuleML Profile of Consumer RuleML 1.02: it means the derivative work of Consumer RuleML 1.02
+for the purpose of LegalRuleML Specification.
+3.3 Namespaces
+The LegalRuleML namespace is http://docs.oasis-open.org/legalruleml/ns/v1.0/.
+The LegalRuleML metamodel namespace is http://docs.oasis-
+open.org/legalruleml/ns/mm/v1.0/
+Other namespaces used in LegalRuleML documents are:
+• The RuleML namespace http://ruleml.org/spec
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 13 of 92
+
+===== [原文第 14 页] =====
+
+• The XML namespace http://www.w3.org/XML/1998/namespace
+• The XML Schema namespaces http://www.w3.org/2001/XMLSchema-instance and
+http://www.w3.org/2001/XMLSchema
+3.4 Node Elements
+Agent(s)+: an entity that acts or has the capability to act.
+Alternatives +: a mutually exclusive collection where every member is a LegalRuleML rendering of one or
+more Legal Norms.
+Association(s): a partial description of the extension of some relations where each non-target entity is
+paired with every target entity.
+Authority(ies) +: a person or organization with the power to create, endorse, or enforce Legal Norms.
+AuxiliaryParty +: a role in a Deontic Specification to which the Deontic Specification is related.
+Bearer +: a role in a Deontic Specification to which the Deontic Specification is primarily directed.
+Comment: a comment, which has no semantic effect.
+Compliance +: an indication that an Obligation has been fulfilled or a Prohibition has not been violated.
+ConstitutiveStatement +: a Legal Statement that defines concepts and does not prescribe behaviors.
+Context +: an application of Associations to their target entities within a Scope.
+DefeasibleStrength +: an indication that, in the absence of information to the contrary and where the
+antecedent of a Legal Rule holds, the conclusion of the Legal Rule holds.
+Defeater +: an indication that, in the absence of information to the contrary and where the antecedent of a
+Legal Rule holds, the opposite of the conclusion of the Legal Rule does not hold.
+FactualStatement +: an expression of fact.
+Figure(s) +: an instantiation of a function by an Actor.
+Jurisdiction(s) +: a geographic area or subject-matter over which an Authority applies its legal power.
+LegalRuleML: a formal representation of one or more LegalSources using the LegalRuleML
+Specifications.
+LegalSource(s) +: a source of one or more Legal Norms formulated in any format and endorsed by an
+Authority.
+Obligation +: a Deontic Specification for a state, an act, or a course of action to which a Bearer is legally
+bound, and which, if it is not achieved or performed, results in a Violation.
+Override +: an indication that a Legal Rule takes precedence over another Legal Rule. The ordered pair
+of Legal Rules is an instance in a defeasible priority relation.
+OverrideStatement +: a Legal Statement of an Override.
+Paraphrase +: a natural language rendering of a Legal Rule or fragment of it that is an alternative to its
+Legal Source(s).
+PenaltyStatement +: a Legal Statement of a sanction (e.g. a punishment or a correction).
+Permission (see also Right) +: a Deontic Specification for a state, an act, or a course of action where the
+Bearer has no Obligation or Prohibition to the contrary. A weak Permission is the absence of the
+Obligation or Prohibition to the contrary; a strong Permission is an exception or derogation of the
+Obligation or Prohibition to the contrary.
+Prefix +: a prefix declaration in a LegalRuleML document.
+PrescriptiveStatement +: a Legal Statement which prescribes behaviors, e.g. with Permissions,
+Obligations, or Prohibitions on states, actions, or courses of actions.
+Prohibition +: a Deontic Specification for a state, an act, or a course of action to which a Bearer is legally
+bound, and which, if it is achieved or performed, results in a Violation.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 14 of 92
+
+===== [原文第 15 页] =====
+
+Reference(s) +: a pair consisting of an internal ID and an enriched non-IRI identifier, where the non-IRI is
+paired with some additional information that is sufficient to disambiguate the non-IRI to a unique
+LegalSource.
+Reparation +: an indication that a PenaltyStatement is linked with a PrescriptiveStatement. It indicates
+that a sanction may apply where the PrescriptiveStatement entails a Deontic Specification and when
+there is a Violation of the Deontic Specification.
+ReparationStatement: a Legal Statement of a Reparation.
+Right (see also Permission) +: a Deontic Specification that gives a Permission to a party (the Bearer) and
+implies there are Obligations or Prohibitions on other parties (the AuxiliaryParty) such that the Bearer can
+(eventually) exercise the Right.
+Role(s) +: a function of or part played by an Actor relative to a LegalRuleML expression.
+Source(s)+: a source of information formulated in any format.
+Statements +: a collection where every member is a Legal Statement or a FactualStatement.
+Strength: the quality of a Legal Rule to resist or not to resist a rebuttal.
+StrictStrength +: an indication that where the antecedent of a Legal Rule is indisputable, the conclusion
+of the Legal Rule is indisputable.
+SuborderList: A Deontic Specification consisting of a sequence of Deontic Specifications other than
+SuborderLists (at any depth). When a SuborderList holds, a Deontic Specification in the SuborderList
+holds if all Deontic Specifications that precede it in the SuborderList have been violated.
+TemporalCharacteristic(s) +: a pair of Time with a qualification, which consists of a Legal Status and a
+Status Development, such that the qualification holds at the Time.
+Time(s) +: a collection where each member is a Time.
+Violation +: an indication that an Obligation or Prohibition has been violated.
+3.5 RuleML Node Elements
+ruleml:Rule:
+a) a RuleML Rule encoding a Constitutive Statement.
+b) a RuleML Rule encoding a Prescriptive Statement.
+ruleml:Time +: a neutral temporal entity.
+For nodes with the plural, i.e., <Node>(s) the node <Nodes> is defined as a collection where every
+member is a <Node>. The plural form is not a General Concept.
+3.6 Edge elements
+applies<Node> : a <Node> applied by the Context or Association (e.g. appliesAuthority – an
+Authority applied by the Context or Association).
+appliesAlternatives: a collection of Alternatives applied by the Context.
+appliesAssociations: a collection of Associations applied by the Context.
+appliesAssociation: an Association applied by the Context.
+appliesAuthority: an Authority applied by the Context or Association.
+appliesJurisdiction: a Jurisdiction applied by the Context or Association.
+appliesStrength: a Strength applied by the Context or Association.
+appliesTemporalCharacteristics: a collection of TemporalCharacteristics applied
+by the Context or Association.
+appliesTemporalCharacteristic: a TemporalCharacteristic applied by the
+Context or Association.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 15 of 92
+
+===== [原文第 16 页] =====
+
+appliesModality: the deontic mode that applies to a Deontic Specification in a Context or
+Association.
+appliesPenalty: the PenaltyStatement that is linked to a LegalRule in a Reparation.
+appliesSource: a LegalSource or Reference applied by the Context or Association.
+atTime: the Time of the qualification of a TemporalCharacteristic.
+filledBy: an Actor that fills the Role.
+forExpression: a LegalRuleML expression for which the Role is responsible (e.g., the expression was
+created or endorsed by the role).
+forStatus: the Legal Status of the qualification in a TemporalCharacteristic.
+fromLegalSources: the LegalSources from which the Alternatives are derived.
+has<Node>: a <Node> in the collection (e.g. hasAgent – an Agent in the collection).
+hasAlternative: an Alternative in the collection.
+hasAgent: an Agent in the collection.
+hasAssociation: an Association in the collection.
+hasAuthority: an Authority in the collection.
+hasFigure: a Figure in the collection.
+hasJurisdiction: a Jurisdiction in the collection.
+hasLegalSource: a LegalSource in the collection.
+hasReference: a Reference in the collection.
+hasRole: a Role in the collection.
+hasStatement: a Legal Statement in the collection.
+hasTemporalCharacteristic: a TemporalCharacteristic in the collection.
+hasTime: a Time in the collection.
+has<Node>s: a collection of <node>s (e.g. hasAgents – a collection of Agents).
+hasAgents: a collection of Agents.
+hasAlternatives: a collection of Alternatives.
+hasAssociations: a collection of Associations.
+hasAuthorities: a collection of Authorities.
+hasFigures: a collection of Figures.
+hasJurisdictions: a collection of Jurisdictions.
+hasLegalSources: a collection of LegalSources.
+hasReferences: a collection of References.
+hasRoles: a collection of Roles.
+hasStatements: a collection of Legal Statements.
+hasTemporalCharacteristics: a collection of TemporalCharacteristics.
+hasTimes: a collection of Times.
+hasActor: an Actor that has the responsibility to fulfill the function of a Figure.
+hasContext: a Context described in the LegalRuleML document.
+hasComment: a Comment on the parent Node Element.
+hasFunction: the function of a Figure.
+hasParaphrase: a Paraphrase of the parent Node Element (e.g. a Legal Rule).
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 16 of 92
+
+===== [原文第 17 页] =====
+
+hasPrefix: a Prefix declared in the LegalRuleML document.
+hasQualification: a qualification (e.g. an Override) of the Statements.
+hasStatusDevelopment: the Status Development of the qualification in a
+TemporalCharacteristic.
+hasStrength: the Strength of the Legal Rule.
+hasTemplate: the template of a Legal Statement.
+inScope: the Statement or (collection of) Statements that the Context is applied to.
+hasMemberType: the type or class of members of the collection.
+toPrescriptiveStatement: the PrescriptiveStatement that is linked to a PenaltyStatement
+in a Reparation.
+toTarget: the target to which properties are applied by the Association.
+hasType: the type or class of the parent Node Element.
+3.7 Attributes on LegalRuleML elements, unqualified
+@hasCreationDate: the creation date of the Context or LegalRuleML document.
+@iri: an IRI providing details regarding the parent Node Element.
+@key: a Node Element label.
+@keyref: a Node Element reference.
+@memberType: the type or class of members of the collection.
+@over: the Legal Rule with higher priority.
+@pre: the prefix in a Prefix declaration, following CURIE conventions.
+@refersTo: the internal ID of the Reference.
+@refID: the external ID of the Reference.
+@refIDSystemName: the name of the ID system of the Reference (or of References contained by the
+References collection).
+@refIDSystemSource: the IRI source of the ID system of the Reference (or of References contained
+by the References collection).
+@refType: the conceptual type of the Reference (or of references contained by the References
+collection).
+@sameAs: an IRI that denotes the same thing as the parent Node Element.
+@strength: the (defeasible) Strength of the Legal Rule.
+@type: the type or class of the parent Node Element.
+@under: the Legal Rule with lower priority.
+3.8 Non-skippable Edges
+In the LegalRuleML normalized serialization, the children of Node elements can only be edge elements.
+An edge element MAY be empty (called a leaf element) or it MAY contain one Node element. Together,
+these requirements give rise to a "striped" syntax.
+In the LegalRuleML compact serialization, the only edge elements in the LegalRuleML namespace that
+are allowed are leaf edge elements. To obtain the compact serialization from a normalized serialization of
+a LegalRuleML document, first delete the tags for any LegalRuleML edge elements that have children.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 17 of 92
+
+===== [原文第 18 页] =====
+
+Further, in the LegalRuleML compact serialization, the elements in the RuleML namespace MUST also
+be "compactified". To accomplish this, delete the tags of the following skippable edge elements in the
+RuleML namespace:
+ruleml:arg
+ruleml:op
+ruleml:torso
+ruleml:left
+ruleml:right
+ruleml:formula
+ruleml:declare
+ruleml:weak
+ruleml:strong
+3.9 LegalRuleML Metamodel
+The LegalRuleML metamodel captures the common meaning of domain terms as understood in the legal
+field, formalizes the connections among the various concepts and their representation in the language, and
+provides an RDF-based abstract syntax. RDFS (see Annex C) is used to define the LegalRuleML
+metamodel, and graphs of the RDFS schemas accompany the following discussions about the domain
+concepts. http://wiki.ruleml.org/index.php/Metamodel
+The LegalRuleML metamodel uses placeholder IRIs to stand in for components of the RuleML
+metamodel [RuleMLMetamodel], which is under development at the time of publication of this document.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 18 of 92
+
+===== [原文第 19 页] =====
+
+4 LegalRuleML Functional Requirements (non-
+normative)
+4.1 Functionalities
+Specifically, LegalRuleML facilitates the following functionalities.
+• R1) Supports modeling different types of rules. There are constitutive rules, which define concepts or
+institutional actions that are recognized as such by virtue of the defining rules (e.g. the legal definition
+of “transfer property ownership”) and there are prescriptive rules, which regulated actions or the
+outcome of actions by making them obligatory, permitted, or prohibited.
+• R2) Represents normative effects. There are many normative effects that follow from applying rules,
+such as obligations, permissions, prohibitions, and more articulated effects. Rules are also required to
+regulate methods for detecting violations of the law and to determine the normative effects triggered
+by norm violations, such as reparative obligations, which are meant to repair or compensate
+violations. These constructions can give rise to very complex rule dependencies, because the
+violation of a single rule can activate other (reparative) rules, which in turn, in case of their violation,
+refer to other rules, and so forth.
+• R3) Implements defeasibility [17, 33, 37]. In the law, where the antecedent of a rule is satisfied by the
+facts of a case (or via other rules), the conclusion of the rule presumably, but not necessarily, holds.
+The defeasibility of legal rules consists of the means to identify exceptions and conflicts along with
+mechanisms to resolve conflicts.
+• R4) Implements isomorphism [7]. To ease validation and maintenance, there should be a one-to-one
+correspondence between collections of rules in the formal model and the units of (controlled) natural
+language text that express the rules in the original legal sources, such as sections of legislation.
+• R5) Represents alternatives. Often legal documents are left ambiguous on purpose to capture open
+ended aspects of the domain they are intended to regulate. At the same time legal documents are
+meant to be interpreted by end users. This means that there are cases where multiple (and
+incompatible) interpretations of the same textual source are possible. LegalRuleML offers
+mechanisms to specify such interpretations and to select one of them based on the relevant context.
+• R6) Manages rule reification [17]. Rules are objects with properties, such as Jurisdiction, Authority,
+Temporal attributes [26, 32]. These elements are necessary to enable effective legal reasoning.
+4.2 Modeling Legal Norms
+According to scholars of legal theory [36], norms can be represented by rules with the form
+if A_1, ... , A_n then C
+where A_1,...,A_n are the pre-conditions of the norm, C is the effect of the norm, and if ... then
+... is a normative conditional, which are generally defeasible and do not correspond to the if-then
+material implication of propositional logic. Norms are meant to provide general principles, but at the same
+time they can express exceptions to the principle. It is well understood in Legal Theory [18, 37] that,
+typically, there are different types of “normative conditionals”, but in general normative conditionals are
+defeasible. Defeasibility is the property that a conclusion is open in principle to revision in case more
+evidence to the contrary is provided. Defeasible reasoning is in contrast to monotonic reasoning of
+propositional logic, where no revision is possible. In addition, defeasible reasoning allows reasoning in the
+face of contradictions, which gives rise to ex false quodlibet in propositional logic. One application of
+defeasible reasoning is the ability to model exceptions in a simple and natural way.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 19 of 92
+
+===== [原文第 20 页] =====
+
+4.2.1 Defeasibility
+The first use of defeasible rules is to capture conflicting rules/norms without making the resulting set of
+rules inconsistent. Given that -expression means the negation of expression, the following two rules
+conclude with the negation of each other
+body_1 => head
+body_2 => -head
+Without defeasibile rules, rules with conclusions that are negations of each other could give rise, should
+body 1 and body 2 both hold, to a contradiction, i.e., head and -head, and consequently ex falso
+quodlibet. Instead, defeasible reasoning is sceptical; that is, in case of a conflict such as the above, it
+refrains from taking any of the two conclusions, unless there are mechanisms to solve the conflict (see
+the discussion below on the superiority relation). We can apply this to model exceptions. Exceptions limit
+the applicability of basic norms/rules, for example:
+body => head
+body, exception_condition => -head
+In this case, the second rule is more specific than the first, and thus it forms an exception to the first, i.e.,
+a case where the rule has extra conditions that encode the exception, blocking the conclusion of the first
+rule. Often, exceptions in defeasible reasoning can be simply encoded as
+body => head
+exception_condition => -head
+In the definition of rules as normative conditionals made up of preconditions and effect, we can see a rule
+as a binary relationship between the set of pre-conditions (or body or antecedent) of the rule, and the
+(legal) effect (head or conclusion) of the rule. Formally, a rule can be defined by the following signature:
+body x head
+We can then investigate the nature of such a relationship. Given two sets, we have the following seven
+possible relationships describing the “strength” of the connections between the body and the head of a
+rule:
+body always head
+body sometimes head
+body not complement head
+body no relationship head
+body always complement head
+body sometimes complement head
+body not head
+In defeasible logic we can represent the relationships using the following formalisation of rules (rule
+types):
+body -> head
+body => head
+body ~> head
+body -> -head
+body => -head
+body ~> -head
+The seventh case is when there are no rules between the body and the head. The following table
+summarizes the relationships, the notation used for them, and the strength of the relationship.2
+body always head body -> head Strict rule
+body sometimes head body => head Defeasible rule
+body not complement head body ~> head Defeater
+2 The syntax presented here is based on Defeasible Logic, see [3, 30].
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 20 of 92
+
+===== [原文第 21 页] =====
+
+body no relationship head
+body always complement head body -> -head Strict rule
+body sometimes complement head body => -head Defeasible rule
+body not head body ~> -head Defeater
+The meaning of the different types of rules is as follows:
+For a strict rule body -> head the interpretation is that every time the body holds then the head holds.
+For a defeasible rule body => head the reading is when the body holds, then, typically, the head holds.
+Alternatively, we can say that the head holds when the body does unless there are reasons to assert
+that the head does not hold. This captures that it is possible to have exceptions to the rule/norm, and it
+is possible to have prescriptions for the opposite conclusion.
+For a defeaters body ~> head the intuition is as follows: defeaters are rules that cannot establish that the
+head holds. Instead they can be used to specify that the opposite conclusion does not hold. In
+argumentation two types of defeaters are recognized: defeaters used when an argument attacks the
+preconditions of another argument (or rule); other defeaters used when there is no relationship between
+the premises of an argument (preconditions of a rule or body) and the conclusion of the argument
+(effect of the rule or head).
+It is possible to have conflicting rules, i.e., rules with opposite or contradictory heads, for example
+body1 => head
+body2 => -head
+Systems for defeasible reasoning include mechanisms to solve such conflicts. Different methods to solve
+conflicts have been proposed: specificity, salience, and preference relation. According to specificity, in case
+of a conflict between two rules, the most specific rule prevails over the less specific one, where a rule is
+more specific if its body subsumes the body of the other rule. For salience, each rule has an attached
+salience or weight, where in case of a conflict between two rules, the one with the greatest salience or
+weight prevails over the other. Finally, a preference relation (also known as superiority relation) defines a
+binary relation over rules, where an element of the relation states the relative strength between two rules.
+Thus, in case of a conflict between two rules, if the preference relation is defined order such rules, the
+strongest of the two rules wins over the other.
+Various researchers have taken different views on such methods. Specificity corresponds to the well know
+legal principle of lex specialis. Prakken and Sartor [34] argue that specificity is not always appropriate for
+legal reasoning and that there are other well understood legal principles such as lex superior and lex
+posterior apply instead. Prakken and Sartor [34] cite cases in which the lex specialis principle might not be
+the one used to solve the conflict, for example, a more specific article from a local council regulation might
+not override a less specific constitutional norm. Prakken and Sartor [34] propose a dynamic preference
+relation to handle conflicting rules. The preference relation is dynamic in the sense that it is possible to
+argue about which instances of the relation hold and under which circumstances. Antoniou [2] proposes
+that instances of the superiority relation appear in the head of rules, namely:
+body => superiority
+where superiority is a statement with the form
+r1 > r2
+where r1 and r2 are rule identifiers.
+Gordon et al. [19] propose Carneades as a rule-based argumentation system suitable for legal reasoning,
+where they use weights attached to the arguments (rules) to solve conflicts and to define proof standards.
+Governatori [21] shows how to use the weights to generate an equivalent preference relation, and,
+consequently, how to capture the proposed proof standards. In addition, Governatori [21] shows that there
+are situations where a preference relation cannot be captured by using weights on the rules.
+To handle defeasibility, LegalRuleML has to capture the superiority relation and the strength of rules. For
+the superiority relation, LegalRuleML offers the element <lrml:Override>, which defines a relationship
+of superiority where cs2 overrides cs1, where cs2 and cs1 are Legal Statement (see the glossary
+definition) identifiers. These elements are included in <lrml:hasTemplate> element in the Normal form
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 21 of 92
+
+===== [原文第 22 页] =====
+
+(all the Normal form examples are collected in the Annex F) and in the <lrml:OverrideStatement>
+element in the Compact form. Example 1 (compact form)3:
+<lrml:OverrideStatement>
+<lrml:Override over="#cs2" under="#cs1"/>
+</lrml:OverrideStatement>
+For the representation of the strength of rules, LegalRuleML offers two options. The first is to include it in
+a <lrml:Context> block, where a <lrml:Context> specifies a context in which the rule is applied.
+Example 2 (compact form)4:
+<lrml:Prefix pre="defvo" refID="http://example.org/defeasible/vocab#"/>
+<lrml:Context key="ruleInfo2">
+<lrml:appliesStrength iri="defvo:defeasibleType2"/>
+<lrml:inScopekey ref="#cs1"/>
+</lrml:Context>
+The second (and optional) way to express the qualification of the rule is directly inside of the rule with an
+<lrml:hasStrength> block. The difference is that <lrml:Context> localizes the strength of a rule,
+while the <lrml:hasStrength> block in effect relates the strength to the rule in all contexts.
+Example 3 (compact form)5:
+<ruleml:Rule key=":ruletemplate3" keyref=":ruletemplate2">
+<lrml:hasStrength>
+<lrml:Defeater key="str4"/>
+</lrml:hasStrength>
+</ruleml:Rule>
+Fig. 1. Partial Metamodel for Defeasible Concepts. LegalRuleML classes are shown with blue fill,
+3 examples/compactified/ex8-defeasible-compact.lrml
+4 examples/compactified/ex8-defeasible-compact.lrml
+5 examples/compactified/ex8-defeasible-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 22 of 92
+
+===== [原文第 23 页] =====
+
+LegalRuleML properties with pink fill, RuleML classes with orange fill.
+4.2.2 Constitutive and Prescriptive Norms
+As we have discussed, a Legal Rule can be seen as a binary relationship between its antecedent (a set
+of formulas, encoding the pre-conditions of a norm, represented in LegalRuleML by a formula, where
+multiple pre-conditions are joined by some logical connective) and its conclusion (the effect of the norm,
+represented by a formula). It is possible to have different types of relations. In the previous section, we
+examined one such aspect: the strength of the link between the antecedent and the conclusion. Similarly,
+we can explore a second aspect, namely what type of effect follows from the pre-condition of a norm. In
+Legal Theory norms are classified mostly in two main categories: constitutive norms and prescriptive
+norms, which will be then represented as constitutive rules (also known as counts-as rules) and
+prescriptive rules.6
+The function of constitutive norms is to define and create so called institutional facts [39], where an
+institutional fact is how a particular concept is understood in a specific institution. Thus, constitutive rules
+provide definitions of the terms and concepts used in a jurisdiction. On the other hand, prescriptive rules
+dictate the obligations, prohibitions, permissions, etc. of a legal system, along with the conditions under
+which the obligations, prohibitions, permissions, etc. hold. LegalRuleML uses deontic operators to capture
+such notions (see Section 4.2.3). Deontic operators are meant to qualify formulas. A Deontic operator
+takes as its argument a formula and returns a formula. For example, given the (atomic) formula
+PayInvoice(guido), meaning ‘Guido pays the invoice’, and the deontic operator [OBL] (for
+obligation), the application of the deontic operator to the formula generates the new formula
+[OBL]PayInvoice(guido), meaning that “it is obligatory that Guido pays the invoice”.
+The following is the LegalRuleML format for prescriptive rules. Notice, that in LegalRuleML Legal rules
+are captured by the broader class of Statements.
+Example 4 (compact form)7:
+<lrml:Statements>
+<lrml:PrescriptiveStatement key="ps1">
+<ruleml:Rule key="ex:key1">
+<lrml:hasStrength>
+<lrml:StrictStrength key="str3"
+iri="http://www.w3.org/2001/XMLSchema#strict1"/>
+</lrml:hasStrength>
+<ruleml:if>
+<ruleml:Atom key=":atom1">
+</ruleml:Atom>
+set of deontic formulas and formulas
+</ruleml:if>
+<ruleml:then>
+<lrml:SuborderList>
+list of deontic formulas
+</lrml:SuborderList>
+</ruleml:then>
+</ruleml:Rule>
+</lrml:PrescriptiveStatement>
+</lrml:Statements>
+6 Gordon et al. [18] identify more types of norms/rules. However, most of them can be reduced to the two
+types described here insofar as the distinction is not on the structure of the rules but depends on the meaning of the
+content (specific effect) of the rules, while keeping the same logical format.
+7 examples/compactified/ex8-defeasible-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 23 of 92
+
+===== [原文第 24 页] =====
+
+The difference between constitutive rules and prescriptive rules is in the content of the head, where the
+head of a prescriptive rule is list of deontic operators, i.e., [D1]formula1,...,[Dn]formulan which is
+called a suborder list (see Section 4.2.3.2 below), and represented in LegalRuleML by the
+<lrml:SuborderList> block. Prescriptive and constitutive rules can have deontic formulas as their
+preconditions (body). The conclusion (head) of a constitutive rule cannot be a deontic formula.
+Example 5 (compact form)8:
+<lrml:Statements>
+<lrml:ConstitutiveStatement key="ps1">
+<ruleml:Rule key="ruleml:key1">
+<lrml:hasStrength>
+<lrml:DefeasibleStrength key="str1"
+iri="http://www.w3.org/2001/XMLSchema#defeasible1"/>
+</lrml:hasStrength>
+<ruleml:if>
+<ruleml:Atom key=":atom1">
+</ruleml:Atom>
+set of deontic formulas and formulas
+</ruleml:if>
+<ruleml:then>
+<ruleml:Atom key=":atom1">
+</ruleml:Atom>
+set of deontic formulas and formulas
+</ruleml:then>
+</ruleml:Rule>
+</lrml:ConstitutiveStatement>
+</lrml:Statements>
+Fig. 2. Partial Metamodel for Statement Subclasses.
+The partial meta-model for Statement Subclasses is depicted in Figure 2.
+4.2.3 Deontic
+One of the functions of norms is to regulate the behavior of their subjects by imposing constraints on what
+the subjects can or cannot do, what situations are deemed legal, and which ones are considered to be
+illegal. There is an important difference between the constraints imposed by norms and other types of
+constraints. Typically, a constraint means that the situation described by the constraint cannot occur. For
+8 examples/compactified/ex8-defeasible-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 24 of 92
+
+===== [原文第 25 页] =====
+
+example, the constraint A means that if -A (the negation of A, that is, the opposite of A) occurs, then we
+have a contradiction, or in other terms, we have an impossible situation. Norms, on the other hand, can be
+violated. Namely, given a norm that imposes the constraint A, yet we have a situation where -A, we do not
+have a contradiction, but rather a Violation (see also the glossary), or in other terms we have a situation
+that is classified as "illegal". From a logical point of view, we cannot represent the constraint imposed by a
+norm simply by A, since the conjunction of A and -A is a contradiction. Thus we need a mechanism to
+identify the constraints imposed by norms. This mechanism is provided by modal (deontic) operators.
+4.2.3.1 Modal and Deontic Operators
+Modal logic is an extension of classical logic with modal operators. A modal operator applies to a proposition
+to create a new proposition. The meaning of a modal operator is to "qualify" the truth of the proposition that
+the operator applies to. The basic modal operators are those of necessity and possibility. Accordingly, given
+a proposition p expressing, for example that "the snow is white" and the necessity modal operator [NEC],
+[NEC]p is the proposition expressing that "necessarily the snow is white". Typically, the necessity and
+possibility operators are the dual of each other, namely:
+[NEC]p equiv -[POS]-p
+[POS]p equiv -[NEC]-p
+The modal operators have received different interpretations: for example, necessity can be understood as
+logical necessity, physical necessity, epistemic necessity (knowledge), doxastic necessity (belief), temporal
+necessity (e.g., always in the future), deontic necessity (obligatory), and many more.
+In the context of normative reasoning and representation of norms the focus is on the concepts of deontic
+necessity and deontic possibility. These two correspond to the notions of Obligation (see also the glossary)
+and Permission (see also the glossary). In addition, we consider the notion of Prohibition (see also the
+glossary), which corresponds to the operator of deontic impossibility. For something to be "deontically
+necessary" means that it holds in all situations deemed legal; similarly, something is "deontically possible"
+if there is at least one legal state where it holds. Finally, "deontically impossible" indicates that something
+does not hold in any legal state.
+We will use [OBL] for the modal/deontic operator of Obligation, [PER] for Permission, and [FOR] for
+Prohibition (or Forbidden).
+Standard deontic logic assumes the following relationships between the operators:
+[OBL]p equiv -[PER]-p
+If p is obligatory, then its opposite, -p, is not permitted.
+[FOR]p equiv [OBL]-p
+If p is forbidden, then its opposite is Obligatory. Alternatively, a Prohibition can be understood as
+Obligation of the negation.
+Accordingly, the following is an example of mathematical statement of a Prescriptive Rule (see also the
+glossary):
+p_1_, ..., p_n_, [DEON_1_]p_n+1_, ..., [DEON_m_]p_n+m_ =>[DEON] q
+The antecedent, p_1_, ..., p_n_, [DEON_1_]p_n+1_, ..., [DEON_m_]p_n+m_, conditions the
+applicability of the norm in the consequent [DEON] q; that is, when the antecedent conditions are met,
+then the consequent is the deontic effect of them. Thus, given the antecedent, the rule implies [DEON]
+q.
+The operators of Obligation, Prohibition and Permission are typically considered the basic ones, but
+further refinements are possible, for example, two types of permissions have been discussed in the
+literature on deontic logic: weak permission (or negative permission) and strong permission (or positive
+permission). Weak permission corresponds to the idea that some A is permitted if -A is not provable as
+mandatory. In other words, something is allowed by a code only when it is not prohibited by that code
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 25 of 92
+
+===== [原文第 26 页] =====
+
+[41]. The concept of strong permission is more complicated, as it amounts to the idea that some A is
+permitted by a code if and only if such a code explicitly states that A is permitted, typically as an exception
+to the prohibition of A or the obligation of its contrary, i.e., -A. It follows that a strong permission is not
+derived from the absence of a prohibition, but is explicitly formulated in a permissive (prescriptive) norm
+[1]. For example, an explicit permissive norm is a sign "U-turn permitted" at a traffic light, which derogates
+the (general) prohibition on U-turns at traffic lights.
+Refinements of the concept of obligation have been proposed as well. For example it possible to
+distinguish between achievement and maintenance obligations, where an achievement obligation is an
+obligation that is fulfilled if what the obligation prescribes holds at least once in the period when the
+obligation holds, while a maintenance obligation must be obeyed for all the instants when it holds (see
+[19] for a classification of obligations).
+LegalRuleML is neutral about the different subclasses of the deontic operators; to this end, LegalRuleML
+is equipped with two mechanisms to point to the semantics of various Deontic Specifications (see also the
+glossary) in a document. The first mechanism is provided by the iri attribute of a Deontic Specification,
+for example.
+Example 6 (compact form):
+<lrml:Obligation
+key="oblig1"
+iri="ex:achievementObligation">
+...
+</lrml:Obligation>
+The second mechanism is to use an Association to link a Deontic Specification to its meaning using the
+<lrml:applyModality> element, namely:
+Example 7 (compact form)9:
+<lrml:Association>
+<lrml:appliesModality
+iri="ex:maintenanaceObligation"/>
+<lrml:toTarget keyref="#obl101"/>
+</lrml:Association>
+Furthermore, Obligations, Prohibitions and Permissions in LegalRuleML are directed operators[28], thus
+they have parties (e.g. Bearer - see also the glossary), specifying, for example, who is the subject of an
+Obligation or who is the beneficiary of a Permission.
+Example 8 (compact form)10:
+<lrml:Obligation iri="ex:obl1”>
+<ruleml:slot>
+<lrml:Bearer iri="ex:oblBearer"/>
+<ruleml:Ind>Y</ruleml:Ind>
+</ruleml:slot>
+<ruleml:Atom key="ex:atom2">
+<ruleml:Rel iri="ex:rel2"/>
+9 examples/compactified/ex3-deontic-compact.lrml
+10 examples/compactified/ex3-deontic-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 26 of 92
+
+===== [原文第 27 页] =====
+
+<ruleml:Ind>X</ruleml:Ind>
+</ruleml:Atom>
+</lrml:Obligation>
+4.2.3.2 Violation, Suborder, Penalty and Reparation
+Obligations can be violated; according to some legal scholars, the possibility of being violated can be used
+to define an obligation. A violation means that the content of the obligation has not been met. It is important
+to notice that a violation does not result in an inconsistency. A violation is, basically, a situation where we
+have
+([OBL]p) and -p:
+One of the characteristics of norms is that having violated them, a penalty can be introduced to compensate
+for the violation, where a penalty is understood to also be a deontic formula. To model this feature of norms
+and legal reasoning, Governatori and Rotolo [25] introduced what is called here a suborder list, and
+Governatori [22] showed how to combine them with defeasible reasoning for the modeling of (business)
+contracts. As we have seen above, a suborder list (SuborderList in the glossary) is a list of deontic formulas,
+i.e., formulas of the form [D]A, where [D] is one of [OBL] (Obligation), [FOR] (Prohibition, or forbidden),
+[PER] (Permission) and [RIGHT] (Right). To illustrate the meaning of suborder lists, consider the following
+example:
+[OBL]A, [OBL]B, [FOR]C, [PER]D
+The expression means that A is obligatory, but if it is violated, i.e., where we have its opposite -A, then the
+obligation comes into force to compensate for the violation of [OBL]A with [OBL]B. If the Obligation with
+respect to B is violated, then we have [FOR]C, the Prohibition of C. At this stage, if we have a Violation of
+such a Prohibition, i.e., we have C, then the Permission of D kicks in. Obligations and Prohibitions should
+not be preceded by Permissions and Rights in a suborder list, for the semantics of Suborder lists is such
+that an element holds in the list only if all the elements that precede it in the list have been violated. It is not
+possible to have a Violation of a Permission, so it cannot serve a purpose in the Suborder list. Accordingly,
+an element following a Permission in a suborder list would never hold. For a full discussion on the issue of
+permissions and suborder lists, see [24].
+Governatori and Rotolo [25], Governatori [22] also discuss mechanisms to combine the suborder lists
+from different rules. For example, given the rules
+body => [OBL]A
+-A => [OBL]B
+Here the body of the second rule is the negation of the content of the obligation in the head of the first
+rule. It is possible to merge the two rules above in the following rule
+body => [OBL]A, [OBL]B
+stating that one compensates for the violation of the obligation of A with the obligation of B. This suggests
+that suborder lists provide a simple and convenient mechanism to model penalties.
+It is not uncommon for a legal text (e.g., a contract) to include sections about penalties, where one
+Penalty (see also the glossary) is provided as compensation for many norms. To model this and to
+maintain the isomorphism between a source and its formalization, LegalRuleML includes a
+<lrml:Penalty> element, the scope of which is to represent a penalty as a suborder list (including the
+trivial non-empty list of a single element).
+Example 9 (compact form)11:
+11 examples/compactified/ex3-deontic-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 27 of 92
+
+===== [原文第 28 页] =====
+
+<lrml:Statements>
+<lrml:PenaltyStatement key="pen1">
+<lrml:SuborderList> list of deontic formulas
+</lrml:SuborderList>
+</lrml:PenaltyStatement>
+</lrml:Statements>
+Notice that the <lrml:SuborderList> node might be skipped in case of a trivial non empty list of a
+single element.
+LegalRuleML not only models penalties, but aims to connect the penalty with the correspondent
+Reparation (see also the glossary).
+Example 10 (compact form)12:
+<lrml:Statements>
+<lrml:ReparationStatement>
+<lrml:Reparation key="rep1">
+<lrml:appliesPenalty keyref="#pen1"/>
+<lrml:toPrescriptiveStatement keyref="#ps1"/>
+</lrml:Reparation>
+</lrml:ReparationStatement>
+</lrml:Statements>
+With the temporal model of LegalRuleML (see Section 4.3.5), we can model a unique deontic rule (e.g., a
+prohibition) and several penalties that are updated over time according to the modifications of the law.
+Dynamically, the legal reasoner can point out the correct penalty according to the time of the crime (e.g.,
+statutory damage 500$ in 2000, 750$ in 2006, 1000$ in 2010).
+12 examples/compactified/ex3-deontic-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 28 of 92
+
+===== [原文第 29 页] =====
+
+Fig. 3. Partial Metamodel for Deontic Concepts.
+The partial meta-model for Deontic Concepts is depicted in Figure 3.
+4.2.4 Alternatives
+Judges interpret norms in order to apply them to concrete cases [40]. However, there may be a variety of
+interpretations of the law, some of which conflict and diverge from each other [14, 27, 35]. In addition,
+interpretations may vary for different reasons such as geographical jurisdiction (e.g., national and regional
+levels) or legal jurisdiction (e.g., civil or criminal court). The practice of law over time has developed its own
+catalogue of hermeneutical principles, a range of techniques to interpret the law, such as catalogued and
+discussed in [38]. In addition, in Linguistics, issues about interpretation have long been of central concern
+(see among others [13, 29]), where the need for interpretation arises given that the meanings (broadly
+construed) of “linguistic signs”, (e.g., words, sentences, and discourses), can vary depending on
+participants, context, purpose, and other parameters. Interpretation is, then, giving the meaning of the
+linguistic signs for a given set of parameters.
+LegalRuleML endeavours not to account for how different interpretations arise, but to provide a
+mechanism to record and represent them as Alternatives (indicated with A’s) containing rules (indicated
+with Rs). We have four different templates:
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 29 of 92
+
+===== [原文第 30 页] =====
+
+With the element <lrml:Alternatives>, we can express all these interpretation templates. The
+following LegalRuleML fragments illustrate how to represent the four cases above (the first case shows
+the normalized serialization, while the rest show the compact serialization).
+Example 11 (compact form)13:
+<lrml:Alternatives key="alt1">
+<lrml:fromLegalSources keyref="#t1"/>
+<lrml:hasAlternative keyref="#rule1"/>
+<lrml:hasAlternative keyref="#rule2"/>
+</lrml:Alternatives>
+* CURIE annotation http://www.w3.org/TR/2009/CR-curie-20090116/
+Example 12 (compact form)14:
+<lrml:Associations key="s1">
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule1"/>
+</lrml:Association>
+</lrml:Associations>
+<lrml:Associations key="s2">
+13 examples/compactified/ex9-alternatives-compact.lrml
+14 examples/compactified/ex11-maternity_alternatives-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 30 of 92
+
+===== [原文第 31 页] =====
+
+<lrml:Association>
+<lrml:appliesSource keyref="#ref3"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule2"/>
+</lrml:Association>
+</lrml:Associations>
+<lrml:Alternatives key="alt1">
+<lrml:hasAlternative keyref="#s1"/>
+<lrml:hasAlternative keyref="#s2"/>
+</lrml:Alternatives>
+Example 13 (compact form)15:
+<lrml:Alternatives key="alt3">
+<lrml:fromLegalSources keyref="#ref1"/>
+<lrml:hasAlternative keyref="#ss1"/>
+<lrml:hasAlternative keyref="#ss2"/>
+</lrml:Alternatives>
+<lrml:Statements key="ss1">
+<lrml:ConstitutiveStatement keyref="#ps1"/>
+<lrml:ConstitutiveStatement keyref="#ps2"/>
+</lrml:Statements>
+<lrml:Statements key="ss2">
+<lrml:ConstitutiveStatement keyref="#ps3"/>
+</lrml:Statements>
+Example 14 (compact form)16:
+<lrml:Associations key="s1">
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule1"/>
+<lrml:toTarget keyref="#rule2"/>
+</lrml:Association>
+</lrml:Associations>
+<lrml:Associations key="s2">
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule2"/>
+<lrml:toTarget keyref="#rule3"/>
+</lrml:Association>
+</lrml:Associations>
+<lrml:Alternatives key="alt4">
+<lrml:hasAlternative keyref="#s1"/>
+<lrml:hasAlternative keyref="#s2"/>
+</lrml:Alternatives>
+15 examples/compactified/ex9-alternatives-compact.lrml
+16 examples/compactified/ex11-maternity_alternatives-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 31 of 92
+
+===== [原文第 32 页] =====
+
+The LegalRuleML mechanism for alternatives can be used to model the (different, disputed)
+interpretations of a piece of legislation by the parties involved in the dispute; a comprehensive illustration
+of this is provided in [5].
+Fig. 4. Partial Metamodel for Alternatives Concepts.
+The partial meta-model for Alternatives Concepts is depicted in Figure 4.
+4.3 Metadata of the LegalRuleML Specifications
+4.3.1 Sources and Isomorphism
+For legal rule modeling, it is important for several reasons to maintain the connection between the formal
+norms and the legally binding textual statements that express the norms. Legal knowledge engineers and
+end users should know and be able to track the textual source of the formal representation. Furthermore,
+because the legal text is the only legally binding element, the connection between text and the rule(s) (or
+fragment of rule) guarantees the provenance, authoritativeness, and authenticity of the rules modelled by
+the legal knowledge engineer. In addition, legal experts (judges, lawyers, legal operators) request a
+mechanism to connect text and rules for legibility and validation of the rules. Finally, because the legal
+sources of rules change over time, the formal rules need to be updated according to the textual changes;
+as there is usually no automatic mechanism to correlate and track modifications to rules, the connection
+between text and rules helps to do so. For these reasons LegalRuleML includes a mechanism for managing
+this connection, which is called "isomorphism" in the AI & Law community.
+The mechanism must support a fine granularity (rules, fragments of rules, atoms, fragments of atoms
+connected with provisions, fragments of provisions, letters, numbers, paragraphs, sentences, and word) as
+well as represent temporal modifications.
+LegalRuleML dedicates two elements (<lrml:References>, <lrml:LegalSources>) to annotate the
+original legal sources and to connect them to rules, so permitting an N:M relationship (e.g. many rules in
+relation to one textual provision; many textual provisions for one rule). There are blocks for sources and
+blocks that associate sources with rules, assuming references to rules such as rule1.
+<lrml:References> is the element dedicated to record non-IRI based identifier sources, and the
+attribute refIDSystemName is able to annotate the naming convention used. In the following example, the
+identifier /au/2012-05/30/C628:2012/eng@/main#sec2.2 represents the section 2.2 of the
+Australian code C628 using the naming convention “AkomaNtoso2.0-2011-10” and an example.
+Example 15 (compact form)17:
+17 examples/compactified/ex2-references-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 32 of 92
+
+===== [原文第 33 页] =====
+
+<lrml:LegalReferences xmlns:appex="http://docs.oasis-
+open.org/legalruleml/examples/compactified/"
+refType="http://example.legalruleml.org/lrml#LegalSource">
+<lrml:LegalReference refersTo="ref1" refID="/au/2012-05-
+30/C628:2012/eng@/main#sec2.2" refIDSystemName="AkomaNtoso3.0-2016-03"/>
+<lrml:LegalReference refersTo="ref6" refID="ECLI:EU:C:2015:650"
+refIDSystemName="European Case Law Identifier"
+refIDSystemSource="OJ:C:2011:127:0001:0007:EN:PDF"/>
+</lrml:LegalReferences>
+<lrml:LegalSources> is the element dedicated to record the IRI-based identifier sources. The following
+example defines the source of the U.S. Code, section 504, paragraph 1, title 17 published in the Cornell
+University portal https://www.law.cornell.edu/
+Example 16 (compact form)18:
+<lrml:LegalSources>
+<lrml:LegalSource key="ref2"
+sameAs="http://www.law.cornell.edu/uscode/text/17/504#psection-1"/>
+</lrml:LegalSources>
+In addition to these two blocks, there is another element <lrml:Sources> that can be used to connect
+a source of legal information to other external, non-legal sources, which are important for modeling laws
+in LegalRuleML. Usually this element is used to document the IRI to the external LegalRuleML rules
+modelled in another knowledge base (e.g., another XML file).
+<lrml:Sources> is the element dedicated to record the IRI based identifier sources that are not legal
+text but that are important for the LegalRuleML modeling. The following example illustrates the definition
+of an external source.
+Example 17 (compact form)19:
+<lrml:Sources>
+<lrml:Source key="ex-rule_1b" sameAs="http://example.com/ex2.1.1-
+references-b#rule_1b"/>
+<lrml:Source key="oasis-rule_1b" sameAs="http://docs.oasis-
+open.org/legalruleml/examples/approved/ex2.1.1-references-b#rule_1b"/>
+</lrml:Sources>
+The list of the resources connected with the legal rules that are modeled in a LegalRuleML document are
+defined once in the first part of the XML file. This minimizes redundant definitions of the resources and
+avoids errors.
+As we see later, using the attribute value specified in @key, rules (or fragments of a rule) can be
+connected to References or Legal Sources.
+The element <lrml:Association> links Legal Sources and References with rules (or a fragment of a
+rule), thus implementing the N:M relationship. For one source (ref1) to many rules (rule1 and
+rule2), we have.
+Example 18 (compact form):
+<lrml:Association>
+18 examples/compactified/ex2-references-compact.lrml
+19 examples/compactified/ex2-references-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 33 of 92
+
+===== [原文第 34 页] =====
+
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:toTarget keyref="#rule1"/>
+<lrml:toTarget keyref="#rule2"/>
+</lrml:Association>
+For one rule with multiple sources, we have the following, where rule1 is connected to ref1 (above)
+and to ref2 (below).
+Example 19 (compact form):
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:appliesSource keyref="#ref2"/>
+<lrml:toTarget keyref="#rule1"/>
+</lrml:Association>
+Combining <lrml:References>/<lrml:LegalSources>/<lrml:Sources> and
+<lrml:Association>, we can implement the principle of isomorphism.
+Fig. 5. Metamodel for LegalSource Concepts.
+The partial meta-model for LegalSource Concepts is depicted in Figure 5.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 34 of 92
+
+===== [原文第 35 页] =====
+
+4.3.2 Agent, Figure, Role
+An Agent is an entity that acts or has the capability to act. An Agent could be a physical person, a
+database, or a bot; for this reason we have the sub-element <lrml:hasType> that expresses the
+category of agent.
+Example 20 (compact form)20:
+<lrml:Agents>
+<lrml:Agent key="mp" sameAs="http:example.org/agents#MonicaPalmirani">
+<lrml:hasType iri="http://example.org/types#Person"/>
+</lrml:Agent>
+<lrml:Agent key="ta" sameAs="http://example.org/agents#TaraAthan"/>
+</lrml:Agents>
+The Agent usually is the author of the rule model and he/she/it can act in a particular function (e.g., as
+senator). A Figure in LegalRuleML is an instantiation of a function by an Actor, where an Actor could be
+an Agent or a Figure.
+Example 21 (compact form)21:
+<lrml:Figures>
+<lrml:hasMemberType iri="http://example.org/figure-
+types#LegislativeFigure"/>
+<lrml:Figure key="fs">
+<lrml:hasFunction iri="http://example.org/functions#Senator"/>
+<lrml:hasActor keyref="#ta"/>
+</lrml:Figure>
+</lrml:Figures>
+In the end we associate the Actor that fills a Role (using <lrml:filledBy>) for a particular rule.
+Example 22 (compact form)22:
+<lrml:Roles>
+<lrml:Role key="role1" iri="http://example.org/roles#author">
+<lrml:filledBy keyref="#mp"/>
+<lrml:filledBy keyref="#ta"/>
+<lrml:forExpression keyref="#rule1a"/>
+</lrml:Role>
+<lrml:Role key="role2" iri="http://example.org/roles#author">
+<lrml:filledBy keyref="#mp"/>
+<lrml:forExpression keyref="#atom2a"/>
+<lrml:forExpression keyref="#atom2b"/>
+</lrml:Role>
+</lrml:Roles>
+Using this mechanism, we can filter all the rules modelled by a particular Actor when he/she/it acts as a
+particular figure; for instance, we can filter for all the rules modelled by President Obama when he is
+acting as chief executive and not as the commander-in-chief of the United States Armed Forces.
+20 examples/compactified/ex4-meta-compact.lrml
+21 examples/compactified/ex4-meta-compact.lrml
+22 examples/compactified/ex4-meta-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 35 of 92
+
+===== [原文第 36 页] =====
+
+Fig. 6. Partial Metamodel for Agent, Figure and Role Metadata Concepts.
+The partial meta-model for Agent, Figure and Role Metadata Concepts is depicted in Figure 6.
+4.3.3 Jurisdiction
+The Jurisdiction element is a geographic area or subject-matter over which an Authority applies its legal
+power. It annotates the legal rules that are applicable to a given area or subject-matter (e.g. the rules
+applicable only in Scotland respect the all UK legal rules).
+Example 23 (compact form)23:
+<lrml:Jurisdictions>
+<lrml:Jurisdiction key="us"
+sameAs="http://example.org/jurisdiction#unitedStatesOfAmerica"/>
+</lrml:Jurisdictions>
+We can use <lrml:Jurisdiction> also to specify a limited subject-matter, for instance, legal rules
+which are applicable only to the executive departments (e.g., an Executive Order in the USA is addressed
+only to the executive departments or agencies).
+Example 24 (compact form):
+<lrml:Jurisdictions>
+<lrml:Jurisdiction key="exd"
+sameAs="http://example.org/jurisdiction#executiveDepartments"/>
+</lrml:Jurisdictions>
+23 examples/compactified/ex4-meta-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 36 of 92
+
+===== [原文第 37 页] =====
+
+4.3.4 Authority
+Similarly to the jurisdiction, authority qualifies the rules with respect to the authenticity of the provenance
+of the formal model. Authority is a person or organization with the power to create, endorse, or enforce
+Legal Norms.
+Example 25 (compact form)24:
+<lrml:Authorities>
+<lrml:Authority key="house"
+sameAs="http://example.org/authority#house-of-representatives"/>
+</lrml:Authorities>
+Fig. 7. Metamodel for Authority and Jurisdiction Metadata Concepts.
+The partial meta-model for Authority and Jurisdiction Metadata Concepts is depicted in Figure 7.
+4.3.5 Time and Events
+Legal texts are often amended as a society or judicial system evolves. Norms and rules are valid in a
+particular interval of time and with respect to three main legal axes: when they come into force (entry),
+when they effect the intended or desired result (efficacy), and when they apply (applicability). In this
+section, we model the external temporal dimensions of the norms (e.g., when the norm is valid) and not
+the temporal dimensions of the complex events that are the content of the textual provision (e.g., when a
+person is to present a tax application). Therefore, we only model the intervals and temporal parameters
+that define the period of validity of the rules. Moreover, in keeping with the sources, it is important to link
+the temporal parameters to any part of a rule (e.g. atom, rel, ind, if, then, etc.) with a very fine
+granularity.
+The following fragment shows the definition of the instant time using the <ruleml:time> element
+wrapped by the <lrml:Time> element:
+Example 26 (compact form)25:
+<lrml:Times>
+<ruleml:Time key=":t1">
+24 examples/compactified/ex4-meta-compact.lrml
+25 examples/compactified/ex6-temporal-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 37 of 92
+
+===== [原文第 38 页] =====
+
+<ruleml:Data xsi:type="xs:dateTime">1978-01-01T00:00:00</ruleml:Data>
+</ruleml:Time>
+</lrml:Times>
+Legally-relevant times delimit intervals according to the legal temporal situation that is modelled, e.g.
+enforceability, efficacy, applicability (see Temporal Characteristic in vocabulary).
+Example 27 (compact form)26:
+<lrml:TemporalCharacteristics key="tblock1">
+<lrml:TemporalCharacteristic key="nev1">
+<lrml:forStatus iri="http://docs.oasis-
+open.org/legalruleml/ns/v1.0/vocab#Efficacious"/>
+<lrml:hasStatusDevelopment iri="http://docs.oasis-
+open.org/legalruleml/ns/v1.0/vocab#Starts"/>
+<lrml:atTime keyref="#t1"/>
+</lrml:TemporalCharacteristic>
+<lrml:TemporalCharacteristic key="nev2">
+<lrml:forStatus iri="http://docs.oasis-
+open.org/legalruleml/ns/v1.0/vocab#InForce"/>
+<lrml:hasStatusDevelopment iri="http://docs.oasis-
+open.org/legalruleml/ns/v1.0/vocab#Starts"/>
+<lrml:atTime keyref="#t2"/>
+</lrml:TemporalCharacteristic>
+</lrml:TemporalCharacteristics>
+In the following fragment, we associate ref1, which is a legal source, with the appropriate temporal
+parameters defined using the TemporalCharacteristic nev1 and nev2.
+Example 28 (compact form)27:
+<lrml:Associations>
+<lrml:Association>
+<lrml:appliesSource keyref="#ref1"/>
+<lrml:toTarget keyref="#nev1"/>
+<lrml:toTarget keyref="#nev2"/>
+</lrml:Association>
+</lrml:Associations>
+In the <lrml:Context> block (see the next section), the block tblock1 uses the
+<lrml:Associations> mechanism to associate Temporal Characteristics with any part of the rule
+formalization, avoiding redundancy in the definition of a legal situation.
+Example 29 (compact form)28:
+<lrml:Associations key="ascs1">
+<lrml:Association>
+<lrml:appliesTemporalCharacteristics keyref="#tblock1"/>
+<lrml:toTarget keyref="#rule1"/>
+<lrml:toTarget keyref="#atom1"/>
+<lrml:toTarget keyref="#body1"/>
+</lrml:Association>
+26 examples/compactified/ex6-temporal-compact.lrml
+27 examples/compactified/ex6-temporal-compact.lrml
+28 examples/compactified/ex7-temporal-data-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 38 of 92
+
+===== [原文第 39 页] =====
+
+</lrml:Associations>
+<lrml:Context key="ruleContext1">
+<lrml:appliesAssociations keyref="#ascs1"/>
+<lrml:inScope keyref="#stmt1"/>
+</lrml:Context>
+The (partial) meta-model of the Temporal Metadata Concepts presented in this section is depicted in
+Figure 8.
+Fig. 8. Partial Metamodel for Temporal Metadata Concepts.
+4.4 Associations and Context
+4.4.1 Associations
+To avoid redundancy, we have the element <lrml:Association>, which can be used to group meta
+information referred to several rules or portions of them. In the following example, we have two associations
+inside of the element <lrml:Associations>. The first <lrml:Association> applies the temporal
+parameters of tblock1 to the prescriptive statements ps1 and ps2. In the second one authority and
+jurisdiction properties are applied to prescriptive statements ps1 and ps3:
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 39 of 92
+
+===== [原文第 40 页] =====
+
+Example 30 (compact form)29:
+<lrml:Associations key="sourceBlock1">
+<lrml:Association>
+<lrml:appliesTemporalCharacteristics keyref="#tblock1"/>
+<lrml:toTarget keyref="#ps1"/>
+<lrml:toTarget keyref="#ps2"/>
+</lrml:Association>
+<lrml:Association>
+<lrml:appliesAuthority keyref="#congress"/>
+<lrml:appliesJurisdiction keyref="#us"/>
+<lrml:toTarget keyref="#ps1"/>
+<lrml:toTarget keyref="#ps3"/>
+</lrml:Association>
+</lrml:Associations>
+This LegalRuleML language construct introduces information flexibly and without redundancy,
+maintaining an XML representation that is neat, clean, compact, and with fewer opportunities for errors.
+The parameters that we can associate are.
+Example 31 (compact form)30:
+<lrml:appliesModality iri="/ontology/deontic/"/>
+For expressing modality.
+Example 32 (compact form)31:
+<lrml:appliesSource keyref="#sec504-clsc-pnt1"/>
+For connecting LegalSources or References.
+Example 33 (compact form)32:
+<lrml:appliesTemporalCharacteristics keyref="#tblock1"/>
+For connecting temporal parameters.
+Example 34 (compact form)33:
+<lrml:appliesStrength iri="/ontology/defeasible"/>
+For qualifying the strength of a rule according to the defeasibility categorization.
+Example 35 (compact form)34:
+29 examples/compactified/ex12-USC_17_504_context-compact.lrml
+30 examples/compactified/ex12-USC_17_504_context-compact.lrml
+31 examples/compactified/ex12-USC_17_504_context-compact.lrml
+32 examples/compactified/ex12-USC_17_504_context-compact.lrml
+33 examples/compactified/ex12-USC_17_504_context-compact.lrml
+34 examples/compactified/ex12-USC_17_504_context-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 40 of 92
+
+===== [原文第 41 页] =====
+
+<lrml:appliesAuthority keyref="#congress"/>
+For assigning the authority of the editor of the rule.
+Example 36 (compact form)35:
+<lrml:appliesJurisdiction keyref="#us"/>
+For assigning the jurisdiction to a rule.
+4.4.2 Context
+A rule may be differently interpreted according to a variety of parameters associated with a particular
+situation. For instance, sometimes an alternative interpretation of a textual source of a rule (and its
+associated formalisation) is associated with a jurisdiction, e.g., regional, national, or international levels,
+meaning that in one jurisdiction, the rule is interpreted one way, while in another jurisdiction, it is
+interpreted in another way. Similarly, temporal parameters (e.g., efficacy, enforceability) can change over
+time due to the normative modifications, and these changes can also affect the strength of the norms.
+To represent such parameters, we introduce the <lrml:Context> element, which permits the
+description of all the characteristics that are linked to a particular rule (e.g., rule1) using the operator
+<lrml:applies*>, substituting the * with different relationships. In addition to the previous relationships,
+we also have the following.
+Example 37 (compact form)36:
+<lrml:Context key="Context1">
+…
+<lrml:appliesAssociations keyref="#assoc1"/>
+<lrml:appliesAlternatives keyref="#alt2"/>
+<lrml:inScope keyref="#ps1"/>
+</lrml:Context>
+The mechanism combines the relationships and the target rules, and it acts as a bridge between
+metadata and rules or fragments of them. The following example shows rules rule1 and rule3
+connected with a LegalSource section 504, point 2, under the authority of Congress, valid in the
+jurisdiction of the USA, associated with the block #assoc1 and connected to the alternatives represented
+in #alt2.
+Example 38 (compact form)37:
+<lrml:Context key="ruleInfo4" hasCreationDate="#t1">
+<lrml:appliesSource keyref="#sec504-clsc-pnt2"/>
+<lrml:appliesTemporalCharacteristics keyref="#tblock1"/>
+<lrml:appliesStrength iri="/ontology/defeater"/>
+<lrml:appliesAuthority keyref="#congress"/>
+<lrml:appliesJurisdiction keyref="#us"/>
+<lrml:appliesAssociations keyref="#assoc1"/>
+<lrml:appliesAlternatives keyref="#alt2"/>
+<lrml:inScope keyref="#rule1"/>
+35 examples/compactified/ex12-USC_17_504_context-compact.lrml
+36 examples/compactified/ex12-USC_17_504_context-compact.lrml
+37 examples/compactified/ex12-USC_17_504_context-compact.lrml
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 41 of 92
+
+===== [原文第 42 页] =====
+
+<lrml:inScope keyref="#rule4"/>
+</lrml:Context>
+Fig. 9. Partial Metamodel for Context Concepts.
+The partial meta-model for Metamodel for Context Concepts is depicted in Figure 9.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 42 of 92
+
+===== [原文第 43 页] =====
+
+5 LegalRuleML XML Design Principles (non-
+normative)
+5.1 Design Principles
+The concrete XML-based syntax for LegalRuleML was designed based on the principles in Section 2.3, as
+well as certain design principles that are specific to XML-based syntaxes (see Section 5.2) and additional
+design principles (see Sections 5.3-5.9) that are domain-specific. In particular, many of the XML
+conventions developed in RuleML are adopted in LegalRuleML, providing common principles for the
+merged language hierarchy. All statements herein about the RuleML syntax are in reference to the elements
+in the RuleML namespace that are allowed to be embedded within LegalRuleML documents; as such, these
+are restrictions from the more general RuleML syntax as well as extensions of the content models of RuleML
+element in that certain child elements in the LegalRuleML namespace may be allowed within some RuleML
+elements.
+5.2 XML Elements vs. Attributes
+A common design decision for XML-based languages is whether to use an XML element or an attribute to
+represent a particular abstract syntactic feature. General guidelines are:
+– If the information in question could be itself marked up with elements, put it in an element,
+because attributes cannot contain such complex content;
+– If the information is suitable for attribute form (i.e., not complex), but could end up as multiple
+attributes of the same name on the same element, use child elements instead, avoiding list
+datatypes for attributes;
+– If the information is required to be in a standard XML schema attribute type such as xsd:ID,
+xsd:IDREF, xsd:ENTITY, xsd:KEYREF, use an attribute;
+– If the information should not be normalized for white space, use elements (XML processors
+normalize attributes in ways that can change the raw text of the attribute
+value).
+5.3 LegalRuleML Syntactic Requirements
+The following syntactic characteristics were deemed mandatory for the LegalRuleML syntax:
+1. An abstract syntax for LegalRuleML must be described by an RDFS metamodel.
+2. Two equivalent XML-based concrete serializations of the abstract syntax must be specified: the
+normalized serialization and the compact serialization. Each constraint of the specification must
+be in one of the following formats: Relax NG grammar, XSD 1.0 schema, or natural language
+statement.
+3. Parsing from either LegalRuleML concrete serialization to the LegalRuleML abstract syntax in
+RDF/XML format must be specified by a composition of XSLT transformations.
+4. A pair of abstract-syntax preserving XSLT transformations, called the compactifier and the
+normalizer, must convert LegalRuleML documents between compact and normalized
+serializations.
+5. The conformance level of a document must be preserved by the compactification and
+normalization transformations. I.e., an XSD-conformant document must still be XSD-conformant
+after transformation, and similarly for Relax NG-conformance.
+5.4 Syntactic Objectives
+The following syntactic characteristics were deemed desirable for the LegalRuleML syntax, though they
+could not all be simultaneously satisfied. The LegalRuleML syntax was designed to optimize over these
+characteristics to the extent possible:
+1. maximize correspondence to the RDF-based abstract syntax representation in the normalized
+serialization.
+2. minimize verbosity, especially in the compact serialization.
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 43 of 92
+
+===== [原文第 44 页] =====
+
+3. minimize redundancy of expression, avoiding multiple ways to express the same thing.
+4. minimize the difference between the syntax defined by the Relax NG and XSD schemas.
+5. minimize the additional constraints not expressible in either Relax NG or XSD schemas.
+6. minimize the additional constraints (from #5) not expressible through abstract-syntax preserving
+validating XSLT transformation.
+7. (related to 5 and 6) minimize discrepancies after round-trip transformation between the compact
+and normalized serializations of instances that validate against Relax NG and XSD schemas.
+8. minimize the modifications to imported RuleML schemas.
+9. minimize the set of schema-conformant instances that do not satisfy a round trip law between
+serializations after projection by the abstract-syntax preserving validating transformations.
+10. minimize the modifications that are necessary in the projections (as described in #9) to instances
+that satisfy the round-trip laws.
+5.5 Node and Edge Element Dichotomy
+In order to satisfy objective 5.3.1, LegalRuleML adopted, for its normalized serialization (see Section
+5.7.1 Normalized Serialization), where Node elements alternate with edge elements, a form of striped
+syntax, where Node elements alternate with edge elements, forming a bipartite pattern, similar to the
+striped syntax of RDF/XML. The striped syntax of normalized LegalRuleML is also compatible with the
+normalized striped syntax of RuleML, although it differs in a few particulars.
+The LegalRuleML schemas specify two groups of elements: Node (also called type in RuleML) elements
+and edge (also called role in RuleML) elements, the element name of the former starting with an upper
+case letter, and the latter with a lower case letter. The one exception to this pattern in RuleML is the
+<ruleml:slot> element, which is neither a Node or edge element.
+Node elements correspond to classes of the metamodel while edge elements represent relationships
+between members of these classes. Edge elements correspond, in most cases, to properties in the
+metamodel. In a few cases, edge elements correspond to compositions of such properties.
+In some cases, the metamodel is sufficiently restrictive so that the edge element provides no additional
+information, allowing for a lossless conversion from the normalized serialization to an XML representation
+that is less verbose by simply deleting the start and end edge tags. The LegalRuleML compact
+serialization is defined in this way (see Section 5.7.2 Compact Serialization).
+In the XML document tree of a LegalRuleML document, elements that have no children are called branch
+elements, otherwise they are called leaf elements. Element types may be classified according to whether
+their instances are all leaf elements (Leaf type), all branch elements (Branch type) or either (Leaf/Branch
+type).
+5.5.1 Node Elements
+The naming convention for Node elements is UpperCamelCase local names.
+The qualified name of a Node element corresponds to the type of the syntactic construct defined by the
+Node element, i.e., an rdf:type relationship in the RDF-based abstract-syntax representation
+(http://wiki.ruleml.org/index.php/Metamodel). The IRI of the metamodel class is constructed by
+concatenating the local name of the Node element with the appropriate IRI prefix:
+* http://docs.oasis-open.org/legalruleml/ns/v1.0/metamodel# for Node elements in the
+LegalRuleML namespace
+* http://docs.oasis-open.org/legalruleml/ns/v1.0/rule-metamodel# for Node elements
+in the RuleML namespace
+We use the prefixes lrmlmm and rulemm, resp., to abbreviate the metamodel IRIs. At the time this
+document was published, the RuleML specification did not provide a metamodel, but a RuleML
+metamodel is under development [http://wiki.ruleml.org/index.php/Metamodel].
+legalruleml-core-spec-v1.0-os 30 August 2021
+Standards Track Work Product Copyright © OASIS Open 2021. All Rights Reserved. Page 44 of 92

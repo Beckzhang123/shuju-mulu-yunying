@@ -1,0 +1,45 @@
+{
+ "skill": "triz-software",
+ "version": "1.0.0",
+ "test_cases": [
+  {
+   "id": "st1",
+   "type": "should_trigger",
+   "prompt": "软件接口响应慢是因为安全检查太多，又要快又要安全怎么办？",
+   "expected_behavior": "调用软件TRIZ：24软件参数翻译（21处理速度vs20安全性）→三层降级查表"
+  },
+  {
+   "id": "st2",
+   "type": "should_trigger",
+   "prompt": "用便宜的Nand Flash替代Nor Flash但可靠性下降，这种软件硬件结合的权衡怎么破？",
+   "expected_behavior": "调用软件TRIZ（Nand场景）"
+  },
+  {
+   "id": "st3",
+   "type": "should_trigger",
+   "prompt": "微服务架构里服务粒度要细（灵活性）又要粗（运维简单），软件矛盾怎么解？",
+   "expected_behavior": "调用软件TRIZ（架构权衡）"
+  },
+  {
+   "id": "nt1",
+   "type": "should_not_trigger",
+   "prompt": "机箱体积和散热的硬件权衡",
+   "expected_behavior": "应调用 triz-technical-contradiction（纯硬件）",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "nt2",
+   "type": "should_not_trigger",
+   "prompt": "软件项目的需求怎么收集和优先级排序？",
+   "expected_behavior": "应经路由入口到 ARIZ（VOC/卡诺），不是软件TRIZ解题",
+   "notes": "跨skill诱饵"
+  },
+  {
+   "id": "e1",
+   "type": "edge_case",
+   "prompt": "数据库表设计要冗余（查询快）又要规范（好维护），算软件矛盾吗？",
+   "expected_behavior": "边界：是软件权衡，可调用但应走参数翻译（22吞吐量vs13可维护性）",
+   "notes": "边界：可翻译的软件权衡"
+  }
+ ]
+}

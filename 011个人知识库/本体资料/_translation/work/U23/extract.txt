@@ -1,0 +1,3337 @@
+
+===== [原文第 1 页] =====
+
+ACTUS: The algorithmic representation of financial contracts
+VERSION v1.1-843f7a3-2020-06-08
+NILSBUNDI
+ACTUSFINANCIALRESEARCHFOUNDATION
+INFO@ACTUSFRF.ORG
+About this document
+This document provides the technical specifications of the Algorithmic Contract Types Unified Standards (ACTUS). It
+is developed, maintained, and released by the ACTUS Financial Research Foundation and provided by the same to the
+ACTUS Users Association under the terms of the open source license with which the document is published from time
+to time.
+Versions
+Thisdocumentisversionedaccordingtothefollowingpattern: [major].[minor]-[revision]-[date]where[major]and[minor]
+areintegersmarkingmajorandminorrelease,[revision]indicatesthecurrentrevisioninformoftherespectivegitcommit
+hash (short form), and [date] gives the respective date of the revision. Releases are recorded in the following table.
+Date Version Description
+2018-11-01 1.0-RC First draft version of the technical specifications covering the ”initial” 18 contracts.
+2019-10-23 1.0 Stable release streamlined with dictionary. Specifically, this release includes following
+improvements to the draft version:
+• Fixed various naming conventions
+• Aligned state variable names with dictionary
+• Added ContractStructure and ”Composition”-section
+• Added settlementCurrency attribute and updated POF accordingly
+• Added exerciseDate and exerciseAmount terms and states for contracts with
+contingent payments
+• Removed default convention and updated POF accordingly
+• Moved Taxonomy, Event, State, Contract Role definitions to dictionary
+• Fixed various bugs and inconsistencies
+2020-06-08 1.1 Minor udpates and fixes for alignment with dictionary-v1.2
+Acknowledgements
+We would like to acknowledge all members of the ACTUS Users Association who contribute a lot of their time and
+expertisetothedevelopment,review,andtestingoftheACTUSstandards,ingeneral,andthisdocument,inparticular.
+Without their valuable contributions the ACTUS standards would not exist in the form as they currently do.
+1
+
+===== [原文第 2 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 2
+Contents
+About this document 1
+Versions 1
+Acknowledgements 1
+1. Introduction 3
+2. Notations 3
+2.1. Contract Attributes 3
+2.2. ∅-Operator 3
+2.3. t -Time 4
+0
+2.4. State Variables 4
+2.5. Contract Events 4
+2.6. State Transition Functions 4
+2.7. Payoff Functions 4
+2.8. Date/Time 4
+2.9. Event Sequence 4
+2.10. Contract Lifetime 4
+3. Utility Functions 5
+3.1. Schedule 5
+3.2. Array Schedule 5
+3.3. End Of Month Shift Convention 5
+3.4. Business Day Shift Convention 5
+3.5. Business Day Calendar 5
+3.6. Year Fraction Convention 6
+3.7. Contract Role Sign Convention 6
+3.8. Annuity Amount Function 6
+3.9. Canonical Contract Payoff Function 6
+3.10. Settlement Currency FX Rate 6
+4. Contract Composition 7
+5. Risk Factor Observer 7
+6. Child Contract Observer 7
+7. Contract Types 9
+7.1. PAM: Principal At Maturity 9
+7.2. LAM: Linear Amortizer 12
+7.3. LAX: Exotic Linear Amortizer 15
+7.4. NAM: Negative Amortizer 18
+7.5. ANN: Annuity 19
+7.6. CLM: Call Money 20
+7.7. UMP: Undefined Maturity Profile 21
+7.8. CSH: Cash 22
+7.9. STK: Stock 22
+7.10. COM: Commodity 23
+7.11. FXOUT: Foreign Exchange Outright 23
+7.12. SWPPV: Plain Vanilla Interest Rate Swap 24
+7.13. SWAPS: Swap 25
+7.14. CAPFL: Cap-Floor 26
+7.15. OPTNS: Option 27
+7.16. FUTUR: Future 28
+7.17. CEG: Credit Enhancement Guarantee 29
+7.18. CEC: Credit Enhancement Collateral 31
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 3 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 3
+1. Introduction underlying reference instrument. Similarly, for analytical
+purposes, given some assumption of the evolution of this
+Financial contracts are legal agreements between two
+referenceinstrumentthecashflowobligationsconditioned
+(or more) counterparties on the exchange of future cash
+on this assumption can be derived unabiguously.
+flows. Such legal agreements are defined unambiguously
+Thepropertiesoffinancialcontractsdescribedabovebuild
+bymeansofasetofcontractualtermsandlogic. Asare-
+the foundation for a standardized, deterministic algorith-
+sult, financial contracts can be described mathematically
+mic description of the cash flow obligations arising from
+andrepresenteddigitallyasmachinereadablealgorithms.
+such agreements. Thereby, this description is technology
+The benefits of representing financial contracts digitally
+agnosticandsupportsallusecasesnecessaryforthisvery
+are manifold; Traditionally, transaction processing has
+standardtobeusedthroughoutallfinancefunctionsfrom
+been a field in which tremendous efficiency gains could
+front office to back office and covering pricing, deal orig-
+be realized by the introduction of machines and machine
+ination, transaction processing, as well as analytics, in
+readablecontracts. Or,financialanalyticsbynatureofthe
+general, and liquidity projections, valuation, P&L calcu-
+domainbuildsontheavailabilityofcomputablerepresen-
+lationsandprojections,andriskmeasurementandaggre-
+tationsoftheseagreementswhereforreasonsoftractabil-
+gation,inparticular. Furthermore,thisstandardbuildsa
+ity often times analytical approximations are used. Re-
+formidable basis for distributed ledger-powered, natively
+cently, the rise of distributed ledger and blockchain tech-
+digital financial state machines or smart contracts, in
+nologiesandthevarioususecasesforsmart contracts has
+other words.
+opened up new possibilities for natively digital financial
+In this document, we provide the technical specification
+contracts.
+oftheACTUSstandardsorthemathematicaldescription
+In general, the exchange of cash flows between coun-
+offinancialcontracts,inotherwords. Westartbyprovid-
+terparties follows certain patterns. A typical cash flow
+ing some basic notations used throughout the document
+exchangepatternisabullet loan contractwhereprincipal
+followed by an introduction of the generic functions upon
+is exchanged initially followed by cyclical interest pay-
+which financial contracts build. We continue in the fol-
+ments and the principal is paid back (in a lump sum)
+lowing sections with an introduction of some additional
+at maturity of the contract. While the principal pay-
+foundational concepts Composition, and Risk Factor Ob-
+ments are fixed a variety of flavours exist for how the
+server and Child Contract Observer. Finally, we define
+cyclical interest payments are determined and/or paid.
+the various ACTUS contracts in the last section.
+As an example, interest payments may be due monthly,
+annually or according to arbitrary periods, they may
+2. Notations
+be determined based on fixed or variable rates, differ-
+ent year fraction calculation methods may be used or 2.1. Contract Attributes. Contract Attributes (at-
+there might be no interest due at all. Another pop- tributes) represent the legal contractual terms
+ular pattern is that of amortizing loans for which, as that define the exchange of cash-flows of a fi-
+opposed to bullet loans, principal may be paid out and nancial contract. These attributes are defined
+paidbackinportionsoffixedorvariableamountsandac- and described in the ACTUS dictionary (https:
+cording to cyclical or custom schedules. Other types //github.com/actusfrf/actus-dictionary/blob/
+of financial contracts include but are not limited to master/actus-dictionary-terms.json). Throughout
+shares, forwards, options, swaps, credit enhancements, this document attributes are referenced by their short
+repurchase agreements, securitization, etc. By focusing name according to the dictionary. Further, vector-type
+on the main distinguishing features, ACTUS describes attributes may be indexed with a subscript indicating
+the vast majority of all financial contracts with a set of that a specific vector-element is referenced.
+about32generalizedcashflowexchangepatternsorCon-
+Example 1 (ContractAttribute). The ACTUS attribute
+tract Types (CTs), respectively. The ACTUS taxonomy
+Initial Exchange Date is referenced in short form IED.
+(https://github.com/actusfrf/actus-dictionary/
+blob/master/actus-dictionary-taxonomy.json) pro- Example 2 (Element of Vector-Type Attribute). The
+videsaclassificationsystemorganizingfinancialcontracts ACTUS attribute Array Cycle Anchor Date of Principal
+accordingtotheirdistinguishingcashflowpatterns. Apart Redemption is a vector-type attribute and referenced as
+fromthisclassificationsystemthetaxonomyalsoincludes ARPRANX. The i-th element of the vector is represented by
+a description of and real-world instruments covered for ARPRANX .
+i
+each contract.
+On the other hand, the legal agreements in financial con- 2.2. ∅-Operator. The ∅-operator is used to indicate
+tractsrepresentpurelydeterministiclogicorthemechan- that a certain property is undefined or, in other words,
+icsoffinance,inotherwords. Thatis,afinancialcontract thatnovaluehasbeenassignedtotherespectiveproperty.
+defines a fixed set of rules and conditions under which, In particular, for optional contract attributes it means
+givenanyexternalvariables,thecashflowobligationscan that the attribute is not defined and for schedule times
+bedeterminedunambiguously. Forinstance,inafixedrate (see section 3.1) it means that the respective schedule is
+loanthecashflowobligationsaredefinedexplicitly. Atthe empty, i.e. no schedule time defined.
+sametime,avariable rate loan definesexplicitlytherules Example 3 (Undefined Attribute). IPANX=∅ indicates
+under which the variable rate is fixed going forward such
+that attribute IPANX is undefined.
+that the cash flow obligations can be derived unambigu-
+ously going forward. The same holds true for derivative Example 4 (EmptySchedule). (cid:126)tIP =∅ means the same
+contracts wherethecashflowobligationsarisegivensome as(cid:126)tIP ={}, with {} the empty set, and states that the IP
+schedule(cid:126)tIP does not contain a schedule time.
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 4 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 4
+2.3. t -Time. t represents SD of a contract and marks Example 7 (State Transition Functions). The STF
+0 0
+the time as per which the terms and implied state of a for an IP event and PAM contract is written as
+contract is represented. In general, from the contractual STF IP PAM()andmapse.g. stateAccruedInterestfrom
+logic we are able to derive any contractual events and re- a pre-event state Ipac to post-event state Ipac .
+t− t+
+sultingstatesforanytimet>t butnotfortimess<t .
+0 0
+2.7. Payoff Functions. Payoff Functions (POF) define
+2.4. State Variables. State Variables (states) de- how the cash flow c ∈ R for a certain event ek is being
+t
+scribe the state of a contract at a certain point derived from current states and from the contract terms.
+in time t during its lifetime. Examples of such If necessary, the resulting cash flow can be indexed with
+states are the (outstanding) Notional Principal, the the event time c . These functions are specific to a cer-
+t
+applicable Nominal Interest Rate, or the current tain event and contract. POFs are written according to
+Contract Performance. The ACTUS dictionary the following pattern POF [event type] [contract type]()
+(https://github.com/actusfrf/actus-dictionary/ where[eventtype]and[contracttype]refertotherespec-
+blob/master/actus-dictionary-states.json) defines tive event and contract to which the STF belongs.
+all states and provides further information on their data
+Example8(PayoffFunctions). ThePOFforanIPevent
+type, format, etc.
+eIP and PAM contract is written as POF IP PAM() with
+In general, states represent certain terms of a contract t
+that change along the contract lifetime according to ei- f(eI t P)=POF IP PAM().
+ther scheduled events or unscheduled events. Therefore,
+2.8. Date/Time. ACTUS builds on the ISO 8601
+states representing a contractual term carry the exact
+date/timeformat. Hence,datesaregenerallyexpressedin
+same names as their term-counterpart.
+the following format: [YYYY]-[MM]-[DD]T[hh]:[mm]:[ss].
+Statesarewrittenintheirshortformrepresentationwith
+Time zone information is currently not supported.
+first letter capitalized, printed in bold, and indexed with
+Aspecialcaseismidnight. ISO8601recognizesbothtimes
+time.
+00:00:00 and 24:00:00 each referring to midnight. Yet,
+Example5(StateVariables). Nt referstothestateNo- while24:00:00referstotheendofoneday,00:00:00refers
+t
+tional Principal observed at time t. to the beginning of the following day. In ACTUS the in-
+terpretationisthesamewhythetimeperiod(measuredin
+2.5. Contract Events. A Contract Event (event) ek
+t anytimeunit)betweenthetwopointsintimewillalways
+referstoanycontractuallyscheduledorunscheduledevent
+be zero.
+at a certain time t and of a certain type k. Contract
+For brevity, we use the term time for a specific date-time
+events mark specific points in time during the lifetime of
+variable.
+a contract at which a cash flow is being exchanged (see
+Anoteonimplementation: Asmanyimplementations
+section 2.7) or the states of the contract are being up-
+oftheISO8601formatdonotsupportthe24:00:00format
+dated(seesection2.6). Thedictionarylistsanddescribes
+we interpret the timestamp 23:59:59 as midnight.
+all the event types k defined by the ACTUS standards
+(https://github.com/actusfrf/actus-dictionary/
+2.9. Event Sequence. Contract Events of different
+blob/master/actus-dictionary-event-types.json).
+types may occur at the same time, i.e. exactly the same
+Throughout this document event types k are written
+pointintime. Inthiscase,thesequenceofevaluatingtheir
+in the short form as defined in the dictionary.
+STF and POF is decisive for the resulting cash flows and
+As an event always has an associated event time t and
+statetransitions. Hence,weuseaneventsequenceindica-
+payoff c ∈ R we define two operators allowing to retrieve
+torthatcanbefoundforeacheventintheevent-dictionary
+these quantities for any single event ek or set of events
+t and implies the order of executing different events at the
+{ek,ej,...} as follows;
+t s exact same time.
+(cid:40)
+t if x=ek
+τ(x)= t
+{t,s,...} else if x={ek,ej,...} 2.10. Contract Lifetime. The lifetime of an ACTUS
+t s
+(cid:40) contract is the time period of its existence from the per-
+f(x)= c if x=ek t spective of the analyzing user. For every point in time
+{c ,c ,...} else if x={ek,ej,...} during its lifetime, an ACTUS contract can be analyzed
+1 2 t s
+with c =f(ek),c =f(ej),.... in terms of current state and future cash flows.
+1 t 2 s
+Example 6 (Contract Events). The Initial Exchange
+ThelifetimeofacontractstartswithitsSDandendswith
+Date event with event time s is written as eIED with
+s min(MD,AMD,PR∗,STD,TD,tmax).
+τ(eIED) = s and f(eIED) = c where for any contract
+s s
+CT c=POF IED CT(). Note that PR∗ refers to the PR event of a maturity con-
+2.6. State Transition Functions. State Transition tract after which Nt=0.0 (i.e. at which the remaining
+Functions(STF)definethetransitionofstatesfromapre- outstandingprincipalisredeemed). Further,MD,AMD,and
+eventtoapost-eventstatewhenacertaineventekapplies. PR(Nt=0.0)inthedefinitionabovedoonlyapplyforma-
+t
+Thereby, the pre-event and post-event times are indexed turity contracts but have to be considered infinity in all
+with t− and t+, respectively. other cases. Similarly, STD only applies for certain con-
+These functions are specific to a certain event and con- tracts and is considered infinity for all others. Finally,
+tract. STFs are written according to the following pat- tmax isaparameterthatmaybeusedtorestrictthecon-
+ternSTF [eventtype] [contracttype]()where[eventtype] sidered lifetime in an analysis. In particular, this param-
+and [contract type] refer to the respective event type and eter is used for contracts that do not have a natural end
+contract to which the STF belongs. to their lifetime such as STK.
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 5 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 5
+3. Utility Functions 3.3. End Of Month Shift Convention. For schedules
+(cid:126)tk starting at time s which marks the end of a month
+3.1. Schedule. AscheduleisafunctionSmappingtimes
+with 30 or less days, e.g. April 30, and with a cycle c
+s,T with s < T and cycle c onto a sequence (cid:126)t of cyclic
+beingamultipleof1M-attributeEOMdefineswhetherthe
+times
+scheduletimesaretofallonthe30thofallmonths(same
+day) or the 31st (end of month).
+ {} if s=∅∧T =∅
+s
+else if T =∅ More specifically, EOM has an effect on a schedule(cid:126)tk only
+S(s,c,T)=(cid:126)t=
+if:
+ (
+(
+s
+s
+,
+=
+T)
+t ,...,t =T) e
+e
+l
+l
+s
+s
+e
+e if c=∅
+s is the last day of a month with less than 31 days
+1 n
+(Feb, April etc.)
+with t i < t i+1 ,i = 1,2,.... While the schedule c =NPS with P ∈(M,Q,HorY)
+function can be used to create arbitrary sequences
+As per the DD EOM can take one of the following values:
+of times, it is usually used to generate sequences of
+cyclic events (cid:126)tk of a certain type k, e.g. k = EOM (EndOfMonth): times t i ,i = 1,2,...,n − 1 are
+moved to the end of the respective months
+IP for interest payment events (see dictionary for
+SD (SameDay): timest ,i=1,2,...,n−1remainun-
+a list of all events https://github.com/actusfrf/actus- i
+changedexceptinFebruary,whereitwillgotothe
+dictionary/blob/master/actus-dictionary-event.json) and
+last day if the day of month of time s is higher
+the following build inputs to the function
+than the number of days of February
+s = kANX with kANX attribute cycle anchor date of
+event type k
+3.4. Business Day Shift Convention. Ingeneral,con-
+c =kCL with kCL event type k’s schedule cycle
+tract events are scheduled for business days only. There-
+T is the schedule end date (in many cases the con-
+fore, the BDC convention defines how scheduled times
+tract’s maturity date)
+t ,i=1,2,...,n−1 are shifted in case they fall on a non-
+i
+Thereby, cycles kCL have format NPS where business day:
+N is an integer NULL: No shift
+P is a time period unit (D=Day, W=Week, SCF: Shift/Calculate following: The event is shifted to
+M=Month, Q=Quarter, H=Half Year, Y=Year) thefollowingnonworkingday. Calculationofthe
+S isastub information(+=longlaststub,−=short event happens after the shift
+last stub) SCMF: Shift/Calculate modified following: The event is
+and with the stub defined as follows shifted to the following non working day. How-
+ever, if the following day happens to fall into the
+if t +c = T ∨S =’-’ then no stub correction
+n−1
+next month, then take preceeding non-working
+applies
+day. Calculation of the event happens after the
+else t is removed from the schedule
+n
+shift
+Further, the schedule function takes a fourth, optional
+CSF: Calculate/Shiftfollowing: SamelikeSCFhowever
+boolean argument B, i.e. S(s,c,T,B) indicating whether
+calculation of the event happens before the shift
+the schedule end date T belongs to the schedule or not.
+CSMF: Calculate/Shift modified following: Same like
+More specifically:
+SCMF however calculation of the event happens
+B =T indicates that T is part of the schedule before the shift
+B =F means that T is not part of the schedule SCP: Shift/Calculatepreceding: Theeventisshiftedto
+The sequence of schedule times(cid:126)tk may also be influenced the last preceding non working day. Calculation
+of the event happens after the shift
+bytheEOFandBDCconventionsandthefullfunctionsyn-
+SCMP: Shift/Calculate modified preceding: The event is
+tax becomes S(s,c,T,EOMC,BDC). Due to such effects the
+shifted to the last preceding non working day.
+sequence of schedule times can be non-equidistant or, in
+other words, tk−tk (cid:54)=tk−tk ,i(cid:54)=j. However,iftheprecedingdayhappenstofallinto
+i i−1 j j−1
+the previous month, then take next non-working
+day. Calculation of the event happens after the
+NotethatforbrevitywewillomittheEOMCandBDCfunc-
+shift
+tion arguments throughout this document.
+CSP: Calculate/Shift preceding: Same like SCP how-
+ever calculation of the event happens before the
+3.2. Array Schedule. Array Schedules are defined by
+shift
+vector-valued inputs (cid:126)s = (s ,s ,...,s ) and (cid:126)c =
+0 1 m
+CSMP: Calculate/Shift modified preceding: Same like
+(c ,c ,...,c ) to the array schedule function
+0 1 m
+SCMP however calculation of the event happens
+before the shift
+S(cid:126)((cid:126)s,(cid:126)c,T)=(S(s ,c ,s −c ),
+0 0 1 0
+3.5. BusinessDayCalendar. Whetheraspecificdayis
+S(s ,c ,s −c ),...,S(s ,c ,T))
+1 1 2 1 m m
+abusinessday(cf. previoussection)isdefinedbyattribute
+Hence, array schedules are a generalization for regular CLDR. Such conventions generally depend on regional offi-
+schedules which coincide for m = 1. In accordance with cial holiday calendars. The Business Day Function inter-
+regular schedules EOMC and BDC conventions also apply faceallowsdeterminingforsomeCLDRwhetheranytimet
+here. is a business day or not
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 6 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 6
+Value Meaning R
+RPA Real position asset +1
+B :t(cid:55)→{true,false}
+RPL Real position liability -1
+where true indicates that t is a business day and false LG Long position +1
+that it is a holiday. ST Short position -1
+BUY Protection buyer +1
+Example9. TwostandardCLDRimplementationsarethe
+SEL Protection seller -1
+following
+RFL Receive first (or fixed) leg +1
+• NoHoliday(default): everycalendardayisabusi- PFL Pay first (or fixed) leg -1
+ness day COL Collateral instrument +1
+• MondayToFriday: all weekdays Monday, Tues- CNO Close-out netting instru- +1
+day, Wednesday, Thursday, and Friday are busi- ment
+ness days GUA The guarantor in a Guar- -1
+antee
+3.6. Year Fraction Convention. Interest income and
+OBL TheobligeeinaGuarantee +1
+other calculations are based on per annum interest rates.
+UDL The underlying to a com- +1
+Therefore, the year-fraction function interface Y is used
+posed contract
+to calculate the fraction of a year between any two times
+UDLP The underlying to a com- +1
+s and t with t>s for which e.g. an (per annum) interest
+posed contract with posi-
+rate applies according to some day count convention DCC
+tive sign
+UDLM The underlying to a com- -1
+Y :s,t,DCC(cid:55)→R
+posed contract with nega-
+Note, theyearfraction functioninterfaceonly definesthe tive sign
+structure of year fraction functions but not an actual im-
+plementation thereof, or the respective DCC, respectively. Table 1. Contract Role definitions.
+Therefore, any DCC can be implemented according to the
+interfaceabovesupportinguser-definedyearfractionfunc- 3.8. Annuity Amount Function. In an Annuity con-
+tions. tract (ANN) the annuity amount is paid regularly from
+the borrower to the lender. Thereby, the annuity amount
+ForbrevitywewillomittheDCCfunctionargumentwher- is comprised of a principal repayment portion and an in-
+ever this does not lead to confusion. terest portion and and dimensioned such that the total
+nominal amount n at time t is fully repaid at maturity T
+3.7. Contract Role Sign Convention. The two par- oftheannuity. TheAnnuityAmountfunctionAcomputes
+tiestoacontractaredefinedthroughattributesCRIDand the annuity amount as follows
+CPID. The first is the party initially creating the contract
+andthesecondisthecounterparty,respectively. Thereby, (cid:81)m−11+rY(t ,t ,)
+A(s,T,n,a,r)=(n+a) i=1 i i+1
+bothCRID/CPIDcantakeanyrole inthecontractor,more
+1+
+(cid:80)m−1(cid:81)m−11+rY(t
+,t )
+specifically, they can be the lender or borrower in a loan i=1 j=i j j+1
+(PAM), fixed receiver or payer in an interest rate swap with a the accrued interest as per time s, r the ac-
+(SWAPS), etc. tual interest rate, t i ,i = 1,2,...,m the schedule times
+inft,t ∈ (cid:126)tPR ∧ t > s, m the number of times t , and
+i
+The role of the CRID is defined through attribute CNTRL. (cid:126)tPR the PR-event schedule times of the Annuity contract
+The role of CPID is derived as the opposite side to the as described in section 7.5.
+contract. Apart from CNTRL the attributes are neutral to
+3.9. Canonical Contract Payoff Function. The
+the role of CRID (or CPID).
+canonical payoff of a contract x is defined as the sum of
+allfutureeventpayoffsevaluatedundercurrentriskfactor
+On the other hand, contractual cash flows generated by
+conditions, or
+the POFs and certain states are role-sensitive. That is,
+fromtheperspectiveoftheCRIDthesequantitiesrepresent (cid:88)
+F(x,t)= c
+either claims or obligations. Contract Role Sign function
+RmapstheCNTRLattributeinto+1indicatingaclaimor c∈C
+−1 indicating an obligation
+with C =f(Uev(x,t|{Orf(i,s)=Orf(i,t)∀i∧s>t})).
+3.10. Settlement Currency FX Rate. Sometimes fi-
+R:CNTRL→{−1,+1} nancial contracts are settled in a different currency (i.e.
+thesettlementcurrency)CURSthanthedenominationcur-
+When multiplying with a cash flow x the Contract Role
+rencyCUR.Hence,payoffsaremultipliedbytherespective
+Sign function thereby defines the direction of that flow:
+fx-rate which is derived by the following
+x>0: x flows from CPID to CRID
+x<0: x flows from CRID to CPID (cid:40)
+1 if CURS==∅∨CURS==CUR
+XCURS(t)=
+Table1definesthedomainoftheContractRoleSignfunc- CUR f(t) else
+tion, i.e. the range of attribute CNTRL, with meaning and
+Contract Role Sign to which the function maps. with f(t)=Orf(concat(CUR,’/’,CURS),t).
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 7 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 7
+4. Contract Composition accountedforwhenevaluatingthepayoffoffinancialcon-
+tracts. Therefore, we consider a standardized interface
+The payoff of Combined Contracts, see the taxonomy, is
+Oo(i,t,S,M) that allows for observing; (1) the state of a
+derived from certain quantities of child contracts (also
+certain risk factor i at any time t if o=’rf’
+called underlying instruments or simply underlyers). In
+general,suchchildcontractscanbeanyACTUScontract
+Orf :i,t,S,M (cid:55)→R
+- Basic or Combined - as well as any number of contracts
+- a single contract or a set of contracts. Indeed, in reality and (2) contractual but non-scheduled events if o=’ev’
+thisiswhatOption,Swap,Swaption,butalsoanykindof
+Asset/Mortgage/etc. backed securities represent; a hier- Oev :i,k,t,S,M (cid:55)→{ek,ek,...}
+t s
+archicalcompositionofdifferentcontractslinkedbymeans
+TheparameterstotheRiskFactorObserverinterfaceare
+of functional reationships. This compositional approach
+as follows:
+providesmaximumflexibilityand,hence,allowscapturing
+i : the identifier of the risk factor observed
+anyrealworldusecase. Wehererefertoareferenced (i.e.
+k : the type of events observed
+oflowerhierarchicallevel)contractasachildcontract and
+t : thetime(post)whichtoobservetheriskfactor
+to a referencing (i.e. of higher hierarchical level) contract
+S : the inner states of the contract at time t
+as a parent contract.
+M : thecontracttermsofthecontractaspertimet
+TheACTUSdictionarydefinesattributeCTSTwhichcap- Notethattheobserverinterfaceonlydefinesthestructure
+tures the child contract(s) as part of the parent con- of an actual observer function but not the actual imple-
+tract’ssetofattributes. Thereby,attributeCTSTisoftype mentation. Thus,theinterfaceallowsforuser-definedim-
+ContractReference[] with ContractReference a refer- plementations of observer functions allowing e.g. for rep-
+ence to a child contract (in JSON notation) resentingarbitraryassumptionsontheevolutionoffuture
+risk factor states which is key for any type of forward-
+{
+looking analysis.
+"object": ,
+"type": , Example12(’rf’-Observer). Themarket-driven3-month
+"role": USD-Libor reference rate used as the variable rate in
+} a variable rate loan contract is observed at any time t
+Consult the dictionary for more information (cf. through Orf(MarketObjectCodeRateReset,t).
+https://github.com/actusfrf/actus-dictionary/
+Example 13 (’rf’-Observer). Unscheduled (pre-) repay-
+blob/6e84435c70e1325e114c931badaa7e80b01a9a0d/
+ments of outstanding notional in a mortgage contract is
+actus-dictionary.json#L776.
+observed at any time t through Oev(CID,PR,t).
+We will use the following notation to query reference ob-
+jects from the CTST attribute ForbrevitywewillomittheS andM functionarguments
+wherever this does not lead to confusion.
+CTSTtype(i)
+role
+where role and type filter the reference objects in CTST 6. Child Contract Observer
+accordingtotherespectivevaluesoffieldstypeandrole.
+In order to evaluate the derived payoff of combined con-
+Forbrevity,wewillomittheindexparameteriwhichindi- tracts,weconsiderastandardizedinterfaceUothatallows
+catesthatweaddressthefirst(andusuallyonly)reference
+for observing on the parent level; (1) all future events,
+object queried.
+w.r.t. time t, if o=’ev’
+Example 10 (Underlying MarketObject-reference).
+The MarketObject reference of a simple Underly- Uev :i,t,a(cid:55)→{ek,el ,...}
+v w
+ing e.g. to an Option contract is referenced as
+with v,w>t and event types k,l according to the sched-
+CTSTM
+Un
+a
+d
+r
+e
+k
+r
+e
+l
+t
+y
+O
+in
+bj
+g
+ectIdentifier(1) or, in short form, as
+ule of the child contract, (2) a certain state variable x if
+CTSTMarketObjectIdentifier. o=’sv’
+Underlying
+Example 11 (FirstLeg Contract-reference). The Con-
+Usv :i,t,x,a(cid:55)→R,
+tract object representing the first leg e.g. to a Swaps con-
+tractisreferencedasCTSTContract(1)or,inshortform,as or (3) a particular contract attribute x of the child con-
+FirstLeg
+CTSTContract. tract if o=’ca’
+FirstLeg
+5. Risk Factor Observer Uca :i,x(cid:55)→y
+The payoff of financial contracts always depends on the with y a variable of value type of the respective attribute
+context in which it is evaluated and which is comprised as per DD.
+of the following dimensions; counterparties, markets, and
+behavioralfactors. Werefertotheseastheriskfactors to The parameters to the Child Contract Observer interface
+which financial contracts are exposed to. This indicates are as follows:
+thatthesefactorsaresourceofuncertaintybecausefinan- i : the identifier of the child contract observed
+cialcontractsonlyreferencethefactorsbuttheirdynamics t : foro∈{ev,sv}thetimeforwhichtherespective
+isoutsidethecontrolofanycontractualagreement. Thus, quantity should be evaluated
+suchfactorshavetobeobserved andtheirchangingstates x : for o∈{sv,ca} the quantity to be evaluated
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 8 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 8
+a : for o ∈ {ev,sv} a set of contract attributes to Example 15 (’sv’-Observer). The current state, w.r.t.
+which the evaluated quantity should be condi- time t, of state variable Nt of the first leg (i.e. child
+tioned contract with Role=FirstLeg) of a SWAPS contract with
+Notethattheobserverinterfaceonlydefinesthestructure CNTRL=RFL (i.e. receive first leg) can be evaluated as
+of an actual observer function but not the actual imple- Usv(CTSTC Fi o r n s t t r L a e c g t,t,Nt |{CNTRL=RPA}).
+mentation. Thus,theinterfaceallowsforuser-definedim-
+plementationsofobserverfunctionsallowinge.g. forusing Example 16 (’ca’-Observer). The contract attribute MOC
+arbitrary data structures. of the child contract Child (i.e. child contract with
+Example 14 (’ev’-Observer). The future events, w.r.t. Role=Underlying) of an OPTNS contract can be eval-
+time t, of the first leg (i.e. child contract with uated as Uca(CTSTC Un on d t e r r a ly c i t ng ,MOC).
+Role=FirstLeg)ofaSWAPScontractwithCNTRL=PFL
+(i.e. payfirstleg)canbeevaluatedasUev(CTSTContract,t| For brevity we will omit the x and a function arguments
+FirstLeg
+{CNTRL=RPL}). wherever this does not lead to confusion.
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 9 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 9
+7. Contract Types
+7.1. PAM: Principal At Maturity.
+PAM: Contract Schedule
+Event Schedule Comments
+AD (cid:126)tAD =(t ,t ,...,t ) With t ,i=1,2,... a custom input
+0 1 n i
+IED tIED =IED
+MD tMD =Md
+(cid:40)
+t0
+∅ if PPEF=’N’
+PP (cid:126)tPP = with
+((cid:126)u,(cid:126)v) else ∅ if OPANX=∅∧OPCL=∅
+where
+
+(cid:126)u=S(s,OPCL,TMD) s= IED+OPCL else if OPANX=∅
+OPANX
+else
+(cid:126)v=Oev(CID,PP,t)
+(cid:40)
+∅ if PYTP=’O’
+PY (cid:126)tPY =
+(cid:126)tPP else
+(cid:40)
+∅ if FER=∅∨FER=0
+FP (cid:126)tFP = with
+S(s,FECL,TMD) else ∅ if FEANX=∅∧FECL=∅
+
+s= IED+FECL else if FEANX=∅
+FEANX
+else
+PRD tPRD =PRD
+TD tTD =TD
+(cid:40)
+∅ if IPNR=∅
+IP (cid:126)tIP = with
+S(s,IPCL,TMD) else ∅ if IPANX=∅∧IPCL=∅
+IPCED
+else if IPCED(cid:54)=∅
+s=
+ I
+I
+E
+P
+D
+AN
++
+X
+IPCL e
+e
+l
+l
+s
+s
+e
+e
+if IPANX=∅
+(cid:40)
+∅ if IPCED=∅
+IPCI (cid:126)tIPCI = with
+S(s,IPCL,IPCED) else ∅ if IPANX=∅∧IPCL=∅
+
+s= IED+IPCL else if IPANX=∅
+IPANX
+else
+∅ if RRANX=∅∧RRCL=∅
+
+RR (cid:126)tRR = (cid:126)t\tRRY else ifRRNXT(cid:54)=∅ with
+(cid:40)
+(cid:126)t
+else
+IED+RRCL if RRANX=∅
+s=
+where(cid:126)t=S(s,RRCL,TMD) RRANX else
+tRRY =inft∈(cid:126)t|t>SD
+(cid:40)
+∅ if RRANX=∅∧RRCL=∅
+RRF tRRF = with
+inft∈(cid:126)t|t>SD else (cid:40) IED+RRCL if RRANX=∅
+where(cid:126)t=S(s,RRCL,TMD) s=
+RRANX else
+(cid:40)
+∅ if SCEF=’000’
+SC (cid:126)tSC = with
+S(s,SCCL,TMD) else ∅ if SCANX=∅∧SCCL=∅
+
+s= IED+SCCL else if SCANX=∅
+SCANX
+else
+CE (cid:126)tCE =t(ek)|Prf (cid:54)=Prf ,∀k
+t− t+
+PAM: State Variables Initialization
+State Initialization per t Comments
+0
+Md Md =MD
+t0
+(cid:40)
+0.0 if IED>t
+Nt Nt = 0
+t0
+R(CNTRL)×NT else
+(cid:40)
+0.0 if IED>t
+Ipnr Ipnr = 0
+t0 IPNR else
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 10 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 10
+Continued from previous page
+State Initialization per t Comments
+0
+ 0.0 if IPNR=∅
+
+Ipac Ipac t0 =
+Y
+IP
+(
+A
+t
+C
+−,t )×Nt ×Ipnr e
+e
+l
+l
+s
+s
+e
+e if IPAC(cid:54)=∅ with t− =supt∈(cid:126)tIP |t<t 0
+
+0 t0 t0
+ 0
+F
+.
+E
+0
+AC e
+if
+lse
+F
+i
+E
+f
+R=
+FE
+∅
+AC(cid:54)=∅ tFP− =supt∈(cid:126)tFP |t<t 0
+Feac Feac = with
+t0  Y
+Y
+(t
+(
+F
+tF
+P
+P
+−
+−
+,
+,
+t
+t
+0
+0
+)
+)
+×
+×
+N
+F
+t
+E
+t0
+R
+×FER e
+e
+l
+l
+s
+s
+e
+e
+if FEB=’N’ tFP+ =inft∈(cid:126)tFP |t>t 0
+Y(tFP−,tFP+)
+(cid:40)
+SCIXSD if SCEF=’[x]N[x]’
+Nsc Nsc =
+t0
+1.0 else
+(cid:40)
+SCIXSD if SCEF=’I[x][x]’
+Isc Isc =
+t0
+1.0 else
+Prf Prf =PRF
+t0
+Sd Sd =t
+t0 0
+PAM: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+AD 0.0
+t+ t− t−1 t− t−
+Sd =t
+t+
+Nt =R(CNTRL)NT
+t+
+(cid:40)
+0.0 if IPNR=∅
+Ipnr =
+t+
+IPNR else
+IED X C C U U R RS(t)R(CNTRL)(−1)(NT+PDIED)   IPAC if IPAC(cid:54)=∅
+Ipac = yNt Ipnr if IPANX(cid:54)=∅∧IPANX<t
+t+ t+ t+
+0.0
+else
+Sd =t
+t+
+with
+y=Y(IPANX,t)
+Nt =0.0
+t+
+Ipac =0.0
+MD XCURS(t)(Nsc Nt +Isc Ipac +Feac ) t+
+CUR t− t− t− t− t− Feac =0.0
+t+
+Sd =t
+t+
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+PP XCURS(t)f(Oev(CID,PP,t)) t+ Y(tFP−,t) R(CNTRL)FER else
+CUR Y(tFP−,tFP+)
+Nt =Nt −f(Oev(CID,PP,t))
+t+ t−
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+XCURS(t)R(CNTRL)PYRT if PYTP=’A’
+t+ t− t− t− t−
+CUR (cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+PY cPYRT if PYTP=’N’ Feac = t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+cmax(0,Ipnr −Orf(RRMO,t)) if PYTP=’I’ Y(tFP−,tFP+)
+t−
+Sd =t
+with t+
+c=XCURS(t)R(CNTRL)Y(Sd ,t)Nt with
+CUR t− t− tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 11 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 11
+Continued from previous page
+Event Payoff Function State Transition Function
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+R(CNTRL)c if FEB=’A’ t+ t− t− t− t−
+FP
+cY(Sd ,t)Nt +Feac if FEB=’N’
+Feac t+ =0.0
+t− t− t−
+Sd =t
+with t+
+c=XCURS(t)FER
+CUR
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+PRD XCURS(t)R(CNTRL)(−1)(PPRD+Ipac + Feac = t− t− t−
+CUR t− t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(Sd t− ,t)Ipnr t− Nt t− ) Y(tFP−,tFP+)
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Nt =0.0
+t+
+Ipac =0.0
+t+
+TD X C C U U R RS(t)R(CNTRL)(PTD+Ipac t− + Feac t+ =0.0
+Y(Sd t− ,t)Ipnr t− Nt t− ) Ipnr t+ =0.0
+Sd =t
+t+
+Ipac =0.0
+t+
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+IP XCURS(t)Isc (Ipac + Feac = t− t− t−
+CUR t− t− t+ Y(tFP−,t) R(CNTRL)FER else
+Y(Sd t− ,t)Ipnr t− Nt t− ) Y(tFP−,tFP+)
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Nt =Nt +Ipac +Y(Sd ,t)Nt Ipnr
+t+ t− t− t− t− t−
+Ipac =0.0
+t+
+(cid:40)
+IPCI 0.0 Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+RR 0.0
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Ipnr =min(max(Ipnr +∆r,RRLF),RRLC)
+t+ t−
+Sd =t
+t+
+with
+∆r=min(max(Orf(RRMO,t)RRMLT+RRSP−Ipnr ,RRPF),RRPC)
+t−
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+RRF 0.0
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Ipnr =RRNXT
+t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 12 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 12
+Continued from previous page
+Event Payoff Function State Transition Function
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+(cid:40)
+Nsc if SCEF=[x]0[x]
+SC 0.0 Nsc = t−
+t+ Orf(SCMO,t)−SCIED
+else
+SCIED
+(cid:40)
+Isc if SCEF=0[x][x]
+Isc =
+t−
+t+ Orf(SCMO,t)−SCIED
+else
+SCIED
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+CE 0.0 STF AD PAM()
+7.2. LAM: Linear Amortizer.
+LAM: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+IED Same as PAM
+PR tPR =S(s,PRCL,TMD,F) with
+∅ if PRANX=∅∧PRCL=∅
+
+s= IED+PRCL else if PRANX=∅
+PRANX
+else
+MD tMD =Md
+t0
+PP Same as PAM
+PY Same as PAM
+FP Same as PAM
+PRD Same as PAM
+TD Same as PAM
+IP Same as PAM
+IPCI Same as PAM
+(cid:40)
+∅ if IPCB(cid:54)=’NTL’
+IPCB (cid:126)tIPCB = with
+S(s,IPCBCL,TMD) else ∅ if IPCBANX=∅∧IPCBCL=∅
+
+s= IED+IPCBCL else if IPCBANX=∅
+IPCBANX
+else
+RR Same as PAM
+RRF Same as PAM
+SC Same as PAM
+CE Same as PAM
+LAM: State Variables Initialization
+State Initialization per t Comments
+0
+(cid:40)
+MD if MD(cid:54)=∅
+Md Md = where
+t0 t−+ceil( PR N N T XT )PRCL   PRANX if PRANX(cid:54)=∅∧PRANX≥t 0
+t− = IED+PRCL else if IED+PRCL≥t
+0
+supt∈(cid:126)tPR
+|t<t else
+0
+Nt Same as PAM
+Ipnr Same as PAM
+Ipac Same as PAM
+Feac Same as PAM
+Nsc Same as PAM
+Isc Same as PAM
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 13 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 13
+Continued from previous page
+State Initialization per t Comments
+0
+Prf Same as PAM
+Sd Same as PAM
+(cid:40) PRNXT if PRNXT(cid:54)=∅
+Prnxt Prnxt = with
+t0 NT(ceil( Y Y ( ( s s , , s T + M PR D CL ) ) ))−1 else   PRANX if PRANX(cid:54)=∅∧PRANX>t 0
+s= IED+PRCL else if PRANX=∅∧IED+PRCL>t
+0
+t−
+else
+and where t− =supt∈(cid:126)tPR |t<t
+0
+
+0.0 if t <IED
+ 0
+Ipcb Ipcb = R(CNTRL)NT else if IPCB=’NT’
+t0
+R(CNTRL)IPCBA
+else
+LAM: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD PAM()
+Nt =R(CNTRL)NT
+t+
+Ipnr =IPNR
+t+
+ IPAC if IPAC(cid:54)=∅
+
+Ipac = yNt Ipnr if IPANX(cid:54)=∅∧IPANX<t
+t+ t+ t+
+IED POF IED PAM() 0.0
+else
+Sd =t
+t+
+(cid:40)
+R(CNTRL)NT if IPCB=’NT’
+Ipcb =
+t+
+R(CNTRL)IPCBA else
+Nt =Nt −R(CNTRL)Prnxt
+t+ t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+PR XCURS(t)R(CNTRL)Nsc Prnxt Y(tFP−,tFP+)
+CUR t− t− (cid:40)
+Ipcb if IPCB(cid:54)=’NT’
+Ipcb = t−
+t+
+Nt else
+t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Nt =0.0
+t+
+Ipac =0.0
+t+
+MD POF MD PAM() Feac t+ =0.0
+Ipcb =0.0
+t+
+Sd =t
+t+
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+PP POF PP PAM() Nt =Nt −f(Oev(CID,PP,t))
+t+ t−
+(cid:40)
+Ipcb if IPCB(cid:54)=’NT’
+Ipcb = t−
+t+
+Nt else
+t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 14 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 14
+Continued from previous page
+Event Payoff Function State Transition Function
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+PY POF PY PAM() Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+FP POF FP PAM() Feac t+ =0.0
+Sd =t
+t+
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+PRD XCURS(t)R(CNTRL)(−1)(PPRD+Ipac + Feac = t− t− t−
+CUR t− t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(Sd t− ,t)Ipnr t− Ipcb t− ) Y(tFP−,tFP+)
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+TD XCURS(t)R(CNTRL)(PTD+Ipac + STF TD PAM()
+CUR t−
+Y(Sd ,t)Ipnr Ipcb )
+t− t− t−
+IP XCURS(t)Isc (Ipac + STF IP PAM()
+CUR t− t−
+Y(Sd ,t)Ipnr Ipcb )
+t− t− t−
+Nt =Nt +Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t− t−
+Ipac =0.0
+t+
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+IPCI POF IPCI PAM()
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+(cid:40)
+Ipcb if IPCB(cid:54)=’NT’
+Ipcb = t−
+t+
+Nt else
+t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipcb =Nt
+t+ t−
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+IPCB 0.0 Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+RR POF RR PAM()
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Ipnr =min(max(Ipnr +∆r,RRLF),RRLC)
+t+ t−
+Sd =t
+t+
+with
+∆r=min(max(Orf(RRMO,t)RRMLT+RRSP−Ipnr ,RRPF),RRPC)
+t−
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 15 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 15
+Continued from previous page
+Event Payoff Function State Transition Function
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+RRF POF RRF PAM()
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Ipnr =RRNXT
+t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+(cid:40)
+Nsc if SCEF=[x]0[x]
+SC POF SC PAM() Nsc = t−
+t+ Orf(SCMO,t)−SCIED
+else
+SCIED
+(cid:40)
+Isc if SCEF=0[x][x]
+Isc =
+t−
+t+ Orf(SCMO,t)−SCIED
+else
+SCIED
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+CE POF CE PAM() STF AD PAM()
+7.3. LAX: Exotic Linear Amortizer.
+LAX: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+IED Same as PAM
+(cid:40)
+{t ,t ,...,t ,...} if ARPRCL=∅
+PR (cid:126)tPR = 1 2 i with
+s ∪s ∪...∪s ∪... else (cid:40)
+1 2 i ARPRCL if |ARPRCL|=|ARPRANX|
+with C(cid:126) =
+{c ,c ,...,c } else
+s = S(ARPRANX ,C(cid:126) ,ARPRANX ), i ∈ {1,2,...,| ARINCDEC | 1 2 n
+i i i i+1 where
+}|ARINCDEC =’DEC’
+i n=|ARPRANX|,c =ARPRCL ∀k
+k 1
+MD Same as PAM
+(cid:40)
+{t ,t ,...,t ,...} if ARPRCL=∅
+PI (cid:126)tPI = 1 2 i with
+s ∪s ∪...∪s ∪... else (cid:40)
+1 2 i ARPRCL if |ARPRCL|=|ARPRANX|
+with C(cid:126) =
+{c ,c ,...,c } else
+s = S(ARPRANX ,C(cid:126) ,ARPRANX ), i ∈ {1,2,...,| ARINCDEC | 1 2 n
+i i i i+1 where
+}|ARINCDEC =’INC’
+i n=|ARPRANX|,c =ARPRCL ∀k
+k 1
+PRF (cid:126)tPRF =ARPRANX
+PP Same as PAM
+PY Same as PAM
+FP Same as PAM
+PRD Same as PAM
+TD Same as PAM
+IP (cid:126)tIP =S(cid:126)(ARIPANX,ARIPCL,Md )
+t0
+IPCI Same as PAM
+IPCB Same as LAM
+(cid:40)
+{t ,t ,...,t ,...} if ARRRCL=∅
+RR (cid:126)tRR = 1 2 i with
+s ∪s ∪...∪s ∪... else (cid:40)
+1 2 i ARRRCL if |ARRRCL|=|ARRRANX|
+with C(cid:126) =
+{c ,c ,...,c } else
+s = S(ARRRANX ,C(cid:126) ,ARRRANX ), i ∈ {1,2,...,| ARFIXVAR | 1 2 n
+i i i i+1 where
+}|ARFIXVAR =’V’
+i n=|ARRRANX|,c =ARRRCL ∀k
+k 1
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 16 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 16
+Continued from previous page
+Event Schedule Comments
+(cid:40)
+{t ,t ,...,t ,...} if ARRRCL=∅
+RRF (cid:126)tRRF = 1 2 i with
+s ∪s ∪...∪s ∪... else (cid:40)
+1 2 i ARRRCL if |ARRRCL|=|ARRRANX|
+with C(cid:126) =
+{c ,c ,...,c } else
+s = S(ARRRANX ,C(cid:126) ,ARRRANX ), i ∈ {1,2,...,| ARFIXVAR | 1 2 n
+i i i i+1 where
+}|ARFIXVAR =’F’
+i n=|ARRRANX|,c =ARRRCL ∀k
+k 1
+SC Same as PAM
+CE Same as PAM
+LAX: State Variables Initialization
+State Initialization per t Comments
+0
+(cid:40)
+MD if MD(cid:54)=∅
+Md Md = where
+t0 inft>t 0 |N(t)=0 else (cid:40) supk∈N|ARPRANX <t if t<max(ARPRANX)
+with n(t)= k
+N(t)=NT+
+(cid:80)n(t)(−1)kARPRNXT
+|s |
+|ARPRANX| else
+i=1 i i (cid:40)
+0 if ARINCDEC =’INC’
+k= i
+1 else
+(cid:40)
+{ARPRANX } if ARPRCL=∅
+s = i
+i S(ARPRANX ,C(cid:126) ,T ) else
+i i i
+(cid:40)
+ARPRANX if i<|ARPRANX|
+T = i+1
+i
+t else
+(cid:40)
+ARRRCL if |ARRRCL|=|ARRRANX|
+C(cid:126) =
+{c ,c ,...,c } else
+1 2 n
+Nt Same as PAM
+Ipnr Same as PAM
+Ipac Same as PAM
+Feac Same as PAM
+Nsc Same as PAM
+Isc Same as PAM
+Prf Same as PAM
+Sd Same as PAM
+(cid:40)
+0.0 if t ≥ARPRANX
+Prnxt Prnxt = 0 1 where
+t0
+ARPRNXT i else i=supk∈N|ARPRANX <t
+k 0
+Ipcb Same as LAM
+LAX: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD PAM()
+IED POF IED PAM() STF IED LAM()
+PR POF PR LAM() STF PR LAM()
+MD POF MD PAM() STF MD LAM()
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 17 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 17
+Continued from previous page
+Event Payoff Function State Transition Function
+Nt =Nt +R(CNTRL)Prnxt
+t+ t− t−
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+PI XCURS(t)R(CNTRL)(−1)Nsc Prnxt
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+CUR t− t− Y(tFP−,tFP+)
+(cid:40)
+Ipcb if IPCB(cid:54)=’NT’
+Ipcb = t−
+t+
+Nt else
+t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Prnxt =ARPRNXT
+t+ i
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+PRF 0.0
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+(cid:40)
+Ipcb if IPCB(cid:54)=’NT’
+Ipcb = t−
+t+
+Nt else
+t+
+Sd =t
+t+
+with
+i=supk∈N|ARPRANX =t
+k
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+PP POF PP PAM() STF PP LAM()
+PY POF PY PAM() STF PY LAM()
+FP POF FP PAM() STF FP LAM()
+PRD POF PRD LAM() STF PRD LAM()
+TD POF TD LAM() STF TD PAM()
+IP POF IP LAM() STF IP PAM()
+IPCI POF IPCI PAM() STF IPCI LAM()
+IPCB POF IPCB LAM() STF IPCB LAM()
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+RR POF RR PAM()
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Ipnr =min(max(Ipnr +∆r,RRLF),RRLC)
+t+ t−
+Sd =t
+t+
+with
+∆r=min(max(Orf(RRMO,t)RRMLT+ARRATE −Ipnr ,RRPF),RRPC)
+i t−
+i=supk∈N|ARPRANX =t
+k
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+RRF POF RRF PAM()
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Ipnr =ARRATE
+t+ i
+Sd =t
+t+
+with
+i=supk∈N|ARRRANX =t
+k
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+SC POF SC PAM() STF SC LAM()
+CE POF CE PAM() STF AD PAM()
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 18 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 18
+7.4. NAM: Negative Amortizer.
+NAM: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+IED Same as PAM
+PR Same as LAM
+MD Same as PAM
+PP Same as PAM
+PY Same as PAM
+FP Same as PAM
+PRD Same as PAM
+TD Same as PAM
+IP (cid:126)tIP =((cid:126)u,(cid:126)v) with
+where  IPCED if IPCED(cid:54)=∅
+  ∅ if IPANX=∅∧IPCL=∅
+r=
+IPANX else if IPANX(cid:54)=∅
+(cid:126)u=
+
+∅
+S(r,IPCL,T)
+i
+e
+f
+lse
+IPCED(cid:54)=∅∧IPCED≥T  I
+∅
+ED+IPCL e
+e
+l
+l
+s
+s
+e
+e
+if IPCL(cid:54)=∅
+(cid:126)v=S(s,PRCL,TMD) T =s−PRCL
+(cid:40)
+IED+PRCL if PRANX=∅
+s=
+PRANX else
+IPCI Same as PAM
+IPCB Same as LAM
+RR Same as PAM
+RRF Same as PAM
+SC Same as PAM
+CE Same as PAM
+NAM: State Variables Initialization
+State Initialization per t Comments
+0
+(cid:40)
+MD if MD(cid:54)=∅
+Md Md = where
+t0 t−+nPRCL else  PRANX if PRANX(cid:54)=∅∧PRANX≥t
+with n=ceil( PRNXT−NTY(t− NT ,t−+PRCL)IPNR ) t− =
+
+IED+PRCL else if IED+PRCL≥t 0
+0
+supt∈tPR
+|t<t else
+0
+Nt Same as PAM
+Ipnr Same as PAM
+Ipac Same as PAM
+Feac Same as PAM
+Nsc Same as PAM
+Isc Same as PAM
+Prf Same as PAM
+Sd Same as PAM
+Prnxt Prnxt =R(CNTRL)PRNXT
+t0
+Ipcb Same as LAM
+NAM: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD PAM()
+IED POF IED PAM() STF IED LAM()
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 19 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 19
+Continued from previous page
+Event Payoff Function State Transition Function
+Nt =Nt −(Prnxt −Ipac )
+t+ t− t− t+
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+PR XCURS(t)Nsc (Prnxt −Ipac −
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+CUR t− t− t− Y(tFP−,tFP+)
+Y(Sd t− ,t)Ipnr t− Ipcb t− ) (cid:40) Ipcb if IPCB(cid:54)=’NT’
+Ipcb = t−
+t+
+Nt else
+t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+MD POF MD PAM() STF MD LAM()
+PP POF PP PAM() STF PP LAM()
+PY POF PY PAM() STF PY LAM()
+FP POF FP PAM() STF FP LAM()
+PRD POF PRD LAM() STF PRD LAM()
+TD POF TD LAM() STF TD PAM()
+IP POF IP LAM() STF IP PAM()
+IPCI POF IPCI PAM() STF IPCI LAM()
+IPCB POF IPCB LAM() STF IPCB LAM()
+RR POF RR PAM() STF RR LAM()
+RRF POF RRF PAM() STF RRF LAM()
+SC POF SC PAM() STF SC LAM()
+CE POF CE PAM() STF AD PAM()
+7.5. ANN: Annuity.
+ANN: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+IED Same as PAM
+PR Same as LAM
+MD Same as PAM
+PP Same as PAM
+PY Same as PAM
+FP Same as PAM
+PRD Same as PAM
+TD Same as PAM
+IP Same as NAM
+IPCI Same as PAM
+IPCB Same as LAM
+RR Same as PAM
+RRF Same as PAM
+SC Same as PAM
+CE Same as PAM
+ANN: State Variables Initialization
+State Initialization per t Comments
+0
+Md Same as NAM
+Nt Same as PAM
+Ipnr Same as PAM
+Ipac Same as PAM
+Feac Same as PAM
+Nsc Same as PAM
+Isc Same as PAM
+Prf Same as PAM
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 20 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 20
+Continued from previous page
+State Initialization per t Comments
+0
+Sd Same as PAM
+(cid:40)
+R(CNTRL)PRNXT if PRNXT(cid:54)=∅
+Prnxt Prnxt = where n = |(cid:126)t| with |a| indicating the cardinality of
+t0 (NT+Ipac )todo else
+t0 todo set a
+Ipcb Same as LAM
+ANN: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD PAM()
+IED POF IED PAM() STF IED LAM()
+PR POF PR NAM() STF PR NAM()
+MD POF MD PAM() STF MD LAM()
+PP POF PP PAM() STF PP LAM()
+PY POF PY PAM() STF PY LAM()
+FP POF FP PAM() STF FP LAM()
+PRD POF PRD LAM() STF PRD LAM()
+TD POF TD LAM() STF TD PAM()
+IP POF IP LAM() STF IP PAM()
+IPCI POF IPCI PAM() STF IPCI LAM()
+IPCB POF IPCB LAM() STF IPCB LAM()
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+RR POF RR PAM() Y(tFP−,tFP+)
+Ipnr =min(max(Ipnr +∆r,RRLF),RRLC)
+t+ t−
+Prnxt =A(t,Md ,Nt ,Ipac ,Ipnr )
+t+ t+ t+ t+ t+
+Sd =t
+t+
+with
+∆r=min(max(Orf(RRMO,t)RRMLT+RRSP−Ipnr ,RRPF),RRPC)
+t−
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Ipac =Ipac +Y(Sd ,t)Ipnr Ipcb
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+RRF POF RRF PAM() Y(tFP−,tFP+)
+Ipnr =RRNXT
+t+
+Prnxt =A(t,Md ,Nt ,Ipac ,Ipnr )
+t+ t+ t+ t+ t+
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+SC POF SC PAM() STF SC LAM()
+CE POF CE PAM() STF AD PAM()
+7.6. CLM: Call Money.
+CLM: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+IED Same as PAM
+PR Same as PAM
+FP Same as PAM
+IP tIP =Md
+t0
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 21 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 21
+Continued from previous page
+Event Schedule Comments
+(cid:40)
+∅ if IPNR=∅
+IPCI (cid:126)tIPCI = where
+S(s,IPCL,Md t0 ) else (cid:40) IPANX if IPANX(cid:54)=∅
+s=
+IED+IPCL else
+RR Same as PAM
+RRF Same as PAM
+CE Same as PAM
+CLM: State Variables Initialization
+State Initialization per t Comments
+0
+ MD if MD(cid:54)=∅
+
+Md Md
+t0
+= s else if Oev(CID,t
+0
+)(cid:54)={} where
+tmax else s=supt∈τ(Oev(CID,t 0 ))
+Nt Same as PAM
+Ipnr Same as PAM
+Ipac Same as PAM
+Feac Same as PAM
+Prf Same as PAM
+Sd Same as PAM
+CLM: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD PAM()
+IED XCURS(t)R(CNTRL)(−1)NT STF IED PAM()
+CUR
+PR POF PR PAM() STF PR PAM()
+FP POF FP PAM() STF FP PAM()
+Ipac =0.0
+IP XCURS(t)(Ipac +Y(Sd ,t)Ipnr Nt ) t+
+CUR t− t− t− t− Sd =t
+t+
+IPCI POF IPCI PAM() STF IPCI PAM()
+RR POF RR PAM() STF RR PAM()
+RRF POF RRF PAM() STF RRF PAM()
+CE POF CE PAM() STF AD PAM()
+7.7. UMP: Undefined Maturity Profile.
+UMP: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+IED Same as PAM
+PR (cid:126)tPR =Oev(CID,i,t ) with i∈{PR,PI}
+0
+FP Same as PAM
+(cid:40)
+∅ if IPNR=∅
+IPCI (cid:126)tIPCI = where
+S(s,IPCL,Md t0 ) else (cid:40) IPANX if IPANX(cid:54)=∅
+s=
+IED+IPCL else
+RR Same as PAM
+RRF Same as PAM
+CE Same as PAM
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 22 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 22
+Continued from previous page
+State Initialization per t Comments
+0
+UMP: State Variables Initialization
+State Initialization per t Comments
+0
+(cid:40)
+s if Oev(CID,t )(cid:54)={}
+Md Md = 0 where
+t0 tmax else s=supt,t∈τ(Oev(CID,i,t ))
+0
+i∈{PR,PI}
+Nt Same as PAM
+Ipnr Same as PAM
+Ipac Same as PAM
+Feac Same as PAM
+Prf Same as PAM
+Sd Same as PAM
+UMP: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD PAM()
+IED POF IED CLM() STF IED PAM()
+Ipac =Ipac +Y(Sd ,t)Ipnr Nt
+t+ t− t− t− t−
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+PR f(ePR) t+ Y(t−,t) FER else
+t Y(t−,t+)
+Nt =Nt −f(ePR)
+t+ t− t
+Sd =t
+t+
+FP POF FP PAM() STF FP PAM()
+IPCI POF IPCI PAM() STF IPCI PAM()
+RR POF RR PAM() STF RR PAM()
+RRF POF RRF PAM() STF RRF PAM()
+CE POF CE PAM() STF AD PAM()
+7.8. CSH: Cash.
+CSH: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+CSH: State Variables Initialization
+State Initialization per t Comments
+0
+Nt Nt =R(CNTRL)NT
+t0
+Sd Same as PAM
+CSH: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() Sd =t
+t+
+7.9. STK: Stock.
+STK: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+(cid:40)
+DV(fix) tDV(fix) =
+∅ if DVNP=∅
+DVANX else
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 23 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 23
+Continued from previous page
+Event Schedule Comments
+(cid:40)
+∅ if DVANX=∅∧DVCL=∅
+DV (cid:126)tDV = where
+S(s,DVCL,tmax) else (cid:40) DVANX if DVNP=∅
+s=
+DVANX+DVCL else
+CE Same as PAM
+STK: State Variables Initialization
+State Initialization per t Comments
+0
+Prf Same as PAM
+Sd Same as PAM
+STK: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() Sd =t
+t+
+PRD XCURS(t)R(CNTRL)(−1)PPRD Sd =t
+CUR t+
+TD XCURS(t)R(CNTRL)PTD Sd =t
+CUR t+
+DV(fix) XCURS(t)R(CNTRL)DVNP Sd =t
+CUR t+
+DV XCURS(t)R(CNTRL)Orf(concat(CID,”-DV”),t) Sd =t
+CUR t+
+withconcat(x,y,z)indicatesthestringconcatena-
+tion function
+CE POF CE PAM() STF AD STK()
+7.10. COM: Commodity.
+COM: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as STK
+TD Same as STK
+COM: State Variables Initialization
+State Initialization per t Comments
+0
+Sd Same as STK
+COM: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD STK()
+PRD POF PRD STK() STF PRD STK()
+TD POF PRD STK() STF PRD STK()
+7.11. FXOUT: Foreign Exchange Outright.
+FXOUT: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+(cid:40)
+∅ if DS=’D’
+STD tSTD =
+Md else
+t0
+(cid:40)
+∅ if DS=’S’
+STD(1) tSTD =
+Md else
+t0
+(cid:40)
+∅ if DS=’S’
+STD(2) tSTD =
+Md else
+t0
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 24 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 24
+Continued from previous page
+Event Schedule Comments
+CE Same as PAM
+FXOUT: State Variables Initialization
+State Initialization per t Comments
+0
+(cid:40)
+MD if STD=∅
+Md Md =
+t0
+STD else
+Prf Same as PAM
+Sd Same as PAM
+FXOUT: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD STK()
+PRD POF PRD STK() STF PRD STK()
+TD POF TD STK() STF TD STK()
+STD XCURS(t)R(CNTRL)(NT−Orf(i,Md )NT2) Sd =t
+CUR t t+
+where
+i=concat(CUR2,”/”,CUR)
+and concat(x,y,z) indicates the string concatena-
+tion function
+STD(1) XCURS(t)R(CNTRL)NT Sd =t
+CUR t+
+STD(2) XCURS(t)R(CNTRL)(−1)NT2 Sd =t
+CUR t+
+CE POF CE PAM() STF CD STK()
+7.12. SWPPV: Plain Vanilla Interest Rate Swap.
+SWPPV: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+IED Same as PAM
+PR Same as PAM
+∅
+if DS=’D’
+
+IP (cid:126)tIP = Md else ifIPCL=∅ where
+t0 (cid:40)
+S(s,IPCL,Md
+t0
+) else
+s=
+IPANX if IPANX(cid:54)=∅
+IED+IPCL else
+∅
+if DS=’S’
+
+IP(fix) (cid:126)tIP(fix) = Md else ifIPCL=∅
+t0
+S(s,IPCL,Md
+) else
+t0
+∅
+if DS=’S’
+
+IP(var) (cid:126)tIP(var) = Md else ifIPCL=∅
+t0
+S(s,IPCL,Md
+) else
+t0
+RR (cid:126)tRR =S(s,RRCL,Md ) where
+t0 (cid:40)
+RRANX if RRANX(cid:54)=∅
+s=
+IED+RRCL else
+CE Same as PAM
+SWPPV: State Variables Initialization
+State Initialization per t Comments
+0
+Md Same as PAM
+Nt Same as PAM
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 25 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 25
+Continued from previous page
+State Initialization per t Comments
+0
+(cid:40)
+0.0 if IED>t
+Ipnr Ipnr = 0
+t0 IPNR2 else
+(cid:40)
+IPAC if IPAC(cid:54)=∅
+Ipac Ipac = with t− =supt,t∈tIP,t<t
+t0 Y(t−,t )Nt (IPNR−Ipnr ) else 0
+0 t0 t0
+Ipac1 Ipac1 =Y(t−,t )Nt IPNR with t− =supt,t∈tIP,t<t
+t0 0 t0 0
+Ipac2 Ipac2 =Y(t−,t )Nt Ipnr with t− =supt,t∈tIP,t<t
+t0 0 t0 t0 0
+Prf Same as PAM
+Sd Same as PAM
+SWPPV: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+Ipac =Y(Sd ,t)Nt (IPNR−Ipnr )
+t+ t− t0 t0
+Ipac1 =Y(Sd ,t)Nt IPNR
+AD POF AD PAM()
+t+ t− t0
+Ipac2 =Y(Sd ,t)Nt Ipnr
+t+ t− t0 t0
+Sd =t
+t+
+Nt =R(CNTRL)NT
+t+
+Ipac =0.0
+t+
+Ipac1 =0.0
+IED 0.0
+t+
+Ipac2 =0.0
+t+
+Ipnr =IPNR2
+t+
+Sd =t
+t+
+Nt =0.0
+t+
+PR 0.0 Ipnr t+ =0.0
+Sd =t
+t+
+Ipac =Y(Sd ,t)Nt (IPNR−Ipnr )
+t+ t− t0 t0
+Ipac1 =Y(Sd ,t)Nt IPNR
+PRD POF PRD STK()
+t+ t− t0
+Ipac2 =Y(Sd ,t)Nt Ipnr
+t+ t− t0 t0
+Sd =t
+t+
+Nt =0.0
+t+
+Ipac =0.0
+t+
+Ipac1 =0.0
+t+
+TD POF TD STK()
+Ipac2 =0.0
+t+
+Ipnr =0.0
+t+
+Sd =t
+t+
+Ipac =0.0
+IP XCURS(t)R(CNTRL)(Ipac + Y(Sd ,t)(IPNR − t+
+CUR t− t− Sd =t
+Ipnr )Nt ) t+
+t− t−
+Ipac1 =0.0
+IP(fix) XCURS(t)R(CNTRL)(Ipac1 +Y(Sd ,t)IPNRNt ) t+
+CUR t− t− t− Sd =t
+t+
+Ipac2 =0.0
+IP(var) XCURS(t)R(CNTRL)(Ipac2 − t+
+CUR t− Sd =t
+Y(Sd ,t)Ipnr Nt ) t+
+t− t− t−
+Ipac =Y(Sd ,t)Nt (IPNR−Ipnr )
+t+ t− t0 t0
+Ipac1 =Y(Sd ,t)Nt IPNR
+t+ t− t0
+RR POF RR PAM() Ipac2 t+ =Y(Sd t− ,t)Nt t0 Ipnr t0
+Ipnr =RRMLTOrf(RRMO,t)+RRSP
+t+
+Sd =t
+t+
+CE POF CE PAM() STF AD SWPPV()
+7.13. SWAPS: Swap.
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 26 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 26
+SWAPS: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+(cid:40)
+{ek,1}∪{el,2} if DS=’D’
+k {ek}= t s with
+t {ek
+t
+,1}+{el
+s
+,2} else {ek
+t
+,1}=Uev(CTSTC
+Fi
+o
+r
+n
+s
+t
+t
+r
+L
+a
+e
+c
+g
+t,t
+0
+|{CNTRL=r(1)})
+with
+{ek,1}+{el,2}=U ∪V {el s ,2}=Uev(CTSTC Se o c n o t n r d a L ct eg ,t 0 |{CNTRL=r(2)})
+t s
+and (cid:40) RPA if CNTRL=RFL
+U ={ek,1}(cid:52){el,2} r(1) =
+t s RPL else
+V ={xm+ym}
+τ τ (cid:40)
+where for any two events xk t ∈ {ek t ,1}, y s l ∈ {el s ,2} we have r(2) = RPL if CNTRL=RFL
+xk =yl ⇐⇒ t=s∧k=l,(cid:52)isthedistinctunion-operator, RPA else
+t s
+andxk+yl =zm withτ =t=s,m=k=l∈{IED,IP,PR}
+t s τ
+indicates that any two congruent events of type IED, IP, or
+PR are merged into a new aggregate event (see payoff and
+state transition function below).
+CE Same as PAM
+SWAPS: State Variables Initialization
+State Initialization per t Comments
+0
+Md Md =max(Usv(CTSTContract,t ,Tmd),Usv(CTSTContract ,t ,Tmd))
+t0 FirstLeg 0 SecondLeg 0
+Ipac Ipac = Usv(CTSTContract,t ,Ipac | {CNTRL = r(1)})+ with
+t0 FirstLeg 0 (cid:40)
+Usv(CTSTC Se o c n o t n r d a L ct eg ,t 0 ,Ipac |{CNTRL=r(2)}) r(1) = RPA if CNTRL=RFL
+RPL else
+(cid:40)
+RPL if CNTRL=RFL
+r(2) =
+RPA else
+Prf Same as PAM
+Sd Same as PAM
+SWAPS: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+Ipac =Usv(CTSTContract,t,Ipac |{CNTRL=r(1)})
+t+ FirstLeg
++Usv(CTSTContract ,t,Ipac |{CNTRL=r(2)})
+SecondLeg
+AD POF AD PAM() (cid:40) Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+t+ Y(t−,t)
+FER else
+Y(t−,t+)
+Sd =t
+t+
+Ipac =Usv(CTSTContract,t,Ipac |{CNTRL=r(1)})
+t+ FirstLeg
+PRD X C C U U R RS(t)((−1)PPRD +Usv(CTSTC Se o c n o t n r d a L ct eg ,t,Ipac |{CNTRL=r(2)})
++Usv(CTSTContract,t,Ipac |{CNTRL=r(1)})
+FirstLeg Sd =t
++Usv(CTSTContract ,t,Ipac | {CNTRL =
+t+
+SecondLeg
+r(2)}))
+Ipac =0.0
+TD XCURS(t)(PTD t+
+CUR Sd =t
++Usv(CTSTContract,t,Ipac |{CNTRL=r(1)}) t+
+FirstLeg
++Usv(CTSTContract ,t,Ipac | {CNTRL =
+SecondLeg
+r(2)}))
+Ipac =Usv(CTSTContract,t,Ipac |{CNTRL=r(1)})
+t+ FirstLeg
+z
+τ
+m f(xm
+τ
+)+f(y
+τ
+m) +Usv(SecondLeg,t,Ipac |{CNTRL=r(2)})
+Sd =t
+t+
+CE POF CE PAM() STF AD SWAPS()
+7.14. CAPFL: Cap-Floor.
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 27 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 27
+CAPFL: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+k {ek}={xk+yl}
+t t s
+for all events xk ∈ Uev(CTSTContract ,t | {CNTRL =
+t Underlying 0
+RPA}), yl ∈ Uev(CTSTContract ,t | {CNTRL =
+s Underlying 0
+RPA,RRLC=RRLC,RRLF=RRLF}) with t=s∧k =l=IP.
+That is, any two congruent events of the child-contract
+schedule, evaluated once without RRLC,RRLF defined and
+once with the attributes defined, which are of type IP are
+merged intoanewaggregate event(seepayoffandstatetran-
+sition function below).
+CE Same as PAM
+CAPFL: State Variables Initialization
+State Initialization per t Comments
+0
+Md Md = max(Usv(CTSTContract ,t ,Tmd | {CNTRL =
+t0 Underlying 0
+RPA}),
+Usv(CTSTContract ,t ,Tmd | {CNTRL =
+Underlying 0
+RPA,RRLC=RRLC,RRLF=RRLF}))
+Ipac Ipac =R(CNTRL)abs(
+t0
+Usv(CTSTContract ,t ,Ipac |{CNTRL=r(1)})
+Underlying 0
+−Usv(CTSTContract ,t ,Ipac | {CNTRL =
+Underlying 0
+RPA,RRLC=RRLC,RRLF=RRLF}))
+Prf Same as PAM
+Sd Same as PAM
+CAPFL: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+Ipac =R(CNTRL)abs(Usv(CTSTContract ,t,Ipac |{CNTRL=RPA})
+t+ Underlying
+−Usv(CTSTContract ,t,Ipac |{CNTRL=RPA,
+AD POF AD PAM() Underlying
+RRLC=RRLC,RRLF=RRLF}))
+Sd =t
+t+
+Ipac =R(CNTRL)abs(Usv(CTSTContract ,t,Ipac |{CNTRL=RPA})
+t+ Underlying
+−Usv(CTSTContract ,t,Ipac |{CNTRL=RPA,
+PRD XCURS(t)((−1)PPRD+R(CNTRL)abs( Underlying
+CUR
+Usv(CTSTContract ,t,Ipac | {CNTRL = RRLC=RRLC,RRLF=RRLF}))
+Underlying
+RPA})− Sd =t
+t+
+Usv(CTSTContract ,t,Ipac |{CNTRL=RPA,
+Underlying
+RRLC=RRLC,RRLF=RRLF})))
+Ipac =0.0
+TD XCURS(t)(PTD + R(CNTRL)abs( t+
+CUR Sd =t
+Usv(CTSTContract ,t,Ipac | {CNTRL = t+
+Underlying
+RPA})−
+Usv(CTSTContract ,t,Ipac |{CNTRL=RPA,
+Underlying
+RRLC=RRLC,RRLF=RRLF})))
+Ipac =0.0
+zm R(CNTRL)abs(f(xm)−f(ym)) t+
+τ τ τ Sd =t
+where abs(u) defines that the absolute value of u t+
+is taken.
+CE POF CE PAM() STF AD CAPFL()
+7.15. OPTNS: Option.
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 28 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 28
+Continued from previous page
+Event Schedule Comments
+OPTNS: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+MD tMD =MD
+ Xd if Xd (cid:54)=∅
+ t0 t0
+XD tXD = infτ(eXD) else if τ(eXD)(cid:54)=∅∧OPXT(cid:54)=(cid:48) E(cid:48) with
+∅ else eXD =e∈Oev(i,XD,t 0 )|τ(e)≤Md t0
+and
+i=CTSTContract (i)
+CoveredContract
+(cid:40)
+∅ if XD=∅
+STD tSTD =
+XD+STD else
+CE Same as PAM
+OPTNS: State Variables Initialization
+State Initialization per t Comments
+0
+Xd Xd =XD
+t0
+Xa Xa =XA
+t0
+Prf Same as PAM
+Sd Same as PAM
+OPTNS: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() Sd =t
+t+
+PRD XCURS(t)(−1)PPRD STF PRD STK()
+CUR
+TD XCURS(t)PTD STF TD STK()
+CUR
+ Xd if Xd (cid:54)=∅
+ t− t−
+Xd = ∅ else if x=0.0
+MD 0.0
+t+
+t
+else
+Sd =t
+t+
+with
+
+max(S −OPS1,0) if OPTP=’C’
+max(OP t
+S1−S ,0) else if OPTP=’P’
+x= t
+ max(
++
+S t
+m
+−
+ax
+O
+(
+P
+O
+S
+P
+1
+S
+,
+2
+0)
+−S ,0)
+else
+t
+S =Orf(Uca(CTSTContract ,MOC),t)
+t Underlying
+
+max(S −OPS1,0) if OPTP=’C’
+max(OP t
+S1−S ,0) else if OPTP=’P’
+Xa = t
+XD 0.0
+t+
+ max(
++
+S t
+m
+−
+ax
+O
+(
+P
+O
+S
+P
+1
+S
+,
+2
+0)
+−S ,0)
+else
+t
+Sd =t
+t+
+with
+S =Orf(Uca(CTSTContract ,MOC),t)
+t Underlying
+Xa =0.0
+STD XCURS(t)R(CNTRL)Xa
+t+
+CUR t− Sd =t
+t+
+CE POF CE PAM() STF AD OPTNS()
+7.16. FUTUR: Future.
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 29 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 29
+Continued from previous page
+Event Schedule Comments
+FUTUR: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+MD Same as OPTNS
+XD Same as OPTNS
+STD Same as OPTNS
+CE Same as PAM
+FUTUR: State Variables Initialization
+State Initialization per t Comments
+0
+Xd Same as OPTNS
+Xa Same as OPTNS
+Prf Same as PAM
+Sd Same as PAM
+FUTUR: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+AD POF AD PAM() STF AD OPTNS()
+PRD POF PRD OPTNS() STF PRD STK()
+TD POF TD OPTNS() STF TD STK()
+(cid:40)
+∅ if x=0.0
+Xd =
+MD 0.0
+t+
+t else
+Sd =t
+t+
+with
+x=S −PFUT
+t
+S =Orf(Uca(CTSTContract ,MOC),t)
+t Underlying
+Xa =S −PFUT
+t+ t
+XD 0.0
+Sd =t
+t+
+with
+S =Orf(Uca(CTSTContract ,MOC),t)
+t Underlying
+STD POF STD OPTNS() STF STD OPTNS()
+CE POF CE PAM() STF AD FUTUR()
+7.17. CEG: Credit Enhancement Guarantee.
+CEG: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+PRD Same as PAM
+TD Same as PAM
+(cid:40)
+∅ if FER=∅∨FER=0
+FP (cid:126)tFP = with
+S(s,FECL,T) else ∅ if FEANX=∅∧FECL=∅
+
+s= PRD+FECL else if FEANX=∅
+FEANX
+else
+(cid:40)
+MD if tXD =∅
+T =
+tXD else
+(cid:40)
+Md if tXD =∅
+MD tMD = t0
+∅ else
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 30 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 30
+Continued from previous page
+Event Schedule Comments
+ Xd if Xd (cid:54)=∅
+ t0 t0
+XD tXD = infτ(eCE) else if τ(eCE)(cid:54)=∅ with
+∅ else eCE =e∈Oev(i,CE,t 0 )|Prf τ(e)+ ==CET∧
+τ(e)≤Md
+t0
+and
+i=CTSTContract (i)
+CoveredContract
+STD Same as OPTNS
+CE Same as PAM
+CEG: State Variables Initialization
+State Initialization per t Comments
+0
+(cid:40)
+MD if MD(cid:54)=∅
+Md Md = with
+t0 max(τ({ek
+t
+})) else {ek
+t
+}={ek
+t
+,1}∪{ek
+t
+,2}∪...∪{ek
+t
+,n}
+{ek,i}=Uev(CTSTContract (i),t |{
+t CoveredContract 0
+})n=|CTSTContract |
+CoveredContract
+
+0.0 if t ≥Md
+ 0 t0
+Nt Nt t0 =
+C
+C
+E
+E
+C
+C
+V
+V
+R
+R
+(
+(
+C
+C
+N
+N
+T
+T
+R
+R
+L
+L
+)
+)N
+(cid:80)
+T
+| i I = | 1 n i e
+e
+l
+l
+s
+s
+e
+e if NT(cid:54)=∅ with
+ U U
+s
+s
+v
+v
+(
+(
+I
+I
+(
+(i
+i)
+)
+,
+,
+t
+t 0
+,
+,
+N
+N
+t
+t
+|
+|
+{
+{
+x
+x
+}
+}
+)
+)
+e
+if
+lse
+C
+i
+E
+f
+GE
+C
+=
+EG
+N
+E=
+O
+NI
+n = 0
+i Or +
+f(
+U
+U
+s
+c
+v
+a
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+M
+0 ,I
+O
+p
+C
+ac
+),
+|
+t
+{
+)
+x})
+else
+0
+where
+I =CTSTContract
+CoveredContract
+
+ 0
+F
+.
+E
+0
+AC
+i
+e
+f
+lse
+F
+i
+E
+f
+R=
+FE
+∅
+AC(cid:54)=∅
+Feac Feac = with
+t0  N
+Y
+t t
+(
+0
+tF
+Y
+P
+(
+−
+t−
+,t
+,
+0)
+t 0 )
+R
+FE
+(
+R
+CNTRL)FER
+e
+e
+l
+l
+s
+s
+e
+e
+if FEB=’N’ tFP− =supt∈(cid:126)tFP |t<t 0
+Y(tFP−,tFP+) tFP+ =inft∈(cid:126)tFP |t>t
+0
+Xd Same as OPTNS
+Xa Same as OPTNS
+Prf Same as PAM
+Sd Same as PAM
+CEG: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+Feac =
+t− t− t−
+AD POF AD PAM()
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Sd =t
+t+
+with
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 31 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 31
+Continued from previous page
+Event Payoff Function State Transition Function
+(cid:40)
+Nt if NT(cid:54)=∅
+Nt = t−
+t+
+CECV
+(cid:80)|I|
+n else
+PRD POF PRD STK() i=1 i
+Feac =Feac
+t+ t0
+Sd =t
+t+
+with
+ Usv(I(i),t,Nt |{}) if CEGE=NO
+Usv(I(i),t,Nt
+|{}) else if CEGE=NI
+n =
+i Or +
+f(
+U
+U
+s
+c
+v
+a
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+M
+,Ip
+O
+a
+C
+c
+)
+|
+,t
+{
+)
+})
+else
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+where
+I =CTSTContract
+CoveredContract
+(cid:40)
+Nt if NT(cid:54)=∅
+Nt = t−
+FP X C C U U R RS(t)R(CNTRL)FER if FEB=A t+ CECV (cid:80) i |I = | 1 n i else
+X
+C
+C
+U
+U
+R
+RS(t) (cid:0) Feac
+t−
++Nt
+t−
+Y(t−,t)FER (cid:1) else Feac
+t+
+=0.0
+Sd =t
+t+
+with
+ Usv(I(i),t,Nt |{}) if CEGE=NO
+Usv(I(i),t,Nt
+|{}) else if CEGE=NI
+n =
+i Or +
+f(
+U
+U
+s
+c
+v
+a
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+M
+,Ip
+O
+a
+C
+c
+)
+|
+,t
+{
+)
+})
+else
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+where
+I =CTSTContract
+CoveredContract
+Nt =0.0
+t+
+MD 0.0
+Sd =t
+t+
+(cid:40)
+Nt else if NT(cid:54)=∅
+Nt = t−
+t+
+CECV
+(cid:80)|I|
+n else
+i=1 i
+(cid:40)
+Feac +Y(Sd ,t)Nt FER if FEB=’N’
+XD POF XD OPTNS() Feac = t− t− t−
+t+ Y(tFP−,t)
+R(CNTRL)FER else
+Y(tFP−,tFP+)
+Xa =CECVNt
+t+ t−
+Sd =t
+t+
+with
+ Usv(I(i),t,Nt |{}) if CEGE=NO
+Usv(I(i),t,Nt
+|{}) else if CEGE=NI
+n =
+i Or +
+f(
+U
+U
+s
+c
+v
+a
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+M
+,Ip
+O
+a
+C
+c
+)
+|
+,t
+{
+)
+})
+else
+tFP− =supt∈(cid:126)tFP |t<t
+0
+tFP+ =inft∈(cid:126)tFP |t>t
+0
+where
+I =CTSTContract
+CoveredContract
+Nt =0.0
+t+
+STD X C C U U R RS(t)(Xa t− +Feac t− ) Feac t+ =0.0
+Sd =t
+t+
+CE POF CE PAM() STF AD CEG()
+7.18. CEC: Credit Enhancement Collateral.
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 32 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 32
+CEC: Contract Schedule
+Event Schedule Comments
+AD Same as PAM
+XD Same as CEG
+STD Same as CEG
+MD Same as CEG
+CEC: State Variables Initialization
+State Initialization per t Comments
+0
+(cid:40)
+MD if MD(cid:54)=∅
+Md Md = with
+t0 max(τ({ek
+t
+})) else {ek
+t
+}={ek
+t
+,1}∪{ek
+t
+,2}∪...∪{ek
+t
+,n}
+{ek,i}=Uev(CTSTContract (i),t |{
+t CoveredContract 0
+})n=|CTSTContract |
+CoveredContract
+(cid:40)
+0.0 if t ≥Md
+Nt Nt = (cid:16) (cid:17)
+0 t0
+with
+t0 min (cid:80)| j J = | 1 v j ,CECV (cid:80)| i I = | 1 n i else  U U
+s
+s
+v
+v
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+t 0
+,
+,
+N
+N
+t
+t
+|
+|
+{
+{
+}
+}
+)
+)
+e
+if
+lse
+C
+i
+E
+f
+GE
+C
+=
+EG
+N
+E=
+O
+NI
+n = 0
+i Or +
+f(
+U
+U
+s
+c
+v
+a
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+M
+0 ,I
+O
+p
+C
+ac
+),
+|
+t
+{
+)
+})
+else
+0
+v =Orf(Uca(J(j),MOC),t )
+j 0
+I =CTSTContract
+CoveredContract
+J =CTSTContract
+CoveringContract
+Sd Same as PAM
+CEC: State Transition Functions and Payoff Functions
+Event Payoff Function State Transition Function
+(cid:40)
+0.0 if t≥Md
+Nt = (cid:16) (cid:17)
+t0
+AD POF AD PAM()
+t+
+min
+(cid:80)|J|
+v ,CECV
+(cid:80)|I|
+n else
+j=1 j i=1 i
+Sd =t
+t+
+with
+ Usv(I(i),t ,Nt |{}) if CEGE=NO
+Usv(I(i),t 0
+,Nt |{}) else if CEGE=NI
+n = 0
+i Or +
+f(
+U
+U
+s
+c
+v
+a
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+M
+0 ,I
+O
+p
+C
+ac
+),
+|
+t
+{
+)
+})
+else
+0
+v =Orf(Uca(J(j),MOC),t )
+j 0
+I =CTSTContract
+CoveredContract
+J =CTSTContract
+CoveringContract
+ 
+|J| |I|
+(cid:88) (cid:88)
+XD POF XD OPTNS()
+Nt t+ =min v j ,CECV n i
+j=1 i=1
+Sd =t
+t+
+with
+ Usv(I(i),t ,Nt |{}) if CEGE=NO
+Usv(I(i),t 0
+,Nt |{}) else if CEGE=NI
+n = 0
+i Or +
+f(
+U
+U
+s
+c
+v
+a
+(
+(
+I
+I
+(
+(
+i
+i
+)
+)
+,
+,
+t
+M
+0 ,I
+O
+p
+C
+ac
+),
+|
+t
+{
+)
+})
+else
+0
+v =Orf(Uca(J(j),MOC),t )
+j 0
+I =CTSTContract
+CoveredContract
+J =CTSTContract
+CoveringContract
+Continued on next page
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1
+
+===== [原文第 33 页] =====
+
+ACTUS: The algorithmic representation of financial contracts 33
+Continued from previous page
+Event Payoff Function State Transition Function
+Nt =0.0
+STD XCURS(t)Nt
+t+
+CUR t− Sd =t
+t+
+Nt =0.0
+t+
+MD 0.0
+Sd =t
+t+
+Copyright (cid:13)c 2018–present by ACTUS Financial Research Foundation v1.1

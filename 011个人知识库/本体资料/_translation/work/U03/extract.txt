@@ -1,0 +1,1302 @@
+
+===== [原文第 1 页] =====
+
+AppliedOntology0(0)1 1
+IOSPress
+DOLCE: A Descriptive Ontology for
+1
+Linguistic and Cognitive Engineering
+StefanoBorgo∗,RobertaFerrario,AldoGangemi,NicolaGuarino,ClaudioMasolo,
+DanielePorello,EmilioM.SanfilippoandLaureVieu
+Abstract.DOLCE,thefirsttop-level(foundational)ontologytobeaxiomatized,hasremainedstablefortwentyyearsandtoday
+is broadly used in a variety of domains. DOLCE is inspired by cognitive and linguistic considerations and aims to model a
+commonsenseviewofreality,liketheonehumanbeingsexploitineverydaylifeinareasasdiverseassocio-technicalsystems,
+manufacturing,financialtransactionsandculturalheritage.DOLCEclearlyliststheontologicalchoicesitisbasedupon,relies
+on philosophical principles, is richly formalized, and is built according to well-established ontological methodologies, e.g.
+OntoClean.Becauseofthesefeatures,ithasinspiredmostoftheexistingtop-levelontologiesandhasbeenusedtodevelopor
+improvestandardsandpublicdomainresources(e.g.CIDOCCRM,DBpediaandWordNet).Beingafoundationalontology,
+DOLCEisnotdirectlyconcernedwithdomainknowledge.Itspurposeistoprovidethegeneralcategoriesandrelationsneeded
+togiveacoherentviewofreality,tointegratedomainknowledge,andtomediateacrossdomains.Inthese20yearsDOLCEhas
+shownthatappliedontologiescanbestableandthatinteroperabilityacrossreferenceanddomainontologiesisareality.This
+paperbrieflyintroducestheontologyandshowshowtouseitonafewmodelingcases.
+Keywords:DOLCE,Foundationalontology,Ontologicalanalysis,Formalontology,Usecases
+Introduction
+As a foundational ontology, DOLCE 2 provides general categories and relations that can be reused in
+differentapplicationscenariosbyspecializingthemtothespecificdomainstobemodeled.
+Inordertorelyonwell-establishedmodelingprinciplesandtheoreticalbases,itisacommonpractice
+for the categories and relations of foundational ontologies to be philosophically grounded. This is one
+of the reasons why the ontological analysis preceding modeling is of paramount importance. A care-
+ful choice and characterization of categories and relations produces indeed ontologies that have higher
+chancesofbeinginteroperable,oratleastofunderstandingpotentialobstaclestointeroperability.Inpar-
+ticular,whenthisstrategyisappliedtofoundationalontologies,interoperabilityispossiblealsobetween
+thedomainontologiesalignedtothem.
+Fromaphilosophicalperspective,DOLCEadoptsadescriptive(ratherthanreferentialist)metaphysics,
+asitsmainpurposeistomakeexplicitalreadyexistingconceptualizationsthroughtheuseofcategories
+whose structure is influenced by natural language, the makeup of human cognition, and social prac-
+tices. As a consequence, such categories are mostly situated at a mesoscopic level, and may change
+whilescientificknowledgeorsocialconsensusevolve.Also,DOLCE’sdomainofdiscourseisformedby
+particulars,whilepropertiesandrelationsaretakentobeuniversals.
+1ThispaperisapresentationofDOLCEbasedon(Masoloetal.,2003)andexperienceacquiredwithitsapplication.
+*Correspondingauthor.E-mail:stefano.borgo@cnr.it.
+2http://www.loa.istc.cnr.it/index.php/dolce/
+1570-5838/$35.00©0–IOSPressandtheauthors.Allrightsreserved
+3202
+guA
+3
+]IA.sc[
+1v79510.8032:viXra
+
+===== [原文第 2 页] =====
+
+2 S.Borgoetal./DOLCE
+Oncetheintendedmeaningofthetermsdenotingtherelevantontologycategorieshasbeenanalyzed,
+it should be expressed in a way that is as semantically transparent as possible. To this aim, DOLCE is
+equipped with a rich axiomatization in first-order modal logic. Such richness greatly enhances expres-
+sivenessbut,ontheotherhand,itmakesfoundationalontologiesnoncomputable,duetothewell-known
+trade-off between formal expressiveness and computability. For this reason, approximated and partial
+translationsexpressedinapplication-orientedlanguagesareoftenprovided,asisthecasefor DOLCE.3
+Abitofhistoryof DOLCE
+ThefirstcomprehensivepresentationofDOLCEappearedinthedeliverablesoftheWonderWebproject
+in the early 2000s and in particular (Masolo et al., 2003). Following this work, several application-
+oriented, “lite” versions were later published, including DOLCE-lite, DOLCE-ultralite, and DOLCE-zero
+(PaulheimandGangemi,2015),see(PresuttiandGangemi,2016)forasummary,andwidelyused(see
+also Sect. 4). The present article is mainly based on the work of Masolo et al. (2003) with the addition
+ofconcepts,e.g.roles,asintroducedbyBorgoandMasolo(2009).
+TheanalysisunderlyingtheformalizationofDOLCEleveragesthetechniquesofontologicalengineer-
+ing and the study of classes’ meta-properties of the OntoClean methodology, firstly developed in the
+early 2000s by Guarino and Welty (2002) and later revised by Guarino and Welty (2009) and Guarino
+(2009).
+A later work presented by Masolo et al. (2004) introduced social roles and concepts within DOLCE
+through a reification pattern, allowing in this way to introduce them as particulars into the domain of
+discourse.
+In 2009, DOLCE-CORE was introduced in Borgo and Masolo (2009). The main purpose behind this
+work was that of simplifying the whole system, making it more usable in applications, and at the same
+timeacceptableunderdifferentphilosophicalstands.Suchsimplificationwasalsointendedtofacilitate
+thetaskoffurtherextendingtheontology.Inparticular,someofthechangesintroducedbyDOLCE-CORE
+are: the adoption of the notion of concept as an ontology category, a better explanation on how to dis-
+tinguish and formalize properties, the formalization of the notion of resemblance to facilitate the use
+of qualities, and the possibility of having more quality spaces associated to the same quality. Further
+changes include the definition of different parthood relations depending on ontological categories, the
+introduction of a notion of time regularity, and a simplification concerning the most basic categories,
+which in DOLCE were called ‘endurant’ and ‘perdurant’ and which become ‘object’ and ‘event’ in
+DOLCE-CORE and can be distinguished based on whether they have space or time as main dimension,
+respectively.
+Leavingasidethesetheoreticalstudies,DOLCEhasremainedfixedovertheyearsfulfillingthepurpose
+of top-level ontologies to provide a solid and stable basis for modeling different domains, in this way
+ensuringinteroperabilityofreferenceanddomainontologiesthatuseDOLCE.Throughtheyears,DOLCE
+hasbeenenrichedwithmodulestoextendandspecializeit.Thesemodulesfacilitatetheapplicationand
+coherentuseoftheontology.Someextensionstackleknowledgerepresentation’sspecificissues,likethe
+modelingofrolesbyMasoloetal.(2004),ofartifactsbyVieuetal.(2008)andbyBorgoetal.(2014),
+and of modules by Ferrario and Porello (2015). Others showed a possible integration with machine
+learningandinparticularcomputervision(Conigliaroetal.,2017).Extensionstothemodelingofsocial
+3Giventheemphasisonformalexpressivity,recallthatfoundationalontologiesarenotdirectlyusedforapplications;rather,
+theyprovideconceptualhandlestosolvecasesofmisunderstandingsduetothelimitationsofexpressivenessoftheapplication
+languages.
+
+===== [原文第 3 页] =====
+
+S.Borgoetal./DOLCE 3
+(BottazziandFerrario,2009;Porelloetal.,2013,2014a)andcognitiveaspects(FerrarioandOltramari,
+2004;Biccherietal.,2020)havealsobeenproposed.Today DOLCE isbecomingpartoftheISO21838
+standard, under development, and is available also in CLIF, a syntax of Common Logic ISO 24707
+(2018).4
+The remaining of the paper is organized as follows: section 1 introduces the most fundamental cate-
+gories and relations of DOLCE, which are axiomatized in section 2. With the aim of enhancing under-
+standing,section3showstheapplicationofDOLCE’saxiomstofivemodelingexamples.Beforelooking
+atthestructureoftheontology,weshallspendsomewordsonitshistory.
+1. Principlesandstructureof DOLCE
+AsdepictedinthetaxonomyinFigure1,thebasiccategoriesofDOLCEareendurant(akacontinuant),
+perdurant(occurrent),quality,andabstract.
+Fig.1.ThetaxonomyofDOLCEextendedwiththesubcategoriesConcept,Role,andArtefact.
+I.Continuantvs.occurrent.. Thedistinctionbetweenendurantsandperdurantsisinspiredbythephilo-
+sophicaldebateaboutchangeintime.Inparticular,whileendurantsmayacquireandlosepropertiesand
+parts through time, perdurants are fixed in time. Their fundamental difference concerns therefore their
+presence in time: endurants are wholly present (i.e., with all their parts) at any time in which they are
+present; differently, perdurants can be partially present, so that at any time in which they unfold only a
+partofthemispresent.Examplesofendurantsareatable,aperson,acat,oraplanet,whileexamplesof
+perdurantsareatennismatch,aconferencetalkoramanufacturingprocessproducingacertainitem.
+Therelationconnectingendurantsandperdurantsiscalledparticipation.Anendurantcanbeintime
+by participating in a perdurant, and perdurants happen in time by having endurants as participants. For
+instance, a person is in time by participating to her own life, and a conference talk happens if at least
+onepresenter(orattendant)participatestoit.
+4 DOLCEinCLIF,OWLetc.canbefoundathttp://www.loa.istc.cnr.it/index.php/dolce/togetherwithadditionalpapersand
+materials.
+
+===== [原文第 4 页] =====
+
+4 S.Borgoetal./DOLCE
+II. Independent vs. dependent entity.. This distinction is found across the entire taxonomy of DOLCE.
+For instance, features (e.g., edges, holes, bumps, etc.) are endurants whose existence depends on some
+physical object (the feature bearer), while physical objects are independententities, i.e., their existence
+doesnotrequireotherendurantstoexist.Notethatifwetakeanotionofcross-categoricaldependence,
+only abstract entities turn out to be independent in DOLCE. For instance, since a physical object neces-
+sarily participates in an event (namely, its life), every physical object requires the existence of at least
+oneevent(andviceversa).
+III. Processes vs. events.. In DOLCE processes and events are special types of perdurants. As it can
+be seen from Figure 1, DOLCE covers various classes of perdurant following taxonomic distinctions
+found in both philosophy and linguistics. In particular, a perdurant(-type) is stative or eventive accord-
+ing to whether it holds of the mereological sum of two of its instances, i.e. if it is cumulative or not.
+Common examples of stative perdurants are states; e.g., a sitting state is stative because the sum of
+two sittings is still a sitting. Among stative perdurants, processes are cumulative but not homeomeric,
+namely, they have parts of different types; e.g., there are (even very short) temporal parts of a running
+thatarenotthemselvesrunnings.Finally,eventiveoccurrences(events)arenotcumulative,andtheyare
+calledachievementsiftheyareatomic,otherwisetheyareaccomplishments.5
+IV.Properties,qualities,quantities.. DOLCEcoverstheseentitiesthroughthegeneralnotionofquality.6
+Qualities are, roughly speaking, what can be perceived and measured; they are particulars inhering in
+endurants or perdurants. For example, when we talk about the red of a rose, we are talking about a
+particular quality (that specific red) which inheres in a particular endurant (that specific rose). See also
+Section 3.3.1. Qualities are therefore specific to their bearers (this is why they are called individual
+qualitiesin DOLCE),andtheyarepresentateachtimeinwhichtheirbearersarepresent.Dependingon
+the entities in which they inhere (qualities are dependent entities indeed), DOLCE identifies qualities of
+different types, namely, physical, temporal or abstract qualities. Moreover, since complex qualities can
+havequalitiesthemselves,DOLCEincludesanotionofdirectqualitytodistinguishqualitiesofendurants,
+perdurantsandabstracts,fromqualitiesofqualities.
+To compare qualities of the same kind, e.g., the color of a rose and the color of a book cover, the
+categoryofqualeisintroduced.Aqualeisthepositionoccupiedbyanindividualqualitywithinaquality
+space.7 In our example, if the rose and the book cover exhibit the same shade of red, their individual
+colorsoccupythesameposition(quale)inthecolorspace.Hence,thetwoqualitiesaredistinctbutthey
+havethesamequale(withinthesamecolorspace).
+V.FunctionandRole.. DOLCEdoesnotformalizefunctionsandroles,althoughthesehavebeenwidely
+investigatedandrepresentedinDOLCE-drivenapproaches(Borgoetal.,2010;Masoloetal.,2004).Roles
+are represented as (social) concepts, which are connected to other entities (like endurants, perdurants,
+and abstracts) by the relation of classification. In particular, roles are concepts that are anti-rigid and
+founded, meaning that (i) they have dynamic properties8 and (ii) they have a relational nature, i.e. they
+dependonotherrolesandoncontexts.
+5AssaidintheIntroduction,endurantsarecalled‘objects’,andperdurants‘events’in DOLCE-CORE.Thisterminological
+differenceisduetochangesintheformalizationoftheontologyeventhoughthetwosystemslargelyoverlap.
+6Recallthat‘property’isgenerallyusedinanalyticmetaphysicsassomethingwhichcanbeinstantiated.Wetreatproperty
+hereinamorerestrictedsense;informally,assynonymof‘characteristic’or‘attribute’.
+7QualityspacesinDOLCEarebasedonGärdenfors’conceptualspaces(Gärdenfors,2000).
+8Forinstance,eachrolecanbeplayedbydifferententitiesatthesameoratdifferenttimes,thesameentitycanplayaroleat
+differenttimesordiscontinuously,oritcanplaydifferentrolesatthesameoratdifferenttimes.
+
+===== [原文第 5 页] =====
+
+S.Borgoetal./DOLCE 5
+VI. Relations.. An important relation in DOLCE is parthood, which is time-indexed when connecting
+endurants and a-temporal when holding between perdurants or abstracts, i.e. between entities that do
+not change in time. Constitution is another temporalized relation in DOLCE, holding between either
+endurants or perdurants. It is often used to single out entities that are spatio-temporally co-located but
+nonethelessdistinguishablefortheirhistories,persistenceconditions,orrelationalproperties.Atypical
+example of constitution is the relation between a statue and the amount of matter it is built with. The
+former started to exist at a later moment with respect to the latter; the latter can survive the destruction
+oftheformerandonlyfortheformertheexistenceofasculptorisanecessaryconditionofexistence.
+Thelastbasiccategoryoftheontologyisthatofabstracts.Theseareentitiesthathaveneitherspatial
+nortemporalqualitiesandarenotqualitiesthemselves.Wewillnotdealwiththeminthecurrentpaper,
+soitshouldsufficetogiveafewexamples:qualityregions(andthereforealsoqualityspaces),sets,and
+facts. Also, although DOLCE has other important categories and relations, in the present paper we will
+focus especially on those just presented, as they will be discussed in the following in the light of their
+axiomatizationandusedfortheformalizationofthecasesinSection3.
+2. Theformalizationof DOLCE inFirst-OrderLogic
+The formal theory of DOLCE is written in the first-order quantified modal logic QS5, including the
+BarcanandtheconverseBarcanformula,cf.(FittingandMendelsohn,2012).Theseassumptionsentail
+apossibilisticviewoftheentities:thedomainofquantificationcontainsallpossibleentities,regardless
+oftheiractualexistence.
+Herewepresentanexcerptoftheaxiomatization,focusingontheaxiomsrequiredforthesubsequent
+examples, that provides a general view of the DOLCE approach. An exhaustive presentation of DOLCE
+was given by Masolo et al. (2003) and a proof of consistency was provided by Kutz and Mossakowski
+(2011).Inthefollowingparagraphs,nexttoeachaxiomanddefinitionwereportthelabelofthatformula
+in the primary presentation, cf. (Masolo et al., 2003). DOLCE is here extended to include the category
+of Concepts (C) and Roles (RL) and the relation of classification (CF), as we shall see below; their
+formalizationistakenfrom(Masoloetal.,2004).9
+2.1. Taxonomy
+Assaid,thetaxonomyofDOLCEisshowninFigure1.Weomitinthefollowingthetaxonomicaxioms
+whichcanbefoundin(Masoloetal.,2003).Withrespecttotheoriginalversion,weincludeinthispaper
+the categories Concept and Role as specializations of Non-Agentive Social Object, and the category
+Artefact as specialization of Non-Agentive Physical Object. These will be used in the formalization of
+theexamples.
+2.2. Mereology
+DOLCE assumes two primitive parthood relations: atemporal (P(x,y) for ‘x is part of y’) and time-
+dependent (P(x,y,t) for ‘x is part of y at time t’) parthood. The same predicate symbol P is used for
+9A CLIF version of DOLCE plus the theory of concepts and roles from (Masolo et al., 2004) is formalized and proved
+consistentbymeansofMace4.Thetheorytheproofofconsistencyandfurthermaterialcanbedownloadedathttp://www.loa.
+istc.cnr.it/index.php/dolce/
+
+===== [原文第 6 页] =====
+
+6 S.Borgoetal./DOLCE
+both relations. The first follows the principles of the General Extensional Mereology (GEM), whereas
+temporaryparthooddropstheantisymmetryaxioms,cf.(Masoloetal.,2003,p.33).
+Herewegivesomeaxiomsanddefinitionsrelativetotemporaryparthood,whichwewilluseinSection
+3.1 (in the rest of this section Ddn and Adn are the labels of definitions and axioms, respectively, used
+in(Masoloetal.,2003)).Intheformulas,PRE(x,t)reads‘x ispresentattimet’;PP(x,y,t)reads‘x is
+a proper part of y at t’ and O(x,y,t) reads ‘x and y overlap at time t’. The expression x+ y reads ‘the
+te
+temporary sum of x and y’, and σ xϕ(x) reads ‘the termporary fusion of each x that satisfies ϕ’. After
+te
+theformulaswegiveadescriptioninnaturallanguage.
+a1 P(x,y,t) → ED(x)∧ED(y)∧T(t) (Temporaryparttyping,cf.Ad10)
+a2 P(x,y,t) → PRE(x,t)∧PRE(y,t) (cf.Ad17)
+def
+d1 PP(x,y,t) = P(x,y,t)∧¬P(y,x,t) (Temporaryproperpart,cf.Dd20)
+def
+d2 O(x,y,t) = ∃z(P(z,x,t)∧P(z,y,t)) (TemporaryOverlap,cf.Dd21)
+def
+d3 x+ y = ιz∀w,t(O(w,z,t) ↔ (O(w,x,t)∨O(w,y,t))) (Temporarybinarysum,cf.Dd26)
+te
+def
+d4 σ xϕ(x) = ιz∀y,t(O(y,z,t) ↔ ∃w(ϕ(w)∧O(y,w,t))) (Temporarysum,cf.Dd27)
+te
+Axiom(a1)statesthattemporaryparthoodholdsonlybetweentwoendurantsatsometime,axiom(a2)
+statesthattohaveaparthoodrelationshipboththepartandthewholemustbepresent,while(d1)states
+that a proper part is any part which does not contain the whole itself. (d2) defines overlap as a relation
+thatholdsonapairofentitiesatthetimewhentheyhaveacommonpart.Usingoverlap,onecandefine
+binaryandunrestrictedsums,seecf.(d3)and(d4).Thesedefinitionscharacterizenewentities:thesum
+of two entities and the fusion (sum of possibly infinite entities) of all the entities that satisfy a given
+formulaϕ,whereϕdoesnotcontaintimevariables.Finally,notethatin DOLCE sum(fusion)isdefined
+also on events and on abstracts, thus including the sum (fusion) of times. We do not report these latter
+definitions since they are standard (cf. Dd18 and Dd19). We use the same notation (+ and σ) for sum
+andfusionwithorwithoutthetemporalparameterdependingontheentitiestowhichitapplies.
+2.3. Qualityandquale
+Therelationbeingaqualityof (qt)isprimitiveinDOLCE.Itsfullcharacterizationisin(Masoloetal.,
+2003, p.35). To be able to say that ‘x is a quality of y of type ϕ’ we extend it relatively to a type as
+follows:
+def
+d5 qt(ϕ,x,y) = qt(x,y)∧ϕ(x)∧SBL (Q,ϕ) (Qualityoftypeϕ,cf.Dd29)
+X
+whereSBL
+X
+(Q,ϕ)isanabbreviationforthestatementthatϕisaleafintheDOLCEhierarchyofqualities
+(i.e.itisaminimalcategoryinthequalitybranchofFig.1,cf.(Masoloetal.,2003,p.27)).
+Then, DOLCE defines the temporal quale (relation ql), i.e., the position occupied by an individual
+qualitywithinaqualityspace,asfollows(recallthat TL isthetemporallocationcategory,seeFig.1):
+def
+d6 ql (t,x) = PD(x)∧∃z(qt(TL,z,x)∧ql(t,z)) (Temporalqualeofperdurants,cf.Dd30)
+T,PD
+d7 ql (t,x) d = ef ED(x)∧t = σt′(∃y(PC(x,y,t′)) (Temporalqualeofendurants,cf.Dd31)
+T,ED
+def
+d8 ql (t,x) = ql (t,x)∨ql (t,x)∨ql (t,x) (TemporalQuale,cf.Dd35)
+T T,ED T,PD T,Q
+From(d6)thetemporalqualeofaperdurantisthequaleassociatedtothetimelocationquality(TL)of
+theperdurant,andfrom(d7)thetemporalqualeofanendurantisthesumofallthetimesduringwhich
+
+===== [原文第 7 页] =====
+
+S.Borgoetal./DOLCE 7
+the endurant participates (PC) to some perdurant. (The participation relation is formally introduced
+below.) The temporal quale of a quality (ql ) is defined in a similar way (Masolo et al., 2003, p.28).
+T,Q
+Finally,thetemporalqualeofanentityisgivenbythecollectionofallthepreviousdefinitions,(d8).
+Qualities are classified in DOLCE as physical, temporal, and abstract qualities as stated below where
+theformulasaddthataqualityinheresinoneandonlyoneentity(qt(x,y)reads‘xisaqualityofy’):
+a3 PQ(x) → ∃!y(qt(x,y)∧PED(x)) (Physicalquality,cf.Ad47)
+a4 TQ(x) → ∃!y(qt(x,y)∧PD(x)) (Temporalquality,cf.Ad46)
+a5 AQ(x) → ∃!y(qt(x,y)∧NPED(x)) (Abstractquality,cf.Ad48)
+2.4. Timeandexistence
+Actual existence in DOLCE is represented by means of the being present at (PRE) relation. The as-
+sumptionhereisthatthingsexistiftheyhaveatemporalquale.
+d9 PRE(x,t) d = ef ∃t′(ql (t′,x)∧P(t,t′)) (BeingPresentatt,cf.Dd40)
+T
+FurtherpropertiesofPREaredescribedin(Masoloetal.,2003),Section4.3.8.
+2.5. Participation
+The participation (PC) relation connects endurants, perdurants, and times, i.e. endurants participate
+in perdurants at a certain time (a6). Here we write PC(x,y,t) for ‘x participates in y at time t’. (a7)
+states that a perdurant has at least one participant and (a8) that an endurant participates in at least one
+perdurant.Axiom(a9)saysthatforanenduranttoparticipateinaperduranttheymustbepresentatthe
+same time. We also introduce the relation of constant participation (PC ), cf. (d10), i.e., participation
+C
+duringthewholeperdurant,whichwewilluseinsections3.4and3.5.
+a6 PC(x,y,t) → ED(x)∧PD(y)∧T(t) (Participationtyping,cf.Ad33)
+a7 PD(x)∧PRE(x,t) → ∃y(PC(y,x,t)) (cf.Ad34)
+a8 ED(x) → ∃y,t(PC(x,y,t)) (cf.Ad35)
+a9 PC(x,y,t) → PRE(x,t)∧PRE(y,t) (cf.Ad36)
+def
+a10 PC (x,y) = ∃t(PRE(y,t))∧∀t(PRE(y,t) → PC(x,y,t)) (Const.Participation,cf.Dd63)
+C
+2.6. Constitution
+TheconstitutionrelationKismainlyusedheretomodelthescenarioinSection3.1.Wereportonlya
+fewaxiomsrequiredtomodelthescenario(K(x,y,t)reads‘xconstitutesyattimet’).
+a11 K(x,y,t) → ((ED(x)∨PD(x))∧(ED(y)∨PD(y))∧T(t)) (Constitutiontyping,cf.Ad20)
+a12 K(x,y,t) → (PED(x) ↔ PED(y)) (cf.Ad21)
+a13 K(x,y,t) → ¬K(y,x,t) (cf.Ad24)
+(a11) states that K applies to pairs of endurants or of perdurants and a time. (a12) states that only
+physicalendurantscanconstituteanotherphysicalendurant.(a13)statesthatconstitutionisasymmetric.
+
+===== [原文第 8 页] =====
+
+8 S.Borgoetal./DOLCE
+2.7. Concepts,roles,andclassification
+As anticipated, the relation of classification (CF) is not in (Masolo et al., 2003) as it applies to the
+categoryConcept(C),andtoitssubcategoriesincludingRole(RL),whichinformallycollectsparticulars
+that classify, as introduced in (Masolo et al., 2004). We thus take the following axioms from the latter
+work(CF(x,y,t)standsfor‘atthetimet, xisclassifiedbytheconcepty’):
+a14 CF(x,y,t) → ED(x)∧C(y)∧T(t) (cf.A11in(Masoloetal.,2004)10)
+a15 CF(x,y,t) → PRE(x,t) (cf.A12in(Masoloetal.,2004))
+a16 CF(x,y,t) → ¬CF(y,x,t) (cf.A14in(Masoloetal.,2004))
+a17 CF(x,y,t)∧CF(y,z,t) → ¬CF(x,z,t) (cf.A15in(Masoloetal.,2004))
+d10 AR(x) d = ef ∀y,t(CF(x,y,t) → ∃t′(PRE(x,t′)∧¬CF(x,y,t′)) (cf.D1in(Masoloetal.,2004))
+def
+d11 RL(x) = AR(x)∧FD(x) (cf.D3in(Masoloetal.,2004))
+The classification relationship CF applies to an endurant, a concept and a time (a14), requires the
+endurant to be present when it is classified (a15), and is not symmetrical (a16). A concept can classify
+other concepts but not what the latter classify, this is stated to avoid circularity (a17). Roles (RL) are
+defined as concepts that are anti-rigid (d10) and founded (d11). Informally, the foundation property
+(FD)holdsforaconceptthatisdefinedbymeansofanotherconceptsuchthattheinstancesofthelatter
+areallexternalto(notpartof)theinstancesoftheformer(Masoloetal.,2004).
+3. Analysisandformalizationin DOLCE:examples
+WepresentinthefollowingsectionshowtoformalizethefivegivencasesaccordingtoDOLCE.Sinceto
+model some cases it is helpful to use a temporal ordering relation and since DOLCE does not formalize
+any,weintroduceonehereasfollows:‘<’isanorderingrelationoveratomicandconvexregionsoftime
+(usually, these are understood as time instants and time intervals) such that if t < t holds, then t and
+1 2 1
+t
+2
+areorderedandnonoverlapping,i.e.,¬O(t
+1
+,t
+2
+).Wewritet
+1
+⩽ t
+2
+tomeanthatt
+1
+andt
+2
+areordered,
+mayproperlyoverlap(i.e.,theyoverlapbutnoneiscompletelyincludedintheother),and,givent their
+overlappingregion,thent −t < t −tholds.
+1 2
+3.1. Case1:Composition/Constitution
+“There is a four-legged table made of wood. Some time later, a leg of the table is
+replaced. Even later, the table is demolished so it ceases to exist although the wood
+isstillthereafterthedemolition.”
+DOLCEprovidestwowaystomodelthisandsimilarexamples.Thefirstoption,whichwecallartifact-
+based and we follow here, considers entities like tables and legs as ontological entities on their own
+because of their artifactual status, namely, the fact that tables and the legs are intentionally produced
+products.Thesecondoption,calledrole-based,considerstableandlegasrolesofobjects.Inthisview,
+indeed, some objects play the role of table and leg in a given context but not necessarily. We do not
+10NotethatMasoloetal.(2004)applyclassificationonlytoendurants,thoughthepossibilityofapplyingitalsotoperdurants
+andabstractswasmentioned.HereweallowconceptstoclassifyalsoperdurantsasdoneinSection3.4
+
+===== [原文第 9 页] =====
+
+S.Borgoetal./DOLCE 9
+use this second modeling approach for Case 1 and exemplify it for Case 2 (see next section) where the
+adoption of the role perspective is more natural. Note that DOLCE is neutral with respect to the choice
+betweenthesetwomodelingapproaches:itentirelydependsonwhatonetakesasessentialpropertiesof
+an entity, that is, how one answers the question: is ‘being a table’ an essential property for that object
+or is it only an accidental condition? In this way, by using DOLCE, the knowledge engineer is free to
+choosetheoptionthatbestmatchestheirmodelingpurposesandapplicationconcerns.
+Tablesandlegsareobjectswhosekindsprovidecriteriafortheirpersistenceintime.Weshallassume
+that a table remains the same object whenever it has a suitable shape and the right functionalities, even
+though some of its legs may be substituted. For simplicity, let us assume that a table is identified by a
+tabletop, i.e., no matter what happens, a table remains the same entity provided that its tabletop is not
+substituted or destroyed. Clearly, when a leg is substituted, the quantity of wood that constitutes the
+tablechanges.Itfollowsthattheexistenceofthetabledoesnotimplythatitismadeofthesamematter
+throughout its whole life. Allowing the possibility that some entities keep existing while some of their
+parts change (or even cease to exist) is a design characteristic of DOLCE. More precisely, the ontology
+allowsdistinguishingbetweenquantitiesofmatter(e.g.,thewoodofwhichatableismade),theobject
+constituted by the matter (that object made of that wood), and the artifact (the table, i.e., the functional
+object(Mizoguchietal.,2016)).
+TheconstitutionandcompositionrelationsinDOLCEcapturedistinctformsofdependence:theformer
+isthedependence holdingbetweenentitieswithdifferentessentialproperties (intercategorical)likethe
+dependence of a table from the matter it is made of; the latter holds between entities with the same
+essential properties (intracategorical) like the dependence of a table from the tabletop and the legs.
+It follows that constitution connects elements belonging to distinct categories and that are related by
+an existential co-temporal dependence. Here, it holds between elements of the category Matter (the
+considered amount of wood) and elements of the category Physical Object (the object made of that
+wood),sinceamaterialobjectexistsattimetonlyifthereexistsattaquantityofmatterthatconstitutes
+it. Thecompositionrelation (expressedin DOLCE by parthood restrictedto thecategory atstake) holds
+insteadamongelementsofthesamecategorywhichareboundtoformamorecomplexelement.These
+aregenerallycalledcomposingpartsorcomponents.Inthiscase,compositionimpliesthattheexistence
+ofthecomposedobjectrequirestheco-temporalexistenceofitscomposingobjects.
+TheDOLCEcategoriesthatweusefortheartifact-basedmodelingofthiscaseare:matter(M),physical
+object (POB), and Time (T). We will also use the Artefact category, as introduced by Borgo and Vieu
+(2009)andtwonewsubclassesofitintroducedspecificallyforthisscenario,i.e.,TableandTableLeg.11
+In terms of relations we use: being subclass (IS_A), parthood (P), constitution (K) and being present
+(PRE).Wealsousethesumoperator(+),andtheorderrelation(<)fortime.
+Figure2depictstheportionoftheDOLCEtaxonomyandrelationshipsconsideredinthiscase.Forthe
+sake of simplicity, relationships like parthood (P) and constitution (K) are restricted in the figure to the
+classesrelevantfortherepresentationoftheexample.Also,inallfigures,ternaryrelationsareshownin
+asimplifiedmanner(e.g.,Katt).
+Formally,Case1canbeexpressedasfollows.
+11One could avoid the use of the Artefact category and treat table and leg as mere objects. However, the introduction of
+domain-drivencategoriesatintermediatelayers,e.g.Artefact,isconsideredgoodpracticeinapplications.
+
+===== [原文第 10 页] =====
+
+10 S.Borgoetal./DOLCE
+Fig.2.FragmentoftheDOLCEtaxonomyandrelevantrelationshipsforCase1.
+Taxonomicclaims:
+Artefact(x) → POB(x) (1)
+Table(x) → Artefact(x) (2)
+Tabletop(x) → Artefact(x) (3)
+Leg(x) → Artefact(x) (4)
+Wood(x) → M(x) (5)
+The previous formulas state that an artifact is a physical object, that table, tabletop and the legs are
+artifacts,andthatwoodismatter.Formula(6)representstheelementsandthetemporalconstraints(L
+1′
+andW aretheelementswhicharesubstitutedfortheoriginaltableparts).
+1′
+(cid:94) (cid:94)
+Table(T)∧Tabletop(Tp)∧ Leg(L)∧Leg(L )∧Wood(W )∧ Wood(W)∧
+i 4′ top i
+1⩽i⩽4 1⩽i⩽4
+Wood(W
+4′
+)∧T(t)∧T(t′)∧T(t′′)∧t < t′∧t′ < t′′ (6)
+TheformulaabovestatesthatT isatable;L arelegsandsoisL ;W isanamountofwoodandso
+i 1′ top
+areW andW (informally,thesearetheamountsofwoodofwhichthetabletop,thelegs,andthenew
+i 1′
+leg are made of, respectively); t,t′, and t′′ are temporal instants or intervals such that t is earlier than t′
+andt′ isearlierthant′′.
+
+===== [原文第 11 页] =====
+
+S.Borgoetal./DOLCE 11
+Statingtheelements’presence:
+(cid:94) (cid:94)
+PRE(T,t)∧PRE(T,t′)∧PRE(Tp,t)∧PRE(Tp,t′)∧ PRE(L,t)∧ PRE(L,t′)∧
+i i
+1⩽i⩽4 1⩽i⩽3
+(cid:94) (cid:94) (cid:94)
+PRE(L
+4′
+,t′)∧ PRE(W
+i
+,t)∧ PRE(W
+i
+,t′)∧PRE(W
+4′
+,t′)∧ PRE(W
+i
+,t′′)
+1⩽i⩽4 1⩽i⩽3 1⩽i⩽3
+(cid:94)
+∧PRE(W
+4′
+,t′′)∧¬PRE(T,t′′)∧ ¬PRE(L
+i
+,t′′)∧¬PRE(L
+4′
+,t′′) (7)
+1⩽i⩽3
+Formula(7)statesthatthetableT ispresentattandt′;thelegs L arepresentattandt′ exceptfor L
+i 4
+whichisnotpresentatt′; L ispresentatt′;W andW arepresentatt,t′ andt′′ exceptW forwhich
+4′ top i 4
+nothingissaidaboutt′ andt′′;W ispresentatt′ andt′′.
+4′
+Relationalclaims:
+(cid:94) (cid:94)
+P(Tp,T,t+t′)∧ P(L
+i
+,T,t)∧ P(L
+i
+,T,t′)∧P(L
+4′
+,T,t′)∧¬P(L
+4
+,T,t′)∧
+1⩽i⩽4 1⩽i⩽3
+(cid:94) (cid:94)
+K(W
+top
+,Tp,t+t′)∧ K(W
+i
+,L
+i
+,t)∧ K(W
+i
+,L
+i
+,t′)∧K(W
+4′
+,L
+4′
+,t′) (8)
+1⩽i⩽4 1⩽i⩽3
+Formula(8)statesthatthetabletopTpiscomponentofthetableT att andt′;thelegs L arecompo-
+i
+nentsofT att;thelegsL ,L ,L andL arecomponentsofT att′;W andW ,W ,W areconstituents
+1 2 3 4′ top 1 2 3
+ofthetabletopandlegs(respectively)attandt′;W isaconstituentofL att;W isaconstituentofL
+4 4 4′ 4′
+att′.
+Since constitution is transitive and distributes over parthood, it follows that the table T is constituted
+bythesumofW ,W ,W ,W andW att,andbythatofW ,W ,W ,W andW att′.
+top 1 2 3 4 top 1 2 3 4′
+The modeling presented above is mainly focused on objects: the table as a whole and the legs and
+tabletop as its components. In this view, the perdurants during which the table changes are not mod-
+eled. In DOLCE one can explicitly introduce such perdurants, like the replacement and the demolition
+accomplishments.Thissecondapproachwouldmakeexplicitthemodelingofhowandwhythechanges
+happen.Thetwoviewscanbeintegratedinasinglemodelsincetheessentialrelationshipsbetweenthe
+whole,itscomponentsandthematerialtheyaremadeofremainunchanged.Othermodelingviews,like
+thefunctionalortherole-basedmodelings,arealsopossiblein DOLCE.
+3.2. Case2:Roles
+“Mr.Potteristheteacherofclass2CatShapismSchoolandresignsatthebeginning
+of the spring break. After the spring break, Mrs. Bumblebee replaces Mr. Potter as
+theteacherof2C.Also,studentMarylefttheclassatthebeginningofthebreakand
+anewstudent,John,joinsinwhenthebreakends.”
+This case requires to model social roles, thus we follow the role-based modeling approach briefly
+mentioned in discussing Case 1. Roles are properties that an entity can have temporarily (roles can be
+acquired and lost at will), and they depend on an external entity, often indicated as the context, which
+
+===== [原文第 12 页] =====
+
+12 S.Borgoetal./DOLCE
+(perhaps implicitly) defines them. In this example, the role of student and teacher are defined within a
+schoolsystem,whichweshallassumetostandforthecontextoftheexample.
+To model Case 2, we need four instances of Person, namely Mr. Potter, Mrs. Bumblebee, Mary, and
+John,aswellastwoinstancesofObject,namely,class2CandShapismSchool.12
+At first, say at time t , we have that Mr. Potter has the role of teacher (at the Shapism School’s class
+1
+2C), technically writing that such role property holds for Mr. Potter at t . At the same time, t , the
+1 1
+propertydoesnotholdforMrs.Bumblebee.Duringthespringbreakperiod,sayatt ,thepropertyholds
+2
+forneither,eventhoughtherolepropertycontinuestoexist,sincetheentitiesthatdefineit(theShapism
+SchoolandtheShapismSchool’sclass2C)continuetoexistduringthebreak.Afterthespringbreak,at
+t , Mrs. Bumblebee has the (Shapism School’s class 2C) teacher role and Mr. Potter has not. The role
+3
+teacherisplayedbyapersonatt ,bynobodyatt ,andbyanotherpersonatt .TheShapismSchool’s
+1 2 3
+class2Cteacherroleexistsanddoesnotchangeduringthewholeperiod.Sincetheteacherrolecanbe
+playedbyonepersonatatime,usuallyonesaysthatMrs.BumblebeereplacedMrPotterinthatteacher
+role.
+Similarly,atfirstMaryhasthestudentrole(attheShapismSchool’sclass2C)andJohnhasnot.Only
+the persons who are students before the break and do not leave the class have the student role during
+thebreak.Thosepeople,nowincludingJohn,havetheShapismSchool’sclass2Cstudentroleafterthe
+break. In this case, however, one cannot say that John substituted Mary since, differently from teacher
+roles, which are characterized by individual rights and duties (an English teacher and a math teacher
+mustsatisfydifferentrequirementsandhavedutiestailoredtothedisciplinetheyarehiredfor),theclass
+2Cstudentroledoesnotdifferentiateamongplayers.
+The DOLCE categories that we need for modeling this case are: agentive physical object (APO), non-
+agentive social object (NASO), and Time (T). We will also use the Teacher and Student roles as spe-
+cializations of the Role category (RL, a subcategory of NASO) from (Masolo et al., 2004). In terms of
+relationsweuse:beingsubclass(IS_A),beingpresent(PRE),timeorder(<),mereologicalsum(+),and
+theclassifyrelation(CF)alsointroducedin(Masoloetal.,2004).Figure3depictssomerelevantclasses
+andrelationshipsforthiscase.
+Formally,Case2canbeexpressedasfollows.
+Taxonomicclaims:
+Person(x) → APO(x) (9)
+FunctRL(x) → RL(x) (10)
+RL(x) → NASO(x) (11)
+Thepreviousformulasstatethatapersonisanagentivephysicalobject,afunctionalroleisaroleand
+aroleisanon-agentivesocialobject.
+Functionalrolecharacterization:
+FunctRL(y)∧CF(x,y,t)∧CF(x′,y,t) → x = x′ (12)
+12Forthesakeofsimplicity,weignorethataschoolandaclassarecomplexobjects,namely,anorganizationandagroup.
+These specializations of the category Object can be modeled in DOLCE by introducing the subcategories Organization and
+GroupfollowingtheworkofPorelloetal.(2014b).Also,wedonotmodelthe‘springbreak’indetailandlimitourselvesto
+seeitasageneric,yetfiniteandtemporallylocated,intervaloftime.
+
+===== [原文第 13 页] =====
+
+S.Borgoetal./DOLCE 13
+Fig.3.FragmentoftheDOLCEtaxonomyandrelevantrelationshipsforCase2.
+Formula(12)statesthatafunctionalrole(y)canclassifyonlyoneentityateachtime.
+Theelementsandthetemporalconstraints:
+Person(Potter)∧Person(Bumblebee)∧Person(Mary)∧Person(John)∧
+RL(2CStudent)∧FunctRL(2CTeacher)∧¬FunctRL(2CStudent)∧
+T(t
+1
+)∧T(t
+2
+)∧T(t
+3
+)∧t
+1
+< t
+2
+< t
+3
+(13)
+Formula (13) states that Potter, Bumblebee, Mary, and John are persons; that 2CTeacher and 2CStu-
+dentarerolesandthatthefirstoftheseisafunctionalrole.Finally,theformulasaysthatt aretimesand
+i
+indicatestheirordering.
+Statingtheelements’presence:
+PRE(Potter,t
+1
+)∧PRE(Bumblebee,t
+2
++t
+3
+)
+PRE(Mary,t
+1
+)∧PRE(John,t
+3
+) (14)
+Formula(14)statesthatPotter,Bumblebee,Mary,andJohnexistatleastatthelistedtimes.
+
+===== [原文第 14 页] =====
+
+14 S.Borgoetal./DOLCE
+Relationalclaims:
+∀x¬CF(x,2CTeacher,t
+2
+)∧
+CF(Potter,2CTeacher,t
+1
+)∧CF(Bumblebee,2CTeacher,t
+3
+)∧
+CF(Mary,2CStudent,t
+1
+)∧¬CF(John,2CStudent,t
+1
+)∧
+¬CF(Mary,2CStudent,t
+2
+)∧¬CF(John,2CStudent,t
+2
+)∧
+¬CF(Mary,2CStudent,t
+3
+)∧CF(John,2CStudent,t
+3
+) (15)
+Formula (15) states that: 2CTeacher holds for nobody at t ; Potter satisfies 2CTeacher at t only;
+2 1
+Bumblebeesatisfies2CTeacheratt only;Marysatisfies2CStudentatt only;Johnsatisfies2CStudent
+3 1
+att only;neitherMarynorJohnsatisfies2CStudentatt .
+3 2
+Themodelpresentedhereisthemostnaturalapproachforthiskindofscenariosin DOLCE.
+3.3. Propertychange
+3.3.1. Case3.1:colorchange
+“A flower is red in the summer. As time passes, the color changes. In autumn the
+flowerisbrown.”
+WehaveseenhowtounderstandandmodelessentialpropertiesinCase1androles(dynamic,contex-
+tualproperties)inCase2.TomodelCase3.1,weuseindividualqualities,thatis,propertiesasmanifested
+byanobject.Thesearepropertiesthatanobjectmusthave,theyarenecessaryforitsexistence.Forin-
+stance,inthecaseofmaterialobjects,theseincludemass,color,andspeed.Havingqualitiesisnecessary
+forobjects,althoughthevaluetheytakemaychangeintime.
+The DOLCE categories needed to model Case 3.1 are: physical object (POB), physical quality (PQ),
+physical(quality)space(PR),andtime(T).WewillalsouseFlowerasspecializationofthePOBcategory,
+ColorQualityasspecializationofthe PQ category,andColorSpaceasspecializationofthe PR category.
+For relations we use: being subclass (IS_A), inherence (qt), being present (PRE), parthood (P), time
+order (<), and (the relation) quale (ql). Figure 4 depicts some relevant classes and relations used for
+representingCase3.1.
+Formally,Case3.1canbeexpressedasfollows.
+Taxonomicclaims:
+Flower(x) → POB(x) (16)
+ColorQuality(x) → PQ(x) (17)
+ColorSpace(x) → PR(x) (18)
+The previous formulas state that a flower is a physical object, a color quality is a quality of physical
+endurantsandacolorspaceisoneofthespacesinthephysicalregion.
+Theelementsweneedtomodelthiscaseare:
+Flower(F)∧ColorQuality(q)∧T(Summer)∧T(Autumn)∧T(t
+0
+)∧T(t
+1
+) (19)
+
+===== [原文第 15 页] =====
+
+S.Borgoetal./DOLCE 15
+Fig.4.FragmentoftheDOLCEtaxonomyandrelevantrelationshipsforCase3.1.
+Formula(19)statesthat F isaflower,qisacolorquality,SummerandAutumnaretimes(thus,these
+are not modeled as seasons in this example) and so are t and t . The following formula states that the
+0 1
+flower F ispresentduringtheSummerandtheAutumn.
+Statingtheelements’presence:
+PRE(F,Summer)∧PRE(F,Autumn) (20)
+Relationalclaims:
+qt(q,F)∧ql(l,q,t
+0
+)∧P(t
+0
+,Summer)∧ql(l′,q,t
+1
+)∧P(t
+1
+,Autumn)∧
+P(l,RedRegion)∧P(l′,BrownRegion)∧
+P(RedRegion,ColorSpace)∧P(BrownRegion,ColorSpace)∧
+Summer < Autumn (21)
+Formula(21)statesthat:qisthecolorqualityofflower F;qhasvaluelattimet inthesummerand
+0
+hasvaluel′ attimet intheautumnwherelislocatedintheredregionandl′ inthebrownregion(both
+1
+regionsinthecolorspace).Finally,itstatesthatSummerisbeforeAutumn.
+One can model that the flower takes all the shades from red to brown by adding the following for-
+mula (here SC stands for the property of self-connected region, a property which is defined from the
+connectionrelationC inthestandardway,cf.(CasatiandVarzi,1996):
+∃p(SC(p)∧P(p,ColorSpace)∧P(l,p)∧P(l′,p)∧
+∀l∗(P(l∗,p) → ∃t(P(t,Summer+Autumn)∧ql(l∗,q,t)))) (22)
+
+===== [原文第 16 页] =====
+
+16 S.Borgoetal./DOLCE
+Formula (22), combined with the earlier formulas, states that there exists a path (p) in the space of
+colors which has the given red and brown colors of the flower as endpoints, and such that the flower
+takes all the colors in the path during the Summer and Autumn. In a similar way, one can also model
+thatthechangeofcolorhasnojumps.Forinstance,preventingtheflowerfromsuddenlyjumpingfrom
+redtolightbrown,thenbacktoscarletetc.
+Themodelpresentedherefollowstheapproachthatbestexploits DOLCE’streatmentofqualities.
+3.3.2. Case3.2:speedchange
+“A man is walking when suddenly he starts walking faster and then breaks into a
+run.”
+This example focuses on a change that occurs during an event. The event is divided in three parts,
+in the first part the man is walking, that is, there is a movement based on a repeated regular movement
+which is a process in DOLCE. In the second part, there is again a movement which is repeated at an
+increasing frequency until the desired speed is reached.13 For this reason, we model the second part
+of the event as an accomplishment whose completion point is the achievement of the desired speed.
+Finally,thethirdpartisamovementbasedonarepeatedregularmovement(running)whichissimilarto
+thefirstmovementbutwithdifferentcharacteristics.Fromthisanalysis,wemodelCase3.2asanevent
+composedofthreeorderedsubevents.
+The DOLCE categoriesthatweneedformodelingCase3.2are:agentivephysicalobject(APO),pro-
+cess (PRO), time quality (TQ), accomplishment (ACC), quale (ql), and time (T). In terms of relations
+weuse:beingsubclass(IS_A),constantparticipation(PC ),parthood(P),qualityof(qt),beingpresent
+C
+(PRE), time order (<), mereological sum (+), and (the relation) quale (ql). Figure 5 depicts (some of)
+theclassesandrelationshipsrelevantforrepresentingCase3.2.
+Fig.5.FragmentoftheDOLCEtaxonomyandrelevantrelationshipsforCase3.2.
+Formally,Case3.2canbeexpressedasfollows.
+13Onecanarguethatthequalitythatdistinguisheswalkingfromrunningisnotspeedbuthowthefeettouchestheground
+oracombinationofthisandthespeedquality.Inthesecases,themodelingapproachisanalogoustotheoneweprovidehere,
+whatchangesisonlythequalityoneconsiders.
+
+===== [原文第 17 页] =====
+
+S.Borgoetal./DOLCE 17
+Taxonomicclaims:
+Person(x) → APO(x) (23)
+SpeedQuality(x) → TQ(x) (24)
+SpeedSpace(x) → TR(x) (25)
+Walk(x) → PRO(x) (26)
+Run(x) → PRO(x) (27)
+SpeedUp(x) → ACC(x) (28)
+Theformulasabovestatethatapersonisanagentivephysicalobject,speedisaqualityofperdurants,
+a space of speed measure is a physical region, walking and running are processes, speeding up is an
+accomplishment.Theelementsandthetemporalconstraints:
+Person(p)∧PD(e)∧Walk(e
+1
+)∧SpeedUp(e
+2
+)∧Run(e
+3
+)∧
+SpeedQuality(s)∧SpeedQuality(s )∧SpeedQuality(s )∧SpeedQuality(s )∧
+1 2 3
+T(t
+e
+)∧T(t
+e1
+)∧T(t
+e2
+)∧T(t
+e3
+) (29)
+Theformulasaysthat pisaperson,thatthereisaperdurante,awalkingperdurante ,aspeeding-up
+1
+perdurante ,arunningperdurante ,that sand s arespeedqualities,andthatt ,t ,t ,t aretimes.
+2 3 i e e1 e2 e3
+Thefollowingformulastatesthat pexistsduringthetimet :
+e
+PRE(p,t ) (30)
+e
+Relationalclaims(notethat DOLCE alreadyensuresthatthequale"l"isinthespeedspace):
+P(l,SpeedSpace)∧P(l
+1
+,SpeedSpace)∧
+P(l
+2
+,SpeedSpace)∧P(l
+3
+,SpeedSpace)∧
+qt(s,e)∧ql(l,s,t
+e
+)∧qt(s
+1
+,e
+1
+)∧ql(l
+1
+,s
+1
+,t
+e1
+)∧
+qt(s
+2
+,e
+2
+)∧ql(l
+2
+,s
+2
+,t
+e2
+)∧qt(s
+3
+,e
+3
+)∧ql(l
+3
+,s
+3
+,t
+e3
+)∧
+e = e
+1
++e
+2
++e
+3
+∧PC
+C
+(p,e) (31)
+Thisformulasaysthatl,l ,l andl arelocationsinSpeedSpace.Italsostatesthat s,s ,s and s are
+1 2 3 1 2 3
+qualitiesoftheperdurantse,e ,e ande ,respectively,andhavelocationsl,l ,l andl .Finally,itstates
+1 2 3 1 2 3
+that pconstantlyparticipatesintheperdurantewhichisthesumoftheperdurantse ,e ,e .
+1 2 3
+We can now characterize the core property of walking and of running: these are events across which
+thespeedoftheparticipantisqualitativelystable.Thisiswhatformula(32)statesbyenforcingthespeed
+qualityofawalking(orofarunning)perduranttoremaininthesamepositionduringtheperdurant,say
+
+===== [原文第 18 页] =====
+
+18 S.Borgoetal./DOLCE
+withintherangeforwalkingorforrunning.14 Aspeedingupeventisaneventinwhichthefrequencyof
+aprocessincreases.Inthespecificcase,thechangeleadstomovefromawalkingtoarunningprocess.
+Tocharacterizeeventsinwhichspeedregularlychanges,weintroduceformula(33):thisformulastates
+thatthereisatleastonespeedchangeduringtheevent,andthatanyspeedchangeduringtheeventcan
+onlyincreasethespeed(here< istheorderinginthespeedqualityspace).
+speed
+(qt(s,x)∧(Walk(x)∨Run(x))) → ∀l,l ,t,t (ql(l,s,t)∧
+i j i j i i
+ql(l ,s,t )∧P(t,t )∧P(t ,t ) → l = l ) (32)
+j j i x j x i j
+qt(s,x)∧SpeedUp(x) →
+∃l,l ,t,t (P(t,t )∧P(t ,t )∧ql(l,s,t)∧ql(l ,s,t )∧l ̸= l )∧
+i j i j i x j x i i j j i j
+∀l,l ,t,t (P(t,t )∧P(t ,t )∧ql(l,s,t)∧ql(l ,s,t ) → (l ⩽ l ↔ t < t )) (33)
+i j i j i x j x i i j j i speed j i j
+DOLCE and these formulas for the specific Case 3.2 suffice to model the example of this section. To
+modelcontinuityinspeedchange,onecanusetheapproachexploitedinformula(22).
+Asforthepreviouscase,themodelpresentedhereshowsthemostnaturalmodelingapproachforthis
+kindofscenariosin DOLCE.
+3.4. Case4:EventChange
+“A man is walking to the station, but before he gets there, he turns around and goes
+home.”
+Following the viewpoint of DOLCE, this case is composed of (sub)events that correspond to the exe-
+cution of distinct plans: reaching the station and reaching home. The first event (a man walking to the
+station)andthethird(amangoinghome)areprocessesthatareintendedtobepartsofaplanexecution,
+thatis,partsofdistinctaccomplishments.Theintermediateeventisanaccomplishment(turningtowards
+a direction) which is part of the second plan, namely, reaching home. To model this case, we need to
+includeintheformalizationthepurposeofthe(sub)events.
+TheDOLCEcategoriesthatweneedformodelingCase4are:physicalobject(POB),agentivephysical
+object (APO), concept (C), process (PRO), accomplishment (ACC), temporal quality (TQ), and time (T).
+WewillalsouseDirectionQualityandSpeedQualityasspecializationofthequalitycategory.Intermsof
+relationsweuse:subsumption(IS_A),constantparticipation(PC ),beingpresent(PRE),mereological
+C
+sum (+), parthood (P), quale (ql), inherence (qt), classification (CF), temporal order (<). In addition,
+we introduce the new relationship ExecutesPlan to connect a perdurant to a plan. This relation is used
+to state that an event complies with the plan requirements. For instance, if a plan p states that a person
+must go first to point A and then to point B, then any event e that takes that person to point A satisfies
+ExecutesPlan(e,p) because it executes the plan even though it does not complete it. Figure 6 depicts
+somerelevantclassesandrelationships.
+14In DOLCE this can be done by measuring the quality in a qualitative speed space. For instance, take a space with two
+valuesonly,say,‘regularspeed’and‘varyingspeed’.Whenaneventhasonlylimitedspeedvariations(e.g.,accordingtothe
+granularityofthatspace),theassociatedspeedqualeis‘regularspeed’.
+
+===== [原文第 19 页] =====
+
+S.Borgoetal./DOLCE 19
+Fig.6.FragmentoftheDOLCEtaxonomyandrelevantrelationshipsforCase4
+Formally,Case4canbeexpressedasfollows.
+Taxonomicclaims:
+Person(x) → APO(x) (34)
+DirectionQuality(x) → TQ(x) (35)
+SpeedQuality(x) → TQ(x) (36)
+Walk(x) → PRO(x) (37)
+Turn(x) → ACC(x) (38)
+Plan(x) → C(x) (39)
+The previous formulas state that a person is an agentive physical object and that direction and speed
+qualitiesarequalitiesofperdurants.
+Theelementsweneedtomodelthiscaseareaperson,aperdurant,twowalkingandaturningevents,
+twoplansandthreetimes:
+Person(a)∧PD(e)∧Walk(e
+1
+)∧Turn(e
+2
+)∧
+Walk(e
+3
+)∧Plan(p
+1
+)∧Plan(p
+2
+)∧T(t
+e1
+)∧T(t
+e2
+)∧T(t
+e3
+) (40)
+Statingthetemporalconstraintsandtheelements’presence:
+t
+e1
+< t
+e2
+< t
+e3
+∧ql
+T
+(t
+e1
+,e1)∧ql
+T
+(t
+e2
+,e2)∧ql
+T
+(t
+e3
+,e3)∧PRE(a,t
+e
+)∧PRE(p
+1
+,t
+e1
+)∧
+PRE(p
+2
+,t
+e2
+)∧PRE(p
+2
+,t
+e3
+)∧¬PRE(p
+1
+,t
+e2
+)∧¬PRE(p
+1
+,t
+e3
+)∧¬PRE(p
+2
+,t
+e1
+) (41)
+
+===== [原文第 20 页] =====
+
+20 S.Borgoetal./DOLCE
+Formula(41)statestheorderingofthetimes,thatt isthetimeofperdurante,thatpersonaispresent
+ei i
+allthetimes,thatplan p ispresentduringe andplan p isduringe ande .Italsosaysthatplan p is
+1 1 2 2 3 1
+notpresentduringe ande whileplan p isnotpresentduringe .
+2 3 2 1
+The following formula binds the use of the execution relation to pairs of one perdurant and one con-
+cept,wedonotcharacterizeitfurther:
+ExecutesPlan(x,y) → PD(x)∧C(y) (42)
+Wenowwritet andt fortheinitialandfinaltimeofevente :
+2i 2f 2
+DirectionQuality(s)∧qt(s,e)∧ql(l
+1
+,s,t
+e1
+)∧ql(l
+2
+,s,t
+e2
+)∧ql(l
+3
+,s,t
+e3
+)∧
+ql(l
+1
+,s,t
+2i
+)∧ql(l
+3
+,s,t
+2f
+)∧l
+1
+̸= l
+3
+∧e = e
+1
++e
+2
++e
+3
+∧PC
+C
+(a,e)∧
+ExecutesPlan(e ,p )∧ExecutesPlan(e +e ,p ) (43)
+1 1 2 3 2
+Formula(43)statesthatthedirectionquality softheeventechangesduringtheturningsubevente ,
+2
+andthatevente executesplan p andevente +e executesplan p .Finally,itstatesthate ,e ande
+1 1 2 3 2 1 2 3
+spanthewholeeventeandthatpersonaparticipatestothewholeevent.
+Tostatethatanevent xisawalkingevent,wecanuseaformulasimilartotheoneintroducedinCase
+3.2,reportedbelowas(44).Tocharacterizethecorepropertyofaturningeventy,weuseformula(45)
+wherel andl areasinformula(43)andwritet ,t iandt f forthetemporalintervalofeventyandfor
+1 3 y y y
+itsinitialandfinalinstants,respectively.15
+SpeedQuality(s)∧qt(s,x)∧Walk(x) →
+∀l,l ,t,t (ql(l,s,t)∧ql(l ,s,t )∧P(t,t )∧P(t ,t ) → l = l ) (44)
+i j i j i i j j i x j x i j
+DirectionQuality(s)∧qt(s,y)∧Turn(y)∧ql(l
+1
+,s,t
+yi
+)∧ql(l
+3
+,s,t
+yf
+)∧t
+i
+< t
+j
+∧
+l
+1
+< l
+3
+∧P(t
+i
+,t
+y
+)∧P(t
+j
+,t
+y
+)∧ql(l
+i
+,s,t
+i
+)∧ql(l
+j
+,s,t
+j
+)∧l
+i
++r
+i
+= l
+j
++r
+j
+= l
+3
+→
+0 ⩽ r < r (45)
+j i
+Themodelingapproachwefollowedhereisthepreferredonein DOLCE forthiskindofscenarios.
+3.5. Case5:ConceptEvolution
+Background:marriageisacontractbetweentwopeoplethatispresentinmostsocial
+andculturalsystemsanditcanchangeinmajor(e.g.genderconstraints)andminor
+(e.g.marriagebreakingprocedures)aspects.“Marriageisacontractthatisregulated
+bycivilandsocialconstraints.Theseconstraintscanchangebutthemeaningofmar-
+riagecontinuesovertime.”
+There is disagreement about the nature of concepts, including whether concepts can change in time
+whilepreservingidentity.Somearguethatconceptshaveastablenature(theircharacterizationscannot
+15Forcompleteness,oneshouldaddthesymmetricconditionforl i >l j.
+
+===== [原文第 21 页] =====
+
+S.Borgoetal./DOLCE 21
+change in time), others argue the opposite (Masolo et al., 2019). Similarly to the case of artifacts pre-
+sentedinSect.3.1,DOLCEdoesnotprescribetheadoptionofoneortheotherview,allowinginthisway
+theknowledgeengineertoselecttheapproachthatbetterfitswiththeirmodelingneedsandworld-view.
+For instance, the example mentioned above assumes that concepts can persist through time while par-
+tially changing in their characterization. In particular, it points to a social scenario where the concepts
+characterizingasocio-culturalsystemareassociatedwithdifferentrulesacrosstimebecauseofthelegal
+andculturalevolutionofthesociety.Weshallthereforetakethisperspectiveforthesakeofthiscase.
+The DOLCE categories that we need for modeling Case 5 are: social object (SOB), concept (C), and
+time(T).Intermsofrelations,weuse:subsumption(IS_A),beingpresent(PRE),andclassification(CF).
+Figure7depictsthe DOLCE classesandrelationshipsusedforCase5.
+Fig.7.FragmentoftheDOLCEtaxonomyandrelevantrelationshipsforCase5.
+Formally,Case5canbeexpressedasfollows.
+Taxonomic claims (a social relationship, SocRelationship, holds for various types of unions between
+people; the notions of social marriage and legal marriage are intended to be elements in the DOLCE
+categoryofconcepts):
+SocMarriage(x) → C(x) (46)
+LegMarriage(x) → C(x) (47)
+SocRelationship(x) → SOB(x) (48)
+Theelementsandthetemporalconstraintsthatweneedare:asocialrelationship M,asocialconcept
+ofmarriage sm,twolegalconceptsofmarriageandtwotimes:
+SocRelationship(M)∧SocMarriage(sm)∧LegMarriage(lm)∧LegMarriage(lm′)
+
+===== [原文第 22 页] =====
+
+22 S.Borgoetal./DOLCE
+∧T(t)∧T(t′) (49)
+Thesocialrelationshipholdsinbothtimesandsodoesthesocialmarriage,onelegalmarriageconcept
+existsatt,theotheratt′.Then,theelements’presenceisasfollows:
+PRE(M,t)∧PRE(M,t′)∧PRE(sm,t)∧PRE(sm,t′)∧
+PRE(lm,t)∧¬PRE(lm,t′)∧¬PRE(lm′,t)∧PRE(lm′,t′) (50)
+Therelationalclaimsaresimple:firstthetwolegalconceptsaredifferent;secondifthesocialrelation-
+shipisclassifiedbythesocialmarriageconceptatatime,thenithastosatisfythelegalconceptexisting
+atthatverytime.
+lm ̸= lm′∧CF(sm,M,t) → CF(lm,M,t)∧CF(sm,M,t′) → CF(lm′,M,t′) (51)
+The same concept of social marriage (sm) persists through time, from t to t′ while changing its legal
+characterization (from lm to lm′). For sm to classify a marriage relationship M at t, it is necessary that
+M isalsoclassifiedasalegalmarriagelm(sosatisfyingconceptlmisnecessaryatt for sm),whileatt′
+itisnecessarythat M isclassifiedby smwhichnowdependsonlm′.
+The model presented here is quite natural in DOLCE for this kind of scenarios. By changing the as-
+sumptionswemadeintheinitialdiscussionofthiscase,otherapproachescanbeputforwardlike,e.g.,
+the use of role theory applied to concepts. Note also that these modeling approaches are not limited to
+purely social concepts. They apply to technology-dependent concepts like, e.g., that of road which has
+differentqualificationsacrosshistory(e.g.inancientRome,duringthe19thcenturyortoday).
+4. Ontologyusageandcommunityimpact
+Foundational ontologies enjoy a double-edged reputation in several communities, spanning across
+conceptual modeling, semantic web, natural language processing, etc. They are intuitively needed by
+most data-intensive applications, but their precise utility at different steps of design methodologies is
+not widely agreed, and certainly not for the same reasons. As a consequence, the wide application of
+DOLCErangesfromthesimplereuseofafewcategories,todelvingintofull-fledgedaxiomaticversions.
+We provide here a quick description of the OWL version of DOLCE, a list of application areas and
+specific reuse cases, with a few comments on the current opportunity for foundational approaches to
+ontologydesign.(ForthenewCLIFandOWLversionsofDOLCEproducedfortheISO21838standard
+underdevelopment,seehttp://www.loa.istc.cnr.it/index.php/dolce/).
+DOLCE“lite”versionstakeintoaccounttherequirementsfromsemanticwebmodelingpractices,and
+theneedforsimplifiedsemanticsasinnaturallanguageprocessinglexicons.Theyalsoaddresstheneed
+for some extensions of DOLCE categories, by reusing the D&S (Description and Situations) ontology
+pattern framework, which was early designed to overcome the expressivity limits of OWL, later much
+facilitatedbypunninginOWL2W3COWLWorkingGroup(2012)(i.e.theabilitytouseaconstantas
+thenameforaclass,anindividual,orabinaryrelation).
+Inparticular,theDOLCE+D&SUltralite16(DUL)OWLontologywasintendedtopopularizeDOLCEto
+theSemanticWebcommunity.DULusesDOLCE,D&S,andafewmoreontologydesignpatterns(Plan17,
+16http://www.ontologydesignpatterns.org/ont/DUL/dul.owl
+17http://www.ontologydesignpatterns.org/cp/owl/basicplan.owl
+
+===== [原文第 23 页] =====
+
+S.Borgoetal./DOLCE 23
+InformationObject18,andCollection,thatextendDOLCE.PresuttiandGangemi(2016)giveanaccount
+ofDULasanarchitectureofontologydesignpatternsinspiredbythoseintegratedtheories,andGangemi
+(2008)offersanintegratedaxiomatizationofplans,informationobjectsandcollectionsin D&S. DUL is
+the result of various refinements and integrations of the OWL versions of those theories. The main
+motivations why DUL was conceived include: (i) intuitive terminology (e.g. substituting Endurant and
+Perdurant with Object and Event), (ii) lighter axiomatization (e.g. giving up some predicate indexing),
+(iii)integrationofothertheories,(iv)semantic-web-orientedOWL2modelingstyles.
+As reported in (Presutti and Gangemi, 2016), even a non-exhaustive search makes one stumble upon
+the great variety of DUL reuse, citing 25 large ontology projects for: e-learning systems, water qual-
+ity systems; in multimedia: annotation facets, content annotation, audiovisual formal descriptions; in
+medicine: for modelling intracranial aneurysms, annotating medical images and neuroimages, and for
+modelling biomedical research; law; events; geo-spatial data; robotics and automation; industry and
+smart products, textile manufacturing; cybersecurity; enterprise integration; process mining; disaster
+management;semanticsensornetworks;customerrelationshipmanagement.
+Inaddition,DULhasbeenappliedasatooltoimproveexistingsemanticresources.Thishashappened
+forexampleinidentifyingandfixingmillionsofinconsistenciesinDBpedia,on-the-godiscoveringmod-
+ellinganti-patternsthatwerecompletelyopaquetotheaxiomsoftheDBpediaontology(Paulheimand
+Gangemi, 2015). Another example is the DUL application to improve the quality of lexical resources,
+from the very inception of DOLCE, used to reorganize the WordNet top level and causing Princeton
+WordNet developers to include the individual/class distinction in their lexicon (Gangemi et al., 2003),
+to the recent massive Framester knowledge graph (Gangemi et al., 2016), which unifies many different
+linguistic databases under a frame semantics, and maps them to widely used ontologies under a com-
+mon DUL hat. Several other standard or de facto standard are based on or compatible with DUL, e.g.,
+CIDOC CRM (CIDOC Conceptual Reference Model)19, SSN (Semantic Sensor Network Ontology)20
+andSAREF(SmartREFerenceOntology)21.
+Animportantlessonlearntisthat DOLCE canbeusedtofosterdifferentdesignapproaches:
+(1) asanupperontology,inordertosupportaminimalagreementaboutafewdistinctions;
+(2) as an expressive axiomatic theory, in order to associate one’s ontological commitment to well-
+definedcriteria,andtoperform(detailed)meaningnegotiation;
+(3) as a coherence/consistency stabilizer, able to reveal problems in a conceptualization against both
+itsdomainschema,andthedata.Thisapproachcouldalsobeusedtorevealunwanted inferences,
+evenwhennoinconsistencyemerges;
+(4) as a source of patterns that improve the quality of ontologies by applying the good practices en-
+codedin DOLCE,andeventuallyamelioratingsemanticinteroperability.
+Especially (3) and (4) are central to the current needs of the huge knowledge graphs maintained by
+theWebstakeholders,butalso(2)isfinallyemergingasapotentialtooltohelpclarifyingtheunderlying
+semanticsindomainsthathavebeenlesspronetoformalizationinthepast(e.g.sociology).
+18http://www.ontologydesignpatterns.org/cp/owl/informationrealization.owl
+19http://www.cidoc-crm.org/
+20https://w3c.github.io/sdw/ssn
+21https://saref.etsi.org
+
+===== [原文第 24 页] =====
+
+24 S.Borgoetal./DOLCE
+Acknowledgements
+OvertheyearsmanypeoplehavecontributedtotheapplicationofDOLCE,tothediscussionofthebest
+modelingapproaches,andtothedevelopmentofDOLCE’smodularextensions.Wetaketheopportunity
+tothankinparticularEmanueleBottazzi,FrancescoCompagnoandAlessandroOltramari. DOLCE was
+conceptualizedanddevelopedaspartoftheEuropeanprojectWonderWeb(IST-2001-33052)andmany
+publicandindustrialprojectsreuseditsincethen.Amongthese,theauthorsthanktheEuropeanproject
+OntoCommons(GA958371)forco-fundingthewritingofthispaper.
+References
+Biccheri,L.,Ferrario,R.&Porello,D.(2020).NeedsandIntentionality.InB.BrodaricandF.Neuhaus(Eds.),FormalOntology
+inInformationSystems-Proceedingsofthe11thInternationalConference,FOIS2020.FrontiersinArtificialIntelligence
+andApplications(Vol.330,pp.125–139).Amsterdam,TheNetherlands:IOSPress.
+Borgo,S.&Masolo,C.(2009).FoundationalChoicesinDOLCE.InS.StaabandR.Studer(Eds.),HandbookonOntologies
+(2nded.).Springer.
+Borgo,S.&Vieu,L.(2009).ArtifactsinFormalOntology.InA.Meijers(Ed.),HandbookofthePhilosophyoftheTechnolog-
+icalSciences.TechnologyandEngineeringSciences(Vol.9,pp.273–307).Elsevier.
+Borgo, S., Carrara, M., Garbacz, P. & Vermaas, P.E. (2010). Formalizations of functions within the DOLCE ontology. In
+ProceedingsoftheEighthInternationalSymposiumonToolsandMethodsofCompetitiveEngineeringTMCE(Vol.1,pp.
+113–126).Citeseer.
+Borgo,S.,Franssen,M.,Garbacz,P.,Kitamura,Y.,Mizoguchi,R.&Vermaas,P.E.(2014).Technicalartifacts:Anintegrated
+perspective.Appl.Ontology,9(3-4),217–235.
+Bottazzi,E.&Ferrario,R.(2009).PreliminariestoaDOLCEOntologyofOrganizations.InternationalJournalofBusiness
+ProcessIntegrationandManagement,SpecialIssueonVocabularies,OntologiesandBusinessRulesforEnterpriseModel-
+ing,4(4),225–238.
+Casati,R.&Varzi,A.C.(Eds.)(1996).Events.Aldershot:Dartmund.
+Conigliaro, D., Ferrario, R., Hudelot, C. & Porello, D. (2017). Integrating Computer Vision Algorithms and Ontologies for
+SpectatorCrowdBehaviorAnalysis.InV.Murino,M.Cristani,S.ShahandS.Savarese(Eds.),GroupandCrowdBehavior
+forComputerVision,1stEdition(pp.297–319).AcademicPress.doi:10.1016/B978-0-12-809276-7.00016-3.
+Ferrario,R.&Oltramari,A.(2004).TowardsaComputationalOntologyofMind.InA.C.VarziandL.Vieu(Eds.),Formal
+OntologyinInformationSystems,ProceedigsoftheIntl.Conf.FOIS2004(pp.287–297).IOSPress.
+Ferrario, R. & Porello, D. (2015). Towards a Conceptualization of Sociomaterial Entanglement. In H. Christiansen, I. Sto-
+janovicandG.A.Papadopoulos(Eds.),ModelingandUsingContext-9thInternationalandInterdisciplinaryConference,
+CONTEXT2015,Lanarca,Cyprus,November2-6,2015.Proceedings.LectureNotesinComputerScience(Vol.9405,pp.
+32–46).Springer.doi:10.1007/978-3-319-25591-0_3.
+Fitting,M.&Mendelsohn,R.L.(2012).First-ordermodallogic(Vol.277).SpringerScience&BusinessMedia.
+Gangemi,A.(2008).Normsandplansasunificationcriteriaforsocialcollectives.AutonomousAgentsandMulti-AgentSystems,
+17(1),70–112.doi:10.1007/s10458-008-9038-9.
+Gangemi,A.,Guarino,N.,Masolo,C.&Oltramari,A.(2003).SweeteningWORDNETwithDOLCE.AIMag.,24(3),13–24.
+doi:10.1609/aimag.v24i3.1715.
+Gangemi,A.,Alam,M.,Asprino,L.,Presutti,V.&Recupero,D.R.(2016).Framester:AWideCoverageLinguisticLinked
+DataHub.InEKAW.
+Gärdenfors,P.(2000).ConceptualSpaces:theGeometryofThought.Cambridge,Massachussetts:MITPress.
+Guarino,N.(2009).TheOntologicalLevel:Revisiting30YearsofKnowledgeRepresentation.InA.Borgida,V.K.Chaudhri,P.
+GiorginiandE.S.K.Yu(Eds.),ConceptualModeling:FoundationsandApplications-EssaysinHonorofJohnMylopoulos.
+LectureNotesinComputerScience(Vol.5600,pp.52–67).Springer.doi:10.1007/978-3-642-02463-4_4.
+Guarino, N. & Welty, C.A. (2002). Evaluating ontological decisions with OntoClean. Commun. ACM, 45(2), 61–65.
+doi:10.1145/503124.503150.
+Guarino,N.&Welty,C.(2009).AnOverviewofOntoClean.InS.StaabandR.Studer(Eds.),HandbookonOntologies.Interna-
+tionalHandbooksonInformationSystems(pp.201–220).SpringerBerlinHeidelberg.doi:10.1007/978-3-540-92673-3_9.
+ISO24707(2018).ISO/IEC-24707:2018-Informationtechnology—CommonLogic(CL):aframeworkforafamilyoflogic-
+basedlanguages.InternationalOrganizationforStandardization.
+
+===== [原文第 25 页] =====
+
+S.Borgoetal./DOLCE 25
+Kutz,O.&Mossakowski,T.(2011).AModularConsistencyProofforDOLCE.InW.BurgardandD.Roth(Eds.),Proceedings
+oftheTwenty-FifthAAAIConferenceonArtificialIntelligence,AAAI2011,SanFrancisco,California,USA,August7-11,
+2011.AAAIPress.http://www.aaai.org/ocs/index.php/AAAI/AAAI11/paper/view/3754.
+Masolo, C., Borgo, S., Gangemi, A., Guarino, N. & Oltramari, A. (2003). WonderWeb Deliverable D18. Technical report,
+CNR.
+Masolo, C., Vieu, L., Bottazzi, E., Catenacci, C., Ferrario, R., Gangemi, A. & Guarino, N. (2004). Social Roles and their
+Descriptions.InProceedingsofthe9thInternationalConferenceonthePrinciplesofKnowledgeRepresentationandRea-
+soning(KR-2004)(pp.267–277).
+Masolo,C.,Sanfilippo,E.,Lamé,M.&Pittet,P.(2019).ModelingConceptDriftforHistoricalResearchintheDigitalHuman-
+ities.In1stInternationalWorkshoponOntologiesforDigitalHumanitiesandtheirSocialAnalysis(WODHSA).
+Mizoguchi,R.,Kitamura,Y.&Borgo,S.(2016).Aunifyingdefinitionforartifactandbiologicalfunctions.Appl.Ontology,
+11(2),129–154.
+Paulheim,H.&Gangemi,A.(2015).ServingDBpediawithDOLCE-MorethanJustAddingaCherryonTop.InTheSemantic
+Web-ISWC2015.ISWC2015,PartI(pp.180–196).Springer,Cham.doi:10.1007/978-3-319-25007-6_11.
+Porello,D.,Bottazzi,E.&Ferrario,R.(2014a).TheOntologyofGroupAgency.InP.GarbaczandO.Kutz(Eds.),Formal
+OntologyinInformationSystems,ProceedigsoftheIntl.Conf.FOIS2014.FrontiersinArtificialIntelligenceanditsAppli-
+cations(Vol.267,pp.183–196).IOSPress.
+Porello,D.,Bottazzi,E.&Ferrario,R.(2014b).TheOntologyofGroupAgency.InFOIS(pp.183–196).
+Porello,D.,Setti,F.,Ferrario,R.&Cristani,M.(2013).MultiagentSocio-technicalSystems.AnOntologicalApproach.InT.
+Balke,F.Dignum,M.B.RiemsdijkandA.K.Chopra(Eds.),Coordination,Organisations,InstitutionsandNormsinAgent
+SystemsIX(COIN2013).LNAI(Vol.8368,pp.42–63).SpringerVerlag.
+Presutti,V.&Gangemi,A.(2016).Dolce+D&SUltraliteanditsmainOntologyDesignPatterns.OntologyEngineeringwith
+OntologyDesignPatterns,25,81–103.
+Vieu,L.,Borgo,S.&Masolo,C.(2008).ArtefactsandRoles:ModellingStrategiesinaMultiplicativeOntology.InC.Eschen-
+bachandM.Grüninger(Eds.),FormalOntologyinInformationSystems,ProceedingsoftheFifthInternationalConference,
+FOIS2008,Saarbrücken,Germany,October31st-November3rd,2008.FrontiersinArtificialIntelligenceandApplications
+(Vol.183,pp.121–134).IOSPress.doi:10.3233/978-1-58603-923-3-121.
+W3COWLWorkingGroup(2012).OWL2WebOntologyLanguageDocumentOverview(SecondEdition)-W3CRecommen-
+dation11December2012.WorldWideWebConsortium(W3C).http://www.w3.org/TR/owl2-overview/.

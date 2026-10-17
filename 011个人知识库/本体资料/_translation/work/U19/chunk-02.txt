@@ -1,0 +1,1812 @@
+
+===== [原文第 71 页] =====
+
+Name Annotations Class Expressions
+LimitedPartner (limited partner) Definition: A partner in a partnership whose Parent Class: Partner
+liabilities are limited to the extent of their equity
+holding or guarantees Property Restriction: isPlayedBy (
+holdsPartnershipEquityIn.LimitedPart
+nerEquity)
+(fibo-be-ptr-ptr-08, fibo-be-ptr-ptr-26)
+LimitedPartnerEquity (limited Definition: equity in a partnership held by limited Parent Class: PartnershipEquity
+partner equity) partners; this is not accompanied by any liability
+capability on the part of the holders of this equity. Parent Class: IssuedEquity
+NaturalPersonLimited Definition: A limited partner in a partnership, who Parent Class: LimitedPartner
+Partner (natural person limited is and may only be a Natural Person i.e. a human
+partner) being. Property Restriction: = 1
+hasIdentity.NaturalPerson
+(fibo-be-ptr-ptr-09)
+NonIncorporatedPartnership Definition: a partnership in which the partners are Parent Class:
+(non-incorporated partnership) jointly and severally liable for liabilities incurred PartnershipWithGeneralPartners
+by the entity
+Partner (partner) Definition: a member of a partnership Parent Class: ConstitutionalOwner
+Scope note: This term is not referred to directly in Parent Class:
+specific kinds of partnership. Nearly all FormallyConstitutedOrganizationMember
+partnerships have General Partners, while forms of
+Property Restriction: = 1
+(mostly legally incorporated) partnerships have in
+hasIdentity.LegalPerson
+addition Limited Partners. This term is the
+common ancestor of both. (fibo-be-ptr-ptr-07)
+Definition origin: Property Restriction: $ isPlayedBy ("
+http://www.investorwords.com/3608/partner.html isMemberOf.Partnership)
+(fibo-be-ptr-ptr-21, fibo-be-ptr-ptr-24)
+Property Restriction: $ isPlayedBy (= 1
+isAPartyTo.PartnershipAgreement)
+(fibo-be-ptr-ptr-16, fibo-be-ptr-ptr-25)
+FIBO-Business Entities, v1.0 59
+
+===== [原文第 72 页] =====
+
+Name Annotations Class Expressions
+Partnership (partnership) Definition: venture in which two or more legal Parent Class: JuridicalPerson
+entities carry out some business activities under a
+Parent Class: FormallyConstituted
+common identity
+Organization
+Property Restriction: ≥ 2
+hasMember.Partner
+(fibo-be-ptr-ptr-19)
+Property Restriction: $
+hasPartyInRole.Partner
+(fibo-be-ptr-ptr-13)
+Property Restriction: ≥ 1
+isGovernedBy.PartnershipAgreement
+(fibo-be-ptr-ptr-04)
+Property Restriction: ≥ 1
+hasEquity.PartnershipEquity
+(fibo-be-ptr-ptr-06)
+Property Restriction: ≥ 0
+hasObjective.ProfitObjective
+(fibo-be-ptr-ptr-27)
+PartnershipAgreement Definition: a document setting up a partnership, Parent Class: OrganizationCovering
+(partnership agreement, articles of giving the details of the business and the amount Agreement
+partnership) each partner is contributing to it.
+Property Restriction: $
+Definition origin: hasPartyInRole.Partner
+http://www.investorguide.com/definition/partnersh
+(fibo-be-ptr-ptr-14)
+ip-agreement.html
+PartnershipEquity (partnership Definition: equity in some partnership Parent Class: StockholdersEquity
+equity)
+Property Restriction: ≥ 1
+representsAnInterestIn.Partnership
+(fibo-be-ptr-ptr-03)
+PartnershipIncorporatedByEqu Definition: a partnership incorporated via the Parent Class:
+ity (partnership incorporated by issuance of equity, with limited partners (i.e., PartnershipWithLimitedPartners
+equity) partners whose liability is limited) that are
+necessarily not natural persons (i.e., cannot be Parent Class: StockCorporation
+individuals)
+PartnershipIncorporatedThrou Definition: a partnership which has legal Parent Class:
+ghAgreement (partnership personhood, but for which there is not some BodyIncorporatedThroughAgreement
+incorporated through agreement) issuance of limited partner equity
+Parent Class: Partnership
+60 FIBO-Business Entities, v1.0
+
+===== [原文第 73 页] =====
+
+Name Annotations Class Expressions
+PartnershipWith Definition: A partnership with limited partners Parent Class:
+CorporateLimited (partners whose liability is limited) and where PartnershipWithLimitedPartners
+Partners (partnership with those partners are necessarily non natural persons
+corporate limited partners) (i.e. cannot be individuals). Class Axiom: Ø
+PartnershipWithNaturalPersonLimitedPart
+ners
+Property Restriction: ≥ 1
+hasMember.CorporateLimitedPartner
+(fibo-be-ptr-ptr-15)
+PartnershipWithGeneralAndLi Definition: a partnership having both limited Parent Class:
+mitedPartners (partnership with partners and general partners PartnershipWithGeneralPartners
+general and limited partners)
+Parent Class:
+PartnershipWithLimitedPartners
+Class Axiom: Ø
+PartnershipWithOnlyLimited
+Partners
+PartnershipWithGeneralPartne Definition: a partnership that has two or more Parent Class: Partnership
+rs (partnership with general general partners
+partners) Property Restriction: ≥ 2
+hasMember.GeneralPartner
+(fibo-be-ptr-ptr-01)
+PartnershipWithGeneralPartne Definition: a partnership that has general partners, Parent Class:
+rsWithLimited whose general partners have limited liability PartnershipWithGeneralPartners
+Liability (partnership with
+general partners with limited
+liability)
+Scope note: This is therefore necessarily a legal
+person (no-one else has liability); example in some
+US states is a limited liability limited partnership.
+PartnershipWithLimitedPartne Definition: a partnership having limited partners, Parent Class: Partnership
+rs (partnership with limited that is partners whose liabilities are limited to the
+partners) extent of their equity or guarantees Property Restriction: ≥ 1
+hasMember.LimitedPartner
+(fibo-be-ptr-ptr-17)
+PartnershipWithNaturalPerson Definition: a partnership with limited partners Parent Class:
+LimitedPartners (partnership (partners whose liability is limited) and where PartnershipWithLimitedPartners
+with natural person limited those partners are necessarily natural persons (i.e.,
+partners) cannot be corporates) Property Restriction: ≥ 1
+hasMember.NaturalPersonLimitedPart
+Scope note: Example in US, a Limited Liability ner
+Partnership
+(fibo-be-ptr-ptr-20)
+PartnershipWithOnly Definition: a partnership having limited partners Parent Class:
+LimitedPartners (partnership but no general partners PartnershipWithLimitedPartners
+with only limited partners)
+Parent Class: Corporation
+holdsPartnership Definition: relates a partner to the equity that Parent Property: owns
+EquityIn (holds partnership partner holds in the partnership
+Range: PartnershipEquity
+equity in)
+FIBO-Business Entities, v1.0 61
+
+===== [原文第 74 页] =====
+
+Name Annotations Class Expressions
+setsOutEquityTermsIn (sets out Definition: has terms setting out the apportionment Parent Property: hasTerms
+equity terms in) of equity in some formal business organization
+Domain: OrganizationCoveringAgreement
+Range: EquityApportionmentTermsSet
+setsOutLiabilityTermsIn (sets Definition: has terms setting out the apportionment Parent Property: hasTerms
+out liability terms in) of liabilities for debts or other liabilities accrued
+Domain: OrganizationCoveringAgreement
+by some formal business organization
+Range: LiabilityApportionmentTermsSet
+dateTradingFrom (date trading Definition: date on which the partnership started Range: dateTime
+from) trading
+9.5 Module: Trusts
+Table 9.16 - Trusts Module Metadata
+Metadata Term Value
+sm:moduleName Trusts
+sm:moduleAbbreviation FIBO-BE-TR
+sm:moduleVersion 1.0
+sm:ModuleAbstract This module contains ontologies which define types of trust
+and the facts about them. Trusts are defined as a kind of
+formally constituted organization with specific parties as set
+down in law for trusts (trustor, trustee and beneficiary),
+each of these being signatories to a trust agreement. Types of
+trusts include trusts as used for trust funds, which when
+modeled, will belong in this module.
+It depends on and extends a number of the FIBO Foundations
+modules, particularly those describing formal organizations,
+ownership, and control relationships, and therefore on the
+ontologies that they depend on, either directly or indirectly.
+9.5.1 Ontology: Trusts
+This ontology defines the fundamental common terms for trusts. Trusts are entities set up in terms of the applicable
+local statutes governing trusts, and have as a minimum three specific, defined parties, known in many jurisdictions as
+trustor (sometimes sponsor), trustee and beneficiary. The terms in this ontology may be extended as necessary to
+represent specific types of trust, for example in the funds arena.
+62 FIBO-Business Entities, v1.0
+
+===== [原文第 75 页] =====
+
+Table 9.17 - Trusts Ontology Metadata
+Metadata Term Value
+sm:filename Trusts
+sm:fileAbbreviation fibo-be-tr-tr
+OntologyIRI http://www.omg.org/spec/EDMC-FIBO/BE/Trusts/Trusts/
+owl:versionIRI http://www.omg.org/spec/EDMC-FIBO/BE/20150201/Trusts/Trusts/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LegalPersons/
+Figure 9.29 - Trusts
+FIBO-Business Entities, v1.0 63
+
+===== [原文第 76 页] =====
+
+Figure 9.30 - Trustees
+64 FIBO-Business Entities, v1.0
+
+===== [原文第 77 页] =====
+
+Figure 9.31 - Trustors
+FIBO-Business Entities, v1.0 65
+
+===== [原文第 78 页] =====
+
+Figure 9.32 - Trust Beneficiaries
+Figure 9.33 - Trust Class Hierarchy
+66 FIBO-Business Entities, v1.0
+
+===== [原文第 79 页] =====
+
+Figure 9.34 - Trust Fund Managers
+Table 9.18 - Trusts Concepts
+Classes
+Name Annotations Class Expressions
+FundUnitHolder (fund unit Definition: a party that holds some unit in a fund Parent Class: TrustBeneficiary
+holder)
+Property Restriction: = 1
+hasIdentity.LegalPerson
+(fibo-be-tr-tr-10)
+Property Restriction: isPlayedBy (= 1
+isAPartyTo.TrustFundTrust)
+(fibo-be-tr-tr-12, fibo-be-tr-tr-27)
+FIBO-Business Entities, v1.0 67
+
+===== [原文第 80 页] =====
+
+Name Annotations Class Expressions
+Trust (trust) Definition: A fiduciary relationship in which one Parent Class: JuridicalPerson
+party, known as a trustor, gives another party, the
+trustee, the right to hold title to property or assets Parent Class:
+for the benefit of a third party, the beneficiary. FormallyConstitutedOrganization
+Property Restriction: = 1
+isGovernedBy.TrustAgreement
+(fibo-be-tr-tr-15)
+Property Restriction:
+hasPartyInRole.Trustor
+(fibo-be-tr-tr-06)
+Property Restriction:
+hasPartyInRole.Trustee
+(fibo-be-tr-tr-13)
+Property Restriction:
+hasPartyInRole.TrustBeneficiary
+(fibo-be-tr-tr-11)
+TrustAgreement (trust Definition: Formal agreement through which a Parent Class:
+agreement, trust deed, trust trustor vests the ownership rights (title) to one or OrganizationCoveringAgreement
+document, trust instrument) more assets to one or more trustees for
+conservation and protection on behalf of one or Property Restriction:
+more beneficiaries of the trust. It normally states hasPartyInRole.Trustor
+the (1) purpose for which the trust was established (fibo-be-tr-tr-17)
+and fulfillment of which will terminate the trust,
+(2) details of the assets placed in the trust, (3) Property Restriction:
+powers and limitations of the trustees, their hasPartyInRole.Trustee
+reporting requirements, and other associated (fibo-be-tr-tr-02)
+provisions, and (4) may also specify the trustees'
+compensation, if any. A trust agreement involving Property Restriction:
+real estate requires its exact description and the hasPartyInRole.TrustBeneficiary
+trustor's express, written consent to create the trust (fibo-be-tr-tr-19)
+to be valid. A will admitted to probate may also act
+like a trust agreement.
+Definition origin:
+http://www.businessdictionary.com/definition/trust
+-agreement.html
+TrustBeneficiary (trust Definition: Person or organization for whose Parent Class:
+beneficiary) present or future interest (benefit) an annuity, FormallyConstitutedOrganizationMember
+assignment (such as a letter of credit), contract,
+insurance policy, judgment, promise, trust, will, Property Restriction: = 1
+etc., is made hasIdentity.IndependentParty
+(fibo-be-tr-tr-08)
+Definition origin:
+http://www.businessdictionary.com/definition/bene Property Restriction: isPlayedBy (
+ficiary.html isAPartyTo. TrustAgreement)
+(fibo-be-tr-tr-18, fibo-be-tr-tr-22)
+68 FIBO-Business Entities, v1.0
+
+===== [原文第 81 页] =====
+
+Name Annotations Class Expressions
+Trustee (trustee) Definition: An individual or organization which Parent Class:
+holds or manages and invests assets for the benefit FormallyConstitutedOrganizationMember
+of another. The trustee is legally obliged to make
+all trust-related decisions with the beneficiary's Property Restriction:
+interests in mind, and may be liable for damages in hasIdentity.LegalPerson
+the event of not doing so. Trustees may be entitled (fibo-be-tr-tr-04)
+to a payment for their services, if specified in the
+trust deed. In the specific case of the bond market, Property Restriction: isPlayedBy (= 1
+a trustee administers a bond issue for a borrower, isAPartyTo.TrustAgreement)
+and ensures that the issuer meets all the terms and (fibo-be-tr-tr-16, fibo-be-tr-tr-28)
+conditions associated with the borrowing.
+Property Restriction: isPlayedBy (
+Definition origin: isAMemberOf.Trust)
+http://www.investorwords.com/5086/trustee.html (fibo-be-tr-tr-07, fibo-be-tr-tr-24)
+Property Restriction: isPlayedBy (
+manages.Trust)
+(fibo-be-tr-tr-14, fibo-be-tr-tr-26)
+TrustFundManager (trust fund Definition: A trust fund manager acts on behalf of Parent Class: PartyInRole
+manager) the Trustee to manage the assets of the Trust.
+Property Restriction:
+hasIdentity.LegalPerson
+(fibo-be-tr-tr-21)
+Property Restriction: isPlayedBy (
+manages.Trust)
+(fibo-be-tr-tr-01, fibo-be-tr-tr-25)
+TrustFundTrust (trust fund trust) Definition: A trust which forms the basis for a Parent Class: Trust
+fund.
+Property Restriction:
+isManagedBy.TrustFundManager
+(fibo-be-tr-tr-20)
+Property Restriction:
+hasPartyInRole.FundUnitHolder
+(fibo-be-tr-tr-05)
+Trustor (trustor) Definition: Entity that establishes a trust and place Parent Class:
+property under the protection and management of FormallyConstitutedOrganizationMember
+one or more trustees for the immediate or eventual
+benefit of ascertainable one or more beneficiaries. Property Restriction:
+It is not always necessary to identify the trustor hasIdentity.IndependentParty
+who may be also be a trustee and/or one of the (fibo-be-tr-tr-03)
+beneficiaries. In legal parlance, a trustor is called a
+settlor in the UK and a grantor in the US, whereas Property Restriction: isPlayedBy (= 1
+in common usage he or she may also be called a isAPartyTo.TrustAgreement)
+creator, donor, initiator, owner, or Trust maker. (fibo-be-tr-tr-09, fibo-be-tr-tr-23)
+Definition origin:
+http://www.businessdictionary.com/definition/trust
+or.html
+FIBO-Business Entities, v1.0 69
+
+===== [原文第 82 页] =====
+
+9.6 Module: Ownership and Control
+Table 9.19 - Interest Rates Publishers Ontology Metadata
+Metadata Term Value
+sm:moduleName Ownership and Control
+sm:moduleAbbreviation FIBO-BE-OAC
+sm:moduleVersion 1.0
+sm:moduleAbstract This module contains ontologies that define various types and
+aspects of ownership and control as they apply among and between
+business entities. The ontologies in this module include the
+definition of types of party as defined in the roles of
+ownership and control along with the capacities which define
+those parties, and separately the relationships of ownership and
+control directly between organizations, which arise from the
+existence of those roles. Specific types of ownership and
+control relationships that are unique to incorporated companies
+are defined in addition to the more general terms to which these
+relate. Also included is an ontology of the types of control
+relationships that exist by virtue of the powers conferred upon
+corporate officers, board members and other executive roles.
+9.6.1 Ontology: Ownership Parties
+This ontology defines concepts relating to types of organization owning parties. The concepts defined here are party in
+role concepts, which define the nature of some entity such as an organization or a legal person, in some role such as
+that of owning equity in the entity. These roles are defined in terms of the ownership enjoyed by the party, with
+distinctions between constitutional ownership i.e., ownership defined in terms of stockholder equity, and investment
+ownership more generally.
+Table 9.20 - Ownership Parties Ontology Metadata
+Metadata Term Value
+sm:filename OwnershipParties
+sm:fileAbbreviation fibo-be-oac-opty
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/OwnershipParties/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/OwnershipAndControl/OwnershipParties/
+sm:dependsOn http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/CorporateBodies/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+70 FIBO-Business Entities, v1.0
+
+===== [原文第 83 页] =====
+
+Figure 9.35 - Constitutional Ownership
+FIBO-Business Entities, v1.0 71
+
+===== [原文第 84 页] =====
+
+Figure 9.36 - Guarantee Provider Definition
+72 FIBO-Business Entities, v1.0
+
+===== [原文第 85 页] =====
+
+Figure 9.37 - Entity Ownership
+FIBO-Business Entities, v1.0 73
+
+===== [原文第 86 页] =====
+
+Figure 9.38 - Ownership Parties Class Hierarchy
+74 FIBO-Business Entities, v1.0
+
+===== [原文第 87 页] =====
+
+Figure 9.39 - Investor Ownership
+Table 9.21 - Ownership Parties Concepts
+Classes
+Name Annotations Class Expressions
+ConstitutionalOwner Definition: a party that holds an equity stake in Parent Class: EntityOwner
+(constitutional owner) some entity, in the form of stockholders' equity
+Property Restriction: isPlayedBy (
+holdsEquityIn.Stockholders
+Equity)
+(fibo-be-oac-opty-08, fibo-be-oac-opty-
+12)
+ControllingEquity (controlling Parent Class: StockholdersEquity
+equity)
+Property Restriction:
+confers.DeJureControl
+(fibo-be-oac-opty-05)
+EntityOwner (entity owner) Definition: a party that has some ownership Parent Class: Owner
+interest in some entity
+Property Restriction: isPlayedBy (
+holdsEquityIn.Equity)
+(fibo-be-oac-opty-09, fibo-be-oac-opty-
+10)
+FIBO-Business Entities, v1.0 75
+
+===== [原文第 88 页] =====
+
+Name Annotations Class Expressions
+InvestmentEquity (investment Definition: equity that represents an ownership Parent Class: Equity
+equity) interest in some entity, but may or may not take
+the form of stockholder's equity Property Restriction:
+isEquityHeldBy.Investor
+(fibo-be-oac-opty-06)
+Investor (investor) Definition: a party that owns some stake in some Parent Class: EntityOwner
+organization by way of investment Property Restriction: isPlayedBy (
+holdsEquityIn.Investment
+Equity)
+(fibo-be-oac-opty-03, fibo-be-oac-opty-
+13)
+InvestorContract (investor Definition: Contract setting out the terms under Parent Class: WrittenContract
+contract) which some investor invests in the entity and
+setting out the rights which are conferred on that Property Restriction:
+investor. definesTermsFor.Investment
+Equity
+(fibo-be-oac-opty-02)
+Properties
+Name Annotations Property Axioms
+guarantees (guarantees) Definition: provides a formal assurance or
+promise, esp. that certain conditions shall be
+fulfilled relating to a product, service, or
+transaction
+Adapted from:
+https://www.google.com/#q=guarantees
+hasConstitutionalOwner (has Definition: links a constitutional interest/position Parent Property: isPartiallyOwnedBy
+constitutional owner) in something (e.g., a formal business organization)
+to the party that holds or owns it, in whole or in Domain:
+part FormallyConstitutedOrganization
+Range: ConstitutionalOwner
+hasInvestor (has investor) Definition: links an investment interest in Parent Property: isPartiallyOwnedBy
+something (e.g., a formal business organization) to
+the party that holds or owns it, in whole or in part Domain:
+FormallyConstitutedOrganization
+Range: Investor
+holdsAnOwnership Definition: links a party to some organization it Parent Property: owns
+InterestIn (holds an ownership holds an ownership interest in
+interest in) Range: FormallyConstitutedOrganization
+holdsEquityIn (holds equity in) Definition: links a party to some equity it holds Parent Property: owns
+Range: Equity
+isEquityHeldBy (is equity held Definition: links some equity to the party that Parent Property: isOwnedBy
+by) holds it
+Property Axiom: inverse of holdsEquityIn
+Range: EntityOwner
+76 FIBO-Business Entities, v1.0
+
+===== [原文第 89 页] =====
+
+Name Annotations Property Axioms
+isPartiallyOwnedBy (is partially Definition: links an interest or position in Parent Property: isOwnedBy
+owned by) something (e.g, a formal business organization) to
+the party that holds or owns it, in whole or in part Property Axiom: inverse of
+holdsAnOwnershipInterestIn
+Domain:
+FormallyConstitutedOrganization
+Range: EntityOwner
+9.6.2 Ontology: Control Parties
+This ontology defines concepts relating to types of controlling parties. The concepts defined here are party in role
+concepts, which define the nature of some entity such as an organization or a legal person, in some role such as that of
+owning a controlling interest in the entity or of controlling that entity. These roles are defined in terms of the types of
+control enjoyed by the party, for example de facto or de jure control. An important feature of this ontology is the
+distinction between the holding of a controlling interest (such as voting shares), and the de facto existence of control of
+one body by another as asserted in company filings or as a conclusion drawn from computational analysis of controlling
+interests.
+Table 9.22 - Control Parties Ontology Metadata
+Metadata Term Value
+sm:filename ControlParties
+sm:fileAbbreviation fibo-be-oac-cpty
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/ControlParties/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/OwnershipAndControl/ControlParties/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/OwnershipParties/
+FIBO-Business Entities, v1.0 77
+
+===== [原文第 90 页] =====
+
+Figure 9.40 - Entity Controlling Parties
+78 FIBO-Business Entities, v1.0
+
+===== [原文第 91 页] =====
+
+Figure 9.41 - Controlling Capacities
+Figure 9.42 - Control Parties Class Hierarchy
+FIBO-Business Entities, v1.0 79
+
+===== [原文第 92 页] =====
+
+Figure 9.43 - Controlled Parties
+80 FIBO-Business Entities, v1.0
+
+===== [原文第 93 页] =====
+
+Figure 9.44 - Degrees of Control
+FIBO-Business Entities, v1.0 81
+
+===== [原文第 94 页] =====
+
+Figure 9.45 - Controlling Interest Parties
+Figure 9.46 - De Jure Controlling Interest Parties
+82 FIBO-Business Entities, v1.0
+
+===== [原文第 95 页] =====
+
+Figure 9.47 - De Facto Controlling Interest Parties
+FIBO-Business Entities, v1.0 83
+
+===== [原文第 96 页] =====
+
+Figure 9.48 - Total Ownership Definition
+Table 9.23 - Control Parties Concepts
+Classes
+Name Annotations Class Expressions
+COCOBondholder (COCO Definition: Holder of bank bonds which convert to Parent Class:
+bondholder) equity holdings in a bank. PartyHoldingSomeOptionFor
+Control
+Constitutional Definition: Some control set out in some contract Parent Class:
+ContractualControl among the principals of an organization. ConstitutionalDeJureControl
+(constitutional contractual
+control) Parent Class: ContractualControl
+Property Restriction:
+isConferredBy.Organization
+CoveringAgreement
+(fibo-be-oac-cpty-02)
+ConstitutionalDeJure Definition: Control which is based in some Parent Class: DeJureControllingInterest
+Control (constitutional de jure instrument which has constitutional standing (is
+control) constitutive of the entity) such as voting shares,
+general partner equity etc.
+ContractualControl (contractual Definition: Control vested in an entity by virtue of Parent Class: ControllingCapacity
+control) the terms in some contract between that entity and Property Restriction:
+others. isConferredBy.Contract
+(fibo-be-oac-cpty-13)
+84 FIBO-Business Entities, v1.0
+
+===== [原文第 97 页] =====
+
+Name Annotations Class Expressions
+ContractualControlling Definition: A party which exercises some control Parent Class:
+Party (contractual controlling which is set out in some contract. DeJureControllingInterestParty
+party)
+Property Restriction: isPlayedBy (
+holdsSomeMeansOf.ContractualContro
+l)
+(fibo-be-oac-cpty-04, fibo-be-oac-cpty-20)
+ControlledParty (controlled Definition: Some party which is controlled in Parent Class: PartyInRole
+party) some way and to some degree by some other party. Property Restriction: isPlayedBy (
+isControlledToSomeDegreeBy.Autonom
+ousAgent)
+(fibo-be-oac-cpty-32, fibo-be-oac-cpty-33)
+ControllingAlliance (controlling Definition: Some group of entities which have Parent Class: Group
+alliance) formed some alliance or agreement in terms of
+which they jointly exercise control over some
+entity.
+ControllingInterest Definition: A party which holds some option Parent Class:
+OptionHolder (controlling which may be exercised to confer on that party PartyHoldingSomeOptionFor
+interest option holder) some de jure controlling interest at some time in Control
+the future and at the discretion of that holder.
+ControllingInterestParty Definition: Some party which holds some form of Parent Class: ControllingParty
+(controlling interest party) controlling interest in some other party in some
+context. Property Restriction: isPlayedBy (
+holdsSomeMeansOf.ControllingCapacit
+y)
+(fibo-be-oac-cpty-06, fibo-be-oac-cpty-28)
+ControllingLeverage Definition: A party which exercises control as a Parent Class:
+Party (controlling leverage party) result of some investment in an equity. DeFactoControllingInterestParty
+Property Restriction: isPlayedBy (
+holdsSomeMeansOf.
+InvestmentBasedDeFactoControl)
+(fibo-be-oac-cpty-12, fibo-be-oac-cpty-29)
+CourtAppointedControl (court Definition: Control conferred on some entity by Parent Class: ControllingCapacity
+appointed control) act of some court, for example in the context of
+receivership Property Restriction:
+isConferredBy.CourtOfLaw
+(fibo-be-oac-cpty-15)
+DeFactoControlling Definition: A party which exercises some control Parent Class: ControllingInterestParty
+InterestParty (de facto over an entity other than via some constitutional
+controlling interest party) instrument such as shares. Property Restriction: isPlayedBy (
+holdsSomeMeansOf.DeFacto
+Example: a silent partner, i.e. where someone has Control)
+made a large investment, which is bilateral (not (fibo-be-oac-cpty-07, fibo-be-oac-cpty-24)
+part of the constitutional framework of the
+company)
+Scope note: divides further into financial leverage
+via loans; non fiscal types of leverage (influence)
+FIBO-Business Entities, v1.0 85
+
+===== [原文第 98 页] =====
+
+Name Annotations Class Expressions
+DegreeOfControl (degree of Definition: the degree of control one entity has Parent Class: Reference
+control) over another
+Property Restriction:
+hasPercentageControl.
+Percentage
+(fibo-be-oac-cpty-05)
+DeJureControlling Definition: controlling interest that is formalized Parent Class: DeJureControl
+Interest (de jure controlling by some formal legal construct
+interest)
+DeJureControlling Definition: An entity that may exercise de jure Parent Class: ControllingInterestParty
+InterestParty (de jure controlling controlling interest
+interest party) Property Restriction: isPlayedBy (
+holdsSomeMeansOf.DeJure
+ControllingInterest)
+(fibo-be-oac-cpty-01, fibo-be-oac-cpty-27)
+EntityControllingParty (entity Definition: Some party which is able to direct the Parent Class: ControllingParty
+controlling party) activities of some business entity.
+Property Restriction: isPlayedBy ( (
+Scope note: It is assumed that since control controls.FormallyConstituted
+follows from some form of ownership or Organization) (hasDegreeOfControl.
+contractual instrument, that the range of entities DegreeOfControl)
+which may fulfil this party role is the same as that (hasNatureOfControl.
+for entity ownership, namely a logical union of DeFactoControl))
+natural persons, legal persons and formal (fibo-be-oac-cpty-10, fibo-be-oac-cpty-43,
+organizations. fibo-be-oac-cpty-19, fibo-be-oac-cpty-17,
+fibo-be-oac-cpty-18)
+EquityBasedDeJure Definition: De Jure controlling interest in an entity Parent Class:
+Control (equity-based de jure which is based on the holding of some form of ConstitutionalDeJureControl
+control) equity in that entity.
+InfluenceBasedDeFactoControl Definition: Some influence and control over some Parent Class: DeFactoControl
+(influence-based de facto control) entity other than by means of investment in that
+entity.
+InfluenceBasedDeFactoControll Definition: A party which exercises some Parent Class:
+ingParty (influence-based de influence and control over the entity other than by DeFactoControllingInterestParty
+facto controlling party) means of investment.
+Property Restriction: isPlayedBy (
+holdsSomeMeansOf.Influence
+BasedDeFactoControl)
+(fibo-be-oac-cpty-14, fibo-be-oac-cpty-30)
+InvestmentBased Definition: Control which arises through some Parent Class: DeFactoControl
+DeFactoControl (investment- investment in some entity, other than as the
+based de facto control) holding of constitutional equity (shares etc.) in that
+entity.
+InvestmentBased Definition: A party which exercises some degree Parent Class:
+DeFactoControlling of de facto control based on some investment DeFactoControllingInterestParty
+InterestParty (investment-based which they hold in the entity.
+de facto controlling interest party) Parent Class: Investor
+Property Restriction: isPlayedBy (
+holdsSomeMeansOf.
+InvestmentBasedDeFacto
+Control)
+(fibo-be-oac-cpty-08, fibo-be-oac-cpty-31)
+86 FIBO-Business Entities, v1.0
+
+===== [原文第 99 页] =====
+
+Name Annotations Class Expressions
+JointControllingParty (joint Definition: Some group of entities which Parent Class: EntityControllingParty
+controlling party) collectively are able to direct the affairs of some Class Axiom: SoleControllingParty
+business organization
+Property Restriction:
+hasIdentity.ControllingAlliance (fibo-
+be-oac-cpty-16)
+LimitedDeFactoControl (limited Definition: The ability to direct the affairs of some Parent Class: DeFactoControl
+de facto control) entity within prescribed limits. Those limits are
+described in terms of activities which the entity
+holding such control may cause the controlled
+entity to carry out
+LimitedControllingParty Definition: Some individual entity which is able to Parent Class: EntityControllingParty
+(limited controlling party) direct the affairs of some business organization to
+a specific degree. Property Restriction: isPlayedBy ( (
+controls.FormallyConstituted
+Organization) (hasDegreeOfControl.
+DegreeOfControl)
+(hasNatureOfControl.
+LimitedDeFactoControl))
+(fibo-be-oac-cpty-03, fibo-be-oac-cpty-45,
+fibo-be-oac-cpty-23, fibo-be-oac-cpty-21,
+fibo-be-oac-cpty-22)
+MajorityControlling Adapted from: http://www.ecfr.gov/cgi- Parent Class: SoleControllingParty
+Party (majority controlling party) bin/retrieveECFR?
+gp=1&amp;SID=156b3a57ae63855b0de1b32e322
+c998a&amp;ty=HTML&amp;h=L&amp;r=PART
+&amp;n=17y2.0.1.1.8#17:2.0.1.1.8.0.17.2
+PartyHoldingSome Definition: Some party holding the option to Parent Class: ControllingInterestParty
+OptionForControl (party holding exercise some de jure controlling interest
+some option for control) Property Restriction: isPlayedBy (
+holdsSomeMeansOf.
+DeJureControllingInterest)
+(fibo-be-oac-cpty-11, fibo-be-oac-cpty-26)
+Receiver (receiver) Definition: A party appointed by some court for Parent Class:
+the purposes of winding up the affairs of some DeJureControllingInterestParty
+entity which is no longer solvent.
+Property Restriction: isPlayedBy (
+holdsSomeMeansOf.
+CourtAppointedControl)
+(fibo-be-oac-cpty-09, fibo-be-oac-cpty-25)
+SignificantControlling Definition: A person which owns a significant Parent Class:
+InterestParty (significant voting stake in this entity of between some lower DeJureControllingInterestParty
+controlling interest party) significant threshold and 50 percent, but not 50
+percent or more.
+SoleControllingParty (sole Definition: an individual entity that directs the Parent Class: EntityControllingParty
+controlling party) affairs of some formal business organization
+TotalOwner (total owner) Definition: Entity having 100 percent ownership in Parent Class: ConstitutionalOwner
+the entity so owned.
+WarrantHolder (warrant holder) Definition: A holder of some warrant which when Parent Class:
+exercised would confer upon that party some de PartyHoldingSomeOptionForControl
+jure controlling interest in some entity.
+FIBO-Business Entities, v1.0 87
+
+===== [原文第 100 页] =====
+
+Properties
+Name Annotations Property Axioms
+hasControllingInterest Definition: indicates an entity that has the ability Parent Property: hasPartyInRole
+Party (has controlling interest to exercise some control over a formal business
+party) organization Domain: FormallyConstituted
+Organization
+Range: ControllingInterestParty
+hasDegreeOfControl (has degree Definition: has degree of control, (partial, Parent Property: has
+of control) majority, or complete) either alone or with other
+parties, with respect to some activity Domain: EntityControllingParty
+Range: DegreeOfControl
+hasMajorityControlling Definition: The parent of the company, if there is Parent Property:
+Party (has majority controlling one. isControlledToSomeDegreeBy
+party)
+Domain:
+FormallyConstitutedOrganization
+Range: MajorityControllingParty
+hasNatureOfControl (has nature Definition: has nature or kind of control, de facto Parent Property: has
+of control) or limited de facto control
+Domain: EntityControllingParty
+Range: DeFactoControl
+hasPercentageControl (has Definition: indicates the percentage (out of 100) Parent Property: has
+percentage control) control that one party has over another
+Domain: DegreeOfControl
+Range: Percentage
+hasSignificant Definition: identifies an entity that owns a Parent Property:
+ControllingInterestParty (has significant percentage of the equity in this hasControllingInterestParty
+significant controlling interest company, but less than 50 percent
+party) Domain:
+FormallyConstitutedOrganization
+Range: SignificantControllingInterest
+Party
+hasTotalOwner (has total owner) Definition: indicates the party that wholly controls Parent Property: hasConstitutionalOwner
+the organization, i.e., one that owns 100 percent
+interest Domain:
+FormallyConstitutedOrganization
+Range: TotalOwner
+holdsSomeMeansOf (holds some Definition: Some means of control held by the Domain: ControllingInterestParty
+means of) party.
+Range: ControllingCapacity
+isBasedOnInvestment Definition: indicates investment-based de facto Parent Property: isConferredBy
+Equity (is based on investment control, which is is based on the holding of some
+equity) investment equity by some party Domain: InvestmentBasedDeFactoControl
+Range: InvestmentEquity
+88 FIBO-Business Entities, v1.0
+
+===== [原文第 101 页] =====
+
+Name Annotations Property Axioms
+isControlledToSome Definition: identifies a party that has some degree Parent Property: isControlledBy
+DegreeBy (is controlled to some of control over a formal business organization
+degree by) Domain:
+FormallyConstitutedOrganization
+Range: EntityControllingParty
+9.6.3 Ontology: Corporate Ownership
+This ontology defines concepts relating to corporation-specific ownership. Roles are defined in terms of the ownership
+enjoyed by the party, and are the specific examples of these concepts as they apply to companies incorporated by the
+issuance of shares.
+Table 9.24 - Control Parties Ontology Metadata
+Metadata Term Value
+sm:filename CorporateOwnership
+sm:fileAbbreviation fibo-be-oac-cown
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/CorporateOwnership/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/OwnershipAndControl/CorporateOwnership/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/OwnershipParties/
+FIBO-Business Entities, v1.0 89
+
+===== [原文第 102 页] =====
+
+Figure 9.49 - Definition of Shareholder
+90 FIBO-Business Entities, v1.0
+
+===== [原文第 103 页] =====
+
+Figure 9.50 - Corporate Ownership Class Hierarchy
+Figure 9.51 - Definition of Shareholding
+FIBO-Business Entities, v1.0 91
+
+===== [原文第 104 页] =====
+
+Table 9.25 - Corporate Ownership Concepts
+Classes
+Name Annotations Class Expressions
+BeneficialOwner (beneficial Definition: Entity that enjoys the possession Parent Class: Shareholder
+owner, actual owner) and/or benefits of ownership (such as receipt of
+income) of a property even though its ownership
+(title) is in the name of another entity (called a
+nominee or registered owner). Use of a nominee
+(who may be an agent, custodian, or a trustee)
+does not change the position regarding tax
+reporting and tax liability, and the beneficial-
+owner remains responsible.
+Definition origin:
+http://www.businessdictionary.com/definition/bene
+ficial-owner.html
+PublicShareholder (public Definition: a shareholder that holds publicly issued Parent Class: Shareholder
+shareholder) shares in a listed company
+RegisteredShareholder Definition: a shareholder that is registered on the Parent Class: Shareholder
+(registered shareholder) shareholder registry for a company
+Shareholder (shareholder) Definition: An individual, group, or organization Parent Class: TransferableContractHolder
+that owns one or more shares in a company, and in
+whose name the share certificate is issued. It is Parent Class: ConstitutionalOwner
+legal for a company to have only one shareholder.
+Also called (in the US) stockholder. Property Restriction: isPlayedBy (
+holdsEquityIn. StockholdersEquity)
+Definition origin: (fibo-be-oac-cown-02, fibo-be-oac-cown-
+http://www.businessdictionary.com/definition/shar 04)
+eholder.html
+Shareholding (shareholding) Definition: Legal power of stockholders Parent Class: FinancialAsset
+(shareholders) varies in proportion to their
+shareholdings. Typically, ten percent and below Property Restriction:
+stockholding provides no protection. Fifteen isEquityHeldBy.Shareholder
+percent stockholding may give the power to (fibo-be-oac-cown-01)
+petition courts against changing the shares class
+rights. Up to 49.9 percent stockholding normally
+gives power to demand calling of an extraordinary
+general meeting. Fifty percent and over
+stockholding gives power to fire a director and
+force out minority stockholders by acquiring their
+shares as per the rules of the firm. Holder of 75
+percent of the stock has the power to change the
+articles and memorandum of association and the
+firms name, reduce the share capital, allow the
+firm to buy its own shares from other stockholders,
+and to shut down the business. One hundred
+percent stockholding of course gives total power
+under the corporate legislation.
+Definition origin:
+http://www.businessdictionary.com/definition/com
+pany-shareholdings.html
+92 FIBO-Business Entities, v1.0
+
+===== [原文第 105 页] =====
+
+9.6.4 Ontology: Corporate Control
+This ontology defines concepts relating to corporation-specific control. These concepts are based on the general types
+of control (both de facto control and controlling interests), as defined in the ControlParties ontology, and are the
+specific examples of these concepts as they apply to companies incorporated by the issuance of shares.
+Table 9.26 - Corporate Control Ontology Metadata
+Metadata Term Value
+sm:filename CorporateControl
+sm:fileAbbreviation fibo-be-oac-cctl
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/CorporateControl/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/OwnershipAndControl/CorporateControl/
+sm:dependsOn http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/ControlParties/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/CorporateOwnership/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/OwnershipParties/
+http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LegalPersons/
+FIBO-Business Entities, v1.0 93
+
+===== [原文第 106 页] =====
+
+Figure 9.52 - Parent Companies
+94 FIBO-Business Entities, v1.0
+
+===== [原文第 107 页] =====
+
+Figure 9.53 - Affiliates
+Figure 9.54 - Extended Voting Shareholder Definition
+FIBO-Business Entities, v1.0 95
+
+===== [原文第 108 页] =====
+
+Figure 9.55 - Controlled Companies
+96 FIBO-Business Entities, v1.0
+
+===== [原文第 109 页] =====
+
+Figure 9.56 - Extended Corporation Definition
+FIBO-Business Entities, v1.0 97
+
+===== [原文第 110 页] =====
+
+Figure 9.57 - Corporate Control Class Hierarchy
+98 FIBO-Business Entities, v1.0
+
+===== [原文第 111 页] =====
+
+Figure 9.58 - Subsidiaries
+FIBO-Business Entities, v1.0 99
+
+===== [原文第 112 页] =====
+
+Table 9.27 - Corporate Control Concepts
+Classes
+Name Annotations Class Expressions
+Affiliate (affiliate) Definition: an affiliate of, or a person affiliated Class Axiom: (MajorityControllingParty
+with, a specific person is a person that directly, or ControlledCompany)
+indirectly through one or more intermediaries, (fibo-be-oac-cctl-14)
+controls, or is controlled by, or is under common
+control with, the person specified
+ControlledCompany (controlled Definition: a company over which another Parent Class: ControlledParty
+company) organization has some degree of control by way of
+ownership of voting shares Property Restriction: hasIdentity.
+FormallyConstitutedOrganization
+(fibo-be-oac-cctl-04)
+Property Restriction: isPlayedBy (
+isControlledToSomeDegreeBy.
+IndependentParty)
+(fibo-be-oac-cctl-05)
+DomesticUltimateParent Definition: an organization that is recognized as Parent Class:
+(domestic ultimate parent) the ultimate parent of a given company within the TotalControllingInterestCompany
+country or jurisdiction of incorporation; this
+relationship may or may not be present, i.e., in the
+case of a company that has no parent
+GlobalUltimateParent (global Definition: an organization that is recognized as Parent Class:
+ultimate parent) the ultimate parent of the company; this TotalControllingInterestCompany
+relationship may or may not be present, i.e., in the
+case of a company that has no parent
+JointVenturePartner (joint Definition: a party in the role of joint venture Parent Class: EntityControllingParty
+venture partner) partner to some venture
+NonWhollyOwned Definition: a subsidiary which is not a wholly Parent Class: Subsidiary
+Subsidiary (non-wholly owned owned subsidiary
+subsidiary)
+OverFiftyPercent Parent Class:
+ControllingInterest VotingShareholdingCompany
+Company (over fifty percent
+controlling interest company)
+SignificantShareholding Definition: a company that owns a significant Parent Class:
+Company (significant voting stake in another company SignificantControllingInterestParty
+shareholding company)
+Parent Class:
+VotingShareholdingCompany
+100 FIBO-Business Entities, v1.0
+
+===== [原文第 113 页] =====
+
+Name Annotations Class Expressions
+StockCorporation (extends Explanatory note: The restrictions defined herein Property Restriction: ≥ 0
+StockCorporation from Corporate extend the definition of stock corporation to link it hasControllingInterestParty.Voting
+Bodies) to external entities that hold shares in it. Shareholder
+(fibo-be-oac-cctl-09)
+Property Restriction: ≥ 0
+hasSignificantControllingInterest
+Party.SignificantShareholding
+Company
+(fibo-be-oac-cctl-08)
+Property Restriction: ≥ 0
+hasMajorityControllingInterest
+Party.OverFiftyPercentControlling
+InterestCompany
+(fibo-be-oac-cctl-06)
+Property Restriction: ≥ 0
+isWhollyOwnedBy.TotalControlling
+InterestCompany
+(fibo-be-oac-cctl-07)
+Subsidiary (subsidiary) Parent Class: ControlledCompany
+TotalControllingInterest Definition: an organization having 100 percent Parent Class: TotalOwner
+Company (total controlling ownership one or more organizations it holds Parent Class:
+interest company, parent voting shares in OverFiftyPercentControllingInterest
+company) Company
+Explanatory note: By virtue of holding 100 percent
+of the share ownership, the total controlling
+interest company also holds 100 percent of the
+controlling equity, if there is a difference.
+Therefore, it is both a total owner and a total
+controlling party.
+VotingShareholder (voting Definition: a party owning voting shares in some Parent Class: Shareholder
+shareholder) company limited by the issue of shares
+Parent Class:
+DeJureControllingInterestParty
+Property Restriction: isPlayedBy (
+holdsSomeMeansOf.
+EquityBasedDeJureControl)
+(fibo-be-oac-cctl-03, fibo-be-oac-cctl-10)
+VotingShareholding (voting Definition: a holding of some voting share Parent Class: Shareholding
+shareholding)
+Property Restriction:
+isEquityHeldBy.VotingShareholder
+(fibo-be-oac-cctl-01)
+VotingShareholding Definition: a formal business organization that Parent Class: VotingShareholder
+Company (voting shareholding holds voting shares in some incorporated company
+company) Property Restriction:
+hasIdentity.FormallyConstituted
+Organization
+(fibo-be-oac-cctl-02)
+WhollyOwnedSubsidiary Parent Class: Subsidiary
+(wholly owned subsidiary)
+FIBO-Business Entities, v1.0 101
+
+===== [原文第 114 页] =====
+
+Properties
+Name Annotations Property Axioms
+hasAffiliate (has affiliate) Definition: has a party which directly, or indirectly Parent Property:
+through one or more intermediaries, controls, or is hasControllingInterestParty
+controlled by, or is under common control with the Domain: StockCorporation
+company Range: Affiliate
+hasDomesticUltimate Definition: relates an organization to another Parent Property:
+Parent (has domestic ultimate recognized as its ultimate parent, within its hasMajorityControllingParty
+parent) country or jurisdiction of incorporation, if it has Domain: StockCorporation
+one Range: DomesticUltimateParent
+Adapted from: consensus definition of ultimate
+parent, with the split between domestic and global
+parent
+hasGlobalUltimateParent (has Definition: relates an organization to another Parent Property:
+global ultimate parent) recognized as its ultimate parent, if it has one hasMajorityControllingParty
+Adapted from: consensus definition of ultimate Domain: StockCorporation
+parent, with the split between domestic and global Range: GlobalUltimateParent
+parent
+hasMajorityControlling Definition: relates a company to an organization Parent Property:
+InterestParty (has majority that has a majority ownership and control over it, hasSignificantControllingInterest
+controlling interest party) i.e., its parent organization, if there is one Party
+Domain: StockCorporation
+Range:
+OverFiftyPercentControllingInterestComp
+any
+hasMajorityOwned Definition: relates a company to one of its Parent Property: hasSubsidiary
+Subsidiary (has majority owned majority-owned subsidiaries, i.e., a subsidiary of Domain: StockCorporation
+subsidiary) which it owns more than 50 percent (50 percent Range: WhollyOwnedSubsidiary
+plus one share) of the outstanding shares
+hasSubsidiary (has subsidiary) Definition: relates a company to one of its Domain: StockCorporation
+subsidiaries, that is an affiliae controlled by the Range: Subsidiary
+company directly, or indirectly through one or
+more intermediaries
+holdsMajorityControllingVoting Definition: relates a legal person to a company in Parent Property:
+RightsIn (holds majority which the party holds fifty percent or more of the holdsSignificantControllingVoting
+controlling voting rights in) controlling voting rights RightsIn
+Range: StockCorporation
+holdsSignificant Definition: relates a legal person to a company in Parent Property:
+ControllingVotingRights which the party holds a significant proportion of holdsSomeControllingVoting
+In (holds significant controlling the controlling voting rights RightsIn
+voting rights in) Range: StockCorporation
+holdsSomeControlling Definition: relates a legal person to a company in Parent Property: controls
+VotingRightsIn (holds some which that party holds some controlling voting Domain: LegalPerson
+controlling voting rights in) rights Range: StockCorporation
+isWhollyOwnedBy (is wholly Definition: relates a company to an organization Parent Property:
+owned by) that has 100 percent ownership and control over it hasMajorityControllingInterest
+Party
+Domain: StockCorporation
+Range: TotalControllingInterestCompany
+102 FIBO-Business Entities, v1.0
+
+===== [原文第 115 页] =====
+
+9.6.5 Ontology: Executives
+This ontology defines concepts relating to executives and their formal capacities. The concepts defined in this ontology
+cover types of corporate officers, board members and the like, along with the capacities in terms of which those party
+roles are defined, and the kinds of entity (principally natural persons) that are able to perform in those roles.
+Table 9.28 - Executives Ontology Metadata
+Metadata Term Value
+sm:filename Executives
+sm:fileAbbreviation fibo-be-oac-exec
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/Executives/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20150201/OwnershipAndControl/Executives/
+sm:dependsOn http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/ControlParties/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/OwnershipAndControl/CorporateControl/
+http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/CorporateBodies/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LegalPersons/
+FIBO-Business Entities, v1.0 103
+
+===== [原文第 116 页] =====
+
+Figure 9.59 - Executives Class Hierarchy
+104 FIBO-Business Entities, v1.0
+
+===== [原文第 117 页] =====
+
+Figure 9.60 - Incorporation Facilities
+FIBO-Business Entities, v1.0 105
+
+===== [原文第 118 页] =====
+
+Figure 9.61 - Delegation of Authority
+106 FIBO-Business Entities, v1.0
+
+===== [原文第 119 页] =====
+
+Figure 9.62 - Responsible Parties
+Figure 9.63 - De Facto Controlling Interest
+FIBO-Business Entities, v1.0 107
+
+===== [原文第 120 页] =====
+
+Figure 9.64 - Board of Directors and Board Capaciity Definition
+Figure 9.65 - Board Membership and Authority
+108 FIBO-Business Entities, v1.0
+
+===== [原文第 121 页] =====
+
+Figure 9.66 - Voting Shareholders
+Figure 9.67 - Corporate Officers
+FIBO-Business Entities, v1.0 109
+
+===== [原文第 122 页] =====
+
+Table 9.29 - Executives Concepts
+Classes
+Name Annotations Class Expressions
+DeFactoControlling Explanatory note: a control owner (i.e., control Property Restriction: ≥ 0
+InterestParty (extended person, per SEC regulations) may have some nominates.BoardMember
+definition of DeFactoControlling means or right that allows them to exercise control (fibo-be-oac-exec-03)
+InterestParty from Control over board composition, other than through proxy
+Parties) assignment or vote. Not all control persons have
+this facility, as it is not inherent to having a
+significant (for example, 20 percent or more)
+ownership stake.
+VotingShareholder (extended Explanatory note: A voting shareholder may Property Restriction: ≥ 0
+definition of VotingShareholder exercise control over board composition by (1) elects.BoardMember
+from Corporate Control) attending a shareholder meeting and voting (fibo-be-oac-exec-01)
+directly, (2) assigning a proxy to vote on their
+behalf, either as specified in the recommendations
+made in the proxy card or as indicated in a manner
+that deviates from those recommendations but is
+detailed on the proxy card, (3) by rejection of the
+proxy, either implicitly or explicitly, or (4) through
+a direct ballot that they create themselves.
+ArticlesOfIncorporation Definition: The articles of association are a Parent Class: InstrumentOfIncorporation
+(articles of incorporation, articles contract (1) between the members (stockholders,
+of association) subscribers) and the organization and (2) among
+the members themselves. It sets out the rights and
+duties of directors and stockholders individually
+and in meetings. Certain statutory clauses (such as
+those dealing with allotment, transfer, and
+forfeiture of shares) must be included; the other
+clauses are chosen by the stockholders to make up
+the bylaws of the organization. A court, however,
+may declare a clause ultra vires if it is deemed
+unfair, unlawful, or unreasonable. A copy of the
+articles is lodged with the appropriate authority
+such as the registrar of companies. Articles are
+public documents and may be inspected by anyone
+(usually on payment of a fee) either at the
+premises of the organization or at the registrar's
+office. Lenders to the organization take special
+interest in its provisions that impose a ceiling on
+the borrowings beyond which the organization's
+management must get shareholders' approval
+before taking on more debt. The usual American
+term is articles of incorporation.
+Definition origin:
+http://www.businessdictionary.com/definition/artic
+les-of-association.html
+Auditor (auditor) Definition: an individual qualified (at the state Parent Class: ResponsibleParty
+level) to conduct audits. An auditor may be an
+internal auditor (an individual whose primary job
+function is to audit his or her own company) or an
+external auditor (an individual from outside the
+company, who typically is employed by an
+auditing firm who handles many different clients).
+Definition origin:
+http://www.investorwords.com/326/auditor.html
+110 FIBO-Business Entities, v1.0
+
+===== [原文第 123 页] =====
+
+Name Annotations Class Expressions
+BoardCapacity (board capacity) Definition: the capacity that resides in the board of Parent Class: DelegatedLegalAuthority
+directors of a company
+Property Restriction:
+isConferredOn.BoardMember
+(fibo-be-oac-exec-10)
+Property Restriction: ≥ 1 isConferredBy
+(InstrumentOfIncorporation
+CompanyBylaw BoardAgreement)
+(fibo-be-oac-exec-07, fibo-be-oac-exec-
+34)
+Property Restriction:
+isGovernedBy.CompanyLaw
+(fibo-be-oac-exec-12)
+BoardMember (Board Member) Definition: a person who is a member of the board Parent Class: OrganizationMember
+of directors of a corporation
+Parent Class: LegallyDelegatedAuthority
+Property Restriction:
+hasIdentity.LegalPerson
+(fibo-be-oac-exec-05)
+Property Restriction: isPlayedBy (
+isMemberOf. BoardOfDirectors)
+(fibo-be-oac-exec-02, fibo-be-oac-exec-
+31)
+Property Restriction: isPlayedBy (= 1
+isAPartyTo. BoardAgreement)
+(fibo-be-oac-exec-19, fibo-be-oac-exec-
+30)
+FIBO-Business Entities, v1.0 111
+
+===== [原文第 124 页] =====
+
+Name Annotations Class Expressions
+BoardOfDirectors (board of Definition: Governing body (called the board) of Parent Class: EntityControllingParty
+directors) an incorporated firm. Its members (directors) are
+elected normally by the subscribers (stockholders) Property Restriction:
+of the firm (generally at an annual general meeting hasMember.BoardMember
+or AGM) to govern the firm and look after the (fibo-be-oac-exec-04)
+subscribers' interests. The board has the ultimate
+decision-making authority and, in general, is Property Restriction: hasIdentity.Group
+empowered to (1) set the company's policy, (fibo-be-oac-exec-18)
+objectives, and overall direction, (2) adopt bylaws,
+(3) name members of the advisory, executive, Property Restriction: isPlayedBy (
+finance, and other committees, (4) hire, monitor, hasCapacity.BoardCapacity)
+evaluate, and fire the managing director and senior (fibo-be-oac-exec-33)
+executives, (5) determine and pay the dividend,
+and (6) issue additional shares. Though all its Property Restriction:
+members might not be engaged in the company's nominates.CorporateOfficer
+day-to-day operations, the entire board is held (fibo-be-oac-exec-24)
+liable (under the doctrine of collective
+responsibility) for the consequences of the firm's
+policies, actions, and failures to act. Members of
+the board usually include senior-most executives
+(called inside directors or executive directors) as
+well as experts or respected persons chosen from
+the wider community (called outside directors or
+non-executive directors).
+Definition origin:
+http://www.businessdictionary.com/definition/boar
+d-of-directors.html
+Bylaw (bylaw, byelaws, delegated Definition: Corporate bylaws are typically called Parent Class: Law
+legislation) Articles of Association in the United Kingdom, or
+Articles of Incorporation in the United States. In
+government usage, the term bylaws is used to
+describe laws, orders, regulations, rules, etc., made
+by a ministry, local authority (a municipality, for
+example), or public corporation, in accordance
+with the powers conferred by or delegated under a
+statue (called the parent act).
+Adapted from:
+http://www.businessdictionary.com/definition/byla
+w.html
+ChiefExecutive Definition: Top executive responsible for a firm's Parent Class: CorporateOfficer
+Officer (chief executive officer, overall operations and performance. He or she is
+CEO) the leader of the firm, serves as the main link Parent Class: ExecutiveBoardMember
+between the board of directors (the board) and the
+firm's various parts or levels, and is held solely
+responsible for the firm's success or failure. One of
+the major duties of a CEO is to maintain and
+implement corporate policy, as established by the
+board. Also called President or managing director,
+he or she may also be the chairman (or
+chairperson) of the board.
+Definition origin:
+http://www.businessdictionary.com/definition/chie
+f-executive-officer-CEO.html
+112 FIBO-Business Entities, v1.0
+
+===== [原文第 125 页] =====
+
+Name Annotations Class Expressions
+ChiefFinancial Definition: Senior-most executive responsible for Parent Class: CorporateOfficer
+Officer (chief financial officer, financial control and planning of a firm or project.
+CFO) He or she is in charge of all accounting functions Parent Class: Executive
+including (1) credit control, (2) preparing budgets
+and financial statements, (3) coordinating
+financing and fund raising, (4) monitoring
+expenditure and liquidity, (5) managing investment
+and taxation issues, (6) reporting financial
+performance to the board, and (7) providing timely
+financial data to the CEO. Also called chief
+finance officer, comptroller, controller, or finance
+controller.
+Definition origin:
+http://www.businessdictionary.com/definition/chie
+f-financial-officer-CFO.html
+CompanyBylaw (company Definition: The official rules and regulations Parent Class: Bylaw
+bylaw, corporate bylaw) which govern a corporation's management. Drawn
+up at the time of incorporation, along with the
+charter.
+Definition origin:
+http://www.investorwords.com/660/bylaws.html
+CompanyLaw (company law, Definition: Legislation under which the formation, Parent Class: StatuteLaw
+corporate law) registration or incorporation, governance, and
+dissolution of a firm is administered and
+controlled..
+Definition origin:
+http://www.businessdictionary.com/definition/com
+pany-law.html
+CompanySecretary (company Definition: Officer appointed by the directors of a Parent Class: CorporateOfficer
+secretary, corporate secretary) firm as responsible for ensuring that firm's legal
+obligations under the corporate legislation are
+complied with. His or her formal duties include (1)
+calling meetings, (2) recording minutes of the
+meetings, (3) keeping statutory record books, (4)
+proper payment of dividend and interest payments,
+and (5) proper drafting and execution of
+agreements, contracts, and resolutions. A company
+secretary is not automatically an employee of the
+firm and, if employed with executive
+responsibilities, not be its director shareholder. If a
+firm has only two directors, one may act as its
+secretary; but a sole director may not. A firm (such
+as of accountants) may not act as a company
+secretary for any firm. Called corporate secretary
+in the US.
+Definition origin:
+http://www.businessdictionary.com/definition/com
+pany-secretary.html
+FIBO-Business Entities, v1.0 113
+
+===== [原文第 126 页] =====
+
+Name Annotations Class Expressions
+CompanyStatutory Definition: an obligation defined in company law Parent Class: StatutoryResponsibility
+Obligation (company statutory (statute)
+obligation) Property Restriction:
+isMandatedBy.CompanyLaw
+(fibo-be-oac-exec-11)
+CorporateOfficer (corporate Definition: The executives of a corporation Parent Class: ResponsibleParty
+officer) charged with certain operational responsibilities.
+Typically appointed by the board of directors, the Property Restriction:
+corporate officers usually include the Chief hasIdentity.NaturalPerson
+Executive Officer (CEO), Chief Financial Officer (fibo-be-oac-exec-15)
+(CFO), President, and in some corporations the
+Chief Operating Officer. Property Restriction: isPlayedBy (
+hasResponsibility.Corporate
+Definition origin: OfficerDuty)
+http://www.investorwords.com/15091/corporate_of (fibo-be-oac-exec-22, (fibo-be-oac-exec-
+ficers.html 26)
+Property Restriction: isPlayedBy (
+hasResponsibility.Company
+StatutoryObligation)
+(fibo-be-oac-exec-09, fibo-be-oac-exec-
+28)
+Property Restriction: isPlayedBy (
+hasCapacity.CorporateOfficerCapacity)
+(fibo-be-oac-exec-16, fibo-be-oac-exec-
+32)
+Property Restriction: isPlayedBy (
+hasCapacity.Signatory
+Capacity)
+(fibo-be-oac-exec-20, fibo-be-oac-exec-
+29)
+CorporateOfficer Definition: the capacity vested in a public officer Parent Class: DelegatedLegalAuthority
+Capacity (corporate officer of a company
+capacity) Property Restriction:
+Scope note: Originally framed with reference to isConferredBy.CompanyLaw
+incorporated company, this term and its related (fibo-be-oac-exec-21)
+terms have been re-framed as applying to any
+Body Corporate. May be specialized for
+Incorporated Companies and other Bodies
+Corporate at some future point.
+CorporateOfficer Definition: some duty incumbent upon some Parent Class:
+Duty (corporate officer duty) officer of a company CompanyStatutoryObligation
+Executive (executive) Definition: person appointed and given the Parent Class: LegallyDelegatedAuthority
+responsibility to manage the affairs of an
+organization and the authority to make decisions Property Restriction:
+within specified boundaries hasIdentity.NaturalPerson
+(fibo-be-oac-exec-23)
+Definition origin:
+http://www.businessdictionary.com/definition/exec
+utive.html
+ExecutiveBoard Definition: An individual performing the role of a Parent Class: Executive
+Member (executive board board member of a company who also has
+member, inside director) executive responsibilities in the company. Parent Class: BoardMember
+114 FIBO-Business Entities, v1.0
+
+===== [原文第 127 页] =====
+
+Name Annotations Class Expressions
+InstrumentOf Explanatory note: extends the definition of an Property Restriction: = 1
+Incorporation (extends the instrument of incorporation to constrain corporate governs.CompanyBylaw
+definition of InstrumentOf bylaws (fibo-be-oac-exec-06)
+Incorporation from Corporate
+Bodies)
+LegallyDelegated Definition: a party having some legal control of Parent Class: ControllingParty
+Authority (legally delegated some entity Property Restriction:
+authority) hasIdentity.LegalPerson
+(fibo-be-oac-exec-14)
+NonExecutiveBoard Definition: Some person performing the role of a Parent Class: BoardMember
+Member (non-executive board Board Member of a company, and having no
+member, outside director) executive responsibilities towards the running of
+the company.
+ResponsibleParty (responsible Definition: a party to which some responsibility Parent Class: PartyInRole
+party) has been given
+Property Restriction:
+hasIdentity.NaturalPerson
+(fibo-be-oac-exec-08)
+Property Restriction: isPlayedBy (
+hasResponsibility.Duty)
+(fibo-be-oac-exec-17)
+Properties
+Name Annotations Property Axioms
+delegatesControlTo (delegates Definition: indicates a party to which this legal Parent Property: designates
+control to) person has delegated some authority or control
+Domain: LegalPerson
+Adapted from: consensus definition of ultimate
+parent, with the split between domestic and global Range: LegallyDelegatedAuthority
+parent
+elects (elects) Definition: chooses someone to hold office or Domain: PartyInRole
+some other position by voting
+Range: PartyInRole
+Example: the election of officers of an association,
+the election of directors by the shareholders
+Adapted from:
+http://www.businessdictionary.com/definition/elect
+.html
+Adapted from:
+http://www.investorwords.com/9558/election.html
+hasDelegatedControlOf (has Definition: indicates a legal person that has Parent Property: isInControlOfThing
+delegated control of) delegated some authority or control to this party
+Domain: LegallyDelegatedAuthority
+Range: LegalPerson
+FIBO-Business Entities, v1.0 115
+
+===== [原文第 128 页] =====
+
+Name Annotations Property Axioms
+hasDelegatedControl Definition: indicates a legal person that has Parent Property: hasDelegatedControlOf
+OfItself (has delegated control of delegated some authority or control to this party,
+itself) and as a result this party therefore has control over Domain: LegallyDelegatedAuthority
+itself
+Range: LegalPerson
+Property Axiom: inverse of
+delegatesControlTo
+hasResponsibleParty (has Definition: some party that has some defined Parent Property: hasPartyInRole
+responsible party) responsibility with respect to the formal
+organization Domain: FormalOrganization
+Range: ResponsibleParty
+hasResponsibility (has Definition: identifies a particular burden of Parent Property: hasCapacity
+responsibility) obligation upon one who is responsible
+Domain: AutonomousAgent
+Adapted from:
+http://dictionary.reference.com/browse/responsibili Range: Duty
+ty
+hasVestedInIt (has vested in it) Definition: indicates the delegated legal authority Parent Property: hasCapacity
+that is vested in the controlling party
+Domain: LegallyDelegatedAuthority
+Range: DelegatedLegalAuthority
+nominates (nominates) Definition: appoints or proposes for appointment Domain: PartyInRole
+to an office or place
+Range: PartyInRole
+Explanatory note: Note that nominates is defined
+as a relation between two parties-in-role (the range
+of which could be a corporation or partnership in
+the case of an auditor), whereas appoints between
+independent parties.
+Definition origin: http://www.merriam-
+webster.com/dictionary/nominate
+116 FIBO-Business Entities, v1.0
+
+===== [原文第 129 页] =====
+
+9.7 Module: Functionally Defined Business Entities
+Table 9.30 - Functionally Defined Business Entities Module Metadata
+Metadata Term Value
+sm:moduleName Functional Entities
+sm:moduleAbbreviation FIBO-BE-FCT
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies describing entities which are
+defined according to their function, as opposed to their form.
+These include special purpose vehicles, banks, business versus
+non-profit etc., as well as entities described in terms of
+their function in some process, such as clearing houses,
+settlement entities and the like.
+9.7.1 Ontology: Functional Entities
+This ontology defines the fundamental concepts for entities defined by their function, such as the relationship to the
+various forms which one or another functionally-defined entity may take. It also includes a number of basic types of
+entity defined by function, such as business and non-profit. The concepts in this ontology are intended to be extensible
+in other ontologies which may be dedicated to specific kinds of functionally-defined business entity or organization.
+Table 9.31 - Functional Entities Ontology Metadata
+Metadata Term Value
+sm:filename FunctionalEntities
+sm:fileAbbreviation fibo-be-fct-fct
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/FunctionalEntities/FunctionalEntities/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20150201/FunctionalEntities/FunctionalEntities/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LegalPersons/
+http://www.omg.org/spec/EDMC-FIBO/BE/Corporations/Corporations/
+FIBO-Business Entities, v1.0 117
+
+===== [原文第 130 页] =====
+
+Figure 9.68 - Functional Entities Class Hierarchy
+118 FIBO-Business Entities, v1.0
+
+===== [原文第 131 页] =====
+
+Figure 9.69 - Functional Entities
+Figure 9.70 - Businesses
+FIBO-Business Entities, v1.0 119
+
+===== [原文第 132 页] =====
+
+Table 9.32 - Functional Entities Concepts
+Classes
+Name Annotations Class Expressions
+Business (business) Definition: An organization or economic system Parent Class: FunctionalBusinessEntity
+where goods and services are exchanged for one
+another or for money. Every business requires Property Restriction: ≥ 1
+some form of investment and enough customers to isCharacterizedBy.CommercialActivity
+whom its output can be sold on a consistent basis (fibo-be-fct-fct-06)
+in order to make a profit. Businesses can be
+privately owned, not-for-profit or state-owned. An
+example of a corporate business is PepsiCo, while
+a mom-and-pop catering business is a private
+enterprise.
+Definition origin:
+http://www.businessdictionary.com/definition/busi
+ness.html
+Commerce (commerce) Definition: the commercial activity of buying and Parent Class: CommercialActivity
+selling goods
+CommercialActivity Definition: the context of carrying out trade and
+(commercial activity) other commercial, i.e., for-profit activities
+Explanatory note: This is the context which
+distinguishes businesses or commercial
+organizations from organizations in general, the
+latter including government, trans-national and
+non profit organizations. Note that these
+distinctions are usually made with reference to
+these kinds of context and are not necessarily
+reflected in the structure of those organizations.
+CooperativeSociety (cooperative Definition: a commercial enterprise owned and Parent Class: FunctionalBusinessEntity
+society) managed by and for the benefit of customers or
+workers
+FamilyOffice (family office) Definition: a family office as defined in the Parent Class: FunctionalBusinessEntity
+relevant legislation
+FunctionalBusinessEntity Definition: a business entity defined in terms of its Parent Class: AgentInRole
+(functional business entity) function
+Property Restriction: = 1
+Explanatory note: The key distinguishing feature hasIdentity.Autonomous
+of a functional business entity is that it may itself Agent
+be constituted as some kind of business or legal (fibo-be-fct-fct-03)
+entity, but the definition of this entity does not
+depend on it always having one specific legal
+structure (for example, always being a limited
+company). This would define for example a bank,
+a special purpose vehicle, most government bodies
+and so on.
+Merchant (merchant) Definition: a business entity engaged in a trading Parent Class: Business
+activity
+Property Restriction: ≥ 1
+isCharacterizedBy.Commerce
+(fibo-be-fct-fct-02)
+120 FIBO-Business Entities, v1.0
+
+===== [原文第 133 页] =====
+
+Name Annotations Class Expressions
+SoleProprietorship (sole Definition: a business structure in which an Parent Class: Business
+proprietorship, proprietorship, individual and his/her company are considered a
+sole trader) single entity for tax and liability purposes Property Restriction: = 1
+hasIdentity.NaturalPerson
+Explanatory note: A sole proprietorship is a (fibo-be-fct-fct-01)
+company which is not registered with the state as a
+limited liability company or corporation. The
+owner does not pay income tax separately for the
+company, but he/she reports business income or
+losses on his/her individual income tax return. The
+owner is inseparable from the sole proprietorship,
+so he/she is liable for any business debts.
+Definition origin: investorwords.com
+Properties
+Name Annotations Property Axioms
+isCharacterizedBy (is Definition: that context in which a contextually Property Axiom: inverse of characterizes
+characterized by) defined thing is defined
+9.7.2 Ontology: Publishers
+This ontology defines the fundamental concepts for publishers of information, including entities whose primary
+function is to publish, and entities (whether or not they are publishers in that sense) which are in the role of the
+publisher of some information. This ontology also includes the published information itself, i.e., the publication.
+Table 9.33 - Publishers Ontology Metadata
+Metadata Term Value
+sm:filename Publishers
+sm:fileAbbreviation fibo-be-fct-pub
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/FunctionalEntities/Publishers/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/FunctionalEntities/Publishers/
+sm:dependsOn http://www.omg.org/spec/EDMC-
+FIBO/BE/FunctionalEntities/FunctionalEntities/
+http://www.omg.org/spec/EDMC-FIBO/FND/
+FIBO-Business Entities, v1.0 121
+
+===== [原文第 134 页] =====
+
+Figure 9.71 - Definition of Publisher, Publication, and Publishing House
+Table 9.34 - Publishers Concepts
+Classes
+Name Annotations Class Expressions
+Publication (publication) Definition: anything made public by print (such as Parent Class: Document
+a newspaper, magazine, pamphlet, letter, telegram,
+via computer modem or program, or in a poster,
+brochure or pamphlet), orally, or by broadcast
+(radio, television)
+Adapted from: http://legal-
+dictionary.thefreedictionary.com/Publication
+Publisher (publisher) Definition: a party responsible for the printing or Parent Class: PartyInRole
+distribution of digital or printed information
+Property Restriction: = 1
+Explanatory note: Typically this role is filled by hasIdentity.IndependentParty
+some entity whose function is that of a publishing (fibo-be-fct-pub-01)
+house (sometimes also referred to as a publisher, in
+that different sense). Publishers may also include
+banks, government agencies and the like.
+Adapted from:
+http://www.businessdictionary.com/definition/publ
+isher.html
+122 FIBO-Business Entities, v1.0
+
+===== [原文第 135 页] =====
+
+Name Annotations Class Expressions
+PublishingHouse (publishing Definition: some organization whose principal role Parent Class: FunctionalBusinessEntity
+house) is to publish information
+Property Restriction: = 1
+Scope note: Publishing house in the sense intended hasIdentity.Formal
+here includes any organization whose role is to Organization
+make information publicly available whether by (fibo-be-fct-pub-02)
+disemminating it directly or indirectly and
+regardless of the type of information. These
+include organizations whose primary function is
+that of a market data vendor.
+Properties
+Name Annotations Property Axioms
+hasPublisher (has publisher) Definition: some person or organization whose Domain: Publication
+role it has been to publish this information
+Range: Publisher
+Inverse: publishes
+isPublishedBy (is published by) Definition: identifies the independent party (i.e., Domain: Publication
+the individual or organization) that disseminates
+the material Range: IndependentParty
+publishes (publishes) Definition: prepares and issues material for public Domain: Publisher
+consumption
+Range: Publication
+Definition origin:
+http://www.thefreedictionary.com/publish
+9.8 Module: Sole Proprietorships
+Metadata defining the primary metadata elements for the Sole Proprietorships module are given in Table 9.35, below.
+Table 9.35 - Sole Proprietorships Module Metadata
+Metadata Term Value
+sm:moduleName Sole Proprietorships
+sm:moduleAbbreviation FIBO-BE-SPS
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies describing business entities
+or financial ventures that are carried out by a single person
+who is directly responsible for all liabilities of that
+venture.
+FIBO-Business Entities, v1.0 123
+
+===== [原文第 136 页] =====
+
+9.8.1 Ontology: Sole Proprietorships
+This ontology defines the fundamental concepts for representing sole proprietorships -- i.e., organizations that are
+owned by an individual that is responsible for the liabilities of the organization.
+Metadata defining the primary metadata elements for the Sole Proprietorships ontology are given in Table 9.36, below.
+Table 9.36 - Sole Proprietorships Ontology Metadata
+Metadata Term Value
+sm:filename SoleProprietorships.rdf
+sm:fileAbbreviation fibo-be-sps-sps
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/SoleProprietorships/SoleProprietorships/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/SoleProprietorships/SoleProprietorships/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LegalPersons/
+Figure 9.72 provides an overview of the concepts defined in the Sole Proprietorships ontology.
+Figure 9.72 - Sole Proprietorships Concepts
+Detailed content of the Sole Proprietorships ontology is provided in Table 9.37.
+Table 9.37 - Sole Proprietorships Details
+Classes
+124 FIBO-Business Entities, v1.0
+
+===== [原文第 137 页] =====
+
+Name Annotations Class Expressions
+SoleProprietor (sole proprietor, Definition: a party that owns a business, has the Parent Class: Owner
+sole owner, sole trader) rights to all profits from that business and is
+considered a single entity (unincorporated) Property Restriction: = 1
+together with that business for tax and liability hasIdentity.LegallyCapable
+purposes Person
+(fibo-be-sps-sps-05)
+Explanatory note: A sole proprietor has unlimited
+liability with respect to any business debts. Property Restriction: isPlayedBy (
+ownsAndControls. SoleProprietorship)
+Adapted from: Barron's Dictionary of Business (fibo-be-sps-sps-03, fibo-be-sps-sps-04)
+and Economics Terms, Fifth Edition, 2012
+FIBO-Business Entities, v1.0 125
+
+===== [原文第 138 页] =====
+
+Name Annotations Class Expressions
+SoleProprietorship (sole Definition: an unincorporated business owned by a Parent Class: BusinessEntity,
+proprietorship) single person FormalOrganization
+Property Restriction:
+Adapted from: Barron's Dictionary of Business hasCapacity.LiabilityCapacity
+and Economics Terms, Fifth Edition, 2012 (fibo-be-sps-sps-02)
+Property Restriction: = 1
+isOwnedAndControlledBy.
+LegallyCapablePerson
+(fibo-be-sps-sps-01)
+9.9 Module: Private Limited Companies
+Metadata defining the primary metadata elements for the Private Limited Companies module are given in Table 9.38,
+below.
+Table 9.38 - Private Limited Companies Module Metadata
+Metadata Term Value
+sm:moduleName Private Limited Companies
+sm:moduleAbbreviation FIBO-BE-PLC
+sm:moduleVersion 1.0
+sm:moduleAbstract This module includes ontologies describing business entities
+representing private limited companies -- i.e., a hybrid
+business entity having certain characteristics of both a
+corporation and a partnership or sole proprietorship.
+9.9.1 Ontology: Private Limited Companies
+This ontology defines the fundamental concepts for representing private limited companies -- i.e., companies that have
+characteristics of corporations and of partnerships but are neither.
+Metadata defining the primary metadata elements for the Private Limited Companies ontology are given in Table 9.39.
+126 FIBO-Business Entities, v1.0
+
+===== [原文第 139 页] =====
+
+Table 9.39 - Private Limited Companies Ontology Metadata
+Metadata Term Value
+sm:filename PrivateLimitedCompanies.rdf
+sm:fileAbbreviation fibo-be-plc-plc
+OntologyIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/PrivateLimitedCompanies/PrivateLimitedCompanies/
+owl:versionIRI http://www.omg.org/spec/EDMC-
+FIBO/BE/20160201/PrivateLimitedCompanies/PrivateLimited
+Companies/
+sm:dependsOn http://www.omg.org/spec/EDMC-FIBO/FND/
+http://www.omg.org/spec/EDMC-FIBO/BE/LegalEntities/LegalPersons/
+http://www.omg.org/spec/EDMC-
+FIBO/BE/LegalEntities/FormalBusinessOrganizations/
+Figure 9.73 provides an overview of the concepts defined in the Private Limited Companies ontology.
+Figure 9.73 - Private Limited Companies Concepts
+Detailed content of the Private Limited Companies ontology is provided in Table 9.40.
+FIBO-Business Entities, v1.0 127
+
+===== [原文第 140 页] =====
+
+Table 9.40 - Private Limited Company Details
+Classes
+Name Annotations Class Expressions
+PrivateCompanyWith Definition: a hybrid business entity having certain Parent Class: BusinessEntity,
+LimitedLiability (private characteristics of both a corporation and a JuridicalPerson,
+company with limited liability) partnership or sole proprietorship (depending on FormallyConstitutedOrganization
+how many owners there are)
+Explanatory note: A private company with limited
+liability, although a business entity, is not a
+corporation. The primary characteristic this legal
+form shares with a corporation is limited liability,
+and the primary characteristic it shares with a
+partnership is the availability of pass-through
+income taxation. It is often more flexible than a
+corporation, and it is well-suited for companies
+with a single owner.
+Adapted from:
+https://en.wikipedia.org/wiki/Limited_liability_co
+mpany#Overview
+128 FIBO-Business Entities, v1.0
+
+===== [原文第 141 页] =====
+
+Annex A: Deliverables Included with this
+Specification (normative)
+The FIBO ontologies are delivered as (1) RDF/XML serialized OWL (normative and definitive), (2) UML XMI,
+serialized from UML with the ODM profiles for RDF and OWL applied (normative), (3) ODM XMI, serialized based
+on the ODM MOF metamodels for RDF and OWL (normative), and (4) Visual Ontology Modeler (VOM) model files,
+based on the VOM plug-in to MagicDraw (informative). If there are differences between the OWL files, ODM XMI,
+and UML XMI, the OWL files take precedence, followed by the UML XMI, and finally the ODM XMI.
+Regardless of their form, each of the ontologies included in Business Entities makes normative reference to the DCMI
+Dublin Core Metadata Terms[1], W3C Simple Knowledge Organization System (SKOS) Recommendation[2], and the
+OMG Architecture Board’s Specification Metadata Recommendation[3], which are not part of this specification.
+The individual RDF/XML files are organized by module (directory), and within a given module, alphabetically by
+name, as shown in the URI structure for each individual OWL file. These files are UTF-8 conformant XML Schema
+files that are also OWL 2 compliant, and may be examined using any text editor, XML editor, or RDF or OWL editor.
+They have been verified for syntactic correctness via the W3C RDF Validator and University of Manchester OWL 2
+Validator. They have also been checked for logical consistency using the Pellet OWL 2 reasoner from Clark & Parsia
+as well as the HermiT OWL 2 reasoner from Oxford University. It is anticipated that the OWL ontologies will be
+dereference-able, together with technical documentation (HTML) from the OMG site once the specification is adopted.
+[1] http://www.dublincore.org/documents/dcmi-terms/
+[2] http://www.w3.org/TR/2009/REC-skos-reference-20090818/
+[3] http://www.omg.org/techprocess/ab/SpecificationMetadata/
+FIBO-Business Entities, v1.0 129
+
+===== [原文第 142 页] =====
+
+This page intentionally left blank.
+130 FIBO-Business Entities, v1.0

@@ -1,0 +1,2343 @@
+
+===== [原文第 72 页] =====
+
+58 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 73 页] =====
+
+11 The OWL Metamodel
+11.1 Overview
+The Web Ontology Language (OWL) is a semantic markup language for publishing and sharing ontologies on the World
+Wide Web. Where earlier knowledge representation languages have been used to develop tools and ontologies for specific
+user communities (particularly in the sciences and in company-specific e-commerce applications), they were not defined
+to be compatible with the architecture of the World Wide Web in general, and the Semantic Web in particular.
+OWL uses both URIs for naming and the description framework for the Web provided by RDF to add the following
+capabilities to ontologies:
+(cid:129) Ability to be distributed across many systems
+(cid:129) Scalability to Web needs
+(cid:129) Compatibility with Web standards for accessibility and internationalization
+(cid:129) Openness and extensibility
+OWL builds on RDF and RDF Schema and augments the RDFS vocabulary for describing properties and classes: among
+others, relations between classes (e.g., disjointedness), cardinality (e.g., “exactly one”), equality, richer typing of
+properties, characteristics of properties (e.g., symmetry), and enumerated classes.
+The OWL Metamodel is a MOF2 compliant metamodel that allows a user to specify ontologies using the terminology and
+underlying model theoretic semantics of OWL [OWL S&AS]. The OWL Metamodel extends the set of metamodels
+defined herein for RDFBase, RDFS (RDF Schema), and RDFWeb.
+OWL provides three increasingly expressive sublanguages designed for use by specific communities of users and
+implementors:
+(cid:129) OWL Lite - which supports users primarily needin g a classification hierarchy and simple constraints.
+(cid:129) OWL DL - which supports users who want maximum expressiveness without losing computational completeness and
+decidability of reasoning systems.
+(cid:129) OWL Full - which is intended for users who want maximum expressiveness and the syntactic freedom of RDF without
+computational guarantees.
+Based on requirements derived from the usage scenarios described in Clause 7, Usage Scenarios and Goals, the ODM was
+designed to enable ontology development using either OWL DL or OWL Full, which essentially share abstract syntax
+constructs and differ primarily in terms of constraints. We have not explicitly covered OWL Lite, but all constructs and
+many relevant constraints are provided in the base OWL and OWL DL packages. Vendors who are interested in
+supporting OWL Lite can simply use the relevant constructs from the base package and tighten constraints from the OWL
+DL package, as required.
+11.1.1 Organization of the OWL Metamodel
+The primary OWLBase package contains the metamodel constructs common to both OWL DL and OWL Full -
+corresponding to the abstract syntax elements of the Web Ontology Language. Two additional sub packages contain
+constraints required to distinguish the two dialects (OWLDL and OWLFull) from one another. From a compliance
+Ontology Definition Metamodel (ODM), v1.1 59
+
+===== [原文第 74 页] =====
+
+perspective, vendors can elect to support the primary package and either or both of the subordinate packages in order to
+have complete coverage of either or both dialects of OWL. The package structure for the OWL metamodel and its
+dependencies on the RDF metamodel are shown in Figure 11.1.
+Figure 11.1 - The OWL Metamodel Package Structure
+60 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 75 页] =====
+
+11.1.2 Design Considerations
+11.1.2.1 Naming
+As in the RDF metamodels, prefixes are used in naming MOF classes and MOF properties that directly represent OWL
+classes and OWL properties, respectively. For example, OWLClass represents owl:Class and OWLimports represents
+owl:imports. Individual, which does not have a prefix, represents something that is not explicitly defined in the RDF/
+XML serialization of OWL. Exceptions to this convention include OWLUniverse and OWLStatement, included for
+vendor use in mapping RDF graphs and/or statements to OWL, for mapping to other metamodels, and so forth.
+11.2 OWLBase Package - OWL Ontology
+As shown in Figure 11.2, an OWL ontology consists of a collection of facts, axioms, and annotations defined in terms of
+RDF graphs and triples. The ontologyID (in the form of the URI reference it has by virtue of being a resource) allows us
+to make statements about a particular ontology - including annotations such as the relationship between a particular
+ontology and other ontologies, version information, and so forth.
+Figure 11.2 - The Ontology Diagram
+11.2.1 OWLOntology
+Description
+An OWL ontology contains a sequence of annotations, axioms, and facts. Annotations on OWL ontologies can be used to
+record authorship and other information associated with an ontology, including imports references to other ontologies.
+The main content of OWLOntology is carried in its axioms and facts, which provide information about classes, properties,
+and individuals in the ontology.
+Ontology Definition Metamodel (ODM), v1.1 61
+
+===== [原文第 76 页] =====
+
+Names of ontologies are used in the abstract syntax to carry the meaning associated with publishing an ontology on the
+Web. The intent is that the name of an ontology in the abstract syntax is the URI where it can be found, although this is
+not part of the formal meaning of OWL. Imports annotations, in effect, are directives to retrieve a Web document and
+treat it as an OWL ontology.
+Attributes
+None.
+Associations
+(cid:129) currentOntology: OWLOntology [0..*] in association BackwardCompatibleWith - links an ontology to zero or more
+other ontologies it has backwards compatibility with.
+(cid:129) OWLbackwardCompatibleWith: OWLOntology [0..*] in association BackwardCompatibleWith - links an ontology to
+zero or more other ontologies it has backwards compatibility with.
+(cid:129) importingOntology: OWLOntology [0..*] in association Imports - links an ontology to zero or more other ontologies it
+imports.
+(cid:129) OWLimports: OWLOntology [0..*] in association Imports - links an ontology to zero or more other ontologies it
+imports.
+(cid:129) incompatibleOntology: OWLOntology [0..*] in association IncompatibleWith - links an ontology to zero or more other
+ontologies it is not compatible with (typically used to say that a newer version of a particular ontology introduces
+destructive changes from a prior version).
+(cid:129) OWLincompatibleWith: OWLOntology [0..*] in association IncompatibleWith - links an ontology to zero or more
+other ontologies it is not compatible with.
+(cid:129) newerOntology: OWLOntology [0..*] in association PriorVersion - links an ontology to zero or more other ontologies
+that are earlier versions of the current ontology.
+(cid:129) OWLpriorVersion: OWLOntology [0..*] in association PriorVersion - links an ontology to zero or more other
+ontologies that are earlier versions of the current ontology.
+(cid:129) OWLversionInfo: RDFSLiteral [0..*] in association VersionInfo - links an ontology to an annotation providing version
+information.
+(cid:129) triple: Triple [1..*] in association TripleForOntology - links an ontology to one or more triples it contains.
+(cid:129) Specialize Class RDFSResource.
+Constraints
+None.
+Semantics
+The semantics of OWL ontology are described in [OWL S&AS].
+An owl:imports statement references another OWL ontology containing definitions, whose meaning is considered to be
+part of the meaning of the importing ontology. Each reference consists of a URI specifying from where the ontology is to
+be imported. Syntactically, owl:imports is a property with the class owl:Ontology as its domain and range.
+62 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 77 页] =====
+
+The owl:imports statements are transitive, that is, if ontology A imports B, and B imports C, then A imports both B and
+C. Importing an ontology into itself is considered a null action, so if ontology A imports B and B imports A, then they are
+considered to be equivalent.
+An owl:versionInfo statement generally has as its object a string giving information about this version, for example
+RCS/CVS keywords. This statement does not contribute to the logical meaning of the ontology other than that given by
+the RDF(S) model theory. Although this property is typically used to make statements about ontologies, it may be applied
+to any OWL construct.
+An owl:priorVersion statement contains a reference to another ontology. This identifies the specified ontology as a
+prior version of the containing ontology. This has no meaning in the model-theoretic semantics other than that given by
+the RDF(S) model theory. However, it may be used by software to organize ontologies by versions.
+An owl:backwardCompatibleWith statement contains a reference to another ontology. This identifies the specified
+ontology as a prior version of the containing ontology, and further indicates that it is backward compatible with it. In
+particular, this indicates that all identifiers from the previous version have the same intended interpretations in the new
+version. Thus, it is a hint to document authors that they can safely change their documents to commit to the new version
+(by simply updating namespace declarations and owl:imports statements to refer to the URL of the new version). If
+owl:backwardCompatibleWith is not declared for two versions, then compatibility should not be assumed.
+An owl:incompatibleWith statement contains a reference to another ontology. This indicates that the containing
+ontology is a later version of the referenced ontology, but is not backward compatible with it. Essentially, this is for use
+by ontology authors who want to be explicit that documents cannot upgrade to use the new version without checking
+whether changes are required.
+11.2.2 RDFSLiteral (Augmented Definition)
+Associations
+(cid:129) dataRange: OWLDataRange [0..*] in association ElementsForDataRange - links one or more literals in an enumerated
+list to zero or more OWL DataRanges.
+(cid:129) ontology: OWLOntology [1] in association VersionInfo - links an owl:versionInfo annotation to the ontology it
+describes.
+(cid:129) restrictionClass: HasValueRestriction [0..*] in association HasLiteralValue - optionally links one literal to a has value
+property restriction.
+11.3 OWLBase Package - Class Expressions
+As described in [OWL Reference], classes provide an abstraction mechanism for grouping resources with similar
+characteristics. Like RDF classes, every OWL class can be associated with a set of individuals, called the class extension.
+The individuals in the class extension are called the instances of the class. A class has an intensional meaning (the
+underlying concept) that is related but not equal to its class extension. Thus, two classes may have the same class
+extension, but still be different classes. OWL classes are described through “class expressions,” which can be combined
+into “class axioms.”
+A class expression, as shown in Figure 11.3, describes an OWL class, either by a class name or by specifying the class
+extension of an unnamed anonymous class. OWL distinguishes six types of class expressions:
+1. a class identifier (an IRI)
+2. an exhaustive enumeration of individuals
+Ontology Definition Metamodel (ODM), v1.1 63
+
+===== [原文第 78 页] =====
+
+3. a property restriction
+4. the intersection of class expressions
+5. the union of class expressions
+6. the complement of a class expression
+The first type is special in the sense that it describes a class through a class name (syntactically represented as a URI
+reference). The other five types of class expressions describe an anonymous class by placing constraints on the class
+extension.
+Figure 11.3 - The OWL Class Expressions Diagram
+OWL property restrictions describe special kinds of class expressions, that may (or may not) be anonymous classes,
+consisting of all individuals that satisfy the restriction, as shown in Figure 11.4.
+OWL distinguishes two kinds of property restrictions: value constraints and cardinality constraints. OWL value
+constraints are used to constrain the range of a property when applied to the particular class expression, which is distinct
+from the concept of an rdfs:range property (which is essentially global and applies to all cases where the property is
+used). OWL cardinality constraints are similar to UML multiplicities, and constrain the number of values a property can
+have, again in the context of the particular class expression it is applied to.
+The three types of advanced class constructors that are used in Description Logic can be viewed as representing the AND,
+OR, and NOT operators on classes. The corresponding operators have the standard set-operator names: intersection,
+union, and complement. These language constructs also share the characteristic that they can contain nested class
+expressions, either one (complement) or more (union, intersection).
+64 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 79 页] =====
+
+11.3.1 ClassExpression
+Description
+A class expression describes an OWL class, either by a class name or by specifying the class extension of an unnamed
+anonymous class.
+Attributes
+None.
+Associations
+(cid:129) complementClass: ComplementClass [0..*] in association ComplementClassForComplement - links a class to another
+class defined as its set complement.
+(cid:129) disjointClass: OWLClass [0..*] in association DisjointWith - links a class to zero or more classes that it is disjoint with.
+(cid:129) OWLdisjointWith: OWLClass [0..*] in association DisjointWith - links a class to zero or more classes that it is disjoint
+with.
+(cid:129) equivalentClass: OWLClass [0..*] in association Equivalent Class - links a class to zero or more classes that it is
+considered equivalent to.
+(cid:129) OWLequivalentClass: OWLClass [0..*] in association Equivale ntClass - links a class to zero or more classes that it is
+considered equivalent to.
+(cid:129) intersectionClass: IntersectionClass [0..*] in association IntersectionClassForIntersection - links a class to zero or
+more intersections that it participates in.
+(cid:129) restrictionClass: AllValuesFromRestriction [0..*] in association AllValuesFromClass - links a class to an
+owl:allValuesFrom restriction for which it provides the range (or set of values).
+(cid:129) restrictionClass: SomeValuesFromRestriction [0..*] in association SomeValuesFromClass - links a class to an
+owl:someValuesFrom restriction for which it provides the range (or set of values).
+(cid:129) unionClass: UnionClass [0..*] in association UnionClassForUnion - links a class to zero or more unions that it
+participates in.
+(cid:129) Specialize Class RDFSClass.
+Constraints
+Except for OWLClass, ClassExpressions must be anonymous: specifically the property IRIForResource must be empty.
+Semantics
+See the formal [OWL S&AS] for additional semantics.
+Ontology Definition Metamodel (ODM), v1.1 65
+
+===== [原文第 80 页] =====
+
+11.3.2 ComplementClass
+Description
+An owl:complementOf statement describes a class for which the class extension contains exactly those individuals that
+do not belong to the class extension of the class expression that is the object of the statement. It is analogous to logical
+negation: the class extension consists of those individuals that are NOT members of the class extension of the
+complement class.
+Attributes
+None.
+Associations
+(cid:129) OWLcomplementOf: ClassExpression [1] in association Co mplementClassForComplement - links a class to its set
+complement.
+(cid:129) Specialize Class ClassExpression
+Constraints
+None.
+Semantics
+See the formal [OWL S&AS] for additional semantics.
+11.3.3 EnumeratedClass
+Description
+A class expression of the “enumeration” kind is defined with the owl:oneOf property. The value of this built-in OWL
+property must be a list of individuals that are the instances of the class. This enables a class to be described by
+exhaustively enumerating its instances. The class extension of a class described with owl:oneOf contains exactly the
+enumerated individuals, no more, no less. The list of individuals is typically represented with the help of the RDF
+construct rdf:parseType="Collection" that provides a convenient shorthand for writing down a set of list elements.
+Attributes
+None.
+Associations
+(cid:129) OWLoneOf: Individual [0..*] in associati on EnumeratedClassForIndividual - links a class to the list of individuals that
+are its instances.
+(cid:129) Specialize Class ClassExpression
+Constraints
+[1] The set of individuals specified represents a complete definition of the class extension.
+66 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 81 页] =====
+
+Semantics
+Note that use of an enumeration presumes that the class extension is complete. Also, the elements of an enumerated class
+are not necessarily unique and no unique names assumption applies.
+11.3.4 Individual
+Description
+Individuals are defined with individual axioms (also called “facts”). Two types of facts are supported in OWL: (1) Facts
+about class membership and property values of individuals, and (2) Facts about individual identity. Many facts are
+statements that define class membership of individuals and property values of individuals; these can also refer to
+anonymous individuals.
+Attributes
+None.
+Associations
+(cid:129) allDifferent: OWLAllDifferent [0..*] in association DistinctIndividuals - links an individual to an idiomatic class,
+OWLAllDifferent, of which it is a member, indicating that it is pairwise disjoint with (unique from) the other members
+of the class.
+(cid:129) enumeratedClass: EnumeratedClass [0..*] in association IndividualForEnumeratedClass - links an individual to zero or
+more enumerated classes of which it is a member.
+(cid:129) differentIndividual: Individual [0..*] in association DifferentIndividual - links an individual to another individual that
+it is different from (pairwise disjoint with).
+(cid:129) OWLdifferentFrom: Individual [0..*] in association DifferentIndividual - links an individual to another individual that
+it is different from (pairwise disjoint with).
+(cid:129) sameIndividual: Individual [0..*] in association SameIndividual - links an individual to another individual that it is
+equal to (the same as).
+(cid:129) OWLsameAs: Individual [0..*] in association SameIndividual - links an individual to another individual that it is equal
+to (the same as).
+(cid:129) restrictionClass: HasValueRestriction [0..*] in association HasIndividualValue - links an individual to a restriction
+class for which it represents the value.
+(cid:129) Specialize Class RDFSResource.
+Constraints
+No additional constraints.
+Semantics
+Note that individuals in OWL have a “default type” (i.e., owl:Thing), and can have zero or more explicit “types” (i.e.,
+can be members of zero or more classes in addition to owl:Thing). What this means is that one can say that an
+individual exists in an OWL ontology without necessarily saying anything about its class membership, other properties it
+may have, or the values for any properties it may have. This is common in ontology development, unlike more traditional
+UML modeling. Multiple inheritance is also supported. See the formal [OWL S&AS] for additional semantics.
+Ontology Definition Metamodel (ODM), v1.1 67
+
+===== [原文第 82 页] =====
+
+11.3.5 OWLClass
+Description
+An OWLClass is a class that is a named resource.
+Attributes
+(cid:129) isDeprecated: Boolean [0..1] - indicates that use of this class expression is deprecated.
+Associations
+(cid:129) Specialize Class ClassExpression
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.3.6 IntersectionClass
+Description
+The owl:intersectionOf property links a class to a list of class expressions. An owl:intersectionOf statement
+describes a class for which the class extension contains precisely those individuals that are members of the class extension
+of all class expressions in the list.
+Attributes
+None.
+Associations
+(cid:129) OWLintersectionOf: ClassExpression [2..*] in associatio n IntersectionClassForIntersection - links an intersection
+class to the classes participating in the intersection.
+(cid:129) Specialize Class ClassExpression
+Constraints
+No additional constraints.
+Semantics
+owl:intersectionOf can be viewed as being analogous to logical conjunction.
+11.3.7 UnionClass
+Description
+The owl:unionOf property links a class to a list of class expressions. An owl:unionOf statement describes an
+anonymous class for which the class extension contains those individuals that occur in at least one of the class extensions
+of the class expressions in the list.
+68 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 83 页] =====
+
+Attributes
+None.
+Associations
+(cid:129) OWLunionOf: ClassExpression [2..*] in association UnionClassForUnion - links a union class to the class expressions
+that participate in the union.
+(cid:129) Specialize class ClassExpression.
+Constraints
+No additional constraints.
+Semantics
+owl:unionOf is analogous to logical disjunction.
+11.3.8 Restrictions
+The OWL Restrictions diagram is shown below.
+Ontology Definition Metamodel (ODM), v1.1 69
+
+===== [原文第 84 页] =====
+
+Figure 11.4 - The OWL Restrictions Diagram
+70 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 85 页] =====
+
+11.3.8.1 OWLRestriction
+Description
+The class owl:Restriction is defined as a subclass of owl:Class. A restriction class should have exactly one triple
+linking the restriction to a particular property, using the owl:onProperty property. The restriction class should also have
+exactly one triple that represents the value or cardinality constraint on the property under consideration, e.g., that the
+cardinality of the property is exactly 1. The restriction may optionally have a triple that qualifies the value of the
+restricted property to have individuals of a specified class
+Property restrictions can be applied both to datatype properties (properties for which the value is a data literal) and object
+properties (properties for which the value is an individual).
+Attributes
+None.
+Associations
+(cid:129) OWLonProperty: RDFProperty [1] in association RestrictionOnProperty - links an OWL restriction class to the
+property that constrains it.
+(cid:129) Specialize Class ClassExpression
+Constraints
+[1] A restriction class must have exactly one number or value constraint.
+Semantics
+See the formal [OWL S&AS] for additional semantics.
+11.3.8.2 CardinalityRestriction
+Description
+This abstract class represents properties common to all cardinality restrictions.
+Attributes
+(cid:129) cardinality:UnlimitedNatural [1] – represents the cardinality used for the restriction. The interpretation varies by the
+subclass for the specific kind of cardinality restriction.
+Associations
+(cid:129) qualifiedByClass:ClassExpression [0..1] – represents an optional qualification of the restriction by class membership –
+if not empty then the property must satisfy not only the cardinality but the class membership.
+(cid:129) Specialize Class OWLRestriction.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+Ontology Definition Metamodel (ODM), v1.1 71
+
+===== [原文第 86 页] =====
+
+11.3.8.3 ExactCardinalityRestriction
+Description
+The cardinality constraint owl:cardinality is a built-in OWL property that links a restriction class to a data value
+belonging to the range of the XML Schema datatype xsd:nonNegativeInteger. A restriction containing an
+owl:cardinality constraint describes a class of all individuals that have exactly N semantically distinct values
+(individuals or data values) for the property concerned, where N is the value of the cardinality constraint. Syntactically,
+the cardinality constraint is represented as an RDF property element with the corresponding rdf:datatype attribute.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class CardinalityRestriction.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.3.8.4 MaxCardinalityRestriction
+Description
+The cardinality constraint owl:maxCardinality is a built-in OWL property that links a restriction class to a data value
+belonging to the value space of the XML Schema datatype xsd:nonNegativeInteger. A restriction containing an
+owl:maxCardinality constraint describes a class of all individuals that have at most N semantically distinct values
+(individuals or data values) for the property concerned, where N is the value of the cardinality constraint. Syntactically,
+the cardinality constraint is represented as an RDF property element with the corresponding rdf:datatype attribute.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class CardinalityRestriction.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+72 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 87 页] =====
+
+11.3.8.5 MinCardinalityRestriction
+Description
+The cardinality constraint owl:minCardinality is a built-in OWL property that links a restriction class to a data value
+belonging to the value space of the XML Schema datatype xsd:nonNegativeInteger. A restriction containing an
+owl:minCardinality constraint describes a class of all individuals that have at least N semantically distinct values
+(individuals or data values) for the property concerned, where N is the value of the cardinality constraint. Syntactically,
+the cardinality constraint is represented as an RDF property element with the corresponding rdf:datatype attribute.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class CardinalityRestriction.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.3.8.6 AllValuesFromRestriction
+Description
+An AllValuesFromRestriction describes a class for which all values of the property under consideration are either
+members of the class extension of the class expression or are data values within the specified data range. In other words,
+it defines a class of individuals x for which holds that if the pair (x, y) is an instance of P (the property concerned), then
+y should be an instance of the class expression or a value in the data range, respectively.
+Attributes
+None.
+Associations
+(cid:129) OWLallValuesFromClass: ClassExpression [0..1] in association AllValuesFromClass - links the restriction class to the
+class expression containing all of the individuals in its range.
+(cid:129) OWLallValuesFromDataRange: DataRange [0..1] in associatio n AllValuesFromDataRange - links the restriction class
+to the data range containing all of the data values in its range.
+(cid:129) Specialize Class OWLRestriction.
+Constraints
+[1] An AllValuesFromRestriction identifies either one ClassExpression or one DataRange through either the
+AllValuesFromClass association or the AllValuesFromDataRange association, respectively.
+Ontology Definition Metamodel (ODM), v1.1 73
+
+===== [原文第 88 页] =====
+
+Semantics
+An owl:allValuesFrom constraint is analogous to the universal (for-all) quantifier of Predicate logic - for each instance
+of the class that is being described, every value for P must fulfill the constraint.
+11.3.8.7 HasValueRestriction
+Description
+A HasValueRestriction describes a class of all individuals for which the property concerned has at least one value
+semantically equal to V (it may have other values as well).
+Attributes
+None.
+Associations
+(cid:129) OWLhasIndividualValue: Individual [0..1] in association HasIndividualValue - links the restriction class to the class
+expression containing the individual that fills its value role.
+(cid:129) OWLhasLiteralValue: RDFSLiteral [0..1] in association HasLiteralValue - links the restriction class to the literal that
+fills its value role.
+(cid:129) Specialize Class OWLRestriction.
+Constraints
+[1] A HasValueRestriction links to only one value, either an individual through OWLhasIndividualValue or a literal
+through OWLhasLiteralValue.
+Semantics
+No additional semantics.
+11.3.8.8 SomeValuesFromRestriction
+Description
+A SomeValuesFromRestriction describes a class for which at least one value of the property under consideration is either
+a member of the class extension of the class expression or is a data value within the specified data range. In other words,
+it defines a class of individuals x for which there is at least one y (either an instance of the class expression or value in
+the data range) such that the pair (x, y) is an instance of P (the property concerned). This does not exclude that there are
+other instances (x, y') of P for which y' does not belong to the class expression or data range.
+Attributes
+None.
+Associations
+(cid:129) OWLsomeValuesFromClass: ClassExpression [0..1] in associ ation SomeValuesFromClass - links the restriction class
+to a class expression containing at least one of the values in its range.
+(cid:129) OWLsomeValuesFromDataRange: DataRange [0..1] in association SomeValuesFromDataRange - links the restriction
+class to a data range containing at least one of the data values in its range.
+74 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 89 页] =====
+
+(cid:129) Specialize Class OWLRestriction.
+Constraints
+[1] A SomeValuesFromRestriction identifies either one ClassExpression or one DataRange through either the
+SomeValuesFromClass association or the SomeValuesFromDataRange association, respectively.
+Semantics
+An owl:someValuesFrom constraint is analogous to the existential (there-exists) quantifier of Predicate logic - for each
+instance of the class that is being described, at least one value for P must fulfill the constraint.
+11.3.8.9 HasSelfRestriction
+Description
+A HasSelfRestriction describes a class of all individuals for which the property concerned has a value semantically equal
+to the subject (it may have other values as well).
+Attributes
+None.
+Associations
+None.
+Constraints
+The onProperty domain and range must be the same.
+Semantics
+No additional semantics.
+11.4 OWLBase Package - Properties
+As shown in Figure 11.5, OWL refines the notion of an RDF property to support two main categories of properties as well
+as annotation properties that may be useful for ontology documentation:
+(cid:129) Object properties - which relate individuals to other individuals.
+(cid:129) Datatype properties - which relate individuals to data values.
+(cid:129) Annotation properties - which allow us to annotate various constructs in an ontology.
+(cid:129) Ontology properties - which allow us to say things about ontologies themselves.
+The distinction made between kinds of annotation properties (i.e., annotation vs. ontology properties) are needed to
+support OWL DL semantics. In addition, a number of property axioms are provided for property characterization.
+Note: Certain information regarding OWL property inheritance, for example whether or not a particular object or
+datatype property is also functional, may not be accessible to some applications due to issue #9466 regarding multiple
+classification in MOF. See Annex F for details on how to work around this until the MOF issue is adequately addressed
+and MOF tool support for multiple classification is available.
+Ontology Definition Metamodel (ODM), v1.1 75
+
+===== [原文第 90 页] =====
+
+Figure 11.5 - The OWL Properties Diagram
+11.4.1 OWLAnnotationProperty
+Description
+OWL Full does not put any constraints on annotations in an ontology. OWL DL allows annotations on classes, properties,
+individuals and ontology headers, as outlined in 11.8.1.
+Five annotation properties are predefined by OWL, namely:
+(cid:129) owl:versionInfo
+• rdfs:label
+(cid:129) rdfs:comment
+(cid:129) rdfs:seeAlso
+(cid:129) rdfs:isDefinedBy
+In addition to the associations given in the metamodel representing these properties, they are defined in the model library
+provided in Annex A.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class RDFProperty.
+76 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 91 页] =====
+
+Constraints
+[1] The object of an annotation property must be RDFSLiteral, Individual, or URIReference.
+Semantics
+No additional semantics.
+11.4.2 OWLDatatypeProperty
+Description
+Datatype properties are used to link individuals to data values. A datatype property is defined as an instance of the built-
+in OWL class owl:DatatypeProperty.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class Property.
+Constraints
+[1] The range of an OWLDatatypeProperty is restricted to the set of data values, i.e., a member of the class
+extension of RDFSLiteral or an instance of OWLDataRange.
+context OWLDatatypeProperty RangeIsLiteral inv:
+self.RDFSrange.oclIsKindOf (RDFSLiteral) or self.RDFSrange.oclIsKindOf (OWLDataRange)
+Semantics
+See the formal [OWL S&AS] for additional semantics.
+11.4.3 OWLObjectProperty
+Description
+An object property relates an individual to other individuals. An object property is defined as an instance of the built-in
+OWL class owl:ObjectProperty.
+Attributes
+(cid:129) isInverseFunctional: Boolean [0..1] - If a property is declared to be inverse-functional, then the object of a property
+statement uniquely determines the subject (some individual). More formally, if we state that isInverseFunctional =
+true for property P, then (x1, P, y) and (x2, P, y) are asserted, then x1 is the same as x2 (they cannot be distinct).
+Inverse-functional properties resemble the notion of a key in databases.
+Note that isInverseFunctional specifies global cardinality constraints. That is, no matter which class the property is
+applied to, the cardinality constraints must hold. This is different from the cardinality constraints contained in
+property restrictions. The latter are class expressions and are only enforced on the property when applied to that
+class.
+Ontology Definition Metamodel (ODM), v1.1 77
+
+===== [原文第 92 页] =====
+
+(cid:129) isTransitive: Boolean [0..1] - A transitive property is a property for which the triples (x, P, y) and (y, P, z) imply (x,
+P, z).
+(cid:129) isSymmetric: Boolean [0..1] - A symmetric property is a property for which the triple (x, P, y) implies (y, P, x).
+(cid:129) isAsymmetric: Boolean [0..1] – An asymmetric property is a property for which the triple (x, P, y) implies NOT(y,
+P, x).
+(cid:129) isReflexive: Boolean [0..1] – A reflexive property is a property for which the triple (x, P, x) is always true.
+(cid:129) isIrreflexive: Boolean [0..1] – An irreflexive property is a property for which the triple (x, P, x) is always false.
+Associations
+(cid:129) inverseProperty: OWLObjectProperty [0..*] in association InverseProperty.
+(cid:129) OWLinverseOf: OWLObjectProperty [0.. *] in association InverseProperty.
+(cid:129) Specialize Class Property.
+Constraints
+[1] The range of an OWLObjectProperty is restricted to the set of individuals, i.e., a member of the class extension of
+OWLClass.
+context OWLObjectPropertyRangeIsOWLClass inv:
+(self.RDFSrange.oclIsKindOf (OWLClass))
+[2] If isSymmetric = true or isTransitive = true, then the domain must be the same as the range.
+[3] if isReflexive = true, then the domain must be the same as the range.
+[4] isSymmetric and isAsymmetric may not both be true.
+[5] isReflexive and isIrreflexive may not both be true.
+Semantics
+See the formal [OWL S&AS] for additional semantics.
+11.4.4 OWLOntologyProperty
+Description
+A document describing an ontology typically contains information about the ontology itself. An ontology is a resource, so
+it may be described using properties from the OWL and other namespaces. An ontology property is essentially an
+annotation property that allows us to say things about the current and other ontologies, such as indicating that a particular
+ontology is a prior version of the current ontology.
+Several ontology properties are predefined by OWL, namely:
+(cid:129) owl:imports
+(cid:129) owl:priorVersion
+(cid:129) owl:backwardCompatibleWith
+(cid:129) owl:incompatibleWith
+78 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 93 页] =====
+
+Attributes
+None.
+Associations
+(cid:129) Specialize Class RDFProperty
+Constraints
+[1] Instances of owl:OntologyProperty must have the class owl:Ontology as their domain and range.
+context OWLOntologyPropertyDomainRangeIsOWLOntology inv:
+(self.RDFSdomain.oclIsKindOf(OWLOntology) and
+self.RDFSrange.oclIsKindOf(OWLOntology))
+Semantics
+No additional semantics.
+11.4.5 Property
+Description
+Property is an abstract class that simplifies representation of property equivalence and deprecation, simplifies constraints
+for OWL DL and OWL Full, and facilitates mappings with other metamodels.
+Attributes
+(cid:129) isDeprecated: Boolean [0..1] - indicates that use of this property is deprecated.
+(cid:129) isFunctional: Boolean [0..1] – A func tional property is a property that can have only one (unique) value y for each
+instance x, i.e., if the triples (x, P, y1) and (x, P, y2) are asserted then y1 must be the same as y2 (they cannot be
+distinct).
+Associations
+(cid:129) equivalentProperty: Property [0..*] in association EquivalentProperty - links a property to zero or more properties that
+it is considered equivalent to.
+(cid:129) OWLequivalentProperty: Property [0..*] in association EquivalentProperty - links a property to zero or more
+properties that it is considered equivalent to.
+(cid:129) Specialize Class RDFProperty.
+Constraints
+No additional constraints. Note that in OWL as in RDF, properties are required to have IRIs, which in this case are
+inherited from RDFProperty.
+Semantics
+No additional semantics.
+Ontology Definition Metamodel (ODM), v1.1 79
+
+===== [原文第 94 页] =====
+
+11.5 OWLBase Package - Individuals
+Individuals in OWL are defined through individual axioms (also called “facts”). Two types of facts are available for use
+in ontology development:
+(cid:129) Facts about class membership and property values of individuals.
+(cid:129) Facts about individual identity.
+Many languages have a so-called “unique names” assumption: different names refer to different things in the world. On
+the web, such an assumption is not possible. For example, the same person could be referred to in many different ways
+(i.e., with different URI references). For this reason OWL does not make this assumption. Unless an explicit statement is
+being made that two URI references refer to the same or to different individuals, OWL tools should in principle assume
+either situation is possible. Figure 11.6 depicts the set of constructs available to state facts about individual identity in
+OWL.
+RDFSResource OWLClass
+(from RDFBase)
++OWLdifferentFrom
+00....**
+DifferentIndividual
++differentIndividual
+Individual
+00....** DistinctIndividuals OWLAllDifferent
+22....** 00....**
+00....**
++OWLdistinctMembers +allDifferent
++sameIndividual
+SameIndividual
+00....**
++OWLsameAs
+Figure 11.6 - The OWL Individuals Diagram
+11.5.1 OWLAllDifferent
+Description
+For ontologies in which the unique-names assumption holds, the use of owl:differentFrom is likely to lead to a large
+number of statements, as all individuals have to be declared pairwise disjoint. For such situations OWL provides a special
+idiom in the form of the construct owl:AllDifferent. owl:AllDifferent is a special built-in OWL class, for which
+the property owl:distinctMembers is defined, which links an instance of owl:AllDifferent to a list of individuals.
+The intended meaning of such a statement is that all individuals in the list are all different from each other.
+Note that instances of owl:AllDifferent are blank nodes.
+Attributes
+No additional attributes.
+Associations
+(cid:129) OWLdistinctMembers: Individual [2..*] in association Dis tinctIndividuals - specifies that a particular set of
+individuals are distinct from one another.
+80 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 95 页] =====
+
+(cid:129) Specialize Class OWLClass.
+Constraints
+[1] All members of a particular instance of the class owl:AllDifferent are pairwise disjoint from each other.
+Semantics
+No additional semantics.
+11.6 OWLBase Package - Datatypes and Data Ranges
+OWL makes use of the RDF datatyping scheme, which provides a mechanism for referring to XML Schema datatypes
+[XML Schema Datatypes]. Note that only a subset of the XML Schema datatypes are recommended for use in RDF and
+OWL, as discussed in Clause 10.
+In place of the RDF datatypes, OWL provides several constructs for defining a range of data values, (1) it identifies a
+specific datatype class from the RDF datatypes (e.g., xsd:integer) that a value in the data range must reflect; (2) a
+restriction on an RDF datatype, which makes use of XML Schema and RDF facets; (3) an enumerated datatype, which is
+an enumerated list of literals; (4) a logical expression applied to other datatypes.
+The Datatypes diagram is provided in Figure 11.7.
+Ontology Definition Metamodel (ODM), v1.1 81
+
+===== [原文第 96 页] =====
+
+Figure 11.7 - The OWL Datatypes Diagram
+82 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 97 页] =====
+
+11.6.1 DataRange
+Description
+DataRange is an abstract class used for structuring the datatype expressions. It represents an anonymous type, but can also
+be used to define an OWLDatatype which is a named resource. Note, however, that these datatypes cannot themselves
+have DatatypeRestrictions nor can they be used to classify Literals.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class RDFSClass.
+Constraints
+[1] Except for OWLDatatype, ClassExpressions must be anonymous: specifically the property IRIForResource must
+be empty.
+Semantics
+No additional semantics.
+11.6.2 OWLDatatype
+Description
+This represents a named Datatype which is a resource and is defined using a DataRange.
+Attributes
+None.
+Associations
+(cid:129) dataRange:DataRange[1] - The DataRange defining this datatype.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.6.3 OWLDataEnumeration
+Description
+This represents a DataRange which is defined through listing its complete set of values.
+Attributes
+None.
+Ontology Definition Metamodel (ODM), v1.1 83
+
+===== [原文第 98 页] =====
+
+Associations
+(cid:129) dataOneOf: Literal[1..*] - links a data range to the enumerated list of literals that comprise its values.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.6.4 11.6.4 DatatypeRestriction
+Description
+This represents a DataRange which is a restriction of another datatype (which must be a RDFSDatatype).
+Attributes
+(cid:129) minInclusive: String [0..1] – minimum inclusive value (on numeric datatypes).
+(cid:129) minExclusive: String [0..1] – minimum exclusive value (on numeric datatypes).
+(cid:129) maxInclusive: String [0..1] – maximum inclusive value (on numeric datatypes).
+(cid:129) maxExclusive: String [0..1] – maximum exclusive value (on numeric datatypes).
+(cid:129) minLength: UnlimitedNatural [0..1] – minimum string length (on string datatypes).
+(cid:129) maxLength: UnlimitedNatural [0..1] – maximum string length (on string datatypes).
+(cid:129) exactLength: UnlimitedNatural [0..1] – exact string length (on string datatypes).
+(cid:129) pattern: String [0..1] – pattern expressions constraining string datatypes. The syntax and usage is defined in 4.3.4 of
+[XML Schema Datatypes].
+(cid:129) langRange: String [0..1] – restricts the natural language permitted for string datatypes. This is a Basic Language Range
+as specified in 4.3 of the OWL 2 specification.
+Associations
+(cid:129) datatypeRestricted:RDFSDataType[1] - The source datatype that the restriction is applied to.
+Constraints
+[1] At most one of the following properties may have a value: minInclusive, minExclusive.
+[2] At most one of the following properties may have a value: maxInclusive, maxExclusive.
+[3] At most one of the following properties may have a value: minLength, exactLength.
+[4] At most one of the following properties may have a value: maxLength, exactLength.
+[5] The properties used must be compatible with the type referenced by datatypeRestricted as per the description for
+each property.
+84 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 99 页] =====
+
+Semantics
+No additional semantics.
+11.6.5 UnionDatatype
+Description
+An owl:unionOf statement describes a datatype for which the extension contains exactly those values that belong to the
+extension of at least one of the data ranges that are the object of the statement. It is analogous to logical disjunction.
+Attributes
+None.
+Associations
+(cid:129) OWLunionOf:DataRange[2..*] - The DataRanges unioned to form this datatype.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.6.6 IntersectionDatatype
+Description
+An owl:intersectionOf statement describes a datatype for which the extension contains exactly those values that belong to
+the extension of each of the data ranges that are the object of the statement. It is analogous to logical conjunction.
+Attributes
+None.
+Associations
+(cid:129) OWLintersectionOf:DataRange[2..*] - The DataRanges intersectioned to form this datatype.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+Ontology Definition Metamodel (ODM), v1.1 85
+
+===== [原文第 100 页] =====
+
+11.6.7 ComplementDatatype
+Description
+An owl:complementOf statement describes a datatype for which the extension contains exactly those values that do not
+belong to the extension of the data range that is the object of the statement. It is analogous to logical negation: the
+datatype extension consists of those values that are NOT members of the extension of the complement data range.
+Attributes
+None.
+Associations
+(cid:129) OWLcomplementOf:DataRange[1] - The DataRange complemented to define this datatype.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.7 OWLBase Package - OWL Universe
+One of the more difficult OWL concepts for UML users to grasp is that an ontology can be a very large graph spanning
+multiple documents, with additional definitions that are distributed over even more documents “somewhere out in the
+wild, wild Web.” Yet, we want to be able to represent such notions using UML tools, and to map other kinds of models
+to this metamodel as a starting point for ontology development. While it is true that one can determine the contents of a
+particular ontology by “walking the graph” to determine the set of statements it contains, this approach can be awkward
+from a mapping perspective in particular.
+Additionally, we want to be able to define the set of constraints that will allow us to differentiate between an ontology
+that conforms to OWL DL and one that is OWL Full compliant. In Figure 11.8, we provide the notion of an abstract
+OWLUniverse class, which facilitates ontology traversal for mapping purposes as well as utility in defining constraints for
+distinguishing these two dialects of OWL.
+86 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 101 页] =====
+
+Figure 11.8 - The OWL Universe Diagram
+11.7.1 OWLUniverse
+Description
+This class is intended to simplify packaging / mapping requirements for cases where the ability to determine the set of
+classes, individuals, and properties that together comprise a particular OWL ontology is required.
+Attributes
+None.
+Associations
+(cid:129) ontology: OWLOntology [1..*] in association UniverseForOntology - specifies one or more OWLOntology that
+members of this universe are associated with/describe.
+(cid:129) Specialize Class RDFSResource.
+Constraints
+No additional constraints.
+Semantics
+No additional semantics.
+11.7.2 OWLOntology (Augmented Definition)
+Associations
+(cid:129) owlUniverse: OWLUniverse [*] in association UniverseForO ntology - specifies an OWL universe(s) for this ontology.
+Ontology Definition Metamodel (ODM), v1.1 87
+
+===== [原文第 102 页] =====
+
+11.8 OWLDL Package - Constraints for OWL DL Conformance
+The RDF-Compatible Model-Theoretic Semantics for OWL [OWL S&AS] defines the OWL DL universe as being the
+subset of the RDF universe that contains the set of OWL classes, individuals, and properties, as shown in Figure 11.8. In
+that context, the set of classes, datatypes, datatype properties, object properties, annotation properties, ontology
+properties, individuals, data values, and other built-in vocabulary are pairwise disjoint.
+context OWLUniverse inv OWLDLDisjointPartition:
+-- subclasses exhaust OWLUniverse
+(self.oclIsKindOf(OWLClass) or self.oclIsKindOf(Individual) or self.oclIsKindOf(Property) or
+self.oclIsKindOf(OWLDataRange) or self.oclIsKindOf(OWLAnnotationProperty) or
+self.oclIsKindOf(OWLOntologyProperty)) and
+-- subclasses are pairwise disjoint
+not (self.oclIsKindOf(OWLClass) and self.oclIsKindOf(Individual)) and
+not (self.oclIsKindOf(OWLClass) and self.oclIsKindOf(Property)) and
+not (self.oclIsKindOf(OWLClass) and self.oclIsKindOf(OWLDataRange)) and
+not (self.oclIsKindOf(OWLClass) and self.oclIsKindOf(OWLAnnotationProperty)) and
+not (self.oclIsKindOf(OWLClass) and self.oclIsKindOf(OWLOntologyProperty)) and
+not (self.oclIsKindOf(Individual) and self.oclIsKindOf(Property)) and
+not (self.oclIsKindOf(Individual) and self.oclIsKindOf(OWLDataRange)) and
+not (self.oclIsKindOf(Individual) and self.oclIsKindOf(OWLAnnotationProperty)) and
+not (self.oclIsKindOf(Individual) and self.oclIsKindOf(OWLOntologyProperty)) and
+not (self.oclIsKindOf(Property) and self.oclIsKindOf(OWLDataRange)) and
+not (self.oclIsKindOf(Property) and self.oclIsKindOf(OWLAnnotationProperty)) and
+not (self.oclIsKindOf(Property) and self.oclIsKindOf(OWLOntologyProperty)) and
+not (self.oclIsKindOf(OWLDataRange) and self.oclIsKindOf(OWLAnnotationProperty)) and
+not (self.oclIsKindOf(OWLDataRange) and self.oclIsKindOf(OWLOntologyProperty)) and
+not (self.oclIsKindOf(OWLAnnotationProperty) and self.oclIsKindOf(OWLOntologyProperty))
+Several additional constraints must be applied in general in OWL DL:
+(cid:129) All classes and properties must be explicitly typed.
+88 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 103 页] =====
+
+(cid:129) Axioms about individual equality and difference must be about named individuals only (a consequence of category
+separation).
+(cid:129) There are severe limitations on the use of RDF vocabulary in OWL DL [OWL S&AS].
+(cid:129) OWL, RDF, and RDFS vocabularies cannot be modified by statements in OWL DL.
+11.8.1 Classes in OWL DL
+In OWL DL, OWLClass is defined as a proper subset of RDFSClass.
+11.8.2 OWL DL Restrictions
+Additional restrictions apply to OWL DL value restrictions, as follows.
+11.8.2.1 AllValuesFromRestriction
+Constraints
+[1] If the property linked to the AllValuesFromRestriction is an OWLDatatypeProperty, then the restriction is linked to
+exactly 1 OWLDataRange and 0 OWLClass.
+[2] If the property linked to the AllValuesFromRestriction is an OWLObjectProperty, the restriction is linked to
+exactly 1 OWLCLass and 0 OWLDataRange.
+11.8.2.2 HasValueRestriction
+Constraints
+[1] If the property linked to the HasValueRestriction is an OWLDatatypeProperty, then the restriction is linked to
+exactly 1 RDFSLiteral and 0 Individual.
+[2] If the property linked to the HasValueRestriction is an OWLObjectProperty, then the restriction is linked to exactly
+1 Individual and 0 RDFSLiteral.
+11.8.2.3 SomeValuesFromRestriction
+Constraints
+[1] If the property linked to the SomeValuesFromRestriction is an OWLDatatypeProperty, then the restriction is linked
+to exactly 1 DataRange and 0 Class.
+[2] If the property linked to the SomeValuesFromRestriction is an OWLObjectProperty, then the restriction is linked to
+exactly 1 Class and 0 DataRange.
+11.8.3 OWL DL Property Constraints
+Pairwise separation between datatype, object, annotation, and ontology properties must be strictly maintained in OWL
+DL.
+context RDFProperty inv OWLDLDisjointPartition:
+-- subclasses exhaust RDFProperty
+(self.oclIsKindOf(OWLAnnotationProperty) or self.oclIsKindOf(OWLDatatypeProperty) or
+self.oclIsKindOf(OWLObjectProperty) or self.oclIsKindOf(OWLOntologyProperty)) and
+Ontology Definition Metamodel (ODM), v1.1 89
+
+===== [原文第 104 页] =====
+
+-- subclasses are pairwise disjoint
+not (self.oclIsKindOf(OWLAnnotationProperty) and self.oclIsKindOf(OWLDatatypeProperty)) and
+not (self.oclIsKindOf(OWLAnnotationProperty) and self.oclIsKindOf(OWLObjectProperty)) and
+not (self.oclIsKindOf(OWLAnnotationProperty) and self.oclIsKindOf(OWLOntologyProperty)) and
+not (self.oclIsKindOf(OWLDatatypeProperty) and self.oclIsKindOf(OWLObjectProperty)) and
+not (self.oclIsKindOf(OWLDatatypeProperty) and self.oclIsKindOf(OWLOntologyProperty)) and
+not (self.oclIsKindOf(OWLObjectProperty) and self.oclIsKindOf(OWLOntologyProperty))
+11.8.3.1 OWLAnnotationProperty
+Description
+The following additional restrictions on the use of annotation properties apply:
+(cid:129) Annotation properties must have an explicit typing triple of the form:
+AnnotationPropertyID rdf:type owl:AnnotationProperty.
+(cid:129) Annotation properties must not be used in property axioms. Thus, in OWL DL one cannot define subproperties or
+domain/range constraints for annotation properties.
+(cid:129) The object of an annotation property must be either a data literal, a URI reference, or an individual.
+Constraints
+[1] The association RDFSrange cannot be used with an OWLAnnotationProperty.
+[2] The association RDFSdomain cannot be used with an OWLAnnotationProperty.
+[3] Hierarchies of annotation properties are disallowed: the association RDFSsubPropertyOf cannot be used with an
+OWLAnnotationProperty.
+11.8.3.2 OWLDatatypeProperty
+Description
+The following additional restrictions apply to the use of datatype properties in OWL DL:
+(cid:129) The range of a datatype property must be either a data range or literal.
+(cid:129) Property equivalence only holds among datatype properties.
+(cid:129) Property characteristics including inverse, inverse functional, symmetric, and transitive cannot be applied to datatype
+properties.
+Constraints
+[1] If the association OWLequivalentProperty is defined on an OWLDatatypeProperty, the Property on the other end
+of that equivalence must also be of type OWLDatatypeProperty.
+[2] If the association RDFSsubPropertyOf is defined on an OWLDatatypeProperty, the RDFProperty on the other end
+of the generalization must also be of type OWLDatatypeProperty.
+90 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 105 页] =====
+
+[3] The range of OWLDatatypeProperty (association RDFSrange on superclass RDFProperty) is limited to
+OWLDataRange.
+11.8.3.3 OWLObjectProperty
+Description
+The following additional restrictions apply to the use of object properties in OWL DL:
+(cid:129) The sets of object properties, datatype properties, annotation properties, and ontology properties must be mutually
+disjoint.
+(cid:129) Cardinality constraints (local or global) cannot be applied to transitive properties, to their inverses, or to any of their
+super properties.
+(cid:129) Inverse functional, symmetric and transitive properties must be object properties.
+(cid:129) A property that is the subject or object of inverseOf must be an object property.
+Constraints
+[1] If the association OWLEquivalentProperty is defined on an OWLObjectProperty, the Property on the other end of
+the equivalence must also be of type OWLObjectProperty.
+[2] If the association RDFSsubPropertyOf is defined on an OWLObjectProperty, the RDFProperty on the other end of
+the generalization must also be of type OWLObjectProperty.
+[3] The range of OWLObjectProperty (association RDFSrange on superclass RDFProperty) is limited to OWLClass.
+11.8.3.4 OWLOntologyProperty
+Description
+Similar restrictions to those on the use of annotation properties apply to ontology properties:
+(cid:129) Ontology properties must have an explicit typing triple of the form:
+OntologyPropertyID rdf:type owl:OntologyProperty .
+(cid:129) Ontology properties must not be used in property axioms. Thus, in OWL DL one cannot define subproperties or
+domain/range constraints for ontology properties.
+(cid:129) The subject and object of an ontology property must be an ontology.
+Constraints
+[1] The association RDFSrange cannot be used with an OWLOntologyProperty.
+[2] The association RDFSdomain cannot be used with an OWLOntologyProperty.
+[3] Hierarchies of ontology properties are disallowed: RDFSsubPropertyOf cannot be used with an
+OWLOntologyProperty.
+11.8.3.5 TransitiveProperty
+Constraints
+[1] No local or global cardinality constraints can be declared on a transitive property or on any of its super properties,
+nor on the inverse of the property or any of the inverse’s superProperty.
+Ontology Definition Metamodel (ODM), v1.1 91
+
+===== [原文第 106 页] =====
+
+11.9 OWLFull Package - Constraints For OWL Full Conformance
+There are several key distinctions between OWL DL and OWL Full. These include:
+(cid:129) Unconstrained use of the RDF vocabulary.
+(cid:129) Lack of disjointedness between classes and individuals which allows for variation in the role that a particular concept
+plays given different perspectives within the same or a group of ontologies.
+(cid:129) Equivalence between rdfs:class and owl:class in OWL Full (whereas in OWL DL, OWLClass is a proper subset
+of RDFSClass meaning that not all RDF classes are OWL DL classes).
+(cid:129) Data values are not disjoint from individuals in OWL Full, thus the distinction between datatype properties and object
+properties is relaxed: (1) owl:Thing is equivalent to rdfs:Resource, (2) owl:ObjectProperty is equivalent to
+rdf:Property, (3) and thus effectively, owl:DatatypeProperty is a subclass of owl:ObjectProperty.
+92 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 107 页] =====
+
+12 The Common Logic Metamodel
+12.1 Overview
+Common Logic (CL) is a first-order logical language intended for information exchange and transmission over an open
+network [ISO 24707]. It allows for a variety of different syntactic forms, called dialects, all expressible within a common
+XML-based syntax and all sharing a single semantics. The language has declarative semantics, which means that it is
+possible to understand the meaning of expressions written in CL without requiring an interpreter to manipulate those
+expressions. CL is logically comprehensive – at its most general, it provides for the expression of arbitrary logical
+expressions. CL has a purely first-order semantics, and satisfies all the usual semantic criteria for a first-order language,
+such as compactness and the downward Skolem-Löwenheim property.
+Motivation for its consideration as an integral component of the Ontology Definition Metamodel (ODM) includes:
+(cid:129) The potential need by ontologists using the ODM to be able to represent constraints and rules with expressiveness
+beyond that supported by description logics (e.g., for composition of semantic web services), as highlighted in Clause
+7, Usage Scenarios and Goals.
+(cid:129) The availability of normative mappings from CL to syntactic forms for several commonly used knowledge
+representation standards, defined in [ISO 24707], including the Knowledge Interchange Format [KIF] and Conceptual
+Graphs [CGS].
+(cid:129) The availability of a normative XML-based surface syntax for CL, called XCL (also defined in [ISO 24707], which
+dramatically increases its potential for use in web-based applications.
+(cid:129) The availability of a direct mapping from the Web Ontology Language (OWL) [OWL S&AS] to CL, such that CL
+reasoners can leverage both the ontologies expressed in OWL and constraints written in CL to solve a wider range of
+problems than can be addressed by OWL alone (see Clause 18, Mapping RDFS and OWL to CL).
+In general, first order logic provides the basis for most commonly used knowledge representation languages, including
+relational databases; more application domains have been formalized using first order logic than any other formalism – its
+meta-mathematical properties are thoroughly understood. CL in particular provides a modern form of first order logic that
+takes advantage of recent insights in some of these application areas including the semantic web.
+First order logic can also provide the formal grounding for business semantics. Although work on the OMG’s Business
+Semantics For Business Rules (BSBR) RFP was initially done in parallel with the ODM, there has been significant effort
+to leverage CL as the first order logic basis for the Semantics of Business Vocabulary and Business Rules (SBVR)
+specification. Common Logic (and thus ODM) now supports irregular sentences, a recent addition to the abstract syntax
+of CL required for the SBVR modality representations, for example. Subsequent versions of both specifications will be
+amended to accommodate additional interoperability requirements to the extent possible.
+12.1.1 Design Considerations
+The CL Metamodel is defined per [ISO 24707], and was developed with the help of the CL language authors to be a
+comprehensive and accurate representation of the abstract syntax of CL. As indicated in Clause 8, Design Rationale, a
+decision was made not to depend on the OCL 2.0 Metamodel specifically because such a dependency would introduce
+unnecessary complexity and semantics that may be inconsistent with the simplicity, efficiency, and formal semantics of
+CL. Inconsistencies in the semantics can have unintended consequences for downstream reasoning, limiting the utility of
+an ODM-based application that leverages the CL metamodel. A mapping between CL and OCL may be considered in an
+add-on to the ODM (through OMG’s RFC process). Such a mapping would require validation through the use of CL and
+OCL-based reasoning engines, which will likely not be available prior to finalization of this specification.
+Ontology Definition Metamodel (ODM), v1.1 93
+
+===== [原文第 108 页] =====
+
+To date, although a number of proposals have been put forth to the W3C for a rule language for OWL, there is no formal
+recommendation available from the W3C today. Such a standard may be considered for integration with, or as an
+additional candidate for mapping to, the CL metamodel through a subsequent RFP/RFC.
+The complete syntax and formal semantics for CL are documented in [ISO 24707] and are considered essential to
+understanding the expressions that might be imported, managed, manipulated, or generated by any ODM/CL-compliant
+tool.
+12.1.2 Modeling Notes
+All of the OCL constraints documented below have been validated using OCL tools.
+12.2 The Phrases Diagram
+Phrases provide mechanisms for grouping and scoping the elements that constitute an ontology (or set of constraints
+associated with an OWL ontology), authored in Common Logic or any of its syntactic variants. An overview of the top-
+level elements of the CL metamodel is provided in Figure 12.1.
++namedText +commentedText
+NameForText 00....** 00....11
+Text
+11
++body 00....**
++text
+Name
+PhraseForText
+name : String +phrase
+00....**
+00....**
++excludedName ModuleBody Phrase CommentedText
+ExcludedName
++exclusionSet +moduleForBody +commentForText
+00....** 00....** 00....**
+ExclusionSet ExcludedSet Module Importation Sentence Comment
+00....11 00....** comment : String
++exclusionSet +module 11 00....**
++module +context
+ModuleName
++localDomain NameForImportation
+11
+Identifier
+00....11 11
++assertedContent
++identifierForText
+Figure 12.1 - Phrases
+12.2.1 Comment
+Description
+A Comment is a “piece of data” that provides the facility for commenting on a particular phrase or set of sentences.
+Common Logic places no restrictions on the nature of comments.
+94 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 109 页] =====
+
+Attributes
+(cid:129) comment: String [1] – the character string that is the comment on the phrase.
+Associations
+(cid:129) commentedText: Text [0..1] in association Comme ntedText – the text to which the comment applies.
+(cid:129) Specialize Class Phrase.
+Constraints
+None.
+Semantics
+None.
+12.2.2 ExclusionSet
+Description
+A module may optionally have an exclusion list of names whose denotations might be excluded from the local domain of
+discourse. These are called non-discourse names.
+Attributes
+None
+Associations
+(cid:129) excludedName: Name [0..*] in asso ciation ExcludedName – the names that are members of the ExclusionSet.
+(cid:129) module: Module [0..*] in association ExcludedSet – the module(s) that excludes this set of names.
+Constraints
+None.
+Semantics
+An ExclusionSet essentially represents some set of non-discourse names as they relate to a particular domain of discourse.
+See [ISO 24707] for additional detail.
+12.2.3 Identifier
+Description
+An identifier is a name explicitly used to identify a module or piece of common logic text.
+Attributes
+None.
+Associations
+(cid:129) context: Importation [0..*] in association NameForImportation – links an identifier to an importation that references it.
+Ontology Definition Metamodel (ODM), v1.1 95
+
+===== [原文第 110 页] =====
+
+(cid:129) module: Module [1] in association ModuleName – links an identifier to the module it names.
+(cid:129) namedText: Text [0..1] in association NameForText – links an identifier to the text it names.
+(cid:129) Specialize Class Name.
+Constraints
+None.
+Semantics
+Names used to name texts on a network are understood to be rigid and to be global in scope, so that the name can be used
+to identify the thing named – in this case, the Common Logic text or module – across the entire communication network.
+(See [RFC2396] for further discussion.) A name which is globally attached to its denotation in this way is an identifier,
+and is typically associated with a system of conventions and protocols which govern the use of such names to identify,
+locate, and transmit pieces of information across the network on which the dialect is used. While the details of such
+conventions are beyond the scope of this specification, we can summarize their effect by saying that the act of publishing
+a named Common Logic text (or module) is intended to establish the name as a rigid identifier of the text, and Common
+Logic acknowledges this by requiring that all interpretations shall conform to such conventions when they apply to the
+network situation in which the publication takes place.
+Note that in the case of an importation, the name serves to identify the module, which is accomplished through a double
+interpretation in the semantics. The ‘import’ condition is that (import x) is true in I just when I(I(x)) is true. In other
+words, interpreting an identifier gets what it denotes. If the name happens to be a CL ontology (I(x) is an ontology), then
+interpreting it again I(I(x)) returns a truth-value; thus, (import x) says that x is an ontology which *this* ontology (the one
+doing the importing) asserts to be true.
+12.2.4 Importation
+Description
+An importation contains a name. The intention is that the name is an identifier of a piece of Common Logic content
+represented externally to the text, and the importation re-asserts that content in the text.
+Attributes
+None.
+Associations
+(cid:129) assertedContent: Identifier [1] in association NameForImportation – the name of the module to be imported; the name
+argument of an importation will usually be a URI.
+(cid:129) Specialize Class Phrase.
+Constraints
+None.
+Semantics
+An import construction requires that we assume the existence of a global module-naming convention, and that module
+names refer to entities in formal interpretations. Common Logic uses the same semantic web conventions used in RDF
+and OWL, based on W3C recommendation for representing namespaces in XML (see “[XMLNS]” on page 4). The
+96 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 111 页] =====
+
+meaning of an importation phrase is that the name it contains shall be understood to identify some Common Logic
+content, and the importation is true just when that content is true. Thus, an importation amounts to a virtual ‘copying’ of
+some Common Logic content from one ‘place’ to another. This idea of ‘place’ and ‘copying’ can be understood only in
+the context of deploying logical content on a communication network. A communication network, or simply a network, is
+a system of agents which can store, publish, or process common logic text, and can transmit common logic text to one
+another by means of information transfer protocols associated with the network.
+12.2.5 Module
+Description
+A module consists of a name, an optional set of names called an exclusion set, and a text called the body text. The module
+name indicates the “local universe of discourse” in which the text is understood; the exclusion list indicates any names in
+the text which are excluded from the local domain (i.e., variables whose scope is external to the local domain).
+Attributes
+None.
+Associations
+(cid:129) body: Text [1] in association ModuleBody – the body, or set of phrases, that are contained in the module.
+(cid:129) exclusionSet: ExclusionSet [0..1] in as sociation ExcludedSet – the optional set of names, or exclusion list, associated
+with a given module.
+(cid:129) localDomain: Identifier [1] in associ ation ModuleName – the logical name associated with a module (for most
+applications, particularly those that are web based, module names must be unique).
+(cid:129) Specialize Class Phrase.
+Constraints
+In cases where CL is used to define ontologies for the Web, module names take the form of Uniform Resource Identifiers
+[RDF Syntax] or URI references, and are global (thus must be unique).
+Semantics
+A module provides the scoping mechanism for a CL ontology, corresponding to an RDF graph [RDF Primer] or
+document, or to an OWL ontology. The name of a module should be the name of the corresponding RDF document in
+cases where CL constraints are associated with an RDFS/OWL ontology, and has the same URI or URI reference (i.e.,
+that of the RDFS/OWL ontology).
+The CL syntax provides for modules to state an intended domain of discourse, to relate modules explicitly to other
+domains of discourse, and to express intended restrictions on the syntactic roles of symbols. This feature is critical to
+component-based ontology (or micro-theory) construction, and therefore relevant to any MDA-based authoring
+environment.
+Ontology Definition Metamodel (ODM), v1.1 97
+
+===== [原文第 112 页] =====
+
+12.2.6 Name
+Description
+A name is any lexical token, or character string, which is understood to refer to something in the universe. Part of the
+design philosophy of CL is to avoid syntactic distinctions between name types, allowing ontologies freedom to use names
+without requiring mechanisms for syntactic alignment. Names are primitive referring elements in CL, and refer to
+elements of a particular ontology, such as module names, role names, relations, or numbers.
+Dialects intended for use on the Web should allow Universal Resource Identifiers and URI references [RDF Syntax] to be
+used as names. Common Logic dialects should define names in terms of Unicode [ISO 10646] conventions.
+Attributes
+(cid:129) name: String [1] – the character string symbolizing the name.
+Associations
+(cid:129) exclusionSet: ExclusionSet [0..*] in association ExcludedName – the optional exclusion list referring to the name.
+(cid:129) binding: Binding [1] in association BoundName – associates a name (variable) with the related binding (i.e., the name
+becomes a binding) in quantified sentences.
+(cid:129) Specialize Class Term.
+Constraints
+[1] The lexical syntax for several CL dialects identifies a number of rules for specifying valid names that cannot be
+expressed in OCL, and are thus delegated to CL parsers (such as identification of special characters that cannot
+be embedded in names, the requirement for conformance to Unicode conventions, additional constraints on
+logical names that are URIs or URI references, and so forth).
+[2] Names and sequence markers are disjoint syntax categories, and each is disjoint from all other syntax
+categories.
+Semantics
+The only undefined terms in the CL abstract syntax are name and sequence marker. The only required constraint on these
+is that they must be exclusive. Common Logic does not require names to be distinguished from variables, nor does it
+require names to be partitioned into distinct classes such as relation, function or individual names, or impose sortal
+restrictions on names. Particular Common Logic dialects may make these or other distinctions between subclasses of
+names, and impose extra restrictions on the occurrence of types of names or terms in expressions - for example, by
+requiring that bindings be written with a special variable prefix, as in KIF, or with a particular style, as in Prolog; or by
+requiring that operators be in a distinguished category of relation names, as in conventional first-order syntax.
+A dialect may impose particular semantic conditions on some categories of names, and apply syntactic constraints to limit
+where such names occur in expressions. For example, the core syntax treats numbers as having a fixed denotation, and
+prohibits their use as identifiers. A dialect may require some names to be non-discourse names. This requirement may be
+imposed by, for example, partitioning the vocabulary, or by requiring names which occur in certain syntactic positions to
+be non-denoting. A dialect with non-discourse names is called segregated.
+98 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 113 页] =====
+
+12.2.7 Phrase
+Description
+A phrase is a syntactic unit of text. A phrase is either a comment, or a module, or a sentence, or an importation, or a
+phrase with an attached comment.
+Attributes
+None.
+Associations
+(cid:129) text: Text [0..*] in association PhraseForText – the text(s) in which the phrase occurs.
+Constraints
+[1] Module, Importation, Sentence, and Comment are specializations of Phrase and form a disjoint partition, as
+follows:
+context Phrase inv XOR:
+(self.oclIsKindOf(Module) xor self.oclIsKindOf(Importation) xor
+self.oclIsKindOf(Sentence) xor self.oclIsKindOf(Comment))
+Semantics
+No additional semantics.
+12.2.8 Sentence
+Description
+CL provides facilities for expressing several kinds of sentences, including atomic sentences as well as compound
+sentences built up from atomic sentences or terms with a set of logical constructors. A sentence is either a quantified
+sentence or a Boolean sentence or an atom, or a sentence with an attached comment, or an irregular sentence. CL
+sentences can be classified (or used) as phrases, as stated above and as shown in Figure 12.1.
+The convention used in CL for expressing sentences differs from the approach taken in the informative DL metamodel. In
+the DL case, constructors are uniquely defined, whereas in CL the constructors are an integral part of the sentence, named
+for the kind of construction used in the sentence.
+Attributes
+None.
+Associations
+(cid:129) biconditional: Biconditional [0..1] in association LvalueForBiconditional – associates a sentence as the “lvalue” (or
+left-hand side) of a Biconditional or biconditional relation.
+(cid:129) biconditional: Biconditional [0..1] in association RvalueFo rBiconditional – associates a sentence as the “rvalue” (or
+right-hand side) of a Biconditional or biconditional relation.
+(cid:129) comment: CommentedSentence [0..1] in association Comment ForSentence – provides the facility for commenting any
+given CL sentence.
+Ontology Definition Metamodel (ODM), v1.1 99
+
+===== [原文第 114 页] =====
+
+(cid:129) conjunction: Conjunction [0..1] in association Conjunction – associates a sentence to its conjuncts in a conjunction.
+(cid:129) disjunction: Disjunction [0..1] in association Disjunction – associates a sentence to its disjuncts in a disjunction.
+(cid:129) implication: Implication [0..1] in asso ciation AntecedentForImplication – associates a sentence as the antecedent of an
+implication.
+(cid:129) implication: Implication [0..1] in association ConsequentFo rImplication – associates a sentence as the consequent of
+an implication.
+(cid:129) negation: Negation [0..1] in association NegatedS entence – associates a sentence with a negation.
+(cid:129) quantification: QuantifiedSentence [0..1 ] in association QuantificationForSentence – associates a sentence (body) with
+a quantifier and optional bindings.
+(cid:129) Specialize Class Phrase.
+Constraints
+The partition formed by the subclasses of Sentence is disjoint:
+context Sentence inv DisjointPartition:
+(self.oclIsKindOf(Conjunction) xor self.oclIsKindOf(Disjunction) xor
+self.oclIsKindOf(Negation) xor self.oclIsKindOf(Implication) xor
+self.oclIsKindOf(Biconditional) xor self.oclIsKindOf(UniversalQuantification) xor
+self.oclIsKindOf(ExistentialQuantification) xor self.oclIsKindOf(Atom) xor
+self.oclIsKindOf(CommentedSentence))
+Semantics
+No additional semantics.
+12.2.9 Text
+Description
+Text is a collection of phrases (set, sequence, or bag, optionally specified by a CL dialect), optionally identified by a
+name. A module is a named piece of text with an optional exclusion set containing names considered to be outside the
+domain of discourse for the module.
+Attributes
+None.
+Associations
+(cid:129) commentForText: Comment [0..*] in association Commente dText – optional comment(s) associated with the text.
+(cid:129) identifierForText: Identifier [0..1] in association NameForText – links a text with an identifier in a named text.
+(cid:129) phrase: Phrase [0..*] in association PhraseForText – the phrase(s) or sentence(s) that comprise the text.
+(cid:129) moduleForBody: Module [0..*] in association ModuleBody – the module(s) owning the text.
+Constraints
+None.
+100 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 115 页] =====
+
+Semantics
+The semantics of Common Logic is defined in terms of a satisfaction relation between CL text and structures called
+interpretations. All dialects must apply these semantic conditions to all common logic expressions, that is, to any of the
+forms given in the abstract syntax. They may in addition apply further semantic conditions to subclasses of common logic
+expressions, or to other expressions.
+A vocabulary is a set of names and sequence markers. The vocabulary of a Common Logic text is the set of names and
+sequence markers which occur in the text. In a segregated dialect, vocabularies are partitioned into denoting names and
+non-discourse names.
+An interpretation I of a vocabulary V is a set U, the universe, with a distinguished non-empty subset D, the domain of
+I I
+discourse, or simply domain, and four mappings: rel from U to subsets of D*, fun from U to FunctionalTerms D*->D,
+I I I I I I I
+(which we will also consider to be the set D* x D), int from names in V to U, and seq from sequence markers in V to
+I I I I I
+D*. If the dialect is segregated, then int(x) is in D if and only if x is a denoting name. If the dialect recognizes irregular
+I I I
+sentences, then they are treated as names of propositions, and int also includes a mapping from the irregular sentences of
+I
+a text to the truth values {true, false}.
+Intuitively, D is the domain of discourse containing all the individual things the interpretation is ‘about’ and over which
+I
+the quantifiers range. U is a potentially larger set of things which might also contain entities which are not in the universe
+I
+of discourse. All names are interpreted in the same way, whether or not they are understood to denote something in the
+domain of discourse; this is why there is only a single interpretation mapping applying to all names regardless of their
+syntactic role. In particular, rel(x) is in D* even when x is not in D. When considering only segregated dialects, the
+I I
+universe outside the domain may be considered to contain names and can be ignored; when considering only unsegregated
+dialects, the distinction between universe and domain is unnecessary. The distinction is required in order to give a
+uniform treatment of all dialects. Irregular sentences are treated as though they were arbitrary propositional variables.
+A discussion of the semantics regarding text interpretation is given in “[ISO 24707]” on page 4, including distinctions in
+quantifier scope, features enabling structured relationships among modules, closed-world and unique naming issues, and
+so forth.
+12.3 The Terms Diagram
+The Terms Diagram, shown in Figure 12.2 provides additional insight into the core syntactic elements of Common Logic.
+These include names, commented terms, and term sequences (FunctionalTerms).
+CommentedTerm Name FunctionalTerm ArgumentSequenceForFunctionalTerm Argument
+comment : String 00....** 00....**
+00....11 00....** +functionalTerm +argument
++commentedTerm +functionalTerm {ordered}
+CommentForTerm OperatorForFunctionalTerm
++term +operator
+11 11
+Term SequenceMarker
+Figure 12.2 - Valid Terms in CL
+Ontology Definition Metamodel (ODM), v1.1 101
+
+===== [原文第 116 页] =====
+
+12.3.1 Argument
+Description
+An argument sequence is a finite ordered sequence of bindings, which are terms or sequence markers. A sequence may be
+empty or may consist of a single sequence marker.
+Attributes
+None.
+Associations
+(cid:129) atomicSentence: AtomicSentence [0..*] in association ArgumentSequenceForAtomicSentence – links an argument
+sequence to an atomic sentence.
+(cid:129) functionalTerm: FunctionalTerm [0..*] in association ArgumentSequenceForFunctionalTerm – links an argument
+sequence to a functional term.
+Constraints
+[1] The terms in an argument sequence are ordered.
+Semantics
+An argument sequence represents a sequence of argument terms. A sequence marker stands for a sequence of terms,
+considered to be inserted into the sequence in place of the marker.
+12.3.2 CommentedTerm
+Description
+Terms may have an attached comment.
+Attributes
+(cid:129) comment: String [1] – supports comments on individual terms (or names).
+Associations
+(cid:129) term: Term [1] in association CommentForTerm – links the comment to the term.
+(cid:129) Specialize Class Term.
+Constraints
+None.
+Semantics
+None.
+102 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 117 页] =====
+
+12.3.3 FunctionalTerm
+Description
+A FunctionalTerm consists of a term, called the operator, and a term sequence called the argument sequence, containing
+terms called arguments.
+Attributes
+None.
+Associations
+(cid:129) argument: Argument [0..*] in association ArgumentSequen ceForFunctionalTerm – links zero or more additional terms
+(i.e., arguments) to a functional term.
+(cid:129) operator: Term [1] in association OperatorForTerm – links an operator to a functional term.
+(cid:129) Specialize Class Term.
+Constraints
+[1] The argument sequence of a functional term is ordered.
+Semantics
+See additional discussion of the semantics of functional term in CL in [ISO 24707].
+12.3.4 SequenceMarker
+Description
+An argument sequence is a finite ordered sequence of bindings, which are terms or sequence markers. A sequence may be
+empty or may consist of a single sequence marker. Atomic sentences consist of an application of one term, denoting a
+relation, to a finite sequence of other terms. Such argument sequences may be empty, but they must be present in the
+syntax, as an application of a relation term to an empty sequence does not have the same meaning as the relation term
+alone.
+Attributes
+None.
+Associations
+(cid:129) binding: Binding [1] in association BoundSequenceMarker – associates a sequence marker with the related binding in
+quantified sentences.
+(cid:129) Specialize Class Argument.
+Constraints
+[1] Names and sequence markers are disjoint syntax categories, and each is disjoint from all other syntax categories.
+Ontology Definition Metamodel (ODM), v1.1 103
+
+===== [原文第 118 页] =====
+
+Semantics
+Sequence markers take Common Logic beyond first-order expressiveness. A sequence marker stands for an arbitrary
+sequence of arguments. Sequence markers can be universally quantified, and a sentence containing such a quantifier has
+the same semantic import as the infinite conjunction of all the expressions obtained by replacing the sequence marker by
+a finite sequence of names, all universally quantified.
+A dialect which does not provide for sequence markers, but is otherwise fully conformant, is a compact dialect, and may
+be described as a fully conformant compact dialect if it provides for all other constructions in the abstract syntax.
+Additional discussion on the semantics and use of sequence markers in CL is provided in the [ISO 24707] Common Logic
+specification.
+12.3.5 Term
+Description
+A term is either a name or a functional term, or a term with an attached comment.
+Attributes
+None
+Associations
+(cid:129) atomicSentence: AtomicSentence [0..*] in association Pred icateForAtomicSentence – links a predicate (term) to the
+relation in which it participates.
+(cid:129) commentedTerm: CommentedTerm [0..1] in association Comm entForTerm – provides the facility for commenting any
+CL term.
+(cid:129) function: FunctionalTerm [0..*] in association OperatorForFunction – links an operator to the FunctionalTerm that it is
+a part of.
+(cid:129) equation: Equation [0..*] in association LvalueForIdentity – links the term representing the ‘lvalue’ to an equation.
+(cid:129) equation: Equation [0..*] in association RvalueForIdentity – links the term representing the ‘rvalue’ to an equation.
+Constraints
+The Name / CommentedTerm / FunctionalTerm partition is disjoint.
+context Term inv DisjointPartion:
+(self.oclIsKindOf(Name) xor self.oclIsKindOf(CommentedTerm) xor
+self.oclIsKindOf(FunctionalTerm))
+Semantics
+See additional discussion of the semantics of terms in CL in [ISO 24707].
+12.4 The Atoms Diagram
+Atomic sentences are similar in structure to terms, as shown in Figure 12.3. Equations are considered to be atomic
+sentences. Equations are distinguished as a special category because of their special semantic role and special handling by
+many applications.
+104 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 119 页] =====
+
+Argument Term
+00....** 11 11 11
++argument +predicate +lvalue +rvalue
+{ordered} PredicateForAtomicSentence LvalueForEquation RvalueForEquation
++atomicSentence +equation +equation
+00....** 00....** 00....**
+SequenceMarker ArgumentSequenceForAtomicSentence AtomicSentence Equation
+00....**
++atomicSentence
+Atom
+Figure 12.3 - Atomic Sentences
+12.4.1 Atom
+Description
+An atom is either an equation containing two arguments which are terms, or consists of a term, called the predicate, and
+term sequence called the argument sequence, containing terms called arguments of the atom.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class Sentence
+Constraints
+[1] The AtomicSentence/Equation partition is disjoint.
+context Atom inv DisjointPartition:
+(self.oclIsKindOf(AtomicSentence) xor self.oclIsKindOf(Equation))
+Semantics
+An atom, or atomic sentence, asserts that a relation holds between arguments. Its general syntactic form is that of a
+relation term applied to an argument sequence.
+12.4.2 AtomicSentence
+Description
+An atomic sentence consists of a relation term (predicate) applied to an argument sequence.
+Attributes
+None.
+Ontology Definition Metamodel (ODM), v1.1 105
+
+===== [原文第 120 页] =====
+
+Associations
+(cid:129) argument: Argument [0..*] in association ArgumentSequen ceForAtomicSentence – links an argument sequence to the
+relation that the argument(s) participate in.
+(cid:129) predicate: Term [1] in association Pr edicateForAtomicSentence – links a predicate to the relation (atomic sentence) it
+participates in.
+(cid:129) Specialize Class Atom.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of relations in CL in [ISO 24707].
+12.4.3 Equation
+Description
+An equation asserts that its arguments are equal and consists of exactly two terms.
+Attributes
+None.
+Associations
+(cid:129) lvalue: Term [1] in association LvalueForIdentity – associates a term as the “lvalue” of the equation (identity relation).
+(cid:129) rvalue: Term [1] in association RvalueForIdentity – associat es a term as the “rvalue” of the equation (identity relation).
+(cid:129) Specialize Class Atom.
+Constraints
+None.
+Semantics
+Equations are distinguished as a special category because of their special semantic role and special handling by many
+applications. See additional discussion of the semantics of equations in CL in [ISO 24707].
+12.5 The Sentences Diagram
+As shown in Figure 12.4, a sentence is either an atom, a boolean or quantified sentence, an irregular sentence, or a
+sentence with an attached comment, or an irregular sentence. The current specification does not recognize any irregular
+sentence forms. They are included in the abstract syntax to accommodate future extensions to Common Logic, such as
+modalities for SBVR.
+106 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 121 页] =====
+
+Sentence
+11
++sentence
+CommentForSentence
++comment
+00....11
+Atom BooleanSentence CommentedSentence IrregularSentence QuantifiedSentence
+comment : String
+Conjunction Disjunction Negation Implication Biconditional ExistentialQuantification UniversalQuantification
+Figure 12.4 - Sentences
+12.5.1 Biconditional
+Description
+A Biconditional (or equivalence), consisting of (iff s1 s2), asserts that it is.
+true if I(s1) = I(s2), otherwise false.
+Attributes
+None.
+Associations
+(cid:129) lvalue: Sentence [1] in association LvalueForBiconditional – associates exactly one sentence as the ‘lvalue’ of the
+expression.
+(cid:129) rvalue: Sentence [1] in association RvalueForBiconditional – associates exactly one sentence as the ‘rvalue’ of the
+expression.
+(cid:129) Specialize Class BooleanSentence.
+Constraints
+None.
+Semantics
+This asserts that two sentences have the same truth value. See additional discussion of the semantics of sentences in CL
+in [ISO 24707].
+Ontology Definition Metamodel (ODM), v1.1 107
+
+===== [原文第 122 页] =====
+
+12.5.2 BooleanSentence
+Description
+BooleanSentence is an abstract class representing boolean sentences. A Boolean sentence has a type, called a connective,
+and a number of sentences called the components of the Boolean sentence. The number depends on the particular type.
+Every Common Logic dialect shall distinguish the conjunction, disjunction, negation, implication and biconditional types
+with respectively any number, any number, one, two and two components.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class Sentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+12.5.3 CommentedSentence
+Description
+This feature enables annotation of sentences.
+Attributes
+(cid:129) comment: String [1] – represents the comment about the sentence.
+Associations
+(cid:129) sentence: Sentence [1] in association CommentForSentence – associates exactly one sentence as the argument of the
+expression.
+(cid:129) Specialize Class Sentence.
+Constraints
+None.
+Semantics
+No additional sentences.
+12.5.4 Conjunction
+Description
+A conjunction, consisting of a set of conjuncts, (and s ... s ), asserts that it is
+1 n
+108 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 123 页] =====
+
+false if I(s ) = false for some i in 1 … n, otherwise true.
+i
+Essentially, a conjunction means that all its components are true. Note that true is defined as the empty case of a
+conjunction – there are no explicit definitions of true and false in CL. These definitions are conventional in formal logic
+and knowledge representation work.
+Attributes
+None.
+Associations
+(cid:129) conjunct: Sentence [0..*] in associa tion Conjunction – associates zero or more sentences as conjuncts of the
+expression.
+(cid:129) Specialize Class BooleanSentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+12.5.5 Disjunction
+Description
+A disjunction, consisting of a set of disjuncts, (or s ... s ), asserts that it is
+1 n
+true if I(s ) = true for some i in 1 … n, otherwise false.
+i
+Essentially, a disjunction means that at least one of its components is true. Note that false is defined as the empty case of
+a disjunction.
+Attributes
+None.
+Associations
+(cid:129) disjunct: Sentence [0..*] in association Disjunction – associ ates zero or more sentences as disjuncts of the expression.
+(cid:129) Specialize Class BooleanSentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+Ontology Definition Metamodel (ODM), v1.1 109
+
+===== [原文第 124 页] =====
+
+12.5.6 ExistentialQuantification
+Description
+An existentially quantified sentence, consisting of (exists (var) body), asserts that some things exist in the universe
+of discourse which satisfy the description in the body. An existentially quantified sentence means that its body is true for
+some re-interpretation of its bindings. Bindings may be names or sequence markers, which are re-interpreted respectively
+as referring to things or sequences of things, in the universe of discourse.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class QuantifiedSentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+12.5.7 Implication
+Description
+An implication, consisting of (implies s1 s2), asserts that it is
+false if I(s1) = true and I(s2) = false, otherwise true.
+Essentially, this means that the antecedent implies the consequent.
+Attributes
+None.
+Associations
+(cid:129) antecedent: Sentence [1] in association AntecedentForImplication – associates exactly one sentence as the antecedent
+of the expression.
+(cid:129) consequent: Sentence [1] in association ConsequentForImpli cation – associates exactly one sentence as the consequent
+of the expression.
+(cid:129) Specialize Class BooleanSentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+110 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 125 页] =====
+
+12.5.8 IrregularSentence
+Description
+Provides the placeholder for irregular sentences in the metamodel, potentially for use with modal sentence requirements
+for the Semantics for Business Vocabularies and Rules (SBVR) specification.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class Sentence.
+Constraints
+None.
+Semantics
+None.
+12.5.9 Negation
+Description
+A negation, consisting of (not s), asserts that it is true if I(s) = false, otherwise false. Essentially, a
+negation means that its inner sentence is false.
+Attributes
+None.
+Associations
+(cid:129) sentence: Sentence [1] in association NegatedSentence – associates exactly one sentence as the argument of the
+expression.
+(cid:129) Specialize Class BooleanSentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+Ontology Definition Metamodel (ODM), v1.1 111
+
+===== [原文第 126 页] =====
+
+12.5.10 QuantifiedSentence
+Description
+QuantifiedSentence is an abstract class representing quantified sentences. A quantified sentence has a type, called a
+quantifier, a finite sequence of names or sequence markers called bindings, and a sentence called the body of the
+quantified sentence. Every Common Logic dialect shall distinguish the universal and the existential types of quantified
+sentence.
+Quantifiers may bind any number of variables; bindings may be restricted to a named category.
+Attributes
+None.
+Associations
+(cid:129) body: Sentence [1] in association QuantificationForSent ence – associates exactly one sentence (body) with the
+expression.
+(cid:129) binding: Binding [0..*] in association BindingSequenceF orQuantifiedSentence – associates zero or more ordered
+bindings with the expression.
+(cid:129) Specialize Class Sentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+12.5.11 UniversalQuantification
+Description
+A universally quantified sentence, consisting of (forall (var) body), asserts that everything that exists in the
+universe of discourse satisfies the description in the body. A universally quantified sentence means that its body is true for
+any interpretation of its bindings. It consists of a sequence of bindings and a body that is a sentence.
+Attributes
+None.
+Associations
+(cid:129) Specialize Class QuantifiedSentence.
+Constraints
+None.
+Semantics
+See additional discussion of the semantics of sentences in CL in [ISO 24707].
+112 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 127 页] =====
+
+12.6 The Boolean Sentences Diagram
+A Boolean sentence has a type, called a connective, and a number of sentences called the components of the Boolean
+sentence, as shown in Figure 12.5. The number depends on the particular type. Every common logic dialect must
+distinguish the conjunction, disjunction, negation, implication, and biconditional types with respectively any number, any
+number, one, two and two components.
+BooleanSentence
+Conjunction Disjunction Negation Implication Biconditional
+00....11 00....11 00....11 00....11 00....11 00....11 00....11
++conjunction +disjunction +negation +implication +implication +biconditional +biconditional
+AntecedentForImplication LvalueForBiconditional
+Conjunction Disjunction NegatedSentence ConsequentForImplication RvalueForBiconditional
++conjunct +disjunct +sentence +antecedent +consequent +lvalue +rvalue
+00....** 00....** 11 11 11 11 11
+Sentence
+There are no explicit 'true' and 'false' elements in the metamodel. These
+are empty cases of Conjunction (true) and Disjunction (false). That is
+why a Disjunction or Conjunction of zero sentences is allowed.
+Figure 12.5 - Boolean Sentences
+12.7 The Quantified Sentences Diagram
+A quantified sentence has a type, called a quantifier, and a set of names called the bindings, and a sentence called the
+body of the quantified sentence, as shown in Figure 12.6. Every common logic dialect must distinguish the universal and
+the existential types of quantified sentence.
+Ontology Definition Metamodel (ODM), v1.1 113
+
+===== [原文第 128 页] =====
+
+Sentence
+11
++body
+QuantificationForSentence
++quantification {ordered}
+00....11 +quantifiedSentence +binding
+QuantifiedSentence 00....11 00....** Binding
+BindingSequenceForQuantifiedSentence
+11 11
++binding +binding
+BoundName BoundSequenceMarker
+UniversalQuantification ExistentialQuantification
++boundName +boundSequenceMarker
+00....11 00....11
+Name SequenceMarker
+Figure 12.6 - Quantified Sentences
+12.7.1 Binding
+Description
+A quantified sentence has (i) a type, called a quantifier, (ii) a finite, non-repeating sequence of names and sequence
+markers called the binding sequence, each element of which is called a binding of the quantified sentence, and (iii) a
+sentence called the body of the quantified sentence. A name or sequence marker which occurs in the binding sequence is
+said to be bound in the body. Any name or sequence marker which is not bound in the body is said to be free in the body.
+Attributes
+None.
+Associations
+(cid:129) quantifiedSentence: QuantifiedSenten ce [0..1] in association BindingSequenceForQuantifiedSentence - associates an
+optional sentence with a binding.
+(cid:129) boundName: Name [0..1] in association BoundName - a ssociates an optional name with a particular binding.
+(cid:129) boundSequenceMarker: SequenceMarker [0..1] in association BoundSequenceMarker - associates an optional
+sequence marker with a particular binding.
+Constraints
+[1] Name and SequenceMarker form a complete covering of Binding.
+context Binding inv DisjointPartition:
+(self.oclIsTypeOf(Name) xor self.oclIsTypeOf(SequenceMarker))
+114 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 129 页] =====
+
+Semantics
+No additional semantics.
+12.8 Summary of CL Metamodel Elements with Interpretation
+Table 12.1 presents a summary of the elements in the metamodel (not exhaustive) with the corresponding elements of the
+core abstract syntax and their interpretation, derived from the summary given in 6.5 of the
+[ISO 24707] Common Logic Specification.
+Table 12.1 - CL Metamodel Summary with Interpretation
+CL Metamodel CL Core Syntax Interpretation
+Element(s)
+If E is an expression of the form then I(E) =
+Name name N int (N)
+I
+SequenceMarker sequence marker s seq (s)
+I
+Argument term sequence t1...tn: <I(t )...I(t )>
+1 n
+[t1]...[tn]
+Argument term sequence t ...t with sequence <I(t )...I(t )>;I(s)
+1 n 1 n
+marker s: [t ]...[t ][s]
+1 n
+FunctionalTerm term with operator o and term fun (I(o))(I(s)), i.e., the x such
+I
+sequence s: ([o][s]) that <(I(s),x)> is in (I(o))
+Equation atom which is an equation true if I[t ] = I[t ], otherwise
+1 2
+containing terms t , t false
+1 2
+Atom, AtomicSentence atomic sentence with predicate p true if I(s) is in rel (I(p)),
+I
+and term sequence s otherwise false
+BooleanSentence, boolean sentence of type negation true if I(c) = false, otherwise
+Negation and component c false
+BooleanSentence, boolean sentence of type true if I(c ) = ... = I(c ) = true,
+1 n
+Conjunction conjunction and components c 1 ...c n otherwise false
+BooleanSentence, boolean sentence of type false if I(c ) = ... = I(c ) =
+1 n
+Disjunction disjunction and components c 1 ...c n false, otherwise true
+BooleanSentence, boolean sentence of type false if I(c ) = true and I(c ) =
+1 2
+Implication implication and components c 1 , c 2 false, otherwise true
+BooleanSentence, boolean sentence of type true if I(c ) = I(c ), otherwise
+1 2
+Biconditional biconditional and components c 1 , false
+c
+2
+QuantifiedSentence, quantified sentence of type true if for every N-variant J of
+UniversalQuantification universal with bindings N and I, J(B) is true; otherwise false
+body B
+Ontology Definition Metamodel (ODM), v1.1 115
+
+===== [原文第 130 页] =====
+
+Table 12.1 - CL Metamodel Summary with Interpretation
+CL Metamodel CL Core Syntax Interpretation
+Element(s)
+QuantifiedSentence, quantified sentence of type true if for some N-variant J of
+ExistentialQuantification existential with bindings N and I, J(B) is true; otherwise false
+body B
+Sentence, irregular sentence [S] int (S)
+I
+IrregularSentence
+Phrase, Sentence phrase which is a sentence: [S] I(S)
+Phrase, Importation phrase which is an importation true if I(text(I(N))) = true,
+containing name N otherwise false.
+Module, ExclusionSet, module with name N, exclusion set true if [I<L](B) = true and
+Text L and body text B rel I (I(N)) = UD [I<L]* , otherwise
+false
+Text text containing phrases S ...S true if I(S ) = … = I(S ) = true,
+1 n 1 n
+otherwise false.
+Text a text T with a name N UR contains a named text value t
+I
+with text(t) = T and name(t) = N
+116 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 131 页] =====
+
+13 The Topic Map Metamodel
+13.1 General
+The Topic Maps Meta-Model is defined based primarily upon ISO 13250-2 Data Model [TMDM] and to a lesser degree
+ISO 13250-3 XML Syntax. The TMDM provides the most authoritative definition of the abstract syntax for Topic Maps.
+The following discussion assumes a basic understanding of Topic Maps.
+The TMDM includes UML diagrams illustrating its data structures and their relationships. However, the normative
+specification is textual. The UML diagrams are informative only. The ODM includes a MOF 2 metamodel for Topic Maps
+to provide such a normative metamodel, and because one of the objectives coming out of the usage requirements analysis
+was to enable interoperability between UML, RDF, OWL CL, and Topic Maps. The latter requirement, in turn, requires a
+TM metamodel to support mappings, XMI, Java API generation, and interoperability with other MOF-compliant tools.
+The ODM metamodel for Topic Maps is similar to that specified in [TMDM], with named meta-associations, UML/MOF
+compliant naming conventions, and a few additional abstract classes.
+13.2 Topic Map Constructs
+Some of the primary elements in the TM meta-model are shown in Figure 13.1. Topic Maps are composed of a set of
+Topics and a set of Associations defining multi-way relations among those Topics.
+TopicMapConstruct
+itemIdentifier : String[0..*]
+Topic
+ReifiableConstruct Reification TopicMapTopic
+subjectLocator : String[0..1]
+00....11 00....11 subjectItentifier : String[0..*] 00....**
++reifier +reified +topic
++parent
+11
+AssociationRole Occurrence TopicName Variant Association TopicMap
+TopicMapAssociation
+value : String value : String value : String
+datatype : String datatype : String 00 + .. a ..** ssociation 11
++parent
+Figure 13.1 - Primary Elements in the Topic Map Metamodel
+Each Topic is about a single Subject. Subjects in TM may be anything physical or conceptual. A machine addressable
+Subject will have a locator (e.g., a URL) while non-machine addressable subjects will have an identifier (e.g., the URL of
+a page about the subject or a URN). Topics are roughly equivalent to RDF Resources, describing elements in a world of
+discourse. Note that this similarity does not include RDF Literals that in TMs are not normally considered Topics.
+Ontology Definition Metamodel (ODM), v1.1 117
+
+===== [原文第 132 页] =====
+
+13.2.1 TopicMapConstruct
+Description
+TopicMapConstructs are the abstract collection of elements that are part of any Topic Map. All first class elements are a
+sub-type of Topic Map Construct and may optionally have a Source Locator.
+Attributes
+(cid:129) itemIdentifier [0..*] : String - each instance is identifying.
+Associations
+None.
+Constraints
+[1] It is an error for two different Topic Map Constructs to have source locators that are equal, expressed as the
+following OCL:
+context TopicMapConstruct inv:
+TopicMapConstruct.allInstances()->
+forAll(v_tmc1, v_tmc2 | v_tmc1.itemIdentifier->
+forAll(v_sl1 | not(v_tmc2.itemIdentifier-> includes(v_sl1)))
+)
+Semantics
+The itemIdentifier assigned to a TopicMapConstruct allows references to it. ItemIdentifiers may be freely assigned to
+TopicMapConstructs based upon source syntax or other implementation defined methods.
+13.2.2 ReifiableConstruct
+Description
+ReifiableConstruct defines an abstract class that groups together the kinds of topic map constructs that can be reified by
+being associated with a topic. All constructs except Topic can be reified.
+Attributes
+None.
+Associations
+(cid:129) reified [0..1]: Topic in association Reification - relates the reifiable construct to the topic it reifies.
+(cid:129) Specialize class TopicMapConstruct.
+Constraints
+None.
+Semantics
+The act of reification is the act of making a topic represent the subject of another topic map construct in the same topic
+map. For example, creating a topic that represents the relationship represented by an Association is reification.
+118 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 133 页] =====
+
+13.2.3 TopicMap
+Description
+A Topic Map represents a particular view of a set of subjects. It is a collection of MapItems.
+Similar Terms
+RDF Graph, Ontology.
+Attributes
+None.
+Associations
+(cid:129) topic [0..*]: Topic in association TopicMapTopic – the set of Topics contained in this topic map.
+(cid:129) association [0..*]: Association in association TopicMapAsso ciation – the set of associations contained in this topic
+map.
+(cid:129) Specialize class ReifiableConstruct.
+Constraints
+None.
+Semantics
+A TopicMap itself does not represent anything, and in particular has no subject associated with it. It has no significance
+beyond its use as a container for Topics and Associations and the information about subjects they represent.
+13.2.4 Topic
+Description
+Topic is the fundamental MapItem in a Topic Map. The class diagram for Topic is shown in Figure 13.2. Each Topic
+represents a Subject in the domain of discourse.
+Ontology Definition Metamodel (ODM), v1.1 119
+
+===== [原文第 134 页] =====
+
+Variant
+00....**
++variant
+TopicNameVariantName
+Topic +parent
+11
+TopicTopicName TopicName
+11 00....**
++parent +topicName
+TopicOccurrence Occurrence
+11 00....**
++parent +occurrence
+AssociationRole
+TopicRole
+11 00....**
++player +role 11....**
++role
+RoleForAssociation
++parent
+11
+Association
+Figure 13.2 - The Topic Class
+Similar Terms
+Node, Resource, Entity.
+Attributes
+(cid:129) subjectLocator [0..1]: String – an optional resource reference that locates a machine addressable subject.
+(cid:129) subjectIdentifier [0..*]: String – the set of 0 or more res ource references that identify a machine addressable indicator
+of a non-machine addressable subject.
+Associations
+(cid:129) occurrence [0..*] : Occurrence in asso ciation TopicOccurrence – the set of 0 or more occurrences for this Topic.
+(cid:129) parent [1] :TopicMap in association TopicMapTopic – the required TopicMap that this Topic is part of.
+(cid:129) reifier [0..1] : TopicMapConstruct in association Reification – a TopicMapConstruct may optionally be reified,
+becoming the subject of a Topic. A TopicMapConstruct is reified if it is another Topic’s subjectIdentifier.
+(cid:129) role [0..*] : AssociationRole in association TopicRole – the collection of AssociationRoles that are the roles that this
+Topic plays in Associations.
+(cid:129) scopedConstruct [0..*] : ScopeAble in association ScopeTopic - the set of 0 or more instaces of ScopeAble of which
+this Topic is the scope.
+120 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 135 页] =====
+
+(cid:129) scopedVariant [0..*] : Variant in association VscopeTopic - th e set of 0 or more instaces of Variant of which this Topic
+is the scope.
+(cid:129) topicName [0..*] : TopicName in association TopicTopicName – the set of 0 or more topic names for this Topic.
+(cid:129) typedConstruct [0..*] : TypeAble in association TypeTopic - the set of 0 or more instaces of TypeAble of which this
+Topic is the type.
+(cid:129) Specialize class TopicMapConstruct.
+Constraints
+[1] All topics must have a value for at least one subject identifier or subject locator that is neither the empty set nor
+null, expressed in the following OCL.
+context Topic inv:
+self.subjectIdentifier->notEmpty() or
+self.subjectLocator->notEmpty()
+Semantics
+Each instance of Topic is associated with exactly one Subject. A subject indicator, subject identifier, or a subject locator
+identifies that subject. The Topic Map Data Model defines these terms in part as:
+(cid:129) A subject indicator is an information resource that is referred to from a topic map in an attempt to unambiguously
+identify the subject of a topic to a human being.
+(cid:129) A subject identifier is a locator that refers to a subject indicator.
+(cid:129) A subject locator is a locator that refers to the information resource that is the subject of a topic.
+Topic maps contain only subject identifiers and subject locators, both of which refer to a subject indicator.
+Topic is a very flexible concept. A topic can be a type whose instances are other topics, or associations, or association
+roles, or occurrences, or topic names. But a topic can be outside any type system, or a type which is an instance can itself
+be a type.
+13.2.5 Association
+Description
+An Association is a multi-way relationship between one or more Topics. Associations must have a type and may be
+defined for a specified scope.
+Similar Terms
+Relation, Property.
+Attributes
+None.
+Associations
+(cid:129) parent[1]:TopicMap in association TopicMapAssociation – the required TopicMap that this Association is part of.
+Ontology Definition Metamodel (ODM), v1.1 121
+
+===== [原文第 136 页] =====
+
+(cid:129) role [1..*]:AssociationRole in association RoleForAssociation – an instance of Association is required to be linked to
+at least one instance of AssociationRole.
+(cid:129) Specialize class ReifiableConstruct.
+(cid:129) Specialize class ScopeAble.
+(cid:129) Specialize class TypeAble.
+Constraints
+None.
+Semantics
+The relationship defined by an Association is a relationship among the included Topic’s subjects, rather than the Topics
+themselves.
+An association is an individual-level concept. Although an association must have a type, there is no constraint preventing
+different instances of the same type having different association roles, or for an association role for different instances to
+be linked to topics of different types, or no type at all.
+13.3 Scope and Type
+These ‘Able’ abstract classes are intended as a concise mechanism to give a specific set of meta-classes in the TM meta-
+model the capability to be typed and scoped; those meta-classes are shown in Figure 13.3.
+13.3.1 ScopeAble
+Description
+ScopeAble defines an abstract class that provides the TM scoping mechanism. Subclasses of ScopeAble may have a
+defined scope of applicability.
+Similar Terms
+Context, Provenance, Qualification
+Attributes
+None.
+Associations
+(cid:129) scope[0..*]: Topic in association ScopeTopic – the topics which define the scope.
+Constraints
+None.
+Semantics
+If the scope association is empty, then the ScopeAble items have the default scope.
+122 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 137 页] =====
+
+13.3.2 TypeAble
+Description
+TypeAble defines an abstract class that provides the typing mechanism. Subclasses of TypeAble must define types.
+Elements in TM are singly typed. A typed construct is an instance of its type. Type describes the nature of the represented
+construct.
+Similar Terms
+Type, isA, kindOf.
+Attributes
+None.
+Associations
+(cid:129) type [1..1]: Topic in association TypeTopic – the required topic which defines at most a single type.
+Constraints
+None.
+Semantics
+Typing is not transitive.
+See also 13.4 discussing published subjects.
+13.3.3 AssociationRole
+Description
+An Association is composed of a collection of roles, which are played by Topics. The AssociationRole captures this
+relation. A Topic in an Association plays a particular part or role in the Association. This is specified in an Association
+Role. The Association and Association Role construct is similar to a UML Association or to an RDF Property.
+Similar Terms
+Role, UML Association End, UML Property.
+Attributes
+None.
+Associations
+(cid:129) parent[1]: Association in association RoleFor Association – the required Association which the AssociationRole is part
+of.
+(cid:129) player[1]: Topic in association TopicRole – the required Topic that plays this role in the parent Association.
+(cid:129) Specialize class ReifiableConstruct.
+(cid:129) Specialize class TypeAble.
+Ontology Definition Metamodel (ODM), v1.1 123
+
+===== [原文第 138 页] =====
+
+Constraints
+None.
+Semantics
+An AssociationRole is the representation of the participation of subjects in an association. The association role has a topic
+playing the role and a type that defines the nature of the participation of the player in the association. The roles and
+associations are representing the relationships between the participating Topic’s subject, rather than the topics themselves.
+AssociationRole is an individual-level concept. An instance of AssociationRole links an instance of Topic with an
+instance of Association.
+13.3.4 Occurrence
+Description
+An Occurrence is very similar to an attribute.
+Similar Terms
+Attribute, Slot.
+Attributes
+(cid:129) value[1]:String – If the datatype is IRI, a locator referr ing to the information resource the occurrence connects with the
+subject, otherwise the string is the information resource.
+(cid:129) datatype[1]:String – A locator identifyi ng the datatype of the occurrence value.
+Associations
+(cid:129) parent[1] : Topic in association TopicOccurrence - the required Topic which owns the Occurrence.
+(cid:129) Specialize class ReifiableConstruct.
+(cid:129) Specialize class ScopeAble.
+(cid:129) Specialize class TypeAble.
+Constraints
+None.
+Semantics
+It may be mistakenly inferred by the name ‘Occurrence’ that this construct refers only to instances of a Topic. This is not
+the case. An Occurrence may be any descriptive information about a Topic, including instances, and may represent any
+characteristic of a Topic, including an ‘occurrence’ or instance of the subject. Occurrences are semantically similar to
+UML Attributes.
+124 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 139 页] =====
+
+.
+Variant
+00....**
++scopedVariant
+VscopeTopic
++scope
+11....**
+TypeAble TypeTopic Topic ScopeTopic ScopeAble
+00....** 11 00....** 00....**
++typedConstruct +type +scope +scopedConstruct
+AssociationRole Occurrence Association TopicName
+Figure 13.3 - Type and Scope
+13.3.5 TopicName
+Description
+A TopicName is intended to provide a human readable text name for a topic.
+Similar Terms
+Label, Comment, Description (Brief).
+Attributes
+(cid:129) value: String [1] – the Base Name for this Topic; the string is UNICODE.
+Associations
+(cid:129) variant [0..*]: VariantName in association TopicNameVar iantName – Zero or more variations of the TopicName.
+(cid:129) Specialize class ReifiableConstruct.
+(cid:129) Specialize class ScopeAble.
+(cid:129) Specialize class TypeAble.
+Constraints
+None.
+Semantics
+The term ‘name’ should not be misconstrued to imply uniqueness. Neither the topic name, nor its variants, are identifying;
+they serve only as human readable labels.
+Ontology Definition Metamodel (ODM), v1.1 125
+
+===== [原文第 140 页] =====
+
+13.3.6 Variant
+Description
+Variant allows alternative names for a Topic to be specified. These names may be any format, including text, documents,
+images, or icons. Variants must have scope.
+Similar Terms
+Label, Comment, Description (Brief), Icon.
+Attributes
+(cid:129) value[1]:String – If the datatype is IRI, a locator referr ing to the information resource the occurrence connects with the
+subject, otherwise the string is the information resource.
+(cid:129) datatype[1]:String – A locator identifyi ng the datatype of the occurrence value.
+Associations
+(cid:129) scope[1..*] : Topic in association VscopeTopic – one or more topics which define the scope.
+(cid:129) Specialize class ReifiableConstruct.
+Constraints
+[1] A Variant is restricted to being a composite part of a TopicName. It cannot exist as a standalone construct as
+constrained by the TopicNameVariantName association multiplicity.
+Semantics
+Like TopicName, variants are not identifying.
+13.4 Published Subjects
+A Core set of Topic instances, termed Published Subjects, has been defined as part of the TM standard. These topics
+represent special instances of the TM meta-model and any implementation of the TM meta-model should handle these
+items as special, reserved topics with meanings as defined in Clause 7 of the Topic Map Data Model [TMDM].
+In summary, they represent five key areas:
+1. Types and Instance –Types and their instances are related by three subjects representing the type-instance
+association and, the type and instance association roles. A type is an abstraction that captures characteristics
+common to a set of instances. A type may itself be an instance of another type, and the type-instance relationship
+is not transitive.
+2. Super and Sub Types – Types may be arranged into a type hierarchy using the supertype-subtype association and,
+supertype and subtype association roles. The supertype-subtype relationship is the relationship between a more
+general type (the supertype) and a specialization of that type (the subtype). The supertype-subtype relationship is
+transitive.
+3. Special Variant Names – Display and Sort are two special types of variant names appropriate for human display
+and sorting.
+4. Uniqueness – A unique topic characteristic can be used to definitively identify a topic.
+126 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 141 页] =====
+
+5. Topic Map Constructs –Subjects that represent the reification of topic map constructs, such as association,
+associations-role or occurrence.
+These published subjects are identified by uri with base http://psi.topicmaps.com/iso13250/, called in the ODM by the
+Qname prefix ‘tmcore:’.
+13.4.1 Type-Instance Relationship Among Topics
+Besides being a type whose instances are Associations, AssociationRoles, Occurrences, or TopicNames a Topic can be a
+type whose instances are other Topics. This relationship is constructed as an instance of Association having two roles, the
+Association and each role having a type from the published subjects, as in the Instances diagram in Figure 13.4. The
+instance of Topic labeled ‘inst’ is declared as an instance of the instance of Topic labeled ‘type.’
+:Topic
+subjectIdentifier = 'tmcore:type'
+inst:Topic
+type
+player
+:AssociationRole :Association
+role role parent
+parent
+:Topic
+subjectIdentifier = 'tmcore:type-instance' type
+:Topic
+subjectIdentifier = 'tmcore:instance'
+type:Topic
+type
+player
+:AssociationRole
+role role
+Figure 13.4 - Instances Diagram for Topic Type-Instance Relationship
+Ontology Definition Metamodel (ODM), v1.1 127
+
+===== [原文第 142 页] =====
+
+13.4.2 Subtype-Supertype Relationship Among Topics
+:Topic
+subjectIdentifier = 'tmcore:subType'
+type
+role
+player
+subt:Topic :AssociationRole :Association
+role parent
+parent
+supert:Topic :AssociationRole
+player role role
+type
+:Topic
+subjectIdentifier = 'tmcore:superType'
+type
+:Topic
+subjectIdentifier = 'tmcore:superType-subType'
+Figure 13.5 - Instances Diagram for Topic Subtype-Supertype Relationship
+In a similar way, that two topics are in a subtype-supertype relationship is declared by an association with two roles, the
+association and both roles of types taken from the published subjects, as in Figure 13.5. The instance of Topic labeled
+‘subt’ is declared as a subtype of the instance of Topic labeled ‘supert.’
+13.5 Example
+Figure 13.6 depicts a simple instance model of the TM meta-model. The model depicted represents the following
+statements:
+(cid:129) A Personal Car is a Car (which may be owned by a Person).
+(cid:129) A Car is a Vehicle (which may have a Color).
+(cid:129) Carl is a person that owns a Personal Car that is red.
+The parenthetical statements are not directly represented in Topic Maps.
+128 Ontology Definition Metamodel (ODM), v1.1
+
+===== [原文第 143 页] =====
+
+hasColor:Topic Vehicle:Topic Ownership:Topic
+type type type
+CarColorRed:Association Car:Topic CarlOwnsCar:Association
+type
+ColorOf:Topic isColor:Topic Owned:Topic Owner:Topic
+type type type type
+role role role role
+_anon_1:AssociationRole _anon_2:AssociationRole PersonalCar:Topic _anon_3:AssociationRole _anon_4:AssociationRol
+player player type player player
+Color:Topic Person:Topic
+type type
+Red:Topic CarlsRedCar:Topic Carl:Topic
+Figure 13.6 - Instance of Topic Map Metamodel
+Ontology Definition Metamodel (ODM), v1.1 129
+
+===== [原文第 144 页] =====
+
+130 Ontology Definition Metamodel (ODM), v1.1

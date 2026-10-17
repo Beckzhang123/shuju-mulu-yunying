@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0",
+  "purpose": "技能封装用轻量可追溯索引；完整XML证据留在outputs，不打包进技能资源",
+  "evidence_root": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction",
+  "packaging": {
+    "include": ["compact_summary.json", "reconciliation.json"],
+    "keep_external_only": ["native_ooxml.json", "template_base_ooxml.json", "template_library_ooxml.json", "ooxml_summary.json", "ooxml_evidence.py"],
+    "reason": "完整raw XML及解析属性存在重复，适用于取证追溯而非技能上下文或资源封装"
+  },
+  "documents": [
+    {
+      "label": "native",
+      "source": {
+        "path": "C:/Users/15585/Desktop/数据目录方法论.pptx",
+        "bytes": 7950599,
+        "sha256_before": "e7308e4cd59aa6779c32754674da988aa76e5e400e50469110d71117c5fc0c4d",
+        "sha256_after": "e7308e4cd59aa6779c32754674da988aa76e5e400e50469110d71117c5fc0c4d",
+        "unchanged": true
+      },
+      "counts": {
+        "pages": 36,
+        "ooxml_shape_records_recursive_including_groups": 1966,
+        "wps_top_level_shapes": 1716,
+        "wps_recursive_shapes": 1961,
+        "shape_tags": {"sp": 1705, "cxnSp": 180, "grpSp": 41, "pic": 32, "graphicFrame": 8},
+        "slide_masters": 3,
+        "slide_layouts": 33,
+        "theme_xml_parts": 4,
+        "asset_records": 44
+      },
+      "evidence": {
+        "ooxml_json": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/native_ooxml.json",
+        "ooxml_json_bytes": 191580005,
+        "wps_json": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/wps_native_all.json",
+        "slide_access": "data.slides[page-1]，page使用1-based；shapes[]是递归扁平数组"
+      },
+      "validation": {
+        "passed": true,
+        "passed_scope": "仅XML抽取结构自检",
+        "checks": ["presentation关系页面顺序", "逐页shape XML标签与路径序列", "paragraph文本重组", "资源sha256", "原件前后sha256"],
+        "issues": [],
+        "cross_renderer_status": "explained_container_difference",
+        "reconciliation_file": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/reconciliation.json",
+        "difference_summary": "p4 id79、p5 id45、p6 id125、p8 id11、p34 id74为原生证据未暴露的嵌套grpSp容器，其后代Id均存在；非AlternateContent，非5个内容对象丢失",
+        "overall_verdict": "不作跨引擎渲染一致、完整覆盖或业务语义正确的总PASS声明"
+      }
+    },
+    {
+      "label": "template_base",
+      "source": {
+        "path": "E:/百丽经验/百丽风格PPT/PPT模板/2026年PPT基础模版.pptx",
+        "bytes": 8657787,
+        "sha256_before": "045fbf4a40f4ae27bfc36ebd03527ec9721d10f3a4136a3ee03f2cdebfa1d764",
+        "sha256_after": "045fbf4a40f4ae27bfc36ebd03527ec9721d10f3a4136a3ee03f2cdebfa1d764",
+        "unchanged": true
+      },
+      "counts": {
+        "pages": 8,
+        "ooxml_shape_records_recursive_including_groups": 123,
+        "shape_tags": {"sp": 108, "pic": 10, "cxnSp": 1, "grpSp": 4},
+        "slide_masters": 1,
+        "slide_layouts": 13,
+        "theme_xml_parts": 3,
+        "asset_records": 21
+      },
+      "evidence": {
+        "ooxml_json": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/template_base_ooxml.json",
+        "ooxml_json_bytes": 128453730
+      },
+      "validation": {
+        "passed": true,
+        "passed_scope": "仅XML抽取结构自检",
+        "checks": ["presentation关系页面顺序", "逐页shape XML标签与路径序列", "paragraph文本重组", "资源sha256", "原件前后sha256"],
+        "issues": [],
+        "cross_renderer_status": "not_performed_by_this_subtask",
+        "note": "主线程另行进行WPS原生采集；本轻量索引不提前宣称模板原生核验结果",
+        "overall_verdict": "不作渲染、继承级联或语义质量总PASS声明"
+      }
+    },
+    {
+      "label": "template_library",
+      "source": {
+        "path": "E:/百丽经验/百丽风格PPT/PPT模板/2026年PPT模版库.pptx",
+        "bytes": 76205242,
+        "sha256_before": "2212f3839ca9a0ac272e818f06847f8e54ccf80ed98334dc12796f6f77f347c0",
+        "sha256_after": "2212f3839ca9a0ac272e818f06847f8e54ccf80ed98334dc12796f6f77f347c0",
+        "unchanged": true
+      },
+      "counts": {
+        "pages": 126,
+        "ooxml_shape_records_recursive_including_groups": 15370,
+        "shape_tags": {"sp": 12044, "pic": 392, "grpSp": 2368, "cxnSp": 563, "graphicFrame": 3},
+        "slide_masters": 1,
+        "slide_layouts": 9,
+        "theme_xml_parts": 6,
+        "asset_records": 297
+      },
+      "evidence": {
+        "ooxml_json": "C:/Users/15585/WorkBuddy/2026-10-17-11-02-22/outputs/native_deconstruction/template_library_ooxml.json",
+        "ooxml_json_bytes": 1051574942
+      },
+      "validation": {
+        "passed": true,
+        "passed_scope": "仅XML抽取结构自检",
+        "checks": ["presentation关系页面顺序", "逐页shape XML标签与路径序列", "paragraph文本重组", "资源sha256", "原件前后sha256"],
+        "issues": [],
+        "cross_renderer_status": "not_performed_by_this_subtask",
+        "note": "主线程仅对库的masters另作WPS原生探针；本子任务未进行模板库逐页原生渲染验证",
+        "overall_verdict": "不作渲染、继承级联或语义质量总PASS声明"
+      },
+      "theme_override_scope": {
+        "chart1": "ppt/theme/themeOverride1.xml",
+        "chart2": "ppt/theme/themeOverride2.xml",
+        "chart3": "ppt/theme/themeOverride3.xml",
+        "finding": "三份themeOverride均由chart关系引用，不是slide/layout/master主题覆盖",
+        "resolved_chart_effective_colors": "unknown；仅保留chart/relationship/themeOverride原始定义，不执行完整图表样式级联"
+      }
+    }
+  ],
+  "source_connection_coverage": {
+    "count_basis": "源36页p:cxnSp，排除普通shape中仅含箭头端定义的对象",
+    "total": 180,
+    "both_bound": 98,
+    "only_start_bound": 6,
+    "only_end_bound": 10,
+    "neither_bound": 66,
+    "at_least_one_bound": 114,
+    "both_bound_coverage": {"numerator": 98, "denominator": 180},
+    "at_least_one_bound_coverage": {"numerator": 114, "denominator": 180},
+    "guard": "未绑定不等于无语义；不得按邻近/方向自动补确证边。连接器端点、箭头端型、业务语义分开记录。"
+  },
+  "p12_regression_case": {
+    "page": 12,
+    "title": "业务数据目录—整体开展方法",
+    "actual_relationship_chain": {
+      "slide": "ppt/slides/slide12.xml",
+      "layout": "ppt/slideLayouts/slideLayout17.xml",
+      "master": "ppt/slideMasters/slideMaster2.xml",
+      "theme": "ppt/theme/theme2.xml"
+    },
+    "counts": {"wps_top_level": 60, "wps_recursive": 62, "ooxml_recursive": 62, "cxnSp": 20, "both_bound_cxnSp": 13, "one_bound_cxnSp": 2, "unbound_cxnSp": 5},
+    "stage_shapes": [
+      {"id": "168", "prstGeom": "homePlate", "text": "1.数据资产目录设计准备", "wps_AutoShapeType": 51},
+      {"id": "169", "prstGeom": "chevron", "text": "2.L1~L2数据分组设计", "wps_AutoShapeType": 52},
+      {"id": "170", "prstGeom": "chevron", "text": "3.L3业务对象设计", "wps_AutoShapeType": 52},
+      {"id": "171", "prstGeom": "chevron", "text": "4.L4逻辑实体及L5属性设计", "wps_AutoShapeType": 52}
+    ],
+    "color_roles": {
+      "stage_main_fill": {"source": "srgbClr", "value": "00B050", "status": "explicit"},
+      "stage_line": {"source": "schemeClr", "value": "bg1", "clrMap_target": "lt1", "theme2_root_rgb": "FFFFFF", "width_emu": 12700, "width_pt": 1},
+      "stage_shadow": {
+        "source": "schemeClr",
+        "value": "accent2",
+        "theme2_root_rgb": "00B900",
+        "transforms_in_order": [{"tag": "lumMod", "val": "75000"}, {"tag": "alpha", "val": "19000"}],
+        "alpha_opacity_fraction": 0.19,
+        "transparency_fraction": 0.81,
+        "blur_emu": 63500,
+        "blur_pt": 5,
+        "sx": 101000,
+        "sy": 101000,
+        "algn": "ctr",
+        "rotWithShape": "0",
+        "simplified_rgb_candidate": "008B00",
+        "candidate_limit": "HLS简化候选，非最终屏幕RGB；不得把透明81%写成不透明81%"
+      },
+      "stage_3d_extrusion_color": {"source": "srgbClr", "value": "ED7D31", "transforms_in_order": [{"tag": "lumMod", "val": "20000"}, {"tag": "lumOff", "val": "80000"}]},
+      "stage_3d_contour_color": {"source": "srgbClr", "value": "ED7D31", "transforms_in_order": [{"tag": "lumMod", "val": "40000"}, {"tag": "lumOff", "val": "60000"}]},
+      "guard": "ED7D31是三维颜色定义，不是主填充；theme2的accent2不是默认Office橙色。不同色职责不可混统计。"
+    },
+    "three_d": {
+      "scene3d_camera": {"prst": "orthographicFront"},
+      "scene3d_lightRig": {"rig": "threePt", "dir": "t"},
+      "sp3d_explicit_attributes": {},
+      "sp3d_explicit_children": ["extrusionClr", "contourClr"],
+      "extrusionH_explicit": "unknown：未显式设置",
+      "contourW_explicit": "unknown：未显式设置",
+      "wps_native_crosscheck": {"Visible": -1, "Depth": 0, "ContourWidth": 0, "BevelTopType": 1, "PresetCamera": 19, "PresetMaterial": 8, "PresetLighting": 13},
+      "conclusion": "有scene3d/sp3d与ThreeD.Visible不等于有非零挤出/斜面；当前原生Depth=0，效果原因应分离阴影、描边、三维做验证"
+    },
+    "explicit_shadow_scope": {
+      "ids_with_nonempty_explicit_effectLst": ["167", "168", "169", "170", "171"],
+      "guard": "未检出显式效果不等于最终渲染一定无继承效果；XML节点数、含属性对象数、原生有效效果数、可见效果不得换算"
+    },
+    "theme_chain_failure_counterexample": {
+      "structural_risk": "仅查layout→theme、默认使用theme1或默认Office主题，会漏master2→theme2及clrMap，可能把绿色accent2误解为橙色",
+      "source_fidelity_test_reported_by_team_lead": {
+        "provenance": "主线程本轮WPS实验报告；本OOXML子任务不重复调用COM，像素数据并非本子任务独立计算",
+        "failed_copy_method": "InsertFromFile将p12导入空白PPT",
+        "reported_result": "深绿节点变橙、浅绿变蓝、母版丢失，整页13.50%像素变化",
+        "accepted_baseline_method": "原件字节复制后由WPS删除非12页，FirstSlideNumber=12",
+        "reported_baseline": "1920x1080基线逐像素相同，原稿未变"
+      },
+      "regression_guards": [
+        "从presentation关系取页次而不是猜slideN",
+        "精确保留slide→layout→master→theme链和clrMap/override",
+        "页抽取/复制后先验证基线再做消融，不将变色的导入页当原稿",
+        "分离fill、line、shadow、3D颜色与透明度职责",
+        "保存真实prstGeom与本机枚举原值，51/52不得误命名为弯上/弯下箭头"
+      ]
+    }
+  },
+  "schema_index": {
+    "slide_order": "data.slides按presentation.xml的sldIdLst与rels实际顺序",
+    "shape_records": "data.slides[page-1].shapes[]",
+    "shape_identity": ["id", "name", "tag", "group_path", "xml_path"],
+    "shape_structure": ["xfrm", "geometry", "paragraphs", "bodyPr", "lstStyle", "style_refs", "paint_effects", "colors", "connector", "table", "references", "placeholder_candidates", "raw_xml"],
+    "masters_layouts_themes": "data.masters/data.layouts/data.themes",
+    "chart_relationships": "data.related_xml_parts",
+    "binary_identity": "data.assets[].sha256；未导出图片/媒体二进制副本",
+    "title_policy": "ooxml_summary的title_candidates按顶部位置、显式字号、title占位符排序，仅候选；extracted_title保留旧首段回退依据，非唯一语义标题"
+  },
+  "limitations": [
+    "只读三份指定原件，未调用WPS/COM，WPS证据来自主线程已有JSON",
+    "完整OOXML保存显式定义与候选，未执行完整placeholder、字体、段落、主题style或表格条件样式的级联合并",
+    "effective_fill/effective_font保持unknown；继承候选不得表述为最终渲染结果",
+    "颜色保存源与全部XML变换顺序；仅简化计算srgb/scheme及sysClr.lastClr缓存和lumMod/lumOff/tint/shade/alpha，其他变换或来源保持unknown",
+    "lum使用HLS简化，未执行渲染引擎色彩管理；不能把截图RGB当填充RGB",
+    "组变换保留EMU及仿射矩阵，只计算2D矩形包围框；不覆盖3D透视、复杂路径可见边界或文字字形边界",
+    "chart raw XML及themeOverride关系已保留，未展开图表最终样式",
+    "theme_xml_parts包含包内theme/override等XML文件，不等于实际活动母版数",
+    "asset_records是已记录资源数，不等于独立图片使用次数；重复引用可共享同一sha256",
+    "raw_xml是lxml语义序列化，不是原始字节级副本；源文件hash用于证明原件未变",
+    "结构自检只证明所列字段与源结构一致，不证明完全覆盖、业务语义正确或审美合格"
+  ]
+}

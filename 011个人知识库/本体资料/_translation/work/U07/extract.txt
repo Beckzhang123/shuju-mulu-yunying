@@ -1,0 +1,314 @@
+
+===== [原文第 1 页] =====
+
+Linking Lexicons and Ontologies: Mapping WordNet to
+the Suggested Upper Merged Ontology
+Ian Niles and Adam Pease (presenter)
+Teknowledge
+1800 Embarcadero Rd
+Palo Alto CA 94303
+650 424 0500
+650 493 2645
+[iniles | apease]@teknowledge.com
+Abstract
+Abstract: Ontologies are becoming extremely useful
+1. SUMO
+tools for sophisticated software engineering.
+Designing applications, databases, and knowledge
+The SUMO (Suggested Upper Merged Ontology) is
+bases with reference to a common ontology can mean
+an ontology that was created at Teknowledge
+shorter development cycles, easier and faster
+Corporation with extensive input from the SUO
+integration with other software and content, and a
+more scalable product. mailing list, and it has been proposed as a starter
+Although ontologies are a very promising solution to document for the IEEE-sanctioned SUO Working
+some of the most pressing problems that confront Group [1]. The SUMO was created by merging
+software engineering, they also raise some issues and publicly available ontological content into a single,
+difficulties of their own. Consider, for example, the comprehensive, and cohesive structure [2,3]. As of
+questions below: February 2003, the ontology contains 1000 terms and
+• How can a formal ontology be used effectively
+4000 assertions. The ontology can be browsed online
+by those who lack extensive training in logic
+(http://ontology.teknowledge.com), and source files
+and mathematics?
+• How can an ontology be used automatically by for all of the versions of the ontology can be freely
+applications (e.g. Information Retrieval and downloaded (http://ontology.teknowledge.com/cgi-
+Natural Language Processing applications) bin/cvsweb.cgi/SUO/).
+that process free text?
+• How can we know when an ontology is
+complete? 2. WordNet
+In this paper we will begin by describing the upper-
+level ontology SUMO (Suggested Upper Merged WordNet [4,5,6] is an extremely large and freely
+Ontology), which has been proposed as the initial available online database. The database is divided by
+version of an eventual Standard Upper Ontology part of speech into nouns, verbs, adjectives, and
+(SUO). We will then describe the popular, free, and adverbs. The nouns are organized as a hierarchy of
+structured WordNet lexical database. After this nodes, where each node is a word meaning or, as it is
+preliminary discussion, we will describe the
+termed in WordNet, a synset. A synset is simply a set
+methodology that we are using to align WordNet with
+of English words that express the same meaning in at
+the SUMO. We close this paper by discussing how
+least one context. For example, {accession, addition}
+this alignment of WordNet with SUMO will provide
+answers to the questions posed above. is a synset which expresses the meaning of adding to
+something. In version 1.6 of WordNet, there are 66,
+keywords: natural language, ontology 054 noun synsets, 17,944 adjective synsets, 3,604
+adverb synsets, and 12,156 verb synsets
+As an example of a record in the WordNet
+database, consider the following.
+
+===== [原文第 2 页] =====
+
+00008864 03 n 03 plant 0 flora 0 plant_life 0 027
+00047131 04 n 02 accession 0 addition 0 001 @ @ . . . | a living organism lacking the power of
+09536731 n 0000 | something added to what you locomotion &%Plant=
+have already; "the librarian shelved the new
+accessions"; "he was a new addition to the staff" The ‘&%’ prefix indicates that the term is taken from
+the SUMO ontology, and the ‘=’ suffix indicates that
+The first part of the record states that the number the mapping relation is synonymy.
+00047131 is the unique identifier of the noun synset Let us now consider a case where a WordNet
+{accession, addition}. The part of the record synset is mapped to a SUMO concept which is
+between the “@” symbol and the “|” symbol indicates broader in meaning than the synset. Consider, for
+that this synset is directly subsumed by the synset example, the following entry in the WordNet noun
+whose identifier is 09536731. This latter synset file.
+corresponds to the meaning of acquisition. The final
+element of the example record above (the text after 04719796 09 n 01 Christian_Science 0 001 @
+the “|” symbol) consists of a gloss of the synset and 04718274 n 0000 | religious system based on
+some usage examples. teachings of Mary Baker Eddy emphasizing
+spiritual healing
+WordNet is of interest not only because it is a vast
+repository of lexical data, but also because it is so
+As one might expect, there is no term in the SUMO
+widely used. It has been leveraged for automated
+that is equivalent in meaning to ‘Christian_Science’.
+sense-disambiguation, term expansion in IR systems,
+However, the ontology does contain the more general
+and the construction of structured representations of
+concept of ‘Religious Organization’. Accordingly,
+document content. In fact, WordNet is so popular
+we add the annotation ‘&%ReligiousOrganization+’
+that it is almost considered a de facto standard in the
+to the end of the WordNet entry for
+NLP community. The many uses to which WordNet
+‘Christian_Science’. Note that the suffix ‘+’
+has been put are described in a recent book
+indicates that the concept is a hypernym of the
+(Fellbaum, 1998).
+associated synset.
+WordNet is continually updated, and several
+The final sort of mapping relation used in this
+versions of the database are currently used in
+project is instantiation. This relation indicates that
+Information Retrieval and Natural Language
+the thing denoted by the WordNet synset is a member
+Processing applications. The latest version at this
+of the class denoted by the SUMO concept.
+writing is 1.7. However, we decided to use version
+Consider, for example, the following entry in the
+1.6 of WordNet for the mapping project described in
+WordNet noun database.
+this paper, because when the project began version
+1.7 has not yet been ported to Windows. This should
+00034393 04 n 02 Underground_Railroad 0
+not pose any compatibility problems, because a
+Underground_Railway 0 001 @ 00032687 n 0000 |
+mapping from the synsets of WordNet 1.6 to the abolitionists secret aid to escaping slaves; pre-
+synsets of WordNet 1.7 is due to be released. Civil War in US
+In this case, the most closely related SUMO concept
+3. Mapping Methodology is ‘Organization’. However, this relationship is not
+one of equivalence in meaning, nor one of
+The first problem decision we had to make in the subsumption of meaning. The Underground Railway
+mapping project was to settle on the relations to be is a particular organization. We indicate this fact by
+used to map WordNet synsets to SUMO concepts. adding the annotation “&%Organization@” to the
+There are three possible relations of interest: end of the entry for ‘Underground_Railway’.
+synonymy, hypernymy, and instantiation. The WordNet database augmented with SUMO
+Some examples should make clear these three mappings can be exploited in a variety of ways. For
+relations and their use in mapping SUMO concepts to example, an application that already uses WordNet
+WordNet synsets. Consider the following entry in can be reconfigured to take advantage of the new
+the WordNet noun database. SUMO mappings field. If, for some reason, one does
+not want to make use of all of the augmented files, it
+00008864 03 n 03 plant 0 flora 0 plant_life 0 027 will be a simple matter to write a script that extracts
+@ . . . | a living organism lacking the power of
+the synset/SUMO concept associations from the
+locomotion
+augmented file and writes them to a new, dedicated
+Since this synset is synonymous with the SUMO file. Finally, if one wants to make use of the
+concept of ‘Plant’, the WordNet entry is augmented mappings within a knowledge-based system, it is a
+as follows: simple matter to write a script that uses the mappings
+to populate a knowledge base with reverse pointers to
+
+===== [原文第 3 页] =====
+
+WordNet. In the SUMO, these reverse pointers quantitative aspect of “Time”. Accordingly, we
+would be formulas of the following forms: augmented the synset entry above with the annotation
+“&%LengthMeasure”.
+(subsumingExternalConcept <SUMO concept> <WordNet Another interesting mapping case concerns
+synset ID> WordNet1.6) WordNet synsets that have an irreducible subjective
+component. Consider, for example, the following
+(synonymousExternalConcept <SUMO concept>
+synsets:
+<WordNet synset ID> WordNet1.6)
+(instance <WordNet synset ID> <SUMO concept>) 00082055 04 n 01 best 0 002 @ 00503611 n 0000 !
+00082178 n 0101 | the supreme effort one can
+make: "they did their best"
+4. Mapping Examples
+00125560 04 n 01 stunt 0 002 @ 00021392 n 0000 ~
+In many cases, the mappings from WordNet to the 00277241 n 0000 | a difficult or unusual feat;
+usually done to gain attention
+SUMO posed no practical or theoretical problems. In
+fact, most of the high-level notions in the WordNet
+00025630 04 n 02 going 0 sledding 1 001 @
+database found a ready equivalent in the SUMO. 00020977 n 0000 | advancing toward a goal;
+Consider, for example, the following augmented "persuading him was easy going" or "the proposal
+noun entries: faces tough sledding"
+The attribution of these terms involves a criterion
+00008019 03 n 06 animal 0 animate_being 0 beast 0
+brute 0 creature 0 fauna 0 . . . | a living which varies from subject to subject and even with
+organism characterized by voluntary movement respect to the same subject over time, for all of us
+&%Animal= have different ideas at different times about what is
+“best”, “difficult”, etc. Since the SUMO is supposed
+00008864 03 n 03 plant 0 flora 0 plant_life 0 . .
+to to be a repository of precisely defined concepts,
+. | a living organism lacking the power of
+locomotion &%Plant= these concepts have to be objective ones.
+Nevertheless, we decided that it might be useful to
+00009457 03 n 02 object 0 physical_object 0 . . . have a general SUMO concept for the many WordNet
+| a physical (tangible and visible) entity; "it
+synsets like the ones above. Accordingly, we defined
+was full of rackets, balls and other objects"
+the concept of ‘SubjectiveAssessmentAttribute’ and
+&%Object=
+made it an immediate subclass of
+All of these cases are unproblematic, and the many ‘NormativeAttribute’ in the SUMO.
+others like them gave us much encouragement during Another interesting sort of case arises when a
+early stages of the mapping project. single concept from the SUMO maps to more than
+Nevertheless there were some challenging cases one synset in WordNet, or vice versa. In some cases,
+that are worth examining closely. Consider, for WordNet posits a linguistic distinction which does
+example, one of the WordNet synsets for ‘Space’. not correspond to a logical difference. Consider, for
+example, the two following synsets:
+00015975 03 n 01 space 0 003 @ 00013018 n 0000 %p
+00014887 n 0000 %p 06271859 n 0000 | the 00002086 03 n 04 life_form 0 organism 0 being 0
+unlimited 3-dimensional expanse in which living_thing . . . | any living entity
+everything is located; "they tested his ability
+to locate objects in space" 00002880 03 n 01 life 0 002 @ 00002086 n 0000 ~
+05988126 n 0000 | living things collectively;
+It was problematic to relate this notion to the SUMO, "the oceans are teeming with life"
+because the SUMO does not have a concept of
+These two synsets mean essentially the same thing,
+“Space” and it is not immediately apparent whether
+but the first emphasizes being an instance of the
+and how such a concept would be useful for
+general class of living things while the second
+knowledge engineering and data modeling tasks.
+denotes this class directly. Although this distinction
+This problem became much more tractable when we
+may have linguistic importance, it does not have any
+considered the parallel notion of “Time”, which is
+bearing on knowledge engineering needs. For this
+represented with the concept of ‘TimeMeasure’ (and
+reason, both synsets have been assigned the
+its subsumed classes) in the SUMO. This fact led us
+annotation “&%Organism=”. For an example of one
+to wonder if perhaps there was some concept of
+synset mapping to more than one SUMO concept,
+measure that could be similarly used to represent
+consider the following entry in WordNet:
+“Space”. Finally, we decided that the SUMO concept
+of ‘LengthMeasure’ captures the quantitative aspect
+of the common sense notion of “Space” in much the
+same way that ‘TimeMeasure’ embodies the
+
+===== [原文第 4 页] =====
+
+00128951 04 n 02 substitution 0 exchange 1 004 @ assign the structured meanings of the SUMO to free
+00125689 n 0000 ~ 00129213 n 0000 ~ 00129804 n text. The simplest way of doing this would be simply
+0000 ~ 00129915 n 0000 | the act of putting one
+to assign every SUMO concept to every word which
+one thing or person in the place of another: "he
+is related to it via a WordNet synset. More
+sent Smith in for Jones but the substitution came
+too late to help sophisticated approaches could use some sort of
+sense-disambiguation algorithm to pinpoint the
+It’s clear that this notion of substitution involves precise SUMO concept which is intended in a given
+removing something from a particular place and then context. In either case, the document representations
+putting something else into that same place. consisting of SUMO concepts could then be used to
+However, it is very difficult to formulate precise create automatically generated summaries or they
+temporal and spatial constraints for this substitution. could be used to facilitate semantic searching.
+For this reason, we simply augmented the entry above Aside from resulting in a knowledge source that
+with the annotation “&%Removing+ &%Putting+”. should prove very useful to Natural Language
+Processing applications and human users of the
+ontology, the mapping process has functioned as a
+5. Motivation for the Mapping
+completeness check on the SUMO. As we assigned
+SUMO concepts to WordNet synsets, we came across
+In the introduction to this paper, it was noted that
+some cases where the most specific subsumer in the
+there are three important issues that arise in
+SUMO for a given synset was too broad in meaning.
+connection with ontologies.
+In other words, from time to time we found content in
+WordNet that was not part of the SUMO but that
+· How can a formal ontology be used effectively by
+should be, we judged, part of an upper-level
+those who lack extensive training in logic and
+ontology. Consider, for example, the following
+mathematics?
+entry in the WordNet database.
+· How can an ontology be used automatically by
+00038917 04 n 01 failing 0 002 @ 00038702 n 0000
+applications (e.g. Information Retrieval and Natural
+! 00037826 n 0101 | failure to reach a minimum
+Language Processing applications) that process free required performance; "his failing the course led
+text? to his disqualification"
+· How can we know when an ontology is complete? This entry and the many others in WordNet relating
+to the level of performance in a competitive situation
+The WordNet/SUMO mappings will help resolve convinced us that we needed a subclass of 'Attributes'
+each of these issues. In particular, these mappings for qualities related to competition, e.g. passing,
+can function as a natural language index to the failing, winning, losing, etc. Note that this class is
+concepts in the ontology, as a bridge between these not a subclass of the concept
+structured concepts and the free text that is processed 'SubjectiveAssessmentAttribute' discussed in the
+by an ever increasing number of applications, and as previous section, because in some cases there is an
+a “completeness check” on the content of the objective fact of the matter about a participant’s
+ontology. standing in a particular competition, e.g. when one
+Let us discuss each of the three issues in turn. First player checks another in chess. Other additions to
+of all, the mappings between WordNet and the the SUMO that have been motivated by WordNet
+SUMO can be regarded as a natural language index to include the concept ‘EmotionalState’, many concepts
+the SUMO. Thus, we have developed a tool which in the ‘Process’ branch of the SUMO, and
+permits the user to enter English terms and which ‘SoundAttribute’ (a subclass of ‘Attribute’). To the
+returns SUMO concepts that are associated with the extent that WordNet synsets have suggested concepts
+input terms via WordNet synsets. By interacting with that are appropriate for an upper-level ontology,
+this tool, the user is able to see all SUMO concepts definitions and axioms corresponding to these synsets
+that are related to natural language terms of interest, have been crafted and added to the SUMO. In this
+and this makes it much easier for him/her to do way, we believe that we have refined the SUMO into
+knowledge engineering and data modeling tasks with an ontology that can be used to express anything that
+the ontology. This tool has been integrated with the anyone would every want to say in a formal context.
+SUMO browser, which is available online at: The SUMO/WordNet mapping project was
+http://ontology.teknowledge.com/. completed in December 2002. All of the synsets in
+Aside from facilitating the creation of SUMO- WordNet 1.6 have been mapped to at least one
+compliant knowledge and data elements, the SUMO concept. The files containing all of the
+mappings may also be an important knowledge SUMO/WordNet mappings can be freely downloaded
+source for Natural Language Processing applications. from the SUMO ontology web page:
+The mappings can be used by these applications to http://ontology.teknowledge.com/.
+
+===== [原文第 5 页] =====
+
+6. References
+[1] SUO, (2003), The IEEE Standard Upper
+Ontology web site, http://suo.ieee.org
+[2] Niles, I & Pease A. (2001) “Towards A Standard
+Upper Ontology.” In Proceedings of FOIS
+2001, October 17-19, Ogunquit, Maine, USA.
+[3] Niles, I & Pease A. (2001) “Origins of the IEEE
+Standard Upper Ontology.” In Working Notes
+of the IJCAI-2001 Workshop on the IEEE
+Standard Upper Ontology, August 4-10, Seattle,
+Washington, USA.
+[4] Fellbaum, Christiane. (1998) “WordNet: An
+Electronic Lexical Database.” MIT Press.
+[5] Miller, G. A. (1993) “Nouns in WordNet: A
+Lexical Inheritance System.”
+[6] Miller, G. A., Beckwith, R., Fellbaum,
+Christiane, Gross, Derek, and Miller, K. (1993)
+“Introduction to WordNet: An On-line Lexical
+Database.”

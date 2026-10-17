@@ -1,0 +1,2027 @@
+
+===== [原文第 1 页] =====
+
+General Formal Ontology (GFO)
+A Foundational Ontology Integrating
+Objects and Processes
+Heinrich Herre, Barbara Heller†, Patryk Burek,
+Robert Hoehndorf, Frank Loebe, Hannes Michalek
+Part I: Basic Principles
+Version 1.0.1
+Abstract This report is a living document of the Research Group On-
+tologies in Medicine (Onto-Med) which represents work in progress to-
+wards a proposal for an integrated system of foundational ontologies. It
+will be applied to several fields of medicine, biomedicine, and biology,
+and a number of applications are carried out in collaboration with the
+Center for Clinical Trials at the University of Leipzig, with the Max-
+Planck-InstituteforEvolutionaryAnthropology,andwiththeICCASat
+the University of Leipzig.
+The General Formal Ontology (GFO) is a component of the Integrated
+System of Foundational Ontologies (ISFO), and ISFO is a part of the
+Integrated Framework for the Development and Application of Ontolo-
+gies (IFDAO). The predecessor of IFDAO was the GOL project which
+was launched in 1999 as a collaborative research effort of the Institute
+of Medical Informatics, Statistics and Epidemiology (IMISE) and the
+Institute of Informatics (IfI) at the University of Leipzig.
+
+===== [原文第 2 页] =====
+
+Contents
+1 Introduction................................................... 1
+1.1 Formal Ontology and Information Systems ................... 2
+1.2 General Organization of ISFO............................... 3
+1.3 Applications .............................................. 3
+1.4 Related Work............................................. 4
+2 Basic Assumptions and Logical Methods .......................... 5
+2.1 Philosophical Assumptions ................................. 5
+2.1.1 Categories .......................................... 5
+2.1.2 Existence and Modes of Being ......................... 7
+2.1.3 Epistemology and Ontology ........................... 7
+2.2 The Axiomatic Method .................................... 7
+2.3 Theory of Concepts........................................ 8
+2.4 Representation of Ontologies................................ 9
+2.4.1 Model-theoretical Languages .......................... 10
+2.4.2 Graph-Based Systems ................................ 10
+2.4.3 Frame-Based Systems ................................ 10
+2.4.4 Hybrid Systems...................................... 10
+2.5 Semantic Translations...................................... 10
+2.6 Ontological Mappings and Reductions........................ 11
+3 Meta-Ontological Architecture and Basic Principles of GFO ......... 12
+3.1 Meta-Languages and Meta-Categories........................ 12
+3.1.1 Meta-Languages ..................................... 12
+3.1.2 Categorial Abstraction................................ 13
+3.2 Abstract Top Ontology..................................... 13
+3.3 Abstract Core Ontology.................................... 14
+3.4 Basic Ontology............................................ 15
+3.5 Numbers ................................................. 16
+3.6 Measurement ............................................. 16
+4 Ontological Levels.............................................. 17
+4.1 Material Stratum.......................................... 17
+4.2 Psychological Stratum ..................................... 17
+4.3 Social Stratum............................................ 18
+5 Space and Time ............................................... 18
+5.1 Time .................................................... 18
+5.2 Representation of Temporal concepts ........................ 20
+5.3 Space .................................................... 20
+
+===== [原文第 3 页] =====
+
+ii
+5.4 Representation of Spatial Concepts .......................... 20
+6 Basic Categories of Individuals .................................. 20
+6.1 Endurants and Perdurants.................................. 21
+6.2 Presentials, Perpetuants, Persistants, and Processes............ 21
+6.3 Space-Time Templates of Individuals ........................ 22
+7 Material Structures ............................................ 23
+7.1 Material Structures, Space, and Time ........................ 23
+7.2 Material Structures and Substrates .......................... 24
+7.3 Boundaries of Material Structures ........................... 24
+7.4 Universals of Material Structures ............................ 26
+8 Temporal Complexes, Processes, and Occurrents ................... 26
+8.1 Temporal Complexes ...................................... 26
+8.2 Processes................................................. 27
+8.2.1 Processual Parts and Extensions of Processes............ 27
+8.2.2 Processual Boundaries................................ 27
+8.2.3 Coherence .......................................... 28
+8.2.4 Layers of Processes................................... 29
+8.2.5 Mereological Structure of Processes .................... 29
+8.3 Occurrents ............................................... 30
+8.3.1 Changes ............................................ 30
+8.3.2 Events and Coinciding Boundaries ..................... 31
+8.3.3 Universals Determining Changes and Events............. 32
+8.3.4 Histories............................................ 33
+8.4 Immanent Structure of Processes ............................ 33
+8.4.1 States .............................................. 34
+8.4.2 Continuous Processes................................. 34
+8.4.3 Discrete and Discrete-Continuous Processes ............. 34
+8.4.4 Discreteless and General Processes ..................... 34
+8.5 Simple and Complex Processes.............................. 35
+8.6 Processes and Space-Time-Regions .......................... 35
+8.7 Artefactual Processes ...................................... 35
+8.8 Categories and Patterns of Processes......................... 36
+9 Properties..................................................... 37
+9.1 Property Universals and Their Values........................ 37
+9.2 Property Individuals and Their Values ....................... 38
+9.3 Classification of Property Universals ......................... 39
+9.4 Properties of Processes..................................... 39
+10 Object-Process Integration ...................................... 39
+10.1 Processes and Presentials................................... 39
+10.2 Processes, Persistants, and Perpetuants ...................... 40
+10.3 Integrated Individuals...................................... 40
+
+===== [原文第 4 页] =====
+
+iii
+10.4 Integrated Information Schemata............................ 41
+11 Relations, Facts, and Propositions................................ 42
+11.1 Relations, Relators and Relational Roles ..................... 42
+11.2 Facts and Propositions..................................... 43
+11.3 Propositions .............................................. 44
+12 Situoids, Situations, and Configurations........................... 44
+12.1 Situations and Configurations............................... 44
+12.2 Situoids and Configuroids .................................. 45
+12.3 Situoids and Tuthmakers ................................... 46
+12.4 Ontology of Contexts ...................................... 46
+13 Roles......................................................... 46
+13.1 General Approach ......................................... 46
+13.2 Classification of Roles...................................... 47
+13.2.1Relational Roles ..................................... 47
+13.2.2Processual Roles ..................................... 48
+13.2.3Social Roles ......................................... 48
+13.3 Meta-level Status of Roles .................................. 49
+14 Functions ..................................................... 49
+14.1 Structure of Functions ..................................... 49
+14.2 Realization of Functions.................................... 50
+14.3 Ascription of Functions .................................... 51
+14.4 Ontological Status of Functions ............................. 52
+15 Social Ontology................................................ 52
+16 Ontology of the Psychological Stratum............................ 52
+17 Ontologically Basic Relations and Basic Categories................. 52
+17.1 Entity and Existential Dependency .......................... 52
+17.2 Set and Set-theoretical Relations ............................ 53
+17.3 Instantiation and Categories ................................ 53
+17.4 Property Relations ........................................ 54
+17.5 Parthood Relation......................................... 54
+17.5.1Abstract and Domain-specific Part-of Relations.......... 54
+17.5.2Part-of Relation for Sets .............................. 55
+17.5.3Part-of-Relations for Time and Space................... 55
+17.5.4Part-of Relation for Material Structures................. 55
+17.5.5Part-of-Relation for Processes ......................... 55
+17.5.6Role-of ............................................. 56
+17.6 Boundaries, Coincidence, and Adjacence ..................... 56
+17.7 Relation of Concrete Individuals to Space and Time ........... 56
+17.7.1Material Structures .................................. 56
+17.7.2Processes ........................................... 57
+
+===== [原文第 5 页] =====
+
+iv
+17.7.3Framing ............................................ 57
+17.8 Participation ............................................. 57
+17.9 Association............................................... 57
+17.10Ontical Connectedness ..................................... 58
+17.11Causality................................................. 58
+18 Applications of GFO ........................................... 58
+18.1 Examples ................................................ 58
+18.1.1Example for Comparison: The Statue................... 58
+18.1.2Race Example ....................................... 61
+18.1.3Staging Example..................................... 63
+18.2 Application of GFO to Biomedical Ontologies................. 65
+18.3 Applications of GFO to Medical Terminologies ................ 66
+19 Comparisons With Other Foundational Ontologies ................. 66
+19.1 Comparison to DOLCE .................................... 67
+19.1.1Ontological Levels.................................... 68
+19.1.2Classes, Universals, and Individuals .................... 68
+19.1.3Time and Space ..................................... 68
+19.1.4Presentials, Persistants, and Endurants ................. 69
+19.1.5Properties, Property Values, Qualities, and Qualia ....... 69
+19.1.6Processes and Perdurants ............................. 70
+19.1.7Further Issues ....................................... 70
+19.2 Comparison to Sowa’s Ontology............................. 73
+19.2.1Introduction: Construction Method..................... 73
+19.2.2Physical and Abstract Categories ...................... 74
+19.2.3Firstness, Secondness and Thirdness.................... 74
+19.2.4Continuants and Occurrents........................... 75
+19.2.5Combination of the Distinctions ....................... 76
+19.2.6Conclusion .......................................... 76
+19.3 Comparison to SUMO ..................................... 76
+19.4 Comparison to BWW-Ontology ............................. 76
+20 Appendices ................................................... 80
+20.1 Principles of Ontology Building ............................. 80
+20.2 GFO Hierarchy........................................... 80
+Bibliography ..................................................... 81
+
+===== [原文第 6 页] =====
+
+1
+1 Introduction
+Research in ontology has in recent years become increasingly widespread in the
+fieldofinformationsystemsscience.Ontologiesprovideformalspecificationsand
+computationally tractable standardized definitions of terms used to represent
+knowledge of specific domains in ways designed to maximize intercommunica-
+bility with other domains. The importance of ontologies has been recognized
+in fields as diverse as e-commerce, enterprise and information integration, qual-
+itative modeling of physical systems, natural language processing, knowledge
+engineering, database design, medical information science, geographic informa-
+tionscience,andintelligentinformationaccess.Ineachofthesefieldsacommon
+ontology is needed in order to provide a unifying framework for communication.
+GFO(GeneralFormalOntology)isacomponentofISFO(IntegratedSystem
+ofFoundationalOntologies),andISFOisapartofanIntegratedFrameworkfor
+theDevelopmentandApplicationofOntologies(IFDAO)whosepredecessorwas
+the GOL-project that was launched in 1999 as a collaborative research effort of
+the Institute of Medical Informatics, Statistics and Epidemiology (IMISE) and
+the Institute of Informatics (IfI) at the University of Leipzig. Besides ISFO
+the system IFDAO includes the subsequently developed modules: a Library of
+Ontology Languages, and a System of Development Tools. This system of tools
+supports the development of domain oriented and generic ontologies.
+GFO exhibits a three-layered meta-ontological architecture consisting of an
+abstract top level, an abstract core level, and a basic level. Primarily, the foun-
+dational ontology GFO:
+– includesobjects(3Dentities)aswellasprocesses(4Dentities)andbothare
+integrated into one coherent framework,
+– presents a multi-categorial approach by admitting universals, concepts, and
+symbol structures and their interrelations,
+– includes levels of reality,
+– is designed to support interoperability by principles of ontological mapping
+and reduction,
+– ispresentedbyasetofformalaxiomswhichmightbeaddedbymeta-logical
+links to domain specific ontologies,
+– is intended to be the basis for a novel theory of ontological modelling which
+combines declarative specifications (theories) with algorithmic procedures,
+– contains several novel ontological modules, in particular, a module for func-
+tions and a module for roles,
+– is designed for applications, firstly in medical, biological, and biomedical
+areas, but also in the fields of economics and sociology.
+We envision GFO to be a foundational ontology which is expressive enough to
+contain several other foundational ontologies as special cases. But, GFO is not
+intended to be the ultimate result of a foundational ontology; one may doubt
+whetherafinalanduniquelydeterminedtoplevelontologycaneverbeachieved.
+For this reason, GFO is merely a component of the evolutionary system ISFO,
+which leaves room for modifications, revisions, and adaptions that are triggered
+
+===== [原文第 7 页] =====
+
+2
+by the historical state of our knowledge, and the applications in nature and
+society.
+ThepresentreportisthefirstoneofaseriesofGFO-reportsthatareplanned
+to cover all relevant topics related to GFO, from basic research to the applica-
+tions in several areas. Part I (Basic Principles) sets forth the logical and philo-
+sophical basic assumptions and methods, and presents a conceptual account of
+the General Formal Ontology (GFO) in some detail. The forthcoming Part II
+(AxiomaticsandOntologyLanguages)presentsafullaxiomatizationofGFO,as
+well as a library of ontology languages, and several tools for meta-logical analy-
+ses of formal axioms. In Part III (Applications) several applications of GFO are
+collectedandpresented.Theseincludeontologicallyfoundedsemanticwikisand
+tools for ontology development as well as applications in several domains as in
+biology,medicine,biomedicine,andeconomy.Finally,inPartIV(GFOProblem
+Book) a number of open problems is collected, and several topics for further
+research are presented and discussed.
+1.1 Formal Ontology and Information Systems
+Formal Ontology is the science that is concerned with the systematic devel-
+opment of axiomatic theories describing forms, modes, and views of being at
+different levels of abstraction and granularity. Formal ontology combines the
+methods of mathematical logic with the analyses and principles of philosophy,
+but also with the methods and principles of other sciences, in particular artifi-
+cial intelligence, cognitive psychology, and linguistics. Hence, the term Formal
+Ontology is used here in a sense different from that in philosophy; it is intended
+to be a research area in computer science, artificial intelligence, and conceptual
+modelling that is aimed at the development of axiomatically founded theories
+that are represented by means of a formal language and describe parts of the
+world.1
+At the most general level of abstraction, formal ontology is concerned with
+those categories that apply to every area of the world. We call this level of
+descriptionGeneral Ontology, Top Level Ontology, or Foundational Ontology,in
+contrast to the various Generic, Domain Core or Domain Ontologies, which are
+applicable to more restricted fields of interest. In the following, we adopt the
+term foundational ontology and assume that every domain-specific or generic
+ontology must use such an ontology as a framework and reference system.
+Recently,formalontologyhasbeenappliedinvariousareaswherethenotion
+of an ontology is used in a very broad sense. A particular ontology is generally
+understoodtobeadescriptionofagivendomainthatcanbeacceptedandreused
+inallinformationsystemsreferringtothisdomain.Sometimeseventerminologies
+are considered as ontologies, but we take a more narrow position. Usually, the
+backbone of an application ontology is a taxonomy of concepts that is based on
+the subsumption link.
+1 Philosophyisasourceforinspiration,butitscontributiontothesolutionofconcep-
+tual modelling problems seems to be limited.
+
+===== [原文第 8 页] =====
+
+3
+1.2 General Organization of ISFO
+There is currently a debate regarding the organization of a foundational on-
+tology. Some argue that it should be a single, consistent structure, while others
+arguethatafoundationalontologyshouldbeapartialorderingoftheories,some
+of which may be insconsistent with theories not situated on the same partial or-
+dering path [42].
+Foundational ontologies may differ with respect to their basic categories and
+relations (i.e., their vocabulary), with respect to the set of axioms formulated
+about their vocabulary or with respect to both the basic vocabulary and the
+axioms. If two ontologies have the same basic categories and relations, then the
+question arises which axioms should be included in the axiomatization.
+We adopt a restricted version of the partial ordering approach. We want to
+use only few categorial systems (vocabularies), but we allow for a multitude of
+different axiomatizations. The investigation of a system of axioms with respect
+to its possible consistent extensions and of other meta-logical properties is an
+interesting research topic of its own. It is our opinion that different views of the
+world can be sustained, though over time we expect that the number will be
+reduced to a few such views, mainly based on utility.
+According to our pluralistic approach ISFO exhibits an integrated and evo-
+lutionary system of foundational ontologies. These ontologies are compared and
+interrelatedusingmethodsoftranslationandinterpretation.Furthermore,there
+shouldbesufficientflexibilitytoallowenoughroomformodificationsandchanges,
+byincludingnewontologies,andcancellingold(orpartsofold)ontologies.ISFO
+is intended to be organized into three levels such that any of its foundational
+ontologies has an abstract top level (ATO), an abstract core level (ACO), and a
+basic level (BLO). We assume that every ACO contains the basic items of cate-
+gories and individuals, and the relations identity and instantiation. Concerning
+theabstracttoplevel,weseemainlytwoontologiesassociatedwithit:set theory
+and mathematical category theory.
+1.3 Applications
+ThereisawiderangeofintendedapplicationsforGFO/ISFO.Onesuchapplica-
+tion is to incorporate the ontological results into conceptual modeling. Current
+languages in use for conceptual modeling like the Unified Modeling Language
+(UML) [9, 48], entity relationship modeling in the database field, or the Object-
+Process Methodology [20] can be examined according to their ontological com-
+mitments. Moreover, extensions of these languages in terms of GFO categories
+could be useful.2
+The next application leads from conceptual modelling to its utilization in
+software design. Against the background of the Research Group Ontologies in
+2 A UML-profile – based on the GFO-module for functions – has been developed in
+the context of [13].
+
+===== [原文第 9 页] =====
+
+4
+Medicine, several software tools for the clinical domain are already in develop-
+ment.3 In later stages of software development, ISFO/GFO exerts two levels of
+influence. On the one hand, modeling methodologies and languages can be used
+in the design of software applications, directing developers to their ontological
+assumptions and allowing them to make these more explicit. This should lead
+to a higher degree of correct reuse. On the other hand, the data processed by
+applications can be linked to or analysed in terms of the GFO.
+ThesoftwareapplicationOnto-Builder4playsacentralroleinthelatterpart,
+particularlybecauseoneofitsmajorpurposesistosupporttheharmonisationof
+severaldefinitionalalternativesamongexpertswithinsomelimiteddomain(e.g.
+in the domain of clinical trials, many variants of definitions exist and have to
+be carefully collected and organized in order to allow for high-quality treatment
+within clinical trials and adequate reuse of results). A later version of the Onto-
+Builder may support the analysis of such definitions in terms of GFO.
+AdifferentmethodforusingGFOinvolvestheSemanticWebinitiative5.One
+approach is to partially express GFO in a Semantic Web language, like the Web
+Ontology Language (OWL) [61], such that it can be used as a basis for domain-
+specificontologieswritteninOWL.Thisallowsforthereuseofreasonersandthe
+collaboration with other groups adhering to the recommendations of the W3C.
+AdditionalareasofapplicationsforGFOincludebioinformaticsandbiomed-
+icaldomainontologies6,ontologicalmodelling,medicalinformationsystems,and
+domain specific semantic wikis.
+1.4 Related Work
+Severalgroupsaretacklingthedevelopmentoftop-levelontologiesorcertainas-
+pectsoftop-levelontologies.Here,weonlymentionafewimportantapproaches.
+The following approaches are fairly developed, and they are used, in part, as a
+source for our considerations. Nicola Guarino, an early proponent of the use of
+ontologiesinthefieldofknowledge-basedsystems,isinvolvedintheconstruction
+of DOLCE [39, 40]. Further, two other ontologies are presented in [39], follow-
+ing the idea of an ontology library in the WonderWeb project. DOLCE itself is
+presented as a hierarchy of categories and several relationships between them.
+The descriptionisfairlyextensiveandanaxiomatizationis containedthereinas
+well.
+John Sowa in [54] presents and extensively discusses a top-level ontology in
+theformofapolytreewithinacomprehensivebookonknowledgerepresentation
+issues,i.e.,itisnotapureworkintroducingatop-levelontology.Sowa’sontology
+is based on ideas of the philosopher Charles Sanders Peirce.
+3 For more details of the applications, cf. the Onto-Med website:
+http://www.onto-med.de
+4 http://www.onto-builder.de
+5 Cf.theWorldWideWebConsortium(W3C)website,http://www.w3.org/2001/sw/
+6 Cf. Open Biomedical Ontologies (OBO) at http://obo.sourceforge.net/ and the
+Gene Ontology (GO), http://www.geneontology.org/
+
+===== [原文第 10 页] =====
+
+5
+The Standard Upper Merged Ontology (SUMO) is an effort of the P1600.1
+Standard Upper Ontology Working Group at IEEE [57]. [43] provides the latest
+progress report. Thus far, there is no standard or draft standard for a Standard
+Upper Ontology (SUO) from this group. Instead, several draft proposals have
+been made, one of the more developed suggestions of which is SUMO. SUMO
+adopts a polytree architecture of categories, in which there are cases of multiple
+supercategories,forexample,“Group”isasubcategoryofboth“Collection”and
+“Agent”. Its development may have contributed to the multiplicative approach,
+as SUMO originates from a merge of several top-level ontologies (cf. [42]), in-
+cluding one of Russell and Norvig [49], one of John Sowa [54], as well as several
+others.
+Similarly, Roberto Poli contributes an additional important account of on-
+tology in the field of computer science [44]. In particular, Poli presents a theory
+of ontological levels (cf. [45, 46]) that is acknowledged and adopted in GFO.
+Apart from recent approaches to top-level ontologies, other fields offer con-
+tributions as well. In particular, issues related to those raised herein have been
+discussedinknowledgerepresentation,knowledge-basedsystemsresearchaswell
+as database and object-oriented modeling. The focus in these areas may be a
+different one, but often some ontological questions are touched as well.
+2 Basic Assumptions and Logical Methods
+Thissectionreviewsthemainprinciplesandmethodsfromlogicandphilosophy
+that we assume when developing ontologies. The logical methods include the
+axiomaticmethod,therepresentationproblemforcategorialknowledge,andthe
+principles of ontological reduction and mapping.
+2.1 Philosophical Assumptions
+First we present and discuss our philosophical position. We consider two topics:
+thenotionandontologicalstatusofcategories,andtheproblemofexistence.We
+support a realistic position in philosophy, but there is the need to clarify more
+precisely the term “realism”.
+Thereisacloserelationbetweencategoriesandlanguage,hencetheanalysis
+of the notion of category cannot be – in our opinion – separated from the inves-
+tigationoflanguage.Concerningthenotionofexistencewedrawourinspiration
+partly from Ingarden [32], but mainly from our own ontological investigations
+and analyses. We use the term entity for everything that exists where existence
+is understood in the broadest sense.
+2.1.1 Categories
+The discussion in this section is inspired by Jorge Gracia’s ideas presented in
+[23], which proved to be useful for the purpose of conceptual modelling and
+
+===== [原文第 11 页] =====
+
+6
+computer-scienceontologies.Ageneralontologyisconcernedwiththemostgen-
+eral categories, with their analysis and axiomatic foundation.
+Categories are entities that are expressed by predicative terms of a (formal
+or natural) language and that can be predicated of other entities. Predicative
+termsarelinguisticexpressionswhichstateconditionstobesatisfiedbyanentity.
+Categories are what predicative terms express, their content and meaning, not
+thepredicativetermsthemselves,understoodasastringoflettersinalanguage.
+Hence, we must distinguish: the category, the predicative term – as a linguistic
+entity – expressing the category, and the entities that satisfy the conditions
+stated by the predicative term.
+The predicative term T, the expressed category C, and the satisfying entity
+e are mediated by two relations, expr(T,C) and sat(C,e). We stipulate that a
+category C is predicated of an entity e if and only if e satisfies the conditions
+that are associated to C. Equivalently we say that an entity e is an instance of
+a category C, or that e instantiates C. Hence, we hold that the following three
+conditions are equivalent: e instantiates C, C is predicated of e, and e satisfies
+the conditions of C.7 Categories are designated and expressed by terms of a
+language. Terms of a language are words, sentences, texts, i.e., every expression
+that is well-formed according to the grammatical rules of the language.8
+Weassumethatcategoriesareconceivedinsuchawaythatwearenotforced
+tocommitourselvestorealism,conceptualism,ornominalism[23].Thisassump-
+tion is compatible with our pluralistic approach discussed in the introduction
+aboveanditseemstobethemostadequateforthepurposeofcomputer-science
+ontologies and conceptual modelling. According to the approach of [23] we de-
+riveseveralkindsofcategoriesfrombasicphilosophicalassumptions.Werestrict
+thesetothefollowingbasickindsofcategories:immanentcategories(alsocalled
+in the following universals), concepts (conceptual structures) , and symbolic
+structures.Immanent categories arenotoutsidetheworldofhumanexperience,
+butareconstituentsofthisworld.Concepts arecategoriesthatareexpressedby
+linguisticsignsandarepresentinsomeone’smind.Symbolic structures aresigns
+or texts that may be instantiated by tokens. There are close relations between
+these three kinds of categories: an immanent category is captured (grasped) by
+a concept which is denoted (designated) by a symbolic structure. Texts and
+symbolic structures may be communicated by their instances that are physical
+tokens.
+An important problem in conceptual modelling is to present (specify) cat-
+egories in a formal modelling language, and to determine which conditions a
+formallanguageshouldsatisfytocapturecategoriesofseveralkindsadequately.
+7 We stipulate these equivalences for practical reasons, since more subtle distinctions
+seem to be irrelevant in modelling practice. A deeper investigation of the relations
+betweensatisfiability,instantiation,andpredicationisaprojectforfutureresearch.
+8 We do not assume that every well-formed expression of a language expresses a cat-
+egory. Hence, the categorial expressions of a language form – in general – a proper
+subset of all its expressions. The investigation and understanding of categorial ex-
+pressionsisrelatedtologic,linguisticsandcognitivesciencewhichplayadominant
+role in conceptual modelling and computer-science ontologies.
+
+===== [原文第 12 页] =====
+
+7
+Sets play a particular role in GFO. We hold that a set cannot be predicated
+of its members, but there are, of course, specifications of sets expressing cate-
+gories which can be predicated of sets.9 For this reason we do not consider sets
+as categories. Sets serve as a formal modelling tool and are associated to the
+abstract top level of GFO.
+2.1.2 Existence and Modes of Being
+In[32]aclassificationofmodesofexistenceisdiscussedthatisusefulforadeeper
+understanding of entities of several kinds. According to [32] there are – roughly
+– the following modes of being: absolute, ideal, real, and intentional entities.
+This classification can be to some extent related to Gracia’s approach and to
+the levels of reality in the spirit of Nicolai Hartmann [29]. But, the theory of
+Roman Ingarden is not sufficiently elaborated compared with Hartmann’s large
+ontological system. For Ingarden there is the (open) problem, whether material
+things are real spatio-temporal entities or intentional entities in the sense of
+the later Husserl. We hold that there is no real opposition between the realistic
+attitude of Ingarden and the position of the later Husserl, who considers the
+material things as intentional entities being constructed by a transcendental
+self. Both views provide valuable insights in the modes of being that can be
+useful for conceptual modelling purposes.
+2.1.3 Epistemology and Ontology
+2.2 The Axiomatic Method
+A formal theoryis a set offormalized propositions. The axiomatic methodcom-
+prises principles used for the development of formal knowledge bases and rea-
+soning systems aiming at the foundation, systematization and formalization of
+a field of knowledge associated with a part or dimension of reality.
+The axiomatic method deals with the specification of concepts, and is moti-
+vatedbyanumberofconsiderations.Ontheonehand,aformalknowledgebase
+contains primitive notions and axioms, on the other hand, it includes defined
+notions and definitions. Moreover, proofs show the logical validity of theorems.
+It would be ideal if one were able to explain explicitly the meaning of every no-
+tion, and then to justify each proposition using a proof. When trying to explain
+the meaning of a term, however, one necessarily uses other expressions, and in
+turn, must explain these expressions as well, and so on. The situation is quite
+analogousforthejustificationofapropositionassertedwithinaknowledgebase,
+for in order to establish the validity of a statement, it is necessary to refer to
+other statements, which leads again to an infinite regress.
+Theaxiomatic-deductivemethodcontainstheprinciplesnecessarytoaddress
+thisproblem.Ifknowledgeofacertaindomainistobeassembledinasystematic
+way, one can distinguish, first of all, a certain small set of concepts in this
+9 Thetermhereditaryfiniteset,forexample,isanexpressionwhichdenotesacategory
+that can be predicated of sets. This category is an entity that is different from the
+set of all hereditarily finite sets.
+
+===== [原文第 13 页] =====
+
+8
+field that seem to be understandable of themselves. We call the expressions in
+this set primitive or basic, and we employ them without formally explaining
+their meanings through explicit definitions. Examples for primitive concepts are
+identity and part.
+At the same time we adopt the principle of not employing any other term
+taken from the field under consideration, unless its meaning has first been de-
+termined using the basic terms and expressions whose meanings have been pre-
+viously explained. The sentence which determines the meaning of a term in this
+way is called an explicit definition.
+How, then, can the basic notions be described; how can their meaning be
+characterized? Given the basic terms, we can construct more complex sentences
+that can be understood as descriptions of certain formal interrelations between
+them. Some of these statements are chosen as axioms; we accept them as true
+without establishing their validity by means of a proof. The truth of axioms of
+an empirical theory may be supported by experimental data. By accepting such
+sentences as axioms, we assert that the interrelations described are considered
+to be valid and at the same time we define the given notions in a certain sense
+implicitly, i.e., the meaning of the basic terms is to some extent captured and
+constrained by the axioms. On the other hand, we agree to accept any other
+statement as true only if we have succeeded in establishing its validity from the
+chosenaxiomsviaadmissibledeductions.Statementsestablishedinthiswayare
+called proved statements or theorems.
+Axiomatic theories should be studied with respect to meta-theoretical prop-
+erties.Itisimportantthattheaxiomsofafoundationalontologyareconsistent,
+because domain-specific and generic axioms will be built on them. Other im-
+portant meta-theoretical properties are completeness, and the classification of
+complete extensions. If several theories are considered, their interrelationships
+must be studied which will lead to questions regarding the interpretation of one
+theory in another, and identifying the more comprehensive or expressive theory.
+2.3 Theory of Concepts
+In this section some preliminary ideas on concepts are discussed and presented.
+Conceptshaveacomplexstructurethatconsistsofinterrelatedparticularparts,
+whicharecalledconceptual constituentsorcategorial parts.Weintroduceabasic
+relationcatp(x,y)havingthemeaningthatxisacategorialpartoftheconcepty.
+Inthefollowing,werestricttoprimitiveconcepts,i.e.concepts,whoseinstances
+are individuals. In the most simplest case a concept could be represented as a
+set or aggregate of predicates or attributes (as in [B.Ganter- R. Wille: Formal
+Concept Analysis]), and then every of these predicates would be a categorial
+part of the concept. Let us consider, say, the concept B of bird. B is presented
+byalinguisticexpressiondesignatingtheconceptB.ToBseveralotherconcepts
+are associated, for example those which describe the parts of individual birds.
+Then, there is the category of wings which is a categorial part of B. In general,
+a category D is a categorial part of C if for every instance e of C there exists
+an instance d of D such that the condition r(d,e) holds, where r(x,y) is some
+
+===== [原文第 14 页] =====
+
+9
+basic relation connecting the individuals x and y. Then, form, colour, weight,
+seize and many others are categorial parts of the concept B. The concept liver,
+denotedbyL,isacategorialpartoftheconceptofhumanbodybecauseforevery
+instancehoftheconcepthumanbodythereisaninstanceloftheconceptLsuch
+that l is a part of human body h. The categorial parts of a category C depend
+on the basic relations assumed. The following is, obviously, true. If the concept
+D is a categorial part of the concept C, and E (cid:22)D, then E is a categorial part
+C, too. The categorial parts of a concept C may be explicated by representing
+all categories being parts of C, and by fixing the connecting relations r ,...,r .
+1 n
+Furthermore, if D (cid:22)E then every instance of E is instance of D.
+By using the relation catp(x,y) we introduce a relation C (cid:22) D between
+concepts C,D. C (cid:22) D if and only if every categorial part of C is a categorial
+partofD.(cid:22)isapartialorderingbetweenconcepts.Let(CON bedenotetheset
+ofallconceptsthenthesystem(CON,(cid:22))iscalledthecompletespaceofprimitive
+concepts,designatedbyPCON.ThespacePCON canberelativizedtoacertain
+fixed extension. Let C be a (primitive) concept, and ext(C) its extension. Then
+we introduce the set CONC(C) defined by the set of all concepts having the
+extension ext(C). Obviously, C ∈ CONC(C). We postulate as an axiom that
+(CONC(C),(cid:22)) has a greatest element, denoted by sup(C), the supremum of
+C. sup(C) is a very large concept, that cannot be, usually, achieved, captured
+and presented. Capturing and representing the concept sup(C) means to have
+absolute knowledge about the extension of C, which seems to be impossible.
+Nevertheless, we introduce such ideal concepts for technical reasons, to get a
+smooth formal theory for concepts.
+The system CONC(C) has, in general, no least element, but we assume that
+there are always minimal concepts. Let us consider, for example, the set HB
+of human beings. There are many concepts having the same extension HB.
+Let us consider the concepts genetically defined human being, denoted GHB,
+and socially defined human being, denoted by SHB. There is no concept C such
+that C (cid:22) GHB, and C (cid:22) SHB such that C has the same set of instances as
+GHB. Every category C being a categorial part of both GHB and SHB (for
+example the concept entity) properly extends the extension of GHB. Usually,
+therearemorethanoneminimalconceptinCONC(C),andthisisanimportant
+reason why multi-inheritance cannot be avoided in conceptual modelling. This
+section expounds preliminary remarks about a theory of concepts, it exhibits
+the tip of an iceberg only. We are yet far from a more elaborated ontology of
+concepts,manyaspectsareatpresentnotyettouched,amongthemthestructure
+of concepts of higher order.
+2.4 Representation of Ontologies
+AnontologyO–understoodasaformalknowledgebase–isgivenbyan“explicit
+specification of a conceptualization” [24]. This specification – understood as
+a formal one – has to be expressed and presented in a formal language, and
+there are a variety of formal specification systems. A point to be clarified is
+what representation means. In the analysis of this notion we use the notion
+
+===== [原文第 15 页] =====
+
+10
+of denotation and symbolic structure. This indicates that in a representation
+one kind of category cannot be avoided, the category of symbolic structure. A
+maindistinctionmaybedrawnbetweenlogicallanguageswithmodel-theoretical
+semantics and formalisms using graph-theoretical notations. We sketch some
+ideas about both types of formalisms.
+2.4.1 Model-theoretical Languages
+A model-theoretic language consists of a structured vocabulary V(O) called on-
+tological signature,andasetofaxiomsAx(O)aboutV(O)whichareformulated
+in a formal language L(O). Hence, an ontology (understood as a formal object)
+is then a system O = (L,V,Ax); the symbols of V denote categories and rela-
+tions between categories or between their instances. L can be understood as an
+operator which associates to a vocabulary V a set L(V) of expressions which
+are usually declarative formulas. We assume the following conditions: V ⊆ V0
+implies L(V) ⊆ L(V0), and L(L(V)) = L(V). An ontology may be augmented
+byaderivabilityrelation,denotedby‘,andbyasemanticconsequencerelation,
+denoted by |=. Then, such an ontology takes the form of a knowledge system
+(L,V,Ax,Mod,‘,|=) which includes a class Mod(V) of interpretations which
+serves as a semantics for the language L(V).
+2.4.2 Graph-Based Systems
+Graph-based formalisms for ontologies, as they are common for biological on-
+tologies or at least related to medical terminologies, can be understood in the
+following way. Such an ontology O is a structure O = (Tm,C,Rel,Def,G).
+Terms Tm usually cover natural language aspects and are assigned to concepts
+C and relations Rel. Moreover, the relations connect concepts, which yields a
+labelled graph structure G over concepts, such that edges are labelled by rela-
+tions. The definitions Def which are held in such systems, if any, are usually
+natural language definitions, sometimes in a semi-structured format. Particular
+systems of this kind can vary in several respects, e.g. focusing on the distinction
+between terms and concepts, the extent to which definitions are provided, the
+number of relations available, etc.; a corresponding overview and classification
+in the field of medical terminologies can be found in [19].
+2.4.3 Frame-Based Systems
+2.4.4 Hybrid Systems
+2.5 Semantic Translations
+The comparison of ontologies assumes a notion of semantic transformation and
+ontological mapping. Let O = (L,V,Ax) be an ontology and V ⊆ V0; we say
+thatasentenceφfromL(V0)isontologicallycompatiblewithOifφisconsistent
+withAx.Asemanticmapping(orsemantictransformation)ofanontologyO =
+1
+(L ,V ,Ax ) into the ontology O = (L ,V ,Ax ) is a computable function
+1 1 1 2 2 2 2
+f :L →L such that Ax |=f(Ax ). The most important semantic mappings
+1 2 2 1
+are interpretations in the sense of logic and model theory [59].
+
+===== [原文第 16 页] =====
+
+11
+We sketch the main ideas of the method of interpretability in the framework
+of theories in first-order logic (cf. [58]). A theory S is said to be interpretable in
+the theory T if it is obtainable from T by means of definitions. The question is
+which schemas of definitions are admitted, and what – in general – a definition
+is. The simplest case of definitions are explicit definitions which are assumed in
+thesequel.LetusassumethatS andT aretheoriesinthe(first-order)languages
+L(V), and L(W), respectively. Translations from L(V) into L(W) are defined
+by means of codes. A code in the sense of [58] – in the simplest case – has the
+formc=(1,U(x),F ,...,F ),whereU,F ,...,F areformulasofthelanguage
+1 n 1 n
+L(W) specified in the vocabulary W; here, a formula F is associated to every
+i
+relation symbol r ∈ V, such that the arity of r equals the number of free
+i i
+variables of F . The formulas F serve as explicit definitions of the relational
+i i
+symbolsr .Atranslationtr fromL(V)intoL(W)associatestoeveryformulaof
+i
+L(V) a formula of L(W). Translations based on a code c are recursively defined
+(for details, see [58]).
+A theory S is said to be (syntactically) c-interpretable in T if tr – which is
+based on the code c – satisfies the following condition:
+(C) For every sentence φ∈L(V) holds: S |=φ if and only if T |=tr(φ).
+Generally, a theory S is interpretable in T if a code c exists such that the
+translation tr which is based on c satisfies condition (C). Note that codes can
+be much more complicated than the simple version mentioned above.
+2.6 Ontological Mappings and Reductions
+In modelling a concrete domain D we start with a body of source information
+about D, denoted by SI(D), which is usually presented in different languages
+(includingnaturallanguage),ofteninanon-structuredform.FromSI(D)aspec-
+ification Spec(SI) (which takes the form of a set of expressions) is constructed
+with the aim to capture the knowledge-content of SI(D). Usually, Spec(SI) is
+expressed in a (formal) modeling/representation language, but also in natural
+or semi-formal languages, here denoted by ML (modeling language). Examples
+of such languages are: KIF [22], Description Logics [4], Conceptual Graphs [53],
+and Semantic Networks, but also modeling languages like UML (Unified Model-
+ing Language) [48] or OPM (Object Process Methodology) [20]. In general, the
+systemSpec(SI)isnotsufficientlyontologicallyfounded,anditremainsthetask
+to translate it into an ontologically founded and formal knowledge base which
+is formulated in some target language OL (Ontology Language). An ontological
+mapping translates the expressions of Spec(SI) into the language OL resulting
+intheknowledgebaseOKB(Spec(SI)),whichcapturesformallytheontological
+contentofSpec(SI).Wesay,inthiscase,thatOKB(Spec(SI))isanontological
+foundation of Spec(SI).
+We explain the notion of ontological mapping for terminology systems. In
+general, a terminology system T = (L,Conc,Rel,Def) consists of a language
+L, a set Conc of concepts, a set Rel of relations between these concepts, and a
+
+===== [原文第 17 页] =====
+
+12
+functionwhichassociatestoeveryconceptorrelationc∈Conc∪Reladefinition
+Def(c) which is an expression of the language L.
+Let T = (L,Conc,Rel,Def) be a terminology system and O = (L0,V,Ax)
+an (formalized) ontology called a reference ontology for T. An ontological map-
+ping from T into O is a (partial) function f from L into L0 such that for every
+conceptcinConctheexpressionsDef(c)andf(Def(c))aresemanticallyequiv-
+alent with respect to Ax. In this case we may define a formal knowledge base
+OntoBase(T) = {f(Def(c))|c ∈ Conc}∪Ax which explicitly extracts the con-
+tent in T and provides inference mechanisms. Note, that O is in general not a
+foundationalontology,butweassumethatO isconstructedfromafoundational
+ontology, say GFO, by a number of well-defined steps. A detailed discussion of
+this method is presented in [31].
+3 Meta-Ontological Architecture and Basic Principles of
+GFO
+GFO has a three-layered meta-ontological architecture comprised of (1) a basic
+level consisting of all relevant GFO-categories, (2) a meta-level, called abstract
+core level containing meta-categories over the basic level, for example the meta-
+category of all categories, and finally, (3) an abstract top level including set and
+item (urelement) as the only meta-meta-categories.
+3.1 Meta-Languages and Meta-Categories
+There are two kinds of (interrelated) meta-levels, one which is based on the
+idea of meta-language and the other is founded on the notion of meta-category.
+Both kinds of abstraction are discussed in the following sections. The current
+document is mainly concerned with systems of categories, which arise from the
+principle of categorial abstraction. The architecture of meta-languages is elab-
+orated upon and presented in Part II (Axiomatics and Ontology Languages) of
+this report series.
+3.1.1 Meta-Languages
+Let W be a world of objects. A formal language L, whose expressions refer to
+the objects in W, is called an object-level language for W. In order to specify
+and communicate the meaning of these expressions, a meta-language M for the
+pair (L,W) is required. That means, M is a language whose expressions refer
+totheitemsincludedinLorinboth,LandW,butwhichalsorefertorelations
+betweenLandW.AformallanguageLhasasemanticsifthereisaclassSemof
+objects,andarelationden(x,y)relatingexpressionsofLtotheobjectsofSem.
+The denotation relation den(x,y) stipulates a connection between a symbol x
+and a semantic object y.
+Set theory is a convenient mathematical tool for describing and modelling
+arbitrary structures. Moreover, set theory is intimately tied to logical languages
+
+===== [原文第 18 页] =====
+
+13
+becausethecommonlyacceptedapproachofTarski-stylemodel-theoreticseman-
+tics[60]isbasedonset-theoreticalconstructions.Therelationshipbetweensuch
+languages and their meta-theoretical treatment is well established. Hence, we
+adopt set theory as a general and an abstract modelling tool.
+3.1.2 Categorial Abstraction
+The other type of meta-level is related to the notion of a meta-category, which
+is a generalization of a meta-set or a meta-class in the set-theoretical sense.
+Is there a category C whose instances include all categories? In this case we
+say that C is a meta-category, and exclude that C is an instance of itself. C
+is then a meta-entity with respect to the next lower level of abstraction. This
+principlecanbeexpandedtoarbitrarysetsofentities.LetX beasetofentities,
+then every category C having exactly the entities of X as its instances is called
+a categorial abstraction of X. Usually, there can be several distinct categorial
+abstractions over the same set of entities. It is an open question whether sets of
+entitieswithoutanycategorialabstractionexist.IfasetX ofentitiesisspecified
+by a condition C(x), then the expression C(x) expresses a category which can
+be understood as a categorial abstraction of X.
+There are no well-established and complete principles of categorial abstrac-
+tion. Furthermore, a classification of different types of categorial abstractions is
+needed. A categorial similarity abstraction tries to find properties that are com-
+montoallmembersofthesetX.Thespecificationofsuchcategoricalsimilarity
+abstractions in a language uses conjunctions of atomic sentences representing –
+in many cases – perceptive properties. There are also disjunctive conditions, for
+exampletheconditionx is an ape or x is a bridge;obviously,thesetofinstances
+of this condition cannot be captured by a similarity category. More complicated
+are categorial abstractions over categories, for example the category species in
+thefieldofbiology.Aspecificationofthecategoryspeciescapturesmorecomplex
+conditions that are common to all (concrete) species.
+3.2 Abstract Top Ontology
+The abstract top ontology (ATO) of GFO contains mainly two meta-categories:
+set and item. Above the abstract top level there is a (non-formal) level, which
+mightbecalledphilosophicallevel.Onthislevel,severaldistinct,philosophically
+basic assumptions are presented, mainly around the notion of existence.
+The abstract top level is used to express and model the lower levels of GFO
+by set-theoretical expressions. To the abstract top level two basic relations are
+associated: membership (∈) and identity (=). The abstract top level of GFO is
+representedbyaweakfragmentofsettheory,andsomeweakaxiomsconnecting
+sets with items. Among the axioms concerning sets belong the following:
+∃x(Set(x))∧¬∃x(Set(x)∧Item(x))
+Set(x)∧Set(y)→(x=y ↔∀u(u∈x↔u∈y))
+∀xy(Item(x)∧Item(y)→∃z(Set(z)∧z ={x,y})
+∃x(Set(x)∧∀u(u∈x↔Item(u))
+
+===== [原文第 19 页] =====
+
+14
+We may constrain the expressive power of the abstract top level by stipulating
+that ∈, = are the only binary relations that are admitted in the formulas of the
+ontology.
+3.3 Abstract Core Ontology
+Thissectionpresentsthemeta-levelinthearchitecturethatisformedbyabstract
+coreontologies.TheabstractcorelevelofGFOexhibitstheupperpartofGFO,
+inthesamewayasadomaincoreontologyistheupperpartofadomainontology.
+Apartfrompragmaticaspects,ACOsmustfirstbedeterminedbytheirmain
+entitytypesandtherelationsamongthem,forwhichacertainvocabularymust
+be introduced. Secondly, logical interdependences of those entities and their re-
+lations need to be specified. The latter exemplify the formalization of several
+types of interdependence using axioms of first-order logic.
+Westartfromtheideathattheentitiesofthe(real)world–beingrepresented
+ontheATO-levelbytheitems–aredividedintocategories andindividuals,i.e.,
+everything in an ontology is either a category or an individual, and individuals
+instantiate (::) categories. Moreover, among individuals we distinguish objects,
+attributes, roles and relators. Objects are entities that have attributes, and play
+certain roles with respect to other entities. Objects are to be understood in the
+same way as the notion of “object” in object-oriented analysis. In particular,
+objects comprise animate and inanimate things like humans, trees or cars, as
+well as processes, like this morning’s sunrise.
+Examples of attributes are particular weights, forms and colors. A sentence
+like “This rose is red.” refers to a particular object, a rose, and to a particular
+attribute, red. Another basic relation is needed in order to connect objects and
+attributes. The phrases “having attributes” and “playing a role” used above are
+included in the basic relation of inherence, meaning that an attribute or a role
+inheresinsomeobject.Thisrelationillustratesthedependenceofattributesand
+roles on entities in which they can inhere.
+The difference between attributes and roles is that roles are interdependent
+[36].Examplesofrolesareavailablethroughtermslikeparent,childorneighbor.
+Here,parentandchildwouldbeconsideredasapairofinterdependentroles.Ap-
+parently,theseexampleseasilyremindoneofrelationslike“is-child-of”.Indeed,
+a composition of interdependent roles is a relator, i.e., an entity that connects
+several other entities. The formation of relators from roles further involves the
+basic relation, role-of.
+Byintroducingavocabularyfortheconsideredentitiesweobtainthefollow-
+ing signature:
+Σ =(Cat,OCat,P,RCat,R;Ind,Obj,Att,Rol,Rel;=, ::,inh,roleof)
+Cat denotesthemeta-categoryofallcategories,OCat representsthecategoryof
+all object categories, P indicates the category of all properties, and R identifies
+thecategoryofallrelations.Ind isthecategoryofallindividuals,Obj designates
+thecategoryofallobjects,Att representsthecategoryofallindividualattributes,
+Rol identifiesthecategoryofallroles,andRel denotesthecategoryofallrelators.
+
+===== [原文第 20 页] =====
+
+15
+Thesecategoriesareallpresentedaspredicates,i.e.,theyoccurontheATO-level
+as sets of items. We present, as an example, a simple axiomatic fragment using
+the vocabulary that is related to a taxonomy of the unary predicates. 10
+∀xy(inh(x,y)→(Att(x)∧Obj(y)))
+∀x(Obj(x)→∃y(Att(y)∧inh(x,y)))
+∀x(Ind(x)→¬Cat(x))
+∀x(Obj(x)↔∃y(OCat(y)∧x::y))
+∀x(Att(x)↔∃y(P(y)∧x::y))
+∀x(PrimCat(x)↔Cat(x)∧∃y(y::x)∧∀z(z::x→Ind(z)))
+The core vocabulary Σ can be extended by categories that classify types, and
+by categories of individuals capturing its formal structure. The type is the most
+simple structural feature a category may possess. We start with the primitive
+type (the initial type), which is denoted by the symbol i (for individuals). Every
+primitive type is a type. If t ,...,t are types, then h{t ,...,t }i is a type.
+1 n 1 n
+Nothing is a type unless it follows the conditions mentioned. A category is said
+to be well-founded if it has a type. Two categories C and C , are said to be
+1 2
+extensional equivalent if they have the same instances. We may introduce a
+cross-level relation connecting categories with sets by postulating that for every
+category C, there is a set X such that ∀u(u ∈ X ↔ u::C). Such an axiom
+influences the structure of the ATO-level; if there are categories which are not
+well-founded, then the cross-level axiom implies the existence of hyper-sets.
+The basic signature Σ of the ACO level may be extended by adding a num-
+ber of meta-categories. One extension is created by adding for any finite type τ
+a meta-category C{τ} whose instances are just all categories of type τ. A spe-
+cialcaseareprimitive categories,whoseinstancesareindividuals.Non-primitive
+categories can be found in every sufficiently complex field, for example, in the
+biologicaldomain.Meansofexpressingcategoriesofhighertypehavealsofound
+their way into UML, in the form of the UML elements “metaclass” and “power-
+type” [48].
+3.4 Basic Ontology
+The basic ontology of GFO contains all relevant top-level distinctions and cate-
+gories.Oneshoulddistinguishbetweenprimitivecategories(whoseinstancesare
+individuals), and higher order categories. In the present document we consider
+primitive categories and the category of persistants (which is a special category
+of second order). These categories will be be extended in the future using a
+number of non-primitive categories. Primitive categories and persistants of the
+basic level will be discussed further in the following sections and are the main
+content of the current report. All basic relations and categories are presented as
+set-theoreticalrelationsandset-theoreticalpredicates.Theontologyofthebasic
+levelisexpressedinaformallanguagewithrestrictedexpressivepower.Weusea
+10 AfullaxiomatizationisdiscussedfurtherinPartII(AxiomaticsandOntologyLan-
+guage) of the report.
+
+===== [原文第 21 页] =====
+
+16
+common (first-order) language througout all levels, but constrain the expressive
+power at every level, mainly by restricting the scope of the quantifiers. At the
+basiclevel,anunrestrictedquantificationovercategoriesisnotallowed.Theba-
+sic predicates as Proc(x), Ind(x), Pres(x), Perst(x), and others, are considered
+(understood) to be meta-categories over the object level (domain) ontologies.
+Perst(x) is a predicate whose elements contain those categories, which are per-
+sistants. The notion of a persistant is the result of an ontological analysis of
+notions as continuant, or endurant. One may extent the vocabulary of the basic
+level by adding further predicates, whose elements are categories. Examples of
+such predicates are stratum-predicates, CatMat(x) is a predicate that contains
+all categories of the material stratum, Cat (x) is a predicate that contains all
+tp
+categories of a certain structural type tp.
+Categories which are not contained within the basic level we call domain
+categories. Domain categories are related to a certain part D of the real world,
+and on the domain level they are not presented (and considered) as sets, but as
+entitiesofitsown.Formally,thevocabularyatthebasiclevelofGFOisextended
+byadditionalconstantsdenotingpropercategoriesorindividuals.If,forexample,
+C denotes a domain category we write x::C instead of C(x), indicating that x
+is an instance of C. For the purpose of abbreviation we write sometimes C[x]
+instead of x::C.
+Domaincategoriesmaybelinkedinasimplewaytothebasiclevelpredicates
+ofGFO,usingdomain-upperlinkingaxioms.Forexample,ifwewanttosaythat
+a certain domain category C is a process category (i.e., all its instances are pro-
+cesses) we write the following linking axiom: ∀x(x::C →Proc(x)), or, by using
+theabbreviation∀x(C[x]→Proc(x)).Domain-Upper-Linkingaxiomsexhibitan
+ontological embedding of a domain ontology into a foundational ontology.
+We introduce particular notations for treating the persistants. If C is a per-
+sistant then C[t] denotes the instance of C at the time-point t, and the relation
+C[x,t] is defined by x::C∧at(x,t).
+3.5 Numbers
+Numbersareconsidered-inGFO-asabstractindividuals.Theycouldbeplaced
+also at the abstract top level since there is a reconstruction of numbers in the
+framework of set theory. We distinguish natural numbers and real numbers.
+Natural numbers are used to count the members of a set of entities, of objects.
+3.6 Measurement
+Thenotionsofmeasurementcombinesconceptsoftheabstracttop-leveltoother
+ontologicallevels.Quantitativemeasurementofentities,inparticular,isbasedon
+theideatoassociatevaluestoentities.AvaluestructureisgivenbyasystemV =
+(Val,≤), where Val is a set of abstract indiviuals, called values, and a partial
+ordering≤onVal.Standardcasesofvaluestructuresaretherealandthenatural
+numbers, and the linear ordering defined on them. A theory of measurement
+should include a classification of entities that may be measured. If E is a set
+
+===== [原文第 22 页] =====
+
+17
+of entities for which measuements can be reasonably defined then the measures
+for E are determined by a measurement function µ : E → Val which accociates
+the values of a value structure to the entities of E. A theory of measurement,
+based on a value structure V, includes an empirical determination of the value
+µ(e) of an entity e. Most of the value structures are based on numbers. The
+entities that can be reasonably measured include space and time, qualities of
+objects (form, weight, colour), size (that is related to the occupied space) and
+temporal extension of processes. There are many other entites to be measured,
+for example Moh’s hardeness scale is an ordering of minerals from the softest
+(talc, 1) to the hardest (diamond 10).
+4 Ontological Levels
+We assume that the world is organized into strata, and these strata are clas-
+sified and separated into layers. We use the term level to denote both strata
+and layers. According to Poli [45, 46] (based on the philosopher Hartmann), we
+distinguish at least three ontological strata of the world: the material, the men-
+tal/psychological, and the social stratum. Every entity of the world participates
+in certain strata and layers. We take the position that the levels are character-
+ized by integrated systems of categories. Hence, a level can be understood as a
+meta-categorywhoseinstancesarecategoriesofcertainkinds.Amongtheselev-
+els specific forms of categorial and existential dependencies hold. For example,
+a mental entity requires an animate material object as its existential bearer.
+4.1 Material Stratum
+Accordingto[45],weusethematter-formdistinctiontoexplainandunderstand
+specific relationships between certain kinds of entities. Thus, an atom may be
+understood as the matter of a molecule, the latter being already endowed with
+form, the molecules are the matter of the cell, and cells are the matter of multi-
+cellularentities.Eachoftheselevelsiscapturedbyasystemofcategories.These
+categorial systems imply certain granularities; hence, granularity is a derived
+phenomenon. The passage from the material to the mental level cannot be un-
+derstoodasamatter-formdependency,here,newaspectsoccurwithanewseries
+offorms.Thesocialstratumcapturesphenomenaofcommunication,ofeconomic
+and legal realities, language, science, technology, and morals etc.
+4.2 Psychological Stratum
+In accordance with Poli’s work, we divide the psychological/mental stratum
+into a layer of awareness and a layer of personality. Awareness is comprised
+mostlyofcognitivesciencesubjects,suchasperception,memory,andreasoning.
+Personality, on the other hand, is primarily concerned with the phenomenon of
+will, and an individual’s reaction on her experiences. It is not clear where the
+
+===== [原文第 23 页] =====
+
+18
+borderline between the psychological stratum and the material stratum must
+be drawn. An individual subject has a relation to reality by perception, and
+perception is the basis for construction of phenomenal objects. Should these
+objectsbelongtothematerialstratumoraretheyincludedinthementalrealm?
+We assume that a certain class of such phenomenal objects that include, among
+others, perpetuants, belong to the material stratum. In the more elaborated
+version of the report this borderline will be investigated in more detail.
+4.3 Social Stratum
+The social stratum is subdivided into Agents and Institutions. Agents are the
+bearersofthesocialrolesthathumansplay.Institutionsaredefinedassystemsof
+interrelated social components. A social system can be considered as a network
+inwhichbusinesses,politics,art,language(andmanyotherfacets)bothpresent
+their own features and influence each other.
+5 Space and Time
+Beginningwithspaceandtime,thissectionopensadiscussionofGFOcategories
+that extends over several sections. There are several basic ontologies concerning
+space and time. In the top-level ontology of GFO presented herein, the basic
+entities of space and time are chronoids and topoids; these are considered as
+individuals.Chronoidscanbeunderstoodastemporalintervalswithboundaries,
+and topoids as connected spatial regions having boundaries as well as a certain
+mereotopological structure.
+5.1 Time
+The GFO approach of time is inspired by Brentano’s ideas [11] on continuum,
+space and time. Following this approach, chronoids are not defined as sets of
+points, but as entities sui generis.11 Every chronoid has exactly two extremal
+and infinitely many inner time boundaries which are equivalently called time-
+points. Time boundaries depend on chronoids (i.e., they have no independent
+existence) and can coincide. Starting with chronoids, we introduce the notion
+of time region as the mereological sum of chronoids, i.e., time regions consist
+of non-connected intervals of time. Time entities, i.e., time-regions and time-
+points, share certain formal relations, in particular the part-of relation between
+chronoidsandbetweentimeregions,denotedbytpart(x,y),therelationofbeing
+an extremal time-boundary of a chronoid, denoted by the relations lb(x,y) (x
+is left-boundary of y), rb(x,y) (x is right boundary of y, and the relation of
+coincidence between two time-boundaries, denoted by tcoinc(x,y).
+11 The GFO approach to time is related to what P. Hayes calls the glass continuum
+[30]. Furthermore, we advance and refine the theory of [1]
+
+===== [原文第 24 页] =====
+
+19
+Dealingwiththecoincidenceoftimeboundariesisespeciallyusefuliftwopro-
+cessesaretobemodeledas“meeting”(inthesenseofAllen’srelation“meets”).
+In our opinion, there are at least three conditions that a correct model must
+fulfill:
+(a) there are two processes following one another immediately, i.e., without any
+gaps,
+(b) there is a point in time where the first process ends, and
+(c) there is a point in time where the second process begins.
+If, as is common practice, intervals of real numbers are used for modeling
+time intervals (with real numbers as time points), there are four possibilities for
+modeling the meeting-point:
+1. Thefirstintervalisright-closedandthesecondisleft-closed.Thisallowsfor
+two options with regard to the overlap of both intervals:
+(i) The intervals do not overlap. This conflicts with conditon (a), because
+a new interval can be placed between the final point of the first and the
+starting-point of the second interval.
+(ii) Theintervalsoverlapatthemeeting-point.Thisraises,however,thepos-
+sibility of contradictions between properties of the first, and properties
+of the second process (cf. the examples below).
+2. The first interval is right-open and the second one is left-closed. However,
+this conflicts with condition (b).
+3. The first interval is right-closed and the second one left-open. This conflicts
+with condition (c).
+4. The first interval is right-open and the second left-open. This variant fails
+on both conditions (b) and (c).
+In contrast, the approach via the glass continuum allows for two chronoids to
+follow immediately, one after another, and to have proper starting- and ending-
+“points” by allowing their boundaries to coincide. The coincidence relation en-
+tails that there is no time difference between the coinciding time boundaries,
+whilemaintainingtheirstatusastwodifferententities.Thisway,conditions(a),
+(b) and (c) are fulfilled. Let us consider additional examples below.
+“Shedrewalinewithherfountainpenuntiltherewasnomoreinkleft.”
+What do the conditions (a) – (c) mean in this example?
+(a) There is no gap where there is no ink in the pen or ink in the pen.
+(b) There is a final point where the pen is not empty.
+(c) There is an initial point where the ink pen is empty.
+“Student X changed his course of study from physics to computer sci-
+ences by filling out the appropriate form.” What do (a) – (c) mean in
+this example?
+(a) There is no gap where X studies nothing.
+(b) There is a final point where X is a student of physics.
+(c) There is a first point where X is a student of computer sciences.
+
+===== [原文第 25 页] =====
+
+20
+5.2 Representation of Temporal concepts
+Many temporal concepts are based on a measurement function for chronoids.
+We assume such a measurement function µ:Chron→Real. Then value µ(c) is
+calledthedurationofthe chronoidc.Usingµwe classifychronoids withrespect
+to their duration, we may say that this chronoid has a certain duration α.
+5.3 Space
+Analogously to chronoids and time boundaries, the GFO theory of space in-
+troduces topoids with spatial boundaries that can coincide. Space regions are
+mereologicalsumsoftopoids.12 Todescribethestructureofspace(orofregions,
+respectively) we employ the basic relations spatial part-of, boundary-of, as well
+asthecoincidenceofboundaries.Formally,weusespart(x,y)ifxisaspatialpart
+of y, bd(x,y) if x is a boundary of y, and scoinc(x,y) if two (spatial) boundaries
+x and y coincide. This approach may be called Brentano space, and it is impor-
+tant to understand, that spatial boundaries can be found in a greater variety
+than point-like time-boundaries: Boundaries of regions are surfaces, boundaries
+of surfaces are lines, and boundaries of lines are points. As in the case of time-
+boundaries, spatial boundaries have no independent existence, i.e., they depend
+on the spatial entity of which they are boundaries.
+Similar to the problem of meeting processes, our approach with coinciding
+boundaries of topoids is useful in modeling two objects that are “right next to”
+each other (“touching”), i.e., with (a) no gap between them, (b) a true ending-
+point of the first object and (c) a true starting-point of the second. Again, a
+model using real numbers as representation of spatial entities must use either
+twoclosed,oneopenandoneclosed,ortwoopenintervalsofrealnumbers.And
+just as in the temporal case, this violates at least one of the conditions (a), (b)
+and (c).
+5.4 Representation of Spatial Concepts
+Similar as for time, many spatial concepts are based on measurements. Others
+can be defined (derived) from the basis relations introduced for space.
+6 Basic Categories of Individuals
+In this section we consider the most basic distinctions between individuals. In-
+dividuals are entities that are not instantiable, they are divided into space-time
+entities, concrete and abstract individuals. Concrete individuals exist in time
+or space whereas abstract individuals do not. Concrete individuals include this
+cup, or this hundred meter run, abstract individuals include the real number π
+or the first infinite cardinal number ω .
+0
+12 Again, we use ideas of Brentano [11] and Chisholm [18] for our theory.
+
+===== [原文第 26 页] =====
+
+21
+6.1 Endurants and Perdurants
+With regard to the relationship between individuals and time and space, there
+is the well-known philosophical distinction between endurants and perdurants.
+An endurant is an individual that exists in time, but cannot be described as
+having temporal parts or phases; hence it is entirely present at every time-point
+of its existence and it persists through time. Perdurants, on the other hand, are
+extended in time and cannot be wholly present at a time-point. The definition
+of endurant and perdurant is based on [? ], [? ], and [? ] where the notion of
+persistence is analysed and discussed.
+According to this theory an entity persists if it exists at various times. The
+existence at various time can be understood - according to [? ] - in two different
+ways. Something perdures if it persists by having different temporal parts at
+different times, though no one part of it is wholly present at more than one
+time; whereas it endures if it persists by being wholly present at more than
+one time. It turns out that the notion of endurant combines two contradicting
+aspects. If, for example, an endurant x is wholly present at two different time-
+pointstands,thentherearetwodifferententities“xatt”and“xats”,denoted
+by x(t) and x(s), respectively. Now let us assume that x persists from x(t) to
+x(s). For example, newborn Caesar exists at time t, Caesar(t), while Caesar at
+age of 50 at s, Caesar(s). Then, persistence of x implies that x(t) and x(s) are
+identical.
+6.2 Presentials, Perpetuants, Persistants, and Processes
+Unlike the vague notion of an endurant and perdurant we make a more precise
+distinction between presential and process. A presential is an individual which
+is entirely present at a time-point. The introduction of the term “presential”
+is motiviated by the fact that presentials are individuals that may exist in the
+presence, where we assume that the presence has no temporal extension, hence,
+happens at a time-point. We introduce the relation at(x,y) with the meaning
+the presential x exists at time-point y. In our approach we separate endurants
+into wholly present presentials and persisting persistants.
+We pursue an approach which accounts for persistence using a suitable uni-
+versal whose instances are presentials. Such universals are called persistants.
+Thesedonotchange,andtheycanbe usedtoexplainhowpresentials thathave
+differentpropertiesatdifferenttimescan,nevertheless,bethesame.Theysatisfy
+a number of conditions, among them the following: (a) every instance of a per-
+sistant is a presential; (b) for every time-boundary there is at most one instance
+which exists at this time-boundary; and (c) there is a chronoid c such that for
+every time-boundary of c the persistant has an instance at this time-boundary;
+and (d) every persistant is maximal, i.e. there is no proper categorial extension
+of it having the same extension. Further conditions should concern the relation
+of ontical connectedness and the relation of persistants to processes.
+Persistants are special categories that can be instantiated. Are there indi-
+viduals that correspond to persistants and take over some of its properties? We
+
+===== [原文第 27 页] =====
+
+22
+claim that for every persistant P of a certain subclass of persistants there ex-
+ists an individual q called perpetuant, satisfying the conditions that it persists
+through time, and that it is related to the time-points of its duration by a rela-
+tionexhib(q,a,t).Therelationexhib(q,a,t)hasthemeaningthatq exhibitsthe
+presentialaattime-pointt.Aperpetuantisrelatedtotimebyasettime-points
+at which it exhibits presentials. A certain class of perpetuants, called material
+perpetuants, correlate to individuals which are sometimes called continuants.
+Unlike continuants - as a type of endurants - perpetuants are consistently pre-
+sented.13
+Processeshaveatemporalextensionthuscannotbewhollypresentatatime-
+point. The relation between a process and time is determined by the projection
+function prtime(p,c), having the meaning that the process p has the temporal
+extensionc.ciscalledtheframingchronoidofp.Thereisanotherbasicrelation
+for processes, denoted by timerestr(x,t,y). The relation timerestr(x,t,y) has
+the meaning that x is a process, t is a time-entity (a chronoid or a time-point),
+and the entity y results from the restriction of x to t. Two cases may be distin-
+guished. If t is a chronoid, then y has the temporal extension t and is itself a
+process;y isaprocessual(ortemporal)partofx.Iftisatime-point,theny has
+notemporalextension,and,hence,cannotbeaprocess.Ifeiswhollypresentat
+t then e is presential.
+6.3 Space-Time Templates of Individuals
+Individuals exist in time or space in different ways. To obtain a more detailed
+overview of these possibilities we introduce the notion of the template of an
+individual. A template of an individual e is a pair (s(e),t(e)) of numbers that
+aredeterminedusingtwofunctionss,tbeingdefinedforarbitraryindividualse.
+s(e) is the space dimension of e, and t(e) the time structure which is associated
+with e. The values of s may be −1, 0, 1, 2, 3, while those of t can be −1, 0, 1.
+s(e) = −1 has the meaning that e is independent from space, analogously, e is
+independentfromtimeift(e)=−1.Weconsidertimeentities(chronoid,bound-
+aries)orspaceentities(topoids,surfaces,lines,points)asindividuals.Therefore,
+thereare15combinations(m,n),m=−1,0,1,2,3;n=−1,0,1.(−1,−1)means
+that the individual is independent from space and time. A material structure e
+hasthetemplate(3,0),becauseeoccupiesathree-dimensionalspaceregionand
+exists at a particular time-point. A material boundary of a material structure e
+has the template (2,0) because any material surface occupies a spatial entity of
+13 Aperpetuanthas-similarasaprimitiveuniversal-animplicitrelationtotime.The
+persistenceofthiskindofindividualderivesfromitscognitivecharacter.Persistence
+seemstobereasonableonlyforitemsthatareinvariantthroughatime-intervaland
+at the same time are related at time-points of its duration to individuals which
+areimmediatelyrelatedtotimeandwhichmayhavedifferentpropertiesatdifferent
+time-points.Suchitemsareeitherspecialprimitiveuniversalsorparticularcognitive
+individuals.Wedonotapplythenotionofpersistancetoabstractindividuals,asto
+the number 100.
+
+===== [原文第 28 页] =====
+
+23
+dimension 2, which is a spatial boundary. It is not clear which of these combi-
+nations can be realized by individuals. For instance, a process p always satisfies
+the condition t(p)=1; however, the determination of the possible values of s(p)
+seems to be an open question. Therefore, a complete analysis of all combina-
+tions should be completed in order to determine which can actually be realized
+by individuals. The perpetuants play a special role since they persists through
+time; hence they have an indirect relation to time only. We stipulate that for a
+perpetuant p the value of t(p) is a pair (0,1) indicating in the second argument
+is a chronoid, and in the first a time-point. The time-structure associated to a
+perpetuant p is the set of all time-points of a chronoid. The value of s(p) can be
+0,1,2,3, depending on the spatial dimension of the presentials which are related
+to p by the relation exhib(x,y,t).
+7 Material Structures
+A material structure is an individual that satisfies the following conditions: it
+is a presential, it occupies space, it is a bearer of qualities, but it cannot be
+a quality of other entites, and it consists of an amount of substrate. One may
+assume that every space region is occupied by some material structure which is
+composed of solid bodies, fluids and gases.
+7.1 Material Structures, Space, and Time
+A materialstructure S is a presential; hence, itexists ata time-point t, denoted
+by at(S,t). Furthermore, a material structure S exhibits the ability to occupy
+space.ThisabilityisbasedonanintrinsicqualityofS,whichiscalleditsexten-
+sion spaceorinner space.Therelationextsp(e,S)definestheconditionthateis
+the extension space of S, and the extension space is regarded a quality similar
+to its weight or size.
+Every material structure S occupies a certain space-region that exhibits the
+basic relation of S to space. The relation occ(x,y) describes the condition that
+the material structure x occupies the space-region y. A material structure S
+is spatially contained in the space-region y, if the space-region x occupied by
+S, is a spatial part of y. In this case we say that x is the spatial location of
+S with respect to y. The relation occ(x,y) depends on granularity; a material
+structure S, for example, may occupy the mereological sum of the space-regions
+occupied by its atoms or the convex closure of this system. We assume that in
+ourconsiderationsthegranularityisfixed,and–basedonthisdimension–that
+the space-region occupied by a material structure is uniquely determined.
+For occ(x,y), we may ask whether for every spatial part of y there exists a
+uniquelydeterminedmaterialstructurez thatoccupiesy.Inthiscasez iscalled
+a material part of x; this relation is denoted as matpart(z,x). Such a strong
+condition is debatable because it might be that the substrate that a material
+structure comprises has non-divisable atoms. For this reason we introduce the
+
+===== [原文第 29 页] =====
+
+24
+relation matpart(z,x) as a new basic relation, and stipulate the axiom that
+matpart(z,x)impliesthattheregionoccupiedbyz isaspatialpartoftheregion
+occupied by x. Because granularity plays a role here, we separately stipulate to
+this condition for every fixed occupation-relation separately.
+A spatial region T frames a material structure S if the location that S oc-
+cupies is a spatial part of T. Material structures may be classified with respect
+to the mereotopological properties of their occupied space regions. A material
+structure is said to be connected if its occupied region is a topoid.
+7.2 Material Structures and Substrates
+Every material structure consists of an amount of substrate. An amount of sub-
+strate may be understood as a special persistant whose instances are distinct
+amounts at certain time-points; we call these presential amounts of substrate.
+An amount of substrate at a certain time-boundary, i.e., a presential amount of
+substrate,isalwaysapartofthesubstrateofamaterialstructure.Weintroduce
+thepredicatesSubstr(x)andPSubstr(x),wherexisanamountofsubstrate,and
+xisapresentialamountofsubstrate,respectively.Thebasicrelationconsist(x,y)
+means the material structure x consists of the (presential amount of) substrate
+y.Thereareseveralkindsofsubstrates,theymaybeclassifiedassolid,fluid,and
+gaseous substrates. Let x be an amount of substrate; in which way can one say
+that an amount of substrate persists, i.e., there is a persistant whose instances
+are amounts of substrate? Consider, for example, an amount G of gold. G may
+undergoseveralchanges;manydifferentformsmayinhereinGatdifferenttime-
+boundaries. There may be rings, teeths, broochs, lumps etc., whose substrates
+contain the “same” G as parts. Furthermore, there is an ontological connected-
+ness between this G at different time-boundaries. There are several properties
+that can be attributed to x (solidity, fluidity, gaseity). Hence, material struc-
+tures are constituted by (presential) amounts of substrates, boundaries, forms,
+and other presential qualities (color, weight). Basic relations then bring these
+constituents together to form the whole of a material structure.
+7.3 Boundaries of Material Structures
+Let x be a material structure which occupies a topoid T and let b be the spatial
+boundary of T. Does a material structure y exist which occupies the bound-
+ary b? This seems to be impossible because material structures occupy three-
+dimensional space regions, while b is two-dimensional. Nevertheless, we assume
+that such material entities exist, and we call them material boundaries. These
+aredependententitiesthataredividedintomaterialsurfaces,materiallines and
+material points. Every material surface is the boundary of a material structure,
+everymateriallineistheboundaryofamaterialsurface,andeverymaterialpoint
+is the boundary of a material line. We introduce the basic relation matb(x,y)
+withthemeaningxisamaterialboundaryofthematerialstructurey.Onemay
+ask whether a material boundary of a body B is a kind of “skin”, a very thin
+
+===== [原文第 30 页] =====
+
+25
+layerthatisapartofB.Wedonotassumethisandconsidermaterialboundaries
+as particular dependent entities.
+In contrast to spatial and temporal boundaries, material boundaries cannot
+coincide. Instead, in order to explain the notion of two material boundaries
+touching each other, their spatial locations must be considered. Two material
+structures (or their material boundaries) touch if their occupied space regions
+havespatialboundarieswithcoincidentparts.Onehastotakeintoconsideration
+herethatthespatialboundarywhichisoccupiedbyamaterialboundarydepends
+on granularity and context. Cognitive aspects may refine this dependency. For
+example,thespatialboundaryoccupiedbyamaterialboundarymaydependon
+an observer’s distance from the considered objects.
+Our notion of material structure is very general; almost every space-region
+may be understood as the location of a material structure. Without an elabo-
+ratedaccountofunity,wesingleoutmaterialobjectsasmaterialstructureswith
+natural material boundaries.Abodyisaconnectedmaterialobjectthatconsists
+of an amount of solid substrate. An organism is an example of a body. The no-
+tion of a natural material boundary depends on granularity, context and view.
+This notion can be precisely as defined. Let us consider a material structure S,
+which occupies a topoid t and let B the material boundary of S which occupies
+the boundary b of t. A part A of the boundary B is considered to be natural if
+two conditions are met (1) there is a material structure P(A) outside of S such
+thatP(A)andS touchatA(thespatialboundaryoccupiedbyA)and(2)P(A)
+and S (or a tangential part of S with boundary A) can be distinguished by a
+property. Examples of such properties are fluid, solid, gaseous. As an example,
+let us consider a river. A river (at a time point of its existence, i.e., considered
+as a presential) is a material structure which consists of fluid substrate and has
+natural material boundaries at all places, with exception of the region of the
+river’s mouth. The solid river bed may be distinguished from the river fluid and
+the river fluid may be distinguished from the air above the river. Within our
+framework certain puzzles can be easily solved. In Leonardo’s notebooks there
+is mentioned:
+What is it ... that divides the atmosphere from the water? It is nec-
+essary that there should be a common boundary which is neither air nor
+water but is without substance, because a body interposed between two
+bodies prevents their contact, and this does not happen in water with air.
+[15]
+How can two things – the water and the air – be in contact and yet be sep-
+arated? Leonardo’s problem can be analysed as follows. There are two material
+structuresW andA(waterandair),W consistsofliquidsubstrate,Aconsistsof
+gaseous substrate. W and A have natural boundaries because at the “touching
+area” we may distinguish W and A by the properties “fluid” and “gaseous”.
+These natural boundaries touch because their occupied space-boundaries coin-
+cide. The touching phenomenon is explained by the property described in the
+Brentano-space theory that pure space boundaries may coincide; they may be
+at the “same place” but, nevertheless, different. What is “interposed” between
+
+===== [原文第 31 页] =====
+
+26
+the two natural boundaries are two coinciding space-boundaries which do not
+occupy any space.
+7.4 Universals of Material Structures
+Thereareseveralcriteriathatcouldbeusedforaclassificationofmaterialstruc-
+tures. For simplicitiy, we assume that the material strcutures considered have a
+maximalnaturalboundary.Themostbasicdistinctionsofmaterialstructuresre-
+fer to topological properties and morphological properties. We summarize some
+distinctions. A material structure is boundary-connected if its maximal (natu-
+ral) boundary is itself connected. We may count the the number of maximal
+connected components of the structure’s greatest boundary. Furthermore, we
+may classify the topological types of the occupied topoids (these are related -
+to some extent - to the classifixcation of three-dimensional manifolds which are
+embedded into the R3).
+Unlike the approach of Casati-Varzi, the notion of a hole should be under-
+stood as property of the topology and the morphology of the natural boundary
+of a material structure.
+8 Temporal Complexes, Processes, and Occurrents
+Temporal complexes are the most general kind of concrete individuals which
+have a temporal extension. The temporal extension of a temporal complex is
+a mereological sum of a non-empty set of chronoids. Processes form the most
+important sub-class of temporal complexes, and occurrents centers around the
+notionofprocess.Occurrentsaredependententitiesthatarerelatedtoprocesses
+invariousways.Someexamplesofprocessesorocurrentsinclude:arhinitis,seen
+asasequenceofdifferentstatesofinflammation;writingaletter;sittinginfront
+of a computer viewed as a state extended in time; the execution of a clinical
+trial; the treatment of a patient; the development of a cancer; a lecture in the
+sense of an actual event as well as a series of actual events, but opposed to the
+abstract notion of lecture; an examination.
+8.1 Temporal Complexes
+Atemporalcomplexisaconcreteindividualwhosetemporalextensionisatime
+region. The basic relation between temporal complexes and time is determined
+by the relation prtime(tc,tr), where tr is the time-region which is associated to
+the temporal complex tc; we say that tc is projected onto the time-region tr. A
+temporal complex is said to be connected if its projection to time is a chronoid.
+We generalize the relation timerestr(x,t,y), introduced in section 6, to ar-
+bitrary temporal complexes x. The time-structure t is a temporal part of the
+time-region of x, and may additionally include an arbitrary set of time-points,
+selected from the projection of x. Then y is the temporal restriction of x to the
+time-structure t.
+
+===== [原文第 32 页] =====
+
+27
+8.2 Processes
+The set of processes is a proper subset of the set of connected temporal com-
+plexes. Not every connected temporal complex is a process because the latter
+satisfies a number of further conditions. The projection of a process p to time
+- described by the relation prtime(p,c) - is a chronoid which is uniquely deter-
+mined. Hence, the relation prtime(p,c) establishes a function from the set of all
+processes to the set of all chronoids. Hence, we postulates the following axiom:
+∀xyz(prtime(x,y)∧prtime(x,z)→y =z)
+We assume, furthermore, that every chronoid is a temporal projection of a pro-
+cess. Accordingly, there does not exist empty time in the world.
+∀x(Chron(x)→∃y(Proc(y)∧prtime(x,y))
+This axiom says that the function Prtime(x) = y ↔ prtime(x,y) is surjective
+forthesetofchronoids.WhatcanbesaidaboutthestructureofthesetPR(c)=
+{p|Prtime(p)=c}, whereas c is a chronoid? We assume that this set is infinite
+for every chronoid. Does there exists a process P in PR(c) such that every
+proccess of PR(c) is a layer of P?
+8.2.1 Processual Parts and Extensions of Processes
+Just as parts of chronoids can be chronoids themselves, we assume that parts of
+processesarealwaysprocessesthemselves.Ifpisaprocessualpartoftheprocess
+q,denotedbyprocpart(p,q),thenthetemporalextensionofpisatemporalpart
+ofthetemporalextensionofq.Wemayaskwhetherforeverytemporalpartdof
+the temporal extensionof q there exists a processual part p of q whose temporal
+projection is d. We leave this open and introduce the following weaker axioms:
+procpart(x,y)∧prtime(x,u)∧prtime(y,v)→tpart(u,v)
+procpart(x,y)∧prtime(x,t)→timerestr(y,t,x)
+Another temporally derived notion is the idea of meeting processes. Two pro-
+cesses p,q meet, denoted by procmeet(p,q), if their corresponding chronoids
+temporally meet. If there is a process r such that p,q are processual parts of r,
+andthetemporalprojectionofr isthemereologicalsumofthetemporalprojec-
+tionsofpandq,thenr issaidtobetheprocessualsumofpandq.Westipulate
+that the processual sum of two processes - if it exists - is uniquely determined.
+8.2.2 Processual Boundaries
+If a process p is restricted to a time-point of its temporal extension c then the
+resultingentitycannotbeaprocess,becauseithasnotemporalextension.Ifthis
+entity is a presential then it is called a boundary of the process. The relation
+procbd(p,t,e)hasthemeaningthatpisaprocess,tatime-pointofthetemporal
+extension of p, and e a presential at time-points t being the restriction of p to t.
+
+===== [原文第 33 页] =====
+
+28
+Weassumethateisuniquelydetermined.Wedonotassumethatforeverypand
+t such a presential e exists, satisfying timerestr(p,t,e). Instead we formulate a
+weaker condition:
+procbd(p,t,e)→Pres(e)
+procbd(p,t,e)→timerestr(p,t,e)
+The boundaries of processes are not considered to be processual parts of pro-
+cesses, because parts of processes are themselves processes and cannot exist at
+asingletime-point.Furthermore,processescannotbeconsideredasmereaggre-
+gates or sets of their boundaries. Hence, our theory of boundaries differs signifi-
+cantlyfromthetheoryofstagesina4-dimensionalsetting[TheodorSider:Four
+Dimensionalism].Inageneralsense,apresentialidentifiedasaprocessboundary
+willbeclassifiedasaconfiguration,i.e.,aconglomerationofmaterialstructures,
+qualities and relators (see sect. 12). Every constituent s of that configuration e
+is said to participate in p, a relation that is expressed as partic(s,p). Processes
+may be classified with respect to their boundaries. P is a quality process if any
+boundary of P presents an aggregate of qualities. Material processes contain in
+any of its boundaries a material structure.
+8.2.3 Coherence
+Every process is coherent and coherence of a connected temporal complex im-
+plies that its boundaries are ontically and causally connected by the relations
+ontic(x,y) and caus(x,y). Coherence is a basic notion that cannot be defined
+and reduced to other concepts; it must be characterized by axioms, and these
+axioms are based upon our intuitions and experience of the phenomenal world.
+The relation ontic(x,y) is considered and stipulated as a primitive basic rela-
+tion,hence,weassumethatitcannotbedefinedbyotherrelations.Thisrelation
+can be illustrated and elucidated by examples. Assume, we consider vase V at
+a certain time-point t , and suppose that V breaks down at a later time-point
+1
+t into three parts V ,V ,V . Then, these parts are ontically connected to V.
+2 1 2 3
+One aspect behindthe ontic-relation is a general ontological law of conservation
+of substrate and matter. Another example, demonstrating the ontic-relation, is
+related to the ship of Theseus S. Suppose, that after some time during which
+replacements of parts of S were carried out two ships S ,S came in beeing.
+1 2
+Then only that ship is ontically conneted to S whose parts originate from the
+parts of S.
+Anotherfacetofcoherenceiscausality.Weassumethatcoincidingboundaries
+ofaprocessarecausallyrelated.Inparticular,inaprocessanyofitsboundaries
+is determined by its past. Hence, in a coherent process a boundary cannot be
+replaced arbitrarily by another presential. Analogously, not every extension of a
+processiscoherent.But,weassumethateveryprocesshasaprocessualextension
+(which is, hence, coherent), and is at the same time an extension of a process.
+Hence, we postulate that every process can be prolonged to the future and to
+the past.14
+14 Weassumeaneternalviewonprocesses.Ifwearespeakingaboutthefutureorthe
+past then these are relative notions that are related to an observer.
+
+===== [原文第 34 页] =====
+
+29
+Processes satisfy an ontological inertial principle that can be formulated as
+follows.Astate(whichisaparticularprocess)prolongstothesametypeofstate
+unlessthereisacausetochangeit.Insummary:onticalconncetedness,causality,
+and the ontological principle of inertia are satisfied for processes. Coherence is
+a very important principle for processes, without coherence the world would
+disaggregate in many isolated individuals.
+8.2.4 Layers of Processes
+Apart from participation based on time-boundaries, a notion of participation of
+persistants is required. Consider John drinking some water, p. This corresponds
+to a participation relation between the persistant j and p, because every
+pers
+presentialinstanceofj isconstrainedtoasingletimeboundary.Ontheother
+pers
+hand,thepersistantgivesrisetoapartora“layer”oftheprocess,notcutalong
+the temporal dimension, but regarding persistant participants. Such parts of a
+processarecalledprocessualroles,becausetheyessentiallycapturetheroleofthe
+participantinaprocess.Inthegivenexample,Johnplaystheroleofthedrinker,
+whilethewaterhastheroleofthe“drunken”.Toalargeextent,processualroles
+exhibit the character of processes, i.e., they are temporally extended entities.
+However, the processual roles of a process are mutually dependent, i.e., they
+cannot exist independently.
+The notion of processual roles can be generalized as a structural layer of
+a material process, i.e. a process whose boundaries are material structures. A
+structural layer q of some process p is a “portion” of p satisfying the following
+conditions:
+1. q is a process, such that every boundary contains a material structure,
+2. p and q are projected onto the same chronoid, and
+3. Let t , t be arbitrary time-boundaries of the framing chronoid of p, such
+1 2
+that t occurs before t , and let procbd(q,t ,e) and procbd(p,t ,f). Then:
+1 2 1 2
+if m is a material structure that is contained in the q-boundary e, and n is
+a material structure that is contained in the p-boundary f, and m, n are
+ontically connected, ontic(m,n), then n is contained in the corresponding
+q-boundary g, where procbd(q,t ,g).
+2
+Layers of a process may be explained by the following example. Let be P a
+100 meter run with eight participants. Then the whole run is a process P, and
+every of its runners exhibits, as a process Q for itself, a layer of P. But even the
+process, associated to one of the runner’s part, say his right hand, forms a layer
+of P.
+8.2.5 Mereological Structure of Processes
+The layer of a process can be understood as a particular part of it, captured by
+therelationlayerpart(x,y),withthemeaning,thatxisalayeroftheprocessy.
+Untilnow,weintroducedthepart-ofrelationsprocpart(x,y)andlayerpart(x,y).
+Further part-of relations of processes may be derived from them. We may con-
+sider, for example, those parts of a process P which are processual parts of a
+layer of P.
+
+===== [原文第 35 页] =====
+
+30
+Twolayersofaprocessaresaidtobeseparatediftherearenointerlacements
+between then. We claim that every process can be decomposed into separated
+layers. Furthermore, we believe that any number of processes with the same
+temporal extension can be embedded into a process containing them as layers.
+OnemayaskwhetherforanychronoidcthereexistsaprocessP suchthatevery
+process with temporal extension c is a layer-part of P.
+8.3 Occurrents
+Occurrents are classified into events, changes, and histories. These entities de-
+pend on processes and are relatively defined with respect to universals.
+8.3.1 Changes
+In contrast to a general understanding of “change” as an effect, a change - in
+theframeworkofGFO-referstoapairofprocessboundaries.Thesepairsoccur
+either at coinciding boundaries, like “instantaneous event” or “punctual”, or at
+boundaries situated at opposite ends of a process of arbitrary extension. The
+enrollment of a student is a good example for the first kind of changes, called
+discrete. It comprises two coinciding process boundaries, one terminating the
+process of the matriculation, one beginning the process of studying.
+An example of continuous change is illustrated by the decline in the course
+of a rhinitis. If two boundaries of this process coincide, one may not be able to
+assign to them a difference to the severity of inflammation, but if one considers
+boundaries that belong to an extended part of the inflammation process, there
+will be a difference. Both notions of continuous and discrete change are relative
+to contradictory conditions between which a transition takes place. Frequently,
+these contradictions refer to pairs of categories that cannot be instantiated by
+the same individual.
+Locomotionsareanotherrepresentativeofcontinuouschange.Here,thecon-
+tradictory conditions refer to some change of the distance of the moving entity
+tosomeentityorframeofreference. Changesaredefinedrelativelywithrespect
+to a universal U whose instances are presentials.
+Discrete Changes
+Relying on those universals, we finally arrive at the following relations: Discrete
+changes are represented by dischange(p,e ,e ,u ,u ,u) 15 , where e and e
+1 2 1 2 1 2
+capture the pair of coincident process boundaries16. This relation implies that
+p is a process, u and u are disjoint sub-universals of u, such that e and e
+1 2 1 2
+instantiate u and u , respectively. Note that this implies instantiation of both
+1 2
+15 The representation of a change could additionally mention also two sub-processes
+p ,p , where both processes meet, and e is the right boundary of p , and e is the
+1 2 1 1 2
+left boundary of p .
+2
+16 Recall that “coincident process boundaries” refers to the fact that the respective
+time-boundaries coincide. It does not mean that the presentials themselves should
+coincide.
+
+===== [原文第 36 页] =====
+
+31
+e and e of u, which prevents expressing artificial changes, e.g. a change of
+1 2
+a weight of 20kg to a color of red. The conditions described about dischange
+are neccessary conditions a discrete change should satisfy. We may derive from
+dischange a relation dischange defined as follows:
+1
+dischange (x,y,z,u)= ∃u u dischange(x,y,z,u ,u ,u)
+1 df 1 2 1 2
+Note, that if u has no proper disjoint subuniversals then discrete changes with
+respect to u cannot exist. Furthermore, if c is a change relative to the universal
+u and ext(u)⊆ext(v) then c is a change for v, too.
+Continuous change
+Any continuous process has no discrete changes. For the purpose of formalizing
+continuouschanges,weconsiderasubprocessq oftheprocessp.Ifq isacontinu-
+ouschangeofpwithrespecttotheuniversalsu,denotedbycontchange(p,q,u),
+thenthefollowingconditionsaresatisfied.qdoesnotcontainanydiscretechange
+with respect to subuniversals of u, but any two non-coinciding boundaries of q
+can be distinguished by subuniversals of u. The mentioned conditions are nec-
+cessary conditions that should be satisfied by any continuous change. But they
+are, we believe, not sufficient to adequately capture the notion of a continuous
+change. Continuous processes, and continuous changes in particular, must take
+into consideration some further conditions which are related to a measurement
+system that includes an ordering between certain universals. A complete theory
+of continuous processes and changes must be elaborated yet.
+A refinement and generalization of continuous changes takes into consider-
+ation the idea of observable or measurable differences between non-coinciding
+boundaries of a process. It might happen that not only coinciding boundaries
+cannot be distinguished, but also boundaries of sufficient small temporal dis-
+tance. For this purpose we may introduce a universal ∆(λ) of chronoids of min-
+imal duration λ that is employed in order to embody the idea of observable
+differences during chronoids of length ρ ≥ λ, while the change does not allow
+the observation of a difference between boundaries whose temporal distance is
+smaller than λ. The predicate contchange1(p,q,u,∆c) is intended to formalize
+this approach.
+Changes can only be realized in terms of ontical connectedness and persis-
+tants(cf.sect.6.2),inordertoknowwhichentitiesmustbecomparedwitheach
+other to detect a change.
+8.3.2 Events and Coinciding Boundaries
+In this section we discuss the notion of an event and investigate the propoerties
+of coinciding boundaries of processes.
+Events and Extremal Boundaries
+Events are entities that exhibit a certain behaviour relative to a process; every
+event is a right boundary of a process. In describing events we introduce are
+
+===== [原文第 37 页] =====
+
+32
+relationevent(p,e,u ,u ,u)whereeistherightboundaryofp,u ,u arediffer-
+1 2 1 2
+ent universals (with disjoint extension) of the “same”kind of instances, i.e. they
+are subsumed by a certain universal u. Furthermore, every boundary of p left
+from e, within a certain end-segment of p, is an instance of u , but e itself is an
+1
+instance of u . We present the example of cell-division demonstrating an event.
+2
+Let us assume the process p is called cell-division. This process starts with one
+cell, and ends with two cells. In the course of the process there is a continuos
+deformation of the cell, and at any time-point before the event we find one cell,
+i.e.toanyboundaryleftfromtheevent,thepropertyofbeingonecellisverified.
+Hence the distinguishing properties to be considered are “to be one cell” (as a
+connected whole) or “to be two cells”.
+We may consider the same property for the left boundary of a process. The
+leftboundaryofaprocesspisastartingeventofp,withresepcttotheuniversals
+u,u ,u ,denotedbystevent(p,e,u ,u ,u)ifeveryboundaryrightfrome,within
+1 2 1 2
+a certain initial segment of p is an instance of u , but e is an instance of u. We
+2
+consider an example of a process that has a starting event and a (final) event.
+Let B be a pool and let us consider the universals u : B is empty, u : B is
+1 2
+completelyfilledwithwater,u theuniversal:Bisnon-emptybutnotcompletely
+3
+filled. Then, the process of filling the pool B with water has a starting event e
+1
+(the empty B), and a final event e , B is completely filled.
+2
+Properties of Coinciding Boundaries
+Since every process is prolonged in the future there arises the question which
+types of coinciding boundaries may occur. Let e ,e two coinciding boundaries
+1 2
+of the processes p ,p whereas e is the right boundary of p and e is the left
+1 2 1 1 2
+boundary of p . In classifying the possible situations we consider four universals
+2
+u ,u ,u ,u being pairwise extensional disjoint such that all of them are sub-
+1 2 3 4
+sumed by a suitable universal u. 17 The quadruple (u ,u ,u ,u ) expresses
+i1 i2 i3 i4
+theconditionthate instantiatesu ,e instantiatesu ,thereisanendsegment
+1 i2 1 i3
+of p whose boundaries instantiate u , there is an initial segment of p whose
+1 i1 2
+boundaries instantiate the universal u .
+i4
+We select some special cases. If u 6=u , and u 6=u , u 6=u , then the
+i2 i3 i1 i2 i3 i4
+pair (e ,e ) forms a discrete change, and, furthermore, e is an event of p , and
+1 2 1 1
+e is a starting event of p . It is an open question whether this situation may be
+2 2
+realized by processes p ,p . The following situation may be simply realized. Let
+1 2
+be u = u , u 6= u , u 6= u . Then, this situation is realized by the above
+i2 i3 i1 i2 i3 i4
+example of the processes p of filling a pool and the process p of emptying the
+1 2
+pool. The universals u = u describe the filled pool, and u ,u describe the
+i2 i3 1 4
+non-filled pool.
+8.3.3 Universals Determining Changes and Events
+Noteveryuniversalissuitabletoestablishchangesandevents.Werestrictinthis
+section to the case that the boundaries of the process are material structures.
+Such a material structure p may undergo many
+17 The suitability of such a universal u must be made precise, yet.
+
+===== [原文第 38 页] =====
+
+33
+changes during its existence. Which kinds of change for p are possible? We
+collect some types of changes without claiming that this classification is com-
+plete.
+– pmaychangeitsqualities,saycolour,weight,form,size;theseareindividuals
+that inhere in p, and are genuinely unary, i.e. it do not need any relation to
+other entities.
+– pmaychangeitsrelationtospace,i.e.maymoveinspaceormaychangeits
+form, such that the relation occ(x,y) is changed.
+– p may loose spatial parts or may unify with other material structures.
+– p may change its relation to other entities, in particular, p may change its
+role.
+Inallthesechangesthetypeofthechangedentityshouldbepreserved.Acolour,
+for example, should not change into a weight, a form should not change into a
+colour. Furthermore, different changes may be interrelated to each other, for
+example the change of form and morphology changes the occupied space. Some
+oftheseinterrelationsarecausallyfounded.Relativetowhichuniversalschanges
+should be considered? We consider - for simplicity - the case that all categorical
+parts of the universal u are property universals. Let us assume that v ,...,v
+1 n
+are all property universals occurring as categorial parts of u. If e ,e presents a
+1 2
+discrete change with respect to u, then there a sub-universals u ,u of u whose
+1 2
+categorical parts are sub-universals of the property universals v ,...,v such
+1 n
+that u ∩u = ∅. In this case the material structure e changes its individual
+1 2 1
+properties, and we have to consider whole bundles of properties. In cases that
+we consider purely quality processes, the boundaries are individual properties
+(qualities), and we must take into consideration that the type of the quality
+preserves.
+8.3.4 Histories
+Histories are related to processes. A history is a pair (p,(a ) ), whereas p is a
+i i<k
+process,and(a ) arepresentialsatcertaintime-points(t ) ofthetemporal
+i i<k i i<k
+extension of p such that these presentials are constituent parts of the associated
+boundaries of p. k is either a natural number or equals ω. As an example we
+considerapatientp.pcanbeconsideredasaprocessProc(p),andletusassume
+that his temperature is measured every day four times and during on month.
+Thenthemeasuredvaluesbelongtopresentialswhichareexhibitedatthetime-
+points of measurement.
+8.4 Immanent Structure of Processes
+In this section we investigate the immanent structure of processes based upon
+thetypesofchangeoccurringinit..Usingthenotionsofdiscreteandcontinuous
+change, but also states, processes can be subdivided according to the nature of
+changes occurring within a process and sccording to their combinations. First,
+there are processes in which all (non-coinciding) internal boundaries determine
+subprocesses that exhibit continuous changes. These are continuous processes,
+described e.g. in mechanics (vergl Hermes: Axiomatic Method).
+
+===== [原文第 39 页] =====
+
+34
+8.4.1 States
+A process p is a state with respect to the universal u, briefly a u-state, if every
+boundaryofpinstantiatesu.pissaidtobeastrongu-stateif,additionally,there
+are no disjoint subuniversals of u ,u of u and no boundaries e ,e which are
+1 2 1 2
+separated by u ,u , i.e. e :: u , and e :: u . Every strong u-state is a u-state,
+1 2 1 1 2 2
+but not conversely.
+If p is a strong u-state, then there exists an extensionally mimimal sub-
+universal v of u such that p is a strong v-state. This is not true for u-states.
+Furthermore, if the universal u does not contain any proper subuniversal then
+anyu-stateisastrongu-state.Strongu-statesarealreadydeterminedbycertain
+minimal universals.
+8.4.2 Continuous Processes
+A process p is said to be continuous if p has no discrete changes and p is the
+mereological sum of continuous changes and states. If a process p is continuous
+thenthepartitionintocontinuouschangesandstatesisnotnecessarilyuniquely
+determined. An example is a circular motion of a body.
+8.4.3 Discrete and Discrete-Continuous Processes
+Discrete Processes
+But discrete changes may alternate with periods without changes (based on the
+same universals). Those parts of a process without changes may be called a
+state,whichconstitutesitsowntypeofprocess.States,however,areanotionas
+relative as changes. A process is said to be discrete if it composed of states and
+discrete changes
+Discrete-Continuous Processes
+These processes are formed of discrete processes and continuous parts, hence
+such a process is e mereological sum of discrete and continuous processes.
+8.4.4 Discreteless and General Processes
+Disreteless Processes
+A process is said to be discreteless if it does not contain any discrete change.
+Continuous processes are always, by definition, discreteless. Is every dsicreteless
+process continuous?
+General Processes
+Inthissectionweconsiderthecasethatnorestrictionisproposed(fixed)forthe
+distribution of universals over the boundaries of a process. Let I be a chronoid,
+and Bd(I) the set of all boundaries of I. Furthermore, let be {u ,...,u } a set
+1 k
+of universals whose instances are presentials, we assume that these universals
+ares pairwise extensional disjoint. Let f be a function Bd(I) −→ {u ,...,u }.
+1 k
+DoesthereexistsaprocesspsuchthatphastemporalextensionI andforevery
+time-boundary t of Bd(I) holds that e(t) is an instance of f(t)?
+In summary, three common kinds of processes can be identified: continuous
+processes based on intrinsic changes, states, and discrete processes made up of
+alternating sequences of extrinsic changes and states or continuous processes.
+
+===== [原文第 40 页] =====
+
+35
+8.5 Simple and Complex Processes
+Anotherdissectionofthecategoryofprocessesisgearedtowardthecomplexityof
+the process boundaries in their nature as presentials. Consider a person walking
+compared to a clinical trial. In the first case, the process of walking focusses
+on the person only (and its position in space), whereas the clinical trial is a
+process with numerous participants and an enormous degree of complexity and
+interlacement.Itisclearthateveryprocessisembeddedinreality,sothewalking
+isnotseparatedfromtheworldandcouldbeconsideredwithmorecomplexity18
+However, processes often refer to specific aspects of their participants, so that
+dividing simple and complex processes appears to be useful.
+A process is called simple if its process boundaries are simple presentials
+or even mere qualities of presentials. In contrast to simple processes, complex
+processes involve more than a single presential at their boundaries.
+A finer classification of simple processes (according to the nature of its pre-
+sentials) could be quality-process and material-structure-processes.
+8.6 Processes and Space-Time-Regions
+Processes are not directly related to space, but such a relation can be derived
+from the process boundaries (which are presentials).19
+Withmaterial-structureprocesses,eachboundarycomprisesexactlyonema-
+terial structure e(t), where t denotes the corresponding time-boundary. In this
+case, the convex frame f of the topoid occupied by e(t) can be defined, denoted
+by convf(e(t), f). In order to assign some topoid to the overall process we con-
+sider the convex closure of every frame f which is assigned to some e(t) for any
+time-boundary t in the duration of the process.
+Withrespecttoqualityprocesses,anadditionalstephastobetaken,because
+qualities do not exhibit a direct relation to space. Therefore, for each boundary
+of the quality process, one must determine the material structure the quality
+inheresin.Theconstructionformaterial-structureprocessescanthenbeapplied
+to these material structures.
+For complex processes, which involve a system of material structures and
+qualities, both approaches can be combined. First, the inherence closure of all
+qualitiesineachprocessboundaryisderived.Thenonecandeterminetheconvex
+closure for each of the material structures found. The final step integrates all
+topoids determined in this way within a single convex closure, which is then
+assigned to the complex process as its spatial location.
+8.7 Artefactual Processes
+Anmaterialobjectisanartefactifitwasdesignedandproducedbyasubejct,a
+humanbeing.Similarly,weintroducethenotionofaartefactualprocess.whichis
+18 The categories of situations and situoids as discussed in sect. 12 are a first attempt
+to account for this in a systematic manner.
+19 This resembles the idea of “indirect qualities” in [40].
+
+===== [原文第 41 页] =====
+
+36
+desingedbyhumanbeings.Amongthemthereaexecutionsofsoftwareprograms,
+or the realization of a plan to achievce certain goals.
+8.8 Categories and Patterns of Processes
+Above we have presented two ways of classifying processes, first into as either
+discrete or continuous, and second as either simple or complex processes. How-
+ever, neither is well suited as a general process classification, because the first
+case is a relative notion, whereas the second one is very structural in nature
+andappearsusefulfromatechnicalpointofview.Philosophicalliteratureoffers
+some other classifications which we analyze below.
+Casati and Varzi [16] draw a classical distinction of what they call events
+(“things that happen“) between activities, achievements, accomplishments, and
+states20. This classification is summarized in table 1. The classification criteria
+are homogeneity, culmination, and instanteity. An event is homogeneous if the
+same description applies to its sub-events. Culmination is understood as having
+a natural finishing point. Instantaneity refers to the duration of the event.
+Type of Event Homogeneity Culmination Instantaneity Example
+Activity homogeneous never culminatesextended in timeJohn is walk-
+ing uphill.
+Accomplishmentnot homogeneousmay culminate extended in timeJohn is climb-
+ing a moun-
+tain.
+Achievement not applicable is a culmination instantaneous John reaches
+to top of the
+mountain.
+State homogeneous not applicable not applicable John knows
+the mountain.
+Table 1. Types of events compiled according to [16]
+Obviously, these types involve more kinds of occurrents than only processes.
+First, achievements appear to be extrinsic changes, as they are assumed to hap-
+pen instantaneously. The choice of extrinsic changes, as opposed to intrinsic, is
+based on the notion of culmination which seems to refer to a realizable differ-
+ence. States, as defined by Casati and Varzi [16] seem to refer to the realm of
+relations and facts, since there are no changes (in an intuitive sense) involved.
+Whatremainsareachievementsandaccomplishments,whichareatleastex-
+tended in time like processes. However, we doubt that these are an adequate
+classification of processes due to relying on the notion of homogeneity. Homo-
+geneity is not a property of a process individual, but it is a property of some
+20 Note here that this is a different notion of state. A substantiation of this is given
+below.
+
+===== [原文第 42 页] =====
+
+37
+process universal, like walking. Neglecting granularity aspects, one can agree
+that all temporal parts of an individual walking are also instances of walking.
+However, this is not a property of the individual. For instance, we may extend
+thedescriptionto“JohnwalksfromAtoB.”,whichstillreferstoawalking,but
+more precisely to a walking from A to B. The latter is no longer homogeneous,
+but it has the same instance.
+Culminationallowsforasimilarargument.Itseemstobebasedonidentifying
+whatcanbederivedattheendoftheprocess.Aculminatingeventisassociated
+with an end point. This does not mean, however, that a non-culminating event
+does not have an end point. Each walking of John finds an end, and could thus
+also be classified as an accomplishment in the form, John walked to X.
+For the above reasons, we refrain from accepting the distinction between
+achievements and accomplishments as a classification for process individuals,
+althoughweacknowledgethatthesetermsrefertoprocessuniversals.Notethat
+difficult questions of the identity of processes touch the issues just discussed.
+Nevertheless,wewillnotaddresssuchissues,astheyarenotinthefocusofthis
+work.
+9 Properties
+Things can have certain characteristics. To express them, natural and artificial
+languagesmakeuseofsyntacticelementslikeadjectives/adverbs,orattributes/
+slots,respectively.Examplesare:theseverityofarhinitis(asevereorminor);the
+shape of a nose (bulbous, pointy, flattened); the size of a filing cabinet; the size
+of a clinical trial (the number of participating patients); the number of centers
+comprisingmono-andmulti-centertrials;theageofapatient(whichmayaffect
+the inclusion or the exclusion in a trial); the reputation of a university.
+In the following, we present the GFO account on properties, which consists
+of two parts: First, the distinction between abstract property universals and
+their concrete instances, which are called property individuals.21 Second, both
+property universals and property and individuals must be distinguished from
+their respective values.
+9.1 Property Universals and Their Values
+At the abstract (universal) level, we distinguish between property universals
+and their values, which include the difference between phrases like “the size of
+a cabinet” and “a big cabinet”. The first phrase refers to a certain aspect of
+the cabinet. The second phrase refers to a value of this property of the cabinet,
+which reflects a relationship between the property universal, x, and the same
+property as exhibited by another entity, y.
+Valuesofpropertyuniversalsusuallyappearingroupswhicharecalledvalue
+structures ormeasurementsystems.Eachofthesestructurescorrespondstosome
+21 In earlier texts these were referred to as “properties” and “qualities”.
+
+===== [原文第 43 页] =====
+
+38
+property universal. More intuitively, one could say that the property may be
+measured with respect to some measurement system. For instance, sizes may be
+measured with the values “small”, “big”, or “very big”, which are the elements
+of one value structure. This structure and the particular values of the sizes of,
+e.g. a cabinet and a desk, respectively, allow for comparison of their sizes.
+The notion of a value structure of a property is similar to a quality dimen-
+sion in [21]22. Further, value structures are related to quality spaces in [39]23.
+Note, however, that various types of value structures can be found for the same
+property. Of course, one is tempted to include all these value structures within
+one comprehensive or “objective” structure. The latter would cover all values,
+such that any other structure appears as a selection of values of the objective
+structure. Instead of this, we currently consider it better to have distinct value
+structures(e.g.basedonsomemeasurementinstrument),whichmayafterwards
+be aligned and composed into a broader structure, than to have a pre-defined
+“objective” structure. One reason for our approach is that the precise objective
+structure is unknown for most properties (choosing real numbers as isomorphic
+mayoftencomprisetoomanyvalues).Inaddition,allmeasurementinstruments
+are restricted to a certain range of values, which can be measured using this
+instrument.
+Within a value structure, several levels of generality may be distinguished,
+but, preliminarily, we understand value structures to be sets of values. Often
+it appears that a notion of distance can be defined, and that certain layers of
+valuestructuresareisomorphictosomesubsetofrealnumbers,whichallowsfor
+a mapping of values to pairs of a real number and a unit, as in the case of “10
+kg”.
+9.2 Property Individuals and Their Values
+Coming to concrete entities, one can observe, that e.g. size (“the size of a filing
+cabinet”) can be a property of other entities apart from filing cabinets, as it is
+a universal. Hence the question arises whether the size of the particular cabi-
+net and the size of some other particular entity is literally the same entity. To
+answer this question, we introduce the distinction between property universals
+andpropertyindividuals(regardingthesetwocategories,notetheterminological
+and conceptual affinity with [39]).
+Inourexample,wecandifferentiatebetweentwoentities:“thesize”and“the
+size of that cabinet”. The size is a property universal (as introduced above).
+Because it is a universal, it is independent of the filing cabinet. But apart from
+the universal, we find the particular size of the particular cabinet, which exists
+only in the context of this cabinet and therefore existentially depends on it. We
+callindividualsofthiskindpropertyindividuals.Tosaythatanindividualentity
+22 Note that the term “property value” here resembles G¨ardenfors’ notion of “prop-
+erty”, our “property” his “quality dimension”
+23 Aqualityspaceconsistsofall“quales”(ourpropertyvalues)ofsome“quality”(our
+property)
+
+===== [原文第 44 页] =====
+
+39
+has a property means that there is a quality individual which is an instance of
+the property universal and that this property individual inheres in its bearer.
+Sothe“sizeofthatcabinet”isapropertyindividualthatinheresinthecabinet,
+while “size” is a property universal, of which the quality is an instance.
+We introduce values of property individuals, which are analagous to values
+of property universals. For example, big and small may be the values of the
+size universal, whereas a particular big or small of some cabinet is the value
+of an individual quality, namely the size of that cabinet. Values of property
+individuals are individuals instantiating the corresponding property universals’
+values. Moreover, the particular value x is linked to a property individual y by
+the relationship value(x,y).
+9.3 Classification of Property Universals
+It should be stated explicitly that values of property universals are not con-
+sidered as specialisations of property universals. Properties themselves can be
+classifiedandsubdividedinvariousways.Onenaturalwaytoclassifyperceptible
+properties is assigning them based on the way in which they are perceived. This
+leads to visible properties (like lengths and color), smells, tastes (e.g. sweetness,
+bitterness) and so on.
+However, there are also more formal classification principles for properties,
+for instance, according to the categories of the characterized entities. The fol-
+lowing subcategories of properties are preliminarily distinguished with respect
+to the categories their bearers belong to. Note that for each category a different
+subrelation of has-quality may be introduced, in order to integrate relationships
+that are fairly established.
+– Qualities of material structures, e.g. the color of a ball,
+– Qualities of processes, e.g. the average speed of an object’s movement, run-
+ning for half an hour, and
+– Qualities of qualities, e.g. a color’s hue or brightness.
+9.4 Properties of Processes
+10 Object-Process Integration
+Inthissectionwestudytheinter-relationsbetweenprocessesandotherentities.
+InGFO,processesarethemostfundamentalcategoryofindividuals.Presentials
+may be derived from processes; on the other hand, persistants and perpetuants
+play a special role, that cannot be reduced to processes.
+10.1 Processes and Presentials
+Presentials are dependent entities, they depend on processes, they may derived
+from processes. Every presential is a part of the boundary of process. hence we
+may formulate the following axiom:
