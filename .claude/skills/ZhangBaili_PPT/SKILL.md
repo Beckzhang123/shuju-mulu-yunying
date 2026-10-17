@@ -2,13 +2,22 @@
 name: ZhangBaili_PPT
 description: 用于百丽品牌PPT的原稿取证、业务逻辑可视化与设计复核。先以WPS原生对象及文件关系链核对参考，再将核心信息、节点关系、空间图式、颜色层次与阅读路径联合设计。支持个人百丽母版、逐页证据、原生效果对照和咨询图式选择；不把色值频率当语义、不以机械检查代替审美验收。触发：百丽PPT、百丽母版、ZhangBaili_PPT、按数据目录方法论风格设计、拆解PPT视觉逻辑。
 agent_created: true
-version: 2.4.1
+version: 2.4.3
 metadata:
   category: design
   validation_status: partial_E4_accepted_2026-10-17_five_stage_methodology_page_collab_protocol_absorbed
 ---
 
 # 百丽PPT：从业务逻辑到视觉表达
+
+## 0.13 复刻实战经验（v2.4.2 增：四代理首战数据目录方法论沉淀）
+
+**做复原复刻任务前先读 `references/复刻实战经验_四代理首战.md`**，五坑五修法+可复用管线：
+
+- **原生构建五坑**：①spPr 子序违规→全序重排（xfrm→prstGeom→fill→ln→effect→3D）②MSO_SHAPE 映射不全→**prst 直写 prstGeom@prst**（覆盖187种）③组内坐标是组坐标系→**chOff/chExt 父组变换链**④连接线 rot 丢失→**从源回填 xfrm@rot**（LibreOffice 按锚点重算会遮蔽，WPS 打开显形——不能以 LO 渲染当跨引擎验收）⑤连接点 idx 退化 0→回填源 idx（1.49→0.96%）
+- **基线对比纪律**：受控像素对比只做同文件改前/改后（LO 同文件 0 差、跨页数文件 0.15-3.2% 字形子集噪声）
+- **复刻管线**：zip 级字节保真底稿 → 源页+复刻页同文件对照 → add_shape+DrawingML 注入（非整元素拷贝）→ 真绑定数据驱动 + D 边不补绑 → **id_map 落盘**（核验必须经映射否则全误报）
+- **四代理参数**：A8/B18/C39/D18/E9 分钟；C 的 P0 退化清单→数据核验=G7 执行；E 方法监督与 D 结果审计互补
 
 ## 0.12 协作协议与验收体系（v2.4.0 增：完整吸收 Kimi 交接包）
 
@@ -139,6 +148,12 @@ for _st in slide._element.findall('.//{...presentationml...}style'):
 
 **同构姊妹页**：同系列多页（业务目录框架/指标目录框架）用同一构建函数产出，保证图式/间距/色板完全一致。
 
+
+## 0.14 工程陷阱三条（v2.4.3 增，源自 99 页总图集重建十批实战）
+
+- **grad() 子序纪律**：`shadow.inherit=False` 会先在 spPr 插入 `effectLst`；此后手工 `SubElement` 追加的 `gradFill/ln` 落在其后 = **OOXML schema 违规**（合法序：xfrm→prstGeom→fill→ln→effectLst）。修法：追加后 `spPr.remove(el); effectLst.addprevious(el)` 归位。solid() 走 python-pptx API 自动插对位置，不受影响。
+- **LibreOffice 渲染锁**：孤儿 soffice 进程占用用户 profile 会让后续转换静默挂起。批量转换一律加 `-env:UserInstallation=file:///tmp/lo_<任务名>` 独立 profile。
+- **QA 阈值误报**：白→浅绿渐变卡上半段亮度 247-255，墨量阈值 `<245` 会把整卡误判为"空白"；角落墨量法对渐变卡天然低判，判空前先看渐变设计预期。另一个实测：analyze_image 类远程目检**并发必失败**，只能单发。
 
 ## 0.13 双向配平与逻辑图形化（v2.4.1 增，源自第一批 5 页返工复盘）
 
