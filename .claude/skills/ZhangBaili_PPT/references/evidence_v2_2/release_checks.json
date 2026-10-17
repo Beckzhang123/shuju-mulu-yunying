@@ -1,0 +1,141 @@
+{
+  "version": "2.2.0",
+  "scope": "资源、脚本、回归、实际WPS回读；非用户审美认证",
+  "new_tool_tests": [
+    {
+      "case": "successful_six_named_objects",
+      "pass": true
+    },
+    {
+      "case": "text_geometry_links_unchanged",
+      "pass": true
+    },
+    {
+      "case": "source_overwrite",
+      "blocked": true
+    },
+    {
+      "case": "existing_output",
+      "blocked": true
+    },
+    {
+      "case": "missing_shape",
+      "blocked": true
+    },
+    {
+      "case": "invalid_page",
+      "blocked": true
+    },
+    {
+      "case": "duplicate_target",
+      "blocked": true
+    },
+    {
+      "case": "invalid_opacity",
+      "blocked": true
+    },
+    {
+      "case": "invalid_color",
+      "blocked": true
+    },
+    {
+      "case": "empty_targets",
+      "blocked": true
+    },
+    {
+      "case": "effect_graph_rejected",
+      "blocked": true
+    },
+    {
+      "case": "presentation_order_not_slide_filename",
+      "pass": true
+    }
+  ],
+  "new_tools_all_pass": true,
+  "readback_status": "PASS_MECHANICAL_ONLY",
+  "readback_exact_pixels": true,
+  "text_overflows": [],
+  "semantic_links_missing": [],
+  "semantic_links_unbound": [],
+  "contract_regressions": [
+    {
+      "case": "unknown_core_edge",
+      "delivery_status": "BLOCKED",
+      "no_auto_accept": true
+    },
+    {
+      "case": "empty",
+      "delivery_status": "FAIL",
+      "no_auto_accept": true
+    },
+    {
+      "case": "malformed_nodes",
+      "delivery_status": "FAIL",
+      "no_auto_accept": true
+    },
+    {
+      "case": "bare_pass",
+      "delivery_status": "FAIL",
+      "no_auto_accept": true
+    },
+    {
+      "case": "invalid_master",
+      "delivery_status": "FAIL",
+      "no_auto_accept": true
+    },
+    {
+      "case": "zero_inventory",
+      "delivery_status": "FAIL",
+      "no_auto_accept": true
+    },
+    {
+      "case": "unknown_node_ref",
+      "delivery_status": "FAIL",
+      "no_auto_accept": true
+    },
+    {
+      "case": "nonobject_root",
+      "delivery_status": "FAIL",
+      "no_auto_accept": true
+    },
+    {
+      "case": "self_reported_pass",
+      "delivery_status": "UNKNOWN",
+      "no_auto_accept": true
+    }
+  ],
+  "unchanged_existing_scripts": [
+    "scripts/wps_native_probe.py",
+    "scripts/wps_native_ablation.py",
+    "scripts/wps_transfer_example.py",
+    "scripts/design_plan_validator.py"
+  ],
+  "syntax_checked": [
+    "wps_native_probe.py",
+    "wps_native_ablation.py",
+    "wps_transfer_example.py",
+    "design_plan_validator.py",
+    "repair_native_effects.py",
+    "wps_saved_readback.py"
+  ],
+  "json_parsed_before_report": 23,
+  "cli_help": [
+    {
+      "script": "repair_native_effects.py",
+      "help_exit_code": 0
+    },
+    {
+      "script": "wps_saved_readback.py",
+      "help_exit_code": 0
+    }
+  ],
+  "missing_document_references": [],
+  "generic_validator": {
+    "status": "NOT_PASSED",
+    "exit_code": 1,
+    "message": "Name 'ZhangBaili_PPT' should be hyphen-case (lowercase letters, digits, and hyphens only)",
+    "reason": "保留用户指定名称ZhangBaili_PPT；通用命名仅允许小写连字符，不改名，不宣称通用安装认证"
+  },
+  "v2_1_archive_preserved_sha256": "919756024e3c0266412b8cea515ac3ab9c600e5fb74b26bd2bdb82d024710bd8",
+  "user_acceptance": "UNKNOWN"
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "audit_mode": "只读静态审计；原行号基于V1备份，不执行旧脚本",
+  "findings": [
+    {"id":"AUD-01","file":"scripts/wps_deep_probe.py","line":"48-57","evidence":"旧手写枚举把51/52标成CurvedUpArrow/CurvedDownArrow；本轮WPS类型库确认51=Pentagon、52=Chevron，47/48才是曲线箭头。","risk":"形状识别污染后续阶段图式规则。","action":"使用真实COM枚举与XML prst交叉核对；停用旧映射及派生规则。"},
+    {"id":"AUD-02","file":"scripts/baili_deck.py","line":"45-46,98,205,217-232","evidence":"pick返回pt，绘制按px除2；旧rule_extract和abstract_system又把COM点值除12700。","risk":"尺寸缩半及坐标趋零。","action":"统一pt合同，边界换算，旧均值不得当标准尺寸。"},
+    {"id":"AUD-03","file":"scripts/baili_deck.py","line":"109,122,130-133","evidence":"透明度0.81错误写成alpha81000，正确19000；effectLst重复追加。","risk":"透明度反转与结构失真。","action":"已修opacity=1-transparency和复用effectLst；旧Deck仍仅供显式legacy实验。"},
+    {"id":"AUD-04","file":"scripts/deep_unpack.py","line":"78,87-101,135-159,177-179","evidence":"页序直接当slideN，未追完整主题关系；正则混合文字和形状填充；描边计数未填。","risk":"错页、错主题与角色混淆。","action":"以presentation关系和继承链结构化解析替代，保留UNKNOWN。"},
+    {"id":"AUD-05","file":"scripts/pattern_cluster.py","line":"41-128,233,263-291","evidence":"无文本含义和关系特征，按暖色判输出、深底有影判主节点，多个比例硬编码；精确组合次数与语义大类数混淆。","risk":"外观分桶被冒充语义学习。","action":"撤回97%覆盖、结论限一处、主节点必有影；关系优先并明确D推断。"},
+    {"id":"AUD-06","file":"scripts/check_fontsize.py","line":"29-39,66-75,97-99","evidence":"ok or struct_ok允许平均值掩盖硬违规；仅查顶层显式字号。","risk":"漏检仍给PASS。","action":"撤销生产验收资格；UNKNOWN不并入PASS，按实际使用场景核读。"},
+    {"id":"AUD-07","file":"scripts/check_align.py","line":"44-68,84,112-124","evidence":"仅顶层AUTO_SHAPE首段，零覆盖仍全部居中；未测实际渲染边界。","risk":"对齐假PASS。","action":"仅历史辅助；新验收要求实际边界、段落、宿主与覆盖范围。"},
+    {"id":"AUD-08","file":"scripts/verify_editable.py","line":"38-58,79-97,128-129","evidence":"仅顶层计数，hasattr即算可编辑；组内截图可漏检；合法logo图片触发FAIL。","risk":"可编辑性误判与品牌资产误拒。","action":"按信息主体递归核查；禁止整页截图，不误拒品牌装饰。"}
+  ]
+}

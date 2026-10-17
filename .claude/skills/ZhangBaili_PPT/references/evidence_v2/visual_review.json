@@ -1,0 +1,27 @@
+{
+  "scope": "原稿视觉审查与原生效果试验的设计解释；建议不等于已实施优化",
+  "review_sources": ["visual-critic对原稿静态图片的阅图结果", "主线程对p12原生效果对照及迁移页的实际阅图"],
+  "reviewed_source_pages_with_retained_detail": [1,12,13,15,24,26,34,36],
+  "full_deck_review": {"rendered_pages": 36, "detailed_visual_review_status": "PARTIAL", "method": "保留可追溯记录的重点页静态阅图；全部36页已有文字逻辑分析与渲染", "limits": ["不将全书渲染等同全书逐字视觉验收", "不是所有连接端点验证", "不是用户眼动或阅读实验"]},
+  "actions": [
+    {"page":1,"finding":"底部斜梁与装饰可能和三阶段争夺注意力","keep":"三阶段、L1/L2/L3、建设链与状态图例","action":"迁移时先弱化无业务作用装饰，保留有文字关系的底部总结","verify":"缩略图识别三大区块，逐条核对底部关系","counterexample":"不能把所有斜梁都删除，部分承载建设关系","status":"NOT_IMPLEMENTED"},
+    {"page":12,"finding":"中间输出标注存在紧窄换行","keep":"动作与成果对应、候选与确认状态","action":"扩大输出文字空间，统一内边距，不以无限缩字解决","verify":"原尺寸逐项阅读并核对结果归属","counterexample":"灰蓝产物不是可删注释","status":"NOT_IMPLEMENTED"},
+    {"page":12,"finding":"跨区反馈与阶段推进并存","keep":"所有实际端点、箭头、两种目录跨度","action":"先为回馈线留通道，再放动作块和输出标注","verify":"分别追踪正向、反向、汇聚、范围","counterexample":"不能改成四列单链","status":"NOT_IMPLEMENTED"},
+    {"page":13,"finding":"方法编号容易被误读为先后","keep":"L1用①，L2用①+②","action":"突出方法适用映射，降低无必要的重复强调","verify":"读者能说出各层级适用方法","counterexample":"不可新增①→②流程箭头","status":"NOT_IMPLEMENTED"},
+    {"page":13,"finding":"原则正文密集","keep":"不一定一一对应、同级不交叉、下级完整覆盖等限定","action":"统一规则段落宽度与对齐，给条件词清晰层级","verify":"逐条对照实例，不丢限制条件","counterexample":"只做关键词卡片会损失原则含义","status":"NOT_IMPLEMENTED"},
+    {"page":15,"finding":"顶栏六步与执行层不是同一条路径","keep":"双输入、分流、判断、返工、确认、认责","action":"加强编号与区域映射，不补造导航之间的业务线","verify":"分别阅读导航和实际处理路径","counterexample":"不能压成六步直线","status":"NOT_IMPLEMENTED"},
+    {"page":15,"finding":"是/否文字与分区虚线可能混淆","keep":"两道验证及返工出口","action":"分支标签贴近所属出线，让边界与流向采用可辨线型","verify":"每个出口都有可读条件和目标","counterexample":"虚线在原页未必表示未知关系","status":"NOT_IMPLEMENTED"},
+    {"page":34,"finding":"跨能力接口说明与连线密集","keep":"数据目录产品/数据平台能力图例及重复编号触点","action":"给接口说明留空，保留中央双目录及跨域协作","verify":"沿每条业务路径核对输入、资产状态、接口和反馈","counterexample":"浅黄是能力类别，不能简单降级为灰色次要项","status":"NOT_IMPLEMENTED"}
+  ],
+  "ablation_interpretation": {
+    "status":"E3_仅四阶段条效果对照",
+    "evidence":"ablation_v2/ablation_results.json",
+    "baseline":"完整副本和删除其他页后的基线均与源页0像素差",
+    "interpretation_level":"D_基于可见对照的条件性解释",
+    "three_d":"关闭材质/光照主要改变绿色呈现的明度和色感，不证明有凸起厚度",
+    "shadow":"关闭阴影弱化边缘的柔和层次和浮起感",
+    "outline":"关闭白描边弱化阶段箭头的边缘分隔",
+    "limits":"像素变化不是审美/注意力贡献，不可相加；不得外推全书"
+  },
+  "not_performed": ["GPU训练", "真实眼动实验", "用户复述测试", "全36页逐对象语义验收"]
+}
