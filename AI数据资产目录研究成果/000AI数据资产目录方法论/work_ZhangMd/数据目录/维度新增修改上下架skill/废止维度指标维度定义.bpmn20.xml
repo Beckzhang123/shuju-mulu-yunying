@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.activiti.org/test">
+  <process id="DIMENSION_DEL" name="废止维度指标维度定义" isExecutable="true">
+    <startEvent id="kasi" name="开始"></startEvent>
+    <userTask id="erw" name="标准审批员审批" activiti:priority="1"></userTask>
+    <sequenceFlow id="sid-4AD9C632-67AB-4743-B488-58F08286F112" sourceRef="kasi" targetRef="erw"></sequenceFlow>
+    <exclusiveGateway id="sid-C329FE37-C488-4185-A623-396AE9BA8ECA"></exclusiveGateway>
+    <sequenceFlow id="sid-B058EEEF-4BCA-40FA-BDE4-2AB8516D6032" sourceRef="erw" targetRef="sid-C329FE37-C488-4185-A623-396AE9BA8ECA"></sequenceFlow>
+    <userTask id="assa" name="数据标准专员修改" activiti:priority="2">
+      <extensionElements>
+        <activiti:taskListener event="create" class="cn.sunline.systemconfig.activiti.listener.ApplyOperExecutionListener"></activiti:taskListener>
+      </extensionElements>
+    </userTask>
+    <endEvent id="jieshu" name="结束"></endEvent>
+    <exclusiveGateway id="sid-1AB8C378-F447-4BE2-97D4-F051B37D59E7"></exclusiveGateway>
+    <sequenceFlow id="sid-64780281-D7EE-4F38-BA38-3B472F6CD024" sourceRef="assa" targetRef="sid-1AB8C378-F447-4BE2-97D4-F051B37D59E7"></sequenceFlow>
+    <sequenceFlow id="qqqq" name="通过" sourceRef="sid-C329FE37-C488-4185-A623-396AE9BA8ECA" targetRef="jieshu">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${datastate==1}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="zzzz" name="不通过，返回修改" sourceRef="sid-C329FE37-C488-4185-A623-396AE9BA8ECA" targetRef="assa">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${datastate==2}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="uuuu" name="不修改，提交结束" sourceRef="sid-1AB8C378-F447-4BE2-97D4-F051B37D59E7" targetRef="jieshu">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${datastate==0}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="fdgggg" name="修改提交审批" sourceRef="sid-1AB8C378-F447-4BE2-97D4-F051B37D59E7" targetRef="erw">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${datastate==1}]]></conditionExpression>
+    </sequenceFlow>
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_DIMENSION_DEL">
+    <bpmndi:BPMNPlane bpmnElement="DIMENSION_DEL" id="BPMNPlane_DIMENSION_DEL">
+      <bpmndi:BPMNShape bpmnElement="kasi" id="BPMNShape_kasi">
+        <omgdc:Bounds height="30.0" width="30.0" x="60.0" y="135.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="erw" id="BPMNShape_erw">
+        <omgdc:Bounds height="80.0" width="100.0" x="147.0" y="112.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="sid-C329FE37-C488-4185-A623-396AE9BA8ECA" id="BPMNShape_sid-C329FE37-C488-4185-A623-396AE9BA8ECA">
+        <omgdc:Bounds height="40.0" width="40.0" x="292.0" y="132.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="assa" id="BPMNShape_assa">
+        <omgdc:Bounds height="80.0" width="100.0" x="262.0" y="255.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="jieshu" id="BPMNShape_jieshu">
+        <omgdc:Bounds height="28.0" width="28.0" x="465.0" y="138.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="sid-1AB8C378-F447-4BE2-97D4-F051B37D59E7" id="BPMNShape_sid-1AB8C378-F447-4BE2-97D4-F051B37D59E7">
+        <omgdc:Bounds height="40.0" width="40.0" x="292.0" y="375.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="sid-64780281-D7EE-4F38-BA38-3B472F6CD024" id="BPMNEdge_sid-64780281-D7EE-4F38-BA38-3B472F6CD024">
+        <omgdi:waypoint x="312.19900497512435" y="335.0"></omgdi:waypoint>
+        <omgdi:waypoint x="312.4" y="375.4"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="fdgggg" id="BPMNEdge_fdgggg">
+        <omgdi:waypoint x="292.5" y="395.5"></omgdi:waypoint>
+        <omgdi:waypoint x="197.0" y="395.5"></omgdi:waypoint>
+        <omgdi:waypoint x="197.0" y="192.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="qqqq" id="BPMNEdge_qqqq">
+        <omgdi:waypoint x="331.5572289156627" y="152.44277108433735"></omgdi:waypoint>
+        <omgdi:waypoint x="465.0000631257623" y="152.0420418524752"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="uuuu" id="BPMNEdge_uuuu">
+        <omgdi:waypoint x="331.5" y="395.5"></omgdi:waypoint>
+        <omgdi:waypoint x="479.0" y="395.5"></omgdi:waypoint>
+        <omgdi:waypoint x="479.0" y="166.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="zzzz" id="BPMNEdge_zzzz">
+        <omgdi:waypoint x="312.4330985915493" y="171.5669014084507"></omgdi:waypoint>
+        <omgdi:waypoint x="312.140350877193" y="255.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="sid-B058EEEF-4BCA-40FA-BDE4-2AB8516D6032" id="BPMNEdge_sid-B058EEEF-4BCA-40FA-BDE4-2AB8516D6032">
+        <omgdi:waypoint x="247.0" y="152.2164502164502"></omgdi:waypoint>
+        <omgdi:waypoint x="292.4130434782609" y="152.41304347826087"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="sid-4AD9C632-67AB-4743-B488-58F08286F112" id="BPMNEdge_sid-4AD9C632-67AB-4743-B488-58F08286F112">
+        <omgdi:waypoint x="90.0" y="150.0"></omgdi:waypoint>
+        <omgdi:waypoint x="118.5" y="150.0"></omgdi:waypoint>
+        <omgdi:waypoint x="118.5" y="152.0"></omgdi:waypoint>
+        <omgdi:waypoint x="147.0" y="152.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
