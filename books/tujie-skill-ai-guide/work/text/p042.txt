@@ -1,0 +1,45 @@
+1.3，打开技能文件夹看看 | 25
+
+1.3.3 ”技能存放在哪里
+
+et
+
+1. 云端智能
+
+扣子和 Manus 这类云端智能体的技能存放在云端服务器上，你只需要通过它们
+的网页界面进行添加和管理即可。
+
+2. 本地智能体
+本地智能体 (以 Claude Code 为例) 的技能存放按层级划分，主要分为两层。
+
+。 全局技能 (global skill): 存放在波浪号目录下 (如 ~/.claude/skills/)。它
+跟着电脑走，相当于你的“私有百宝箱”，在整台电脑上生效，打开任何项目
+都能蝴时调用。Claude 官方将全局技能称为“个人技能” (personal skill) ，但
+在绝大多数智能体中，大家习惯称之为全局技能。
+
+。 项目技能 (projectskilD)，存放在当前项目文件夹内 (如 <项目根目录>/.claude/
+skills/)。它跟着项目走，只在当前项目中生效。由于它存放在代码库里，
+
+团队成员可以直接共享。在 OpenClaw 等工具中，项目技能也被称为“工作
+区技能”(workspace skill) 。
+
+技能默认存放目录
+用 skill-creator 等命令行工具创建的技能，通常默认放在全局目录下。
+
+除了这两层，Claude Code 还面向企业客户提供云端统一托管的“企业技能”，
+普通个人用户无须操心。
+
+3. 本地智能体的技能存放路径
+
+不同智能体的存放路径略有不同: Claude Code 用的是自己的路径，而大部分采纳
+Agent Skills 开放标准的智能体用的是统一的 .agents/skills/ 路径，如表 1-4 所示。
+
+表 1-4 ”本地智能体技能存放路径对照表
+
+智能体                         全局技能路径                            项目技能 / 工作区技能路径
+Claude Code          w/ .claude/skills/                 项目根目录/.claude/skil1s/
+OpenClaw            w/ .openclaw/skills/               <工作区>/skil1s/
+
+OpenCode 等       ~/ .agents/skills/           项目根目录/-agents/skil1s/
+
+WwWXx ebook-pdf

@@ -1,0 +1,1552 @@
+<html><body><h1>SAREF4AGRI（ETSI规范网页存档）</h1><body><table>
+<tr><td><b>原文标题</b></td><td>SAREF4AGRI: an extension of SAREF for the agriculture and food domain</td></tr>
+<tr><td><b>来源 URL</b></td><td>https://saref.etsi.org/saref4agri/</td></tr>
+<tr><td><b>页面类型</b></td><td>ETSI规范</td></tr>
+<tr><td><b>所属分类</b></td><td>03-行业本体/农业食品-AGROVOC_FOODON / SAREF4AGRI</td></tr>
+<tr><td><b>文章简介</b></td><td>农业SAREF扩展，文章§四.11</td></tr>
+<tr><td><b>抓取时间</b></td><td>2026-10-18 13:59</td></tr>
+<tr><td><b>抓取方式</b></td><td>requests+BeautifulSoup 全文抓取</td></tr>
+</table>
+<hr/>
+</body><h2>正文（全文照录）</h2><body>
+
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal fade" id="searchModal" tabindex="-1">
+<div class="modal-dialog modal-xl modal-dialog-centered">
+<div class="modal-content">
+
+<div class="modal-body">
+<input autocomplete="off" class="form-control form-control-lg mb-3" id="searchInput" placeholder="Type to search…" type="search"/>
+<div class="row">
+<div class="col-md-6">
+<h6>Pages &amp; Sections</h6>
+<ul class="list-group list-group-flush small" id="pagesResults"></ul>
+</div>
+<div class="col-md-6">
+<h6>Important Terms</h6>
+<ul class="list-group list-group-flush small" id="termsResults"></ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+
+
+
+<div class="offcanvas offcanvas-end border border-primary d-xxl-none" id="pageNavOffcanvas" tabindex="-1">
+
+<div class="toc offcanvas-body">
+<ul>
+<li>
+<a href="#clause-4">SAREF4AGRI ontology and semantics</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-4-1">Introduction and overview</a>
+</li>
+<li>
+<a href="#clause-4-2">SAREF4AGRI</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-4-2-1">Void</a>
+</li>
+<li>
+<a href="#clause-4-2-2">Platform, System and Deployment</a>
+</li>
+<li>
+<a href="#clause-4-2-3">Void</a>
+</li>
+<li>
+<a href="#clause-4-2-4">Animal, Crop and Soil (Feature of Interest)</a>
+</li>
+<li>
+<a href="#clause-4-2-5">Device</a>
+</li>
+<li>
+<a href="#clause-4-2-6">Property</a>
+</li>
+<li>
+<a href="#clause-4-2-7">Topology</a>
+</li>
+<li>
+<a href="#clause-4-2-8">Person and Organization</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#clause-4-3">Instantiating SAREF4AGRI</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-4-3-1">Livestock farming</a>
+</li>
+<li>
+<a href="#clause-4-3-2">Smart Irrigation</a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<a href="#ontology-reference">Ontology Reference</a>
+<ul class="list-unstyled">
+<li>
+<a href="#classes">Classes</a>
+</li>
+<li>
+<a href="#objectproperties">Object Properties</a>
+</li>
+<li>
+<a href="#dataproperties">Data Properties</a>
+</li>
+<li>
+<a href="#namedindividuals">Named Individuals</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#clause-6">References</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-6-1">Normative references</a>
+</li>
+<li>
+<a href="#clause-6-2">Informative references</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#acknowledgements">Acknowledgements</a>
+<ul class="list-unstyled"></ul>
+</li>
+</ul>
+</div>
+</div>
+<div class="container-fluid">
+<div class="row">
+
+<main class="col-12 col-xl-9 col-xxl-6" data-bs-smooth-scroll="true" data-bs-spy="scroll" id="pageContent" tabindex="0">
+<div class="container">
+<div class="alert alert-warning">NOTE: The text in this section is extracted from ETSI TS 103 410-6 (V2.1.1) 
+    <a href="#ref-0">[0]</a>, and therefore falls inside the 
+    <a href="https://www.etsi.org/intellectual-property-rights">ETSI IPR Policy</a>
+</div><h1 id="clause-4">SAREF4AGRI ontology and semantics</h1>
+<h2 id="clause-4-1">Introduction and overview</h2>
+<p>The present document is a technical specification of SAREF4AGRI, an OWL-DL ontology that extends SAREF <a href="#ref-1">[1]</a> for the agricultural domain. </p>
+<p>The present document is a major revision of the SAREF4AGRI ontology extension, developed in the context of the STF 641, using updated reference ontology patterns specified in ETSI TS 103 548 <a href="#ref-2">[2]</a> to solve the harmonization needs identified in ETSI TR 103 781 <a href="#ref-i-5">[i.5]</a>, with updated development framework and tools defined in ETSI TS 103 673 <a href="#ref-3">[3]</a>.The present document was originally developed in the context of the STF 534, an ETSI specialists task force that was established with the goal to extend SAREF <a href="#ref-1">[1]</a> for the domains of Smart Cities, Smart Industry &amp; Manufacturing, and Smart AgriFood (<a href="https://portal.etsi.org/STF/stfs/STFHomePages/STF534">https://portal.etsi.org/STF/stfs/STFHomePages/STF534</a>). The intention of SAREF4AGRI is to connect SAREF with existing ontologies (such as W3C SSN, W3C SOSA, GeoSPARQL, etc.) and important standardization initiatives in the Smart Agriculture and Food Chain domain, including ICAR for livestock data (<a href="https://www.icar.org/">https://www.icar.org/</a>), AEF for agricultural equipment (<a href="http://www.aef-online.org">http://www.aef-online.org</a>), Plant Ontology Consortium for plants (<a href="http://archive.plantontology.org">http://archive.plantontology.org</a>), AgGateway for IT support for arable farming (<a href="http://www.aggateway.org/">http://www.aggateway.org/</a>), as mentioned in the associated SAREF4AGRI requirements document ETSI TR 103 511 <a href="#ref-i-2">[i.2]</a>.</p>
+<p>To show the potential of SAREF4AGRI, the present document focuses on two examples, which are the "livestock farming" and "smart irrigation" use cases. Various other examples exist in the Smart Agriculture and Food Chain domain, such as arable farming, horticulture, agricultural equipment, greenhouses and food chain, as mentioned in <a href="#ref-i-2">[i.2]</a> (for an exhaustive list of use cases, see also the H2020 Large Scale Pilot "Internet of Food and Farm 2020 (IoF2020)" at <a href="https://iof2020.eu/trials">https://iof2020.eu/trials</a>). However, it was necessary to make actionable choices within the STF 534 timeframe and the available resources, thus livestock farming and smart irrigation have been chosen as the two initial examples to create SAREF4AGRI. As a next step, it is recommended to further refine the proposed livestock farming and smart irrigation examples to add relevant sensors that are not considered yet, and also consider additional use cases to create new releases of SAREF4AGRI, following and extending the examples provided in the present document. As all the SAREF ontologies, SAREF4AGRI is a dynamic semantic model that is meant to evolve over time. Therefore, the stakeholders in the AgriFood domain (starting from the ICAR, AEF and AgGateway initiatives) are invited to use, validate and provide feedback on SAREF4AGRI, collaborating with the SAREF ontology experts to improve and evolve SAREF4AGRI in an iterative and interactive manner, so that changes and additions can be incorporated in future releases of the present document.</p>
+<p>The livestock farming and smart irrigation use cases used as basis to create SAREF4AGRI in the present document are concerned with the integration of multiple data sources for the purpose of providing decision support services located on the local "Farm Management System" of the farmers or provided by a service over the network. Multiple data sources of interest include GPS, meteorological data (both historic and current), remote observation (via satellite sources such as Copernicus) and local observation using near or proximal sensors. As an extension of SAREF, which is a semantic model for IoT that describes smart devices and applications in terms of their functions, services, states and measurements <a href="#ref-1">[1]</a>, SAREF4AGRI is concerned with the description of proximal sensors that measure a variety of relevant parameters for agriculture, including: (on animal) movement, temperature, etc., (in the soil) moisture/humidity, Ph value, salinity, compaction, (on plant) plant colour (NDVI), etc. The measurements from these sensors need to be integrated by a decision support service to enable the planning of (for example) a treatment plan for animals (in a livestock scenario), or a decision to irrigate or harvest (in an irrigation, horticulture or greenhouse context). The requirements used to create the SAREF4AGRI extension specified in the present document are described in the associated ETSI TR 103 511 <a href="#ref-i-2">[i.2]</a>.</p>
+<p>The prefixes and namespaces used in SAREF4AGRI and in the present document are listed in <a href="#table-1">Table 1</a>.</p>
+<table id="table-1">
+<tr>
+<th>Prefix</th>
+<th>Namespace</th>
+</tr>
+<tr>
+<td>dct</td>
+<td><a href="http://purl.org/dc/terms/">http://purl.org/dc/terms/</a></td>
+</tr>
+<tr>
+<td>foaf</td>
+<td><a href="http://xmlns.com/foaf/0.1/">http://xmlns.com/foaf/0.1/</a></td>
+</tr>
+<tr>
+<td>geo</td>
+<td><a href="http://www.opengis.net/ont/geosparql#">http://www.opengis.net/ont/geosparql#</a></td>
+</tr>
+<tr>
+<td>owl</td>
+<td><a href="http://www.w3.org/2002/07/owl#">http://www.w3.org/2002/07/owl#</a></td>
+</tr>
+<tr>
+<td>rdf</td>
+<td><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#">http://www.w3.org/1999/02/22-rdf-syntax-ns#</a></td>
+</tr>
+<tr>
+<td>rdfs</td>
+<td><a href="http://www.w3.org/2000/01/rdf-schema#">http://www.w3.org/2000/01/rdf-schema#</a></td>
+</tr>
+<tr>
+<td>s4agri</td>
+<td><a href="https://saref.etsi.org/saref4agri/">https://saref.etsi.org/saref4agri/</a></td>
+</tr>
+<tr>
+<td>s4bldg</td>
+<td><a href="https://saref.etsi.org/saref4bldg/">https://saref.etsi.org/saref4bldg/</a></td>
+</tr>
+<tr>
+<td>saref</td>
+<td><a href="https://saref.etsi.org/core/">https://saref.etsi.org/core/</a></td>
+</tr>
+<tr>
+<td>sosa</td>
+<td><a href="http://www.w3.org/ns/sosa/">http://www.w3.org/ns/sosa/</a></td>
+</tr>
+<tr>
+<td>ssn</td>
+<td><a href="http://www.w3.org/ns/ssn/">http://www.w3.org/ns/ssn/</a></td>
+</tr>
+<tr>
+<td>time</td>
+<td><a href="http://www.w3.org/2006/time#">http://www.w3.org/2006/time#</a></td>
+</tr>
+<tr>
+<td>vann</td>
+<td><a href="http://purl.org/vocab/vann/">http://purl.org/vocab/vann/</a></td>
+</tr>
+<tr>
+<td>xsd</td>
+<td><a href="http://www.w3.org/2001/XMLSchema#">http://www.w3.org/2001/XMLSchema#</a></td>
+</tr>
+<caption id="Table_1"><a href="#table-1">Table 1</a>: Namespace Declarations</caption>
+</table>
+<p>Diagrams are to be interpreted using the Chowlk notation <a href="#ref-3">[3]</a>, <a href="#clause-9-7-2">Clause 9.7.2</a>.</p><h2 id="clause-4-2">SAREF4AGRI</h2>
+<h3 id="clause-4-2-1">Void</h3>
+<h3 id="clause-4-2-2">Platform, System and Deployment</h3>
+<p>The main entities in the modelling of platforms, systems and deployments are represented by the <code>ssn:System</code> and <code>ssn:Deployment</code> classes. Note that the design patterns for modelling these concepts have been taken from the W3C SSN ontology and, as a best practice for reuse, the SAREF4AGRI model refers directly to the URIs of the SSN (<a href="http://www.w3.org/ns/ssn/">http://www.w3.org/ns/ssn/</a>) and SOSA (<a href="http://www.w3.org/ns/sosa/">http://www.w3.org/ns/sosa/</a>) ontologies. </p>
+<p>The <code>ssn:System</code> class in the SSN ontology represents a system and is components as specific devices, actuators or sensors. Moreover, the <code>ssn:Deployment</code> class from the SSN ontology describes the deployment of one or more systems on a <code>sosa:Platform</code> for a particular purpose for a given time period. SAREF4AGRI defines a <code>saref:Device</code> as subclass of an <code>ssn:System</code> and extends the <code>ssn:Deployment</code> class by means of the <code>s4agri:Deployment</code> class. In this way, it is possible to represent a specific installation of a certain agricultural system (e.g. a smart irrigation system) in a given space (expressed by means of the property <code>s4agri:isDeployedAtSpace</code>) and at a given temporal frame (expressed by means of the property <code>s4agri:hasDeploymentPeriod</code>) where SAREF4AGRI devices (e.g. a pluviometer, a soil tensiometer, a weather station, and a watering gun) can be deployed. The deployment can involve a given <code>sosa:Platform</code> which hosts the system deployed in such deployment. In order to represent temporal information the TIME ontology has been reused. For the geographical information the GeoSPARQL ontology (<a href="http://www.opengis.net/ont/geosparql">http://www.opengis.net/ont/geosparql#</a>) is reused.</p>
+<p><a href="#table-2">Table 2</a> summarizes the properties that characterize the <code>s4agri:Deployment</code> class.</p>
+<table data-docx-preferred-width="9.48cm 6.96cm" id="table-2">
+<caption><a href="#table-2">Table 2</a>: Properties of Deployment</caption>
+<tr>
+<th>
+Property
+</th>
+<th>
+Definition
+</th>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Deployment">s4agri:Deployment</a> <a href="http://www.w3.org/ns/ssn/deployedOnPlatform">ssn:deployedOnPlatform</a> some <a href="http://www.w3.org/ns/sosa/Platform">sosa:Platform</a>
+</td>
+<td>
+The relation between a deployment and the platform in which it is deployed.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Deployment">s4agri:Deployment</a> <a href="http://www.w3.org/ns/ssn/deployedSystem">ssn:deployedSystem</a> some <a href="http://www.w3.org/ns/ssn/System">ssn:System</a>
+</td>
+<td>
+The relation between a deployment and the system deployed.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Deployment">s4agri:Deployment</a> <a href="#s4agri-hasDeploymentPeriod">s4agri:hasDeploymentPeriod</a> some <a href="http://www.w3.org/2006/time#TemporalEntity">time:TemporalEntity</a>
+</td>
+<td>
+The relation between a deployment and the time span during which the systems are deployed.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Deployment">s4agri:Deployment</a> <a href="#s4agri-isDeployedAtSpace">s4agri:isDeployedAtSpace</a> some <a href="http://www.opengis.net/ont/geosparql#SpatialObject">geo:SpatialObject</a>
+</td>
+<td>
+The relation between a deployment and the spatial area in which the systems are deployed.
+</td>
+</tr>
+</table>
+<h3 id="clause-4-2-3">Void</h3>
+<h3 id="clause-4-2-4">Animal, Crop and Soil (Feature of Interest)</h3>
+<p>The main features of interest in SAREF4AGRI currently support (aspects of) the livestock farming and smart irrigation use cases and are represented by the <code>s4agri:Animal</code>, <code>s4agri:AnimalGroup</code>, <code>s4agri:Crop</code> and <code>s4agri:Soil</code> classes that are shown in <a href="#figure-1">Figure 1</a>. </p>
+<figure id="figure-1">
+<img alt="Animal, Crop and Soil" src="media/img000.png"/>
+<figcaption><a href="#figure-1">Figure 1</a>: Animal, Crop and Soil</figcaption>
+<figcaption>图1：Animal, Crop and Soil</figcaption></figure>
+<p>The <code>s4agri:Animal</code> class describes an animal that can be classified in SAREF4AGRI reusing the <code>TAXRANK</code> taxonomy vocabulary (<a href="http://purl.obolibrary.org/obo/taxrank.owl">http://purl.obolibrary.org/obo/taxrank.owl#</a>). Besides the reuse of the <code>TAXRANK</code> taxonomy vocabulary, an animal is furthermore defined in SAREF4AGRI as having a birth and death date. An animal also has a unique identifier and can be part of one or more <code>s4agri:AnimalGroup</code> that are used to conduct experiments and observations on the livestock. Note that animals can be also specialized using subclasses, as is shown in the example in <a href="#clause-4-3-1">clause 4.3.1</a> with the <code>ex:LactatingCow</code> class that was created as a subclass of <code>s4agri:Animal</code>. Animals and animal groups are related to measurements via the <code>saref:FeatureOfinterest</code> concept of SAREF <a href="#ref-1">[1]</a>. </p>
+<p>The <code>s4agri:Soil</code> class represents the upper layer of the earth in which plants grow. The <code>s4agri:Crop</code> class describes a collection of homogeneous plant species that is grown on a large scale commercially (especially a cereal, fruit, or vegetable) and is planted on a single location. A <code>s4agri:Crop</code> is grown on some <code>s4agri:Parcel</code>, which is an area of land, defined in SAREF4AGRI as subclass of the <code>geo:Feature</code> (see <a href="#clause-4-2-6">clause 4.2.6</a>). Moreover, <code>s4agri:Crop</code> is related to measurements via <code>saref:FeatureOfInterest</code> <a href="#ref-1">[1]</a> .</p>
+<p><a href="#table-3">Table 3</a> and <a href="#table-4">Table 4</a> summarize the definitions of the main classes and properties described above. </p>
+<table data-docx-preferred-width="4.24cm 12.74cm" id="table-3">
+<caption><a href="#table-3">Table 3</a>: Animal, Crop and Soil: class definitions</caption>
+<tr>
+<th>
+Class
+</th>
+<th>
+Definition
+</th>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Animal">s4agri:Animal</a>
+</td>
+<td>
+An individual and identifiable organism that feeds on organic matter, typically having specialized sense organs and nervous system and able to respond rapidly to stimuli. Animals can be further specialized using subclasses, for example, to represent a lactating cow that is a domesticated cow specialized for the production of milk.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-AnimalGroup">s4agri:AnimalGroup</a>
+</td>
+<td>
+A collection of one or multiple <a href="#s4agri-Animal">s4agri:Animal</a>.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Crop">s4agri:Crop</a>
+</td>
+<td>
+A collection of cultivated plants that is grown on a large scale commercially, especially a cereal, fruit, or vegetable.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Soil">s4agri:Soil</a>
+</td>
+<td>
+Upper layer of the earth in which plants grow.
+</td>
+</tr>
+</table>
+<table data-docx-preferred-width="6.74cm 10.24cm" id="table-4">
+<caption><a href="#table-4">Table 4</a>: Animal and Crop: property definitions</caption>
+<tr>
+<th>
+Property
+</th>
+<th>
+Definition
+</th>
+</tr>
+<tr>
+<td>
+<strong><a href="#s4agri-Animal">s4agri:Animal</a></strong>
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+obo:TAXRANK_1000000 some obo:TAXRANK_0000000
+</td>
+<td>
+The taxonomic ranking using TAXRANK.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-hasBirthDate">s4agri:hasBirthDate</a> max 1 <a href="http://www.w3.org/2001/XMLSchema#dateTimeStamp">xsd:dateTimeStamp</a>
+</td>
+<td>
+The birth date of an animal.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-hasDeathDate">s4agri:hasDeathDate</a> max 1 <a href="http://www.w3.org/2001/XMLSchema#dateTimeStamp">xsd:dateTimeStamp</a>
+</td>
+<td>
+The death date of an animal.
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://saref.etsi.org/core/hasIdentifier">saref:hasIdentifier</a> exactly 1 <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a>
+</td>
+<td>
+The unique identifier of an animal.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-isLocatedIn">s4agri:isLocatedIn</a> some <a href="http://www.opengis.net/ont/geosparql#Feature">geo:Feature</a>
+</td>
+<td>
+The physical location of an animal.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-isMemberOf">s4agri:isMemberOf</a> some <a href="#s4agri-AnimalGroup">s4agri:AnimalGroup</a>
+</td>
+<td>
+An animal can be part of groups.
+</td>
+</tr>
+<tr>
+<td>
+<a href="http://www.w3.org/2000/01/rdf-schema#label">rdfs:label</a> max 1 <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a>
+</td>
+<td>
+The name of an animal.
+</td>
+</tr>
+<tr>
+<td>
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+<strong><a href="#s4agri-AnimalGroup">s4agri:AnimalGroup</a></strong>
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-hasMember">s4agri:hasMember</a> some <a href="#s4agri-Animal">s4agri:Animal</a>
+</td>
+<td>
+The members of an AnimalGroup.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-receives">s4agri:receives</a> some <a href="#s4agri-Intake">s4agri:Intake</a>
+</td>
+<td>
+The intake/consumption of an AnimalGroup.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-generates">s4agri:generates</a> some <a href="#s4agri-Yield">s4agri:Yield</a>
+</td>
+<td>
+The yield generated by an AnimalGroup.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-isLocatedIn">s4agri:isLocatedIn</a> some <a href="http://www.opengis.net/ont/geosparql#Feature">geo:Feature</a>
+</td>
+<td>
+The physical location of an AnimalGroup.
+</td>
+</tr>
+<tr>
+<td>
+<a href="http://www.w3.org/2000/01/rdf-schema#label">rdfs:label</a> max 1 <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a>
+</td>
+<td>
+The name of an AnimalGroup.
+</td>
+</tr>
+<tr>
+<td>
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+<strong><a href="#s4agri-Crop">s4agri:Crop</a></strong>
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+obo:TAXRANK_1000000 some obo:TAXRANK_0000000
+</td>
+<td>
+The taxonomic ranking using TAXRANK.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-receives">s4agri:receives</a> some <a href="#s4agri-Intake">s4agri:Intake</a>
+</td>
+<td>
+The intake/consumption of certain substances in a Crop.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-generates">s4agri:generates</a> some <a href="#s4agri-Yield">s4agri:Yield</a>
+</td>
+<td>
+The yield generated by a Crop.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-hasPlantDate">s4agri:hasPlantDate</a> some <a href="http://www.w3.org/2001/XMLSchema#dateTimeStamp">xsd:dateTimeStamp</a>
+</td>
+<td>
+The day the crop is planted.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-hasHarvestDate">s4agri:hasHarvestDate</a> some <a href="http://www.w3.org/2001/XMLSchema#dateTimeStamp">xsd:dateTimeStamp</a>
+</td>
+<td>
+The day the crop is harvested.
+</td>
+</tr>
+<tr>
+<td>
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+<strong><a href="#s4agri-Parcel">s4agri:Parcel</a></strong>
+</td>
+<td>
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-contains">s4agri:contains</a> some <a href="#s4agri-Crop">s4agri:Crop</a>
+</td>
+<td>
+A parcel can contain some crops.
+</td>
+</tr>
+<tr>
+<td>
+<a href="http://www.w3.org/2000/01/rdf-schema#label">rdfs:label</a> max 1 <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a>
+</td>
+<td>
+The name of a parcel.
+</td>
+</tr>
+</table>
+<h3 id="clause-4-2-5">Device</h3>
+<p>SAREF4AGRI extends the device hierarchy defined in SAREF in order to include devices needed to support the livestock farming and the smart irrigation use cases. These devices are shown in <a href="#figure-2">Figure 2</a>. The devices included for the Smart Irrigation use case are: <code>s4agri:Pluviometer</code>, <code>s4agri:SoilTensiometer</code>, <code>s4agri:WeatherStation</code>, and <code>s4agri:WateringGun</code>. The devices included for the Livestock Farming use case are: <code>s4agri:MovementActivitySensor</code>, <code>EatingActivitySensor</code>, <code>s4agri:MilkingSensor</code>, and <code>s4agri:WeightSensor</code>.</p>
+<figure id="figure-2">
+<img alt="Device hierarchy" src="media/img001.png"/>
+<figcaption><a href="#figure-2">Figure 2</a>: Device hierarchy</figcaption>
+<figcaption>图2：Device hierarchy</figcaption></figure>
+<h3 id="clause-4-2-6">Property</h3>
+<p>SAREF4AGRI extends the property hierarchy defined in SAREF in order to include properties needed to support the livestock farming and the smart irrigation use cases. These devices are shown in <a href="#figure-3">Figure 3</a>.</p>
+<p>The properties included for the smart irrigation use case are: <code>s4agri:SoilMoisture</code>, <code>s4agri:IrrigationWater</code>, <code>s4agri:SoilTemperature</code>, <code>s4agri:AirTemperature</code>, <code>s4agri:AmbientHumidity</code>, <code>s4agri:Precipitation</code>, and <code>s4agri:PlantGrowthStage</code>.</p>
+<p>The properties included for the livestock farming use case are: <code>s4agri:Yield</code> (which can further be specialized in subclasses, such as MilkYield, CropYield, MeatYield, MilkYield, etc. as needed) and <code>s4agri:Intake</code> (which can further be specialized in subclasses, such as FoodIntake for animals, FertilizerIntake for crops, etc. as needed). </p>
+<figure id="figure-3">
+<img alt="Property hierarchy" src="media/img002.png"/>
+<figcaption><a href="#figure-3">Figure 3</a>: Property hierarchy</figcaption>
+<figcaption>图3：Property hierarchy</figcaption></figure>
+<p><a href="#table-5">Table 5</a> summarizes the definitions of the classes described above.</p>
+<table data-docx-preferred-width="4.24cm 12.74cm" id="table-5">
+<caption><a href="#table-5">Table 5</a>: Intake and Yield: class definitions</caption>
+<tr>
+<th>
+Class
+</th>
+<th>
+Definition
+</th>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Intake">s4agri:Intake</a>
+</td>
+<td>
+The amount of food or other substance taken into the body of an animal or into the soil.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Yield">s4agri:Yield</a>
+</td>
+<td>
+The produced amount of food for animals or of agricultural products.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-SoilMoisture">s4agri:SoilMoisture</a>
+</td>
+<td>
+The amount of water or humidity contained in the soil.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-IrrigationWater">s4agri:IrrigationWater</a>
+</td>
+<td>
+The amount of water falling in the soil by irrigation methods.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-Precipitation">s4agri:Precipitation</a>
+</td>
+<td>
+The amount of water falling in the soil by natural process (e.g. rain).
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-PlantGrowthStage">s4agri:PlantGrowthStage</a>
+</td>
+<td>
+The level or stage of growth of the plant.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-AmbientHumidity">s4agri:AmbientHumidity</a>
+</td>
+<td>
+The amount of water vapour in the air.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-AirTemperature">s4agri:AirTemperature</a>
+</td>
+<td>
+The degree or intensity of heat present in the air.
+</td>
+</tr>
+<tr>
+<td>
+<a href="#s4agri-SoilTemperature">s4agri:SoilTemperature</a>
+</td>
+<td>
+The degree or intensity of heat present in the soil.
+</td>
+</tr>
+</table>
+<h3 id="clause-4-2-7">Topology</h3>
+<p>SAREF4AGRI adopts the same topology modelling pattern that is adopted in the SAREF4CITY extension <a href="#ref-i-3">[i.3]</a>, where existing standard ontologies have been reused for this purpose. As shown in <a href="#figure-4">Figure 4</a>, for representing spatial objects in SAREF4AGRI, the <code>geo:SpatialObject</code> class from GeoSPARQL has been reused along with its subclasses <code>geo:Feature</code>, <code>geo:Geometry</code> and the properties <code>geo:sfContains</code>, <code>geo:sfWithin</code> and <code>geo:hasGeometry</code>.</p>
+<figure id="figure-4">
+<img alt="Topology model" src="media/img003.png"/>
+<figcaption><a href="#figure-4">Figure 4</a>: Topology model</figcaption>
+<figcaption>图4：Topology model</figcaption></figure>
+<p>For the purpose of SAREF4AGRI, the <code>geo:Feature</code> class has been extended with the following subclasses: </p>
+<ul>
+<li>the <a href="#s4agri-Farm">s4agri:Farm</a></li>
+<li>the <a href="https://saref.etsi.org/saref4bldg/Building">s4bldg:Building</a></li>
+<li>the <a href="https://saref.etsi.org/saref4bldg/BuildingSpace">s4bldg:BuildingSpace</a></li>
+<li>the <a href="#s4agri-Parcel">s4agri:Parcel</a></li>
+</ul>
+<p>A <code>s4agri:Farm</code> can contain one or more <code>s4bldg:Building</code> and <code>s4agri:Parcel</code> (via the <code>geo:sfContains</code> relation). Note that these types of feature are used in the present document as examples, but more feature types (and building types) can be added as needed. Moreover, a <code>s4bldg:Building</code> can be further decomposed in one or more <code>s4bldg:BuildingSpace</code> individuals (once again via the <code>geo:sfContains</code> relation). As subclasses of <code>geo:Feature</code>, all the classes mentioned above inherit the possibility to have a physical geometric description using <code>geo:Geometry</code>, if needed (e.g. especially relevant for <code>s4agri:Parcel</code>). </p>
+<h3 id="clause-4-2-8">Person and Organization</h3>
+<p>The SAREF4AGRI extension reuses the FOAF vocabulary (<a href="http://xmlns.com/foaf/0.1/">http://xmlns.com/foaf/0.1/</a>) to represent the concepts of Person and Organization. <a href="#figure-5">Figure 5</a> shows that in SAREF4AGRI the <code>foaf:Person</code> and <code>foaf:Organization</code> classes are extended with the <code>s4agri:Farmer</code> and <code>s4agri:FarmHolding</code> subclasses to describe farmers and their organizations, respectively. Both <code>foaf:Person</code> and <code>foaf:Organization</code> are subclass of <code>foaf:Agent</code>. Organizations (e.g. <code>s4agri:FarmHolding)</code>have members (e.g. farmers). Both <code>s4agri:Farmer</code> and <code>s4agri:FarmHolding</code> can manage some <code>s4agri:Farm</code>. </p>
+<figure id="figure-5">
+<img alt="Person and Organization model" src="media/img004.png"/>
+<figcaption><a href="#figure-5">Figure 5</a>: Person and Organization model</figcaption>
+<figcaption>图5：Person and Organization model</figcaption></figure><h2 id="clause-4-3">Instantiating SAREF4AGRI</h2>
+<h3 id="clause-4-3-1">Livestock farming</h3>
+<p>This clause shows an example of how to instantiate the SAREF4AGRI extension of SAREF for the livestock farming use case. The example describes a family company owned farm that grows certain crops and owns lactating cows. Various sensors are used in the farm to monitor animals and crops. </p>
+<p>The first part of the example is related to the organizational aspects of the farm and is shown in <a href="#figure-6">Figure 6</a>. </p>
+<figure id="figure-6">
+<img alt="Farm example" src="media/img005.png"/>
+<figcaption><a href="#figure-6">Figure 6</a>: Farm example</figcaption>
+<figcaption>图6：Farm example</figcaption></figure>
+<p><a href="#figure-6">Figure 6</a> shows two instances of a farmer, namely <code>ex:H._Jansen</code> and <code>ex:J._Jansen</code>, which are both members of the <code>s4agri:FarmHolding</code> <code>ex:Jansen_and_Sons</code>. The organization manages the <code>s4agri:Farm</code> <code>ex:Farm_Jansen_and_Son_Eindhoven</code>.</p>
+<p>Note that the <code>s4agri:Farm</code> is a subclass of <code>geo:Feature</code>, which enables the description of the exact geometrical aspects of the area. Moreover, <code>ex:Farm_Jansen_and_Son_Eindhoven</code>contains the following additional instances of type <code>geo:Feature</code>:</p>
+<ul>
+<li>four <code>s4agri:Parcel</code> individuals: <code>ex:Parcel_South</code>, <code>ex:Parcel_West</code>, <code>ex:Parcel_North</code>, and <code>ex:Parcel_East</code></li>
+<li>two <code>s4bldg:Building</code> individuals: <code>ex:Milk_Cow_Barn</code>, <code>ex:Heated_Glass_Greenhouse</code></li>
+</ul>
+<p>Furthermore, the figure shows that <code>ex:Parcel_East</code> and <code>ex:Parcel_West</code> both contain some <code>s4agri:Crop</code> (<code>ex:Sweet_Corn_1</code> and <code>ex:Sweet_Corn_2</code>, respectively). Additionally, <code>ex:Parcel_North</code> contains the <code>s4agri:AnimalGroup</code> individual <code>ex:Cow_Group_A,</code> which consists of the <code>s4agri:Animal</code> individuals <code>ex:Cow1</code> and <code>ex:Cow2</code>. Finally, <a href="#figure-6">Figure 6</a> shows that <code>ex:Parcel_South</code> does not contain anything.</p>
+<p><a href="#figure-7">Figure 7</a> elaborates on <code>ex:Parcel_North</code> that contains the <code>ex:Cow_Group_A</code> with two cows (i.e. <code>ex:Cow1</code> and <code>ex:Cow2</code>) which are similarly taxonomically described using the <code>TAXRANK</code> taxonomy vocabulary. The <code>ex:Cow_Group_A</code> generates <code>s4agri:MilkYield</code>, which is a type of <code>s4agri:Yield</code> and consequently a <code>saref:Property</code>. The example contains one instance of <code>s4agri:Milk_Yield</code> that represents the outcome of the milking procedure of a certain cow. The <code>s4agri:Milk_Yield</code> instance is measured in <code>om:Liter</code> by the <code>ex:MilkYieldSensor</code>. The <code>ex:MilkYieldSensor</code> is of type <code>s4agri:MilkingSensor</code>, which is a <code>saref:Sensor</code>, and thus a <code>saref:Device</code>. <a href="#figure-7">Figure 7</a> further shows that the sensor is contained in an <code>ex:Milking_Machine</code>, which is a <code>saref:Device</code>, and the <code>ex:Milking_Machine</code> has a sensor that measures the yield. The measurements are directly linked to the sensor, instead of to the milk machine itself, because a large machine can have multiple sensors. </p>
+<figure id="figure-7">
+<img alt="Cow, milking sensor and measurement example" src="media/img006.png"/>
+<figcaption><a href="#figure-7">Figure 7</a>: Cow, milking sensor and measurement example</figcaption>
+<figcaption>图7：Cow, milking sensor and measurement example</figcaption></figure>
+<p><a href="#figure-8">Figure 8</a> further shows an example of another <code>s4agri:AnimalGroup</code>, namely <code>ex:Cow_Group_B</code>. This <code>s4agri:AnimalGroup</code> only contains a single cow, <code>ex:Cow3</code>, whose eating activity is being monitored by <code>ex:Cow_Eating_Activity_Sensor_33</code>. This <code>s4agri:EatingActivitySensor</code> made two measurements about the cow eating activity.</p>
+<figure id="figure-8">
+<img alt="Cow, eating activity sensor and measurement example" src="media/img007.png"/>
+<figcaption><a href="#figure-8">Figure 8</a>: Cow, eating activity sensor and measurement example</figcaption>
+<figcaption>图8：Cow, eating activity sensor and measurement example</figcaption></figure>
+<h3 id="clause-4-3-2">Smart Irrigation</h3>
+<p>This clause shows an example of how to instantiate the SAREF4AGRI extension of SAREF to represent the deployment of some sensors and an example of measurement for the smart irrigation use case. This example is shown in <a href="#figure-9">Figure 9</a>.</p>
+<figure id="figure-9">
+<img alt="Smart Irrigation example" src="media/img008.png"/>
+<figcaption><a href="#figure-9">Figure 9</a>: Smart Irrigation example</figcaption>
+<figcaption>图9：Smart Irrigation example</figcaption></figure>
+<p>The <code>ex:ArvalisDeployment20162017Land07</code> deployment is deployed in the <code>ex:PlatformArvalisLand07</code> platform and has a deployed system, namely the smart irrigation station <code>ex:ArvalisIrrinovStation01</code>. The deployment takes place in the time interval between January 2016 and the end of 2017, defined as <code>ex:TimeInterval2016-2017</code>.</p>
+<p>The deployed system, <code>ex:ArvalisIrrinovStation01</code>, is composed of two sensors identified by the URIs <code>ex:ArvalisIrrinovStation01SoilSensor01</code> and <code>ex:ArvalisIrrinovStation01SoilSensor02</code> which are linked from the system by the property <code>ssn:hasSubSystem</code>. Both sensors are of the type <code>ex:SoilTensiometer</code>. Both sensors measure (<code>saref:observes</code>) the soil moisture property (<code>s4agri:SoilMoisture</code>). </p>
+<p>A measurement taken by the <code>ex:ArvalisIrrinovStation01SoilSensor02</code> sensor is also depicted, namely the measurement <code>ex:ArvalisIrrinovStation01SoilSensor02ObservationAtPT24H2016-06-14T000000_0200</code>. This measurement is about (<code>saref:isValueOfProperty</code>) the soil moisture property (<code>s4agri:SoilMoisture</code>). This measurement has a value of 1 490,0 expressed in millibars (<code>om:millibar</code>).</p>
+<div id="ontology-reference">
+<h2>Ontology Reference</h2>
+<div id="classes">
+<h3>Classes</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Animal" title="Animal">s4agri:Animal</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-AnimalGroup" title="Animal Group">s4agri:AnimalGroup</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Crop" title="Crop">s4agri:Crop</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Deployment" title="Deployment">s4agri:Deployment</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-EatingActivitySensor" title="Eating activity sensor">s4agri:EatingActivitySensor</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Farm" title="Farm">s4agri:Farm</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-FarmHolding" title="Farm holding">s4agri:FarmHolding</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Farmer" title="Farmer">s4agri:Farmer</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-MilkingSensor" title="Milking sensor">s4agri:MilkingSensor</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-MovementActivitySensor" title="Movement activity sensor">s4agri:MovementActivitySensor</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Parcel" title="Parcel">s4agri:Parcel</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Platform" title="Platform">s4agri:Platform</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Pluviometer" title="Pluviometer">s4agri:Pluviometer</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Soil" title="Soil">s4agri:Soil</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-SoilTensiometer" title="Soil tensiometer">s4agri:SoilTensiometer</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Thermometer" title="Thermometer">s4agri:Thermometer</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-WateringGun" title="Watering gun">s4agri:WateringGun</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-WateringSystem" title="Watering system">s4agri:WateringSystem</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-WateringValve" title="Watering valve">s4agri:WateringValve</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-WeatherStation" title="Weather station">s4agri:WeatherStation</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-WeightSensor" title="Weight sensor">s4agri:WeightSensor</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Animal">
+<a name="https://saref.etsi.org/saref4agri/Animal"></a>
+
+<div class="card-body">
+<p>An individual and identifiable living organism that feeds on organic matter, typically having specialized sense organs and nervous system and able to respond rapidly to stimuli.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.obolibrary.org/obo/TAXRANK_1000000" title="has taxon rank: ⚠ no comment">&lt;http://purl.obolibrary.org/obo/TAXRANK_1000000&gt;</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.obolibrary.org/obo/TAXRANK_0000000" title="Taxon rank: ⚠ no comment">&lt;http://purl.obolibrary.org/obo/TAXRANK_0000000&gt;</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isLocatedIn" title="is located in: A relation to express the physical location of a saref4agri entity (e.g., an animal)">s4agri:isLocatedIn</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="geo:Feature: ⚠ no comment">geo:Feature</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isMemberOf" title="is member of: A relation to express that an animal can be part of groups.">s4agri:isMemberOf</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-AnimalGroup" title="Animal Group: A collection of one or multiple animals.">s4agri:AnimalGroup</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/hasIdentifier" title="has identifier: Links some entity to its identifier. Extensions of SAREF may define sub-properties such as s4abcd:hasUUID, s4abcd:hasGTIN12, etc.">saref:hasIdentifier</a> <span class="logic">max</span> 1 
+              <a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasBirthDate" title="has birth date: A relation to express the birth date of an animal.">s4agri:hasBirthDate</a> <span class="logic">max</span> 1 
+              <a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasDeathDate" title="has death date: A relation to express the death date of an animal.">s4agri:hasDeathDate</a> <span class="logic">max</span> 1 
+              <a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-AnimalGroup">
+<a name="https://saref.etsi.org/saref4agri/AnimalGroup"></a>
+
+<div class="card-body">
+<p>A collection of one or multiple animals.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasMember" title="has member: A relation to represent  the members of an AnimalGroup.">s4agri:hasMember</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Animal" title="Animal: An individual and identifiable living organism that feeds on organic matter, typically having specialized sense organs and nervous system and able to respond rapidly to stimuli.">s4agri:Animal</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isLocatedIn" title="is located in: A relation to express the physical location of a saref4agri entity (e.g., an animal)">s4agri:isLocatedIn</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="geo:Feature: ⚠ no comment">geo:Feature</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Crop">
+<a name="https://saref.etsi.org/saref4agri/Crop"></a>
+
+<div class="card-body">
+<p>A collection of cultivated plants that is grown on a large scale commercially, especially a cereal, fruit, or vegetable.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasHarvestDate" title="has harvest date: A relation to express the day the crop is harvested.">s4agri:hasHarvestDate</a> <span class="logic">some</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasPlantDate" title="has plant date: A relation to express the day the crop is planted.">s4agri:hasPlantDate</a> <span class="logic">some</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.obolibrary.org/obo/TAXRANK_1000000" title="has taxon rank: ⚠ no comment">&lt;http://purl.obolibrary.org/obo/TAXRANK_1000000&gt;</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.obolibrary.org/obo/TAXRANK_0000000" title="Taxon rank: ⚠ no comment">&lt;http://purl.obolibrary.org/obo/TAXRANK_0000000&gt;</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Deployment">
+<a name="https://saref.etsi.org/saref4agri/Deployment"></a>
+
+<div class="card-body">
+<p>The scenario, including temporal and spatial information, in which the systems and devices are installed.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/ssn/deployedOnPlatform" title="deployed on platform: Relation between a deployment and the platform(s) involved in the deployment.">ssn:deployedOnPlatform</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/sosa/Platform" title="Platform: A Platform is an entity that hosts other entities, particularly Sensors, Actuators, Samplers, and other Platforms (definition taken from http://www.w3.org/ns/sosa/Platform)">sosa:Platform</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/ssn/deployedSystem" title="deployed system: Relation between a deployment and the system deployed.">ssn:deployedSystem</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/ssn/System" title="System: System is a unit of abstraction for pieces of infrastructure that implement Procedures. A System may have components, its subsystems, which are other Systems. (Definition taken from http://www.w3.org/ns/ssn/System)">ssn:System</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasDeploymentPeriod" title="has deployment period: has deployment period">s4agri:hasDeploymentPeriod</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2006/time#Interval" title="time:Interval: ⚠ no comment">time:Interval</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isDeployedAtSpace" title="is deployed at space: is deployed at space">s4agri:isDeployedAtSpace</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#SpatialObject" title="geo:SpatialObject: ⚠ no comment">geo:SpatialObject</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/ssn/Deployment" title="Deployment: ⚠ no comment">ssn:Deployment</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-EatingActivitySensor">
+<a name="https://saref.etsi.org/saref4agri/EatingActivitySensor"></a>
+
+<div class="card-body">
+<p>Eating activity sensor</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Farm">
+<a name="https://saref.etsi.org/saref4agri/Farm"></a>
+
+<div class="card-body">
+<p>A plot of land used for the scope of farming which can contain buildings and parcels.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#sfContains" title="geo:sfContains: ⚠ no comment">geo:sfContains</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/saref4bldg/Building" title="s4bldg:Building: ⚠ no comment">s4bldg:Building</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#sfContains" title="geo:sfContains: ⚠ no comment">geo:sfContains</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Parcel" title="Parcel: An area of land, which might be used for grazing animals or planting crops. The parcel is defined as an undividable logical area of land which contains homogeneous items.">s4agri:Parcel</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="geo:Feature: ⚠ no comment">geo:Feature</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-FarmHolding">
+<a name="https://saref.etsi.org/saref4agri/FarmHolding"></a>
+
+<div class="card-body">
+<p>A class to decsribe a saref4agri farm holding as subcass of a foaf:Organization</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-managesFarm" title="manages farm: A relation to represent the person or company that supervises a farm.">s4agri:managesFarm</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Farm" title="Farm: A plot of land used for the scope of farming which can contain buildings and parcels.">s4agri:Farm</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://xmlns.com/foaf/0.1/Organization" title="foaf:Organization: ⚠ no comment">foaf:Organization</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Farmer">
+<a name="https://saref.etsi.org/saref4agri/Farmer"></a>
+
+<div class="card-body">
+<p>A class to decsribe a saref4agri farmer as subcass of a foaf:Person</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-managesFarm" title="manages farm: A relation to represent the person or company that supervises a farm.">s4agri:managesFarm</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Farm" title="Farm: A plot of land used for the scope of farming which can contain buildings and parcels.">s4agri:Farm</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://xmlns.com/foaf/0.1/Person" title="foaf:Person: ⚠ no comment">foaf:Person</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-MilkingSensor">
+<a name="https://saref.etsi.org/saref4agri/MilkingSensor"></a>
+
+<div class="card-body">
+<p>A class to describe an animal milking sensor.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-MovementActivitySensor">
+<a name="https://saref.etsi.org/saref4agri/MovementActivitySensor"></a>
+
+<div class="card-body">
+<p>A class to describe a motion sensor.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Parcel">
+<a name="https://saref.etsi.org/saref4agri/Parcel"></a>
+
+<div class="card-body">
+<p>An area of land, which might be used for grazing animals or planting crops. The parcel is defined as an undividable logical area of land which contains homogeneous items.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#sfContains" title="geo:sfContains: ⚠ no comment">geo:sfContains</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Crop" title="Crop: A collection of cultivated plants that is grown on a large scale commercially, especially a cereal, fruit, or vegetable.">s4agri:Crop</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="geo:Feature: ⚠ no comment">geo:Feature</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Platform">
+<a name="https://saref.etsi.org/saref4agri/Platform"></a>
+
+<div class="card-body">
+<p>A Platform is an entity that hosts other entities, particularly Sensors, Actuators, Samplers, and other Platforms (definition taken from http://www.w3.org/ns/sosa/Platform)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/sosa/Platform" title="Platform: A Platform is an entity that hosts other entities, particularly Sensors, Actuators, Samplers, and other Platforms (definition taken from http://www.w3.org/ns/sosa/Platform)">sosa:Platform</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Pluviometer">
+<a name="https://saref.etsi.org/saref4agri/Pluviometer"></a>
+
+<div class="card-body">
+<p>A sensor that measures the rain fall.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Soil">
+<a name="https://saref.etsi.org/saref4agri/Soil"></a>
+
+<div class="card-body">
+<p>Upper layer of the earth in which plants grow.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-SoilTensiometer">
+<a name="https://saref.etsi.org/saref4agri/SoilTensiometer"></a>
+
+<div class="card-body">
+<p>A sensor that measures the soil moisture.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Thermometer">
+<a name="https://saref.etsi.org/saref4agri/Thermometer"></a>
+
+<div class="card-body">
+<p>A class to describe a sensor that measures temperature.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-WateringGun">
+<a name="https://saref.etsi.org/saref4agri/WateringGun"></a>
+
+<div class="card-body">
+<p>An actuator to irrigate an space.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Actuator" title="Actuator: A device designed to control one or more properties or states of one or more features of interest.">saref:Actuator</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-WateringSystem">
+<a name="https://saref.etsi.org/saref4agri/WateringSystem"></a>
+
+<div class="card-body">
+<p>A class to describe a system that dispenses or irrigates water.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/ssn/System" title="System: System is a unit of abstraction for pieces of infrastructure that implement Procedures. A System may have components, its subsystems, which are other Systems. (Definition taken from http://www.w3.org/ns/ssn/System)">ssn:System</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-WateringValve">
+<a name="https://saref.etsi.org/saref4agri/WateringValve"></a>
+
+<div class="card-body">
+<p>A class to describe an actuator for dispensing water.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Actuator" title="Actuator: A device designed to control one or more properties or states of one or more features of interest.">saref:Actuator</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-WeatherStation">
+<a name="https://saref.etsi.org/saref4agri/WeatherStation"></a>
+
+<div class="card-body">
+<p>A sensor or system that measure weather conditions.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/ssn/System" title="System: System is a unit of abstraction for pieces of infrastructure that implement Procedures. A System may have components, its subsystems, which are other Systems. (Definition taken from http://www.w3.org/ns/ssn/System)">ssn:System</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-WeightSensor">
+<a name="https://saref.etsi.org/saref4agri/WeightSensor"></a>
+
+<div class="card-body">
+<p>A class to describe a sensor that measures mass.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Sensor" title="Sensor: A device designed to observe and measure one or more properties or states of one or more features of interest.">saref:Sensor</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="objectproperties">
+<h3>Object Properties</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-generates" title="generates">s4agri:generates</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasDeploymentPeriod" title="has deployment period">s4agri:hasDeploymentPeriod</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasMember" title="has member">s4agri:hasMember</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isDeployedAtSpace" title="is deployed at space">s4agri:isDeployedAtSpace</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isLocatedIn" title="is located in">s4agri:isLocatedIn</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isLocationOf" title="is location of">s4agri:isLocationOf</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isMemberOf" title="is member of">s4agri:isMemberOf</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-managesFarm" title="manages farm">s4agri:managesFarm</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-generates">
+<a name="https://saref.etsi.org/saref4agri/generates"></a>
+
+<div class="card-body">
+<p>A relation to represent the yield generated by a Crop.</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/hasProperty" title="has property: Links a feature kind or a feature of interest to one of its properties.">saref:hasProperty</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-hasDeploymentPeriod">
+<a name="https://saref.etsi.org/saref4agri/hasDeploymentPeriod"></a>
+
+<div class="card-body">
+<p>has deployment period</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-hasMember">
+<a name="https://saref.etsi.org/saref4agri/hasMember"></a>
+
+<div class="card-body">
+<p>A relation to represent  the members of an AnimalGroup.</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isMemberOf" title="is member of: A relation to express that an animal can be part of groups.">s4agri:isMemberOf</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-isDeployedAtSpace">
+<a name="https://saref.etsi.org/saref4agri/isDeployedAtSpace"></a>
+
+<div class="card-body">
+<p>is deployed at space</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-isLocatedIn">
+<a name="https://saref.etsi.org/saref4agri/isLocatedIn"></a>
+
+<div class="card-body">
+<p>A relation to express the physical location of a saref4agri entity (e.g., an animal)</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isLocationOf" title="is location of: The physical location which locates a saref4agri entity.">s4agri:isLocationOf</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-isLocationOf">
+<a name="https://saref.etsi.org/saref4agri/isLocationOf"></a>
+
+<div class="card-body">
+<p>The physical location which locates a saref4agri entity.</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-isLocatedIn" title="is located in: A relation to express the physical location of a saref4agri entity (e.g., an animal)">s4agri:isLocatedIn</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-isMemberOf">
+<a name="https://saref.etsi.org/saref4agri/isMemberOf"></a>
+
+<div class="card-body">
+<p>A relation to express that an animal can be part of groups.</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasMember" title="has member: A relation to represent  the members of an AnimalGroup.">s4agri:hasMember</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-managesFarm">
+<a name="https://saref.etsi.org/saref4agri/managesFarm"></a>
+
+<div class="card-body">
+<p>A relation to represent the person or company that supervises a farm.</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div id="dataproperties">
+<h3>Data Properties</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasBirthDate" title="has birth date">s4agri:hasBirthDate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasDeathDate" title="has death date">s4agri:hasDeathDate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasHarvestDate" title="has harvest date">s4agri:hasHarvestDate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-hasPlantDate" title="has plant date">s4agri:hasPlantDate</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-hasBirthDate">
+<a name="https://saref.etsi.org/saref4agri/hasBirthDate"></a>
+
+<div class="card-body">
+<p>A relation to express the birth date of an animal.</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-hasDeathDate">
+<a name="https://saref.etsi.org/saref4agri/hasDeathDate"></a>
+
+<div class="card-body">
+<p>A relation to express the death date of an animal.</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-hasHarvestDate">
+<a name="https://saref.etsi.org/saref4agri/hasHarvestDate"></a>
+
+<div class="card-body">
+<p>A relation to express the day the crop is harvested.</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-unkown" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2002/07/owl#topDataProperty" title="owl:topDataProperty: ⚠ no comment">owl:topDataProperty</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-hasPlantDate">
+<a name="https://saref.etsi.org/saref4agri/hasPlantDate"></a>
+
+<div class="card-body">
+<p>A relation to express the day the crop is planted.</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-unkown" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2002/07/owl#topDataProperty" title="owl:topDataProperty: ⚠ no comment">owl:topDataProperty</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="namedindividuals">
+<h3>Named Individuals</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-AirTemperature" title="Air temperature">s4agri:AirTemperature</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-AmbientHumidity" title="Ambient humidity">s4agri:AmbientHumidity</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Area" title="Area">s4agri:Area</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Intake" title="Intake">s4agri:Intake</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-IrrigationWater" title="Irrigation water">s4agri:IrrigationWater</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-PlantGrowthStage" title="Plant growth stage">s4agri:PlantGrowthStage</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Precipitation" title="Precipitation">s4agri:Precipitation</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-SoilMoisture" title="Soil moisture">s4agri:SoilMoisture</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-SoilTemperature" title="Soil temperature">s4agri:SoilTemperature</a>
+</li>
+<li class="list-inline-item">
+<a class="type-ni" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4agri-Yield" title="Yield">s4agri:Yield</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-AirTemperature">
+<a name="https://saref.etsi.org/saref4agri/AirTemperature"></a>
+
+<div class="card-body">
+<p>The degree or intensity of heat present in the air.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-AmbientHumidity">
+<a name="https://saref.etsi.org/saref4agri/AmbientHumidity"></a>
+
+<div class="card-body">
+<p>The amount of water vapour in the air.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Area">
+<a name="https://saref.etsi.org/saref4agri/Area"></a>
+
+<div class="card-body">
+<p>The total area of a spatial entity, such as a parcel or a farm.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Intake">
+<a name="https://saref.etsi.org/saref4agri/Intake"></a>
+
+<div class="card-body">
+<p>The amount of food or other substance taken into the body of an animal or into the soil.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-IrrigationWater">
+<a name="https://saref.etsi.org/saref4agri/IrrigationWater"></a>
+
+<div class="card-body">
+<p>The amount of water falling in the soil by irrigation methods.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-PlantGrowthStage">
+<a name="https://saref.etsi.org/saref4agri/PlantGrowthStage"></a>
+
+<div class="card-body">
+<p>The level or stage of growth of the plant.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Precipitation">
+<a name="https://saref.etsi.org/saref4agri/Precipitation"></a>
+
+<div class="card-body">
+<p>The amount of water falling in the soil by natural process (e.g. rain).</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-SoilMoisture">
+<a name="https://saref.etsi.org/saref4agri/SoilMoisture"></a>
+
+<div class="card-body">
+<p>The amount of water or humidity contained in the soil.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-SoilTemperature">
+<a name="https://saref.etsi.org/saref4agri/SoilTemperature"></a>
+
+<div class="card-body">
+<p>The degree or intensity of heat present in the soil.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4agri-Yield">
+<a name="https://saref.etsi.org/saref4agri/Yield"></a>
+
+<div class="card-body">
+<p>The produced amount of food for animals or of agricultural products.</p>
+<div class="description">
+<dl>
+<dt>belongs to</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+</div><h1 id="clause-6">References</h1>
+<h2 id="clause-6-1">Normative references</h2>
+<ul>
+<li><a id="ref-0">[0]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103400_103499/10341006/02.01.01_60/ts_10341006v020101p.pdf">ETSI TS 103 410-6 (V2.1.1)</a>: "SmartM2M;; Extension to SAREF; Part 6: Smart Agriculture and Food Chain Domain".</li>
+<li><a id="ref-1">[1]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103200_103299/103264/">ETSI TS 103 264</a>: "SmartM2M; Smart Applications; Reference Ontology and oneM2M Mapping".</li>
+<li><a id="ref-2">[2]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103500_103599/103548/">ETSI TS 103 548</a>: "SmartM2M; SAREF reference ontology patterns".</li>
+<li><a id="ref-3">[3]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103600_103699/103673/">ETSI TS 103 673</a>: "SmartM2M; SAREF Development Framework and Workflow, Streamlining the Development of SAREF and its Extensions".</li>
+</ul>
+<h2 id="clause-6-2">Informative references</h2>
+<ul>
+<li><a id="ref-i-1">[i.1]</a>   ETSI TR 103 411: "SmartM2M Smart Appliances SAREF extension investigation".</li>
+<li><a id="ref-i-2">[i.2]</a>   ETSI TR 103 511: "SmartM2M; SAREF extension investigation; Requirements for AgriFood domain".</li>
+<li><a id="ref-i-3">[i.3]</a>   ETSI TS 103 410-4: "SmartM2M; Extension to SAREF; Part 4: Smart Cities Domain".</li>
+<li><a id="ref-i-4">[i.4]</a>   Verhoosel J. and Spek J.: "<a href="http://ceur-ws.org/Vol-1783/">Applying Ontologies in the Dairy Farming Domain for Big Data Analysis</a>". Proceedings of the 1<sup>st</sup> Semantic Web Technologies for the Internet of Things (SWIT) 2016 workshop, co-located with 15<sup>th</sup> International Semantic Web Conference (ISWC 2016), Kobe, Japan, October 2016, pg. 91-100, CEUR.</li>
+<li><a id="ref-i-5">[i.5]</a>   ETSI TR 103 781: "SmartM2M; Study for SAREF ontology patterns and usage guidelines".</li>
+</ul>
+<h1 id="acknowledgements">Acknowledgements</h1><p>The editors would like to thank the ETSI SmartM2M technical committee for providing guidance and expertise.</p>
+<p>Also, many thanks to the ETSI staff and all other current and former active Participants of the ETSI SmartM2M group for their support, technical input and suggestions that led to improvements to this ontology.</p>
+<p>Also, special thanks goes to the ETSI SmartM2M Technical Officer Guillemin Patrick for his help.</p>
+</div>
+</main>
+
+</div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2024-10" role="alert">
+
+<div class="toast-body">
+<p>ETSI EN 303 760 provides guidance for developing IoT smart applications and products that are interoperable at the semantic level using the SAREF framework. It details how to apply SAREF, outlines a methodology to demonstrate compliance, and describes optional steps for contributing to a new SAREF extension.</p>
+<p><small><a href="https://www.etsi.org/deliver/etsi_en/303700_303799/303760/">ETSI EN 303 760</a>: "SmartM2M; SAREF Guidelines for IoT Semantic Interoperability; Develop, apply and evolve Smart Applications ontologies".</small></p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2025-09" role="alert">
+
+<div class="toast-body">
+<p>The SAREF website has been fully redesigned with a modern look, improved ontology browsing, and site-wide term-based search to enhance navigation and usability.</p>
+<p><small>StandICT.eu 2026 grant: "Improving the ETSI TC SmartM2M SAREF publication framework and workflow"</small></p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2026-03" role="alert">
+
+<div class="toast-body">
+<p>The SAREF development and maintenance activities were transferred to the new ETSI Technical Committee Data Solutions (<a href="https://www.etsi.org/committee/data">DATA</a>)</p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+</div>
+
+
+</body><p><i>存档说明：本文档由自动化网页存档流水线于 2026-10-18 生成，正文与图片完整照录自来源页面；图片 9 张全部嵌入，缺失 0 张；页面为动态内容时以抓取时快照为准。</i></p></body></html>

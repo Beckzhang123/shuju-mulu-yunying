@@ -1,0 +1,1595 @@
+<html><body><h1>SAREF4INMA（ETSI规范网页存档）</h1><body><table>
+<tr><td><b>原文标题</b></td><td>SAREF4INMA: an extension of SAREF for the industry and manufacturing domain</td></tr>
+<tr><td><b>来源 URL</b></td><td>https://saref.etsi.org/saref4inma/</td></tr>
+<tr><td><b>页面类型</b></td><td>ETSI规范</td></tr>
+<tr><td><b>所属分类</b></td><td>03-行业本体/智慧城市IoT-SAREF_oneM2M / SAREF4INMA</td></tr>
+<tr><td><b>文章简介</b></td><td>智能制造SAREF扩展（文章§四.1提及，归SAREF家族目录）</td></tr>
+<tr><td><b>抓取时间</b></td><td>2026-10-18 13:25</td></tr>
+<tr><td><b>抓取方式</b></td><td>requests+BeautifulSoup 全文抓取</td></tr>
+</table>
+<hr/>
+</body><h2>正文（全文照录）</h2><body>
+
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal fade" id="searchModal" tabindex="-1">
+<div class="modal-dialog modal-xl modal-dialog-centered">
+<div class="modal-content">
+
+<div class="modal-body">
+<input autocomplete="off" class="form-control form-control-lg mb-3" id="searchInput" placeholder="Type to search…" type="search"/>
+<div class="row">
+<div class="col-md-6">
+<h6>Pages &amp; Sections</h6>
+<ul class="list-group list-group-flush small" id="pagesResults"></ul>
+</div>
+<div class="col-md-6">
+<h6>Important Terms</h6>
+<ul class="list-group list-group-flush small" id="termsResults"></ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+
+
+
+<div class="offcanvas offcanvas-end border border-primary d-xxl-none" id="pageNavOffcanvas" tabindex="-1">
+
+<div class="toc offcanvas-body">
+<ul>
+<li>
+<a href="#clause-4">SAREF4INMA ontology and semantics</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-4-1">Introduction and overview</a>
+</li>
+<li>
+<a href="#clause-4-2">SAREF4INMA</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-4-2-1">General Overview</a>
+</li>
+<li>
+<a href="#clause-4-2-2">Item and Batch</a>
+</li>
+<li>
+<a href="#clause-4-2-3">Production Equipment and Factory</a>
+</li>
+<li>
+<a href="#clause-4-2-4">Observation</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#clause-4-3">Instantiating SAREF4INMA</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#ontology-reference">Ontology Reference</a>
+<ul class="list-unstyled">
+<li>
+<a href="#classes">Classes</a>
+</li>
+<li>
+<a href="#objectproperties">Object Properties</a>
+</li>
+<li>
+<a href="#dataproperties">Data Properties</a>
+</li>
+<li>
+<a href="#generalaxioms">General Axioms</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#clause-6">References</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-6-1">Normative references</a>
+</li>
+<li>
+<a href="#clause-6-2">Informative references</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#acknowledgements">Acknowledgements</a>
+<ul class="list-unstyled"></ul>
+</li>
+</ul>
+</div>
+</div>
+<div class="container-fluid">
+<div class="row">
+
+<main class="col-12 col-xl-9 col-xxl-6" data-bs-smooth-scroll="true" data-bs-spy="scroll" id="pageContent" tabindex="0">
+<div class="container">
+<div class="alert alert-warning">NOTE: The text in this section is extracted from ETSI TS 103 410-5 (V2.1.1) 
+    <a href="#ref-0">[0]</a>, and therefore falls inside the 
+    <a href="https://www.etsi.org/intellectual-property-rights">ETSI IPR Policy</a>
+</div><h1 id="clause-4">SAREF4INMA ontology and semantics</h1>
+<h2 id="clause-4-1">Introduction and overview</h2>
+<p>The present document is a technical specification of SAREF4INMA, an extension of SAREF <a href="#ref-1">[1]</a> that was created for the industry and manufacturing domain. SAREF4INMA was created to be aligned with related initiatives in the smart industry and manufacturing domain in terms of modelling and standardization, such as the Reference Architecture Model for Industry 4.0 (RAMI), which combines several standards used by the various national initiatives in Europe that support digitalization in manufacturing. These initiatives include, but are not limited to, the platform Industrie 4.0 in Germany, the Smart Industry initiative in the Netherlands, Industria 4.0 in Italy, the 'Industrie du future initiative' in France and more.</p>
+<p>SAREF4INMA is an OWL-DL ontology that extends SAREF with 21 classes, 16 object and 10 data type properties. In addition, SAREF4INMA reuses SAREF and SAREF4BLDG ontologies by importing them. SAREF4INMA focuses on extending SAREF for the industry and manufacturing domain to solve the lack of interoperability between various types of production equipment that produce items in a factory and, once outside the factory, between different organizations in the value chain to uniquely track back the produced items to the corresponding production equipment, batches, material and precise time in which they were manufactured.</p>
+<p>The full list of use cases, standards and requirements that guided the creation of SAREF4INMA are described in the associated ETSI TR 103 507 <a href="#ref-i-2">[i.2]</a>. The "zero defect manufacturing" use case has been used as basis for the creation of SAREF4INMA in the present document. This use case is concerned with improving the manufacturing process in terms of flexibility to timely change from one manufactured product to another, generating as little yield loss as possible. Also the "smart services for product in use" and "smart product lifecycle" use cases are acknowledged in the associated ETSI TR 103 507 <a href="#ref-i-2">[i.2]</a> as especially relevant for SAREF4INMA, as they pose semantic interoperability issues for, respectively:</p>
+<div class="admonition indent-1">
+<p>1)  the manufacturing companies that remain responsible for the proper functioning of a product during its entire lifecycle, also when the product has left the factory; and</p>
+</div>
+<div class="admonition indent-1">
+<p>2)  the various, interacting parties involved in the value chain (e.g. manufacturer, user, servicing organization, parts supplier, etc.) that need to refer to a common digital footprint of a product to allow for its management during its entire lifecycle.</p>
+</div>
+<p>Note that SAREF4INMA specified in the present document provides a second version of the SAREF extension for the industry and manufacturing domain, based on the (limited set of) use cases mentioned above and an initial list of standards for digitalization, communication, engineering and life-cycle, covering relevant concepts such as factory, production equipment, item, material and batch, as described in ETSI TR 103 507 <a href="#ref-i-2">[i.2]</a>. However, as all the SAREF ontologies, SAREF4INMA is a dynamic semantic model that should be used, validated and improved over time with and by the stakeholders in the industry and manufacturing domain in an iterative and interactive manner to accommodate more use cases, standards and generate new requirements as needed.</p>
+<p>The prefixes and namespaces used in SAREF4INMA and in the present document are listed in <a href="#table-1">Table 1</a>.</p>
+<table id="table-1">
+<tr>
+<th>Prefix</th>
+<th>Namespace</th>
+</tr>
+<tr>
+<td>dct</td>
+<td><a href="http://purl.org/dc/terms/">http://purl.org/dc/terms/</a></td>
+</tr>
+<tr>
+<td>geo</td>
+<td><a href="http://www.opengis.net/ont/geosparql#">http://www.opengis.net/ont/geosparql#</a></td>
+</tr>
+<tr>
+<td>owl</td>
+<td><a href="http://www.w3.org/2002/07/owl#">http://www.w3.org/2002/07/owl#</a></td>
+</tr>
+<tr>
+<td>rdf</td>
+<td><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#">http://www.w3.org/1999/02/22-rdf-syntax-ns#</a></td>
+</tr>
+<tr>
+<td>rdfs</td>
+<td><a href="http://www.w3.org/2000/01/rdf-schema#">http://www.w3.org/2000/01/rdf-schema#</a></td>
+</tr>
+<tr>
+<td>s4bldg</td>
+<td><a href="https://saref.etsi.org/saref4bldg/">https://saref.etsi.org/saref4bldg/</a></td>
+</tr>
+<tr>
+<td>s4inma</td>
+<td><a href="https://saref.etsi.org/saref4inma/">https://saref.etsi.org/saref4inma/</a></td>
+</tr>
+<tr>
+<td>saref</td>
+<td><a href="https://saref.etsi.org/core/">https://saref.etsi.org/core/</a></td>
+</tr>
+<tr>
+<td>skos</td>
+<td><a href="http://www.w3.org/2004/02/skos/core#">http://www.w3.org/2004/02/skos/core#</a></td>
+</tr>
+<tr>
+<td>vann</td>
+<td><a href="http://purl.org/vocab/vann/">http://purl.org/vocab/vann/</a></td>
+</tr>
+<tr>
+<td>xml</td>
+<td><a href="http://www.w3.org/XML/1998/namespace">http://www.w3.org/XML/1998/namespace</a></td>
+</tr>
+<tr>
+<td>xsd</td>
+<td><a href="http://www.w3.org/2001/XMLSchema#">http://www.w3.org/2001/XMLSchema#</a></td>
+</tr>
+<caption id="Table_1"><a href="#table-1">Table 1</a>: Namespace Declarations</caption>
+</table><h2 id="clause-4-2">SAREF4INMA</h2>
+<h3 id="clause-4-2-1">General Overview</h3>
+<p>An overview of the SAREF4INMA ontology is provided in <a href="#figure-1">Figure 1</a>, where orange rectangles are used to denote classes created in SAREF4INMA, while white rectangles denote classes reused from other ontologies, such as SAREF or SAREF4BLDG. For all the entities described in the present document, it is indicated whether they are defined in the SAREF4INMA extension or elsewhere by the prefix included before their identifier, i.e. if the element is defined in SAREF4INMA the prefix is <code>s4inma</code>, while if the element is reused from another ontology it is indicated by a prefix according to <a href="#table-1">Table 1</a> (e.g. <code>saref</code> refers to SAREF and <code>s4bldg</code> refers to SAREF for building).</p>
+<p>Arrows are used to represent properties between classes and to represent some RDF, RDF-S and OWL constructs, more precisely:</p>
+<ul>
+<li>Plain arrows with white triangles represent the <code>rdfs:subClassOf</code> relation between two classes. The origin of the arrow is the class to be declared as subclass of the class at the destination of the arrow.</li>
+<li>Dashed arrows between two classes indicate a local restriction in the origin class, i.e. that the object property can be instantiated between the classes in the origin and the destination of the arrow. The identifier of the object property is indicated within the arrow.</li>
+<li>Dashed arrows with no identifier are used to represent the <code>rdf:type</code> relation, indicating that the element in the origin of the arrow is an instance of the class in the destination of the arrow.</li>
+</ul>
+<p>Datatype properties are denoted by rectangles attached to the classes, in an UML-oriented way. Dashed boxes represent local restrictions in the class, i.e. datatype properties that can be applied to the class they are attached to.</p>
+<p>Individuals are denoted by rectangles in which the identifier is underlined.</p>
+<p>Note that <a href="#figure-1">Figure 1</a> aims at showing a global overview of the main classes of SAREF4INMA and their mutual relations. More details on the different parts of <a href="#figure-1">Figure 1</a> are provided from <a href="#clause-4-2-2">clause 4.2.2</a> to <a href="#clause-4-2-4">clause 4.2.4</a>.</p>
+<figure id="figure-1">
+<img alt="SAREF4INMA overview" src="media/img000.png"/>
+<figcaption><a href="#figure-1">Figure 1</a>: SAREF4INMA overview</figcaption>
+<figcaption>图1：SAREF4INMA overview</figcaption></figure>
+<h3 id="clause-4-2-2">Item and Batch</h3>
+<p>This clause focuses on the classes of SAREF4INMA that describe an item produced in a factory. The classes of interest, which are <code>s4inma:Item</code>, <code>s4inma:ItemCategory</code>, <code>s4inma:MaterialCategory, s4inma:Batch</code>, <code>s4inma:ItemBatch</code>, <code>s4inma:MaterialBatch</code> and <code>s4inma:ID</code>, are shown in <a href="#figure-3">Figure 3</a>.</p>
+<p>An Item is a tangible object that represents either the goods produced by an organization's production process or individually traced supplies (i.e. sub-assemblies of supplies). An item can be individually traced using an ID. SAREF4INMA allows to use several types of IDs, such as the Global Trade Item Number (GTIN) defined by GS1 (<a href="https://www.gs1.org/">https://www.gs1.org</a>/), used by organizations to uniquely identify their trade items as products or services that are priced, ordered or invoiced at any point in the supply chain. There are four GTIN formats (GTIN-8, GTIN-12, GTIN-13, GTIN-14) and SAREF4INMA defines classes and properties for each of them. SAREF4INMA defines also classes and properties to associate items to the International Registration Data Identifier (IRDI), which is based on the international standards ISO/IEC 11179-6 <a href="#ref-i-4">[i.4]</a>, ISO 29002 <a href="#ref-i-5">[i.5]</a> and ISO 6532 <a href="#ref-i-6">[i.6]</a>. An example of relevant standard that uses IRDIs is the eCl@ss specification (<a href="https://www.eclass.eu/en/">https://www.eclass.eu/en</a>/) for grouping materials, products and services. Other types of IDs are defined in SAREF4INMA, such as the Universally Unique Identifier (UUID), or can be further defined ad-hoc by the ontology users by creating new classes as subclasses of the <code>s4inma:ID</code> class.</p>
+<p>An Item can recursively consist of other items (e.g. a shaver consists of a shaver head, motor and body) and can be the feature of interest of a observation (e.g. a shaver can be the feature of interest of a temperature observation made by a welding machine used to join different parts in the production of the shaver). An item is created exactly in one ItemBatch, which describes a uniform collection of items produced at a certain time using a certain production equipment. An ItemBatch consists of a set of items with similar properties (e.g. a certain brand and model of sensors made using a certain production line). An ItemBatch is a specialization of the more general Batch, which can be further specialized in a MaterialBatch. The difference between ItemBatch and MaterialBatch is that individual items can be traced in an ItemBatch (e.g. it is possible to trace an individual metal sheet in an ItemBatch), whereas it is not possible to exactly trace material in a MaterialBatch, (e.g. it is not possible to trace the exact piece of raw plastic material from a MaterialBatch, as the raw plastic is a volume, not identifiable in a specific sheet like in the case of metal sheets).</p>
+<p>Material batches can be equipped with quality certificates, such as the BS EN 10204:2004 <a href="#ref-i-7">[i.7]</a> category 3.1 steel quality certificate (<a href="https://standardsdevelopment.bsigroup.com">https://standardsdevelopment.bsigroup.com</a>). These certificates provide additional information about the material in the batch. Furthermore, MaterialBatches belong to some MaterialCategory, which describes a certain type of material (e.g. a certain type of steel sheets). Analogously, item batches belong to some ItemCategory, which describes a single type of Items (e.g. a certain type of sensor). An ItemCategory is in turn produced by some ProductionEquipmentCategory (see <a href="#clause-4-2-3">clause 4.2.3</a>). The essential properties of each Item in all ItemBatches are the same. However, each ItemBatch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of all Items related to an ItemCategory are similar. </p>
+<figure id="figure-2">
+<img alt="Item, Batch and related classes" src="media/img001.png"/>
+<figcaption><a href="#figure-2">Figure 2</a>: Item, Batch and related classes</figcaption>
+<figcaption>图2：Item, Batch and related classes</figcaption></figure>
+<p><a href="#table-2">Table 2</a> summarizes the definitions of the Item and related classes described above.</p>
+<table data-docx-preferred-width="4.24cm 12.74cm" id="table-2">
+<caption><a href="#table-2">Table 2</a>: Item, Batch and related classes: definitions</caption>
+<tr>
+<th>Class</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="#s4inma-Item">s4inma:Item</a></td>
+<td>A tangible object which can be unique identified, for example, with a GTIN in the form of a barcode/QR/RFID tag. An item can be the result of an organization's production process (i.e. outflow of objects/goods) or a uniquely identifiable material (i.e. inflow of objects/supplies). Each item is part of exactly one ItemBatch, whereas each ItemBatch contains only Items with similar properties. An item can consist of multiple Batches and other Items (i.e. subassemblies).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Batch">s4inma:Batch</a></td>
+<td><p>A uniform collection of tangible objects or Lot. This can either be a collection of produced items (i.e. the outflow of products) or a collection of raw material or required material (i.e. the inflow of products). It is assumed that the objects in a batch are similar and thus have shared attributes.</p>
+<p> Note that this definition is broader than the definition in IEC 61512 <a href="#ref-i-8">[i.8]</a>, which defines a batch as the material that is being produced (whereas in SAREF4INMA a batch can be items or materials).</p></td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemBatch">s4inma:ItemBatch</a></td>
+<td>A uniform collection of tangible objects which are relevant for the production process. The ItemBatch consists of a set of objects with similar properties (e.g. a certain type of sensors or metal sheets). The difference between ItemBatch and MaterialBatch is that individual items can be traced in an ItemBatch, whereas this is not possible in a MaterialBatch, meaning that, for example, it is possible to trace the individual metal sheet used in an ItemBatch, but not the specific piece of plastic of a MaterialBatch (i.e. only the volume of plastic material from which a plastic item generated can be traced). This implies that the objects in an ItemBatch have a unique identifier (e.g. a GTIN code in the form of a barcode/QR-code or RFID tag).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-MaterialBatch">s4inma:MaterialBatch</a></td>
+<td>A uniform collection of tangible raw material which is relevant for the production process. The MaterialBatch can consist of a set of objects with similar properties (e.g. a certain type of screws) or a stock of homogeneous material (e.g. oil, water). The difference between MaterialBatch and ItemBatch is that individual items cannot be traced in a MaterialBatch, whereas this is possible in an ItemBatch, meaning that, for example, it is not possible to trace the individual screw used in a MaterialBatch.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a></td>
+<td>An ItemCategory describes a category of item in terms of its static properties. Each ItemCategory can have multiple related ItemBatches, which all contain individual Items. The essential properties of each Item in all ItemBatches are the same. However, each batch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of all Items related to an ItemCategory are similar.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-MaterialCategory">s4inma:MaterialCategory</a></td>
+<td>A MaterialCategory describes a category of material in terms of its static properties. Examples are: a certain category of steel or plastic. Each MaterialCategory can have multiple related MaterialBatches, which represent the physical material. The essential properties of the material in all MaterialBatches are the same. However, each batch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of the material related to an MaterialCategory are similar.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ID">s4inma:ID</a></td>
+<td>A unique identifier.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-GTIN8ID">s4inma:GTIN8ID</a></td>
+<td>GTIN-8 (EAN/UCC-8) is an 8-digit number used predominately outside of North America.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-GTIN12ID">s4inma:GTIN12ID</a></td>
+<td>GTIN-12 (UPC-A) is a 12-digit number used primarily in North America.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-GTIN13ID">s4inma:GTIN13ID</a></td>
+<td>GTIN-13 (EAN/UCC-13) is a 13-digit number used predominately outside of North America.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-GTIN14ID">s4inma:GTIN14ID</a></td>
+<td>GTIN-14 (EAN/UCC-14 or ITF-14 or also known as ITF Symbol, SCC-14, DUN-14, UPC Case Code, UPC Shipping Container Code, UCC Code 128, EAN Code 128) is a 14-digit number used to identify trade items at various packaging levels.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-IRDI">s4inma:IRDI</a></td>
+<td>International Registration Data Identifier (IRDI) is based on the international standards ISO/IEC 11179-6 <a href="#ref-i-4">[i.4]</a>, ISO 29002 <a href="#ref-i-5">[i.5]</a> and ISO 6532 <a href="#ref-i-6">[i.6]</a> and used in eCl@ss and the Asset Administration Shell as unique identifier.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-UUID">s4inma:UUID</a></td>
+<td>A universally unique identifier (UUID) is a 128-bit number used to identify items and is also known as: globally unique identifier (GUID). In its canonical textual representation, the sixteen octets of a UUID are represented as 32 hexadecimal (base 16) digits, displayed in five groups separated by hyphens, in the form 8-4-4-4-12 for a total of 36 characters (32 alphanumeric characters and four hyphens). UUID are documented in ISO/IEC 11578 <a href="#ref-i-9">[i.9]</a> and in Recommendation ITU-T X.667 | ISO/IEC 9834-8:2005 <a href="#ref-i-10">[i.10]</a>.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Size">s4inma:Size</a> </td>
+<td>The amount of certain objects in a collection (e.g. size of a material batch).</td>
+</tr>
+</table>
+<p><a href="#table-3">Table 3</a> summarizes the properties that characterize an Item and the related classes described above.</p>
+<table data-docx-preferred-width="8.49cm 8.49cm" id="table-3">
+<caption><a href="#table-3">Table 3</a>: Properties of Item, Batch and related classes</caption>
+<tr>
+<th>Property</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="#s4inma-Item">s4inma:Item</a> <a href="#s4inma-belongsToItemBatch">s4inma:belongsToItemBatch</a> <strong>only</strong> <a href="#s4inma-ItemBatch">s4inma:ItemBatch</a></td>
+<td>The relation between an Item and the ItemBatch in which it is created (inverse of <a href="#s4inma-containsItem">s4inma:containsItem</a>).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Item">s4inma:Item</a> <a href="#s4inma-belongsToItemBatch">s4inma:belongsToItemBatch</a> <strong>exactly</strong> 1 <a href="#s4inma-ItemBatch">s4inma:ItemBatch</a></td>
+<td>An Item is created exactly in one ItemBatch.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Item">s4inma:Item</a> <a href="https://saref.etsi.org/core/consistsOf">saref:consistsOf</a> <strong>only</strong> <a href="#s4inma-Item">s4inma:Item</a></td>
+<td>An item can recursively consist of other Items. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-Item">s4inma:Item</a> <a href="#s4inma-hasSerialNumber">s4inma:hasSerialNumber</a> <strong>max</strong> 1 <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>An Item can have one serial number at most.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Item">s4inma:Item</a> <a href="#s4inma-hasIdentifier">s4inma:hasIdentifier</a> <strong>only</strong> <a href="#s4inma-ID">s4inma:ID</a></td>
+<td>The relation between an item and its unique identifier.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Item">s4inma:Item</a> <a href="#s4inma-hasIdentifier">s4inma:hasIdentifier</a> <strong>some</strong> <a href="#s4inma-ID">s4inma:ID</a></td>
+<td>An Item has a unique identifier (e.g. GTIN, IRDI, UUID, etc.).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="#s4inma-hasIdentifier">s4inma:hasIdentifier</a> <strong>only</strong> <a href="#s4inma-ID">s4inma:ID</a></td>
+<td>The relation between an item category and its unique identifier.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="#s4inma-hasIdentifier">s4inma:hasIdentifier</a> <strong>some</strong> <a href="#s4inma-ID">s4inma:ID</a></td>
+<td>An item category has a unique identifier (e.g. GTIN, IRDI, UUID, etc.).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="#s4inma-hasModelNumber">s4inma:hasModelNumber</a> <strong>max</strong> 1 <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>An ItemCategory can have one model number at most. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="https://saref.etsi.org/core/hasManufacturer">saref:hasManufacturer</a> <strong>max 1</strong> <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>A relation from SAREF identifying the manufacturer of an entity .</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="#s4inma-hasUpdate">s4inma:hasUpdate</a> <strong>only</strong> <a href="#s4inma-ItemCategory">s4inma:ItemCategory</a></td>
+<td>An ItemCategory can have a new revision. The old version is related to the new version via the hasUpdate relation.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="https://saref.etsi.org/core/hasVersion">saref:hasVersion</a> <strong>max</strong> 1 <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>An ItemCategory can have one version number at most. The combination of hasModelNumber and hasVersion should be unique.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="#s4inma-isCategoryOf">s4inma:isCategoryOf</a> <strong>only</strong> <a href="#s4inma-ItemBatch">s4inma:ItemBatch</a></td>
+<td>A relation between a certain category of items and the associated item batches. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemCategory">s4inma:ItemCategory</a> <a href="#s4inma-isProducedBy">s4inma:isProducedBy</a> <strong>some</strong><a href="#s4inma-ProductionEquipmentCategory">s4inma:ProductionEquipmentCategory</a></td>
+<td>An ItemCategory is produced using certain categories of machines (i.e. ProductionEquipmentCategory).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Batch">s4inma:Batch</a> <a href="https://saref.etsi.org/core/consistsOf">saref:consistsOf</a> <strong>only</strong> <a href="#s4inma-Batch">s4inma:Batch</a></td>
+<td>A Batch can recursively consist of other batches. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-Batch">s4inma:Batch</a> <a href="#s4inma-hasIdentifier">s4inma:hasIdentifier</a> <strong>only</strong> <a href="#s4inma-ID">s4inma:ID</a></td>
+<td>A Batch can have a unique identifier. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-Batch">s4inma:Batch</a> <a href="#s4inma-hasSize">s4inma:hasSize</a> <strong>max</strong> 1 Size</td>
+<td>A relation to count the amount of certain objects in a collection (e.g. size of a batch).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Batch">s4inma:Batch</a> <a href="#s4inma-needsEquipment">s4inma:needsEquipment</a> <strong>only</strong> <a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a></td>
+<td>A relation indicating that an entity needs a particular equipment to be produced.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemBatch">s4inma:ItemBatch</a> <a href="#s4inma-belongsToCategory">s4inma:belongsToCategory</a> <strong>only</strong> <a href="#s4inma-ItemCategory">s4inma:ItemCategory</a></td>
+<td>An ItemBatch belongs to a certain category of Items. There can be multiple batches per category (i.e. type) of items.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ItemBatch">s4inma:ItemBatch</a> <a href="#s4inma-containsItem">s4inma:containsItem</a> <strong>only</strong> <a href="#s4inma-Item">s4inma:Item</a></td>
+<td>A relation of a production process (e.g. Batch) that creates one or more tangible objects (e.g. Items). Inverse of <a href="#s4inma-belongsToItemBatch">s4inma:belongsToItemBatch</a>.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-MaterialBatch">s4inma:MaterialBatch</a> <a href="#s4inma-belongsToCategory">s4inma:belongsToCategory</a> <strong>exactly</strong> 1 <a href="#s4inma-MaterialCategory">s4inma:MaterialCategory</a></td>
+<td>A MaterialBatch belongs to a certain category of Material. There can be multiple batches per category. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-MaterialBatch">s4inma:MaterialBatch</a> <a href="#s4inma-hasCertificate">s4inma:hasCertificate</a> <strong>only</strong> <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>The MaterialBatch can contain material quality certificates, for example a BS 10204:2004 <a href="#ref-i-7">[i.7]</a> <a href="#clause-3-1">clause 3.1</a> steel certificate.</td>
+</tr>
+</table>
+<h3 id="clause-4-2-3">Production Equipment and Factory</h3>
+<p>This clause focuses on the classes that describe how a production equipment is organized and how it can exchange information within the factory. The classes of interest are: <code>s4inma:ProductionEquipment,s4inma:ProductionEquipmentCategory,s4inma:WorkCenter</code>, <code>s4inma:Area</code>, <code>s4inma:Site</code>, and <code>s4inma:Factory</code>, and are shown in <a href="#figure-3">Figure 3</a>. </p>
+<figure id="figure-3">
+<img alt="Production Equipment, Factory and related classes" src="media/img002.png"/>
+<figcaption><a href="#figure-3">Figure 3</a>: Production Equipment, Factory and related classes</figcaption>
+<figcaption>图3：Production Equipment, Factory and related classes</figcaption></figure>
+<p>A ProductionEquipmentCategory describes the kind of production equipment required for producing a certain item, i.e. a category of machine. An organization might have multiple instances of the same category of machines. Each individual machine is represented by a ProductionEquipment, which is a subclass of <code>saref:Device</code>, which is in turn a subclass of <code>s4bldg:PhysicalObject</code>. The latter is part of the SAREF for Building extension <a href="#ref-i-3">[i.3]</a>, which defines the <code>saref:Device</code> class as a subclass of the more general <code>s4bldg:PhysicalObject</code> class, following a pattern that allows to locate devices within the building. Analogously, SAREF4INMA reuses the same pattern to locate a production equipment in the factory.</p>
+<p>In order to locate the ProductionEquipment, a factory layout can be created. A factory is represented by the <code>s4inma:Factory</code> class (which is subclass of the <code>s4bldg:Building</code> class) and can be further divided into smaller spaces using the <code>s4bldg:BuildingSpace</code> class. For the scope of SAREF4INMA, two types of BuildingSpaces are defined, namely Site and Area. A Factory can be further divided in sites, which according to IEC 62264 <a href="#ref-i-11">[i.11]</a> are identified physical, geographical, and/or logical component groupings of a manufacturing enterprise. A Site can be divided in areas which are defined by IEC 62264 <a href="#ref-i-11">[i.11]</a> as physical, geographical or logical groupings of resources determined by the site. An Area contains one or multiple work centers, which are a subclass of the <code>s4inma:ProductionEquipment</code> class and are defined according to IEC 62264 <a href="#ref-i-11">[i.11]</a> as equipment elements under an area in a role-based equipment hierarchy that performs production, storage or material movement.</p>
+<p>Note that as a subclass of <code>saref:Device</code>, a production equipment in SAREF4INMA inherits all the properties of devices defined in SAREF. This includes the possibility to associate a device (and therefore a production equipment) with a number of functions. For the purpose of SAREF4INMA, a new class of functions is created, namely the <code>s4inma:ProductionEquipmentFunction</code> class, which can be populated with subclasses that describe relevant functions, depending on the use case under consideration. </p>
+<p><a href="#table-4">Table 4</a> summarizes the properties that characterize the Production Equipment and Factory classes described above.</p>
+<table data-docx-preferred-width="5.99cm 10.99cm" id="table-4">
+<caption><a href="#table-4">Table 4</a>: Production Equipment, Factory and related classes: definitions</caption>
+<tr>
+<th>Class</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a></td>
+<td>A production equipment is a specialization of a <a href="https://saref.etsi.org/core/Device">saref:Device</a> and <a href="https://saref.etsi.org/saref4bldg/PhysicalObject">s4bldg:PhysicalObject</a> that can produce items in a manufacturing process. This class represents an individual production equipment machine and includes their specification in terms of functions, states and services. Different types of machines can be defined under this class as needed, for example, LaserCuttingMachine (i.e. a type of production equipment to cut steel material), MillingMachine (i.e. to drill holes in steel material), MouldingMachine (i.e. to mould liquid material, such as iron or plastic, and let it harden in a certain shape), WeldingMachine (i.e. to join together parts of material, such as steel), etc.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipmentCategory">s4inma:ProductionEquipmentCategory</a></td>
+<td>A ProductionEquipmentCategory represents a certain category of production equipment in terms of its static properties (e.g. a certain model and brand). Each ProductionEquipmentCategory can have multiple related ProductionEquipment, which represent the actual individual machines. Moreover, each ItemCategory can be produced by multiple ProductionEquipmentCategories.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Factory">s4inma:Factory</a></td>
+<td>A subclass of <a href="https://saref.etsi.org/saref4bldg/Building">s4bldg:Building</a> specialized for the purpose of SAREF4INMA, a factory represents one or more organizations sharing a definite mission, goals and objectives which provides an output such as a product (definition taken from IEC 62264 <a href="#ref-i-11">[i.11]</a>). A factory can be divided in one or multiple sites. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-Site">s4inma:Site</a></td>
+<td>A subclass of <a href="https://saref.etsi.org/saref4bldg/BuildingSpace">s4bldg:BuildingSpace</a> used to define the physical spaces of the building. According to IEC 62264 <a href="#ref-i-11">[i.11]</a>, sites are identified physical, geographical, and/or logical component groupings of a manufacturing enterprise. A factory can be divided in sites, whereas sites can be divided areas.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-Area">s4inma:Area</a></td>
+<td>A subclass of <a href="https://saref.etsi.org/saref4bldg/BuildingSpace">s4bldg:BuildingSpace</a> used to define the physical spaces of the building. According to IEC 62264 <a href="#ref-i-11">[i.11]</a>, areas are physical, geographical or logical groupings of resources determined by the site. A site can be divided in areas, whereas areas contain work centers.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-WorkCenter">s4inma:WorkCenter</a></td>
+<td>A subclass of <a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> (and therefore of s4bld:PhysicalObject). It is an equipment element under an area in a role-based equipment hierarchy that performs production, storage or material movement (definition taken from IEC 62264 <a href="#ref-i-11">[i.11]</a>). An Area contains work centers.</td>
+</tr>
+</table>
+<p><a href="#table-5">Table 5</a> summarizes the properties that characterize a Production Equipment and the related classes described above.</p>
+<table data-docx-preferred-width="8.49cm 8.49cm" id="table-5">
+<caption><a href="#table-5">Table 5</a>: Properties of Production Equipment and Production Equipment Category</caption>
+<tr>
+<th>Property</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipmentCategory">s4inma:ProductionEquipmentCategory</a> <a href="https://saref.etsi.org/core/hasName">saref:hasName</a> <strong>only</strong> <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>A ProductionEquipmentCategory can be described using a name.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipmentCategory">s4inma:ProductionEquipmentCategory</a> <a href="#s4inma-hasModelNumber">s4inma:hasModelNumber</a> <strong>only</strong> <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>A ProductionEquipmentCategory can be described using a model number. </td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipmentCategory">s4inma:ProductionEquipmentCategory</a> <a href="https://saref.etsi.org/core/hasManufacturer">saref:hasManufacturer</a> <strong>only</strong> <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>A ProductionEquipmentCategory can be described using the manufacturer of the machine.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="#s4inma-belongsToCategory">s4inma:belongsToCategory</a> <strong>only</strong> <a href="#s4inma-ProductionEquipmentCategory">s4inma:ProductionEquipmentCategory</a></td>
+<td>ProductionEquipment belongs to a certain category. There can be multiple individual ProductionEquipment per category.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="#s4inma-hasIdentifier">s4inma:hasIdentifier</a> <strong>only</strong> <a href="#s4inma-ID">s4inma:ID</a></td>
+<td>The relation between a ProductionEquipment and its unique identifier.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="https://saref.etsi.org/core/hasManufacturer">saref:hasManufacturer</a> <strong>max 1</strong> <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>A relation inherited from SAREF used in SAREF4INMA to identify the manufacturer of a production equipment.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="https://saref.etsi.org/core/haModel">saref:haModel</a> <strong>max 1</strong> <a href="http://www.w3.org/2001/XMLSchema#string">xsd:string</a></td>
+<td>A relation inherited from SAREF used in SAREF4INMA to identify the model of a production equipment.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="https://saref.etsi.org/core/consists">saref:consists</a> of <strong>only</strong> <a href="https://saref.etsi.org/core/Device">saref:Device</a></td>
+<td>A relation inherited from SAREF used in SAREF4INMA to indicate a composite production equipment that can recursively consist of other devices (e.g. sensors and actuators).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="https://saref.etsi.org/core/hasFunction">saref:hasFunction</a> <strong>min 1</strong> s4inma: ProductionEquipmentFunction</td>
+<td>A relation inherited from SAREF used in SAREF4INMA to identify the type of function of a production equipment.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="https://saref.etsi.org/core/hasState">saref:hasState</a> <strong>only</strong> <a href="https://saref.etsi.org/core/State">saref:State</a></td>
+<td>A relation inherited from SAREF used in SAREF4INMA to identify the type of state of a production equipment.</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="https://saref.etsi.org/core/observes">saref:observes</a> <strong>some</strong> <a href="https://saref.etsi.org/core/Property">saref:Property</a></td>
+<td>A relation inherited from SAREF used in SAREF4INMA to specify the Property that can be measured by a certain production equipment (or other devices composing it, such as sensors and actuators).</td>
+</tr>
+<tr>
+<td><a href="#s4inma-ProductionEquipment">s4inma:ProductionEquipment</a> <a href="https://saref.etsi.org/core/madeExecution">saref:madeExecution</a> <strong>some</strong> <a href="https://saref.etsi.org/core/Observation">saref:Observation</a></td>
+<td>A relation inherited from SAREF used in SAREF4INMA between a production equipment or other devices composing it (e.g. sensors and actuators) and the observations they make.</td>
+</tr>
+</table>
+<h3 id="clause-4-2-4">Observation</h3>
+<p>An important aspect of SAREF4INMA is the ability to trace back production process observations to individual items or batches. The modelling of observations in SAREF4INMA totally relies on the observations model proposed in SAREF. This modelling include the <code>saref:FeatureOfInterest</code> class that provides the means to refer to the real world phenomena that is being observed in the given observation (e.g. a shaver is an item resulting from a certain production process and it can be defined as the feature of interest of a temperature observation made by a welding machine used to join different parts in the production of the shaver). The reader shall refer to the SAREF specification for details about the modelling of observations. The following properties are reused in SAREF4INMA to complete the model of observations:</p>
+<ul>
+<li><code>saref:isPropertyOf</code> (and its inverse <code>saref:hasProperty</code>) to link the property being observed with the feature of interest.</li>
+<li><code>saref:observes</code> (and its inverse <code>saref:isObservedBy</code>) to link a given observation with the feature of interest being observed.</li>
+<li><code>saref:madeBy</code> has been included as complement of the <code>saref:madeExecution</code> as its inverse, to link a observation and the device that produces it.</li>
+</ul>
+<p>Within the SAREF4INMA use cases there is a need to distinguish between actual measurements and expected ones. For the former could be represented by stating a property value for a <code>saref:FeatureKind</code>, while the latter could be stated stating the value of a <code>saref:FeatureOfInterest</code> that related to the <code>saref:FeatureKind</code>, or by stating an <code>saref:Observation</code>. This enables the calculation of deviations between planned and actual production process observations.</p>
+<p>As a <code>saref:Device</code> can recursively consist of devices, a ProductionEquipment in SAREF4INMA can also consist of other devices, such sensors and actuators. A device (e.g. production equipment and its sensors) can make observations. These observation scan be related to a specific <code>s4inma:Batch</code> or <code>s4inma:Item</code> (which are both subclasses of the <code>saref:FeatureOfInterest</code> class) via the <code>hasFeatureOfInterest</code> relation. Moreover, according to the observations model in SAREF, observations are related to the property they observe (e.g. welding temperature) and its unit of measure (e.g. degrees Celsius).</p><h2 id="clause-4-3">Instantiating SAREF4INMA</h2>
+<p>This example instantiation is referred to using the <code>ex</code> prefix. This prefix is different from the <code>s4inma</code> prefix, which indicates the SAREF4INMA ontology on which the <code>ex</code> example instantiation is built upon.</p>
+<p>The example is shown in <a href="#figure-4">Figure 4</a> and represents an instance of a shaver (i.e. the <code>ex:Shaver10023</code>) of the <code>s4inma:Item</code> class, which is an item created in a certain batch (represented by the <code>ex:PhilBrau_S40_Premium_Gold_Shaver_ItemBatch392</code> instance), which in turn belongs to a category of items called <em>PhilBrau S40 Premium Gold Shaver ItemCategory</em>. This item category is represented by the <code>ex</code>: <code>PhilBrau_S40_Premium_Gold_Shaver</code> <code>_ItemCategory</code> instance of the <code>s4inma:ItemCategory</code> class, it has model number <code>ex:nr98647656</code> and manufacturer <code>PhilBrau</code>, and is produced using a certain production equipment category, namely the <code>ex:Lazor_Series_8030_ProdEquipCategory</code> instance of the <code>s4inma:ProductionEquipmentCategory</code> class.</p>
+<p>The <code>ex:Lazor_Series_8030_ProdEquipCategory</code> instance is the general category of a specific production equipment, namely the <code>ex:Laser_Cutting_Machine_1</code> instance of a laser cutting machine created specifically for this example (i.e. the <code>ex:LaserCuttingMachine</code> class created in this example as a subclass of the <code>s4inma:ProductionEquipment</code> class).</p>
+<figure id="figure-4">
+<p>〔图片缺失：diagrams/S4INMA Item example.png〕</p>
+<figcaption><a href="#figure-4">Figure 4</a>: Item example</figcaption>
+</figure>
+<p><a href="#figure-5">Figure 5</a> further shows that the <em>Shaver10023</em> item recursively consists of other three items, namely the <em>ShaverHead3002</em>, <em>StepMotor083</em> and <em>ShaverBody9440</em> items. In other words, SAREF4INMA allows to describe an item as a whole (i.e. the shaver) or in its parts (i.e. the shaver head, motor and body). The <em>ShaverBody9440</em> item is created in the <em>PhilBrau_S40-S50_Generic_Body_ItemBatch3290</em> item batch, which in turn consists of material from other batches, namely the <em>Torx</em> <em>screws_D2mm_L8mm MaterialBatch323</em> and <em>ABS_Plastic_Role_8mm_MaterialBatch742</em>. These material batches belong to two different material categories classes created specifically for this example, respectively the <code>ex:Screw</code> class (with its <code>ex:Torx_screws_D2mm_L8mm_MaterialCategory</code> instance) and the <code>ex:Plastic</code> class (with its <code>ex:ABS_Plastic_Role_8mm_MaterialCategory</code> instance), which are both subclasses of <code>s4inma:MaterialCategory</code>. In other words, the body of a shaver is an item created in a batch that is made of other materials such as screws and plastic.</p>
+<figure id="figure-5">
+<p>〔图片缺失：diagrams/S4INMA Material example.png〕</p>
+<figcaption><a href="#figure-5">Figure 5</a>: Material example </figcaption>
+</figure>
+<p>The example instantiation further defines two types of production equipment categories, namely the <em>Lazor_Series_8030_ProdEquipCategory</em> and the <em>WandI_Welding_Series_1000_ProdEquipCategory</em>. These categories represent a certain model of production equipment and not the individual machines, since an organization might have multiple machines of the same model. In particular, there is one laser cutting machine of type <em>Lazor_Series_8030_ProdEquipCategory</em>, namely the <em>Laser_Cutting_Machine_1</em>, and two welding machines, namely <em>Welding_Machine__1 and _Welding_Machine_2</em>, which are shown in <a href="#figure-6">Figure 6</a>.</p>
+<p>These machines are instances of the <code>ex:WeldingMachine</code> and the <code>ex:LaserCuttingMachine</code> classes created for this example, which are both subclasses of the <code>s4inma:ProductionEquipment</code> class, which is in turn a subclass of <code>saref:Device</code>, which is in turn a subclass of <code>s4bldg:PhysicalObject</code>. The subclass relation of <code>saref:Device</code> ensures that a <code>s4inma:ProductionEquipment</code> can reuse SAREF functionality by inheritance, such as the possibility to perform functions, be composed by other devices such as sensors (e.g. temperature sensors), control properties (e.g. welding temperature) and make observations. For example, the <em>Welding_Machine_2</em> production equipment can perform a <em>JoiningFunction</em> (<code>ex:JoiningFunction</code> instance), controls the <em>WeldingTemperature</em> property, and further consists of the <em>WeldingMachineTemperatureSensor1</em>.</p>
+<figure id="figure-6">
+<p>〔图片缺失：diagrams/S4INMA ProductionEquipm example.png〕</p>
+<figcaption><a href="#figure-6">Figure 6</a>: Production Equipment example</figcaption>
+</figure>
+<p>The <em>Welding Machine Temperature Sensor 1</em> makes some temperature observation during the production of <em>Shaver10023</em> in intervals of ten seconds. <a href="#figure-7">Figure 7</a> shows some example observations related to the production of the <em>Shaver10023</em> item and the reuse of the SAREF model for observations. For example, the <code>ex:Welding_Machine_2_Observation_W101520</code> instance is observed by the <em>WeldingMachineTemperatureSensor1</em>, relates to the <em>WeldingTemperature</em> property, has value <em>223</em> and unit of measure <em>degree Celsius</em>, has timestamp <em>2019-01-28T12:11:10</em> and has the item <em>Shaver10023</em> as feature of interest.</p>
+<figure id="figure-7">
+<p>〔图片缺失：diagrams/S4INMA Observation example.png〕</p>
+<figcaption><a href="#figure-7">Figure 7</a>: Observation example </figcaption>
+</figure>
+<p>Since a <code>s4inma:ProductionEquipment</code> is a subclass of a <code>saref:Device</code> and consequently of <code>s4bldg:PhysicalObject</code>, it is possible to assign each production equipment instance to a physical location within the factory. <a href="#figure-8">Figure 8</a> shows an instance of a <code>s4inma:Factory</code> class, which in turn is defined in SAREF4INMA as a <code>s4bldg:Building</code> subclass. This instance (<code>ex:Eindhoven_BIC</code>) represents a factory that can be decomposed into <em>Site</em> and <em>Area</em>, building spaces, which are all subclasses of <code>s4bldg:BuildingSpaces</code>. Moreover, the welding machines and the laser cutting machine are part of the <em>Welding_WorkCenter</em>, which is a <em>WorkCenter</em> located in the <em>Area BIC_Site_A_Area_19</em>, which is in its turn located in the <em>Site BIC_Site_A</em> in the <em>Eindhoven</em> <em>BIC</em> building.</p>
+<figure id="figure-8">
+<p>〔图片缺失：diagrams/S4INMA Factory example.png〕</p>
+<figcaption><a href="#figure-8">Figure 8</a>: Factory example</figcaption>
+</figure>
+<div id="ontology-reference">
+<h2>Ontology Reference</h2>
+<div id="classes">
+<h3>Classes</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Area" title="Area">s4inma:Area</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Batch" title="Batch">s4inma:Batch</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Factory" title="Factory">s4inma:Factory</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN12ID" title="GTIN12ID">s4inma:GTIN12ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN13ID" title="GTIN13ID">s4inma:GTIN13ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN14ID" title="GTIN14ID">s4inma:GTIN14ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN8ID" title="GTIN18ID">s4inma:GTIN8ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier">s4inma:ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-IRDI" title="IRDI">s4inma:IRDI</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Item" title="Item">s4inma:Item</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemBatch" title="Item Batch">s4inma:ItemBatch</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemCategory" title="Item category">s4inma:ItemCategory</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-MaterialBatch" title="Material Batch">s4inma:MaterialBatch</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-MaterialCategory" title="Material category">s4inma:MaterialCategory</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipment" title="ProductionEquipment">s4inma:ProductionEquipment</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipmentCategory" title="Production equipment category">s4inma:ProductionEquipmentCategory</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipmentFunction" title="Production equipment function">s4inma:ProductionEquipmentFunction</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Site" title="Site">s4inma:Site</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Size" title="Size">s4inma:Size</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-UUID" title="UUID">s4inma:UUID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-WorkCenter" title="Work center">s4inma:WorkCenter</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-Area">
+<a name="https://saref.etsi.org/saref4inma/Area"></a>
+
+<div class="card-body">
+<p>A subclass of s4bldg:BuildingSpace used to define the physical spaces of the building. According to IEC 62264, areas are physical, geographical or logical groupings of resources determined by the site. A site can be divided in areas, whereas areas contain work centers.s.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/saref4bldg/BuildingSpace" title="Building space: An entity used to define the physical spaces of the building. A building space contains devices or building objects.">s4bldg:BuildingSpace</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-Batch">
+<a name="https://saref.etsi.org/saref4inma/Batch"></a>
+
+<div class="card-body">
+<p>A uniform collection of tangible objects or Lot. This can either be a collection of produced items (i.e. the outflow of products) or a collection of raw material or required material (i.e. the inflow of products). It is assumed that the objects in a batch are similar and thus have shared attributes. Note that this definition is broader than the definition in IEC 61512, which defines a batch as the material that is being produced (whereas in SAREF4INMA a batch can be items or materials). </p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/consistsOf" title="consists of: A relationship indicating a composite entity that consists of other entities (e.g., a temperature/humidity sensor that consists of a temperature sensor and a humidity sensor)">saref:consistsOf</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Batch" title="Batch: A uniform collection of tangible objects or Lot. This can either be a collection of produced items (i.e. the outflow of products) or a collection of raw material or required material (i.e. the inflow of products). It is assumed that the objects in a batch are similar and thus have shared attributes. Note that this definition is broader than the definition in IEC 61512, which defines a batch as the material that is being produced (whereas in SAREF4INMA a batch can be items or materials). ">s4inma:Batch</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-needsEquipment" title="needs equipment: A relationship indicating that an entity needs a particular equipment to be produced">s4inma:needsEquipment</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipment" title="ProductionEquipment: A production equipment is a specialization of a saref:Device and s4bldg:PhysicalObject that can produce items in a manufacturing process. This class represents an individual production equipment device and includes their specification in terms of functions, states and services. Different types of machines can be defined under this class as needed, for example, LaserCuttingMachine (i.e., a type of production equipment to cut steel material), MillingMachine (i.e., to drill holes in steel material), MouldingMachine (i.e., to mold liquid material, such as iron or plastic, and let it harden in a certain shape), WeldingMachine (i.e., join parts of material, such as steel, together), etc.">s4inma:ProductionEquipment</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasSize" title="has size: A relationship to count the amount of certain objects in a collection (e.g., size of a material batch)">s4inma:hasSize</a> <span class="logic">max</span> 1 
+              <a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Size" title="Size: The amount of certain objects in a collection (e.g., size of a material batch).">s4inma:Size</a><br/>
+<a class="type-unkown" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2002/07/owl#Thing" title="owl:Thing: ⚠ no comment">owl:Thing</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+<dt>has sub-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemBatch" title="Item Batch: A uniform collection of tangible objects which are relevant for the prodcution process. The ItemBatch consists of a set of objects with similar properties (e.g. a certain type of sensors or metal sheets). The difference between ItemBatch and MaterialBatch is that individual items can be traced in a ItemBatch, whereas this is not possible in a MaterialBatch, meaning that, for example, it is possible to trace the individual metal sheet used in a ItemBatch. This implies that the objects in an ItemBatch have an unique identifier (e.g. a GTIN code in the form of a barcode/QR-code or RFID tag).">s4inma:ItemBatch</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-MaterialBatch" title="Material Batch: A uniform collection of tangible raw material which are relevant for the prodcution process. The MaterialBatch can consists of a set of objects with similar properties (e.g. a certain type of screws) or a stock of homogeen material (e.g. oil, water). The difference between MaterialBatch and ItemBatch is that individual items cannot be traced in a MaterialBatch, whereas this is possible in an ItemBatch, meaning that, for example, it is not possible to trace the individual screw used in a MaterialBatch.">s4inma:MaterialBatch</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-Factory">
+<a name="https://saref.etsi.org/saref4inma/Factory"></a>
+
+<div class="card-body">
+<p>A subclass of s4bldg:Building specialized for the purpose of SAREF4INMA, a factory represents one or more organizations sharing a definit mission, goals and objectives which provides an output such as a product (definition taken from IEC 62264). A factory can be divided in one or multiple sites. </p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/saref4bldg/Building" title="Building: A building represents a structure that provides shelter for its occupants or contents and stands in one place. The building is also used to provide a basic element within the spatial structure hierarchy for the components of a building project (together with site, storey, and space).">s4bldg:Building</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-GTIN12ID">
+<a name="https://saref.etsi.org/saref4inma/GTIN12ID"></a>
+
+<div class="card-body">
+<p>GTIN-12 (UPC-A) is a 12-digit number used primarily in North America</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN12ID" title="has GTIN12ID : A relationship determining the  GTIN-12 identifier">s4inma:hasGTIN12ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-GTIN13ID">
+<a name="https://saref.etsi.org/saref4inma/GTIN13ID"></a>
+
+<div class="card-body">
+<p>GTIN-13 (EAN/UCC-13) is a 13-digit number used predominately outside of North America</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN13ID" title="has GTIN13ID: A relationship determining the  GTIN-13 identifier">s4inma:hasGTIN13ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-GTIN14ID">
+<a name="https://saref.etsi.org/saref4inma/GTIN14ID"></a>
+
+<div class="card-body">
+<p>GTIN-14 (EAN/UCC-14 or ITF-14 or also known as ITF Symbol, SCC-14, DUN-14, UPC Case Code, UPC Shipping Container Code, UCC Code 128, EAN Code 128) is a 14-digit number used to identify trade items at various packaging levels.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN14ID" title="has GTIN14ID: A relationship determining the  GTIN-14 identifier">s4inma:hasGTIN14ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-GTIN8ID">
+<a name="https://saref.etsi.org/saref4inma/GTIN8ID"></a>
+
+<div class="card-body">
+<p>GTIN-8 (EAN/UCC-8) is an 8-digit number used predominately outside of North America.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN8ID" title="has GTIN8ID: A relationship determining the  GTIN-8 identifier">s4inma:hasGTIN8ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-ID">
+<a name="https://saref.etsi.org/saref4inma/ID"></a>
+
+<div class="card-body">
+<p>A unique identifier.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value: A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property">s4inma:hasIDValue</a> <span class="logic">some</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2004/02/skos/core#ConceptScheme" title="Concept Scheme: SKOS concept scheme can be viewed as an aggregation of one or more SKOS concepts.">skos:ConceptScheme</a>
+</dd>
+<dt>has sub-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN12ID" title="GTIN12ID: GTIN-12 (UPC-A) is a 12-digit number used primarily in North America">s4inma:GTIN12ID</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN13ID" title="GTIN13ID: GTIN-13 (EAN/UCC-13) is a 13-digit number used predominately outside of North America">s4inma:GTIN13ID</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN14ID" title="GTIN14ID: GTIN-14 (EAN/UCC-14 or ITF-14 or also known as ITF Symbol, SCC-14, DUN-14, UPC Case Code, UPC Shipping Container Code, UCC Code 128, EAN Code 128) is a 14-digit number used to identify trade items at various packaging levels.">s4inma:GTIN14ID</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN8ID" title="GTIN18ID: GTIN-8 (EAN/UCC-8) is an 8-digit number used predominately outside of North America.">s4inma:GTIN8ID</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-IRDI" title="IRDI: International Registration Data Identifier (IRDI) is based on the international standards ISO/IEC 11179-6, ISO 29002 and ISO 6532 and used in eCl@ss and the Asset Administration Shell as unique identifier.">s4inma:IRDI</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-UUID" title='UUID: A universally unique identifier (UUID) is a 128-bit number used to identify items and is also known as: globally unique identifier (GUID). In its canonical textual representation, the sixteen octets of a UUID are represented as 32 hexadecimal (base 16) digits, displayed in five groups separated by hyphens, in the form 8-4-4-4-12 for a total of 36 characters (32 alphanumeric characters and four hyphens). UUID are documented in ISO/IEC 11578:1996 "Information technology – Open Systems Interconnection – Remote Procedure Call (RPC)" and in ITU-T Rec. X.667 | ISO/IEC 9834-8:2005.'>s4inma:UUID</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-IRDI">
+<a name="https://saref.etsi.org/saref4inma/IRDI"></a>
+
+<div class="card-body">
+<p>International Registration Data Identifier (IRDI) is based on the international standards ISO/IEC 11179-6, ISO 29002 and ISO 6532 and used in eCl@ss and the Asset Administration Shell as unique identifier.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIRDI" title="has IRDI: A relationship determining the  International Registration Data Identifier (IRDI)">s4inma:hasIRDI</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-Item">
+<a name="https://saref.etsi.org/saref4inma/Item"></a>
+
+<div class="card-body">
+<p>A tangible object which can be unique identified, for example, with a GTIN in the form of a barcode/QR/RFID tag. An item product can be the result of the organization's production process (i.e. outflow of objects/goods) or can be uniquely identifiable material (i.e. inflow of objects/supplies). Each item is part of exactly one ItemBatch, whereas each ItemBatch contains only Items which have similar properties. An item can consists of multiple Batches and other Items (i.e. subassemblies).</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToItemBatch" title="is created in: An Item is created in an ItemBatch.">s4inma:belongsToItemBatch</a> <span class="logic">exactly</span> 1 
+              <a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemBatch" title="Item Batch: A uniform collection of tangible objects which are relevant for the prodcution process. The ItemBatch consists of a set of objects with similar properties (e.g. a certain type of sensors or metal sheets). The difference between ItemBatch and MaterialBatch is that individual items can be traced in a ItemBatch, whereas this is not possible in a MaterialBatch, meaning that, for example, it is possible to trace the individual metal sheet used in a ItemBatch. This implies that the objects in an ItemBatch have an unique identifier (e.g. a GTIN code in the form of a barcode/QR-code or RFID tag).">s4inma:ItemBatch</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasSerialNumber" title="has serial number: A relation to describe the serial number of a certain Item, which is unique per Item.">s4inma:hasSerialNumber</a> <span class="logic">max</span> 1 
+              <a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/consistsOf" title="consists of: A relationship indicating a composite entity that consists of other entities (e.g., a temperature/humidity sensor that consists of a temperature sensor and a humidity sensor)">saref:consistsOf</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Item" title="Item: A tangible object which can be unique identified, for example, with a GTIN in the form of a barcode/QR/RFID tag. An item product can be the result of the organization's production process (i.e. outflow of objects/goods) or can be uniquely identifiable material (i.e. inflow of objects/supplies). Each item is part of exactly one ItemBatch, whereas each ItemBatch contains only Items which have similar properties. An item can consists of multiple Batches and other Items (i.e. subassemblies).">s4inma:Item</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToItemBatch" title="is created in: An Item is created in an ItemBatch.">s4inma:belongsToItemBatch</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemBatch" title="Item Batch: A uniform collection of tangible objects which are relevant for the prodcution process. The ItemBatch consists of a set of objects with similar properties (e.g. a certain type of sensors or metal sheets). The difference between ItemBatch and MaterialBatch is that individual items can be traced in a ItemBatch, whereas this is not possible in a MaterialBatch, meaning that, for example, it is possible to trace the individual metal sheet used in a ItemBatch. This implies that the objects in an ItemBatch have an unique identifier (e.g. a GTIN code in the form of a barcode/QR-code or RFID tag).">s4inma:ItemBatch</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-ItemBatch">
+<a name="https://saref.etsi.org/saref4inma/ItemBatch"></a>
+
+<div class="card-body">
+<p>A uniform collection of tangible objects which are relevant for the prodcution process. The ItemBatch consists of a set of objects with similar properties (e.g. a certain type of sensors or metal sheets). The difference between ItemBatch and MaterialBatch is that individual items can be traced in a ItemBatch, whereas this is not possible in a MaterialBatch, meaning that, for example, it is possible to trace the individual metal sheet used in a ItemBatch. This implies that the objects in an ItemBatch have an unique identifier (e.g. a GTIN code in the form of a barcode/QR-code or RFID tag).</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToCategory" title="belongs to category: Link between an entity and its category">s4inma:belongsToCategory</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemCategory" title="Item category: An ItemCategory describes a single type of item in terms of its static properties. Each ItemCategory can have multiple related ItemBatches, which all contain individual Items. The essential properties of each Item in all ItemBatches are the same. However, each batch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of all Items related to an ItemCategory are similar.">s4inma:ItemCategory</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-containsItem" title="contains item: A relation between a production process (e.g., Batch) that creates one or more tangible objects (e.g., Items)">s4inma:containsItem</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Item" title="Item: A tangible object which can be unique identified, for example, with a GTIN in the form of a barcode/QR/RFID tag. An item product can be the result of the organization's production process (i.e. outflow of objects/goods) or can be uniquely identifiable material (i.e. inflow of objects/supplies). Each item is part of exactly one ItemBatch, whereas each ItemBatch contains only Items which have similar properties. An item can consists of multiple Batches and other Items (i.e. subassemblies).">s4inma:Item</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Batch" title="Batch: A uniform collection of tangible objects or Lot. This can either be a collection of produced items (i.e. the outflow of products) or a collection of raw material or required material (i.e. the inflow of products). It is assumed that the objects in a batch are similar and thus have shared attributes. Note that this definition is broader than the definition in IEC 61512, which defines a batch as the material that is being produced (whereas in SAREF4INMA a batch can be items or materials). ">s4inma:Batch</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-ItemCategory">
+<a name="https://saref.etsi.org/saref4inma/ItemCategory"></a>
+
+<div class="card-body">
+<p>An ItemCategory describes a single type of item in terms of its static properties. Each ItemCategory can have multiple related ItemBatches, which all contain individual Items. The essential properties of each Item in all ItemBatches are the same. However, each batch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of all Items related to an ItemCategory are similar.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasUpdate" title="has update: The newer version of a ItemCategory.">s4inma:hasUpdate</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemCategory" title="Item category: An ItemCategory describes a single type of item in terms of its static properties. Each ItemCategory can have multiple related ItemBatches, which all contain individual Items. The essential properties of each Item in all ItemBatches are the same. However, each batch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of all Items related to an ItemCategory are similar.">s4inma:ItemCategory</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isCategoryOf" title="is category of: Link between a category and its associated entity">s4inma:isCategoryOf</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ItemBatch" title="Item Batch: A uniform collection of tangible objects which are relevant for the prodcution process. The ItemBatch consists of a set of objects with similar properties (e.g. a certain type of sensors or metal sheets). The difference between ItemBatch and MaterialBatch is that individual items can be traced in a ItemBatch, whereas this is not possible in a MaterialBatch, meaning that, for example, it is possible to trace the individual metal sheet used in a ItemBatch. This implies that the objects in an ItemBatch have an unique identifier (e.g. a GTIN code in the form of a barcode/QR-code or RFID tag).">s4inma:ItemBatch</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isProducedBy" title="is produced by: Items are produced using certain types of ProductionEquipmentCategories, for example: welding machines or laser cutting machines.">s4inma:isProducedBy</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipmentCategory" title="Production equipment category: A ProductionEquipmentCategory represents a certain type of production equipment, which is generally static over time. More concretely, the ProductionEquipmentCategory represents a certain model and brand of a production equipment. Each ProductionEquipmentCategory can have multiple related ProductionEquipment, which represent the actual individual machines. Moreover, each ItemCategory can be produced by multiple ProductionEquipmentCategories.">s4inma:ProductionEquipmentCategory</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasModelNumber" title="has model number: A relation to express the model number of a certain object (item, product, equipment, etc.) ">s4inma:hasModelNumber</a> <span class="logic">max</span> 1 
+              <a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://org.semanticweb.owlapi/error#Error1" title="&lt;http://org.semanticweb.owlapi/error#Error1&gt;: ⚠ no comment">&lt;http://org.semanticweb.owlapi/error#Error1&gt;</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-MaterialBatch">
+<a name="https://saref.etsi.org/saref4inma/MaterialBatch"></a>
+
+<div class="card-body">
+<p>A uniform collection of tangible raw material which are relevant for the prodcution process. The MaterialBatch can consists of a set of objects with similar properties (e.g. a certain type of screws) or a stock of homogeen material (e.g. oil, water). The difference between MaterialBatch and ItemBatch is that individual items cannot be traced in a MaterialBatch, whereas this is possible in an ItemBatch, meaning that, for example, it is not possible to trace the individual screw used in a MaterialBatch.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToCategory" title="belongs to category: Link between an entity and its category">s4inma:belongsToCategory</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-MaterialCategory" title="Material category: A MaterialCategory describes a category of material in terms of its static properties. Examples are: a certain category of steel or plastic. Each MaterialCategory can have multiple related MaterialBatches, which represent the physical material. The essential properties of the material in all MaterialBatches are the same. However, each batch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of the material related to an MaterialCategory are similar.">s4inma:MaterialCategory</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasCertificate" title="has certificate: The MaterialBatch can contain material quality certificates, for example a NEN 10204:2004 3.1 steel certificate.">s4inma:hasCertificate</a> <span class="logic">only</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Batch" title="Batch: A uniform collection of tangible objects or Lot. This can either be a collection of produced items (i.e. the outflow of products) or a collection of raw material or required material (i.e. the inflow of products). It is assumed that the objects in a batch are similar and thus have shared attributes. Note that this definition is broader than the definition in IEC 61512, which defines a batch as the material that is being produced (whereas in SAREF4INMA a batch can be items or materials). ">s4inma:Batch</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-MaterialCategory">
+<a name="https://saref.etsi.org/saref4inma/MaterialCategory"></a>
+
+<div class="card-body">
+<p>A MaterialCategory describes a category of material in terms of its static properties. Examples are: a certain category of steel or plastic. Each MaterialCategory can have multiple related MaterialBatches, which represent the physical material. The essential properties of the material in all MaterialBatches are the same. However, each batch might use different MaterialBatches and/or different ProductionEquipment. Therefore, small deviations between batches might occur, while the essential properties of the material related to an MaterialCategory are similar.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isCategoryOf" title="is category of: Link between a category and its associated entity">s4inma:isCategoryOf</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-MaterialBatch" title="Material Batch: A uniform collection of tangible raw material which are relevant for the prodcution process. The MaterialBatch can consists of a set of objects with similar properties (e.g. a certain type of screws) or a stock of homogeen material (e.g. oil, water). The difference between MaterialBatch and ItemBatch is that individual items cannot be traced in a MaterialBatch, whereas this is possible in an ItemBatch, meaning that, for example, it is not possible to trace the individual screw used in a MaterialBatch.">s4inma:MaterialBatch</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-ProductionEquipment">
+<a name="https://saref.etsi.org/saref4inma/ProductionEquipment"></a>
+
+<div class="card-body">
+<p>A production equipment is a specialization of a saref:Device and s4bldg:PhysicalObject that can produce items in a manufacturing process. This class represents an individual production equipment device and includes their specification in terms of functions, states and services. Different types of machines can be defined under this class as needed, for example, LaserCuttingMachine (i.e., a type of production equipment to cut steel material), MillingMachine (i.e., to drill holes in steel material), MouldingMachine (i.e., to mold liquid material, such as iron or plastic, and let it harden in a certain shape), WeldingMachine (i.e., join parts of material, such as steel, together), etc.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/hasFunction" title="has function: Links a feature kind or a device to one of its functions.">saref:hasFunction</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipmentFunction" title="Production equipment function: Functionallity neccessary to accomplish the task for which a production equipment is designed.">s4inma:ProductionEquipmentFunction</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/hasState" title="has state: Links a feature kind or a feature of interest to one of its states.">saref:hasState</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/State" title="State: Identifiable conditions that features of interest are or may be in, and that can be target of devices, such as observed and controlled. A state can apply to different features of interest.">saref:State</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/madeExecution" title="made execution: Links an entity (e.g., device) to the procedure execution it made.">saref:madeExecution</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Observation" title="Observation: A saref:Observation is the act of carrying out a procedure to estimate or calculate a value of a property of a feature of interest, or a state of a feature of interest. It links to a sensor to describe what made the observation, and to the observed feature, property, property of interest, state, or state of interest. Typically, its result is a property value or a state. An observation of a state (OP saref:observes) should have a state as a result (OP saref:hasResult). Respectively, an observation of a property should have a property value as a result.">saref:Observation</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/observes" title="observes: Links a device, function, command, or procedure execution, to the feature, property, or state, it observes.">saref:observes</a> <span class="logic">some</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToCategory" title="belongs to category: Link between an entity and its category">s4inma:belongsToCategory</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipmentCategory" title="Production equipment category: A ProductionEquipmentCategory represents a certain type of production equipment, which is generally static over time. More concretely, the ProductionEquipmentCategory represents a certain model and brand of a production equipment. Each ProductionEquipmentCategory can have multiple related ProductionEquipment, which represent the actual individual machines. Moreover, each ItemCategory can be produced by multiple ProductionEquipmentCategories.">s4inma:ProductionEquipmentCategory</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#SpatialObject" title="SpatialObject: The class spatial-object represents everything that can have a spatial representation. It is superclass of feature and geometry.">geo:SpatialObject</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Device" title="Device: A tangible object designed to accomplish a particular task. In order to accomplish this task, the device performs one or more functions. An instance of saref:Device represents one specific real world entity.">saref:Device</a>
+</dd>
+<dt>has sub-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-WorkCenter" title="Work center: A subclass of s4inma:ProductionEquipment (and therefore of s4bld:PhysicalObject). It is an equipment element under an area in a role-based equipment hierarchy that performs production, storage or material movement (definition taken from IEC 62264). An Area contains work centers.">s4inma:WorkCenter</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-needsEquipment" title="needs equipment: A relationship indicating that an entity needs a particular equipment to be produced">s4inma:needsEquipment</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-ProductionEquipmentCategory">
+<a name="https://saref.etsi.org/saref4inma/ProductionEquipmentCategory"></a>
+
+<div class="card-body">
+<p>A ProductionEquipmentCategory represents a certain type of production equipment, which is generally static over time. More concretely, the ProductionEquipmentCategory represents a certain model and brand of a production equipment. Each ProductionEquipmentCategory can have multiple related ProductionEquipment, which represent the actual individual machines. Moreover, each ItemCategory can be produced by multiple ProductionEquipmentCategories.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isCategoryOf" title="is category of: Link between a category and its associated entity">s4inma:isCategoryOf</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipment" title="ProductionEquipment: A production equipment is a specialization of a saref:Device and s4bldg:PhysicalObject that can produce items in a manufacturing process. This class represents an individual production equipment device and includes their specification in terms of functions, states and services. Different types of machines can be defined under this class as needed, for example, LaserCuttingMachine (i.e., a type of production equipment to cut steel material), MillingMachine (i.e., to drill holes in steel material), MouldingMachine (i.e., to mold liquid material, such as iron or plastic, and let it harden in a certain shape), WeldingMachine (i.e., join parts of material, such as steel, together), etc.">s4inma:ProductionEquipment</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasModelNumber" title="has model number: A relation to express the model number of a certain object (item, product, equipment, etc.) ">s4inma:hasModelNumber</a> <span class="logic">max</span> 1 
+              <a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-ProductionEquipmentFunction">
+<a name="https://saref.etsi.org/saref4inma/ProductionEquipmentFunction"></a>
+
+<div class="card-body">
+<p>Functionallity neccessary to accomplish the task for which a production equipment is designed.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-unkown" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2002/07/owl#Thing" title="owl:Thing: ⚠ no comment">owl:Thing</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Function" title="Function: Logical groups of commands that devices support to accomplish their tasks. Function can target (OP saref:targets and its sub-properties) features, properties, or states. An instance of saref:Function can apply to different devices.">saref:Function</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-Site">
+<a name="https://saref.etsi.org/saref4inma/Site"></a>
+
+<div class="card-body">
+<p>A subclass of s4bldg:BuildingSpace used to define the physical spaces of the building. According to IEC 62264, sites are identified physical, geographical, and/or logical component groupings of a manufacturing enterprise. A factory can be divided in sites, whereas sites can be divided areas</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/saref4bldg/BuildingSpace" title="Building space: An entity used to define the physical spaces of the building. A building space contains devices or building objects.">s4bldg:BuildingSpace</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-Size">
+<a name="https://saref.etsi.org/saref4inma/Size"></a>
+
+<div class="card-body">
+<p>The amount of certain objects in a collection (e.g., size of a material batch).</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Property" title="Property: Identifiable qualities of features of interest that can be target of devices, such as observed or controlled. A property can apply to different features of interest.">saref:Property</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-UUID">
+<a name="https://saref.etsi.org/saref4inma/UUID"></a>
+
+<div class="card-body">
+<p>A universally unique identifier (UUID) is a 128-bit number used to identify items and is also known as: globally unique identifier (GUID). In its canonical textual representation, the sixteen octets of a UUID are represented as 32 hexadecimal (base 16) digits, displayed in five groups separated by hyphens, in the form 8-4-4-4-12 for a total of 36 characters (32 alphanumeric characters and four hyphens). UUID are documented in ISO/IEC 11578:1996 "Information technology – Open Systems Interconnection – Remote Procedure Call (RPC)" and in ITU-T Rec. X.667 | ISO/IEC 9834-8:2005.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasUUID" title="has UUID: A relationship determining the Universally Unique Identifier (UUID)">s4inma:hasUUID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-WorkCenter">
+<a name="https://saref.etsi.org/saref4inma/WorkCenter"></a>
+
+<div class="card-body">
+<p>A subclass of s4inma:ProductionEquipment (and therefore of s4bld:PhysicalObject). It is an equipment element under an area in a role-based equipment hierarchy that performs production, storage or material movement (definition taken from IEC 62264). An Area contains work centers.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipment" title="ProductionEquipment: A production equipment is a specialization of a saref:Device and s4bldg:PhysicalObject that can produce items in a manufacturing process. This class represents an individual production equipment device and includes their specification in terms of functions, states and services. Different types of machines can be defined under this class as needed, for example, LaserCuttingMachine (i.e., a type of production equipment to cut steel material), MillingMachine (i.e., to drill holes in steel material), MouldingMachine (i.e., to mold liquid material, such as iron or plastic, and let it harden in a certain shape), WeldingMachine (i.e., join parts of material, such as steel, together), etc.">s4inma:ProductionEquipment</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="objectproperties">
+<h3>Object Properties</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToCategory" title="belongs to category">s4inma:belongsToCategory</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToItemBatch" title="is created in">s4inma:belongsToItemBatch</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-containsItem" title="contains item">s4inma:containsItem</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN12ID" title="has GTIN12ID ">s4inma:hasGTIN12ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN13ID" title="has GTIN13ID">s4inma:hasGTIN13ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN14ID" title="has GTIN14ID">s4inma:hasGTIN14ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN8ID" title="has GTIN8ID">s4inma:hasGTIN8ID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIRDI" title="has IRDI">s4inma:hasIRDI</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier">s4inma:hasIdentifier</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasSize" title="has size">s4inma:hasSize</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasUUID" title="has UUID">s4inma:hasUUID</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasUpdate" title="has update">s4inma:hasUpdate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isCategoryOf" title="is category of">s4inma:isCategoryOf</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isProducedBy" title="is produced by">s4inma:isProducedBy</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-needsEquipment" title="needs equipment">s4inma:needsEquipment</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-produces" title="produces">s4inma:produces</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-belongsToCategory">
+<a name="https://saref.etsi.org/saref4inma/belongsToCategory"></a>
+
+<div class="card-body">
+<p>Link between an entity and its category</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isCategoryOf" title="is category of: Link between a category and its associated entity">s4inma:isCategoryOf</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-belongsToItemBatch">
+<a name="https://saref.etsi.org/saref4inma/belongsToItemBatch"></a>
+
+<div class="card-body">
+<p>An Item is created in an ItemBatch.</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-containsItem" title="contains item: A relation between a production process (e.g., Batch) that creates one or more tangible objects (e.g., Items)">s4inma:containsItem</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-containsItem">
+<a name="https://saref.etsi.org/saref4inma/containsItem"></a>
+
+<div class="card-body">
+<p>A relation between a production process (e.g., Batch) that creates one or more tangible objects (e.g., Items)</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToItemBatch" title="is created in: An Item is created in an ItemBatch.">s4inma:belongsToItemBatch</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN12ID">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN12ID"></a>
+
+<div class="card-body">
+<p>A relationship determining the  GTIN-12 identifier</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN12ID" title="GTIN12ID: GTIN-12 (UPC-A) is a 12-digit number used primarily in North America">s4inma:GTIN12ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN13ID">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN13ID"></a>
+
+<div class="card-body">
+<p>A relationship determining the  GTIN-13 identifier</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN13ID" title="GTIN13ID: GTIN-13 (EAN/UCC-13) is a 13-digit number used predominately outside of North America">s4inma:GTIN13ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN14ID">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN14ID"></a>
+
+<div class="card-body">
+<p>A relationship determining the  GTIN-14 identifier</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN14ID" title="GTIN14ID: GTIN-14 (EAN/UCC-14 or ITF-14 or also known as ITF Symbol, SCC-14, DUN-14, UPC Case Code, UPC Shipping Container Code, UCC Code 128, EAN Code 128) is a 14-digit number used to identify trade items at various packaging levels.">s4inma:GTIN14ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN8ID">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN8ID"></a>
+
+<div class="card-body">
+<p>A relationship determining the  GTIN-8 identifier</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-GTIN8ID" title="GTIN18ID: GTIN-8 (EAN/UCC-8) is an 8-digit number used predominately outside of North America.">s4inma:GTIN8ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasIRDI">
+<a name="https://saref.etsi.org/saref4inma/hasIRDI"></a>
+
+<div class="card-body">
+<p>A relationship determining the  International Registration Data Identifier (IRDI)</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-IRDI" title="IRDI: International Registration Data Identifier (IRDI) is based on the international standards ISO/IEC 11179-6, ISO 29002 and ISO 6532 and used in eCl@ss and the Asset Administration Shell as unique identifier.">s4inma:IRDI</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasIdentifier">
+<a name="https://saref.etsi.org/saref4inma/hasIdentifier"></a>
+
+<div class="card-body">
+<p>link between an entity and its unique identifier</p>
+<div class="description">
+<dl>
+<dt>has sub-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN12ID" title="has GTIN12ID : A relationship determining the  GTIN-12 identifier">s4inma:hasGTIN12ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN13ID" title="has GTIN13ID: A relationship determining the  GTIN-13 identifier">s4inma:hasGTIN13ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN14ID" title="has GTIN14ID: A relationship determining the  GTIN-14 identifier">s4inma:hasGTIN14ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN8ID" title="has GTIN8ID: A relationship determining the  GTIN-8 identifier">s4inma:hasGTIN8ID</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIRDI" title="has IRDI: A relationship determining the  International Registration Data Identifier (IRDI)">s4inma:hasIRDI</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasUUID" title="has UUID: A relationship determining the Universally Unique Identifier (UUID)">s4inma:hasUUID</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ID" title="Identifier: A unique identifier.">s4inma:ID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasSize">
+<a name="https://saref.etsi.org/saref4inma/hasSize"></a>
+
+<div class="card-body">
+<p>A relationship to count the amount of certain objects in a collection (e.g., size of a material batch)</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasUUID">
+<a name="https://saref.etsi.org/saref4inma/hasUUID"></a>
+
+<div class="card-body">
+<p>A relationship determining the Universally Unique Identifier (UUID)</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIdentifier" title="has identifier: link between an entity and its unique identifier">s4inma:hasIdentifier</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-UUID" title='UUID: A universally unique identifier (UUID) is a 128-bit number used to identify items and is also known as: globally unique identifier (GUID). In its canonical textual representation, the sixteen octets of a UUID are represented as 32 hexadecimal (base 16) digits, displayed in five groups separated by hyphens, in the form 8-4-4-4-12 for a total of 36 characters (32 alphanumeric characters and four hyphens). UUID are documented in ISO/IEC 11578:1996 "Information technology – Open Systems Interconnection – Remote Procedure Call (RPC)" and in ITU-T Rec. X.667 | ISO/IEC 9834-8:2005.'>s4inma:UUID</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasUpdate">
+<a name="https://saref.etsi.org/saref4inma/hasUpdate"></a>
+
+<div class="card-body">
+<p>The newer version of a ItemCategory.</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-isCategoryOf">
+<a name="https://saref.etsi.org/saref4inma/isCategoryOf"></a>
+
+<div class="card-body">
+<p>Link between a category and its associated entity</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-belongsToCategory" title="belongs to category: Link between an entity and its category">s4inma:belongsToCategory</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-isProducedBy">
+<a name="https://saref.etsi.org/saref4inma/isProducedBy"></a>
+
+<div class="card-body">
+<p>Items are produced using certain types of ProductionEquipmentCategories, for example: welding machines or laser cutting machines.</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-produces" title="produces: ProductionEquipmentCategory, such as welding machines or laser cutting machines, produce certain categories of items (inverse of s4inma:isProducedBy)">s4inma:produces</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-needsEquipment">
+<a name="https://saref.etsi.org/saref4inma/needsEquipment"></a>
+
+<div class="card-body">
+<p>A relationship indicating that an entity needs a particular equipment to be produced</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-ProductionEquipment" title="ProductionEquipment: A production equipment is a specialization of a saref:Device and s4bldg:PhysicalObject that can produce items in a manufacturing process. This class represents an individual production equipment device and includes their specification in terms of functions, states and services. Different types of machines can be defined under this class as needed, for example, LaserCuttingMachine (i.e., a type of production equipment to cut steel material), MillingMachine (i.e., to drill holes in steel material), MouldingMachine (i.e., to mold liquid material, such as iron or plastic, and let it harden in a certain shape), WeldingMachine (i.e., join parts of material, such as steel, together), etc.">s4inma:ProductionEquipment</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-produces">
+<a name="https://saref.etsi.org/saref4inma/produces"></a>
+
+<div class="card-body">
+<p>ProductionEquipmentCategory, such as welding machines or laser cutting machines, produce certain categories of items (inverse of s4inma:isProducedBy)</p>
+<div class="description">
+<dl>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-isProducedBy" title="is produced by: Items are produced using certain types of ProductionEquipmentCategories, for example: welding machines or laser cutting machines.">s4inma:isProducedBy</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="dataproperties">
+<h3>Data Properties</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasCertificate" title="has certificate">s4inma:hasCertificate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN12IDValue" title="has GTIN12ID value">s4inma:hasGTIN12IDValue</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN13IDValue" title="has GTIN13ID value">s4inma:hasGTIN13IDValue</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN14IDValue" title="has GTIN14ID value">s4inma:hasGTIN14IDValue</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN8IDValue" title="has GTIN8ID value">s4inma:hasGTIN8IDValue</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value">s4inma:hasIDValue</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIRDIValue" title="has IRDI value">s4inma:hasIRDIValue</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasModelNumber" title="has model number">s4inma:hasModelNumber</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasSerialNumber" title="has serial number">s4inma:hasSerialNumber</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasUUIDValue" title="has UUID value">s4inma:hasUUIDValue</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasCertificate">
+<a name="https://saref.etsi.org/saref4inma/hasCertificate"></a>
+
+<div class="card-body">
+<p>The MaterialBatch can contain material quality certificates, for example a NEN 10204:2004 3.1 steel certificate.</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN12IDValue">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN12IDValue"></a>
+
+<div class="card-body">
+<p>A relation to express the value of an GTIN12 as a string</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value: A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property">s4inma:hasIDValue</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN13IDValue">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN13IDValue"></a>
+
+<div class="card-body">
+<p>A relation to express the value of an GTIN13 as a string</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value: A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property">s4inma:hasIDValue</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN14IDValue">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN14IDValue"></a>
+
+<div class="card-body">
+<p>A relation to express the value of an GTIN14 as a string</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value: A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property">s4inma:hasIDValue</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasGTIN8IDValue">
+<a name="https://saref.etsi.org/saref4inma/hasGTIN8IDValue"></a>
+
+<div class="card-body">
+<p>A relation to express the value of an GTIN8 as a string</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value: A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property">s4inma:hasIDValue</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasIDValue">
+<a name="https://saref.etsi.org/saref4inma/hasIDValue"></a>
+
+<div class="card-body">
+<p>A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property</p>
+<div class="description">
+<dl>
+<dt>has sub-properties</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN12IDValue" title="has GTIN12ID value: A relation to express the value of an GTIN12 as a string">s4inma:hasGTIN12IDValue</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN13IDValue" title="has GTIN13ID value: A relation to express the value of an GTIN13 as a string">s4inma:hasGTIN13IDValue</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN14IDValue" title="has GTIN14ID value: A relation to express the value of an GTIN14 as a string">s4inma:hasGTIN14IDValue</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasGTIN8IDValue" title="has GTIN8ID value: A relation to express the value of an GTIN8 as a string">s4inma:hasGTIN8IDValue</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIRDIValue" title="has IRDI value: A relation to express the value of an IRDI as a string">s4inma:hasIRDIValue</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasUUIDValue" title="has UUID value: A relation to express the value of an UUID as a string">s4inma:hasUUIDValue</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasIRDIValue">
+<a name="https://saref.etsi.org/saref4inma/hasIRDIValue"></a>
+
+<div class="card-body">
+<p>A relation to express the value of an IRDI as a string</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value: A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property">s4inma:hasIDValue</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasModelNumber">
+<a name="https://saref.etsi.org/saref4inma/hasModelNumber"></a>
+
+<div class="card-body">
+<p>A relation to express the model number of a certain object (item, product, equipment, etc.) </p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasSerialNumber">
+<a name="https://saref.etsi.org/saref4inma/hasSerialNumber"></a>
+
+<div class="card-body">
+<p>A relation to describe the serial number of a certain Item, which is unique per Item.</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4inma-hasUUIDValue">
+<a name="https://saref.etsi.org/saref4inma/hasUUIDValue"></a>
+
+<div class="card-body">
+<p>A relation to express the value of an UUID as a string</p>
+<div class="description">
+<dl>
+<dt>has super-properties</dt>
+<dd>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-hasIDValue" title="has identifier value: A relation to express the value of an indentifier as a string (it can be used as alternative to or in combination with the s4inma:hasIdentifier object property">s4inma:hasIDValue</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#string" title="xsd:string: ⚠ no comment">xsd:string</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="generalaxioms">
+<h2>General Axioms</h2>
+<dl>
+<dt>All Disjoint Classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Area" title="Area: A subclass of s4bldg:BuildingSpace used to define the physical spaces of the building. According to IEC 62264, areas are physical, geographical or logical groupings of resources determined by the site. A site can be divided in areas, whereas areas contain work centers.s.">s4inma:Area</a>, 
+          <a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-Site" title="Site: A subclass of s4bldg:BuildingSpace used to define the physical spaces of the building. According to IEC 62264, sites are identified physical, geographical, and/or logical component groupings of a manufacturing enterprise. A factory can be divided in sites, whereas sites can be divided areas">s4inma:Site</a>, 
+          <a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4inma-WorkCenter" title="Work center: A subclass of s4inma:ProductionEquipment (and therefore of s4bld:PhysicalObject). It is an equipment element under an area in a role-based equipment hierarchy that performs production, storage or material movement (definition taken from IEC 62264). An Area contains work centers.">s4inma:WorkCenter</a>
+</dd>
+</dl>
+</div>
+</div><h1 id="clause-6">References</h1>
+<h2 id="clause-6-1">Normative references</h2>
+<ul>
+<li><a id="ref-0">[0]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103400_103499/10341005/02.01.01_60/ts_10341005v020101p.pdf">ETSI TS 103 410-5 (V2.1.1)</a>: "SmartM2M;; Extension to SAREF; Part 5: Industry and Manufacturing Domains".</li>
+<li><a id="ref-1">[1]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103200_103299/103264/03.01.01_60/ts_103264v030101p.pdf">ETSI TS 103 264 (V3.1.1</a>): "SmartM2M; Smart Applications; Reference Ontology and oneM2M Mapping".</li>
+<li><a id="ref-2">[2]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103500_103599/103548/">ETSI TS 103 548</a>: "SmartM2M; SAREF reference ontology patterns".</li>
+<li><a id="ref-3">[3]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103600_103699/103673/">ETSI TS 103 673</a>: "SmartM2M; SAREF Development Framework and Workflow, Streamlining the Development of SAREF and its Extensions".</li>
+</ul>
+<h2 id="clause-6-2">Informative references</h2>
+<ul>
+<li><a id="ref-i-1">[i.1]</a>   ETSI TR 103 411 (V1.1.1) (02-2017): "SmartM2M; Smart Appliances; SAREF extension investigation".</li>
+<li><a id="ref-i-2">[i.2]</a>   ETSI TR 103 507 (V1.1.1): "SmartM2M; SAREF extension investigation; Requirements for industry and manufacturing domains".</li>
+<li><a id="ref-i-3">[i.3]</a>   ETSI TS 103 410-3 (V1.1.2): "SmartM2M; Extension to SAREF; Part 3: Building Domain".</li>
+<li><a id="ref-i-4">[i.4]</a>   ISO/IEC 11179-6: "Information technology -- Metadata registries (MDR) -- Part 6: Registration".</li>
+<li><a id="ref-i-5">[i.5]</a>   ISO 29002 (all parts): "Industrial automation systems and integration -- Exchange of characteristic data".</li>
+<li><a id="ref-i-6">[i.6]</a>   ISO 6532: "Portable chain-saws -- Technical data".</li>
+<li><a id="ref-i-7">[i.7]</a>   BS EN 10204 (2004): "Metallic products -- Types of inspection documents".</li>
+<li><a id="ref-i-8">[i.8]</a>   IEC 61512 (all parts): "Batch control".</li>
+<li><a id="ref-i-9">[i.9]</a>   ISO/IEC 11578:1996: "Information technology -- Open Systems Interconnection -- Remote Procedure Call (RPC)".</li>
+<li><a id="ref-i-10">[i.10]</a> Recommendation ITU-T X.667/ISO/IEC 9834-8:2005: "Information technology -- Procedures for the operation of object identifier registration authorities: Generation of universally unique identifiers and their use in object identifiers".</li>
+<li><a id="ref-i-11">[i.11]</a> IEC 62264 (all parts): "Enterprise-control system integration".</li>
+<li><a id="ref-i-12">[i.12]</a> ETSI TR 103 781 (V1.1.1): "SmartM2M; Study for SAREF ontology patterns and usage guidelines".</li>
+</ul>
+<h1 id="acknowledgements">Acknowledgements</h1><p>The editors would like to thank the ETSI SmartM2M technical committee for providing guidance and expertise.</p>
+<p>Also, many thanks to the ETSI staff and all other current and former active Participants of the ETSI SmartM2M group for their support, technical input and suggestions that led to improvements to this ontology.</p>
+<p>Also, special thanks goes to the ETSI SmartM2M Technical Officer Guillemin Patrick for his help.</p>
+</div>
+</main>
+
+</div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2024-10" role="alert">
+
+<div class="toast-body">
+<p>ETSI EN 303 760 provides guidance for developing IoT smart applications and products that are interoperable at the semantic level using the SAREF framework. It details how to apply SAREF, outlines a methodology to demonstrate compliance, and describes optional steps for contributing to a new SAREF extension.</p>
+<p><small><a href="https://www.etsi.org/deliver/etsi_en/303700_303799/303760/">ETSI EN 303 760</a>: "SmartM2M; SAREF Guidelines for IoT Semantic Interoperability; Develop, apply and evolve Smart Applications ontologies".</small></p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2025-09" role="alert">
+
+<div class="toast-body">
+<p>The SAREF website has been fully redesigned with a modern look, improved ontology browsing, and site-wide term-based search to enhance navigation and usability.</p>
+<p><small>StandICT.eu 2026 grant: "Improving the ETSI TC SmartM2M SAREF publication framework and workflow"</small></p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2026-03" role="alert">
+
+<div class="toast-body">
+<p>The SAREF development and maintenance activities were transferred to the new ETSI Technical Committee Data Solutions (<a href="https://www.etsi.org/committee/data">DATA</a>)</p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+</div>
+
+
+</body><p><i>存档说明：本文档由自动化网页存档流水线于 2026-10-18 生成，正文与图片完整照录自来源页面；图片 3 张全部嵌入，缺失 5 张；页面为动态内容时以抓取时快照为准。</i></p></body></html>

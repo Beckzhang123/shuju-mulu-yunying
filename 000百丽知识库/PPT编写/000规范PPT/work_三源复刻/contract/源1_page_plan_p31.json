@@ -1,0 +1,299 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "不是所有度量属性就一定能识别出原子指标，必须同时满足唯一性/比较性/周期性/分析性四个特征，否则不能把度量属性当作原子指标；表格逐原则给含义与备注：唯一性（某个原子指标在表达相同适用业务过程场景时有且只能有一个，子单\"总优惠金额\"与主单\"优惠金额\"表达同一业务过程故子单不应单列）、比较性（不同时间主体间可对比，如活动优惠金额可跨活动对比）、周期性（值随时间波动，吊牌价基本不变故不应作原子指标而作基础数据）、分析性（可作报表/可视化大屏基础，\"可退款金额\"暂无分析价值故不考虑）。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源1_锁定.pptx",
+  "layout": "slide31→slideLayout17→slideMaster2→theme2"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源1_facts.json",
+   "sha256": "96e60c076b245b48af1e29276abce586a8a551b4101440ed9340418eef18e2a4"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源1a_relations.json",
+   "sha256": "cb825c991f778f3a07e25426876bd493aa598edff5b7f6f0c3dfe626be54c5a3"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源1b_relations.json",
+   "sha256": "f7aacee46e65e6e6398deb12ec224a5ae88dbc691f7477b036c40a158cda70d5"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源1p31-2",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p31-3",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p31-11",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p31-22",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p31-24",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p31-25",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p31-26",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 7,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "7源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n31_2",
+   "label": "指标识别说明：原子指标的识别原则",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源1p31-2"
+   ]
+  },
+  {
+   "id": "n31_3",
+   "label": "不是所有度量属性就一定能识别出原子指标，必须同时满足以下4个特征，否则不能把度量",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源1p31-3"
+   ]
+  },
+  {
+   "id": "n31_11",
+   "label": "四原则表（5行×3列：原则名称/原则含义/备注）",
+   "role": "business_object",
+   "source_refs": [
+    "源1p31-11"
+   ]
+  },
+  {
+   "id": "n31_22",
+   "label": "唯一性（含义+备注：子单总优惠金额不应单列）",
+   "role": "output_state",
+   "source_refs": [
+    "源1p31-22"
+   ]
+  },
+  {
+   "id": "n31_24",
+   "label": "比较性（含义+备注：活动优惠金额可跨活动对比）",
+   "role": "output_state",
+   "source_refs": [
+    "源1p31-24"
+   ]
+  },
+  {
+   "id": "n31_25",
+   "label": "周期性（含义+备注：吊牌价不应作原子指标作基础数据）",
+   "role": "output_state",
+   "source_refs": [
+    "源1p31-25"
+   ]
+  },
+  {
+   "id": "n31_26",
+   "label": "分析性（含义+备注：可退款金额暂不考虑）",
+   "role": "output_state",
+   "source_refs": [
+    "源1p31-26"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e31_nav22",
+   "from": "n31_22",
+   "to": "n31_24",
+   "relation": "parallel",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "同级列表版式并列"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "nav条目同目录列表并列（主控按结构补，D→版式事实E1）"
+   },
+   "source_refs": [
+    "源1p31-22"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "组装器补：目录/章节页nav条目结构并列"
+  },
+  {
+   "id": "e31_nav24",
+   "from": "n31_24",
+   "to": "n31_25",
+   "relation": "parallel",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "同级列表版式并列"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "nav条目同目录列表并列（主控按结构补，D→版式事实E1）"
+   },
+   "source_refs": [
+    "源1p31-24"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "组装器补：目录/章节页nav条目结构并列"
+  },
+  {
+   "id": "e31_nav25",
+   "from": "n31_25",
+   "to": "n31_26",
+   "relation": "parallel",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "同级列表版式并列"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "nav条目同目录列表并列（主控按结构补，D→版式事实E1）"
+   },
+   "source_refs": [
+    "源1p31-25"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "组装器补：目录/章节页nav条目结构并列"
+  }
+ ],
+ "reading_path": [
+  "n31_2"
+ ],
+ "focus_ids": [
+  "n31_24"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p31 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【四原则权重】原文\"同时满足\"暗示四原则等权AND，但未明示是否有优先级或可豁免——需作者澄清"
+ ],
+ "notice": "复刻合同（复原模式）源1p31；落选边2"
+}

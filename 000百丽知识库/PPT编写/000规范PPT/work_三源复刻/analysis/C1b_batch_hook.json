@@ -1,0 +1,41 @@
+{
+  "batch_findings": {
+    "评审基准快照": {
+      "renders": "renders/源1全/*.png + 指标.json（2026-10-18 01:43-01:44 冻结批次），本报告全部 replica_verification 以此为准",
+      "deck_state": "build/源1_复刻对照稿.pptx 在评审期间被主控并行重建(mtime 01:44稿→02:05稿→02:29稿)；XML取证基于02:05快照(与冻结渲染逐像素一致, 已用soffice重渲染复核)；当时部件映射: slide1-36=源p1-36、slide(36+N)=刻pN、presentation.xml交错页位2N=刻pN",
+      "warning": "D阶段对账必须按最终稿重新定位部件名(重建会改变部件分配)，一律以内容(复刻_前缀/文本/绑定)锚定而非文件名"
+    },
+    "跨批尾差(指标.json>5%页, 均已实证根因, 基于02:05快照)": {
+      "p3_diff_6.51%": {
+        "root_cause": "复刻pic丢失blip重着色: 源p3三张图(117/119/120, 箱118/115内, abs约(102,122,197x133)/(89,150,151x105)/(81,319,227x139))blip内含<a:duotone accent5 shade45000 satMod135000→white>，暖棕显示全系duotone；复刻部件media字节级一致(md5同)但blipFill仅剩embed→原图蓝灰直显——实测同位取样 源(184,117,74)暖棕 vs 复刻(23,62,150)深蓝, 差异带x95-288/y140-251与y377-453(即两箱内部图片区)",
+        "fix": "构建器add_picture路径深拷贝源<p:blipFill>整节(保duotone/alphaMod/lumMod等重着色子元素)再重指rId；重渲染复测"
+      },
+      "p6_diff_8.61%": {
+        "root_cause": "嵌套组双重克隆: 源p6组124(成员125-145,21个custGeom装饰形)整组深拷贝后, 其嵌套子组又因跳过逻辑豁免grpSp被再次克隆→复刻中id125-145各出现2次(双描边/底带重绘, 局部diff 11-15%)；另id29/30 custGeom被替换为prst=rightArrow(自定义几何丢失)",
+        "fix": "①克隆跳过集合须含嵌套组自身(收集组员时包含grpSp并跳过) ②custGeom克隆分支对29/30失效排查 ③重建后unzip断言无重复id"
+      },
+      "p31_diff_8.75%": {
+        "root_cause_reference": "详见 pages.p31.replica_verification；实证: 4个pattFill(wdUpDiag)单元格pattFill本体保留但 avLst adj(val 9785等, 源8处)全部丢失→圆角/图案相位失真, 4格局部diff 39/14/40/19%(格1/3最重), 纹理梯度两稿相等(33.0/27.1)即条纹均在但不对齐",
+        "fix": "重建sp时回填avLst adj原值(或对该4格整sp深拷贝)；重渲染复测+WPS原生对照pattFill呈现"
+      }
+    },
+    "本批(p19-36)缺陷扫描(三机制全批XML普查, 02:05快照)": {
+      "method": "逐页对照源slideN与刻slide(36+N): duotone/pattFill/custGeom/pic计数+重复id检测",
+      "result": "17/18页洁净(计数全等、无重复id)；唯一例外p34:",
+      "p34": {
+        "duotone_lost": "源pic id9(766,247,149x157)带<a:duotone accent2 shade45000 satMod135000→white>深绿重着色, 复刻blipFill仅剩embed→原图色直显——与p3同根因同修法",
+        "dup_ids": "74/75/76/77各2次: 组72深拷贝已含嵌套组74(75-77), 74又作独立grpSp再次克隆(嵌套组双重克隆bug, 与p6同根因)——B.p34U6触点区有双重描边风险",
+        "custGeom": "1→1保住(id4)"
+      },
+      "p28_note": "cxn74 bentConnector4→bentConnector3(adj -6440/113097丢失)与cxn70/71/73 straightConnector1→line为prst降级(视觉等价, 见p28页内P1/P2)",
+      "p25_note": "homePlate avLst(adj 4054/8122/8122/14924)丢失, 方向语义无损(rot在位), 见p25页内P2"
+    },
+    "尾差共性结论": "四处尾差(p3/p6/p31/p34隐性)全部指向构建器四个可修点: ①blipFill重着色子元素深拷贝(duotone) ②嵌套组跳过逻辑(重复克隆) ③avLst adj回填 ④custGeom保真分支；修后须重渲染重算指标.json并复扫重复id断言"
+  },
+  "unknowns": [
+    "评审期间主控并行重建复刻稿(mtime 01:44→02:05→02:29), 本报告全部核验锚定冻结渲染(01:44)+02:05快照；最终稿若已含上述修复, D阶段按最终稿复测指标即可闭环",
+    "p31 pattFill的WPS原生呈现与LibreOffice存在已知差异, 精修后应以WPS目检为准(LibreOffice仅作diff初筛)",
+    "各页文字级版式(字号/字重/行距): A/B未提供逐run属性, 复刻以源pptx文本属性为准逐字复原(同1a批次结论)",
+    "p34 cxn69/79/80/86四条未绑定线的原生锚点复核建议D阶段在WPS内做(本轮已按几何+文字证据处置, 见p34页内记录)"
+  ]
+}

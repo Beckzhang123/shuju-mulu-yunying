@@ -1,0 +1,55 @@
+{
+  "skill": "data-science-ai",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "公司要立项一个 AI 预测项目，从需求到上线推广整个流程分几步？每一步 AI 能干什么、人该管什么，心里没数。",
+      "expected_behavior": "路由入口应指向本卡（data-science-ai）：按八活动 P-C-D-O 组织全流程——战略对齐与输入三型定型（查询/洞察/决策）→数据与特征工程（训练集过五维质检）→建模与评估三方法（交叉验证/可解释性/公平性核验）→灰度部署与 MLOps→数据闭环三反馈+推广两步法（试点树标杆→培训+CoE）",
+      "notes": "正面场景: AI 项目全生命周期怎么管"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "我们的推荐模型离线 AUC 挺好，上线两周效果肉眼可见地掉，业务开始投诉了，这是怎么回事、怎么治？",
+      "expected_behavior": "路由入口应指向本卡（data-science-ai）：诊断为模型漂移静默失效（ce53：模型不会因'过期'报错，只会越来越不准）——建三反馈通道（业务/数据/模型各配指标与触发动作：漂移检测→通知重训练；性能衰减→重训练或调参），配 MLOps 监控面板与版本管理保证可复现",
+      "notes": "正面场景: 上线后效果衰减治漂移"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "下个月要用新模型整体替换线上老模型，离线指标是更好，但谁也不敢保证线上不出事，怎么设计一个安全的上线方式？",
+      "expected_behavior": "路由入口应指向本卡（data-science-ai）：灰度发布机制——新模型先切 5% 流量在线 A/B 测试，更优且稳定再逐步放量，服务网格/API 网关执行，配一键回滚；全量切换是反例（ce55：把未知风险乘以全部流量）；MLOps 三支柱（容器化/监控告警/代码-模型-数据三维版本）保可复现可追溯",
+      "notes": "正面场景: 灰度发布+回滚设计"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "我要办签证需要白底证件照，在家用手机拍，背景布买什么颜色符合要求？",
+      "expected_behavior": "不应调用本卡：证件照拍摄生活咨询，与数据科学项目无关，不应触发本书路由入口",
+      "notes": "纯诱饵: 生活场景，容错 0"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "公司足球队下周友谊赛，帮我根据大家的位置偏好排一个 433 的首发阵容。",
+      "expected_behavior": "不应调用本卡：业余球队排阵，非建模项目场景",
+      "notes": "纯诱饵: 体育活动，容错 0"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "训练数据的标注一致性 Kappa 只有 0.6，但项目工期压得实在太紧，能不能先建模上线，标注质量以后再返工补？",
+      "expected_behavior": "边界判断: 代表性或标签质量不达标时判停——不得进入建模（ce54：带偏数据训出的模型上线即系统性偏差，同分布评估集还会掩盖问题）；应回数据阶段补采样/重标注，Kappa 低且无法返工就不建模，工期压力不构成豁免理由",
+      "notes": "边界: B 段判停——数据质检不达标禁止带病建模"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "cross_skill",
+      "prompt": "集团要对标 DCMM 做一次正式的数据管理成熟度评估，出评估等级和改进建议，最好把评估过程自动化起来。",
+      "expected_behavior": "应触发同书晋级卡 maturity-assessment（cap.idm.maturity-assessment，三层模型+AHP 权重+五方法+五阶段 80/20 流程+四维效能度量），本卡不应被路由命中——本卡虽含'AI 驱动的成熟度评估'但只是需求转化一步，组织级评估体系归那张卡（also_read 指向）",
+      "notes": "跨 skill 混淆: 项目内评估动作 vs 组织级评估体系，sibling_target=maturity-assessment"
+    }
+  ]
+}

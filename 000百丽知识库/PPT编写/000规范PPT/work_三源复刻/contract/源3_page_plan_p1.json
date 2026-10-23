@@ -1,0 +1,201 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "封面以“非结构化数据治理项目/宣贯”两行绿字（00B050·40pt·加粗·微软雅黑，id=7单框两段）宣告项目宣贯会；城市3D图等装饰视觉与品牌标语“让时尚与活力绽放生活之美/We embrace fashion and vigor to brighten up our lives”全部由版式slideLayout1承载——本页slide XML仅1个文本框、0连接线。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源3_锁定.pptx",
+  "layout": "slide1→slideLayout1→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源3_facts.json",
+   "sha256": "c7fa2a08e7b9bf4080a3c3d9ff80db87f41054f62509ac08a59851f71702dbb7"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3a_relations.json",
+   "sha256": "08443553e93bff92c48ceb7e5186046378dfa37ba4fb490bf4314a8487fd0ecf"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3b_relations.json",
+   "sha256": "15ae50f34ae21277910b217a7f4c1e4fdace535327681c6f3e65e1591c8d5b28"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源3p1-7",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源3p1-1",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源3p1-layout",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 3,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "3源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n1_7",
+   "label": "非结构化数据治理项目\n宣贯",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源3p1-7"
+   ]
+  },
+  {
+   "id": "n1_1",
+   "label": "让时尚与活力绽放生活之美⏎⏎We embrace fashion and vig",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源3p1-1"
+   ]
+  },
+  {
+   "id": "n1_layout",
+   "label": "版式(layout承载)",
+   "role": "layout_carrier",
+   "source_refs": [
+    "源3p1-layout"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1_lay0",
+   "from": "n1_7",
+   "to": "n1_layout",
+   "relation": "depends_on",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "slide→layout 结构继承"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "版式承载视觉（组装器按A/B事实补）"
+   },
+   "source_refs": [
+    "源3p1-layout"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "版式承载页结构继承边（透明补）"
+  },
+  {
+   "id": "e1_lay1",
+   "from": "n1_1",
+   "to": "n1_layout",
+   "relation": "depends_on",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "slide→layout 结构继承"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "版式承载视觉（组装器按A/B事实补）"
+   },
+   "source_refs": [
+    "源3p1-layout"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "版式承载页结构继承边（透明补）"
+  }
+ ],
+ "reading_path": [
+  "n1_7"
+ ],
+ "focus_ids": [
+  "n1_layout"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p1 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【载体】封面全部装饰视觉位于slideLayout1（本页slide递归仅1对象），复刻背景需从版式层取证"
+ ],
+ "notice": "复刻合同（复原模式）源3p1；落选边0"
+}

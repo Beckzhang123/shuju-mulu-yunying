@@ -1,0 +1,480 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "顶部banner“目录关系：标签和维度是业务数据目录的分析视角；标签和维度的数据来源为业务数据目录的L5”——“一、逻辑”给出核心逻辑句（表字段是数据的存储载体，维度是基于字段的分类视角，标签是维度下的具体标记的结果，经“数据存储→分类逻辑→具体标记”关联）；“二、核心定义”以三行表格定义表字段（数据库表存储数据的最小单位/物理存储载体）、维度（抽象视角或逻辑框架）、标签（维度下的具体标记值）各配典型场景示例；“三、具体关系”（编号01）阐述表字段是底层数据载体、维度是对表字段的业务化解读（birth_year→年龄计算转换），关系核心为维度通常依赖表字段存在、表字段是维度的数据来源（少数维度基于多字段计算，如用户活跃度依赖登录次数/浏览时长）。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源2_锁定.pptx",
+  "layout": "slide11→slideLayout8→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源2_facts.json",
+   "sha256": "3c00f7edf7c908f8c2d594f422427e94a7043bfc5a770c2ef81407f34724bd0d"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2a_relations.json",
+   "sha256": "b9449fc2c2386dfcb69d24b4f6dc18a5b0bcf709c1a727235c8d1371eff74c66"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2b_relations.json",
+   "sha256": "9cd05ea817bbcd3a7647cbdb3af007b2501538a192dd89670d2f922f132b6bde"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源2p11-25",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p11-135",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p11-13",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p11-8",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p11-22",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p11-23",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p11-24",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p11-29",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 8,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "8源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n11_25",
+   "label": "二、项目思路--2.3标签&维度与业务数据目录的关系（1）",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p11-25"
+   ]
+  },
+  {
+   "id": "n11_135",
+   "label": "目录关系banner",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p11-135"
+   ]
+  },
+  {
+   "id": "n11_13",
+   "label": "一、逻辑：核心逻辑句",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p11-13"
+   ]
+  },
+  {
+   "id": "n11_8",
+   "label": "二、核心定义表格（3行×3列）",
+   "role": "business_object",
+   "source_refs": [
+    "源2p11-8"
+   ]
+  },
+  {
+   "id": "n11_22",
+   "label": "三、具体关系（01）：表字段是底层数据载体，维度是基于字段的逻辑提炼",
+   "role": "business_object",
+   "source_refs": [
+    "源2p11-22"
+   ]
+  },
+  {
+   "id": "n11_23",
+   "label": "例：birth_year字段存储出生年份数值（如1990年）",
+   "role": "business_object",
+   "source_refs": [
+    "源2p11-23"
+   ]
+  },
+  {
+   "id": "n11_24",
+   "label": "例：基于birth_year提炼“年龄”维度（出生年份→年龄计算转换）",
+   "role": "business_object",
+   "source_refs": [
+    "源2p11-24"
+   ]
+  },
+  {
+   "id": "n11_29",
+   "label": "关系核心：维度通常依赖表字段存在；表字段是维度的数据来源",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p11-29"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e11_p11E03",
+   "from": "n11_13",
+   "to": "n11_13",
+   "relation": "sequence",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "核心逻辑句文字明示"
+   },
+   "source_refs": [
+    "源2p11-13"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "核心逻辑句文字明示"
+  },
+  {
+   "id": "e11_p11E04",
+   "from": "n11_13",
+   "to": "n11_13",
+   "relation": "sequence",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "同上"
+   },
+   "source_refs": [
+    "源2p11-13"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "同上"
+  },
+  {
+   "id": "e11_p11E05",
+   "from": "n11_8",
+   "to": "n11_8",
+   "relation": "parallel",
+   "critical": false,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "表格三行并列定义（graphicFrame id=8）"
+   },
+   "source_refs": [
+    "源2p11-8"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "表格三行并列定义（graphicFrame id=8）"
+  },
+  {
+   "id": "e11_p11E06",
+   "from": "n11_8",
+   "to": "n11_8",
+   "relation": "maps_to",
+   "critical": false,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "表格第3列逐行配例"
+   },
+   "source_refs": [
+    "源2p11-8"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "表格第3列逐行配例"
+  },
+  {
+   "id": "e11_p11E07",
+   "from": "n11_22",
+   "to": "n11_22",
+   "relation": "supports",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "三、具体关系标题句文字明示"
+   },
+   "source_refs": [
+    "源2p11-22"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "三、具体关系标题句文字明示"
+  },
+  {
+   "id": "e11_p11E08",
+   "from": "n11_23",
+   "to": "n11_24",
+   "relation": "transforms",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "例句文字明示"
+   },
+   "source_refs": [
+    "源2p11-23"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "例句文字明示"
+  },
+  {
+   "id": "e11_p11E09",
+   "from": "n11_29",
+   "to": "n11_29",
+   "relation": "depends_on",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "关系核心句“维度通常依赖表字段存在”"
+   },
+   "source_refs": [
+    "源2p11-29"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "关系核心句“维度通常依赖表字段存在”"
+  },
+  {
+   "id": "e11_p11E10",
+   "from": "n11_29",
+   "to": "n11_29",
+   "relation": "supports",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "关系核心句“表字段是维度的数据来源”"
+   },
+   "source_refs": [
+    "源2p11-29"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "关系核心句“表字段是维度的数据来源”"
+  },
+  {
+   "id": "e11_p11E11",
+   "from": "n11_29",
+   "to": "n11_29",
+   "relation": "depends_on",
+   "critical": false,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "例句文字明示"
+   },
+   "source_refs": [
+    "源2p11-29"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "例句文字明示"
+  }
+ ],
+ "reading_path": [
+  "n11_25"
+ ],
+ "focus_ids": [
+  "n11_13"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p11 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【载体】banner正文（135）与关系词（136）在组合31内坐标折叠，渲染位于顶部横幅——复刻按组变换落位",
+  "U2【原文】正文29“多个字段）”（有多余右括号）系XML原文——保留"
+ ],
+ "notice": "复刻合同（复原模式）源2p11；落选边2"
+}

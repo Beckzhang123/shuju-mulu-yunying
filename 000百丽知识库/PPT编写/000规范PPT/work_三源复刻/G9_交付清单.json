@@ -1,0 +1,58 @@
+{
+ "manifest": "三源复刻交付 G9（定稿）",
+ "generated_at": "2026-10-18T04:44:18",
+ "task": "000规范PPT 三源 86 页逐页逐元素复刻（2026-10-18 00:32 任务；四代理 A/B/C/D + E 监督；质量优先）",
+ "deliverables": {
+  "源1_数据目录方法论": {
+   "file": "build/源1_复刻对照稿.pptx",
+   "sha256": "0f00cbe6126aeb5526a688df4298efa4014fb183397ff5fdfa2bcb5322d2c4d3",
+   "pages": "36源+36刻=72",
+   "max_diff": "0.11%（像素级）",
+   "binding": "212/212"
+  },
+  "源2_标签维度目录建设方案V1.3": {
+   "file": "build/源2_复刻对照稿.pptx",
+   "sha256": "644f3538e68e64b09d781d9a6c21a092b192029277fe91d46cea849efb0ffea5",
+   "pages": "25源+25刻=50",
+   "max_diff": "2.78%",
+   "binding": "147/147"
+  },
+  "源3_非结构化数据治理立项v2.0": {
+   "file": "build/源3_复刻对照稿.pptx",
+   "sha256": "da58d1e2198aac048eab5bffae369081dda0fd6667e28bebeb8e3a96488a7f24",
+   "pages": "25源+25刻=50",
+   "max_diff": "3.69%",
+   "binding": "128/128+1源悬空(如实)"
+  }
+ },
+ "gates": {
+  "G3_三源C批评终态.json": "PASS",
+  "G2_源3合同冻结.json": "PASS",
+  "G2_源2合同冻结.json": "PASS",
+  "G0_三源锁定.json": "PASS",
+  "G4G5_三源终验.json": "PASS",
+  "G4G5_源2构建回读.json": "PASS",
+  "G6G7_三源.json": "PASS"
+ },
+ "contracts": "86/86 contract PASS（三源合同冻结哈希.txt 终态：66a8105e/26be9321/faea93c8）",
+ "audits": {
+  "E1": "方法合规：真实执行（10项检查）",
+  "E2": "终审：Kimi 方法真实执行（E1 结论维持并加固）；E1 四项主要偏离全部实质修复（目标级验证）",
+  "D": "独立审计：9 PASS/1 PARTIAL/0 FAIL 无 blocking；D-P1-1（106处prst）与 D-P2 三项已全部闭环",
+  "c_reviews": "C 批评 86/86 页全覆盖（源1a+1b+源2+源3）；退回-裁决-备案通道 4 件全闭环"
+ },
+ "final_fixes_after_D": [
+  "prst 回填 107 处（弯数族10）",
+  "ph 回注 49（源1 像素级达成）",
+  "srcRect 回注 4（两源）",
+  "D-P2 备案 3 件"
+ ],
+ "metrics_note": "双口径（外基线/同文件）一致；幅度阈值30；>8% 页=0",
+ "experience_evolution": "经验库 18 条（本轮 +8：空白页兜底/章节页铁证/源2参数/绑定前向/嵌套克隆×2/占位符降级/srcRect）——技能自我进化机制运转",
+ "unknowns_honest": [
+  "WPS 原生渲染一致=UNKNOWN（Linux 容器，交用户 WPS 复验——OOXML 声明值已全对账）",
+  "G8 用户阅读验收=UNKNOWN（本交付为待用户阅读验收的草案）",
+  "源3 p8 cxn84 源稿悬空绑定（id77 目标源页不存在）——四层记录一致如实保留",
+  "像素差=结构保真度量，非美感评分（Kimi 口径）"
+ ]
+}

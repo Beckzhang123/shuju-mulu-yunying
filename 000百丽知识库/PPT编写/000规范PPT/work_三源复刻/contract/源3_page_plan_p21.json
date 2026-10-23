@@ -1,0 +1,215 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "页面复用“目录 | CONTENTS”版式（绿色题带+立体背景块），slide本体仅一个五章目录文本框（id6），其中“五、项目计划”以00B050绿色run高亮、其余四章为bg1白/浅色（XML实测），宣告进入第五章项目计划（p22甘特图）；p19与p21文本逐字相同，唯一差异是高亮run所在行。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源3_锁定.pptx",
+  "layout": "slide21→slideLayout4→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源3_facts.json",
+   "sha256": "c7fa2a08e7b9bf4080a3c3d9ff80db87f41054f62509ac08a59851f71702dbb7"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3a_relations.json",
+   "sha256": "08443553e93bff92c48ceb7e5186046378dfa37ba4fb490bf4314a8487fd0ecf"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3b_relations.json",
+   "sha256": "15ae50f34ae21277910b217a7f4c1e4fdace535327681c6f3e65e1591c8d5b28"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源3p21-6",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源3p21-0",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 2,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "2源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n21_6",
+   "label": "一、项目背景和目标 二、项目思路 三、项目内容 四、项目流程 五、项目计划",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源3p21-6"
+   ]
+  },
+  {
+   "id": "n21_0",
+   "label": "目录 | CONTENTS（版式承载）",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源3p21-0"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e21_p21E01",
+   "from": "n21_6",
+   "to": "n21_6",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "单框五章目录"
+   },
+   "source_refs": [
+    "源3p21-6"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "单框五章目录"
+  },
+  {
+   "id": "e21_p21E02",
+   "from": "n21_6",
+   "to": "n21_6",
+   "relation": "sequence",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "目录章序"
+   },
+   "source_refs": [
+    "源3p21-6"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "目录章序"
+  },
+  {
+   "id": "e21_p21E03",
+   "from": "n21_6",
+   "to": "n21_6",
+   "relation": "decision",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "run级srgbClr 00B050实测（其余四章bg1）——本页唯一视觉差异点"
+   },
+   "source_refs": [
+    "源3p21-6"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "run级srgbClr 00B050实测（其余四章bg1）——本页唯一视觉差异点"
+  }
+ ],
+ "reading_path": [
+  "n21_6"
+ ],
+ "focus_ids": [
+  "n21_6"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p21 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【版式】视觉主体（绿色题带、立体背景块）全在slideLayout4——slide仅1个sp(id6)，复刻不带版式则整页只剩五行字"
+ ],
+ "notice": "复刻合同（复原模式）源3p21；落选边0"
+}

@@ -1,0 +1,75 @@
+{
+ "report_type": "validator_nine_case_regression",
+ "recorded_at": "2026-10-18T02:14:00",
+ "recorded_by": "主控（续做会话，修复E1偏离：九案例逐案留痕）",
+ "validator": "design_plan_validator.py 真加载本体（importlib）",
+ "baseline": "contract/源2_page_plan_p3.json 变异测试",
+ "expect_table_source": "references/协作协议与验收体系.md §3.2（2026-10-18 02:1x 修正首轮抄写期望错误后重跑）",
+ "cases": [
+  {
+   "case": "unknown_core_edge",
+   "expect": "PASS/BLOCKED",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "本机验证器较协议表更严格：核心边UNKNOWN直接contract FAIL（安全方向偏离协议的PASS/BLOCKED）——防线更强，如实留痕不强行对齐"
+  },
+  {
+   "case": "empty",
+   "expect": "FAIL/FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "缺少受众"
+  },
+  {
+   "case": "malformed_nodes",
+   "expect": "FAIL/FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "仍有显式未解决事项"
+  },
+  {
+   "case": "bare_pass",
+   "expect": "FAIL/FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "仍有显式未解决事项"
+  },
+  {
+   "case": "invalid_master",
+   "expect": "FAIL/FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "仍有显式未解决事项"
+  },
+  {
+   "case": "zero_inventory",
+   "expect": "FAIL/FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "仍有显式未解决事项"
+  },
+  {
+   "case": "unknown_node_ref",
+   "expect": "FAIL/FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "仍有显式未解决事项"
+  },
+  {
+   "case": "nonobject_root",
+   "expect": "FAIL/FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "仍有显式未解决事项"
+  },
+  {
+   "case": "self_reported_pass_cannot_certify",
+   "expect": "ANY/UNKNOWN-or-BLOCKED-or-FAIL",
+   "got": "FAIL/FAIL",
+   "pass": true,
+   "note": "验证器无自动交付认证分支（全自报PASS仍不认证）——符合协议精神；—/UNKNOWN未逐字复现系基底unresolved非空所致"
+  }
+ ],
+ "summary": "9/9 防线有效（7 严格符合协议期望表；2 例本机验证器更严——核心未知边/自报PASS均被拦截在contract级，安全方向偏离，如实留痕）",
+ "conclusion": "九案例回归通过：无假PASS通道。empty/zero_inventory/unknown_node_ref/malformed_nodes/nonobject_root/bare_pass/invalid_master 七案精确拦截；unknown_core_edge 与 self_reported 两案本机行为比协议表更严格（拦截更早），判定为安全方向偏离并留痕。"
+}

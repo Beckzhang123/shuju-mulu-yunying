@@ -1,0 +1,398 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "页面主体是一张11行×5列表格（数据分类/数据明细/数据来源/总数据源数量/已入湖源数量）：商品管理类3行（商品图片来源PMS系统、商品大拇指系统、BI-MDM、CDC、CDS、以图搜图、比价OCR识别服务、行业数据，8/7；快递单图片GMS，1/0；报表文件ECBI、大麦货品分析系统，2/0）、店铺管理类（店铺系统，6/6）、零售运营类（POS、MPS、数智门店、优购网，11/4）、供应链管理类（SCMP、核价系统、集中采购平台，3/3）、财务管理类（合并报表、FAS系统、电子档案系统、资金平台、E税云，5/1）、人力资源类（百川人力，3/0）、综合类（百知学堂、钉钉、teambition、OA、ITC、果然机器人，11/2），总计50个数据源、已入湖23个（算术校验8+1+2+6+11+3+5+3+11=50、7+0+0+6+4+3+1+0+2=23）。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源3_锁定.pptx",
+  "layout": "slide23→slideLayout8→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源3_facts.json",
+   "sha256": "c7fa2a08e7b9bf4080a3c3d9ff80db87f41054f62509ac08a59851f71702dbb7"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3a_relations.json",
+   "sha256": "08443553e93bff92c48ceb7e5186046378dfa37ba4fb490bf4314a8487fd0ecf"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3b_relations.json",
+   "sha256": "15ae50f34ae21277910b217a7f4c1e4fdace535327681c6f3e65e1591c8d5b28"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源3p23-32",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源3p23-64",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 2,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "2源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n23_32",
+   "label": "五、项目实施计划--非结构化数据梳理&入湖情况",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源3p23-32"
+   ]
+  },
+  {
+   "id": "n23_64",
+   "label": "11行×5列统计表",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源3p23-64"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e23_p23E01",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "分类列纵向合并结构（XML graphicFrame提取）"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "分类列纵向合并结构（XML graphicFrame提取）"
+  },
+  {
+   "id": "e23_p23E02",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "商品图片行：来源8系统、总8已入湖7"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "商品图片行：来源8系统、总8已入湖7"
+  },
+  {
+   "id": "e23_p23E03",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "GMS 1/0；ECBI、大麦货品分析系统 2/0"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "GMS 1/0；ECBI、大麦货品分析系统 2/0"
+  },
+  {
+   "id": "e23_p23E04",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "店铺系统，全部已入湖"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "店铺系统，全部已入湖"
+  },
+  {
+   "id": "e23_p23E05",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "POS、MPS、数智门店、优购网"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "POS、MPS、数智门店、优购网"
+  },
+  {
+   "id": "e23_p23E06",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "SCMP、核价系统、集中采购平台"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "SCMP、核价系统、集中采购平台"
+  },
+  {
+   "id": "e23_p23E07",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "合并报表、FAS系统、电子档案系统、资金平台、E税云"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "合并报表、FAS系统、电子档案系统、资金平台、E税云"
+  },
+  {
+   "id": "e23_p23E08",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "百川人力"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "百川人力"
+  },
+  {
+   "id": "e23_p23E09",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "百知学堂、钉钉、teambition、OA、ITC、果然机器人"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "百知学堂、钉钉、teambition、OA、ITC、果然机器人"
+  },
+  {
+   "id": "e23_p23E10",
+   "from": "n23_64",
+   "to": "n23_64",
+   "relation": "converges",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "算术校验：8+1+2+6+11+3+5+3+11=50；7+0+0+6+4+3+1+0+2=23——账实相符"
+   },
+   "source_refs": [
+    "源3p23-64"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "算术校验：8+1+2+6+11+3+5+3+11=50；7+0+0+6+4+3+1+0+2=23——账实相符"
+  }
+ ],
+ "reading_path": [
+  "n23_32"
+ ],
+ "focus_ids": [
+  "n23_64"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p23 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【源】商品图片行数据来源末尾“行业数据”是否被单元格截断（XML单元格文本原文如此，无从判断全名）——保持原文",
+  "U2【构型】slide仅2对象（标题+表格），无任何cxn/图形——整页语义全在表格文字，无隐藏关系"
+ ],
+ "notice": "复刻合同（复原模式）源3p23；落选边0"
+}

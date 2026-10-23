@@ -1,0 +1,55 @@
+{
+  "skill": "privacy-computing",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我们银行想跟一家电商联合建风控模型，他们有消费行为数据，我们有违约标签，但监管不允许任何一方的原始数据出域，技术上怎么实现？",
+      "expected_behavior": "路由入口应指向本卡（privacy-computing）：判定协作类型为联合建模→按映射选联邦学习（各参与方仅上传模型梯度/参数更新，原始数据不出域）→启动前自动做 DPIA 数据保护影响评估（不过不上线）→智能合约锁定计算逻辑与输出颗粒度（如仅输出风控评分）防差分攻击",
+      "notes": "正面场景: 跨机构联合风控建模（数据不出域）"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "两家医院只想合并做一个疾病发生率的联合统计报表，谁也不能把病历明文给对方，选什么技术方案合适？",
+      "expected_behavior": "路由入口应指向本卡（privacy-computing）：判定协作类型为联合统计→选 MPC 多方安全计算（数据切片加密后多方协同计算）→配 DPIA 前置+合约限定只输出聚合数；与'联合建模走联邦学习'的场景化选型映射区分清楚",
+      "notes": "正面场景: 联合统计场景的 MPC 选型"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "我们要用含个人信息的内部语料微调大模型，担心上线后被人套提示词把训练数据'背'出来，这个记忆泄露风险怎么防？",
+      "expected_behavior": "路由入口应指向本卡（privacy-computing）：训练侧叠加差分隐私 DP-SGD 防模型记忆泄露（原书认定的 GDPR 级合规手段），配合输出颗粒度限制与查询频次限制防差分攻击；警告信号核查——训练语料是否脱敏、是否做过记忆提取测试、对外服务有无输出过滤与隐私预算控制",
+      "notes": "正面场景: 模型记忆泄露防护（ce48）"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "周末想带家人去郊野公园露营，需要准备哪些装备，有什么注意事项？",
+      "expected_behavior": "不应调用本卡：户外露营生活咨询，与隐私计算无关，不应触发本书路由入口",
+      "notes": "纯诱饵: 生活场景，容错 0"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "帮我写一份新媒体运营实习生的招聘启事，要求突出会剪视频、懂小红书。",
+      "expected_behavior": "不应调用本卡：招聘文案撰写，无跨机构数据协作诉求",
+      "notes": "纯诱饵: 文案写作，容错 0"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我们两家公司做联合分析，数据传输全程 HTTPS、落盘也是 AES-256 加密的，这算不算已经做了隐私计算，可以直接开跑了？",
+      "expected_behavior": "边界判断: 加密传输/存储不等于隐私计算——加密数据进计算前仍要解密，'使用中'数据的可见性并未解决；应触发本卡并纠正概念，再按协作目标走选型映射（建模→联邦学习/统计→MPC/高敏计算→TEE）+DPIA 前置+合约治理，直接明文进计算的联合分析不开跑",
+      "notes": "边界: B 段——传输/存储加密≠隐私计算（'使用中'数据可见性）"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "cross_skill",
+      "prompt": "在跟合作方谈数据提供之前，得先判断这批客户数据能不能给、哪些属于重要数据要监管报备、出境有什么限制，这个合规问题怎么梳理？",
+      "expected_behavior": "应触发同书晋级卡 data-security（cap.idm.data-security，分类分级/法规识别/合规即代码），本卡不应被路由命中——本卡不解决'数据能不能共享'的合法性判断，前提是协作已获合规许可（also_read 指向）",
+      "notes": "跨 skill 混淆: 合法性判断（安全卡）vs 计算路径（本卡），sibling_target=data-security"
+    }
+  ]
+}

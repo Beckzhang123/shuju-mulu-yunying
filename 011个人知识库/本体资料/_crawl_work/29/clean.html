@@ -1,0 +1,666 @@
+<html><body><h1>OMG Commons 1.2（OMG规范网页存档）</h1><body><table>
+<tr><td><b>原文标题</b></td><td>About the Commons Ontology Library Specification Version 1.2</td></tr>
+<tr><td><b>来源 URL</b></td><td>https://www.omg.org/spec/Commons/1.2</td></tr>
+<tr><td><b>页面类型</b></td><td>OMG规范</td></tr>
+<tr><td><b>所属分类</b></td><td>03-行业本体/金融监管-FIBO_OMG_ACTUS / OMG-Commons</td></tr>
+<tr><td><b>文章简介</b></td><td>OMG通用本体库，文章§四.4</td></tr>
+<tr><td><b>抓取时间</b></td><td>2026-10-18 12:17</td></tr>
+<tr><td><b>抓取方式</b></td><td>requests+BeautifulSoup 全文抓取</td></tr>
+</table>
+<hr/>
+</body><h2>正文（全文照录）</h2><body>
+<div>
+
+
+
+
+
+
+</div>
+<div class="main" role="main"> 
+<section class="page-heading" role="navigation">
+<div class="container">
+<div class="row">
+<div class="col-md-9">
+<h1>About the Commons Ontology Library Specification Version 1.2</h1>
+</div>
+<div class="col-md-3">
+
+</div>
+</div>
+</div>
+</section>
+<div class="page-content" role="directory">
+<section class="container" id="document-metadata" role="complementary">
+<div class="container">
+<h2>
+<span class="spec-acronym" style="text-transform: none">Commons</span>
+                     — 
+                    <span class="spec-name" style="text-transform: none">Commons Ontology Library</span>
+</h2>
+</div>
+<div class="container">
+<div class="col-md-11">
+<p class="text-justify">The Commons Ontology Library provides a set of small ontologies designed to provide a useful set of modeling constructs that are reusable in different modeling and data deployment environments with minimal commitments. It is intended to be extensible such that new ontologies and potentially other models (for example, UML models corresponding to the ontologies) can be added as cross-domain requirements present themselves. These requirements may come from other OMG standards efforts, such as the Multiple Vocabulary Facility (MVF), Languages, Countries and Codes (LCC), APIs for Knowledge Platforms (API4KP) platform specifications as well as from domain specifications such as the Retail Industry Ontology (RIO) and Financial Industry Business Ontology (FIBO), or potentially from external users of the library.</p>
+<dl class="dl-horizontal">
+
+<dt>Title:</dt>
+<dd>Commons Ontology Library</dd>
+
+<dt>Acronym:</dt>
+<dd>Commons</dd>
+
+<dt>Version:</dt>
+<dd>
+<p style="margin-bottom: 0;">
+<span>1.2</span>
+</p>
+</dd>
+
+<dt>Document Status:</dt>
+<dd>
+<p style="margin-bottom: 0;">
+<span data-container="body" data-placement="right" data-toggle="tooltip" title="Formal Specifications have been approved by OMG Board of Directors and have been edited.">formal ⓘ</span>
+</p>
+</dd>
+
+<dt>Publication Date:</dt>
+<dd>June 2025</dd>
+
+<dt>Categories:</dt>
+<dd>
+<ul class="list-inline dd-list" role="group">
+<li class="text-capitalize" role="listitem">
+<a class="badge badge-info" href="https://www.omg.org/spec/category/platform"><em>Platform</em></a>
+</li>
+</ul>
+</dd>
+
+<dt>
+<span data-container="body" data-html="true" data-placement="right" data-toggle="tooltip" title="OMG&amp;#39;s Policy on Intellectual Property Rights is designed to enable the open development, dissemination, and use of its specifications, and their broad implementation and uptake. Specifications, including Finalization/Revision Task Force Reports are required to have a declared Intellectual Property Rights statement based on either RAND, RF on Limited Terms, or Non-Assert.&lt;br/&gt;See the OMG Policy Statement, Intellectual Property Rights, click the link for details.">
+<a href="https://doc.omg.org/ipr">IPR Mode ⓘ</a>
+</span>
+</dt>
+<dd>
+<span data-container="body" data-placement="right" data-toggle="tooltip" title="Each Obligated Party agrees not to seek to enforce patent or other intellectual property rights it may have against another party or parties.">Non-Assert ⓘ</span>
+</dd>
+</dl>
+</div>
+
+<div class="col-md-1">
+<div style="text-align: center; margin-bottom: 5px;">
+<a class="download-document" data-label="Commons/1.2/PDF" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/1.2/PDF" title="Click to Download Specificaton Document">
+<i class="fa fa-file-pdf-o fa-3x"></i><br/>
+                                Specification
+                            </a>
+</div>
+</div>
+</div>
+<hr class="container”/"/>
+</section>
+
+<section class="container" id="toc">
+<h2 aria-level="1" role="heading">Table Of Contents</h2>
+<ul class="toc" role="directory">
+<li class="tocline">
+<a class="text-info" href="#document-metadata">About the Specification</a>
+</li>
+<li class="tocline">
+<a class="text-info" href="#companies">Companies that have contributed to the development of this Specification</a>
+</li>
+<li class="tocline">
+<a class="text-info" href="#issues">Issues associated with this specification</a>
+</li>
+<li class="tocline"><a class="text-info" href="#documents">Specification Documents</a>
+<ul class="toc">
+<li class="tocline"><a class="text-info" href="#docs-normative-supporting">Normative Documents</a></li>
+<li class="tocline">
+<a class="text-info" href="#docs-normative-machine">Normative Machine Readable Documents</a>
+</li>
+<li class="tocline">
+<a class="text-info" href="#docs-informative-supporting">Informative Documents</a>
+</li>
+</ul>
+</li>
+<li class="tocline"><a class="text-info" href="#spec-versions">History</a>
+<ul class="toc">
+<li class="tocline">
+<a class="text-info" href="#spec-versions-formal">Formal Versions</a>
+</li>
+</ul>
+</li>
+<li class="tocline"><a class="text-info" href="#inventory-links">Links</a>
+</li>
+</ul>
+<hr class="container”/"/>
+</section>
+<section class="container" id="companies">
+<h2 aria-level="1" role="heading">Companies that have contributed to the development of this Specification</h2>
+<ul class="toc" role="directory">
+<li class="tocline">
+                    Copyright © 2024
+                    
+                    
+                        <del>Adaptive</del>
+                        now
+                        (
+                        <a class="text-info" href="https://www.omg.org/spec/company/adaptive-analytics,-inc./">Adaptive Analytics, Inc.</a>
+                        )
+                    
+                </li>
+<li class="tocline">
+                    Copyright © 2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/airbus-group/">Airbus Group</a>
+</li>
+<li class="tocline">
+                    Copyright © 2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/dekonsult/">DEKonsult</a>
+</li>
+<li class="tocline">
+                    Copyright © 2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/dassault-systemes/">Dassault Systemes</a>
+</li>
+<li class="tocline">
+                    Copyright © 2022-2024
+                    
+                    
+                        <del>EDM Council</del>
+                        now
+                        (
+                        <a class="text-info" href="https://www.omg.org/spec/company/edm-association/">EDM Association</a>
+                        )
+                    
+                </li>
+<li class="tocline">
+                    Copyright © 2022-2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/federated-knowledge,-llc/">Federated Knowledge, LLC</a>
+</li>
+<li class="tocline">
+                    Copyright © 2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/mayo-clinic/">Mayo Clinic</a>
+</li>
+<li class="tocline">
+                    Copyright © 2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/ontogenesis-solutions,-llc/">Ontogenesis Solutions, LLC</a>
+</li>
+<li class="tocline">
+                    Copyright © 2023-2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/pistoia-alliance,-inc./">Pistoia Alliance, Inc.</a>
+</li>
+<li class="tocline">
+                    Copyright © 2022
+                    <a class="text-info" href="https://www.omg.org/spec/company/quotewell,-inc./">QuoteWell, Inc.</a>
+</li>
+<li class="tocline">
+                    Copyright © 2022-2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/thematix-partners-llc/">Thematix Partners LLC</a>
+</li>
+<li class="tocline">
+                    Copyright © 2023-2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/working-ontologist/">Working Ontologist</a>
+</li>
+<li class="tocline">
+                    Copyright © 2022-2024
+                    <a class="text-info" href="https://www.omg.org/spec/company/agnos.ai-uk-ltd/">agnos.ai UK Ltd</a>
+</li>
+</ul>
+<hr class="container”/"/>
+</section>
+<section class="container" id="issues">
+<h2 aria-level="1" role="heading">Issues associated with this specification</h2>
+<div class="container issues-links">
+<p class="col-md-2">
+<a href="https://issues.omg.org/issues/spec/Commons">
+<i class="fa fa-list fa-3x"></i><br/>
+                        Issues Reported in this Specification
+                    </a> ‐
+                    <br/>
+<em>
+<a href="https://issues.omg.org/issues/spec/Commons/1.2">
+                            Version 1.2 only
+                        </a>
+</em>
+</p>
+<p class="col-md-2">
+<a href="https://issues.omg.org/issues/spec/Commons/fixed">
+<i class="fa fa-flag-checkered fa-3x"></i><br/>
+                        Issues Fixed in this Specification
+                    </a> ‐
+                    <br/>
+<em>
+<a href="https://issues.omg.org/issues/spec/Commons/1.2/fixed">
+                            Version 1.2 only
+                        </a>
+</em>
+</p>
+<p class="col-md-2">
+<a href="https://issues.omg.org/issues/create-new-issue?specification=Commons%231.2">
+<br/>
+                        Report an issue
+                    </a>
+</p>
+<p class="col-md-2">
+<a href="https://issues.omg.org/browse/COMMONS14">
+<i class="fa fa-users fa-3x"></i><br/>
+                        Issue Tracker (Members Only)
+                    </a>
+</p>
+</div>
+<hr class="container”/"/>
+</section>
+<section class="container" id="documents">
+<h2 aria-level="1" role="heading">Specification Documents</h2>
+<section class="container" id="docs-normative-supporting">
+<h3 aria-level="2" role="heading">Normative Documents</h3>
+<div class="table-responsive">
+<table class="table table-striped" data-sortable="">
+<thead>
+<tr>
+<th class="col-xs-5">Description</th>
+<th class="col-xs-1">Format</th>
+<th class="col-xs-3">URL</th>
+<th class="col-xs-2">OMG File ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="document-explanation">Specification</td>
+<td class="document-format">PDF</td>
+<td>
+<a class="download-document" data-label="Commons/1.2/PDF" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/1.2/PDF">Commons/1.2/PDF</a>
+<br/>
+</td>
+<td class="document-number" title="487414">formal/25-02-03</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="container" id="docs-normative-machine">
+<h3 aria-level="2" role="heading">Normative Machine Readable Documents</h3>
+<div class="table-responsive">
+<table class="table table-striped" data-sortable="">
+<thead>
+<tr>
+<th class="col-xs-5">Description</th>
+<th class="col-xs-1">Format</th>
+<th class="col-xs-3">URL</th>
+<th class="col-xs-2">OMG File ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="document-explanation">AboutCommons</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/AboutCommons.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/AboutCommons.rdf">Commons/20240801/AboutCommons.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/AboutCommons.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/AboutCommons.rdf">Commons/AboutCommons.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">Classifiers</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Classifiers.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Classifiers.rdf">Commons/20240801/Classifiers.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/Classifiers.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Classifiers.rdf">Commons/Classifiers.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">Designators</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Designators.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Designators.rdf">Commons/20240801/Designators.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/Designators.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Designators.rdf">Commons/Designators.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">Locations</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Locations.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Locations.rdf">Commons/20240801/Locations.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/Locations.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Locations.rdf">Commons/Locations.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">Organizations</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Organizations.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Organizations.rdf">Commons/20240801/Organizations.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/Organizations.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Organizations.rdf">Commons/Organizations.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">QuantitiesAndUnits</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/QuantitiesAndUnits.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/QuantitiesAndUnits.rdf">Commons/20240801/QuantitiesAndUnits.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/QuantitiesAndUnits.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/QuantitiesAndUnits.rdf">Commons/QuantitiesAndUnits.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">RegistrationAuthorities</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/RegistrationAuthorities.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/RegistrationAuthorities.rdf">Commons/20240801/RegistrationAuthorities.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/RegistrationAuthorities.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/RegistrationAuthorities.rdf">Commons/RegistrationAuthorities.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">RegulatoryAgencies</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/RegulatoryAgencies.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/RegulatoryAgencies.rdf">Commons/20240801/RegulatoryAgencies.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/RegulatoryAgencies.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/RegulatoryAgencies.rdf">Commons/RegulatoryAgencies.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">StructuredCollections</td>
+<td class="document-format">RDF</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/StructuredCollections.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/StructuredCollections.rdf">Commons/20240801/StructuredCollections.rdf</a>
+<br/>
+<a class="download-document" data-label="Commons/StructuredCollections.rdf" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/StructuredCollections.rdf">Commons/StructuredCollections.rdf</a>
+<br/>
+</td>
+<td class="document-number" title="486924">ptc/24-08-04</td>
+</tr>
+<tr>
+<td class="document-explanation">AboutCommons</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/AboutCommons.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/AboutCommons.ttl">Commons/20240801/AboutCommons.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/AboutCommons.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/AboutCommons.ttl">Commons/AboutCommons.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">Classifiers</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Classifiers.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Classifiers.ttl">Commons/20240801/Classifiers.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/Classifiers.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Classifiers.ttl">Commons/Classifiers.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">Designators</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Designators.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Designators.ttl">Commons/20240801/Designators.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/Designators.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Designators.ttl">Commons/Designators.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">Locations</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Locations.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Locations.ttl">Commons/20240801/Locations.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/Locations.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Locations.ttl">Commons/Locations.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">Organizations</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/Organizations.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/Organizations.ttl">Commons/20240801/Organizations.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/Organizations.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/Organizations.ttl">Commons/Organizations.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">QuantitiesAndUnits</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/QuantitiesAndUnits.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/QuantitiesAndUnits.ttl">Commons/20240801/QuantitiesAndUnits.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/QuantitiesAndUnits.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/QuantitiesAndUnits.ttl">Commons/QuantitiesAndUnits.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">RegistrationAuthorities</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/RegistrationAuthorities.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/RegistrationAuthorities.ttl">Commons/20240801/RegistrationAuthorities.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/RegistrationAuthorities.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/RegistrationAuthorities.ttl">Commons/RegistrationAuthorities.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">RegulatoryAgencies</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/RegulatoryAgencies.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/RegulatoryAgencies.ttl">Commons/20240801/RegulatoryAgencies.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/RegulatoryAgencies.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/RegulatoryAgencies.ttl">Commons/RegulatoryAgencies.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+<tr>
+<td class="document-explanation">StructuredCollections</td>
+<td class="document-format">TTL</td>
+<td>
+<a class="download-document" data-label="Commons/20240801/StructuredCollections.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/20240801/StructuredCollections.ttl">Commons/20240801/StructuredCollections.ttl</a>
+<br/>
+<a class="download-document" data-label="Commons/StructuredCollections.ttl" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/StructuredCollections.ttl">Commons/StructuredCollections.ttl</a>
+<br/>
+</td>
+<td class="document-number" title="486925">ptc/24-08-05</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="container" id="docs-informative-supporting">
+<h3 aria-level="2" role="heading">Informative Documents</h3>
+<div class="table-responsive">
+<table class="table table-striped" data-sortable="">
+<thead>
+<tr>
+<th class="col-xs-5">Description</th>
+<th class="col-xs-1">Format</th>
+<th class="col-xs-3">URL</th>
+<th class="col-xs-2">OMG File ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="document-explanation">Specification changebar</td>
+<td class="document-format">PDF</td>
+<td>
+<a class="download-document" data-label="Commons/1.2/PDF/changebar" data-spec="Commons/1.2" href="https://www.omg.org/spec/Commons/1.2/PDF/changebar">Commons/1.2/PDF/changebar</a>
+<br/>
+</td>
+<td class="document-number" title="487415">formal/25-02-04</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="container”/"/>
+</section>
+<section class="container" id="spec-versions">
+<h2 aria-level="1" role="heading">History</h2>
+<section class="container" id="spec-versions-formal">
+<h3 aria-level="2" role="heading">Formal Versions</h3>
+<div class="table-responsive">
+<table class="table table-striped" data-sortable="">
+<thead>
+<tr>
+<th class="col-xs-2">Version</th>
+<th class="col-xs-3">Adoption Date</th>
+<th class="col-xs-7">URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.2</td>
+<td>June 2025</td>
+<td><a href="https://www.omg.org/spec/Commons/1.2">https://www.omg.org/spec/Commons/1.2</a></td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>August 2024</td>
+<td><a href="https://www.omg.org/spec/Commons/1.1">https://www.omg.org/spec/Commons/1.1</a></td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>August 2023</td>
+<td><a href="https://www.omg.org/spec/Commons/1.0">https://www.omg.org/spec/Commons/1.0</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="container”/"/>
+</section>
+<section class="container" id="inventory-links" role="complementary">
+<h2 aria-level="1" role="heading">Links</h2>
+<dl class="dl-horizontal">
+<dt>This Document:</dt>
+<dd>
+<a href="https://www.omg.org/spec/Commons/1.2/About-Commons">https://www.omg.org/spec/Commons/1.2/About-Commons</a>
+</dd>
+<dt class="small">RDF</dt>
+<dd class="small">
+<a href="https://www.omg.org/spec/Commons/1.2/About-Commons.rdf">https://www.omg.org/spec/Commons/1.2/About-Commons.rdf</a>
+</dd>
+<dt class="small">JSON-LD</dt>
+<dd class="small">
+<a href="https://www.omg.org/spec/Commons/1.2/About-Commons.jsonld">https://www.omg.org/spec/Commons/1.2/About-Commons.jsonld</a>
+</dd>
+<dt>Latest Document:</dt>
+<dd>
+<a href="https://www.omg.org/spec/Commons">https://www.omg.org/spec/Commons</a>
+</dd>
+<dt class="small">RDF</dt>
+<dd class="small">
+<a href="https://www.omg.org/spec/Commons/About-Commons.rdf">https://www.omg.org/spec/Commons/About-Commons.rdf</a>
+</dd>
+<dt class="small">JSON-LD</dt>
+<dd class="small">
+<a href="https://www.omg.org/spec/Commons/About-Commons.jsonld">https://www.omg.org/spec/Commons/About-Commons.jsonld</a>
+</dd>
+<dt>Members Only</dt>
+<dd>
+<a href="https://www.omg.org/members/spec/Commons/1.2">https://www.omg.org/members/spec/Commons/1.2</a>
+</dd>
+
+<dt>Supersedes:</dt>
+<dd>
+<a href="https://www.omg.org/spec/Commons/1.2/Beta1">https://www.omg.org/spec/Commons/1.2/Beta1</a>
+</dd>
+
+<dt>Keywords:</dt>
+<dd>
+<ul class="list-inline dd-list" role="group">
+<li class="text-capitalize" role="listitem">
+<a href="https://www.omg.org/spec/keyword/ontology">
+<em>Ontology</em>
+</a>
+</li>
+<li class="text-capitalize" role="listitem">
+<a href="https://www.omg.org/spec/keyword/knowledge-modeling">
+<em>Knowledge Modeling</em>
+</a>
+</li>
+<li class="text-capitalize" role="listitem">
+<a href="https://www.omg.org/spec/keyword/knowledge-graphs">
+<em>Knowledge Graphs</em>
+</a>
+</li>
+<li class="text-capitalize" role="listitem">
+<a href="https://www.omg.org/spec/keyword/owl">
+<em>Owl</em>
+</a>
+</li>
+</ul>
+</dd>
+
+<dt>Contact:</dt>
+<dd>
+<span data-container="body" data-html="true" data-placement="right" data-toggle="tooltip" title="Just send a question about this specification">
+<a href="https://www.omg.org/spec/contact?i=Commons/1.2">Send a question ⓘ</a>
+</span>
+</dd>
+</dl>
+</section>
+</div> 
+</div> 
+<div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<a class="termly-display-preferences" href="#">Consent Preferences</a>
+
+</div>
+</body><p><i>存档说明：本文档由自动化网页存档流水线于 2026-10-18 生成，正文与图片完整照录自来源页面；图片 0 张全部嵌入，缺失 0 张；页面为动态内容时以抓取时快照为准。</i></p></body></html>

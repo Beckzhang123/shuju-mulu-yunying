@@ -1,0 +1,4760 @@
+{
+ "report_type": "B_semantic_model",
+ "role": "B",
+ "source_label": "源3_锁定.pptx《非结构化数据治理立项v2.0》p1-p13",
+ "method_note": {
+  "evidence_hierarchy": "XML绑定(源3_锁定.pptx cxnSp stCxn/endCxn，B以python-pptx+lxml独立重提p1-13共72条，与A_源3_facts.json的cxn_detail逐条对账：id集合/绑定端/几何/prst全等，差异0) > 文字明示 > 箭头/加号形状+几何唯一贴合(CANDIDATE_D) > 纯视觉邻近(不入边账本)",
+  "status_values": {
+   "CONFIRMED_by_binding": "cxnSp双端XML绑定（直线/肘形连接符）；单端绑定不入此级",
+   "CONFIRMED_by_text": "note字段区分依据=句义文字明示 / 列头·带题覆盖等括号几何+文字复合；结构绑定证据不低于文字",
+   "CANDIDATE_D": "块箭头(upArrow/downArrow/五角箭头/右箭头/V形箭头)或无绑定cxnSp+几何唯一贴合 / 单端绑定+视觉指向，note必须写明依据；不得升格",
+   "UNKNOWN": "只在unknowns字段使用，不进入edges"
+  },
+  "block_arrow_rule": "带文字标签的块箭头（规则打标/解析&标注/已入湖/保障/产生/操作/形成/包含多个等）沿用B_源2b先例：箭头形+文字双暗示仍记CANDIDATE_D，文字旁证写入note",
+  "shape_id_rule": "edges中from_shape/to_shape均为源slide真实cNvPr id（文本结构+B重提双查证）；复合对象写id串；文字性输入（如“行业优秀案例”“数据目录方法”）无shape时记null——全账本仅p12E01/p13E01两处null；唯一悬空引用：p8 cxn84的endCxn→id77在slide8全量id清单不存在（已删形状残留，A同记录），该边降级CANDIDATE_D并在unknowns声明"
+ },
+ "reconciliation_with_kimi": {
+  "agreed": [
+   "对账基线：B独立重提72条cxnSp与A_源3_facts.json的cxn_detail逐条一致（p7 18/p8 14/p9 18/p4 13/p5 7/p12 2条的both/begin_only/end_only/none分类与几何），0差异",
+   "悬空绑定：p8 cxn84 endCxn→id77不存在于slide8任何cNvPr——A记“目标id不在本页(可能跨页/已删)”，B以slide8全量id清单进一步证伪跨页解释（OOXML连接符仅能绑定同slide形状），判为已删形状的悬空引用；该边按stCxn单端+渲染几何降级CANDIDATE_D",
+   "单端绑定：p5 cxn47 st=46、p7 cxn193 st=164、p7 cxn344 en=168、p9 cxn259 st=257均按“单端绑定+几何指向=CANDIDATE_D”处理，与B_源2b p14先例一致",
+   "双端绑定：XML含stCxn+endCxn的共29条（p7 10/p8 8/p9 11），其中p8 cxn84的endCxn悬空（id77不存在）降级CANDIDATE_D，余28条全部记CONFIRMED_by_binding，与72条重提清单逐条对应；曾有并行进程将这些边误标CONFIRMED_by_text并覆写工作文件，本版已按协议恢复分级",
+   "章编号错位：目录(p2/p6/p10)列“二、项目思路/三、项目内容”，而p7-p9页题作“三、项目思路--3.x”、p11-p13作“四、项目内容--xxx”——两侧均按原文保留并录入misread_risks，不擅改",
+   "块箭头+旁字（规则打标/解析&标注/标签数据/标注对象/高质量预料/已入湖/保障/产生/操作/形成/包含多个）一律CANDIDATE_D，note引用旁字原文",
+   "p5环形图判读：进存管出为数据生命周期环（右翼上升进→出、左翼下降出→进构成闭环），双枢纽=数据目录(带管理齿轮环+非结构化数据红字)+数据平台；四长箭头/两下箭头均无绑定全入CANDIDATE_D；渲染图+XML组变换(chOff缩放)双重验证中心齿轮组合89的实际渲染位置",
+   "p7“动态关联”仅指cxn197(L3业务对象162↔指标容器150)一条肘形线；NEW标签(347)位置介于L5底与数据盒顶之间，指向按几何判并入unknowns",
+   "p9三视角映射网：11条双端绑定肘形线构成L1→L2→指标/业务对象→L4→L5→物理三列的示例映射主链，组合177内4线+235/236两线无绑定记CANDIDATE_D行级对应",
+   "p12循环环：编制→试点/验证→完善/推广顺时针闭环（V形箭头147/148/149+节点位），题句2文字旁证；两条独立箭头3141/3139均无绑定",
+   "p11漏斗与题句2“以方法论和项目管理为保障”文字明示两条保障边（CONFIRMED_by_text），漏斗内部先后仅梯形几何记CANDIDATE_D"
+  ],
+  "diffs_vs_A": [
+   "0条（cxn_detail 72/72全等，含绑定端idx与几何pt）",
+   "B补充发现（非差异）：p8 cxn84悬空绑定id77的“跨页”解释不成立（同slide约束），应为已删形状残留"
+  ],
+  "open_questions": [
+   "p5四长箭头与两下箭头的精确起止shape（无绑定，A/B均无法指认）",
+   "p7指标阶梯双箭头320/321方向（跨阶梯平行线，无绑定）",
+   "p11漏斗先后、p12环外两标签语义——仅有几何+旁字，C代理复刻按must_preserve处理"
+  ]
+ },
+ "pages": {
+  "p1": {
+   "page_question": "封面宣告的项目名称与会议性质是什么？画面元素由谁承载？",
+   "one_sentence": "封面以“非结构化数据治理项目/宣贯”两行绿字（00B050·40pt·加粗·微软雅黑，id=7单框两段）宣告项目宣贯会；城市3D图等装饰视觉与品牌标语“让时尚与活力绽放生活之美/We embrace fashion and vigor to brighten up our lives”全部由版式slideLayout1承载——本页slide XML仅1个文本框、0连接线。",
+   "glossary": [
+    {
+     "term": "非结构化数据治理项目",
+     "shape": 7,
+     "lock": "封面标题第一行，项目全称"
+    },
+    {
+     "term": "宣贯",
+     "shape": 7,
+     "lock": "标题第二行，会议性质限定词，不得改写为“启动会/宣讲会”"
+    },
+    {
+     "term": "让时尚与活力绽放生活之美/We embrace fashion and vigor to brighten up our lives",
+     "shape": "layout1",
+     "lock": "品牌标语在版式层，非本页对象（中英两句含中间空行）"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "非结构化数据治理项目\n宣贯",
+     "shape_id": 7,
+     "critical": true,
+     "note": "唯一对象(219.9,185.0 w547.8 h152.6)；run级：00B050/40pt/加粗/微软雅黑（B以XML run属性验证）"
+    },
+    {
+     "id": "s1",
+     "type": "slogan(layout)",
+     "text": "让时尚与活力绽放生活之美⏎⏎We embrace fashion and vigor to brighten up our lives",
+     "shape_id": "layout1",
+     "critical": false,
+     "note": "版式承载，不计入本页对象账本"
+    }
+   ],
+   "edges": [],
+   "must_preserve": [
+    "两行标题原文与换行位置（id=7单框两段）",
+    "标题run级样式：00B050、加粗、40pt、微软雅黑",
+    "“宣贯”二字逐字保留",
+    "品牌标语中英两句属版式层，复刻时从slideLayout1取证"
+   ],
+   "reading_path": [
+    "标题第一行“非结构化数据治理项目”→第二行“宣贯”→（版式承载的城市3D背景与底部标语）"
+   ],
+   "unknowns": [
+    "U1【载体】封面全部装饰视觉位于slideLayout1（本页slide递归仅1对象），复刻背景需从版式层取证"
+   ],
+   "misread_risks": [
+    "禁止给封面补任何关系边（0 cxnSp、0语义连线）",
+    "禁止把版式背景元素计入本页账本"
+   ]
+  },
+  "p2": {
+   "page_question": "全稿分哪几部分展开？本页目录高亮标记哪个当前章节？",
+   "one_sentence": "目录页（id=6单框5行）列五章条目（一背景目标/二思路/三内容/四流程/五计划），仅“一、项目背景和目标”run色00B050、其余白(bg1)——第一章起点；目录为篇章导航非流程连线。",
+   "glossary": [
+    {
+     "term": "一、项目背景和目标",
+     "shape": 6,
+     "lock": "目录第1行原词"
+    },
+    {
+     "term": "二、项目思路",
+     "shape": 6,
+     "lock": "目录第2行原词"
+    },
+    {
+     "term": "三、项目内容",
+     "shape": 6,
+     "lock": "目录第3行原词"
+    },
+    {
+     "term": "四、项目流程",
+     "shape": 6,
+     "lock": "目录第4行原词"
+    },
+    {
+     "term": "五、项目计划",
+     "shape": 6,
+     "lock": "目录第5行原词"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "n1",
+     "type": "nav",
+     "text": "一、项目背景和目标",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第1行；仅“一、项目背景和目标”run色00B050、其余白(bg1)——第一章起点"
+    },
+    {
+     "id": "n2",
+     "type": "nav",
+     "text": "二、项目思路",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第2行"
+    },
+    {
+     "id": "n3",
+     "type": "nav",
+     "text": "三、项目内容",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第3行"
+    },
+    {
+     "id": "n4",
+     "type": "nav",
+     "text": "四、项目流程",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第4行"
+    },
+    {
+     "id": "n5",
+     "type": "nav",
+     "text": "五、项目计划",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第5行"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p2E01",
+     "from_obj": "目录条目:一、项目背景和目标",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p3页题“一、项目背景和目标--1.1外部背景”、p4“--1.2内部背景”、p5“-1.3项目目标”直接印证"
+    },
+    {
+     "edge_id": "p2E02",
+     "from_obj": "目录条目:二、项目思路",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p6高亮即本章；p7/p8/p9页题作“三、项目思路--3.x”（编号与目录错位一章，按题名对应，错位如实记录）"
+    },
+    {
+     "edge_id": "p2E03",
+     "from_obj": "目录条目:三、项目内容",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p10高亮即本章；p11/p12/p13页题作“四、项目内容--xxx”（同上编号错位）"
+    },
+    {
+     "edge_id": "p2E04",
+     "from_obj": "目录条目:四、项目流程",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "目录导航；证据：本批p1-13未见对应页题，页号不作断言"
+    },
+    {
+     "edge_id": "p2E05",
+     "from_obj": "目录条目:五、项目计划",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "目录导航；证据：本批p1-13未见对应页题，页号不作断言"
+    }
+   ],
+   "must_preserve": [
+    "5条目录条目逐字（仅五章顶层条目，无子条目），单框5行结构",
+    "高亮态原文：仅“一、项目背景和目标”run色00B050、其余白(bg1)——第一章起点",
+    "目录止于“五、项目计划”，不得自行补条",
+    "目录编号与后文章页题存在一章错位（目录“二、项目思路”↔页题“三、项目思路”；目录“三、项目内容”↔页题“四、项目内容”），两侧均按原文保留、不得擅改任一侧"
+   ],
+   "reading_path": [
+    "逐行读5条目→高亮条目为当前章节指针"
+   ],
+   "unknowns": [
+    "U1【对应】“四、项目流程”“五、项目计划”两章对应页号在本批p1-13无页题证据，不作断言"
+   ],
+   "misread_risks": [
+    "禁止把目录读成流程图（章间无先后箭头）",
+    "禁止“纠正”目录或页题任何一侧的章编号——源文错位原样保留并记录",
+    "高亮色00B050仅用于当前章条目，其余条目白bg1（run级差异，B已验证p2/p6/p10三页run色）"
+   ]
+  },
+  "p6": {
+   "page_question": "全稿分哪几部分展开？本页目录高亮标记哪个当前章节？",
+   "one_sentence": "目录页（id=6单框5行）列五章条目（一背景目标/二思路/三内容/四流程/五计划），仅“二、项目思路”run色00B050、其余白(bg1)——进入思路章；目录为篇章导航非流程连线。",
+   "glossary": [
+    {
+     "term": "一、项目背景和目标",
+     "shape": 6,
+     "lock": "目录第1行原词"
+    },
+    {
+     "term": "二、项目思路",
+     "shape": 6,
+     "lock": "目录第2行原词"
+    },
+    {
+     "term": "三、项目内容",
+     "shape": 6,
+     "lock": "目录第3行原词"
+    },
+    {
+     "term": "四、项目流程",
+     "shape": 6,
+     "lock": "目录第4行原词"
+    },
+    {
+     "term": "五、项目计划",
+     "shape": 6,
+     "lock": "目录第5行原词"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "n1",
+     "type": "nav",
+     "text": "一、项目背景和目标",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第1行"
+    },
+    {
+     "id": "n2",
+     "type": "nav",
+     "text": "二、项目思路",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第2行；仅“二、项目思路”run色00B050、其余白(bg1)——进入思路章"
+    },
+    {
+     "id": "n3",
+     "type": "nav",
+     "text": "三、项目内容",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第3行"
+    },
+    {
+     "id": "n4",
+     "type": "nav",
+     "text": "四、项目流程",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第4行"
+    },
+    {
+     "id": "n5",
+     "type": "nav",
+     "text": "五、项目计划",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第5行"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p6E01",
+     "from_obj": "目录条目:一、项目背景和目标",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p3页题“一、项目背景和目标--1.1外部背景”、p4“--1.2内部背景”、p5“-1.3项目目标”直接印证"
+    },
+    {
+     "edge_id": "p6E02",
+     "from_obj": "目录条目:二、项目思路",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p6高亮即本章；p7/p8/p9页题作“三、项目思路--3.x”（编号与目录错位一章，按题名对应，错位如实记录）"
+    },
+    {
+     "edge_id": "p6E03",
+     "from_obj": "目录条目:三、项目内容",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p10高亮即本章；p11/p12/p13页题作“四、项目内容--xxx”（同上编号错位）"
+    },
+    {
+     "edge_id": "p6E04",
+     "from_obj": "目录条目:四、项目流程",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "目录导航；证据：本批p1-13未见对应页题，页号不作断言"
+    },
+    {
+     "edge_id": "p6E05",
+     "from_obj": "目录条目:五、项目计划",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "目录导航；证据：本批p1-13未见对应页题，页号不作断言"
+    }
+   ],
+   "must_preserve": [
+    "5条目录条目逐字（仅五章顶层条目，无子条目），单框5行结构",
+    "高亮态原文：仅“二、项目思路”run色00B050、其余白(bg1)——进入思路章",
+    "目录止于“五、项目计划”，不得自行补条",
+    "目录编号与后文章页题存在一章错位（目录“二、项目思路”↔页题“三、项目思路”；目录“三、项目内容”↔页题“四、项目内容”），两侧均按原文保留、不得擅改任一侧"
+   ],
+   "reading_path": [
+    "逐行读5条目→高亮条目为当前章节指针"
+   ],
+   "unknowns": [
+    "U1【对应】“四、项目流程”“五、项目计划”两章对应页号在本批p1-13无页题证据，不作断言"
+   ],
+   "misread_risks": [
+    "禁止把目录读成流程图（章间无先后箭头）",
+    "禁止“纠正”目录或页题任何一侧的章编号——源文错位原样保留并记录",
+    "高亮色00B050仅用于当前章条目，其余条目白bg1（run级差异，B已验证p2/p6/p10三页run色）"
+   ]
+  },
+  "p10": {
+   "page_question": "全稿分哪几部分展开？本页目录高亮标记哪个当前章节？",
+   "one_sentence": "目录页（id=6单框5行）列五章条目（一背景目标/二思路/三内容/四流程/五计划），仅“三、项目内容”run色00B050、其余白(bg1)——进入内容章；目录为篇章导航非流程连线。",
+   "glossary": [
+    {
+     "term": "一、项目背景和目标",
+     "shape": 6,
+     "lock": "目录第1行原词"
+    },
+    {
+     "term": "二、项目思路",
+     "shape": 6,
+     "lock": "目录第2行原词"
+    },
+    {
+     "term": "三、项目内容",
+     "shape": 6,
+     "lock": "目录第3行原词"
+    },
+    {
+     "term": "四、项目流程",
+     "shape": 6,
+     "lock": "目录第4行原词"
+    },
+    {
+     "term": "五、项目计划",
+     "shape": 6,
+     "lock": "目录第5行原词"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "n1",
+     "type": "nav",
+     "text": "一、项目背景和目标",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第1行"
+    },
+    {
+     "id": "n2",
+     "type": "nav",
+     "text": "二、项目思路",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第2行"
+    },
+    {
+     "id": "n3",
+     "type": "nav",
+     "text": "三、项目内容",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第3行；仅“三、项目内容”run色00B050、其余白(bg1)——进入内容章"
+    },
+    {
+     "id": "n4",
+     "type": "nav",
+     "text": "四、项目流程",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第4行"
+    },
+    {
+     "id": "n5",
+     "type": "nav",
+     "text": "五、项目计划",
+     "shape_id": 6,
+     "critical": true,
+     "note": "目录第5行"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p10E01",
+     "from_obj": "目录条目:一、项目背景和目标",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p3页题“一、项目背景和目标--1.1外部背景”、p4“--1.2内部背景”、p5“-1.3项目目标”直接印证"
+    },
+    {
+     "edge_id": "p10E02",
+     "from_obj": "目录条目:二、项目思路",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p6高亮即本章；p7/p8/p9页题作“三、项目思路--3.x”（编号与目录错位一章，按题名对应，错位如实记录）"
+    },
+    {
+     "edge_id": "p10E03",
+     "from_obj": "目录条目:三、项目内容",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "目录导航；证据：p10高亮即本章；p11/p12/p13页题作“四、项目内容--xxx”（同上编号错位）"
+    },
+    {
+     "edge_id": "p10E04",
+     "from_obj": "目录条目:四、项目流程",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "目录导航；证据：本批p1-13未见对应页题，页号不作断言"
+    },
+    {
+     "edge_id": "p10E05",
+     "from_obj": "目录条目:五、项目计划",
+     "from_shape": "6",
+     "to_obj": "正文段",
+     "to_shape": null,
+     "verb": "范围",
+     "direction": "导航",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "目录导航；证据：本批p1-13未见对应页题，页号不作断言"
+    }
+   ],
+   "must_preserve": [
+    "5条目录条目逐字（仅五章顶层条目，无子条目），单框5行结构",
+    "高亮态原文：仅“三、项目内容”run色00B050、其余白(bg1)——进入内容章",
+    "目录止于“五、项目计划”，不得自行补条",
+    "目录编号与后文章页题存在一章错位（目录“二、项目思路”↔页题“三、项目思路”；目录“三、项目内容”↔页题“四、项目内容”），两侧均按原文保留、不得擅改任一侧"
+   ],
+   "reading_path": [
+    "逐行读5条目→高亮条目为当前章节指针"
+   ],
+   "unknowns": [
+    "U1【对应】“四、项目流程”“五、项目计划”两章对应页号在本批p1-13无页题证据，不作断言"
+   ],
+   "misread_risks": [
+    "禁止把目录读成流程图（章间无先后箭头）",
+    "禁止“纠正”目录或页题任何一侧的章编号——源文错位原样保留并记录",
+    "高亮色00B050仅用于当前章条目，其余条目白bg1（run级差异，B已验证p2/p6/p10三页run色）"
+   ]
+  },
+  "p3": {
+   "page_question": "非结构化数据的定义出自哪里？国家/行业层面与企业实践层面各给出哪些背景事实？两条标签带各覆盖哪一行？",
+   "one_sentence": "本页先给定义（引自《非结构化数据管理解决方案白皮书》），再用“国家/行业”标签带覆盖顶行4张政策卡（2024数据要素×行动计划/2023会计处理规定/2022数据二十条/白皮书2023版），“企业实践”标签带覆盖底行3张现状卡（非结构数据特点/治理探索阶段/治理成本大），两行卡片间无任何箭头连线（0 cxnSp）。",
+   "glossary": [
+    {
+     "term": "定义：非结构化数据是指未通过数据模型预先定义的数据……",
+     "shape": 8,
+     "lock": "定义段整句含“----来自《非结构化数据管理解决方案白皮书》”出处后缀"
+    },
+    {
+     "term": "《“数据要素×”三年行动计划》",
+     "shape": 28,
+     "lock": "2024年1月国家数据局等十七部门，卡1"
+    },
+    {
+     "term": "《企业数据资源相关会计处理暂行规定》",
+     "shape": 29,
+     "lock": "2023年8月21日财政部，卡2"
+    },
+    {
+     "term": "《数据二十条》",
+     "shape": 30,
+     "lock": "2022年12月国务院，卡3"
+    },
+    {
+     "term": "《非结构化数据管理解决方案白皮书》2023版",
+     "shape": 31,
+     "lock": "行业白皮书迭代版次限定"
+    },
+    {
+     "term": "80%以上",
+     "shape": 32,
+     "lock": "Gartner非结构化数据占比，逐字保留"
+    },
+    {
+     "term": "68%/12%",
+     "shape": 35,
+     "lock": "采集存储阶段占比 vs 头部机构智能分析占比"
+    },
+    {
+     "term": "年增30%/不足40%/年增25%/低于75%",
+     "shape": 36,
+     "lock": "存储成本/利用率/安全事件/AI标注准确率四数字"
+    },
+    {
+     "term": "国家/行业",
+     "shape": 9,
+     "lock": "顶行标签带文字（组合2内id=9）"
+    },
+    {
+     "term": "企业实践",
+     "shape": 304,
+     "lock": "底行标签带文字（组合301内id=304）"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "一、项目背景和目标--1.1外部背景",
+     "shape_id": 19,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "d1",
+     "type": "definition",
+     "text": "定义：非结构化数据是指未通过数据模型预先定义的数据，包括关系数据和模型数据。包括所有格式的文档、图片、影视音频和其他图文等。----来自《非结构化数据管理解决方案白皮书》",
+     "shape_id": 8,
+     "critical": true,
+     "note": "顶部定义段(35.6,73.3 w891.9)"
+    },
+    {
+     "id": "b1",
+     "type": "band",
+     "text": "国家/行业",
+     "shape_id": "2/9",
+     "critical": true,
+     "note": "标签带组合2(422.3,136.7 w137.4)，带体303+燕尾三角306/305"
+    },
+    {
+     "id": "b2",
+     "type": "band",
+     "text": "企业实践",
+     "shape_id": "301/304",
+     "critical": true,
+     "note": "标签带组合301(422.3,320.7 w137.4)"
+    },
+    {
+     "id": "c1",
+     "type": "card",
+     "text": "2024年1月…《“数据要素×”三年行动计划》",
+     "shape_id": 28,
+     "critical": true,
+     "note": "顶行卡1(82.2,174.3)，外框20"
+    },
+    {
+     "id": "c2",
+     "type": "card",
+     "text": "2023年8月21日…《企业数据资源相关会计处理暂行规定》",
+     "shape_id": 29,
+     "critical": true,
+     "note": "顶行卡2(298.9)，外框21"
+    },
+    {
+     "id": "c3",
+     "type": "card",
+     "text": "2022年12月…《数据二十条》",
+     "shape_id": 30,
+     "critical": true,
+     "note": "顶行卡3(516.7)，外框22"
+    },
+    {
+     "id": "c4",
+     "type": "card",
+     "text": "行业内白皮书…已迭代至2023版",
+     "shape_id": 31,
+     "critical": true,
+     "note": "顶行卡4(735.5)，外框23"
+    },
+    {
+     "id": "c5",
+     "type": "card",
+     "text": "企业非结构数据特点（海量80%+/孤岛严重且格式种类繁杂）",
+     "shape_id": 32,
+     "critical": true,
+     "note": "底行卡1(82.2,347.5)，外框24"
+    },
+    {
+     "id": "c6",
+     "type": "card",
+     "text": "治理处理探索阶段（1.0向2.0过渡/68% vs 12%）",
+     "shape_id": 35,
+     "critical": true,
+     "note": "底行卡2(376.5)，外框26"
+    },
+    {
+     "id": "c7",
+     "type": "card",
+     "text": "治理成本大（存储成本年增30%/利用率不足40%/安全合规事件年增25%/AI训练数据标注准确率低于75%）",
+     "shape_id": 36,
+     "critical": true,
+     "note": "底行卡3(663.5)，外框27"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p3E01",
+     "from_obj": "定义段",
+     "from_shape": "8",
+     "to_obj": "《非结构化数据管理解决方案白皮书》",
+     "to_shape": "31",
+     "verb": "引自",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "定义段末尾“----来自《非结构化数据管理解决方案白皮书》”破折号出处明示；该白皮书同页顶行卡4再现有形对象（迭代2023版）"
+    },
+    {
+     "edge_id": "p3E02",
+     "from_obj": "标签带:国家/行业",
+     "from_shape": "2/9",
+     "to_obj": "顶行政策卡区(容器14+卡20-23)",
+     "to_shape": "14",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "带组合2(y136.7-165.4)横跨行容器14(42.5,152.8 w881.7)顶部，几何覆盖4张政策卡"
+    },
+    {
+     "edge_id": "p3E03",
+     "from_obj": "标签带:企业实践",
+     "from_shape": "301/304",
+     "to_obj": "底行现状卡区(容器17+卡24/26/27)",
+     "to_shape": "17",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "带组合301(y320.7-349.4)横跨行容器17(42.5,339.1 w881.7)顶部，几何覆盖3张现状卡"
+    }
+   ],
+   "must_preserve": [
+    "定义段整句含破折号出处后缀",
+    "两张标签带文字“国家/行业”“企业实践”与燕尾带形态",
+    "顶行4卡政策名+颁发主体+年份逐字（十七部门/财政部/国务院/白皮书2023版）",
+    "全部统计数字：80%以上/68%/12%/年增30%/不足40%/年增25%/低于75%",
+    "顶行4卡自左向右为2024→2023.8→2022.12→白皮书(2023版)的时间倒序排布（位置事实，非连线）"
+   ],
+   "reading_path": [
+    "页题→定义段→“国家/行业”带→顶行4政策卡（自左向右时间倒序）→“企业实践”带→底行3现状卡（特点→探索阶段→成本）"
+   ],
+   "unknowns": [],
+   "misread_risks": [
+    "禁止给两行卡片之间补箭头或因果边（本页0 cxnSp，行间无任何连线）",
+    "禁止把4卡排布读成时间流程箭头——只是倒序布局",
+    "组合2/组合301内的等腰三角形(305/306等)是标签带燕尾装饰，非语义节点"
+   ]
+  },
+  "p4": {
+   "page_question": "百丽非结构化数据管理的现状、需求、能力各是什么？三面板内部如何用图形表达（属性需完善/入湖/打标标注流水线/数仓分层）？",
+   "one_sentence": "本页以“非结构化数据管理现状/需求/能力”三面板横排递进：现状面板用数据平台圆柱+三行属性各挂“需完善”标签+业务系统文件经“已入湖”箭头入平台表达缺口；需求面板用“结构化湖仓—规则打标→标签中心、非结构化数据—解析&标注→标注平台—标签数据/标注对象→FastData Foil—高质量预料→大模型训练→企业大模型”上行流水线表达管理诉求；能力面板以两张截图（已建立集团数据目录/数据平台2.0已具备非结构化数据管理能力）表达既有基础。",
+   "glossary": [
+    {
+     "term": "非结构化数据管理现状",
+     "shape": 304,
+     "lock": "左面板带题（组合301）"
+    },
+    {
+     "term": "非结构化数据管理需求",
+     "shape": 76,
+     "lock": "中面板带题（组合70内id=76）"
+    },
+    {
+     "term": "非结构化数据管理能力",
+     "shape": 40,
+     "lock": "右面板带题（组合34内id=40）"
+    },
+    {
+     "term": "3.3亿个",
+     "shape": 89,
+     "lock": "入湖文件计数，逐字保留"
+    },
+    {
+     "term": "是什么文件/谁来管/怎么管/用什么管",
+     "shape": "86/75/77/81",
+     "lock": "四条斜置问题标签原词（rot=337°/357°/8°/17°环绕圆柱上方）"
+    },
+    {
+     "term": "业务属性：如商品名称、部门等",
+     "shape": 90,
+     "lock": "属性行原句"
+    },
+    {
+     "term": "技术属性：如文件大小、格式等",
+     "shape": 5,
+     "lock": "属性行原句"
+    },
+    {
+     "term": "管理属性：如管理部门等",
+     "shape": 91,
+     "lock": "属性行原句"
+    },
+    {
+     "term": "需完善",
+     "shape": "93/7/92",
+     "lock": "三处属性缺口标签"
+    },
+    {
+     "term": "202125689未知文件",
+     "shape": 96,
+     "lock": "示例文件编号+“未知文件”限定"
+    },
+    {
+     "term": "已入湖",
+     "shape": 33,
+     "lock": "五角箭头上标签"
+    },
+    {
+     "term": "零售系统/HR系统/丽麦/......等",
+     "shape": "6/10/11/14",
+     "lock": "业务系统四列名；“丽麦”为专名勿写“丽美”"
+    },
+    {
+     "term": "FastData Foil 数据融合平台",
+     "shape": 60,
+     "lock": "平台专名含空格"
+    },
+    {
+     "term": "高质量预料",
+     "shape": 69,
+     "lock": "源文用字如此（疑为“语料”之误），逐字保留"
+    },
+    {
+     "term": "规则打标/解析&标注/标签数据/标注对象",
+     "shape": "24/26/63/64",
+     "lock": "四个流水线关系词，半角&保留"
+    },
+    {
+     "term": "模型标注/人工标注",
+     "shape": "65/67",
+     "lock": "标注平台两种方式"
+    },
+    {
+     "term": "已建立集团数据目录/数据平台2.0已具备非结构化数据管理能力",
+     "shape": "136/140",
+     "lock": "右面板两截图说明"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "一、项目背景和目标--1.2内部背景",
+     "shape_id": 19,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "band1",
+     "type": "band",
+     "text": "非结构化数据管理现状",
+     "shape_id": "301/304",
+     "critical": true,
+     "note": "左带(68.2,64.0 w178.6)"
+    },
+    {
+     "id": "band2",
+     "type": "band",
+     "text": "非结构化数据管理需求",
+     "shape_id": "70/76",
+     "critical": true,
+     "note": "中带(395.0,64.0)"
+    },
+    {
+     "id": "band3",
+     "type": "band",
+     "text": "非结构化数据管理能力",
+     "shape_id": "34/40",
+     "critical": true,
+     "note": "右带(702.0,64.0)"
+    },
+    {
+     "id": "q1",
+     "type": "question",
+     "text": "是什么文件/谁来管/怎么管/用什么管",
+     "shape_id": "86/75/77/81",
+     "critical": true,
+     "note": "圆柱上方四条斜置问题标签+问号图标87/66/78/83"
+    },
+    {
+     "id": "s1",
+     "type": "fact",
+     "text": "现状三点：入湖3.3亿个/暂无业务属性和技术属性/缺乏管理",
+     "shape_id": 89,
+     "critical": true,
+     "note": "左面板要点(17.1,93.5)"
+    },
+    {
+     "id": "s2",
+     "type": "object",
+     "text": "数据平台圆柱",
+     "shape_id": "50/45",
+     "critical": true,
+     "note": "圆柱50(27.4,248.6 w273.8 h126.0)+内标45“数据平台”"
+    },
+    {
+     "id": "s3",
+     "type": "attr_row",
+     "text": "业务属性行+需完善",
+     "shape_id": "90/93",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "s4",
+     "type": "attr_row",
+     "text": "技术属性行+需完善",
+     "shape_id": "5/7",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "s5",
+     "type": "attr_row",
+     "text": "管理属性行+需完善",
+     "shape_id": "91/92",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "s6",
+     "type": "icon",
+     "text": "文件图标",
+     "shape_id": 52,
+     "critical": false,
+     "note": "三箭头起点图标(41.6,301.1 33.4×33.4)"
+    },
+    {
+     "id": "s7",
+     "type": "object",
+     "text": "业务系统容器(零售/HR/丽麦/…等四列+文件清单)",
+     "shape_id": "18/29/6/10/11/14/22/23/20/2",
+     "critical": true,
+     "note": "底容器18(18.4,409.2 w294.0)"
+    },
+    {
+     "id": "n1",
+     "type": "fact",
+     "text": "需求两点：需要进行管理/支撑未来AI算法训练及其他应用",
+     "shape_id": 13,
+     "critical": true,
+     "note": "中面板要点(344.6,97.6)"
+    },
+    {
+     "id": "n2",
+     "type": "object",
+     "text": "企业大模型应用",
+     "shape_id": 84,
+     "critical": true,
+     "note": "流水线顶层(359.0,208.4)"
+    },
+    {
+     "id": "n3",
+     "type": "object",
+     "text": "大模型训练+企业大模型",
+     "shape_id": "79/82",
+     "critical": true,
+     "note": "框79内右箭头82分隔两词"
+    },
+    {
+     "id": "n4",
+     "type": "platform",
+     "text": "FastData Foil 数据融合平台",
+     "shape_id": 60,
+     "critical": true,
+     "note": "中枢框(368.6,329.6)"
+    },
+    {
+     "id": "n5",
+     "type": "object",
+     "text": "标签中心",
+     "shape_id": 17,
+     "critical": true,
+     "note": "左下枢纽(381.4,401.2)"
+    },
+    {
+     "id": "n6",
+     "type": "object",
+     "text": "标注平台",
+     "shape_id": 25,
+     "critical": true,
+     "note": "右下枢纽(509.7,401.2)"
+    },
+    {
+     "id": "n7",
+     "type": "source",
+     "text": "结构化数据/数据湖/仓",
+     "shape_id": 15,
+     "critical": true,
+     "note": "左下源(368.6,466.9)"
+    },
+    {
+     "id": "n8",
+     "type": "source",
+     "text": "非结构化数据/图像/图纸/图表...",
+     "shape_id": 16,
+     "critical": true,
+     "note": "右下源(495.3,466.9)"
+    },
+    {
+     "id": "n9",
+     "type": "label",
+     "text": "模型标注/人工标注",
+     "shape_id": "65/67",
+     "critical": false,
+     "note": "标注平台右侧两方式标签+竖小箭头68"
+    },
+    {
+     "id": "n10",
+     "type": "scope",
+     "text": "数据平台(竖标+L形括线)",
+     "shape_id": "30/31/35/41/51/53/54",
+     "critical": true,
+     "note": "竖标30(345.4,413.6)+6条括线圈出两枢纽两源"
+    },
+    {
+     "id": "a1",
+     "type": "fact",
+     "text": "能力两点：已有组织人员流程平台/已规划非结构化功能",
+     "shape_id": 85,
+     "critical": true,
+     "note": "右面板要点(647.1,96.6)"
+    },
+    {
+     "id": "a2",
+     "type": "evidence",
+     "text": "截图1:已建立集团数据目录",
+     "shape_id": "134/135/136",
+     "critical": true,
+     "note": "(648.8,174.6区)"
+    },
+    {
+     "id": "a3",
+     "type": "evidence",
+     "text": "截图2:数据平台2.0已具备非结构化数据管理能力",
+     "shape_id": "138/137/140",
+     "critical": true,
+     "note": "(650.0,349.1区)"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p4E01",
+     "from_obj": "面板:非结构化数据管理现状",
+     "from_shape": "301",
+     "to_obj": "面板:非结构化数据管理需求",
+     "to_shape": "70",
+     "verb": "递进",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "三面板左中右横排，带题“现状→需求→能力”语义递进由面板次序明示，无连线"
+    },
+    {
+     "edge_id": "p4E02",
+     "from_obj": "面板:非结构化数据管理需求",
+     "from_shape": "70",
+     "to_obj": "面板:非结构化数据管理能力",
+     "to_shape": "34",
+     "verb": "递进",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同上，面板次序明示"
+    },
+    {
+     "edge_id": "p4E03",
+     "from_obj": "带:现状",
+     "from_shape": "301",
+     "to_obj": "左面板容器",
+     "to_shape": "27",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "带(68.2,64.0 w178.6)覆于容器27(9.6,80.5 w312.9)顶部"
+    },
+    {
+     "edge_id": "p4E04",
+     "from_obj": "带:需求",
+     "from_shape": "70",
+     "to_obj": "中面板容器",
+     "to_shape": "12",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "带(395.0,64.0)覆于容器12(338.1,80.5)顶部"
+    },
+    {
+     "edge_id": "p4E05",
+     "from_obj": "带:能力",
+     "from_shape": "34",
+     "to_obj": "右面板容器",
+     "to_shape": "127",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "带(702.0,64.0)覆于容器127(638.8,80.5)顶部"
+    },
+    {
+     "edge_id": "p4E06",
+     "from_obj": "现状要点(3.3亿/暂无属性/缺乏管理)",
+     "from_shape": "89",
+     "to_obj": "数据平台圆柱",
+     "to_shape": "50/45",
+     "verb": "陈述",
+     "direction": "归属",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "要点三条均为“已入湖文件”在数据平台上的状态陈述，文字直接指向圆柱所绘对象"
+    },
+    {
+     "edge_id": "p4E07",
+     "from_obj": "业务属性：如商品名称、部门等",
+     "from_shape": "90",
+     "to_obj": "需完善",
+     "to_shape": "93",
+     "verb": "状态",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn100(235.6,298.9 w20.9水平尾箭头)贴行右端指向需完善93；无XML绑定，几何唯一贴合",
+     "connector_shape_id": "100"
+    },
+    {
+     "edge_id": "p4E08",
+     "from_obj": "技术属性：如文件大小、格式等",
+     "from_shape": "5",
+     "to_obj": "需完善",
+     "to_shape": "7",
+     "verb": "状态",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn8(225.6,321.4 w20.9)贴行右端指向需完善7；无绑定",
+     "connector_shape_id": "8"
+    },
+    {
+     "edge_id": "p4E09",
+     "from_obj": "管理属性：如管理部门等",
+     "from_shape": "91",
+     "to_obj": "需完善",
+     "to_shape": "92",
+     "verb": "状态",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn3(223.6,345.1 w20.9)贴行右端指向需完善92；无绑定",
+     "connector_shape_id": "3"
+    },
+    {
+     "edge_id": "p4E10",
+     "from_obj": "文件图标",
+     "from_shape": "52",
+     "to_obj": "业务属性行",
+     "to_shape": "90",
+     "verb": "示例",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "cxn94(74.2,300.4 w26.6 h19.3 flipV对角线)自图标52右缘连向业务属性行90左端；无绑定",
+     "connector_shape_id": "94"
+    },
+    {
+     "edge_id": "p4E11",
+     "from_obj": "文件图标",
+     "from_shape": "52",
+     "to_obj": "技术属性行",
+     "to_shape": "5",
+     "verb": "示例",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "cxn9(72.6,320.4 w26.9水平)自图标52连向技术属性行5；无绑定",
+     "connector_shape_id": "9"
+    },
+    {
+     "edge_id": "p4E12",
+     "from_obj": "文件图标",
+     "from_shape": "52",
+     "to_obj": "管理属性行",
+     "to_shape": "91",
+     "verb": "示例",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "cxn95(73.2,322.8 w26.6 h21.7对角线)自图标52连向管理属性行91；无绑定",
+     "connector_shape_id": "95"
+    },
+    {
+     "edge_id": "p4E13",
+     "from_obj": "业务系统(零售/HR/丽麦/…等)",
+     "from_shape": "29/18",
+     "to_obj": "数据平台圆柱(数据湖)",
+     "to_shape": "50/45",
+     "verb": "已入湖",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "五角箭头32(145.3,363.4 w36.2 h56.3)上下衔接圆柱底(374.6)与业务系统容器顶(410.2)，旁标33“已入湖”；渲染判箭头朝上（系统→平台）；要点89“各系统入湖…3.3亿个”文字旁证；无XML绑定",
+     "connector_shape_id": "32"
+    },
+    {
+     "edge_id": "p4E14",
+     "from_obj": "零售系统",
+     "from_shape": "6",
+     "to_obj": "练货视频/陈列图片/销售小票",
+     "to_shape": "22",
+     "verb": "包含",
+     "direction": "竖排覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "系统名框(24.2,444.1)与清单框(17.1,468.2)同列x对齐、等宽"
+    },
+    {
+     "edge_id": "p4E15",
+     "from_obj": "HR系统",
+     "from_shape": "10",
+     "to_obj": "证件图片/电子合同/管理制度",
+     "to_shape": "23",
+     "verb": "包含",
+     "direction": "竖排覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "同上列几何"
+    },
+    {
+     "edge_id": "p4E16",
+     "from_obj": "丽麦",
+     "from_shape": "11",
+     "to_obj": "营销海报/营销文案/营销视频",
+     "to_shape": "20",
+     "verb": "包含",
+     "direction": "竖排覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "同上列几何"
+    },
+    {
+     "edge_id": "p4E17",
+     "from_obj": "需求两点(需要管理/支撑AI)",
+     "from_shape": "13",
+     "to_obj": "中部管理架构(容器62)",
+     "to_shape": "62",
+     "verb": "表达",
+     "direction": "归属",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "中面板要点13两句即下方架构图所要满足的需求，同面板上下呼应"
+    },
+    {
+     "edge_id": "p4E18",
+     "from_obj": "结构化数据(数据湖/仓)",
+     "from_shape": "15",
+     "to_obj": "标签中心",
+     "to_shape": "17",
+     "verb": "规则打标",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "上箭头21(403.4,436.4 w27.0 h25.6)衔接15顶与17底，旁标24“规则打标”；块箭头无cxn绑定（箭头形+文字双暗示仍记D）",
+     "connector_shape_id": "21"
+    },
+    {
+     "edge_id": "p4E19",
+     "from_obj": "非结构化数据(图像/图纸/图表...)",
+     "from_shape": "16",
+     "to_obj": "标注平台",
+     "to_shape": "25",
+     "verb": "解析&标注",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "上箭头28(532.4,436.2)衔接16顶与25底，旁标26“解析&标注”；无绑定",
+     "connector_shape_id": "28"
+    },
+    {
+     "edge_id": "p4E20",
+     "from_obj": "标签中心",
+     "from_shape": "17",
+     "to_obj": "FastData Foil 数据融合平台",
+     "to_shape": "60",
+     "verb": "标签数据",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "上箭头56(403.4,365.1)衔接17顶与60底，旁标63“标签数据”；无绑定",
+     "connector_shape_id": "56"
+    },
+    {
+     "edge_id": "p4E21",
+     "from_obj": "标注平台",
+     "from_shape": "25",
+     "to_obj": "FastData Foil 数据融合平台",
+     "to_shape": "60",
+     "verb": "标注对象",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "上箭头103(532.4,365.1)衔接25顶与60底，旁标64“标注对象”；无绑定",
+     "connector_shape_id": "103"
+    },
+    {
+     "edge_id": "p4E22",
+     "from_obj": "FastData Foil 数据融合平台",
+     "from_shape": "60",
+     "to_obj": "大模型训练/企业大模型",
+     "to_shape": "79",
+     "verb": "高质量预料",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "上箭头61(467.8,298.5)衔接60顶与79底，旁标69“高质量预料”（源文用字）；无绑定",
+     "connector_shape_id": "61"
+    },
+    {
+     "edge_id": "p4E23",
+     "from_obj": "大模型训练",
+     "from_shape": "79",
+     "to_obj": "企业大模型",
+     "to_shape": "79",
+     "verb": "产出",
+     "direction": "单向→",
+     "condition": "框内词序",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "框79内右箭头82(468.4,265.3 w21.1)分隔“大模型训练”与“企业大模型”两词；无绑定",
+     "connector_shape_id": "82"
+    },
+    {
+     "edge_id": "p4E24",
+     "from_obj": "数据平台(竖标+括线)",
+     "from_shape": "30",
+     "to_obj": "标签中心+标注平台+两数据源",
+     "to_shape": "17/25/15/16",
+     "verb": "范围",
+     "direction": "括线覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "竖标30+L形括线31/35/41/51及中隔线53/54圈出下部两枢纽两源——括号几何组合明示归属"
+    },
+    {
+     "edge_id": "p4E25",
+     "from_obj": "能力两点(已有组织/已规划功能)",
+     "from_shape": "85",
+     "to_obj": "两张能力截图",
+     "to_shape": "136/140",
+     "verb": "陈述",
+     "direction": "归属",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "要点85两句与截图说明136“已建立集团数据目录”、140“数据平台2.0已具备…”一一对应"
+    }
+   ],
+   "must_preserve": [
+    "三面板带题原文与左中右次序（现状→需求→能力）",
+    "现状三点全文（3.3亿个/暂无业务属性和技术属性/缺乏管理）",
+    "四条斜置问题标签原文及斜置形态（是什么文件/谁来管/怎么管/用什么管）",
+    "三属性行+“需完善”右挂结构与“202125689未知文件”示例",
+    "“已入湖”箭头标签与业务系统四列（零售系统/HR系统/丽麦/......等+各自文件清单）",
+    "中部流水线五个关系词原文：规则打标/解析&标注/标签数据/标注对象/高质量预料（“预料”源文如此，半角&保留）",
+    "FastData Foil 数据融合平台专名、模型标注/人工标注两方式",
+    "右面板两句能力要点与两张截图说明"
+   ],
+   "reading_path": [
+    "起点：左面板现状三点→四问标签→数据平台圆柱三行属性各挂“需完善”→文件图标三箭头→业务系统“已入湖”入平台",
+    "第二站：中面板需求两点→自下而上流水线：结构化湖仓—规则打标→标签中心、非结构化数据—解析&标注→标注平台→(标签数据/标注对象)→FastData Foil—高质量预料→大模型训练→企业大模型→企业大模型应用",
+    "收束：右面板能力两点+两张截图（集团数据目录/数据平台2.0能力）"
+   ],
+   "unknowns": [
+    "U1【边】cxn68(599.9,409.8 h25.1竖直小箭头)位于模型标注65/人工标注67右侧：连接两者还是标注平台内部指示？方向与语义无绑定不明",
+    "U2【边】五角箭头32方向由渲染判读为上指（业务系统→数据平台），custGeom路径无独立于渲染的方向证据",
+    "U3【归属】空文本框47(110.2,338.9)位于圆柱下缘，用途不明",
+    "U4【归属】“......等”列(id=14/2)是第4系统列还是省略号占位，源文未明示"
+   ],
+   "misread_risks": [
+    "“丽麦”(id=11)勿误写为“丽美”",
+    "“高质量预料”(id=69)源文如此（疑“语料”笔误），不得擅自改为“语料”",
+    "右面板截图内部文字（标签中心/标注中心/多模态向量库等）在图片内，非原生形状，不入账本",
+    "模型标注/人工标注是标注平台的两种方式标签，不是独立处理节点",
+    "大模型训练/企业大模型与顶层“企业大模型应用”之间无箭头（容器62内竖排堆叠），只保留上下次序，勿补流程边"
+   ]
+  },
+  "p5": {
+   "page_question": "“三个100%”目标分别是什么？中央进存管出生命周期环如何组织十大业务域、数据目录/数据平台双枢纽与AI应用产品群？",
+   "one_sentence": "本页以“通过非结构化数据的管控，实现‘三个100%’的目标”统领：右侧三张100%卡（支撑AI可用率100%/统一管理管控率100%/统一储存储存率100%），左侧大型生命周期环——底部十大业务域与文档/图片/音频/视频/其他五类数据经“进”入环，环上左右双枢纽（数据目录·齿轮管理环“非结构化数据” 与 数据平台），左右翼各4枚进/存/管/出徽章沿环标注生命周期（右翼上升进→出、左翼下降出→进构成闭环），顶部三绿色六边形（AI应用/前端产品/协同应用）承载百策/百明/OTB/单品运营大脑/丽影及大麦/丽选/百观、转正IM等产品群，两条下箭头落向七枚治理动作pill。",
+   "glossary": [
+    {
+     "term": "通过非结构化数据的管控，实现“三个100%”的目标",
+     "shape": 30,
+     "lock": "页主题句，引号内“三个100%”逐字"
+    },
+    {
+     "term": "支撑AI",
+     "shape": 95,
+     "lock": "目标卡1标题"
+    },
+    {
+     "term": "统一管理",
+     "shape": 99,
+     "lock": "目标卡2标题"
+    },
+    {
+     "term": "统一储存",
+     "shape": 103,
+     "lock": "目标卡3标题（与底部pill 172“统一存储”同页异写）"
+    },
+    {
+     "term": "可用率100%/管控率100%/储存率100%",
+     "shape": "94/98/102",
+     "lock": "三处100%限定词逐字"
+    },
+    {
+     "term": "进/存/管/出",
+     "shape": "137/138/139/140/40/41/39/38",
+     "lock": "左右双侧8枚单字徽章（左翼自上而下出140/管139/存138/进137，右翼自下而上进40/存41/管39/出38）"
+    },
+    {
+     "term": "数据目录",
+     "shape": "362",
+     "lock": "左枢纽圆文字（组合31，310.6,305.8）"
+    },
+    {
+     "term": "数据平台",
+     "shape": "18",
+     "lock": "右枢纽圆文字（组合13，575.3,305.8）"
+    },
+    {
+     "term": "管理/非结构化数据",
+     "shape": "389/390",
+     "lock": "齿轮环中心徽章与红色题字（缩放组合89渲染于环心）"
+    },
+    {
+     "term": "统一呈现/统一管理/统一检索/统一服务",
+     "shape": "394/393/398/399",
+     "lock": "环内四枚竖排能力pill"
+    },
+    {
+     "term": "统一存储",
+     "shape": 172,
+     "lock": "底部pill（295.7,489.0，与目标卡“统一储存”异写）"
+    },
+    {
+     "term": "商品采购域/财务管理域/商品企划与设计研发域/品牌创意与营销域/零售域/人力资源域/预算与经营计划域/生产制造域/仓储物流域/信息科技域",
+     "shape": "21/28/2/23/29/27/24/22/26/25",
+     "lock": "十大业务域pill全名单"
+    },
+    {
+     "term": "文档/图片/音频/视频/其他...",
+     "shape": "3/9/8/34/12",
+     "lock": "五类数据pill（含图标5/10/11/36）"
+    },
+    {
+     "term": "平台完善/制度建立/属性补齐/数据权限/流程建立/方法论建立/人才培养",
+     "shape": "400/401/407/411/402/406/43",
+     "lock": "七枚治理动作pill"
+    },
+    {
+     "term": "AI应用/前端产品/协同应用",
+     "shape": "410/51/54",
+     "lock": "三枚绿色六边形"
+    },
+    {
+     "term": "百策 AI 数据分析师/百明 问答机器人/OTB AI智算师/单品运营大脑/丽影 AI参谋",
+     "shape": "57/58/59/60/61/62/63",
+     "lock": "AI应用产品标签群（OTB AI智算师出现两次59/61非笔误）"
+    },
+    {
+     "term": "大麦/丽选/百观",
+     "shape": "65/66/67",
+     "lock": "前端产品标签群（组合64）"
+    },
+    {
+     "term": "转正IM/中转仓质检IM/门店结算IM",
+     "shape": "70/71/72",
+     "lock": "协同应用标签群（组合69）"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "一、项目背景和目标-1.3项目目标",
+     "shape_id": 7,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "h1",
+     "type": "thesis",
+     "text": "通过非结构化数据的管控，实现“三个100%”的目标",
+     "shape_id": 30,
+     "critical": true,
+     "note": "主题句(173.7,55.9)"
+    },
+    {
+     "id": "g1",
+     "type": "goal",
+     "text": "100%徽章92+支撑AI卡",
+     "shape_id": "92/95/94",
+     "critical": true,
+     "note": "可用率100%"
+    },
+    {
+     "id": "g2",
+     "type": "goal",
+     "text": "100%徽章96+统一管理卡",
+     "shape_id": "96/99/98",
+     "critical": true,
+     "note": "方法论/管控率100%/统一管理工具三条"
+    },
+    {
+     "id": "g3",
+     "type": "goal",
+     "text": "100%徽章100+统一储存卡",
+     "shape_id": "100/103/102",
+     "critical": true,
+     "note": "汇总集团数据/统一入湖储存储存率100%"
+    },
+    {
+     "id": "hub1",
+     "type": "hub",
+     "text": "数据目录圆+齿轮管理环",
+     "shape_id": "31/362/79/388/389/390",
+     "critical": true,
+     "note": "左枢纽：白圆(310.6,305.8 w72.7)外套绿齿轮环79(295.5,293.8 w109.2)+环心“管理”389+红字“非结构化数据”390"
+    },
+    {
+     "id": "hub2",
+     "type": "hub",
+     "text": "数据平台圆",
+     "shape_id": "13/18",
+     "critical": true,
+     "note": "右枢纽(575.3,305.8 w72.7)，无齿轮"
+    },
+    {
+     "id": "badge1",
+     "type": "stage",
+     "text": "进×2/存×2/管×2/出×2",
+     "shape_id": "137/40/138/41/139/39/140/38",
+     "critical": true,
+     "note": "左右翼各4枚单字徽章(16.6×16.6)"
+    },
+    {
+     "id": "ring1",
+     "type": "ring",
+     "text": "大环结构",
+     "shape_id": "4/168/74/75/45/76",
+     "critical": false,
+     "note": "两扁平椭圆(4:29.2-662.5/168:131.7-569)+多段弧+大透镜形任意多边形74"
+    },
+    {
+     "id": "ball1",
+     "type": "deco",
+     "text": "缩放回声球×2",
+     "shape_id": "19/20",
+     "critical": false,
+     "note": "组合19(168.3,323.9 w49.6)/组合20(486.6,328.2 w44.4)为两枢纽的缩小复刻球"
+    },
+    {
+     "id": "hex1",
+     "type": "category",
+     "text": "AI应用六边形",
+     "shape_id": "220/408/409/410",
+     "critical": true,
+     "note": "顶中(330.8,146.3)"
+    },
+    {
+     "id": "hex2",
+     "type": "category",
+     "text": "前端产品六边形",
+     "shape_id": "49/50/51",
+     "critical": true,
+     "note": "左下(251.1,217.2)"
+    },
+    {
+     "id": "hex3",
+     "type": "category",
+     "text": "协同应用六边形",
+     "shape_id": "52/53/54",
+     "critical": true,
+     "note": "右下(412.2,218.5)"
+    },
+    {
+     "id": "p1",
+     "type": "products",
+     "text": "AI应用产品标签群",
+     "shape_id": "57/58/59/60/61/62/63",
+     "critical": true,
+     "note": "百策/百明/OTB×2/单品运营大脑/丽影/…"
+    },
+    {
+     "id": "p2",
+     "type": "products",
+     "text": "前端产品标签群(组合64)",
+     "shape_id": "64/65/66/67/68",
+     "critical": true,
+     "note": "大麦/丽选/百观/…"
+    },
+    {
+     "id": "p3",
+     "type": "products",
+     "text": "协同应用标签群(组合69)",
+     "shape_id": "69/70/71/72/73",
+     "critical": true,
+     "note": "转正IM/中转仓质检IM/门店结算IM/…"
+    },
+    {
+     "id": "u1",
+     "type": "capability",
+     "text": "统一呈现/统一管理(环内左翼)",
+     "shape_id": "394/393",
+     "critical": true,
+     "note": "竖排pill(59.1,232.5与83.7,335.1)"
+    },
+    {
+     "id": "u2",
+     "type": "capability",
+     "text": "统一检索/统一服务(环内右翼)",
+     "shape_id": "398/399",
+     "critical": true,
+     "note": "竖排pill(588.3,330.0与618.3,244.7)"
+    },
+    {
+     "id": "act1",
+     "type": "action",
+     "text": "七治理动作pill",
+     "shape_id": "400/401/407/411/402/406/43",
+     "critical": true,
+     "note": "环底带(376.8-432.5)"
+    },
+    {
+     "id": "dom1",
+     "type": "domain",
+     "text": "十大业务域pill",
+     "shape_id": "21/28/2/23/29/27/24/22/26/25",
+     "critical": true,
+     "note": "底部(427.3-509.7)"
+    },
+    {
+     "id": "typ1",
+     "type": "type",
+     "text": "文档/图片/视频/音频/其他...",
+     "shape_id": "3/9/34/8/12/5/10/11/36",
+     "critical": true,
+     "note": "域pill上方五类+小图标"
+    },
+    {
+     "id": "sto1",
+     "type": "pill",
+     "text": "统一存储",
+     "shape_id": 172,
+     "critical": true,
+     "note": "底部中央(295.7,489.0 w106.2)"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p5E01",
+     "from_obj": "主题句“三个100%”",
+     "from_shape": "30",
+     "to_obj": "目标卡:支撑AI(可用率100%)",
+     "to_shape": "95/94/92",
+     "verb": "分解",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "主题句文字明示“三个100%”，右列三卡各含一个100%并配徽章92/96/100，一一对应"
+    },
+    {
+     "edge_id": "p5E02",
+     "from_obj": "主题句“三个100%”",
+     "from_shape": "30",
+     "to_obj": "目标卡:统一管理(管控率100%)",
+     "to_shape": "99/98/96",
+     "verb": "分解",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同上"
+    },
+    {
+     "edge_id": "p5E03",
+     "from_obj": "主题句“三个100%”",
+     "from_shape": "30",
+     "to_obj": "目标卡:统一储存(储存率100%)",
+     "to_shape": "103/102/100",
+     "verb": "分解",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同上"
+    },
+    {
+     "edge_id": "p5E04",
+     "from_obj": "十大业务域+五类数据(进区)",
+     "from_shape": "21/28/2/23/29/27/24/22/26/25/3/9/34/8/12",
+     "to_obj": "数据平台枢纽(入湖)",
+     "to_shape": "13/18",
+     "verb": "进(入湖)",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "右翼双长箭头129/165起点(oval头标记)贴底部域区(577-589,486-490)、终点(triangle尾)指顶右出区；目标卡“统一入湖储存”文字旁证进的方向；四条长箭头均无XML绑定",
+     "connector_shape_id": "129/165"
+    },
+    {
+     "edge_id": "p5E05",
+     "from_obj": "进区(底部)",
+     "from_shape": "137/40",
+     "to_obj": "出区(顶部AI应用产品群)",
+     "to_shape": "220/410",
+     "verb": "存→管→出流转",
+     "direction": "单向↑(右翼)",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "右翼徽章自下而上进482→存420.4→管326.7→出160.1与右翼上升箭头129/165同向；无绑定",
+     "connector_shape_id": "129/165"
+    },
+    {
+     "edge_id": "p5E06",
+     "from_obj": "出区(顶部)",
+     "from_shape": "140/38",
+     "to_obj": "进区(底部)",
+     "to_shape": "137/40",
+     "verb": "回流(闭环)",
+     "direction": "单向↓(左翼)",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "左翼双长箭头136/158(oval头在上方出区、triangle尾在底部进区)方向与右翼相反，构成闭环；无绑定，方向由箭头端点几何推断",
+     "connector_shape_id": "136/158"
+    },
+    {
+     "edge_id": "p5E07",
+     "from_obj": "数据目录枢纽",
+     "from_shape": "31/362",
+     "to_obj": "数据平台枢纽",
+     "to_shape": "13/18",
+     "verb": "并列双枢纽",
+     "direction": "双向(环带贯穿)",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "大环弧线45/74贯穿两枢纽之间，无方向箭头；两圆等大对称(72.7×72.7)"
+    },
+    {
+     "edge_id": "p5E08",
+     "from_obj": "环点46",
+     "from_shape": "46",
+     "to_obj": "AI应用六边形",
+     "to_shape": "220/410",
+     "verb": "供数",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn47(349.7,188.5竖直h76.2)stCxn绑定46(环上小圆点,idx0)、尾箭头指上入AI应用六边形底——单端绑定+几何指向",
+     "connector_shape_id": "47"
+    },
+    {
+     "edge_id": "p5E09",
+     "from_obj": "环点55",
+     "from_shape": "55",
+     "to_obj": "前端产品六边形",
+     "to_shape": "49/50/51",
+     "verb": "供数",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "cxn44(279.5,253.8 w18.2 h32.6对角)自点55(294.3,283.3)指向前端产品六边形底缘；无绑定",
+     "connector_shape_id": "44"
+    },
+    {
+     "edge_id": "p5E10",
+     "from_obj": "环点56",
+     "from_shape": "56",
+     "to_obj": "协同应用六边形",
+     "to_shape": "52/53/54",
+     "verb": "供数",
+     "direction": "单向↑",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "cxn48(401.9,253.8 w21.2 h32.6对角)自点56(397.4,283.6)指向协同应用六边形底缘；无绑定",
+     "connector_shape_id": "48"
+    },
+    {
+     "edge_id": "p5E11",
+     "from_obj": "管理环区(双枢纽带)",
+     "from_shape": "79/31/13",
+     "to_obj": "治理动作pill组1(属性补齐/平台完善/制度建立/方法论建立)",
+     "to_shape": "407/400/401/406",
+     "verb": "落实",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "下箭头453(245.4,320.2 w19.9 h55.0)落点正对属性补齐pill(222.3,376.8)顶；无绑定",
+     "connector_shape_id": "453"
+    },
+    {
+     "edge_id": "p5E12",
+     "from_obj": "管理环区(双枢纽带)",
+     "from_shape": "79/31/13",
+     "to_obj": "治理动作pill组2(数据权限/流程建立/人才培养)",
+     "to_shape": "411/402/43",
+     "verb": "落实",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "下箭头42(437.1,318.9 w19.9 h55.0)落点正对数据权限pill(410.3,376.8)顶；无绑定",
+     "connector_shape_id": "42"
+    },
+    {
+     "edge_id": "p5E13",
+     "from_obj": "统一存储pill",
+     "from_shape": "172",
+     "to_obj": "目标卡:统一储存",
+     "to_shape": "103",
+     "verb": "同词呼应",
+     "direction": "无向",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "底部pill“统一存储”与右卡标题“统一储存”同页异写（存/储字序不同），文字呼应明示，两处用字均须原样保留"
+    }
+   ],
+   "must_preserve": [
+    "主题句含中文引号“三个100%”",
+    "三目标卡标题与全文+三个100%徽章",
+    "进/存/管/出8枚徽章左右双列布局（右翼自下而上进→存→管→出，左翼自上而下出→管→存→进）",
+    "数据目录/数据平台双枢纽对称+齿轮“管理”环心与红字“非结构化数据”（齿轮只套数据目录圆）",
+    "十大业务域pill全名+五类数据pill",
+    "七治理动作pill全名",
+    "统一呈现/统一管理/统一检索/统一服务四枚竖排pill",
+    "“统一储存”(103)与“统一存储”(172)同页并存，均不得统一改写",
+    "AI应用/前端产品/协同应用三六边形及产品标签群（OTB AI智算师出现两次）"
+   ],
+   "reading_path": [
+    "页题→主题句→右侧三卡自上而下（支撑AI→统一管理→统一储存）",
+    "中央环：底部十大业务域+五类数据（进）→右翼上升（存/管徽章）→数据平台枢纽→顶部三六边形产品群（出）→左翼下降回流（管/存徽章）→回底部",
+    "环心：数据目录(齿轮管理环·非结构化数据)↔数据平台双枢纽+环内四统一pill",
+    "环底：两条下箭头落向七治理动作pill，底部中央“统一存储”pill"
+   ],
+   "unknowns": [
+    "U1【边】四条长箭头129/165/136/158均无绑定，端点只贴大区（底部域区/顶部出区），无法指认精确起止shape",
+    "U2【边】下箭头453/42的起点（环带？六边形？双枢纽？）未绑定，仅落点与pill顶几何贴合",
+    "U3【归属】四枚统一pill（呈现/管理/检索/服务）挂数据目录侧还是数据平台侧，无箭头无明示",
+    "U4【身份】组合19/20两枚缩小回声球（两枢纽缩放复刻）是装饰还是环上节点，源文未明示",
+    "U5【归属】产品标签群与三六边形挂接为视觉邻近（组合64偏AI应用左下、组合69偏AI应用右下），无连线绑定",
+    "U6【身份】缩放组合89（管理徽章388/389+非结构化数据390）以chOff缩放渲染于环心，与组合79大圆的层次关系由渲染证实"
+   ],
+   "misread_risks": [
+    "禁止把生命周期环读成组织架构——进存管出是数据生命周期四阶段",
+    "左翼箭头方向为出→进（与右翼进→出相反）构成闭环而非矛盾，勿“纠正”成同向",
+    "“统一储存”与“统一存储”同页异写均为原文，不得统一",
+    "OTB AI智算师标签出现两次(59/61)非笔误，勿删",
+    "齿轮“管理”环只套数据目录圆，数据平台圆无齿轮——勿给两圆补对称齿轮"
+   ]
+  },
+  "p7": {
+   "page_question": "数据目录如何同时作为业务&系统的共识、又与数仓分层和物理数据衔接？L1-L5与指标目录、非结构化/结构化数据实体如何对齐关联？",
+   "one_sentence": "本页以题句“基于数据目录整体方法论，拓展非结构化数据全链路管治；明确非结构化数据实体归属，与结构化数据属性对齐、关联”统领三栏：左栏业务面板（未来/现状截图）与系统面板经四条左向箭头（旁标业务结果度量×2/指导数据设计×2）受数据目录度量与指导；中栏数据目录面板内业务数据目录L1→L5五级链（链底NEW标注）、指标数据目录L1→L2→L3数据指标、L3业务对象↔指标容器“动态关联”、L5下接非结构化数据（文件集/文件）与结构化数据（源系统/源表源字段）两盒、指标金字塔与业务/技术/管理三属性卡；右栏数仓面板五层堆叠（含逻辑实体1-3跨业务系统数据汇聚与建模），两条大括号分别以“业务操作信息化”“业务管控的数据化”概括系统栏与数仓栏。",
+   "glossary": [
+    {
+     "term": "基于数据目录整体方法论，拓展非结构化数据全链路管治；明确非结构化数据实体归属，与结构化数据属性对齐、关联。",
+     "shape": 318,
+     "lock": "页题句整句，两个分句都是本页主纲"
+    },
+    {
+     "term": "三、项目思路--3.1数据目录逻辑",
+     "shape": 19,
+     "lock": "页题原文（章号与目录“二、项目思路”错位一章，按原文保留）"
+    },
+    {
+     "term": "数据目录是业务&系统的数据共识，是数据管理的基础",
+     "shape": 153,
+     "lock": "中栏题句，半角&"
+    },
+    {
+     "term": "数仓是数据内容的承载体，是数据的技术实现",
+     "shape": 152,
+     "lock": "右栏题句"
+    },
+    {
+     "term": "系统是业务操作结构的固化，是数据底层内容的源头",
+     "shape": 333,
+     "lock": "左栏题句"
+    },
+    {
+     "term": "业务结果度量",
+     "shape": 138,
+     "lock": "竖排箭头旁标1(303.9,119.9)"
+    },
+    {
+     "term": "指导数据设计",
+     "shape": 139,
+     "lock": "竖排箭头旁标2(303.2,395.5)"
+    },
+    {
+     "term": "业务操作信息化",
+     "shape": 332,
+     "lock": "左大括号331标签"
+    },
+    {
+     "term": "业务管控的数据化",
+     "shape": 137,
+     "lock": "左大括号136标签"
+    },
+    {
+     "term": "业务数据目录/指标数据目录",
+     "shape": "158/159",
+     "lock": "中栏两子目录头"
+    },
+    {
+     "term": "L1数据域/L2数据主题/L3业务对象/L4逻辑数据实体/L5数据属性",
+     "shape": "160/161/162/163/164",
+     "lock": "业务数据目录五级（指标侧168/169/167=L1/L2/L3数据指标）"
+    },
+    {
+     "term": "动态关联",
+     "shape": 198,
+     "lock": "肘形线197旁标"
+    },
+    {
+     "term": "NEW",
+     "shape": 347,
+     "lock": "新增标注标签"
+    },
+    {
+     "term": "战略/KPI·业务结果指标·业务过程指标",
+     "shape": "316/317/319",
+     "lock": "指标金字塔三阶"
+    },
+    {
+     "term": "文件集/文件",
+     "shape": "220/222",
+     "lock": "非结构化数据盒内两级"
+    },
+    {
+     "term": "源系统/源表源字段",
+     "shape": "165/166",
+     "lock": "结构化数据盒内两级"
+    },
+    {
+     "term": "数据应用层/标签应用层/公共汇总层/公共明细层/数据源层",
+     "shape": "171/172/173/174/181",
+     "lock": "数仓五层（两层括注长句整句保留）"
+    },
+    {
+     "term": "跨业务系统数据汇聚与建模",
+     "shape": 177,
+     "lock": "逻辑实体1-3连线旁标"
+    },
+    {
+     "term": "结构化/数据·非结构化数据",
+     "shape": "186/188",
+     "lock": "数仓底两源盒（含文档/图片/其它/音频pill 189/190/191/322）"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "三、项目思路--3.1数据目录逻辑",
+     "shape_id": 19,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "th1",
+     "type": "thesis",
+     "text": "基于数据目录整体方法论…与结构化数据属性对齐、关联。",
+     "shape_id": 318,
+     "critical": true,
+     "note": "题句(53.6,70.9 w844.0)"
+    },
+    {
+     "id": "lp1",
+     "type": "panel",
+     "text": "业务面板(未来/现状截图)",
+     "shape_id": "325/326/327/328/329/330",
+     "critical": true,
+     "note": "左上(32.9,109.9 w268.9)，竖标“业务”328，截图326(未来)/327(现状)"
+    },
+    {
+     "id": "lp2",
+     "type": "panel",
+     "text": "系统面板(系统截图)",
+     "shape_id": "135/324/323",
+     "critical": true,
+     "note": "左下(32.9,305.4)，竖标“系统”323，题句333横贯左栏"
+    },
+    {
+     "id": "cp1",
+     "type": "panel",
+     "text": "数据目录面板",
+     "shape_id": "142/153/155/156/157",
+     "critical": true,
+     "note": "中栏(359.6,155.4 w302.5)，竖标“数据体系”156“数据目录”157，标签“数据管理”155"
+    },
+    {
+     "id": "cp2",
+     "type": "stack",
+     "text": "业务数据目录L1-L5",
+     "shape_id": "158/160/161/162/163/164",
+     "critical": true,
+     "note": "左半五级链，NEW标签347贴链底支路"
+    },
+    {
+     "id": "cp3",
+     "type": "stack",
+     "text": "指标数据目录L1/L2/L3数据指标",
+     "shape_id": "159/168/169/167/150",
+     "critical": true,
+     "note": "右半三级，容器150(520.3,284.4)"
+    },
+    {
+     "id": "cp4",
+     "type": "link",
+     "text": "动态关联肘形线",
+     "shape_id": "197/198",
+     "critical": true,
+     "note": "L3业务对象162↔容器150"
+    },
+    {
+     "id": "cp5",
+     "type": "pyramid",
+     "text": "指标金字塔",
+     "shape_id": "143/316/317/319/320/321",
+     "critical": true,
+     "note": "战略/KPI(526.6,341.4)—业务结果指标(553.6,332.4)—业务过程指标(580.6,323.4)阶梯+双平行箭头320/321"
+    },
+    {
+     "id": "cp6",
+     "type": "box",
+     "text": "非结构化数据盒(文件集/文件)",
+     "shape_id": "199/218/220/222",
+     "critical": true,
+     "note": "(375.7,376.8 w62.8)"
+    },
+    {
+     "id": "cp7",
+     "type": "box",
+     "text": "结构化数据盒(源系统/源表源字段)",
+     "shape_id": "334/196/165/166",
+     "critical": true,
+     "note": "(454.9,376.8 w56.5)"
+    },
+    {
+     "id": "cp8",
+     "type": "attr_cards",
+     "text": "业务/属性·技术/属性·管理/属性三卡",
+     "shape_id": "224/237/247",
+     "critical": true,
+     "note": "各含5刻度行(523.7/550.4/577.2,380.5)"
+    },
+    {
+     "id": "rp1",
+     "type": "panel",
+     "text": "数仓面板",
+     "shape_id": "141/151/152/154/170",
+     "critical": true,
+     "note": "右栏(673.9,155.4 w244.7)，竖标“数仓”151，标签“数据开发实现”154"
+    },
+    {
+     "id": "rp2",
+     "type": "layers",
+     "text": "数仓五层",
+     "shape_id": "171/172/173/174/181",
+     "critical": true,
+     "note": "容器170(701.2,187.7 w209.3)内自上而下"
+    },
+    {
+     "id": "rp3",
+     "type": "group",
+     "text": "逻辑实体1/2/3+汇聚建模",
+     "shape_id": "175/176/179/180/177/178",
+     "critical": true,
+     "note": "组合174内三实体+连线178+旁标177"
+    },
+    {
+     "id": "rp4",
+     "type": "sources",
+     "text": "结构化/数据盒与非结构化数据盒",
+     "shape_id": "182/186/183/184/185/187/188/189/190/191/322",
+     "critical": true,
+     "note": "数仓底两源盒(391.4起)"
+    },
+    {
+     "id": "br1",
+     "type": "brace",
+     "text": "大括号:业务操作信息化",
+     "shape_id": "331/332",
+     "critical": true,
+     "note": "括住系统面板135"
+    },
+    {
+     "id": "br2",
+     "type": "brace",
+     "text": "大括号:业务管控的数据化",
+     "shape_id": "136/137",
+     "critical": true,
+     "note": "括住数仓面板141"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p7E01",
+     "from_obj": "数据目录面板",
+     "from_shape": "142",
+     "to_obj": "业务面板(未来/现状)",
+     "to_shape": "325",
+     "verb": "业务结果度量",
+     "direction": "单向←",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn335(304.0,117.7 w22.0)与cxn336(304.0,186.2 w22.0)均fH翻转尾箭头指左入业务面板，竖排旁标138“业务结果度量”居两箭头之间；无绑定",
+     "connector_shape_id": "335/336"
+    },
+    {
+     "edge_id": "p7E02",
+     "from_obj": "数据目录面板",
+     "from_shape": "142",
+     "to_obj": "系统面板",
+     "to_shape": "135",
+     "verb": "指导数据设计",
+     "direction": "单向←",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn337(304.0,393.3)与cxn338(304.0,461.8)同构指左，竖排旁标139“指导数据设计”居间；无绑定",
+     "connector_shape_id": "337/338"
+    },
+    {
+     "edge_id": "p7E03",
+     "from_obj": "业务数据目录",
+     "from_shape": "158",
+     "to_obj": "L1数据域",
+     "to_shape": "160",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn339双端XML绑定158(i2)→160(i0)，竖直刻度线(446.1,217.5 h10.0)"
+    },
+    {
+     "edge_id": "p7E04",
+     "from_obj": "L1数据域",
+     "from_shape": "160",
+     "to_obj": "L2数据主题",
+     "to_shape": "161",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn340绑定160→161(446.1,246.3)"
+    },
+    {
+     "edge_id": "p7E05",
+     "from_obj": "L2数据主题",
+     "from_shape": "161",
+     "to_obj": "L3业务对象",
+     "to_shape": "162",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn341绑定161→162(446.1,274.7)"
+    },
+    {
+     "edge_id": "p7E06",
+     "from_obj": "L3业务对象",
+     "from_shape": "162",
+     "to_obj": "L4逻辑数据实体",
+     "to_shape": "163",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn342绑定162→163(446.1,303.2)"
+    },
+    {
+     "edge_id": "p7E07",
+     "from_obj": "L4逻辑数据实体",
+     "from_shape": "163",
+     "to_obj": "L5数据属性",
+     "to_shape": "164",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn343绑定163→164(446.1,331.6)"
+    },
+    {
+     "edge_id": "p7E08",
+     "from_obj": "指标数据目录",
+     "from_shape": "159",
+     "to_obj": "L1数据域(指标侧)",
+     "to_shape": "168",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn344仅末端绑定168(i0)(564.0,216.9)，起点由几何贴目录头159底缘；单端绑定降D",
+     "connector_shape_id": "344"
+    },
+    {
+     "edge_id": "p7E09",
+     "from_obj": "L1数据域(指标侧)",
+     "from_shape": "168",
+     "to_obj": "L2数据主题(指标侧)",
+     "to_shape": "169",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn345绑定168→169(564.0,246.4)"
+    },
+    {
+     "edge_id": "p7E10",
+     "from_obj": "L2数据主题(指标侧)",
+     "from_shape": "169",
+     "to_obj": "指标容器(L3数据指标)",
+     "to_shape": "150/167",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn346绑定169→150(i0)(564.0,274.5)；容器150内即L3数据指标167"
+    },
+    {
+     "edge_id": "p7E11",
+     "from_obj": "L3业务对象",
+     "from_shape": "162",
+     "to_obj": "指标容器(L3数据指标)",
+     "to_shape": "150/167",
+     "verb": "动态关联",
+     "direction": "双向",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn197双端绑定162(i3)→150(i1)，肘形(481.2,293.8 w39.1 h67.7)，旁标198“动态关联”点名关系"
+    },
+    {
+     "edge_id": "p7E12",
+     "from_obj": "L5数据属性",
+     "from_shape": "164",
+     "to_obj": "非结构化数据盒(文件集/文件)",
+     "to_shape": "199",
+     "verb": "实体归属",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn192双端绑定164(i2)→199(i0)，肘形rot90(418.2,348.9)；题句“明确非结构化数据实体归属”文字呼应"
+    },
+    {
+     "edge_id": "p7E13",
+     "from_obj": "L5数据属性",
+     "from_shape": "164",
+     "to_obj": "结构化数据盒(源系统/源表源字段)",
+     "to_shape": "334",
+     "verb": "对齐/关联",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn193仅起点绑定164(i2)(456.2,350.0肘形fH)，终点几何贴结构化盒334顶；单端绑定降D；题句“与结构化数据属性对齐、关联”文字呼应",
+     "connector_shape_id": "193"
+    },
+    {
+     "edge_id": "p7E14",
+     "from_obj": "指标金字塔(战略/KPI—业务结果指标—业务过程指标)",
+     "from_shape": "316/317/319",
+     "to_obj": "L3业务对象/指标区",
+     "to_shape": "162/150",
+     "verb": "支撑",
+     "direction": "无向(浮置)",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "组合143浮于两目录之间；双平行箭头320/321(528.0,312.8/350.6各w71.6 h24.1)跨三阶无绑定、方向不明，仅表达三阶与目录区从属暗示"
+    },
+    {
+     "edge_id": "p7E15",
+     "from_obj": "逻辑实体1",
+     "from_shape": "176",
+     "to_obj": "逻辑实体3",
+     "to_shape": "180",
+     "verb": "跨业务系统数据汇聚与建模",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn178双端绑定176(i3)→180(i1)水平线(760.1,346.9 w105.7)，旁标177“跨业务系统数据汇聚与建模”点名关系"
+    },
+    {
+     "edge_id": "p7E16",
+     "from_obj": "数仓分层容器",
+     "from_shape": "170",
+     "to_obj": "数仓五层(数据应用层→标签应用层→公共汇总层→公共明细层→数据源层)",
+     "to_shape": "171/172/173/174/181",
+     "verb": "分层堆叠",
+     "direction": "自上而下",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "五层名（应用/汇总/明细/源）+括注文字明示分层语义，容器170内竖排堆叠无连线"
+    },
+    {
+     "edge_id": "p7E17",
+     "from_obj": "数据源层",
+     "from_shape": "181",
+     "to_obj": "结构化/数据盒+非结构化数据盒",
+     "to_shape": "182/187",
+     "verb": "范围",
+     "direction": "包含",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "数据源层行下并列两源盒182(结构化/数据+库图标183-185)/187(非结构化数据+文档/图片/其它/音频pill)，行列几何+层名明示"
+    },
+    {
+     "edge_id": "p7E18",
+     "from_obj": "大括号:业务管控的数据化",
+     "from_shape": "136/137",
+     "to_obj": "数仓面板",
+     "to_shape": "141",
+     "verb": "范围",
+     "direction": "概括",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "左大括号136(620.8,185.0 h595)纵向括住数仓栏，标签137(549.6,488.0)"
+    },
+    {
+     "edge_id": "p7E19",
+     "from_obj": "大括号:业务操作信息化",
+     "from_shape": "331/332",
+     "to_obj": "系统面板",
+     "to_shape": "135",
+     "verb": "范围",
+     "direction": "概括",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "左大括号331(162.1,347.2 h269.3)括住系统面板，标签332(98.4,486.8)"
+    },
+    {
+     "edge_id": "p7E20",
+     "from_obj": "数据目录",
+     "from_shape": "142",
+     "to_obj": "业务&系统(左栏双面板)",
+     "to_shape": "325/135",
+     "verb": "共识/基础",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "题句153“数据目录是业务&系统的数据共识，是数据管理的基础”文字明示"
+    },
+    {
+     "edge_id": "p7E21",
+     "from_obj": "系统",
+     "from_shape": "135",
+     "to_obj": "业务(未来/现状)",
+     "to_shape": "325",
+     "verb": "固化/源头",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "题句333“系统是业务操作结构的固化，是数据底层内容的源头”文字明示"
+    },
+    {
+     "edge_id": "p7E22",
+     "from_obj": "数仓",
+     "from_shape": "141",
+     "to_obj": "数据内容",
+     "to_shape": "170",
+     "verb": "承载/技术实现",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "题句152“数仓是数据内容的承载体，是数据的技术实现”文字明示"
+    },
+    {
+     "edge_id": "p7E23",
+     "from_obj": "非结构化数据盒",
+     "from_shape": "199",
+     "to_obj": "结构化数据盒",
+     "to_shape": "334",
+     "verb": "对齐/关联",
+     "direction": "双向",
+     "condition": "同接L5并列",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "页题句“明确非结构化数据实体归属，与结构化数据属性对齐、关联”明示两盒对齐关系；两盒等高并列(376.8,h61.8)且同受L5肘形线下接"
+    },
+    {
+     "edge_id": "p7E24",
+     "from_obj": "NEW标签",
+     "from_shape": "347",
+     "to_obj": "L5→非结构化数据支路",
+     "to_shape": "164/199",
+     "verb": "标注",
+     "direction": "无向",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "NEW(412.4,364.1 w32.1 h15.8)位于L5底缘(359.9)与数据盒顶(376.8)之间的肘形线落点区，按几何判为新增支路标注（见U2）"
+    }
+   ],
+   "must_preserve": [
+    "页题章号原文（与目录错位不改正）",
+    "四句题句整句（318/153/152/333）",
+    "L1-L5五级+指标侧L1/L2/L3数据指标全名+五条/三条刻度链",
+    "“动态关联”旁标只属于L3业务对象↔指标容器肘形线",
+    "NEW标签及其位置（L5下接支路）",
+    "指标金字塔三阶全名",
+    "非结构化(文件集/文件)与结构化(源系统/源表源字段)两盒并列+同接L5",
+    "数仓五层全名含两层括注长句（公共汇总层（不同度量与分析角度汇总叠加）/公共明细层（以数据的方式记录业务的操作动作过程）——数据源层括注与公共明细层括注源文相同，均原样保留）",
+    "跨业务系统数据汇聚与建模旁标+逻辑实体1/2/3",
+    "两条大括号标签：业务操作信息化（括系统）/业务管控的数据化（括数仓）",
+    "四条左向箭头+竖排旁标：业务结果度量×2、指导数据设计×2"
+   ],
+   "reading_path": [
+    "页题→题句318",
+    "左栏：业务面板(未来/现状)→题句333→系统面板→大括号“业务操作信息化”",
+    "中栏：题句153→数据目录面板：业务数据目录L1→L5（NEW）∥指标数据目录L1→L2→L3数据指标→动态关联→指标金字塔→L5下接非结构化/结构化两盒→三属性卡",
+    "右栏：题句152→数仓五层自上而下→逻辑实体1-3汇聚建模→数据源层两盒→大括号“业务管控的数据化”",
+    "横向：数据目录—度量→业务（两条箭头）、数据目录—指导→系统（两条箭头）"
+   ],
+   "unknowns": [
+    "U1【边】cxn320/321跨指标金字塔三阶平行无绑定，方向与确切起止（三阶逐级？整体上下？）不明",
+    "U2【标注】NEW(347)更贴近L5底与肘形线落点区，指“L4/L5新增”还是“非结构化盒新增”未明示",
+    "U3【归属】组合143（指标金字塔）浮于两目录之间无绑定，与L3业务对象/指标容器的从属为视觉暗示",
+    "U4【归属】三属性卡(224/237/247)与L5/两数据盒挂接无箭头，仅按“业务/技术/管理”三属性主题呼应",
+    "U5【身份】大任意多边形348(251.7,156.7 w537.3 h258.3)为跨中右栏背景弧带，非语义节点",
+    "U6【归属】空文本框47(110.2,338.9)位于左下面板区，用途不明"
+   ],
+   "misread_risks": [
+    "页题章号“三、项目思路”与目录“二、项目思路”错位一章，两侧原样保留勿擅改",
+    "“动态关联”只标注197一条线，勿扩大为两目录整体关系",
+    "公共明细层与数据源层括注源文完全相同（疑复制笔误），照抄不得“改正”",
+    "指标侧L3叫“L3数据指标”(167)，勿与业务侧L3业务对象混写",
+    "四条左向箭头方向均为数据目录→左栏（fH翻转后尾箭头在左端），勿反向"
+   ]
+  },
+  "p8": {
+   "page_question": "同一“女鞋设计共享”业务例子如何沿业务视角→系统视角→数据视角展开？非结构化与结构化数据在L1-L5目录与物理表如何对应？",
+   "one_sentence": "本页以横幅“非结构化与结构化数据只是存储和应用形态有所区别，但管理逻辑类似，可适用同一数据目录”为纲，用女鞋设计共享示例走通三视角：业务活动—产生→业务流程—操作→系统功能—形成→商品信息界面—数据→数据视角；数据视角内L1商品采购→L2管理商品目录→L3商品→L4商品图片信息→L5图片路径链下挂图片文件集（非结构化，包含多个图片）与商品图片表（结构化，包含多个字段）双柱，底部以“储存形式”两截图收束。",
+   "glossary": [
+    {
+     "term": "非结构化与结构化数据只是存储和应用形态有所区别，但管理逻辑类似，可适用同一数据目录。",
+     "shape": 70,
+     "lock": "横幅句整句——本页论点"
+    },
+    {
+     "term": "三、项目思路--3.2非结构化数据在业务、系统及数据视角示例",
+     "shape": 22,
+     "lock": "页题原文"
+    },
+    {
+     "term": "业务视角/系统视角/数据视角",
+     "shape": "35/7/9",
+     "lock": "三面板标题（形状名www.koppt.cn为模板残留，以文字为准）"
+    },
+    {
+     "term": "根据市场需求设计了一款女鞋，需要信息化共享。",
+     "shape": 64,
+     "lock": "业务活动故事句（缩放组合62内id=64）"
+    },
+    {
+     "term": "产生/操作/形成/包含多个",
+     "shape": "58/44/51/14/20",
+     "lock": "五处流程动词旁标"
+    },
+    {
+     "term": "数据",
+     "shape": 18,
+     "lock": "系统视角→数据视角箭头旁标"
+    },
+    {
+     "term": "L1/L2/L3/L4/L5",
+     "shape": "228/230/231/232/60",
+     "lock": "数据视角左列层级标签"
+    },
+    {
+     "term": "商品采购/管理商品目录/商品/商品图片信息/图片路径",
+     "shape": "215/216/217/218/55",
+     "lock": "L1-L5示例链五级原词"
+    },
+    {
+     "term": "图片文件集/商品图片表/图片/字段",
+     "shape": "86/87/5/4",
+     "lock": "双柱四节点"
+    },
+    {
+     "term": "非结构化数据/结构化数据",
+     "shape": "2/3",
+     "lock": "双柱列头标签"
+    },
+    {
+     "term": "储存形式",
+     "shape": "68/92",
+     "lock": "竖排“储/存/形/式”+底部标签，同一概念两种呈现"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "三、项目思路--3.2非结构化数据在业务、系统及数据视角示例",
+     "shape_id": 22,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "ban1",
+     "type": "banner",
+     "text": "非结构化与结构化数据只是存储和应用形态有所区别……可适用同一数据目录。",
+     "shape_id": "69/70",
+     "critical": true,
+     "note": "顶部横幅(23.9,62.0 w909.5)"
+    },
+    {
+     "id": "v1",
+     "type": "panel",
+     "text": "业务视角面板",
+     "shape_id": "27/35",
+     "critical": true,
+     "note": "左(17.1,140.3 w278.5)"
+    },
+    {
+     "id": "v1a",
+     "type": "object",
+     "text": "业务活动(女鞋故事+图标)",
+     "shape_id": "10/12/62/64/59/65",
+     "critical": true,
+     "note": "故事句64+两图59/65"
+    },
+    {
+     "id": "v1b",
+     "type": "object",
+     "text": "业务流程(泳道截图)",
+     "shape_id": "38/39/57",
+     "critical": true,
+     "note": "下框(41.2,340.1)"
+    },
+    {
+     "id": "v2",
+     "type": "panel",
+     "text": "系统视角面板",
+     "shape_id": "6/7",
+     "critical": true,
+     "note": "中(332.3,140.4 w253.2)"
+    },
+    {
+     "id": "v2a",
+     "type": "object",
+     "text": "系统功能(界面截图+覆盖框33/37)",
+     "shape_id": "15/29/30/33/37",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "v2b",
+     "type": "object",
+     "text": "商品信息界面(截图+标注框79/80)",
+     "shape_id": "50/45/43/79/80",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "v3",
+     "type": "panel",
+     "text": "数据视角面板",
+     "shape_id": "8/9",
+     "critical": true,
+     "note": "右(639.2,140.3 w303.4)"
+    },
+    {
+     "id": "v3a",
+     "type": "ladder",
+     "text": "L1-L5标签列",
+     "shape_id": "228/230/231/232/60",
+     "critical": true,
+     "note": "(702.6,163.1起五级)"
+    },
+    {
+     "id": "v3b",
+     "type": "chain",
+     "text": "商品采购→管理商品目录→商品→商品图片信息→图片路径",
+     "shape_id": "215/216/217/218/55",
+     "critical": true,
+     "note": "示例五级链(753.8,163.1起)"
+    },
+    {
+     "id": "v3c",
+     "type": "column",
+     "text": "非结构化柱:图片文件集→图片",
+     "shape_id": "2/86/11/14/5",
+     "critical": true,
+     "note": "列头2(691.2,290.6)"
+    },
+    {
+     "id": "v3d",
+     "type": "column",
+     "text": "结构化柱:商品图片表→字段",
+     "shape_id": "3/87/13/20/4",
+     "critical": true,
+     "note": "列头3(827.0,290.6)"
+    },
+    {
+     "id": "v3e",
+     "type": "storage",
+     "text": "储存形式两截图(文件夹16/表格19)",
+     "shape_id": "68/92/16/19",
+     "critical": true,
+     "note": "底部(411.4-511.6)，竖标68"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p8E01",
+     "from_obj": "非结构化数据柱",
+     "from_shape": "2/86/5",
+     "to_obj": "结构化数据柱",
+     "to_shape": "3/87/4",
+     "verb": "适用同一数据目录",
+     "direction": "并列",
+     "condition": "管理逻辑类似",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "横幅句70“非结构化与结构化数据只是存储和应用形态有所区别，但管理逻辑类似，可适用同一数据目录”文字明示；两柱并列于同一L1-L5链下为几何佐证"
+    },
+    {
+     "edge_id": "p8E02",
+     "from_obj": "业务活动(女鞋故事)",
+     "from_shape": "10/62/64",
+     "to_obj": "业务流程(泳道截图)",
+     "to_shape": "38/57",
+     "verb": "产生",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn40(156.8,311.8 h28.3竖直尾箭头)衔接业务活动框10底与业务流程框38顶，旁标58“产生”；无绑定",
+     "connector_shape_id": "40"
+    },
+    {
+     "edge_id": "p8E03",
+     "from_obj": "业务流程",
+     "from_shape": "38",
+     "to_obj": "系统功能",
+     "to_shape": "15/29",
+     "verb": "操作",
+     "direction": "单向↗",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "肘形cxn41(272.2,241.7 w79.0 h180.6 fV)自业务流程右缘(272.2,422.3)折向系统功能左缘(351.2,241.7)，旁标44“操作”；无绑定",
+     "connector_shape_id": "41"
+    },
+    {
+     "edge_id": "p8E04",
+     "from_obj": "系统功能",
+     "from_shape": "15/29",
+     "to_obj": "商品信息界面",
+     "to_shape": "50/45",
+     "verb": "形成",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn52(458.4,317.7 h28.3竖直尾箭头)衔接系统功能框15底与商品信息界面框50顶，旁标51“形成”；无绑定",
+     "connector_shape_id": "52"
+    },
+    {
+     "edge_id": "p8E05",
+     "from_obj": "系统视角面板",
+     "from_shape": "6",
+     "to_obj": "数据视角面板",
+     "to_shape": "8",
+     "verb": "数据",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn17双端绑定6(i3)→8(i1)水平箭头(585.5,332.7 w53.7)，旁标18“数据”点名；面板级数据流"
+    },
+    {
+     "edge_id": "p8E06",
+     "from_obj": "商品信息界面(标注区)",
+     "from_shape": "80",
+     "to_obj": "数据视角(储存形式区)",
+     "to_shape": "8/92",
+     "verb": "沉淀",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "肘形cxn84(665.7,315.4 w1.3 h390.8 rot90)渲染为底部水平箭头(y≈511自x≈471指右)，stCxn绑定80(i2)；endCxn引用id77不在slide8任何cNvPr（悬空绑定，B/A双证）——语义终点由渲染几何判为数据视角底部储存形式区",
+     "connector_shape_id": "84"
+    },
+    {
+     "edge_id": "p8E07",
+     "from_obj": "商品信息界面",
+     "from_shape": "50",
+     "to_obj": "数据视角(储存形式两截图)",
+     "to_shape": "8/16/19",
+     "verb": "储存",
+     "direction": "单向↘",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "肘形cxn82(377.5,391.3 w282.4 h71.0 fV尾箭头)自商品信息界面框底(377.5,462.3)折向数据视角(659.9,391.3)；无绑定，落点为面板左缘储存形式带",
+     "connector_shape_id": "82"
+    },
+    {
+     "edge_id": "p8E08",
+     "from_obj": "L1商品采购",
+     "from_shape": "215",
+     "to_obj": "L2管理商品目录",
+     "to_shape": "216",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn71双端绑定215(i2)→216(i0)(792.4,180.1竖线)"
+    },
+    {
+     "edge_id": "p8E09",
+     "from_obj": "L2管理商品目录",
+     "from_shape": "216",
+     "to_obj": "L3商品",
+     "to_shape": "217",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn72绑定216→217(792.4,207.2)"
+    },
+    {
+     "edge_id": "p8E10",
+     "from_obj": "L3商品",
+     "from_shape": "217",
+     "to_obj": "L4商品图片信息",
+     "to_shape": "218",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn73绑定217→218(792.4,234.2)"
+    },
+    {
+     "edge_id": "p8E11",
+     "from_obj": "L4商品图片信息",
+     "from_shape": "218",
+     "to_obj": "L5图片路径",
+     "to_shape": "55",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn74绑定218→55(i0)(792.4,262.1尾箭头)"
+    },
+    {
+     "edge_id": "p8E12",
+     "from_obj": "L5图片路径",
+     "from_shape": "55",
+     "to_obj": "图片文件集",
+     "to_shape": "86",
+     "verb": "挂接",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn88双端绑定55(i2)→86(i0)，rot90肘形渲染为水平线(y≈308.7)"
+    },
+    {
+     "edge_id": "p8E13",
+     "from_obj": "L5图片路径",
+     "from_shape": "55",
+     "to_obj": "商品图片表",
+     "to_shape": "87",
+     "verb": "挂接",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn89双端绑定55(i2)→87(i0)，rot90+fV肘形(y≈308.8)"
+    },
+    {
+     "edge_id": "p8E14",
+     "from_obj": "图片文件集",
+     "from_shape": "86",
+     "to_obj": "图片",
+     "to_shape": "5",
+     "verb": "包含多个",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn11(723.5,355.7 h20.9竖直尾箭头)衔接86底与5顶，旁标14“包含多个”；无绑定",
+     "connector_shape_id": "11"
+    },
+    {
+     "edge_id": "p8E15",
+     "from_obj": "商品图片表",
+     "from_shape": "87",
+     "to_obj": "字段",
+     "to_shape": "4",
+     "verb": "包含多个",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn13(859.6,356.6 h20.9)衔接87底与4顶，旁标20“包含多个”；无绑定",
+     "connector_shape_id": "13"
+    },
+    {
+     "edge_id": "p8E16",
+     "from_obj": "列头:非结构化数据",
+     "from_shape": "2",
+     "to_obj": "非结构化柱(图片文件集→图片)",
+     "to_shape": "86/5",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "列头2(691.2,290.6)覆于86/11/5列顶"
+    },
+    {
+     "edge_id": "p8E17",
+     "from_obj": "列头:结构化数据",
+     "from_shape": "3",
+     "to_obj": "结构化柱(商品图片表→字段)",
+     "to_shape": "87/4",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "列头3(827.0,290.6)覆于87/13/4列顶"
+    },
+    {
+     "edge_id": "p8E18",
+     "from_obj": "L1-L5标签列",
+     "from_shape": "228/230/231/232/60",
+     "to_obj": "示例五级链",
+     "to_shape": "215/216/217/218/55",
+     "verb": "行级对齐",
+     "direction": "左标签右示例",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "五标签与五级行y一一对齐(163.1/190.2/217.3/245.2/271.5)，无连线，几何行对齐"
+    }
+   ],
+   "must_preserve": [
+    "横幅句70整句（本页论点）",
+    "业务活动故事句64“根据市场需求设计了一款女鞋，需要信息化共享。”",
+    "五处流程动词旁标：产生/操作/形成/数据/包含多个×2",
+    "L1-L5示例链五级原词",
+    "双柱四节点与列头",
+    "竖排“储/存/形/式”+底部“储存形式”标签+两截图（文件夹16=非结构化/表格19=结构化）",
+    "面板形状名www.koppt.cn为模板残留——复刻以文字为准"
+   ],
+   "reading_path": [
+    "横幅论点句→左面板业务视角：女鞋故事(业务活动)—产生→业务流程泳道",
+    "—操作→中面板系统视角：系统功能—形成→商品信息界面",
+    "—数据→右面板数据视角：L1商品采购→L2管理商品目录→L3商品→L4商品图片信息→L5图片路径→双柱（图片文件集—包含多个→图片｜商品图片表—包含多个→字段）",
+    "收束：底部储存形式两截图"
+   ],
+   "unknowns": [
+    "U1【边】cxn84的endCxn引用id77不在slide8.xml任何cNvPr中（悬空绑定；A记“目标id不在本页(可能跨页/已删)”，B以全量id清单证伪跨页解释——OOXML连接符只能绑同slide形状，判为已删形状残留）；语义终点按渲染几何判为数据视角储存形式区",
+    "U2【边】cxn82无绑定，落点判为数据视角左缘储存形式带，精确指向（面板/截图/标签）不明",
+    "U3【归属】覆盖框33/37(系统功能截图上)与79/80(商品信息界面截图上)是截图标注框，非独立流程节点"
+   ],
+   "misread_risks": [
+    "勿把三面板当成三步流程的终点——数据视角是展开详图而非下一步",
+    "“包含多个”两处分别属图片文件集→图片、商品图片表→字段，勿交叉",
+    "两张储存形式截图对应关系由列位+列头暗示，截图内容本身无文字",
+    "L1-L5标签列与示例链的对应是行对齐，无绑定连线"
+   ]
+  },
+  "p9": {
+   "page_question": "业务分类结构L1-L3、逻辑数据L4-L5、物理数据三视角如何用采购域示例逐行映射？Z=F(X,Y)公式放在哪？",
+   "one_sentence": "本页以采购域为示例做三视角行级映射网：左panel业务分类结构L1-L3（数据域列：预算与经营计划/品牌创意/商品企划与设计研发/商品采购/零售…；数据主题列：生成采购订单/采购履行交付/管理商品目录/数据分发/供应商管理；指标列+业务对象子列：核价商品信息/采购价管理/样品信息/商品/报价单），中panel逻辑数据L4-L5（逻辑数据实体：采购价格表/采购价调整单/进口商品采购价计算单/香港本厂价格/商品信息/商品拓展信息/商品图片信息/商品颜色…；属性：品牌使用费/厂进价/物料价/图片编码/图片路径/品牌编码），右panel物理数据（源系统XX系统→源表purchase_price/XXX表2/pro_picture/文件集→源字段material_price2/picture_url/文件/brand_detail_no…），11条双端绑定肘形线+1条单端线跨panel逐行衔接，指标列与业务对象列之间置公式Z=F(X,Y)。",
+   "glossary": [
+    {
+     "term": "三、项目思路--3.3数据目录逻辑示例",
+     "shape": 114,
+     "lock": "页题原文"
+    },
+    {
+     "term": "业务分类结构L1-L3（业务视角）",
+     "shape": 89,
+     "lock": "左panel标题"
+    },
+    {
+     "term": "逻辑数据L4-L5（数据视角）",
+     "shape": 13,
+     "lock": "中panel标题"
+    },
+    {
+     "term": "物理数据（系统视角）",
+     "shape": 90,
+     "lock": "右panel标题"
+    },
+    {
+     "term": "数据域/数据主题/指标/业务对象",
+     "shape": "95/91/92/116",
+     "lock": "左panel列头（116业务对象为指标列内子头）"
+    },
+    {
+     "term": "预算与经营计划/品牌创意/商品企划与设计研发/商品采购/零售",
+     "shape": "98/99/100/101/102",
+     "lock": "L1数据域五行（103“……”续）"
+    },
+    {
+     "term": "生成采购订单/采购履行交付/管理商品目录/数据分发/供应商管理",
+     "shape": "104/105/106/107/113",
+     "lock": "L2数据主题五行"
+    },
+    {
+     "term": "核价商品信息/采购价管理/样品信息/商品/报价单",
+     "shape": "121/122/124/126/265",
+     "lock": "业务对象五行"
+    },
+    {
+     "term": "样品品类SKU占比/样品选样命中率/采购价",
+     "shape": "118/119/117",
+     "lock": "指标三行（120“……”续）"
+    },
+    {
+     "term": "Z=F(X,Y)",
+     "shape": 131,
+     "lock": "指标列与业务对象列间公式（320.9,228.2），半角=与逗号"
+    },
+    {
+     "term": "采购价格表/采购价调整单/进口商品采购价计算单/香港本厂价格",
+     "shape": "18/22/23/25",
+     "lock": "L4逻辑数据实体前组"
+    },
+    {
+     "term": "商品信息/商品拓展信息/商品图片信息/商品颜色",
+     "shape": "30/31/43/53",
+     "lock": "L4后组（54“……”续）"
+    },
+    {
+     "term": "品牌使用费/厂进价/物料价/图片编码/图片路径/品牌编码",
+     "shape": "69/70/71/73/74/75",
+     "lock": "L5属性行（72“……”续）"
+    },
+    {
+     "term": "源系统/源表/文件集/源字段/文件",
+     "shape": "127/128/129",
+     "lock": "右panel三列头（斜杠命名原样）"
+    },
+    {
+     "term": "XX系统/purchase_price/material_price2/factory_price/material_price",
+     "shape": "182/183/218/219/220/221/222/223/149/151/152",
+     "lock": "物理结构化示例行（XX系统×4与purchase_price×4为重复字面，源文如此）"
+    },
+    {
+     "term": "picture_no/picture_url/文件/pro_picture/文件集/XXX表2/brand_detail_no",
+     "shape": "237/240/243/242/244/239/253/247",
+     "lock": "非结构化支路物理示例"
+    },
+    {
+     "term": "结构化数据/非结构化数据",
+     "shape": "262/263",
+     "lock": "右panel两分区标签（上/下）"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "三、项目思路--3.3数据目录逻辑示例",
+     "shape_id": 114,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "p1",
+     "type": "panel",
+     "text": "业务分类结构L1-L3（业务视角）",
+     "shape_id": "84/89",
+     "critical": true,
+     "note": "左panel(21.9,84.0 w405.0)"
+    },
+    {
+     "id": "p1c1",
+     "type": "column",
+     "text": "数据域列",
+     "shape_id": "93/95/98/99/100/101/102/103",
+     "critical": true,
+     "note": "竖条93+列头95+六行"
+    },
+    {
+     "id": "p1c2",
+     "type": "column",
+     "text": "数据主题列",
+     "shape_id": "87/91/104/105/106/107/113",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "p1c3",
+     "type": "column",
+     "text": "指标列(含组133)",
+     "shape_id": "92/133/118/119/117/120",
+     "critical": true,
+     "note": "组133(282.4,154.2)"
+    },
+    {
+     "id": "p1c4",
+     "type": "column",
+     "text": "业务对象列",
+     "shape_id": "116/121/122/124/126/264/265",
+     "critical": true,
+     "note": "子头116+五行（组264内含报价单265）"
+    },
+    {
+     "id": "f1",
+     "type": "formula",
+     "text": "Z=F(X,Y)",
+     "shape_id": 131,
+     "critical": true,
+     "note": "指标列与业务对象列之间"
+    },
+    {
+     "id": "p2",
+     "type": "panel",
+     "text": "逻辑数据L4-L5（数据视角）",
+     "shape_id": "4/13",
+     "critical": true,
+     "note": "中panel(437.0,84.0 w246.6)"
+    },
+    {
+     "id": "p2c1",
+     "type": "column",
+     "text": "逻辑数据实体列(组17+组57)",
+     "shape_id": "15/16/17/18/22/23/25/57/30/31/43/53/54",
+     "critical": true,
+     "note": "组17采购价组/组57商品组"
+    },
+    {
+     "id": "p2c2",
+     "type": "column",
+     "text": "属性列(组68+组76)",
+     "shape_id": "61/62/68/69/70/71/72/76/73/74/75",
+     "critical": true,
+     "note": "组68采购价属性/组76商品属性"
+    },
+    {
+     "id": "p3",
+     "type": "panel",
+     "text": "物理数据（系统视角）",
+     "shape_id": "77/90",
+     "critical": true,
+     "note": "右panel(694.1,84.0 w238.1)"
+    },
+    {
+     "id": "p3c1",
+     "type": "column",
+     "text": "源系统列",
+     "shape_id": "78/127/182/183/218/219/238/241/252",
+     "critical": true,
+     "note": "竖条78+列头127+行"
+    },
+    {
+     "id": "p3c2",
+     "type": "column",
+     "text": "源表/文件集列",
+     "shape_id": "80/128/220/221/222/223/239/242/244/253",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "p3c3",
+     "type": "column",
+     "text": "源字段/文件列",
+     "shape_id": "83/129/149/151/152/153/237/240/243/247",
+     "critical": true,
+     "note": ""
+    },
+    {
+     "id": "z1",
+     "type": "zone",
+     "text": "结构化数据分区",
+     "shape_id": 262,
+     "critical": true,
+     "note": "右panel上部(759.1,345.7)"
+    },
+    {
+     "id": "z2",
+     "type": "zone",
+     "text": "非结构化数据分区",
+     "shape_id": 263,
+     "critical": true,
+     "note": "右panel下部(762.3,432.5)"
+    },
+    {
+     "id": "dots",
+     "type": "junction",
+     "text": "行缘衔接小圆点×24",
+     "shape_id": "137/138/139/140/141/146/156/157/158/171/172/176/225/226/228/230/231/234/256/257/258/260/267",
+     "critical": false,
+     "note": "非语义节点"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p9E01",
+     "from_obj": "L1数据域:商品采购",
+     "from_shape": "101",
+     "to_obj": "L2数据主题:管理商品目录",
+     "to_shape": "106",
+     "verb": "分类归属",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn147双端绑定141(i6)→146(i2)：商品采购行右缘点141→管理商品目录行左缘点146，肘形(128.7,237.9)"
+    },
+    {
+     "edge_id": "p9E02",
+     "from_obj": "L2数据主题:管理商品目录",
+     "from_shape": "106",
+     "to_obj": "指标:样品选样命中率",
+     "to_shape": "119/133",
+     "verb": "派生指标",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn148双端绑定228(i6)→137(i2)：管理商品目录右缘点228→指标行左缘点137，肘形(258.9,206.9)"
+    },
+    {
+     "edge_id": "p9E03",
+     "from_obj": "指标区(组133)",
+     "from_shape": "133",
+     "to_obj": "业务对象:采购价管理",
+     "to_shape": "122",
+     "verb": "计算",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn135双端绑定140(i6)→139(i2)：指标组内点140→采购价管理行点139，肘形(328.9,216.3)；与公式Z=F(X,Y)位置呼应"
+    },
+    {
+     "edge_id": "p9E04",
+     "from_obj": "指标区(组133)",
+     "from_shape": "133",
+     "to_obj": "业务对象:核价商品信息",
+     "to_shape": "121",
+     "verb": "计算",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn266双端绑定140(i2)→138(i0)，肘形rot180(315.9,216.3)"
+    },
+    {
+     "edge_id": "p9E05",
+     "from_obj": "L2数据主题:管理商品目录",
+     "from_shape": "106",
+     "to_obj": "业务对象:报价单",
+     "to_shape": "265/264",
+     "verb": "挂接对象",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn227双端绑定106(i3)→267(i2)：管理商品目录→业务对象组264内点267(报价单区)，肘形(256.9,238.6)"
+    },
+    {
+     "edge_id": "p9E06",
+     "from_obj": "业务对象:采购价管理",
+     "from_shape": "122",
+     "to_obj": "L4逻辑数据实体组(采购价调整单等)",
+     "to_shape": "17",
+     "verb": "映射",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn224双端绑定122(i3)→226(i2)：采购价管理→逻辑实体列左缘点226，肘形(412.5,228.1)"
+    },
+    {
+     "edge_id": "p9E07",
+     "from_obj": "业务对象:样品信息",
+     "from_shape": "124",
+     "to_obj": "L4逻辑数据实体组(商品拓展/图片信息等)",
+     "to_shape": "57",
+     "verb": "映射",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn229双端绑定230(i6)→231(i2)：样品信息右缘→组57左缘点231，肘形(413.4,319.8)"
+    },
+    {
+     "edge_id": "p9E08",
+     "from_obj": "L4逻辑数据实体:采购价格表",
+     "from_shape": "18",
+     "to_obj": "L5属性组(品牌使用费/厂进价/物料价)",
+     "to_shape": "68",
+     "verb": "含属性",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn154双端绑定156(i6)→157(i2)，肘形(549.4,174.3)"
+    },
+    {
+     "edge_id": "p9E09",
+     "from_obj": "L4逻辑数据实体:商品图片信息区",
+     "from_shape": "57",
+     "to_obj": "L5属性:图片路径",
+     "to_shape": "74",
+     "verb": "含属性",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn261双端绑定260(i6)→234(i2)，水平箭头(551.2,395.9)"
+    },
+    {
+     "edge_id": "p9E10",
+     "from_obj": "源系统:XX系统",
+     "from_shape": "241",
+     "to_obj": "源字段:picture_url",
+     "to_shape": "240",
+     "verb": "落源",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn232双端绑定241(i3)→240(i1)，肘形(755.9,371.1)——非结构化支路系统→字段"
+    },
+    {
+     "edge_id": "p9E11",
+     "from_obj": "源系统:XX系统",
+     "from_shape": "241",
+     "to_obj": "源字段:文件",
+     "to_shape": "243",
+     "verb": "落源",
+     "direction": "单向→(肘形)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_binding",
+     "note": "cxn233双端绑定241(i3)→243(i1)，肘形(755.9,395.9)"
+    },
+    {
+     "edge_id": "p9E12",
+     "from_obj": "L5属性:图片路径",
+     "from_shape": "74",
+     "to_obj": "源系统:XX系统",
+     "to_shape": "241",
+     "verb": "物理落位",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn259仅起点绑定257(i6)(667.5,395.7 w34.6水平)，终点几何贴源系统列241；单端绑定降D",
+     "connector_shape_id": "259"
+    },
+    {
+     "edge_id": "p9E13",
+     "from_obj": "物理三列结构化四行(XX系统/purchase_price/material_price2…)",
+     "from_shape": "182/183/218/219/220/221/222/223/149/151/152/153",
+     "to_obj": "行级对应(组合177四线)",
+     "to_shape": "178/179/180/181",
+     "verb": "行级对应",
+     "direction": "双向",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "组合177(669.1,174.6 w195.2)内四条平行线178-181(x677-864,y170.9/205.2/239.5/273.8)贯穿四行；无绑定无箭头，行对齐几何",
+     "connector_shape_id": "178/179/180/181"
+    },
+    {
+     "edge_id": "p9E14",
+     "from_obj": "物理三列picture_no行(XX系统/XXX表2/picture_no)",
+     "from_shape": "238/239/237",
+     "to_obj": "行级对应",
+     "to_shape": "235",
+     "verb": "行级对应",
+     "direction": "双向",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "line235(674.9,333.6 w187.1)贯穿该行；无绑定",
+     "connector_shape_id": "235"
+    },
+    {
+     "edge_id": "p9E15",
+     "from_obj": "物理三列brand_detail_no行(XX系统/XXX表2/brand_detail_no)",
+     "from_shape": "252/253/247",
+     "to_obj": "行级对应",
+     "to_shape": "236",
+     "verb": "行级对应",
+     "direction": "双向",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "line236(672.4,459.0 w190.2)贯穿该行；无绑定",
+     "connector_shape_id": "236"
+    },
+    {
+     "edge_id": "p9E16",
+     "from_obj": "列头:数据域",
+     "from_shape": "95",
+     "to_obj": "数据域列体(六行)",
+     "to_shape": "93/98/99/100/101/102/103",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "列头95(35.3,115.8)覆于竖条列容器93(x27.6 w109.5 h391.2)顶"
+    },
+    {
+     "edge_id": "p9E17",
+     "from_obj": "列头:数据主题",
+     "from_shape": "91",
+     "to_obj": "数据主题列体(五行)",
+     "to_shape": "87/104/105/106/107/113",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "列头91覆于列容器87"
+    },
+    {
+     "edge_id": "p9E18",
+     "from_obj": "列头:指标+子头:业务对象",
+     "from_shape": "92/116",
+     "to_obj": "指标组133+业务对象五行",
+     "to_shape": "133/121/122/124/126/264",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "列头92覆于指标组133；子头116(282.6,250.2)覆于业务对象诸行"
+    },
+    {
+     "edge_id": "p9E19",
+     "from_obj": "列头:逻辑数据实体",
+     "from_shape": "16",
+     "to_obj": "实体两组(17/57)",
+     "to_shape": "17/57",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "列头16(451.3,115.8)覆于组17(采购价组)+组57(商品组)"
+    },
+    {
+     "edge_id": "p9E20",
+     "from_obj": "列头:属性",
+     "from_shape": "62",
+     "to_obj": "属性两组(68/76)",
+     "to_shape": "68/76",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "列头62(571.0,115.8)覆于组68+组76"
+    },
+    {
+     "edge_id": "p9E21",
+     "from_obj": "三列头:源系统/源表·文件集/源字段·文件",
+     "from_shape": "127/128/129",
+     "to_obj": "物理三列体",
+     "to_shape": "78/80/83",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "三列头(702.1/774.2/859.1,115.8)各覆于竖条列容器78/80/83"
+    },
+    {
+     "edge_id": "p9E22",
+     "from_obj": "panel头:业务分类结构L1-L3",
+     "from_shape": "89",
+     "to_obj": "左panel",
+     "to_shape": "84",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "panel头89(88.3,74.9 w269.8)覆于panel容器84(21.9,84.0 w405.0)顶"
+    },
+    {
+     "edge_id": "p9E23",
+     "from_obj": "panel头:逻辑数据L4-L5",
+     "from_shape": "13",
+     "to_obj": "中panel",
+     "to_shape": "4",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "panel头13(445.8,74.9)覆于panel容器4"
+    },
+    {
+     "edge_id": "p9E24",
+     "from_obj": "panel头:物理数据",
+     "from_shape": "90",
+     "to_obj": "右panel",
+     "to_shape": "77",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "panel头90(725.1,74.9)覆于panel容器77"
+    },
+    {
+     "edge_id": "p9E25",
+     "from_obj": "右panel分区标签:结构化数据(上)/非结构化数据(下)",
+     "from_shape": "262/263",
+     "to_obj": "物理行(结构化四行/非结构化三行)",
+     "to_shape": "182/220/149",
+     "verb": "范围",
+     "direction": "分区覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "标签262(759.1,345.7)分上半区（XX系统/purchase_price/material_price等结构化行）、263(762.3,432.5)分下半区（picture_url/文件/brand_detail_no非结构化支路行）"
+    }
+   ],
+   "must_preserve": [
+    "三panel标题原文（含全半角括号原样）",
+    "全部行列原词：L1五行/L2五行/指标三行/业务对象五行/L4两组九行/L5六行/物理三列全部行",
+    "公式Z=F(X,Y)及其位置（指标列与业务对象列之间）",
+    "12条映射线（11双端绑定+1单端）的行级对应关系",
+    "XX系统×4与purchase_price×4重复字面为源文原样",
+    "结构化(上)/非结构化(下)两分区标签位置",
+    "行缘小圆点为衔接装饰非节点"
+   ],
+   "reading_path": [
+    "左panel：数据域列(预算与经营计划→…→零售)→数据主题列→指标列(Z=F(X,Y))→业务对象列",
+    "跨panel：L2管理商品目录→指标/报价单（E02/E05）、指标区→采购价管理/核价商品信息（E03/E04）、业务对象→L4实体组（E06/E07）",
+    "中panel：逻辑数据实体两组→属性组（E08/E09）",
+    "右panel：结构化四行行内对应→非结构化支路（XX系统→picture_url/文件、图片路径→XX系统）",
+    "收束：结构化(上)/非结构化(下)分区"
+   ],
+   "unknowns": [
+    "U1【义】公式Z=F(X,Y)(131)置于指标列与业务对象列之间：X/Y/Z与列的对应（疑Z=指标、X/Y=业务对象/数据主题）无文字说明",
+    "U2【边】组合177内四线与235/236两线无绑定无箭头，行级对应方向（左→右或双向）不明",
+    "U3【名】众多形状名'www.koppt.cn'为模板残留，语义以文字为准"
+   ],
+   "misread_risks": [
+    "禁止把三panel读成三步流程——是同一数据的三个视角映射",
+    "E12(图片路径→XX系统)与E10/E11(XX系统→picture_url/文件)方向不同，均为源文绑定/几何原样，勿统一",
+    "“……”行(103/120/54/72/153)是省略号行，不是空行",
+    "小圆点是衔接点不是节点，勿当对象入清单"
+   ]
+  },
+  "p11": {
+   "page_question": "项目整体内容如何以“梳理/治理/平台能力为核心、方法论与项目管理为保障”组织？中央漏斗各层与左右保障列各含什么？",
+   "one_sentence": "本页以题句“1.遵循数据目录方法论重点治理非结构化数据，完善业务数据目录及方法论；2.以梳理、治理和平台能力为核心，以方法论和项目管理为保障”统领漏斗总图：顶部数据采集/存储/挂靠数据目录/数据应用四功能圆汇入“非结构化数据平台能力补充”横带，中段左右双列（数据属性标准化：业务/技术/管理属性标准化三圆｜数据目录挂载：元数据/采集、元数据/识别、数据目录挂载三圆）收束于“非结构化数据治理”横带，底部业务/系统/数据三梳理（业务能力/业务流程、系统分布/系统功能、数据分布/数据结构六圆）收束于“非结构化数据梳理”横带；左chevron“方法论补充”（方法论/编制→闭环验证→宣贯）与右栏“项目管理”（会议沟通/任务分解/合作协调）各以“保障”下箭头接入主体。",
+   "glossary": [
+    {
+     "term": "四、项目内容--整体内容",
+     "shape": 19,
+     "lock": "页题原文（章号与目录“三、项目内容”错位一章，按原文保留）"
+    },
+    {
+     "term": "1.本项目将遵循数据目录方法论，重点治理非结构化数据，完善业务数据目录及方法论。2.以梳理、治理和平台能力为核心，以方法论和项目管理为保障，确保项目落地效果。",
+     "shape": 34,
+     "lock": "题句两条整句（原文行首有大量前导空格）"
+    },
+    {
+     "term": "数据采集功能/数据存储功能/挂靠数据目录功能/数据应用功能",
+     "shape": "5/6/7/8",
+     "lock": "顶部四功能圆，“挂靠数据目录功能”六字全称勿简化"
+    },
+    {
+     "term": "非结构化数据平台能力补充",
+     "shape": "2/3",
+     "lock": "第一横带"
+    },
+    {
+     "term": "业务属性标准化/技术属性标准化/管理属性标准化",
+     "shape": "44/50/47",
+     "lock": "中段左列三圆（缩放组合42/48/45内）"
+    },
+    {
+     "term": "数据属性标准化",
+     "shape": 39,
+     "lock": "中段左横带(265.4,329.4)"
+    },
+    {
+     "term": "元数据/采集·元数据/识别·数据目录挂载",
+     "shape": "56/62/59",
+     "lock": "中段右列三圆（组合54/60/57内）"
+    },
+    {
+     "term": "数据目录挂载",
+     "shape": 53,
+     "lock": "中段右横带(506.1,329.4)（与右列圆同词）"
+    },
+    {
+     "term": "非结构化数据治理",
+     "shape": "369/376",
+     "lock": "第二横带(244.6,364.2)"
+    },
+    {
+     "term": "业务梳理/系统梳理/数据梳理",
+     "shape": "64/75/9",
+     "lock": "底部三横带(463.1)"
+    },
+    {
+     "term": "业务能力/业务流程/系统分布/系统功能/数据分布/数据结构",
+     "shape": "17/20/24/27/32/36",
+     "lock": "底部六圆(427.1-483.1)"
+    },
+    {
+     "term": "非结构化数据梳理",
+     "shape": "367/15",
+     "lock": "第三横带(492.3)"
+    },
+    {
+     "term": "方法论补充",
+     "shape": 454,
+     "lock": "左chevron标题(59.5,152.2)"
+    },
+    {
+     "term": "方法论/编制·闭环验证·宣贯",
+     "shape": "438/442/446",
+     "lock": "左列三卡（双框437/438、441/442、445/446阴影对）"
+    },
+    {
+     "term": "项目管理",
+     "shape": 461,
+     "lock": "右栏标题(820.5,152.2)"
+    },
+    {
+     "term": "会议沟通/任务分解/合作协调",
+     "shape": "410/412/414",
+     "lock": "右栏三卡"
+    },
+    {
+     "term": "保障",
+     "shape": "12/11",
+     "lock": "两条下箭头旁标(191.3/750.8,327.8)"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "四、项目内容--整体内容",
+     "shape_id": 19,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "ban1",
+     "type": "banner",
+     "text": "题句两条（1.遵循方法论重点治理…；2.以梳理、治理和平台能力为核心，以方法论和项目管理为保障…）",
+     "shape_id": "28/34",
+     "critical": true,
+     "note": "题句带(23.9,62.0 w909.5)"
+    },
+    {
+     "id": "f1",
+     "type": "funnel",
+     "text": "四功能圆+梯形4+平台能力补充带",
+     "shape_id": "5/6/7/8/4/2/3",
+     "critical": true,
+     "note": "漏斗顶段（四圆y161.6）"
+    },
+    {
+     "id": "f2",
+     "type": "funnel",
+     "text": "属性标准化列(三圆+带39)",
+     "shape_id": "42/44/48/50/45/47/39",
+     "critical": true,
+     "note": "中段左列(x265-480)"
+    },
+    {
+     "id": "f3",
+     "type": "funnel",
+     "text": "目录挂载列(三圆+带53)",
+     "shape_id": "54/56/60/62/57/59/53",
+     "critical": true,
+     "note": "中段右列(x506-720)"
+    },
+    {
+     "id": "f4",
+     "type": "funnel",
+     "text": "非结构化数据治理带",
+     "shape_id": "377/369/376",
+     "critical": true,
+     "note": "漏斗中收束(梯形377+带369)"
+    },
+    {
+     "id": "f5",
+     "type": "funnel",
+     "text": "三梳理带+六圆",
+     "shape_id": "64/75/9/17/20/24/27/32/36",
+     "critical": true,
+     "note": "底段"
+    },
+    {
+     "id": "f6",
+     "type": "funnel",
+     "text": "非结构化数据梳理带",
+     "shape_id": "373/367/15",
+     "critical": true,
+     "note": "漏斗底收束(梯形373+带367)"
+    },
+    {
+     "id": "l1",
+     "type": "chevron",
+     "text": "方法论补充chevron+三卡",
+     "shape_id": "432/454/437/438/441/442/445/446",
+     "critical": true,
+     "note": "左列(23.9,129.2 w171.3 h353.8)"
+    },
+    {
+     "id": "r1",
+     "type": "panel",
+     "text": "项目管理栏+三卡",
+     "shape_id": "407/461/410/412/414",
+     "critical": true,
+     "note": "右栏(811.7,126.8 w121.7)"
+    },
+    {
+     "id": "a1",
+     "type": "arrow",
+     "text": "保障下箭头×2",
+     "shape_id": "453/10/12/11",
+     "critical": true,
+     "note": "左(200.9,324.9)/右(758.0,324.9)"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p11E01",
+     "from_obj": "方法论补充(chevron)",
+     "from_shape": "432/454",
+     "to_obj": "主体漏斗(治理/梳理/平台能力)",
+     "to_shape": "369/376",
+     "verb": "保障",
+     "direction": "单向↓(内指)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "题句34第2条“以方法论和项目管理为保障”文字明示；下箭头453(200.9,324.9)+旁标12“保障”几何佐证",
+     "connector_shape_id": "453"
+    },
+    {
+     "edge_id": "p11E02",
+     "from_obj": "项目管理(右栏)",
+     "from_shape": "407/461",
+     "to_obj": "主体漏斗(治理/梳理/平台能力)",
+     "to_shape": "369/376",
+     "verb": "保障",
+     "direction": "单向↓(内指)",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同上题句明示；下箭头10(758.0,324.9)+旁标11“保障”几何佐证",
+     "connector_shape_id": "10"
+    },
+    {
+     "edge_id": "p11E03",
+     "from_obj": "四功能(采集/存储/挂靠目录/应用)",
+     "from_shape": "5/6/7/8",
+     "to_obj": "非结构化数据平台能力补充带",
+     "to_shape": "2/3",
+     "verb": "汇聚",
+     "direction": "梯形收束",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "四圆等距覆于带2上方(161.6-223.2)，梯形4(244.7,209.2 w495.5)收束入带——组合几何+带题文字"
+    },
+    {
+     "edge_id": "p11E04",
+     "from_obj": "平台能力补充带",
+     "from_shape": "2/3",
+     "to_obj": "中段双列(属性标准化+目录挂载)",
+     "to_shape": "39/53",
+     "verb": "展开",
+     "direction": "梯形传递",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "梯形4底接双列圆顶，漏斗形几何唯一贴合；无箭头无题句明示先后"
+    },
+    {
+     "edge_id": "p11E05",
+     "from_obj": "中段双列(属性标准化+目录挂载)",
+     "from_shape": "39/53",
+     "to_obj": "非结构化数据治理带",
+     "to_shape": "369/376",
+     "verb": "收束",
+     "direction": "梯形377收束",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "梯形377(244.7,342.4 w495.5)自双列收束入治理带；题句“治理…为核心”旁证；无绑定"
+    },
+    {
+     "edge_id": "p11E06",
+     "from_obj": "非结构化数据治理带",
+     "from_shape": "369/376",
+     "to_obj": "三梳理带+六圆",
+     "to_shape": "64/75/9",
+     "verb": "展开",
+     "direction": "竖排延接",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "治理带底直接叠三梳理列头带；题句“梳理、治理…为核心”旁证"
+    },
+    {
+     "edge_id": "p11E07",
+     "from_obj": "三梳理带+六圆",
+     "from_shape": "64/75/9",
+     "to_obj": "非结构化数据梳理带",
+     "to_shape": "367/15",
+     "verb": "收束",
+     "direction": "梯形373收束",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "梯形373(244.7,470.5 w495.5)自三梳理收束入底带"
+    },
+    {
+     "edge_id": "p11E08",
+     "from_obj": "三属性标准化圆(业务/技术/管理)",
+     "from_shape": "42/44/48/50/45/47",
+     "to_obj": "数据属性标准化带",
+     "to_shape": "39",
+     "verb": "总分",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "三圆覆于带39(265.4,329.4 w214.7)上方同列，圆名与带名总分关系明示"
+    },
+    {
+     "edge_id": "p11E09",
+     "from_obj": "三挂载圆(元数据/采集·元数据/识别·数据目录挂载)",
+     "from_shape": "54/56/60/62/57/59",
+     "to_obj": "数据目录挂载带",
+     "to_shape": "53",
+     "verb": "总分",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "三圆覆于带53(506.1,329.4 w214.7)上方同列"
+    },
+    {
+     "edge_id": "p11E10",
+     "from_obj": "业务梳理带",
+     "from_shape": "64",
+     "to_obj": "业务能力+业务流程圆",
+     "to_shape": "17/20",
+     "verb": "总分",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "两圆(270.9/335.1,427.1)覆于带64(263.1,463.1)上方"
+    },
+    {
+     "edge_id": "p11E11",
+     "from_obj": "系统梳理带",
+     "from_shape": "75",
+     "to_obj": "系统分布+系统功能圆",
+     "to_shape": "24/27",
+     "verb": "总分",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "两圆(429.7/500.4)覆于带75上方"
+    },
+    {
+     "edge_id": "p11E12",
+     "from_obj": "数据梳理带",
+     "from_shape": "9",
+     "to_obj": "数据分布+数据结构圆",
+     "to_shape": "32/36",
+     "verb": "总分",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "两圆(589.5/663.6)覆于带9上方"
+    },
+    {
+     "edge_id": "p11E13",
+     "from_obj": "方法论补充chevron三卡",
+     "from_shape": "438/442/446",
+     "to_obj": "编制→闭环验证→宣贯次序",
+     "to_shape": "438/442/446",
+     "verb": "次序",
+     "direction": "自上而下",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "chevron形432（箭头形）+三卡竖排(216.4/321.1/426.8)；无绑定，形状+竖排几何"
+    },
+    {
+     "edge_id": "p11E14",
+     "from_obj": "题句1(遵循方法论/重点治理/完善目录及方法论)",
+     "from_shape": "34",
+     "to_obj": "整体漏斗(治理主体)",
+     "to_shape": "369/376",
+     "verb": "统领",
+     "direction": "陈述",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "题句第1条文字明示本图主题"
+    }
+   ],
+   "must_preserve": [
+    "题句两条整句（含“1./2.”编号与行首前导空格排版）",
+    "漏斗五段文字全名：非结构化数据平台能力补充/数据属性标准化/数据目录挂载/非结构化数据治理/非结构化数据梳理",
+    "四功能圆全名（尤其“挂靠数据目录功能”六字全称）",
+    "三属性圆与三挂载圆全名（半角/：元数据/采集、元数据/识别）",
+    "底部三带六圆全名",
+    "左右保障列：方法论补充三卡+项目管理三卡+两处“保障”旁标",
+    "两条保障下箭头的内向指向（左右各一）"
+   ],
+   "reading_path": [
+    "题句两条→漏斗自上而下：四功能圆→平台能力补充带→双列（属性标准化｜目录挂载）→治理带→三梳理带六圆→梳理带",
+    "左侧：方法论补充chevron（编制→闭环验证→宣贯）—保障→主体",
+    "右侧：项目管理（会议沟通/任务分解/合作协调）—保障→主体"
+   ],
+   "unknowns": [
+    "U1【边】漏斗先后（平台能力→双列→治理→梳理）仅为梯形几何+题句“梳理、治理和平台能力”语序旁证，无任何绑定/箭头",
+    "U2【边】保障下箭头453/10落点为中段双列/治理带高度，无绑定，落带由几何判",
+    "U3【名】中段六圆为缩放组合（组合42/45/48/54/57/60以chOff缩放渲染），文字id与组合id并存，复刻以文字为准"
+   ],
+   "misread_risks": [
+    "“挂靠数据目录功能”（顶圆）与“数据目录挂载”（中段圆/带）是两个不同名物，勿混写",
+    "漏斗无箭头，先后关系勿画成流程箭头——保留梯形收束形态",
+    "双列为并列展开，非先后",
+    "左列三卡为双框阴影对（437/438等），复刻保留双层框效果"
+   ]
+  },
+  "p12": {
+   "page_question": "数据目录方法论如何补充形成？编制-试点验证-完善推广循环与宣贯培训、需求捕捉如何组织？",
+   "one_sentence": "本页以题句“1.通过借鉴行业优秀案例及百丽实际情况，补充数据目录方法论；2.通过试点验证完善方法论+培训推广的方式，确保方法论的可行性和科学性”统领：中央圆环以“治理/方法论”为核、三节点顺时针循环（编制→试点/验证→完善/推广→编制），环周四张详情卡（宣贯&培训：定期+专题；编制：参考内部方法&外部案例成初版、统一流程/管理方法/管理工具；试点验证：L1零售域L3电商商品管理商品图片试点；完善&全域推广：总结试点完善+全域治理），两条独立箭头自卡区接入环，环底另有“需求捕捉  供需直连”标签、环顶弧有“培训”标签。",
+   "glossary": [
+    {
+     "term": "四、项目内容--方法论补充",
+     "shape": 19,
+     "lock": "页题原文"
+    },
+    {
+     "term": "1.通过借鉴行业优秀案例及百丽实际情况，补充数据目录方法论；2.通过试点验证完善方法论+培训推广的方式，确保方法论的可行性和科学性。",
+     "shape": 27,
+     "lock": "题句两条整句，半角+"
+    },
+    {
+     "term": "治理/方法论",
+     "shape": 150,
+     "lock": "环心词，半角/"
+    },
+    {
+     "term": "编制",
+     "shape": "129/251",
+     "lock": "环顶节点+右上卡标题"
+    },
+    {
+     "term": "试点/验证",
+     "shape": "135/164",
+     "lock": "环右下节点+右下卡标题，半角/"
+    },
+    {
+     "term": "完善/推广",
+     "shape": "138/255",
+     "lock": "环左下节点+左下卡标题（卡题作完善&全域推广含半角&）"
+    },
+    {
+     "term": "宣贯&培训",
+     "shape": "258",
+     "lock": "左上卡标题，半角&"
+    },
+    {
+     "term": "初版方法论",
+     "shape": 252,
+     "lock": "“初版”限定词逐字"
+    },
+    {
+     "term": "L1“零售域”下的L3“电商商品管理”中的商品图片",
+     "shape": 253,
+     "lock": "试点范围限定全句（含中文引号）"
+    },
+    {
+     "term": "方法论统一流程、统一管理方法、统一管理工具",
+     "shape": 252,
+     "lock": "编制内容三统一"
+    },
+    {
+     "term": "需求捕捉  供需直连",
+     "shape": "54/67",
+     "lock": "环底两小标签（中间双空格原样）"
+    },
+    {
+     "term": "培训",
+     "shape": 64,
+     "lock": "环顶弧上标签（组合68内）"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "四、项目内容--方法论补充",
+     "shape_id": 19,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "ban1",
+     "type": "banner",
+     "text": "题句两条",
+     "shape_id": "25/27",
+     "critical": true,
+     "note": "顶部横幅(23.9,58.5 w909.5)"
+    },
+    {
+     "id": "ring1",
+     "type": "cycle",
+     "text": "方法论循环环",
+     "shape_id": "113/116/117/118/119/120/121/122/123/124/125/126/127/146/115",
+     "critical": true,
+     "note": "大圆116(356.8,227.3 w236.9)+三节点双圆+六弧段+双等腰三角(115/146)"
+    },
+    {
+     "id": "core1",
+     "type": "core",
+     "text": "治理/方法论",
+     "shape_id": 150,
+     "critical": true,
+     "note": "环心(436.2,326.1)"
+    },
+    {
+     "id": "n1",
+     "type": "node",
+     "text": "编制",
+     "shape_id": "117/118/129",
+     "critical": true,
+     "note": "环顶节点(429.4,184.1)"
+    },
+    {
+     "id": "n2",
+     "type": "node",
+     "text": "试点/验证",
+     "shape_id": "119/120/135",
+     "critical": true,
+     "note": "环右下节点(539.4,363.9)"
+    },
+    {
+     "id": "n3",
+     "type": "node",
+     "text": "完善/推广",
+     "shape_id": "121/122/138",
+     "critical": true,
+     "note": "环左下节点(337.4,363.9)"
+    },
+    {
+     "id": "arr1",
+     "type": "flow",
+     "text": "V形箭头×3",
+     "shape_id": "149/147/148",
+     "critical": true,
+     "note": "环缺口处顺时针指示(524.1,193.7/631.9,427.6/317.8,431.8)"
+    },
+    {
+     "id": "c1",
+     "type": "card",
+     "text": "宣贯&培训卡",
+     "shape_id": "257/258/259",
+     "critical": true,
+     "note": "左上(131.4,198.1)：1.定期/2.专题"
+    },
+    {
+     "id": "c2",
+     "type": "card",
+     "text": "编制卡",
+     "shape_id": "167/251/252",
+     "critical": true,
+     "note": "右上(622.2,201.8)：1.编写/2.内容"
+    },
+    {
+     "id": "c3",
+     "type": "card",
+     "text": "试点验证卡",
+     "shape_id": "163/164/253",
+     "critical": true,
+     "note": "右下(654.0,365.6)：试点范围句"
+    },
+    {
+     "id": "c4",
+     "type": "card",
+     "text": "完善&全域推广卡",
+     "shape_id": "254/255/256",
+     "critical": true,
+     "note": "左下(133.8,350.9)：1.完善/2.全域推广"
+    },
+    {
+     "id": "l1",
+     "type": "label",
+     "text": "需求捕捉  供需直连×2",
+     "shape_id": "54/67",
+     "critical": false,
+     "note": "环底(506.7/607.9,430一带)"
+    },
+    {
+     "id": "t2",
+     "type": "label",
+     "text": "培训",
+     "shape_id": 64,
+     "critical": true,
+     "note": "环顶弧上(324.2,88.3，组合68内)"
+    },
+    {
+     "id": "link1",
+     "type": "arrow",
+     "text": "卡片接入箭头×2",
+     "shape_id": "3141/3139",
+     "critical": true,
+     "note": "3141(306.6,198.1水平右指)、3139(583.9,478.4翻转左指)"
+    },
+    {
+     "id": "grp1",
+     "type": "group",
+     "text": "大容器3148",
+     "shape_id": 3148,
+     "critical": false,
+     "note": "(75.2,181.2 w794.4 h307.1)圈住环+四卡"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p12E01",
+     "from_obj": "行业优秀案例+百丽实际情况",
+     "from_shape": null,
+     "to_obj": "数据目录方法论",
+     "to_shape": null,
+     "verb": "补充",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "题句27第1条文字明示来源与动作；来源为文字性输入无独立shape，from/to_shape按源事实记null"
+    },
+    {
+     "edge_id": "p12E02",
+     "from_obj": "编制",
+     "from_shape": "117/118/129",
+     "to_obj": "试点/验证",
+     "to_shape": "119/120/135",
+     "verb": "循环(顺时针)",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "V形箭头149(524.1,193.7)位于编制节点右下缺口指示顺时针；节点位（顶→右下）+题句“试点验证完善方法论”语序旁证；无绑定",
+     "connector_shape_id": "149"
+    },
+    {
+     "edge_id": "p12E03",
+     "from_obj": "试点/验证",
+     "from_shape": "119/120/135",
+     "to_obj": "完善/推广",
+     "to_shape": "121/122/138",
+     "verb": "循环(顺时针)",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "V形箭头147(631.9,427.6)位于环底右缺口；题句语序旁证；无绑定",
+     "connector_shape_id": "147"
+    },
+    {
+     "edge_id": "p12E04",
+     "from_obj": "完善/推广",
+     "from_shape": "121/122/138",
+     "to_obj": "编制",
+     "to_shape": "117/118/129",
+     "verb": "循环(闭环)",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "V形箭头148(317.8,431.8)位于环底左缺口，闭环回到编制；无绑定",
+     "connector_shape_id": "148"
+    },
+    {
+     "edge_id": "p12E05",
+     "from_obj": "宣贯&培训卡",
+     "from_shape": "257/258",
+     "to_obj": "方法论循环环",
+     "to_shape": "116/150",
+     "verb": "接入",
+     "direction": "单向→",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "cxn3141(306.6,198.1 w57.3 h0水平尾箭头)自宣贯&培训卡右缘(310.2)指向环左缘；无绑定",
+     "connector_shape_id": "3141"
+    },
+    {
+     "edge_id": "p12E06",
+     "from_obj": "试点验证卡/需求捕捉标签区",
+     "from_shape": "163/164/54/67",
+     "to_obj": "方法论循环环(底部)",
+     "to_shape": "116/150",
+     "verb": "接入",
+     "direction": "单向←(指向环)",
+     "condition": "无",
+     "critical": false,
+     "status": "CANDIDATE_D",
+     "note": "cxn3139(583.9,478.4 w57.3 fH翻转尾箭头指左)位于试点验证卡下方/需求捕捉标签左侧，指向环底；起点在卡底与标签之间归属不完全确定（见U1）；无绑定",
+     "connector_shape_id": "3139"
+    },
+    {
+     "edge_id": "p12E07",
+     "from_obj": "四详情卡",
+     "from_shape": "257/258/167/251/163/164/254/255",
+     "to_obj": "环三节点+培训标签",
+     "to_shape": "117/129/119/135/121/138/64",
+     "verb": "详情对应",
+     "direction": "无向",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "编制卡(右上)对编制节点(顶)、试点验证卡(右下)对试点/验证节点(右下)、完善&全域推广卡(左下)对完善/推广节点(左下)、宣贯&培训卡(左上)对环顶弧“培训”标签——位置对应+同名呼应，无连线"
+    }
+   ],
+   "must_preserve": [
+    "题句两条整句（半角+保留）",
+    "环心“治理/方法论”与三节点名（编制、试点/验证、完善/推广——半角/）",
+    "顺时针循环方向（V形箭头三处）",
+    "四卡标题与全文（宣贯&培训：定期/专题；编制：参考内部方法&外部案例+三统一；试点验证：试点范围全句；完善&全域推广：总结试点/全域推广）",
+    "“初版方法论”限定词",
+    "环底“需求捕捉  供需直连”两小标签（双空格）与环顶“培训”标签",
+    "两条接入箭头（3141水平右指、3139翻转左指）"
+   ],
+   "reading_path": [
+    "题句两条→中央环：环心“治理/方法论”→顺时针读三节点（编制→试点/验证→完善/推广→回编制）",
+    "四卡按位置对应节点：右上编制卡→右下试点验证卡→左下完善&全域推广卡→左上宣贯&培训卡",
+    "环底：需求捕捉 供需直连标签→3139箭头回环"
+   ],
+   "unknowns": [
+    "U1【边】cxn3139起点位于试点验证卡(底464.3)下方14pt、需求捕捉标签67(506.7,430)右侧，起指卡还是标签不明；终点“环底”为几何判读",
+    "U2【义】“需求捕捉  供需直连”两标签(54/67)与环的关系（输入口/输出口）无箭头无明示",
+    "U3【义】环顶弧“培训”标签(64)与宣贯&培训卡的呼应、缩放残留组合21-47/241（宣贯/宣传等近零尺寸文字）的可见性以渲染为准"
+   ],
+   "misread_risks": [
+    "环是方法论建设循环（编制→试点→完善），不是数据流程",
+    "三节点是动作不是组织或系统",
+    "试点范围限定词逐字保留：L1“零售域”、L3“电商商品管理”、商品图片——三层限定缺一不可",
+    "“初版方法论”不得写成“第一版方法论”"
+   ]
+  },
+  "p13": {
+   "page_question": "业务/系统/数据三梳理各补什么？L1-L5阶梯与源表/源文件如何延接，“补充”标签钉在哪三处？",
+   "one_sentence": "本页以“遵循数据目录方法，补充梳理集团非结构化数据情况”为纲分三panel：业务梳理（百丽业务流程框架截图+业务调研/业务流程/业务BI三行补充说明）、系统梳理（百丽系统清单截图+系统分布/系统功能两行补充说明）、数据梳理（百丽系统清单框内L1数据域→L2数据主体→L3业务对象→L4逻辑实体→L5属性阶梯延接源表/源文件（下分系统表/文件），L4/L5/源文件三处钉“补充”标签，另有数据分布/结构、目录补齐两行补充说明）。",
+   "glossary": [
+    {
+     "term": "四、项目内容--非结构化数据梳理",
+     "shape": 8,
+     "lock": "页题原文"
+    },
+    {
+     "term": "遵循数据目录方法，补充梳理集团非结构化数据情况。",
+     "shape": 27,
+     "lock": "题句整句"
+    },
+    {
+     "term": "业务梳理/系统梳理/数据梳理",
+     "shape": "35/24/67",
+     "lock": "三panel标题（www.koppt.cn形状名为模板残留）"
+    },
+    {
+     "term": "百丽业务流程框架",
+     "shape": 3,
+     "lock": "业务梳理panel标题（截图602）"
+    },
+    {
+     "term": "百丽系统清单",
+     "shape": "38/5",
+     "lock": "系统梳理与数据梳理两panel同名标题（源文两处同名）"
+    },
+    {
+     "term": "补充调研业务活动中非结构化数据的情况/补充梳理涉及非结构化数据流程情况/补充梳理非结构化数据的BI清单",
+     "shape": "13/14/17",
+     "lock": "业务梳理三行说明整句"
+    },
+    {
+     "term": "补充梳理关于非结构化数据管理系统的相关情况（分布于哪些系统，哪些部门）；/补充梳理各系统中，涉及非结构化数据功能的情况（上传附件等）",
+     "shape": "49/55",
+     "lock": "系统梳理两行说明整句"
+    },
+    {
+     "term": "L1数据域/L2数据主体/L3业务对象/L4逻辑实体/L5属性",
+     "shape": "74/52/75/59/88/63/90/65/89/12",
+     "lock": "阶梯五级（L2此处作“数据主体”与他页“数据主题”一字之差，按本页原文）"
+    },
+    {
+     "term": "源表/源文件",
+     "shape": 20,
+     "lock": "阶梯底延接行(673.5,357.4)"
+    },
+    {
+     "term": "系统表/文件",
+     "shape": "21/22",
+     "lock": "源表/源文件下两分支"
+    },
+    {
+     "term": "补充",
+     "shape": "23/34/36",
+     "lock": "三枚“补充”小标签（钉L4逻辑实体/L5属性/源文件三行右侧）"
+    },
+    {
+     "term": "数据分布/结构",
+     "shape": 28,
+     "lock": "行标签（斜杠原样）"
+    },
+    {
+     "term": "目录补齐",
+     "shape": 32,
+     "lock": "行标签"
+    },
+    {
+     "term": "补充梳理数据目录中L4、L5和源文件的情况",
+     "shape": 33,
+     "lock": "目录补齐行说明（点名三处补充对象）"
+    }
+   ],
+   "content_items": [
+    {
+     "id": "t1",
+     "type": "title",
+     "text": "四、项目内容--非结构化数据梳理",
+     "shape_id": 8,
+     "critical": true,
+     "note": "页题"
+    },
+    {
+     "id": "ban1",
+     "type": "banner",
+     "text": "遵循数据目录方法，补充梳理集团非结构化数据情况。",
+     "shape_id": "25/27",
+     "critical": true,
+     "note": "顶部横幅(23.9,58.5 w909.5)"
+    },
+    {
+     "id": "p1",
+     "type": "panel",
+     "text": "业务梳理panel",
+     "shape_id": "2/35",
+     "critical": true,
+     "note": "左(29.1,140.3 w278.5)"
+    },
+    {
+     "id": "p1a",
+     "type": "object",
+     "text": "百丽业务流程框架(截图)",
+     "shape_id": "3/4/602",
+     "critical": true,
+     "note": "panel上半(46.8,159.8)"
+    },
+    {
+     "id": "p1r1",
+     "type": "row",
+     "text": "业务调研→补充调研…情况",
+     "shape_id": "9/13",
+     "critical": true,
+     "note": "y343.8行"
+    },
+    {
+     "id": "p1r2",
+     "type": "row",
+     "text": "业务流程→补充梳理…流程情况",
+     "shape_id": "10/14",
+     "critical": true,
+     "note": "y406.6行"
+    },
+    {
+     "id": "p1r3",
+     "type": "row",
+     "text": "业务BI→补充梳理…BI清单",
+     "shape_id": "11/17",
+     "critical": true,
+     "note": "y474.1行"
+    },
+    {
+     "id": "p2",
+     "type": "panel",
+     "text": "系统梳理panel",
+     "shape_id": "7/24",
+     "critical": true,
+     "note": "中(349.0,139.8)"
+    },
+    {
+     "id": "p2a",
+     "type": "object",
+     "text": "百丽系统清单(截图)",
+     "shape_id": "38/39/62",
+     "critical": true,
+     "note": "panel上半(367.4,159.8)"
+    },
+    {
+     "id": "p2r1",
+     "type": "row",
+     "text": "系统分布→补充梳理…（分布于哪些系统，哪些部门）",
+     "shape_id": "40/49",
+     "critical": true,
+     "note": "y350.2行"
+    },
+    {
+     "id": "p2r2",
+     "type": "row",
+     "text": "系统功能→补充梳理…（上传附件等）",
+     "shape_id": "45/55",
+     "critical": true,
+     "note": "y446.6行"
+    },
+    {
+     "id": "p3",
+     "type": "panel",
+     "text": "数据梳理panel",
+     "shape_id": "37/67",
+     "critical": true,
+     "note": "右(660.5,143.4)"
+    },
+    {
+     "id": "p3a",
+     "type": "object",
+     "text": "百丽系统清单(框，无截图)",
+     "shape_id": "5/6",
+     "critical": true,
+     "note": "panel上半(679.8,159.8 w239.9)——与中panel同名但无截图"
+    },
+    {
+     "id": "p3l",
+     "type": "ladder",
+     "text": "L1-L5阶梯+源表/源文件+系统表/文件",
+     "shape_id": "74/52/75/59/88/63/90/65/89/12/20/21/22",
+     "critical": true,
+     "note": "左标签右名称逐级下移（y160.5-381）"
+    },
+    {
+     "id": "p3tag",
+     "type": "tag",
+     "text": "补充标签×3",
+     "shape_id": "34/36/23",
+     "critical": true,
+     "note": "L4(846.5,286.4)/L5(840.9,318.3)/源文件(880.0,345.4)行右侧"
+    },
+    {
+     "id": "p3r1",
+     "type": "row",
+     "text": "数据分布/结构→补充梳理…信息",
+     "shape_id": "28/31",
+     "critical": true,
+     "note": "y414.2行"
+    },
+    {
+     "id": "p3r2",
+     "type": "row",
+     "text": "目录补齐→补充梳理数据目录中L4、L5和源文件的情况",
+     "shape_id": "32/33",
+     "critical": true,
+     "note": "y478.9行"
+    }
+   ],
+   "edges": [
+    {
+     "edge_id": "p13E01",
+     "from_obj": "数据目录方法",
+     "from_shape": null,
+     "to_obj": "三梳理(业务/系统/数据)",
+     "to_shape": "2/7/37",
+     "verb": "遵循",
+     "direction": "统领",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "题句27“遵循数据目录方法，补充梳理集团非结构化数据情况”明示；方法为文字性输入无独立shape"
+    },
+    {
+     "edge_id": "p13E02",
+     "from_obj": "panel:业务梳理",
+     "from_shape": "2/35",
+     "to_obj": "框架截图+三行",
+     "to_shape": "3/4/602/9/13/10/14/11/17",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "panel容器2(29.1,140.3 w278.5 h384.0)覆盖标题、截图与三行"
+    },
+    {
+     "edge_id": "p13E03",
+     "from_obj": "panel:系统梳理",
+     "from_shape": "7/24",
+     "to_obj": "系统清单+两行",
+     "to_shape": "38/39/62/40/49/45/55",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "panel容器7覆盖"
+    },
+    {
+     "edge_id": "p13E04",
+     "from_obj": "panel:数据梳理",
+     "from_shape": "37/67",
+     "to_obj": "系统清单框+阶梯+两行",
+     "to_shape": "5/6/74/90/20/28/31/32/33",
+     "verb": "范围",
+     "direction": "覆盖",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "panel容器37覆盖"
+    },
+    {
+     "edge_id": "p13E05",
+     "from_obj": "行标签:业务调研",
+     "from_shape": "9",
+     "to_obj": "说明:补充调研业务活动中非结构化数据的情况",
+     "to_shape": "13",
+     "verb": "说明",
+     "direction": "行对应",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "左标签框(17.4,343.8 w82.6)与右说明框(113.5,343.8)同行y对齐"
+    },
+    {
+     "edge_id": "p13E06",
+     "from_obj": "行标签:业务流程",
+     "from_shape": "10",
+     "to_obj": "说明:补充梳理涉及非结构化数据流程情况",
+     "to_shape": "14",
+     "verb": "说明",
+     "direction": "行对应",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "同行y=406.6/409.0对齐"
+    },
+    {
+     "edge_id": "p13E07",
+     "from_obj": "行标签:业务BI",
+     "from_shape": "11",
+     "to_obj": "说明:补充梳理非结构化数据的BI清单",
+     "to_shape": "17",
+     "verb": "说明",
+     "direction": "行对应",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "同行y=474.2对齐"
+    },
+    {
+     "edge_id": "p13E08",
+     "from_obj": "行标签:系统分布",
+     "from_shape": "40",
+     "to_obj": "说明:补充梳理…（分布于哪些系统，哪些部门）",
+     "to_shape": "49",
+     "verb": "说明",
+     "direction": "行对应",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "同行y=350.2对齐"
+    },
+    {
+     "edge_id": "p13E09",
+     "from_obj": "行标签:系统功能",
+     "from_shape": "45",
+     "to_obj": "说明:补充梳理…（上传附件等）",
+     "to_shape": "55",
+     "verb": "说明",
+     "direction": "行对应",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "同行y=446.6对齐"
+    },
+    {
+     "edge_id": "p13E10",
+     "from_obj": "行标签:数据分布/结构",
+     "from_shape": "28",
+     "to_obj": "说明:补充梳理…分布/数量/管理部门/结构等信息",
+     "to_shape": "31",
+     "verb": "说明",
+     "direction": "行对应",
+     "condition": "无",
+     "critical": false,
+     "status": "CONFIRMED_by_text",
+     "note": "同行y=414.2对齐"
+    },
+    {
+     "edge_id": "p13E11",
+     "from_obj": "行标签:目录补齐",
+     "from_shape": "32",
+     "to_obj": "说明:补充梳理数据目录中L4、L5和源文件的情况",
+     "to_shape": "33",
+     "verb": "说明",
+     "direction": "行对应",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同行y=478.9对齐；说明句点名L4、L5和源文件——与阶梯三处“补充”标签一一呼应"
+    },
+    {
+     "edge_id": "p13E12",
+     "from_obj": "L1数据域",
+     "from_shape": "74/52",
+     "to_obj": "L2数据主体",
+     "to_shape": "75/59",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "L1-L5编号文字明示层级；阶梯竖排逐行下移约24pt"
+    },
+    {
+     "edge_id": "p13E13",
+     "from_obj": "L2数据主体",
+     "from_shape": "75/59",
+     "to_obj": "L3业务对象",
+     "to_shape": "88/63",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同上"
+    },
+    {
+     "edge_id": "p13E14",
+     "from_obj": "L3业务对象",
+     "from_shape": "88/63",
+     "to_obj": "L4逻辑实体",
+     "to_shape": "90/65",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同上"
+    },
+    {
+     "edge_id": "p13E15",
+     "from_obj": "L4逻辑实体",
+     "from_shape": "90/65",
+     "to_obj": "L5属性",
+     "to_shape": "89/12",
+     "verb": "层级",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "同上"
+    },
+    {
+     "edge_id": "p13E16",
+     "from_obj": "L5属性",
+     "from_shape": "89/12",
+     "to_obj": "源表/源文件",
+     "to_shape": "20",
+     "verb": "延接(目录层→物理层)",
+     "direction": "单向↓",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "源表/源文件行(673.5,357.4)位于L5行(323.0)之下、其下分系统表/文件两支——阶梯延接为几何+命名暗示，无连线无绑定"
+    },
+    {
+     "edge_id": "p13E17",
+     "from_obj": "源表/源文件",
+     "from_shape": "20",
+     "to_obj": "系统表+文件",
+     "to_shape": "21/22",
+     "verb": "二分",
+     "direction": "并列分支",
+     "condition": "无",
+     "critical": true,
+     "status": "CONFIRMED_by_text",
+     "note": "“源表/源文件”斜杠命名与右侧并列两框（765.9/839.3,359.1）行列几何明示二分"
+    },
+    {
+     "edge_id": "p13E18",
+     "from_obj": "补充标签(L4)",
+     "from_shape": "34",
+     "to_obj": "L4逻辑实体行",
+     "to_shape": "90/65",
+     "verb": "标注",
+     "direction": "钉注",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "标签34(846.5,286.4)贴L4行右侧——行级钉注几何"
+    },
+    {
+     "edge_id": "p13E19",
+     "from_obj": "补充标签(L5)",
+     "from_shape": "36",
+     "to_obj": "L5属性行",
+     "to_shape": "89/12",
+     "verb": "标注",
+     "direction": "钉注",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "标签36(840.9,318.3)贴L5行右侧"
+    },
+    {
+     "edge_id": "p13E20",
+     "from_obj": "补充标签(源文件)",
+     "from_shape": "23",
+     "to_obj": "源表/源文件行",
+     "to_shape": "20/22",
+     "verb": "标注",
+     "direction": "钉注",
+     "condition": "无",
+     "critical": true,
+     "status": "CANDIDATE_D",
+     "note": "标签23(880.0,345.4)贴源文件行右上；三处补充与目录补齐说明句33“L4、L5和源文件”一一呼应"
+    }
+   ],
+   "must_preserve": [
+    "题句整句",
+    "三panel标题+两处“百丽系统清单”同名（38与5，源文两处同名不改正）",
+    "八行说明整句（含两处括注原文）",
+    "L1-L5阶梯五级+源表/源文件延接（L2作“数据主体”——与p7/p9“L2数据主题”一字之差，按本页原文保留）",
+    "系统表/文件二分支",
+    "三枚“补充”标签位置（L4/L5/源文件三行）",
+    "数据梳理panel上半为无截图的框（标题5+框6），与中panel带截图不同"
+   ],
+   "reading_path": [
+    "题句→左panel业务梳理：框架截图→业务调研/业务流程/业务BI三行",
+    "中panel系统梳理：系统清单截图→系统分布/系统功能两行",
+    "右panel数据梳理：系统清单框→L1→L5阶梯（L4/L5钉补充）→源表/源文件（钉补充）→系统表/文件→数据分布/结构、目录补齐两行"
+   ],
+   "unknowns": [
+    "U1【边】L5→源表/源文件延接无连线，为阶梯竖排+命名暗示；C代理若复刻为连线需注明推断",
+    "U2【名】本页L2“数据主体”与p7/p9“L2数据主题”异写（主体/主题），源文如此，两处均保留"
+   ],
+   "misread_risks": [
+    "勿把“补充”标签当独立节点——是行级钉注",
+    "数据梳理panel的“百丽系统清单”(5)与系统梳理panel同名但无截图，勿补图",
+    "L2“数据主体”勿“统一”成“数据主题”",
+    "阶梯是层级目录不是流程步骤"
+   ]
+  }
+ }
+}

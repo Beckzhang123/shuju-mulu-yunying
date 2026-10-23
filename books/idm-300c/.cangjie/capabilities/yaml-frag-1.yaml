@@ -1,0 +1,162 @@
+# yaml-frag-1.yaml — 域组蒸馏片段: 第1章 + 跨域通用层 (6 簇)
+# 供合并进 verified.yaml 的 capabilities: 列表; schema: schemas/capability.schema.json
+# 来源: 第1章 体系总览 (PDF p028-057) + 序一 (p006-008) + 各域实施指南实例 (第3/4/5/7/8章)
+
+capabilities:
+  - capability_id: cap.idm.intel-paradigm
+    revision: 1
+    status: active
+    slug: intel-paradigm
+    title: 智能化数据管理总体范式（人治→智治/AI从辅助到协作者）
+    importance: critical
+    importance_rationale: >
+      I-T0（建立智能化数据管理整体认知与框架）的定盘星：全书总范式（职责让渡+三重突破+人与AI协同）
+      是其余 13 域全部能力卡的框架前提——若把"智能化"误读为"采购 AI 工具嵌入现有流程"，
+      下游所有域卡的建议都会偏离原书"重构组织架构/流程规范/技术体系"立场（g01 why_it_matters 明示
+      此风险）。四大问题诊断是各域智能化立项论证的公共起点。
+    one_liner: 判断智能化方案是否真在"让渡治理职责给算法"，而非只做工具升级——用四大问题诊断现状、三重突破定目标、职责让渡清单定人机分工。
+    intents:
+      - 建立数据管理智能化总体认知与顶层叙事
+      - 评审智能化方案是治理模式重构还是外挂工具
+      - 用四大问题诊断组织现状痛点
+      - 设计治理职责的人机让渡分工
+    keywords: [人治到智治, 职责让渡, 三重突破, 技术革新, 模式进化, 效率跃迁, 人与AI协同, 数字同事, 智能化数据管理, intelligent data management, human-AI collaboration, AI-native data governance, paradigm shift]
+    card: cards/intel-paradigm.md
+    also_read: []
+    source_evidence:
+      - source_id: src-main-book
+        location: "第1章 1.1/1.4/1.5/1.5.1/1.8, PDF p029/p036-040/p052-053; 序一 PDF p006-008"
+    promotion:
+      destination: router
+
+  - capability_id: cap.idm.five-principles
+    revision: 1
+    status: active
+    slug: five-principles
+    title: 智能化五原则（目标导向/赋能增效/流程内嵌/协同作战/质量筑基）
+    importance: critical
+    importance_rationale: >
+      I-T0 的决策核心：五原则（第1章1.6，PDF p046-048）是"该不该上AI、人机怎么分工、AI放哪、
+      谁来做、数据底子"五类决策的准则层，横切全部 13 个功能域卡；其"赋能增效=责任在人"是全书
+      高置信自动/低置信人工复核通行做法的原则来源，"目标导向三筛选"直接防 ce05"为AI而AI"
+      反例——遗漏此卡则场景筛选与人机分工失去判据。
+    one_liner: 智能化转型五条决策准则——场景过三筛选才立项、责任锚点在人、AI嵌入流程节点而非旁路、三方专家协同、数据质量关口前移。
+    intents:
+      - 判断某场景该不该上AI（三筛选条件）
+      - 设计人机分工与责任归属
+      - 检验方案是流程内嵌还是孤岛外挂
+      - 组建AI专家×数据管理专家×业务专家团队
+      - 检查AI训练数据质量与样本代表性
+    keywords: [智能化五原则, 目标导向, 赋能增效, 流程内嵌, 协同作战, 质量筑基, 为AI而AI, 人机协同, 关口前移, 样本代表性, five principles, augment not replace, human-in-the-loop, goal-oriented AI adoption]
+    card: cards/five-principles.md
+    also_read: []
+    source_evidence:
+      - source_id: src-main-book
+        location: "第1章 1.6/1.6.1-1.6.5/1.7.1/1.8, PDF p046-048/p053"
+    promotion:
+      destination: router
+
+  - capability_id: cap.idm.pdoc-activity
+    revision: 1
+    status: active
+    slug: pdoc-activity
+    title: P-D-O-C活动框架（规划/开发/运行/控制七活动闭环）
+    importance: high
+    importance_rationale: >
+      I-T0+I-TX 的流程脊柱：第1章1.7（PDF p048-051）给出企业级智能化项目从活动规划、场景识别、
+      模型开发、集成部署、效果评价、控制机制到优化改进的七活动总流程，各域实施方案与管理制度
+      均按此骨架展开；含全书最典型的口径陷阱（第1章P-D-O-C vs 语境图PCDO vs 第4章字母异常
+      vs 第8章P-D-C-O=Plan-Do-Check-Operate），不勘误则跨章引用必串义。
+    one_liner: 用七活动闭环管智能化项目：P规划(五维排序+场景四特征筛选)→D开发(元数据先行+无缝嵌入并输出流程变革点)→O运行(四维评价+四根因优化)→C控制(三层规范+伦理边界)。
+    intents:
+      - 编排智能化项目从规划到优化的全流程
+      - 做活动优先级排序与场景识别筛选
+      - 评价智能化应用效果并排查效果波动
+      - 建立智能化活动规范与智能体模型台账
+    keywords: [P-D-O-C, 活动规划, 场景识别, 模型开发, 集成部署, 效果评价, 控制机制, 优化改进, 数据漂移, 概念漂移, 模型幻觉, PCDO, P-D-C-O, planning-development-operation-control, AI project lifecycle]
+    card: cards/pdoc-activity.md
+    also_read: []
+    source_evidence:
+      - source_id: src-main-book
+        location: "第1章 1.7.1-1.7.7, PDF p048-051; 1.9 PCDO使用规则 p055; 勘误参照: 第4章图4-1(p134原文行), 第8章(p257)"
+    promotion:
+      destination: router
+
+  - capability_id: cap.idm.sipoc-context
+    revision: 1
+    status: active
+    slug: sipoc-context
+    title: 语境关系图（SIPOC六层三明治）——各域知识的标准表达结构
+    importance: critical
+    importance_rationale: >
+      全书最重要的一致性结构（g06）：本书除第1章外13章均以语境关系图为主体结构展开编写
+      （PDF p053），六层三明治（定义/目标-输入/供应者-活动P-C-D-O-交付成果/消费者-参与者-
+      方法/工具/度量指标）是读任何一章、写任何一域方案的通用地图；配套DAMA六边形1目标+6要素
+      检查表是立项/评审的完整性标尺。遗漏此卡则无法按原书口径解析与产出域级方案。
+    one_liner: 一页纸表达一个数据管理域：中心定义目标、左侧输入供应者、活动按P/C/D/O分组、右侧交付物消费者、下方参与者、底层方法工具度量——输入输出跨域衔接，六边形七问查完整性。
+    intents:
+      - 解析本书/DMBOK任一章的语境关系图骨架
+      - 为某数据管理域写智能化方案的标准结构
+      - 评审域方案的要素完整性与跨域输入输出链
+      - 用六边形1目标+6要素做立项/审计检查表
+    keywords: [语境关系图, SIPOC, 六层三明治, 输入活动输出, 交付成果, 度量指标, DAMA六边形图, 环境因素, 知识领域模板, context diagram, SIPOC model, DAMA context diagram]
+    card: cards/sipoc-context.md
+    also_read: []
+    source_evidence:
+      - source_id: src-main-book
+        location: "第1章 1.2/1.3.1/1.8/1.9, PDF p031-033/p052-055; 实例: 第4章语境图 PDF p122"
+    promotion:
+      destination: router
+
+  - capability_id: cap.idm.metrics-build
+    revision: 1
+    status: active
+    slug: metrics-build
+    title: 度量指标体系构建法（通用三指标+公式+四类口径+阈值规则）
+    importance: high
+    importance_rationale: >
+      I-TX 跨域通用件与"度量先行"命题的落点：第1章1.9（PDF p055-056）给出全书13域共用的
+      通用三指标（效率提升/周期压缩/人员依赖减少）及公式，各章度量节均声明"引用并实例化"；
+      PCDO三阶段使用规则（p055）决定指标在项目中的使用位置。无此卡则智能化项目验收只能
+      用技术指标自证（ce05 症状），ROI 汇报无口径。
+    one_liner: 先定智能化前基线，再用三通用指标（效率提升率/周期压缩/人员依赖减少含成本公式）+效率质量成本价值四类域扩展，阈值带前提条件，指标嵌入PCDO三阶段使用点。
+    intents:
+      - 为智能化项目设计KPI与验收标准
+      - 计算效率提升率/周期压缩/人员依赖减少
+      - 把人力与培养成本节约折算为ROI
+      - 为某域方案写度量指标章节
+      - 评审指标体系的口径/基线/前提/阈值
+    keywords: [度量指标, 效率提升率, 周期压缩, 人员依赖减少, 成本降低公式, 基线, 阈值, 置信度分流, PCDO使用, KPI, metrics, efficiency gain, cycle time reduction, ROI, before-after baseline]
+    card: cards/metrics-build.md
+    also_read: []
+    source_evidence:
+      - source_id: src-main-book
+        location: "第1章 1.9.1-1.9.3 + 1.7.5, PDF p050/p055-056; 域实例: 第3章 p109-110, 第6章 p217-218, 第7章 p247"
+    promotion:
+      destination: router
+
+  - capability_id: cap.idm.impl-path
+    revision: 1
+    status: active
+    slug: impl-path
+    title: 智能化实施路径模式（试点→复制→优化+四阶段/三阶段演进）
+    importance: high
+    importance_rationale: >
+      I-TX 跨域通用（各章实施指南的公共模式）与命题#8"智能化是演进不是一步到位"的载体：
+      第1章三步走（p045）+第3章四阶段（p112-113）+第5章三阶段MVP（p175）+第8章能力三期
+      （p276/p290-293）构成范围轴与能力轴两维演进框架，配套变革管理四手段与成功要素。
+      遗漏此卡则路线图设计只能照抄单域模板，易把项目内生命周期误当推广节奏。
+    one_liner: 智能化按两轴演进——范围轴试点验证→标准复制→持续优化（防点状创新孤岛化），能力轴辅助增强→原生融合→自治进化（平滑过渡不推翻存量），试点设验收门，未达预期不硬推。
+    intents:
+      - 制定组织级智能化实施路线图与阶段划分
+      - 选择试点域/场景并设计试点验收门
+      - 规划试点成功后的标准复制与推广机制
+      - 定位组织当前演进阶段与人机配比深度
+    keywords: [实施路径, 三步走, 试点验证, 标准复制, 持续优化, 四阶段, MVP, 辅助增强期, 原生融合期, 自治进化期, 变革管理, 点状创新, implementation path, phased rollout, pilot-then-scale]
+    card: cards/impl-path.md
+    also_read: []
+    source_evidence:
+      - source_id: src-main-book
+        location: "第1章 1.5.5, PDF p045; 第3章 3.11.1, PDF p112-117; 第5章 5.11.1-5.11.2, PDF p175-176; 第8章 8.7/8.10, PDF p276/p290-293"
+    promotion:
+      destination: router

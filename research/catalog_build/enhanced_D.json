@@ -1,0 +1,3980 @@
+[
+ {
+  "id": "10.1-A01",
+  "name": "IT客户需求信号挖掘",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "需求单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "需求管理工具实体未入平台目录，需求池/ITSM待接入"
+   },
+   {
+    "logic": "工单文本",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "词典关键发现：平台仅SQL工单/质量工单/防火墙工单模板3类工单实体，IT服务台工单正文未目录化"
+   },
+   {
+    "logic": "客户沟通记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "会话/纪要语料库待建"
+   },
+   {
+    "logic": "业务规划文档",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "规划文档库未目录化"
+   }
+  ],
+  "knowledge_raw": "需求信号分类与优先级判定规则（L1→L2）",
+  "training_raw": "需求分类标注集",
+  "reasoning_raw": "需求信号清单+优先级建议（抽审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "字段：需求单来源/状态/紧急度；Chunk：沟通记录切片；单条语义：需求分类规则条目；推理实例：单条信号记录（来源/分类/评分/确认态）",
+  "facts_note": "4源：4待补——IT服务台工单正文未目录化为主因"
+ },
+ {
+  "id": "10.1-A02",
+  "name": "IT客户能力与环境评估",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "客户组织与环境清单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "无对应实体；组织侧可近似引用共享源员工主数据(org_platform.all_employee_merge含组织ID)，环境清单待补"
+   },
+   {
+    "logic": "账号活跃数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "账号行为数据未目录化，IAM/SSO待接入(10.3-A08同源)"
+   },
+   {
+    "logic": "培训记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "培训系统实体未入目录，人力资源域词典未共享培训实体"
+   }
+  ],
+  "knowledge_raw": "能力成熟度分级与环境风险本体（L2）",
+  "training_raw": "评估案例集",
+  "reasoning_raw": "能力画像+环境风险清单（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：账号活跃度/系统使用频次；单条语义：成熟度分级条目；推理实例：单条客户评估记录",
+  "facts_note": "3源：3待补——客户域实体整体缺位"
+ },
+ {
+  "id": "10.1-A03",
+  "name": "IT资产盘点与资源需求评估",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "IT资产台账",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "IT资源管理20实体(主机/机柜/机房/网段/VPN)覆盖硬件口径，软件资产维度待补"
+   },
+   {
+    "logic": "CMDB",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "平台无CMDB专属实体，主机信息表仅静态台账；自动发现/配置项关系未目录化"
+   },
+   {
+    "logic": "许可证清单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "许可证实体未见(10.8-A03同源)"
+   },
+   {
+    "logic": "云资源",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "FinOps云资源未目录化，云平台账单/标签待接入(10.8-A01同源)"
+   }
+  ],
+  "knowledge_raw": "盘点差异与资源缺口判定规则（L2）",
+  "training_raw": "历史盘点差异案例集",
+  "reasoning_raw": "缺口报告+补配建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：资产状态/在用率/许可数；Triple：资产-归属-使用人；单条语义：缺口判定规则；推理实例：单条缺口评估",
+  "facts_note": "4源：2近似+2待补——硬件资产近似可挂，CMDB关系/许可证/云资源待补"
+ },
+ {
+  "id": "10.1-A04",
+  "name": "IT服务需求预测",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "请求量时序",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "服务台请求量历史未目录化(10.6-A03同源)"
+   },
+   {
+    "logic": "业务日历",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "日历实体未入目录"
+   },
+   {
+    "logic": "促销与编制计划",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "促销计划在零售域门店营促销目录、编制计划在人力资源域，跨域词典均未共享，待跨域挂接"
+   }
+  ],
+  "knowledge_raw": "需求驱动因子模型（L2）",
+  "training_raw": "时序预测训练集",
+  "reasoning_raw": "分服务需求预测曲线（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：请求量/服务类别/时段；单条语义：驱动因子规则条目；推理实例：单次预测记录（口径/版本/误差）",
+  "facts_note": "3源：3待补——请求量历史与跨域计划源均待补"
+ },
+ {
+  "id": "10.1-A05",
+  "name": "IT机会识别与优先级评分",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "需求池",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "需求池实体未目录化(10.4-A02同源)"
+   },
+   {
+    "logic": "技术雷达",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "技术雷达为自建评估表，平台无实体(10.2-A02/A28同源)"
+   },
+   {
+    "logic": "痛点访谈",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "访谈语料库待建"
+   }
+  ],
+  "knowledge_raw": "机会评分卡规则——价值×可行性（L2）",
+  "training_raw": "历史立项评分案例",
+  "reasoning_raw": "机会清单+排序（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：访谈切片；字段：评分维度值；单条语义：评分卡条目；推理实例：单条机会评分记录",
+  "facts_note": "3源：3待补——机会识别类自建资产待建库"
+ },
+ {
+  "id": "10.1-A06",
+  "name": "变革方案与业务案例生成（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "变革模板",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "模板库待建"
+   },
+   {
+    "logic": "历史业务案例",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "案例库待建"
+   },
+   {
+    "logic": "成本数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT成本口径实体未见，财务管理域跨域词典待确认"
+   }
+  ],
+  "knowledge_raw": "业务案例结构语义（L1）",
+  "training_raw": "案例生成语料",
+  "reasoning_raw": "案例草案（全审，辅助型人工定稿）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：历史案例切片；单条语义：案例章节模板条目；推理实例：单份案例草案+确认态",
+  "facts_note": "3源：3待补——变革管理语料与IT成本实体缺位"
+ },
+ {
+  "id": "10.1-A07",
+  "name": "IT服务营销与宣传内容生成",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "服务目录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "平台无IT服务目录实体(10.1-A11/10.2-A15同源)"
+   },
+   {
+    "logic": "成功案例",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "案例库待建"
+   },
+   {
+    "logic": "宣传素材库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "素材库待建"
+   }
+  ],
+  "knowledge_raw": "受众与风格适配规则（L1）",
+  "training_raw": "品牌宣传语料",
+  "reasoning_raw": "宣传文案/材料（抽审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：案例与素材切片；单条语义：受众适配条目；推理实例：单篇文案+采用状态",
+  "facts_note": "3源：3待补——服务目录无实体为阻塞项"
+ },
+ {
+  "id": "10.1-A08",
+  "name": "SLA绩效评估与指标推荐",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "SLA合同",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "SLA合同库未目录化"
+   },
+   {
+    "logic": "监控达标数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "IT监控数据未目录化，平台仅数据质量告警实体"
+   },
+   {
+    "logic": "事件单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT服务台工单正文未目录化"
+   },
+   {
+    "logic": "站点可靠性指标",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "IT指标目录457项含工单/告警类代表指标，SRE专项指标(可用率/MTTR)需逐项对齐"
+   }
+  ],
+  "knowledge_raw": "SLA指标体系与达标判定本体（L2）",
+  "training_raw": "指标推荐案例集",
+  "reasoning_raw": "达标报告+指标建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：SLA达成率/MTTR；单条语义：指标定义与达标规则条目；推理实例：单期评估记录",
+  "facts_note": "4源：1近似+3待补——SLA三源缺位，仅指标侧近似"
+ },
+ {
+  "id": "10.1-A09",
+  "name": "服务绩效问题诊断与改进建议",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "SLA违约记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "SLA数据未目录化"
+   },
+   {
+    "logic": "事件与问题单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT服务台工单正文未目录化"
+   },
+   {
+    "logic": "改进文档",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "改进文档库待建"
+   }
+  ],
+  "knowledge_raw": "绩效归因与改进措施映射规则（L2）",
+  "training_raw": "历史改进案例",
+  "reasoning_raw": "诊断+改进建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：改进文档切片；Triple：问题-根因-措施；推理实例：单条诊断建议",
+  "facts_note": "3源：3待补——SLA与工单源缺位"
+ },
+ {
+  "id": "10.1-A10",
+  "name": "客户反馈满意度分析",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "满意度调查文本",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "调查文本库待建"
+   },
+   {
+    "logic": "投诉工单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "工单正文未目录化"
+   },
+   {
+    "logic": "NPS评分",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "评分数据未目录化"
+   }
+  ],
+  "knowledge_raw": "情感与主题分类规则（L1）",
+  "training_raw": "情感主题标注集",
+  "reasoning_raw": "满意度洞察报告（抽审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：开放反馈切片；单条语义：主题分类条目；推理实例：单条反馈分类记录",
+  "facts_note": "3源：3待补——客户声音(VOC)数据整体未目录化"
+ },
+ {
+  "id": "10.1-A11",
+  "name": "IT服务目录条目智能维护",
+  "l1": "10 信息科技",
+  "l2": "10.1 管理业务用户关系",
+  "facts": [
+   {
+    "logic": "服务目录表",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "主锚10.2-A15同源；平台无服务目录实体，服务支持仅7实体"
+   },
+   {
+    "logic": "工单分类数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "仅SQL工单/质量工单含类型属性，分类体系数据未目录化"
+   },
+   {
+    "logic": "服务元数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "服务元模型待定义后入目录"
+   }
+  ],
+  "knowledge_raw": "服务分类与条目规范本体（L2）",
+  "training_raw": "目录条目标注集",
+  "reasoning_raw": "条目新增/修订建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：条目状态/Owner/口径；单条语义：分类规范条目；推理实例：单条目录变更建议",
+  "facts_note": "3源：3待补——服务目录本体缺位(主锚10.2-A15)"
+ },
+ {
+  "id": "10.2-A01",
+  "name": "IT战略情报构建与威胁机会识别",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "行业报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "外部情报库待建"
+   },
+   {
+    "logic": "竞品与政策情报",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "外部情报库待建"
+   },
+   {
+    "logic": "内部绩效(表)",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "IT指标目录457项为内部绩效口径基础，战略视角聚合指标待定义"
+   }
+  ],
+  "knowledge_raw": "威胁机会判定框架（L1→L2）",
+  "training_raw": "情报摘要语料",
+  "reasoning_raw": "战略情报简报（抽审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk：情报源切片；Triple：趋势-影响-业务域；单条语义：威胁机会判定条目；推理实例：单期简报记录",
+  "facts_note": "3源：1近似+2待补——外部情报待建，内部绩效近似挂指标目录"
+ },
+ {
+  "id": "10.2-A02",
+  "name": "新兴技术监控与技术雷达映射",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "新兴技术动态",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "技术情报库待建"
+   },
+   {
+    "logic": "论文专利",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "论文/专利库待建(10.2-A12/A29同源)"
+   },
+   {
+    "logic": "POC报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "POC报告库待建(10.2-A12/A24同源)"
+   },
+   {
+    "logic": "雷达表",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "技术雷达自建表待建(10.1-A05同源)"
+   }
+  ],
+  "knowledge_raw": "技术成熟度与雷达象限映射规则（L2）",
+  "training_raw": "技术分类标注集",
+  "reasoning_raw": "雷达更新建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：技术资讯切片；单条语义：象限判定规则；推理实例：单技术条目评估",
+  "facts_note": "4源：4待补——技术情报类语料库整体待建"
+ },
+ {
+  "id": "10.2-A03",
+  "name": "数字化转型战略草案生成（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "转型材料",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "转型材料库待建"
+   },
+   {
+    "logic": "标杆案例",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "标杆案例库待建"
+   },
+   {
+    "logic": "现状诊断(表)",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "派生表：可由IT指标目录457项聚合生成，诊断表实体本身待建"
+   }
+  ],
+  "knowledge_raw": "战略框架模板语义（L1）",
+  "training_raw": "战略语料",
+  "reasoning_raw": "战略草案（全审，管理层定稿）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：标杆案例切片；推理实例：单版草案+评审状态",
+  "facts_note": "3源：3待补——转型语料待建，诊断表为派生资产"
+ },
+ {
+  "id": "10.2-A04",
+  "name": "IT价值标准生成与基准对标（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "业界基准数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "外部基准库(Gartner/IDC等)待引入"
+   },
+   {
+    "logic": "内部绩效(表)",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "同10.2-A01内部绩效口径"
+   }
+  ],
+  "knowledge_raw": "价值标准语义（L1）",
+  "training_raw": "对标案例集",
+  "reasoning_raw": "标准草案+对标结果（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：基准指标值；单条语义：价值标准条目；推理实例：单次对标记录",
+  "facts_note": "2源：1近似+1待补——基准库待引入，内部绩效近似"
+ },
+ {
+  "id": "10.2-A05",
+  "name": "IT组合投资平衡优化建议",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "项目组合台账",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "近似",
+    "note": "tb项目信息表仅项目ID/编码两属性，组合视角(预算/进度/状态聚合)字段待补"
+   },
+   {
+    "logic": "预算",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT预算实体未见，财务管理域跨域挂接待确认"
+   },
+   {
+    "logic": "风险登记册",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "风险登记实体未目录化(10.3-A01同源)"
+   }
+  ],
+  "knowledge_raw": "投资平衡约束——风险×回报×战略契合（L1）",
+  "training_raw": "组合配置案例",
+  "reasoning_raw": "平衡配置建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：项目-依赖-资源冲突；单条语义：平衡约束条目；推理实例：单版配置方案",
+  "facts_note": "3源：1近似+2待补——组合台账近似挂项目主数据，预算/风险待补"
+ },
+ {
+  "id": "10.2-A06",
+  "name": "IT投资项目智能评估（含项目立项）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "立项书",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/项目立项(钉钉/TB立项附件)",
+    "platform_name": "钉钉/TB立项附件",
+    "type": "RAG语料",
+    "match": "近似",
+    "note": "项目立项子路径有钉钉/TB立项附件可挂接，结构化立项字段待提取"
+   },
+   {
+    "logic": "可研报告",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/项目立项(钉钉/TB立项附件)",
+    "platform_name": "钉钉/TB立项附件",
+    "type": "RAG语料",
+    "match": "近似",
+    "note": "同立项附件子路径，非结构化口径"
+   },
+   {
+    "logic": "历史项目绩效(表)",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "项目绩效指标需从IT指标目录逐项对齐"
+   }
+  ],
+  "knowledge_raw": "立项评估准则本体（L1→L2）",
+  "training_raw": "历史立项决策案例",
+  "reasoning_raw": "评估报告+立项建议（全审；H1：立项拍板留人）",
+  "form": "L1→L2",
+  "red": "H1",
+  "l5_raw": "Chunk：可研报告切片；单条语义：评估准则条目；推理实例：单项目评估记录",
+  "facts_note": "3源：3近似——立项附件子路径可挂，绩效近似指标目录"
+ },
+ {
+  "id": "10.2-A07",
+  "name": "IT项目优先级多准则排序",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "项目清单",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "已匹配",
+    "note": "tb项目信息表直接对应；属性仅项目ID/编码，丰富度待补"
+   },
+   {
+    "logic": "资源约束",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "资源约束实体未目录化(10.2-A32同源)"
+   },
+   {
+    "logic": "价值评分",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "评分表待建"
+   }
+  ],
+  "knowledge_raw": "多准则权重与排序规则（L2，可机审）",
+  "training_raw": "排序案例集",
+  "reasoning_raw": "优先级序列（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：各准则得分；单条语义：权重与排序规则；推理实例：单版排序结果",
+  "facts_note": "3源：1已匹配+2待补——项目清单直连TB项目表"
+ },
+ {
+  "id": "10.2-A08",
+  "name": "IT资源与战略优先级匹配优化",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "资源投入台账",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "工时/投入填报未目录化(10.2-A21同源)"
+   },
+   {
+    "logic": "战略主题映射",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "战略主题映射表待建"
+   }
+  ],
+  "knowledge_raw": "匹配度评估规则（L1）",
+  "training_raw": "匹配案例",
+  "reasoning_raw": "资源调整建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：资源-项目-战略主题；单条语义：匹配度规则；推理实例：单条匹配评估",
+  "facts_note": "2源：2待补——资源投入与战略映射均待补"
+ },
+ {
+  "id": "10.2-A09",
+  "name": "IT组合与业务目标对齐分析",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "业务战略目标",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "战略文档库待建"
+   },
+   {
+    "logic": "组合清单",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "已匹配",
+    "note": "项目清单口径直连tb项目信息表，组合属性待补"
+   },
+   {
+    "logic": "KPI",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "IT指标目录457项，对齐类KPI需逐项确认"
+   }
+  ],
+  "knowledge_raw": "对齐映射语义（L1）",
+  "training_raw": "对齐案例",
+  "reasoning_raw": "对齐度分析（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：项目-支撑-业务目标；单条语义：对齐规则；推理实例：单期对齐分析",
+  "facts_note": "3源：1已匹配+1近似+1待补——组合清单直连，KPI近似"
+ },
+ {
+  "id": "10.2-A10",
+  "name": "企业架构原则草案生成（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "架构资产",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "架构制品库未目录化(10.2-A11/A13/10.4-A04同源)"
+   },
+   {
+    "logic": "行业框架",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "TOGAF等框架文档库待建"
+   }
+  ],
+  "knowledge_raw": "原则模板语义（L1）",
+  "training_raw": "架构原则语料",
+  "reasoning_raw": "原则草案（全审，架构委员会定）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：框架文档切片；推理实例：单条原则草案+评审态",
+  "facts_note": "2源：2待补——企业架构资产库整体待建"
+ },
+ {
+  "id": "10.2-A11",
+  "name": "企业架构治理与合规审查（含漂移/符合性）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "架构制品库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "架构制品库未目录化"
+   },
+   {
+    "logic": "项目设计文档",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "设计文档库待建(10.4-A04同源)"
+   },
+   {
+    "logic": "技术选型",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "选型记录实体未见；GraphRAG依赖图谱需CMDB/架构关系接入后构建"
+   }
+  ],
+  "knowledge_raw": "架构标准与漂移判定本体（L2）",
+  "training_raw": "违规案例标注集",
+  "reasoning_raw": "合规结论+漂移清单（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Triple：组件-依赖-违规；单条语义：架构标准条目；推理实例：单项目审查记录",
+  "facts_note": "3源：3待补——架构治理三源均待补，图谱无依赖实体"
+ },
+ {
+  "id": "10.2-A12",
+  "name": "技术研究洞察生成",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "论文",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "文献库待建"
+   },
+   {
+    "logic": "专利",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "专利库待建"
+   },
+   {
+    "logic": "POC报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "POC库待建(10.2-A02同源)"
+   }
+  ],
+  "knowledge_raw": "洞察提炼框架（L1）",
+  "training_raw": "综述语料",
+  "reasoning_raw": "研究洞察报告（抽审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：文献切片；单条语义：提炼框架条目；推理实例：单篇洞察+采用态",
+  "facts_note": "3源：3待补——研究情报三源待建"
+ },
+ {
+  "id": "10.2-A13",
+  "name": "EA视角项目价值分析与重排序输入",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "项目清单",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "已匹配",
+    "note": "tb项目信息表直接对应"
+   },
+   {
+    "logic": "架构依赖图谱",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "平台无依赖关系实体，GraphRAG待CMDB/架构库接入后构建"
+   }
+  ],
+  "knowledge_raw": "EA价值评估规则（L1）",
+  "training_raw": "价值评估案例",
+  "reasoning_raw": "重排序建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：项目-复用-架构资产；单条语义：EA价值规则；推理实例：单项目价值评估",
+  "facts_note": "2源：1已匹配+1待补——项目清单直连，架构图谱待CMDB"
+ },
+ {
+  "id": "10.2-A14",
+  "name": "IT服务运营与流程要求识别",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "流程框架",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "ITIL等流程框架文档库待建"
+   },
+   {
+    "logic": "工单数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "平台仅SQL工单/质量工单/防火墙工单模板3类实体，流程类工单正文未目录化"
+   },
+   {
+    "logic": "服务目录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "无服务目录实体(10.1-A07同源)"
+   }
+  ],
+  "knowledge_raw": "流程要求识别模板（L1→L2）",
+  "training_raw": "流程文档语料",
+  "reasoning_raw": "要求清单（全审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk：流程文档切片；单条语义：要求条目；推理实例：单版要求清单",
+  "facts_note": "3源：3待补——流程侧三源均待补"
+ },
+ {
+  "id": "10.2-A15",
+  "name": "IT服务目录自动构建与维护",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "CMDB",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "主机信息表为静态资产台账，服务发现所需自动发现/关系数据未目录化"
+   },
+   {
+    "logic": "工单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT服务台工单正文未目录化，仅3类工单实体部分覆盖信号面"
+   },
+   {
+    "logic": "监控告警",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "平台仅数据质量告警实体(deepexi)，IT基础设施监控告警未目录化"
+   }
+  ],
+  "knowledge_raw": "服务分类本体（L2）",
+  "training_raw": "服务条目标注集",
+  "reasoning_raw": "目录构建/更新建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Triple：CI-支撑-服务；单条语义：服务分类条目；推理实例：单条目录更新",
+  "facts_note": "3源：1近似+2待补——服务发现三信号源均无目录实体(主锚)"
+ },
+ {
+  "id": "10.2-A16",
+  "name": "IT绩效监控分析与偏差预警",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "KPI时序",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "时序",
+    "match": "近似",
+    "note": "IT指标目录登记指标定义，时序明细需指标平台落库"
+   },
+   {
+    "logic": "项目进度",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "近似",
+    "note": "tb项目信息表为主数据，进度/里程碑明细待项目管理工具接入"
+   }
+  ],
+  "knowledge_raw": "偏差阈值与预警规则（L2）",
+  "training_raw": "偏差识别案例",
+  "reasoning_raw": "偏差预警（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：KPI实际vs目标；单条语义：阈值规则；推理实例：单条预警记录",
+  "facts_note": "2源：2近似——KPI与进度均近似挂接"
+ },
+ {
+  "id": "10.2-A17",
+  "name": "IT绩效KPI体系生成（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "战略目标",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "战略文档库待建"
+   },
+   {
+    "logic": "历史KPI",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "IT指标目录457项含历史口径"
+   }
+  ],
+  "knowledge_raw": "KPI分解语义（L1）",
+  "training_raw": "指标体系案例",
+  "reasoning_raw": "KPI体系草案（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：指标定义/口径；单条语义：分解规则条目；推理实例：单版KPI草案",
+  "facts_note": "2源：1近似+1待补——KPI体系基于指标目录近似生成"
+ },
+ {
+  "id": "10.2-A18",
+  "name": "整体IT绩效指标分析与质量符合性判定",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "全域KPI数据",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "457项IT指标为全域口径基础，逐项对齐待补"
+   },
+   {
+    "logic": "质量标准",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "质量标准文档库待建(10.5-A05存量标准同源)"
+   }
+  ],
+  "knowledge_raw": "符合性判定规则（L2）",
+  "training_raw": "绩效评估案例",
+  "reasoning_raw": "绩效判定报告（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：指标值/达标态；单条语义：符合性规则；推理实例：单期判定记录",
+  "facts_note": "2源：1近似+1待补——全域KPI近似，质量标准待建"
+ },
+ {
+  "id": "10.2-A19",
+  "name": "IT财务绩效分析与盈利预测",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "IT预算",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT预算实体未见，财务管理域跨域词典待确认"
+   },
+   {
+    "logic": "实际成本",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "同上，IT成本中心口径待补"
+   },
+   {
+    "logic": "云账单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "FinOps云账单未目录化(10.8-A01同源)"
+   },
+   {
+    "logic": "分摊规则",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "分摊规则表待建"
+   }
+  ],
+  "knowledge_raw": "财务绩效分析语义（L2）",
+  "training_raw": "盈利预测训练集",
+  "reasoning_raw": "财务分析+盈利预测（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：预算执行率/单位成本；单条语义：分析模型条目；推理实例：单期预测记录",
+  "facts_note": "4源：4待补——IT财务四源均缺位(跨域+FinOps)"
+ },
+ {
+  "id": "10.2-A20",
+  "name": "IT价值与收益成本分析",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "项目投入",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "投入填报未目录化(10.2-A21同源)"
+   },
+   {
+    "logic": "业务收益数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "指标",
+    "match": "未匹配-待补",
+    "note": "收益口径多在零售/财务指标目录，共享源词典未含收益类指标，跨域挂接待扩展"
+   }
+  ],
+  "knowledge_raw": "收益识别与摊销规则（L1）",
+  "training_raw": "收益分析案例",
+  "reasoning_raw": "价值分析报告（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：投入/收益/回收期；单条语义：摊销规则；推理实例：单项目价值分析",
+  "facts_note": "2源：2待补——价值口径跨域待补"
+ },
+ {
+  "id": "10.2-A21",
+  "name": "IT资源配置优化建议（含项目资源投入分析）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "资源投入填报",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "填报实体未目录化"
+   },
+   {
+    "logic": "工时",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "工时数据未目录化；人员基础可参考共享源员工主数据"
+   },
+   {
+    "logic": "容量",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "容量数据未目录化(10.7-A06同源)"
+   }
+  ],
+  "knowledge_raw": "配置优化模型规则（L1）",
+  "training_raw": "配置案例",
+  "reasoning_raw": "优化建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：人时/利用率；单条语义：优化规则条目；推理实例：单版优化建议",
+  "facts_note": "3源：3待补——资源三源均待补"
+ },
+ {
+  "id": "10.2-A22",
+  "name": "IT项目-服务依赖关系识别与影响分析",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "CMDB依赖图谱",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "依赖关系未目录化，GraphRAG构建待CMDB接入"
+   },
+   {
+    "logic": "项目清单",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "已匹配",
+    "note": "tb项目信息表直接对应"
+   },
+   {
+    "logic": "服务目录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "无服务目录实体"
+   }
+  ],
+  "knowledge_raw": "依赖关系语义规则（L1）",
+  "training_raw": "依赖抽取标注集",
+  "reasoning_raw": "依赖图谱+影响分析（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：项目-影响-服务；单条语义：依赖语义条目；推理实例：单条影响链分析",
+  "facts_note": "3源：1已匹配+2待补——仅项目清单可直连"
+ },
+ {
+  "id": "10.2-A23",
+  "name": "IT服务与项目绩效报告自动生成（含项目运营分析）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "KPI",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "IT指标目录457项"
+   },
+   {
+    "logic": "项目运营数据",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "近似",
+    "note": "项目主数据可直连，运营明细(进度/成本/风险)待补"
+   },
+   {
+    "logic": "报告模板",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "报告模板库待建"
+   }
+  ],
+  "knowledge_raw": "报告结构语义（L2）",
+  "training_raw": "报告语料",
+  "reasoning_raw": "绩效报告（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：模板与解读切片；单条语义：报告结构条目；推理实例：单期报告+发布态",
+  "facts_note": "3源：2近似+1待补——KPI+项目近似，模板待建"
+ },
+ {
+  "id": "10.2-A24",
+  "name": "IT采购选型评估（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "供应商与产品资料",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "商品采购域有供应商实体但跨域词典未共享，IT供应商口径待确认"
+   },
+   {
+    "logic": "POC结果",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "POC结果库待建(10.2-A02同源)"
+   }
+  ],
+  "knowledge_raw": "选型评分规则（L1）",
+  "training_raw": "选型案例",
+  "reasoning_raw": "选型建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：产品资料切片；字段：评分值；单条语义：选型规则条目；推理实例：单次选型评估",
+  "facts_note": "2源：2待补——采购选型双源待补(跨域+POC)"
+ },
+ {
+  "id": "10.2-A25",
+  "name": "组合绩效按价值标准评估",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "组合绩效数据",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "IT指标目录为绩效口径基础"
+   },
+   {
+    "logic": "价值标准",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "价值标准表待建(10.2-A26同源)"
+   }
+  ],
+  "knowledge_raw": "绩效-标准映射规则（L2）",
+  "training_raw": "评估案例",
+  "reasoning_raw": "组合绩效评估（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：标准达成度；单条语义：映射规则条目；推理实例：单期组合评估",
+  "facts_note": "2源：1近似+1待补——绩效近似指标目录"
+ },
+ {
+  "id": "10.2-A26",
+  "name": "IT组合投资价值量化",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "项目收益成本时序",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "收益成本时序未目录化，财务跨域待补"
+   },
+   {
+    "logic": "价值标准",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "同10.2-A25价值标准待建"
+   }
+  ],
+  "knowledge_raw": "量化模型规则（L1）",
+  "training_raw": "量化案例",
+  "reasoning_raw": "价值量化结果（抽审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：量化指标值；单条语义：量化规则条目；推理实例：单项目量化记录",
+  "facts_note": "2源：2待补——量化两源待补"
+ },
+ {
+  "id": "10.2-A27",
+  "name": "趋势驱动的IT组合调整建议",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "技术趋势",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "趋势情报库待建(10.2-A02同源)"
+   },
+   {
+    "logic": "组合状态",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "派生视图：可由tb项目信息表+IT指标目录聚合，实体待建"
+   }
+  ],
+  "knowledge_raw": "调整触发规则（L1）",
+  "training_raw": "调整案例",
+  "reasoning_raw": "调整建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：趋势报告切片；单条语义：触发规则条目；推理实例：单版调整建议",
+  "facts_note": "2源：2待补——趋势待建，组合状态为派生资产"
+ },
+ {
+  "id": "10.2-A28",
+  "name": "新兴技术概念与组织适配性评估（AI评估AI）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "组织能力画像",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "能力画像待建；共享源员工主数据(组织ID)可作人员基础"
+   },
+   {
+    "logic": "技术雷达",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "自建表待建(10.1-A05同源)"
+   },
+   {
+    "logic": "POC数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "POC库待建"
+   }
+  ],
+  "knowledge_raw": "适配性评估框架——含AI能力元模型（L1）",
+  "training_raw": "适配评估案例",
+  "reasoning_raw": "适配性评估报告（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：技术-要求-能力缺口；单条语义：适配准则条目；推理实例：单技术评估记录",
+  "facts_note": "3源：3待补——AI评估AI三源均待建"
+ },
+ {
+  "id": "10.2-A29",
+  "name": "技术概念与能力要素识别",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "技术文档",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "技术文档库待建"
+   },
+   {
+    "logic": "专利",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "专利库待建"
+   },
+   {
+    "logic": "雷达",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "技术雷达待建"
+   }
+  ],
+  "knowledge_raw": "概念-能力抽取模式（L2）",
+  "training_raw": "要素抽取标注集",
+  "reasoning_raw": "概念要素清单（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：技术文档切片；Triple：概念-属于-能力域；推理实例：单条要素抽取",
+  "facts_note": "3源：3待补——概念识别三源待建"
+ },
+ {
+  "id": "10.2-A30",
+  "name": "IT研究项目执行加速（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "文献",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "文献库待建"
+   },
+   {
+    "logic": "实验数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "实验数据未目录化"
+   },
+   {
+    "logic": "代码仓",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "DevOps代码仓库未接入目录(10.4-A05同源)"
+   }
+  ],
+  "knowledge_raw": "研究方法模板（L1）",
+  "training_raw": "领域语料",
+  "reasoning_raw": "加速产出（抽审，辅助型）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：文献与实验记录切片；推理实例：单次加速任务记录",
+  "facts_note": "3源：3待补——研究执行三源待补"
+ },
+ {
+  "id": "10.2-A31",
+  "name": "IT研究项目成果对照评估",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "立项目标书",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/项目立项(钉钉/TB立项附件)",
+    "platform_name": "钉钉/TB立项附件",
+    "type": "RAG语料",
+    "match": "近似",
+    "note": "项目立项子路径钉钉/TB立项附件可挂接"
+   },
+   {
+    "logic": "成果报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "项目实体所在dingtalk_report库为钉钉报告库，成果报告实体未入域词典"
+   },
+   {
+    "logic": "里程碑",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "里程碑实体未见，待项目管理工具接入"
+   }
+  ],
+  "knowledge_raw": "对照评估准则（L1→L2）",
+  "training_raw": "成果评估案例",
+  "reasoning_raw": "对照评估报告（全审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk：成果报告切片；字段：目标达成度；推理实例：单项目对照评估",
+  "facts_note": "3源：1近似+2待补——目标书近似挂立项附件"
+ },
+ {
+  "id": "10.2-A32",
+  "name": "创新概念可行性评估",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "POC数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "POC库待建"
+   },
+   {
+    "logic": "资源约束",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "同10.2-A07资源约束待补"
+   },
+   {
+    "logic": "市场信号",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "市场情报库待建"
+   }
+  ],
+  "knowledge_raw": "可行性评估维度规则（L1）",
+  "training_raw": "可行性案例",
+  "reasoning_raw": "可行性结论（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：各维度评分；Chunk：市场信号切片；推理实例：单概念可行性记录",
+  "facts_note": "3源：3待补——可行性三源待补"
+ },
+ {
+  "id": "10.2-A33",
+  "name": "IT创新投资长期配置规划模拟（辅助）【判定①②③⑤】",
+  "l1": "10 信息科技",
+  "l2": "10.2 IT策略与规划",
+  "facts": [
+   {
+    "logic": "投资历史",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT投资历史未目录化(10.2-A19同源)"
+   },
+   {
+    "logic": "趋势情景",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "情景模拟数据待建"
+   }
+  ],
+  "knowledge_raw": "配置规划模拟规则（L1）",
+  "training_raw": "情景模拟案例",
+  "reasoning_raw": "配置规划模拟（全审，辅助型）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：配置比例/情景参数；单条语义：模拟规则条目；推理实例：单版模拟结果",
+  "facts_note": "2源：2待补——长期配置两源待补"
+ },
+ {
+  "id": "10.3-A01",
+  "name": "安全风险持续识别与关键风险判定",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "资产清单",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "IT资源管理20实体覆盖硬件资产，安全资产视角(重要性/暴露面)属性待补"
+   },
+   {
+    "logic": "漏洞库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "平台信息科技目录含安全子域，但域词典未收录安全实体明细，漏洞库待补登"
+   },
+   {
+    "logic": "威胁情报",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "威胁情报源待接入(10.3-A02同源)"
+   },
+   {
+    "logic": "风险登记册",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "风险登记实体未目录化(10.2-A05同源)"
+   }
+  ],
+  "knowledge_raw": "风险识别与关键性判定本体（L1→L2）",
+  "training_raw": "风险案例标注集",
+  "reasoning_raw": "风险清单+关键风险（全审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Triple：资产-暴露-威胁；单条语义：风险判定规则；推理实例：单条风险记录",
+  "facts_note": "4源：1近似+3待补——安全实体未入域词典为阻塞项"
+ },
+ {
+  "id": "10.3-A02",
+  "name": "威胁情报分析与恶意活动判定",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "威胁情报源",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "外部威胁情报源待接入"
+   },
+   {
+    "logic": "流量日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "流量日志未目录化"
+   },
+   {
+    "logic": "告警",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "IT监控/安全告警未目录化，平台仅数据质量告警实体"
+   }
+  ],
+  "knowledge_raw": "威胁分类与恶意判定本体（L2）",
+  "training_raw": "恶意样本标注集",
+  "reasoning_raw": "威胁判定+处置建议（全审；H1弱+H2弱：处置须人工授权）",
+  "form": "L2",
+  "red": "H1H2",
+  "l5_raw": "Chunk：情报切片；Triple：IP/域名-关联-恶意活动；推理实例：单条威胁判定+授权态",
+  "facts_note": "3源：3待补——安全运营三源均未目录化"
+ },
+ {
+  "id": "10.3-A03",
+  "name": "IT资产安全风险综合评估（含漏洞检测/渗透）",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "CMDB",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "主机信息表为资产基础，漏洞关联视角待补"
+   },
+   {
+    "logic": "漏洞扫描结果",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "扫描结果实体未见(10.3-A01同源)"
+   },
+   {
+    "logic": "渗透测试报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "渗透测试报告库待建"
+   }
+  ],
+  "knowledge_raw": "风险评估矩阵规则（L1→L2）",
+  "training_raw": "漏洞-资产映射标注集",
+  "reasoning_raw": "风险评估报告（全审；H1：渗透限授权范围本体）",
+  "form": "L1→L2",
+  "red": "H1",
+  "l5_raw": "字段：漏洞等级/暴露面；Chunk：渗透报告切片；单条语义：风险矩阵条目；推理实例：单资产评估记录",
+  "facts_note": "3源：1近似+2待补——资产近似，漏洞/渗透待补"
+ },
+ {
+  "id": "10.3-A04",
+  "name": "安全漏洞修复与缓解方案优选",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "漏洞库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "同10.3-A01待补登"
+   },
+   {
+    "logic": "补丁知识库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "补丁知识库待建"
+   },
+   {
+    "logic": "修复案例",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "修复案例库待建"
+   }
+  ],
+  "knowledge_raw": "修复方案优选规则（L1）",
+  "training_raw": "修复案例集",
+  "reasoning_raw": "修复缓解建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：补丁与方案切片；单条语义：优选规则条目；推理实例：单漏洞方案记录",
+  "facts_note": "3源：3待补——修复三源待建"
+ },
+ {
+  "id": "10.3-A05",
+  "name": "安全事件分级与根因识别",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "事件单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "安全事件单与IT服务台工单正文均未目录化"
+   },
+   {
+    "logic": "告警",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "安全告警未目录化"
+   },
+   {
+    "logic": "取证日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "取证日志存储未目录化"
+   }
+  ],
+  "knowledge_raw": "事件分级与根因模式本体（L2）",
+  "training_raw": "事件案例标注集",
+  "reasoning_raw": "分级+根因报告（全审；H1+H2：封禁处置须本体约束+人工授权）",
+  "form": "L2",
+  "red": "H1H2",
+  "l5_raw": "字段：事件等级/影响面；Triple：事件-根因-资产；推理实例：单事件分级记录+授权链",
+  "facts_note": "3源：3待补——事件响应三源待补"
+ },
+ {
+  "id": "10.3-A06",
+  "name": "安全告警分析与分级预警",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "SIEM告警",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "SIEM平台未接入目录"
+   },
+   {
+    "logic": "安全日志时序",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "安全日志未目录化"
+   }
+  ],
+  "knowledge_raw": "告警分级规则（L1→L2）",
+  "training_raw": "告警分类训练集",
+  "reasoning_raw": "分级预警（抽审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "字段：告警级别/置信度；单条语义：分级规则条目；推理实例：单条告警判定",
+  "facts_note": "2源：2待补——SIEM双源待接入"
+ },
+ {
+  "id": "10.3-A07",
+  "name": "安全防护有效性分析",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "防护配置",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "防护配置实体未见"
+   },
+   {
+    "logic": "策略",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/网络架构管理/防火墙策略",
+    "platform_name": "防火墙工单模板(nap.access_request_template)",
+    "type": "库表",
+    "match": "近似",
+    "note": "防火墙策略路径有防火墙工单模板实体，覆盖网络安全策略口径；主机/应用防护策略未目录化"
+   },
+   {
+    "logic": "访问日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "访问日志未目录化(10.5-A09同源)"
+   },
+   {
+    "logic": "审计报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "审计报告库待建"
+   }
+  ],
+  "knowledge_raw": "防护有效性本体——H2：访问控制语义机器可校验（L1→L2，须L2本体）",
+  "training_raw": "策略审计案例",
+  "reasoning_raw": "有效性评估（全审）",
+  "form": "L1→L2",
+  "red": "H2",
+  "l5_raw": "字段：策略命中/放行率；单条语义：有效性判定条目（可校验）；推理实例：单次评估记录",
+  "facts_note": "4源：1近似+3待补——仅防火墙策略口径可近似挂接"
+ },
+ {
+  "id": "10.3-A08",
+  "name": "身份认证与权限异常判定【悬置】",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "SSO账号",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IAM(钉钉/优维)账号数据未目录化；平台钉钉机器人维度(消息中台)不覆盖账号权限"
+   },
+   {
+    "logic": "授权矩阵",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "授权矩阵实体未见(10.5-A08同源)"
+   },
+   {
+    "logic": "访问日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "访问日志未目录化"
+   }
+  ],
+  "knowledge_raw": "身份授权本体——H2硬红线：权限语义必须机器可校验（L2）",
+  "training_raw": "异常行为标注集",
+  "reasoning_raw": "权限异常清单（强制人审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Triple：主体-权限-资源；单条语义：授权语义条目；推理实例：单条异常+人审记录",
+  "facts_note": "3源：3待补——IAM三源待接入(锚点已悬置)"
+ },
+ {
+  "id": "10.3-A09",
+  "name": "合规义务识别与差距评估【悬置】",
+  "l1": "10 信息科技",
+  "l2": "10.3 安全与风险管理",
+  "facts": [
+   {
+    "logic": "法规库(等保/个保法/网安法)",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "法规库待建"
+   },
+   {
+    "logic": "控制措施清单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "控制措施实体未见"
+   }
+  ],
+  "knowledge_raw": "义务-控制映射规则（L1→L2）",
+  "training_raw": "合规条款标注集",
+  "reasoning_raw": "合规差距报告（全审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk：法规切片；Triple：义务-对应-控制项；推理实例：单条差距评估",
+  "facts_note": "2源：2待补——合规双源待建(锚点已悬置)"
+ },
+ {
+  "id": "10.4-A01",
+  "name": "产品建设方案评估与立项分析",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "方案书",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/项目立项(钉钉/TB立项附件)",
+    "platform_name": "钉钉/TB立项附件",
+    "type": "RAG语料",
+    "match": "近似",
+    "note": "立项附件子路径可挂接方案文档"
+   },
+   {
+    "logic": "历史立项",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)+钉钉/TB立项附件",
+    "type": "RAG语料",
+    "match": "近似",
+    "note": "tb项目信息表+钉钉/TB立项附件覆盖历史立项索引"
+   },
+   {
+    "logic": "市场与成本数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "市场/成本实体未见(10.2-A19同源)"
+   }
+  ],
+  "knowledge_raw": "立项评估准则（L2 本体：立项权限/审批语义机器可校验）",
+  "training_raw": "立项决策案例",
+  "reasoning_raw": "评估报告+立项建议（全审；H1：立项拍板留人）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "Chunk：方案书切片；字段：评分/回收期；单条语义：评估准则条目；推理实例：单项目评估记录",
+  "facts_note": "3源：2近似+1待补——立项链路近似可挂"
+ },
+ {
+  "id": "10.4-A02",
+  "name": "产品路线图优先级排期建议（辅助）【新增】",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "需求池",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "需求池未目录化(10.1-A05同源)"
+   },
+   {
+    "logic": "资源约束",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "资源约束待补(10.2-A07同源)"
+   },
+   {
+    "logic": "依赖关系",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "依赖关系图谱待建(10.2-A13同源)"
+   }
+  ],
+  "knowledge_raw": "排期优先规则（L1）",
+  "training_raw": "排期案例",
+  "reasoning_raw": "排期建议（全审；战略取舍留人）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：需求-依赖-批次；单条语义：排期规则条目；推理实例：单版排期建议",
+  "facts_note": "3源：3待补——排期三源待补"
+ },
+ {
+  "id": "10.4-A03",
+  "name": "需求承接与智能分析（产品/数据服务/采购三域同型合并）",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "三域需求单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "产品/数据服务/采购三域需求单均未目录化"
+   },
+   {
+    "logic": "原型反馈",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "原型反馈语料待建"
+   },
+   {
+    "logic": "历史需求",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "历史需求库待建"
+   }
+  ],
+  "knowledge_raw": "需求解析与拆解语义（L1→L2）",
+  "training_raw": "需求分类标注集",
+  "reasoning_raw": "需求分析文档（全审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk：需求描述切片；单条语义：解析拆解规则；推理实例：单条需求分析记录",
+  "facts_note": "3源：3待补——三域合并锚：需求源整体缺位"
+ },
+ {
+  "id": "10.4-A04",
+  "name": "产品/技术方案设计生成（含约束评估）",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "设计规范",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "设计规范库待建"
+   },
+   {
+    "logic": "架构资产",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "架构制品库未目录化(10.2-A10同源)"
+   },
+   {
+    "logic": "历史方案",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "历史方案库待建"
+   }
+  ],
+  "knowledge_raw": "设计约束评估规则（L1）",
+  "training_raw": "方案语料",
+  "reasoning_raw": "方案草案（全审；设计评审采纳留人）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：规范与历史方案切片；单条语义：约束规则条目；推理实例：单版方案草案+评审态",
+  "facts_note": "3源：3待补——设计三源待建"
+ },
+ {
+  "id": "10.4-A05",
+  "name": "AI编码辅助与代码审查【新增】",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "代码仓",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "DevOps平台未接入目录(10.2-A30同源)"
+   },
+   {
+    "logic": "PR记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "PR数据未目录化"
+   },
+   {
+    "logic": "CI扫描报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "CI扫描结果未目录化"
+   }
+  ],
+  "knowledge_raw": "编码规范与缺陷模式（L2 本体：合码门禁/审批语义机器可校验）",
+  "training_raw": "代码缺陷标注集",
+  "reasoning_raw": "代码建议+缺陷清单（抽审；H1：生产合码经人审+CI门禁）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "Chunk：代码片段切片；字段：缺陷类型/严重度；推理实例：单次审查记录+门禁态",
+  "facts_note": "3源：3待补——DevOps三源待接入"
+ },
+ {
+  "id": "10.4-A06",
+  "name": "质量验证与测试用例生成",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "需求",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "需求文档未目录化"
+   },
+   {
+    "logic": "代码变更",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "SQL工单仅覆盖数据库变更，代码变更走DevOps未目录化(10.6-A06同源)"
+   },
+   {
+    "logic": "历史用例",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "测试用例库待建"
+   },
+   {
+    "logic": "缺陷库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "缺陷实体未见(10.4-A11同源)"
+   }
+  ],
+  "knowledge_raw": "用例生成与覆盖准则（L1→L2）",
+  "training_raw": "用例语料",
+  "reasoning_raw": "测试用例+验证结论（抽审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk：需求与用例切片；单条语义：覆盖准则条目；推理实例：单条用例+执行结果",
+  "facts_note": "4源：4待补——测试四源待补"
+ },
+ {
+  "id": "10.4-A07",
+  "name": "发布部署方案生成与就绪核验",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "发布单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "发布管理未目录化"
+   },
+   {
+    "logic": "配置项",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "配置项以主机/网段等IT资源实体为基础，CI全量口径及依赖关系待CMDB"
+   },
+   {
+    "logic": "回滚预案",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "预案库待建(10.7-A04同源)"
+   },
+   {
+    "logic": "检查清单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "检查清单库待建"
+   }
+  ],
+  "knowledge_raw": "就绪核验规则——H2：生产发布执行留人/受控门禁（L2）",
+  "training_raw": "发布案例集",
+  "reasoning_raw": "部署方案+就绪结论（全审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段：检查项通过态；Chunk：预案切片；单条语义：核验规则；推理实例：单次发布核验+门禁记录",
+  "facts_note": "4源：1近似+3待补——仅配置项可近似挂IT资源实体"
+ },
+ {
+  "id": "10.4-A08",
+  "name": "部署后验证与偏差识别（含交付验收核对）",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "发布后监控",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "IT监控数据未目录化(10.7-A01同源)"
+   },
+   {
+    "logic": "验收标准",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "验收标准文档待建"
+   },
+   {
+    "logic": "工单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "仅3类工单实体，验收类工单未覆盖"
+   }
+  ],
+  "knowledge_raw": "偏差判定规则（L2）",
+  "training_raw": "偏差案例",
+  "reasoning_raw": "验证报告+偏差清单（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：发布后指标偏差值；单条语义：偏差规则条目；推理实例：单次验证记录",
+  "facts_note": "3源：3待补——发布验证三源待补"
+ },
+ {
+  "id": "10.4-A09",
+  "name": "产品推广内容与使用引导材料生成",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "产品文档",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "产品文档库待建"
+   },
+   {
+    "logic": "FAQ",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "FAQ库待建(10.9-A02同源)"
+   },
+   {
+    "logic": "案例",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "案例库待建"
+   }
+  ],
+  "knowledge_raw": "内容模板语义（L1）",
+  "training_raw": "产品语料",
+  "reasoning_raw": "推广材料（抽审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：文档切片；推理实例：单篇材料+采用态",
+  "facts_note": "3源：3待补——推广三源待建"
+ },
+ {
+  "id": "10.4-A10",
+  "name": "产品使用成效评估（含项目结项/评估复盘）",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "使用埋点",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "埋点数据未目录化(10.5-A10使用统计同源)"
+   },
+   {
+    "logic": "绩效指标",
+    "platform_path": "/指标数据目录/信息科技",
+    "platform_name": "IT指标目录(457项；域词典代表:今日工单数量/今日告警处理率/今日有效告警率)",
+    "type": "指标",
+    "match": "近似",
+    "note": "IT指标目录457项为绩效口径基础"
+   },
+   {
+    "logic": "结项报告",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "项目生命周期管理目录有立项附件，结项报告实体未入词典"
+   }
+  ],
+  "knowledge_raw": "成效评估准则（L2）",
+  "training_raw": "成效评估案例",
+  "reasoning_raw": "成效评估报告（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：采用率/活跃度；Chunk：结项报告切片；推理实例：单期成效评估",
+  "facts_note": "3源：1近似+2待补——绩效近似指标目录"
+ },
+ {
+  "id": "10.4-A11",
+  "name": "产品持续优化与迭代方案生成",
+  "l1": "10 信息科技",
+  "l2": "10.4 IT产品构建和管理",
+  "facts": [
+   {
+    "logic": "用户反馈",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "反馈语料待建(10.1-A10同源)"
+   },
+   {
+    "logic": "缺陷",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "缺陷库未目录化(10.4-A06同源)"
+   },
+   {
+    "logic": "监控数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "IT监控未目录化(10.7-A01同源)"
+   }
+  ],
+  "knowledge_raw": "优化优先级规则（L1）",
+  "training_raw": "迭代案例",
+  "reasoning_raw": "迭代方案（全审；采纳留人）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：反馈热度/缺陷等级；单条语义：优先级规则条目；推理实例：单版迭代方案",
+  "facts_note": "3源：3待补——迭代三源待补"
+ },
+ {
+  "id": "10.5-A01",
+  "name": "业务/指标数据目录智能编目【新增·目录自举】",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "库表元数据",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "业务数据目录(3,060实体/59,630属性行)",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：事实源即目录自身(自举)——编目对象为平台业务数据目录本体，产物回填形成闭环"
+   },
+   {
+    "logic": "BI指标",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "指标数据目录(7,961指标行)",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：指标目录本体自举编目"
+   },
+   {
+    "logic": "SQL脚本",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "SQL资产(脚本语料+archery工单侧联动)",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：SQL脚本解析回填血缘；工单侧已有archery_v2.sql_workflow实体可联动"
+   }
+  ],
+  "knowledge_raw": "编目分类与打标本体（L2）",
+  "training_raw": "目录条目标注集",
+  "reasoning_raw": "目录条目+打标建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：表/指标口径与业务术语；单条语义：分类打标规则；推理实例：单条目录登记+确认态",
+  "facts_note": "3源：3自举——目录自举锚：3源全部自举挂接"
+ },
+ {
+  "id": "10.5-A02",
+  "name": "元数据智能生成与血缘补全（8.4-A02 拆分a）",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "DDL",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "业务数据目录库表结构",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：解析对象即元数据——DDL解析产物回填目录本体"
+   },
+   {
+    "logic": "ETL作业",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "ETL作业元数据",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：作业解析对象即元数据"
+   },
+   {
+    "logic": "SQL",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "SQL资产",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：同10.5-A01 SQL脚本口径"
+   },
+   {
+    "logic": "调度日志",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "调度作业日志元数据",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：解析调度日志补作业依赖；运行明细平台未目录化，告警侧可关联质量告警事件(job任务实例Id)"
+   }
+  ],
+  "knowledge_raw": "血缘推断规则（L2）",
+  "training_raw": "血缘标注集",
+  "reasoning_raw": "元数据+血缘边（抽审+对账校验）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：技术/业务元数据属性；Triple：表-派生-表（血缘边）；推理实例：单条血缘推断+校验态",
+  "facts_note": "4源：4自举——目录自举锚：4源全部自举挂接"
+ },
+ {
+  "id": "10.5-A03",
+  "name": "数据模型智能设计（概念/逻辑/物理一体）（8.4-A02 拆分b）",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "业务需求",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "需求文档库未目录化"
+   },
+   {
+    "logic": "存量模型",
+    "platform_path": "AI数据资产目录/平台目录本体（自举）",
+    "platform_name": "平台目录存量模型本体",
+    "type": "目录本体",
+    "match": "自举",
+    "note": "特例：存量模型登记于目录本体，设计产物回填形成自举闭环"
+   },
+   {
+    "logic": "建模规范",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "建模规范文档库待建"
+   }
+  ],
+  "knowledge_raw": "建模规则与范式约束（L2；模型评审闭环）",
+  "training_raw": "模型设计案例",
+  "reasoning_raw": "三级模型草案（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：需求与规范切片；Triple：实体-关系-实体；推理实例：单版模型草案+评审态",
+  "facts_note": "3源：1自举+2待补——自举锚：存量模型自举，需求/规范待补"
+ },
+ {
+  "id": "10.5-A04",
+  "name": "外部数据源可信度与安全评估",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "供应商资料",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "商品采购域有供应商实体但跨域词典未共享，数据供应商口径待确认(10.2-A24同源)"
+   },
+   {
+    "logic": "样本数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "外部样本数据未入库目录"
+   },
+   {
+    "logic": "合同条款",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "合同库待建"
+   }
+  ],
+  "knowledge_raw": "可信度与安全评估规则（L2）",
+  "training_raw": "评估案例",
+  "reasoning_raw": "评估报告（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：合同与资料切片；字段：评估维度分；推理实例：单源评估记录",
+  "facts_note": "3源：3待补——外部源评估三源待补"
+ },
+ {
+  "id": "10.5-A05",
+  "name": "数据标准与治理规范智能生成（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "行业标准",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "标准文档库待建"
+   },
+   {
+    "logic": "内部实践",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "实践案例库待建"
+   },
+   {
+    "logic": "存量标准",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "存量标准文档待结构化入库，数据标准域词典待共享"
+   }
+  ],
+  "knowledge_raw": "标准结构模板语义（L1；审定留人）",
+  "training_raw": "标准语料",
+  "reasoning_raw": "标准草案（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：标准文档切片；单条语义：标准结构条目；推理实例：单版标准草案+审定态",
+  "facts_note": "3源：3待补——标准三源待建"
+ },
+ {
+  "id": "10.5-A06",
+  "name": "数据质量检核与问题诊断【新增】",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "质量规则库",
+    "platform_path": "/业务数据目录/信息科技/数据管理/数据质量/数据质量告警",
+    "platform_name": "监控规则配置(数据质量告警同路径)",
+    "type": "库表",
+    "match": "近似",
+    "note": "数据质量告警同路径有监控规则配置实体，规则库全量口径待补"
+   },
+   {
+    "logic": "检核结果",
+    "platform_path": "/业务数据目录/信息科技/数据管理/数据质量/数据质量告警",
+    "platform_name": "质量告警事件",
+    "type": "库表",
+    "match": "近似",
+    "note": "检核任务结果经质量告警事件落库(含job任务实例Id/数据源名称)，检核明细结果表待补"
+   },
+   {
+    "logic": "问题工单",
+    "platform_path": "/业务数据目录/信息科技/数据管理/数据质量/质量工单",
+    "platform_name": "工单信息(deepexi_daas_inspector.work_order_handler)",
+    "type": "库表",
+    "match": "已匹配",
+    "note": "deepexi_daas_inspector.work_order_handler，工单状态/级别/处理人属性齐备"
+   }
+  ],
+  "knowledge_raw": "质量规则与根因归因语义（L2）",
+  "training_raw": "质量问题标注集",
+  "reasoning_raw": "检核报告+根因（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：规则通过率/劣化度；单条语义：质量规则条目；推理实例：单次检核+根因记录",
+  "facts_note": "3源：1已匹配+2近似——数据质量子域实体齐备：问题工单直连"
+ },
+ {
+  "id": "10.5-A07",
+  "name": "数据分类分级与敏感打标",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "表字段采样",
+    "platform_path": "/业务数据目录(平台目录本体)",
+    "platform_name": "库表字段属性(59,630属性行)",
+    "type": "库表",
+    "match": "近似",
+    "note": "采样对象即目录内库表字段属性清单；采样明细视图待建"
+   },
+   {
+    "logic": "敏感特征库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "敏感特征库待建"
+   },
+   {
+    "logic": "分级标准",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "分级标准文档待入库(10.3-A09法规库同源)"
+   }
+  ],
+  "knowledge_raw": "分级判定本体——H2弱：密级语义可校验（L2）",
+  "training_raw": "敏感字段标注集",
+  "reasoning_raw": "分级打标（抽审+抽检）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段：字段密级/敏感类型；单条语义：分级判定条目；推理实例：单字段打标+复核态",
+  "facts_note": "3源：1近似+2待补——字段采样近似目录本体"
+ },
+ {
+  "id": "10.5-A08",
+  "name": "数据访问请求智能审查（含接口订阅审批）",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "申请单",
+    "platform_path": "/业务数据目录/信息科技/服务支持/服务请求管理/SQL工单",
+    "platform_name": "SQL工单(archery_v2.sql_workflow)",
+    "type": "库表",
+    "match": "近似",
+    "note": "SQL工单含审批权限组列表/工单内容属性，覆盖SQL类数据访问审批；接口订阅申请单待补"
+   },
+   {
+    "logic": "权限矩阵",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "权限矩阵实体未见(10.3-A08同源)"
+   },
+   {
+    "logic": "数据分级",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "分级打标产物(10.5-A07推理回流)待登记入目录"
+   },
+   {
+    "logic": "审批记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "archery审批链路部分覆盖，通用审批流待ITSM接入"
+   }
+  ],
+  "knowledge_raw": "授权审查本体——H2：授权语义机器可校验（L2）",
+  "training_raw": "审批案例标注集",
+  "reasoning_raw": "审查意见（高危强制人审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Triple：申请-目标资产-密级约束；单条语义：授权规则条目；推理实例：单条审查意见+人审链",
+  "facts_note": "4源：1近似+3待补——SQL类访问审批可近似挂archery"
+ },
+ {
+  "id": "10.5-A09",
+  "name": "数据访问与使用审计异常检测",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "访问日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "访问日志未目录化(10.3-A07/A08同源)"
+   },
+   {
+    "logic": "订阅调用日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "接口订阅调用日志待接口平台接入(10.5-A14同源)"
+   },
+   {
+    "logic": "行为基线",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "行为基线表待建"
+   }
+  ],
+  "knowledge_raw": "异常行为模式规则（L2）",
+  "training_raw": "异常行为训练集",
+  "reasoning_raw": "异常清单（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：调用量/越权标志；单条语义：异常模式条目；推理实例：单条异常告警",
+  "facts_note": "3源：3待补——审计三源待补"
+ },
+ {
+  "id": "10.5-A10",
+  "name": "数据资产运营分析与Owner推荐（辅助）",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "使用统计",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "目录使用统计未落库"
+   },
+   {
+    "logic": "热度",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "热度数据待建"
+   },
+   {
+    "logic": "成本",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "存储/计算成本未目录化(10.2-A19同源)"
+   },
+   {
+    "logic": "组织架构",
+    "platform_path": "/业务数据目录/人力资源/人员管理/内外人员信息",
+    "platform_name": "内外部员工合并表(org_platform.all_employee_merge)",
+    "type": "维度",
+    "match": "近似",
+    "note": "共享源员工主数据含组织ID可作组织维表，完整组织树待HR域词典共享"
+   }
+  ],
+  "knowledge_raw": "运营健康度规则（L2；责任确认留人）",
+  "training_raw": "Owner匹配案例",
+  "reasoning_raw": "运营报告+Owner建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：热度/成本/健康度；单条语义：健康度规则条目；推理实例：单条Owner推荐+确认态",
+  "facts_note": "4源：1近似+3待补——运营三源待补，组织维近似共享源"
+ },
+ {
+  "id": "10.5-A11",
+  "name": "数据资产价值评估【新增】",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "使用",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "同10.5-A10使用统计待补"
+   },
+   {
+    "logic": "成本",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "成本数据待补"
+   },
+   {
+    "logic": "质量",
+    "platform_path": "/业务数据目录/信息科技/数据管理/数据质量/数据质量告警",
+    "platform_name": "质量告警事件",
+    "type": "库表",
+    "match": "近似",
+    "note": "质量告警/质量工单数据可派生质量维度评价，评估明细表待建"
+   },
+   {
+    "logic": "共享数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "共享/复用统计待建"
+   }
+  ],
+  "knowledge_raw": "价值评估模型语义（L1；口径治理委员会定）",
+  "training_raw": "价值评估案例",
+  "reasoning_raw": "价值评分卡（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：价值分/维度分；单条语义：评估口径条目；推理实例：单资产评估记录",
+  "facts_note": "4源：1近似+3待补——价值评估四源以待补为主"
+ },
+ {
+  "id": "10.5-A12",
+  "name": "非结构化数据智能解析与结构化入库【新增】",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "鞋服业务文档",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "非结构化语料库待建；业务数据目录各域文档资产中未目录化部分待补"
+   },
+   {
+    "logic": "图片",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG多模态",
+    "match": "未匹配-待补",
+    "note": "图片语料库待建"
+   },
+   {
+    "logic": "音视频语料",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG多模态",
+    "match": "未匹配-待补",
+    "note": "音视频语料库待建"
+   }
+  ],
+  "knowledge_raw": "抽取模式与映射规则（L1→L2）",
+  "training_raw": "解析抽取标注集",
+  "reasoning_raw": "结构化记录+入库建议（抽审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk：文档切片；字段：抽取字段值；推理实例：单文档解析记录+入库态",
+  "facts_note": "3源：3待补——多模态语料库整体待建"
+ },
+ {
+  "id": "10.5-A13",
+  "name": "数据任务调度优化与作业失败预警",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "调度日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "平台未目录化；数据质量告警事件含job任务实例Id可关联调度异常"
+   },
+   {
+    "logic": "依赖DAG",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "血缘DAG由10.5-A02解析回填目录本体后自举生成，当前待补"
+   },
+   {
+    "logic": "基线时长",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "基线表待建"
+   }
+  ],
+  "knowledge_raw": "调度依赖与失败模式规则——H2弱：生产窗口变更须运维审批（L2）",
+  "training_raw": "失败预警训练集",
+  "reasoning_raw": "优化方案+失败预警（抽审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Triple：作业-依赖-上游；字段：时长偏差；推理实例：单条预警记录",
+  "facts_note": "3源：3待补——调度三源待补，DAG依赖A02自举回流"
+ },
+ {
+  "id": "10.5-A14",
+  "name": "服务接口设计与集成需求分析",
+  "l1": "10 信息科技",
+  "l2": "10.5 数据管理",
+  "facts": [
+   {
+    "logic": "接口需求",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "接口需求文档待建库"
+   },
+   {
+    "logic": "现有API",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "API注册实体未见"
+   },
+   {
+    "logic": "调用日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "调用日志未目录化(10.5-A09同源)"
+   }
+  ],
+  "knowledge_raw": "接口设计规范语义（L2）",
+  "training_raw": "接口设计案例",
+  "reasoning_raw": "接口设计方案（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：接口参数/限流值；单条语义：设计规范条目；推理实例：单版接口设计",
+  "facts_note": "3源：3待补——接口三源待补"
+ },
+ {
+  "id": "10.6-A01",
+  "name": "服务请求智能分流路由",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "工单文本",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "词典关键发现：IT服务台工单正文未目录化，服务支持仅7实体"
+   },
+   {
+    "logic": "历史路由记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "对应词典未匹配项'处理队列与技能组表'，路由配置需ITSM系统接入"
+   },
+   {
+    "logic": "服务目录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "无服务目录实体(10.1-A07同源)"
+   }
+  ],
+  "knowledge_raw": "分流路由规则（L2）",
+  "training_raw": "工单分类标注集",
+  "reasoning_raw": "路由决策（抽审；H1弱：自动关单禁止、敏感工单人审）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "Chunk：工单描述切片；单条语义：路由规则条目；推理实例：单工单路由记录+关单保护标志",
+  "facts_note": "3源：3待补——分流三源均待ITSM接入"
+ },
+ {
+  "id": "10.6-A02",
+  "name": "请求升级时机与层级判定",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "SLA时钟",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "SLA引擎数据未目录化"
+   },
+   {
+    "logic": "升级矩阵",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "升级矩阵实体未见"
+   },
+   {
+    "logic": "历史升级记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "升级记录待ITSM接入"
+   }
+  ],
+  "knowledge_raw": "升级时机规则（L1；跨级升高管须人确认）",
+  "training_raw": "升级案例",
+  "reasoning_raw": "升级建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：SLA剩余/影响面；单条语义：升级阈值条目；推理实例：单条升级判定",
+  "facts_note": "3源：3待补——升级链路三源待补"
+ },
+ {
+  "id": "10.6-A03",
+  "name": "支持请求量预测",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "请求量时序",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "服务台请求量历史未目录化(10.1-A04同源)"
+   },
+   {
+    "logic": "业务日历",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "日历实体未入目录"
+   },
+   {
+    "logic": "变更计划",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "变更单未目录化(见10.6-A06)"
+   }
+  ],
+  "knowledge_raw": "需求因子模型（L2）",
+  "training_raw": "时序预测训练集",
+  "reasoning_raw": "量与高峰预测（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：请求量/队列时长；单条语义：因子规则条目；推理实例：单次预测记录",
+  "facts_note": "3源：3待补——预测三源待补"
+ },
+ {
+  "id": "10.6-A04",
+  "name": "事件分级与优先级排序（含上线问题分类）",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "事件单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT服务台工单正文未目录化"
+   },
+   {
+    "logic": "CMDB影响面",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "图谱",
+    "match": "近似",
+    "note": "主机信息表等IT资源实体为基础，影响面依赖关系未目录化"
+   },
+   {
+    "logic": "SLA",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "SLA数据未目录化(10.6-A02同源)"
+   }
+  ],
+  "knowledge_raw": "事件分级本体（L2）",
+  "training_raw": "事件分级标注集",
+  "reasoning_raw": "分级+排序（P1/重大事件人工双确认）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Triple：事件-影响-服务；单条语义：分级规则条目；推理实例：单事件分级+双确认链",
+  "facts_note": "3源：1近似+2待补——影响面近似挂资产实体"
+ },
+ {
+  "id": "10.6-A05",
+  "name": "问题/故障根因分析与方案推荐（铁三角核心）",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "事件/问题单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "IT服务台工单正文未目录化"
+   },
+   {
+    "logic": "告警",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "平台仅数据质量告警实体，IT监控告警未目录化(10.7-A01同源)"
+   },
+   {
+    "logic": "变更记录",
+    "platform_path": "/业务数据目录/信息科技/服务支持/服务请求管理/SQL工单",
+    "platform_name": "SQL工单(archery_v2.sql_workflow)",
+    "type": "库表",
+    "match": "近似",
+    "note": "SQL工单覆盖数据库变更记录，其他变更类型待补(10.6-A06同源)"
+   },
+   {
+    "logic": "CMDB依赖",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "依赖关系未目录化，GraphRAG待CMDB接入"
+   },
+   {
+    "logic": "知识库预案",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "预案库待建(10.7-A04/10.9-A02同源)"
+   }
+  ],
+  "knowledge_raw": "根因模式与方案匹配本体（L2）",
+  "training_raw": "历史根因案例集",
+  "reasoning_raw": "根因+方案建议（全审；涉删除/权限/生产仅建议不执行）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：预案知识切片；Triple：故障-根因-变更；单条语义：根因匹配规则；推理实例：单次根因分析+执行边界标记",
+  "facts_note": "5源：1近似+4待补——铁三角核心锚：5源仅变更记录近似可挂"
+ },
+ {
+  "id": "10.6-A06",
+  "name": "变更影响分析与风险合规评估（数据库/应用配置/代码/网络/项目变更一体）",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "变更单(数据库口径)",
+    "platform_path": "/业务数据目录/信息科技/服务支持/服务请求管理/SQL工单",
+    "platform_name": "SQL工单(archery_v2.sql_workflow)",
+    "type": "库表",
+    "match": "近似",
+    "note": "archery SQL工单含状态/审批权限组/工单内容，覆盖数据库变更"
+   },
+   {
+    "logic": "变更单(网络口径)",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/网络架构管理/防火墙策略",
+    "platform_name": "防火墙工单模板(nap.access_request_template)",
+    "type": "库表",
+    "match": "已匹配",
+    "note": "防火墙工单模板(access_request_template)覆盖网络策略变更"
+   },
+   {
+    "logic": "变更单(应用配置/代码/项目口径)",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "五类变更一体，仅数据库/网络两类有目录实体，其余三类待ITSM/DevOps接入"
+   },
+   {
+    "logic": "CMDB依赖图谱",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "依赖关系未目录化，影响分析GraphRAG待CMDB"
+   },
+   {
+    "logic": "测试结果",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "测试结果未目录化(10.4-A06同源)"
+   },
+   {
+    "logic": "合规要求",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "合规要求文档待建(10.3-A09同源)"
+   }
+  ],
+  "knowledge_raw": "变更影响与风险评估本体——H2：变更执行留人/受控门禁（L2）",
+  "training_raw": "变更案例标注集",
+  "reasoning_raw": "影响评估+风险结论（全审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Triple：变更-波及-配置项；单条语义：影响评估规则；推理实例：单变更评估+门禁记录",
+  "facts_note": "6源：1已匹配+1近似+4待补——五类变更仅两类有实体"
+ },
+ {
+  "id": "10.6-A07",
+  "name": "变更审批决策辅助",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "变更单",
+    "platform_path": "/业务数据目录/信息科技/服务支持/服务请求管理/SQL工单",
+    "platform_name": "SQL工单(archery_v2.sql_workflow)",
+    "type": "库表",
+    "match": "近似",
+    "note": "含审批权限组列表属性；网络口径可挂防火墙工单模板"
+   },
+   {
+    "logic": "审批链",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "审批链实体未见"
+   },
+   {
+    "logic": "历史审批记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "通用审批流记录待ITSM接入"
+   }
+  ],
+  "knowledge_raw": "审批前置条件核验规则——H1：签字权不可AI替代，上限=摘要+前置核验（L2 本体：审批权限/前置条件语义机器可校验）",
+  "training_raw": "审批案例",
+  "reasoning_raw": "审批摘要+核验结果（全审）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "字段：审批条件通过态；单条语义：前置条件条目；推理实例：单条审批辅助记录（无签字权标记）",
+  "facts_note": "3源：1近似+2待补——审批数据仅archery部分覆盖"
+ },
+ {
+  "id": "10.6-A08",
+  "name": "配置项依赖分析与漂移检测（含CMDB元数据）",
+  "l1": "10 信息科技",
+  "l2": "10.6 服务支持",
+  "facts": [
+   {
+    "logic": "CMDB",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "静态资产台账已有，配置项关系/漂移检测数据未目录化"
+   },
+   {
+    "logic": "自动发现数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "自动发现数据未目录化"
+   },
+   {
+    "logic": "部署记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "DevOps部署流水线未接入(10.4-A05同源)"
+   }
+  ],
+  "knowledge_raw": "配置基线与漂移判定规则（L2；自动写CMDB须对账校验）",
+  "training_raw": "漂移样本标注集",
+  "reasoning_raw": "漂移报告（抽审+对账）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Triple：CI-运行于-CI；字段：基线偏差；推理实例：单条漂移记录+对账态",
+  "facts_note": "3源：1近似+2待补——配置管理以静态台账为底座"
+ },
+ {
+  "id": "10.7-A01",
+  "name": "全域监控告警异常检测与巡检分析（8类监控+4类巡检同型合并）",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "8类监控指标时序",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "IT基础设施监控(Zabbix/Prometheus等)未目录化，平台仅数据质量告警实体"
+   },
+   {
+    "logic": "4类巡检记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "巡检记录未目录化"
+   }
+  ],
+  "knowledge_raw": "告警阈值与异常模式规则（L2）",
+  "training_raw": "异常检测训练集",
+  "reasoning_raw": "异常告警+巡检结论（抽审；自动扩容限策略边界）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：指标值/阈值越限；单条语义：异常模式条目；推理实例：单条告警+处置边界",
+  "facts_note": "2源：2待补——同型合并锚：监控/巡检双源待接入"
+ },
+ {
+  "id": "10.7-A02",
+  "name": "安全监控与违规检测",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "安全设备日志",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "日志",
+    "match": "未匹配-待补",
+    "note": "安全设备日志未目录化(10.3-A02同源)"
+   },
+   {
+    "logic": "违规记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "违规记录实体未见"
+   }
+  ],
+  "knowledge_raw": "违规判定规则——H2弱：断网/封禁处置须人工授权（L2）",
+  "training_raw": "违规模式标注集",
+  "reasoning_raw": "违规告警（全审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段：违规类型/级别；单条语义：违规判定条目；推理实例：单条违规告警+授权态",
+  "facts_note": "2源：2待补——安全运维双源待补"
+ },
+ {
+  "id": "10.7-A03",
+  "name": "应用连续性评估与恢复优先级判定（组件/业务应用/数据库三域合并）",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "BIA数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "业务影响分析数据未目录化"
+   },
+   {
+    "logic": "CMDB依赖",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "图谱",
+    "match": "近似",
+    "note": "基础资产实体已有，依赖图谱未目录化"
+   },
+   {
+    "logic": "演练记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "演练记录实体未见"
+   }
+  ],
+  "knowledge_raw": "连续性等级与恢复优先级规则——H1弱：故障切换须本体约束+人工确认（L1→L2）",
+  "training_raw": "BIA案例",
+  "reasoning_raw": "恢复优先级序列（全审）",
+  "form": "L1→L2",
+  "red": "H1",
+  "l5_raw": "Triple：应用-依赖-恢复顺序；单条语义：RTO/RPO分级条目；推理实例：单应用连续性评估",
+  "facts_note": "3源：1近似+2待补——连续性三源仅资产底座可挂"
+ },
+ {
+  "id": "10.7-A04",
+  "name": "运维/安全预案生成与故障匹配推荐（4类预案合并）",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "4类预案库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "预案库待建(10.6-A05同源)"
+   },
+   {
+    "logic": "历史故障",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "故障记录未目录化"
+   },
+   {
+    "logic": "Runbook",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "Runbook库待建"
+   }
+  ],
+  "knowledge_raw": "预案结构与匹配规则——H2：预案/回滚执行须人工确认（L2）",
+  "training_raw": "预案语料",
+  "reasoning_raw": "预案+匹配推荐（全审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Chunk：预案步骤切片；单条语义：匹配规则条目；推理实例：单次预案推荐+确认态",
+  "facts_note": "3源：3待补——预案三源待建"
+ },
+ {
+  "id": "10.7-A05",
+  "name": "故障解除与回滚触发判定",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "故障处理记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "故障处理记录未目录化"
+   },
+   {
+    "logic": "监控恢复信号",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "IT监控信号未目录化(10.7-A01同源)"
+   },
+   {
+    "logic": "变更单",
+    "platform_path": "/业务数据目录/信息科技/服务支持/服务请求管理/SQL工单",
+    "platform_name": "SQL工单(archery_v2.sql_workflow)",
+    "type": "库表",
+    "match": "近似",
+    "note": "数据库变更口径可查，全量变更待补(10.6-A06同源)"
+   }
+  ],
+  "knowledge_raw": "回滚触发条件规则——H2：回滚执行人工确认/受控门禁（L2）",
+  "training_raw": "故障案例",
+  "reasoning_raw": "触发判定（全审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段：恢复指标/回滚标志；单条语义：触发条件条目；推理实例：单次判定+门禁记录",
+  "facts_note": "3源：1近似+2待补——回滚判定仅变更单近似可挂"
+ },
+ {
+  "id": "10.7-A06",
+  "name": "容量与性能分析预测与治理（含负载平衡）",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "容量指标时序",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "容量监控未目录化(10.2-A21容量同源)"
+   },
+   {
+    "logic": "负载均衡配置",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "负载均衡配置实体未见"
+   },
+   {
+    "logic": "瓶颈记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "瓶颈记录待建"
+   }
+  ],
+  "knowledge_raw": "容量预测与治理规则（L2）",
+  "training_raw": "容量预测训练集",
+  "reasoning_raw": "预测+治理建议（抽审；跨集群迁移人确认、扩容采购留人）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：利用率/预测峰值；单条语义：容量规则条目；推理实例：单期容量预测",
+  "facts_note": "3源：3待补——容量三源待补"
+ },
+ {
+  "id": "10.7-A07",
+  "name": "组件健康评估与维护时机预测",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "组件遥测",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "组件遥测未目录化"
+   },
+   {
+    "logic": "维护记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "维护记录实体未见"
+   },
+   {
+    "logic": "故障历史",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "故障历史未目录化(10.7-A04同源)"
+   }
+  ],
+  "knowledge_raw": "健康评分与维护时机规则（L2；维护窗口结合变更审批）",
+  "training_raw": "健康评分训练集",
+  "reasoning_raw": "健康分+维护建议（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：健康分/劣化趋势；单条语义：健康规则条目；推理实例：单组件评估记录",
+  "facts_note": "3源：3待补——组件健康三源待补"
+ },
+ {
+  "id": "10.7-A08",
+  "name": "组件选型与复用推荐（含组合价值评估）",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "组件库",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "组件库实体未见"
+   },
+   {
+    "logic": "选型评估",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "选型评估表待建(10.2-A24同源)"
+   },
+   {
+    "logic": "使用记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "使用记录未目录化"
+   }
+  ],
+  "knowledge_raw": "选型评分与复用判定规则（L2）",
+  "training_raw": "选型案例",
+  "reasoning_raw": "选型/复用建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：组件评分/复用度；Chunk：组件资料切片；推理实例：单次选型推荐",
+  "facts_note": "3源：3待补——组件三源待建"
+ },
+ {
+  "id": "10.7-A09",
+  "name": "组件退役评估与下线方案",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "使用率",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "使用率统计未目录化"
+   },
+   {
+    "logic": "依赖图谱",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "CMDB依赖未目录化，退役影响图谱待建"
+   },
+   {
+    "logic": "替代方案",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "替代方案文档待建"
+   }
+  ],
+  "knowledge_raw": "退役判定规则（L1；退役批准留人）",
+  "training_raw": "退役案例",
+  "reasoning_raw": "退役方案（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Triple：组件-被依赖-应用；推理实例：单组件退役评估",
+  "facts_note": "3源：3待补——退役三源待补"
+ },
+ {
+  "id": "10.7-A10",
+  "name": "值班排班与资源调度优化",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "值班表",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "排班实体未见"
+   },
+   {
+    "logic": "工单负荷",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "工单正文未目录化致负荷统计缺源，ITSM待接入"
+   },
+   {
+    "logic": "技能矩阵",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "对应词典未匹配项'处理队列与技能组表'；人员基础可用共享源员工主数据(org_platform.all_employee_merge)"
+   },
+   {
+    "logic": "假期",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "HR域假期实体跨域词典未共享"
+   }
+  ],
+  "knowledge_raw": "排班约束规则（L1；人员调整禁止自动执行）",
+  "training_raw": "负荷预测训练集",
+  "reasoning_raw": "排班方案（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：班次/技能覆盖；单条语义：排班约束条目；推理实例：单版排班+确认态",
+  "facts_note": "4源：4待补——排班四源待补，技能矩阵对应词典未匹配项"
+ },
+ {
+  "id": "10.7-A11",
+  "name": "证书与域名合规检测【新增】",
+  "l1": "10 信息科技",
+  "l2": "10.7 运维管理",
+  "facts": [
+   {
+    "logic": "证书台账",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "证书实体未见"
+   },
+   {
+    "logic": "域名解析记录",
+    "platform_path": "/业务数据目录/信息科技/服务支持/服务请求管理/域名",
+    "platform_name": "域名表(awesome_ops.domain)",
+    "type": "库表",
+    "match": "已匹配",
+    "note": "awesome_ops.domain；内网/外网域名解析表同路径"
+   },
+   {
+    "logic": "扫描结果",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "证书/域名扫描结果未目录化"
+   }
+  ],
+  "knowledge_raw": "到期预测与配置合规规则（L1→L2）",
+  "training_raw": "配置偏差样本集",
+  "reasoning_raw": "到期预警+违规清单（抽审）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "字段：证书到期日/解析状态；单条语义：合规规则条目；推理实例：单条证书/域名检查",
+  "facts_note": "3源：1已匹配+2待补——域名直连域名表，证书待补"
+ },
+ {
+  "id": "10.8-A01",
+  "name": "云资源优化与成本分析（公有云/私有云/容器云 FinOps）【新增】",
+  "l1": "10 信息科技",
+  "l2": "10.8 IT资源管理",
+  "facts": [
+   {
+    "logic": "云账单",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "FinOps云账单未目录化(10.2-A19同源)"
+   },
+   {
+    "logic": "利用率遥测",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "时序",
+    "match": "未匹配-待补",
+    "note": "利用率时序未目录化"
+   },
+   {
+    "logic": "资源标签",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "云资源标签未目录化；GraphRAG资源拓扑可以IT资源管理20实体为物理底座，云拓扑待补"
+   }
+  ],
+  "knowledge_raw": "成本归因与优化规则（L2；缩容/退订操作留人）",
+  "training_raw": "利用率模式训练集",
+  "reasoning_raw": "成本分析+优化建议（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段：单价/利用率/闲置标志；Triple：资源-归属-业务；推理实例：单资源优化建议",
+  "facts_note": "3源：3待补——FinOps三源待接入"
+ },
+ {
+  "id": "10.8-A02",
+  "name": "机房环境安全异常检测",
+  "l1": "10 信息科技",
+  "l2": "10.8 IT资源管理",
+  "facts": [
+   {
+    "logic": "动环监控(温湿度/电力)",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理",
+    "platform_name": "IT资源管理实体群(主机/机柜/机房/网段/VPN等20实体)",
+    "type": "时序",
+    "match": "近似",
+    "note": "IT资源管理含机房/机柜实体可挂静态底座，动环遥测时序未目录化，待动环系统接入"
+   },
+   {
+    "logic": "出入记录",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "门禁出入数据未目录化"
+   },
+   {
+    "logic": "视频",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG多模态",
+    "match": "未匹配-待补",
+    "note": "视频流未目录化"
+   }
+  ],
+  "knowledge_raw": "环境阈值与异常规则（L1）",
+  "training_raw": "异常检测训练集",
+  "reasoning_raw": "异常预警（抽审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段：温度/电力读数；单条语义：阈值规则条目；推理实例：单条环境预警",
+  "facts_note": "3源：1近似+2待补——动环以机房实体为底座近似挂接"
+ },
+ {
+  "id": "10.8-A03",
+  "name": "IT资产与许可证使用优化分析",
+  "l1": "10 信息科技",
+  "l2": "10.8 IT资源管理",
+  "facts": [
+   {
+    "logic": "资产台账",
+    "platform_path": "/业务数据目录/信息科技/IT资源管理/硬件设备管理/主机",
+    "platform_name": "主机信息表(gva.hosts)",
+    "type": "库表",
+    "match": "近似",
+    "note": "IT资源管理20实体覆盖硬件资产，软件资产待补(10.1-A03同源)"
+   },
+   {
+    "logic": "许可证使用数据",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "许可证使用数据未目录化(10.1-A03同源)"
+   },
+   {
+    "logic": "合同",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "合同库待建(10.5-A04同源)"
+   }
+  ],
+  "knowledge_raw": "使用优化规则（L1；合同解读/采购变更须采购法务人审）",
+  "training_raw": "优化案例",
+  "reasoning_raw": "优化建议（全审）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk：合同条款切片；字段：许可占用率；推理实例：单资产优化建议",
+  "facts_note": "3源：1近似+2待补——硬件台账近似，许可证/合同待补"
+ },
+ {
+  "id": "10.9-A01",
+  "name": "实施排程与推行顺序优化",
+  "l1": "10 信息科技",
+  "l2": "10.9 项目生命周期管理",
+  "facts": [
+   {
+    "logic": "项目计划",
+    "platform_path": "/业务数据目录/信息科技/项目生命周期管理/日志管理/日志基础数据",
+    "platform_name": "tb项目信息表(dingtalk_report.tb_task_project)",
+    "type": "库表",
+    "match": "近似",
+    "note": "tb项目信息表仅项目ID/编码，计划/任务明细待项目管理工具接入"
+   },
+   {
+    "logic": "任务依赖",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "图谱",
+    "match": "未匹配-待补",
+    "note": "任务依赖图谱待建(10.2-A13同源)"
+   },
+   {
+    "logic": "资源日历",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "库表",
+    "match": "未匹配-待补",
+    "note": "资源日历实体未见(10.1-A04业务日历同源)"
+   }
+  ],
+  "knowledge_raw": "排程优化约束规则（L2；排程结果须确认）",
+  "training_raw": "排程案例",
+  "reasoning_raw": "排程方案（全审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Triple：任务-依赖-资源；单条语义：排程约束条目；推理实例：单版排程+确认态",
+  "facts_note": "3源：1近似+2待补——排程以项目主数据为底座"
+ },
+ {
+  "id": "10.9-A02",
+  "name": "知识识别筛选与检索推荐（知识库铁三角一环）",
+  "l1": "10 信息科技",
+  "l2": "10.9 项目生命周期管理",
+  "facts": [
+   {
+    "logic": "知识库(预案/FAQ/案例/组织过程资产)",
+    "platform_path": "",
+    "platform_name": "",
+    "type": "RAG语料",
+    "match": "未匹配-待补",
+    "note": "知识库语料未目录化；预案与10.6-A05/10.7-A04同源，FAQ与10.4-A09同源"
+   }
+  ],
+  "knowledge_raw": "知识分类与质量筛选规则（L2；知识修订入库须所有者审核）",
+  "training_raw": "知识embedding语料",
+  "reasoning_raw": "检索推荐+知识候选（抽审）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "Chunk：知识切片；单条语义：筛选规则条目；推理实例：单次推荐+入库审核链",
+  "facts_note": "1源：1待补——知识库铁三角一环：语料库待建"
+ }
+]

@@ -1,0 +1,1363 @@
+schema_version: '1.0'
+bundle_id: bundle.idm-300c
+book:
+  title: 智能化数据管理知识体系指南
+  author: DAMA大中华区
+  source_pack: /workspace/011个人知识库/本体资料/智能化数据管理 知识体系指南 300C P506.pdf
+  baseline_tag: isbn978-7-121-53150-7
+router_entry:
+  name: idm-300c-guide
+  description: 《智能化数据管理知识体系指南》（DAMA大中华区编著，电子工业2026）方法论路由入口。当用户想系统学习或查阅"AI/智能化数据管理"任何功能域时使用：14大域（体系总览/建章立制/数据标准/数据架构/数据建模/元数据/数据质量/主数据参考数据/非结构化/数据安全/数仓BI/数据资产/数据科学AI项目/成熟度评估）的智能化活动-方法-工具-度量-实施路径。本书另有7个独立晋级Skill处理高频独立意图（建章立制/数据标准/元数据/数据质量/主数据/数据安全/成熟度评估）；本入口覆盖其余19张能力卡并承担"从总览到某域落地"的全流程导览。不讨论非AI的传统数据管理（用DMBOK原书），不做具体平台产品操作。
+entry:
+  name: idm-300c-guide
+  description: 《智能化数据管理知识体系指南》路由入口（pack模式）。智能化数据管理14域方法论：从总览范式/五原则/P-D-O-C活动框架，到各域智能化活动、方法、技术工具、度量指标与实施路径。覆盖建章立制、数据标准、数据架构、数据建模、元数据、数据质量、主数据、非结构化、数据安全、数仓BI、数据资产、数据科学AI、成熟度评估全链路。人与AI协同的新范式。
+  core_principles:
+  - AI是参与者/协作者而非辅助工具：人机协同新范式
+  - 五原则：目标导向/赋能增效/流程内嵌/协同作战/质量筑基
+  - 每域按统一模板智能化：概念→驱动→原则→输入→活动→输出→方法→工具→度量→实施
+  - 度量先行：效率/质量/成本/价值四类指标体系
+  - 智能化是演进：试点→复制→优化，四阶段/三阶段递进
+  out_of_scope:
+  - 非AI的传统数据管理（DMBOK原书范畴）
+  - 具体平台产品操作步骤
+  - 与数据管理无关的通用AI话题
+  stop_conditions:
+  - 任务在传统数据管理（非智能化）范畴时改用DMBOK
+  - 需要具体某域深入执行时直接调对应晋级Skill
+  - 平台特定操作以官方文档为准
+promotion_budget: 8
+promotion_budget_note: 1路由+7晋级；其余19簇经路由入口可达，exhaustive模式14域全覆盖
+capabilities:
+- capability_id: cap.idm.intel-paradigm
+  revision: 1
+  status: active
+  slug: intel-paradigm
+  title: 智能化数据管理总体范式（人治→智治/AI从辅助到协作者）
+  importance: critical
+  importance_rationale: 'I-T0（建立智能化数据管理整体认知与框架）的定盘星：全书总范式（职责让渡+三重突破+人与AI协同） 是其余 13
+    域全部能力卡的框架前提——若把"智能化"误读为"采购 AI 工具嵌入现有流程"， 下游所有域卡的建议都会偏离原书"重构组织架构/流程规范/技术体系"立场（g01
+    why_it_matters 明示 此风险）。四大问题诊断是各域智能化立项论证的公共起点。
+
+    '
+  one_liner: 判断智能化方案是否真在"让渡治理职责给算法"，而非只做工具升级——用四大问题诊断现状、三重突破定目标、职责让渡清单定人机分工。
+  intents:
+  - 建立数据管理智能化总体认知与顶层叙事
+  - 评审智能化方案是治理模式重构还是外挂工具
+  - 用四大问题诊断组织现状痛点
+  - 设计治理职责的人机让渡分工
+  keywords:
+  - 人治到智治
+  - 职责让渡
+  - 三重突破
+  - 技术革新
+  - 模式进化
+  - 效率跃迁
+  - 人与AI协同
+  - 数字同事
+  - 智能化数据管理
+  - intelligent data management
+  - human-AI collaboration
+  - AI-native data governance
+  - paradigm shift
+  card: cards/intel-paradigm.md
+  also_read:
+  - cap.idm.five-principles
+  - cap.idm.pdoc-activity
+  source_evidence:
+  - source_id: src-main-book
+    location: 第1章 1.1/1.4/1.5/1.5.1/1.8, PDF p029/p036-040/p052-053; 序一 PDF p006-008
+  promotion:
+    destination: router
+- capability_id: cap.idm.five-principles
+  revision: 1
+  status: active
+  slug: five-principles
+  title: 智能化五原则（目标导向/赋能增效/流程内嵌/协同作战/质量筑基）
+  importance: critical
+  importance_rationale: 'I-T0 的决策核心：五原则（第1章1.6，PDF p046-048）是"该不该上AI、人机怎么分工、AI放哪、
+    谁来做、数据底子"五类决策的准则层，横切全部 13 个功能域卡；其"赋能增效=责任在人"是全书 高置信自动/低置信人工复核通行做法的原则来源，"目标导向三筛选"直接防
+    ce05"为AI而AI" 反例——遗漏此卡则场景筛选与人机分工失去判据。
+
+    '
+  one_liner: 智能化转型五条决策准则——场景过三筛选才立项、责任锚点在人、AI嵌入流程节点而非旁路、三方专家协同、数据质量关口前移。
+  intents:
+  - 判断某场景该不该上AI（三筛选条件）
+  - 设计人机分工与责任归属
+  - 检验方案是流程内嵌还是孤岛外挂
+  - 组建AI专家×数据管理专家×业务专家团队
+  - 检查AI训练数据质量与样本代表性
+  keywords:
+  - 智能化五原则
+  - 目标导向
+  - 赋能增效
+  - 流程内嵌
+  - 协同作战
+  - 质量筑基
+  - 为AI而AI
+  - 人机协同
+  - 关口前移
+  - 样本代表性
+  - five principles
+  - augment not replace
+  - human-in-the-loop
+  - goal-oriented AI adoption
+  card: cards/five-principles.md
+  also_read:
+  - cap.idm.intel-paradigm
+  - cap.idm.pdoc-activity
+  source_evidence:
+  - source_id: src-main-book
+    location: 第1章 1.6/1.6.1-1.6.5/1.7.1/1.8, PDF p046-048/p053
+  promotion:
+    destination: router
+- capability_id: cap.idm.pdoc-activity
+  revision: 1
+  status: active
+  slug: pdoc-activity
+  title: P-D-O-C活动框架（规划/开发/运行/控制七活动闭环）
+  importance: high
+  importance_rationale: 'I-T0+I-TX 的流程脊柱：第1章1.7（PDF p048-051）给出企业级智能化项目从活动规划、场景识别、
+    模型开发、集成部署、效果评价、控制机制到优化改进的七活动总流程，各域实施方案与管理制度 均按此骨架展开；含全书最典型的口径陷阱（第1章P-D-O-C vs
+    语境图PCDO vs 第4章字母异常 vs 第8章P-D-C-O=Plan-Do-Check-Operate），不勘误则跨章引用必串义。
+
+    '
+  one_liner: 用七活动闭环管智能化项目：P规划(五维排序+场景四特征筛选)→D开发(元数据先行+无缝嵌入并输出流程变革点)→O运行(四维评价+四根因优化)→C控制(三层规范+伦理边界)。
+  intents:
+  - 编排智能化项目从规划到优化的全流程
+  - 做活动优先级排序与场景识别筛选
+  - 评价智能化应用效果并排查效果波动
+  - 建立智能化活动规范与智能体模型台账
+  keywords:
+  - P-D-O-C
+  - 活动规划
+  - 场景识别
+  - 模型开发
+  - 集成部署
+  - 效果评价
+  - 控制机制
+  - 优化改进
+  - 数据漂移
+  - 概念漂移
+  - 模型幻觉
+  - PCDO
+  - P-D-C-O
+  - planning-development-operation-control
+  - AI project lifecycle
+  card: cards/pdoc-activity.md
+  also_read:
+  - cap.idm.sipoc-context
+  - cap.idm.metrics-build
+  source_evidence:
+  - source_id: src-main-book
+    location: '第1章 1.7.1-1.7.7, PDF p048-051; 1.9 PCDO使用规则 p055; 勘误参照: 第4章图4-1(p134原文行),
+      第8章(p257)'
+  promotion:
+    destination: router
+- capability_id: cap.idm.sipoc-context
+  revision: 1
+  status: active
+  slug: sipoc-context
+  title: 语境关系图（SIPOC六层三明治）——各域知识的标准表达结构
+  importance: critical
+  importance_rationale: '全书最重要的一致性结构（g06）：本书除第1章外13章均以语境关系图为主体结构展开编写 （PDF p053），六层三明治（定义/目标-输入/供应者-活动P-C-D-O-交付成果/消费者-参与者-
+    方法/工具/度量指标）是读任何一章、写任何一域方案的通用地图；配套DAMA六边形1目标+6要素 检查表是立项/评审的完整性标尺。遗漏此卡则无法按原书口径解析与产出域级方案。
+
+    '
+  one_liner: 一页纸表达一个数据管理域：中心定义目标、左侧输入供应者、活动按P/C/D/O分组、右侧交付物消费者、下方参与者、底层方法工具度量——输入输出跨域衔接，六边形七问查完整性。
+  intents:
+  - 解析本书/DMBOK任一章的语境关系图骨架
+  - 为某数据管理域写智能化方案的标准结构
+  - 评审域方案的要素完整性与跨域输入输出链
+  - 用六边形1目标+6要素做立项/审计检查表
+  keywords:
+  - 语境关系图
+  - SIPOC
+  - 六层三明治
+  - 输入活动输出
+  - 交付成果
+  - 度量指标
+  - DAMA六边形图
+  - 环境因素
+  - 知识领域模板
+  - context diagram
+  - SIPOC model
+  - DAMA context diagram
+  card: cards/sipoc-context.md
+  also_read:
+  - cap.idm.pdoc-activity
+  - cap.idm.metrics-build
+  source_evidence:
+  - source_id: src-main-book
+    location: '第1章 1.2/1.3.1/1.8/1.9, PDF p031-033/p052-055; 实例: 第4章语境图 PDF p122'
+  promotion:
+    destination: router
+- capability_id: cap.idm.metrics-build
+  revision: 1
+  status: active
+  slug: metrics-build
+  title: 度量指标体系构建法（通用三指标+公式+四类口径+阈值规则）
+  importance: high
+  importance_rationale: 'I-TX 跨域通用件与"度量先行"命题的落点：第1章1.9（PDF p055-056）给出全书13域共用的 通用三指标（效率提升/周期压缩/人员依赖减少）及公式，各章度量节均声明"引用并实例化"；
+    PCDO三阶段使用规则（p055）决定指标在项目中的使用位置。无此卡则智能化项目验收只能 用技术指标自证（ce05 症状），ROI 汇报无口径。
+
+    '
+  one_liner: 先定智能化前基线，再用三通用指标（效率提升率/周期压缩/人员依赖减少含成本公式）+效率质量成本价值四类域扩展，阈值带前提条件，指标嵌入PCDO三阶段使用点。
+  intents:
+  - 为智能化项目设计KPI与验收标准
+  - 计算效率提升率/周期压缩/人员依赖减少
+  - 把人力与培养成本节约折算为ROI
+  - 为某域方案写度量指标章节
+  - 评审指标体系的口径/基线/前提/阈值
+  keywords:
+  - 度量指标
+  - 效率提升率
+  - 周期压缩
+  - 人员依赖减少
+  - 成本降低公式
+  - 基线
+  - 阈值
+  - 置信度分流
+  - PCDO使用
+  - KPI
+  - metrics
+  - efficiency gain
+  - cycle time reduction
+  - ROI
+  - before-after baseline
+  card: cards/metrics-build.md
+  also_read:
+  - cap.idm.sipoc-context
+  - cap.idm.impl-path
+  source_evidence:
+  - source_id: src-main-book
+    location: '第1章 1.9.1-1.9.3 + 1.7.5, PDF p050/p055-056; 域实例: 第3章 p109-110, 第6章
+      p217-218, 第7章 p247'
+  promotion:
+    destination: router
+- capability_id: cap.idm.impl-path
+  revision: 1
+  status: active
+  slug: impl-path
+  title: 智能化实施路径模式（试点→复制→优化+四阶段/三阶段演进）
+  importance: high
+  importance_rationale: 'I-TX 跨域通用（各章实施指南的公共模式）与命题#8"智能化是演进不是一步到位"的载体： 第1章三步走（p045）+第3章四阶段（p112-113）+第5章三阶段MVP（p175）+第8章能力三期
+    （p276/p290-293）构成范围轴与能力轴两维演进框架，配套变革管理四手段与成功要素。 遗漏此卡则路线图设计只能照抄单域模板，易把项目内生命周期误当推广节奏。
+
+    '
+  one_liner: 智能化按两轴演进——范围轴试点验证→标准复制→持续优化（防点状创新孤岛化），能力轴辅助增强→原生融合→自治进化（平滑过渡不推翻存量），试点设验收门，未达预期不硬推。
+  intents:
+  - 制定组织级智能化实施路线图与阶段划分
+  - 选择试点域/场景并设计试点验收门
+  - 规划试点成功后的标准复制与推广机制
+  - 定位组织当前演进阶段与人机配比深度
+  keywords:
+  - 实施路径
+  - 三步走
+  - 试点验证
+  - 标准复制
+  - 持续优化
+  - 四阶段
+  - MVP
+  - 辅助增强期
+  - 原生融合期
+  - 自治进化期
+  - 变革管理
+  - 点状创新
+  - implementation path
+  - phased rollout
+  - pilot-then-scale
+  card: cards/impl-path.md
+  also_read:
+  - cap.idm.metrics-build
+  - cap.idm.pdoc-activity
+  source_evidence:
+  - source_id: src-main-book
+    location: 第1章 1.5.5, PDF p045; 第3章 3.11.1, PDF p112-117; 第5章 5.11.1-5.11.2, PDF
+      p175-176; 第8章 8.7/8.10, PDF p276/p290-293
+  promotion:
+    destination: router
+- capability_id: cap.idm.governance-rules
+  revision: 1
+  status: active
+  slug: governance-rules
+  title: 建章立制智能化（制度流程规划-建设-运营闭环）
+  importance: high
+  importance_rationale: 第2章 I-T2 全章主任务，DMBOK 11 域之外的中国特有域；制度/流程是所有数据治理域的合规底座，遗漏则标准/质量/安全域工作无制度依据。含评分模型与公式等可直接执行资产。
+  one_liner: 制度流程智能化走"规划-建设-运营"闭环：八段式/十要素模板起草，40/30/15/15 加权评审（合规致命缺陷一票否决），三层会议+三报告运营。
+  intents:
+  - 起草或重构数据管理制度/管理办法/流程文件
+  - 规划制度流程体系（盘点、差距分析、四视角交叉审视、路线图）
+  - 设计制度评审机制与智能体评审打分
+  - 建立制度运营机制（会议/报告/激励/增删改查触发）与效率度量
+  - 为治理域设计智能体提示词体系（人设/系统/用户三层）
+  keywords:
+  - 建章立制
+  - 制度模板
+  - 制度八段式
+  - 流程十要素
+  - SIPOC
+  - 提示词四要素
+  - 制度评审
+  - 一票否决
+  - 制度运营
+  - 数据治理办公室
+  - policy drafting
+  - policy review
+  - SIPOC
+  card: cards/governance-rules.md
+  frontmatter:
+    description: '组织要新建/重构数据管理制度与流程体系、制度发布后空转需要评审与运营机制、或要为治理域构建制度智能体（提示词体系/评审打分）时使用。走"规划-建设-运营"闭环：四视角交叉规划、八段式/十要素模板、提示词四要素生成初稿、智能体按合规40/可执行30/更新15/适配15加权评审（合规致命缺陷一票否决）、三层会议+三报告+激励运营。不适用于：数据标准条目定义（用
+      data-standard）、架构选型（用 data-architecture）。触发词：制度模板、制度评审、制度空转、SIPOC、policy drafting/review。
+
+      '
+    tags:
+    - governance
+    - policy-lifecycle
+    - prompt-engineering
+    - agent-review
+    - human-ai-collaboration
+  source_evidence:
+  - source_id: src-main-book
+    location: 第2章 建章立制智能化 (PDF p057-087)
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.idm.data-standard
+  - cap.idm.intel-paradigm
+- capability_id: cap.idm.data-standard
+  revision: 1
+  status: active
+  slug: data-standard
+  title: 数据标准智能化（三属性+八大活动闭环+六维度量）
+  importance: critical
+  importance_rationale: 第3章 I-T3 全章主任务，中国特有域且是全书"落标率"旗舰指标的出处；标准是建模/元数据/质量/资产各域的共性知识底座，遗漏则下游各域失去规则引擎来源。含六维指标全套公式与四阶段路线图。
+  one_liner: 数据标准按三属性（业务/技术/管理）定义，八大活动闭环建设（评估→制定→检核→知识库图谱→智能推荐→冲突修复→PDCA运营），六维公式度量，"人找标准"升级"标准找人"。
+  intents:
+  - 从零建设数据标准体系（现状评估/框架设计/路线图）
+  - 制定与评审数据标准条目（三属性+双轨评审+外部标准内化）
+  - 存量数据字典补全与标准符合性检核
+  - 构建标准知识库与知识图谱、训练智能推荐服务
+  - 建立落标率监控、告警阈值与增量 CI/CD 阻断门禁
+  - 辨析数据标准与数据质量/元数据的职责边界
+  keywords:
+  - 数据标准
+  - 三属性
+  - 落标率
+  - 字典补全
+  - 符合性检核
+  - 标准知识库
+  - 知识图谱
+  - 双轨评审
+  - 技术悬空
+  - 急用先行
+  - 标准分级
+  - data standard
+  - standard adoption
+  - dictionary completion
+  card: cards/data-standard.md
+  frontmatter:
+    description: '组织要建/重构数据标准体系、做存量字典补全与符合性检核、把标准做成知识库图谱与智能推荐服务、或争论"标准与质量规则/元数据什么区别"时使用。按三属性定义标准，八大活动闭环（评估规划→制定双轨评审→材料整理→字典补全检核→知识库图谱→智能模型→冲突修复→PDCA运营），六维公式度量（落标率/冲突检测准确率/推荐采用率等）。不适用于：存量冲突的分层修复执行细节（用
+      data-standard-conflict-repair）、制度文件起草（用 governance-rules）。触发词：落标率、字典补全、标准符合性、data
+      standard governance。
+
+      '
+    tags:
+    - data-standard
+    - metadata
+    - knowledge-graph
+    - metrics
+    - pdca
+  source_evidence:
+  - source_id: src-main-book
+    location: 第3章 数据标准智能化 (PDF p088-117)
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.idm.data-standard-conflict-repair
+  - cap.idm.governance-rules
+- capability_id: cap.idm.data-architecture
+  revision: 1
+  status: active
+  slug: data-architecture
+  title: 数据架构智能化（演进选型+六步路线图+分类分级+优化闭环）
+  importance: high
+  importance_rationale: 第4章 I-T4 全章主任务；架构选型与路线图是承载其余各域智能化运行的基础设施决策，五困境诊断直接对应组织最常见立项痛点。含
+    15 种架构选型表、DSMM 映射与人机决策边界等可执行资产。
+  one_liner: 按"要解决的问题"选最适合的架构而非最新技术：五困境诊断→规范评估→六步路线图（需求/盘点/差距/成熟度/MVP/投资）→项目三招审查→分类分级
+    DSMM 映射→感知-分析-决策-行动优化闭环；无明确需求时保持现状稳定。
+  intents:
+  - 数据架构选型与演进决策（湖仓一体/Data Mesh/向量数据库等）
+  - 架构病症诊断（孤岛/迟缓/质量黑盒/成本膨胀/智能无处生根）
+  - 制定数据架构路线图（智能需求采集/现状盘点/差距与成熟度评估/MVP/投资估算）
+  - 敏感数据智能分类分级与 DSMM 安全策略落地
+  - 数据架构智能运维与上下文感知优化建议闭环
+  keywords:
+  - 数据架构
+  - 湖仓一体
+  - 数据网格
+  - 数据编织
+  - 向量数据库
+  - 五困境
+  - 路线图
+  - 成熟度评估
+  - 分类分级
+  - DSMM
+  - 感知分析决策行动
+  - OLTP
+  - OLAP
+  - data architecture
+  - lakehouse
+  - data mesh
+  - DSMM
+  card: cards/data-architecture.md
+  frontmatter:
+    description: '组织要做数据架构选型或演进（湖/仓/湖仓一体/Data Mesh）、诊断孤岛与成本失控等五困境、制定架构路线图（六步法含 MVP
+      与投资估算）、做敏感数据自动分类分级与 DSMM 策略映射、或建架构智能运维与自动调优闭环时使用。无明确业务需求时判停保持架构稳定；标准未建时先建标准（转
+      data-standard）。触发词：架构选型、数据孤岛、路线图、分类分级、DSMM、data architecture roadmap。
+
+      '
+    tags:
+    - data-architecture
+    - roadmap
+    - classification-grading
+    - dsmm
+    - ariops
+    - human-ai-collaboration
+  source_evidence:
+  - source_id: src-main-book
+    location: 第4章 数据架构智能化 (PDF p118-141)
+  promotion:
+    destination: router
+  also_read:
+  - cap.idm.data-modeling
+  - cap.idm.data-standard
+- capability_id: cap.idm.data-standard-conflict-repair
+  revision: 1
+  status: active
+  slug: data-standard-conflict-repair
+  title: 标准冲突检测与自动修复（规则级/语义级/例外审批分层）
+  importance: medium
+  importance_rationale: 第3章 3.6.7 特色方法（BOOK_OVERVIEW 点名的域特有亮点）；存量标准化的"最后一公里"，与 data-standard
+    主流程有独立意图（修复策略执行）与独立契约（冲突清单/迁移方案），但覆盖面窄于主卡。
+  one_liner: 冲突修复按复杂度分层：规则级（格式转换）自动修复、语义级（歧义）专家确认后执行、历史遗留走例外审批；双验证通过才迁移生产；检测准确率分母不含漏检。
+  intents:
+  - 存量数据字典与已发布标准的全量冲突扫描定位
+  - 设计冲突修复分层策略（哪些自动修、哪些人确认、哪些例外）
+  - 修复效果度量（检测准确率/修复准确率/漏检率口径区分）
+  - 修复后的业务+技术双验证与生产迁移方案
+  keywords:
+  - 冲突检测
+  - 自动修复
+  - 分层修复
+  - 语义歧义
+  - 例外审批
+  - 双验证
+  - 数据迁移
+  - 检测准确率
+  - 修复准确率
+  - 漏检率
+  - conflict detection
+  - auto-remediation
+  card: cards/data-standard-conflict-repair.md
+  frontmatter:
+    description: '标准已发布但存量字典/存量数据与标准对不上、要决定"哪些冲突让机器自动修、哪些必须专家确认、哪些走例外审批"、或要验收修复效果与安全迁移生产时使用。四步法：规则库构建→全量扫描定位→分层修复（规则级自动/语义级专家确认/历史遗留例外审批）→双验证迁移；检测准确率=正确检测/(正确检测+误检)，漏检单独统计。不适用于：还没有已发布标准（先用
+      data-standard）、空值缺失等质量问题（转质量流程）、增量数据（走 CI/CD 门禁）。触发词：冲突检测、自动修复、字典对齐、conflict
+      detection/auto-remediation。
+
+      '
+    tags:
+    - conflict-detection
+    - auto-remediation
+    - tiered-strategy
+    - data-standard
+    - migration
+  source_evidence:
+  - source_id: src-main-book
+    location: 第3章 3.6.7/3.10.4 (PDF p102, p111)
+  promotion:
+    destination: router
+  also_read:
+  - cap.idm.data-standard
+- capability_id: cap.idm.data-modeling
+  revision: 1
+  status: active
+  slug: data-modeling
+  title: 数据建模智能化（四活动·四大技术·审核五步·三场景）
+  importance: high
+  importance_rationale: 第5章核心任务 I-T5 全覆盖（四活动17子活动+正向/逆向/融合/标准化四技术+审核五步+三场景），是"设计即合规"的落地点；建模是数据标准/元数据/质量三域成果的消费端，遗漏则标准无法刚性嵌入开发链
+  one_liner: 按规划→建立→审核→维护四活动推进，每步机器处理+人工终审；建立按来源选正向/逆向/融合/标准化路线，发布节点强制合规阻断
+  intents:
+  - 把业务需求转化为数据模型
+  - 存量数据库逆向还原模型
+  - 模型评审与发布门禁
+  - 多源模型融合与实体对齐
+  - 建模环节自动化落标
+  keywords:
+  - 数据建模
+  - 概念模型
+  - 逻辑模型
+  - 物理模型
+  - 正向建模
+  - 逆向工程
+  - reverse engineering
+  - 模型评审
+  - model review
+  - 落标
+  - 设计即合规
+  - design as compliance
+  - 实体对齐
+  - 存量模型重构
+  card: cards/data-modeling.md
+  frontmatter:
+    description: '设计或评审数据模型、要把业务需求转成概念-逻辑-物理三层模型、逆向还原无文档存量库、做多系统模型融合或把命名规范/数据标准刚性嵌入建模工具链（不合规模型禁止发布）时使用。含第5章四活动17子活动流程（规划/建立/审核/维护，每步机器处理+人工终审）、正向/逆向/融合/标准化四大建模技术、审核五步法（四维校验+风险排序分角色复核）、需求转化/自动化落标/存量逆向重构三场景与三阶段路线。不做宏观架构选型（归数据架构），不定义数据标准本身（归数据标准智能化），不处理血缘/打标（归元数据域）。
+
+      '
+    tags:
+    - data-modeling
+    - er-modeling
+    - human-ai-collaboration
+    - design-as-compliance
+  source_evidence:
+  - source_id: src-main-book
+    location: 第5章 5.2-5.11（PDF p142-178；f63-f75, p137-p161, ce23-ce26, c12-c18）
+  promotion:
+    destination: router
+    notes: 与数据标准/元数据/质量域强耦合，独立意图可分但契约依赖全书语境，经路由入口调用
+  also_read:
+  - cap.idm.metadata
+  - cap.idm.data-architecture
+- capability_id: cap.idm.metadata
+  revision: 1
+  status: active
+  slug: metadata
+  title: 元数据管理智能化（五层架构·三大转变·智能运营五机制）
+  importance: critical
+  importance_rationale: 第6章核心任务 I-T6 的体系总卡；序一明确定调"元数据混乱则 AI 无法理解业务"，可信元数据底座是全书智能化前提；五层架构+五运营机制+置信度分流是各域"高置信自动+低置信人工"范式的来源
+  one_liner: 三载体自动采集→关系+图+向量五层架构→主动元数据/语义优先/Agentic AI 三转变→五大运营机制；一切 AI 产出走置信度三段分流（>0.8入库/0.6-0.8复核/<0.6训练）
+  intents:
+  - 规划元数据管理智能化体系
+  - 数据目录智能化升级
+  - 元数据质量监控与自愈
+  - 合规规则自动校验(PaC)
+  - 元数据指标体系与验收
+  keywords:
+  - 元数据
+  - metadata
+  - 数据目录
+  - data catalog
+  - 主动元数据
+  - active metadata
+  - 语义优先
+  - Agentic AI
+  - 元数据即服务
+  - MaaS
+  - 策略即代码
+  - Policy as Code
+  - KRI
+  - 置信度分流
+  card: cards/metadata.md
+  frontmatter:
+    description: '规划或改造元数据管理/数据目录体系、元数据覆盖不全血缘断裂、要把合规要求转为可执行校验嵌入变更流程（PaC）、设计元数据验收指标与
+      AI 置信度分流规则时使用。含第6章三类元数据三载体采集、五层架构（采集/仓库[关系+图+向量]/语义分析/服务MaaS/可视化）、主动元数据-语义优先-Agentic
+      AI 三大转变、智能运营五机制（需求识别/采集分类/质量监控自愈/审计合规PaC+KRI/可视化KPI→KRI）与置信度三段分流。不做血缘/打标/影响分析算法实现细节（归元数据核心算法三件套），不管理数据本身质量（归数据质量域）。
+
+      '
+    tags:
+    - metadata
+    - data-catalog
+    - active-metadata
+    - agentic-ai
+    - policy-as-code
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章 6.2-6.10（PDF p179-223；f76-f92, p162-p192, ce27-ce31, c19-c24）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.idm.metadata-lineage
+  - cap.idm.data-quality
+- capability_id: cap.idm.metadata-lineage
+  revision: 1
+  status: active
+  slug: metadata-lineage
+  title: 元数据核心算法三件套（血缘构建·智能分类打标·变更影响分析）
+  importance: high
+  importance_rationale: 第6章 6.8 十大技术方法中工程含量最高的三项（g17/g18/g20 均单独立词目），是影响分析/根因定位/合规审计/迁移评估四大应用的技术底座；BOOK_OVERVIEW
+    点名的域特有亮点
+  one_liner: 血缘=AST静态+指纹动态+LLM推理三路叠加（不确定链路带置信度，表级+字段级双层）；打标=NER+置信度闭环；影响分析=图遍历事前预警门禁
+  intents:
+  - 构建字段级血缘图谱
+  - 元数据智能打标与分类分级
+  - 变更前影响分析门禁
+  - 数据目录混合检索找数
+  keywords:
+  - 血缘
+  - lineage
+  - 字段级血缘
+  - column-level lineage
+  - AST解析
+  - 数据指纹
+  - 智能打标
+  - auto-tagging
+  - NER
+  - PII识别
+  - 变更影响分析
+  - impact analysis
+  - 混合检索
+  - BM25
+  card: cards/metadata-lineage.md
+  frontmatter:
+    description: '要建字段级（列级）血缘、为海量表/字段自动打业务与敏感等级标签（PII/合规分级）、在变更审批前自动评估受影响下游（报表/模型/任务清单）时使用。含第6章
+      6.8 核心算法：血缘构建三路（AST 静态解析+数据指纹/水印动态追踪+LLM 推理隐含链路，不确定链路带置信度评分，表级+字段级双层）、智能分类打标（文本分类+NER+合规标签映射+"机器打标-人工校验"闭环）、变更影响分析（图遍历+间接依赖推理+影响清单推送责任人），及三载体采集与向量+BM25
+      混合检索。不做元数据体系规划与运营机制（归元数据管理智能化总卡），不做数据质量规则与评分（归数据质量域）。
+
+      '
+    tags:
+    - lineage
+    - auto-tagging
+    - impact-analysis
+    - confidence-routing
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章 6.6.3/6.8.2/6.8.3/6.8.5/6.8.7（PDF p196-215；f85/f90, g17-g20, p171-p174/p178/p185,
+      ce28-ce29, c20/c22）
+  promotion:
+    destination: router
+    notes: 算法实现卡，与 metadata 总卡构成"体系+算法"对；血缘追踪正确率抽样口径原书未定义已标注
+  also_read:
+  - cap.idm.metadata
+  - cap.idm.data-quality
+- capability_id: cap.idm.data-quality
+  revision: 1
+  status: active
+  slug: data-quality
+  title: 数据质量智能化（定义-度量-分析-优化-控制五环节闭环）
+  importance: critical
+  importance_rationale: 第7章核心任务 I-T7 全流程总卡；"质量筑基"是全书五原则之一，AI 放大优秀实践也放大缺陷，质量闭环是 AI
+    应用的前提保障；五环节+质量-模型性能关联闭环是本书对 DMBOK 质量域的最大改造点
+  one_liner: 传统五环节闭环保留骨架、每环节装 AI 内核；三转变标尺=被动→主动、人工→智能、单点→全链路；数据质量与模型性能 AUC×PSI 联合监控闭环
+  intents:
+  - 设计数据质量管理体系
+  - 海量数据质量检核提效
+  - 质量问题根因排查
+  - 质量修复工单分级调度
+  - 数据质量与AI模型性能联动
+  - 高质量数据集建设
+  keywords:
+  - 数据质量
+  - data quality
+  - 质量闭环
+  - 无监督异常检测
+  - anomaly detection
+  - PSI
+  - 根因分析
+  - root cause
+  - 决策树
+  - NLG
+  - 智能分级修复
+  - 分级告警
+  - 生成式数据增强
+  - GAN
+  - VAE
+  - 智能标注
+  - 高质量数据集
+  card: cards/data-quality.md
+  frontmatter:
+    description: '设计或改造覆盖定义-度量-分析-优化-控制全流程的数据质量体系、海量/多模态数据人工检核跑不过来、质量问题反复发生要定位根因（含指标波动归因与大模型幻觉数据成因）、修复工单要分级调度、要把数据质量与
+      AI 模型性能联动监控（漂移预警自动重训）、为 AI 建设高质量数据集（生成式增强六步/智能标注五环节）时使用。含第7章五环节闭环各环节 AI 内核、根因四步（图谱追溯+关联分析+决策树+NLG）、质量-模型性能四阶段关联闭环与八类方法地图。不做规则生成/溯源/评分的方法细节展开（归质量规则三件套），不处理非结构化加工流水线编排（归第9章）。
+
+      '
+    tags:
+    - data-quality
+    - anomaly-detection
+    - root-cause
+    - model-performance-loop
+    - data-augmentation
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 7.1-7.10（PDF p223-253；f93-f107, p193-p222, ce32-ce35, c25；另引 c05）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.idm.data-quality-rules
+  - cap.idm.metadata
+- capability_id: cap.idm.data-quality-rules
+  revision: 1
+  status: active
+  slug: data-quality-rules
+  title: 质量规则识别与生成·问题溯源·指标体系评价（三项核心方法）
+  importance: high
+  importance_rationale: 第7章八类方法的前三类（7.8.1/7.8.2/7.8.3），g21 明确"质量智能化的主战场在规则侧"——从业务文档自动生成规则是与
+    DMBOK 传统质量章最大的差异点；规则库是五环节闭环的第一个交付物
+  one_liner: 规则=从文档提取量化要求→NLP+知识图谱生成→"生成-校验-迭代"闭环，语法/业务/动态三类×优先级分级部署；溯源=图谱+关联+决策树+NLG；评价=指标→维度→总分两级加权
+  intents:
+  - 从业务文档自动生成质量检核规则
+  - 质量规则分级部署与阻断策略
+  - 构建质量评价指标体系与得分模型
+  - 质量问题溯源与业务化报告
+  - 大模型幻觉数据侧归因
+  keywords:
+  - 质量规则生成
+  - rule generation
+  - 生成-校验-迭代
+  - 语法规则
+  - 业务规则
+  - 动态规则
+  - 规则优先级
+  - 质量评分
+  - 加权得分
+  - 质量等级
+  - 问题溯源
+  - NLG报告
+  - 幻觉成因
+  - ISO8000
+  card: cards/data-quality-rules.md
+  frontmatter:
+    description: '要把监管政策/需求文档/制度文本自动转成可执行质量检核规则（告别老师傅人工翻译）、为规则分级部署（高优实时阻断/中低优批量日报）、构建质量得分模型（两级加权公式与质量等级）、做质量问题溯源出业务方能读懂的根因报告（NLG
+      四内容）、对大模型幻觉做数据侧三成因归因时使用。含第7章规则识别与生成（语法/业务/动态三类+优先级矩阵+AI 仲裁）、问题溯源四步、指标体系评价测算（五类指标+两级加权）。不做五环节流程编排（归数据质量闭环总卡），不建血缘图谱本身（归元数据核心算法三件套）。
+
+      '
+    tags:
+    - rule-generation
+    - quality-scoring
+    - root-cause
+    - nlg
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 7.4/7.5.1-7.5.3/7.8.1-7.8.3/7.9/7.10.2（PDF p227-249；f94/f96/f97/f102/f104/f105,
+      p193/p199-p202/p210-p211/p214-p216, ce33-ce34, c25/c05）
+  promotion:
+    destination: router
+    notes: 方法卡，与 data-quality 总卡构成"流程+方法"对；检测准确率不含漏检的口径陷阱与权重约定缺失已标注
+  also_read:
+  - cap.idm.data-quality
+- capability_id: cap.idm.master-data
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: master-data
+  title: 主数据与参考数据智能化：七活动×红绿灯分级×三阶段演进
+  importance: critical
+  importance_rationale: 直接映射读者任务 I-T8（BOOK_OVERVIEW 关键任务清单）；第8章为独立功能域， 候选密度全书中上游（frameworks
+    f50-f75 共 26 条 + principles p50-p95 共 46 条，为 8-14 章之最）； 实体匹配三级规则/红绿灯置信度分级/九项度量是可独立执行的裁决与验收体系；g23
+    收录为主数据域词目。
+  one_liner: 先按三级规则做实体匹配、属性级生存裁决出黄金记录，红绿灯置信度分流（绿>95%/黄75-95%/红<75%），三阶段演进推进，九项度量验收。
+  intents:
+  - 多系统客户/供应商/物料数据去重与黄金记录整合
+  - 主数据智能化方案设计与阶段规划
+  - 参考数据编码治理与国标对齐
+  - 主数据 AI 治理的验收指标制定（直通率/F1/介入率/ROI）
+  - AI 自动合并/编码推荐的护栏与回滚设计
+  keywords:
+  - 主数据
+  - 参考数据
+  - 黄金记录
+  - 实体匹配
+  - 去重
+  - 红绿灯策略
+  - 置信度分级
+  - 编码污染
+  - 源头阻断
+  - master data
+  - golden record
+  - entity resolution
+  - MDM
+  - confidence tiering
+  also_read:
+  - cap.idm.data-standard
+  - cap.idm.data-security
+  card: cards/master-data.md
+  frontmatter:
+    description: '做多系统主数据/参考数据治理、黄金记录整合、编码体系治理、MDM 智能化方案或其验收指标时使用。
+
+      核心：实体匹配三级规则+属性级生存裁决+红绿灯置信度分流（绿>95%直通/黄75-95%人机协作/红<75%专家）+三阶段演进（辅助增强→原生融合→自治进化）+九项度量。
+
+      不用于通用数据标准检核（数据标准域）、通用质量度量（质量域）或全域分类分级（安全域）。
+
+      Triggers: 主数据/参考数据/黄金记录/实体匹配/去重/编码污染/红绿灯/golden record/entity resolution/MDM
+
+      '
+    tags:
+    - master-data
+    - entity-resolution
+    - confidence-tiering
+    - governance
+    - metrics
+  source_evidence:
+  - source_id: src-main-book
+    location: 第8章 (PDF p254-295)
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+- capability_id: cap.idm.unstructured-data
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: unstructured-data
+  title: 非结构化数据智能化：四加工×三应用×四类指标
+  importance: critical
+  importance_rationale: 直接映射读者任务 I-T9；非结构化数据占组织数据 80%+（ce41），四加工+三应用是第9章全部核心 （frameworks
+    f76-f92 共 17 条 + principles p96-p132 共 37 条，含 13 条 calculation 为全书最密指标群）； g24/g25
+    收录为域词目；四类指标公式+分档阈值可直接作为项目 KPI 验收依据。
+  one_liner: 文档/音视频治理走"清洗-标注-增强-合成"四加工流水线（Kappa>0.8 控标注质量），三应用变现（检索/图谱/数据集），四类指标公式分档验收。
+  intents:
+  - 文档/图片/音视频等非结构化数据治理规划
+  - 高质量训练数据集构建与标注质量管控
+  - 语义检索/知识图谱/知识库问答技术路线设计
+  - 数据增强与合成数据的选型及质量评估
+  - 非结构化项目 KPI 制定（自动化率/干预率/成本节约率）
+  keywords:
+  - 非结构化数据
+  - 清洗
+  - 标注
+  - 增强
+  - 合成数据
+  - Kappa
+  - 语义检索
+  - 知识图谱
+  - 高质量数据集
+  - unstructured data
+  - annotation
+  - synthetic data
+  - semantic search
+  - knowledge graph
+  also_read:
+  - cap.idm.data-asset
+  - cap.idm.data-science-ai
+  card: cards/unstructured-data.md
+  frontmatter:
+    description: '治理文档/合同/图片/音视频数据、构建训练数据集、上语义检索或知识图谱、考虑数据增强/合成扩样、定非结构化项目指标时使用。
+
+      核心：四加工流水线（清洗四步闭环/标注三分法 Kappa>0.8/增强适度/合成 FID+IS+差分隐私）+三应用+四类指标公式与分档阈值（自动化率90/80%、干预率3/5/10%、成本节约85/70/60%）。
+
+      不用于结构化主数据治理（主数据卡）、通用质量框架（质量域）、隐私协作技术选型（隐私计算卡）。
+
+      Triggers: 非结构化/文档治理/标注/合成数据/训练数据集/语义检索/unstructured/annotation/synthetic data
+
+      '
+    tags:
+    - unstructured-data
+    - annotation
+    - synthetic-data
+    - knowledge-graph
+    - metrics
+  source_evidence:
+  - source_id: src-main-book
+    location: 第9章 (PDF p296-320)
+  promotion:
+    destination: router
+- capability_id: cap.idm.data-security
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: data-security
+  title: 数据安全智能化：五环节闭环×表10-5判级×SLE/ALE×四级预警SLA×合规即代码
+  importance: critical
+  importance_rationale: 直接映射读者任务 I-T10；安全是合规底线域（做错即监管处罚），五环节闭环为第10章总体框架 （frameworks
+    f93-f117 共 25 条 + principles p133-p158 共 26 条）；表10-5 判级矩阵/SLE-ALE 公式/四级预警 SLA
+    已与 OCR 原文逐行对账，可独立执行；g27/g29 收录为域词目（CRUD/隐私计算另立方法卡）。
+  one_liner: 按五环节闭环建安全体系：三源识别需求→SLE=AV×EF/ALE=SLE×ARO 定量风险→表10-5 矩阵判级（动态校准）→四维基线+零信任防护→30min/4h/24h/72h
+    四级预警运营，合规即代码常态化。
+  intents:
+  - 数据安全体系从零搭建或重构（五环节全流程）
+  - 数据分类分级与核心/重要/一般数据判级
+  - 定量风险评估（SLE/ALE）与应对策略选择
+  - 安全运营分级响应 SLA 与误报治理设计
+  - 法规要求转可执行检查规则（合规即代码）与 DSMM 评估
+  - 云/AI 训练数据/供应链/可信数据空间场景安全设计
+  keywords:
+  - 数据安全
+  - 分类分级
+  - 判级矩阵
+  - SLE
+  - ALE
+  - 风险矩阵
+  - 零信任
+  - UEBA
+  - SOAR
+  - 四级预警
+  - 脱敏
+  - DDM
+  - SDM
+  - DSMM
+  - 合规即代码
+  - data security
+  - classification
+  - zero trust
+  - compliance as code
+  also_read:
+  - cap.idm.security-crud-matrix
+  - cap.idm.privacy-computing
+  - cap.idm.master-data
+  card: cards/data-security.md
+  frontmatter:
+    description: '建数据安全体系、分类分级（表10-5 判级）、算 SLE/ALE、设计预警 SLA 与动态基线、合规即代码、DSMM、云/AI/供应链/可信空间安全时使用。
+
+      核心：五环节闭环（识别需求→建章立制→分类分级→架构设计→智能运营）；SLE=AV×EF、ALE=SLE×ARO；四级预警 30min/4h/24h/72h；脱敏识别-脱敏-评估-追溯闭环。
+
+      权限治理走 security-crud-matrix，跨机构"可用不可见"计算走 privacy-computing，本卡不重复展开。
+
+      Triggers: 数据安全/分类分级/SLE ALE/零信任/合规即代码/DSMM/zero trust
+
+      '
+    tags:
+    - data-security
+    - classification-grading
+    - risk-assessment
+    - zero-trust
+    - compliance-as-code
+  source_evidence:
+  - source_id: src-main-book
+    location: 第10章 (PDF p321-361)
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+- capability_id: cap.idm.security-crud-matrix
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: security-crud-matrix
+  title: CRUD 矩阵数据安全需求识别法：最小权限+职责分离的可计算化
+  importance: high
+  importance_rationale: 第10章特色方法（10.8.2，f106+p146+g26 三源候选汇聚，内容足独立成卡）； 独立意图明确（权限治理/账号清理/SoD
+    审计），独立契约完整（三维矩阵+毒性组合预警+权限优化策略）； 原书反例 ce47 直接绑定本方法（静态矩阵权限膨胀）；第8章语境图亦消费其产出。
+  one_liner: 用"高敏感数据实体×角色×CRUD"三维矩阵从业务日志反推必要权限，SoD 互斥规则库扫毒性组合，输出降级/回收/审批流策略。
+  intents:
+  - 权限治理与僵尸账号清理
+  - 职责分离（SoD）合规设计与毒性组合检测
+  - 新系统角色-权限模型设计（日志反推最小权限）
+  - 人员变动后的权限矩阵重算
+  - 最小权限落地的可计算审计证据
+  keywords:
+  - CRUD 矩阵
+  - 最小权限
+  - 职责分离
+  - SoD
+  - 毒性组合权限
+  - 权限膨胀
+  - 僵尸账号
+  - 访问控制
+  - CRUD matrix
+  - least privilege
+  - segregation of duties
+  - toxic combination
+  also_read:
+  - cap.idm.data-security
+  - cap.idm.privacy-computing
+  card: cards/security-crud-matrix.md
+  frontmatter:
+    description: '做权限治理、账号清理、职责分离（SoD）设计、权限审计或角色-权限矩阵建模时使用。
+
+      核心：三维动态矩阵（高敏感数据实体×业务角色×CRUD）+AI 日志反推必要权限+互斥规则库扫毒性组合（创建供应商∩批准付款）+宽泛读降级/双人复核审批流。
+
+      无日志时降级为静态梳理并明示局限，不冒充日志推导。不做运行时动态调权（零信任）与全域安全体系（data-security 卡）。
+
+      Triggers: CRUD 矩阵/权限治理/僵尸账号/职责分离/SoD/毒性组合/最小权限/access review/privilege creep
+
+      '
+    tags:
+    - crud-matrix
+    - least-privilege
+    - sod
+    - access-governance
+    - security
+  source_evidence:
+  - source_id: src-main-book
+    location: 第10章 10.8.2 (PDF p352)
+  promotion:
+    destination: router
+- capability_id: cap.idm.privacy-computing
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: privacy-computing
+  title: 隐私计算技术应用方法：联邦学习/MPC/TEE 场景化选型与差分隐私配套
+  importance: high
+  importance_rationale: 第10章特色方法（10.8.5+10.10.3，f109+f115+p149+p154+g28+ce48 多源汇聚，内容足独立成卡）；
+    "数据可用不可见"是数据要素流通的定式判断（g28：先判路径再选技术）；选型映射规则明确可独立执行； 与合成数据构成两条替代路线需独立区分；ce48（模型记忆泄露）为高时效风险反例。
+  one_liner: 跨机构协作先判"可用不可见"路径：联合建模→联邦学习（仅交换梯度）、联合统计→MPC、高敏计算→TEE；DPIA 前置+合约锁输出颗粒度，训练侧配差分隐私防记忆泄露。
+  intents:
+  - 跨机构/跨部门数据协作的技术方案（联合风控/联合统计）
+  - 数据要素流通"可用不可见"路径选型
+  - 含 PII 数据训练的防记忆泄露设计（DP-SGD）
+  - 隐私计算与合成数据两条路线的取舍
+  - 隐私计算平台的合规治理（DPIA/计算合约/审计）
+  keywords:
+  - 隐私计算
+  - 联邦学习
+  - 多方安全计算
+  - 可信执行环境
+  - 差分隐私
+  - DP-SGD
+  - 可用不可见
+  - 数据保护影响评估
+  - privacy computing
+  - federated learning
+  - MPC
+  - TEE
+  - differential privacy
+  - DPIA
+  also_read:
+  - cap.idm.data-security
+  - cap.idm.security-crud-matrix
+  card: cards/privacy-computing.md
+  frontmatter:
+    description: '跨机构/跨部门数据协作（联合建模/联合统计/高敏计算）、数据要素流通方案、防模型记忆泄露、隐私技术与合成数据选型时使用。
+
+      核心：场景化选型映射（建模→联邦学习仅交换梯度；统计→MPC 切片加密；高敏→TEE 硬件隔离）+DPIA 前置不过不上线+智能合约锁计算逻辑与输出颗粒度防差分攻击+DP-SGD
+      防记忆泄露。
+
+      不判断"能否共享"的合法性（data-security 卡）；加密传输/存储不等于隐私计算。
+
+      Triggers: 隐私计算/数据不出域/可用不可见/联邦学习/MPC/TEE/差分隐私/federated learning/differential
+      privacy
+
+      '
+    tags:
+    - privacy-computing
+    - federated-learning
+    - differential-privacy
+    - compliance
+    - security
+  source_evidence:
+  - source_id: src-main-book
+    location: 第10章 10.8.5/10.10.3 (PDF p353-354, p359)
+  promotion:
+    destination: router
+- capability_id: cap.idm.dw-bi
+  revision: 1
+  status: active
+  slug: dw-bi
+  title: 数仓与BI智能化四方法（PCDO 循环）
+  importance: high
+  importance_rationale: I-T11 全域主卡；数仓BI 是数据管理智能化的重工程载体，四大方法+三级需求转化+四层动态阈值+度量口径直接决定建设成败
+  one_liner: 按 PCDO 循环组织四大方法——需求三级转化(≥85% 匹配)定架构、四层阈值动态适配、质量风险闭环穿透、ETL 智能开发、BI 分级运营，四类指标带统计口径
+  intents:
+  - 数仓智能化规划
+  - 模糊需求转标准指标
+  - 数仓质量风险闭环管控
+  - ETL 智能开发
+  - BI 产品选型与分层运营
+  keywords:
+  - 数仓
+  - PCDO
+  - ODS/DWD/DWS/DM
+  - ETL
+  - ChatBI
+  - 语义相似度
+  - 动态阈值
+  - data warehouse
+  - BI
+  - ETL intelligent development
+  card: cards/dw-bi.md
+  frontmatter:
+    description: '规划或重构数据仓库/BI 平台、把口语化业务需求变成标准指标、数仓建设要质量风险闭环管控、ETL 提效、BI 产品选型与分层运营时使用。基于第11章
+      PCDO 循环四方法：需求三级转化（术语匹配≥85%→口径补全→规则固化）、四层动态阈值架构适配、全流程质量风险闭环（六大风险 AI 前置）、集成建模
+      ETL 全链路智能开发、BI 六维选型+POC+分级服务，配套效率/质量/成本/合规四类指标统计口径。不做数据科学建模项目（用 data-science-ai），不做资产盘点估值（用
+      data-asset）。
+
+      '
+    tags:
+    - data-warehouse
+    - bi
+    - etl
+    - pcdo
+    - requirement-quantification
+  source_evidence:
+  - source_id: src-main-book
+    location: 第11章 11.5-11.9（PDF p369-392）；案例 11.10（PDF p392-395）
+  promotion:
+    destination: router
+  also_read:
+  - cap.idm.data-asset
+  - cap.idm.data-science-ai
+- capability_id: cap.idm.data-asset
+  revision: 1
+  status: active
+  slug: data-asset
+  title: 数据资产管理智能化（三活动+粒度三阶段+差异化治理）
+  importance: high
+  importance_rationale: I-T12 全域主卡；数据资产化是国内政策主线（入表/要素市场化），五特征判据+三活动+RACI+粒度界定是资产管理方案的结构性骨架
+  one_liner: 先过五特征判据（可治理/确权/计量/交易/持续价值）再谈资产；智能获取→盘点治理→审核三活动产官方目录，粒度表→指标→字段三阶段，核心/实验/归档差异化治理
+  intents:
+  - 数据资产盘点建目录
+  - 数据确权与责任分工
+  - 数据资产化管理方案设计
+  - 差异化治理策略
+  - 资产管理组织与制度设计
+  keywords:
+  - 数据资产
+  - 数据资产化
+  - 资产目录
+  - 数据确权
+  - 数据管家
+  - RACI
+  - 数据契约
+  - data asset
+  - assetization
+  - data steward
+  card: cards/data-asset.md
+  frontmatter:
+    description: '做数据资产盘点/建目录、数据确权定责（RACI）、资产入表前判断合规性、目录没人用要差异化治理（核心/实验/归档）、设计资产管理组织制度时使用。基于第12章：五特征判据区分资源与资产，智能获取-盘点治理-审核三活动产出官方目录+资产名片+数据契约，粒度三阶段（表→指标/
+      API→字段），组织四层+制度三层+三阶段实施路线+五维指标运营。只问估值用 data-asset-value，数仓工程建设用 dw-bi。
+
+      '
+    tags:
+    - data-asset
+    - catalog
+    - ownership
+    - raci
+    - governance
+  source_evidence:
+  - source_id: src-main-book
+    location: 第12章 12.1-12.10（PDF p396-426）
+  promotion:
+    destination: router
+  also_read:
+  - cap.idm.data-asset-value
+  - cap.idm.dw-bi
+- capability_id: cap.idm.data-science-ai
+  revision: 1
+  status: active
+  slug: data-science-ai
+  title: 大数据与数据科学智能化（八活动全流程）
+  importance: high
+  importance_rationale: I-T13 全域主卡；AI 项目全生命周期方法论——输入三型定型、AI 数据质量五扩展维、灰度 5% 发布、三反馈数据闭环、MLOps
+    三支柱，是模型项目成败的通用骨架
+  one_liner: 八活动按 P-C-D-O 组织；输入先定型（查询/洞察/决策三型），训练数据加五扩展质量维（相关性/代表性/标签质量/多样性/特征稳定性），发布走
+    5% 灰度+一键回滚，业务/数据/模型三反馈闭环，试点+CoE 两步推广
+  intents:
+  - 数据科学项目全流程管理
+  - 模型选型与评估
+  - 模型漂移监控与再训练
+  - 灰度发布设计
+  - 训练数据集质量评估
+  - AI 工具组织推广
+  keywords:
+  - 数据科学
+  - 特征工程
+  - AutoML
+  - 模型漂移
+  - 灰度发布
+  - MLOps
+  - 数据闭环
+  - data science lifecycle
+  - canary release
+  - model drift
+  card: cards/data-science-ai.md
+  frontmatter:
+    description: '立项或管理 AI/数据科学项目、模型选型评估、上线后效果衰减要治漂移、设计灰度发布与回滚、评估训练数据集质量（代表性/标签质量）、推广
+      AI 工具到全组织时使用。基于第13章八活动（P-C-D-O）：输入三型定型、领域知识库三组件、特征工程三使命、评估三方法（交叉验证/可解释/公平性）、灰度
+      5% 流量 A/B 测试、MLOps 三支柱与三维版本管理、数据闭环三反馈、信息收敛三角定大数据/数据科学两方向、试点+CoE 推广两步法。建数仓 BI
+      用 dw-bi，组织成熟度评估用 maturity-assessment。
+
+      '
+    tags:
+    - data-science
+    - mlops
+    - model-deployment
+    - feature-engineering
+    - feedback-loop
+  source_evidence:
+  - source_id: src-main-book
+    location: 第13章 13.1-13.7（PDF p427-453）；案例 13.9（PDF p454-458）
+  promotion:
+    destination: router
+  also_read:
+  - cap.idm.maturity-assessment
+  - cap.idm.dw-bi
+- capability_id: cap.idm.maturity-assessment
+  revision: 1
+  status: active
+  slug: maturity-assessment
+  title: 数据管理成熟度评估智能化（三层模型+五方法+效能度量）
+  importance: high
+  importance_rationale: I-T14 全域主卡；把评估从专家拍脑袋变"测量科学"——三层融合模型、五方法适用规则、80/20 人机配比、四维效能度量（CTRR/ACC/图谱密度）是可复用的评估体系构建范式
+  one_liner: 三层模型（基础/行业/组织）+AHP 动态权重，指标走 SQL/NLP/图谱三路径取证，五阶段流程 80% 自动化+20% 专家复核，阶梯判级，四维效能度量自证（CTRR
+    目标 70%-90%、ACC L1/L3/L5=30%/60%/90%）
+  intents:
+  - 设计成熟度评估框架
+  - 评估自动化与常态化监控
+  - 评分规则化与判级
+  - 评估效能度量汇报
+  - 行业专项评估适配
+  keywords:
+  - 成熟度评估
+  - DCMM
+  - DMBOK
+  - 评估自动化
+  - 质量门禁
+  - CTRR
+  - AHP
+  - maturity assessment
+  - quality gate
+  - automated evidence collection
+  card: cards/maturity-assessment.md
+  frontmatter:
+    description: '组织要做 DCMM/DMBOK 类成熟度评估、传统评估被质疑人情分要客观化、要把年度快照改常态化监控（事件驱动/质量门禁/红绿灯看板）、评估系统要自证效能（CTRR/风险敞口）、行业专项评估适配时使用。基于第14章：三层融合模型+AHP
+      权重、指标-技术三路径映射、五方法适用规则（规则匹配/NLP/图谱/ML/理论方法）、五阶段 80/20 人机协同流程、阶梯判级、规则影子运行与僵尸规则下线、四维效能度量（CTRR/ACC/图谱密度公式）、三层产出沉淀。评估
+      AI 自身伦理与反作弊用 ai-ethics-robustness。
+
+      '
+    tags:
+    - maturity-assessment
+    - dcmm
+    - automated-assessment
+    - metrics
+    - quality-gate
+  source_evidence:
+  - source_id: src-main-book
+    location: 第14章 14.1-14.8（PDF p459-497）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.idm.ai-ethics-robustness
+  - cap.idm.metrics-build
+- capability_id: cap.idm.ai-ethics-robustness
+  revision: 1
+  status: active
+  slug: ai-ethics-robustness
+  title: AI 评估系统伦理三机制与鲁棒性风险矩阵
+  importance: medium
+  importance_rationale: I-T14 特色卡；AI 打分决定考核/上线时的信任底座——公平性审计/XAI 强制/人机回圈/对抗检测是评估智能化推广不翻车的必要条件，可迁移到一切考核类
+    AI
+  one_liner: 上线前三查（公平性测试/样本均衡/可解释归因），运行三防线（重大奖惩禁全自动、一键申诉复议、算法逻辑公开），表14-4 六风险对照应对（漂移再训练/黑箱禁令/源端脱敏/对抗检测+飞行检查/熔断限流）
+  intents:
+  - AI 考核评分系统上线前伦理检查
+  - 算法公平性审计
+  - 黑箱评分可解释性改造
+  - 防刷分反作弊设计
+  - 人机回圈与申诉机制设计
+  keywords:
+  - AI伦理
+  - 算法公平性
+  - 可解释性
+  - SHAP
+  - 人机回圈
+  - 对抗作弊
+  - 古德哈特
+  - AI fairness
+  - explainable AI
+  - human-in-the-loop
+  - adversarial detection
+  card: cards/ai-ethics-robustness.md
+  frontmatter:
+    description: '要上线"AI 给人/部门/系统打分"的评估考核系统、被投诉打分不公或黑箱说不清扣分依据、担心被评估方刷指标（空文档/刷日志）、设计重大处置自动化流程拿不准哪些必须留人工、评估采集的敏感信息防泄露时使用。基于第14章
+      14.9：伦理三机制（公平性审计+样本均衡、XAI 归因强制+黑盒禁令、人机回圈+一键申诉+伦理工作组）与鲁棒性风险矩阵表14-4 六风险应对（概念漂移/黑箱/泄露/偏见/对抗作弊/资源过载）。评估体系构建本身用
+      maturity-assessment。
+
+      '
+    tags:
+    - ai-ethics
+    - fairness
+    - explainability
+    - robustness
+    - anti-gaming
+  source_evidence:
+  - source_id: src-main-book
+    location: 第14章 14.9.3-14.9.4（PDF p499-505）；配套 14.4.2/14.8.3（PDF p474/p497）
+  promotion:
+    destination: router
+  also_read:
+  - cap.idm.maturity-assessment
+  - cap.idm.data-security
+- capability_id: cap.idm.data-asset-value
+  revision: 1
+  status: active
+  slug: data-asset-value
+  title: 数据资产价值评估三法与三用途闭环
+  importance: medium
+  importance_rationale: I-T12 特色方法卡；"数据值多少钱"是管理层最高频追问，三法选型+三用途闭环（优先级/预算/绩效）+三维度运营评估把估值从财务仪式变成管理工具
+  one_liner: 成本/收益/市场三法按信息可得性选型（附局限声明，重大决策双法取区间）；结果驱动三用途（优先级分档/预算分配/绩效考核）；活跃度/健康度/规范度三维度做高频运营评估；入表须走会计准则口径
+  intents:
+  - 数据资产估值
+  - 估值方法选型
+  - 数据治理 ROI 论证
+  - 资产优先级与预算分配
+  - 数据资产绩效考核
+  keywords:
+  - 价值评估
+  - 成本法
+  - 收益法
+  - 市场法
+  - 数据资产入表
+  - ROI
+  - 活跃度健康度规范度
+  - data asset valuation
+  - cost approach
+  - income approach
+  - market approach
+  card: cards/data-asset-value.md
+  frontmatter:
+    description: '管理层问数据值多少钱、数据资产要入表/质押/定价、治理预算要用 ROI 证据支撑、数据资产价值要纳入团队绩效考核、想做常态化价值运营评估时使用。基于第12章：成本法/收益法/市场法选型与局限、三用途闭环（资产优先级划分/投资预算分配/绩效评价）、活跃度/健康度/规范度三维度运营评估、价值性指标锚点（ROI≥3:1
+      量级）。注意：财务入表须遵循会计准则法定要求，本卡是管理性估值；资产管理体系建设用 data-asset。
+
+      '
+    tags:
+    - valuation
+    - roi
+    - data-asset
+    - performance
+    - prioritization
+  source_evidence:
+  - source_id: src-main-book
+    location: 第12章 12.7/12.8.5/12.10（PDF p412-423）；配套第14章 14.8.3（PDF p497）
+  promotion:
+    destination: router
+  also_read:
+  - cap.idm.data-asset

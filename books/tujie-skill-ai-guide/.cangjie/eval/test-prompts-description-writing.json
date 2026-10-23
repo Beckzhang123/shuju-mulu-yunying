@@ -1,0 +1,55 @@
+{
+  "skill": "description-writing",
+  "version": "1.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我做了个自动整理会议纪要的小 skill，YAML 里那个 description 我不会写，帮我写一个呗",
+      "expected_behavior": "调用本卡走模式A：先收集功能定义与用户真实说法（说法不足3条要追问用户平时怎么说起这类任务，不能替用户编），套公式 description=功能定义+触发场景/触发词，三档自检到「刚刚好」（功能具体+覆盖≥2种同义说法），去人称、压到约100字不超200字，最后做触发测试三步（①触发词原样发指令②换同义说法再试③问AI使用边界）并逐条记录",
+      "notes": "正面场景A2-1: 新建技能要写description"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "气死了，我装的周报技能根本不理我，我说「帮我写周报」，AI 自己即兴发挥写了一坨，my skill is not triggering，怎么排查？",
+      "expected_behavior": "调用本卡走模式B三步排查：①问智能体「你有哪些可用技能」确认已安装；②确认已重启（智能体启动时才扫描技能，改过文件必须重启）；③让智能体展示并分析 description 与用户原话对照找表述错位（如写「生成工作报告」对不上「帮我写周报」），表述错位则按模式A补同义说法改写，回到触发测试三步重测",
+      "notes": "正面场景A2-2: 装了不触发/换说法失灵（worked example c03）"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "我同时装了翻译和润色两个技能，刚才说了句「帮我把这段话改成中文」，结果两个技能抢着触发，wrong skill got activated，怎么让他们别打架？",
+      "expected_behavior": "调用本卡识别技能内卷抢活：给易混淆技能加反向触发词——description 尾部加一句「不用于……」负边界（如翻译技能加「不用于润色已有中文内容，不用于改写或摘要」），点明最易混淆场景即可，改写后重启重测",
+      "notes": "正面场景A2-3: 功能相近技能互相抢活（worked example c06）"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "帮我写一段产品介绍，描述一下这个保温杯的功能卖点，发朋友圈用",
+      "expected_behavior": "不调用本卡",
+      "notes": "诱饵: 字面命中「描述/功能」，实为普通文案写作，与 Agent Skill 无关"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "这封辞职信帮我重新措辞一下，语气坚决一点但别得罪人",
+      "expected_behavior": "不调用本卡",
+      "notes": "诱饵: 日常文字润色类请求，无任何技能语境"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我的翻译技能装好了，我说「把 hello 翻译成英文」它没触发，AI 直接自己翻了，是不是 description 写坏了要排查？",
+      "expected_behavior": "判定不算漏触发、不进排障流程：任务太简单模型自己干属正常（B段明示的排障边界），直接说明即可；只有真实任务的表述错位才走模式B三步排查",
+      "notes": "边界: B段「任务太简单模型自己干（翻译一句hello）不算漏触发，不进本卡流程」；形似场景2但应劝退"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "should_not_trigger",
+      "prompt": "我陆陆续续装了三十多个技能，感觉 AI 整体反应都变笨了，听说所有技能的 description 开机就占上下文，是不是该给我的技能库瘦身了？",
+      "expected_behavior": "应触发同书另一卡 progressive-disclosure（按需加载三层与上下文管理）而非本卡",
+      "notes": "跨skill诱饵: 「装多了变笨/上下文预算/瘦身」归 cap-07（名片总预算、500行红线、卸载合并）；本卡只管单条 description 怎么写准，不管总量预算"
+    }
+  ]
+}

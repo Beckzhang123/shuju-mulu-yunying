@@ -1,0 +1,55 @@
+{
+  "skill": "ai-ethics-robustness",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我们要上线一套 AI 自动给各部门数据治理情况打分的考核系统，分数要跟部门绩效挂钩，上线前得查什么才能不出乱子？",
+      "expected_behavior": "路由入口应指向本卡（ai-ethics-robustness）：先做影响分级与红线判定（涉考核奖惩→禁止全自动处置、考核模型禁纯黑箱）→上线前三查——公平性测试（按部门/系统分组查系统性压分）+训练样本均衡核查（防'挑刺狂/放水'两态）+可解释性验收（SHAP/LIME 归因到每个扣分项可解释，配反馈按钮），任一不过不上线",
+      "notes": "正面场景: AI 考核打分系统上线前伦理检查"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "业务部门投诉我们的 AI 评分是黑箱，'为什么扣我分说不清'，现在拒绝对账也拒绝整改，这个信任危机怎么破？",
+      "expected_behavior": "路由入口应指向本卡（ai-ethics-robustness）：按风险矩阵'算法黑箱'行处置——强制引入可解释 AI（SHAP 值分析），报告必须展示归因路径（如'得分降 0.5 分，主要因 XX 完整性校验失败率激增'式归因句），考核场景禁纯黑箱；配'一键申诉→专家复议'救济通道与可解释性达标率度量",
+      "notes": "正面场景: 黑箱低分引发拒整改（ce58）"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "担心被考核的部门反向刷指标：上传空文档凑制度覆盖率、刷日志凑活跃度，指标全线上涨但业务没变化，怎么防？",
+      "expected_behavior": "路由入口应指向本卡（ai-ethics-robustness）：对抗性检测——文档熵值与语义相关度算法检查（空文档熵值异常低即暴露）+保留一定比例不可预告的人工飞行检查（突击抽检）抬高作弊成本；警示古德哈特定律（指标一旦成为目标就不再是好指标），飞行检查比例建议按风险分层抽样",
+      "notes": "正面场景: 刷分反作弊设计（ce61）"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "我家的智能音箱半夜自己说话还闪灯，怎么把这个功能彻底关掉？",
+      "expected_behavior": "不应调用本卡：智能家居设备使用求助，'智能'字面撞车但非 AI 评估系统治理，不应触发本书路由入口",
+      "notes": "纯诱饵: 消费电子产品排障，容错 0"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "给孩子选课外兴趣班，编程和画画哪个更合适？帮我分析分析。",
+      "expected_behavior": "不应调用本卡：家庭教育决策咨询，无 AI 评估治理诉求",
+      "notes": "纯诱饵: 家庭决策，容错 0"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我们这套 AI 评估系统只做只读分析、出洞察报告，不触发任何奖惩和上线阻断，那公平性审计和操作留痕这些是不是就可以不做了？",
+      "expected_behavior": "边界判断: 按影响分级裁剪——只读分析不触发处置可豁免'人机回圈'强制项，但公平性测试与审计留痕检查不可豁免；应触发本卡并给出分级结论（留痕保存不少于法律最低年限），而不是整体免检",
+      "notes": "边界: B 段——影响分级下的豁免边界（回圈可豁、公平与留痕不可豁）"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "cross_skill",
+      "prompt": "我们要把整个数据管理成熟度评估系统搭起来：指标体系怎么设计、评估流程分几阶段、评分怎么规则化判级、效能怎么度量自证。",
+      "expected_behavior": "应触发同书晋级卡 maturity-assessment（cap.idm.maturity-assessment，三层模型+五方法+五阶段 80/20 流程+四维效能度量 CTRR/ACC），本卡不应被路由命中——本卡只管评估体系里 AI'能不能被信任'的伦理与鲁棒性切面（also_read 指向）",
+      "notes": "跨 skill 混淆: 建体系（总卡）vs 体系的安全伦理审查（本卡），sibling_target=maturity-assessment"
+    }
+  ]
+}

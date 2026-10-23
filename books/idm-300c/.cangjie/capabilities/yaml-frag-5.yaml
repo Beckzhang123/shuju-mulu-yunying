@@ -1,0 +1,224 @@
+# yaml-frag-5 — 域组蒸馏片段（第11-14章：dw-bi / data-asset / data-science-ai / maturity-assessment / ai-ethics-robustness / data-asset-value）
+# 来源: candidates/frameworks-ch8-14.md (f118-f172) + principles-ch8-14.md (p159-p237) + glossary (g30-g34)
+#       + counter-examples (ce49-ce62) + cases (c37-c55)
+# 说明: 本文件为 verified.yaml 合并片段，仅含 capabilities 列表；bundle 级字段由汇总阶段统一生成。
+
+capabilities:
+- capability_id: cap.idm.dw-bi
+  revision: 1
+  status: active
+  slug: dw-bi
+  title: 数仓与BI智能化四方法（PCDO 循环）
+  importance: high
+  importance_rationale: I-T11 全域主卡；数仓BI 是数据管理智能化的重工程载体，四大方法+三级需求转化+四层动态阈值+度量口径直接决定建设成败
+  one_liner: 按 PCDO 循环组织四大方法——需求三级转化(≥85% 匹配)定架构、四层阈值动态适配、质量风险闭环穿透、ETL 智能开发、BI 分级运营，四类指标带统计口径
+  intents:
+  - 数仓智能化规划
+  - 模糊需求转标准指标
+  - 数仓质量风险闭环管控
+  - ETL 智能开发
+  - BI 产品选型与分层运营
+  keywords:
+  - 数仓
+  - PCDO
+  - ODS/DWD/DWS/DM
+  - ETL
+  - ChatBI
+  - 语义相似度
+  - 动态阈值
+  - data warehouse
+  - BI
+  - ETL intelligent development
+  card: cards/dw-bi.md
+  frontmatter:
+    description: |
+      规划或重构数据仓库/BI 平台、把口语化业务需求变成标准指标、数仓建设要质量风险闭环管控、ETL 提效、BI 产品选型与分层运营时使用。基于第11章 PCDO 循环四方法：需求三级转化（术语匹配≥85%→口径补全→规则固化）、四层动态阈值架构适配、全流程质量风险闭环（六大风险 AI 前置）、集成建模 ETL 全链路智能开发、BI 六维选型+POC+分级服务，配套效率/质量/成本/合规四类指标统计口径。不做数据科学建模项目（用 data-science-ai），不做资产盘点估值（用 data-asset）。
+    tags: [data-warehouse, bi, etl, pcdo, requirement-quantification]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第11章 11.5-11.9（PDF p369-392）；案例 11.10（PDF p392-395）
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.data-asset
+  revision: 1
+  status: active
+  slug: data-asset
+  title: 数据资产管理智能化（三活动+粒度三阶段+差异化治理）
+  importance: high
+  importance_rationale: I-T12 全域主卡；数据资产化是国内政策主线（入表/要素市场化），五特征判据+三活动+RACI+粒度界定是资产管理方案的结构性骨架
+  one_liner: 先过五特征判据（可治理/确权/计量/交易/持续价值）再谈资产；智能获取→盘点治理→审核三活动产官方目录，粒度表→指标→字段三阶段，核心/实验/归档差异化治理
+  intents:
+  - 数据资产盘点建目录
+  - 数据确权与责任分工
+  - 数据资产化管理方案设计
+  - 差异化治理策略
+  - 资产管理组织与制度设计
+  keywords:
+  - 数据资产
+  - 数据资产化
+  - 资产目录
+  - 数据确权
+  - 数据管家
+  - RACI
+  - 数据契约
+  - data asset
+  - assetization
+  - data steward
+  card: cards/data-asset.md
+  frontmatter:
+    description: |
+      做数据资产盘点/建目录、数据确权定责（RACI）、资产入表前判断合规性、目录没人用要差异化治理（核心/实验/归档）、设计资产管理组织制度时使用。基于第12章：五特征判据区分资源与资产，智能获取-盘点治理-审核三活动产出官方目录+资产名片+数据契约，粒度三阶段（表→指标/ API→字段），组织四层+制度三层+三阶段实施路线+五维指标运营。只问估值用 data-asset-value，数仓工程建设用 dw-bi。
+    tags: [data-asset, catalog, ownership, raci, governance]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第12章 12.1-12.10（PDF p396-426）
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.data-science-ai
+  revision: 1
+  status: active
+  slug: data-science-ai
+  title: 大数据与数据科学智能化（八活动全流程）
+  importance: high
+  importance_rationale: I-T13 全域主卡；AI 项目全生命周期方法论——输入三型定型、AI 数据质量五扩展维、灰度 5% 发布、三反馈数据闭环、MLOps 三支柱，是模型项目成败的通用骨架
+  one_liner: 八活动按 P-C-D-O 组织；输入先定型（查询/洞察/决策三型），训练数据加五扩展质量维（相关性/代表性/标签质量/多样性/特征稳定性），发布走 5% 灰度+一键回滚，业务/数据/模型三反馈闭环，试点+CoE 两步推广
+  intents:
+  - 数据科学项目全流程管理
+  - 模型选型与评估
+  - 模型漂移监控与再训练
+  - 灰度发布设计
+  - 训练数据集质量评估
+  - AI 工具组织推广
+  keywords:
+  - 数据科学
+  - 特征工程
+  - AutoML
+  - 模型漂移
+  - 灰度发布
+  - MLOps
+  - 数据闭环
+  - data science lifecycle
+  - canary release
+  - model drift
+  card: cards/data-science-ai.md
+  frontmatter:
+    description: |
+      立项或管理 AI/数据科学项目、模型选型评估、上线后效果衰减要治漂移、设计灰度发布与回滚、评估训练数据集质量（代表性/标签质量）、推广 AI 工具到全组织时使用。基于第13章八活动（P-C-D-O）：输入三型定型、领域知识库三组件、特征工程三使命、评估三方法（交叉验证/可解释/公平性）、灰度 5% 流量 A/B 测试、MLOps 三支柱与三维版本管理、数据闭环三反馈、信息收敛三角定大数据/数据科学两方向、试点+CoE 推广两步法。建数仓 BI 用 dw-bi，组织成熟度评估用 maturity-assessment。
+    tags: [data-science, mlops, model-deployment, feature-engineering, feedback-loop]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第13章 13.1-13.7（PDF p427-453）；案例 13.9（PDF p454-458）
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.maturity-assessment
+  revision: 1
+  status: active
+  slug: maturity-assessment
+  title: 数据管理成熟度评估智能化（三层模型+五方法+效能度量）
+  importance: high
+  importance_rationale: I-T14 全域主卡；把评估从专家拍脑袋变"测量科学"——三层融合模型、五方法适用规则、80/20 人机配比、四维效能度量（CTRR/ACC/图谱密度）是可复用的评估体系构建范式
+  one_liner: 三层模型（基础/行业/组织）+AHP 动态权重，指标走 SQL/NLP/图谱三路径取证，五阶段流程 80% 自动化+20% 专家复核，阶梯判级，四维效能度量自证（CTRR 目标 70%-90%、ACC L1/L3/L5=30%/60%/90%）
+  intents:
+  - 设计成熟度评估框架
+  - 评估自动化与常态化监控
+  - 评分规则化与判级
+  - 评估效能度量汇报
+  - 行业专项评估适配
+  keywords:
+  - 成熟度评估
+  - DCMM
+  - DMBOK
+  - 评估自动化
+  - 质量门禁
+  - CTRR
+  - AHP
+  - maturity assessment
+  - quality gate
+  - automated evidence collection
+  card: cards/maturity-assessment.md
+  frontmatter:
+    description: |
+      组织要做 DCMM/DMBOK 类成熟度评估、传统评估被质疑人情分要客观化、要把年度快照改常态化监控（事件驱动/质量门禁/红绿灯看板）、评估系统要自证效能（CTRR/风险敞口）、行业专项评估适配时使用。基于第14章：三层融合模型+AHP 权重、指标-技术三路径映射、五方法适用规则（规则匹配/NLP/图谱/ML/理论方法）、五阶段 80/20 人机协同流程、阶梯判级、规则影子运行与僵尸规则下线、四维效能度量（CTRR/ACC/图谱密度公式）、三层产出沉淀。评估 AI 自身伦理与反作弊用 ai-ethics-robustness。
+    tags: [maturity-assessment, dcmm, automated-assessment, metrics, quality-gate]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第14章 14.1-14.8（PDF p459-497）
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.ai-ethics-robustness
+  revision: 1
+  status: active
+  slug: ai-ethics-robustness
+  title: AI 评估系统伦理三机制与鲁棒性风险矩阵
+  importance: medium
+  importance_rationale: I-T14 特色卡；AI 打分决定考核/上线时的信任底座——公平性审计/XAI 强制/人机回圈/对抗检测是评估智能化推广不翻车的必要条件，可迁移到一切考核类 AI
+  one_liner: 上线前三查（公平性测试/样本均衡/可解释归因），运行三防线（重大奖惩禁全自动、一键申诉复议、算法逻辑公开），表14-4 六风险对照应对（漂移再训练/黑箱禁令/源端脱敏/对抗检测+飞行检查/熔断限流）
+  intents:
+  - AI 考核评分系统上线前伦理检查
+  - 算法公平性审计
+  - 黑箱评分可解释性改造
+  - 防刷分反作弊设计
+  - 人机回圈与申诉机制设计
+  keywords:
+  - AI伦理
+  - 算法公平性
+  - 可解释性
+  - SHAP
+  - 人机回圈
+  - 对抗作弊
+  - 古德哈特
+  - AI fairness
+  - explainable AI
+  - human-in-the-loop
+  - adversarial detection
+  card: cards/ai-ethics-robustness.md
+  frontmatter:
+    description: |
+      要上线"AI 给人/部门/系统打分"的评估考核系统、被投诉打分不公或黑箱说不清扣分依据、担心被评估方刷指标（空文档/刷日志）、设计重大处置自动化流程拿不准哪些必须留人工、评估采集的敏感信息防泄露时使用。基于第14章 14.9：伦理三机制（公平性审计+样本均衡、XAI 归因强制+黑盒禁令、人机回圈+一键申诉+伦理工作组）与鲁棒性风险矩阵表14-4 六风险应对（概念漂移/黑箱/泄露/偏见/对抗作弊/资源过载）。评估体系构建本身用 maturity-assessment。
+    tags: [ai-ethics, fairness, explainability, robustness, anti-gaming]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第14章 14.9.3-14.9.4（PDF p499-505）；配套 14.4.2/14.8.3（PDF p474/p497）
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.data-asset-value
+  revision: 1
+  status: active
+  slug: data-asset-value
+  title: 数据资产价值评估三法与三用途闭环
+  importance: medium
+  importance_rationale: I-T12 特色方法卡；"数据值多少钱"是管理层最高频追问，三法选型+三用途闭环（优先级/预算/绩效）+三维度运营评估把估值从财务仪式变成管理工具
+  one_liner: 成本/收益/市场三法按信息可得性选型（附局限声明，重大决策双法取区间）；结果驱动三用途（优先级分档/预算分配/绩效考核）；活跃度/健康度/规范度三维度做高频运营评估；入表须走会计准则口径
+  intents:
+  - 数据资产估值
+  - 估值方法选型
+  - 数据治理 ROI 论证
+  - 资产优先级与预算分配
+  - 数据资产绩效考核
+  keywords:
+  - 价值评估
+  - 成本法
+  - 收益法
+  - 市场法
+  - 数据资产入表
+  - ROI
+  - 活跃度健康度规范度
+  - data asset valuation
+  - cost approach
+  - income approach
+  - market approach
+  card: cards/data-asset-value.md
+  frontmatter:
+    description: |
+      管理层问数据值多少钱、数据资产要入表/质押/定价、治理预算要用 ROI 证据支撑、数据资产价值要纳入团队绩效考核、想做常态化价值运营评估时使用。基于第12章：成本法/收益法/市场法选型与局限、三用途闭环（资产优先级划分/投资预算分配/绩效评价）、活跃度/健康度/规范度三维度运营评估、价值性指标锚点（ROI≥3:1 量级）。注意：财务入表须遵循会计准则法定要求，本卡是管理性估值；资产管理体系建设用 data-asset。
+    tags: [valuation, roi, data-asset, performance, prioritization]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第12章 12.7/12.8.5/12.10（PDF p412-423）；配套第14章 14.8.3（PDF p497）
+  promotion:
+    destination: router

@@ -1,0 +1,592 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "承p11的banner（标签和维度是业务数据目录的分析视角；数据来源为L5）——“02”卡：维度是分类框架、标签是框架下的具体值（维度确定后需通过具体值实现分类，如“年龄”维度下基于birth_year计算出年龄后划分为“18-25岁”“26-35岁”等标签；关系核心=标签是维度的具象化结果、维度的数值来源是表字段）；“03”卡：表字段与标签的间接关联通过维度衔接（字段是“列名”、标签是“值=男”；部分标签需基于字段计算，如“消费能力”维度的“高消费”标签基于monthly_spend＞5000元定义；关系核心=字段的取值或计算结果，通过维度的分类逻辑，转化为标签）；底部“四、示例”表格四行（表字段（储存层）→维度（逻辑层）→标签（标记层）：出生年份→年龄→18-25、26-35；所在城市→地区→一线城市、二线城市；累计消费→消费时间→高价值（>1万元）、普通用户；是否发放优惠券→活动引流→流失客户、挽回客户）。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源2_锁定.pptx",
+  "layout": "slide12→slideLayout8→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源2_facts.json",
+   "sha256": "3c00f7edf7c908f8c2d594f422427e94a7043bfc5a770c2ef81407f34724bd0d"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2a_relations.json",
+   "sha256": "b9449fc2c2386dfcb69d24b4f6dc18a5b0bcf709c1a727235c8d1371eff74c66"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2b_relations.json",
+   "sha256": "9cd05ea817bbcd3a7647cbdb3af007b2501538a192dd89670d2f922f132b6bde"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源2p12-25",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-135",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-3",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-12",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-4",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-13",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-16",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-19",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-21",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p12-6",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 10,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "10源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n12_25",
+   "label": "二、项目思路--2.3标签&维度与业务数据目录的关系（2）",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p12-25"
+   ]
+  },
+  {
+   "id": "n12_135",
+   "label": "目录关系banner（同p11）",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p12-135"
+   ]
+  },
+  {
+   "id": "n12_3",
+   "label": "02卡：维度是分类框架，标签是框架下的具体值",
+   "role": "business_object",
+   "source_refs": [
+    "源2p12-3"
+   ]
+  },
+  {
+   "id": "n12_12",
+   "label": "03卡：表字段与标签的间接关联——通过维度衔接",
+   "role": "business_object",
+   "source_refs": [
+    "源2p12-12"
+   ]
+  },
+  {
+   "id": "n12_4",
+   "label": "例：年龄维度下birth_year→年龄→18-25岁/26-35岁标签",
+   "role": "business_object",
+   "source_refs": [
+    "源2p12-4"
+   ]
+  },
+  {
+   "id": "n12_13",
+   "label": "例：字段是“列名”，“性别”是字段，标签是“值=男”",
+   "role": "business_object",
+   "source_refs": [
+    "源2p12-13"
+   ]
+  },
+  {
+   "id": "n12_16",
+   "label": "例：“消费能力”维度的“高消费”标签基于monthly_spend（＞5000元",
+   "role": "business_object",
+   "source_refs": [
+    "源2p12-16"
+   ]
+  },
+  {
+   "id": "n12_19",
+   "label": "关系核心：字段的取值或计算结果，通过维度的分类逻辑，转化为标签",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p12-19"
+   ]
+  },
+  {
+   "id": "n12_21",
+   "label": "四、示例表格（4行×3列）",
+   "role": "business_object",
+   "source_refs": [
+    "源2p12-21"
+   ]
+  },
+  {
+   "id": "n12_6",
+   "label": "源形状6",
+   "role": "native_object",
+   "source_refs": [
+    "源2p12-6"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e12_p12E03",
+   "from": "n12_3",
+   "to": "n12_3",
+   "relation": "contains",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "02卡标题句文字明示"
+   },
+   "source_refs": [
+    "源2p12-3"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "02卡标题句文字明示"
+  },
+  {
+   "id": "e12_p12E04",
+   "from": "n12_4",
+   "to": "n12_4",
+   "relation": "transforms",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "02卡例句文字明示"
+   },
+   "source_refs": [
+    "源2p12-4"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "02卡例句文字明示"
+  },
+  {
+   "id": "e12_p12E05",
+   "from": "n12_6",
+   "to": "n12_6",
+   "relation": "depends_on",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "02卡关系核心句"
+   },
+   "source_refs": [
+    "源2p12-6"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "02卡关系核心句"
+  },
+  {
+   "id": "e12_p12E06",
+   "from": "n12_6",
+   "to": "n12_6",
+   "relation": "depends_on",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "02卡关系核心句"
+   },
+   "source_refs": [
+    "源2p12-6"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "02卡关系核心句"
+  },
+  {
+   "id": "e12_p12E07",
+   "from": "n12_12",
+   "to": "n12_12",
+   "relation": "supports",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "03卡标题句文字明示"
+   },
+   "source_refs": [
+    "源2p12-12"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "03卡标题句文字明示"
+  },
+  {
+   "id": "e12_p12E08",
+   "from": "n12_13",
+   "to": "n12_13",
+   "relation": "maps_to",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "03卡例一文字明示"
+   },
+   "source_refs": [
+    "源2p12-13"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "03卡例一文字明示"
+  },
+  {
+   "id": "e12_p12E09",
+   "from": "n12_16",
+   "to": "n12_16",
+   "relation": "transforms",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "03卡例二文字明示"
+   },
+   "source_refs": [
+    "源2p12-16"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "03卡例二文字明示"
+  },
+  {
+   "id": "e12_p12E10",
+   "from": "n12_19",
+   "to": "n12_19",
+   "relation": "transforms",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "03卡关系核心句"
+   },
+   "source_refs": [
+    "源2p12-19"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "03卡关系核心句"
+  },
+  {
+   "id": "e12_p12E11",
+   "from": "n12_21",
+   "to": "n12_21",
+   "relation": "maps_to",
+   "critical": false,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "示例表row1"
+   },
+   "source_refs": [
+    "源2p12-21"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "示例表row1"
+  },
+  {
+   "id": "e12_p12E12",
+   "from": "n12_21",
+   "to": "n12_21",
+   "relation": "maps_to",
+   "critical": false,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "示例表row2"
+   },
+   "source_refs": [
+    "源2p12-21"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "示例表row2"
+  },
+  {
+   "id": "e12_p12E13",
+   "from": "n12_21",
+   "to": "n12_21",
+   "relation": "maps_to",
+   "critical": false,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "示例表row3——维度列“消费时间”原文如此（疑“消费能力”笔误，保留原值）"
+   },
+   "source_refs": [
+    "源2p12-21"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "示例表row3——维度列“消费时间”原文如此（疑“消费能力”笔误，保留原值）"
+  },
+  {
+   "id": "e12_p12E14",
+   "from": "n12_21",
+   "to": "n12_21",
+   "relation": "maps_to",
+   "critical": false,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "示例表row4"
+   },
+   "source_refs": [
+    "源2p12-21"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "示例表row4"
+  }
+ ],
+ "reading_path": [
+  "n12_25"
+ ],
+ "focus_ids": [
+  "n12_3"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p12 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【原文】示例表row3维度列“消费时间”与02卡正文“消费能力”表述不一致——疑源文笔误，按XML表格原值保留（复刻可加校注）",
+  "U2【载体】banner135在组合31内坐标折叠，同p11"
+ ],
+ "notice": "复刻合同（复原模式）源2p12；落选边2"
+}

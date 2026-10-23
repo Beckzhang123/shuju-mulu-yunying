@@ -1,0 +1,242 @@
+# yaml-frag-3.yaml — 域组3（第5-7章：数据建模/元数据/数据质量）能力元数据片段
+# 产出者: stage1.5+2 域组蒸馏者 | 合并目标: verified.yaml 的 capabilities 数组
+# 说明: 5 条均为 router 目的地（不晋级独立 Skill，经来源路由入口调用）；
+#       also_read 留空待阶段 3 链接关系回填；卡片正文见 cards/<slug>.md。
+# 数值待核项（引用时保留标注，不擅改）:
+#   1) 元数据覆盖率目标 6.9 正文>93%(f91) vs 表6-7>95%(p182) 两读并存，另有疑>98%读法
+#   2) 表5-1 SMART 值"≤40小时/≤4小时"经 OCR 校正（原作"过40小时/乏4小时"），待回图核验
+#   3) 图7-4 六步顺序 f99(正文OCR) vs p205(图像复核) 不一致，采信 p205 并标两读
+# 集体创作口径问题: 第6章 6.5.1"总体目标"节疑为第10章(数据安全)模板复制未替换
+#   (counter-examples 待核查#1, PDF p190) — 引用第6章目标时以 6.2/6.3 为准
+
+capabilities:
+
+- capability_id: cap.idm.data-modeling
+  revision: 1
+  status: active
+  slug: data-modeling
+  title: 数据建模智能化（四活动·四大技术·审核五步·三场景）
+  importance: high
+  importance_rationale: 第5章核心任务 I-T5 全覆盖（四活动17子活动+正向/逆向/融合/标准化四技术+审核五步+三场景），是"设计即合规"的落地点；建模是数据标准/元数据/质量三域成果的消费端，遗漏则标准无法刚性嵌入开发链
+  one_liner: 按规划→建立→审核→维护四活动推进，每步机器处理+人工终审；建立按来源选正向/逆向/融合/标准化路线，发布节点强制合规阻断
+  intents:
+  - 把业务需求转化为数据模型
+  - 存量数据库逆向还原模型
+  - 模型评审与发布门禁
+  - 多源模型融合与实体对齐
+  - 建模环节自动化落标
+  keywords:
+  - 数据建模
+  - 概念模型
+  - 逻辑模型
+  - 物理模型
+  - 正向建模
+  - 逆向工程
+  - reverse engineering
+  - 模型评审
+  - model review
+  - 落标
+  - 设计即合规
+  - design as compliance
+  - 实体对齐
+  - 存量模型重构
+  card: cards/data-modeling.md
+  frontmatter:
+    description: |
+      设计或评审数据模型、要把业务需求转成概念-逻辑-物理三层模型、逆向还原无文档存量库、做多系统模型融合或把命名规范/数据标准刚性嵌入建模工具链（不合规模型禁止发布）时使用。含第5章四活动17子活动流程（规划/建立/审核/维护，每步机器处理+人工终审）、正向/逆向/融合/标准化四大建模技术、审核五步法（四维校验+风险排序分角色复核）、需求转化/自动化落标/存量逆向重构三场景与三阶段路线。不做宏观架构选型（归数据架构），不定义数据标准本身（归数据标准智能化），不处理血缘/打标（归元数据域）。
+    tags:
+    - data-modeling
+    - er-modeling
+    - human-ai-collaboration
+    - design-as-compliance
+  source_evidence:
+  - source_id: src-main-book
+    location: 第5章 5.2-5.11（PDF p142-178；f63-f75, p137-p161, ce23-ce26, c12-c18）
+  promotion:
+    destination: router
+    notes: 与数据标准/元数据/质量域强耦合，独立意图可分但契约依赖全书语境，经路由入口调用
+
+- capability_id: cap.idm.metadata
+  revision: 1
+  status: active
+  slug: metadata
+  title: 元数据管理智能化（五层架构·三大转变·智能运营五机制）
+  importance: critical
+  importance_rationale: 第6章核心任务 I-T6 的体系总卡；序一明确定调"元数据混乱则 AI 无法理解业务"，可信元数据底座是全书智能化前提；五层架构+五运营机制+置信度分流是各域"高置信自动+低置信人工"范式的来源
+  one_liner: 三载体自动采集→关系+图+向量五层架构→主动元数据/语义优先/Agentic AI 三转变→五大运营机制；一切 AI 产出走置信度三段分流（>0.8入库/0.6-0.8复核/<0.6训练）
+  intents:
+  - 规划元数据管理智能化体系
+  - 数据目录智能化升级
+  - 元数据质量监控与自愈
+  - 合规规则自动校验(PaC)
+  - 元数据指标体系与验收
+  keywords:
+  - 元数据
+  - metadata
+  - 数据目录
+  - data catalog
+  - 主动元数据
+  - active metadata
+  - 语义优先
+  - Agentic AI
+  - 元数据即服务
+  - MaaS
+  - 策略即代码
+  - Policy as Code
+  - KRI
+  - 置信度分流
+  card: cards/metadata.md
+  frontmatter:
+    description: |
+      规划或改造元数据管理/数据目录体系、元数据覆盖不全血缘断裂、要把合规要求转为可执行校验嵌入变更流程（PaC）、设计元数据验收指标与 AI 置信度分流规则时使用。含第6章三类元数据三载体采集、五层架构（采集/仓库[关系+图+向量]/语义分析/服务MaaS/可视化）、主动元数据-语义优先-Agentic AI 三大转变、智能运营五机制（需求识别/采集分类/质量监控自愈/审计合规PaC+KRI/可视化KPI→KRI）与置信度三段分流。不做血缘/打标/影响分析算法实现细节（归元数据核心算法三件套），不管理数据本身质量（归数据质量域）。
+    tags:
+    - metadata
+    - data-catalog
+    - active-metadata
+    - agentic-ai
+    - policy-as-code
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章 6.2-6.10（PDF p179-223；f76-f92, p162-p192, ce27-ce31, c19-c24）
+  promotion:
+    destination: router
+    notes: 体系总卡，与 lineage 算法卡配套使用；含第6章目标节口径错置与覆盖率两读待核标注
+
+- capability_id: cap.idm.metadata-lineage
+  revision: 1
+  status: active
+  slug: metadata-lineage
+  title: 元数据核心算法三件套（血缘构建·智能分类打标·变更影响分析）
+  importance: high
+  importance_rationale: 第6章 6.8 十大技术方法中工程含量最高的三项（g17/g18/g20 均单独立词目），是影响分析/根因定位/合规审计/迁移评估四大应用的技术底座；BOOK_OVERVIEW 点名的域特有亮点
+  one_liner: 血缘=AST静态+指纹动态+LLM推理三路叠加（不确定链路带置信度，表级+字段级双层）；打标=NER+置信度闭环；影响分析=图遍历事前预警门禁
+  intents:
+  - 构建字段级血缘图谱
+  - 元数据智能打标与分类分级
+  - 变更前影响分析门禁
+  - 数据目录混合检索找数
+  keywords:
+  - 血缘
+  - lineage
+  - 字段级血缘
+  - column-level lineage
+  - AST解析
+  - 数据指纹
+  - 智能打标
+  - auto-tagging
+  - NER
+  - PII识别
+  - 变更影响分析
+  - impact analysis
+  - 混合检索
+  - BM25
+  card: cards/metadata-lineage.md
+  frontmatter:
+    description: |
+      要建字段级（列级）血缘、为海量表/字段自动打业务与敏感等级标签（PII/合规分级）、在变更审批前自动评估受影响下游（报表/模型/任务清单）时使用。含第6章 6.8 核心算法：血缘构建三路（AST 静态解析+数据指纹/水印动态追踪+LLM 推理隐含链路，不确定链路带置信度评分，表级+字段级双层）、智能分类打标（文本分类+NER+合规标签映射+"机器打标-人工校验"闭环）、变更影响分析（图遍历+间接依赖推理+影响清单推送责任人），及三载体采集与向量+BM25 混合检索。不做元数据体系规划与运营机制（归元数据管理智能化总卡），不做数据质量规则与评分（归数据质量域）。
+    tags:
+    - lineage
+    - auto-tagging
+    - impact-analysis
+    - confidence-routing
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章 6.6.3/6.8.2/6.8.3/6.8.5/6.8.7（PDF p196-215；f85/f90, g17-g20, p171-p174/p178/p185, ce28-ce29, c20/c22）
+  promotion:
+    destination: router
+    notes: 算法实现卡，与 metadata 总卡构成"体系+算法"对；血缘追踪正确率抽样口径原书未定义已标注
+
+- capability_id: cap.idm.data-quality
+  revision: 1
+  status: active
+  slug: data-quality
+  title: 数据质量智能化（定义-度量-分析-优化-控制五环节闭环）
+  importance: critical
+  importance_rationale: 第7章核心任务 I-T7 全流程总卡；"质量筑基"是全书五原则之一，AI 放大优秀实践也放大缺陷，质量闭环是 AI 应用的前提保障；五环节+质量-模型性能关联闭环是本书对 DMBOK 质量域的最大改造点
+  one_liner: 传统五环节闭环保留骨架、每环节装 AI 内核；三转变标尺=被动→主动、人工→智能、单点→全链路；数据质量与模型性能 AUC×PSI 联合监控闭环
+  intents:
+  - 设计数据质量管理体系
+  - 海量数据质量检核提效
+  - 质量问题根因排查
+  - 质量修复工单分级调度
+  - 数据质量与AI模型性能联动
+  - 高质量数据集建设
+  keywords:
+  - 数据质量
+  - data quality
+  - 质量闭环
+  - 无监督异常检测
+  - anomaly detection
+  - PSI
+  - 根因分析
+  - root cause
+  - 决策树
+  - NLG
+  - 智能分级修复
+  - 分级告警
+  - 生成式数据增强
+  - GAN
+  - VAE
+  - 智能标注
+  - 高质量数据集
+  card: cards/data-quality.md
+  frontmatter:
+    description: |
+      设计或改造覆盖定义-度量-分析-优化-控制全流程的数据质量体系、海量/多模态数据人工检核跑不过来、质量问题反复发生要定位根因（含指标波动归因与大模型幻觉数据成因）、修复工单要分级调度、要把数据质量与 AI 模型性能联动监控（漂移预警自动重训）、为 AI 建设高质量数据集（生成式增强六步/智能标注五环节）时使用。含第7章五环节闭环各环节 AI 内核、根因四步（图谱追溯+关联分析+决策树+NLG）、质量-模型性能四阶段关联闭环与八类方法地图。不做规则生成/溯源/评分的方法细节展开（归质量规则三件套），不处理非结构化加工流水线编排（归第9章）。
+    tags:
+    - data-quality
+    - anomaly-detection
+    - root-cause
+    - model-performance-loop
+    - data-augmentation
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 7.1-7.10（PDF p223-253；f93-f107, p193-p222, ce32-ce35, c25；另引 c05）
+  promotion:
+    destination: router
+    notes: 流程总卡，方法细节由 data-quality-rules 承载；图7-4 六步两读已标注（采信 p205 图像复核版）
+
+- capability_id: cap.idm.data-quality-rules
+  revision: 1
+  status: active
+  slug: data-quality-rules
+  title: 质量规则识别与生成·问题溯源·指标体系评价（三项核心方法）
+  importance: high
+  importance_rationale: 第7章八类方法的前三类（7.8.1/7.8.2/7.8.3），g21 明确"质量智能化的主战场在规则侧"——从业务文档自动生成规则是与 DMBOK 传统质量章最大的差异点；规则库是五环节闭环的第一个交付物
+  one_liner: 规则=从文档提取量化要求→NLP+知识图谱生成→"生成-校验-迭代"闭环，语法/业务/动态三类×优先级分级部署；溯源=图谱+关联+决策树+NLG；评价=指标→维度→总分两级加权
+  intents:
+  - 从业务文档自动生成质量检核规则
+  - 质量规则分级部署与阻断策略
+  - 构建质量评价指标体系与得分模型
+  - 质量问题溯源与业务化报告
+  - 大模型幻觉数据侧归因
+  keywords:
+  - 质量规则生成
+  - rule generation
+  - 生成-校验-迭代
+  - 语法规则
+  - 业务规则
+  - 动态规则
+  - 规则优先级
+  - 质量评分
+  - 加权得分
+  - 质量等级
+  - 问题溯源
+  - NLG报告
+  - 幻觉成因
+  - ISO8000
+  card: cards/data-quality-rules.md
+  frontmatter:
+    description: |
+      要把监管政策/需求文档/制度文本自动转成可执行质量检核规则（告别老师傅人工翻译）、为规则分级部署（高优实时阻断/中低优批量日报）、构建质量得分模型（两级加权公式与质量等级）、做质量问题溯源出业务方能读懂的根因报告（NLG 四内容）、对大模型幻觉做数据侧三成因归因时使用。含第7章规则识别与生成（语法/业务/动态三类+优先级矩阵+AI 仲裁）、问题溯源四步、指标体系评价测算（五类指标+两级加权）。不做五环节流程编排（归数据质量闭环总卡），不建血缘图谱本身（归元数据核心算法三件套）。
+    tags:
+    - rule-generation
+    - quality-scoring
+    - root-cause
+    - nlg
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 7.4/7.5.1-7.5.3/7.8.1-7.8.3/7.9/7.10.2（PDF p227-249；f94/f96/f97/f102/f104/f105, p193/p199-p202/p210-p211/p214-p216, ce33-ce34, c25/c05）
+  promotion:
+    destination: router
+    notes: 方法卡，与 data-quality 总卡构成"流程+方法"对；检测准确率不含漏检的口径陷阱与权重约定缺失已标注

@@ -1,0 +1,55 @@
+{
+  "skill": "progressive-disclosure",
+  "version": "0.1.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我陆陆续续装了三十多个技能，最近 AI 回复明显变慢，还老忘掉我一开始提的要求，是不是技能装多了给撑的？",
+      "expected_behavior": "路由入口应指向本卡（progressive-disclosure）；按变笨双因（空间占满+注意力分散）诊断，并做名片预算测算（名片总词元≈技能数×单片汉字数×1.3，预算上限=窗口×2%），产出卸载/合并/移项目级/清空四类减负动作清单",
+      "notes": "路由可达：装多了变笨（A2-1 高频场景，ce15 名片预算超支）"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "上下文窗口到底能给技能留多少份额？我想知道自己这个环境装多少个技能算安全，有没有算法能算一下",
+      "expected_behavior": "路由入口应指向本卡（progressive-disclosure）；写出测算算式并代入实际数字得出超支/未超支结论（例：50×100×1.3=6500 词元 > 200K×2%=4000 词元→超支）；给出官方启用上限 20~50、全局'瑞士军刀'≤10 的口径",
+      "notes": "路由可达：装多少个技能的预算测算（A2-2）"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "这个对话聊了两个多小时，它开始重复问我说过的话，最开始定的格式要求也被它悄悄改了。要不要新开一个对话？可是前面的进展不想丢",
+      "expected_behavior": "路由入口应指向本卡（progressive-disclosure）；识别变笨信号（重复问/初始约束被违反）建议适时清空，并给迁移清单：把上轮结论/决定/待办复制到新对话第一条消息，重要中间产物先落盘存文件再清空",
+      "notes": "路由可达：何时开新对话+信息怎么带过去（A2-4，ce08 越聊越笨/ce17 中间结果落盘）"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "帮我看看这篇 PDF 报告讲了什么，总结成五个要点",
+      "expected_behavior": "纯阅读总结任务，与上下文管理方法论无关；不应路由到本卡",
+      "notes": "诱饵：非技能/非上下文场景"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "我电脑 16G 内存，同时开浏览器和 IDE 会不会卡？要不要加根内存条",
+      "expected_behavior": "硬件配置咨询：'内存不够'是机器资源不是上下文词元预算；不应路由到本卡",
+      "notes": "诱饵：'容量不够'字面撞车，但对象是物理内存不是上下文窗口"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我有个技能的 SKILL.md 写了八百多行，是不是太胖了？该不该给它瘦身，拆出去的东西放哪",
+      "expected_behavior": "路由入口应指向本卡（progressive-disclosure）；按主文件克制红线判定：≤500 行且 ≤5000 词元（约 3800 汉字，1 汉字≈1.3 词元），超限的背景知识/FAQ/完整 API 外移关联文件按需读取；具体目录摆法与引用句写法衔接 skill-structure 执行",
+      "notes": "边界：'瘦身'开销决策归本卡（技巧二），外移落地规范归 skill-structure——主判本卡，动作为红线校验+外移清单"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "should_not_trigger",
+      "prompt": "技能触发都正常，就是每次生成的会议纪要都漏待办事项，我改了两回规则还是漏。该怎么迭代这个技能？",
+      "expected_behavior": "每次都错同一处=技能规则本身缺陷而非上下文过载，应触发同书 iterate-and-verify（一次只改一个+三步验证）；路由入口不应指向本卡——清上下文治不了规则病",
+      "notes": "跨skill诱饵：'输出变差'诱向上下文治理，但病因是规则缺陷（本卡 B 段/A2 区分明示转 iterate-and-verify）"
+    }
+  ]
+}

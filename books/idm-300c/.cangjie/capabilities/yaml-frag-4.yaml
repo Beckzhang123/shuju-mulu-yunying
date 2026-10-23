@@ -1,0 +1,186 @@
+# yaml-frag-4 — 域组蒸馏 第8-10章（master-data / unstructured-data / data-security / security-crud-matrix / privacy-computing）
+# 产物: cards/<slug>.md（R/I/A1/A2/E/B 六段）；本片段按 schemas/capability.schema.json 登记，待合并进 verified.yaml
+# 来源: 《智能化数据管理知识体系指南》第8/9/10章（PDF p254-361）；候选 f50-f117 / p50-p158 / ce36-ce48 / c26-c36 / g23-g29
+
+capabilities:
+
+- capability_id: cap.idm.master-data
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: master-data
+  title: 主数据与参考数据智能化：七活动×红绿灯分级×三阶段演进
+  importance: critical
+  importance_rationale: 直接映射读者任务 I-T8（BOOK_OVERVIEW 关键任务清单）；第8章为独立功能域，
+    候选密度全书中上游（frameworks f50-f75 共 26 条 + principles p50-p95 共 46 条，为 8-14 章之最）；
+    实体匹配三级规则/红绿灯置信度分级/九项度量是可独立执行的裁决与验收体系；g23 收录为主数据域词目。
+  one_liner: 先按三级规则做实体匹配、属性级生存裁决出黄金记录，红绿灯置信度分流（绿>95%/黄75-95%/红<75%），三阶段演进推进，九项度量验收。
+  intents:
+  - 多系统客户/供应商/物料数据去重与黄金记录整合
+  - 主数据智能化方案设计与阶段规划
+  - 参考数据编码治理与国标对齐
+  - 主数据 AI 治理的验收指标制定（直通率/F1/介入率/ROI）
+  - AI 自动合并/编码推荐的护栏与回滚设计
+  keywords: [主数据, 参考数据, 黄金记录, 实体匹配, 去重, 红绿灯策略, 置信度分级, 编码污染, 源头阻断, master data, golden record, entity resolution, MDM, confidence tiering]
+  also_read: [data-security, unstructured-data]
+  card: cards/master-data.md
+  frontmatter:
+    description: |
+      做多系统主数据/参考数据治理、黄金记录整合、编码体系治理、MDM 智能化方案或其验收指标时使用。
+      核心：实体匹配三级规则+属性级生存裁决+红绿灯置信度分流（绿>95%直通/黄75-95%人机协作/红<75%专家）+三阶段演进（辅助增强→原生融合→自治进化）+九项度量。
+      不用于通用数据标准检核（数据标准域）、通用质量度量（质量域）或全域分类分级（安全域）。
+      Triggers: 主数据/参考数据/黄金记录/实体匹配/去重/编码污染/红绿灯/golden record/entity resolution/MDM
+    tags: [master-data, entity-resolution, confidence-tiering, governance, metrics]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第8章 (PDF p254-295)
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.unstructured-data
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: unstructured-data
+  title: 非结构化数据智能化：四加工×三应用×四类指标
+  importance: critical
+  importance_rationale: 直接映射读者任务 I-T9；非结构化数据占组织数据 80%+（ce41），四加工+三应用是第9章全部核心
+    （frameworks f76-f92 共 17 条 + principles p96-p132 共 37 条，含 13 条 calculation 为全书最密指标群）；
+    g24/g25 收录为域词目；四类指标公式+分档阈值可直接作为项目 KPI 验收依据。
+  one_liner: 文档/音视频治理走"清洗-标注-增强-合成"四加工流水线（Kappa>0.8 控标注质量），三应用变现（检索/图谱/数据集），四类指标公式分档验收。
+  intents:
+  - 文档/图片/音视频等非结构化数据治理规划
+  - 高质量训练数据集构建与标注质量管控
+  - 语义检索/知识图谱/知识库问答技术路线设计
+  - 数据增强与合成数据的选型及质量评估
+  - 非结构化项目 KPI 制定（自动化率/干预率/成本节约率）
+  keywords: [非结构化数据, 清洗, 标注, 增强, 合成数据, Kappa, 语义检索, 知识图谱, 高质量数据集, unstructured data, annotation, synthetic data, semantic search, knowledge graph]
+  also_read: [master-data, data-security, privacy-computing]
+  card: cards/unstructured-data.md
+  frontmatter:
+    description: |
+      治理文档/合同/图片/音视频数据、构建训练数据集、上语义检索或知识图谱、考虑数据增强/合成扩样、定非结构化项目指标时使用。
+      核心：四加工流水线（清洗四步闭环/标注三分法 Kappa>0.8/增强适度/合成 FID+IS+差分隐私）+三应用+四类指标公式与分档阈值（自动化率90/80%、干预率3/5/10%、成本节约85/70/60%）。
+      不用于结构化主数据治理（主数据卡）、通用质量框架（质量域）、隐私协作技术选型（隐私计算卡）。
+      Triggers: 非结构化/文档治理/标注/合成数据/训练数据集/语义检索/unstructured/annotation/synthetic data
+    tags: [unstructured-data, annotation, synthetic-data, knowledge-graph, metrics]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第9章 (PDF p296-320)
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.data-security
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: data-security
+  title: 数据安全智能化：五环节闭环×表10-5判级×SLE/ALE×四级预警SLA×合规即代码
+  importance: critical
+  importance_rationale: 直接映射读者任务 I-T10；安全是合规底线域（做错即监管处罚），五环节闭环为第10章总体框架
+    （frameworks f93-f117 共 25 条 + principles p133-p158 共 26 条）；表10-5 判级矩阵/SLE-ALE 公式/四级预警 SLA
+    已与 OCR 原文逐行对账，可独立执行；g27/g29 收录为域词目（CRUD/隐私计算另立方法卡）。
+  one_liner: 按五环节闭环建安全体系：三源识别需求→SLE=AV×EF/ALE=SLE×ARO 定量风险→表10-5 矩阵判级（动态校准）→四维基线+零信任防护→30min/4h/24h/72h 四级预警运营，合规即代码常态化。
+  intents:
+  - 数据安全体系从零搭建或重构（五环节全流程）
+  - 数据分类分级与核心/重要/一般数据判级
+  - 定量风险评估（SLE/ALE）与应对策略选择
+  - 安全运营分级响应 SLA 与误报治理设计
+  - 法规要求转可执行检查规则（合规即代码）与 DSMM 评估
+  - 云/AI 训练数据/供应链/可信数据空间场景安全设计
+  keywords: [数据安全, 分类分级, 判级矩阵, SLE, ALE, 风险矩阵, 零信任, UEBA, SOAR, 四级预警, 脱敏, DDM, SDM, DSMM, 合规即代码, data security, classification, zero trust, compliance as code]
+  also_read: [security-crud-matrix, privacy-computing, unstructured-data]
+  card: cards/data-security.md
+  frontmatter:
+    description: |
+      建数据安全体系、分类分级（表10-5 判级）、算 SLE/ALE、设计预警 SLA 与动态基线、合规即代码、DSMM、云/AI/供应链/可信空间安全时使用。
+      核心：五环节闭环（识别需求→建章立制→分类分级→架构设计→智能运营）；SLE=AV×EF、ALE=SLE×ARO；四级预警 30min/4h/24h/72h；脱敏识别-脱敏-评估-追溯闭环。
+      权限治理走 security-crud-matrix，跨机构"可用不可见"计算走 privacy-computing，本卡不重复展开。
+      Triggers: 数据安全/分类分级/SLE ALE/零信任/合规即代码/DSMM/zero trust
+    tags: [data-security, classification-grading, risk-assessment, zero-trust, compliance-as-code]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第10章 (PDF p321-361)
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.security-crud-matrix
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: security-crud-matrix
+  title: CRUD 矩阵数据安全需求识别法：最小权限+职责分离的可计算化
+  importance: high
+  importance_rationale: 第10章特色方法（10.8.2，f106+p146+g26 三源候选汇聚，内容足独立成卡）；
+    独立意图明确（权限治理/账号清理/SoD 审计），独立契约完整（三维矩阵+毒性组合预警+权限优化策略）；
+    原书反例 ce47 直接绑定本方法（静态矩阵权限膨胀）；第8章语境图亦消费其产出。
+  one_liner: 用"高敏感数据实体×角色×CRUD"三维矩阵从业务日志反推必要权限，SoD 互斥规则库扫毒性组合，输出降级/回收/审批流策略。
+  intents:
+  - 权限治理与僵尸账号清理
+  - 职责分离（SoD）合规设计与毒性组合检测
+  - 新系统角色-权限模型设计（日志反推最小权限）
+  - 人员变动后的权限矩阵重算
+  - 最小权限落地的可计算审计证据
+  keywords: [CRUD 矩阵, 最小权限, 职责分离, SoD, 毒性组合权限, 权限膨胀, 僵尸账号, 访问控制, CRUD matrix, least privilege, segregation of duties, toxic combination]
+  also_read: [data-security]
+  card: cards/security-crud-matrix.md
+  frontmatter:
+    description: |
+      做权限治理、账号清理、职责分离（SoD）设计、权限审计或角色-权限矩阵建模时使用。
+      核心：三维动态矩阵（高敏感数据实体×业务角色×CRUD）+AI 日志反推必要权限+互斥规则库扫毒性组合（创建供应商∩批准付款）+宽泛读降级/双人复核审批流。
+      无日志时降级为静态梳理并明示局限，不冒充日志推导。不做运行时动态调权（零信任）与全域安全体系（data-security 卡）。
+      Triggers: CRUD 矩阵/权限治理/僵尸账号/职责分离/SoD/毒性组合/最小权限/access review/privilege creep
+    tags: [crud-matrix, least-privilege, sod, access-governance, security]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第10章 10.8.2 (PDF p352)
+  promotion:
+    destination: router
+
+- capability_id: cap.idm.privacy-computing
+  revision: 1
+  status: active
+  aliases: []
+  supersedes: []
+  merged_into: null
+  split_into: []
+  slug: privacy-computing
+  title: 隐私计算技术应用方法：联邦学习/MPC/TEE 场景化选型与差分隐私配套
+  importance: high
+  importance_rationale: 第10章特色方法（10.8.5+10.10.3，f109+f115+p149+p154+g28+ce48 多源汇聚，内容足独立成卡）；
+    "数据可用不可见"是数据要素流通的定式判断（g28：先判路径再选技术）；选型映射规则明确可独立执行；
+    与合成数据构成两条替代路线需独立区分；ce48（模型记忆泄露）为高时效风险反例。
+  one_liner: 跨机构协作先判"可用不可见"路径：联合建模→联邦学习（仅交换梯度）、联合统计→MPC、高敏计算→TEE；DPIA 前置+合约锁输出颗粒度，训练侧配差分隐私防记忆泄露。
+  intents:
+  - 跨机构/跨部门数据协作的技术方案（联合风控/联合统计）
+  - 数据要素流通"可用不可见"路径选型
+  - 含 PII 数据训练的防记忆泄露设计（DP-SGD）
+  - 隐私计算与合成数据两条路线的取舍
+  - 隐私计算平台的合规治理（DPIA/计算合约/审计）
+  keywords: [隐私计算, 联邦学习, 多方安全计算, 可信执行环境, 差分隐私, DP-SGD, 可用不可见, 数据保护影响评估, privacy computing, federated learning, MPC, TEE, differential privacy, DPIA]
+  also_read: [data-security, unstructured-data]
+  card: cards/privacy-computing.md
+  frontmatter:
+    description: |
+      跨机构/跨部门数据协作（联合建模/联合统计/高敏计算）、数据要素流通方案、防模型记忆泄露、隐私技术与合成数据选型时使用。
+      核心：场景化选型映射（建模→联邦学习仅交换梯度；统计→MPC 切片加密；高敏→TEE 硬件隔离）+DPIA 前置不过不上线+智能合约锁计算逻辑与输出颗粒度防差分攻击+DP-SGD 防记忆泄露。
+      不判断"能否共享"的合法性（data-security 卡）；加密传输/存储不等于隐私计算。
+      Triggers: 隐私计算/数据不出域/可用不可见/联邦学习/MPC/TEE/差分隐私/federated learning/differential privacy
+    tags: [privacy-computing, federated-learning, differential-privacy, compliance, security]
+  source_evidence:
+  - source_id: src-main-book
+    location: 第10章 10.8.5/10.10.3 (PDF p353-354, p359)
+  promotion:
+    destination: router

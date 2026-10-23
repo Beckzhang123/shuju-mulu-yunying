@@ -1,0 +1,158 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "页面spTree 0个形状对象（slide25.xml原值为空树），渲染可见的“科技中心宗旨｜聚焦顾客，服务用户｜呈现过程，保障终端Focus on customers, Serve users, Present process, Guarantee front-line users support”标语与装饰全部来自版式slideLayout2(3_自定义版式)继承，非本页对象——为空白结束页。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源2_锁定.pptx",
+  "layout": "slide25→slideLayout2→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源2_facts.json",
+   "sha256": "3c00f7edf7c908f8c2d594f422427e94a7043bfc5a770c2ef81407f34724bd0d"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2a_relations.json",
+   "sha256": "b9449fc2c2386dfcb69d24b4f6dc18a5b0bcf709c1a727235c8d1371eff74c66"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2b_relations.json",
+   "sha256": "9cd05ea817bbcd3a7647cbdb3af007b2501538a192dd89670d2f922f132b6bde"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源2p25-layout",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native"
+   ]
+  },
+  {
+   "id": "源2p25-slide",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 2,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "2源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n25_layout",
+   "label": "版式承载页p25(视觉在layout)",
+   "role": "layout_carrier",
+   "source_refs": [
+    "源2p25-layout"
+   ]
+  },
+  {
+   "id": "n25_slide",
+   "label": "slide页(空,视觉全在版式)",
+   "role": "slide_carrier",
+   "source_refs": [
+    "源2p25-slide"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e25_lay0",
+   "from": "n25_slide",
+   "to": "n25_layout",
+   "relation": "depends_on",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "slide→layout 结构继承"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "版式承载视觉（组装器按A/B事实补）"
+   },
+   "source_refs": [
+    "源2p25-layout"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "版式承载页结构继承边（透明补）"
+  }
+ ],
+ "reading_path": [
+  "n25_layout"
+ ],
+ "focus_ids": [
+  "n25_layout"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p25 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【页】spTree 0对象系XML原值（A facts p25全计数为0），非读取失败——复刻保持空白页",
+  "U2【页】渲染图可见“百丽时尚集团…”字样与版式标语并存——标语XML已核（slideLayout2两段文字），若母版另有页脚以母版为准，复刻按版式原样"
+ ],
+ "notice": "复刻合同（复原模式）源2p25；落选边0"
+}

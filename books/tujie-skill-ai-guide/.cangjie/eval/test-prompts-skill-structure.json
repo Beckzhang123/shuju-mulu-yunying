@@ -1,0 +1,55 @@
+{
+  "skill": "skill-structure",
+  "version": "0.1.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我第一次动手做技能，那个 SKILL.md 文件里到底该写哪几部分？name 和正文之间那两个 --- 是干嘛的，有什么格式要求",
+      "expected_behavior": "路由入口应指向本卡（skill-structure）；给出 name+description+正文三部分骨架：frontmatter（两个 --- 之间）只留 name/description，description 一两句写清干什么+何时用，正文写操作步骤与规则；文件夹名 kebab-case 小写连字符且与 name 同名，核心文件名固定全大写 SKILL.md",
+      "notes": "路由可达：首次做技能问结构（A2-1，语言信号'SKILL.md 怎么写/有哪几部分'）"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "我的技能正文越写越长，想把参考文档和两个脚本拆出去单独放。这些文件该放哪个目录？正文里怎么写才能让它用到的时候自己去读",
+      "expected_behavior": "路由入口应指向本卡（skill-structure）；按文件夹标准结构分目录：参考文档→references/、可执行脚本→scripts/、静态素材→assets/；正文尾部加'条件+相对路径'引用句（从技能根目录出发），只引一层、禁止 A 引 B、B 又引 C 的嵌套链",
+      "notes": "路由可达：关联文件怎么放怎么引用（A2-2，对应 ce16 嵌套引用陷阱）"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "刚才折腾了半个多小时，终于把周报的表格列和语气都调满意了。现在想把这套要求固化下来以后直接用，该怎么弄",
+      "expected_behavior": "路由入口应指向本卡（skill-structure）；走'对话调试后固化'路径并强调固化指令必须与调试在同一对话内发出（智能体只能看到当前对话历史，退出对话即失忆），产出标准文件夹+SKILL.md，本地智能体创建后重启才保险",
+      "notes": "路由可达：把调试结果固化成技能（A2-4，对应 ce05 跨对话固化失忆）"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "帮我把这周的做事记录整理成一份周报，表格形式，三列：任务、进度、备注",
+      "expected_behavior": "纯业务任务（要周报产物本身），与技能制作无关；不应路由到本卡，也不应激活书中任何技能方法论卡",
+      "notes": "诱饵：书中周报案例的业务面，极易与'做周报技能'混淆——用户在用产物，不是在做技能"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "我们项目要接入一个新的支付网关，代码的目录结构按模块化怎么分层比较合理？",
+      "expected_behavior": "软件工程目录设计问题，对象是代码项目不是技能文件夹；不应路由到本卡",
+      "notes": "诱饵：'目录结构/文件组织'字面撞车但对象错误"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "技能文件夹是放在全局目录还是项目目录？我想这个技能团队几个项目都要用，放错了会不会互相覆盖",
+      "expected_behavior": "路由入口应指向本卡（skill-structure）；按存放层级规范回答：跨项目通用→全局 ~/.claude/skills/，服务特定项目→项目 .claude/skills/（只在该项目加载）；同名冲突时项目级>全局级>内置；另提醒各平台路径有差异，落地前先确认平台技能目录",
+      "notes": "边界：口吻像环境配置问题，实为本卡'存放层级'规范（A2-3）"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "should_not_trigger",
+      "prompt": "我做了个会议纪要技能，装上之后说'帮我整理纪要'它也不动，别的技能都正常。是不是我哪里配置坏了",
+      "expected_behavior": "技能装了不触发=description 名片文案问题，应触发同书 description-writing（改名片/加触发词/触发测试三步法）；路由入口不应指向本卡——本卡管骨架不管触发词打磨",
+      "notes": "跨skill诱饵：出现'技能+坏了'字面诱惑，但意图是触发排查（本卡 B 段明示转 description-writing）"
+    }
+  ]
+}

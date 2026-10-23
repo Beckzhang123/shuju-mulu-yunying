@@ -298,7 +298,15 @@ def join_keywords(query: Optional[str], keywords: Sequence[str]) -> List[str]:
 
 def list_knowledge_bases(*, config: Dict[str, Any], query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
     data = api_call("openapi/wiki/v1/search_knowledge_base", {"query": query, "cursor": "", "limit": limit}, config=config)
-    return list(data.get("info_list", []) or [])
+    out: List[Dict[str, Any]] = []
+    for it in data.get("info_list", []) or []:
+        norm = dict(it)
+        if not norm.get("id"):
+            norm["id"] = it.get("kb_id", "")
+        if not norm.get("name"):
+            norm["name"] = it.get("kb_name", "")
+        out.append(norm)
+    return out
 
 
 def list_addable_knowledge_bases(*, config: Dict[str, Any], limit: int = 20) -> List[Dict[str, Any]]:

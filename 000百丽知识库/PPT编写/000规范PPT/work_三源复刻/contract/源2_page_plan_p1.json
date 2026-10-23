@@ -1,0 +1,159 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "封面以“标签&维度目录/项目启动会”两行绿色大字宣告项目启动会，浅色3D微缩场景等全部视觉元素位于版式 slideLayout1——本页 slide XML 仅有 1 个标题文本框（递归1对象、0连接线）。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源2_锁定.pptx",
+  "layout": "slide1→slideLayout1→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源2_facts.json",
+   "sha256": "3c00f7edf7c908f8c2d594f422427e94a7043bfc5a770c2ef81407f34724bd0d"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2a_relations.json",
+   "sha256": "b9449fc2c2386dfcb69d24b4f6dc18a5b0bcf709c1a727235c8d1371eff74c66"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2b_relations.json",
+   "sha256": "9cd05ea817bbcd3a7647cbdb3af007b2501538a192dd89670d2f922f132b6bde"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源2p1-2",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p1-layout",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 2,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "2源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n1_2",
+   "label": "标签&维度目录\n项目启动会",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p1-2"
+   ]
+  },
+  {
+   "id": "n1_layout",
+   "label": "版式(layout承载)",
+   "role": "layout_carrier",
+   "source_refs": [
+    "源2p1-layout"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1_lay0",
+   "from": "n1_2",
+   "to": "n1_layout",
+   "relation": "depends_on",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "slide→layout 结构继承"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "版式承载视觉（组装器按A/B事实补）"
+   },
+   "source_refs": [
+    "源2p1-layout"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "版式承载页结构继承边（透明补）"
+  }
+ ],
+ "reading_path": [
+  "n1_2"
+ ],
+ "focus_ids": [
+  "n1_layout"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p1 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【载体】封面全部装饰视觉位于 slideLayout1（本页仅1对象），复刻背景需从版式层取证"
+ ],
+ "notice": "复刻合同（复原模式）源2p1；落选边0"
+}

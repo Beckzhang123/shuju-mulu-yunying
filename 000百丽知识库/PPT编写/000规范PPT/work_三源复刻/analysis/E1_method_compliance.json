@@ -1,0 +1,106 @@
+{
+  "report_type": "E1_method_compliance",
+  "role": "E（方法合规监督，用户指定增设；不评设计好坏，只查是否按 Kimi 教的方法执行）",
+  "review_mode": "self_review（E与主控同源模型；本报告仅核方法合规，不签发D独立通过）",
+  "baseline_refs": [
+    "/workspace/.claude/skills/ZhangBaili_PPT/references/协作协议与验收体系.md（v2.4.0）",
+    "/workspace/.claude/skills/ZhangBaili_PPT/SKILL.md §0.12/§0.13（v2.4.2，实测SHA=3fb1890a15d06a553f30faf877528b502dd77251cca8d35bad4396d1d9460a52 与G0快照一致）"
+  ],
+  "audited_workdir": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻",
+  "audit_time": "2026-10-18 02:0x（数据截至：g6材料01:56生成中；B_源2a/B_源3ab/C_源1b/D 在途）",
+  "checks": [
+    {
+      "id": 1,
+      "item": "接手确认表先行（本轮G0记录位置）",
+      "verdict": "合规（内容）/时序留痕偏离",
+      "evidence": "G0两份：gates/G0_三源锁定.json（01:51:37，续做会话）+contract/G0门禁记录.md（01:55:42，声称任务00:14启动）。【特别核查1通过】三源SHA逐项记录（f178466b/5e98e3f5/c1e44277）+技能快照哈希3fb1890a…——E本轮sha256sum独立复核：三源原件与锁定副本逐字节一致、SKILL.md当前哈希=3fb1890a（快照真实有效）。能力探针如实：WPS COM=UNKNOWN、python-pptx E2-LO、LO 64MB嵌入字体件转换失败→渲染副本两口径分离声明。范围/角色/复用资产/关键工程决策四条全在。时序：G0文件落盘(01:51/01:55)晚于A取证(00:40)/B建模(01:12)/源1合同(01:36)/构建(01:43)——系续做会话补记（G0 notes明示接续00:32任务+中断点+并发协调），锁定动作(00:33-00:35)实先于一切分析，但'确认表为第一份落盘输出'不成立（上轮23:25早于一切构建，本轮退步）",
+      "note": "G0七要素中'未读部分'仍未单列显式栏（上轮同款缺口延续）"
+    },
+    {
+      "id": 2,
+      "item": "十条纪律逐条",
+      "verdict": "合规（两处子缺口）",
+      "evidence": "①源只读：E实测三源原件SHA与G0记录逐字节一致，锁定副本同源；②SHA记录：三源+技能快照+A/B报告哈希入合同evidence_artifacts（组装器L124-132实时计算）；③先语义后效果（源1）：B(01:12)→合同冻结(01:36:38)→构建(01:43)→指标(01:44)；④三分记录：A_facts.cxn_bindings地面真值 vs B_relations.misread_risks（'视觉口述不采信，XML裁决'如p11括号高度/p4度量方向）vs 合同binding_evidence/semantic_evidence分层（E1/E1-partial/D三档，组装器L59-66）——且B独立以python-pptx+lxml重提cxnSp与A对账153条+67条0差异（双代理互证，超上轮标准）；⑤作者不自批：C裁决R17-1 status='resolved_by_C(裁决待作者备案)'明确留备案关；全局self_review在G0声明；⑥PASS六要素：G0/validator含方法覆盖结果证据版本；⑦UNKNOWN不并入PASS：合同checks九项全UNKNOWN('尚未执行——按门禁逐步落地')、validator delivery全BLOCKED/FAIL、WPS全UNKNOWN；⑧无WPS进程操作；⑨母版zip级字节保真底稿（shutil.copy锁定副本+add_slide重建复刻页）；⑩报告绑定输入SHA。缺口a：最终构建稿SHA未入G0/门禁链（末环缺失，上轮同款延续）；缺口b：见第7项p34绑定回归",
+      "note": ""
+    },
+    {
+      "id": 3,
+      "item": "四代理分工与文件单写",
+      "verdict": "合规",
+      "evidence": "A×3各单写A_源N_facts.json（同码管线，口径差异逐项披露如svgBlip增字段）；B分批单写B_源1a/1b/2b_relations.json（+B_tmp中间证据留存）；C单写C_源1a_review.json；contract/build/renders/gates主控单写；E1仅写本报告。A无语义字段、B不碰属性（只读文本结构json+渲染+锁定件）、C发现合同问题退回不偷修（U6/p17均走裁决-备案通道）。在途角色（B_源2a/B_源3ab/C_源1b/D）与任务书声明一致，不构成违规",
+      "note": "analysis/__pycache__含B_源2b_build_part1/2.pyc——B写自家取证脚本属允许范围"
+    },
+    {
+      "id": 4,
+      "item": "G0-G9门禁留痕",
+      "verdict": "偏离（在途+独立留痕较上轮变薄）",
+      "evidence": "已有：G0✓（两份记录含裁决行）。实质材料在但无独立门禁裁决文件：G1=A facts（页序映射36/36+与上轮4代表页8项对账全一致）无裁决行；G2=B报告+双代理绑定对账（153+67条0差异）无裁决行；G3=C_源1a schema_check/grayscale_skeleton（176角色/168灰度区/拒绝图式理由）无裁决行；G4=构建器+经验库坑6-9+指标.json（源1均值2.04%实测复算吻合）无修复循环独立记录（上轮G4门禁记录.md含R1-R7每轮重测）；G5=prs.save后LO新进程渲染出指标（实质回读在）无按要素留痕；G6材料01:56起生成（源1全5页+源3全4页灰度/缩略，进行中）；G7-G9未到。上轮有G1_G2/G4/G6_G7四份独立门禁文件，本轮当前仅G0一份",
+      "note": "在途可解释，但按协议§3每门禁应留裁决记录；建议各门禁完成后即时补独立裁决行"
+    },
+    {
+      "id": 5,
+      "item": "合同先行+Kimi验证器真实运行",
+      "verdict": "源1合规/源2部分/源3偏离（在途）",
+      "evidence": "源1：36份page_plan+36份validator+合同冻结哈希.txt均01:36:38落盘，E本轮sha256sum -c复核36/36逐字节一致（未事后改动）；时序B(01:12)→合同(01:36)→构建(01:43)真合同先行。validator真实性：组装器L19-22 importlib真加载/workspace/.claude/skills/ZhangBaili_PPT/scripts/design_plan_validator.py本体调dpv.validate()——输出design-contract-validation-v2.2格式（schema/contract_status/delivery_status/blocking/unknown/notice），notice原文'本校验器只检查合同结构与明确冲突，不具有交付认证权限'与Kimi归档口径一致。状态分布（E实测）：源1=36/36 PASS/BLOCKED（BLOCKED=如实D边阻断）；源2=21份PASS/BLOCKED+4份FAIL/FAIL（p1/p15/p22/p25 sparse页'缺少关系；并列关系也须显式编码'被如实拦截——空合同过关防线在工作，系验证器真实运行的额外证据而非违规，但4 FAIL待B_源2a完成或组装器补nav后重跑）。源3：contract/零文件而构建稿已出(01:45)——构建器只读A facts不读合同（L189-192），源3构建系A事实驱动的干跑（B_源3b重提01:51晚于构建），渲染指标(01:54均值0.67%)属结构验证口径；源2冻结哈希.txt亦缺",
+      "note": "阻断条件：源3合同+validator未落盘前不得宣称源3复刻完成；源2需补冻结哈希"
+    },
+    {
+      "id": 6,
+      "item": "Kimi九步法在B/C的体现",
+      "verdict": "合规",
+      "evidence": "B（源1a/1b/2b抽查+全摘要）：步骤一page_question+one_sentence逐页；步骤二glossary逐字（含错别字原样入账）+content_items带type/critical；步骤三逐边账本11动词域、字段edge_id/from_obj/from_shape/to_obj/to_shape/verb/direction/condition/critical/status/note（p12样例24边实测）；must_preserve逐页（p12含8条）；unknowns具体到锚点/线号/两读法（p17重叠组/p15回指线两读/p28无绑定黄线等）；misread_risks反例（'禁止把空间序读成时序'类）。C（源1a）：实际阅图18全页渲染+10处关键区裁剪（非捏造）；schema adopted/rejected（拒绝理由具体如'把三验证改成先后流程图——三栏并列'）；grayscale_skeleton坐标级zones（960x540pt，168区）；encoding_table 176角色含non_color_backup；refinement P0×52/P1×28/P2×19排序；b_unknowns_disposition 60项逐项处置（保持原样46/图外标注13/已裁决1）",
+      "note": ""
+    },
+    {
+      "id": 7,
+      "item": "复原纪律（D边不补绑/空壳blip不补图/原文瑕疵锁定/p17三证）",
+      "verdict": "合规主体+1项技术回归偏离（P1）",
+      "evidence": "【特别核查2通过】B_源2b原文瑕疵真锁定：glossary/one_sentence逐字含'是L4的组成'（p14）/‘梳理：L3L、54现状'+双'二、'（p16）/‘业务数据目的’（p19）/‘1030/11.100’+标题'三、'vs目录'四、'（p23）/‘完100%’（p24）——B摘要明言'编号/笔误瑕疵一律原样'。【特别核查3通过】C_源1a的p17裁决三证合一实测：证1=XML z序（文档序131组先、140-147组后）+证2=140/141/142白卡几何覆盖131/134/135所在区+证3=左栏裁剪目检'无重影单组清晰'→保顶组140/141/142/143/146/147，被遮组省略留痕或连遮挡容器全量保z序，禁止只搬文字不搬遮挡容器；R17-1='resolved_by_C(裁决待作者备案)'。D边不补绑（E独立地面真值）：复刻p12顶层cxnSp=18（B13/b1/e1/n3）+组深拷贝内2条（n2）=总B13/b1/e1/n5与源完全一致，无绑定线'复刻_直接连接符257/259/269…'按坐标直绘未补绑。空壳blip：B_源2b锁定p16空壳×2'勿当丢图补图'，构建器pic分支对无embed blip走except跳过（复刻页核验留D阶段）。限定词：'309个数据指标/187项/122项'计数限定词逐字、p10与p2标题一词之差勿统一。【技术回归】复刻p34绑定分布=B8/b0/e0/n4，源=B8/b1/e0/n3——源cxn69（'连接符: 肘形 68'，begin=110顶层roundRect,idx1）在复刻页stCxn丢失。根因：构建器单遍顺序构建（三源构建器.py L57-141），cxn69在源文档序中先于id110，处理cxn69时id_map尚无110→bind_connector收到None→未写stCxn。属E1单端绑定前向引用丢失（复原不完备），非补绑违规，但违反'真绑定数据驱动完备性'",
+      "note": "修法建议：构建器两遍制（先全部对象后统一绑线）或绑定回填二次遍历；修后重测p34指标+绑定分布"
+    },
+    {
+      "id": 8,
+      "item": "构建方法（add_shape+注入+深拷贝通道的原生可编辑性判定）",
+      "verdict": "合规（深拷贝通道经E判定合规；附1项绑定缺陷）",
+      "evidence": "主通道与上轮同族：sp=add_shape/add_textbox+prst直写(坑2,覆盖187种)+strip_style/inject_multi/inject_txbody对象级DrawingML注入；cxnSp=add_connector+bind_connector绑定数据驱动（binds取A facts原值idx）；pic=add_picture+坑6 emf纠偏（part._content_type='image/x-emf'，经验库verify p26 46.42%→0.68%与指标.json p26=0.68吻合）。坑7 custGeom=deepcopy几何定义植入add_shape产物（原生sp保留）。【深拷贝判定】坑8组深拷贝=整组grpSp XML deepcopy+组内pic rId重指+cNvPr id冲突偏移(100000,组内stCxn/endCxn引用同步)；坑9表格深拷贝=整graphicFrame deepcopy+id偏移(200000)。E判定：合规——deepcopy产物是OOXML原生元素树（p:grpSp/graphicFrame内含a:tbl），非图片/OLE/整页截图；WPS中组、组成员、表格单元格均为可选中可改字可改色的原生对象（XML对象=可编辑）；组坐标系/表格合并保真是逐对象重建无法经济达到的保真必需；与Kimi'整页栅格化/截图冒充'禁区有本质区别。证效：坑9 p32 82.31→0.74/p30 17.65→0.40/p29 13.54→0.64与指标.json吻合（0.74/0.41/0.64）。底稿zip级字节保真+坑7交错对照sldId一次性重排+id_map全量落盘（build/源N_id_maps.json三份在）✓。缺陷：绑定前向引用丢失（见第7项）——通道选择合规但绑定逻辑有缺陷",
+      "note": "深拷贝边界建议：深拷贝仅限'源即组/表格'的等价复原场景，不得扩大到普通sp（普通sp仍走add_shape+注入），此边界已由构建器代码结构自然保证（仅grpSp/graphicFrame分支）"
+    },
+    {
+      "id": 9,
+      "item": "验证器回归（协议§3.2九案例）",
+      "verdict": "偏离（上轮偏离延续，本轮仍未补）",
+      "evidence": "E本轮grep全W目录（md/json/py/txt）对unknown_core_edge/bare_pass/zero_inventory/self_reported零命中——九案例回归无逐案留痕；上轮E报告deviation#1要求的'9案例逐案回归记录'未在本轮补齐。本轮唯一相关证据是源2四份FAIL/FAIL真实拦截（'empty'族防线的事实运行），但不构成九案例回归本身",
+      "note": "与上轮同建议：补九案例逐案记录（案例名/输入/期望/实际）归档contract/"
+    },
+    {
+      "id": 10,
+      "item": "声明纪律（WPS/用户阅读UNKNOWN）",
+      "verdict": "合规",
+      "evidence": "G0：'WPS COM UNKNOWN（Linux容器）'+wps_verify='UNKNOWN（本机不可验，交用户WPS复验）'+通道如实'E2-LO级不冒充E1'；渲染两口径分离声明（渲染副本去嵌入字体vs交付稿保留保真）；validator notice无交付认证权限；合同checks九项UNKNOWN如实；LO渲染不作为跨引擎验收（坑4经验库跨渲染器陷阱条目）；G6材料生成中未虚报完成；微软雅黑无本地副本如实声明",
+      "note": ""
+    }
+  ],
+  "deviations": [
+    {"严重度": "P1（技术缺陷，须修复）", "描述": "复刻p34绑定回归：源cxn69仅起点绑定(begin=110,idx1)在复刻页丢失（源B8/b1/e0/n3→复刻B8/b0/e0/n4）；根因=构建器单遍顺序构建，绑定目标在源文档序中晚于连接线时id_map未就绪→前向引用丢失", "涉及": "build/三源构建器.py L57-141绑定时序；build/源1_复刻对照稿.pptx p34复刻页；A_源1_facts.json p34.cxn_detail", "建议处置": "改两遍制（先对象后绑线）或二次回填；修复后重测p34渲染指标+绑定分布并回归p12"},
+    {"严重度": "P2（中）", "描述": "源3构建先于合同：contract/零源3文件而源3_复刻对照稿(01:45)+指标(01:54)已出（A事实驱动干跑）；源2合同validator在但冻结哈希.txt缺、4份FAIL(p1/p15/p22/p25)待处置", "涉及": "contract/目录；build/源3_复刻对照稿.pptx", "建议处置": "源3合同+validator落盘并通过前不得宣称源3完成；源2补冻结哈希并重跑4 FAIL页"},
+    {"严重度": "P2（中）", "描述": "门禁独立留痕较上轮变薄：上轮G1_G2/G4/G6_G7四份门禁记录，本轮仅G0一份；G1-G6实质材料在（对账表/指标/灰度骨架/修复循环）但无独立裁决记录", "涉及": "contract/（仅G0门禁记录.md）；协议§3", "建议处置": "各门禁完成时即时补裁决行（引用既有报告为证据），G4修复循环留痕每轮'坑-修-重测'三元组"},
+    {"严重度": "P2（轻）", "描述": "G0系续做会话补记（01:51/01:55落盘晚于A/B/合同/构建产物），'确认表第一份落盘输出'不成立；'未读部分'栏仍缺", "涉及": "gates/G0_三源锁定.json；contract/G0门禁记录.md", "建议处置": "续做场景在G0中显式标注'补记'字样与原始接手时刻证据链"},
+    {"严重度": "P2（轻，上轮延续）", "描述": "九案例验证器回归仍无逐案留痕", "涉及": "协议§3.2；上轮E报告deviation#1", "建议处置": "补九案例逐案回归记录"},
+    {"严重度": "P2（轻，上轮延续）", "描述": "证据身份链末环缺失：最终构建稿SHA未绑定入G0/门禁记录（构建器仅打印SHA未落盘记录）", "涉及": "build/三源构建器.py L222-223；gates/G0_三源锁定.json", "建议处置": "门禁记录补三源构建稿SHA并在每次重建后更新"},
+    {"严重度": "观察项（非违规）", "描述": "经验库本轮新坑仅入3条（坑6 emf/坑7交错重排/坑9表格深拷贝），custGeom克隆与组深拷贝未单独入库；坑编号在任务书（坑6-9五项）与构建器注释（坑7=custGeom/坑8=组）与经验库（00495308=交错重排）间存在漂移", "涉及": "assets/experience_log.json；build/三源构建器.py注释", "建议处置": "补齐两条坑位条目并统一编号口径"}
+  ],
+  "ground_truth_spot_checks_by_E": [
+    "三源原件SHA256（数据目录方法论/标签&维度V1.3/非结构化v2.0）与G0记录逐字节一致——源未被改动",
+    "SKILL.md当前SHA=3fb1890a…与G0技能快照一致（快照有效）",
+    "源1合同冻结哈希.txt经sha256sum -c复核36/36 OK（合同未事后改动）",
+    "validator状态实测：源1=36/36 PASS+BLOCKED；源2=21 PASS+BLOCKED、4 FAIL+FAIL（sparse页如实拦截）；格式均design-contract-validation-v2.2",
+    "渲染指标实测复算：源1均值2.04%、超5%页={3,6,31}；源3均值0.67%、零超标——与任务书口径一致",
+    "复刻p12绑定分布（E独立遍历）：顶层B13/b1/e1/n3+组内n2=总B13/b1/e1/n5与源完全一致，无绑定线未补绑",
+    "复刻p34绑定分布：B8/b0/e0/n4 vs 源B8/b1/e0/n3——cxn69前向引用绑定丢失（本报告P1项）",
+    "B_源2b错别字锁定：'是L4的组成/完100%/L3L、54/业务数据目的/1030/11.100'逐字在glossary/one_sentence命中",
+    "C_源1a的p17裁决三证（z序/遮挡几何/目检）在review.json原文命中且R17-1状态='resolved_by_C(裁决待作者备案)'",
+    "坑6/坑9重测数据与最终指标吻合：p26=0.68（emf）、p32=0.74/p30=0.41/p29=0.64（表格深拷贝）；renders/p3_组拷贝_并排.png+正确对照图在（坑8循环证据）"
+  ],
+  "compliance_score": "5/10 大项完全合规（第2/3/6/8/10项）；2/10 合规带缺口（第1项G0补记时序、第7项p34绑定回归）；3/10 偏离（第4项门禁独立留痕薄、第5项源2/源3合同时序缺口、第9项九案例回归延续缺失）。上轮为7/10——本轮主体方法未变形，扣分集中在留痕完备性与在途状态",
+  "conclusion": "总体判定：是——本轮三源复刻仍是Kimi交接包方法的真实执行，未发现以旧方法替代。核心证据：合同先行在源1完整成立（B→冻结36份→构建，冻结哈希经E逐字节复核36/36未动）；验证器跑的是技能库design_plan_validator.py本体（importlib加载，输出v2.2格式、源1全BLOCKED、源2四页FAIL如实拦截空合同）；B/C九步法产物齐备且质量高于上轮（B双代理绑定对账153+67条0差异、C实际阅图18页+60项未知处置、p17三证裁决教科书式）；复原纪律经E独立核验成立（p12绑定分布与源完全一致、错别字逐字锁定、空壳blip锁定不补图、C裁决留作者备案关）；深拷贝通道（组/表格）经E判定合规——产物为OOXML原生元素树，WPS中可编辑，非截图/OLE冒充，且坑6/9重测数据与指标吻合。偏离集中在执行完备性而非方法本身：p34一条前向引用绑定丢失（P1技术缺陷须修）、源3构建先于合同与源2冻结哈希缺（在途阻断条件已列）、门禁独立留痕较上轮变薄、九案例回归延续缺失、G0系续做补记。上述P1与P2项修复前，不得宣称三源复刻整体完成；修复后方法合规结论不变。"
+}

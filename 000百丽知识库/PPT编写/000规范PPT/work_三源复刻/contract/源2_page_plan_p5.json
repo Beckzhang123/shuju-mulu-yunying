@@ -1,0 +1,160 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "目录重复页（进入第二章的章节指针页）：十条目文本与p2完全一致（XML同源复制），差异仅在run颜色——本页将“二、项目思路”及2.1–2.4五条整体置绿(00B050)，标记当前进入项目思路章。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源2_锁定.pptx",
+  "layout": "slide5→slideLayout4→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源2_facts.json",
+   "sha256": "3c00f7edf7c908f8c2d594f422427e94a7043bfc5a770c2ef81407f34724bd0d"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2a_relations.json",
+   "sha256": "b9449fc2c2386dfcb69d24b4f6dc18a5b0bcf709c1a727235c8d1371eff74c66"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2b_relations.json",
+   "sha256": "9cd05ea817bbcd3a7647cbdb3af007b2501538a192dd89670d2f922f132b6bde"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源2p5-2",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p5-layout",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 2,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "2源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n5_2",
+   "label": "一、项目背景和目标",
+   "role": "navigation",
+   "source_refs": [
+    "源2p5-2"
+   ]
+  },
+  {
+   "id": "n5_layout",
+   "label": "版式(layout承载)",
+   "role": "layout_carrier",
+   "source_refs": [
+    "源2p5-layout"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e5_lay0",
+   "from": "n5_2",
+   "to": "n5_layout",
+   "relation": "depends_on",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "slide→layout 结构继承"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "版式承载视觉（组装器按A/B事实补）"
+   },
+   "source_refs": [
+    "源2p5-layout"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "版式承载页结构继承边（透明补）"
+  }
+ ],
+ "reading_path": [
+  "n5_2"
+ ],
+ "focus_ids": [
+  "n5_layout"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p5 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【映射】三、3.1、3.2、四 四条目的目标页号在本批（p1–p13）证据内不可得（p14+未入账）",
+  "U2【结构】2.3编号被p10/p11/p12三页复用且条目名与后两页页题不完全一致——目录粒度粗于页题，属源文原状"
+ ],
+ "notice": "复刻合同（复原模式）源2p5；落选边10"
+}

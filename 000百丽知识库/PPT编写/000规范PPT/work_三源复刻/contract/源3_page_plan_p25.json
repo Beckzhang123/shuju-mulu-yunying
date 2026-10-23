@@ -1,0 +1,160 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "slide25的spTree为空（0对象，非读取失败），整页视觉来自其版式slideLayout2——中央“科技中心宗旨”大字、主标语“聚焦顾客，服务用户｜呈现过程，保障终端”与英文对照“Focus on customers, Serve users, Present process, Guarantee front-line users support”，配绿色半球等插画；页面功能推断为结束页（CANDIDATE——源无“谢谢/END”字样）。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源3_锁定.pptx",
+  "layout": "slide25→slideLayout2→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源3_facts.json",
+   "sha256": "c7fa2a08e7b9bf4080a3c3d9ff80db87f41054f62509ac08a59851f71702dbb7"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3a_relations.json",
+   "sha256": "08443553e93bff92c48ceb7e5186046378dfa37ba4fb490bf4314a8487fd0ecf"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源3b_relations.json",
+   "sha256": "15ae50f34ae21277910b217a7f4c1e4fdace535327681c6f3e65e1591c8d5b28"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源3p25-0",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源3p25-layout",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 2,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "2源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n25_0",
+   "label": "科技中心宗旨",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源3p25-0"
+   ]
+  },
+  {
+   "id": "n25_layout",
+   "label": "版式(layout承载)",
+   "role": "layout_carrier",
+   "source_refs": [
+    "源3p25-layout"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e25_lay0",
+   "from": "n25_0",
+   "to": "n25_layout",
+   "relation": "depends_on",
+   "critical": false,
+   "status": "CONFIRMED",
+   "evidence_level": "E1",
+   "binding_evidence": {
+    "level": "E1",
+    "note": "slide→layout 结构继承"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "版式承载视觉（组装器按A/B事实补）"
+   },
+   "source_refs": [
+    "源3p25-layout"
+   ],
+   "evidence_refs": [
+    "native"
+   ],
+   "qualification": "版式承载页结构继承边（透明补）"
+  }
+ ],
+ "reading_path": [
+  "n25_0"
+ ],
+ "focus_ids": [
+  "n25_layout"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p25 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【页型】“结束页”为功能推断（CANDIDATE）——源件无“谢谢/THANKS/END”字样，仅有宗旨标语；不排除作固定尾页/分隔页用",
+  "U2【版式】全部视觉在slideLayout2（3_自定义版式），复刻不带版式资产则p25整页空白"
+ ],
+ "notice": "复刻合同（复原模式）源3p25；落选边0"
+}

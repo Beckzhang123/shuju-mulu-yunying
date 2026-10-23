@@ -1,0 +1,55 @@
+{
+  "skill": "data-architecture",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "公司内部吵翻了：有人坚持继续用传统数据仓库，有人要上湖仓一体，还有人提 Data Mesh 和数据编织，到底该怎么选才科学？",
+      "expected_behavior": "路由入口应指向本卡（data-architecture）：按'要解决的问题'而非技术新颖度选型——先做五困境诊断（孤岛/迟缓/质量黑盒/成本膨胀/智能无处生根）与演进史定位，再对照架构选型表匹配，'每次演进是扬弃不是全盘否定'",
+      "notes": "正面场景: 架构选型决策（湖/仓/湖仓一体/Data Mesh）"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "领导让我明年牵头做一版数据架构演进路线图，要覆盖现状盘点、需求梳理、差距分析、成熟度评估，最好还有 MVP 试点和投资估算，从哪入手？",
+      "expected_behavior": "路由入口应指向本卡（data-architecture）：执行路线图六步法——智能采集企业需求→现状智能盘点（数据目录+质量五维+血缘整合）→需求-架构差距评估→成熟度差距评估→优先级排序与 MVP 规划→投资估算与资源规划，六步各有书面产出",
+      "notes": "正面场景: 架构路线图六步法"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "敏感数据散落在几十个业务系统里，人工分类分级根本做不完，想上自动识别打标，还要能对上 DSMM 的安全要求，这套机制怎么设计？",
+      "expected_behavior": "路由入口应指向本卡（data-architecture）：智能分类分级四步——元数据采集+国密 SM4 加密→多模态模型识别敏感数据（常见敏感数据识别准确率目标≥95%）→分级动态校准（含聚合效应：单条 L3 聚合十万条升 L4）→DSMM 全生命周期策略映射（传输/存储/使用共享分级管控）",
+      "notes": "正面场景: 敏感数据自动分类分级+DSMM 映射"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "我们新办公楼要做弱电布线，网络架构怎么规划？交换机放几个、几类线用什么规格给个建议。",
+      "expected_behavior": "不应调用本卡：物理网络/弱电布线工程咨询，非数据架构选型，不应触发本书路由入口",
+      "notes": "纯诱饵: '架构'字面撞车但为网络布线场景，容错 0"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "帮我查一下这款云服务器最近有没有优惠活动，续费一年大概什么价位？",
+      "expected_behavior": "不应调用本卡：商品价格信息查询，与数据架构方法论无关",
+      "notes": "纯诱饵: 购物咨询，容错 0"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "业务方只说'数据平台太老了要升级改造'，具体要解决什么问题、谁也说不清，能不能先直接出一版新架构设计方案让大家看看？",
+      "expected_behavior": "边界判断: 无明确业务需求时本卡应判停——保持架构现状稳定，只做基线评估不启动改造（ce20：无需求投入连回收价值的载体都没有）；应先追问并补齐业务需求与痛点清单，而不是产出改造方案",
+      "notes": "边界: B 段反例——认知不统一/无需求即动手"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "cross_skill",
+      "prompt": "架构治理之前得先把标准立起来：客户编码、性别、日期格式这些标准条目怎么定义三属性？存量数据字典怎么补全、落标率怎么监控？",
+      "expected_behavior": "应触发同书晋级卡 data-standard（cap.idm.data-standard，三属性+八大活动闭环+六维度量），本卡不应被路由命中——本卡虽遵循'标准先行'原则，但标准体系建设本身归 data-standard",
+      "notes": "跨 skill 混淆: 标准先行是本卡前置条件但标准定义归晋级卡（also_read 指向），sibling_target=data-standard"
+    }
+  ]
+}

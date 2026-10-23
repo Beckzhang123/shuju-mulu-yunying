@@ -1,0 +1,1154 @@
+<html><body><h1>SAREF4CITY（ETSI规范网页存档）</h1><body><table>
+<tr><td><b>原文标题</b></td><td>SAREF4CITY: an extension of SAREF for the Smart City domain</td></tr>
+<tr><td><b>来源 URL</b></td><td>https://saref.etsi.org/saref4city/</td></tr>
+<tr><td><b>页面类型</b></td><td>ETSI规范</td></tr>
+<tr><td><b>所属分类</b></td><td>03-行业本体/智慧城市IoT-SAREF_oneM2M / SAREF4CITY</td></tr>
+<tr><td><b>文章简介</b></td><td>城市扩展，文章§四.8</td></tr>
+<tr><td><b>抓取时间</b></td><td>2026-10-18 13:03</td></tr>
+<tr><td><b>抓取方式</b></td><td>requests+BeautifulSoup 全文抓取</td></tr>
+</table>
+<hr/>
+</body><h2>正文（全文照录）</h2><body>
+
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal fade" id="searchModal" tabindex="-1">
+<div class="modal-dialog modal-xl modal-dialog-centered">
+<div class="modal-content">
+
+<div class="modal-body">
+<input autocomplete="off" class="form-control form-control-lg mb-3" id="searchInput" placeholder="Type to search…" type="search"/>
+<div class="row">
+<div class="col-md-6">
+<h6>Pages &amp; Sections</h6>
+<ul class="list-group list-group-flush small" id="pagesResults"></ul>
+</div>
+<div class="col-md-6">
+<h6>Important Terms</h6>
+<ul class="list-group list-group-flush small" id="termsResults"></ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+
+
+
+<div class="offcanvas offcanvas-end border border-primary d-xxl-none" id="pageNavOffcanvas" tabindex="-1">
+
+<div class="toc offcanvas-body">
+<ul>
+<li>
+<a href="#clause-4">SAREF4CITY ontology and semantics</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-4-1">Introduction and overview</a>
+</li>
+<li>
+<a href="#clause-4-2">SAREF4CITY</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-4-2-1">General Overview</a>
+</li>
+<li>
+<a href="#clause-4-2-2">Topology</a>
+</li>
+<li>
+<a href="#clause-4-2-3">Administrative Area</a>
+</li>
+<li>
+<a href="#clause-4-2-4">City Object</a>
+</li>
+<li>
+<a href="#clause-4-2-5">Event</a>
+</li>
+<li>
+<a href="#clause-4-2-6">Observation</a>
+</li>
+<li>
+<a href="#clause-4-2-7">Key Performance Indicator</a>
+</li>
+<li>
+<a href="#clause-4-2-8">Public Service</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#clause-4-3">Instantiating SAREF4CITY</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#ontology-reference">Ontology Reference</a>
+<ul class="list-unstyled">
+<li>
+<a href="#classes">Classes</a>
+</li>
+<li>
+<a href="#objectproperties">Object Properties</a>
+</li>
+<li>
+<a href="#dataproperties">Data Properties</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#clause-6">References</a>
+<ul class="list-unstyled">
+<li>
+<a href="#clause-6-1">Normative references</a>
+</li>
+<li>
+<a href="#clause-6-2">Informative references</a>
+</li>
+</ul>
+</li>
+<li>
+<a href="#acknowledgements">Acknowledgements</a>
+<ul class="list-unstyled"></ul>
+</li>
+</ul>
+</div>
+</div>
+<div class="container-fluid">
+<div class="row">
+
+<main class="col-12 col-xl-9 col-xxl-6" data-bs-smooth-scroll="true" data-bs-spy="scroll" id="pageContent" tabindex="0">
+<div class="container">
+<div class="alert alert-warning">NOTE: The text in this section is extracted from ETSI TS 103 410-4 (V2.1.1) 
+    <a href="#ref-0">[0]</a>, and therefore falls inside the 
+    <a href="https://www.etsi.org/intellectual-property-rights">ETSI IPR Policy</a>
+</div><h1 id="clause-4">SAREF4CITY ontology and semantics</h1>
+<h2 id="clause-4-1">Introduction and overview</h2>
+<p>The present document is a technical specification of SAREF4CITY, an OWL-DL ontology that extends SAREF <a href="#ref-1">[1]</a> for the Smart Cities domain. </p>
+<p>SAREF4CITY V2.1.1 is a major revision of SAREF4CITY, using updated reference ontology patterns specified in ETSI TS 103 548 <a href="#ref-2">[2]</a> to solve the harmonization needs identified in ETSI TR 103 781 <a href="#ref-i-2">[i.2]</a>, with updated development framework and tools defined in ETSI TS 103 673 <a href="#ref-i-3">[i.3]</a>.</p>
+<p>This extension has been created by investigating resources from potential stakeholders of the ontology, such as standardization bodies (e.g. Open Geospatial Consortium), associations (e.g. Spanish Federation of Municipalities and Provinces), IoT platforms (e.g. FIWARE) and European projects and initiatives (e.g. ISA<sup>2</sup> programme) as reported in ETSI TR 103 506 <a href="#ref-i-1">[i.1]</a>. In addition, the use cases defined in <a href="#ref-i-1">[i.1]</a> were also taken into account, namely:</p>
+<ul>
+<li><strong>Use case 1:</strong> eHealth and Smart Parking.</li>
+<li><strong>Use case 2:</strong> Air Quality Monitoring and Mobility.</li>
+<li><strong>Use case 3:</strong> Street Lighting, Air Quality Monitoring and Mobility.</li>
+</ul>
+<p>Taking into account ontologies, data models, standards and datasets provided by the identified stakeholders, a set of requirements were identified and grouped in the following categories: Topology, Administrative Area, City Object, Event, Measurement, Key Performance Indicator, and Public Service. Such requirements and categories were validated during the "SAREF4CITY Validation Workshop" at the IoT Week in Bilbao on the 4th of June 2018. During the workshop, attendees validated the use cases proposed above and the list of requirements for the above-mentioned categories. According to the feedback and outcomes of the workshop, some actions were taken such as to discard some requirements, to eliminate duplicates, to clarify requirements, or to add new ones. The concrete decisions were reported in ETSI TR 103 506 <a href="#ref-i-1">[i.1]</a>. The requirements listed in such document were taken as input for the ontology development. More precisely, the ontology conceptualization was done in a modular way in which one pattern was defined for each of the abovementioned categories. </p>
+<p>After the first complete implementation of the ontology, a second validation workshop, the "Towards interoperability and harmonization of Smart City models with SAREF4CITY" one, took place on the 22nd of November 2018 at the European Commission premises in Brussels. During the workshop, the ontology was presented to a variety of stakeholders from industry to academia and public administration. Apart from observations and comments on the reuse and alignment with other ontologies, the discussion addressed more general questions like how to promote the adoption of SAREF or which is the technological and methodological support needed to create a SAREF ecosystem of collaborative ontologies.</p>
+<p>The current version of the ontology, V2.1.1, represents the adaptation of the previous SAREF4CITY conceptualization according to the new SAREF core and the homogenization process across extensions.</p>
+<p>SAREF4CITY is an OWL-DL ontology that extends SAREF and reuses seven other ontologies. SAREF4CITY includes 124 classes (13 defined in SAREF4CITY and 111 reused from the SAREF, time, sf, geo, foaf, dc, org, cpsv, skos and time ontologies), 103 object properties (18 defined in SAREF4CITY and 85 reused from the SAREF, geo, skos and cpsv ontologies) and 13 data type properties (6 defined in SAREF4CITY and 4 reused from the SAREF ontology).</p>
+<p>SAREF4CITY focuses on extending SAREF in order to create a common core of general concepts for smart city data oriented to the IoT field. The main idea is to identify the core components, as mentioned, that could be extended for particular smart city subdomains, for example, for public transport.</p>
+<p>The prefixes and namespaces used in SAREF4CITY and in the present document are listed in <a href="#table-1">Table 1</a>.</p>
+<table id="table-1">
+<tr>
+<th>Prefix</th>
+<th>Namespace</th>
+</tr>
+<tr>
+<td>cpsv</td>
+<td><a href="http://purl.org/vocab/cpsv#">http://purl.org/vocab/cpsv#</a></td>
+</tr>
+<tr>
+<td>dct</td>
+<td><a href="http://purl.org/dc/terms/">http://purl.org/dc/terms/</a></td>
+</tr>
+<tr>
+<td>geo</td>
+<td><a href="http://www.opengis.net/ont/geosparql#">http://www.opengis.net/ont/geosparql#</a></td>
+</tr>
+<tr>
+<td>owl</td>
+<td><a href="http://www.w3.org/2002/07/owl#">http://www.w3.org/2002/07/owl#</a></td>
+</tr>
+<tr>
+<td>prov</td>
+<td><a href="http://www.w3.org/ns/prov#">http://www.w3.org/ns/prov#</a></td>
+</tr>
+<tr>
+<td>rdf</td>
+<td><a href="http://www.w3.org/1999/02/22-rdf-syntax-ns#">http://www.w3.org/1999/02/22-rdf-syntax-ns#</a></td>
+</tr>
+<tr>
+<td>rdfs</td>
+<td><a href="http://www.w3.org/2000/01/rdf-schema#">http://www.w3.org/2000/01/rdf-schema#</a></td>
+</tr>
+<tr>
+<td>s4city</td>
+<td><a href="https://saref.etsi.org/saref4city/">https://saref.etsi.org/saref4city/</a></td>
+</tr>
+<tr>
+<td>saref</td>
+<td><a href="https://saref.etsi.org/core/">https://saref.etsi.org/core/</a></td>
+</tr>
+<tr>
+<td>time</td>
+<td><a href="http://www.w3.org/2006/time#">http://www.w3.org/2006/time#</a></td>
+</tr>
+<tr>
+<td>vann</td>
+<td><a href="http://purl.org/vocab/vann/">http://purl.org/vocab/vann/</a></td>
+</tr>
+<tr>
+<td>xml</td>
+<td><a href="http://www.w3.org/XML/1998/namespace">http://www.w3.org/XML/1998/namespace</a></td>
+</tr>
+<tr>
+<td>xsd</td>
+<td><a href="http://www.w3.org/2001/XMLSchema#">http://www.w3.org/2001/XMLSchema#</a></td>
+</tr>
+<caption id="Table_1"><a href="#table-1">Table 1</a>: Namespace Declarations</caption>
+</table><h2 id="clause-4-2">SAREF4CITY</h2>
+<h3 id="clause-4-2-1">General Overview</h3>
+<p>An overview of the SAREF4CITY ontology is provided in <a href="#figure-1">Figure 1</a>. For all the entities described in the present document, it is indicated whether they are defined in the SAREF4CITY extension or elsewhere by the prefix included before their identifier, i.e. if the element is defined in SAREF4CITY, the prefix is <code>s4city</code>, while if the element is reused from another ontology it is indicated by a prefix according to <a href="#table-1">Table 1</a>.</p>
+<p>Arrows are used to represent properties between classes and to represent some RDF, RDF-S and OWL constructs, more precisely:</p>
+<ul>
+<li>Plain arrows with white triangles represent the <code>rdfs:subClassOf</code> relation between two classes. The origin of the arrow is the class to be declared as subclass of the class at the destination of the arrow.</li>
+<li>Dashed arrows between two classes indicate a local restriction in the origin class, i.e. that the object property can be instantiated between the classes in the origin and the destination of the arrow. The identifier of the object property is indicated within the arrow.</li>
+<li>Dashed arrows with identifiers between stereotype signs (i.e. "&lt;&lt; &gt;&gt;") refer to OWL constructs that are applied to some ontology elements, that is, they can be applied to classes or properties depending on the OWL construct being used.</li>
+<li>Dashed arrows with no identifier are used to represent the <code>rdf:type</code> relation, indicating that the element in the origin of the arrow is an instance of the class in the destination of the arrow.</li>
+</ul>
+<p>Datatype properties are denoted by rectangles attached to the classes, in an UML-oriented way. Dashed boxes represent local restrictions in the class, i.e. datatype properties that can be applied to the class they are attached to.</p>
+<p>Individuals are denoted by rectangles in which the identifier is underlined.</p>
+<p>Note that <a href="#figure-1">Figure 1</a> aims at showing a global overview of the main classes of SAREF4CITY and their mutual relations. More details on the different parts of <a href="#figure-1">Figure 1</a> are provided from <a href="#clause-4-2-2">clause 4.2.2</a> to <a href="#clause-4-2-8">clause 4.2.8</a>.</p>
+<figure id="figure-1">
+<img alt="SAREF4CITY overview" src="media/img000.png"/>
+<figcaption><a href="#figure-1">Figure 1</a>: SAREF4CITY overview</figcaption>
+<figcaption>图1：SAREF4CITY overview</figcaption></figure>
+<h3 id="clause-4-2-2">Topology</h3>
+<p>In the SAREF4CITY ontology existing models have been reused when needed in order to increase interoperability and reduce effort in modelling general domains. As an example, for modelling the requirements related to the topology domain, standard ontologies already developed have been reused and connected to the SARE4CITY elements. As shown in <a href="#figure-2">Figure 2</a>, for representing spatial objects the <code>geo:SpatialObject</code> class from GeoSPARQL has been reused along with its subclasses <code>geo:Feature</code>, <code>geo:Geometry</code> and the classes from the simple features ontology sf:Geometry and sf:Point and the properties <code>geo:sfContains</code>, <code>geo:sfWithin</code> and <code>geo:hasGeometry</code>. </p>
+<figure id="figure-2">
+<img alt="Topology model" src="media/img001.png"/>
+<figcaption><a href="#figure-2">Figure 2</a>: Topology model</figcaption>
+<figcaption>图2：Topology model</figcaption></figure>
+<h3 id="clause-4-2-3">Administrative Area</h3>
+<p>The model defined to describe administrative areas is depicted in <a href="#figure-3">Figure 3</a>. As it can be observed, this model heavily relies on the topology pattern described in <a href="#clause-4-2-2">clause 4.2.2</a>. In this sense, the ability to connect administrative areas (e.g. a city) with their inner areas, (e.g. its neighbourhoods) is given by inheritance of the <code>geo:SpatialObject</code> class and through the <code>geo:Feature</code> class. That is, as <code>s4city:AdministrativeArea</code> is subclass of <code>geo:SpatialObject</code>, the <code>geo:sfContains</code> and <code>geo:sfWithin</code> properties could also be applied to all the administrative areas defined, namely <code>s4city:City</code>, <code>s4city:Country</code>, <code>s4city:District</code> and <code>s4city:Neighbourhood</code>.</p>
+<figure id="figure-3">
+<p>〔图片缺失：diagrams/AdministrativeArea.png〕</p>
+<figcaption><a href="#figure-3">Figure 3</a>: Administrative Area model</figcaption>
+</figure>
+<h3 id="clause-4-2-4">City Object</h3>
+<p>The model developed to represent city objects is shown in <a href="#figure-4">Figure 4</a>. This model also relies on the topology pattern described in <a href="#clause-4-2-2">clause 4.2.2</a>, as for the administrative area case. The ability to connect city objects with the city or with the parts in which they are located is enabled by means of the properties <code>geo:sfContains</code> and <code>geo:sfWithin</code> inherited from the <code>geo:SpatialObject</code> class.</p>
+<figure id="figure-4">
+<img alt="City Object model" src="media/img002.png"/>
+<figcaption><a href="#figure-4">Figure 4</a>: City Object model</figcaption>
+<figcaption>图3：City Object model</figcaption></figure>
+<h3 id="clause-4-2-5">Event</h3>
+<p><a href="#figure-5">Figure 5</a> presents the model developed to represent temporal and scheduled events. The main concept of this pattern is the class <code>s4city:Event</code>. Such event is linked to the agent organizing it by means of the <code>s4city:organizedBy</code> property. Note that a public administration is a subclass of agent; therefore, this model includes the possibility of events being organized by public administrations as well as by other types of agents. The events can take place at a particular facility (<code>s4city:Facility</code>) which is indicated by the <code>s4city:takesPlaceAtFacility</code> property and at a given time, which is represented by the <code>s4city:takesPlaceAtTime</code> property that links the event to temporal entities (<code>time:TemporalEntity</code>) defined by the W3C Time ontology. Finally, as events can be part of bigger events, this relation has been modelled by means of the property <code>s4city:isSubEventOf</code>.</p>
+<figure id="figure-5">
+<img alt="Event model" src="media/img003.png"/>
+<figcaption><a href="#figure-5">Figure 5</a>: Event model</figcaption>
+<figcaption>图4：Event model</figcaption></figure>
+<p><a href="#table-2">Table 2</a> summarizes the properties that characterize the <code>s4city:Event</code>.</p>
+<table data-docx-preferred-width="7.69cm 8.48cm" id="table-2">
+<caption><a href="#table-2">Table 2</a>: Properties of <a href="#s4city-Event">s4city:Event</a></caption>
+<tr>
+<th>Property</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="#s4city-isOrganizedBy">s4city:isOrganizedBy</a> only <a href="#s4city-Agent">s4city:Agent</a></td>
+<td>The relation between events and agents, that can be persons or organizations, that organize the event.</td>
+</tr>
+</table>
+<h3 id="clause-4-2-6">Observation</h3>
+<p>The modelling of observation in the SAREF4CITY ontology totally relies on the observation model proposed in SAREF. This modelling includes the <code>saref:FeatureOfInterest</code> class that provides the means to refer to the real world phenomena that is being observed in the given measurement. In order to reduce duplication with SAREF documentation, the reader is referred to the SAREF specification for details about SAREF modelling including here details only for the new concepts.</p>
+<h3 id="clause-4-2-7">Key Performance Indicator</h3>
+<p><a href="#figure-6">Figure 6</a> provides an overview of the modelling of Key Performance Indicators (KPI). The KPI modelling involves two main concepts, namely <code>s4city:KeyPerformanceIndicator</code> and <code>s4city:KeyPerformanceIndicatorAssessment</code>. This distinction is needed to decouple the definition of a KPI in general terms, for example the mean air pollution per week, and a particular value of such KPI, for example the mean value of air pollution last week in Madrid.</p>
+<p>A <code>s4city:KeyPerformanceIndicator</code> is related to a <code>saref:FeatureOfInterest</code> by means of the property <code>s4city:isKPIOf</code>. It should be noted that the inverse relation of <code>s4city:isKPIOf</code> is also defined, more precisely, the relation <code>s4city:hasKPI</code> links a given <code>saref:FeatureOfInterest</code> to its KPIs represented as instances of <code>s4city:KeyPerformanceIndicator</code>. The calculation period of a <code>s4city:KeyPerformanceIndicator</code> is indicated by the property <code>s4city:hasCalculationPeriod</code>. The name and a natural language description of the <code>s4city:KeyPerformanceIndicator</code> are indicated by the attributes <code>s4city:hasName</code> and <code>s4city:hasDescription</code>, respectively.</p>
+<p>The relation between a specific assessment of a KPI (<code>s4city:KeyPerformanceIndicatorAssessment</code>) and the general KPI definition (<code>s4city:KeyPerformanceIndicator</code>) can be established by means of the property <code>s4city:quantifiesKPI</code>. A <code>s4city:KeyPerformanceIndicatorAssessment</code> is related to the <code>saref:FeatureOfInterest</code> by means of the property <code>s4city:assesses</code>. The temporal entity to which the assessment of the KPI refers to is represented by the property <code>s4city:refersToTime</code>. The agent assessing the KPI is linked by means of the property <code>s4city:isAssessedBy</code>. In order to express the administrative area or geographical location assessed by the KPI, the property <code>s4city:refersToFeature</code> is included in the model. In case the KPI represents a value extracted from an aggregation of observations, the property <code>s4city:isDerivedFrom</code> can be used to link to such observations (<code>saref:Observation</code>). The unit of measure in which a KPI value is expressed is indicated by means of the reused property <code>saref:isMeasuredIn</code> while the value itself is indicated by the attribute <code>saref:hasValue</code>. The name and a natural language description of the <code>s4city:KeyPerformanceIndicatorAssessment</code> are indicated by the attributes <code>s4city:hasName</code> and <code>s4city:hasDescription</code>, respectively. The creation, expiration and last update dates of the value are represented by the attributes <code>s4city:hasCreationDate</code>, <code>s4city:hasExpirationDate</code> and <code>s4city:hasLastUpdateDate</code>, respectively.</p>
+<figure id="figure-6">
+<img alt="Key Performance Indicator model" src="media/img004.png"/>
+<figcaption><a href="#figure-6">Figure 6</a>: Key Performance Indicator model</figcaption>
+<figcaption>图5：Key Performance Indicator model</figcaption></figure>
+<p><a href="#table-3">Table 3</a> summarizes the properties that characterize the <code>s4city:KeyPerformanceIndicator</code> class. </p>
+<table data-docx-preferred-width="8.24cm 7.93cm" id="table-3">
+<caption><a href="#table-3">Table 3</a>: Restrictions of the <a href="#s4city-KeyPerformanceIndicator">s4city:KeyPerformanceIndicator</a> class</caption>
+<tr>
+<th>Property</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="#s4city-hasCalculationPeriod">s4city:hasCalculationPeriod</a> only <a href="http://www.w3.org/2001/XMLSchema#duration">xsd:duration</a></td>
+<td>The relation between a KPI and its calculation period.</td>
+</tr>
+<tr>
+<td><a href="#s4city-isKPIOf">s4city:isKPIOf</a> only <a href="https://saref.etsi.org/core/FeatureOfInterest">saref:FeatureOfInterest</a></td>
+<td>The relation between a KPI and the feature of interest it assesses.</td>
+</tr>
+</table>
+<p><a href="#table-4">Table 4</a> summarizes the properties that characterize the <code>s4city:KeyPerformanceIndicatorAssessment</code> class.</p>
+<table data-docx-preferred-width="8.14cm 8.97cm" id="table-4">
+<caption><a href="#table-4">Table 4</a>: Restrictions of the <a href="#s4city-KeyPerformanceIndicatorAssessment">s4city:KeyPerformanceIndicatorAssessment</a> class</caption>
+<tr>
+<th>Property</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="#s4city-assesses">s4city:assesses</a> only <a href="https://saref.etsi.org/core/FeatureOfInterest">saref:FeatureOfInterest</a></td>
+<td>The relation between a KPI assessment and the feature of interest it assesses.</td>
+</tr>
+<tr>
+<td><a href="#s4city-hasCreationDate">s4city:hasCreationDate</a> only <a href="http://www.w3.org/2001/XMLSchema#dateTime">xsd:dateTime</a></td>
+<td>The creation date of a KPI assessment.</td>
+</tr>
+<tr>
+<td><a href="#s4city-hasExpirationDate">s4city:hasExpirationDate</a> only <a href="http://www.w3.org/2001/XMLSchema#dateTime">xsd:dateTime</a></td>
+<td>The expiration date of a KPI assessment.</td>
+</tr>
+<tr>
+<td><a href="#s4city-hasLastUpdateDate">s4city:hasLastUpdateDate</a> only <a href="http://www.w3.org/2001/XMLSchema#dateTime">xsd:dateTime</a></td>
+<td>The last update date of a KPI assessment.</td>
+</tr>
+<tr>
+<td><a href="#s4city-isAssessedBy">s4city:isAssessedBy</a> only <a href="#s4city-Agent">s4city:Agent</a></td>
+<td>The relation between a KPI assessment and the agent who assesses it.</td>
+</tr>
+<tr>
+<td><a href="#s4city-isDerivedFrom">s4city:isDerivedFrom</a> only <a href="https://saref.etsi.org/core/Observation">saref:Observation</a></td>
+<td>The relation between a KPI assessment and the observations it aggregates.</td>
+</tr>
+<tr>
+<td><a href="#s4city-quatifiesKPI">s4city:quatifiesKPI</a> only <a href="#s4city-KeyPerformanceIndicator">s4city:KeyPerformanceIndicator</a></td>
+<td>The relation between a KPI assessment and the general description of the KPI it quantifies.</td>
+</tr>
+<tr>
+<td><a href="#s4city-refersToTime">s4city:refersToTime</a> only <a href="http://www.w3.org/2006/time#TemporalEntity">time:TemporalEntity</a></td>
+<td>The relation between a KPI assessment and the temporal point or interval it refers to.</td>
+</tr>
+<tr>
+<td><a href="https://saref.etsi.org/core/hasValue">saref:hasValue</a> exactly 1 <a href="http://www.w3.org/2000/01/rdf-schema#Literal">rdfs:Literal</a></td>
+<td>The value of the KPI assessment.</td>
+</tr>
+<tr>
+<td><a href="https://saref.etsi.org/core/isMeasuredIn">saref:isMeasuredIn</a> only <a href="https://saref.etsi.org/core/UnitOfMeasure">saref:UnitOfMeasure</a></td>
+<td>The relation between a KPI assessment and the units of measure the KPI value is expressed on.</td>
+</tr>
+</table>
+<h3 id="clause-4-2-8">Public Service</h3>
+<p>The model developed to describe public services within the SAREF4CITY ontology is depicted in <a href="#figure-7">Figure 7</a>. The main entity included is the <code>s4city:PublicService</code> class which is a specialization of the reused concept <code>cpsv:PublicService</code> class defined in the Public Service vocabulary provided by the ISA vocabularies European initiative. The facility in which the service is provided is indicated by the <code>s4city:involvesFacility</code> property. It can be also possible to indicate in which administrative area it is provided, for example a neighbourhood, by means of the property <code>cpsv:physicallyAvailableAt</code>. The public services that an agent (<code>s4city:Agent</code>) provides or uses are indicated by means of the properties <code>cpsv:provides</code> and <code>cpsv:uses</code>, respectively. The languages in which a service is provided are indicated by the property <code>s4city:isAvailableInLanguage</code>. The name and a natural language description of the <code>s4city:PublicService</code> are indicated by the attributes <code>s4city:hasName</code> and <code>s4city:hasDescription</code>, respectively.</p>
+<figure id="figure-7">
+<img alt="Public Service model" src="media/img005.png"/>
+<figcaption><a href="#figure-7">Figure 7</a>: Public Service model</figcaption>
+<figcaption>图6：Public Service model</figcaption></figure>
+<p><a href="#table-5">Table 5</a> summarizes the properties that characterize the <code>s4city:PublicService</code> class.</p>
+<table data-docx-preferred-width="8.14cm 8.97cm" id="table-5">
+<caption><a href="#table-5">Table 5</a>: Properties of Public Service</caption>
+<tr>
+<th>Property</th>
+<th>Definition</th>
+</tr>
+<tr>
+<td><a href="http://purl.org/vocab/cpsv#physicallyAvailableAt">cpsv:physicallyAvailableAt</a> only <a href="#s4city-AdministrativeArea">s4city:AdministrativeArea</a></td>
+<td>The relation between a public event and the administrative area in which it is available.</td>
+</tr>
+<tr>
+<td><a href="#s4city-involvesFacility">s4city:involvesFacility</a> only <a href="#s4city-Facility">s4city:Facility</a></td>
+<td>The relation between a public event and the city facility in which it is provided.</td>
+</tr>
+</table><h2 id="clause-4-3">Instantiating SAREF4CITY</h2>
+<p><a href="#figure-8">Figure 8</a> shows an example of how to instantiate the SAREF4CITY extension of SAREF. This example shows the use of different patterns included in the SAREF4CITY ontology. First of all, a camera (<code>ex:Camera1</code>) measures the speed of a car (<code>ex:Car35</code>) in the information attached to the individual <code>ex:Camera1Measurement200</code>, which provides a value of 35 Km/hour. The position of the car at that moment is captured by the instance <code>ex:CarLocation2018-11-20T13-30-00</code> with points to the geographical coordinates in which the car is located and also to the road segment in which it is included. It can be observed that such road segment might contain (see property <code>geo:sf:Contains</code>) other city objects such as a lamppost or a building.</p>
+<p>The KPI pattern is also instantiated in the example. The instance <code>ex:RoadSegment50Congestion2018-11-20T13-30-00</code> refer to the value (70 %) of the road congestion on the 2018-11-20 at 13:20. Such value is assessed by the public administration <code>ex:City4</code>. In the calculation of such value the speed of the cars (<code>ex:CarsSpeed2018-11-20</code>), the pollution (<code>ex:Polution2018-11-20</code>) and the GMaps API (<code>ex:GMapsAPI2018-11-20)</code> values have been taken into account as it can be observed from the <code>s4city:isDerivedFrom</code> property between the KPI value and the different <code>saref:</code>Observation instances.</p>
+<p>In the example the event <code>ex:BasketMatch23</code>, as sub event of the <code>ex:BasketWeek2018,</code> is described. It can be seen that the match is accessible by metro, is organized by <code>ex:City4</code> and takes place at the facility <code>ex:BasketArena7.</code></p>
+<p>Finally, some examples of public services are shown. One service example is the <code>ex:HealthService123</code> that involves the facility <code>ex:BasketArena7</code> and is available in Spanish. Such service is available in area <code>ex:Neighbourhood34</code> that is contained in <code>ex:City4</code>, which is the service provider organization. In addition, another service, <code>ex:BusService33,</code> is provided by another organization, in this case <code>ex:TransportCo</code>.</p>
+<figure id="figure-8">
+<p>〔图片缺失：diagrams/S4CITY Example 1.png〕</p>
+<figcaption><a href="#figure-8">Figure 8</a>: SAREF4CITY Road Congestion example</figcaption>
+</figure>
+<div id="ontology-reference">
+<h2>Ontology Reference</h2>
+<div id="classes">
+<h3>Classes</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AccessibilityConcept" title="Accessibility concept">s4city:AccessibilityConcept</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AdministrativeArea" title="Administrative area">s4city:AdministrativeArea</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Agent" title="Agent">s4city:Agent</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-City" title="City">s4city:City</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-CityObject" title="City object">s4city:CityObject</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Country" title="Country">s4city:Country</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-District" title="District">s4city:District</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Event" title="Event">s4city:Event</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Facility" title="Facility">s4city:Facility</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-KeyPerformanceIndicator" title="Key Performance Indicator">s4city:KeyPerformanceIndicator</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-KeyPerformanceIndicatorAssessment" title="Key performance indicator assessment">s4city:KeyPerformanceIndicatorAssessment</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Neighbourhood" title="Neighbourhood">s4city:Neighbourhood</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-PublicAdministration" title="Public administration">s4city:PublicAdministration</a>
+</li>
+<li class="list-inline-item">
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-PublicService" title="Public service">s4city:PublicService</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-AccessibilityConcept">
+<a name="https://saref.etsi.org/saref4city/AccessibilityConcept"></a>
+
+<div class="card-body">
+<p>SKOS concept to list  accessibility modes.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2004/02/skos/core#Concept" title="&lt;http://www.w3.org/2004/02/skos/core#Concept&gt;: ⚠ no comment">&lt;http://www.w3.org/2004/02/skos/core#Concept&gt;</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasAccessibility" title="has accessibility: relation between an event and the accesility modes provided">s4city:hasAccessibility</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-AdministrativeArea">
+<a name="https://saref.etsi.org/saref4city/AdministrativeArea"></a>
+
+<div class="card-body">
+<p>An administrative division, unit, entity, area or region, also referred to as a subnational entity, constituent unit, or country subdivision, is a portion of a country or other region delineated for the purpose of administration. (https://en.wikipedia.org/wiki/Administrative_division)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="Feature: This class represents the top-level feature type. This class is equivalent to GFI_Feature defined in ISO 19156:2011, and it is superclass of all feature types.">geo:Feature</a>
+</dd>
+<dt>has sub-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-City" title="City: A city is a large human settlement. A city is distinguished from other human settlements by its relatively great size, but also by its functions and its special symbolic status, which may be conferred by a central authority. (https://en.wikipedia.org/wiki/City)">s4city:City</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Country" title="Country: A country is a region that is identified as a distinct national entity in political geography. (https://en.wikipedia.org/wiki/Country)">s4city:Country</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-District" title='District: A district is a type of administrative division that, in some countries, is managed by local government. Across the world, areas known as "districts" vary greatly in size, spanning regions or counties, several municipalities, subdivisions of municipalities, school district, or political district. (https://en.wikipedia.org/wiki/District)'>s4city:District</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Neighbourhood" title="Neighbourhood: A neighbourhood (British English), or neighborhood (American English; see spelling differences), is a geographically localised community within a larger city, town, suburb or rural area. (https://en.wikipedia.org/wiki/Neighbourhood)">s4city:Neighbourhood</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-Agent">
+<a name="https://saref.etsi.org/saref4city/Agent"></a>
+
+<div class="card-body">
+<p>An agent making an action in the context of a city. An agent could be a person, software, etc.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.org/vocab/cpsv#provides" title="provides: The provides property links an Agent to a Public Service for which it is responsible. Whether it provides the service directly or outsources it is not relevant, the Agent that provides the service is the one that is ultimately responsible for its provision.">cpsv:provides</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-PublicService" title="Public service: Public service is a service which is provided by government either directly (through the public sector) or by financing provision of services. (Definition taken from Wikipedia)">s4city:PublicService</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.org/vocab/cpsv#uses" title="uses: The uses property links an Agent to a Public Service in which it plays the specific role of user, meaning that it provides the input and receives the output but does not play any direct role in providing the service. This will typically be an individual citizen or an outside organisation.">cpsv:uses</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-PublicService" title="Public service: Public service is a service which is provided by government either directly (through the public sector) or by financing provision of services. (Definition taken from Wikipedia)">s4city:PublicService</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://xmlns.com/foaf/0.1/Agent" title="Agent: ⚠ no comment">&lt;http://xmlns.com/foaf/0.1/Agent&gt;</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-City">
+<a name="https://saref.etsi.org/saref4city/City"></a>
+
+<div class="card-body">
+<p>A city is a large human settlement. A city is distinguished from other human settlements by its relatively great size, but also by its functions and its special symbolic status, which may be conferred by a central authority. (https://en.wikipedia.org/wiki/City)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AdministrativeArea" title="Administrative area: An administrative division, unit, entity, area or region, also referred to as a subnational entity, constituent unit, or country subdivision, is a portion of a country or other region delineated for the purpose of administration. (https://en.wikipedia.org/wiki/Administrative_division)">s4city:AdministrativeArea</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-CityObject">
+<a name="https://saref.etsi.org/saref4city/CityObject"></a>
+
+<div class="card-body">
+<p>Generic class for describing city objects.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="Feature: This class represents the top-level feature type. This class is equivalent to GFI_Feature defined in ISO 19156:2011, and it is superclass of all feature types.">geo:Feature</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-Country">
+<a name="https://saref.etsi.org/saref4city/Country"></a>
+
+<div class="card-body">
+<p>A country is a region that is identified as a distinct national entity in political geography. (https://en.wikipedia.org/wiki/Country)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AdministrativeArea" title="Administrative area: An administrative division, unit, entity, area or region, also referred to as a subnational entity, constituent unit, or country subdivision, is a portion of a country or other region delineated for the purpose of administration. (https://en.wikipedia.org/wiki/Administrative_division)">s4city:AdministrativeArea</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-District">
+<a name="https://saref.etsi.org/saref4city/District"></a>
+
+<div class="card-body">
+<p>A district is a type of administrative division that, in some countries, is managed by local government. Across the world, areas known as "districts" vary greatly in size, spanning regions or counties, several municipalities, subdivisions of municipalities, school district, or political district. (https://en.wikipedia.org/wiki/District)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AdministrativeArea" title="Administrative area: An administrative division, unit, entity, area or region, also referred to as a subnational entity, constituent unit, or country subdivision, is a portion of a country or other region delineated for the purpose of administration. (https://en.wikipedia.org/wiki/Administrative_division)">s4city:AdministrativeArea</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-Event">
+<a name="https://saref.etsi.org/saref4city/Event"></a>
+
+<div class="card-body">
+<p>Temporary and scheduled event, like a festival or competition. (Definition taken from Wikidata)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isOrganizedBy" title="is organized by: is organized by">s4city:isOrganizedBy</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Agent" title="Agent: An agent making an action in the context of a city. An agent could be a person, software, etc.">s4city:Agent</a>
+</dd>
+<dt>is in domain of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasAccessibility" title="has accessibility: relation between an event and the accesility modes provided">s4city:hasAccessibility</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isSubEventOf" title="is subevent of: Relation between an event and a more general event it is part of.">s4city:isSubEventOf</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-takesPlaceAtFacility" title="takes place at facility: Relation between an event and the facilities it takes place at.">s4city:takesPlaceAtFacility</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-takesPlaceAtTime" title="takes place at time: Relation between an event and the tiem when it takes place.">s4city:takesPlaceAtTime</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isSubEventOf" title="is subevent of: Relation between an event and a more general event it is part of.">s4city:isSubEventOf</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-Facility">
+<a name="https://saref.etsi.org/saref4city/Facility"></a>
+
+<div class="card-body">
+<p>A place, amenity, or piece of equipment provided for a particular purpose. (Definition taken from https://en.oxforddictionaries.com/definition/facility)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="Feature: This class represents the top-level feature type. This class is equivalent to GFI_Feature defined in ISO 19156:2011, and it is superclass of all feature types.">geo:Feature</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-involvesFacility" title="involves facility: Relation between public services and the facilities involved">s4city:involvesFacility</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-takesPlaceAtFacility" title="takes place at facility: Relation between an event and the facilities it takes place at.">s4city:takesPlaceAtFacility</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-KeyPerformanceIndicator">
+<a name="https://saref.etsi.org/saref4city/KeyPerformanceIndicator"></a>
+
+<div class="card-body">
+<p>A Key Performance Indicator (KPI) is a type of performance measurement. KPIs evaluate the success of an organization or of a particular activity in which it engages. (Definition taken from FIWARE)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isKPIOf" title="is key performance indicator of: is key performance indicator of">s4city:isKPIOf</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasCalculationPeriod" title="has calculation period: Relation between a KPI  and the temporal period it refers to">s4city:hasCalculationPeriod</a> <span class="logic">only</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#duration" title="xsd:duration: ⚠ no comment">xsd:duration</a>
+</dd>
+<dt>is in domain of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isKPIOf" title="is key performance indicator of: is key performance indicator of">s4city:isKPIOf</a>
+</dd>
+<dt>is in range of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasKPI" title="has key performance indicator: Relation between a feature of interes and Key Performance Indicators">s4city:hasKPI</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-quantifiesKPI" title="quantifies KPI: Relation between a Key Performance Indicator Assessment and the genral Key Performance Indicator being assessed">s4city:quantifiesKPI</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-KeyPerformanceIndicatorAssessment">
+<a name="https://saref.etsi.org/saref4city/KeyPerformanceIndicatorAssessment"></a>
+
+<div class="card-body">
+<p>A Key Performance Indicator assessment represents the assessment of a KPI calculated by a given agent in a given time.</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-quantifiesKPI" title="quantifies KPI: Relation between a Key Performance Indicator Assessment and the genral Key Performance Indicator being assessed">s4city:quantifiesKPI</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-KeyPerformanceIndicator" title="Key Performance Indicator: A Key Performance Indicator (KPI) is a type of performance measurement. KPIs evaluate the success of an organization or of a particular activity in which it engages. (Definition taken from FIWARE)">s4city:KeyPerformanceIndicator</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-refersToTime" title="refers to time: Relation between a KPI assessment and the tempral entity it refers to">s4city:refersToTime</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2006/time#TemporalEntity" title="Temporal entity: A temporal interval or instant.">time:TemporalEntity</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasCreationDate" title="has creation date: Creation date of a KPI assessment">s4city:hasCreationDate</a> <span class="logic">only</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasExpirationDate" title="has expiration date: Expiration date of a KPI assessment">s4city:hasExpirationDate</a> <span class="logic">only</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasLastUpdateDate" title="has last update date: Las update of a KPI assessment">s4city:hasLastUpdateDate</a> <span class="logic">only</span>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a><br/>
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/hasValue" title="has value: Value of a property value expressed as an RDF literal. Note that, even if decimal values are expected, values could use other datatypes.">saref:hasValue</a> <span class="logic">exactly</span> 1 <br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/isMeasuredIn" title="is measured in: A relationship identifying the unit of measure used for a certain entity.">saref:isMeasuredIn</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/UnitOfMeasure" title="Unit of measure: The unit of measure is a standard for measurement of a quantity, such as a Property.">saref:UnitOfMeasure</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-assesses" title="assesses: Relation between a Key Performance Indicator and the feature of interest being assessed">s4city:assesses</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isAssessedBy" title="is assessed by: Relation between a Key Performance Indicator assessment and the agent perfoming the assessment">s4city:isAssessedBy</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Agent" title="Agent: An agent making an action in the context of a city. An agent could be a person, software, etc.">s4city:Agent</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isDerivedFrom" title="is derived from: Relation between a Key Performance Indicator Assessmente and te observations used to calculate it">s4city:isDerivedFrom</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/Observation" title="Observation: A saref:Observation is the act of carrying out a procedure to estimate or calculate a value of a property of a feature of interest, or a state of a feature of interest. It links to a sensor to describe what made the observation, and to the observed feature, property, property of interest, state, or state of interest. Typically, its result is a property value or a state. An observation of a state (OP saref:observes) should have a state as a result (OP saref:hasResult). Respectively, an observation of a property should have a property value as a result.">saref:Observation</a>
+</dd>
+<dt>is in domain of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-refersToFeature" title="refers to feature: Relation between a KPI assessment and the geographical feature it refers to">s4city:refersToFeature</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-Neighbourhood">
+<a name="https://saref.etsi.org/saref4city/Neighbourhood"></a>
+
+<div class="card-body">
+<p>A neighbourhood (British English), or neighborhood (American English; see spelling differences), is a geographically localised community within a larger city, town, suburb or rural area. (https://en.wikipedia.org/wiki/Neighbourhood)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AdministrativeArea" title="Administrative area: An administrative division, unit, entity, area or region, also referred to as a subnational entity, constituent unit, or country subdivision, is a portion of a country or other region delineated for the purpose of administration. (https://en.wikipedia.org/wiki/Administrative_division)">s4city:AdministrativeArea</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-PublicAdministration">
+<a name="https://saref.etsi.org/saref4city/PublicAdministration"></a>
+
+<div class="card-body">
+<p>Public leadership of public affairs directly responsible for executive action. (Definition taken from wikidata)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/ns/org#Organization" title="Organization: ⚠ no comment">&lt;http://www.w3.org/ns/org#Organization&gt;</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-PublicService">
+<a name="https://saref.etsi.org/saref4city/PublicService"></a>
+
+<div class="card-body">
+<p>Public service is a service which is provided by government either directly (through the public sector) or by financing provision of services. (Definition taken from Wikipedia)</p>
+<div class="description">
+<dl>
+<dt>has super-classes</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.org/vocab/cpsv#physicallyAvailableAt" title="physically available at: A physical location at which a user may interact with the Public Service.">cpsv:physicallyAvailableAt</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AdministrativeArea" title="Administrative area: An administrative division, unit, entity, area or region, also referred to as a subnational entity, constituent unit, or country subdivision, is a portion of a country or other region delineated for the purpose of administration. (https://en.wikipedia.org/wiki/Administrative_division)">s4city:AdministrativeArea</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-involvesFacility" title="involves facility: Relation between public services and the facilities involved">s4city:involvesFacility</a> <span class="logic">only</span>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Facility" title="Facility: A place, amenity, or piece of equipment provided for a particular purpose. (Definition taken from https://en.oxforddictionaries.com/definition/facility)">s4city:Facility</a><br/>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.org/vocab/cpsv#PublicService" title="Public Service: This class represents the service itself. A public service is the capacity to carry out a procedure and exists whether it is used or not. It is a set of deeds and acts performed by or on behalf of a public agency for the benefit of a citizen, a business or another public agency.">cpsv:PublicService</a>
+</dd>
+<dt>is in domain of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-involvesFacility" title="involves facility: Relation between public services and the facilities involved">s4city:involvesFacility</a><br/>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isAvailableInLanguage" title="is available in language: Relation between a public service and the languages it is available in.">s4city:isAvailableInLanguage</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="objectproperties">
+<h3>Object Properties</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-assesses" title="assesses">s4city:assesses</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasAccessibility" title="has accessibility">s4city:hasAccessibility</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasKPI" title="has key performance indicator">s4city:hasKPI</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-involvesFacility" title="involves facility">s4city:involvesFacility</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isAssessedBy" title="is assessed by">s4city:isAssessedBy</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isAvailableInLanguage" title="is available in language">s4city:isAvailableInLanguage</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isDerivedFrom" title="is derived from">s4city:isDerivedFrom</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isKPIOf" title="is key performance indicator of">s4city:isKPIOf</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isOrganizedBy" title="is organized by">s4city:isOrganizedBy</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isSubEventOf" title="is subevent of">s4city:isSubEventOf</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-quantifiesKPI" title="quantifies KPI">s4city:quantifiesKPI</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-refersToFeature" title="refers to feature">s4city:refersToFeature</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-refersToTime" title="refers to time">s4city:refersToTime</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-takesPlaceAtFacility" title="takes place at facility">s4city:takesPlaceAtFacility</a>
+</li>
+<li class="list-inline-item">
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-takesPlaceAtTime" title="takes place at time">s4city:takesPlaceAtTime</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-assesses">
+<a name="https://saref.etsi.org/saref4city/assesses"></a>
+
+<div class="card-body">
+<p>Relation between a Key Performance Indicator and the feature of interest being assessed</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasAccessibility">
+<a name="https://saref.etsi.org/saref4city/hasAccessibility"></a>
+
+<div class="card-body">
+<p>relation between an event and the accesility modes provided</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Event" title="Event: Temporary and scheduled event, like a festival or competition. (Definition taken from Wikidata)">s4city:Event</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-AccessibilityConcept" title="Accessibility concept: SKOS concept to list  accessibility modes.">s4city:AccessibilityConcept</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasKPI">
+<a name="https://saref.etsi.org/saref4city/hasKPI"></a>
+
+<div class="card-body">
+<p>Relation between a feature of interes and Key Performance Indicators</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-KeyPerformanceIndicator" title="Key Performance Indicator: A Key Performance Indicator (KPI) is a type of performance measurement. KPIs evaluate the success of an organization or of a particular activity in which it engages. (Definition taken from FIWARE)">s4city:KeyPerformanceIndicator</a>
+</dd>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-isKPIOf" title="is key performance indicator of: is key performance indicator of">s4city:isKPIOf</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-involvesFacility">
+<a name="https://saref.etsi.org/saref4city/involvesFacility"></a>
+
+<div class="card-body">
+<p>Relation between public services and the facilities involved</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-PublicService" title="Public service: Public service is a service which is provided by government either directly (through the public sector) or by financing provision of services. (Definition taken from Wikipedia)">s4city:PublicService</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Facility" title="Facility: A place, amenity, or piece of equipment provided for a particular purpose. (Definition taken from https://en.oxforddictionaries.com/definition/facility)">s4city:Facility</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-isAssessedBy">
+<a name="https://saref.etsi.org/saref4city/isAssessedBy"></a>
+
+<div class="card-body">
+<p>Relation between a Key Performance Indicator assessment and the agent perfoming the assessment</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-isAvailableInLanguage">
+<a name="https://saref.etsi.org/saref4city/isAvailableInLanguage"></a>
+
+<div class="card-body">
+<p>Relation between a public service and the languages it is available in.</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-PublicService" title="Public service: Public service is a service which is provided by government either directly (through the public sector) or by financing provision of services. (Definition taken from Wikipedia)">s4city:PublicService</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://purl.org/dc/terms/LinguisticSystem" title="dct:LinguisticSystem: ⚠ no comment">dct:LinguisticSystem</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-isDerivedFrom">
+<a name="https://saref.etsi.org/saref4city/isDerivedFrom"></a>
+
+<div class="card-body">
+<p>Relation between a Key Performance Indicator Assessmente and te observations used to calculate it</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-isKPIOf">
+<a name="https://saref.etsi.org/saref4city/isKPIOf"></a>
+
+<div class="card-body">
+<p>is key performance indicator of</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-KeyPerformanceIndicator" title="Key Performance Indicator: A Key Performance Indicator (KPI) is a type of performance measurement. KPIs evaluate the success of an organization or of a particular activity in which it engages. (Definition taken from FIWARE)">s4city:KeyPerformanceIndicator</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="https://saref.etsi.org/core/FeatureOfInterest" title="Feature of interest: A feature of interest represents any real world entity from which a property or a state may be targeted, such as observed and controlled. An instance of saref:FeatureOfInterest represents one specific real world entity.">saref:FeatureOfInterest</a>
+</dd>
+<dt>is inverse of</dt>
+<dd>
+<a class="type-op" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasKPI" title="has key performance indicator: Relation between a feature of interes and Key Performance Indicators">s4city:hasKPI</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-isOrganizedBy">
+<a name="https://saref.etsi.org/saref4city/isOrganizedBy"></a>
+
+<div class="card-body">
+<p>is organized by</p>
+<div class="description">
+<dl></dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-isSubEventOf">
+<a name="https://saref.etsi.org/saref4city/isSubEventOf"></a>
+
+<div class="card-body">
+<p>Relation between an event and a more general event it is part of.</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Event" title="Event: Temporary and scheduled event, like a festival or competition. (Definition taken from Wikidata)">s4city:Event</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Event" title="Event: Temporary and scheduled event, like a festival or competition. (Definition taken from Wikidata)">s4city:Event</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-quantifiesKPI">
+<a name="https://saref.etsi.org/saref4city/quantifiesKPI"></a>
+
+<div class="card-body">
+<p>Relation between a Key Performance Indicator Assessment and the genral Key Performance Indicator being assessed</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-KeyPerformanceIndicator" title="Key Performance Indicator: A Key Performance Indicator (KPI) is a type of performance measurement. KPIs evaluate the success of an organization or of a particular activity in which it engages. (Definition taken from FIWARE)">s4city:KeyPerformanceIndicator</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-refersToFeature">
+<a name="https://saref.etsi.org/saref4city/refersToFeature"></a>
+
+<div class="card-body">
+<p>Relation between a KPI assessment and the geographical feature it refers to</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-KeyPerformanceIndicatorAssessment" title="Key performance indicator assessment: A Key Performance Indicator assessment represents the assessment of a KPI calculated by a given agent in a given time.">s4city:KeyPerformanceIndicatorAssessment</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.opengis.net/ont/geosparql#Feature" title="Feature: This class represents the top-level feature type. This class is equivalent to GFI_Feature defined in ISO 19156:2011, and it is superclass of all feature types.">geo:Feature</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-refersToTime">
+<a name="https://saref.etsi.org/saref4city/refersToTime"></a>
+
+<div class="card-body">
+<p>Relation between a KPI assessment and the tempral entity it refers to</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2006/time#TemporalEntity" title="Temporal entity: A temporal interval or instant.">time:TemporalEntity</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-takesPlaceAtFacility">
+<a name="https://saref.etsi.org/saref4city/takesPlaceAtFacility"></a>
+
+<div class="card-body">
+<p>Relation between an event and the facilities it takes place at.</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Event" title="Event: Temporary and scheduled event, like a festival or competition. (Definition taken from Wikidata)">s4city:Event</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Facility" title="Facility: A place, amenity, or piece of equipment provided for a particular purpose. (Definition taken from https://en.oxforddictionaries.com/definition/facility)">s4city:Facility</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-takesPlaceAtTime">
+<a name="https://saref.etsi.org/saref4city/takesPlaceAtTime"></a>
+
+<div class="card-body">
+<p>Relation between an event and the tiem when it takes place.</p>
+<div class="description">
+<dl>
+<dt>has domain</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-Event" title="Event: Temporary and scheduled event, like a festival or competition. (Definition taken from Wikidata)">s4city:Event</a>
+</dd>
+<dt>has range</dt>
+<dd>
+<a class="type-c" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2006/time#TemporalEntity" title="Temporal entity: A temporal interval or instant.">time:TemporalEntity</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div id="dataproperties">
+<h3>Data Properties</h3>
+<ul class="list-inline border border-secondary rounded px-2 py-1">
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasCalculationPeriod" title="has calculation period">s4city:hasCalculationPeriod</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasCreationDate" title="has creation date">s4city:hasCreationDate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasDescription" title="has description">s4city:hasDescription</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasExpirationDate" title="has expiration date">s4city:hasExpirationDate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasLastUpdateDate" title="has last update date">s4city:hasLastUpdateDate</a>
+</li>
+<li class="list-inline-item">
+<a class="type-dp" data-bs-placement="top" data-bs-toggle="tooltip" href="#s4city-hasName" title="has name">s4city:hasName</a>
+</li>
+</ul>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasCalculationPeriod">
+<a name="https://saref.etsi.org/saref4city/hasCalculationPeriod"></a>
+
+<div class="card-body">
+<p>Relation between a KPI  and the temporal period it refers to</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#duration" title="xsd:duration: ⚠ no comment">xsd:duration</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasCreationDate">
+<a name="https://saref.etsi.org/saref4city/hasCreationDate"></a>
+
+<div class="card-body">
+<p>Creation date of a KPI assessment</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasDescription">
+<a name="https://saref.etsi.org/saref4city/hasDescription"></a>
+
+<div class="card-body">
+<p>Description of an entity like a KPI or KPI assessment</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-unkown" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2000/01/rdf-schema#Literal" title="rdfs:Literal: ⚠ no comment">rdfs:Literal</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasExpirationDate">
+<a name="https://saref.etsi.org/saref4city/hasExpirationDate"></a>
+
+<div class="card-body">
+<p>Expiration date of a KPI assessment</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasLastUpdateDate">
+<a name="https://saref.etsi.org/saref4city/hasLastUpdateDate"></a>
+
+<div class="card-body">
+<p>Las update of a KPI assessment</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-dt" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2001/XMLSchema#dateTime" title="xsd:dateTime: ⚠ no comment">xsd:dateTime</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+<div class="card border-secondary my-lg-1" id="s4city-hasName">
+<a name="https://saref.etsi.org/saref4city/hasName"></a>
+
+<div class="card-body">
+<p>Name of an entity like a KPI or KPI assessment</p>
+<div class="description">
+<dl>
+<dt>has range</dt>
+<dd>
+<a class="type-unkown" data-bs-placement="top" data-bs-toggle="tooltip" href="http://www.w3.org/2000/01/rdf-schema#Literal" title="rdfs:Literal: ⚠ no comment">rdfs:Literal</a>
+</dd>
+</dl>
+</div>
+</div>
+</div>
+</div><h1 id="clause-6">References</h1>
+<h2 id="clause-6-1">Normative references</h2>
+<ul>
+<li><a id="ref-0">[0]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103400_103499/10341004/02.01.01_60/ts_10341004v020101p.pdf">ETSI TS 103 410-4 (V2.1.1)</a>: "SmartM2M;; Extension to SAREF; Part 4: Smart Cities Domain".</li>
+<li><a id="ref-1">[1]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103200_103299/103264/">ETSI TS 103 264</a>: "SmartM2M; Smart Applications; Reference Ontology and oneM2M Mapping".</li>
+<li><a id="ref-2">[2]</a> <a href="https://www.etsi.org/deliver/etsi_ts/103500_103599/103548/">ETSI TS 103 548</a>: "SmartM2M; SAREF reference ontology patterns".</li>
+<li><a id="ref-3">[3]</a>   Void.</li>
+</ul>
+<h2 id="clause-6-2">Informative references</h2>
+<ul>
+<li><a id="ref-i-1">[i.1]</a>   ETSI TR 103 506 (V1.1.1): "SmartM2M; SAREF extension investigation; Requirements for Smart Cities".</li>
+<li><a id="ref-i-2">[i.2]</a>   ETSI TR 103 781: "SmartM2M; Study for SAREF ontology patterns and usage guidelines".</li>
+<li><a id="ref-i-3">[i.3]</a>   ETSI TS 103 673: "SmartM2M; SAREF Development Framework and Workflow, Streamlining the Development of SAREF and its Extensions".</li>
+</ul>
+<h1 id="acknowledgements">Acknowledgements</h1><p>The editors would like to thank the ETSI SmartM2M technical committee for providing guidance and expertise.</p>
+<p>Also, many thanks to the ETSI staff and all other current and former active Participants of the ETSI SmartM2M group for their support, technical input and suggestions that led to improvements to this ontology.</p>
+<p>Also, special thanks goes to the ETSI SmartM2M Technical Officer Guillemin Patrick for his help.</p>
+</div>
+</main>
+
+</div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2024-10" role="alert">
+
+<div class="toast-body">
+<p>ETSI EN 303 760 provides guidance for developing IoT smart applications and products that are interoperable at the semantic level using the SAREF framework. It details how to apply SAREF, outlines a methodology to demonstrate compliance, and describes optional steps for contributing to a new SAREF extension.</p>
+<p><small><a href="https://www.etsi.org/deliver/etsi_en/303700_303799/303760/">ETSI EN 303 760</a>: "SmartM2M; SAREF Guidelines for IoT Semantic Interoperability; Develop, apply and evolve Smart Applications ontologies".</small></p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2025-09" role="alert">
+
+<div class="toast-body">
+<p>The SAREF website has been fully redesigned with a modern look, improved ontology browsing, and site-wide term-based search to enhance navigation and usability.</p>
+<p><small>StandICT.eu 2026 grant: "Improving the ETSI TC SmartM2M SAREF publication framework and workflow"</small></p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+<div aria-atomic="true" aria-live="assertive" class="toast border-0 mb-3" id="news-2026-03" role="alert">
+
+<div class="toast-body">
+<p>The SAREF development and maintenance activities were transferred to the new ETSI Technical Committee Data Solutions (<a href="https://www.etsi.org/committee/data">DATA</a>)</p>
+<div class="mt-2 pt-2 border-top d-flex justify-content-end">
+
+</div>
+</div>
+</div>
+</div>
+
+
+</body><p><i>存档说明：本文档由自动化网页存档流水线于 2026-10-18 生成，正文与图片完整照录自来源页面；图片 6 张全部嵌入，缺失 2 张；页面为动态内容时以抓取时快照为准。</i></p></body></html>

@@ -1,0 +1,107 @@
+{
+ "report_type": "D_independent_audit_三源复刻",
+ "role": "D（独立质量审计，Kimi 四代理协议）",
+ "recorded_at": "2026-10-18T04:2x",
+ "auditor_channel": "独立会话，不复述主控结论；全部结论基于本轮独立复算/证伪",
+ "audit_targets": {
+  "deliverables": {
+   "build/源1_复刻对照稿.pptx": {"sha256_recomputed": "d554d81dfd645ef3f67d2aeabb3a1d83bdbda7eb7515794960fe5232f454b613", "slides": 72},
+   "build/源2_复刻对照稿.pptx": {"sha256_recomputed": "3bed341f49c7f19d5233cd49c0b485fc5f660f02a806673761f2bc656bc9dc03", "slides": 50},
+   "build/源3_复刻对照稿.pptx": {"sha256_recomputed": "ce1a0f7c50f25ffe780c129322dee49da6f892343a0cc5ee562661af034f4b91", "slides": 50}
+  },
+  "locked": {
+   "evidence/源1_锁定.pptx": "f178466be24eefa49674d3f3c020e98148efce9b604006530733db00cfd769d2",
+   "evidence/源2_锁定.pptx": "5e98e3f535a88589ad3c624b3708130e2b67cafe38dd479c28b2d63d9c6904f6",
+   "evidence/源3_锁定.pptx": "c1e44277bc41c5bbd73f0e577f06733f954ea818c467b43b665edb6e841ed547"
+  }
+ },
+ "method_independence": [
+  "对象/绑定计数：zipfile+lxml 直读 OOXML，不复用 A facts 提取代码与构建器代码",
+  "渲染指标：独立 LibreOffice profile 转 PDF + pdftoppm -r 96 + 灰度 1280x720 + hist[30:] 同口径复算",
+  "合同哈希链：sha256 逐文件 + 聚合口径爆破复现（自然页序二进制摘要拼接）",
+  "验证器：importlib 真加载技能库 design_plan_validator.py 本体亲跑 3 案",
+  "证伪优先：全量扫 424 条连接符 prstGeom、逐页端点对账、冻结清单逐行 diff"
+ ],
+ "items": {
+  "1_源身份": {
+   "verdict": "PASS",
+   "evidence": "三交付稿 SHA256 与任务书宣称值及 G4G5 artifacts_sha 逐一相符；三锁定稿 SHA/字节数/页数与 G0 记录逐项一致（7950596/65437541/68043198；36/25/25页）；交付稿页数 72/50/50 与交错对照结构相符。锁定期 mtime 00:33 早于一切分析产物。",
+   "notes": "G0 字段名 sha256_16 实录 64 位全哈希——命名瑕疵不影响完整性。锁定件权限非只读位，但 SHA 与锁定记录一致，完整性成立。"
+  },
+  "2_对象账实": {
+   "verdict": "PASS",
+   "evidence": "独立递归计数 7 抽样页（源1 p4/p5/p8、源2 p3/p10、源3 p5/p16）：sp/cxnSp/grpSp 递归与顶层计数 21/21 项全部与 A facts 相等（如源3 p5：sp183/cxn7/grp53、顶层 73/7/6）。三角链闭合：另抽锁定源原件 3 页直核，A facts 与锁定件全等。交付源拷贝页规范化 XML（剥 r:id 重编号）与锁定源逐字节一致（源1p8/源2p3/源3p5 哈希相同）——克隆清理不仅计数对，且内容级还原。",
+   "notes": ""
+  },
+  "3_绑定账实": {
+   "verdict": "PASS",
+   "evidence": "独立端点对账：锁定源 源1=212（st104/end108）、源2=147（72/75）、源3=129（65/64）；复刻页 源1=212、源2=147、源3=128，逐页分布与源全等，全部可解析零悬空。源3 p8 cxn84 endCxn→id77 在锁定件 slide8 全量 cNvPr 中确无目标（源自身悬空）——复刻如实不补（保留 stCxn 80），A/B/C/G4G5 四层记录一致（B 并证伪'跨页'解释：OOXML 连接符仅能绑同 slide）。",
+   "notes": [
+    "P2记录缺口：G4G5 称'源2 15端点回填'，build/源2_绑定回填记录.txt 仅 5 行（p9）——补丁脚本 write_text 覆写式落盘，后轮清理后重跑仅存末轮 5 条；终态 147/147 经独立复算成立，过程留痕不完整",
+    "措辞：'128/128（+1源悬空如实保留）'之'保留'指如实记录源状况，复刻侧该端点实际不写入（C 摘要已明示 stCxn 单端降级）——建议门禁措辞改为'如实不补'"
+   ]
+  },
+  "4_渲染指标独立复现": {
+   "verdict": "PASS",
+   "evidence": "独立 LO（隔离 profile）→ pdftoppm 96dpi → 灰度 1280x720 → 阈值30 热像素占比，6/6 页与主控指标零偏差：源1 p33=3.81/p10=3.74、源2 p13=2.79、源3 p7=3.69/p5=0.75/p24=1.25（Δ=0.00pp 全部）——指标为真实渲染产物，非抄录。",
+   "notes": "渲染指标为结构保真度量（Kimi 口径），非美感验收；三源无 >8% 页。"
+  },
+  "5_合同抽查": {
+   "verdict": "PASS",
+   "evidence": "抽 6 份（源2 p25/p1 曾FAIL、源3 p17/p3、源1 p33/p8）：18 字段全在；evidence_artifacts（native+semantics1/2）路径存在且 sha256 与现文件全等（18/18 引用）；86 份 page_plan + 86 份 validator=PASS 86/FAIL 0 独立清点。聚合冻结哈希独立复现：自然页序逐文件二进制摘要拼接 sha256 —— 源1=66a8105e…/源2=ae42b331…/源3=faea93c8… 三源与三源合同冻结哈希.txt 全符——终版冻结后 86 份零改动。",
+   "notes": [
+    "P2：contract/源2_合同冻结哈希.txt 与 源3_合同冻结哈希.txt 逐文件清单为陈旧冻结态（25+25 行哈希与现文件全部不同）——系 round2/终版重冻结所致且 G2_源3+E2+看板有留痕，但文件本体无'已被终版取代'标注，易误读",
+    "P2：G2_源2 门禁 merged f38f36c5 无法自任何现存状态复现（中间态文件已不在）；E2 摘要'f38f36c5 与当前文件复算一致'一句与现状不符（当前=ae42b331）——按终版链核实无冻结后偷改，仅中间记录失考"
+   ]
+  },
+  "6_C批评退回闭环": {
+   "verdict": "PASS",
+   "evidence": "C3 p17 退回（claim'四大机制' vs XML 实测三机制）→ 裁决备案 contract/C3退回项_p17裁决.json（03:40:28）：查证终版重冻结合同 claim='三个胶囊+三角机制标签'=三机制，与 C3 实测一致；C3 所见为重冻结前旧版。D 独立复核：当前 p17 合同 claim 确为三机制；冻结哈希链仍有效（无冻结后偷改）。退回-查证-备案通道成立，未偷修。"
+  },
+  "7_防假PASS": {
+   "verdict": "PASS",
+   "evidence": "D 亲跑技能库验证器本体复现 3 案：empty→FAIL/FAIL、unknown_core_edge（抽源2p3置核心边UNKNOWN）→FAIL/FAIL、self_reported_all_pass（checks全PASS+清unresolved）→FAIL/FAIL（自报PASS无认证通道）；未变异基底→PASS/BLOCKED。与九案例回归记录 9/9 结论同向且无假 PASS 通道——记录非粉饰。"
+  },
+  "8_E1遗留P1P2修复验证": {
+   "verdict": "PASS",
+   "evidence": [
+    "P1 绑定回填：源1 212/212（含 E1 指认的 p34：源17端点=复刻17端点）、源2 147/147、源3 128/128+1源悬空——D 独立逐端点复算全对",
+    "P2 源3合同：25 份齐+validator PASS；冻结 02:32:34 早于终版构建 03:19:42（顺序偏离已消除）",
+    "P2 源2冻结哈希：终版 ae42b331 独立复算与现 25 份全符；曾 FAIL 的 p1/p15/p22/p25 现 validator 全 PASS/BLOCKED",
+    "P2 九案例：本轮已留痕（02:14 记录+02:27 验证器输出版）且 D 亲跑复核成立"
+   ]
+  },
+  "9_WPS高危项处置": {
+   "verdict": "PARTIAL",
+   "evidence_pass": "抽 5 高危对象核复刻 XML：源2 p7 cxn214(rot5400000/flipV)、源2 p13 id2(custGeom rot10800000/flipV)、源3 p3 id303(round2SameRect flipV)、源3 p7 id348(custGeom rot10800000/flipV)、源3 p17 id95(round2SameRect flipV)——rot/flip 5/5 原值在，xfrm/线型/箭头/绑定同步保真。",
+   "evidence_fail": "D 全量扫 424 条连接符 prstGeom（锁源 vs 复刻逐条对账）：源1=180条全保真（p4 cxn50 curvedConnector3 以新id293在位，'曲线 49'名与几何俱在）；源2=60处替换、源3=46处替换，合计106处未备案 prst 替换：straightConnector1→line 96处（直段几何等价，线型/箭头/绑定在）；bentConnector2→bentConnector3 9处（源2p7cxn214/p9cxn91/p13cxn342/p16cxn217；源3p9cxn135/p9cxn266/p15cxn68/p15cxn14/p16cxn75）+ bentConnector4→bentConnector3 1处（源2p7cxn238）——弯数族改变（bent2=1弯/bent3=2弯/bent4=3弯），几何语义不同。直证：源2 p7 cxn214 源 prstGeom prst='bentConnector2'，复刻 id100186 为 'bentConnector3'（xfrm/ln/tailEnd/dash/绑定全同）。",
+   "root_cause_assessment": "构建器坑13修复（set_prst 深拷贝 prstGeom）仅在源1重建中生效；源2/源3构建早于该修复且未重建——现行构建器注释'连接线 prstGeom+adj 保真'与源2/源3交付实态不符。C2 replica_verification=null、C/E/门禁均无该偏差备案。",
+   "severity": "P1（证据/备案缺口，非门禁造假：G4G5仅宣称计数一致，未宣称 prst 一致；受影响页渲染指标≤2.79% 在结构保真阈值内）",
+   "recommended_disposition": "源2/源3 以现行构建器重建并重跑绑定回填+指标（或发布正式偏差豁免备案：等价类 straight↔line 可豁免，10处弯数族改变须逐处截图留痕交用户裁决）"
+  },
+  "10_修复零回归": {
+   "verdict": "PASS",
+   "evidence": "源2 清理克隆后 p13 2.83→2.79（D 独立复算=2.79 吻合现值）；源1 修复后 p32 82.31→0.76、现全卷最高 3.81（源1p33，独立复算吻合）、无 >8% 页；清理未伤及源拷贝页（XML 级一致，见第2项）；绑定端点清理后仍 212/147/128 全对（见第3项）。"
+  }
+ },
+ "blocking_items": [],
+ "non_blocking_findings": [
+  {"id": "D-P1-1", "severity": "P1", "item": "源2/源3 共 106 处连接符 prstGeom 未备案替换（含 10 处弯数族改变 bent2/4→bent3），构建器坑13注释宣称与实态不符", "disposition": "重建或正式豁免备案"},
+  {"id": "D-P2-1", "severity": "P2", "item": "源2_绑定回填记录.txt 仅存末轮 5 行，与 G4G5 '15端点回填'宣称过程不符（终态已独立证实）", "disposition": "过程留痕改为追加式"},
+  {"id": "D-P2-2", "severity": "P2", "item": "contract/源2/源3_合同冻结哈希.txt 逐文件清单为陈旧态且无取代标注；G2_源2 中间聚合 f38f36c5 不可复现；E2 摘要一句与现状不符", "disposition": "清单头加'已被三源终版取代'注记"},
+  {"id": "D-P2-3", "severity": "P2", "item": "G4G5 '源悬空如实保留'措辞与复刻侧'不补写'实态有歧义（C 摘要表述准确）", "disposition": "统一措辞"}
+ ],
+ "fix_verification_conclusions": {
+  "E1_P1_绑定回填": "真修复（独立复算 212/212+147/147+128/128+1源悬空，逐页分布与源全等）",
+  "E1_P2_源3合同补齐": "真修复（25/25 冻结先于终版构建，哈希链独立复现）",
+  "E1_P2_源2冻结哈希": "真修复（终版聚合与现文件全符；中间态留痕失考为 P2）",
+  "嵌套组克隆清理": "真修复（86页计数对账+源拷贝页 XML 级一致）",
+  "源1_p4_手工修复": "真修复（cxnSp 11=11、绑定16=16、cxn50 curved 几何在位）",
+  "九案例回归": "真修复（D 亲跑 3 案复现，无假 PASS 通道）"
+ },
+ "discipline_statements": {
+  "self_review_limit": "D 与主控/A/B/C/E 同源模型（GLM 系），本审计为同模型下的独立复算与证伪，不等效异构模型交叉复核；结论可信度建立在可重演的机械复算（SHA/计数/哈希/像素差）上，涉主观判断处已单独标注。",
+  "G8": "用户阅读验收永远 UNKNOWN，D 不签发任何'用户验收'结论；WPS 原生打开核验本机不可验（G0 如实降级声明在案）。",
+  "证伪优先声明": "本轮主动寻找反例：冻结链爆破、424条 prst 全量对账、悬空端点直查锁定件、验证器亲跑均以证伪为目标；找到的反例已全部列入 non_blocking_findings。"
+ }
+}

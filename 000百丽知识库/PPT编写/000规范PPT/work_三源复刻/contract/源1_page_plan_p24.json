@@ -1,0 +1,236 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "业务对象设计结果示例以图片形式给出电商场景结构化结果：以L2数据主题电商运营为入口列出商品（电商商品档案）、订单（线上订单）、客服（工单→客户服务工单、质检单、退款单）、分销（分销商）等业务对象，每个对象标注唯一标识/关键数据项（商品ID、订单号、工单号、质检单号、退款单号、分销商编码等）并挂接其支撑系统（商品数字化/大拇指（商品数据）、订单系统+对接平台、客服系统、分销管理系统），图右上角标\"示例\"。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源1_锁定.pptx",
+  "layout": "slide24→slideLayout17→slideMaster2→theme2"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源1_facts.json",
+   "sha256": "96e60c076b245b48af1e29276abce586a8a551b4101440ed9340418eef18e2a4"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源1a_relations.json",
+   "sha256": "cb825c991f778f3a07e25426876bd493aa598edff5b7f6f0c3dfe626be54c5a3"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源1b_relations.json",
+   "sha256": "f7aacee46e65e6e6398deb12ec224a5ae88dbc691f7477b036c40a158cda70d5"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源1p24-3",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p24-8",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p24-4",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 3,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "3源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n24_3",
+   "label": "业务对象设计结果示例",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源1p24-3"
+   ]
+  },
+  {
+   "id": "n24_8",
+   "label": "业务对象设计结果图片（图片主体页）",
+   "role": "business_object",
+   "source_refs": [
+    "源1p24-8"
+   ]
+  },
+  {
+   "id": "n24_4",
+   "label": "示例",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源1p24-4"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e24_p24E01",
+   "from": "n24_8",
+   "to": "n24_8",
+   "relation": "contains",
+   "critical": false,
+   "status": "UNRESOLVED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "D",
+    "note": "图片内可见L2主题→多个L3业务对象的分支结构；线型未OCR确认，按可见布局CANDIDATE"
+   },
+   "source_refs": [
+    "源1p24-8"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "图片内可见L2主题→多个L3业务对象的分支结构；线型未OCR确认，按可见布局CANDIDATE"
+  },
+  {
+   "id": "e24_p24E02",
+   "from": "n24_8",
+   "to": "n24_8",
+   "relation": "contains",
+   "critical": false,
+   "status": "UNRESOLVED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "D",
+    "note": "图片布局：每个业务对象下挂关键数据项"
+   },
+   "source_refs": [
+    "源1p24-8"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "图片布局：每个业务对象下挂关键数据项"
+  },
+  {
+   "id": "e24_p24E03",
+   "from": "n24_8",
+   "to": "n24_8",
+   "relation": "maps_to",
+   "critical": false,
+   "status": "UNRESOLVED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "D",
+    "note": "图片布局：业务对象→支撑系统映射"
+   },
+   "source_refs": [
+    "源1p24-8"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "图片布局：业务对象→支撑系统映射"
+  }
+ ],
+ "reading_path": [
+  "n24_3"
+ ],
+ "focus_ids": [
+  "n24_8"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p24 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【图片小字未OCR】图片shape 8内大量小字（如各业务对象的完整定义文本、关键数据项完整清单、支撑系统明细）未完整OCR——本账本仅记录可辨读的名称，其余按unknown处理，复刻前需高分辨率原图或作者提供原图文本",
+  "U2【图片线型】L2→L3→关键数据项→支撑系统之间的连线是实线/虚线/分支线型未辨明——影响语义（结构线vs引用线），需原图澄清",
+  "U3【裁切】图片是否完整覆盖所有电商域业务对象（如售后、库存等是否在图内但未辨读），需作者澄清",
+  "U4【L1层】图片是否含L1数据域层（如\"零售\"）及其与L2电商运营的关系，未辨明"
+ ],
+ "notice": "复刻合同（复原模式）源1p24；落选边0"
+}

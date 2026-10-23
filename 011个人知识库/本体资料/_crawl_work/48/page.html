@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<script>
+			const ontologyJSONLDcompact = "data/gs1Voc-compact.jsonld"
+			const ontologyJSONLD = "data/gs1Voc.jsonld"
+			const ontologyTurtle = "data/gs1Voc.ttl"
+			const WebVocContextJSONLD = "data/GS1-WebVoc-context.jsonld"
+			const CommonContextJSONLD = "data/GS1-core-context.jsonld"
+			const changeLogJSON = "data/changeLog.json"
+			const prefLang = "en"
+		</script>
+      <link href="https://ref.gs1.org/styles/base.css" rel="stylesheet">
+      <link rel="stylesheet" href="style.css">
+      <link rel="canonical" href="https://ref.gs1.org/voc/">
+      <script src="https://ref.gs1.org/inc/gs1-fixup.js"></script>  
+      <script src="vue.global.min.js"></script>
+      <title>GS1 Web Vocabulary</title>
+      <link rel="icon" type="image/png" href="https://ref.gs1.org/favicon-196x196.png" sizes="196x196">
+      <link rel="icon" type="image/png" href="https://ref.gs1.org/favicon-96x96.png" sizes="96x96">
+      <link rel="icon" type="image/png" href="https://ref.gs1.org/favicon-32x32.png" sizes="32x32">
+      <link rel="icon" type="image/png" href="https://ref.gs1.org/favicon-16x16.png" sizes="16x16">
+      <link rel="icon" type="image/png" href="https://ref.gs1.org/favicon-128.png" sizes="128x128">
+	</head>
+	<body>
+      <header>
+         <div id="corporateHead">
+            <a href="/"><img src="https://ref.gs1.org/logos/gs1logo.png" alt="GS1 logo" id="logo"/></a>
+            <p id="headerTitle">GS1 Web Vocabulary</p>
+            <p id="strapline">'The Global Language of Business'</p>
+         </div>
+         <div id="headerBlock">
+            <h1 id="title">GS1 Web Vocabulary</h1>
+         </div>
+      </header>
+      <main style="padding-top: 0px; margin-top: 0px; margin-left: 0px; margin-right: 0px; padding-bottom: 3px;">
+		<div id="app1">
+            <div class="headerContainer" style="background-color: var(--gs1-color-orange); ">
+                <!--<h2 class="leftAligned">GS1 Web Vocabulary</h2>-->
+                <span class="leftAligned" style="display: block-inline;">&nbsp;</span>
+                <span class="rightAligned" style="display: block-inline;">
+                    <input type="search" v-model="searchKeyword" placeholder="&#128269; Search by keyword" @keyUp="changedKeyword()" style="border-radius: 0.8em; padding-left: 0.6em; padding-right: 0.6em;">
+                    &nbsp;
+                    <select v-model="browseCollection" @change="changedCollection()">
+                        <option value="">Home Page</option>
+                        <option value="classes">All classes</option>
+                        <option value="properties">All properties</option>
+                        <option value="codelists">All code lists (type codes)</option>
+                        <option value="linktypes">All link types</option>
+                        <option v-if="((term !== '') && (ontology !== null))" value="term">{{ontologyCURIEprefix}}:{{term}}</option>
+                    </select>
+                    &nbsp;
+                    <select v-model="displayMode" @change="rememberMode()">
+                        <option value="current">Show all current terms</option>
+                        <option value="all">Show all terms (current or deprecated)</option>
+                    </select>
+                    &nbsp;
+                </span>
+            </div> 
+
+		<div style="padding: .5em 1em; ">  
+		    <div v-if="(term == '') && (searchKeyword == '') && (browseCollection == '') && (ontology !== null)">
+		        <details>
+		            <summary title="Click to expand and show details">About the GS1 Web Vocabulary</summary>
+<p>The GS1 Web Vocabulary collects terms defined in various GS1 standards and data systems and made available for general use following Linked Data principles. It is designed as an extension to <a href="https://schema.org" class="external">schema.org</a> and, where relevant, mappings and relationships arising from that vocabulary are made explicit.</p>
+<p>The initial focus of the GS1 Web Vocabulary is consumer-facing properties for clothing, shoes, food beverage/tobacco and properties common to all products.</p>
+<p>This includes properties related to EU 1169 as defined in the GDSN and GS1 Source Standards. In addition, the vocabulary includes the definition of parties and of a product offer (a product offered by a party for a price). Properties and their definitions come from existing GS1 standards including GDSN, GS1 Source and GPC. Exceptions to this rule include the definition of Offer which does not exist in any of the above standards.</p>
+<p>New terms are developed and ratified according to the <a href="https://www.gs1.org/docs/gsmp/gsmp_manual.pdf" class="external">Global Standards Management Process</a>. Terms may be suggested and commented on in the <a href="https://github.com/gs1/WebVoc" class="external">vocabulary’s GitHub repository</a> .</p>
+<p>The GS1 Web Vocabulary was originally developed as the primary output of the <a href="https://www.gs1.org/standards/gs1-smartsearch" class="external">GS1 SmartSearch standard</a> but it now fulfils a broader remit.  The  GS1 SmartSearch standard enables businesses to benefit from:</p>
+<ul>
+<li>More accurate search results for consumers to find the products and information they need.</li>
+<li>A lower bounce rate, i.e. people landing on a page and immediately navigating away as it's not relevant to them.</li>
+<li>Improved conversion rate from visits to sales.</li>
+<li>Improved, accurate online product information.</li>
+<li>Shared product information via consumer-facing mobile devices and websites, which ultimately drive sales.</li>
+</ul>
+<p><a href="http://www.gs1.org/gs1-smartsearch" class="external">Further information and support tools for the GS1 SmartSearch are available.</a></p>
+<p>The <a href="https://www.gs1.org/standards/gs1-digital-link" class="external">GS1 Digital Link standard</a> makes it possible to express any set of GS1 identifiers as a Web URI and therefore the identified item can be the subject of machine-readable facts and assertions made about it. The GS1 Web Vocabulary includes the link types used in GS1 Digital Link to annotate links to related resources, such as product information pages, instruction manuals, related videos, certification information, brand owner APIs, traceability information and more.</p>
+<p>Terms from <a href="https://www.gs1.org/industries/transport-and-logistics/scan4transport" class="external">Scan4Transport</a> cover extended address information suitable for deliveries, especially 'last mile' deliveries.</p>
+                </details>
+		        <details>
+		            <summary title="Click to expand and show details">Licence information</summary>
+		            <p v-html="licenceHTML"></p>
+		        </details>
+		        <details>
+		            <summary title="Click to expand and show details">Machine-interpretable ontology datasets</summary>
+		            <ul>
+		                <li><a :href="ontologyJSONLD" class="external">GS1 Web Vocabulary in JSON-LD</a></li>
+		                <li><a :href="ontologyTurtle" class="external">GS1 Web Vocabulary in RDF Turtle</a></li>
+                        <li><a href="data/linktypes" class="external">GS1 Web Vocabulary link types in JSON</a></li>
+		            </ul>
+		        </details>
+
+		        <details>
+		            <summary title="Click to expand and show details">JSON-LD context resources (provisional)</summary>
+		            <ul>
+		                <li><a :href="WebVocContextJSONLD" class="external">JSON-LD Context resource for GS1 Web Vocabulary</a></li>
+		                <li><a :href="CommonContextJSONLD" class="external">JSON-LD Shared context resource for GS1</a></li>
+		            </ul>
+		        </details>
+		        
+		        <details>
+		            <summary title="Click to expand the Log of Changes">Log of changes</summary>
+		                <ul style="list-style-type:none; margin-left:0; padding-left:0">
+		                    <li v-for="entry in changeLog">
+		                        <details>
+		                            <summary>Version {{entry.version}}</summary>
+		                            <table class="detailsTable">
+		                                <thead>
+		                                    <tr class="termList">
+		                                        <th>Work Request</th>
+		                                        <th>Details of changes in GS1 Web Vocabulary</th>
+		                                    </tr>
+		                                </thead>
+		                                <tbody>
+		                                <tr v-for="record in entry.implements">
+		                                    <td>{{record.workRequest}}</td>
+		                                    <td>
+		                                        <span v-if="record?.introduces"> introduces </span>
+		                                    <ul>
+		                                        <li v-for="item in record?.introduces">
+		                                            <span v-if="item?.id"><link-component :term="item.id" :ontology="ontology"></link-component> {{item.type}} </span>
+		                                            <span> from {{item.source}}</span>
+		                                        </li>
+		                                    </ul>
+		                                        <span v-if="record?.mirrors"> imports a mirror of </span>
+		                                    <ul>
+		                                        <li v-for="item in record?.mirrors">
+		                                            <span v-if="item?.id"><link-component :term="item.id" :ontology="ontology"></link-component> {{item.type}} </span>
+		                                            <span> from {{item.source}}</span>
+		                                        </li>
+		                                    </ul>
+		                                        <span v-if="record?.refreshes"> refreshes </span>
+		                                    <ul>
+		                                        <li v-for="item in record?.refreshes">
+		                                            <span v-if="item?.id"><link-component :term="item.id" :ontology="ontology"></link-component> {{item.type}} </span>
+		                                            <span> from {{item.source}}</span>
+		                                        </li>
+		                                    </ul>
+
+
+		                                    </td>
+		                                </tr>
+		                                </tbody>
+		                            </table>
+		                        </details>
+		                    </li>
+    		                <li><a :href="changeLogJSON" class="external" title="Opens in a new tab" target="_blank">Log of Changes in JSON format</a></li>
+		                </ul>
+		        </details>
+		        
+		        <p>Current version: {{ontologyRootElement?.['owl:versionInfo']}}</p>
+		        <p>Last updated: {{ontologyRootElement?.['dct:modified']?.['@value']}}</p>
+                <p><a href="/voc/data/archive">Archive</a></p>
+		        
+		    </div>
+
+		    <div v-if="((term !== '') && (ontology !== null))">
+		        <term-component v-if="termData !== {} && (ontology !== null)" :term="termData" :prefLang="prefLang" :ontology="ontology" :type="termType" @set-term="setTerm" :owlunionmap="owlUnionMap" :propertieswithdomainmap="propertiesWithDomainMap" :propertieswithrangemap="propertiesWithRangeMap" :subclassmap="subClassMap" :superclassmap="superClassMap" :ascendingsuperclassmap="ascendingSuperClassMap" :displaymode="displayMode"></term-component>
+		    </div>
+
+
+			<details class="detailsBlock" v-if="((displaySearchResults || displayAll) && (searchKeyword !== '') && (ontology !== null))" v-bind:open="(searchKeyword !== '') && (searchKeyword !== ' ') && (searchKeyword.length > 1)">
+				<summary>Keyword search results for : {{searchKeyword}}</summary>
+				<p v-if="(!((searchKeyword !== '') && (searchKeyword !== ' ') && (ontology !== null) && (searchKeyword.length > 1)))">Please enter a search keyword</p>
+				<div v-if="(searchKeyword !== '') && (searchKeyword !== ' ') && (ontology !== null) && (searchKeyword.length > 1)">
+				<p>Search Results</p>
+				
+				<search-results-component :title="'Classes'" :col1="'Class (Name and CURIE)'" :collection="filteredClasses(ontology,searchKeyword)" :prefLang="prefLang" :ontology="ontology" :owlunionmap="owlUnionMap"  :displaymode="displayMode"></search-results-component>
+				<search-results-component :title="'Properties'" :col1="'Property (Name and CURIE)'" :collection="filteredProperties(ontology,searchKeyword)" :prefLang="prefLang" :ontology="ontology" :owlunionmap="owlUnionMap" :showrange="false"  :displaymode="displayMode"></search-results-component>
+				<search-results-component :title="'Code Lists'" :col1="'Code List (Name and CURIE)'" :collection="filteredCodeLists(ontology,searchKeyword)" :prefLang="prefLang" :ontology="ontology" :owlunionmap="owlUnionMap"  :displaymode="displayMode"></search-results-component>
+				<search-results-component :title="'Code Values'" :col1="'Code Value (Name and CURIE)'" :collection="filteredCodeValues(ontology,searchKeyword)" :prefLang="prefLang" :ontology="ontology" :owlunionmap="owlUnionMap"  :displaymode="displayMode"></search-results-component>
+				<search-results-component :title="'Link Types'" :col1="'Link Type (Name and CURIE)'" :collection="filteredLinkTypes(ontology,searchKeyword)" :prefLang="prefLang" :ontology="ontology" :owlunionmap="owlUnionMap"  :displaymode="displayMode"></search-results-component>
+    			<hr/>
+			</details>
+			
+			<div v-if="((browseCollection=='classes') && (ontology !== null))">
+			    <h3>All Classes</h3>
+				<table-component :rows="classes(ontology)" :prefLang="prefLang" :ontology="ontology" :col1="'Class (Name and CURIE)'" @set-term="setTerm" :displaymode="displayMode"></table-component>
+			</div>
+
+			<div v-if="((browseCollection=='properties') && (ontology !== null))">
+			    <h3>All Properties</h3>
+				<table-component :rows="properties(ontology)" :prefLang="prefLang" :ontology="ontology" :owlunionmap="owlUnionMap" :col1="'Property (Name and CURIE)'" @set-term="setTerm"  :displaymode="displayMode" :showrange="false"></table-component>
+			</div>
+
+			<div v-if="((browseCollection=='codelists') && (ontology !== null))">
+			    <h3>All Code Lists</h3>
+				<table-component :rows="codeLists(ontology)" :prefLang="prefLang" :ontology="ontology" :col1="'Code List (Name and CURIE)'" :displaymode="displayMode" @set-term="setTerm"></table-component>
+			</div>
+
+			<div v-if="((browseCollection=='linktypes') && (ontology !== null))">
+			    <h3>All Link Types</h3>
+				<table-component :rows="linkTypes(ontology)" :prefLang="prefLang" :ontology="ontology" :col1="'Link Type (Name and CURIE)'" :displaymode="displayMode" @set-term="setTerm"></table-component>
+			</div>
+
+            </div>  
+		</div>
+    </main>
+	<script type="module" src="createApp.js"></script>
+	</body>
+</html>

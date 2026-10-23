@@ -1,0 +1,277 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "本页给出L1与L2核心设计方法：①业务划分法（自上而下，遵从流程：与业务流程框架L1保持一致）与②数据聚合法（自下而上，以现有业务对象为基础识别核心业务对象作为数据主题、其他对象按业务相关性归属）结合对数据进行分类，L1数据域用方法①、L2数据主题用方法①+②，划分原则含层级规范（L2主题域下最多不超过两级）、兼顾数据、不可交叉、内容完整、名称规范五条，右侧示例树自L1数据域（预算与经营计划/品牌创意与营销/零售/……）下分L2数据主题（电商运营/渠道/商品管理/门店运营）及其对象（电商商品档案、电商店铺等）。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源2_锁定.pptx",
+  "layout": "slide18→slideLayout8→slideMaster1→theme1"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源2_facts.json",
+   "sha256": "3c00f7edf7c908f8c2d594f422427e94a7043bfc5a770c2ef81407f34724bd0d"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2a_relations.json",
+   "sha256": "b9449fc2c2386dfcb69d24b4f6dc18a5b0bcf709c1a727235c8d1371eff74c66"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源2b_relations.json",
+   "sha256": "9cd05ea817bbcd3a7647cbdb3af007b2501538a192dd89670d2f922f132b6bde"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源2p18-12",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p18-97",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p18-99",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p18-15",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p18-28",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源2p18-93",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native"
+   ]
+  },
+  {
+   "id": "源2p18-29",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 7,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "7源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n18_12",
+   "label": "L1与L2核心设计方法（页眉：三、项目流程--3.1标签&维度与目录设计思路）",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p18-12"
+   ]
+  },
+  {
+   "id": "n18_97",
+   "label": "①业务划分法带（93标签+96过程句+14结论句）",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p18-97"
+   ]
+  },
+  {
+   "id": "n18_99",
+   "label": "②数据聚合法带（99标签+13结论句）",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p18-99"
+   ]
+  },
+  {
+   "id": "n18_15",
+   "label": "划分原则15：遵从流程16+层级规范等五条17；适用标注100/101",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p18-15"
+   ]
+  },
+  {
+   "id": "n18_28",
+   "label": "右侧示例：L1数据域28(22/26/2/27…)→L2数据主题29(组113:",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源2p18-28"
+   ]
+  },
+  {
+   "id": "n18_93",
+   "label": "源形状93",
+   "role": "native_object",
+   "source_refs": [
+    "源2p18-93"
+   ]
+  },
+  {
+   "id": "n18_29",
+   "label": "源形状29",
+   "role": "native_object",
+   "source_refs": [
+    "源2p18-29"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e18_p18E01",
+   "from": "n18_93",
+   "to": "n18_99",
+   "relation": "parallel",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "14句“结合对数据进行分类”——两法并列结合，无cxn"
+   },
+   "source_refs": [
+    "源2p18-93"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "14句“结合对数据进行分类”——两法并列结合，无cxn"
+  },
+  {
+   "id": "e18_p18E04",
+   "from": "n18_28",
+   "to": "n18_29",
+   "relation": "contains",
+   "critical": true,
+   "status": "UNRESOLVED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "D",
+    "note": "右侧示例树组嵌套构型（104容器含113组），无连线无文字——纯构型D；端点取行首代表框：from=28(L1数据域)含示例22/26/2/27，to=29(L2数据主题)含109-112/113组——构型包含，无连线"
+   },
+   "source_refs": [
+    "源2p18-28"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "右侧示例树组嵌套构型（104容器含113组），无连线无文字——纯构型D；端点取行首代表框：from=28(L1数据域)含示例22/26/2/27，to=29(L2数据主题)含109-112/113组——构型包含，无连线"
+  }
+ ],
+ "reading_path": [
+  "n18_12"
+ ],
+ "focus_ids": [
+  "n18_99"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p18 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【边】0条cxnSp，页内无任何连接线——关系全部由文字句承载（E01-E03），示例树包含为构型D",
+  "U2【构】组113(784,340)内嵌106/107两列容器+对象框——嵌套层级按XML记录",
+  "U3【文】“....”(128/129/131)与“……”(27)两种省略写法并存——各自原样"
+ ],
+ "notice": "复刻合同（复原模式）源2p18；落选边2"
+}

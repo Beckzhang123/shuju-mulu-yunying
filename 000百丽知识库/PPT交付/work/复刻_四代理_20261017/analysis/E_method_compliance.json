@@ -1,0 +1,129 @@
+{
+  "report_type": "E_method_compliance",
+  "role": "E",
+  "review_mode": "self_review（E与主控同源模型；本报告仅核方法合规，不签发D独立通过）",
+  "baseline_refs": [
+    "/workspace/.claude/skills/ZhangBaili_PPT/references/协作协议与验收体系.md（v2.4.0，376行）",
+    "/workspace/000skill沉淀/ZhangBaili_PPT_GLM交接/00_一次性投喂GLM_完整合并版.md（第3-6章四代理/门禁/九步法）"
+  ],
+  "checks": [
+    {
+      "id": 1,
+      "item": "接手确认表先于制作产出（G0记录）",
+      "verdict": "合规",
+      "evidence": "contract/G0门禁记录.md（输入身份表含源SHA/页序映射/锁定副本；能力探针表WPS COM=UNKNOWN、独立多代理=PARTIAL如实；范围与角色；输出目录单写区）；时间戳：G0记录23:25:59早于一切复刻构建产物（最早构建渲染23:50:01、复刻工作稿23:55:28）；底稿(23:19-23:23)系G0探针自身产物（基线差异归因写入G0）",
+      "note": "轻微：确认表要素中'未读部分''核心未知项'未单列显式两栏（后者散见于能力探针UNKNOWN项）"
+    },
+    {
+      "id": 2,
+      "item": "十条纪律逐条",
+      "verdict": "合规",
+      "evidence": "①源只读：源件SHA=e7308e4c…（与Kimi v2.1归档一致）经E本轮sha256sum实测未变，锁定副本字节同源；②SHA记录：G0+A_facts.source_sha256+合同evidence_artifacts(A/B双哈希)；③先语义后效果：合同冻结23:40:40→构建23:50起；④三分：A_facts.cxn_bindings/cxn_detail=绑定地面真值，B_relations.misread_risks记视觉vs XML冲突且'视觉模型误读不采信'，合同边binding_evidence/semantic_evidence分层（E1/E1-partial/D分列）；⑤作者不自批：见缺口——G7由主控执行（review_mode=self_review全局如实声明），D_audit.json未落盘（D审计进行中，任务已声明）；⑥PASS六要素：G0/G1_G2/G4/G6_G7均含方法/覆盖/结果/证据；缺口：无记录绑定最终交付稿SHA；⑦UNKNOWN不并入PASS：validator四页delivery全BLOCKED、G8 UNKNOWN、WPS UNKNOWN均未并入任何PASS；⑧-⑩本轮不涉WPS进程操作/母版为字节保真非重画/每PASS带版本（源SHA+合同哈希）",
+      "note": "⑤⑨两小项分别因D进行中、交付稿哈希未入链而留缺口，见deviations"
+    },
+    {
+      "id": 3,
+      "item": "四代理分工与文件单写",
+      "verdict": "合规",
+      "evidence": "A_facts.json仅有原生结构字段（id/prst/几何pt/flip/fill_rgb/fill_provenance/主题链/页序映射），无业务语义字段；B_relations.json纯语义（page_question/glossary/content_items逐边账本），content text与源逐字一致（标题抽查MATCH）且不碰属性；C_visual_review.json mode='复刻·复原模式'，inputs=冻结合同+A_facts+B_relations+renders，发现合同U6错误（cxn199页外绕行=未旋转bbox假象）按纪律退回主控并记入G6记录而非偷改；文件单写：analysis/A_*=A、B_*=B、C_*=C各单写，contract/+build/+renders=主控单写，E仅写本报告（用户指定增设）",
+      "note": "D角色未落盘（进行中），不构成违规；G1_G2/G4记录主控复核+self_review边界声明与协议§2一致"
+    },
+    {
+      "id": 4,
+      "item": "G0-G9门禁记录与证据",
+      "verdict": "偏离",
+      "evidence": "已有：G0✓（G0门禁记录.md）G1✓G2✓（G1_G2门禁记录.md：引擎等级/覆盖计数/与Kimi归档10项对账/未知单列）G4✓（G4门禁记录.md：管线+R1-R7修复循环每轮重测原失败问题+渲染保真归因）G6✓G7✓G8✓（G6_G7门禁记录.md：renders/g6灰度4+缩略8实际存在；G7对C的P0退化清单10条逐条数据核验；G8用户阅读UNKNOWN+迁移NOT_APPLICABLE如实）；G9未到（无封装manifest，与任务阶段一致）。缺失：G3无独立裁决记录（实质材料在C报告schema_check+grayscale_skeleton，但无门禁裁决行）；G5无独立记录（G4记录明言'G5保存回读待独立进程验证'；最终渲染00:09:09系对已保存交付稿的LibreOffice新进程重开=实质回读存在，但无按G5要素（文本边界/渐变阴影落盘/页码）的留痕）",
+      "note": "G3/G5为记录缺口而非行为缺失"
+    },
+    {
+      "id": 5,
+      "item": "合同先行+Kimi验证器真实运行",
+      "verdict": "合规",
+      "evidence": "时间戳链：page_plan_pXX.json+validator_pXX.json+合同冻结哈希.txt均23:40:40-41落盘（先于一切构建）；E本轮sha256sum复核四合同与冻结哈希.txt逐字节一致（未事后改动）；build/合同组装器.py L120-132 以importlib真加载 /workspace/.claude/skills/ZhangBaili_PPT/scripts/design_plan_validator.py 调 dpv.validate()——非自制仿冒；validator_pXX.json四份均为schema=design-contract-validation-v2.2真实输出格式：contract_status=PASS/delivery_status=BLOCKED+blocking/unknown逐条+notice'本校验器只检查合同结构与明确冲突，不具有交付认证权限'（与Kimi归档口径一致）",
+      "note": ""
+    },
+    {
+      "id": 6,
+      "item": "Kimi九步法在B/C报告的体现",
+      "verdict": "合规",
+      "evidence": "B：步骤一page_question+one_sentence（四页各一）；步骤二glossary术语表（18/17/21/33条）+content_items（type/maturity_state状态词）；步骤三逐边账本edges（from/to业务对象+shape_id+verb+direction+condition+critical+status+note）；保留/省略must_preserve；关键unknowns（232不得升格等7项/页）；反例misread_risks（8-10条/页，如'禁止把空间序读成时序——真值是双向汇入'）。C：步骤四图式schema_check.adopted+rejected（拒绝理由4-5条/页，如'四等宽卡片直排：无法承载汇聚与回馈'）；步骤五无彩骨架grayscale_skeleton.zones（含canvas_pt分区坐标）；步骤七联合编码encoding_table（13条/页，每条含non_color_backup非颜色通道）；精修refinement按P0/P1/P2排序（8/6/7/9条）；阅读路径reading_path在B+合同",
+      "note": ""
+    },
+    {
+      "id": 7,
+      "item": "复原模式纪律（D边不补绑/范围线无绑定/限定词）",
+      "verdict": "合规",
+      "evidence": "E独立地面真值核验（复刻交付稿_四页对照.pptx第5页）：p12复刻页连接器20条，绑定分布=双端13/仅起点1/仅终点1/无绑定5，与源（Kimi归档+A实测）完全一致；单端线'复刻_直接箭头连接符231'(=源cxn232)仅stCxn(id=28→源191的新id)、无endCxn——未补绑；无绑定5条=源258/260/270/272/274（名字257/259/269/271/273）按坐标直绘；p13复刻页cxnSp=0（未自造箭头）；限定词'两级''原则上''不一定'全文检索保留；p34①③各出现2次未消重；p34连接器=12未增；G7记录R13-2/R34-3/R34-2与E实测一致",
+      "note": ""
+    },
+    {
+      "id": 8,
+      "item": "构建方法（原生构建非拷贝）",
+      "verdict": "合规",
+      "evidence": "build/通用复刻构建器.py：全部对象走add_shape/add_connector/add_textbox/add_picture原生通道（L56/68/84/88）；prst直写set_prst（L26-30，R4修复覆盖全部OOXML预设）；注入层build/注入工具.py为对象级DrawingML属性注入（fill/ln/effectLst/scene3d/txBody按源搬运+_SP_ORDER schema序重排+_reorder_spPr）——与Kimi repair_native_effects.py同族；无整sp深拷贝、无截图、无XML整页拷贝（grep deepcopy/clone零命中）；母版保真走Kimi路径：zip级删页底稿，slide12/13/15/34+theme2+master2+layout17七部件与源字节一致（G0记录）；绑定数据驱动自A_facts.cxn_detail（bind_connector单端传None）",
+      "note": "txBody整体搬运属同对象文字通道保真，非整元素偷懒拷贝，判定合规"
+    },
+    {
+      "id": 9,
+      "item": "验证器回归（协议§6防假PASS）",
+      "verdict": "偏离",
+      "evidence": "contract/G1_G2门禁记录.md L26仅一行汇总：'纯结构模式复现归档口径（contract PASS/delivery BLOCKED）；6类假PASS全拒；带路径模式正确拦截Windows路径'——未逐案列名9案例（unknown_core_edge口径隐含于'纯结构模式复现归档口径'，但empty/malformed_nodes/bare_pass/invalid_master/zero_inventory/unknown_node_ref/nonobject_root中仅称'6类'未指名哪6类；self_reported_pass_cannot_certify→UNKNOWN分支无对应记录）；W目录内无独立回归产物文件（grep'回归'仅此一处）",
+      "note": "回归有执行痕迹但留痕不完整；建议补9案例逐案记录"
+    },
+    {
+      "id": 10,
+      "item": "声明纪律（WPS渲染/用户验收记UNKNOWN）",
+      "verdict": "合规",
+      "evidence": "G0：'WPS COM=UNKNOWN（Linux容器无WPS）'+'python-pptx通道E2-LO级不冒充WPS原生E1'；G4：'WPS原生渲染回读UNKNOWN''像素差不作为审美或语义通过证据（Kimi纪律）'；G6_G7：'真实用户阅读UNKNOWN；WPS原生渲染目检UNKNOWN'；G8整节UNKNOWN+迁移NOT_APPLICABLE+'不得宣称已验收设计能力'；validator输出notice无交付认证权限——全部UNKNOWN均未并入任何PASS；另G7如实记录核验工具自身4项误报及修复（不掩盖）",
+      "note": ""
+    }
+  ],
+  "deviations": [
+    {
+      "严重度": "P2（轻-中）",
+      "描述": "验证器9案例回归未逐案留痕：仅'6类假PASS全拒'汇总行，self_reported_pass_cannot_certify等案例无对应记录，无独立回归产物",
+      "涉及": "contract/G1_G2门禁记录.md L26；协议§3.2九回归案例表",
+      "建议处置": "补一份9案例逐案回归记录（案例名/输入/期望/实际/退出码），归档至contract/"
+    },
+    {
+      "严重度": "P2（轻）",
+      "描述": "G3图式与无彩结构无独立门禁裁决记录（实质材料完整存在于C报告）",
+      "涉及": "contract/目录无G3记录；analysis/C_visual_review.json schema_check/grayscale_skeleton",
+      "建议处置": "在门禁记录中补G3裁决行（引用C报告为证据）"
+    },
+    {
+      "严重度": "P2（轻）",
+      "描述": "G5保存回读无独立记录：G4记录注明'待独立进程验证'，最终渲染(00:09:09)系对已存盘交付稿的LibreOffice新进程重开（实质回读存在），但文本边界/渐变阴影落盘/页码等G5要素未留痕",
+      "涉及": "contract/G4门禁记录.md末行；renders/final/*",
+      "建议处置": "补G5记录：交付稿SHA+新进程重开方式+按要素的回读结果与未测范围"
+    },
+    {
+      "严重度": "P2（轻）",
+      "描述": "证据身份链末环缺失：无任何记录绑定最终交付稿SHA256（2edfc74578d7…）；G4记录(00:05:10)与G6灰度材料(00:06:47)均早于交付稿最后写入(00:08:42)，最终稿的G4级复测数据仅在G6以灰度/域差形式出现，未回写G4",
+      "涉及": "contract/G4门禁记录.md、G6_G7门禁记录.md；build/复刻交付稿_四页对照.pptx",
+      "建议处置": "补记最终稿哈希并回写G4复验行（协议§5.3：任一上游身份改变下游批准过期）"
+    },
+    {
+      "严重度": "P2（轻）",
+      "描述": "G0接手确认表缺'未读部分''核心未知项'两个显式栏目（协议§0要求七要素）",
+      "涉及": "contract/G0门禁记录.md",
+      "建议处置": "后续任务模板补齐两栏"
+    },
+    {
+      "严重度": "观察项（非违规）",
+      "描述": "D独立审计未落盘（analysis/D_audit.json不存在）——任务声明'进行中'；作者不自批的最终满足依赖D实际读原证据后出报告；当前所有裁决均为主控self_review并如实声明",
+      "涉及": "analysis/目录；任务书D角色",
+      "建议处置": "等待D完成后由D独立复核本报告deviations并签发D_audit"
+    }
+  ],
+  "ground_truth_spot_checks_by_E": [
+    "源件+锁定副本SHA256=e7308e4c…（与G0记录一致，源未被改动）",
+    "四份page_plan当前SHA与合同冻结哈希.txt逐字节一致（合同未事后改动）",
+    "交付稿复刻页对象普查：p12 cxnSp=20/sp=41、p13 cxnSp=0/sp=46、p15 cxnSp=17/sp=53、p34 cxnSp=12/sp=102/pic=1——与G4/G7记录及源计数一致",
+    "p12复刻页绑定分布双端13/仅起点1/仅终点1/无绑定5；cxn232等价物仅stCxn未补绑；无绑定线5条保持",
+    "p13限定词'两级/原则上/不一定'在复刻页全文命中；p34①③各2次",
+    "validator_pXX.json四份均为design-contract-validation-v2.2格式且delivery=BLOCKED"
+  ],
+  "compliance_score": "7/10 大项完全合规（第1/2/3/5/6/7/8/10项中，第2项含2处子缺口但主体合规——若严格按子缺口扣减则为 6.5-7/10）；3/10 大项带偏离（第4项G3/G5记录缺口、第9项回归留痕不全、第2项D待落盘+哈希链末环缺）",
+  "conclusion": "总体判定：是——本次复刻为Kimi交接包方法的真实执行，未发现执行者旧方法替代。核心证据：接手确认表先行（G0含UNKNOWN能力探针）、合同先于构建冻结且跑的是技能库Kimi design_plan_validator.py本体（输出design-contract-validation-v2.2、delivery全BLOCKED）、A/B/C按任务书分工单写、九步法产物齐备、复原纪律经E独立核验成立（232单端保持/无绑定线保持/限定词保留/p13零连接器）、构建为add_shape+对象级DrawingML注入原生通道（Kimi repair_native_effects.py同族）、声明纪律全程UNKNOWN不入PASS。全部偏离均为P2级记录留痕缺口（G3/G5无独立裁决记录、9案例回归未逐案留痕、最终交付稿SHA未入证据链），不影响'方法合规'的总体结论，但应在D审计与封装(G9)前补齐。"
+}

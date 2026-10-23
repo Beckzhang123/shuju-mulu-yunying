@@ -22,3 +22,9 @@
 - PROV-O：W3C 官方 GitHub 仓库 w3c/prov 存档的 REC 正式版快照（ontology/releases/REC-prov-o-20130430/Overview.html），原始 HTML。
 - DCAT 3、SSN/SOSA：Common Crawl 抓取存档中的官方 /TR/ 页面原始 HTML（WARC 记录解压），分别含 REC-vocab-dcat-3-20240822 与 REC-vocab-ssn-20171019 标识，非草稿版。
 - PDF 均由源文件本机渲染生成；图片/图表因源站防盗链未随文保存（正文文本完整）。
+
+
+# 02-本体基础设施 — 网页存档清单（2026-10-18 OMBOK 采集）
+
+> 来源：OMBOK《14 大行业本体库全景与简介》80 链接采集项目，总清单见根目录《OMBOK行业本体全景_80链接采集清单.md》
+

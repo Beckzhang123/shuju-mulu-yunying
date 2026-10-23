@@ -1,0 +1,60 @@
+智能化数据管理知识体系指南
+
+区域一: 多源异构数据源 。 区域二: 采集接入层       区域三: 预处理与加工工厂    区域四: 标准化证据库
+(Source Systems)         (Ingestion Layen)                        (Processing Factory) 一“核心处理”          (Evidence        |
+加 ~| 类         |
+一     连接明/探针        |
+(Connectors|        1
+业务数据库     /Agents)        |
+{ERP/CRM DB)                1
+|
+|
+会 -|六上
+军” 过| 立志LEE 坟-国-轩-
+管理平台     Logstash | 。 加密传通道 | 清洗与过站 敏感数据 标准化时 NLP 解析
+(Meta/Data Quality)       人 上 (Filter& 。 脱敏    (Parsing)
+      [机    ee  | Clean) (Maskng) zation)
+一    1D: 123456
+恒|        网   SSUTLS  |    ID: ee
+”|要
+非结构化文档
+(Polcylog)     Se         外saraesaeeeeeBoeaa
+
+图 14-8 自动化采集与数据处理流水线
+
+1. 多源数据接入适配与实时采集引擎
+
+面对组织内部复杂的 IT 环境，采集器必须具备极广泛的适配能力。
+
+51) 全栈协议适配。
+
+数据库连接: 内置 JDBC、ODBC 驱动池，支持 Oracle、MySQL、PostgreSQL、DB2 等主流关
+系型数据库，以及 MongoDB、HBase、Elasticsearch 等 NoSQL 数据库的元数据与数据样本采集。
+
+大数据组件适配: 原生支持 Hadoop 生态 (Hive、Spark、HDFS) 及云原生数据仓库 (Snowflake、
+MaxCompute) 的元数据提取。
+
+API 与文件集成: 提供通用的 RESTfulGraphQLAPI 连接器，用于对接 JIRA、ServiceNow 等管
+理系统;支持 SFTP/S3 协议，用于抓取 Excel、PDF 等离线文档文件。
+
+(2) 多种采集模式。
+
+Agent 与 Agentless 模式， 对于安全要求极高的核心生产区，支持部署轻量级 Agent 〈探针) 进
+行本地采集，仅回传结果数据，避免开放防火墙端口，对于一般区域，支持 Agentless (无代理) 模
+式，通过远程连接直接采集，降低部署成本。
+
+增量与实时采集: 除了传统的全量扫描，支持基于 CDC (变更数据捕获) 技术的实时采集。通
+过监听数据库的 Binlog 或消息队列 (Kafka) ，实时捕获元数据变更〈如表结构修改) 或数据异常事
+件，支撑动态评估。
+
+2. 数据转换、清洗与质量前置检查
+
+采集回来的原始数据往往是“脏、乱、差”的，必须经过处理才能进入分析引擎。
+
+(1) 标准化映射(Normalization) 。
+
+统一元模型: 内置标准化的评估元模型(Assessment Meta-Model) 。无论源端是 Oracle 的
+“VARCHAR2”还是 MySQL 的“CHAR”，采集后统一映射为平台标准的“String”类型，屏巩底层
+技术差异。
+
+456

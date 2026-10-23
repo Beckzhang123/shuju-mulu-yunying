@@ -1,0 +1,234 @@
+{
+ "schema": "page-plan-v2.2",
+ "claim": "以10个度量属性样例给出原子指标规范化命名、指标定义与业务关键词的对应：订单金额→电商销售金额；商品数量→实物商品销售数量；价格→商品线上销售价格；库存→商品当前库存数量；优惠金额→优惠金额；退款金额→电商退款金额；运费→商品运输费用；退货数量→线上退货数量；应收金额→商家应收金额；支付金额→实际支付金额；右上角标\"参考\"。",
+ "audience": "数据治理方案评审与协作者",
+ "use_context": "方案汇报/桌面高密度阅读（复刻复原模式）",
+ "master": {
+  "source": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/evidence/源1_锁定.pptx",
+  "layout": "slide32→slideLayout17→slideMaster2→theme2"
+ },
+ "primary_relation": "converges",
+ "evidence_artifacts": [
+  {
+   "id": "native",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/A_源1_facts.json",
+   "sha256": "96e60c076b245b48af1e29276abce586a8a551b4101440ed9340418eef18e2a4"
+  },
+  {
+   "id": "semantics1",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源1a_relations.json",
+   "sha256": "cb825c991f778f3a07e25426876bd493aa598edff5b7f6f0c3dfe626be54c5a3"
+  },
+  {
+   "id": "semantics2",
+   "path": "/workspace/000百丽知识库/PPT编写/000规范PPT/work_三源复刻/analysis/B_源1b_relations.json",
+   "sha256": "f7aacee46e65e6e6398deb12ec224a5ae88dbc691f7477b036c40a158cda70d5"
+  }
+ ],
+ "source_inventory": [
+  {
+   "id": "源1p32-5",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p32-3",
+   "decision": "kept",
+   "critical": true,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  },
+  {
+   "id": "源1p32-4",
+   "decision": "kept",
+   "critical": false,
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ]
+  }
+ ],
+ "coverage": {
+  "expected_items": 3,
+  "evidence_refs": [
+   "native"
+  ],
+  "scope": "3源对象清单"
+ },
+ "nodes": [
+  {
+   "id": "n32_5",
+   "label": "指标识别说明：原子指标命名及业务定义规范--样例说明",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源1p32-5"
+   ]
+  },
+  {
+   "id": "n32_3",
+   "label": "样例表（11行×4列：度量属性/原子指标规范化名称/指标定义/业务关键词）",
+   "role": "business_object",
+   "source_refs": [
+    "源1p32-3"
+   ]
+  },
+  {
+   "id": "n32_4",
+   "label": "参考",
+   "role": "native_object_role_requires_context",
+   "source_refs": [
+    "源1p32-4"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e32_p32E01",
+   "from": "n32_3",
+   "to": "n32_3",
+   "relation": "transforms",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "表行逐行对应（订单金额→电商销售金额等10对）；本页0 cxnSp（整页为单一TABLE）"
+   },
+   "source_refs": [
+    "源1p32-3"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "表行逐行对应（订单金额→电商销售金额等10对）；本页0 cxnSp（整页为单一TABLE）"
+  },
+  {
+   "id": "e32_p32E02",
+   "from": "n32_3",
+   "to": "n32_3",
+   "relation": "supports",
+   "critical": true,
+   "status": "INFERRED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "E1",
+    "note": "表列结构：规范化名称对应定义句"
+   },
+   "source_refs": [
+    "源1p32-3"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "表列结构：规范化名称对应定义句"
+  },
+  {
+   "id": "e32_p32E03",
+   "from": "n32_3",
+   "to": "n32_3",
+   "relation": "supports",
+   "critical": false,
+   "status": "UNRESOLVED",
+   "evidence_level": "D",
+   "binding_evidence": {
+    "level": "D",
+    "note": "无边承载（文字/空间关系）"
+   },
+   "semantic_evidence": {
+    "level": "D",
+    "note": "表列结构暗示业务关键词是定义要点的提炼（如\"线上销售渠道、不含退款\"），但无文字明示该关系，按列结构CANDIDATE"
+   },
+   "source_refs": [
+    "源1p32-3"
+   ],
+   "evidence_refs": [
+    "native",
+    "semantics1",
+    "semantics2"
+   ],
+   "qualification": "表列结构暗示业务关键词是定义要点的提炼（如\"线上销售渠道、不含退款\"），但无文字明示该关系，按列结构CANDIDATE"
+  }
+ ],
+ "reading_path": [
+  "n32_5"
+ ],
+ "focus_ids": [
+  "n32_3"
+ ],
+ "encodings": [
+  {
+   "meaning": "页面功能分区",
+   "channels": [
+    "shape",
+    "position",
+    "label",
+    "color"
+   ],
+   "scope": "p32 local"
+  }
+ ],
+ "checks": {
+  "content": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "relationships": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "native_objects": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "master_inheritance": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "overflow": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "thumbnail": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "grayscale": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "reading_path": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  },
+  "counterexample": {
+   "status": "UNKNOWN",
+   "reason": "尚未执行——按门禁逐步落地"
+  }
+ },
+ "unresolved": [
+  "U1【\"参考\"标签指向】右上角\"参考\"(4)指向何物未明示——可能指参考某规范文档，本页无文字说明",
+  "U2【业务关键词来源】业务关键词是定义句的关键短语提炼（如\"线上销售渠道、不含退款\"），但原文未明示其提炼规则"
+ ],
+ "notice": "复刻合同（复原模式）源1p32；落选边0"
+}

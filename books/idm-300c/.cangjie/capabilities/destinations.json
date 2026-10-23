@@ -1,0 +1,28 @@
+{
+  "schema": "cangjie-destinations/1.0",
+  "book_slug": "idm-300c",
+  "output_mode": "pack",
+  "mode": "exhaustive",
+  "discovered_entries_total": 8,
+  "router_served_count": 19,
+  "budget_rule": "soft-8 (1 router entry + 7 promoted skills); exhaustive 14域全覆盖",
+  "promoted": {
+    "governance-rules":"promoted","data-standard":"promoted","metadata":"promoted",
+    "data-quality":"promoted","master-data":"promoted","data-security":"promoted",
+    "maturity-assessment":"promoted"
+  },
+  "router_served": {
+    "intel-paradigm":"router","five-principles":"router","pdoc-activity":"router",
+    "sipoc-context":"router","metrics-build":"router","impl-path":"router",
+    "data-standard-conflict-repair":"router","data-architecture":"router",
+    "data-modeling":"router","metadata-lineage":"router","data-quality-rules":"router",
+    "unstructured-data":"router","security-crud-matrix":"router","privacy-computing":"router",
+    "dw-bi":"router","data-asset":"router","data-asset-value":"router",
+    "data-science-ai":"router","ai-ethics-robustness":"router"
+  },
+  "gate_rationale": {
+    "data-standard-conflict-repair":"与data-standard同章强耦合，作为data-standard的E段引用+路由卡完整保留",
+    "metadata-lineage/data-quality-rules/security-crud-matrix/privacy-computing/data-asset-value":"各域特色方法卡，与对应主域晋级卡互链，经路由入口可达",
+    "ai-ethics-robustness":"与maturity-assessment强关联（14章AI伦理节），并入maturity卡A2负例+路由卡"
+  }
+}

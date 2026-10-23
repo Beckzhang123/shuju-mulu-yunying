@@ -1,0 +1,2571 @@
+[
+ {
+  "id": "1.1-A01",
+  "name": "开关店价值评估",
+  "l1": "1 预算与OTB",
+  "l2": "1.1 年度预算编制",
+  "facts": [
+   {
+    "logic": "门店主数据",
+    "platform_path": "/业务数据目录/零售/渠道管理/开关改店执行/店铺信息",
+    "platform_name": "店铺明细信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "租金费用表",
+    "platform_path": "/业务数据目录/预算与经营计划/预算/预算店铺信息",
+    "platform_name": "物业合作信息",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "商圈客流",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "开关店评估指标本体L2（规则+投资额度分级权限子本体）",
+  "training_raw": "开关店案例SFT+回报测算COT",
+  "reasoning_raw": "评分+判定+评估报告，逐项确认（H2分级审批留人）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "4项事实源：精确2、近似1、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "1.1-A02",
+  "name": "开店选址推荐",
+  "l1": "1 预算与OTB",
+  "l2": "1.1 年度预算编制",
+  "facts": [
+   {
+    "logic": "门店主数据",
+    "platform_path": "/业务数据目录/零售/渠道管理/开关改店执行/店铺信息",
+    "platform_name": "店铺明细信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "商圈POI客流",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "竞品分布",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "类比店POS",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "GraphRAG商圈图谱",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "关系-GraphRAG",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "选址因子库L1→商圈画像本体L2（规则）",
+  "training_raw": "类比店特征→业绩COT",
+  "reasoning_raw": "推荐（候选点位排序），逐项确认（H1签约拍板留人）",
+  "form": "L1",
+  "red": "H1",
+  "l5_raw": "字段+Triple+单条语义+推理实例",
+  "facts_note": "5项事实源：精确1、近似1、未匹配3（1项RAG/图谱/AI产出类知识目录待建，2项平台缺失待补）"
+ },
+ {
+  "id": "1.1-A03",
+  "name": "收入预算预测",
+  "l1": "1 预算与OTB",
+  "l2": "1.1 年度预算编制",
+  "facts": [
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "门店主数据",
+    "platform_path": "/业务数据目录/零售/渠道管理/开关改店执行/店铺信息",
+    "platform_name": "店铺明细信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "预算实际对比表",
+    "platform_path": "/指标数据目录/预算与经营计划/预算",
+    "platform_name": "目标最终销售金额",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "收入预测因子本体L2（规则+目标下达/变更权限子本体）",
+  "training_raw": "店/品类时序预测SFT",
+  "reasoning_raw": "预测+目标分解建议报告，逐项确认（H2目标生效受控）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "4项事实源：精确3、近似1、未匹配0"
+ },
+ {
+  "id": "1.1-A04",
+  "name": "商品预算（OTB 总量）测算",
+  "l1": "1 预算与OTB",
+  "l2": "1.1 年度预算编制",
+  "facts": [
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "库存表",
+    "platform_path": "/业务数据目录/零售/门店运营/门店货品/店铺盘点信息",
+    "platform_name": "库存快照",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "OTB执行对比",
+    "platform_path": "/业务数据目录/预算与经营计划/预算/商品预算目标",
+    "platform_name": "商品预算年份季节测算信息",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "预算-OTB额度本体L2（规则+科目调剂/超预算拦截权限）",
+  "training_raw": "销存预测SFT+OTB测算COT",
+  "reasoning_raw": "预测+额度方案判定，逐项确认（H1+H2委员会审批生效）",
+  "form": "L2",
+  "red": "H1H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "4项事实源：精确2、近似2、未匹配0"
+ },
+ {
+  "id": "1.1-A05",
+  "name": "费用预算预测与费用标准推荐",
+  "l1": "1 预算与OTB",
+  "l2": "1.1 年度预算编制",
+  "facts": [
+   {
+    "logic": "费用明细账",
+    "platform_path": "/业务数据目录/预算与经营计划/经营计划/费用预算目标",
+    "platform_name": "管理费用分摊结果信息",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "费用预算实际对比表",
+    "platform_path": "/指标数据目录/预算与经营计划/预算",
+    "platform_name": "目标最终销售金额",
+    "type": "结构化-指标",
+    "match": "近似"
+   },
+   {
+    "logic": "门店主数据",
+    "platform_path": "/业务数据目录/零售/渠道管理/开关改店执行/店铺信息",
+    "platform_name": "店铺明细信息",
+    "type": "结构化-表",
+    "match": "精确"
+   }
+  ],
+  "knowledge_raw": "费用标准库L1→L2（规则+开支权限/超支拦截子本体先行）",
+  "training_raw": "科目×店型费用标准COT",
+  "reasoning_raw": "预测+费用定额推荐，逐项确认（H2开支权限受控）",
+  "form": "L1→L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似2、未匹配0（含跨锚产出消费）"
+ },
+ {
+  "id": "1.2-A01",
+  "name": "OTB 月度滚动预测与调整建议",
+  "l1": "1 预算与OTB",
+  "l2": "1.2 滚动计划与控制",
+  "facts": [
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "目标达成对比",
+    "platform_path": "/指标数据目录/预算与经营计划/预算",
+    "platform_name": "目标最终销售金额",
+    "type": "结构化-指标",
+    "match": "精确"
+   },
+   {
+    "logic": "库存售罄率表",
+    "platform_path": "/指标数据目录/零售/商品管理",
+    "platform_name": "量售罄率",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "滚动预测-偏差-调整闭环本体L2（规则+流程）",
+  "training_raw": "月度滚动时序SFT+调整COT",
+  "reasoning_raw": "预测+偏差预警+调整推荐，逐项确认（H1指令下达留人）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确2、近似1、未匹配0"
+ },
+ {
+  "id": "2.2-A01",
+  "name": "宏观趋势研究与情报聚合",
+  "l1": "2 商品企划",
+  "l2": "2.2 趋势洞察",
+  "facts": [
+   {
+    "logic": "RAG情报库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "情报分类术语与检索-聚类-简报工作流L1（流程）",
+  "training_raw": "",
+  "reasoning_raw": "分类+情报简报报告，摘要类抽检（RAG类不列训练）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "1项事实源：精确0、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建，含跨锚产出消费）"
+ },
+ {
+  "id": "2.2-A02",
+  "name": "流行趋势预测（审美辅助型）",
+  "l1": "2 商品企划",
+  "l2": "2.2 趋势洞察",
+  "facts": [
+   {
+    "logic": "RAG趋势库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "POS销售验证",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "精确"
+   }
+  ],
+  "knowledge_raw": "趋势要素本体L1→L2（术语：色彩/材质/楦型/款式热度）",
+  "training_raw": "多模态趋势打标SFT+热度预测COT",
+  "reasoning_raw": "预测+趋势报告，摘要类抽检（审美辅助）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确1、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "2.2-A03",
+  "name": "竞品与市场洞察",
+  "l1": "2 商品企划",
+  "l2": "2.2 趋势洞察",
+  "facts": [
+   {
+    "logic": "RAG竞品库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "社媒舆情",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "竞品监测指标术语L1",
+  "training_raw": "竞品图像/价格识别SFT",
+  "reasoning_raw": "对标分析报告+异动预警，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补）"
+ },
+ {
+  "id": "2.2-A04",
+  "name": "数据洞察与分析",
+  "l1": "2 商品企划",
+  "l2": "2.2 趋势洞察",
+  "facts": [
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "会员标签",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-标签",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "销存-客群-价格带指标与归因本体L2（术语+规则）",
+  "training_raw": "异动归因COT（指标→原因链）",
+  "reasoning_raw": "洞察报告+机会预警，摘要类抽检",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确2、近似0、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "2.2-A05",
+  "name": "趋势报告生成",
+  "l1": "2 商品企划",
+  "l2": "2.2 趋势洞察",
+  "facts": [
+   {
+    "logic": "RAG趋势库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "报告模板L1（流程，29句话）",
+  "training_raw": "",
+  "reasoning_raw": "生成（企划输入型趋势报告），摘要类抽检（纯RAG不列训练）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "1项事实源：精确0、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建，含跨锚产出消费）"
+ },
+ {
+  "id": "2.3-A01",
+  "name": "季度商品结构企划",
+  "l1": "2 商品企划",
+  "l2": "2.3 商品战略规划",
+  "facts": [
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "历史结构达成表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "品类结构本体L2（规则+结构额度变更审批权限）",
+  "training_raw": "结构企划COT（历史结构×售罄）",
+  "reasoning_raw": "结构方案推荐+配比判定，逐项确认（H2结构额度生效受控）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确2、近似0、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "2.3-A02",
+  "name": "波段企划",
+  "l1": "2 商品企划",
+  "l2": "2.3 商品战略规划",
+  "facts": [
+   {
+    "logic": "POS波段售罄曲线",
+    "platform_path": "/指标数据目录/零售/商品管理",
+    "platform_name": "量售罄率",
+    "type": "结构化-指标",
+    "match": "近似"
+   },
+   {
+    "logic": "上市日历表",
+    "platform_path": "/业务数据目录/商品企划及设计研发/综合分析/行业分析报告",
+    "platform_name": "企划时序表",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "供应链排产约束",
+    "platform_path": "/业务数据目录/生产制造/生产管理/生产计划单",
+    "platform_name": "生产计划单",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "上市节奏日历本体L1→L2（流程+计划变更权限子本体先行）",
+  "training_raw": "波段划分COT（气候/节假/售罄节奏）",
+  "reasoning_raw": "波段排程推荐，逐项确认（H2节奏变更受控）",
+  "form": "L1→L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似3、未匹配0（含跨锚产出消费）"
+ },
+ {
+  "id": "2.4-A01",
+  "name": "商品企划达成复盘与归因",
+  "l1": "2 商品企划",
+  "l2": "2.4 商品企划执行与复盘",
+  "facts": [
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "企划方案vs达成对比表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "企划-执行-达成偏差归因本体L2（规则：归因树与修正）",
+  "training_raw": "复盘归因COT（偏差→原因→修正）",
+  "reasoning_raw": "复盘报告+下季修正建议，摘要类抽检",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确1、近似0、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "3.1-A01",
+  "name": "设计趋势多模态采集与识别（审美辅助型）",
+  "l1": "3 研发设计",
+  "l2": "3.1 设计趋势研究",
+  "facts": [
+   {
+    "logic": "RAG设计趋势图库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "设计元素打标术语L1",
+  "training_raw": "多模态元素识别打标SFT",
+  "reasoning_raw": "分类（趋势信号打标）+去重判定，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "1项事实源：精确0、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "3.1-A02",
+  "name": "设计趋势分析（审美辅助型）",
+  "l1": "3 研发设计",
+  "l2": "3.1 设计趋势研究",
+  "facts": [
+   {
+    "logic": "3.1-A01趋势库Chunk",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "POS销售验证",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "精确"
+   }
+  ],
+  "knowledge_raw": "设计元素演进图谱本体L1→L2（术语+关系，GraphRAG）",
+  "training_raw": "元素热度预测COT",
+  "reasoning_raw": "设计方向分析报告+预测，摘要类抽检",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk+Triple+推理实例",
+  "facts_note": "2项事实源：精确1、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "3.1-A03",
+  "name": "设计趋势报告生成（审美辅助型）",
+  "l1": "3 研发设计",
+  "l2": "3.1 设计趋势研究",
+  "facts": [
+   {
+    "logic": "RAG消费3.1-A01/A02产出",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "设计语言库",
+    "platform_path": "/业务数据目录/商品企划及设计研发/设计企划/主题规划",
+    "platform_name": "设计企划案",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "设计叙事模板L1（流程）",
+  "training_raw": "",
+  "reasoning_raw": "生成（趋势报告/故事板），摘要类抽检（纯RAG不列训练）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "3.2-A01",
+  "name": "季度设计主题企划（创意辅助型）",
+  "l1": "3 研发设计",
+  "l2": "3.2 设计企划",
+  "facts": [
+   {
+    "logic": "RAG趋势报告",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "品牌基因库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "历史主题企划",
+    "platform_path": "/业务数据目录/商品企划及设计研发/设计企划/主题规划",
+    "platform_name": "设计企划案",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "29句话创意框架L1+发布/改版权限子本体L2先行（权限）",
+  "training_raw": "主题创意SFT（历史主题文案）",
+  "reasoning_raw": "生成（主题/色板/材质草案），逐项确认（H2发布拍板留人）",
+  "form": "L1",
+  "red": "H2",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似1、未匹配2（2项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "3.2-A02",
+  "name": "系列设计规划与款量配额分配",
+  "l1": "3 研发设计",
+  "l2": "3.2 设计企划",
+  "facts": [
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "POS系列售罄",
+    "platform_path": "/指标数据目录/零售/商品管理",
+    "platform_name": "量售罄率",
+    "type": "结构化-指标",
+    "match": "近似"
+   },
+   {
+    "logic": "2.3-A01结构表",
+    "platform_path": "/业务数据目录/商品企划及设计研发/数字企划/品类结构规划",
+    "platform_name": "数字企划案",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "系列-款量-价格带-楦型配额矩阵本体L2（规则+配额分配/追加权限）",
+  "training_raw": "款量分配COT",
+  "reasoning_raw": "配额方案推荐，逐项确认（H2开发资源额度受控）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似2、未匹配0"
+ },
+ {
+  "id": "3.3-A01",
+  "name": "鞋类/服饰/配件 AI 辅助设计生成（审美辅助型）",
+  "l1": "3 研发设计",
+  "l2": "3.3 产品设计开发",
+  "facts": [
+   {
+    "logic": "RAG设计要素库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "品牌规范",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "知识库违禁词表",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "趋势库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "设计要素本体L1→L2（术语：可组合空间）+合规门禁子本体L2",
+  "training_raw": "设计生成LoRA+美学偏好SFT",
+  "reasoning_raw": "生成设计稿/配色/变体，逐项过门禁（H2评审留人）",
+  "form": "L1→L2",
+  "red": "H2",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似1、未匹配2（2项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "3.4-A01",
+  "name": "材料评估与选材推荐",
+  "l1": "3 研发设计",
+  "l2": "3.4 技术工艺开发",
+  "facts": [
+   {
+    "logic": "材料物性检测表",
+    "platform_path": "/业务数据目录/生产制造/品质控制/来料检验",
+    "platform_name": "来料检验单",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "成本报价",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/报价管理",
+    "platform_name": "报价单-核价明细从信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "RAG法规库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "材料物性-成本-环保法规本体L2（规则+准入放行权限）",
+  "training_raw": "选材权衡COT",
+  "reasoning_raw": "选材推荐+合规判定，逐项确认（H2新材料准入留人）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+Chunk+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似1、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "3.4-A02",
+  "name": "工艺方案评估与定型建议",
+  "l1": "3 研发设计",
+  "l2": "3.4 技术工艺开发",
+  "facts": [
+   {
+    "logic": "工艺路线表",
+    "platform_path": "/业务数据目录/生产制造/生产工程数据/工艺管理",
+    "platform_name": "中底工艺指导书产品表",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "BOM工时表",
+    "platform_path": "/业务数据目录/生产制造/生产工程数据/标准BOM",
+    "platform_name": "BOM维护单",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "良率成本实际数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "工序-参数-良率-成本本体L2（规则+定型/量产放行权限）",
+  "training_raw": "良率预测COT（参数→良率/成本）",
+  "reasoning_raw": "定型建议判定，逐项确认（H2定型变更受控）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似2、未匹配1（1项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "3.5-A01",
+  "name": "鞋楦/版型选型与复用推荐",
+  "l1": "3 研发设计",
+  "l2": "3.5 版型与规格管理",
+  "facts": [
+   {
+    "logic": "楦型库",
+    "platform_path": "/业务数据目录/生产制造/生产工程数据/鞋楦资料",
+    "platform_name": "鞋楦资料维护表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "版型库",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   }
+  ],
+  "knowledge_raw": "几何相似度与舒适度评价本体L2（规则）",
+  "training_raw": "几何相似度embedding+复用推荐COT",
+  "reasoning_raw": "复用候选排序推荐，摘要类抽检",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段+Triple+推理实例",
+  "facts_note": "3项事实源：精确2、近似0、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "3.6-A01",
+  "name": "设计样品评审辅助评估（辅助型）",
+  "l1": "3 研发设计",
+  "l2": "3.6 设计样品评审与确认",
+  "facts": [
+   {
+    "logic": "RAG评审标准库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "样品图像",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-图像",
+    "match": "未匹配"
+   },
+   {
+    "logic": "实物检测数据",
+    "platform_path": "/业务数据目录/生产制造/品质控制/来料检验",
+    "platform_name": "来料检验单",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "BOM成本",
+    "platform_path": "/业务数据目录/生产制造/生产工程数据/标准BOM",
+    "platform_name": "BOM维护单",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "评审维度本体L1→L2（规则：工艺/成本/规范可检）",
+  "training_raw": "样品图像合规检测SFT",
+  "reasoning_raw": "前置评分+评审意见聚合报告，摘要类抽检（审美与拍板留人）",
+  "form": "L1→L2",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "4项事实源：精确0、近似2、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补）"
+ },
+ {
+  "id": "3.7-A01",
+  "name": "设计知识产权风险检索与布局",
+  "l1": "3 研发设计",
+  "l2": "3.7 知识产权管理",
+  "facts": [
+   {
+    "logic": "RAG知识产权库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "设计稿图库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-图像",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "侵权风险概率本体L2（规则+保密分级/公开前审查权限）",
+  "training_raw": "外观图像相似比对SFT",
+  "reasoning_raw": "侵权风险评分+布局推荐，逐项确认（H2公开审查留人）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Chunk+Triple+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "3.7-A02",
+  "name": "侵权监控与维权证据构建",
+  "l1": "3 研发设计",
+  "l2": "3.7 知识产权管理",
+  "facts": [
+   {
+    "logic": "RAG全渠道商品图像",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "自有IP库",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "侵权相似度判定与证据链本体L2（规则）",
+  "training_raw": "仿冒图像判定SFT",
+  "reasoning_raw": "侵权预警+判定+证据包生成，逐项确认（H1维权行动发起留人）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "Chunk+Triple+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补）"
+ },
+ {
+  "id": "5.1-A01",
+  "name": "品牌健康度诊断与品牌策略生成（辅助）",
+  "l1": "5 市场营销",
+  "l2": "5.1 品牌管理",
+  "facts": [
+   {
+    "logic": "RAG品牌资产库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "社媒声量指标",
+    "platform_path": "/指标数据目录/品牌创意与营销/营销创作",
+    "platform_name": "互动增量",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "品牌诊断框架L0（自由Prompt起步）",
+  "training_raw": "品牌语料SFT",
+  "reasoning_raw": "诊断报告+策略草案生成，摘要类抽检（战略拍板留人）",
+  "form": "L0",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项RAG/图谱/AI产出类知识目录待建，含跨锚产出消费）"
+ },
+ {
+  "id": "5.1-A02",
+  "name": "品牌定位感知分析（消费者心智语义图谱）",
+  "l1": "5 市场营销",
+  "l2": "5.1 品牌管理",
+  "facts": [
+   {
+    "logic": "社媒舆情",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   },
+   {
+    "logic": "电商评论",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   },
+   {
+    "logic": "消费者调研文本",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "心智感知维度词典L1（术语）",
+  "training_raw": "感知语义抽取SFT（评论→心智标签）",
+  "reasoning_raw": "心智图谱报告+定位评分，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+Triple+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（1项RAG/图谱/AI产出类知识目录待建，2项平台缺失待补）"
+ },
+ {
+  "id": "5.1-A03",
+  "name": "品牌视觉合规检测（VI 规范符合性）",
+  "l1": "5 市场营销",
+  "l2": "5.1 品牌管理",
+  "facts": [
+   {
+    "logic": "RAG品牌VI规范库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "门店物料/巡店图像库",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-图像",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "VI规范规则L1（色差/字体/Logo使用阈值）",
+  "training_raw": "图像违规检测SFT",
+  "reasoning_raw": "合规判定+违规预警，违规项逐项确认",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补）"
+ },
+ {
+  "id": "5.1-A04",
+  "name": "品牌传播内容生成与声量效果评估",
+  "l1": "5 市场营销",
+  "l2": "5.1 品牌管理",
+  "facts": [
+   {
+    "logic": "RAG品牌内容库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "社媒声量指标",
+    "platform_path": "/指标数据目录/品牌创意与营销/营销创作",
+    "platform_name": "互动增量",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "传播叙事框架L1（流程）",
+  "training_raw": "品牌语调文案SFT",
+  "reasoning_raw": "传播内容生成+声量评估报告，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "5.2-A01",
+  "name": "舆情监测与危机预警 ★",
+  "l1": "5 市场营销",
+  "l2": "5.2 市场与用户洞察",
+  "facts": [
+   {
+    "logic": "社媒舆情流",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   },
+   {
+    "logic": "客服投诉文本",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "舆情分级与预警阈值规则L1",
+  "training_raw": "情感/危机分类SFT",
+  "reasoning_raw": "危机分级预警+舆情报告，预警类逐项确认（危机处置人工）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "5.2-A02",
+  "name": "竞品动态情报分析（营销向）",
+  "l1": "5 市场营销",
+  "l2": "5.2 市场与用户洞察",
+  "facts": [
+   {
+    "logic": "RAG竞品营销动态库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "竞品监测清单术语L1",
+  "training_raw": "营销动态分类SFT",
+  "reasoning_raw": "情报简报+异动预警，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "1项事实源：精确0、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "5.2-A03",
+  "name": "市场规模与行业趋势预测",
+  "l1": "5 市场营销",
+  "l2": "5.2 市场与用户洞察",
+  "facts": [
+   {
+    "logic": "RAG行业报告库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "零售行业数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "市场测算框架L0（Prompt模板）",
+  "training_raw": "",
+  "reasoning_raw": "规模预测+趋势报告，摘要类抽检（L0辅助不列训练）",
+  "form": "L0",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "5.2-A04",
+  "name": "用户分群与标签体系管理 ★",
+  "l1": "5 市场营销",
+  "l2": "5.2 市场与用户洞察",
+  "facts": [
+   {
+    "logic": "会员主数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "交易行为表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "标签表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-标签",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "标签体系本体L2（术语+PIPL同意/拒绝权权限语义）",
+  "training_raw": "分群embedding+标签推断SFT",
+  "reasoning_raw": "分群分类+画像评分，逐项确认（H2弱个体级画像可拒留痕）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（3项平台缺失待补）"
+ },
+ {
+  "id": "5.2-A05",
+  "name": "用户画像与需求洞察生成",
+  "l1": "5 市场营销",
+  "l2": "5.2 市场与用户洞察",
+  "facts": [
+   {
+    "logic": "会员主数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "标签",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-标签",
+    "match": "未匹配"
+   },
+   {
+    "logic": "社媒/评论RAG",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "画像维度模板L1（流程）",
+  "training_raw": "标签→需求洞察COT",
+  "reasoning_raw": "画像报告生成（聚合级），摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+Chunk+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（1项RAG/图谱/AI产出类知识目录待建，2项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "5.2-A06",
+  "name": "用户满意度与 NPS 归因分析",
+  "l1": "5 市场营销",
+  "l2": "5.2 市场与用户洞察",
+  "facts": [
+   {
+    "logic": "NPS调研数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   },
+   {
+    "logic": "客服工单文本",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   },
+   {
+    "logic": "电商评论",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "NPS归因维度框架L1（规则）",
+  "training_raw": "NPS驱动因素归因COT",
+  "reasoning_raw": "归因报告+满意度评分，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（1项RAG/图谱/AI产出类知识目录待建，2项平台缺失待补）"
+ },
+ {
+  "id": "5.3-A01",
+  "name": "年度营销规划辅助生成（目标分解与预算总盘，辅助）",
+  "l1": "5 市场营销",
+  "l2": "5.3 营销企划",
+  "facts": [
+   {
+    "logic": "营销投放历史表",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "市场营销项目",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "销售目标",
+    "platform_path": "/业务数据目录/预算与经营计划/预算/收入预算目标",
+    "platform_name": "零售收入预算目标信息",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "RAG往年规划",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "规划框架L0（Prompt模板）",
+  "training_raw": "",
+  "reasoning_raw": "规划草案生成，摘要类抽检（规划定稿留人，不列训练）",
+  "form": "L0",
+  "red": "无",
+  "l5_raw": "字段+Chunk+推理实例",
+  "facts_note": "3项事实源：精确0、近似2、未匹配1（1项RAG/图谱/AI产出类知识目录待建，含跨锚产出消费）"
+ },
+ {
+  "id": "5.3-A02",
+  "name": "营销日历与节点节奏推荐",
+  "l1": "5 市场营销",
+  "l2": "5.3 营销企划",
+  "facts": [
+   {
+    "logic": "历史活动投放表",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "市场营销项目",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "平台大促日历",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "销售季节曲线",
+    "platform_path": "/指标数据目录/零售/门店运营",
+    "platform_name": "活动销售量",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "日历编排流程L1",
+  "training_raw": "",
+  "reasoning_raw": "日历排期推荐，摘要类抽检（规则推荐不列训练）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似2、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "5.3-A03",
+  "name": "营销组合策略仿真与优化（渠道×活动×价格带）",
+  "l1": "5 市场营销",
+  "l2": "5.3 营销企划",
+  "facts": [
+   {
+    "logic": "营销投放表",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "市场营销项目",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "POS活动期对照",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "渠道成本表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "组合仿真约束规则L1",
+  "training_raw": "组合→ROI优化COT",
+  "reasoning_raw": "组合方案推荐+仿真报告，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似2、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "5.4-A01",
+  "name": "营销全案智能策划（方案生成，辅助）",
+  "l1": "5 市场营销",
+  "l2": "5.4 整合营销",
+  "facts": [
+   {
+    "logic": "RAG案例库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "产品素材库",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "文案信息",
+    "type": "非结构化-多模态",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "全案策划框架L1（流程29句话）",
+  "training_raw": "优秀案例策划SFT",
+  "reasoning_raw": "全案方案生成，摘要类抽检（方案采纳留人）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "5.4-A02",
+  "name": "营销项目执行风险预警（进度/费用偏差）",
+  "l1": "5 市场营销",
+  "l2": "5.4 整合营销",
+  "facts": [
+   {
+    "logic": "项目进度/费用台账",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "市场营销项目",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "预算实际对比表",
+    "platform_path": "/指标数据目录/预算与经营计划/预算",
+    "platform_name": "目标最终销售金额",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "偏差阈值预警规则L1",
+  "training_raw": "",
+  "reasoning_raw": "进度/费用偏差预警，预警类逐项确认（不列训练）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似2、未匹配0"
+ },
+ {
+  "id": "5.4-A03",
+  "name": "跨渠道活动排期与资源冲突检测",
+  "l1": "5 市场营销",
+  "l2": "5.4 整合营销",
+  "facts": [
+   {
+    "logic": "营销日历表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "渠道资源排期表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "门店档期",
+    "platform_path": "/业务数据目录/零售/门店运营/门店营促销管理/促销活动",
+    "platform_name": "档期明细店铺表",
+    "type": "结构化-表",
+    "match": "精确"
+   }
+  ],
+  "knowledge_raw": "资源互斥排期规则L1",
+  "training_raw": "",
+  "reasoning_raw": "冲突判定+错峰推荐，冲突项逐项确认（不列训练）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似0、未匹配2（2项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "5.4-A04",
+  "name": "营销复盘归因报告生成",
+  "l1": "5 市场营销",
+  "l2": "5.4 整合营销",
+  "facts": [
+   {
+    "logic": "营销投放表",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "市场营销项目",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "POS活动前后对照",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "GMV指标",
+    "platform_path": "/指标数据目录/零售/门店运营",
+    "platform_name": "活动销售量",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "复盘框架模板L1（流程）",
+  "training_raw": "活动效果归因COT",
+  "reasoning_raw": "复盘归因报告，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+Chunk+推理实例",
+  "facts_note": "3项事实源：精确0、近似3、未匹配0"
+ },
+ {
+  "id": "5.5-A01",
+  "name": "AIGC 素材工厂（图文/短视频脚本/详情页批量生成）★",
+  "l1": "5 市场营销",
+  "l2": "5.5 内容营销",
+  "facts": [
+   {
+    "logic": "RAG品牌素材库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   }
+  ],
+  "knowledge_raw": "素材生产SOP L1（流程；发布闸门外挂5.5-A02）",
+  "training_raw": "品牌风格LoRA+素材赛马RL",
+  "reasoning_raw": "素材批量生成，逐项确认（H2发布前人审留痕）",
+  "form": "L1",
+  "red": "H2",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确1、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "5.5-A02",
+  "name": "营销内容合规检测（广告法/极限词/知识产权）",
+  "l1": "5 市场营销",
+  "l2": "5.5 内容营销",
+  "facts": [
+   {
+    "logic": "RAG法规库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "合规判定本体L2（规则+发布门禁人审留痕权限）",
+  "training_raw": "违规样本检测SFT",
+  "reasoning_raw": "合规/违规判定+预警，逐项确认（H2发布前强制人审）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "1项事实源：精确0、近似0、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "5.5-A03",
+  "name": "达人智能筛选与投放匹配",
+  "l1": "5 市场营销",
+  "l2": "5.5 内容营销",
+  "facts": [
+   {
+    "logic": "RAG达人库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "品牌人群包",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "调性/人群匹配规则L1",
+  "training_raw": "品牌×达人匹配COT",
+  "reasoning_raw": "达人排序推荐，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "5.5-A04",
+  "name": "达人投放效果归因与虚假数据识别（刷量/水军检测）",
+  "l1": "5 市场营销",
+  "l2": "5.5 内容营销",
+  "facts": [
+   {
+    "logic": "达人投放消耗/互动/转化数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "社媒互动流",
+    "platform_path": "/指标数据目录/品牌创意与营销/营销创作",
+    "platform_name": "互动增量",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "刷量异常模式阈值规则L1",
+  "training_raw": "虚假互动反作弊SFT",
+  "reasoning_raw": "刷量判定+效果归因报告，判定类逐项确认",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "5.6-A01",
+  "name": "媒介组合策略与预算分配优化（MMM）",
+  "l1": "5 市场营销",
+  "l2": "5.6 数字营销与媒介投放",
+  "facts": [
+   {
+    "logic": "分渠道投放消耗",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "POS销售",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "宏观变量",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "MMM贡献分解口径规则L1",
+  "training_raw": "MMM计量回归/COT数据集",
+  "reasoning_raw": "预算分配推荐+归因报告，摘要类抽检（预算生效走1.1）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似0、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "5.6-A02",
+  "name": "投放受众策略与人群包推荐",
+  "l1": "5 市场营销",
+  "l2": "5.6 数字营销与媒介投放",
+  "facts": [
+   {
+    "logic": "会员标签",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-标签",
+    "match": "未匹配"
+   },
+   {
+    "logic": "投放平台人群数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "人群包组合策略规则L1",
+  "training_raw": "lookalike人群扩展embedding",
+  "reasoning_raw": "人群包推荐，摘要类抽检（个体级红线归5.2-A04）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "5.6-A03",
+  "name": "广告创意生成（AIGC 素材赛马）",
+  "l1": "5 市场营销",
+  "l2": "5.6 数字营销与媒介投放",
+  "facts": [
+   {
+    "logic": "RAG高转化创意素材库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "产品FAB",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "生成-赛马-优选流程L1",
+  "training_raw": "创意生成LoRA+CTR偏好RL",
+  "reasoning_raw": "创意变体生成，摘要类抽检（发布合规经5.5-A02）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "5.6-A04",
+  "name": "创意效果预测与素材优选（CTR/CVR 预估）",
+  "l1": "5 市场营销",
+  "l2": "5.6 数字营销与媒介投放",
+  "facts": [
+   {
+    "logic": "素材特征",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "投放CTR/CVR回流数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "赛马晋级阈值规则L1",
+  "training_raw": "CTR/CVR预估SFT",
+  "reasoning_raw": "素材评分+优选推荐，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "5.6-A05",
+  "name": "投放智能出价与自动调价 ★",
+  "l1": "5 市场营销",
+  "l2": "5.6 数字营销与媒介投放",
+  "facts": [
+   {
+    "logic": "投放竞价/消耗/效果实时流水",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "策略包络配置表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "出价策略本体L2（规则+包络边界/超界熔断权限）",
+  "training_raw": "出价RL数据集（竞价环境反馈）",
+  "reasoning_raw": "调价指令+超界预警，包络内自动、超界逐项人审（H1强执行留人）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "5.6-A06",
+  "name": "投放异常检测与流量反作弊（消耗异常/效果劣化）",
+  "l1": "5 市场营销",
+  "l2": "5.6 数字营销与媒介投放",
+  "facts": [
+   {
+    "logic": "投放流水明细",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "点击/转化日志",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "异常模式检测阈值规则L1",
+  "training_raw": "作弊流量检测SFT",
+  "reasoning_raw": "异常预警+反作弊判定，预警类逐项确认",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "5.7-A01",
+  "name": "私域用户旅程与自动化触达编排",
+  "l1": "5 市场营销",
+  "l2": "5.7 私域营销与用户运营",
+  "facts": [
+   {
+    "logic": "会员主数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "企微/小程序行为事件表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "旅程配置",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "旅程编排本体L2（流程+触达审批/频控/退订权限语义）",
+  "training_raw": "触达时机COT（行为→动作）",
+  "reasoning_raw": "触达批次推荐+编排指令，批次级人工审批（H1，PIPL最小必要）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（3项平台缺失待补）"
+ },
+ {
+  "id": "5.7-A02",
+  "name": "社群运营内容助手（辅助型可标）",
+  "l1": "5 市场营销",
+  "l2": "5.7 私域营销与用户运营",
+  "facts": [
+   {
+    "logic": "RAG社群FAQ库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "品牌素材",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "文案信息",
+    "type": "非结构化-多模态",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "社群话术框架L0（Prompt模板）",
+  "training_raw": "社群语调轻量SFT",
+  "reasoning_raw": "内容/答疑草稿生成，摘要类抽检",
+  "form": "L0",
+  "red": "无",
+  "l5_raw": "Chunk+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "5.7-A03",
+  "name": "会员分层与权益智能推荐",
+  "l1": "5 市场营销",
+  "l2": "5.7 私域营销与用户运营",
+  "facts": [
+   {
+    "logic": "会员主数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "积分/消费表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "权益成本表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "分层权益本体L2（规则+PIPL个体级决策权限语义）",
+  "training_raw": "权益uplift匹配COT",
+  "reasoning_raw": "权益推荐，逐项确认（H2弱个体级决策留痕）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（3项平台缺失待补）"
+ },
+ {
+  "id": "5.7-A04",
+  "name": "用户流失预警与召回策略",
+  "l1": "5 市场营销",
+  "l2": "5.7 私域营销与用户运营",
+  "facts": [
+   {
+    "logic": "会员活跃/复购周期行为表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "交易表",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "召回响应历史",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "流失阈值与召回策略本体L2（规则+PIPL名单权限）",
+  "training_raw": "流失预测SFT",
+  "reasoning_raw": "流失评分预警+召回推荐，逐项确认（H2弱；触达随5.7-A01 H1）",
+  "form": "L2",
+  "red": "H1H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似1、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "5.8-A01",
+  "name": "营销素材智能打标与检索推荐",
+  "l1": "5 市场营销",
+  "l2": "5.8 营销绩效管理",
+  "facts": [
+   {
+    "logic": "素材资产库",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作/营销内容",
+    "platform_name": "文案信息",
+    "type": "非结构化-多模态",
+    "match": "近似"
+   },
+   {
+    "logic": "使用效果回流",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "营销标签树术语L1",
+  "training_raw": "多模态打标SFT",
+  "reasoning_raw": "打标分类+检索推荐，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "5.8-A02",
+  "name": "营销指标异动归因 ★（季总指标切入点同构：指标树自顶向下，季总 GMV/ROI 为入口逐层下钻定位异动源）",
+  "l1": "5 市场营销",
+  "l2": "5.8 营销绩效管理",
+  "facts": [
+   {
+    "logic": "营销域指标",
+    "platform_path": "/指标数据目录/品牌创意与营销/营销创作",
+    "platform_name": "社媒互动（品牌创意与营销指标库代表项）",
+    "type": "结构化-指标",
+    "match": "近似"
+   },
+   {
+    "logic": "POS交易",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "投放数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "指标树与下钻归因本体L2（术语+规则）",
+  "training_raw": "指标异动归因COT",
+  "reasoning_raw": "异动预警+归因简报，摘要类抽检",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段+Triple+推理实例",
+  "facts_note": "3项事实源：精确1、近似1、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "5.8-A03",
+  "name": "营销数据资产编目与口径治理",
+  "l1": "5 市场营销",
+  "l2": "5.8 营销绩效管理",
+  "facts": [
+   {
+    "logic": "营销数据资产元数据",
+    "platform_path": "/业务数据目录/品牌创意与营销/营销创作（+指标/维度/标签数据目录域切片）",
+    "platform_name": "营销域数据资产清单（目录侧元数据）",
+    "type": "结构化-元数据",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "口径统一本体L2（术语）",
+  "training_raw": "",
+  "reasoning_raw": "口径冲突判定+治理报告，冲突项逐项确认（与10.5-A01同构，不列训练）",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "1项事实源：精确0、近似1、未匹配0"
+ },
+ {
+  "id": "5.8-A04",
+  "name": "营销 ROI 归因（MTA/MMM）★",
+  "l1": "5 市场营销",
+  "l2": "5.8 营销绩效管理",
+  "facts": [
+   {
+    "logic": "投放明细",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "电商订单触点链路",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "会员ID映射",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "归因规则本体L2（MTA触点权重/MMM口径）",
+  "training_raw": "转化路径归因COT",
+  "reasoning_raw": "ROI贡献评分+归因报告，考核用途逐项人工裁定",
+  "form": "L2",
+  "red": "无",
+  "l5_raw": "字段+Triple+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（3项平台缺失待补）"
+ },
+ {
+  "id": "5.8-A05",
+  "name": "渠道与代理商绩效对标评级",
+  "l1": "5 市场营销",
+  "l2": "5.8 营销绩效管理",
+  "facts": [
+   {
+    "logic": "渠道销售/费用表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "代理商业绩数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "对标评级维度权重规则L1",
+  "training_raw": "多维对标评级COT",
+  "reasoning_raw": "绩效评分+评级报告，摘要类抽检（商务谈判留人）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "7.1-A01",
+  "name": "开店评估与选址销售预测 ★",
+  "l1": "7 零售运营",
+  "l2": "7.1 渠道管理",
+  "facts": [
+   {
+    "logic": "门店主数据",
+    "platform_path": "/业务数据目录/零售/渠道管理/开关改店执行/店铺信息",
+    "platform_name": "店铺明细信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "类比店POS",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "商圈客流",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "竞品密度",
+    "platform_path": "/业务数据目录/零售/门店运营/门店事务/门店竞品信息",
+    "platform_name": "商场排名",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "开店评估本体L2（规则：投资回报测算模型）",
+  "training_raw": "类比店销售预测SFT",
+  "reasoning_raw": "销售预测+回报测算报告，逐项确认（H1投资决策留人）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "4项事实源：精确1、近似2、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "7.1-A02",
+  "name": "关店评估与止损决策 ★",
+  "l1": "7 零售运营",
+  "l2": "7.1 渠道管理",
+  "facts": [
+   {
+    "logic": "门店P&L表",
+    "platform_path": "/业务数据目录/预算与经营计划/预算/损益预算目标",
+    "platform_name": "店铺损益信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "POS衰退曲线",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "租约",
+    "platform_path": "/业务数据目录/零售/渠道管理/合同信息管理/门店合同",
+    "platform_name": "合同店铺信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "人员成本表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "关店止损本体L2（规则：止损阈值/盈亏平衡）",
+  "training_raw": "历史关店案例COT",
+  "reasoning_raw": "止损建议判定+测算报告，逐项确认（H1资本/安置决策留人）",
+  "form": "L2",
+  "red": "H1",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "4项事实源：精确2、近似1、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "7.1-A03",
+  "name": "调改店方案评估与收益预测",
+  "l1": "7 零售运营",
+  "l2": "7.1 渠道管理",
+  "facts": [
+   {
+    "logic": "门店P&L",
+    "platform_path": "/业务数据目录/预算与经营计划/预算/损益预算目标",
+    "platform_name": "店铺损益信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "调改投入表",
+    "platform_path": "/业务数据目录/零售/渠道管理/开关改店执行/开改关店可行性申请",
+    "platform_name": "开改店可行性申请",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "同类店调改前后对比",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "调改收益回收测算规则L1",
+  "training_raw": "投入→产出收益COT",
+  "reasoning_raw": "收益预测+评估报告，摘要类抽检（拍板留人）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似1、未匹配1（1项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "7.1-A04",
+  "name": "渠道合同条款与装修造价智能审查",
+  "l1": "7 零售运营",
+  "l2": "7.1 渠道管理",
+  "facts": [
+   {
+    "logic": "RAG合同范本库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "历史合同台账",
+    "platform_path": "/业务数据目录/零售/渠道管理/合同信息管理/门店合同",
+    "platform_name": "合同店铺信息",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "装修报价清单",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "条款风险与造价偏差本体L2（规则+签批留痕权限）",
+  "training_raw": "条款抽取/风险检测SFT",
+  "reasoning_raw": "风险/偏差判定+预警，逐项确认（H2复核后签批）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似1、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补）"
+ },
+ {
+  "id": "7.2-A01",
+  "name": "门店销售预测（日/周/店-SKU 级）★",
+  "l1": "7 零售运营",
+  "l2": "7.2 线下门店运营",
+  "facts": [
+   {
+    "logic": "POS交易明细",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "门店主数据",
+    "platform_path": "/业务数据目录/零售/渠道管理/开关改店执行/店铺信息",
+    "platform_name": "店铺明细信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "节假日天气",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "预测口径规则L1（粒度/节假日修正）",
+  "training_raw": "店-SKU时序预测SFT",
+  "reasoning_raw": "预测数值底座，摘要类抽检（三组件共用）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+推理实例",
+  "facts_note": "4项事实源：精确3、近似0、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "7.2-A02",
+  "name": "门店销售归因简报（店长 AI 助手·组件一）★",
+  "l1": "7 零售运营",
+  "l2": "7.2 线下门店运营",
+  "facts": [
+   {
+    "logic": "消费7.2-A01预测",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "AI产出-模型输出",
+    "match": "未匹配"
+   },
+   {
+    "logic": "POS实际",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "门店指标",
+    "platform_path": "/指标数据目录/零售/门店运营",
+    "platform_name": "坪效（零售/门店运营指标库代表项）",
+    "type": "结构化-指标",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "归因简报模板L1（流程）",
+  "training_raw": "预测vs实际归因COT",
+  "reasoning_raw": "日/周归因简报报告，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确0、近似2、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "7.2-A03",
+  "name": "门店货品诊断：断码/滞销/结构（店长 AI 助手·组件二）★",
+  "l1": "7 零售运营",
+  "l2": "7.2 线下门店运营",
+  "facts": [
+   {
+    "logic": "门店库存表",
+    "platform_path": "/业务数据目录/零售/门店运营/门店货品/店铺盘点信息",
+    "platform_name": "库存快照",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "POS尺码销动",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单明细",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   }
+  ],
+  "knowledge_raw": "货品诊断本体L2（规则：断码/滞销阈值）",
+  "training_raw": "销存结构诊断COT",
+  "reasoning_raw": "诊断判定+补货/调拨建议（执行落A6-07 H2复核），判定类逐项",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似2、未匹配0"
+ },
+ {
+  "id": "7.2-A04",
+  "name": "门店智能排班（店长 AI 助手·组件三）★",
+  "l1": "7 零售运营",
+  "l2": "7.2 线下门店运营",
+  "facts": [
+   {
+    "logic": "排班考勤表",
+    "platform_path": "/业务数据目录/人力资源/假勤管理/考勤组",
+    "platform_name": "人店月考勤月报信息",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "客流预测",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "员工技能工时数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "排班合规本体L2（规则+工时法规/异议处理权限）",
+  "training_raw": "排班优化RL/SFT",
+  "reasoning_raw": "排班表推荐，逐项确认（H2店长确认生效）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "3项事实源：精确1、近似0、未匹配2（2项平台缺失待补，含跨锚产出消费）"
+ },
+ {
+  "id": "7.2-A05",
+  "name": "门店陈列推荐与出样组合 ★",
+  "l1": "7 零售运营",
+  "l2": "7.2 线下门店运营",
+  "facts": [
+   {
+    "logic": "门店空间/货架数据",
+    "platform_path": "/业务数据目录/零售/门店运营/门店营运管理/货架陈列",
+    "platform_name": "店铺货架陈列信息",
+    "type": "结构化-表",
+    "match": "近似"
+   },
+   {
+    "logic": "商品主数据",
+    "platform_path": "/业务数据目录/商品采购/管理商品目录/样品信息",
+    "platform_name": "商品属性主表",
+    "type": "结构化-表",
+    "match": "精确"
+   },
+   {
+    "logic": "陈列图像库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-图像",
+    "match": "未匹配"
+   },
+   {
+    "logic": "销售",
+    "platform_path": "/业务数据目录/零售/门店运营/门店销售/线下订单",
+    "platform_name": "销售订单",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "出样组合与陈列标准规则L1",
+  "training_raw": "陈列方案COT（空间×商品）",
+  "reasoning_raw": "陈列方案推荐，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+Chunk+推理实例",
+  "facts_note": "4项事实源：精确1、近似2、未匹配1（1项RAG/图谱/AI产出类知识目录待建）"
+ },
+ {
+  "id": "7.2-A06",
+  "name": "巡店智能检查（陈列/店务图像合规检测）",
+  "l1": "7 零售运营",
+  "l2": "7.2 线下门店运营",
+  "facts": [
+   {
+    "logic": "巡店图像流",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "非结构化-图像",
+    "match": "未匹配"
+   },
+   {
+    "logic": "陈列标准RAG库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "巡检项与合格阈值规则L1",
+  "training_raw": "陈列/店务违规检测SFT",
+  "reasoning_raw": "合规判定+巡检报告，违规项逐项确认",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（1项RAG/图谱/AI产出类知识目录待建，1项平台缺失待补）"
+ },
+ {
+  "id": "7.3-A01",
+  "name": "电商商品运营优化（选品/标题/搜索流量卡位）",
+  "l1": "7 零售运营",
+  "l2": "7.3 线上电商运营",
+  "facts": [
+   {
+    "logic": "电商商品数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "搜索关键词排名",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "品类销售",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "卡位/标题优化策略规则L1",
+  "training_raw": "标题生成SFT+选品COT",
+  "reasoning_raw": "选品/标题/卡位推荐，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+Chunk+推理实例",
+  "facts_note": "3项事实源：精确0、近似0、未匹配3（3项平台缺失待补）"
+ },
+ {
+  "id": "7.3-A02",
+  "name": "电商店铺经营诊断（流量/转化漏斗/大促节奏）",
+  "l1": "7 零售运营",
+  "l2": "7.3 线上电商运营",
+  "facts": [
+   {
+    "logic": "平台流量看板",
+    "platform_path": "/指标数据目录/品牌创意与营销/营销创作",
+    "platform_name": "浏览量增量",
+    "type": "结构化-指标",
+    "match": "近似"
+   },
+   {
+    "logic": "电商订单表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "漏斗基准阈值诊断框架L1",
+  "training_raw": "漏斗异层归因COT",
+  "reasoning_raw": "诊断报告+机会预警，摘要类抽检",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似1、未匹配1（1项平台缺失待补）"
+ },
+ {
+  "id": "7.3-A03",
+  "name": "电商营销活动策划与效果复盘",
+  "l1": "7 零售运营",
+  "l2": "7.3 线上电商运营",
+  "facts": [
+   {
+    "logic": "平台活动数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "历史大促效果",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "商品库存",
+    "platform_path": "/业务数据目录/零售/门店运营/门店货品/店铺盘点信息",
+    "platform_name": "库存快照",
+    "type": "结构化-表",
+    "match": "近似"
+   }
+  ],
+  "knowledge_raw": "策划-复盘SOP流程L1",
+  "training_raw": "大促案例策划SFT",
+  "reasoning_raw": "活动方案生成+复盘报告，摘要类抽检（策划采纳留人）",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+Chunk+推理实例",
+  "facts_note": "3项事实源：精确0、近似1、未匹配2（2项平台缺失待补）"
+ },
+ {
+  "id": "7.3-A04",
+  "name": "智能客服与售后工单智能处置",
+  "l1": "7 零售运营",
+  "l2": "7.3 线上电商运营",
+  "facts": [
+   {
+    "logic": "客服会话记录RAG",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-RAG知识库",
+    "match": "未匹配"
+   },
+   {
+    "logic": "工单表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "订单物流数据",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "售后政策库",
+    "platform_path": "知识目录待建",
+    "platform_name": "",
+    "type": "非结构化-文本",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "判责规则本体L2（规则+赔付兜底/敏感转人工权限）",
+  "training_raw": "意图识别与话术SFT",
+  "reasoning_raw": "判责判定+回复生成，赔付类逐项人审（H2兜底转人工）",
+  "form": "L2",
+  "red": "H2",
+  "l5_raw": "Chunk+单条语义+推理实例",
+  "facts_note": "4项事实源：精确0、近似0、未匹配4（2项RAG/图谱/AI产出类知识目录待建，2项平台缺失待补）"
+ },
+ {
+  "id": "7.4-A01",
+  "name": "分销与批发终端动销分析（含窜货检测）",
+  "l1": "7 零售运营",
+  "l2": "7.4 其他运营",
+  "facts": [
+   {
+    "logic": "分销/批发订单与库存表",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   },
+   {
+    "logic": "终端扫码/物流轨迹",
+    "platform_path": "待补（平台缺失）",
+    "platform_name": "",
+    "type": "结构化-表",
+    "match": "未匹配"
+   }
+  ],
+  "knowledge_raw": "窜货判定规则L1（区域价差/轨迹异常阈值）",
+  "training_raw": "窜货异常模式SFT",
+  "reasoning_raw": "动销分析报告+窜货判定预警，判定类逐项确认",
+  "form": "L1",
+  "red": "无",
+  "l5_raw": "字段+单条语义+推理实例",
+  "facts_note": "2项事实源：精确0、近似0、未匹配2（2项平台缺失待补）"
+ }
+]

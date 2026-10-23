@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AGROVOC SPARQLEndpoint</title>
+	<link href="/sparql/js/stile.css" rel="stylesheet" type="text/css" />
+  	<link href="https://unpkg.com/@triply/yasgui/build/yasgui.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://unpkg.com/@triply/yasgui/build/yasgui.min.js"></script>
+    <style>
+     /* uncomment the following line if you'd like to hide the endpoint selector and the button */
+     /* .yasgui .endpointText {display:none !important;} */
+     /* comment the following line to show the configuration button */
+     /* .yasgui .menuButton {display:none !important;} */
+    </style>
+  </head>
+  <body>
+  
+  <div id="header">
+    <h1><a href="/agrovoc" style="color:#ffffff;text-decoration:underline;">AGROVOC Thesaurus</a> - SPARQL service</h1>
+  </div>
+  <div id="emailAgrovoc">
+    <a href="mailto:Agrovoc@fao.org">Contact us</a>
+  </div>
+          <div id='yasgui'></div>
+		  
+    <script type="text/javascript" src='/sparql/js/sparqlUtils.js'></script>
+	<script type="text/javascript" src='/sparql/js/sparql_1_list.js'></script>
+	<script type="text/javascript" src='/sparql/js/sparql_2_list.js'></script>
+	<script type="text/javascript" src='/sparql/js/sparql_3_list.js'></script>
+	
+	<script type="text/javascript">
+	var yasgui = new Yasgui(document.getElementById("yasgui"), {
+	//Uncomment below to change the default endpoint
+	//Note: If you've already opened the YASGUI page before, you should first clear your
+	//local-storage cache before you will see the changes taking effect
+	//yasqe:{sparql:{endpoint:'http://agrovoc.review.fao.org/sparqlTemp'}}
+	yasqe:{sparql:{endpoint:'/sparql'}}
+	});
+
+	window.onload = function(e){
+		initSparqlQueries("examplesSparql_1", queries_1);
+		initSparqlQueries("examplesSparql_2", queries_2);
+		initSparqlQueries("examplesSparql_3", queries_3);
+		
+		/* part related to the initialization of yasgui logic, do not change it */
+		
+		var value = document.getElementsByClassName("controlbar")[0].getElementsByClassName("autocomplete")[0].value;
+		
+		document.getElementsByClassName("controlbar")[0].getElementsByClassName("autocomplete")[0].value=location.href;
+		
+		value = document.getElementsByClassName("controlbar")[0].getElementsByClassName("autocomplete")[0].value;
+		
+		const ke = new KeyboardEvent("keyup", {
+		     bubbles: true, cancelable: true, keyCode: 13
+		});
+		
+		document.getElementsByClassName("controlbar")[0].getElementsByClassName("autocomplete")[0].dispatchEvent(ke);
+		
+		/*document.getElementsByClassName("controlbar")[0].getElementsByClassName("selectize-input items has-options full has-items")[0].getElementsByTagName("input")[0].value=location.href;
+		document.getElementsByClassName("controlbar")[0].getElementsByClassName("selectize-input items has-options full has-items")[0].getElementsByTagName("input")[0].focus();
+        setTimeout(() => {
+			document.getElementsByClassName("controlbar")[0].getElementsByClassName("selectize-input items has-options full has-items")[0].getElementsByTagName("input")[0].blur();
+		} );*/
+		
+	}
+    </script>
+	
+	<h2> Query examples </h2>
+	
+	<h3>Simple queries</h3>
+	<ul id="examplesSparql_1"> </ul>
+	
+	<h3>Looking at dataset</h3>
+	<ul id="examplesSparql_2"> </ul>
+	
+	<h3>Mapping</h3>
+	<ul id="examplesSparql_3"> </ul>
+</body>
+</html>
+
+
+

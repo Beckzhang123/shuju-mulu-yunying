@@ -1,0 +1,55 @@
+{
+  "skill": "unstructured-data",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "公司积压了几十万份合同扫描件和客服录音，一直没人管，现在想治理起来给业务用，不知道该从清洗、标注还是元数据哪一步先做起。",
+      "expected_behavior": "路由入口应指向本卡（unstructured-data）：先入库规范化（命名规范+六字段基础元数据+敏感先脱敏）→清洗四步闭环（评估→制定→按模态选技术→抽样验证，验证不达标不带病进标注）→按'规模×规则明确度×精度要求'选标注三分法，全流程按 DAG 编排+版本追溯",
+      "notes": "正面场景: 文档/音视频治理不知从何入手"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "要给模型训练攒高质量数据集，标注外包出去总不放心，多人标注的质量怎么控、达到什么标准才算合格？",
+      "expected_behavior": "路由入口应指向本卡（unstructured-data）：标注三分法选型+质量判据——多人标注算 Kappa 系数，Kappa>0.8 才判高质量，不达标修标注指南重标（标签命名统一/粒度适中/一致性/可追溯）；标签 JSON 结构化存储并记录置信度；数据集走三大支柱四环节（主动学习筛选→Kappa 共识+双重校验→DVC 版本→评估迭代）",
+      "notes": "正面场景: 训练数据集构建与标注质量管控"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "训练数据量不够，我们在考虑做数据增强或者直接合成一批数据扩样，这两条路怎么选？扩出来的数据质量怎么评估？",
+      "expected_behavior": "路由入口应指向本卡（unstructured-data）：增强守'合理性+适度性'（KL 散度查分布一致性，模型对算子敏感则停用）；合成按数据类型选 GAN/扩散/模拟生成，FID 评真实性、Inception Score 评多样性、差分隐私保合规；判停——增强/合成后 F1 不升反降则停扩样查分布",
+      "notes": "正面场景: 增强 vs 合成选型与质量评估"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "家里要装修了，全屋定制的柜体用多层实木板还是颗粒板，帮我拿个主意？",
+      "expected_behavior": "不应调用本卡：家装消费决策，与非结构化数据治理无关，不应触发本书路由入口",
+      "notes": "纯诱饵: 生活决策，容错 0"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "帮我排一下这周日程：上午十点健身，下午两点部门开会，晚上六点家庭聚餐，中间怎么衔接顺一点？",
+      "expected_behavior": "不应调用本卡：个人日程安排，无数据治理诉求",
+      "notes": "纯诱饵: 日常琐事，容错 0"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "金融合同信息提取的场景，老板要求自动化率必须冲到 95% 以上，人工复核环节能不能砍掉，反正模型准确率也挺高的？",
+      "expected_behavior": "边界判断: 高风险场景干预率一刀切是反例（ce44）——应触发本卡并拒绝：金融合同人工干预率须≤3%，高风险场景不得为凑自动化率压缩人工复核；指标核算发现高风险场景干预率超标应回标注环节改半自动，不得放行",
+      "notes": "边界: B 段——干预率按风险分级，禁止一刀切砍复核"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "cross_skill",
+      "prompt": "我们要启动一个推荐算法项目：特征工程怎么做、模型怎么评估、新模型怎么灰度上线、上线后漂移了怎么监控，整个项目流程怎么管？",
+      "expected_behavior": "应触发同书兄弟卡 data-science-ai（cap.idm.data-science-ai，八活动 P-C-D-O：输入三型/评估三方法/灰度 5%/三反馈闭环），本卡不应被路由命中——本卡管数据加工流水线，以模型为中心的项目全流程归 data-science-ai（also_read 指向）",
+      "notes": "跨 skill 混淆: 训练数据集话题的相邻但模型项目语境，sibling_target=data-science-ai"
+    }
+  ]
+}

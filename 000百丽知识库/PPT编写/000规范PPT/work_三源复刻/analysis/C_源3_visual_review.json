@@ -1,0 +1,7177 @@
+{
+ "report_type": "C_visual_review_复原复刻",
+ "role": "C代理：视觉设计与批评（Kimi协议四代理）",
+ "source_label": "源3《非结构化数据治理立项v2.0》",
+ "mode": "复原复刻（不重设计；合同问题退回不偷修；色值频率不当语义）",
+ "inputs": {
+  "contracts": "contract/源3_page_plan_p1..p25.json（25/25 PASS）",
+  "facts": "analysis/A_源3_facts.json",
+  "semantics": [
+   "analysis/B_源3a_relations.json(p1-13)",
+   "analysis/B_源3b_relations.json(p14-25, grpSp级rot修正)"
+  ],
+  "renders_source": "renders/源3_p01-01.png…p25-25.png（25张全读+重点页裁剪放大）",
+  "renders_compare": "renders/源3全/（pXX_源-奇/刻-偶 + 指标.json）",
+  "replica": "build/源3_复刻对照稿.pptx（只读，50页交错：奇=源拷贝 偶=复刻；已跑绑定回填补丁）",
+  "id_maps": "build/源3_id_maps.json",
+  "design_system": "/workspace/.claude/skills/ZhangBaili_PPT/references/belle_design_system_v3.md"
+ },
+ "color_discipline": "全部色值来自A_facts XML实测；主题链=theme1（accent2=00B900百丽绿）；绿系家族语义按位置/形状/标注联合判定，不以出现频率赋义",
+ "pages": {
+  "p1": {
+   "schema_check": {
+    "adopted": "版式承载型封面：页面级唯一对象=主标题文本框(7)两行“非结构化数据治理项目/宣贯”00B050·40pt·加粗居中(y185-338)；城市3D大图/AI元素/品牌标语“让时尚与活力绽放”/底部绿带全在版式17_自定义版式",
+    "rejected": [
+     "给页面补任何装饰对象（源页面0装饰，复原红线）",
+     "把两行标题拆成两个文本框（源为单框双段）"
+    ],
+    "reason": "A实测top_level=1且fill=noFill；渲染证实视觉主体均在版式；复原模式页面层只复刻文本框7"
+   },
+   "visual_reading": {
+    "focus": "居中两行绿标题（版式留白中心）——唯一前景",
+    "start": "主标题→下方版式标语带→底部绿带",
+    "zones": "标题区(y185-338中央)/版式装饰区(全幅背景)/底部标语带",
+    "channels": "前景仅00B050绿字；背景3D城市+绿色弧线均版式继承",
+    "feedback_vs_forward": "无关系语义"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "17_自定义版式",
+    "counts": {
+     "top_level": 1,
+     "recursive_total": 1,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 1,
+     "sp_top_level": 1,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "标题区(y185-338中央)/版式装饰区(全幅背景)/底部标语带"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "复刻0装饰依赖版式随稿携带；对照稿渲染指标0.00%（版式链已随稿）"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U1 装饰归属",
+     "ruling": "裁定=版式承载，页面不补一物（实测0对象）"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 187,
+    "nodes": 3,
+    "edges": 2,
+    "primary_relation": "converges",
+    "unresolved_count": 1
+   }
+  },
+  "p2": {
+   "schema_check": {
+    "adopted": "同构目录过渡页（章一高亮）：单文本框(6)承载五条目，当前章“一、项目背景和目标”00B050加粗高亮、其余四项白色弱化；目录绿条横幅+3D积木装饰在版式19",
+    "rejected": [
+     "把五条目拆五个文本框（源单框五段runs换色）",
+     "给高亮条目加底色块（源用字色非底色）"
+    ],
+    "reason": "A实测p2/p6/p10/p19/p21五页同版式19+同构文本框(232.9,180.85,385.55x248.4)，仅段run色不同"
+   },
+   "visual_reading": {
+    "focus": "绿色高亮的当前章条目",
+    "start": "左上“目录|CONTENTS”绿条→五条目纵向→右侧3D积木",
+    "zones": "目录条目区(x233-618,y181-429)/右侧3D装饰区",
+    "channels": "高亮=00B050粗体；弱化=白字（版式深底上）",
+    "feedback_vs_forward": "五条目为章节并列序，非流程"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "19_自定义版式",
+    "counts": {
+     "top_level": 1,
+     "recursive_total": 1,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 1,
+     "sp_top_level": 1,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "目录条目区(x233-618,y181-429)/右侧3D装饰区"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "五页共用版式19+同构框，复刻指标全0.00%（p2/p6/p10/p19/p21）"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U1 装饰归属",
+     "ruling": "同p1：版式承载，页面仅文本框6"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 94,
+    "nodes": 2,
+    "edges": 1,
+    "primary_relation": "converges",
+    "unresolved_count": 1
+   }
+  },
+  "p3": {
+   "schema_check": {
+    "adopted": "定义引条+双证据带卡片墙：顶部白皮书定义灰字引条；两条浅绿圆角大容器各顶一枚绿色标签——“国家/行业”带4张白卡（2024数据要素×新质生产力→2023数据资产管理→2022数据要素流通+白皮书2023版，左→右年份倒序）、“企业实践”带3张痛点卡（海量数据/数据孤岛/治理挑战）",
+    "rejected": [
+     "按时间正序重排政策卡（源为2024→2023→2022倒序+白皮书殿后）",
+     "把两带读成因果链（并列证据带）",
+     "把卡内红字当错误修改（源强调）"
+    ],
+    "reason": "渲染阅图证实双带并列+卡序；A实测00B050标签×2、FFFFFF卡底、0D0D0D正文"
+   },
+   "visual_reading": {
+    "focus": "两条证据带的绿色带名标签与四张政策卡",
+    "start": "标题“项目背景和目标--1.1外部背景”→定义引条→国家/行业带→企业实践带",
+    "zones": "标题区(y16-48)/定义引条带/上证据带(y~120-300)/下证据带(y~310-525)",
+    "channels": "带标签00B050绿；容器浅绿底；卡片白底黑字；关键数字绿色强调",
+    "feedback_vs_forward": "证据并列，无前后向"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 20,
+     "recursive_total": 30,
+     "group_containers": 4,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 26,
+     "sp_top_level": 18,
+     "sp_in_group": 8,
+     "special_prst_recursive": 6
+    },
+    "pictures": 0,
+    "zones_note": "标题区(y16-48)/定义引条带/上证据带(y~120-300)/下证据带(y~310-525)"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 4,
+     "0D0D0D": 4,
+     "00B900": 2
+    },
+    "green_family_present": [
+     "00B900"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 4,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 303,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     },
+     {
+      "id": 6,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     }
+    ],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.06
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "两枚round2SameRect标签(6/303)flipV=1按A原值回填（WPS翻页标签高危）"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U? 卡序语义",
+     "ruling": "倒序+白皮书殿后为源设计，保持；不按时间正序重排"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 158,
+    "nodes": 13,
+    "edges": 2,
+    "primary_relation": "converges",
+    "unresolved_count": 0
+   }
+  },
+  "p4": {
+   "schema_check": {
+    "adopted": "三栏标签头+浅绿圆角容器对照页：①管理现状（3.3亿入湖+“是什么文件/谁来管/怎么管/用什么管”四问+202125689未知文件）②管理需求（一要管理二要支撑AI：企业大模型应用/大模型训练/源文“高质量预料”/FastData Foil数据融合/标签数据/已建立集团数据目录）③管理能力（数据平台2.0已具备非结构化数据管理能力+业务/技术/管理三属性释义行）；左中右三栏绿标签头+虚线图片证据",
+    "rejected": [
+     "把“四问”读成流程步骤（并列问句墙）",
+     "把右栏架构图当第三问答案（独立证据图）",
+     "给13条cxn补绑定（源全none，E1红线：复原不补）"
+    ],
+    "reason": "渲染证实三栏并列、四问为竖排问题墙；A实测13条cxn全无绑定（94/95/100/31/35/41/51/53/54/68/3/8/9），方向仅几何判读"
+   },
+   "visual_reading": {
+    "focus": "三栏各自的绿标签头与“四问”墙",
+    "start": "标题→左栏现状→中栏需求→右栏能力→底部跨栏小结",
+    "zones": "标题区/三栏容器(y~90-500)/栏内图文混排区",
+    "channels": "栏头00B900绿底白字；容器D2F0CD浅绿；正文0D0D0D；图标截图为pics(7张)",
+    "feedback_vs_forward": "三栏为“现状→需求→能力”递进对照（语义前后向由栏序承载，非箭头）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 82,
+     "recursive_total": 97,
+     "group_containers": 6,
+     "pictures": 7,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 13,
+     "cxnSp_top_level": 13,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 71,
+     "sp_top_level": 59,
+     "sp_in_group": 12,
+     "special_prst_recursive": 30
+    },
+    "pictures": 7,
+    "zones_note": "标题区/三栏容器(y~90-500)/栏内图文混排区"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "D2F0CD": 6,
+     "0D0D0D": 6,
+     "FFFFFF": 3,
+     "00B900": 3,
+     "D3F0CE": 2
+    },
+    "green_family_present": [
+     "00B900",
+     "D3F0CE",
+     "D2F0CD"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 94,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       74.2,
+       300.35,
+       26.55,
+       19.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 95,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       73.25,
+       322.8,
+       26.65,
+       21.7
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 100,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       235.6,
+       298.85,
+       20.85,
+       0.95
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 31,
+      "prst": "line",
+      "geom_pt": [
+       346.1,
+       395.8,
+       0.95,
+       121.95
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 35,
+      "prst": "line",
+      "geom_pt": [
+       348.65,
+       396.7,
+       135.9,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 41,
+      "prst": "line",
+      "geom_pt": [
+       348.65,
+       516.8,
+       265.35,
+       0.35
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 51,
+      "prst": "line",
+      "geom_pt": [
+       611.3,
+       460.8,
+       0.95,
+       56.8
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 53,
+      "prst": "line",
+      "geom_pt": [
+       484.05,
+       461.75,
+       127.55,
+       1.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 54,
+      "prst": "line",
+      "geom_pt": [
+       482.7,
+       395.8,
+       0.95,
+       66.1
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 68,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       599.9,
+       409.8,
+       0.0,
+       25.15
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 3,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       223.6,
+       345.05,
+       20.85,
+       0.95
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 8,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       225.6,
+       321.45,
+       20.85,
+       0.95
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 9,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       72.6,
+       320.4,
+       26.85,
+       0.8
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 94,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       74.2,
+       300.35,
+       26.55,
+       19.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 95,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       73.25,
+       322.8,
+       26.65,
+       21.7
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 100,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       235.6,
+       298.85,
+       20.85,
+       0.95
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 31,
+      "prst": "line",
+      "geom_pt": [
+       346.1,
+       395.8,
+       0.95,
+       121.95
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 35,
+      "prst": "line",
+      "geom_pt": [
+       348.65,
+       396.7,
+       135.9,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 41,
+      "prst": "line",
+      "geom_pt": [
+       348.65,
+       516.8,
+       265.35,
+       0.35
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 51,
+      "prst": "line",
+      "geom_pt": [
+       611.3,
+       460.8,
+       0.95,
+       56.8
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 53,
+      "prst": "line",
+      "geom_pt": [
+       484.05,
+       461.75,
+       127.55,
+       1.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 54,
+      "prst": "line",
+      "geom_pt": [
+       482.7,
+       395.8,
+       0.95,
+       66.1
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 68,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       599.9,
+       409.8,
+       0.0,
+       25.15
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 3,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       223.6,
+       345.05,
+       20.85,
+       0.95
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 8,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       225.6,
+       321.45,
+       20.85,
+       0.95
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 9,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       72.6,
+       320.4,
+       26.85,
+       0.8
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 6,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 32,
+      "prst": "custGeom",
+      "rot": "16200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 145.35,
+      "y_pt": 363.35,
+      "w_pt": 36.2,
+      "h_pt": 56.3
+     },
+     {
+      "id": 94,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 74.2,
+      "y_pt": 300.35,
+      "w_pt": 26.55,
+      "h_pt": 19.3
+     },
+     {
+      "id": 100,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 235.6,
+      "y_pt": 298.85,
+      "w_pt": 20.85,
+      "h_pt": 0.95
+     },
+     {
+      "id": 303,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     },
+     {
+      "id": 39,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     },
+     {
+      "id": 31,
+      "prst": "line",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 346.1,
+      "y_pt": 395.8,
+      "w_pt": 0.95,
+      "h_pt": 121.95
+     },
+     {
+      "id": 41,
+      "prst": "line",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 348.65,
+      "y_pt": 516.8,
+      "w_pt": 265.35,
+      "h_pt": 0.35
+     },
+     {
+      "id": 53,
+      "prst": "line",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 484.05,
+      "y_pt": 461.75,
+      "w_pt": 127.55,
+      "h_pt": 1.05
+     },
+     {
+      "id": 54,
+      "prst": "line",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 482.7,
+      "y_pt": 395.8,
+      "w_pt": 0.95,
+      "h_pt": 66.1
+     },
+     {
+      "id": 68,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 599.9,
+      "y_pt": 409.8,
+      "w_pt": 0.0,
+      "h_pt": 25.15
+     },
+     {
+      "id": 74,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     },
+     {
+      "id": 3,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 223.6,
+      "y_pt": 345.05,
+      "w_pt": 20.85,
+      "h_pt": 0.95
+     },
+     {
+      "id": 8,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 225.6,
+      "y_pt": 321.45,
+      "w_pt": 20.85,
+      "h_pt": 0.95
+     },
+     {
+      "id": 9,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 72.6,
+      "y_pt": 320.4,
+      "w_pt": 26.85,
+      "h_pt": 0.8
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p4",
+     "a_cxn_count": 13,
+     "replica_cxn_count": 13,
+     "expected_bindings": {
+      "none None->None idx(None,None)": 13
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 0.68
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "13条cxn全无绑定——复刻保持无绑定（正确）；方向判读记录于rebuild_spec.unbound_lines，禁在复刻中补绑定"
+    ],
+    "P2": [
+     "custGeom32 rot=270°等14处rot/flip按A回填；指标0.68%正常"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U? 无绑定线方向",
+     "ruling": "按几何端点贴合判读记录，保持源无绑定状态"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 219,
+    "nodes": 47,
+    "edges": 7,
+    "primary_relation": "converges",
+    "unresolved_count": 4
+   }
+  },
+  "p5": {
+   "schema_check": {
+    "adopted": "“三个100%”目标总图：顶部主题句+右侧三张100%徽章卡（支撑AI可用率/统一管理管控率/统一储存储存率，橙底100%字块）+左侧生命周期大轮——底部十大业务域×文档/图片/音频/视频/其它五类数据经“进”入环，右翼徽章沿环上升（进→存→管→出）、顶部三枚绿六边形（AI应用/前端产品/协同应用）承载产品群（百策/百明/OTB/单品运营大脑/丽影/大麦/丽选/百观/转正IM）、左翼下降回流构成闭环；环心双枢纽=数据目录（齿轮管理环·非结构化数据）↔数据平台；两条下箭头自六边形区落向七枚治理动作pill",
+    "rejected": [
+     "把大轮读成单向顺时针流程（左右翼方向相反：右翼上升进→出、左翼下降出→进，回环而非循环推进）",
+     "给四条长箭头(129/165/136/158)补绑定或精指端点",
+     "把组合19/20两枚回声球当冗余删除（源设计保留）",
+     "把七治理动作pill读成流程步骤（动作清单）"
+    ],
+    "reason": "渲染阅图+裁剪放大证实环向与徽章分布；A实测四条长箭头全无绑定、下箭头453/42无绑定"
+   },
+   "visual_reading": {
+    "focus": "中央大轮双枢纽与右侧三徽章卡",
+    "start": "主题句→右侧三卡（自上而下）→中央环底部“进”→沿右翼上行→顶部六边形产品群（出）→左翼下行回流",
+    "zones": "标题句带(y~66-100)/右侧三卡列/中央轮全幅/底部域区+五类数据/顶部三六边形区/底部七pill带",
+    "channels": "徽章橙C58C05/BF8500/FFF0CC系；轮体绿系46AB34/D3F0CE；正文0D0D0D；16处FFFFFF卡底",
+    "feedback_vs_forward": "生命周期回环=右翼前进（进→出）、左翼回流（出→进），双翼非同向"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 90,
+     "recursive_total": 247,
+     "group_containers": 53,
+     "pictures": 4,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 7,
+     "cxnSp_top_level": 7,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 183,
+     "sp_top_level": 73,
+     "sp_in_group": 110,
+     "special_prst_recursive": 46
+    },
+    "pictures": 4,
+    "zones_note": "标题句带(y~66-100)/右侧三卡列/中央轮全幅/底部域区+五类数据/顶部三六边形区/底部七pill带"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 16,
+     "46AB34": 4,
+     "D3F0CE": 2,
+     "C58C05": 1,
+     "FFF0CC": 1,
+     "BF8500": 1,
+     "00B050": 1
+    },
+    "green_family_present": [
+     "00B050",
+     "D3F0CE",
+     "46AB34"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 129,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       576.9,
+       187.01,
+       86.15,
+       299.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 165,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       589.02,
+       134.51,
+       104.05,
+       355.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 136,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       34.06,
+       188.79,
+       65.15,
+       294.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 158,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       6.76,
+       121.12,
+       81.0,
+       366.52
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 44,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       279.5,
+       253.85,
+       18.25,
+       32.65
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 47,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       349.7,
+       188.5,
+       0.25,
+       76.25
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "begin_only",
+      "begin": [
+       46,
+       "0"
+      ],
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 48,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       401.85,
+       253.85,
+       21.2,
+       32.65
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 129,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       576.9,
+       187.01,
+       86.15,
+       299.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 165,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       589.02,
+       134.51,
+       104.05,
+       355.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 136,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       34.06,
+       188.79,
+       65.15,
+       294.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 158,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       6.76,
+       121.12,
+       81.0,
+       366.52
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 44,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       279.5,
+       253.85,
+       18.25,
+       32.65
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 48,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       401.85,
+       253.85,
+       21.2,
+       32.65
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 53,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 76,
+      "prst": "arc",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 238.45,
+      "y_pt": 213.05,
+      "w_pt": 235.65,
+      "h_pt": 179.65
+     },
+     {
+      "id": 168,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 131.65,
+      "y_pt": 370.45,
+      "w_pt": 437.35,
+      "h_pt": 67.25
+     },
+     {
+      "id": 76,
+      "prst": "arc",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 238.45,
+      "y_pt": 213.05,
+      "w_pt": 235.65,
+      "h_pt": 179.65
+     },
+     {
+      "id": 168,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 131.65,
+      "y_pt": 370.45,
+      "w_pt": 437.35,
+      "h_pt": 67.25
+     },
+     {
+      "id": 129,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 576.9,
+      "y_pt": 187.01,
+      "w_pt": 86.15,
+      "h_pt": 299.05
+     },
+     {
+      "id": 165,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 589.02,
+      "y_pt": 134.51,
+      "w_pt": 104.05,
+      "h_pt": 355.9
+     },
+     {
+      "id": 136,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 34.06,
+      "y_pt": 188.79,
+      "w_pt": 65.15,
+      "h_pt": 294.0
+     },
+     {
+      "id": 158,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 6.76,
+      "y_pt": 121.12,
+      "w_pt": 81.0,
+      "h_pt": 366.52
+     },
+     {
+      "id": 140,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 13.11,
+      "y_pt": 160.12,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 38,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 675.16,
+      "y_pt": 160.12,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 139,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 59.96,
+      "y_pt": 326.74,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 39,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 612.66,
+      "y_pt": 326.74,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 137,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 93.24,
+      "y_pt": 481.96,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 138,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 66.05,
+      "y_pt": 420.42,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 40,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 565.99,
+      "y_pt": 481.96,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 41,
+      "prst": "ellipse",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 599.7,
+      "y_pt": 420.42,
+      "w_pt": 16.62,
+      "h_pt": 16.62
+     },
+     {
+      "id": 44,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 279.5,
+      "y_pt": 253.85,
+      "w_pt": 18.25,
+      "h_pt": 32.65
+     },
+     {
+      "id": 47,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 349.7,
+      "y_pt": 188.5,
+      "w_pt": 0.25,
+      "h_pt": 76.25
+     },
+     {
+      "id": 48,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 401.85,
+      "y_pt": 253.85,
+      "w_pt": 21.2,
+      "h_pt": 32.65
+     },
+     {
+      "id": 49,
+      "prst": "hexagon",
+      "rot": "1895605",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 251.1,
+      "y_pt": 217.2,
+      "w_pt": 38.65,
+      "h_pt": 37.35
+     },
+     {
+      "id": 50,
+      "prst": "hexagon",
+      "rot": "1895605",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 253.75,
+      "y_pt": 220.0,
+      "w_pt": 33.4,
+      "h_pt": 32.25
+     },
+     {
+      "id": 52,
+      "prst": "hexagon",
+      "rot": "1895605",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 412.2,
+      "y_pt": 218.5,
+      "w_pt": 38.65,
+      "h_pt": 37.35
+     },
+     {
+      "id": 53,
+      "prst": "hexagon",
+      "rot": "1895605",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 414.8,
+      "y_pt": 221.05,
+      "w_pt": 33.4,
+      "h_pt": 32.25
+     },
+     {
+      "id": 408,
+      "prst": "hexagon",
+      "rot": "1895605",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 455.76,
+      "y_pt": 65.43,
+      "w_pt": 49.41,
+      "h_pt": 42.6
+     },
+     {
+      "id": 409,
+      "prst": "hexagon",
+      "rot": "1895605",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 459.12,
+      "y_pt": 68.33,
+      "w_pt": 42.69,
+      "h_pt": 36.8
+     },
+     {
+      "id": 82,
+      "prst": "ellipse",
+      "rot": "21408007",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 362.33,
+      "y_pt": 121.03,
+      "w_pt": 223.99,
+      "h_pt": 53.45
+     },
+     {
+      "id": 83,
+      "prst": "custGeom",
+      "rot": "21408007",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 390.37,
+      "y_pt": 146.06,
+      "w_pt": 176.34,
+      "h_pt": 28.01
+     },
+     {
+      "id": 453,
+      "prst": "downArrow",
+      "rot": "16200000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 245.45,
+      "y_pt": 320.2,
+      "w_pt": 19.85,
+      "h_pt": 55.0
+     },
+     {
+      "id": 42,
+      "prst": "downArrow",
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 437.05,
+      "y_pt": 318.9,
+      "w_pt": 19.85,
+      "h_pt": 55.0
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p5",
+     "a_cxn_count": 7,
+     "replica_cxn_count": 7,
+     "expected_bindings": {
+      "begin 46->None idx(0,None)": 1,
+      "none None->None idx(None,None)": 6
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 4.03
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "四条长箭头129/165/136/158+下箭头453/42均无绑定：端点只贴大区，复刻按几何放置，不补绑定；四枚统一pill(呈现/管理/检索/服务)归属按视觉邻近挂双枢纽之间（B-U3裁定）"
+    ],
+    "P2": [
+     "渲染指标4.03%（源3次高）：热区x160-479pt中带，互相关零位移、相关系数0.994、OCR文本两侧一致——裁定为密图形栅格化噪声，非结构缺陷；29处rot/flip（arc76/ellipse168等flipH组）按A回填"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U1 四长箭头端点",
+     "ruling": "保留无绑定+按大区贴合记录"
+    },
+    {
+     "u": "B3a-U4 回声球身份",
+     "ruling": "按源保留（组合19/20不删）"
+    },
+    {
+     "u": "B3a-U6 缩放组合89层次",
+     "ruling": "以渲染证实为准记录（chOff缩放渲染于环心）"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 286,
+    "nodes": 30,
+    "edges": 2,
+    "primary_relation": "converges",
+    "unresolved_count": 6
+   }
+  },
+  "p6": {
+   "schema_check": {
+    "adopted": "同构目录过渡页（章二“二、项目思路”高亮），余同p2",
+    "rejected": [
+     "同p2"
+    ],
+    "reason": "与p2同版式19同构框，仅高亮段移位"
+   },
+   "visual_reading": {
+    "focus": "高亮条目二",
+    "start": "目录条目区",
+    "zones": "同p2",
+    "channels": "高亮00B050/其余白",
+    "feedback_vs_forward": "章节并列"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "19_自定义版式",
+    "counts": {
+     "top_level": 1,
+     "recursive_total": 1,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 1,
+     "sp_top_level": 1,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "同p2"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "指标0.00%"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U1",
+     "ruling": "同p2"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 91,
+    "nodes": 2,
+    "edges": 1,
+    "primary_relation": "converges",
+    "unresolved_count": 1
+   }
+  },
+  "p7": {
+   "schema_check": {
+    "adopted": "三栏双柱框架图：左栏业务面板（未来/现状截图）+系统面板，四条左向箭头旁标“业务结果度量×2/指导数据设计×2”；中栏数据目录面板——业务数据目录L1→L5五级链（链底NEW标注）+指标数据目录L1→L2→L3数据指标、L3业务对象↔指标容器“动态关联”、L5下挂非结构化数据（文件集/文件）与结构化数据（源系统/源表源字段）两盒、指标金字塔+业务/技术/管理三属性卡；右栏数仓面板五层堆叠（逻辑实体1-3跨业务系统汇聚建模）+两条大括号注（“业务操作信息化”/“业务管控的数据化”）",
+    "rejected": [
+     "把NEW(347)标注读成“L4新增”（几何更贴L5链底与肘形落点区——按“L5链新增/下挂新增”记录保留原位）",
+     "把大任意多边形348当语义节点（实测custGeom跨中右栏背景弧带）",
+     "给cxn320/321跨指标金字塔平行线硬指起止（无绑定，三阶平行装饰线）",
+     "把三属性卡连线到L5（无箭头，仅主题呼应）",
+     "把左栏四箭头改右向（源左向=受目录度量/指导）"
+    ],
+    "reason": "渲染+裁剪放大证实三栏结构与虚线关联；A实测18条cxn：10条both绑定+begin/end各1+6条none"
+   },
+   "visual_reading": {
+    "focus": "中栏数据目录面板（两目录链+动态关联）最密",
+    "start": "题句→左栏业务/系统面板→中栏目录链L1→L5→右栏数仓五层→两括号注",
+    "zones": "题句带/左栏面板组(y~100-500)/中栏目录面板/右栏数仓栈/两枚leftBrace括号带",
+    "channels": "F1F5FD淡蓝灰指标柱底×3、363636深灰、46AB34绿、6AC464虚线(cxn178)、F2F2F2浅灰",
+    "feedback_vs_forward": "左→中→右为“业务/系统—目录—数仓”对照；L3↔指标=双向动态关联（唯一明确双向）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 93,
+     "recursive_total": 124,
+     "group_containers": 5,
+     "pictures": 3,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 18,
+     "cxnSp_top_level": 17,
+     "cxnSp_in_group": 1,
+     "sp_recursive": 98,
+     "sp_top_level": 68,
+     "sp_in_group": 30,
+     "special_prst_recursive": 24
+    },
+    "pictures": 3,
+    "zones_note": "题句带/左栏面板组(y~100-500)/中栏目录面板/右栏数仓栈/两枚leftBrace括号带"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "F1F5FD": 3,
+     "363636": 3,
+     "46AB34": 2,
+     "F2F2F2": 2,
+     "FFFFFF": 2
+    },
+    "green_family_present": [
+     "46AB34"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 178,
+      "prst": "line",
+      "geom_pt": [
+       760.15,
+       346.87,
+       105.7,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       176,
+       "3"
+      ],
+      "end": [
+       180,
+       "1"
+      ],
+      "in_group": true
+     },
+     {
+      "cxn_id": 192,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       418.2,
+       348.95,
+       16.75,
+       38.96
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       164,
+       "2"
+      ],
+      "end": [
+       199,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 193,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       456.15,
+       349.95,
+       17.01,
+       37.21
+      ],
+      "rot": "16200000",
+      "flipH": "1",
+      "flipV": null,
+      "class": "begin_only",
+      "begin": [
+       164,
+       "2"
+      ],
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 197,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       481.22,
+       293.78,
+       39.1,
+       67.7
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       162,
+       "3"
+      ],
+      "end": [
+       150,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 320,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       528.01,
+       312.83,
+       71.64,
+       24.1
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 321,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       528.01,
+       350.57,
+       71.64,
+       24.1
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 335,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       117.75,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 336,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       186.23,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 337,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       393.35,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 338,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       461.83,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 339,
+      "prst": "line",
+      "geom_pt": [
+       446.06,
+       217.47,
+       0.0,
+       10.04
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       158,
+       "2"
+      ],
+      "end": [
+       160,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 340,
+      "prst": "line",
+      "geom_pt": [
+       446.06,
+       246.28,
+       0.0,
+       9.67
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       160,
+       "2"
+      ],
+      "end": [
+       161,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 341,
+      "prst": "line",
+      "geom_pt": [
+       446.06,
+       274.73,
+       0.0,
+       9.67
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       161,
+       "2"
+      ],
+      "end": [
+       162,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 342,
+      "prst": "line",
+      "geom_pt": [
+       446.06,
+       303.17,
+       0.0,
+       9.67
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       162,
+       "2"
+      ],
+      "end": [
+       163,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 343,
+      "prst": "line",
+      "geom_pt": [
+       446.06,
+       331.61,
+       0.0,
+       9.67
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       163,
+       "2"
+      ],
+      "end": [
+       164,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 344,
+      "prst": "line",
+      "geom_pt": [
+       564.0,
+       216.85,
+       0.0,
+       10.8
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "end_only",
+      "begin": null,
+      "end": [
+       168,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 345,
+      "prst": "line",
+      "geom_pt": [
+       564.0,
+       246.42,
+       0.0,
+       9.32
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       168,
+       "2"
+      ],
+      "end": [
+       169,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 346,
+      "prst": "line",
+      "geom_pt": [
+       564.0,
+       274.52,
+       0.0,
+       9.87
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       169,
+       "2"
+      ],
+      "end": [
+       150,
+       "0"
+      ],
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 320,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       528.01,
+       312.83,
+       71.64,
+       24.1
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 321,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       528.01,
+       350.57,
+       71.64,
+       24.1
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 335,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       117.75,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 336,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       186.23,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 337,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       393.35,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 338,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       304.02,
+       461.83,
+       22.01,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 5,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 348,
+      "prst": "custGeom",
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 251.66,
+      "y_pt": 156.74,
+      "w_pt": 537.26,
+      "h_pt": 258.29
+     },
+     {
+      "id": 136,
+      "prst": "leftBrace",
+      "rot": "16200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 620.85,
+      "y_pt": 185.04,
+      "w_pt": 10.46,
+      "h_pt": 595.0
+     },
+     {
+      "id": 192,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 418.2,
+      "y_pt": 348.95,
+      "w_pt": 16.75,
+      "h_pt": 38.96
+     },
+     {
+      "id": 193,
+      "prst": "bentConnector3",
+      "rot": "16200000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 456.15,
+      "y_pt": 349.95,
+      "w_pt": 17.01,
+      "h_pt": 37.21
+     },
+     {
+      "id": 320,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 528.01,
+      "y_pt": 312.83,
+      "w_pt": 71.64,
+      "h_pt": 24.1
+     },
+     {
+      "id": 321,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 528.01,
+      "y_pt": 350.57,
+      "w_pt": 71.64,
+      "h_pt": 24.1
+     },
+     {
+      "id": 331,
+      "prst": "leftBrace",
+      "rot": "16200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 162.15,
+      "y_pt": 347.22,
+      "w_pt": 9.43,
+      "h_pt": 269.34
+     },
+     {
+      "id": 335,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 304.02,
+      "y_pt": 117.75,
+      "w_pt": 22.01,
+      "h_pt": 0.0
+     },
+     {
+      "id": 336,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 304.02,
+      "y_pt": 186.23,
+      "w_pt": 22.01,
+      "h_pt": 0.0
+     },
+     {
+      "id": 337,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 304.02,
+      "y_pt": 393.35,
+      "w_pt": 22.01,
+      "h_pt": 0.0
+     },
+     {
+      "id": 338,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 304.02,
+      "y_pt": 461.83,
+      "w_pt": 22.01,
+      "h_pt": 0.0
+     },
+     {
+      "id": 339,
+      "prst": "line",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 446.06,
+      "y_pt": 217.47,
+      "w_pt": 0.0,
+      "h_pt": 10.04
+     },
+     {
+      "id": 348,
+      "prst": "custGeom",
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 251.66,
+      "y_pt": 156.74,
+      "w_pt": 537.26,
+      "h_pt": 258.29
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p7",
+     "a_cxn_count": 18,
+     "replica_cxn_count": 18,
+     "expected_bindings": {
+      "both 176->180 idx(3,1)": 1,
+      "both 164->199 idx(2,0)": 1,
+      "both 162->150 idx(3,1)": 1,
+      "both 158->160 idx(2,0)": 1,
+      "both 160->161 idx(2,0)": 1,
+      "both 161->162 idx(2,0)": 1,
+      "both 162->163 idx(2,0)": 1,
+      "both 163->164 idx(2,0)": 1,
+      "both 168->169 idx(2,0)": 1,
+      "both 169->150 idx(2,0)": 1,
+      "begin 164->None idx(2,None)": 1,
+      "end None->168 idx(None,0)": 1,
+      "none None->None idx(None,None)": 6
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 4.16
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "cxn320/321/335-338六条none线保留无绑定；cxn193 begin_only(164)/cxn344 end_only(168)按A保留半绑定"
+    ],
+    "P2": [
+     "渲染指标4.16%（源3最高）：热区pt x160-320/y135-270（业务目录L1-L5阶梯密排文字带），零位移、相关0.983-0.995、OCR两侧同文——裁定字形栅格化噪声非结构缺陷；13处rot/flip（348 custGeom rot180°+flipV、192/193肘形rot90°/270°、136 leftBrace rot270°）按A回填"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U2 NEW指代",
+     "ruling": "按“L5链新增/下挂新增”记录，位置原样"
+    },
+    {
+     "u": "B3a-U3 金字塔归属",
+     "ruling": "视觉邻近暗示，保留无绑定"
+    },
+    {
+     "u": "B3a-U6 空文本框47",
+     "ruling": "实测空框，如实复刻不删"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 320,
+    "nodes": 36,
+    "edges": 3,
+    "primary_relation": "converges",
+    "unresolved_count": 6
+   }
+  },
+  "p8": {
+   "schema_check": {
+    "adopted": "四列示例链：业务活动（女鞋设计需信息化共享）→业务流程（商品图片管理流程图标行）→(关系注“操作”)→系统功能（商品信息界面截图高亮“图片”字段）→(关系注“形成/储存形式”)→数据视角（L1商品采购…L5图片路径/名称/格式/规格，标注“文件形式储存”）",
+    "rejected": [
+     "把列间箭头读成数据流向（“操作/形成/储存形式”是关系标注非数据流）",
+     "给cxn84补齐endCxn（源悬空，见绑定抽查）",
+     "把界面截图重绘为原生框（源为图片）"
+    ],
+    "reason": "渲染证实四列+两枚关系标注；A实测14条cxn：8条both绑定+6条none；cxn84 end→77目标本页不存在"
+   },
+   "visual_reading": {
+    "focus": "高亮的“图片”字段截图与L4/L5层级",
+    "start": "标题→业务活动卡→业务流程图标→系统功能截图→数据视角L1-L5",
+    "zones": "标题带/四列内容区(y~90-480)/底部注释带",
+    "channels": "F1F5F8卡底、FFFFFF界面卡、绿色高亮框线、7张pics（界面/图标截图）",
+    "feedback_vs_forward": "左→右示例链单向推进（业务→数据的形成关系）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 69,
+     "recursive_total": 78,
+     "group_containers": 3,
+     "pictures": 7,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 14,
+     "cxnSp_top_level": 14,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 54,
+     "sp_top_level": 47,
+     "sp_in_group": 7,
+     "special_prst_recursive": 20
+    },
+    "pictures": 7,
+    "zones_note": "标题带/四列内容区(y~90-480)/底部注释带"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 4,
+     "F1F5F8": 3
+    },
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 40,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       156.75,
+       311.75,
+       0.0,
+       28.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 41,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       272.25,
+       241.65,
+       79.0,
+       180.6
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 88,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       737.68,
+       274.28,
+       40.5,
+       68.85
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       55,
+       "2"
+      ],
+      "end": [
+       86,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 89,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       805.75,
+       275.05,
+       40.5,
+       67.3
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       55,
+       "2"
+      ],
+      "end": [
+       87,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 11,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       723.5,
+       355.7,
+       0.0,
+       20.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 13,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       859.65,
+       356.55,
+       0.0,
+       20.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 52,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       458.4,
+       317.7,
+       0.0,
+       28.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 71,
+      "prst": "line",
+      "geom_pt": [
+       792.35,
+       180.05,
+       0.0,
+       10.1
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       215,
+       "2"
+      ],
+      "end": [
+       216,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 72,
+      "prst": "line",
+      "geom_pt": [
+       792.35,
+       207.15,
+       0.0,
+       10.1
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       216,
+       "2"
+      ],
+      "end": [
+       217,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 73,
+      "prst": "line",
+      "geom_pt": [
+       792.35,
+       234.25,
+       0.0,
+       10.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       217,
+       "2"
+      ],
+      "end": [
+       218,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 74,
+      "prst": "line",
+      "geom_pt": [
+       792.35,
+       262.15,
+       0.0,
+       9.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       218,
+       "2"
+      ],
+      "end": [
+       55,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 82,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       377.5,
+       391.3,
+       282.4,
+       71.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 84,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       665.68,
+       315.38,
+       1.3,
+       390.75
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       80,
+       "2"
+      ],
+      "end": [
+       77,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 17,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       585.5,
+       332.7,
+       53.7,
+       0.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       6,
+       "3"
+      ],
+      "end": [
+       8,
+       "1"
+      ],
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 40,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       156.75,
+       311.75,
+       0.0,
+       28.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 41,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       272.25,
+       241.65,
+       79.0,
+       180.6
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 11,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       723.5,
+       355.7,
+       0.0,
+       20.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 13,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       859.65,
+       356.55,
+       0.0,
+       20.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 52,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       458.4,
+       317.7,
+       0.0,
+       28.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 82,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       377.5,
+       391.3,
+       282.4,
+       71.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 3,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 41,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 272.25,
+      "y_pt": 241.65,
+      "w_pt": 79.0,
+      "h_pt": 180.6
+     },
+     {
+      "id": 105,
+      "prst": "custGeom",
+      "rot": "20797597",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 0.85,
+      "y_pt": 0.54,
+      "w_pt": 0.08,
+      "h_pt": 0.03
+     },
+     {
+      "id": 88,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 737.68,
+      "y_pt": 274.28,
+      "w_pt": 40.5,
+      "h_pt": 68.85
+     },
+     {
+      "id": 89,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 805.75,
+      "y_pt": 275.05,
+      "w_pt": 40.5,
+      "h_pt": 67.3
+     },
+     {
+      "id": 84,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 665.68,
+      "y_pt": 315.38,
+      "w_pt": 1.3,
+      "h_pt": 390.75
+     },
+     {
+      "id": 17,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 585.5,
+      "y_pt": 332.7,
+      "w_pt": 53.7,
+      "h_pt": 0.05
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p8",
+     "a_cxn_count": 14,
+     "replica_cxn_count": 14,
+     "expected_bindings": {
+      "both 55->86 idx(2,0)": 1,
+      "both 55->87 idx(2,0)": 1,
+      "both 215->216 idx(2,0)": 1,
+      "both 216->217 idx(2,0)": 1,
+      "both 217->218 idx(2,0)": 1,
+      "both 218->55 idx(2,0)": 1,
+      "both 80->77 idx(2,2)": 1,
+      "both 6->8 idx(3,1)": 1,
+      "none None->None idx(None,None)": 6
+     },
+     "match": false,
+     "notes": [
+      "A有副本无 x1: both 80->77 idx(2,2)",
+      "副本有A无 x1: begin 80->None idx(2,None)"
+     ]
+    },
+    "render_metric_pct": 0.63
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "cxn84(肘形 rot90°+flipV, x665.7 y315.4 竖长390pt) endCxn→77：A标注“目标id不在本页(可能跨页/已删)”——源文件自身悬空；复刻仅保留stCxn(80,idx2)为合理降级（几何保真、视觉无差），交付说明应记录该XML级差异（全源3唯一一处）"
+    ],
+    "P2": [
+     "88/89肘形rot=5400000组、105 custGeom rot≈336.6°小图形按A回填；指标0.63%正常"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U? cxn84终点",
+     "ruling": "源悬空（目标77本页不存在），复刻删端绑定+几何保真，记录在案"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 203,
+    "nodes": 30,
+    "edges": 2,
+    "primary_relation": "converges",
+    "unresolved_count": 3
+   }
+  },
+  "p9": {
+   "schema_check": {
+    "adopted": "三板对照图：①业务分类结构L1-L3（数据域→数据主题→业务对象/指标，Z=F(X,Y)）②逻辑数据L4-L5（逻辑数据实体→属性）③物理数据（源系统→源表/源文件集→物理字段），板间以映射注记衔接",
+    "rejected": [
+     "把Z=F(X,Y)当数学公式重排（源为分类函数示意）",
+     "把三板读成三泳道流程（静态分类对照）",
+     "给四条竖直无绑定线(178-181)补绑定"
+    ],
+    "reason": "渲染证实三板+公式注；A实测18条cxn：11both+1begin(259→257)+1end(236→247)+5none"
+   },
+   "visual_reading": {
+    "focus": "左板层级树与Z=F(X,Y)注记",
+    "start": "标题→左板L1-L3→中板L4-L5→右板物理数据→底部映射注",
+    "zones": "标题带/三板容器/板间映射带",
+    "channels": "C3E7C1浅绿节点×12、FFC000琥珀高亮×11、F1F5F8卡底×3、FFFFFF×5",
+    "feedback_vs_forward": "左→右为“业务分类→逻辑→物理”逐层具体化（单向）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 130,
+     "recursive_total": 134,
+     "group_containers": 1,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 18,
+     "cxnSp_top_level": 14,
+     "cxnSp_in_group": 4,
+     "sp_recursive": 115,
+     "sp_top_level": 115,
+     "sp_in_group": 0,
+     "special_prst_recursive": 41
+    },
+    "pictures": 0,
+    "zones_note": "标题带/三板容器/板间映射带"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "C3E7C1": 12,
+     "FFC000": 11,
+     "FFFFFF": 5,
+     "F1F5F8": 3
+    },
+    "green_family_present": [
+     "C3E7C1"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 135,
+      "prst": "bentConnector2",
+      "geom_pt": [
+       328.92,
+       216.32,
+       53.26,
+       66.18
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       140,
+       "6"
+      ],
+      "end": [
+       139,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 147,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       128.66,
+       237.93,
+       28.14,
+       31.99
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       141,
+       "6"
+      ],
+      "end": [
+       146,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 148,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       258.85,
+       206.95,
+       24.2,
+       31.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       228,
+       "6"
+      ],
+      "end": [
+       137,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 154,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       549.44,
+       174.32,
+       18.59,
+       53.8
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       156,
+       "6"
+      ],
+      "end": [
+       157,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 178,
+      "prst": "line",
+      "geom_pt": [
+       677.2,
+       170.94,
+       187.09,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 179,
+      "prst": "line",
+      "geom_pt": [
+       674.81,
+       205.23,
+       187.09,
+       0.17
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 180,
+      "prst": "line",
+      "geom_pt": [
+       674.81,
+       239.52,
+       187.09,
+       0.15
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 181,
+      "prst": "line",
+      "geom_pt": [
+       674.81,
+       273.82,
+       187.09,
+       0.22
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 224,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       412.47,
+       228.12,
+       34.76,
+       66.54
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       122,
+       "3"
+      ],
+      "end": [
+       226,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 227,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       256.87,
+       238.57,
+       20.91,
+       82.23
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       106,
+       "3"
+      ],
+      "end": [
+       267,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 229,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       413.44,
+       319.82,
+       36.71,
+       75.31
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       230,
+       "6"
+      ],
+      "end": [
+       231,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 232,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       755.85,
+       371.11,
+       106.66,
+       24.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       241,
+       "3"
+      ],
+      "end": [
+       240,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 233,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       755.85,
+       395.88,
+       106.66,
+       27.32
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       241,
+       "3"
+      ],
+      "end": [
+       243,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 235,
+      "prst": "line",
+      "geom_pt": [
+       674.91,
+       333.62,
+       187.09,
+       0.22
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 236,
+      "prst": "line",
+      "geom_pt": [
+       672.36,
+       458.97,
+       190.15,
+       0.05
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "end_only",
+      "begin": null,
+      "end": [
+       247,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 259,
+      "prst": "line",
+      "geom_pt": [
+       667.5,
+       395.73,
+       34.61,
+       0.15
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "begin_only",
+      "begin": [
+       257,
+       "6"
+      ],
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 261,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       551.21,
+       395.88,
+       22.78,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       260,
+       "6"
+      ],
+      "end": [
+       234,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 266,
+      "prst": "bentConnector2",
+      "geom_pt": [
+       315.9,
+       216.32,
+       5.86,
+       65.67
+      ],
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       140,
+       "2"
+      ],
+      "end": [
+       138,
+       "0"
+      ],
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 178,
+      "prst": "line",
+      "geom_pt": [
+       677.2,
+       170.94,
+       187.09,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 179,
+      "prst": "line",
+      "geom_pt": [
+       674.81,
+       205.23,
+       187.09,
+       0.17
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 180,
+      "prst": "line",
+      "geom_pt": [
+       674.81,
+       239.52,
+       187.09,
+       0.15
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 181,
+      "prst": "line",
+      "geom_pt": [
+       674.81,
+       273.82,
+       187.09,
+       0.22
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 235,
+      "prst": "line",
+      "geom_pt": [
+       674.91,
+       333.62,
+       187.09,
+       0.22
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 1,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 147,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 128.66,
+      "y_pt": 237.93,
+      "w_pt": 28.14,
+      "h_pt": 31.99
+     },
+     {
+      "id": 148,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 258.85,
+      "y_pt": 206.95,
+      "w_pt": 24.2,
+      "h_pt": 31.0
+     },
+     {
+      "id": 224,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 412.47,
+      "y_pt": 228.12,
+      "w_pt": 34.76,
+      "h_pt": 66.54
+     },
+     {
+      "id": 232,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 755.85,
+      "y_pt": 371.11,
+      "w_pt": 106.66,
+      "h_pt": 24.78
+     },
+     {
+      "id": 259,
+      "prst": "line",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 667.5,
+      "y_pt": 395.73,
+      "w_pt": 34.61,
+      "h_pt": 0.15
+     },
+     {
+      "id": 266,
+      "prst": "bentConnector2",
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 315.9,
+      "y_pt": 216.32,
+      "w_pt": 5.86,
+      "h_pt": 65.67
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p9",
+     "a_cxn_count": 18,
+     "replica_cxn_count": 18,
+     "expected_bindings": {
+      "both 140->139 idx(6,0)": 1,
+      "both 141->146 idx(6,2)": 1,
+      "both 228->137 idx(6,2)": 1,
+      "both 156->157 idx(6,2)": 1,
+      "both 122->226 idx(3,2)": 1,
+      "both 106->267 idx(3,2)": 1,
+      "both 230->231 idx(6,2)": 1,
+      "both 241->240 idx(3,1)": 1,
+      "both 241->243 idx(3,1)": 1,
+      "both 260->234 idx(6,2)": 1,
+      "both 140->138 idx(2,0)": 1,
+      "begin 257->None idx(6,None)": 1,
+      "end None->247 idx(None,1)": 1,
+      "none None->None idx(None,None)": 5
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 1.24
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "cxn178-181四条竖线无绑定保留；cxn259 begin_only/cxn236 end_only按A保留"
+    ],
+    "P2": [
+     "266 bentConnector2 rot180°+flipV按A回填；指标1.24%正常"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U? 映射注语义",
+     "ruling": "按B3a记录，板间对照保留原注记"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 421,
+    "nodes": 50,
+    "edges": 12,
+    "primary_relation": "converges",
+    "unresolved_count": 3
+   }
+  },
+  "p10": {
+   "schema_check": {
+    "adopted": "同构目录过渡页（章三“三、项目内容”高亮），余同p2",
+    "rejected": [
+     "同p2"
+    ],
+    "reason": "同构五页之三"
+   },
+   "visual_reading": {
+    "focus": "高亮条目三",
+    "start": "目录条目区",
+    "zones": "同p2",
+    "channels": "同p2",
+    "feedback_vs_forward": "章节并列"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "19_自定义版式",
+    "counts": {
+     "top_level": 1,
+     "recursive_total": 1,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 1,
+     "sp_top_level": 1,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "同p2"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "指标0.00%"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U1",
+     "ruling": "同p2"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 91,
+    "nodes": 2,
+    "edges": 1,
+    "primary_relation": "converges",
+    "unresolved_count": 1
+   }
+  },
+  "p11": {
+   "schema_check": {
+    "adopted": "自下而上三带能力框架：底带=非结构化数据梳理（业务/系统/数据梳理）+左翼“方法论补充”闭环（方法论编制→闭环验证→宣贯）；中带=非结构化数据治理（业务/技术/管理属性标准化+元数据采集→元数据识别→数据目录挂载）；顶带=非结构化数据平台能力补充（数据采集/数据存储/挂靠数据目录/数据应用四功能）；右翼“项目管理”（会议沟通/任务分解）双保障",
+    "rejected": [
+     "把三带读成时序流程（能力层级框架，自下而上支撑）",
+     "修正downArrow朝向（453 rot270°+flipH、10 rot90°+flipH是源内翻转换算，非朝向错误）",
+     "把“保障”注当流程节点"
+    ],
+    "reason": "渲染证实三带纵层+两翼；A实测rot组：432 custGeom flipV、407 rect rot180°、430 custGeom flipH、453/10 downArrow带rot+flipH"
+   },
+   "visual_reading": {
+    "focus": "中带治理三步（采集/识别/挂载）",
+    "start": "题句“四、项目内容--整体内容”→底带梳理→中带治理→顶带平台能力→两翼",
+    "zones": "题句带/三带(y~150-460)/左翼方法论闭环/右翼项目管理",
+    "channels": "43A13D深绿带×3、D3F0CE/B4E6AC/C3E7C1绿梯度、白卡",
+    "feedback_vs_forward": "底→顶支撑向；左翼“编制→闭环验证→宣贯”为小循环"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 62,
+     "recursive_total": 74,
+     "group_containers": 6,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 68,
+     "sp_top_level": 56,
+     "sp_in_group": 12,
+     "special_prst_recursive": 28
+    },
+    "pictures": 0,
+    "zones_note": "题句带/三带(y~150-460)/左翼方法论闭环/右翼项目管理"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "43A13D": 3,
+     "D3F0CE": 2,
+     "B4E6AC": 1,
+     "C3E7C1": 1
+    },
+    "green_family_present": [
+     "D3F0CE",
+     "C3E7C1",
+     "B4E6AC",
+     "43A13D"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 6,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 432,
+      "prst": "custGeom",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 23.85,
+      "y_pt": 129.25,
+      "w_pt": 171.35,
+      "h_pt": 353.8
+     },
+     {
+      "id": 407,
+      "prst": "rect",
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 811.68,
+      "y_pt": 126.82,
+      "w_pt": 121.75,
+      "h_pt": 400.69
+     },
+     {
+      "id": 430,
+      "prst": "custGeom",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 109.55,
+      "y_pt": 485.25,
+      "w_pt": 98.35,
+      "h_pt": 39.15
+     },
+     {
+      "id": 432,
+      "prst": "custGeom",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 23.85,
+      "y_pt": 129.25,
+      "w_pt": 171.35,
+      "h_pt": 353.8
+     },
+     {
+      "id": 453,
+      "prst": "downArrow",
+      "rot": "16200000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 200.95,
+      "y_pt": 324.85,
+      "w_pt": 19.85,
+      "h_pt": 55.0
+     },
+     {
+      "id": 10,
+      "prst": "downArrow",
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 758.0,
+      "y_pt": 324.85,
+      "w_pt": 19.85,
+      "h_pt": 55.0
+     }
+    ],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.34
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "页面0条cxn——全部层级关系由容器嵌套+箭头图形(downArrow)承载，复刻需按A的rot/flip原值回填downArrow组（WPS高危：rot+flipH组合）"
+    ],
+    "P2": [
+     "指标0.34%正常"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U? 三带语义",
+     "ruling": "能力层级框架非流程——按层级复刻"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 331,
+    "nodes": 12,
+    "edges": 1,
+    "primary_relation": "converges",
+    "unresolved_count": 3
+   }
+  },
+  "p12": {
+   "schema_check": {
+    "adopted": "中心循环图：中央圆环“治理方法论”为核，三节点顺时针循环（编制→试点验证→完善推广→回环），环周四张详情卡（宣贯&培训[定期+专题]/编制[参考内部方法&外部案例成初版…]/试点验证[L1零售域L3电商商品管理·商品图片试点]/完善&全域推广[总结试点完善+全域治理]），两条独立箭头自卡区接入环，环底“需求捕捉 供需直连”标签、环顶弧“培训”标签",
+    "rejected": [
+     "把三节点读成四节点（四卡是详情卡非环节）",
+     "把“需求捕捉/供需直连”当输入输出口（无箭头，环底标签）",
+     "把环改逆时针（渲染证实顺时针）"
+    ],
+    "reason": "渲染+裁剪放大证实顺时针三节点；A实测2条cxn均无绑定(3139/3141)+blockArc/arc环体rot组"
+   },
+   "visual_reading": {
+    "focus": "中央环与三节点",
+    "start": "题句两条→环心→顺时针三节点→按位置对应四卡→环底标签",
+    "zones": "题句带/中央环区(x~300-660,y~150-480)/四角卡区/环底标签带",
+    "channels": "00B900环主绿×3、FFB200琥珀强调×3、FFFFFF卡×3",
+    "feedback_vs_forward": "三节点循环=前向+回环（完善推广→编制回边）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 45,
+     "recursive_total": 55,
+     "group_containers": 2,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 2,
+     "cxnSp_top_level": 2,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 51,
+     "sp_top_level": 41,
+     "sp_in_group": 10,
+     "special_prst_recursive": 24
+    },
+    "pictures": 0,
+    "zones_note": "题句带/中央环区(x~300-660,y~150-480)/四角卡区/环底标签带"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "00B900": 3,
+     "FFB200": 3,
+     "FFFFFF": 3
+    },
+    "green_family_present": [
+     "00B900"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 3141,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       306.64,
+       198.07,
+       57.32,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 3139,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       583.94,
+       478.42,
+       57.32,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 3141,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       306.64,
+       198.07,
+       57.32,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 3139,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       583.94,
+       478.42,
+       57.32,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 2,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 63,
+      "prst": "blockArc",
+      "rot": "16200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 179.41,
+      "y_pt": 88.63,
+      "w_pt": 291.46,
+      "h_pt": 291.46
+     },
+     {
+      "id": 21,
+      "prst": "blockArc",
+      "rot": "16200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 0.06,
+      "y_pt": 0.25,
+      "w_pt": 0.46,
+      "h_pt": 0.46
+     },
+     {
+      "id": 113,
+      "prst": "arc",
+      "rot": "13500000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 326.61,
+      "y_pt": 200.01,
+      "w_pt": 297.69,
+      "h_pt": 297.69
+     },
+     {
+      "id": 127,
+      "prst": "arc",
+      "rot": "6300000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 330.21,
+      "y_pt": 185.93,
+      "w_pt": 297.69,
+      "h_pt": 297.69
+     },
+     {
+      "id": 21,
+      "prst": "blockArc",
+      "rot": "16200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 0.06,
+      "y_pt": 0.25,
+      "w_pt": 0.46,
+      "h_pt": 0.46
+     },
+     {
+      "id": 63,
+      "prst": "blockArc",
+      "rot": "16200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 179.41,
+      "y_pt": 88.63,
+      "w_pt": 291.46,
+      "h_pt": 291.46
+     },
+     {
+      "id": 113,
+      "prst": "arc",
+      "rot": "13500000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 326.61,
+      "y_pt": 200.01,
+      "w_pt": 297.69,
+      "h_pt": 297.69
+     },
+     {
+      "id": 119,
+      "prst": "ellipse",
+      "rot": "7200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 539.35,
+      "y_pt": 363.85,
+      "w_pt": 86.15,
+      "h_pt": 86.15
+     },
+     {
+      "id": 120,
+      "prst": "ellipse",
+      "rot": "7200000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 551.15,
+      "y_pt": 379.15,
+      "w_pt": 53.8,
+      "h_pt": 53.8
+     },
+     {
+      "id": 121,
+      "prst": "ellipse",
+      "rot": "14400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 337.4,
+      "y_pt": 363.85,
+      "w_pt": 86.15,
+      "h_pt": 86.15
+     },
+     {
+      "id": 122,
+      "prst": "ellipse",
+      "rot": "14400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 352.3,
+      "y_pt": 377.6,
+      "w_pt": 53.8,
+      "h_pt": 53.8
+     },
+     {
+      "id": 124,
+      "prst": "arc",
+      "rot": "6300000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 363.46,
+      "y_pt": 228.63,
+      "w_pt": 224.53,
+      "h_pt": 224.53
+     },
+     {
+      "id": 125,
+      "prst": "arc",
+      "rot": "14032682",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 367.19,
+      "y_pt": 236.87,
+      "w_pt": 224.53,
+      "h_pt": 224.53
+     },
+     {
+      "id": 127,
+      "prst": "arc",
+      "rot": "6300000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 330.21,
+      "y_pt": 185.93,
+      "w_pt": 297.69,
+      "h_pt": 297.69
+     },
+     {
+      "id": 147,
+      "prst": "chevron",
+      "rot": "20899793",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 631.89,
+      "y_pt": 427.56,
+      "w_pt": 17.18,
+      "h_pt": 17.18
+     },
+     {
+      "id": 148,
+      "prst": "chevron",
+      "rot": "2160000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 317.82,
+      "y_pt": 431.78,
+      "w_pt": 17.18,
+      "h_pt": 17.18
+     },
+     {
+      "id": 3139,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 583.94,
+      "y_pt": 478.42,
+      "w_pt": 57.32,
+      "h_pt": 0.0
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p12",
+     "a_cxn_count": 2,
+     "replica_cxn_count": 2,
+     "expected_bindings": {
+      "none None->None idx(None,None)": 2
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 1.36
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "cxn3139起点判读（试点验证卡底下方14pt）：按“试点验证卡→环底”记录；cxn3141同理——两条均保持无绑定"
+    ],
+    "P2": [
+     "blockArc63/21 rot270°、arc113 rot225°、arc127 rot105°等17处rot按A回填（弧形+rot为WPS高危组）；指标1.36%正常"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U1 3139起指",
+     "ruling": "按卡→环记录，保留无绑定"
+    },
+    {
+     "u": "B3a-U2 需求捕捉标签",
+     "ruling": "保留为环底标签，不添箭头"
+    },
+    {
+     "u": "B3a-U3 缩放残留组合",
+     "ruling": "以渲染可见性为准，如实复刻"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 261,
+    "nodes": 18,
+    "edges": 2,
+    "primary_relation": "converges",
+    "unresolved_count": 3
+   }
+  },
+  "p13": {
+   "schema_check": {
+    "adopted": "三列任务分解：业务梳理（业务调研/业务流程/业务BI，各附“补充调研/梳理…”绿标）、系统梳理（系统分布/系统功能+百丽系统清单）、数据梳理（L1数据域→L5属性阶梯+五级“补充”标注+源表/源文件）",
+    "rejected": [
+     "把三列读成先后流程（并行任务组）",
+     "把“补充”标读成新增节点（任务动作标注）",
+     "把602 rect rot=21600000当旋转（=360°等价0°，按A数值如实回填）"
+    ],
+    "reason": "渲染证实三列并行+L1-L5阶梯；A实测0条cxn、1处rot"
+   },
+   "visual_reading": {
+    "focus": "右列L1-L5阶梯与“补充”标注链",
+    "start": "题句→三列列头→各列任务块→右列阶梯",
+    "zones": "题句带/三列容器(y~130-500)/L1-L5阶梯区",
+    "channels": "FFFFFF卡底×3、绿标体系、灰阶梯",
+    "feedback_vs_forward": "三列并行；阶梯为层级非时序"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 47,
+     "recursive_total": 47,
+     "group_containers": 0,
+     "pictures": 2,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 45,
+     "sp_top_level": 45,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 2,
+    "zones_note": "题句带/三列容器(y~130-500)/L1-L5阶梯区"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 3
+    },
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 602,
+      "prst": "rect",
+      "rot": "21600000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 57.3,
+      "y_pt": 184.9,
+      "w_pt": 220.6,
+      "h_pt": 133.0
+     }
+    ],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.32
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "指标0.32%正常；602 rot值按A原值回填（数值等价360°）"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3a-U? 阶梯语义",
+     "ruling": "按层级阶梯复刻"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 213,
+    "nodes": 17,
+    "edges": 3,
+    "primary_relation": "converges",
+    "unresolved_count": 2
+   }
+  },
+  "p14": {
+   "schema_check": {
+    "adopted": "双面板治理流程图：左面板“数据目录挂载”(容器154)五步——采集范围（L4框59+A系统表/B系统表行60/68）→元数据采集（pic_no/pic_name/pic_route行102）→元数据识别（行24）→识别结果（结构化数据28/非结构化数据129·待治理）→L4：商品图片信息对照（验证完整）→volume挂靠(133)；右面板“属性标准化与属性补齐”（容器87）：属性标准化带57（业务/技术/管理三属性列58/61/65）+属性补齐带63（数仓关联属性判定→属性完整47/属性缺失49→数仓未采集→数仓采集124/数仓已采集但仍缺失→需源头补齐50→推动业务系统录入51→入数仓9）；两面板以cxn41（129→59，肘形绿线，旁注“验证完整”）与cxn2（133→87）衔接",
+    "rejected": [
+     "把cxn2终点改绑到属性标准化带57或补齐带63（XML地面真值=绑容器87整体——语义=标准化输出入右面板整体，两带共入口）",
+     "把L4下方双箭头合并为单箭头（84下指+97上指双图标与cxn41长绑定线并存是源设计，阅图证实）",
+     "删除rightBrace107/40两枚括号（虽意图不明，按几何保留）",
+     "把upArrow26“采集”改向下（保留源朝向，语义按9→112走廊读）",
+     "给数仓内图片10+数据表116的加号并列补方向（并列关系如实保留）"
+    ],
+    "reason": "A实测7条cxn全both绑定(41:129→59/2:133→87/52:124→47/53:124→49/54:49→50/64:49→51/79:51→9)；裁剪放大证实双图标+验证完整注+绿肘形走线"
+   },
+   "visual_reading": {
+    "focus": "左面板五步瀑布与右面板补齐闭环",
+    "start": "标题+副标题两条→左面板自上而下五步→cxn41/cxn2→右面板标准化三列→补齐分叉闭环",
+    "zones": "标题副标题带/左面板(x~60-370,y~60-512)/右面板(x~370-900)/右缘五枚rightBrace带(x~825-900)",
+    "channels": "面板标签绿、容器D2F0CD、白卡FFFFFF×2、cxn41绿肘形、五枚rightBrace rot90°/180°+flipH",
+    "feedback_vs_forward": "左面板单向瀑布；右面板补齐带含条件分叉闭环（缺失→数仓采集/源头补齐→回推）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 102,
+     "recursive_total": 116,
+     "group_containers": 7,
+     "pictures": 13,
+     "graphic_frames": 1,
+     "cxnSp_recursive": 7,
+     "cxnSp_top_level": 7,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 88,
+     "sp_top_level": 81,
+     "sp_in_group": 7,
+     "special_prst_recursive": 13
+    },
+    "pictures": 13,
+    "zones_note": "标题副标题带/左面板(x~60-370,y~60-512)/右面板(x~370-900)/右缘五枚rightBrace带(x~825-900)"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 2,
+     "D2F0CD": 1
+    },
+    "green_family_present": [
+     "D2F0CD"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 41,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       250.4,
+       179.25,
+       54.95,
+       273.45
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       129,
+       "3"
+      ],
+      "end": [
+       59,
+       "3"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 2,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       305.35,
+       333.0,
+       63.4,
+       179.2
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       133,
+       "3"
+      ],
+      "end": [
+       87,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 52,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       730.9,
+       419.9,
+       20.1,
+       25.6
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       124,
+       "3"
+      ],
+      "end": [
+       47,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 53,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       730.9,
+       445.5,
+       20.1,
+       27.2
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       124,
+       "3"
+      ],
+      "end": [
+       49,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 54,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       802.4,
+       449.3,
+       64.8,
+       23.4
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       49,
+       "3"
+      ],
+      "end": [
+       50,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 64,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       802.4,
+       472.7,
+       64.8,
+       23.1
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       49,
+       "3"
+      ],
+      "end": [
+       51,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 79,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       677.4,
+       298.35,
+       9.55,
+       421.45
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       51,
+       "2"
+      ],
+      "end": [
+       9,
+       "2"
+      ],
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [],
+    "groups_expected": 7,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 41,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 250.4,
+      "y_pt": 179.25,
+      "w_pt": 54.95,
+      "h_pt": 273.45
+     },
+     {
+      "id": 100,
+      "prst": "rightBrace",
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 496.8,
+      "y_pt": 201.55,
+      "w_pt": 17.35,
+      "h_pt": 98.45
+     },
+     {
+      "id": 103,
+      "prst": "rightBrace",
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 644.85,
+      "y_pt": 191.48,
+      "w_pt": 17.35,
+      "h_pt": 118.6
+     },
+     {
+      "id": 104,
+      "prst": "rightBrace",
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 825.15,
+      "y_pt": 186.43,
+      "w_pt": 17.35,
+      "h_pt": 128.7
+     },
+     {
+      "id": 107,
+      "prst": "rightBrace",
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 664.45,
+      "y_pt": 40.35,
+      "w_pt": 9.9,
+      "h_pt": 329.95
+     },
+     {
+      "id": 2,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 305.35,
+      "y_pt": 333.0,
+      "w_pt": 63.4,
+      "h_pt": 179.2
+     },
+     {
+      "id": 26,
+      "prst": "upArrow",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 534.2,
+      "y_pt": 416.9,
+      "w_pt": 27.3,
+      "h_pt": 39.5
+     },
+     {
+      "id": 40,
+      "prst": "rightBrace",
+      "rot": "10800000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 664.4,
+      "y_pt": 408.25,
+      "w_pt": 10.55,
+      "h_pt": 72.3
+     },
+     {
+      "id": 52,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 730.9,
+      "y_pt": 419.9,
+      "w_pt": 20.1,
+      "h_pt": 25.6
+     },
+     {
+      "id": 54,
+      "prst": "bentConnector3",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 802.4,
+      "y_pt": 449.3,
+      "w_pt": 64.8,
+      "h_pt": 23.4
+     },
+     {
+      "id": 79,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 677.4,
+      "y_pt": 298.35,
+      "w_pt": 9.55,
+      "h_pt": 421.45
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p14",
+     "a_cxn_count": 7,
+     "replica_cxn_count": 7,
+     "expected_bindings": {
+      "both 129->59 idx(3,3)": 1,
+      "both 133->87 idx(3,1)": 1,
+      "both 124->47 idx(3,1)": 1,
+      "both 124->49 idx(3,1)": 1,
+      "both 49->50 idx(3,1)": 1,
+      "both 49->51 idx(3,1)": 1,
+      "both 51->9 idx(2,2)": 1
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 1.06
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "五枚rightBrace（100:[497,202,17x98]rot90°flipH /103:[645,191,17x119]rot90°flipH /104:[825,186,17x129]rot90°flipH /107:[664,40,10x330]rot90°flipH /40:[664,408,11x72]rot180°flipH）为WPS高危rot+flip组——复刻须逐字段按A回填；cxn41 flipH+flipV双翻、cxn2 flipV按A回填"
+    ],
+    "P2": [
+     "指标1.06%正常；13张pics（箭头图标/截图）按A位置复刻"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U1 cxn2终点语义",
+     "ruling": "★裁定：保留XML绑定到容器87（面板整体入口）；语义注记=“标准化后经volume挂靠进入右面板整体（标准化+补齐两带共入口）”——不重绑、不拆分"
+    },
+    {
+     "u": "B3b-U2 双箭头与cxn41关系",
+     "ruling": "★裁定：保留双图标(84下指/97上指)+cxn41长绑定线并存——阅图证实三者共构“验证完整”回环，图标是该边的图形化强调而非冗余"
+    },
+    {
+     "u": "B3b-U3 rightBrace107",
+     "ruling": "按几何保留（纵跨页首至面板中部，疑模板遗留），如实复刻不删"
+    },
+    {
+     "u": "B3b-U4 rightBrace40",
+     "ruling": "按几何保留（括属性补齐带下部），意图不明不影结构"
+    },
+    {
+     "u": "B3b-U5 upArrow26朝向",
+     "ruling": "保留源朝向（正交是源设计）；语义按业务系统9→数仓112走廊读"
+    },
+    {
+     "u": "B3b-U6 图片+数据表并列",
+     "ruling": "保留加号并列，不补先后/包含关系"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 303,
+    "nodes": 40,
+    "edges": 19,
+    "primary_relation": "converges",
+    "unresolved_count": 5
+   }
+  },
+  "p15": {
+   "schema_check": {
+    "adopted": "全景架构图：业务/系统双输入→步骤①“基于方法论进行高阶数据目录设计”分别灌入业务数据目录（数据域→数据主题→业务对象⇄逻辑实体→属性，上下两向识别）与指标数据目录（数据域→数据主题→指标·标准定义）→数仓五层（含两处括注原文）→数据资产门户四格（红字：数据资产概览/资产变更分析/数据资产检索/应用情况分析）→业务栈/系统栈（各六行+流程平台）优化回环；另③从源系统梳理数据源、⑤数仓完成指标开发形成指标资产、目录维护区“以数据入湖作为管控点”；底部六模块+注记五句；红字补充项（API/标签/算法/非结构化数据标准化属性等）",
+    "rejected": [
+     "给四条未绑定线补绑定或改画（源即无绑定，方向按渲染判读保留）",
+     "把①-⑦编号当流程步骤（关系注记编号，且②③各出现两次是同号复用原文设计）",
+     "修正原文笔误两处（“系统数据半自动化更细”85/“非机构化数据:文件”89——逐字保留）",
+     "把红字清单改黑（FF0000补充项语义，无图例则不可辨认）"
+    ],
+    "reason": "A实测13条cxn：9both+4none（48/65/91/115）；裁剪放大证实cxn115横贯线+贴线注记"
+   },
+   "visual_reading": {
+    "focus": "中部双目录+数仓五层主轴",
+    "start": "题句→①注记→业务/系统双栈→双目录→数仓五层→门户四格→底部六模块",
+    "zones": "题句带/左业务栈/左中目录区/中部数仓五层/右门户区/右系统栈/底部模块带(y~380-530)",
+    "channels": "92D050/008B00/00B050绿系、FFF0CC琥珀、BCE292、红字FF0000、蓝线1F52C8(cxn91)",
+    "feedback_vs_forward": "双输入→目录→数仓→门户主轴向；门户四格→业务栈为回环（cxn48）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 124,
+     "recursive_total": 140,
+     "group_containers": 6,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 13,
+     "cxnSp_top_level": 13,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 121,
+     "sp_top_level": 106,
+     "sp_in_group": 15,
+     "special_prst_recursive": 21
+    },
+    "pictures": 0,
+    "zones_note": "题句带/左业务栈/左中目录区/中部数仓五层/右门户区/右系统栈/底部模块带(y~380-530)"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 4,
+     "92D050": 3,
+     "008B00": 3,
+     "00B050": 2,
+     "FFF0CC": 2,
+     "BCE292": 1
+    },
+    "green_family_present": [
+     "00B050",
+     "92D050",
+     "BCE292",
+     "008B00"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 122,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       128.65,
+       268.54,
+       0.0,
+       78.44
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       6,
+       "2"
+      ],
+      "end": [
+       110,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 46,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       404.01,
+       297.46,
+       0.0,
+       8.5
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       36,
+       "2"
+      ],
+      "end": [
+       40,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 50,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       404.01,
+       321.75,
+       0.0,
+       8.5
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       40,
+       "2"
+      ],
+      "end": [
+       44,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 53,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       404.01,
+       370.34,
+       0.0,
+       8.5
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       52,
+       "0"
+      ],
+      "end": [
+       51,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 54,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       404.01,
+       346.05,
+       0.0,
+       8.5
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       51,
+       "0"
+      ],
+      "end": [
+       44,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 25,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       236.75,
+       293.61,
+       59.17,
+       275.36
+      ],
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       83,
+       "2"
+      ],
+      "end": [
+       30,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 48,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       128.65,
+       110.6,
+       324.74,
+       20.86
+      ],
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 68,
+      "prst": "bentConnector2",
+      "geom_pt": [
+       189.63,
+       197.13,
+       366.01,
+       55.02
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       6,
+       "3"
+      ],
+      "end": [
+       76,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 14,
+      "prst": "bentConnector2",
+      "geom_pt": [
+       189.63,
+       197.13,
+       214.38,
+       55.04
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       6,
+       "3"
+      ],
+      "end": [
+       32,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 65,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       145.3,
+       314.7,
+       184.98,
+       22.01
+      ],
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 91,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       621.1,
+       304.02,
+       127.05,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 115,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       627.1,
+       186.77,
+       21.55,
+       433.59
+      ],
+      "rot": "16200000",
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 175,
+      "prst": "line",
+      "geom_pt": [
+       801.05,
+       341.3,
+       81.55,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       90,
+       "3"
+      ],
+      "end": [
+       99,
+       "1"
+      ],
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 48,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       128.65,
+       110.6,
+       324.74,
+       20.86
+      ],
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 65,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       145.3,
+       314.7,
+       184.98,
+       22.01
+      ],
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 91,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       621.1,
+       304.02,
+       127.05,
+       0.0
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 115,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       627.1,
+       186.77,
+       21.55,
+       433.59
+      ],
+      "rot": "16200000",
+      "flipH": "1",
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 6,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 5,
+      "prst": "roundRect",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 453.39,
+      "y_pt": 161.51,
+      "w_pt": 473.66,
+      "h_pt": 20.25
+     },
+     {
+      "id": 122,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 128.65,
+      "y_pt": 268.54,
+      "w_pt": 0.0,
+      "h_pt": 78.44
+     },
+     {
+      "id": 53,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 404.01,
+      "y_pt": 370.34,
+      "w_pt": 0.0,
+      "h_pt": 8.5
+     },
+     {
+      "id": 54,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 404.01,
+      "y_pt": 346.05,
+      "w_pt": 0.0,
+      "h_pt": 8.5
+     },
+     {
+      "id": 25,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 236.75,
+      "y_pt": 293.61,
+      "w_pt": 59.17,
+      "h_pt": 275.36
+     },
+     {
+      "id": 48,
+      "prst": "bentConnector3",
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 128.65,
+      "y_pt": 110.6,
+      "w_pt": 324.74,
+      "h_pt": 20.86
+     },
+     {
+      "id": 65,
+      "prst": "bentConnector3",
+      "rot": "10800000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 145.3,
+      "y_pt": 314.7,
+      "w_pt": 184.98,
+      "h_pt": 22.01
+     },
+     {
+      "id": 91,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 621.1,
+      "y_pt": 304.02,
+      "w_pt": 127.05,
+      "h_pt": 0.0
+     },
+     {
+      "id": 115,
+      "prst": "bentConnector3",
+      "rot": "16200000",
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 627.1,
+      "y_pt": 186.77,
+      "w_pt": 21.55,
+      "h_pt": 433.59
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p15",
+     "a_cxn_count": 13,
+     "replica_cxn_count": 13,
+     "expected_bindings": {
+      "both 6->110 idx(2,0)": 1,
+      "both 36->40 idx(2,0)": 1,
+      "both 40->44 idx(2,0)": 1,
+      "both 52->51 idx(0,2)": 1,
+      "both 51->44 idx(0,2)": 1,
+      "both 83->30 idx(2,2)": 1,
+      "both 6->76 idx(3,0)": 1,
+      "both 6->32 idx(3,0)": 1,
+      "both 90->99 idx(3,1)": 1,
+      "none None->None idx(None,None)": 4
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 0.95
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "★四条未绑定线裁定（B3b最不确定点2）：cxn48(bentConnector3 rot180°+flipV,128.65,110.6,324.74x20.86)=门户分析四格→业务栈（箭头按渲染朝业务栈端）；cxn65(rot180°+flipV,145.3,314.7,184.98x22.01)=数据标准→系统栈（③77+注记152贴线）；cxn91(straightConnector1 flipH,621.1,304.02,127.05x0,色1F52C8)=指标数据目录→数据仓库（⑤79+资产挂载94+注记96）；cxn115(bentConnector3 rot270°+flipH,627.1,186.77,21.55x433.59渲染为横贯y393-415)=目录维护区→数据仓库（③78+注记86“以数据入湖作为管控点”+67/69贴线）——四条全部保留无绑定+原rot/flip（rot+flip为WPS高危组），方向按上述渲染判读记录，禁补绑定"
+    ],
+    "P2": [
+     "指标0.95%正常；9处rot/flip按A回填；红字FF0000清单与笔误两处属must_preserve"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U1 cxn115语义",
+     "ruling": "★按“目录资产—以数据入湖作为管控点→数据仓库通道线”记录（注记贴线证据），保留无绑定"
+    },
+    {
+     "u": "B3b-U2 红字API/标签/算法",
+     "ruling": "数据服务能力交付形式注记，保留红字无连线"
+    },
+    {
+     "u": "B3b-U3 ①双现(98/38)",
+     "ruling": "同号复用=原文设计，两处都保留"
+    },
+    {
+     "u": "B3b-U4 upArrow72",
+     "ruling": "按几何推断支撑“数据仓库→数据安全”，保留无绑定"
+    },
+    {
+     "u": "B3b-U5 cxn48朝向",
+     "ruling": "按渲染朝业务栈端，若原生对照相反以源为准回改"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 304,
+    "nodes": 45,
+    "edges": 24,
+    "primary_relation": "converges",
+    "unresolved_count": 5
+   }
+  },
+  "p16": {
+   "schema_check": {
+    "adopted": "双列分工+中台汇聚图：左“百丽负责”（1.平台管理流程、规范的确定 2.产品需求的梳理）右“滴普负责”（1.需求分析、平台设计、功能开发和上线 2.数据平台在项目内部测试、培训指导）→中部“平台完善”能力块（元数据采集/元数据管理/数据质量[文件大小、MD5…]/数据服务[RestFul/SDK/对象存储地址]/内容·知识数据浏览）；左输入=数据目录方法论，右输出=功能效果检证；底部数据湖（统一Catalog/对象存储Minio/存储管理）",
+    "rejected": [
+     "把左右列读成先后流程（并行分工）",
+     "把中部平台块当第三责任方（共同产出）",
+     "删掉Connector装饰字样形状（源有则留）"
+    ],
+    "reason": "渲染证实双列汇聚；A实测4条cxn：1both(75:73→80)+1begin_only(23:73)+2none"
+   },
+   "visual_reading": {
+    "focus": "中部平台完善能力块",
+    "start": "题句+说明两条→左百丽→右滴普→中部平台完善→输入/输出→底部数据湖",
+    "zones": "题句带/左右分工列(y~140-220)/中部平台块(y~190-330)/输入输出侧栏/底部数据湖带",
+    "channels": "6AC464绿×2、DBDBDB灰、FFFFFF、双列标签",
+    "feedback_vs_forward": "左右并行→汇聚（converges）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 49,
+     "recursive_total": 70,
+     "group_containers": 5,
+     "pictures": 3,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 4,
+     "cxnSp_top_level": 2,
+     "cxnSp_in_group": 2,
+     "sp_recursive": 58,
+     "sp_top_level": 41,
+     "sp_in_group": 17,
+     "special_prst_recursive": 7
+    },
+    "pictures": 3,
+    "zones_note": "题句带/左右分工列(y~140-220)/中部平台块(y~190-330)/输入输出侧栏/底部数据湖带"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "6AC464": 2,
+     "FFFFFF": 1,
+     "DBDBDB": 1
+    },
+    "green_family_present": [
+     "6AC464"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 23,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       282.5,
+       296.05,
+       0.65,
+       82.25
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "begin_only",
+      "begin": [
+       73,
+       "0"
+      ],
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 75,
+      "prst": "bentConnector2",
+      "geom_pt": [
+       322.35,
+       388.7,
+       25.7,
+       104.1
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       73,
+       "2"
+      ],
+      "end": [
+       80,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 120,
+      "prst": "line",
+      "geom_pt": [
+       0.78,
+       0.19,
+       0.22,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 135,
+      "prst": "line",
+      "geom_pt": [
+       0.78,
+       0.19,
+       0.22,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 120,
+      "prst": "line",
+      "geom_pt": [
+       0.78,
+       0.19,
+       0.22,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     },
+     {
+      "cxn_id": 135,
+      "prst": "line",
+      "geom_pt": [
+       0.78,
+       0.19,
+       0.22,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": true
+     }
+    ],
+    "groups_expected": 5,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 23,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 282.5,
+      "y_pt": 296.05,
+      "w_pt": 0.65,
+      "h_pt": 82.25
+     },
+     {
+      "id": 75,
+      "prst": "bentConnector2",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 322.35,
+      "y_pt": 388.7,
+      "w_pt": 25.7,
+      "h_pt": 104.1
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p16",
+     "a_cxn_count": 4,
+     "replica_cxn_count": 4,
+     "expected_bindings": {
+      "both 73->80 idx(2,1)": 1,
+      "begin 73->None idx(0,None)": 1,
+      "none None->None idx(None,None)": 2
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 0.46
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "cxn75(73→80)绑定已经回填补丁对齐（复刻80·组内，记录在源3_绑定回填记录.txt）——本次抽查验证通过；cxn23 begin_only(73)按A保留"
+    ],
+    "P2": [
+     "两条cxn rot/flip（23 flipH+flipV、75 rot90°+flipV）按A回填；指标0.46%正常"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U? 分工语义",
+     "ruling": "并行分工非流程——按对照复刻"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 371,
+    "nodes": 28,
+    "edges": 11,
+    "primary_relation": "converges",
+    "unresolved_count": 5
+   }
+  },
+  "p17": {
+   "schema_check": {
+    "adopted": "三机制卡页（合同claim表述“四大机制”与XML实测不符，退回更正）：会议机制（项目双周会[项目经理/滴普方对接人/相关方·定期]+项目专项会[专项相关人员·不定期]两卡，卡间“&”图标）｜任务分解机制（总量3.3亿个；以“数据域”+“系统”分组细化→创建具体域任务→分配到人→化整为零逐域完成）｜合作机制（百丽=代超、滴普=丘剑军统一对接人，内部协调后代表双方沟通）",
+    "rejected": [
+     "把三机制读成三机制卡+第四机制（XML实测机制头仅3：会议/任务分解/合作——双周会与专项会是会议机制的两个子卡，非独立机制）",
+     "把“&”图标当流程连接符（装饰图标image44.png+image45.svg）"
+    ],
+    "reason": "XML文本实测：机制头恰3个(任务分解机制/会议机制/合作机制)；B3b content_items证实三ribbon+双会子卡+&图标"
+   },
+   "visual_reading": {
+    "focus": "三枚“胶囊+三角”机制标签",
+    "start": "标题+两句总纲→会议机制（双周会↓专项会）→任务分解机制→合作机制",
+    "zones": "标题总纲带/左栏会议机制(双卡+&)/右上任务分解/右下合作",
+    "channels": "0D0D0D正文×6、00B900绿×3、FFFFFF×2、round2SameRect标签flipV组(303/59/95)",
+    "feedback_vs_forward": "三机制并列运转（非顺序）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 18,
+     "recursive_total": 33,
+     "group_containers": 6,
+     "pictures": 1,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 26,
+     "sp_top_level": 14,
+     "sp_in_group": 12,
+     "special_prst_recursive": 9
+    },
+    "pictures": 1,
+    "zones_note": "标题总纲带/左栏会议机制(双卡+&)/右上任务分解/右下合作"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "0D0D0D": 6,
+     "00B900": 3,
+     "FFFFFF": 2
+    },
+    "green_family_present": [
+     "00B900"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 6,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 303,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     },
+     {
+      "id": 59,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     },
+     {
+      "id": 95,
+      "prst": "round2SameRect",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 55.06,
+      "y_pt": 211.9,
+      "w_pt": 216.0,
+      "h_pt": 29.09
+     }
+    ],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.02
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "合同claim“四大机制”表述与实测三机制不符——退回合同侧更正claim措辞（本审校不偷修合同）；复刻按XML三机制如实"
+    ],
+    "P2": [
+     "3枚round2SameRect标签flipV=1按A回填；“&”图标为png+svg双格式图片（WPS对svg图片有兼容风险），按A原样嵌入；指标0.02%极佳"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U? 机制数",
+     "ruling": "★实测三机制（会议含两会子卡）；合同“四大机制”措辞退回更正"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 256,
+    "nodes": 15,
+    "edges": 9,
+    "primary_relation": "converges",
+    "unresolved_count": 2
+   }
+  },
+  "p18": {
+   "schema_check": {
+    "adopted": "项目组织树：项目负责人（代超）下三条线——①方法论编制（落地代超；职责：方法论编写/模版设计/宣贯培训）②项目实施（实施：零售域试点[对接负责人刘安石/系统对接谢金兵/数据对接姚亚杰]+支撑：平台建设[唐彪/文小勇]）③项目咨询（滴普科技[邱剑军/刘谋洋]）；每线底部“职责”框四条",
+    "rejected": [
+     "把三条线读成汇报先后（并列分工线）",
+     "把“职责”框当第四层级（注脚框）",
+     "给树补横向连接（线间无连线）"
+    ],
+    "reason": "A实测9条cxn全绑定（11:2→3/12:2→20/13:2→5/14:20→8/16:3→7/17:3→9/24:7→18/25:9→27）+end_only(15→29)"
+   },
+   "visual_reading": {
+    "focus": "顶部负责人框与三线分叉",
+    "start": "标题“四、项目管理组织--以零售域为试点”→项目负责人代超→三线→各线人员→职责框",
+    "zones": "标题带/负责人区(y~74-110)/三线分叉区(y~173-300)/职责框带(y~430-500)",
+    "channels": "EFFFEF浅绿底×4、00B050强调×1、FFFFFF×2、树线灰",
+    "feedback_vs_forward": "自上而下治理树（单向）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 34,
+     "recursive_total": 34,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 9,
+     "cxnSp_top_level": 9,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 25,
+     "sp_top_level": 25,
+     "sp_in_group": 0,
+     "special_prst_recursive": 9
+    },
+    "pictures": 0,
+    "zones_note": "标题带/负责人区(y~74-110)/三线分叉区(y~173-300)/职责框带(y~430-500)"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "EFFFEF": 4,
+     "FFFFFF": 2,
+     "00B050": 1
+    },
+    "green_family_present": [
+     "00B050"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 11,
+      "prst": "line",
+      "geom_pt": [
+       492.8,
+       117.5,
+       1.15,
+       55.75
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       2,
+       "2"
+      ],
+      "end": [
+       3,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 12,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       278.78,
+       -40.77,
+       55.75,
+       372.3
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       2,
+       "2"
+      ],
+      "end": [
+       20,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 13,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       643.65,
+       -33.35,
+       55.75,
+       357.45
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       2,
+       "2"
+      ],
+      "end": [
+       5,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 14,
+      "prst": "line",
+      "geom_pt": [
+       120.5,
+       210.1,
+       0.25,
+       221.45
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       20,
+       "2"
+      ],
+      "end": [
+       8,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 15,
+      "prst": "line",
+      "geom_pt": [
+       853.45,
+       210.1,
+       3.65,
+       221.5
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "end_only",
+      "begin": null,
+      "end": [
+       29,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 16,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       415.28,
+       153.63,
+       22.2,
+       135.15
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       3,
+       "2"
+      ],
+      "end": [
+       7,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 17,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       551.63,
+       152.43,
+       22.2,
+       137.55
+      ],
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       3,
+       "2"
+      ],
+      "end": [
+       9,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 24,
+      "prst": "line",
+      "geom_pt": [
+       358.8,
+       269.15,
+       0.5,
+       162.35
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       7,
+       "2"
+      ],
+      "end": [
+       18,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 25,
+      "prst": "line",
+      "geom_pt": [
+       631.5,
+       269.15,
+       0.7,
+       162.3
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       9,
+       "2"
+      ],
+      "end": [
+       27,
+       "0"
+      ],
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 12,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 278.78,
+      "y_pt": -40.77,
+      "w_pt": 55.75,
+      "h_pt": 372.3
+     },
+     {
+      "id": 13,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 643.65,
+      "y_pt": -33.35,
+      "w_pt": 55.75,
+      "h_pt": 357.45
+     },
+     {
+      "id": 16,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": null,
+      "x_pt": 415.28,
+      "y_pt": 153.63,
+      "w_pt": 22.2,
+      "h_pt": 135.15
+     },
+     {
+      "id": 17,
+      "prst": "bentConnector3",
+      "rot": "5400000",
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 551.63,
+      "y_pt": 152.43,
+      "w_pt": 22.2,
+      "h_pt": 137.55
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p18",
+     "a_cxn_count": 9,
+     "replica_cxn_count": 9,
+     "expected_bindings": {
+      "both 2->3 idx(2,0)": 1,
+      "both 2->20 idx(2,0)": 1,
+      "both 2->5 idx(2,0)": 1,
+      "both 20->8 idx(2,0)": 1,
+      "both 3->7 idx(2,0)": 1,
+      "both 3->9 idx(2,0)": 1,
+      "both 7->18 idx(2,0)": 1,
+      "both 9->27 idx(2,0)": 1,
+      "end None->29 idx(None,0)": 1
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 0.01
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "本页为绑定抽查页：9条cxn绑定+idx与A完全一致（含end_only 15→29保留半绑定）——抽查通过"
+    ],
+    "P2": [
+     "bentConnector 12/13/16/17 rot90°组（±flipV）按A回填；指标0.01%极佳"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U? 线间关系",
+     "ruling": "三线并列无横连，如实复刻"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 270,
+    "nodes": 25,
+    "edges": 11,
+    "primary_relation": "converges",
+    "unresolved_count": 3
+   }
+  },
+  "p19": {
+   "schema_check": {
+    "adopted": "同构目录过渡页（章四“四、项目流程”00B050加粗高亮，其余白），余同p2",
+    "rejected": [
+     "同p2"
+    ],
+    "reason": "同构五页之四"
+   },
+   "visual_reading": {
+    "focus": "高亮条目四",
+    "start": "目录条目区",
+    "zones": "同p2",
+    "channels": "同p2",
+    "feedback_vs_forward": "章节并列"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "19_自定义版式",
+    "counts": {
+     "top_level": 1,
+     "recursive_total": 1,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 1,
+     "sp_top_level": 1,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "同p2"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "指标0.00%"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U1",
+     "ruling": "同p2：版式承载"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 152,
+    "nodes": 2,
+    "edges": 3,
+    "primary_relation": "converges",
+    "unresolved_count": 1
+   }
+  },
+  "p20": {
+   "schema_check": {
+    "adopted": "五泳道八步流程图：泳道自上而下=数据平台小组/领域对接人/数仓组/数据治理小组/滴普；顶部三阶段条带=非结构化数据梳理(x90-320)/标准化治理(x320-705)/非结构化数据补齐·挂载(x728+)；八步=1.建立方法论(下,y387)→2.梳理(中,y205,含业务梳理/流程梳理/业务调研+系统盘点/功能盘点/系统数据盘点)→3.数据目录完善(下,L4新增/L4修改/拉通多方评审)→4.标准化(下,业务/技术/管理属性)→↑5.数据采集(上,y115,技数据采集元数据…)→6.属性补齐(上,技术属性大小格式+管理属性业务部门技术部门)→7.属性补齐(中,业务属性品牌年款)→8.挂载数据目录(下,挂载数据目录L4)；滴普带(底)平台功能补充=采集/元数据管理/挂载/API服务/资产查询预览功能；步骤间7条箭头构成“升降折叠链”",
+    "rejected": [
+     "★把步骤4→5的上升箭头翻转或改道（禁翻转：cxn31 XML=30→19 flipH+flipV，渲染证实箭头自“4.标准化”向上直指“5.数据采集”——源设计即如此）",
+     "把八步读成单向蛇形（实测升降跳跃：1下→2中→3下→4下→5上→6上→7中→8下，泳道职责切换的视觉代价）",
+     "把步骤5重排到“补齐/挂载”条带下（虽语义属该链，几何在“标准化治理”条带正下——按几何记录保留，张力如实）",
+     "把cxn绑定从子框/标签改挂容器（cxn57挂标签4、cxn31挂标签30、cxn32挂子框12——XML作者绑定选择，原样保留）"
+    ],
+    "reason": "A实测7条cxn全both绑定+XML文本/几何实测（步骤框8枚+三阶段条带x区间）；裁剪放大证实4→5上行箭头"
+   },
+   "visual_reading": {
+    "focus": "八步框与其跨泳道箭头",
+    "start": "标题→三阶段条带→步骤1(左下)→沿箭头2→3→4→↑5→6→7→8",
+    "zones": "标题带/三阶段条带(y~66-90)/五泳道横带(y107-533)/步骤框群/滴普功能带(y~469-533)",
+    "channels": "泳道带浅灰绿、步骤容器白底、92D050绿×1、FFFFFF×5、flipH/flipV箭头4组",
+    "feedback_vs_forward": "链式前向（1→8）但含两次跨泳道升降（1↑2、4↑5）与两次同列下行（6↓7、7↓8）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 62,
+     "recursive_total": 62,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 7,
+     "cxnSp_top_level": 7,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 55,
+     "sp_top_level": 55,
+     "sp_in_group": 0,
+     "special_prst_recursive": 7
+    },
+    "pictures": 0,
+    "zones_note": "标题带/三阶段条带(y~66-90)/五泳道横带(y107-533)/步骤框群/滴普功能带(y~469-533)"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 5,
+     "92D050": 1
+    },
+    "green_family_present": [
+     "92D050"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 57,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       182.65,
+       272.55,
+       0.55,
+       114.45
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       4,
+       "0"
+      ],
+      "end": [
+       9,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 31,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       608.95,
+       181.25,
+       0.65,
+       204.35
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       30,
+       "0"
+      ],
+      "end": [
+       19,
+       "2"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 48,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       675.1,
+       148.2,
+       90.3,
+       0.0
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       19,
+       "3"
+      ],
+      "end": [
+       33,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 49,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       831.6,
+       181.25,
+       0.3,
+       115.9
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       33,
+       "2"
+      ],
+      "end": [
+       38,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 50,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       831.0,
+       362.5,
+       0.6,
+       23.85
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       37,
+       "2"
+      ],
+      "end": [
+       42,
+       "0"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 32,
+      "prst": "bentConnector3",
+      "geom_pt": [
+       243.05,
+       248.35,
+       84.3,
+       173.35
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": null,
+      "class": "both",
+      "begin": [
+       12,
+       "3"
+      ],
+      "end": [
+       13,
+       "1"
+      ],
+      "in_group": false
+     },
+     {
+      "cxn_id": 44,
+      "prst": "straightConnector1",
+      "geom_pt": [
+       459.7,
+       421.5,
+       83.05,
+       0.2
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "both",
+      "begin": [
+       13,
+       "3"
+      ],
+      "end": [
+       26,
+       "1"
+      ],
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 57,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 182.65,
+      "y_pt": 272.55,
+      "w_pt": 0.55,
+      "h_pt": 114.45
+     },
+     {
+      "id": 31,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 608.95,
+      "y_pt": 181.25,
+      "w_pt": 0.65,
+      "h_pt": 204.35
+     },
+     {
+      "id": 50,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": "1",
+      "flipV": null,
+      "x_pt": 831.0,
+      "y_pt": 362.5,
+      "w_pt": 0.6,
+      "h_pt": 23.85
+     },
+     {
+      "id": 44,
+      "prst": "straightConnector1",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 459.7,
+      "y_pt": 421.5,
+      "w_pt": 83.05,
+      "h_pt": 0.2
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p20",
+     "a_cxn_count": 7,
+     "replica_cxn_count": 7,
+     "expected_bindings": {
+      "both 4->9 idx(0,2)": 1,
+      "both 30->19 idx(0,2)": 1,
+      "both 19->33 idx(3,1)": 1,
+      "both 33->38 idx(2,0)": 1,
+      "both 37->42 idx(2,0)": 1,
+      "both 12->13 idx(3,1)": 1,
+      "both 13->26 idx(3,1)": 1
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 0.07
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "★B3b最不确定点3裁定：步骤4→5方向=保留源方向+flip（禁翻转）。判读模型=“升降折叠链”：横向推进承载语义顺序，纵向跳跃承载泳道职责切换；4.标准化(数据治理小组,y386)→5.数据采集(数据平台小组,y115)的上行是职责移交不是回退。阶段条带归属张力（U1）按几何记录：5物理位于“标准化治理”条带下、语义属补齐链——保留原文布局，不加注不改位"
+    ],
+    "P2": [
+     "本页为绑定抽查页：7条cxn绑定+idx与A完全一致——抽查通过；4处flipH/flipV(cxn57/31/50/44)按A回填；指标0.07%极佳"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U1 条带归属张力",
+     "ruling": "★按几何记录保留（5在标准化条带正下），张力写入交付说明"
+    },
+    {
+     "u": "B3b-U2 容器/标签两层",
+     "ruling": "复刻连接符挂容器id为主、按XML原文（57挂4/31挂30/32挂12三处例外照抄）"
+    },
+    {
+     "u": "B3b-U3 cxn32挂子框12",
+     "ruling": "XML原样保留（作者绑定选择）"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 385,
+    "nodes": 33,
+    "edges": 16,
+    "primary_relation": "converges",
+    "unresolved_count": 3
+   }
+  },
+  "p21": {
+   "schema_check": {
+    "adopted": "同构目录过渡页（章五“五、项目计划”00B050加粗高亮，其余白），余同p2",
+    "rejected": [
+     "同p2"
+    ],
+    "reason": "同构五页之五"
+   },
+   "visual_reading": {
+    "focus": "高亮条目五",
+    "start": "目录条目区",
+    "zones": "同p2",
+    "channels": "同p2",
+    "feedback_vs_forward": "章节并列"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "19_自定义版式",
+    "counts": {
+     "top_level": 1,
+     "recursive_total": 1,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 1,
+     "sp_top_level": 1,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "同p2"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "指标0.00%"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U1",
+     "ruling": "同p2：版式承载"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 150,
+    "nodes": 2,
+    "edges": 3,
+    "primary_relation": "converges",
+    "unresolved_count": 1
+   }
+  },
+  "p22": {
+   "schema_check": {
+    "adopted": "双阶段甘特图：时间轴3.31→4.30→5.31→6.30→7.31→长期（右向箭头244+六条竖网格线28-34+菱形刻度305-310）；上带“试点：商品中心/非结构化数据治理”（完成立项→试点完成→持续运营：方法论编制&宣贯/非结构化数据盘点/数据目录L4设计与新增/属性补齐/业务·管理属性补齐/挂靠数据目录）；下带“全域非结构化数据”（非结构化数据盘点/数据目录L4设计与新增/技术属性补齐/业务·管理属性补齐[持续完善]）；44BD35绿任务条×24+FF0000红标×3",
+    "rejected": [
+     "把任务条读成依赖箭头（时间跨度条）",
+     "把两条带读成先后两期简单串联（试点带内亦有持续运营项）",
+     "给六条网格线去掉flip（flipV/flipH组按A回填）"
+    ],
+    "reason": "渲染证实双带甘特；A实测6条cxn(网格线)全无绑定+24处44BD35填充"
+   },
+   "visual_reading": {
+    "focus": "绿色任务条群与时间刻度",
+    "start": "标题“五、项目计划”→试点计划/试全域划标签→时间轴→两带任务条→长期",
+    "zones": "标题带/时间轴带(y~58-90)/上试点带(y~120-280)/下全域带(y~300-440)/长期列",
+    "channels": "44BD35任务条×24、D2F0CD带底×7、FF0000红×3、6AC464×2、灰网格",
+    "feedback_vs_forward": "时间前向（左→右），带内并行"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 51,
+     "recursive_total": 51,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 6,
+     "cxnSp_top_level": 6,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 45,
+     "sp_top_level": 45,
+     "sp_in_group": 0,
+     "special_prst_recursive": 35
+    },
+    "pictures": 0,
+    "zones_note": "标题带/时间轴带(y~58-90)/上试点带(y~120-280)/下全域带(y~300-440)/长期列"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "44BD35": 24,
+     "D2F0CD": 7,
+     "FF0000": 3,
+     "6AC464": 2
+    },
+    "green_family_present": [
+     "D2F0CD",
+     "6AC464",
+     "44BD35"
+    ],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [
+     {
+      "cxn_id": 28,
+      "prst": "line",
+      "geom_pt": [
+       201.34,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 29,
+      "prst": "line",
+      "geom_pt": [
+       331.99,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 30,
+      "prst": "line",
+      "geom_pt": [
+       462.64,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 31,
+      "prst": "line",
+      "geom_pt": [
+       593.89,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 33,
+      "prst": "line",
+      "geom_pt": [
+       725.44,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 34,
+      "prst": "line",
+      "geom_pt": [
+       855.34,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "unbound_lines": [
+     {
+      "cxn_id": 28,
+      "prst": "line",
+      "geom_pt": [
+       201.34,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 29,
+      "prst": "line",
+      "geom_pt": [
+       331.99,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 30,
+      "prst": "line",
+      "geom_pt": [
+       462.64,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 31,
+      "prst": "line",
+      "geom_pt": [
+       593.89,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 33,
+      "prst": "line",
+      "geom_pt": [
+       725.44,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     },
+     {
+      "cxn_id": 34,
+      "prst": "line",
+      "geom_pt": [
+       855.34,
+       112.18,
+       0.28,
+       351.78
+      ],
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "class": "none",
+      "begin": null,
+      "end": null,
+      "in_group": false
+     }
+    ],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [
+     {
+      "id": 28,
+      "prst": "line",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 201.34,
+      "y_pt": 112.18,
+      "w_pt": 0.28,
+      "h_pt": 351.78
+     },
+     {
+      "id": 29,
+      "prst": "line",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 331.99,
+      "y_pt": 112.18,
+      "w_pt": 0.28,
+      "h_pt": 351.78
+     },
+     {
+      "id": 30,
+      "prst": "line",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 462.64,
+      "y_pt": 112.18,
+      "w_pt": 0.28,
+      "h_pt": 351.78
+     },
+     {
+      "id": 31,
+      "prst": "line",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 593.89,
+      "y_pt": 112.18,
+      "w_pt": 0.28,
+      "h_pt": 351.78
+     },
+     {
+      "id": 33,
+      "prst": "line",
+      "rot": null,
+      "flipH": "1",
+      "flipV": "1",
+      "x_pt": 725.44,
+      "y_pt": 112.18,
+      "w_pt": 0.28,
+      "h_pt": 351.78
+     },
+     {
+      "id": 34,
+      "prst": "line",
+      "rot": null,
+      "flipH": null,
+      "flipV": "1",
+      "x_pt": 855.34,
+      "y_pt": 112.18,
+      "w_pt": 0.28,
+      "h_pt": 351.78
+     }
+    ],
+    "replica_binding_audit": {
+     "page": "p22",
+     "a_cxn_count": 6,
+     "replica_cxn_count": 6,
+     "expected_bindings": {
+      "none None->None idx(None,None)": 6
+     },
+     "match": true,
+     "notes": []
+    },
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [
+     "6条竖网格线(28-34)flipV/flipH各异按A逐条回填；FF0000三处红标must_preserve"
+    ],
+    "P2": [
+     "指标0.00%；任务条起止x按A几何复刻"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U? 双带衔接",
+     "ruling": "按源双带并列+时间轴对齐复刻"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 352,
+    "nodes": 24,
+    "edges": 11,
+    "primary_relation": "converges",
+    "unresolved_count": 4
+   }
+  },
+  "p23": {
+   "schema_check": {
+    "adopted": "五列统计表页：graphicFrame表格63（数据分类/数据明细/数据来源/总数据源数量/已入湖源数量；七分类50源已入湖23——商品管理类8源7湖等）+表头注文本框32",
+    "rejected": [
+     "把表格转形状组（表克隆保真）",
+     "给统计加图表（源无）"
+    ],
+    "reason": "A实测graphicFrame×1(41.85,104.65,845.2x454.8)+文本框32"
+   },
+   "visual_reading": {
+    "focus": "中部大表与“已入湖”列",
+    "start": "标题“五、项目实施计划--非结构化数据梳理&入湖情况”→表头→逐行七分类",
+    "zones": "标题带/表格区(y~105-560)",
+    "channels": "表头绿底白字（表样式继承）、数据行白底",
+    "feedback_vs_forward": "静态统计"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "5_自定义版式",
+    "counts": {
+     "top_level": 2,
+     "recursive_total": 2,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 1,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 1,
+     "sp_top_level": 1,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "标题带/表格区(y~105-560)"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.01
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "表格克隆保真（G4G5已验证表克隆能力）；指标0.01%极佳"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U? 表样式",
+     "ruling": "按源表样式克隆，不改配色"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 384,
+    "nodes": 2,
+    "edges": 10,
+    "primary_relation": "converges",
+    "unresolved_count": 2
+   }
+  },
+  "p24": {
+   "schema_check": {
+    "adopted": "治理类周报页：头部标题“【治理类】非结构化数据治理”+说明（以零售域商品图片为试点、7月31日完成全域治理…）；主表（表格235）+右侧四枚圆角卡（治理蓝图：基于数据目录整体方法论拓展全链路管治…）+底部“上周/本周”两栏行动清单",
+    "rejected": [
+     "把上周/本周读成表格延伸（独立双栏文本块）",
+     "把四圆角卡当流程步骤（蓝图要点卡）"
+    ],
+    "reason": "A实测：标题174+表格235+roundRect238-241四枚+文本块；0条cxn"
+   },
+   "visual_reading": {
+    "focus": "主表与右上四枚圆角蓝图卡",
+    "start": "标题+说明→主表→右侧四卡→底部上周→本周",
+    "zones": "标题说明带(y~17-60)/表格区(y~95-445)/右侧卡列/底部双栏(y~467-520)",
+    "channels": "F2F4FA卡底、FFFFFF×2、表头绿",
+    "feedback_vs_forward": "上周→本周为时间对照（仅此一处前后向）"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "1_自定义版式",
+    "counts": {
+     "top_level": 14,
+     "recursive_total": 14,
+     "group_containers": 0,
+     "pictures": 2,
+     "graphic_frames": 1,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 11,
+     "sp_top_level": 11,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 2,
+    "zones_note": "标题说明带(y~17-60)/表格区(y~95-445)/右侧卡列/底部双栏(y~467-520)"
+   },
+   "role_encodings": {
+    "fill_census_measured": {
+     "FFFFFF": 2,
+     "F2F4FA": 1
+    },
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 1.3
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "指标1.30%：热区在底部pt y405-540上周/本周密排文字带——字形噪声非结构缺陷；表格克隆保真"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U? 四卡语义",
+     "ruling": "治理蓝图要点卡，静态并列"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 459,
+    "nodes": 9,
+    "edges": 12,
+    "primary_relation": "converges",
+    "unresolved_count": 3
+   }
+  },
+  "p25": {
+   "schema_check": {
+    "adopted": "空白尾页：页面0对象（counts全0），版式3_自定义版式承载（含致谢视觉）——源文件即空",
+    "rejected": [
+     "补“感谢观看”文本（复原红线：源页面级0对象）",
+     "把版式视觉当页面对象复刻"
+    ],
+    "reason": "A实测top_level=0/recursive=0"
+   },
+   "visual_reading": {
+    "focus": "无前景对象（版式背景）",
+    "start": "版式即全部",
+    "zones": "全幅版式",
+    "channels": "版式继承",
+    "feedback_vs_forward": "无"
+   },
+   "grayscale_skeleton": {
+    "canvas_pt": "960x540",
+    "layout": "3_自定义版式",
+    "counts": {
+     "top_level": 0,
+     "recursive_total": 0,
+     "group_containers": 0,
+     "pictures": 0,
+     "graphic_frames": 0,
+     "cxnSp_recursive": 0,
+     "cxnSp_top_level": 0,
+     "cxnSp_in_group": 0,
+     "sp_recursive": 0,
+     "sp_top_level": 0,
+     "sp_in_group": 0,
+     "special_prst_recursive": 0
+    },
+    "pictures": 0,
+    "zones_note": "全幅版式"
+   },
+   "role_encodings": {
+    "fill_census_measured": {},
+    "green_family_present": [],
+    "note": "色值为A_facts实测fill_rgb census；语义以合同encodings为准（色值频率不当语义）"
+   },
+   "rebuild_spec": {
+    "bindings": [],
+    "unbound_lines": [],
+    "groups_expected": 0,
+    "special_objects_wps_highrisk": [],
+    "replica_binding_audit": null,
+    "render_metric_pct": 0.0
+   },
+   "refinement": {
+    "P0": [],
+    "P1": [],
+    "P2": [
+     "复刻0对象如实；指标0.00%"
+    ]
+   },
+   "b_unknowns_disposition": [
+    {
+     "u": "B3b-U? 尾页语义",
+     "ruling": "空页面=源设计，如实复刻0对象"
+    }
+   ],
+   "contract_ref": {
+    "claim_chars": 225,
+    "nodes": 2,
+    "edges": 1,
+    "primary_relation": "converges",
+    "unresolved_count": 2
+   }
+  }
+ },
+ "replica_verification": {
+  "binding_completeness": {
+   "method": "复刻稿偶数页cxnSp的stCxn/endCxn经id_map反查源id（映射缺项=保留源id，已以p7:176→180、p16:17→80两例对象名验证），与A facts绑定多重集对账（含idx）",
+   "pages_checked": [
+    "p4",
+    "p5",
+    "p7",
+    "p8",
+    "p9",
+    "p12",
+    "p14",
+    "p15",
+    "p16",
+    "p18",
+    "p20",
+    "p22"
+   ],
+   "results": [
+    {
+     "page": "p4",
+     "a_cxn_count": 13,
+     "replica_cxn_count": 13,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p5",
+     "a_cxn_count": 7,
+     "replica_cxn_count": 7,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p7",
+     "a_cxn_count": 18,
+     "replica_cxn_count": 18,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p8",
+     "a_cxn_count": 14,
+     "replica_cxn_count": 14,
+     "match": false,
+     "notes": [
+      "A有副本无 x1: both 80->77 idx(2,2)",
+      "副本有A无 x1: begin 80->None idx(2,None)"
+     ]
+    },
+    {
+     "page": "p9",
+     "a_cxn_count": 18,
+     "replica_cxn_count": 18,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p12",
+     "a_cxn_count": 2,
+     "replica_cxn_count": 2,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p14",
+     "a_cxn_count": 7,
+     "replica_cxn_count": 7,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p15",
+     "a_cxn_count": 13,
+     "replica_cxn_count": 13,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p16",
+     "a_cxn_count": 4,
+     "replica_cxn_count": 4,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p18",
+     "a_cxn_count": 9,
+     "replica_cxn_count": 9,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p20",
+     "a_cxn_count": 7,
+     "replica_cxn_count": 7,
+     "match": true,
+     "notes": []
+    },
+    {
+     "page": "p22",
+     "a_cxn_count": 6,
+     "replica_cxn_count": 6,
+     "match": true,
+     "notes": []
+    }
+   ],
+   "spot_focus_pages": {
+    "p14": "MATCH——7条全both绑定+idx一致（41:129→59/2:133→87/52:124→47/53:124→49/54:49→50/64:49→51/79:51→9）",
+    "p15": "MATCH——9both+4none一致（none=48/65/91/115四条未绑定线如实无绑定）",
+    "p18": "MATCH——8both+1end_only一致（15→29半绑定保留）",
+    "p20": "MATCH——7条全both+idx一致（57:4→9/31:30→19/48:19→33/49:33→38/50:37→42/32:12→13/44:13→26）"
+   },
+   "forward_reference_loss": "零丢失——E1教训专项核验：p14/p15/p18/p20（cxn多页）及全部12个cxn页，可解析绑定无一条前向引用丢失（源文档序中绑定目标均先于cxn或经回填补丁对齐）",
+   "sole_deviation": "p8 cxn84（肘形 rot90°+flipV，x665.7 y315.4 竖长390pt）：A facts标注其endCxn目标id=77“不在本页(可能跨页/已删)”——源文件自身悬空；复刻仅保留stCxn(80,idx2)为几何保真的合理降级，视觉无差异，属源缺陷非构建缺陷（对应协作方通报“1源悬空”）"
+  },
+  "render_metrics": {
+   "top": [
+    "p7=4.16%",
+    "p5=4.03%",
+    "p12=1.36%",
+    "p24=1.30%",
+    "p9=1.24%",
+    "p14=1.06%"
+   ],
+   "p7_p5_forensics": "热区定位（px→pt校准）+互相关位移检测：p7热区=业务目录L1-L5阶梯密排文字带(pt x160-320,y135-270)，最佳位移(0,0)、相关系数0.983-0.995、OCR两侧同文；p5热区=中央轮密图形带(pt x285-525,y112-300)，零位移、相关0.994——两页高指标均裁定为字形/图形栅格化噪声，非结构缺陷",
+   "threshold_note": "全部25页<8%关注阈值（对照源2背景噪声0.15-3.2%）"
+  },
+  "id_map_caveat": "核验必须经映射：复刻稿部分对象保留源id（如p7的176/180、p16的80），直接比对会产生假差异"
+ },
+ "summary_counts": {
+  "pages": 25,
+  "schema_distribution": {
+   "版式承载封面": 1,
+   "同构目录过渡": 5,
+   "定义+双证据带卡片墙": 1,
+   "三栏对照": 1,
+   "徽章+生命周期大轮": 1,
+   "三栏双柱框架": 1,
+   "四列示例链": 1,
+   "三板对照": 1,
+   "自下而上三带框架": 1,
+   "中心循环图": 1,
+   "三列任务分解": 1,
+   "双面板流程": 1,
+   "全景架构图": 1,
+   "双列分工汇聚": 1,
+   "机制卡组": 1,
+   "组织树": 1,
+   "五泳道流程": 1,
+   "双阶段甘特": 1,
+   "统计表页": 1,
+   "周报页": 1,
+   "空白尾页": 1
+  },
+  "P0_total": 0,
+  "P1_total": 14,
+  "P2_total": 25,
+  "P0_list": [],
+  "P1_list": [
+   {
+    "page": "p4",
+    "item": "13条cxn全无绑定——复刻保持无绑定（正确）；方向判读记录于rebuild_spec.unbound_lines，禁在复刻中补绑定"
+   },
+   {
+    "page": "p5",
+    "item": "四条长箭头129/165/136/158+下箭头453/42均无绑定：端点只贴大区，复刻按几何放置，不补绑定；四枚统一pill(呈现/管理/检索/服务)归属按视觉邻近挂双枢纽之间（B-U3裁定）"
+   },
+   {
+    "page": "p7",
+    "item": "cxn320/321/335-338六条none线保留无绑定；cxn193 begin_only(164)/cxn344 end_only(168)按A保留半绑定"
+   },
+   {
+    "page": "p8",
+    "item": "cxn84(肘形 rot90°+flipV, x665.7 y315.4 竖长390pt) endCxn→77：A标注“目标id不在本页(可能跨页/已删)”——源文件自身悬空；复刻仅保留stCxn(80,idx2)为合理降级（几何保真、视觉无差），交付说明应记录该XML级差异（全源3唯一一处）"
+   },
+   {
+    "page": "p9",
+    "item": "cxn178-181四条竖线无绑定保留；cxn259 begin_only/cxn236 end_only按A保留"
+   },
+   {
+    "page": "p11",
+    "item": "页面0条cxn——全部层级关系由容器嵌套+箭头图形(downArrow)承载，复刻需按A的rot/flip原值回填downArrow组（WPS高危：rot+flipH组合）"
+   },
+   {
+    "page": "p12",
+    "item": "cxn3139起点判读（试点验证卡底下方14pt）：按“试点验证卡→环底”记录；cxn3141同理——两条均保持无绑定"
+   },
+   {
+    "page": "p14",
+    "item": "五枚rightBrace（100:[497,202,17x98]rot90°flipH /103:[645,191,17x119]rot90°flipH /104:[825,186,17x129]rot90°flipH /107:[664,40,10x330]rot90°flipH /40:[664,408,11x72]rot180°flipH）为WPS高危rot+flip组——复刻须逐字段按A回填；cxn41 flipH+flipV双翻、cxn2 flipV按A回填"
+   },
+   {
+    "page": "p15",
+    "item": "★四条未绑定线裁定（B3b最不确定点2）：cxn48(bentConnector3 rot180°+flipV,128.65,110.6,324.74x20.86)=门户分析四格→业务栈（箭头按渲染朝业务栈端）；cxn65(rot180°+flipV,145.3,314.7,184.98x22.01)=数据标准→系统栈（③77+注记152贴线）；cxn91(straightConnector1 flipH,621.1,304.02,127.05x0,色1F52C8)=指标数据目录→数据仓库（⑤79+资产挂载94+注记96）；cxn115(bentConnector3 rot270°+flipH,627.1,186.77,21.55x433.59渲染为横贯y393-415)=目录维护区→数据仓库（③78+注记86“以数据入湖作为管控点”+67/69贴线）——四条全部保留无绑定+原rot/flip（rot+flip为WPS高危组），方向按上述渲染判读记录，禁补绑定"
+   },
+   {
+    "page": "p16",
+    "item": "cxn75(73→80)绑定已经回填补丁对齐（复刻80·组内，记录在源3_绑定回填记录.txt）——本次抽查验证通过；cxn23 begin_only(73)按A保留"
+   },
+   {
+    "page": "p17",
+    "item": "合同claim“四大机制”表述与实测三机制不符——退回合同侧更正claim措辞（本审校不偷修合同）；复刻按XML三机制如实"
+   },
+   {
+    "page": "p18",
+    "item": "本页为绑定抽查页：9条cxn绑定+idx与A完全一致（含end_only 15→29保留半绑定）——抽查通过"
+   },
+   {
+    "page": "p20",
+    "item": "★B3b最不确定点3裁定：步骤4→5方向=保留源方向+flip（禁翻转）。判读模型=“升降折叠链”：横向推进承载语义顺序，纵向跳跃承载泳道职责切换；4.标准化(数据治理小组,y386)→5.数据采集(数据平台小组,y115)的上行是职责移交不是回退。阶段条带归属张力（U1）按几何记录：5物理位于“标准化治理”条带下、语义属补齐链——保留原文布局，不加注不改位"
+   },
+   {
+    "page": "p22",
+    "item": "6条竖网格线(28-34)flipV/flipH各异按A逐条回填；FF0000三处红标must_preserve"
+   }
+  ],
+  "b3b_three_uncertain_rulings": [
+   "p14 cxn2终点语义：保留XML绑定到右面板容器87（面板整体入口，标准化+补齐两带共入口）；不重绑不拆分",
+   "p15 四条未绑定线：cxn48=门户分析四格→业务栈（rot180°+flipV）/cxn65=数据标准→系统栈（rot180°+flipV）/cxn91=指标目录→数仓（flipH，蓝1F52C8）/cxn115=目录维护区→数仓（rot270°+flipH，横贯y393-415）——全部保留无绑定+原rot/flip，方向按渲染判读记录，禁补绑定",
+   "p20 步骤4→5方向：保留源方向（cxn31=30→19 flipH+flipV，箭头上行）——升降折叠链模型，禁翻转；阶段条带归属张力按几何记录"
+  ],
+  "contract_return_items": [
+   "p17：合同claim“四大机制”与XML实测“三机制（会议机制含双周/专项两子卡+任务分解+合作）”不符——退回合同侧更正措辞（本审校未改合同）"
+  ]
+ },
+ "unknowns": [
+  "p8 cxn84源悬空（end目标77本页不存在）：复刻按几何保真删端绑定，建议交付说明记录该XML级差异",
+  "p15 cxn48箭头朝向以渲染判读（朝业务栈端），若原生打开方向相反，以源为准回改",
+  "p7/p5渲染指标偏高为密排区栅格化噪声（零位移+高相关+OCR同文三证），如需更强证据可做同文件双渲染对照"
+ ],
+ "evidence_refs": [
+  {
+   "id": "native",
+   "path": "analysis/A_源3_facts.json"
+  },
+  {
+   "id": "semantics1",
+   "path": "analysis/B_源3a_relations.json"
+  },
+  {
+   "id": "semantics2",
+   "path": "analysis/B_源3b_relations.json"
+  },
+  {
+   "id": "contracts",
+   "path": "contract/源3_page_plan_p1..p25.json"
+  },
+  {
+   "id": "replica",
+   "path": "build/源3_复刻对照稿.pptx"
+  },
+  {
+   "id": "metrics",
+   "path": "renders/源3全/指标.json"
+  }
+ ]
+}

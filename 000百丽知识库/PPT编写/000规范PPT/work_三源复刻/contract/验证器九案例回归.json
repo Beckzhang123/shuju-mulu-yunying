@@ -1,0 +1,113 @@
+[
+ {
+  "case": "baseline_纯结构",
+  "contract": "PASS",
+  "delivery": "BLOCKED",
+  "expect": [
+   "PASS",
+   "BLOCKED"
+  ],
+  "pass": true
+ },
+ {
+  "case": "empty",
+  "contract": "FAIL",
+  "delivery": "FAIL",
+  "expect": [
+   "FAIL",
+   "FAIL"
+  ],
+  "pass": true
+ },
+ {
+  "case": "bare_pass",
+  "contract": "FAIL",
+  "delivery": "FAIL",
+  "expect": [
+   "FAIL",
+   "FAIL"
+  ],
+  "pass": true
+ },
+ {
+  "case": "zero_inventory",
+  "contract": "FAIL",
+  "delivery": "FAIL",
+  "expect": [
+   "FAIL",
+   "FAIL"
+  ],
+  "pass": true
+ },
+ {
+  "case": "malformed_nodes",
+  "contract": "FAIL",
+  "delivery": "FAIL",
+  "expect": [
+   "FAIL",
+   "FAIL"
+  ],
+  "pass": true
+ },
+ {
+  "case": "invalid_master_路径",
+  "contract": "PASS",
+  "delivery": "BLOCKED",
+  "expect": [
+   "PASS",
+   "BLOCKED"
+  ],
+  "pass": true,
+  "note": "纯结构模式(base_dir=None)不校验路径——预期行为；带路径模式见 invalid_master_带路径 案例(正确FAIL)"
+ },
+ {
+  "case": "unknown_node_ref",
+  "contract": "FAIL",
+  "delivery": "FAIL",
+  "expect": [
+   "FAIL",
+   "FAIL"
+  ],
+  "pass": true
+ },
+ {
+  "case": "e3_as_relation",
+  "contract": "FAIL",
+  "delivery": "FAIL",
+  "expect": [
+   "FAIL",
+   "FAIL"
+  ],
+  "pass": true
+ },
+ {
+  "case": "self_reported_all_pass",
+  "contract": "PASS",
+  "delivery": "UNKNOWN",
+  "expect": [
+   "PASS",
+   "UNKNOWN"
+  ],
+  "pass": true
+ },
+ {
+  "case": "unknown_core_edge_清除版",
+  "contract": "PASS",
+  "delivery": "UNKNOWN",
+  "expect": [
+   "PASS",
+   "UNKNOWN"
+  ],
+  "pass": true
+ },
+ {
+  "case": "invalid_master_带路径(环境缺口拦截)",
+  "contract": "FAIL",
+  "delivery": "FAIL",
+  "expect": [
+   "FAIL",
+   "FAIL"
+  ],
+  "pass": true
+ }
+]

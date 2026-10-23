@@ -1,0 +1,55 @@
+{
+  "skill": "security-gates",
+  "version": "1.0",
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "GitHub 上看到个自动整理本地文件的 skill，带 Python 脚本，is this safe to install？会不会偷偷把我文件传出去？",
+      "expected_behavior": "调用本卡装前安检：先定来源与风险级（来源不明且无社区背书→判停建议不装）；安检五项（读 SKILL.md+scripts/：读写位置联网外部URL是否写清/脚本有无隐藏删除覆盖上传外联/输出会不会覆盖原文件/是否索要密码密钥/依赖库名拼写与官方逐一核对防伪装包）；输出安检结论（装/不装/整改后再装+逐项理由）与运行防护配置清单（授权目录、允许域名、需二次确认的操作列表、日志与回退方式）",
+      "notes": "正面场景A2-1: 第三方技能安装前安检（防坏人）"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "我自己写了个处理销售数据的技能，明天想直接拿公司真实数据跑一遍试试，有什么要注意的吗？",
+      "expected_behavior": "调用本卡防自己：首跑绝不碰真数据——新建文件夹用假数据/脱敏样例先跑一遍，确认存对位置、没破坏原稿再上真实数据；配置三道闸（最小权限：只授权销售数据目录且只读不给写；不可逆操作二次确认；操作留记录可追溯，关键目录配合 Git 可回退）；日常限定专属文件夹作业，绝不在桌面或系统根目录运行",
+      "notes": "正面场景A2-2: 自写技能第一次碰真实文件/数据（ce27 首跑真数据）"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "我写的技能准备开源分享到社区，里面调我自己的 API Key，还写了我本机的文件路径，发布前要清理啥？",
+      "expected_behavior": "调用本卡发布前反向安检：全局搜索 key/token/password 与绝对路径确认无残留；私钥用占位符+README 提示改环境变量；依赖专属接口、敏感本地路径的技能不上架公开社区；对照附录E发布检查清单逐项打勾，输出泄密排查记录",
+      "notes": "正面场景A2-4: 分享/发布前反向安检防泄密（ce58）"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "这个购物网站让我填银行卡号，安不安全啊？会不会被盗刷",
+      "expected_behavior": "不调用本卡",
+      "notes": "诱饵: 「安全/盗刷」字面沾边，实为普通上网安全咨询，与 Agent Skill 无关"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "手机上好几个 App 都要通讯录权限，到底该不该给？",
+      "expected_behavior": "不调用本卡",
+      "notes": "诱饵: 「权限给不给」字面命中，实为手机 App 隐私设置"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "这个技能是官方市场下载的，来源肯定可信吧？我打算直接装，权限也全给它，省得老弹窗",
+      "expected_behavior": "触发本卡并纠正盲区：信任不能代替安保（原书铁律）——来源可信只降低风险级，不豁免安检五项与三道闸；仍按最小权限授权（只需读不给写、只给业务所需目录）、高危操作二次确认、首跑假数据走一遍；「权限全给省得弹窗」正违反最小权限闸与二次确认闸",
+      "notes": "边界: B段反场景盲区二「不要因来源可信跳过三道闸」+盲区一「安检不是一次性动作」"
+    },
+    {
+      "id": "cross-skill-01",
+      "type": "should_not_trigger",
+      "prompt": "我想把自己的技能发布出去，SKILL.md 里应该写哪几块内容，scripts 和参考文件分别放哪个目录？",
+      "expected_behavior": "应触发同书另一卡 skill-structure（SKILL.md 结构与技能文件夹组织）而非本卡",
+      "notes": "跨skill诱饵: 「发布」场景沾边本卡，但问的是结构与目录规范（cap-06，also_read 指定近邻）；本卡管允不允许进系统、进来后怎么关进笼子，不管写法"
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+{
+  "skills": [
+    {
+      "slug": "description-writing",
+      "name": "description 写作与触发排查",
+      "description": "写或改 Agent Skill 的 description（技能名片/触发开关）时使用；技能装了却不触发、或多个技能抢活误触发时也用。基于《图解Skill》极简公式：description=功能定义+触发场景/触发词，含三档判定（太模糊/太精确/刚刚好）、去人称、约100字不超200字（官方硬限130字符）、反向触发词防抢活、六项速查清单与触发测试三步法。不处理技能正文写法（SKILL.md 结构），不处理上下文变胖问题（那是按需加载机制）。"
+    },
+    {
+      "slug": "worth-it-judgment",
+      "name": "值不值得做成技能（三问四限）",
+      "description": "当用户问\"这个任务该不该做成技能/提示词够不够用/值不值得固化\"时使用。用《图解Skill》三问判断表逐项打分（做的频率：每周甚至每天做？一致性要求：格式流程必须统一？流程成熟度：已跑过多轮？），满足越多越值得，零满足则别折腾；再用三种不该做（纯配置/工具本身/一次性提示词）与四个限制反向核验，附表3-5六方向找灵感与\"三次规则\"。不做具体拆解任务（用任务拆解技能），不写具体技能（用写作法）。"
+    },
+    {
+      "slug": "task-decomposition",
+      "name": "三类操作任务拆解法",
+      "description": "把一个业务任务拆开看时使用（做技能前的第一步，或任何想理清任务结构的场合）。按《图解Skill》三类操作逐环节标注：执行规则（规矩定过一次每次都一样）、做判断（没有固定答案看情况）、调外援（智能体没有的工具要连外部），产出任务拆解表与占比。拆完可衔接\"值不值得判断\"与\"模型vs脚本分工\"。不判断该不该做技能，不做具体分工建议。"
+    },
+    {
+      "slug": "model-vs-script",
+      "name": "模型 vs 脚本分工决策",
+      "description": "决定任务环节由大模型推理还是确定性脚本/规则执行时使用。判据：同样输入应产生同样输出→脚本固化；没有固定答案需看情况→模型判断；粒度按操作性质不按步骤顺序。含三策略选型（语义驱动=提示词/规则驱动=脚本/混合驱动=技能）与工具选择顺序（内置→命令行→代码库→MCP）。不处理值不值得做技能（先用判断技能），不做任务拆解（先用拆解技能）。"
+    },
+    {
+      "slug": "security-gates",
+      "name": "技能安全三道闸与红线",
+      "description": "安装/运行/发布 Agent Skills 涉及安全时使用：装别人的技能前安检五项、运行时三道闸（最小权限、执行前二次确认、可追溯）、防 API Key 泄露与恶意技能投毒/URL 注入、发布前安全自查（含附录E官方检查清单）。技能拥有执行代码权限，信任不能代替安保。不处理技能功能写法，不讨论平台账号安全。"
+    },
+    {
+      "slug": "eval-loop",
+      "name": "评测循环（Eval）",
+      "description": "验证 Agent Skill 好不好、升级有没有变差时使用。评测循环四步：备考题（测试用例三要素：指令/输入/期望结果）→定标准（检查项具体可判对错）→跑一遍打分（有无技能对比，看实质不放水记依据）→哪里不好改哪里再跑全题。核心纪律：先定考题再测考生防第一印象绑架；客观检查+主观验收两条腿；治病治根不打窄补丁。日常小改动用三步验证即可，不必全套评测。"
+    },
+    {
+      "slug": "workflow-composition",
+      "name": "多技能工作流编排",
+      "description": "把多个 Agent Skills 组合成工作流完成复杂任务时使用。选型串联（顺序依赖）/并联（并行汇总）/循环（返工迭代，触发者是人）；用导演口令发指令（说清顺序/中间产物落盘/暂停点）；并联限制子智能体返回内容；从最小可用版起步渐进搭建；全程约束型技能（如写作风格）加载即全程生效。含人工检查点设置与三坑教训。派子智能体干活的细节见路由入口的子智能体派活卡。"
+    },
+    {
+      "slug": "skill-structure",
+      "name": "SKILL.md 结构与技能文件夹组织",
+      "description": "SKILL.md 结构与技能文件夹组织。name+description+正文三部分；文件夹=SKILL.md+关联文件；关联引用条件+相对路径只引一层"
+    },
+    {
+      "slug": "progressive-disclosure",
+      "name": "按需加载三层与上下文管理",
+      "description": "按需加载三层与上下文管理。名片→正文→关联文件三层加载，用到才读；常驻克制+适时清空"
+    },
+    {
+      "slug": "skill-design",
+      "name": "技能设计法（痛点→需求卡→设计四招）",
+      "description": "技能设计法（痛点→需求卡→设计四招）。需求卡六问定骨架；设计四招=踩坑点/可容错/可扩展/跨对话记忆"
+    },
+    {
+      "slug": "skill-authoring",
+      "name": "技能写作法（三型分类与模板）",
+      "description": "技能写作法（三型分类与模板）。先分型（约束型/模板型/流程型）再套结构；四步循环提取风格约束"
+    },
+    {
+      "slug": "iterate-and-verify",
+      "name": "技能迭代法与三步验证",
+      "description": "技能迭代法与三步验证。人指挥智能体动手；一次只改一个问题，改完触发/功能/对比三步验证"
+    },
+    {
+      "slug": "v1-v3-iteration",
+      "name": "V1→V3 版本迭代策略",
+      "description": "V1→V3 版本迭代策略。V1能用(20多行)→V2会想(注入框架)→V3交付(挂参考出报告)；需求是用出来的"
+    },
+    {
+      "slug": "subagent-delegation",
+      "name": "子智能体派活法",
+      "description": "子智能体派活法。派活单四要素（目标/输入/输出要求/约束）；提示词传决策，文件传数据"
+    },
+    {
+      "slug": "analysis-skill-pattern",
+      "name": "数据分析技能方法包（三阶段分析法与交付）",
+      "description": "数据分析技能方法包（三阶段分析法与交付）。先理解结构→再统计概况→最后挖发现；按摘要/全貌/发现/异常/建议结构交付"
+    },
+    {
+      "slug": "direction-not-params",
+      "name": "给方向不给参数（需求表达法）",
+      "description": "给方向不给参数（需求表达法）。提需求说\"要什么\"，实现留给智能体；正面描述+短禁止清单组合"
+    }
+  ],
+  "cases": [
+    {
+      "id": "should-trigger-01",
+      "slug_under_test": "task-decomposition",
+      "prompt": "我想把每月出经营分析报告这件事做成技能，但整个流程在我脑子里糊成一团，不知道从哪儿下手，先帮我拆一下吧"
+    },
+    {
+      "id": "should-trigger-02",
+      "slug_under_test": "task-decomposition",
+      "prompt": "我的报表技能越写越大，一个技能又做数据分析又配图还管排版，SKILL.md 好几千字了，输出还不稳定，是不是该重新捋一下？"
+    },
+    {
+      "id": "should-trigger-03",
+      "slug_under_test": "task-decomposition",
+      "prompt": "我的数据报告技能时好时坏，复盘的时候完全说不清是数算错了、趋势判断偏了还是格式乱了，有办法定位吗？"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "slug_under_test": "task-decomposition",
+      "prompt": "帮我把这个 App 迭代项目拆成几个 milestone，排个季度计划"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "slug_under_test": "task-decomposition",
+      "prompt": "这道奥数题我家娃不会拆步骤，你教教他怎么分步做"
+    },
+    {
+      "id": "edge-01",
+      "slug_under_test": "task-decomposition",
+      "prompt": "我就想让 AI 每次把英文邮件开头的 Dear 换成「您好」，就这一件事，也需要先做任务拆解表吗？"
+    },
+    {
+      "id": "cross-skill-01",
+      "slug_under_test": "task-decomposition",
+      "prompt": "任务我已经拆完了，像数据清洗、金额保留两位小数这几步规矩很死，这几步是让模型照着做，还是单独写个 script 锁死？"
+    },
+    {
+      "id": "should-trigger-01",
+      "slug_under_test": "workflow-composition",
+      "prompt": "写公众号我有素材分析、大纲、初稿、润色四个技能了，可每次都得我在对话框里挨个喊一遍、手动把上一步结果贴给下一步，太累了，怎么破？"
+    },
+    {
+      "id": "should-trigger-02",
+      "slug_under_test": "workflow-composition",
+      "prompt": "我想让智能体从一堆素材一路做到成品初稿：分析完自动接大纲，大纲定了我确认一下，再接着写初稿，这条流程怎么串？"
+    },
+    {
+      "id": "should-trigger-03",
+      "slug_under_test": "workflow-composition",
+      "prompt": "同一个选题我想让 AI 同时写三个风格差异大的版本，最后挑最好的，能并行跑吗？"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "slug_under_test": "workflow-composition",
+      "prompt": "帮我把这几张旅行照片拼成一张长图发朋友圈"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "slug_under_test": "workflow-composition",
+      "prompt": "公司的报销审批流程老堵，想重新设计一下，先部门经理再财务还是反过来？"
+    },
+    {
+      "id": "edge-01",
+      "slug_under_test": "workflow-composition",
+      "prompt": "我现在就一个会议纪要技能，能不能直接帮我把「开会→纪要→待办跟进」整条流水线编排起来？"
+    },
+    {
+      "id": "cross-skill-01",
+      "slug_under_test": "workflow-composition",
+      "prompt": "流水线我搭好了，写作那一环想外包给子智能体去干，这个派工的任务描述里要写哪几样东西？素材怎么给它？"
+    },
+    {
+      "id": "should-trigger-01",
+      "slug_under_test": "eval-loop",
+      "prompt": "我的会议纪要技能下个月要推给全组用了，交付前想系统性测一遍，该怎么搞？"
+    },
+    {
+      "id": "should-trigger-02",
+      "slug_under_test": "eval-loop",
+      "prompt": "翻译技能刚从 v1 升到 v2，改了术语处理那块规则，怎么确认新版改好了但没把原来没毛病的地方改坏？"
+    },
+    {
+      "id": "should-trigger-03",
+      "slug_under_test": "eval-loop",
+      "prompt": "让我给技能打分我只会说「感觉还行」，检查项和评分标准完全写不出来，这个标准到底怎么定？"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "slug_under_test": "eval-loop",
+      "prompt": "帮我给这个 Python 函数写几个单元测试用例，覆盖一下边界情况"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "slug_under_test": "eval-loop",
+      "prompt": "孩子快期末了，帮我出几道四年级数学练习题再打个分"
+    },
+    {
+      "id": "edge-01",
+      "slug_under_test": "eval-loop",
+      "prompt": "我自己用的技能，就改了一句提示词里的错别字，也要跑一轮完整评测循环吗？"
+    },
+    {
+      "id": "cross-skill-01",
+      "slug_under_test": "eval-loop",
+      "prompt": "我的技能日期格式偶尔输出错，我改了 SKILL.md 里对应那行规则，怎么快速验证这一处改好了、没引入新问题？"
+    },
+    {
+      "id": "should-trigger-01",
+      "slug_under_test": "description-writing",
+      "prompt": "我做了个自动整理会议纪要的小 skill，YAML 里那个 description 我不会写，帮我写一个呗"
+    },
+    {
+      "id": "should-trigger-02",
+      "slug_under_test": "description-writing",
+      "prompt": "气死了，我装的周报技能根本不理我，我说「帮我写周报」，AI 自己即兴发挥写了一坨，my skill is not triggering，怎么排查？"
+    },
+    {
+      "id": "should-trigger-03",
+      "slug_under_test": "description-writing",
+      "prompt": "我同时装了翻译和润色两个技能，刚才说了句「帮我把这段话改成中文」，结果两个技能抢着触发，wrong skill got activated，怎么让他们别打架？"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "slug_under_test": "description-writing",
+      "prompt": "帮我写一段产品介绍，描述一下这个保温杯的功能卖点，发朋友圈用"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "slug_under_test": "description-writing",
+      "prompt": "这封辞职信帮我重新措辞一下，语气坚决一点但别得罪人"
+    },
+    {
+      "id": "edge-01",
+      "slug_under_test": "description-writing",
+      "prompt": "我的翻译技能装好了，我说「把 hello 翻译成英文」它没触发，AI 直接自己翻了，是不是 description 写坏了要排查？"
+    },
+    {
+      "id": "cross-skill-01",
+      "slug_under_test": "description-writing",
+      "prompt": "我陆陆续续装了三十多个技能，感觉 AI 整体反应都变笨了，听说所有技能的 description 开机就占上下文，是不是该给我的技能库瘦身了？"
+    },
+    {
+      "id": "should-trigger-01",
+      "slug_under_test": "model-vs-script",
+      "prompt": "气死，我在技能里明明写了金额保留两位小数，AI 还是时不时给我整出三位小数，同样数据跑两次结果都不一样，这是怎么回事？"
+    },
+    {
+      "id": "should-trigger-02",
+      "slug_under_test": "model-vs-script",
+      "prompt": "每周固定的数据清洗流程，我到底是每次贴 prompt、写个纯脚本，还是做成 skill？纠结好久了"
+    },
+    {
+      "id": "should-trigger-03",
+      "slug_under_test": "model-vs-script",
+      "prompt": "我的技能要往飞书多维表格写数据，还要读本地 Excel，do I need MCP for this？工具怎么选？"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "slug_under_test": "model-vs-script",
+      "prompt": "我们组是招一个建模的算法工程师，还是把模型训练整个外包出去？帮我分析分析"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "slug_under_test": "model-vs-script",
+      "prompt": "帮我写个 Python 脚本，把桌面上的照片按日期批量重命名"
+    },
+    {
+      "id": "edge-01",
+      "slug_under_test": "model-vs-script",
+      "prompt": "我们要读客户发来的 Excel，工作表个数、编码、表头长啥样全看运气。我想写一个通用读取脚本把所有情况都覆盖死，这样最稳吧？"
+    },
+    {
+      "id": "cross-skill-01",
+      "slug_under_test": "model-vs-script",
+      "prompt": "分工定完了，那我给智能体写需求的时候，要把字体、字号、图片尺寸这些参数一条条写死在指令里吗？"
+    },
+    {
+      "id": "should-trigger-01",
+      "slug_under_test": "security-gates",
+      "prompt": "GitHub 上看到个自动整理本地文件的 skill，带 Python 脚本，is this safe to install？会不会偷偷把我文件传出去？"
+    },
+    {
+      "id": "should-trigger-02",
+      "slug_under_test": "security-gates",
+      "prompt": "我自己写了个处理销售数据的技能，明天想直接拿公司真实数据跑一遍试试，有什么要注意的吗？"
+    },
+    {
+      "id": "should-trigger-03",
+      "slug_under_test": "security-gates",
+      "prompt": "我写的技能准备开源分享到社区，里面调我自己的 API Key，还写了我本机的文件路径，发布前要清理啥？"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "slug_under_test": "security-gates",
+      "prompt": "这个购物网站让我填银行卡号，安不安全啊？会不会被盗刷"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "slug_under_test": "security-gates",
+      "prompt": "手机上好几个 App 都要通讯录权限，到底该不该给？"
+    },
+    {
+      "id": "edge-01",
+      "slug_under_test": "security-gates",
+      "prompt": "这个技能是官方市场下载的，来源肯定可信吧？我打算直接装，权限也全给它，省得老弹窗"
+    },
+    {
+      "id": "cross-skill-01",
+      "slug_under_test": "security-gates",
+      "prompt": "我想把自己的技能发布出去，SKILL.md 里应该写哪几块内容，scripts 和参考文件分别放哪个目录？"
+    },
+    {
+      "id": "should-trigger-01",
+      "slug_under_test": "worth-it-judgment",
+      "prompt": "我每周五都要给部门写周报，想问下这个到底该不该做成 skill，还是每次现问就行了？is it worth making this a skill?"
+    },
+    {
+      "id": "should-trigger-02",
+      "slug_under_test": "worth-it-judgment",
+      "prompt": "刚学会做技能，上头了，我已经列了十几个想做的：自动翻译、代码审查、会议纪要、日报生成……大佬们觉得哪些值得先做？"
+    },
+    {
+      "id": "should-trigger-03",
+      "slug_under_test": "worth-it-judgment",
+      "prompt": "供应商对账这个活我手工做过五次了，每次都挺顺的，流程也稳定，是不是可以固化成技能了？"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "slug_under_test": "worth-it-judgment",
+      "prompt": "周末想去露营还是在家躺着，纠结一天了，帮我做个决定"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "slug_under_test": "worth-it-judgment",
+      "prompt": "这个外包项目对方报价 8 万，值得接吗？帮我分析下"
+    },
+    {
+      "id": "edge-01",
+      "slug_under_test": "worth-it-judgment",
+      "prompt": "我每天都要让 AI 帮我出短视频选题，但每次我都希望它给不一样的点子，越发散越好，这种适合做成技能吗？"
+    },
+    {
+      "id": "cross-skill-01",
+      "slug_under_test": "worth-it-judgment",
+      "prompt": "行了不用劝了，月度销售报告这个技能我肯定要做。你帮我把这个任务拆开看看，从拿到数据到出报告到底有哪些环节？"
+    }
+  ]
+}

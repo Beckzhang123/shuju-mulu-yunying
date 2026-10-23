@@ -81,6 +81,21 @@
 - **术语**：库级统一《_translation/术语表.md》130+ 条 + 各单元 new_terms 累计 2000+ 条定译
 - **明细**：见《翻译总清单.md》；QA 报告见 `_translation/qa/`；监督稽核（中期+终审）见 `_translation/监督稽核报告-*.md`
 
+## 五、OMBOK《14 大行业本体库全景与简介》80 链接网页存档（2026-10-18）
+
+源文章（微信《OMBOK~14 大行业本体库全景与简介（附下载链接）》，OMBOK 知识体系工作组 · DAiMA）正文给出的全部 **80 个资源链接**逐条采集，转化为 **81 份规范 Word 文档**（含源文章存档）＝ **73 份全文存档 + 8 份链接存根**，约 41MB，按本库分类目录归档：
+
+| 分组 | 内容 |
+|---|---|
+| 顶层本体 5 | BFO / DOLCE / OntoUML / SUMO / GFO（GitHub README 或官网页全文） |
+| W3C 语义栈 8 | OWL2 / RDF11 / SKOS / PROV-O / DCAT3 / SSN / Schema.org / SPARQL（GitHub Pages 同版镜像、本库 source 快照、PDF 镜像多通道） |
+| 12 行业域 67 | 制造（IOF/OntoSTEP→STP2OWL/AAS/RAMI）、能源（CIM-OWL/SAREF4ENER）、油气（ISO15926/PCA RDL/OSDU）、金融（FIBO×2/ACTUS/OMG Commons）、医疗（SNOMED/FHIR+FHIR-RDF 39,021字67图/OBO/GO/ChEBI/Uberon/LOINC/RxNorm/ICD-11/MeSH）、建筑（IFC/ifcOWL/BOT×2/CityGML）、供应链（GS1×3：CBV 124页/EPCIS 229页 PDF全量转换、GoodRelations、UN/CEFACT）、智慧城市（SAREF 家族×5/oneM2M/SMOF→MDPI论文10.6万字41图）、数字孪生（ISO 30173/IDTA/DTDL/WoT TD 30.4万字1.9MB/ISO 23726）、法律（LKIF/LegalRuleML/AkomaNtoso/ELI/ODRL 8.7万字）、农业（AGROVOC×2/FOODON/AGRO/SAREF4AGRI）、交通（DATEX/Transmodel×2/GTFS 13.8万字官方规范源/GTFS-RDF/OTM） |
+
+- **每份结构**：H1 标题 → 元信息表（原文标题/来源URL/分类/文章简介/抓取方式时间）→ 正文全文照录（含表格/列表/示例区）→ 图片全部嵌入（SVG 自动转 PNG，超限图以带原 URL 的占位行记录）
+- **失效链接 8 处**：SNOMED 旧浏览器(410)、OntoSTEP、CIM-OWL、Life-Cycle-Model、SMOF（仓库 404）、PPDM（改版）、ISO 23387（编号错误→已核实正确编号 85391）等，均已核实并替换为现行官方载体（详见清单"失效链接处置"表）
+- **8 份存根**：IEC TC57（拼图验证码）、PPDM、SNOMED Browser、UN/CEFACT、AkomaNtoso（站点空响应）、ELI Register、DATEX II、Transmodel Downloads（全网封锁页），存根含原文简介、访问记录与人工/存档替代渠道
+- **明细**：逐项清单（去向/规模/图片数/获取方式/状态）见根目录《OMBOK行业本体全景_80链接采集清单.md》；中间产物可复现于 `_crawl_work/`
+
 ## 备注
 
 - 每个分类目录下有 `_manifest.md`，含每个文件的完整来源 URL、验证记录与失败源说明

@@ -1,0 +1,616 @@
+schema_version: '1.0'
+bundle_id: bundle.tujie-skill-ai-guide
+book:
+  title: 图解 Skill——AI 提效实战指南
+  author: 宝玉
+  source_pack: /workspace/000skill沉淀/技能制作/图解Skill AI提效实战指南.pdf
+  baseline_tag: isbn978-7-115-65534-1
+router_entry:
+  name: tujie-skill-guide
+  description: '《图解 Skill——AI 提效实战指南》（宝玉）方法论路由入口。当用户想系统学习或查阅"技能（Agent Skills）制作"任何环节时使用：从零做技能（五步走/三类操作/三问判断）、写
+    SKILL.md 与 description、按需加载与上下文管理、三型技能写作模板、工作流编排与子智能体、设计/评测/迭代/版本策略、技能安全红线。本书另有
+    7 个独立晋级 Skill 处理高频独立意图（description 写作、值不值得判断、任务拆解、模型脚本分工、安全、评测循环、工作流编排）；本入口覆盖其余
+    9 张能力卡并承担"从头到尾做一个技能"的全流程导览。不用于具体某个环节的深入执行（直接用对应晋级 Skill），不讨论与 Agent Skills 无关的提示词技巧。
+
+    '
+promotion_budget: 8
+capabilities:
+- capability_id: cap.tujie.description-writing
+  revision: 1
+  status: active
+  slug: description-writing
+  title: description 写作与触发排查
+  importance: critical
+  importance_rationale: T2 核心；"技能装了不触发/误触发"是读者最高频痛点，description 是技能被发现的唯一开关
+  one_liner: description = 功能定义 + 触发场景/触发词；写完过六项速查清单并做触发测试
+  intents:
+  - 写技能描述
+  - 修改description
+  - 技能不触发排查
+  - 技能误触发抢活
+  keywords:
+  - description
+  - 触发
+  - 触发词
+  - 反向触发词
+  - 技能名片
+  - skill description
+  - trigger
+  card: cards/description-writing.md
+  frontmatter:
+    description: '写或改 Agent Skill 的 description（技能名片/触发开关）时使用；技能装了却不触发、或多个技能抢活误触发时也用。基于《图解Skill》极简公式：description=功能定义+触发场景/触发词，含三档判定（太模糊/太精确/刚刚好）、去人称、约100字不超200字（官方硬限130字符）、反向触发词防抢活、六项速查清单与触发测试三步法。不处理技能正文写法（SKILL.md
+      结构），不处理上下文变胖问题（那是按需加载机制）。
+
+      '
+    tags:
+    - agent-skills
+    - description
+    - trigger
+    - troubleshooting
+  source_evidence:
+  - source_id: src-main-book
+    location: 第2章 2.3（PDF p058-p068）
+  - source_id: src-companion-repo
+    location: work/downloads/Illustrated-Agent-Skills/附录.md 附录E触发排查卡
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.tujie.progressive-disclosure
+  - cap.tujie.skill-structure
+- capability_id: cap.tujie.worth-it-judgment
+  revision: 1
+  status: active
+  slug: worth-it-judgment
+  title: 值不值得做成技能（三问四限）
+  importance: critical
+  importance_rationale: T4 决策入口；防过度技能化（锤子找钉子）与无效投入，判断发生在动手之前
+  one_liner: 三问（频率/一致性/成熟度）满足越多越值得；再排三种不该做，认清四个限制
+  intents:
+  - 判断任务该不该做成技能
+  - 技能化决策
+  - 想做技能不知从哪下手
+  keywords:
+  - 三问
+  - 四限
+  - 值不值得
+  - 技能化
+  - 三次规则
+  - worth it
+  - skill decision
+  card: cards/worth-it-judgment.md
+  frontmatter:
+    description: '当用户问"这个任务该不该做成技能/提示词够不够用/值不值得固化"时使用。用《图解Skill》三问判断表逐项打分（做的频率：每周甚至每天做？一致性要求：格式流程必须统一？流程成熟度：已跑过多轮？），满足越多越值得，零满足则别折腾；再用三种不该做（纯配置/工具本身/一次性提示词）与四个限制反向核验，附表3-5六方向找灵感与"三次规则"。不做具体拆解任务（用任务拆解技能），不写具体技能（用写作法）。
+
+      '
+    tags:
+    - agent-skills
+    - decision
+    - framework
+  source_evidence:
+  - source_id: src-main-book
+    location: 第3章 3.2（PDF p075-p080，表3-4/3-5）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.tujie.task-decomposition
+- capability_id: cap.tujie.task-decomposition
+  revision: 1
+  status: active
+  slug: task-decomposition
+  title: 三类操作任务拆解法
+  importance: critical
+  importance_rationale: T3 五步走第一步；拆开才能看清哪些环节值得固化、该给模型还是脚本
+  one_liner: 任务 = 执行规则 + 做判断 + 调外援三类操作；逐环节拆开填表，看清占比再动手
+  intents:
+  - 拆解任务
+  - 分析任务环节
+  - 任务到技能第一步
+  keywords:
+  - 三类操作
+  - 执行规则
+  - 做判断
+  - 调外援
+  - 任务拆解
+  - 拆任务
+  - decompose
+  card: cards/task-decomposition.md
+  frontmatter:
+    description: '把一个业务任务拆开看时使用（做技能前的第一步，或任何想理清任务结构的场合）。按《图解Skill》三类操作逐环节标注：执行规则（规矩定过一次每次都一样）、做判断（没有固定答案看情况）、调外援（智能体没有的工具要连外部），产出任务拆解表与占比。拆完可衔接"值不值得判断"与"模型vs脚本分工"。不判断该不该做技能，不做具体分工建议。
+
+      '
+    tags:
+    - agent-skills
+    - decomposition
+    - framework
+  source_evidence:
+  - source_id: src-main-book
+    location: 第3章 3.1（PDF p071-p074，图3-1/表3-1/3-2）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.tujie.worth-it-judgment
+  - cap.tujie.model-vs-script
+- capability_id: cap.tujie.model-vs-script
+  revision: 1
+  status: active
+  slug: model-vs-script
+  title: 模型 vs 脚本分工决策
+  importance: high
+  importance_rationale: T5；"规则性任务靠模型硬打导致精度漂移"是系统性错误，分工判断决定技能稳定性
+  one_liner: 判断给模型，规则给脚本；终判标准=同样输入是否应产生同样输出
+  intents:
+  - 这步交给模型还是脚本
+  - 技能里要不要写脚本
+  - 固化方式选择
+  keywords:
+  - 模型
+  - 脚本
+  - 分工
+  - 确定性
+  - 三策略
+  - 工具选择
+  - model vs script
+  card: cards/model-vs-script.md
+  frontmatter:
+    description: '决定任务环节由大模型推理还是确定性脚本/规则执行时使用。判据：同样输入应产生同样输出→脚本固化；没有固定答案需看情况→模型判断；粒度按操作性质不按步骤顺序。含三策略选型（语义驱动=提示词/规则驱动=脚本/混合驱动=技能）与工具选择顺序（内置→命令行→代码库→MCP）。不处理值不值得做技能（先用判断技能），不做任务拆解（先用拆解技能）。
+
+      '
+    tags:
+    - agent-skills
+    - division
+    - decision
+  source_evidence:
+  - source_id: src-main-book
+    location: 第3章 3.3/3.4（PDF p080-p086，表3-6）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.tujie.task-decomposition
+  - cap.tujie.direction-not-params
+- capability_id: cap.tujie.security-gates
+  revision: 1
+  status: active
+  slug: security-gates
+  title: 技能安全三道闸与红线
+  importance: critical
+  importance_rationale: 技能=可在用户机器执行代码的权限；API Key 泄露万元账单为真实案例；安装第三方技能前的必经关卡
+  one_liner: 最小权限+执行前二次确认+可追溯三道闸；安装他人技能先过安检五项与红线清单
+  intents:
+  - 安装第三方技能安全吗
+  - 技能安全清单
+  - 防止技能泄密
+  - 发布技能前安全自查
+  keywords:
+  - 安全
+  - 最小权限
+  - 可追溯
+  - 安检
+  - 红线
+  - API Key
+  - 投毒
+  - security
+  card: cards/security-gates.md
+  resources:
+  - resources/release-checklist.md
+  frontmatter:
+    description: '安装/运行/发布 Agent Skills 涉及安全时使用：装别人的技能前安检五项、运行时三道闸（最小权限、执行前二次确认、可追溯）、防
+      API Key 泄露与恶意技能投毒/URL 注入、发布前安全自查（含附录E官方检查清单）。技能拥有执行代码权限，信任不能代替安保。不处理技能功能写法，不讨论平台账号安全。
+
+      '
+    tags:
+    - agent-skills
+    - security
+    - checklist
+  source_evidence:
+  - source_id: src-main-book
+    location: 第3章 3.5（PDF p086-p089）；第6章 6.5
+  - source_id: src-companion-repo
+    location: 附录.md L786-861 附录E
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.tujie.skill-structure
+- capability_id: cap.tujie.eval-loop
+  revision: 1
+  status: active
+  slug: eval-loop
+  title: 评测循环（Eval）
+  importance: critical
+  importance_rationale: T9 系统层；"感觉变好了"不是证据，评测循环防升级引入退化，Anthropic/OpenAI 官方推荐
+  one_liner: 备考题→定标准→跑打分→改再跑；先定考题再测考生，防第一印象绑架
+  intents:
+  - 测试技能好不好
+  - 给技能建立评测
+  - 升级后防退化
+  - 对比打分
+  keywords:
+  - 评测
+  - Eval
+  - 测试用例
+  - 打分
+  - 防退化
+  - 回归
+  - regression
+  - 记分表
+  card: cards/eval-loop.md
+  frontmatter:
+    description: '验证 Agent Skill 好不好、升级有没有变差时使用。评测循环四步：备考题（测试用例三要素：指令/输入/期望结果）→定标准（检查项具体可判对错）→跑一遍打分（有无技能对比，看实质不放水记依据）→哪里不好改哪里再跑全题。核心纪律：先定考题再测考生防第一印象绑架；客观检查+主观验收两条腿；治病治根不打窄补丁。日常小改动用三步验证即可，不必全套评测。
+
+      '
+    tags:
+    - agent-skills
+    - eval
+    - testing
+    - quality
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章 6.4（PDF p159-p168，图6-8）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.tujie.iterate-and-verify
+  - cap.tujie.v1-v3-iteration
+- capability_id: cap.tujie.workflow-composition
+  revision: 1
+  status: active
+  slug: workflow-composition
+  title: 多技能工作流编排
+  importance: high
+  importance_rationale: T7 核心；单技能解决不了复杂业务，编排口径统一防"人肉调度器/一口气搭完整版"两类失败
+  one_liner: 串联/并联/循环选型+导演口令；从最小可用版起步渐进搭建，人守检查点
+  intents:
+  - 把多个技能串起来
+  - 搭建工作流
+  - 技能接力
+  - 自动化流水线
+  keywords:
+  - 工作流
+  - 串联
+  - 并联
+  - 循环
+  - 导演口令
+  - 检查点
+  - workflow
+  - pipeline
+  card: cards/workflow-composition.md
+  frontmatter:
+    description: '把多个 Agent Skills 组合成工作流完成复杂任务时使用。选型串联（顺序依赖）/并联（并行汇总）/循环（返工迭代，触发者是人）；用导演口令发指令（说清顺序/中间产物落盘/暂停点）；并联限制子智能体返回内容；从最小可用版起步渐进搭建；全程约束型技能（如写作风格）加载即全程生效。含人工检查点设置与三坑教训。派子智能体干活的细节见路由入口的子智能体派活卡。
+
+      '
+    tags:
+    - agent-skills
+    - workflow
+    - orchestration
+  source_evidence:
+  - source_id: src-main-book
+    location: 第5章（PDF p115-p145）
+  promotion:
+    destination: promoted
+    gate:
+      independent_intent: true
+      independent_contract: true
+      independent_run: true
+      independent_reuse: true
+      independent_eval: true
+  also_read:
+  - cap.tujie.subagent-delegation
+- capability_id: cap.tujie.skill-structure
+  revision: 1
+  status: active
+  slug: skill-structure
+  title: SKILL.md 结构与技能文件夹组织
+  importance: high
+  importance_rationale: T1/T6 地基；结构规范统一减少翻找误引用，5000词元/500行红线防百科全书化
+  one_liner: name+description+正文三部分；文件夹=SKILL.md+关联文件；关联引用条件+相对路径只引一层
+  intents:
+  - SKILL.md怎么写结构
+  - 技能文件夹怎么组织
+  - 关联文件怎么放
+  keywords:
+  - SKILL.md
+  - frontmatter
+  - 文件夹结构
+  - 关联文件
+  - 相对路径
+  - 500行
+  card: cards/skill-structure.md
+  also_read:
+  - cap.tujie.progressive-disclosure
+  - cap.tujie.description-writing
+  source_evidence:
+  - source_id: src-main-book
+    location: 第1章1.3/第2章2.2（PDF p029-p057）
+  promotion:
+    destination: router
+- capability_id: cap.tujie.progressive-disclosure
+  revision: 1
+  status: active
+  slug: progressive-disclosure
+  title: 按需加载三层与上下文管理
+  importance: high
+  importance_rationale: 解释并解决"装多了变笨"高频问题；词元预算口径（1汉字≈1.3词元）统一测算
+  one_liner: 名片→正文→关联文件三层加载，用到才读；常驻克制+适时清空
+  intents:
+  - 装了很多技能AI变笨
+  - 上下文管理
+  - 技能瘦身
+  - token预算
+  keywords:
+  - 按需加载
+  - 渐进式披露
+  - 上下文
+  - 词元
+  - token
+  - 变笨
+  - 瘦身
+  card: cards/progressive-disclosure.md
+  also_read:
+  - cap.tujie.skill-structure
+  source_evidence:
+  - source_id: src-main-book
+    location: 第2章 2.2/2.4（PDF p050-p070）
+  promotion:
+    destination: router
+- capability_id: cap.tujie.skill-design
+  revision: 1
+  status: active
+  slug: skill-design
+  title: 技能设计法（痛点→需求卡→设计四招）
+  importance: high
+  importance_rationale: T8 前半；填补"想做"到"动手写"的空白，防过早固化错误流程
+  one_liner: 需求卡六问定骨架；设计四招=踩坑点/可容错/可扩展/跨对话记忆
+  intents:
+  - 从零设计一个技能
+  - 技能需求分析
+  - 写技能前想清楚什么
+  keywords:
+  - 需求卡
+  - 六问
+  - 设计四招
+  - 踩坑点
+  - 可容错
+  - 跨对话记忆
+  - YAGNI
+  card: cards/skill-design.md
+  also_read:
+  - cap.tujie.skill-authoring
+  - cap.tujie.v1-v3-iteration
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章 6.1-6.3（PDF p148-p159）
+  promotion:
+    destination: router
+- capability_id: cap.tujie.skill-authoring
+  revision: 1
+  status: active
+  slug: skill-authoring
+  title: 技能写作法（三型分类与模板）
+  importance: high
+  importance_rationale: T6 核心；三型分类+现成模板让新手不必从零构思结构
+  one_liner: 先分型（约束型/模板型/流程型）再套结构；四步循环提取风格约束
+  intents:
+  - 写技能正文
+  - 技能正文怎么组织
+  - 三种技能类型
+  keywords:
+  - 约束型
+  - 模板型
+  - 流程型
+  - 四段式
+  - 四步循环
+  - 写作原则
+  - 输出示例
+  card: cards/skill-authoring.md
+  resources:
+  - resources/tpl-writing-style.md
+  - resources/tpl-meeting-minutes.md
+  also_read:
+  - cap.tujie.skill-design
+  - cap.tujie.skill-structure
+  source_evidence:
+  - source_id: src-main-book
+    location: 第4章（PDF p090-p114）
+  - source_id: src-companion-repo
+    location: skill-templates/ 三案例完整模板
+  promotion:
+    destination: router
+- capability_id: cap.tujie.iterate-and-verify
+  revision: 1
+  status: active
+  slug: iterate-and-verify
+  title: 技能迭代法与三步验证
+  importance: high
+  importance_rationale: T9 日常层；发现即改+一次只改一个+三步验证，防新冲突引入
+  one_liner: 人指挥智能体动手；一次只改一个问题，改完触发/功能/对比三步验证
+  intents:
+  - 改技能
+  - 修技能问题
+  - 技能小迭代
+  keywords:
+  - 迭代
+  - 发现即改
+  - 三步验证
+  - 一次只改一个
+  - 新旧对比
+  card: cards/iterate-and-verify.md
+  also_read:
+  - cap.tujie.eval-loop
+  - cap.tujie.v1-v3-iteration
+  source_evidence:
+  - source_id: src-main-book
+    location: 第4章 4.4/4.5（PDF p108-p113）
+  promotion:
+    destination: router
+- capability_id: cap.tujie.v1-v3-iteration
+  revision: 1
+  status: active
+  slug: v1-v3-iteration
+  title: V1→V3 版本迭代策略
+  importance: high
+  importance_rationale: T9 战略层；防"一步到位写100行"与"停在V2半成品"两个极端；作者明示方法可迁移任意任务
+  one_liner: V1能用(20多行)→V2会想(注入框架)→V3交付(挂参考出报告)；需求是用出来的
+  intents:
+  - 新技能从哪个版本做起
+  - 技能版本升级规划
+  - V1V2V3
+  keywords:
+  - V1
+  - V2
+  - V3
+  - 版本迭代
+  - 六步节奏
+  - MVP
+  - 能用会想交付
+  card: cards/v1-v3-iteration.md
+  also_read:
+  - cap.tujie.iterate-and-verify
+  - cap.tujie.eval-loop
+  - cap.tujie.skill-design
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 7.1-7.4（PDF p172-p197，表7-1）
+  promotion:
+    destination: router
+- capability_id: cap.tujie.subagent-delegation
+  revision: 1
+  status: active
+  slug: subagent-delegation
+  title: 子智能体派活法
+  importance: high
+  importance_rationale: 解决长文塞爆上下文/并行任务；防"塞大段素材/缺四要素"两大派工失误
+  one_liner: 派活单四要素（目标/输入/输出要求/约束）；提示词传决策，文件传数据
+  intents:
+  - 派子智能体干活
+  - 并行任务分工
+  - 子智能体怎么用
+  keywords:
+  - 子智能体
+  - 派活
+  - 四要素
+  - 并联
+  - 独立上下文
+  - subagent
+  card: cards/subagent-delegation.md
+  also_read:
+  - cap.tujie.workflow-composition
+  source_evidence:
+  - source_id: src-main-book
+    location: 第5章 5.3-5.4（PDF p126-p136）
+  promotion:
+    destination: router
+- capability_id: cap.tujie.analysis-skill-pattern
+  revision: 1
+  status: active
+  slug: analysis-skill-pattern
+  title: 数据分析技能方法包（三阶段分析法与交付）
+  importance: medium
+  importance_rationale: 领域方法完整可迁移（作者明示载体可换）；防"算术流水账+复读机"式浅分析；ROI口径视觉核定(PDF p184)=V1简单平均2.27
+    vs V2加权2.17(总GMV604.5万÷消耗278.2万)，非5%或28%
+  one_liner: 先理解结构→再统计概况→最后挖发现；按摘要/全貌/发现/异常/建议结构交付
+  intents:
+  - 做数据分析技能
+  - 分析报告技能
+  - 三阶段分析法
+  keywords:
+  - 三阶段分析法
+  - 分析哲学
+  - 结构化输出
+  - 设计简报
+  - 图表选型
+  - 加权ROI
+  card: cards/analysis-skill-pattern.md
+  also_read:
+  - cap.tujie.v1-v3-iteration
+  - cap.tujie.direction-not-params
+  source_evidence:
+  - source_id: src-main-book
+    location: 第7章 7.2-7.4（PDF p178-p195）
+  promotion:
+    destination: router
+- capability_id: cap.tujie.direction-not-params
+  revision: 1
+  status: active
+  slug: direction-not-params
+  title: 给方向不给参数（需求表达法）
+  importance: medium
+  importance_rationale: 需求表达质量直接决定技能质量；防智能体退化成模板填充器
+  one_liner: 提需求说"要什么"，实现留给智能体；正面描述+短禁止清单组合
+  intents:
+  - 怎么给智能体提需求
+  - 提示词写目标还是步骤
+  - 需求描述改写
+  keywords:
+  - 给方向不给参数
+  - 样板
+  - 死模板
+  - 正面描述
+  - 禁止清单
+  - 提需求
+  card: cards/direction-not-params.md
+  also_read:
+  - cap.tujie.skill-design
+  - cap.tujie.model-vs-script
+  source_evidence:
+  - source_id: src-main-book
+    location: 第6章6.3/第7章7.2-7.3（PDF p150-p190交叉）
+  promotion:
+    destination: router
+promotion_budget_note: 1 router entry + 7 promoted skills；cap-12/cap-14 因近邻触发竞争降 router（gate_rationale
+  见 destinations.json）
+entry:
+  name: tujie-skill-guide
+  description: '《图解 Skill——AI 提效实战指南》（宝玉）方法论路由入口。当用户想系统学习或查阅"技能（Agent Skills）制作"任何环节时使用：从零做技能（五步走/三类操作/三问判断）、写
+    SKILL.md 与 description、按需加载与上下文管理、三型技能写作模板、工作流编排与子智能体、设计/评测/迭代/版本策略、技能安全红线。本书另有
+    7 个独立晋级 Skill 处理高频独立意图（description 写作、值不值得判断、任务拆解、模型脚本分工、安全、评测循环、工作流编排）；本入口覆盖其余
+    9 张能力卡并承担"从头到尾做一个技能"的全流程导览。不用于具体某个环节的深入执行（直接用对应晋级 Skill），不讨论与 Agent Skills 无关的提示词技巧。
+
+    '
+  core_principles:
+  - 技能=经验资产化：写一次复用无数次，可迭代可分享
+  - description 是技能被发现的唯一开关：写好触发条件才能被正确调用
+  - 动手前先五步走：拆任务→值不值得→模型脚本分工→选工具→守安全
+  - 技能要迭代进化：日常小改三步验证，版本升级靠评测循环防退化
+  - 安全是头等大事：技能有执行代码权限，三道闸不可省
+  out_of_scope:
+  - 与 Agent Skills 无关的提示词技巧
+  - 具体平台安装步骤（时效性强，以官方文档为准）
+  - 其他书的通用数据治理方法论
+  stop_conditions:
+  - 任务不在"做技能"范畴时改用领域专用 skill
+  - 需要具体某环节深入执行时直接调对应晋级 Skill（description/worth-it/task/model-script/security/eval/workflow）
