@@ -1,8 +1,8 @@
 # 【重写版】dt 正文空页：OCR地面真值恢复 + 视觉幻觉审计（2026-10-30）
 
 > **本文件取代原"视觉主读"版本。** 原版由主会话 analyze_image 视觉模型产出，2026-10-30 经地面真值对账发现**间歇性幻觉**（同一通道 d80/d93/d97 为真，d81/d82-88/d99/d100/d102/d104-107 等为编造），不可作为事实来源。本版内容一律以 **tesseract 真值**为准：
-> - 第93/97/99/100/102-120页（原0B空页）：3倍放大+二值化+tesseract恢复（恢复件 `/workspace/tmp/huawei_books/recover_dt/dt_rec_*.txt`）
-> - 对账基准：原轨 `/workspace/tmp/huawei_books/ocr/dt/pg-NNN.txt`
+> - 第93/97/99/100/102-120页（原0B空页）：3倍放大+二值化+tesseract恢复（恢复件 `/workspace/books/huawei-6books/work_tmp/recover_dt/dt_rec_*.txt`）
+> - 对账基准：原轨 `/workspace/books/huawei-6books/work_tmp/ocr/dt/pg-NNN.txt`
 
 ## 一、逐页审计表（原视觉主张 vs 真值）
 
