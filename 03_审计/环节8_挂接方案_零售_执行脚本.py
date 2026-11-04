@@ -219,6 +219,10 @@ ok('表1-L2反证', j_l4 < 0.6 and len(cac_l4) < 5 and best[0] < 0.6,
    f'并{len(set(fs1)|set(l4_attrs[l4_main]))} Jaccard={j_l4:.2f}; 中文同名字段={len(cac_l4)}<5; 物理表max={best[0]:.2f}')
 ok('表1-无否决', dbsug['Honghu'][3] == '零售' and l4_paths[l4_main][0] == '零售',
    f'库级建议L1={dbsug["Honghu"][3]}（电商系统部） vs 候选L4路径L1={l4_paths[l4_main][0]} → 一致，无一票否决')
+ok('表1-值域对账目录级复核',
+   'order_main_no' in l4_attrs[l4_main] and 'tid' not in l4_attrs[l4_main],
+   f'主订单信息属性集: order_main_no已登记={("order_main_no" in l4_attrs[l4_main])}, tid未登记={("tid" not in l4_attrs[l4_main])}'
+   f'——双编码并存（E4行86）目录级复核一致')
 
 row1_ev = (
     f'L3语义匹配（约束候选集=库级建议L1「零售」域L4池{len(retail_l4)}个，脚本断言；开放全集未启用）。'
@@ -229,6 +233,11 @@ row1_ev = (
     f'（环节6_概念模型_零售.md E4，行86/91）。'
     f'右端登记：混合目录Excel行{r_main} L4「主订单信息」({p_main})，44挂载属性行/存量{len(l4_attrs[l4_main])}属性，'
     f'物理挂接outside_interface_db.taobao_order/chain_order/chain_jit_order/chain_jitx_delivery+adaptor_prod.sys_std_trade。'
+    f'Tid↔order_main_no值域对账结论（环节7移交项①，qc-auditor留环节8）：编码体系级成立——目录实测order_main_no已登记为'
+    f'主订单信息业务主键属性、tid未登记（平台侧/中台侧双编码并存，环节6 E4行86"无直接同名字段"目录级复核一致）；'
+    f'本表无order_main_no字段，Tid即平台侧单号，值域映射由挂载属性对齐承载（Tid→主订单号），无需表内新增字段；'
+    f'数据值级抽样不可行（环节8只出方案无库访问），且按E4行91基数1:0..1（未付款切片大概率未入中台）值域映射本就部分成立——'
+    f'登记为挂接执行后的物理对账项，随Owner审批闭环。'
     f'字段级去向（环节7!05_属性级归属明细 行4-16）：吸收6(Id/Tid/Buyer_nick/Create_Time/Payment/Status)+补字段5'
     f'(Seller_nick/Seller_name/EshopId/DunningStatus/Import_From)+转A2×2(Receiver_Name/Receiver_Mobile→订单收货人信息，'
     f'混合目录Excel行{r_recv})。'
@@ -350,6 +359,11 @@ doc = [
              f'输入{n_tables}−非业务{len(nonbiz_keys)} ✓（表口径）；实例口径：{n_inst}−{inst_nonbiz}={inst_biz}'
              f'（Import_Trade_List双源镜像2实例合并1行登记须覆盖2实例，tbl_business_evaluation 1实例）'),
     ('行号口径', '证据链引用一律Excel实际行号（表头=行1）；CSV引用=文件行号（行1=表头）'),
+    ('环节7移交项闭环', '①Tid↔order_main_no值域对账：结论已入复核sheet证据链（编码体系级成立/数据值级留物理对账项，E4基数1:0..1）；'
+                 f'②B1商家处罚记录信息按候选L4+待终审标记处理（人工sheet：待MUL-7 Owner审批、条件a/b生效中、不与存量混同，'
+                 f'已排除存量对照4组分列）；③挂起#1-#4均以编号引用未擅断（#1 Payment入复核sheet建议列、#2#3#4入人工sheet证据链）；'
+                 f'④环节7报告3处次要待修（MUL-13结转）：本产物未引用挂起#8计数与Seller_nick出处，供应商评估族首项以正确全称'
+                 f'「供应商评分信息」引用（L2实测对照），无旧值照抄'),
     ('上游联动', 'A1补字段5+Payment语义挂起#1、B1新建及Owner任命均待MUL-7人工终审；本方案只出挂接建议不执行写库（T5终审纪律）'),
 ]
 
