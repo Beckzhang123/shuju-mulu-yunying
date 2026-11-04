@@ -1,0 +1,178 @@
+﻿表名,表中文名,字段英文名,原字段中名,字段中名,数据源类型,数据源名称,数据库名,表中文名来源,字段中名来源,数据源名称来源,备注
+Import_Trade_List,店铺未付款交易表,Id,,主键ID,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)14见4票
+Import_Trade_List,店铺未付款交易表,Seller_nick,卖家用户名,卖家用户名,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Seller_name,,店铺名称,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(忽略大小写)8见7票
+Import_Trade_List,店铺未付款交易表,Buyer_nick,买家用户名,买家用户名,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Create_Time,,创建时间,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(忽略大小写)590见453票
+Import_Trade_List,店铺未付款交易表,Payment,,支付方式,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,"⚠语境预警：同表为淘宝交易字段族(Seller_nick/Buyer_nick/Tid/Status)，Payment在淘宝交易API中义为""实付款金额""，目录票选""支付方式""疑语境错配，建议人工复核；存档字段级(忽略大小写)9见7票"
+Import_Trade_List,店铺未付款交易表,Status,交易状态,交易状态,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Tid,,交易ID,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,推断,原值,同族字段Seller_nick/Buyer_nick/Status为淘宝交易API风格，Tid=交易ID
+Import_Trade_List,店铺未付款交易表,EshopId,,分销商店铺ID,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,"弱证据1票；命中实体""分销订单主信息""与本表同属分销代发电商生态；对账基准(附件同库表决)=网店ID，同指；存档字段级(精确)1见1票"
+Import_Trade_List,店铺未付款交易表,DunningStatus,,催款状态,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,推断,原值,"dunning=催款；同表语境""店铺未付款交易表""收敛于催收义"
+Import_Trade_List,店铺未付款交易表,Receiver_Mobile,收货人手机号,收货人手机号,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Receiver_Name,收货人姓名,收货人姓名,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Import_From,交易来源,交易来源,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Id,,主键ID,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)14见4票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,CkNo,,仓库编号,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)8见8票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,SsoId,,销售出库单主表标识,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,3/3全票；对账基准(附件同库表决)=出库单ID，同指（存档为分销出库单族标准名）；存档字段级(精确)3见3票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,BillNo,,出入库单编号,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,推断,原值,"②存档2候选各1票双平票(<3)放弃→④：WMS跨境仓储申报语境取""出入库单编号""（存档命中出自分销出库单族），弃""售后记录编号"""
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,OrderId,,销售订单编号,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,对账基准(附件同库表决)=系统订单号，同指；存档命中均出自分销代发订单/出库单族；存档字段级(精确)7见3票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Pay_OrderNo,,支付订单号,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,推断,原值,字段词素 pay+order+no；本表为支付单申报语境
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Pay_Type,,支付类型,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(忽略大小写)18见9票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,MessageType,报文类型,报文类型,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,MessageID,报文编号,报文编号,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,PostBackMsgID,回执报文编号,回执报文编号,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Status,申报状态 10：已接收（等待审核）20：申报失败,申报状态 10：已接收（等待审核）20：申报失败,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Notes,"申报反馈信息,如申报失败，则放错误信息","申报反馈信息,如申报失败，则放错误信息",sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,SendTime,报文发送时间,报文发送时间,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,ReciveTime,报文接收时间,报文接收时间,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,AddTime,,添加时间,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)10见6票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,ModifyTime,,最后修改时间,sqlserver,dct_电商系统部_10_242_1_49_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)10见8票
+Import_Trade_List,店铺未付款交易表,Id,,主键ID,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)14见4票
+Import_Trade_List,店铺未付款交易表,Seller_nick,卖家用户名,卖家用户名,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Seller_name,,店铺名称,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(忽略大小写)8见7票
+Import_Trade_List,店铺未付款交易表,Buyer_nick,买家用户名,买家用户名,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Create_Time,,创建时间,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(忽略大小写)590见453票
+Import_Trade_List,店铺未付款交易表,Payment,,支付方式,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,"⚠语境预警：同表为淘宝交易字段族(Seller_nick/Buyer_nick/Tid/Status)，Payment在淘宝交易API中义为""实付款金额""，目录票选""支付方式""疑语境错配，建议人工复核；存档字段级(忽略大小写)9见7票"
+Import_Trade_List,店铺未付款交易表,Status,交易状态,交易状态,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Tid,,交易ID,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,推断,原值,同族字段Seller_nick/Buyer_nick/Status为淘宝交易API风格，Tid=交易ID
+Import_Trade_List,店铺未付款交易表,EshopId,,分销商店铺ID,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,"弱证据1票；命中实体""分销订单主信息""与本表同属分销代发电商生态；对账基准(附件同库表决)=网店ID，同指；存档字段级(精确)1见1票"
+Import_Trade_List,店铺未付款交易表,DunningStatus,,催款状态,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,推断,原值,"dunning=催款；同表语境""店铺未付款交易表""收敛于催收义"
+Import_Trade_List,店铺未付款交易表,Receiver_Mobile,收货人手机号,收货人手机号,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Receiver_Name,收货人姓名,收货人姓名,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+Import_Trade_List,店铺未付款交易表,Import_From,交易来源,交易来源,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Id,,主键ID,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)14见4票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,CkNo,,仓库编号,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)8见8票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,SsoId,,销售出库单主表标识,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,3/3全票；对账基准(附件同库表决)=出库单ID，同指（存档为分销出库单族标准名）；存档字段级(精确)3见3票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,BillNo,,出入库单编号,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,推断,原值,"②存档2候选各1票双平票(<3)放弃→④：WMS跨境仓储申报语境取""出入库单编号""（存档命中出自分销出库单族），弃""售后记录编号"""
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,OrderId,,销售订单编号,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,对账基准(附件同库表决)=系统订单号，同指；存档命中均出自分销代发订单/出库单族；存档字段级(精确)7见3票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Pay_OrderNo,,支付订单号,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,推断,原值,字段词素 pay+order+no；本表为支付单申报语境
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Pay_Type,,支付类型,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(忽略大小写)18见9票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,MessageType,报文类型,报文类型,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,MessageID,报文编号,报文编号,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,PostBackMsgID,回执报文编号,回执报文编号,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Status,申报状态 10：已接收（等待审核）20：申报失败,申报状态 10：已接收（等待审核）20：申报失败,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,Notes,"申报反馈信息,如申报失败，则放错误信息","申报反馈信息,如申报失败，则放错误信息",sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,SendTime,报文发送时间,报文发送时间,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,ReciveTime,报文接收时间,报文接收时间,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,原值,原值,
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,AddTime,,添加时间,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)10见6票
+WMS_GZCIQ_SyncPaybill,广州检验检疫支付单申报表,ModifyTime,,最后修改时间,sqlserver,dct_电商系统部_10_242_1_3_p1433_honghu,Honghu,原值,目录匹配,原值,存档字段级(精确)10见8票
+tbl_cms_price_interval,价格区间,id,,主键ID,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,对账基准(promotion_db附件同库表决)=主键，同义；存档字段级(精确)1996见670票
+tbl_cms_price_interval,价格区间,channel_id,,外部渠道ID,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)4见4票
+tbl_cms_price_interval,价格区间,price_interval_desc,,价格区间描述,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,"本表即""价格区间""，词素desc=描述"
+tbl_cms_price_interval,价格区间,start_price,,起始价格,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,价格区间语境→区间起始价；对账基准(同库表决)=起拍价，近义
+tbl_cms_price_interval,价格区间,end_price,,结束价格,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,价格区间语境→区间结束价；对账基准(语义推断)=结束单价
+tbl_cms_channel,栏目频道,id,,主键ID,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,对账基准(promotion_db附件同库表决)=主键，同义；存档字段级(精确)1996见670票
+tbl_cms_channel,栏目频道,channel_name,,渠道,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)23见14票
+tbl_cms_channel,栏目频道,is_access_by_dir,,是否按目录访问,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,词素 is+access+by_dir，CMS栏目目录访问配置
+tbl_cms_channel,栏目频道,no_dir_access_url,,非目录访问URL,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,与is_access_by_dir成对：非目录访问时的跳转URL
+tbl_cms_channel,栏目频道,order_sn,,,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,待人工,原值,两读歧义：B2C惯例_sn=单号→订单编号 / CMS栏目配置语境→展示排序序号，证据不收敛
+tbl_cms_channel,栏目频道,deleteflag,,删除标记(1:未删除，0：已删除),mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,弱证据1票；对账基准=未补全，本run存档可命中（品牌信息.删除标记）；存档字段级(精确)1见1票
+tbl_cms_channel,栏目频道,catb2c_id,商品分类ID,商品分类ID,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,原值,原值,
+tbl_cms_channel,栏目频道,channel_no,,渠道编码,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)54见38票
+tbl_cms_channel,栏目频道,static_url,,静态页面URL,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,词素 static+url；CMS栏目静态化模板语境
+tbl_cms_channel,栏目频道,template_name,,模板名称,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,对账基准(同库表决)=模板的名称，近义；存档字段级(精确)5见3票
+tbl_systemmgt_user,内部用户,id,,主键ID,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,对账基准(promotion_db附件同库表决)=主键，同义；存档字段级(精确)1996见670票
+tbl_systemmgt_user,内部用户,username,,用户名,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)4见2票
+tbl_systemmgt_user,内部用户,sex,,性别,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)6见4票
+tbl_systemmgt_user,内部用户,login_name,,登录名,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,"②存档4候选各1票平票(<3)放弃→④：词素login+name；""登录名""亦在存档候选中"
+tbl_systemmgt_user,内部用户,login_password,,登录密码,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,弱证据1票；对账基准=loginpassword(词义直译)；存档字段级(精确)1见1票
+tbl_systemmgt_user,内部用户,mobile_phone,,手机号码,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)13见7票
+tbl_systemmgt_user,内部用户,tel_phone,,联系方式,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,弱证据1票，语义偏泛（tel实为固定电话），建议人工复核；存档字段级(精确)1见1票
+tbl_systemmgt_user,内部用户,email,,邮箱,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)44见21票
+tbl_systemmgt_user,内部用户,qq_num,,QQ号码,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,用户资料语境，qq即QQ联系号；对账基准=qq数量(语义不符)
+tbl_systemmgt_user,内部用户,msn_num,,MSN号码,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,与qq_num成对的用户联系号码
+tbl_systemmgt_user,内部用户,state,"1=正常2=锁定
+            ","1=正常2=锁定
+            ",mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,原值,原值,源注释为取值说明(1=正常2=锁定)非字段名，含尾随换行，原样保留
+tbl_systemmgt_user,内部用户,category,"1:普通管理员  2: 超级管理员
+            ","1:普通管理员  2: 超级管理员
+            ",mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,原值,原值,源注释为取值说明(1:普通管理员 2:超级管理员)非字段名，含尾随换行，原样保留
+tbl_systemmgt_user,内部用户,no,,编号,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)6见2票
+tbl_systemmgt_user,内部用户,level,,级别,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档字段级(精确)28见11票
+tbl_systemmgt_user,内部用户,organiz_name,,组织名称,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,词素organiz(organization)+name，用户归属组织
+tbl_systemmgt_user,内部用户,organiz_no,,组织编号,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,与organiz_name成对
+tbl_systemmgt_user,内部用户,supplier_code,,款色编码,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,目录匹配,原值,存档强票选(百丽供应商款色口径)，与对账基准一致；存档字段级(精确)26见11票
+tbl_systemmgt_user,内部用户,warehouse_code,仓库编码,仓库编码,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,原值,原值,
+tbl_systemmgt_user,内部用户,user_group_id,"用户小组Id,tbl_user_group.id","用户小组Id,tbl_user_group.id",mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,原值,原值,源注释含物理表引用(tbl_user_group.id)，名称与说明混合，原样保留
+tbl_systemmgt_user,内部用户,pwd_update_time,,密码更新时间,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,推断,原值,词素pwd(同表login族=密码)+update_time
+tbl_systemmgt_user,内部用户,gift_card_permission,礼品卡权限,礼品卡权限,mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,原值,原值,
+tbl_systemmgt_user,内部用户,category_ascription,"?±??????’?±?,0??????è′- 1???é|???ˉ??′??‘ 10:?…???–","?±??????’?±?,0??????è′- 1???é|???ˉ??′??‘ 10:?…???–",mysql,dct_电商系统部_10_10_14_200_3306,promotion_db,原值,原值,原值,"源值乱码且前段字节丢失不可完全恢复；同表yitian_b2c_db实例可恢复读数=""类别归属,0：优购 1：香港直发 10:其他""（跨实例互证），原样保留"
+tbl_cms_price_interval,价格区间,id,,主键ID,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,对账基准(promotion_db附件同库表决)=主键，同义；存档字段级(精确)1996见670票
+tbl_cms_price_interval,价格区间,channel_id,,外部渠道ID,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)4见4票
+tbl_cms_price_interval,价格区间,price_interval_desc,,价格区间描述,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,"本表即""价格区间""，词素desc=描述"
+tbl_cms_price_interval,价格区间,start_price,,起始价格,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,价格区间语境→区间起始价；对账基准(同库表决)=起拍价，近义
+tbl_cms_price_interval,价格区间,end_price,,结束价格,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,价格区间语境→区间结束价；对账基准(语义推断)=结束单价
+tbl_cms_channel,栏目频道,id,,主键ID,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,对账基准(promotion_db附件同库表决)=主键，同义；存档字段级(精确)1996见670票
+tbl_cms_channel,栏目频道,channel_name,,渠道,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)23见14票
+tbl_cms_channel,栏目频道,is_access_by_dir,,是否按目录访问,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,词素 is+access+by_dir，CMS栏目目录访问配置
+tbl_cms_channel,栏目频道,no_dir_access_url,,非目录访问URL,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,与is_access_by_dir成对：非目录访问时的跳转URL
+tbl_cms_channel,栏目频道,order_sn,,,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,待人工,原值,两读歧义：B2C惯例_sn=单号→订单编号 / CMS栏目配置语境→展示排序序号，证据不收敛
+tbl_cms_channel,栏目频道,deleteflag,,删除标记(1:未删除，0：已删除),mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,弱证据1票；对账基准=未补全，本run存档可命中（品牌信息.删除标记）；存档字段级(精确)1见1票
+tbl_cms_channel,栏目频道,catb2c_id,商品分类ID,商品分类ID,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,原值,原值,
+tbl_cms_channel,栏目频道,channel_no,,渠道编码,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)54见38票
+tbl_cms_channel,栏目频道,static_url,,静态页面URL,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,词素 static+url；CMS栏目静态化模板语境
+tbl_cms_channel,栏目频道,template_name,,模板名称,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,对账基准(同库表决)=模板的名称，近义；存档字段级(精确)5见3票
+tbl_systemmgt_user,内部用户,id,,主键ID,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,对账基准(promotion_db附件同库表决)=主键，同义；存档字段级(精确)1996见670票
+tbl_systemmgt_user,内部用户,username,,用户名,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)4见2票
+tbl_systemmgt_user,内部用户,sex,,性别,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)6见4票
+tbl_systemmgt_user,内部用户,login_name,,登录名,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,"②存档4候选各1票平票(<3)放弃→④：词素login+name；""登录名""亦在存档候选中"
+tbl_systemmgt_user,内部用户,login_password,,登录密码,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,弱证据1票；对账基准=loginpassword(词义直译)；存档字段级(精确)1见1票
+tbl_systemmgt_user,内部用户,mobile_phone,,手机号码,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)13见7票
+tbl_systemmgt_user,内部用户,tel_phone,,联系方式,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,弱证据1票，语义偏泛（tel实为固定电话），建议人工复核；存档字段级(精确)1见1票
+tbl_systemmgt_user,内部用户,email,,邮箱,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)44见21票
+tbl_systemmgt_user,内部用户,qq_num,,QQ号码,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,用户资料语境，qq即QQ联系号；对账基准=qq数量(语义不符)
+tbl_systemmgt_user,内部用户,msn_num,,MSN号码,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,与qq_num成对的用户联系号码
+tbl_systemmgt_user,内部用户,state,"1=正常2=锁定
+            ","1=正常2=锁定
+            ",mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,原值,原值,源注释为取值说明(1=正常2=锁定)非字段名，含尾随换行，原样保留
+tbl_systemmgt_user,内部用户,category,"1:普通管理员  2: 超级管理员
+            ","1:普通管理员  2: 超级管理员
+            ",mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,原值,原值,源注释为取值说明(1:普通管理员 2:超级管理员)非字段名，含尾随换行，原样保留
+tbl_systemmgt_user,内部用户,no,,编号,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)6见2票
+tbl_systemmgt_user,内部用户,level,,级别,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档字段级(精确)28见11票
+tbl_systemmgt_user,内部用户,organiz_name,,组织名称,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,词素organiz(organization)+name，用户归属组织
+tbl_systemmgt_user,内部用户,organiz_no,,组织编号,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,与organiz_name成对
+tbl_systemmgt_user,内部用户,supplier_code,,款色编码,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,目录匹配,原值,存档强票选(百丽供应商款色口径)，与对账基准一致；存档字段级(精确)26见11票
+tbl_systemmgt_user,内部用户,warehouse_code,仓库编码,仓库编码,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,原值,原值,
+tbl_systemmgt_user,内部用户,user_group_id,"用户小组Id,tbl_user_group.id","用户小组Id,tbl_user_group.id",mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,原值,原值,源注释含物理表引用(tbl_user_group.id)，名称与说明混合，原样保留
+tbl_systemmgt_user,内部用户,pwd_update_time,,密码更新时间,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,推断,原值,词素pwd(同表login族=密码)+update_time
+tbl_systemmgt_user,内部用户,gift_card_permission,礼品卡权限,礼品卡权限,mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,原值,原值,
+tbl_systemmgt_user,内部用户,category_ascription,"?±??????’?±?,0??????è′- 1???é|???ˉ??′??‘ 10:?…???–","?±??????’?±?,0??????è′- 1???é|???ˉ??′??‘ 10:?…???–",mysql,dct_电商系统部_mysql_优购网_p3306_src,promotion_db,原值,原值,原值,"源值乱码且前段字节丢失不可完全恢复；同表yitian_b2c_db实例可恢复读数=""类别归属,0：优购 1：香港直发 10:其他""（跨实例互证），原样保留"
+tbl_systemmgt_user,内部用户,id,,主键ID,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,对账基准(promotion_db附件同库表决)=主键，同义；存档字段级(精确)1996见670票
+tbl_systemmgt_user,内部用户,username,,用户名,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,存档字段级(精确)4见2票
+tbl_systemmgt_user,内部用户,sex,,性别,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,存档字段级(精确)6见4票
+tbl_systemmgt_user,内部用户,login_name,,登录名,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,"②存档4候选各1票平票(<3)放弃→④：词素login+name；""登录名""亦在存档候选中"
+tbl_systemmgt_user,内部用户,login_password,,登录密码,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,弱证据1票；对账基准=loginpassword(词义直译)；存档字段级(精确)1见1票
+tbl_systemmgt_user,内部用户,mobile_phone,,手机号码,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,存档字段级(精确)13见7票
+tbl_systemmgt_user,内部用户,tel_phone,,联系方式,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,弱证据1票，语义偏泛（tel实为固定电话），建议人工复核；存档字段级(精确)1见1票
+tbl_systemmgt_user,内部用户,email,,邮箱,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,存档字段级(精确)44见21票
+tbl_systemmgt_user,内部用户,qq_num,,QQ号码,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,用户资料语境，qq即QQ联系号；对账基准=qq数量(语义不符)
+tbl_systemmgt_user,内部用户,msn_num,,MSN号码,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,与qq_num成对的用户联系号码
+tbl_systemmgt_user,内部用户,state,"1=正常2=锁定
+            ","1=正常2=锁定
+            ",mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,原值,原值,源注释为取值说明(1=正常2=锁定)非字段名，含尾随换行，原样保留
+tbl_systemmgt_user,内部用户,category,"1:普通管理员  2: 超级管理员
+            ","1:普通管理员  2: 超级管理员
+            ",mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,原值,原值,源注释为取值说明(1:普通管理员 2:超级管理员)非字段名，含尾随换行，原样保留
+tbl_systemmgt_user,内部用户,no,,编号,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,存档字段级(精确)6见2票
+tbl_systemmgt_user,内部用户,level,,级别,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,存档字段级(精确)28见11票
+tbl_systemmgt_user,内部用户,organiz_name,,组织名称,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,词素organiz(organization)+name，用户归属组织
+tbl_systemmgt_user,内部用户,organiz_no,,组织编号,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,与organiz_name成对
+tbl_systemmgt_user,内部用户,supplier_code,,款色编码,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,存档强票选(百丽供应商款色口径)，与对账基准一致；存档字段级(精确)26见11票
+tbl_systemmgt_user,内部用户,warehouse_code,仓库编码,仓库编码,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,原值,原值,
+tbl_systemmgt_user,内部用户,user_group_id,"用户小组Id,tbl_user_group.id","用户小组Id,tbl_user_group.id",mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,原值,原值,源注释含物理表引用(tbl_user_group.id)，名称与说明混合，原样保留
+tbl_systemmgt_user,内部用户,pwd_update_time,,密码更新时间,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,词素pwd(同表login族=密码)+update_time
+tbl_systemmgt_user,内部用户,gift_card_permission,礼品卡权限,礼品卡权限,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,原值,原值,
+tbl_systemmgt_user,内部用户,category_ascription,"ç±»åˆ«å½’å±ž,0ï¼šä¼˜è´­ 1ï¼šé¦™æ¸¯ç›´å‘ 10:å…¶ä»–","ç±»åˆ«å½’å±ž,0ï¼šä¼˜è´­ 1ï¼šé¦™æ¸¯ç›´å‘ 10:å…¶ä»–",mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,原值,原值,"源值乱码(UTF-8按Latin-1错存)，恢复读数=""类别归属,0：优购 1：香港直发 10:其他""，原样保留"
+tbl_business_evaluation,商家评价体系,id,,主键ID,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,"存档字段级(精确)1996见670票；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,penalty_reason,,处罚原因,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,"词素 penalty+reason；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,penalty_rules,,处罚规则,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,"词素 penalty+rules；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,penalty_date,,处罚日期,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,"词素 penalty+date；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,penalty_measure,,处罚措施,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,"词素 penalty+measure；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,penalty_possessed,,,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,待人工,原值,"possessed语义不明（处罚扣分/已生效标记/没收均可解），词素与同族证据不收敛；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,number_id,,,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,待人工,原值,"number指代不明（违规单号/记录编号/处罚单号均可解），无同族证据；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,shop_id,,店铺id,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,"规范化(忽略大小写)后4见4票，消除""店铺id/店铺ID""伪平票；存档字段级(精确)4见2票；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,credit_rating,,信用评级,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,推断,原值,"词素 credit+rating；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,del_flag,,删除状态，0-正常，1-已删除,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,"存档字段级(精确)224见77票；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
+tbl_business_evaluation,商家评价体系,split_flag,,是否可拆单0-否 1-是,mysql,dct_电商系统部_mysql_优购网_p3306_src,yitian_b2c_db,原值,目录匹配,原值,"双候选各3票(不触发<3放弃规则)：是否可拆单0-否 1-是(订单预占域)/拆单状态(退换货域)，按订单域主语境取前者，与对账基准一致；存档字段级(精确)9见3票；源注释可疑：表名""商家评价体系""疑为模块/体系注释，字段构成(penalty_*×5+credit_rating)实为商家处罚与信用记录，按防御规则原样保留"
