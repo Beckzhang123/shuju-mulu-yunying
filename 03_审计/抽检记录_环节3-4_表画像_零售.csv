@@ -1,0 +1,21 @@
+检查类别,检查项,覆盖量,结论,证据摘要
+A机械,十列齐全/列名逐字/无空值,7行×10列全量,PASS,列名与skill§1十列定义逐字一致；无空值；utf-8-sig带BOM与环节2产物同规格
+A机械,行数对账 输入→产物,165字段行/12源登记/6表名全量独立复算,PASS,输入xlsx165行=环节2产物165行；(表名+库)物理表集合7=7零差(脚本A1同结论)；源登记12组(表名+库+源：双源镜像5组+跨库副本共享src登记)；产物无重行
+A机械,互斥校验 是否非业务表⇔所属BI业务项,7/7全量,PASS,是⇔无（技术实现表）双向5/5零例外；否⇔具名BI 2/2
+A机械,主语/句式合规,7/7全量,PASS,句首主语：订单管理员(白名单#27)/系统自动/系统管理员×4/商家运营专员(白名单#20)；无模糊主语/无无主语句；句式均为[主语]在..时/中[动作]，用于..与基线591句同构
+A机械,基线承袭零旁损,覆盖5行×10列=50单元格程序化逐diff,PASS,4行零差异；唯一差异=WMS_GZCIQ_SyncPaybill表的作用1单元格与执行者申报记录完全一致；代表源选择(_49/_3306)经基线零差反证成立
+B语义,分层抽检≥15%,7/7全量(100%≥15%),PASS,业务表2+非业务表5全查；每张回环节2代表源字段清单逐字段核对，未采信执行者自评
+B语义,Import_Trade_List判定/场景/主语,13字段全核,PASS,Seller_nick/Seller_name/Buyer_nick+Status交易状态+DunningStatus催款+Import_From来源+Receiver_两字段实存→业务表成立；场景句三维度(买卖家账号/交易状态/收货人)均有字段支撑；订单管理员=基线承袭先例
+B语义,WMS_GZCIQ_SyncPaybill判定与改写,16字段全核,PASS,MessageType/MessageID/PostBackMsgID/Status(10已接收/20申报失败)/Notes/SendTime/ReciveTime=申报回执流水形态→非业务成立(§4.1接口日志/推送状态类)；OrderId=销售订单编号/Pay_OrderNo=支付订单号/SsoId=销售出库单主表标识/BillNo=出入库单编号/CkNo实存→基线'无订单关联字段'确系事实错误，改写正当且判定未变；质检盲区上报属实
+B语义,WMS同形族旁证,Honghu库WMS_族20表判定交叉,PASS,EPL/KLT/CDHG/EJF_Pay判业务皆含金额/证件/交易流水度量；GZCIQ纯回执元数据无金额无度量→非业务与族口径字段级自洽，非表名直觉；TPTSto_CusDec判业务为基线内部裁量非本批表
+B语义,tbl_cms_price_interval首判,5字段全核,PASS,id/channel_id/price_interval_desc/start_price/end_price=频道页价格筛选段位定义→口径1右栏(版式/筛选结构非投放内容)；族内search_filter×4同为筛选配置判'是'；锚点L3无'价格区间'收录先例(独立grep复算0命中，'价格'零命中)
+B语义,tbl_systemmgt_user×2判定,22字段×2库全核,PASS,login_name/login_password/pwd_update_time/state(正常/锁定)/category(普通/超级)/user_group_id/gift_card_permission=权限账户+登录凭据→口径4右栏；organiz_name/no仅附属属性不构成组织主数据；跨库同构英文名全同→各库各画像两行(口径8)
+B语义,tbl_business_evaluation首判+新BI根,11字段全核,PASS,penalty_reason/rules/date/measure+credit_rating+shop_id+split_flag=商家考核业务度量→业务表成立；BI'商家处罚与信用评级信息'为名词短语；基线591表BI无同根(独立复算0命中)；锚点最近L3=供应商评估但主体为电商商家≠供应商不强套正确，留环节7归并裁决
+B语义,场景句维度指标与字段一致,7句逐维度回源,PASS,每句提及维度/指标均回字段清单实证(如yitian副本句'用户小组'=user_group_id、'礼品卡权限'=gift_card_permission)；无凭空维度无幻觉字段
+B语义,主语与表实际使用主体匹配,7/7,PASS,商城商家考核(模块=商家管理-考核与信用)→商家运营专员(非电商运营专员)匹配；无人回执→系统自动；CMS/后台账号配置→系统管理员；平台交易导入核对→订单管理员
+C全局,tbl_cms_*族口径穷尽追踪,基线族25表全枚举,PASS,业务9(topics/topics_egg/topics_recommand/brand/brand_daqo/brand_daqo_cate/outlets/outlets_adv_img/outlets_commodity)+非业务16(search_base_filter/search_filter×3/navigation/site/site_tags/tag_brand/tag_prop/channel/help_group/notice_default/projects/topics_tabs/topics_commodity/bm_edited_brand)；price_interval并入'是'支无单张特判(陷阱8防御到位)
+C全局,同库系统归属唯一+源→系统映射,3库3源×基线全量,PASS,Honghu基线144行→鸿鹄BI平台-电商系统部唯一；promotion_db47行→促销系统唯一；yitian_b2c_db4行→宜天B2C商城（优购网）唯一；产物7行归属与基线映射零差(源解析权威§6.2)
+C全局,同根BI括注区分度,本批2个BI根,PASS,平台交易信息（店铺未付款交易导入）=基线唯一同根实例原样承袭；商家处罚与信用评级信息=新根与既有311 BI及锚点无碰撞；无同根异括注不自明情形
+C全局,dpp_src双值残留核实,基线118行独立复算,PASS,dct_商品系统部_10_250_21_69_p1521_dpp_src→DPP系统（商品系统部）58行/DPP智能补货系统（商品系统部）60行双值残留——执行者顺带发现属实，后续环节引用该源须注意
+C全局,表中文名称承袭,7/7全量,PASS,第2列=输入xlsx源值原样7/7；business_evaluation疑注释当表名按纪律保持源值+留痕供终审裁量正确(陷阱3豁免未滥用)
+次要,审计说明族计数误差,1项,次要不阻断,审计说明§5.8与完成评论'族基线24表'实为25表(业务9+非业务16程序化计数)；所列枚举本身穷尽25表全族口径已核对，仅叙述计数差1，不影响任何判定与产物单元格
