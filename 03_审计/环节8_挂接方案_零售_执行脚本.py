@@ -209,7 +209,7 @@ for k in biz_keys:
 # -- 表1: Honghu.Import_Trade_List → 环节7 A1 归并裁决 → 存量 L4 主订单信息
 k1 = ('Honghu', 'Import_Trade_List')
 l0, l1, best, ev, fs1, cn1, dt1, nt1 = ev_cache[k1]
-_, _, j_l4 = jac(fs1, l4_attrs[l4_main])
+i_l4, u_l4, j_l4 = jac(fs1, l4_attrs[l4_main])
 cac_l4 = cn_common(fs1, l4_attrs[l4_main])
 p_main = '/'.join(str(x) for x in l4_paths[l4_main])
 r_main = f'{min(l4_rows[l4_main])}-{max(l4_rows[l4_main])}'
@@ -224,6 +224,18 @@ ok('表1-值域对账目录级复核',
    f'主订单信息属性集: order_main_no已登记={("order_main_no" in l4_attrs[l4_main])}, tid未登记={("tid" not in l4_attrs[l4_main])}'
    f'——双编码并存（E4行86）目录级复核一致')
 
+# M1（QC次要项·精度）：L2 穷举 argmax 改脚本变量插值并列出全部并列成员（R-6 防御规则：插值+并列输出全部成员，禁手写单表）
+l2_tup1 = [(*jac(fs1, pf), pk) for pk, pf in phys.items()]     # (交, 并, jaccard, (库, 表))
+l2_max1 = max(t[2] for t in l2_tup1)
+l2_arg1 = [t for t in l2_tup1 if t[2] == l2_max1]              # 并列 argmax 全体成员（全目录插入序）
+assert (l2_max1, l2_arg1[0][3]) == best                        # 首触成员与 cascade 计算变量 best 一致
+_arg_db = {t[3][0] for t in l2_arg1}
+_arg_names = '/'.join(f'{t[3][0]}.{t[3][1]}' if len(_arg_db) > 1 else t[3][1] for t in l2_arg1)
+_arg_ius = {(t[0], t[1]) for t in l2_arg1}
+_arg_iu = (f'各交{l2_arg1[0][0]}并{l2_arg1[0][1]}' if len(_arg_ius) == 1
+           else '；'.join(f'{t[3][1]}交{t[0]}并{t[1]}' for t in l2_arg1))
+argmax_note1 = f'（{len(l2_arg1)}表并列argmax：{_arg_names}，{_arg_iu}，{l2_max1:.4f}）'
+
 row1_ev = (
     f'L3语义匹配（约束候选集=库级建议L1「零售」域L4池{len(retail_l4)}个，脚本断言；开放全集未启用）。'
     f'命中：环节5_L3匹配_零售.csv 行2（序号1）T4沿用既有L3「线上订单」，人工终审通过(2026-11-04)，'
@@ -231,7 +243,8 @@ row1_ev = (
     f'三判据A/B/C全Y：A=同L3线上订单；B=平台单下载/导入同一业务行为（存量主订单信息已直接挂接平台原始下载单'
     f'taobao_order）；C=Tid(平台交易ID)↔主订单号order_main_no同为交易头粒度业务主键，双编码映射非语义分歧'
     f'（环节6_概念模型_零售.md E4，行86/91）。'
-    f'右端登记：混合目录Excel行{r_main} L4「主订单信息」({p_main})，44挂载属性行/存量{len(l4_attrs[l4_main])}属性，'
+    f'右端登记：混合目录Excel行{r_main} L4「主订单信息」({p_main})，44挂载属性行/存量{len(l4_attrs[l4_main])}属性'
+    f'（英文名去重，本表L2计算口径；环节7!01行4「存量21属性」为L5/挂载口径），'
     f'物理挂接outside_interface_db.taobao_order/chain_order/chain_jit_order/chain_jitx_delivery+adaptor_prod.sys_std_trade。'
     f'Tid↔order_main_no值域对账结论（环节7移交项①，qc-auditor留环节8）：编码体系级成立——目录实测order_main_no已登记为'
     f'主订单信息业务主键属性、tid未登记（平台侧/中台侧双编码并存，环节6 E4行86"无直接同名字段"目录级复核一致）；'
@@ -249,12 +262,18 @@ row1_ev = (
 # -- 表2: yitian_b2c_db.tbl_business_evaluation → 环节7 B1 新建 L4（目录无右端）
 k2 = ('yitian_b2c_db', 'tbl_business_evaluation')
 l0b, l1b, bestb, evb, fs2, cn2, dt2, nt2 = ev_cache[k2]
-near_l4 = ['商家信息', '环保处罚', '行政处罚', '供应商评分信息', '品牌归属商家信息']
-near_j = {n: jac(fs2, l4_attrs[n])[2] for n in near_l4 if n in l4_attrs}
+# M2（QC次要项·措辞）：环节7!01行6 四组对照实测与本表 L2 穷举自有近邻分开表述；组3 店铺评分预警任务信息环节7未列实测、此处补测
+near_r7 = ['商家信息', '环保处罚', '行政处罚', '供应商评分信息']   # 行6第4列四组中列实测者（组2=环保处罚/行政处罚两名）
+near_g3 = '店铺评分预警任务信息'                                  # 行6第4列组3（线上店铺·任务配置），环节7未列实测值
+near_own = '品牌归属商家信息'                                     # 本表 L2 穷举自有近邻，非环节7行6四组成员
+assert all(n in l4_attrs for n in near_r7 + [near_g3, near_own]), '近似L4名不在目录L4池'
+near_j = {n: jac(fs2, l4_attrs[n])[2] for n in near_r7 + [near_own]}
+g3_j = jac(fs2, l4_attrs[near_g3])[2]
 kw_none = [w for w in ('处罚', '信用', '评价') if not any(w in x for x in retail_l4)]
-near_j_txt = '/'.join(f'{n}={v:.2f}' for n, v in near_j.items())
+near_j_txt = '/'.join(f'{n}={v:.2f}' for n, v in near_j.items()) + f'/{near_g3}={g3_j:.2f}'
 ok('表2-五级未命中',
-   not l0b and not l1b and bestb[0] < 0.6 and all(v < 0.6 for v in near_j.values()) and len(kw_none) == 3,
+   not l0b and not l1b and bestb[0] < 0.6 and all(v < 0.6 for v in near_j.values()) and g3_j < 0.6
+   and len(kw_none) == 3,
    f'L0=0行;L1=0命中;L2物理max={bestb[0]:.2f}+近似L4{near_j_txt}均<0.6;'
    f'L3零售池{len(retail_l4)}L4无{"无".join(kw_none)}主体对象;'
    f'L4上下文簇=1表<3阈值且同库0已挂载表决源')
@@ -262,8 +281,11 @@ ok('表2-五级未命中',
 row2_ev = (
     f'五级通道未命中既有L4（穷举复算）：L0存档映射无（库yitian_b2c_db混合目录登记0行）；'
     f'L1规范化同名「{nt2}」全目录0命中；L2字段签名未达门槛（全目录{len(phys)}物理表穷举max Jaccard={bestb[0]:.2f}'
-    f'＜0.6；环节7!01_三选一决策总表 行6(B1)已排除近似存量4组实测：'
-    f'{"；".join(f"{n}={v:.2f}" for n, v in near_j.items())}）；'
+    f'＜0.6；环节7!01_三选一决策总表 行6(B1)已排除近似存量四组对照实测4值：'
+    f'{"；".join(f"{n}={near_j[n]:.2f}" for n in near_r7)}；'
+    f'组3{near_g3}环节7未列实测、本表L2补测={g3_j:.2f}亦＜0.6；'
+    f'本表L2穷举补充近邻1值：{near_own}={near_j[near_own]:.2f}'
+    f'（非环节7行6四组成员，主体不符已在同格L3句论证））；'
     f'L3语义（约束集=库级建议L1「零售」域L4池{len(retail_l4)}个）无命中：池内0个含处罚/信用/评价主体对象，'
     f'商家字面L4「商家信息」=虚拟运营组实为供应商主数据、「品牌归属商家信息」=品牌配置，主体均不符'
     f'（环节5 QC已核证：锚点L3全表无商家主体对象、基线591表无同根）；'
@@ -333,9 +355,11 @@ doc = [
     ('L0显式登记直查', f'混合目录{cat_rows}行全扫（含物理表库{len(cat_dbs)}个；04_知识无独立挂载登记文件，'
                   f'L0口径=混合目录已挂载行[数据库+关联数据表非空]，同oracle测试）：Honghu/yitian_b2c_db均0登记行→2业务表0命中'),
     ('L1规范化表名匹配', 'import_trade_list/business_evaluation（剥tbl_前缀）×全目录表名索引（含分层/副本/日期/schema前后缀剥离）：0命中'),
-    ('L2结构签名', '全目录物理表穷举复算：Import_Trade_List max Jaccard=0.23(outside_interface_db.taobao_order)'
-                f'＜0.6，vs L4「主订单信息」属性集({len(l4_attrs[l4_main])}属性)Jaccard=0.12（交3并26）、中文同名字段0＜5；'
-                'tbl_business_evaluation max=0.13，vs环节7排除4组近似L4≤0.07。中文同名字段口径=英文名交集字段中两端中文注释均非空'),
+    ('L2结构签名', f'全目录物理表穷举复算：Import_Trade_List max Jaccard={best[0]:.2f}({best[1][0]}.{best[1][1]})'
+                f'{argmax_note1}＜0.6，vs L4「主订单信息」属性集({len(l4_attrs[l4_main])}属性)Jaccard={j_l4:.2f}'
+                f'（交{i_l4}并{u_l4}）、中文同名字段{len(cac_l4)}＜5；'
+                f'tbl_business_evaluation max={bestb[0]:.2f}，vs环节7排除4组近似L4≤{max(list(near_j.values()) + [g3_j]):.2f}。'
+                '中文同名字段口径=英文名交集字段中两端中文注释均非空'),
     ('L3语义匹配', f'约束候选集=库级建议L1「零售」域L4池{len(retail_l4)}个（脚本断言，非手填）；开放全集匹配未启用。'
                 'Import_Trade_List命中（环节5 T4沿用既有L3+环节7 A1归并裁决，证据链见复核sheet）；'
                 'tbl_business_evaluation未命中（池内0个商家处罚/信用/评价主体L4）'),
