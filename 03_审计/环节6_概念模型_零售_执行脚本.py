@@ -109,6 +109,14 @@ ok_e1b = any(t == "shops" and l3 == "线上店铺" and "Adaptor" in str(l4) and 
 check("A5 E1同库证据：订单/店铺表对@outside_interface_db + shops@adaptor_prod",
       ok_e1 and ok_e1b)
 
+# ---------- A5b E1 同库证据②（sys_std_trade@adaptor_prod ↔ shops@adaptor_prod 成对） ----------
+# 产物 E1 证据-DB ②主张：主订单信息.sys_std_trade@adaptor_prod（混合目录唯一挂载行）
+# ↔ 渠道店铺对接信息（Adaptor）shops@adaptor_prod 成对——A5 的 ok_e1b 仅断言 shops 侧，本条补齐 ② 全主张
+ok_e1c = any(t == "sys_std_trade" and db == "adaptor_prod" and l3 == "线上订单" and l4 == "主订单信息"
+             for t, db, l3, l4 in dbs)
+check("A5b E1同库证据②：sys_std_trade@adaptor_prod（线上订单/主订单信息）↔ shops@adaptor_prod 成对",
+      ok_e1c and ok_e1b)
+
 # ---------- A6 E3 外键证据（EshopId 同名字段对） ----------
 # 注：目录属性行质量不齐（分销族英文名列多为空、物理字段名落中文名列），双列并集取字段
 def l4_fields(l4_name):
