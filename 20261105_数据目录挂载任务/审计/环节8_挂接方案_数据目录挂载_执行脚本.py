@@ -19,6 +19,15 @@ mount-matcher (MUL-33)，输入基线=commit 3205595（环节5 CSV 5321fbc / 环
 第3版（fix-runner，必改①(d) 销项补完——qc-auditor 复核预登记裁定「非业务 274 键并入簿内，排除/出流程档独立标记，
 保 1,958 全键单一工作簿可筛」）：新增簿内「非业务排除」sheet（274 行，建议依据=X 排除（非业务）·C 类边界外，
 与排除清单 CSV 同源同序）＋守卫断言 A34（X 档 274 行·四档 A/B/C/X 合计=1,958）＋说明页排除规则/依据计数行随动。
+第4版（fix-runner，MUL-47 批次B 终审落账——catalog-lead 终批〔代决·可推翻〕2026-11-05 21:42+0800，输入基线=裁定单 CSV
+ 8b441af＋本簿 5cdd846 现状逐格复验一致再生）：终审改判 3 行落账（环节5 CSV 基线 5321fbc 不动，改判只落本环节路径槽）：
+ #26/#27 Ck_Proc_List／Ck_Proc_List_Other ×2 载体（…1_3_/…1_49_）L3 槽「销售出入库单」→「采购类单据池」；
+ #311 tbl_union_reward_rule_cash_his L4 挂靠「会员积分管理」→「佣金核算」（与 #312 tbl_union_reward_rule_type 族内统一）。
+ 候选L4 名与「Owner审批门」建议语不变；依据说明追注「MUL-47 批次B 终审改判（裁定单#序号）」；锚点路径双证
+ （BDC 混合目录权威源 L1/L2＋本簿族内先例行 cancel_reason#224／tbl_union_reward_rule_type#312，断言 A35）；
+ 恰 5 物理行（2+2+1）旧值吻合零漏改（A36）·复核建议 sheet 其余行按位比对零旁损（A37）。
+ 确认 192 行与 #31 预售单提案（终批=维持未挂接＋候选保留，随 MUL-39 访谈锚定下一版办理）零回填；
+ C 条件与下一版候选落 20261105_无基线外表扩范围画像/审计/次要项台账.csv（台账在脚本外，本提交同车入库）。
 
 口径裁定（catalog-lead 2026-11-05，MUL-33 描述存档）：物理副本口径＝数据源类型+数据源名称+数据库名+表名全键（1,958）。
 左端=1,958 物理表逐键一行；右端=环节7 214 候选L4（挂接目标层）＋存量L4 2,964（级联命中面）。
@@ -624,6 +633,60 @@ for fk in nopic_fk:
     tail = list(tail); tail[4] = tail[4] + note
     TIERS[tier].append(base + tail + ([sug, basis, bnote] if tier == '人工裁决' else [basis, bnote]))
     casc_stat[skey + '_' + res[0][:2]] += 1
+
+# ============ 9c. MUL-47 批次B 终审改判落账（审计/终审裁定单_环节5挂起196_数据目录挂载.csv，commit 8b441af） ============
+# 终审改判 3 行（裁定单序号 #26/#27/#311，等级 B，〔代决·可推翻〕MUL-47 批次B 终批 2026-11-05）：
+#   #26 Ck_Proc_List／#27 Ck_Proc_List_Other：L3 槽「销售出入库单」→「采购类单据池」（各×2 载体 …1_3_/…1_49_）；
+#     锚点路径双证：BDC 混合目录权威源「业务数据目录_混合20261103.xlsx」L3=采购类单据池∈财务管理/应付管理，
+#     与本簿族内先例行 cancel_reason（环节5#224 同锚挂载）路径第4槽=只建L4（挂靠 采购类单据池）一致；
+#   #311 tbl_union_reward_rule_cash_his：L4 挂靠「会员积分管理」→「佣金核算」——BDC 权威源 L3=佣金核算∈人力资源/薪酬福利，
+#     与本簿族内先例行 tbl_union_reward_rule_type（环节5#312，已挂佣金核算）同格式；候选L4 名与「Owner审批门」建议语不变。
+#   改判只落本环节路径槽（环节5 CSV 基线 5321fbc 零改动）；确认 192 行与 #31 预售单（维持未挂接＋候选保留）零回填。
+RULING_CSV = RD + '/审计/终审裁定单_环节5挂起196_数据目录挂载.csv'
+ruling5 = {norm(r['序号']): r for r in csv.DictReader(open(RULING_CSV, encoding='utf-8-sig'))}
+OVERRIDES = [   # (裁定单序号, 表名, 旧路径, 新路径, 依据说明追注)
+    ('26', 'Ck_Proc_List', '零售/商品管理/库存管理/销售出入库单', '财务管理/应付管理/采购类单据池',
+     '；MUL-47 批次B 终审改判（裁定单#26）：L3槽「销售出入库单」→「采购类单据池」（BDC目录权威源＋环节5#224同锚双证）'),
+    ('27', 'Ck_Proc_List_Other', '零售/商品管理/库存管理/销售出入库单', '财务管理/应付管理/采购类单据池',
+     '；MUL-47 批次B 终审改判（裁定单#27）：L3槽「销售出入库单」→「采购类单据池」（BDC目录权威源＋环节5#224同锚双证）'),
+    ('311', 'tbl_union_reward_rule_cash_his', '零售/门店运营｜零售/门店运营/门店营促销管理/只建L4（挂靠 会员积分管理）',
+     '人力资源/薪酬福利/只建L4（挂靠 佣金核算）',
+     '；MUL-47 批次B 终审改判（裁定单#311）：L4挂靠「会员积分管理」→「佣金核算」（与#312族内统一·BDC目录权威源双证）'),
+]
+for _seq, _tab, _old, _new, _note in OVERRIDES:
+    _r = ruling5.get(_seq)
+    assert _r and _r['建议'].startswith('改判') and _r['建议等级（终批指引）'] == 'B', '裁定单#%s 与改判预设不符' % _seq
+    assert _tab in _r['键（BI业务项｜物理表）'], '裁定单#%s 键不含 %s' % (_seq, _tab)
+_bdc = {}
+for _row in openpyxl.load_workbook(REPO + '/04_知识/业务数据目录_混合20261103.xlsx', read_only=True)['业务数据目录'].iter_rows(values_only=True):
+    if _row and len(_row) > 3 and norm(_row[3]) in ('采购类单据池', '佣金核算'):
+        _bdc.setdefault(norm(_row[3]), (norm(_row[0]), norm(_row[1])))
+RV = TIERS['复核建议']
+A('A35_终审改判锚点双证（BDC混合目录权威源L1/L2＋本簿族内先例行同向）',
+  _bdc.get('采购类单据池') == ('财务管理', '应付管理') and _bdc.get('佣金核算') == ('人力资源', '薪酬福利')
+  and any(r[5] == '单据取消原因信息' and r[6] == '财务管理/应付管理/只建L4（挂靠 采购类单据池）' for r in RV)
+  and any(r[5] == '联盟奖励规则信息' and r[6] == '人力资源/薪酬福利/只建L4（挂靠 佣金核算）' for r in RV),
+  'BDC权威源=%s；族内先例=cancel_reason(环节5#224)／tbl_union_reward_rule_type(环节5#312)' % sorted(_bdc.items()))
+rv_snap = [(r[6], r[-1]) for r in RV]   # 零旁损对照片（路径列＋依据说明列，覆盖前快照）
+n_ov = 0
+for r in RV:
+    for _seq, _tab, _old, _new, _note in OVERRIDES:
+        if r[1] == _tab and r[6] == _old:
+            r[6] = _new; r[-1] += _note; n_ov += 1
+A('A36_终审改判恰5物理行（2+2+1载体）·旧值吻合零漏改·候选L4与Owner审批门建议语零改动',
+  n_ov == 5
+  and sum(1 for r in RV if r[1] == 'Ck_Proc_List' and r[6] == '财务管理/应付管理/采购类单据池') == 2
+  and sum(1 for r in RV if r[1] == 'Ck_Proc_List_Other' and r[6] == '财务管理/应付管理/采购类单据池') == 2
+  and sum(1 for r in RV if r[1] == 'tbl_union_reward_rule_cash_his'
+          and r[6] == '人力资源/薪酬福利/只建L4（挂靠 佣金核算）') == 1
+  and sum(1 for r in RV if r[6] == '零售/商品管理/库存管理/销售出入库单') == 0
+  and all(r[5] in ('仓库出入库单信息', '其它出入库单信息', '联盟会员奖励金额信息')
+          and r[-3] == '待环节7新建L4「%s」Owner审批通过后挂接' % r[5] and r[-2] == 'A 有据'
+          for r in RV if 'MUL-47 批次B 终审改判' in r[-1]),
+  '命中%d（预期2+2+1）；旧路径残留%d' % (n_ov, sum(1 for r in RV if r[6] == '零售/商品管理/库存管理/销售出入库单')))
+A('A37_终审改判零旁损（复核建议sheet其余行路径列＋依据说明列按位等同覆盖前快照）',
+  len(rv_snap) == len(RV) and sum(1 for a, b in zip(rv_snap, RV) if (a[0] != b[6] or a[1] != b[-1])) == 5,
+  '复核%d行按位比对/变更恰%d行' % (len(RV), sum(1 for a, b in zip(rv_snap, RV) if (a[0] != b[6] or a[1] != b[-1]))))
 
 # ============ 10. 断言 ============
 hi, rv, mn = TIERS['高置信自动'], TIERS['复核建议'], TIERS['人工裁决']
