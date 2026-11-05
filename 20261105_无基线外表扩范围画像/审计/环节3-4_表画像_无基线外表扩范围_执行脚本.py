@@ -346,6 +346,20 @@ def validate(repo):
                                     d.get('依据说明', '')])
             drafts[k] = d
             fix_n += 1
+    # QC 必改修复覆写层（fixqc 产物，全行快照；逐格 diff 由修复记录_QC必改 承载）
+    qcfixp = f'{base}/审计/_批/QC必改修复_出.jsonl'
+    qcfix_n = 0
+    if os.path.exists(qcfixp):
+        for ln, line in enumerate(open(qcfixp, encoding='utf-8'), 1):
+            line = line.strip().lstrip('﻿')
+            if not line:
+                continue
+            d = json.loads(line)
+            k = (d['表名'], str(d['数据库名']).lower())
+            if k not in drafts:
+                die(2, f'QC必改修复行 {ln} 键 {k} 不在 898 键集')
+            drafts[k] = d
+            qcfix_n += 1
     checks = []
 
     def chk(aid, name, ok, note=''):
@@ -412,23 +426,33 @@ def validate(repo):
     checks.append(['V14', '业务表字段形态支撑≥1（弱证据披露不阻断）', '披露' if weak else 'PASS',
                    f'弱证据 {len(weak)}: {[k[0] for k in weak[:8]]}'])
     chk('V15', '归并修复覆写行数=工作件成员数（85）且键无重复越界', fix_n == 85, f'实得 {fix_n}')
-    # 跨库同构同名组根名统一（覆写后复验；字段集相等的同名组必须同根名同判定）
+    chk('V15b', f'QC必改修复覆写=全行快照 898 行（fixqc 产物）', qcfix_n in (0, REG['keys']),
+        f'实得 {qcfix_n}')
+    # 跨库同构同名组：逐对口径（QC 必改③——组内任两成员字段集相等即同构对；整组全等口径会漏混合组）
     name_grps = defaultdict(list)
     for (t, dbl) in mech:
         name_grps[t.lower()].append((t, dbl))
-    iso_bad, iso_groups = [], 0
+    iso_pairs, iso_bad = 0, []
     for n, ks in name_grps.items():
-        if len(ks) < 2:
-            continue
-        fs = [{x['e'].lower() for x in ctxmap[k]['字段清单']} for k in ks]
-        if all(f == fs[0] for f in fs[1:]):
-            iso_groups += 1
-            roots = {re.sub(r'（[^（）]*）', '', drafts[k]['所属BI业务项']).strip() for k in ks}
-            flags = {drafts[k]['是否非业务表'] for k in ks}
-            if len(roots) > 1 or len(flags) > 1:
-                iso_bad.append((n, sorted(roots), sorted(flags)))
-    chk('V16', '跨库同构同名组根名/判定统一（skill §2.4）', not iso_bad,
-        f'同构组 {iso_groups}，违例 {len(iso_bad)}: {iso_bad[:4]}')
+        for i in range(len(ks)):
+            for j in range(i + 1, len(ks)):
+                if {x['e'].lower() for x in ctxmap[ks[i]]['字段清单']} == \
+                   {x['e'].lower() for x in ctxmap[ks[j]]['字段清单']}:
+                    iso_pairs += 1
+                    ra = re.sub(r'（[^（）]*）', '', drafts[ks[i]]['所属BI业务项']).strip()
+                    rb = re.sub(r'（[^（）]*）', '', drafts[ks[j]]['所属BI业务项']).strip()
+                    fa, fb = drafts[ks[i]]['是否非业务表'], drafts[ks[j]]['是否非业务表']
+                    if ra != rb or fa != fb:
+                        iso_bad.append((n, ks[i][1], ks[j][1], ra, rb, fa, fb))
+    chk('V16', f'跨库同构逐对根名/判定统一（同构对 {iso_pairs}，skill §2.4；QC C3a 同口径）',
+        not iso_bad, f'违例 {len(iso_bad)}: {iso_bad[:4]}')
+    # 同库同源所属系统唯一（QC 必改②；按(库,主源)分组＝retail_pgs 式源驱动差异天然豁免）
+    sysgrp = defaultdict(Counter)
+    for k, m in mech.items():
+        sysgrp[(k[1], m['主源数据源名称'])][drafts[k]['所属系统']] += 1
+    sys_bad = [g for g, c in sysgrp.items() if len(c) > 1]
+    chk('V17', '同库同源「所属系统」唯一（QC C1b 同口径，基线 593 零违例口径）',
+        not sys_bad, f'违例 {len(sys_bad)}: {[(g[0], dict(c)) for g, c in sysgrp.items() if g in sys_bad]}')
 
     failed = [c for c in checks if c[2] == 'FAIL']
     if failed:
@@ -544,11 +568,159 @@ def validate(repo):
     print(f'  断言 {len(checks)} 项全 PASS')
 
 
+def _load_drafts(base):
+    """批出件 + 归并修复层 → 草稿字典与字段集上下文。"""
+    import glob as _g
+    drafts = {}
+    for p in sorted(_g.glob(f'{base}/审计/_批/批*_出.jsonl')):
+        for line in open(p, encoding='utf-8'):
+            line = line.strip().lstrip('﻿')
+            if not line:
+                continue
+            r = json.loads(line)
+            drafts[(r['表名'], str(r['数据库名']).lower())] = r
+    fixp = f'{base}/审计/_批/归并修复_出.jsonl'
+    if os.path.exists(fixp):
+        for line in open(fixp, encoding='utf-8'):
+            line = line.strip().lstrip('﻿')
+            if not line:
+                continue
+            r = json.loads(line)
+            drafts[(r['表名'], str(r['数据库名']).lower())] = r
+    ctx = {}
+    for p in sorted(_g.glob(f'{base}/审计/_批/批*.json')):
+        for c in json.load(open(p, encoding='utf-8')):
+            ctx[(c['表名'], c['数据库名'].lower())] = {x['e'].lower() for x in c['字段清单']}
+    return drafts, ctx
+
+
+def bi_root_name(bi):
+    return re.sub(r'（[^（）]*）', '', bi).strip()
+
+
+def fixqc(repo):
+    """QC 必改①②⑤（评论 01a1ac3b）：①跨库同构（逐对字段集相等）同名组 BI 根名统一；
+    ②同库同源「所属系统」归一（retail_pgs 式源驱动差异天然豁免=按(库,主源)分组）；
+    ⑤BRAND_UNIT@retail_nc 依据说明尖括号笔误。判定/作用/场景句零改动。"""
+    base = f'{repo}/{TASK}'
+    with open(f'{base}/输入/898键清单.csv', encoding='utf-8-sig') as f:
+        keylist = list(csv.DictReader(f))
+    mech = {(r['表名'], r['数据库名'].lower()): r for r in keylist}
+    drafts, ctx = _load_drafts(base)
+    if set(drafts) != set(mech):
+        die(2, f'草稿键集 {len(drafts)} != 键清单 {len(mech)}')
+
+    out_log = []  # (键, 列, 前值, 后值, 说明)
+
+    # ---- 必改①：逐对同构 → 连通分量 → 根名统一 ----
+    name_grps = defaultdict(list)
+    for k in mech:
+        name_grps[k[0].lower()].append(k)
+    adj = defaultdict(set)
+    npairs = 0
+    for n, ks in name_grps.items():
+        for i in range(len(ks)):
+            for j in range(i + 1, len(ks)):
+                if ctx[ks[i]] == ctx[ks[j]]:
+                    npairs += 1
+                    adj[ks[i]].add(ks[j])
+                    adj[ks[j]].add(ks[i])
+    # 连通分量（仅由同构边构成）
+    comps, seen = [], set()
+    for k in adj:
+        if k in seen:
+            continue
+        stack, comp = [k], []
+        seen.add(k)
+        while stack:
+            u = stack.pop()
+            comp.append(u)
+            for v in adj[u]:
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+        comps.append(comp)
+    # 全局根名频次（canonical 平票参照）
+    gfreq = Counter(bi_root_name(d['所属BI业务项']) for d in drafts.values()
+                    if d['是否非业务表'] == '否')
+    root_fixed = 0
+    for comp in comps:
+        roots = {bi_root_name(drafts[k]['所属BI业务项']) for k in comp}
+        if len(roots) <= 1:
+            continue
+        flags = {drafts[k]['是否非业务表'] for k in comp}
+        if len(flags) > 1:
+            die(2, f'同构分量判定不一致（必改①前置）: {comp}')
+        cnt = Counter(bi_root_name(drafts[k]['所属BI业务项']) for k in comp)
+        canon = sorted(cnt, key=lambda r: (-cnt[r], -gfreq.get(r, 0), r))[0]
+        for k in comp:
+            d = drafts[k]
+            old = d['所属BI业务项']
+            if bi_root_name(old) == canon:
+                continue
+            ann = re.search(r'（[^（）]*）\s*$', old)
+            new = canon + (ann.group(0) if ann else '')
+            out_log.append((f'{k[0]}@{k[1]}', '所属BI业务项', old, new,
+                            f'QC必改①：同构对根名统一（分量{len(comp)}键，规范根={canon}）'))
+            d['所属BI业务项'] = new
+            d['依据说明'] = d['依据说明'] + f'；QC①同构根名统一（原根「{bi_root_name(old)}」）'
+            root_fixed += 1
+
+    # ---- 必改②：同库同源「所属系统」归一（(库,主源) 分组众数；平票取全局更短+字典序） ----
+    sysgrp = defaultdict(Counter)
+    for k, m in mech.items():
+        sysgrp[(k[1], m['主源数据源名称'])][drafts[k]['所属系统']] += 1
+    sys_fixed = 0
+    for g, c in sysgrp.items():
+        if len(c) <= 1:
+            continue
+        canon = sorted(c, key=lambda s: (-c[s], len(s), s))[0]
+        for k, m in mech.items():
+            if (k[1], m['主源数据源名称']) != g:
+                continue
+            d = drafts[k]
+            old = d['所属系统']
+            if old == canon:
+                continue
+            out_log.append((f'{k[0]}@{k[1]}', '所属系统', old, canon,
+                            f'QC必改②：同库同源系统名归一（组计数{dict(c)}）'))
+            d['所属系统'] = canon
+            d['依据说明'] = d['依据说明'] + f'；QC②系统名归一（原「{old}」）'
+            sys_fixed += 1
+
+    # ---- 必改⑤：尖括号笔误（BRAND_UNIT@retail_nc 依据说明「<键>」→「键」引号规范化） ----
+    typo_fixed = 0
+    for k, d in drafts.items():
+        if k != ('BRAND_UNIT', 'retail_nc'):
+            continue
+        m5 = re.search(r'<([^<>]{1,60})>', d['依据说明'])
+        if m5:
+            new = d['依据说明'].replace(f'<{m5.group(1)}>', f'「{m5.group(1)}」')
+            out_log.append((f'{k[0]}@{k[1]}', '依据说明', d['依据说明'], new,
+                            'QC必改⑤：尖括号笔误规范化（<键>→「键」）'))
+            d['依据说明'] = new
+            typo_fixed += 1
+
+    # ---- 出件：QC必改修复_出.jsonl（全行快照，仅上述三列域变更） ----
+    order = sorted(mech, key=lambda k: (k[1], k[0]))
+    with open(f'{base}/审计/_批/QC必改修复_出.jsonl', 'w', encoding='utf-8') as f:
+        for k in order:
+            f.write(json.dumps(drafts[k], ensure_ascii=False) + '\n')
+    p = f'{base}/审计/修复记录_QC必改_环节3-4_无基线外表扩范围.csv'
+    with open(p, 'w', newline='', encoding='utf-8-sig') as f:
+        w = csv.writer(f)
+        w.writerow(['键', '变更列', '修复前值', '修复后值', '修复说明'])
+        w.writerows(out_log)
+    print(f'fixqc OK: 同构对 {npairs}，根名统一 {root_fixed} 行；系统名归一 {sys_fixed} 行；笔误 {typo_fixed} 行')
+    print(f'  修复记录 {len(out_log)} 格 → {p}')
+    print(f'  全行快照 → {base}/审计/_批/QC必改修复_出.jsonl')
+
+
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in ('step0', 'prep', 'validate'):
+    if len(sys.argv) != 3 or sys.argv[1] not in ('step0', 'prep', 'validate', 'fixqc'):
         die(2, __doc__)
     repo = sys.argv[2].rstrip('/')
-    {'step0': step0, 'prep': prep, 'validate': validate}[sys.argv[1]](repo)
+    {'step0': step0, 'prep': prep, 'validate': validate, 'fixqc': fixqc}[sys.argv[1]](repo)
 
 
 if __name__ == '__main__':
