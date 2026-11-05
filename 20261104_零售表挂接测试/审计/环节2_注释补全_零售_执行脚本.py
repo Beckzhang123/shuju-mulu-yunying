@@ -17,10 +17,10 @@ import pandas as pd
 from collections import Counter
 
 ROOT = '/home/knodo/catalog-workspace'
-IN_XLSX = f'{ROOT}/01_输入/零售域_待补全.xlsx'
+IN_XLSX = f'{ROOT}/20261104_零售表挂接测试/输入/零售域_待补全.xlsx'
 MIX_XLSX = f'{ROOT}/04_知识/业务数据目录_混合20261103.xlsx'
 BASE_XLSX = f'{ROOT}/04_知识/需要挂载表_元数据补全_20261103.xlsx'
-OUT_CSV = f'{ROOT}/02_产物/环节2_注释补全_零售.csv'
+OUT_CSV = f'{ROOT}/20261104_零售表挂接测试/产物/环节2_注释补全_零售.csv'
 
 src = pd.read_excel(IN_XLSX)
 mix = pd.read_excel(MIX_XLSX)

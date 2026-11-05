@@ -18,13 +18,13 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 ROOT = "/home/knodo/catalog-workspace"
-MUL2F = f"{ROOT}/02_产物/环节2_注释补全_零售.csv"
-PROFILE = f"{ROOT}/02_产物/环节3-4_表画像_零售.csv"
-MUL3 = f"{ROOT}/02_产物/环节5_L3匹配_零售.csv"
-T5 = f"{ROOT}/02_产物/环节5_T5终审清单_零售.csv"
-CONCEPT = f"{ROOT}/02_产物/环节6_概念模型_零售.md"
+MUL2F = f"{ROOT}/20261104_零售表挂接测试/产物/环节2_注释补全_零售.csv"
+PROFILE = f"{ROOT}/20261104_零售表挂接测试/产物/环节3-4_表画像_零售.csv"
+MUL3 = f"{ROOT}/20261104_零售表挂接测试/产物/环节5_L3匹配_零售.csv"
+T5 = f"{ROOT}/20261104_零售表挂接测试/产物/环节5_T5终审清单_零售.csv"
+CONCEPT = f"{ROOT}/20261104_零售表挂接测试/产物/环节6_概念模型_零售.md"
 CATALOG = f"{ROOT}/04_知识/业务数据目录_混合20261103.xlsx"
-OUT = f"{ROOT}/02_产物/环节7_L4归并报告_零售.xlsx"
+OUT = f"{ROOT}/20261104_零售表挂接测试/产物/环节7_L4归并报告_零售.xlsx"
 
 _results = []
 

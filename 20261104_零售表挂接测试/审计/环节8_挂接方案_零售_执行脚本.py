@@ -23,7 +23,7 @@ from collections import defaultdict, OrderedDict
 import openpyxl
 
 ROOT = '/home/knodo/catalog-workspace'
-OUT_XLSX = f'{ROOT}/02_产物/环节8_挂接方案_零售.xlsx'
+OUT_XLSX = f'{ROOT}/20261104_零售表挂接测试/产物/环节8_挂接方案_零售.xlsx'
 
 checks = []          # (检查项, 结果bool, 明细)
 
@@ -47,7 +47,7 @@ def norm_table(t):
 
 
 # ---------------------------------------------------------------- 1. 输入装载
-wb = openpyxl.load_workbook(f'{ROOT}/01_输入/零售域_待补全.xlsx', read_only=True)
+wb = openpyxl.load_workbook(f'{ROOT}/20261104_零售表挂接测试/输入/零售域_待补全.xlsx', read_only=True)
 in_rows = list(wb['零售域待补全'].iter_rows(values_only=True))[1:]
 wb.close()
 
@@ -89,7 +89,7 @@ ok('镜像口径', len(mirror_notes) == 5 and all('一致' in m for m in mirror_
 # tbl_systemmgt_user 跨库双实例（非业务，直接出流程，不作副本裁定）
 
 # ---------------------------------------------------------------- 2. 表画像覆盖与非业务排除
-with open(f'{ROOT}/02_产物/环节3-4_表画像_零售.csv', encoding='utf-8-sig') as f:
+with open(f'{ROOT}/20261104_零售表挂接测试/产物/环节3-4_表画像_零售.csv', encoding='utf-8-sig') as f:
     prof_rows = list(csv.DictReader(f))
 prof = {(r['数据库名'].strip(), r['表英文名称'].strip()): r for r in prof_rows}
 ok('MUL-2画像覆盖', set(prof) == set(tbl_fields), f'{len(prof)}/{n_tables} 全覆盖')

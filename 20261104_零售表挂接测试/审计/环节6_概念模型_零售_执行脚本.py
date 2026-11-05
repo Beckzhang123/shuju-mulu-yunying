@@ -13,10 +13,10 @@ import sys
 import openpyxl
 
 ROOT = "/home/knodo/catalog-workspace"
-MD = f"{ROOT}/02_产物/环节6_概念模型_零售.md"
-MUL2 = f"{ROOT}/02_产物/环节2_注释补全_零售.csv"
-MUL3 = f"{ROOT}/02_产物/环节5_L3匹配_零售.csv"
-PROFILE = f"{ROOT}/02_产物/环节3-4_表画像_零售.csv"
+MD = f"{ROOT}/20261104_零售表挂接测试/产物/环节6_概念模型_零售.md"
+MUL2 = f"{ROOT}/20261104_零售表挂接测试/产物/环节2_注释补全_零售.csv"
+MUL3 = f"{ROOT}/20261104_零售表挂接测试/产物/环节5_L3匹配_零售.csv"
+PROFILE = f"{ROOT}/20261104_零售表挂接测试/产物/环节3-4_表画像_零售.csv"
 CATALOG = f"{ROOT}/04_知识/业务数据目录_混合20261103.xlsx"
 ANCHOR = f"{ROOT}/04_知识/百丽目录锚点.txt"
 

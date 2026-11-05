@@ -17,12 +17,12 @@ from collections import defaultdict
 import openpyxl
 
 REPO = "/home/knodo/catalog-workspace"
-PROFILE_CSV = f"{REPO}/02_产物/环节3-4_表画像_零售.csv"
-FIELDS_CSV = f"{REPO}/02_产物/环节2_注释补全_零售.csv"
+PROFILE_CSV = f"{REPO}/20261104_零售表挂接测试/产物/环节3-4_表画像_零售.csv"
+FIELDS_CSV = f"{REPO}/20261104_零售表挂接测试/产物/环节2_注释补全_零售.csv"
 ANCHOR_TXT = f"{REPO}/04_知识/百丽目录锚点.txt"
 MIXED_XLSX = f"{REPO}/04_知识/业务数据目录_混合20261103.xlsx"
-OUT_MATCH = f"{REPO}/02_产物/环节5_L3匹配_零售.csv"
-OUT_T5 = f"{REPO}/02_产物/环节5_T5终审清单_零售.csv"
+OUT_MATCH = f"{REPO}/20261104_零售表挂接测试/产物/环节5_L3匹配_零售.csv"
+OUT_T5 = f"{REPO}/20261104_零售表挂接测试/产物/环节5_T5终审清单_零售.csv"
 
 # ---------------------------------------------------------------- 工具
 

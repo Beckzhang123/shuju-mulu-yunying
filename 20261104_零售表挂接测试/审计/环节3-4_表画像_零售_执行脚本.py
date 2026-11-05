@@ -15,9 +15,9 @@ from collections import OrderedDict, defaultdict
 import openpyxl
 
 REPO = "/home/knodo/catalog-workspace"
-IN_CSV = f"{REPO}/02_产物/环节2_注释补全_零售.csv"
+IN_CSV = f"{REPO}/20261104_零售表挂接测试/产物/环节2_注释补全_零售.csv"
 BASE_XLSX = f"{REPO}/04_知识/商品系统部业务目录表画像_v2终版_20261103.xlsx"
-OUT_CSV = f"{REPO}/02_产物/环节3-4_表画像_零售.csv"
+OUT_CSV = f"{REPO}/20261104_零售表挂接测试/产物/环节3-4_表画像_零售.csv"
 
 COLS = ["表英文名称", "表中文名称", "所属系统", "所属系统的功能模块", "所属BI业务项",
         "表的作用", "一句话业务场景", "是否非业务表", "数据库名", "数据源名称"]
