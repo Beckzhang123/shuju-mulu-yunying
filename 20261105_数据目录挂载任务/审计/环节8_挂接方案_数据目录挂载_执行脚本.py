@@ -264,13 +264,14 @@ def nname(t):
         if s.endswith(suf): s = s[:-len(suf)]
     return s.strip('_')
 
+Hit = collections.namedtuple('Hit', 'src cand l1 db tab')   # ②：长元组命名解包（原'链'前缀插入后 h[1]/h[2] 下标互换致候选/锚定L1 错配）
 chain_nidx = collections.defaultdict(set)
 for k in biz_keys:
-    chain_nidx[nname(k[1])].add((t2cand[k], cand_anchor_l1.get(t2cand[k], ''), k[0], k[1]))
+    chain_nidx[nname(k[1])].add(Hit('链', t2cand[k], cand_anchor_l1.get(t2cand[k], ''), k[0], k[1]))
 cat_nidx = collections.defaultdict(set)
 for (db, rel) in cat_phy:
     for l4 in mounted.get((db.upper(), rel.upper()), set()):
-        cat_nidx[nname(rel)].add((l4, path_first(l4path.get(l4, '')), db, rel))
+        cat_nidx[nname(rel)].add(Hit('目录', l4, path_first(l4path.get(l4, '')), db, rel))
 
 def dbt_cns(dbt):
     cns = set()
@@ -285,9 +286,15 @@ for (db, rel), acs in cat_phy.items():
     if len(l4s) == 1:
         l4 = next(iter(l4s))
         cat_sig.append((frozenset({a for a in acs if a}), l4, path_first(l4path.get(l4, '')), db, rel))
+sig_by_src = {}   # ②：目标签名按（来源,库,表）检索——链表取 chain_sig、目录表取 cat_sig（原仅 chain_sig 且候选名==锚定L1 错配恒 None）
+for s in chain_sig: sig_by_src[('链', s[3].upper(), s[4].upper())] = s
+for s in cat_sig: sig_by_src[('目录', s[3].upper(), s[4].upper())] = s
+jac_meas_dbts = set()   # ②：实测过 J 的库表键（守卫断言 A32：登 J 行必属此集）
+jac_miss_dbts = set()   # ②：签名缺失无法实测的库表键（A32 对账用）
 
-pool_l4 = collections.defaultdict(list)
-for l4, p in l4path.items(): pool_l4[path_first(p)].append(l4)
+pool_l4 = collections.defaultdict(set)   # ④：按（L4名,路径）全量收录——同名 L4 按每条在册路径入对应 L1 池
+for l4x, ps in l4paths.items():
+    for p in ps: pool_l4[path_first(p)].add(l4x)
 pool_cand = collections.defaultdict(list)
 for c in cand_meta:
     if cand_anchor_l1.get(c): pool_cand[cand_anchor_l1[c]].append(c)
@@ -337,18 +344,24 @@ for k in sorted(biz_keys):
             TIERS['人工裁决'].append(base + [
                 'L0已挂载L4「%s」×链候选「%s」冲突：已挂载表改挂/维持须人工终审' % ('、'.join(tgt), cand),
                 '目录已挂载「%s」｜链候选「%s」（环节7 %s）' % ('、'.join(tgt), cand, cm['decision'][:12]),
-                'L0显式登记直查', 99, evf + '；L0命中（混合目录已挂载行，库表一致）', 'L0×链冲突登记；随人工终审裁决'])
+                'L0显式登记直查', 99, evf + '；L0命中（混合目录已挂载行，库表一致）', 'L0×链冲突登记；随人工终审裁决',
+                '维持目录现挂载「%s」（链候选「%s」改挂留终审裁决）' % ('、'.join(tgt), cand),
+                'A 有据', '双源：混合目录在册挂载（人工已确认）＋链承接（画像基线＋环节5#%s＋环节7）' % seq5])
             stat_chain['L0冲突'] += 1
         elif cand in B_DOUBT:
             TIERS['人工裁决'].append(base + [
                 '目标L4属环节7挂起B判据存疑疑似可合并对，合并裁决前不建议挂接', cand,
                 'L4上下文·链承接(B判据存疑挂起)', 60, evf + '；挂起：疑似合并对象待数据Owner裁决',
-                '环节7挂起B判据存疑继承；不阻塞交付'])
+                '环节7挂起B判据存疑继承；不阻塞交付',
+                '候选「%s」保留挂接建议，待B判据合并裁决后执行' % cand,
+                'A 有据', '来源链：画像基线＋环节5#%s→L3「%s」＋环节7候选（挂起B判据存疑在案）' % (seq5, l3[:20])])
             stat_chain['B存疑'] += 1
         elif ch5.startswith('T0'):
             TIERS['人工裁决'].append(base + [
                 '环节5 T0待访谈·L3锚定缺失（MUL-28挂起清单已登记）', cand,
-                'L4上下文·链承接(T0待访谈)', 60, evf, '待访谈后锚定再挂接；不阻塞交付'])
+                'L4上下文·链承接(T0待访谈)', 60, evf, '待访谈后锚定再挂接；不阻塞交付',
+                '候选「%s」保留挂接建议，待访谈锚定后执行' % cand,
+                'A 有据', '来源链：画像基线＋环节5#%s（T0待访谈在案）＋环节7候选' % seq5])
             stat_chain['T0'] += 1
         else:
             gap_note = ''
@@ -362,19 +375,25 @@ for k in sorted(biz_keys):
                 src5 = '环节5终审盖章' if stamped else '环节5%s（结论经MUL-31交付QC·未在45行盖章面）' % ch5[:2]
                 TIERS['高置信自动'].append(base + [tgt, tpath,
                     'L4上下文·链承接(%s+环节7沿用存量)' % src5, 95, evf + '；沿用存量L4「%s」' % tgt,
-                    '高置信自动', '挂接至存量L4「%s」（%s+环节7沿用证据；环节7沿用终批（数据Owner）前不执行挂接）' % (tgt, src5)])
+                    '高置信自动', '挂接至存量L4「%s」（%s+环节7沿用证据；环节7沿用终批（数据Owner）前不执行挂接）' % (tgt, src5),
+                    'A 有据', '来源链：表画像基线（环节3-4）＋环节5#%s %s→L3「%s」%s＋环节7三选一=沿用存量「%s」' % (
+                        seq5, ch5[:2], l3[:20], '（终审盖章）' if stamped else '', tgt)])
                 stat_chain['沿用单'] += 1
             elif cm['reuse']:
-                TIERS['复核建议'].append(base + [cand, '%s/%s' % (anchor, cand) if anchor else cand,
+                TIERS['复核建议'].append(base + [cand, '%s/%s' % (anchor, l3) if anchor else l3,
                     'L4上下文·链承接(沿用存量二选一)', 70, evf + '；沿用目标二选一待Owner裁定',
                     '复核建议', '沿用目标二选一「%s」' % '／'.join(cm['reuse']),
-                    '沿用目标二选一(%s)，Owner裁定后挂接' % '／'.join(cm['reuse'])])
+                    '沿用目标二选一(%s)，Owner裁定后挂接' % '／'.join(cm['reuse']),
+                    'A 有据', '来源链：画像基线＋环节5#%s %s→L3「%s」＋环节7三选一=沿用二选一「%s」' % (
+                        seq5, ch5[:2], l3[:20], '／'.join(cm['reuse']))])
                 stat_chain['沿用双'] += 1
             else:
-                TIERS['复核建议'].append(base + [cand, '%s/%s' % (anchor, cand) if anchor else cand,
+                TIERS['复核建议'].append(base + [cand, '%s/%s' % (anchor, l3) if anchor else l3,
                     'L4上下文·链承接(环节5%s+环节7新建候选)' % ch5[:2], 70, evf + gap_note, '复核建议',
                     '无次候选（环节5近邻Top3已排除，见环节5判定表#%s）' % seq5,
-                    '待环节7新建L4「%s」Owner审批通过后挂接' % cand])
+                    '待环节7新建L4「%s」Owner审批通过后挂接' % cand,
+                    'A 有据', '来源链：画像基线＋环节5#%s %s→L3「%s」＋环节7新建候选「%s」（Owner审批门）' % (
+                        seq5, ch5[:2], l3[:20], cand)])
                 stat_chain['新建'] += 1
 
 # ============ 9b. 无画像：五级级联（两遍法：L0-L3 先行锚定，L4 后表决） ============
@@ -392,34 +411,46 @@ def cascade_l0_l3(dbt, fs, cn):
         return ('L0显式登记直查', 99, '', '',
                 'L0命中但目录挂载L4多值=%s' % '、'.join(sorted(l0)))
     hits = []
-    for h in chain_nidx.get(nn, set()): hits.append(('链',) + h)
-    for h in cat_nidx.get(nn, set()): hits.append(('目录',) + h)
-    same_db = sorted(h for h in hits if h[3].upper() == db.upper())
-    cand_ids = {h[2] for h in same_db}
+    for h in chain_nidx.get(nn, set()): hits.append(h)
+    for h in cat_nidx.get(nn, set()): hits.append(h)
+    same_db = sorted(h for h in hits if h.db.upper() == db.upper())
+    cand_ids = {h.cand for h in same_db}
     if same_db and len(cand_ids) == 1:
-        h = same_db[0]; candx = h[2]; al1 = h[1]
+        h = same_db[0]; candx, al1 = h.cand, h.l1
+        l3x = norm(t2r5[(h.db, h.tab)]['匹配结论L3对象']) if h.src == '链' else ''
         veto = sug_l1 and al1 and al1 != sug_l1
-        ev = 'L1命中：规范化表名「%s→%s」同库同名（%s表%s@%s）' % (tab, nn, h[0], h[4], h[3])
+        ev = 'L1命中：规范化表名「%s→%s」同库同名（%s表%s@%s）' % (tab, nn, h.src, h.tab, h.db)
         if veto:
-            return ('L1规范化表名', 95, candx, effective_target(candx)[1], ev + '；否决：候选L1「%s」×库建议L1「%s」' % (al1, sug_l1))
-        return ('L1规范化表名（同库同名）', 95, candx, effective_target(candx)[1], ev)
+            return ('L1规范化表名', 95, candx, effective_target(candx, l3x)[1], ev + '；否决：候选L1「%s」×库建议L1「%s」' % (al1, sug_l1))
+        return ('L1规范化表名（同库同名）', 95, candx, effective_target(candx, l3x)[1], ev)
     if same_db and len(cand_ids) > 1:
         return ('L1规范化表名', 95, '', '', 'L1同库同名命中多候选=%s' % '、'.join(sorted(cand_ids)))
-    cross = sorted(h for h in hits if h[3].upper() != db.upper())
+    cross = sorted(h for h in hits if h.db.upper() != db.upper())
     if cross:
-        cids = {h[2] for h in cross}
+        cids = {h.cand for h in cross}
         if len(cids) == 1:
-            h = cross[0]; candx = h[2]; al1 = h[1]
-            tgt_sig = next((s for s in chain_sig if s[4].upper() == h[4].upper() and s[3].upper() == h[3].upper() and s[1] == candx), None)
-            jac = (len(fs & tgt_sig[0]) / len(fs | tgt_sig[0])) if (tgt_sig and fs and tgt_sig[0]) else 0.0
-            ev = 'L1跨库同名命中（%s表%s@%s）' % (h[0], h[4], h[3])
+            h = cross[0]; candx, al1 = h.cand, h.l1
+            l3x = norm(t2r5[(h.db, h.tab)]['匹配结论L3对象']) if h.src == '链' else ''
+            tgt_sig = sig_by_src.get((h.src, h.db.upper(), h.tab.upper()))   # ②：链表→chain_sig／目录表→cat_sig，按（来源,库,表）
+            if tgt_sig is None or not fs or not tgt_sig[0]:
+                jac = None   # 签名缺失/空集——无法实测，禁登伪值（守卫 A32）
+                jac_miss_dbts.add(dbt)
+            else:
+                jac = len(fs & tgt_sig[0]) / len(fs | tgt_sig[0])
+                jac_meas_dbts.add(dbt)
+            ev = 'L1跨库同名命中（%s表%s@%s，候选L4「%s」）' % (h.src, h.tab, h.db, candx)
+            if jac is None:
+                return ('L1规范化表名（跨库同名·签名缺失无法判定）', 95, candx, '',
+                        ev + '；目标侧签名缺失（目录多L4挂载或中名集为空），字段集一致性无法实测，转人工补证')
             if jac < 0.3:
                 return ('L1规范化表名（跨库同名J=%.2f）' % jac, 95, candx, '',
-                        ev + '；字段集Jaccard=%.2f<0.3，同名疑似异义' % jac)
+                        ev + '；字段集Jaccard=%.2f（实测）<0.3，同名疑似异义' % jac)
             veto = sug_l1 and al1 and al1 != sug_l1
             if veto:
-                return ('L1规范化表名', 95, candx, effective_target(candx)[1], ev + '；否决：候选L1「%s」×库建议L1「%s」' % (al1, sug_l1))
-            return ('L1规范化表名（跨库同名J=%.2f）' % jac, 95, candx, effective_target(candx)[1], ev + '；字段集Jaccard=%.2f' % jac)
+                return ('L1规范化表名', 95, candx, effective_target(candx, l3x)[1],
+                        ev + '；字段集Jaccard=%.2f（实测）≥0.3；否决：候选L1「%s」×库建议L1「%s」' % (jac, al1, sug_l1))
+            return ('L1规范化表名（跨库同名J=%.2f）' % jac, 95, candx, effective_target(candx, l3x)[1],
+                    ev + '；字段集Jaccard=%.2f（实测）≥0.3' % jac)
         if len(cids) > 1:
             return ('L1规范化表名', 95, '', '', 'L1跨库同名命中多候选=%s' % '、'.join(sorted(cids)))
     best = []
@@ -466,15 +497,17 @@ def cascade_l0_l3(dbt, fs, cn):
                 if c2 in core and len(c2) >= 4: return True
                 if core in c2 and len(core) >= 4: return True
                 return False
-            for l4x in pool_l4.get(sug_l1, []):
+            for l4x in sorted(pool_l4.get(sug_l1, ())):
                 if core_match(cn_core(l4x)): l3hit.add(l4x)
-            for candx in pool_cand.get(sug_l1, []):
+            for candx in sorted(pool_cand.get(sug_l1, [])):
                 if core_match(cn_core(candx)): l3hit.add(candx)
             if len(l3hit) == 1:
-                tgt = next(iter(l3hit))
+                tgt = sorted(l3hit)[0]
+                mp = sorted(l4paths.get(tgt, ()))
+                mp_note = '；目标L4同名在册路径%d条（R-6全列：%s）' % (len(mp), '、'.join(mp)) if len(mp) > 1 else ''
                 return ('L3语义匹配（约束候选集=库级建议L1「%s」池）' % sug_l1, 70, tgt, effective_target(tgt)[1],
-                        'L3命中：表中文名核心「%s」×候选核心「%s」（池=建议L1「%s」存量%d+环节7候选%d，开放全集未启用）' % (
-                            core, cn_core(tgt), sug_l1, len(pool_l4.get(sug_l1, [])), len(pool_cand.get(sug_l1, []))))
+                        'L3命中：表中文名核心「%s」×候选核心「%s」（池=建议L1「%s」存量%d+环节7候选%d，开放全集未启用）%s' % (
+                            core, cn_core(tgt), sug_l1, len(pool_l4.get(sug_l1, ())), len(pool_cand.get(sug_l1, [])), mp_note))
             if len(l3hit) > 1:
                 return ('L3语义匹配', 70, '', '', 'L3池内多命中=%s' % '、'.join(sorted(l3hit)))
     return None
@@ -487,7 +520,7 @@ for dbt in sorted(nopic_dbt):
     cn = fk_meta[dbt_fks[dbt][0]]['cn']
     res = cascade_l0_l3(dbt, fs, cn)
     pass1[dbt] = res
-    if res and res[2] and res[0].startswith(('L0', 'L1', 'L2', 'L3')) and '否决' not in res[4] and '疑似异义' not in res[4]:
+    if res and res[2] and res[0].startswith(('L0', 'L1', 'L2', 'L3')) and '否决' not in res[4] and '疑似异义' not in res[4] and '无法实测' not in res[4]:
         anchored[dbt] = res[2]
 
 # 第二遍：L4 前缀簇表决（同库，≥3 表，锚定成员表决唯一）
@@ -518,29 +551,56 @@ def cascade_l4(dbt):
 
 casc_stat = collections.Counter()
 sig_cache = {}
-def classify(res, conflict_hint=None):
-    """cascade 结果 → 档位；返回 (档位, 行尾段, 统计键)"""
+LAYER = {'ods': '贴源层', 'dwd': '明细层', 'dws': '汇总层', 'dim': '维度层', 'ads': '应用层'}
+def classify(res, sug_l1='', tab=''):
+    """cascade 结果 → 档位＋建议依据三档①；返回 (档位, 行尾段, 统计键, 建议依据, 依据说明, 人工建议)"""
     ch, sc, cand, path, ev = res
+    rc2 = ''
+    pre = tab.lower().split('_')[0] if '_' in tab else ''
+    if pre in LAYER: rc2 = '；R-C2：分层前缀%s→建议%s挂载' % (pre + '_', LAYER[pre])
     if '否决：' in ev:
-        return ('人工裁决', [ev.split('；否决')[0] + '；business_system_name 冲突（一票否决）',
-                cand or '无', ch, sc, ev, '裁决防线触发；转人工终审'], '否决')
+        ev0 = ev.split('；否决')[0]
+        return ('人工裁决', [ev0 + '；business_system_name 冲突（一票否决）',
+                cand or '无', ch, sc, ev, '裁决防线触发；转人工终审'], '否决',
+                'B 弱据', '间接证据：%s；证据冲突点=候选L1×库建议L1' % ev0,
+                '候选「%s」保留挂接建议，终审复核 business_system 冲突后定' % (cand or '无'))
     if '疑似异义' in ev:
-        return ('人工裁决', ['跨库同名命中但字段集分叉（同名异义防线，J<0.3）', cand or '无', ch, sc, ev,
-                '同名异义防线触发；转人工终审'], '同名异义')
+        mj = re.search(r'J=([0-9.]+)', ev)
+        jv = mj.group(1) if mj else '-'
+        return ('人工裁决', ['跨库同名命中但字段集分叉（同名异义防线，实测J<0.3）', cand or '无', ch, sc, ev,
+                '同名异义防线触发；转人工终审'], '同名异义',
+                'B 弱据', '间接证据：跨库同名（命名结构）；字段集实测分叉 J=%s<0.3' % jv,
+                '跨库同名候选「%s」同名异义风险高（实测J=%s），终审比对字段集后另择或新建' % (cand or '无', jv))
+    if '无法实测' in ev:
+        return ('人工裁决', ['跨库同名命中但目标签名缺失（字段集一致性无法实测，转人工补证）', cand or '无', ch, sc, ev,
+                '同名异义防线·签名缺失；转人工终审'], '同名缺sig',
+                'B 弱据', '间接证据：跨库同名（命名结构）；目标签名缺失，字段一致性无法实测',
+                '同名候选「%s」待核验：终审补目标侧字段证据后定' % (cand or '无'))
     if not cand:
         return ('人工裁决', ['%s（margin=0<10：多候选并列/多值，转人工）' % ev[:60], '无', ch, sc, ev,
-                'margin 规则触发；转人工终审'], 'margin')
+                'margin 规则触发；转人工终审'], 'margin',
+                'B 弱据', '间接证据：%s' % ev[:60],
+                '多候选并列（margin=0），按证据链全成员（R-6）终审择一后挂接')
     if sc == 0:
+        s1 = ('R-C1：库域归属推断（库建议L1「%s」）' % sug_l1) if sug_l1 else 'R-C1b：库建议L1缺失，仅登记待判域（终审判域）'
+        sug1 = ('建议挂接至库建议L1「%s」域（L4 待终审在该域内选定）' % sug_l1) if sug_l1 else '库建议L1缺失，终审按表中文名/字段中名判域后挂接'
         return ('人工裁决', ['五级通道全部未命中：表画像未覆盖且级联无命中证据', '无', ch, sc, ev,
-                '画像未覆盖降级：转人工终审（oracle 先例 451 无画像→544 未命中同型）'], '未命中')
+                '画像未覆盖降级：转人工终审（oracle 先例 451 无画像→544 未命中同型）'], '未命中',
+                'C 无据推断', s1 + rc2, sug1)
     if sc >= 85:
+        bnote = ('间接证据：跨库同名命中，字段集 Jaccard 实测≥0.3（值见证据链）' if ch.startswith('L1')
+                 else '间接证据：字段集中名集结构签名（J、中文同名字段数见证据链）')
         return ('高置信自动', [cand, path, ch, sc, ev, '高置信自动',
-                '挂接至L4「%s」（待人工审批后批量执行）' % cand], '高')
+                '挂接至L4「%s」（待人工审批后批量执行）' % cand], '高', 'B 弱据', bnote, '')
     if sc >= 70:
+        bnote = ('间接证据：库建议L1「%s」池内表中文名核心包含匹配（开放全集未启用）' % (sug_l1 or '？') if ch.startswith('L3')
+                 else '间接证据：级联通道命中（证据链在册）')
         return ('复核建议', [cand, path, ch, sc, ev, '复核建议', '无次候选',
-                '复核确认后挂接（降级信号或语义通道，需人工复核）'], '复')
+                '复核确认后挂接（降级信号或语义通道，需人工复核）'], '复', 'B 弱据', bnote, '')
     return ('人工裁决', ['L4上下文低分60<70（前缀簇表决证据，需人工确认）', cand, ch, sc, ev,
-            'L4上下文推理入人工档；转人工终审'], 'L4低分')
+            'L4上下文推理入人工档；转人工终审'], 'L4低分',
+            'B 弱据', '间接证据：同库前缀簇表决（≥3表过半同锚）',
+            '前缀簇表决候选「%s」（证据弱，终审确认后挂接）' % cand)
 
 for fk in nopic_fk:
     dbt = (fk[2].upper(), fk[3].upper())
@@ -553,12 +613,13 @@ for fk in nopic_fk:
                    'L0目录无挂载行/L1规范化同名0/L2字段集Jaccard≥0.6为0/L3池内0核心命中/L4前缀簇<3或无锚定成员')
         sig_cache[ck] = res
     res = sig_cache[ck]
-    tier, tail, skey = classify(res)
+    sug_l1 = db_sug.get(dbt[0], {}).get('l1', '')
+    tier, tail, skey, basis, bnote, sug = classify(res, sug_l1, fk[3])
     base = row_common(fk)
     base[4] = base[4]  # 表中文名
     note = copy_note(fk)
     tail = list(tail); tail[4] = tail[4] + note
-    TIERS[tier].append(base + tail)
+    TIERS[tier].append(base + tail + ([sug, basis, bnote] if tier == '人工裁决' else [basis, bnote]))
     casc_stat[skey + '_' + res[0][:2]] += 1
 
 # ============ 10. 断言 ============
@@ -607,16 +668,56 @@ drift_inscope = sum(len([f for f in dbt_fks[k] if f in chain_fk or f in nopic_fk
 A('A25_跨源字段分叉组全注记', drift_marked == drift_inscope,
   '注记行%d/应注记%d' % (drift_marked, drift_inscope))
 
+# ①② 守卫断言（QC 指定：实测值≠默认值＋命名解包防下标漂移＋建议依据受控面）
+BAS = ('A 有据', 'B 弱据', 'C 无据推断')
+ok29 = True; n29bad = 0
+for r in hi + rv:
+    b = r[-2]
+    if b not in BAS or not norm(r[-1]): ok29 = False; n29bad += 1
+for r in mn:
+    b = r[-2]
+    if b not in BAS or not norm(r[-1]) or (b == 'C 无据推断' and 'R-C' not in r[-1]): ok29 = False; n29bad += 1
+A('A29_建议依据受控枚举（三sheet全行∈A/B/C）且A/B依据说明非空·C行含R-C规则号', ok29,
+  '违例行%d' % n29bad)
+ok30 = all(norm(r[-3]) for s in (hi, rv, mn) for r in s)   # 三 sheet 行尾结构统一：…建议(-3)·建议依据(-2)·依据说明(-1)
+A('A30_三sheet建议列全量非空（含人工全行零空建议）', ok30,
+  '空%d' % sum(1 for s in (hi, rv, mn) for r in s if not norm(r[-3])))
+_basis = collections.Counter(); _c_db = collections.Counter(); _c_dbt = collections.defaultdict(set)
+for s, bi in ((hi, -2), (rv, -2), (mn, -3)):
+    for r in s:
+        _basis[r[bi]] += 1
+        if r[bi] == 'C 无据推断':
+            _c_db[r[0]] += 1; _c_dbt[r[0]].add((r[0].upper(), r[1].upper()))
+n_nohit = sum(v for k, v in casc_stat.items() if k.startswith('未命中'))
+A('A31_建议依据三档计数贯通（A+B+C=1684·C=未命中行·C类库分布合计=C行数）',
+  sum(_basis.values()) == n_all and _basis['C 无据推断'] == n_nohit and sum(_c_db.values()) == n_nohit,
+  'A%d/B%d/C%d（未命中%d）/C类分布%d库' % (_basis['A 有据'], _basis['B 弱据'], _basis['C 无据推断'], n_nohit, len(_c_db)))
+n_j_rows = sum(1 for v in TIERS.values() for r in v if '字段集Jaccard=' in norm(r[9]))
+n_m_rows = sum(1 for v in TIERS.values() for r in v if '无法实测' in norm(r[9]))
+bad_j = sum(1 for v in TIERS.values() for r in v
+            if '字段集Jaccard=' in norm(r[9]) and (r[0].upper(), r[1].upper()) not in jac_meas_dbts)
+j_expect = sum(len(dbt_fks[d]) for d in jac_meas_dbts)
+m_expect = sum(len(dbt_fks[d]) for d in jac_miss_dbts)
+A('A32_同名异义防线实测守卫（登J行=实测集行数·无法实测行=签名缺集行数·恒0/恒None即FAIL）',
+  bad_j == 0 and n_j_rows == j_expect and j_expect > 0 and n_m_rows == m_expect,
+  '实测J行%d=期望%d（库表%d）/无法实测行%d=期望%d（库表%d）/越轨%d' % (
+      n_j_rows, j_expect, len(jac_meas_dbts), n_m_rows, m_expect, len(jac_miss_dbts), bad_j))
+_hc = [h for s in chain_nidx.values() for h in s]
+_kc = [h for s in cat_nidx.values() for h in s]
+A('A33_命名解包防下标漂移（链hit候选∈环节7候选集·目录hit∈存量L4集·src标签语义）',
+  all(h.src == '链' and h.cand in cand_meta for h in _hc) and all(h.src == '目录' and h.cand in l4path for h in _kc),
+  '链hit%d/目录hit%d（元组序漂移即FAIL）' % (len(_hc), len(_kc)))
+
 # ============ 11. 落盘 ============
 wbw = openpyxl.Workbook()
 ws_hi = wbw.active; ws_hi.title = '高置信自动'
-ws_hi.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '候选L4', '候选L4路径(L1/L2/L2-1/L3)', '命中通道', '分值', '证据链', '置信度档位', '建议'])
+ws_hi.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '候选L4', '候选L4路径(L1/L2/L2-1/L3)', '命中通道', '分值', '证据链', '置信度档位', '建议', '建议依据', '依据说明'])
 for r in hi: ws_hi.append(r)
 ws_rv = wbw.create_sheet('复核建议')
-ws_rv.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '候选L4', '候选L4路径(L1/L2/L2-1/L3)', '命中通道', '分值', '证据链', '置信度档位', 'top2候选对照', '建议'])
+ws_rv.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '候选L4', '候选L4路径(L1/L2/L2-1/L3)', '命中通道', '分值', '证据链', '置信度档位', 'top2候选对照', '建议', '建议依据', '依据说明'])
 for r in rv: ws_rv.append(r)
 ws_mn = wbw.create_sheet('人工裁决')
-ws_mn.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '冲突原因', '涉及候选', '最高通道', '分值', '证据链', '备注'])
+ws_mn.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '冲突原因', '涉及候选', '最高通道', '分值', '证据链', '备注', '建议', '建议依据', '依据说明'])
 for r in mn: ws_mn.append(r)
 ws_ex = wbw.create_sheet('说明_对账与降级')
 ch_sum = dict(stat_chain); ca_sum = dict(casc_stat)
