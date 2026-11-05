@@ -142,7 +142,7 @@ ORACLE_GROUPS = {  # (宿主, 候选L4名) → oracle 表名集（自 oracle 环
     ("销售日结", "订货尺码配比尺码品类累计销售信息"): [36],
     ("销售日结", "同期同商品A范围销量参考信息"): [46],
     ("销售日结", "单品销售情况参考指标信息"): [48, 50],
-    ("补货单", "装箱方式信息"): [37],
+    ("装箱方式", "装箱方式信息"): [37],
 }
 ORACLE_REUSE = {"调配货通知单信息": ["调货通知单信息", "调货通知单明细信息"],
                 "调货评价信息": [], "一体化调货通知量信息": [],
@@ -150,8 +150,13 @@ ORACLE_REUSE = {"调配货通知单信息": ["调货通知单信息", "调货通
 ORACLE_REUSE["调货通知单信息"] = []
 seq_by_id = {int(r["序号"]): r for r in ol3}
 _covered = sorted(s_ for seqs in ORACLE_GROUPS.values() for s_ in seqs)
-check("E2b oracle 分组誊抄守卫：ORACLE_GROUPS 序号恰覆盖 1..52（R-3 防誊抄漏项）",
-      _covered == list(range(1, 53)), f"覆盖={len(_covered)} 缺={sorted(set(range(1, 53)) - set(_covered))} 重={len(_covered) - len(set(_covered))}")
+check("E2b oracle 分组誊抄守卫：ORACLE_GROUPS 序号恰覆盖 1..52（R-3 防誊抄漏项）；"
+      "且逐组宿主=oracle 环节5 该序号匹配结论宿主（次要①：宿主誊写比对，装箱方式[37] 已更正）",
+      _covered == list(range(1, 53))
+      and all((lambda sh, dh: sh == dh or bool(re.match(r"^只建L4（挂靠\s*" + re.escape(dh) + r"）\s*$", sh)))(
+              seq_by_id[s_]["匹配结论L3对象"], host)
+              for (host, _n), _seqs in ORACLE_GROUPS.items() for s_ in _seqs),
+      f"覆盖={len(_covered)} 缺={sorted(set(range(1, 53)) - set(_covered))} 重={len(_covered) - len(set(_covered))}")
 
 
 def seq_root_tables(seq):
@@ -255,13 +260,25 @@ cands.sort(key=lambda c: c["name"])
 wb = openpyxl.load_workbook(CATALOG, read_only=True)
 ws = wb["业务数据目录"]
 hier, l4_of, l5_cn_of = {}, collections.defaultdict(set), collections.defaultdict(set)
+_hdr = next(ws.iter_rows(min_row=1, max_row=1, values_only=True))
+_cix = {str(h).strip(): i for i, h in enumerate(_hdr)}
+IX_L1, IX_L2, IX_L21 = _cix["L1:数据域"], _cix["L2：主题域"], _cix["L2-1"]
+IX_L3, IX_L4 = _cix["L3：业务对象"], _cix["*L4：逻辑实体名称"]
+IX_L5CN = _cix["数据属性中文名称"]
+check("E8 表头名取列守卫（QC 必改1 防御）：关键列全部按表头名解析成功，"
+      "且 数据属性中文名称 列位=11（=r[11] 口径，非 r[12] 英文名列）",
+      all(i is not None for i in (IX_L1, IX_L2, IX_L21, IX_L3, IX_L4, IX_L5CN))
+      and IX_L5CN == 11,
+      f"列位={ {'L3': IX_L3, 'L4': IX_L4, 'L5中名': IX_L5CN} }")
 for r in ws.iter_rows(min_row=2, values_only=True):
-    if r[3] and r[3] not in hier:
-        hier[r[3]] = (r[0], r[1], r[2])
-    if r[3] and r[4]:
-        l4_of[r[3]].add(str(r[4]))
-        if r[12]:
-            l5_cn_of[str(r[4])].add(str(r[12]))
+    l3v, l4v = r[IX_L3], r[IX_L4]
+    l5cn = r[IX_L5CN] if IX_L5CN < len(r) else None
+    if l3v and l3v not in hier:
+        hier[l3v] = (r[IX_L1], r[IX_L2], r[IX_L21])
+    if l3v and l4v:
+        l4_of[l3v].add(str(l4v))
+        if l5cn:
+            l5_cn_of[str(l4v)].add(str(l5cn))
 wb.close()
 
 
@@ -321,10 +338,12 @@ for c in cands:
     c["n_uf"] = len({f for f, _ in c["fields"]})
     # 证据链
     ev = []
+    c["ov_map"] = {}
     if c.get("stock"):
         for s in c["stock"]:
             cn_set = {cn for _, cn in c["fields"] if cn}
             ov = len(cn_set & l5_cn_of.get(s, set()))
+            c["ov_map"][s] = ov
             ev.append(f"{s}：字段中名重叠{ov}项（存量L4在册回源）")
         c["chain"] = "沿用证据——存量L4字段中名重叠：" + "；".join(ev) + \
                      f"；候选侧唯一字段{c['n_uf']}（差异字段补入待Owner审批）"
@@ -355,6 +374,15 @@ check("A3 归一性（判据A口径代理）：每候选恰归一组同BI簇根�
       all(len(c["roots"]) >= 1 for c in cands)
       and all(c["name"] in {n for v in root_prec_name.values() for n in v} or c["name"] == normalize(c["roots"][0])
               for c in cands if "prec_names" in c))
+OV_TRUTH = {"商品调货明细信息": 1, "到货单信息": 8, "商品属性信息": 1, "调货通知单信息": 5,
+            "调货通知单明细信息": 1, "盘差单信息": 0, "装箱方式配置": 0, "供应商可见品牌信息": 0}
+_all_stock = {s for c in cands for s in c["stock"]}
+check("A10 沿用证据链真值对账（QC 09:46 复算值锚定；恒0防御：证据链数值须回算真值）——"
+      "8 目标中名重叠逐项=1/8/1/5/1/0/0/0，沿用目标全集恰8（先例实名4＋存量名实4），非全零",
+      _all_stock == set(OV_TRUTH)
+      and all(c["ov_map"][s] == OV_TRUTH[s] for c in cands for s in c["stock"])
+      and any(v > 0 for v in OV_TRUTH.values()),
+      "实测=" + str({s: OV_TRUTH[s] for s in sorted(OV_TRUTH)}))
 check("E4 沿用目标全部在册（三选一之沿用路径证据，混合目录回源）：oracle 沿用4实名+存量名包含名全在册",
       all(s in l4_all for c in cands for s in c["stock"])
       and all(h in l4_all for hs in stock_hits.values() for h in hs)
@@ -388,8 +416,12 @@ KEY_REGISTRY = {"PRODUCT_NO", "PRODUCT_CODE", "BRAND_NO", "BRAND_DETAIL_NO", "RE
                 "USER_ID", "MEMBER_ID", "SKU", "SKU_NO", "SUPPLIER_NO", "CATEGORY_NO",
                 "PRODUCT_SEASON_NO", "PRODUCT_YEAR_NO", "SIZE_TYPE_CODE", "GENDER_NO",
                 "LINING_NO", "ORDER_STYLE_NO", "BILL_NO", "BILL_TYPE"}
-DIM_PAT = re.compile(r"(SIZE_|COLOR_|REGION|BRAND|ORGAN|STORE|ORDER_UNIT|MANAGING_CITY|TENANT|CATEGORY|DATE|DAY|WEEK|MONTH|YEAR)")
-MEASURE_PAT = re.compile(r"(QTY|AMT|SAL|STK|INV|NUM|CNT|RATE|SCORE|SUM|TOTAL|PRICE)")
+# 次要③（QC 09:46 勘误）：子串模式改词段边界（按 _ 切段匹配），且末段 NAME/TIME（名称/时间型，
+# 如 SAL_GENRE_NAME/ON_OFF_SALE_TIME）不按度量误染；维度分支不受排除影响（STORE_NAME 等仍为维度）。
+DIM_STEM = ("SIZE", "COLOR", "REGION", "BRAND", "ORG", "STORE", "ORDER", "MANAGING",
+            "TENANT", "CATEG", "DATE", "DAY", "WEEK", "MONTH", "YEAR", "OPT")
+MEAS_SEG = {"QTY", "AMT", "SAL", "STK", "INV", "NUM", "CNT", "RATE", "SCORE", "SUM",
+            "TOTAL", "PRICE", "AMOUNT", "QUANTITY"}
 root_cand = {rt: c["name"] for c in cands for rt in c["roots"]}
 clan_tables = set()
 for r in clan:
@@ -399,15 +431,16 @@ for r in clan:
 
 
 def role_of(f):
-    fu = f.upper()
-    if fu in KEY_REGISTRY:
+    fu = f.strip().upper()
+    if not fu:
+        return "本候选一般属性"
+    if fu in KEY_REGISTRY or fu == "PRODUCT_NO":
         return "引用身份标识（五规则5：只定出处与引用规则，禁重定义含义）"
-    if fu.startswith("PRODUCT_NO") or fu == "PRODUCT_NO":
-        return "引用身份标识（五规则5）"
-    if DIM_PAT.search(fu):
-        return "维度/引用属性（观测粒度键或机构商品维度，五规则2/4按值随对象判定）"
-    if MEASURE_PAT.search(fu):
+    segs = [s for s in fu.split("_") if s]
+    if segs and segs[-1] not in ("NAME", "TIME") and any(s in MEAS_SEG for s in segs):
         return "本候选度量/事实属性"
+    if any(s.startswith(DIM_STEM) for s in segs):
+        return "维度/引用属性（观测粒度键或机构商品维度，五规则2/4按值随对象判定）"
     return "本候选一般属性"
 
 
@@ -603,8 +636,9 @@ put_sheet(wbo, "05_同名异源登记", f"同名异源/同名异义收敛登记�
 put_sheet(wbo, "06_存量影响清单", "存量L4影响清单（只出报告，改动全部待数据Owner审批）",
           ["存量L4", "涉及候选", "建议动作", "待审批内容"],
           [[s, c["name"], "沿用（候选吸收/对齐）",
-            f"候选侧唯一字段{c['n_uf']}与存量字段中名重叠见01表证据链；差异字段补入需Owner审批（终审包免做，全链终检 MUL-34）"]
-           for c in cands for s in c["stock"]], [24, 26, 20, 64])
+            f"字段中名重叠{c['ov_map'].get(s, 0)}项（01表证据链同源，r[11]中名列口径）；候选侧唯一字段{c['n_uf']}；"
+            f"差异字段补入需Owner审批（终审包免做，全链终检 MUL-34）"]
+           for c in cands for s in c["stock"]], [24, 26, 20, 70])
 put_sheet(wbo, "07_挂起与待裁决", "挂起与待裁决清单（判据A口径/存疑/L3疑似缺口/复核记录/继承项）——登记 MUL-28 挂起清单",
           ["#", "事项", "类型", "说明"], pend, [5, 44, 14, 70])
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
