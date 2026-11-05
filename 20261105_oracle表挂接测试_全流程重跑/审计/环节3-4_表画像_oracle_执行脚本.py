@@ -82,10 +82,13 @@ def load_upstream(path):
         if not r or not r[col['表名']].strip():
             continue
         key = (r[col['数据库名']].strip(), r[col['表名']].strip())
+        row_src = r[col['数据源名称']].strip()
         d = info.setdefault(key, {'cn': r[col['表中文名']].strip(), 'names': set(),
-                                  'fields': [], 'src': r[col['数据源名称']].strip()})
+                                  'fields': [], 'src': row_src, 'fields_by_src': {}})
         d['names'].add(r[col['表中文名']].strip())
         d['fields'].append((r[col['字段英文名']].strip(), r[col['字段中名']].strip()))
+        # MUL-22次要必改#1修补：字段按数据源分桶，防第二数据源幽灵字段混入证据（键内多源须披露）
+        d['fields_by_src'].setdefault(row_src, []).append((r[col['字段英文名']].strip(), r[col['字段中名']].strip()))
     return info
 
 
@@ -165,21 +168,36 @@ def main():
                 stray.append(((r['数据库名'], r['表英文名称']), c, b[c], r[c]))
     chk('A8', '七列与对账基准逐字一致(零旁损)', not stray, str(stray[:3]))
     # A9 判定复核（§4.2 看字段形态）：118 张业务表各含业务形态证据（度量/日期/业务主体字段）
-    evidence, weak = [], []
+    # MUL-22次要必改#1修补：证据按主源（产物列10数据源名称）口径计字段，键内第二数据源双行披露不计入
+    evidence, weak, multisrc = [], [], []
     for r in out_rows:
         key = (r['数据库名'], r['表英文名称'])
-        fs = up[key]['fields']
+        fbs = up[key]['fields_by_src']
+        main_src = r['数据源名称']
+        fs = fbs.get(main_src, up[key]['fields'])
+        others = {s: len(v) for s, v in fbs.items() if s != main_src}
+        if others:
+            multisrc.append((key, main_src, len(fs), others))
         met = [f for f, c in fs if METRIC_PAT.search(c or f)]
         dt = [f for f, c in fs if DATE_PAT.search(c or f)]
         ok = bool(met or dt) and len(fs) >= 5
         if not ok:
             weak.append((key, len(fs), len(met), len(dt)))
+        support = '业务字段形态充分' if ok else '待人工复核'
+        if others:
+            support += '；双源键披露：主源%s×%d＋他源%s（证据按主源口径，他源字段不计入）' % (
+                main_src, len(fs), '／'.join(f'{s}×{n}' for s, n in sorted(others.items())))
         evidence.append({'数据库名': key[0], '表英文名称': key[1], '表中文名称': r['表中文名称'],
                          '字段数': len(fs), '度量类字段数': len(met), '日期类字段数': len(dt),
                          '所属BI业务项': r['所属BI业务项'], '是否非业务表': r['是否非业务表'],
                          '字段形态证据': '度量×%d/日期×%d' % (len(met), len(dt)),
-                         '判定支撑': '业务字段形态充分' if ok else '待人工复核'})
+                         '判定支撑': support})
     chk('A9', '118张业务判定均有字段形态支撑', not weak, str(weak[:5]))
+    # A11 键内数据源唯一性（MUL-26终检新增·防御规则：聚合按(库,表)键必须披露多源，防幽灵字段入证据链）
+    disclosed = {(e['数据库名'], e['表英文名称']) for e in evidence if '双源键披露' in e['判定支撑']}
+    chk('A11', '键内数据源多源全披露(逐表判定证据判定支撑列)',
+        all(key in disclosed for key, _, _, _ in multisrc),
+        '多源键%d个：%s' % (len(multisrc), [(k[1], m, n, o) for k, m, n, o in multisrc]))
     # A10 同族/跨库归并校验：变体族与跨库同名对的 BI 根必须一致（skill §2.3/§6.1/陷阱9）
     fam_notes = []
     byname = defaultdict(list)
@@ -200,8 +218,11 @@ def main():
     root_bad = []
     for kind, k1, k2 in sorted(pairs):
         r1, r2 = bi_root(v2[k1]['所属BI业务项']), bi_root(v2[k2]['所属BI业务项'])
-        f1 = {f for f, _ in up[k1]['fields']}
-        f2 = {f for f, _ in up[k2]['fields']}
+        # MUL-22次要必改#1修补：字段集 diff 按各表主源口径（防他源幽灵字段淹没真实差异）
+        def mainsrc_fields(k):
+            src = v2[k]['数据源名称']
+            return {f for f, _ in up[k]['fields_by_src'].get(src, up[k]['fields'])}
+        f1, f2 = mainsrc_fields(k1), mainsrc_fields(k2)
         same = f1 == f2
         if r1 != r2:
             root_bad.append((kind, k1, k2, r1, r2))
