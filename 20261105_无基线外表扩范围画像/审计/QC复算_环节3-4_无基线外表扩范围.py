@@ -94,7 +94,7 @@ def bi_root(s):
 biz = [r for r in prod if r['是否非业务表']=='否']
 bi_str = set(r['所属BI业务项'] for r in biz)
 bi_roots = set(bi_root(r['所属BI业务项']) for r in biz)
-rep('A8 BI字符串454/归并根273', (len(bi_str),len(bi_roots))==(454,273), f'字符串{len(bi_str)} 根{len(bi_roots)}')
+rep('A8 BI字符串455/归并根267(修复轮随动)', (len(bi_str),len(bi_roots))==(455,267), f'字符串{len(bi_str)} 根{len(bi_roots)}')
 
 # ---------- 证据与基线交叉 ----------
 print('\n== 证据/基线交叉 ==')
