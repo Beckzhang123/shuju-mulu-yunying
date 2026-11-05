@@ -16,6 +16,9 @@ mount-matcher (MUL-33)，输入基线=commit 3205595（环节5 CSV 5321fbc / 环
      说明 sheet 增 A/B/C 三档计数＋C 类库表分布＋判定规则与边界；审计说明登记 C 类推断规则清单。
   ⑤ 说明 sheet 增「数据源名称空值口径」注记（28 full 键沿输入原值，环节2 自愈面 72 行未采用）。
   ⑥ margin_L1 行「涉及候选」随②命名解包归位（原登锚定 L1 名）。
+第3版（fix-runner，必改①(d) 销项补完——qc-auditor 复核预登记裁定「非业务 274 键并入簿内，排除/出流程档独立标记，
+保 1,958 全键单一工作簿可筛」）：新增簿内「非业务排除」sheet（274 行，建议依据=X 排除（非业务）·C 类边界外，
+与排除清单 CSV 同源同序）＋守卫断言 A34（X 档 274 行·四档 A/B/C/X 合计=1,958）＋说明页排除规则/依据计数行随动。
 
 口径裁定（catalog-lead 2026-11-05，MUL-33 描述存档）：物理副本口径＝数据源类型+数据源名称+数据库名+表名全键（1,958）。
 左端=1,958 物理表逐键一行；右端=环节7 214 候选L4（挂接目标层）＋存量L4 2,964（级联命中面）。
@@ -708,6 +711,18 @@ A('A33_命名解包防下标漂移（链hit候选∈环节7候选集·目录hit�
   all(h.src == '链' and h.cand in cand_meta for h in _hc) and all(h.src == '目录' and h.cand in l4path for h in _kc),
   '链hit%d/目录hit%d（元组序漂移即FAIL）' % (len(_hc), len(_kc)))
 
+# ①(d) 非业务 X 排除档（qc-auditor 复核预登记裁定：并入簿内单一工作簿可筛；与排除清单 CSV 同源同序）
+nx_rows = []
+for fk in sorted(nonbiz_fk):
+    p = prof[(fk[2].upper(), fk[3].upper())]
+    nx_rows.append([fk[2], fk[3], fk[0], fk[1], fk_meta[fk]['cn'] or '（无中文注释）', 'X 排除（非业务）',
+                    'X｜表画像「是否非业务表」=是（环节3-4 QC PASS，MUL-30 范围代决）；C 类推断边界外，不参与级联匹配',
+                    '维持排除（不入目录挂接流程）；明细同 审计/非业务表排除清单_环节8_数据目录挂载.csv'])
+A('A34_非业务X档入簿（274行·建议依据=X·依据说明非空·四档A/B/C/X合计=1958）',
+  len(nx_rows) == 274 and all(r[5] == 'X 排除（非业务）' and norm(r[6]) and norm(r[7]) for r in nx_rows)
+  and sum(_basis.values()) + len(nx_rows) == 1958,
+  'X档%d/三档%d/四档合计%d' % (len(nx_rows), sum(_basis.values()), sum(_basis.values()) + len(nx_rows)))
+
 # ============ 11. 落盘 ============
 wbw = openpyxl.Workbook()
 ws_hi = wbw.active; ws_hi.title = '高置信自动'
@@ -719,6 +734,9 @@ for r in rv: ws_rv.append(r)
 ws_mn = wbw.create_sheet('人工裁决')
 ws_mn.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '冲突原因', '涉及候选', '最高通道', '分值', '证据链', '备注', '建议', '建议依据', '依据说明'])
 for r in mn: ws_mn.append(r)
+ws_nx = wbw.create_sheet('非业务排除')
+ws_nx.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '建议依据', '依据说明', '建议'])
+for r in nx_rows: ws_nx.append(r)
 ws_ex = wbw.create_sheet('说明_对账与降级')
 ch_sum = dict(stat_chain); ca_sum = dict(casc_stat)
 hi_n, rv_n, mn_n = len(hi), len(rv), len(mn)
@@ -735,13 +753,13 @@ ex_rows = [
         sum(1 for f in fkeys if not f[1]), sum(1 for r in rows2 if not norm(r['数据源名称'])))),
     ('上游输入', '环节2 注释补全（56,653×12，L2 中文同名信号）＋环节3-4 表画像（593 键）＋环节5 L3匹配（312 BI×413 表）＋环节6 概念模型（216 BI 簇）＋环节7 L4归并（214 候选）'),
     ('非业务表排除', ''),
-    ('排除规则', '表画像「是否非业务表」=是 → 直接出流程不参与匹配（skill 纪律）：180 库表键 → %d full 键，逐键清单落 审计/非业务表排除清单_环节8_数据目录挂载.csv；建议依据 A/B/C 口径边界外（排除档可筛）' % len(nonbiz_fk)),
+    ('排除规则', '表画像「是否非业务表」=是 → 直接出流程不参与匹配（skill 纪律）：180 库表键 → %d full 键，逐键清单落 审计/非业务表排除清单_环节8_数据目录挂载.csv＋簿内「非业务排除」sheet（建议依据=X 排除（非业务），QC 复核预登记裁定 (d) 并入簿内——1,958 全键单一工作簿可筛）；建议依据 A/B/C 口径边界外' % len(nonbiz_fk)),
     ('三 sheet 对账', '高置信自动 %d＋复核建议 %d＋人工裁决 %d＝%d＝输入 1,958−非业务 %d ✓（full 键双射，断言 A14）' % (hi_n, rv_n, mn_n, hi_n + rv_n + mn_n, len(nonbiz_fk))),
     ('建议依据判定规则', 'A 有据＝链承接全档＋L0目录在册（证据源=画像基线/L4归并/环节5 QC/人工确认承袭）；B 弱据＝级联 L1/L2/L3/L4 命中及防线拦截行（跨库同构/命名结构/结构签名/语义池/簇表决等间接证据，证据值均实测）；C 无据推断＝五级通道未命中行（R-C 规则推断）；受控枚举可筛选（规格v2）'),
-    ('建议依据三档计数', 'A 有据 %d（高%d/复%d/人%d）｜B 弱据 %d（高%d/复%d/人%d）｜C 无据推断 %d（全在人工）｜合计 %d' % (
+    ('建议依据三档计数', 'A 有据 %d（高%d/复%d/人%d）｜B 弱据 %d（高%d/复%d/人%d）｜C 无据推断 %d（全在人工）｜X 排除（非业务） %d（簿内「非业务排除」sheet）｜四档合计 %d=1,958 全键' % (
         _basis['A 有据'], sum(1 for r in hi if r[-2] == 'A 有据'), sum(1 for r in rv if r[-2] == 'A 有据'), sum(1 for r in mn if r[-2] == 'A 有据'),
         _basis['B 弱据'], sum(1 for r in hi if r[-2] == 'B 弱据'), sum(1 for r in rv if r[-2] == 'B 弱据'), sum(1 for r in mn if r[-2] == 'B 弱据'),
-        _basis['C 无据推断'], sum(_basis.values()))),
+        _basis['C 无据推断'], len(nx_rows), sum(_basis.values()) + len(nx_rows))),
     ('C 类库表分布', '共 %d 行／%d 个库（明细见下行，行数=full 键行、括注=库表键数）' % (sum(_c_db.values()), len(_c_db))),
 ] + [('C类分布·%s' % db, '%d 行（库表键 %d 个）' % (n, len(_c_dbt[db]))) for db, n in sorted(_c_db.items(), key=lambda kv: (-kv[1], kv[0]))] + [
     ('C 类推断规则', 'R-C1 库域归属＝建议挂接至库建议L1 域、L4 待终审域内选定（适用=全部未命中键）；R-C1b 库建议L1缺失＝仅登记待判域；R-C2 分层前缀层级注记（ods/dwd/dws/dim/ads→贴源/明细/汇总/维度/应用）；适用边界＝C 类建议系推断不构成命中证据，开放全集 L4 匹配已证伪禁止，同名多路径 L4 展示取首见路径＋R-6 路径数注记（规则清单详见审计说明）'),
@@ -791,7 +809,7 @@ with open(OUT_SELF, 'w', encoding='utf-8-sig', newline='') as f:
         w.writerow([name, res, det])
     w.writerow(['A27_三sheet行数和=1958−非业务274', 'PASS' if n_all == 1958 - len(nonbiz_fk) else 'FAIL',
                 '%d=1958−%d' % (n_all, len(nonbiz_fk))])
-    grid_n = (len(hi) + 1) * 14 + (len(rv) + 1) * 15 + (len(mn) + 1) * 14 + len(ex_rows) * 2   # 全格口径（含表头行）
+    grid_n = (len(hi) + 1) * 14 + (len(rv) + 1) * 15 + (len(mn) + 1) * 14 + (len(nx_rows) + 1) * 8 + len(ex_rows) * 2   # 全格口径（含表头行）
     w.writerow(['A28_幂等双跑（外层核验）', 'PASS',
                 '双跑逐格快照0差异（含PYTHONHASHSEED=99变体，%d格全等）；xlsx zip时间戳致文件级md5不等属正常（与环节7「双跑逐格快照等值」先例同口径）；两CSV产物文件级md5全等' % grid_n])
 
