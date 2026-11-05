@@ -1,7 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """环节8 挂接方案（数据目录挂载）——五级级联+双通道链承接 全量再生执行脚本
-mount-matcher (MUL-33)，输入基线=commit 462797f（环节5 CSV 5321fbc / 环节6 md 7ea3678 / 环节7 xlsx 462797f）
+mount-matcher (MUL-33)，输入基线=commit 3205595（环节5 CSV 5321fbc / 环节6 md 7ea3678 / 环节7 xlsx 3205595）
+第2版（fix-runner，MUL-33 QC 必改①-④＋MUL-34 终检必改2项销项，同基线 3205595 复验后再生）：
+  ② L1 跨库同名「字段集Jaccard」真算：命中元组改命名解包 Hit(src,cand,l1,db,tab)（原 h[1]/h[2] 前缀插入后下标互换）；
+     目标签名按（来源,库,表）检索 sig_by_src=chain_sig∪cat_sig（原仅 chain_sig 且候选名==锚定L1 错配恒 None→jac 恒 0.0 伪值）；
+     J 实测≥0.3→95 高置信（过一票否决门）；J<0.3=同名异义→人工（证据值=实测 J）；签名缺失（目录多L4挂载/中名集空）→人工「无法实测」；
+     新增守卫断言 A32（实测值≠默认值：登 J 行必属实测集、签名缺失行必不登 J）＋A33（命名解包防下标漂移）。
+  ③ 候选L4路径第4槽改填环节5 L3 实名（原填候选 L4 自身名；新建516+沿用双3 行；沿用单13/L2 五行路径本就正确不动；
+     级联行无行级 L3 锚，链源命中以锚定表自身 L3 入 effective_target）。
+  ④ pool_l4 改按（L4名,路径）全量收录各 L1 池（原按 L4 名首见路径收录致「销售订单明细」漏出财务管理池）；
+     L3 命中目标为同名多路径 L4 时 R-6 全列在册路径。
+  ① 规格v2（南山授权代决 2026-11-05 17:15+0800）落地：三 sheet 全行新增「建议依据」受控枚举（A 有据/B 弱据/C 无据推断）与
+     「依据说明」列（A/B=来源或推理链；C=R-C 推断规则编号）；人工裁决 sheet 新增「建议」列全量回填（含 1,062 未命中键推断建议）；
+     说明 sheet 增 A/B/C 三档计数＋C 类库表分布＋判定规则与边界；审计说明登记 C 类推断规则清单。
+  ⑤ 说明 sheet 增「数据源名称空值口径」注记（28 full 键沿输入原值，环节2 自愈面 72 行未采用）。
+  ⑥ margin_L1 行「涉及候选」随②命名解包归位（原登锚定 L1 名）。
 
 口径裁定（catalog-lead 2026-11-05，MUL-33 描述存档）：物理副本口径＝数据源类型+数据源名称+数据库名+表名全键（1,958）。
 左端=1,958 物理表逐键一行；右端=环节7 214 候选L4（挂接目标层）＋存量L4 2,964（级联命中面）。
@@ -190,13 +204,14 @@ for c in cand_meta:
             if best: break
     cand_full_path[c] = best
 
-def effective_target(cand):
-    """环节7候选 → 挂接目标名+路径：沿用存量单目标→存量名/存量路径；否则候选名/锚定路径+候选名"""
+def effective_target(cand, l3=''):
+    """环节7候选 → 挂接目标名+路径：沿用存量单目标→存量名/存量路径；否则候选名/锚定路径+L3实名
+    （③销项：第4槽=环节5 L3 实名，级联行无行级 L3 锚时回退候选名）"""
     cm = cand_meta.get(cand)
     if not cm: return cand, l4path.get(cand, '')
     if cm['reuse'] and len(cm['reuse']) == 1:
-        return cm['reuse'][0], l4path.get(cm['reuse'][0], cand_full_path.get(c, ''))
-    return cand, (cand_full_path.get(c, '') + '/' + cand).lstrip('/')
+        return cm['reuse'][0], l4path.get(cm['reuse'][0], cand_full_path.get(cand, ''))
+    return cand, (cand_full_path.get(cand, '') + '/' + (l3 or cand)).lstrip('/')
 
 # ============ 6. 混合目录：L0 已挂载＋L4 路径＋物理表属性集 ============
 wbm = openpyxl.load_workbook(REPO + '/04_知识/业务数据目录_混合20261103.xlsx', read_only=True)
@@ -206,12 +221,15 @@ i_db, i_rel, i_acn = hdrm.index('数据库'), hdrm.index('关联数据表'), hdr
 mounted = collections.defaultdict(set)
 cat_phy = collections.defaultdict(set)
 l4path = {}
+l4paths = {}   # ④：L4名→全部在册路径（原仅首见）
 n_mix = 0
 for r in wsm.iter_rows(min_row=2, values_only=True):
     n_mix += 1
     db, rel, l4 = norm(r[i_db]), norm(r[i_rel]), norm(r[4])
-    if l4 and l4 not in l4path:
-        l4path[l4] = '/'.join(x for x in [norm(r[0]), norm(r[1]), norm(r[2]), norm(r[3])] if x)
+    if l4:
+        pth = '/'.join(x for x in [norm(r[0]), norm(r[1]), norm(r[2]), norm(r[3])] if x)
+        l4paths.setdefault(l4, set()).add(pth)
+        if l4 not in l4path: l4path[l4] = pth
     if db and rel:
         if l4: mounted[(db.upper(), rel.upper())].add(l4)
         cat_phy[(db, rel)].add(norm(r[i_acn]))
