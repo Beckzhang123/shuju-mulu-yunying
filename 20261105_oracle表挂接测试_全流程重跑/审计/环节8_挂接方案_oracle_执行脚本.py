@@ -42,6 +42,14 @@ with open(RUN + '/输入/oracle表子集_补全后全量_枚举.csv', encoding='
             e['cn'] = norm(r['表中文名'])
 A('A1_枚举唯一键=569', len(tabs) == 569, '实际%d' % len(tabs))
 
+# 次要③落实（MUL-26终检修补）：表中文名取环节2补全后值——枚举原值为空时（如 ECOLOGY.POSITION
+# 13 行原值缺失、环节2推断补「岗位」）以环节2值回填，消除（无中文注释）伪空显示
+with open(RUN + '/产物/环节2_注释补全_oracle.csv', encoding='utf-8-sig') as f:
+    for r in csv.DictReader(f):
+        k2 = (norm(r['数据库名']).upper(), norm(r['表名']).upper())
+        if k2 in tabs and not tabs[k2]['cn'] and norm(r['表中文名']):
+            tabs[k2]['cn'] = norm(r['表中文名'])
+
 # ---------- 2. 画像118（环节3-4） ----------
 prof = {}
 with open(RUN + '/产物/环节3-4_表画像_oracle.csv', encoding='utf-8-sig') as f:
@@ -215,8 +223,9 @@ for k, e in tabs.items():
                               '挂接至L4「%s」（待人工审批后批量执行）' % l4n])
         elif sn == '复核建议':
             l4n, ch, sc = norm(r[3]), norm(r[5]), norm(r[6])
+            # MUL-26终检修补：首跑行 r[9]=top2候选对照、r[10]=建议；本脚本行序约定为 [.., 证据链, 建议(r[8]), top2(r[9])]
             TIERS[sn].append([db_raw, k[1], cn, l4n, mix.get(l4n, '（混合目录未检索到L4名·注记）'), ch, sc, ev,
-                              norm(r[9]), norm(r[10]) if len(r) > 10 else ''])
+                              norm(r[10]) if len(r) > 10 else '', norm(r[9])])
         else:
             TIERS[sn].append([db_raw, k[1], cn, norm(r[3]), norm(r[4]), norm(r[5]), norm(r[6]), ev, norm(r[8])])
         recon.append([db_raw, k[1], sn, norm(r[5]) or '未命中', norm(r[6]), sn,
