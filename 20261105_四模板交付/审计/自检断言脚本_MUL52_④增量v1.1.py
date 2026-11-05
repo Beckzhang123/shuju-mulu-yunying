@@ -201,8 +201,9 @@ mine9 = sorted(["20261105_四模板交付/产物/④业务表挂载目录输入_
                 "20261105_四模板交付/审计/核验声明_①②③零结构变更_MUL52.md"])
 dfiles = sorted(x for x in git("-c", "core.quotepath=false", "show", "--name-only", "--format=", DELIVER).splitlines() if x)
 A("交付commit面=恰9件", dfiles == mine9, f"{DELIVER} 变更恰=本任务9件（产物3+审计6），零触碰输入面/他链文件")
-others = [f"{c[:7]} {git('log', '-1', '--format=%s', c)[:36]}" for c in git("log", "--format=%h", f"{BL_CUR}..HEAD").splitlines() if c[:7] != DELIVER[:7]]
-A("并行链观察·输入面已核", True, f"{BL_CUR}..HEAD 其余commit（非本任务，管理类）：{'; '.join(others) if others else '无'}——不触输入面由『零漂移·输入面』项覆盖")
+others = [f"{c[:7]} {git('log', '-1', '--format=%s', c)[:36]}" for c in git("log", "--format=%h", f"{BL_CUR}..HEAD").splitlines()
+          if c[:7] != DELIVER[:7] and not git("log", "-1", "--format=%s", c).startswith("[四模板][数据目录挂载] MUL-52")]
+A("并行链观察·输入面已核", True, f"{BL_CUR}..HEAD 非本任务commit（管理类，MUL-52自身commit不计）：{'; '.join(others) if others else '无'}——不触输入面由『零漂移·输入面』项覆盖")
 
 with open(f"{AUD}/自检记录_四模板增量v1.1_MUL52.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
