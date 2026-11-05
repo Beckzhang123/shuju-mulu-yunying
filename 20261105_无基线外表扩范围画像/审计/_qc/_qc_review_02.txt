@@ -1,0 +1,200 @@
+### [51] BIP_EPUB_ACCSUBJECT|ECOLOGY  非业务=否 级=C 字段195(原195)
+中文名: BIP_会计科目表 | 系统: 协同办公OA系统（ECOLOGY库） | 模块: BIP财务主数据同步-会计科目
+BI: 会计科目（科目体系）
+作用: 存储会计科目档案，含科目编码、层级、所属科目表、余额方向、币种及辅助核算段VR1-VR100等核算控制属性。
+场景: 财务专员在维护会计科目体系时按科目表登记科目编码、层级、余额方向、币种与辅助核算段，用于统一凭证记账与账表输出的科目口径。
+依据: C：R-P1+R-P2（会计科目含科目编码/上级科目/科目级别/科目表/币种/余额方向/现金分类/结算方式/辅助核算段VR1-100/生效失效日期，属会计科目体系核心主数据），字段形态度量×10/日期×8/主体×4/内容×15支撑财务核心主数据判业务。
+字段: ID(主键) CODE(编码) NAME(名称) NAME2(名称2) NAME3(名称3) NAME4(名称4) NAME5(名称5) NAME6(名称6) DISPLAYNAME(显示名称) DISPLAYNAME2(显示名称2) DISPLAYNAME3(显示名称3) DISPLAYNAME4(显示名称4) DISPLAYNAME5(显示名称5) DISPLAYNAME6(显示名称6) DESCRIPTION(描述) DESCRIPTION2(描述2) DESCRIPTION3(描述3) DESCRIPTION4(描述4) DESCRIPTION5(描述5) DESCRIPTION6(描述6) PARENTID(上级科目) TENANT_ID(租户) YTENANT_ID(租户ID) SUBJECTLEVEL(subjectlevel) LEAF(末级标识) PARENTLEAF(父科目表末级标识) ACCSUBJECTCHART(科目表) PARENTCHART(父科目表) CURRENCY(币种) ACCELEMENT(会计要素表) ACCPROPERTY(会计要素) DIRECTION(余额方向) CASHCATEGORY(现金分类) CONTROLWAY(余额控制方式) DEFICITCHECKSTRATEGY(赤字检查策略) MNEMONICCODE(助记码) MEASUREDOC(计量单位) BNUMCHECK(数量核算) BACCRUALCONTROL(发生额方向控制) BBALANCECONTROL(余额方向控制) BOUTCHART(是否表外科目) BBALANCEDISPLAY(账簿余额双向显示) BSYSTEM(是否预制) SUBJECT_NAME_SEPARATOR(科目名称分隔符) BSHARESUB(共享下级) BSTRONGCTRL(是否强管控) SRCCOREID(核心租户的数据id) VR1(辅助段1) VR2(辅助段2) VR3(辅助段3) …+145
+
+### [52] sys_user_role|ent_system  非业务=是 级=C 字段3(原3)
+中文名: 系统用户角色 | 系统: 钉钉集成系统（ent_system库） | 模块: 钉钉集成系统-用户角色授权
+BI: 无（技术实现表）
+作用: 存储用户与角色的关联关系，仅含用户ID与角色ID的权限绑定。
+场景: 系统管理员在配置用户访问权限时建立用户与角色的绑定关系，用于实现按角色授权的功能访问控制。
+依据: C：R-P1+R-P2（用户角色表仅id/用户ID/角色ID三字段，纯ID对ID权限关联，无业务实体字段），字段形态度量×0/日期×0/主体×0/内容×0支撑纯关联表判非业务。
+字段: id(主键ID) user_id(用户ID) role_id(角色ID)
+
+### [53] org_organ_region|ent_user  非业务=否 级=C 字段15(原15)
+中文名: org_地区信息表 | 系统: 钉钉集成系统（ent_user库） | 模块: 钉钉集成系统-地区信息
+BI: 地区信息（直营/批发地区维度）
+作用: 存储地区信息档案，含地区编码、名称、上级地区、直营/批发类型、MDM批次号与租户编码。
+场景: 系统自动在MDM地区主数据下发时落地地区编码、名称、上级地区、直营/批发类型与批次号，用于为集成应用提供带层级的地区归属维度。
+依据: C：R-P1+R-P2+R-P3（地区信息含上级地区/直营批发类型/MDM批次号/租户，属带层级的主数据下发形态；系统由源名钉钉+ent_user库推断），字段形态度量×0/日期×2/主体×5/内容×1支撑业务维度字典判业务；批内跨库同名族diff：较cmms多parent_region_no/edit_flag/batch_no/tenant_no。
+字段: id(主键ID) region_no(地区编码) region_code(地区代号) region_name(地区名称) parent_region_no(上级地区编码) status(状态(1 正常;2 作废)) region_type(地区类型(0:直营地区;1:批发地区;)) order_no(排序) edit_user(修改人) edit_time(修改时间) create_time(创建时间) create_user(创建人) edit_flag(修改标志(0 新增;1 修改)) batch_no(MDM批次号) tenant_no(租户编码(来源于org_tenant))
+
+### [54] app|etcloud_config_portal  非业务=是 级=C 字段12(原12)
+中文名: 应用表 | 系统: 财务云配置中心门户（etcloud_config_portal库） | 模块: 配置门户-应用管理
+BI: 无（技术实现表）
+作用: 存储配置中心应用注册信息，含AppID、应用名、所属部门与负责人姓名邮箱。
+场景: 系统管理员在配置中心门户中登记应用的AppID、名称、部门与负责人，用于配置资源的按应用组织管理。
+依据: C：R-P1+R-P2（配置中心应用注册表，AppID/部门/负责人为技术资源归属；与etcloud_config_service.app跨库同名且字段集一致，同判定），字段形态度量×0/日期×2/主体×2/内容×0支撑应用注册技术表判定
+字段: Id(主键) AppId(AppID) Name(应用名) OrgId(部门Id) OrgName(部门名字) OwnerName(ownerName) OwnerEmail(ownerEmail) IsDeleted(1: deleted, 0: normal) DataChange_CreatedBy(创建人邮箱前缀) DataChange_CreatedTime(创建时间) DataChange_LastModifiedBy(最后修改人邮箱前缀) DataChange_LastTime(最后修改时间)
+
+### [55] release|etcloud_config_service  非业务=是 级=C 字段14(原14)
+中文名: 发布 | 系统: 财务云配置中心服务（etcloud_config_service库） | 模块: 配置服务-配置发布
+BI: 无（技术实现表）
+作用: 存储配置发布记录，含发布Key、发布名称、发布说明、发布配置内容与废弃标识。
+场景: 系统管理员在配置发布中生成发布版本并携带配置内容与发布说明，用于配置变更版本的发布生效与追溯。
+依据: C：R-P1+R-P2（配置发布版本表，发布Key/配置内容为版本发布技术数据），字段形态度量×0/日期×2/主体×0/内容×0支撑发布配置技术表判定
+字段: Id(自增主键) ReleaseKey(发布的Key) Name(发布名字) Comment(发布说明) AppId(AppID) ClusterName(ClusterName) NamespaceName(namespaceName) Configurations(发布配置) IsAbandoned(是否废弃) IsDeleted(1: deleted, 0: normal) DataChange_CreatedBy(创建人邮箱前缀) DataChange_CreatedTime(创建时间) DataChange_LastModifiedBy(最后修改人邮箱前缀) DataChange_LastTime(最后修改时间)
+
+### [56] sb_zzs_ybnsr_fb4_sedjqk|etcloud_his  非业务=否 级=C 字段11(原11)
+中文名: 增值税一般纳税人适用申报表附列资料四（税额抵减情况表） | 系统: 企业纳税申报采集（etcloud_his库） | 模块: 纳税申报-增值税申报
+BI: 增值税申报（税额抵减）
+作用: 存储增值税申报附列资料四（税额抵减情况表）行项，含期初余额、本期发生额、本期应抵减/实际抵减税额与期末余额。
+场景: 财务专员在增值税纳税申报场景下填报附列资料四税额抵减情况的期初余额、本期发生额与实际抵减税额，用于完成增值税附报资料的抵减核算。
+依据: C：R-P1+R-P2+R-P3（表名fb4_sedjqk=附列资料四税额抵减情况，行名称+期初/发生/应抵减/实际抵减/期末五段税额金额，属申报附表业务数据；系统由源名+库域推断），字段形态度量×5/日期×1/主体×0/内容×1支撑含税额抵减度量的附表行项判业务。
+字段: UUID(UUID||uuid) SBUUID(申报UUID) EWBHXH(二维表行序号) HMC(行名称) QCYE(期初余额) BQFSE(本期发生额) BQYDJSE(本期应抵减税额) BQSJDJSE(本期实际抵减税额) QMYE(期末余额) tenant_id(租户ID) update_time(更新时间)
+
+### [57] tbl_fin_wph_warehouse_sku|finance_db  非业务=否 级=C 字段29(原29)
+中文名: 唯品会仓库-sku月统计（无业务含义） | 系统: 电商订单财务结算系统（finance_db库） | 模块: 财务结算-唯品会结算
+BI: 唯品会库存月结（仓库SKU）
+作用: 存储唯品会仓库SKU月统计数据，按仓库与SKU汇总期初库存、WMS发货与一退三退、唯品会销售与其他数量、结余数量及供货价成本价金额与结算月档期月。
+场景: 财务专员在唯品会库存月结场景下按仓库SKU汇总期初、发货退货、销售与结余的数量金额，用于唯品会仓库存货的月度结存核算。
+依据: C：R-P1+R-P2+R-P3（字段含仓库/品牌/SKU主体+期初发货退货销售结余13项度量+结算月档期月维度，属库存月结业务数据；系统由源名+库域推断），字段形态度量×13/日期×3/主体×19/内容×1支撑库存月结判业务。
+字段: id order_type(1鞋靴类，2运动类) brand_code(品牌编码) brand_name(品牌名称) warehouse_code(百丽唯品:1鞋靴仓，2运动仓) product_no(货品编码) inside_code(货品条码，对应产品表:inside_code)) sp_section_color_code(供应商款色编码) balance_month(结算月) supply_price(供货单价_vip(取-订单单价)) yougou_cost_price(优购成本价) period_balance_quantity(期初库存数=上期库存结余) wms_deliver_quantity(wms发货数量) wms_first_return_quantity(wms一退货数量) wms_third_return_quantity(wms三退货数量) wms_total(wms发退货小计) wms_cost_amount(发货金额(成本价)=优购成本价*发货小计.) wph_sale_quantity(唯品会销售出库数量) wph_sale_return_quantity(唯品会销售退货数量) wph_other_quantity(唯品会销售其他数量) wph_other_progress_quantity(进度其他项明细) wph_total(唯品会销售量小计) wph_supply_amount(销售金额（供货价）=供货价*销售小计) wph_balance_quantity(唯品会结余数量=发货小计-销售小计-一退数量) balance_supply_amount(结余金额(供货价)=供货价_vip*结余数量) create_time(创建时间) update_time(更新时间) balance_cost_amount(结余成本额=优购成本价*唯品结余数) schedule_month(档期月(pono开始时间所在月份))
+
+### [58] tbl_wms_allocation|finance_db  非业务=否 级=C 字段25(原25)
+中文名: 调拨申请单表（无业务含义） | 系统: 电商订单财务结算系统（finance_db库） | 模块: 仓储管理-调拨
+BI: 仓库调拨（调拨申请单）
+作用: 存储仓库调拨申请单主表，含调拨单编号、出入库仓库、调拨日期与状态、审批流程、供应商账套、联系人电话、淘宝商家ID、库存类型（正品/残品）与确认入库信息。
+场景: 仓管员在仓库调拨场景下提交调拨申请单并跟踪出入库仓库、库存类型与确认入库状态，用于跨仓库存调拨的执行与账实同步。
+依据: C：R-P1+R-P2+R-P3（字段含调拨单编号/出入库仓库主体/调拨日期库存类型业务枚举/审批确认状态流转，属调拨业务单据；系统由源名+库域推断，wms表随订单系统财务库归同系统仓储模块），字段形态度量×5/日期×6/主体×5/内容×1支撑调拨申请单判业务。
+字段: id allocation_code(调拨单编号) out_warehouse_id(出库物理仓库ID) operator_id(操作员id) creator(创建人) create_date(创建日期) approver(审批人) approver_date(审批日期) last_modify_date(最新修改日期) update_timestamp status(调拨单状态) allocation_date(调拨日期) merchant_code(帐套编号) remark(备注) into_warehouse_id merchant_name last_modify_person linkman(联系人) phone(联系电话) order_seller_id(淘宝商家ID) goods_type(调拨库存类型(1 正品,2 残品)) is_confirm(是否确认入库(1 确认入库,null 未确认入库)) confirm_by(确认入库人) confirm_date(确认入库时间) is_special(是否特殊;1:是(用于调拨申请[特殊]菜单数据隔离))
+
+### [59] tbl_fin_unfinished_base_data|finance_db  非业务=否 级=C 字段13(原13)
+中文名: 未完成基础数据表（无业务含义） | 系统: 电商订单财务结算系统（finance_db库） | 模块: 财务结算-未完成订单核销
+BI: 未完成订单结算数据（基础明细）
+作用: 存储未完成订单基础结算数据，按主订单号归集销售出库、退货、拒收、收款、退款、退运费、退差价、退商品补偿与异常售后确认金额等类型的数量金额及首发最近发货日期。
+场景: 财务专员在未完成订单结算场景下按主订单归集销售出库、退货、拒收、收款、退款与退差价等类型的数量金额，用于未完成订单的基础结算数据准备。
+依据: C：R-P1+R-P2+R-P3（字段含主订单号/来源店铺主体+数据类型业务枚举（出库退货拒收收款退款退差价等）+数量金额度量+首发发货日期，属结算基础业务数据；系统由源名+库域推断），字段形态度量×7/日期×3/主体×8/内容×2支撑未完成订单基础数据判业务。
+字段: id order_main_no(主订单号) data_type(数据类型(1为销售出库，2为退货，3为拒收,4为收款，5为退款，6为退运费金额，7为退差价，8为退商品补偿，9为异常售后确认金额)) order_source_id(订单来源编码) order_source(订单来源名称) store_id(店铺编码) store_name(店铺名称) quantity(数量(数据类型为1为销售出库，2为退货，3为拒收,表示出库/退货/拒收数量)) amount(金额) first_deliver_date(首发日期) lately_deliver_date(最近发货日期) data_source_id(记录数据来源id(多条以逗号隔开)) update_time(数据更新时间)
+
+### [60] tbl_fin_region_balance_bill|finance_db  非业务=否 级=C 字段36(原36)
+中文名: 线下地区结算主表（无业务含义） | 系统: 电商订单财务结算系统（finance_db库） | 模块: 财务结算-线下地区结算
+BI: 线下地区结算（结算单）
+作用: 存储线下地区结算单主表，含结算单号、供应商与结算商家、扣点结算类型、结算周期与金额、异常售后扣款、先行赔付、扣款登记、违规罚款、卡券补贴、扣佣及付款审批全流程字段。
+场景: 财务专员在线下地区结算场景下编制扣点结算单并跟踪结算金额、扣款佣金卡券补贴与付款审批全流程，用于与线下地区商家按扣点完成货款结算。
+依据: C：R-P1+R-P2+R-P3（字段含结算单号/供应商结算商家主体/结算周期/结算金额扣款赔付佣金补贴多项度量/新建运营确认审核作废状态流转，属地区结算业务单据；系统由源名+库域推断），字段形态度量×9/日期×7/主体×19/内容×1支撑地区结算单判业务。
+字段: id(id) balance_bill_number(结算单号) supplier_code(供应商编码) balance_trader_code(结算商家编码) balance_trader_name(结算商家名称) balance_type(结算类型：3扣点结算) balance_start_date(结算周期(开始日期)) balance_end_date(结算周期(结束日期)) balance_bill_status(结算单状态(1新建;2运营确认;3已审核;-1已作废)) submit_time(提交时间) submit_person(提交人) balance_money(结算金额) order_amount(代收货款金额) exceptions_deduct_money(异常售后扣款) sum_pay_money(先行赔付金额) debit_registration_money(扣款登记金额) deduct_money(违规订单罚款金额) costs_deduct_money(调整事项金额=(先行赔付金额+扣款登记金额+违规订单罚款金额)) card_coupon_amount(卡卷补贴金额) commission_amount(扣佣金额) final_balance_money(最终结算金额) set_of_books_code(供应商成本账套编码) is_sp_invoice(是否商家开发票,1:是;0:否) pay_applicant(付款申请人) pay_no(付款单号) audit_person(审核人) audit_time(审核时间) apply_person(付款申请人) apply_time(付款申请时间) pay_person(付款人) pay_time(付款时间) pay_status(付款状态：0未付款,1付款审批中；2已付款；) apply_code(付款申请单号) confirm_time(确认时间) confirm_person(确认人) note(备注)
+
+### [61] tbl_fin_wph_deliver_check|finance_db  非业务=否 级=C 字段53(原53)
+中文名: 唯品会-发货订单核对（无业务含义） | 系统: 电商订单财务结算系统（finance_db库） | 模块: 财务结算-唯品会结算
+BI: 唯品会发货核对（PO订单）
+作用: 存储唯品会发货订单核对明细，含PO单号、订单三级来源、商品品牌分类尺码颜色、下单发货退货净发货数量、供货价与采购价金额、单价差额、档期号拣货单入库单及促销优惠。
+场景: 财务专员在唯品会发货核对场景下按PO单核对下单、发货、退货与净发货数量及供货价采购价金额差异，用于唯品会档期发货货款的对账。
+依据: C：R-P1+R-P2+R-P3（53字段含PO单/订单来源/商品品牌分类主体+下单发货退货净发货数量与供货采购金额10项度量+档期拣货入库单维度，属发货对账业务明细；系统由源名+库域推断），字段形态度量×10/日期×3/主体×39/内容×7支撑唯品会发货核对判业务。
+字段: id deliver_time(发货时间) deliver_no(发货单号) po_no(PO单号(即外部订单号)) order_sub_no(优购订单号) first_level_source(一级来源) second_level_source(二级来源) third_level_source(三级来源) first_level_name(一级来源名称) second_level_name(二级来源名称) third_level_name(三级来源名称) commodity_code(商品编码) commodity_name(商品名称) product_code(货品编码) pos_code(POS编码(货品条码，对应产品表:第三方条码)) sp_section_color_code(供应商款色编码) merchant_code(供应商编码) merchant_name(供应商名称) brand_code(品牌编码) brand_name(品牌名称) first_level_category(一级类别) second_level_category(二级类别) third_level_category(三级类别) cat_name_1(一级分类) cat_name_2(二级分类) cat_name_3(三级分类) add_order_time(下单日期) delivery_status(发货状态) shipment_warehouse_id(发货仓库) receive_warehouse_id(唯品会(收货仓)) size_name(尺码) spec_name(规格名称(颜色)) deduct_rate(扣佣比例) quantity(下单商品数量) supply_price(供货单价_vip) commodity_amount_vip(货款金额_vip=供货单价_vip*下单商品数量) purchase_price(采购价) commodity_amount(货款金额=采购价*下单商品数量) deliver_quantity(已发货数量) un_deliver_quantity(未发货数量=下单商品数量-已发货数量) return_quantity(退货数量) only_deliver_quantity(净发货数量=已发货-退货数量) only_deliver_amount(净发货金额=供货价_vip*净发货数量) diff_amount(单价差额=供货价_vip-采购价) sync_time(同步时间) operater(同步人) repeat_id(去重复id(子订单明细id)) schedule_no(档期号) package_no(拣货单号) instore_code(入库单号) …+3
+
+### [62] tbl_fin_balance_bill|finance_db  非业务=否 级=C 字段40(原40)
+中文名: 招商结算主表（无业务含义） | 系统: 电商订单财务结算系统（finance_db库） | 模块: 财务结算-招商商家结算
+BI: 招商结算（结算单）
+作用: 存储招商结算单主表，含结算单号、供应商、结算类型（底价/扣点）、结算周期与金额、罚款扣款佣金卡券补贴、账套及付款审批全流程字段。
+场景: 财务专员在招商商家结算场景下编制供应商结算单并跟踪结算金额、违规罚款、扣佣与卡券补贴及付款审批全流程，用于与入驻商家按底价或扣点方式完成货款佣金结算。
+依据: C：R-P1+R-P2+R-P3（字段含结算单号/供应商/结算类型与周期/结算金额/罚款扣款佣金补贴多项金额度量/提交审核付款状态流转，属结算业务单据；系统由源名+库域推断），字段形态度量×10/日期×7/主体×20/内容×3支撑招商结算单判业务。
+字段: id(id) balance_bill_number(结算单号) supplier_code(供应商编码) supplier_name(供应商名称) balance_type(结算类型：1底价结算，3扣点结算) balance_start_date(结算周期(开始日期)) balance_end_date(结算周期(结束日期)) balance_money(结算金额) balance_bill_status(结算单状态(0:新建;1:已审核;2:已作废)) submit_time(提交时间) submit_person(提交人) note(备注) order_source_id(订单来源ID) order_source_name(订单来源名称) compound_ratio(结算配比) final_balance_money(最终结算金额) deduct_money(违规订单罚款金额) costs_deduct_money(调整事项金额) exceptions_deduct_money(异常售后扣款) deducted_balance_money(实际结算金额) set_of_books_code(供应商成本账套编码) set_of_books_name(供应商成本账套名称) order_amount(代收货款金额) commission_amount(扣佣金额) is_sp_invoice(是否商家开发票,1:是;0:否) settlement_type(结算单类型,1:货款佣金结算;2:卡券补贴结算) pay_applicant(付款申请人) pay_no(付款单号) audit_person(审核人) audit_time(审核时间) apply_person(付款申请人) apply_time(付款申请时间) pay_person(付款人) pay_time(付款时间) pay_status(付款状态：1.付款审批中；2.已付款；) apply_code(付款申请单号) card_coupon_amount(卡卷补贴金额) confirm_time(确认时间) confirm_person(确认人) sum_pay_money(先行赔付金额)
+
+### [63] tbl_wms_logisticslocale|finance_db  非业务=否 级=C 字段18(原18)
+中文名: 配送区域设置表（无业务含义） | 系统: 电商订单财务结算系统（finance_db库） | 模块: 仓储管理-配送区域设置
+BI: 配送区域设置（物流覆盖）
+作用: 存储配送区域设置，按省市区映射物流公司、关联仓库、支付方式与配送模式（B2B/B2C）。
+场景: 物流专员在配送区域设置场景下按省市区配置覆盖的物流公司与关联仓库及支付配送模式，用于订单按区域路由承运商与发货仓。
+依据: C：R-P1+R-P2+R-P3（字段含省市区编码名称/物流公司/仓库业务维度+支付方式配送模式业务规则，承载配送覆盖路由规则而非纯版式配置，按甄别口径⑤判业务；系统由源名+库域推断），字段形态度量×0/日期×3/主体×2/内容×4支撑配送区域设置判业务。
+字段: id provinces_code(省编码) provinces_name(省名称) city_code(市编码) city_name(市名称) region_code(区编码) region_name(区名称) logistic_company_code(流公司物编号) logisticscompany(物流公司名称) warehouse_id(关联仓库id) pay_style(支付方式(全部 0、在线支付 1、货到付款 2)) delivery_mode(配送模式(全部 0、B2B 1、B2C 2)) create_time(创建时间) create_user(创建人) update_time(修改时间) update_user(修改人) modify_date modify_person
+
+### [64] organ|image_ai  非业务=是 级=C 字段6(原6)
+中文名: 组织表 | 系统: 图像AI平台（image_ai库） | 模块: 图像AI平台-组织范围配置
+BI: 无（技术实现表）
+作用: 存储图像AI平台组织及其产品类别范围（组织名、拥有的产品类别、默认产品类别及更新审计）。
+场景: 系统管理员在维护图像AI平台组织时配置组织名与所辖产品类别及默认类别，用于限定各组织在图像AI平台处理的产品类别范围。
+依据: C：R-P1+R-P2+R-P3（表名组织表；字段仅组织名+拥有/默认产品类别+审计，无组织编码/层级/状态等主数据形态，属AI平台任务范围配置，甄别③任务范围=非业务；系统由源名技术中台部+image_ai库推断），字段形态主体×3/日期×1、无度量无业务单据支撑非业务判定；同库user.organ_id引用本表，属平台账号组织配套。
+字段: id(主键ID) name(组织名) update_user(最近更新人) update_time(最近更新时间) owned_products(拥有的产品类别) default_product(默认拥有的产品类别)
+
+### [65] org_organ_affiliation|permission_manager  非业务=否 级=C 字段8(原8)
+中文名: 本部表 | 系统: 权限管理平台（permission_manager库） | 模块: 权限管理平台-本部信息
+BI: 本部信息（本部主数据）
+作用: 存储本部档案（本部编码、本部名称与删除状态及创建修改审计）。
+场景: 商品数据管理员在维护本部档案时维护本部编码与名称及删除状态，用于品牌部与商品数据按本部维度归属引用。
+依据: C：R-P1+R-P2+R-P3（本部表；本部编码+名称+删除状态为本部维度字典，brand_unit.organ_type_no引用本部编码，属业务维度），字段形态日期×2/内容×1支撑业务维度字典判业务。
+字段: id(主键) affiliation_no(本部编码) affiliation_name(本部名称) del_flag(删除状态(1:已删除 0:正常)) create_user(创建人) create_time(创建时间) update_user(更新人) update_time(更新时间)
+
+### [66] por_user_expand_permission|portal_02  非业务=是 级=C 字段12(原12)
+中文名: 拓展权限表 | 系统: 数据应用集成中心（portal_02库） | 模块: 权限管理-拓展权限
+BI: 无（技术实现表）
+作用: 存储用户按系统的菜单、组织、品牌拓展授权及有效时间与授权来源。
+场景: 系统管理员在用户拓展权限配置中为用户追加菜单、大区管理城市与品牌授权并设定有效期，用于临时扩展用户的数据权限。
+依据: C：R-P1+R-P2+R-P3（用户拓展授权配置：menu_id+organ_data+brand_no+失效时间），字段形态<度量×2/日期×2/主体×4/内容×0>
+字段: id(主键) system_code(系统编码) user_id(用户id) menu_id(菜单id，逗号分隔，最细粒度) organ_type(1大区2管理城市3经营城市) organ_data(组织数据，逗号分隔) brand_no(品牌编码，逗号分隔) create_time(创建时间) create_user(创建人) permission_status(0正常 1禁用 2删除) invalid_time(拓展权限有效时间，过期应失效) organ_data_origin(organ_data数据来源（store 类型，businessType枚举说明1:调店，2:多店，3: 代理店长, 4:兼职店长, 0:本店）)
+
+### [67] por_privilege_info|portal_02  非业务=是 级=C 字段14(原14)
+中文名: 角色数据权限配置数据 | 系统: 数据应用集成中心（portal_02库） | 模块: 权限管理-角色数据权限
+BI: 无（技术实现表）
+作用: 存储角色按数据类型授权的数据对象、系统编码、授权来源与菜单授权码。
+场景: 系统管理员在角色数据权限配置中建立角色与品牌组织等数据对象的授权关系，用于限定角色在各系统的数据范围。
+依据: C：R-P1+R-P2+R-P3（角色数据权限配置：role_id+data_type+data_id，§一权限表），字段形态<度量×5/日期×2/主体×2/内容×1>；同族含_20221101/_bk20230717日期快照，字段集与本表完全一致，判定统一
+字段: id(ID) role_id(角色id) data_type(数据类型) data_id(数据ID) data_name(数据名称) system_code(系统编码，权限到人必须赋值) status(状态) creator(建档人) create_date(建档时间) modifier(最后修改人) update_date(最后修改时间) remarks(备注) organ_data_origin(organ_data数据来源（store 类型，businessType枚举说明1:调店，2:多店，3: 代理店长, 4:兼职店长, 0:本店）) menu_id(针对于菜单授权的数据编码)
+
+### [68] por_custom_privilege|portal_02  非业务=是 级=C 字段9(原9)
+中文名: 自定义权限表 | 系统: 数据应用集成中心（portal_02库） | 模块: 权限管理-自定义权限
+BI: 无（技术实现表）
+作用: 存储各系统自定义权限的名称、code与生效状态。
+场景: 系统管理员在自定义权限登记中维护所属系统、权限名称与code及生效状态，用于扩展各系统的权限项定义。
+依据: C：R-P1+R-P2+R-P3（权限项定义：code+name+status），字段形态<度量×0/日期×2/主体×0/内容×1>
+字段: id(自增主键) system_code(所属系统code) name(权限名称) code(权限code) create_date(创建时间) create_user(创建人) update_date(更新时间) update_user(修改人) status(是否生效,0:有效、1:无效)
+
+### [69] coding_rule|retail_crm  非业务=是 级=C 字段12(原12)
+中文名: 编码规则(无业务含义) | 系统: 零售CRM会员系统（retail_crm库） | 模块: 系统基础-单据编码规则
+BI: 无（技术实现表）
+作用: 存储单据编码规则（前缀/当前序号/序号长度/重置模式/断号控制）。
+场景: 系统自动在业务单据取号时按请求名称读取前缀、当前序号与重置模式生成单据编号，用于保障业务单据编码连续可控。
+依据: C：R-P1+R-P2（编码规则表，序号/前缀/重置模式纯技术参数，序列表）
+字段: id(主键ID) request_id(请求id，该id为业务系统预先知道的) request_name(请求名称，如仓库引进单) prefix(前缀) current_serial_no(当前序号) serial_no_length(序号长度) reset_mode(重置模式(0:永不重置 1:按天重置 2:按月重置 3:按年重置)) reset_time(重置时间，在判断是否需要重置时有用) allow_break_no(是否允许断号，1表示允许，0表示不允许，允许时会在应用程序中缓存10个序号，不允许时，每次都从数据库请求，允许断号性能更好) is_abstract(是否抽象。1表抽象，抽象的不能建立实例化，只能作为模板供其他复制) remarks(备注) update_time(最后修改时间)
+
+### [70] STA_BUDGET_DEPARTMENT|RETAIL_FRA  非业务=否 级=C 字段12(原24)
+中文名: 预算部门 | 系统: 零售财务统计报表系统（RETAIL_FRA库） | 模块: 财务统计报表-统计口径档案
+BI: 预算管理口径（财务部门）
+作用: 存储本部大区对应财务部门名称与预算部门名称的映射档案（数据来源数据字典-预算管理分区）。
+场景: 财务专员在预算统计口径配置中维护本部大区对应的财务部门与预算部门名称，用于统一预算报表的部门归属维度。
+依据: C：R-P1+R-P2+R-P3（预算部门为业务分析维度字典），字段形态编码名称对×4组+部门名称×2，按§一业务维度字典判业务表；同族STA_BUDGET_*两表字段同构、维度口径不同。
+字段: ID(主键) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) FINANCE_DEPARTMENT_NAME(财务部门名称) BUDGET_DEPARTMENT_NAME(预算部门名称。数据来源自【数据字典-预算管理分区】明细项名称) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间)
+
+### [71] STA_SOURCE_BUSINESS_FEE|RETAIL_FRA  非业务=否 级=C 字段41(原82)
+中文名: nc数据-营业费用 | 系统: 零售财务核算统计报表系统（RETAIL_FRA） | 模块: 数据来源-NC核算数据
+BI: 营业费用（NC凭证数据）
+作用: 存储NC核算同步的营业费用凭证数据，含品牌部、店铺、管理城市、品牌、核算账簿、科目、凭证及借贷调整金额与店铺成立撤销日期。
+场景: 系统自动在NC核算数据同步下按本部大区店铺品牌与科目导入营业费用借贷调整金额及凭证摘要，用于管理报表营业费用取数。
+依据: C：R-P1+R-P2+R-P3（借贷调整金额+店铺品牌城市科目凭证+店铺成立撤销日期，NC凭证费用数据），字段形态<度量×18/日期×8/主体×32/内容×14>
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) YEARS(年份) MONTHS(月份) STA_BASE_ITEM(统计基础表项) FEE_BASE_ITEM(费用基础项) BRAND_UNIT_CODE(品牌部名编码（原型上面的品牌）) BRAND_UNIT_NAME(品牌部名名称) SHOP_NO(店铺编码) SHOP_FULL_NAME(店铺全称) BRAND_CHARACTER2(品牌特性2) ACCOUNT_CODE(核算账簿编号) ACCOUNT_COMPANY(核算账簿公司) ACCCHART_NAME(科目名称) PROJECT_CLASSIFY(项目分类) MANAGE_CITY_CODE(管理城市编码) MANAGE_CITY_NAME(管理城市名称) BRAND_CODE(品牌编码) BRAND_NAME(品牌名称) NC_SHOP_NO(NC店铺编码) NC_SHOP_NAME(NC店铺名称) VOUCHER_NUMBER(凭证号，20个字符以内) REMARK(摘要) DEBIT_READJUST_AMOUNT(借方调整金额) LENDER_READJUST_AMOUNT(贷方调整金额) TYPE(加减项 ： 1 - 加项 2 - 减项 3-加项缺失 4-减项缺失) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) REPORT_TYPE(报表类型 1 - 精报  2 - 快报) SHOP_TYPE(店铺类别) OPEN_DATE(成立日期(店铺正式营业的日期)) CLOSE_DATE(撤销日期(店铺停止营运的日期)) YEAR_MONTH TRANSACTION_MARK(事务标识) BILL_MAKE_NAME(制单人)
+
+### [72] STA_DATA_MALL_RATE|RETAIL_FRA  非业务=否 级=C 字段20(原40)
+中文名: 商场扣费 | 系统: 零售财务统计报表系统（RETAIL_FRA库） | 模块: 财务统计报表-费用调整数据
+BI: 商场扣费调整数据（扣率）
+作用: 存储商场扣费扣率调整明细，含年月、店铺、NC品牌部与调整扣率。
+场景: 财务专员在月度商场扣率调整导入中按店铺品牌部录入调整扣率，用于修正统计报表的商场扣率与扣费计算口径。
+依据: C：R-P1+R-P2+R-P3（表名MALL_RATE+字段实读为调整扣率），字段形态度量×1扣率/日期×4/主体×12；同族diff：与STA_DATA_MALL_DEDUCTION仅ADJUSTMENT_AMOUNT与ADJUSTMENT_RATE一字段之差，中文名源值同为商场扣费属源命名惯性，以字段形态判为扣率调整。
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) YEARS(年份) MONTHS(月份) SHOP_NO(店铺编码) SHOP_NAME(店铺名称) SHOP_FULL_NAME(店铺全称) NC_BRAND_UNIT_CODE(NC品牌部编号) NC_BRAND_UNIT_NAME(NC品牌部名称) ADJUSTMENT_RATE(调整扣率) REMARK(备注) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) REPORT_TYPE(报表类型 1 - 精报  2 - 快报)
+
+### [73] BI_REPORT_BASIC_119D|RETAIL_FRA  非业务=否 级=C 字段22(原44)
+中文名: 华北简报 | 系统: 零售财务核算报表系统（RETAIL_FRA库） | 模块: 财务报表-地区财务简报
+BI: 财务简报信息（渠道店铺口径）
+作用: 存储华北地区财务简报，按大区、管理城市、品牌、年月财年与销售类别、店铺大小类类别、销售渠道汇总实数无税收入、总部无税毛利、A经营费用B管理费用、工资及各级利润（字段清单含重复列块，中文列名）。
+场景: 财务专员在地区财务简报编制场景下按大区、管理城市、品牌与销售渠道、店铺类别汇总收入毛利费用利润，用于分渠道店铺口径的地区业绩分析。
+依据: C：R-P1+R-P2+R-P3（中文列名指标表：大区/管理城市/品牌/销售类别/店铺大类小类类别/销售渠道维度+收入毛利费用利润工资12类度量（清单含重复列块），与BI_REPORT_BASIC_02同族简报口径，属财务简报业务数据；系统由库名RETAIL_FRA推断），字段形态度量×12/日期×0/主体×12/内容×0支撑地区财务简报判业务。
+字段: 大区 管理城市 品牌 年份 月份 年月 销售类别 店铺大类 店铺小类 店铺类别 销售渠道 实数收入 无税收入 总部无税毛利 A经营费用 B管理费用 总部无税利润 总部经营利润 总部营业利润 A工资 B工资 财年
+
+### [74] STA_SHARE_BEFORE_MANAGE|RETAIL_FRA  非业务=否 级=C 字段100(原200)
+中文名: 分摊前管理费用 | 系统: 零售财务核算统计报表系统（RETAIL_FRA） | 模块: 费用分摊-分摊前管理费用
+BI: 管理费用（分摊前归集）
+作用: 存储分摊前管理费用明细，按本部大区、财年、地区分类、预算管理分区归集80余项B类费用、总部支持费用及品牌使用费收支金额。
+场景: 系统自动在管理费用分摊前归集时按本部大区财年与预算管理分区汇总各项B类费用与总部支持费用金额，用于提供费用分摊前的管理费用基础数据。
+依据: C：R-P1+R-P2+R-P3（分摊前费用科目金额80余项+财年/预算管理分区/费用来源维度，费用归集明细），字段形态<度量×4/日期×4/主体×34/内容×14>
+字段: ID(主键) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) REPORT_TYPE(报表类型) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) TRANSACTION_MARK(事务标识) AREA_CLASSIFY(地区分类名称) BUDGET_MANAGE_ZONE_NAME(预算管理分区。数据来源自【预算管理分区】表：根据本部+大区+地区分类名称取【预算管理分区】的预算管理分区) FINANCE_DEPARTMENT_NAME(财务部门名称) BUDGET_DEPARTMENT_NAME(预算部门名称。数据来源自【预算部门】表：根据本部+大区+财务部门名称取【预算部门】的预算部门名称) READJUST_SOURCE_ZONE_NO(费用调整来源大区编码) READJUST_SOURCE_ZONE_NAME(费用调整来源大区名称) COST_SOURCE(费用来源：MANAGE=管理费用，HQ_SUPPORT=总部支持费用) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) TOTAL(合计) BUSINESS_RECEPTION_FEE(B业务招待费) OFFICE_EXPENSES(B办公费) MAINTENANCE_FEE(B维护费) COMMUNICATIONS_FEE(B通讯费) LOW_VALUE_CONSUMABLES(B低值易耗品) SALARY(B工资) LABOR_COST(B劳务费) STIMULATE_WAGE(B激励工资) LUMP_SUM_COMPENSATION(B一次性经济补偿金) CASUAL_LABORER_WAGE(B临时工工资) LABOR_AGENCY_EXPENSES(B劳务中介费) SOCIAL_SECURITY_FEE(B社会保障费) HOUSING_PROVIDENT_FUND(B住房公积金) DEPRECIATION_FEE(B折旧费) WATER_AND_ELECTRICITY(B水电费) PROPERTY_FEE(B物业费) RENTAL_FEE(B租赁费) PROP_TRANSPORTATION(B道具运输) GOODS_TRANSPORTATION(B货品运输) GOODS_EXPRESS_FEE(B货品快递费) TRAVEL(B差旅费) LOCAL_TRAFFIC_EXPENSES(B本地交通费) VEHICLE_USAGE_FEE(B车辆使用费) PROPERTY_INSURANCE_FEE(B财产保险费) WELFARE_FUNDS(B福利费) LABOR_INSURANCE_FEE(B劳保费) DECORATION_FEE(B装修费) …+50
+
+### [75] STA_REPORT_STATISTICS_BRAND|RETAIL_FRA  非业务=否 级=C 字段92(原184)
+中文名: 统计基础表（地区-品牌） | 系统: 零售财务统计报表系统（RETAIL_FRA库） | 模块: 财务统计报表-统计基础表
+BI: 品牌费用统计基础表（地区-品牌）
+作用: 存储地区品牌维度的B类费用明细约80项，费用科目族与本部品牌表一致（工资社保、广告营销、品牌使用费、仓储运输等及总部对应项）。
+场景: 财务专员在统计基础表编制中按大区品牌引用B类品牌费用科目金额，用于出具地区品牌口径的职能费用统计。
+依据: C：R-P1+R-P2+R-P3（地区-品牌B类费用明细度量族），字段形态度量×80余项/日期×4/主体×4；同族diff：字段为STA_REPORT_STATISTICS_AREA子集（少运输费/策划宣传费/坏账损失等9项），口径由本部-品牌改为地区-品牌。
+字段: ID(主键) BASIC_ID(主信息表ID) BUSINESS_RECEPTION_FEE(地区-品牌:B业务招待费) OFFICE_EXPENSES(地区-品牌:B办公费) MAINTENANCE_FEE(地区-品牌:B维护费) COMMUNICATIONS_FEE(地区-品牌:B通讯费) LOW_VALUE_CONSUMABLES(地区-品牌:B低值易耗品) SALARY(地区-品牌:B工资) LABOR_COST(地区-品牌:B劳务费) STIMULATE_WAGE(地区-品牌:B激励工资) DEPRECIATION_FEE(地区-品牌:B折旧费) WATER_AND_ELECTRICITY(地区-品牌:B水电费) PROPERTY_FEE(地区-品牌:B物业费) RENTAL_FEE(地区-品牌:B租赁费) PROP_TRANSPORTATION(地区-品牌:B道具运输) GOODS_TRANSPORTATION(地区-品牌:B货品运输) GOODS_EXPRESS_FEE(地区-品牌:B货品快递费) TRAVEL(地区-品牌:B差旅费) VEHICLE_USAGE_FEE(地区-品牌:B车辆使用费) PROPERTY_INSURANCE_FEE(地区-品牌:B财产保险费) WELFARE_FUNDS(地区-品牌:B福利费) LABOR_INSURANCE_FEE(地区-品牌:B劳保费) DECORATION_FEE(地区-品牌:B装修费) THREE_PACKAGE_FEE(地区-品牌:B三包费) LEARNING_MATERIALS_FEE(地区-品牌:B学习资料费) ANNUAL_MEMBERSHIP_FEE(地区-品牌:B年会费) INTERNAL_EXCHANGE_FEE(地区-品牌:B内部交流费) REGIMENT_CONSTRUCTION_FEE(地区-品牌:B团建费) SOCIAL_SECURITY_FEE(地区-品牌:B社会保障费) HOUSING_PROVIDENT_FUND(地区-品牌:B住房公积金) CONSULTING_AGENCY_FEE(地区-品牌:B咨询中介费) LOCAL_TAX(地区-品牌:B地方税金) CONFERENCE_FEE(地区-品牌:B会议费) TECHNOLOGY_RD_FEE(地区-品牌:B技术研发费) BRAND_IMAGE_CONSTRUCTION(地区-品牌:B品牌形象建设) FILM_PRODUCTION_FEE(地区-品牌:B拍摄制作费) DESIGN_FEE(地区-品牌:B设计费) BRAND_SPOKESPERSON(地区-品牌:B品牌代言) BRAND_MARKETING(地区-品牌:B品牌营销) ONLINE_OFFLINE_ADRATE(地区-品牌:B线上线下广告费) MARKETING_MANAGEMENT(地区-品牌:B市场营销) STAFF_TRAINING_EXPENSE(地区-品牌:B职工教育经费) RECRUITMENT_FEE(地区-品牌:B招聘费) TRADE_UNION_FUNDS(地区-品牌:B工会经费) WAREHOUSING_SERVICE_FEE(地区-品牌:B仓储服务费) FINANCIAL_EXPENSES(地区-品牌:B财务费用) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) …+42
+

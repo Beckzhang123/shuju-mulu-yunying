@@ -1,0 +1,200 @@
+### [76] STA_REPORT_HQ_PERF_CHECK_DTL|RETAIL_FRA  非业务=否 级=C 字段47(原94)
+中文名: 总部报表：业绩表检验 | 系统: 零售财务统计报表系统（RETAIL_FRA库） | 模块: 财务统计报表-总部报表
+BI: 报表数据检验（业绩利润）
+作用: 存储业绩表检验的利润指标，含无税收入、无税毛利、无税利润、经营/营业利润、无税净利及总部对应口径。
+场景: 财务专员在业绩表数据检验中按店铺品牌比对各项利润指标，用于验证业绩报表利润数据的口径一致性。
+依据: C：R-P1+R-P2+R-P3（业绩表检验利润指标度量），字段形态度量×10余项/日期×4/主体×30；同族diff：与3TAB表共用维度框架、度量改为利润指标族。
+字段: ID(ID) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部编码) ZONE_NO(大区编码) ZONE_NAME(大区名称) VERSION_NO(规则版本号) REPORT_TYPE(报表类型 1 - 精报 2 - 快报) ADJUSTMENT_TYPE(调整类别 1 - 不含总部支持费 2 - 含总部支持费) MANAGER_AREA(管理区域) MANAGER_CITY(管理城市) SHOP_TYPE(店铺类型) BREAND_CHARACTER(品牌特性) BREAND_CODE(品牌) YEARS(年份) MONTHS(月份) NOTAX_INCOME(无税收入) NOTAX_GROSS_PROFIT(无税毛利) HQ_NOTAX_GROSS_PROFIT(总部无税毛利) NOTAX_PROFIT(无税利润) HQ_NOTAX_PROFIT(总部无税利润) BUSINESS_PROFIT(经营利润) HQ_BUSINESS_PROFIT(总部经营利润) OPEN_PROFIT(营业利润) HQ_OPEN_PROFIT(总部营业利润) NOTAX_NET_INCOME(无税净利) HQ_NOTAX_NET_INCOME(总部无税净利) STATISTICAL_BRAND(统计品牌) TAX_RATE(税率) SALES_CHANNEL(销售渠道) MANAGE_PROVINCE_NO(管理省份编号) MANAGE_PROVINCE_NAME(管理省份名称) ORGAN_NO(经营城市编码) ORGAN_NAME(经营城市名称) AREA_NAME(片区名称) SHOP_LARGE_CATEGORY(店铺大类) BRAND_CHARACTER2(品牌特性2) SHOP_FULL_NAME(店铺全称) SHOP_NO(店铺编码) BRAND_UNIT_CODE(品牌部代号) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) BASIC_ID(统计基础表主键ID) REPORT_DATA_SOURCE_TYPE(报表数据来源: 1=历史数据导入, 2=报表生成（用户页面生成）, 3=报表生成（系统用户：后台生成）) TRANSACTION_MARK(事务标识)
+
+### [77] STA_SHARE_RULE_LOGISTICS_FEE|RETAIL_FRA  非业务=否 级=C 字段27(原54)
+中文名: 分摊规则-物流费用 | 系统: 零售财务核算统计报表系统（RETAIL_FRA） | 模块: 费用分摊-分摊规则
+BI: 费用分摊规则（物流费用）
+作用: 存储物流费用分摊规则，含核算账簿、部门、分摊省区城市、品牌特性与分摊店铺分类等要素和规则版本。
+场景: 财务专员在费用分摊规则维护下按核算账簿与部门配置物流费用向分摊省区城市品牌及店铺分类的分摊要素，用于规范物流费用分摊计算口径。
+依据: C：R-P1+R-P2+R-P3（与财务费用分摊规则同构（diff：基础源维度为地区分类名称），业务分摊口径定义），字段形态<度量×6/日期×4/主体×24/内容×12>
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) SHARE_WAY(分摊方式) SHOP_TYPE(店铺类别) DEPARTMENT_NAME(部门名称) ACCOUNT_CODE(核算帐薄编码) ACCOUNT_NAME(核算帐薄名称) DATA_SOURCE_AREA_CLASSIFY(基础源地区分类名称) ORGAN_NAME(本部/地区) SHARE_MANAGE_PROVINCE(分摊省区) SHARE_MANAGE_CITY(分摊管理城市) SHARE_BRAND_CODE(分摊品牌CODE) SHARE_BRAND_NAME(分摊品牌名称) SHARE_BRAND_CHARACTER(分摊品牌特性) SHOP_CLASSIFY(分摊类别) RULE_VERSION(规则版本号) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) DEPT_TYPE(部门分类) SHARE_SHOP_CLASSIFY1(分摊店铺分类1) SHARE_SHOP_CLASSIFY2(分摊店铺分类2)
+
+### [78] STA_BRAND_INFO|RETAIL_FRA_DS  非业务=否 级=C 字段13(原26)
+中文名: DS-品牌表 | 系统: 零售财务管报数据服务系统（RETAIL_FRA_DS） | 模块: 管报数据-品牌维表
+BI: 品牌信息（新管报品牌部）
+作用: 存储本部大区下品牌部代号名称与新管报品牌的对应关系，作为管报品牌统计维度。
+场景: 财务专员在管报品牌口径维护下按本部大区维护品牌部与新管报品牌的对应关系，用于统一管理报表品牌统计口径。
+依据: C：R-P1+R-P2+R-P3（品牌部代号名称+新管报品牌为业务品牌维度字典；本批STA_BRAND_INFO@NB同名异构（NB含新旧编码与主品牌）已diff，共用BI根名品牌信息），字段形态<度量×0/日期×4/主体×6/内容×6>
+字段: ID(主键) ORGAN_TYPE_NO(本部编号) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编号) ZONE_NAME(大区名称) BRAND_UNIT_CODE(品牌部代号) BRAND_UNIT_NAME(品牌部名称) MANAGE_REPORT_BRAND(新管报品牌) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [79] STA_REPORT_CALC_EXPRESSION|RETAIL_FRA_DS  非业务=否 级=C 字段20(原41)
+中文名: 管报成本取值(报表取值公式) | 系统: 零售财务管报数据服务系统（RETAIL_FRA_DS） | 模块: 管报数据-管报成本取值
+BI: 管报成本（取值标准）
+作用: 存储管报成本取值标准，按结算公司、发货类型、品牌部、大类、货品年份季节设定管报成本与生效月。
+场景: 财务专员在管报成本取值维护下按结算公司、品牌部、大类与货品年份季节设置管报成本及生效月，用于统一报表管报成本取值口径。
+依据: C：R-P1+R-P2+R-P3（管报成本金额+生效月+结算公司/发货类型/品牌部/大类/货品年季维度，业务指标口径数据），字段形态<度量×0/日期×4/主体×12/内容×8>
+字段: ID(主键) ORGAN_TYPE_NO(本部编号) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) COMPANY_NO(结算公司编码) COMPANY_NAME(结算公司名称) DELIVERY_TYPE(发货类型) BRAND_UNIT_NO(品牌部代号) CATEGORY_NO(大类编码) SELL_YEARS(货品年份) SELL_SEASON(货品季节) ASSESS_COST(管报成本) EFFECTIVE_MONTH(生效月) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间) CATEGORY_NAME(大类名称)
+
+### [80] SYSTEM_TABLE_CONF|RETAIL_FRA_FYT  非业务=是 级=C 字段21(原42)
+中文名: 表格字段：用户配置 | 系统: 零售财务工厂费用统计系统（RETAIL_FRA_FYT） | 模块: 用户偏好-表格配置
+BI: 无（技术实现表）
+作用: 存储用户对页面表格的个性化配置，含用户联系方式、配置名称、模块、目标页面、选择器、排序与启用状态。
+场景: 系统管理员在表格配置管理下维护用户自定义表格配置的启用状态与生效时间，用于管理用户界面列显示偏好。
+依据: C：R-P1+R-P2（与SYSTEM_TABLE_CONF@DS同名同构，用户界面偏好配置无业务度量），字段形态<度量×0/日期×6/主体×0/内容×4>
+字段: ID(主键ID) USER_ID(用户id) USER_NAME(用户名称) LOGIN_NAME(用户登陆名) MOBILE_PHONE(用户手机号) TEL_PHONE(用户座机号) EMAIL(用户邮箱) CONF_NAME(配置名称) CONF_REMARK(配置描述) TARGET_MODULE(模块) TARGET_TABLE(目标ID，操作页面对应的tableID) TARGET_URL(目标地址，操作页面的URL) TARGET_SELECTOR(选择器) SORT_NO(排序，从1开始) ENABLE(是否启用：0=否，1=是) ENABLE_TIME(启用/停用时间) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [81] STA_AUXILIARY_BASIC|RETAIL_FRA_FYT  非业务=否 级=C 字段22(原44)
+中文名: 辅助项重分类：辅助 | 系统: 零售财务工厂费用统计系统（RETAIL_FRA_FYT） | 模块: 工厂费用统计-辅助项重分类
+BI: 工厂费用重分类（辅助项映射）
+作用: 存储工厂费用辅助项重分类映射，将品牌、部门、事业部、厂区、制造部映射到各级责任中心、厂区利润表部门与费用分析部门。
+场景: 财务专员在辅助项重分类维护下配置厂区、部门到各级责任中心与费用分析部门的映射，用于工厂费用按责任中心重分类汇总。
+依据: C：R-P1+R-P2+R-P3（品牌/部门/事业部/厂区/制造部到责任中心/利润表部门/费用分析部门的业务重分类映射，属报表口径定义），字段形态<度量×0/日期×4/主体×12/内容×12>
+字段: ID(主键) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) BRAND_NAME(品牌名称) DEPARTMENT_NAME(部门名称) FACTORY_BUSINESS_NAME(事业部(工厂)名称) FACTORY_NAME(厂区(工厂)名称) PLANT_MANUFACTURING1(厂区/制造部1) PLANT_MANUFACTURING2(厂区/制造部2) NEW_SECTOR(新部门) PLANT_RC(厂区责任中心(Responsibility Center)) DEPARTMENT_RC(部门责任中心(Responsibility Center)) SECONDARY_RC(次级责任中心(Responsibility Center)) PLANT_PROFIT_DEPARTMENT(厂区利润表部门) COST_ANALYSIS_DEPARTMENT(费用分析部门) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间)
+
+### [82] STA_SOURCE_BUSINESS_FEE|RETAIL_FRA_NB  非业务=否 级=C 字段43(原86)
+中文名: nc数据-营业费用 | 系统: 财务统计报表系统（新业务）（RETAIL_FRA_NB） | 模块: 财务统计报表-NC数据源
+BI: NC核算凭证明细（营业费用）
+作用: 存储NC营业费用凭证明细，含统计基础表项、费用基础项、科目、凭证号、借贷调整金额及品牌店铺维度。
+场景: 系统自动在NC营业费用凭证数据接入时按科目凭证记录借贷调整金额与加减项，用于统计报表营业费用口径取数。
+依据: C：R-P1+R-P2+R-P3（中文名“nc数据-营业费用”，字段含科目/凭证/借贷调整金额判业务；系统模块由RETAIL_FRA_NB数据源域推断；与FOREIGN_FEE字段集一致同构），字段形态度量×20/日期×8/主体×36/内容×14
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) YEARS(年份) MONTHS(月份) STA_BASE_ITEM(统计基础表项) FEE_BASE_ITEM(费用基础项) BRAND_UNIT_CODE(品牌部名编码) BRAND_UNIT_NAME(品牌部名名称) SHOP_NO(店铺编码) SHOP_FULL_NAME(店铺全称) BRAND_CHARACTER(品牌特性) ACCOUNT_CODE(核算账簿编号) ACCOUNT_COMPANY(核算账簿公司) ACCCHART_NAME(科目名称) PROJECT_CLASSIFY(项目分类) MANAGE_CITY_CODE(管理城市编码) MANAGE_CITY_NAME(管理城市名称) BRAND_CODE(品牌编码) BRAND_NAME(品牌名称) NC_SHOP_NO(NC店铺编码) NC_SHOP_NAME(NC店铺名称) VOUCHER_NUMBER(凭证号，20个字符以内) REMARK(摘要) DEBIT_READJUST_AMOUNT(借方调整金额) LENDER_READJUST_AMOUNT(贷方调整金额) TYPE(加减项 ： 1 - 加项 2 - 减项 3-加项缺失 4-减项缺失) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) REPORT_TYPE(报表类型 1 - 精报  2 - 快报) SHOP_TYPE2(店铺类别2) OPEN_DATE(成立日期(店铺正式营业的日期)) CLOSE_DATE(撤销日期(店铺停止营运的日期)) BILL_MAKE_NAME(制单人) BRAND(品牌) SHOP_CATEGORY1(店铺类型1) YEAR_MONTH(年月) TRANSACTION_MARK(事务标识)
+
+### [83] STA_REPORT_HQ_MANAGER_FEE|RETAIL_FRA_NB  非业务=否 级=C 字段82(原164)
+中文名: 总部报表：管理费用表 | 系统: 零售财务本部管理报表系统（RETAIL_FRA_NB） | 模块: 本部报表-总部报表
+BI: 管理费用（总部报表）
+作用: 存储总部报表管理费用，按组织、品牌、店铺维度记录无税收入与业务接待费、工资、技术研发费等40余项管理费用金额及合计。
+场景: 系统自动在总部报表生成时按品牌店铺组织汇总管理费用各科目金额，用于输出总部管理费用报表。
+依据: C：R-P1+R-P2+R-P3（无税收入+管理费用科目40余项+品牌店铺组织维度；与管理费用NC源数据、调整数据、鞋总品牌费用表同BI根名管理费用），字段形态<度量×14/日期×4/主体×42/内容×8>
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部编码) ZONE_NO(大区编码) ZONE_NAME(大区名称) VERSION_NO(规则版本号) REPORT_TYPE(报表类型 1 - 精报 2 - 快报) ADJUSTMENT_TYPE(调整类别 1 - 不含总部支持费 2 - 含总部支持费) MANAGER_AREA(管理区域) MANAGER_CITY(管理城市) SHOP_TYPE(店铺类型) BREAND_CHARACTER(品牌特性) BREAND_CODE(品牌) YEARS(年份) MONTHS(月份) NOTAX_INCOME(无税收入) RECEPTION_FEE(业务接待费) OFFICE_FEE(办公费) MAINTAIN_FEE(维护费) COMMUNICATION_FEE(通讯费) AMORTIZATION(低耗品摊销) SALARY(工资) SERVICE_FEE(劳务费) EXCITATION_SALARY(激励工资) DEPRECIATION_FEE(折旧费) HYDROPOWER_FEE(水电费) PROPERTY_FEE(物业费) LEASE_FEE(租赁费) PROP_TRANSPORT(道具运输) GOODS_TRANSPORT(货品运输) GOODS_MAIL_FEE(货品快递费) TRAVEL_FEE(差旅费) VEHICLE_USE_FEE(车辆使用费) PROPERTY_INSURANCE_FEE(财产保险费) WELFARE_FEE(福利费) LABOR_FEE(劳保费) DECORATION_FEE(装修费) INSURANCE_FEE(三包费) LEARN_DATA_FEE(学习资料费) ANNUAL_MEETING_FEE(年会费) INTERNAL_DISCUSSION_FEE(内部交流费) TEAM_FEE(团建费) PROTECTION_FEE(社会保障费) PROVIDENT_FUND(公积金) INTERMEDIARY_FEE(咨询中介费) AREA_TAX(地方税金) MEETING_FEE(会议费) TECHNOLOGY_FEE(技术研发费用) BRAND_IMG_CONSTRUCTION(品牌形象建设) SHOOTING_PRODUCTION(拍摄制作费) …+32
+
+### [84] STA_REPORT_BAITU|RETAIL_FRA_NB  非业务=是 级=C 字段12(原25)
+中文名: 百图报表 | 系统: 零售财务本部管理报表系统（RETAIL_FRA_NB） | 模块: 报表门户-百图链接
+BI: 无（技术实现表）
+作用: 存储百图报表入口配置，按本部大区记录报表名称与报表链接地址。
+场景: 系统管理员在报表门户维护下按本部大区配置百图报表名称与链接地址，用于提供外部报表入口导航。
+依据: C：R-P1+R-P2（仅报表名称+链接地址的报表入口登记无业务度量，属导航配置），字段形态<度量×0/日期×4/主体×0/内容×6>
+字段: ID(主键) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) REPORT_NAME(报表名称) REPORT_URL(报表链接地址) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(最后更新人) UPDATE_TIME(最后更新时间)
+
+### [85] STA_SHARE_RULE_BUSINESS_FEE|RETAIL_FRA_NB  非业务=否 级=C 字段24(原49)
+中文名: 分摊规则-营业费用 | 系统: 财务统计报表系统（新业务）（RETAIL_FRA_NB） | 模块: 财务统计报表-分摊规则
+BI: 费用分摊规则（营业费用）
+作用: 存储营业费用分摊规则，含分摊方式、分摊条件及基础源与分摊侧的店铺类型、管理城市、品牌部维度。
+场景: 财务专员在营业费用分摊规则维护中配置基础源与分摊侧的店铺类型、管理城市、品牌部维度对应，用于营业费用按规则分摊。
+依据: C：R-P1+R-P2+R-P3（中文名“分摊规则-营业费用”，源/目标店铺城市品牌维度对属分摊业务口径判业务；系统模块由RETAIL_FRA_NB分摊域推断；同族diff：较FOREIGN_FEE多SOURCE_SHOP_TYPE/SOURCE_BRAND_CHARACTER2/SHARE_SHOP_TYPE三字段），字段形态度量×14/日期×4/主体×26/内容×10
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) SOURCE_SHOP_CATEGORY1(基础源店铺类型1：来源于【店铺信息表】店铺类型1) SOURCE_MANAGE_CITY(基础源管理城市名称，多个以逗号分隔) SOURCE_BRAND_UNIT_CODE(基础源品牌部CODE，多个以逗号分隔：来源于【品牌表】品牌部代号) SOURCE_BRAND_UNIT_NAME(基础源品牌部名称，多个以逗号分隔：来源于【品牌表】品牌部代号) SOURCE_SHOP_TYPE2(基础源店铺类别2：来源于【店铺信息表】店铺类别2) SHARE_WAY(分摊方式) SHARE_CONDITION(分摊条件) SHARE_SHOP_CATEGORY1(基础源店铺类型1：来源于【店铺信息表】店铺类型1) SHARE_MANAGE_CITY(分摊管理城市名称，多个以逗号分隔：来源于【店铺信息表】管理城市) SHARE_BRAND_UNIT_CODE(分摊品牌部CODE，多个以逗号分隔：来源于【品牌表】品牌部代号) SHARE_BRAND_UNIT_NAME(分摊品牌部名称，多个以逗号分隔：来源于【品牌表】品牌部代号) SHARE_SHOP_TYPE2(分摊店铺类别2：来源于【店铺信息表】店铺类别2) RULE_VERSION(规则版本号) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) SOURCE_SHOP_TYPE SOURCE_BRAND_CHARACTER2 SHARE_SHOP_TYPE
+
+### [86] SYSTEM_VIEW_FIELD|RETAIL_FRA_NB  非业务=是 级=C 字段24(原48)
+中文名: 视图字段配置 | 系统: 财务统计报表系统（新业务）（RETAIL_FRA_NB） | 模块: 财务统计报表-报表配置
+BI: 无（技术实现表）
+作用: 存储报表页面视图字段配置，含系统、表名、字段名、列标题、宽度、隐藏与排序属性。
+场景: 系统管理员在报表页面视图列配置中维护字段标题、宽度、隐藏与排序属性，用于控制统计报表页面列的展示形态。
+依据: C：R-P1+R-P2+R-P3（表名SYSTEM_VIEW_FIELD与中文名“视图字段配置”，字段为表名/字段名/列宽/隐藏等页面元数据（§一配置表）判非业务；系统归属由字段SYSTEM_NAME样例“财务统计报表-新业务”实证），字段形态度量×0/日期×4/主体×6/内容×4
+字段: ID(主键ID) SYSTEM_NO(系统。eg：report-allin-nb) SYSTEM_NAME(系统名称。eg：财务统计报表-新业务) TABLE_NAME(表名) TABLE_NAME_ALIAS(表别名) CLASS_NAME(表名对应的实体类名) TARGET_MODULE(模块) TARGET_TABLE(目标ID，操作页面对应的TABLEID) TARGET_URL(目标地址，操作页面的URL) TARGET_SELECTOR(选择器) CATEGORY(所属类别。例子：STA_REPORT_STATISTICS_BASIC,STA_REPORT_STATISTICS_FEE) CATEGORY_NAME(所属类别名称。例子：基础信息,费用信息) COLUMN_NAME(表字段名。样例：SHOES) COLUMN_NAME_ALIAS(表字段名别名。样例：SHOES) FIELD_NAME(列FIELD) FIELD_TITLE(列TITLE) FIELD_WIDTH(列宽度) FIELD_HIDDEN(该列是否隐藏：0=显示, 1=隐藏) SORT_NO(排序，从1开始) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [87] STA_BASE_COLUMN|RETAIL_FRA_NB  非业务=是 级=C 字段18(原36)
+中文名: 基础字段 | 系统: 零售财务本部管理报表系统（RETAIL_FRA_NB） | 模块: 报表配置-基础字段配置
+BI: 无（技术实现表）
+作用: 存储报表基础列配置，按本部大区设定目标页面、选择器、列字段标题宽度与隐藏标识。
+场景: 系统管理员在报表页面维护下按本部大区配置报表列的标题、宽度与隐藏显示，用于控制报表列展示样式。
+依据: C：R-P1+R-P2（目标页面/选择器/列字段标题宽度隐藏为界面列配置（diff：带本部大区维度），无业务度量），字段形态<度量×0/日期×4/主体×0/内容×4>
+字段: ID(主键id) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) TARGET_TABLE(目标id，操作页面对应的表名) TARGET_URL(目标地址，操作页面的url) SELECTOR(选择器) COLUMN_FIELD(列field) COLUMN_TITLE(列title) COLUMN_WIDTH(列宽度) COLUMN_HIDDEN(该列是否隐藏：0=显示, 1=隐藏) SORT_NO(排序) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [88] STA_DATA_BUSINESS_FEE|RETAIL_FRA_NB  非业务=否 级=C 字段29(原59)
+中文名: 营业费用 | 系统: 零售财务本部管理报表系统（RETAIL_FRA_NB） | 模块: 费用调整-营业费用
+BI: 营业费用（财务调整）
+作用: 存储营业费用财务调整数据，按本部大区、年月、店铺、品牌部、核算账簿记录调整金额与费用基础项、店铺类别。
+场景: 财务专员在财务调整项录入下按本部大区年月店铺维护营业费用调整金额，用于修正报表营业费用数据。
+依据: C：R-P1+R-P2+R-P3（调整金额+店铺品牌部核算账簿维度，财务调整数据；与营业费用NC源数据@FRA同BI根名），字段形态<度量×12/日期×4/主体×24/内容×12>
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) YEARS(年份) MONTHS(月份) STA_BASE_ITEM(统计基础项) FEE_BASE_ITEM(费用基础项) SHOP_NO(店铺编码) SHOP_FULL_NAME(店铺全称) SHOP_NAME(店铺名称) NC_BRAND_UNIT_CODE(NC品牌部编号) NC_BRAND_UNIT_NAME(NC品牌部名称) BRAND_CHARACTER(品牌特性) ACCOUNT_COMPANY(核算账簿名称) PROJECT_CLASSIFY(项目分类) MANAGER_CITY_NAME(管理城市名称) ADJUSTMENT_AMOUNT(调整金额) REMARK(备注) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) REPORT_TYPE(报表类型 1 - 精报  2 - 快报) SHOP_TYPE2(店铺类别2) BRAND(品牌) SHOP_CATEGORY1(店铺类型1)
+
+### [89] STA_REPORT_HQ_PERF_CHECK_DTL|RETAIL_FRA_NB  非业务=否 级=C 字段46(原92)
+中文名: 总部报表：业绩表检验 | 系统: 财务统计报表系统（新业务）（RETAIL_FRA_NB） | 模块: 财务统计报表-总部业绩报表
+BI: 总部业绩费用检验信息（业绩表检验）
+作用: 存储业绩表检验明细，含无税收入、无税毛利、无税利润、经营利润、营业利润、无税净利的总部口径指标。
+场景: 财务专员在业绩表检验中按本部、品牌核对无税收入、无税毛利与总部口径利润净利指标，用于验证业绩报表数据准确。
+依据: C：R-P1+R-P2+R-P3（中文名“业绩表检验”，字段含收入毛利利润净利等金额度量判业务；系统模块由RETAIL_FRA_NB报表域推断；与3TAB同维度前缀、指标集换为利润类，统一BI根“总部业绩费用检验信息”），字段形态度量×14/日期×4/主体×30
+字段: ID(ID) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部编码) ZONE_NO(大区编码) ZONE_NAME(大区名称) VERSION_NO(规则版本号) REPORT_TYPE(报表类型 1 - 精报 2 - 快报) ADJUSTMENT_TYPE(调整类别 1 - 不含总部支持费 2 - 含总部支持费) MANAGER_AREA(管理区域) MANAGER_CITY(管理城市) SHOP_TYPE(店铺类型) BREAND_CHARACTER(品牌特性) BREAND_CODE(品牌) YEARS(年份) MONTHS(月份) NOTAX_INCOME(无税收入) NOTAX_GROSS_PROFIT(无税毛利) HQ_NOTAX_GROSS_PROFIT(总部无税毛利) NOTAX_PROFIT(无税利润) HQ_NOTAX_PROFIT(总部无税利润) BUSINESS_PROFIT(经营利润) HQ_BUSINESS_PROFIT(总部经营利润) OPEN_PROFIT(营业利润) HQ_OPEN_PROFIT(总部营业利润) NOTAX_NET_INCOME(无税净利) HQ_NOTAX_NET_INCOME(总部无税净利) STATISTICAL_BRAND(统计品牌) TAX_RATE(税率) SALES_CHANNEL(销售渠道) MANAGE_PROVINCE_NO(管理省份编号) MANAGE_PROVINCE_NAME(管理省份名称) ORGAN_NO(经营城市编码) ORGAN_NAME(经营城市名称) AREA_NAME(片区名称) SHOP_LARGE_CATEGORY(店铺大类) BRAND_CHARACTER2(品牌特性2) SHOP_FULL_NAME(店铺全称) SHOP_NO(店铺编码) BRAND_UNIT_CODE(品牌部代号) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) BASIC_ID(统计基础表主键ID) REPORT_DATA_SOURCE_TYPE(报表数据来源: 1=历史数据导入, 2=报表生成（用户页面生成）, 3=报表生成（系统用户：后台生成）)
+
+### [90] SYSTEM_TABLE_CONF|RETAIL_FRC  非业务=是 级=C 字段23(原23)
+中文名: 表格字段：用户配置 | 系统: 财务统计报表系统（鞋类）（RETAIL_FRC） | 模块: 财务统计报表-报表配置
+BI: 无（技术实现表）
+作用: 存储用户表格字段配置，含用户信息、配置名称、目标模块页面与启停状态。
+场景: 系统管理员在用户表格配置管理中维护用户表格字段配置及启用状态，用于管理用户表格显示偏好。
+依据: C：R-P1+R-P2+R-P3（表名SYSTEM_TABLE_CONF与中文名“表格字段：用户配置”，字段为用户/配置名/目标页面/启停（§一用户偏好配置）判非业务；系统归属由RETAIL_FRC报表域推断；与RETAIL_FRA_NB库TABLE_CONF同概念），字段形态度量×0/日期×3/主体×1/内容×3
+字段: ID(主键ID) SYSTEM(系统。eg：report-allin) SYSTEM_NAME(系统名称。eg：财务统计报表-鞋类) USER_ID(用户id) USER_NAME(用户名称) LOGIN_NAME(用户登陆名) MOBILE_PHONE(用户手机号) TEL_PHONE(用户座机号) EMAIL(用户邮箱) CONF_NAME(配置名称) CONF_REMARK(配置描述) TARGET_MODULE(模块) TARGET_TABLE(目标ID，操作页面对应的tableID) TARGET_URL(目标地址，操作页面的URL) TARGET_SELECTOR(选择器) SORT_NO(排序，从1开始) ENABLE(是否启用：0=否，1=是) ENABLE_TIME(启用/停用时间) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [91] TBL_IIF_UNIFIED_SUMMARY_DETAIL|RETAIL_IIF  非业务=否 级=C 字段42(原42)
+中文名: 统一汇总 | 系统: 财务核算数据导入汇总系统（RETAIL_IIF） | 模块: 财务核算导入-数据汇总
+BI: 统一汇总记账明细（财务统一汇总）
+作用: 存储统一汇总明细，含单据类别、会计期间、记账项目、核算账簿、NC品牌事业部等维度及金额、累计折旧、净额、暂估金额、数量。
+场景: 财务专员在统一汇总查询中按单据类别、会计期间、记账项目查看金额、累计折旧、暂估金额与数量，用于账务汇总数据的核对与记账。
+依据: C：R-P1+R-P2+R-P3（表名UNIFIED_SUMMARY_DETAIL与中文名“统一汇总”，字段含金额/累计折旧/暂估金额等完整业务度量判业务；系统模块由RETAIL_IIF汇总域推断），字段形态度量×6/日期×3/主体×12
+字段: ID(主键) CHANNEL_NO(渠道编码) CHANNEL_NAME(渠道) DOCUMENT_CATEGORIES(单据类别) OUT_DATE(日期) VIRTUAL_ACCOUNT(虚拟账户) ACCOUNT_TIME(会计期间) RECORD_ACCOUNT_PROJECT(记账项目) VOUCHER_TYPE(凭证类型) COMPANY_NAME(公司) ACCOUNT_BOOK(核算账簿) DEPT(部门) NC_BRAND(NC_品牌) NC_DIVISION(NC_事业部) NC_FACTORY(NC_厂区) NC_DEPT(NC_部门) NC_SUPPLIER_RECORD(NC_供应商档案) COST_TYPE(费用类型) NC_CATEGORY(NC类别) MERCHANTS(客商) AMOUNT(金额) ACCUMULATED_DEPRECIATION(累计折旧) NET_AMOUNT(净额) BALANCE(差额) NOTAX_AMOUNT_SHORT(暂估金额(未税)) TAX_AMOUNT_SHORT(暂估税额) IS_JOIN_RECORD_ACCOUNT(是否参与记账) PROBLEM_DESC(问题描述) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间) SIMPLE_NAME(供应商简称) QTY BATCH_NUMBER(凭证批次号) INOUT_UNIT(出入库单位) SHIPPER SUPPLY_DEMAND_SIDE STORAGE_LOCATION(存放地点) CUSTOMER(客户) EDITOR_NO(制单人编码) ACCOUNT_TAG(记账标记)
+
+### [92] TBL_IIF_DEPARTMENT|RETAIL_IIF  非业务=否 级=C 字段26(原26)
+中文名: 基础配置-部门 | 系统: 财务核算数据导入汇总系统（RETAIL_IIF） | 模块: 财务核算导入-基础配置
+BI: 部门核算档案（部门与NC核算维度对应）
+作用: 存储部门核算档案，含部门与NC部门、品牌、事业部、厂区、存货类别、费用类型、核算账簿、费用归集部门等对应关系。
+场景: 财务专员在部门核算档案维护中配置部门与NC品牌、事业部、厂区、费用归集部门等对应关系，用于费用凭证落入正确核算维度。
+依据: C：R-P1+R-P2+R-P3（表名DEPARTMENT与中文名“基础配置-部门”，部门与NC核算维度对应属财务组织主数据（§一④）判业务；系统模块由RETAIL_IIF导入域推断），字段形态度量×2/日期×2/主体×11/内容×4
+字段: ID(主键) DEPARTMENT(部门) NC_DEPARTMENT(NC_部门) NC_BRAND(NC_品牌) NC_DIVISION(NC_事业部) NC_PLANT_AREA(NC_厂区) INVENTORY_CATEGORY(存货类别) COST_TYPE(费用类型) DEPARTMENT_NICKNAME(部门别称) NC_POSITION_ATTRIBUTE(NC_岗位属性) NC_CUSTOMER_RECORD(NC-客户档案名称) NC_MANAGEMENT_CITY(NC-管理城市名称) NC_AREA_CATEGORY(NC-地区分类名称) NC_SHOP_CATEGORY(NC-店铺类型名称) COMPANY(公司) CHECKACCOUNTBOOK(核算账簿) STORAGE_LOCATION(存放地点) ASSET_TAG(资产标签) COST_COLLECTION_DEPARTMENT(费用归集部门) CHANNEL_NO(渠道编码) CHANNEL_NAME(渠道) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间) DATA_SOURCE(数据来源)
+
+### [93] mall_syn|retail_lmg  非业务=是 级=C 字段8(原8)
+中文名: 同步表 | 系统: 零售丽码购商城（retail_lmg库） | 模块: 商城配置-数据同步
+BI: 无（技术实现表）
+作用: 存储同步类型、同步标志与最后更新时间。
+场景: 系统自动在商城数据同步任务执行时记录同步类型、标志与最后更新时间，用于控制增量同步的断点续传。
+依据: C：R-P1+R-P2（同步状态表，仅类型+标志+时间戳，技术同步控制）
+字段: id(主键) syn_type(类型 同步) syn_flag(标志) final_update_time(最后更新时间) create_user(建档人姓名) create_time(建档时间) update_user(最后修改人姓名) update_time(最后修改时间)
+
+### [94] STA_DATA_HQ_FEE_AFTER|retail_nc  非业务=否 级=C 字段55(原55)
+中文名: 调整项-总部支持费用(新)-分摊后 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务调整项导入-总部支持费用
+BI: 总部支持费用（分摊后）
+作用: 存储总部支持费用分摊后数据，含费用名称金额、总部费用支持部门与基础表项、分摊方式条件及分摊店铺/品牌部/子品牌/管理分区等分摊维度。
+场景: 财务专员在总部支持费用分摊处理下按分摊店铺品牌查看分摊后的费用金额与分摊方式，用于确认总部支持费用分摊结果的核算。
+依据: C：R-P1+R-P2+R-P3（表名=总部支持费用分摊后，字段含AMOUNT金额与SHARE_*分摊店铺/品牌部/子品牌/分区结果维度；系统由源名财务系统部+retail_nc库推断），字段形态度量×12/日期×2/主体×26/内容×5支撑含金额度量与分摊结果数据判业务；与STA_DATA_HQ_FEE_BEFORE前后成族（组内差异：本表增BEFORE_ID/BASIC_ID/TRANSACTION_MARK及分摊结果字段，55字段
+字段: ID(主键ID) BEFORE_ID(分摊前主键ID) TRANSACTION_MARK(事务标识) BASIC_ID(主信息表ID) REPORT_TYPE(报表类型。来源于【数据字典-REPORT_TYPE】) SERVICE_CLASSIFY_NO(业务版块编码。来源于【数据字典-SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务版块) ZONE_NO(地区编码。来源于【业务版块对应地区】) ZONE_NAME(地区) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) FEE_NAME(费用名称) AMOUNT(金额) FEE_BASE_ITEM(费用基础表项) HQ_FEE_SUPPORT_DEPARTMENT(总部-费用支持部门) HQ_FEE_BASE_ITEM(总部-费用基础表项) SOURCE_ZONE_NO(费用调整来源地区编码) SOURCE_ZONE_NAME(费用调整来源地区) SHOP_NO(店铺编码) SHOP_FULL_NAME(店铺全称) BRAND_UNIT_CODE(品牌部编码) BRAND_UNIT_SHORT_NAME(品牌部简称) BRAND_CODE(子品牌编码) BRAND_NAME(子品牌名称) MANAGE_CITY_NO(管理分区编码) MANAGE_CITY_NAME(管理分区) BUSINESS_BRAND_UNIT_NO(经营品牌部编码) BUSINESS_BRAND_UNIT_NAME(经营品牌部) SHARE_WAY(分摊方式) SHARE_CONDITION(分摊条件) SHARE_SHOP_NO(分摊店铺编码) SHARE_SHOP_FULL_NAME(分摊店铺全称) SHARE_BRAND_UNIT_CODE(分摊品牌部编码) SHARE_BRAND_UNIT_SHORT_NAME(分摊品牌部简称。来源于主数据【品牌部】品牌简称) SHARE_BUSINESS_BRAND_UNIT_NO(分摊经营品牌部编码) SHARE_BUSINESS_BRAND_UNIT_NAME(分摊经营品牌部) SHARE_BRAND_CODE(分摊子品牌编码) SHARE_BRAND_NAME(分摊子品牌名称) SHARE_MANAGE_CITY_NO(分摊管理分区编码) SHARE_MANAGE_CITY_NAME(分摊管理分区) SHARE_O2O_SERVICE_DIFF(分摊O2O业务区分) SHARE_SHOP_CLASSIFY1(分摊店铺分类1) SHARE_SHOP_CLASSIFY2(分摊店铺分类2) SHARE_SHOP_CLASSIFY3(分摊店铺分类3) SHARE_SHOP_CLASSIFY4(分摊店铺分类4) DELFLAG(删除状态：1=已删除,0=正常) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) …+5
+
+### [95] STA_VALUE_CONF_CATEGORY|retail_nc  非业务=否 级=C 字段15(原16)
+中文名: DS-FAS取值配置-剔除大类 | 系统: 零售NC财务核算系统（retail_nc） | 模块: 统计报表-取值配置
+BI: 统计口径剔除大类（公司/品牌维度）
+作用: 存储DS剔除大类配置，按本部/大区/结算公司/品牌部列示不纳入统计的大类编码名称。
+场景: 财务专员在维护统计口径时配置需剔除的大类范围，用于电商统计报表排除指定大类的口径控制。
+依据: C：R-P1+R-P2+R-P3（表名取值配置域；字段为结算公司/品牌部/大类业务维度，定义统计剔除口径，属指标口径定义；系统模块按库域推断），字段形态度量×0/日期×2/主体×3/内容×4支撑业务口径表判定
+字段: ID(主键) ORGAN_TYPE_NO(本部编号) ORGAN_TYPE_NAME(本部名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) COMPANY_NO(结算公司编码) COMPANY_NAME(结算公司名称) BRAND_UNIT_NO CATEGORY_NO(大类编码) CATEGORY_NAME(大类名称) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [96] SYSTEM_REPORT_FIELD|retail_nc  非业务=是 级=C 字段14(原14)
+中文名: 系统报表字段 | 系统: 零售NC财务核算系统（retail_nc） | 模块: 系统配置-报表字段
+BI: 无（技术实现表）
+作用: 存储系统报表字段配置，含本部、表名与实体类名、表字段与实体字段名、字段描述与排序。
+场景: 系统管理员在维护报表字段配置时登记表字段及中文描述，用于报表页面字段的统一配置。
+依据: C：R-P2+R-P3（字段为表名/字段名/描述等技术元数据形态，无业务度量；系统模块按库域推断），字段形态度量×0/日期×2/主体×2/内容×1支撑技术配置表判定；与同库SYSTEM_FIELD字段同构，判定口径一致
+字段: ID(主键) ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部名称) TABLE_NAME(表名) CLASS_NAME(表名对应的实体类名) COLUMN_NAME(表字段名。样例：SHOES) FIELD_NAME(实体类字段名。样例：shoes) FIELD_TITLE(字段描述。样例：鞋) SORT_NO(排序，从1开始) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间)
+
+### [97] STA_CUSTOM_CONF_PUSH_SUBJECT|retail_nc  非业务=是 级=C 字段27(原27)
+中文名: 报表推送配置-推送主体 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 报表平台-报表推送配置
+BI: 无（技术实现表）
+作用: 存储推送主体配置（所属类型岗位/工号、岗位、工号姓名、地区、管理地区/分区、品牌部范围）。
+场景: 系统管理员在报表推送配置中按岗位或工号登记推送主体及其地区、管理分区与品牌部范围，用于指定报表推送的接收对象。
+依据: C：R-P1+R-P2+R-P3（岗位/工号+地区品牌范围的推送对象路由配置，§一④推送主体非权限主数据，判非业务（推送配置子表）），字段形态度量×4/日期×2/主体×13/内容×2
+字段: ID(主键) PUSH_ID(推送配置ID) BELONG_TYPE(所属类型：POSITION=岗位，USER_NO=工号) POSITION_CODE(岗位编码) POSITION_NAME(岗位名称) USER_NO(工号) USER_NAME(姓名) ZONE_NO(地区编码。来源于【主数据地区】) ZONE_NAME(地区) MANAGE_REGION_NO(管理地区编码。来源于【主数据地区】) MANAGE_REGION_NAME(管理地区) MANAGE_CITY_NO(管理分区编号。来源于【主数据-管理分区】) MANAGE_CITY_NAME(管理分区名称) BUSINESS_BRAND_UNIT_NO(经营品牌部编码。来源于主数据【品牌部】) BUSINESS_BRAND_UNIT_NAME(经营品牌部简称) SORT_NO(排序) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间) BRAND_ZONE_NO(推送品牌地区编码：下拉值与“地区”保持一致) BRAND_ZONE_NAME(推送品牌地区) BRAND_MANAGE_CITY_NO(推送品牌管理分区编码：下拉值与“管理分区”保持一致) BRAND_MANAGE_CITY_NAME(推送品牌管理分区) MANAGE_ZONE_NO(推送管理区域编码) MANAGE_ZONE_NAME(推送管理区域)
+
+### [98] STA_REPORT_GROUP_SHOES|retail_nc  非业务=否 级=C 字段176(原369)
+中文名: 集团报表：鞋总报表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 集团报表-鞋总报表
+BI: 经营损益（鞋总报表）
+作用: 存储鞋总报表损益数据，含品牌/店铺维度及鞋/包服配量、无税收入成本毛利、经营管理费用、各级利润与总部分摊费用。
+场景: 财务专员在鞋总报表下按店铺品牌查看无税收入、成本毛利与各级利润指标，用于鞋类经营损益的汇总分析。
+依据: C：R-P1+R-P2+R-P3（表名=集团报表鞋总报表，字段含无税收入/成本/毛利/各级利润/总部分摊费用等95项度量与品牌店铺维度；系统由源名财务系统部+retail_nc库推断），字段形态度量×95/日期×6/主体×124/内容×18支撑损益指标度量判业务
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部编码) ZONE_NO(大区编码) ZONE_NAME(大区名称) VERSION_NO(规则版本号) REPORT_TYPE(报表类型：1=精报，2=快报) ADJUSTMENT_TYPE(调整类别：1=不含总部支持费用，2=含总部支持费用) YEARS(年份) MONTHS(月份) TAX_RATE(税率) BRAND_UNIT_CODE(品牌部代号) SHOP_NO(店铺编码) SHOP_FULL_NAME(店铺全称) BREAND_CODE(品牌，HQ_REPORT_BRAND_UNIT_CODE字典中品牌部代号对应的表头) STATISTICAL_BRAND(统计品牌) MANAGER_AREA(管理区域) MANAGER_CITY(管理城市) SHOP_TYPE(店铺类型) BREAND_CHARACTER(品牌特性) BRAND_CHARACTER2(品牌特性2) SALES_CHANNEL(销售渠道) MANAGE_PROVINCE_NO(管理省份编号) MANAGE_PROVINCE_NAME(管理省份名称) ORGAN_NO(经营城市编码) ORGAN_NAME(经营城市名称) AREA_NAME(片区名称) SHOP_LARGE_CATEGORY(店铺大类) SHOES(鞋) ACCESSORIES(包服配) REAL_INCOME(实数收入) NOTAX_INCOME(无税收入) NOTAX_COST(无税成本) HQ_NOTAX_COST(总部无税成本) NOTAX_GROSS_PROFIT(无税毛利) HQ_NOTAX_GROSS_PROFIT(总部无税毛利) ADDITION_TAX(附加税金) BUSINESS_FEE(经营费用) MALL_CTT_BASIC_DEDUCTION(商场合同正常扣费) MALL_CTT_PROMOTION_DEDUCTION(商场合同促销扣费) MALL_PROMOTION_DEDUCTION(商场非合同促销扣费) LEASE_FEE(租赁费) HYDROPOWER_FEE(水电费) PROPERTY_FEE(物业费) OPERATION_FEE(营运费用) MALL_PROMOTION_FEE(商场促销费用) SUBTOTAL(小计) MANAGER_FEE(管理费用) NOTAX_PROFIT(无税利润) HQ_NOTAX_PROFIT(总部无税利润) …+126
+
+### [99] STA_CUSTOM_DIMENSION_SORT|retail_nc  非业务=是 级=C 字段13(原13)
+中文名: 维度排序配置 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 报表平台-报表导出配置
+BI: 无（技术实现表）
+作用: 存储维度排序配置（维度编码、字段编码/名称、排序、启用状态、业务板块）。
+场景: 系统管理员在报表导出配置中按导出维度登记字段编码名称与排序及启用状态，用于固化报表导出的维度排序。
+依据: C：R-P1+R-P2+R-P3（维度编码+字段排序+启用状态的导出排序配置，无业务度量语义，技术配置，判非业务），字段形态度量×2/日期×2/主体×0/内容×2
+字段: ID(主键) DIMENSION_CODE(维度编码。来源于【数据字典-EXPORT_DIMENSIONS】) FIELD_CODE(编码) FIELD_NAME(名称) SORT_NO(排序) ENABLE(是否启用：0=否，1=是) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间) SERVICE_CLASSIFY_NO(业务版块编码。来源于【数据字典-SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务版块名称)
+
+### [100] SYSTEM_ACTIVE_MQ|retail_nc  非业务=是 级=C 字段24(原24)
+中文名: ActiveMQ消息日志 | 系统: 零售NC财务核算系统（retail_nc） | 模块: 系统运维-消息日志
+BI: 无（技术实现表）
+作用: 存储ActiveMQ消息日志，含系统、生产与消费者Bean、队列/主题、消息模型、消息内容与附加参数、生产消费时间、处理结果标志及操作人与IP。
+场景: 系统自动在系统间消息投递时记录队列消息的生产消费时间与处理结果，用于接口消息链路的排查。
+依据: C：R-P2+R-P3（字段为队列/消息内容/生产消费时间/处理结果等接口日志形态，无业务度量；系统模块按库域推断），字段形态度量×1/日期×5/主体×2/内容×4支撑接口日志表判定
+字段: ID(主键id) SYSTEM(系统。eg：report-allin) SYSTEM_NAME(系统名称。eg：财务统计报表-鞋类) PRODUCE_BEAN_NAME(生产者Bean) CONSUMER_BEAN_NAME(消费者Bean) DESTINATION_NAME(队列/主题名称) PUB_SUB_DOMAIN(消息模型：1=Topic（主题，发布/订阅模型）, 0=Queue（队列，点对点模型）) MESSAGE_CONTENT(消息内容) ADDITIONAL_PARAMETER(附加参数：以Map格式存储) PRODUCE_TIME(消息生产方发送时间) CONSUMER_TIME(消息消费方消费完成时间) RANGE_TIME(间隔时间，单位毫秒) RESULT(处理结果) RESULT_FLAG(处理结果标志：0=消费失败, 1=消费成功, 2=待发送, 3=待消费（已发送）) USER_ID(操作人ID) USER_NAME(操作人名称) OPERATOR_IP_ADDR(操作人IP) PRODUCE_IP_ADDR(消息生产方IP) CONSUMER_IP_ADDR(消息消费方IP) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+

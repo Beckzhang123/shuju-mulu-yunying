@@ -1,0 +1,200 @@
+### [151] FR_RSV_SALES_CASH_BASIC|retail_nc  非业务=否 级=C 字段29(原29)
+中文名: 销售数据现金表：维度字段 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-销售数据现金表
+BI: 销售数据现金维度信息（预留字段）
+作用: 存储销售数据现金表的维度预留字段（结算公司、主体公司、公司、总账店铺、核算账簿、上级机构、店铺数量）。
+场景: 财务专员在销售数据现金表编报中按板块、大区与年月登记结算公司、主体公司、总账店铺与核算账簿归属及店铺数量，用于扩展销售现金数据的核算归属维度。
+依据: C：R-P1+R-P2+R-P3（维度扩展列已绑定结算公司/主体公司/总账店铺/核算账簿等归属维度及店铺数量，§一②含业务实体字段判业务），字段形态度量×7/日期×2/主体×6/内容×7
+字段: ID(主键) TRANSACTION_MARK(事务标识) SOURCE_ID(源表主键ID：【销售数据现金表】表主键ID) SERVICE_CLASSIFY_NO(业务板块编码。来源于【数据字典-FR_SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务板块名称) ZONE_NO(大区编码) ZONE_NAME(大区名称) REPORT_TYPE(报表类型。来源于【数据字典-FR_REPORT_TYPE】) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) SETTLE_COMPANY_NO(结算公司编码。来源于主数据【结算公司】) SETTLE_COMPANY_NAME(结算公司名称) MAIN_COMPANY_NO(主体公司编码) MAIN_COMPANY_NAME(主体公司) COMPANY_NO(公司编码) COMPANY_NAME(公司名称) NC_SHOP_NO(总账店铺编码。来源于主数据【总账店铺】) NC_SHOP_NAME(总账店铺名称。来源于主数据【总账店铺】) ACCOUNT_CODE(核算账簿编码。来源自【NC账簿表】) ACCOUNT_COMPANY(核算账簿名称) SHOP_NUMBER PARENT_ORGAN_CODE(上级机构编码) PARENT_ORGAN_NAME(上级机构名称)
+
+### [152] FR_RSV_SOURCE_FEE|retail_nc  非业务=是 级=C 字段18(原18)
+中文名: 总账费用预留字段表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-总账费用
+BI: 无（技术实现表）
+作用: 存储总账费用表的预留扩展字段槽位（预留字段1~N，槽位1已拓展为物料基本分类）。
+场景: 系统开发人员在总账费用表扩展开发中预留字段1至N扩展槽位（槽位1已绑定物料基本分类），用于后续费用维度扩展而不改表结构。
+依据: C：R-P1+R-P2+R-P3（仅主键+关联ID+预留槽位2~N无业务语义（槽位1绑物料基本分类属个别绑定），无度量无业务主体骨架，按最小语义判技术扩展槽位），字段形态度量×0/日期×2/主体×1/内容×0
+字段: ID(主键) SOURCE_ID(关联主表ID，关联FR_SOURCE_FEE.ID) RSV_FIELD_1(预留字段1-- 已拓展成物料基本分类) RSV_FIELD_2(预留字段2) RSV_FIELD_3(预留字段3) RSV_FIELD_4(预留字段4) RSV_FIELD_5(预留字段5) RSV_FIELD_6(预留字段6) RSV_FIELD_7(预留字段7) RSV_FIELD_8(预留字段8) RSV_FIELD_9(预留字段9) RSV_FIELD_10(预留字段10) RSV_FIELD_N(预留字段N（扩展字段）) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [153] RESERVED_REPORT_CHECK_AFEE|retail_nc  非业务=否 级=C 字段120(原120)
+中文名: 核对表-A类费用预留字段表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-报表数据核对
+BI: 报表核对费用信息（A类费用预留字段）
+作用: 存储核对表的A类费用预留字段数据（核对ID、校验类型、版本号、报表类型、调整类别、税率、业务分类、大区、年月、A类费用预留字段1~100）。
+场景: 财务专员在报表数据核对中按版本、报表类型、税率、业务分类与大区登记A类费用预留字段的各项费用值，用于扩展核对表的A类费用比对项。
+依据: C：R-P1+R-P2+R-P3（预留槽位×100注释绑定A类费用+核对/版本/税率/业务分类/大区/年月维度骨架，§一⑥运行期承载报表费用度量判业务；与BFEE表字段结构同构，仅槽位前缀A/B差异），字段形态度量×6/日期×2/主体×104/内容×1
+字段: ID(主键) TRANSACTION_MARK(事务标识) CHECK_ID(核对信息表ID) CHECK_TYPE(校验数据：1=统计基础表, 2=财务数据, 3=差异) VERSION_NUMBER(版本号。来源于【数据字典-SHARE_ALL_RULE_VERSION】) REPORT_TYPE(报表类型：1=精报，2=快报。来源于【数据字典-REPORT_TYPE】) ADJUSTMENT_CATEGORY(调整类别：1=不含总部支持费用，2=含总部支持费用。来源于【数据字典-REPORT_ADJUSTMENT_CATEGORY】) TAX_RATE(税率。来源于【数据字典-REPORT_STATISTICS_TAX_RATE】) SERVICE_CLASSIFY_NO(业务分类编码。来源于【数据字典-SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务分类名称) ZONE_NO(大区编码) ZONE_NAME(大区) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) AFEE_FIELD1(A类费用预留字段1) AFEE_FIELD2(A类费用预留字段2) AFEE_FIELD3(A类费用预留字段3) AFEE_FIELD4(A类费用预留字段4) AFEE_FIELD5(A类费用预留字段5) AFEE_FIELD6(A类费用预留字段6) AFEE_FIELD7(A类费用预留字段7) AFEE_FIELD8(A类费用预留字段8) AFEE_FIELD9(A类费用预留字段9) AFEE_FIELD10(A类费用预留字段10) AFEE_FIELD11(A类费用预留字段11) AFEE_FIELD12(A类费用预留字段12) AFEE_FIELD13(A类费用预留字段13) AFEE_FIELD14(A类费用预留字段14) AFEE_FIELD15(A类费用预留字段15) AFEE_FIELD16(A类费用预留字段16) AFEE_FIELD17(A类费用预留字段17) AFEE_FIELD18(A类费用预留字段18) AFEE_FIELD19(A类费用预留字段19) AFEE_FIELD20(A类费用预留字段20) AFEE_FIELD21(A类费用预留字段21) AFEE_FIELD22(A类费用预留字段22) AFEE_FIELD23(A类费用预留字段23) AFEE_FIELD24(A类费用预留字段24) AFEE_FIELD25(A类费用预留字段25) AFEE_FIELD26(A类费用预留字段26) AFEE_FIELD27(A类费用预留字段27) AFEE_FIELD28(A类费用预留字段28) AFEE_FIELD29(A类费用预留字段29) AFEE_FIELD30(A类费用预留字段30) …+70
+
+### [154] RESERVED_REPORT_CHECK_BFEE|retail_nc  非业务=否 级=C 字段120(原120)
+中文名: 核对表-B类费用预留字段表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-报表数据核对
+BI: 报表核对费用信息（B类费用预留字段）
+作用: 存储核对表的B类费用预留字段数据（核对ID、校验类型、版本号、报表类型、调整类别、税率、业务分类、大区、年月、B类费用预留字段1~100）。
+场景: 财务专员在报表数据核对中按版本、报表类型、税率、业务分类与大区登记B类费用预留字段的各项费用值，用于扩展核对表的B类费用比对项。
+依据: C：R-P1+R-P2+R-P3（预留槽位×100注释绑定B类费用+核对/版本/税率/业务分类/大区/年月维度骨架，§一⑥运行期承载报表费用度量判业务；与AFEE表字段结构同构，仅槽位前缀A/B差异），字段形态度量×6/日期×2/主体×104/内容×1
+字段: ID(主键) TRANSACTION_MARK(事务标识) CHECK_ID(核对信息表ID) CHECK_TYPE(校验数据：1=统计基础表, 2=财务数据, 3=差异) VERSION_NUMBER(版本号。来源于【数据字典-SHARE_ALL_RULE_VERSION】) REPORT_TYPE(报表类型：1=精报，2=快报。来源于【数据字典-REPORT_TYPE】) ADJUSTMENT_CATEGORY(调整类别：1=不含总部支持费用，2=含总部支持费用。来源于【数据字典-REPORT_ADJUSTMENT_CATEGORY】) TAX_RATE(税率。来源于【数据字典-REPORT_STATISTICS_TAX_RATE】) SERVICE_CLASSIFY_NO(业务分类编码。来源于【数据字典-SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务分类名称) ZONE_NO(大区编码) ZONE_NAME(大区) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) BFEE_FIELD1(B类费用预留字段1) BFEE_FIELD2(B类费用预留字段2) BFEE_FIELD3(B类费用预留字段3) BFEE_FIELD4(B类费用预留字段4) BFEE_FIELD5(B类费用预留字段5) BFEE_FIELD6(B类费用预留字段6) BFEE_FIELD7(B类费用预留字段7) BFEE_FIELD8(B类费用预留字段8) BFEE_FIELD9(B类费用预留字段9) BFEE_FIELD10(B类费用预留字段10) BFEE_FIELD11(B类费用预留字段11) BFEE_FIELD12(B类费用预留字段12) BFEE_FIELD13(B类费用预留字段13) BFEE_FIELD14(B类费用预留字段14) BFEE_FIELD15(B类费用预留字段15) BFEE_FIELD16(B类费用预留字段16) BFEE_FIELD17(B类费用预留字段17) BFEE_FIELD18(B类费用预留字段18) BFEE_FIELD19(B类费用预留字段19) BFEE_FIELD20(B类费用预留字段20) BFEE_FIELD21(B类费用预留字段21) BFEE_FIELD22(B类费用预留字段22) BFEE_FIELD23(B类费用预留字段23) BFEE_FIELD24(B类费用预留字段24) BFEE_FIELD25(B类费用预留字段25) BFEE_FIELD26(B类费用预留字段26) BFEE_FIELD27(B类费用预留字段27) BFEE_FIELD28(B类费用预留字段28) BFEE_FIELD29(B类费用预留字段29) BFEE_FIELD30(B类费用预留字段30) …+70
+
+### [155] RESERVED_REPORT_STATS_AFEE|retail_nc  非业务=否 级=C 字段126(原126)
+中文名: 统计基础表：A类费用预留字段表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-统计基础表
+BI: 统计基础表费用信息（A类费用预留字段）
+作用: 存储统计基础表的A类费用预留字段数据（版本、报表类型、调整类别、税率、品牌部/子品牌维度、店铺、年月、A类费用预留字段1~100）。
+场景: 财务专员在统计基础表编报中按品牌维度、店铺与年月登记A类费用预留字段的各项费用值，用于扩展统计基础表的A类费用项目。
+依据: C：R-P1+R-P2+R-P3（预留槽位×100注释绑定A类费用+品牌维度/店铺/年月/版本骨架，§一⑥运行期承载统计报表费用度量判业务；与STATS_BFEE同族，后者多COST_CLASSIFICATION字段），字段形态度量×8/日期×2/主体×111/内容×3
+字段: ID(主键) TRANSACTION_MARK(事务标识) BASIC_ID(主信息表ID) VERSION_NUMBER(版本号。来源于【数据字典-SHARE_ALL_RULE_VERSION】) REPORT_TYPE(报表类型：1=精报，2=快报。来源于【数据字典-REPORT_TYPE】) ADJUSTMENT_CATEGORY(调整类别：1=不含总部支持费用，2=含总部支持费用。来源于【数据字典-REPORT_ADJUSTMENT_CATEGORY】) TAX_RATE(税率。来源于【数据字典-REPORT_STATISTICS_TAX_RATE】) SERVICE_CLASSIFY_NO(业务分类编码。来源于【数据字典-SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务分类名称) ZONE_NO(大区编码) ZONE_NAME(大区) BRAND_UNIT_CODE(品牌部编码。来源于主数据【品牌部】) BRAND_UNIT_SHORT_NAME(品牌部简称) BRAND_DIMENSION(品牌维度编码：BRAND_UNIT=品牌部, BRAND=子品牌。来源于【品牌表】) BRAND_DIMENSION_NAME(品牌维度名称) BRAND_CODE(子品牌编码。来源于主数据【品牌】) BRAND_NAME(子品牌名称) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) SHOP_NO(店铺编码) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) AFEE_FIELD1(A类费用预留字段1) AFEE_FIELD2(A类费用预留字段2) AFEE_FIELD3(A类费用预留字段3) AFEE_FIELD4(A类费用预留字段4) AFEE_FIELD5(A类费用预留字段5) AFEE_FIELD6(A类费用预留字段6) AFEE_FIELD7(A类费用预留字段7) AFEE_FIELD8(A类费用预留字段8) AFEE_FIELD9(A类费用预留字段9) AFEE_FIELD10(A类费用预留字段10) AFEE_FIELD11(A类费用预留字段11) AFEE_FIELD12(A类费用预留字段12) AFEE_FIELD13(A类费用预留字段13) AFEE_FIELD14(A类费用预留字段14) AFEE_FIELD15(A类费用预留字段15) AFEE_FIELD16(A类费用预留字段16) AFEE_FIELD17(A类费用预留字段17) AFEE_FIELD18(A类费用预留字段18) AFEE_FIELD19(A类费用预留字段19) AFEE_FIELD20(A类费用预留字段20) AFEE_FIELD21(A类费用预留字段21) AFEE_FIELD22(A类费用预留字段22) AFEE_FIELD23(A类费用预留字段23) AFEE_FIELD24(A类费用预留字段24) …+76
+
+### [156] RESERVED_REPORT_STATS_BFEE|retail_nc  非业务=否 级=C 字段127(原127)
+中文名: 统计基础表：B类费用预留字段表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-统计基础表
+BI: 统计基础表费用信息（B类费用预留字段）
+作用: 存储统计基础表的B类费用预留字段数据（版本、报表类型、调整类别、税率、品牌部/子品牌维度、店铺、费用分类、年月、B类费用预留字段1~100）。
+场景: 财务专员在统计基础表编报中按品牌维度、店铺、费用分类与年月登记B类费用预留字段的各项费用值，用于扩展统计基础表的B类费用项目。
+依据: C：R-P1+R-P2+R-P3（预留槽位×100注释绑定B类费用+品牌维度/店铺/年月/费用分类骨架，§一⑥运行期承载统计报表费用度量判业务；与STATS_AFEE同族，差异为多COST_CLASSIFICATION（费用分类）字段），字段形态度量×8/日期×2/主体×112/内容×3
+字段: ID(主键) TRANSACTION_MARK(事务标识) BASIC_ID(主信息表ID) VERSION_NUMBER(版本号。来源于【数据字典-SHARE_ALL_RULE_VERSION】) REPORT_TYPE(报表类型：1=精报，2=快报。来源于【数据字典-REPORT_TYPE】) ADJUSTMENT_CATEGORY(调整类别：1=不含总部支持费用，2=含总部支持费用。来源于【数据字典-REPORT_ADJUSTMENT_CATEGORY】) TAX_RATE(税率。来源于【数据字典-REPORT_STATISTICS_TAX_RATE】) SERVICE_CLASSIFY_NO(业务分类编码。来源于【数据字典-SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务分类名称) ZONE_NO(大区编码) ZONE_NAME(大区) BRAND_UNIT_CODE(品牌部编码。来源于主数据【品牌部】) BRAND_UNIT_SHORT_NAME(品牌部简称) BRAND_DIMENSION(品牌维度编码：BRAND_UNIT=品牌部, BRAND=子品牌。来源于【品牌表】) BRAND_DIMENSION_NAME(品牌维度名称) BRAND_CODE(子品牌编码。来源于主数据【品牌】) BRAND_NAME(子品牌名称) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) SHOP_NO(店铺编码) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) COST_CLASSIFICATION(费用分类：公共-总部, 公共-服饰总部, 公共-地区, 品牌-总部, 品牌-服饰总部, 品牌-地区) BFEE_FIELD1(B类费用预留字段1) BFEE_FIELD2(B类费用预留字段2) BFEE_FIELD3(B类费用预留字段3) BFEE_FIELD4(B类费用预留字段4) BFEE_FIELD5(B类费用预留字段5) BFEE_FIELD6(B类费用预留字段6) BFEE_FIELD7(B类费用预留字段7) BFEE_FIELD8(B类费用预留字段8) BFEE_FIELD9(B类费用预留字段9) BFEE_FIELD10(B类费用预留字段10) BFEE_FIELD11(B类费用预留字段11) BFEE_FIELD12(B类费用预留字段12) BFEE_FIELD13(B类费用预留字段13) BFEE_FIELD14(B类费用预留字段14) BFEE_FIELD15(B类费用预留字段15) BFEE_FIELD16(B类费用预留字段16) BFEE_FIELD17(B类费用预留字段17) BFEE_FIELD18(B类费用预留字段18) BFEE_FIELD19(B类费用预留字段19) BFEE_FIELD20(B类费用预留字段20) BFEE_FIELD21(B类费用预留字段21) BFEE_FIELD22(B类费用预留字段22) BFEE_FIELD23(B类费用预留字段23) …+77
+
+### [157] RESERVED_SHARE_BEFORE_BFEE|retail_nc  非业务=否 级=C 字段116(原116)
+中文名: 分摊前管理费用-B类费用预留字段表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-分摊前管理费用
+BI: 分摊前管理费用信息（B类费用预留字段）
+作用: 存储分摊前管理费用的B类费用预留字段数据（业务分类、大区、报表类型、年月、B类费用预留字段1~100）。
+场景: 财务专员在分摊前管理费用编报中按业务分类、大区与年月登记B类费用预留字段的各项费用值，用于承载分摊前管理费用的B类费用项目。
+依据: C：R-P1+R-P2+R-P3（预留槽位×100注释绑定B类费用+业务分类/大区/年月骨架，§一⑥运行期承载分摊前费用度量判业务），字段形态度量×2/日期×2/主体×103/内容×1
+字段: ID(主键) TRANSACTION_MARK(事务标识) BASIC_ID(主信息表ID) SERVICE_CLASSIFY_NO(业务分类编码。来源于【数据字典-SERVICE_CLASSIFY】) SERVICE_CLASSIFY_NAME(业务分类名称) ZONE_NO(大区编码) ZONE_NAME(大区) REPORT_TYPE(报表类型。数据来源自【数据字典-REPORT_TYPE】) YEARS(年份) MONTHS(月份) YEAR_MONTH(年月) DELFLAG(删除状态：0=正常, 1=已删除) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) BFEE_FIELD1(B类费用预留字段1) BFEE_FIELD2(B类费用预留字段2) BFEE_FIELD3(B类费用预留字段3) BFEE_FIELD4(B类费用预留字段4) BFEE_FIELD5(B类费用预留字段5) BFEE_FIELD6(B类费用预留字段6) BFEE_FIELD7(B类费用预留字段7) BFEE_FIELD8(B类费用预留字段8) BFEE_FIELD9(B类费用预留字段9) BFEE_FIELD10(B类费用预留字段10) BFEE_FIELD11(B类费用预留字段11) BFEE_FIELD12(B类费用预留字段12) BFEE_FIELD13(B类费用预留字段13) BFEE_FIELD14(B类费用预留字段14) BFEE_FIELD15(B类费用预留字段15) BFEE_FIELD16(B类费用预留字段16) BFEE_FIELD17(B类费用预留字段17) BFEE_FIELD18(B类费用预留字段18) BFEE_FIELD19(B类费用预留字段19) BFEE_FIELD20(B类费用预留字段20) BFEE_FIELD21(B类费用预留字段21) BFEE_FIELD22(B类费用预留字段22) BFEE_FIELD23(B类费用预留字段23) BFEE_FIELD24(B类费用预留字段24) BFEE_FIELD25(B类费用预留字段25) BFEE_FIELD26(B类费用预留字段26) BFEE_FIELD27(B类费用预留字段27) BFEE_FIELD28(B类费用预留字段28) BFEE_FIELD29(B类费用预留字段29) BFEE_FIELD30(B类费用预留字段30) BFEE_FIELD31(B类费用预留字段31) BFEE_FIELD32(B类费用预留字段32) BFEE_FIELD33(B类费用预留字段33) BFEE_FIELD34(B类费用预留字段34) …+66
+
+### [158] SYSTEM_RESERVED_FIELD|retail_nc  非业务=是 级=C 字段37(原37)
+中文名: 预留字段表/表字段配置 | 系统: 零售NC财务核算系统（retail_nc） | 模块: 系统配置-字段配置
+BI: 无（技术实现表）
+作用: 存储预留字段配置，含系统/菜单/模块、字段分类、字段ID与表字段映射、字段类型宽度、启用及页面显示/导入模板/查询条件等控制。
+场景: 系统管理员在维护预留字段配置时设定字段类型与各页面显示必填规则，用于动态字段的启用与校验控制。
+依据: C：R-P2+R-P3（字段为字段类型/显示开关/必填开关等技术元数据形态，无业务度量；系统模块按库域推断），字段形态度量×4/日期×3/主体×6/内容×5支撑技术配置表判定
+字段: ID(主键) SYSTEM(系统。eg：report-allin) SYSTEM_NAME(系统名称。eg：财务统计报表-鞋类) MENU(所属菜单。数据值由【数据字典-SYSTEM_MENU】指定) MENU_NAME(所属菜单名称) MODULE(所属模块。数据值由【数据字典-SYSTEM_MODULE】指定) MODULE_NAME(所属模块名称) CLASSIFICATION(字段分类。数据值由【数据字典-SYSTEM_RESERVED_FIELD_CLASSIFICATION】指定) CLASSIFICATION_NAME(字段分类名称) FIELD_ID(字段ID，来源自【系统字段表】主键ID) TABLE_NAME(表名) TABLE_NAME_ALIAS(表别名) CLASS_NAME(表名对应的实体类名) COLUMN_NAME(表字段名。样例：SHOES) COLUMN_NAME_ALIAS(表字段名别名。样例：SHOES) FIELD_NAME(实体类字段名。样例：shoes) FIELD_TITLE(字段中文描述。样例：鞋) FIELD_COMMENT(字段注释) SORT_NO(排序，从1开始) ENABLE(是否启用：1=是, 0=否) VIEW_PAGE_SHOW(是否在页面显示：1=是, 0=否。注：仅在“是否启用”字段启用时才有效，否则只能为0) IMPORT_TEMPLATE_SHOW(是否在导入模板显示：1=是, 0=否。注：仅在“是否启用”字段启用时才有效，否则只能为0) IMPORT_TEMPLATE_REQUIRED(导入模板是否必填：1=是, 0=否。注：仅在“是否启用”字段启用时才有效，否则只能为0) DELFLAG(删除状态：1=已删除, 0=正常) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) FIELD_TYPE(字段类型：INTEGER=整数, BIGINT=大整数, DECIMAL=小数, VARCHAR=字符, BLOB=二进制大对象, CLOB=字符大对象, DATE=日期, TIME=时间, TIMESTAMP=时间戳) FIELD_WIDTH(列宽度) SAVE_DATA_FORM_SHOW(是否在新增页面显示：1=是, 0=否。注：仅在“是否启用”字段启用时才有效，否则只能为0) SAVE_DATA_FORM_REQUIRED(新增页面是否必填：1=是, 0=否。注：仅在“是否启用”字段启用时才有效，否则只能为0) SAVE_DATA_FORM_LABEL(新增页面字段标题) SEARCH_FORM_SHOW(是否在查询条件显示：1=是, 0=否。注：仅在“是否启用”字段启用时才有效，否则只能为0) SEARCH_FORM_LABEL(查询条件字段标题) TITLE_HELP_SHOW(是否显示字段说明) TITLE_HELP_LABEL(字段说明内容)
+
+### [159] TBL_IIF_PREPARER|retail_nc  非业务=是 级=C 字段10(原10)
+中文名: 基础配置-制单人表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 基础配置-制单人
+BI: 无（技术实现表）
+作用: 存储制单人映射配置，含用户名、制单人编码姓名与渠道。
+场景: 系统管理员在NC收退款凭证制单人配置中维护系统用户与凭证制单人的对应关系，用于系统自动生成凭证时按渠道填入制单人。
+依据: C：R-P1+R-P2+R-P3（表名PREPARER与中文名“基础配置-制单人表”，字段为用户名→制单人编码/姓名×渠道的账户映射形态，无金额度量、无部门/岗位等业务主体档案字段，按§一④账户映射类判非业务；系统模块由RETAIL_X源+retail_nc库域推断），字段形态度量×0/日期×2/主体×0/内容×0；跨库同构归并修复：与TBL_IIF_PREPARER@retail_iif字段集一致，判定/根名统一为非业务=是、BI=无
+字段: ID(主键) USERNAME(用户名) PREPARER_CODE(制单人编码) PREPARER_NAME(制单人姓名) CHANNEL_NO(渠道编码) CHANNEL_NAME(渠道) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [160] CCH_BALANCE_ASSID_ALL|RETAIL_NC_REPORT  非业务=否 级=C 字段163(原326)
+中文名: 底稿缓存数据表 | 系统: 零售NC财务核算系统（RETAIL_NC_REPORT库） | 模块: NC报表底稿-科目余额缓存
+BI: 科目余额底稿（总账科目期初期末余额与辅助核算）
+作用: 存储NC总账科目余额底稿缓存（机构、期间、科目、借贷金额数量、期初期末余额与方向及F1-F60辅助核算编码名称），按批次写入。
+场景: 系统自动在生成NC报表底稿时缓存各机构期间的科目期初期末余额与辅助核算维度明细，用于报表底稿的科目余额取数与下钻查询。
+依据: C：R-P1+R-P2+R-P3（表名CCH+源中文名指向底稿缓存，字段含借贷金额/期初期末余额/数量度量×20与科目辅助核算内容×124，按§一⑥中间层承载完整业务度量判业务（字段清单内各字段重复登记两次系源采集形态不影响判定）；系统模块由RETAIL_X源+RETAIL_NC_REPORT库域推断），字段形态度量×20/日期×0/主体×2/内容×124
+字段: FLAG ORGCODE ORGNAME PERIOD ACCOUNTCODE ACCOUNTNAME CREDITQUANTITY DEBITQUANTITY LOCALDEBITAMOUNT LOCALCREDITAMOUNT ENDBALANCE ENDBALANCE_FC ENDBALANCE_OUT ENDDIRECTION ENDQUATITY ENDQUATITY_OUT INITBALANCE INITBALANCE_FC INITBALANCE_OUT INITDIRECTION INITQUANTITY INITQUANTITY_OUT DEBITAMOUNT CREDITAMOUNT INITBALANCE_CHARGED INITBALANCE_FC_CHARGED INITBALANCE_OUT_CHARGED INITQUANTITY_CHARGED INITQUANTITY_OUT_CHARGED DEBITAMOUNT_CHARGED CREDITAMOUNT_CHARGED DEBITQUANTITY_CHARGED CREDITQUANTITY_CHARGED LOCALDEBITAMOUNT_CHARGED LOCALCREDITAMOUNT_CHARGED ENDBALANCE_CHARGED ENDBALANCE_FC_CHARGED ENDBALANCE_OUT_CHARGED ENDQUATITY_CHARGED ENDQUANTITY_OUT_CHARGED GL_ASSID ASSID F1_CODE F1_NAME F2_CODE F2_NAME F3_CODE F3_NAME F4_CODE F4_NAME …+113
+
+### [161] org_operate_organ|retail_pgs  非业务=否 级=C 字段21(原42)
+中文名: 运营组织架构表 | 系统: 零售商品练货系统（retail_pgs库） | 模块: 主数据-运营组织架构
+BI: 运营组织档案（组织架构层级）
+作用: 存储运营组织架构（组织-地区-管理分区层级/路径/唯一码/级别）。
+场景: 系统自动在同步运营组织架构时维护组织、地区与管理分区层级路径及唯一码，用于支撑按运营架构的数据权限与任务分发。
+依据: C：R-P1+R-P2（架构主体×26+层级路径唯一码，组织主数据）
+字段: id(运营组织商品品牌部ID) operate_organ_no(运营组织架构编码) operate_no(运营组织编码(来源于org_operate.operate_no)) operate_name(运营组织名称) zone_no(地区编码(来源于zone_info.zone_no)) zone_name(地区名称) managing_city_no(管理分区编码(来源于organ.organ_no)) managing_city_name(管理分区名称) order_no(排序(同组织/同地区下的排序值)) operate_zone_no(运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码)) operate_managing_city_no(运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码)) manage_zone_no(管理地区编码,用于区分越泽真实地区 (来源于zone_info.zone_no)) parent_no(上级组织编码) organ_path(运营组织架构路径) organ_level(组织架构级别(1 经营组织,2 地区,3 管理分区)) status(状态(1:正常,2:作废)) create_user(创建人) create_time(创建时间) update_user(修改人) update_time(修改时间) remarks(备注)
+
+### [162] test_item|retail_pgs  非业务=是 级=C 字段2(原4)
+中文名: 商品编码（近一年无销售、无库存） | 系统: 零售商品练货系统（retail_pgs库） | 模块: 系统基础-联调数据
+BI: 无（技术实现表）
+作用: 暂存近一年无销售无库存的商品内码清单。
+场景: 系统开发人员在联调商品过滤逻辑时暂存无销售无库存的商品内码清单，用于验证练货推荐的商品排除规则。
+依据: C：R-P1+R-P2（test_前缀临时联调清单，仅id+商品内码无度量，演示/临时表口径）
+字段: id(主键(自增)) item_no(商品内码)
+
+### [163] base_organ_normal_managing|scs_cpp  非业务=是 级=C 字段9(原9)
+中文名: 标准行政架构与管理分区关联表 | 系统: 供应商管理系统（scs_cpp库） | 模块: 基础资料-组织架构映射
+BI: 无（技术实现表）
+作用: 存储标准行政代号、管理分区编码与京东区域代号的映射。
+场景: 系统自动在组织主数据同步中维护标准行政架构、管理分区与京东区域代号的映射，用于跨系统的组织口径转换。
+依据: C：R-P1+R-P2+R-P3（仅三套组织编码互相映射，无名称无度量，九条甄别②仅ID对ID=非业务），字段形态<度量×0/日期×2/主体×1/内容×0>；本表为批内边缘判定已在报告披露
+字段: id(主键) managing_city_no(管理分区编码) del_flag(删除标识(1:删除,0:正常)) create_user(创建人) create_time(创建时间) update_user(更新人) update_time(更新时间) organ_no(标准行政代号) jd_organ_no(京东区域代号)
+
+### [164] org_operate_organ|scs_cpp  非业务=否 级=C 字段19(原19)
+中文名: 运营组织架构表 | 系统: 供应商管理系统（scs_cpp） | 模块: 组织管理-运营组织架构
+BI: 运营组织架构（经营组织-地区-管理分区）
+作用: 存储运营组织架构层级（经营组织/地区/管理分区三级、上级编码、架构路径与同级唯一码）。
+场景: 系统管理员在维护运营组织架构时建立经营组织-地区-管理分区的层级挂接、同级排序与唯一编码，用于为供应商管理系统业务数据提供运营组织归属口径。
+依据: C：R-P1+R-P2（表名org组织域前缀+字段含组织级别organ_level/架构路径/上级编码/唯一码的组织主数据形态），字段形态度量×1/日期×2/主体×10/内容×0支撑组织主数据判业务（甄别④组织主数据口径）；R-P3所属系统由数据源名供应商管理系统+scs_cpp库推断
+字段: id(ID) operate_organ_no(运营组织架构编码) operate_no(运营组织编码  (来源于org_operate.operate_no)) region_no(地区编码 (来源于org_organ_region.region_no)) managing_city_no(管理分区编码 (来源于org_organ_managing_city.managing_city_no)) order_no(排序(同组织/同地区下的排序值)) parent_no(上级组织编码) organ_path(运营组织架构路径) organ_level(组织架构级别(1 经营组织,2 地区,3 管理分区)) operate_region_no(运营地区唯一码(正常状态同级唯一，生成规则：运营组织编码-地区编码)) operate_managing_city_no(运营管理分区唯一码(正常状态同级唯一，生成规则：运营组织编码-管理分区编码)) manage_region_no(管理地区编码,用于区分越泽真实地区 (来源于org_organ_region.region_no)) status(状态(1:正常,2:作废)) create_user(创建人) create_time(创建时间) update_user(修改人) update_time(修改时间) remarks(备注) tenant_no(租户编码(来源于org_tenant))
+
+### [165] 表名|Honghu  非业务=是 级=B 字段7(原14)
+中文名: 报告任务表 | 系统: 鸿鹄BI平台-电商系统部 | 模块: 订单服务-报告请求状态跟踪
+BI: 无（技术实现表）
+作用: 存储订单报告生成请求状态（分销商、订单号、店铺与提交/完成/失败状态流转）。
+场景: 系统自动在提交订单报告生成请求时记录分销商、订单号、店铺与请求状态流转，用于跟踪报告任务的提交完成与失败状态。
+依据: B：同库Honghu有基线画像40表（BI参考全渠道订单管理等为域参考），字段形态度量×2/日期×4/主体×4/内容×0支撑报告请求状态跟踪判非业务（甄别③任务状态跟踪/推送状态类，无业务度量）；源字段清单整体重复一遍（唯一字段7）；表名「表名」为源数据占位串（中文名为报告任务表），身份列按源逐字保留并在此披露
+字段: Id(主键ID) FxsNo(分销商编号) OrderNo(订单编号) EShopId(店铺ID) Status(报告请求状态 默认：0：已提交 1：已完成 2：已失败) AddTime(添加时间) ModifyTime(最后修改时间)
+
+### [166] STA_REPORT_STATISTICS_NC|RETAIL_FRA  非业务=否 级=C 字段52(原104)
+中文名: 统计基础表-新集合B类费用 | 系统: 零售财务核算统计报表系统（RETAIL_FRA） | 模块: 财务统计报表-统计基础表
+BI: B类费用信息（新集合）
+作用: 存储统计基础表主信息下新集合口径的B类费用各科目金额（业务招待费、办公费、工资、折旧费、广告费等40余项）及费用总和其他项。
+场景: 财务专员在月度统计基础表编制下按主信息ID维护新集合口径各B类费用科目金额，用于生成新集合B类费用统计报表数据。
+依据: C：R-P1+R-P2+R-P3（表名与中文名指向统计基础表，字段为新集合口径B类费用科目金额40余项+主信息ID，费用明细可分析），字段形态<度量×0/日期×4/主体×12/内容×0>
+字段: ID(主键) BASIC_ID(主信息表ID) BUSINESS_RECEPTION_FEE(新集合:B业务招待费) OFFICE_EXPENSES(新集合:B办公费) MAINTENANCE_FEE(新集合:B维护费) COMMUNICATIONS_FEE(新集合:B通讯费) LOW_VALUE_CONSUMABLES(新集合:B低值易耗品) SALARY(新集合:B工资) LABOR_COST(新集合:B劳务费) STIMULATE_WAGE(新集合:B激励工资) DEPRECIATION_FEE(新集合:B折旧费) WATER_AND_ELECTRICITY(新集合:B水电费) PROPERTY_FEE(新集合:B物业费) RENTAL_FEE(新集合:B租赁费) PROP_TRANSPORTATION(新集合:B道具运输) GOODS_TRANSPORTATION(新集合:B货品运输) GOODS_EXPRESS_FEE(新集合:B货品快递费) TRAVEL(新集合:B差旅费) VEHICLE_USAGE_FEE(新集合:B车辆使用费) PROPERTY_INSURANCE_FEE(新集合:B财产保险费) WELFARE_FUNDS(新集合:B福利费) LABOR_INSURANCE_FEE(新集合:B劳保费) DECORATION_FEE(新集合:B装修费) THREE_PACKAGE_FEE(新集合:B三包费) LEARNING_MATERIALS_FEE(新集合:B学习资料费) ANNUAL_MEMBERSHIP_FEE(新集合:B年会费) INTERNAL_EXCHANGE_FEE(新集合:B内部交流费) REGIMENT_CONSTRUCTION_FEE(新集合:B团建费) SOCIAL_SECURITY_FEE(新集合:B社会保障费) HOUSING_PROVIDENT_FUND(新集合:B住房公积金) CONSULTING_AGENCY_FEE(新集合:B咨询中介费) LOCAL_TAX(新集合:B地方税金) CONFERENCE_FEE(新集合:B会议费) TECHNOLOGY_RD_FEE(新集合:B技术研发费) BRAND_IMAGE_CONSTRUCTION(新集合:B品牌形象建设) FILM_PRODUCTION_FEE(新集合:B拍摄制作费) DESIGN_FEE(新集合:B设计费) BRAND_SPOKESPERSON(新集合:B品牌代言) BRAND_MARKETING(新集合:B品牌营销) ONLINE_OFFLINE_ADRATE(新集合:B线上线下广告费) MARKETING_MANAGEMENT(新集合:B市场营销) STAFF_TRAINING_EXPENSE(新集合:B职工教育经费) RECRUITMENT_FEE(新集合:B招聘费) TRADE_UNION_FUNDS(新集合:B工会经费) WAREHOUSING_SERVICE_FEE(新集合:B仓储服务费) FINANCIAL_EXPENSES(新集合:B财务费用) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) …+2
+
+### [167] SYSTEM_HQ_PROFIT_ADJUST|RETAIL_FRA  非业务=是 级=C 字段14(原28)
+中文名: 总部利润调整显示 | 系统: 零售财务核算统计报表系统（RETAIL_FRA） | 模块: 报表配置-利润调整显示
+BI: 无（技术实现表）
+作用: 存储总部利润调整报表的报表编码、汇总维度、表头与利润调整项编码名称的对应显示配置。
+场景: 系统管理员在总部利润调整报表维护下配置报表表头与利润调整项的显示对应关系，用于固化报表列展示口径。
+依据: C：R-P1+R-P2（报表编码/汇总维度/表头/利润调整项编码名称对映射，纯报表显示配置无业务度量），字段形态<度量×0/日期×4/主体×0/内容×8>
+字段: ID(主键) TABLE_CODE(报表编码，系统内部维护) TABLE_NAME(报表名称) SUMMARY_DIMENSION_CODE(汇总维度编码，系统内部维护) SUMMARY_DIMENSION_NAME(汇总维度名称) HEADER_CODE(表头编码) HEADER_NAME(表头名称) HQ_PROFIT_ADJUST_ITEM_CODE(利润调整项编码) HQ_PROFIT_ADJUST_ITEM_NAME(利润调整项名称) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间)
+
+### [168] BASE_COLUMN|RETAIL_FRA  非业务=是 级=C 字段17(原34)
+中文名: 基础字段配置 | 系统: 零售财务核算报表系统（RETAIL_FRA库） | 模块: 报表平台-列显示配置
+BI: 无（技术实现表）
+作用: 存储报表页面基础字段（列）配置，含模块、目标表格与URL、选择器、所属类别、列字段标题宽度隐藏及排序（字段清单含重复列块）。
+场景: 系统管理员在报表页面列配置场景下维护模块、目标页面与列字段、标题、宽度、隐藏及排序，用于固化报表页面的列展示方案。
+依据: C：R-P1+R-P2+R-P3（字段为模块/目标表格/URL/选择器/列字段标题宽度隐藏排序的页面列显示配置，纯展示版式结构无业务度量与业务主体，属报表平台技术配置；系统由RETAIL_FRA库+源名财务系统部IP推断），字段形态度量×0/日期×4/主体×4/内容×2支撑技术配置表判非业务。
+字段: ID(主键ID) MODULE(模块) TARGET_TABLE(目标ID，操作页面对应的TABLEID) TARGET_URL(目标地址，操作页面的URL) SELECTOR(选择器) CATEGORY(所属类别。例子：STA_REPORT_STATISTICS_BASIC,STA_REPORT_STATISTICS_FEE) CATEGORY_NAME(所属类别名称。例子：基础信息,费用信息) COLUMN_FIELD(列FIELD) COLUMN_TITLE(列TITLE) COLUMN_WIDTH(列宽度) COLUMN_HIDDEN(该列是否隐藏：0=显示, 1=隐藏) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间) SORT_NO(排序)
+
+### [169] BI_REPORT_AREA|RETAIL_FRA  非业务=否 级=C 字段89(原178)
+中文名: 统计基础表：本部品牌 | 系统: 零售财务核算报表系统（RETAIL_FRA库） | 模块: 财务报表-品牌费用统计
+BI: B类费用信息（本部品牌）
+作用: 存储本部品牌口径统计基础表，按本部、大区、品牌与年月归集业务招待、办公、工资、折旧、租赁、运输、营销、广告、研发等90余项费用科目金额，含报表类型版本调整类别税率（字段清单含重复列块）。
+场景: 财务专员在品牌费用统计编制场景下按本部、大区与品牌归集各项费用科目金额，用于品牌口径管理费用统计与财务快报精报编制。
+依据: C：R-P1+R-P2+R-P3（178字段含本部/大区/年月维度+报表类型（精报/快报）/版本/调整类别/税率口径+90余项费用科目金额（清单含重复列块），属品牌费用统计业务数据；系统由库名RETAIL_FRA财务域推断），字段形态度量×2/日期×4/主体×128/内容×2支撑品牌费用统计判业务。
+字段: ID BASIC_ID DELFLAG CREATE_USER CREATE_TIME UPDATE_USER UPDATE_TIME ORGAN_TYPE_NO ZONE_NO REPORT_TYPE VERSION_NUMBER ADJUSTMENT_CATEGORY TAX_RATE YEARS MONTHS YEAR_MONTH TRANSACTION_MARK BUSINESS_RECEPTION_FEE(本部-品牌:B业务招待费) OFFICE_EXPENSES(本部-品牌:B办公费) MAINTENANCE_FEE(本部-品牌:B维护费) COMMUNICATIONS_FEE(本部-品牌:B通讯费) LOW_VALUE_CONSUMABLES(本部-品牌:B低值易耗品) SALARY(本部-品牌:B工资) LABOR_COST(本部-品牌:B劳务费) STIMULATE_WAGE(本部-品牌:B激励工资) DEPRECIATION_FEE(本部-品牌:B折旧费) WATER_AND_ELECTRICITY(本部-品牌:B水电费) PROPERTY_FEE(本部-品牌:B物业费) RENTAL_FEE(本部-品牌:B租赁费) PROP_TRANSPORTATION(本部-品牌:B道具运输) GOODS_TRANSPORTATION(本部-品牌:B货品运输) GOODS_EXPRESS_FEE(本部-品牌:B货品快递费) TRAVEL(本部-品牌:B差旅费) VEHICLE_USAGE_FEE(本部-品牌:B车辆使用费) PROPERTY_INSURANCE_FEE(本部-品牌:B财产保险费) WELFARE_FUNDS(本部-品牌:B福利费) LABOR_INSURANCE_FEE(本部-品牌:B劳保费) DECORATION_FEE(本部-品牌:B装修费) THREE_PACKAGE_FEE(本部-品牌:B三包费) LEARNING_MATERIALS_FEE(本部-品牌:B学习资料费) ANNUAL_MEMBERSHIP_FEE(本部-品牌:B年会费) INTERNAL_EXCHANGE_FEE(本部-品牌:B内部交流费) REGIMENT_CONSTRUCTION_FEE(本部-品牌:B团建费) SOCIAL_SECURITY_FEE(本部-品牌:B社会保障费) HOUSING_PROVIDENT_FUND(本部-品牌:B住房公积金) CONSULTING_AGENCY_FEE(本部-品牌:B咨询中介费) LOCAL_TAX(本部-品牌:B地方税金) CONFERENCE_FEE(本部-品牌:B会议费) TECHNOLOGY_RD_FEE(本部-品牌:B技术研发费) BRAND_IMAGE_CONSTRUCTION …+39
+
+### [170] BI_REPORT_FEE|RETAIL_FRA  非业务=否 级=C 字段160(原320)
+中文名: 统计基础表（费用） | 系统: 零售财务统计报表系统（RETAIL_FRA库） | 模块: 财务统计报表-统计基础表
+BI: 费用统计基础表（损益费用全口径）
+作用: 存储统计基础表（费用）的本部大区月度损益与费用指标，含牌价销售、实数收入、商场扣费、含税/无税成本与毛利、经营费用、营业外收支、无税净利及A类费用明细等约150个度量字段（鞋服饰包配件分品类）。
+场景: 财务专员在月度经营统计报表（精报/快报）编制中按本部大区引用牌价销售、实数收入、商场扣费、无税毛利与净利等损益指标，用于出具零售经营统计费用报表。
+依据: C：R-P1+R-P2+R-P3（表名指向统计基础表费用，字段实读为全损益度量族），字段形态度量×66/日期×4/主体×40（含收入成本毛利净利与A类费用），无同名/同族先例且同库无画像基线，所属系统与模块由财务系统部RETAIL_FRA库域推断。
+字段: ID BASIC_ID DELFLAG CREATE_USER CREATE_TIME UPDATE_USER UPDATE_TIME ORGAN_TYPE_NO ZONE_NO REPORT_TYPE VERSION_NUMBER ADJUSTMENT_CATEGORY TAX_RATE YEARS MONTHS YEAR_MONTH TRANSACTION_MARK SHOES_QUANTITY(鞋数量) CLOTHING_QUANTITY(服饰数量) PACKAGE_QUANTITY(包数量) FITTINGS_OTHER_QUANTITY(配件及其他数量) PRICE_SALES(牌价销售) SHOES_PRICE_SALES(鞋：牌价销售) CLOTHING_PRICE_SALES(服饰：牌价销售) PACKAGE_PRICE_SALES(包：牌价销售) FITTINGS_OTHER_PRICE_SALES(配件及其他：牌价销售) TERMINAL_INCOME(终端收入) REAL_INCOME(实数收入) SHOES_SALES_INCOME(鞋：实数收入) CLOTHING_SALES_INCOME(服饰：实数收入) PACKAGE_SALES_INCOME(包：实数收入) FITTINGS_OTHER_SALES_INCOME(配件及其他：实数收入) SALES_DISCOUNT CONTRACT_DEDUCTION_RATE(合同扣率) MALL_DEDUCTION_TOTAL MALL_NORMAL_DISCOUNT MALL_PROMOTION_DISCOUNTS REAL_NORMAL_DEDUCTION REAL_SALES_DEDUCTIONS SETTLEMENT_INCOME TAXFREE_INCOME(无税收入) TAX_COST(含税成本) SHOES_SALES_COST(鞋：含税成本) COSTUME_SALES_COST(服饰：含税成本) PACKAGE_SALES_COST(包：含税成本) FITTINGS_OTHER_SALES_COST(配件及其他：含税成本) TAXFREE_COST(无税成本) HEADQUARTERS_INCLUDED_TAX_COST(总部含税成本) SHOES_SALES_HQ_COST(鞋：总部含税成本) SHOES_SALES_HQ_COST_HA …+110
+
+### [171] CALCULATE_FIELD_RELATION|RETAIL_FRA  非业务=是 级=C 字段10(原20)
+中文名: 计算字段关联表 | 系统: 零售财务统计报表系统（RETAIL_FRA库） | 模块: 财务统计报表-计算字段配置
+BI: 无（技术实现表）
+作用: 存储报表计算字段的关联配置，含模块、关系、计算字段ID、实体类字段名、表字段名、字段描述与排序。
+场景: 系统管理员在维护报表计算字段时配置计算字段与实体类字段、表字段的关联关系及排序，用于支撑报表引擎按配置组装计算字段。
+依据: C：R-P1+R-P2+R-P3（字段仅模块/关系/字段ID/字段名/排序等技术元数据，无业务度量与业务实体），字段形态度量×0/日期×2/主体×2，按§一技术字典/关联配置判非业务，库域推断所属系统模块。
+字段: ID(主键id) MODULE(模块) RELATION(关系) FIELD_ID(计算字段id) FIELD_NAME(实体类字段名。样例：shoes) COLUMN_NAME(表字段名。样例：SHOES) FIELD_TITLE(字段描述。样例：鞋) SORT_NO(排序，从1开始) CREATE_USER(创建人) CREATE_TIME(创建时间)
+
+### [172] BASE_COLUMN|RETAIL_FRA_NB  非业务=是 级=C 字段17(原34)
+中文名: 基础字段配置 | 系统: 零售财务本部管理报表系统（RETAIL_FRA_NB） | 模块: 报表配置-基础字段配置
+BI: 无（技术实现表）
+作用: 存储报表基础字段配置，含模块、目标页面、所属类别、列字段标题宽度与隐藏标识及排序。
+场景: 系统管理员在报表页面维护下配置报表基础字段的类别、列标题、宽度与隐藏显示，用于控制报表列展示样式。
+依据: C：R-P1+R-P2（模块/类别/列字段标题宽度隐藏为界面列配置无业务度量；本批OLD_BASE_COLUMN与本表完全同构），字段形态<度量×0/日期×4/主体×4/内容×2>
+字段: ID(主键ID) MODULE(模块) TARGET_TABLE(目标ID，操作页面对应的tableID) TARGET_URL(目标地址，操作页面的URL) SELECTOR(选择器) CATEGORY(所属类别。例子：STA_REPORT_STATISTICS_BASIC,STA_REPORT_STATISTICS_FEE) CATEGORY_NAME(所属类别名称。例子：基础信息,费用信息) COLUMN_FIELD(列FIELD) COLUMN_TITLE(列TITLE) COLUMN_WIDTH(列宽度) COLUMN_HIDDEN(该列是否隐藏：0=显示, 1=隐藏) SORT_NO(排序，从1开始) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间)
+
+### [173] STA_BRAND_INFO|RETAIL_FRA_NB  非业务=否 级=C 字段20(原40)
+中文名: sta品牌信息 | 系统: 零售财务本部管理报表系统（RETAIL_FRA_NB） | 模块: 本部报表-品牌维表
+BI: 品牌信息（品牌新旧对照）
+作用: 存储品牌主数据，含品牌部新旧编码、新旧品牌编码、NC品牌编码、品牌、主品牌与业务类别。
+场景: 财务专员在品牌口径维护下维护品牌部与品牌的新旧编码对照及主品牌标识，用于统一报表品牌口径与衔接历史数据。
+依据: C：R-P1+R-P2+R-P3（品牌部/品牌新旧编码/NC品牌/主品牌为品牌主数据字典；表中文名源值为空取环节2；同名表@DS异构（DS版仅品牌部+新管报品牌）已diff，共用BI根名品牌信息），字段形态<度量×0/日期×4/主体×22/内容×6>
+字段: ID ORGAN_TYPE_NO ORGAN_TYPE_NAME BRAND_UNIT_CODE_OLD BRAND_UNIT_NAME_OLD BRAND_CODE_OLD BRAND_NAME_OLD NC_BRAND_CODE BRAND DELFLAG CREATE_USER CREATE_TIME UPDATE_USER UPDATE_TIME BUSINESS_ATEGORY MAIN_BRAND BRAND_UNIT_CODE BRAND_UNIT_NAME BRAND_CODE BRAND_NAME
+
+### [174] STA_REPORT_HQ_PERFORMANCE_SUB|RETAIL_FRA_NB  非业务=否 级=C 字段60(原120)
+中文名: 总部报表：业绩费用附表 | 系统: 财务统计报表系统（新业务）（RETAIL_FRA_NB） | 模块: 财务统计报表-总部业绩报表
+BI: 总部业绩费用信息（业绩费用附表）
+作用: 存储总部业绩费用附表数据，含无税收入、毛利率、经营费用率、总部与品牌口径利润及费用率指标和店铺、品牌、大区维度。
+场景: 财务专员在总部业绩费用附表查询中按本部、大区、品牌、店铺查看无税收入、毛利率与总部品牌口径利润费用指标，用于掌握总部口径业绩费用构成。
+依据: C：R-P1+R-P2+R-P3（表名与中文名“总部报表：业绩费用附表”指向总部业绩费用报表，字段含无税收入/利润/费用率等金额度量判业务；系统模块由财务系统部RETAIL_FRA_NB财务统计报表域推断），字段形态度量×40/日期×4/主体×42
+字段: ID ORGAN_TYPE_NO(本部编码) ORGAN_TYPE_NAME(本部编码) ZONE_NO(大区编码) ZONE_NAME(大区名称) VERSION_NO(规则版本号) REPORT_TYPE(报表类型 1 - 精报 2 - 快报) ADJUSTMENT_TYPE(调整类别 1 - 不含总部支持费 2 - 含总部支持费) MANAGER_AREA(管理区域) MANAGER_CITY(管理城市) SHOP_TYPE(店铺类型) BREAND_CHARACTER(品牌特性) BREAND_CODE(品牌) YEARS(年份) MONTHS(月份) TAXFREE_INCOME(无税收入) MAORI_RATIO(毛利率) OPERATING_EXPENSES_RATIO(经营费用率) DEDUCTS_RATIO(扣费率) LEASE_RATIO(租金率) MANAGER_FEE_RATIO(管理费用率) HQ_TAXFREE_PROFIT(总部无税利润) TAXFREE_PROFIT_RATIO(无税利润率) SERVICE_INCOME(服务收入) SERVICE_EXPENSES(服务支出) HQ_OPERATING_PROFIT(总部经营利润) OPERATING_PROFIT_RATIO(经营利润率) HQ_BUSINESS_PROFIT(总部营业利润) BUSINESS_PROFIT_RATIO(营业利润率) BRAND_PROFIT(品牌利润) BRAND_MANAGER_FEE(品牌管理费用) BRAND_MANAGER_FEE_RATIO(品牌管理费用率) BRAND_FUN_MANAGER_FEE(品牌职能管理费用) BRAND_FUN_MANAGER_FEE_RATIO(品牌职能管理费用率) BRAND_BUSINESS_PROFIT(品牌营业利润) TOTAL_BUSINESS_PROFIT(合计营业利润) TOTAL_BUSINESS_PROFIT_RATIO(合计营业利润率) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间) STATISTICAL_BRAND(统计品牌) TAX_RATE(税率) SALES_CHANNEL(销售渠道) MANAGE_PROVINCE_NO(管理省份编号) MANAGE_PROVINCE_NAME(管理省份名称) ORGAN_NO(经营城市编码) ORGAN_NAME(经营城市名称) AREA_NAME(片区名称) …+10
+
+### [175] SYSTEM_LOGGER|RETAIL_FRA_NB  非业务=是 级=C 字段10(原20)
+中文名: 系统logger日志 | 系统: 财务统计报表系统（新业务）（RETAIL_FRA_NB） | 模块: 财务统计报表-系统日志
+BI: 无（技术实现表）
+作用: 存储系统运行日志，含项目名、日志级别、类名、文件、线程、行号、发生位置与消息内容。
+场景: 系统开发人员在系统运行排障中按日志级别、线程与发生位置查看异常消息，用于快速定位故障代码位置。
+依据: C：R-P1+R-P2+R-P3（表名SYSTEM_LOGGER与中文名“系统logger日志”，字段为日志级别/类名/线程/行号等技术形态（§一日志类）判非业务；系统归属由RETAIL_FRA_NB报表系统域推断），字段形态度量×0/日期×2/主体×2/内容×2
+字段: LOG_ID(主键id，自增) PROJECT_NAME(项目名) CREATE_DATE(创建时间) LOGGER_LEVEL(日志级别) CLASS_FULL_NAME(所在类的全名) FILE_NAME(输出日志消息产生时所在的文件名称) THREAD_NAME(日志事件的线程名) LINE(行号) LOGGER_POSITION(日志事件的发生位置) MESSAGE(输出代码中指定的消息)
+

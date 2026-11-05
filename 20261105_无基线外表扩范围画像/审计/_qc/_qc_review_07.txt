@@ -1,0 +1,104 @@
+### [176] accesskey|etcloud_config_service  非业务=是 级=C 字段9(原9)
+中文名: 访问密钥 | 系统: 财务云配置中心服务（etcloud_config_service库） | 模块: 配置服务-访问密钥
+BI: 无（技术实现表）
+作用: 存储应用访问密钥，含AppID、Secret密钥与启用删除状态。
+场景: 系统管理员在配置中心安全管理中为应用签发与启停访问密钥，用于客户端访问配置服务的身份认证。
+依据: C：R-P1+R-P2（访问密钥表，Secret/启用状态为认证凭据），字段形态度量×0/日期×2/主体×0/内容×0支撑密钥技术表判定
+字段: Id(自增主键) AppId(AppID) Secret(Secret) IsEnabled(1: enabled, 0: disabled) IsDeleted(1: deleted, 0: normal) DataChange_CreatedBy(创建人邮箱前缀) DataChange_CreatedTime(创建时间) DataChange_LastModifiedBy(最后修改人邮箱前缀) DataChange_LastTime(最后修改时间)
+
+### [177] releasehistory|etcloud_config_service  非业务=是 级=C 字段14(原14)
+中文名: 发布历史 | 系统: 应用配置中心（etcloud_config_service库） | 模块: 配置中心-发布历史
+BI: 无（技术实现表）
+作用: 存储应用配置的发布历史，含应用ID、集群、命名空间、发布分支、发布类型（普通/回滚/灰度及灰度合并等）与发布上下文。
+场景: 系统管理员在配置中心发布管理场景下记录应用每次配置发布的分支、发布类型与发布上下文，用于追溯配置变更过程并定位可回滚的历史版本。
+依据: C：R-P1+R-P2+R-P3（表名与字段均为配置中心发布记录：AppId/Cluster/Namespace/发布分支/发布类型含灰度回滚枚举/发布上下文，无业务度量与业务主体，属技术发布审计；系统由库名etcloud_config_service+源名财务辅助推断），字段形态度量×0/日期×2/主体×1/内容×0支撑技术实现表判非业务。
+字段: Id(自增Id) AppId(AppID) ClusterName(ClusterName) NamespaceName(namespaceName) BranchName(发布分支名) ReleaseId(关联的Release Id) PreviousReleaseId(前一次发布的ReleaseId) Operation(发布类型，0: 普通发布，1: 回滚，2: 灰度发布，3: 灰度规则更新，4: 灰度合并回主分支发布，5: 主分支发布灰度自动发布，6: 主分支回滚灰度自动发布，7: 放弃灰度) OperationContext(发布上下文信息) IsDeleted(1: deleted, 0: normal) DataChange_CreatedBy(创建人邮箱前缀) DataChange_CreatedTime(创建时间) DataChange_LastModifiedBy(最后修改人邮箱前缀) DataChange_LastTime(最后修改时间)
+
+### [178] CCH_BALANCE_ASSID_ALL_BATCH|retail_nc  非业务=是 级=C 字段3(原3)
+中文名: 缓存数据批次表 | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表平台-缓存批次管理
+BI: 无（技术实现表）
+作用: 存储缓存数据批次号及其使用状态（1=已使用,0=未使用）与更新时间。
+场景: 系统管理员在缓存数据批次维护中登记缓存批次ID及其已使用/未使用状态与更新时间，用于控制缓存批次的消费与重算。
+依据: C：R-P1+R-P2+R-P3（表名/中文名为缓存批次，仅批次ID+使用状态+更新时间3字段，无业务度量与业务主体，属缓存状态跟踪技术表），字段形态度量×1/日期×1/主体×0/内容×0
+字段: BATCH_ID(批次ID) STATUS(数据状态：1=已使用, 0=未使用) UPDATE_TIME(更新时间)
+
+### [179] FR_BILL_CHARGES|retail_nc  非业务=否 级=C 字段20(原20)
+中文名: 账单费用（主表） | 系统: 零售NC财务核算系统（retail_nc库） | 模块: 财务报表-账单费用
+BI: 账单费用信息
+作用: 存储账单费用主表记录（业务板块、报表类型、年月、店铺、品牌部、公司）。
+场景: 财务专员在月度账单费用编报中按业务板块、报表类型、年月、店铺、品牌部与公司登记账单费用主记录，用于归集各店铺品牌的账单费用期间底账。
+依据: C：R-P1+R-P2+R-P3（账单费用主表，承载业务板块/报表类型/年月/店铺/品牌部/公司业务主体维度，§一②含业务实体字段判业务（费用归集主记录，明细金额在子表）），字段形态度量×2/日期×2/主体×6/内容×3
+字段: ID(ID) TRANSACTION_MARK(事务标识) SERVICE_CLASSIFY_NO(业务板块) SERVICE_CLASSIFY_NAME(业务板块) REPORT_TYPE_CODE(报表类型) REPORT_TYPE_NAME(报表类型) YEAR_MONTH(年月) YEARS(年份) MONTHS(月份) SHOP_NO(店铺编码) SHOP_NAME(店铺名称) BRAND_UNIT_CODE(品牌部编码) BRAND_UNIT_NAME(品牌部名称) COMPANY_NO(公司编码) COMPANY_NAME(公司名称) DELFLAG(删除标识) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(更新人) UPDATE_TIME(更新时间)
+
+### [180] BASE_COLUMN|retail_nc  非业务=是 级=C 字段17(原51)
+中文名: 基础字段配置 | 系统: 零售NC财务核算系统（retail_nc） | 模块: NC财务报表-报表配置
+BI: 无（技术实现表）
+作用: 存储页面基础字段配置，含模块、所属类别、列字段标题、宽度与隐藏属性。
+场景: 系统管理员在报表页面列配置中维护模块、类别与列字段标题宽度隐藏属性，用于控制NC报表页面列展示。
+依据: C：R-P1+R-P2+R-P3（表名BASE_COLUMN与中文名“基础字段配置”，字段为模块/类别/列字段/宽度/隐藏（§一配置表）判非业务；系统归属由retail_nc财务报表域推断；字段清单含三段重复采集形态），字段形态度量×0/日期×6/主体×6/内容×3
+字段: ID(主键ID) MODULE(模块) TARGET_TABLE(目标ID，操作页面对应的TABLEID) TARGET_URL(目标地址，操作页面的URL) SELECTOR(选择器) CATEGORY(所属类别。例子：STA_REPORT_STATISTICS_BASIC,STA_REPORT_STATISTICS_FEE) CATEGORY_NAME(所属类别名称。例子：基础信息,费用信息) COLUMN_FIELD(列FIELD) COLUMN_TITLE(列TITLE) COLUMN_WIDTH(列宽度) COLUMN_HIDDEN(该列是否隐藏：0=显示, 1=隐藏) DELFLAG(删除状态(1:已删除 0:正常)) CREATE_USER(创建人) CREATE_TIME(创建时间) UPDATE_USER(修改人) UPDATE_TIME(修改时间) SORT_NO(排序)
+
+### [181] BI_REPORT_AREA|retail_nc  非业务=否 级=C 字段89(原89)
+中文名: 统计基础表：本部品牌 | 系统: 零售NC财务核算系统（retail_nc） | 模块: NC财务报表-统计基础表
+BI: B类费用信息（本部品牌）
+作用: 存储NC统计基础表本部品牌口径B类费用明细，含工资、社保、租赁、广告、加盟客户支持等费用科目及版本税率维度。
+场景: 财务专员在NC统计基础表查询中按本部品牌口径查看工资、社保、租赁、广告等各项B类费用，用于NC口径B类费用核对。
+依据: C：R-P1+R-P2+R-P3（表名BI_REPORT_AREA与中文名“统计基础表：本部品牌”，字段前缀“本部-品牌:B××费”费用科目金额判业务；系统模块由retail_nc财务报表域推断（BI_REPORT前缀此处为报表命名而非BI系统）；同族四联表字段集完全同构、仅前缀不同，统一BI根“B类费用信息”），字段形态度量×3/日期×2/主体×65/内容×1
+字段: ID BASIC_ID DELFLAG CREATE_USER CREATE_TIME UPDATE_USER UPDATE_TIME ORGAN_TYPE_NO ZONE_NO REPORT_TYPE VERSION_NUMBER ADJUSTMENT_CATEGORY TAX_RATE YEARS MONTHS YEAR_MONTH TRANSACTION_MARK BUSINESS_RECEPTION_FEE(本部-品牌:B业务招待费) OFFICE_EXPENSES(本部-品牌:B办公费) MAINTENANCE_FEE(本部-品牌:B维护费) COMMUNICATIONS_FEE(本部-品牌:B通讯费) LOW_VALUE_CONSUMABLES(本部-品牌:B低值易耗品) SALARY(本部-品牌:B工资) LABOR_COST(本部-品牌:B劳务费) STIMULATE_WAGE(本部-品牌:B激励工资) DEPRECIATION_FEE(本部-品牌:B折旧费) WATER_AND_ELECTRICITY(本部-品牌:B水电费) PROPERTY_FEE(本部-品牌:B物业费) RENTAL_FEE(本部-品牌:B租赁费) PROP_TRANSPORTATION(本部-品牌:B道具运输) GOODS_TRANSPORTATION(本部-品牌:B货品运输) GOODS_EXPRESS_FEE(本部-品牌:B货品快递费) TRAVEL(本部-品牌:B差旅费) VEHICLE_USAGE_FEE(本部-品牌:B车辆使用费) PROPERTY_INSURANCE_FEE(本部-品牌:B财产保险费) WELFARE_FUNDS(本部-品牌:B福利费) LABOR_INSURANCE_FEE(本部-品牌:B劳保费) DECORATION_FEE(本部-品牌:B装修费) THREE_PACKAGE_FEE(本部-品牌:B三包费) LEARNING_MATERIALS_FEE(本部-品牌:B学习资料费) ANNUAL_MEMBERSHIP_FEE(本部-品牌:B年会费) INTERNAL_EXCHANGE_FEE(本部-品牌:B内部交流费) REGIMENT_CONSTRUCTION_FEE(本部-品牌:B团建费) SOCIAL_SECURITY_FEE(本部-品牌:B社会保障费) HOUSING_PROVIDENT_FUND(本部-品牌:B住房公积金) CONSULTING_AGENCY_FEE(本部-品牌:B咨询中介费) LOCAL_TAX(本部-品牌:B地方税金) CONFERENCE_FEE(本部-品牌:B会议费) TECHNOLOGY_RD_FEE(本部-品牌:B技术研发费) BRAND_IMAGE_CONSTRUCTION …+39
+
+### [182] sys_auto_noa|scs_cpp  非业务=是 级=C 字段13(原13)
+中文名: 单号自动编号表 | 系统: 供应商管理系统（scs_cpp） | 模块: 系统管理-单据编号配置
+BI: 无（技术实现表）
+作用: 存储各业务模块单据的自动编号规则（单据类型、默认前缀、编码规则与流水码长度）。
+场景: 系统管理员在配置业务单据自动编号时设置各模块单据的单号前缀、编码规则与流水码长度，用于统一各类业务单据的单号生成规则。
+依据: C：R-P1+R-P2（单据类型+默认前缀+编码规则+流水码长度为编号生成配置，无业务度量），字段形态度量×1/日期×2/主体×2/内容×0支撑编号/序列配置判非业务；R-P3所属系统由数据源名+scs_cpp库推断
+字段: id(主键自增Id) associated_type(模块类型,数据单据类型：associatedType) noa_type(业务单类型-自定) noa_name(业务单说明) first_no(默认单号前缀) coding_rules(编码规则:codingRules) autocode_length(流水码长度) remark(备注) del_flag(删除标识(1:删除,0:正常)) create_user(创建人) create_time(创建时间) update_user(更新人) update_time(更新时间)
+
+### [183] base_brand_image_info|scs_cpp  非业务=否 级=C 字段12(原12)
+中文名: 品牌形象资料主表 | 系统: 供应商管理系统（scs_cpp库） | 模块: 基础资料-品牌形象
+BI: 品牌形象信息（道具与橱窗类型）
+作用: 存储品牌形象代号、名称、所属品牌部与道具/橱窗类型的资料。
+场景: 品牌管理员在品牌形象资料维护中登记形象代号、名称、所属品牌部与道具或橱窗类型，用于门店形象项目统一引用品牌形象标准。
+依据: C：R-P1+R-P2+R-P3（品牌形象主数据：形象代号/名称+品牌部+道具橱窗类型枚举，可作品牌形象维度引用，所属系统由主源供应商管理系统源名推断），字段形态<度量×0/日期×2/主体×2/内容×1>
+字段: id(主键) brand_image(形象代号) image_name(形象名称) brand_no(品牌部代号支持多个) brand_type(形象类型 1-道具类；2-橱窗类) status(状态(有效状态：1-有效；0-失效)) remark(备注) del_flag(删除标识(1:删除,0:正常)) create_user(创建人) create_time(创建时间) update_user(更新人) update_time(更新时间)
+
+### [184] base_operator_userinfo_dtl|scs_cpp  非业务=是 级=C 字段11(原11)
+中文名: 经办人品牌地区权限表 | 系统: 供应商管理系统（scs_cpp库） | 模块: 基础资料-经办人权限
+BI: 无（技术实现表）
+作用: 存储经办人按品牌、大区、管理城市、供应商、角色类型的数据权限码。
+场景: 系统管理员在经办人权限配置中为经办人分配品牌、大区、管理城市与供应商数据权限，用于限定经办人可经办的业务范围。
+依据: C：R-P1+R-P2+R-P3（经办人-数据权限码关联，§一权限表），字段形态<度量×1/日期×2/主体×1/内容×0>；同族含_20250321快照
+字段: id(主键) user_no(经办人编号) data_type(权限类型1=品牌,2=大区,3=管理城市,4=供应商,5=角色) data_no(数据权限对应的CODE) status(有效状态：1-有效；0-失效) remark(备注) del_flag(删除标识(1:删除,0:正常)) create_user(创建人) create_time(创建时间) update_user(更新人) update_time(更新时间)
+
+### [185] check_item|retail_pgs  非业务=否 级=C 字段18(原18)
+中文名: 巡店检查项表 | 系统: 零售店铺系统（retail_pgs库） | 模块: 店铺巡检-检查项配置
+BI: 巡店检查标准（巡店检查项）
+作用: 存储巡店检查项（名称/描述/评分方式/审批层数/工单有效期/业务类型）。
+场景: 质检专员在配置巡店检查标准时定义检查项名称、评分方式、审批层数与工单有效期，用于统一门店巡检的检查口径。
+依据: C：R-P1+R-P2+R-P3（店铺系统库域，检查项标准含评分/审批/有效期配置，度量×2）
+字段: id(主键ID) name(检查项名称) category_id(分类ID（关联check_item_category表）) description(检查项描述) use_scope(使用范围（1=仅自己，2=全部人，3=指定人）) allow_custom_score(是否允许自定义评分（1=允许，0=不允许）) approve_level_count(审批层数（0=无审批, 1-3=审批层数）) valid_period_type(工单有效期类型（0=不需要, 1=需要）) valid_period_hours(工单有效期小时数（valid_period_type=1时有效）) status(状态（1=启用，0=禁用）) create_user_no(创建人工号) create_user(创建人姓名) create_time(创建时间) update_user_no(更新人工号) update_user(更新人姓名) update_time(更新时间) template_id(来源模板ID（填从模板时记录，直接创建则为空）) biz_type(业务类型：001=业务巡店 002=资讯巡店（来源权限中台菜单512操作编码，非业务字典）)
+
+### [186] check_item_image|retail_pgs  非业务=是 级=C 字段10(原10)
+中文名: 检查项标准图片表 | 系统: 零售店铺系统（retail_pgs库） | 模块: 店铺巡检-检查项图片
+BI: 无（技术实现表）
+作用: 存储检查项标准图片URL与展示排序。
+场景: 质检专员在完善巡店检查项时挂接标准示例图片并设定排序，用于为巡店作业提供可视化检查参照。
+依据: C：R-P1+R-P2（仅检查项ID+图片URL+排序的素材附件形态，无业务度量）
+字段: id(主键ID) check_item_id(检查项ID（关联 check_item 表）) image_url(标准图片URL) sort_order(排序序号（1~5，越小越靠前）) create_user_no(创建人工号) create_user(创建人姓名) create_time(创建时间) update_user_no(更新人工号) update_user(更新人姓名) update_time(更新时间)
+
+### [187] assignment_approver|retail_pgs  非业务=是 级=C 字段11(原11)
+中文名: 过款任务审批人类型表 | 系统: 零售商品练货系统（retail_pgs库） | 模块: 过款任务-审批人配置
+BI: 无（技术实现表）
+作用: 存储过款任务审批人类型编码、名称与审批顺序。
+场景: 系统管理员在配置过款任务审批链时设定审批人类型与审批顺序，用于固化过款任务的分级审批环节。
+依据: C：R-P1+R-P2（审批人类型为流程链配置，无业务实体字段与度量）
+字段: id(主键) assignment_id(assignment_info主键) approver_type(审批人类型编码) approver_type_name(审批人类型名称) sort_index(审批顺序) create_user_no(创建人工号) create_user(创建人姓名) create_time(创建时间) update_user_no(修改人工号) update_user(修改人姓名) update_time(修改时间)
+
+### [188] assignment_brand|retail_pgs  非业务=否 级=C 字段11(原11)
+中文名: 过款任务品牌表 | 系统: 零售商品练货系统（retail_pgs库） | 模块: 过款任务-品牌范围
+BI: 过款任务信息（任务品牌范围）
+作用: 存储过款任务覆盖的品牌编码、名称与品牌部编号。
+场景: 培训管理员在创建过款任务时圈定任务覆盖品牌与品牌部范围，用于限定过款作业的品牌边界。
+依据: C：R-P1+R-P2（任务品牌范围关联含品牌实体字段，②口径为业务）
+字段: id(主键) assignment_id(assignment_info主键) brand_no(品牌编码) brand_name(品牌中文名称) brand_unit_no(品牌部编号) create_user_no(创建人工号) create_user(创建人姓名) create_time(创建时间) update_user_no(修改人工号) update_user(修改人姓名) update_time(修改时间)
+
