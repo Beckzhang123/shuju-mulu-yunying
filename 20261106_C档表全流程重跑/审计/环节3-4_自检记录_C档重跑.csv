@@ -1,0 +1,50 @@
+﻿编号,断言,结论,实测
+V0a_keys,blob钉死·keys=7323679,PASS,实测 7b0b8287d75d34f06d058ef6d8252b73 / 预值 7b0b8287d75d34f06d058ef6d8252b73
+V0b_keys,工作树零漂移·keys,PASS,exit=0
+V0a_p898,blob钉死·p898=6abd034,PASS,实测 e7f08a50a51f2e6d1ee6355522123d25 / 预值 e7f08a50a51f2e6d1ee6355522123d25
+V0b_p898,工作树零漂移·p898,PASS,exit=0
+V0a_p593,blob钉死·p593=4cbd381,PASS,实测 ef87f69a12c00f8436be5bd500aaa4af / 预值 ef87f69a12c00f8436be5bd500aaa4af
+V0b_p593,工作树零漂移·p593,PASS,exit=0
+V0a_inp,blob钉死·inp=717ece7,PASS,实测 1ef3a20a8394b4dca06e894d626bef92 / 预值 1ef3a20a8394b4dca06e894d626bef92
+V0b_inp,工作树零漂移·inp,PASS,exit=0
+V0c,键清单行数==731,PASS,实测 731
+V1a,898键(小写)唯一且731键全命中（承接闭合）,PASS,898行 898 唯一键 898
+V1b,键清单键唯一（小写归一，计数断言）,PASS,731 行／731 唯一键，无重复
+V2a,档位计数登记 A=10/B=323/C=398（合计731）,PASS,A 10 / B 323 / C 398；拒承袭 1
+V2b,拒承袭留痕恰1键（ent_system.sys_user_role 字段集不相容）,PASS,ent_system.sys_user_role←honghu.sys_user_role 不相容（交0/先例4，仅本表id、role_id、user_id，仅先例roleid、updateon、urid、userno）
+V2c_coding_rule,A级判定一致性·cmms.coding_rule,PASS,非业务 是/是；BI根 无/无
+V2c_sys_standard,A级判定一致性·cmms.sys_standard,PASS,非业务 是/是；BI根 无/无
+V2c_tbl_wms_logisticsloc,A级判定一致性·finance_db.tbl_wms_logisticslocale,PASS,非业务 否/否；BI根 配送区域设置/配送区域设置
+V2c_coding_rule,A级判定一致性·retail_crm.coding_rule,PASS,非业务 是/是；BI根 无/无
+V2c_lookup,A级判定一致性·retail_crm.lookup,PASS,非业务 是/是；BI根 无/无
+V2c_lookup_entry,A级判定一致性·retail_crm.lookup_entry,PASS,非业务 是/是；BI根 无/无
+V2c_sys_standard,A级判定一致性·retail_crm.sys_standard,PASS,非业务 是/是；BI根 无/无
+V2c_lookup,A级判定一致性·retail_pgs.lookup,PASS,非业务 是/是；BI根 无/无
+V2c_lookup_entry,A级判定一致性·retail_pgs.lookup_entry,PASS,非业务 是/是；BI根 无/无
+V2c_bc_stop_capture,A级判定一致性·scs_ssp.bc_stop_capture,PASS,非业务 是/是；BI根 无/无
+V3a,键集==Step0 闭合（双向计数）,PASS,产物 731 键 / Step0 731 键，双向差集空
+V3b,身份三列（表名/库名/数据源名称）逐行==Step0 正本,PASS,不一致 0 行：[]
+V4,十二列全量非空,PASS,空值 0：[]
+V5,"枚举受控（非业务∈{是,否}；依据分级∈{A,B,C}）",PASS,非业务违例 0；分级违例 0
+V6,互斥：非业务=是 ⇔ BI=无（技术实现表）（双向计数）,PASS,非业务=是 304 ＝ BI无 304；违例 0
+V7,场景句句首主语∈五类31白名单（35值）,PASS,违例 0：[]
+V8,句式骨架「…，用于…」,PASS,违例 0：[]
+V9,依据说明形态（A先例/B同库/C规则号）,PASS,违例 0：[]
+V10,范围双向（A/B 通道命中⇔档位，计数断言）,PASS,A 通道10=档位10；B 通道323=档位323
+V11,C⇔同库无池表（双向）,PASS,高估 0：[]；低估 0：[]
+V12,承接零旁损（六承接列全等＋表中文名源值在册键全等；空白差异豁免登记）,PASS,"差异格 0：[]；空白差异 1：[(('db_uc_scm', 'itg_dutylevel'), '职级表', ' 职级表')]"
+V12b,缺源中文名恰3键按环节2口径回填,PASS,ecology.org_position→ORGPOSITION；ecology.position→岗位；retail_fra_nb.sta_brand_info→sta品牌信息
+V13,同库同源所属系统唯一（V17）,PASS,违例组 0：[]
+V14,跨库同构逐对统一（V16）：产物内同构对判定/BI根一致,PASS,同构对 119 对，违例 0
+V15,产物路径=20261106_C档表全流程重跑/产物/（落点规则）,PASS,20261106_C档表全流程重跑/产物/环节3-4_表画像_C档重跑.csv
+V16,双跑幂等（同序再生成逐字节一致）,PASS,落盘 286971 字符 / 再生成 286971 字符
+V17,零写库/零网络（import 面无违禁模块）,PASS,"import面 ['collections', 'csv', 'hashlib', 'io', 'openpyxl', 'random', 're', 'subprocess', 'sys']"
+
+类型,明细
+证据池,主链593全量 593 行 ＋ 扩范围898 A/B档 123 行 ＝ 池 716 键；覆盖库 35 个
+统计·档位,A=10／B=323／C=398（C 类可按「依据分级=C」一键筛出）
+统计·业务性,业务表 427／非业务表 304
+统计·BI,业务表 BI 字符串 427／归并根 221
+升级登记,A 通道 11 候选→承袭 10＋拒承袭 1（ent_system.sys_user_role：字段集不相容，先例honghu.Sys_User_Role 为 userno/roleid 形态、本表为 user_id/role_id 形态，交 0/4，不承袭——item@etcloud_config_service 先例同款防御）
+环节2承接,主链 b4cb58d 线现行终态 e707b42（放行前在库，非竞态）；其 18 格终审回填涉及本集 RETAIL_FRA_NB.STA_BRAND_INFO、RETAIL_FRA_NB.STA_SHARE_RULE_BUSINESS_FEE、ECOLOGY.BIP_EPUB_ACCSUBJECTCHART 3 键字段注释证据，已强制纳入抽检底稿复验
+结构签名通道,K09 A 档「结构签名」通道经评估不启用：无外源参照件（NC/EBS 标准模块表无在库 schema 参照），启用即虚标——留痕不采
