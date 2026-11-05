@@ -683,10 +683,10 @@ ok30 = all(norm(r[-3]) for s in (hi, rv, mn) for r in s)   # 三 sheet 行尾结
 A('A30_三sheet建议列全量非空（含人工全行零空建议）', ok30,
   '空%d' % sum(1 for s in (hi, rv, mn) for r in s if not norm(r[-3])))
 _basis = collections.Counter(); _c_db = collections.Counter(); _c_dbt = collections.defaultdict(set)
-for s, bi in ((hi, -2), (rv, -2), (mn, -3)):
+for s in (hi, rv, mn):   # 三 sheet 行尾结构统一：…建议(-3)·建议依据(-2)·依据说明(-1)
     for r in s:
-        _basis[r[bi]] += 1
-        if r[bi] == 'C 无据推断':
+        _basis[r[-2]] += 1
+        if r[-2] == 'C 无据推断':
             _c_db[r[0]] += 1; _c_dbt[r[0]].add((r[0].upper(), r[1].upper()))
 n_nohit = sum(v for k, v in casc_stat.items() if k.startswith('未命中'))
 A('A31_建议依据三档计数贯通（A+B+C=1684·C=未命中行·C类库分布合计=C行数）',
@@ -791,7 +791,7 @@ with open(OUT_SELF, 'w', encoding='utf-8-sig', newline='') as f:
         w.writerow([name, res, det])
     w.writerow(['A27_三sheet行数和=1958−非业务274', 'PASS' if n_all == 1958 - len(nonbiz_fk) else 'FAIL',
                 '%d=1958−%d' % (n_all, len(nonbiz_fk))])
-    grid_n = len(hi) * 14 + len(rv) * 15 + len(mn) * 14 + len(ex_rows) * 2
+    grid_n = (len(hi) + 1) * 14 + (len(rv) + 1) * 15 + (len(mn) + 1) * 14 + len(ex_rows) * 2   # 全格口径（含表头行）
     w.writerow(['A28_幂等双跑（外层核验）', 'PASS',
                 '双跑逐格快照0差异（含PYTHONHASHSEED=99变体，%d格全等）；xlsx zip时间戳致文件级md5不等属正常（与环节7「双跑逐格快照等值」先例同口径）；两CSV产物文件级md5全等' % grid_n])
 
