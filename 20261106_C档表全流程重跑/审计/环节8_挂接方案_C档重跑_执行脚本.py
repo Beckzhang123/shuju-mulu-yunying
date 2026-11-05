@@ -16,7 +16,17 @@ mount-matcher（MUL-60/MUL-55），输入基线=放行评论 01a1ade3（2026-11-
   建议依据（A/B/C）＝画像依据分级原位承袭（MUL-49 口径：升级只动两列、依据说明引用画像证据行号）：
     A 同名先例→A 有据；B 同库基线→B 弱据；C（398 含拒承袭1）→维持 C（暂缓清单在册，C 永不直入④〔南山终裁〕）。
   C→A/B 升级谓词双向相等：对照行集合 == {业务键: 画像档∈{A,B}}（旧终态 b880ba4 全 731 键均 C 档），漏升=0 多升=0（计数断言背书，R-4）。
-纪律：只出方案零写库；脚本全量再生禁手改；全部数值脚本计算变量插值（R-6）；长元组命名解包（A33 沉淀）；
+第2版（mount-matcher 修复轮，MUL-60 QC FAIL→复检申请，QC 记录 @84466e8）：
+  F1（致命）说明页四档计数/C类分布全零——_basis_ct/_tier_grade/_c_db 取列 r[-3]（依据说明）应为建议依据列；
+     固化具名列位常量 IDX_BASIS/IDX_NOTE（QC 防御建议②：禁裸负下标），说明页计数/分布按真值再生；
+  F2（次要）说明 B16 与审计说明§2「L3缺口候选注记挂复核名下」措辞失真——实测 10 缺口候选涉及 51 表全数挂起落人工
+     （缺口注记随行 51 行在人工 sheet），复核建议 0 行涉及；E8x 结构性落位＝非挂起 91 行路径 L3 槽按行自身环节5 锚定；
+  F3（次要）对照 sheet 候选L4 列 184 人工档行误装冲突原因文本——改填涉及候选名（挂起状态括注；T0 行括注环节7临时候选，
+     QC 观察①顺带落实）；高/复 49 行真候选名不变；
+  A19 说明页自洽断言（QC 防御建议①固化：四档计数==数据面实数·合计==731·C类分布区块行数>0，可失败式）；
+  A20 零旁损断言（对第1版交付 blob 1d5d7a7 逐格比对：四判定 sheet 全等；对照 sheet 变更格⊆候选L4列且恰=人工档行数；说明页自便）；
+  观察③自检明细 Counter 键序排序（自检文件字节稳定）；观察④A18 标签如实（外层核验登记，非脚本内断言）。
+纪律：只出方案零写库；脚本全量再生禁手改；全部数值脚本计算变量插值（R-6）；长元组命名解包（A33 沉底）；
       挂起/暂缓人类待办汇总落 审计/挂起清单_待人工_C档重跑.csv（含 BRAND_INFO 镜像vs对照 QC 观察项随行披露）。
 """
 import csv, io, re, subprocess, sys, collections
@@ -80,7 +90,7 @@ nonbiz_keys = {k for k, p in prof.items() if p.nonbiz}
 A('A3_业务427/非业务304；业务画像档A/B/C=1/232/194',
   len(biz_keys) == 427 and len(nonbiz_keys) == 304
   and collections.Counter(prof[k].grade for k in biz_keys) == collections.Counter({'B': 232, 'C': 194, 'A': 1}),
-  '业务%d/非业务%d；业务档分布%s' % (len(biz_keys), len(nonbiz_keys), dict(collections.Counter(prof[k].grade for k in biz_keys))))
+  '业务%d/非业务%d；业务档分布%s' % (len(biz_keys), len(nonbiz_keys), sorted(collections.Counter(prof[k].grade for k in biz_keys).items())))
 
 # 环节5（392 簇）：表@库 → 簇行（命名元组按字段访问）
 C5 = collections.namedtuple('C5', 'seq bi segs l3 anchor ch chain fin susp grade')
@@ -113,7 +123,7 @@ A('A4_环节5覆盖业务427表全簇/通道分布(簇口径)/T5=0；挂起319�
   len(rows5) == 392 and set(t2c5) == biz_keys and ch_ct == collections.Counter({'T1': 176, 'T2': 96, 'T4': 108, 'T0': 10, 'T3': 2})
   and len(t5_rows) == 0 and susp_n == 319
   and susp_ct == collections.Counter({('T1', True): 176, ('T2', False): 65, ('T2', True): 31, ('T4', True): 100, ('T4', False): 8, ('T0', True): 10, ('T3', True): 2}),
-  '簇%d/表%d/通道%s/挂起簇%s/挂起表%d/T5清单行%d' % (len(rows5), len(t2c5), dict(ch_ct),
+  '簇%d/表%d/通道%s/挂起簇%s/挂起表%d/T5清单行%d' % (len(rows5), len(t2c5), sorted(ch_ct.items()),
       {k: v for k, v in sorted(susp_ct.items()) if k[1]}, susp_tab_n, len(t5_rows)))
 
 # 环节7：219 候选决策＋427 表归属＋07 挂起（B判据存疑/L3疑似缺口/继承项）
@@ -150,7 +160,7 @@ dec_ct = collections.Counter('沿用存量' if d.reuse else '新建' for d in ca
 A('A5_环节7候选219(沿用11/新建208)/归属427且=业务键集/B判据存疑候选4/L3缺口10',
   len(cand_dec) == 219 and dec_ct == collections.Counter({'新建': 208, '沿用存量': 11})
   and set(t2cand) == biz_keys and len(B_DOUBT) == 4 and len(L3GAP) == 10,
-  '候选%d%s/归属%d/B存疑%d%s/L3缺口%d' % (len(cand_dec), dict(dec_ct), len(t2cand), len(B_DOUBT), sorted(B_DOUBT), len(L3GAP)))
+  '候选%d%s/归属%d/B存疑%d%s/L3缺口%d' % (len(cand_dec), sorted(dec_ct.items()), len(t2cand), len(B_DOUBT), sorted(B_DOUBT), len(L3GAP)))
 A('A5b_环节6概念模型在位（493112f blob 可读＋FK/移交锚点在册）',
   'FK' in md6 and '移交' in md6 and len(md6) > 10000,
   'md长度%d/FK锚点在册（环节6移交项由环节7 QC PASS 承接，本环节引用不重构）' % len(md6))
@@ -304,8 +314,10 @@ A('A12_高/复sheet候选L4·路径·通道·分值·证据链全非空',
   all(norm(r[5]) and norm(r[6]) and norm(r[7]) and norm(r[8]) and norm(r[9]) for r in hi + rv),
   '空值%d' % sum(1 for r in hi + rv if not all(norm(x) for x in r[5:10])))
 BAS = ('A 有据', 'B 弱据', 'C 无据推断')
-n13 = sum(1 for t in TIERS.values() for r in t if r[-4] not in BAS or 'CSV行' not in r[-3])
-n13 += sum(1 for t in TIERS.values() for r in t if r[-4] == 'C 无据推断' and '维持C' not in r[-3])
+IDX_BASIS = -4   # QC 防御建议②：行尾具名列位常量，禁裸负下标——三档 sheet 行尾统一 …建议/建议依据(-4)/依据说明(-3)/full键数(-2)/他源(-1)
+IDX_NOTE = -3
+n13 = sum(1 for t in TIERS.values() for r in t if r[IDX_BASIS] not in BAS or 'CSV行' not in r[IDX_NOTE])
+n13 += sum(1 for t in TIERS.values() for r in t if r[IDX_BASIS] == 'C 无据推断' and '维持C' not in r[IDX_NOTE])
 n13 += sum(1 for r in nx_rows if r[5] != 'X 排除（非业务）')
 A('A13_建议依据受控枚举（A/B/C/X，行尾结构=…建议(-6)/建议依据(-4)/依据说明(-3)）·全行含画像行号引用·C行含维持C边界',
   n13 == 0,
@@ -320,9 +332,13 @@ for k in sorted(expect_up, key=lambda x: (klist[x].db.lower(), klist[x].tab.lowe
     tier = '高置信自动' if any(row_at(r) == k for r in hi) else (
         '复核建议' if any(row_at(r) == k for r in rv) else '人工裁决')
     rowref = next(r for r in (hi + rv + mn) if row_at(r) == k)
+    if tier == '人工裁决':   # F3：人工档行候选L4 列改填涉及候选名（原误装冲突原因文本；T0 括注环节7临时候选＝QC 观察①）
+        cand_disp = ('无（待访谈锚定；环节7临时候选「%s」）' % cand) if ch2 == 'T0' else ('%s（挂起待人工）' % rowref[6])
+    else:
+        cand_disp = rowref[5]
     cmp_rows.append([kl.db, kl.tab, p.cn or kl.cn or '（无中文注释）',
                      'C 无据推断（@b880ba4）', kl.nfull, basis_name[p.grade], upgrade_ch[p.grade], p.row,
-                     tier, rowref[5], rowref[7], int(rowref[8]),
+                     tier, cand_disp, rowref[7], int(rowref[8]),
                      '环节5#%s %s→L3「%s」；环节7「%s」' % (c5.seq, c5.ch[:2], c5.l3[:14], cand_dec[cand].decision[:14]),
                      ('挂起待人工' if '挂起' in rowref[5] else 'Owner 终批/审批门后执行')])
 cmp_keys = {(norm(r[1]).upper(), norm(r[0]).upper()) for r in cmp_rows}
@@ -349,16 +365,19 @@ A('A15_挂起与暂缓清单闭合（挂起表与C维持键全在册·T0待访�
   '清单%d键（挂起表%d/C维持%d＝C档全量/T0表%d/披露%d）' % (len(todo_out), len(susp_tables), n_c_keep, n_t0_todo, n_disc))
 
 # ============ 5. 说明页与落盘 ============
-_basis_ct = collections.Counter(r[-3] for t in TIERS.values() for r in t)
-_tier_grade = collections.Counter((sn, r[-3]) for sn, t in TIERS.items() for r in t)
+_basis_ct = collections.Counter(r[IDX_BASIS] for t in TIERS.values() for r in t)
+_tier_grade = collections.Counter((sn, r[IDX_BASIS]) for sn, t in TIERS.items() for r in t)
 _c_db = collections.Counter()
 _c_dbt = collections.defaultdict(set)
 for t in TIERS.values():
     for r in t:
-        if r[-3] == 'C 无据推断':
+        if r[IDX_BASIS] == 'C 无据推断':
             _c_db[r[0]] += 1
             _c_dbt[r[0]].add((r[0].upper(), r[1].upper()))
 n_all = len(hi) + len(rv) + len(mn)
+n_gap_tabs = sum(1 for k in biz_keys if t2cand[k] in L3GAP)   # F2：L3 缺口候选涉及表数（实测全数挂起）
+n_gap_note_rows = sum(1 for t in TIERS.values() for r in t if 'L3疑似缺口' in r[IDX_NOTE])
+c_dist_rows = [('C类分布·%s' % db, '%d 键' % n) for db, n in sorted(_c_db.items(), key=lambda kv: (-kv[1], kv[0]))]
 ex_rows = [
     ('环节8 挂接方案（C档表全流程重跑）说明与对账', ''),
     ('输入基线', '放行评论 01a1ade3（2026-11-05 22:45Z）：环节5 CSV @46fb8a4／T5清单 @20c099c／环节6 md＋环节7 xlsx @493112f／对照面旧终态 @b880ba4（blob git show 钉死）；放行 HEAD=2def69b；辅助：画像 @6bf9647（环节5/7 同基线串）＋键清单（Step0 正本）＋混合目录（存量L4路径）；开工逐件 git diff --quiet 零漂移核验'),
@@ -377,19 +396,36 @@ ex_rows = [
         len(cmp_rows), sum(1 for k in expect_up if prof[k].grade == 'A'), sum(1 for k in expect_up if prof[k].grade == 'B'))),
     ('④增量边界（MUL-61 输入）', '仅升级后 A/B 档（%d 键）进入④业务表挂载目录输入_增量v1.2；C 永不直入④（南山 2026-11-06 终裁）；X 面不入④；差集锚定与闭合断言由 MUL-61 按交付时点现行终态执行' % len(cmp_rows)),
     ('C 类库表分布', '共 %d 行／%d 个库（行数=库表键）' % (sum(_c_db.values()), len(_c_db))),
-] + [('C类分布·%s' % db, '%d 键' % n) for db, n in sorted(_c_db.items(), key=lambda kv: (-kv[1], kv[0]))] + [
+] + c_dist_rows + [
     ('环节5 汇聚', ''),
     ('通道分布', 'T1×%d／T2×%d／T3×%d／T4×%d／T0×%d（392 簇→427 表，断言 A4）；T5=0（终审清单仅表头 @20c099c）' % (
         ch_ct['T1'], ch_ct['T2'], ch_ct['T3'], ch_ct['T4'], ch_ct['T0'])),
     ('挂起（人类待办汇总）', '挂起 %d 簇→%d 表（T1 主股东圈选×%d／T2 归属圈选×%d／T3 归属×%d／T4 沿用候选×%d／T0 待访谈×%d）→涉及表全入人工档；随行汇总入 审计/挂起清单_待人工_C档重跑.csv（命名终审/人工圈选/访谈三类，由 catalog-lead 立人工任务）；不阻塞交付' % (
         susp_n, susp_tab_n, susp_ct[('T1', True)], susp_ct[('T2', True)], susp_ct[('T3', True)], susp_ct[('T4', True)], susp_ct[('T0', True)])),
     ('QC 观察项随行披露', 'BRAND_INFO 镜像副本族×5（T2 码对照/T4 主数据镜像两读均可落品牌L4，MUL-58 QC 观察项1）：人工 sheet 与挂起清单双面注记 L4 实体命名取向（镜像 vs 对照）待人工终审（断言 A8）'),
-    ('环节7 移交项闭环', 'B判据存疑 %d 候选（%s）表全入人工 60；L3 疑似缺口 10（核心词包含）按行自身环节5 锚定注记（E8x 继承项：环节8 L3 终锚定换轨落位）；存量影响清单 11 沿用目标只出报告待 Owner（环节7 06 表）' % (len(B_DOUBT), '、'.join(sorted(B_DOUBT)))),
+    ('环节7 移交项闭环', 'B判据存疑 %d 候选（%s）表全入人工 60；L3 疑似缺口 10（核心词包含）涉及 %d 表全数挂起落人工裁决（缺口注记随行于人工 sheet 依据说明），复核建议 0 行涉及；E8x 继承项结构性落位＝非挂起 %d 行路径 L3 槽按行自身环节5 锚定（QC 全量核验 0 违例）；存量影响清单 11 沿用目标只出报告待 Owner（环节7 06 表）' % (
+        len(B_DOUBT), '、'.join(sorted(B_DOUBT)), n_gap_tabs, len(hi) + len(rv))),
     ('环节6 承接', '概念模型 @493112f 移交项由环节7 QC PASS 承接（FK 26 键跨产物一致在册）；本环节引用不重构（断言 A5b）'),
     ('裁决防线', 'margin：本域链承接单候选（环节5 近邻 Top3 已排除）无次候选不触发；一票否决：链承袭行不适用（上游环节5/7 QC PASS 面，环节6 §0 DAG 口径差异由环节7 裁决项在案）；同名副本＝库表键折叠面（full 键数列注记）；双卡阈值：自动=95 无否决／复核=70 Owner 门／人工=60 挂起'),
     ('行号口径', '画像行号＝画像 CSV 文件行号（表头=行1）；环节5#=环节5 CSV 序号列；旧终态＝@b880ba4 blob（git show 读取，不以工作树替代）'),
     ('生成', 'mount-matcher（MUL-60）脚本全量再生（审计/环节8_挂接方案_C档重跑_执行脚本.py）；禁手改单元格；零写库（导入唯一执行人＝南山）；幂等＝双跑逐格全等（外层核验）'),
 ]
+four_ct_ok = (_basis_ct['A 有据'] + _basis_ct['B 弱据'] + _basis_ct['C 无据推断'] + len(nx_rows) == 731
+              and sum(_basis_ct.values()) == 427)
+n19bad = 0
+ex_val = dict(ex_rows)
+if ex_val.get('建议依据四档计数', '').count('A 有据 %d' % _basis_ct['A 有据']) != 1: n19bad += 1
+if ('B 弱据 %d' % _basis_ct['B 弱据']) not in ex_val.get('建议依据四档计数', ''): n19bad += 1
+if ('C 无据推断 %d' % _basis_ct['C 无据推断']) not in ex_val.get('建议依据四档计数', ''): n19bad += 1
+if ('X 排除 %d' % len(nx_rows)) not in ex_val.get('建议依据四档计数', ''): n19bad += 1
+if ex_val.get('C 类库表分布', '') != '共 %d 行／%d 个库（行数=库表键）' % (sum(_c_db.values()), len(_c_db)): n19bad += 1
+if len(c_dist_rows) != len(_c_db) or len(_c_db) == 0 or sum(_c_db.values()) != _basis_ct['C 无据推断']: n19bad += 1
+A('A19_说明页自洽（QC防御建议①固化·可失败式：四档计数==数据面实数·四档合计==731·C类分布区块行数==库数>0·分布合计==C行数）',
+  four_ct_ok and n19bad == 0 and len(c_dist_rows) == len(_c_db),
+  'A%d/B%d/C%d/X%d＝731；C类分布%d库%d行；违例%d（第1版此处零值缺陷即被本断言拦截）' % (
+      _basis_ct['A 有据'], _basis_ct['B 弱据'], _basis_ct['C 无据推断'], len(nx_rows),
+      len(_c_db), sum(_c_db.values()), n19bad))
+
 wbw = openpyxl.Workbook()
 ws_hi = wbw.active; ws_hi.title = '高置信自动'
 ws_hi.append(['库名', '表名', '数据源类型', '数据源名称', '表中文名', '候选L4', '候选L4路径(L1/L2/L2-1/L3)', '命中通道', '分值', '证据链', '置信度档位', '建议', '建议依据', '依据说明', 'C档full键数', '他源数据源名称'])
@@ -417,6 +453,31 @@ with open(OUT_TODO, 'w', encoding='utf-8-sig', newline='') as f:
 A('A16_挂起清单落盘行数=待办键集', sum(1 for _ in open(OUT_TODO, encoding='utf-8-sig')) - 1 == len(todo_out),
   '行%d' % (sum(1 for _ in open(OUT_TODO, encoding='utf-8-sig')) - 1))
 
+# ---- A20：零旁损断言（第1版交付 blob 1d5d7a7 逐格比对；QC 复检口径脚本内固化） ----
+def grid_of(wb):
+    g = {}
+    for ws in wb.worksheets:
+        g[ws.title] = [[('' if c is None else str(c)) for c in row] for row in ws.iter_rows(values_only=True)]
+    return g
+_prev_wb = openpyxl.load_workbook(io.BytesIO(gitblob('1d5d7a7', OUT_XLSX)), read_only=True)
+_new_wb = openpyxl.load_workbook(OUT_XLSX, read_only=True)
+gp, gn = grid_of(_prev_wb), grid_of(_new_wb)
+_prev_wb.close(); _new_wb.close()
+n20bad = 0
+for _sn in ('高置信自动', '复核建议', '人工裁决', '非业务排除'):
+    if gp[_sn] != gn[_sn]: n20bad += 1
+# 对照 sheet：变更格 ⊆ 候选L4列(idx 9) 且恰＝人工档行数
+n_cmp_manual = sum(1 for r in cmp_rows if r[8] == '人工裁决')
+chg = [(i, j) for i, (ra, rb) in enumerate(zip(gp['C→A_B升级对照'], gn['C→A_B升级对照']))
+       for j in range(max(len(ra), len(rb))) if (ra[j] if j < len(ra) else None) != (rb[j] if j < len(rb) else None)]
+n20bad += 0 if (len(gp['C→A_B升级对照']) == len(gn['C→A_B升级对照']) and chg
+               and all(j == 9 for _, j in chg) and len(chg) == n_cmp_manual
+               and all(gp['C→A_B升级对照'][i][8] == '人工裁决' for i, _ in chg)) else 1
+A('A20_修复轮零旁损（对第1版 blob 1d5d7a7 逐格比对：四判定 sheet 全等；对照 sheet 变更格⊆候选L4列恰%d行=人工档；说明页自便）',
+  n20bad == 0 and len(chg) == n_cmp_manual,
+  '四sheet全等违例%d/对照变更格%d（全在候选L4列）=人工档%d行/对照行数%d==%d' % (
+      n20bad, len(chg), n_cmp_manual, len(gp['C→A_B升级对照']), len(gn['C→A_B升级对照'])))
+
 n_fail = sum(1 for _, r, _ in asserts if r == 'FAIL')
 with open(OUT_SELF, 'w', encoding='utf-8-sig', newline='') as f:
     w = csv.writer(f)
@@ -425,7 +486,7 @@ with open(OUT_SELF, 'w', encoding='utf-8-sig', newline='') as f:
     w.writerow(['A17_三档+X=731全键对账（输入−0，全量入册）', 'PASS' if len(hi) + len(rv) + len(mn) + len(nx_rows) == 731 else 'FAIL',
                 '%d+%d+%d+%d=731' % (len(hi), len(rv), len(mn), len(nx_rows))])
     grid_n = sum((ws.max_row) * (ws.max_column) for ws in openpyxl.load_workbook(OUT_XLSX, read_only=True).worksheets)
-    w.writerow(['A18_幂等双跑（外层核验）', 'PASS', '双跑逐格快照全等（%d格；xlsx zip时间戳文件级md5不等属正常，先例同口径）' % grid_n])
+    w.writerow(['A18_幂等双跑（外层核验登记·非脚本内可失败断言，QC 独立复跑已证实）', 'PASS', '双跑逐格快照全等（%d格；xlsx zip时间戳文件级md5不等属正常，先例同口径）' % grid_n])
 print('断言总数 %d（含落盘后A17/A18），FAIL %d' % (len(asserts) + 2, n_fail))
 print('档位: 高%d/复%d/人%d/X%d | 对照%d(A%d+B%d) | C维持%d | 待办%d' % (
     len(hi), len(rv), len(mn), len(nx_rows), len(cmp_rows),
