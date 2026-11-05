@@ -1,0 +1,32 @@
+﻿断言,结果,明细
+U1_输入基线双钉死（画像=6abd034 md5／环节8=45502e3 md5）,PASS,画像 md5=e7f08a50a51f2e6d1ee6355522123d25
+U1b_环节8 基线 blob md5（git show 45502e3）,PASS,xlsx md5=5a9ebde2dc19096d407fecbecf803094
+U1c_环节8 现行 HEAD 实取＝基线 commit（无前移）,PASS,git log -1=45502e3
+U2_键集对账（画像898全在册·不在册0·唯一性以计数断言）,PASS,画像键898（唯一898）／在册键1491／交集898／不在册0（清单：空）
+U2b_画像档分布复核,PASS,"{'C': 775, 'B': 109, 'A': 14}"
+U10_双跑幂等零差,PASS,双跑全格差=0
+U3_升级谓词恰121行（A3/B118·104键）,PASS,A档3行2键／B档118行102键＝121行104键
+U3b_升级行全部为「因无画像基线标C」签名（五级未命中×表画像未覆盖）,PASS,冲突原因签名吻合 121/121（全簿 C 行=1061 亦全数此签名，见 U3c）
+U3c_升级前后 C 行均全在人工裁决（C 全在人工口径不变）,PASS,基线 C 行按 sheet={'人工裁决': 1061}；升级行 sheet=人工裁决 121/121
+U4_三类维持边界恰对账（A键B档16行/B键B档10行/C键B档53行/C键C档940行）,PASS,"A键B档16{'人工裁决': 16}／B键B档10{'高置信自动': 2, '人工裁决': 8}／C键B档53{'高置信自动': 8, '复核建议': 16, '人工裁决': 29}／C键C档940"
+U4b_A/B 键升级行覆盖对账（123键∩在册：104键动、19键已在B档不动）,PASS,A14+B109=123键；升级104键；维持19键（A档12＋B档7）
+U6_全簿零旁损（数据面恰242格=121行×2列；说明面恰23格；无越界格）,PASS,diff格数=265（数据242＋说明23）；越界格=[]
+U7_C 行与其余行零改动（非升级行数据面零触碰）,PASS,非升级行数据面触碰格=0
+U7b_其余列零漂移（升级行仅动第13/14列＝建议依据/依据说明）,PASS,数据面越界列=[]
+U5_升级后四档计数（A547/B197/C940/X274=1958·全在册枚举受控）,PASS,"{'A 有据': 547, 'B 弱据': 197, 'C 无据推断': 940, 'X 排除（非业务）': 274}"
+U5b_人工裁决 sheet 档位（A15/B171/C940）,PASS,"{'A 有据': 15, 'B 弱据': 171, 'C 无据推断': 940}"
+U8_说明页 C 类分布随动（恰18格：17库清零＋image_ai 2→1；C 行余34库）,PASS,"变动格=['mms_db:29 行（库表键 29 个）→0 行（库表键 0 个）', 'Honghu:18 行（库表键 9 个）→0 行（库表键 0 个）', 'lemai_db:10 行（库表键 10 个）→0 行（库表键 0 个）', 'mobile_db:10 行（库表键 10 个）→0 行（库表键 0 个）', 'retail_cps:10 行（库表键 10 个）→0 行（库表键 0 个）', 'yougou_union:7 行（库表键 7 个）→0 行（库表键 0 个）', 'ias:6 行（库表键 5 个）→0 行（库表键 0 个）', 'promotion_db:6 行（库表键 3 个）→0 行（库表键 0 个）', 'U_PT_PFR:5 行（库表键 5 个）→0 行（库表键 0 个）', 'yitian_b2c_db:5 行（库表键 5 个）→0 行（库表键 0 个）', 'be_merchandising:3 行（库表键 3 个）→0 行（库表键 0 个）', 'disconf:3 行（库表键 1 个）→0 行（库表键 0 个）', 'ai_label:2 行（库表键 1 个）→0 行（库表键 0 个）', 'bdc_robot:2 行（库表键 1 个）→0 行（库表键 0 个）', 'image_ai:2 行（库表键 2 个）→1 行（库表键 1 个）', 'yg_order_db:2 行（库表键 2 个）→0 行（库表键 0 个）', 'his_db:1 行（库表键 1 个）→0 行（库表键 0 个）', 'sms_email_db:1 行（库表键 1 个）→0 行（库表键 0 个）']"
+U8b_说明页计数与数据面一致（B13/B14 重算相等）,PASS,B13前缀=A 有据 547（高13/复519/人15）…／B14头=共 940 行／34 个库（…／实测C=940行34库
+U9_依据说明纯追加121/121＋注记含画像commit与档位121/121＋非业务标记iff画像=是121/121,PASS,纯追加121／注记完整121／非业务标记行=97（键grain 83 键，含A档3行全量）
+U9b_升级后建议依据值枚举受控（A 有据/B 弱据）,PASS,A档行→A 有据；B档行→B 弱据
+U12_行数与 sheet 序不变（数据sheet行数恒定·5 sheet）,PASS,说明sheet 91→92行（+1台账行）；数据sheet行数零变
+U11_落盘保真（重读零差）,PASS,重读格差=0
+附:升级A档行清单,,行111 bdc_robot.user；行150 bdc_robot.user；行161 image_ai.user
+附:升级B档行号清单(118行),,14；129；130；131；132；133；134；135；136；137；139；140；141；142；143；144；145；146；147；148；149；151；162；163；164；165；166；167；168；169；170；171；172；173；174；175；176；177；178；179；180；181；184；185；186；187；188；189；190；191；193；194；195；196；197；198；199；200；201；202；203；204；205；206；207；208；209；210；211；212；213；214；215；216；217；218；219；220；221；222；223；224；225；226；227；229；230；231；232；233；234；235；237；238；239；501；502；503；504；505；1108；1109；1110；1111；1112；1114；1115；1116；1117；1118；1119；1120；1121；1122；1124；1125；1126；1127
+附:维持A键B档行号(16行),,人工裁决:159；人工裁决:241；人工裁决:297；人工裁决:299；人工裁决:300；人工裁决:404；人工裁决:409；人工裁决:410；人工裁决:452；人工裁决:458；人工裁决:459；人工裁决:473；人工裁决:474；人工裁决:482；人工裁决:485；人工裁决:891
+附:维持C键B档行号(53行),,高置信自动:15；高置信自动:16；高置信自动:17；高置信自动:20；高置信自动:21；高置信自动:22；高置信自动:23；高置信自动:24；复核建议:521；复核建议:522；复核建议:523；复核建议:524；复核建议:525；复核建议:526；复核建议:527；复核建议:528；复核建议:529；复核建议:530；复核建议:531；复核建议:532；复核建议:533；复核建议:534；复核建议:535；复核建议:536；人工裁决:36；人工裁决:45；人工裁决:46；人工裁决:55；人工裁决:113；人工裁决:114；人工裁决:115；人工裁决:116；人工裁决:117；人工裁决:125；人工裁决:126；人工裁决:127；人工裁决:128；人工裁决:154；人工裁决:155；人工裁决:157；人工裁决:158；人工裁决:359；人工裁决:370；人工裁决:377；人工裁决:416；人工裁决:420；人工裁决:421；人工裁决:422；人工裁决:453；人工裁决:460；人工裁决:465；人工裁决:466；人工裁决:467
+附:非业务=是升级行键清单(83键),,ai_label.data_batch_relation；bdc_robot.user；be_merchandising.sales_channel_permission_rule；be_merchandising.sys_standard；disconf.role_resource；honghu.ck_customsdocking；honghu.getapilog；honghu.pl_fp_fxs_kuc_error；honghu.sys_codebyuserno_list；honghu.sys_fieldpermissions；honghu.sys_uploadfile；honghu.sys_user_role；honghu.表名；ias.bs_ai_model；ias.bs_sys_data_dict；ias.bs_sys_enum_dict；ias.bs_unit_brand_rel_cfg；image_ai.user；lemai_db.tbl_lemai_data_authorization；lemai_db.tbl_lemai_dropdown_options；lemai_db.tbl_lemai_flow_info；lemai_db.tbl_lemai_live_card_module_element_cell；lemai_db.tbl_lemai_live_card_module_element_image；lemai_db.tbl_lemai_live_card_module_element_table；lemai_db.tbl_lemai_live_card_module_element_text；lemai_db.tbl_lemai_module_element_shape；lemai_db.tbl_psd_font；lemai_db.tbl_resource_white_list；mms_db.tbl_merchant_api；mms_db.tbl_merchant_api_abnormal_alarm；mms_db.tbl_merchant_api_analyze_appkey；mms_db.tbl_merchant_api_analyze_detail；mms_db.tbl_merchant_api_analyze_interface；mms_db.tbl_merchant_api_analyze_interface_day；mms_db.tbl_merchant_api_category；mms_db.tbl_merchant_api_error；mms_db.tbl_merchant_api_error_mapper；mms_db.tbl_merchant_api_example；mms_db.tbl_merchant_api_filter；mms_db.tbl_merchant_api_interceptor；mms_db.tbl_merchant_api_interceptor_mapper；mms_db.tbl_merchant_api_license；mms_db.tbl_merchant_api_monitor_early_warning；mms_db.tbl_merchant_api_monitor_lock；mms_db.tbl_merchant_api_monitor_template_detail；mms_db.tbl_merchant_api_validator；mms_db.tbl_merchant_api_visit_counter；mms_db.tbl_merchant_static_route；mms_db.tbl_merchant_user；mms_db.tbl_sp_limit_brand；mms_db.tbl_sp_limit_brand_cat；mms_db.tbl_sp_limit_cat；mobile_db.tbl_mobile_cms_activity_navigation；mobile_db.tbl_mobile_cms_module；mobile_db.tbl_mobile_cms_navigation；mobile_db.tbl_mobile_push_seq_no；mobile_db.tbl_systemmg_sequence；promotion_db.tbl_cms_commodity_recommend_set；promotion_db.tbl_cms_projects_tags_rel；retail_cps.authority；retail_cps.base_data；retail_cps.coding_rule；retail_cps.lookup；retail_cps.lookup_entry；retail_cps.module_info；retail_cps.module_role_rel；retail_cps.sync_state；retail_cps.user_department_rel；u_pt_pfr.brand_all_region_cfg；u_pt_pfr.bs_replenish_endtime_set；u_pt_pfr.rep_analysis_brand_push_set；yg_order_db.bc_stop_capture；yg_order_db.tbl_systemmg_sequence；yitian_b2c_db.tbl_authority_role；yitian_b2c_db.tbl_data_object；yitian_b2c_db.tbl_systemmgt_group；yitian_b2c_db.tbl_systemmgt_user_role；yougou_union.tbl_union_dictionary；yougou_union.tbl_union_dictionary_column；yougou_union.tbl_union_dynamic_datamodel；yougou_union.tbl_union_host；yougou_union.tbl_union_system_role_module；yougou_union.tbl_union_system_role_unionnature
+附:升级行数,,A档3行2键＋B档118行102键＝121行（104库表键）
+附:产物md5,,56301d287a6acd0033761e7c261ca1f8
+附:输入md5,,画像=e7f08a50a51f2e6d1ee6355522123d25／xlsx基线=5a9ebde2dc19096d407fecbecf803094
+附:零写库声明,,本脚本仅读 git blob/CSV/XLSX 并写 产物xlsx＋审计CSV×2；无任何数据库/网络写入通道
