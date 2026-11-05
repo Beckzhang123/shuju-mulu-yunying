@@ -24,7 +24,7 @@ RD = REPO + '/20261105_数据目录挂载任务'
 OUT_XLSX = RD + '/产物/环节8_挂接方案_数据目录挂载.xlsx'
 OUT_SELF = RD + '/审计/自检记录_环节8_挂接方案_数据目录挂载.csv'
 OUT_NONBIZ = RD + '/审计/非业务表排除清单_环节8_数据目录挂载.csv'
-BASELINE = '462797f'
+BASELINE = '3205595'
 
 asserts = []
 def A(name, ok, detail=''):
@@ -418,6 +418,7 @@ def cascade_l0_l3(dbt, fs, cn):
         j = inter / len(fs | sig)
         if j >= 0.6: best.append((j, l4x, pl1, '目录表%s@%s' % (relx, dbx)))
     if best:
+        best.sort()   # 确定性序（防 PYTHONHASHSEED 漂移）；并列同候选多源时取首源并列计数
         top_j = max(b[0] for b in best)
         tops = [b for b in best if b[0] == top_j]
         cids = {b[1] for b in tops}
@@ -428,8 +429,9 @@ def cascade_l0_l3(dbt, fs, cn):
                 if candx == b[1]: inter_n = max(inter_n, len(fs & sig))
             for sig, l4x, pl1, dbx, relx in cat_sig:
                 if l4x == b[1]: inter_n = max(inter_n, len(fs & sig))
-            ev = ('L2命中：字段集中名集Jaccard=%.2f（中文同名字段%d）×%s；'
-                  '主键信号不可用（输入无主键列，与零售先例同口径，留人工复核）' % (top_j, inter_n, b[3]))
+            tie_note = '（同候选并列%d源，全成员：%s）' % (len(tops), '、'.join(t[3] for t in tops)) if len(tops) > 1 else ''
+            ev = ('L2命中：字段集中名集Jaccard=%.2f（中文同名字段%d）×%s%s；'
+                  '主键信号不可用（输入无主键列，与零售先例同口径，留人工复核）' % (top_j, inter_n, b[3], tie_note))
             veto = sug_l1 and b[2] and b[2] != sug_l1
             if veto:
                 return ('L2结构签名', 85, b[1], effective_target(b[1])[1], ev + '；否决：候选L1「%s」×库建议L1「%s」' % (b[2], sug_l1))
@@ -605,7 +607,7 @@ l3gap_note = '、'.join(sorted(L3GAP))
 bd_note = '、'.join(sorted(B_DOUBT))
 ex_rows = [
     ('环节8 挂接方案（数据目录挂载）说明与对账', ''),
-    ('输入基线', 'commit %s（环节5 CSV 5321fbc／环节6 md 7ea3678／环节7 xlsx 462797f，逐文件 git diff --quiet 校验通过后开工）' % BASELINE),
+    ('输入基线', 'commit %s（环节5 CSV 5321fbc／环节6 md d40efba（QC次要②）／环节7 xlsx 3205595（QC必改1销项后），逐文件 git diff --quiet 校验通过后开工）' % BASELINE),
     ('输入', ''),
     ('输入件', '输入/数据目录挂载任务20261105.xlsx（56,653 行×7 列：oracle 40,901/mysql 11,586/sqlserver 4,166）'),
     ('口径裁定', '物理副本口径＝数据源类型+数据源名称+数据库名+表名全键（catalog-lead 2026-11-05 裁定，MUL-33 描述存档）：全键 1,958／库表 1,496／裸表名 1,226'),
