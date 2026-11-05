@@ -1,0 +1,1217 @@
+===== [0] =====
+表名: tbl_merchant_api_analyze_appkey
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API报表-appkey时统计表
+表中文名环节2: API报表-appkey时统计表
+字段数: 11
+度量类: 6
+日期类: 3
+主体类: 0
+内容类: 0
+字段清单: [id=主键; app_key=appkey主键; create_time=记录时间; time_quantum=统计时间段 yyyy-MM-dd hh24:00:00; call_count=调用次数; valid_call_count=有效调用次数; sucess_call_count=成功调用次数; fail_call_count=失败调用次数; max_frequency=最高频率; avg_ex_time=平均执行时间(ms）; max_appkey_nums=最大appkey并发数]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [1] =====
+表名: tbl_merchant_api_analyze_appkey_day
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API报表-appkey日统计表
+表中文名环节2: API报表-appkey日统计表
+字段数: 11
+度量类: 7
+日期类: 2
+主体类: 1
+内容类: 0
+字段清单: [id=主键; app_key=appkey主键; create_time=记录时间; time_quantum=记录时间段yyyy-MM-dd; call_count=调用次数; valid_call_count=有效调用次数; sucess_call_count=成功调用次数; fail_call_count=失败调用次数; max_frequency=最高频率; order_qty=订单数量; order_money=下单金额]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [2] =====
+表名: tbl_merchant_api_analyze_detail
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API报表-时统计原数据表
+表中文名环节2: API报表-时统计原数据表
+字段数: 11
+度量类: 5
+日期类: 3
+主体类: 0
+内容类: 0
+字段清单: [id=主键; app_key=appkey; api_id=api主键; create_time=记录时间; time_quantum=统计时间段 如：yyyy-MM-dd hh24:00:00; call_count=调用次数; valid_call_count=有效调用次数; sucess_call_count=成功调用次数; fail_call_count=失败调用次数; max_frequency=最高频率; avg_ex_time=平均执行时间(ms）]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [3] =====
+表名: tbl_merchant_api_analyze_interface
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API报表-时统计表
+表中文名环节2: API报表-时统计表
+字段数: 11
+度量类: 6
+日期类: 3
+主体类: 0
+内容类: 0
+字段清单: [id=主键; api_id=api主键; create_time=记录时间; time_quantum=统计时间段 yyyy-MM-dd hh:00:00; call_count=调用次数; valid_call_count=有效调用次数; sucess_call_count=成功调用次数; fail_call_count=失败调用次数; max_frequency=最高频率; avg_ex_time=平均执行时间(ms）; max_appkey_nums=最大appkey并发数]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [4] =====
+表名: tbl_merchant_api_analyze_interface_day
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API报表-日统计表
+表中文名环节2: API报表-日统计表
+字段数: 11
+度量类: 6
+日期类: 3
+主体类: 0
+内容类: 0
+字段清单: [id=主键; api_id=api主键; create_time=记录时间; time_quantum=记录统计时间段yyyy-MM-dd; call_count=调用次数; valid_call_count=有效调用次数; sucess_call_count=成功调用次数; fail_call_count=失败调用次数; max_frequency=最高频率; avg_ex_time=平均执行时间(ms）; max_appkey_nums=最大appkey并发数]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [5] =====
+表名: tbl_merchant_api_category
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API类别表
+表中文名环节2: API类别表
+字段数: 9
+度量类: 0
+日期类: 2
+主体类: 3
+内容类: 1
+字段清单: [id=主键; category_code=类别代码; category_name=类别名称; category_description=类别描述; creator=创建人; created=创建时间; modifier=修改人; modified=修改时间; ownership=归属系统]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [6] =====
+表名: tbl_merchant_api_error
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API错误表
+表中文名环节2: API错误表
+字段数: 9
+度量类: 0
+日期类: 2
+主体类: 0
+内容类: 0
+字段清单: [id=主键; error_code=错误代码; error_description=错误描述; error_solution=错误解决方案; order_no=排序号; creator=创建人; created=创建时间; modifier=修改人; modified=修改时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [7] =====
+表名: tbl_merchant_api_error_mapper
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API错误映射表
+表中文名环节2: API错误映射表
+字段数: 3
+度量类: 0
+日期类: 0
+主体类: 0
+内容类: 0
+字段清单: [id=主键; api_id=API ID,tbl_merchant_api.id; error_id=错误id，tbl_merchant_api_error.id]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [8] =====
+表名: tbl_merchant_api_example
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API示例数据表
+表中文名环节2: API示例数据表
+字段数: 8
+度量类: 1
+日期类: 2
+主体类: 1
+内容类: 0
+字段清单: [id=主键; example_category=示例类别(JSON,XML); example_data=示例数据; api_id=API ID; creator=创建人; created=创建时间; modifier=修改人; modified=修改时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [9] =====
+表名: tbl_merchant_api_faq
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API常见问题
+表中文名环节2: API常见问题
+字段数: 8
+度量类: 0
+日期类: 1
+主体类: 1
+内容类: 0
+字段清单: [id=主键; subject=主题; content=正文; creator=创建者; created=创建时间; modifier=修改者; modified=修改间; category_id=API分类ID]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [10] =====
+表名: tbl_merchant_api_filter
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API过滤器表
+表中文名环节2: API过滤器表
+字段数: 10
+度量类: 0
+日期类: 2
+主体类: 1
+内容类: 1
+字段清单: [id=主键; identifier=标识符; filter_class=过滤器类; filter_rule=过滤器规则列表(内容以逗号分隔); order_no=排序号; creator=创建人; created=创建时间; modifier=修改人; modified=修改时间; description=描述]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [11] =====
+表名: tbl_merchant_api_interceptor
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API拦截器表
+表中文名环节2: API拦截器表
+字段数: 8
+度量类: 0
+日期类: 2
+主体类: 1
+内容类: 0
+字段清单: [id=主键; identifier=标识符; interceptor_class=拦截器类; creator=创建人; created=创建时间; modifier=修改人; modified=修改时间; description=描述]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [12] =====
+表名: tbl_merchant_api_interceptor_mapper
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API拦截器映射表
+表中文名环节2: API拦截器映射表
+字段数: 5
+度量类: 0
+日期类: 0
+主体类: 1
+内容类: 0
+字段清单: [id=主键; interceptor_id=拦截器ID; ref_id=引用ID(分两种值：API业务实现者ID,API版本ID); order_no=排序号; ref_type=引用类型(分两种值：1=应用级, 2=系统级)]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [13] =====
+表名: tbl_merchant_api_latest_news
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API最新动态
+表中文名环节2: API最新动态
+字段数: 7
+度量类: 0
+日期类: 1
+主体类: 0
+内容类: 0
+字段清单: [id=主键; subject=主题; content=正文; creator=创建者; created=创建时间; modifier=修改者; modified=修改间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [14] =====
+表名: tbl_merchant_api_license
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API许可表
+表中文名环节2: API许可表
+字段数: 5
+度量类: 0
+日期类: 1
+主体类: 0
+内容类: 0
+字段清单: [id=主键; api_id=api主键; key_id=AppKeyId; licensor=许可人; licensed=许可时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [15] =====
+表名: tbl_merchant_api_monitor_early_warning
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API预警统计
+表中文名环节2: API预警统计
+字段数: 7
+度量类: 4
+日期类: 1
+主体类: 0
+内容类: 0
+字段清单: [id=主键; app_key=appkey; time_quantum=统计时间段yyyy-MM-dd; warm_appkey_call_count=AppKey日调用次数预警（次数）; warm_day_call_count=单接口日调用次数预警（次数）; warm_rate_count=单接口频率预警（次数）; warm_success_count=单接口调用成功率预警（次数）]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [16] =====
+表名: tbl_merchant_api_monitor_lock
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: api锁定记录
+表中文名环节2: api锁定记录
+字段数: 10
+度量类: 1
+日期类: 3
+主体类: 1
+内容类: 0
+字段清单: [id=主键; app_key=appkey编号; api_id=api编号; lock_type=锁定类型 0：频率锁定  1：流量锁定; lock_time=锁定时间; lock_hour=锁定时长; lock_status=锁定状态1:已锁定 0:已解除; update_time=更新时间; unlock_time=预计解锁时间; update_user=修改人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [17] =====
+表名: tbl_merchant_api_monitor_template_detail
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: api监控模板明细
+表中文名环节2: api监控模板明细
+字段数: 10
+度量类: 5
+日期类: 2
+主体类: 1
+内容类: 1
+字段清单: [id=主键; template_no=模板编号; api_id=模板名称; frequency=周用频率上限; frequency_unit=频率单位; call_num=调用次数上限; is_frequency=是否启用频率控制:0否,1是; is_call_num=是否启用日调用次数控制:0否,1是; create_time=创建时间; update_time=修改时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [18] =====
+表名: tbl_merchant_api_validator
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API校验器表
+表中文名环节2: API校验器表
+字段数: 10
+度量类: 0
+日期类: 2
+主体类: 1
+内容类: 0
+字段清单: [id=主键; identifier=标识符; validator_class=校验器实现类; message_pattern=校验消息PATTERN; message_key=校验消息KEY; creator=创建人; created=创建时间; modifier=修改人; modified=修改时间; description=描述]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [19] =====
+表名: tbl_merchant_api_visit_counter
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: API访问计数器
+表中文名环节2: API访问计数器
+字段数: 5
+度量类: 1
+日期类: 1
+主体类: 1
+内容类: 0
+字段清单: [id=主键; visitor=访问者(商家); visitor_ip=访问者IP; visit_count=访问计数; visit_timestamp=访问时间戳]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [20] =====
+表名: tbl_merchant_consignmentadress
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: 商家发货地址设置表
+表中文名环节2: 商家发货地址设置表
+字段数: 11
+度量类: 0
+日期类: 1
+主体类: 7
+内容类: 0
+字段清单: [id=id; supply_id=商家id; consignment_name=发货人姓名; phone=发货人手机; tell=发货人电话; post_code=发货人邮编; area=发货人地区; adress=发货人地址; creater=创建人; create_time=创建时间; remark=备注]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [21] =====
+表名: tbl_merchant_static_route
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: 招商静态文件分发路由表
+表中文名环节2: 招商静态文件分发路由表
+字段数: 7
+度量类: 0
+日期类: 1
+主体类: 0
+内容类: 0
+字段清单: [id=主键; host_name=主机ip地址; port=端口; user_name=用户名; password=密码; path=分发路径; created=创建时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [22] =====
+表名: tbl_merchant_taobao_itemcat
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: 淘宝商品导入-淘宝类目关系表
+表中文名环节2: 淘宝商品导入-淘宝类目关系表
+字段数: 8
+度量类: 0
+日期类: 1
+主体类: 4
+内容类: 1
+字段清单: [cid=商品所属类目ID; parent_cid=父类目ID=0时，代表的是一级的类目; name=类目名称; is_parent=该类目是否为父类目(即：该类目是否还有子类目); status=状态。[normal(正常),deleted(删除)]; sort_order=排列序号; operater=同步操作员; operated=同步时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [23] =====
+表名: tbl_merchant_user
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: 商家用户权限表
+表中文名环节2: 商家用户权限表
+字段数: 16
+度量类: 0
+日期类: 1
+主体类: 1
+内容类: 1
+字段清单: [id=主键; merchant_code=商家（供应商）编码; user_name=名称; login_name=登录名; password=密码; mobile_code=手机; email=邮箱地址; emailstatus=邮箱地址校验状态; creater=创建人; create_time=创建时间; status=状态; remark=备注; is_administrator=是否管理员0不是 1是; delete_flag=删除标志 0表示已删除 1表示未删除; is_yougou_admin=是否优购管理员0不是 1是; strength=密码强度]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [24] =====
+表名: tbl_sp_limit_brand
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: 招商商家品牌权限表
+表中文名环节2: 招商商家品牌权限表
+字段数: 3
+度量类: 0
+日期类: 0
+主体类: 2
+内容类: 0
+字段清单: [id=主键; supply_id=供应商ID; brand_no=品牌编号]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [25] =====
+表名: tbl_sp_limit_brand_cat
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: 商家中心商家品牌--分类关系表
+表中文名环节2: 商家中心商家品牌--分类关系表
+字段数: 3
+度量类: 0
+日期类: 0
+主体类: 2
+内容类: 0
+字段清单: [id=主键; brand_id=品牌ID; cat_id=分类ID]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [26] =====
+表名: tbl_sp_limit_cat
+数据库名: mms_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src2
+所属系统提示(主源同源基线): ["优购商城(mms_db)"]
+表中文名源值: 招商商家分类权限表
+表中文名环节2: 招商商家分类权限表
+字段数: 4
+度量类: 0
+日期类: 0
+主体类: 3
+内容类: 0
+字段清单: [id=主键; supply_id=供应商ID; cat_no=分类编号; struct_name=分类结构]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_merchant_active_commodity", "tbl_merchant_active_signup", "tbl_merchant_api_analyze_ip", "tbl_merchant_api_key", "tbl_merchant_api_monitor_invalid_ip", "tbl_merchant_api_monitor_ip_blacklist", "tbl_merchant_api_partner", "tbl_merchant_authority", "tbl_merchant_commodity_pics", "tbl_merchant_common_logisticscompany", "tbl_merchant_consumable", "tbl_merchant_favorite_classify", "tbl_merchant_favorite_commodity", "tbl_merchant_feeback", "tbl_merchant_feeback_reply", "tbl_merchant_grant_consumable", "tbl_merchant_help_content", "tbl_merchant_help_img", "tbl_merchant_image_jms", "tbl_merchant_layout_commodity", "tbl_merchant_notice", "tbl_merchant_pics_catalog", "tbl_merchant_qa_back_wareh", "tbl_merchant_rejected_address", "tbl_merchant_report_index", "tbl_merchant_role", "tbl_merchant_role_authority", "tbl_merchant_taobao_access_track", "tbl_merchant_taobao_item", "tbl_merchant_taobao_item_cat_prop", "tbl_merchant_taobao_item_cat_prop_value", "tbl_merchant_taobao_item_extend", "tbl_merchant_taobao_item_extend_yougou_prop_value", "tbl_merchant_taobao_item_img", "tbl_merchant_taobao_item_prop", "tbl_merchant_taobao_item_prop_img", "tbl_merchant_taobao_item_prop_value", "tbl_merchant_taobao_item_sku", "tbl_merchant_taobao_topapp", "tbl_merchant_taobao_yougou_brand"]
+同库基线BI根名参考: ["电商营销活动×2", "商家耗材×2", "服务请求管理×2", "退换货信息×2", "电商商品档案×1", "快递公司×1", "商家帮助内容×1", "电商店铺运营×1", "内容管理×1", "综合分析×1", "平台商品档案商品档案×1", "平台商品档案导入转换×1", "平台商品属性映射属性值转换结果×1", "平台商品档案商品图片×1", "平台商品档案属性字典×1", "平台商品档案属性图片×1", "平台商品档案属性值字典×1", "平台商品档案SKU×1", "商家培训课程×1", "全渠道订单管理×1"]
+同族变体组(898内): []
+
+===== [27] =====
+表名: tbl_mobile_cms_activity
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 页面表
+表中文名环节2: 页面表
+字段数: 14
+度量类: 0
+日期类: 2
+主体类: 3
+内容类: 5
+字段清单: [id=页面id; activity_name=页面名称; top_name=顶部标题; product_line_code=关联平台; share_img=分享图片; share_content=分享内容; type=落地页类型; type_bg=背景类型(1:背景图片;2:背景颜色); bg=背景图片链接或者颜色值; is_display=是否启用(0：停用  1：启用); is_delete=是否删除(0：未删除  1：删除); create_time=创建时间; update_time=修改时间; operator=操作人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [28] =====
+表名: tbl_mobile_cms_activity_navigation
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 页面频道关联表
+表中文名环节2: 页面频道关联表
+字段数: 4
+度量类: 0
+日期类: 0
+主体类: 0
+内容类: 0
+字段清单: [id=主键id; navigation_id=频道页id; activity_id=页面id; sort_no=排序编号]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [29] =====
+表名: tbl_mobile_cms_category_level2
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 二级分类及其关联下属维度关系表
+表中文名环节2: 二级分类及其关联下属维度关系表
+字段数: 10
+度量类: 3
+日期类: 2
+主体类: 4
+内容类: 1
+字段清单: [id=主键id; category_id=二级分类id; filter_name=筛选条件(销售分类、品牌、商品属性、排序等key); filter_value=刷选条件的value值(销售分类、品牌、商品属性、排序等id); name=筛选条件名称; dimensions=维度标记(1:一级销售分类;2:二级销售分类;3:品牌;4:商品属性;5:排序); deleted=是否删除(1:删除；0：未删除); create_time=创建时间; update_time=修改时间; operator=操作员]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [30] =====
+表名: tbl_mobile_cms_classify_relation
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 分类及其关联下属维度关系表
+表中文名环节2: 分类及其关联下属维度关系表
+字段数: 10
+度量类: 3
+日期类: 2
+主体类: 4
+内容类: 1
+字段清单: [id=主键id; category_id=分类id; filter_name=筛选条件(销售分类、品牌、商品属性、排序等key); filter_value=刷选条件的value值(销售分类、品牌、商品属性、排序等id); name=筛选条件名称; dimensions=维度标记(1:一级销售分类;2:二级销售分类;3:品牌;4:商品属性;5:排序;6:关键字;7:三级销售分类); deleted=是否删除(1:删除；0：未删除); create_time=创建时间; update_time=修改时间; operator=操作人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [31] =====
+表名: tbl_mobile_cms_module
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 页面模块表
+表中文名环节2: 页面模块表
+字段数: 25
+度量类: 0
+日期类: 5
+主体类: 5
+内容类: 3
+字段清单: [id=模块id; module_name=模块名称; ref_title=ref统计标题; module_style=模块样式; module_type=模块类型(1：普通模块 2：推荐功能模块 3：轮播图4：优购快报); sort_no=排序编号; space=模块间距(上下); space_lr=模块间距(左右); width=模块宽度; height=模块高度; start_time=开始时间; end_time=结束时间; remind_time=提醒时间; create_time=创建时间; update_time=修改时间; is_display=是否启用(0：停用  1：启用); is_delete=是否删除(0：未删除  1：删除); navigation_id=频道id; operator=操作人; type_bg=背景类型(1:背景图片;2:背景颜色); bg=背景图片链接或者颜色值; font_color=字体颜色; title_color=标题颜色; rows=可编辑推荐模块-行; cols=可编辑推荐模块-列]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [32] =====
+表名: tbl_mobile_cms_module_commodity
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 页面模块商品表
+表中文名环节2: 页面模块商品表
+字段数: 7
+度量类: 0
+日期类: 2
+主体类: 1
+内容类: 0
+字段清单: [id=主键id; commodity_code=商品编号; module_id=模块表id; sort_no=排序编号; create_time=创建时间; update_time=修改时间; operator=操作人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [33] =====
+表名: tbl_mobile_cms_module_details
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 页面模块子表
+表中文名环节2: 页面模块子表
+字段数: 20
+度量类: 0
+日期类: 4
+主体类: 2
+内容类: 4
+字段清单: [detail_id=主键id; title=标题名称; subtitle=子标题名称; imgurl=图片地址; sort_no=排序编号; subtype=链接类型; skiptype=跳转类型; common_id=基础id; linkurl=链接url; content=文字内容; sub_start_time=开始时间; sub_end_time=结束时间; width=模块宽度; height=模块高度; left=距左边距离; top=距顶部距离; create_time=创建时间; update_time=修改时间; module_id=模块id; operator=操作人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [34] =====
+表名: tbl_mobile_cms_navigation
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 页面频道表
+表中文名环节2: 页面频道表
+字段数: 8
+度量类: 0
+日期类: 2
+主体类: 0
+内容类: 1
+字段清单: [id=频道页id; navigation_name=navigation名称; product_line_code=关联平台; is_display=是否启用(0：停用  1：启用); is_delete=是否删除(0：未删除  1：删除); create_time=创建时间; update_time=修改时间; operator=操作人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [35] =====
+表名: tbl_mobile_cms_topics_tag
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 最优惠活动标签配置表
+表中文名环节2: 最优惠活动标签配置表
+字段数: 5
+度量类: 0
+日期类: 0
+主体类: 2
+内容类: 3
+字段清单: [tag_id=标签id; topics_id=活动ID; tag_name=标签名称; tag_sort=标签所配置的商品类别; tag_sort_name=标签配置的商品类别的名称]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [36] =====
+表名: tbl_mobile_push_manage
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: push模板
+表中文名环节2: push模板
+字段数: 14
+度量类: 0
+日期类: 4
+主体类: 3
+内容类: 1
+字段清单: [id=主键id; type=推送类型,1.订单,2.物流,3.优惠券; content=推送内容; page_sign=页面标识; is_active=是否启用; is_send_now=是否立刻发送.0.否,1.是; start_push_time=开始发送时间(为空时,是指当前时间); end_push_time=结束更新时间(为空时,是指当前时间); start_push_interval=开始发送的间隔(单位是分); end_push_interval=结束发送的间隔(单位是分); create_time=创建时间; update_time=更新时间; delete_flag=是否删除; operator=操作人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [37] =====
+表名: tbl_mobile_push_seq_no
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 手机消息推送序列号表
+表中文名环节2: 手机消息推送序列号表
+字段数: 1
+度量类: 0
+日期类: 0
+主体类: 0
+内容类: 0
+字段清单: [seqno=序号]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [38] =====
+表名: tbl_systemmg_sequence
+数据库名: mobile_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src3
+所属系统提示(主源同源基线): ["优购商城"]
+表中文名源值: 序列值表
+表中文名环节2: 序列值表
+字段数: 9
+度量类: 2
+日期类: 3
+主体类: 0
+内容类: 1
+字段清单: [seq_name=序列名称; seq_start=序列起始值,大于0的整数; seq_end=序列最大值,最大9223372036854775807-seq_increment; seq_value=序列当前值; seq_increment=序列步长,大于0的整数; seq_cycle=序列是否可循环使用,0-不可循环，1-可循环,2-小时循环，3-天循环; create_time=创建时间; update_time=修改时间; seq_desc=序列说明]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_ios_idfa", "tbl_mobile_active_reservation", "tbl_mobile_appointment_shared", "tbl_mobile_appshare_weixin", "tbl_mobile_cms_ad_banner", "tbl_mobile_cms_board", "tbl_mobile_cms_board_commodity", "tbl_mobile_cms_board_details", "tbl_mobile_cms_brand_stick", "tbl_mobile_cms_category", "tbl_mobile_cms_category_level1", "tbl_mobile_cms_categoryshow", "tbl_mobile_cms_channel", "tbl_mobile_cms_classify", "tbl_mobile_cms_classify_commodity", "tbl_mobile_cms_classify_show", "tbl_mobile_cms_messagebox", "tbl_mobile_cms_recommend_brand", "tbl_mobile_cms_sales_category", "tbl_mobile_cms_sec", "tbl_mobile_cms_sec_card", "tbl_mobile_cms_sec_channel", "tbl_mobile_cms_sec_commodity", "tbl_mobile_cms_sec_cr", "tbl_mobile_cms_skintb", "tbl_mobile_cms_static_page", "tbl_mobile_cms_subject", "tbl_mobile_cms_subject_details", "tbl_mobile_cms_usebrand", "tbl_mobile_cms_weekbrand", "tbl_mobile_cms_weekbrand_commodity", "tbl_mobile_draw_his", "tbl_mobile_fsdocument", "tbl_mobile_install_package_manage", "tbl_mobile_online_users", "tbl_mobile_pintuan", "tbl_mobile_red_share_record", "tbl_mobile_ref_path", "tbl_mobile_seed_red", "tbl_mobile_shake_rule"]
+同库基线BI根名参考: ["优惠券/红包×6", "移动端预约活动×3", "移动端广告投放×3", "移动端栏目选品×3", "品牌陈列配置×3", "秒杀拼团活动×2", "互动抽奖活动×2", "订阅号运营内容×2", "App渠道推广激活×1", "营销触达消息×1", "营销分享文案×1", "拼团活动×1", "用户商品浏览行为×1", "移动端营销活动×1", "会员签到×1", "品牌信息×1", "会员渠道绑定×1"]
+同族变体组(898内): []
+
+===== [39] =====
+表名: tbl_cms_commodity_recommend_set
+数据库名: promotion_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_200_3306
+所属系统提示(主源同源基线): ["促销系统"]
+表中文名源值: 商品推荐设置表
+表中文名环节2: 商品推荐设置表
+字段数: 8
+度量类: 0
+日期类: 0
+主体类: 4
+内容类: 0
+字段清单: [id=主键; show_max=商品推荐显示上限; sort_type=商品排序类型，1按排序号从小到大,2按排序号从大到小，3按价格从低到高,4按价格从高到低; tags_id=标签id,tbl_cms_tags.id; id=主键; show_max=商品推荐显示上限; sort_type=商品排序类型，1按排序号从小到大,2按排序号从大到小，3按价格从低到高,4按价格从高到低; tags_id=标签id,tbl_cms_tags.id]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_active_custom_group", "tbl_active_custom_group_brand_cat", "tbl_active_flashbuy", "tbl_active_flashbuy_history", "tbl_active_game", "tbl_active_game_gift", "tbl_active_lottery", "tbl_active_pre_sale", "tbl_cms_bm_edited_brand", "tbl_cms_brand", "tbl_cms_brand_daqo", "tbl_cms_brand_daqo_cate", "tbl_cms_channel", "tbl_cms_help_group", "tbl_cms_navigation", "tbl_cms_notice_default", "tbl_cms_outlets", "tbl_cms_outlets_adv_img", "tbl_cms_outlets_commodity", "tbl_cms_price_interval", "tbl_cms_projects", "tbl_cms_search_base_filter", "tbl_cms_search_filter", "tbl_cms_search_filter_condition", "tbl_cms_search_filter_content", "tbl_cms_site", "tbl_cms_site_tags", "tbl_cms_tag_brand", "tbl_cms_tag_prop", "tbl_cms_topics", "tbl_cms_topics_commodity", "tbl_cms_topics_egg", "tbl_cms_topics_recommand", "tbl_cms_topics_tabs", "tbl_commodity_label", "tbl_commodity_label_rule", "tbl_label_rule", "tbl_label_rule_cats", "tbl_marketing_comment_issue_rule", "tbl_marketing_comment_issue_scheme"]
+同库基线BI根名参考: ["特卖闪购活动×5", "商品标签×4", "会员问卷调研×4", "促销活动圈品范围×2", "互动游戏活动×2", "互动抽奖活动×2", "品牌陈列配置×2", "营销专题页面×2", "优惠券发放规则×2", "促销活动×1", "品牌信息×1", "线上订单×1"]
+同族变体组(898内): []
+
+===== [40] =====
+表名: tbl_cms_projects_tags_rel
+数据库名: promotion_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_200_3306
+所属系统提示(主源同源基线): ["促销系统"]
+表中文名源值: projects 和 tags的关系表，只关联level 0 的tag
+表中文名环节2: projects 和 tags的关系表，只关联level 0 的tag
+字段数: 6
+度量类: 0
+日期类: 0
+主体类: 0
+内容类: 0
+字段清单: [id=主键; project_id=项目ID; tag_id=对应的tagId; id=主键; project_id=项目ID; tag_id=对应的tagId]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_active_custom_group", "tbl_active_custom_group_brand_cat", "tbl_active_flashbuy", "tbl_active_flashbuy_history", "tbl_active_game", "tbl_active_game_gift", "tbl_active_lottery", "tbl_active_pre_sale", "tbl_cms_bm_edited_brand", "tbl_cms_brand", "tbl_cms_brand_daqo", "tbl_cms_brand_daqo_cate", "tbl_cms_channel", "tbl_cms_help_group", "tbl_cms_navigation", "tbl_cms_notice_default", "tbl_cms_outlets", "tbl_cms_outlets_adv_img", "tbl_cms_outlets_commodity", "tbl_cms_price_interval", "tbl_cms_projects", "tbl_cms_search_base_filter", "tbl_cms_search_filter", "tbl_cms_search_filter_condition", "tbl_cms_search_filter_content", "tbl_cms_site", "tbl_cms_site_tags", "tbl_cms_tag_brand", "tbl_cms_tag_prop", "tbl_cms_topics", "tbl_cms_topics_commodity", "tbl_cms_topics_egg", "tbl_cms_topics_recommand", "tbl_cms_topics_tabs", "tbl_commodity_label", "tbl_commodity_label_rule", "tbl_label_rule", "tbl_label_rule_cats", "tbl_marketing_comment_issue_rule", "tbl_marketing_comment_issue_scheme"]
+同库基线BI根名参考: ["特卖闪购活动×5", "商品标签×4", "会员问卷调研×4", "促销活动圈品范围×2", "互动游戏活动×2", "互动抽奖活动×2", "品牌陈列配置×2", "营销专题页面×2", "优惠券发放规则×2", "促销活动×1", "品牌信息×1", "线上订单×1"]
+同族变体组(898内): []
+
+===== [41] =====
+表名: tbl_cms_seo_category
+数据库名: promotion_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_200_3306
+所属系统提示(主源同源基线): ["促销系统"]
+表中文名源值: seo品类聚合二级页面属性设置表
+表中文名环节2: seo品类聚合二级页面属性设置表
+字段数: 60
+度量类: 18
+日期类: 2
+主体类: 30
+内容类: 12
+字段清单: [id=主键; category_name=分类名称; category_abstract=分类简介; page_title=页面header中的title; page_h1=页面H1; page_meta_keywords=meta中的关键字; page_meta_desp=pagemetadesp; category_recommend=同品牌其他推荐; other_category_recommend=其他分类推荐; category_friendlylink=分类友情链接; flagship_url=旗舰店url; more_hot_url=更多热销url; more_new_url=更多新品url; more_recommend_url=更多推荐url; more_privilege_url=更多特惠url; category_path=分类路径(面包屑); create_time=创建时间; tag_keyword_id=对应的关键字id; tag_id=对应的tagId; search_brand_code=品牌编码; search_sales_class=销售分类; search_sales_class_level=销售分类级别; search_commodity_count=商品数量; data_status=数据状态: 0:删除  1: 正常; search_sales_class1=销售分类等级1的名称; search_sales_class2=销售分类等级2的名称; search_sales_class3=销售分类等级3的名称; search_sales_class4=销售分类等级4的名称; search_sales_class5=销售分类等级5的名称; site_no=站点标识; id=主键; category_name=分类名称; category_abstract=分类简介; page_title=页面header中的title; page_h1=页面H1; page_meta_keywords=meta中的关键字; page_meta_desp=pagemetadesp; category_recommend=同品牌其他推荐; other_category_recommend=其他分类推荐; category_friendlylink=分类友情链接; flagship_url=旗舰店url; more_hot_url=更多热销url; more_new_url=更多新品url; more_recommend_url=更多推荐url; more_privilege_url=更多特惠url; category_path=分类路径(面包屑); create_time=创建时间; tag_keyword_id=对应的关键字id; tag_id=对应的tagId; search_brand_code=品牌编码; search_sales_class=销售分类; search_sales_class_level=销售分类级别; search_commodity_count=商品数量; data_status=数据状态: 0:删除  1: 正常; search_sales_class1=销售分类等级1的名称; search_sales_class2=销售分类等级2的名称; search_sales_class3=销售分类等级3的名称; search_sales_class4=销售分类等级4的名称; search_sales_class5=销售分类等级5的名称; site_no=站点标识]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_active_custom_group", "tbl_active_custom_group_brand_cat", "tbl_active_flashbuy", "tbl_active_flashbuy_history", "tbl_active_game", "tbl_active_game_gift", "tbl_active_lottery", "tbl_active_pre_sale", "tbl_cms_bm_edited_brand", "tbl_cms_brand", "tbl_cms_brand_daqo", "tbl_cms_brand_daqo_cate", "tbl_cms_channel", "tbl_cms_help_group", "tbl_cms_navigation", "tbl_cms_notice_default", "tbl_cms_outlets", "tbl_cms_outlets_adv_img", "tbl_cms_outlets_commodity", "tbl_cms_price_interval", "tbl_cms_projects", "tbl_cms_search_base_filter", "tbl_cms_search_filter", "tbl_cms_search_filter_condition", "tbl_cms_search_filter_content", "tbl_cms_site", "tbl_cms_site_tags", "tbl_cms_tag_brand", "tbl_cms_tag_prop", "tbl_cms_topics", "tbl_cms_topics_commodity", "tbl_cms_topics_egg", "tbl_cms_topics_recommand", "tbl_cms_topics_tabs", "tbl_commodity_label", "tbl_commodity_label_rule", "tbl_label_rule", "tbl_label_rule_cats", "tbl_marketing_comment_issue_rule", "tbl_marketing_comment_issue_scheme"]
+同库基线BI根名参考: ["特卖闪购活动×5", "商品标签×4", "会员问卷调研×4", "促销活动圈品范围×2", "互动游戏活动×2", "互动抽奖活动×2", "品牌陈列配置×2", "营销专题页面×2", "优惠券发放规则×2", "促销活动×1", "品牌信息×1", "线上订单×1"]
+同族变体组(898内): []
+
+===== [42] =====
+表名: tbl_sms_quickreply_words
+数据库名: sms_email_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_大拇指_p3307_src
+所属系统提示(主源同源基线): ["短信邮件系统"]
+表中文名源值: 
+表中文名环节2: smsquickreplywords
+字段数: 8
+度量类: 0
+日期类: 2
+主体类: 1
+内容类: 0
+字段清单: [id=主键ID; quickreply_word_no=quickreplyword编号; quickreply_word=quickreplyword; type=类型; sort=排序; operator=操作人; create_time=创建时间; update_time=修改时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_sms_corp_unit_info"]
+同库基线BI根名参考: []
+同族变体组(898内): []
+
+===== [43] =====
+表名: bc_stop_capture
+数据库名: yg_order_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src4
+所属系统提示(主源同源基线): ["订单系统(yg_order_db)"]
+表中文名源值: 
+表中文名环节2: bcstopcapture
+字段数: 1
+度量类: 0
+日期类: 0
+主体类: 0
+内容类: 0
+字段清单: [tableName=表名]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_chain_commodity", "tbl_chain_seller", "tbl_message_receive", "tbl_message_receive_history", "tbl_message_send", "tbl_message_send_history", "tbl_mobile_install_package_manage", "tbl_quality_inspection_result", "tbl_quality_inspection_result_his", "tbl_reject_call", "tbl_systemmg_area", "tbl_wms_bundle", "tbl_wms_bundle_his", "tbl_wms_fake_management", "tbl_wms_logisticscompany", "tbl_wms_rejection_quality_inspection", "tbl_wms_sync_error", "tbl_wms_transport", "tbl_wms_vipstorage", "tbl_wms_virtual_warehouse", "tbl_wms_warehouse"]
+同库基线BI根名参考: ["全渠道订单管理×6", "电商订单×4", "库存管理×3", "分销运营×2"]
+同族变体组(898内): []
+
+===== [44] =====
+表名: tbl_systemmg_sequence
+数据库名: yg_order_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src4
+所属系统提示(主源同源基线): ["订单系统(yg_order_db)"]
+表中文名源值: 序列值表
+表中文名环节2: 序列值表
+字段数: 9
+度量类: 2
+日期类: 3
+主体类: 0
+内容类: 1
+字段清单: [seq_name=序列名称; seq_start=序列起始值,大于0的整数; seq_end=序列最大值,最大9223372036854775807-seq_increment; seq_value=序列当前值; seq_increment=序列步长,大于0的整数; seq_cycle=序列是否可循环使用,0-不可循环，1-可循环,2-小时循环，3-天循环; create_time=创建时间; update_time=修改时间; seq_desc=序列说明]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_chain_commodity", "tbl_chain_seller", "tbl_message_receive", "tbl_message_receive_history", "tbl_message_send", "tbl_message_send_history", "tbl_mobile_install_package_manage", "tbl_quality_inspection_result", "tbl_quality_inspection_result_his", "tbl_reject_call", "tbl_systemmg_area", "tbl_wms_bundle", "tbl_wms_bundle_his", "tbl_wms_fake_management", "tbl_wms_logisticscompany", "tbl_wms_rejection_quality_inspection", "tbl_wms_sync_error", "tbl_wms_transport", "tbl_wms_vipstorage", "tbl_wms_virtual_warehouse", "tbl_wms_warehouse"]
+同库基线BI根名参考: ["全渠道订单管理×6", "电商订单×4", "库存管理×3", "分销运营×2"]
+同族变体组(898内): []
+
+===== [45] =====
+表名: tbl_authority_role
+数据库名: yitian_b2c_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src
+所属系统提示(主源同源基线): ["宜天B2C商城（优购网）"]
+表中文名源值: 系统角色
+表中文名环节2: 系统角色
+字段数: 5
+度量类: 0
+日期类: 1
+主体类: 0
+内容类: 1
+字段清单: [id=主键ID; role_name=角色名称; no=编号; role_createdate=rolecreatedate; remark=备注]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_business_evaluation", "tbl_organiz_struct", "tbl_search_seo_catb2c", "tbl_search_seo_prop", "tbl_systemmgt_user"]
+同库基线BI根名参考: ["商家处罚与信用评级信息×1"]
+同族变体组(898内): []
+
+===== [46] =====
+表名: tbl_data_object
+数据库名: yitian_b2c_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src
+所属系统提示(主源同源基线): ["宜天B2C商城（优购网）"]
+表中文名源值: 数据权限对象规则表
+表中文名环节2: 数据权限对象规则表
+字段数: 8
+度量类: 4
+日期类: 1
+主体类: 3
+内容类: 1
+字段清单: [id=ID; data_type=数据类型，1：订单 2：商品; data_name=数据对象名称，分类，订单来源; data_value=数据对象值，品牌，店铺; data_remark=数据对象描述; create_date=创建时间; user_group_id=用户小组Id,tbl_user_group.id; delete_flag=删除标志，0-删除，1-有效]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_business_evaluation", "tbl_organiz_struct", "tbl_search_seo_catb2c", "tbl_search_seo_prop", "tbl_systemmgt_user"]
+同库基线BI根名参考: ["商家处罚与信用评级信息×1"]
+同族变体组(898内): []
+
+===== [47] =====
+表名: tbl_systemmgt_group
+数据库名: yitian_b2c_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src
+所属系统提示(主源同源基线): ["宜天B2C商城（优购网）"]
+表中文名源值: 用户组别
+表中文名环节2: 用户组别
+字段数: 4
+度量类: 0
+日期类: 0
+主体类: 1
+内容类: 1
+字段清单: [id=主键ID; group_name=考勤组名称; supplierid=供应商ID; no=编号]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_business_evaluation", "tbl_organiz_struct", "tbl_search_seo_catb2c", "tbl_search_seo_prop", "tbl_systemmgt_user"]
+同库基线BI根名参考: ["商家处罚与信用评级信息×1"]
+同族变体组(898内): []
+
+===== [48] =====
+表名: tbl_systemmgt_user_role
+数据库名: yitian_b2c_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src
+所属系统提示(主源同源基线): ["宜天B2C商城（优购网）"]
+表中文名源值: 用户角色关联
+表中文名环节2: 用户角色关联
+字段数: 3
+度量类: 0
+日期类: 0
+主体类: 0
+内容类: 0
+字段清单: [uid=用户ID; role_id=角色id; id=主键ID]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_business_evaluation", "tbl_organiz_struct", "tbl_search_seo_catb2c", "tbl_search_seo_prop", "tbl_systemmgt_user"]
+同库基线BI根名参考: ["商家处罚与信用评级信息×1"]
+同族变体组(898内): []
+
+===== [49] =====
+表名: tbl_user_group
+数据库名: yitian_b2c_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src
+所属系统提示(主源同源基线): ["宜天B2C商城（优购网）"]
+表中文名源值: 用户权限组表
+表中文名环节2: 用户权限组表
+字段数: 7
+度量类: 0
+日期类: 2
+主体类: 0
+内容类: 1
+字段清单: [id=ID; group_name=小组名称; group_remark=小组描述; create_date=创建时间; update_date=修改时间; group_state=小组状态; delete_flag=删除标志，0-删除，1-有效]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_business_evaluation", "tbl_organiz_struct", "tbl_search_seo_catb2c", "tbl_search_seo_prop", "tbl_systemmgt_user"]
+同库基线BI根名参考: ["商家处罚与信用评级信息×1"]
+同族变体组(898内): []
+
+===== [50] =====
+表名: tbl_wms_logisticslocale
+数据库名: yitian_b2c_db
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_mysql_优购网_p3306_src
+所属系统提示(主源同源基线): ["宜天B2C商城（优购网）"]
+表中文名源值: 配送区域设置表
+表中文名环节2: 配送区域设置表
+字段数: 16
+度量类: 0
+日期类: 2
+主体类: 2
+内容类: 4
+字段清单: [id=主键ID; provinces_code=省编码; provinces_name=省名称; city_code=市编码; city_name=市名称; region_code=区编码; region_name=区名称; logistic_company_code=流公司物编号; logisticscompany=物流公司名称; warehouse_id=关联仓库id; pay_style=支付方式(全部 0、在线支付 1、货到付款 2); delivery_mode=配送模式(全部 0、B2B 1、B2C 2); create_time=创建时间; create_user=创建人; update_time=修改时间; update_user=修改人]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_business_evaluation", "tbl_organiz_struct", "tbl_search_seo_catb2c", "tbl_search_seo_prop", "tbl_systemmgt_user"]
+同库基线BI根名参考: ["商家处罚与信用评级信息×1"]
+同族变体组(898内): []
+
+===== [51] =====
+表名: tbl_union_dictionary
+数据库名: yougou_union
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_30_p3306_yougou_union
+所属系统提示(主源同源基线): ["优购联盟"]
+表中文名源值: 数据字典表
+表中文名环节2: 数据字典表
+字段数: 4
+度量类: 4
+日期类: 0
+主体类: 0
+内容类: 1
+字段清单: [id=数据字典表编号; table_schema=数据Schema; table_name=数据表名称; table_field=数据字段]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_union_advertising_material_type", "tbl_union_commission_rate_his", "tbl_union_dynamic_datasource", "tbl_union_help_group", "tbl_union_notice", "tbl_union_picture_type", "tbl_union_reward_rule_cash_his", "tbl_union_reward_rule_type", "tbl_union_system_module_action"]
+同库基线BI根名参考: ["联盟佣金比例×1", "联盟站点公告×1", "联盟会员奖励金额×1", "联盟奖励规则×1"]
+同族变体组(898内): []
+
+===== [52] =====
+表名: tbl_union_dictionary_column
+数据库名: yougou_union
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_30_p3306_yougou_union
+所属系统提示(主源同源基线): ["优购联盟"]
+表中文名源值: 数据字典属性表
+表中文名环节2: 数据字典属性表
+字段数: 15
+度量类: 0
+日期类: 0
+主体类: 1
+内容类: 1
+字段清单: [id=列编号; table_id=表编号; column_field=列表名; column_name=列中文名称; order_no=序号; is_identity=是否自增长; is_primary_key=是否主键; column_type=列类型; column_length=列长度; column_percision=列精度; column_scale=columnscale; is_allow_null=是否允许为空; default_value=默认值; table_field=表名; table_schema=表的schema]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_union_advertising_material_type", "tbl_union_commission_rate_his", "tbl_union_dynamic_datasource", "tbl_union_help_group", "tbl_union_notice", "tbl_union_picture_type", "tbl_union_reward_rule_cash_his", "tbl_union_reward_rule_type", "tbl_union_system_module_action"]
+同库基线BI根名参考: ["联盟佣金比例×1", "联盟站点公告×1", "联盟会员奖励金额×1", "联盟奖励规则×1"]
+同族变体组(898内): []
+
+===== [53] =====
+表名: tbl_union_dynamic_datamodel
+数据库名: yougou_union
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_30_p3306_yougou_union
+所属系统提示(主源同源基线): ["优购联盟"]
+表中文名源值: 数据模型表
+表中文名环节2: 数据模型表
+字段数: 7
+度量类: 3
+日期类: 0
+主体类: 1
+内容类: 1
+字段清单: [id=数据模型属性编号; dynamic_id=数据模型编号; field_name=属性名称; model_type=数据模型类型; alias_name=属性别名; table_name=表名; table_alias=表别名]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_union_advertising_material_type", "tbl_union_commission_rate_his", "tbl_union_dynamic_datasource", "tbl_union_help_group", "tbl_union_notice", "tbl_union_picture_type", "tbl_union_reward_rule_cash_his", "tbl_union_reward_rule_type", "tbl_union_system_module_action"]
+同库基线BI根名参考: ["联盟佣金比例×1", "联盟站点公告×1", "联盟会员奖励金额×1", "联盟奖励规则×1"]
+同族变体组(898内): []
+
+===== [54] =====
+表名: tbl_union_help
+数据库名: yougou_union
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_30_p3306_yougou_union
+所属系统提示(主源同源基线): ["优购联盟"]
+表中文名源值: 帮助表
+表中文名环节2: 帮助表
+字段数: 10
+度量类: 0
+日期类: 1
+主体类: 0
+内容类: 7
+字段清单: [id=帮助编号; group_id=帮助分组编号; name=帮助名称; contents=帮助内容; url=帮助链接地址; status=帮助状态; sort_no=排序号; create_by_id=创建人编号; create_by_name=创建人名称; create_time=创建时间]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_union_advertising_material_type", "tbl_union_commission_rate_his", "tbl_union_dynamic_datasource", "tbl_union_help_group", "tbl_union_notice", "tbl_union_picture_type", "tbl_union_reward_rule_cash_his", "tbl_union_reward_rule_type", "tbl_union_system_module_action"]
+同库基线BI根名参考: ["联盟佣金比例×1", "联盟站点公告×1", "联盟会员奖励金额×1", "联盟奖励规则×1"]
+同族变体组(898内): []
+
+===== [55] =====
+表名: tbl_union_host
+数据库名: yougou_union
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_30_p3306_yougou_union
+所属系统提示(主源同源基线): ["优购联盟"]
+表中文名源值: 查询接口ip权限表
+表中文名环节2: 查询接口ip权限表
+字段数: 4
+度量类: 0
+日期类: 0
+主体类: 2
+内容类: 0
+字段清单: [id=id编号; union_id=联盟会员id; host=联盟会员绑定机器ip; status=状态1501启用1502禁用]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_union_advertising_material_type", "tbl_union_commission_rate_his", "tbl_union_dynamic_datasource", "tbl_union_help_group", "tbl_union_notice", "tbl_union_picture_type", "tbl_union_reward_rule_cash_his", "tbl_union_reward_rule_type", "tbl_union_system_module_action"]
+同库基线BI根名参考: ["联盟佣金比例×1", "联盟站点公告×1", "联盟会员奖励金额×1", "联盟奖励规则×1"]
+同族变体组(898内): []
+
+===== [56] =====
+表名: tbl_union_system_role_module
+数据库名: yougou_union
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_30_p3306_yougou_union
+所属系统提示(主源同源基线): ["优购联盟"]
+表中文名源值: 角色模块操作权限表
+表中文名环节2: 角色模块操作权限表
+字段数: 4
+度量类: 0
+日期类: 0
+主体类: 1
+内容类: 0
+字段清单: [role_id=角色编号; module_id=模块编号; action_id=模块操作id; permission_type=权限类型]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_union_advertising_material_type", "tbl_union_commission_rate_his", "tbl_union_dynamic_datasource", "tbl_union_help_group", "tbl_union_notice", "tbl_union_picture_type", "tbl_union_reward_rule_cash_his", "tbl_union_reward_rule_type", "tbl_union_system_module_action"]
+同库基线BI根名参考: ["联盟佣金比例×1", "联盟站点公告×1", "联盟会员奖励金额×1", "联盟奖励规则×1"]
+同族变体组(898内): []
+
+===== [57] =====
+表名: tbl_union_system_role_unionnature
+数据库名: yougou_union
+数据源类型: mysql
+部门: 电商系统部
+主源数据源名称: dct_电商系统部_10_10_14_30_p3306_yougou_union
+所属系统提示(主源同源基线): ["优购联盟"]
+表中文名源值: 角色联盟性质关系表
+表中文名环节2: 角色联盟性质关系表
+字段数: 2
+度量类: 0
+日期类: 0
+主体类: 0
+内容类: 0
+字段清单: [role_id=角色ID; union_nature=联盟性质]
+同名基线先例: []
+同库同族基线先例: []
+同库基线表名样例: ["tbl_union_advertising_material_type", "tbl_union_commission_rate_his", "tbl_union_dynamic_datasource", "tbl_union_help_group", "tbl_union_notice", "tbl_union_picture_type", "tbl_union_reward_rule_cash_his", "tbl_union_reward_rule_type", "tbl_union_system_module_action"]
+同库基线BI根名参考: ["联盟佣金比例×1", "联盟站点公告×1", "联盟会员奖励金额×1", "联盟奖励规则×1"]
+同族变体组(898内): []

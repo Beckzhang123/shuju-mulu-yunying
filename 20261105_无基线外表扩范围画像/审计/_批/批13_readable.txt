@@ -1,0 +1,2048 @@
+### T01 time_dim @ccp_channel | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 时间维度表 | 环节2: 时间维度表
+字段数:11 度量:1 日期:4 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  years = 年
+  month = 月
+  day = 月内天数
+  period_sdate = 日期
+  quarter = 季度
+  del_flag = 删除标识
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 修改时间
+
+### T02 brand_unit @cms | mysql | 零售系统部 | 主源:零售系统部_10_250_81_47_3306
+表中文名源值: 品牌部表 | 环节2: 品牌部表
+字段数:17 度量:1 日期:3 主体:9 内容:0
+系统提示: (空)
+同名先例: brand_unit@barcode[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_cps[BI=品牌部档案|非业务=否]；brand_unit@retail_mdm[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_pms[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_rdc[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_ssp[BI=品牌部档案（品牌部主数据）|非业务=否]
+同库基线表(0): (空)
+字段清单:
+  id = ID
+  brand_unit_no = 品牌部编号
+  code = 品牌部代号
+  name = 品牌部中文名
+  name_short = 品牌部简称
+  operate_no = 默认运营组织编码(来源:org_operate.operate_no)
+  status = 品牌部状态(0 = 撤消 1 = 正常)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 修改时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(鞋类、新业务、康丽隆)
+  brand_bg = 品牌组(原鞋类BG01,原新业务BG05,康利隆BG06) 用来判断新业务迁移鞋类原本部个性化流程用(已作废)
+  brand_category = 所属品类(来源于码表oth_sys_code.code_no=brand_category)
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T03 item @eis | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 商品资料表 | 环节2: 商品资料表
+字段数:75 度量:2 日期:6 主体:28 内容:4
+系统提示: (空)
+同名先例: item@retail_cps[BI=商品主档（商品信息）|非业务=否]
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  item_no = 商品系统唯一编码
+  code = 商品编码(出厂时的商品编码)
+  name = 商品名称
+  full_name = 商品全称(默认与商品名称一致)
+  en_name = 商品英文名
+  sys_no = 所属业务单元
+  style_no = 商品款号
+  brand_no = 品牌编码
+  shoe_model = 款型(下拉框选择,值: 1.5, 2, 2.5, 无)
+  ingredients = 主料(下拉框选择,值: 1:皮 2:布 3:绒 4:PU 5:木 6:弹力 7:
+
+网 8:其它 9:不涉及)
+  mainqdb = 面料成份
+  lining = 内里(D:单里 M:毛里 R:绒里 F:仿毛里)
+  main_color = 主色
+  color_no = 颜色编码
+  category_no = 类别编码
+  root_category_no = 商品大类编码
+  repeatlisting = 重复上市(下拉框选择,值: 是, 否)
+  gender = 性别(下拉框选择,值: 男, 女, 童, 无性别)
+  heeltype = 跟高(下拉框选择,值: 高, 中, 低, 平, 不涉及)
+  bottomtype = 底型(下拉框选择,值: 成型底, 片底, 成型片, 不涉及)
+  size_kind = 尺码类别
+  status = 商品状态(1 正式;2 冻结;99 作废)
+  tag_price = 牌价
+  suggest_tag_price = 建议牌价
+  purchase_tax_price = 含税采购价
+  costtaxrate = 进项税率
+  saletaxrate = 销项税率
+  material_price = 物料价
+  supplier_no = 供应商编码
+  supplier_item_no = 供应商货号
+  supplier_item_name = 工厂名称
+  orderfrom = 订货形式(下拉框选择,值: 1:自产 2:外购 3:地区自购)
+  years = 年份(指上市的年份,下拉框选择,值: 2006~2026,默认当年)
+  sell_season = 产品季节(下拉框选择,A:春 B:夏 C:秋 D:冬)
+  purchase_season = 季节
+  sale_date = 建议上柜日
+  search_code = 检索码
+  style = 风格
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 修改时间
+  remark = 备注
+  time_seq = 时间序列
+  season = 采购季节
+  liner = 衬里/內垫
+  outsole = 外底
+  pattern = 楦型
+  item_code2 = 货号2
+  ext_dev_prop = 开发属性
+  ext_brand_style = 品牌风格
+  ext_style = 风格
+  ext_series = 系列
+  ext_spec_prop = 特定属性
+  item_style_no = 款式编码(体育)
+  item_series_no = 系列编码(体育)
+  japan_name = 日本名称
+  designer_name = 设计者
+  origine_country = 原产国
+  japan_tag_price = 日本牌价
+  japan_cost = 日本成本
+  sale_year = 上柜年
+  sale_week = 上柜周
+  brand_season = 品牌季节
+  item_flag = 商品标志
+  plate_code = 板单号
+  first_send_out_date = 首次发货日期
+  off_season_date = 过季日期
+  inner_lining = 衬里
+  inner_cushion = 内垫
+  object_version = 版本号（当前时间戳，System.currentTimeMillis）
+  version = 版本号
+  tenant_no = 租户编码(来源于org_tenant)
+  industry_category_no = 行业类目编码(最小节点)
+
+### T04 brand_unit @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 品牌部表 | 环节2: 品牌部表
+字段数:17 度量:1 日期:3 主体:9 内容:0
+系统提示: (空)
+同名先例: brand_unit@barcode[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_cps[BI=品牌部档案|非业务=否]；brand_unit@retail_mdm[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_pms[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_rdc[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_ssp[BI=品牌部档案（品牌部主数据）|非业务=否]
+同库基线表(0): (空)
+字段清单:
+  id = ID
+  brand_unit_no = 品牌部编号
+  code = 品牌部代号
+  name = 品牌部中文名
+  name_short = 品牌部简称
+  operate_no = 默认运营组织编码(来源:org_operate.operate_no)
+  status = 品牌部状态(0 = 撤消 1 = 正常)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 修改时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(鞋类、新业务、康丽隆)
+  brand_bg = 品牌组(原鞋类BG01,原新业务BG05,康利隆BG06) 用来判断新业务迁移鞋类原本部个性化流程用(已作废)
+  brand_category = 所属品类(来源于码表oth_sys_code.code_no=brand_category)
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T05 bsgroups @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 商业集团信息表(Business groups) | 环节2: 商业集团信息表(Business groups)
+字段数:10 度量:0 日期:3 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 商业集团ID
+  bsgroups_no = 商业集团编码
+  name = 商业集团名称
+  status = 状态(0 未生效;1 正常;2 作废)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+
+### T06 coding_rule @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 编码规则(无业务含义) | 环节2: 编码规则(无业务含义)
+字段数:12 度量:1 日期:3 主体:1 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  request_id = 请求id，该id为业务系统预先知道的
+  request_name = 请求名称，如仓库引进单
+  prefix = 前缀
+  current_serial_no = 当前序号
+  serial_no_length = 序号长度
+  reset_mode = 重置模式(0:永不重置 1:按天重置 2:按月重置 3:按年重置)
+  reset_time = 重置时间，在判断是否需要重置时有用
+  allow_break_no = 是否允许断号，1表示允许，0表示不允许，允许时会在应用程序中缓存10个序号，不允许时，每次都从数据库请求，允许断号性能更好
+  is_abstract = 是否抽象。1表抽象，抽象的不能建立实例化，只能作为模板供其他复制
+  remarks = 备注
+  update_time = 最后修改时间 
+
+### T07 integral_rule_fuc @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 功能对应积分规则组合 | 环节2: 功能对应积分规则组合
+字段数:10 度量:1 日期:2 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  func_id = 功能ID 1,表示POS查询 2,表示POS注册 3,表示POS积分调整 4,表示MPS促销
+  is_all_use = 所有使用规则 0,表示不是,1，表示是
+  priority_level = 优先级 数字越小，执行越优先
+  rule_basic_id_combine = 规则组合信息
+  remark = 备注
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 更新时间
+
+### T08 lookup @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 码表主表 | 环节2: 码表主表
+字段数:11 度量:0 日期:3 主体:1 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 编号
+  code = 字典编码
+  name = 字典名称
+  type = 字典类型(1 系统;0 普通)
+  create_user = 建档人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T09 lookup_entry @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 数据字典项 | 环节2: 数据字典项
+字段数:18 度量:0 日期:3 主体:2 内容:3
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  lookup_entry_no = 字典项编号
+  lookup_id = 字典ID
+  code = 字典编码
+  opcode = 特征码
+  name = 字典项名称
+  lookup_entry_name_hk = 字典项名称 繁体
+  lookup_entry_name_en = 字典项名称 英文
+  order_no = 序号
+  type = 字典类型(1 系统;0 普通)
+  status = 状态(1正常,0无效)
+  default_flag = 是否选中
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  time_seq = 时间序列
+  organ_type_no = 本部编码(鞋类、新业务、康丽隆)
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T10 organ @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 组织关系(管理城市/经营城市)表 | 环节2: 组织关系(管理城市/经营城市)表
+字段数:24 度量:0 日期:3 主体:11 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 组织ID
+  organ_no = 组织编号
+  organ_code = 组织编码
+  name = 组织名称
+  nc_business_city_no = NC经营城市ID
+  nc_managing_city_no = NC管理分区ID
+  parent_no = 上级管理分区编码(城市类型=2 经营城市 用)
+  status = 状态(1 正常;2 作废)
+  organ_level = 城市类型:1 管理分区,2 经营城市
+  order_no = 序号
+  path = 组织路径
+  zone_no = 地区编码(作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(鞋类、新业务、康丽隆)
+  subarea_no = 分区编码
+  city_level = 管理分区级别(来源于码表MANAGING_CITY_LEVEL)
+  business_type = 经营类型(来源于码表managing_city_business_type)
+  operation_group_no = 运营分组（来源于zone_info.zone_no）
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T11 sys_standard @retail_crm | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_采购管理系统_p3307_src
+表中文名源值: 系统字典 | 环节2: 系统字典
+字段数:11 度量:1 日期:2 主体:1 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键id
+  lookup_code = 字典编码,小写
+  lookup_name = 字典名称
+  lookup_level = 参数级别,0=不允许修改，1=允许客户化修改
+  remark = 备注
+  create_user_no = 建档人
+  create_user = 建档人姓名
+  create_time = 建档时间
+  update_user_no = 最后修改人
+  update_user = 最后修改人姓名
+  update_time = 最后修改时间
+
+### T12 brand_logo @retail_lmg | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_66_p3307_retail_lmg
+表中文名源值: 商品品牌LOGO配置 | 环节2: 商品品牌LOGO配置
+字段数:8 度量:0 日期:2 主体:2 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_no = 品牌编码
+  brand_name = 品牌名称
+  img_url = 图片地址
+  create_time = 记录创建时间
+  update_time = 记录更新时间
+  create_user = 创建人姓名
+  update_user = 修改人姓名
+
+### T13 home_item @retail_lmg | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_66_p3307_retail_lmg
+表中文名源值: 首页商品展示 | 环节2: 首页商品展示
+字段数:11 度量:0 日期:2 主体:5 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  shop_no = 门店编号
+  shop_name = 门店名称
+  item_no = 商品内码
+  item_code = 商品编码(出厂时的商品编码)
+  item_name = 商品名称
+  status = 是否有效?0:是；1:否
+  create_time = 记录创建时间
+  update_time = 记录更新时间
+  create_user = 创建人姓名
+  update_user = 修改人姓名
+
+### T14 mall_syn @retail_lmg | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_66_p3307_retail_lmg
+表中文名源值: 同步表 | 环节2: 同步表
+字段数:8 度量:0 日期:3 主体:1 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  syn_type = 类型 同步
+  syn_flag = 标志 
+  final_update_time = 最后更新时间 
+  create_user = 建档人姓名 
+  create_time = 建档时间 
+  update_user = 最后修改人姓名 
+  update_time = 最后修改时间
+
+### T15 qrcode_regular @retail_lmg | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_66_p3307_retail_lmg
+表中文名源值: 二维码生成规则 | 环节2: 二维码生成规则
+字段数:17 度量:3 日期:2 主体:4 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  system_source = 渠道类型, 1=7loudaping,2=云店通,3=lmg丽码购,4=店达人,5=海报
+  shop_no = 店铺编码
+  shop_name = 店铺名称
+  channel_code = 渠道编码
+  channel_name = 渠道名称
+  device_id = 设备唯一身份ID
+  device_spec = 设备规格,详细见数据字典CHANNEL_DEVICE_SPEC
+  remark = 备注
+  order_flag = 是否可以开单?1:是；0:否
+  status = 是否有效?0:是；1:否
+  create_time = 记录创建时间
+  update_time = 记录更新时间
+  create_user = 创建人姓名
+  update_user = 修改人姓名
+  delete_flag = 逻辑删除标识 0表示正常，1表示删除
+  private_sale = 私域类型：0-非私域,1-OS26不结算,2-OS11结算,3-OS24不结算
+
+### T16 assignment_approver @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务审批人类型表 | 环节2: 过款任务审批人类型表
+字段数:11 度量:0 日期:2 主体:2 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  approver_type = 审批人类型编码
+  approver_type_name = 审批人类型名称
+  sort_index = 审批顺序
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T17 assignment_brand @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务品牌表 | 环节2: 过款任务品牌表
+字段数:11 度量:0 日期:2 主体:3 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  brand_no = 品牌编码
+  brand_name = 品牌中文名称
+  brand_unit_no = 品牌部编号
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T18 assignment_brand_knowledge @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务品牌知识表 | 环节2: 过款任务品牌知识表
+字段数:9 度量:0 日期:2 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  brand_category_knowledge_id = brand_category_knowledge主键
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T19 assignment_cycle @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务循环周期表 | 环节2: 过款任务循环周期表
+字段数:9 度量:0 日期:3 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  cycle_period = 循环周期
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T20 assignment_good_attribute @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务商品属性筛选表 | 环节2: 过款任务商品属性筛选表
+字段数:12 度量:0 日期:2 主体:1 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  attribute_type = 属性类型:1-年份,2-季节,3-产品季节,4-采购季节
+  attribute_code = 属性编码
+  attribute_value = 属性值
+  attribute_name = 属性展示名称
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T21 assignment_good_attribute_category_count @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务商品属性-类别练货数量表 | 环节2: 过款任务商品属性-类别练货数量表
+字段数:11 度量:1 日期:2 主体:3 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  category_no = 商品类别编码（管理员选择的类别级别）
+  category_name = 商品类别名称
+  good_num = 该类别的练货商品数量
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T22 assignment_info @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务表 | 环节2: 过款任务表
+字段数:29 度量:5 日期:6 主体:6 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+   = 
+  id = 主键
+  name = 名称
+  status = 状态:0-未发布,1-已发布,9-已作废
+  filter_inventory = 是否过滤库存:0 无过滤 1 过滤
+  start_date = 开始日期
+  end_date = 结束日期
+  remark = 备注
+  task_date = 分发任务时间
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+  type = 类型:0-单次任务,1-循环任务
+  delay_days = 催办提醒天数
+  good_type = 过款类型:0-指定商品,1-商品数量
+  good_num = 商品数量
+  round = 轮次
+  cycle_type = 循环类型:1-周,2-月
+  overdue_allow_complete = 逾期是否允许完成:0-否,1-是
+  full_star_allow_complete = 满星完成任务:0-否,1-是
+  allow_report = 是否允许上报:0-不允许,1-允许
+  all_shops_in_area_flag = 本人片区下所有店标识:0-否,1-是
+  specified_type = 指定类型:0-按商品,1-按商品属性
+  specified_count_type = 按商品属性模式下的数量模式:0-未设置,1-总数模式,2-类别数量模式
+  source_type = 任务来源:0-人工发起,1-AI推荐
+   = 
+
+### T23 assignment_item @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务商品表 | 环节2: 过款任务商品表
+字段数:12 度量:0 日期:2 主体:3 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  item_no = 商品内码
+  item_code = 商品编码
+  item_name = 商品名称
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+  picture_url = 图片地址
+
+### T24 assignment_manager_city @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务管理城市表 | 环节2: 过款任务管理城市表
+字段数:10 度量:0 日期:2 主体:2 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  manager_city_no = 管理城市编码
+  manager_city_name = 管理城市名称
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T25 assignment_recipient @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务抄送人表 | 环节2: 过款任务抄送人表
+字段数:11 度量:0 日期:2 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = assignment_info主键
+  employee_no = 工号
+  employee_name = 名称
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+  user_id = 用户编号
+
+### T26 assignment_style @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 过款任务-款号关联表（任务级，goodType=2） | 环节2: 过款任务-款号关联表（任务级，goodType=2）
+字段数:9 度量:0 日期:2 主体:2 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  assignment_id = 过款任务ID
+  style_no = 款号
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T27 better_yeah_ai_switch @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 斑头雁AI开关表 | 环节2: 斑头雁AI开关表
+字段数:9 度量:0 日期:2 主体:2 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  zone_no = 地区编码
+  brand_unit_no = 品牌部编号
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T28 brand_appoint_attribute @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 品牌部知识指定属性表 | 环节2: 品牌部知识指定属性表
+字段数:20 度量:3 日期:2 主体:1 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  knowledge_context_id = category_knowledge_context表ID
+  brand_unit_knowledge_id = brand_unit_knowledge表ID
+  dictionary_code = 数据字典编码
+  dictionary_key = 数据字典键
+  dictionary_value = 数据字典值
+  attribute_code = 属性编码
+  group_no = 分组编码
+  group_name = 分组名称
+  attribute_value = 属性值
+  personalization = 个性化内容
+  text_flag = 文本标识:0-文本框,1-下拉框
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+   = 
+
+### T29 brand_appoint_item @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 品牌部知识指定商品表 | 环节2: 品牌部知识指定商品表
+字段数:13 度量:0 日期:2 主体:3 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  knowledge_context_id = category_knowledge_context表ID
+  brand_unit_knowledge_id = brand_unit_knowledge表ID
+  item_code = 商品编码(出厂时的商品编码)
+  item_name = 商品名称
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+   = 
+
+### T30 brand_category_knowledge @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 品牌部知识分类表 | 环节2: 品牌部知识分类表
+字段数:16 度量:0 日期:2 主体:5 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  brand_unit_knowledge_id = brand_unit_knowledge表ID
+  category_level = 分类级别,1表示一级，2表示二级，3表示三级
+  knowledge_context_id = category_knowledge_context表ID
+  code = 分类编码
+  name = 分类名称
+  parent_code = 父分类编码
+  delete_flag = 0表示不删除，1表示删除
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+   = 
+
+### T31 brand_knowledge @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 品牌知识表 | 环节2: 品牌知识表
+字段数:9 度量:0 日期:2 主体:2 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  content = 品牌知识
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T32 brand_series_knowledge @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 品牌系列知识表 | 环节2: 品牌系列知识表
+字段数:11 度量:0 日期:2 主体:2 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  series_no = 系列编号
+  series_name = 系列名称
+  content = 品牌系列知识
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T33 brand_unit @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 品牌部表 | 环节2: 品牌部表
+字段数:66 度量:4 日期:12 主体:32 内容:0
+系统提示: (空)
+同名先例: brand_unit@barcode[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_cps[BI=品牌部档案|非业务=否]；brand_unit@retail_mdm[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_pms[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_rdc[BI=品牌部档案（品牌部主数据）|非业务=否]；brand_unit@retail_ssp[BI=品牌部档案（品牌部主数据）|非业务=否]
+同库基线表(0): (空)
+字段清单:
+  id = ID
+  brand_unit_no = 品牌部编号
+  code = 品牌部代号
+  name = 品牌部中文名
+  name_short = 品牌部简称
+  operate_no = 默认运营组织编码(来源:org_operate.operate_no)
+  status = 品牌部状态(1:正常,2:作废)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 修改时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  brand_bg = 品牌组(原鞋类BG01,原新业务BG05,康利隆BG06) 用来判断新业务迁移鞋类原本部个性化流程用(已作废)
+  brand_category = 所属品类(来源于码表oth_sys_code.code_no=brand_category)
+  id = ID
+  brand_unit_no = 品牌部编号
+  code = 品牌部代号
+  name = 品牌部中文名
+  name_short = 品牌部简称
+  operate_no = 默认运营组织编码(来源:org_operate.operate_no)
+  status = 品牌部状态(1:正常,2:作废)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 修改时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  brand_bg = 品牌组(原鞋类BG01,原新业务BG05,康利隆BG06) 用来判断新业务迁移鞋类原本部个性化流程用(已作废)
+  brand_category = 所属品类(来源于码表oth_sys_code.code_no=brand_category)
+  tenant_no = 租户编码(来源于org_tenant)
+  id = ID
+  brand_unit_no = 品牌部编号
+  code = 品牌部代号
+  name = 品牌部中文名
+  name_short = 品牌部简称
+  operate_no = 默认运营组织编码(来源:org_operate.operate_no)
+  status = 品牌部状态(1:正常,2:作废)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 修改时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  brand_bg = 品牌组(原鞋类BG01,原新业务BG05,康利隆BG06) 用来判断新业务迁移鞋类原本部个性化流程用(已作废)
+  brand_category = 所属品类(来源于码表oth_sys_code.code_no=brand_category)
+  id = ID
+  brand_unit_no = 品牌部编号
+  code = 品牌部代号
+  name = 品牌部中文名
+  name_short = 品牌部简称
+  operate_no = 默认运营组织编码(来源:org_operate.operate_no)
+  status = 品牌部状态(1:正常,2:作废)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 修改时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  brand_bg = 品牌组(原鞋类BG01,原新业务BG05,康利隆BG06) 用来判断新业务迁移鞋类原本部个性化流程用(已作废)
+  brand_category = 所属品类(来源于码表oth_sys_code.code_no=brand_category)
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T34 brand_unit_knowledge @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 品牌知识表 | 环节2: 品牌知识表
+字段数:12 度量:0 日期:2 主体:3 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  brand_unit_name = 品牌部中文名
+  brand_type = 0表示品牌部维度,1表示子品牌维度
+  delete_flag = 0表示不删除，1表示删除
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+   = 
+
+### T35 category_knowledge_context @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 分类知识内容表 | 环节2: 分类知识内容表
+字段数:18 度量:0 日期:2 主体:2 内容:3
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  brand_unit_knowledge_id = brand_unit_knowledge表ID
+  brand_category_id = brand_category_knowledge表ID
+  context = 知识内容
+  import_recommend_knowledge = 重点推荐知识内容
+  evaluation_dimension_value = 测评维度值
+  evaluation_dimension_key = 测评维度键
+  appoint_type = 关联商品范围 1表示指定商品 2表示指定商品属性 3表示所有商品
+  keywords = 关键词内容,JSON字符串格式
+  delete_flag = 0表示不删除，1表示删除
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+   = 
+
+### T36 check_item @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 巡店检查项表 | 环节2: 巡店检查项表
+字段数:18 度量:2 日期:2 主体:3 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  name = 检查项名称
+  category_id = 分类ID（关联check_item_category表）
+  description = 检查项描述
+  use_scope = 使用范围（1=仅自己，2=全部人，3=指定人）
+  allow_custom_score = 是否允许自定义评分（1=允许，0=不允许）
+  approve_level_count = 审批层数（0=无审批, 1-3=审批层数）
+  valid_period_type = 工单有效期类型（0=不需要, 1=需要）
+  valid_period_hours = 工单有效期小时数（valid_period_type=1时有效）
+  status = 状态（1=启用，0=禁用）
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 更新人工号
+  update_user = 更新人姓名
+  update_time = 更新时间
+  template_id = 来源模板ID（填从模板时记录，直接创建则为空）
+  biz_type = 业务类型：001=业务巡店 002=资讯巡店（来源权限中台菜单512操作编码，非业务字典）
+
+### T37 check_item_image @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 检查项标准图片表 | 环节2: 检查项标准图片表
+字段数:10 度量:0 日期:2 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  check_item_id = 检查项ID（关联 check_item 表）
+  image_url = 标准图片URL
+  sort_order = 排序序号（1~5，越小越靠前）
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 更新人工号
+  update_user = 更新人姓名
+  update_time = 更新时间
+
+### T38 dictionary @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 字典表 | 环节2: 字典表
+字段数:18 度量:0 日期:0 主体:0 内容:4
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+   = 
+  id = 主键
+  code = 编码
+  name = 名称
+  dictionary_key = 键
+  dictionary_value = 值
+  status = 生效标识:0-否,1-是
+  text_flag = 文本标识:0-文本框,1-下拉框
+  personalization = 个性化内容
+  id = 主键
+  code = 编码
+  name = 名称
+  dictionary_key = 键
+  dictionary_value = 值
+  status = 生效标识:0-否,1-是
+  text_flag = 文本标识:0-文本框,1-下拉框
+  personalization = 个性化内容
+   = 
+
+### T39 display_check_table_user @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 检查表指定使用人表 | 环节2: 检查表指定使用人表
+字段数:11 度量:0 日期:2 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  check_table_id = 关联 display_check_table.id
+  dingtalk_user_id = 钉钉 userid
+  user_no = 被指定使用人工号
+  user_name = 被指定使用人姓名（冗余）
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 更新人工号
+  update_user = 更新人姓名
+  update_time = 更新时间
+
+### T40 hot_word @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 热词表 | 环节2: 热词表
+字段数:18 度量:0 日期:4 主体:2 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  content = 内容
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+  id = 主键
+  brand_unit_no = 品牌部编码
+  content = 内容
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T41 item @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 商品资料表 | 环节2: 商品资料表
+字段数:147 度量:4 日期:14 主体:79 内容:6
+系统提示: (空)
+同名先例: item@retail_cps[BI=商品主档（商品信息）|非业务=否]
+同库基线表(0): (空)
+字段清单:
+  id = 主键(自增)
+  item_no = 商品内码
+  code = 商品编码
+  name = 商品名称
+  full_name = 商品全称(默认与商品名称一致)
+  en_name = 商品英文名
+  sys_no = 所属业务单元(作废)
+  style_no = 款号
+  brand_no = 品牌编码
+  shoe_model = 款型(下拉框选择,值: 1.5, 2, 2.5, 无)
+  ingredients = 主料(下拉框选择,值: 1:皮 2:布 3:绒 4:PU 5:木 6:弹力 7:
+
+网 8:其它 9:不涉及)
+  mainqdb = 面料成份
+  lining = 内里(D:单里 M:毛里 R:绒里 F:仿毛里)
+  main_color = 主体颜色
+  color_no = 颜色编码
+  category_no = 类别编码
+  root_category_no = 商品大类编码
+  repeatlisting = 重复上市(下拉框选择,值: 是, 否)(作废)
+  gender = 性别(下拉框选择,值: 男, 女, 童, 无性别)
+  heeltype = 跟高(下拉框选择,值: 高, 中, 低, 平, 不涉及)
+  bottomtype = 底型(下拉框选择,值: 成型底, 片底, 成型片, 不涉及)
+  size_kind = 尺码类别
+  status = 商品状态(1 正式;2 冻结;99 作废)
+  tag_price = 牌价
+  suggest_tag_price = 建议牌价(作废)
+  purchase_tax_price = 含税采购价(作废)
+  costtaxrate = 进项税率(作废)
+  saletaxrate = 销项税率(作废)
+  material_price = 物料价(作废)
+  supplier_no = 供应商编码
+  supplier_item_no = 工厂款号
+  supplier_item_name = 工厂名称
+  orderfrom = 订货形式(下拉框选择,值: 1:自产 2:外购 3:地区自购)
+  years = 年份(指上市的年份,下拉框选择,值: 2006~2026,默认当年)
+  sell_season = 产品季节(下拉框选择,A:春 B:夏 C:秋 D:冬)
+  purchase_season = 季节
+  sale_date = 上市日期
+  search_code = 69码
+  style = 风格(作废)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  season = 采购季节(品牌属性)
+  liner = 衬里/內垫
+  outsole = 外底
+  pattern = 楦型
+  item_code2 = 货号2
+  ext_dev_prop = 开发属性(品牌属性)
+  ext_brand_style = 品牌风格(品牌属性)
+  ext_style = 风格(品牌属性)
+  ext_series = 系列(品牌属性)
+  ext_spec_prop = 特定属性(品牌属性)
+  item_style_no = 款式编码(体育)(作废)
+  item_series_no = 系列编码(体育)(作废)
+  japan_name = 日本品名(品牌属性)
+  designer_name = 设计师(品牌属性)
+  origine_country = 原产国(品牌属性)
+  japan_tag_price = 日本牌价(品牌属性)
+  japan_cost = 日本成本(品牌属性)
+  sale_year = 上柜年(品牌属性)
+  sale_week = 上柜周(品牌属性)
+  brand_season = 品牌季节(品牌属性)
+  item_flag = 商品标志(品牌属性)
+  plate_code = 板单号
+  first_send_out_date = 首次发货日期
+  off_season_date = 过季日期
+  inner_lining = 衬里
+  inner_cushion = 内垫
+  object_version = 版本号（当前时间戳，System.currentTimeMillis）
+  version = 版本号
+  id = 主键(自增)
+  item_no = 商品内码
+  code = 商品编码
+  name = 商品名称
+  full_name = 商品全称(默认与商品名称一致)
+  en_name = 商品英文名
+  sys_no = 所属业务单元(作废)
+  style_no = 款号
+  brand_no = 品牌编码
+  shoe_model = 款型(下拉框选择,值: 1.5, 2, 2.5, 无)
+  ingredients = 主料(下拉框选择,值: 1:皮 2:布 3:绒 4:PU 5:木 6:弹力 7:
+
+网 8:其它 9:不涉及)
+  mainqdb = 面料成份
+  lining = 内里(D:单里 M:毛里 R:绒里 F:仿毛里)
+  main_color = 主体颜色
+  color_no = 颜色编码
+  category_no = 类别编码
+  root_category_no = 商品大类编码
+  repeatlisting = 重复上市(下拉框选择,值: 是, 否)(作废)
+  gender = 性别(下拉框选择,值: 男, 女, 童, 无性别)
+  heeltype = 跟高(下拉框选择,值: 高, 中, 低, 平, 不涉及)
+  bottomtype = 底型(下拉框选择,值: 成型底, 片底, 成型片, 不涉及)
+  size_kind = 尺码类别
+  status = 商品状态(1 正式;2 冻结;99 作废)
+  tag_price = 牌价
+  suggest_tag_price = 建议牌价(作废)
+  purchase_tax_price = 含税采购价(作废)
+  costtaxrate = 进项税率(作废)
+  saletaxrate = 销项税率(作废)
+  material_price = 物料价(作废)
+  supplier_no = 供应商编码
+  supplier_item_no = 工厂款号
+  supplier_item_name = 工厂名称
+  orderfrom = 订货形式(下拉框选择,值: 1:自产 2:外购 3:地区自购)
+  years = 年份(指上市的年份,下拉框选择,值: 2006~2026,默认当年)
+  sell_season = 产品季节(下拉框选择,A:春 B:夏 C:秋 D:冬)
+  purchase_season = 季节
+  sale_date = 上市日期
+  search_code = 69码
+  style = 风格(作废)
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  season = 采购季节(品牌属性)
+  liner = 衬里/內垫
+  outsole = 外底
+  pattern = 楦型
+  item_code2 = 货号2
+  ext_dev_prop = 开发属性(品牌属性)
+  ext_brand_style = 品牌风格(品牌属性)
+  ext_style = 风格(品牌属性)
+  ext_series = 系列(品牌属性)
+  ext_spec_prop = 特定属性(品牌属性)
+  item_style_no = 款式编码(体育)(作废)
+  item_series_no = 系列编码(体育)(作废)
+  japan_name = 日本品名(品牌属性)
+  designer_name = 设计师(品牌属性)
+  origine_country = 原产国(品牌属性)
+  japan_tag_price = 日本牌价(品牌属性)
+  japan_cost = 日本成本(品牌属性)
+  sale_year = 上柜年(品牌属性)
+  sale_week = 上柜周(品牌属性)
+  brand_season = 品牌季节(品牌属性)
+  item_flag = 商品标志(品牌属性)
+  plate_code = 板单号
+  first_send_out_date = 首次发货日期
+  off_season_date = 过季日期
+  inner_lining = 衬里
+  inner_cushion = 内垫
+  object_version = 版本号（当前时间戳，System.currentTimeMillis）
+  version = 版本号
+  industry_category_no = 行业类目编码(最小节点)
+
+### T42 item_attribute @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 产品属性主表 | 环节2: 产品属性主表
+字段数:41 度量:0 日期:6 主体:6 内容:6
+系统提示: (空)
+同名先例: item_attribute@retail_cps[BI=商品属性定义（商品档案属性项）|非业务=否]
+同库基线表(0): (空)
+字段清单:
+  id = 属性ID
+  attribute_no = 属性编码
+  name = 属性名称
+  attribute_name_hk = 属性名称 繁体
+  attribute_name_en = 属性名称 英文
+  opcode = 特征码
+  brand_no = 品牌编码
+  flag = 属性标志(0 集团属性;1 品牌属性)
+  is_null = 是否为空(Y 可为空;N 必填)
+  order_no = 排序
+  status = 状态，1正常，2作废
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  input_type = 输入类型，0下拉框，1手工录入
+  attribute_pool_no = 属性池编码
+  id = 属性ID
+  attribute_no = 属性编码
+  name = 属性名称
+  attribute_name_hk = 属性名称 繁体
+  attribute_name_en = 属性名称 英文
+  opcode = 特征码
+  brand_no = 品牌编码
+  flag = 属性标志(0 集团属性;1 品牌属性)
+  is_null = 是否为空(Y 可为空;N 必填)
+  order_no = 排序
+  status = 状态，1正常，2作废
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  input_type = 输入类型，0下拉框，1手工录入
+  attribute_pool_no = 属性池编码
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T43 item_attribute_pool @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 产品属性池主表 | 环节2: 产品属性池主表
+字段数:15 度量:0 日期:2 主体:2 内容:3
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = ID
+  attribute_pool_no = 属性池编码
+  name = 属性名称
+  name_hk = 属性名称(繁体)
+  name_en = 属性名称(英文)
+  input_type = 属性输入类型(0:下拉框; 1:文本)
+  type = 属性分类(1:FAB)
+  organ_type_no = 本部编码(来源于organ_type)
+  status = 状态(1:正常;2:作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 更新人
+  update_time = 更新时间
+  remark = 备注
+  tenant_no = 租户编码(来源于org_tenant)
+
+### T44 item_fab_comment @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 商品FAB评论 | 环节2: 商品FAB评论
+字段数:11 度量:0 日期:2 主体:2 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  item_no = 商品内码
+  fab_id = item_fab表主键ID
+  fab_type = FAB类型：1-丽麦AI，2-非丽麦AI
+  comment_content = 评论内容
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T45 item_fab_dimension_value @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 商品FAB维度值表 | 环节2: 商品FAB维度值表
+字段数:15 度量:0 日期:2 主体:0 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  fab_id = item_fab主键
+  dic_code = 编码
+  dic_name = 名称
+  dic_key = 键
+  dic_value = 值
+  content = 内容
+  sort_num = 排序编码,从小到大排序
+  required = 是否必填，0:不必填 1:必填
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T46 item_fab_match_image @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 商品搭配图片表 | 环节2: 商品搭配图片表
+字段数:3 度量:0 日期:0 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  image_url = 图片链接地址
+  fab_id = item_fab主键
+
+### T47 item_query_condition @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 商品查询条件 | 环节2: 商品查询条件
+字段数:14 度量:0 日期:2 主体:5 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  item_id = 商品主键
+  item_no = 商品内码
+  name = 商品名称
+  style_no = 款号
+  brand_unit_no = 品牌部编码
+  years = 年份
+  season = 季节
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T48 item_sku @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 商品SKU | 环节2: 商品SKU
+字段数:34 度量:0 日期:8 主体:12 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键(UUID)
+  item_no = 商品编码
+  size_kind = 尺寸分类
+  size_no = 尺寸编码
+  barcode = 商品条码
+  status = 尺码状态(1 正常;2 冻结)
+  barcode_status = 条码状态(1 正常;2 作废)
+  barcode_type = 条码类型(0 默认条码; 1 多条码; 2 69码; 3 EPC条码;)
+  barcode_no = 条码表编码no
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  object_version = 版本号（当前时间戳，System.currentTimeMillis）
+  version = 版本号
+  id = 主键(UUID)
+  item_no = 商品编码
+  size_kind = 尺寸分类
+  size_no = 尺寸编码
+  barcode = 商品条码
+  status = 尺码状态(1 正常;2 冻结)
+  barcode_status = 条码状态(1 正常;2 作废)
+  barcode_type = 条码类型(0 默认条码; 1 多条码; 2 69码; 3 EPC条码;)
+  barcode_no = 条码表编码no
+  create_user = 建档人
+  create_time = 建档时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  object_version = 版本号（当前时间戳，System.currentTimeMillis）
+  version = 版本号
+
+### T49 keyword @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 关键词表 | 环节2: 关键词表
+字段数:21 度量:2 日期:4 主体:2 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  item_no = 商品系统唯一编码(系统编码,对用户不可见)
+  content = 内容
+  times = 次数
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+  id = 主键
+  item_no = 商品系统唯一编码(系统编码,对用户不可见)
+  content = 内容
+  times = 次数
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+   = 
+
+### T50 lookup @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 码表主表 | 环节2: 码表主表
+字段数:20 度量:0 日期:6 主体:2 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 编号
+  code = 字典编码
+  name = 字典名称
+  type = 字典类型(1 系统;0 普通)
+  create_user = 建档人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  id = 编号
+  code = 字典编码
+  name = 字典名称
+  type = 字典类型(1 系统;0 普通)
+  create_user = 建档人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+
+### T51 lookup_entry @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 数据字典项 | 环节2: 数据字典项
+字段数:34 度量:0 日期:6 主体:4 内容:6
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  lookup_entry_no = 字典项编号
+  lookup_id = 字典ID
+  code = 字典编码
+  opcode = 特征码
+  name = 字典项名称
+  lookup_entry_name_hk = 字典项名称 繁体
+  lookup_entry_name_en = 字典项名称 英文
+  order_no = 序号
+  type = 字典类型(1 系统;0 普通)
+  status = 状态(1:正常,2:作废)
+  default_flag = 是否选中
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  time_seq = 时间序列
+  organ_type_no = 本部编码(鞋类、新业务、康丽隆)
+  lookup_entry_no = 字典项编号
+  lookup_id = 字典ID
+  code = 字典编码
+  opcode = 特征码
+  name = 字典项名称
+  lookup_entry_name_hk = 字典项名称 繁体
+  lookup_entry_name_en = 字典项名称 英文
+  order_no = 序号
+  type = 字典类型(1 系统;0 普通)
+  status = 状态(1:正常,2:作废)
+  default_flag = 是否选中
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  time_seq = 时间序列
+  organ_type_no = 本部编码(鞋类、新业务、康丽隆)
+
+### T52 open_oa_instance_flow @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 钉钉OA审批流程表 | 环节2: 钉钉OA审批流程表
+字段数:26 度量:1 日期:4 主体:2 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  biz_no = 业务编码
+  biz_type = 业务类型：0-外出申请
+  form_code = OA流程表单编码
+  form_name = OA流程表单名称
+  user_no = 发起人工号
+  user_name = 发起人姓名
+  status = 审批状态 0-待审批,1-已审批,2-已拒绝 3-已撤销 4-已删除 5-退回
+  apply_time = 发起审批实例时间
+  finish_time = 审批结束时间
+  process_code = 审批模板的唯一码
+  business_id = 流程实例业务标识
+  instance_id = 审批实例id
+  instance_code = 实例编码,自定义uuid
+  title = 审批实例标题
+  url = 审批实例url，可在钉钉内跳转到审批页面
+  form_type = 表单类型：0-外出申请
+  self_research_page_url = 自研页面地址
+  req_param = 请求参数
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 最后修改人工号
+  update_user = 最后修改人姓名
+  update_time = 更新时间
+  remark = 备注
+
+### T53 org_operate @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 运营组织表 | 环节2: 运营组织表
+字段数:22 度量:2 日期:6 主体:8 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 运营组织ID
+  operate_no = 运营组织编码
+  operate_name = 运营组织名称
+  operate_group_no = 运营组织分类编码(来源于org_operate_group.operate_group_no)
+  status = 状态(1:正常,2:作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 修改时间
+  remarks = 备注
+  time_seq = 时间序列
+  id = 运营组织ID
+  operate_no = 运营组织编码
+  operate_name = 运营组织名称
+  operate_group_no = 运营组织分类编码(来源于org_operate_group.operate_group_no)
+  status = 状态(1:正常,2:作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 修改时间
+  remarks = 备注
+  time_seq = 时间序列
+
+### T54 org_operate_group @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 运营组织分类表 | 环节2: 运营组织分类表
+字段数:18 度量:0 日期:4 主体:6 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 运营组织ID
+  operate_group_no = 运营组织分类编码
+  operate_group_name = 运营组织分类名称
+  status = 状态(1:正常,2:作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 修改时间
+  remarks = 备注
+  id = 运营组织ID
+  operate_group_no = 运营组织分类编码
+  operate_group_name = 运营组织分类名称
+  status = 状态(1:正常,2:作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 修改时间
+  remarks = 备注
+
+### T55 org_operate_organ @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 运营组织架构表 | 环节2: 运营组织架构表
+字段数:42 度量:2 日期:4 主体:26 内容:6
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 运营组织商品品牌部ID
+  operate_organ_no = 运营组织架构编码
+  operate_no = 运营组织编码(来源于org_operate.operate_no)
+  operate_name = 运营组织名称
+  zone_no = 地区编码(来源于zone_info.zone_no)
+  zone_name = 地区名称
+  managing_city_no = 管理分区编码(来源于organ.organ_no)
+  managing_city_name = 管理分区名称
+  order_no = 排序(同组织/同地区下的排序值)
+  operate_zone_no = 运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码)
+  operate_managing_city_no = 运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码)
+  manage_zone_no = 管理地区编码,用于区分越泽真实地区 (来源于zone_info.zone_no)
+  parent_no = 上级组织编码
+  organ_path = 运营组织架构路径
+  organ_level = 组织架构级别(1 经营组织,2 地区,3 管理分区)
+  status = 状态(1:正常,2:作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 修改时间
+  remarks = 备注
+  id = 运营组织商品品牌部ID
+  operate_organ_no = 运营组织架构编码
+  operate_no = 运营组织编码(来源于org_operate.operate_no)
+  operate_name = 运营组织名称
+  zone_no = 地区编码(来源于zone_info.zone_no)
+  zone_name = 地区名称
+  managing_city_no = 管理分区编码(来源于organ.organ_no)
+  managing_city_name = 管理分区名称
+  order_no = 排序(同组织/同地区下的排序值)(已作废)
+  operate_zone_no = 运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码)
+  operate_managing_city_no = 运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码)
+  manage_zone_no = 管理地区编码,用于区分越泽真实地区 (来源于zone_info.zone_no)
+  parent_no = 上级组织编码
+  organ_path = 运营组织架构路径
+  organ_level = 组织架构级别(1 经营组织,2 地区,3 管理分区)
+  status = 状态(1:正常,2:作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 修改时间
+  remarks = 备注
+
+### T56 organ @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 组织关系(管理城市/经营城市)表 | 环节2: 组织关系(管理城市/经营城市)表
+字段数:46 度量:0 日期:6 主体:20 内容:2
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 组织ID
+  organ_no = 组织编号
+  organ_code = 组织编码
+  name = 组织名称
+  nc_business_city_no = NC经营城市ID
+  nc_managing_city_no = NC管理分区ID
+  parent_no = 上级管理分区编码(城市类型=2 经营城市 用)
+  status = 状态(1 正常;2 作废)
+  organ_level = 城市类型:1 管理分区,2 经营城市
+  order_no = 序号
+  path = 组织路径
+  zone_no = 地区编码(作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  subarea_no = 分区编码
+  city_level = 管理分区级别(来源于码表MANAGING_CITY_LEVEL)
+  business_type = 经营类型(来源于码表managing_city_business_type)
+  operation_group_no = zone_info.zone_no
+  id = 组织ID
+  organ_no = 组织编号
+  organ_code = 组织编码
+  name = 组织名称
+  nc_business_city_no = NC经营城市ID
+  nc_managing_city_no = NC管理分区ID
+  parent_no = 上级管理分区编码(城市类型=2 经营城市 用)
+  status = 状态(1 正常;2 作废)
+  organ_level = 城市类型:1 管理分区,2 经营城市
+  order_no = 序号
+  path = 组织路径
+  zone_no = 地区编码(作废)
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 记录更新时间
+  remark = 备注
+  time_seq = 时间序列
+  organ_type_no = 本部编码(来源于organ_type)
+  subarea_no = 分区编码
+  city_level = 管理分区级别(来源于码表MANAGING_CITY_LEVEL)
+  business_type = 经营类型(来源于码表managing_city_business_type)
+  operation_group_no = 运营分组（来源于zone_info.zone_no）
+
+### T57 pds_shelf_group_rule_value @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 规则值表（层×区间的组数值） | 环节2: 规则值表（层×区间的组数值）
+字段数:8 度量:2 日期:2 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  tab_id = 关联Tab ID（pds_shelf_group_rule_tab.id）
+  level_index = 层序（1=顶层，依次往下）
+  boundary_id = 边界区间ID；0表示>最大边界值的区间
+  shoe_group_count = 鞋组数（NULL=未配置；0=该格不配置，带入时跳过）
+  bag_group_count = 包组数（NULL=未配置；0=该格不配置，带入时跳过）
+  create_time = 创建时间
+  update_time = 修改时间
+
+### T58 pds_sys_dict @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 系统字典主表 | 环节2: 系统字典主表
+字段数:9 度量:0 日期:2 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 自增主键
+  dict_code = 字典编码（唯一，小写）
+  dict_name = 字典名称
+  level = 权限级别：0=系统级（不可改），1=用户级（可改）
+  remark = 字典说明
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 更新人
+  update_time = 更新时间
+
+### T59 perm_data_dimension @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: 应用数据权限维度 | 环节2: 应用数据权限维度
+字段数:12 度量:1 日期:3 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键ID
+  employee_no = 员工编号
+  app_code = 应用编码（trade-dts/pds-server）
+  dimension_code = 维度编码（brand/store/opGroup/opRegion/opManagingCity）
+  data_no = 数据编号
+  sync_time = 同步时间
+  create_user_no = 创建人工号（即使用人）
+  create_user = 创建人姓名（即使用人）
+  create_time = 创建时间
+  update_user_no = 更新人工号
+  update_user = 更新人姓名
+  update_time = 更新时间
+
+### T60 pilot_global_switch @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 功能全局开关表 | 环节2: 功能全局开关表
+字段数:10 度量:0 日期:2 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  function_code = 功能编码
+  switch_status = 开关状态(1:开,0:关)
+  remark = 备注说明
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T61 pilot_switch @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 试点开关配置表 | 环节2: 试点开关配置表
+字段数:14 度量:1 日期:2 主体:4 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  function_code = 功能编码
+  brand_unit_no = 品牌部编码
+  operate_no = 运营组织编码
+  operate_zone_no = 运营地区编码
+  operate_managing_city_no = 运营管理分区编码
+  shop_no = 店铺编码
+  switch_status = 开关状态(1:开,0:关)
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T62 practice_assignment_approve_pipeline @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 练货任务审批流水线 | 环节2: 练货任务审批流水线
+字段数:23 度量:0 日期:3 主体:4 内容:3
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  record_id = practice_good_record主键
+  exception_type_code = 异常类型编码
+  exception_type_value = 异常类型值
+  approver_type_code = 审批人类型编号
+  approver_type_name = 审批人类型名称
+  approver_no = 审批人工号
+  approver_name = 审批人名称
+  approve_result = 审核结果:0-未审核,1-审核通过,2-审核不通过
+  approve_remark = 审批备注
+  approve_time = 审批时间
+  sort_index = 审批顺序
+  out_task_id = 待办id
+  out_task_flag = 待办状态:0-未完成,1-已经完成
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+  card_id = 卡片id
+  card_content = 卡片内容
+   = 
+
+### T63 practice_assignment_approve_reason @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 练货任务审批原因 | 环节2: 练货任务审批原因
+字段数:10 度量:0 日期:2 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  record_id = practice_good_record主键
+  title = 异常原因标题
+  content = 异常原因内容
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T64 practice_good_record_annotation @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 练货原文标注表 | 环节2: 练货原文标注表
+字段数:18 度量:1 日期:3 主体:3 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  record_id = 练货记录ID
+  shop_no = 店铺编码（冗余，便于数据权限过滤）
+  selected_text = 标注选中的原文文本片段
+  start_offset = 选中文本在原文中的起始位置(字符偏移)
+  end_offset = 选中文本在原文中的结束位置(字符偏移)
+  dimension_code = 关联的测评维度编码
+  dimension_name = 关联的测评维度名称（冗余，便于统计展示）
+  second_mark_type = 二次标记类型：0-未标记，1-亮点，2-失误，3-篡改
+  second_mark_user_no = 二次标记人工号
+  second_mark_user = 二次标记人姓名
+  second_mark_time = 二次标记时间
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T65 practice_good_record_report @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 练货测评表 | 环节2: 练货测评表
+字段数:16 度量:0 日期:2 主体:0 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+   = 
+  id = 主键
+  record_id = practice_good_record主键
+  dimension_key = 维度键
+  dimension_value = 维度值
+  exist_flag = 提及标识:0-否,1-是
+  sort_num = 默认为1，排序编码,从小到大排序
+  text = 文本
+  assessment_source = 测评来源:0-钉钉,1-斑头雁
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+   = 
+
+### T66 practice_good_record_report_detail @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 练货测评详情表 | 环节2: 练货测评详情表
+字段数:13 度量:0 日期:2 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  report_id = practice_good_record_report主键
+  record_id = practice_good_record主键
+  hit_status = 命中状态:full-完全命中,partial-部分命中,miss-未命中
+  highlight = 评估摘要
+  fab_content = 标准FAB内容
+  miss_reason = 未命中原因
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T67 prompt_text @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 提示词表 | 环节2: 提示词表
+字段数:6 度量:0 日期:0 主体:2 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  prompt_text = 提示文本
+  manager_city_no = 管理城市编码
+  has_fab = 是否有FAB:0-否,1-是
+  ai_script = AI话术提示文本
+
+### T68 sale_practice_req_kafka @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 练货请求消息表（用于Kafka投递） | 环节2: 练货请求消息表（用于Kafka投递）
+字段数:13 度量:1 日期:2 主体:0 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  content = HTTP请求内容
+  kafka_topic = Kafka目标主题
+  kafka_partition = 消息所在Kafka分区
+  kafka_offset = Kafka偏移量（成功后记录）
+  kafka_consume_status = 消费状态：1-消费中；2-消费成功；3-消费失败
+  kafka_consume_error_msg = 消费失败错误信息
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T69 sub_brand_knowledge @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 子品牌知识表 | 环节2: 子品牌知识表
+字段数:11 度量:0 日期:2 主体:3 内容:1
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  brand_unit_no = 品牌部编码
+  brand_no = 品牌编码
+  brand_name = 品牌中文名称
+  brand_unit_knowledge_id = brand_unit_knowledge表ID
+  create_user_no = 创建人工号
+  create_user = 创建人姓名
+  create_time = 创建时间
+  update_user_no = 修改人工号
+  update_user = 修改人姓名
+  update_time = 修改时间
+
+### T70 test_item @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 商品编码（近一年无销售、无库存） | 环节2: 商品编码（近一年无销售、无库存）
+字段数:4 度量:0 日期:0 主体:2 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键(自增)
+  item_no = 商品内码
+  id = 主键(自增)
+  item_no = 商品内码
+
+### T71 vr_storage_task @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_mysql_店铺系统_p3306_src
+表中文名源值: vr转存任务表 | 环节2: vr转存任务表
+字段数:11 度量:2 日期:2 主体:1 内容:0
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  vr_code = VR标识和编辑vr标识
+  vr_type = 业务类型：0-基础VR，1-编辑VR
+  status = 状态：0-初始化,1-触发打包成功,2-打包成功回调,3-获取下载地址并下载文件并替换baseurl，签名，保存数据库 4-上传文件成功并删除本地文件
+  times = 重试次数
+  last_fail_reason = 失败原因
+  sharding_flag = 分库字段
+  create_user = 创建人
+  create_time = 创建时间
+  update_user = 修改人
+  update_time = 最后修改时间
+
+### T72 week_org_item_dtl @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 周机构商品数据（时间 + 店 + 商品） | 环节2: 周机构商品数据（时间 + 店 + 商品）
+字段数:91 度量:24 日期:6 主体:66 内容:30
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  slot_period_sdate = 日期范围
+  start_of_week = 周开始时间
+  operate_no = 运营组织编码
+  operate_name = 运营组织名称
+  operate_zone_no = 运营地区唯一码
+  operate_managing_city_no = 运营管理分区唯一码
+  region_no = 大区编码
+  region_name = 大区名称
+  managing_city_no = 管理城市编码
+  managing_city_name = 管理城市名称
+  store_parea_no = 店铺片区编码
+  store_parea_name = 店铺片区名称
+  store_no = 店铺编码
+  store_name = 店铺名称
+  business_brand_no = 经营品牌部编码
+  business_brand_name = 经营品牌部名称
+  store_channel_no2 = 商场渠道类别编码
+  store_channel_name2 = 商场渠道类别名称
+  mall_channel_type_no = 商场渠道级别编码
+  mall_channel_type_name = 商场渠道级别名称
+  store_category_no4 = 店铺四级类别编码
+  store_category_name4 = 店铺四级类别名称
+  product_key = 商品主键
+  product_no = 商品编码
+  product_name = 商品名称
+  brand_no = 商品对应的品牌部编码
+  brand_name = 商品对应的品牌部名称
+  category_no2 = 商品大类编码
+  category_name2 = 商品大类名称
+  gender_no = 性别编码
+  gender_name = 性别名称
+  product_season_no = 商品季节编码
+  product_season_name = 商品季节名称
+  product_year_no = 年份编码
+  product_year_name = 年份
+  isnew_flag = 新旧货(0 新货 1旧货)
+  product_type3_no = 商品分类3编码
+  product_type3_name = 商品分类3名称(新旧货||性别||产品类别 如：新女鞋)
+  before_sal_amt = 练货前一周销售额 (店铺 +商品维度)
+  before_sal_qty = 练货前一周销售量 (店铺 +商品维度)
+  sal_amt = 本周总销售额(店铺 +商品维度)
+  sal_qty = 本周总销售量 (店铺 +商品维度)
+  after_sal_amt = 练货后一周销售额 (店铺 +商品维度)
+  after_sal_qty = 练货后一周销售量 (店铺 +商品维度)
+  etl_time = etl时间
+  store_channel_no2 = 商场渠道类别编码
+  before_sal_amt = 练货前一周销售额 (店铺 +商品维度)
+  product_key = 商品主键
+  product_year_no = 年份编码
+  business_brand_no = 经营品牌部编码
+  business_brand_name = 经营品牌部名称
+  store_category_no4 = 店铺四级类别编码
+  managing_city_no = 管理城市编码
+  category_name2 = 商品大类名称
+  store_parea_no = 店铺片区编码
+  operate_no = 运营组织编码
+  after_sal_amt = 练货后一周销售额 (店铺 +商品维度)
+  operate_name = 运营组织名称
+  product_type3_no = 商品分类3编码
+  gender_name = 性别名称
+  product_type3_name = 商品分类3名称(新旧货||性别||产品类别 如：新女鞋)
+  operate_managing_city_no = 运营管理分区唯一码
+  brand_name = 商品对应的品牌部名称
+  store_name = 店铺名称
+  product_no = 商品编码
+  mall_channel_type_name = 商场渠道级别名称
+  sal_qty = 本周总销售量 (店铺 +商品维度)
+  isnew_flag = 新旧货(0 新货 1旧货)
+  slot_period_sdate = 日期范围
+  product_year_name = 年份
+  etl_time = etl时间
+  before_sal_qty = 练货前一周销售量 (店铺 +商品维度)
+  mall_channel_type_no = 商场渠道级别编码
+  store_category_name4 = 店铺四级类别名称
+  operate_zone_no = 运营地区唯一码
+  product_season_no = 商品季节编码
+  brand_no = 商品对应的品牌部编码
+  region_no = 大区编码
+  sal_amt = 本周总销售额(店铺 +商品维度)
+  managing_city_name = 管理城市名称
+  store_no = 店铺编码
+  product_name = 商品名称
+  store_parea_name = 店铺片区名称
+  product_season_name = 商品季节名称
+  category_no2 = 商品大类编码
+  after_sal_qty = 练货后一周销售量 (店铺 +商品维度)
+  start_of_week = 周开始时间
+  region_name = 大区名称
+  gender_no = 性别编码
+  store_channel_name2 = 商场渠道类别名称
+
+### T73 week_org_staff_prac_data @retail_pgs | mysql | 零售系统部 | 主源:dct_零售系统部_10_250_81_47_p3306_retail_pgs
+表中文名源值: 周机构员工商品练货数据（时间 + 店 + 人 + 商品 + 练货类型） | 环节2: 周机构员工商品练货数据（时间 + 店 + 人 + 商品 + 练货类型）
+字段数:105 度量:34 日期:4 主体:74 内容:32
+系统提示: (空)
+同库基线表(0): (空)
+字段清单:
+  id = 主键
+  slot_period_sdate = 日期范围
+  operate_no = 运营组织编码
+  operate_name = 运营组织名称
+  operate_zone_no = 运营地区唯一码
+  operate_managing_city_no = 运营管理分区唯一码
+  region_no = 大区编码
+  region_name = 大区名称
+  managing_city_no = 管理城市编码
+  managing_city_name = 管理城市名称
+  store_parea_no = 店铺片区编码
+  store_parea_name = 店铺片区名称
+  store_no = 店铺编码
+  store_name = 店铺名称
+  business_brand_no = 经营品牌部编码
+  business_brand_name = 经营品牌部名称
+  store_channel_no2 = 商场渠道大类编码
+  store_channel_name2 = 商场渠道大类名称
+  mall_channel_type_no = 商场渠道级别编码
+  mall_channel_type_name = 商场渠道级别名称
+  store_category_no4 = 店铺四级类别编码
+  store_category_name4 = 店铺四级类别名称
+  staff_no = 员工编码
+  staff_name = 员工名称
+  product_no = 商品编码
+  product_name = 商品名称
+  brand_no = 商品对应的品牌部编码
+  brand_name = 商品对应的品牌部名称
+  category_no2 = 商品大类编码
+  category_name2 = 商品大类名称
+  gender_no = 性别编码
+  gender_name = 性别名称
+  product_season_no = 商品季节编码
+  product_season_name = 商品季节名称
+  product_year_no = 年份编码
+  product_year_name = 年份
+  isnew_flag = 新旧货(0 新货 1旧货)
+  product_type3_no = 商品分类3编码
+  product_type3_name = 商品分类3名称(新旧货||性别||产品类别 如：新女鞋)
+  prac_pro_type = 练货类型
+  prac_pro_times = 练货次数
+  pass_prac_pro_times = 合格练货次数
+  fail_prac_pro_times = 不合格练货次数
+  ai_prac_pro_times = 练货次数
+  is_use_ai_recommend = 是否使用AI推荐
+  ai_recommend_times = AI推荐次数
+  before_sal_amt = 练货前一周销售额
+  before_sal_qty = 练货前一周销售量
+  sal_amt = 本周总销售额(店铺维度)
+  sal_qty = 本周总销售量 (店铺维度)
+  after_sal_amt = 练货后一周销售额
+  after_sal_qty = 练货后一周销售量
+  etl_time = etl时间
+  operate_managing_city_no = 运营管理分区唯一码
+  slot_period_sdate = 日期范围
+  store_no = 店铺编码
+  business_brand_no = 经营品牌部编码
+  etl_time = etl时间
+  after_sal_qty = 练货后一周销售量
+  operate_zone_no = 运营地区唯一码
+  region_name = 大区名称
+  product_name = 商品名称
+  prac_pro_type = 练货类型
+  staff_name = 员工名称
+  operate_no = 运营组织编码
+  isnew_flag = 新旧货(0 新货 1旧货)
+  store_parea_no = 店铺片区编码
+  brand_name = 商品对应的品牌部名称
+  mall_channel_type_no = 商场渠道级别编码
+  product_type3_no = 商品分类3编码
+  sal_amt = 本周总销售额(店铺维度)
+  before_sal_amt = 练货前一周销售额
+  store_channel_no2 = 商场渠道大类编码
+  prac_pro_times = 练货次数
+  region_no = 大区编码
+  category_no2 = 商品大类编码
+  ai_prac_pro_times = 练货次数
+  operate_name = 运营组织名称
+  gender_name = 性别名称
+  product_season_no = 商品季节编码
+  ai_recommend_times = AI推荐次数
+  store_channel_name2 = 商场渠道大类名称
+  product_year_no = 年份编码
+  product_type3_name = 商品分类3名称(新旧货||性别||产品类别 如：新女鞋)
+  after_sal_amt = 练货后一周销售额
+  store_parea_name = 店铺片区名称
+  product_year_name = 年份
+  before_sal_qty = 练货前一周销售量
+  managing_city_name = 管理城市名称
+  category_name2 = 商品大类名称
+  sal_qty = 本周总销售量 (店铺维度)
+  mall_channel_type_name = 商场渠道级别名称
+  staff_no = 员工编码
+  managing_city_no = 管理城市编码
+  is_use_ai_recommend = 是否使用AI推荐
+  brand_no = 商品对应的品牌部编码
+  store_name = 店铺名称
+  store_category_no4 = 店铺四级类别编码
+  pass_prac_pro_times = 合格练货次数
+  fail_prac_pro_times = 不合格练货次数
+  gender_no = 性别编码
+  business_brand_name = 经营品牌部名称
+  product_season_name = 商品季节名称
+  product_no = 商品编码
+  store_category_name4 = 店铺四级类别名称
