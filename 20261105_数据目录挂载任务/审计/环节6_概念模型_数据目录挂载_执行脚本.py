@@ -135,10 +135,13 @@ for kw in KEY_WHITELIST:
                             cn=cn_mode, tables=f_tables[kw], clusts=f_clust[kw]))
 refkeys.sort(key=lambda r: (-r["n_tab"], r["name"]))
 KEY_TOP = 6
-check("A3 引用键登记（FK源）：白名单键实测≥15表者全量登记（防爆炸：不足15表不入星型登记），"
+OUT_EX = [("ORGAN_NEW_NO", 29), ("SEASON_NO", 28), ("BUSINESS_CITY_NO", 28), ("PURCHASE_SEASON_NO", 27)]
+check("A3 引用键登记（FK源）：先例白名单28键∩实测≥15表＝18键全量登记（封闭白名单，不足15表不入星型登记），"
       "表数/簇数由裸输入件回源；登记数≥10",
-      len(refkeys) >= 10 and all(r["n_tab"] >= 15 for r in refkeys)
-      and all(r["n_tab"] == len(f_tables[r["name"]]) for r in refkeys),
+      len(refkeys) >= 10 and len(KEY_WHITELIST) == 28 and len(refkeys) == 18
+      and all(r["n_tab"] >= 15 for r in refkeys)
+      and all(r["n_tab"] == len(f_tables[r["name"]]) for r in refkeys)
+      and all(len(f_tables.get(k, ())) == n for k, n in OUT_EX),
       f"登记={len(refkeys)}：{[(r['name'], r['n_tab'], r['n_clust']) for r in refkeys[:8]]}")
 
 # ---------- 同库共置（DB 源=画像分库） ----------
@@ -462,14 +465,22 @@ m.append("| # | 簇A | 簇B | 共享引用键数 | 方向建议 | 基数建议 |
 m.append("|---|---|---|---|---|---|---|")
 for i, ((a, b), n) in enumerate(strong_pairs, 1):
     m.append(f"| S{i} | {cid[a]} {a} | {cid[b]} {b} | {n} | 待定性（H4） | 待定性 | B（FK 实测） |")
-m.append("\n### 2.3 引用键星型登记（FK 源全量，防爆炸按键登记）\n")
+m.append("\n### 2.3 引用键星型登记（FK 源：先例白名单 28 键 ∩ 实测≥15 表＝18 键全量登记，防爆炸按键登记）\n")
 m.append("| 引用键 | 字段中名（众数） | 表数 | 覆盖簇数 | 处置 |")
 m.append("|---|---|---|---|---|")
 for r in refkeys:
     m.append(f"| {r['name']} | {r['cn']} | {r['n_tab']} | {r['n_clust']} | "
              f"星型引用登记（五规则5；{'高焦点' if r['n_tab'] >= 100 else '一般'}） |")
+_ex_parts = []
+for _k, _n in OUT_EX:
+    _ex_parts.append(_k + "(" + str(len(f_tables.get(_k, ()))) + "表)")
+_ex_txt = "/".join(_ex_parts)
 m.append(f"\n> 合计 {len(refkeys)} 键；逐对展开将产生 {len(pair_keys)} 个簇对（N2 防御），故按键登记。"
-         f"白名单口径：业务身份/维度键且实测≥15 表（ID/SORT_NO 等技术主键不入登记）。\n")
+         f"口径（QC 次要② 更正）：**先例白名单 {len(KEY_WHITELIST)} 键 ∩ 实测≥15 表＝{len(refkeys)} 键入登记**——"
+         f"白名单为封闭清单（oracle 链先例键位＋本链业务身份/主体维度键；KEY_WHITELIST 源码在册），"
+         f"{_ex_txt} 等白名单外维度键不入登记；"
+         f"强共键全集 {sum(1 for n in pair_keys.values() if n >= 2)} 对系按 {len(refkeys)} 登记键计——"
+         f"**H4 人工定性时以此边界为准**（ID/SORT_NO 等技术主键亦不入登记）。\n")
 m.append("### 2.4 同库共置登记（DB 源：业务表分置 22 库全量）\n")
 m.append("| 库 | 业务表数 | 簇数 | 共置簇对 | 处置 |")
 m.append("|---|---|---|---|---|")
