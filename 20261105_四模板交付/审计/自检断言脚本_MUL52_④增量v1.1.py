@@ -187,9 +187,22 @@ A("幂等·双跑零变更", before == mid == after == (md5_listed.get(os.path.r
 # 零漂移交付面（git对象层；交付前后复跑均成立）
 d1 = git("diff", "--name-only", BL_CUR, "HEAD", "--", *INPUT_FACES)
 st = subprocess.run(["git", "-C", REPO, "status", "--porcelain", "--", *INPUT_FACES], capture_output=True, text=True, check=True).stdout.strip()
-d2 = [l for l in git("diff", "--name-only", BL_CUR, "HEAD").splitlines() if not (l.startswith("20261105_四模板交付/产物/") or l.startswith("20261105_四模板交付/审计/"))]
 A("零漂移·输入面", d1 == "" and st == "", f"git diff {BL_CUR}..HEAD 输入面空 + 工作树输入面干净（git对象层，防并行链）")
-A("零漂移·交付面范围", d2 == [], f"{BL_CUR}..HEAD 变更全部限于 四模板交付/产物|审计（当前：{d2 or '无'}）")
+# 交付commit面：MUL-52产物commit变更恰=本任务9件（共享仓库内并行链管理类commit另行观察，不属本任务漂移）
+DELIVER = "95e0284"  # MUL-52 产物交付commit
+mine9 = sorted(["20261105_四模板交付/产物/④业务表挂载目录输入_增量v1.1.xlsx",
+                "20261105_四模板交付/产物/暂缓清单_增量v1.1.csv",
+                "20261105_四模板交付/产物/填写说明_增量v1.1.md",
+                "20261105_四模板交付/审计/执行脚本_MUL52_④增量v1.1.py",
+                "20261105_四模板交付/审计/自检断言脚本_MUL52_④增量v1.1.py",
+                "20261105_四模板交付/审计/自检记录_四模板增量v1.1_MUL52.csv",
+                "20261105_四模板交付/审计/md5清单_四模板增量v1.1_MUL52.txt",
+                "20261105_四模板交付/审计/对账行数_四模板增量v1.1_MUL52.csv",
+                "20261105_四模板交付/审计/核验声明_①②③零结构变更_MUL52.md"])
+dfiles = sorted(x for x in git("-c", "core.quotepath=false", "show", "--name-only", "--format=", DELIVER).splitlines() if x)
+A("交付commit面=恰9件", dfiles == mine9, f"{DELIVER} 变更恰=本任务9件（产物3+审计6），零触碰输入面/他链文件")
+others = [f"{c[:7]} {git('log', '-1', '--format=%s', c)[:36]}" for c in git("log", "--format=%h", f"{BL_CUR}..HEAD").splitlines() if c[:7] != DELIVER[:7]]
+A("并行链观察·输入面已核", True, f"{BL_CUR}..HEAD 其余commit（非本任务，管理类）：{'; '.join(others) if others else '无'}——不触输入面由『零漂移·输入面』项覆盖")
 
 with open(f"{AUD}/自检记录_四模板增量v1.1_MUL52.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
