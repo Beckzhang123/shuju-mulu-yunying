@@ -1,0 +1,15 @@
+﻿断言,结果,明细
+A1 范围：画像118行业务表（116唯一表，2表名重复出现于两个BI画像行）,PASS,"重复=['DRS_DPP_DAY_MGMT_PRO_ANALYSIS', 'DRS_DPP_DAY_REG_PRO_ANALYSIS']"
+A1b 字段证据就位：环节2覆盖全部116表,PASS,字段行=6097
+A2 环节5结论：52 BI 全部有L3宿主或显式T2（T5新增=0）,PASS,宿主数=11
+A3 十个L3宿主全部在册（T5=0，无候选新增对象）,PASS,缺=[]
+A4 FK证据：PRODUCT_NO(商品编号)引用字段≥60表；BILL_NO/BILL_STATUS在DPP_BILL族；BILL_TYPE跨通知单族×明细族（E1直连键）,PASS,"PRODUCT_NO×95表；BILL_TYPE两侧共表=['DPP_BILL', 'DPP_BILL_MID', 'MI_READJUST_ORG_PRO_DAY_MID', 'MI_READJUST_ORG_PRO_WEEK', 'READJUST_REPORT_QTY_ANALYSIS_T']"
+A4b 维度证据：发方/收方维度对(_FROM后缀)≥8字段；尺码/颜色维度字段≥6,PASS,_FROM×16；尺码色×6
+A5 同库证据：116表分置两库 U_PT_IIDS/U_PT_PFR（画像回源）,PASS,IIDS=56 PFR=60
+A6 存量L4族规模回源：十宿主全有存量L4（1:N 全部成立）,PASS,"族规模={'调货通知单': 2, '商品调货明细记录': 24, '补货任务': 15, '店铺库存信息': 14, '铺货计划': 5, '商品信息': 23, '补货单': 3, '补货建议单': 2, '商品（电商）': 28, '销售日结': 5}"
+A7 结构：§0-§8+mermaid+E1-E8+N1-N5+H1-H5 齐全,PASS,
+A7b 铁律：边表内方向建议+基数建议各恰8行（表格锚定）；对象间归属语义禁词零出现,PASS,
+A8 证据计数与上游对账：PRODUCT_NO 表数/发方字段数/两库表数与画像-环节2实测一致,PASS,
+A9 候选隔离：T5=0 → ⏳ 仅出现于「无 ⏳ 候选」否定表述（无候选身份对象）；T2 行（装箱方式）登记于移交清单且不作为对象参与边,PASS,
+## 统计,,
+断言数,12,全绿
