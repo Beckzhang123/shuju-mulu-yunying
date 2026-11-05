@@ -81,7 +81,8 @@ check("A3 十个L3宿主全部在册（T5=0，无候选新增对象）",
 def tbls_of(l3):
     out = []
     for r in by_l3.get(l3, []):
-        for t in r["物理表（表名@库）"].replace("表：", "表:").split("：", 1)[-1].split("、"):
+        s_ = re.sub(r"^\d+表[:：]", "", r["物理表（表名@库）"].strip())
+        for t in re.split(r"[、,，]", s_):
             t = t.split("@")[0].strip()
             if t:
                 out.append(t)
@@ -247,9 +248,12 @@ m.append("\n> 对象层级/L4 族规模全部混合目录回源（断言 A3/A6�
          "人工确认标记（45 行已登记 MUL-20 挂起清单），不阻塞建模。")
 multi_host = sorted(t for t in tbls
                     if len({p for p in PARTS if t in set(l3_tables[p])}) > 1)
-m.append(f"> 跨宿主表口径：{len(multi_host)} 张表同时被两个 BI 观测（分挂不同 L3 宿主）："
-         f"{'、'.join(multi_host)}——一表服务多 BI 属常态（环节5 已按观测主体大股东原则分挂），"
-         "环节7 属性归属按字段级处理（一表字段可归多 L4，l4-merge skill §五）。\n")
+m.append("> 跨宿主表口径：" + (
+    f"{len(multi_host)} 张表同时被两个 BI 观测（分挂不同 L3 宿主）：{'、'.join(multi_host)}"
+    "——一表服务多 BI 属常态（环节5 已按观测主体大股东原则分挂），环节7 属性归属按字段级处理（一表字段可归多 L4，l4-merge skill §五）。"
+    if multi_host else
+    "环节5 口径下无跨宿主表——116 表每表恰属一个 BI→L3 宿主（画像层 2 个重复画像行已由环节5 唯一化归属）；"
+    "环节7 属性归属仍按字段级规则处理（l4-merge skill §五），本批无双归属行（环节7 A2 断言）。") + "\n")
 m.append("### 1.2 参照对象（被引用不挂接）\n")
 m.append("- 商品信息（商品采购/管理商品目录，L4×23）：PRODUCT_NO 引用边的对端（E7）；无本次挂接表。")
 m.append("- 商品（电商）（零售/电商运营/电商商品档案，L4×28）：E8 对应关系参照端；挂 1 BI（地区商品曝光转化率指标）"
