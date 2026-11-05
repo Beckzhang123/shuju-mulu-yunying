@@ -28,6 +28,16 @@ mount-matcher (MUL-33)，输入基线=commit 3205595（环节5 CSV 5321fbc / 环
  恰 5 物理行（2+2+1）旧值吻合零漏改（A36）·复核建议 sheet 其余行按位比对零旁损（A37）。
  确认 192 行与 #31 预售单提案（终批=维持未挂接＋候选保留，随 MUL-39 访谈锚定下一版办理）零回填；
  C 条件与下一版候选落 20261105_无基线外表扩范围画像/审计/次要项台账.csv（台账在脚本外，本提交同车入库）。
+第5版（fix-runner，MUL-47 批次B 环节8 终批落账——catalog-lead 终批〔代决·可推翻〕2026-11-05 21:54+0800，输入基线=
+ 环节8 裁定单 2f78157＋本簿第4版 3cf3e6b 逐格复验零漂移后开工）：①真异义 12 行建议/依据说明「实测J=-」模板残留修复——
+ 根因=classify 真异义分支 re.search(r'J=') 匹配不到证据串「Jaccard=」写法致 jv 恒 '-'，改 r'J(?:accard)?=' 贯通实测值
+ （守卫 A38：建议/依据说明 J 值＝本行证据链 Jaccard 实测值·全簿零「J=-」残留）；②R-C1b 采信 9 行改判 R-C1＋补域建议
+ （9d 段 RC1B_ADOPT 声明表，采信域∈BDC 权威源 L1 全集校验；余 8 行维持待判域；守卫 A39 钉死 9+8，C 类 1,061 与
+ 四档 1,958 不变——说明页无计数格（1044/17 仅在册于裁定单生成脚本断言面，历史快照不回改），随动落为簿内断言）；
+ ③margin 择一落簿 7 行：cp_custom_tag→供应商自定义标记／item_sku×2→商品SKU信息／check_item→巡店检查项信息／
+ tbl_user_group→用户分组配置（MARGIN_PICK 声明表），Sys_Info_Set×2 两候选均不采维持未挂接＋「仓库参数配置」缺口
+ 候选注记（MARGIN_KEEP，守卫 A40 恰 5+2）；④B存疑7＋T0 2＋L2否决2 依据说明追注终审结论（守卫 A41）；⑤零旁损
+ 守卫 A42＝人工裁决 sheet 按位比对变更恰 27 行且变更格∈{建议,依据说明}；台账扩充 9 行落 20261105_无基线外表扩范围画像/审计/次要项台账.csv（脚本外）。
 
 口径裁定（catalog-lead 2026-11-05，MUL-33 描述存档）：物理副本口径＝数据源类型+数据源名称+数据库名+表名全键（1,958）。
 左端=1,958 物理表逐键一行；右端=环节7 214 候选L4（挂接目标层）＋存量L4 2,964（级联命中面）。
@@ -577,7 +587,7 @@ def classify(res, sug_l1='', tab=''):
                 'B 弱据', '间接证据：%s；证据冲突点=候选L1×库建议L1' % ev0,
                 '候选「%s」保留挂接建议，终审复核 business_system 冲突后定' % (cand or '无'))
     if '疑似异义' in ev:
-        mj = re.search(r'J=([0-9.]+)', ev)
+        mj = re.search(r'J(?:accard)?=([0-9.]+)', ev)   # 第5版：证据串写法为「Jaccard=0.19」，原 r'J=' 匹配不到→jv 恒 '-'（MUL-47 批次B 终批①批准修复）
         jv = mj.group(1) if mj else '-'
         return ('人工裁决', ['跨库同名命中但字段集分叉（同名异义防线，实测J<0.3）', cand or '无', ch, sc, ev,
                 '同名异义防线触发；转人工终审'], '同名异义',
@@ -687,6 +697,90 @@ A('A36_终审改判恰5物理行（2+2+1载体）·旧值吻合零漏改·候选
 A('A37_终审改判零旁损（复核建议sheet其余行路径列＋依据说明列按位等同覆盖前快照）',
   len(rv_snap) == len(RV) and sum(1 for a, b in zip(rv_snap, RV) if (a[0] != b[6] or a[1] != b[-1])) == 5,
   '复核%d行按位比对/变更恰%d行' % (len(RV), sum(1 for a, b in zip(rv_snap, RV) if (a[0] != b[6] or a[1] != b[-1]))))
+
+# ============ 9d. MUL-47 批次B 环节8 终批落账（审计/终审裁定单_环节8_挂接方案_数据目录挂载.csv commit 2f78157＋终批评论 2026-11-05 21:54+0800，〔代决·可推翻〕） ============
+# ②R-C1b 采信 9 行改判 R-C1＋补域建议（裁定单「C·抽核·R-C1b全量层」序号/信号域；余 8 行＝字典×2＋无信号 6 维持待判域）
+# ③margin 择一落簿 5 行＋Sys_Info_Set×2 维持未挂接＋缺口候选注记（终批第4项补位直裁，7 行 margin 全裁定）
+# ④B存疑7＋T0 2＋L2否决2 依据说明追注终审结论（终批第4项补位直裁；只追注不改动既有建议语，终批派发④口径）
+MN = TIERS['人工裁决']
+mn_snap = [list(r) for r in MN]   # 零旁损对照片（9d 覆盖前快照；①根因修复在 classify 内先行生效）
+RC1B_ADOPT = [   # (裁定单序号, 表名, 终审采信域)
+    ('50', 'BIP_BD_EXCHANGERATE', '财务管理'), ('52', 'BIP_BD_PSNL_CATG', '人力资源'),
+    ('53', 'BIP_EPUB_ACCELEMENT', '财务管理'), ('54', 'BIP_EPUB_ACCSUBJECT', '财务管理'),
+    ('55', 'BIP_EPUB_ACCSUBJECTCHART', '财务管理'), ('56', 'BIP_FA_CATEGORY', '财务管理'),
+    ('57', 'BIP_ORG_ADMIN', '人力资源'), ('62', 'FMDM_SELLER_BLACKLIST', '零售'),
+    ('64', 'POSITION', '人力资源'),
+]
+MARGIN_PICK = {   # 表名 → (终审择一候选, 排除候选, 择一依据摘)
+    'cp_custom_tag': ('供应商自定义标记', '集采供应商信息', '标记对象非供应商主数据'),
+    'tbl_user_group': ('用户分组配置', '用户与组关联信息', '7字段实测＝id/group_name小组名称/group_state组主数据、无user_id外键'),
+    'item_sku': ('商品SKU信息', '分销商品SKU信息', '表名无分销信号，泛名对泛对象'),
+    'check_item': ('巡店检查项信息', '巡店检查项人员关联/人员配置/结果/附件4候选', '名称直配'),
+}
+MARGIN_KEEP = {'Sys_Info_Set': '仓库参数配置'}   # 两候选均不采→缺口候选名
+NOTE_BDOUBT = '；MUL-47 批次B 终审（采环节6/7 终批）：判据A同L3成立、B/C归并证据不足维持分开，挂接放行〔代决·可推翻〕'
+NOTE_T0 = '；MUL-47 批次B 终审＝环节5单#31 同裁：维持未挂接＋候选保留，本版不新增L3，随 MUL-39 访谈锚定下一版办理〔代决·可推翻〕'
+NOTE_L2VETO = '；MUL-47 批次B 终审：维持拦截至 MUL-39（business_system L2冲突同否决27律·禁个案手改，画像后重跑级联再判）〔代决·可推翻〕'
+_bdc_l1 = {norm(_row[0]) for _row in openpyxl.load_workbook(REPO + '/04_知识/业务数据目录_混合20261103.xlsx', read_only=True)['业务数据目录'].iter_rows(values_only=True) if _row and norm(_row[0])}
+assert all(_dom in _bdc_l1 for _, _, _dom in RC1B_ADOPT), '采信域不在BDC混合目录L1全集'
+_rc1b_each = collections.Counter()
+n_rc1b, n_pick, n_keep, n_bd, n_t0, n_l2v = 0, 0, 0, 0, 0, 0
+for r in MN:
+    tab = r[1]
+    if 'R-C1b：库建议L1缺失' in r[-1]:
+        _rc1b_each[tab] += 1
+        hit = [x for x in RC1B_ADOPT if x[1] == tab]
+        if hit:
+            r[-1] = 'R-C1：库域归属推断（库建议L1缺失·MUL-47 批次B 终审采信表中文名域信号「%s」补域，裁定单#%s 改判 R-C1）' % (hit[0][2], hit[0][0])
+            r[-3] = '建议挂接至「%s」域（L4 待终审在该域内选定；MUL-47 批次B 终审采信表中文名域信号改判 R-C1）' % hit[0][2]
+            n_rc1b += 1
+    elif 'margin=0' in norm(r[5]):
+        if tab in MARGIN_PICK:
+            _cand, _rej, _why = MARGIN_PICK[tab]
+            r[-3] = '终审择一「%s」挂接（排除「%s」：%s；MUL-47 批次B 终批〔代决·可推翻〕）' % (_cand, _rej, _why)
+            r[-1] += '；MUL-47 批次B 终审择一「%s」（%s）' % (_cand, _why)
+            n_pick += 1
+        elif tab in MARGIN_KEEP:
+            r[-3] = '终审两候选（org_店铺-仓库配置表、退货仓库配置表）均不采、维持未挂接；「%s」类缺口候选登记随 MUL-39（MUL-47 批次B 终批〔代决·可推翻〕）' % MARGIN_KEEP[tab]
+            r[-1] += '；MUL-47 批次B 终审：116字段实测＝库存预警/条码规则/扫码开关参数集，两候选语义均不覆盖，维持未挂接＋「%s」缺口候选随 MUL-39' % MARGIN_KEEP[tab]
+            n_keep += 1
+    elif 'B判据存疑' in norm(r[7]):
+        r[-1] += NOTE_BDOUBT; n_bd += 1
+    elif 'T0待访谈' in norm(r[7]):
+        r[-1] += NOTE_T0; n_t0 += 1
+    elif '一票否决' in norm(r[5]) and norm(r[7]).startswith('L2'):
+        r[-1] += NOTE_L2VETO; n_l2v += 1
+A('A38_真异义J真值贯通（建议/依据说明J值＝本行证据链Jaccard实测值·全sheet零「J=-」残留）',
+  sum(1 for r in MN if 'J=-' in ''.join(norm(v) for v in r)) == 0
+  and all(re.search(r'Jaccard=([0-9.]+)', norm(r[9])) and re.search(r'实测J=([0-9.]+)', norm(r[-3]))
+          and re.search(r'实测J=([0-9.]+)', norm(r[-3])).group(1) == re.search(r'Jaccard=([0-9.]+)', norm(r[9])).group(1)
+          for r in MN if '同名异义' in norm(r[5])),
+  '同名异义行%d（残留0）' % sum(1 for r in MN if '同名异义' in norm(r[5])))
+A('A39_R-C1b终审采信9行改判R-C1（采信域∈BDC权威源L1·余8行维持·17行=16表名含user×2·C类1,061四档1,958不变）',
+  n_rc1b == 9 and sum(1 for r in MN if 'R-C1b：库建议L1缺失' in r[-1]) == 8
+  and sum(1 for r in MN if 'MUL-47 批次B 终审采信表中文名域信号' in r[-1]) == 9
+  and sum(_rc1b_each.values()) == 17 and _rc1b_each['user'] == 2
+  and all(v == 1 for k, v in _rc1b_each.items() if k != 'user')
+  and all(r[-2] == 'C 无据推断' and 'R-C1' in r[-1] for r in MN if '终审采信表中文名域信号' in r[-1]),
+  '采信%d/维持%d（R-C1b面%d表名·%d行）' % (n_rc1b, sum(1 for r in MN if 'R-C1b：库建议L1缺失' in r[-1]), len(_rc1b_each), sum(_rc1b_each.values())))
+A('A40_margin终审落簿（择一恰5行＋Sys_Info_Set维持未挂接恰2行＝7行全裁定·候选名在位）',
+  n_pick == 5 and n_keep == 2 and n_pick + n_keep == 7
+  and sum(1 for r in MN if '终审择一「' in norm(r[-3])) == 5
+  and all(x in norm(r[-3]) for r in MN if r[1] in MARGIN_PICK and 'margin=0' in norm(r[5])
+          for x in (MARGIN_PICK[r[1]][0], 'MUL-47 批次B 终批'))
+  and sum(1 for r in MN if r[1] in MARGIN_KEEP and '维持未挂接' in norm(r[-3]) and '仓库参数配置' in norm(r[-3])) == 2,
+  '择一%d＋维持%d＝%d' % (n_pick, n_keep, n_pick + n_keep))
+A('A41_终审追注在位（B存疑7＋T0 2＋L2否决2 依据说明追注·只追注不改建议语）',
+  n_bd == 7 and n_t0 == 2 and n_l2v == 2
+  and sum(1 for r in MN if NOTE_BDOUBT[1:] in r[-1]) == 7
+  and sum(1 for r in MN if NOTE_T0[1:] in r[-1]) == 2
+  and sum(1 for r in MN if NOTE_L2VETO[1:] in r[-1]) == 2,
+  'B存疑%d/T0 %d/L2否决%d' % (n_bd, n_t0, n_l2v))
+_ch_rows = [(a, b) for a, b in zip(mn_snap, MN) if a != b]
+_ch_bad = [1 for a, b in _ch_rows if [i for i in range(len(a)) if a[i] != b[i]] not in ([11], [13], [11, 13])]
+A('A42_终批落账零旁损（人工裁决sheet按位比对：变更恰27行·每行变更格∈建议(11)/依据说明(13)）',
+  len(_ch_rows) == 27 and not _ch_bad,
+  '变更%d行/越轨%d行（9改判＋7margin＋11追注）' % (len(_ch_rows), len(_ch_bad)))
 
 # ============ 10. 断言 ============
 hi, rv, mn = TIERS['高置信自动'], TIERS['复核建议'], TIERS['人工裁决']
