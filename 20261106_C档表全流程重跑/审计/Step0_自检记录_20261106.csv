@@ -1,0 +1,27 @@
+﻿编号,断言,结论,实测
+S1,blob钉死·hj8=b880ba4 md5,PASS,实测 31dfe310d76683f1bfee78f088f591f5 / 预值 31dfe310d76683f1bfee78f088f591f5
+S1,blob钉死·inp=717ece7 md5,PASS,实测 1ef3a20a8394b4dca06e894d626bef92 / 预值 1ef3a20a8394b4dca06e894d626bef92
+S2,四sheet数据行 23/535/1029/371 合计=1958,PASS,"实测 {'高置信自动': 23, '复核建议': 535, '人工裁决': 1029, '非业务排除': 371} 合计 1958"
+S10a_输入行=56653,True,PASS,
+S3,四sheet full键并集==输入1958 full键 且 两两无交,PASS,并集 1958/1958 交叠 无
+S4,建议依据四档 A544/B103/C940/X371 合计=1958（==说明sheet登记）,PASS,"实测 {'A': 544, 'B': 103, 'C': 940, 'X': 371}"
+S5,C档940行全在人工裁决（余三sheet C=0）,PASS,C行 940 分布 {'人工裁决': 940}
+S6,折叠对账 940→原样736→归一731；变体组==5（RETAIL_NC↔retail_nc）,PASS,full行 940/原样 736/归一 731/变体组 5
+S7,归一键join输入件：731/731 全命中且逐键字段行>0,PASS,命中 731/731；零命中键 无；字段行合计 38843
+S8,sum(每键C档full行数)==940（折叠无损）,PASS,实测 940
+S9,混合档键披露登记（实测 0 键/0 行）,PASS,C归一键含非C档full行：0 键 / 0 行（明细落自检记录披露段）
+S10,键清单CSV：数据行==731；12列头逐字；表名/库名零空,PASS,行 731；列 12；空值 0
+S11,双跑幂等（同序再生成与落盘件逐字节一致）,PASS,落盘 83331 字符 / 再生成 83331 字符
+S12,零写库/零网络（import 面无违禁模块）,PASS,"命中 无；import面 ['collections', 'csv', 'hashlib', 'io', 'openpyxl', 're', 'subprocess', 'sys']"
+
+类型,明细
+变体折叠组,RETAIL_NC.NCCRS_ORGCODE ← 2 原样形态 RETAIL_NC.NCCRS_ORGCODE×2行；retail_nc.NCCRS_ORGCODE×1行
+变体折叠组,RETAIL_NC.NC_PERIOD ← 2 原样形态 RETAIL_NC.NC_PERIOD×2行；retail_nc.NC_PERIOD×1行
+变体折叠组,RETAIL_NC.NC_SLEF_ELEMENT ← 2 原样形态 RETAIL_NC.NC_SLEF_ELEMENT×2行；retail_nc.NC_SLEF_ELEMENT×1行
+变体折叠组,RETAIL_NC.NC_SLEF_ELEMENTCONDITION ← 2 原样形态 RETAIL_NC.NC_SLEF_ELEMENTCONDITION×2行；retail_nc.NC_SLEF_ELEMENTCONDITION×1行
+变体折叠组,RETAIL_NC.NC_SLEF_ELEMENTRELATION ← 2 原样形态 RETAIL_NC.NC_SLEF_ELEMENTRELATION×2行；retail_nc.NC_SLEF_ELEMENTRELATION×1行
+对账·行数/键数分列,C档full行 940 ／ 原样库表键 736 ／ 归一键（键清单数据行）731 ／ 关联输入件字段行（行数）38843（sum(字段行数(全源)) 逐键分列合计）
+对账·预值偏离,任务书预计约730键，实测 731（偏差 +1＝估算容差内，实测为准）；环节8 说明sheet C类分布按原样库名分库计 34 库/键数合计 736，其 retail_nc(216)/RETAIL_NC(5) 两行系同一物理库大小写双形态，主链 upper 全局折叠后并键＝731（本清单口径，与 nopic_dbt 898 同法）
+对账·键级数据源类型,mysql=295；oracle=436
+对账·主源空值键,0 键／空源名行数合计 9 行
+口径·同族变体不折叠,_M/_MID/_T 等同族变体保持物理键独立（主链口径），留环节3-4 画像字段 diff
