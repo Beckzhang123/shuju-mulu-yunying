@@ -82,6 +82,35 @@ XBUK = ({k for k, v in h8z.items() if any(x.startswith("非业务排除:") for x
         | {k for k, v in h8c.items() if any(x.startswith("非业务排除:") for x in v)})
 CM = ckx - upg - XBUK  # C维持199
 
+# 5个辅助包外小写副本键的同名主行（大写RETAIL_NC.*）在环节8重跑的实际处置（南山批示复检勘误：
+# 主行并非挂起——4键在C→A_B升级对照+复核建议（待新建L4挂接）、NCCRS_ORGCODE判非业务排除，
+# 副本行问题/建议须如实转述主行处置，不得笼统"随主行暂不挂"）
+wbx = openpyxl.load_workbook(os.path.join(ROOT, INPUTS["h8_cc"][0]), read_only=True, data_only=True)
+MAIN_DISP = {}  # 主行键 -> {"升级挂载"/"非业务排除", L4名, 证据落点}
+_upg_rows = {}  # 升级对照行号（表头计1）
+for i, r in enumerate(rr[1:], start=2):
+    if r and not all(v is None or str(v).strip() == "" for v in r):
+        _upg_rows[nk(str(r[hh["库名"]] or ""), str(r[hh["表名"]] or ""))] = i
+_fgc = list(wbx["复核建议"].iter_rows(values_only=True))
+_hfg = {str(v).strip(): j for j, v in enumerate(_fgc[0]) if v is not None}
+_fkb = list(wbx["非业务排除"].iter_rows(values_only=True))
+_hfk = {str(v).strip(): j for j, v in enumerate(_fkb[0]) if v is not None}
+_TWIN = lambda k: k[0] == "RETAIL_NC" and (k[0].lower(), k[1]) in CM  # 大写主行的小写副本在C维持面
+for i, r in enumerate(_fgc[1:], start=2):
+    if r is None or all(v is None or str(v).strip() == "" for v in r):
+        continue
+    k = nk(str(r[_hfg["库名"]] or ""), str(r[_hfg["表名"]] or ""))
+    if _TWIN(k):
+        m = re.search(r"新建L4「(.+?)」", str(r[_hfg.get("建议", 0)] or ""))
+        MAIN_DISP[k] = ("升级挂载", m.group(1) if m else "", f"环节8重跑·升级对照:{_upg_rows.get(k, '?')}；复核建议:{i}")
+for i, r in enumerate(_fkb[1:], start=2):
+    if r is None or all(v is None or str(v).strip() == "" for v in r):
+        continue
+    k = nk(str(r[_hfk["库名"]] or ""), str(r[_hfk["表名"]] or ""))
+    if _TWIN(k):
+        MAIN_DISP.setdefault(k, ("非业务排除", "", f"环节8重跑·非业务排除:{i}"))
+wbx.close()
+
 # ============ 2. 辅助包 / 画像 / 键清单源值 装载 ============
 with open(os.path.join(ROOT, INPUTS["adj_csv"][0]), encoding="utf-8-sig", newline="") as f:
     arows = list(csv.DictReader(f))
@@ -141,7 +170,7 @@ for n, k in enumerate(items, start=1):
         scene = p[hp["一句话业务场景"]].strip()
     else:
         scene = f"（画像未覆盖本副本行；同名主行{db.upper()}.{tbl}源值中文名「{keycn.get(k, '')}」）"
-    cand, anchor = "", ""
+    cand, anchor, ev_extra = "", "", ""
     if b == "主股东圈选":
         cl = sorted(clusters[arow["簇BI业务项"]])
         first = cl[0][1]
@@ -203,11 +232,27 @@ for n, k in enumerate(items, start=1):
             anchor = "维持C不入④"
         else:
             up = f"{db.upper()}.{tbl}"
-            cand = "（暂无，随同名主行）"
-            q = (f"这张与〔{up}〕同名（仅库文名大小写不同），机器按两拼写分列两表；本行画像与挂接流程均未覆盖，"
-                 f"证据不足，可先不挂。")
-            a = f"暂不挂，随〔{up}〕同名主行一同处置。回复：同意{n}号；确认与主行同源可批注并档。"
+            disp, l4, dev = MAIN_DISP.get((db.upper(), tbl), ("未定位", "", ""))
+            if disp == "升级挂载":
+                cand = f"『{l4}』（随主行{up}）" if l4 else f"（随主行{up}的新挂点）"
+                q = (f"这张与〔{up}〕同名（仅库名大小写不同），机器按两拼写当两张表：主行已凭同库佐证升级、"
+                     f"拟新立『{l4}』后挂接；本副本行画像未覆盖，机器不敢直接跟着挂——需要您定它是否与主行同源、随主行并入。")
+                a = (f"确认同源：批注「{n}号并档〔{up}〕」随主行挂『{l4}』；"
+                     f"拿不准：同意{n}号维持C暂缓（先补画像再评）。")
+            elif disp == "非业务排除":
+                cand = "（无——同名主行已判非业务排除）"
+                q = (f"这张与〔{up}〕同名（仅库名大小写不同）：主行已判非业务排除（不入挂载），"
+                     f"本副本行画像未覆盖——需要您定：随主行一并排除，还是认为有业务价值需补画像再评。")
+                a = (f"默认随主行口径：同意{n}号＝确认同源并随主行维持排除；"
+                     f"要保留请批注「{n}号优先补画像」。")
+            else:
+                cand = "（暂无，随同名主行）"
+                q = (f"这张与〔{up}〕同名（仅库名大小写不同），机器按两拼写分列两表；"
+                     f"本行画像与挂接流程均未覆盖，证据不足，可先不挂。")
+                a = f"暂不挂，随〔{up}〕同名主行口径处置。回复：同意{n}号；确认同源可批注并档。"
             anchor = "辅助包外"
+            if dev:
+                ev_extra = dev
     # 证据落点
     ev = []
     if in_adj:
@@ -218,6 +263,8 @@ for n, k in enumerate(items, start=1):
         ev.append("环节8重跑无本行（画像面未覆盖小写副本）")
     if h8z.get(k):
         ev.append("环节8主链·" + "；".join(h8z[k]))
+    if ev_extra:
+        ev.append(f"同名主行处置：{ev_extra}")
     rows_out.append([n, db, tbl, cn, scene, q, a, cand, b, "｜".join(ev)])
     prov.append(anchor)
 
@@ -247,6 +294,11 @@ low5 = [r for r in rows_out if tuple(r[1:3]) not in adj]
 A(7, "5键画像外小写副本：中文名==键清单源值、场景如实标注不编造",
   len(low5) == 5 and all(r[3] == keycn[tuple(r[1:3])] and "画像未覆盖" in r[4] for r in low5),
   "；".join(r[2] for r in low5))
+upg4 = [r for r in low5 if "拟新立" in r[5]]
+x1 = [r for r in low5 if "已判非业务排除" in r[5]]
+A(13, "5键问题/建议如实转述同名主行（大写RETAIL_NC.*）实际处置：4键主行升级挂载（升级对照+复核建议在册）/1键主行非业务排除，且证据落点含主行环节8行号",
+  len(upg4) == 4 and len(x1) == 1 and all("同名主行处置：环节8重跑·" in r[9] for r in low5),
+  f"升级挂载主行{len(upg4)}键＋非业务排除主行{len(x1)}键（{x1[0][2] if x1 else ''}）")
 noh8 = sum(1 for k in items if k in adj and not h8c.get(k))
 A(8, "环节8重跑在册的键证据落点均含sheet:行号且行号与xlsx实测一致",
   all(any(re.search(r"(人工裁决|复核建议|高置信自动|非业务排除):\d+", c) for c in r[9].split("｜"))
