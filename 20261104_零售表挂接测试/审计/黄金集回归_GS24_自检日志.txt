@@ -1,0 +1,78 @@
+=== 黄金集回归 GS-24 自检日志（零售/环节9）===
+生成时间：2026-11-06T11:19:41Z｜执行：qc-auditor｜PYTHONHASHSEED=99
+
+--- P0 议题 re-fetch：MUL-93 rev3 in_progress，派发评论 01a1b092-1907-7ab0-8495-0f2fdacf5ebf ---
+
+--- P1 基线 blob 同一性（黄金@77c3e97 旧路径 → 现路径；worktree md5 对账）---
+MATCH  环节7_L4归并报告_零售.xlsx  gold=403a809898eb16974359ca98ae35daa9  wt=403a809898eb16974359ca98ae35daa9
+MATCH  环节8_挂接方案_零售.xlsx  gold=5b21c0eed1a0f415c952e2b32806eb7d  wt=5b21c0eed1a0f415c952e2b32806eb7d
+MATCH  环节2_注释补全_零售.csv  gold=8f2ad63ec7c2dc50cd987231864b81b2  wt=8f2ad63ec7c2dc50cd987231864b81b2
+MATCH  环节3-4_表画像_零售.csv  gold=39e3d829fa795ec20b4979270518e700  wt=39e3d829fa795ec20b4979270518e700
+MATCH  环节5_L3匹配_零售.csv  gold=aaa668260e8f8dd2993dc1c6afca87e6  wt=aaa668260e8f8dd2993dc1c6afca87e6
+MATCH  环节5_T5终审清单_零售.csv  gold=5e00afaf8f3d24e560286e0b34a394ab  wt=5e00afaf8f3d24e560286e0b34a394ab
+MATCH  环节6_概念模型_零售.md  gold=2016fce2358d0be3d689065de35d9216  wt=2016fce2358d0be3d689065de35d9216
+
+--- P2 环节7 执行脚本复跑（18 断言）---
+PASS E1 输入BI=2且全挂L3（线上订单T4/商家处罚与信用评级信息T5） | BI行=2
+PASS E2 表画像7行=6表（业务2/非业务5），双源镜像口径一致 | 行=7 业务表=['Import_Trade_List', 'tbl_business_evaluation']
+PASS E3 环节2字段唯一化=77（业务24+非业务53），镜像/双实例归并 | 唯一字段=77 业务=24 非业务=53
+PASS E4 存量主订单信息/订单收货人信息同属线上订单（零售/电商运营/电商订单）且挂接字段证据在册 | 主订单信息L5数=21 收货人L5数=23
+PASS E5 平台原始单挂主订单信息先例+payment存量口径在册（A1归并锚点证据） | taobao_order挂接L5=['下单时间', '主键id', '唯品会JITX订单下载时间', '唯品会JIT订单下载时间', '对接平台下载时间', '支付方式', '淘宝订单下载时间'] payment支付方式挂表数=4
+PASS E6 EshopId同名同义实证（分销订单主信息.分销商店铺ID） | 命中=[('分销代发订单', '分销订单主信息', '分销商店铺ID'), ('分销代发售后单', '分销售后单主信息', '网店ID'), ('分销代发出库单', '分销出库单主信息', '网店ID')]
+PASS E7 B1近似存量四组在册+主订单信息无卖家/催款属性（补字段真实性） | 商家信息L3命中；环保处罚属性7/行政处罚7；催款既有=[] 卖家既有=[]
+PASS E8 环节6移交3项全覆盖（EshopId收敛#1/Payment挂起#1/penalty两字段挂起#2#3） | 移交清单→同名登记/挂起清单/属性归属表 3/3 对应
+PASS E9 QC次要M2/M3修正锚点在册：渠道店铺对接信息（Adaptor）@shops.adaptor_prod＋供应商评分信息/评估指标信息/评分规则信息全称 | Adaptor变体挂载=["('线上店铺', '渠道店铺对接信息（Adaptor）', 'adaptor_prod', 'shops')"]；供应商评估族L4数=34
+PASS A1 BI全去向：2/2 BI去向明确，孤儿BI=0 | BI1→存量吸收；BI2→新建实体
+PASS A2 字段全归属：77/77 字段有归属或未归属+理由（24归属+53未归属带理由） | 归属=24 未归属带理由=53
+PASS A3 归一性：每候选恰归一L3，N:1违例=0（B1预案为条件分支非双归属） | A1/A2→线上订单；B1→T5候选L3（预案分支登记）
+PASS A4 命名合规：新建/暂名实体100%主题词+后缀，以表结尾=0 | 商家处罚记录信息=主题词+信息
+PASS A5 三性验证：3候选完整性/合理性/集成性逐项Y（记录于详情页） | B1/A1三性各3Y；A2并入A1记录
+PASS A6 两病扫描：B1属性11<30；主订单信息21属性+补5=26<30未触发病1（如实记录）；单属性实体=0；年份/地区/系统切分=0 | B1属性=11；主订单信息存量属性=21（44挂载行）+补5=26
+PASS A7 证据链完备：三选一决策3/3附字段级证据链；B1对比≥4组存量 | 决策=3 B1对比组=4
+PASS A8 数量健全性：新建L4数(1)≠BI数(2)，候选数(3)≠BI数(2)——BI:L4=N:M常态 | 2 BI→3候选→1新建+2沿用存量
+PASS A9 条目对账（QC沉淀·断言外正文漂移防御）：条目内字段计数与sheet05实测一致；存量L4引用逐字对齐目录（括注变体不省略） | sheet05未归属实测=53（挂起#8条目=53）；Seller_nick出处含（Adaptor）括注；供应商评估族首项全称
+
+WRITE /home/knodo/multica_workspaces/belle-catal-7741f1d115a2/mul-93-0a5c0d9a5d4b/workdir/gs24_run/环节7_L4归并报告_零售.xlsx
+sheets=['00_摘要', '01_三选一决策总表', '02_A1_平台交易归并', '03_A2_收货人属性组', '04_B1_商家处罚记录信息', '05_属性级归属明细', '06_同名异源登记', '07_存量影响清单', '08_挂起与待裁决']
+PASS 汇总：18断言全绿（证据E×9+自检A×9）
+
+--- P2 环节8 执行脚本复跑（14 断言）---
+saved: /home/knodo/multica_workspaces/belle-catal-7741f1d115a2/mul-93-0a5c0d9a5d4b/workdir/gs24_run/环节8_挂接方案_零售.xlsx
+
+===== 自检断言 =====
+[PASS] 输入规模: 字段行=165 表(库+表)=7 实例(库+表+源)=12 数据源=4 库=3 类型=['mysql', 'sqlserver']
+[PASS] 镜像口径: Honghu.Import_Trade_List×2源(镜像字段集一致); Honghu.WMS_GZCIQ_SyncPaybill×2源(镜像字段集一致); promotion_db.tbl_cms_price_interval×2源(镜像字段集一致); promotion_db.tbl_cms_channel×2源(镜像字段集一致); promotion_db.tbl_systemmgt_user×2源(镜像字段集一致)
+[PASS] MUL-2画像覆盖: 7/7 全覆盖
+[PASS] 业务/非业务划分: 业务=['Honghu.Import_Trade_List', 'yitian_b2c_db.tbl_business_evaluation'] 非业务=5表
+[PASS] 591画像对账: 交集=5表 非业务结论一致=5/5 冲突=0;未覆盖=['promotion_db.tbl_cms_price_interval', 'yitian_b2c_db.tbl_business_evaluation'](591为商品系统部范围,业务归属信号以MUL-2画像为准)
+[PASS] 混合目录规模: 行=47375 含物理表库数=97 L4去重=2290
+[PASS] 表1-L2反证: vs L4「主订单信息」(16属性): 交3/并26 Jaccard=0.12; 中文同名字段=0<5; 物理表max=0.23
+[PASS] 表1-无否决: 库级建议L1=零售（电商系统部） vs 候选L4路径L1=零售 → 一致，无一票否决
+[PASS] 表1-值域对账目录级复核: 主订单信息属性集: order_main_no已登记=True, tid未登记=True——双编码并存（E4行86）目录级复核一致
+[PASS] 表2-五级未命中: L0=0行;L1=0命中;L2物理max=0.13+近似L4商家信息=0.07/环保处罚=0.00/行政处罚=0.00/供应商评分信息=0.00/品牌归属商家信息=0.06/店铺评分预警任务信息=0.05均<0.6;L3零售池1097L4无处罚无信用无评价主体对象;L4上下文簇=1表<3阈值且同库0已挂载表决源
+[PASS] 行数对账: 0+1+1=2 = 输入7−非业务5
+[PASS] 无空值-复核: Honghu.Import_Trade_List 空列=[]
+[PASS] 无空值-人工: yitian_b2c_db.tbl_business_evaluation 空列=[]
+[PASS] 档位阈值: 自动≥85: 0行; 复核70-84: [70]; 人工<70: [0]
+===== 14/14 PASS =====
+
+--- P3 逐格判卷 ---
+[环节7_L4归并报告_零售.xlsx]
+  md5 gold=403a809898eb16974359ca98ae35daa9
+  md5 reg =1cd86927d9c5407a1f527dfadcac3937
+  逐格 diff=0/1468 cells
+  zip载荷仅时间戳差异=True (content-diff entries=['docProps/core.xml'])
+[环节8_挂接方案_零售.xlsx]
+  md5 gold=5b21c0eed1a0f415c952e2b32806eb7d
+  md5 reg =56a0947fcb6f70d70684c739f4540a61
+  逐格 diff=0/110 cells
+  zip载荷仅时间戳差异=True (content-diff entries=['docProps/core.xml'])
+=== GS-24 判定：PASS（差异格=0）===
+
+--- P3 复检断言复算：MUL-15 零旁损坐标重算（独立 openpyxl 逐格）---
+环节7 delta 245036e..1b5823e 格数= 9 ['07_存量影响清单!G4', '07_存量影响清单!G5', '07_存量影响清单!G7', '07_存量影响清单!G8', '08_挂起与待裁决!D4', '08_挂起与待裁决!D5', '08_挂起与待裁决!D6', '08_挂起与待裁决!D7', '08_挂起与待裁决!D10']
+环节8 delta 1b5823e..d9288bc 格数= 3 ['复核建议!K2', '人工裁决!I2', '说明_对账与降级!B30']
+MUL-15 记录声明 9+3 一致= True
+
+--- P4 收工黄金/输入零触碰自证 ---
+（上述命令输出为空即代表黄金产物/输入件/执行脚本工作树零改动）
