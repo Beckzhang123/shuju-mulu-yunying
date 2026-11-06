@@ -1,0 +1,297 @@
+{
+ "artifact": "环节8@财务管理",
+ "stage": "环节8",
+ "domain": "财务管理",
+ "baseline": "a6dd0c5",
+ "artifact_md5": "38a9100a03b0fa65aef9ede5d9c9ef92",
+ "run_at": "2026-11-06T21:53:18+08:00",
+ "script": "审计/断言_环节8_财务管理.py",
+ "summary": {
+  "total": 20,
+  "pass": 20,
+  "fail": 0,
+  "pass_rate": 1.0
+ },
+ "assertions": [
+  {
+   "id": "A8-01",
+   "name": "输入键全集与画像一致",
+   "scope": {
+    "产物": "环节3-4@财务管理",
+    "粒度": "G1_table",
+    "键": "(数据库名,表英文名称)"
+   },
+   "expected_source": "derivation",
+   "expected": "画像 CSV 去重库表键数",
+   "actual": "585",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节3-4/环节3-4_表画像_财务管理.csv"
+  },
+  {
+   "id": "A8-02",
+   "name": "输出四 sheet 键并集=输入键全集且零重复（I1）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "equality",
+   "expected": "585 键 = 四 sheet 并集",
+   "actual": "585 行／585 唯一键",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-03",
+   "name": "三档行数对账：高置信+复核+人工=业务表数",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G1_table",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "count",
+   "expected": "585 − 211 = 374",
+   "actual": "4+357+13=374",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-04",
+   "name": "非业务表零进入挂接三档",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G1_table",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "equality",
+   "expected": "非业务 211 键 ∩ 三档 = ∅",
+   "actual": "0 交集行／非业务 211",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-05",
+   "name": "本域候选L4 100% 属于环节7 候选全集（冲突行域外候选须可溯源到前方案）",
+   "scope": {
+    "产物": "环节7@财务管理",
+    "粒度": "G5_candidate",
+    "键": "(候选L4)"
+   },
+   "expected_source": "equality",
+   "expected": "输出候选列 ⊆ 决策总表 95 候选；人工档域外候选 ∈ 挂载域前方案候选集",
+   "actual": "候选列 91 个／越界 0；人工档域外候选 5 个（均来自挂载域前方案）",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节6-7/环节7_L4归并报告_财务管理.xlsx"
+  },
+  {
+   "id": "A8-06",
+   "name": "链承接行候选归属L3 = 环节5 L3（且簿内候选与环节7 03 同源）",
+   "scope": {
+    "产物": "环节5×环节7@财务管理",
+    "粒度": "G4_object",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "equality",
+   "expected": "373 链承接行 L3 全一致；簿内候选 = 环节7 03 归属",
+   "actual": "L3一致 373/373；候选同源 373/373",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节6-7/环节7_L4归并报告_财务管理.xlsx"
+  },
+  {
+   "id": "A8-07",
+   "name": "同族同名跨库表候选一致性",
+   "scope": {
+    "产物": "环节7@财务管理",
+    "粒度": "G1_table",
+    "键": "(表名) 归组"
+   },
+   "expected_source": "equality",
+   "expected": "同名多库组内候选唯一",
+   "actual": "同名多库组 135／冲突 0",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节6-7/环节7_L4归并报告_财务管理.xlsx"
+  },
+  {
+   "id": "A8-08",
+   "name": "命中通道枚举合法",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "derivation",
+   "expected": "通道 ∈ 受控 6 值",
+   "actual": "['五级通道全部未命中', '链承接（环节7 属性级归属）']",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-09",
+   "name": "必备列非空（分档口径：三档各自必填集）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "count",
+   "expected": "业务行 374 行按档位必填集全非空",
+   "actual": "0 空值行",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-10",
+   "name": "同名预检留痕覆盖 100%",
+   "scope": {
+    "产物": "环节8×环节8@数据目录挂载",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "count",
+   "expected": "585/585 行 prior 列非空",
+   "actual": "585/585",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261105_数据目录挂载任务/产物/环节8_挂接方案_数据目录挂载.xlsx"
+  },
+  {
+   "id": "A8-11",
+   "name": "增量处置枚举合法（无「重复挂接」档）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "derivation",
+   "expected": "delta ∈ 受控 6 值",
+   "actual": "['冲突转人工（不重复挂接，待仲裁二选一）', '出流程·不参与挂接', '增量升级（前方案未定论→本域链承接出实证候选）', '增量升级（前方案未定论，本域亦无候选，待 T0 访谈补立后重跑）']",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-12",
+   "name": "跨域冲突清单行数 = 人工裁决跨域冲突行数",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "equality",
+   "expected": "CSV 行数 = 簿内同原因行数",
+   "actual": "CSV 11／簿内 11",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/审计/跨域同名冲突清单_环节8_财务管理.csv"
+  },
+  {
+   "id": "A8-13",
+   "name": "L0 显式登记直查（主源非退化，本域 0 已挂载）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "count",
+   "expected": "登记源非空且含已挂载行（源可用）；本域已挂载=0、存档命中=0",
+   "actual": "登记 99 行／其中已挂载 93；本域已挂载 0／存档 0",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/审计/登记快照_实时_环节8_财务管理.json"
+  },
+  {
+   "id": "A8-14",
+   "name": "逐级计数台账：链承接+级联+未命中+非业务=全集",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "count",
+   "expected": "链承接 373 + 未命中 1 + 非业务 211 = 585",
+   "actual": "链承接373+级联0+未命中1+非业务211=585",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-15",
+   "name": "证据链 Jaccard 值 = 环节2 字段签证实测重算（A32 守卫）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "derivation",
+   "expected": "带 J= 行全部可重算且数值逐位一致；无实测不得登值",
+   "actual": "带J行 237／重算不符 0",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-16",
+   "name": "S3 暂缓候选保持挂起态移交",
+   "scope": {
+    "产物": "环节7 08_E13 × 环节8@财务管理",
+    "粒度": "G5_candidate",
+    "键": "(候选L4)"
+   },
+   "expected_source": "count",
+   "expected": "E13 疑似1:1 候选 1 个 → 对应表全部人工档",
+   "actual": "1 候选／对应表 1 行／人工 1",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节6-7/环节7_L4归并报告_财务管理.xlsx"
+  },
+  {
+   "id": "A8-17",
+   "name": "建议依据四档贯通（A/B/C/X = 全集）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名)"
+   },
+   "expected_source": "count",
+   "expected": "四档合计 = 585",
+   "actual": "A 有据373＋B 弱据0＋C 无据推断1＋X 排除（非业务）211=585",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
+  },
+  {
+   "id": "A8-18",
+   "name": "同族字段分叉清单 = 实测重算集合",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G1_table",
+    "键": "(表名,库A,库B)"
+   },
+   "expected_source": "equality",
+   "expected": "清单集合 = 重算 J<0.6 且双方业务表的同名对集合",
+   "actual": "CSV 78／重算 78／对称差 0",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/审计/同族字段分叉清单_环节8_财务管理.csv"
+  },
+  {
+   "id": "A8-19",
+   "name": "四 sheet 键索引就绪且与簿内行数一致（G6_instance）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名,数据源名称)"
+   },
+   "expected_source": "count",
+   "expected": "索引行合计 = 簿内数据行合计 = 585；maxocc=1；parse_errors=0",
+   "actual": "auto:4/review:357/manual:13/excluded:211",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_环节间键索引交接契约/审计/索引"
+  },
+  {
+   "id": "A8-20",
+   "name": "索引基线 md5 = 产物 md5（I4）",
+   "scope": {
+    "产物": "环节8@财务管理",
+    "粒度": "G6_instance",
+    "键": "(库名,表名,数据源名称)"
+   },
+   "expected_source": "equality",
+   "expected": "四索引 meta.md5 全等产物当前 md5",
+   "actual": "产物 38a9100a03b0fa65aef9ede5d9c9ef92／索引 ['38a9100a03b0fa65aef9ede5d9c9ef92']",
+   "pass": true,
+   "evidence": "/home/knodo/catalog-workspace/20261106_环节间键索引交接契约/审计/索引"
+  }
+ ]
+}
