@@ -1,0 +1,23 @@
+[断言PASS A1a] 锚点L3实测 453=453
+[断言PASS A1b] 锚点L3与混合目录L3集合零差异（本体邻接可用）
+[断言PASS A2] MUL-2产物 7物理表 = 业务2 + 非业务5（7=2+5 对账）
+[断言PASS A2b] 2 BI 名称与 MUL-2/QC 裁定一致
+[断言PASS A6] 非业务5物理表过滤不参与匹配: ['WMS_GZCIQ_SyncPaybill@Honghu', 'tbl_cms_channel@promotion_db', 'tbl_cms_price_interval@promotion_db', 'tbl_systemmgt_user@promotion_db', 'tbl_systemmgt_user@yitian_b2c_db']
+[断言PASS A3a] 陷阱4留痕：线上订单对BI1词汇jac=0.000（同义异词），禁止裸相似度直判
+[断言PASS A3b] BI1词汇Top1=店铺信息系信息后缀假朋友(陷阱4：lcs=0.50恰为信息2/4字)，不构成语义证据
+[断言PASS A3c] BI1词面最像的语义候选=分销预付款交易信息(jac≥0.30，词面像/语义排除见理由链)；词汇Top5均为信息后缀假朋友(0.50)不构成语义证据
+[断言PASS A4a] 字段数 Import_Trade_List=13（环节2双源镜像去重后）/ tbl_business_evaluation=11
+[断言PASS A3] 通道裁决序合法：BI1→T4（T1✘T2✘T3✘T4✓）｜BI2→T5（T1✘T2✘T3✘T4✘T5✓）
+[断言PASS A4b] T4沿用对象 线上订单 ∈ 锚点L3
+[断言PASS A4c] T5候选 商家处罚与信用评级信息 ∉ 锚点L3（真新增）
+[断言PASS A4d] 锚点L3全表无 商家/处罚/信用 主体对象（目录不覆盖旁证）
+[断言PASS A5a] 匹配产物2行（2 BI各1行，非业务5表不入产物）
+[断言PASS A7] 两产物全部单元格非空
+[断言PASS A8] T5清单单独成表且与主表T5行一一对应（1=1）
+[断言PASS A6b] 主表2行均为业务表（非业务5表零混入）
+[断言PASS A4e] T4结论对象为锚点存量L3实名
+[断言PASS A9] 人工终审决定已回填：T5清单终审标记列=有条件通过+两条件(≥3表升级复核/重叠以既有回收)，主表行1=T4通过、行2=T5有条件通过同步
+
+产物1: /home/knodo/multica_workspaces/belle-catal-7741f1d115a2/mul-93-115a4d54a4cc/workdir/gs10_regression/环节5_L3匹配_零售.csv
+产物2: /home/knodo/multica_workspaces/belle-catal-7741f1d115a2/mul-93-115a4d54a4cc/workdir/gs10_regression/环节5_T5终审清单_零售.csv
+全部断言PASS，产物生成完毕
