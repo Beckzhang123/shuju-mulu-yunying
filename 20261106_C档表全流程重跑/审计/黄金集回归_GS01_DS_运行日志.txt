@@ -1,0 +1,13 @@
+Step0 OK：/home/knodo/multica_workspaces/belle-catal-7741f1d115a2/mul-93-68e1883c25fc/workdir/reg/gs01_reg.csv rows=731 md5=7b0b8287d75d34f06d058ef6d8252b73
+         /home/knodo/multica_workspaces/belle-catal-7741f1d115a2/mul-93-68e1883c25fc/workdir/reg/gs01_chk.csv 断言14条全PASS md5=8a6381a03b7d4e36fabaf3f52a884e0c
+对账：C档full行940 → 原样库表键736 → 归一键731 → 输入件字段行38843
+  [变体折叠组] RETAIL_NC.NCCRS_ORGCODE ← 2 原样形态 RETAIL_NC.NCCRS_ORGCODE×2行；retail_nc.NCCRS_ORGCODE×1行
+  [变体折叠组] RETAIL_NC.NC_PERIOD ← 2 原样形态 RETAIL_NC.NC_PERIOD×2行；retail_nc.NC_PERIOD×1行
+  [变体折叠组] RETAIL_NC.NC_SLEF_ELEMENT ← 2 原样形态 RETAIL_NC.NC_SLEF_ELEMENT×2行；retail_nc.NC_SLEF_ELEMENT×1行
+  [变体折叠组] RETAIL_NC.NC_SLEF_ELEMENTCONDITION ← 2 原样形态 RETAIL_NC.NC_SLEF_ELEMENTCONDITION×2行；retail_nc.NC_SLEF_ELEMENTCONDITION×1行
+  [变体折叠组] RETAIL_NC.NC_SLEF_ELEMENTRELATION ← 2 原样形态 RETAIL_NC.NC_SLEF_ELEMENTRELATION×2行；retail_nc.NC_SLEF_ELEMENTRELATION×1行
+  [对账·行数/键数分列] C档full行 940 ／ 原样库表键 736 ／ 归一键（键清单数据行）731 ／ 关联输入件字段行（行数）38843（sum(字段行数(全源)) 逐键分列合计）
+  [对账·预值偏离] 任务书预计约730键，实测 731（偏差 +1＝估算容差内，实测为准）；环节8 说明sheet C类分布按原样库名分库计 34 库/键数合计 736，其 retail_nc(216)/RETAIL_NC(5) 两行系同一物理库大小写双形态，主链 upper 全局折叠后并键＝731（本清单口径，与 nopic_dbt 898 同法）
+  [对账·键级数据源类型] mysql=295；oracle=436
+  [对账·主源空值键] 0 键／空源名行数合计 9 行
+  [口径·同族变体不折叠] _M/_MID/_T 等同族变体保持物理键独立（主链口径），留环节3-4 画像字段 diff

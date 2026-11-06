@@ -1,0 +1,19 @@
+PASS A1 MUL-3输入=T4沿用线上订单×1+T5候选商家处罚与信用评级信息×1 | 行数=2
+PASS A2 参照对象L1/L2/L2-1与产物§1.2一致 | 7对象全符
+PASS A3 L4族规模与产物§1.2一致 | 7族全符
+PASS A4 锚点453：7存量对象+线上订单在册；商家处罚与信用评级信息不在册(候选隔离) | 应在册却缺失=[]
+PASS A5 E1同库证据：订单/店铺表对@outside_interface_db + shops@adaptor_prod 
+PASS A5b E1同库证据②：sys_std_trade@adaptor_prod（线上订单/主订单信息）↔ shops@adaptor_prod 成对 
+PASS A6 E3外键证据：分销订单主信息含 EshopId 与 Import_Order_From | 命中=['EshopId', 'Import_Order_From']
+PASS A7 E4同库证据：oc_order_remark(线上订单)与oc_order_main(全渠道销售单)同@bc_oc；extend含order_source 
+PASS A8 Honghu/yitian/promotion 在存量目录零挂载 
+PASS A8b E2弱同族信号：tbl_elp_shop_warning_config@report_db属线上店铺/店铺评分预警任务信息 
+PASS A9 结构：E1-E5五边+N1-N5不建边+H1-H4裁决项+mermaid图齐全 
+PASS A9b 铁律：方向建议×4+基数建议≥4（E5不建边无方向；文件头任务行另计）+候选⏳标记≥5处 | 方向=4 基数=6 ⏳=13
+PASS A10 MUL-2字段证据：shop_id/penalty_possessed/number_id∈处罚表；8字段∈交易表 
+PASS A10b penalty_possessed/number_id 标记待人工（环节7移交项依据） 
+PASS A11 N3不建边证据：分销商基础信息含 Fxs_Grade（词面陷阱防御） 
+PASS A12 E1/N4业务规则证据：订单来源（店铺）信息/分组关系信息 挂 线上店铺 
+PASS A13 表画像口径：业务表2/非业务表5；WMS_GZCIQ_SyncPaybill=技术表（仅E4弱佐证不参与模型） 
+
+=== 环节6 概念模型核验：17 项断言全绿 PASS ===
