@@ -1,0 +1,16 @@
+检查类别,检查项,覆盖量,结论,证据摘要
+A0开检,交付commit本容器独立取证,2,PASS,git cat-file -e 9557b89/e2fd091 均通过；二者均为共享真源仓库 master 祖先（merge-base --is-ancestor 实测）；容器无关自证成立
+A0开检,V1.2 md5三方一致,1,PASS,blob@9557b89＝master＝交付清单 1751f90b3447d8c93fdc0a52b5a1b822；git show 回读复算
+A0开检,SKILL.md md5三方一致,1,PASS,blob@e2fd091＝master＝云端实测 80018ec87eda9bda11fba8ea732495c5；开工前基线 4432751 复核＝e298cf2ae05c0034f68af5a88c283638 与交付声明一致
+A机械,9557b89白名单暂存,1,PASS,git show --stat 恰1件（任务书标准段模板_V1.2.md）28插入零旁损；commit规范[配置]动作合规
+A机械,e2fd091白名单暂存,1,PASS,git show --stat 恰1件（skills/system-architecture-design/SKILL.md）1插入零旁损；commit规范[技能]动作合规；两commit合计恰2件与任务书纪律一致
+A机械,输入基线零漂移,3,PASS,报告 f26862f→master 零漂移（5ce50bfd 两侧一致）；V1.1 bffb473→master 零漂移；SKILL.md 4432751→e2fd091 diff 恰1新增行（§7末行）
+B语义,V1.2五段承袭未动,1,PASS,diff V1.1↔V1.2 实证：变更仅头部2行（版本戳＋V1.1存档不回改＋差异声明）＋尾部5行新增段；派发必带/开工三步/交付/代决/修复五段逐字未动；头部注明差异仅新增新域开域段
+B语义,六问实例化逐问回源,6,PASS,①合格判据＝全环QC PASS＋人类签收②三版本号留痕禁『最新』③白名单YYYYMMDD_域X三目录＋词根词典＋共享件只读④交回五件套⑤构建期断言全绿＝in_review前置⑥五路分派（fix-runner同域同人/登记簿开单/catalog-lead禁自造规格/南山红线/architect G14）——6/6 与报告§4逐问一致
+B语义,开域前检查单,3,PASS,九域复用清单V1.0 §1逐项过＋G14结构评审（并行度/共享池配额/知识冻结版本裁定）＋D1人工批复窗口排期——与报告§4末段逐项一致；04_知识/九域推广复用清单_V1.0.md §1『开域前置』实存
+B语义,指针引用不整段复制,1,PASS,六问条文全文＝指针引用报告§4路径（05_技能底稿/体系架构评估报告_V1.0.md），V1.2内为压缩要点非条文复制，符合任务书『不整段复制』要求
+B语义,SKILL.md防御条,1,PASS,§7产物契约段新增一行含QC建议句『一切统计计数（N/M、占比、件数）须随附可复算命令或文件路径』逐字采录＋来源落款（MUL-71 QC原文；MUL-73沉淀 2026-11-06）
+B语义,来源与批准依据留痕,1,PASS,V1.2末行来源＝报告§4（f26862f，QC PASS同commit——f6c9fb7在册佐证）＋批准依据＝catalog-lead MUL-71 QC裁定线程收尾分派③
+C全局,云端ZERO-DIFF独立复核,1,PASS,multica skill get a92caad0…--with-content 本检实测：云端md5＝80018ec8…＝仓库master，非仅采信交付方声明；对象updated_at 2026-11-06T06:17:07Z与交付一致；name=system-architecture-design
+C全局,单点正本唯一性,1,PASS,V1.1存档零漂移且标注不回改，V1.2为现行派发契约单点正本，无双现行冲突；V1.2仓库层单点无云端对象——与任务书第3项口径一致并在交付评论明示
+观察登记,跨链竞态（不阻断）,1,登记,45eb839指控『MUL-73链全量暂存』将MUL-71收尾A三件卷入载体commit 6f9ac0d（14:15:32，早于9557b89约73秒）；git证据仅可证6f9ac0d含4件超其[交付]口径，索引态无留痕不可证归属何链；MUL-73自身两commit实证白名单干净（各恰1件），交付物内容零受染；该竞态已经45eb839补录＋提请catalog-lead裁定，本检不以此阻断MUL-73裁定
