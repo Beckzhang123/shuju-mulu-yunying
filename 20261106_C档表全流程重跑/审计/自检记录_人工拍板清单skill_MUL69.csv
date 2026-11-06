@@ -1,0 +1,9 @@
+﻿断言号,检查项,结论,证据摘要
+B2,云端对象在册且name/description==底稿frontmatter,PASS,id=2fa034da-a963-4bd0-84ee-d8544b15e5a8 name=human-adjudication-list
+B1,云端SKILL.md==仓库底稿逐字节相等（diff清零）,PASS,云端3957字符==仓库3957字符（逐字符相等），内容md5=4b937de448e4
+B3,云端挂载mount-matcher在册（且保留既有技能）,PASS,2项含human-adjudication-list；既有保留['catalog-mount']
+B3,云端挂载template-formatter在册（且保留既有技能）,PASS,2项含human-adjudication-list；既有保留['bdc-template-filling']
+B4,四模板编排§8随行交付物节在册（触发/负责人/断言三要素+技能名引用）,PASS,新增1节，未动既有§1-§7（diff仅追加）
+B5,资源编目技能库S08新增行在册（编号顺延/列结构不变/8→9行）,PASS,9行；S08=人工拍板清单制作/human-adjudication-list；表头5列未改=True
+B6,输入基线P1：4件纯输入零漂移＋2件交付面纯增量（编排仅追加§8零删改/编目全sheet逐格相等唯技能库+1行S08）,PASS,4件零漂移；编排+6行零删改；编目技能库:8→9行恰新增S08
+B7,自检记录幂等（脚本双跑CSV md5全等）,PASS,见审计说明§幂等；断言B1-B6全PASS为前提
