@@ -1,0 +1,12 @@
+断言号,检查项,结论,证据摘要
+A0,交付可开检（commit本容器独立取证＋产物md5与交付评论回读一致）,PASS,git cat-file -e 8f69e1e 可达且 HEAD==8f69e1e 工作树干净；恰6件273行纯新增零删除；SKILL.md md5=4b937de448e47ecb6c74f81b49db5753（前缀4b937de448e4与评论一致）；自检CSV md5=68027b27ac3a84e5240582b82665742e与评论一致
+B1,七要素覆盖（触发/输入契约/列规范/语言红线/断言组/复检13项/教训三条）,PASS,SKILL.md 91行§0-§10逐要素在册：触发=四模板后仍存人工终审面即触发随四模板输出（§1）；输入契约四件＋@commit钉法＋git diff --quiet零漂移（§2）；10列＋六类白话模板（六类含单表/多表/沿用/新建子变体共8式）＋批注回复格式「同意N号/改挂/并档〔主行〕」（§5）；语言红线四条全（§6）；断言组五断言+零空（§7）；全量复检13项为§8固定步骤并注明南山03:26批示来源；教训三条（§9）
+B2,教训条目回字段源核对（本轮实读）,PASS,环节8_挂接方案_C档重跑.xlsx实读：复核建议行43-46=RETAIL_NC.NC_PERIOD/NC_SLEF_ELEMENT/NC_SLEF_ELEMENTCONDITION/NC_SLEF_ELEMENTRELATION四主行／C→A_B升级对照行75-78=同四键（会计期间表等中文名在册）／非业务排除行193=RETAIL_NC.NCCRS_ORGCODE——与SKILL.md§9①引述逐一相符；736−233−304=199=194+5与MUL-67 QC终态一致
+B3,双层一致性（云端==仓库底稿）,PASS,QC独立回读 multica skill get 2fa034da-a963-4bd0-84ee-d8544b15e5a8 --with-content：content md5==仓库SKILL.md md5==4b937de448e47ecb6c74f81b49db5753（3957==3957字符逐字符全等）；对象name=human-adjudication-list created=2026-11-06T04:13:04Z
+B4,两端挂载additive且既有保留,PASS,multica agent skills list实查：mount-matcher=[catalog-mount,human-adjudication-list]；template-formatter=[bdc-template-filling,human-adjudication-list]；两端agent ID（ce9ba0f9/fbf86c30）经 multica agent list 核对无误
+B5,编排§8挂接纯增量,PASS,git diff 8933708 8f69e1e实测：纯追加6行（节标题+3条目+空行）零删改，既有§1-§7未动；三要素（触发/负责人/断言）+技能名引用在册
+B6,资源编目S08行,PASS,openpyxl双开对拍 bffb473 vs HEAD：5个sheet名一致；助理库/工作流库/知识库/工具库逐格相等；技能库唯一差异=恰+1行S08（S07→S08编号顺延、表头5列未改、简介与SKILL.md实质一致）
+B7,输入基线零漂移,PASS,4件纯输入QC独立 git diff --quiet 零漂移：拍板清单@e40fc8f／裁决辅助包分批建议CSV@7374f1c／环节8审计说明@cceefeb／通用执行纪律@bffb473；字段源环节8挂接方案xlsx自7fa4e6e后未动
+B8,执行者自检脚本QC独立复跑＋幂等＋零旁损,PASS,本容器复跑自检与验证脚本_人工拍板清单skill_MUL69.py：exit 0／B1-B7全PASS／CSV再生md5=68027b27ac3a84e5240582b82665742e字节同一／复跑后git status树清=零旁损
+C1,纪律合规,PASS,commit规范[技能沉淀][环节8]符合任务书；白名单恰6件（commit文件面实测，无散落）；零写库（纯技能/配置沉淀无判定面改动）；交付评论mention ID（qc-auditor/catalog-lead）经agent list核对指向正确
+裁定,PASS（可直接交付·零必改）,PASS,A0/B1-B8/C1全PASS；次要观察（不构成必改）：自检CSV行序B2先于B1（脚本求值顺序，字节幂等不受影响）
