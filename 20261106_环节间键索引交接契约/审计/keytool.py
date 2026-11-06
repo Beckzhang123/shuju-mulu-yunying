@@ -425,7 +425,11 @@ def build_index(art: dict, idx_spec: dict, spec: dict, out_dir: Path | None = No
     }
     stem = f"{_safe(art['id'])}__{idx_spec['name']}"
     idx_path = out_dir / f"{stem}.idx.jsonl.gz"
-    with gzip.open(idx_path, "wt", encoding="utf-8", compresslevel=9) as f:
+    # mtime=0：gzip 头不写时间戳，保证同一输入重建出字节相同的索引件（md5 可复核）
+    import io
+    with open(idx_path, "wb") as raw, \
+            gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=9, mtime=0) as gz, \
+            io.TextIOWrapper(gz, encoding="utf-8", newline="\n") as f:
         for obj in lines:
             f.write(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n")
     meta["index_file"] = str(idx_path.relative_to(THIS_DIR.parent))

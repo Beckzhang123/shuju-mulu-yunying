@@ -179,6 +179,22 @@ def main():
     check("CF-10", "契约版本号四处一致（spec+三文档）", "version", "equality", True, bool(ok10),
           evidence=str(vers))
 
+    # CF-11 原生架构报告结构齐备（范围修正后的正本）
+    report = PROD / "00_架构评估报告_环节间交接与质检成本_V1.0.md"
+    need_report = ["现状五清单", "卡点证据", "结构决策", "交接六问", "验证三问", "度量四指标",
+                   "回退方案", "落地路径", "排除项"]
+    lack11 = []
+    if not report.exists():
+        lack11.append("报告缺失")
+    else:
+        txt = report.read_text(encoding="utf-8")
+        lack11 += [f"缺「{t}」" for t in need_report if t not in txt]
+        if "附件 A" not in txt:
+            lack11.append("未标明附件 A/B/C 定位")
+    check("CF-11", "原生架构报告齐备（五清单→卡点→选型→六问→验证度量→回退→落地席位）",
+          "产物/00 架构评估报告", "doc", [], lack11,
+          evidence="范围修正（评论 01a1b0c7）要求以原生报告结构交付，格式规范降为附件")
+
     # 汇总
     n = len(results)
     passed = sum(1 for r in results if r["pass"])
