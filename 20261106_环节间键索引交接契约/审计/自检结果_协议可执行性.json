@@ -1,0 +1,121 @@
+{
+ "script": "断言_协议可执行性.py",
+ "contract_version": "v1.0",
+ "run_at": "2026-11-06T20:29:19+08:00",
+ "summary": {
+  "total": 8,
+  "pass": 8,
+  "fail": 0,
+  "pass_rate": 1.0
+ },
+ "assertions": [
+  {
+   "id": "EX-01",
+   "name": "切片回读与源件逐格一致（csv 多行同键 / 哨兵键 / xlsx / md）",
+   "scope": "4 类定位路径",
+   "expected_source": "equality",
+   "expected": true,
+   "actual": true,
+   "pass": true,
+   "evidence": "[{\"case\": \"环节2多行同键\", \"key\": \"retail_nc | STA_REPORT_GROUP_HQ_FEE | ID | dct_财务系统部_10_250_21_65_p1521_RETAIL_X\", \"rows\": 3, \"locators\": 3, \"all_cells_equal\": true}, {\"case\": \"环节8哨兵降级键\", \"key\": \"ias | bs_attribute_data | <NULL>\", \"rows\": 1, \"locators\": 1, \"all_cells_equal\": true}, {\"case\": \"环节7候选xlsx\", \"key\": \"AI创作知识库信息\", \"rows\": 1, \"locators\": 1, \"all_cells_equal\": true}, {\"case\": \"环节6簇md\", \"key\": \"AI创作知识库\", \"rows\": 1, \"locators\": 1, \"all_cells_equal\": true}]"
+  },
+  {
+   "id": "EX-02",
+   "name": "未命中键退出码=2 且 stderr 打 MISSING（禁静默空返回）",
+   "scope": "slice_read 契约",
+   "expected_source": "equality",
+   "expected": [
+    2,
+    true
+   ],
+   "actual": [
+    2,
+    true
+   ],
+   "pass": true,
+   "evidence": "rc=2 stderr=['MISSING\\t不存在的库 | 不存在的表 | 不存在的数据源', '# slice: artifact=环节8@数据目录挂载 index=auto keys=1 hit_keys=0 missing=1 rows=0 limit=50']"
+  },
+  {
+   "id": "EX-03",
+   "name": "--limit 生效并声明截断",
+   "scope": "candidate_attr 最大键",
+   "expected_source": "count",
+   "expected": [
+    10,
+    true
+   ],
+   "actual": [
+    10,
+    true
+   ],
+   "pass": true,
+   "evidence": "locators=1703"
+  },
+  {
+   "id": "EX-03b",
+   "name": "硬上限 500 生效（参数越界被拒）",
+   "scope": "slice_read HARD_LIMIT",
+   "expected_source": "count",
+   "expected": 500,
+   "actual": 500,
+   "pass": true,
+   "evidence": "--limit 9999 → 500"
+  },
+  {
+   "id": "EX-04",
+   "name": "上游键全集覆盖=100%（环节5⊆环节3-4 两域；环节8⊆三面归一）",
+   "scope": "3 组上下游键集合",
+   "expected_source": "equality",
+   "expected": [
+    0,
+    0,
+    0
+   ],
+   "actual": [
+    0,
+    0,
+    0
+   ],
+   "pass": true,
+   "evidence": "[{\"pair\": \"环节5@数据目录挂载⊆环节3-4@数据目录挂载\", \"upstream_keys\": 413, \"downstream_keys\": 593, \"covered\": 413, \"missing\": 0, \"missing_samples\": []}, {\"pair\": \"环节5@财务管理⊆环节3-4@财务管理\", \"upstream_keys\": 374, \"downstream_keys\": 585, \"covered\": 374, \"missing\": 0, \"missing_samples\": []}, {\"pair\": \"环节8auto(库,表)⊆三面归一\", \"upstream_keys\": 19, \"covered\": 19, \"missing\": 0, \"missing_samples\": []}]"
+  },
+  {
+   "id": "EX-05",
+   "name": "GS-30 式漂移可检出：字面量期望≠台账期望，台账期望=交付",
+   "scope": "环节7新建通道→四模板③收录集",
+   "expected_source": "derivation",
+   "expected": {
+    "naive_ne_delivered": true,
+    "ledger_eq_delivered": true,
+    "ledger_eq_191": true
+   },
+   "actual": {
+    "naive_ne_delivered": true,
+    "ledger_eq_delivered": true,
+    "ledger_eq_191": true
+   },
+   "pass": true,
+   "evidence": "字面量(上游新建)=207；台账 207−2−14=191；交付=191；若判卷按字面量 207 判则误判 FAIL 16 行（=GS-30 30,008 vs 11,397 同构）"
+  },
+  {
+   "id": "EX-06",
+   "name": "每条断言带口径键元组与期望来源（可判卷、可抽样交集）",
+   "scope": "三份自检结果",
+   "expected_source": "derivation",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "检查 3 份结果"
+  },
+  {
+   "id": "EX-07",
+   "name": "抽检率 25% 为质量承诺下限（常量↔文档一致，不可缩减）",
+   "scope": "协议常量 + 文档 §QC分层",
+   "expected_source": "doc",
+   "expected": true,
+   "actual": true,
+   "pass": true,
+   "evidence": "floor=0.25 reducible=False"
+  }
+ ]
+}

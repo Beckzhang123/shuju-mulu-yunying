@@ -1,0 +1,103 @@
+{
+ "baseline": {
+  "total_tokens": 402299861,
+  "total_runs": 220,
+  "qc_tokens": 116817599,
+  "qc_share": 0.290374,
+  "top3_issue_cache": 134564608,
+  "top3_issue_total": 144281810,
+  "qc_on_top3_tokens": 38368069,
+  "nonqc_on_top3_tokens": 105913741,
+  "snapshot": "2026-11-06T10:01:35Z"
+ },
+ "scenarios": [
+  {
+   "id": "S1_QC分层_QCs18%",
+   "mechanism": "①机械断言脚本化＋QC 分层（只跑语义/全局/25%抽检）",
+   "assumption": "QC token 降 46.4%（使 QC 占比 29.04%→18%）",
+   "saving_tokens": 54150761,
+   "new_total": 348149100,
+   "drop_pct": 13.46,
+   "nonQC_change": 0
+  },
+  {
+   "id": "S1_QC分层_QCs15%",
+   "mechanism": "①机械断言脚本化＋QC 分层（只跑语义/全局/25%抽检）",
+   "assumption": "QC token 降 56.9%（使 QC 占比 29.04%→15%）",
+   "saving_tokens": 66438376,
+   "new_total": 335861485,
+   "drop_pct": 16.51,
+   "nonQC_change": 0
+  },
+  {
+   "id": "S2a_E10_top3cache_cut50",
+   "mechanism": "②E10 键索引切片（仅作用于 MUL-32/33/47 三项 cache_read，跨 agent）",
+   "assumption": "三项任务 cache_read 降 50%",
+   "saving_tokens": 67282304,
+   "new_total": 335017557,
+   "drop_pct": 16.72,
+   "note": "与 S1 相交：这三项任务上 qc-auditor 的 run 属 ① 的降幅面，并集须扣重"
+  },
+  {
+   "id": "S2a_E10_top3cache_cut60",
+   "mechanism": "②E10 键索引切片（仅作用于 MUL-32/33/47 三项 cache_read，跨 agent）",
+   "assumption": "三项任务 cache_read 降 60%",
+   "saving_tokens": 80738765,
+   "new_total": 321561096,
+   "drop_pct": 20.07,
+   "note": "与 S1 相交：这三项任务上 qc-auditor 的 run 属 ① 的降幅面，并集须扣重"
+  },
+  {
+   "id": "S2a_E10_top3cache_cut70",
+   "mechanism": "②E10 键索引切片（仅作用于 MUL-32/33/47 三项 cache_read，跨 agent）",
+   "assumption": "三项任务 cache_read 降 70%",
+   "saving_tokens": 94195226,
+   "new_total": 308104635,
+   "drop_pct": 23.41,
+   "note": "与 S1 相交：这三项任务上 qc-auditor 的 run 属 ① 的降幅面，并集须扣重"
+  }
+ ],
+ "union_bound": [
+  {
+   "id": "U_QC18_nonQCcut50",
+   "qc_saving": 54150761,
+   "e10_nonqc_saving": 52956870,
+   "union_saving": 107107631,
+   "drop_pct": 26.62,
+   "formula": "QC全量降幅 + 非QC在top3任务上的降幅（互不相交，可加）"
+  },
+  {
+   "id": "U_QC18_nonQCcut60",
+   "qc_saving": 54150761,
+   "e10_nonqc_saving": 63548245,
+   "union_saving": 117699006,
+   "drop_pct": 29.26,
+   "formula": "QC全量降幅 + 非QC在top3任务上的降幅（互不相交，可加）"
+  },
+  {
+   "id": "U_QC15_nonQCcut60",
+   "qc_saving": 66438376,
+   "e10_nonqc_saving": 63548245,
+   "union_saving": 129986621,
+   "drop_pct": 32.31,
+   "formula": "QC全量降幅 + 非QC在top3任务上的降幅（互不相交，可加）"
+  },
+  {
+   "id": "U_QC15_nonQCcut70",
+   "qc_saving": 66438376,
+   "e10_nonqc_saving": 74139619,
+   "union_saving": 140577995,
+   "drop_pct": 34.94,
+   "formula": "QC全量降幅 + 非QC在top3任务上的降幅（互不相交，可加）"
+  }
+ ],
+ "date": "2026-11-06",
+ "contract_snapshot": "2026-11-06",
+ "attribution_boundary": "issue 口径与 agent 口径不可相加；降幅按 run 级取并集",
+ "mapping": {
+  "mapped_ratio": 0.803922,
+  "n_issues": 51
+ },
+ "metrics_file": "度量_契约落地_2026-11-06.csv",
+ "cross_file": "度量_契约落地_智能体×环节_2026-11-06.csv"
+}

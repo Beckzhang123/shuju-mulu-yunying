@@ -1,0 +1,171 @@
+{
+ "script": "断言_度量口径.py",
+ "contract_version": "v1.0",
+ "run_at": "2026-11-06T20:29:15+08:00",
+ "summary": {
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "pass_rate": 1.0
+ },
+ "assertions": [
+  {
+   "id": "MD-01",
+   "name": "F5 智能体维度 CSV 列结构未变且文件未被本任务改写",
+   "scope": "F5周报_智能体维度_2026-11-06.csv",
+   "expected_source": "equality",
+   "expected": [
+    [
+     "agent",
+     "runs_total",
+     "completed",
+     "failed",
+     "cancelled",
+     "running",
+     "fail_rate",
+     "issues",
+     "tokens_in",
+     "tokens_out",
+     "cache_read",
+     "avg_run_h"
+    ],
+    true
+   ],
+   "actual": [
+    [
+     "agent",
+     "runs_total",
+     "completed",
+     "failed",
+     "cancelled",
+     "running",
+     "fail_rate",
+     "issues",
+     "tokens_in",
+     "tokens_out",
+     "cache_read",
+     "avg_run_h"
+    ],
+    true
+   ],
+   "pass": true,
+   "evidence": "blob@e444779=a64e88961a07 工作树=a64e88961a07"
+  },
+  {
+   "id": "MD-02",
+   "name": "逐智能体 token 复算 = F5 已发布值（run 级 usage 求和）",
+   "scope": "11 智能体",
+   "expected_source": "equality",
+   "expected": {},
+   "actual": {},
+   "pass": true,
+   "evidence": "复算源 raw/agent_runs.json（项目域过滤后 220 runs）"
+  },
+  {
+   "id": "MD-03",
+   "name": "双源核对差值=0（run 合计 == issue usage 合计）",
+   "scope": "项目域全量",
+   "expected_source": "count",
+   "expected": 0,
+   "actual": 0,
+   "pass": true,
+   "evidence": "run=402,299,861 issue_usage=402,299,861"
+  },
+  {
+   "id": "MD-04",
+   "name": "qc-auditor 基线 token 与占比（第一耗用方）",
+   "scope": "agent=qc-auditor",
+   "expected_source": "derivation",
+   "expected": [
+    116817599,
+    0.290374
+   ],
+   "actual": [
+    116817599,
+    0.290374
+   ],
+   "pass": true,
+   "evidence": "F5 周报 §二 qc-auditor 6.40M in + 1.39M out + 109.03M cache"
+  },
+  {
+   "id": "MD-05",
+   "name": "三项超阈任务 cache_read 合计与占比",
+   "scope": "MUL-32/33/47",
+   "expected_source": "derivation",
+   "expected": [
+    134564608,
+    0.334488
+   ],
+   "actual": [
+    134564608,
+    0.334488
+   ],
+   "pass": true,
+   "evidence": "MUL-32=48,674,496 MUL-33=45,568,320 MUL-47=40,321,792"
+  },
+  {
+   "id": "MD-06",
+   "name": "度量长表字段齐/状态合法/交叉表可对回总量",
+   "scope": "度量_契约落地_*.csv",
+   "expected_source": "equality",
+   "expected": [
+    15,
+    0,
+    402299861
+   ],
+   "actual": [
+    15,
+    0,
+    402299861
+   ],
+   "pass": true,
+   "evidence": "metric_ids=M01,M02,M03,M04,M05,M06,M07,M08,M09,M10,M11,M12,M13,M14,M15; cross_rows=63"
+  },
+  {
+   "id": "MD-07",
+   "name": "collect_f5.py 未被本任务改写（接 F5 只读，不改其列结构）",
+   "scope": "F5 采集脚本",
+   "expected_source": "equality",
+   "expected": true,
+   "actual": true,
+   "pass": true,
+   "evidence": "blob@e444779=bee56ee9e57e"
+  },
+  {
+   "id": "MD-08",
+   "name": "降幅模型：并集算式自洽且仅①+②即可落 25%-40% 区间（有情景）",
+   "scope": "并集 4 情景",
+   "expected_source": "derivation",
+   "expected": [
+    0,
+    true
+   ],
+   "actual": [
+    0,
+    true
+   ],
+   "pass": true,
+   "evidence": "drop_pct=[26.62, 29.26, 32.31, 34.94]；QC 与非QC 在 top3 上互不相交，可加；③④贡献另计"
+  },
+  {
+   "id": "MD-09",
+   "name": "环节归属映射覆盖率可复算（v0 标题正则）",
+   "scope": "51 项目任务",
+   "expected_source": "derivation",
+   "expected": 0.803922,
+   "actual": 0.803922,
+   "pass": true,
+   "evidence": "41/51；新任务标题带 [环节N] 前缀后应为 1.0"
+  },
+  {
+   "id": "MD-10",
+   "name": "度量口径三问与归属边界在文档中有落点",
+   "scope": "产物/03 度量设计",
+   "expected_source": "doc",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": ""
+  }
+ ]
+}

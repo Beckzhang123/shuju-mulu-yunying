@@ -1,0 +1,123 @@
+{
+ "script": "断言_契约格式自检.py",
+ "contract_version": "v1.0",
+ "run_at": "2026-11-06T20:29:15+08:00",
+ "summary": {
+  "total": 11,
+  "pass": 11,
+  "fail": 0,
+  "pass_rate": 1.0
+ },
+ "assertions": [
+  {
+   "id": "CF-01",
+   "name": "key_spec 结构完整（产物/索引/键角色/粒度/复合风格）",
+   "scope": "spec 全部产物与索引",
+   "expected_source": "derivation",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "产物/契约注册表_key_spec_v1.json"
+  },
+  {
+   "id": "CF-02",
+   "name": "索引键列在源件表头逐字存在",
+   "scope": "12 产物 / 25 索引",
+   "expected_source": "equality",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "逐件 open_artifact 表头比对"
+  },
+  {
+   "id": "CF-03",
+   "name": "索引件齐备且锁定源件 md5（基线可追）",
+   "scope": "25 个索引",
+   "expected_source": "equality",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "索引清单.json + 源件实算 md5"
+  },
+  {
+   "id": "CF-04",
+   "name": "行数=成键行+空键行；一→多展开仅限已声明多值列（无静默丢行/静默膨胀）",
+   "scope": "25 个索引",
+   "expected_source": "count",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "多值展开=['环节5@数据目录挂载#table:+101', '环节5@财务管理#table:+37']"
+  },
+  {
+   "id": "CF-05",
+   "name": "空键零未标注（skip_documented 须命中证据标记）",
+   "scope": "全部 required 索引",
+   "expected_source": "count",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "meta.empty_key_undocumented"
+  },
+  {
+   "id": "CF-06",
+   "name": "多值单元格声明数=展开数（环节5 两域）",
+   "scope": "环节5@挂载 + 环节5@财务",
+   "expected_source": "count",
+   "expected": 0,
+   "actual": 0,
+   "pass": true,
+   "evidence": "multi_declared_cells=649；mismatch=[]"
+  },
+  {
+   "id": "CF-06b",
+   "name": "环节5 多值列确有展开（非恒真断言）",
+   "scope": "环节5 table 索引",
+   "expected_source": "count",
+   "expected": true,
+   "actual": true,
+   "pass": true,
+   "evidence": "declared_cells=649"
+  },
+  {
+   "id": "CF-07",
+   "name": "复合键解析错误=0（表@库 / 库.表 两风格）",
+   "scope": "环节5/环节7 复合索引",
+   "expected_source": "count",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "meta.parse_errors"
+  },
+  {
+   "id": "CF-08",
+   "name": "交接图：每个上游声明都被生产者承认（前向引用单独记录）",
+   "scope": "12 产物登记图",
+   "expected_source": "derivation",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "前向引用=['环节3-4@财务管理→环节7@财务管理(未登记/未来)', '环节5@财务管理→环节6@财务管理(未登记/未来)', '环节5@财务管理→环节7@财务管理(未登记/未来)', '环节5@财务管理→环节8@财务管理(未登记/未来)']"
+  },
+  {
+   "id": "CF-09",
+   "name": "三件交付文档齐备且含必备节",
+   "scope": "产物/01,02,03",
+   "expected_source": "doc",
+   "expected": [],
+   "actual": [],
+   "pass": true,
+   "evidence": "逐文档必备节关键词命中"
+  },
+  {
+   "id": "CF-10",
+   "name": "契约版本号四处一致（spec+三文档）",
+   "scope": "version",
+   "expected_source": "equality",
+   "expected": true,
+   "actual": true,
+   "pass": true,
+   "evidence": "{'spec': 'v1.0', 'contract': True, 'protocol': True, 'metric': True}"
+  }
+ ]
+}

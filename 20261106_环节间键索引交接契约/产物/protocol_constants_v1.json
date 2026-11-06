@@ -1,0 +1,33 @@
+{
+ "protocol_version": "v1.0",
+ "contract_version": "v1.0",
+ "effective_from": "2026-11-06",
+ "scope": "未来任务；财务域环节8（MUL-82）起生效；在飞任务（财务域环节6-7）不改规格",
+ "qc_layers": [
+  {"id": "L0", "name": "开检断言", "what": "交付 commit 可取 + 产物 md5 与交付清单一致", "model_calls": 0, "reducible": false},
+  {"id": "L1", "name": "机械复跑", "what": "跑执行席自检脚本，比对 summary 计数与逐条 pass", "model_calls": 0, "reducible": false},
+  {"id": "L2", "name": "独立复算", "what": "QC 自写脚本复算高风险面（键唯一性/跨文件 join/计数）", "model_calls": 0, "reducible": true},
+  {"id": "L3", "name": "语义深检", "what": "抽检 25% 回字段源判语义（主语/命名/判定依据）", "model_calls": "sampled", "reducible": false},
+  {"id": "L4", "name": "全局一致性", "what": "跨环节/跨域键覆盖与同族分裂检查", "model_calls": "sampled", "reducible": true}
+ ],
+ "semantic_sampling_floor": 0.25,
+ "semantic_sampling_reducible": false,
+ "semantic_sampling_note": "25% 为质量承诺面，不得纳入本轮降本；任何下调须南山批准且不早于连续两域 PASS",
+ "reduction_excluded_axes": ["抽检率", "断言覆盖范围"],
+ "slice_default_limit": 50,
+ "slice_hard_limit": 500,
+ "assertion_result_schema_required": ["id", "name", "scope", "expected_source", "expected", "actual", "pass", "evidence"],
+ "expected_source_enum": ["derivation", "equality", "count", "doc"],
+ "forbidden": [
+  "判卷脚本硬编码期望行数/计数字面量（GS-30 30,008 类）",
+  "以暂缓/挂起/非业务面计入期望集而不显式扣减（GS-26 类）",
+  "断言全绿即替代语义判断",
+  "QC 复算机械项以替代执行席正本（重复计费）"
+ ],
+ "judge_rules": {
+  "expected_set_must_be_derived": true,
+  "subtraction_ledger_required": true,
+  "golden_and_delivery_same_code": true,
+  "judge_version_pinned_to_artifact_commit": true
+ }
+}

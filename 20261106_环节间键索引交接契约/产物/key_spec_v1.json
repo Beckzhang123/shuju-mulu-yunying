@@ -1,0 +1,1011 @@
+{
+ "contract_version": "v1.0",
+ "contract_doc": "产物/01_环节间键索引交接契约_v1.md",
+ "generated": "2026-11-06",
+ "domain_of_record": "reverse-catalog-rebuild",
+ "key_sep_doc": "索引内部用 U+001F 连接；人读/命令行用 ' | ' 分隔（顺序=key_roles）",
+ "null_token": "<NULL>",
+ "grains": {
+  "G0_domain": {
+   "desc": "域",
+   "tuple": [
+    "域"
+   ]
+  },
+  "G1_table": {
+   "desc": "表（物理表身份，不含数据源）",
+   "tuple": [
+    "域",
+    "库",
+    "表"
+   ]
+  },
+  "G2_field": {
+   "desc": "字段（物理字段身份）",
+   "tuple": [
+    "域",
+    "库",
+    "表",
+    "字段",
+    "数据源",
+    "序位"
+   ]
+  },
+  "G3_bi": {
+   "desc": "BI 簇（业务指标口径）",
+   "tuple": [
+    "域",
+    "BI业务项"
+   ]
+  },
+  "G4_object": {
+   "desc": "L3 业务对象",
+   "tuple": [
+    "域",
+    "L3业务对象"
+   ]
+  },
+  "G5_candidate": {
+   "desc": "L4 候选（归并中间身份）",
+   "tuple": [
+    "域",
+    "候选L4"
+   ]
+  },
+  "G6_instance": {
+   "desc": "挂载物理实例（库×表×数据源）",
+   "tuple": [
+    "域",
+    "库",
+    "表",
+    "数据源"
+   ]
+  },
+  "G7_template_row": {
+   "desc": "四模板行（模板内主键）",
+   "tuple": [
+    "模板",
+    "模板内键…"
+   ]
+  }
+ },
+ "composite_styles": {
+  "table@db": {
+   "sep": "@",
+   "from": "right",
+   "parts": [
+    "table",
+    "db"
+   ],
+   "note": "挂载域契约格式 表名@库名"
+  },
+  "db.table": {
+   "sep": ".",
+   "from": "left",
+   "parts": [
+    "db",
+    "table"
+   ],
+   "note": "财务域环节7 实际格式 库名.表名（列名仍写『表@库』，内容风格不可由列名推断）"
+  }
+ },
+ "multi_delimiters": [
+  "、",
+  "；",
+  ";",
+  "，",
+  ","
+ ],
+ "artifacts": [
+  {
+   "id": "环节2@数据目录挂载",
+   "stage": "环节2",
+   "domain": "数据目录挂载",
+   "path": "20261105_数据目录挂载任务/产物/环节2_注释补全_数据目录挂载.csv",
+   "format": "csv",
+   "encoding": "utf-8-sig",
+   "header_row": 1,
+   "assertion_script": "审计/断言_环节2_<域>.py",
+   "upstream": null,
+   "downstream": [
+    "环节3-4@数据目录挂载",
+    "环节3-4三面归一@数据目录挂载"
+   ],
+   "indexes": [
+    {
+     "name": "field",
+     "grain": "G2_field",
+     "required": true,
+     "columns": [
+      {
+       "col": "数据库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      },
+      {
+       "col": "字段英文名",
+       "roles": [
+        "field"
+       ]
+      },
+      {
+       "col": "数据源名称",
+       "roles": [
+        "datasource"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "field",
+      "datasource"
+     ],
+     "occurrence": true,
+     "null_policy": {
+      "mode": "skip_documented",
+      "evidence_col": "备注",
+      "marker": "占位行",
+      "note": "35 行为上游源清单占位行（无字段身份，禁造值），备注已标注；除此之外空键=0"
+     }
+    }
+   ]
+  },
+  {
+   "id": "环节2@财务管理",
+   "stage": "环节2",
+   "domain": "财务管理",
+   "path": "20261106_财务管理域全流程/产物/环节2/环节2_注释补全_财务管理.csv",
+   "format": "csv",
+   "encoding": "utf-8-sig",
+   "header_row": 1,
+   "assertion_script": "审计/断言_环节2_<域>.py",
+   "upstream": null,
+   "downstream": [
+    "环节3-4@财务管理"
+   ],
+   "indexes": [
+    {
+     "name": "field",
+     "grain": "G2_field",
+     "required": true,
+     "columns": [
+      {
+       "col": "数据库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      },
+      {
+       "col": "字段英文名",
+       "roles": [
+        "field"
+       ]
+      },
+      {
+       "col": "数据源名称",
+       "roles": [
+        "datasource"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "field",
+      "datasource"
+     ],
+     "occurrence": true
+    }
+   ]
+  },
+  {
+   "id": "环节3-4@数据目录挂载",
+   "stage": "环节3-4",
+   "domain": "数据目录挂载",
+   "path": "20261105_数据目录挂载任务/产物/环节3-4_表画像_数据目录挂载.csv",
+   "format": "csv",
+   "encoding": "utf-8-sig",
+   "header_row": 1,
+   "assertion_script": "审计/断言_环节3-4_<域>.py",
+   "upstream": [
+    "环节2@数据目录挂载"
+   ],
+   "downstream": [
+    "环节5@数据目录挂载",
+    "环节6@数据目录挂载",
+    "环节7@数据目录挂载",
+    "环节8@数据目录挂载"
+   ],
+   "indexes": [
+    {
+     "name": "table",
+     "grain": "G1_table",
+     "required": true,
+     "columns": [
+      {
+       "col": "数据库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表英文名称",
+       "roles": [
+        "table"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "环节3-4三面归一@数据目录挂载",
+   "stage": "环节3-4",
+   "domain": "数据目录挂载",
+   "path": "20261105_数据目录挂载任务/产物/环节3-4_表画像_全量三面归一汇总.csv",
+   "format": "csv",
+   "encoding": "utf-8-sig",
+   "header_row": 1,
+   "assertion_script": "审计/断言_环节3-4_<域>.py",
+   "upstream": [
+    "环节2@数据目录挂载"
+   ],
+   "downstream": [
+    "环节8@数据目录挂载"
+   ],
+   "indexes": [
+    {
+     "name": "table",
+     "grain": "G1_table",
+     "required": true,
+     "columns": [
+      {
+       "col": "数据库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "环节3-4@财务管理",
+   "stage": "环节3-4",
+   "domain": "财务管理",
+   "path": "20261106_财务管理域全流程/产物/环节3-4/环节3-4_表画像_财务管理.csv",
+   "format": "csv",
+   "encoding": "utf-8-sig",
+   "header_row": 1,
+   "assertion_script": "审计/断言_环节3-4_<域>.py",
+   "upstream": [
+    "环节2@财务管理"
+   ],
+   "downstream": [
+    "环节5@财务管理",
+    "环节7@财务管理"
+   ],
+   "indexes": [
+    {
+     "name": "table",
+     "grain": "G1_table",
+     "required": true,
+     "columns": [
+      {
+       "col": "数据库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表英文名称",
+       "roles": [
+        "table"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "环节5@数据目录挂载",
+   "stage": "环节5",
+   "domain": "数据目录挂载",
+   "path": "20261105_数据目录挂载任务/产物/环节5_L3匹配_数据目录挂载.csv",
+   "format": "csv",
+   "encoding": "utf-8-sig",
+   "header_row": 1,
+   "assertion_script": "审计/断言_环节5_<域>.py",
+   "upstream": [
+    "环节3-4@数据目录挂载"
+   ],
+   "downstream": [
+    "环节6@数据目录挂载",
+    "环节7@数据目录挂载",
+    "环节8@数据目录挂载"
+   ],
+   "indexes": [
+    {
+     "name": "bi",
+     "grain": "G3_bi",
+     "required": true,
+     "columns": [
+      {
+       "col": "BI业务项",
+       "roles": [
+        "bi"
+       ]
+      }
+     ],
+     "key_roles": [
+      "bi"
+     ]
+    },
+    {
+     "name": "table",
+     "grain": "G1_table",
+     "required": true,
+     "columns": [
+      {
+       "col": "物理表（表名@库）",
+       "roles": [
+        "table",
+        "db"
+       ],
+       "composite": {
+        "style": "table@db"
+       },
+       "multi": {
+        "delimiters": [
+         "、",
+         "；",
+         ";",
+         "，",
+         ","
+        ]
+       }
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table"
+     ]
+    },
+    {
+     "name": "seq",
+     "grain": "G7_template_row",
+     "required": true,
+     "columns": [
+      {
+       "col": "序号",
+       "roles": [
+        "seq"
+       ]
+      }
+     ],
+     "key_roles": [
+      "seq"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "环节5@财务管理",
+   "stage": "环节5",
+   "domain": "财务管理",
+   "path": "20261106_财务管理域全流程/产物/环节5/环节5_L3匹配_财务管理.csv",
+   "format": "csv",
+   "encoding": "utf-8-sig",
+   "header_row": 1,
+   "assertion_script": "审计/断言_环节5_<域>.py",
+   "upstream": [
+    "环节3-4@财务管理"
+   ],
+   "downstream": [
+    "环节6@财务管理",
+    "环节7@财务管理",
+    "环节8@财务管理"
+   ],
+   "indexes": [
+    {
+     "name": "bi",
+     "grain": "G3_bi",
+     "required": true,
+     "columns": [
+      {
+       "col": "BI业务项",
+       "roles": [
+        "bi"
+       ]
+      }
+     ],
+     "key_roles": [
+      "bi"
+     ]
+    },
+    {
+     "name": "table",
+     "grain": "G1_table",
+     "required": true,
+     "columns": [
+      {
+       "col": "物理表（表名@库）",
+       "roles": [
+        "table",
+        "db"
+       ],
+       "composite": {
+        "style": "table@db"
+       },
+       "multi": {
+        "delimiters": [
+         "、",
+         "；",
+         ";",
+         "，",
+         ","
+        ]
+       }
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table"
+     ]
+    },
+    {
+     "name": "seq",
+     "grain": "G7_template_row",
+     "required": true,
+     "columns": [
+      {
+       "col": "序号",
+       "roles": [
+        "seq"
+       ]
+      }
+     ],
+     "key_roles": [
+      "seq"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "环节6@数据目录挂载",
+   "stage": "环节6",
+   "domain": "数据目录挂载",
+   "path": "20261105_数据目录挂载任务/产物/环节6_概念模型_数据目录挂载.md",
+   "format": "md",
+   "header_row": null,
+   "assertion_script": "审计/断言_环节6_<域>.py",
+   "upstream": [
+    "环节3-4@数据目录挂载",
+    "环节5@数据目录挂载"
+   ],
+   "downstream": [
+    "环节7@数据目录挂载"
+   ],
+   "indexes": [
+    {
+     "name": "bi_cluster",
+     "grain": "G3_bi",
+     "required": true,
+     "signature": [
+      "簇ID",
+      "BI 簇（根）"
+     ],
+     "columns": [
+      {
+       "col": "BI 簇（根）",
+       "roles": [
+        "bi"
+       ]
+      }
+     ],
+     "key_roles": [
+      "bi"
+     ]
+    },
+    {
+     "name": "cluster_id",
+     "grain": "G3_bi",
+     "required": true,
+     "signature": [
+      "簇ID",
+      "BI 簇（根）"
+     ],
+     "columns": [
+      {
+       "col": "簇ID",
+       "roles": [
+        "cluster_id"
+       ]
+      }
+     ],
+     "key_roles": [
+      "cluster_id"
+     ]
+    }
+   ],
+   "grain_note": "挂载域环节6 以 BI 簇（C001…）为对象代理（判据A口径代理），财务域环节6 以 L3 实名（O01…）——键粒度随上游成熟度变化，契约允许两种粒度并显式登记"
+  },
+  {
+   "id": "环节7@数据目录挂载",
+   "stage": "环节7",
+   "domain": "数据目录挂载",
+   "path": "20261105_数据目录挂载任务/产物/环节7_L4归并报告_数据目录挂载.xlsx",
+   "format": "xlsx",
+   "header_row": {
+    "01_三选一决策总表": 2,
+    "02_候选规范体检与三性": 2,
+    "03_属性级归属明细_范围内": 2,
+    "04_范围外与技术表登记": 2
+   },
+   "assertion_script": "审计/断言_环节7_<域>.py",
+   "upstream": [
+    "环节3-4@数据目录挂载",
+    "环节5@数据目录挂载",
+    "环节6@数据目录挂载"
+   ],
+   "downstream": [
+    "环节8@数据目录挂载",
+    "四模板③@数据目录挂载",
+    "四模板④@数据目录挂载"
+   ],
+   "indexes": [
+    {
+     "name": "candidate",
+     "grain": "G5_candidate",
+     "required": true,
+     "sheet": "01_三选一决策总表",
+     "columns": [
+      {
+       "col": "候选L4（主题词+后缀）",
+       "roles": [
+        "candidate"
+       ]
+      }
+     ],
+     "key_roles": [
+      "candidate"
+     ]
+    },
+    {
+     "name": "candidate_check",
+     "grain": "G5_candidate",
+     "required": true,
+     "sheet": "02_候选规范体检与三性",
+     "columns": [
+      {
+       "col": "候选L4",
+       "roles": [
+        "candidate"
+       ]
+      }
+     ],
+     "key_roles": [
+      "candidate"
+     ]
+    },
+    {
+     "name": "field",
+     "grain": "G2_field",
+     "required": true,
+     "sheet": "03_属性级归属明细_范围内",
+     "columns": [
+      {
+       "col": "表@库",
+       "roles": [
+        "table",
+        "db"
+       ],
+       "composite": {
+        "style": "table@db"
+       }
+      },
+      {
+       "col": "字段英文名",
+       "roles": [
+        "field"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "field"
+     ],
+     "null_policy": {
+      "mode": "skip_documented",
+      "evidence_col": "注记",
+      "marker": "占位行",
+      "note": "字段英文名空值=上游源清单占位行，注记已标注（MUL-28 数据质量注记），禁造值"
+     }
+    },
+    {
+     "name": "candidate_attr",
+     "grain": "G5_candidate",
+     "required": false,
+     "sheet": "03_属性级归属明细_范围内",
+     "columns": [
+      {
+       "col": "归属候选L4",
+       "roles": [
+        "candidate"
+       ]
+      }
+     ],
+     "key_roles": [
+      "candidate"
+     ]
+    },
+    {
+     "name": "field_out",
+     "grain": "G2_field",
+     "required": true,
+     "sheet": "04_范围外与技术表登记",
+     "columns": [
+      {
+       "col": "表@库",
+       "roles": [
+        "table",
+        "db"
+       ],
+       "composite": {
+        "style": "table@db"
+       }
+      },
+      {
+       "col": "字段英文名",
+       "roles": [
+        "field"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "field"
+     ],
+     "null_policy": {
+      "mode": "skip_documented",
+      "evidence_col": "注记",
+      "marker": "占位行",
+      "note": "字段英文名空值=上游源清单占位行，注记已标注（MUL-28 数据质量注记），禁造值"
+     }
+    }
+   ]
+  },
+  {
+   "id": "环节8@数据目录挂载",
+   "stage": "环节8",
+   "domain": "数据目录挂载",
+   "path": "20261105_数据目录挂载任务/产物/环节8_挂接方案_数据目录挂载.xlsx",
+   "format": "xlsx",
+   "header_row": {
+    "高置信自动": 1,
+    "复核建议": 1,
+    "人工裁决": 1,
+    "非业务排除": 1
+   },
+   "assertion_script": "审计/断言_环节8_<域>.py",
+   "upstream": [
+    "环节3-4三面归一@数据目录挂载",
+    "环节5@数据目录挂载",
+    "环节7@数据目录挂载"
+   ],
+   "downstream": [
+    "四模板④@数据目录挂载"
+   ],
+   "indexes": [
+    {
+     "name": "auto",
+     "grain": "G6_instance",
+     "required": true,
+     "sheet": "高置信自动",
+     "columns": [
+      {
+       "col": "库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      },
+      {
+       "col": "数据源名称",
+       "roles": [
+        "datasource"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "datasource"
+     ],
+     "null_policy": {
+      "mode": "sentinel",
+      "allow_null_roles": [
+       "datasource"
+      ],
+      "note": "数据源名称缺失（画像未覆盖表）时键=库|表|<NULL>，降级为表级但仍可按键取行；下游须识别哨兵"
+     }
+    },
+    {
+     "name": "review",
+     "grain": "G6_instance",
+     "required": true,
+     "sheet": "复核建议",
+     "columns": [
+      {
+       "col": "库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      },
+      {
+       "col": "数据源名称",
+       "roles": [
+        "datasource"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "datasource"
+     ],
+     "null_policy": {
+      "mode": "sentinel",
+      "allow_null_roles": [
+       "datasource"
+      ],
+      "note": "数据源名称缺失（画像未覆盖表）时键=库|表|<NULL>，降级为表级但仍可按键取行；下游须识别哨兵"
+     }
+    },
+    {
+     "name": "manual",
+     "grain": "G6_instance",
+     "required": true,
+     "sheet": "人工裁决",
+     "columns": [
+      {
+       "col": "库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      },
+      {
+       "col": "数据源名称",
+       "roles": [
+        "datasource"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "datasource"
+     ],
+     "null_policy": {
+      "mode": "sentinel",
+      "allow_null_roles": [
+       "datasource"
+      ],
+      "note": "数据源名称缺失（画像未覆盖表）时键=库|表|<NULL>，降级为表级但仍可按键取行；下游须识别哨兵"
+     }
+    },
+    {
+     "name": "excluded",
+     "grain": "G6_instance",
+     "required": true,
+     "sheet": "非业务排除",
+     "columns": [
+      {
+       "col": "库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      },
+      {
+       "col": "数据源名称",
+       "roles": [
+        "datasource"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table",
+      "datasource"
+     ],
+     "null_policy": {
+      "mode": "sentinel",
+      "allow_null_roles": [
+       "datasource"
+      ],
+      "note": "数据源名称缺失（画像未覆盖表）时键=库|表|<NULL>，降级为表级但仍可按键取行；下游须识别哨兵"
+     }
+    }
+   ]
+  },
+  {
+   "id": "四模板④@数据目录挂载",
+   "stage": "四模板",
+   "domain": "数据目录挂载",
+   "path": "20261105_四模板交付/产物/④业务表挂载目录输入_增量v1.1.xlsx",
+   "format": "xlsx",
+   "header_row": {
+    "表基本信息": 1,
+    "字段信息": 1
+   },
+   "assertion_script": "审计/断言_四模板_<域>.py",
+   "upstream": [
+    "环节8@数据目录挂载"
+   ],
+   "downstream": [],
+   "indexes": [
+    {
+     "name": "table",
+     "grain": "G1_table",
+     "required": true,
+     "sheet": "表基本信息",
+     "columns": [
+      {
+       "col": "数据库名",
+       "roles": [
+        "db"
+       ]
+      },
+      {
+       "col": "表名",
+       "roles": [
+        "table"
+       ]
+      }
+     ],
+     "key_roles": [
+      "db",
+      "table"
+     ]
+    },
+    {
+     "name": "field",
+     "grain": "G2_field",
+     "required": true,
+     "sheet": "字段信息",
+     "known_gap": "④字段信息 sheet 无数据库名列，键=(表名,字段名)，全量域下跨库同名表将碰撞（财务域实测 135/377 表名跨库重复）",
+     "columns": [
+      {
+       "col": "所属表名",
+       "roles": [
+        "table"
+       ]
+      },
+      {
+       "col": "字段名",
+       "roles": [
+        "field"
+       ]
+      }
+     ],
+     "key_roles": [
+      "table",
+      "field"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "四模板③@数据目录挂载",
+   "stage": "四模板",
+   "domain": "数据目录挂载",
+   "path": "20261105_四模板交付/产物/③L4L5变更申请.xlsx",
+   "format": "xlsx",
+   "header_row": {
+    "变更申请明细": 1
+   },
+   "assertion_script": "审计/断言_四模板_<域>.py",
+   "upstream": [
+    "环节7@数据目录挂载"
+   ],
+   "downstream": [],
+   "indexes": [
+    {
+     "name": "l4",
+     "grain": "G7_template_row",
+     "required": true,
+     "sheet": "变更申请明细",
+     "columns": [
+      {
+       "col": "*L1数据域",
+       "roles": [
+        "l1"
+       ]
+      },
+      {
+       "col": "*L2数据主题",
+       "roles": [
+        "l2"
+       ]
+      },
+      {
+       "col": "*L3业务对象",
+       "roles": [
+        "l3"
+       ]
+      },
+      {
+       "col": "L4逻辑实体名称",
+       "roles": [
+        "l4"
+       ]
+      }
+     ],
+     "key_roles": [
+      "l1",
+      "l2",
+      "l3",
+      "l4"
+     ]
+    }
+   ]
+  }
+ ]
+}
