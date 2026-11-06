@@ -1,0 +1,18 @@
+﻿MUL-70 体系优化·经验固化升级 QC 复检（双层一致性＋内容覆盖度）,2026-11-06 12:41:45+08:00,qc-auditor,交付 commit 25265b6（2026-11-06 12:31:39+0800，死线 13:30+0800 前）；裁定=FAIL @25265b6（必改 2 项，均位于 bdc-template-filling ⑤分支·仓库＋云端两层；其余全部 PASS）
+检查类别,检查项,覆盖量,结论,证据摘要（全部本容器独立复算，不采信自评）
+A0 独立取证,commit 25265b6 git cat-file -e 可取＋父链=8cef5ea＋白名单恰11件＋工作树==HEAD,1 commit/11件,PASS,git show --stat 实测 11 件与逐件路径清单一一对应；MUL-69 文件（skill/编排/审计件）零触碰
+A0 md5 回读,6 双层对象 md5 与交付评论表逐一回读比对,6/6,PASS,catalog-lead=afa7013b/qc-auditor=6c988a5c/mount-matcher=a5036eda/template-formatter=dbcea0ca/bdc=a30e071a/scope-diff-tagger=24ddd2da；commit==worktree==评论三方全等
+B 双层一致性（独立复证）,multica agent get×4 instructions md5＋skill get --with-content×2 content md5 云端实取比对,6/6,PASS,四 agent＋两 skill 云端 md5 与仓库逐字节全等（ZERO-DIFF）；scope-diff-tagger 挂 catalog-lead＋qc-auditor 两端且 qc-auditor 原有 bdc-official-rules-digest 保留（additive 成立）；本会话技能清单实测已见 scope-diff-tagger 生效
+A 编目逐格 diff,8cef5ea→25265b6 全 5 sheet 逐格对拍,恰10格,PASS,技能库R7C5（S06条款追加）＋R10C1-5（S09 scope-diff-tagger）＋知识库R11C1-4（K10）＝1+5+4=10 格，其余逐格全等零旁损；S09/K10 行文与 skill/知识文档内容对拍一致
+B 覆盖度（任务书 8 项对拍）,A①②③/B④⑤/C⑥/D⑦/E⑧ 逐项要素在册检查,8 项,7.5 PASS／B⑤ FAIL,catalog-lead 三条（台前直执例外三前提/时限压缩裁仪式面不裁硬门+T-5/预判区间+假设+依据）✓；qc-auditor 钉hash+增量复检✓；mount-matcher+template-formatter 各+实读主行终态✓；scope-diff-tagger 六要素+硬断言4条✓；知识文档三面+三口径+行数≠覆盖面✓；纪律3条✓；E 双层清零+编目+审计说明落共享审计目录（MUL-19口径）✓；B⑤ 分支要素在册但含 2 处事实缺陷（见下两行）
+B 数据面独立复算,输入件 56,653 行＋三面归一汇总 CSV 全量重算,1,496键,PASS,distinct(库,表)=1,496／表名原样=1,226／小写归一=1,222；主链593/扩范围898(=172+726)/C档重跑731(=5+726)/重叠(≥2面)=726/并集=1,496=行数=distinct键——全部与知识文档在册口径一致；同名跨库折叠与大小写同族来源实测成立
+B 事实锚点抽检（≥15%）,retail_nc/RETAIL_NC 5 对＋C档重跑环节8 行号锚点实读,2 处,PASS,输入件实测 db 大小写并写仅 retail_nc 一组、双拼写共有表恰 5（=NC_PERIOD/NC_SLEF_ELEMENT/NC_SLEF_ELEMENTCONDITION/NC_SLEF_ELEMENTRELATION/NCCRS_ORGCODE）；20261106_C档表全流程重跑/产物/环节8_挂接方案_C档重跑.xlsx 复核建议 R43-46=四主行（RETAIL_NC 库）＋非业务排除 R193=NCCRS_ORGCODE 实读相符——与底稿新增条目引用锚点全等
+B ⑤分支官方模板实读,逻辑实体导入模板原件（20261105_四模板交付/输入/md5 9e20b223）26列逐列核对,1 件,PASS（要件）/FAIL（列号）,26列/行1表头/行2列说明/数据行3起/必填恰三列（col1 *所属目录+col2 *逻辑实体名称+col4 *逻辑属性名称）/下拉5组（Option_5 属性类型24值+Option_19 C1-C6+Option_20 L1-L5+密级+采集状态）全部相符；但物理定位列实为 col22~26（数据源类型/数据库/模式/数据表/字段），col21=数据安全分级（枚举留空面）——SKILL.md⑤称「21~25 列」为事实错，与模板原件/在册审计说明（L4新增_快速审计说明.md:295 已明文纠正为22~26）/交付产物实填列（col22~26）三重矛盾，属已纠正事实回潮（致命）
+B ⑤分支原件指针,「模板原件以 04_知识/官方模板原件 为准」落点实查,1 处,FAIL（次要必改）,04_知识/官方模板原件/ 仅四件（L3/L4L5变更申请+挂载目录输入+数据资产盘点），无逻辑实体导入模板；正本在 20261105_四模板交付/输入/逻辑实体导入模板_20261102141357.xlsx（md5 9e20b2236a7767c675ac381d21bf05f9，来源说明.md:18 在册）＋MUL-55 评论 01a1ae83 附件——指针失准应改指此
+B MUL-69 不覆盖声明,human-adjudication-list SKILL.md grep 逻辑实体/导入模板/26列,0 命中,PASS,⑤分支落位 bdc-template-filling 无重复覆盖，任务书「若 MUL-69 未覆盖」条件成立
+次要观察,SKILL.md ⑤块末行与「## 1.5 值级规范」间缺一空行,1 处,OBS（非必改）,GFM 渲染不受影响，随必改项顺手修复即可
+
+必改清单（FAIL @25265b6）：
+1.［致命·事实错］05_技能底稿/skills/bdc-template-filling/SKILL.md ⑤行粒度条「21~25 列（数据源类型/数据库/模式/数据表/字段）为物理定位」→ 应为「22~26 列」；云端 skill 15f7f1ca-be98-4850-8030-14ccad84e4b6 同步更新，双层清零复证（新 md5 两层全等）。
+2.［次要必改·证据落点失准］同文件⑤「模板原件以 04_知识/官方模板原件 为准」→ 改指「20261105_四模板交付/输入/逻辑实体导入模板_20261102141357.xlsx（md5 9e20b223…，评论 01a1ae83 附件转存）」或把原件补入 04_知识/官方模板原件/ 后保留现句；两层同步。
+编目 xlsx R7C5（S06 条款）不含错误事实，无需改动；其余 10 件 PASS 面按增量复检协议承接，修订版到检仅复检 delta＋逐格 diff。
