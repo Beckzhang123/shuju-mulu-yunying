@@ -1,0 +1,18 @@
+saved: /home/knodo/catalog-workspace/20261104_零售表挂接测试/审计/黄金集回归_GS20_工作区/黄金集回归_GS20_环节8_挂接方案_零售.xlsx
+
+===== 自检断言 =====
+[PASS] 输入规模: 字段行=165 表(库+表)=7 实例(库+表+源)=12 数据源=4 库=3 类型=['mysql', 'sqlserver']
+[PASS] 镜像口径: Honghu.Import_Trade_List×2源(镜像字段集一致); Honghu.WMS_GZCIQ_SyncPaybill×2源(镜像字段集一致); promotion_db.tbl_cms_price_interval×2源(镜像字段集一致); promotion_db.tbl_cms_channel×2源(镜像字段集一致); promotion_db.tbl_systemmgt_user×2源(镜像字段集一致)
+[PASS] MUL-2画像覆盖: 7/7 全覆盖
+[PASS] 业务/非业务划分: 业务=['Honghu.Import_Trade_List', 'yitian_b2c_db.tbl_business_evaluation'] 非业务=5表
+[PASS] 591画像对账: 交集=5表 非业务结论一致=5/5 冲突=0;未覆盖=['promotion_db.tbl_cms_price_interval', 'yitian_b2c_db.tbl_business_evaluation'](591为商品系统部范围,业务归属信号以MUL-2画像为准)
+[PASS] 混合目录规模: 行=47375 含物理表库数=97 L4去重=2290
+[PASS] 表1-L2反证: vs L4「主订单信息」(16属性): 交3/并26 Jaccard=0.12; 中文同名字段=0<5; 物理表max=0.23
+[PASS] 表1-无否决: 库级建议L1=零售（电商系统部） vs 候选L4路径L1=零售 → 一致，无一票否决
+[PASS] 表1-值域对账目录级复核: 主订单信息属性集: order_main_no已登记=True, tid未登记=True——双编码并存（E4行86）目录级复核一致
+[PASS] 表2-五级未命中: L0=0行;L1=0命中;L2物理max=0.13+近似L4商家信息=0.07/环保处罚=0.00/行政处罚=0.00/供应商评分信息=0.00/品牌归属商家信息=0.06/店铺评分预警任务信息=0.05均<0.6;L3零售池1097L4无处罚无信用无评价主体对象;L4上下文簇=1表<3阈值且同库0已挂载表决源
+[PASS] 行数对账: 0+1+1=2 = 输入7−非业务5
+[PASS] 无空值-复核: Honghu.Import_Trade_List 空列=[]
+[PASS] 无空值-人工: yitian_b2c_db.tbl_business_evaluation 空列=[]
+[PASS] 档位阈值: 自动≥85: 0行; 复核70-84: [70]; 人工<70: [0]
+===== 14/14 PASS =====
