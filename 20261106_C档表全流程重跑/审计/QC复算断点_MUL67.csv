@@ -1,0 +1,28 @@
+﻿编号,检查项,结论,证据
+101,C档键清单独立展开=736,PASS,实测736
+102,升级233实测,PASS,实测233
+103,排除304实测（两面非业务排除并集∩C档清单面）,PASS,∩清单面304（原始并集567）
+104,C维持集=736−233−304=199独立复算,PASS,实测199
+105,表头10列+单sheet+冻结首行,PASS,"['序号', '库名', '表英文名', '表中文名', '这张表是干嘛的', '需要您拍板的问题', '建议您怎么办', '候选挂点', '所属批次', '证据落点']|freeze=A2"
+106,恰199行、序号1..199连续,PASS,199行
+107,物理键==C维持集双向相等,PASS,差集双向0/0；唯一199
+108,六类分布86/15/39/4/8/47,PASS,"{'主股东圈选': 86, '归属确认': 15, '沿用确认': 39, '命名定夺': 4, '约访谈': 8, '维持C暂缓': 47}"
+109,列4..10零空,PASS,空格0处
+110,"排序=批次固定序→(库名,表名)字典序",PASS,一致
+111,批次列==辅助包独立指派（B4附加优先→主批次映射；辅助包外→维持C）,PASS,不符0例
+112,194键在辅助包＋5键辅助包外（retail_nc小写副本）,PASS,"在册194；外[('retail_nc', 'NCCRS_ORGCODE'), ('retail_nc', 'NC_PERIOD'), ('retail_nc', 'NC_SLEF_ELEMENT'), ('retail_nc', 'NC_SLEF_ELEMENTCONDITION'), ('retail_nc', 'NC_SLEF_ELEMENTRELATION')]"
+113,勘误留痕属实：任务书计数串86/18/1/39/8/42==辅助包B6面待办类别六组原序,PASS,"实测{'主股东＋C维持': 86, '归属＋C维持': 18, '关系归属＋C维持': 1, '沿用＋C维持': 39, '访谈＋C维持': 8, '纯C维持': 42}"
+114,B4命名终审在册5键：C维持4键（命名定夺），其余1键不在C维持面,PASS,"C维持内[('RETAIL_FRA', 'STA_BRAND_INFO'), ('RETAIL_FRA_DS', 'STA_BRAND_INFO'), ('RETAIL_FRA_NB', 'STA_BRAND_INFO'), ('RETAIL_RNBDS', 'STA_BRAND_INFO')]；在册全集[('RETAIL_FRA', 'STA_BRAND_INFO'), ('RETAIL_FRA_DS', 'STA_BRAND_INFO'), ('RETAIL_FRA_NB', 'STA_BRAND_INFO'), ('RETAIL_RNBDS', 'STA_BRAND_INFO'), ('retail_nc', 'STA_BRAND_INFO')]；第5键[('retail_nc', 'STA_BRAND_INFO')]在升级233=True"
+115,列4/5==画像原值零改写（在册键）,PASS,不符0例[]
+116,5键画像外：中文名==键清单源值＋场景如实标注（禁编造）,PASS,retail_nc.NCCRS_ORGCODE;retail_nc.NC_PERIOD;retail_nc.NC_SLEF_ELEMENT;retail_nc.NC_SLEF_ELEMENTCONDITION;retail_nc.NC_SLEF_ELEMENTRELATION
+117,留痕事实核验：画像在册场景全文>40字（≤40字改写与零改写断言冲突，取舍留痕）,PASS,min=42 max=74
+118,建议列与辅助包默认建议逐键锚定零冲突,PASS,不符0例[]
+119,证据落点==环节8实读行号＋辅助包CSV行号（全量199行复算）,PASS,不符0例[]
+120,列6问题列术语红线（L3/L4/档位/通道/簇等零出现；词边界排除表名子串）,PASS,零命中
+121,列7建议含『回复：同意N号』批注格式（逐行N==序号）,PASS,缺0例[]
+122,列6六类白话模板逐类合规,PASS,不符0例[]
+123,C·B4族四行结构同文（仅逐库候选名差异）＋『五库』与B4在册5库事实相符（第5库retail_nc已升级不在本面）,PASS,"族库['RETAIL_FRA', 'RETAIL_FRA_DS', 'RETAIL_FRA_NB', 'RETAIL_RNBDS', 'retail_nc']；C维持[('RETAIL_FRA', 'STA_BRAND_INFO'), ('RETAIL_FRA_DS', 'STA_BRAND_INFO'), ('RETAIL_FRA_NB', 'STA_BRAND_INFO'), ('RETAIL_RNBDS', 'STA_BRAND_INFO')]"
+124,C·同名跨库/同库同名实例不折叠（逐一列出）,PASS,"同名表48组全展开；样例{'STA_SOURCE_MANAGE_FEE': ['RETAIL_FRA', 'RETAIL_FRA_NB'], 'STA_REPORT_HQ_PERFORMANCE_FEE': ['RETAIL_FRA', 'RETAIL_FRA_NB'], 'STA_SHARE_HQ_SUPPORT_FEE': ['RETAIL_FRA', 'RETAIL_FRA_NB']}"
+125,C·B1簇主表提名/候选挂点与辅助包逐键一致,PASS,不符0例[]
+126,候选挂点==辅助包候选L4转写（194键；B4键两读并陈另式）,PASS,不符0例[]
+127,B分层抽检44行（22.1%·六批分层·seed=67）逐键回字段源开件核对,PASS,44行抽检、不符0行
