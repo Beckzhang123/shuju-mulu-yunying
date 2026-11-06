@@ -1,0 +1,19 @@
+﻿编号,层面,检查项,覆盖量,结论,证据摘要
+A0,开检,交付可开检（容器无关）,1,PASS,git cat-file -e 30f112f^{commit} 通过（master HEAD）；4 件 md5 逐件回读＝交付评论清单（c29664dd…／f87d6a11…／7aafae1a…／deddb634…）；git show --name-only 恰 10 件、全部在 20261106_能力边界档案首版填充/ 内；工作树该目录 clean
+A1,机械,名单与档位对账,21,PASS,multica agent list 实测 11 席、multica skill list 实测 10 技能；席位名/技能名集合与档案双向差集为空；运行时档位逐行＝平台 model（catalog-lead=glm-5.3，其余 10 席=deepseek-v4.1-flash-1017）
+A2,机械,行/列结构,21,PASS,智能体档案 11 行、技能档案 10 行、合计 21；两表列名逐字＝02 §2.1/§2.2（15 列）；21×15 零空值；AA-01…AA-11、SS-01…SS-10 连续无重复；定位列全部 ≤40 字
+A3,机械,4 样板逐字比对,60,PASS,脚本解析 02 §5 原文表格，AA-11/AA-10/SS-10/SS-06 四行×15 字段共 60 格与框架逐字 diff=0（非人工誊抄）
+A4,机械,证据指针可解析,111,PASS,commit 24／file 72／issue 15；commit 逐条 git cat-file -e 全通过；file 逐条存在且行号≤文件行数、抽读内容与关联能力相符；issue 逐条经 multica comment list/issue get 命中（MUL-96/82/95/80/81/67/28/71/44）
+A4b,机械,每条能力≥1 指针,21,PASS,AA 行 ①–⑥ 逐条在证据索引有对应关联能力行；SS 行以「能力范围」行覆盖；台账逐行证据指针数与 CSV 行数全等
+A5,机械,等级分布如实,21,PASS,A16／B4／C1；A/B 20/21=95.2%（目标≥80%）；B=AA-01/SS-07/SS-08/SS-09，C=AA-09，与提取台账降级理由逐行一致
+A6,机械,基线零旁损,7,PASS,framework@6d18a56、01协议@6d18a56、编目@f90cc19、F5@e444779、黄金报告@2a61c1d、agents@8f00c5c、skills@dbe4926 逐件 git diff --quiet 退出 0
+B1,语义,AA-01 catalog-lead（B）,1,PASS,B 分级成立：调度动作有 MUL-96 promote／MUL-82 收官回执在册，但无边界专项断言；硬边界「无基线不派发」回 catalog-lead.md:11 P1 原文核；79 runs/33 issues 回 F5 第 3 行
+B2,语义,AA-06 mount-matcher（A）,1,PASS,GS-20 0/97 格＋14 断言绿（黄金报告 GS-20 行，commit fa4fc87）与档案一致；MUL-82 FAIL@9c3710a→PASS@1fbcad0（复检 e18acc4）逐条回原裁定评论核对属实；硬边界「开放全集禁用／每表必有结论」回 SKILL:12-13
+B3,语义,AA-09 fix-runner-2（C）,1,PASS,"C 分级成立：仅 1 run，账 152,408+46,548+2,944,832＝3,143,788 与 F5 第 12 行逐值相等；「谁空闲派谁/同域优先同人」回 catalog-lead.md:11 ③；未宣称双修复员等价"
+B4,语义,AA-10 template-formatter（A，样板行）,1,PASS,"60 格逐字覆盖外，另核 GS-27 六件字节级 cmp 全等／GS-30 11,397 行×26 列 diff=0 与黄金报告逐字相符；能力③主责口径＝AA-06（V1.3 现文本），无回写旧值"
+B5,语义,SS-04 catalog-mount（A）,1,PASS,框架原引 MUL-81 经查为环节6/7（非本技能实证），改引 MUL-82 环节8 成立且台账留痕；GS-20 0/97 格＋14 断言、PASS@1fbcad0 均回源核实；红线四条回 SKILL:10-13 原文
+B6,语义,SS-07 bdc-official-rules-digest（B）,1,PASS,改引 MUL-44 四模板 QC 抽检记录（含「模板符合」「官方六值」「同名预检」「互斥」检查项），较框架原引 MUL-95（架构件）更贴使用场景；维持 B 未上抬，保守判法成立
+B7,语义,SS-08 human-adjudication-list（B）,1,PASS,MUL-67 PASS@b994352 与修订 e40fc8f 差分复检 16/16 均回源（GS-26 行亦载 16/16）；「初版 5 键小写副本写随主行处置→修订实读主行：4 键主行升级、1 键排除」逐点与 MUL-67 复检评论相符；主责=AA-06/协同=AA-10 与 V1.3 一致
+B8,语义,SS-09 scope-diff-tagger（B）,1,PASS,"MUL-28 评论实测 3,003 行→范围内 1,526／范围外 1,477、md5 4385a682… 逐值相符；零判定/精确匹配零归一/产物不入库三红线回 SKILL §0-§1"
+C,全局,跨行一致性,21,PASS,档案号与编目序列对齐（A01-A11／S01-S10）；同族口径唯一（SS-08 主责只出现 AA-06，无旧值残留）；两处证据源改引均台账留痕且等级未因此上抬；证据索引档案号⊆21 行、无孤儿行
+N,结论,裁定,1,PASS,PASS @30f112f；抽检 10/21=47.6%（≥20% 且≥5 行，deepseek 档 25% 线亦满足）；次要 5 条不阻断，建议 F3 前顺手修正
