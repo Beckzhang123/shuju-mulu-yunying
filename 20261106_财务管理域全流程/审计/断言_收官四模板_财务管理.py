@@ -13,13 +13,14 @@ OUT = f"{TDIR}/产物/收官"
 AUD = f"{TDIR}/审计"
 BASE = "1fbcad0"
 C_H2, C_PROF, C_H7 = "e80c8b2", "6ab0e78", "a6dd0c5"
-C_CAT014, C_MIX, C_EXT = "5fa4a97", "1d6ea75", "56f8244"
+C_CAT014, C_MIX, C_EXT, C_OBJ = "5fa4a97", "1d6ea75", "56f8244", "3d19298"
 P_H2 = "20261106_财务管理域全流程/产物/环节2/环节2_注释补全_财务管理.csv"
 P_PROF = "20261106_财务管理域全流程/产物/环节3-4/环节3-4_表画像_财务管理.csv"
 P_H7 = "20261106_财务管理域全流程/产物/环节6-7/环节7_L4归并报告_财务管理.xlsx"
 P_H8 = "20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
 P_CAT014 = "04_知识/平台四目录/业务目录.xlsx"
 P_MIX = "04_知识/业务数据目录_混合20261103.xlsx"
+P_OBJ = "04_知识/平台四目录/业务对象20261105.xlsx"
 P_EXT = "20261105_四模板交付/输入/盘点输入_标准化模板_20261103.xlsx"
 CJK = re.compile(r"[一-鿿]")
 R = []
@@ -80,12 +81,16 @@ for sh in ["高置信自动", "复核建议"]:
             AB_KEY.add((col(r[0]), col(r[1])))
 CAT = xlsx(C_CAT014, P_CAT014, ["0"])["0"]
 L3_ATTR, L3_014, L4_014 = defaultdict(Counter), set(), set()
+CAT_PATHS = set()
 for r in CAT[1:]:
     if r and r[0]:
         seg = [x for x in str(r[0]).strip().split("/") if x]
         if len(seg) >= 4:
             L3_014.add(seg[-1]); L3_ATTR[seg[-1]][(seg[1], seg[2])] += 1
+            CAT_PATHS.add("/".join(seg[1:]))
         if r[1]: L4_014.add(str(r[1]).strip())
+OBJ = xlsx(C_OBJ, P_OBJ, ["0"])["0"]
+L3_614 = {col(r[6]) for r in OBJ[1:] if r and r[6]}
 MIX = xlsx(C_MIX, P_MIX, ["业务数据目录"])["业务数据目录"]
 L3_MIX, L4_MIX = set(), set()
 for r in MIX[1:]:
@@ -175,20 +180,38 @@ ok("I-13", "④字段信息 13,493 行；(表,字段)唯一；⊆A/B 字段集�
 r5 = rows("⑤逻辑实体导入_L4新增_财务管理.xlsx", "逻辑实体")
 R5D = [r for r in r5[2:] if any(x not in (None, "") for x in r)]
 SET4F = {(col(r[0]), col(r[1])) for r in R4F}
-PATHS = {c: p for (d, t, c, p) in AB}
+PATHS = {c: p.replace("／", "/") for (d, t, c, p) in AB}   # 环节8 转义「／」→导入端原串
+def slots(p):
+    return [s for s in p.split("/") if s]
+def path_ok(p):
+    """3~4 槽常规；5 槽仅当末两段合起来恰为源目录 L3 名（L3 名内含「/」原串，MUL-83 QCFIX-1）。"""
+    s = slots(p)
+    return len(s) in (3, 4) or (len(s) == 5 and "/".join(s[3:]) in (L3_014 | L3_614 | L3_MIX))
 ok("I-14", "⑤ 20,375 行；86 L4；必填三列零空；枚举列空",
    len(R5D) == 20375 and len({col(r[1]) for r in R5D}) == 86
    and all(col(r[0]) and col(r[1]) and col(r[3]) for r in R5D)
    and all(r[c - 1] in (None, "") for r in R5D for c in (3, 5, 6, 7, 17, 20, 21)),
    f"rows={len(R5D)} l4={len({col(r[1]) for r in R5D})}")
-ok("I-15", "⑤ 路径纯度 + 路径==A/B候选路径唯一终锚",
-   all(not re.search(r"只建|挂靠|（|｜", col(r[0])) and col(r[0]) == PATHS[col(r[1])] for r in R5D),
+ok("I-15", "⑤ 路径纯度（无全角／/只建/挂靠/（/｜；3~4槽，5槽仅 L3 名含「/」例外）+ 路径==A/B候选路径唯一终锚",
+   all(not re.search(r"只建|挂靠|（|｜", col(r[0])) and "／" not in col(r[0])
+       and path_ok(col(r[0])) and col(r[0]) == PATHS[col(r[1])] for r in R5D),
    "20375/20375")
 ok("I-16", "⑤ (数据表,字段)⊆④字段；(数据库,数据表)⊆A/B",
    all((col(r[24]), col(r[25])) in SET4F and (col(r[22]), col(r[23]), col(r[24])) and
        (col(r[22]), col(r[24])) in AB_KEY for r in R5D), "20375/20375")
 ok("I-17", "⑤ 去重唯一 (L4,库,表,字段)",
    len({(col(r[1]), col(r[22]), col(r[24]), col(r[25])) for r in R5D}) == 20375, "20375/20375")
+# I-28（MUL-83 QCFIX-1）：5 槽例外逐条回源，全产物零全角「／」
+S5 = [r for r in R5D if len(slots(col(r[0]))) == 5]
+EXP5 = "零售/门店运营/门店货品/请货/退仓申请单"
+ok("I-28", "⑤ 5槽例外=L3名含「/」原串（22行「退回发货仓信息」）；路径==614权威名＋014实际路径；全产物零全角「／」",
+   len(S5) == 22 and {col(r[1]) for r in S5} == {"退回发货仓信息"}
+   and {col(r[0]) for r in S5} == {EXP5} and EXP5 in CAT_PATHS
+   and "请货/退仓申请单" in L3_614
+   and not any("／" in x for x in (L3_614 | CAT_PATHS))
+   and not any("／" in col(r[0]) for r in R5D)
+   and not any("／" in col(r[11]) for r in R4D),
+   f"5槽行={len(S5)} 路径={sorted({col(r[0]) for r in S5})}")
 
 # 6. 同名/颗粒度
 ok("I-18", "同名预检：③/⑤ 交付 L4 无一命中存量 L3/L4 名集",

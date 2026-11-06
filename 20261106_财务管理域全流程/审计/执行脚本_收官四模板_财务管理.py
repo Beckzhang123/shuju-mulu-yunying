@@ -233,11 +233,19 @@ S8 = {sh: [r for r in rows[1:] if r and r[1]] for sh, rows in H8.items()}
 audit("A1-6", "环节8 四档 = 4/354/16/211 = 585",
       [len(S8["高置信自动"]), len(S8["复核建议"]), len(S8["人工裁决"]), len(S8["非业务排除"])] == [4, 354, 16, 211],
       [len(S8[s]) for s in S8])
+def import_path(p):
+    """环节8 路径 → 导入端原串（MUL-83 QCFIX-1）。
+    环节8 为保持四槽可切分，把 L3 名内的半角「/」转义为全角「／」存储；
+    导入模板 `*所属目录` 必须回原串（614 权威名/014 实际路径均半角），
+    否则导入端按路径匹配 L3 将命中不到。源目录全量实测无全角「／」（614 L3 名 0 例、014 路径 0 例），
+    故此处 ／→/ 为可逆反转移义，不误伤原生值。"""
+    return col(p).replace("／", "/")
+
 AB = []          # (sheet, rowno, db, table, tcn, l4, path, src, channel)
 for sh in ["高置信自动", "复核建议"]:
     for i, r in enumerate(S8[sh], 2):
         AB.append({"sheet": sh, "row": i, "db": col(r[0]), "tb": col(r[1]),
-                   "tcn": col(r[4]), "l4": col(r[5]), "path": col(r[6]),
+                   "tcn": col(r[4]), "l4": col(r[5]), "path": import_path(r[6]),
                    "src": col(r[3]), "ch": col(r[7])})
 AB_KEY = {(x["db"], x["tb"]) for x in AB}
 AB_L4 = defaultdict(set)
@@ -256,6 +264,7 @@ cat_hdr = list(CAT[0])
 iPath, iL4 = cat_hdr.index("*所属目录"), cat_hdr.index("*逻辑实体名称")
 L3_014, L4_014 = set(), set()
 L3_ATTR = defaultdict(Counter)
+CAT_PATHS = set()
 CAT_N = 0
 for r in CAT[1:]:
     if not r or not r[iPath]:
@@ -265,6 +274,7 @@ for r in CAT[1:]:
     if len(parts) >= 4:
         L3_014.add(parts[-1])
         L3_ATTR[parts[-1]][(parts[1], parts[2])] += 1
+        CAT_PATHS.add("/".join(parts[1:]))   # 去掉根「业务数据目录」，与环节8 路径同口径
     if r[iL4]:
         L4_014.add(str(r[iL4]).strip())
 audit("A1-8", "014目录 59,630行/465 L3/3,040 L4/单归属",
@@ -690,13 +700,31 @@ for i, (path, l4, fzh, typ, db, tb, fen) in enumerate(R5):
     ws5.cell(rr, 23, db)
     ws5.cell(rr, 25, tb)
     ws5.cell(rr, 26, fen)
+L3_NAMES = set(OBJ614) | L3_014 | L3_MIX
+
+def path_slots(p):
+    return [s for s in p.split("/") if s]
+
+def path_ok(p):
+    """槽位口径（MUL-83 QCFIX-1 修订）：常规 3~4 槽；5 槽仅当末两段合起来恰为源目录 L3 名
+    ——即 L3 名自身含半角「/」（如「请货/退仓申请单」）时按原串展开，不转义、不截断。"""
+    segs = path_slots(p)
+    if len(segs) in (3, 4):
+        return True
+    return len(segs) == 5 and "/".join(segs[3:]) in L3_NAMES
+
 audit("A3-14", "⑤ 20,375 行 / 86 L4 / 必填三列零空",
       len(R5) == 20375 and len({x[1] for x in R5}) == 86
       and all(x[1] and x[2] and x[4] for x in R5),
       f"rows={len(R5)} l4={len({x[1] for x in R5})} defer={len(defer5)}")
-audit("A3-15", "⑤ 目录路径纯度（无只建/挂靠/（/｜；3或4槽）",
-      all(not re.search(r"只建|挂靠|（|｜", x[0])
-          and len([s for s in x[0].split("/") if s]) in (3, 4) for x in R5), "20376/20376")
+audit("A3-15", "⑤ 目录路径纯度（无只建/挂靠/（/｜/全角／；3~4槽，5槽仅 L3 名含「/」例外）",
+      all(not re.search(r"只建|挂靠|（|｜", x[0]) and "／" not in x[0] and path_ok(x[0])
+          for x in R5),
+      f"{len(R5)}/{len(R5)}；5槽 {len({x[0] for x in R5 if len(path_slots(x[0])) == 5})} 路径")
+_p5 = {x[0] for x in R5 if len(path_slots(x[0])) == 5}
+audit("A3-18", "⑤ 5槽例外路径逐条回源：∈014 实际目录路径（半角原串）",
+      all(p in CAT_PATHS for p in _p5) and not any("／" in x for x in CAT_PATHS),
+      f"5槽路径={sorted(_p5)}")
 audit("A3-16", "⑤ 范围双向：(数据表,字段)⊆④字段集、表⊆④表集",
       all((x[5], x[6]) in TF_DELIVER_SET and (x[4], x[5]) in AB4_KEY for x in R5), "20375/20375")
 audit("A3-17", "⑤ 枚举列（C/E/F/G/Q/T/U）留空、无造值",
@@ -1000,7 +1028,7 @@ md = f"""# 财务管理域·bdc 四模板填写说明（MUL-83 收官）
 
 ### ⑤ 逻辑实体导入_L4新增_财务管理.xlsx（20,375 行／86 L4）
 - 行粒度＝（L4×L5×物理字段）逐字段归属：环节7!03 属性级归属明细中归属到 86 个收录 L4 的行，按（L4,库,表,字段）去重＝20,572 行→20,375 交付＋24（跨域冲突表未入④）＋172（L5 无中文源）＋1（物理字段无有效类型外源未入④）暂缓。
-- 必填三列：*所属目录＝环节8 A/B 档候选L4路径（唯一终锚，3/4 槽，路径纯度断言通过）；*逻辑实体名称；*逻辑属性名称（字段中名，禁以英文名代填）。物理定位 22~26 列＝数据源类型/数据库/数据表/字段（模式留空）。
+- 必填三列：*所属目录＝环节8 A/B 档候选L4路径（唯一终锚，3~4 槽；L3 名自身含「/」时按原串展开为 5 槽，本域 1 例「请货/退仓申请单」，回源 614 权威名＋014 实际路径，路径纯度断言通过）；*逻辑实体名称；*逻辑属性名称（字段中名，禁以英文名代填）。物理定位 22~26 列＝数据源类型/数据库/数据表/字段（模式留空）。
 - 枚举留空：非结构化采集状态/数据密级/数据元标准/属性类型/数据安全分类/分级 全部留空，禁造值。
 - 同名预检：94 候选L4 vs 014 L4名集 {len(L4_014):,}∪混合 L4名集 {len(L4_MIX):,} → 命中 0；A∪B→同名归并→vs 存量剔除后新增 86。
 
