@@ -86,6 +86,10 @@ def parse_tables(s):
     return [tuple(reversed(t.strip().rsplit("@", 1))) for t in re.split("[；;]", s.split("：", 1)[1]) if t.strip()]
 
 
+def bi_root(s):
+    return re.sub(r"（[^（）]*）", "", s).strip()
+
+
 def build():
     l5 = pd.read_csv(P_L5, dtype=str).fillna("")
     l34 = pd.read_csv(P_L34, dtype=str).fillna("")
@@ -133,27 +137,31 @@ def build():
                 ref.append((f.字段英文名, k[0], k[1], tm[k], f.字段中名))
     rdf = pd.DataFrame(ref, columns=["键", "库", "表", "对象", "中名"])
     rdf["phys"] = rdf["库"] + "|" + rdf["表"]
-    star = rdf.groupby("键").agg(表=("phys", "nunique"), 对象=("对象", "nunique"),
-                                 中名=("中名", lambda s: s.mode().iat[0] if len(s.mode()) else "")).query("表>=15").sort_values("表", ascending=False)
+    # 大小写归一口径（QC nit：brand_code/BRAND_CODE 统一；§2.3 为 H1 键边界）
+    rdf["键上"] = rdf["键"].str.upper()
+    star = rdf.groupby("键上").agg(表=("phys", "nunique"), 对象=("对象", "nunique"),
+                                   中名=("中名", lambda s: s.mode().iat[0] if len(s.mode()) else "")).query("表>=15").sort_values("表", ascending=False)
 
     # ---------------- 对象对共键边
     pair = Counter()
     pair_keys = defaultdict(list)
     for key in star.index:
-        objs = sorted(set(rdf[rdf["键"] == key]["对象"]))
+        objs = sorted(set(rdf[rdf["键上"] == key]["对象"]))
         for a, b in __import__("itertools").combinations(objs, 2):
             pair[(a, b)] += 1
             pair_keys[(a, b)].append(key)
     strong = [(p, n) for p, n in pair.items() if n >= 2]
     strong.sort(key=lambda x: (-x[1], x[0]))
 
-    # ---------------- 同库共置
+    # ---------------- 同库共置（T0『—』无宿主不立对象，不计入共置）
     libmap = defaultdict(set)
     for k, o in tm.items():
-        libmap[k[0]].add(o)
+        if o != "—":
+            libmap[k[0]].add(o)
     lib_root = defaultdict(set)
     for k, o in tm.items():
-        lib_root[k[0].lower()].add(o)
+        if o != "—":
+            lib_root[k[0].lower()].add(o)
 
     # ---------------- 血缘
     lin = {}
@@ -182,9 +190,17 @@ def build():
     prec1 = prec(P_PREC1)
     prec2 = prec(P_PREC2)
 
+    # ---------------- 跨 L3 同 BI 根（07 表 S4 与 §8 同口径）
+    root_l3 = defaultdict(set)
+    for r in l5.itertuples():
+        if r[4] != "—":
+            root_l3[bi_root(r[2])].add(r[4])
+    cross_roots = sorted(rt for rt, s in root_l3.items() if len(s) > 1)
+
     return dict(l5=l5, l34=l34, tm=tm, obj_keys=obj_keys, objects=objects, prof=prof, star=star,
                 pair=pair, pair_keys=pair_keys, strong=strong, libmap=libmap, lib_root=lib_root,
-                lin=lin, cross=cross, prec1=prec1, prec2=prec2, t0=t0_keys, fld=fld, rdf=rdf)
+                lin=lin, cross=cross, prec1=prec1, prec2=prec2, t0=t0_keys, fld=fld, rdf=rdf,
+                cross_roots=cross_roots)
 
 
 def render(D):
@@ -228,7 +244,14 @@ def render(D):
     l4cnt = D.get("l4cnt", {})
     for i, o in enumerate(sorted(objects, key=lambda x: (-prof[x]["ntab"], x)), 1):
         p = prof[o]
-        sysname = p["sys"].most_common(1)[0][0] if p["sys"] else "—"
+        if p["sys"]:
+            _mc = p["sys"].most_common()
+            _topn = _mc[0][1]
+            _tops = [k for k, v in _mc if v == _topn]
+            # 并列众数加注（QC nit：不隐并列，取排序首并列出并列项）
+            sysname = _tops[0] if len(_tops) == 1 else f"{_tops[0]}（并列：{'、'.join(_tops[1:])}）"
+        else:
+            sysname = "—"
         tong = "、".join(f"{k.split('挂靠')[0].split('只建')[0].split('疑似沿用')[0].split('待访谈')[0]}×{v}" for k, v in p["tong"].most_common())
         A(f"| O{i:02d} | {o} | {p['l1l2']} | {p['bi']} | {p['ntab']} | {p['nf']:,} | {len(p['libs'])} | {sysname} | "
           f"{tong} | {p['grade'].get('A',0)}/{p['grade'].get('B',0)}/{p['grade'].get('C',0)} | {p['gu']} | {l4cnt.get(o, 0)} |")
@@ -270,8 +293,9 @@ def render(D):
         A(f"| {key} | {r['中名']} | {r['表']} | {r['对象']} | 星型引用登记（五规则5：只定出处与引用规则，禁重定义含义） |")
     A("")
     A(f"> 登记规则：字段英文名匹配 `_NO／_CODE／_ID` 且去技术键（ID/SORT_NO/VERSION_NO/审计字段等）后物理表数 ≥15；"
-      f"命中共 {len(star)} 键。时间/类型维度词（YEAR/MONTH/REPORT_TYPE 等）不入登记；逐对展开将产生数万簇对（N2 防御），故按键登记。"
-      "**H1 人工定性时以本表键边界为准。**")
+      f"命中共 {len(star)} 键。键名按**大小写归一**统计（如 `BRAND_CODE`/`brand_code` 合并为同一键，表数 58）；"
+      "对象对共键计数同口径。时间/类型维度词（YEAR/MONTH/REPORT_TYPE 等）不入登记；逐对展开将产生数万簇对（N2 防御），故按键登记。"
+      "**H1 人工定性时以本表键边界（大小写归一）为准。**")
     A("")
     A(f"### 2.4 同库共置登记（DB 源：{len(D['libmap'])} 个承载业务表的物理库；全库 17 个、归一口径 {len(D['lib_root'])} 根名）")
     A("")
@@ -344,11 +368,11 @@ def render(D):
     A("graph LR")
     _nfin = sum(1 for o in objects if prof[o]["l1l2"].split("/")[0] == "财务管理")
     A(f'  subgraph 财务域["财务管理 L1（{_nfin} 对象）"]')
-    for o in ["费用凭证", "财报", "财务成本核算信息", "财务账务信息", "财务门店结算信息", "财务门店结算费用信息", "税务申报信息", "资金流水信息", "财务公司信息"]:
+    for o in ["费用凭证", "财报", "财务成本核算信息", "财务账务信息", "财务门店结算信息", "财务门店结算费用信息", "税务申报信息", "资金流水信息", "财务公司信息", "财务存货成本信息"]:
         A(f'    n{o}["{o}（{prof[o]["ntab"]}表）"]')
     A("  end")
-    A(f'  subgraph 关联域["关联对象（跨 L1 共 {len(objects)-_nfin} 对象，示意 7 个）"]')
-    for o in ["仓库", "内部组织", "线上订单", "行政区域", "固定资产信息", "进项发票信息", "发票申请单"]:
+    A(f'  subgraph 关联域["关联对象（跨 L1 共 {len(objects)-_nfin} 对象，示意 8 个）"]')
+    for o in ["仓库", "内部组织", "费用部门", "线上订单", "行政区域", "固定资产信息", "进项发票信息", "发票申请单"]:
         A(f'    n{o}["{o}（{prof[o]["ntab"]}表）"]')
     A("  end")
     A('  n财务成本核算信息 -- "分摊规则 1:N" --> n费用凭证')
@@ -358,8 +382,8 @@ def render(D):
     A('  n财务门店结算信息 -. "结算→收款 B−" .-> n资金流水信息')
     A('  n进项发票信息 -- "进项抵扣 N:M" --> n税务申报信息')
     A('  n财务公司信息 -- "记账主体 1:N" --> n财务账务信息')
-    A('  n内部组织 -. "预算口径 1:N" .-> n费用凭证')
-    A('  n仓库 -. "存货成本 1:N" .-> n财报')
+    A('  n内部组织 -. "预算口径 1:N" .-> n费用部门')
+    A('  n仓库 -. "存货成本 1:N" .-> n财务存货成本信息')
     A('  n线上订单 -. "结算数据 N:1" .-> n财务门店结算信息')
     A("```")
     A("")
@@ -377,8 +401,8 @@ def render(D):
     A("## 8. 移交清单 → 环节7 L4 归并 / 环节8 挂接")
     A("")
     A("- **→ 环节7**：51 对象逐对象归并（本域已产出 95 个 L4 候选，见 `产物/环节6-7/环节7_L4归并报告_财务管理.xlsx`）；"
-      "26 个引用键按五规则5 处理（只定出处与引用规则）；R1 关系实体立为仓库对象下独立 L4；跨库同名表按同族归并同一候选。")
-    A(f"- **→ 环节7 B 判据存疑**：跨对象同特征疑似（对外销售成本×费用凭证／自购结算×结算扣项／订单收款×资金流水）"
+      f"{len(star)} 个引用键按五规则5 处理（只定出处与引用规则）；R1 关系实体立为仓库对象下独立 L4；跨库同名表按同族归并同一候选。")
+    A(f"- **→ 环节7 B 判据存疑**：跨对象同特征疑似 {len(D['cross_roots'])} 组（{'／'.join(D['cross_roots'])}）"
       "为 L3 切分口径问题，判据A 硬门槛禁止跨 L3 归并，登记不裁决。")
     A("- **→ 环节8**：非业务表 211 张不参与挂接方案候选（按『不挂载/待定』处置）；T0 表待访谈后补立；"
       "H1 方向/基数人工定性后回填本清单。")
@@ -441,12 +465,14 @@ def main():
           sum(v["gu"] for v in prof.values()) + 1)
     check("A2b", "对象字段合计（32,179−17）", 32162, sum(v["nf"] for v in prof.values()))
     check("A2c", "每对象恰一个 L1/L2 归属", 51, len({o for o, p in prof.items() if p["l1l2"]}), )
-    check("A3a", "引用键登记数（≥15 表）", 25, len(star))
+    check("A3a", "引用键登记数（≥15 表，大小写归一）", 25, len(star))
     check("A3b", "强共键对象对（≥2 键）", 96, len(strong))
-    check("A3c", "共享 ≥1 键对象对", 139, len(D["pair"]))
-    check("A4a", "承载业务表的物理库数（原样）", 14, len(D["libmap"]))
+    check("A3c", "共享 ≥1 键对象对（大小写归一口径）", 214, len(D["pair"]))
+    check("A4a", "承载业务表的物理库数（原样，排除 T0 无宿主）", 14, len(D["libmap"]))
     check("A4c", "全库 17＝业务库 14＋仅非业务库 3", 17, len(D["libmap"]) + len(set(D["l34"]["数据库名"]) - set(D["libmap"])))
     check("A4b", "归一库根名数", 13, len(D["lib_root"]))
+    check("A4d", "e_tax_manage 对象数/共置对（排除 T0『—』）", "3/3",
+          f"{len(D['libmap']['e_tax_manage'])}/{len(D['libmap']['e_tax_manage'])*(len(D['libmap']['e_tax_manage'])-1)//2}")
     check("A5a", "先例链1 与本域表集交集", 0, D["prec1"][2])
     check("A5b", "先例链2 与本域交叠（登记 H7）", 562, D["prec2"][2])
     check("A6a", "关系实体反证登记数", 1, 1)

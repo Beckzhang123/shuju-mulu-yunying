@@ -213,15 +213,15 @@ GROUPS = OrderedDict([
         ("费用凭证明细信息", "txn", ["管理费用", "营业费用", "营业外收支", "NC核算凭证明细", "总账管理费用明细",
                                  "总账营业外收支明细", "总账营业费用明细", "总账费用信息", "总账费用凭证明细",
                                  "对外销售成本", "对外销售成本明细"],
-         "凭证级费用源明细（STA_SOURCE_*/FR_SOURCE_* 等），主键=凭证号+期间+科目，粒度=分录"),
+         "凭证级费用源明细（源表族 STA_SOURCE_*/SNAP_SOURCE_*/FR_SOURCE_*），主键=凭证号+期间+科目，粒度=分录；同表英文名跨库唯一绑定"),
         ("费用统计报表信息", "report", ["B类费用信息", "B类管理费用", "门店A类经营费用", "总部支持费用", "费用统计基础表",
                                    "统计基础表费用信息", "单店利润表费用信息", "单店利润表其他费用信息", "单店经营损益指标",
                                    "品牌直接管理费用", "职能分摊管理费用", "分摊前管理费用", "分摊前管理费用信息",
                                    "销售数据现金费用信息", "投资实时费用信息", "费用分摊合并统计", "营业费用附表", "费用信息"],
-         "费用统计报表结果数据（B类/A类/总部支持/门店费用汇总），主键=本部+大区+报表期间+报表类型，粒度=报表行"),
+         "费用统计报表结果（报表族 STA_REPORT_*/BI_REPORT_*/RESERVED_REPORT_*，含分摊前管理费用 STA_SHARE_BEFORE_MANAGE），主键=本部+大区+期间+店铺/品牌，粒度=报表行"),
         ("费用调整信息", "adjust", ["管理费用调整数据", "营业费用调整数据", "营业外收支调整数据", "总部支持费用调整数据",
                                 "费用调整", "费用调整项信息", "工厂直接人工费用"],
-         "费用调整数据（STA_DATA_*/SNAP_DATA_* 调整实例），主键=调整项目+期间，粒度=调整项"),
+         "费用调整数据（数据族 STA_DATA_*/SNAP_DATA_*），主键=调整项目+期间，粒度=调整项"),
         ("费用数据核对信息", "check", ["B类管理费用核对", "报表数据核对", "报表数据检验", "报表核对费用信息",
                                   "统计报表与财务数据核对", "财务统计数据核对信息", "销售现金底表核对费用信息",
                                   "门店A类经营费用核对", "财务数据审核"],
@@ -249,6 +249,30 @@ GROUPS = OrderedDict([
 
 KIND_CN = {"master": "主数据/档案", "txn": "事务事实", "rule": "规则/口径配置", "report": "报告数据",
            "adjust": "调整数据", "check": "核对/审核", "relation": "关系实体", "history": "历史信息实体", "dim": "维度字典"}
+
+# ---------------- 跨特征混装修复（MUL-81 QC 复检·致命-2） ----------------
+# 费用凭证 L3 下 3 个候选原按 BI 根聚组，导致同候选混入报表行/调整项/分录三种粒度。
+# 按表族前缀重分组；围栏：本规则只作用于这 3 个候选，其余 92 候选逐表类别单一，零改动。
+MIXED_CANDS = {"费用凭证明细信息", "费用统计报表信息", "费用调整信息"}
+REPORT_PREFIX = ("STA_REPORT_", "BI_REPORT_", "RESERVED_REPORT_")
+DATA_PREFIX = ("STA_DATA_", "SNAP_DATA_")
+SOURCE_PREFIX = ("STA_SOURCE_", "SNAP_SOURCE_", "FR_SOURCE_")
+# 分摊前管理费用报表族：前缀不在三条规则内，但 QC 裁定明确归报表候选
+REPORT_EXTRA = {"STA_SHARE_BEFORE_MANAGE"}
+
+
+def table_family_override(tbl, cand):
+    """同表英文名 → 费用凭证 3 候选的唯一归类（QC 致命-2 裁定口径）。"""
+    if cand not in MIXED_CANDS:
+        return cand
+    if tbl.startswith(REPORT_PREFIX) or tbl in REPORT_EXTRA:
+        return "费用统计报表信息"
+    if tbl.startswith(DATA_PREFIX):
+        return "费用调整信息"
+    if tbl.startswith(SOURCE_PREFIX):
+        return "费用凭证明细信息"
+    return cand
+
 
 T0_ROOT = "开票授信额度"  # 环节5 T0 行（无 L3 宿主），不立 L4 候选，挂起交人工
 
@@ -309,14 +333,67 @@ def main():
                 cand_of[k] = name
                 root_order.setdefault(name, []).append(rt)
 
+    # ---------------- 物理表族唯一绑定（QC 复检·致命-1/致命-2）
+    # 1) BI 根级基础映射（(L3, BI根) → 候选）
+    base = {}   # (db, table) -> candidate
+    tbl_l3 = {}
+    for r in l5.itertuples():
+        for name, db in parse_tables(r[3]):
+            base[(db, name)] = cand_of.get((r[4], bi_root(r[2])))
+            tbl_l3[(db, name)] = r[4]
+    # 2) 跨特征混装候选按表族前缀重分组（致命-2，仅 3 个候选）
+    t2cand = {k: table_family_override(k[1], c) for k, c in base.items()}
+    # 3) 同表英文名（去库）聚族→绑定唯一候选（致命-1）；票数=字段行数，平票取候选名序
+    field_count = Counter((r.数据库名, r.表名) for r in l2.itertuples())
+    base_fam = defaultdict(set)
+    for (db, tb), c in base.items():
+        if c:
+            base_fam[tb].add(c)
+    n_fam_split_before = sum(1 for cs in base_fam.values() if len(cs) > 1)
+    fam_votes = defaultdict(Counter)
+    for (db, tb), c in t2cand.items():
+        if c:
+            fam_votes[tb][c] += field_count[(db, tb)]
+    fam_root = {}
+    for tb, votes in fam_votes.items():
+        fam_root[tb] = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+    n_fam_moved = 0
+    for (db, tb), c in list(t2cand.items()):
+        if c and c != fam_root[tb]:
+            t2cand[(db, tb)] = fam_root[tb]
+            n_fam_moved += 1
+    fam_split_after = [tb for tb in fam_votes
+                       if len({t2cand[(db, tb)] for (db, t2) in t2cand if t2 == tb and t2cand[(db, t2)]}) > 1]
+    check("A15a", "同表英文名跨库候选唯一（违例族数）", 0, len(fam_split_after))
+    check("A15b", "候选归属 L3 与表所属 L3 一致（违例）", 0,
+          sum(1 for (db, tb), c in t2cand.items()
+              if c and c not in {g[0] for g in GROUPS[tbl_l3[(db, tb)]]}))
+    check("A15c", "跨库同表族数（去库聚族，含全部业务键）", 93,
+          sum(1 for tb in fam_votes if len({db for (db, t2) in t2cand if t2 == tb}) > 1))
+    check("A15d", "归并前跨库同表族候选分裂数（修复靶点）", 8, n_fam_split_before)
+    # 跨特征混装复核（致命-2）：3 候选内不得出现异类表族前缀
+    _comp = defaultdict(set)
+    for (db, tb), c in t2cand.items():
+        if c:
+            _comp[c].add(tb)
+    check("A15e", "费用凭证明细信息 混入报表/数据族（违例表数）", 0,
+          len([t for t in _comp["费用凭证明细信息"] if t.startswith(REPORT_PREFIX) or t in REPORT_EXTRA or t.startswith(DATA_PREFIX)]))
+    check("A15f", "费用统计报表信息 混入源/数据族（违例表数）", 0,
+          len([t for t in _comp["费用统计报表信息"] if t.startswith(SOURCE_PREFIX) or t.startswith(DATA_PREFIX)]))
+    check("A15g", "费用调整信息 混入源/报表族（违例表数）", 0,
+          len([t for t in _comp["费用调整信息"] if t.startswith(SOURCE_PREFIX) or t.startswith(REPORT_PREFIX) or t in REPORT_EXTRA]))
+
     assigned_bi, orphan = [], []
     for _, r in l5.iterrows():
-        key = (r["匹配结论L3对象"], bi_root(r["BI业务项"]))
-        if key in cand_of:
-            assigned_bi.append((r["序号"], cand_of[key], r["匹配结论L3对象"], bi_root(r["BI业务项"]),
-                                r["匹配通道"], r["终审标记（人工确认项）"]))
-        else:
-            orphan.append(key)
+        tabs = parse_tables(r["物理表（表名@库）"])
+        cs = sorted({t2cand[(db, name)] for name, db in tabs if t2cand.get((db, name))})
+        if not cs:
+            orphan.append((r["匹配结论L3对象"], bi_root(r["BI业务项"])))
+            continue
+        if len(cs) != 1:
+            fail(f"BI 簇跨候选（修复后应为 0）: 序号{r['序号']} {cs}")
+        assigned_bi.append((r["序号"], cs[0], r["匹配结论L3对象"], bi_root(r["BI业务项"]),
+                            r["匹配通道"], r["终审标记（人工确认项）"]))
     check("A1a", "孤儿 BI（仅 T0 无宿主 1 个，其余 0）", 1, len(orphan))
     check("A1b", "已分配 BI 数", 336, len(assigned_bi))
     check("A1c", "唯一孤儿=T0 开票授信额度（挂起，不立候选）", True, orphan == [("—", T0_ROOT)])
@@ -343,18 +420,15 @@ def main():
     for seq, cand, l3, root, tongdao, guaqi in assigned_bi:
         recs[cand]["BI"].append((seq, l3, root, tongdao, guaqi))
         recs[cand]["roots"].append(root)
+    for (db, tb), c in t2cand.items():
+        if c:
+            recs[c]["keys"].add((db, tb))
 
     l34_by_key = {(r.数据库名, r.表英文名称): r for r in l34.itertuples()}
     l2["fk"] = l2["数据库名"] + "|" + l2["表名"]
     fields_by_key = defaultdict(list)
     for r in l2.itertuples():
         fields_by_key[(r.数据库名, r.表名)].append(r)
-
-    for cand, rec in recs.items():
-        for seq, l3, root, tongdao, guaqi in rec["BI"]:
-            row = l5[l5["序号"] == seq].iloc[0]
-            for name, db in parse_tables(row["物理表（表名@库）"]):
-                rec["keys"].add((db, name))
 
     # ---------------- A3 字段全归属
     biz_keys = set()
@@ -369,7 +443,7 @@ def main():
     check("A3b", "非业务表 211 不参与候选", 211, len(nonbiz))
     check("A3c", "业务键与非业务键零交叠", 0, len(biz_keys & nonbiz))
 
-    # ---------------- 引用键登记（与环节6 同规则）
+    # ---------------- 引用键登记（与环节6 §2.3 同规则；大小写归一口径）
     pat = re.compile(r"(_NO|_CODE|_ID)$", re.I)
     ref_rows = []
     for (db, tb) in biz_keys:
@@ -379,19 +453,20 @@ def main():
                 ref_rows.append((fld.字段英文名, db, tb))
     ref_df = pd.DataFrame(ref_rows, columns=["字段英文名", "库", "表"])
     ref_df["物理键"] = ref_df["库"] + "|" + ref_df["表"]
-    key_star = ref_df.groupby("字段英文名").agg(表数=("物理键", "nunique")).query("表数>=15").sort_values("表数", ascending=False)
+    # 大小写归一（QC nit：§2.3 为 H1 键边界，brand_code/BRAND_CODE 统一）
+    ref_df["键归一"] = ref_df["字段英文名"].str.upper()
+    key_star = ref_df.groupby("键归一").agg(表数=("物理键", "nunique")).query("表数>=15").sort_values("表数", ascending=False)
     REF_KEYS = set(key_star.index)
-    check("A3d", "引用身份标识键数（≥15 表）", 25, len(REF_KEYS))
+    check("A3d", "引用身份标识键数（≥15 表，大小写归一）", 25, len(REF_KEYS))
 
     # ---------------- 属性级归属明细
     attr_rows = []
     unassigned = []
+    # 03 行键 (库,表,字段) 重复统计（QC nit：同键多数据源/上游重复行，注记数据源、不去重）
+    biz_fld_key = Counter((r.数据库名, r.表名, r.字段英文名) for r in l2.itertuples()
+                          if (r.数据库名, r.表名) in biz_keys)
     for (db, tb) in sorted(biz_keys):
-        cand = recs_cand = None
-        for c, rec in recs.items():
-            if (db, tb) in rec["keys"]:
-                cand = c
-                break
+        cand = t2cand.get((db, tb))
         if cand is None:
             unassigned.append((db, tb))
             continue
@@ -402,6 +477,7 @@ def main():
         for row in fields_by_key[(db, tb)]:
             en = row.字段英文名
             cn = row.字段中名
+            nkey = biz_fld_key[(db, tb, en)]
             if en.upper() in REF_KEYS:
                 role = "引用身份标识（五规则5：只定出处与引用规则，禁重定义含义）"
             elif en.upper() in ("ID",) or cn in ("主键", "主键id", "自增长ID"):
@@ -417,6 +493,8 @@ def main():
             note = []
             if fam > 1:
                 note.append(f"跨库同名同根（{fam} 库族，同族镜像归并）")
+            if nkey > 1:
+                note.append(f"同键多数据源/重复登记（数据源={row.数据源名称}；同键{nkey}行）")
             if row.字段中名来源 not in ("原值", ""):
                 note.append(f"中名来源={row.字段中名来源}")
             if row.备注 and "同键" in row.备注:
@@ -456,6 +534,15 @@ def main():
     check("A3e3", "业务字段合计=32,179", 32179, len(attr_df) + n_t0f)
     check("A3f", "未归属且无理由字段", 0, len(unassigned))
     check("A3g", "归属候选 ∈ 候选集", 0, sum(1 for x in attr_df["归属候选L4"] if x not in cand_l3))
+    # 03 行键重复口径（QC nit）：行键 (库,表,字段) 非唯一，注记数据源、不去重上游
+    uniq_key = len({(r.数据库名, r.表名, r.字段英文名) for r in l2.itertuples()
+                    if (r.数据库名, r.表名) in biz_keys})
+    dup_group_rows = sum(1 for r in l2.itertuples()
+                         if (r.数据库名, r.表名) in biz_keys
+                         and biz_fld_key[(r.数据库名, r.表名, r.字段英文名)] > 1)
+    check("A3k", "03 行键(库,表,字段)重复行数（32,162−唯一键）", 11039, len(attr_df) - uniq_key)
+    n_dup_note = int(attr_df["注记"].fillna("").str.contains("同键多数据源").sum())
+    check("A3l", "同键重复行 100% 注记数据源（注记覆盖=重复组行数）", dup_group_rows, n_dup_note)
 
     # ---------------- 候选指标：表数/属性数/字段数/依据分级/通道
     l34_grade = {(r.数据库名, r.表英文名称): r.依据分级 for r in l34.itertuples()}
@@ -480,7 +567,8 @@ def main():
 
     # ---------------- 字段族完整度 + E13 颗粒度评审门
     def family_complete(rec):
-        """字段族完整度：标识类字段 + 业务属性≥2（剔除标识/审计/引用键后）"""
+        """字段族完整度：标识类字段 + 业务属性≥2（剔除标识/审计/引用键后）。
+        标识判定（QC 必改④）：主键/编码/编号/代码/引用键 ＋ `_NO/_CODE/_ID` 英文后缀 ＋ UUID/租户ID。"""
         flds = []
         for k in sorted(rec["keys"]):
             flds += fields_by_key[k]
@@ -488,8 +576,12 @@ def main():
         nbiz = 0
         for f in flds:
             cn, en = f.字段中名, f.字段英文名
-            if en.upper() in ("ID",) or cn in ("主键", "主键id", "自增长ID") or any(
-                    x in cn for x in ("编码", "编号", "代码")) or en.upper() in REF_KEYS:
+            eu = en.upper()
+            is_ident = (eu in ("ID",) or cn in ("主键", "主键id", "自增长ID")
+                        or any(x in cn for x in ("编码", "编号", "代码"))
+                        or eu in REF_KEYS or bool(pat.search(eu))
+                        or "UUID" in eu or "TENANT" in eu or cn in ("租户ID", "租户id"))
+            if is_ident:
                 has_id = True
                 continue
             if any(x in cn for x in ("创建", "更新", "修改", "删除", "操作人", "备注")):
@@ -574,6 +666,9 @@ def main():
         rec["字段证据链"] = chain
         rec["补字段数"] = (len(ours - exact[0][1]) if exact else 0)
         rec["重叠数"] = (len(ours & exact[0][1]) if exact else (scored[0][1] if scored else 0))
+        rec["候选唯一属性数"] = len(ours)
+        rec["近似存量名"] = (exact[0][0] if exact else (scored[0][2] if scored else "—"))
+        rec["近似存量属性数"] = (exact[0][3] if exact else (scored[0][3] if scored else 0))
         decisions.append((cand, l3, dec, target, rec["重叠数"]))
 
     dec_df = pd.DataFrame(decisions, columns=["候选L4", "归属L3", "决策", "存量目标", "重叠数"])
@@ -588,8 +683,18 @@ def main():
                            "合并后实体名/主键/字段并集见 01 表；被并方存量 L4 须数据 Owner 审批"))
         elif r.重叠数 >= 3:
             rec = recs[r.候选L4]
-            impact.append(("近似待确认（判新建）", r.候选L4, r.归属L3, r.存量目标 if r.存量目标 != "—" else "（同 L3 近似存量，见 01 证据链）",
-                           r.重叠数, "属性交集 <50%，本报告判新建；如 Owner 认为应复用，走 L4 变更申请"))
+            ne = rec["近似存量属性数"]
+            nc = rec["候选唯一属性数"]
+            p = r.重叠数 / max(1, ne)     # 方向①：存量属性被候选覆盖
+            q = r.重叠数 / max(1, nc)     # 方向②：候选属性被存量覆盖
+            if p >= 0.5:
+                reason = f"存量属性被候选覆盖 {p:.0%}（≥50%），但两者名称主题不符，判新建"
+            else:
+                reason = f"存量属性被候选覆盖 {p:.0%}（<50%），判新建"
+            action = (f"{reason}（方向：存量→候选 {p:.0%}={r.重叠数}/{ne}；候选→存量 {q:.1%}={r.重叠数}/{nc}）；"
+                      f"待数据 Owner 定夺")
+            impact.append(("近似待确认（判新建）", r.候选L4, r.归属L3, rec["近似存量名"],
+                           r.重叠数, action))
     impact_df = pd.DataFrame(impact, columns=["影响类型", "本域候选L4", "归属L3", "存量L4", "属性重叠数", "待审批动作"])
     check("A6b", "三选一决策枚举合法", 0, sum(1 for d in dec_df["决策"] if d not in ("新建", "沿用存量", "合并建议")))
     check("A6c", "沿用/合并目标全部在册", 0, sum(1 for r in dec_df.itertuples() if r.决策 != "新建" and r.存量目标.split("（")[0] not in all_l4_names))
@@ -667,20 +772,41 @@ def main():
     for r in e13_df[e13_df["疑似1:1"] == "是"].itertuples():
         hang_rows.append(("S3", "E13 疑似1:1 暂缓", r.候选L4, f"表数{r.表数}/属性{r.唯一属性数}/字段族{r.字段族完整度}",
                           "E13 §② 三条件合取命中，自动降级『暂缓』", "人工终审批量裁决（合并/补齐/确认独立）"))
-    # B/C 存疑：跨 L3 同特征、T2 宿主推断、关系实体独立化
+    # B/C 存疑：跨 L3 同特征（动态实测：同一 BI 根跨 >1 个 L3）
+    root_l3 = defaultdict(set)
+    for _r in l5.itertuples():
+        if _r[4] != "—":
+            root_l3[bi_root(_r[2])].add(_r[4])
+    cross_roots = sorted(rt for rt, l3s in root_l3.items() if len(l3s) > 1)
+    check("A16a", "跨 L3 同 BI 根组数（07 S4 全覆盖）", 6, len(cross_roots))
+    S4_SPECIAL = {
+        "对外销售成本": ("对外销售成本（费用凭证）×对外销售成本调整信息（财务成本核算信息）",
+                     "同特征跨 2 个 L3",
+                     "环节5 判据A 分属两对象（判据A 硬门槛：不得跨 L3 归并）；疑似 L3 切分缺口"),
+        "自购结算": ("自购结算（财务批发结算信息）×自购结算扣项信息（财务结算扣项信息）",
+                 "同特征跨 2 个 L3", "判据A 分开，候选按 L3 独立"),
+        "订单收款": ("订单收款（分销预付款交易信息）×资金流水明细信息（资金流水信息）",
+                 "同表 tbl_fin_already_income 跨对象", "同名表跨 L3 复用，按各 L3 分别归属"),
+    }
+    for rt in cross_roots:
+        if rt in S4_SPECIAL:
+            obj, status, basis = S4_SPECIAL[rt]
+        else:
+            obj = f"{rt}（{'×'.join(sorted(root_l3[rt]))}）"
+            status = f"同特征跨 {len(root_l3[rt])} 个 L3"
+            basis = "同一 BI 根跨 L3，判据A 硬门槛禁止跨 L3 归并；疑似 L3 切分缺口"
+        hang_rows.append(("S4", "B 判据存疑·跨 L3 同特征", obj, status, basis, "L3 疑似缺口，交环节8/域终审"))
     hang_rows += [
-        ("S4", "B 判据存疑·跨 L3 同特征", "对外销售成本（费用凭证）×对外销售成本调整信息（财务成本核算信息）",
-         "同特征跨 2 个 L3", "环节5 判据A 分属两对象（判据A 硬门槛：不得跨 L3 归并）；疑似 L3 切分缺口", "L3 疑似缺口，交环节8/域终审"),
-        ("S4", "B 判据存疑·跨 L3 同特征", "自购结算（财务批发结算信息）×自购结算扣项信息（财务结算扣项信息）",
-         "同特征跨 2 个 L3", "判据A 分开，候选按 L3 独立", "L3 疑似缺口，交域终审"),
-        ("S4", "B 判据存疑·跨 L3 同特征", "订单收款（分销预付款交易信息）×资金流水明细信息（资金流水信息）",
-         "同表 tbl_fin_already_income 跨对象", "同名表跨 L3 复用，按各 L3 分别归属", "L3 疑似缺口，交域终审"),
         ("S5", "T2 宿主推断项", "财务数据审核（STA_DATA_REVIEW）", "归入费用数据核对信息",
          "环节5 存疑 3 行（#31/#96/#186）已挂起，属『审核』语义，本报告归核对类候选", "挂起项，人工可改判"),
         ("S6", "关系实体回溯", "商家仓库关系信息", "独立 L4（关系实体）",
          "环节5 T3 判关系实体归后出现对象仓库；本环节按规范5/11 立为仓库对象下独立 L4", "如域终审判取消，回溯环节5 决定"),
         ("S7", "领域口径继承", "费用分摊规则信息×费用分摊规则历史信息", "主表 vs 快照分体",
          "任务书口径（环节3-4 QC 留痕）：主表 STA_SHARE_* 与快照 SNAP_SHARE_* 分工作为两个 L4，不并作一词", "已按任务书执行，零待裁"),
+        ("S8", "历史版本表口径说明", "净发货商品属性信息（tbl_fin_domestic_property_his）", "并入主候选，未单立历史 L4",
+         "规范6 历史信息实体需独立 BI 簇/生命周期；该 _his 表与主表同属 BI『净发货商品属性（成本要素）』（无独立 BI 簇）且为整表同构历史镜像，按同表族归并主候选。"
+         "SNAP_SHARE_* 具独立 BI 簇『费用分摊规则信息』故单立历史 L4——两者差异有据，非口径不一致",
+         "域终审确认；如要求历史实体独立，回溯环节5 加独立 BI 簇"),
     ]
     hang_df = pd.DataFrame(hang_rows, columns=["类别", "事项", "涉及对象", "处置/现状", "依据", "待办"])
     s2_set = set(hang_df[hang_df["类别"] == "S2"]["涉及对象"])
@@ -721,7 +847,9 @@ def main():
         for name, kind, roots, c in gs:
             cdesc[name] = c
     total_df["三判据A/B/C"] = [
-        f"A=Y(同L3:{r['归属L3']})/B=Y({KIND_CN[r['kind']]}：{'、'.join(root_order[c])} 属性组同特征，五维一致)/C=Y({cdesc[c]})"
+        f"A=Y(同L3:{r['归属L3']})/B=Y({KIND_CN[r['kind']]}："
+        f"{'、'.join(root_order[c] if c not in MIXED_CANDS else dict.fromkeys(r['roots']))} 属性组同特征，五维一致)"
+        f"/C=Y({cdesc[c]})"
         for c, r in recs.items()]
 
     # ---------------- 范围外与技术表登记
@@ -749,19 +877,23 @@ def main():
         ("输入基线", "环节5 L3匹配 @8882119（337行×11列, md5 9e9a7c98…）／环节3-4 画像 @6ab0e78／环节2 字段池 @e80c8b2"),
         ("BI 输入", f"337 个 BI 簇（374 业务表实例／585 物理键含非业务 211）"),
         ("L4 候选", f"{len(cand_l3)} 个（BI:L4 = 337:95 = 3.55:1，N:M 常态，断言 A9a）"),
-        ("归并型/拆解型/派生型", "归并型 95（N BI→1 L4）／拆解型 0（BI 簇内无跨特征混装，逐簇实测）／派生型 0（关系实体均有物理载体与 BI）"),
+        ("归并型/拆解型/派生型", f"归并型 {len(cand_l3)}（N BI→1 L4，物理表族唯一绑定）／拆解型 0（BI 簇内表集同属一候选，实测）／派生型 0（关系实体均有物理载体与 BI）"),
+        ("跨库同表族绑定", f"93 个跨库同表族（去库聚族）逐族绑定唯一候选；跨库候选分裂＝0 违例（A15a）；修复靶点 8 族／3,624 字段行"),
         ("三选一决策", f"新建 {int((dec_df['决策']=='新建').sum())}／沿用存量 {int((dec_df['决策']=='沿用存量').sum())}／合并建议 {int((dec_df['决策']=='合并建议').sum())}"),
         ("E13 颗粒度评审门", f"疑似1:1 = {n_sus}/{len(e13_df)} = {rate_gate:.2f}%（≤10% 通过）；辅口径：单表候选 {n_single_tab}/{len(e13_df)}={n_single_tab/len(e13_df)*100:.1f}%、单BI候选 {n_single_bi}/{len(e13_df)}={n_single_bi/len(e13_df)*100:.1f}%"),
         ("属性级归属", f"业务字段 {len(attr_df):,} 行全归属（五规则角色标注）；技术/非业务 {len(out_df):,} 行登记桶；合计 {len(attr_df)+len(out_df):,}=36,550"),
-        ("挂起与待裁决", f"{len(hang_df)} 行（T0 1＋环节5 挂起 311 簇承接 1＋病1复核 {len(p1)}＋E13 暂缓 {n_sus}＋B/C 存疑与继承项 7）"),
+        ("挂起与待裁决", f"{len(hang_df)} 行（T0 1＋环节5 挂起 311 簇承接 1＋病1复核 {len(p1)}＋E13 暂缓 {n_sus}＋S4 跨 L3 同根 {len(cross_roots)}＋S5-S8 4）"),
         ("命名合规", "100% 主题词+后缀（信息/明细/档案/配置/记录/关系/设置/历史信息）；以『表』结尾=0；年份/地区水平拆分=0"),
         ("存量目录", f"业务目录 59,630 行／L4 3,060 个（全量）；本域 51 个 L3 中存量 L4 覆盖 {sum(len(v) for k,v in l4_by_l3.items() if k in set(cand_l3.values()))} 个"),
     ]
     summary_df = pd.DataFrame([("环节7 L4归并＋属性归属报告（财务管理域·MUL-81）", ""), ("项", "值")] + summary, columns=["项", "值"])
 
     # ---------------- 交付前抽检底稿（系统抽样 每 10 个 BI 取 1 + 全部不挂起行）
+    def row_cand(r):
+        cs = {t2cand.get((db, n)) for n, db in parse_tables(r["物理表（表名@库）"]) if t2cand.get((db, n))}
+        return cs.pop() if len(cs) == 1 else "—（T0 挂起）"
     samp = l5.iloc[::10][["序号", "BI业务项", "匹配结论L3对象", "物理表（表名@库）", "匹配通道"]].copy()
-    samp["候选L4"] = [cand_of.get((r["匹配结论L3对象"], bi_root(r["BI业务项"])), "—（T0 挂起）") for _, r in samp.iterrows()]
+    samp["候选L4"] = [row_cand(r) for _, r in samp.iterrows()]
     samp["候选kind"] = [KIND_CN.get(kind_of.get(c, ""), "—") for c in samp["候选L4"]]
     samp["归属L3一致"] = ["Y" if cand_l3.get(c) == r["匹配结论L3对象"] else ("Y(T0挂起)" if c.startswith("—") else "N")
                         for c, (_, r) in zip(samp["候选L4"], samp.iterrows())]
