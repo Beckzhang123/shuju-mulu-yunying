@@ -135,18 +135,26 @@ for r in wbc['业务数据目录'].iter_rows(min_row=2, values_only=True):
 wbc.close()
 
 PRIOR = collections.defaultdict(list)
+# QCFIX-1：候选列按 sheet 取（高置信/复核「候选L4」、人工裁决「涉及候选」）；「无」字面值＝无候选
+PRIOR_CAND_COL = {'高置信自动': '候选L4', '复核建议': '候选L4',
+                  '人工裁决': '涉及候选', '非业务排除': None}
 wb8 = openpyxl.load_workbook(PPRIOR, read_only=True)
 for sh in ('高置信自动', '复核建议', '人工裁决', '非业务排除'):
     ws = wb8[sh]
     rows = list(ws.iter_rows(values_only=True))
     hdr = [n(x) for x in rows[0]]
     ci = {h: i for i, h in enumerate(hdr)}
+    _cc = PRIOR_CAND_COL.get(sh)
     for r in rows[1:]:
         if r is None or len(r) < 2 or r[1] is None:
             continue
+        _cand = n(r[ci[_cc]]) if _cc and _cc in ci and ci[_cc] < len(r) else ''
+        if _cand in ('无', '—', '-'):
+            _cand = ''
         PRIOR[(n(r[0]), n(r[1]))].append({
             'sheet': sh,
-            'cand': n(r[ci['候选L4']]) if '候选L4' in ci and ci['候选L4'] < len(r) else '',
+            'cand': _cand,
+            'score': n(r[ci['分值']]) if '分值' in ci and ci['分值'] < len(r) else '',
         })
 wb8.close()
 
@@ -251,12 +259,48 @@ chk('A8-09', '必备列非空（分档口径：三档各自必填集）',
     {'产物': '环节8@财务管理', '粒度': 'G6_instance', '键': '(库名,表名)'},
     'count', f'业务行 {N_BIZ_IN} 行按档位必填集全非空', f'{len(bad9)} 空值行', not bad9, XLSX)
 
+def prior_expect(k):
+    lst = PRIOR.get(k, [])
+    cands = sorted({x['cand'] for x in lst if x['cand']})
+    scores = [x['score'] for x in lst if x['score']]
+    mx = ''
+    if scores:
+        try:
+            mx = max(scores, key=lambda v: float(v))
+        except ValueError:
+            mx = scores[0]
+    return cands, mx
+
+
+def prior_cell_ok(r):
+    """QCFIX-3：核内容而非仅非空——有候选键须含全部候选名+最高分且无「无候选」
+    （人工裁决来源须标「有候选」）；无候选键须含「无候选」且无「有候选」。"""
+    txt = n(r.get('同名预检（挂载域环节8）'))
+    if not txt:
+        return False
+    k = key_of(r)
+    cands, mx = prior_expect(k)
+    if cands:
+        if '无候选' in txt or any(c not in txt for c in cands):
+            return False
+        if mx and f'最高{mx}分' not in txt:
+            return False
+        if any(x['sheet'] == '人工裁决' and x['cand'] for x in PRIOR.get(k, [])):
+            return '有候选' in txt
+        return True
+    return '无候选' in txt and '有候选' not in txt
+
+
 pri_ok = [r for r in all_recs if n(r.get('同名预检（挂载域环节8）'))]
-chk('A8-10', '同名预检留痕覆盖 100%',
+pri_bad = [key_of(r) for r in all_recs if not prior_cell_ok(r)]
+chk('A8-10', '同名预检留痕 100% 且内容逐键与源一致（非仅非空）',
     {'产物': '环节8×环节8@数据目录挂载', '粒度': 'G6_instance', '键': '(库名,表名)'},
-    'count', f'{sum(1 for k in KEYS if PRIOR.get(k))}/{N_KEY_IN} 行 prior 列非空',
-    f'{len(pri_ok)}/{len(all_recs)}', len(pri_ok) == len(all_recs) == N_KEY_IN
-    and all(PRIOR.get(key_of(r)) for r in all_recs), PPRIOR)
+    'equality', f'{N_KEY_IN} 行 prior 内容由前方案源行重算：有候选键须含全部候选名+最高分且无「无候选」'
+                f'（人工裁决来源须标「有候选」），无候选键须含「无候选」',
+    f'覆盖 {len(pri_ok)}/{len(all_recs)}；内容不符 {len(pri_bad)} 行'
+    + (f'（{pri_bad[:3]}…）' if pri_bad else ''),
+    len(pri_ok) == len(all_recs) == N_KEY_IN
+    and all(PRIOR.get(key_of(r)) for r in all_recs) and not pri_bad, PPRIOR)
 
 DELTA = {'沿用不重复挂接（前方案候选一致）', '冲突转人工（不重复挂接，待仲裁二选一）',
          '增量升级（前方案未定论→本域链承接出实证候选）', '增量新增',

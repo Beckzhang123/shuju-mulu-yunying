@@ -3,8 +3,8 @@
  "stage": "环节8",
  "domain": "财务管理",
  "baseline": "a6dd0c5",
- "artifact_md5": "38a9100a03b0fa65aef9ede5d9c9ef92",
- "run_at": "2026-11-06T21:53:18+08:00",
+ "artifact_md5": "98415e9cbe6e1ac27d8fd554cb845ab7",
+ "run_at": "2026-11-06T22:23:04+08:00",
  "script": "审计/断言_环节8_财务管理.py",
  "summary": {
   "total": 20,
@@ -51,7 +51,7 @@
    },
    "expected_source": "count",
    "expected": "585 − 211 = 374",
-   "actual": "4+357+13=374",
+   "actual": "4+354+16=374",
    "pass": true,
    "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节8/环节8_挂接方案_财务管理.xlsx"
   },
@@ -79,7 +79,7 @@
    },
    "expected_source": "equality",
    "expected": "输出候选列 ⊆ 决策总表 95 候选；人工档域外候选 ∈ 挂载域前方案候选集",
-   "actual": "候选列 91 个／越界 0；人工档域外候选 5 个（均来自挂载域前方案）",
+   "actual": "候选列 89 个／越界 0；人工档域外候选 7 个（均来自挂载域前方案）",
    "pass": true,
    "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/产物/环节6-7/环节7_L4归并报告_财务管理.xlsx"
   },
@@ -141,15 +141,15 @@
   },
   {
    "id": "A8-10",
-   "name": "同名预检留痕覆盖 100%",
+   "name": "同名预检留痕 100% 且内容逐键与源一致（非仅非空）",
    "scope": {
     "产物": "环节8×环节8@数据目录挂载",
     "粒度": "G6_instance",
     "键": "(库名,表名)"
    },
-   "expected_source": "count",
-   "expected": "585/585 行 prior 列非空",
-   "actual": "585/585",
+   "expected_source": "equality",
+   "expected": "585 行 prior 内容由前方案源行重算：有候选键须含全部候选名+最高分且无「无候选」（人工裁决来源须标「有候选」），无候选键须含「无候选」",
+   "actual": "覆盖 585/585；内容不符 0 行",
    "pass": true,
    "evidence": "/home/knodo/catalog-workspace/20261105_数据目录挂载任务/产物/环节8_挂接方案_数据目录挂载.xlsx"
   },
@@ -177,7 +177,7 @@
    },
    "expected_source": "equality",
    "expected": "CSV 行数 = 簿内同原因行数",
-   "actual": "CSV 11／簿内 11",
+   "actual": "CSV 14／簿内 14",
    "pass": true,
    "evidence": "/home/knodo/catalog-workspace/20261106_财务管理域全流程/审计/跨域同名冲突清单_环节8_财务管理.csv"
   },
@@ -275,7 +275,7 @@
    },
    "expected_source": "count",
    "expected": "索引行合计 = 簿内数据行合计 = 585；maxocc=1；parse_errors=0",
-   "actual": "auto:4/review:357/manual:13/excluded:211",
+   "actual": "auto:4/review:354/manual:16/excluded:211",
    "pass": true,
    "evidence": "/home/knodo/catalog-workspace/20261106_环节间键索引交接契约/审计/索引"
   },
@@ -289,7 +289,7 @@
    },
    "expected_source": "equality",
    "expected": "四索引 meta.md5 全等产物当前 md5",
-   "actual": "产物 38a9100a03b0fa65aef9ede5d9c9ef92／索引 ['38a9100a03b0fa65aef9ede5d9c9ef92']",
+   "actual": "产物 98415e9cbe6e1ac27d8fd554cb845ab7／索引 ['98415e9cbe6e1ac27d8fd554cb845ab7']",
    "pass": true,
    "evidence": "/home/knodo/catalog-workspace/20261106_环节间键索引交接契约/审计/索引"
   }

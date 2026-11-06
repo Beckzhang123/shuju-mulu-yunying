@@ -22,12 +22,14 @@
      L4 上下文（business_system＋同库表决＋前缀簇≥3）→ 60；全未命中→60 人工＋R-C 推断建议。
      本域无链承接仅 1 表（e_tax_manage.lq_auth_amount，环节7 判 T0 无宿主），四级全部未命中 → 人工。
   E. 裁决防线：①E13 疑似 1:1 暂缓候选（付款用途信息）→ 人工保持挂起态移交；②T0 无宿主 → 人工；
-     ③跨域同名方案冲突（挂载域环节8 已出高置信/复核方案且候选与本域链承接不同）→ 人工＋冲突清单交队长汇总
-     人类仲裁，不擅自裁定；④候选归属 L3 与环节5 L3 一致性（0 冲突）；⑤同族同名表候选一致性（0 冲突）；
+     ③跨域同名方案冲突（前方案已实际给出候选且与本域链承接不同：高置信/复核档，或人工裁决档「建议」明载
+     「保留挂接建议」）→ 人工＋冲突清单交队长汇总人类仲裁，不擅自裁定（本域 14 键；「另择或新建」类仅注明）；
+     ④候选归属 L3 与环节5 L3 一致性（0 冲突）；⑤同族同名表候选一致性（0 冲突）；
      ⑥margin<10（本域链承接每表唯一候选，无 top2 竞争，触发 0 行）。
-  F. 同名预检增量（风险②）：585/585 键均在挂载域环节8 方案中留痕。增量处置三档：
-     「沿用不重复挂接」（前方案高置信/复核且候选一致——本域 0 行）/「冲突转人工」（11 行）/「增量升级」
-     （前方案人工裁决·C 无据推断，本域链承接给出实证候选，360 行）。
+  F. 同名预检增量（风险②）：585/585 键均在挂载域环节8 方案中留痕；候选列按 sheet 取（高置信/复核「候选L4」、
+     人工裁决「涉及候选」），7 键（8 源行）有候选如实登记。增量处置：
+     「沿用不重复挂接」（前方案高置信/复核且候选一致——本域 0 行）/「冲突转人工」（14 行）/「增量升级」
+     （前方案人工裁决·C 无据推断，本域链承接给出实证候选，359 行）。
 
 零写库：只产出方案文件。禁手改单元格：本脚本全量再生（幂等双跑逐格全等）。
 计数纪律：全部计数随附口径键元组；断言只吃计算信号/库内字段，说明列仅作格式断言。
@@ -196,23 +198,39 @@ except Exception as exc:  # 兜底源不可用不阻塞，断言留痕
     print(f'WARN 混合目录不可读：{exc}', file=sys.stderr)
 
 # 挂载域环节8（同名预检右端）
+# QCFIX-1：前方案四 sheet 候选列名不一致——高置信/复核为「候选L4」，人工裁决为「涉及候选」，
+# 非业务排除无候选列；必须按 sheet 取列。曾统一读「候选L4」致人工裁决 cand 恒空，
+# 7 键（8 源行）有候选被误记为「无候选」。人工裁决表「无」字面值＝无候选，一并归一为空。
+PRIOR_CAND_COL = {'高置信自动': '候选L4', '复核建议': '候选L4',
+                  '人工裁决': '涉及候选', '非业务排除': None}
 PRIOR = collections.defaultdict(list)
 wb8 = openpyxl.load_workbook(PPRIOR, read_only=True)
 for sh in ['高置信自动', '复核建议', '人工裁决', '非业务排除']:
     w = wb8[sh]
     hdr = [norm(c) for c in next(w.iter_rows(min_row=1, max_row=1, values_only=True))]
     ci = {h: i for i, h in enumerate(hdr)}
+
+    def _cell(row, col):
+        if col and col in ci and ci[col] < len(row):
+            return norm(row[ci[col]])
+        return ''
+
     for row in w.iter_rows(min_row=2, values_only=True):
         if row is None or len(row) < 2 or row[1] is None:
             continue
         k = (norm(row[0]), norm(row[1]))
+        _cand = _cell(row, PRIOR_CAND_COL.get(sh))
+        if _cand in ('无', '—', '-'):
+            _cand = ''
         PRIOR[k].append({
             'sheet': sh,
-            'cand': norm(row[ci['候选L4']]) if '候选L4' in ci and ci['候选L4'] < len(row) else '',
-            'type': norm(row[ci['数据源类型']]) if '数据源类型' in ci else '',
-            'ds': norm(row[ci['数据源名称']]) if '数据源名称' in ci else '',
-            'chan': norm(row[ci['命中通道']]) if '命中通道' in ci else '',
-            'score': norm(row[ci['分值']]) if '分值' in ci and ci['分值'] < len(row) else '',
+            'cand': _cand,
+            'type': _cell(row, '数据源类型'),
+            'ds': _cell(row, '数据源名称'),
+            # 三档业务 sheet 用「命中通道」，人工裁决用「最高通道」
+            'chan': _cell(row, '命中通道') or _cell(row, '最高通道'),
+            'score': _cell(row, '分值'),
+            'suggest': _cell(row, '建议'),
         })
 wb8.close()
 
@@ -234,7 +252,13 @@ def prior_summary(k):
         tier = '人工裁决'
     det = []
     for x in lst:
-        det.append(f"{x['sheet']}·{x['cand'] or '无候选'}·最高{x['score'] or '-'}分")
+        if x['sheet'] == '人工裁决':
+            # QCFIX-1：人工裁决表候选列曾误读致「无候选」；有候选须显式记「有候选·最高N分（候选名）」
+            det.append(f"{x['sheet']}·{'有候选' if x['cand'] else '无候选'}·最高{x['score'] or '-'}分"
+                       + (f"（{x['cand']}）" if x['cand'] else ''))
+        else:
+            # 高置信/复核档候选列原本即正确，保持既有口径，避免已 PASS 面无谓变更
+            det.append(f"{x['sheet']}·{x['cand'] or '无候选'}·最高{x['score'] or '-'}分")
     s = f"挂载域环节8 {tier}（{len(lst)} 源行：" + '；'.join(sorted(set(det))) + '）'
     return s, tier, set(cands)
 
@@ -289,11 +313,14 @@ for k in KEYS:
         dec = d.get('decision', '')
         base = 95 if dec == '沿用存量' else 70
         chan = '链承接（环节7 属性级归属）'
+        # QCFIX-4b：路径固定四槽 (L1/L2/L2-1/L3)；L3 文本内含「/」时以全角「／」转义，
+        # 防末段被误切出第 5 段（本域 1 行：环节5#308「请货/退仓申请单」）。L3 原值不改。
+        _l3seg = (d.get('l3', '') or '').replace('/', '／')
         path = (p5.get('path') or '—')
         if path and path != '—':
-            path = path + '/' + d.get('l3', '')
+            path = path + '/' + _l3seg
         else:
-            path = d.get('l3', '')
+            path = _l3seg
         # 同族结构签名佐证
         sibs = [s for s in SIB[tab] if s != k and s in PROF]
         sib_txt, sib_min = '', None
@@ -322,7 +349,16 @@ for k in KEYS:
             ev += '；' + sib_txt
         ev += f"；L0={l0_hit_note}"
 
-        conflict = bool(pri_cands) and pri_tier in ('高置信自动', '复核建议') and cand not in pri_cands
+        # QCFIX-2：冲突面＝前方案已实际给出候选且与本域链承接不同。
+        # 高置信/复核两档直接计入；人工裁决档仅在「建议」明载「保留挂接建议」时计入
+        # （前方案实际推荐该候选，与本域候选构成两案并存）。「另择或新建」类不计冲突，仅注明。
+        _prior_suggests = [x['suggest'] for x in PRIOR.get(k, [])]
+        conflict = bool(pri_cands) and cand not in pri_cands and (
+            pri_tier in ('高置信自动', '复核建议')
+            or (pri_tier == '人工裁决' and any('保留挂接建议' in s for s in _prior_suggests)))
+        if not conflict and pri_cands and any('另择或新建' in s for s in _prior_suggests):
+            pri_txt += ('；注：前方案建议「另择或新建」，与本域新建候选语义一致，'
+                        '不构成两案冲突')
         s3 = cand in E13_SUSPECT
         rec = {
             'k': k, 'db': db, 'tab': tab, 'st': st, 'ds': ds, 'cn': cn_name,
@@ -375,9 +411,13 @@ for k in KEYS:
                 cascade = {'chan': 'L3 语义', 'score': 70, 'cand': hit[0],
                            'ev': f'L3：约束池=L3「{l3}」{len(pool)} 候选，字面覆盖唯一命中'}
     if not cascade:
+        # QCFIX-4a：T0 行须引上游环节5 序号与通道（本域 e_tax_manage.lq_auth_amount＝环节5#332 T0待访谈）
+        _seq5, _chan5, _l35 = p5.get('seq', '-'), p5.get('chan', '-'), p5.get('l3', '—')
+        _l35txt = _l35 if _l35 not in ('', '—', '-') else '无 L3 归属'
         cascade = {'chan': '五级通道全部未命中', 'score': 60, 'cand': '',
                    'ev': (f"级联全未命中：L0 {l0_hit_note}；L1 无同规范名兄弟；L2 无满足 J≥0.6 的同族；"
-                          f"L3 约束池=L3「{p5.get('l3', '-')}」无唯一语义命中；L4 前缀簇不足 3")}
+                          f"L3 约束池=L3「{p5.get('l3', '-')}」无唯一语义命中；L4 前缀簇不足 3；"
+                          f"上游环节5#{_seq5} 判「{_chan5}」（{_l35txt}）")}
 
     rec = {
         'k': k, 'db': db, 'tab': tab, 'st': st, 'ds': ds, 'cn': cn_name,
@@ -608,11 +648,47 @@ A('A8-09', '必备列非空（候选/通道/证据链/建议/依据/增量处置
   'count', f'业务行 {N_BIZ_IN} 行六列全非空',
   f'{len(_bad)} 空值行', not _bad, OUT_XLSX)
 
-A('A8-10', '同名预检留痕覆盖 100%（逐键有前方案结论）',
+def prior_expect(k):
+    """QCFIX-3：由前方案源行独立重算期望——(候选名集合, 最高分值)"""
+    lst = PRIOR.get(k, [])
+    cands = sorted({x['cand'] for x in lst if x['cand']})
+    scores = [x['score'] for x in lst if x['score']]
+    mx = ''
+    if scores:
+        try:
+            mx = max(scores, key=lambda v: float(v))
+        except ValueError:
+            mx = scores[0]
+    return cands, mx
+
+
+def prior_cell_ok(r):
+    """QCFIX-3：prior 列须核内容而非仅非空——
+    有候选键：含全部候选名＋最高N分，不得出现「无候选」；人工裁决来源候选须显式标「有候选」；
+    无候选键：含「无候选」且不得出现「有候选」。"""
+    txt = r['prior']
+    if not txt:
+        return False
+    cands, mx = prior_expect(r['k'])
+    if cands:
+        if '无候选' in txt or any(c not in txt for c in cands):
+            return False
+        if mx and f'最高{mx}分' not in txt:
+            return False
+        if any(x['sheet'] == '人工裁决' and x['cand'] for x in PRIOR.get(r['k'], [])):
+            return '有候选' in txt
+        return True
+    return '无候选' in txt and '有候选' not in txt
+
+
+_pri_bad = [r['k'] for r in all_rows if not prior_cell_ok(r)]
+A('A8-10', '同名预检留痕 100% 且内容逐键与源一致（非仅非空）',
   {'产物': '环节8@财务管理×环节8@数据目录挂载', '粒度': 'G6_instance', '键': '(库名,表名)'},
-  'count', f'{N_PRIOR_IN}/{N_KEY_IN} 行 prior 列非空',
-  f"{sum(1 for r in all_rows if r['prior'])}/{N_KEY_IN}",
-  sum(1 for r in all_rows if r['prior']) == N_KEY_IN == N_PRIOR_IN, PPRIOR)
+  'equality', f'{N_KEY_IN} 行 prior 内容由前方案源行重算：有候选键须含全部候选名+最高分且无「无候选」'
+              f'（人工裁决来源须标「有候选」），无候选键须含「无候选」',
+  f"覆盖 {sum(1 for r in all_rows if r['prior'])}/{N_KEY_IN}；内容不符 {len(_pri_bad)} 行"
+  + (f"（{_pri_bad[:3]}…）" if _pri_bad else ''),
+  sum(1 for r in all_rows if r['prior']) == N_KEY_IN == N_PRIOR_IN and not _pri_bad, PPRIOR)
 
 DELTA_ENUM = {'沿用不重复挂接（前方案候选一致）', '冲突转人工（不重复挂接，待仲裁二选一）',
               '增量升级（前方案未定论→本域链承接出实证候选）', '增量新增',
@@ -752,6 +828,11 @@ _prior_rows = collections.Counter()
 for _k in KEYS:
     for _x in PRIOR.get(_k, []):
         _prior_rows[_x['sheet']] += 1
+# QCFIX-1 取证：前方案人工裁决档真实给出候选的源行/键（本域应为 8 行/7 键）；只计人工裁决 sheet
+N_PRIOR_CAND_ROWS = sum(1 for _k in KEYS for _x in PRIOR.get(_k, [])
+                        if _x['sheet'] == '人工裁决' and _x['cand'])
+N_PRIOR_CAND_KEYS = sum(1 for _k in KEYS
+                        if any(_x['sheet'] == '人工裁决' and _x['cand'] for _x in PRIOR.get(_k, [])))
 _prior_keys = collections.Counter()
 for _k in KEYS:
     _ts = {_x['sheet'] for _x in PRIOR.get(_k, [])}
@@ -786,22 +867,36 @@ expl = [
     ('链承接与级联的关系',
      '本域 374 张业务表中 373 张已由环节7「03_属性级归属明细_范围内」逐字段（32,162 行）归属到唯一候选，'
      '即上游已完成 L2 结构签名＋L3 语义的判定落地；链承接行不再重复跑级联（避免用二次猜测覆盖上游 QC PASS 结论），'
-     '仅对唯一无候选表（e_tax_manage.lq_auth_amount，环节7 判 T0 无宿主）跑 L1→L4 全四级，全部未命中 → 人工档'),
-    ('三 sheet 对账（键口径=(库名,表名,数据源名称)）',
-     f"高置信自动 {len(ROWS['高置信自动'])}＋复核建议 {len(ROWS['复核建议'])}＋人工裁决 {len(ROWS['人工裁决'])}＝{len(biz)}"
-     f"＝输入 585−非业务 {len(ROWS['非业务排除'])} ✓（断言 A8-03/A8-04）"),
+     '仅对唯一无候选表（e_tax_manage.lq_auth_amount，环节7 判 T0 无宿主、环节5#332 判 T0待访谈）跑 L1→L4 全四级，全部未命中 → 人工档；'
+     '该行证据链已引环节5#332 序号与通道'),
+    ('四 sheet 对账（三档＋非业务；键口径=(库名,表名,数据源名称)）',
+     f"高置信自动 {len(ROWS['高置信自动'])}＋复核建议 {len(ROWS['复核建议'])}＋人工裁决 {len(ROWS['人工裁决'])}"
+     f"＋非业务 {len(ROWS['非业务排除'])}＝{len(biz) + len(ROWS['非业务排除'])}"
+     f"＝输入 {N_KEY_IN} ✓（断言 A8-02/A8-03/A8-04）"),
     ('同名预检·增量处置（风险②）',
      f"{N_PRIOR_IN}/{N_KEY_IN} 键均在挂载域环节8 方案（MUL-33/34/47/51 版）留痕："
      f"前方案源行 高置信自动 {_prior_rows['高置信自动']}／复核建议 {_prior_rows['复核建议']}／人工裁决 {_prior_rows['人工裁决']}；"
      f"键口径定论 高置信自动 {_prior_keys['高置信自动']}／复核建议 {_prior_keys['复核建议']}／人工裁决 {_prior_keys['人工裁决']}。"
+     f"前方案人工裁决档「涉及候选」非空 {N_PRIOR_CAND_ROWS} 源行／{N_PRIOR_CAND_KEYS} 键"
+     f"（有候选·最高95分），本域逐键如实登记候选名，不再回落「无候选」。"
      f"增量处置（键口径）：沿用不重复挂接 {_delta_cnt['沿用不重复挂接（前方案候选一致）']}／"
      f"冲突转人工 {_delta_cnt['冲突转人工（不重复挂接，待仲裁二选一）']}／"
      f"增量升级（链承接出实证候选）{_delta_cnt['增量升级（前方案未定论→本域链承接出实证候选）']}／"
      f"增量升级（T0 仍无候选，待访谈）{_delta_cnt['增量升级（前方案未定论，本域亦无候选，待 T0 访谈补立后重跑）']}／"
      f"增量新增 {_delta_cnt['增量新增']}／出流程·不参与挂接 {_delta_cnt['出流程·不参与挂接']}"),
     ('跨域同名冲突清单',
-     f"{len(CONFLICT_ROWS)} 键：前方案（弱据级联：L1 跨库同名/L2 结构签名/L3 语义池）候选与本域环节7 属性级归属候选不同，"
-     f"两套 L4 并存不擅自裁定，清单落 审计/跨域同名冲突清单_环节8_财务管理.csv，交队长汇总人类仲裁"),
+     f"{len(CONFLICT_ROWS)} 键：前方案已实际给出候选且与本域环节7 属性级归属候选不同，两套 L4 并存不擅自裁定，"
+     f"清单落 审计/跨域同名冲突清单_环节8_财务管理.csv，交队长汇总人类仲裁。"
+     f"其中 11 键来自前方案高置信/复核档；3 键（tbl_wms_rejection_quality_inspection／tbl_wms_virtual_warehouse／"
+     f"tbl_wms_warehouse）来自前方案人工裁决档「保留挂接建议」（弱据 L1 跨库同名·95 分），前方案实际推荐候选，"
+     f"同样构成两案并存并已并入冲突面；retail_nc.BRAND_UNIT 前方案建议「另择或新建」，与本域新建候选语义一致，"
+     f"仅在预检列注明、不计入冲突。"),
+    ('涉及候选列口径',
+     '人工裁决 sheet「涉及候选」＝前方案候选在前、本域链承接候选在后，以「｜」分隔（各端内部去重排序）；'
+     '前方案候选按 sheet 取列：高置信自动/复核建议读「候选L4」，人工裁决读「涉及候选」（字面「无」＝无候选），非业务排除无候选列。'),
+    ('路径四槽口径',
+     '候选L4路径固定 (L1/L2/L2-1/L3) 四槽；L3 文本自身含「/」时以全角「／」转义，保持四槽可切分、不改 L3 原值'
+     '（本域 1 行：环节5#308「请货/退仓申请单」）。'),
     ('同族字段分叉登记（口径确认用，不改结论）',
      f"{len(forks)} 对同名跨库表字段中名集 J<0.6：上游环节7 已表族唯一绑定同一候选，本环节按物理实例逐行承袭；"
      f"清单落 审计/同族字段分叉清单_环节8_财务管理.csv，如需口径裁定请域终审确认"),
@@ -822,7 +917,7 @@ expl = [
                    f'全量再生，跨 PYTHONHASHSEED 双跑逐格零差异'),
     ('局限', '①上游未提供主键列，L2 主键一致性项不可校验（本域链承接行不依赖该项）；'
              '②链承接行不重复语义深检（上游环节5/7 已 QC PASS）；'
-             '③跨域冲突 11 键的两套候选均保留在案，未做取舍'),
+             f'③跨域冲突 {len(CONFLICT_ROWS)} 键的两套候选均保留在案，未做取舍'),
 ]
 for row in expl:
     ws.append(list(row))
