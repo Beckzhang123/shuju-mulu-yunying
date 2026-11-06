@@ -1,0 +1,140 @@
+--- 冒烟_执行脚本.py → 冒烟_R3_执行脚本.py（存档@7768cf9 vs R3 拷贝）
+--- "20261105_\345\233\233\346\250\241\346\235\277\344\272\244\344\273\230/\345\256\241\350\256\241/\345\206\222\347\203\237/\345\206\222\347\203\237_\346\211\247\350\241\214\350\204\232\346\234\254.py"	2026-11-06 09:46:47.441277554 +0800
++++ "20261105_\345\233\233\346\250\241\346\235\277\344\272\244\344\273\230/\345\256\241\350\256\241/\345\206\222\347\203\237_R3/\345\206\222\347\203\237_R3_\346\211\247\350\241\214\350\204\232\346\234\254.py"	2026-11-06 16:23:37.825049076 +0800
+@@ -1,8 +1,14 @@
+ # -*- coding: utf-8 -*-
+-"""MUL-46 冒烟·四模板链路（零售 Import_Trade_List 1表小样本）执行脚本
+-产物：20261105_四模板交付/产物/冒烟/ 四模板xlsx + 暂缓清单.csv + 填写说明.md
+-基线：commit ad1baba4e1719f83070c1b7f199b0756ea3722c8（任务描述指定=当前HEAD）
++"""MUL-76 冒烟R3·四模板链路重跑（MUL-46 链路复现，零售 Import_Trade_List 1表小样本）执行脚本
++【R3 适配·仅两处，产物逻辑零改动】拷贝自 审计/冒烟/冒烟_执行脚本.py@7768cf9：
++  1) OUT 改道 → 审计/冒烟_R3/重跑输出/（禁覆写 MUL-46 存档 产物/冒烟/，MUL-76 任务书②约束）；
++  2) BASELINE 常量保留 ad1baba 不改值：该值已嵌入①备注/③同名预检留痕/填写说明.md 文本，
++     零漂移复现要求六产物与存档@7768cf9 字节一致，改值即人为制造漂移；
++     R3 输入基线（四模板@56f8244·零售上游@c65a17e·04_知识@1d6ea75）由断言脚本§4-7逐件校验。
++产物：20261105_四模板交付/审计/冒烟_R3/重跑输出/ 四模板xlsx + 暂缓清单.csv + 填写说明.md
++原基线：commit ad1baba4e1719f83070c1b7f199b0756ea3722c8（MUL-46 任务描述指定=当时HEAD）
+ 纪律：只填模板不写平台；每个值可溯源；无源转暂缓禁止推断；幂等（重跑零变更→xlsx归一化）。
++适配留痕：审计/冒烟_R3/重跑说明.md（含与存档脚本的 diff -u 全文）。
+ """
+ import csv, io, os, re, shutil, subprocess, zipfile, hashlib
+ from datetime import datetime
+@@ -15,8 +21,8 @@
+ SRC_T5  = f"{REPO}/20261104_零售表挂接测试/产物/环节5_T5终审清单_零售.csv"
+ SRC_L1L2 = f"{REPO}/04_知识/需要挂载表_元数据补全_20261103.xlsx"
+ SRC_MIX  = f"{REPO}/04_知识/业务数据目录_混合20261103.xlsx"
+-OUT = f"{REPO}/20261105_四模板交付/产物/冒烟"
+-BASELINE = "ad1baba4e1719f83070c1b7f199b0756ea3722c8"
++OUT = os.environ.get("SMOKE_R3_OUT", f"{REPO}/20261105_四模板交付/审计/冒烟_R3/重跑输出")  # R3 改道，见文件头
++BASELINE = "ad1baba4e1719f83070c1b7f199b0756ea3722c8"  # 保留 MUL-46 历史值（嵌入产物文本，改值=漂移）；R3 输入基线另检
+ TABLE = "Import_Trade_List"
+ FIXED_TS = datetime(2026, 11, 5, 0, 0, 0)
+ 
+
+--- 冒烟_自检断言脚本.py → 冒烟_R3_自检断言脚本.py（存档@7768cf9 vs R3 拷贝）
+--- "20261105_\345\233\233\346\250\241\346\235\277\344\272\244\344\273\230/\345\256\241\350\256\241/\345\206\222\347\203\237/\345\206\222\347\203\237_\350\207\252\346\243\200\346\226\255\350\250\200\350\204\232\346\234\254.py"	2026-11-06 09:46:47.441277554 +0800
++++ "20261105_\345\233\233\346\250\241\346\235\277\344\272\244\344\273\230/\345\256\241\350\256\241/\345\206\222\347\203\237_R3/\345\206\222\347\203\237_R3_\350\207\252\346\243\200\346\226\255\350\250\200\350\204\232\346\234\254.py"	2026-11-06 16:24:59.009107444 +0800
+@@ -1,15 +1,45 @@
+ # -*- coding: utf-8 -*-
+-"""MUL-46 冒烟·自检断言脚本（技能§4全项，独立于执行脚本从源产物重算）
+-输出：审计/冒烟/自检记录_四模板冒烟_MUL46.csv + md5清单_四模板冒烟.txt（两次构建比对幂等）
++"""MUL-76 冒烟R3·自检断言脚本（MUL-46 复现；技能§4全项，独立于执行脚本从源产物重算）
++【R3 适配·四处，断言名与语义不变】拷贝自 审计/冒烟/冒烟_自检断言脚本.py@7768cf9：
++  1) OUT/AUD 改道 → 审计/冒烟_R3/（重跑输出 + R3 审计落盘，禁覆写 MUL-46 存档）；
++  2) §4-7 交付自证：MUL-46 原断言 HEAD==ad1baba（当时自报基线=HEAD）；R3 时点 HEAD 已前移（预期），
++     等价实现=逐件输入基线清洁校验（任务书②给定 四模板@56f8244·零售上游@c65a17e·04_知识@1d6ea75
++     ·存档@7768cf9 共 20 件 git diff --quiet 逐件清洁）＋ R3 执行 HEAD 留痕；
++  3) §4-8 幂等：二跑对象改为本目录 冒烟_R3_执行脚本.py（原脚本 OUT 直写存档目录，禁触发），
++     并叠加 PYTHONHASHSEED=99 跨种子二跑（MUL-55 先例口径）；
++  4) 落盘文件名 R3 化。
++输出：审计/冒烟_R3/自检记录_四模板冒烟_R3_MUL76.csv + md5清单_四模板冒烟_R3.txt
+ 断言不可失败=未断言：任一FAIL即非零退出。
+ """
+ import csv, hashlib, io, os, subprocess, sys
+ import openpyxl
+ 
+ REPO = "/home/knodo/catalog-workspace"
+-OUT = f"{REPO}/20261105_四模板交付/产物/冒烟"
+-AUD = f"{REPO}/20261105_四模板交付/审计/冒烟"
+-BASELINE = "ad1baba4e1719f83070c1b7f199b0756ea3722c8"
++OUT = f"{REPO}/20261105_四模板交付/审计/冒烟_R3/重跑输出"
++AUD = f"{REPO}/20261105_四模板交付/审计/冒烟_R3"
++BASELINE = "ad1baba4e1719f83070c1b7f199b0756ea3722c8"  # MUL-46 历史基线（留痕用）
++R3_BASELINES = [  # 任务书②给定（MUL-76 派发评论 2026-11-06 08:18Z）：逐件 (基线commit, 路径)
++    ("56f8244", "20261105_四模板交付/输入/业务目录L3变更申请模版.xlsx"),
++    ("56f8244", "20261105_四模板交付/输入/业务目录L4L5变更申请模版.xlsx"),
++    ("56f8244", "20261105_四模板交付/输入/业务表挂载目录输入模版.xlsx"),
++    ("56f8244", "20261105_四模板交付/输入/数据资产盘点_输入模板.xlsx"),
++    ("c65a17e", "20261104_零售表挂接测试/产物/环节2_注释补全_零售.csv"),
++    ("c65a17e", "20261104_零售表挂接测试/产物/环节7_L4归并报告_零售.xlsx"),
++    ("c65a17e", "20261104_零售表挂接测试/产物/环节8_挂接方案_零售.xlsx"),
++    ("c65a17e", "20261104_零售表挂接测试/产物/环节5_T5终审清单_零售.csv"),
++    ("1d6ea75", "04_知识/业务数据目录_混合20261103.xlsx"),
++    ("1d6ea75", "04_知识/需要挂载表_元数据补全_20261103.xlsx"),
++    ("7768cf9", "20261105_四模板交付/产物/冒烟/①数据资产盘点_输入_填充.xlsx"),
++    ("7768cf9", "20261105_四模板交付/产物/冒烟/②L3变更申请.xlsx"),
++    ("7768cf9", "20261105_四模板交付/产物/冒烟/③L4L5变更申请.xlsx"),
++    ("7768cf9", "20261105_四模板交付/产物/冒烟/④业务表挂载目录输入.xlsx"),
++    ("7768cf9", "20261105_四模板交付/产物/冒烟/填写说明.md"),
++    ("7768cf9", "20261105_四模板交付/产物/冒烟/暂缓清单.csv"),
++    ("7768cf9", "20261105_四模板交付/审计/冒烟/冒烟_执行脚本.py"),
++    ("7768cf9", "20261105_四模板交付/审计/冒烟/冒烟_自检断言脚本.py"),
++    ("7768cf9", "20261105_四模板交付/审计/冒烟/自检记录_四模板冒烟_MUL46.csv"),
++    ("7768cf9", "20261105_四模板交付/审计/冒烟/md5清单_四模板冒烟.txt"),
++]
+ TABLE = "Import_Trade_List"
+ SIX = {"主数据表", "事务数据表", "配置表", "日志表", "临时表", "其他"}
+ FIVE_CLS = {"跨链冲突", "无类型外源", "同名命中", "人工档", "存量变更"}
+@@ -113,35 +143,42 @@
+ chk("暂缓清单完备（54行=无类型外源52+存量变更2；逐行原因+来源指针非空；跨链冲突/同名命中/人工档本批0行已在对账说明登记）",
+     ok6, f"分类计数={ {c: sum(1 for x in defer if x['原因分类']==c) for c in set(x['原因分类'] for x in defer)} }")
+ 
+-# §4-7 交付自证（commit真实+md5回读+数字可复算）
++# §4-7 交付自证（R3 适配：原=HEAD==ad1baba；R3=逐件输入基线清洁+HEAD留痕）
++def clean_of(base, path):
++    r = subprocess.run(["git", "-C", REPO, "diff", "--quiet", base, "--", path], capture_output=True)
++    return r.returncode == 0
+ head = git("rev-parse", "HEAD")
+ inputs_clean = not git("diff", "HEAD", "--stat", "--", "20261104_零售表挂接测试", "04_知识")
++base_results = [(b, p, clean_of(b, p)) for b, p in R3_BASELINES]
++n_clean = sum(1 for _, _, ok in base_results if ok)
+ products = ["①数据资产盘点_输入_填充.xlsx", "②L3变更申请.xlsx", "③L4L5变更申请.xlsx",
+             "④业务表挂载目录输入.xlsx", "暂缓清单.csv", "填写说明.md"]
+ md5s = {p: md5(f"{OUT}/{p}") for p in products}
+-ok7 = head == BASELINE and inputs_clean and all(len(v) == 32 for v in md5s.values())
++ok7 = n_clean == len(R3_BASELINES) and inputs_clean and all(len(v) == 32 for v in md5s.values())
+ chk("交付自证（基线commit真实且输入路径清洁；6产物md5回读；对账数字均源侧独立复算）",
+-    ok7, f"HEAD={head[:12]}=基线；输入diff清洁={bool(inputs_clean)}；md5见清单文件")
++    ok7, f"输入基线清洁{n_clean}/{len(R3_BASELINES)}（四模板@56f8244×4+零售上游@c65a17e×4+04_知识@1d6ea75×2+存档@7768cf9×10，逐件git diff --quiet）；"
++         f"R3执行HEAD={head[:12]}（MUL-46基线{BASELINE[:7]}已前移=预期，非FAIL项）；工作树上游路径diff清洁={bool(inputs_clean)}；md5见清单文件")
+ 
+-# §4-8 幂等（执行脚本重跑→字节一致）
++# §4-8 幂等（执行脚本重跑→字节一致；R3：二跑对象=本目录R3执行脚本+PYTHONHASHSEED=99跨种子）
+ before = dict(md5s)
+-r = subprocess.run([sys.executable, f"{AUD}/冒烟_执行脚本.py"], capture_output=True, text=True)
++env99 = dict(os.environ, PYTHONHASHSEED="99")
++r = subprocess.run([sys.executable, f"{AUD}/冒烟_R3_执行脚本.py"], capture_output=True, text=True, env=env99)
+ after = {p: md5(f"{OUT}/{p}") for p in products}
+ chk("幂等（重跑零变更：执行脚本二跑后6产物md5逐一相同）",
+     r.returncode == 0 and before == after,
+-    "二跑md5全同" if before == after else f"漂移={ {k for k in before if before[k]!=after[k]} }")
++    f"二跑md5全同（二跑PYTHONHASHSEED=99跨种子）" if before == after else f"漂移={ {k for k in before if before[k]!=after[k]} }")
+ 
+ # ---- 落盘 ----
+ fails = [x for x in RESULTS if x[1] != "PASS"]
+-with open(f"{AUD}/自检记录_四模板冒烟_MUL46.csv", "w", encoding="utf-8-sig", newline="") as f:
++with open(f"{AUD}/自检记录_四模板冒烟_R3_MUL76.csv", "w", encoding="utf-8-sig", newline="") as f:
+     w = csv.writer(f, lineterminator="\n")
+     w.writerow(["断言（技能§4）", "结果", "证据"])
+     w.writerows(RESULTS)
+     w.writerow(["合计", f"{len(RESULTS)-len(fails)}/{len(RESULTS)} PASS", "任一FAIL=未断言，禁止交付"])
+-with open(f"{AUD}/md5清单_四模板冒烟.txt", "w", encoding="utf-8", newline="") as f:
+-    f.write(f"# MUL-46 冒烟产物md5清单（基线commit {BASELINE}；交付commit见QC评论回填核对）\n")
++with open(f"{AUD}/md5清单_四模板冒烟_R3.txt", "w", encoding="utf-8", newline="") as f:
++    f.write(f"# MUL-76 冒烟R3重跑产物md5清单（MUL-46基线commit {BASELINE}；R3执行HEAD {head}；存档基准7768cf9，逐件对照见 md5对照表_重跑vs7768cf9.csv）\n")
+     for p in products:
+-        f.write(f"{md5s[p]}  产物/冒烟/{p}\n")
++        f.write(f"{md5s[p]}  审计/冒烟_R3/重跑输出/{p}\n")
+     f.write(f"# 源侧复算：环节2该表{len(hj2)}行/{n_uniq}唯一字段/{n_src}实例；环节8高置信{n_hc}+复核{n_rv}；该表新建通道{n_new_itl}；T5清单{n_t5}行；备用源{mix_n}行\n")
+ 
+ print(f"ASSERT {len(RESULTS)-len(fails)}/{len(RESULTS)} PASS")
