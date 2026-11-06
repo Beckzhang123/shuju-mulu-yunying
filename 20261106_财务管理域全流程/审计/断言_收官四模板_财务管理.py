@@ -156,17 +156,19 @@ r4 = rows("④业务表挂载目录输入_财务管理.xlsx", "表基本信息")
 r4f = rows("④业务表挂载目录输入_财务管理.xlsx", "字段信息")
 R4D = [r for r in r4[1:] if r[0] is not None]
 R4F = [r for r in r4f[1:] if r[0] is not None]
-ok("I-11", "④表基本信息 358 行；表键集合==A/B 358 键",
-   len(R4D) == 358 and {(col(r[2]), col(r[3])) for r in R4D} == AB_KEY,
-   f"rows={len(R4D)}")
+HIT_L3 = {c for c in D01_BY if col(D01_BY[c][8]).startswith("新建") and (c in L3_014 or c in L3_MIX)}
+AB4_KEY = {(d, t) for (d, t, c, p) in AB if c not in HIT_L3}
+ok("I-11", "④表基本信息 352 行；表键集合==A/B 358 − 同名命中L4表 6",
+   len(R4D) == 352 and {(col(r[2]), col(r[3])) for r in R4D} == AB4_KEY,
+   f"rows={len(R4D)} ab4={len(AB4_KEY)}")
 OK_TT = {"主数据表", "事务数据表", "配置表", "日志表", "临时表", "其他"}
 ok("I-12", "④表类型/操作场景∈枚举；表注释/系统名==画像逐字",
    all(col(r[5]) in OK_TT and col(r[6]) in {"新增挂载", "替换旧表"}
        and col(r[4]) == PROF[(col(r[2]), col(r[3]))]["tcn"]
-       and col(r[1]) == PROF[(col(r[2]), col(r[3]))]["sys"] for r in R4D), "358/358")
-ok("I-13", "④字段信息 13,544 行；(表,字段)唯一；⊆A/B 字段集；类型全空",
-   len(R4F) == 13544 and len({(col(r[0]), col(r[1])) for r in R4F}) == 13544
-   and {(col(r[0]), col(r[1])) for r in R4F} <= {(t, f) for (d, t, f) in H2 if (d, t) in AB_KEY}
+       and col(r[1]) == PROF[(col(r[2]), col(r[3]))]["sys"] for r in R4D), f"{len(R4D)}/{len(R4D)}")
+ok("I-13", "④字段信息 13,493 行；(表,字段)唯一；⊆A/B 字段集；类型全空",
+   len(R4F) == 13493 and len({(col(r[0]), col(r[1])) for r in R4F}) == 13493
+   and {(col(r[0]), col(r[1])) for r in R4F} <= {(t, f) for (d, t, f) in H2 if (d, t) in AB4_KEY}
    and all(col(r[2]) == "" for r in R4F), f"rows={len(R4F)}")
 
 # 5. ⑤
@@ -214,13 +216,20 @@ ok("I-23", "观察项 4 条（财务品牌/进项发票/销售日结/ RETAIL_FRA
 # 8. 暂缓清单
 DF = list(csv.reader(open(f"{OUT}/暂缓清单_财务管理.csv", encoding="utf-8-sig")))[1:]
 CAT = Counter(r[4] for r in DF)
-ok("I-24", "暂缓清单 38,558 行；五类完备；逐行有原因+指针",
-   len(DF) == 38558 and {"跨链冲突", "无类型外源", "同名命中", "人工档", "存量变更"} <= set(CAT)
+ok("I-24", "暂缓清单 38,512 行；五类完备；逐行有原因+指针",
+   len(DF) == 38512 and {"跨链冲突", "无类型外源", "同名命中", "人工档", "存量变更"} <= set(CAT)
    and all(col(r[5]) and col(r[6]) for r in DF), dict(CAT))
-ok("I-25", "暂缓分项对账：①类型24,212+注释246；④类型13,545+注释116；⑤197",
-   CAT["无类型外源"] == 37758 and CAT["注释无中文源"] == 534 and CAT["人工档"] == 247
-   and CAT["跨链冲突"] == 14 and CAT["同名命中"] == 2 and CAT["存量变更"] == 1,
-   dict(CAT))
+ok("I-25", "暂缓分项对账：无类型37,707(①24,212+④13,494+⑤1)／注释533／人工247／同名8／跨链14／颗粒2／存量1",
+   CAT["无类型外源"] == 37707 and CAT["注释无中文源"] == 533 and CAT["人工档"] == 247
+   and CAT["跨链冲突"] == 14 and CAT["同名命中"] == 8 and CAT["存量变更"] == 1
+   and CAT["L4颗粒度"] == 2, dict(CAT))
+# I-27 ④→③ 交叉一致：④每表候选L4 ∈ ③ L4 ∪ 沿用存量L4
+L4_3 = {col(r[5]) for r in r3d}
+REUSE = {col(r[0]) for r in D01 if col(r[8]).startswith("沿用")}
+AB_L4_OF = {(d, t): c for (d, t, c, p) in AB}
+bad_cross = [k for k in {(col(r[2]), col(r[3])) for r in R4D} if AB_L4_OF[k] not in L4_3 | REUSE]
+ok("I-27", "④→③/沿用 交叉一致：每张挂载表的目标L4均有申请（③新建或存量沿用）",
+   not bad_cross, f"违例{len(bad_cross)}")
 
 # 9. 幂等记录（构建脚本双跑 md5 全等；此处核对在册值即第二次构建值）
 ok("I-26", "幂等：在册 md5 = 本次回读 md5（构建期双跑已验证）", cur == md5_list, "8/8")

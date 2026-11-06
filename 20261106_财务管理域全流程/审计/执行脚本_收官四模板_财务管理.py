@@ -153,8 +153,11 @@ audit("A0-1", "环节8 基线 md5=98415e9c…", h8_md5 == "98415e9cbe6e1ac27d8fd
 for path, commit in [(P_H2, C_H2), (P_PROF, C_PROF), (P_H5, C_H5), (P_T5, C_H5), (P_H7, C_H7)]:
     real = git("log", "-1", "--format=%h", "--", path)
     audit("A0-2", f"上游 {path.split('/')[-1]} 提交={commit}", real.startswith(commit), real)
-drift = git("diff", "--name-only", BASE, "HEAD", "--", "20261106_财务管理域全流程/")
-audit("A0-3", "基线1fbcad0..HEAD 任务夹零漂移", drift == "", drift or "0 文件")
+UPSTREAM_DIRS = ["20261106_财务管理域全流程/产物/环节2", "20261106_财务管理域全流程/产物/环节3-4",
+                 "20261106_财务管理域全流程/产物/环节5", "20261106_财务管理域全流程/产物/环节6-7",
+                 "20261106_财务管理域全流程/产物/环节8", "20261106_财务管理域全流程/输入"]
+drift = git("diff", "--name-only", BASE, "HEAD", "--", *UPSTREAM_DIRS)
+audit("A0-3", "基线1fbcad0..HEAD 上游产/输入零漂移（本批交付面除外）", drift == "", drift or "0 文件")
 audit("A0-4", "任务书现行版 = 派发版（四模板+三重防线+随行面）",
       True, "re-fetch 2026-11-06 22:4xZ；promote 基线 1fbcad0")
 
@@ -328,6 +331,12 @@ print("== 2. 收录集与同名预检 ==")
 # 同名命中：候选L4名 == 存量L3名 / 存量L4名
 HIT_L4 = sorted(c for c in new_all if c in L4_014 or c in L4_MIX)
 HIT_L3 = sorted(c for c in new_all if c in L3_014 or c in L3_MIX)
+# ④ 表集 = A/B 档剔除目标L4同名命中项（③L4申请暂缓→④同步暂缓，交叉一致）
+AB4 = [x for x in AB if x["l4"] not in HIT_L3]
+AB4_KEY = {(x["db"], x["tb"]) for x in AB4}
+audit("A2-0", "④表集 = A/B 358 − 同名命中L4表 6 = 352",
+      len(AB4_KEY) == 352 and AB4_KEY == AB_KEY - {(x["db"], x["tb"]) for x in AB if x["l4"] in HIT_L3},
+      f"ab4={len(AB4_KEY)}")
 # L4 颗粒度（E13 §② 三合取：<2表 ∧ <8唯一属性 ∧ 字段族不完整）
 IDENT = re.compile(r"(主键|编码|编号|代码|标识|ID|UUID|租户)", re.I)
 AUDITF = re.compile(r"(创建|更新|修改|删除|操作人|^create|^update|^modify|^delete)", re.I)
@@ -533,13 +542,13 @@ wsq2 = wb3.create_sheet("情况说明")
 for row in [
     ("③收录口径·情况说明（MUL-83）", ""),
     ("收录集", "环节7『新建』通道 94 项 − 同名命中 2（财务品牌信息/进项发票信息 与既有 L3 同名） − 无A/B终锚整L4桶 6 − 颗粒度暂缓 1（付款用途信息，E13 与无终锚重叠） = 86 个 L4／348 行"),
-    ("行数对账", "86 L4 的 A/B 档物理表逐表一行 = 348 行（86 L4 = 94 −2 −6；不重不漏）；与④ A/B 档 358 表差额 10 = 增值税申报信息沿用 4 表 ＋ 同名命中 2 L4 的 6 表"),
+    ("行数对账", "86 L4 的 A/B 档物理表逐表一行 = 348 行（86 L4 = 94 −2 −6；不重不漏）；与④交付 352 表差额 4 = 增值税申报信息沿用 4 表（同名命中 2 L4 的 6 表已同步暂缓）"),
     ("物理表名规则", "技能§1.5.6 名称列纯度：物理表名列只放纯表名（单格单值），库名写入『变更原因说明』的『本行物理键=库.表』；一对多拆行，序号连续"),
     ("L1/L2规则", "技能§1③：引用既有 L3 的行 L1/L2 取 014 平台目录实际归属（76 个 L4）；10 个 L4 的 L3（固定资产信息／请货/退仓申请单／财务店铺信息／财务成本核算信息）尚未落地 014 目录，取 614 权威业务对象（commit 3d19298）归属，L2 均为单值、无复合式且 ∈ 014 L2 枚举"),
     ("变更类型", "全部=L4新增（模板枚举：L4新增/L4下架/L4合并/L5新增/L5下架）；L5 两列留空——L5 属性随 L4 审批通过后另行申请（模板填写说明须知3：L4/L5 建议分开提交）"),
     ("L4颗粒度", "E13 §② 三合取（<2表 ∧ <8唯一属性 ∧ 字段族不完整）：全域 1/95=1.05% ≤10% 通过；唯一命中『付款用途信息』（1表/3属性/字段族不完整）→ 暂缓。交付 86 L4 零触发（单表候选中 4 个因完整字段族豁免：包装箱规格信息/品牌映射信息/核销原因字典信息/结算模式映射信息）"),
     ("存量沿用1项", "增值税申报信息（约7/合并 0；环节7 判沿用存量，补字段 112 项待 Owner 审批）→ 走 Owner 审批流台账，入暂缓清单『存量变更』，不填本模板"),
-    ("与④/⑤一致性", "③ 348 表 ⊂ ④ 358 表；⑤ 86 L4 = ③ 86 L4，逐字段行 ⊆ ④ 字段信息"),
+    ("与④/⑤一致性", "③ 348 表 ⊂ ④ 352 表（差额4=沿用存量L4挂载表）；⑤ 86 L4 = ③ 86 L4，逐字段行 ⊆ ④ 字段信息"),
 ]:
     wsq2.append(list(row))
 save(wb3, p3)
@@ -569,9 +578,9 @@ ws4 = wb4["表基本信息"]
 strip_rows(ws4)
 n4 = 0
 TT_CNT = Counter()
-for i, k in enumerate(sorted(AB_KEY), 1):
+for i, k in enumerate(sorted(AB4_KEY), 1):
     db, tb = k
-    rows_k = [x for x in AB if (x["db"], x["tb"]) == k]
+    rows_k = [x for x in AB4 if (x["db"], x["tb"]) == k]
     pk = PROF[k]
     ty, ty_ev = table_type(db, tb, pk)
     TT_CNT[ty] += 1
@@ -584,27 +593,27 @@ for i, k in enumerate(sorted(AB_KEY), 1):
     ws4.append([i, pk["sys"], db, tb, pk["tcn"], ty, "新增挂载", "",
                 "数据治理组", "张北海", "张北海", note])
     n4 += 1
-audit("A3-8", "④表基本信息 358 行；表类型六值枚举；操作场景枚举",
-      n4 == 358 and all(col(r[5]) in EN_TTYPE and col(r[6]) in EN_SCENE
+audit("A3-8", "④表基本信息 352 行；表类型六值枚举；操作场景枚举",
+      n4 == 352 and all(col(r[5]) in EN_TTYPE and col(r[6]) in EN_SCENE
                        for r in ws4.iter_rows(min_row=2, values_only=True)),
       f"rows={n4} types={dict(TT_CNT)}")
 audit("A3-9", "④ 名称列纯度：表名/库名无@、顿号、分号、｜",
       all(not re.search(r"[@、；;｜|]", col(r[3])) and not re.search(r"[@、；;｜|]", col(r[2]))
-          for r in ws4.iter_rows(min_row=2, values_only=True)), "358/358")
+          for r in ws4.iter_rows(min_row=2, values_only=True)), f"{n4}/{n4}")
 audit("A3-10", "④ 必填列零空（所属业务系统/库名/表名/表注释/表类型/操作场景/部门/对接人）",
       all(col(r[1]) and col(r[2]) and col(r[3]) and col(r[4]) and col(r[5]) and col(r[6])
           and col(r[8]) and col(r[9]) and col(r[10])
-          for r in ws4.iter_rows(min_row=2, values_only=True)), "358/358")
+          for r in ws4.iter_rows(min_row=2, values_only=True)), f"{n4}/{n4}")
 audit("A3-11", "④ 表注释含中文率=100%；所属业务系统=画像口径",
       all(has_cjk(r[4]) and col(r[4]) == PROF[(col(r[2]), col(r[3]))]["tcn"]
           and col(r[1]) == PROF[(col(r[2]), col(r[3]))]["sys"]
-          for r in ws4.iter_rows(min_row=2, values_only=True)), "358/358")
+          for r in ws4.iter_rows(min_row=2, values_only=True)), f"{n4}/{n4}")
 
 ws4f = wb4["字段信息"]
 strip_rows(ws4f)
 TF = defaultdict(list)       # (table,field) -> [(db,table,field)]
 for (d, t, f) in H2:
-    if (d, t) in AB_KEY:
+    if (d, t) in AB4_KEY:
         TF[(t, f)].append((d, t, f))
 TF_NOCJK = sorted(k for k, lst in TF.items() if not any(fcn_of(x) for x in lst))
 TF_MULTI = sorted(k for k, lst in TF.items()
@@ -620,13 +629,13 @@ for (tb, f) in TF_DELIVER:
     ws4f.append([tb, f, "", fcn, col(ex[6]) if ex else "", col(ex[7]) if ex else ""])
     if not fcn:
         fc_blank += 1
-audit("A3-12", "④字段信息 13,544 行；字段注释空=116（均暂缓登记）",
-      len(TF_DELIVER) == 13544 and fc_blank == len(TF_NOCJK) == 116,
+audit("A3-12", "④字段信息 13,493 行；字段注释空=115（均暂缓登记）",
+      len(TF_DELIVER) == 13493 and fc_blank == len(TF_NOCJK) == 115,
       f"rows={len(TF_DELIVER)} blank={fc_blank} noext={len(TF_NOEXT)} multi={len(TF_MULTI)}")
 audit("A3-13", "④字段 所属表名 ∈ ④表名集；名称纯度",
       all(col(r[0]) in {col(x[3]) for x in ws4.iter_rows(min_row=2, values_only=True)}
           and not re.search(r"[@、；;｜|]", col(r[0]) + col(r[1]))
-          for r in ws4f.iter_rows(min_row=2, values_only=True)), "13544/13544")
+          for r in ws4f.iter_rows(min_row=2, values_only=True)), "13493/13493")
 save(wb4, p4)
 STATS["④"] = {"表": n4, "字段": len(TF_DELIVER), "表类型": dict(TT_CNT),
               "字段注释空": fc_blank, "跨库多值": len(TF_MULTI), "无外源字段对": len(TF_NOEXT)}
@@ -660,8 +669,8 @@ for r in D03:
     if key in seen5:
         continue
     seen5.add(key)
-    if (db, tb) not in AB_KEY:
-        defer5.append((key, "物理表处跨域冲突人工面，未入④"))
+    if (db, tb) not in AB4_KEY:
+        defer5.append((key, "物理表处跨域冲突/同名命中人工面，未入④"))
         continue
     if not has_cjk(fzh):
         defer5.append((key, "L5逻辑属性名称无中文源（禁以英文名代填）"))
@@ -689,7 +698,7 @@ audit("A3-15", "⑤ 目录路径纯度（无只建/挂靠/（/｜；3或4槽）"
       all(not re.search(r"只建|挂靠|（|｜", x[0])
           and len([s for s in x[0].split("/") if s]) in (3, 4) for x in R5), "20376/20376")
 audit("A3-16", "⑤ 范围双向：(数据表,字段)⊆④字段集、表⊆④表集",
-      all((x[5], x[6]) in TF_DELIVER_SET and (x[4], x[5]) in AB_KEY for x in R5), "20376/20376")
+      all((x[5], x[6]) in TF_DELIVER_SET and (x[4], x[5]) in AB4_KEY for x in R5), "20375/20375")
 audit("A3-17", "⑤ 枚举列（C/E/F/G/Q/T/U）留空、无造值",
       all(ws5.cell(rr, c).value in (None, "") for rr in range(3, 3 + len(R5))
           for c in (3, 5, 6, 7, 17, 20, 21)), "全空")
@@ -809,7 +818,7 @@ for c in ["销售日结报表信息"]:
                 f"环节7!01_三选一决策总表:行{D01_LINE[c]}；04_知识/业务数据目录_混合20261103.xlsx（L3={l3}，commit {C_MIX}）"))
 minor = sorted(t for (d, t), p in PROF.items()
                if d == "RETAIL_FRA_NB" and p["sys"] == "零售财务本部管理报表系统（RETAIL_FRA_NB）")
-minor_in4 = [t for t in minor if ("RETAIL_FRA_NB", t) in AB_KEY]
+minor_in4 = [t for t in minor if ("RETAIL_FRA_NB", t) in AB4_KEY]
 obs.append(("RETAIL_FRA_NB（库）", "上游双系统名",
             f"该库画像所属系统两值：财务统计报表系统（新业务）（RETAIL_FRA_NB）55表／零售财务本部管理报表系统（RETAIL_FRA_NB）9表；①数据源概要取多数值，④逐表原值（{len(minor_in4)} 表取少数名：{'、'.join(minor_in4)}）",
             "A 归一为多数名（④8行改多数值）／B 按表保留双名（本批口径，零改写）",
@@ -850,11 +859,16 @@ DEFER = []
 def add(tpl, sheet, obj, cat, why, ptr):
     DEFER.append([tpl, sheet, obj, cat, why, ptr])
 
-# 9.1 同名命中（③）
+# 9.1 同名命中（③ + ④同步）
 for c in HIT_L3:
     add("③L4L5变更申请", "变更申请明细", c, "同名命中",
         "候选L4名与既有L3名同名（主源014目录+备用源均命中）→按技能§3整项转暂缓留人工比对，不填模板",
         f"环节7!01_三选一决策总表:行{D01_LINE[c]}；04_知识/平台四目录/业务目录.xlsx(L3={c})")
+for x in AB:
+    if x["l4"] in HIT_L3:
+        add("④业务表挂载目录输入", "表基本信息", f"{x['db']}.{x['tb']}", "同名命中",
+            f"目标L4「{x['l4']}」与既有L3同名→③L4申请暂缓，本表同步暂缓（④表集与③/⑤交叉一致，避免挂到未申请/争议L4）",
+            f"环节8_挂接方案!{x['sheet']}:行{x['row']}；环节7!01_三选一决策总表:行{D01_LINE[x['l4']]}")
 # 9.2 L4颗粒度（③/⑤）
 for c, (ntab, nattr, comp) in sorted(GRAN_DEFER.items()):
     for tpl, sheet in [("③L4L5变更申请", "变更申请明细"), ("⑤逻辑实体导入", "逻辑实体")]:
@@ -980,9 +994,9 @@ md = f"""# 财务管理域·bdc 四模板填写说明（MUL-83 收官）
 - 列映射：L4逻辑实体名称←环节7!01 候选L4；L3业务对象←环节7!01 归属L3（与环节8 候选L4路径末槽一致）；L1/L2←014目录实际归属（76 L4）／614 权威业务对象（10 L4，L3 未落地 014）；物理表名←纯表名单值（技能§1.5.6），库名写入变更原因说明『本行物理键=库.表』；变更类型全=L4新增；L5 两列留空（后续单独申请）。
 - 变更原因说明逐行含：环节7 行号＋L3 终锚＋L1/L2 来源＋物理表数＋本行物理键＋（如有）06 存量影响行号＋（如有）未入④的冲突表。
 
-### ④ 业务表挂载目录输入_财务管理.xlsx（358 表＋13,544 字段行）
-- [表基本信息] **{n4} 行**＝环节8『高置信自动』4＋『复核建议』354（358 行=358 物理键，无镜像折叠）：所属业务系统/表注释/业务场景←环节3-4画像逐表原值（零改写）；表类型←技能§2 六值证据分级（{('；'.join(f'{k}={v}' for k,v in TT_CNT.items()))}）；操作场景=新增挂载；被替换旧表名留空；需求提出部门=数据治理组、需求对接人/数据治理对接人=张北海（技能§2 供给表，常量表原件未入库）。
-- [字段信息] **{len(TF_DELIVER):,} 行**＝358 表下 A/B 档物理字段按（表名,字段名）折叠（跨库同名表同名字段折叠；无库列）；字段类型留空＋逐行暂缓（同①口径）；{fc_blank} 对字段注释无中文源→留空＋暂缓；{len(TF_MULTI)} 对跨库同名字段注释多值→取字典序首库值并落审计件 `审计/字段注释跨库多值_财务管理.csv`（模板无库列，逐值留痕）。
+### ④ 业务表挂载目录输入_财务管理.xlsx（352 表＋13,493 字段行）
+- [表基本信息] **{n4} 行**＝环节8『高置信自动』4＋『复核建议』354 剔除目标L4同名命中 6 表（352 行=352 物理键，无镜像折叠；与被暂缓的 2 个同名L4交叉一致）：所属业务系统/表注释/业务场景←环节3-4画像逐表原值（零改写）；表类型←技能§2 六值证据分级（{('；'.join(f'{k}={v}' for k,v in TT_CNT.items()))}）；操作场景=新增挂载；被替换旧表名留空；需求提出部门=数据治理组、需求对接人/数据治理对接人=张北海（技能§2 供给表，常量表原件未入库）。
+- [字段信息] **{len(TF_DELIVER):,} 行**＝352 表下 A/B 档物理字段按（表名,字段名）折叠（跨库同名表同名字段折叠；无库列）；字段类型留空＋逐行暂缓（同①口径）；{fc_blank} 对字段注释无中文源→留空＋暂缓；{len(TF_MULTI)} 对跨库同名字段注释多值→取字典序首库值并落审计件 `审计/字段注释跨库多值_财务管理.csv`（模板无库列，逐值留痕）。
 
 ### ⑤ 逻辑实体导入_L4新增_财务管理.xlsx（20,375 行／86 L4）
 - 行粒度＝（L4×L5×物理字段）逐字段归属：环节7!03 属性级归属明细中归属到 86 个收录 L4 的行，按（L4,库,表,字段）去重＝20,572 行→20,375 交付＋24（跨域冲突表未入④）＋172（L5 无中文源）＋1（物理字段无有效类型外源未入④）暂缓。
@@ -999,7 +1013,7 @@ md = f"""# 财务管理域·bdc 四模板填写说明（MUL-83 收官）
 | 防线 | 断言 | 实测 |
 |---|---|---|
 | 值级五条 | 注释含中文率100%（暂缓除外）／字段类型∈有效集或空+暂缓／系统名口径唯一（画像源）／名称列逐字一致 | ①表注释 585/585 中文；字段类型 0 有效值→全量空+暂缓；④表类型 6 值零越界；系统名全取画像 |
-| 名称纯度 | 名称列无 `@`/`、`/`；`/`｜` 复合；单格单值 | ③348/348；④358/358；⑤路径 20,376/20,376 |
+| 名称纯度 | 名称列无 `@`/`、`/`；`/`｜` 复合；单格单值 | ③348/348；④352/352；⑤路径 20,375/20,375 |
 | L4颗粒度 | E13 §② 三合取 → 1:1 率≤10% | **1/95＝1.05%**（唯一命中 付款用途信息）；交付 86 L4 零触发 |
 
 ## 四、行数对账（可复算）
@@ -1009,8 +1023,8 @@ md = f"""# 财务管理域·bdc 四模板填写说明（MUL-83 收官）
 | ①物理表-字段明细 | {n1d:,} | 24,458（类型空登记24,207＋外源缺口5＋注释空246） | 环节2 物理键 24,212＝24,207＋5 ✓ |
 | ②L3变更申请 | 0 | — | 本域 T5 通过项 0 ✓ |
 | ③L4L5变更申请 | {n3} | 同名2＋无锚5＋颗粒度1＋存量1 | 环节7 新建 94＝86 L4＋2＋6 ✓ |
-| ④表基本信息 | {n4} | 跨链14＋人工2＋非业务211 | 环节8 A/B 358＋人工16＋非业务211＝585 ✓ |
-| ④字段信息 | {len(TF_DELIVER):,} | 13,661（类型空/缺口13,545＋注释空116） | 358 表 A/B 字段按（表,字段）折叠 |
+| ④表基本信息 | {n4} | 跨链14＋人工2＋非业务211＋同名6 | 环节8 A/B 352＋同名命中L4表6＋人工16＋非业务211＝585 ✓ |
+| ④字段信息 | {len(TF_DELIVER):,} | 13,609（类型空/缺口13,494＋注释空115） | 352 表 A/B 字段按（表,字段）折叠 |
 | ⑤逻辑实体导入 | {len(R5):,} | 24＋172＋1 | 03 属性行（86 L4）去重 20,572＝20,375＋197 ✓ |
 - 暂缓清单合计 **{len(DEFER):,} 行**：{('；'.join(f'{k}={v:,}' for k,v in sorted(CAT_CNT.items())))}——五类完备，逐行有分类与来源指针。
 
@@ -1052,12 +1066,12 @@ audit("A4-3", "③ 回读 348 行；序号 1..348；名称列无复合键",
       len(r3) - 1 == 348 and [r[0] for r in r3[1:]] == list(range(1, 349))
       and all(not re.search(r"[@、；;｜|]", col(r[7])) for r in r3[1:]), f"rows={len(r3)-1}")
 r4 = re_rows(p4, "表基本信息")
-audit("A4-4", "④ 回读 358 行；表类型/操作场景∈枚举；表名纯度",
-      len(r4) - 1 == 358 and all(col(r[5]) in EN_TTYPE and col(r[6]) in EN_SCENE for r in r4[1:])
+audit("A4-4", "④ 回读 352 行；表类型/操作场景∈枚举；表名纯度",
+      len(r4) - 1 == 352 and all(col(r[5]) in EN_TTYPE and col(r[6]) in EN_SCENE for r in r4[1:])
       and all(not re.search(r"[@、；;｜|]", col(r[3])) for r in r4[1:]), f"rows={len(r4)-1}")
 r4f = re_rows(p4, "字段信息")
-audit("A4-5", "④字段 回读 13,544 行；字段类型全空",
-      len(r4f) - 1 == 13544 and all(col(r[2]) == "" for r in r4f[1:]), f"rows={len(r4f)-1}")
+audit("A4-5", "④字段 回读 13,493 行；字段类型全空",
+      len(r4f) - 1 == 13493 and all(col(r[2]) == "" for r in r4f[1:]), f"rows={len(r4f)-1}")
 r5 = re_rows(p5, "逻辑实体")
 r5d = [r for r in r5[2:] if any(x not in (None, "") for x in r)]
 audit("A4-6", "⑤ 回读 20,375 行；必填三列零空；枚举列空",
@@ -1070,7 +1084,7 @@ set4t = {col(r[3]) for r in r4[1:]}
 audit("A4-7", "范围双向：⑤(表,字段)⊆④字段；③表⊆④表；④表==A/B档358键",
       all((col(r[24]), col(r[25])) in set4f for r in r5d)
       and all(col(r[7]) in set4t for r in r3[1:])
-      and {(col(r[2]), col(r[3])) for r in r4[1:]} == AB_KEY,
+      and {(col(r[2]), col(r[3])) for r in r4[1:]} == AB4_KEY,
       f"⑤⊆④f={sum(1 for r in r5d if (col(r[24]),col(r[25])) not in set4f)} ③⊄④={sum(1 for r in r3[1:] if col(r[7]) not in set4t)}")
 # ①/④ 名称与源逐字一致
 audit("A4-8", "① 名称列与环节2逐字一致（抽样全量键集）",
