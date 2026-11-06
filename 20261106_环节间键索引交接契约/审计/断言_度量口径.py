@@ -157,6 +157,21 @@ def main():
           (0, True), (len(bad_calc), len(in_range) >= 1),
           evidence=f"drop_pct={drops}；QC 与非QC 在 top3 上互不相交，可加；③④贡献另计")
 
+    # MD-08b E10 基数守卫：② 的降幅必须乘 cache_read 基数，不得乘 total 基数
+    # （v1.0 必改-1：并集把 cache 降幅乘到了 non-QC 的 total token 上，虚增 0.91~1.28pp）
+    b = model["baseline"]
+    bad_basis = []
+    for u in model["union_bound"]:
+        exp = round((b["top3_issue_cache"] - b["qc_on_top3_cache"]) * u["cut"])
+        if u["e10_nonqc_saving"] != exp or u.get("e10_basis") != "nonqc_on_top3_cache":
+            bad_basis.append(f'{u["id"]}: {u["e10_nonqc_saving"]} != {exp}')
+    check("MD-08b", "E10 降幅基数为 cache_read（qc/非qc 相交面双口径分列）",
+          "模型 baseline + 并集 4 情景", "derivation",
+          (36014592, 98550016, 0),
+          (b.get("qc_on_top3_cache"), b.get("nonqc_on_top3_cache"), len(bad_basis)),
+          evidence=f"top3 cache {b['top3_issue_cache']:,} − QC cache {b.get('qc_on_top3_cache'):,} = 非QC cache {b.get('nonqc_on_top3_cache'):,}；"
+                   f"total 相交 {b.get('qc_on_top3_tokens'):,} 仅作披露、不参与乘法")
+
     # MD-09 映射覆盖率
     m14 = [m for m in metrics if m["metric_id"] == "M14"][0]
     mapped = float(m14["value"])

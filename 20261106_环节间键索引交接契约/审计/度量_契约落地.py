@@ -120,8 +120,12 @@ def main():
     top3 = ["MUL-32", "MUL-33", "MUL-47"]
     top3_cache = sum(by_issue[i]["cache"] for i in top3)
     top3_total = sum(by_issue[i]["total"] for i in top3)
-    qc_on_top3 = sum(r["total"] for r in runs if r["agent"] == "qc-auditor" and r["issue"] in top3)
-    nonqc_on_top3 = top3_total - qc_on_top3
+    # 相交面必须分两个口径记：E10 作用于 cache_read，QC 分层作用于 QC 的 total。
+    # 混用会把 cache 降幅乘到 total 基数上（v1.0 必改-1 的成因），故两者分列并各自入模型。
+    qc_on_top3_cache = sum(r["cache"] for r in runs if r["agent"] == "qc-auditor" and r["issue"] in top3)
+    qc_on_top3_total = sum(r["total"] for r in runs if r["agent"] == "qc-auditor" and r["issue"] in top3)
+    nonqc_on_top3_cache = top3_cache - qc_on_top3_cache
+    nonqc_on_top3_total = top3_total - qc_on_top3_total
 
     # ---------- 降幅模型（分解 + 并集，禁重复计） ----------
     def qc_reduction_for_share(s):
@@ -132,8 +136,11 @@ def main():
                           "qc_tokens": qc["total"], "qc_share": round(qc_share, 6),
                           "top3_issue_cache": top3_cache,
                           "top3_issue_total": top3_total,
-                          "qc_on_top3_tokens": qc_on_top3,
-                          "nonqc_on_top3_tokens": nonqc_on_top3,
+                          "qc_on_top3_cache": qc_on_top3_cache,
+                          "qc_on_top3_tokens": qc_on_top3_total,
+                          "nonqc_on_top3_cache": nonqc_on_top3_cache,
+                          "nonqc_on_top3_tokens": nonqc_on_top3_total,
+                          "basis_note": "①QC 分层作用 QC 的 total；②E10 作用 cache_read。并集两项基数不可混用",
                           "snapshot": SNAPSHOT},
              "scenarios": [], "union_bound": []}
     for s in (0.18, 0.15):
@@ -157,20 +164,24 @@ def main():
             "saving_tokens": round(save),
             "new_total": round(total - save),
             "drop_pct": round(save / total * 100, 2),
+            "basis": "cache_read",
             "note": "与 S1 相交：这三项任务上 qc-auditor 的 run 属 ① 的降幅面，并集须扣重",
         })
-    # 并集：QC 按比例降 + 仅非 QC 在这三项上的部分受 E10 影响
+    # 并集：QC 按比例降（total 口径）＋ 仅非 QC 在这三项上的 cache_read 受 E10 影响（cache 口径）。
+    # 两项作用面互不相交（agent 维度划分），故可加；但基数必须各用各的口径。
     for s, cut in ((0.18, 0.5), (0.18, 0.6), (0.15, 0.6), (0.15, 0.7)):
         qc_save = qc["total"] * qc_reduction_for_share(s)
-        e10_save = nonqc_on_top3 * cut
+        e10_save = nonqc_on_top3_cache * cut
         union = qc_save + e10_save
         model["union_bound"].append({
             "id": f"U_QC{int(s*100)}_nonQCcut{int(cut*100)}",
+            "cut": cut,
             "qc_saving": round(qc_save),
             "e10_nonqc_saving": round(e10_save),
+            "e10_basis": "nonqc_on_top3_cache",
             "union_saving": round(union),
             "drop_pct": round(union / total * 100, 2),
-            "formula": "QC全量降幅 + 非QC在top3任务上的降幅（互不相交，可加）",
+            "formula": "QC 全量降幅(total 口径) + 非QC 在 top3 任务上的 cache_read 降幅(cache 口径)；作用面互不相交",
         })
 
     # ---------- 指标长表 ----------
@@ -260,7 +271,9 @@ def main():
     p3.write_text(json.dumps(model, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"总 token {total:,} / runs {len(runs)}；QC {qc['total']:,} ({qc_share*100:.2f}%)")
-    print(f"top3 任务 cache_read {top3_cache:,}（{top3_cache/total*100:.2f}%），其中 QC run {qc_on_top3:,}、非QC {nonqc_on_top3:,}")
+    print(f"top3 任务 cache_read {top3_cache:,}（{top3_cache/total*100:.2f}%），"
+          f"其中 QC run cache {qc_on_top3_cache:,}、非QC cache {nonqc_on_top3_cache:,}"
+          f"（total 口径：QC {qc_on_top3_total:,}／非QC {nonqc_on_top3_total:,}）")
     for u in model["union_bound"]:
         print(f"  {u['id']:<24} 降幅 {u['drop_pct']:>5.2f}%  (QC {u['qc_saving']:,} + 非QC E10 {u['e10_nonqc_saving']:,})")
     print(f"→ {p1.name}\n→ {p2.name}\n→ {p3.name}")

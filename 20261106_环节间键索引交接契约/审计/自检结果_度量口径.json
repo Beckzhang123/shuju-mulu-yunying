@@ -1,10 +1,10 @@
 {
  "script": "断言_度量口径.py",
  "contract_version": "v1.0",
- "run_at": "2026-11-06T20:35:12+08:00",
+ "run_at": "2026-11-06T20:45:34+08:00",
  "summary": {
-  "total": 10,
-  "pass": 10,
+  "total": 11,
+  "pass": 11,
   "fail": 0,
   "pass_rate": 1.0
  },
@@ -145,7 +145,25 @@
     true
    ],
    "pass": true,
-   "evidence": "drop_pct=[26.62, 29.26, 32.31, 34.94]；QC 与非QC 在 top3 上互不相交，可加；③④贡献另计"
+   "evidence": "drop_pct=[25.71, 28.16, 31.21, 33.66]；QC 与非QC 在 top3 上互不相交，可加；③④贡献另计"
+  },
+  {
+   "id": "MD-08b",
+   "name": "E10 降幅基数为 cache_read（qc/非qc 相交面双口径分列）",
+   "scope": "模型 baseline + 并集 4 情景",
+   "expected_source": "derivation",
+   "expected": [
+    36014592,
+    98550016,
+    0
+   ],
+   "actual": [
+    36014592,
+    98550016,
+    0
+   ],
+   "pass": true,
+   "evidence": "top3 cache 134,564,608 − QC cache 36,014,592 = 非QC cache 98,550,016；total 相交 38,368,069 仅作披露、不参与乘法"
   },
   {
    "id": "MD-09",
