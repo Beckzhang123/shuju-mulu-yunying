@@ -196,6 +196,14 @@ def main():
         else f'下限 {_floor_v}%＋四档 {[v for _, v in _tiers]} 逐个命中，指针与优先级声明齐',
         '失配 0')
 
+    # A18 S5 覆盖守卫：qc-model 必有 S5 专用断言（防"有判定表才叫断言门"导致的静默漏站）
+    _s5_codes = re.findall(r'\| (Md-S5-\d) \|', model)
+    _s5_tier = '50%' in model and 'S5' in model
+    chk('A18', 'S5 站有专用 A 层断言（Md-S5-1~4）且抽检加成在册',
+        len(_s5_codes) >= 4 and _s5_tier,
+        f'实测 Md-S5 码 {sorted(_s5_codes)}（{len(_s5_codes)} 条）；S5 50% 档在册={_s5_tier}',
+        '≥4 条＋50% 档')
+
     # A16 同步实查表==脚本现测（防手写快照撒谎）
     sync_csv = os.path.join(ROOT, '样例', '双层同步实查_20261107.csv')
     with open(sync_csv, encoding='utf-8-sig') as fh:
