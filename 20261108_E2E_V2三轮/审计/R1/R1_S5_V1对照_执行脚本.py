@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+import sys as _sys
+_sys.exit("已废弃（旧 3 维整表 schema）：请用 R1_S5_V1对照_4维_执行脚本.py。QC @5be8dfd 次要1：双写者硬拦。")
 """E2E-V2 R1 S3/S4 对照件生成（vs V1 R1 S5 同名三件·锁定副本只读）
 
 对照源（E11 防卫·强制）：`20261108_E2E_V2三轮/输入/V1锁定对照/R1/S5_*`

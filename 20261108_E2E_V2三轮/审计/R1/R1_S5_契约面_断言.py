@@ -115,6 +115,16 @@ def main():
         f'维集合 {set(dimset)}；T5 {dimset.get("T5语义门", 0)} 单元',
         four <= set(dimset) and dimset.get('T5语义门') == 50)
 
+    # ══ C5c 每维去重簇数 == N（QC @5be8dfd 次要3：只校行数会把「50 行覆盖 25 簇」漏过）══
+    uniq = {}
+    for d in four:
+        uniq[d] = len({r['簇键'] for r in units if r['维度'] == d})
+    n_cluster = len(s5)
+    chk('C5c', '每维去重簇数 == 本站簇数 N（防「行数够但簇覆盖不足」的假性 PASS）',
+        f'4 维去重簇数均 == {n_cluster}',
+        f'去重簇数 {uniq}；N={n_cluster}',
+        all(v == n_cluster for v in uniq.values()) and set(uniq) == four)
+
     # ══ C6 对照源合规：V1 对照读锁定副本，且副本 md5 == 清单登记 ══
     md5_bad = {n: (md5f(os.path.join(LOCK, n)), h)
                for n, h in LOCK_MD5.items() if md5f(os.path.join(LOCK, n)) != h}
