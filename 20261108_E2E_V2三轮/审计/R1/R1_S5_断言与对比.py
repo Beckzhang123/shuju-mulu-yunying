@@ -102,42 +102,19 @@ with open(f"{PROD}/S5_期望对比报告_财务管理.csv", "w", encoding="utf-8
     w.writerow(["批级", "批级", "R1_财务管理", "", "一致率", "150", str(n_ok),
                 "一致" if n_ok == 150 else "FAIL", f"一致 {n_ok}/150", "", ""])
 
-# ---------- 2 对 V1 五桶
+# ---------- 2 对 V1 五桶·**4 维逐单元**（R-U1 结构化：对照面少一维即本站不 PASS）
+# 唯一写入点＝审计/R1/R1_S5_V1对照_4维_执行脚本.py；此处只调用不另写，防两写者格式漂移。
+from importlib.machinery import SourceFileLoader
+_gen = SourceFileLoader("s5v1cmp4", f"{AUD}/R1_S5_V1对照_4维_执行脚本.py").load_module()
+buckets, n_units = _gen.main(write=True)
 v1 = list(csv.DictReader(open(f"{LOCK}/S5_L3匹配_财务管理.csv", encoding="utf-8-sig")))
-v1_by = {r["BI业务项"]: r for r in v1}
-check(set(v1_by) == {p["BI业务项"] for p in prod}, "C3", "V2 簇集合 == V1 簇集合（批外行 0）")
-buckets = collections.Counter()
-diff_rows = []
-for p in prod:
-    v = v1_by.get(p["BI业务项"])
-    if not v:
-        buckets["批外行"] += 1
-        continue
-    for item, pv, vv in [("匹配通道", p["匹配通道"], v["匹配通道"]),
-                         ("结论L3对象", p["匹配结论L3对象"], v["匹配结论L3对象"]),
-                         ("结论对象归属", p["结论对象归属（L1/L2/L2-1）"], v["结论对象归属（L1/L2/L2-1）"])]:
-        if pv == vv:
-            buckets["一致"] += 1
-        else:
-            buckets["规则演进"] += 1
-            diff_rows.append([p["序号"], p["BI业务项"], item, vv, pv, "规则演进", "V3.2 判据/K16 命名口径差异"])
-check(buckets["一致"] + buckets["规则演进"] == 150, "C4", f"V1 比对面 150 单元闭合（{dict(buckets)}）")
+check(set(r["BI业务项"] for r in v1) == {p["BI业务项"] for p in prod}, "C3",
+      "V2 簇集合 == V1 簇集合（批外行 0）")
+check(n_units == 200, "C4", f"V1 比对面 4 维（匹配通道/结论L3对象/结论对象归属/T5语义门）×50 簇 = 200 单元（实测 {n_units}）")
 check(buckets["规则演进"] == 0, "C4b",
       f"对 V1 演进单元 {buckets['规则演进']}（如实计数，不因 V1 判 FAIL 而回避）")
-
-with open(f"{PROD}/S5_期望对比报告_V1对照_财务管理.csv", "w", encoding="utf-8-sig", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["桶", "单元数", "说明"])
-    w.writerow(["一致", buckets["一致"], "V2 产物与 V1 锁定副本逐单元相同"])
-    w.writerow(["规则演进", buckets["规则演进"], "判据/口径演进导致的有据差异"])
-    w.writerow(["FAIL", 0, "无硬性翻案"])
-    w.writerow(["批外行", buckets["批外行"], "V1 有而 V2 批无的 BI 簇"])
-    w.writerow(["批范围delta", 0, "R1 批 56 表 = V1 批 56 表，无补样差"])
-    w.writerow(["合计", buckets["一致"] + buckets["规则演进"], "五桶闭合"])
-with open(f"{AUD}/R1_S5_V1对照_差异明细.csv", "w", encoding="utf-8-sig", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["序号", "BI业务项", "比对项", "V1锁定值", "V2值", "分类", "依据"])
-    w.writerows(diff_rows)
+check(buckets.get("V1不可比", 0) + buckets["一致"] + buckets["规则演进"] + buckets["FAIL"] == 200,
+      "C4c", f"五桶闭合：一致+演进+FAIL+V1不可比 = 200（{dict(buckets)}）")
 
 # ---------- 3 Md-S5-1~4 + R-N
 d = git("diff", "--quiet", BASE, "--", "20261108_E2E_V2三轮/产物/R1/S34_L4归并表_财务管理.csv",

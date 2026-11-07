@@ -27,6 +27,18 @@ if STAGE not in NEXT:
 nxt, seat, inp = NEXT[STAGE]
 
 REPO = '/home/knodo/catalog-workspace'
+# R-U1 结构化条款表：按「下一站」注入，覆盖 R2/R3 等后续各轮同站派发单模板。
+# S5 条目来由（2026-11-08）：R1-S5 的 V1 对照件只比 3 维（匹配通道／结论L3对象／结论对象归属
+# ＝50×3＝150 单元），缺第 4 维「T5 语义门」——而 V1 的 13 条「规则演进」恰落在该维，
+# 少一维使「对 V1 演进=0」成为**假性零差异**（V1 那 13 条被藏了整整一轮，是其 QC FAIL @46b3f79 根因）。
+# 故把「4 维齐备」写成派发单硬条，少一维即本站不 PASS。
+STAGE_CLAUSE = {
+    'S5': ('⑥b⚠对照面硬条（R-U1 结构化）：对 V1 期望对比**必须 4 维**'
+           '（匹配通道／结论L3对象／结论对象归属／**T5 语义门**），50 簇×4 维＝200 单元逐单元落盘；'
+           '**少一维即本站不 PASS**（缺维会让「对 V1 演进=0」变成假性零差异）；'
+           '某维 V1 侧缺列时如实记「V1 侧不可比」单列，不可跳过不计；'
+           '五桶（一致／规则演进／FAIL／批外行／批范围delta）合计须等于 200 或 200−V1不可比 并附算式。'),
+}
 rule = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%h', '--',
                        '05_技能底稿/命名治理规则.md'], capture_output=True, text=True).stdout.strip()
 lock_commit = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%h', '--',
@@ -51,5 +63,6 @@ print(f'''【派发自动化·{DOM}-{BATCH}】下一站 {nxt} → {seat}
 {lock_line or '④产物契约：' + nxt + ' 站标准产物+自证件（机械面全绿）'}
 ⑤产物契约：{nxt} 站标准产物+自证件（机械面全绿）
 ⑥验收断言：站级断言全绿+意图复述门（开工首动作复述目标，R-U3）
+{STAGE_CLAUSE.get(nxt, '')}
 ⑦上报：完成后评论 @catalog-lead（markdown 链接）
 （自动生成草稿，队长审后发出；连续 2 次异常回人工派发）''')
