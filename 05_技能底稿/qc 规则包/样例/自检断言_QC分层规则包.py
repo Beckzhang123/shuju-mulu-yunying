@@ -150,6 +150,31 @@ def main():
     chk('A14', '抽检分层四档全部 ≥25%（红线不被分层穿透）',
         bool(rates) and min(rates) >= 25, f'实测各档 {rates}，最小 {min(rates) if rates else None}%', '四档均 ≥25')
 
+    # A16 同步实查表==脚本现测（防手写快照撒谎）
+    sync_csv = os.path.join(ROOT, '样例', '双层同步实查_20261107.csv')
+    with open(sync_csv, encoding='utf-8-sig') as fh:
+        srows = list(csv.DictReader(fh))
+    bad_sync = []
+    _sk = {s['name']: s['id'] for s in (json.loads(subprocess.run(
+        ['multica', 'skill', 'list', '--output', 'json'], capture_output=True, text=True).stdout) or [])}
+    for row in srows:
+        if row['类型'] != 'skill':
+            continue
+        name = row['对象']
+        path = os.path.join(REPO, row['仓库路径'])
+        if not os.path.exists(path) or name not in _sk:
+            bad_sync.append((name, 'MISSING'))
+            continue
+        repo_txt = open(path, encoding='utf-8').read()
+        cloud_txt = (json.loads(subprocess.run(['multica', 'skill', 'get', _sk[name], '--with-content',
+                                                '--output', 'json'], capture_output=True, text=True).stdout) or {}).get('content') or ''
+        now = 'DIFF=0' if repo_txt.strip() == cloud_txt.strip() else 'DIFF!=0'
+        if now != row['结果']:
+            bad_sync.append((name, f"表记 {row['结果']} → 现测 {now}"))
+    chk('A16', '同步实查表所记状态==脚本现测（防手写快照过期）',
+        not bad_sync, f'失配 {bad_sync}' if bad_sync else f'{len(srows)-1} 行 skill 行全部与现测一致',
+        '失配 0')
+
     # A15 全文无 U+FFFD（编码损坏）
     bad_fffd = []
     for f in PACK:
