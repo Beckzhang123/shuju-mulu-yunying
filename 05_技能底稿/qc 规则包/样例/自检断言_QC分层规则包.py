@@ -34,6 +34,71 @@ def read(f):
         return fh.read()
 
 
+def pred_a19(tmpl):
+    """A19 判据：返回 (布尔, 实测串)。判据函数外提，供变异测试复用同一代码路径。"""
+    _f5_cols = ['`*变更类型`', '`操作场景`']
+    _f6_cols = ['`物理表名`', '`数据库名`', '`表名`', '`数据表`', '`字段`']
+    _miss_f5 = [c for c in _f5_cols if c not in tmpl]
+    _miss_f6 = [c for c in _f6_cols if c not in tmpl]
+    _has_f5_row = bool(re.search(r'\|\s*\*{0,2}F5 动作列', tmpl))
+    _has_f6_row = bool(re.search(r'\|\s*\*{0,2}F6 物理定位列', tmpl))
+    ok = _has_f5_row and _has_f6_row and not _miss_f5 and not _miss_f6
+    return ok, f'F5 行={_has_f5_row}／F6 行={_has_f6_row}／F5 缺列={_miss_f5}／F6 缺列={_miss_f6}'
+
+
+def pred_a20(tmpl):
+    """A20 判据：P8 在册＋改位项 ≥8＋F3 拆分标注。反向守卫：P8 未进 §4.2 改位表＝表类型变化无 P 项可归。"""
+    _p8 = re.search(r'\| P8 \|([^|]+)\|', tmpl)
+    _f3_split = ('→**P7**' in tmpl or '→**P8**' in tmpl) or ('P7' in tmpl.split('F3 判定列')[1][:200])
+    _n_pos = len(re.findall(r'\| P\d+ \|', tmpl))
+    ok = bool(_p8) and _n_pos >= 8 and _f3_split
+    return ok, f'P8 行={"在" if _p8 else "缺"}；改位项数 {_n_pos}；F3 拆分标注={_f3_split}'
+
+
+def pred_a21(tmpl):
+    """A21 判据：§4.4.1 物理定位分流规则＋源值逐字证据三要件（含"基线时点"封口条）。"""
+    _sec441 = tmpl.split('#### 4.4.1')[1].split('#### 4.4.2')[0]
+    # 首版只查关键词存在（源值逐字证据/改值/改位/P2/P5），变异测试 A21-i1 证明它**对删句失明**：
+    # 删掉规则句后下方"成立要件"小节仍含这些词，判据照样绿。改为按**句式**断言：
+    # 规则句必须同一行同时含「有…源值逐字证据…＝改值」与「无证据…＝改位」两个分支，缺一即红。
+    _rule = [ln for ln in _sec441.split('\n')
+             if 'F6' in ln and re.search(r'有[^。]{0,12}源值逐字证据[^。]{0,10}＝改值', ln)
+             and re.search(r'无证据[^。]{0,10}＝改位', ln)]
+    # 三要件各有专属锚点，不共用关键词（防一词多义互相顶替）
+    _req = {
+        '1': re.search(r'^1\. .*变更前已存在的上游产物', _sec441, flags=re.M),
+        '2': re.search(r'^2\. .*改后值逐字相等', _sec441, flags=re.M),
+        '3': re.search(r'^3\. .*基线时点的本列原值与该源值不等', _sec441, flags=re.M),
+    }
+    _miss = [k for k, v in _req.items() if not v]
+    ok = bool(_rule) and not _miss
+    return ok, f'规则句(双分支同行)={"在" if _rule else "缺"}；三要件缺项={_miss}'
+
+
+def pred_a22(tmpl):
+    """A22 判据：文档内嵌的逐列归口表 == 脚本从模板原件现生成（逐字节）。
+
+    这是「漏列」类缺陷的根本守卫：MUL-110 的成因就是手写覆盖清单漏了 5 类列。
+    只要有人加列/改列名/改归口而没重跑生成，这里立刻红。
+    """
+    import subprocess as _sp
+    _gen_path = os.path.join(ROOT, '样例', '四模板列分类.py')
+    _r = _sp.run([sys.executable, _gen_path], capture_output=True, text=True)
+    if _r.returncode != 0:
+        return False, f'生成脚本退出 {_r.returncode}：{_r.stderr.strip()[:200]}'
+    _want = _r.stdout.split('<!--')[0].rstrip('\n')
+    _m = re.search(r'<!-- BEGIN:COLCLASS.*?-->\n(.*?)\n> .*?\n<!-- END:COLCLASS -->', tmpl, flags=re.S)
+    if not _m:
+        return False, '文档缺 COLCLASS 标记块'
+    _got = _m.group(1).rstrip('\n')
+    if _got == _want:
+        _n = len([ln for ln in _want.split('\n') if ln.startswith('| ')]) - 1
+        return True, f'表体逐字节相等（数据行 {_n} 行）'
+    _gl, _wl = _got.split('\n'), _want.split('\n')
+    _diff = [(i, a[:40], b[:40]) for i, (a, b) in enumerate(zip(_gl, _wl)) if a != b][:3]
+    return False, f'表体不等：文档 {len(_gl)} 行 vs 现生成 {len(_wl)} 行；首差 {_diff}'
+
+
 def main():
     texts = {}
     # A1 五件正本齐备
@@ -146,6 +211,26 @@ def main():
           and f"{d['非新增检查动作合计']} 帖 = {d['非新增检查动作占比']}%" in g)
     chk('A13', '总纲豁免率数字==复算脚本实测输出（三方一致）',
         ok, f"脚本 N={d['分母·QC评论总数']}／豁免 {d['含近邻口径·复检豁免']}={d['含近邻占比']}%／合计 {d['非新增检查动作合计']}={d['非新增检查动作占比']}%", '总纲三处数字与脚本输出全等')
+
+    # A19 S9 列指纹 F5/F6 扩展在册（MUL-110 D8）：缺任一项＝S9 扩展未交付
+    _ok19, _m19 = pred_a19(tmpl)
+    chk('A19', 'S9 列指纹扩至 F5 动作列＋F6 物理定位列（列名逐字取自模板原件）',
+        _ok19, _m19, 'F5/F6 两行在册且缺列 0')
+
+    # A20 P8 改表类型/业务分类在册，且 P7↔P8 分工明确（P7=是否非业务表，P8=表类型）
+    _ok20, _m20 = pred_a20(tmpl)
+    chk('A20', 'P8「改表类型/业务分类」在册且 F3 判定列已拆分 P7/P8 归属',
+        _ok20, _m20, 'P8 在册＋改位项 ≥8＋F3 拆分标注在册')
+
+    # A21 物理定位列分流规则＋源值逐字证据三要件在册（封「以改值名义改位」）
+    _ok21, _m21 = pred_a21(tmpl)
+    chk('A21', 'F6 物理定位列分流规则（有源值逐字证据=改值，否则=改位）＋三要件在册',
+        _ok21, _m21, '分流规则齐＋三要件齐')
+
+    # A22 逐列归口总表 == 脚本从模板原件现生成（漏列的根守卫）
+    _ok22, _m22 = pred_a22(tmpl)
+    chk('A22', '文档内嵌逐列归口表 == 四模板原件现生成（四模板 65 列全覆盖，禁手改）',
+        _ok22, _m22, '逐字节相等')
 
     # A14 变量定义：抽检率分层全档均在 25% 以上（含 50% 异常态档）
     # 允许加粗标记（**50%**）——首版正则只认裸数字，50% 档被静默漏掉
