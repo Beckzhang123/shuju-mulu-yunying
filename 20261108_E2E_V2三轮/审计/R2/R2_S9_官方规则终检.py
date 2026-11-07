@@ -581,8 +581,10 @@ for _r in RULE:
         continue
     # RULE 结构：[编号, 章节, 规则句, 落点类型, 依据/事实, 实测数, 结果] → 依据在 idx=4
     _basis = str(_r[4]) if len(_r) > 4 else ""
-    _measured = str(_r[5]) if len(_r) > 5 else ""
-    _cited = set(_CITE_RE.findall(_basis + " " + _measured))
+    # O2 修复（QC @764ac9c）：原合并「依据+实测数」两列解析，导致「缺引用」可被实测数里的
+    # 任意真实编号绕开（实测：依据列删光编号、把 R3-4 塞进实测数列 → COV-3 仍 PASS）。
+    # 收窄为**只解析依据列**——依据列才是「该规则句由哪条断言承载」的声明位。
+    _cited = set(_CITE_RE.findall(_basis))
     if not _cited:
         _noinfo.append(_r[0]); continue
     _cited_all |= _cited
