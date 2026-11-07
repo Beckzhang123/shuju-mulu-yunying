@@ -23,6 +23,12 @@ import re
 import sys
 from collections import Counter, defaultdict
 
+
+# 补样 delta（幂等）：构建前确保批清单已 append（防基线包并发复位）
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("_appendmod", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "R2R3_补样_append.py"))
+_appendmod = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_appendmod)
+
 ROOT = "/home/knodo/catalog-workspace"
 BASE = os.path.join(ROOT, "20261107_E2E三轮测试")
 BATCH = os.path.join(BASE, "输入/R2_批清单.csv")
@@ -114,6 +120,7 @@ def load_source():
 
 
 def build():
+    _appendmod.ensure(BATCH, _appendmod.R2_ADD)
     batch = read_csv(BATCH)
     keys = [(x["表英文名称"], x["数据库名"]) for x in batch]
     san = {(r["表名"], r["数据库名"]): r for r in read_csv(SAN)}

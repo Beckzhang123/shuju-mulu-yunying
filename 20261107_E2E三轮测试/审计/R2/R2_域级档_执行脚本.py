@@ -17,6 +17,12 @@ import re
 
 import openpyxl
 
+
+# 补样 delta（幂等）：构建前确保批清单已 append（防基线包并发复位）
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("_appendmod", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "R2R3_补样_append.py"))
+_appendmod = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_appendmod)
+
 ROOT = "/home/knodo/catalog-workspace"
 BASE = os.path.join(ROOT, "20261107_E2E三轮测试")
 BATCH = os.path.join(BASE, "输入/R2_批清单.csv")
@@ -41,6 +47,8 @@ SCENES = [
     ("商家与关联关系", {"TRADER", "MERCHANT", "RELATION"}),
     ("财务与导入汇总", {"FIN", "IIF", "IMPORT", "SETTLE"}),
     ("统计基础表", {"STA", "STATS", "REPORT"}),
+    ("净发货与财务属性", {"DOMESTIC", "PROPERTY"}),
+    ("质检与拒收", {"QUALITY", "INSPECTION", "REJECTION"}),
     ("数据层", {"DATA"}),
 ]
 
@@ -121,6 +129,7 @@ def ds_join(counter):
 
 
 def build():
+    _appendmod.ensure(BATCH, _appendmod.R2_ADD)
     os.makedirs(OUT_DIR, exist_ok=True)
     os.makedirs(AUD_DIR, exist_ok=True)
     batch = read_csv(BATCH)
@@ -292,6 +301,8 @@ def build():
         l1 = krow[3] if krow and krow[3] else ""
         desc = krow[5] if krow and krow[5] else ""
         dist = collections.Counter({a: b for a, b in per[db].items() if a != "—"})
+        if l1:
+            dist = collections.Counter({a: b for a, b in dist.items() if a.split("/")[0] == l1})
         l2, conf, ev = "", "无证据", ""
         if dist:
             top, topn = dist.most_common(1)[0]
@@ -323,7 +334,7 @@ def build():
     db_dist = collections.Counter(k[1] for k in keys)
     vocab_type = collections.Counter(r[3] for r in vocabrows)
     L = []
-    L.append("# 财务管理域 · S0 域级档（E2E 第2轮：仓库＋商场扣费族 15 表）")
+    L.append("# 财务管理域 · S0 域级档（E2E 第2轮：仓库＋商场扣费族 18 表·含替身覆盖补样）")
     L.append("")
     L.append(f"- **规则版本**：{RULE_VERSION}｜**断言库**：acf8399")
     L.append(f"- **批清单**：`输入/R2_批清单.csv` @{BASE_COMMIT}（族切 15 表）")

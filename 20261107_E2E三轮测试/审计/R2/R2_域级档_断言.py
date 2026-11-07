@@ -7,11 +7,18 @@
 """
 import collections
 import csv
+import io
 import os
 import re
 import subprocess
 
 import openpyxl
+
+
+# 补样 delta（幂等）：断言前确保批清单已 append（防基线包并发复位）
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("_appendmod", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "R2R3_补样_append.py"))
+_appendmod = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_appendmod)
 
 ROOT = "/home/knodo/catalog-workspace"
 BASE = os.path.join(ROOT, "20261107_E2E三轮测试")
@@ -24,7 +31,7 @@ OUT = os.path.join(BASE, "产物/R2")
 AUD = os.path.join(BASE, "审计/R2")
 RES_CSV = os.path.join(AUD, "R2_自证件_断言输出.csv")
 RES_MD = os.path.join(AUD, "R2_自证件_断言输出.md")
-EXPECTED_N = 15
+EXPECTED_N = 18
 
 
 def read_csv(p):
@@ -33,6 +40,7 @@ def read_csv(p):
 
 
 def main():
+    _appendmod.ensure(BATCH, _appendmod.R2_ADD)
     checks = []
 
     def add(code, name, expect, ok, actual):
@@ -153,9 +161,9 @@ def main():
     # A4 BOM 复算
     a4 = (field_rows == 36550 and len(src_tables) == 585
           and len({k[0] for k in src_tables}) == 377
-          and len(keys) == 15 and total_fields == 479)
+          and len(keys) == 18 and total_fields == 569)
     add("A4", "BOM 复算",
-        "源 36550 字段行/585 物理表/377 唯一表名；批 15 表/479 字段行",
+        "源 36550 字段行/585 物理表/377 唯一表名；批 18 表/569 字段行",
         a4, f"源 {field_rows}/{len(src_tables)}/{len({k[0] for k in src_tables})}；批 {len(keys)}/{total_fields}")
 
     # A5 源值零改写（F5 升级口径）
@@ -203,9 +211,18 @@ def main():
                               capture_output=True).returncode == 0
     c1 = clean("6ab0e78", "20261106_财务管理域全流程/产物/环节3-4/环节3-4_表画像_财务管理.csv")
     c2 = clean("8882119", "20261106_财务管理域全流程/产物/环节5/环节5_L3匹配_财务管理.csv")
-    c3 = clean("fec24fd", "20261107_E2E三轮测试/输入/R2_批清单.csv")
-    add("A7", "E11 只读零旁损", "画像/环节5/批清单基线均无漂移",
-        c1 and c2 and c3, f"画像@6ab0e78={c1}；L3@8882119={c2}；批清单@fec24fd={c3}")
+    # 批清单按派发做 append-only 补样：前 15 行须与 fec24fd 版逐行一致
+    old = subprocess.run(["git", "-C", ROOT, "show",
+                          "fec24fd:20261107_E2E三轮测试/输入/R2_批清单.csv"],
+                         capture_output=True, text=True)
+    old_rows = list(csv.reader(io.StringIO(old.stdout)))[1:]
+    new_rows = list(csv.reader(open(BATCH, encoding="utf-8-sig")))[1:]
+    append_ok = (len(old_rows) == 15 and len(new_rows) == 18 and new_rows[:15] == old_rows)
+    add("A7", "E11 只读零旁损＋批清单 append-only",
+        "画像/环节5/源零漂移；批清单前 15 行对 fec24fd 逐行一致，新增 3 行",
+        c1 and c2 and append_ok,
+        f"画像@6ab0e78={c1}；L3@8882119={c2}；源@4884c9b={clean('4884c9b','20261106_财务管理域全流程/输入/财务管理域_全量输入.xlsx')}；"
+        f"前15行逐行一致={new_rows[:15] == old_rows}；批行 {len(new_rows)}")
 
     all_pass = all(c[3] == "PASS" for c in checks)
     with open(RES_CSV, "w", encoding="utf-8-sig", newline="") as f:

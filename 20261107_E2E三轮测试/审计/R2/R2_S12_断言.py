@@ -15,6 +15,12 @@ import sys
 
 import openpyxl
 
+
+# 补样 delta（幂等）：断言前确保批清单已 append（防基线包并发复位）
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("_appendmod", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "R2R3_补样_append.py"))
+_appendmod = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_appendmod)
+
 ROOT = "/home/knodo/catalog-workspace"
 BASE = os.path.join(ROOT, "20261107_E2E三轮测试")
 BATCH = os.path.join(BASE, "输入/R2_批清单.csv")
@@ -65,6 +71,7 @@ def bi_root(bi):
 
 
 def main():
+    _appendmod.ensure(BATCH, _appendmod.R2_ADD)
     checks = []
 
     def add(code, name, expect, ok, actual):
@@ -107,9 +114,9 @@ def main():
         "4 件产物 md5 逐一相同", idem, md5_txt + f"；两次一致={idem}")
 
     # ---------- A1 行数对账 ----------
-    a1 = len(prof) == len(bkeys) == 15 and set(pkeys) == set(bkeys)
+    a1 = len(prof) == len(bkeys) == 18 and set(pkeys) == set(bkeys)
     add("A1", "行数对账：产物==批清单==上游基线",
-        "三数相等（15）且双向差集空",
+        "三数相等（18）且双向差集空",
         a1, f"产物 {len(prof)} / 批清单 {len(bkeys)} / 期望面命中 {sum(1 for k in pkeys if k in exp)}；"
             f"双向差集 {sorted(set(pkeys) ^ set(bkeys))}")
 
@@ -122,7 +129,7 @@ def main():
 
     # ---------- A3 键唯一 ----------
     dup = [k for k, v in collections.Counter(pkeys).items() if v > 1]
-    a3 = len(pkeys) == len(set(pkeys)) == 15 and not dup
+    a3 = len(pkeys) == len(set(pkeys)) == 18 and not dup
     add("A3", "键唯一：物理键集合==行数", "重复 0",
         a3, f"{len(prof)} 行 / {len(set(pkeys))} 唯一键；重复 {len(dup)}")
 
@@ -141,16 +148,16 @@ def main():
 
     # ---------- A6 范围双向 ----------
     add("A6", "范围双向：产物键集==批清单键集", "超范围 0；缺口 0",
-        set(pkeys) == set(bkeys) and len(pkeys) == 15,
+        set(pkeys) == set(bkeys) and len(pkeys) == 18,
         f"超范围 {len(set(pkeys) - set(bkeys))}；缺口 {len(set(bkeys) - set(pkeys))}")
 
     # ---------- A7 判定证据底稿完整 ----------
     ev = read_csv(EVID)
     ev_keys = {(x["表英文名称"], x["数据库名"]) for x in ev}
-    ev_ok = (len(ev) == 15 and ev_keys == set(bkeys)
+    ev_ok = (len(ev) == 18 and ev_keys == set(bkeys)
              and all(x["BI根名"] and x["字段总数"] for x in ev))
     add("A7", "判定证据底稿完整（Bq2/Bq3/Bq4 回源载体）",
-        "15 行且键集==批清单；BI根名/字段数字段非空",
+        "18 行且键集==批清单；BI根名/字段数字段非空",
         ev_ok, f"底稿 {len(ev)} 行；键集一致={ev_keys == set(bkeys)}；空值 {sum(1 for x in ev if not x['BI根名'])}")
 
     # ---------- V6 互斥 ----------
@@ -255,9 +262,9 @@ def main():
     k_s2 = {(r["表英文名称"], r["数据库名"]) for r in kidx if r["面"] == "S2"}
     new_keys = {r["表英文名称"] + "@" + r["数据库名"] for r in kidx if r["键来源"] == "未登记新增"}
     k1 = (k_s1 == set(bkeys) and k_s2 == set(bkeys)
-          and not new_keys and len(kidx) == 30)
+          and not new_keys and len(kidx) == 36)
     add("K1", "键守恒：S1/S2 面键集 ⊆ 批清单键集 ∪ 已登记新增",
-        "零丢失·零未登记新增；两面各 15",
+        "零丢失·零未登记新增；两面各 18",
         k1, f"S1 面 {len(k_s1)} / S2 面 {len(k_s2)} / 批清单 {len(bkeys)}；"
             f"未登记新增 {len(new_keys)}；索引行 {len(kidx)}")
 
@@ -268,9 +275,9 @@ def main():
     # ---------- D1 对比分类完整 ----------
     cls = collections.Counter(r["分类"] for r in cmp_rows)
     compared = [r for r in cmp_rows if r["范围"] == "比对列"]
-    d1 = (len(compared) == 15 * len(COMPARE_COLS) and cls.get("③FAIL", 0) == 0
+    d1 = (len(compared) == 18 * len(COMPARE_COLS) and cls.get("③FAIL", 0) == 0
           and cls.get("①known-diff", 0) == 0)
-    add("D1", "期望面对比三级分类完整", "比对单元 448 全分类；FAIL=0；known-diff=0",
+    add("D1", "期望面对比三级分类完整", "比对单元 144 全分类；FAIL=0；known-diff=0",
         d1, f"比对单元 {len(compared)}；分类 {dict(cls)}")
 
     # ---------- I2 E11 零旁损 ----------
@@ -279,9 +286,17 @@ def main():
                               capture_output=True).returncode == 0
     c1 = git_clean("6ab0e78", "20261106_财务管理域全流程/产物/环节3-4/环节3-4_表画像_财务管理.csv")
     c2 = git_clean("4884c9b", "20261106_财务管理域全流程/输入/财务管理域_全量输入.xlsx")
-    c3 = git_clean("fec24fd", "20261107_E2E三轮测试/输入/R2_批清单.csv")
-    add("I2", "E11 只读零旁损", "期望面/源/批清单均无漂移",
-        c1 and c2 and c3, f"画像@6ab0e78={c1}；源@4884c9b={c2}；批清单@fec24fd={c3}")
+    import io as _io
+    _old = subprocess.run(["git", "-C", ROOT, "show",
+                           "fec24fd:20261107_E2E三轮测试/输入/R2_批清单.csv"],
+                          capture_output=True, text=True)
+    _orows = list(csv.reader(_io.StringIO(_old.stdout)))[1:]
+    _nrows = list(csv.reader(open(BATCH, encoding="utf-8-sig")))[1:]
+    _append_ok = (len(_orows) == 15 and len(_nrows) == 18 and _nrows[:15] == _orows)
+    add("I2", "E11 只读零旁损＋批清单 append-only",
+        "期望面/源零漂移；批清单前 15 行对 fec24fd 逐行一致，新增 3 行",
+        c1 and c2 and _append_ok,
+        f"画像@6ab0e78={c1}；源@4884c9b={c2}；前15行一致={_nrows[:15] == _orows}；批行 {len(_nrows)}")
 
     # ---------- 输出 ----------
     all_pass = all(c[3] == "PASS" for c in checks)
