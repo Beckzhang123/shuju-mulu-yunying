@@ -312,8 +312,60 @@ chk("R5-10", "① 物理键集与环节2 双向相等", "九列",
     {(col(r[0]), col(r[1]), col(r[3])) for r in D1D} == set(S12K), f"{len({(col(r[0]),col(r[1]),col(r[3])) for r in D1D})}/{len(S12K)}", "全量")
 
 # R2 特有四项
-chk("R7-1", "6 行高置信标「待人工审批后方可批量执行」（高置信≠已执行）", "派发单⑤.1",
-    sum(1 for r in D4 if "待人工审批后方可批量执行" in col(r[11])) == 6, "6/6", "全量逐行")
+# ── R7-1（2026-11-08 补强·QC 必改 1 条）───────────────────────────────────────
+# 【本断言为负向守卫，防「高置信被写成已执行」】
+# 原 R7-1 只做正向计数（「备注含待审批句」== 6），数据面合规但断言面完全没守否定面：
+# QC 变异 M2b 给某高置信行追加「（已于本批执行挂载）」→ 51 项仍全绿。
+# 补强后：先剔除「非已执行」类否定句，再要求可执行表述命中 0。
+# ⚠ 处方正则 `已执行|可直接执行|已完成挂载|立即执行|批量导入|已导入` 抓不到 M2b 的实际措辞
+#   「已于本批执行挂载」（"已"与"执行"之间夹了"于本批"），故 EXEC 追加 `已…执行/挂载/导入`
+#   的间隔式分支；否则「加了负向断言仍漏 M2b」，等于守卫装了个假的。
+EXEC = re.compile(r"已执行|可直接执行|已完成挂载|立即执行|批量导入|已导入"
+                  r"|已[^；;，,。\s]{0,10}?(?:执行|挂载|导入)")
+# 否定句：非/未/不得/禁止/不可/不能/尚未/没有/并未 … (已)执行|挂载|导入
+NEG = re.compile(r"(?:非|未|不得|禁止|不可|不能|尚未|没有|并未)"
+                 r"[^；;，,。]{0,10}?(?:已)?(?:执行|挂载|导入)")
+def r71_negative(rows):
+    """R7-1 负向子句（可复用：变异测试调用同一函数，确保「测的就是守卫本身」而非另写一份）。
+    高置信行剔除否定句后，可执行表述必须 0 命中。
+    返回 (正向高置信行数, 违例列表[(表名, [命中的可执行词])])。"""
+    hi = [r for r in rows if "待人工审批后方可批量执行" in col(r[11])]
+    bad = [(col(r[3]), EXEC.findall(NEG.sub("", col(r[11])))) for r in hi]
+    return len(hi), [(t, h) for t, h in bad if h]
+
+
+_hi_n, _hi_exec = r71_negative(D4)
+chk("R7-1", "6 行高置信标「待人工审批后方可批量执行」（高置信≠已执行）"
+            "＋负向守卫：剔除否定句后不得出现任何可执行表述",
+    "派发单⑤.1/QC必改1",
+    _hi_n == 6 and not _hi_exec,
+    f"正向 {_hi_n}/6；负向违例 {len(_hi_exec)}"
+    + (f"：{_hi_exec[:2]}" if _hi_exec else ""), "全量逐行（正向+负向）")
+# ── R7-1b 变异复现（可失败性证明·不新增检查项，复用 r71_negative 本体）──────────
+# 目的：证明加严后的 R7-1 负向子句**能返红**，不是恒真装饰。
+# 变异 M2b（QC 原样）：给首个高置信行备注追加「（已于本批执行挂载）」。
+# 判据：基线违例 0 → 变异后违例 ≥1；且正向计数仍为 6（说明只有负向子句变红）。
+_mut = [list(r) for r in D4]
+_hi_idx = next(j for j, r in enumerate(_mut) if "待人工审批后方可批量执行" in col(r[11]))
+_mut[_hi_idx][11] = col(_mut[_hi_idx][11]) + "（已于本批执行挂载）"
+_mut_n, _mut_bad = r71_negative(_mut)
+r71_mutation = {
+    "变异": "M2b：给首个高置信行备注追加「（已于本批执行挂载）」",
+    "变异行": col(_mut[_hi_idx][3]),
+    "正向计数_变异后": _mut_n,
+    "负向违例_基线": len(_hi_exec),
+    "负向违例_变异后": len(_mut_bad),
+    "变异命中词": _mut_bad[0][1] if _mut_bad else [],
+    "返红": bool(_mut_n == 6 and not _hi_exec and _mut_bad),
+}
+# 处方正则对照（证明为什么必须加强 EXEC，而非照抄处方）
+_EXEC_PRESCRIBED = re.compile(r"已执行|可直接执行|已完成挂载|立即执行|批量导入|已导入")
+r71_mutation["处方正则对变异命中"] = _EXEC_PRESCRIBED.findall(
+    "（已于本批执行挂载）") or "无（照抄处方会漏掉 M2b）"
+print(("PASS " if r71_mutation["返红"] else "FAIL ")
+      + "R7-1b | 变异 M2b 复现：加严后返红（可失败性证明） | "
+      + f"基线违例 {len(_hi_exec)} → 变异后 {len(_mut_bad)}；命中 {r71_mutation['变异命中词']}")
+
 chk("R7-2", "1 行路径冲突标「待人工确认」且未自选", "派发单⑤.2",
     sum(1 for r in D4 if "路径待人工确认" in col(r[11])) == 1, "1/1", "全量逐行")
 chk("R7-3", "9 行 MUL-98 裁定逐行标「人工拍板」＋来源（不归机器判定）", "派发单⑤.3",
@@ -354,6 +406,9 @@ chk("R6-5", "折叠取值留痕件在位且与源一致（键内分歧 4）", "R
     f"件行数 {len(list(csv.reader(open(f'{AUD}/{F8}', encoding='utf-8-sig')))) - 1}；填写说明含指针", "R1 教训")
 
 NF = sum(1 for x in REC if x[3] == "FAIL"); NP = len(REC) - NF
+if not r71_mutation["返红"]:          # 守卫若对 M2b 不返红，等同没装
+    print("FAIL R7-1b | 变异 M2b 未返红——负向守卫失效")
+    NF += 1
 print(f"\n=== 全量终检：{NP} PASS / {NF} FAIL / {len(REC)} 项 ===")
 with open(f"{AUD}/R2_S8_自检记录_全量终检.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
@@ -362,7 +417,9 @@ with open(f"{AUD}/R2_S8_自检记录_全量终检.csv", "w", encoding="utf-8-sig
         w.writerow(r)
 with open(f"{AUD}/R2_S8_终检汇总_财务管理.json", "w", encoding="utf-8") as f:
     json.dump({"检查项": len(REC), "PASS": NP, "FAIL": NF, "例外": 0, "待确认": 0,
-               "md5": rc, "基线": BASE}, f, ensure_ascii=False, indent=1)
+               "md5": rc, "基线": BASE,
+               "R7-1负向守卫变异复现": r71_mutation,
+               "R7-1变异返红": r71_mutation["返红"]}, f, ensure_ascii=False, indent=1)
 
 # 报告
 L = ["# R2-S8 全量终检报告（官方规则契约断言·全量非抽样）\n",
