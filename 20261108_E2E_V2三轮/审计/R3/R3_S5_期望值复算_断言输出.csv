@@ -1,0 +1,24 @@
+﻿断言号,结果,说明
+A0,PASS,输入基线 @1713ce4 零漂移：产物/R3/S34_L4归并表_财务管理.csv
+A0,PASS,输入基线 @1713ce4 零漂移：产物/R3/S12_画像_财务管理.csv
+A0,PASS,输入基线 @1713ce4 零漂移：产物/R3/S12_补全面_财务管理.csv
+A0,PASS,输入基线 @1713ce4 零漂移：产物/R3/R3_L1L2建议_财务管理.csv
+A0,PASS,输入基线 @c6d34cb 零漂移：输入/R3_批清单.csv
+A1,PASS,N 现取 8；批清单 8
+A2,PASS,614 权威 L3 装载 614；在册 L3 名集
+A3,PASS,"S0 L2 出口装载 4 库 {'etcloud_his': '税务管理', 'CMB_CPS': '资产管理', 'retail_tax': '税务管理', 'retail_nc': '费用管理'}"
+A4,PASS,内容角色「汇率」可映射通道（BIP_BD_EXCHANGERATE）
+A4,PASS,内容角色「字典」可映射通道（CBS_CEB_PURPOSE）
+A4,PASS,内容角色「汇率」可映射通道（STA_EXCHANGE_RATE）
+A4,PASS,内容角色「申报主表」可映射通道（sb_zzs_ybnsr）
+A4,PASS,内容角色「附表」可映射通道（sb_zzs_ybnsr_fb4_sedjqk）
+A4,PASS,内容角色「附表」可映射通道（sb_zzs_ybnsr_fb5_bdcfqdkb）
+A4,PASS,内容角色「底稿」可映射通道（t_real_small_vat_drafts）
+A4,PASS,内容角色「底稿」可映射通道（t_vat_additional_charges_drafts）
+A5,PASS,期望面 8 行 == N 8
+A6,PASS,L2 单出口（并列特例）：retail_tax 消费 L2 == S0 出口值「税务管理」（违 0）
+A6b,PASS,S5 不自行复算 L2：8 行 L2 全部 == 614 锚点该 L3 的 L2（L3→L2 查表，无众数/占比计算）
+A6c,PASS,库级出口≠L3级归属 2 行已逐表登记（BIP_BD_EXCHANGERATE@CMB_CPS 库级资产管理／L3级财务主数据；STA_EXCHANGE_RATE@retail_nc 库级费用管理／L3级财务主数据）——两套口径，不计违例
+A7,PASS,防回填硬闸：读取产物 S5_* 次数 = 0
+A8,PASS,"通道枚举合法 {'T2': 3, 'T4': 3, 'T1': 2}"
+A9,PASS,通道与环节5 原判逐表一致（S5 审校未翻案）
