@@ -348,6 +348,21 @@ chk("R7-2", "H1 行备注含「挂接目标待裁（H1）…本件不填 L4」�
     and sum(1 for r in D4 if "路径待人工确认" in col(r[11])) == 0
     and sum(1 for r in D4 if "⚠" in col(r[11])) == 0,
     f"H1 行 {len(_h1rows)}/1；L4 箭头 0；其余行冲突文案注入 0", "全量逐行")
+# ── R7-2b 暂缓清单须含 H1 行且指针可解析（QC @f4bb42b 次要①：原断言只校验④内备注，
+#    无一条校验「暂缓清单必须含该 H1 行」——M3 变异删行后规则断言全绿即实证此盲区）──────
+_h1def = [r for r in DEF if "待 Owner 裁定" in " ".join(str(v) for v in r) or "H1" in " ".join(str(v) for v in r)]
+_h1ptr_ok = False
+if len(_h1def) == 1:
+    # 指针在最后一列（行末）；只取该列，避免把「原因」列里的 .md 字样拼进来
+    _ptr = str(_h1def[0][-1])
+    _cand = [t for t in _ptr.split("；") if ".md" in t]
+    _first = _cand[0].split(" 第八节")[0].strip() if _cand else ""
+    _h1ptr_ok = bool(_first) and os.path.exists(os.path.join(REPO, _first)) and "第八节" in _ptr
+chk("R7-2b", "暂缓清单须含 H1 行（分类=待 Owner 裁定）且其来源指针首段路径可解析",
+    "QC @f4bb42b 次要①",
+    len(_h1def) == 1 and _h1ptr_ok,
+    f"H1 暂缓行 {len(_h1def)}/1；指针可解析 {_h1ptr_ok}", "全量")
+
 chk("R7-3", "3 行 MUL-98 裁定逐行标「人工拍板」＋来源（不归机器判定）", "派发单⑤.3",
     sum(1 for r in D4 if "MUL-98 裁定正本 @fec24fd" in col(r[11])) == 3
     and sum(1 for r in D4 if "人工拍板（MUL-98 裁定键）" in col(r[11])) == 3, "3/3", "全量逐行")
