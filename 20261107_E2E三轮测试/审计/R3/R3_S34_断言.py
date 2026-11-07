@@ -609,6 +609,102 @@ def main():
         f'分组 {len(grp_l4)}；分裂组 {len(split)} {list(split.items())[:3]}；'
         f'其中无背书 {len(bad_split)} {list(bad_split.items())[:2]}', not bad_split)
 
+    # ══ A46 通用扫描：正文「N 库／N 对／单对象库／登记键 N 个」类计数声明逐一 == 产物复算 ══
+    # F1（共置对 1≠0＋N1 漏登记）与 F2（汇率两表键数虚记）同族：由 db 对象集与字段源现算，禁手写快照。
+    _db_objs = defaultdict(set)
+    for r in l4:
+        _db_objs[r['数据库名']].add(r['归属L3'])
+    _db_objs = {k: sorted(v) for k, v in _db_objs.items()}
+    _single = [k for k, v in _db_objs.items() if len(v) == 1]
+    _multi = {k: v for k, v in _db_objs.items() if len(v) > 1}
+    _n_pairs = sum(len(v) * (len(v) - 1) // 2 for v in _db_objs.values())
+
+    def _rk(key):                      # 单表登记键（与 §2.1 同口径：pool ∩ 全域25键）
+        return sorted(set(pool.get(key, set())) & set(reg))
+
+    def _ork(l3):                      # 单对象登记键并集
+        s = set()
+        for r in l4:
+            if r['归属L3'] == l3:
+                s |= set(_rk(f"{r['数据库名']}.{r['表英文名称']}"))
+        return s
+
+    _pair_shared = {}
+    for _db, _objs in _multi.items():
+        for _i in range(len(_objs)):
+            for _j in range(_i + 1, len(_objs)):
+                _pair_shared[(_objs[_i], _objs[_j])] = len(_ork(_objs[_i]) & _ork(_objs[_j]))
+    _fy_tabs = {f"{r['数据库名']}.{r['表英文名称']}": _rk(f"{r['数据库名']}.{r['表英文名称']}")
+                for r in l4 if r['归属L3'] == '财务结算基础信息'}
+    _grp = defaultdict(list)
+    for _r in l4:
+        _grp[(_r['归属L3'], _r['内容角色'])].append(_r)
+    _nconv = len([1 for _v in _grp.values()
+                  if len(_v) >= 2 and len({x['归属候选L4'] for x in _v}) == 1
+                  and any(x['MUL-98裁定值'] != '—' for x in _v)])
+    _fy_by_en = {(k.split('.', 1)[1] if '.' in k else k): v for k, v in _fy_tabs.items()}
+    _decls46 = [
+        ('§2.2 强共键对数', r'强共键对象对 \*\*(\d+) 对\*\*', [len(strong)]),
+        ('§2.2 汇率表登记键数', r'`STA_EXCHANGE_RATE` 携带 (\d+) 个登记键',
+         [len(_fy_by_en.get('STA_EXCHANGE_RATE', []))]),
+        ('输入基线四元组', r'R3 批清单 @\w+（(\d+) 表／(\d+) 唯一表名／(\d+) 库／(\d+) 字段行）',
+         [len(l4), len({r['表英文名称'] for r in l4}), len(_db_objs),
+          sum(int(r['字段数']) for r in l4)]),
+        ('§4 判据B 角色组数', r'判据B 按内容角色组（(\d+) 组', [len(_grp)]),
+        ('§8 R-N3 簇内收敛组数', r'主表 \d+ 行立实体；[^|]*挂载不新建 \d+ 行；簇内收敛 (\d+) 组', [_nconv]),
+        ('§11 簇内收敛组数', r'另 (\d+) 组簇内收敛', [_nconv]),
+        ('§2.3 标题库数', r'同库共置登记（DB 源·本批 (\d+) 库）', [len(_db_objs)]),
+        ('§2.3 注记四元组', r'本批 (\d+) 库中 (\d+) 库单对象、CMB_CPS 承载 (\d+) 对象 → 跨对象共置对 \*\*(\d+)\*\*',
+         [len(_db_objs), len(_single), sum(len(v) for v in _multi.values()), _n_pairs]),
+        ('§6 N1 四元组', r'\| N1 \|[^|]*\| 本批 (\d+) 库中 (\d+) 库单对象、CMB_CPS 承载 (\d+) 对象 → 跨对象共置对 (\d+)',
+         [len(_db_objs), len(_single), sum(len(v) for v in _multi.values()), _n_pairs]),
+        ('§6 N2 强对数', r'本批强对 (\d+) 对已全列', [len(strong)]),
+        ('§7 H1 强对数', r'§2\.2 全部 (\d+) 对', [len(strong)]),
+        ('§1 合计四元组', r'合计：\*\*(\d+) 对象／(\d+) 表实例／(\d+) 字段行／(\d+) 库\*\*',
+         [N_OBJ, len(l4), sum(int(r['字段数']) for r in l4), len(_db_objs)]),
+        ('§1 标题对象数', r'参与对象清单（(\d+) 个 L3 业务对象）', [N_OBJ]),
+        ('§3 关系实体数', r'关系实体立 (\d+) 个', [0]),
+    ]
+    _a46_bad, _a46_miss, _a46_spans = [], [], []
+    for _label, _pat, _exp in _decls46:
+        _ms = list(re.finditer(_pat, md, re.S))
+        if len(_ms) != 1:
+            _a46_miss.append(f'{_label}(命中{len(_ms)})')
+            continue
+        _got = [int(x) for x in _ms[0].groups()]
+        if _got != _exp:
+            _a46_bad.append(f'{_label}: 正文{_got}≠复算{_exp}')
+        _a46_spans.append(_ms[0].span())
+    # 单对象库口径：正向断言「N 库中 M 库单对象」原值，反向禁止「每库只承载 1 个对象/零跨对象证据」类旧句
+    _stale = [s for s in ('每库只承载 1 个对象', '零跨对象证据', '跨对象共置对 0；', '均为单对象库')
+              if s in md]
+    # 共置表逐行：每个库的「跨对象共置对」列 == C(k,2) 复算
+    _row_bad = []
+    for _m in re.finditer(r'\| (\S+) \| (\d+) \| ([^|]+) \| 共置证据（B−）；跨对象共置对 (\d+) \|', md):
+        _db, _n, _objs, _pairs = _m.group(1), int(_m.group(2)), _m.group(3), int(_m.group(4))
+        _cnt = len([o for o in _objs.split('、') if o.strip()])
+        if _cnt * (_cnt - 1) // 2 != _pairs or _cnt != len(_db_objs.get(_db, [])):
+            _row_bad.append((_db, _cnt, _pairs))
+    # 未受控兜底：遮蔽已核对区间后，凡仍出现「N 库/N 对/N 组」即 FAIL
+    _masked46 = list(md)
+    for _a, _b in _a46_spans:
+        for _i in range(_a, _b):
+            _masked46[_i] = '#'
+    _masked46 = ''.join(_masked46)
+    # 「N 对象」整体先吃掉（属对象数声明，非库/对声明），避免 "3 对象" 被误切为 "3 对"
+    _masked46 = re.sub(r'\d+ 对象', lambda m: '#' * len(m.group(0)), _masked46)
+    for _wp in (r'@[0-9a-f]{7,}', r'\d{2}/\d{2}/\d{2} 表', r'36,550 行', r'≥\d+', r'\d+\.\d+',
+                r'MUL-98 行\d+-\d+', r'§\d+', r'L\d+', r'[A-Z]-\d+', r'[PNQBSHRT]\d+[a-z]?',
+                r'\d+%', r'\d+ 位', r'\d+ 列', r'\d+ 轮', r'\d+ 道', r'\d+ 张'):
+        _masked46 = re.sub(_wp, lambda m: '#' * len(m.group(0)), _masked46)
+    _left46 = [m.group(0) for m in
+               re.finditer(r'(?<![A-Za-z0-9_])\d[\d,]*\s*(?:库|对|组|族|条)', _masked46)]
+    chk('A46', '通用扫描：正文「N 库／N 对／单对象库／登记键 N 个」类计数声明逐一 == 产物复算',
+        '声明全等；旧句残留 0；未匹配 0；未覆盖 0；共置表逐行复算一致',
+        f'受控 {len(_a46_spans)} 组；不等 {_a46_bad}；未匹配 {_a46_miss}；旧句 {_stale}；'
+        f'共置行 {len(_row_bad)} 不符 {_row_bad[:2]}；未覆盖 {_left46}',
+        not _a46_bad and not _a46_miss and not _stale and not _row_bad and not _left46)
+
     # ── 输出 ──
     npass = sum(1 for r in RESULTS if r['结论'] == 'PASS')
     total = len(RESULTS)

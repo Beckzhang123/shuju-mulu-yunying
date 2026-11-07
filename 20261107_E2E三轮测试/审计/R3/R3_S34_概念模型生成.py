@@ -24,6 +24,42 @@ for r in rows:
     l3_rows[r['l3']] += r['field_rows']
 role_cnt = Counter(r['role'] for r in rows)
 
+# ── 跨对象共置对 / 登记键覆盖：全部由 rows+fields 现算（禁手写快照，R3-S3-4 F1/F2 根因）──
+db_objs = defaultdict(set)
+for r in rows:
+    db_objs[r['db']].add(r['l3'])
+db_objs = {k: sorted(v) for k, v in db_objs.items()}
+single_dbs = [k for k, v in db_objs.items() if len(v) == 1]
+multi_dbs = {k: v for k, v in db_objs.items() if len(v) > 1}
+n_db_pairs = sum(len(v) * (len(v) - 1) // 2 for v in db_objs.values())
+
+
+def _regkeys(key):
+    return sorted({f.upper() for f, _ in d['fields'][key]} & set(d['refkeys']))
+
+
+def _obj_regkeys(l3):
+    s = set()
+    for r in rows:
+        if r['l3'] == l3:
+            s |= set(_regkeys(r['key']))
+    return s
+
+
+coloc_pairs = []
+for db, objs in sorted(multi_dbs.items()):
+    for i in range(len(objs)):
+        for j in range(i + 1, len(objs)):
+            a, b = objs[i], objs[j]
+            coloc_pairs.append((db, a, b, sorted(_obj_regkeys(a) & _obj_regkeys(b))))
+_pairs_txt = '；'.join(f"{db}：{a}×{b}（共享登记键 {len(sh)}，归 N1）"
+                      for db, a, b, sh in coloc_pairs)
+_fy = [r for r in rows if r['l3'] == '财务结算基础信息']
+_carry = [(r['en'], _regkeys(r['key'])) for r in _fy if _regkeys(r['key'])]
+_nocarry = [r['en'] for r in _fy if not _regkeys(r['key'])]
+_carry_txt = '；'.join(f"`{n}` 携带 {len(k)} 个登记键（{'/'.join(k)}）" for n, k in _carry)
+_nocarry_txt = ('；' + '、'.join(f"`{n}`" for n in _nocarry) + ' 无登记键') if _nocarry else ''
+
 L = []
 A = L.append
 A("# 环节6 概念模型（R3 批·汇率＋税＋付款用途族·毕业轮·3 个 L3 对象）")
@@ -79,7 +115,7 @@ A("")
 A(f"### 2.2 跨对象强共键对（共享引用键 ≥{eng.STRONG_PAIR_MIN_KEYS}）")
 A("")
 A(f"> 强共键对象对 **{len(d['strong'])} 对**（本批口径）。**全部源自「财务结算基础信息」对象**"
-  f"（汇率两表携带 ORIGIN_*/SERVICE_CLASSIFY_NO/ZONE_NO 四个登记键）；税族与付款用途族无登记引用键，"
+  f"（{_carry_txt}{_nocarry_txt}）；税族与付款用途族无登记引用键，"
   f"与外部对象无强共键对——这是本批与 R1/R2 的显著差异（R2 有 14 强对）。")
 A("")
 A("| # | 对象A | 对象B | 共享键数 | 共享键 | 方向建议 | 基数建议 | 置信 |")
@@ -88,7 +124,7 @@ for i, (a, b, ks) in enumerate(d['strong'], 1):
     A(f"| S{i} | {a} | {b} | {len(ks)} | {'、'.join(ks)} | 待定性（H1） | 待定性 | B（FK 实测） |")
 A("")
 
-A("### 2.3 同库共置登记（DB 源·本批 5 库）")
+A(f"### 2.3 同库共置登记（DB 源·本批 {len(db_objs)} 库）")
 A("")
 A("| 库（原样） | 本批表数 | 涉及对象 | 处置 |")
 A("|---|---|---|---|")
@@ -98,7 +134,9 @@ for db, n in sorted(db_cnt.items(), key=lambda x: -x[1]):
     pairs = len(objs) * (len(objs) - 1) // 2
     A(f"| {db} | {n} | {'、'.join(objs)} | 共置证据（B−）；跨对象共置对 {pairs} |")
 A("")
-A("> 本批 5 库**每库只承载 1 个对象**（单对象库）→ 同库共置**零跨对象证据**；"
+A(f"> 本批 {len(db_objs)} 库中 {len(single_dbs)} 库单对象、"
+  f"{'、'.join(multi_dbs.keys()) or '无'} 承载 {sum(len(v) for v in multi_dbs.values())} 对象 → "
+  f"跨对象共置对 **{n_db_pairs}**（{_pairs_txt or '无'}）；"
   "跨对象关联只能来自引用键（§2.2），这进一步说明本批对象间耦合度低。")
 A("")
 
@@ -199,7 +237,9 @@ A("## 6. 评估未建边清单（防御记录）")
 A("")
 A("| # | 类别 | 不建理由（本批证据） |")
 A("|---|---|---|")
-A("| N1 | 仅同库共置、无共享引用键的对象对 | 本批 5 库均为单对象库 → 跨对象共置对 0 |")
+A(f"| N1 | 仅同库共置、无共享引用键的对象对 | 本批 {len(db_objs)} 库中 {len(single_dbs)} 库单对象、"
+  f"{'、'.join(multi_dbs.keys()) or '无'} 承载 {sum(len(v) for v in multi_dbs.values())} 对象 → "
+  f"跨对象共置对 {n_db_pairs}（{_pairs_txt or '无'}） |")
 A(f"| N2 | 键交叠对象对不逐对展开 | 本批强对 {len(d['strong'])} 对已全列（全部源自财务结算基础信息）；单键对由 §2.1 星型登记覆盖 |")
 A("| N3 | 跨库同名表不单独建对象与边 | 本批 9 表 9 唯一表名，**跨库同名族 0**（无镜像） |")
 A("| N4 | 非业务表不产生对象或边 | 本批 9 表画像 `是否非业务表` 全为「否」 |")
