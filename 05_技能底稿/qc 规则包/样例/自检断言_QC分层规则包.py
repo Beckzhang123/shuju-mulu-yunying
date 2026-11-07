@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""QC 分层规则包（MUL-104）自检断言 —— 独立重算，不采信撰写时的自我声明。
+
+断言对象：05_技能底稿/qc 规则包/ 下 5 件正本 + 3 件样例
+输出：审计/自检记录_QC分层规则包_MUL104.csv（编号,断言,期望,结论,实测）
+用法：python3 自检断言_QC分层规则包.py
+"""
+import csv
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 05_技能底稿/qc 规则包
+REPO = os.path.dirname(os.path.dirname(ROOT))                        # 仓库根
+PACK = [f for f in ('00_总纲_QC分层.md',
+                    '01_qc-meta_规则包_S0-S2.md',
+                    '02_qc-model_规则包_S3-S6.md',
+                    '03_qc-template_规则包_S7-S9.md',
+                    '04_迁移说明_QC分层落地.md')]
+RULE_COMMIT = '49db911'
+ROWS = []
+
+
+def chk(code, desc, cond, measured, expect=''):
+    ROWS.append((code, desc, expect, 'PASS' if cond else 'FAIL', measured))
+    print(('[PASS] ' if cond else '[FAIL] ') + code + ' ' + desc + ' | ' + measured)
+    return cond
+
+
+def read(f):
+    with open(os.path.join(ROOT, f), encoding='utf-8') as fh:
+        return fh.read()
+
+
+def main():
+    texts = {}
+    # A1 五件正本齐备
+    missing = [f for f in PACK if not os.path.exists(os.path.join(ROOT, f))]
+    chk('A1', '五件正本齐备', not missing, f'实存 {len(PACK)-len(missing)}/{len(PACK)}；缺 {missing}', '缺件 0')
+    for f in PACK:
+        if os.path.exists(os.path.join(ROOT, f)):
+            texts[f] = read(f)
+
+    total = sum(len(t) for t in texts.values())
+    chk('A2', '正本非空（每件 ≥800 字符）', all(len(t) >= 800 for t in texts.values()),
+        '逐件字符数 ' + str({f[:6]: len(t) for f, t in texts.items()}), '每件 ≥800')
+
+    # A3 三规则包覆盖 S0-S9 无缺无重
+    meta, model, tmpl = texts['01_qc-meta_规则包_S0-S2.md'], texts['02_qc-model_规则包_S3-S6.md'], texts['03_qc-template_规则包_S7-S9.md']
+    cover = {}
+    for s in ['S0', 'S1', 'S2']:
+        cover[s] = meta.count(s) >= 2
+    for s in ['S3', 'S4', 'S5', 'S6']:
+        cover[s] = model.count(s) >= 2
+    for s in ['S7', 'S8', 'S9']:
+        cover[s] = tmpl.count(s) >= 2
+    chk('A3', '三规则包覆盖 S0-S9 十站，每站至少 2 处引用',
+        all(cover.values()), str(cover), 'S0-S9 十站全覆盖')
+
+    # A4 无跨包重号（同一断言码不得在另一包重复定义）
+    codes = {}
+    for name, t in (('meta', meta), ('model', model), ('tmpl', tmpl)):
+        codes[name] = set(re.findall(r'\| ((?:M|B|C)[A-Z]\d[A-Za-z0-9-]*|R\d|T\d+|V\d+|P\d) \|', t))
+    overlap_mm = codes['meta'] & codes['model']
+    overlap_mt = codes['meta'] & codes['tmpl']
+    overlap_ml = codes['model'] & codes['tmpl']
+    chk('A4', '三包断言码不重叠（防同一码两处不同定义）',
+        not (overlap_mm or overlap_mt or overlap_ml),
+        f'meta∩model={sorted(overlap_mm)}／meta∩tmpl={sorted(overlap_mt)}／model∩tmpl={sorted(overlap_ml)}', '三包两两交集为空')
+
+    # A5 规则版本 commit 全文一致且为真 commit
+    bad_ver = [f for f, t in texts.items() if 'K16@' in t and f'K16@`{RULE_COMMIT}`' not in t]
+    ver_ok = subprocess.run(['git', '-C', REPO, 'cat-file', '-e', RULE_COMMIT + '^{commit}'],
+                            capture_output=True).returncode == 0
+    chk('A5', f'规则版本=K16@{RULE_COMMIT} 且 commit 实存',
+        not bad_ver and ver_ok, f'版本串不一致文件 {bad_ver}；git cat-file -e {RULE_COMMIT} 退出 {0 if ver_ok else 1}', '版本串全一致且 commit 可取')
+
+    # A6 R-N1/2/3 三条各自成节（qc-model 核心）
+    rn = {n: len(re.findall(rf'R-N{n}', model)) for n in (1, 2, 3)}
+    chk('A6', 'qc-model 含 R-N1/R-N2/R-N3 三条独立节', all(v >= 3 for v in rn.values()), str(rn), '每条 ≥3 处')
+
+    # A7 每包都声明抽检率与自证件（不得有包缺这两项）
+    miss_25 = [f for f, t in texts.items() if f != '04_迁移说明_QC分层落地.md' and '25' not in t]
+    miss_self = [f for f, t in texts.items() if f != '04_迁移说明_QC分层落地.md' and '自证件' not in t]
+    chk('A7', '三规则包均声明抽检率(25%)与自证件契约', not miss_25 and not miss_self,
+        f'缺25%={miss_25}；缺自证件={miss_self}', '缺项 0')
+
+    # A8 25% 下限措辞不得出现"15-20"作为现行口径
+    bad_lower = []
+    for f in ('00_总纲_QC分层.md', '01_qc-meta_规则包_S0-S2.md'):
+        for m in re.finditer(r'15-20%', texts[f]):
+            ctx = texts[f][max(0, m.start() - 60):m.end() + 20]
+            if '旧口径' not in ctx and '现状' not in ctx:
+                bad_lower.append((f, ctx.strip()[:60]))
+    chk('A8', '「15-20%」只以旧口径/现状身份出现，不作现行标准', not bad_lower, str(bad_lower), '违例 0')
+
+    # A9 判定可复现断言存在且为"第一条"语义
+    r1 = re.search(r'判定可复现断言（\*\*断言门第一条\*\*', model) or ('判定可复现' in model and '第一条' in model)
+    chk('A9', 'qc-model 载明「判定可复现=断言门第一条」', bool(r1),
+        '命中：' + ('是' if r1 else '否'), '载明存在')
+
+    # A10 S9 改值/改位两清单齐备且互斥
+    has_val = '改值清单' in tmpl
+    has_pos = '改位清单' in tmpl
+    n_val = len(re.findall(r'\| V\d+ \|', tmpl))
+    n_pos = len(re.findall(r'\| P\d+ \|', tmpl))
+    chk('A10', 'S9 改值清单(≥8项)与改位清单(≥7项)齐备',
+        has_val and has_pos and n_val >= 8 and n_pos >= 7, f'改值 {n_val} 项／改位 {n_pos} 项', '改值≥8 且 改位≥7')
+
+    # A11 样例文件齐备且 CSV 可解析、列数为 4
+    samples = ['自证件模板_执行席.csv', '自证件样例_已填_MUL61_④增量v1.2.csv', '双层同步实查_20261107.csv']
+    bad = []
+    for s in samples:
+        p = os.path.join(ROOT, '样例', s)
+        if not os.path.exists(p):
+            bad.append((s, 'MISSING'))
+            continue
+        with open(p, encoding='utf-8-sig') as fh:
+            rows = list(csv.reader(fh))
+        if s != '双层同步实查_20261107.csv':
+            if not rows or rows[0] != ['编号', '断言', '期望', '结论', '实测']:
+                bad.append((s, 'HEADER:' + str(rows[0] if rows else None)))
+            elif any(len(r) != 5 for r in rows):
+                bad.append((s, 'COLS:' + str({len(r) for r in rows})))
+    chk('A11', '样例件齐备、自证件表头=编号/断言/期望/结论/实测 且 5 列',
+        not bad, f'问题 {bad}', '3 件齐备，表头/列数全对')
+
+    # A12 样例自证件 13 行含 R-N 三行与 R1-R3
+    p = os.path.join(ROOT, '样例', '自证件样例_已填_MUL61_④增量v1.2.csv')
+    ids = [r[0] for r in list(csv.reader(open(p, encoding='utf-8-sig')))[1:]]
+    need = {'违R-N1', '违R-N2', '违R-N3', 'R1', 'R2', 'R3', 'A0'}
+    chk('A12', '样例自证件含 R-N 三行＋R1-R3＋A0', need <= set(ids), f'实有 {ids}', '7 个必需码齐全')
+
+    # A13 豁免率数字自洽：总纲写的数与脚本输出一致
+    import json
+    jp = os.path.join(ROOT, '样例', '复检豁免率复算_实测输出_20261107.json')
+    d = json.load(open(jp, encoding='utf-8'))
+    g = texts['00_总纲_QC分层.md']
+    ok = (f"{d['分母·QC评论总数']} 条 QC 评论" in g
+          and f"{d['含近邻口径·复检豁免']} 帖 = {d['含近邻占比']}%" in g
+          and f"{d['非新增检查动作合计']} 帖 = {d['非新增检查动作占比']}%" in g)
+    chk('A13', '总纲豁免率数字==复算脚本实测输出（三方一致）',
+        ok, f"脚本 N={d['分母·QC评论总数']}／豁免 {d['含近邻口径·复检豁免']}={d['含近邻占比']}%／合计 {d['非新增检查动作合计']}={d['非新增检查动作占比']}%", '总纲三处数字与脚本输出全等')
+
+    # A14 变量定义：抽检率分层四档均在 25% 以上
+    rows = re.findall(r'\| ([^|]*?) \| (\d+)% \|', g)
+    rates = [int(v) for k, v in rows if any(x in k for x in ('首交付', '复检增量', '高 FAIL', '连续两域'))]
+    chk('A14', '抽检分层四档全部 ≥25%（红线不被分层穿透）',
+        bool(rates) and min(rates) >= 25, f'实测各档 {rates}，最小 {min(rates) if rates else None}%', '四档均 ≥25')
+
+    # A15 全文无 U+FFFD（编码损坏）
+    bad_fffd = []
+    for f in PACK:
+        if '�' in texts[f]:
+            bad_fffd.append(f)
+    for s in samples:
+        pth = os.path.join(ROOT, '样例', s)
+        if '�' in open(pth, encoding='utf-8-sig').read():
+            bad_fffd.append(s)
+    chk('A15', '全部交付件无 U+FFFD 编码损坏字符', not bad_fffd, f'损坏件 {bad_fffd}', '损坏件 0')
+
+    out = os.path.join(REPO, '03_审计', '自检记录_QC分层规则包_MUL104.csv')
+    with open(out, 'w', newline='', encoding='utf-8-sig') as fh:
+        w = csv.writer(fh)
+        w.writerow(['编号', '断言', '期望', '结论', '实测'])
+        w.writerows(ROWS)
+    COL_CONCL = 3  # A33：列位置具名，禁裸下标（4列->5列时 r[2] 语义已从结论变为期望）
+    fails = [r for r in ROWS if r[COL_CONCL] != 'PASS']
+    print(f'\n写入 {out}｜{len(ROWS)} 项断言，FAIL {len(fails)}')
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
