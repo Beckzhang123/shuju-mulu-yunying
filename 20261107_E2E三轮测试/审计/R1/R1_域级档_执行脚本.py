@@ -28,6 +28,17 @@ BASE_INPUT_COMMIT = "4884c9b"
 BASE_L3_COMMIT = "8882119"
 RULE_VERSION = "K16@49db911"
 SAMPLE_N = 50
+# 分层补样（军师 MUL-106 回执·catalog-lead 2026-11-07 18:43 派发）：
+# append-only，不重切；补唯一 A 级行（T1×A 变异格）与跨库强证据面，50→56。
+APPEND_SAMPLE = [
+    ("STA_REPORT_GROUP_HQ_FEE", "RETAIL_FRA", "30"),
+    ("STA_REPORT_GROUP_HQ_FEE", "RETAIL_FRA_NB", "30"),
+    ("STA_REPORT_GROUP_HQ_FEE", "retail_nc", "30"),
+    ("STA_SOURCE_BUSINESS_FEE", "RETAIL_FRA", "20"),
+    ("STA_SOURCE_BUSINESS_FEE", "RETAIL_FRA_NB", "105"),
+    ("STA_SOURCE_BUSINESS_FEE", "retail_nc", "165"),
+]
+EXPECTED_N = SAMPLE_N + len(APPEND_SAMPLE)
 VOCAB_VERSION = "R1-v1（2026-11-07）"
 
 SCENES = [
@@ -125,15 +136,24 @@ def build_batch(inv, l3rows, inst2row):
     cand_sorted = sorted(cand)
     seed = cand_sorted[:SAMPLE_N]
     seed_names = {n for n, _ in seed}
-    batch = sorted([k for k in inv if k[0] in seed_names])
+    base_batch = sorted([k for k in inv if k[0] in seed_names])
+    # append-only 补样：原批序不动，6 张按派发顺序追加；不重切、不重排
+    append_keys = [(n, d) for n, d, _ in APPEND_SAMPLE]
+    for k in append_keys:
+        assert k in inv, f"补样表不在源目录: {k}"
+        assert k not in set(base_batch), f"补样表与原批重复，违反 append-only: {k}"
+    batch = base_batch + append_keys
     meta = {
         "hit_rows": len(hit),
         "cand_instances": len(cand),
         "cand_names": len({n for n, _ in cand}),
         "seed": seed,
-        "expanded": len(batch),
-        "added": [k for k in batch if k not in set(seed)],
+        "expanded": len(base_batch),
+        "added": [k for k in base_batch if k not in set(seed)],
         "seed_names": seed_names,
+        "append": {k: row_no for (k, row_no) in
+                   zip(append_keys, [r for _, _, r in APPEND_SAMPLE])},
+        "base_batch": base_batch,
     }
     return batch, meta
 
@@ -144,12 +164,19 @@ def build_batch_csv(batch, inv, prof, inst2row, meta):
     for i, key in enumerate(batch, 1):
         n, d = key
         x = inst2row.get(key, {})
+        if key in meta["append"]:
+            mode = "分层补样（校准）"
+            row_no = meta["append"][key]
+            assert x.get("序号") == row_no, f"补样来源序号不符: {key} 期望{row_no} 实得{x.get('序号')}"
+        else:
+            mode = "前50直取" if key in seed else "同族扩展"
+            row_no = x.get("序号", "")
         rows.append([
             i, n, d, inv[key]["cn"], inv[key]["src"], inv[key]["stype"],
             len(inv[key]["fields"]),
             prof[key]["所属系统"],
-            "前50直取" if key in seed else "同族扩展",
-            x.get("序号", ""),
+            mode,
+            row_no,
             x.get("匹配结论L3对象", ""),
             x.get("结论对象归属（L1/L2/L2-1）", ""),
             x.get("匹配通道", ""),
@@ -501,7 +528,8 @@ def build_report(batch, inv, meta, sysrows, dbrows, scenerows, vocabrows, l1l2ro
     L.append("")
     L.append(f"- 候选域：环节5 L3 匹配「结论对象=费用凭证」**{meta['hit_rows']} 行**，展开 **{meta['cand_instances']} 个物理表实例 / {meta['cand_names']} 个唯一表名**。")
     L.append(f"- 抽样规则：按（表英文名称, 数据库名）字典序升序（表名优先）取前 **{SAMPLE_N}** 个物理表实例。")
-    L.append(f"- 同族纳入：以全域名录（{len(inv)} 表）同表名成员整族并入；本批**同族扩展新增 {len(meta['added'])} 张**（第50位恰落在族边界）。")
+    L.append(f"- 同族纳入：以全域名录（{len(inv)} 表）同表名成员整族并入；本批**同族扩展新增 {len(meta['added'])} 张**（前 50 位恰落在族边界）。")
+    L.append(f"- **分层补样（append-only，军师 MUL-106 回执）**：原 {SAMPLE_N} 行零改动，追加 **{len(APPEND_SAMPLE)} 行**——`STA_REPORT_GROUP_HQ_FEE` ×3 库（序号30，T1，费用凭证族唯一 A 级行）＋ `STA_SOURCE_BUSINESS_FEE` ×3 库（序号20/105/165，T4 机器复核强证据）；纳入方式列记「分层补样（校准）」。")
     L.append(f"- 结果：**{len(batch)} 张物理表 / {len({k[0] for k in batch})} 个唯一表名 / {len(db_dist)} 个数据库**，字段行 **{total_fields}**。")
     L.append("")
     L.append(md_table(["数据库名", "表数", "字段数"],
@@ -515,7 +543,9 @@ def build_report(batch, inv, meta, sysrows, dbrows, scenerows, vocabrows, l1l2ro
     L.append(md_table(["序号", "所属系统", "数据库名", "表数", "字段数", "表数占比"],
                       [[r[0], r[1], r[2], r[4], r[5], r[6]] for r in sysrows]))
     L.append("")
-    L.append("> `RETAIL_FRA_NB` 在已 PASS 画像中并存两个所属系统名（零售财务本部管理报表系统 3 表 / 财务统计报表系统（新业务）2 表），按「双名并存零归一」如实登记为两行；库清单仍按库聚合为一行。")
+    dnb = [r for r in sysrows if r[2] == "RETAIL_FRA_NB"]
+    dnb_txt = " / ".join(f"{r[1]} {r[4]} 表" for r in dnb)
+    L.append(f"> `RETAIL_FRA_NB` 在已 PASS 画像中并存两个所属系统名（{dnb_txt}），按「双名并存零归一」如实登记为 {len(dnb)} 行；库清单仍按库聚合为一行。")
     L.append("")
     L.append(f"### 2.2 库清单（{len(dbrows)} 行）")
     L.append("")
@@ -542,7 +572,9 @@ def build_report(batch, inv, meta, sysrows, dbrows, scenerows, vocabrows, l1l2ro
     L.append(md_table(["序号", "数据库名", "建议L1", "建议L2", "L2置信度", "本批切片分布"],
                       [[r[0], r[1], r[4], r[5], r[6], r[10]] for r in l1l2rows]))
     L.append("")
-    L.append("> 口径：L1 沿用编目 K05《数据库L1L2建议》（既有权威）；L2 由本域环节5 L3 归位（385 表全域证据）复算取众数，并登记置信度。`RETAIL_FRA_FYT` 全域众数为「财务管理/成本管理」（3/8=37.5%，多义），本批切片为「费用管理」（1/1），两者差异如实并列，不做归一。")
+    import re as _re
+    _tot = sum(int(_re.search(r"全域该库业务实例 (\d+)", r[9]).group(1)) for r in l1l2rows)
+    L.append(f"> 口径：L1 沿用编目 K05《数据库L1L2建议》（既有权威）；L2 由本域环节5 L3 归位（本批 4 库全域 {_tot} 业务实例）复算取众数，并登记置信度。`RETAIL_FRA_FYT` 全域众数为「财务管理/成本管理」（3/8=37.5%，多义），本批切片为「费用管理」（1/1），两者差异如实并列，不做归一。")
     L.append("")
     L.append("## 4. 断言与自证")
     L.append("")
@@ -603,8 +635,9 @@ def main():
     print("=== R1 S0 域级档 构建完成 ===")
     print(f"源字段行={field_rows} 源物理表={len(inv)} 源唯一表名={len({k[0] for k in inv})}")
     print(f"费用凭证候选行={meta['hit_rows']} 候选物理表={meta['cand_instances']} 候选表名={meta['cand_names']}")
-    print(f"抽样{ SAMPLE_N } + 同族扩展 => 批表数={len(batch)} 唯一表名={len({k[0] for k in batch})} "
+    print(f"抽样{ SAMPLE_N } + 同族扩展 + 分层补样{len(APPEND_SAMPLE)} => 批表数={len(batch)} 唯一表名={len({k[0] for k in batch})} "
           f"库数={len({k[1] for k in batch})} 同族扩展新增={len(meta['added'])}")
+    assert len(batch) == EXPECTED_N, f"批表数应={EXPECTED_N} 实得={len(batch)}"
     print(f"系统清单行={len(sysrows)} 库清单行={len(dbrows)} 场景清单行={len(scenerows)} "
           f"语境词表行={len(vocabrows)} L1L2行={len(l1l2rows)}")
     print(f"场景命中并集表数={len(union)}")

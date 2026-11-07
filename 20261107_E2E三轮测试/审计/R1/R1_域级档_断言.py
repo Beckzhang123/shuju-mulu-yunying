@@ -9,6 +9,7 @@
 import collections
 import csv
 import datetime
+import io
 import os
 import re
 import subprocess
@@ -66,9 +67,10 @@ def main():
     # ---------- A1 表数零丢失零重复 ----------
     dup = [k for k, v in collections.Counter(batch_keys).items() if v > 1]
     not_in_src = [k for k in batch_keys if k not in src]
-    a1 = (len(batch) == 50 and len(set(batch_keys)) == 50 and not dup and not not_in_src)
+    EXPECTED_N = 56
+    a1 = (len(batch) == EXPECTED_N and len(set(batch_keys)) == EXPECTED_N and not dup and not not_in_src)
     add("A1", "表数零丢失零重复",
-        "批清单 50 行；唯一（表名,库）50；全部命中源目录",
+        f"批清单 {EXPECTED_N} 行；唯一（表名,库）{EXPECTED_N}；全部命中源目录",
         f"批清单 {len(batch)} 行；唯一键 {len(set(batch_keys))}；重复 {len(dup)}；源目录缺失 {len(not_in_src)}",
         a1, f"重复键={dup[:3]}；缺失={not_in_src[:3]}")
 
@@ -106,7 +108,7 @@ def main():
           and s_sys_f == batch_fields and s_db_f == batch_fields
           and sys_ok and per_db_ok and scene_ok and scene_count_ok and l1_ok)
     add("A2", "四清单交叉一致",
-        f"Σ系统表数=Σ库表数=批清单=50；Σ字段数={batch_fields}；场景命中并集=批集；L1L2 每库一行",
+        f"Σ系统表数=Σ库表数=批清单={len(batch)}；Σ字段数={batch_fields}；场景命中并集=批集；L1L2 每库一行",
         f"Σ系统 {s_sys_t} 表/{s_sys_f} 字段；Σ库 {s_db_t} 表/{s_db_f} 字段；"
         f"场景并集 {len(scene_union)} 表；场景行计数自洽={scene_count_ok}；系统→库映射={sys_ok}/{per_db_ok}；L1L2 {len(l1rows)} 库",
         a2, f"场景差集={sorted(scene_union ^ set(batch_keys))[:3]}")
@@ -214,6 +216,44 @@ def main():
     add("A7", "E11 只读（已 PASS 产物零改动）",
         "环节3-4 画像 @6ab0e78、环节5 L3 @8882119 均无漂移",
         f"画像零漂移={c1}；L3 零漂移={c2}", a7)
+
+    # ---------- A8 append-only（原 50 行零改动） ----------
+    old = subprocess.run(["git", "-C", ROOT, "show",
+                          "df812ad:20261107_E2E三轮测试/输入/R1_批清单.csv"],
+                         capture_output=True, text=True)
+    old_rows = list(csv.reader(io.StringIO(old.stdout)))[1:]
+    new_rows = list(csv.reader(open(BATCH, encoding="utf-8-sig")))[1:]
+    append_rows = [r for r in new_rows if r[8] == "分层补样（校准）"]
+    a8 = (len(old_rows) == 50 and len(new_rows) == len(old_rows) + 6
+          and new_rows[:50] == old_rows and len(append_rows) == 6)
+    add("A8", "append-only（原 50 行零改动）",
+        "df812ad 版批清单 50 行逐行等于现文件前 50 行；新增 6 行且纳入方式=分层补样（校准）",
+        f"旧 50 行；新 {len(new_rows)} 行；前 50 行逐行一致={new_rows[:50] == old_rows}；补样行 {len(append_rows)}",
+        a8)
+
+    # ---------- A9 补样来源可核（序号/表实例/费用凭证/T1T4） ----------
+    l3rows = read_csv(L3)
+    by_no = {x["序号"]: x for x in l3rows}
+    expect_ch = {"30": "T1挂靠既有对象", "20": "T4疑似沿用既有L3",
+                 "105": "T4疑似沿用既有L3", "165": "T4疑似沿用既有L3"}
+    bad9 = []
+    for r in append_rows:
+        no = r[9]
+        row = by_no.get(no)
+        inst = f"{r[1]}@{r[2]}"
+        if not row:
+            bad9.append((r[1], r[2], f"序号{no}不存在"))
+        elif inst not in row["物理表（表名@库）"]:
+            bad9.append((r[1], r[2], "实例不在该序号行"))
+        elif "费用凭证" not in (row["匹配结论L3对象"] or ""):
+            bad9.append((r[1], r[2], "结论非费用凭证"))
+        elif row["匹配通道"] != expect_ch.get(no):
+            bad9.append((r[1], r[2], f"通道不符:{row['匹配通道']}"))
+    a9 = (len(append_rows) == 6 and not bad9
+          and len({(r[1], r[2]) for r in append_rows}) == 6)
+    add("A9", "补样来源可核（序号/实例/结论/通道）",
+        "6 行均命中对应环节5序号行、结论=费用凭证、通道=派发指定值（30→T1；20/105/165→T4）",
+        f"补样 {len(append_rows)} 行；不符 {len(bad9)}", a9, f"问题={bad9[:5]}")
 
     all_pass = all(x["ok"] for x in checks)
 
