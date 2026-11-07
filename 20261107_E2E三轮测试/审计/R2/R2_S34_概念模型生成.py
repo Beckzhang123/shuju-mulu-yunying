@@ -13,6 +13,10 @@ OUT = eng.OUT
 d = eng.analyze()
 rows = d['rows']
 exp_attr = d['exp_attr']
+# §11 表级改归行数由期望对比产物现算（禁手写快照，R2-S3-4 F1 根因）
+_cmp_rows = eng.compare(d)
+n_table_changed = len([c for c in _cmp_rows
+                       if c['作用域'] == '表级' and c['期望值'] != c['重生成值']])
 
 role_cnt = Counter(r['role'] for r in rows)
 cls_cnt = Counter(r['rn3_class'] for r in rows)
@@ -324,7 +328,7 @@ A(f"- **→ 环节7**：本批 18 表按三判据归并为 **{len(l4_cnt)} 个 L
   f"新建实体 {dec_cnt['新建']} 表、挂载不新建 {dec_cnt['挂载不新建']} 表；"
   f"存量状态：新建 {stock_cnt['新建']}／沿用存量 {stock_cnt['沿用存量']}。逐表见 `S34_L4归并表_财务管理.csv`。")
 A(f"- **→ 环节7 裁定驱动演进**：本批 12 行有 MUL-98 裁定（在册挂接 7／新建实体 5），"
-  f"期望面 @{eng.BASE_EXPECT} 早于 MUL-98 裁定 → 8 行表级改归，逐条引 R-N1 条文见 "
+  f"期望面 @{eng.BASE_EXPECT} 早于 MUL-98 裁定 → {n_table_changed} 行表级改归，逐条引 R-N1 条文见 "
   f"`S34_期望对比报告_财务管理.csv`（②规则演进 21／一致 31／FAIL 0）。")
 A("- **→ 环节8**：本批 18 表 0 张非业务表，全部参与挂接候选；跨库同名族 4 族按同族归并同一候选。")
 A("- **→ 环节7 H1**：§2.2 强共键对与 §2.5 B4/B5 间接链路的定性结论须人工回填后方可定挂接方向。")

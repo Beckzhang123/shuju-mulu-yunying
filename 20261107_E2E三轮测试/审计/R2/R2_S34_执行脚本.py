@@ -563,20 +563,29 @@ def compare(d):
         if l4 in seen:
             continue
         seen.add(l4)
-        hits = set()
+        hits_all = set()
         for v in norms(l4):
-            hits |= stock_norm.get(v, set())
-        hits.discard(l4)
+            hits_all |= stock_norm.get(v, set())
+        # 两原值驱动：本名是否逐字在册(self_in_stock) ＋ 去本名后的同义名命中集(hits)。
+        # 文案一律由这两个原值渲染，不再有「discard 后仍套零命中文案」的手工分支。
+        self_in_stock = l4 in stock
+        hits = hits_all - {l4}
         used = [x['key'] for x in rows if x['l4'] == l4]
+        if hits:
+            _txt = f"在册逐字命中（本名）；同义名命中 {sorted(hits)[:3]}" if self_in_stock \
+                else f"在册逐字未命中（本名）；同义名命中 {sorted(hits)[:3]}"
+        elif self_in_stock:
+            _txt = '在册逐字命中（本名）；无其他同义名'
+        else:
+            _txt = f"四口径在册零命中（检索 {len(stock)} 个在册 L4 名）"
+        _hit_names = ([l4] if self_in_stock else []) + sorted(hits)[:3]
         add('命名', l4, '', 'R-N1 旧名四口径检索（去括注/大小写归一/同族变体/逐字）',
             '在册有同义名→必须采用旧名；在册无→可按裁定/期望面定名',
-            (f"在册命中同义名 {sorted(hits)[:3]}" if hits else
-             f"四口径在册零命中（检索 {len(stock)} 个在册 L4 名）")
-            + f"；用于 {len(used)} 表；路径={sorted(paths.get(l4, []))[:1]}",
-            '一致' if not hits or l4 in stock else 'FAIL',
+            f"{_txt}；用于 {len(used)} 表；路径={sorted(paths.get(l4, []))[:1]}",
+            '一致' if self_in_stock or not hits else 'FAIL',
             f"检索留痕（qc-model §4.1 四要素）：库名={sorted({x['db'] for x in rows if x['l4']==l4})}／"
             f"表名={sorted({x['en'] for x in rows if x['l4']==l4})[:3]}／对象={sorted({x['l3'] for x in rows if x['l4']==l4})}／"
-            f"命中名={sorted(hits)[:3] or '无'}", '命名')
+            f"命中名={_hit_names or '无'}", '命名')
 
     # 4e. R-N2 归位核查（前方案挂点分歧）
     for k, prior_cand in MUL98_RN2_REJECTED_PRIOR.items():

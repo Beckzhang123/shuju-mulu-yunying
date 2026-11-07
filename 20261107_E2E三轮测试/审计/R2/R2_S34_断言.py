@@ -594,6 +594,147 @@ def main():
         '违例 0', f'沿用存量 {stk["沿用存量"]} 行／新建 {stk["新建"]} 行；违例 {len(stock_bad)} {stock_bad[:3]}',
         not stock_bad)
 
+    # ══ A44 通用扫描：正文全部「N 行/N 表/N 键/N 个/N 对/N 族/N 库」计数声明逐一 == 产物复算 ══
+    # F1（§11 表级改归 8≠9）与 R1-S3-4 F1/F2 同族：逐项写断言会漏网，故统一扫描正文所有计数 token。
+    # 三等失败条件：①声明值与复算不等 ②受控声明未匹配 ③存在未纳入覆盖的计数 token（禁静默放过）。
+    _rc = Counter(r['内容角色'] for r in l4)
+    _nc = Counter(r['R-N3归类'] for r in l4)
+    _dc = Counter(r['决策（三选一）'] for r in l4)
+    _sc = Counter(r['存量状态'] for r in l4)
+    _lc = Counter(r['归属候选L4'] for r in l4)
+    _l3c = Counter(r['归属L3'] for r in l4)
+    _fam44 = defaultdict(list)
+    for r in l4:
+        _fam44[r['表英文名称'].upper()].append(r)
+    _mf44 = {k: v for k, v in _fam44.items() if len({x['数据库名'] for x in v}) > 1}
+    _n44, _nroots = len(l4), len({r['表英文名称'] for r in l4})
+    _ndbs = len({r['数据库名'] for r in l4})
+    _nfield = sum(int(r['字段数']) for r in l4)
+    _nruled = sum(1 for r in l4 if r['MUL-98裁定值'] != '—')
+    _nchanged = len([c for c in cmp_ if c['作用域'] == '表级' and c['期望值'] != c['重生成值']])
+    _nrn3 = len([c for c in cmp_ if c['比对项'] == 'R-N3 主从归并'])
+    _tbl_level = [c for c in cmp_ if c['作用域'] == '表级']
+    _cat = Counter(c['分类'] for c in cmp_)
+    _ngth_gap = len([c for c in cmp_ if c['比对项'].startswith('R-N2 归位核查')])
+    _stock_hit = [n for n in _lc if n in stock]
+    _ngroup = len(_rc)                                     # 判据B 内容角色组数
+    _strongd = {(a, b): len(ks) for (a, b), ks in obj_shared.items() if len(ks) >= 2}
+    _famdb = {k: len({x['数据库名'] for x in v}) for k, v in _fam44.items()}
+    _byseq = {r['序号']: r for r in l4}
+    _decls44 = [
+        ('标题 L3 对象数', r'概念模型（R2 批·仓库＋商场扣费族·(\d+) 个 L3 对象）', [len(_l3c)]),
+        ('批次切片表数', r'R2（(\d+) 表切片）', [_n44]),
+        ('批清单四元组', r'R2 批清单 @\w+（(\d+) 表／(\d+) 唯一表名／(\d+) 库／(\d+) 字段行）',
+         [_n44, _nroots, _ndbs, _nfield]),
+        ('裁定真源命中', r'MUL-98 拍板卡 @\w+（本批命中 (\d+)/(\d+) 行）', [_nruled, 20]),
+        ('与R1差异 R1表数', r'R1 批 (\d+) 表全属', [56]),
+        ('与R1差异 R2表数', r'R2 批 (\d+) 表跨 \*\*(\d+) 个 L3', [_n44, len(_l3c)]),
+        ('§1 标题对象数', r'## 1\. 参与对象清单（(\d+) 个 L3 业务对象）', [len(_l3c)]),
+        ('§1 合计行', r'合计：\*\*(\d+) 对象／(\d+) 表实例／(\d+) 字段行／(\d+) 库\*\*',
+         [len(_l3c), _n44, _nfield, _ndbs]),
+        ('§2.1 标题键数', r'### 2\.1 引用键星型登记（FK 源·本批 (\d+) 键）', [len(batch_rk)]),
+        ('§2.1 全域键数', r'全域命中 \*\*(\d+) 键\*\*', [len(reg)]),
+        ('§2.1 环节6 对齐键数', r'§2\.3 的 (\d+) 键逐键对齐', [len(reg)]),
+        ('§2.1 命中键数', r'本批 (\d+) 表命中其中 \*\*(\d+) 键\*\*', [_n44, len(batch_rk)]),
+        ('§2.2 强共键对', r'强共键对象对 \*\*(\d+) 对\*\*', [len(strong)]),
+        ('§2.3 标题库数', r'### 2\.3 同库共置登记（DB 源·本批 (\d+) 库）', [_ndbs]),
+        ('§3 关系实体数', r'本批关系实体 \*\*(\d+) 个\*\*', [1]),
+        ('§4 判据A 表数', r'逐表 Y（(\d+)/(\d+)）', [_n44, _n44]),
+        ('§4 判据B 角色组数', r'判据B 按内容角色组（(\d+) 组）', [_ngroup]),
+        ('§5.1 度量字段数', r'\| #10 \|[^\n]*?度量字段 (\d+) 个[^\n]*\n\| #11 \|[^\n]*?度量字段 (\d+) 个',
+         [int(_byseq['10']['度量字段数']), int(_byseq['11']['度量字段数'])]),
+        ('§5.1 同族库副本数', r'同族仅此表的 (\d+) 个库副本',
+         [_famdb['TBL_IIF_WAREHOUSE_BILL_DETAIL']]),
+        ('§5.2 族数', r'### 5\.2 跨库同名族一致性（(\d+) 族）', [len(_mf44)]),
+        ('§5.2 分裂族数', r'(\d+) 族中族内归类/归属分裂 \*\*(\d+) 族\*\*', [len(_mf44), 0]),
+        ('§5.3 两族库副本数', r'TBL_IIF_WAREHOUSE ×(\d+) 库）\s*\n\s*仓库开单汇总明细信息（TBL_IIF_WAREHOUSE_BILL_DETAIL ×(\d+) 库）',
+         [_famdb['TBL_IIF_WAREHOUSE'], _famdb['TBL_IIF_WAREHOUSE_BILL_DETAIL']]),
+        ('§6 N2 强对数', r'本批强对 (\d+) 对已列', [len(strong)]),
+        ('§6 N3 族/实例', r'本批 (\d+) 族 (\d+) 表实例', [len(_mf44), sum(len(v) for v in _mf44.values())]),
+        ('§6 N4 表数', r'本批 (\d+) 表画像', [_n44]),
+        ('§8 R-N1 检索库名数', r'检索 (\d+) 个在册 L4 名', [len(stock)]),
+        ('§8 R-N1 名数', r'本批 L4 名 (\d+) 个', [len(_lc)]),
+        ('§8 R-N1 在册命中名数', r'在册逐字命中 (\d+) 个', [len(_stock_hit)]),
+        ('§8 R-N1 裁定行数', r'MUL-98 裁定的 (\d+) 行', [_nruled]),
+        ('§8 R-N2 分歧键数', r'\*\*(\d+) 键归位分歧', [_ngth_gap]),
+        ('§8 R-N3 行数', r'\| (\d+) 行逐行过主从四问', [len(l4)]),
+        ('§8 R-N3 主表行数', r'主表 (\d+) 行立实体', [_nc['主表']]),
+        ('§8 R-N3 明细数', r'降级类 明细(\d+)／调整数据表(\d+)', [_nc['明细'], _nc['调整数据表']]),
+        ('§8 R-N3 挂载行数', r'挂载不新建 (\d+) 行', [_dc['挂载不新建']]),
+        ('§8 R-N3 名实冲突行数', r'名实冲突 (\d+) 行按内容判',
+         [sum(1 for r in l4 if r['名实冲突标记'].strip())]),
+        ('§8 T0 表数', r'本批 (\d+) 表无 T0 表', [_n44]),
+        ('§8 R-N2 例外适用键数', r'例外\*\*零适用\*\*；(\d+) 个归位分歧键', [_ngth_gap]),
+        ('§8 R-N3 无例外行数', r'本批 (\d+) 行全部按主从四问裁决', [_n44]),
+        ('§8 裁定依赖行数', r'MUL-98 裁定依赖 (\d+) 行', [_nruled]),
+        ('§9 标题对象数', r'## 9\. 概念模型图（(\d+) 对象', [len(_l3c)]),
+        ('§9 mermaid 对象数', r'subgraph OBJ\["R2 批 (\d+) 个 L3 对象"\]', [len(_l3c)]),
+        ('§9 mermaid 各对象表数',
+         r'n_fy\["财务门店结算费用信息<br/>(\d+) 表"\]\s*\n\s*n_ck\["仓库<br/>(\d+) 表"\]'
+         r'\s*\n\s*n_sp\["商品信息<br/>(\d+) 表"\]\s*\n\s*n_db\["异地调拨<br/>(\d+) 表"\]'
+         r'\s*\n\s*n_zj\["质检单<br/>(\d+) 表"\]',
+         [_l3c['财务门店结算费用信息'], _l3c['仓库'], _l3c['商品信息'],
+          _l3c['异地调拨'], _l3c['质检单']]),
+        ('§9 EXT 示意对象数', r'外部关联对象（示意 (\d+) 个', [4]),
+        ('§9 mermaid 强对键数',
+         r'n_fy -- "SHOP_NO/ZONE_NO 等 (\d+) 键" --> e财报\s*\n\s*n_fy -- "(\d+) 键" --> e凭证'
+         r'\s*\n\s*n_fy -- "(\d+) 键" --> e品牌\s*\n\s*n_fy -- "(\d+) 键" --> e组织',
+         [_strongd[('财务门店结算费用信息', '财报')],
+          _strongd[('财务门店结算费用信息', '费用凭证')],
+          _strongd[('财务门店结算费用信息', '财务品牌信息')],
+          _strongd[('财务门店结算费用信息', '内部组织')]]),
+        ('§10 铁律2 每候选归 1 个 L3', r'每个 L4 候选恰归 (\d+) 个 L3', [1]),
+        ('§10 铁律3 关系实体数', r'## 10.*?§3 立 (\d+) 个', [1]),
+        ('§11 归并表数', r'本批 (\d+) 表按三判据归并', [_n44]),
+        ('§11 L4 候选数', r'归并为 \*\*(\d+) 个 L4 候选\*\*', [len(_lc)]),
+        ('§11 决策两分', r'新建实体 (\d+) 表、挂载不新建 (\d+) 表', [_dc['新建'], _dc['挂载不新建']]),
+        ('§11 存量两分', r'存量状态：新建 (\d+)／沿用存量 (\d+)', [_sc['新建'], _sc['沿用存量']]),
+        ('§11 裁定行数', r'本批 (\d+) 行有 MUL-98 裁定', [_nruled]),
+        ('§11 表级改归行数', r'→ (\d+) 行表级改归', [_nchanged]),
+        ('§11 对比三级', r'（②规则演进 (\d+)／一致 (\d+)／FAIL (\d+)）',
+         [_cat['②规则演进'], _cat['一致'], _cat['FAIL'] if 'FAIL' in _cat else 0]),
+        ('§11 环节8 表数', r'## 11.*?本批 (\d+) 表 0 张非业务表', [_n44]),
+        ('§11 族数', r'跨库同名族 (\d+) 族按同族归并', [len(_mf44)]),
+        ('§12 批清单表数', r'批清单（(\d+) 表终态）', [_n44]),
+        ('§12 引用键基线', r'§2\.3 引用键 (\d+) 键基线', [len(reg)]),
+        ('§12 裁定真源命中', r'裁定真源（(\d+)/(\d+) 行命中本批）', [_nruled, 20]),
+        ('§12 在册名数', r'业务目录\.xlsx`（(\d+) 个 L4 名）', [len(stock)]),
+    ]
+    _a44_bad, _a44_miss, _a44_spans = [], [], []
+    for _label, _pat, _exp in _decls44:
+        _ms = list(re.finditer(_pat, md, re.S))
+        if len(_ms) != 1:
+            _a44_miss.append(f'{_label}(命中{len(_ms)})')
+            continue
+        _got = [int(x) for x in _ms[0].groups()]
+        if _got != _exp:
+            _a44_bad.append(f'{_label}: 正文{_got}≠复算{_exp}')
+        _a44_spans.append(_ms[0].span())
+    # 未受控声明兜底：遮蔽已核对区间后，凡仍出现「数字+量词」即视为未覆盖 → FAIL
+    _masked44 = list(md)
+    for _a, _b in _a44_spans:
+        for _i in range(_a, _b):
+            _masked44[_i] = '#'
+    _masked44 = ''.join(_masked44)
+    for _wp in (r'@[0-9a-f]{7,}',            # commit 40 位/7 位 SHA
+                r'\d{2}/\d{2}/\d{2} 表',      # 01/02/03 表（报告分表编号）
+                r'36,550 行',                 # 字段池输入常量（源文件行数）
+                r'≥\d+',                      # 阈值表达式
+                r'\d+\.\d+',                  # 小数（密度）
+                r'MUL-98 行\d+-\d+',          # 裁定行号区间
+                r'§\d+',                      # 章节号（§5 对象 之类不构成计数声明）
+                r'L\d+',                      # 层级标记 L1/L2/L3/L4
+                r'[A-Z]-\d+',                 # 规则号 R-N1/N2/N3
+                r'[PNQBSHRT]\d+[a-z]?',       # 判据号/表号/规则号
+                r'\d+%', r'\d+ 位', r'\d+ 列', r'\d+ 轮', r'\d+ 道'):
+        _masked44 = re.sub(_wp, lambda m: '#' * len(m.group(0)), _masked44)
+    _left44 = [m.group(0) for m in
+               re.finditer(r'(?<![A-Za-z0-9_])\d[\d,]*\s*(?:行|表|键|个|对|族|库|张|组|条)', _masked44)]
+    chk('A44', '通用扫描：正文全部计数声明（N 行/N 表/N 键/N 个/N 对/N 族/N 库）逐一 == 产物复算',
+        '全部声明相等；受控声明未匹配 0；未覆盖计数 token 0',
+        f'受控 {len(_a44_spans)} 组；不等 {_a44_bad}；未匹配 {_a44_miss}；未覆盖 {_left44}',
+        not _a44_bad and not _a44_miss and not _left44)
+
     # ── 输出 ──
     npass = sum(1 for r in RESULTS if r['结论'] == 'PASS')
     total = len(RESULTS)
