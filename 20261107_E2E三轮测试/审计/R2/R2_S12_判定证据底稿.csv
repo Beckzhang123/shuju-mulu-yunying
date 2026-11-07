@@ -1,0 +1,16 @@
+﻿数据库名,表英文名称,所属BI业务项,BI根名,字段总数,度量类字段数,日期类字段数,主体类字段数,状态类字段数,费用科目中文字段样例,是否非业务表,依据分级
+RETAIL_FRA,STA_DATA_MALL_DEDUCTION,商场扣费调整数据（金额）,商场扣费调整数据,40,2,4,12,2,,否,C
+RETAIL_FRA_NB,STA_DATA_MALL_DEDUCTION,商场扣费（扣费金额调整）,商场扣费,44,2,4,14,2,商场扣费合计；商场扣费合计,否,C
+retail_nc,STA_DATA_MALL_DEDUCTION,商场扣费（调整金额）,商场扣费,70,3,6,25,3,商场扣费合计,否,C
+RETAIL_FRA,STA_DATA_MALL_RATE,商场扣费调整数据（扣率）,商场扣费调整数据,40,2,4,12,2,,否,C
+RETAIL_FRA_NB,STA_DATA_MALL_RATE,商场扣费（扣率调整）,商场扣费,42,2,4,14,2,,否,C
+retail_nc,STA_DATA_MALL_RATE,商场扣费（调整扣率）,商场扣费,41,2,4,13,2,,否,C
+retail_nc,STA_SOURCE_FAS_SALE_DEDUCT,销售订单终端扣费（票前不含税）,销售订单终端扣费,31,9,2,10,2,"扣费。来源于【MS-销售明细】；扣费(不含税)。扣费/(1+税率),税率取【数据字典】排序最大的一条；费用细类。默认=终端扣费；费用分摊规则ID。来源于【费用分摊规则】；分摊方式。来源于【费用分摊规则】",否,C
+RETAIL_IIF,TBL_IIF_WAREHOUSE,仓库核算档案（仓库与核算维度对应）,仓库核算档案,16,0,2,5,0,费用类型,否,C
+retail_nc,TBL_IIF_WAREHOUSE,仓库核算档案（仓库与NC核算维度）,仓库核算档案,16,0,2,5,0,费用类型,否,B
+RETAIL_IIF,TBL_IIF_WAREHOUSE_BILL_DETAIL,仓库开单汇总明细（货品金额数量）,仓库开单汇总明细,24,3,3,3,2,,否,C
+retail_nc,TBL_IIF_WAREHOUSE_BILL_DETAIL,仓库开单汇总明细（货品开单金额与数量）,仓库开单汇总明细,24,3,3,3,2,,否,B
+finance_db,tbl_fin_trader_warehouse_relation,商家仓库对应（集团O2O）,商家仓库对应,9,0,1,3,0,,否,B
+finance_db,tbl_wms_allocation,仓库调拨（调拨申请单）,仓库调拨,25,1,6,4,1,,否,B
+finance_db,tbl_wms_virtual_warehouse,库存管理（虚拟仓库档案）,库存管理,16,0,3,8,2,,否,A
+finance_db,tbl_wms_warehouse,库存管理（物理仓库档案）,库存管理,41,1,5,18,1,,否,A
