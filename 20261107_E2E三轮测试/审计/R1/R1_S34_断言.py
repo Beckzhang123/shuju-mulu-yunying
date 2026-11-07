@@ -502,6 +502,79 @@ def main():
         '列名全等', f'实测 {len(actual_cols)} 列；缺 {[c for c in expect_cols if c not in actual_cols]}',
         actual_cols == expect_cols)
 
+    # ══ A41 正文「N 表」声明逐一 == 产物 Counter 复算（R1-S3-4 修复防复发）══
+    # 任一声明与产物复算不等即 FAIL；无匹配/未纳入覆盖的「N 表」token 亦 FAIL
+    _rc, _cc = Counter(r['内容角色'] for r in l4), Counter(r['R-N3归类'] for r in l4)
+    _lc, _dc = Counter(r['归属候选L4'] for r in l4), Counter(r['决策（三选一）'] for r in l4)
+    _fam = defaultdict(list)
+    for r in l4:
+        _fam[r['表英文名称'].upper()].append(r)
+    _mf = {k: v for k, v in _fam.items() if len({x['数据库名'] for x in v}) > 1}
+    _n, _nf, _nft = len(l4), len(_mf), sum(len(v) for v in _mf.values())
+    _statbase = sum(1 for r in l4 if r['内容角色'] == '报表观测' and r['R-N3归类'] == '主表')
+    _full = 0
+    for _r5 in csv.DictReader(open(os.path.join(DOM, '产物', '环节5', '环节5_L3匹配_财务管理.csv'),
+                                    encoding='utf-8-sig')):
+        if _r5['匹配结论L3对象'] != '费用凭证':
+            continue
+        _phys = _r5['物理表（表名@库）']
+        if '：' in _phys:
+            _phys = _phys.split('：', 1)[1]
+        _full += sum(1 for p in _phys.split('；') if '@' in p)
+    _decls = [
+        ('批次表数', r'批次：R1（(\d+) 表切片）', [_n]),
+        ('批清单表数', r'R1 批清单 @\w+（(\d+) 表／', [_n]),
+        ('范围声明表数', r'R1 批 (\d+) 表全部归属', [_n]),
+        ('抽样切片表数', r'本批 (\d+) 表为其中抽样切片', [_n]),
+        ('引用键批内命中表数', r'本批 (\d+) 表命中其中', [_n]),
+        ('反证表数', r'本批 (\d+) 表均归属单对象', [_n]),
+        ('N4 非业务表数', r'本批 (\d+) 表画像', [_n]),
+        ('N6 表数', r'本批 (\d+) 表全属', [_n]),
+        ('R-N2 表数', r'对本批 (\d+) 表的 L4 级挂点主张', [_n]),
+        ('§8 归并表数', r'本批 (\d+) 表按三判据归并', [_n]),
+        ('§8 环节8 表数', r'本批 (\d+) 表 0 张非业务表', [_n]),
+        ('§9 批清单终态', r'批清单（(\d+) 表终态）', [_n]),
+        ('跨库同名族/实例表数', r'本批 (\d+) 个跨库同名族（(\d+) 表实例）', [_nf, _nft]),
+        ('H4 族/实例表数', r'(\d+) 族 (\d+) 表实例', [_nf, _nft]),
+        ('§9 全量实例表数', r'费用凭证 (\d+) 表实例）', [_full]),
+        ('Mermaid L4 明细表数', r'费用凭证明细信息<br/>(\d+) 表', [_lc['费用凭证明细信息']]),
+        ('Mermaid L4 报表表数', r'费用统计报表信息<br/>(\d+) 表', [_lc['费用统计报表信息']]),
+        ('§8 L4 两候选表数', r'费用凭证明细信息 (\d+) 表／费用统计报表信息 (\d+) 表',
+         [_lc['费用凭证明细信息'], _lc['费用统计报表信息']]),
+        ('§8 决策两分表数', r'新建实体 \*\*(\d+) 表\*\*、挂载不新建 \*\*(\d+) 表\*\*',
+         [_dc['新建'], _dc['挂载不新建']]),
+        ('R-N3 主表行数', r'主表 (\d+) 行立实体', [_cc['主表']]),
+        ('链序五节点表数',
+         r'凭证级源明细（(\d+) 表）── 分摊/调整 ──▶ 调整数据表（(\d+) 表）── 汇总 ──▶ 统计基础表（(\d+) 表）'
+         r'\s*\n\s*├──▶ 附表/预留（(\d+) 表）\s*\n\s*└──▶ 核对/检验表（(\d+) 表）',
+         [_rc['凭证级源明细'], _cc['调整数据表'], _statbase, _cc['附表'] + _cc['预留'], _cc['核对/检验表']]),
+        ('R-N3 降级类分归口表数',
+         r'降级类 明细(\d+)／核对检验(\d+)／调整数据表(\d+)／附表(\d+)／预留(\d+)（含快照副本 (\d+) 表归入『明细』）',
+         [_cc['明细'], _cc['核对/检验表'], _cc['调整数据表'], _cc['附表'], _cc['预留'], _cc['明细']]),
+    ]
+    _miss, _bad, _spans = [], [], []
+    for _label, _pat, _exp in _decls:
+        _ms = list(re.finditer(_pat, md))
+        if len(_ms) != 1:
+            _miss.append(f'{_label}(命中{len(_ms)})')
+            continue
+        _got = [int(x) for x in _ms[0].groups()]
+        if _got != _exp:
+            _bad.append(f'{_label}: 正文{_got}≠复算{_exp}')
+        _spans.append(_ms[0].span())
+    _masked = list(md)
+    for _a, _b in _spans:
+        for _i in range(_a, _b):
+            _masked[_i] = '#'
+    _masked = ''.join(_masked)
+    for _wpat in (r'T0 表', r'\d{2}/\d{2}/\d{2} 表', r'@\w+ 01 表',
+                  r'\b[A-Z][A-Z0-9_]{2,}\s+\d+表'):
+        _masked = re.sub(_wpat, lambda m: '#' * len(m.group(0)), _masked)
+    _left = [m.group(0) for m in re.finditer(r'\d[\d,]*\s*表', _masked)]
+    chk('A41', '正文「N 表」声明逐一 == 产物 Counter 复算（F1/F2 防复发；未覆盖 token 亦 FAIL）',
+        '全部声明相等；未匹配 0；未覆盖 0',
+        f'不等 {_bad}；未匹配 {_miss}；未覆盖 {_left}', not _bad and not _miss and not _left)
+
     # ── 输出 ──────────────────────────────────────────────────────────
     npass = sum(1 for r in RESULTS if r['结论'] == 'PASS')
     total = len(RESULTS)
