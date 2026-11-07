@@ -1,0 +1,415 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "数据目录流水线·任务流程体系（V3.1）",
+  "locale": "zh-CN",
+  "output": ".archify/out-pipeline.html",
+  "quality_profile": "showcase"
+ },
+ "lanes": [
+  {
+   "id": "ns",
+   "label": "南山（终裁）"
+  },
+  {
+   "id": "lead",
+   "label": "队长调度"
+  },
+  {
+   "id": "exec",
+   "label": "流水线执行"
+  },
+  {
+   "id": "qc",
+   "label": "质检与修复",
+   "variant": "exception"
+  },
+  {
+   "id": "evo",
+   "label": "进化沉淀"
+  }
+ ],
+ "phases": [
+  {
+   "id": "p1",
+   "label": "委托接入",
+   "fromCol": 0,
+   "toCol": 1
+  },
+  {
+   "id": "p2",
+   "label": "九站流水线（按 L3 对象簇切批 50±20 表）",
+   "fromCol": 2,
+   "toCol": 4,
+   "variant": "emphasis"
+  },
+  {
+   "id": "p3",
+   "label": "交付·收官·进化",
+   "fromCol": 5,
+   "toCol": 5
+  }
+ ],
+ "groups": [
+  {
+   "id": "g-fail",
+   "label": "FAIL 修复循环",
+   "lane": "qc",
+   "fromCol": 3,
+   "toCol": 5,
+   "variant": "security"
+  },
+  {
+   "id": "g-wd",
+   "label": "看门狗防积压",
+   "lane": "qc",
+   "fromCol": 0,
+   "toCol": 1,
+   "variant": "dashed"
+  },
+  {
+   "id": "g-batch",
+   "label": "批间五件套与毕业（小步快跑）",
+   "lane": "evo",
+   "fromCol": 2,
+   "toCol": 4,
+   "variant": "dashed"
+  }
+ ],
+ "mainPath": [
+  "entrance",
+  "adv",
+  "dispatch",
+  "s012",
+  "s34",
+  "qcheck",
+  "s56",
+  "s789",
+  "final"
+ ],
+ "nodes": [
+  {
+   "id": "entrance",
+   "lane": "ns",
+   "col": 0,
+   "type": "external",
+   "label": "委托下达",
+   "sublabel": "域级委托",
+   "width": 88
+  },
+  {
+   "id": "adv",
+   "lane": "lead",
+   "col": 1,
+   "type": "backend",
+   "label": "军师前置咨询",
+   "sublabel": "ADV≤30min",
+   "width": 100
+  },
+  {
+   "id": "dispatch",
+   "lane": "lead",
+   "col": 2,
+   "type": "security",
+   "label": "建夹派发",
+   "sublabel": "基线+规则版本K16",
+   "tag": "T3门",
+   "width": 103
+  },
+  {
+   "id": "s012",
+   "lane": "exec",
+   "col": 2,
+   "type": "backend",
+   "label": "S0-S2 三站",
+   "sublabel": "域级档+语义增强",
+   "width": 118
+  },
+  {
+   "id": "s34",
+   "lane": "exec",
+   "col": 3,
+   "type": "backend",
+   "label": "S3/S4 匹配派生",
+   "sublabel": "向量召回-only·修复判据",
+   "width": 116
+  },
+  {
+   "id": "qcheck",
+   "lane": "qc",
+   "col": 3,
+   "type": "security",
+   "label": "QC 稽核",
+   "sublabel": "自证件+语义抽检25%",
+   "width": 105
+  },
+  {
+   "id": "t5",
+   "lane": "ns",
+   "col": 3,
+   "type": "security",
+   "label": "T5 缺口候选",
+   "sublabel": "人工定名",
+   "width": 95
+  },
+  {
+   "id": "failn",
+   "lane": "qc",
+   "col": 4,
+   "type": "messagebus",
+   "label": "FAIL",
+   "sublabel": "必改清单",
+   "width": 84
+  },
+  {
+   "id": "fixn",
+   "lane": "qc",
+   "col": 5,
+   "type": "messagebus",
+   "label": "修复循环",
+   "sublabel": "零旁损+增量复检",
+   "width": 95
+  },
+  {
+   "id": "s56",
+   "lane": "exec",
+   "col": 4,
+   "type": "backend",
+   "label": "S5+S6 双签门",
+   "sublabel": "3 机器断言",
+   "width": 106
+  },
+  {
+   "id": "s789",
+   "lane": "exec",
+   "col": 5,
+   "type": "backend",
+   "label": "S7-S9 三站",
+   "sublabel": "拍板卡夹S7↔S8·改值自证",
+   "width": 120
+  },
+  {
+   "id": "final",
+   "lane": "ns",
+   "col": 5,
+   "type": "backend",
+   "label": "终收·收官",
+   "sublabel": "push GitHub",
+   "width": 106
+  },
+  {
+   "id": "wd",
+   "lane": "qc",
+   "col": 0,
+   "type": "security",
+   "label": "看门狗巡检",
+   "sublabel": "每2h·5触发",
+   "width": 91
+  },
+  {
+   "id": "flex",
+   "lane": "qc",
+   "col": 1,
+   "type": "cloud",
+   "label": "机动席顶岗",
+   "sublabel": "技能临时授予+冒烟",
+   "width": 103
+  },
+  {
+   "id": "grad",
+   "lane": "evo",
+   "col": 2,
+   "type": "security",
+   "label": "毕业布尔判定",
+   "sublabel": "2批全绿+零翻案+空候选",
+   "width": 113
+  },
+  {
+   "id": "rulec",
+   "lane": "evo",
+   "col": 3,
+   "type": "cloud",
+   "label": "规则候选·验证",
+   "sublabel": "两段门防过拟合",
+   "width": 110
+  },
+  {
+   "id": "b5",
+   "lane": "evo",
+   "col": 4,
+   "type": "cloud",
+   "label": "批间五件套",
+   "sublabel": "簇注册/断言库/批基线",
+   "width": 127
+  },
+  {
+   "id": "precip",
+   "lane": "evo",
+   "col": 5,
+   "type": "database",
+   "label": "效果实测+沉淀",
+   "sublabel": "四指标·P0同步·黄金集",
+   "width": 123
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "entrance",
+   "to": "adv",
+   "label": "委托",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e2",
+   "from": "adv",
+   "to": "dispatch",
+   "label": "结构建议"
+  },
+  {
+   "id": "e3",
+   "from": "dispatch",
+   "to": "s012",
+   "label": "六问契约",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e4",
+   "from": "wd",
+   "to": "flex",
+   "label": "积压触发",
+   "variant": "dashed"
+  },
+  {
+   "id": "e6",
+   "from": "s012",
+   "to": "s34"
+  },
+  {
+   "id": "e7",
+   "from": "s34",
+   "to": "qcheck",
+   "label": "交付+自证件",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e8",
+   "from": "s34",
+   "to": "t5",
+   "label": "无宿主簇",
+   "variant": "security"
+  },
+  {
+   "id": "e9",
+   "from": "t5",
+   "to": "s56",
+   "label": "定名后并入",
+   "variant": "dashed"
+  },
+  {
+   "id": "e10",
+   "from": "qcheck",
+   "to": "failn",
+   "label": "FAIL",
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "e11",
+   "from": "failn",
+   "to": "fixn"
+  },
+  {
+   "id": "e12",
+   "from": "fixn",
+   "to": "qcheck",
+   "label": "增量复检",
+   "variant": "dashed",
+   "role": "return"
+  },
+  {
+   "id": "e13",
+   "from": "qcheck",
+   "to": "s56",
+   "label": "PASS",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e14",
+   "from": "s56",
+   "to": "s789",
+   "label": "双签放行"
+  },
+  {
+   "id": "e15",
+   "from": "s789",
+   "to": "final",
+   "label": "检查全过",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e16",
+   "from": "final",
+   "to": "precip",
+   "variant": "dashed"
+  },
+  {
+   "id": "e17",
+   "from": "final",
+   "to": "b5",
+   "label": "批终态",
+   "variant": "dashed",
+   "role": "branch"
+  },
+  {
+   "id": "e18",
+   "from": "b5",
+   "to": "rulec"
+  },
+  {
+   "id": "e19",
+   "from": "rulec",
+   "to": "grad",
+   "label": "连续2批"
+  },
+  {
+   "id": "e20",
+   "from": "grad",
+   "to": "s012",
+   "label": "升容量/连续流",
+   "variant": "dashed",
+   "role": "return"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "九站契约",
+   "items": [
+    "每站六问：目标/基线/白名单/产物/断言/上报",
+    "派发必带输入基线 commit＋规则版本 K16@commit",
+    "S6 双签门 3 断言：L4唯一挂L3／表唯一挂L4／L3归属唯一"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "质量与人工边界",
+   "items": [
+    "机械面自证全自动；语义终审留人工",
+    "T5/L3 新增终审永远人工（一题一卡＋一键整批）",
+    "改值走机械自证，改位走裁定卡禁自改"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "小步快跑",
+   "items": [
+    "批单元=L3对象簇·表名优先·跨库同名族整族同批",
+    "规则候选两段门：本批发现→下批验证→P0固化",
+    "毕业=布尔条件（断言全绿＋零硬性翻案＋空候选表）",
+    "看门狗五触发命中即由机动席顶岗修复位（技能临时授予）"
+   ]
+  }
+ ]
+}

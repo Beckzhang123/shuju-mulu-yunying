@@ -1,0 +1,461 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "百丽数据目录重构·多Agent协作体系",
+  "locale": "zh-CN",
+  "output": ".archify/out-agents.html",
+  "quality_profile": "showcase"
+ },
+ "components": [
+  {
+   "id": "ns",
+   "type": "external",
+   "label": "南山",
+   "sublabel": "委托人·终裁权",
+   "pos": [
+    40,
+    40
+   ],
+   "size": [
+    130,
+    60
+   ]
+  },
+  {
+   "id": "ops",
+   "type": "external",
+   "label": "运营",
+   "sublabel": "终审报告·平台导入",
+   "pos": [
+    40,
+    400
+   ],
+   "size": [
+    130,
+    60
+   ]
+  },
+  {
+   "id": "lead",
+   "type": "security",
+   "label": "catalog-lead 队长",
+   "sublabel": "调度权+设计权·glm-5.3",
+   "tag": "军师制总控",
+   "pos": [
+    250,
+    40
+   ],
+   "size": [
+    170,
+    64
+   ]
+  },
+  {
+   "id": "adv",
+   "type": "backend",
+   "label": "architect 军师",
+   "sublabel": "只谋不断·可推翻预设",
+   "pos": [
+    500,
+    42
+   ],
+   "size": [
+    160,
+    60
+   ]
+  },
+  {
+   "id": "mc",
+   "type": "backend",
+   "label": "meta-completer",
+   "sublabel": "S1 注释补全",
+   "pos": [
+    430,
+    160
+   ],
+   "size": [
+    130,
+    54
+   ]
+  },
+  {
+   "id": "tp",
+   "type": "backend",
+   "label": "table-profiler",
+   "sublabel": "S0 域级档+S2 画像",
+   "pos": [
+    595,
+    160
+   ],
+   "size": [
+    130,
+    54
+   ]
+  },
+  {
+   "id": "om",
+   "type": "backend",
+   "label": "object-matcher",
+   "sublabel": "S3/S4 匹配+L3派生",
+   "pos": [
+    760,
+    160
+   ],
+   "size": [
+    130,
+    54
+   ]
+  },
+  {
+   "id": "lm",
+   "type": "backend",
+   "label": "logic-modeler",
+   "sublabel": "S5 审校+S6 双签",
+   "pos": [
+    925,
+    160
+   ],
+   "size": [
+    130,
+    54
+   ]
+  },
+  {
+   "id": "mm",
+   "type": "backend",
+   "label": "mount-matcher",
+   "sublabel": "S7 L5 挂载",
+   "pos": [
+    1090,
+    160
+   ],
+   "size": [
+    130,
+    54
+   ]
+  },
+  {
+   "id": "tf",
+   "type": "backend",
+   "label": "template-formatter",
+   "sublabel": "S8/S9 模板+终检",
+   "pos": [
+    250,
+    280
+   ],
+   "size": [
+    150,
+    54
+   ]
+  },
+  {
+   "id": "qc",
+   "type": "security",
+   "label": "qc-auditor",
+   "sublabel": "单席+分层·三规则包",
+   "tag": "语义抽检25%红线",
+   "pos": [
+    500,
+    280
+   ],
+   "size": [
+    160,
+    60
+   ]
+  },
+  {
+   "id": "fix1",
+   "type": "messagebus",
+   "label": "fix-runner",
+   "sublabel": "清单化修复·零旁损",
+   "pos": [
+    700,
+    280
+   ],
+   "size": [
+    130,
+    54
+   ]
+  },
+  {
+   "id": "fix2",
+   "type": "messagebus",
+   "label": "fix-runner-2",
+   "sublabel": "二号·谁空闲派谁",
+   "pos": [
+    850,
+    280
+   ],
+   "size": [
+    130,
+    54
+   ]
+  },
+  {
+   "id": "flex1",
+   "type": "cloud",
+   "label": "flex-executor-1",
+   "sublabel": "机动席·技能临时授予",
+   "pos": [
+    1010,
+    280
+   ],
+   "size": [
+    140,
+    54
+   ]
+  },
+  {
+   "id": "flex2",
+   "type": "cloud",
+   "label": "flex-executor-2",
+   "sublabel": "机动席·首跑冒烟门",
+   "pos": [
+    1160,
+    280
+   ],
+   "size": [
+    140,
+    54
+   ]
+  },
+  {
+   "id": "repo",
+   "type": "database",
+   "label": "共享真源仓库",
+   "sublabel": "产物/底稿/编目·git",
+   "pos": [
+    250,
+    400
+   ],
+   "size": [
+    160,
+    60
+   ]
+  },
+  {
+   "id": "plat",
+   "type": "cloud",
+   "label": "Multica 平台",
+   "sublabel": "issues·评论·wakeup·skills",
+   "pos": [
+    460,
+    400
+   ],
+   "size": [
+    180,
+    60
+   ]
+  },
+  {
+   "id": "wd",
+   "type": "security",
+   "label": "积压看门狗",
+   "sublabel": "每2h巡检·5触发",
+   "tag": "run failed 即改派",
+   "pos": [
+    690,
+    400
+   ],
+   "size": [
+    150,
+    60
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Multica 云端任务·fleet 运行时（deepseek×10 + 队长 glm-5.3）",
+   "wraps": [
+    "lead",
+    "adv",
+    "mc",
+    "tp",
+    "om",
+    "lm",
+    "mm",
+    "tf",
+    "qc",
+    "fix1",
+    "fix2",
+    "flex1",
+    "flex2"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "c1",
+   "from": "ns",
+   "to": "lead",
+   "label": "委托+终裁批复",
+   "variant": "emphasis"
+  },
+  {
+   "id": "c2",
+   "from": "lead",
+   "to": "adv",
+   "label": "ADV咨询/辩论",
+   "variant": "dashed"
+  },
+  {
+   "id": "c3",
+   "from": "adv",
+   "to": "lead",
+   "label": "结构建议",
+   "variant": "dashed"
+  },
+  {
+   "id": "c4",
+   "from": "lead",
+   "to": "mc",
+   "label": "派发：六问契约+基线+规则版本",
+   "variant": "emphasis",
+   "fromSide": "bottom",
+   "toSide": "left"
+  },
+  {
+   "id": "c5",
+   "from": "mc",
+   "to": "tp",
+   "variant": "default"
+  },
+  {
+   "id": "c6",
+   "from": "tp",
+   "to": "om",
+   "variant": "default"
+  },
+  {
+   "id": "c7",
+   "from": "om",
+   "to": "lm",
+   "variant": "default"
+  },
+  {
+   "id": "c8",
+   "from": "lm",
+   "to": "mm",
+   "variant": "default"
+  },
+  {
+   "id": "c9",
+   "from": "mm",
+   "to": "tf",
+   "label": "S6/S7 终态",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "right"
+  },
+  {
+   "id": "c10",
+   "from": "tf",
+   "to": "qc",
+   "label": "交付+自证件",
+   "variant": "default"
+  },
+  {
+   "id": "c11",
+   "from": "qc",
+   "to": "fix1",
+   "label": "FAIL 必改清单",
+   "variant": "security"
+  },
+  {
+   "id": "c12",
+   "from": "fix1",
+   "to": "qc",
+   "label": "修复→增量复检",
+   "variant": "dashed"
+  },
+  {
+   "id": "c13",
+   "from": "qc",
+   "to": "lead",
+   "label": "PASS 才推进",
+   "variant": "emphasis",
+   "fromSide": "left",
+   "toSide": "bottom"
+  },
+  {
+   "id": "c14",
+   "from": "wd",
+   "to": "flex1",
+   "label": "积压顶岗（技能授予/收回）",
+   "variant": "dashed",
+   "fromSide": "top",
+   "toSide": "bottom"
+  },
+  {
+   "id": "c15",
+   "from": "lead",
+   "to": "repo",
+   "label": "P0双层同步·编目台账",
+   "variant": "default",
+   "fromSide": "left",
+   "toSide": "top"
+  },
+  {
+   "id": "c16",
+   "from": "repo",
+   "to": "plat",
+   "label": "commit 留痕",
+   "variant": "dashed"
+  },
+  {
+   "id": "c17",
+   "from": "plat",
+   "to": "wd",
+   "label": "cron 每2h 唤醒",
+   "variant": "dashed"
+  },
+  {
+   "id": "c18",
+   "from": "ns",
+   "to": "ops",
+   "label": "批执行令",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "rose",
+   "title": "三权分立",
+   "items": [
+    "终裁权＝南山（语义终审+权威源升版）",
+    "调度权＝catalog-lead（派发/推进/收官）",
+    "参谋权＝architect 军师（只谋不断，可推翻队长预设）"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "质量闭环",
+   "items": [
+    "每站交付必附自证件（断言输出）",
+    "路由三断言：QC链接/markdown格式/30min开检",
+    "FAIL→修复清单→增量复检（零旁损证明）"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "防积压机动",
+   "items": [
+    "看门狗五触发：queued>2h/in_review>12h/双修复忙/QC队列>2/run failed",
+    "机动席纪律：授权即边界+首跑黄金集冒烟+同规格交付+完成即归还"
+   ]
+  },
+  {
+   "dot": "emerald",
+   "title": "全链留痕",
+   "items": [
+    "每步操作写任务评论（审计正本）",
+    "产物只进共享真源仓库并 git commit",
+    "资源编目五库＋台账任务双记录"
+   ]
+  }
+ ]
+}
