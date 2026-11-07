@@ -284,9 +284,21 @@ A('BUD 上下文预算线（双口径 A/B）', '同口径可复算；B ≤ 1200 
   B_tok <= 1200, f'字符构成 {charges}')
 
 # 幂等/可复现：产物 md5 登记
-A('ART 产物集合契约', 'S7_挂接方案（三 sheet）+ 三档 CSV + 键索引 齐备',
-  f"md5 xlsx={md5(PROD_XLSX)}；" + '；'.join(f'{os.path.basename(p)}={md5(p)[:8]}'
-                                             for p in PROD_CSV.values()),
+def cell_digest(path):
+    """逐格摘要（确定性）：xlsx 字节 md5 因 zip 条目时间戳逐次不同，不能作幂等证据"""
+    b = openpyxl.load_workbook(path, read_only=True)
+    h = hashlib.sha256()
+    for sh in b.sheetnames:
+        h.update(sh.encode())
+        for row in b[sh].iter_rows(values_only=True):
+            h.update('|'.join('' if x is None else str(x) for x in row).encode())
+            h.update(b'\n')
+    return h.hexdigest()[:12]
+
+
+A('ART 产物集合契约', 'S7_挂接方案（三 sheet）+ 三档 CSV + 键索引 齐备；逐格摘要确定性可复现',
+  f"逐格摘要 xlsx={cell_digest(PROD_XLSX)}；" + '；'.join(
+      f'{os.path.basename(p)}={md5(p)[:8]}' for p in PROD_CSV.values()),
   all(os.path.exists(p) for p in list(PROD_CSV.values()) + [PROD_XLSX,
       f'{PRODP}/S7_键索引_财务管理.csv']))
 
