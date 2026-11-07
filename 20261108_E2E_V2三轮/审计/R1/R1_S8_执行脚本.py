@@ -184,13 +184,19 @@ for path, commit, tag in [
 audit("A0-3", "规则版本 K16@49db911 在库",
       git("log", "-1", "--format=%h", K16).startswith(K16),
       git("log", "-1", "--format=%s", K16)[:40])
-DRIFT_UP = git("diff", "--name-only", BASE, "HEAD", "--", f"{TDIR}/产物/R1")
-audit("A0-4", "基线 fef0e28..HEAD 产物/R1 零漂移", DRIFT_UP == "", DRIFT_UP or "0 文件")
+DRIFT_UP_ALL = git("diff", "--name-only", BASE, "HEAD", "--", f"{TDIR}/产物/R1")
+DRIFT_UP = [x for x in DRIFT_UP_ALL.splitlines()
+            if x.strip() and not os.path.basename(x).startswith("R1_S8_")]
+audit("A0-4", "基线 fef0e28..HEAD 产物/R1 零漂移（本交付件除外）", DRIFT_UP == [],
+      "；".join(os.path.basename(x) for x in DRIFT_UP) or "0 文件")
 AUD_DRIFT = git("diff", "--name-only", BASE, "HEAD", "--", f"{TDIR}/审计/R1")
 _aud_list = [x for x in AUD_DRIFT.splitlines() if x.strip()]
-audit("A0-5", "审计/R1 区间漂移登记在册，且漂移件均为并发席 S7 自证件（非本站产物、非本站输入）",
-      all(("S7_断言" in x or "S7_自证件" in x) and x.startswith(f"{TDIR}/审计/R1") for x in _aud_list),
-      (f"{len(_aud_list)} 件：" + "；".join(os.path.basename(x) for x in _aud_list)) if _aud_list else "0 文件")
+_aud_s7 = [x for x in _aud_list if "S7_断言" in x or "S7_自证件" in x]
+_aud_s8 = [x for x in _aud_list if os.path.basename(x).startswith("R1_S8_")]
+_aud_other = [x for x in _aud_list if x not in _aud_s7 and x not in _aud_s8]
+audit("A0-5", "审计/R1 区间漂移登记在册：仅并发席 S7 自证件 + 本站/复查席 R1_S8_ 件，无第三类",
+      _aud_other == [],
+      f"S7 自证件 {len(_aud_s7)} 件（并发席）；R1_S8_ {len(_aud_s8)} 件（本站交付+qc 复查）；其他 {len(_aud_other)} 件")
 
 # =====================================================================
 # 1. 载入源产物（全部取基线 commit blob，免疫工作树漂移）
@@ -896,7 +902,7 @@ md = f"""# E2E-V2 R1 校准批·bdc 四模板填写说明（S8·费用凭证族 
 ### ① R1_S8_①数据资产盘点_输入_填充_财务管理.xlsx
 - [数据源概要] **{n1s} 行**（每库 1 行＝环节2 distinct 数据库名 4）：所属业务系统＝S1-2 画像该库多数面（零改写）；所属部门/需求对接人/数据库描述/类型/环境＝字段类型外源《盘点输入_标准化模板_20261103》数据源概要逐库行；表数量＝环节2 分库表数（{"／".join(f"{d}={len(v)}" for d,v in sorted(dbt.items()))}，合计 56）；备注＝折叠口径＋分批表数差＋双系统名备注。
 - [物理表-字段明细] **{n1d:,} 行**：环节2 5,896 行按物理键（库.表.字段）折叠＝4,250 键（5,896−4,250＝1,646 实例重复行，同键跨 2 个数据源实例）；表注释/字段注释＝环节2 表中文名/字段中名（零改写）；字段类型/主键/样例＝外源同键行——**外源类型列全量『未知』→按值级五条②留空＋逐行暂缓登记**（禁用"未知"/禁推断）；77 键字段注释无中文源→留空＋暂缓；备注＝`S12_补全面:行N@commit` 逐行回源指针（含原备注 verbatim）。
-- 折叠口径：主键（库,表,字段）；表中文名跨实例变体 2 表→取文件序首个中文值（逐表留痕见审计件）。
+- 折叠口径：主键（库,表,字段）；**表中文名跨实例变体 2 表**与**同键多行中文名分歧 61 键**一律取「**文件序首个含中文值**」，逐项留痕见 `审计/R1/R1_S8_折叠取值口径留痕_财务管理.csv`（63 行：候选值集＋所取值＋选取依据＋S12 行号指针，第二人可按件复现）。
 
 ### ② R1_S8_②L3变更申请_财务管理.xlsx（空表＋情况说明）
 - **0 数据行**：本域 T5 终审通过项实测 0（三件交叉证明见「情况说明」sheet）；不消费任何他域 T5/跨链结论。
