@@ -157,14 +157,20 @@ def main():
         vb == vc and len(vc) == 8 and _g(base.decode('utf-8')) == _g(t),
         f'改值条 {len(vb)}→{len(vc)}；逐字相等={vb == vc}')
 
-    # E14 零旁损：改动只落在 03 §4.4 与 §2.4／§8 + 00 一行指针
-    diff = subprocess.run(['git', '-C', REPO, 'diff', '--unified=0', '--',
+    # E14 改动面：基线 commit..HEAD 的 diff（不是工作树 diff——干净树里工作树 diff 恒空，
+    # 那会让本断言在别的容器里恒真通过，正是「断言不可失败」的坑，本席自踩后改）
+    _rng = f'{BASELINE}..HEAD'
+    diff = subprocess.run(['git', '-C', REPO, '-c', 'core.quotepath=false',
+                           'diff', '--unified=0', _rng, '--',
                            f'{REL}/03_qc-template_规则包_S7-S9.md',
                            f'{REL}/00_总纲_QC分层.md'], capture_output=True, text=True).stdout
     hunks = [ln for ln in diff.split('\n') if ln.startswith('@@')]
     changed_files = sorted(set(re.findall(r'^\+\+\+ b/(.+)$', diff, flags=re.M)))
-    chk('E14', '改动面 = 03 §4.4/§2.4/§8 ＋ 00 §2 一行指针（无越界 hunk）', 'hunk 全部落在 §2.4/§4.4/§8 与 00 §2',
-        len(hunks) <= 12, f'hunk 数 {len(hunks)}；改动文件 {changed_files}')
+    # 守护：本区间必须真有 diff（否则又是恒真式），且只碰 §4.4/§2.4/§8＋00 §2 一段
+    chk('E14', f'改动面 = {_rng} 内 03 §4.4/§2.4/§8 ＋ 00 §2 一行指针（hunk 非空且不越界）',
+        'diff 非空且 hunk ≤12 且改动文件 ⊆ 两件',
+        bool(hunks) and len(hunks) <= 12 and len(changed_files) == 2,
+        f'hunk 数 {len(hunks)}；改动文件 {changed_files}')
 
     # E15 幂等：双跑 md5 相同
     h1 = md5(open(DOC, 'rb').read())
