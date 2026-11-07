@@ -150,6 +150,40 @@ def main():
     chk('A14', '抽检分层四档全部 ≥25%（红线不被分层穿透）',
         bool(rates) and min(rates) >= 25, f'实测各档 {rates}，最小 {min(rates) if rates else None}%', '四档均 ≥25')
 
+    # A17 指令内抽检率标量 == 总纲 §4 表（裁定⑤ 双源守卫；只读总纲，不改它）
+    _ins_path = os.path.join(REPO, '05_技能底稿/agents/qc-auditor.md')
+    _ins = open(_ins_path, encoding='utf-8').read()
+    _g = texts['00_总纲_QC分层.md']
+    # 总纲 §4 四档：(情形关键字, 抽检率)
+    _sec4 = _g.split('**分层基线')[1].split('### 4.1')[0]
+    _tiers = re.findall(r'\| ([^|]+?) \| (\d+)% \|', _sec4)
+    _tiers = [(k.strip(), int(v)) for k, v in _tiers if any(
+        x in k for x in ('首交付', '复检增量', '高 FAIL', '连续两域'))]
+    _bad17 = []
+    for _k, _v in _tiers:
+        # 同档在指令中须出现「<档名><数字>%」，容忍空格差异
+        _pat = re.compile(re.escape(_k.replace(' ', '')) + r'\s*' + str(_v) + '%')
+        if not _pat.search(_ins.replace(' ', '')):
+            _bad17.append(f'档「{_k}」总纲 {_v}% ∉ 指令')
+    # 下限标量
+    _floor = re.search(r'抽检率\s*≥\s*(\d+)%', _g)
+    if not _floor:
+        raise SystemExit('A17 取不到总纲 §4 下限标量——正则与正文不符，断言自身失效（不得静默跳过）')
+    _floor_v = int(_floor.group(1))
+    _if = re.search(r'抽检率下限 ?(\d+)%', _ins)
+    _if_v = int(_if.group(1)) if _if else None
+    if _if_v != _floor_v:
+        _bad17.append(f'下限：总纲 {_floor_v}% ≠ 指令 {_if_v}%')
+    # 指针与优先级声明
+    for must in ('总纲_QC分层.md', '§4', '不降穿'):
+        if must not in _ins:
+            _bad17.append(f'指令缺「{must}」')
+    chk('A17', '指令内抽检率标量（下限＋四档）逐个==总纲 §4 表',
+        not _bad17,
+        f'总纲 {_floor_v}%＋{[(k, v) for k, v in _tiers]}；失配 {_bad17}' if _bad17
+        else f'下限 {_floor_v}%＋四档 {[v for _, v in _tiers]} 逐个命中，指针与优先级声明齐',
+        '失配 0')
+
     # A16 同步实查表==脚本现测（防手写快照撒谎）
     sync_csv = os.path.join(ROOT, '样例', '双层同步实查_20261107.csv')
     with open(sync_csv, encoding='utf-8-sig') as fh:
