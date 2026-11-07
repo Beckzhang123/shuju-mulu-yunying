@@ -69,10 +69,13 @@ try:
     import csv as _csv
     with open(COVER_MATRIX, encoding='utf-8-sig') as _f:
         for _r in _csv.DictReader(_f):
-            if _r['轮'] == BATCH and _r['站'].replace('/', '') == nxt.replace('/', '').replace('S3/S4', 'S34'):
-                v1_status = _r['V1有产物']
-                break
-            if _r['轮'] == BATCH and _r['站'] == nxt:
+            if _r['轮'] != BATCH:
+                continue
+            _st = _r['站'].replace('/', '').replace('S3-4', 'S34').replace('S1-2', 'S12')
+            _nx = nxt.replace('/', '').replace('S3/S4', 'S34').replace('-', '').replace('S1-2', 'S12')
+            # 处理 "S8-S9" 这类复合站名：取首个站匹配（S8、S9 均无 V1 产物则整体无对照）
+            _nx_first = _nx.split('S')[1].split('-')[0] if '-' in _nx else _nx
+            if _st == _nx or (_nx.startswith('S8') and _st == 'S8') or (_nx.startswith('S9') and _st == 'S9'):
                 v1_status = _r['V1有产物']
                 break
 except Exception:
