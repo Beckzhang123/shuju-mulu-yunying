@@ -1210,9 +1210,11 @@ SELF = [
      "PASS" if ALL_DS else "FAIL",
      f"DS-1 {DS1_OK}；DS-2 {DS2_OK}；DS-3 {DS3_OK}；L4→L3 {dict((c, sorted(v)) for c, v in sorted(L4_TO_L3.items()))}"),
     ("A4", "期望对比三级分类",
-     "280 比对单元；一致＋规则演进=280；FAIL=0；规则演进逐条引 R-N3",
+     "336 比对单元（56×6 快照比对列）；一致＋规则演进=336；FAIL=0；规则演进逐条引 R-N3",
      "FAIL" if [x for x in _CHECKS if x[0].startswith("A4") and x[1] == "FAIL"] else "PASS",
-     f"单元 {N_UNIT}；{dict(CLS_BY_ITEM)}；FAIL {N_FAIL_UNIT}；规则演进 {N_EVOL}"),
+     f"单元 {N_UNIT}；一致 {N_UNIT - N_FAIL_UNIT - N_EVOL}＋规则演进 {N_EVOL}"
+     f"（候选L4 {EVOL_BY_ITEM['候选L4']}＋建议 {EVOL_BY_ITEM['建议']}）＋FAIL {N_FAIL_UNIT}；"
+     f"逐项 {dict((k, dict(v)) for k, v in CLS_BY_ITEM.items())}"),
     ("A5", "替身 S6 面 known-diff",
      "MUL-98 替身 16 键；R1 批命中 0 行，如实登记不触发",
      "PASS" if not STUB_IN_BATCH and len(STUB_KEYS) == 16 else "FAIL",
@@ -1296,7 +1298,7 @@ with open(f"{AUD_DIR}/R1_S6_自证件_断言输出.md", "w", encoding="utf-8") a
             f"「margin=0<{MARGIN_MIN}」禁用语义通道（开放全集匹配禁用）；L4 为弱通道（60），"
             "与链承接（70）分歧时不降级主判定。\n")
 
-    f.write("\n## 三、期望对比三级分类（56 表 × 5 项 = 280 单元）\n\n")
+    f.write(f"\n## 三、期望对比三级分类（56 表 × 6 快照比对列 = {N_UNIT} 单元）\n\n")
     for item, cnt in CLS_BY_ITEM.items():
         f.write(f"- {item}：{dict(cnt)}\n")
     f.write(f"\n合计：一致＋规则演进 = {N_UNIT - N_FAIL_UNIT}／{N_UNIT}；FAIL = {N_FAIL_UNIT}。\n")
