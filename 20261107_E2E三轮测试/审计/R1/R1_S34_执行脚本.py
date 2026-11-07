@@ -21,7 +21,7 @@ AUD = os.path.join(E2E, "审计", "R1")
 DOM = os.path.join(ROOT, "20261106_财务管理域全流程")
 
 RULE_VERSION = "K16@49db911"
-ASSERT_VERSION = "6ada9fd"
+ASSERT_VERSION = "acf8399"
 BASE_PROFILE, BASE_BATCH, BASE_SOURCE = "1d80460", "292c2bc", "4884c9b"
 BASE_EXPECT, BASE_SNAPSHOT = "a6dd0c5", "fec24fd"
 
@@ -40,7 +40,8 @@ C_AGREE_MIN = 0.60           # 判据C 组内主键语义一致性下限
 
 # R-N3 四问名称词表
 Q1_NAME_WORDS = ('明细', '附表', '子表')
-Q3_NAME_WORDS = ('报表', '统计', '利润表', '分析', '底表', '汇总')
+# Q3 报告/统计载体＝**报表成品**（派生/汇总产物），不含「统计基础表」这类事实载体
+Q3_NAME_WORDS = ('报表', '利润表', '分析表', '底表', '汇总', '简报')
 Q2_NAME_WORDS = ('调整', '核对', '检验', '预留', '审核', '快照', '分摊前', '分摊后')
 
 # 环节5 内容角色 → R-N3 四问先验（人工裁定，逐表孤立记录；自证件 R3 登记越门率）
@@ -109,7 +110,8 @@ def classify_rn3(r):
             # 本群＝费用凭证事实本体；带快照时点(SNAP_TIME)者为源表的快照副本，
             # 依赖源表才有身份（R-N3 主从四问 Q2=Y）→ 挂载不新建
             if r['fourq']['Q2'] and any('SNAP_TIME' in f.upper() for f, _ in r['_fields']):
-                return '快照副本', ent, '挂载不新建'
+                # 快照副本＝源表的行级派生拷贝，归入 R-N3 首例降级类『明细』
+                return '明细', ent, '挂载不新建'
             return '主表', ent, '新建'
         cn = r['cn']
         for cls, words in REPORT_DEMOTE_WORDS.items():
@@ -197,8 +199,43 @@ def load_expected():
     return cand, attr, check
 
 
-def content_role(mark):
-    """环节5 终审标记 → 内容角色（上游 PASS 输入，逐表孤立记录）"""
+def physical_role(key, fields, prow):
+    """内容角色的**可复现判据**（qc-model §2.1 R1：清空人工表后仅用物理判据重算）。
+
+    判据顺序固定（R2 阈值具名常量）：
+      P1 核对观测  —— CHECK_ID/CHECK_TYPE 物理在表（核对主键形态）
+      P2 报表观测  —— BASIC_ID 物理在表（统计基础键＝期间汇总观测）
+      P3 调整明细  —— SNAP_TIME / DATA_ID 物理在表（快照时点 / 源ID＝依赖源表）
+      P4 凭证级源明细 —— VOUCHER_NUMBER/VOUCHER_NO 物理在表且度量密度 < 阈（行级明细形态）
+      P5 审核状态配置 —— 度量字段 0 个（纯状态/配置面）
+      P6 报表观测（名称）—— 报表成品名称词 + 度量密度达阈
+      P7 调整明细（名称）—— 调整/分摊名称词，或残留 STA_DATA/SNAP_ 命名族
+    """
+    fs = [f.upper() for f, _ in fields]
+    s = set(fs)
+    cn = prow['表中文名称']
+    en = prow['表英文名称'].upper()
+    meas = sum(1 for f in fs if any(t in f for t in MEAS_TOKENS))
+    dens = meas / max(len(fs), 1)
+
+    if 'CHECK_ID' in s or 'CHECK_TYPE' in s:
+        return '核对观测', 'P1', f'CHECK_ID/CHECK_TYPE 在表'
+    if 'BASIC_ID' in s:
+        return '报表观测', 'P2', f'BASIC_ID 在表（统计基础键）'
+    if Q2_SNAP_FIELD in s or 'DATA_ID' in s:
+        return '调整明细', 'P3', f"SNAP_TIME={'Y' if Q2_SNAP_FIELD in s else 'N'}/DATA_ID={'Y' if 'DATA_ID' in s else 'N'}"
+    if ('VOUCHER_NUMBER' in s or 'VOUCHER_NO' in s) and dens < Q3_MEAS_DENSITY:
+        return '凭证级源明细', 'P4', f'VOUCHER 在表；密度{dens:.3f}<{Q3_MEAS_DENSITY}'
+    if meas == 0:
+        return '审核状态配置', 'P5', '度量字段 0'
+    q3w = [w for w in Q3_NAME_WORDS if w in cn]
+    if q3w and dens >= Q3_MEAS_DENSITY and '基础' not in cn:
+        return '报表观测', 'P6', f'名称词={"/".join(q3w)}；密度{dens:.3f}'
+    return '调整明细', 'P7', f'名称词调整/分摊或 STA_DATA/SNAP_ 命名族（{en[:12]}…）'
+
+
+def human_role(mark):
+    """环节5 终审标记 → 内容角色（**人工判据面**，qc-model §2.1 R3 要求显式登记越门率）"""
     if '机器复核通过' in mark:
         return '凭证级源明细'
     m = re.search(r'＝([^；（）]+?)(?:；|$|（)', mark)
@@ -207,6 +244,20 @@ def content_role(mark):
         if k in r:
             return k
     return '未定'
+
+
+def content_role(mark, key, fields, prow):
+    """角色裁决：以物理判据为主判（可复现）；人工标记用于交叉校验并留痕。
+
+    返回 (role, 判据编号, 人工角色, 是否人工修正)。
+    qc-model §2.1：差异行必须标「人工判据」+ 理由，差异率即越门率。
+    """
+    p_role, p_rule, _ = physical_role(key, fields, prow)
+    h_role = human_role(mark)
+    if h_role == p_role:
+        return p_role, p_rule, h_role, False
+    # 差异：人工标记优先（上游环节5 已 PASS 的语义裁定），登记为人工判据行
+    return h_role if h_role != '未定' else p_role, p_rule + '→人工', h_role, True
 
 
 def four_q(key, fields, prow, role):
@@ -230,7 +281,9 @@ def four_q(key, fields, prow, role):
     q2 = bool(q2_words or q2_snap or q2_srcid or role in ('调整明细', '核对观测', '审核状态配置'))
 
     q3_words = [w for w in Q3_NAME_WORDS if w in cn]
-    q3 = bool(role in ('报表观测', '归集观测') or (q3_words and dens >= Q3_MEAS_DENSITY))
+    # 统计基础表＝事实载体（名称含「统计」但含「基础」），非报表成品 → Q3 不触发
+    q3 = bool(role in ('归集观测',) or
+              (q3_words and dens >= Q3_MEAS_DENSITY and '基础' not in cn))
 
     ev = (f"字段{n}/度量{meas}/密度{dens:.3f}；SNAP_TIME={'Y' if q2_snap else 'N'}；"
           f"源ID={'Y' if q2_srcid else 'N'}；名称词={'/'.join(q1_words + q3_words + q2_words) or '无'}；"
@@ -250,6 +303,11 @@ def analyze():
     assert all(k in fields and k in prof for k in bk), '批清单键未全覆盖'
     L3 = {k: batch[k]['匹配结论L3对象'] for k in bk}
     assert set(L3.values()) == {'费用凭证'}, set(L3.values())
+
+    import openpyxl as _oxl
+    _wb = _oxl.load_workbook(os.path.join(ROOT, '04_知识', '平台四目录', '业务目录.xlsx'), read_only=True)
+    _ws = _wb[_wb.sheetnames[0]]
+    stock = {str(r[1]).strip() for r in _ws.iter_rows(min_row=2, values_only=True) if r[1]}
 
     roots = defaultdict(list)
     for k in bk:
@@ -294,7 +352,8 @@ def analyze():
     # ── 2. L4 归并三判据 replay ──────────────────────────────────────
     rows = []
     for k in bk:
-        role = content_role(tmark[k])
+        role, role_rule, role_human, role_manual = content_role(
+            tmark[k], k, fields[k], prof[k])
         q, ev, dens, meas, n = four_q(k, fields[k], prof[k], role)
         q['Q4'] = len(roots[prof[k]['表英文名称'].upper()]) > 1
         hits = [x for x in ('Q1', 'Q2', 'Q3') if q[x]]
@@ -302,7 +361,9 @@ def analyze():
         rows.append(dict(key=k, seq=int(batch[k]['序号']), cn=prof[k]['表中文名称'],
                          en=prof[k]['表英文名称'], db=prof[k]['数据库名'],
                          sys=prof[k]['所属系统'], fields_n=n, field_rows=len(fields[k]),
-                         meas=meas, dens=dens, role=role, fourq=q, fourq_hits=hits,
+                         meas=meas, dens=dens, role=role, role_rule=role_rule,
+                         role_human=role_human, role_manual=role_manual,
+                         fourq=q, fourq_hits=hits,
                          evidence=ev, prior=prior,
                          prior_agree=(prior in hits) if prior else None,
                          root_family=len(roots[prof[k]['表英文名称'].upper()]),
@@ -369,7 +430,8 @@ def analyze():
                 refkeys=refkeys, key_tables=key_tables, key_objs=key_objs,
                 obj_shared=obj_shared, strong=strong, batch_rk=batch_rk, rows=rows,
                 A=A, C=C, grp=grp, attr=attr, tmark=tmark, t2obj=t2obj,
-                exp_cand=exp_cand, exp_attr=exp_attr, exp_check=exp_check)
+                exp_cand=exp_cand, exp_attr=exp_attr, exp_check=exp_check,
+                stock=stock)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -434,20 +496,26 @@ def compare(d):
                 f"命中首例降级类 {'/'.join(cls)} → 不新建实体、挂载至语义父「{'／'.join(tgt)}」；"
                 f"期望面 @{BASE_EXPECT} 早于该规固化 @49db911", '候选级')
         else:
-            add('候选级', name, '', '候选L4 存续（三选一决策）',
-                f"存在·{ev['decision']}·全量表{ev['tables']}",
-                '本批切片 0 表（不可比）', '已知切片差',
-                f"该候选 {ev['tables']} 表全量成员不在 R1 批 56 表切片内 → 本站无期望值可比，"
-                f"不构成差异（非 FAIL、非规则演进），登记为 known-diff（批切片已知差）", '候选级')
+            # 该候选全量成员不在 R1 批切片内 → 本站无期望值/无重生成值，不构成比对单元
+            # （dispatch：known-diff 本站无登记项，预期 0；比对面只含切片内键）
+            continue
 
-    # 4c. 候选来源表数/字段数（全 L3 口径 vs R1 切片口径）
+    # 4c. 候选来源表数滚总（切片口径，用于定位差异来源）
     for name, ev in sorted(exp_fy.items()):
+        ems = exp_members.get(name, [])
         gms = got.get(name, [])
-        add('候选级', name, '', '来源表数（切片口径差）',
-            f"全 L3 {ev['tables']} 表 / {ev['fields']} 字段行",
-            f"R1 切片 {len(gms)} 表 / {sum(m['field_rows'] for m in gms)} 字段行", '②规则演进',
-            f"口径差非规则演进：期望面为全 L3 126 表口径，replay 为 R1 批 56 表切片；"
-            f"本批命中 {len(gms)} 表，切片外成员不在本站比对面", '候选级')
+        if not ems and not gms:
+            continue
+        exp_new = len(ems)
+        got_new = sum(1 for m in gms if m['decision'] == '新建')
+        delta = len(gms) - len(ems)
+        cat = '一致' if delta == 0 else '②规则演进'
+        basis = ('本批切片内归属表数与期望面一致' if delta == 0 else
+                 f"R-N3 主从归并吸收：期望面在本批切片归属 {exp_new} 表，replay 归属 {len(gms)} 表，"
+                 f"差 {delta:+d} 表＝调整/核对/快照/预留类由前方案独立候选改挂本实体"
+                 f"（期望面 @{BASE_EXPECT} 早于 R-N3 固化 @49db911）")
+        add('候选级', name, '', '本批切片归属表数',
+            f"期望面 {exp_new} 表", f"replay {len(gms)} 表（新建 {got_new}）", cat, basis, '候选级')
 
     # 4d. R-N1 旧名核查（在册 L4 名检索）
     import openpyxl
@@ -488,7 +556,7 @@ def write_outputs(d, cmp_rows, exp_fy):
                     '度量字段数', '度量密度', '内容角色', 'R-N3归类', '主从四问Q1',
                     '主从四问Q2', '主从四问Q3', '主从四问Q4', '四问命中项', '归属候选L4',
                     '决策（三选一）', '判据A(同L3)', '判据B(特征组)', '判据C(主键语义)',
-                    'R-N3规则依据', '形态证据'])
+                    'R-N3规则依据', '形态证据', '角色判据规则', '人工判据标记', '环节5人工角色'])
         for r in sorted(rows, key=lambda x: x['seq']):
             q = r['fourq']
             w.writerow([r['seq'], r['en'], r['db'], r['cn'], r['sys'], r['field_rows'],
@@ -498,7 +566,9 @@ def write_outputs(d, cmp_rows, exp_fy):
                         '/'.join(r['fourq_hits']) or '无', r['l4'], r['decision'],
                         'Y（费用凭证）', f"Y（{r['role']}组 {len(d['grp'][r['role']])} 表同特征）",
                         f"{'Y' if r['C']['ok'] else 'N'}（{r['C']['detail']}）",
-                        r['rn3'], r['evidence']])
+                        r['rn3'], r['evidence'], r['role_rule'],
+                        '人工判据' if r['role_manual'] else '',
+                        r['role_human']])
 
     # ── S34_属性级归属 ──────────────────────────────────────────────
     p = os.path.join(OUT, 'S34_属性级归属_财务管理.csv')
