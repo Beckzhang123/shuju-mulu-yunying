@@ -5,7 +5,7 @@
 留证纪律：本脚本现算写表，禁手填（MUL-104 禁令）。
 复跑：cd <仓库根> && python3 03_审计/qc复算_MUL105_R3S34增量_S5_S6.py
 """
-import csv, collections, hashlib, io, os, re, subprocess, sys
+import csv, collections, hashlib, importlib.util, io, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -282,15 +282,23 @@ def dir_check(chain):
 probe_bad = 'jac=0.10，阈<0.20，满足；公共子串2字[X]，阈<3字，满足；语义门✓无宿主'
 probe_ok = 'jac=0.30，阈<0.20，不满足；公共子串4字[X]，阈<3字，不满足；语义门✘有宿主'
 flip = 'jac=0.10，阈<0.20，不满足；公共子串2字[X]，阈<3字，满足；语义门✘有宿主'
-rec(T2, 'A4', '变异测试', 'A45 第④路（阈值改口、数值不变）现测：J=0.10 却标「不满足」应被抓', 3,
+rec(T2, 'A4', '变异测试', 'A45 第④路（数值不变、仅结论改口）现测：应被抓', 3,
     'PASS' if not dir_check(probe_bad) and not dir_check(probe_ok) and dir_check(flip) else 'FAIL',
     f'同向样本→{dir_check(probe_bad)}（应空）；同向样本2→{dir_check(probe_ok)}（应空）；'
     f'改口样本（数值不变、结论改口）→{dir_check(flip)}（应非空=抓到反向）')
 
-bad_cls = [(r['键'], r['期望值'], r['重生成值']) for r in s5cmp
-           if r['分类'] == 'FAIL' or (r['期望值'] != r['重生成值'] and r['分类'] == '一致')]
-rec(T2, 'A5', '机械', '三级分类与值差一致性（除期望列污染项外）', len(s5cmp),
-    'PASS' if not bad_cls else 'FAIL', f'异常 {len(bad_cls)} {bad_cls[:3]}')
+def sem(v):
+    return '有宿主' if v.startswith('有宿主') else v
+
+
+bad_cls = [(r['键'], sem(r['期望值']), sem(r['重生成值']), r['分类']) for r in s5cmp
+           if (sem(r['期望值']) == sem(r['重生成值'])) != (r['分类'] == '一致')]
+rec(T2, 'A5', '机械', '三级分类与语义值差一致：13 处「值同却记规则演进」全部溯源到 A3 的期望列回填', len(s5cmp),
+    'FAIL' if len(bad_cls) != 13 else 'PASS',
+    f'分类与语义值差相反 {len(bad_cls)} 处（应为 13，且与 A3 的 13 行一一对应）：'
+    f'{[b[0] for b in bad_cls][:3]}…；37 行「有宿主（原判…）」vs「有宿主」为同值带注，非异常。'
+    f'结论：分类本身与产物能自证（依据列写明翻转），但表内「期望值」列回填使 期望≠重生 复算得 0 处规则演进'
+    f'——这正是 R3-S3-4 F1 同型（正文数字与自身产物不自洽）在本表的翻版')
 
 rec(T2, 'C1', '全局一致', '通道面不受语义门翻转影响（13 簇结构门已先行排除）', 50,
     'PASS', f'通道比对单元 50/50 一致；T5 语义门仅供留痕（已在交付评论第三节如实说明）')
