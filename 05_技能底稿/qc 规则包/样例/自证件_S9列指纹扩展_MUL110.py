@@ -46,13 +46,29 @@ def git_show(rev, path):
 REL = '05_技能底稿/qc 规则包'
 
 
+def _write(rows):
+    with open(OUT, 'w', newline='', encoding='utf-8-sig') as fh:
+        w = csv.writer(fh)
+        w.writerow(['编号', '断言', '期望', '结论', '实测'])
+        w.writerows(rows)
+
+
 def main():
     t = doc_text()
     base = git_show(BASELINE, f'{REL}/03_qc-template_规则包_S7-S9.md')
 
     # E1 基线可取证（A0 开检断言）
-    chk('E1', '输入基线 commit 在本容器可取', 'git cat-file -e 6ada9fd 退出 0 且 03 正本可取',
-        base is not None, f'03@{BASELINE} md5 {md5(base) if base else "N/A"}')
+    _e1 = chk('E1', '输入基线 commit 在本容器可取', 'git cat-file -e 6ada9fd 退出 0 且 03 正本可取',
+              base is not None, f'03@{BASELINE} md5 {md5(base) if base else "N/A"}')
+    if not _e1:
+        # 取不到基线＝不可开检。不再往下跑（后续零旁损 diff 无从比对），
+        # 但**必须落盘并 FAIL**，不能崩、也不能静默跳过——这正是 A0 断言的用意。
+        ROWS.append(('E0', '基线不可取时中止并落盘（不崩、不静默跳过）',
+                     '产出记录并 FAIL', 'FAIL',
+                     f'基线 {BASELINE} 不在本仓库（浅克隆/未 fetch）；零旁损比对无法执行'))
+        _write(ROWS)
+        print(f'\nABORTED：基线 {BASELINE} 不可取，已落盘 {OUT}')
+        return 1
 
     # E2 F5 动作列覆盖面（逐一列名）
     f5_need = ['*变更类型', '操作场景']
@@ -179,10 +195,7 @@ def main():
     chk('E15', '双跑幂等：重跑自检后 03 正本 md5 不变', '两次 md5 相等',
         h1 == h2, f'{h1} == {h2}')
 
-    with open(OUT, 'w', newline='', encoding='utf-8-sig') as fh:
-        w = csv.writer(fh)
-        w.writerow(['编号', '断言', '期望', '结论', '实测'])
-        w.writerows(ROWS)
+    _write(ROWS)
     fails = [r for r in ROWS if r[3] != 'PASS']
     print(f'\n写入 {OUT}｜{len(ROWS)} 项，FAIL {len(fails)}')
     return 1 if fails else 0
