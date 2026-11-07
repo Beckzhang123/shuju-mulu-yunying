@@ -3,13 +3,14 @@
 """E2E-V2 R3-S0 期望对比报告（vs V1 R3 S0 六件，只读 E11）
 
 批范围口径（派发 ⑤）：
-  V2 R3 批 = 补样前正本 15 表；V1 R3 S0 = 18 表（+3 替身覆盖补样，均 finance_db）。
+  V2 R3 批 = 补样前正本 8 表；V1 R3 S0 = 9 表（+1 替身覆盖补样 lq_auth_amount@e_tax_manage）。
   · 15 共享表逐格对比：一致 / 规则演进 / FAIL
   · V1 多出的 3 表 → 「批外行」桶，不计 FAIL
   · 因批范围缩小而变化的聚合量（表数/字段数/占比/频次/切片）→「批范围delta」桶，
-    以独立复算的 15 表子集期望值背书（非 FAIL）
+    以独立复算的 8 表子集期望值背书（非 FAIL）
 
-独立复算：本脚本不经由构建脚本，直接从源 + V1 批清单重算 15 表子集期望，逐格对拍。
+对照源：20261108_E2E_V2三轮/输入/V1锁定对照/R3/ @c792b92（md5 清单已核；禁读 V1 工作树）。
+独立复算：本脚本不经由构建脚本，直接从源 + V1 批清单（提交态 @347fe8d）重算 8 表子集期望，逐格对拍。
 """
 import collections
 import csv
@@ -25,13 +26,14 @@ PROF = os.path.join(ROOT, "20261106_财务管理域全流程/产物/环节3-4/�
 L3 = os.path.join(ROOT, "20261106_财务管理域全流程/产物/环节5/环节5_L3匹配_财务管理.csv")
 DICT = os.path.join(ROOT, "04_知识/词根词典/词根词典_财务管理.csv")
 K05 = os.path.join(ROOT, "04_知识/需要挂载表_元数据补全_20261103.xlsx")
-V1_DIR = os.path.join(ROOT, "20261107_E2E三轮测试/产物/R3")
-V1_BATCH = os.path.join(ROOT, "20261107_E2E三轮测试/输入/R3_批清单.csv")
+V1_DIR = os.path.join(TASK, "输入/V1锁定对照/R3")
+LOCKED_COMMIT = "c792b92"
+V1_BATCH_COMMIT = "347fe8d"
 V2_DIR = os.path.join(TASK, "产物/R3")
 V2_BATCH = os.path.join(TASK, "输入/R3_批清单.csv")
 OUT = os.path.join(V2_DIR, "R3_期望对比报告_财务管理.csv")
 
-V1_COMMIT = "347fe8d"
+V1_COMMIT = "347fe8d（锁定副本 @c792b92）"
 SCENES = [
     ("汇率与换算", {"EXCHANGE", "EXCHANGERATE", "RATE", "FX", "CONVERT"}),
     ("增值税申报", {"VAT", "ZZS", "YBNSR", "TAX", "DECLARE", "DECLARATION"}),
@@ -56,6 +58,19 @@ CORE_GLOSS = {
 def read_csv(p):
     with open(p, encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
+    if rows and any(k.startswith("﻿") for k in rows[0]):
+        rows = [{k.lstrip("﻿"): v for k, v in r.items()} for r in rows]
+    return rows
+
+
+def read_v1_batch():
+    """V1 R3 批清单从提交态读取（347fe8d，含补样 9 行＝V1 S0 实际批），不读工作树，防并行 V1 链未提交改动。"""
+    import io
+    import subprocess
+    raw = subprocess.run(["git", "-C", ROOT, "show",
+                          f"{V1_BATCH_COMMIT}:20261107_E2E三轮测试/输入/R3_批清单.csv"],
+                         capture_output=True, check=True).stdout.decode("utf-8-sig")
+    rows = list(csv.DictReader(io.StringIO(raw)))
     if rows and any(k.startswith("﻿") for k in rows[0]):
         rows = [{k.lstrip("﻿"): v for k, v in r.items()} for r in rows]
     return rows
@@ -91,7 +106,7 @@ def load_source():
 
 
 def main():
-    v1b = read_csv(V1_BATCH)
+    v1b = read_v1_batch()
     v2b = read_csv(V2_BATCH)
     k1 = [(x["表英文名称"], x["数据库名"]) for x in v1b]
     k2 = [(x["表英文名称"], x["数据库名"]) for x in v2b]
@@ -105,7 +120,7 @@ def main():
     inv = load_source()
     keys = shared
 
-    # ---------- 独立复算：15 表子集聚合期望 ----------
+    # ---------- 独立复算：8 表子集聚合期望 ----------
     # 系统清单
     exp_sys = collections.OrderedDict()
     for k in keys:

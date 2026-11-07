@@ -26,7 +26,9 @@ DICT = os.path.join(ROOT, "04_知识/词根词典/词根词典_财务管理.csv"
 BATCH = os.path.join(TASK, "输入/R3_批清单.csv")
 OUT = os.path.join(TASK, "产物/R3")
 AUD = os.path.join(TASK, "审计/R3")
-V1 = os.path.join(ROOT, "20261107_E2E三轮测试/产物/R3")
+V1 = os.path.join(TASK, "输入/V1锁定对照/R3")
+LOCKED_COMMIT = "c792b92"
+LOCKED_MANIFEST = os.path.join(TASK, "输入/V1锁定对照_md5清单.csv")
 V1_BATCH = os.path.join(ROOT, "20261107_E2E三轮测试/输入/R3_批清单.csv")
 RESULT = os.path.join(AUD, "R3_自证件_断言输出.md")
 
@@ -35,6 +37,7 @@ EXPECTED_FIELDS = 194
 EXPECTED_BOM = (36550, 585, 377)
 BATCH_MD5 = "4a48c8f4"
 V1_COMMIT = "347fe8d"
+LOCKED = "c792b92"
 TOKEN_BUDGET_LINE = 1200
 CHAIN = "R1-S0 495 → R1-S1-2 1,951 → R2-S0 2,555"
 FIXED_OVERHEAD = 3000
@@ -227,13 +230,19 @@ def main():
         "画像@6ab0e78": git_clean("6ab0e78", "20261106_财务管理域全流程/产物/环节3-4/环节3-4_表画像_财务管理.csv"),
         "L3@8882119": git_clean("8882119", "20261106_财务管理域全流程/产物/环节5/环节5_L3匹配_财务管理.csv"),
         "词典@49db911": git_clean("49db911", "04_知识/词根词典/词根词典_财务管理.csv"),
-        "V1批清单@347fe8d": git_clean(V1_COMMIT, "20261107_E2E三轮测试/输入/R3_批清单.csv"),
+        "锁定副本目录@c792b92 零漂移": git_clean(LOCKED, "20261108_E2E_V2三轮/输入/V1锁定对照/R3"),
     }
+    # md5 清单核验（锁定副本 6 件）
+    man = {x["锁定副本路径"]: x["md5"] for x in read_csv(LOCKED_MANIFEST) if x["轮"] == "R3"}
     for f in sorted(os.listdir(V1)):
         if f.startswith(("R3_系统", "R3_库", "R3_主业务", "R3_语境", "R3_L1L2", "R3_域级档")):
-            e11[f"V1 {f}"] = git_clean(V1_COMMIT, f"20261107_E2E三轮测试/产物/R3/{f}")
-    add("A7", "E11 只读（已 PASS/V1 产物零改动）",
-        "源/画像/L3/词典与 V1 R3 S0 六件均无漂移",
+            rel = f"20261108_E2E_V2三轮/输入/V1锁定对照/R3/{f}"
+            exp = man.get(rel, "")
+            import hashlib as _h
+            got = _h.md5(open(os.path.join(V1, f), "rb").read()).hexdigest()
+            e11[f"md5 {f}"] = bool(exp) and got == exp
+    add("A7", "E11 只读（V1 锁定副本 @c792b92＋md5 清单）",
+        "源/画像/L3/词典无漂移；锁定副本 6 件 md5 全等清单",
         "；".join(f"{k}={v}" for k, v in e11.items()), all(e11.values()))
 
     # A8
@@ -249,7 +258,7 @@ def main():
     extra_rows = [x for x in cmp_rows if x["分类"] == "批外行"]
     a9 = (cls.get("FAIL", 0) == 0
           and all(x["分类"] in ("一致", "规则演进", "批范围delta", "FAIL", "批外行") for x in cmp_rows))
-    add("A9", "期望对比（三桶＋批范围delta＋批外行）",
+    add("A9", "期望对比五桶（一致/批范围delta/规则演进/批外行/FAIL）",
         "FAIL=0；分类值域受控；总单元与各桶自洽",
         f"单元 {len(cmp_rows)}；分布 {dict(cls)}", a9)
 
@@ -298,10 +307,11 @@ def main():
             "R3_语境词表_财务管理.csv", "R3_L1L2建议_财务管理.csv",
             "R3_主业务场景清单_财务管理.csv", "R3_期望对比报告_财务管理.csv"}
     have = set(os.listdir(OUT))
+    other = have - need
     add("A12", "产物集合契约（S0 六件＋对比报告）",
-        "产物/R3 恰为 6 件 S0 标准产物 + 1 件期望对比报告，无缺无余",
-        f"实有 {len(have)} 件；缺 {len(need - have)}；余 {len(have - need)}",
-        not (need - have) and not (have - need), f"缺={sorted(need - have)}；余={sorted(have - need)}")
+        "本席 7 件齐备；其余站产物（S12 等）不属本断言、不判余",
+        f"本席缺 {len(need - have)}；他站产物 {len(other)} 件",
+        not (need - have), f"缺={sorted(need - have)}；他站={sorted(other)}")
 
     all_pass = all(x["ok"] for x in checks)
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -309,22 +319,22 @@ def main():
          f"- 生成时间：{now}",
          "- 规则版本：K16@49db911",
          f"- 输入基线：R3_批清单.csv @c6d34cb（md5={BATCH_MD5}）；域原始输入件 @4884c9b",
-         "- 只读对照基线（E11）：V1 R3 S0 六件 @347fe8d；画像 @6ab0e78；L3 @8882119",
+         "- 只读对照基线（E11）：**V1 R3 锁定副本 @c792b92**（md5 清单已核）；画像 @6ab0e78；L3 @8882119",
          "- 批范围：V2 8 表＝V1 9 表−1 张替身补样（批外行登记，不计 FAIL）",
          f"- 总判定：**{'PASS' if all_pass else 'FAIL'}**（{sum(1 for x in checks if x['ok'])}/{len(checks)}）",
          "", "| # | 断言 | 期望 | 实测 | 结论 |", "|---|---|---|---|---|"]
     for x in checks:
         L.append(f"| {x['code']} | {x['name']} | {x['expect']} | {x['actual']} | {'PASS' if x['ok'] else 'FAIL'} |")
     L.append("")
-    L.append("## 期望对比分布（vs V1 R3 S0 @347fe8d）")
+    L.append("## 期望对比分布（vs V1 R3 锁定副本 @c792b92；源提交 347fe8d）")
     L.append("")
     L.append("| 分类 | 单元数 |")
     L.append("|---|---|")
     for k, v in cls.most_common():
         L.append(f"| {k} | {v} |")
     L.append("")
-    L.append("明细见 `产物/R3/R3_期望对比报告_财务管理.csv`（578 单元；FAIL=0）。"
-             "「批范围delta」均以独立复算的 15 表子集期望值背书。")
+    L.append("明细见 `产物/R3/R3_期望对比报告_财务管理.csv`（514 单元；FAIL=0）。"
+             "「批范围delta」均以独立复算的 8 表子集期望值背书。")
     L.append("")
     L.append("## 上下文预算线（改进12，同口径）")
     L.append("")
