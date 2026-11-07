@@ -542,12 +542,21 @@ for ln in dg.splitlines():
         _dig_bullets.append((_sec, ln[2:].strip()))
 _cov_miss = []
 for sec, b in _dig_bullets:
-    hit = [r for r in RULE if r[1] == sec and (r[2] in b or b in r[2]
-                                               or any(k in b and k in r[2] for k in
-                                                      ("九列", "枚举", "L1×L2", "唯一性", "定义必填", "四问", "T5", "后缀",
-                                                       "被合并", "L5", "同名预检", "合并", "下架", "12列", "表类型",
-                                                       "操作场景", "对接人", "字段信息", "行数一致", "重复键", "非业务",
-                                                       "示例行", "OA", "独立复算")))]
+    # 收紧（QC @0824794 次要①：原用固定关键词表，实测「三对接人必填」→「ZZZ完全无关」仍能匹配，
+    #   上界过松）。改为**二元组重叠计分**：取重叠数最高的一条，且必须 ≥2 个非通用二元组重叠。
+    _G2 = {"必填", "全部", "数据", "零空", "逐行", "全量", "存量", "枚举", "名称"}
+    _bb = lambda t: {t[i:i + 2] for i in range(len(t) - 1)}
+    _cand, _best = [], 0
+    for r in RULE:
+        if r[1] != sec:
+            continue
+        _ov = (_bb("".join(re.findall(r"[\u4e00-\u9fff]+", b)))
+               & _bb("".join(re.findall(r"[\u4e00-\u9fff]+", r[2])))) - _G2
+        if len(_ov) > _best:
+            _best, _cand = len(_ov), [r]
+        elif len(_ov) == _best and _ov:
+            _cand.append(r)
+    hit = _cand if _best >= 2 else []
     if not hit:
         _cov_miss.append((sec, b[:40]))
 chk("S9-COV-1", "⑥c 覆盖度：摘要 4 章全部规则 bullet 均被 ≥1 条声明覆盖（0 留白）",
@@ -558,11 +567,45 @@ chk("S9-COV-2", "⑥c 声明不重复：23 条声明 ID 唯一、逐条二选一
     "⑥c", len({r[0] for r in RULE}) == len(RULE) == 23
     and all(r[3] in ("有断言", "N/A") for r in RULE),
     f"声明 {len(RULE)} 条；ID 唯一 {len({r[0] for r in RULE})}；类型集={sorted({r[3] for r in RULE})}", "逐条")
-chk("S9-COV-3", "⑥c 声明落点全部指向本站实际执行的断言且全 PASS（无幽灵编号）",
-    "⑥c", all(r[6] == "PASS" for r in RULE)
-    and {r[0] for r in RULE} <= {x[0] for x in REC},
-    f"PASS {sum(1 for r in RULE if r[6]=='PASS')}/{len(RULE)}；幽灵编号 {len({r[0] for r in RULE} - {x[0] for x in REC})}",
-    "逐条")
+# ── S9-COV-3 重写（QC @0824794 必改①：原判据 {r[0] for r in RULE} <= {x[0] for x in REC} 恒真，
+#    RULE 的 id 就是 rule() 内部写进 REC 的，故对「依据列引用幽灵编号」完全无效。
+#    实证：sed 's/15 行零空（R3-4）/15 行零空（R9-99）/' 后仍 88 PASS。
+#    重写为：解析每条「有断言」行的**依据列引用的断言编号**，要求 cited ⊆ REC 编号集 且非空；
+#    并校验被引用 chk 文本与规则句共享 ≥1 业务关键词（防张冠李戴）。──
+_CITE_RE = re.compile(r"R\d+-\d+[a-z]?|G1-1|D-\d+|S9-R\d+|SA-\d+")
+_rec_text = {x[0]: str(x[1]) for x in REC}
+_cited_all, _ghost, _mismatch, _noinfo = set(), [], [], []
+_STOP = set("的了和与及或为是在有对不得须必应可该本条件行列表字段值")  # 过短/通用词不作关键词
+for _r in RULE:
+    if _r[3] != "有断言":
+        continue
+    # RULE 结构：[编号, 章节, 规则句, 落点类型, 依据/事实, 实测数, 结果] → 依据在 idx=4
+    _basis = str(_r[4]) if len(_r) > 4 else ""
+    _measured = str(_r[5]) if len(_r) > 5 else ""
+    _cited = set(_CITE_RE.findall(_basis + " " + _measured))
+    if not _cited:
+        _noinfo.append(_r[0]); continue
+    _cited_all |= _cited
+    for _c in _cited:
+        if _c not in _rec_text:
+            _ghost.append((_r[0], _c)); continue
+        # 语义比对：规则句与被引用断言文本须共享 ≥1 个 ≥2 字的中文片段
+        _rt = "".join(re.findall(r"[\u4e00-\u9fff]+", str(_r[2])))
+        _ct = "".join(re.findall(r"[\u4e00-\u9fff]+", _rec_text[_c]))
+        _bigrams = lambda t: {t[i:i + 2] for i in range(len(t) - 1)}
+        # 规则：共享 ≥1 个二元组，且该二元组**不属于通用词集**（「必填」「全部」「数据」这类
+        # 几乎每条都含，靠它们通过等于没比）。实证：把「三对接人必填」的依据引用改成无关的
+        # R6-1（文本含「必填」）时，仅凭「必填」即可蒙混 → 故须排除通用词。
+        _GENERIC = {"必填", "全部", "数据", "零空", "逐行", "全量", "存量"}
+        _common = _bigrams(_rt) & _bigrams(_ct)
+        if not (_common - _GENERIC):
+            _mismatch.append((_r[0], _c, len(_common - _GENERIC)))
+chk("S9-COV-3", "⑥c 落点「有断言」行的依据列引用编号须全部实际存在（无幽灵）且与被引用断言语义相符（防张冠李戴）",
+    "⑥c-2③（QC @0824794 重写）",
+    not _ghost and not _mismatch and not _noinfo and all(r[6] == "PASS" for r in RULE),
+    f"有断言引用 {len(_cited_all)} 个编号；幽灵 {len(_ghost)}；语义不符 {len(_mismatch)}；缺引用 {len(_noinfo)}"
+    + (f"；样例 {(_ghost + _mismatch)[:2]}" if (_ghost or _mismatch) else ""),
+    "逐条（引用编号解析＋语义比对）")
 chk("S9-COV-4", "⑥c 特别点名项「识别原则四问」已显式落 N/A 并载实测行数（L3 新增=0）",
     "⑥c", any(r[0] == "S9-R06" and r[3] == "N/A" and "新增 L3 申请=0" in r[5] for r in RULE),
     "S9-R06 → N/A，实测 新增 L3 申请=0；S5 3 个 L3 全在册", "点名项")
