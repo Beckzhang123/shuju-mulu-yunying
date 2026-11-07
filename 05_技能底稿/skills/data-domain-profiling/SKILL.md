@@ -1,3 +1,5 @@
+> 【已撤编 2026-11-07·D8 终局】内容并入 SS-01（table-profile）域级档为唯一出口，云端技能同步删除。以下为历史草稿存档：
+
 ---
 name: data-domain-profiling
 description: |
