@@ -52,6 +52,14 @@ OUT_OF_BATCH_MARKERS = (
 )
 
 
+def _re_mermaid(a, b):
+    """两侧均为同对象的 mermaid 节点行（仅节点 id 不同）。"""
+    import re as _re
+    pat = _re.compile(r'^\s*n[_a-z0-9]*\["(.+?)"\]$')
+    ma, mb = pat.match(a), pat.match(b)
+    return bool(ma and mb and ma.group(1) == mb.group(1))
+
+
 def _numnorm(s):
     """把行内所有数字归一为 #，用于判「差异是否仅为计数变化」。"""
     import re as _re
@@ -59,9 +67,19 @@ def _numnorm(s):
 
 
 def classify(a, b):
+    # ① mermaid 节点标识差异：V2 生成器按对象动态编号（n1/n2/n3），V1 用语义前缀（n_fy/n_ck）。
+    #    节点标识属渲染实现，对象名与表数不变 → 记为规则演进并明示依据（不混入「一致」）。
+    if "subgraph OBJ" not in a + b and _re_mermaid(a, b):
+        return "②规则演进", ("V2 概念模型生成器改为按对象动态编号 mermaid 节点（n1/n2/n3），"
+                            "V1 为语义前缀（n_fy/n_ck…）；节点名不同但对象名与表数逐行相同，"
+                            "属渲染实现变化，非内容差异")
+    # ② 批范围差异优先于基线声明演进：18 表(含补样 3)→15 表 导致的计数/对象数变化
+    if _numnorm(a) == _numnorm(b):
+        return "批范围delta", ("该行两侧文本相同、仅计数不同：V1 按 18 表（含补样 3 表）计，"
+                              "V2 按 15 表（补样前正本）计 → 批范围 delta")
     if any(t in b for t in EVOLUTION_NEW) and any(t in a for t in EVOLUTION_OLD):
-        return "②规则演进", ("V3.2 批范围与基线声明演进：V1 R2 = 18 表（含 347fe8d 补样 3 表），"
-                            "V2 R2 = 15 表（补样前正本）；输入基线 @347fe8d → @4427049/@c6d34cb")
+        return "批范围delta", ("V3.2 批范围与基线声明：V1 R2 = 18 表（含 347fe8d 补样 3 表），"
+                              "V2 R2 = 15 表（补样前正本）；输入基线 @347fe8d → @4427049/@c6d34cb")
     # 批范围delta（派发单⑤明文规定的第五桶）：
     #   ①两侧去掉数字后文本相同 → 差异仅为计数变化；
     #   ②任一侧提及批外 3 表所属对象/表名 → 该行存在性由批范围决定。
@@ -113,12 +131,37 @@ def compare(name):
             return t
 
         c1, c2 = Counter(norm(x) for x in l1 if norm(x)), Counter(norm(x) for x in l2 if norm(x))
-        # 多重集配对：两侧都有的归一化行 → 一致（V2 若有改写仍需人工看，但归一后等价即非实质差）
         common = c1 & c2
-        n_same = sum(common.values())
-        counts["一致"] += n_same
-        left1 = c1 - common
-        left2 = c2 - common
+        # ⚠ 口径修正（自查发现，v2）：归一化后相同的行**不能一律计入「一致」**——
+        #   "本批 18 表" vs "本批 15 表" 归一后同形，但原文不同，属**批范围delta**而非一致。
+        #   故此处只把「原文逐字相同」的行计一致；归一后同形但原文不同的行交下方逐条分类。
+        exact1 = {}
+        for x in l1:
+            if x.strip():
+                exact1.setdefault(x.strip(), 0)
+                exact1[x.strip()] += 1
+        exact2 = {}
+        for x in l2:
+            if y_strip := x.strip():
+                exact2.setdefault(y_strip, 0)
+                exact2[y_strip] += 1
+        n_exact = sum(min(c, exact2.get(k, 0)) for k, c in exact1.items())
+        counts["一致"] += n_exact
+        # 余量：按归一化键扣掉**逐字相同**的行数（而非归一化相同数）
+        consumed1, consumed2 = {}, {}
+        for k, c in exact1.items():
+            n = min(c, exact2.get(k, 0))
+            if n:
+                consumed1[k] = n
+                consumed2[k] = n
+        left1 = Counter({k: v for k, v in c1.items()})
+        left2 = Counter({k: v for k, v in c2.items()})
+        for k in consumed1:
+            nk = norm(k)
+            left1[nk] -= consumed1[k]
+            left2[nk] -= consumed2[k]
+        left1 = +left1
+        left2 = +left2
         # 余下：按原行取值分类
         rem1 = [x for x in l1 if norm(x) and (left1[norm(x)] > 0)]
         # 逐条登记（一侧独有 → 批外行/批范围delta；两侧都有但文本不同 → 需分类）
