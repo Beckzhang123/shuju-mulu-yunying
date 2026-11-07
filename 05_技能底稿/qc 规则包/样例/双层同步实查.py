@@ -72,7 +72,8 @@ def main():
                 missing.append(name)
             continue
         cloud = (cli(['skill', 'get', skills[name], '--with-content', '--output', 'json']) or {}).get('content') or ''
-        same = repo.strip() == cloud.strip()
+        # nit4：严格逐字节比较（禁 strip 蒙混）——尾换行由仓库侧对齐云端，不靠 strip 抹平
+        same = repo == cloud
         n_same += same
         n_diff += (not same)
         rows.append([name, 'skill', rel, f'multica skill get {skills[name][:8]}…', '逐字节 diff',

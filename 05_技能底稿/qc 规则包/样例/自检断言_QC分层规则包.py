@@ -62,13 +62,16 @@ def main():
     # A4 无跨包重号（同一断言码不得在另一包重复定义）
     codes = {}
     for name, t in (('meta', meta), ('model', model), ('tmpl', tmpl)):
-        codes[name] = set(re.findall(r'\| ((?:M|B|C)[A-Z]\d[A-Za-z0-9-]*|R\d|T\d+|V\d+|P\d) \|', t))
+        codes[name] = set(re.findall(r'\| ((?:[A-Z]{2,3}-)?(?:M|B|C)[a-z]?\d[A-Za-z0-9-]*|R\d|(?:S\d-)?T\d+|(?:S\d-)?V\d+|P\d+) \|', t))
     overlap_mm = codes['meta'] & codes['model']
     overlap_mt = codes['meta'] & codes['tmpl']
     overlap_ml = codes['model'] & codes['tmpl']
-    chk('A4', '三包断言码不重叠（防同一码两处不同定义）',
-        not (overlap_mm or overlap_mt or overlap_ml),
-        f'meta∩model={sorted(overlap_mm)}／meta∩tmpl={sorted(overlap_mt)}／model∩tmpl={sorted(overlap_ml)}', '三包两两交集为空')
+    # 必改E 守卫：qc-template 自有码必须已前缀化，禁裸 T*/V* 残留
+    _bare_tmpl = re.findall(r'^\| (T\d+|V\d+) \|', tmpl, flags=re.M)
+    chk('A4', '三包断言码不重叠＋qc-template 码已前缀化（跨包同码异义=0）',
+        not (overlap_mm or overlap_mt or overlap_ml) and not _bare_tmpl,
+        f'meta∩model={sorted(overlap_mm)}／meta∩tmpl={sorted(overlap_mt)}／model∩tmpl={sorted(overlap_ml)}／'
+        f'qc-template 裸码残留={_bare_tmpl}', '三包两两交集空且无裸码')
 
     # A5 规则版本 commit 全文一致且为真 commit
     bad_ver = [f for f, t in texts.items() if 'K16@' in t and f'K16@`{RULE_COMMIT}`' not in t]
@@ -104,7 +107,7 @@ def main():
     # A10 S9 改值/改位两清单齐备且互斥
     has_val = '改值清单' in tmpl
     has_pos = '改位清单' in tmpl
-    n_val = len(re.findall(r'\| V\d+ \|', tmpl))
+    n_val = len(re.findall(r'\| S9-V\d+ \|', tmpl))  # 必改E 前缀化后
     n_pos = len(re.findall(r'\| P\d+ \|', tmpl))
     chk('A10', 'S9 改值清单(≥8项)与改位清单(≥7项)齐备',
         has_val and has_pos and n_val >= 8 and n_pos >= 7, f'改值 {n_val} 项／改位 {n_pos} 项', '改值≥8 且 改位≥7')
@@ -144,11 +147,16 @@ def main():
     chk('A13', '总纲豁免率数字==复算脚本实测输出（三方一致）',
         ok, f"脚本 N={d['分母·QC评论总数']}／豁免 {d['含近邻口径·复检豁免']}={d['含近邻占比']}%／合计 {d['非新增检查动作合计']}={d['非新增检查动作占比']}%", '总纲三处数字与脚本输出全等')
 
-    # A14 变量定义：抽检率分层四档均在 25% 以上
-    rows = re.findall(r'\| ([^|]*?) \| (\d+)% \|', g)
-    rates = [int(v) for k, v in rows if any(x in k for x in ('首交付', '复检增量', '高 FAIL', '连续两域'))]
-    chk('A14', '抽检分层四档全部 ≥25%（红线不被分层穿透）',
-        bool(rates) and min(rates) >= 25, f'实测各档 {rates}，最小 {min(rates) if rates else None}%', '四档均 ≥25')
+    # A14 变量定义：抽检率分层全档均在 25% 以上（含 50% 异常态档）
+    # 允许加粗标记（**50%**）——首版正则只认裸数字，50% 档被静默漏掉
+    rows = re.findall(r'\| ([^|]*?) \| \*{0,2}(\d+)%\*{0,2} \|', g)
+    rates = [int(v) for k, v in rows if any(x in k for x in ('首交付', '复检增量', '高 FAIL', '连续两域', '判定可复现'))]
+    # 档数守卫：总纲若增/删档而本断言未跟上，档数变化即暴露（防静默漏档）
+    _expect_tiers = 5
+    chk('A14', '抽检分层全档 ≥25%（红线不被分层穿透）＋档数与断言同步',
+        bool(rates) and min(rates) >= 25 and len(rates) == _expect_tiers,
+        f'实测各档 {rates}（{len(rates)} 档），最小 {min(rates) if rates else None}%；期望 {_expect_tiers} 档',
+        f'{_expect_tiers} 档且均 ≥25')
 
     # A17 指令内抽检率标量 == 总纲 §4 表（裁定⑤ 双源守卫；只读总纲，不改它）
     _ins_path = os.path.join(REPO, '05_技能底稿/agents/qc-auditor.md')
@@ -157,11 +165,15 @@ def main():
     # 总纲 §4 四档：(情形关键字, 抽检率)
     _sec4 = _g.split('**分层基线')[1].split('### 4.1')[0]
     _tiers = re.findall(r'\| ([^|]+?) \| (\d+)% \|', _sec4)
-    _tiers = [(k.strip(), int(v)) for k, v in _tiers if any(
-        x in k for x in ('首交付', '复检增量', '高 FAIL', '连续两域'))]
+    _TIER_KEYS = ('首交付', '复检增量', '高 FAIL', '连续两域', '判定可复现')  # A4/§4 全档；新增档须同步
+    _tiers = [(k.strip(), int(v)) for k, v in _tiers if any(x in k for x in _TIER_KEYS)]
     _bad17 = []
     for _k, _v in _tiers:
-        # 同档在指令中须出现「<档名><数字>%」，容忍空格差异
+        # 指令只抄核常四档（50% 档为异常态档、按需触发，不抄进常驻指令）——但仍须可被引用
+        if '判定可复现' in _k:
+            if '50%' not in _ins and '§4' not in _ins:
+                _bad17.append(f'档「{_k}」总纲 {_v}% 既未抄录也无 §4 指针')
+            continue
         _pat = re.compile(re.escape(_k.replace(' ', '')) + r'\s*' + str(_v) + '%')
         if not _pat.search(_ins.replace(' ', '')):
             _bad17.append(f'档「{_k}」总纲 {_v}% ∉ 指令')
@@ -217,7 +229,7 @@ def main():
         repo_txt = open(path, encoding='utf-8').read()
         cloud_txt = (json.loads(subprocess.run(['multica', 'skill', 'get', _sk[name], '--with-content',
                                                 '--output', 'json'], capture_output=True, text=True).stdout) or {}).get('content') or ''
-        now = 'DIFF=0' if repo_txt.strip() == cloud_txt.strip() else 'DIFF!=0'
+        now = 'DIFF=0' if repo_txt == cloud_txt else 'DIFF!=0'  # nit4：严格逐字节，禁 strip
         if now != row['结果']:
             bad_sync.append((name, f"表记 {row['结果']} → 现测 {now}"))
     chk('A16', '同步实查表所记状态==脚本现测（防手写快照过期）',
