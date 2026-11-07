@@ -236,13 +236,142 @@ def a6():
     return ok
 
 
+# ── A7 ─────────────────────────────────────────────────────────────────────
+BASE_REV = "fec24fd"
+BASE_TD_MD5 = "b6906a0e401ab9109536cd860dc4e665"
+DIFF_CSV = os.path.join(AUD, "MUL-107_D1-D3_修订diff清单.csv")
+MOUNT_XLSX = os.path.join(DOMAIN, "产物/环节8/环节8_挂接方案_财务管理.xlsx")
+T3_XLSX = os.path.join(DOMAIN, "产物/收官/③L4L5变更申请_财务管理.xlsx")
+T5_XLSX = os.path.join(DOMAIN, "产物/收官/⑤逻辑实体导入_L4新增_财务管理.xlsx")
+T1_XLSX = os.path.join(DOMAIN, "产物/收官/①数据资产盘点_输入_填充_财务管理.xlsx")
+T4_XLSX = os.path.join(DOMAIN, "产物/收官/④业务表挂载目录输入_财务管理.xlsx")
+PROF_CSV = os.path.join(DOMAIN, "产物/环节3-4/环节3-4_表画像_财务管理.csv")
+
+
+def a7():
+    """修订面自证（D1–D3＋D4）：diff 清单、裁决列零改动、指针可取、断言成立。"""
+    import io as _io
+    r = subprocess.run(["git", "-C", ROOT, "show", f"{BASE_REV}:20261107_E2E三轮测试/输入/拍板卡测试替身_MUL98.csv"],
+                       capture_output=True)
+    base_bytes = r.stdout
+    base_rows = list(csv.DictReader(_io.StringIO(base_bytes.decode("utf-8-sig"))))
+    cur_rows = read(OUT["替身"])
+    base_md5 = hashlib.md5(base_bytes).hexdigest()
+    cur_md5 = md5(OUT["替身"])
+
+    # 1) 逐格 diff
+    cols = list(cur_rows[0].keys())
+    cells = []
+    for b, c in zip(base_rows, cur_rows):
+        for k in cols:
+            if b[k] != c[k]:
+                cells.append((c["键(库,表)"], k))
+    manifest = read(DIFF_CSV)
+    same_set = {(m["键"], m["列"]) for m in manifest} == set(cells)
+
+    # 2) 核心列零改动
+    frozen = ["键(库,表)", "裁定类型", "裁定值", "归属路径L1/L2", "比对站点"]
+    frozen_ok = all(b[k] == c[k] for b, c in zip(base_rows, cur_rows) for k in frozen)
+    order_ok = [b["键(库,表)"] for b in base_rows] == [c["键(库,表)"] for c in cur_rows]
+
+    # 3) S6 指针可解析：人工裁决 sheet 实存「涉及候选」列；14 键命中、2 键注明
+    wb = openpyxl.load_workbook(MOUNT_XLSX, data_only=True, read_only=True)
+    ws = wb["人工裁决"]
+    mrows = list(ws.iter_rows(values_only=True))
+    mhdr = [str(x).strip() if x is not None else "" for x in mrows[0]]
+    wb.close()
+    has_col = "涉及候选" in mhdr
+    idx = mhdr.index("涉及候选") if has_col else -1
+    anchors = {f"{r[0]}.{r[1]}": str(r[idx] or "") for r in mrows[1:] if r[0] is not None} if has_col else {}
+    ptr_hit = ptr_missing = note_cnt = 0
+    ptr_bad = []
+    for r in cur_rows:
+        if r["裁定类型"] == "双名保留观察":
+            continue
+        face = r["比对面(产物文件.列名)"]
+        if "人工裁决.涉及候选" in face:
+            if r["裁定值"] in anchors.get(r["键(库,表)"], ""):
+                ptr_hit += 1
+            else:
+                ptr_bad.append(r["键(库,表)"])
+        elif face.startswith("S6：无锚点，裁定值仅 S7-9 落位"):
+            note_cnt += 1
+            if r["裁定值"] in anchors.get(r["键(库,表)"], ""):
+                ptr_bad.append("无锚点键实为有锚点:" + r["键(库,表)"])
+        else:
+            ptr_bad.append("未标注:" + r["键(库,表)"])
+
+    # 4) D2 断言成立：③/⑤ 无该名新建行
+    def l4_names(path, sheet, hdr_name, skip):
+        wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
+        ws = wb[sheet]
+        rows = list(ws.iter_rows(values_only=True))
+        h = [str(x) if x is not None else "" for x in rows[0]]
+        i = h.index(hdr_name)
+        vals = [str(r[i]) for r in rows[skip:] if r[i]]
+        wb.close()
+        return vals
+    t3 = l4_names(T3_XLSX, "变更申请明细", "L4逻辑实体名称", 1)
+    t5 = l4_names(T5_XLSX, "逻辑实体", "*逻辑实体名称", 2)
+    d2_ok = all(n not in t3 and n not in t5 for n in ("财务品牌信息", "进项发票信息"))
+
+    # 5) D3/D4 指针与聚合口径
+    wb = openpyxl.load_workbook(T1_XLSX, data_only=True, read_only=True)
+    ws = wb["数据源概要"]
+    r1 = list(ws.iter_rows(values_only=True))
+    h1 = [str(x) if x is not None else "" for x in r1[0]]
+    nb = [r for r in r1[1:] if r[h1.index("数据库名")] == "RETAIL_FRA_NB"][0]
+    nb_note = str(nb[h1.index("备注")])
+    wb.close()
+    d3_ok = ("55表" in nb_note and "9表" in nb_note)
+    obs4 = [r for r in cur_rows if r["键(库,表)"] == "库:RETAIL_FRA_NB"][0]
+    d3_ptr_ok = ("①数据资产盘点「数据源概要」序号 5（RETAIL_FRA_NB）行「备注」" in obs4["备注"])
+
+    wb = openpyxl.load_workbook(T4_XLSX, data_only=True, read_only=True)
+    ws = wb["表基本信息"]
+    r4 = list(ws.iter_rows(values_only=True))
+    h4 = [str(x) for x in r4[0]]
+    di, si = h4.index("数据库名"), h4.index("所属业务系统")
+    d4 = [r for r in r4[1:] if r[di] == "RETAIL_FRA_NB"]
+    d4_minor = sum(1 for r in d4 if "本部管理报表" in str(r[si]))
+    wb.close()
+    prof_nb = [x for x in csv.DictReader(open(PROF_CSV, encoding="utf-8-sig")) if x["数据库名"] == "RETAIL_FRA_NB"]
+    prof_minor = sum(1 for x in prof_nb if "本部管理报表" in x["所属系统"])
+    d4_ok = (len(d4) == 50 and d4_minor == 8 and len(prof_nb) == 64 and prof_minor == 9)
+
+    ok = (base_md5 == BASE_TD_MD5 and len(cells) == 19 and same_set and len(manifest) == 19
+          and frozen_ok and order_ok and has_col and not ptr_bad
+          and ptr_hit == 14 and note_cnt == 2 and d2_ok and d3_ptr_ok and d3_ok and d4_ok)
+
+    out("## A7 修订面自证（D1–D3＋D4·基于 fec24fd 增量 patch）")
+    out("")
+    out(f"- 基线 `{BASE_REV}` 替身 md5 `{base_md5}`（QC 记录值 `{BASE_TD_MD5}`）→ 修订版 md5 `{cur_md5}`")
+    out(f"- 变更单元格 {len(cells)} 个（D1 16：改指 14＋注明 2｜D2 2｜D3+D4 1）；diff 清单 {len(manifest)} 行，集合一致={same_set}")
+    out(f"- 冻结列零改动（键/裁定类型/裁定值/归属路径/比对站点）={frozen_ok}；键序不变={order_ok}")
+    out(f"- 环节8「人工裁决」实存「涉及候选」列={has_col}（表头无「候选L4」列，D1 前提成立）")
+    out(f"- 指针可取：改指命中 {ptr_hit}/14，注明 {note_cnt}/2，异常 {len(ptr_bad)}{ptr_bad if ptr_bad else ''}")
+    out(f"- D2 断言：③「L4逻辑实体名称」财务品牌信息={t3.count('财务品牌信息')}／进项发票信息={t3.count('进项发票信息')}；"
+        f"⑤「*逻辑实体名称」={t5.count('财务品牌信息')}／{t5.count('进项发票信息')}（全 0 → 「无该名新建行」成立={d2_ok}）")
+    out(f"- D3 指针：观察4 备注指认 ①序号5（RETAIL_FRA_NB）备注={d3_ptr_ok}；该备注实含 55表/9表={d3_ok}")
+    out(f"- D4 聚合口径：④该库 {len(d4)} 行＝{len(d4)-d4_minor}+{d4_minor}；画像 {len(prof_nb)} 表＝{len(prof_nb)-prof_minor}+{prof_minor}（成立={d4_ok}）")
+    out("")
+    out("| 键 | 列 | 裁定项 |")
+    out("|---|---|---|")
+    for m in manifest:
+        out(f"| {m['键']} | {m['列']} | {m['对应裁定项']} |")
+    out("")
+    out(f"**A7 {'PASS' if ok else 'FAIL'}**")
+    out("")
+    return ok
+
+
 def main():
     out("# MUL-107 E2E 基线包·自证件（断言输出）")
     out("")
     out(f"生成：`20261107_E2E三轮测试/审计/MUL-107_基线包_断言.py`（独立复算，不复用 build 中间量）")
     out(f"输入基线：环节5@8882119／拍板清单@50adb58／R1 批清单@df812ad→292c2bc（append-only +6，delta 补样）｜规则版本 K16@49db911")
     out("")
-    results = [("A1", a1()), ("A2", a2()), ("A3", a3()), ("A4", a4()), ("A5", a5()), ("A6", a6())]
+    results = [("A1", a1()), ("A2", a2()), ("A3", a3()), ("A4", a4()), ("A5", a5()), ("A6", a6()), ("A7", a7())]
     out("## 汇总")
     out("")
     out("| 断言 | 结果 |")
@@ -250,7 +379,7 @@ def main():
     for k, v in results:
         out(f"| {k} | {'PASS' if v else 'FAIL'} |")
     out("")
-    out(f"**总判定：{'全绿 6/6' if all(v for _, v in results) else '存在 FAIL'}**")
+    out(f"**总判定：{'全绿 ' + str(sum(1 for _, v in results if v)) + '/' + str(len(results)) if all(v for _, v in results) else '存在 FAIL'}**")
     with open(os.path.join(AUD, "MUL-107_自证件_断言输出.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
     sys.exit(0 if all(v for _, v in results) else 1)
