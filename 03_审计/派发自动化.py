@@ -60,8 +60,34 @@ lock_commit = subprocess.run(['git', '-C', REPO, 'log', '-1', '--format=%h', '--
 # 对照源条款：有锁定快照即强制（E11 防卫/R-U1 结构化）
 if LOCK is None and os.path.isdir(os.path.join(REPO, '20261108_E2E_V2三轮/输入/V1锁定对照')):
     LOCK = '20261108_E2E_V2三轮/输入/V1锁定对照'
+# V1 覆盖率前置校验（2026-11-08 第二类对照源缺陷：R3-S5 派发单指定了不存在的 V1 产物——
+# V1 R3 链止于 S3-4，从未产出 S5。执行席独立取证 L1c/L1d 证实并如实记「V1不可比」。
+# 故派发前先查覆盖矩阵：V1 该轮该站无产物时，派发单不得写「读锁副本」，须写「无 V1 对照」口径。）
+COVER_MATRIX = REPO + '/20261108_E2E_V2三轮/输入/V1对照覆盖矩阵.csv'
+v1_status = ''
+try:
+    import csv as _csv
+    with open(COVER_MATRIX, encoding='utf-8-sig') as _f:
+        for _r in _csv.DictReader(_f):
+            if _r['轮'] == BATCH and _r['站'].replace('/', '') == nxt.replace('/', '').replace('S3/S4', 'S34'):
+                v1_status = _r['V1有产物']
+                break
+            if _r['轮'] == BATCH and _r['站'] == nxt:
+                v1_status = _r['V1有产物']
+                break
+except Exception:
+    pass
+
 lock_line = ''
-if LOCK:
+if LOCK and v1_status == '否':
+    lock_line = (f'④⚠**无 V1 对照（V1 覆盖率前置校验）**：V1 {BATCH} 链**未达 {nxt} 站**'
+                 f'（实测该站产物件数 0，全仓历史无此产物）→ **本站为 V2 首跑，无对照基准**。\n'
+                 f'   · **禁**伪造对照、**禁**静默降维、**禁**改 N；\n'
+                 f'   · 走**契约断言**（该站 SA/官方规则断言）而非三桶对比；\n'
+                 f'   · 若某维确需上游基准，只可引**本域同源上游产物**（如环节5 原判）并在自证件标注血缘；\n'
+                 f'   · 若确作对照，缺基准维度须如实记「**V1不可比**」单列并计入闭合式（不得跳过不计）。\n'
+                 f'   · 覆盖矩阵依据：`20261108_E2E_V2三轮/输入/V1对照覆盖矩阵.csv`')
+elif LOCK:
     lock_line = (f'④⚠对照源（E11 硬条·R-U1 结构化）：期望对比一律读 `{LOCK}/<轮>/<文件名>`'
                  f'（git 提交态锁定副本 @{lock_commit}，md5 清单同目录 `V1锁定对照_md5清单.csv`）；'
                  f'**禁读 `20261107_E2E三轮测试/` 工作树**（该树存在并行链未提交改动，已实证污染）。'
