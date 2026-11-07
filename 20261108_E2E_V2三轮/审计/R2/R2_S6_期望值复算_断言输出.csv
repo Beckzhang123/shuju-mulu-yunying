@@ -1,0 +1,20 @@
+﻿断言号,结果,说明
+A0,PASS,输入基线 @57753b0 零漂移：产物/R2/S5_L3匹配_财务管理.csv
+A0,PASS,输入基线 @20c5280 零漂移：产物/R2/S34_L4归并表_财务管理.csv
+A0,PASS,输入基线 @20c5280 零漂移：产物/R2/S12_画像_财务管理.csv
+A0,PASS,输入基线 @20c5280 零漂移：产物/R2/S12_补全面_财务管理.csv
+A0,PASS,输入基线 @c6d34cb 零漂移：输入/R2_批清单.csv
+A1,PASS,N 现取 = 15
+A2,PASS,S5 簇展开表级 15 == N
+A3,PASS,在册 L4 3041 名装载
+A4,PASS,MUL-98 替身表 @5274153 零漂移（当前修订，含 @fec24fd 后 QC 必改 D1-D4）
+A4b,PASS,裁定值四列相对裁定正本 @fec24fd 逐键不变（20 行全等；修订仅动比对/备注列）
+A5,PASS,替身键 16（16 键＋4 观察行）
+A6,PASS,期望面 15 行 == N 15
+A7,PASS,MUL-98 批内命中 9 行（须为 9：商场扣费 6＋FAS 1＋仓库 2）
+A8,PASS,裁定类型 ↔ 存量状态一致（违 0 行：在册挂接↔沿用存量／新建实体↔新建）
+A9,PASS,裁定值 vs 机器判定不一致行 0（裁定值=候选L4 全等，无静默改判）
+A10,PASS,"建议文案 ∈ f(档位, 存量状态) 全部可复算（不符 0 行）"
+A11,PASS,防回填硬闸：读取产物 S6_* 次数 = 0
+A12,PASS,替身实弹：批内命中 9 行（MUL-98 9 键 100% 采用裁定值）
+A12b,PASS,替身键批外 7 项如实登记：R2 批外行 3（3 张补样表）＋他轮键 3（retail_nc.STA_EXCHANGE_RATE；retail_tax.t_real_small_vat_drafts；CMB_CPS.CBS_CEB_PURPOSE）＋非任一轮 1（e_tax_manage.lq_auth_amount）
