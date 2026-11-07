@@ -157,13 +157,28 @@ def main():
     bad_sync = []
     _sk = {s['name']: s['id'] for s in (json.loads(subprocess.run(
         ['multica', 'skill', 'list', '--output', 'json'], capture_output=True, text=True).stdout) or [])}
+    import openpyxl as _ox
+    _cat = os.path.join(REPO, '数据目录重构资源编目.xlsx')
+    _retired = set()
+    if os.path.exists(_cat):
+        for _r in _ox.load_workbook(_cat, data_only=True)['技能库'].iter_rows(min_row=2, values_only=True):
+            if _r and _r[2] and _r[4] and '已撤编' in str(_r[4]):
+                _retired.add(str(_r[2]).strip())
     for row in srows:
         if row['类型'] != 'skill':
             continue
         name = row['对象']
         path = os.path.join(REPO, row['仓库路径'])
-        if not os.path.exists(path) or name not in _sk:
-            bad_sync.append((name, 'MISSING'))
+        if not os.path.exists(path):
+            bad_sync.append((name, 'MISSING-仓库文件'))
+            continue
+        if name not in _sk:
+            # 撤编留档件：云端缺失为期望态，表记须为 PASS（撤编留档·云端缺失为期望）
+            if name in _retired:
+                if not row['结果'].startswith('PASS'):
+                    bad_sync.append((name, f"撤编件表记 {row['结果']} ≠ 期望态 PASS"))
+            else:
+                bad_sync.append((name, '云端缺失且非撤编件'))
             continue
         repo_txt = open(path, encoding='utf-8').read()
         cloud_txt = (json.loads(subprocess.run(['multica', 'skill', 'get', _sk[name], '--with-content',
