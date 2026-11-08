@@ -15,7 +15,8 @@ AUD = f"{REPO}/{TDIR}/审计"
 MUT = f"{AUD}/_突变测试"
 FILES = ["S8_①数据资产盘点_输入_生产制造.xlsx", "S8_②L3变更申请_生产制造.xlsx",
          "S8_③L4L5变更申请_生产制造.xlsx", "S8_④业务表挂载目录输入_生产制造.xlsx",
-         "S8_⑤逻辑实体导入_L4新增_生产制造.xlsx", "S8_暂缓清单_生产制造.csv"]
+         "S8_⑤逻辑实体导入_L4新增_生产制造.xlsx", "S8_暂缓清单_生产制造.csv",
+         "S8_填写说明_生产制造.md"]
 
 
 def reset():
@@ -30,6 +31,14 @@ def edit_cell(fn, sheet, row, col, val):
     p = f"{MUT}/{fn}"
     wb = openpyxl.load_workbook(p)
     wb[sheet].cell(row, col).value = val
+    wb.save(p)
+
+
+def _append_cell(fn, sheet, row, col, suffix):
+    p = f"{MUT}/{fn}"
+    wb = openpyxl.load_workbook(p)
+    ws = wb[sheet]
+    ws.cell(row, col).value = str(ws.cell(row, col).value or "") + suffix
     wb.save(p)
 
 
@@ -55,6 +64,10 @@ CASES = [
      lambda: edit_cell(FILES[4], "逻辑实体", 3, 1, "只建L4（挂靠 生产库存）")),
     ("M6", "暂缓清单删除 1 行（完备性）", "F-06",
      lambda: _del_defer_row()),
+    ("M7", "③ 备注注入历史对照「10/13」", "R0-8",
+     lambda: _append_cell(FILES[2], "变更申请明细", 2, 12, "；历史对照 10/13")),
+    ("M8", "① 字段注释注入 U+FFFD", "R0-9",
+     lambda: _append_cell(FILES[0], "物理表-字段明细", 2, 6, "\ufffd")),
 ]
 
 
