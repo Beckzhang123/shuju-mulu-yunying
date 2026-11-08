@@ -60,6 +60,10 @@ def main():
         kc = next((c for c in spec['key_candidates'] if c in idx), None)
         dbc = next((c for c in ('数据库名','库名','所属库') if c in idx), None)
         fld = next((c for c in ('字段名','字段','字段英文名') if c in idx), None)   # 字段级表：键加字段名
+        # ③L4L5变更申请：一表可挂多L4，键=物理表名+L4名
+        l4c = next((c for c in ('L4逻辑实体名称','逻辑实体名称') if c in idx), None)
+        if any('变更类型' in k for k in idx) and l4c:
+            fld = l4c  # 借用字段级复合键逻辑
         if kc is not None:
             k = col(kc); dcol = col(dbc) if dbc else None
             if fld is not None:
