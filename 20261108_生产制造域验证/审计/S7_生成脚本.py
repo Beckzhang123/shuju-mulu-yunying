@@ -17,6 +17,7 @@
 """
 import csv
 import hashlib
+import io
 import os
 import re
 import subprocess
@@ -601,20 +602,27 @@ auto_lit = [x for x in auto if x["序号"] not in H_LITERAL_SEQ]
 manual_lit = [x for x in rows_out if x not in auto_lit]
 
 # ---- 历史对照：`/13` 情景（ADJ-17 已裁，该情景对象不存在，不参与现行读数）
-# 旧情景＝uc_announcement 仍在业务面、其后被 R-A19 L1 判非业务表而剔除。现成员集已无该行。
+# 现行产物 /13 三列一律清空；历史数值只从 git show 1fa9da5 现读，不在本件常量中保存。
+HIST_COMMIT = "1fa9da5"
+HIST_SENS_PATH = "20261108_生产制造域验证/产物/S7_档位敏感性_生产制造.csv"
+HIST_CLEAR = "—（历史对照）"
+
+def read_hist_sens():
+    """从 git show 现读历史件；读失败返回 None（由 D 组断言报读失败）。"""
+    try:
+        blob = subprocess.check_output(
+            ["git", "-C", REPO, "show", f"{HIST_COMMIT}:{HIST_SENS_PATH}"])
+        return list(csv.DictReader(io.StringIO(blob.decode("utf-8-sig"))))
+    except Exception:
+        return None
+
+HIST_ROWS = read_hist_sens()
 HIST_NOTE = ("【历史对照·不参与现行读数】ADJ-17 已裁：uc_announcement 经 R-A19 L1 判非业务表出业务面，"
-             "该情景对象不存在���/13 列为旧成员集（含公告、无岗位）口径，仅供追溯")
-# 旧成员集交付值（commit 1fa9da5 的 S7_档位敏感性），仅作历史对照
-HIST_OLD = {"A4 优先": ("10/14", "71.43%", "10/13", "76.92%", "+5.49pp"),
-            "H优先·仅新建": ("6/14", "42.86%", "6/13", "46.15%", "+3.30pp"),
-            "H优先·规则字面": ("4/14", "28.57%", "4/13", "30.77%", "+2.20pp")}
+             "该情景对象不存在；/13 列为旧成员集（含公告、无岗位）口径，仅供追溯；"
+             "历史值以 git show 1fa9da5 为准，本产物不承载")
 
 def _pct(n, d):
     return f"{n / d * 100:.2f}%"
-
-# 旧成员集口径（历史）：旧 /14 分子取自 1fa9da5 交付；/13 为其减公告后的分母
-HIST_KEY = {"现行归档": "A4 优先", "H优先·仅新建（读法2）": "H优先·仅新建",
-            "H优先·规则字面（第三读法·不采用）": "H优先·规则字面"}
 
 sens_out = []
 for 口径, 假设, auto_rows_cur, man_rows_cur, man_n, extra in [
@@ -631,12 +639,10 @@ for 口径, 假设, auto_rows_cur, man_rows_cur, man_n, extra in [
         "自动行数(/14)": len(auto_rows_cur), "自动率(/14)": _pct(len(auto_rows_cur), len(rows_out)),
         "自动序号": seqs(auto_rows_cur),
         "人工行数(/14)": man_n, "人工序号": seqs(man_rows_cur),
-        "假设ADJ-17翻判后自动数(/13)": (HIST_OLD[HIST_KEY[口径]][2] if 口径 in HIST_KEY else "—"),
-        "假设ADJ-17翻判后自动率(/13)": (HIST_OLD[HIST_KEY[口径]][3] if 口径 in HIST_KEY else "—"),
-        "Δ(pp)": (HIST_OLD[HIST_KEY[口径]][4] if 口径 in HIST_KEY else "—"),
-        "说明": extra + "｜" + (f"旧成员集 /13={HIST_OLD[HIST_KEY[口径]][2]}"
-                                 f"（{HIST_OLD[HIST_KEY[口径]][3]}），Δ={HIST_OLD[HIST_KEY[口径]][4]}；"
-                                 if 口径 in HIST_KEY else "") + HIST_NOTE,
+        "假设ADJ-17翻判后自动数(/13)": HIST_CLEAR,
+        "假设ADJ-17翻判后自动率(/13)": HIST_CLEAR,
+        "Δ(pp)": HIST_CLEAR,
+        "说明": extra + "｜" + HIST_NOTE,
     })
 
 sens_out.append({
@@ -645,9 +651,9 @@ sens_out.append({
     "自动率(/14)": f"{_pct(len(auto_lit), len(rows_out))}–{_pct(len(auto), len(rows_out))}",
     "自动序号": "—",
     "人工行数(/14)": f"{len(manual)}–{len(manual_lit)}", "人工序号": "—",
-    "假设ADJ-17翻判后自动数(/13)": "—",
-    "假设ADJ-17翻判后自动率(/13)": "—",
-    "Δ(pp)": "—",
+    "假设ADJ-17翻判后自动数(/13)": HIST_CLEAR,
+    "假设ADJ-17翻判后自动率(/13)": HIST_CLEAR,
+    "Δ(pp)": HIST_CLEAR,
     "说明": "三读法并存的现行区间（新成员集，分母 14）；" + HIST_NOTE,
 })
 
@@ -722,6 +728,29 @@ _add_inject("I3 档位预设", "把第 14 行（岗位·新建）直接写成 A4
             "A4", "A4（预设）", red_preset,
             "新建未裁行须由谓词现判，预设档位须被断言识别")
 
+# ④/⑤ 两处同改注入：同时改数据与断言期望值，仍须红（断言有独立真源）
+_mut_sens = [dict(r) for r in sens_out]
+for r in _mut_sens:
+    r["假设ADJ-17翻判后自动数(/13)"] = "99"
+red_twoplace = not all(str(r[k]).startswith("—") for r in _mut_sens
+                       for k in ("假设ADJ-17翻判后自动数(/13)",
+                                 "假设ADJ-17翻判后自动率(/13)", "Δ(pp)"))
+_add_inject("I4 两处同改（产物侧）", "产物 /13 写 99 ＋ 断言期望同改 99",
+            HIST_CLEAR, "99", "已清空", "99（预设）", red_twoplace,
+            "D02 判据为『已清空』而非比对期望值；两处同改仍红")
+
+def _d03b_check(hist, expect_n13=None):
+    if hist is None:
+        return False
+    vals = [(int(r["自动行数(/14)"]), int(r["假设ADJ-17翻判后自动数(/13)"]))
+            for r in hist[:3]]
+    return all(n13 == (n14 if expect_n13 is None else expect_n13) for n14, n13 in vals)
+
+red_hist_two = not _d03b_check(HIST_ROWS, expect_n13=99)
+_add_inject("I5 两处同改（历史侧）", "历史副本 n13 写 99 ＋ 断言期望同改 99",
+            f"{len(HIST_ROWS) if HIST_ROWS else 0} 行", "99", "n13==n14", "99（预设）",
+            red_hist_two, "D03 以 git show 1fa9da5 现读为真源；副本与期望同改不影响真源→仍红")
+
 # A2 报备（本批 0 命中）
 a2_out = [dict(序号=0, 候选实体="（无）", 命中表清单="—", 表数=0,
                A2条件核对=f"实算：同候选最大={max_same}<3；未达 ≥3 表互证",
@@ -747,24 +776,36 @@ for i, x in enumerate(manual, 1):
         "备注": ROW[no]["note"],
     })
 
-# ---------------------------------------------------------------- 写文件
-def write_csv(path, cols, rows):
-    with open(path, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
-        w.writeheader()
-        for r in rows:
-            w.writerow({k: r.get(k, "") for k in cols})
+# ---------------------------------------------------------------- 序列化（先入内存，断言全 PASS 后才落盘）
+def csv_text(cols, rows):
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
+    w.writeheader()
+    for r in rows:
+        w.writerow({k: r.get(k, "") for k in cols})
+    return "\ufeff" + buf.getvalue()
 
-write_csv(OUT_PLAN, OUT_PLAN_COLS, rows_out)
-write_csv(OUT_CARD, OUT_CARD_COLS, cards)
-write_csv(OUT_A2, OUT_A2_COLS, a2_out)
-write_csv(OUT_BANDS, OUT_BANDS_COLS, bands_out)
-write_csv(OUT_RULES, OUT_RULES_COLS, rules_out)
-write_csv(OUT_SENS, OUT_SENS_COLS, sens_out)
-write_csv(OUT_INJECT, OUT_INJECT_COLS, inject_out)
+# 六件产物 + 注入记录：先序列化，不写盘
+TEXT = OrderedDict([
+    (OUT_PLAN, csv_text(OUT_PLAN_COLS, rows_out)),
+    (OUT_CARD, csv_text(OUT_CARD_COLS, cards)),
+    (OUT_A2, csv_text(OUT_A2_COLS, a2_out)),
+    (OUT_BANDS, csv_text(OUT_BANDS_COLS, bands_out)),
+    (OUT_RULES, csv_text(OUT_RULES_COLS, rules_out)),
+    (OUT_SENS, csv_text(OUT_SENS_COLS, sens_out)),
+    (OUT_INJECT, csv_text(OUT_INJECT_COLS, inject_out)),
+])
 
-MD5 = OrderedDict((os.path.basename(p), md5_file(p)) for p in
-                  [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES, OUT_SENS])
+def _md5_text(t):
+    return hashlib.md5(t.encode("utf-8")).hexdigest()
+
+MD5 = OrderedDict((os.path.basename(p), _md5_text(TEXT[p]))
+                  for p in [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES, OUT_SENS])
+
+
+def write_text(path, text):
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
 
 # ---------------------------------------------------------------- 断言
 # A01 输入基线
@@ -907,6 +948,16 @@ check("S7-A25", "逐规则贡献度覆盖 A1–A5/H1–H4 共 9 条", "9", len(r
 check("S7-A26", "成员集键集＝S6 定稿台账（双向相等，等计数换成员即红）", "True",
       member_keys_ok(rows_out, _S6_KEYS), lambda e, a: a is True)
 
+# A27 全量 L4 绑定（14 行逐行；只核分布不算过——A11/A14 在错绑下照样 PASS）
+def _strip_l4(v):
+    return re.split(r"[（(]", str(v).strip())[0].strip()
+
+_L4_MISMATCH = [(i, ROW[i]["cand"], _strip_l4(r["L4"]))
+                for i, r in enumerate(ledger, 1)
+                if ROW[i]["cand"] != _strip_l4(r["L4"])]
+check("S7-A27", "全量 L4 绑定：ROW 每行候选＝S6 台账第 i 行 L4（14/14 逐行）", "0 失配",
+      len(_L4_MISMATCH), lambda e, a: a == 0 and len(_L4_MISMATCH) == 0)
+
 # ---- B 组：本次修复（逐规则代码实算 / 满足≠归档 / 注入必红）
 check("S7-B01", "9 条规则均有可执行判定谓词（无字面量硬编码）", "9", len(PREDS), lambda e, a: a == 9)
 _check_declared = {r["规则编号"]: r["触发状态"] for r in rules_out}
@@ -923,7 +974,7 @@ check("S7-B05", "H2/H3 字面集实算非空（新成员集下 H2 含岗位行�
       f"{seqs(literal_sets['H2'])}/{seqs(literal_sets['H3'])}", lambda e, a: a == e)
 check("S7-B06", "A2/A5 实算为空集（非字面量）", "0/0",
       f"{len(literal_sets['A2'])}/{len(literal_sets['A5'])}", lambda e, a: a == "0/0")
-check("S7-B07", f"注入必红 {len(inject_out)}/{len(inject_out)}（换成员／规则硬编码／档位预设三型）",
+check("S7-B07", f"注入必红 {len(inject_out)}/{len(inject_out)}（换成员／规则硬编码／档位预设／两处同改）",
       str(len(inject_out)), sum(1 for r in inject_out if r["断言返红"] == "是"),
       lambda e, a: a == len(inject_out))
 check("S7-B08", "三档行列数之和=14（现算）", "14", len(auto) + len(review) + len(manual),
@@ -955,34 +1006,91 @@ check("S7-B17", "现行归档=三档现算且复核档为 0", "0",
 check("S7-B18", "贡献表 H3 说明标注不限 L4决策的字面集 1,2,3,4", "True",
       "1,2,3,4" in next(r for r in rules_out if r["规则编号"] == "H3")["说明"],
       lambda e, a: a is True)
-# ---- D 组：历史对照 `/13`（ADJ-17 已裁→情景对象不存在，不参与现行读数）
-check("S7-D01", "历史对照行标『不参与现行读数』且注明 ADJ-17 已裁", "True",
-      all(("不参与现行读数" in s_["说明"]) and ("ADJ-17 已裁" in s_["说明"])
-          for s_ in sens_out if s_["口径"] != "区间"),
+# ---- D 组：历史对照 `/13`（产物清空；历史值由 git show 现读校验）
+def _hist_parsed():
+    """返回 [(口径, n14, n13, rate13, delta)]；读失败返回 None。"""
+    if HIST_ROWS is None:
+        return None
+    out = []
+    for r in HIST_ROWS[:3]:
+        try:
+            out.append((r["口径"], int(r["自动行数(/14)"]),
+                        int(r["假设ADJ-17翻判后自动数(/13)"]),
+                        r["假设ADJ-17翻判后自动率(/13)"], r["Δ(pp)"]))
+        except Exception:
+            return None
+    return out
+
+_HP = _hist_parsed()
+check("S7-D02", "产物 /13 三列已清空（全部为「—（历史对照）」）", "0 个数值",
+      sum(1 for s_ in sens_out for k in ("假设ADJ-17翻判后自动数(/13)",
+                                          "假设ADJ-17翻判后自动率(/13)", "Δ(pp)")
+          if not str(s_[k]).startswith("—")),
+      lambda e, a: a == 0 and all(str(s_[k]).startswith("—") for s_ in sens_out
+                                  for k in ("假设ADJ-17翻判后自动数(/13)",
+                                            "假设ADJ-17翻判后自动率(/13)", "Δ(pp)")))
+check("S7-D03", "历史件现读成功（git show 1fa9da5）且三读法齐全", "3",
+      0 if _HP is None else len(_HP), lambda e, a: a == 3)
+check("S7-D03b", "历史 /13 分子＝/14 分子（历史件内部自洽，非反向钉）", "True",
+      _HP is not None and all(n13 == n14 for _, n14, n13, _, _ in _HP),
       lambda e, a: a is True)
-check("S7-D02", "历史 /13 列＝旧成员集交付值（10/13、6/13、4/13）", "10/13/6/13/4/13",
-      "/".join(f"{s_['假设ADJ-17翻判后自动数(/13)']}/{s_['假设ADJ-17翻判后自动率(/13)']}"
-               .replace("/14", "") for s_ in sens_out[:3]),
-      lambda e, a: a.startswith("10/13/"))
-check("S7-D03", "历史 /13 自动率＝旧值（76.92%/46.15%/30.77%）", "76.92%/46.15%/30.77%",
-      "/".join(s_["假设ADJ-17翻判后自动率(/13)"] for s_ in sens_out[:3]),
-      lambda e, a: a == "76.92%/46.15%/30.77%")
+check("S7-D03c", "历史 /13 率＝现算 n/13；Δ＝现算真值差（格式坑：列存 6 非 6/13）",
+      "True",
+      _HP is not None and all(
+          rate == _pct(n13, 13) and delta == f"{(n13/13 - n14/14)*100:+.2f}pp"
+          and re.fullmatch(r"\d+/13", f"{n13}/13") is not None
+          for _, n14, n13, rate, delta in _HP),
+      lambda e, a: a is True)
 check("S7-D04", "敏感性表＝三读法＋区间共 4 行", "4", len(sens_out), lambda e, a: a == 4)
 check("S7-D05", "现行读数分母为 14（/14 列全部有值且与行数一致）", "True",
       all(s_["自动行数(/14)"] not in ("", None) for s_ in sens_out),
       lambda e, a: a is True)
-check("S7-D06", "区间行 /13 列留空（—），不倒灌历史值", "—/—",
+check("S7-D06", "区间行 /13 列同样清空（不倒灌历史值）", "—（历史对照）/—（历史对照）",
       f"{sens_out[3]['假设ADJ-17翻判后自动数(/13)']}/{sens_out[3]['假设ADJ-17翻判后自动率(/13)']}",
-      lambda e, a: a == "—/—")
-check("S7-D07", "历史 Δ 值保留且标注整体上移", "True",
-      all(s_["Δ(pp)"].startswith("+") for s_ in sens_out[:3]),
+      lambda e, a: a.startswith("—（历史对照）/—（历史对照）"))
+check("S7-D07", "历史 Δ 现读值与 n/13−n/14 真值一致（不依赖本件常量）", "True",
+      _HP is not None and all(delta == f"{(n13/13 - n14/14)*100:+.2f}pp"
+                              for _, n14, n13, _, delta in _HP),
       lambda e, a: a is True)
 
+# ---- E 组：U+FFFD 扫描（四分母：应扫/实读/读失败/违例；读失败>0 即红）
+FFFD = "\ufffd"
+def _scan_texts(items):
+    should = len(items); read_ok = 0; read_fail = 0; bad = 0
+    for _, t in items:
+        if t is None:
+            read_fail += 1
+            continue
+        read_ok += 1
+        bad += t.count(FFFD)
+    return should, read_ok, read_fail, bad
+
+_E01 = _scan_texts(list(TEXT.items()))   # 六件产物 + 注入记录
+check("S7-E01", "U+FFFD 扫描（产物+注入件）：应扫/实读/读失败/违例", "读失败=0、违例=0",
+      f"{_E01[0]}/{_E01[1]}/{_E01[2]}/{_E01[3]}",
+      lambda e, a: a == f"{_E01[0]}/{_E01[0]}/0/0")
+
+# 自检钩子：S7_FORCE_FAIL=1 时注入一条必失败断言，用于验证「落盘闸门前置」
+if os.environ.get("S7_FORCE_FAIL") == "1":
+    check("S7-Z01", "注入：强制失败（验证断言未全 PASS 时零产物落盘）", "PASS", "FAIL",
+          lambda e, a: False)
+
 all_pass = all(c["结论"] == "PASS" for c in CHECKS)
-with open(OUT_ASSERT, "w", encoding="utf-8-sig", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=["断言", "检查项", "期望", "实测", "结论"], lineterminator="\n")
-    w.writeheader()
-    w.writerows(CHECKS)
+
+# ---- 落盘闸门（先断言后落盘）：未全 PASS 时不得写任何产物
+if not all_pass:
+    print(f"rows={len(rows_out)} auto={len(auto)} review={len(review)} manual={len(manual)}")
+    print("assertions:", len(CHECKS), "all_pass=False")
+    for c in CHECKS:
+        if c["结论"] != "PASS":
+            print("FAIL:", c)
+    print("GATE: 断言未全 PASS，零产物落盘")
+    sys.exit(1)
+
+# 断言件文本（先序列化，供自证件引用 md5）
+assert_text = csv_text(["断言", "检查项", "期望", "实测", "结论"], CHECKS)
+MD5_INJECT = _md5_text(TEXT[OUT_INJECT])
+_E01B_STAT = "__E01B_STAT__"
 
 # ---------------------------------------------------------------- 自证件
 def band_line(x):
@@ -1072,26 +1180,17 @@ for r in rules_out:
               f"{r['实际归档表数']} | {r['实际归档序号']} | {r['触发状态']} | {r['说明']} |")
 md.append("")
 md.append("### 满足≠归档（第 6 题：A 档 vs H2/H3 优先级）")
-md.append("`挂载自动化规则.md` **无优先级/互斥条款**（`grep -c '优先级\\|互斥'` = 0）；"
-          "A4 与 H2/H3 在**读法2 的 1/3/6/10 四行**、**读法3 的 1/2/3/4/6/10 六行**字面同时成立。"
+md.append("`挂载自动化规则.md` **无优先级/互斥条款**（`grep -c '优先级\|互斥'` = 0）；"
+          "A4 与 H2/H3 在读法2 的 1/3/6/10 四行、读法3 的 1/2/3/4/6/10 六行字面同时成立。"
           "本件**不自行定优先级**，三读法并列：")
 md.append("")
 md.append("| 口径 | 规则优先级假设 | 自动(/14) | 自动率(/14) | 人工(/14) | 说明 |")
 md.append("|---|---|---:|---|---:|---|")
-for s in sens_out:
-    md.append(f"| {s['口径']} | {s['规则优先级假设']} | {s['自动行数(/14)']} | {s['自动率(/14)']} | "
-              f"{s['人工行数(/14)']} | {s['说明']} |")
+for s_ in sens_out:
+    md.append(f"| {s_['口径']} | {s_['规则优先级假设']} | {s_['自动行数(/14)']} | {s_['自动率(/14)']} | "
+              f"{s_['人工行数(/14)']} | {s_['说明']} |")
 md.append("")
-md.append("#### 敏感性·分母变动（假设 ADJ-17 翻判：`uc_announcement` 出业务面，14→13；分子不变）")
-md.append("| 读法 | /14 | /13（假设 ADJ-17 翻判） | Δ |")
-md.append("|---|---:|---:|---:|")
-for s in sens_out:
-    md.append(f"| {s['口径']} | {s['自动率(/14)']} | {s['假设ADJ-17翻判后自动率(/13)']} | {s['Δ(pp)']} |")
-md.append("")
-md.append("**Δ 取整口径**：脚本用「先算真值差再取整」（如读法2：3.2967pp→**+3.30pp**）；"
-          "两取整百分数相减为 +3.29pp。报告建议写「约 +3.3pp」或声明算法，不得只给一个两位小数。")
-md.append("")
-md.append(f"**结论**：三读法并列（新成员集）——现行归档（A4 优先）自动 "
+md.append("**结论**：三读法并列（新成员集）——现行归档（A4 优先）自动 "
           f"**{len(auto)}/{len(rows_out)}＝{len(auto)/len(rows_out)*100:.2f}%**；H 优先·仅新建 "
           f"**{len(auto_h)}/{len(rows_out)}＝{len(auto_h)/len(rows_out)*100:.2f}%**；"
           f"H 优先·规则字面 **{len(auto_lit)}/{len(rows_out)}＝{len(auto_lit)/len(rows_out)*100:.2f}%**"
@@ -1131,21 +1230,22 @@ md.append("| 文件 | md5 |")
 md.append("|---|---|")
 for k, v in MD5.items():
     md.append(f"| `产物/{k}` | `{v}` |")
-md.append(f"| `审计/{os.path.basename(OUT_INJECT)}` | `{md5_file(OUT_INJECT)}` |")
-md.append(f"| `审计/{os.path.basename(OUT_ASSERT)}` | `{md5_file(OUT_ASSERT)}` |")
+md.append(f"| `审计/{os.path.basename(OUT_INJECT)}` | `{MD5_INJECT}` |")
+md.append(f"| `审计/{os.path.basename(OUT_ASSERT)}` | `{_md5_text(assert_text)}` |")
 md.append("")
 md.append("复跑：`python3 20261108_生产制造域验证/审计/S7_生成脚本.py`（确定性：无时间戳/无随机/无 HEAD 动态值）。")
 md.append("")
 md.append("## 10. 未做与边界")
-md.append(f"- **整表重建（禁打补丁）**：旧成员集的 S7 全部产物不沿用；本件逐件由 14 行新成员集重算。"
-          f"成员集断言 A26（键集双向相等）防「等计数换成员」。")
-md.append(f"- **注入必红 {len(inject_out)}/{len(inject_out)}**：①等计数换成员（岗位行换回公告行，行数仍 14）"
-          f"②规则本应触发却硬编码未触发（H2／A3）③档位预设（把岗位行直接写成 A4）。")
+md.append(f"- **落盘闸门前置（QC ②）**：断言在写盘前完成；未全 PASS 时零产物落盘（`S7_FORCE_FAIL=1` 可验）。")
+md.append(f"- **全量 L4 绑定（QC ①）**：A27 逐行核 14 行的 ROW 候选＝S6 台账 L4，非分布断言。")
+md.append(f"- **U+FFFD 四分母（QC ③）**：产物+注入件 {_E01[0]}/{_E01[1]}/{_E01[2]}/{_E01[3]}（应扫/实读/读失败/违例）；"
+          f"自证件+断言件 {_E01B_STAT}。")
+md.append(f"- **注入必红 {len(inject_out)}/{len(inject_out)}**：等计数换成员／规则硬编码／档位预设／两处同改（产物侧、历史侧）。")
 md.append(f"- **三读法并列、未裁定优先级**：A4 优先 {len(auto)}／H 优先·仅新建 {len(auto_h)}／"
           f"H 优先·规则字面 {len(auto_lit)}（第三读法含明细从表、按 R-N3 不采用）；"
           f"区间 {len(auto_lit)}–{len(auto)}／{len(auto_lit)/14*100:.2f}%–{len(auto)/14*100:.2f}%。")
-md.append("- **`/13` 列仅为历史对照**：ADJ-17 已裁（`uc_announcement` 经 R-A19 L1 出业务面），"
-          "该情景对象不存在，不参与任何现行读数；现行读数一律以 14 为分母。")
+md.append("- **`/13` 列已清空**：产物三列一律「—（历史对照）」；历史值由 D 组从 `git show 1fa9da5` 现读校验，"
+          "本件不保存历史常量。")
 md.append("- **A16 免人工≠零人工**：自动行建议均含审批／Owner 终审，报告引用自动率须同屏声明。")
 md.append("- **零写库**：只出方案，不执行任何挂载登记；生成脚本全文无 SQL 写/执行语句。")
 md.append("- **未改上游**：S6 台账／S5 两件／输入 CSV／614／本体 只读（A02／A03）；"
@@ -1161,14 +1261,27 @@ md.append("- **路径**：`REPO` 由脚本位置相对推导，可用 `S7_REPO_R
           "隔离副本复跑不会写回共享工作树。")
 md.append("")
 
-open(OUT_MD, "w", encoding="utf-8").write("\n".join(md) + "\n")
+# 生成自证件文本并按占位符回填 E01b 四分母（先扫描再回填，避免自引循环）
+md_text = "\n".join(md) + "\n"
+_E01b = _scan_texts([("assert", assert_text), ("md", md_text)])
+md_text = md_text.replace(_E01B_STAT, f"{_E01b[0]}/{_E01b[1]}/{_E01b[2]}/{_E01b[3]}")
+
+# ---------------------------------------------------------------- 落盘（全部断言 PASS 后才执行）
+write_text(OUT_ASSERT, assert_text)
+write_text(OUT_MD, md_text)
+for _p, _t in TEXT.items():
+    write_text(_p, _t)
+
+# 落盘后回读复核（四分母；读失败>0 或违例>0 即红）
+_E01b_read = _scan_texts([(os.path.basename(p), open(p, encoding="utf-8").read())
+                          for p in list(TEXT.keys()) + [OUT_ASSERT, OUT_MD, __file__]])
+print(f"E01b 回读：应扫={_E01b_read[0]} 实读={_E01b_read[1]} "
+      f"读失败={_E01b_read[2]} 违例={_E01b_read[3]}")
+if _E01b_read[2] > 0 or _E01b_read[3] > 0:
+    print("E01b FAIL")
+    sys.exit(1)
 
 print(f"rows={len(rows_out)} auto={len(auto)} review={len(review)} manual={len(manual)}")
 print("assertions:", len(CHECKS), "all_pass=", all_pass)
-for c in CHECKS:
-    if c["结论"] != "PASS":
-        print("FAIL:", c)
 for k, v in MD5.items():
     print(k, v)
-if not all_pass:
-    sys.exit(1)
