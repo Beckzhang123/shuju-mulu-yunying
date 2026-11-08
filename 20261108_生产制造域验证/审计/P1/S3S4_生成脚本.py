@@ -371,8 +371,7 @@ for r in rows:
     # R-A8 检索留痕：四级齐全
     lv = r["检索留痕（R-A8 ①本L3子树→②同L2→③同L1→④全目录）"]
     rowcheck(all(m in lv for m in ["①", "②", "③", "④"]), "A13", f"row{k}",
-             "R-A8 检索层级留痕不全（须含 ①②③④ 四级）")
-    # R-U8 检索时点：钉 commit 常量，禁 HEAD
+             "R-A8 检索层级留痕不全（须含 ①②③④ 四级）")    # R-U8 检索时点：钉 commit 常量，禁 HEAD
     snap = r["检索时点快照（R-U8）"]
     rowcheck(ANCHOR_COMMIT in snap and ONTO_COMMIT in snap and "HEAD" not in snap, "A14", f"row{k}",
              "检索时点未钉 commit 常量或含 HEAD（R-U8）")
@@ -429,6 +428,19 @@ _inj_t5 = dict(rows[0], **{"匹配通道": "T5建议新增L3（终审交人工�
 check(t5_marked(rows) and not t5_marked([_inj_t5]), "A22b",
       f"元断言自证·T5 终审标记：真表ok={t5_marked(rows)}（本批 T5 行={len(t5_in_match)}）；"
       f"注入(去标记)ok={t5_marked([_inj_t5])}（须 False）")
+
+# A27 检索留痕的「本域 0 命中」必须可回算（不留不可证的叙述）
+HOME_L3 = [x[2] for x in l3_rows if x[0] == HOME_L1]
+check(len(HOME_L3) == 75, "A27a", f"本域（{HOME_L1}）L3 数=75｜实测={len(HOME_L3)}")
+for r in rows:
+    tb = r["物理表（表名@库）"].split("@")[0]
+    lv = r["检索留痕（R-A8 ①本L3子树→②同L2→③同L1→④全目录）"]
+    if "①本L3子树" in lv and "0 命中" in lv.split("④")[0]:
+        # 声称本域子树 0 命中 → 回算：本域 75 个 L3 名中不得有该表中文名/BI 的核心词
+        cn = [x[1] for x in BIZ if x[0] == tb][0]
+        hit = [n for n in HOME_L3 if n in cn or cn.replace("表", "") in n]
+        rowcheck(not hit, "A27b", f"row{r['序号']}",
+                 f"留痕声称本域 0 命中但本域 L3 有词面命中：{hit}")
 
 # A23 通道分布现算
 dist = {}
@@ -539,6 +551,7 @@ md = f"""# S3/S4 L3 业务对象匹配 自证件（P1 批·生产制造域验证
 | A20 | A32 结构数值回算真值（cover/jac/字段数/重合数） | PASS |
 | A21–A22 | T5 候选表行数↔匹配表 T5 行数双向 / T5 标「候选·待南山终审」 | PASS |
 | A23–A26 | 通道分布合计=7 / 理由链五段齐全 / 落盘回读校验 | PASS |
+| A27a–A27b | 本域 L3 数=75 / 检索留痕「本域0命中」可回算 | PASS |
 | M1–M2 | 元断言自证：顺序闸与 R-N4 跨域断言内建注入反例必返红 | PASS |
 
 ## 5. 逐表判定要点
