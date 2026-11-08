@@ -1,0 +1,5 @@
+﻿编号,L3业务对象,主实体,被并实体,主表,被并表,属性J_全字段,判据B_同业务特征,复核结论,复核依据
+M1,净发货商品属性,净发货-属性表,净发货-属性表（历史）,finance_db.tbl_fin_domestic_property,finance_db.tbl_fin_domestic_property_his,0.8,Y,维持（改判主从）,_his 为同名历史副本（16 字段为 20 字段的严格子集，J=0.80），无新增业务特征；性质为「历史副本挂靠主表」（R-N3 Q1／规范6），非「同特征合并」。单实体计数不变，⑤件应标该表为从属表。
+M2,AI营销文案,文案表,文案轨迹表,lemai_db.tbl_lemai_copywriting,lemai_db.tbl_lemai_copywriting_track,0.647,N,维持（改判主从）,轨迹以 biz_code 关联、按 gen_batch_no 多版型 1:N，属生成过程行级展开（R-N3 Q1）；11 枚独有字段全为生成管理态（gen_status/fail_reason/sync_pgs_status…），非文案内容特征。另：content 在两表同名异义（文案内容 vs 入参JSON串），须拆开归属（同名异义登记）。维持单实体但改判主从，支撑证据由「J≥0.6」更正为「R-N3 Q1」。
+M3,移动端栏目选品,分类商品表,一周精选品牌预告商品表,mobile_db.tbl_mobile_cms_classify_commodity,mobile_db.tbl_mobile_cms_weekbrand_commodity,0.667,N,拆回,J=0.667 系窄表放大：两表各 5 字段，共享 id/commodity_code/is_display/sort_no 四枚结构字段，唯一差异字段恰是容器外键（category_id vs today_id）。R-A12 明令公共字段天然重合不得作合并判据；二者为「分类→商品」与「一周精选品牌→商品」两种不同关系（规范5/11）。拆回为 2 个 L4，净 +1。
+M4,特卖闪购活动,优品闪购活动表,优品闪购历史表,promotion_db.tbl_active_flashbuy,promotion_db.tbl_active_flashbuy_history,0.688,Y,维持（改判主从）,_history 为同名历史副本（J=0.688，独有 end_time/pv_num/show_status 为收口扩展字段），属历史副本挂靠主表（R-N3 Q1／规范6），非「同特征合并」。单实体计数不变，⑤件应标从属表。
