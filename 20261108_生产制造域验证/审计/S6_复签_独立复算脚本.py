@@ -338,6 +338,17 @@ def main():
     checks = run_checks(exp, s3, s5)
     md = build_md(exp, checks, s3, s5)
     open(OUT_MD, "w", encoding="utf-8").write(md)
+    # I1：本席全部产物零 U+FFFD（乱码）——落盘后回读，任一文件含替换字符即红。
+    # 教训：S7 交付件 5 个文件带 U+FFFD 进了 HEAD（S7_档位敏感性 12 个／自证件 12 个／
+    # 生成脚本 3 个／R_A14 3 个／挂载结论_16表 2 个）。中文长串跨行拼接易掉字节，
+    # 必须机器兜底，不能靠人肉 grep。
+    _bad = []
+    for _p in (OUT_RECOMP, OUT_MD, OUT_ASSERT):
+        _s = open(_p, encoding="utf-8").read()
+        if "\ufffd" in _s:
+            _bad.append((os.path.basename(_p), _s.count("\ufffd")))
+    checks.append(("I1", "PASS" if not _bad else "FAIL",
+                   f"本席产物零 U+FFFD 乱码（落盘回读）｜违例={_bad or '无'}"))
     with open(OUT_ASSERT, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, lineterminator="\r\n")
         w.writerow(["断言号", "结果", "说明"]); w.writerows(checks)
