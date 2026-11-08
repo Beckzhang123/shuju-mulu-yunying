@@ -1,0 +1,8 @@
+﻿编号,检查项,覆盖量,结论,证据摘要
+A0,开检：commit 取证＋六件可取,6,PASS,cat-file=True；缺件=无
+C1,必查1：成员集逐表对 S7＋公告不在/岗位在＋人工4表不入④,14+10+6+7,PASS,"①表集==S7 14 表=True；④表集==S7 自动 10 表=True（差=[]）；③表集==(S6 新建−暂缓2)∪随主表从表=True（期望 ['bl_wms_welfare_shoe_in', 'bl_wms_welfare_shoe_in_dtl', 'bl_wms_welfare_shoe_out', 'bl_wms_welfare_shoe_out_dtl', 'box_factory_relation', 'por_automate_position_info']；差=[]）；⑤表集=['bl_wms_welfare_shoe_in', 'bl_wms_welfare_shoe_in_dtl', 'bl_wms_welfare_shoe_out', 'bl_wms_welfare_shoe_out_dtl', 'box_factory_relation', 'por_automate_position_info', '数据表']；公告不在①=True；岗位在①/③/⑤=(True, True, True)；人工 4 表全不入④=True（人工={'org_organ_region': 'H1', 't_ai_feedback': 'H1', 'itg_empwcode': 'H1', 'por_automate_position_info': 'H2'}）"
+C2,必查2：暂缓 303 分解（293+6+2+1+1）＋档位级4/字段级299 可复算,303,PASS,"总行=303；分解={'待裁落位（H1）': 2, '形态 B（L4 已裁·L3 落位待裁）': 1, 'L4颗粒度（疑似1:1映射）': 1, '无类型外源': 293, '注释无中文源': 6}；档位级=4（应 4）；字段级=299（应 299）；无类型按模板={'①数据资产盘点_输入': 176, '④业务表挂载目录输入': 117}（应 ①176＋④117＝293）"
+C3,必查3：四分母（应扫/实读/读失败/违例）·U+FFFD 与 /13 各一遍,17,PASS,U+FFFD：应扫=17（其中二进制 xlsx 5 件不参与文本扫描）／实读=12／读失败=0／违例=0；/13 历史对照残留：S8/S9 文本件命中=无（S8 不应承载 /13 值）
+C4,必查4：自造失败注入→七件产物 md5 全不变＋断言件仍写出,7,PASS,自造注入（追加必败内容断言）→ exit=1（须≠0）；产物变化=无（须空）；断言件仍写出=True（诊断留盘）；注入是否生效=True
+C5,必查5：§6b 转裁 结论/理由/去向/时点 四要素齐＋未在模板内下结论,4,PASS,结论=True；理由=True；去向=True；时点=True；模板单元格内擅自结论=无
+C6,必查6：官方规则 27 条（16 有断言／9 N/A／2 移交外部）＋N/A 带理由,27,PASS,"条数=27；落点类型分布={'N/A': 9, '有断言': 16, '移交外部': 2}（应 16/9/2）；N/A 无理由=0"
