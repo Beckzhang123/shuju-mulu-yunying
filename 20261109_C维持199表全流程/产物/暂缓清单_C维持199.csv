@@ -1,9 +1,188 @@
-﻿库,表,中文名,批次,原因
-ECOLOGY,FMDM_SEAL_ARCHIVE,印章管理表,约访谈,L3 未定（环节5 结论为空/T0待访谈）
-RETAIL_IIF,TBL_IIF_ASSET,基础配置-资产表,约访谈,L3 未定（环节5 结论为空/T0待访谈）
-RETAIL_IIF,TBL_IIF_HOUSE,基础配置-房屋表,约访谈,L3 未定（环节5 结论为空/T0待访谈）
-ai,t_ai_feedback,AI解读用户反馈表,约访谈,L3 未定（环节5 结论为空/T0待访谈）
-db_uc_scm,itg_worksite,工作地,约访谈,L3 未定（环节5 结论为空/T0待访谈）
-db_uc_scm,uc_announcement,公告表,约访谈,L3 未定（环节5 结论为空/T0待访谈）
-e_tax_manage,lq_auth_amount,授信额度表,约访谈,L3 未定（环节5 结论为空/T0待访谈）
-scs_cpp,cp_announcement,公告主数据,约访谈,L3 未定（环节5 结论为空/T0待访谈）
+﻿层级,库,表,字段,中文名,批次,原因,来源指针
+表,CMB_CPS,CBS_CEB_PURPOSE,,光大银行付款用途,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,CMB_CPS,CBS_JOB_OA_COLLECT_DETAIL,,调度同步OA数据记录明细表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,ECOLOGY,BIP_BD_PSNL_CATG,,BIP_人员类别_员工类别,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,ECOLOGY,FMDM_SEAL_ARCHIVE,,印章管理表,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,ECOLOGY,FMDM_SELLER_BLACKLIST,,销售方黑名单(fmdm),维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,ECOLOGY,ORG_POSITION,,ORGPOSITION,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_BUDGET_DEPARTMENT,,预算部门,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_BUDGET_MANAGE_ZONE,,预算管理分区,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_COLLATE_RULE,,整理规则表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_REPORT_CALC_EXPRESSION,,报表计算公式,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_SHARE_BIZ_REVENUES_FEE,,分摊规则-营业外收支,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_SHARE_HQ_SUPPORT_FEE,,分摊规则-总部支持费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_SHARE_RULE_BUSINESS_FEE,,分摊规则-营业费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_SHARE_RULE_FAS_FEE,,分摊规则-财务费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_SHARE_RULE_FOREIGN_FEE,,分摊规则-对外销售成本,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_SHARE_RULE_LOGISTICS_FEE,,分摊规则-物流费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_SHARE_RULE_MANAGE_FEE,,分摊规则-管理费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA,STA_VIRTUAL_ZONE,,虚拟大区表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_DS,STA_REPORT_CALC_EXPRESSION,,管报成本取值(报表取值公式),维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_DS,STA_VALUE_CONF_CATEGORY,,DS-FAS取值配置-剔除大类,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_DS,SYSTEM_VIRTUAL_ZONE,,虚拟大区表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_FYT,STA_AUXILIARY_BASIC,,辅助项重分类：辅助,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_FYT,STA_AUXILIARY_SUBJECT,,辅助项重分类：科目,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_FYT,STA_COLLATE_RULE,,整理规则表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_FYT,SYSTEM_VIRTUAL_ZONE,,虚拟大区表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_FYT,SYSTEM_ZONE,,大区表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_BUDGET_MAP_DEPARTMENT,,预算部门对应,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_BUDGET_MAP_ZONE,,预算大区对应,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_COLLATE_RULE,,整理规则表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_SHARE_BIZ_REVENUES_FEE,,分摊规则-营业外收支,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_SHARE_HQ_SUPPORT_FEE,,分摊规则-总部支持费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_SHARE_RULE_BUSINESS_FEE,,分摊规则-营业费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_SHARE_RULE_FAS_FEE,,分摊规则-财务费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_SHARE_RULE_FOREIGN_FEE,,分摊规则-对外销售成本,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_SHARE_RULE_LOGISTICS_FEE,,分摊规则-物流费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_SHARE_RULE_MANAGE_FEE,,分摊规则-管理费用,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_FRA_NB,STA_VIRTUAL_ZONE,,虚拟大区表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_IIF,TBL_IIF_ASSET,,基础配置-资产表,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,RETAIL_IIF,TBL_IIF_HOUSE,,基础配置-房屋表,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,RETAIL_RNBDS,STA_VALUE_CONF_BRAND_CATEGORY,,NBDS-FAS取值配置-品牌大类配置,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_RNBDS,STA_VALUE_CONF_MANAGE_CITY,,NBDS-FAS取值配置-管理城市,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_RNBDS,STA_VALUE_CONF_PLATFORM,,DS-平台划分,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,RETAIL_RNBDS,STA_VALUE_CONF_SETTLE_COMPANY,,NBDS-FAS取值配置-结算公司,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,ai,t_ai_feedback,,AI解读用户反馈表,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,ai,t_brand_alias,,品牌别名映射表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,db_uc_scm,itg_worksite,,工作地,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,db_uc_scm,uc_announcement,,公告表,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,e_tax_manage,ivat_statistics_record,,申请统计结果表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,e_tax_manage,lq_auth_amount,,授信额度表,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,retail_nc,NCCRS_ORGCODE,,NC和CRS对应关系表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,retail_nc,NC_PERIOD,,会计期间表,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,retail_nc,NC_SLEF_ELEMENT,,自定义元素,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,retail_nc,NC_SLEF_ELEMENTCONDITION,,自定义元素辅助项条件,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,retail_nc,NC_SLEF_ELEMENTRELATION,,自定义元素属性,维持C暂缓,输入建议：可先不挂／证据弱（C档）；human-adjudication-list §7「维持C不入④」,C维持199表_人工拍板清单_南山版.xlsx 批次=维持C暂缓
+表,scs_cpp,cp_announcement,,公告主数据,约访谈,L3 未定（环节5 结论为空／T0 待访谈），目标L3 未落,C维持199表_人工拍板清单_南山版.xlsx 批次=约访谈
+表,scs_cpp,nc_managing_city,,NC管理城市,沿用确认,疑似 1:1 映射，建议评估合并（bdc-template-filling §1.7-2：单表且 L5 属性≤7）,③ 物理表数=1 且 ⑤ 属性行≤7（bdc §1.7-2）
+表,scs_cpp,nc_org_orgs,,NC_项目组织表,沿用确认,疑似 1:1 映射，建议评估合并（bdc-template-filling §1.7-2：单表且 L5 属性≤7）,③ 物理表数=1 且 ⑤ 属性行≤7（bdc §1.7-2）
+字段,,BIP_BD_PROJECT,OBJPARENTID,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_BD_PROJECT.OBJPARENTID
+字段,,BIP_EPUB_ACCSUBJECTCHART,SUPPLEMENTARY,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_EPUB_ACCSUBJECTCHART.SUPPLEMENTARY
+字段,,BIP_EPUB_ACCSUBJECTCHART,VERSIONNAME2,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_EPUB_ACCSUBJECTCHART.VERSIONNAME2
+字段,,BIP_EPUB_ACCSUBJECTCHART,VERSIONNAME3,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_EPUB_ACCSUBJECTCHART.VERSIONNAME3
+字段,,BIP_EPUB_ACCSUBJECTCHART,VERSIONNAME4,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_EPUB_ACCSUBJECTCHART.VERSIONNAME4
+字段,,BIP_EPUB_ACCSUBJECTCHART,VERSIONNAME5,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_EPUB_ACCSUBJECTCHART.VERSIONNAME5
+字段,,BIP_EPUB_ACCSUBJECTCHART,VERSIONNAME6,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_EPUB_ACCSUBJECTCHART.VERSIONNAME6
+字段,,BIP_ORG_ADMIN,CLOSED,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.CLOSED
+字段,,BIP_ORG_ADMIN,EXCHANGERATE,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.EXCHANGERATE
+字段,,BIP_ORG_ADMIN,FROZEN,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.FROZEN
+字段,,BIP_ORG_ADMIN,ISDEFAULT,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.ISDEFAULT
+字段,,BIP_ORG_ADMIN,LOG,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.LOG
+字段,,BIP_ORG_ADMIN,TAXPAYERNAME,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.TAXPAYERNAME
+字段,,BIP_ORG_ADMIN,TAXPAYERTYPE,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.TAXPAYERTYPE
+字段,,BIP_ORG_ADMIN,USEDTAXPAYERID,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.USEDTAXPAYERID
+字段,,BIP_ORG_ADMIN,USEDTAXPAYERNAME,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ADMIN.USEDTAXPAYERNAME
+字段,,BIP_ORG_ORGS,CLOSED,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ORGS.CLOSED
+字段,,BIP_ORG_ORGS,FROZEN,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BIP_ORG_ORGS.FROZEN
+字段,,BI_REPORT_BASIC_02,A经营费用,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.A经营费用
+字段,,BI_REPORT_BASIC_02,B管理费用,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.B管理费用
+字段,,BI_REPORT_BASIC_02,含税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.含税成本
+字段,,BI_REPORT_BASIC_02,品牌,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.品牌
+字段,,BI_REPORT_BASIC_02,地区无税利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.地区无税利润
+字段,,BI_REPORT_BASIC_02,地区经营利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.地区经营利润
+字段,,BI_REPORT_BASIC_02,地区营业利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.地区营业利润
+字段,,BI_REPORT_BASIC_02,大区,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.大区
+字段,,BI_REPORT_BASIC_02,大区编码,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.大区编码
+字段,,BI_REPORT_BASIC_02,实数收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.实数收入
+字段,,BI_REPORT_BASIC_02,年份,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.年份
+字段,,BI_REPORT_BASIC_02,总部含税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.总部含税成本
+字段,,BI_REPORT_BASIC_02,总部含税毛利,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.总部含税毛利
+字段,,BI_REPORT_BASIC_02,总部无税利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.总部无税利润
+字段,,BI_REPORT_BASIC_02,总部无税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.总部无税成本
+字段,,BI_REPORT_BASIC_02,总部无税毛利,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.总部无税毛利
+字段,,BI_REPORT_BASIC_02,总部经营利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.总部经营利润
+字段,,BI_REPORT_BASIC_02,总部营业利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.总部营业利润
+字段,,BI_REPORT_BASIC_02,报表类型,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.报表类型
+字段,,BI_REPORT_BASIC_02,无税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.无税成本
+字段,,BI_REPORT_BASIC_02,无税收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.无税收入
+字段,,BI_REPORT_BASIC_02,日期,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.日期
+字段,,BI_REPORT_BASIC_02,月份,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.月份
+字段,,BI_REPORT_BASIC_02,服务支出,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.服务支出
+字段,,BI_REPORT_BASIC_02,服务收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.服务收入
+字段,,BI_REPORT_BASIC_02,本部,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.本部
+字段,,BI_REPORT_BASIC_02,本部编码,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.本部编码
+字段,,BI_REPORT_BASIC_02,版本号,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.版本号
+字段,,BI_REPORT_BASIC_02,牌价销售,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.牌价销售
+字段,,BI_REPORT_BASIC_02,税率,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.税率
+字段,,BI_REPORT_BASIC_02,管理区域,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.管理区域
+字段,,BI_REPORT_BASIC_02,管理城市,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.管理城市
+字段,,BI_REPORT_BASIC_02,终端收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.终端收入
+字段,,BI_REPORT_BASIC_02,营业外支出,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.营业外支出
+字段,,BI_REPORT_BASIC_02,营业外收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.营业外收入
+字段,,BI_REPORT_BASIC_02,调整类别,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.调整类别
+字段,,BI_REPORT_BASIC_02,财年,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.财年
+字段,,BI_REPORT_BASIC_02,附加税金,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.附加税金
+字段,,BI_REPORT_BASIC_02,预算A经营费用,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算A经营费用
+字段,,BI_REPORT_BASIC_02,预算B管理费用,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算B管理费用
+字段,,BI_REPORT_BASIC_02,预算含税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算含税成本
+字段,,BI_REPORT_BASIC_02,预算地区无税利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算地区无税利润
+字段,,BI_REPORT_BASIC_02,预算地区经营利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算地区经营利润
+字段,,BI_REPORT_BASIC_02,预算地区营业利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算地区营业利润
+字段,,BI_REPORT_BASIC_02,预算实数收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算实数收入
+字段,,BI_REPORT_BASIC_02,预算总部含税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算总部含税成本
+字段,,BI_REPORT_BASIC_02,预算总部含税毛利,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算总部含税毛利
+字段,,BI_REPORT_BASIC_02,预算总部无税利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算总部无税利润
+字段,,BI_REPORT_BASIC_02,预算总部无税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算总部无税成本
+字段,,BI_REPORT_BASIC_02,预算总部无税毛利,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算总部无税毛利
+字段,,BI_REPORT_BASIC_02,预算总部经营利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算总部经营利润
+字段,,BI_REPORT_BASIC_02,预算总部营业利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算总部营业利润
+字段,,BI_REPORT_BASIC_02,预算无税成本,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算无税成本
+字段,,BI_REPORT_BASIC_02,预算无税收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算无税收入
+字段,,BI_REPORT_BASIC_02,预算服务支出,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算服务支出
+字段,,BI_REPORT_BASIC_02,预算服务收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算服务收入
+字段,,BI_REPORT_BASIC_02,预算牌价销售,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算牌价销售
+字段,,BI_REPORT_BASIC_02,预算终端收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算终端收入
+字段,,BI_REPORT_BASIC_02,预算营业外支出,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算营业外支出
+字段,,BI_REPORT_BASIC_02,预算营业外收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算营业外收入
+字段,,BI_REPORT_BASIC_02,预算附加税金,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_02.预算附加税金
+字段,,BI_REPORT_BASIC_119D,A工资,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.A工资
+字段,,BI_REPORT_BASIC_119D,A经营费用,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.A经营费用
+字段,,BI_REPORT_BASIC_119D,B工资,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.B工资
+字段,,BI_REPORT_BASIC_119D,B管理费用,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.B管理费用
+字段,,BI_REPORT_BASIC_119D,品牌,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.品牌
+字段,,BI_REPORT_BASIC_119D,大区,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.大区
+字段,,BI_REPORT_BASIC_119D,实数收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.实数收入
+字段,,BI_REPORT_BASIC_119D,年份,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.年份
+字段,,BI_REPORT_BASIC_119D,年月,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.年月
+字段,,BI_REPORT_BASIC_119D,店铺大类,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.店铺大类
+字段,,BI_REPORT_BASIC_119D,店铺小类,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.店铺小类
+字段,,BI_REPORT_BASIC_119D,店铺类别,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.店铺类别
+字段,,BI_REPORT_BASIC_119D,总部无税利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.总部无税利润
+字段,,BI_REPORT_BASIC_119D,总部无税毛利,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.总部无税毛利
+字段,,BI_REPORT_BASIC_119D,总部经营利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.总部经营利润
+字段,,BI_REPORT_BASIC_119D,总部营业利润,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.总部营业利润
+字段,,BI_REPORT_BASIC_119D,无税收入,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.无税收入
+字段,,BI_REPORT_BASIC_119D,月份,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.月份
+字段,,BI_REPORT_BASIC_119D,管理城市,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.管理城市
+字段,,BI_REPORT_BASIC_119D,财年,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.财年
+字段,,BI_REPORT_BASIC_119D,销售渠道,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.销售渠道
+字段,,BI_REPORT_BASIC_119D,销售类别,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv BI_REPORT_BASIC_119D.销售类别
+字段,,CCH_BALANCE_ASSID_ALL,ACCOUNTCODE,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.ACCOUNTCODE
+字段,,CCH_BALANCE_ASSID_ALL,ACCOUNTNAME,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.ACCOUNTNAME
+字段,,CCH_BALANCE_ASSID_ALL,ASSID,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.ASSID
+字段,,CCH_BALANCE_ASSID_ALL,CREDITAMOUNT,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.CREDITAMOUNT
+字段,,CCH_BALANCE_ASSID_ALL,CREDITQUANTITY,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.CREDITQUANTITY
+字段,,CCH_BALANCE_ASSID_ALL,DEBITAMOUNT,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.DEBITAMOUNT
+字段,,CCH_BALANCE_ASSID_ALL,DEBITQUANTITY,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.DEBITQUANTITY
+字段,,CCH_BALANCE_ASSID_ALL,ENDBALANCE,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.ENDBALANCE
+字段,,CCH_BALANCE_ASSID_ALL,ENDDIRECTION,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.ENDDIRECTION
+字段,,CCH_BALANCE_ASSID_ALL,ENDQUATITY,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.ENDQUATITY
+字段,,CCH_BALANCE_ASSID_ALL,INITBALANCE,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.INITBALANCE
+字段,,CCH_BALANCE_ASSID_ALL,INITDIRECTION,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.INITDIRECTION
+字段,,CCH_BALANCE_ASSID_ALL,INITQUANTITY,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.INITQUANTITY
+字段,,CCH_BALANCE_ASSID_ALL,LOCALCREDITAMOUNT,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.LOCALCREDITAMOUNT
+字段,,CCH_BALANCE_ASSID_ALL,LOCALDEBITAMOUNT,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.LOCALDEBITAMOUNT
+字段,,CCH_BALANCE_ASSID_ALL,ORGNAME,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv CCH_BALANCE_ASSID_ALL.ORGNAME
+字段,,TBL_IIF_UNIFIED_SUMMARY_DETAIL,SHIPPER,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv TBL_IIF_UNIFIED_SUMMARY_DETAIL.SHIPPER
+字段,,biz_project_oaprocess_main,nan,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv biz_project_oaprocess_main.nan
+字段,,biz_project_plan,nan,,,字段注释无源·S8-T5（源「字段中名」为空，禁名称冒充）,C维持199表_元数据.csv biz_project_plan.nan
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,BUDGET_ZONE_NO,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.BUDGET_ZONE_NO
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,BUDGET_ZONE_NAME,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.BUDGET_ZONE_NAME
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,BUDGET_DEPARTMENT_NO,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.BUDGET_DEPARTMENT_NO
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,DATA_SOURCE,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.DATA_SOURCE
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,LABOR_INSURANCE_BENEFITS,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.LABOR_INSURANCE_BENEFITS
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,BAD_DEBT_LOSS,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.BAD_DEBT_LOSS
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,LOGISTICS_SERVICE,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.LOGISTICS_SERVICE
+字段,RETAIL_FRA_NB,STA_SHARE_BEFORE_MANAGE,BRAND_IMAGE_CONSTRUCTION,,,实例独有字段未入⑤（源中文名在实体中无对应）,C维持199表_元数据.csv RETAIL_FRA_NB.STA_SHARE_BEFORE_MANAGE.BRAND_IMAGE_CONSTRUCTION
+字段,scs_cpp,biz_project_oaprocess_main,,,,字段英文名缺失·源无值,C维持199表_元数据.csv scs_cpp.biz_project_oaprocess_main.
+字段,scs_cpp,biz_project_plan,,,,字段英文名缺失·源无值,C维持199表_元数据.csv scs_cpp.biz_project_plan.
