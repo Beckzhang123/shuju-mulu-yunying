@@ -57,8 +57,8 @@ RULES_VER = "K16@fb1986c"
 CONSULT = "ARCH-20261108-01｜采纳=A′｜偏离=无"
 BOUNDARY = "AA-06/SS-04｜结论=边界内｜依据=最近验证 2026-11-08 E2E-V2（R2-S7/R3-S7 自证件仓内可取）"
 
-R_U3 = ("本席复述：为 S7 敏感性表补第三读法（H2/H3 不限 L4决策＝4/14·28.57%，含两张明细从表、"
-        "因 R-N3 不采用）与区间 4–10；自行重算核对，不改现行归档、不裁定优先级。")
+R_U3 = ("本席复述：为 S7 敏感性表补 /13 列（假设 ADJ-17 翻判，分母 14→13、分子不变），"
+        "三读法 n/13 与 Δ 脚本现算并声明取整口径；不改现行归档、不裁定优先级。")
 
 # ---------------------------------------------------------------- 工具
 def md5_file(p):
@@ -228,8 +228,9 @@ OUT_A2_COLS = ["序号", "候选实体", "命中表清单", "表数", "A2条件�
 OUT_BANDS_COLS = ["档位", "规则编号", "行数", "序号清单", "表清单", "说明"]
 OUT_RULES_COLS = ["规则编号", "档位", "字面满足表数", "字面满足序号", "实际归档表数",
                   "实际归档序号", "触发状态", "说明"]
-OUT_SENS_COLS = ["口径", "规则优先级假设", "自动行数", "自动率", "自动序号",
-                 "人工行数", "人工序号", "说明"]
+OUT_SENS_COLS = ["口径", "规则优先级假设", "自动行数(/14)", "自动率(/14)", "自动序号",
+                 "人工行数(/14)", "人工序号", "假设ADJ-17翻判后自动数(/13)",
+                 "假设ADJ-17翻判后自动率(/13)", "Δ(pp)", "说明"]
 OUT_INJECT_COLS = ["注入项", "注入动作", "正常实算集", "注入后集", "表内触发状态",
                    "注入后推算状态", "断言返红", "结论"]
 
@@ -557,27 +558,63 @@ H_LITERAL_SEQ = {x["序号"] for x in H_LITERAL_ROWS}
 auto_lit = [x for x in auto if x["序号"] not in H_LITERAL_SEQ]
 manual_lit = [x for x in rows_out if x not in auto_lit]
 
+# ---- `/13` 组：假设 ADJ-17 翻判（uc_announcement 出业务面，分母 14→13；分子不变）
+DEN14, DEN13, ADJ17_ROW = 14, 13, 7
+ADJ17_ROW_OBJ = next(x for x in rows_out if x["序号"] == ADJ17_ROW)
+assert ADJ17_ROW_OBJ["_band"] == "H1", "ADJ-17 翻判前提：uc_announcement 须在人工档"
+assert (ADJ17_ROW_OBJ not in auto and ADJ17_ROW_OBJ not in auto_h
+        and ADJ17_ROW_OBJ not in auto_lit), \
+    "ADJ-17 翻判前提：uc_announcement 三读法均不在自动集 → /13 分子不变"
+
+def _pct(n, d):
+    return f"{n / d * 100:.2f}%"
+
+def _delta(n, d_new=DEN13, d_old=DEN14):
+    true = (n / d_new - n / d_old) * 100
+    two = round(float(_pct(n, d_new)[:-1]) - float(_pct(n, d_old)[:-1]), 2)
+    return true, two
+
+def _delta_note(n):
+    true, two = _delta(n)
+    return (f"Δ口径：先算真值差再取整（{true:.4f}pp→{true:+.2f}pp），"
+            f"两取整百分数相减={two:+.2f}pp；报告建议『约 {true:+.1f}pp』；"
+            f"/13＝假设 ADJ-17 翻判（分母 14→13，分子不变）")
+
+def _sens_row(口径, 假设, n14, auto_seq, man_n, man_seq, base_note):
+    true, _ = _delta(n14)
+    return {
+        "口径": 口径, "规则优先级假设": 假设,
+        "自动行数(/14)": n14, "自动率(/14)": _pct(n14, DEN14), "自动序号": auto_seq,
+        "人工行数(/14)": man_n, "人工序号": man_seq,
+        "假设ADJ-17翻判后自动数(/13)": n14,
+        "假设ADJ-17翻判后自动率(/13)": _pct(n14, DEN13),
+        "Δ(pp)": f"{true:+.2f}pp",
+        "说明": base_note + "｜" + _delta_note(n14),
+    }
+
 sens_out = [
-    dict(口径="现行归档", 规则优先级假设="A4 裁定继承 > H2/H3（本件现行）",
-         自动行数=len(auto), 自动率=f"{len(auto)/14*100:.2f}%", 自动序号=seqs(auto),
-         人工行数=len(manual), 人工序号=seqs(manual),
-         说明="三档不变；A1×4＋A4×6"),
-    dict(口径="H优先·仅新建（读法2）", 规则优先级假设="H2/H3 > A4（限 L4决策=新建；脚本现口径）",
-         自动行数=len(auto_h), 自动率=f"{len(auto_h)/14*100:.2f}%", 自动序号=seqs(auto_h),
-         人工行数=len(manual_h), 人工序号=seqs(manual_h),
-         说明="1/3/6/10 四行由自动转人工（H3×2＋H2×2）；H3 仅计新建主表"),
-    dict(口径="H优先·规则字面（第三读法·不采用）",
-         规则优先级假设="H2/H3 > A4（不限 L4决策；规则字面）",
-         自动行数=len(auto_lit), 自动率=f"{len(auto_lit)/14*100:.2f}%", 自动序号=seqs(auto_lit),
-         人工行数=len(manual_lit), 人工序号=seqs(manual_lit),
-         说明=("第三读法的行集含两张明细从表（" + "／".join(x["_tbl"] for x in DETAIL_ROWS) +
-               "）；因 R-N3 明细不立实体，本件不采用该读法，仅作完整披露")),
-    dict(口径="区间", 规则优先级假设="待第 6 题裁定",
-         自动行数=f"{len(auto_lit)}–{len(auto)}",
-         自动率=f"{len(auto_lit)/14*100:.2f}%–{len(auto)/14*100:.2f}%",
-         自动序号="—", 人工行数=f"{len(manual)}–{len(manual_lit)}", 人工序号="—",
-         说明="三读法并存的区间；收官件按『区间＋口径』写，不写单点"),
+    _sens_row("现行归档", "A4 裁定继承 > H2/H3（本件现行）", len(auto), seqs(auto),
+              len(manual), seqs(manual), "三档不变；A1×4＋A4×6"),
+    _sens_row("H优先·仅新建（读法2）", "H2/H3 > A4（限 L4决策=新建；脚本现口径）",
+              len(auto_h), seqs(auto_h), len(manual_h), seqs(manual_h),
+              "1/3/6/10 四行由自动转人工（H3×2＋H2×2）；H3 仅计新建主表"),
+    _sens_row("H优先·规则字面（第三读法·不采用）", "H2/H3 > A4（不限 L4决策；规则字面）",
+              len(auto_lit), seqs(auto_lit), len(manual_lit), seqs(manual_lit),
+              "第三读法的行集含两张明细从表（" + "／".join(x["_tbl"] for x in DETAIL_ROWS) +
+              "）；因 R-N3 明细不立实体，本件不采用该读法，仅作完整披露"),
 ]
+_d4, _d10 = _delta(len(auto_lit))[0], _delta(len(auto))[0]
+sens_out.append({
+    "口径": "区间", "规则优先级假设": "待第 6 题裁定",
+    "自动行数(/14)": f"{len(auto_lit)}–{len(auto)}",
+    "自动率(/14)": f"{_pct(len(auto_lit), DEN14)}–{_pct(len(auto), DEN14)}",
+    "自动序号": "—", "人工行数(/14)": f"{len(manual)}–{len(manual_lit)}", "人工序号": "—",
+    "假设ADJ-17翻判后自动数(/13)": f"{len(auto_lit)}–{len(auto)}",
+    "假设ADJ-17翻判后自动率(/13)": f"{_pct(len(auto_lit), DEN13)}–{_pct(len(auto), DEN13)}",
+    "Δ(pp)": f"{_d4:+.2f}–{_d10:+.2f}pp（整体上移）",
+    "说明": ("三读法并存的区间；/13＝假设 ADJ-17 翻判（分母 14→13，分子不变）；"
+             "Δ口径：先算真值差再取整；报告按『区间＋口径』写，不写单点"),
+})
 
 # ---- 注入必红：把『本应触发』的规则伪造为空集，确认状态断言能红
 def _status_consistent(sets, declared):
@@ -800,7 +837,7 @@ check("S7-B14", "第三读法序号集核对", "5,8,9,13|1,2,3,4,6,7,10,11,12,14
       f"{seqs(auto_lit)}|{seqs(manual_lit)}",
       lambda e, a: a == "5,8,9,13|1,2,3,4,6,7,10,11,12,14")
 check("S7-B15", "区间改为 4–10／28.57%–71.43%", "4–10/28.57%–71.43%",
-      f"{sens_out[3]['自动行数']}/{sens_out[3]['自动率']}",
+      f"{sens_out[3]['自动行数(/14)']}/{sens_out[3]['自动率(/14)']}",
       lambda e, a: a == "4–10/28.57%–71.43%")
 check("S7-B16", "第三读法说明含两张明细从表名＋R-N3＋不采用", "True",
       all(k in sens_out[2]["说明"] for k in
@@ -810,6 +847,28 @@ check("S7-B17", "现行归档仍 A4 优先、自动 10 不变", "10/0/4",
       f"{len(auto)}/{len(review)}/{len(manual)}", lambda e, a: a == "10/0/4")
 check("S7-B18", "贡献表 H3 说明标注不限 L4决策的字面集 1,2,3,4", "True",
       "1,2,3,4" in next(r for r in rules_out if r["规则编号"] == "H3")["说明"],
+      lambda e, a: a is True)
+# ---- D 组：`/13` 组（假设 ADJ-17 翻判，分母 14→13）
+check("S7-D01", "ADJ-17 翻判前提：uc_announcement 在 H1 且三读法均不在自动集", "True",
+      (ADJ17_ROW_OBJ["_band"] == "H1" and ADJ17_ROW_OBJ not in auto
+       and ADJ17_ROW_OBJ not in auto_h and ADJ17_ROW_OBJ not in auto_lit),
+      lambda e, a: a is True)
+check("S7-D02", "/13 分子＝/14 分子（10/6/4，分子不变）", "10/6/4",
+      f"{sens_out[0]['假设ADJ-17翻判后自动数(/13)']}/{sens_out[1]['假设ADJ-17翻判后自动数(/13)']}/"
+      f"{sens_out[2]['假设ADJ-17翻判后自动数(/13)']}", lambda e, a: a == "10/6/4")
+check("S7-D03", "/13 自动率（n/13 现算）", "76.92%/46.15%/30.77%",
+      f"{sens_out[0]['假设ADJ-17翻判后自动率(/13)']}/{sens_out[1]['假设ADJ-17翻判后自动率(/13)']}/"
+      f"{sens_out[2]['假设ADJ-17翻判后自动率(/13)']}", lambda e, a: a == "76.92%/46.15%/30.77%")
+check("S7-D04", "/13 区间 30.77%–76.92%", "30.77%–76.92%",
+      sens_out[3]["假设ADJ-17翻判后自动率(/13)"], lambda e, a: a == "30.77%–76.92%")
+check("S7-D05", "Δ 先算真值差：现行 +5.49pp、仅新建 +3.30pp（两取整相减 3.29 已标注）", "+5.49pp/+3.30pp",
+      f"{sens_out[0]['Δ(pp)']}/{sens_out[1]['Δ(pp)']}",
+      lambda e, a: a == "+5.49pp/+3.30pp" and "3.29" in sens_out[1]["说明"])
+check("S7-D06", "第三读法 /13＝30.77%、Δ＝+2.20pp", "30.77%/+2.20pp",
+      f"{sens_out[2]['假设ADJ-17翻判后自动率(/13)']}/{sens_out[2]['Δ(pp)']}",
+      lambda e, a: a == "30.77%/+2.20pp")
+check("S7-D07", "表内标注『假设 ADJ-17 翻判』且 Δ 算法入说明", "True",
+      all("假设 ADJ-17 翻判" in s["说明"] and "先算真值差" in s["说明"] for s in sens_out),
       lambda e, a: a is True)
 
 all_pass = all(c["结论"] == "PASS" for c in CHECKS)
@@ -824,7 +883,7 @@ def band_line(x):
             f"{x['命中通道（五级级联）']} | {x['分值']} | **{x['R-A档位']}** | {x['规则编号引用']} |")
 
 md = []
-md.append("# S7 挂接方案 自证件（生产制造域·MUL-113·R-A 档位实算＋逐规则代码实算＋敏感性三读法）")
+md.append("# S7 挂接方案 自证件（生产制造域·MUL-113·R-A 档位实算＋逐规则代码实算＋敏感性三读法/13 组）")
 md.append("")
 md.append("## 0. R-U3 意图复述（≤100 字）")
 md.append(R_U3)
@@ -904,11 +963,20 @@ md.append("`挂载自动化规则.md` **无优先级/互斥条款**（`grep -c '
           "A4 与 H2/H3 在**读法2 的 1/3/6/10 四行**、**读法3 的 1/2/3/4/6/10 六行**字面同时成立。"
           "本件**不自行定优先级**，三读法并列：")
 md.append("")
-md.append("| 口径 | 规则优先级假设 | 自动行数 | 自动率 | 自动序号 | 人工行数 | 人工序号 | 说明 |")
-md.append("|---|---|---:|---|---|---:|---|---|")
+md.append("| 口径 | 规则优先级假设 | 自动(/14) | 自动率(/14) | 人工(/14) | 说明 |")
+md.append("|---|---|---:|---|---:|---|")
 for s in sens_out:
-    md.append(f"| {s['口径']} | {s['规则优先级假设']} | {s['自动行数']} | {s['自动率']} | "
-              f"{s['自动序号']} | {s['人工行数']} | {s['人工序号']} | {s['说明']} |")
+    md.append(f"| {s['口径']} | {s['规则优先级假设']} | {s['自动行数(/14)']} | {s['自动率(/14)']} | "
+              f"{s['人工行数(/14)']} | {s['说明']} |")
+md.append("")
+md.append("#### 敏感性·分母变动（假设 ADJ-17 翻判：`uc_announcement` 出业务面，14→13；分子不变）")
+md.append("| 读法 | /14 | /13（假设 ADJ-17 翻判） | Δ |")
+md.append("|---|---:|---:|---:|")
+for s in sens_out:
+    md.append(f"| {s['口径']} | {s['自动率(/14)']} | {s['假设ADJ-17翻判后自动率(/13)']} | {s['Δ(pp)']} |")
+md.append("")
+md.append("**Δ 取整口径**：脚本用「先算真值差再取整」（如读法2：3.2967pp→**+3.30pp**）；"
+          "两取整百分数相减为 +3.29pp。报告建议写「约 +3.3pp」或声明算法，不得只给一个两位小数。")
 md.append("")
 md.append("**结论**：三读法并列——现行归档（A4 优先）自动 **10/14＝71.43%**；H 优先·仅新建自动 "
           "**6/14＝42.86%**；H 优先·规则字面自动 **4/14＝28.57%**（第三读法：含两张明细从表，"
@@ -959,6 +1027,10 @@ md.append("- **敏感性三读法补行（`71744a4` 口径清单同步）**：�
           "H 优先·仅新建 6/14＝42.86%；H 优先·规则字面 4/14＝28.57%（第三读法含两张明细从表，"
           "因 R-N3 明细不立实体**不采用**，仅完整披露）；区间 4–10／28.57%–71.43%。"
           "取数以 `审计/收官件口径清单.md` 为准，本表已同步该清单的唯一缺数 28.57%。")
+md.append("- **`/13` 组（假设 ADJ-17 翻判）**：`uc_announcement` 出业务面，分母 14→13、分子不变"
+          "（该行三读法均落 H1，防线②③真触发）。n/13 现算：10→76.92%、6→46.15%、4→30.77%；"
+          "区间 30.77%–76.92%。Δ 用「先算真值差再取整」并逐行声明（读法2 真值 3.2967pp→+3.30pp，"
+          "两取整相减为 3.29pp）。此为条件推演，非裁定。")
 md.append("- **第 6 题未自行裁决**：A 档 vs H2/H3 优先级待南山裁定，本件两口径并列（`S7_档位敏感性`），"
           "未改现行归档、未新编规则号。")
 md.append("- **A16 免人工≠零人工**：10 行自动建议**全部含审批/Owner 终审**，"
