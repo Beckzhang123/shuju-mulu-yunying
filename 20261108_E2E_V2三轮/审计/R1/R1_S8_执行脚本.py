@@ -315,17 +315,35 @@ for path, commit, tag in [
 audit("A0-3", "规则版本 K16@49db911 在库",
       git("log", "-1", "--format=%h", K16).startswith(K16),
       git("log", "-1", "--format=%s", K16)[:40])
-DRIFT_UP_ALL = git("diff", "--name-only", BASE, "HEAD", "--", f"{TDIR}/产物/R1")
+# ══ A0-4/A0-5 时点基线修复（⑥c-4 判据变更留痕 · 2026-11-08 · MUL-111）══
+# ①改前判据：`git diff --name-only BASE HEAD -- 产物/R1` —— 区间右端是 **HEAD**（永远在动）。
+# ②改后判据：区间右端改为 **S8 本站交付 commit**（S8_COMMIT，下方实查），
+#   判据变成「S8 交付那一刻，产物/R1 相对 S7 基线零漂移」——一次性的历史事实，
+#   可重跑且永远成立，不随 HEAD 前进而变。
+# ③原判据为何不成立：S9/S10 的**合法产出**本身就是「相对 S8 基线的新增漂移」。用 HEAD 作右端，
+#   等于要求「未来所有站都不许产出」——S9/S10 交付后该断言天然必红，与产物是否被乱改无关。
+#   实证：A0-4 的 5 个漂移文件里，R1_S9 报告 @f80586e、S10 三件 @ede2d7a 均在 S34 修复
+#   (bb0f46a) **之前**就已存在 → 不是「有人乱改产物」，是**断言的时点语义错了**。
+#   A0-5（审计/R1 漂移分类）同源同因：HEAD 版实测「其他 26 件」，S8 时点版实测「其他 0 件」。
+# ④什么反例能证伪：在 BASE..S8_COMMIT 区间内改任一产物（如 S12 画像）→ A0-4 必须 FAIL；
+#   或在同区间内改任一审计件（非 S7 自证件/非 R1_S8_ 件）→ A0-5 必须 FAIL。
+#   守卫没有失效，只是把「比较右端」从流动的 HEAD 钉到固定的交付时点。
+S8_COMMIT = "c46fefb"   # R1-S8 四模板交付 commit（实查：git log -1 -- 产物/R1/R1_S8_①…xlsx）
+drift_txt = git("diff", "--name-only", BASE, S8_COMMIT, "--", f"{TDIR}/产物/R1")
+# 自证：该区间右端必须是 S8 自己的交付 commit，否则说明常量填错、断言失去时点语义
+if not git("log", "-1", "--format=%h", "--", f"{TDIR}/产物/R1/R1_S8_①数据资产盘点_输入_填充_财务管理.xlsx").startswith(S8_COMMIT):
+    raise SystemExit(f"[A0-4 时点常量失效] S8_COMMIT={S8_COMMIT} 与 ①交付件最后提交不一致")
+DRIFT_UP_ALL = drift_txt
 DRIFT_UP = [x for x in DRIFT_UP_ALL.splitlines()
             if x.strip() and not os.path.basename(x).startswith("R1_S8_")]
-audit("A0-4", "基线 fef0e28..HEAD 产物/R1 零漂移（本交付件除外）", DRIFT_UP == [],
+audit("A0-4", f"基线 {BASE}..S8交付({S8_COMMIT}) 产物/R1 零漂移（本交付件除外）", DRIFT_UP == [],
       "；".join(os.path.basename(x) for x in DRIFT_UP) or "0 文件")
-AUD_DRIFT = git("diff", "--name-only", BASE, "HEAD", "--", f"{TDIR}/审计/R1")
+AUD_DRIFT = git("diff", "--name-only", BASE, S8_COMMIT, "--", f"{TDIR}/审计/R1")
 _aud_list = [x for x in AUD_DRIFT.splitlines() if x.strip()]
 _aud_s7 = [x for x in _aud_list if "S7_断言" in x or "S7_自证件" in x]
 _aud_s8 = [x for x in _aud_list if os.path.basename(x).startswith("R1_S8_")]
 _aud_other = [x for x in _aud_list if x not in _aud_s7 and x not in _aud_s8]
-audit("A0-5", "审计/R1 区间漂移登记在册：仅并发席 S7 自证件 + 本站/复查席 R1_S8_ 件，无第三类",
+audit("A0-5", f"审计/R1 区间({BASE}..S8交付{S8_COMMIT}) 漂移登记在册：仅并发席 S7 自证件 + 本站/复查席 R1_S8_ 件，无第三类",
       _aud_other == [],
       f"S7 自证件 {len(_aud_s7)} 件（并发席）；R1_S8_ {len(_aud_s8)} 件（本站交付+qc 复查）；其他 {len(_aud_other)} 件")
 
