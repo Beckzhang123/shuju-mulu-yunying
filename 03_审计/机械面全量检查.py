@@ -59,9 +59,19 @@ def main():
         # C2 重复键
         kc = next((c for c in spec['key_candidates'] if c in idx), None)
         dbc = next((c for c in ('数据库名','库名','所属库') if c in idx), None)
+        fld = next((c for c in ('字段名','字段','字段英文名') if c in idx), None)   # 字段级表：键加字段名
         if kc is not None:
             k = col(kc); dcol = col(dbc) if dbc else None
-            if dcol is not None:
+            if fld is not None:
+                fcol = col(fld)
+                def _k(r):
+                    db = str(r[dcol]).strip() if dcol is not None and len(r)>dcol and r[dcol] else ''
+                    tb = str(r[k]).strip() if len(r)>k and r[k] not in (None,'') else ''
+                    fl = str(r[fcol]).strip() if len(r)>fcol and r[fcol] else ''
+                    return f'{db}|{tb}|{fl}'
+                vals = [_k(r) for r in body if len(r)>k and r[k] not in (None,'')]
+                klabel=f'{dbc or ""}+{kc}+{fld}'
+            elif dcol is not None:
                 vals = [(str(r[dcol]).strip() if len(r)>dcol and r[dcol] else '')+'|'+str(r[k]).strip()
                         for r in body if len(r)>k and r[k] not in (None,'')]
                 klabel=f'{dbc}+{kc}'
