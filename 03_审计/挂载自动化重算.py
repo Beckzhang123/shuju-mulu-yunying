@@ -31,6 +31,8 @@ RULED = {
  'TBL_IIF_WAREHOUSE_BILL_DETAIL':'仓库开单汇总信息',
  # ADJ-04（2026-11-08 南山裁定）：关系型实体单表可立，命名贴 BI 项
  'tbl_fin_trader_warehouse_relation':'商家仓库对应信息',
+ # ADJ-05（2026-11-08 南山裁定）：L3子树优先，复用 在册「调拨申请单」
+ 'tbl_wms_allocation':'调拨申请单',
 }
 def ruled_ok(table, cand):
     # 裁定优先：只要该表有裁定，即按裁定结论自动（即使裁定改判了候选）
