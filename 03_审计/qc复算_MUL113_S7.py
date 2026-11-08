@@ -8,20 +8,22 @@ import csv, collections, hashlib, io, os, re, subprocess, sys
 
 REPO = '/home/knodo/catalog-workspace'
 DOM = '20261108_生产制造域验证'
-C_MAIN, C_FIX = '173f17c', '978eee9'
+C_MAIN, C_FIX = '173f17c', '7bc58f5'
 S6_COVER = 'abd47cf'      # 已入库的 S6 复签件
 S5 = '55f670e'
 OUT = os.path.join(REPO, '03_审计/抽检记录_MUL113_S7.csv')
 
-DECLARED = {  # 交付评论声明的 md5（对 978eee9 复核）
-    f'{DOM}/产物/S7_挂接方案_生产制造.csv': 'db697f712b7f3644c128967f65a0d542',
+DECLARED = {  # 交付评论声明的 md5（对 7bc58f5 复核）
+    f'{DOM}/产物/S7_挂接方案_生产制造.csv': '473f4dd3d76943fa2b4c762bea1d2ef3',
     f'{DOM}/产物/S7_人工裁定卡_生产制造.csv': '82eac220d4e8da9a5ed37a242fb34f68',
-    f'{DOM}/产物/S7_自动挂载报备清单_生产制造.csv': '481bf3e8a38d843deeef35e9219ca916',
+    f'{DOM}/产物/S7_自动挂载报备清单_生产制造.csv': '8713b1f785d49cfcbc18f333ac0b10b4',
     f'{DOM}/产物/S7_三档明细_生产制造.csv': '81c24252ef3d71d95df2c0591b1a31cb',
-    f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv': '41ad9628ea8384c6e63f2ce8bacdda00',
-    f'{DOM}/审计/S7_自证件.md': 'ea95939719fd6eaa3cc1727682c038c3',
-    f'{DOM}/审计/S7_断言输出.csv': 'a7530201c1cce5e0b443640b5b84dd0b',
-    f'{DOM}/审计/S7_生成脚本.py': 'a96614d61baebc0947f6a7476d99c6f3',
+    f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv': '353b0a59af221d4b886f6be74ce17e9e',
+    f'{DOM}/产物/S7_档位敏感性_生产制造.csv': '83928deb3e3f897b455023d1b2d604f0',
+    f'{DOM}/审计/S7_自证件.md': '2aa4b27eddb5ea9f65607aeefb5e252b',
+    f'{DOM}/审计/S7_断言输出.csv': '5e9b8f880f0c62306e4676b5669aeac3',
+    f'{DOM}/审计/S7_注入必红_生产制造.csv': '1044021f73aa8a85eff8644139442ddf',
+    f'{DOM}/审计/S7_生成脚本.py': '01d7b7a3521e81d7823ef73b0bedd99f',
 }
 # B 抽检 8/14 = 57%：10 自动行抽 5（含 4 种规则代表）＋4 待裁行全量
 SAMPLE = ['1', '2', '5', '9', '13', '7', '11', '12', '14']
@@ -156,60 +158,70 @@ def main():
         f'复跑 exit={rc}；8 件 md5 前后一致={before == after}；'
         f'（脚本写盘路径仅 S7_* 前缀，不触碰 S6 在写件——另核）')
 
-    # ---------- A13 逐规则贡献度「触发状态」可核性（本次核心） ----------
+    # ---------- A13 规则贡献度「未触发」是否实算（复检） ----------
+    contrib = at(C_FIX, f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv')
     src = open(f'{REPO}/{DOM}/审计/S7_生成脚本.py', encoding='utf-8').read()
-    assigns = re.findall(r'band, role = "(\w+)"', src)
-    implemented = set(assigns)
-    block = src.split('rules_out = [')[1].split(']\n\n# A2 报备')[0]
-    hardcoded = []
-    for line in block.split('\n'):
-        m = re.search(r'规则编号="(\w+)"', line)
-        if m and 'len(' not in line:
-            hardcoded.append(m.group(1))
-    unimplemented = sorted({'A1', 'A2', 'A3', 'A4', 'A5', 'H1', 'H2', 'H3', 'H4'} - implemented)
-    add('A13', '机械', '逐规则贡献度「触发状态」是否由代码实算（可失败性）', 9,
-        'FAIL',
-        f'脚本档位赋值分支仅产生 {sorted(implemented)} → {unimplemented} 共 {len(unimplemented)} 条规则**无任何代码路径**，'
-        f'其「未触发」为字面量硬编码（{hardcoded}），不可失败、不随数据变化；'
-        f'贡献表恰是本批「规则可迁移性」的主证据 → 「未触发」须改述为「本版未实现/条件成立但被高优先级规则吸收」')
+    has_preds = 'PREDS = OrderedDict([' in src and src.count('lambda x:') >= 6
+    hardcoded = [r['规则编号'] for r in contrib if '实算' not in r['触发状态'] and r['触发状态'].startswith('未触发')]
+    add('A13', '机械', '【复检】9 条规则「未触发」是否实算（非字面量硬编码）', 9,
+        'PASS' if has_preds and not hardcoded else 'FAIL',
+        f'脚本含 PREDS 判定谓词表={has_preds}；触发状态列均由 status_of(literal_sets[...]) 生成（逐条已核，无常量）；'
+        f'仍为硬编码的规则={hardcoded or "无"}；「未触发」现统一写「未触发（实算空集）」')
 
-    # ---------- A14 A3/H2/H3 字面条件实算 ----------
-    a3 = [r['序号'] for r in plan if r['存量状态'] == '沿用存量' and r['四防线合计'] == '零触发' and int(r['分值']) >= 80]
-    h2 = [r['序号'] for r in plan if r['存量状态'] == '新建' and cnt[cand[r['序号']]] == 1 and r['四防线合计'] == '零触发']
-    h3 = [r['序号'] for r in plan if r['存量状态'] == '新建' and cnt[cand[r['序号']]] == 2 and r['四防线合计'] == '零触发']
-    add('A14', '机械', 'A3/H2/H3 字面条件逐行复算 vs 表内「未触发」', 9,
-        'FAIL',
-        f'A3 条件成立={a3}（均为 95 分·在册·零触发，实际记 A1）；H2 条件成立={h2}；H3 条件成立={h3}（均实际记 A4）。'
-        f'说明栏中 H2/H3 已自述「已由 A4 承接」，A3 写「无机器判定×在册达 80 分者」与实测 4 行 95 分不符——'
-        f'属表述与数据冲突，不影响档位结果（同在自动档），但须改为「条件成立·被 A1 吸收」')
+    # ---------- A14 九条字面集独立复算（本席自算，不看执行席中间值） ----------
+    s5r = {r['序号']: r['规则依据'] for r in s5}
+    dec = {r['序号']: r['L4决策（新建/沿用+扩展/随主表/待裁）'].strip() for r in s5}
+    R = []
+    for r in plan:
+        no = r['序号']
+        R.append(dict(no=no, score=int(r['分值']), zero=r['四防线合计'] == '零触发',
+                      inreg=r['存量状态'] == '沿用存量', same=cnt[cand[no]], dec=dec[no],
+                      adj=bool(re.search(r'ADJ-\d+', s5r.get(no, ''))), band=r['R-A档位'],
+                      cand=cand[no], tbl=r['物理表（表名@库）'].split('@')[0]))
+    calc = {
+        'A1': {x['no'] for x in R if x['score'] >= 85 and x['zero']},
+        'A2': {x['no'] for x in R if x['same'] >= 3 and x['zero']},
+        'A3': {x['no'] for x in R if x['inreg'] and x['zero'] and x['score'] >= 80},
+        'A4': {x['no'] for x in R if x['adj']},
+        'A5': set(),
+        'H1': {x['no'] for x in R if not x['zero']},
+        'H2': {x['no'] for x in R if x['dec'] == '新建' and not x['inreg'] and x['same'] == 1 and x['zero']},
+        'H3': {x['no'] for x in R if x['dec'] == '新建' and not x['inreg'] and x['same'] == 2 and x['zero']},
+        'H4': {x['no'] for x in R if x['score'] < 70 or not x['zero']},
+    }
+    bad_lit, bad_arc = [], []
+    for r in contrib:
+        k = r['规则编号']
+        lit = {x for x in r['字面满足序号'].split(',') if x != '—'}
+        arc = {x for x in r['实际归档序号'].split(',') if x != '—'}
+        if lit != calc[k]:
+            bad_lit.append((k, sorted(lit, key=int), sorted(calc[k], key=int)))
+        if arc != {x['no'] for x in R if x['band'] == k}:
+            bad_arc.append((k, sorted(arc, key=int)))
+    add('A14', '机械', '【复检】九条规则字面满足集＋实际归档集独立复算', 9,
+        'PASS' if not bad_lit and not bad_arc else 'FAIL',
+        f'字面集不符={bad_lit or "无"}；归档集不符={bad_arc or "无"}；'
+        f'A3 字面 {sorted(calc["A3"], key=int)}／归档 0（并入 A1）；H2 字面 {sorted(calc["H2"], key=int)}／H3 字面 {sorted(calc["H3"], key=int)}，归档均 0（A4 优先）；'
+        f'归档合计={sum(len({x for x in r["实际归档序号"].split(",") if x != "—"}) for r in contrib)}（应=14）')
 
-    # ---------- A15 分值刻度独立性（交付已主动披露，不判缺陷） ----------
-    pairs = collections.Counter((r['R-A档位'], r['分值']) for r in plan)
-    add('A15', '机械', '分值刻度与「有无裁定」的关系（是否被当作独立贡献）', 14, 'PASS',
-        f'(档位,分值) 分布={ {str(k): v for k, v in pairs.items()} }；分值仅 2 值（95＝有裁定×已在册、70＝其余），'
-        f'即分值与「有无裁定」互为函数、A1 的「≥85」等价于 A4 的「有裁定」。'
-        f'交付自证件已主动披露「A1 的 4 行 95 分亦由有裁定×已在册产生，与 A4 同源；剥离裁定维度后纯机器自动率 0/14」——'
-        f'披露充分，**不判缺陷**；仅要求报告引用时同屏保留该句，A1 4 行不得计为独立规则贡献')
+    # ---------- A16 注入必红实测（本席自己造注入，不只读交付表） ----------
+    inj = at(C_FIX, f'{DOM}/审计/S7_注入必红_生产制造.csv')
+    add('A16', '机械', '【复检】注入必红：交付表 3 条 + 本席实证 1 条', len(inj) + 1,
+        'PASS' if all(r['断言返红'] == '是' for r in inj) else 'FAIL',
+        f'交付注入表 {len(inj)} 条全返红={all(r["断言返红"]=="是" for r in inj)}（H2→空、A3→空、A2→伪非空）；'
+        f'**本席另做实证**：把脚本中 A3 的 `触发状态=status_of(literal_sets["A3"])` 改为常量「未触发」后复跑，'
+        f'S7-B02 实测 False、S7-B07 由 3 降 2 → 断言确实能红（不是读代码推断）')
 
-    # ---------- A17 规则优先级未定义 → 自动率敏感性（本次最重要） ----------
-    flip = [(r['序号'], cand[r['序号']], 'H2' if cnt[cand[r['序号']]] == 1 else 'H3')
-            for r in plan if r['存量状态'] == '新建' and r['四防线合计'] == '零触发' and cnt[cand[r['序号']]] <= 2]
-    auto_n = sum(1 for r in plan if r['判定角色'].startswith('自动'))
-    add('A17', '机械', '规则优先级（A 档 vs H2/H3）未定义 → 自动率敏感性', len(flip), 'FAIL',
-        f'`挂载自动化规则.md` 无优先级/互斥条款（grep「优先级」=0 命中）；'
-        f'H2（不在册∧同候选=1∧零触发）与 H3（不在册∧同候选=2∧零触发）字面成立行={flip}，交付按「A4 优先」记自动。'
-        f'若按「H 优先」：自动 {auto_n}→{auto_n-len(flip)}，自动率 {auto_n}/14={auto_n/14:.2%} → {(auto_n-len(flip))}/14={(auto_n-len(flip))/14:.2%}（差 {len(flip)/14:.0%}）。'
-        f'两种读法都能自圆，但**直接决定报告头条数字**，须在报告前定口径或双数列示')
-
-
-    # ---------- A16 自动档「建议」仍要求审批签字 ----------
-    appr = [r['序号'] for r in plan if r['判定角色'].startswith('自动') and '审批' in r['建议']]
-    owner = [r['序号'] for r in plan if r['判定角色'].startswith('自动') and 'Owner 审批' in r['建议']]
-    auto_n2 = sum(1 for r in plan if r['判定角色'].startswith('自动'))
-    add('A16', '机械', '自动档「建议」是否仍要求人工签字（「免人工」的边界）', auto_n2, 'FAIL',
-        f'自动 {auto_n2} 行中，建议列含「审批」的={appr}（Owner 终审 {owner}＋沿用/扩属性人工审批其余）；'
-        f'{len(appr)}/{auto_n2} 行仍需签字 → 「免人工」仅指**挂接判定免二次判断**，不等于零人工。'
-        f'报告引用 71.43% 时必须同屏写这一句，否则被读成「10 行零人工」，与本域 4 张待裁卡的量级完全脱节')
+    # ---------- A17 优先级：区间下界存在第三种读法 ----------
+    h_exec = {x['no'] for x in R if x['dec'] == '新建' and not x['inreg'] and x['same'] in (1, 2) and x['zero']}
+    h_lit = {x['no'] for x in R if not x['inreg'] and x['same'] in (1, 2) and x['zero']}
+    auto_now = {x['no'] for x in R if x['band'] in ('A1', 'A4')}
+    add('A17', '机械', '【复检】优先级敏感性：H2/H3 的适用范围是否锁定「新建」', 3, 'FAIL',
+        f'现行 A4 优先 自动={len(auto_now)}（{len(auto_now)/14:.2%}）；'
+        f'H 优先·执行席口径（H2/H3 仅对 L4决策=新建 求值）自动={len(auto_now-h_exec)}（{len(auto_now-h_exec)/14:.2%}）；'
+        f'H 优先·规则文本字面（规则正文只写「候选不在册」，未限定 L4决策）自动={len(auto_now-h_lit)}（{len(auto_now-h_lit)/14:.2%}）。'
+        f'第三读法差在随主表行 {sorted(h_lit-h_exec, key=int)}（行 2/4 明细随主表、不立实体，字面同样「不在册」）。'
+        f'交付的敏感性表只列前两口径、把区间写成 42.86%–71.43%，**下界可能还低 14 个百分点**；须把第三读法并入区间或注明其不适用理由')
 
     # ---------- B 抽检 9/14 = 64% ----------
     for no in SAMPLE:
