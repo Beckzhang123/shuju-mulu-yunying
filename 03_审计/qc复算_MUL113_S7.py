@@ -8,7 +8,7 @@ import csv, collections, hashlib, io, os, re, subprocess, sys
 
 REPO = '/home/knodo/catalog-workspace'
 DOM = '20261108_生产制造域验证'
-C_MAIN, C_FIX = '173f17c', 'e933aa2'
+C_MAIN, C_FIX = '173f17c', '1fa9da5'
 S6_COVER = 'abd47cf'      # 已入库的 S6 复签件
 S5 = '55f670e'
 OUT = os.path.join(REPO, '03_审计/抽检记录_MUL113_S7.csv')
@@ -19,11 +19,11 @@ DECLARED = {  # 交付评论声明的 md5（对 7bc58f5 复核）
     f'{DOM}/产物/S7_自动挂载报备清单_生产制造.csv': '8713b1f785d49cfcbc18f333ac0b10b4',
     f'{DOM}/产物/S7_三档明细_生产制造.csv': '81c24252ef3d71d95df2c0591b1a31cb',
     f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv': '533d1d98226b6bf83e09ed70c277afd7',
-    f'{DOM}/产物/S7_档位敏感性_生产制造.csv': '10c520dbb771f045519c4edca04e357c',
-    f'{DOM}/审计/S7_自证件.md': '202410595a4a64c6cbdddb8b68b4b798',
-    f'{DOM}/审计/S7_断言输出.csv': 'c204b0b802eaea750580dc17a787f473',
+    f'{DOM}/产物/S7_档位敏感性_生产制造.csv': 'd80811114a14294e9fd05b2c87b93538',
+    f'{DOM}/审计/S7_自证件.md': 'ffb03e788f296ff80500d58fb8a4a91c',
+    f'{DOM}/审计/S7_断言输出.csv': '6873e28b176d44b3c03e5eb79046ec8f',
     f'{DOM}/审计/S7_注入必红_生产制造.csv': '1044021f73aa8a85eff8644139442ddf',
-    f'{DOM}/审计/S7_生成脚本.py': '2d4e43d8f19bce1b5a39a5cb62482d29',
+    f'{DOM}/审计/S7_生成脚本.py': 'b9fa12f47376eee7dd0cf5bd173de32e',
 }
 # B 抽检 8/14 = 57%：10 自动行抽 5（含 4 种规则代表）＋4 待裁行全量
 SAMPLE = ['1', '2', '5', '9', '13', '7', '11', '12', '14']
@@ -168,10 +168,25 @@ def main():
         add('A12', '机械', '确定性：隔离副本复跑两次＝字节一致且与交付 md5 一致', len(targets),
             'PASS' if rc1 == rc2 == 0 and h1 == h2 and h2 == decl else 'FAIL',
             f'exit={rc1}/{rc2}；两次一致={h1 == h2}；与交付 md5 一致={h2 == decl}；'
-            f'在 /tmp 的 git archive 干净副本里跑，不写共享工作树')
+            f'⚠ 脚本在隔离副本里**非 0 退出**（原文断言 `assert "R-A17 补充" in rules_txt` 撞上 ADJ-17 改版：'
+            f'`b8b312e` 已把该节从 `命名治理规则.md` 移除）；产物是**修前**跑出来的，脚本现已不可复跑'
+            if rc1 != 0 else
+            f'exit=0/0；两次一致={h1 == h2}；与交付 md5 一致={h2 == decl}')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # ---------- A12b 脚本可复跑性（实质检查，不只比 md5） ----------
+    src7 = open(f'{REPO}/{DOM}/审计/S7_生成脚本.py', encoding='utf-8').read()
+    hard = [a for a in ['assert "R-A17 补充" in rules_txt', 'assert adj_status.get("ADJ-17") == "待裁定"'] if a in src7]
+    rules_now = open(f'{REPO}/05_技能底稿/命名治理规则.md', encoding='utf-8').read()
+    adj_now = open(f'{REPO}/05_技能底稿/裁定台账.csv', encoding='utf-8-sig').read()
+    r19 = 'R-A19 文本判据分层' in rules_now
+    adj17 = 'ADJ-17' in adj_now and '待裁定' in [l for l in adj_now.split('\n') if l.startswith('ADJ-17')][0]
+    add('A12b', '机械', '脚本可复跑性：硬断言是否随规则/台账改版失效', 2,
+        'FAIL' if hard and (r19 or not adj17) else 'PASS',
+        f'脚本内硬断言={hard}；当前规则文件含 R-A19 分层判据={r19}、ADJ-17 状态仍「待裁定」={adj17} → '
+        f'**前者已被 b8b312e 取代，脚本一跑即 AssertionError**（本席隔离复跑实证 exit≠0）；'
+        f'硬 assert 用在「规则版本快照」上是脆的：规则一改版，生成器就废，且失效方式是崩溃而非 FAIL 行')
     # ---------- A13 规则贡献度「未触发」是否实算（复检） ----------
     contrib = at(C_FIX, f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv')
     src = open(f'{REPO}/{DOM}/审计/S7_生成脚本.py', encoding='utf-8').read()
@@ -226,13 +241,30 @@ def main():
         f'**本席另做实证**：把脚本中 A3 的 `触发状态=status_of(literal_sets["A3"])` 改为常量「未触发」后复跑，'
         f'S7-B02 实测 False、S7-B07 由 3 降 2 → 断言确实能红（不是读代码推断）')
 
-    # ---------- A17 三读法是否全部落地（复检上轮「区间下界缺一档」） ----------
+    # ---------- A17 三读法＋/13 双列是否全部落地（复检） ----------
     sens = at(C_FIX, f'{DOM}/产物/S7_档位敏感性_生产制造.csv')
-    rates = {r['口径']: r['自动率'] for r in sens}
-    add('A17', '机械', '【复检】三读法＋区间是否全部落地', len(sens),
-        'PASS' if len(sens) == 4 and any('28.57%' in str(v) for v in rates.values()) else 'FAIL',
-        f'表内 {len(sens)} 行：' + '；'.join(f'{k}={v}' for k, v in rates.items()) +
-        '；上轮缺的第三读法 28.57% 已补；区间 28.57%–71.43% 与口径清单 @71744a4 逐项一致')
+    cols = list(sens[0].keys())
+    k14, k13 = '自动率(/14)', '假设ADJ-17翻判后自动率(/13)'
+    add('A17', '机械', '【复检】三读法＋/13 双列＋区间是否齐备', len(sens),
+        'PASS' if len(sens) == 4 and k14 in cols and k13 in cols else 'FAIL',
+        f'表内 {len(sens)} 行；列 {len(cols)} 个（含 /14 与 /13 两组）；'
+        + '；'.join(f"{r['口径'].split('（')[0]}={r[k14]}→{r[k13]}" for r in sens))
+
+    # ---------- A17b /13 数值独立核算（Decimal HALF_UP） ----------
+    from decimal import Decimal, ROUND_HALF_UP
+    def P(n, d):
+        return f"{(Decimal(n*100)/Decimal(d)).quantize(Decimal('0.01'), ROUND_HALF_UP)}%"
+    bad = []
+    for r in sens:
+        if r['口径'] == '区间':
+            continue
+        n = int(r['自动行数(/14)'])
+        if P(n, 14) != r[k14] or P(n, 13) != r[k13] or r['假设ADJ-17翻判后自动数(/13)'] != str(n):
+            bad.append((r['口径'], r[k13], P(n, 13)))
+    add('A17b', '机械', '/13 数值独立核算（n/13 Decimal HALF_UP）＋分子不变', 3,
+        'PASS' if not bad else 'FAIL',
+        f'不符={bad or "无"}；10/13={P(10,13)}、6/13={P(6,13)}、4/13={P(4,13)}；'
+        f'分子 /13 vs /14 逐行相等={all(r["假设ADJ-17翻判后自动数(/13)"] == r["自动行数(/14)"] for r in sens if r["口径"] != "区间")}')
 
     # ---------- A18 三读法独立实算（不看交付给的序号集） ----------
     auto_now = {x['no'] for x in R if x['band'] in ('A1', 'A4')}
@@ -242,7 +274,7 @@ def main():
     h3_lit = {x['no'] for x in R if not x['inreg'] and x['same'] == 2 and x['zero']}
     r2 = auto_now - (h2_lim | h3_lim)
     r3 = auto_now - (h2_lit | h3_lit)
-    dl = {r['口径']: (r['自动行数'], r['自动率'], r['自动序号']) for r in sens}
+    dl = {r['口径']: (r['自动行数(/14)'], r[k14], r['自动序号']) for r in sens}
     k1 = 'H优先·仅新建（读法2）'
     k2 = [k for k in dl if k.startswith('H优先·规则字面')][0]
     okn = (dl['现行归档'][0] == str(len(auto_now)) and dl[k1][0] == str(len(r2)) and dl[k2][0] == str(len(r3)))
