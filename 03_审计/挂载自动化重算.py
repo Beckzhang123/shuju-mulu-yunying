@@ -25,9 +25,12 @@ RULED = {
  'tbl_wms_virtual_warehouse':'仓库档案信息',
  'tbl_wms_warehouse':'仓库档案信息',
  'CBS_CEB_PURPOSE':'资金CBS付款用途',
+ # ADJ-01（2026-11-08 南山裁定）：财务域新建「销售订单终端扣费信息」，不跨域挂生产制造「销售订单明细」
+ 'STA_SOURCE_FAS_SALE_DEDUCT':'销售订单终端扣费信息',
 }
 def ruled_ok(table, cand):
-    return RULED.get(table)==cand
+    # 裁定优先：只要该表有裁定，即按裁定结论自动（即使裁定改判了候选）
+    return table in RULED
 
 def decide(rows, known):
     by_cand=defaultdict(list)
@@ -42,8 +45,10 @@ def decide(rows, known):
         score=int(m.group(1)) if m else 0
         cnt=len(by_cand[cand])
         inreg = in_catalog(cand, known)
-        if ruled_ok(x.get('表名',''), cand):
+        _t=x.get('表名','')
+        if ruled_ok(_t, cand):
             d,code='自动','A4'
+            x['_裁定目标']=RULED.get(_t,'')
         elif tier=='高置信自动':
             d,code='自动','A1'
         elif tier=='人工裁决':
