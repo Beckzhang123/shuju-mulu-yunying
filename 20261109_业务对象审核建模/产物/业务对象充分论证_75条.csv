@@ -1,0 +1,76 @@
+﻿序号,L3名称,L1,L2,①表清单,①表数,①字段总数,①业务属性数,①度量数,①文本数,①有主键,②最近L3_Top1,②相似度,②Top2,②Top3,②不覆盖证明,③原则一不可或缺,③原则二唯一标识,③原则三独立,③原则四可实例化,④反例命中,⑤证据等级,论证结论,裁定依据,终裁
+1,员工信息,人力资源,员工发展,ding_user_info@bchr_im、ding_user_info@ent_user、ding_user_info@permission_manager,3,294,204,0,0,Y,样品信息,0.5,商品信息,订货会信息,不成立（存在≥0.5近邻）,Y,Y,Y,Y,无,B,需复核,A2｜新建并注明近义(s=0.5),沿用在册（重叠，A1/R-N1）
+2,开票授信额度,财务管理,税务管理,lq_auth_amount@e_tax_manage,1,17,15,11,1,N,预算店铺信息,0.167,销项发票信息,进项发票信息,成立（top3全<0.5）,N,N,Y,Y,无,C,需复核,A3｜同L1合并为1个,暂缓（证据C级，待补证）
+3,预赋码申领信息,财务管理,税务管理,ovat_precoding@e_tax_manage,1,20,12,2,1,Y,预算店铺信息,0.286,销项发票信息,进项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+4,订单收款,零售,门店运营,tbl_fin_already_income_deposit@finance_db,1,21,18,3,1,Y,辅料订单,0.5,电商订单,定制订单,不成立（存在≥0.5近邻）,Y,Y,Y,Y,无,B,需复核,A3｜同L1合并为1个,沿用在册（重叠，A1/R-N1）
+5,预存款充值信息,财务管理,税务管理,tbl_fin_directselling_deposit_recharge@finance_db,1,20,17,1,0,Y,预算店铺信息,0.286,销项发票信息,进项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+6,预存款冻结信息,财务管理,税务管理,tbl_fin_distributors_freeze@finance_db,1,10,8,2,1,Y,预算店铺信息,0.286,销项发票信息,进项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+7,唯品会发货核对信息,零售,门店运营,tbl_fin_wph_deliver_check@finance_db,1,53,52,10,7,Y,预算店铺信息,0.222,销项发票信息,进项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+8,销售数据现金维度信息,财务管理,税务管理,FR_RSV_SALES_CASH_BASIC@retail_nc,1,29,23,1,7,Y,预算店铺信息,0.2,门店销售,销项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+9,品牌知识,零售,门店运营,brand_appoint_attribute@retail_pgs,1,20,12,0,2,Y,品牌,0.5,财务品牌信息,门店货品,不成立（存在≥0.5近邻）,Y,Y,Y,Y,无,B,需复核,A3｜同L1合并为1个,沿用在册（重叠，A1/R-N1）
+11,外出申请审批,零售,门店运营,open_oa_instance_flow@retail_pgs,1,26,15,0,2,Y,考勤审批,0.333,内部组织调整申请,首批首单评审,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+12,练货审批,零售,门店运营,practice_assignment_approve_pipeline@retail_pgs,1,23,14,0,3,Y,考勤审批,0.5,门店货品,铺货,不成立（存在≥0.5近邻）,Y,Y,Y,Y,无,B,需复核,A2｜新建并注明近义(s=0.5),沿用在册（重叠，A1/R-N1）
+13,净发货商品属性,零售,门店运营,2表：tbl_fin_domestic_property@finance_db；tbl_fin_domestic_property_his@finance_db,2,52,43,6,6,Y,电商商品运营,0.286,电商商品档案,商品预算目标,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+14,发货差异,财务管理,税务管理,1表：tbl_wms_shipdiff@finance_db,1,18,14,0,0,Y,差异管理,0.5,门店货品,铺货,不成立（存在≥0.5近邻）,Y,Y,Y,Y,无,B,需复核,A2｜新建并注明近义(s=0.5),沿用在册（重叠，A1/R-N1）
+18,库存管理,零售,商品管理,1表：tbl_wms_virtual_warehouse@finance_db,1,33,27,0,4,Y,库存管理,1.0,项目管理,退厂管理,不成立（存在≥0.5近邻）,Y,Y,Y,Y,反例10 动词非名词,C,需复核,A1｜沿用既有（同名）,沿用在册（重叠，A1/R-N1）
+19,退回发货仓,财务管理,税务管理,1表：tbl_wms_qa_back_wareh@finance_db,1,22,18,0,2,Y,门店货品,0.2,铺货,退厂管理,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+20,结算商家档案,财务管理,税务管理,1表：tbl_fin_trader_maintain@finance_db,1,14,12,0,1,Y,营业员档案,0.333,电商商品档案,成品结算,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+25,品牌部档案,商品采购,工程项目采购,5表：brand_unit@barcode、brand_unit@retail_mdm、brand_unit@retail_pms、brand_unit@retail_rdc、brand_unit@retail_ssp,5,1050,790,0,40,Y,营业员档案,0.4,品牌,财务品牌信息,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+26,企划样品图片,生产制造,生产库存,1表：spp_image@be_merchandising,1,18,8,0,3,Y,款式企划,0.333,样品信息,门店货品,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+27,企划SKU打样,生产制造,生产库存,1表：spp_sku@be_merchandising,1,25,13,0,4,Y,款式企划,0.286,评级计划,装箱计划,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+28,大促平台库存同步校验信息,零售,门店运营,1表：tbl_taobao_promt_sku_check@his_db,1,15,8,1,2,Y,预算店铺信息,0.167,销项发票信息,进项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+29,海外仓库存,零售,门店运营,1表：Amazon_FBAProKuc@Honghu,1,26,16,8,2,Y,库存管理,0.4,仓库,订单库存服务,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+30,库存冻结信息,零售,门店运营,1表：Ck_AreaKucDjLog@Honghu,1,42,32,4,0,Y,预算店铺信息,0.333,销项发票信息,进项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+31,跨境商品备案,零售,门店运营,1表：Ck_Pro_Customs_Record@Honghu,1,28,20,0,0,Y,电商商品运营,0.333,电商商品档案,商品预算目标,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+32,仓库调拨单,零售,门店运营,1表：Ck_TransVouch@Honghu,1,44,38,0,4,Y,异地调拨,0.4,仓库,物料采购调拨,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+33,仓库预售单,零售,门店运营,1表：Ck_YsProReceipt@Honghu,1,24,14,0,0,Y,仓库,0.4,预算流程,门店销售,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+34,分公司档案,零售,门店运营,1表：FCY_BranchCompany@Honghu,1,36,28,0,2,Y,营业员档案,0.4,公司福利假,财务公司信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+35,会员充值明细,零售,门店运营,1表：LDY_Recharge_Data@Honghu,1,44,30,4,2,Y,试工人员,0.167,订货会信息,营业员调店,成立（top3全<0.5）,Y,Y,N,Y,反例2 订单行/明细：依赖主表，非对象,C,需复核,A1~A4 无触发｜直接通过,剔除（命中反例库）
+36,售后推广费,零售,门店运营,1表：LDY_SaleAfterExtension_Data@Honghu,1,24,18,0,0,Y,门店销售,0.2,费用部门,费用凭证,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+37,品牌档案,零售,门店运营,1表：Pro_Brand@Honghu,1,12,12,0,2,N,品牌,0.5,营业员档案,财务品牌信息,不成立（存在≥0.5近邻）,N,N,Y,Y,无,C,需复核,A2｜新建并注明近义(s=0.5),沿用在册（重叠，A1/R-N1）
+38,品牌展示信息,零售,门店运营,1表：Pro_Brand_Extend@Honghu,1,16,10,0,0,Y,预算店铺信息,0.333,销项发票信息,进项发票信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+39,电商商品档案,零售,电商运营,1表：Pro_List@Honghu,1,204,182,22,4,N,电商商品档案,1.0,电商商品运营,营业员档案,不成立（存在≥0.5近邻）,N,N,Y,Y,无,C,需复核,A1｜沿用既有（同名）,沿用在册（重叠，A1/R-N1）
+40,退款单,零售,门店运营,1表：Tslm_SaleAfterRecord@Honghu,1,26,20,2,0,Y,订货单,0.333,补货单,提货单,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A2｜并入最近L3(相似度0.667),通过新建
+41,跨境支付申报单,零售,门店运营,1表：WMS_EJF_Pay@Honghu,1,54,46,8,4,Y,税务申报信息,0.286,首批首单评审,银行对账单,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+42,跨境支付账号,财务管理,税务管理,1表：WMS_EPL_Register@Honghu,1,20,18,0,2,Y,银行对账单,0.167,资金账务信息,财务账务信息,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+43,跨境转账,财务管理,税务管理,1表：WMS_EPL_Transfer@Honghu,1,30,24,2,0,Y,转正管理,0.25,应收对账,应付对账,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+45,跨境报关申报单,零售,门店运营,1表：WMS_QiMen_NB@Honghu,1,72,62,0,4,Y,税务申报信息,0.286,首批首单评审,银行对账单,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+47,跨境品牌备案,零售,门店运营,1表：WMS_SHCBT_Brand@Honghu,1,42,36,0,6,Y,财务品牌信息,0.333,品牌,门店货品,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+51,商品档案子类目款式,零售,门店运营,1表：dim_bs_sub_cate@ias,1,14,13,0,6,Y,电商商品档案,0.444,营业员档案,电商商品运营,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+52,培训课件,商品采购,工程项目采购,1表：dim_courseware_info@ias,1,12,8,0,2,Y,课程,0.25,组件管理,硬件设备管理,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+55,AI营销创作,零售,电商运营,1表：tbl_ai_tracking_events@lemai_db,1,20,13,0,4,Y,营销内容,0.333,电商营销活动,主题营销,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+56,AI智能体创作,零售,电商运营,1表：tbl_lemai_agent_interaction_quote_element@lemai_db,1,11,5,0,3,Y,库内作业,0.143,功能缺陷评审,共享文件与协作,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+57,商品直播手卡,零售,电商运营,2表：tbl_lemai_commodity_live_card@lemai_db、tbl_lemai_commodity_live_card_preview@lemai_db,2,26,14,0,5,Y,电商商品运营,0.333,电商商品档案,商品预算目标,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+58,AI生成商品PPT,零售,电商运营,1表：tbl_lemai_commodity_ppt_preview@lemai_db,1,6,3,0,1,Y,电商商品运营,0.222,电商商品档案,商品预算目标,成立（top3全<0.5）,N,Y,Y,Y,无,B,需复核,A4｜结构弱→保留新建（字段≥5）,保留新建（结构证据充分，B级）
+59,AI营销文案,零售,电商运营,5表：tbl_lemai_copywriting@lemai_db、tbl_lemai_copywriting_block_element@lemai_db、tbl_lemai_copywriting_sub_track@lemai_db、tbl_lemai_copywriting_track@lemai_db、tbl_lemai_history_point_data@lemai_db,5,84,57,0,13,Y,营销内容,0.333,电商营销活动,主题营销,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+60,商品材质知识,零售,电商运营,1表：tbl_lemai_specific_material@lemai_db,1,4,4,0,0,Y,电商商品运营,0.333,电商商品档案,商品预算目标,成立（top3全<0.5）,N,Y,Y,Y,无,B,需复核,A4｜结构弱→保留新建（字段≥5）,保留新建（结构证据充分，B级）
+61,视频内容创作,零售,电商运营,1表：tbl_lemai_video_content_release@lemai_db,1,26,18,0,9,Y,营销内容,0.333,库内作业,内部职位,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+62,AI试衣模特素材,零售,电商运营,1表：tbl_metac_model_library_image_group@lemai_db,1,13,6,0,0,Y,面试,0.125,试工人员,考试,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+65,服务请求管理,零售,服务支持,1表：tbl_merchant_feeback@mms_db,1,13,11,0,4,Y,服务请求管理,1.0,项目管理,门店营运管理,不成立（存在≥0.5近邻）,Y,Y,Y,Y,反例10 动词非名词,C,需复核,A1｜沿用既有（同名）,沿用在册（重叠，A1/R-N1）
+66,商家耗材,零售,门店运营,1表：tbl_merchant_grant_consumable@mms_db,1,12,8,1,2,Y,电商订单,0.25,电商店铺,电商客服,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+67,营销内容,零售,营销创作,1表：tbl_merchant_notice@mms_db,1,10,7,0,2,Y,营销内容,1.0,主题营销,电商营销活动,不成立（存在≥0.5近邻）,Y,Y,Y,Y,无,B,需复核,A1｜沿用既有（同名）,沿用在册（重叠，A1/R-N1）
+68,平台商品档案商品档案,零售,门店运营,1表：tbl_merchant_taobao_item@mms_db,1,38,31,0,5,N,电商商品档案,0.4,营业员档案,电商商品运营,成立（top3全<0.5）,N,N,Y,Y,无,C,需复核,A4｜结构弱→保留新建（字段≥5）,暂缓（证据C级，待补证）
+69,平台商品档案商品图片,零售,门店运营,1表：tbl_merchant_taobao_item_img@mms_db,1,8,4,0,0,Y,电商商品档案,0.4,营业员档案,电商商品运营,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+70,平台商品档案属性图片,零售,门店运营,1表：tbl_merchant_taobao_item_prop_img@mms_db,1,6,3,0,0,Y,电商商品档案,0.4,营业员档案,电商商品运营,成立（top3全<0.5）,N,Y,Y,Y,无,B,需复核,A4｜结构弱→保留新建（字段≥5）,保留新建（结构证据充分，B级）
+71,平台商品档案SKU,零售,门店运营,1表：tbl_merchant_taobao_item_sku@mms_db,1,7,4,1,0,N,电商商品档案,0.444,营业员档案,电商商品运营,成立（top3全<0.5）,N,N,Y,Y,无,C,需复核,A4｜结构弱→保留新建（字段≥5）,暂缓（证据C级，待补证）
+72,商家培训课程,零售,门店运营,1表：tbl_merchant_training@mms_db,1,20,15,0,1,Y,课程,0.333,高级排程,预算流程,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+73,移动端预约活动,零售,门店运营,3表：tbl_mobile_active_reservation@mobile_db、tbl_mobile_appointment_shared@mobile_db、tbl_mobile_support_trample@mobile_db,3,19,9,2,4,Y,电商营销活动,0.286,预算流程,预算店铺信息,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+74,移动端栏目选品,零售,门店运营,3表：tbl_mobile_cms_board_commodity@mobile_db、tbl_mobile_cms_classify_commodity@mobile_db、tbl_mobile_cms_weekbrand_commodity@mobile_db,3,17,10,0,0,Y,项目管理,0.143,门店货品,选款评级,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+75,营销触达消息,零售,门店运营,1表：tbl_mobile_cms_messagebox@mobile_db,1,18,14,0,3,Y,营销内容,0.333,电商营销活动,主题营销,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+76,秒杀拼团活动,零售,门店运营,2表：tbl_mobile_cms_sec@mobile_db、tbl_mobile_cms_sec_commodity@mobile_db,2,39,32,0,4,Y,电商营销活动,0.333,自动化管理,劳动合同管理,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+77,互动抽奖活动,零售,门店运营,1表：tbl_mobile_draw_his@mobile_db,1,9,7,0,2,Y,电商营销活动,0.333,自动化管理,劳动合同管理,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A3｜同L1合并为1个,通过新建
+78,拼团活动,零售,门店运营,1表：tbl_mobile_pintuan@mobile_db,1,8,5,0,0,Y,电商营销活动,0.333,自动化管理,劳动合同管理,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A2｜新建并注明近义(s=0.5),通过新建
+79,用户商品浏览行为,零售,门店运营,1表：tbl_mobile_ref_path@mobile_db,1,10,8,0,0,Y,电商商品运营,0.25,电商商品档案,商品预算目标,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+81,会员签到,零售,门店运营,1表：tbl_mobile_touch_sign@mobile_db,1,6,4,0,0,Y,试工人员,0.25,材料签板,学员,成立（top3全<0.5）,N,Y,Y,Y,无,B,需复核,A4｜结构弱→保留新建（字段≥5）,保留新建（结构证据充分，B级）
+82,订阅号运营内容,零售,门店运营,1表：tbl_weixin_keywords@mobile_db,1,15,11,0,4,Y,营销内容,0.286,电商店铺运营,电商商品运营,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+83,特卖闪购活动,零售,门店运营,5表：tbl_active_flashbuy@promotion_db、tbl_active_flashbuy_history@promotion_db、tbl_cms_outlets@promotion_db、tbl_cms_outlets_adv_img@promotion_db、tbl_cms_outlets_commodity@promotion_db,5,110,88,2,10,Y,电商营销活动,0.333,采购类单据池,采购入库,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+84,互动游戏活动,零售,门店运营,2表：tbl_active_game@promotion_db、tbl_active_game_gift@promotion_db,2,50,42,2,6,Y,电商营销活动,0.333,自动化管理,劳动合同管理,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+85,营销专题页面,零售,门店运营,1表：tbl_cms_topics_recommand@promotion_db,1,18,16,0,2,Y,营销内容,0.333,电商营销活动,主题营销,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+86,会员问卷调研,零售,门店运营,4表：tbl_survey@promotion_db、tbl_survey_question@promotion_db、tbl_survey_question_option@promotion_db、tbl_survey_result@promotion_db,4,74,48,0,4,Y,调配货,0.167,调货,调休,成立（top3全<0.5）,Y,Y,Y,Y,无,A,通过,A1~A4 无触发｜直接通过,通过新建
+87,采购报价单,商品采购,工程项目采购,1表：quote_main@retail_cps,1,74,66,10,5,Y,采购入库,0.4,采购价管理,报价管理,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+88,实仓锁库与可用库存,零售,门店运营,1表：gms_available_qty@retail_ic_hebe,1,44,42,0,8,Y,订单库存服务,0.222,库存管理,库存共享管理,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+89,预售库存核销,零售,门店运营,1表：gms_isp_verificat@retail_ic_hebe,1,32,32,14,0,Y,订单库存服务,0.333,库存管理,库存共享管理,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+90,归并货号商品属性档案,零售,门店运营,2表：DPP_PRO_ALL_WM_ATTR@U_PT_PFR、DPP_PRO_ALL_WM_ATTR_M@U_PT_PFR,2,94,92,0,30,N,营业员档案,0.2,电商商品运营,电商商品档案,成立（top3全<0.5）,Y,N,Y,Y,无,C,需复核,A3｜同L1合并为1个,暂缓（证据C级，待补证）
+91,电商订单,零售,电商运营,1表：tbl_reject_call@yg_order_db,1,10,8,0,1,Y,电商订单,1.0,辅料订单,电商店铺,不成立（存在≥0.5近邻）,Y,Y,Y,Y,无,B,需复核,A1｜沿用既有（同名）,沿用在册（重叠，A1/R-N1）
+93,商家处罚与信用评级信息,零售,门店运营,1表：tbl_business_evaluation@yitian_b2c_db,1,11,7,0,0,Y,预算店铺信息,0.182,销项发票信息,选款评级,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
+94,联盟站点公告,零售,门店运营,1表：tbl_union_notice@yougou_union,1,11,8,0,3,Y,财务公司信息,0.167,行业分析报告,竞品分析报告,成立（top3全<0.5）,Y,Y,Y,Y,无,B,通过,A1~A4 无触发｜直接通过,通过新建
