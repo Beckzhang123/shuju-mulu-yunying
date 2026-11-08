@@ -48,8 +48,8 @@ E17k,PASS,§6b 明定「已知悉」不算回应
 E13a,PASS,冲突清单每行均标「未裁·登记不自裁」
 E15a,PASS,复签登记件行数≥2（须含历史，不得只记最新）｜实测=3
 E15b,PASS,"登记件须同时含 12a782c 与 abd47cf｜实测=['12a782c', 'abd47cf', 'f54aced']"
-E15c,PASS,登记件末行 commit 须为 last-touch 的祖先或本人（不超前）｜登记=f54aced last-touch=baf30c6 祖先=True
-E15c2,PASS,登记版须为 last-touch 版的前缀且追加行全 PASS（签章内容未被改写/追加只能是加固）｜前缀=True 追加1行 全PASS=True
+E15c,PASS,登记件末行 commit 须为 last-touch 的祖先或本人（不超前）｜登记=f54aced last-touch=0df9609 祖先=True
+E15c2,PASS,登记版须为已签章版的前缀（追加只能是加固，不得改写已签行）｜前缀=True 追加2行 全PASS=True｜被改写行=[]
 E15d,PASS,本轮台账复签栏须全为「待复签·本轮重出」（新成员集须重新独立复签）｜实测={'待复签·本轮重出'}
 E15e,PASS,台账复签栏不得携带上一轮签章（12a782c/abd47cf 签的是旧成员集）｜实测={'待复签·本轮重出'}
 E15g,PASS,"登记件末行 commit 须为真实存在的 commit（防手写伪造）｜末行=f54aced 存在=True｜全部=['12a782c', 'abd47cf', 'f54aced']"
