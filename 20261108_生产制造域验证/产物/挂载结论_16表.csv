@@ -1,0 +1,17 @@
+﻿表名,库,中文名,处置,目标实体,归位路径,实体性质
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,新建,福利鞋包入库单信息,生产制造/生产库存,事务事实
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋包入库单从表,挂载,福利鞋包入库单信息,生产制造/生产库存,明细（从表）
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,新建,福利鞋包出库单信息,生产制造/生产库存,事务事实
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,挂载,福利鞋包出库单信息,生产制造/生产库存,明细（从表）
+uc_project,db_uc_scm,项目表,挂载在册,实验室检验单检验项目明细,生产制造（L3子树）,—
+uc_resource,db_uc_scm,资源表,挂载在册,资源信息,生产制造（全目录）,—
+org_organ_region,scs_ssp,org_地区信息表,挂载在册,org_地区信息表,生产制造（全目录）,—
+itg_dutylevel,db_uc_scm,职级表,挂载在册+扩属性,HR职级,人力资源/组织管理/内部职位,档案
+itg_empwcode,db_uc_scm,电脑号表,新建（跨域）,电脑号信息,信息科技（IT资产）,档案
+itg_worksite,db_uc_scm,工作地,新建（跨域）,工作地信息,人力资源/组织管理,档案
+uc_application,db_uc_scm,应用工程表,挂载在册+扩属性,应用,信息科技/产品开发/应用管理,应用档案
+por_edcp_brand_main,portal_02,edcp-品牌配置表,挂载在册+扩属性,主品牌与子品牌对应信息,财务管理/财务主数据/财务品牌信息,品牌主数据
+por_automate_position_info,portal_02,excel生成原始岗位表,挂载在册+扩属性,岗��信息,人力资源/组织管理/内部组织,岗位矩阵(26维)
+box_factory_relation,scs_ssp,箱号工厂关系表,新建,箱号工厂关系信息,生产制造/生产标签/箱条码信息,关系型
+t_brand_alias,ai,品牌别名映射表,挂载在册（多值拆行）,品牌信息映射关系表,生产制造/品质控制/中转仓检验,关系型
+t_ai_feedback,ai,AI解读用户反馈表,新建,AI解读反馈信息,生产制造/生产管理,事务事实
