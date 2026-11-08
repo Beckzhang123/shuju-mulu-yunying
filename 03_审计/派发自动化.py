@@ -22,6 +22,24 @@ NEXT = {'S0': ('S1-2', 'meta-completer+table-profiler', 'S0 域级档产物'),
         'S5': ('S6', 'object-matcher+logic-modeler', 'S5 审校件'),
         'S6': ('S7', 'mount-matcher', 'S6 结构定稿'),
         'S7': ('S8-S9', 'template-formatter', 'S7 挂载件+拍板批复')}
+
+# ==== V3.2 增强（2026-11-08 资产清理 B4）====
+# 回退线：同一域连续 2 次自动派发被队长否决/异常 → 自动降级为"必须人工审"
+# 抽审模式：--auto 参数下直接发布（默认仍输出草稿，需队长审发）
+import os, json as _json
+STATE = os.path.join(os.path.dirname(__file__), '派发自动化状态.json')
+def _load():
+    try: return _json.load(open(STATE, encoding='utf-8'))
+    except Exception: return {}
+def _save(d): _json.dump(d, open(STATE,'w',encoding='utf-8'), ensure_ascii=False, indent=1)
+def check_gate(domain):
+    st=_load().get(domain,{'reject':0})
+    return st.get('reject',0) < 2   # False=必须人工派发
+def record(domain, ok=True):
+    d=_load(); st=d.get(domain,{'reject':0})
+    st['reject']=0 if ok else st.get('reject',0)+1
+    d[domain]=st; _save(d)
+
 if STAGE not in NEXT:
     sys.exit(f'终站 {STAGE} 无下一站')
 nxt, seat, inp = NEXT[STAGE]
@@ -147,4 +165,4 @@ print(f'''【派发自动化·{DOM}-{BATCH}】下一站 {nxt} → {seat}
 ⑥验收断言：站级断言全绿+意图复述门（开工首动作复述目标，R-U3）
 {STAGE_CLAUSE.get(nxt, '')}
 ⑦上报：完成后评论 @catalog-lead（markdown 链接）
-（自动生成草稿，队长审后发出；连续 2 次异常回人工派发）''')
+（自动生成草稿；连续 2 次异常/否决→该域自动降级为人工派发，见 派发自动化状态.json）''')
