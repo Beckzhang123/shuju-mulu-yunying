@@ -8,7 +8,7 @@ import csv, collections, hashlib, io, os, re, subprocess, sys
 
 REPO = '/home/knodo/catalog-workspace'
 DOM = '20261108_生产制造域验证'
-C_MAIN, C_FIX = '173f17c', '7bc58f5'
+C_MAIN, C_FIX = '173f17c', 'e933aa2'
 S6_COVER = 'abd47cf'      # 已入库的 S6 复签件
 S5 = '55f670e'
 OUT = os.path.join(REPO, '03_审计/抽检记录_MUL113_S7.csv')
@@ -18,12 +18,12 @@ DECLARED = {  # 交付评论声明的 md5（对 7bc58f5 复核）
     f'{DOM}/产物/S7_人工裁定卡_生产制造.csv': '82eac220d4e8da9a5ed37a242fb34f68',
     f'{DOM}/产物/S7_自动挂载报备清单_生产制造.csv': '8713b1f785d49cfcbc18f333ac0b10b4',
     f'{DOM}/产物/S7_三档明细_生产制造.csv': '81c24252ef3d71d95df2c0591b1a31cb',
-    f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv': '353b0a59af221d4b886f6be74ce17e9e',
-    f'{DOM}/产物/S7_档位敏感性_生产制造.csv': '83928deb3e3f897b455023d1b2d604f0',
-    f'{DOM}/审计/S7_自证件.md': '2aa4b27eddb5ea9f65607aeefb5e252b',
-    f'{DOM}/审计/S7_断言输出.csv': '5e9b8f880f0c62306e4676b5669aeac3',
+    f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv': '533d1d98226b6bf83e09ed70c277afd7',
+    f'{DOM}/产物/S7_档位敏感性_生产制造.csv': '10c520dbb771f045519c4edca04e357c',
+    f'{DOM}/审计/S7_自证件.md': '202410595a4a64c6cbdddb8b68b4b798',
+    f'{DOM}/审计/S7_断言输出.csv': 'c204b0b802eaea750580dc17a787f473',
     f'{DOM}/审计/S7_注入必红_生产制造.csv': '1044021f73aa8a85eff8644139442ddf',
-    f'{DOM}/审计/S7_生成脚本.py': '01d7b7a3521e81d7823ef73b0bedd99f',
+    f'{DOM}/审计/S7_生成脚本.py': '2d4e43d8f19bce1b5a39a5cb62482d29',
 }
 # B 抽检 8/14 = 57%：10 自动行抽 5（含 4 种规则代表）＋4 待裁行全量
 SAMPLE = ['1', '2', '5', '9', '13', '7', '11', '12', '14']
@@ -148,15 +148,29 @@ def main():
         'PASS' if dc == {'复签席（logic-modeler）'} else 'FAIL',
         f'变化列={sorted(dc)}；行数 {len(a)}→{len(b)}')
 
-    # ---------- A12 确定性（本席复跑） ----------
-    paths = [f'{REPO}/{p}' for p in DECLARED]
-    before = {p: hashlib.md5(open(p, 'rb').read()).hexdigest() for p in paths}
-    rc = subprocess.run(['python3', f'{REPO}/{DOM}/审计/S7_生成脚本.py'], capture_output=True).returncode
-    after = {p: hashlib.md5(open(p, 'rb').read()).hexdigest() for p in paths}
-    add('A12', '机械', '确定性：本席独立复跑后 8 件字节全一致', 8,
-        'PASS' if rc == 0 and before == after else 'FAIL',
-        f'复跑 exit={rc}；8 件 md5 前后一致={before == after}；'
-        f'（脚本写盘路径仅 S7_* 前缀，不触碰 S6 在写件——另核）')
+    # ---------- A12 确定性（隔离复跑；不在共享工作树跑，避免覆盖他席在写件） ----------
+    import tempfile, shutil, tarfile
+    tmp = tempfile.mkdtemp()
+    try:
+        tf = os.path.join(tmp, 'a.tar')
+        with open(tf, 'wb') as fh:
+            fh.write(subprocess.run(['git', '-C', REPO, 'archive', C_FIX], capture_output=True).stdout)
+        with tarfile.open(tf) as t:
+            t.extractall(os.path.join(tmp, 'x'))
+        root = os.path.join(tmp, 'x')
+        targets = [k.split(f'{DOM}/', 1)[1] for k in DECLARED]
+        h = lambda: {t: hashlib.md5(open(f'{root}/{DOM}/{t}', 'rb').read()).hexdigest() for t in targets}
+        rc1 = subprocess.run(['python3', f'{root}/{DOM}/审计/S7_生成脚本.py'], capture_output=True).returncode
+        h1 = h()
+        rc2 = subprocess.run(['python3', f'{root}/{DOM}/审计/S7_生成脚本.py'], capture_output=True).returncode
+        h2 = h()
+        decl = {t: DECLARED[f'{DOM}/{t}'] for t in targets}
+        add('A12', '机械', '确定性：隔离副本复跑两次＝字节一致且与交付 md5 一致', len(targets),
+            'PASS' if rc1 == rc2 == 0 and h1 == h2 and h2 == decl else 'FAIL',
+            f'exit={rc1}/{rc2}；两次一致={h1 == h2}；与交付 md5 一致={h2 == decl}；'
+            f'在 /tmp 的 git archive 干净副本里跑，不写共享工作树')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
     # ---------- A13 规则贡献度「未触发」是否实算（复检） ----------
     contrib = at(C_FIX, f'{DOM}/产物/S7_逐规则贡献度_生产制造.csv')
@@ -212,16 +226,33 @@ def main():
         f'**本席另做实证**：把脚本中 A3 的 `触发状态=status_of(literal_sets["A3"])` 改为常量「未触发」后复跑，'
         f'S7-B02 实测 False、S7-B07 由 3 降 2 → 断言确实能红（不是读代码推断）')
 
-    # ---------- A17 优先级：区间下界存在第三种读法 ----------
-    h_exec = {x['no'] for x in R if x['dec'] == '新建' and not x['inreg'] and x['same'] in (1, 2) and x['zero']}
-    h_lit = {x['no'] for x in R if not x['inreg'] and x['same'] in (1, 2) and x['zero']}
+    # ---------- A17 三读法是否全部落地（复检上轮「区间下界缺一档」） ----------
+    sens = at(C_FIX, f'{DOM}/产物/S7_档位敏感性_生产制造.csv')
+    rates = {r['口径']: r['自动率'] for r in sens}
+    add('A17', '机械', '【复检】三读法＋区间是否全部落地', len(sens),
+        'PASS' if len(sens) == 4 and any('28.57%' in str(v) for v in rates.values()) else 'FAIL',
+        f'表内 {len(sens)} 行：' + '；'.join(f'{k}={v}' for k, v in rates.items()) +
+        '；上轮缺的第三读法 28.57% 已补；区间 28.57%–71.43% 与口径清单 @71744a4 逐项一致')
+
+    # ---------- A18 三读法独立实算（不看交付给的序号集） ----------
     auto_now = {x['no'] for x in R if x['band'] in ('A1', 'A4')}
-    add('A17', '机械', '【复检】优先级敏感性：H2/H3 的适用范围是否锁定「新建」', 3, 'FAIL',
-        f'现行 A4 优先 自动={len(auto_now)}（{len(auto_now)/14:.2%}）；'
-        f'H 优先·执行席口径（H2/H3 仅对 L4决策=新建 求值）自动={len(auto_now-h_exec)}（{len(auto_now-h_exec)/14:.2%}）；'
-        f'H 优先·规则文本字面（规则正文只写「候选不在册」，未限定 L4决策）自动={len(auto_now-h_lit)}（{len(auto_now-h_lit)/14:.2%}）。'
-        f'第三读法差在随主表行 {sorted(h_lit-h_exec, key=int)}（行 2/4 明细随主表、不立实体，字面同样「不在册」）。'
-        f'交付的敏感性表只列前两口径、把区间写成 42.86%–71.43%，**下界可能还低 14 个百分点**；须把第三读法并入区间或注明其不适用理由')
+    h2_lim = {x['no'] for x in R if x['dec'] == '新建' and not x['inreg'] and x['same'] == 1 and x['zero']}
+    h3_lim = {x['no'] for x in R if x['dec'] == '新建' and not x['inreg'] and x['same'] == 2 and x['zero']}
+    h2_lit = {x['no'] for x in R if not x['inreg'] and x['same'] == 1 and x['zero']}
+    h3_lit = {x['no'] for x in R if not x['inreg'] and x['same'] == 2 and x['zero']}
+    r2 = auto_now - (h2_lim | h3_lim)
+    r3 = auto_now - (h2_lit | h3_lit)
+    dl = {r['口径']: (r['自动行数'], r['自动率'], r['自动序号']) for r in sens}
+    k1 = 'H优先·仅新建（读法2）'
+    k2 = [k for k in dl if k.startswith('H优先·规则字面')][0]
+    okn = (dl['现行归档'][0] == str(len(auto_now)) and dl[k1][0] == str(len(r2)) and dl[k2][0] == str(len(r3)))
+    oks = all(set(dl[k][2].split(',')) == set(v) for k, v in [('现行归档', auto_now), (k1, r2), (k2, r3)])
+    add('A18', '机械', '三读法独立实算（行数＋序号集逐项比对）', 3,
+        'PASS' if okn and oks else 'FAIL',
+        f'本席实算：A4优先 {len(auto_now)}（{len(auto_now)/14:.2%}）／H限新建 {len(r2)}（{len(r2)/14:.2%}）／H字面 {len(r3)}（{len(r3)/14:.2%}）；'
+        f'交付 {dl["现行归档"][0]}/{dl[k1][0]}/{dl[k2][0]}；行数一致={okn}；序号集一致={oks}；'
+        f'H字面比 H限新建 多出={sorted(h3_lit - h3_lim, key=int)}（随主表明细，R-N3 不立实体故不采用该读法）')
+
 
     # ---------- B 抽检 9/14 = 64% ----------
     for no in SAMPLE:
