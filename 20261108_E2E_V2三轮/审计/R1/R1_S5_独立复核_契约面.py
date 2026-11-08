@@ -232,7 +232,7 @@ def main():
         ch[r['匹配通道']] = ch.get(r['匹配通道'], 0) + 1
     chk('D5', '五通道法：通道 ∈ {T1,T2,T4}、无 T5 误立（T5 须四原则全 Y＋人工终审）',
         '合法且无 T5，分布 T1=19/T2=3/T4=28',
-        f'分布 {ch}', set(ch) <= {'T1', 'T2', 'T3', 'T4'} and 'T5' not in ch
+        f'分布 {dict(sorted(ch.items()))}', set(ch) <= {'T1', 'T2', 'T3', 'T4'} and 'T5' not in ch
         and ch.get('T1') == 19 and ch.get('T2') == 3 and ch.get('T4') == 28)
 
     # ══ D6 【补缺口】T5 语义门维度：V2 vs V1 重生成侧逐簇同值 ══

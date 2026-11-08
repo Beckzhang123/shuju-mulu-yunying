@@ -235,7 +235,7 @@ def main():
     closure = sum(cnt.values())
     chk('C5', 'V1 对照 4 维逐单元件：50 簇×4 维＝200 单元、桶闭合＝200、FAIL＝0、合计行算式齐备',
         '4 维各 50；单元 200；闭合 200；FAIL 0；合计行在',
-        f'维分布 {dimset}；单元 {len(units)}；桶 {cnt}；闭合 {closure}；合计行={bool(tot)}',
+        f'维分布 {dict(sorted(dimset.items()))}；单元 {len(units)}；桶 {cnt}；闭合 {closure}；合计行={bool(tot)}',
         set(dimset) == four and set(dimset.values()) == {50} and len(units) == 200
         and closure == 200 and cnt['FAIL'] == 0 and bool(tot)
         and '200' in (tot['规则依据或说明'] if tot else ''))
@@ -243,7 +243,7 @@ def main():
     # ══ C5b 对照面 4 维硬条（R-U1 结构化：少一维即本站不 PASS）══
     chk('C5b', '对照面必须 4 维（含 T5 语义门），少一维即本站不 PASS',
         '4 维齐备且 T5 语义门 50 单元',
-        f'维集合 {set(dimset)}；T5 {dimset.get("T5语义门", 0)} 单元',
+        f'维集合 {sorted(dimset)}；T5 {dimset.get("T5语义门", 0)} 单元',
         four <= set(dimset) and dimset.get('T5语义门') == 50)
 
     # ══ C5c 每维去重簇数 == N（QC @5be8dfd 次要3：只校行数会把「50 行覆盖 25 簇」漏过）══
@@ -253,7 +253,7 @@ def main():
     n_cluster = len(s5)
     chk('C5c', '每维去重簇数 == 本站簇数 N（防「行数够但簇覆盖不足」的假性 PASS）',
         f'4 维去重簇数均 == {n_cluster}',
-        f'去重簇数 {uniq}；N={n_cluster}',
+        f'去重簇数 {dict(sorted(uniq.items()))}；N={n_cluster}',
         all(v == n_cluster for v in uniq.values()) and set(uniq) == four)
 
     # ══ C6 对照源合规：V1 对照读锁定副本，且副本 md5 == 清单登记 ══
@@ -339,7 +339,7 @@ def main():
                           and 'T3门' in r['通道裁决理由链（T1→T2→T3→T4→T5）']) for r in s5)
     chk('C11', '五通道法：通道取值合法且无 T5 误立（T5 须四原则全 Y＋人工终审）；理由链三道结构门齐备',
         '合法且无 T5；50/50 理由链含 T1/T2/T3 门',
-        f'通道分布 {ch}；合法={legal}；无T5={no_t5}；理由链齐备={reason_has_all}',
+        f'通道分布 {dict(sorted(ch.items()))}；合法={legal}；无T5={no_t5}；理由链齐备={reason_has_all}',
         legal and no_t5 and reason_has_all)
 
     # ══ C12 上下文预算线（双口径 A/B，同 S1-2/S3-4 先例）══

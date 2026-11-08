@@ -130,9 +130,22 @@ print("=== E2E-V2 R1-S8 全量终检 ===")
 print("\n-- G0 基线与交付自证 --")
 h7 = hashlib.md5(blob(BASE, P_S7)).hexdigest()
 chk("G0-1", "输入基线 S7@fef0e28 可取且 md5 在册", len(h7) == 32, h7)
-drift = git("diff", "--name-only", BASE, "HEAD", "--", f"{TDIR}/产物/R1")
+# ══ G0-2 时点基线修复（⑥c-4 判据变更留痕 · 2026-11-08 · MUL-111）══
+# ①改前：git diff --name-only BASE HEAD -- 产物/R1（右端＝HEAD，随每次提交前进）
+# ②改后：右端钉到 S8_COMMIT=c46fefb，判据＝「S8 交付那一刻，产物/R1 相对 S7 基线零漂移」，
+#   一次性历史事实，可重跑且永远成立。
+# ③为何不成立：S9/S10 的合法产出本身就是相对 S8 基线的新增漂移；用 HEAD 作右端＝要求
+#   「未来所有站都不许产出」→ S9/S10 交付后天然必红。实测 HEAD 版漂移 5 件、
+#   时点版 0 件。同 R1_S8_执行脚本 A0-4 同源同因（本文件是其终检侧的同构断言）。
+# ④反例：在 BASE..S8_COMMIT 区间内改任一产物 → G0-2 须 FAIL。
+S8_COMMIT = "c46fefb"   # R1-S8 四模板交付 commit（实查 R1_S8_①数据资产盘点.xlsx 最后提交）
+if not git("log", "-1", "--format=%h", "--",
+           f"{TDIR}/产物/R1/R1_S8_①数据资产盘点_输入_填充_财务管理.xlsx").startswith(S8_COMMIT):
+    raise SystemExit(f"[G0-2 时点常量失效] S8_COMMIT={S8_COMMIT} 与 ①交付件最后提交不一致")
+drift = git("diff", "--name-only", BASE, S8_COMMIT, "--", f"{TDIR}/产物/R1")
 drift_left = [x for x in drift.splitlines() if x and not os.path.basename(x).startswith("R1_S8_")]
-chk("G0-2", "基线 fef0e28..HEAD 产物/R1 零漂移（本交付件除外）", drift_left == [], drift_left or "0 文件")
+chk("G0-2", f"基线 {BASE}..S8交付({S8_COMMIT}) 产物/R1 零漂移（本交付件除外）",
+    drift_left == [], drift_left or "0 文件")
 
 MD5_FILE = f"{AUD}/R1_S8_md5清单_财务管理.txt"
 md5_decl = {}

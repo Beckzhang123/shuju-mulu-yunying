@@ -1,0 +1,18 @@
+﻿文件,行号,写法,风险(高=set·中=dict·低=已sorted·潜在=当前不触发但会失稳),修法
+审计/R1/R1_S5_契约面_断言.py,246,`f'维集合 {set(dimset)}...'` — set 直接内联进 f-string,**高**（set）,**已修**：`sorted(dimset)`。修复前连跑 3 次得 3 个不同 md5；修复后 3 次全等
+审计/R1/R1_S5_契约面_断言.py,238,`f'维分布 {dimset}...'` — dict 直接内联,中（dict·Py3.7+ 插入序稳定，加固防未来 set 化）,**已修加固**：`dict(sorted(dimset.items()))`
+审计/R1/R1_S5_契约面_断言.py,256,`f'去重簇数 {uniq}...'` — dict 直接内联,中（dict）,**已修加固**：`dict(sorted(uniq.items()))`
+审计/R1/R1_S5_契约面_断言.py,342,`f'通道分布 {ch}...'` — dict 直接内联,中（dict）,**已修加固**：`dict(sorted(ch.items()))`
+审计/R1/R1_S5_独立复核_契约面.py,235,`f'分布 {ch}'` — dict 直接内联,中（dict）,**已修加固**：`dict(sorted(ch.items()))`；实测修后连跑 3 次全等
+审计/R1/R1_S5_断言与对比.py,—,无 set/dict 直接落盘,低,不改。实测连跑 3 次 md5 全等
+审计/R1/R1_S5_期望值独立复算.py,423,`f'...→ {ch}'` — ch 为 dict,低（dict·插入序稳定）,不改（实测 2 次全等）
+审计/R1/R1_S6_执行脚本.py,263,`f'...{ch}...'` — ch 为字符串,无（扫描误报）,不改
+审计/R1/S10_断言.py,218 / 260,`sorted({...})` / `sorted(set(...))` — 已 sorted,低（已 sorted）,不改
+审计/R1/R1_S12_断言_画像面.py,130 / 150 / 151 / 358,`sorted(set(...))` — 已 sorted,低（已 sorted）,不改
+审计/R2/R2_S8_执行脚本.py,823 / 914,`sorted({o[1] ...})` / `sorted(CAT.items())` — 已 sorted,低（已 sorted）,不改
+审计/R3/R3_S8_执行脚本.py,856 / 965,同 R2（已 sorted）,低（已 sorted）,不改
+审计/R2/R2_S34_契约面_断言.py,133,`f'id {ids}；面 {faces}'` — set 未 sorted,**潜在**（实测 id/面 集合基数均 = 1 → 当前稳定；基数 >1 即失稳）,**待报（超白名单）**：建议改 `sorted(ids)` / `sorted(faces)`
+审计/R3/R3_S34_契约面_断言.py,140,`f'id {ids}；面 {faces}'` — set 未 sorted,**潜在**（同上，基数 = 1）,**待报（超白名单）**：同上
+审计/R2/R2_S34_契约面_断言.py,87 / 127 / 140,`sorted(...)` — 已 sorted,低（已 sorted）,不改
+审计/R2/R2_S12_断言.py,293 / 302,`sorted({...})` / `dict(c)`（Counter 插入序稳定）,低,不改
+审计/R2/R2_S7_断言.py,115 / 251 / 266,`sorted(...)` — 已 sorted,低（已 sorted）,不改

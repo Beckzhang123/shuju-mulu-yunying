@@ -185,9 +185,21 @@ for path, c, tag in [(P_S7, BASE, "S7"), (P_S6, C_S6, "S6"), (P_S5, C_S5, "S5"),
     audit("A0-2", f"{tag} 产物最后提交={c}", real.startswith(c), real)
 audit("A0-3", "规则版本 K16@49db911 在库", git("log", "-1", "--format=%h", K16).startswith(K16),
       git("log", "-1", "--format=%s", K16)[:36])
-_drift = [x for x in git("diff", "--name-only", BASE, "HEAD", "--", f"{TDIR}/产物/R3").splitlines()
+# ══ A0-4 时点基线修复（⑥c-4 判据变更留痕 · 2026-11-08 · MUL-111）══
+# ①改前：git diff --name-only BASE HEAD -- 产物/R3（右端＝HEAD）
+# ②改后：右端钉到 S8_COMMIT=0b518c3（R3-S8 四模板交付 commit；七件中 ①-⑤+填写说明 @0b518c3，
+#   暂缓清单后经 2fff489 指针修复一格，该文件名以 R3_S8_ 开头故仍在排除集内，不影响判据）
+# ③为何不成立：R3-S9/R3-S10 的合法产出本身就是相对 S8 基线的新增漂移；HEAD 作右端＝
+#   要求未来站不产出。实测 HEAD 版漂移 4 件（R3_S9 报告 + R3_S10 三件）、时点版 0 件。
+#   与 R1_S8_执行脚本 A0-4 同构同因。
+# ④反例：在 BASE..S8_COMMIT 区间内改任一产物 → A0-4 须 FAIL。
+S8_COMMIT = "0b518c3"   # R3-S8 四模板交付 commit（实查 R3_S8_①数据资产盘点.xlsx 最后提交）
+if not git("log", "-1", "--format=%h", "--",
+           f"{TDIR}/产物/R3/R3_S8_①数据资产盘点_输入_填充_财务管理.xlsx").startswith(S8_COMMIT):
+    raise SystemExit(f"[A0-4 时点常量失效] S8_COMMIT={S8_COMMIT} 与 ①交付件最后提交不一致")
+_drift = [x for x in git("diff", "--name-only", BASE, S8_COMMIT, "--", f"{TDIR}/产物/R3").splitlines()
           if x.strip() and not os.path.basename(x).startswith("R3_S8_")]
-audit("A0-4", f"基线 {BASE}..HEAD 产物/R3 零漂移（本交付件除外）", _drift == [],
+audit("A0-4", f"基线 {BASE}..S8交付({S8_COMMIT}) 产物/R3 零漂移（本交付件除外）", _drift == [],
       "；".join(os.path.basename(x) for x in _drift) or "0 文件")
 _v1 = git("ls-tree", "-r", "--name-only", "HEAD", "--", "20261107_E2E三轮测试/产物/R3")
 _v1s8 = [x for x in _v1.splitlines() if "S8" in x or "模板" in x]
