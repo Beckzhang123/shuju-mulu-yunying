@@ -21,17 +21,17 @@ E13a,PASS,冲突清单每行均标「未裁·登记不自裁」
 E13b,PASS,冲突清单登记数≥1｜实测=2
 E14,PASS,台账回读：行数=14、列数=14
 E14b,PASS,冲突清单回读=2
-E10a,PASS,逐行断言 14 项全 PASS
-E10b,PASS,逐行断言 14 项全 PASS
-E10c,PASS,逐行断言 14 项全 PASS
-E1f,PASS,逐行断言 3 项全 PASS
-E4d,PASS,逐行断言 4 项全 PASS
-E4e,PASS,逐行断言 4 项全 PASS
-E4f,PASS,逐行断言 10 项全 PASS
-E5a,PASS,逐行断言 2 项全 PASS
-E5b,PASS,逐行断言 2 项全 PASS
-E7a,PASS,逐行断言 14 项全 PASS
-E7b,PASS,逐行断言 14 项全 PASS
-E7c,PASS,逐行断言 14 项全 PASS
-E8,PASS,逐行断言 5 项全 PASS
-E9,PASS,逐行断言 14 项全 PASS
+E10a,PASS,逐行 14 项全 PASS｜检查项：执笔签缺失
+E10b,PASS,逐行 14 项全 PASS｜检查项：复签席未标独立 commit：已复签·12a782c（零实质分歧）
+E10c,PASS,逐行 14 项全 PASS｜检查项：复签席被执笔席代签（写者不能判自己）
+E1f,PASS,逐行 3 项全 PASS｜检查项：P1-S3/S4 工作树相对基线 8a17c04 有变更（只读约束被破坏）
+E4d,PASS,逐行 4 项全 PASS｜检查项：待裁行状态被改写：待裁·不阻断
+E4e,PASS,逐行 4 项全 PASS｜检查项：待裁行被「顺手定稿」
+E4f,PASS,逐行 10 项全 PASS｜检查项：非待裁行被误标待裁
+E5a,PASS,逐行 2 项全 PASS｜检查项：明细行找不到同簇主表
+E5b,PASS,逐行 2 项全 PASS｜检查项：明细 L4 与主表不一致：福利鞋包入库单信息（随主表·不立实体） vs 福利鞋包入库单信息
+E7a,PASS,逐行 14 项全 PASS｜检查项：回溯不到上游 S3/S4：bl_wms_welfare_shoe_in@db_uc_scm
+E7b,PASS,逐行 14 项全 PASS｜检查项：S3/S4 回溯行号与实际不符
+E7c,PASS,逐行 14 项全 PASS｜检查项：S5 回溯行号不符
+E8,PASS,逐行 5 项全 PASS｜检查项：新建实体名「福利鞋包入库单信息」与 614 在册实体撞名（R-N1）
+E9,PASS,逐行 14 项全 PASS｜检查项：决策=新建 与 新增实体=是 不匹配

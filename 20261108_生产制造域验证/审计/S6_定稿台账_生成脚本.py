@@ -59,9 +59,16 @@ def check(cond, code, msg):
     return ok
 
 
+_ROWCHECK_WHAT = {}
+
+
 def rowcheck(cond, code, key, msg):
     _ROWCHECK_N[0] += 1
     _ROWCHECK_BYCODE[code] = _ROWCHECK_BYCODE.get(code, 0) + 1
+    # 记住该断言号「在检查什么」（取首条 msg）——否则说明栏全是「N 项全 PASS」，
+    # 三条不同断言读起来一模一样，复查只能靠读代码（复签席指出）
+    if code not in _ROWCHECK_WHAT:
+        _ROWCHECK_WHAT[code] = msg
     if not cond:
         _ROWFAILS.append((code, key, msg))
     return bool(cond)
@@ -74,8 +81,10 @@ def write_assertions():
         fails.setdefault(c, []).append(f"[{k}] {m}")
     for code in sorted(_ROWCHECK_BYCODE):
         n = _ROWCHECK_BYCODE[code]
+        what = _ROWCHECK_WHAT.get(code, "")
         rows.append((code, "FAIL" if code in fails else "PASS",
-                     "；".join(fails[code]) if code in fails else f"逐行断言 {n} 项全 PASS"))
+                     "；".join(fails[code]) if code in fails
+                     else f"逐行 {n} 项全 PASS｜检查项：{what}"))
     with open(OUT_ASSERT, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["断言号", "结果", "说明"])
@@ -454,10 +463,31 @@ md = f"""# S6 双签自证件（生产制造域·MUL-113）
 
 复签席冲突条目只列 `org_地区信息表`（行 11），但豁免清单 Z10c 实含 **2 个**：`org_地区信息表` ＋ `品牌信息映射关系表`（行 13）。**本席台账两行同为此类**，报告时须按 2 处计。复签席断言未漏，是叙述条目少列了一处。
 
+### 7.4 【新发现·闸门假绿】中文路径下 `grep 前缀` 恒返 0，我这道闸门形同虚设
+
+本席上一轮建议「提交前跑 `git diff --cached --name-only | grep -c 复签`，非 0 即停」。复签席指出该写法有假绿陷阱，**本席实测复现，确认成立**：
+
+| 命令 | 暂存一个 `S6_复签_TMPTEST.csv` 时的命中数 |
+|---|---|
+| `git diff --cached --name-only \| grep -c 复签` | **0** ← 假绿 |
+| `git -c core.quotepath=false diff --cached --name-only \| grep -c 复签` | **1** ← 正确 |
+
+**原因**：git 默认把非 ASCII 路径输出为 C 转义（`"20261108_\347\224\237..."`），中文前缀根本匹配不到。
+**危害**：这道闸门 **不是「漏检」，是「恒绿」**——比没有闸门更危险，因为跑过之后会产生虚假的安心。
+**正确写法**（本席即刻起强制）：
+```
+git -c core.quotepath=false diff --cached --name-only | grep -v "本席前缀" | wc -l
+```
+非 0 即停。**这条是复签席教我的，本席原方案有缺陷。**
+
+> 实测记录：临时构造 `S6_复签_TMPTEST.csv` 加入暂存 → 默认模式 grep 命中 **0**、`core.quotepath=false` 命中 **1** → 已 `git restore --staged` 并删除该测试文件，未入仓。
+
 ## 8. 复签签章记录
 - 复签席 logic-modeler｜commit **`12a782c`**｜结论 **PASS·零实质分歧**
 - 独立复算：14 行键集双向差集 0；核心字段（BI／L3／L4／决策／状态／回溯）零分歧
-- 复签断言 **28 项全 PASS**，5 项反例注入全部被捕获（可失败性成立）
+- 复签断言：`12a782c` 时点 **28 项全 PASS** → `abd47cf` 自我修正后 **31 项全 PASS**（新增 Z12a/b/c 三条同源断言）
+  > 本行按 commit 分述而非只写一个数——上一轮本席写「28 项」未钉时点，复签席随后增量即令其过期（其 §6.1 已记 28→31 变更因由）。
+  > **引用他席产物须钉 commit**，这一条本席已在 §7.2 记为首要教训。
 - 复签冲突 2 条（`S6_冲突清单_生产制造.csv`），本席**全部采信、不申辩**：
   1. 规范10「不以『表』结尾」与 614 在册名冲突（**3040 实体名中 410 个以「表」结尾**，本席独立复算确认 13.5%）→ 按 R-N1 旧名优先豁免，建议将豁免写入规则
   2. **待裁双口径须并列**：决策=待裁 **3** 行 ／ 状态=待裁·不阻断 **4** 行（第 14 行决策已裁新建、仅落位待裁）——收官件两个数都要写，混读才会对不上
