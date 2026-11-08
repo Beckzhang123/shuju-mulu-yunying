@@ -1,0 +1,34 @@
+﻿断言号,结果,说明
+A1a,PASS,输入基线业务表=7（e44ac68 口径 是=否 的行数）｜实测=7
+A1b,PASS,业务表英文名唯一（无重复键）｜唯一表名=7
+A1c,PASS,对象锚点 L3 行数=614｜实测=614
+A2,PASS,交付行数=7｜实测=7
+A3,PASS,序号 1..7 连续无缺（无静默跳过）
+A4,PASS,BI 逐项对账：交付 BI 集 == e44ac68 业务表 BI 集｜n=7
+A5,PASS,物理表键唯一（7 表各一行，无重复、无合并吞行）
+A6,PASS,列名逐字一致且顺序固定｜列数=13
+A7,PASS,全表无空值（T0/无实体行按规定填『—』或结论语，非空）｜空值=[]
+A21,PASS,T5 候选表行数=0 与匹配表 T5 行数=0 一致
+A22b,PASS,元断言自证·T5 终审标记：真表ok=True（本批 T5 行=0）；注入(去标记)ok=False（须 False）
+A23,PASS,"通道分布合计=7｜{'T4疑似沿用既有L3': 6, 'T2只建L4': 1}"
+M1,PASS,元断言自证·顺序闸：真表ok=True；注入(双✓)ok=False（须 False）
+M2a,PASS,跨域行存在（本批 3 行，跨域断言非空真）
+M2,PASS,元断言自证·R-N4 跨域：真表ok=True；注入(去跨域字样)ok=False（须 False）
+A25,PASS,产物回读：行数=7、列数=13
+A26,PASS,T5 候选表回读行数=0
+A10,PASS,逐行断言 7 项全 PASS
+A11,PASS,逐行断言 7 项全 PASS
+A12,PASS,逐行断言 7 项全 PASS
+A13,PASS,逐行断言 7 项全 PASS
+A14,PASS,逐行断言 7 项全 PASS
+A15,PASS,逐行断言 3 项全 PASS
+A16,PASS,逐行断言 3 项全 PASS
+A17,PASS,逐行断言 4 项全 PASS
+A18,PASS,逐行断言 2 项全 PASS
+A19,PASS,逐行断言 2 项全 PASS
+A1d,PASS,逐行断言 4 项全 PASS
+A1e,PASS,逐行断言 4 项全 PASS
+A20,PASS,逐行断言 7 项全 PASS
+A24,PASS,逐行断言 7 项全 PASS
+A8,PASS,逐行断言 7 项全 PASS
+A9,PASS,逐行断言 7 项全 PASS
