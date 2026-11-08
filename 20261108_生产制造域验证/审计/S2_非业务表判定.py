@@ -21,17 +21,29 @@ RULES=[
  ('WORKFLOW', r'(消息规则|msg_config|流程引擎|automate_)', '流程引擎/规则配置：系统自动化配置，非业务对象'),
  ('AUX', r'(excel生成|生成原始|_info_2022|_temp)', '工具生成表：辅助数据'),
 ]
-def judge(cn, en):
+BIZ_TEXT_PAT=re.compile(r'(问题|名称|描述|意见|诉求|内容|标题)')
+GENERIC=re.compile(r'^(备注|说明|remark|description|comment)$', re.I)
+
+def judge(cn, en, fields=None):
     c=str(cn or ''); e=str(en or '').lower()
-    for cat, pat, why in RULES:
+    cat, why = 'BIZ', ''
+    for c2, pat, w in RULES:
         if re.search(pat, c) or re.search(pat, e):
-            return cat, why
-    return 'BIZ', ''
+            cat, why = c2, w; break
+    # R-A17 覆盖：即使结构像系统表，业务文本字段≥2 → 翻判业务表
+    if cat != 'BIZ' and fields:
+        n=len([f for f in fields if f and BIZ_TEXT_PAT.search(str(f)) and not GENERIC.match(str(f).strip())])
+        if n>=2:
+            return 'BIZ', f'R-A17翻判：业务文本字段 {n} 个（原判 {cat}：{why}）'
+    return cat, why
 def main():
     rows=list(csv.DictReader(open(f'{REPO}/20261108_生产制造域验证/产物/S2_画像预判.csv',encoding='utf-8-sig')))
     out=[]
+    fields={}
+    for rr in csv.DictReader(open(f'{REPO}/20261108_生产制造域验证/输入/生产制造域_全量输入.csv',encoding='utf-8-sig')):
+        fields.setdefault(rr['表名'],[]).append(rr['中文字段名'] if '中文字段名' in rr else (rr['字段中名'] or rr['字段英文名']))
     for r in rows:
-        cat, why = judge(r['中文名'], r['表'])
+        cat, why = judge(r['中文名'], r['表'], fields.get(r['表'],[]))
         r2=dict(r); r2['判定类别']=cat; r2['排除理由']=why
         r2['结论']='排除(非业务)' if cat!='BIZ' else '进入挂载面'
         out.append(r2)

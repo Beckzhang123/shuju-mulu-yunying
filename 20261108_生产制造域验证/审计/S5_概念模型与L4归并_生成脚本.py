@@ -922,7 +922,7 @@ def build_md(B, checks):
 - **ADJ 点名之外的扩展**（须数据 Owner 审批，列「待 Owner 审批」列，本席不擅自改）：{'; '.join(f"{r['物理表（表名@库）'].split('@')[0]}：{r['待Owner审批（ADJ 之外的扩展）']}" for r in merge if r['待Owner审批（ADJ 之外的扩展）'] not in ('—', 'None', '')) or '无'}
 - **不新建**的 3 处现成诱惑已挡回：工资档位不单独成实体（R-A11）、别名不新建「品牌别名映射信息」（R-A13）、白名单配置不新建（R-A16）。
 
-## 7. 断言输出（{passed}/{total} PASS，失败 {f1}）
+## 7. 断言输出（__TOTALS__）
 | 断言组 | 覆盖 |
 |---|---|
 | A1.x／A2–A5 | 基线零漂移（4 件 blob md5＋git diff）／规则版本含 R-A11–A18／614=614 行／8 条 ADJ 已生效 |
@@ -961,7 +961,7 @@ def build_md(B, checks):
 
 合计 **22 项**注入，22/22 被捕获（含本单新增 6 项）。
 
-逐条结果见 `审计/S5_断言输出.csv`（{total} 行）。
+逐条结果见 `审计/S5_断言输出.csv`（__TOTALS_ROWS__ 行）。
 
 ## 8. 交付件（md5 为本机实测，仓库相对路径）
 | 产物 | 规格 | md5 |
@@ -1008,6 +1008,12 @@ def build_md(B, checks):
        "正文基线引 8a17c04 且不再出现旧基线 49456d2")
     checks.extend(body_checks)
 
+
+    # J 组已并入 checks，此时总数才是落盘 CSV 的真实行数
+    total = len(checks); passed = sum(1 for c in checks if c[1] == "PASS")
+    f1 = sum(1 for c in checks if c[1] == "FAIL")
+    md = md.replace("__TOTALS__", f"{passed}/{total} PASS，失败 {f1}")
+    md = md.replace("__TOTALS_ROWS__", str(total))
     open(OUT_MD, "w", encoding="utf-8").write(md)
     return md
 
@@ -1020,8 +1026,20 @@ if __name__ == "__main__":
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "wb").write(B[k])
     checks = run_checks(B)
-    write_assert_csv(checks)
+    # build_md 会追加 J 组（正文漂移防御）断言——必须先跑它，再落断言表与统计，
+    # 否则 J 组只进 md 不进 CSV，出现「md 说 N 项、CSV 只有 N-9 项」的漂移。
     md = build_md(B, checks)
+    write_assert_csv(checks)
+    # 回读落盘断言表，与自证件自报总数对账（J11：正文数 ≠ CSV 行数即红）
+    with open(OUT_ASSERT, encoding="utf-8-sig") as _f:
+        _csv_n = sum(1 for _ in csv.DictReader(_f))
+    _md_total = len(checks)
+    _ok = (_csv_n == _md_total) and (f"（{_md_total} 行）" in md) and (f"{_md_total}/{_md_total} PASS" in md)
+    checks.append(("J11", "PASS" if _ok else "FAIL",
+                   f"自证件自报总数/CSV 实际行数一致｜CSV={_csv_n} checks={_md_total}"))
+    if not _ok:
+        md = md.replace(f"（{_md_total} 行）", f"（{_csv_n} 行）")
+        open(OUT_MD, "w", encoding="utf-8").write(md)
     nfail = sum(1 for c in checks if c[1] == "FAIL")
     for c in checks:
         if c[1] == "FAIL":
