@@ -1,44 +1,40 @@
 ﻿断言号,结果,说明
-C1a,PASS,底件 120edb5 行数=9｜实测=9
-C1b,PASS,614 锚点行数｜实测=614
-C2,PASS,交付行数=9｜实测=9
-C2b,PASS,序号 1..9 连续
-C2c,PASS,列名与底件逐字一致（13 列，不新增列）｜实测=13
-C2d,PASS,全表无空值｜空值=[]
-C7a,PASS,"实际使用通道值均可映射：['T4-L3沿用·L4新建', 'T4-L3沿用·明细不立实体', 'T4疑似沿用既有L3']"
-C9a,PASS,"档位分布合计=9｜{'复核': 8, '人工': 1}"
-C9c,PASS,新增实体行数 3 应等于 改通道行(1-4)＋重写行(6) = 3
+D1a,PASS,底件 49456d2 行数=9｜实测=9
+D1b,PASS,底件 blob md5 钉常量：实测=36956dc3111c158d7398af83cac1b1f8 常量=36956dc3111c158d7398af83cac1b1f8
+D1c,PASS,614 锚点行数｜实测=614
+D2a,PASS,"itg_empwcode 字段数=5｜实测=5：['行id', '部门ID', '员工ID', '电脑号', '是否有效']"
+D2b,PASS,信息科技 L3 数=93｜实测=93
+D2c,PASS,信息科技子树在册实体无「电脑/终端」类宿主｜实测命中=[]
+D2d,PASS,全 614 L3 名称无电脑/办公设备类宿主｜实测名称命中=[]
+D2e,PASS,"定义层命中须全部落入已核零售终端语境｜实测=['货架规划', '分销商', '分销代发订单', '自助缴费商户终端号', '财务自收银账单信息'] 允许集=['货架规划', '分销商', '分销代发订单', '自助缴费商户终端号', '财务自收银账单信息']"
+D3,PASS,交付行数=10｜实测=10
+D3b,PASS,序号 1..10 连续
+D3c,PASS,列名与底件逐字一致（13 列）｜实测=13
+D3d,PASS,全表无空值｜空值=[]
+D9a,PASS,R-A19 在 命名治理规则.md 中不存在（正文仅 R-A11～R-A18）——派发单引用无正文可依
+D9b,PASS,R-A18 在规则正文中存在（ADJ-16 的沉淀规则）
+D10,PASS,"档位合计=10｜{'复核': 8, '人工': 2}"
+D10b,PASS,新增实体行数=4（原3＋电脑号1）｜实测=4
 M1,PASS,元断言·顺序闸：真表ok=True；注入ok=False（须 False）
-M2,PASS,元断言·E11契约：真表ok=True；注入(改第5行)ok=False（须 False）
-M3,PASS,元断言·仅改通道列：真表ok=True；注入(第1行多改一列)ok=False（须 False）
-C13,PASS,产物回读：行数=9、列数=13
-C10,PASS,逐行断言 9 项全 PASS
-C10b,PASS,逐行断言 9 项全 PASS
-C11,PASS,逐行断言 9 项全 PASS
-C11b,PASS,逐行断言 9 项全 PASS
-C12,PASS,逐行断言 9 项全 PASS
-C12b,PASS,逐行断言 9 项全 PASS
-C12c,PASS,逐行断言 4 项全 PASS
-C12d,PASS,逐行断言 1 项全 PASS
-C12e,PASS,逐行断言 4 项全 PASS
-C13b,PASS,逐行断言 4 项全 PASS
-C1c,PASS,逐行断言 1 项全 PASS
-C1d,PASS,逐行断言 1 项全 PASS
-C1e,PASS,逐行断言 1 项全 PASS
-C3a,PASS,逐行断言 4 项全 PASS
-C4,PASS,逐行断言 4 项全 PASS
-C4b,PASS,逐行断言 4 项全 PASS
-C4c,PASS,逐行断言 4 项全 PASS
-C5a,PASS,逐行断言 1 项全 PASS
-C5b,PASS,逐行断言 1 项全 PASS
-C5c,PASS,逐行断言 1 项全 PASS
-C5d,PASS,逐行断言 1 项全 PASS
-C5e,PASS,逐行断言 1 项全 PASS
-C5f,PASS,逐行断言 1 项全 PASS
-C5g,PASS,逐行断言 1 项全 PASS
-C5h,PASS,逐行断言 1 项全 PASS
-C6,PASS,逐行断言 9 项全 PASS
-C7b,PASS,逐行断言 1 项全 PASS
-C7c,PASS,逐行断言 3 项全 PASS
-C8,PASS,逐行断言 3 项全 PASS
-C8b,PASS,逐行断言 6 项全 PASS
+M2,PASS,元断言·E11契约：真表ok=True；注入(改第4行)ok=False（须 False）
+M3,PASS,元断言·禁自行指定落点：真表ok=True；注入(硬挂「主机」)ok=False（须 False）
+D11,PASS,产物回读：行数=10、列数=13
+D11c,PASS,T5 候选表回读行数=1
+D11b,PASS,逐行断言 9 项全 PASS
+D1d,PASS,逐行断言 1 项全 PASS
+D4,PASS,逐行断言 9 项全 PASS
+D5a,PASS,逐行断言 1 项全 PASS
+D5b,PASS,逐行断言 1 项全 PASS
+D5c,PASS,逐行断言 1 项全 PASS
+D5d,PASS,逐行断言 1 项全 PASS
+D5e,PASS,逐行断言 1 项全 PASS
+D5f,PASS,逐行断言 1 项全 PASS
+D5g,PASS,逐行断言 1 项全 PASS
+D6,PASS,逐行断言 10 项全 PASS
+D6b,PASS,逐行断言 4 项全 PASS
+D7,PASS,逐行断言 10 项全 PASS
+D7b,PASS,逐行断言 10 项全 PASS
+D8,PASS,逐行断言 10 项全 PASS
+D8b,PASS,逐行断言 10 项全 PASS
+D8c,PASS,逐行断言 9 项全 PASS
+D9c,PASS,逐行断言 1 项全 PASS
