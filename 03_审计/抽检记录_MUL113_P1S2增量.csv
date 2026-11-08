@@ -1,0 +1,36 @@
+﻿编号,层面,检查项,覆盖量,结论,证据摘要
+A0,开检断言,交付 commit 本容器独立取证＋md5 与交付评论回读一致,6 件,PASS,git cat-file -e a17e0d6^{commit}=通过；S2_表画像_P1.csv=SAME；S2_非业务排除清单.csv=SAME；S2_自证件.md=SAME；S2_断言输出.csv=SAME；S2_变体族字段diff.csv=SAME；S2_表画像_生成.py=SAME
+A1,机械,行数对账 画像==批清单==输入键集（双向差集）,49/49,PASS,画像=49；批=P1=49；双向差集=0；db_uc_scm=27、portal_02=22
+A2,机械,十列列名逐字一致＋零空值,490,PASS,列名逐字一致=True；空值=0[]
+A3,机械,非业务=是 ⇔ BI=无（技术实现表）双向,49,PASS,双向违例=0[]；非业务=40／业务=9
+A4,机械,场景句式＋主语五类/31岗位白名单,49,PASS,不合规=0[]；主语分布=系统管理员×34、系统自动×11、仓管员×4
+A5,机械,表中文名/库名/数据源=输入源值零改写,49,PASS,改写行=0[]
+A6,机械,同族变体组内业务性/BI 判定统一,4,PASS,组内判定统一=True（4 族：por_privilege_info族×3、por_sys_role_resource族×2、uc_user_brand族×2、itg/uc_search_udata族×2）
+A7,机械,同库同源 所属系统单值,2,PASS,分组=2；多名组={}
+A8,机械,P1 字段行覆盖＝输入实测,49,PASS,输入 P1 字段行=507；全量=655
+A9,机械,排除清单键集==画像非业务集＋依据非空,40,PASS,排除行=40（基版 42）；画像非业务=40；键集相等=True；依据空行=0
+A11,机械,名称启发值↔字段实测交叉对账（含 ADJ 回翻项）,49,PASS,"启发非业务=24；ADJ 回翻业务=1{'配置/权限': 1}；启发业务翻实测非业务=17{'一般': 8, '主表/档案': 4, '关系型': 4, '明细/从表': 1}；24-1+17=40；实测非业务=40"
+A12,机械,跨画像一致性·4 决策列（对 C档权威画像）,49,PASS,4 列差异=5（基版 1）；逐条=uc_application.所属BI业务项: 无（技术实现表）→应用工程信息；uc_application.是否非业务表: 是→否；por_edcp_brand_main.所属BI业务项: 无（技术实现表）→品牌主副对应信息；por_edcp_brand_main.是否非业务表: 是→否；por_footmark.所属系统的功能模块: 门户配置-菜单浏览足迹→门户配置-菜单结构；未披露差异=0
+A12b,机械,A12 列范围补记·2 承接列（作用/场景）,49,FAIL,2 列差异=55 格（作用 6／场景 49）；交付仍只报 4 列口径；基版同口径 54 格
+A13,机械,零旁损·画像逐单元格 diff（基版 e44ac68 → 补丁）,49×10,PASS,格级差异=6（全部落在 2 张翻判表）；逐格=uc_application.所属BI业务项: 无（技术实现表）→应用工程信息；uc_application.是否非业务表: 是→否；por_edcp_brand_main.所属BI业务项: 无（技术实现表）→品牌主副对应信息；por_edcp_brand_main.表的作用: 存储edcp品牌编号、名称、实际包含→存储edcp品牌编号、名称与实际包含；por_edcp_brand_main.一句话业务场景: 系统管理员在edcp品牌白名单配置下→系统管理员在edcp品牌主副对应维护；por_edcp_brand_main.是否非业务表: 是→否
+A13b,机械,零旁损·排除清单行集 diff,42→40,PASS,"删除=['por_edcp_brand_main', 'uc_application']；新增=[]；保留 40 行逐字相同=True"
+A14,机械,确定性·三连跑产物字节一致（含落盘自证件）,4,PASS,"复跑 exit=[0, 0]；三次 md5 全一致=True；S2_表画像_P1.csv=e176ccf5cfa2；S2_非业务排除清单.csv=d5e87347100c；S2_断言输出.csv=6f6122f775f4；S2_自证件.md=de696b998ce9"
+B.bl_wms_welfare_shoe_in,语义,判定/否｜BI[福利鞋包出入库信息（入库单）]｜主语[仓管员],17 字段,PASS,字段=id/bill_no/bill_type_no/bill_status/division_no/owner_no/store_no/in_store_type/creator/create_time/modifier/modify_time/auditor/audit_time/remarks/update_time/sync_data_sign｜作用=存储福利鞋包入库单的单据编号、单号类型、单据状态、事业部、货主、仓库、入库类型与创建审核信息。｜场景=仓管员在福利鞋包入库作业下登记入库单的单号类型、事业部、货主、仓库与审核状态，用于跟踪样板鞋、超补鞋与旧库存的入库执行与审核流转。
+B.bl_wms_welfare_shoe_in_dtl,语义,判定/否｜BI[福利鞋包出入库信息（入库单明细）]｜主语[仓管员],11 字段,PASS,字段=id/bill_no/material_no/size_no/category_no/normal_unit/in_cell_no/in_store_qty/remarks/update_time/sync_data_sign｜作用=存储福利鞋入库单按产品、尺码、小类、储位拆分的入库数量明细。｜场景=仓管员在福利鞋包入库作业下按产品、尺码、小类与储位登记入库数量，用于核算福利鞋包款式尺码级的入库库存。
+B.bl_wms_welfare_shoe_out,语义,判定/否｜BI[福利鞋包出入库信息（出库单）]｜主语[仓管员],17 字段,PASS,字段=id/bill_no/bill_type_no/bill_status/division_no/owner_no/store_no/out_store_type/creator/create_time/modifier/modify_time/auditor/audit_time/remarks/update_time/sync_data_sign｜作用=存储福利鞋包出库单的单据编号、单号类型、单据状态、事业部、货主、仓库、出库类型与创建审核信息。｜场景=仓管员在福利鞋包出库作业下登记出库单的单号类型、事业部、货主、仓库与审核状态，用于跟踪定制体验中心、行政文化中心与报废三类出库的执行与审核流转。
+B.bl_wms_welfare_shoe_out_dtl,语义,判定/否｜BI[福利鞋包出入库信息（出库单明细）]｜主语[仓管员],12 字段,PASS,字段=id/bill_no/material_no/size_no/category_no/normal_unit/out_cell_no/store_qty/out_store_qty/remarks/update_time/sync_data_sign｜作用=存储福利鞋出库单按产品、尺码、小类、储位拆分的当前库存与出库数量明细。｜场景=仓管员在福利鞋包出库作业下按产品、尺码、小类与储位核对当前库存并登记出库数量，用于核减福利鞋包款式尺码级的库存。
+B.itg_dutylevel,语义,判定/否｜BI[职级信息（岗位职级与薪酬等级区间）]｜主语[系统自动],10 字段,PASS,字段=dutyid/dutyicode/dutyname/dutytype/minsalarylevel/maxsalarylevel/minsalarygrade/maxsalarygrade/remark/dtlevel｜作用=存储职级编号、名称、类型、层级及最低最高工资级与工资等的薪酬区间。｜场景=系统自动在组织人事主数据集成下同步职级编号、名称、类型、层级与薪酬等级区间，用于各业务系统按岗位职级标准引用。
+B.itg_worksite,语义,判定/否｜BI[工作地信息（办公地点）]｜主语[系统自动],4 字段,PASS,字段=worksiteid/worksitename/address/remark｜作用=存储工作地编号、名称与地址。｜场景=系统自动在组织人事数据集成下同步工作地编号、名称与地址，用于各业务表单与报表按工作地维度引用。
+B.uc_announcement,语义,判定/否｜BI[公告信息（标题正文与公告日期）]｜主语[系统管理员],10 字段,PASS,字段=id/title/content/ant_date/status/creator/create_time/modifier/modify_time/remarks｜作用=存储公告标题、正文、公告日期与发布状态。｜场景=系统管理员在系统公告发布下维护公告标题、正文、公告日期与状态，用于向核价系统用户发布业务通知。
+B.uc_application,语义,判定/否｜BI[应用工程信息]｜主语[系统管理员],15 字段,PASS,字段=id/app_code/app_name/app_url/prj_id/image_url/image_name/js_url/order_no/status/creator/create_time/modifier/modify_time/remarks｜作用=存储应用工程的编码、名称、URL、图标、排序与状态。｜场景=系统管理员在门户应用注册下维护应用工程编码、名称、URL、图标与排序，用于构建门户导航的应用入口。
+B.por_edcp_brand_main,语义,判定/否｜BI[品牌主副对应信息]｜主语[系统管理员],12 字段,PASS,字段=brand_no/brand_name/include_brand_no/include_brand_name/whitelist_max_num/whitelist_value_max_num/create_user/create_time/update_time/update_user/remark/sequence｜作用=存储edcp品牌编号、名称与实际包含（子）品牌的主副对应关系；白名单上限份数、每份条数上限两字段为附属配置（可空扩展属性，非主业务度量）。｜场景=系统管理员在edcp品牌主副对应维护下配置主品牌与实际包含子品牌的对应关系及白名单上限，用于品牌主副层级归一与白名单容量控制。
+B.por_footmark,语义,判定/是｜BI[无（技术实现表）]｜主语[系统管理员],10 字段,PASS,"字段=id/menu_code/menu_name/system_code/sort/parent_id/icon/menu_path/create_time/creator｜作用=存储门户菜单的编码、名称、所属系统、父级、图标、路径与排序（源名""浏览历史表""，字段为菜单结构定义，无 user_id 与访问时间）。｜场景=系统管理员在门户菜单维护下登记菜单编码、名称、所属系统、父级、图标、路径与排序，用于生成门户导航菜单树。"
+B.uc_user_gender,语义,判定/是｜BI[无（技术实现表）]｜主语[系统管理员],8 字段,PASS,字段=id/user_id/gender_no/creator/create_time/modifier/modify_time/remarks｜作用=存储用户与编号的授权关系（源字段名 gender_no，字段注释为供应商编号）。｜场景=系统管理员在用户数据权限配置下建立用户与编号对象的授权关联，用于限定用户可见的数据范围。
+B.uc_user,语义,判定/是｜BI[无（技术实现表）]｜主语[系统管理员],16 字段,PASS,字段=id/user_code/user_name/email/mobile_no/password/salt/status/is_deleted/is_admin/creator/create_time/modifier/modify_time/remarks/hr_no｜作用=存储用户编码、名称、邮箱、手机号、密码盐值与管理员标志等账户信息。｜场景=系统管理员在系统账户管理下维护用户编码、姓名、邮箱手机与密码凭据，用于支撑各供应链系统统一登录与身份识别。
+B.itg_empwcode,语义,判定/是｜BI[无（技术实现表）]｜主语[系统自动],5 字段,PASS,字段=line_id/dept_id/empid/sid/status｜作用=存储部门、员工与电脑号的对应关系及有效性标志。｜场景=系统自动在人事账号集成下维护部门、员工与电脑号的对应关系及有效性标志，用于老系统按电脑号识别用户身份。
+B.por_automate_position_info,语义,判定/是｜BI[无（技术实现表）]｜主语[系统自动],26 字段,PASS,字段=id/affiliation_no/sheet_name/system_code/system_name/position_name/position_short_name/position_code/position1/position2/position3/business_type/level/brand_no/brand_name/region_no/region_name/ec_source_no/ec_source_name/managing_city_no/managing_city_name/picture_permission_config/profit/version_no/create_time/create_user｜作用=存储Excel解析生成的岗位名称编码、一二三级部门及品牌、大区、电商渠道、管理城市映射与图片保护、利润配置。｜场景=系统自动在岗位Excel导入生成流程下产出岗位与部门、品牌、大区、渠道、管理城市的映射及图片保护、利润配置，用于批量初始化各系统岗位权限。
+C1,全局,Cq1 同族变体 BI 根名与业务性统一,4,PASS,por_privilege_info族:根名=['无']；por_sys_role_resource族:根名=['无']；uc_user_brand族:根名=['无']；itg/uc_search_udata族:根名=['无']
+C2,全局,Cq-ADJ BI 业务项名 vs 裁定宿主名（是否可作 L4 候选）,6,PASS,"BI 与裁定宿不同名=2[('uc_application', '应用工程信息', '应用（ADJ-13）', 0), ('por_edcp_brand_main', '品牌主副对应信息', '主品牌与子品牌对应信息（ADJ-14）', 0)]；两名在 614 目录命中均为 0，裁定宿主名在册：L4「应用」14 属性@信息科技/IT产品构建和管理/产品开发/应用管理；L4「主品牌与子品牌对应信息」29 属性@财务管理/财务主数据/财务品牌信息；福利族 BI 根「福利鞋包出入库信息」4 行 vs ADJ-10 拆两实体（入库单信息/出库单信息）。判定=PASS（BI≠L4 名为既有惯例，先例 itg_dutylevel BI「职级信息」vs ADJ-09 宿主「HR职级」），但下游 S3/S4 必须按裁定宿主名挂接，BI 名不得直接作 L4 候选名（R-N1 命名池提示）"
+C3,全局,Cq-ADJ16 电脑号新域裁定 vs 本批 itg_empwcode 判定（域级待裁）,1,FAIL,itg_empwcode 判定=是（§4.3② 仅ID对ID：line_id/dept_id/empid/sid/status，无名称无度量）；ADJ-16（已生效 @fb5c7dd，晚于本补丁 a17e0d6）裁定「电脑号→信息科技域新建」，前提是该表成立为实体。两者不可同时成立：或 ADJ-16 隐含翻判该表为业务表（须 R-A17 字段证据），或 ADJ-16 对该表不适用。非本交付可裁，须对齐后回灌
+C4,全局,Cq-P1S3S4 覆盖面/基线 vs 本补丁（链级待补）,9,FAIL,"S3/S4（ab0d918）覆盖 7 表、自载「输入基线@e44ac68」；本补丁业务面 9 表，未覆盖=['por_edcp_brand_main', 'uc_application']。属调度时序（S3/S4 先于本补丁产出），非本交付面缺陷；须派 S3/S4 增量补 2 行并改基线锚"
+C5,全局,Cq2 同库系统归属唯一,2,PASS,db_uc_scm→['核价系统（db_uc_scm库）']；portal_02→['数据应用集成中心（portal_02库）']
