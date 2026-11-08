@@ -198,7 +198,7 @@ def run_checks(exp, s3, s5):
         ck("H1", False, f"执笔件 {os.path.basename(DRAFT)} 不可读")
     else:
         ck("H1", nd == len(exp), f"执笔件 {nd} 行 = 复算 {len(exp)} 行")
-        ck("H2", not bad, f"逐项 diff 零实质分歧（按表名）｜分歧={bad or '无'}（格式差异 {fmt} 处已归一化）")
+        ck("H2", not bad, f"逐项 diff 零实质分歧｜分歧={bad or '无'}（格式差异 {fmt} 处已归一化）")
         # H3：**行序绑定**——按序号逐行比表名/L4/决策/是否新增。
         # H1/H2 按表名匹配，只能证「同名表内容一致」；行序被调时表名仍全对、diff 仍零分歧。
         # 这与 qc 判 S7 FAIL ① 「缺全量 ROW[i].L4 == S6[i].L4 绑定」同型，本席自查补上。
