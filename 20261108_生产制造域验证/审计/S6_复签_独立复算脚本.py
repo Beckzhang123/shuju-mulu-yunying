@@ -342,13 +342,21 @@ def main():
     # 教训：S7 交付件 5 个文件带 U+FFFD 进了 HEAD（S7_档位敏感性 12 个／自证件 12 个／
     # 生成脚本 3 个／R_A14 3 个／挂载结论_16表 2 个）。中文长串跨行拼接易掉字节，
     # 必须机器兜底，不能靠人肉 grep。
-    _bad = []
-    for _p in (OUT_RECOMP, OUT_MD, OUT_ASSERT):
-        _s = open(_p, encoding="utf-8").read()
-        if "\ufffd" in _s:
-            _bad.append((os.path.basename(_p), _s.count("\ufffd")))
-    checks.append(("I1", "PASS" if not _bad else "FAIL",
-                   f"本席产物零 U+FFFD 乱码（落盘回读）｜违例={_bad or '无'}"))
+    # 按执笔席通则升级：任何逐文件扫描必须报「应扫/实读/读失败/违例」四数，缺一不可；
+    # K>0（读失败）必须红——读失败不是「没违例」，是「没检查」。只报「违例=0」等于没报。
+    _targets = (OUT_RECOMP, OUT_MD, OUT_ASSERT)
+    _should = len(_targets); _read = 0; _fail = 0; _bad = []
+    for _p in _targets:
+        try:
+            _s = open(_p, encoding="utf-8").read()
+            _read += 1
+            if "\ufffd" in _s:
+                _bad.append((os.path.basename(_p), _s.count("\ufffd")))
+        except Exception:
+            _fail += 1
+    _ok = (_fail == 0) and (not _bad) and (_read == _should)
+    checks.append(("I1", "PASS" if _ok else "FAIL",
+                   f"本席产物零 U+FFFD｜应扫={_should} 实读={_read} 读失败={_fail} 违例={_bad or '无'}"))
     with open(OUT_ASSERT, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, lineterminator="\r\n")
         w.writerow(["断言号", "结果", "说明"]); w.writerows(checks)
