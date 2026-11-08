@@ -381,9 +381,17 @@ def main():
     _ok = (_fail == 0) and (not _bad) and (_read == _should)
     checks.append(("I1", "PASS" if _ok else "FAIL",
                    f"本席产物零 U+FFFD｜应扫={_should} 实读={_read} 读失败={_fail} 违例={_bad or '无'}"))
+    # 落盘前置闸门：**只对产物内容类断言（A–H）生效**。
+    # I1 不能纳入——它检查的对象就是落盘产物，不落盘则读失败、读失败又红 → 死锁。
+    # （这是「判据与要防的事错开」的另一种形态：把 I1 当闸门判据，它的输入却是闸门的输出。）
     with open(OUT_ASSERT, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, lineterminator="\r\n")
         w.writerow(["断言号", "结果", "说明"]); w.writerows(checks)
+    _pre = [c for c in checks if c[1] == "FAIL" and c[0] != "I1"]
+    if _pre:
+        print(f"\n=== 落盘前置闸门：产物内容类断言 {len(_pre)} 红 → 不落产物（断言件已写，供诊断）===")
+        for c in _pre:
+            print(f"    [FAIL] {c[0]} {c[2][:130]}")
     nfail = sum(1 for c in checks if c[1] == "FAIL")
     for c in checks:
         if c[1] == "FAIL":
