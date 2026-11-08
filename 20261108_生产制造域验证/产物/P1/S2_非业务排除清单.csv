@@ -1,0 +1,43 @@
+﻿表英文名称,表中文名称,数据库名,SS-01判定口径,字段形态证据,标签,字段数
+itg_empwcode,电脑号表,db_uc_scm,§4.3②仅ID对ID,dept_id部门ID+empid员工ID+sid电脑号+status有效标志，两侧均为键无名称无度量，属身份键映射,（技术实现表·键映射）,5
+itg_search_udata,用户保存查询条件,db_uc_scm,§4.3⑨查询方案/偏好,module_id模块编码+user_id用户编码+search_key关键字+search_json查询面板键值JSON，属查询偏好配置,（技术实现表·用户偏好）,6
+uc_application,应用工程表,db_uc_scm,§4.1 配置表,app_code/app_name/app_url/image_url/js_url/order_no/status，为门户应用入口技术配置，无业务度量与业务主体,（技术配置）,15
+uc_data_privilege,数据权限配置表,db_uc_scm,§4.1 权限表,privilege_name权限名称+privilege_sql取权限SQL+status状态，属权限实现配置,（权限配置）,9
+uc_favorite,用户收藏夹,db_uc_scm,§4.3⑨书签收藏偏好,user_code+module_name+url+group_name，属用户书签收藏偏好,（技术实现表·用户偏好）,10
+uc_project,项目表,db_uc_scm,§4.1 配置表,prj_code/prj_name/order_no/status，为门户分组配置，无业务度量,（技术配置）,10
+uc_resource,资源表,db_uc_scm,§4.1 权限表/菜单表,res_code/res_name/res_url/app_code/right_value/icon/access_count，属菜单资源与权限点定义,（权限/菜单配置）,18
+uc_role_resource_permisson,角色资源权限,db_uc_scm,§4.3②仅ID对ID,role_id+res_id+right_value，仅两侧ID与权限值，无业务实体字段与度量,（权限关联）,6
+uc_search_udata,用户保存查询条件,db_uc_scm,§4.3⑨查询方案/偏好,res_code+user_code+search_key+search_json，属查询偏好配置,（技术实现表·用户偏好）,6
+uc_user,用户表,db_uc_scm,§4.3④权限账户/登录凭据,user_code/user_name/password密码+salt加密种子+is_admin管理员+is_deleted逻辑删除，属权限账户与登录凭据,（权限账户）,16
+uc_user_brand,用户品牌权限表,db_uc_scm,§4.3②仅ID对ID,user_id+brand_no+审计字段，仅两侧ID，无品牌名称/度量，属授权关联,（权限关联）,8
+uc_user_brand_sub,用户品牌权限表,db_uc_scm,§4.3②仅ID对ID,user_id+brand_no+parent_brand_no+审计字段，仅ID层级关联，无业务度量,（权限关联）,10
+uc_user_category,用户大类权限表,db_uc_scm,§4.3②仅ID对ID,user_id+category_no+审计字段，仅两侧ID，无大类名称与度量,（权限关联）,8
+uc_user_division,用户事业部权限表,db_uc_scm,§4.3②仅ID对ID,user_id+division_no+审计字段，仅两侧ID，无名称与度量,（权限关联）,8
+uc_user_factory,用户厂区权限表,db_uc_scm,§4.3②仅ID对ID,user_id+factory_no+审计字段，仅两侧ID，无厂区名称与度量,（权限关联）,8
+uc_user_gender,用户性别关系维护表,db_uc_scm,§4.3②仅ID对ID,user_id+gender_no（源注释=供应商编号，字段名与注释语义冲突）+审计字段，仅ID关联，无名称与度量,（权限关联·源数据名实冲突）,8
+uc_user_last_online,用户在线历史表,db_uc_scm,§4.1 接口/会话日志,host/system_host/user_agent/last_login_timestamp/login_count/total_online_time，属会话日志与在线统计，无业务事实,（技术/日志）,11
+uc_user_material_type,用户物料类型权限表,db_uc_scm,§4.3②仅ID对ID,user_id+material_type+审计字段，仅两侧编码，无物料名称与度量,（权限关联）,8
+uc_user_online,用户在线表,db_uc_scm,§4.1 令牌/会话,id为sessionID+host/system_host/user_agent/timeout/status，属会话令牌与在线状态,（技术/会话）,11
+uc_user_permission,用户权限（含角色权限集合和用户特殊权限）,db_uc_scm,§4.3②仅ID对ID,user_id+res_id+all_role_right_value/add_right_value/sub_right_value/all_right_value，为权限值合成,（权限关联）,7
+por_automate_dictionary,自动化生成岗位字典表,portal_02,§4.1 技术字典,affiliation_no/version_no/sheet_tag/category/dictionary_name/dictionary_value/dictionary_type，属生成模板字典名值对,（技术字典）,14
+por_automate_position_info,excel生成原始岗位表,portal_02,§4.3③/⑥中间层（生成流程）,sheet_name页签+version_no版本号+position_name/position_code+position1-3部门+permission相关配置，带生成流程属性、服务岗位权限自动化产线，属配置中间层（批内边缘判定，已在自证件披露）,（技术实现表·产线中间层）,26
+por_automate_primitive_position,原始岗位表,portal_02,§4.3③模板/分组定义,create_type创建类型+primitive_type原始类型+recreate_flag重新生成状态+sheet_name+position1-3+level，属岗位生成模板定义,（技术实现表·模板定义）,15
+por_automate_primitive_position_system_detail,原始岗位系统权限表,portal_02,§4.3③授权范围配置,primitive_position_id+system_name+brand_info/organ_info/ec_info/profit_info/picture_info，全部为授权范围配置串，无业务度量,（技术实现表·授权范围）,12
+por_bpc_msg_record,权限中台下发消息表,portal_02,§4.1 接口日志,topic主题+msg_info消息体+msg_status消费状态+msg_status_detail解析，属接口消息日志,（技术/日志）,10
+por_custom_privilege,自定义权限表,portal_02,§4.1 权限表,system_code/name/code/status，属权限项定义配置，无业务度量,（权限配置）,9
+por_data_privilege,数据权限主表,portal_02,§4.1 权限表,privilege_name/data_type/privilege_sql/show_type/order_flag，属数据权限配置,（权限配置）,12
+por_dd_app_system_user,钉钉app_system_user关系表,portal_02,§4.3②仅ID对ID,app_id+system_code+employee_code，仅三侧ID，无名称与度量，属身份映射,（身份映射）,6
+por_dd_app_user,钉钉app_user关系表,portal_02,§4.3④身份映射,app_id+dd_user_id+employee_code/employee_name，属登录身份映射，非组织主数据,（身份映射）,7
+por_dictionary_data,数据字典表,portal_02,§4.3⑤技术字典,data_no/data_name/status，仅通用编号名称与状态，无业务维度语义（对照颜色/尺码/品类等业务维度字典）,（技术字典）,4
+por_edcp_brand_main,edcp-品牌配置表,portal_02,§4.3⑦品牌授权（无授权状态）,brand_no/include_brand_no+whitelist_max_num/whitelist_value_max_num两配额参数+sequence，无授权状态字段，属白名单容量配置（批内边缘判定，已在自证件披露）,（技术配置·白名单配额）,12
+por_footmark,浏览历史表,portal_02,§5陷阱2（源名与字段不符）+§4.1 菜单表,menu_code/menu_name/system_code/parent_id/icon/menu_path/sort为菜单树结构字段，无 user_id、无点击/访问时间字段→非浏览历史，按字段判菜单配置（留痕：表中文名保持源值未改）,（技术配置·菜单）,10
+por_privilege_info,角色数据权限配置数据,portal_02,§4.3④权限授权,role_id+data_type/data_id/data_name+system_code+menu_id+organ_data_origin，属角色数据授权配置,（权限配置）,14
+por_privilege_info_20221101,角色数据权限配置数据,portal_02,§4.3④权限授权+快照副本,字段集与 por_privilege_info 14 字段全等（脚本 diff 实测），属同一权限配置的时点快照,（权限配置·快照）,14
+por_privilege_info_bk20230717,角色数据权限配置数据,portal_02,§4.3④权限授权+备份副本,字段集与 por_privilege_info 14 字段全等（脚本 diff 实测），属同一权限配置的备份副本,（权限配置·备份）,14
+por_privilege_source_conf,用户权限接口源配置表,portal_02,§4.1 配置表,config_code/config_name/privilege_source_flag权限源/config_type权限范围，属接口源切换配置,（技术配置）,9
+por_privilege_user_group,用户组,portal_02,§4.3④权限分组,group_name/group_code/group_type普通临时/group_status，属权限用户组定义，无业务主体与度量,（权限配置）,9
+por_sys_role_resource,角色资源表,portal_02,§4.3②仅ID对ID,role_id+resource_id+selected_zh/selected_en/sequence，仅ID关联与选择标识,（权限关联）,7
+por_sys_role_resource_20221101,角色资源表,portal_02,§4.3②仅ID对ID+快照副本,字段集与 por_sys_role_resource 7 字段全等（脚本 diff 实测），属同一角色资源关联的时点快照,（权限关联·快照）,7
+por_system_role_sub_admin_info,角色二级管理员关联表,portal_02,§4.3④权限授权,role_id+sub_admin_system_code+sub_admin_type+sub_admin_data，属二级管理员授权配置,（权限配置）,7
+por_user_expand_permission,拓展权限表,portal_02,§4.3④权限授权,user_id+menu_id/organ_data/brand_no授权串+permission_status+invalid_time，属拓展授权配置,（权限配置）,12
+por_user_wholesaler_privilege,批发客户权限配置表,portal_02,§4.3④权限授权（对照②）,employee_code+data_code/data_name，左侧为身份、右侧客户名称系展示冗余，整表语义为授权绑定（非业务实体关系），属权限配置,（权限配置）,8
