@@ -1,0 +1,10 @@
+﻿表英文名称,表中文名称,数据库名,SS-01判定口径,字段形态证据,标签,字段数
+por_user_index_privilege,用户指标设置表,portal_02,§4.3⑨用户偏好,system_code+user_id+data_code/data_name+data_set（1是/-1否）指标开关，属用户级指标显示偏好，非指标口径定义,（技术实现表·用户偏好）,10
+por_user_index_privilege_20221201,用户指标设置表,portal_02,§4.3⑨用户偏好+快照副本,字段集与 por_user_index_privilege 10 字段全等（脚本 diff 实测），属同一配置的时点快照,（技术实现表·快照）,10
+bc_stop_capture,数据迁移表（无业务含义）,scs_ssp,§4.1 技术实现/§5陷阱6单字段小表,仅 tableName 一个字段（表名清单），无业务实体、无度量；单字段小表按最小语义判，不外推实体结构,（技术实现表·迁移辅助）,1
+im_msg_config_receiving_record,消息规则接收记录表,scs_ssp,§4.1 接口/推送状态日志,task_batch_no任务批次+rule_code/sub_rule_code+send_api/send_param/send_result+send_flag，属消息推送任务执行记录,（技术/推送状态）,17
+mysql_sequence,序列表,scs_ssp,§4.1 序列表,seq_name/current_val/increment_val 三字段，典型数据库序列，无业务实体,（技术实现表·序列）,3
+ssp_dict,ssp字典表,scs_ssp,§4.3⑤技术字典,parent_code/code/name/code_type/type（系统/普通）/status，通用码表，无颜色/尺码/品类等业务维度语义,（技术字典）,15
+ssp_file,附件表,scs_ssp,§4.1 技术实现/§4.3②仅键关联,original_file_name/file_path/file_size/oss_obj_id/oss_bucket_id+related_id/module_type，附件存储技术层，无业务实体与度量,（技术实现表·附件存储）,15
+seal_info,报告模板表,scs_tds,§4.1 配置表/§5陷阱2,"seal_id+field_type（person_sign/corp_seal/corp_seal_cross_page）+business_id场景码+open_corp_id+position_keyword+sign_task_subject，属签章集成配置；源名""报告模板表""与字段不符，按字段实义判",（技术配置·签章）,13
+tds_file,附件表,scs_tds,§4.1 技术实现/§4.3②仅键关联,file_path/oss_obj_id/part_upload_id/part_complete_flag+related_id/module_type，附件存储技术层；与 ssp_file 同形异库（多分片两字段），口径统一,（技术实现表·附件存储）,17
