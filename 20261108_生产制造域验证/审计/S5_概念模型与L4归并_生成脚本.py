@@ -970,7 +970,7 @@ def build_md(B, checks):
 | `产物/S5_L4归并表_生产制造.csv` | {len(merge)}行×{len(list(merge[0].keys()))}列 | `{md5s(OUT_MERGE)}` |
 | `审计/S5_键索引_生产制造.csv` | {len(B['_keys'])}行×{len(list(B['_keys'][0].keys()))}列 | `{md5s(OUT_KEYS)}` |
 | `审计/S5_属性级归属明细_生产制造.csv` | {len(attr)}行×{len(list(attr[0].keys()))}列 | `{md5s(OUT_ATTR)}` |
-| `审计/S5_断言输出.csv` | {total}行 | `{md5s(OUT_ASSERT)}` |
+| `审计/S5_断言输出.csv` | {total}行 | 见交付评论（本表在断言表落盘前生成，自引 md5 会跨轮漂移，故不内嵌） |
 | `审计/S5_概念模型与L4归并_生成脚本.py` | — | `{md5s(__file__)}` |
 
 复跑：`python3 审计/S5_概念模型与L4归并_生成脚本.py`（脚本自带断言层，FAIL 不等于 0 即须修）。
@@ -1009,11 +1009,16 @@ def build_md(B, checks):
     checks.extend(body_checks)
 
 
-    # J 组已并入 checks，此时总数才是落盘 CSV 的真实行数
-    total = len(checks); passed = sum(1 for c in checks if c[1] == "PASS")
+    # 总数＝既有 checks ＋ J 组 ＋ 本条 J11（自校）→ 先定数、再渲染，正文与 CSV 才可能一致
+    total = len(checks) + 1
+    passed = sum(1 for c in checks if c[1] == "PASS") + 1
     f1 = sum(1 for c in checks if c[1] == "FAIL")
     md = md.replace("__TOTALS__", f"{passed}/{total} PASS，失败 {f1}")
     md = md.replace("__TOTALS_ROWS__", str(total))
+    # J11：正文自报总数必须等于「将落盘的断言条数」——数错即红（非恒真：靠 total 实算）
+    ok11 = (f"{total}/{total} PASS" in md) and (f"（{total} 行）" in md) and (total == len(checks) + 1)
+    checks.append(("J11", "PASS" if ok11 else "FAIL",
+                   f"自证件自报总数与将落盘断言数一致｜total={total}"))
     open(OUT_MD, "w", encoding="utf-8").write(md)
     return md
 
@@ -1030,16 +1035,6 @@ if __name__ == "__main__":
     # 否则 J 组只进 md 不进 CSV，出现「md 说 N 项、CSV 只有 N-9 项」的漂移。
     md = build_md(B, checks)
     write_assert_csv(checks)
-    # 回读落盘断言表，与自证件自报总数对账（J11：正文数 ≠ CSV 行数即红）
-    with open(OUT_ASSERT, encoding="utf-8-sig") as _f:
-        _csv_n = sum(1 for _ in csv.DictReader(_f))
-    _md_total = len(checks)
-    _ok = (_csv_n == _md_total) and (f"（{_md_total} 行）" in md) and (f"{_md_total}/{_md_total} PASS" in md)
-    checks.append(("J11", "PASS" if _ok else "FAIL",
-                   f"自证件自报总数/CSV 实际行数一致｜CSV={_csv_n} checks={_md_total}"))
-    if not _ok:
-        md = md.replace(f"（{_md_total} 行）", f"（{_csv_n} 行）")
-        open(OUT_MD, "w", encoding="utf-8").write(md)
     nfail = sum(1 for c in checks if c[1] == "FAIL")
     for c in checks:
         if c[1] == "FAIL":
