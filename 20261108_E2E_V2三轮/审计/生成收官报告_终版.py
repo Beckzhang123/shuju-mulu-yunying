@@ -229,16 +229,59 @@ doc.add_paragraph().add_run(
     '不是"体系能不能跑通"。').bold = True
 doc.add_paragraph()
 
-doc.add_heading('八、遗留与下轮候选', 1)
+doc.add_heading('八、批末 25% 语义抽检结果（任务书④·已执行）', 1)
+doc.add_paragraph().add_run(
+    '结论：**零硬性翻案 → 抽检通过**。79 表抽 20 表（25.3%），按语义维度分槽抽样。').bold = True
+doc.add_paragraph()
+tb(['判定', '数量', '说明'],
+   [['合理', '14', 'R1 的 NC 凭证快照→明细、报表成品→附表、调整数据→调整数据表；R2 维度映射→主表；R3 底稿降级、汇率新建'],
+    ['存疑但可解释', '1', 'tbl_wms_allocation 表中文名「（无业务含义）」但画像判非业务表=否 —— 字段实为业务单据形态，'
+                          '「无业务含义」应理解为「表名无语义」而非「表无业务内容」，自洽'],
+    ['存疑（处置正确）', '1', 'H1 t_vat_additional_charges_drafts —— 处置全通过（④内保留/无L4箭头/③未造行/暂缓指针可解析）；'
+                            '且 QC 独立取证支持 H1 申报方向：本表字段与 014「增值税附加税信息」23 属性高度同构'],
+    ['存疑', '4', '见下']])
+doc.add_paragraph()
+doc.add_paragraph('存疑 4 条（2 条中风险）', style='Heading 2')
+doc.add_paragraph('① **R2 商场扣费 6 行 L4 语义**（中风险·但涉 MUL-98 人工裁定，不翻案）：'
+                  '当前挂「商场扣费名目设置」（014 仅 19 属性，为扣费配置字典：会计科目/是否系统初始参数设置），'
+                  '而同 L3 下「商场门店结算扣费」105 属性含店铺编码/结算单据编号/调整日期——'
+                  '与「店铺×年月×NC品牌部调整金额/扣率」高度吻合。**已提请 Owner 复核，记录于 MUL-112 第四节**。')
+doc.add_paragraph('② **TBL_IIF_WAREHOUSE_BILL_DETAIL**（低）：表名「开单汇总」vs L4 名「开单汇总明细信息」，'
+                  '字段实测为货品级（明细粒度）→ **L4 名反而更贴内容**；判主表可议，但带导入批次/原始ID 属清洗中间态唯一载体，可接受。')
+doc.add_paragraph('③ **FR_INVEST_REALTIME_FEE**（低·R1）：摊销明细判「附表」而非「明细」，结论一致（挂载不新建），仅类名粒度可商榷。')
+doc.add_paragraph('④ 见下 R-Q1 增量。')
+doc.add_paragraph()
+doc.add_paragraph('★ R-Q1 增量 1 条（结论对、证据假）', style='Heading 2')
+doc.add_paragraph('`审计/R1/R1_S34_执行脚本.py:412` 写 `\'/\'.join(r[\'fourq_hits\']) or \'Q2\'`——'
+                  '**四问全 N 时兜底填 Q2**，使 `RSV_REPORT_STATS_OTHER` 行文本声称「四问 Q2=Y」，'
+                  '而其四问列实测 Q1-Q4 全 N、命中项「无」。')
+doc.add_paragraph('· **影响面**：R1 1/56 行（R2 0/15、R3 0/8）')
+doc.add_paragraph('· **结论正确性**：该行结论没错（附表降级靠「名称词=利润表」命中首例类，四问全N不阻碍降级），错的是**证据文本伪造了 Q2**')
+doc.add_paragraph('· **断言盲区**：A14 只校验「依据非空且含 R-N3」，A15 只校验「新建行四问全N」，**无任何断言校验「文本声称的Q与四问列一致」**')
+doc.add_paragraph('· **处置**：已派 fix-runner（改一格 + 新增 A14b 断言并内建可失败性自证）')
+doc.add_paragraph()
+doc.add_paragraph('抽样方法学教训（QC 自报踩了两版坑）', style='Heading 2')
+doc.add_paragraph('v1 按表名去重取跨库同族 → **R1 的 13 个同名族吃满 12 个名额**，20 表几乎只覆盖一个语义维度；'
+                  'v2 分桶配额 → R2 的 5 张全落 mall 两族，3 个 L3 与其余 2 族未覆盖；'
+                  '**v3 显式槽位**（每槽对应一个语义维度，逐槽填一表）才达成覆盖。')
+doc.add_paragraph().add_run(
+    '教训：分层抽检必须先声明「要覆盖哪几个语义维度」→ 按维度分槽位 → 最后才按配额补足。'
+    '仅按比例或风险排序，会让高同质族吃满名额。**这条在 QC 已被告知「禁只抽看起来没问题的」之后仍然发生**，'
+    '说明靠提醒不够，须落到抽样器逻辑。').bold = True
+doc.add_paragraph()
+
+doc.add_heading('九、遗留与下轮候选', 1)
 doc.add_paragraph('① **COV-1（阈值≥2）与 COV-3（阈值≥1）标准不一致**：两者职责不同（COV-1=下界宁松／COV-3=上界宁严），'
                   '不主张统一数字，建议在条款中**分别标注职责**。P2。')
 doc.add_paragraph('② **COV-3 语义比对精度边界**：现行「二元组重叠＋排除通用词」，同族词替换（如 R3-8→R3-2 靠「类型」重合）'
                   '需靠词表扩充而非提阈（提阈会误杀正当引用）。根本解为「引用集整体签名」或「最佳匹配排序」，P2。')
-doc.add_paragraph('③ **批末 25% 语义抽检**：因 S8/S9 复查优先级更高而全程顺延，建议三轮全链收口后一次性执行。')
+doc.add_paragraph('③ **批末 25% 语义抽检**：**已执行**（2026-11-08，79 表抽 20 表 = 25.3%）。'
+                  '结论 **零硬性翻案**（合理 14／存疑但可解释 1／存疑处置正确 1／存疑 4）。'
+                  '详见第八节。')
 doc.add_paragraph('④ **S34 决策列与存量状态列矛盾**（R2/R3 连续）：已升级为 S34 站已知缺陷，须写入其派发模板。')
 doc.add_paragraph()
 
-doc.add_heading('九、证据索引（全部可复跑）', 1)
+doc.add_heading('十、证据索引（全部可复跑）', 1)
 doc.add_paragraph('· 任务夹：`20261108_E2E_V2三轮/{输入,产物,审计}/`')
 doc.add_paragraph(f'· 三轮 S10 结果回写台账：R1 {l1[0]}/{l1[1]}、R2 {l2[0]}/{l2[1]}、R3 {l3[0]}/{l3[1]} 条 commit 经实测可取')
 doc.add_paragraph('· 派发自动化（含 6 类硬条）：`03_审计/派发自动化.py`')
@@ -248,7 +291,7 @@ doc.add_paragraph('· R-D1 签章件：S8 三份、S9 三份（含 R2 修复后�
 doc.add_paragraph('· 三轮 S10 报告：`产物/R{1,2,3}/*_S10_运营终审报告_财务管理.md`')
 doc.add_paragraph()
 
-doc.add_heading('十、报告说明', 1)
+doc.add_heading('十一、报告说明', 1)
 doc.add_paragraph('本报告全部数字**脚本现取**（非手抄）；台账 commit 可取性经 `git cat-file -e` 逐条实测；'
                   '未达成项与遗留问题已如实列于第五节与第七节，**未虚报**。')
 doc.add_paragraph('晨审责任人：南山。')
