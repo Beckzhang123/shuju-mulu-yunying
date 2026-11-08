@@ -32,6 +32,14 @@ def ruled_ok(table, cand):
     # 裁定优先：只要该表有裁定，即按裁定结论自动（即使裁定改判了候选）
     return table in RULED
 
+MINGXI=('明细','详情','子表')
+def is_mirror_pair(tables):
+    # 两表同名跨库
+    if len(tables)!=2: return False
+    names={t.get('表名','') for t in tables}
+    dbs={t.get('库名','') for t in tables}
+    return len(names)==1 and len(dbs)==2
+
 def decide(rows, known):
     by_cand=defaultdict(list)
     for x in rows: by_cand[x.get('候选L4','?')].append(x)
@@ -44,6 +52,7 @@ def decide(rows, known):
         m=re.search(r'(\d{2,3})', score_txt)
         score=int(m.group(1)) if m else 0
         cnt=len(by_cand[cand])
+        mirror = is_mirror_pair(by_cand[cand]) and not any(k in cand for k in MINGXI)
         inreg = in_catalog(cand, known)
         _t=x.get('表名','')
         if ruled_ok(_t, cand):
@@ -57,6 +66,8 @@ def decide(rows, known):
             d,code='人工','H1'
         elif cnt>=3 and inreg_or_s6(x):
             d,code='自动','A2'
+        elif mirror and zero:
+            d,code='自动','A5'
         elif inreg and score>=80 and zero:
             d,code='自动','A3'
         elif not inreg and cnt==1:
