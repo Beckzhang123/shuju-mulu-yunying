@@ -2,14 +2,14 @@
 db_uc_scm,uc_user_last_online,用户在线历史表,11,技术/日志,,H2-无候选,,TECH,技术日志表：记录系统行为，非业务对象,排除(非业务)
 db_uc_scm,uc_user_factory,用户厂区权限表,8,配置/权限,厂区信息,A8-子树命中,/业务数据目录/生产制造/生产计划排程/均布计划,AUTH,权限/授权/角色配置：系统安全机制，非业务对象,排除(非业务)
 db_uc_scm,uc_user_division,用户事业部权限表,8,配置/权限,,H2-无候选,,AUTH,权限/授权/角色配置：系统安全机制，非业务对象,排除(非业务)
-db_uc_scm,uc_announcement,公告表,10,一般,,H2-无候选,,BIZ,R-A17翻判：业务文本字段 2 个（原判 UIPREF：公告/通知：系统通知功能，非业务对象）,进入挂载面
+db_uc_scm,uc_announcement,公告表,10,一般,,H2-无候选,,UIPREF,公告/通知：系统通知功能，非业务对象,排除(非业务)
 db_uc_scm,uc_user_gender,用户性别关系维护表,8,关系型,,H2-无候选,,SYSADMIN,系统用户/组织权限：账号体系数据，非业务对象,排除(非业务)
 db_uc_scm,bl_wms_welfare_shoe_out,福利鞋包出库单主表,17,主表/档案,,H2-无候选,,BIZ,,进入挂载面
 db_uc_scm,bl_wms_welfare_shoe_in,福利鞋包入库单主表,17,主表/档案,入库单,A8-子树命中,/业务数据目录/生产制造/生产库存/入库管理,BIZ,,进入挂载面
 db_uc_scm,uc_user,用户表,16,主表/档案,用户类型信息,A8-子树命中,/业务数据目录/生产制造/生产标签/盒条码信息,SYSADMIN,系统用户/组织权限：账号体系数据，非业务对象,排除(非业务)
 db_uc_scm,uc_data_privilege,数据权限配置表,9,配置/权限,,H2-无候选,,AUTH,权限/授权/角色配置：系统安全机制，非业务对象,排除(非业务)
 db_uc_scm,itg_search_udata,用户保存查询条件,6,一般,,H2-无候选,,UIPREF,用户偏好/会话状态：系统功能数据，非业务对象,排除(非业务)
-db_uc_scm,uc_favorite,用户收藏夹,10,配置/权限,,H2-无候选,,BIZ,R-A17翻判：业务文本字段 2 个（原判 UIPREF：用户偏好/会话状态：系统功能数据，非业务对象）,进入挂载面
+db_uc_scm,uc_favorite,用户收藏夹,10,配置/权限,,H2-无候选,,UIPREF,用户偏好/会话状态：系统功能数据，非业务对象,排除(非业务)
 db_uc_scm,bl_wms_welfare_shoe_in_dtl,福利鞋入库单从表,11,明细/从表,入库单,A8-子树命中,/业务数据目录/生产制造/生产库存/入库管理,BIZ,,进入挂载面
 db_uc_scm,uc_project,项目表,10,一般,实验室检验单检验项目明细,A8-子树命中,/业务数据目录/生产制造/品质控制/实验室检验,BIZ,,进入挂载面
 db_uc_scm,bl_wms_welfare_shoe_out_dtl,福利鞋包出库单从表,12,明细/从表,,H2-无候选,,BIZ,,进入挂载面
@@ -54,7 +54,7 @@ portal_02,por_system_role_sub_admin_info,角色二级管理员关联表,7,关系
 portal_02,por_dd_app_system_user,钉钉app_system_user关系表,6,关系型,,H2-无候选,,SYSADMIN,系统用户/组织权限：账号体系数据，非业务对象,排除(非业务)
 portal_02,por_sys_role_resource_20221101,角色资源表,7,一般,,H2-无候选,,AUTH,权限/授权/角色配置：系统安全机制，非业务对象,排除(非业务)
 portal_02,por_privilege_source_conf,用户权限接口源配置表,9,配置/权限,,H2-无候选,,AUTH,权限/授权/角色配置：系统安全机制，非业务对象,排除(非业务)
-portal_02,por_automate_position_info,excel生成原始岗位表,26,主表/档案,,H2-无候选,,BIZ,R-A17翻判：业务文本字段 6 个（原判 WORKFLOW：流程引擎/规则配置：系统自动化配置，非业务对象）,进入挂载面
+portal_02,por_automate_position_info,excel生成原始岗位表,26,主表/档案,,H2-无候选,,BIZ,R-A19翻判(L2-受控标识≥5)：标识12/长文0（原判 WORKFLOW）,进入挂载面
 portal_02,por_bpc_msg_record,权限中台下发消息表,10,配置/权限,,H2-无候选,,AUTH,权限/授权/角色配置：系统安全机制，非业务对象,排除(非业务)
 portal_02,por_privilege_info_bk20230717,角色数据权限配置数据,14,配置/权限,,H2-无候选,,AUTH,权限/授权/角色配置：系统安全机制，非业务对象,排除(非业务)
 portal_02,por_automate_primitive_position,原始岗位表,15,主表/档案,,H2-无候选,,WORKFLOW,流程引擎/规则配置：系统自动化配置，非业务对象,排除(非业务)

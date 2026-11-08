@@ -30,11 +30,16 @@ def judge(cn, en, fields=None):
     for c2, pat, w in RULES:
         if re.search(pat, c) or re.search(pat, e):
             cat, why = c2, w; break
-    # R-A17 覆盖：即使结构像系统表，业务文本字段≥2 → 翻判业务表
-    if cat != 'BIZ' and fields:
-        n=len([f for f in fields if f and BIZ_TEXT_PAT.search(str(f)) and not GENERIC.match(str(f).strip())])
-        if n>=2:
-            return 'BIZ', f'R-A17翻判：业务文本字段 {n} 个（原判 {cat}：{why}）'
+    # R-A19 分层判据覆盖（取代 R-A17 粗判）
+    if fields:
+        import importlib.util as _iu
+        _spec=_iu.spec_from_file_location('r19', f'{REPO}/20261108_生产制造域验证/审计/R_A19_文本判据分层.py')
+        _m=_iu.module_from_spec(_spec); _spec.loader.exec_module(_m)
+        verdict, layer, detail = _m.judge(cn, en, fields)
+        if verdict=='业务表' and cat!='BIZ':
+            return 'BIZ', f'R-A19翻判({layer})：标识{detail["标识"]}/长文{detail["长文"]}（原判 {cat}）'
+        if verdict=='非业务表' and cat=='BIZ':
+            return 'BIZ', ''  # 原本未排除，保持
     return cat, why
 def main():
     rows=list(csv.DictReader(open(f'{REPO}/20261108_生产制造域验证/产物/S2_画像预判.csv',encoding='utf-8-sig')))
