@@ -10,12 +10,24 @@ def run(a):
     p = subprocess.run(['multica', *a], capture_output=True, text=True)
     try: return json.loads(p.stdout)
     except Exception: return None
-issues = sys.argv[1:] or [i['identifier'] for i in (run(['issue','list','--limit','100','--output','json']) or {}).get('issues', []) if i.get('status_category') not in ('done','cancelled')]
+def all_issues():
+    """分页取全量议题。CLI 单次上限 100 且按 position 排序，活跃议题可能落在首页之外——
+    只取首页会得到「0 议题/0 违规」的假绿（2026-11-08 巡检发现：total=123 而首页 100 条全 done）。"""
+    out, off = [], 0
+    while True:
+        d = run(['issue','list','--limit','100','--offset',str(off),'--output','json']) or {}
+        page = d.get('issues', [])
+        out += page
+        if not d.get('has_more') or not page: break
+        off += len(page)
+    return out
+issues = sys.argv[1:] or [i['identifier'] for i in all_issues() if i.get('status_category') not in ('done','cancelled')]
 viol = []
 for iid in issues:
     d = run(['issue','get',iid,'--output','json'])
     if not d: continue
-    cs = run(['issue','comment','list',iid,'--roots-only','--summary','--output','json']) or {}
+    # 必须取全文：--summary 会把评论截到 ~200 字，QC 链接常在正文后半段 → 断言1/2/3 假阳性
+    cs = run(['issue','comment','list',iid,'--compact','--output','json']) or {}
     cs = cs if isinstance(cs, list) else cs.get('comments', [])
     delivered = [c for c in cs if '交付' in str(c.get('body') or c.get('content') or '')[:12]]
     qc_seen = any(MD_LINK.search(str(c.get('body') or c.get('content') or '')) for c in cs)
