@@ -27,6 +27,8 @@ RULED = {
  'CBS_CEB_PURPOSE':'资金CBS付款用途',
  # ADJ-01（2026-11-08 南山裁定）：财务域新建「销售订单终端扣费信息」，不跨域挂生产制造「销售订单明细」
  'STA_SOURCE_FAS_SALE_DEDUCT':'销售订单终端扣费信息',
+ # ADJ-03（2026-11-08 南山裁定）：仓库开单汇总非明细，改名「仓库开单汇总信息」
+ 'TBL_IIF_WAREHOUSE_BILL_DETAIL':'仓库开单汇总信息',
 }
 def ruled_ok(table, cand):
     # 裁定优先：只要该表有裁定，即按裁定结论自动（即使裁定改判了候选）
