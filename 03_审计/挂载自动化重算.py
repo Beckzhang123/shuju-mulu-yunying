@@ -33,6 +33,8 @@ RULED = {
  'tbl_fin_trader_warehouse_relation':'商家仓库对应信息',
  # ADJ-05（2026-11-08 南山裁定）：L3子树优先，复用 在册「调拨申请单」
  'tbl_wms_allocation':'调拨申请单',
+ # ADJ-06（2026-11-08 南山裁定）：在册「汇率设置」口径优先（同域已挂同实体）
+ 'BIP_BD_EXCHANGERATE':'汇率设置',
 }
 def ruled_ok(table, cand):
     # 裁定优先：只要该表有裁定，即按裁定结论自动（即使裁定改判了候选）
