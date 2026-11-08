@@ -27,7 +27,11 @@ import sys
 
 import pandas as pd
 
-REPO = "/home/knodo/catalog-workspace"
+# REPO 由脚本自身位置推导（本文件位于 <REPO>/20261108_生产制造域验证/审计/），
+# 不再写死绝对路径——否则在 git archive 隔离副本里复跑会把产出写回真源工作树。
+# 可用环境变量 REPO_ROOT 覆盖（第三层兜底）。
+REPO = os.environ.get("REPO_ROOT") or os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TASK = f"{REPO}/20261108_生产制造域验证"
 P1_PATH = f"{TASK}/产物/P1/S3S4_L3匹配_P1.csv"
 P2_PATH = f"{TASK}/产物/P2/S3S4_L3匹配_P2.csv"
@@ -303,13 +307,25 @@ for r in ROWS:
     rowcheck("object-matcher" not in r["复签席（logic-modeler）"], "E10c", f"row{r['序号']}",
              "复签席被执笔席代签（写者不能判自己）")
 
-# 规则版本：fb1986c 的待裁节不得被当规则执行
+# 上游规则/裁定漂移守卫：S6 定稿件基于「ADJ-17 待裁定」这一前提；
+# 一旦裁定落地（R-A19 取代 R-A17），S6 的 14 行口径即失效，必须报警而不是静默通过。
 rules_txt = open(RULES_MD, encoding="utf-8").read()
-check("R-A17 补充" in rules_txt and "待南山裁定" in rules_txt, "E11a",
-      "规则正文含「R-A17 补充·待南山裁定」一节")
-check(ledger.get("ADJ-17", {}).get("状态") == "待裁定", "E11b",
-      f"ADJ-17 状态={ledger.get('ADJ-17',{}).get('状态')}（须待裁定，本批不执行）")
-# 本脚本不得引用该待裁节作为判定依据
+adj17_state = ledger.get("ADJ-17", {}).get("状态")
+
+check(adj17_state == "待裁定", "E11b",
+      f"【上游漂移守卫】ADJ-17 台账状态={adj17_state}。"
+      f"S6 定稿件（14 行）建立在「ADJ-17 待裁定、uc_announcement 仍按业务表计」这一前提上；"
+      f"若该状态已非「待裁定」，说明裁定已落地，S6 的 14 行口径需按新裁定重出，"
+      f"本断言此时**应红**（红＝提示上游已变，不是脚本出错）")
+
+# R-A19 是否已入库（ADJ-17 裁定的沉淀规则）
+ra19_in = "R-A19" in rules_txt
+check(not ra19_in, "E11a",
+      f"【上游漂移守卫】规则正文{'已' if ra19_in else '未'}含 R-A19 分层判据。"
+      f"ADJ-17 若已裁 C（R-A19 入库并取代 R-A17），则 uc_announcement 判非业务、"
+      f"S6 第 7 行须移出业务面 —— 该断言此时应红（提示需重出 S6，非脚本缺陷）")
+
+# 本脚本不得把 R-A17 待裁节当判定依据引用
 _src = open(__file__, encoding="utf-8").read()
 check("R-A17 补充" not in _src.replace("R-A17 补充·待南山裁定", "").replace('"R-A17 补充"', ""), "E11c",
       "本脚本未把待裁节当判定依据引用")
@@ -362,6 +378,14 @@ if os.path.exists(REG):
 else:
     check(False, "E15a", "复签登记件 审计/S6_复签登记.csv 不存在")
 check(len(CONFLICTS) >= 1, "E13b", f"冲突清单登记数≥1｜实测={len(CONFLICTS)}")
+
+# ---- 落盘前闸门：断言已红则不写任何产物（防「失败也落盘」污染工作树）
+_bad_pre = sum(1 for _, st, _ in _CHECKS if st == "FAIL")
+if _bad_pre or _ROWFAILS:
+    print(f"\n=== 落盘前置闸门拦下：全局 {_bad_pre} 红 + 逐行 {len(_ROWFAILS)} 红 → 不写产物 ===")
+    for c, st, m in [x for x in _CHECKS if x[1] == "FAIL"]:
+        print(f"    [FAIL] {c} {m[:110]}")
+    sys.exit(1)
 
 # ---- 落盘
 os.makedirs(os.path.dirname(OUT_LEDGER), exist_ok=True)
@@ -436,7 +460,7 @@ md = f"""# S6 双签自证件（生产制造域·MUL-113）
 | E8 | 新建实体名与 614 在册零撞名（R-N1） | PASS |
 | E9 | 决策 ⇔ 是否新增实体 映射一致 | PASS |
 | E10a–E10c | 执笔已签 / 复签标独立 commit 12a782c / **未被执笔席代签** | PASS |
-| **E11a–E11c** | 规则含待裁节 / ADJ-17=待裁定 / **本脚本未引待裁节作判据** | PASS |
+| **E11a–E11c** | **上游漂移守卫**：ADJ-17 仍待裁定 / R-A19 未入库 / 本脚本未引待裁节作判据（裁定一旦落地，E11a／E11b 应红以提示重出 S6） | PASS |
 | E12 | 全部输出路径含 S6_（白名单） | PASS |
 | E13a–E13b | 冲突清单每行标「未裁·登记不自裁」 | PASS |
 | **E15a–E15f** | **复签登记件**：≥2 行含历史 / 同时含 12a782c 与 abd47cf / 末行为最新 / **台账栏须冻结在签署时点、不得被改成最新** | PASS |
