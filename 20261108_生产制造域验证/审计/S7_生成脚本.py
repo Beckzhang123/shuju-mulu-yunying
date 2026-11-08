@@ -43,7 +43,9 @@ OUT_CARD = f"{OUTDIR}/S7_人工裁定卡_生产制造.csv"
 OUT_A2 = f"{OUTDIR}/S7_自动挂载报备清单_生产制造.csv"
 OUT_BANDS = f"{OUTDIR}/S7_三档明细_生产制造.csv"
 OUT_RULES = f"{OUTDIR}/S7_逐规则贡献度_生产制造.csv"
+OUT_SENS = f"{OUTDIR}/S7_档位敏感性_生产制造.csv"
 OUT_ASSERT = f"{AUDDIR}/S7_断言输出.csv"
+OUT_INJECT = f"{AUDDIR}/S7_注入必红_生产制造.csv"
 OUT_MD = f"{AUDDIR}/S7_自证件.md"
 
 BASELINE1 = "c4b0b07"      # S6 定稿台账基线
@@ -55,8 +57,8 @@ RULES_VER = "K16@fb1986c"
 CONSULT = "ARCH-20261108-01｜采纳=A′｜偏离=无"
 BOUNDARY = "AA-06/SS-04｜结论=边界内｜依据=最近验证 2026-11-08 E2E-V2（R2-S7/R3-S7 自证件仓内可取）"
 
-R_U3 = ("本席复述：对 S6 定稿的 14 张业务表，按 R-A 规则集（A1–A5/H1–H4）逐表定档，"
-        "只出挂接方案不写库；4 行待裁原样带出落人工，分值实测、防线逐条过。")
+R_U3 = ("本席复述：修复 S7 逐规则贡献度——9 条规则改代码实算可失败判定，增『字面满足集／实际归档集』双列，"
+        "修正 A3 表述；不自行定 A/H 优先级、不改三档归档（14 行、待裁仍人工）。")
 
 # ---------------------------------------------------------------- 工具
 def md5_file(p):
@@ -224,7 +226,12 @@ OUT_CARD_COLS = [
 
 OUT_A2_COLS = ["序号", "候选实体", "命中表清单", "表数", "A2条件核对", "报备结论", "可推翻说明"]
 OUT_BANDS_COLS = ["档位", "规则编号", "行数", "序号清单", "表清单", "说明"]
-OUT_RULES_COLS = ["规则编号", "档位", "命中表数", "序号清单", "触发状态", "说明"]
+OUT_RULES_COLS = ["规则编号", "档位", "字面满足表数", "字面满足序号", "实际归档表数",
+                  "实际归档序号", "触发状态", "说明"]
+OUT_SENS_COLS = ["口径", "规则优先级假设", "自动行数", "自动率", "自动序号",
+                 "人工行数", "人工序号", "说明"]
+OUT_INJECT_COLS = ["注入项", "注入动作", "正常实算集", "注入后集", "表内触发状态",
+                   "注入后推算状态", "断言返红", "结论"]
 
 CHECKS = []
 def check(cid, item, expected, actual, pass_cond):
@@ -296,18 +303,29 @@ for r in ledger:
             reason += "；若按五级刻度 L1=95，亦因防线②③触发不得自动"
         if no == 14:
             reason = ("A4 候选 L4「电脑号信息」已由 ADJ-16 裁定可继承，但 L3 落位未给（防线③④触发）"
-                      "→仍落人工 H1，不放行")
+                      "→仍落人工 H1，不放行；A4 字面成立（L4 已裁）、H1 字面成立，归档 H1")
+        else:
+            reason += "；H4 字面亦成立（原判人工档），归档按 H1 更具体归因"
     elif cfg["defense"][4]:
         band, role = "H1", "人工裁决"
-        reason = "防线真触发→人工档"
+        reason = "防线真触发→人工档；H4 字面亦成立（原判人工档），归档按 H1 更具体归因"
     elif has_adj:
         if score >= 85:
             band, role = "A1", "自动（免人工）"
             reason = (f"分值 {score}≥85 且防线零触发→A1；该 95 分由「有裁定×已在册」产生，"
-                      f"与 A4 同源（{adj}），非独立机器高分")
+                      f"与 A4 同源（{adj}），非独立机器高分；同时字面满足 A3（在册·零触发·95 分），"
+                      f"归档按 A1（满足≠归档）")
         else:
             band, role = "A4", "自动（免人工）"
-            reason = f"南山裁定（{adj}，状态=已生效）直接继承，无需二次判断"
+            if decision == "新建" and same_n == 2:
+                add = "；同时字面满足 H3（弱簇新建：不在册∧同候选=2∧零触发），归档按现行 A4 优先（优先级待第 6 题裁定）"
+            elif decision == "新建" and same_n == 1:
+                add = "；同时字面满足 H2（新建首例：不在册∧同候选=1∧零触发），归档按现行 A4 优先（优先级待第 6 题裁定）"
+            elif decision == "随主表":
+                add = "；随主表不立实体，不参与 H2/H3 判定"
+            else:
+                add = ""
+            reason = f"南山裁定（{adj}，状态=已生效）直接继承，无需二次判断{add}"
     else:
         band, role = "H4", "人工裁决"
         reason = "无裁定兜底→原人工裁决档"
@@ -368,6 +386,7 @@ for r in ledger:
         "判定角色": role, "S6状态": status, "待裁标记": r["待裁标记"],
         "_adj": adj, "_in_reg": in_reg, "_cand": cand, "_path": path, "_attr_n": attr_n,
         "_score": score, "_band": band, "_defense": d, "_same": same, "_decision": decision,
+        "_db": db, "_tbl": tbl, "_fcn": set(fcn), "_bi": r["BI业务项"],
     })
 
 # 断言：档位枚举 / 待裁人工 / 自动可回溯
@@ -397,8 +416,110 @@ def tbls(arr):
 A1_rows = [x for x in rows_out if x["_band"] == "A1"]
 A4_rows = [x for x in rows_out if x["_band"] == "A4"]
 H1_rows = [x for x in rows_out if x["_band"] == "H1"]
-A4_cover = [x for x in rows_out if x["_adj"] and x["_band"] in BANDS_A]
 
+# ---- R-A 规则判定谓词（9 条全部代码实算；『未触发』只能是实算空集）
+def _a5_pred(x):
+    """A5 双载体：同候选 2 表 ∧ 同名跨库镜像 ∧ 同 BI ∧ 属性集 J≥0.8 ∧ 候选名不含明细。"""
+    if len(x["_same"]) != 2:
+        return False
+    if any(k in x["_cand"] for k in ("明细", "详情", "子表")):
+        return False
+    for y in rows_out:
+        if y["序号"] == x["序号"] or y["_cand"] != x["_cand"]:
+            continue
+        if y["_tbl"] != x["_tbl"] or y["_db"] == x["_db"]:
+            continue
+        if y["_bi"] != x["_bi"]:
+            continue
+        j = jac(x["_fcn"], y["_fcn"])
+        if j is not None and j >= 0.8:
+            return True
+    return False
+
+PREDS = OrderedDict([
+    ("A1", lambda x: x["_score"] >= 85 and not x["_defense"][4]),
+    ("A2", lambda x: len(x["_same"]) >= 3 and not x["_defense"][4]),
+    ("A3", lambda x: x["_in_reg"] and not x["_defense"][4] and x["_score"] >= 80),
+    ("A4", lambda x: bool(x["_adj"]) and adj_status.get(x["_adj"]) == "已生效"),
+    ("A5", _a5_pred),
+    ("H1", lambda x: x["_defense"][4]),
+    # H2/H3 的对象是「新建实体」，仅对 L4决策=新建 求值；随主表行不立实体、不参与（防同实体重复计数）
+    ("H2", lambda x: x["_decision"] == "新建" and not x["_in_reg"]
+                     and len(x["_same"]) == 1 and not x["_defense"][4]),
+    ("H3", lambda x: x["_decision"] == "新建" and not x["_in_reg"]
+                     and len(x["_same"]) == 2 and not x["_defense"][4]),
+    # H4 原判人工档＝标准三档（分值<70 或防线触发）
+    ("H4", lambda x: x["_score"] < 70 or x["_defense"][4]),
+])
+assert len(PREDS) == 9
+
+literal_sets = OrderedDict((r, [x for x in rows_out if p(x)]) for r, p in PREDS.items())
+archive_sets = OrderedDict((r, [x for x in rows_out if x["_band"] == r]) for r in PREDS)
+max_same = max(len(x["_same"]) for x in rows_out)
+
+def status_of(s):
+    return "已触发" if s else "未触发（实算空集）"
+
+def diff_note(rule):
+    lit = {x["序号"] for x in literal_sets[rule]}
+    arc = {x["序号"] for x in archive_sets[rule]}
+    return sorted(lit - arc), sorted(arc - lit)
+
+A4_over, A4_under = diff_note("A4")
+
+rules_out = [
+    dict(规则编号="A1", 档位="自动",
+         字面满足表数=len(literal_sets["A1"]), 字面满足序号=seqs(literal_sets["A1"]),
+         实际归档表数=len(archive_sets["A1"]), 实际归档序号=seqs(archive_sets["A1"]),
+         触发状态=status_of(literal_sets["A1"]),
+         说明="分值≥85+防线零触发。字面=归档 4 行；95 分全部来自『有裁定×已在册』，与 A4 同源"),
+    dict(规则编号="A2", 档位="自动",
+         字面满足表数=len(literal_sets["A2"]), 字面满足序号=seqs(literal_sets["A2"]),
+         实际归档表数=len(archive_sets["A2"]), 实际归档序号=seqs(archive_sets["A2"]),
+         触发状态=status_of(literal_sets["A2"]),
+         说明=f"实算同候选最大={max_same}<3 → 空集（非硬编码）"),
+    dict(规则编号="A3", 档位="自动",
+         字面满足表数=len(literal_sets["A3"]), 字面满足序号=seqs(literal_sets["A3"]),
+         实际归档表数=len(archive_sets["A3"]), 实际归档序号=seqs(archive_sets["A3"]),
+         触发状态=status_of(literal_sets["A3"]),
+         说明=f"字面满足 {seqs(literal_sets['A3'])}（95 分·在册·零触发），被更高档截获 → 实际归档=A1；"
+              f"修正 QC A14：旧说明称本批无达 80 分者，与实测 4 行 95 分不符（满足≠归档）"),
+    dict(规则编号="A4", 档位="自动",
+         字面满足表数=len(literal_sets["A4"]), 字面满足序号=seqs(literal_sets["A4"]),
+         实际归档表数=len(archive_sets["A4"]), 实际归档序号=seqs(archive_sets["A4"]),
+         触发状态=status_of(literal_sets["A4"]),
+         说明=f"ADJ 有效裁定字面 {len(literal_sets['A4'])} 行；实际归档 {len(archive_sets['A4'])} 行（A4 档）；"
+              f"差集={A4_over}（被 A1/H1 吸收：A1 吸收 5/8/9/13，H1 吸收 14）；A4 与 A1 同源"),
+    dict(规则编号="A5", 档位="自动",
+         字面满足表数=len(literal_sets["A5"]), 字面满足序号=seqs(literal_sets["A5"]),
+         实际归档表数=len(archive_sets["A5"]), 实际归档序号=seqs(archive_sets["A5"]),
+         触发状态=status_of(literal_sets["A5"]),
+         说明="实算无同名跨库镜像（同候选 2 表的 1/2、3/4 均为主从且同库）→ 空集（非硬编码）"),
+    dict(规则编号="H1", 档位="人工",
+         字面满足表数=len(literal_sets["H1"]), 字面满足序号=seqs(literal_sets["H1"]),
+         实际归档表数=len(archive_sets["H1"]), 实际归档序号=seqs(archive_sets["H1"]),
+         触发状态=status_of(literal_sets["H1"]),
+         说明="防线真触发 4 行（待裁 7/11/12/14），字面=归档"),
+    dict(规则编号="H2", 档位="人工",
+         字面满足表数=len(literal_sets["H2"]), 字面满足序号=seqs(literal_sets["H2"]),
+         实际归档表数=len(archive_sets["H2"]), 实际归档序号=seqs(archive_sets["H2"]),
+         触发状态=status_of(literal_sets["H2"]),
+         说明=f"字面满足 {seqs(literal_sets['H2'])}（新建首例：不在册∧同候选=1∧零触发）；"
+              f"现行归档按 A4 优先 → 归档 0；优先级待第 6 题裁定"),
+    dict(规则编号="H3", 档位="人工",
+         字面满足表数=len(literal_sets["H3"]), 字面满足序号=seqs(literal_sets["H3"]),
+         实际归档表数=len(archive_sets["H3"]), 实际归档序号=seqs(archive_sets["H3"]),
+         触发状态=status_of(literal_sets["H3"]),
+         说明=f"字面满足 {seqs(literal_sets['H3'])}（弱簇新建：不在册∧同候选=2∧零触发）；"
+              f"现行归档按 A4 优先 → 归档 0；优先级待第 6 题裁定"),
+    dict(规则编号="H4", 档位="人工",
+         字面满足表数=len(literal_sets["H4"]), 字面满足序号=seqs(literal_sets["H4"]),
+         实际归档表数=len(archive_sets["H4"]), 实际归档序号=seqs(archive_sets["H4"]),
+         触发状态=status_of(literal_sets["H4"]),
+         说明="原判人工档（分值<70 或防线触发）；字面=7/11/12/14，实际按 H1 更具体归因 → 归档 0"),
+]
+
+# ---- 第6题敏感性：A4 优先 vs H2/H3 优先（不自行定优先级，两口径并列）
 bands_out = [
     dict(档位="高置信自动", 规则编号="A1(4)+A4(6)", 行数=len(auto),
          序号清单=seqs(auto), 表清单=tbls(auto),
@@ -412,31 +533,57 @@ bands_out = [
          说明="三档之和=14（本批无非业务表参与挂接）"),
 ]
 
-rules_out = [
-    dict(规则编号="A1", 档位="自动", 命中表数=len(A1_rows), 序号清单=seqs(A1_rows),
-         触发状态="已触发", 说明="分值≥85+防线零触发；本批 4 行 95 分全部来自『有裁定×已在册』，与 A4 同源"),
-    dict(规则编号="A2", 档位="自动", 命中表数=0, 序号清单="—", 触发状态="未触发",
-         说明="同候选表数最大=2（1/2、3/4），<3，不满足簇内互证门槛"),
-    dict(规则编号="A3", 档位="自动", 命中表数=0, 序号清单="—", 触发状态="未触发",
-         说明="本批无『机器判定×已在册』达 80 分者；纯机器刻度最高 70"),
-    dict(规则编号="A4", 档位="自动", 命中表数=len(A4_cover), 序号清单=seqs(A4_cover),
-         触发状态="已触发", 说明="ADJ-09..16 直接裁定 10 行；其中 1,2,3,4,6,10 为 A4 主档，5,8,9,13 与 A1 叠加"),
-    dict(规则编号="A5", 档位="自动", 命中表数=0, 序号清单="—", 触发状态="未触发",
-         说明="无同名跨库镜像双载体；1/2、3/4 为主从非镜像"),
-    dict(规则编号="H1", 档位="人工", 命中表数=len(H1_rows), 序号清单=seqs(H1_rows),
-         触发状态="已触发", 说明="路径/业务系统/前方案冲突未决（含 4 行待裁）"),
-    dict(规则编号="H2", 档位="人工", 命中表数=0, 序号清单="—", 触发状态="未触发",
-         说明="新建实体均有南山裁定，已由 A4 承接"),
-    dict(规则编号="H3", 档位="人工", 命中表数=0, 序号清单="—", 触发状态="未触发",
-         说明="同候选=2 的 1/2、3/4 已由 ADJ-10 裁定，A4 优先"),
-    dict(规则编号="H4", 档位="人工", 命中表数=0, 序号清单="—", 触发状态="未触发",
-         说明="待裁行按 H1 实触发归因，未用兜底档"),
+CONFLICT_H = {1, 3, 6, 10}
+auto_h = [x for x in auto if x["序号"] not in CONFLICT_H]
+manual_h = [x for x in rows_out if x not in auto_h]
+sens_out = [
+    dict(口径="现行归档", 规则优先级假设="A4 裁定继承 > H2/H3（本件现行）",
+         自动行数=len(auto), 自动率=f"{len(auto)/14*100:.2f}%", 自动序号=seqs(auto),
+         人工行数=len(manual), 人工序号=seqs(manual),
+         说明="三档不变；A1×4＋A4×6"),
+    dict(口径="备选口径", 规则优先级假设="H2/H3 > A4",
+         自动行数=len(auto_h), 自动率=f"{len(auto_h)/14*100:.2f}%", 自动序号=seqs(auto_h),
+         人工行数=len(manual_h), 人工序号=seqs(manual_h),
+         说明=f"1/3/6/10 四行由自动转人工（H3×2＋H2×2）"),
+    dict(口径="区间", 规则优先级假设="待第 6 题裁定",
+         自动行数=f"{len(auto_h)}–{len(auto)}",
+         自动率=f"{len(auto_h)/14*100:.2f}%–{len(auto)/14*100:.2f}%",
+         自动序号="—", 人工行数=f"{len(manual)}–{len(manual_h)}", 人工序号="—",
+         说明="收官件按『区间＋口径』写，不写单点"),
 ]
+
+# ---- 注入必红：把『本应触发』的规则伪造为空集，确认状态断言能红
+def _status_consistent(sets, declared):
+    return all(status_of(sets[r]) == declared[r] for r in PREDS)
+
+declared = {r["规则编号"]: r["触发状态"] for r in rules_out}
+
+def _mutate(rule, value):
+    m = OrderedDict((r, list(literal_sets[r])) for r in PREDS)
+    m[rule] = value
+    return m
+
+inject_out = []
+for rule, val, action, desc in [
+    ("H2", [], "置空集", "H2 本应触发（字面 6,10）却被硬编码成未触发"),
+    ("A3", [], "置空集", "A3 本应触发（字面 5,8,9,13）却被硬编码成未触发"),
+    ("A2", [rows_out[0]], "注入伪非空", "A2 实算空集却被伪造为触发"),
+]:
+    m = _mutate(rule, val)
+    red = not _status_consistent(m, declared)
+    inject_out.append(dict(
+        注入项=rule, 注入动作=action, 正常实算集=seqs(literal_sets[rule]),
+        注入后集=seqs(val), 表内触发状态=declared[rule], 注入后推算状态=status_of(val),
+        断言返红="是" if red else "否", 结论="PASS" if red else "FAIL",
+    ))
+    # 证据：注入描述写入 注入动作 附注列（用 说明 不行，列固定；并入 注入项 文本）
+    inject_out[-1]["注入项"] = f"{rule}｜{desc}"
+
 
 # A2 报备（本批 0 命中）
 a2_out = [dict(序号=0, 候选实体="（无）", 命中表清单="—", 表数=0,
-               A2条件核对="同候选表数最大=2<3；候选未达 ≥3 表互证",
-               报备结论="A2 未触发，本批无自动报备项",
+               A2条件核对=f"实算：同候选最大={max_same}<3；未达 ≥3 表互证",
+               报备结论="A2 实算空集，本批无自动报备项",
                可推翻说明="无 A2 自动结果，故无可推翻项")]
 
 # 人工裁定卡（按候选实体一卡）
@@ -470,9 +617,11 @@ write_csv(OUT_CARD, OUT_CARD_COLS, cards)
 write_csv(OUT_A2, OUT_A2_COLS, a2_out)
 write_csv(OUT_BANDS, OUT_BANDS_COLS, bands_out)
 write_csv(OUT_RULES, OUT_RULES_COLS, rules_out)
+write_csv(OUT_SENS, OUT_SENS_COLS, sens_out)
+write_csv(OUT_INJECT, OUT_INJECT_COLS, inject_out)
 
 MD5 = OrderedDict((os.path.basename(p), md5_file(p)) for p in
-                  [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES])
+                  [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES, OUT_SENS])
 
 # ---------------------------------------------------------------- 断言
 # A01 输入基线
@@ -571,14 +720,14 @@ check("S7-A19", "人工裁定卡数=人工档行数，按候选实体一卡", st
 check("S7-A20", "A2 报备清单与本批 A2 命中数一致", "0", len([r for r in a2_out if r["表数"] > 0]),
       lambda e, a: a == 0)
 # A21 白名单
-outs = [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES, OUT_ASSERT, OUT_MD, __file__]
-check("S7-A21", "全部输出路径含 S7_ 前缀（白名单）", "8", sum("S7_" in os.path.basename(p) for p in outs),
-      lambda e, a: a == 8)
+outs = [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES, OUT_SENS, OUT_ASSERT, OUT_INJECT, OUT_MD, __file__]
+check("S7-A21", "全部输出路径含 S7_ 前缀（白名单）", "10", sum("S7_" in os.path.basename(p) for p in outs),
+      lambda e, a: a == 10)
 # A22 R-U3
 check("S7-A22", "R-U3 意图复述存在且 ≤100 字", "≤100", len(R_U3), lambda e, a: a <= 100)
 # A23 零写库（扫描交付产物，不扫脚本自身）
 prod_txt = "".join(open(p, encoding="utf-8-sig").read() for p in
-                   [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES])
+                   [OUT_PLAN, OUT_CARD, OUT_A2, OUT_BANDS, OUT_RULES, OUT_SENS])
 sql_bad = re.findall(r"\b(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|TRUNCATE)\b", prod_txt, re.I)
 check("S7-A23", "交付产物零 SQL 写/执行语句", "0", len(sql_bad), lambda e, a: a == 0)
 # A24 待裁原样带出
@@ -589,6 +738,34 @@ same_pending = all(
 check("S7-A24", "4 行待裁 L4/状态与 S6 逐字一致", "True", same_pending, lambda e, a: a is True)
 # A25 逐规则贡献度齐全
 check("S7-A25", "逐规则贡献度覆盖 A1–A5/H1–H4 共 9 条", "9", len(rules_out), lambda e, a: a == 9)
+
+# ---- B 组：本次修复（逐规则代码实算 / 满足≠归档 / 注入必红）
+check("S7-B01", "9 条规则均有可执行判定谓词（无字面量硬编码）", "9", len(PREDS), lambda e, a: a == 9)
+_check_declared = {r["规则编号"]: r["触发状态"] for r in rules_out}
+check("S7-B02", "贡献表『触发状态』=实算集非空性（独立复算）", "True",
+      _status_consistent(literal_sets, _check_declared), lambda e, a: a is True)
+check("S7-B03", "A3 字面满足集（不再写『未触发』）", "5,8,9,13",
+      seqs(literal_sets["A3"]), lambda e, a: a == "5,8,9,13")
+check("S7-B04", "A4 字面 11 行／归档 6 行，差集=[5, 8, 9, 13, 14]（A1/H1 吸收）", "11/6/[5, 8, 9, 13, 14]",
+      f"{len(literal_sets['A4'])}/{len(archive_sets['A4'])}/{A4_over}",
+      lambda e, a: a == "11/6/[5, 8, 9, 13, 14]")
+check("S7-B05", "H2 字面=6,10；H3 字面=1,3", "6,10/1,3",
+      f"{seqs(literal_sets['H2'])}/{seqs(literal_sets['H3'])}", lambda e, a: a == "6,10/1,3")
+check("S7-B06", "A2/A5 实算为空集（非字面量）", "0/0",
+      f"{len(literal_sets['A2'])}/{len(literal_sets['A5'])}", lambda e, a: a == "0/0")
+check("S7-B07", "注入必红 3/3（H2→空、A3→空、A2→伪非空）", "3",
+      sum(1 for r in inject_out if r["断言返红"] == "是"), lambda e, a: a == 3)
+check("S7-B08", "三档归档行数不变（自动10/复核0/人工4）", "10/0/4",
+      f"{len(auto)}/{len(review)}/{len(manual)}", lambda e, a: a == "10/0/4")
+check("S7-B09", "4 行待裁仍落人工档（修复不改归档）", "4",
+      sum(1 for x in rows_out if x["S6状态"].startswith("待裁") and x["_band"] in BANDS_H),
+      lambda e, a: a == 4)
+check("S7-B10", "四道防线触发集不变", "[7, 11, 12, 14]",
+      sorted(x["序号"] for x in rows_out if x["_defense"][4]), lambda e, a: a == [7, 11, 12, 14])
+check("S7-B11", "贡献表含字面满足集／实际归档集两列，空集写『—』", "True",
+      all(r["字面满足序号"] and r["实际归档序号"] for r in rules_out), lambda e, a: a is True)
+check("S7-B12", "修正后说明栏不含旧述『无机器判定×在册达 80』", "0",
+      sum(1 for r in rules_out if "无机器判定×在册达 80" in r["说明"]), lambda e, a: a == 0)
 
 all_pass = all(c["结论"] == "PASS" for c in CHECKS)
 with open(OUT_ASSERT, "w", encoding="utf-8-sig", newline="") as f:
@@ -602,7 +779,7 @@ def band_line(x):
             f"{x['命中通道（五级级联）']} | {x['分值']} | **{x['R-A档位']}** | {x['规则编号引用']} |")
 
 md = []
-md.append("# S7 挂接方案 自证件（生产制造域·MUL-113·R-A 档位首次实算）")
+md.append("# S7 挂接方案 自证件（生产制造域·MUL-113·R-A 档位实算＋逐规则代码实算修复）")
 md.append("")
 md.append("## 0. R-U3 意图复述（≤100 字）")
 md.append(R_U3)
@@ -619,13 +796,11 @@ md.append(f"| 咨询锚点 | {CONSULT} |")
 md.append(f"| 614 权威源 | `{ANCHOR_COMMIT}`（md5 `{md5_file(OBJ614)[:12]}`）｜**{len(l3_rows)}** 行 |")
 md.append(f"| L4 本体 | `{ONTO_COMMIT}`（md5 `{md5_file(ONTO)[:12]}`） |")
 md.append("")
-md.append("**基线漂移记录（P1 防竞态）**：开工后 HEAD 由 `12a782c` 依次前移："
-          f"`{POST_DRIFT}`（S6 执笔席回补复签签章）→ `abd47cf`（S6 复签自我修正：冲突清单改脚本生成）"
-          "→ `6e69d71`（过程纪律登记）。逐格 diff 实测：**S6 定稿台账仅『复签席（logic-modeler）』列变化"
-          "（待复签→已复签·12a782c），其余 13 列 14 行逐字未变**（A03）；`abd47cf` 只改 S6 冲突清单/复签件、"
-          "未触台账（`git diff d989930 abd47cf -- S6_定稿台账` 为空）；"
+md.append("**基线漂移记录（P1 防竞态）**：开工后 HEAD 持续前移（`d989930`→`abd47cf`→`6e69d71`→…→"
+          "S7 抽检 `67719f6`→本轮修复前 HEAD）。逐格 diff 实测：**S6 定稿台账仅『复签席（logic-modeler）』列变化"
+          "（待复签→已复签·12a782c），其余 13 列 14 行逐字未变**（A03）；"
           "S5_L4／S5_概念／输入 CSV／614／本体／两规则／裁定台账相对 `c4b0b07` diff=0（8/8，A02）。"
-          "三者均属非实质变更，故按 P1②「实质变更才中止」继续，特此留痕。")
+          "各中间提交均属非实质变更，故按 P1②「实质变更才中止」继续，特此留痕。")
 md.append("")
 md.append("## 2. 统计（脚本现算）")
 md.append(f"- 交付行数 **{len(rows_out)}** ＝ S6 定稿 14 表（无非业务表参与挂接）")
@@ -640,8 +815,10 @@ md.append(f"- **新增实体 {len(new_ents)}（本域{len(local_new)}／跨域{l
 md.append(f"- **三档**：高置信自动 **{len(auto)}** ／复核建议 **{len(review)}** ／人工裁决 **{len(manual)}**；"
           f"三档之和＝{len(auto)+len(review)+len(manual)}")
 md.append(f"- **分值分布**：95 分×{sc[95]}（有裁定×已在册）；70 分×{sc[70]}（其余）")
-md.append(f"- **真实自动率 = {len(auto)}/14 = {len(auto)/14*100:.2f}%**；"
-          f"其中 10 行全部可回溯 A4 裁定继承（A1 的 4 行 95 分亦由『有裁定×已在册』产生）")
+md.append(f"- **真实自动率区间 = [{len(auto_h)}/14, {len(auto)}/14] = "
+          f"[{len(auto_h)/14*100:.2f}%, {len(auto)/14*100:.2f}%]**"
+          f"（现行 A4 优先＝{len(auto)}/14；若第 6 题裁 H2/H3 优先＝{len(auto_h)}/14）；"
+          f"10 行自动全部可回溯 A4 裁定继承（A1 的 4 行 95 分亦由『有裁定×已在册』产生）")
 md.append("")
 md.append("### 实体级 L4 清单（12 个）")
 md.append("、".join(sorted(l4_entities)))
@@ -669,17 +846,29 @@ md.append("|---|---|---|---|---|---|---|---|")
 for x in rows_out:
     md.append(band_line(x))
 md.append("")
-md.append("### 逐规则贡献度（本轮「规则可迁移性」主证据）")
-md.append("| 规则 | 档位 | 命中表数 | 序号 | 触发状态 | 说明 |")
-md.append("|---|---|---|---|---|---|")
+md.append("### 逐规则贡献度（代码实算·『未触发』=实算空集）")
+md.append("| 规则 | 档位 | 字面满足表数 | 字面满足序号 | 实际归档表数 | 实际归档序号 | 触发状态 | 说明 |")
+md.append("|---|---|---:|---|---:|---|---|---|")
 for r in rules_out:
-    md.append(f"| {r['规则编号']} | {r['档位']} | {r['命中表数']} | {r['序号清单']} | "
-              f"{r['触发状态']} | {r['说明']} |")
+    md.append(f"| {r['规则编号']} | {r['档位']} | {r['字面满足表数']} | {r['字面满足序号']} | "
+              f"{r['实际归档表数']} | {r['实际归档序号']} | {r['触发状态']} | {r['说明']} |")
 md.append("")
-md.append("**结论**：本批自动档 10 行**全部依赖 A4 裁定继承**（A1 的 4 行分值 95 亦由"
-          "『有裁定×已在册』产生，与 A4 同源）。剥离裁定维度后，纯机器判定无一行达到 A1/A3 阈值"
-          "（最高 70 分）→ **纯机器自动率 0/14**。故 71.43% 是「裁定继承后的自动率」，"
-          "不是「机器自主判定率」；A2/A3/A5 在本域**未触发**（非失败）。")
+md.append("### 满足≠归档（第 6 题：A 档 vs H2/H3 优先级）")
+md.append("`挂载自动化规则.md` **无优先级/互斥条款**（`grep -c '优先级\\|互斥'` = 0）；"
+          "A4 与 H2/H3 在 1/3/6/10 四行字面同时成立。本件**不自行定优先级**，两口径并列：")
+md.append("")
+md.append("| 口径 | 规则优先级假设 | 自动行数 | 自动率 | 自动序号 | 人工行数 | 人工序号 | 说明 |")
+md.append("|---|---|---:|---|---|---:|---|---|")
+for s in sens_out:
+    md.append(f"| {s['口径']} | {s['规则优先级假设']} | {s['自动行数']} | {s['自动率']} | "
+              f"{s['自动序号']} | {s['人工行数']} | {s['人工序号']} | {s['说明']} |")
+md.append("")
+md.append("**结论**：现行归档（A4 优先）自动 **10/14＝71.43%**；若第 6 题裁 H2/H3 优先，自动 **6/14＝42.86%** → "
+          "**真实自动率区间 [42.86%, 71.43%]**，两端均非零人工。"
+          "A2/A5 实算为空集；A3 字面满足 5/8/9/13（95 分·在册·零触发）但归档＝A1（**满足≠归档**，修正 QC A14）；"
+          "H2 字面 6/10、H3 字面 1/3，现行归档＝A4（优先级待第 6 题）；A4 字面 11 行、归档 6 行"
+          "（5/8/9/13 被 A1 吸收、14 被 H1 吸收）。"
+          "剥离裁定维度后**纯机器自动率 0/14 不变**。")
 md.append("")
 md.append("## 6. 待裁 4 行（原样带出，档位一律人工）")
 md.append("| 行 | 表 | 待裁事项 | 题号 | 档位 |")
@@ -709,10 +898,19 @@ md.append("| 文件 | md5 |")
 md.append("|---|---|")
 for k, v in MD5.items():
     md.append(f"| `产物/{k}` | `{v}` |")
+md.append(f"| `审计/{os.path.basename(OUT_INJECT)}` | `{md5_file(OUT_INJECT)}` |")
+md.append(f"| `审计/{os.path.basename(OUT_ASSERT)}` | `{md5_file(OUT_ASSERT)}` |")
 md.append("")
 md.append("复跑：`python3 20261108_生产制造域验证/审计/S7_生成脚本.py`（确定性：无时间戳/无随机/无 HEAD 动态值）。")
 md.append("")
 md.append("## 10. 未做与边界")
+md.append("- **本次修复（QC `67719f6` 抽检 A13／A14／A17）**：9 条规则改代码实算可失败判定；"
+          "贡献表增『字面满足集／实际归档集』双列；A3 表述修正（满足≠归档）；注入必红 3/3；"
+          "三档归档（10/0/4）与四道防线触发集（7/11/12/14）不变、4 行待裁仍人工。")
+md.append("- **第 6 题未自行裁决**：A 档 vs H2/H3 优先级待南山裁定，本件两口径并列（`S7_档位敏感性`），"
+          "未改现行归档、未新编规则号。")
+md.append("- **A16 免人工≠零人工**：10 行自动建议**全部含审批/Owner 终审**，"
+          "报告引用自动率须同屏声明；本件不改产物（由 catalog-lead 收官件处理）。")
 md.append("- **零写库**：只出方案，不执行任何挂载登记；生成脚本全文无 SQL 写/执行语句。")
 md.append("- **未改上游**：S6 台账/S5 两件/输入 CSV/614/本体/规则/裁定台账 只读。")
 md.append("- **ADJ-17 未执行**：R-A17 补充节状态=待裁定，本批不引用其判据。")
