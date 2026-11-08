@@ -1,7 +1,6 @@
 ﻿表英文名称,表中文名称,数据库名,SS-01判定口径,字段形态证据,标签,字段数
 itg_empwcode,电脑号表,db_uc_scm,§4.3②仅ID对ID,dept_id部门ID+empid员工ID+sid电脑号+status有效标志，两侧均为键无名称无度量，属身份键映射,（技术实现表·键映射）,5
 itg_search_udata,用户保存查询条件,db_uc_scm,§4.3⑨查询方案/偏好,module_id模块编码+user_id用户编码+search_key关键字+search_json查询面板键值JSON，属查询偏好配置,（技术实现表·用户偏好）,6
-uc_application,应用工程表,db_uc_scm,§4.1 配置表,app_code/app_name/app_url/image_url/js_url/order_no/status，为门户应用入口技术配置，无业务度量与业务主体,（技术配置）,15
 uc_data_privilege,数据权限配置表,db_uc_scm,§4.1 权限表,privilege_name权限名称+privilege_sql取权限SQL+status状态，属权限实现配置,（权限配置）,9
 uc_favorite,用户收藏夹,db_uc_scm,§4.3⑨书签收藏偏好,user_code+module_name+url+group_name，属用户书签收藏偏好,（技术实现表·用户偏好）,10
 uc_project,项目表,db_uc_scm,§4.1 配置表,prj_code/prj_name/order_no/status，为门户分组配置，无业务度量,（技术配置）,10
@@ -29,7 +28,6 @@ por_data_privilege,数据权限主表,portal_02,§4.1 权限表,privilege_name/d
 por_dd_app_system_user,钉钉app_system_user关系表,portal_02,§4.3②仅ID对ID,app_id+system_code+employee_code，仅三侧ID，无名称与度量，属身份映射,（身份映射）,6
 por_dd_app_user,钉钉app_user关系表,portal_02,§4.3④身份映射,app_id+dd_user_id+employee_code/employee_name，属登录身份映射，非组织主数据,（身份映射）,7
 por_dictionary_data,数据字典表,portal_02,§4.3⑤技术字典,data_no/data_name/status，仅通用编号名称与状态，无业务维度语义（对照颜色/尺码/品类等业务维度字典）,（技术字典）,4
-por_edcp_brand_main,edcp-品牌配置表,portal_02,§4.3⑦品牌授权（无授权状态）,brand_no/include_brand_no+whitelist_max_num/whitelist_value_max_num两配额参数+sequence，无授权状态字段，属白名单容量配置（批内边缘判定，已在自证件披露）,（技术配置·白名单配额）,12
 por_footmark,浏览历史表,portal_02,§5陷阱2（源名与字段不符）+§4.1 菜单表,menu_code/menu_name/system_code/parent_id/icon/menu_path/sort为菜单树结构字段，无 user_id、无点击/访问时间字段→非浏览历史，按字段判菜单配置（留痕：表中文名保持源值未改）,（技术配置·菜单）,10
 por_privilege_info,角色数据权限配置数据,portal_02,§4.3④权限授权,role_id+data_type/data_id/data_name+system_code+menu_id+organ_data_origin，属角色数据授权配置,（权限配置）,14
 por_privilege_info_20221101,角色数据权限配置数据,portal_02,§4.3④权限授权+快照副本,字段集与 por_privilege_info 14 字段全等（脚本 diff 实测），属同一权限配置的时点快照,（权限配置·快照）,14

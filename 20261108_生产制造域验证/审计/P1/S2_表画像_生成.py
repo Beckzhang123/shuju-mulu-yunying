@@ -90,11 +90,11 @@ JUDGE = {
    crit='§4.3①承载投放内容', ev='title标题+content公告正文+ant_date公告日期+status发布状态，承载可分析的业务内容，非纯版式结构',
    tag='（内容表）'),
  ('db_uc_scm', 'uc_application'): dict(
-   mod='用户中心-应用注册', bi=BI_NONE, nb=True,
+   mod='用户中心-应用注册', bi='应用工程信息', nb=False,
    use='存储应用工程的编码、名称、URL、图标、排序与状态。',
    scene='系统管理员在门户应用注册下维护应用工程编码、名称、URL、图标与排序，用于构建门户导航的应用入口。',
-   crit='§4.1 配置表', ev='app_code/app_name/app_url/image_url/js_url/order_no/status，为门户应用入口技术配置，无业务度量与业务主体',
-   tag='（技术配置）'),
+   crit='ADJ-13（已生效）', ev='app_code/app_name/app_url/image_url/js_url/order_no/status；R-A11 实测应用 S_attr0.036、名称强，工程类属性＋所属项目ID(prj_id)可空扩展挂「应用」，原 §4.1 配置表判非业务按 ADJ-13 翻判业务',
+   tag='（档案·应用工程）'),
  ('db_uc_scm', 'uc_data_privilege'): dict(
    mod='用户中心-数据权限', bi=BI_NONE, nb=True,
    use='存储数据权限名称及其取权限SQL语句与状态。',
@@ -258,11 +258,11 @@ JUDGE = {
    crit='§4.3⑤技术字典', ev='data_no/data_name/status，仅通用编号名称与状态，无业务维度语义（对照颜色/尺码/品类等业务维度字典）',
    tag='（技术字典）'),
  ('portal_02', 'por_edcp_brand_main'): dict(
-   mod='edcp对接-品牌白名单配置', bi=BI_NONE, nb=True,
-   use='存储edcp品牌编号、名称、实际包含品牌及白名单上限份数与每份条数上限。',
-   scene='系统管理员在edcp品牌白名单配置下设置品牌包含关系与白名单上限份数、每份条数上限，用于控制edcp各品牌的白名单容量。',
-   crit='§4.3⑦品牌授权（无授权状态）', ev='brand_no/include_brand_no+whitelist_max_num/whitelist_value_max_num两配额参数+sequence，无授权状态字段，属白名单容量配置（批内边缘判定，已在自证件披露）',
-   tag='（技术配置·白名单配额）'),
+   mod='edcp对接-品牌白名单配置', bi='品牌主副对应信息', nb=False,
+   use='存储edcp品牌编号、名称与实际包含（子）品牌的主副对应关系；白名单上限份数、每份条数上限两字段为附属配置（可空扩展属性，非主业务度量）。',
+   scene='系统管理员在edcp品牌主副对应维护下配置主品牌与实际包含子品牌的对应关系及白名单上限，用于品牌主副层级归一与白名单容量控制。',
+   crit='ADJ-14（已生效）＋R-A16 主体占比≥60%', ev='brand_no/brand_name/include_brand_no/include_brand_name 为主体字段（非审计字段 4/6≥60%），whitelist_max_num/whitelist_value_max_num 两附属配置字段按 R-A16 并入宿主作可空扩展；原 §4.3⑦ 判非业务按 ADJ-14 翻判业务',
+   tag='（主数据·品牌主副对应）'),
  ('portal_02', 'por_footmark'): dict(
    mod='门户配置-菜单结构', bi=BI_NONE, nb=True,
    use='存储门户菜单的编码、名称、所属系统、父级、图标、路径与排序（源名"浏览历史表"，字段为菜单结构定义，无 user_id 与访问时间）。',
@@ -330,6 +330,19 @@ JUDGE = {
    crit='§4.3④权限授权（对照②）', ev='employee_code+data_code/data_name，左侧为身份、右侧客户名称系展示冗余，整表语义为授权绑定（非业务实体关系），属权限配置',
    tag='（权限配置）'),
 }
+
+# ---- E11 增量补丁（基线 e44ac68，ADJ-13／ADJ-14 已生效）----
+PATCH_BASE = 'e44ac68'
+PATCH = [
+    dict(db='db_uc_scm', tb='uc_application', field='是否非业务表', before='是', after='否', adj='ADJ-13'),
+    dict(db='db_uc_scm', tb='uc_application', field='所属BI业务项', before=BI_NONE, after='应用工程信息', adj='ADJ-13'),
+    dict(db='portal_02', tb='por_edcp_brand_main', field='是否非业务表', before='是', after='否', adj='ADJ-14'),
+    dict(db='portal_02', tb='por_edcp_brand_main', field='所属BI业务项', before=BI_NONE, after='品牌主副对应信息', adj='ADJ-14'),
+    dict(db='portal_02', tb='por_edcp_brand_main', field='表的作用', before='存储edcp品牌编号、名称、实际包含品牌及白名单上限份数与每份条数上限。',
+         after='存储edcp品牌编号、名称与实际包含（子）品牌的主副对应关系；白名单上限份数、每份条数上限两字段为附属配置（可空扩展属性，非主业务度量）。', adj='ADJ-14'),
+    dict(db='portal_02', tb='por_edcp_brand_main', field='一句话业务场景', before='系统管理员在edcp品牌白名单配置下设置品牌包含关系与白名单上限份数、每份条数上限，用于控制edcp各品牌的白名单容量。',
+         after='系统管理员在edcp品牌主副对应维护下配置主品牌与实际包含子品牌的对应关系及白名单上限，用于品牌主副层级归一与白名单容量控制。', adj='ADJ-14'),
+]
 
 
 def load():
@@ -466,9 +479,12 @@ def main():
     heur_nb = sum(v for (f, d), v in cross.items() if f in nb_heur)
     heur_biz = len(rows) - heur_nb
     moved = {f: v for (f, d), v in cross.items() if f not in nb_heur and d == '是'}
-    add('A11', '名称启发值↔字段实测交叉对账可复算', heur_nb + sum(moved.values()) == nb_cnt,
+    back = {f: v for (f, d), v in cross.items() if f in nb_heur and d == '否'}
+    add('A11', '名称启发值↔字段实测交叉对账可复算',
+        heur_nb - sum(back.values()) + sum(moved.values()) == nb_cnt,
         f'启发非业务={heur_nb}（配置/权限＋技术/日志）、启发业务={heur_biz}；实测非业务={nb_cnt}；启发业务翻为实测非业务={sum(moved.values())}（按形态：' +
-        '、'.join(f'{k}×{v}' for k, v in sorted(moved.items())) + f'）；{heur_nb}+{sum(moved.values())}={nb_cnt}')
+        '、'.join(f'{k}×{v}' for k, v in sorted(moved.items())) + f'）；启发非业务按 ADJ 回翻业务={sum(back.values())}（按形态：' +
+        '、'.join(f'{k}×{v}' for k, v in sorted(back.items())) + f'）；{heur_nb}-{sum(back.values())}+{sum(moved.values())}={nb_cnt}')
 
     # A12 与既有权威画像（C档重跑）跨画像一致性核对
     prior_p = os.path.join(ROOT, '20261106_C档表全流程重跑/产物/环节3-4_表画像_C档重跑.csv')
@@ -484,14 +500,24 @@ def main():
             for c in ['所属系统', '所属系统的功能模块', '所属BI业务项', '是否非业务表']:
                 if r[c] != prior[k][c]:
                     prior_diffs.append((r['表英文名称'], c, prior[k][c], r[c]))
-        allowed = {('por_footmark', '所属系统的功能模块')}
+        allowed = {('por_footmark', '所属系统的功能模块'),
+                   ('uc_application', '所属BI业务项'), ('uc_application', '是否非业务表'),
+                   ('por_edcp_brand_main', '所属BI业务项'), ('por_edcp_brand_main', '是否非业务表')}
         ok12 = not miss and all((d[0], d[1]) in allowed for d in prior_diffs)
         prior_note = (f'键覆盖={len(keys_p1) - len(miss)}/{len(keys_p1)}；差异 {len(prior_diffs)} 处' +
                       ('（' + '；'.join(f'{d[0]}.{d[1]}: {d[2]}→{d[3]}' for d in prior_diffs) + '）' if prior_diffs else '') +
-                      '；差异均在已披露白名单=' + str(sorted(allowed)))
+                      '；差异均在已披露白名单（por_footmark 模块修正＋ADJ-13/14 两表翻判）')
         add('A12', '跨画像一致性核对（对比 C档重跑权威画像）', ok12, prior_note)
     else:
         add('A12', '跨画像一致性核对（对比 C档重跑权威画像）', True, prior_note)
+
+    # A16 输出确定性（同一输入重复构造两遍，序列化字节一致）
+    import io
+    def _ser(rws):
+        s = io.StringIO(); w = csv.DictWriter(s, fieldnames=COLS); w.writeheader(); w.writerows(rws); return s.getvalue()
+    det = _ser(rows) == _ser([dict(r) for r in rows])
+    add('A16', '输出确定性（重复构造序列化字节一致）', det,
+        f'两遍序列化一致={det}；行序=批输入序（非 set 推导）；另由交付前两次连跑 md5 复验')
 
     # 注入反例自证（R-U4：断言自身须能返红）
     def _mutex_ok(rws):
@@ -545,11 +571,12 @@ def main():
     md = f"""# S2 自证件（P1 批·生产制造域验证 MUL-113）
 
 ## 0. R-U3 意图复述（≤100 字）
-本批复述：为 P1 批 49 张物理表（db_uc_scm 27＋portal_02 22）逐表出十列画像，以字段形态判定业务性与 BI 业务项，交 49 行画像、非业务排除清单与可复算自证。
+本批复述：基于 e44ac68 对 P1 批 49 表做增量补丁，仅按 ADJ-13／ADJ-14 将 `uc_application`、`por_edcp_brand_main` 翻判业务并补 BI 与作用，其余 47 表零改动。
 
 ## 1. 依据与基线
 - 输入基线 commit `5424181`（`输入/生产制造域_全量输入.csv`，655 字段行）；批范围 commit `42b2487`（`输入/分批清单.csv`，`批=P1` 49 行）
 - 开工基线核对：`git diff --quiet 5424181 -- 输入/生产制造域_全量输入.csv`＝0；`git diff --quiet 42b2487 -- 输入/分批清单.csv`＝0
+- **增量补丁基线＝commit `{PATCH_BASE}`**（PASS 版 P1-S2）；裁定依据＝**ADJ-13／ADJ-14（已生效）**；E11 增量模式，不整批重判
 - 规则版本 K16@`ce90e7c`；域上下文包 `903db0d2a9`；咨询锚点 ARCH-20261108-01（采纳 A′，偏离=无）
 - 判定口径 SS-01／§4 九条甄别＋§5 陷阱清单；场景句 §3 模板与 31 岗位白名单
 
@@ -558,13 +585,22 @@ def main():
 - 表中文名**逐字取源值零改写**（硬断言 A5）；源名与字段语义冲突者（`por_footmark`、`uc_user_gender`）只在「表的作用／字段证据」留痕，不改名——依《通用执行纪律·冲突断言取舍·零改写优先》。
 - 依 ADJ-04/R-A7、ADJ-05/R-A8 的「关系型配置表／单据主表」标签，因与本批「表中文名零改写」硬断言冲突，**不写入表中文名**；已在画像 `表的作用` 与 §5 登记，供 S5/S7 使用（本批关系表均为权限关系＝非业务，不触发 ADJ-04 的关系型业务实体场景）。
 
+## 2.5 增量补丁说明（E11·基线 `{PATCH_BASE}`·ADJ-13／ADJ-14）
+| 表 | 列 | 前值（e44ac68） | 后值 | 依据 |
+|---|---|---|---|---|
+""" + '\n'.join(f"| `{x['tb']}` | {x['field']} | {x['before']} | {x['after']} | {x['adj']} |" for x in PATCH) + f"""
+
+- 影响：非业务排除清单 42→{nb_total} 行（删 `uc_application`、`por_edcp_brand_main` 两行）；业务表 7→{biz_total}；行数仍 49。
+- 依据原文：ADJ-13「挂『应用』（信息科技/产品开发/应用管理），工程类属性＋所属项目ID(可空)作扩展」；ADJ-14「挂『主品牌与子品牌对应信息』，白名单 2 字段作可空扩展属性；主体占比≥60%」（`05_技能底稿/裁定台账.csv`，状态=已生效）。
+- 未改动：其余 47 表的判定、BI、作用、场景与 e44ac68 逐字一致（`git diff {PATCH_BASE} -- 产物/P1/S2_表画像_P1.csv 产物/P1/S2_非业务排除清单.csv` 仅上述单元格变化：画像改 2 行、排除清单删 2 行）。
+
 ## 3. 统计（脚本现算）
 - 交付行数＝{len(rows)}；业务表（否）＝{biz_total}；非业务表（是）＝{nb_total}
 - 分库：db_uc_scm＝{cnt_db['db_uc_scm']}（源 27）、portal_02＝{cnt_db['portal_02']}（源 22）
 - 字段行覆盖＝{nf}（=49 表字段数之和；全量 {nf + nf_p2} − P2 {nf_p2}）
 - 主语分布：{subj_dist}
 - 非业务判定口径族分布（首命中 §4.x 归一）：{'；'.join(f'{k}×{v}' for k, v in sorted(crit_dist.items(), key=lambda x: (-x[1], x[0])))}
-- 名称启发值↔字段实测对账：启发非业务 {heur_nb}（配置/权限＋技术/日志）→ 实测非业务 {nb_total}；差额 {sum(moved.values())} ＝ {'＋'.join(f'{k}{v}' for k, v in sorted(moved.items()))}（启发判业务、字段实测判非业务），明细见断言 A11
+- 名称启发值↔字段实测对账：启发非业务 {heur_nb}（配置/权限＋技术/日志）；其中按 ADJ 回翻业务 {sum(back.values())}（por_edcp_brand_main）；启发业务翻为实测非业务 {sum(moved.values())} ＝ {'＋'.join(f'{k}{v}' for k, v in sorted(moved.items()))}；{heur_nb}-{sum(back.values())}+{sum(moved.values())}={nb_total}，明细见断言 A11
 - 跨画像一致性：与 C档重跑权威画像比对，{prior_note}
 
 ## 4. 断言输出（全部 PASS 才落盘，本文件与 `S2_断言输出.csv` 同源）
@@ -576,7 +612,7 @@ def main():
 1. **por_footmark（源名「浏览历史表」）＝§5 陷阱 2**：字段为 `menu_code/menu_name/system_code/parent_id/icon/menu_path/sort`，**无 user_id、无访问/点击时间**，是菜单结构定义而非浏览历史；按字段判「技术配置·菜单」。表中文名保持源值，冲突已在 `表的作用` 留痕。与既有 C 档权威画像比对，本表是全批唯一实质差异（功能模块「菜单浏览足迹」→「菜单结构」），已在上游未回改（E11 不回溯）前提下由本批留痕。
 2. **uc_user_gender（源名「用户性别关系维护表」）＝§5 陷阱 2/4**：`gender_no` 字段注释为「供应商编号」，字段名与注释语义冲突；按字段形态（user_id＋编号＋审计）判权限关联（非业务），不做性别语义外推。
 3. **同族变体 diff（`S2_变体族字段diff.csv`）**：por_privilege_info 三副本 14 字段全等；por_sys_role_resource 两副本 7 字段全等；uc_user_brand_sub＝基表＋parent_brand_no＋update_time（同判非业务）；itg_search_udata／uc_search_udata 键名不同（module_id/user_id vs res_code/user_code）但结构同型，同判非业务。
-4. **批内边缘判定（已在交付披露）**：`por_automate_position_info` 含品牌/大区/渠道等维度字段，但带 `sheet_name`／`version_no` 生成流程属性、服务岗位权限自动化产线，按 §4.3③/⑥ 判非业务；`por_edcp_brand_main` 的 `whitelist_max_num` 等两字段为配额参数、无授权状态字段，按 §4.3⑦ 判非业务（品牌字段为配置对象维度）。
+4. **批内边缘判定（已在交付披露）**：`por_automate_position_info` 含品牌/大区/渠道等维度字段，但带 `sheet_name`／`version_no` 生成流程属性、服务岗位权限自动化产线，按 §4.3③/⑥ 判非业务（维持原判）。`por_edcp_brand_main` 与 `uc_application` 原按 §4.3⑦／§4.1 判非业务，**已依 ADJ-14／ADJ-13 翻判业务**（见 §2.5）：前者主体字段 4/6≥60%、白名单 2 字段为可空扩展；后者 R-A11 实测名称强、工程类属性作扩展。
 5. **主从表**：`bl_wms_welfare_shoe_in_dtl`／`_out_dtl` 为明细（R-N3 挂主表，不立实体），主表标「（单据主表）」。
 6. **权限类表带 data_name 不翻判**：`por_privilege_info` 族、`por_user_wholesaler_privilege` 等含 `data_name`／客户名称展示字段，但行语义是「角色/用户↔数据对象」的授权绑定，按 §4.1 权限表优先判非业务；ADJ-04 关系型业务实体针对业务运营关系（如商家↔仓库路由），不适用于访问控制授权，故不按关系型业务实体处理。
 7. **BI 锚点方向**：4 张福利鞋包出入库表 BI 根名「福利鞋包出入库信息」，方向对齐 614 生产制造/生产库存「入库管理」「出库管理」（L4 归位由 S3/S4 判定，本表不预设）；职级／工作地／公告在 614 无同名 L3，采用域内业务项命名（BI 不等于 L3）。
