@@ -1,0 +1,27 @@
+﻿编号,层面,检查项,覆盖量,结论,证据摘要
+A0,开检断言,交付 commit 本容器独立取证＋md5 与交付评论回读一致,6 件,PASS,git cat-file -e 91d0f9a^{commit}=通过；S2_表画像_P2.csv=SAME；S2_非业务排除清单.csv=SAME；S2_自证件.md=SAME；S2_断言输出.csv=SAME；S2_变体族字段diff.csv=SAME；S2_表画像_生成.py=SAME
+A1,机械,行数对账 画像==批清单==输入键集（双向差集）,13/13,PASS,"画像=13；批=P2=13；双向差集=0；分库={'portal_02': 2, 'scs_ssp': 7, 'scs_tds': 2, 'ai': 2}"
+A2,机械,十列列名逐字一致＋零空值,130,PASS,列名逐字一致=True；空值=0
+A3,机械,非业务=是 ⇔ BI=无（技术实现表）双向,13,PASS,双向违例=0[]；非业务=9
+A4,机械,场景句式＋主语五类/31岗位白名单＋禁模糊主语,13,PASS,不合规=0[]；主语分布=系统管理员×5、系统自动×4、系统开发人员×1、采购专员×1、智能体agent×1、商品数据管理员×1
+A5,机械,表中文名/库名/数据源=输入源值零改写,13,PASS,改写行=0[]
+A6,机械,同族变体字段 diff＋组内判定统一,2,PASS,字段集全等=True（10=10）；组内判定统一=True；相对族首新增=无
+A7,机械,同库同源 所属系统单值,4,PASS,分组=4；多名组=0{}
+A8,机械,P2 字段行覆盖＝输入实测,13,PASS,输入 P2 字段行=148；全量=655
+A9,机械,排除清单键集==画像非业务集＋依据非空,9,PASS,排除行=9；画像非业务=9；键集相等=True；依据空行=0
+A11,机械,名称启发值↔字段实测交叉对账可复算,13,PASS,"启发非业务=4、实测非业务=9、翻判=5{'一般': 3, '主表/档案': 2}"
+A12,机械,跨画像一致性（对三面归一终态权威面）·4 决策列,13,PASS,键覆盖=13/13；4 决策列差异=0[]
+A12b,机械,A12 列范围核查·补 2 列（表的作用/场景句）,13,FAIL,"6 列差异=16格（执行席 A12 只声明 4 列，交付评论写「差异 0」未标列范围）；差异分布=场景句 13 格 / 表的作用 3 格；受影响表=['bc_stop_capture', 'box_factory_relation', 'im_msg_config_receiving_record', 'mysql_sequence', 'org_organ_region', 'por_user_index_privilege', 'por_user_index_privilege_20221201', 'seal_info', 'ssp_dict', 'ssp_file', 't_ai_feedback', 't_brand_alias', 'tds_file']；性质=§3.1 句式模板化（原「在…中/时」→「在…下」）与措辞对齐，非业务性/BI 判定变更"
+A13,机械,物理键唯一,13,PASS,唯一键=13/13
+A14,机械,P1↔P2 口径同源（常量/装载函数同一对象）,6,PASS,COLS/SUBJECTS/POSTS/VAGUE/load 同一对象=True；口径调整清单=0 条
+A15,机械,生成脚本确定性复跑,2,PASS,复跑 exit=0；两件产物 md5 复跑前后一致=True
+B.box_factory_relation,语义,判定/否｜BI[箱号工厂归属（包装箱-工厂关系）]｜主语[采购专员],11 字段,PASS,字段=id/box_no/factory_code/factory_name/factory_nick_name/del_flag/remark/create_user/create_time/update_user/update_time｜场景句=采购专员在工厂包装箱箱号段维护下建立箱号与生产工厂的归属关系及工厂名称信息，用于实现箱号到生产工厂的追溯查询。｜源名=箱号工厂关系表
+B.org_organ_region,语义,判定/否｜BI[地区信息（直营/批发地区档案）]｜主语[系统管理员],14 字段,PASS,字段=region_id/region_no/region_code/region_name/status/region_type/order_no/editor/edittm/create_user/createtm/edit_flag/belong_type/tenant_no｜场景句=系统管理员在地区档案维护下设置地区编码、名称、直营/批发类型与归属类型及启停状态，用于为运营组织架构与业务数据提供地区维度口径。｜源名=org_地区信息表
+B.t_ai_feedback,语义,判定/否｜BI[AI解读反馈（点赞点踩与解析品类）]｜主语[智能体agent],14 字段,PASS,字段=id/session_id/turn_id/user_id/user_name/feedback/question/category_name/del_flag/create_user/create_time/update_user/update_time/comment｜场景句=智能体agent在AI解读问答服务下记录用户对回答的点赞点踩、原始问题、解析品类与意见，用于跟踪解读质量并优化品类解析准确度。｜源名=AI解读用户反馈表
+B.t_brand_alias,语义,判定/否｜BI[品牌主数据（别名映射）]｜主语[商品数据管理员],8 字段,PASS,字段=id/brand_code/alias_names/create_user/create_time/update_user/update_time/del_flag｜场景句=商品数据管理员在品牌主数据维护下为标准品牌编码配置别名列表，用于智能体问答与检索时将品牌别名归一到标准品牌编码。｜源名=品牌别名映射表
+B.seal_info,语义,判定/是｜BI[无（技术实现表）]｜主语[系统管理员],13 字段,PASS,字段=id/seal_id/actor_name/business_id/field_type/open_corp_id/position_keyword/sign_task_subject/create_user/create_time/update_time/update_user/del_flag｜场景句=系统管理员在电子签章模板配置下设定印章、签章控件类型、场景码与签署任务主题，用于约定各业务场景下电子文件的签章方式。｜源名=报告模板表
+B.bc_stop_capture,语义,判定/是｜BI[无（技术实现表）]｜主语[系统开发人员],1 字段,PASS,字段=tableName｜场景句=系统开发人员在数据迁移作业执行下维护纳入停止捕获范围的表名清单，用于控制数据迁移工具的表级处理范围。｜源名=数据迁移表（无业务含义）
+C1,全局,Cq1 同族变体 BI 根名与业务性统一,1,PASS,por_user_index_privilege 族 2 表：均 是、BI 均「无（技术实现表）」
+C2,全局,Cq2 同库系统归属唯一＋与 P1 同库同值,4,PASS,ai→['供应链AI智能解读系统（ai库）']；portal_02→['数据应用集成中心（portal_02库）']；scs_ssp→['供应商管理系统（scs_ssp）']；scs_tds→['供应商管理系统（scs_tds）']；portal_02 与 P1 同值=True
+C3,全局,Cq3 同根 BI 括注区分度＋与 P1 业务项无同根冲突,4,PASS,"业务 BI 根名=['AI解读反馈', '品牌主数据', '地区信息', '箱号工厂归属']；P1 业务 BI 根名无重复"
+C4,全局,并行件 36e3b94 的 P2 判定逐表对账,13,PASS,冲突=0[]（P1 的 6 表冲突不涉及本批；本批 4 业务/9 非业务与并行件一致）
