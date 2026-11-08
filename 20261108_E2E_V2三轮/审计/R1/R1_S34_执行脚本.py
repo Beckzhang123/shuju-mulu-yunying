@@ -409,7 +409,15 @@ def analyze():
             r['rn3'] = (f"R-N3 主从四问 Q1/Q2/Q3 全 N（{r['evidence']}）且为『{role_lab(r['role'])}』"
                         f"主表（名称未命中首例降级类；跨库同族整族统一）→ 立实体「{ent}」（以主表命名）")
         else:
-            r['rn3'] = (f"R-N3 主从四问 {'/'.join(r['fourq_hits']) or 'Q2'}=Y（{r['evidence']}）"
+            # 2026-11-08 修复（R-Q1 增量·qc-auditor @747a291 抽检发现）：
+            # 原为 {'/'.join(r['fourq_hits']) or 'Q2'}=Y —— 四问全 N 时兜底伪造「Q2=Y」，
+            # 证据文本与四问列自相矛盾（实证 1 行 RSV_REPORT_STATS_OTHER）。
+            # 结论未错（附表降级靠名称词首例类），错的是证据伪造；故不兜底成任何 Q。
+            _hit = '/'.join(r['fourq_hits'])
+            _basis = (f"主从四问 {_hit}=Y" if _hit
+                      else "主从四问全 N（Q1/Q2/Q3/Q4 均未命中；"
+                           "降级依据＝名称词/角色判据命中首例类）")
+            r['rn3'] = (f"R-N3 {_basis}（{r['evidence']}）"
                         f"且属 R-N3 首例明文降级类『{cls}』→ 不新建实体，挂载至语义父「{ent}」")
 
     attr = []

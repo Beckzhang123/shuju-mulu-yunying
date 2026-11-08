@@ -251,7 +251,79 @@ def main():
     chk('A14', 'R-N3 逐行引用：56 行决策均含 R-N3 条文依据（禁无据决策）',
         '违例 0', f'违例 {len(empty_basis)}', not empty_basis)
 
-    # ══ A15 R-N3 主从四问记录完备（每个新建行须 Q1/Q2/Q3 全 N）══
+    # ══ A14b R-N3 证据文本 ⇄ 四问列 一致性（⑥c-4 判据变更留痕）════════════
+    # ①改前判据：A14 仅校验「R-N3规则依据 非空 且含 'R-N3' 字样」；A15 仅校验
+    #   「新建行 Q1/Q2/Q3 全 N」。**无任何断言校验「文本声称的 Q 与四问列一致」**。
+    # ②改后判据：文本中出现的每一处主张，都必须在四问列里有对应事实——
+    #   · `Qn=Y`（含 `Q2/Q3=Y` 斜杠连写）→ 该 Qn 列必须为 Y；
+    #   · 「四问全 N」「Q1/Q2/Q3/Q4 均未命中」→ Q1..Q4 必须全 N；
+    #   · 「Q1/Q2/Q3 全 N」→ Q1..Q3 必须全 N（Q4 不参与新建门，允许 Y）；
+    #   · 三者皆无但 Q1/Q2/Q3 有 Y → 漏述，同样 FAIL（不得靠不写来回避）。
+    # ③原判据为何不成立：A14 只问「有没有 R-N3 字样」，伪造的「Q2=Y」照样含 R-N3，
+    #   一路全绿。实证：R1_S34_执行脚本.py:412 原 `or 'Q2'` 在四问全 N 时兜底成 Q2，
+    #   RSV_REPORT_STATS_OTHER 行文本声称 Q2=Y 而四问列全 N —— 结论对、证据假，
+    #   各站断言零告警（R-Q1-2026-1108-①）。
+    # ④可用什么反例证伪：把该行四问列 Q2 改 Y 而文本仍写「全 N」，或反向把文本改回
+    #   「Q2=Y」而四问列保持全 N —— 两者必须返红。本断言**内建注入反例**（⑥c-3/R-U4）：
+    #   对真表逐行判定得 ok_real，再对注入副本判定得 ok_inj，最终
+    #   ok = ok_real and (not ok_inj) —— 注入不返红则本元断言自身 FAIL。
+    _CLAIM = re.compile(r"Q([1-4](?:\s*/\s*Q[1-4])*)\s*=\s*Y")
+    _ALL4 = re.compile(r"(?:四问全\s*N|Q1/Q2/Q3/Q4\s*均未命中)")
+    _ALL3 = re.compile(r"Q1/Q2/Q3\s*全\s*N")
+
+    def _q_actual(r):
+        return {f"Q{i}" for i in range(1, 5) if r[f'主从四问Q{i}'] == 'Y'}
+
+    def q_evidence_errors(r):
+        """返回该行「证据文本 vs 四问列」的矛盾清单；空列表 = 一致。"""
+        t, a = r['R-N3规则依据'], _q_actual(r)
+        claimed = set()
+        for grp in _CLAIM.findall(t):
+            claimed |= {f"Q{x}" for x in re.findall(r"([1-4])", grp)}
+        stated = set()
+        if _ALL4.search(t):
+            stated = {f"Q{i}" for i in range(1, 5)}
+        elif _ALL3.search(t):
+            stated = {'Q1', 'Q2', 'Q3'}
+        errs = []
+        if claimed - a:
+            errs.append(f"声称 {'/'.join(sorted(claimed - a))}=Y 但该问列非 Y（伪造）")
+        if stated & a:
+            errs.append(f"声称 {'/'.join(sorted(stated & a))} 全 N 但实为 Y（矛盾）")
+        if not claimed and not stated and ({'Q1', 'Q2', 'Q3'} & a):
+            errs.append(f"未声明任何 Q，但 {'/'.join(sorted({'Q1', 'Q2', 'Q3'} & a))}=Y（漏述）")
+        return errs
+
+    _a14b_bad = [(r['表英文名称'], e) for r in l4 if (e := q_evidence_errors(r))]
+    _ok_real = not _a14b_bad
+
+    # 内建注入反例：挑一行「挂载不新建且四问列全 N」的真实行，把文本改成声称 Q2=Y。
+    # 该行必须存在（当前 = RSV_REPORT_STATS_OTHER）；若不存在则注入无从进行，判 FAIL。
+    _cand = [r for r in l4 if r['决策（三选一）'] != '新建'
+             and all(r[f'主从四问Q{i}'] == 'N' for i in range(1, 5))]
+    if _cand:
+        _injrow = dict(_cand[0])
+        _injrow['R-N3规则依据'] = re.sub(r"R-N3 主从四问全 N（[^）]*）",
+                                    "R-N3 主从四问 Q2=Y", _injrow['R-N3规则依据'])
+        _inj_errs = q_evidence_errors(_injrow)
+        _inj_target = _injrow['表英文名称']
+    else:
+        _inj_errs, _inj_target = [], '（无候选行，注入未执行）'
+
+    # ⑥c-3 字面式：ok = 真表ok and (not 注入ok)，其中「注入ok」= 断言把注入后的表判为合格。
+    # 注入行本身是伪造的，断言若仍判它合格即证明守卫恒真 → not 注入ok 必须为 True。
+    _inj_ok = (not _inj_errs)          # 注入后被判「无错」＝守卫漏检（坏）
+    _ok_final = _ok_real and (not _inj_ok)
+
+    chk('A14b', 'R-N3 证据文本⇄四问列一致：文本声称的 Q 必∈实际四问命中项；'
+                '「全 N」须四问列全 N；矛盾即 FAIL（内建注入自证 ⑥c-3/R-U4）',
+        '真表违例 0 且注入必返红',
+        f'真表违例 {len(_a14b_bad)}'
+        + (f'{_a14b_bad[:2]}' if _a14b_bad else '')
+        + f'；注入行 {_inj_target} → 注入后判{"合格（守卫恒真！）" if _inj_ok else "不合格（已返红）"}',
+        _ok_final)
+
+
     bad_new = [r for r in l4 if r['决策（三选一）'] == '新建'
                and not (r['主从四问Q1'] == r['主从四问Q2'] == r['主从四问Q3'] == 'N')]
     chk('A15', 'R-N3 新建门：所有「新建」行 主从四问 Q1/Q2/Q3 全 N',
