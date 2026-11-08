@@ -193,12 +193,17 @@ def run_checks(exp, s3, s5):
         bad = [p for p in l3paths if nm in p]
         ck(f"G2.{nm}", not bad, f"「{nm}」不得出现在 L3 路径｜违例={bad or '无'}")
     # ---- H 执笔件逐项 diff（复签核心） ----
-    bad, fmt, nd = diff_draft(exp, s3, s5)
+    bad, fmt, nd, rowbind = diff_draft(exp, s3, s5)
     if bad is None:
         ck("H1", False, f"执笔件 {os.path.basename(DRAFT)} 不可读")
     else:
         ck("H1", nd == len(exp), f"执笔件 {nd} 行 = 复算 {len(exp)} 行")
-        ck("H2", not bad, f"逐项 diff 零实质分歧｜分歧={bad or '无'}（格式差异 {fmt} 处已归一化）")
+        ck("H2", not bad, f"逐项 diff 零实质分歧（按表名）｜分歧={bad or '无'}（格式差异 {fmt} 处已归一化）")
+        # H3：**行序绑定**——按序号逐行比表名/L4/决策/是否新增。
+        # H1/H2 按表名匹配，只能证「同名表内容一致」；行序被调时表名仍全对、diff 仍零分歧。
+        # 这与 qc 判 S7 FAIL ① 「缺全量 ROW[i].L4 == S6[i].L4 绑定」同型，本席自查补上。
+        ck("H3", not rowbind,
+           f"**行序绑定**：执笔件第 i 行 ≡ 复算第 i 行（表名/L4/L4决策/是否新增，14 行逐行）｜失配={rowbind or '无'}")
     return CHECKS
 
 
@@ -206,7 +211,7 @@ def diff_draft(exp, s3, s5):
     """执笔件 vs 本席独立复算。回溯列写法不同不算分歧，须归一化比对指针指向的真实上游行。"""
     import re
     if not os.path.exists(DRAFT):
-        return None, None, None
+        return None, None, None, None
     draft = {r["物理表（表名@库）"].split("@")[0]: r for r in rd(DRAFT)}
     mine = {r["物理表（表名@库）"].split("@")[0]: r for r in exp}
 
@@ -217,6 +222,25 @@ def diff_draft(exp, s3, s5):
     def ps5(v):
         m = re.search(r"P[12]-S5第(\d+)行", str(v)) or re.search(r"S5 行(\d+)", str(v))
         return int(m.group(1)) if m else None
+
+    # 行序绑定：H1/H2 按表名匹配，只能证「同名表内容一致」，不能证「同序号行一致」。
+    # 若执笔件调了行序，表名全对、diff 也零分歧——这正是 qc 判 S7 FAIL ① 的同型缺口。
+    rowbind = []
+    dlist = rd(DRAFT)
+    for i, (dr, mr) in enumerate(zip(dlist, exp), 1):
+        dt = dr["物理表（表名@库）"].split("@")[0]
+        mt = mr["物理表（表名@库）"].split("@")[0]
+        if dt != mt:
+            rowbind.append((i, "表名", dt, mt))
+            continue
+        dl4 = str(dr.get("L4", "")).split("（")[0].strip()
+        ml4 = str(mr.get("L4", "")).split("（")[0].strip()
+        if dl4 != ml4:
+            rowbind.append((i, "L4", dl4, ml4))
+        if str(dr.get("L4决策", "")).strip() != str(mr.get("L4决策", "")).strip():
+            rowbind.append((i, "L4决策", dr.get("L4决策"), mr.get("L4决策")))
+        if str(dr.get("是否新增实体", "")).strip() != str(mr.get("是否新增实体", "")).strip():
+            rowbind.append((i, "是否新增实体", dr.get("是否新增实体"), mr.get("是否新增实体")))
 
     bad, fmt = [], 0
     for t in draft:
@@ -242,7 +266,7 @@ def diff_draft(exp, s3, s5):
         if d.get("上游S3S4回溯") != m["上游S3S4回溯"]:
             if g3 == (s3[t]["batch"], s3[t]["seq"]):
                 fmt += 1
-    return bad, fmt, len(draft)
+    return bad, fmt, len(draft), rowbind
 
 
 def write_csv(path, rows, cols=None):
@@ -256,9 +280,9 @@ def write_csv(path, rows, cols=None):
 def build_md(exp, checks, s3, s5):
     total = len(checks); passed = sum(1 for c in checks if c[1] == "PASS")
     f1 = total - passed
-    bad, fmt, nd = diff_draft(exp, s3, s5)
+    bad, fmt, nd, rowbind = diff_draft(exp, s3, s5)
     if bad is None:
-        bad, fmt, nd = [], 0, 0
+        bad, fmt, nd, rowbind = [], 0, 0, []
     rows = []
     for r in exp:
         t = r["物理表（表名@库）"].split("@")[0]
