@@ -35,31 +35,42 @@ OUT_KEYS = f"{TASK}/审计/S5_键索引_生产制造.csv"
 OUT_ATTR = f"{TASK}/审计/S5_属性级归属明细_生产制造.csv"
 OUT_ASSERT = f"{TASK}/审计/S5_断言输出.csv"
 OUT_MD = f"{TASK}/审计/S5_自证件.md"
-# 并行同域链的 15 表台账（a313bf3 落地）。不在本派发基线内，仅作差异披露输入：
-# 它未改动本席任何输入件（4 件基线 blob md5 复算一致），但口径分歧必须显式列出，不得静默吸收。
-PARALLEL_LEDGER = f"{TASK}/产物/挂载结论_15表.csv"
-PARALLEL_COMMIT = "a313bf3"
+# 并行同域链台账（a313bf3 落地）本单起【禁读】：a313bf3 在本次派发白名单的禁读清单内。
+# 差异已在上一版披露并被 catalog-lead 逐表裁决（裁决登记 @3d7ee27），本单不再读该文件。
+BANNED_READS = ["36e3b94", "4a54719", "a313bf3"]
 
 # ---- 基线常量（blob md5，二进制读，防换行规范化漂移）
 BASE = [
-    ("49456d2", "20261108_生产制造域验证/产物/P1/S3S4_L3匹配_P1.csv", "36956dc3111c158d7398af83cac1b1f8"),
+    # 本单（S5 +1 delta）基线：P1 S3/S4 已补第 10 行 → 8a17c04（10 行）；P1 画像已二次增量 → dad859f（39/10）
+    ("8a17c04", "20261108_生产制造域验证/产物/P1/S3S4_L3匹配_P1.csv", "8848c175fcdc66853460c596ae926484"),
     ("ef7dffe", "20261108_生产制造域验证/产物/P2/S3S4_L3匹配_P2.csv", "af3a9f6ffbd3d9b0ed989f3109faaa03"),
-    ("a17e0d6", "20261108_生产制造域验证/产物/P1/S2_表画像_P1.csv", "e176ccf5cfa23929e454236875d2b9ab"),
+    ("dad859f", "20261108_生产制造域验证/产物/P1/S2_表画像_P1.csv", "1e6fcee4c61484b1927f1e9567a4f070"),
     ("91d0f9a", "20261108_生产制造域验证/产物/P2/S2_表画像_P2.csv", "e49958eda9f7772461886125e5680c28"),
+]
+# 上一版 S5 底件（13 行）：本单打 delta，前 13 行须字节层逐字不变
+S5_BASE_COMMIT = "5199d54"
+S5_BASE_FILES = [
+    ("20261108_生产制造域验证/产物/S5_L4归并表_生产制造.csv", "00861bf09d386cf547bcfe3669ac83f1"),
 ]
 ANCHOR_COMMIT, ONTO_COMMIT, RULE_COMMIT = "3d19298", "5fa4a97", "fb5c7dd"
 RULES = f"K16@{RULE_COMMIT}"
-EXPECT_P1, EXPECT_P2, EXPECT_MERGE = 9, 4, 13
+EXPECT_P1, EXPECT_P2, EXPECT_MERGE = 10, 4, 14
+EXPECT_PEND = 4
+EXPECT_PEND_L3_ONLY = 1
 EXPECT_ANCHOR_L3 = 614
 REQUIRED_RULES = [f"R-A{i}" for i in range(11, 19)]      # R-A11～R-A18
 RULE_ANCHOR_ADJ = {"R-A11": "ADJ-09", "R-A12": "ADJ-10", "R-A13": "ADJ-11", "R-A14": "ADJ-12",
                    "R-A15": "ADJ-13", "R-A16": "ADJ-14", "R-A17": "ADJ-15", "R-A18": "ADJ-16"}
 
-# ---- 待裁 3 行（原样带出，不锁结论）
+# ---- 待裁 4 行（原样带出，不锁结论）
+# 两种形态必须区分，否则读者会把两行标签不同当成不一致：
+#   "both"    ＝ L4 决策与落位**同时**待裁（L4 名只能给骨架名、新增与否未定）
+#   "l3_only" ＝ L4 决策**已裁**（新建/新增=是），只缺 L3 宿主（落位缺失）
 PENDING = {
-    "uc_announcement": "跨域 L3 待南山裁（第 3 题）：挂 人力资源/内容管理/员工沟通与文化建设内容 或 本域新建「公告」",
-    "t_ai_feedback":   "ADJ-15 落位 L3「AI应用管理」不在 614 在册（第 2 题）：新增 L3 或改挂既有 L3，待裁",
-    "org_organ_region": "跨域沿用 vs 本域新建待南山裁（第 4 题）：S3/S4 建议跨域沿用 org_地区信息表",
+    "uc_announcement": ("both", "跨域 L3 待南山裁（第 3 题）：挂 人力资源/内容管理/员工沟通与文化建设内容 或 本域新建「公告」"),
+    "t_ai_feedback":   ("both", "ADJ-15 落位 L3「AI应用管理」不在 614 在册（第 2 题）：新增 L3 或改挂既有 L3，待裁"),
+    "org_organ_region": ("both", "跨域沿用 vs 本域新建待南山裁（第 4 题）：S3/S4 建议跨域沿用 org_地区信息表"),
+    "itg_empwcode":    ("l3_only", "ADJ-16 只给域（信息科技）未给 L3（第 5 题）：R-A8 四级检索 0 命中，L3 宿主不存在；须裁「新增 L3 触发升版回路」或「改挂既有 L3」"),
 }
 
 # ---- 13 行归并主表（结论来源＝上游 S3/S4 终版，逐行对账）
@@ -117,6 +128,11 @@ ROWS = OrderedDict([
         l4="品牌信息映射关系表", dec="沿用+扩展", l3full="生产制造/品质控制/中转仓检验",
         newent="否", src="ADJ-11", pend=False,
         why="R-A13 目的同、形态异：别名列表为逗号分隔多值（需规范化拆行），业务目的与在册「品牌信息映射关系表」同一 → 合并收敛、不新建")),
+    # ---- 第 14 行（S5 +1 delta）：L4 决策已裁、仅 L3 落位待裁 ----
+    ("itg_empwcode", dict(
+        l4="电脑号信息", dec="新建", l3full="信息科技/待定（落位 L3 不在册）",
+        newent="是", src="ADJ-16", pend=True, pend_kind="l3_only",
+        why="ADJ-16 已裁：电脑号→信息科技域（R-A18 概念本质判域，关键词「电脑」；外键 dept_id/empid 不参与概念判定），实体定名「电脑号信息」→ **L4 决策已裁＝新建、新增实体＝是**。但 L3 落位缺失：R-A8 四级检索（信息科技 7 L2／93 L3／326 实体）0 命中、全 614 L3 名称层无「电脑/办公设备」类，故 L3 归属停行待裁，**不自行指定落点**")),
 ])
 
 # 唯一目标实体（用于 BI:L4 ≠ 1:1 与「实体→L3 单射」校验）
@@ -132,6 +148,7 @@ UNIQ_ENTITY = {
     "org_地区信息表": "商品采购/数据分发/货品组织",
     "AI解读反馈信息": "AI应用管理",
     "品牌信息映射关系表": "生产制造/品质控制/中转仓检验",
+    "电脑号信息": "信息科技/待定（落位 L3 不在册）",
 }
 # 目标 L4 → 明细行所归属的实体（明细随主表）
 DETAIL_PARENT = {"bl_wms_welfare_shoe_in_dtl": "福利鞋包入库单信息",
@@ -420,7 +437,7 @@ def build():
         sm = summary[tbl]
         l1 = s["l3full"].split("/")[0]
         domain = "本域" if l1 == "生产制造" else "跨域"
-        if meta["pend"]:
+        if meta["pend"] and meta.get("pend_kind") != "l3_only":
             domain = "跨域·待裁" if l1 in {"人力资源", "商品采购"} else "待裁"
         # 规则依据列写 ADJ 号（可追溯到裁定），判据条件摘要按该 ADJ 沉淀的规则条取
         rule = meta["src"].split("+")[0]
@@ -430,7 +447,9 @@ def build():
             ("物理表（表名@库）", f"{tbl}@{s['db']}"),
             ("表中文名称", fields[tbl][0]["tbl_cn"]),
             ("BI业务项", s["bi"]),
-            ("归属L3（上游S3/S4）", s["l3"] if not meta["pend"] or s["l3full"].startswith("待定")
+            ("归属L3（上游S3/S4）", s["l3"] if (not meta["pend"]
+                or meta.get("pend_kind") == "l3_only"
+                or s["l3full"].startswith("待定"))
                 else f"{s['l3']}（上游S3/S4 结论原样，待裁）"),
             ("结论对象归属（L1/L2/L2-1）", s["l3full"]),
             ("归属域（本域/跨域）", domain),
@@ -455,7 +474,8 @@ def build():
             ("待Owner审批（ADJ 之外的扩展）",
                 ("；".join(ext_beyond_line) if (ext_beyond_line := sm.get("ext_beyond") or []) else "—")
                 if meta["dec"] != "随主表" else "—"),
-            ("归并三判据A（同一L3）", "Y"),
+            ("归并三判据A（同一L3）", "待裁（L3 未定，判据 A 无判定对象）"
+                if meta.get("pend_kind") == "l3_only" else "Y"),
             ("归并三判据B（属性组同特征）", "Y（沿用/扩展型）" if meta["dec"] == "沿用+扩展" else
                 ("Y（主从同特征）" if meta["dec"] == "随主表" else "Y（独立实体特征组）")),
             ("归并三判据C（业务主键语义）", "Y（bill_no 单据级：主表）" if tbl.endswith("_out") or
@@ -463,7 +483,10 @@ def build():
                 ("N（行级 bill_no+行号，不立实体·R-N3）" if meta["dec"] == "随主表" else "Y")),
             ("规则依据", meta["src"]),
             ("裁定/结论来源", "已裁" if not meta["pend"] else "待裁·不阻断"),
-            ("待裁标记", ("待裁·不阻断｜" + PENDING[tbl]) if meta["pend"] else "—"),
+            # 形态标注只挂在新增行：前 3 行待裁标记须与 5199d54 逐字相同（delta 契约）
+            ("待裁标记", (f"待裁·不阻断｜形态＝仅落位待裁（L4 已裁）｜{PENDING[tbl][1]}"
+                          if meta.get("pend_kind") == "l3_only"
+                          else ("待裁·不阻断｜" + PENDING[tbl][1] if meta["pend"] else "—"))),
             ("依据摘要", meta["why"]),
             ("判据条件摘要", "；".join(filter(None, [cond.get(r) for r in meta["src"].split("+")]))
                 or ("结论未定：判据 A/B/C 待落位裁定后回补（本行只建模型骨架）" if meta["pend"] else "—")),
@@ -558,17 +581,17 @@ def run_checks(B):
     check("A5", not bad_adj, f"8 条 ADJ（09–16）台账状态=已生效｜异常={bad_adj or '无'}")
 
     # ---- B 组：行数与对账 ----
-    check("B1", len(merge) == EXPECT_MERGE, f"归并表行数=13｜实测={len(merge)}")
-    check("B2", [int(r["序号"]) for r in merge] == list(range(1, EXPECT_MERGE + 1)), "序号 1..13 连续")
+    check("B1", len(merge) == EXPECT_MERGE, f"归并表行数={EXPECT_MERGE}｜实测={len(merge)}")
+    check("B2", [int(r["序号"]) for r in merge] == list(range(1, EXPECT_MERGE + 1)), f"序号 1..{EXPECT_MERGE} 连续")
     p1keys = {r["物理表（表名@库）"] for r in read_csv_sig(P1_S3S4)}
     p2keys = {r["物理表（表名@库）"] for r in read_csv_sig(P2_S3S4)}
     upstream = p1keys | p2keys
     mine = {r["物理表（表名@库）"] for r in merge}
     check("B3", mine == upstream and len(upstream) == EXPECT_P1 + EXPECT_P2,
-          f"13 表＝上游 P1(9)+P2(4) 逐表对账，无静默跳过/多算｜实测={len(mine)} 上游={len(upstream)}")
+          f"{EXPECT_MERGE} 表＝上游 P1(10)+P2(4) 逐表对账，无静默跳过/多算｜实测={len(mine)} 上游={len(upstream)}")
     check("B4", len(p1keys) == EXPECT_P1 and len(p2keys) == EXPECT_P2,
-          f"上游 P1={len(p1keys)}（期望 9）／P2={len(p2keys)}（期望 4）")
-    check("B5", len({r["行键"] for r in B["_keys"]}) == EXPECT_MERGE, "键索引行键唯一 13 个")
+          f"上游 P1={len(p1keys)}（期望 10）／P2={len(p2keys)}（期望 4）")
+    check("B5", len({r["行键"] for r in B["_keys"]}) == EXPECT_MERGE, f"键索引行键唯一 {EXPECT_MERGE} 个")
     check("B6", len({r["表英文名@库" if False else "行键"] for r in B["_keys"]}) == len(B["_keys"]), "键索引无重复行键")
     for r in merge:
         miss = [k for k, v in r.items() if str(v).strip() == ""]
@@ -605,19 +628,43 @@ def run_checks(B):
         # 目录内该 L3 确有该实体
         exists = ent in set(onto[onto["p"] == path]["*逻辑实体名称"])
         rowcheck("C5b", exists, tbl, f"在册性实测：{path} 含「{ent}」={exists}")
-    # 待裁 3 行原样带出且不锁结论
-    for tbl, why in PENDING.items():
+    # 待裁 4 行原样带出且不锁结论 —— 两种形态分别校验
+    #   both    ：L4 决策=待裁、新增=未定
+    #   l3_only ：L4 决策已裁（新建）、新增=是 —— 只缺 L3，不得因此被当成「擅自补结论」
+    for tbl, (kind, why) in PENDING.items():
         row = next(r for r in merge if r["物理表（表名@库）"].startswith(tbl + "@"))
-        ok = (row["L4决策（新建/沿用+扩展/随主表/待裁）"] == "待裁"
-              and row["是否新增实体"] == "未定"
-              and row["待裁标记"].startswith("待裁·不阻断"))
-        rowcheck("C6", ok, tbl, f"待裁行原样带出、不锁结论｜决策={row['L4决策（新建/沿用+扩展/随主表/待裁）']} 新增={row['是否新增实体']}")
-        rowcheck("C6b", bool(why and row["待裁标记"].endswith(why)), tbl, "待裁理由原文已登记进待裁标记列")
-    pend_rows = [r for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] == "待裁"]
-    check("C6c", len(pend_rows) == 3, f"待裁行恰 3 行｜实测={len(pend_rows)}")
+        dec = row["L4决策（新建/沿用+扩展/随主表/待裁）"]
+        if kind == "both":
+            ok = dec == "待裁" and row["是否新增实体"] == "未定"
+            rowcheck("C6", ok, tbl, f"[both] 待裁行不锁结论｜决策={dec} 新增={row['是否新增实体']}")
+        else:
+            ok = dec == "新建" and row["是否新增实体"] == "是"
+            rowcheck("C6", ok, tbl, f"[l3_only] L4 决策已裁且如实表态｜决策={dec} 新增={row['是否新增实体']}")
+        rowcheck("C6b", row["待裁标记"].startswith("待裁·不阻断") and row["待裁标记"].endswith(why),
+                 tbl, "待裁标记=待裁·不阻断 且理由原文已登记于尾部")
+        if kind == "l3_only":
+            rowcheck("C6b2", "形态＝仅落位待裁（L4 已裁）｜" in row["待裁标记"], tbl,
+                     "新增行待裁形态标注准确（仅落位待裁）")
+        else:
+            # 老 3 行的标记须与底件逐字一致，故不写形态；形态由自证件 §5 统一说明
+            rowcheck("C6b2", "形态＝" not in row["待裁标记"],
+                     tbl, "老待裁行不写形态标注（保 delta 字节契约），形态见自证件 §5")
+    # 待裁行＝「决策待裁」∪「仅落位待裁」，两者都算待裁面
+    pend_rows = [r for r in merge if r["待裁标记"].startswith("待裁·不阻断")]
+    check("C6c", len(pend_rows) == EXPECT_PEND, f"待裁行恰 {EXPECT_PEND} 行｜实测={len(pend_rows)}")
     pend_keys = {r["物理表（表名@库）"].split("@")[0] for r in pend_rows}
     check("C6d", pend_keys == set(PENDING),
-          f"待裁行表集与派发单三表逐一对齐｜实测={sorted(pend_keys)} 期望={sorted(PENDING)}")
+          f"待裁行表集与派发单四表逐一对齐｜实测={sorted(pend_keys)} 期望={sorted(PENDING)}")
+    l3only = [r for r in pend_rows if "形态＝仅落位待裁（L4 已裁）｜" in r["待裁标记"]]  # 仅新增行带标注
+    check("C6e", len(l3only) == EXPECT_PEND_L3_ONLY,
+          f"「仅落位待裁」形态恰 {EXPECT_PEND_L3_ONLY} 行（itg_empwcode）｜实测={[r['物理表（表名@库）'] for r in l3only]}")
+    both = [r for r in pend_rows if r not in l3only]
+    check("C6f", len(both) == EXPECT_PEND - EXPECT_PEND_L3_ONLY,
+          f"「L4+落位同时待裁」形态 {EXPECT_PEND-EXPECT_PEND_L3_ONLY} 行｜实测={len(both)}")
+    # 仅落位待裁行：判据A 必须是「待裁」而非 Y（L3 未定就没有判定对象）
+    badA = [r["物理表（表名@库）"] for r in l3only if r["归并三判据A（同一L3）"].startswith("Y")]
+    check("C6g", not badA, f"仅落位待裁行的判据A 不得写 Y（L3 未定）｜违例={badA or '无'}")
+
     # R-A15：扩展属性必须全部标 Nullable
     ext_rows = [r for r in attr if r["归属判定"] == "扩展"]
     notnull = [r for r in ext_rows if r["可空性"] != "Nullable"]
@@ -630,10 +677,12 @@ def run_checks(B):
         rowcheck("C8", ok, tbl, f"ADJ 点名扩展字段全部落表｜点名={named} 缺={sorted(set(named)-listed) or '无'}")
     # 新增实体数实测（防虚报）
     new_ent = {r["目标L4（主题词+后缀）"].split("（")[0] for r in merge if r["是否新增实体"] == "是"}
-    check("C9", new_ent == {"福利鞋包入库单信息", "福利鞋包出库单信息", "工作地", "箱号工厂关系信息"},
+    check("C9", new_ent == {"福利鞋包入库单信息", "福利鞋包出库单信息", "工作地", "箱号工厂关系信息",
+                            "电脑号信息"},
           f"新增实体实测（不得把明细算入）｜实测={sorted(new_ent)}")
-    check("C9b", len(new_ent) == 4,
-          f"新增实体数={len(new_ent)}（其中本域 3：福利入/出库单信息＋箱号工厂关系信息；跨域 1：工作地）")
+    check("C9b", len(new_ent) == 5,
+          f"新增实体数={len(new_ent)}（本域 3：福利入/出库单信息＋箱号工厂关系信息；"
+          f"跨域 2：工作地→人力资源、电脑号信息→信息科技）")
     dom_new = [r for r in merge if r["是否新增实体"] == "是" and r["归属域（本域/跨域）"] == "本域"]
     check("C9c", len(dom_new) == 3, f"本域新增实体数=3（派发单 C8 口径）｜实测={len(dom_new)}")
     # 明细行不得新增实体（R-N3）
@@ -677,7 +726,8 @@ def run_checks(B):
                if r["目标L4（主题词+后缀）"].split("（")[0].endswith("表")
                and r["目标L4（主题词+后缀）"].split("（")[0] not in inreg_names]
     check("E1", not badname, f"L4 命名不以「表」结尾（规范10；在册沿用名除外）｜违例={badname or '无'}")
-    check("E2", len({r["目标L4（主题词+后缀）"] for r in merge}) <= EXPECT_MERGE, "目标 L4 命名无重复越界")
+    l4names = {r["目标L4（主题词+后缀）"] for r in merge}
+    check("E2", len(l4names) <= EXPECT_MERGE, f"目标 L4 名唯一化后 {len(l4names)} ≤ 行数 {EXPECT_MERGE}（明细 2 行随主表故少 2）")
 
     # ---- F 组：关系模型（方向/基数交人工，禁 N:1 归属） ----
     check("F1", all(r["方向（终审交人工）"] and r["基数建议（终审交人工）"] for r in model),
@@ -688,16 +738,65 @@ def run_checks(B):
     check("F3", len(model) >= 13, f"关系数={len(model)}（覆盖 13 表涉及的主要关联）")
     check("F4", all(not r["源L3"].startswith("待") and r["目标L3"] for r in model), "关系两端均具名")
 
-    # ---- H 组：并行同域链差异（不许静默省略） ----
-    pd = parallel_diff()
-    if pd is None:
-        check("H1", False, f"并行链台账 {os.path.basename(PARALLEL_LEDGER)} 不可读——差异段无法生成，须显式降级而非静默")
-    else:
-        check("H1", True, f"并行链台账可读：{len(pd['both'])} 表交集、{len(pd['only_mine'])} 仅本席、"
-                          f"{len(pd['only_theirs'])} 仅并行链、{len(pd['diffs'])} 处口径分歧")
-        check("H2", set(pd["both"]) | set(pd["only_mine"]) == set(ROWS),
-              f"差异比对覆盖本席全部 13 表｜实测={len(set(pd['both']) | set(pd['only_mine']))}")
-        check("H3", all(d[0] in ROWS for d in pd["diffs"]), "分歧项均落在本席表集内（无越界表名）")
+    # ---- I 组：delta 边界（前 13 行逐字不动 + 新增行字段面/落位） ----
+    base_txt = git("show", f"{S5_BASE_COMMIT}:20261108_生产制造域验证/产物/S5_L4归并表_生产制造.csv").stdout
+    base_rows = list(csv.DictReader(io.StringIO(base_txt.decode("utf-8-sig"))))
+    check("I1", len(base_rows) == 13, f"底件 {S5_BASE_COMMIT} 归并表 13 行｜实测={len(base_rows)}")
+    # 前 13 行逐单元格逐字相等（不是「等价」，是字节层相同）
+    cur13 = merge[:13]
+    celldiff = []
+    for bi, ci in zip(base_rows, cur13):
+        for k in bi:
+            if str(bi[k]) != str(ci.get(k, "__MISSING__")):
+                celldiff.append((bi["序号"], k, str(bi[k])[:20], str(ci.get(k))[:20]))
+    check("I2", not celldiff, f"前 13 行逐单元格零改写｜差异格数={len(celldiff)} 首例={celldiff[:2] or '无'}")
+    check("I2b", [list(bi.keys()) == list(ci.keys()) for bi, ci in zip(base_rows, cur13)].count(False) == 0,
+          "前 13 行列结构（键序）与底件一致")
+    # 概念模型：本行 L3 未定 → 不得新增/改动任何关系；须与底件逐字一致
+    model_txt = git("show", f"{S5_BASE_COMMIT}:20261108_生产制造域验证/产物/S5_概念模型_生产制造.csv").stdout
+    check("I3", hashlib.md5(B["OUT_MODEL"]).hexdigest() == hashlib.md5(model_txt).hexdigest(),
+          f"概念模型与底件字节一致（本行 L3 未定，不产生新关系）｜"
+          f"实测={hashlib.md5(B['OUT_MODEL']).hexdigest()[:12]} 底件={hashlib.md5(model_txt).hexdigest()[:12]}")
+    # 新增行自身口径（行数不足时降级为 FAIL，不得抛异常——断言须能失败而非崩溃）
+    row14 = merge[13] if len(merge) > 13 else None
+    if row14 is None:
+        check("I4", False, f"归并表不足 14 行（实测 {len(merge)}），第 14 行不存在")
+        row14 = {k: "__MISSING__" for k in
+                 ("物理表（表名@库）", "目标L4（主题词+后缀）", "L4决策（新建/沿用+扩展/随主表/待裁）",
+                  "是否新增实体", "归属域（本域/跨域）", "归属L3（上游S3/S4）",
+                  "结论对象归属（L1/L2/L2-1）", "字段数")}
+    check("I4", row14["物理表（表名@库）"] == "itg_empwcode@db_uc_scm", f"第 14 行＝itg_empwcode@db_uc_scm｜实测={row14['物理表（表名@库）']}")
+    check("I4b", row14["目标L4（主题词+后缀）"] == "电脑号信息", f"目标 L4＝电脑号信息｜实测={row14['目标L4（主题词+后缀）']}")
+    check("I4c", row14["L4决策（新建/沿用+扩展/随主表/待裁）"] == "新建", f"L4决策＝新建（ADJ-16 已裁）｜实测={row14['L4决策（新建/沿用+扩展/随主表/待裁）']}")
+    check("I4d", row14["是否新增实体"] == "是", f"是否新增实体＝是｜实测={row14['是否新增实体']}")
+    check("I4e", row14["归属域（本域/跨域）"] == "跨域",
+          f"归属域＝跨域（信息科技，非生产制造）｜实测={row14['归属域（本域/跨域）']}")
+    check("I5", "待裁" in row14["归属L3（上游S3/S4）"],
+          f"L3 归属＝待裁｜实测={row14['归属L3（上游S3/S4）']}")
+    # 「电脑号信息」不得出现在任何 L3 路径下（目录内与结论列都不得出现）
+    onreg_ent = set(onto["*逻辑实体名称"].astype(str))
+    check("I6", "电脑号信息" not in onreg_ent,
+          f"「电脑号信息」不在册（614 实体名 0 命中，R-N1 无旧名可用）｜在册={('电脑号信息' in onreg_ent)}")
+    l3_paths = [r["归属L3（上游S3/S4）"] for r in merge] + [r["结论对象归属（L1/L2/L2-1）"] for r in merge]
+    embed = [p for p in l3_paths if "电脑号信息" in p]
+    check("I6b", not embed, f"「电脑号信息」不得出现在任何 L3/归属路径中｜违例={embed or '无'}")
+    check("I6c", row14["结论对象归属（L1/L2/L2-1）"].startswith("信息科技"),
+          f"归属 L1＝信息科技｜实测={row14['结论对象归属（L1/L2/L2-1）']}")
+    # 字段面：5 字段全覆盖
+    try:
+        f14 = int(row14["字段数"])
+    except (TypeError, ValueError):
+        f14 = -1
+    check("I7", f14 == len(fields["itg_empwcode"]) == 5,
+          f"itg_empwcode 字段数=5 且全覆盖｜归并表={row14['字段数']} 实测={len(fields['itg_empwcode'])}")
+    n14 = sum(1 for r in attr if r["表名"] == "itg_empwcode")
+    check("I7b", n14 == 5, f"属性级归属明细含该表 5 行｜实测={n14}")
+    # BI:L4 = 14:12
+    bi_n = len({r["BI业务项"] for r in merge})
+    l4_n = len({r["目标L4（主题词+后缀）"].split("（")[0] for r in merge
+                if r["L4决策（新建/沿用+扩展/随主表/待裁）"] != "随主表"})
+    check("I8", (bi_n, l4_n) == (14, 12) and bi_n != l4_n,
+          f"BI:L4 ＝ 14:12 且 ≠1:1｜实测 BI={bi_n} L4={l4_n}")
 
     # ---- G 组：确定性与落盘一致性 ----
     det = all(B[k] == build()[k] for k in ("OUT_MODEL", "OUT_MERGE", "OUT_KEYS", "OUT_ATTR"))
@@ -715,31 +814,6 @@ def write_assert_csv(checks):
         w = csv.writer(f, lineterminator="\r\n")
         w.writerow(["断言号", "结果", "说明"])
         w.writerows(checks)
-
-
-def parallel_diff():
-    """读并行链 15 表台账，算与本席 13 表的差异。文件缺失则整段标注「不可用」，不静默省略。"""
-    if not os.path.exists(PARALLEL_LEDGER):
-        return None
-    theirs = {r["表名"]: r for r in read_csv_sig(PARALLEL_LEDGER)}
-    mine = {r["物理表（表名@库）"].split("@")[0]: r for r in read_csv_sig(OUT_MERGE)}
-    only_mine = sorted(set(mine) - set(theirs))
-    only_theirs = sorted(set(theirs) - set(mine))
-    both = sorted(set(mine) & set(theirs))
-    diffs = []
-    for t in both:
-        m, th = mine[t], theirs[t]
-        my_ent = m["目标L4（主题词+后缀）"].split("（")[0]
-        my_l3 = m["结论对象归属（L1/L2/L2-1）"] + "/" + m["归属L3（上游S3/S4）"].split("（")[0]
-        th_ent, th_path = th["目标实体"], th["归位路径"]
-        if my_ent != th_ent:
-            diffs.append((t, f"目标实体：本席「{my_ent}」 vs 并行链「{th_ent}」"))
-        elif th_path.split("/")[-1] not in my_l3 and "全目录" not in th_path and "子树" not in th_path:
-            diffs.append((t, f"归位：本席「{my_l3}」 vs 并行链「{th_path}」"))
-        elif "全目录" in th_path or "子树" in th_path:
-            diffs.append((t, f"归位口径：本席精确到 L3「{my_l3}」 vs 并行链仅标域级「{th_path}」"))
-    return dict(only_mine=only_mine, only_theirs=only_theirs, both=both, diffs=diffs,
-                commit=PARALLEL_COMMIT)
 
 
 def build_md(B, checks):
@@ -769,26 +843,18 @@ def build_md(B, checks):
     n_ref = sum(1 for r in attr if r["归属判定"] == "引用（只定出处）")
     n_new = sum(1 for r in attr if r["归属判定"] == "新建")
     n_dtl = sum(1 for r in attr if r["归属判定"] == "随主表")
-    pend = [r for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] == "待裁"]
-
-    pd = parallel_diff()
-    if pd is None:
-        pd_commit, pd_both, pd_om, pd_ot = PARALLEL_COMMIT, "不可用", "不可用", "不可用"
-        pd_diffs = "台账文件缺失，无法比对（已显式声明，不作无源计数）"
-    else:
-        pd_commit, pd_both = pd["commit"], len(pd["both"])
-        pd_om = "、".join(pd["only_mine"]) or "无"
-        pd_ot = "、".join(pd["only_theirs"]) or "无"
-        pd_diffs = ("；".join(f"`{t}` {d}" for t, d in pd["diffs"]) if pd["diffs"]
-                    else "12 张交集表目标实体与归位一致")
+    pend = [r for r in merge if r["待裁标记"].startswith("待裁·不阻断")]
+    both = [r for r in pend if "形态＝仅落位待裁（L4 已裁）｜" not in r["待裁标记"]]
+    l3only = [r for r in pend if "形态＝仅落位待裁（L4 已裁）｜" in r["待裁标记"]]
 
     md = f"""# S5 概念模型 ＋ L4 归并 自证件（生产制造域验证 · MUL-113）
 
 ## 0. R-U3 意图复述（≤100 字）
-对本域 13 张业务表（P1 9 ＋ P2 4）按 49456d2／ef7dffe 的 L3 结论出概念模型（L3 间关系，非归属）与 L4 归并（每表→唯一目标实体→逐字段属性归属），为 S6 定稿与 S7 挂接提供唯一实体口径；3 行待裁原样带出、不锁结论。
+对本域 14 张业务表（P1 10 ＋ P2 4）按 8a17c04／ef7dffe 的 L3 结论出概念模型（L3 间关系，非归属）与 L4 归并（每表→目标实体→逐字段属性归属），为 S6 定稿与 S7 挂接提供唯一实体口径；4 行待裁原样带出、不锁结论。本单为 13→14 的 +1 行 delta。
 
 ## 1. 依据与基线
-- **输入基线**：P1 L3 结论 `49456d2`（9 行）／P2 L3 结论 `ef7dffe`（4 行）；字段面 `a17e0d6`（P1 画像 40/9）／`91d0f9a`（P2 画像 9/4）
+- **输入基线**：P1 L3 结论 `8a17c04`（**10 行**，较上版 +第 10 行 `itg_empwcode`）／P2 L3 结论 `ef7dffe`（4 行）；字段面 `dad859f`（P1 画像 **39/10**，二次增量后）／`91d0f9a`（P2 画像 9/4）
+- **上一版 S5 底件**：`5199d54`（13 行）——本单打 delta，**前 13 行逐单元格零改写**（断言 I1／I2／I2b）
 - **开工基线核对**：4 件逐件 `git diff --quiet <commit> -- <路径>`＝0；4 件 blob md5 与交付声明逐一相同（断言 A1.1–A1.4b）
 - **规则版本＝{RULES}**（含 R-A11～R-A18；断言 A3 逐条校验规则正文含该 8 条编号）
 - 咨询锚点＝ARCH-20261108-01（评论 `01a1b980-83af-7b6f-abbe-da9e321940c2`）｜采纳＝A′｜偏离＝无
@@ -800,12 +866,14 @@ def build_md(B, checks):
 |---|---|---|
 | 614 业务对象锚点 | `{ANCHOR_COMMIT}` | `{hashlib.md5(open(ANCHOR,'rb').read()).hexdigest()[:12]}` |
 | L4 本体（业务目录） | `{ONTO_COMMIT}` | `{hashlib.md5(open(ONTO,'rb').read()).hexdigest()[:12]}` |
-| P1 L3 结论 | `49456d2` | `36956dc3111c` |
+| P1 L3 结论 | `8a17c04` | `8848c175fcdc` |
 | P2 L3 结论 | `ef7dffe` | `af3a9f6ffbd3` |
+| P1 表画像（二次增量） | `dad859f` | `1e6fcee4c614` |
+| 上一版 S5 底件 | `5199d54` | `00861bf09d38` |
 | 规则版本 | `{RULE_COMMIT}` | `{hashlib.md5(open(RULES_MD,'rb').read()).hexdigest()[:12]}` |
 | 字段面输入 | `5424181` | `4c2f9ea55e9e` |
 
-## 3. L4 归并总表（13 行）
+## 3. L4 归并总表（14 行）
 分项列＝新建自有属性／沿用在册／引用属性／技术键+辅助／审计／扩展(R-A15)／随主表；末列＝字段数。
 
 | # | 表 | 目标 L4 | 决策 | 新增实体 | 归属域 | 分项 | 字段 |
@@ -813,9 +881,9 @@ def build_md(B, checks):
 {chr(10).join(rows)}
 
 **统计（脚本现算）**
-- 13 表 → **{len({r["目标L4（主题词+后缀）"].split("（")[0] for r in merge})} 个目标实体**；BI 业务项 **{len({r["BI业务项"] for r in merge})} 个** → **BI:L4 ≠ 1:1**（断言 C1）
-- **新增实体 {len(new_ent)} 个**：{'、'.join(new_ent)}（其中本域 3：福利鞋包入库单信息／福利鞋包出库单信息／箱号工厂关系信息；跨域 1：工作地）
-- 沿用＋扩展 {sum(1 for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] == "沿用+扩展")} 行；随主表（R-N3 不立实体）{sum(1 for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] == "随主表")} 行；待裁 {len(pend)} 行
+- 14 表 → **{len({r["目标L4（主题词+后缀）"].split("（")[0] for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] != "随主表"})} 个目标实体**；BI 业务项 **{len({r["BI业务项"] for r in merge})} 个** → **BI:L4 ≠ 1:1**（断言 C1）
+- **新增实体 {len(new_ent)} 个**：{'、'.join(new_ent)}（其中**本域 3**：福利鞋包入库单信息／福利鞋包出库单信息／箱号工厂关系信息；**跨域 2**：工作地→人力资源、电脑号信息→信息科技）
+- 沿用＋扩展 {sum(1 for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] == "沿用+扩展")} 行；随主表（R-N3 不立实体）{sum(1 for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] == "随主表")} 行；待裁 **{len(pend)}** 行（形态 A×{len(both)}／形态 B×{len(l3only)}，见 §5）
 - 字段级合计：**{len(attr)}** 字段 ＝ 新建 {n_new} ＋ 沿用 {n_keep} ＋ 引用 {n_ref} ＋ 扩展 {n_ext} ＋ 随主表 {n_dtl}（断言 D1/D2 双向差集 0）
 - **扩展属性 {n_ext} 个，100% 标 Nullable**（R-A15，断言 C7）
 
@@ -827,12 +895,27 @@ def build_md(B, checks):
 
 铁律执行：**业务对象之间只写关联、不写归属**——归属只存在于 L4↔L3（断言 C2 单射校验、C3 无归属型关系）。**方向与基数为建议值，终审交人工**（断言 F1）。
 
-## 5. 三行待裁（原样带出·不阻断·不擅自补结论）
-| 表 | 待裁事项 | 本单处理 |
+## 5. 四行待裁（原样带出·不阻断·不擅自补结论）
+
+**两种待裁形态必须分读**，否则第 12 行与第 14 行标签不同会被当成不一致：
+
+| 形态 | 含义 | 行 |
 |---|---|---|
-| `uc_announcement` | 跨域 vs 本域新建「公告」（第 3 题） | 只建模型骨架（L4 名「公告信息（骨架·待裁）」），不改 S3/S4 结论 |
-| `t_ai_feedback` | ADJ-15 落位 L3「AI应用管理」不在 614 在册（第 2 题） | L4 定名按 ADJ-15 不变，L3 归属留空待裁，不擅自改挂 |
-| `org_organ_region` | 跨域沿用 vs 本域新建（第 4 题） | 并列两条路（沿用 org_地区信息表／本域新建），不锁结论 |
+| **A｜L4+落位同时待裁** | L4 决策本身未定 → `L4决策=待裁`、`是否新增实体=未定`、目标 L4 只能给**骨架名** | `uc_announcement`／`org_organ_region`／`t_ai_feedback`（3 行） |
+| **B｜仅落位待裁（L4 已裁）** | L4 决策**已由裁定确认** → `L4决策=新建`、`是否新增实体=是`，只缺 L3 宿主 | `itg_empwcode`（1 行） |
+
+**为什么 B 不写成「待裁」**：ADJ-16 已明确裁到「电脑号→信息科技域」，实体定名与「是不是新实体」都有裁定依据；把它记成 `L4决策=待裁` 会抹掉裁定已生效的部分，读者会以为连实体都要重新讨论。**悬空的是 L3 归属，不是 L4 定名**——这与第 12 行 `t_ai_feedback` 有本质区别：后者的 ADJ-15 指定 L3 不在册、且**没有任何裁定回答过 L4 该不该建**，所以连 L4 决策一并待裁。
+
+| # | 表 | 形态 | 待裁事项 | 本单处理 |
+|---|---|---|---|---|
+| 2 | `t_ai_feedback` | A | ADJ-15 落位 L3「AI应用管理」不在 614 在册 | L4 定名按 ADJ-15 不变；L3 归属留空待裁，不擅自改挂 |
+| 3 | `uc_announcement` | A | 跨域复用 vs 本域新建「公告」 | 只建模型骨架（「公告信息（骨架·待裁）」），不改 S3/S4 结论 |
+| 4 | `org_organ_region` | A | 跨域沿用 vs 本域新建 | 并列两条路（沿用 org_地区信息表／本域新建），不锁结论 |
+| 5 | `itg_empwcode` | B | ADJ-16 只给域未给 L3；R-A8 四级检索 0 命中 | L4 定名「电脑号信息」、新增=是（ADJ-16 已裁）；**L3 停行待裁**，不自行指定落点 |
+
+**第 14 行检索实证**（本席回源复核，与上游 `8a17c04` 自证件一致）：信息科技 **7 个 L2／93 个 L3／在册 326 实体**逐 L3 核对，无「电脑／终端／办公设备／IT 资产」类宿主；全 614 个 L3 名称层 **0 命中**（唯一含「终端」的「自助缴费商户终端号」是 POS 收单终端，与员工办公电脑无关）；`电脑号信息` 在 614 实体名 **0 命中** → R-N1「旧名优先」无旧名可用，按 T5 新建处理（断言 I6／I6b／I6c）。
+
+**判据 A 的如实处理**：第 14 行 `归并三判据A（同一L3）` 写的是「待裁（L3 未定，判据 A 无判定对象）」而**不是 Y**——L3 没定就没有判定对象，写 Y 等于伪造（断言 C6g 专门校验，写成 Y 即红）。B/C 两判据在第 14 行仍为 Y：属性组同特征（5 字段全为设备领用台账自有属性）、业务主键语义（`sid` 电脑号为设备唯一标识）。
 
 ## 6. 存量 L4 处置（只出报告，不重构）
 - **沿用型 4 行**（HR职级／应用／主品牌与子品牌对应信息／品牌信息映射关系表）＋待裁沿用 1 行（org_地区信息表）：仅做**扩展属性**，扩展面逐条标 Nullable 并出 R-A15 四要素报备；**未修改任何在册实体的必填约束**（断言 C7）。
@@ -843,14 +926,15 @@ def build_md(B, checks):
 | 断言组 | 覆盖 |
 |---|---|
 | A1.x／A2–A5 | 基线零漂移（4 件 blob md5＋git diff）／规则版本含 R-A11–A18／614=614 行／8 条 ADJ 已生效 |
-| B1–B7 | 13 行／序号连续／13 表对账（9+4）／键唯一／无空单元格 |
+| B1–B7 | 14 行／序号连续／14 表对账（10+4）／键唯一／无空单元格 |
 | C1–C4 | **BI:L4≠1:1**／**L4→L3 单射（禁 N:1）**／**概念模型无归属型关系**／L3 全覆盖 |
-| C5–C10 | 沿用型落在在册实体（在册性实测）／3 行待裁原样／R-A15 全 Nullable／ADJ 点名扩展全落表／新增实体实测不虚报／明细不立实体 |
+| C5–C10 | 沿用型落在在册实体（在册性实测）／**4 行待裁两种形态分读**（C6/C6b/C6b2/C6c/C6d/C6e/C6f/C6g）／R-A15 全 Nullable／ADJ 点名扩展全落表／新增实体实测不虚报／明细不立实体 |
 | D1–D6b | 字段全归属（键集双向差集 0）／判定取值域／分项计数和=字段数 |
 | E1–E2 | 命名不以「表」结尾（规范10） |
 | F1–F4 | 方向/基数齐备（终审交人工）／依据取四源 |
 | G1–G2 | 两次构建字节一致／落盘 md5 与构建一致 |
-| H1–H3 | 并行同域链台账可读（不可读即 FAIL，不许静默省略差异）／差异比对覆盖全 13 表／分歧项不越界 |
+| J1–J9 | **断言外正文漂移防御**：正文出现的行数/关系数/待裁分布/新增实体数/字段数/扩展数/BI:L4/基线号 逐项与实测对账 |
+| I1–I8 | **delta 边界**：前 13 行逐单元格零改写且键序一致／概念模型字节不变／第 14 行五项口径／「电脑号信息」不入任何 L3 路径／BI:L4=14:12 |
 
 **可失败性实证（A15/MUL-34 沉淀）**：对判定面逐一注入反例，确认断言不是恒真式（复跑脚本 `审计/S5_可失败性实证.py`）：
 
@@ -868,6 +952,14 @@ def build_md(B, checks):
 | 字段数篡改 | D6b | D6b |
 | 基线 md5 常量篡改 | A1.1 | A1.1 |
 | 概念模型截半（覆盖缺口） | C4/F3 | C4、F3 |
+| **前 13 行改一格（delta 契约）** | I2 | I2 |
+| **第 14 行擅自指定 L3** | I5 | C4、I5 |
+| **第 14 行决策被降格为待裁** | C6/I4c | C6、C9、I4c、I4d |
+| **第 14 行判据A 伪造 Y** | C6g | C6g |
+| **电脑号信息混进 L3 路径** | I6b | I6b |
+| **第 14 行待裁标记被抹** | C6c/C6d | C6b、C6b2、C6c、C6d、C6e |
+
+合计 **22 项**注入，22/22 被捕获（含本单新增 6 项）。
 
 逐条结果见 `审计/S5_断言输出.csv`（{total} 行）。
 
@@ -883,19 +975,39 @@ def build_md(B, checks):
 
 复跑：`python3 审计/S5_概念模型与L4归并_生成脚本.py`（脚本自带断言层，FAIL 不等于 0 即须修）。
 
-## 9. 并行同域链差异披露（不吸收、只登记）
-仓内在 `{pd_commit}` 落了一版**并行同域链**的 15 表台账（`产物/挂载结论_15表.csv`）。它**不在本派发基线内**，且**未改动本席任何输入件**（4 件基线 blob md5 本次复算一致、`git diff --name-only 49456d2 {pd_commit} -- 产物/P1 产物/P2 输入` 为空）。但两条链对同一域给了不同口径，必须显式列出，**不静默采信任一方**。
-
-- 表集：本席 13 表（派发单口径 P1 9 ＋ P2 4）／并行链 15 表 → 交集 **{pd_both}**；仅本席有 **{pd_om}**；仅并行链有 **{pd_ot}**。
-- 口径分歧（逐表）：{pd_diffs}
-- 本席处置：**不修改已定稿结论**，不改并行链产物；分歧交 S6 定稿门与 catalog-lead 裁决。本席结论以派发单基线（49456d2／ef7dffe）为准。
-
-## 10. 已知边界
+## 9. 已知边界
 1. `org_organ_region` 的「归属类型/租户编码」来源于码表与租户主数据，在册无对应实体，已列入「待 Owner 审批」扩展而非硬造实体。
 2. `t_ai_feedback` 的 L3 不在册，其特征组与三判据仅到 L4 定名层，待裁定后须回补判据 A。
 3. 概念模型的方向/基数为**建议值**，按铁律终审交人工；本席不代南山定案。
 4. 「能否跨域沿用」的三行均未自行裁决——R-N4 默认本域新建，裁定权在南山。
 """
+    # ---- R-3 断言外正文漂移防御：正文出现的每个计数都必须与实测一致 ----
+    body_checks = []
+    def bc(code, ok, msg):
+        body_checks.append((code, "PASS" if ok else "FAIL", msg))
+
+    bc("J1", f"## 3. L4 归并总表（{len(merge)} 行）" in md,
+       f"正文标题行数＝实测 {len(merge)}")
+    bc("J2", f"概念模型（L3 间关系 {len(model)} 条）" in md,
+       f"正文概念模型条数＝实测 {len(model)}")
+    bc("J3", f"待裁 **{len(pend)}** 行（形态 A×{len(both)}／形态 B×{len(l3only)}" in md,
+       f"正文待裁分布＝实测 {len(pend)}（A×{len(both)}／B×{len(l3only)}）")
+    bc("J4", f"**新增实体 {len(new_ent)} 个**" in md, f"正文新增实体数＝实测 {len(new_ent)}")
+    n_dom = sum(1 for r in merge if r["是否新增实体"] == "是" and r["归属域（本域/跨域）"] == "本域")
+    n_cross = len(new_ent) - n_dom
+    bc("J5", f"**本域 {n_dom}**" in md and f"**跨域 {n_cross}**" in md,
+       f"正文本域/跨域新增分布＝实测 本域{n_dom}/跨域{n_cross}")
+    bc("J6", f"**{len(attr)}** 字段 ＝" in md, f"正文字段总数＝实测 {len(attr)}")
+    bc("J7", f"扩展属性 {n_ext} 个" in md, f"正文扩展属性数＝实测 {n_ext}")
+    bi_n2 = len({r["BI业务项"] for r in merge})
+    l4_n2 = len({r["目标L4（主题词+后缀）"].split("（")[0] for r in merge
+                 if r["L4决策（新建/沿用+扩展/随主表/待裁）"] != "随主表"})
+    bc("J8", f"BI:L4 ＝ {bi_n2}:{l4_n2}" in md or f"BI 业务项 **{bi_n2} 个**" in md,
+       f"正文 BI:L4 与实测一致（{bi_n2}:{l4_n2}）")
+    bc("J9", ("8a17c04" in md) and ("49456d2" not in md),
+       "正文基线引 8a17c04 且不再出现旧基线 49456d2")
+    checks.extend(body_checks)
+
     open(OUT_MD, "w", encoding="utf-8").write(md)
     return md
 

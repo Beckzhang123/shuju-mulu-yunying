@@ -35,6 +35,15 @@ MUT = [
     ("M14 判定越界取值", lambda B: B["_attr"][0].update({"归属判定": "猜的"}), {"D5"}),
     ("M15 关系基数留空", lambda B: B["_model"][0].update({"基数建议（终审交人工）": ""}), {"F1"}),
     ("M16 概念模型截半", lambda B: B.__setitem__("_model", B["_model"][:5]), {"C4", "F3"}),
+    # ---- 本单（13→14 delta）新增 ----
+    ("M17 前 13 行改一格（delta 契约）", lambda B: pick(B, "itg_dutylevel").update({"依据摘要": "改过了"}), {"I2"}),
+    ("M18 第 14 行擅自指定 L3", lambda B: pick(B, "itg_empwcode").update({"归属L3（上游S3/S4）": "IT资源管理"}), {"I5"}),
+    ("M19 第 14 行决策被降格为待裁", lambda B: pick(B, "itg_empwcode").update(
+        {"L4决策（新建/沿用+扩展/随主表/待裁）": "待裁", "是否新增实体": "未定"}), {"C6", "I4c"}),
+    ("M20 第 14 行判据A 伪造 Y", lambda B: pick(B, "itg_empwcode").update({"归并三判据A（同一L3）": "Y"}), {"C6g"}),
+    ("M21 电脑号信息混进 L3 路径", lambda B: pick(B, "itg_empwcode").update(
+        {"结论对象归属（L1/L2/L2-1）": "信息科技/电脑号信息"}), {"I6b"}),
+    ("M22 第 14 行待裁标记被抹", lambda B: pick(B, "itg_empwcode").update({"待裁标记": "—"}), {"C6c", "C6d"}),
 ]
 
 ok = True
