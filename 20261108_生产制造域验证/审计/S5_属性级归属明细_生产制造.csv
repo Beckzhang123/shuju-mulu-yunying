@@ -70,16 +70,6 @@ itg_worksite,db_uc_scm,工作地,1,worksiteid,工作地id,工作地,业务属性
 itg_worksite,db_uc_scm,工作地,2,worksitename,工作地名称,工作地,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
 itg_worksite,db_uc_scm,工作地,3,address,地址,工作地,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
 itg_worksite,db_uc_scm,工作地,4,remark,备注,工作地,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
-uc_announcement,db_uc_scm,公告表,1,id,ID,公告信息,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
-uc_announcement,db_uc_scm,公告表,2,title,标题,公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
-uc_announcement,db_uc_scm,公告表,3,content,公告内容,公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
-uc_announcement,db_uc_scm,公告表,4,ant_date,公告日期,公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
-uc_announcement,db_uc_scm,公告表,5,status,状态(),公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
-uc_announcement,db_uc_scm,公告表,6,creator,建档人,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
-uc_announcement,db_uc_scm,公告表,7,create_time,建档时间,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
-uc_announcement,db_uc_scm,公告表,8,modifier,修改人,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
-uc_announcement,db_uc_scm,公告表,9,modify_time,修改时间,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
-uc_announcement,db_uc_scm,公告表,10,remarks,备注,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
 uc_application,db_uc_scm,应用工程表,1,id,ID,应用,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
 uc_application,db_uc_scm,应用工程表,2,app_code,工程编码,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
 uc_application,db_uc_scm,应用工程表,3,app_name,工程名称,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
@@ -159,3 +149,29 @@ itg_empwcode,db_uc_scm,电脑号表,2,dept_id,部门ID,电脑号信息,业务属
 itg_empwcode,db_uc_scm,电脑号表,3,empid,员工ID,电脑号信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
 itg_empwcode,db_uc_scm,电脑号表,4,sid,电脑号,电脑号信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
 itg_empwcode,db_uc_scm,电脑号表,5,status,"是否有效(0 无效,1 有效)",电脑号信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,1,id,主键,岗位矩阵信息,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,2,affiliation_no,本部编码,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,3,sheet_name,sheet表名,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,4,system_code,系统编码,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,5,system_name,系统名称,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,6,position_name,岗位名称,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,7,position_short_name,岗位简称,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,8,position_code,岗位编码,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,9,position1,一级部门,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,10,position2,二级部门,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,11,position3,三级部门,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,12,business_type,业务类型,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,13,level,岗位级别,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,14,brand_no,品牌编码,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,15,brand_name,品牌名称,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,16,region_no,大区编码,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,17,region_name,大区名称,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,18,ec_source_no,电商渠道,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,19,ec_source_name,电商渠道名称,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,20,managing_city_no,管理城市编码,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,21,managing_city_name,管理城市名称,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,22,picture_permission_config,图片保护json,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,23,profit,利润指标,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,24,version_no,版本号：日期+时间戳,岗位矩阵信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,25,create_time,创建时间,岗位矩阵信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+por_automate_position_info,portal_02,excel生成原始岗位表,26,create_user,创建用户,岗位矩阵信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
