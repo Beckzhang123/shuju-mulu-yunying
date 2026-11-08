@@ -29,6 +29,8 @@ RULED = {
  'STA_SOURCE_FAS_SALE_DEDUCT':'销售订单终端扣费信息',
  # ADJ-03（2026-11-08 南山裁定）：仓库开单汇总非明细，改名「仓库开单汇总信息」
  'TBL_IIF_WAREHOUSE_BILL_DETAIL':'仓库开单汇总信息',
+ # ADJ-04（2026-11-08 南山裁定）：关系型实体单表可立，命名贴 BI 项
+ 'tbl_fin_trader_warehouse_relation':'商家仓库对应信息',
 }
 def ruled_ok(table, cand):
     # 裁定优先：只要该表有裁定，即按裁定结论自动（即使裁定改判了候选）
