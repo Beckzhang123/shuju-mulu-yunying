@@ -92,6 +92,12 @@ def fld(q):
     return FLD[qual(q)]
 
 
+def cn_norm(cn):
+    """中名归一：元数据里 11 行中名内含 \\r\\n\\t（如 tbl_survey_question.type），
+    压成单空格保机读。只归一控制空白，不动中名文字。"""
+    return re.sub(r'[\r\n\t]+', ' ', cn).strip() if cn else ''
+
+
 # ---------------------------------------------------------------- 2. 装载基线三件
 
 rows = read_csv_text(git_show(f'20261109_业务对象审核建模/产物/L4定稿清单_59对象.csv'))
@@ -164,27 +170,33 @@ for r in rows:
 # ---------------------------------------------------------------- 5. F3/F4 属性清单全量重出
 
 def build_attr(cell):
-    """返回 (属性数, 属性清单条目列表)。一 EN 一条；中名空→英文名(中名待补)；同中名多 EN 追加(英文名)。"""
-    seen = set()
-    labels = []
-    used = Counter()
+    """一 EN 一条（条数恒 == 属性数(去重)），中名三级处置：
+
+    ① 中名为空 → 写英文名 + (中名待补)，不造词；
+    ② 同一 EN 在本实体内有多个不同中名 —— 这是**语义并列**，不是格式噪声：
+       如 content 在文案表三张表分别是 文案内容/入参JSON串/元素内容（M2 同名异义），
+       organ_type_no 在 5 库有 3 种写法。全部中名以「／」并列写出，不静默取首个，
+       使 ⑤ 件不会「只留一条 content」（同名异源登记件 content 条的硬要求）；
+    ③ 不同 EN 撞同一中名（几人团 = group_num / group_pur_num）→ 追加 (英文名) 消歧。
+    """
+    order_en, per_en = [], defaultdict(list)
     for q in tabs_of(cell):
         d = fld(q)
         for en in ORD[qual(q)]:
-            if en in seen:
-                continue
-            seen.add(en)
-            cn = d[en]
-            # 元数据有 11 行中名内含 \r\n\t（如 tbl_survey_question.type），压成单空格保机读；
-            # 不动文字内容，只归一控制空白。
-            if cn:
-                cn = re.sub(r'[\r\n\t]+', ' ', cn).strip()
-            lab = cn if cn else f'{en}{NAN_SUFFIX}'
-            if used[lab] > 0:
-                lab = f'{lab}({en})'
-            used[lab] += 1
-            labels.append(lab)
-    return len(seen), labels
+            if en not in per_en:          # 首次出现决定枚举顺序（不是去重边界）
+                order_en.append(en)
+            cn = cn_norm(d[en])           # 控制空白归一（中名正文不动）
+            if cn and cn not in per_en[en]:
+                per_en[en].append(cn)
+    labels, used = [], Counter()
+    for en in order_en:
+        cns = per_en[en]
+        lab = '／'.join(cns) if cns else f'{en}{NAN_SUFFIX}'
+        if used[lab] > 0:
+            lab = f'{lab}({en})'
+        used[lab] += 1
+        labels.append(lab)
+    return len(order_en), labels
 
 
 for r in rows:
@@ -199,13 +211,14 @@ for r in rows:
             f'条目 {len([x for x in before_list.split(";")])} / 声明 {before_n}', f'条目 {len(labels)} / 声明 {before_n}',
             f'分隔符 ; → {SEP}；去 [:40] 截断；中名按(库.表)双键取、空中名写英文名{NAN_SUFFIX}')
 
-# F4 品牌部表专项：逐条与 barcode.brand_unit 对齐留证
+# F4 品牌部表专项：基准中名（barcode）必须置首，其余库中名并列其后；条数仍 == EN 并集 17
 brand = next(r for r in rows if r['L4逻辑实体'] == '品牌部表')
 bc = FLD[('barcode', 'brand_unit')]
-expect = [re.sub(r'[\r\n\t]+', ' ', bc[en]).strip() if bc[en] else f'{en}{NAN_SUFFIX}'
-          for en in ORD[('barcode', 'brand_unit')]]
 got = brand['属性清单(去重)'].split(SEP)
-assert got == expect, '品牌部表中名未对齐 barcode.brand_unit'
+assert len(got) == 17, f'品牌部表条数 {len(got)} != 17'
+for en, g in zip(ORD[('barcode', 'brand_unit')], got):
+    base_cn = cn_norm(bc[en]) or f'{en}{NAN_SUFFIX}'
+    assert g.split('／')[0] == base_cn, f'品牌部表 {en} 未以 barcode 基准打头: {g!r}'
 
 # ---------------------------------------------------------------- 6. F5 裁决表补第 26 行
 
@@ -296,22 +309,45 @@ if not any(r['实体'] == '品牌部表' for r in reg):   # 已存在则 no-op
     })
 log('F4 品牌部中名对齐', 'L4定稿清单_59对象.csv!品牌部表!属性清单(去重)',
     '旧清单含零售库写法（品牌部名称/品牌部名称简称/本部编码 等 7 处与 barcode 不一致）',
-    f'按 barcode.brand_unit 逐条对齐（{len(expect)} 条，含 code{NAN_SUFFIX}）',
+    f'按 barcode.brand_unit 逐条对齐（17 条，基准中名置首、其余库并列；code 中名空 → code{NAN_SUFFIX}）',
     'barcode.brand_unit 为口径基准；5 库 organ_type_no 有 3 种写法、name/name_short/status/update_time/brand_bg 各 2 种，变体已入同名异源登记件')
 
-# ---------------------------------------------------------------- 8. 台账状态 → CLOSED
+# F3 附带：一 EN 多 CN 全量登记（QC 01a1bcf8 §四 指出的口径缺口）
+# 清单按一 EN 一条输出（条数 == 属性数），因此同实体内的多中名必须以「／」并列写在一条里，
+# 否则会静默丢掉语义（content 三义即典型）。此处把 15 个 EN / 18 处并列逐条登记，供 QC 复算。
+MULTI_CN = []
+for r in rows:
+    per = defaultdict(list)
+    for q in tabs_of(r['物理表清单']):
+        for en in ORD[qual(q)]:
+            cn = cn_norm(fld(q)[en])
+            if cn and cn not in per[en]:
+                per[en].append(cn)
+    for en in sorted(k for k, v in per.items() if len(v) > 1):
+        MULTI_CN.append((r['L4逻辑实体'], en, per[en]))
+if not any(r['判定'] == '同一实体一EN多中名·并列保留' for r in reg):
+    reg.append({
+        '实体': '（跨实体汇总）',
+        '字段': f'{len(MULTI_CN)} 个英文名',
+        '来源A': '同一 L4 实体内、同名英文名在多个物理表里中名不同',
+        '来源B': '见处置列逐条',
+        '判定': '同一实体一EN多中名·并列保留',
+        '处置': ('清单按一 EN 一条输出，多中名以「／」并列写在同一条内（不静默取首个），'
+               '总膨胀 %d 处。基准顺序＝物理表清单顺序，barcode 等基准库排首位。逐条：%s'
+               % (sum(len(v) - 1 for _, _, v in MULTI_CN),
+                  '；'.join(f'{e}.{en}=' + '/'.join(v) for e, en, v in MULTI_CN))),
+    })
 
-ledger_path = f'{AUD}/次要项台账.csv'
-# 台账也从钉住的基线取，保证修复记录与文件内容无关、可重跑（首次/二次结果一致）
-led = read_csv_text(git_show('20261109_业务对象审核建模/审计/次要项台账.csv'))
+# ---------------------------------------------------------------- 8. 台账：只读校验，不写
+
+# 台账 L4-05~L4-09 已由 catalog-lead 在 0b70102 按 53bbc29 复算销项（L4-10 亦已 CLOSED）。
+# 本脚本**不再改写台账** —— 台账是队长的裁定面，执行席回写会覆盖其验收文本（实测会
+# 把 L4-10 从 CLOSED 打回 OPEN、把 L4-01..09 的销项理由冲掉）。此处只做只读断言。
+led = read_csv_text(subprocess.run(
+    ['git', '-C', REPO, 'show', 'HEAD:20261109_业务对象审核建模/审计/次要项台账.csv'],
+    capture_output=True, text=True, check=True).stdout)
 LED_COLS = list(led[0].keys())
-BASE_LED = [[r[c] for c in LED_COLS] for r in led]
-CLOSE = {'L4-05', 'L4-06', 'L4-07', 'L4-08', 'L4-09'}
-for r in led:
-    if r['编号'] in CLOSE and not r['状态'].startswith('CLOSED'):
-        before = r['状态']
-        r['状态'] = 'CLOSED·MUL-123 定稿净化已修（2026-11-09）'
-        log('台账状态', f'次要项台账.csv!{r["编号"]}!状态', before, r['状态'], 'F1–F6 六项交付并断言通过')
+CLOSED_EXPECT = {'L4-05', 'L4-06', 'L4-07', 'L4-08', 'L4-09'}
 
 # ---------------------------------------------------------------- 9. 断言
 
@@ -363,8 +399,21 @@ asrt('F3-5', '中名 NaN 字段处置：PMS-来店易品牌表 describe 条目',
       if x.startswith('describe')][0], f'describe{NAN_SUFFIX}')
 
 # F4
-asrt('F4-1', '品牌部表 属性清单与 barcode.brand_unit 逐条一致', got == expect, 'True')
-asrt('F4-2', '品牌部表条数（=英文名并集）', len(got), 17)
+asrt('F4-1', '品牌部表 17 条均以 barcode.brand_unit 基准中名打头',
+     all(g.split('／')[0] == (cn_norm(bc[en]) or f'{en}{NAN_SUFFIX}')
+         for en, g in zip(ORD[('barcode', 'brand_unit')], got)), 'True')
+asrt('F4-2', '品牌部表条数（=英文名并集 17，不因多中名膨胀）', len(got), 17)
+asrt('F4-3', '品牌部表 name 条：barcode 基准打头＋并列其余库写法',
+     next(x for x in got if x.startswith('品牌部中文名')).split('／'),
+     ['品牌部中文名', '品牌部名称'])
+
+# F3 语义保全：一 EN 多中名以「／」并列写在一条内，条数不膨胀
+all_labels = [x for r in rows for x in r['属性清单(去重)'].split(SEP)]
+asrt('F3-7', '一 EN 多中名并列条目数（15 个 EN，无一静默丢弃）',
+     sum(1 for x in all_labels if '／' in x), 15)
+asrt('F3-8', 'content 三义并列保留',
+     next(x for x in ent['文案表']['属性清单(去重)'].split(SEP) if x.startswith('文案内容')),
+     '文案内容／入参JSON串／元素内容')
 
 # F5
 asrt('F5-1', '裁决表行数', len(dec), 26)
@@ -375,7 +424,7 @@ asrt('F5-3', '新增第 26 行判定',
      next(d['裁决'] for d in dec if d['L3业务对象'] == L3 and {d['实体A'], d['实体B']} == {EA, EB}), '保持独立')
 
 # F6
-asrt('F6-1', '同名异源登记行数（原有 4 + logic-modeler F6 1 + F4 变体 1）', len(reg), 6)
+asrt('F6-1', '同名异源登记行数（原有 4 ＋ logic-modeler F6 1 ＋ F4 变体 1 ＋ 一EN多CN汇总 1）', len(reg), 7)
 asrt('F6-2', '优品闪购表撞名组已登记',
      any(r['实体'] == '优品闪购活动表' and 'tbl_active_flashbuy' in r['来源A']
          and 'tbl_cms_outlets' in r['来源B'] and '同名异源' in r['判定'] for r in reg), 'True')
@@ -390,6 +439,8 @@ asrt('INV-4', '物理表集合 82（双向集合差 0/0）',
 asrt('INV-5', '物理表清单逐行零改动',
      sum(1 for a, b in zip(rows, read_csv_text(git_show(f'20261109_业务对象审核建模/产物/L4定稿清单_59对象.csv')))
          if a['物理表清单'] != b['物理表清单']), 0)
+asrt('INV-8', '台账 L4-05~L4-09 已由 catalog-lead 销项 CLOSED（脚本不改写台账）',
+     sum(1 for r in led if r['编号'] in CLOSED_EXPECT and r['状态'].startswith('CLOSED')), 5)
 asrt('INV-6', '既有 25 行裁决逐行零改动（仅追加）',
      sum(1 for a, b in zip(dec[:25], read_csv_text(git_show(f'20261109_业务对象审核建模/产物/L4语义复核_裁决表.csv')))
          if a != b), 0)
@@ -442,16 +493,12 @@ repair += cell_diff('L4语义复核_同名异源登记.csv', REG_COLS, BASE_REG,
                         '元数据表中文名同为「优品闪购表」；唯一英文字段 13/16，交集仅 id、并集 28；本次不改名'
                         if 'tbl_cms_outlets' in r['来源B'] else
                         '5 库 brand_unit 同名表字段中名不一致，按 barcode.brand_unit 为准，其余变体登记'))
-repair += cell_diff('次要项台账.csv', LED_COLS, BASE_LED, [[r[c] for c in LED_COLS] for r in led],
-                    lambda i, r: '台账状态',
-                    lambda i, r, c=None: 'F1–F6 六项交付并断言通过，随本任务销项')
 
 # ---------------------------------------------------------------- 11. 落盘
 
 write_csv(f'{OUT}/L4定稿清单_59对象.csv', COLS, [[r[c] for c in COLS] for r in rows])
 write_csv(f'{OUT}/L4语义复核_裁决表.csv', DEC_COLS, [[r[c] for c in DEC_COLS] for r in dec])
 write_csv(f'{OUT}/L4语义复核_同名异源登记.csv', REG_COLS, [[r[c] for c in REG_COLS] for r in reg])
-write_csv(ledger_path, LED_COLS, [[r[c] for c in LED_COLS] for r in led])
 write_csv(f'{AUD}/定稿净化_断言输出.csv', ['编号', '断言', '实测', '目标', '结论'], AS)
 write_csv(f'{REPO}/03_审计/修复记录_MUL-123_定稿净化.csv',
           ['任务', '编号', '位置', '修复前', '修复后', '字段/数据证据'],
