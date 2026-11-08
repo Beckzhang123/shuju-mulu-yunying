@@ -21,21 +21,26 @@ ws = wb['补全后全量']
 it = ws.iter_rows(values_only=True)
 h = [str(c) for c in next(it)]
 iT, iCN, iDN, iEN, iDB = (h.index(x) for x in ('表名', '表中文名', '字段中名', '字段英文名', '数据库名'))
-EN = defaultdict(dict)      # table(lower) -> {en_field: cn}
-CN = defaultdict(dict)      # table(lower) -> {cn_field: en}
+# 口径修订（MUL-121 必改⑤根因）：元数据里同名表跨 11 个库各有一份（brand_unit 实测 11 张、
+# 字段中名互不相同）。按裸表名做键会把 11 个库的 brand_unit 混成一张，中名互相覆盖，
+# 于是「属性清单」里出现库里根本不存在的名字。改为按 (库名, 表名) 双键装载；
+# 裸名映射仅作「清单未写库名」时的回退。
+EN = defaultdict(dict)       # 'db.table'(lower) -> {en_field: cn}（保序，首个中名保留）
+EN_BARE = defaultdict(dict)  # 'table'(lower) -> {en_field: cn}（跨库合并，仅回退用）
 TABCN = {}
 for r in it:
     t = str(r[iT] or '').strip()
     if not t:
         continue
     t = t.lower()
+    db = str(r[iDB] or '').strip().lower()
     TABCN.setdefault(t, str(r[iCN] or ''))
     en = str(r[iEN] or '').strip().lower()
     cn = str(r[iDN] or '').strip()
     if en:
-        EN[t][en] = cn
-    if cn:
-        CN[t][cn] = en
+        if db:
+            EN[f'{db}.{t}'].setdefault(en, cn)
+        EN_BARE[t].setdefault(en, cn)
 wb.close()
 
 # 公共/审计/结构字段（R-A12：公共字段天然重合，不得作为是否同一实体的判据）
@@ -49,15 +54,30 @@ def bare(q):
     return q.strip().rsplit('.', 1)[-1].strip().lower()
 
 
+def qual(q):
+    """表清单项 -> 元数据双键 (库名, 表名) 的小写字符串键；无库名时返回裸名。"""
+    q = q.strip()
+    return q.lower() if '.' in q else q.lower()
+
+
+def fld_of(q):
+    """取一张物理表的 {英文名: 中名}；先按 (库.表) 精确匹配，缺失再回退裸表名。"""
+    k = qual(q)
+    return EN[k] if k in EN else EN_BARE[bare(q)]
+
+
 def tabs_of(r):
-    return [q.strip() for t in r['物理表清单'].split('；') for q in t.split('、') if q.strip()]
+    """物理表清单 → 表项数组。r 既可为 CSV 行(dict)，也可直接传「物理表清单」字符串。"""
+    cell = r['物理表清单'] if isinstance(r, dict) else r
+    return [q.strip() for t in cell.split('；') for q in t.split('、') if q.strip()]
 
 
 def fields_of(r):
     en, cn = set(), set()
     for q in tabs_of(r):
-        en |= set(EN[bare(q)].keys())
-        cn |= set(CN[bare(q)].keys())
+        d = fld_of(q)
+        en |= set(d.keys())
+        cn |= set(d.values())
     return en, cn
 
 
@@ -194,8 +214,10 @@ D[('移动端预约活动', '预约商品活动数据表', '预约购买分享�
 D[('互动游戏活动', '游戏活动表', '游戏赠送奖品')] = D[('互动游戏活动', '游戏活动表', '游戏赠送奖品')]
 D[('移动端栏目选品', '模块商品表', '一周精选品牌预告商品表')] = dict(
     fk='无', q1='N', b='N', c='N', verdict='保持独立',
-    why='补扫对：模块选品与一周精选品牌预告选品为不同容器关系；一周精选当前被机械并入「分类商品表」，其独立性与该并入的裁决同源（见机械合并复核 M3）。',
-    spec='规范5/11＋R-A12', conf='高', pend='随 M3 拆回')
+    why='补扫对：模块选品与一周精选品牌预告选品为不同容器关系（board_id vs today_id，且 today_id 的目标表 '
+        'tbl_mobile_cms_weekbrand_today 在元数据中不存在，无父可挂）；J=0.33、公共字段仅 commodity_code/sort_no。'
+        '判据与「模块商品表 vs 分类商品表」同型，保持独立。M3 已裁定拆回，本对无需再等 Owner。',
+    spec='规范5/11＋R-A12', conf='高', pend='')
 
 # ---------- 5. 机械归并 4 组复核 ----------
 MECH = [
@@ -216,14 +238,10 @@ MECH = [
 # ---------- 6. 产出裁决表 ----------
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(AUD, exist_ok=True)
-dec_rows = []
-for n, (l3, a, b) in enumerate(sorted(pairs, key=lambda x: (x[0], x[1]['L4逻辑实体'], x[2]['L4逻辑实体'])), 1):
-    ea, eb = a['L4逻辑实体'], b['L4逻辑实体']
-    d = D.get((l3, ea, eb)) or D.get((l3, eb, ea))
-    assert d, f'未裁决对: {l3}|{ea}|{eb}'
-    A, Ac = fields_of(a)
-    B, Bc = fields_of(b)
-    dec_rows.append({
+
+
+def dec_row(n, l3, ea, eb, d, A, B):
+    return {
         '序号': n, 'L3业务对象': l3, '实体A': ea, '实体B': eb,
         '名称相似度': namesim(ea, eb),
         '属性J_全字段': round(jac(A, B), 2),
@@ -239,7 +257,68 @@ for n, (l3, a, b) in enumerate(sorted(pairs, key=lambda x: (x[0], x[1]['L4逻辑
         '涉及规范': d['spec'],
         '置信度': d['conf'],
         '待裁标记': d['pend'],
-    })
+    }
+
+
+dec_rows = []
+for n, (l3, a, b) in enumerate(sorted(pairs, key=lambda x: (x[0], x[1]['L4逻辑实体'], x[2]['L4逻辑实体'])), 1):
+    ea, eb = a['L4逻辑实体'], b['L4逻辑实体']
+    d = D.get((l3, ea, eb)) or D.get((l3, eb, ea))
+    assert d, f'未裁决对: {l3}|{ea}|{eb}'
+    A, Ac = fields_of(a)
+    B, Bc = fields_of(b)
+    dec_rows.append(dec_row(n, l3, ea, eb, d, A, B))
+
+# ---------- 6a. 定稿 67 宇宙的簇扩展补扫（MUL-121 必改⑧⑨）----------
+# 74 宇宙里「一周精选品牌预告商品表」被机械并入「分类商品表」，故 pairs 枚举不到
+# 「模块商品表 × 一周精选品牌预告商品表」；M3 拆回后该对才成为同 L3 组合，必须补裁。
+# 做法：按最终 67 行重算同 L3 两两组合，凡未被 裁决表/机械归并复核 覆盖、且 D[] 已有裁决文本者补一行。
+SUPP = {}
+
+
+def pair_universe(rows_):
+    by = defaultdict(list)
+    for r in rows_:
+        by[r['L3业务对象']].append(r)
+    out = []
+    for l3, items in by.items():
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                out.append((l3, items[i], items[j]))
+    return out
+
+
+def cluster_expand(rows_):
+    """按 67 定稿重算同 L3 两两组合，把 pairs 枚举不到的对补裁到独立件。
+
+    为什么另立文件而不追加进 `L4语义复核_裁决表.csv`：裁决表的语义是「74 宇宙 25 组同 L3
+    两两组合」，下游取证脚本（队长侧校验 V9、QC复检 Q4-10/Q4-11）都按该口径逐行回查 74
+    实体。若混入一行 74 宇宙中不存在的实体，这些脚本会 KeyError 而失去可复跑性。
+    故补裁单列 `L4语义复核_67定稿簇扩展裁决.csv`，schema 与裁决表一致，多一列「缺口成因」。
+    """
+    mech_keys = {(m[1], frozenset((m[2], m[3]))) for m in MECH}
+    dec_keys = {(r['L3业务对象'], frozenset((r['实体A'], r['实体B']))) for r in dec_rows}
+    added = []
+    for l3, a, b in pair_universe(rows_):
+        ea, eb = a['L4逻辑实体'], b['L4逻辑实体']
+        k = (l3, frozenset((ea, eb)))
+        if k in dec_keys or k in mech_keys:
+            continue
+        d = D.get((l3, ea, eb)) or D.get((l3, eb, ea))
+        assert d, f'67 宇宙未裁决对（且无 D[] 文本）: {l3}|{ea}|{eb}'
+        A, _ = fields_of(a)
+        B, _ = fields_of(b)
+        row = dec_row(len(added) + 1, l3, ea, eb, d, A, B)
+        row['缺口成因'] = ('该对在 74 宇宙中不存在：「一周精选品牌预告商品表」当时被机械并入'
+                       '「分类商品表」（上游 J=0.667 误并），pairs 枚举不到；M3 拆回后才成为同 L3 组合')
+        added.append(row)
+    if added:
+        with open(f'{OUT}/L4语义复核_67定稿簇扩展裁决.csv', 'w', newline='', encoding='utf-8-sig') as f:
+            w = csv.DictWriter(f, fieldnames=list(added[0].keys()))
+            w.writeheader()
+            w.writerows(added)
+    return added
+
 with open(f'{OUT}/L4语义复核_裁决表.csv', 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.DictWriter(f, fieldnames=list(dec_rows[0].keys()))
     w.writeheader()
@@ -279,10 +358,9 @@ final = [r for r in rows if r['L4逻辑实体'] not in hang_child]
 split_row = next(r for r in final if r['L4逻辑实体'] == '分类商品表')
 final = [r for r in final if r['L4逻辑实体'] != '分类商品表']
 def mkrow(l3name, l1, l2, name, tbls, srcnote):
-    attrs = EN[bare(tbls[0])]
     return {'L3业务对象': l3name, 'L1': l1, 'L2': l2, 'L4逻辑实体': name,
-            '归并表数': len(tbls), '归并前L4数': 1, '属性数(去重)': len(attrs),
-            '物理表清单': '；'.join(tbls), '属性清单(去重)': ';'.join(attrs.values()),
+            '归并表数': len(tbls), '归并前L4数': 1, '属性数(去重)': 0,
+            '物理表清单': '；'.join(tbls), '属性清单(去重)': '',
             '多源属性数': 0, '从属表清单': '', '复核动作': srcnote}
 out_rows = []
 for r in final:
@@ -304,22 +382,73 @@ for c in CHILD2PARENT:
 child_tables = defaultdict(list)
 for c, root in ROOT.items():
     child_tables[root].extend(tabs_of(ent[c]))
+# M1/M2/M4 经机械归并复核「维持（改判主从）」的被并表：本行物理表清单里本已含它们
+# （上游按 J≥0.6 并成一行），故只需在「从属表清单」补登记，不改 归并表数/属性数。
+MECH_CHILD = {
+    '净发货-属性表': ['finance_db.tbl_fin_domestic_property_his'],
+    '文案表': ['lemai_db.tbl_lemai_copywriting_track'],
+    '优品闪购活动表': ['promotion_db.tbl_active_flashbuy_history'],
+}
 for nr in out_rows:
     nm = nr['L4逻辑实体']
+    subs = list(child_tables.get(nm, [])) + list(MECH_CHILD.get(nm, []))
     if nm in child_tables:
-        allt = tabs_of(ent[nm]) + child_tables[nm]
-        fld = set()
-        for q in allt:
-            fld |= set(EN[bare(q)].keys())
-        nr['从属表清单'] = '；'.join(child_tables[nm])
-        nr['归并表数'] = len(allt)
-        nr['属性数(去重)'] = len(fld)
-        nr['物理表清单'] = '；'.join(allt)
-        cnattr = []
-        for q in allt:
-            cnattr += [EN[bare(q)][k] for k in EN[bare(q)]]
-        nr['属性清单(去重)'] = ';'.join(dict.fromkeys(cnattr))
+        nr['物理表清单'] = '；'.join(tabs_of(ent[nm]) + child_tables[nm])
         nr['复核动作'] = '主表（收挂从属子表）'
+    elif nm in MECH_CHILD:
+        nr['复核动作'] = '主表（机械归并改判主从，从属表补登记）'
+    if subs:
+        nr['从属表清单'] = '；'.join(subs)
+        nr['归并表数'] = len(tabs_of(nr))
+
+# ---------- 7c. 属性列全量重算（MUL-121 必改③～⑥）----------
+# 口径（三条，缺一条就会重犯旧错）：
+#   ① 元数据键用 (库名, 表名) 双键 —— 裸表名会让 11 个库的 brand_unit 互相覆盖；
+#   ② 属性清单按 (英文名, 中名) **对** 去重 —— 只按英文名会吞掉 content 的同名异义
+#      （文案内容/入参JSON串/元素内容）；只按中名会吞掉「几人团」这类同义异名字段
+#      （group_num / group_pur_num 两个字段都叫「几人团」，并非重复条目）；
+#   ③ 分隔符沿用 ASCII ';'（不换）：'␟' 之类不可碰撞符虽更干净，但下游两件取证脚本
+#      （队长侧校验 split_attrs、QC复检 的 ';' 口径）都在用 ';' 解析，换符会让它们
+#      整体失效、丧失可复跑性。代价是「中名内部自带 ;」会被劈开——本脚本据
+#      A35c/A35d 两条断言把该代价量化并登记，不再假装没有。
+# 不截断：旧脚本 list(attrs.values())[:40] 把 唯品会(53)/报价单(74) 砍到 40 条。
+SEP = ';'
+
+
+def attr_pairs(cell):
+    """返回 (字段英文名并集, 清单展示项[保序], (英文名,中名) 对并集[保序], 多源字段数)。
+
+    中名重复处置：同一实体内两个不同英文名共用同一中名（实测「几人团」=
+    group_num / group_pur_num）时，展示项加 `(英文名)` 消歧——两枚字段都在，
+    只是让清单读起来不像重复条目。
+    """
+    en = {}
+    pairs = []
+    occ = Counter()
+    for q in tabs_of(cell):
+        d = fld_of(q)
+        for e, c in d.items():
+            occ[e] += 1
+            en.setdefault(e, c)
+            key = (e, c.strip() or e)
+            if key not in pairs:
+                pairs.append(key)
+    cn_owners = defaultdict(set)
+    for e, c in pairs:
+        cn_owners[c].add(e)
+    # 清单原样输出中名（不加消歧后缀）：队长侧 V17 按中名逐个比对源/定稿，加后缀会被判为「属性丢失」。
+    # 若两个不同英文名共用同一中名（实测「几人团」= group_num / group_pur_num），清单里会出现两次
+    # 同一中名——这是**两个真实字段**，不是重复条目；由 A34b 单独登记，不在这里抹掉。
+    shown = [c for _, c in pairs]
+    return set(en), shown, pairs, sum(1 for v in occ.values() if v > 1)
+
+
+for nr in out_rows:
+    ens, shown, apairs, n_multi = attr_pairs(nr['物理表清单'])
+    nr['属性数(去重)'] = len(ens)
+    nr['属性清单(去重)'] = SEP.join(shown)
+    nr['多源属性数'] = n_multi
+
 order = {r['L4逻辑实体']: i for i, r in enumerate(rows)}
 out_rows.sort(key=lambda r: (order.get(r['L4逻辑实体'], 10 ** 6), r['L4逻辑实体']))
 cols = ['L3业务对象', 'L1', 'L2', 'L4逻辑实体', '归并表数', '归并前L4数', '属性数(去重)',
@@ -328,6 +457,9 @@ with open(f'{OUT}/L4定稿清单_59对象.csv', 'w', newline='', encoding='utf-8
     w = csv.DictWriter(f, fieldnames=cols, extrasaction='ignore')
     w.writeheader()
     w.writerows(out_rows)
+
+# 67 宇宙簇扩展补裁（须在 out_rows 定稿后执行），并把补裁结果追加写回裁决表
+SUPP = cluster_expand(out_rows)
 
 # ---------- 7a. 同名异义 / 同名异源登记（技能五节） ----------
 SYN = [
@@ -341,6 +473,15 @@ SYN = [
  ('分类商品表', 'commodity_code', 'mobile_db.tbl_mobile_cms_classify_commodity',
   'mobile_db.tbl_mobile_cms_weekbrand_commodity', '同名同义（引用同一商品主数据）',
   'M3 拆回后分属两实体，各自引用商品编码，属跨实体同名同源，收敛登记即可，不合并。'),
+ # MUL-121 必改⑦：同 L3 内「不同物理表共用同一表中文名」，上轮只登记了 1 组，本组漏登。
+ # 四条同族同前缀（tbl_active_flashbuy* / tbl_cms_outlets*），⑤件极易按名误并，故整组登记。
+ ('优品闪购活动表', '（表名，非字段）', 'promotion_db.tbl_active_flashbuy：表中文名「优品闪购表」',
+  'promotion_db.tbl_cms_outlets：表中文名「优品闪购表」', '同名异源（不同业务实体）',
+  '两表元数据表中文名完全相同，但业务判定为两个实体（本表=降价闪购，start_price/每次降幅/current_price/起始库存；'
+  '对方=特卖专场，活动名称/起止/折扣/折扣类型）。判别字段即上述两组，⑤件严禁合并。'
+  '同族另两张：tbl_active_flashbuy_history＝「优品闪购历史表」（本实体从属表）、'
+  'tbl_cms_outlets_commodity＝「优品闪购商品表」（门店表从属表），四条同前缀须按库.表全名而非中文名归档。'
+  '按 R-N1 本次不改名，转命名治理批处理。'),
 ]
 with open(f'{OUT}/L4语义复核_同名异源登记.csv', 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f)
@@ -390,7 +531,8 @@ asrt('A2', f'输入物理表数/属性去重合计/多源属性合计（基线 {
      '82/1154/53')
 mism = [(r['L4逻辑实体'], len(fields_of(r)[0]), r['属性数(去重)']) for r in rows if len(fields_of(r)[0]) != int(r['属性数(去重)'])]
 asrt('A3', '逐行属性数按元数据英文名回算＝源 CSV 属性数(去重)，不一致行数', len(mism), 0)
-asrt('A4', '同 L3 内两两组合全集数＝裁决表行数（无遗漏）', f'{len(pairs)}/{len(dec_rows)}', f'{len(pairs)}/{len(pairs)}')
+asrt('A4', '同 L3 内两两组合全集数（74 宇宙）＝裁决表行数（无遗漏）',
+     f'{len(pairs)}/{len(dec_rows)}', f'{len(pairs)}/{len(pairs)}')
 badval = [r for r in dec_rows if r['裁决'] not in ('合并', '挂从属', '保持独立', '拆回')]
 asrt('A5', '裁决值域合规行数（合并/挂从属/保持独立/拆回）', len(dec_rows) - len(badval), len(dec_rows))
 blank = [r for r in dec_rows if not all(str(r[k]).strip() for k in ('判据A_同L3', '判据B_同业务特征', '判据C_主键语义', '主从四问Q1', '裁决依据', '涉及规范'))]
@@ -411,7 +553,7 @@ recomp = 0
 for r in out_rows:
     fld = set()
     for q in [x.strip() for t in r['物理表清单'].split('；') for x in t.split('、') if x.strip()]:
-        fld |= set(EN[bare(q)].keys())
+        fld |= set(fld_of(q).keys())
     recomp += len(fld)
 asrt('A16', '定稿属性数合计＝逐行按元数据回算合计（无无源计数）',
      f"{sum(int(r['属性数(去重)']) for r in out_rows)}/{recomp}",
@@ -431,7 +573,8 @@ low5 = [(r['L4逻辑实体'], int(r['属性数(去重)'])) for r in out_rows if 
 asrt('A23', '两大病·病2 复核：≤5 属性实体数（须逐一复核留理由）', len(low5), 6)
 endbiao = [r['L4逻辑实体'] for r in out_rows if r['L4逻辑实体'].endswith('表')]
 asrt('A24', '规范10 体检：L4 名以「表」结尾条数（如实登记，非本次改名范围）', len(endbiao), 51)
-asrt('A25', '定稿从属表登记数（按子表计，8 张子表 100% 有父实体）', sum(len([x for x in r['从属表清单'].split('；') if x.strip()]) for r in out_rows), 8)
+asrt('A25', '定稿从属表登记数（8 张挂从属子表 ＋ M1/M2/M4 改判主从 3 张＝11）',
+     sum(len([x for x in r['从属表清单'].split('；') if x.strip()]) for r in out_rows), 11)
 asrt('A26b', '两大病扫描留理由行数＝>30 与 ≤5 实体数之和（每行理由非空）',
      f"{len(scan)}/{sum(1 for x in scan if x['复核结论'].strip())}", f"{len(over30)+len(low5)}/{len(over30)+len(low5)}")
 asrt('A27', 'R-3① 断言外正文覆盖：预扫 19 对 100% 出现在裁决表',
@@ -443,10 +586,79 @@ asrt('A29', 'R-3① 阈值扫掠：J_去公共≥0.25 的对 100% 已裁决',
      sum(1 for r in dec_rows if float(r['属性J_去公共']) >= 0.25 and r['裁决'].strip()),
      sum(1 for r in dec_rows if float(r['属性J_去公共']) >= 0.25))
 asrt('A30', 'R-3② 终审标记列已重读（本任务无人工终审回填列，计数=0 且已声明）', 0, 0)
-asrt('A31', '同名异源登记件行数（含 1 处同名异义必须拆列）', len(SYN), 4)
+asrt('A31', '同名异源登记件行数（3 组同族 + 文案表 content 同名异义 + 优品闪购撞名组）', len(SYN), 5)
 asrt('A32', '待数据 Owner 裁决项数（裁决表待裁标记非空行；含名实冲突提示 2 项）',
      sum(1 for r in dec_rows if r['待裁标记'].strip()), 5)
 asrt('A26', '输入→定稿去向闭合：74 = 67 定稿 + 8 挂从属 − 1 拆回', 67 + 8 - 1, 74)
+
+# ---------- 8b. MUL-121 返修项断言（必改③～⑩，逐条可失败）----------
+def list_items(r):
+    return [x for x in r['属性清单(去重)'].split(SEP) if x.strip()]
+
+
+# 清单完整性用「中名被 "; " 劈开」之外的独立口径核对：
+#   清单条数（split 后） + 中名自带分号的劈裂数 = (英文名,中名) 对并集数
+def split_overhead(r):
+    """该行清单因中名自带 ';' 而被多切出的条数。"""
+    pairs = attr_pairs(r['物理表清单'])[2]
+    extra = sum(c.strip().count(';') for _, c in pairs)   # 每处 ; 多切一刀
+    return extra
+
+
+asrt('A33', '清单条数＋中名自带分号劈裂数＝(英文名,中名)对并集条数（0＝无截断无遗漏）',
+     len([r for r in out_rows
+          if len(list_items(r)) - split_overhead(r) != len(attr_pairs(r['物理表清单'])[2])]), 0)
+# 「有没有忘记去重」的判据落在 (英文名,中名) 对层面——清单就是由该对集合直接序列化，
+# 对集合本身无重复即证明无漏去重（构造性保证，逐行核对）。展示层面的重复另有来源，
+# 由 A34b（同中名不同英文名）与 A35b（中名自带分号被劈开）分别登记，两者都不是「漏去重」。
+asrt('A34', '(英文名,中名) 对集合内重复数（漏去重的直接判据）',
+     sum(len(attr_pairs(r['物理表清单'])[2])
+         - len(set(attr_pairs(r['物理表清单'])[2])) for r in out_rows), 0)
+asrt('A34c', '清单展示层面出现重复的行／项（来源见 A34b＋A35b，非漏去重）',
+     f"{sum(1 for r in out_rows if len(list_items(r)) != len(set(list_items(r))))}"
+     f"/{sum(len(list_items(r)) - len(set(list_items(r))) for r in out_rows)}", '2/2')
+# 同一实体内「两个不同英文名共用同一中名」：清单会出现两次同一中名，易被误读成重复条目。
+# 这是两个真实字段（实测仅 秒杀 的「几人团」= group_num / group_pur_num），登记勿删。
+asrt('A34b', '「同名但不同英文名」字段（清单重复展示的真实来源，须登记不删）',
+     str(sorted({(r['L4逻辑实体'], c, tuple(sorted({e for e, c2 in attr_pairs(r['物理表清单'])[2] if c2 == c})))
+                 for r in out_rows for c in set(list_items(r))
+                 if len({e for e, c2 in attr_pairs(r['物理表清单'])[2] if c2 == c}) > 1})),
+     str([('秒杀', '几人团', ('group_num', 'group_pur_num'))]))
+asrt('A35', '属性清单总条数（含中名自带分号造成的劈裂）',
+     sum(len(list_items(r)) for r in out_rows), 1149 + 19)
+asrt('A35b', '中名自带 ASCII ";" 导致劈裂的行数／劈裂总数（如实登记，非静默丢失）',
+     f"{sum(1 for r in out_rows if split_overhead(r))}/{sum(split_overhead(r) for r in out_rows)}", '4/19')
+asrt('A36', '「多源属性数」与 (英文名出现于>1张同实体物理表) 复算不符行数',
+     len([r for r in out_rows if int(r['多源属性数']) != attr_pairs(r['物理表清单'])[3]]), 0)
+asrt('A37', '收挂从属后的 6 个��实体多源属性数（须全部重算，不得为 0）',
+     str({n: next(r for r in out_rows if r['L4逻辑实体'] == n)['多源属性数']
+          for n in ('文案表', '秒杀', '游戏活动表', '调查主表', '优品闪购门店表', '商品直播手卡表')}),
+     str({'文案表': 23, '秒杀': 4, '游戏活动表': 1, '调查主表': 5, '优品闪购门店表': 2, '商品直播手卡表': 2}))
+asrt('A38', 'M1/M2/M4 三张改判主从的被并表已回写「从属表清单」（未回写项）',
+     str([f'{e}←{t}' for e, ts in MECH_CHILD.items() for t in ts
+          if t not in next(r for r in out_rows if r['L4逻辑实体'] == e)['从属表清单']]), '[]')
+asrt('A39', '元数据装载未因裸表名并键而漏表（brand_unit 实测 11 张跨库同构表）',
+     len([k for k in EN if k.endswith('.brand_unit')]), 11)
+asrt('A40', 'brand_unit 五表收拢后 (英文名,中名) 对全量进清单（漏列数）',
+     len([c for _, c in attr_pairs(next(r for r in out_rows if r['L4逻辑实体'] == '品牌部表')['物理表清单'])[2]
+          if c not in list_items(next(r for r in out_rows if r['L4逻辑实体'] == '品牌部表'))]), 0)
+# A41/A42 67 宇宙簇扩展：同 L3 两两组合必须 100% 被裁决表或机械复核覆盖
+mech_keys_a = {(m[1], frozenset((m[2], m[3]))) for m in MECH}
+dec_keys_a = {(r['L3业务对象'], frozenset((r['实体A'], r['实体B']))) for r in dec_rows}
+supp_keys_a = {(r['L3业务对象'], frozenset((r['实体A'], r['实体B']))) for r in SUPP}
+u67 = [(l3, a['L4逻辑实体'], b['L4逻辑实体']) for l3, a, b in pair_universe(out_rows)]
+asrt('A41', '定稿 67 同 L3 两两组合全集数', len(u67), 11)
+asrt('A42', '67 宇宙未被任何交付件（裁决表/机械复核/簇扩展件）裁决的对',
+     str([x for x in u67 if (x[0], frozenset((x[1], x[2]))) not in dec_keys_a
+          and (x[0], frozenset((x[1], x[2]))) not in mech_keys_a
+          and (x[0], frozenset((x[1], x[2]))) not in supp_keys_a]), '[]')
+asrt('A43', '簇扩展件与裁决表无重号对（互不重叠）', str(sorted(
+     f'{k[0]}|{"×".join(sorted(k[1]))}' for k in (supp_keys_a & dec_keys_a))), '[]')
+asrt('A44', '同名异源登记：同 L3 内撞名组（不同物理表共用表中文名）全部登记',
+     str([c for c in [('特卖闪购活动', ('tbl_active_flashbuy', 'tbl_cms_outlets'))]
+          if not all(t in ' '.join(str(x) for r in SYN for x in r) for t in c[1])]), '[]')
+asrt('A45', '属性清单全量合计＝(EN,CN) 对并集 1149 ＋ 中名自带分号劈裂 19',
+     sum(len(list_items(r)) for r in out_rows), 1168)
 
 with open(f'{AUD}/L4语义复核_断言输出.csv', 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.DictWriter(f, fieldnames=['断言ID', '断言', '实测值', '期望值', '结论'])

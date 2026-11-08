@@ -3,3 +3,4 @@
 优品闪购活动表,主键,promotion_db.tbl_active_flashbuy,promotion_db.tbl_active_flashbuy_history,同名同义（历史副本）,M4：同一主键语义，历史副本，无需拆分。
 净发货-属性表,主键,finance_db.tbl_fin_domestic_property,finance_db.tbl_fin_domestic_property_his,同名同义（历史副本）,M1：16 字段为 20 字段严格子集，历史副本。
 分类商品表,commodity_code,mobile_db.tbl_mobile_cms_classify_commodity,mobile_db.tbl_mobile_cms_weekbrand_commodity,同名同义（引用同一商品主数据）,M3 拆回后分属两实体，各自引用商品编码，属跨实体同名同源，收敛登记即可，不合并。
+优品闪购活动表,（表名，非字段）,promotion_db.tbl_active_flashbuy：表中文名「优品闪购表」,promotion_db.tbl_cms_outlets：表中文名「优品闪购表」,同名异源（不同业务实体）,两表元数据表中文名完全相同，但业务判定为两个实体（本表=降价闪购，start_price/每次降幅/current_price/起始库存；对方=特卖专场，活动名称/起止/折扣/折扣类型）。判别字段即上述两组，⑤件严禁合并。同族另两张：tbl_active_flashbuy_history＝「优品闪购历史表」（本实体从属表）、tbl_cms_outlets_commodity＝「优品闪购商品表」（门店表从属表），四条同前缀须按库.表全名而非中文名归档。按 R-N1 本次不改名，转命名治理批处理。
