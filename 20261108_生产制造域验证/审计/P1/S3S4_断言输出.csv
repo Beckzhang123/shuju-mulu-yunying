@@ -1,40 +1,44 @@
 ﻿断言号,结果,说明
-A1a,PASS,底件 ab0d918 行数=7｜实测=7
-A1b,PASS,输入基线 a17e0d6 业务表=9｜实测=9
-A1c,PASS,614 锚点行数｜实测=614
-A2,PASS,交付行数=9｜实测=9
-A3,PASS,序号 1..9 连续无缺
-A4,PASS,BI 逐项对账：交付 BI 集==a17e0d6 业务表 BI 集｜n=9
-A4b,PASS,物理表键唯一（9 表各一行）
-A6,PASS,列名与底件逐字一致（13 列，不新增列）｜实测=13
-A7,PASS,全表无空值｜空值=[]
-A12c,PASS,"修正＋新增行覆盖恰好 4 个不同 ADJ（ADJ-10/09/13/14）｜实测=['ADJ-09', 'ADJ-10', 'ADJ-13', 'ADJ-14']"
-A17,PASS,T5 候选表 0 行 == 匹配表 T5 行数 0
-A18,PASS,"通道分布合计=9｜{'T4疑似沿用既有L3': 8, 'T2只建L4': 1}"
-M1,PASS,元断言·顺序闸：真表ok=True；注入(双✓)ok=False（须 False）
-M2,PASS,元断言·E11增量契约：真表ok=True；注入(改第6行)ok=False（须 False）
-M3,PASS,元断言·R-A4继承须已生效：真台账ok=True；注入(ADJ-10待生效)ok=False（须 False）
-A19,PASS,产物回读：行数=9、列数=13
-A10,PASS,逐行断言 9 项全 PASS
-A11,PASS,逐行断言 9 项全 PASS
-A12,PASS,逐行断言 7 项全 PASS
-A12b,PASS,逐行断言 7 项全 PASS
-A12d,PASS,逐行断言 2 项全 PASS
-A12e,PASS,逐行断言 2 项全 PASS
-A13,PASS,逐行断言 9 项全 PASS
-A14,PASS,逐行断言 9 项全 PASS
-A14b,PASS,逐行断言 7 项全 PASS
-A14c,PASS,逐行断言 2 项全 PASS
-A15,PASS,逐行断言 2 项全 PASS
-A15b,PASS,逐行断言 2 项全 PASS
-A16,PASS,逐行断言 3 项全 PASS
-A1d,PASS,逐行断言 4 项全 PASS
-A1e,PASS,逐行断言 4 项全 PASS
-A20,PASS,逐行断言 2 项全 PASS
-A5a,PASS,逐行断言 2 项全 PASS
-A5b,PASS,逐行断言 5 项全 PASS
-A5c,PASS,逐行断言 1 项全 PASS
-A5d,PASS,逐行断言 1 项全 PASS
-A8,PASS,逐行断言 9 项全 PASS
-A9,PASS,逐行断言 9 项全 PASS
-A9b,PASS,逐行断言 9 项全 PASS
+C1a,PASS,底件 120edb5 行数=9｜实测=9
+C1b,PASS,614 锚点行数｜实测=614
+C2,PASS,交付行数=9｜实测=9
+C2b,PASS,序号 1..9 连续
+C2c,PASS,列名与底件逐字一致（13 列，不新增列）｜实测=13
+C2d,PASS,全表无空值｜空值=[]
+C7a,PASS,"实际使用通道值均可映射：['T4-L3沿用·L4新建', 'T4-L3沿用·明细不立实体', 'T4疑似沿用既有L3']"
+C9a,PASS,"档位分布合计=9｜{'复核': 8, '人工': 1}"
+C9c,PASS,新增实体行数 3 应等于 改通道行(1-4)＋重写行(6) = 3
+M1,PASS,元断言·顺序闸：真表ok=True；注入ok=False（须 False）
+M2,PASS,元断言·E11契约：真表ok=True；注入(改第5行)ok=False（须 False）
+M3,PASS,元断言·仅改通道列：真表ok=True；注入(第1行多改一列)ok=False（须 False）
+C13,PASS,产物回读：行数=9、列数=13
+C10,PASS,逐行断言 9 项全 PASS
+C10b,PASS,逐行断言 9 项全 PASS
+C11,PASS,逐行断言 9 项全 PASS
+C11b,PASS,逐行断言 9 项全 PASS
+C12,PASS,逐行断言 9 项全 PASS
+C12b,PASS,逐行断言 9 项全 PASS
+C12c,PASS,逐行断言 4 项全 PASS
+C12d,PASS,逐行断言 1 项全 PASS
+C12e,PASS,逐行断言 4 项全 PASS
+C13b,PASS,逐行断言 4 项全 PASS
+C1c,PASS,逐行断言 1 项全 PASS
+C1d,PASS,逐行断言 1 项全 PASS
+C1e,PASS,逐行断言 1 项全 PASS
+C3a,PASS,逐行断言 4 项全 PASS
+C4,PASS,逐行断言 4 项全 PASS
+C4b,PASS,逐行断言 4 项全 PASS
+C4c,PASS,逐行断言 4 项全 PASS
+C5a,PASS,逐行断言 1 项全 PASS
+C5b,PASS,逐行断言 1 项全 PASS
+C5c,PASS,逐行断言 1 项全 PASS
+C5d,PASS,逐行断言 1 项全 PASS
+C5e,PASS,逐行断言 1 项全 PASS
+C5f,PASS,逐行断言 1 项全 PASS
+C5g,PASS,逐行断言 1 项全 PASS
+C5h,PASS,逐行断言 1 项全 PASS
+C6,PASS,逐行断言 9 项全 PASS
+C7b,PASS,逐行断言 1 项全 PASS
+C7c,PASS,逐行断言 3 项全 PASS
+C8,PASS,逐行断言 3 项全 PASS
+C8b,PASS,逐行断言 6 项全 PASS
