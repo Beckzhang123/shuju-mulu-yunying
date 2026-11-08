@@ -1,0 +1,24 @@
+﻿任务,序号,修复编号,对象,定位,字段,修前值,修后值,依据,字段源证据,执行状态
+A,0,④业务表挂载目录,整件(字段信息+表基本信息),文件 md5,282f63d38ef3bc06a96213f07b8cc80c,122768896f693f633993a6442c581552,回退至 3fde86b：复原官方 6 列并回填字段类型「未知」,git show 3fde86b:④ md5=122768896f693f633993a6442c581552,已回退
+A,1,④字段信息,"5,627 行(整列)",字段类型(第3列),空,未知,qc §5.1 外源原值忠实转写留痕不阻断；S8-T1 必填零空,"20261105_四模板交付/输入/盘点输入_标准化模板_20261103.xlsx[物理表-字段明细] 40,868 行字段类型值域仅{未知}，键级命中 5,627/5,627",已回退
+A,2,④字段信息,第7列,备注(第7列),存在（7列）,删除（6列）,官方模板 业务表挂载目录输入模版.xlsx[字段信息] 为 6 列，第7列为模板结构偏离,04_知识/官方模板原件/业务表挂载目录输入模版.xlsx[字段信息] 表头 6 列,已回退
+B,1,⑤逻辑实体,第1925行(固定资产类别信息/ID),数据属性中文名称(第9列),,ID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_FA_CATEGORY.ID 字段中名=ID（来源标记=原值）；2d89806 修前=ID,已恢复
+B,2,⑤逻辑实体,第2121行(币种汇率信息/ID),数据属性中文名称(第9列),,ID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv CMB_CPS.BIP_BD_EXCHANGERATE.ID 字段中名=ID（来源标记=原值）；2d89806 修前=ID,已恢复
+B,3,⑤逻辑实体,第2122行(币种汇率信息/TENANTID),数据属性中文名称(第9列),,TENANTID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv CMB_CPS.BIP_BD_EXCHANGERATE.TENANTID 字段中名=TENANTID（来源标记=原值）；2d89806 修前=TENANTID,已恢复
+B,4,⑤逻辑实体,第2180行(开票机构信息/tree_level_code_fix_status),数据属性中文名称(第9列),,tree_level_code_fix_status,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv e_tax_manage.sys_organization.tree_level_code_fix_status 字段中名=tree_level_code_fix_status（来源标记=原值）；2d89806 修前=tree_level_code_fix_status,已恢复
+B,5,⑤逻辑实体,第2310行(总部业绩费用检验信息/ID),数据属性中文名称(第9列),,ID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv RETAIL_FRA_NB.STA_REPORT_HQ_PERF_CHECK_DTL.ID 字段中名=ID（来源标记=原值）；2d89806 修前=ID,已恢复
+B,6,⑤逻辑实体,第2556行(报表数据核对信息/ID),数据属性中文名称(第9列),,ID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv RETAIL_FRA.STA_REPORT_HQ_PERF_CHECK_DTL.ID 字段中名=ID（来源标记=原值）；2d89806 修前=ID,已恢复
+B,7,⑤逻辑实体,第2669行(汇率信息/ID),数据属性中文名称(第9列),,ID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_BD_EXCHANGERATE.ID 字段中名=ID（来源标记=原值）；2d89806 修前=ID,已恢复
+B,8,⑤逻辑实体,第2670行(汇率信息/TENANTID),数据属性中文名称(第9列),,TENANTID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_BD_EXCHANGERATE.TENANTID 字段中名=TENANTID（来源标记=原值）；2d89806 修前=TENANTID,已恢复
+B,9,⑤逻辑实体,第2691行(汇率信息/NAME_RESID),数据属性中文名称(第9列),,NAME_RESID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_BD_EXCHANGERATE.NAME_RESID 字段中名=NAME_RESID（来源标记=原值）；2d89806 修前=NAME_RESID,已恢复
+B,10,⑤逻辑实体,第4820行(部门信息/ID),数据属性中文名称(第9列),,ID,qc §5.2 外源原值忠实转写，非名称冒充,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_ORG_ADMIN.ID 字段中名=ID（来源标记=原值）；2d89806 修前=ID,已恢复
+B,11,暂缓清单,库=ECOLOGY 表=BIP_FA_CATEGORY 字段=ID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_FA_CATEGORY.ID 字段中名=英文原值,已撤销
+B,12,暂缓清单,库=CMB_CPS 表=BIP_BD_EXCHANGERATE 字段=ID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv CMB_CPS.BIP_BD_EXCHANGERATE.ID 字段中名=英文原值,已撤销
+B,13,暂缓清单,库=CMB_CPS 表=BIP_BD_EXCHANGERATE 字段=TENANTID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv CMB_CPS.BIP_BD_EXCHANGERATE.TENANTID 字段中名=英文原值,已撤销
+B,14,暂缓清单,库=e_tax_manage 表=sys_organization 字段=tree_level_code_fix_status,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv e_tax_manage.sys_organization.tree_level_code_fix_status 字段中名=英文原值,已撤销
+B,15,暂缓清单,库=RETAIL_FRA_NB 表=STA_REPORT_HQ_PERF_CHECK_DTL 字段=ID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv RETAIL_FRA_NB.STA_REPORT_HQ_PERF_CHECK_DTL.ID 字段中名=英文原值,已撤销
+B,16,暂缓清单,库=RETAIL_FRA 表=STA_REPORT_HQ_PERF_CHECK_DTL 字段=ID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv RETAIL_FRA.STA_REPORT_HQ_PERF_CHECK_DTL.ID 字段中名=英文原值,已撤销
+B,17,暂缓清单,库=ECOLOGY 表=BIP_BD_EXCHANGERATE 字段=ID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_BD_EXCHANGERATE.ID 字段中名=英文原值,已撤销
+B,18,暂缓清单,库=ECOLOGY 表=BIP_BD_EXCHANGERATE 字段=TENANTID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_BD_EXCHANGERATE.TENANTID 字段中名=英文原值,已撤销
+B,19,暂缓清单,库=ECOLOGY 表=BIP_BD_EXCHANGERATE 字段=NAME_RESID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_BD_EXCHANGERATE.NAME_RESID 字段中名=英文原值,已撤销
+B,20,暂缓清单,库=ECOLOGY 表=BIP_ORG_ADMIN 字段=ID,登记行,属性中文名缺失·源值为英文名（名称冒充）,撤销登记,同 qc §5.2：源值为英文属忠实转写，④ 同键亦保留，⑤ 不应置空/登记暂缓,20261109_C维持199表全流程/输入/C维持199表_元数据.csv ECOLOGY.BIP_ORG_ADMIN.ID 字段中名=英文原值,已撤销
