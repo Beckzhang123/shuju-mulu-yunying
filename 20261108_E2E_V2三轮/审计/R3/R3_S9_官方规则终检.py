@@ -572,7 +572,10 @@ def cov3(rows):
     for r in rows:
         if r[3] != "有断言":
             continue
-        ids = set(_CITE_RE.findall(str(r[4]) + " " + str(r[5])))
+        # O2 修复（QC @fb039be）：原合并「依据+实测数」两列解析，「缺引用」可被实测数里的
+        # 任意真实编号绕开（实测：依据列删编号、编号塞实测数 → COV-3 仍 PASS）。
+        # 收窄为只解析依据列——依据列才是「该规则句由哪条断言承载」的声明位。
+        ids = set(_CITE_RE.findall(str(r[4])))
         if not ids:
             noinfo.append(r[0]); continue
         cited |= ids
