@@ -1,0 +1,42 @@
+﻿断言号,结果,说明
+B1a,PASS,输入基线业务表=4（91d0f9a 口径）｜实测=4
+B1b,PASS,业务表英文名唯一｜唯一=4
+B1c,PASS,对象锚点 L3 行数=614｜实测=614
+B2,PASS,交付行数=4｜实测=4
+B3,PASS,序号 1..4 连续无缺
+B4,PASS,BI 逐项对账：交付集==e44ac68 业务表 BI 集
+B5,PASS,物理表键唯一
+B6,PASS,列名逐字一致且顺序固定｜列数=15
+B7,PASS,全表无空值｜空值=[]
+B17a,PASS,ADJ 继承行数=3（ADJ-11/12/15）｜实测=3
+B17e,PASS,3 行分别继承 3 个不同 ADJ（ADJ-11/ADJ-12/ADJ-15 一一对应，无串号）
+B21,PASS,T5 候选表=1 行，匹配表 T5=1 行
+B22,PASS,"通道分布合计=4｜{'T2只建L4': 1, 'T4疑似沿用既有L3': 2, 'T5建议新增L3（终审交人工）': 1}"
+M1,PASS,元断言·顺序闸：真表ok=True；注入(双✓)ok=False（须 False）
+M2,PASS,元断言·R-A4 继承须已生效：真台账ok=True；注入(改待生效)ok=False（须 False）
+M3,PASS,元断言·落地核对：真表ok=True；注入(伪称不在册 L3 已在册)ok=False（须 False）
+B24,PASS,产物回读：行数=4、列数=15
+B25,PASS,T5 候选表回读行数=1
+B10,PASS,逐行断言 4 项全 PASS
+B11,PASS,逐行断言 4 项全 PASS
+B12,PASS,逐行断言 4 项全 PASS
+B13,PASS,逐行断言 3 项全 PASS
+B14,PASS,逐行断言 3 项全 PASS
+B15,PASS,逐行断言 1 项全 PASS
+B16,PASS,逐行断言 1 项全 PASS
+B17b,PASS,逐行断言 3 项全 PASS
+B17c,PASS,逐行断言 3 项全 PASS
+B17d,PASS,逐行断言 3 项全 PASS
+B18,PASS,逐行断言 3 项全 PASS
+B19,PASS,逐行断言 2 项全 PASS
+B19b,PASS,逐行断言 2 项全 PASS
+B19c,PASS,逐行断言 2 项全 PASS
+B1d,PASS,逐行断言 4 项全 PASS
+B1e,PASS,逐行断言 4 项全 PASS
+B20,PASS,逐行断言 4 项全 PASS
+B21b,PASS,逐行断言 1 项全 PASS
+B21c,PASS,逐行断言 1 项全 PASS
+B21d,PASS,逐行断言 1 项全 PASS
+B23,PASS,逐行断言 4 项全 PASS
+B8,PASS,逐行断言 4 项全 PASS
+B9,PASS,逐行断言 4 项全 PASS
