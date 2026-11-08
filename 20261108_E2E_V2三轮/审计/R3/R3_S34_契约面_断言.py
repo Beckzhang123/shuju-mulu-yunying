@@ -137,7 +137,7 @@ def main():
     ids, faces = {r['id'] for r in idx}, {r['面'] for r in idx}
     chk('E9', '键索引口径：id=S4@财务管理@R3、面仅 S4、8 行',
         'id 唯一且 8 行',
-        f'id {ids}；面 {faces}；行 {len(idx)}',
+        f'id {sorted(ids)}；面 {sorted(faces)}；行 {len(idx)}',
         ids == {'S4@财务管理@R3'} and faces == {'S4'} and len(idx) == 8)
 
     # E10 规则复现（派发单⑥硬条）：retail_tax L2 在 40.0% 并列时取字典序。

@@ -130,7 +130,7 @@ def main():
     ids, faces = {r['id'] for r in idx}, {r['面'] for r in idx}
     chk('C8', '键索引口径：id=S4@财务管理@R2、面仅 S4、15 行',
         'id 唯一且 15 行',
-        f'id {ids}；面 {faces}；行 {len(idx)}',
+        f'id {sorted(ids)}；面 {sorted(faces)}；行 {len(idx)}',
         ids == {'S4@财务管理@R2'} and faces == {'S4'} and len(idx) == 15)
 
     # C9 内容角色/降级类合法（R-N3 首例清单内）
