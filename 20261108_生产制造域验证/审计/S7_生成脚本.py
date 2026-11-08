@@ -57,8 +57,8 @@ RULES_VER = "K16@fb1986c"
 CONSULT = "ARCH-20261108-01｜采纳=A′｜偏离=无"
 BOUNDARY = "AA-06/SS-04｜结论=边界内｜依据=最近验证 2026-11-08 E2E-V2（R2-S7/R3-S7 自证件仓内可取）"
 
-R_U3 = ("本席复述：修复 S7 逐规则贡献度——9 条规则改代码实算可失败判定，增『字面满足集／实际归档集』双列，"
-        "修正 A3 表述；不自行定 A/H 优先级、不改三档归档（14 行、待裁仍人工）。")
+R_U3 = ("本席复述：为 S7 敏感性表补第三读法（H2/H3 不限 L4决策＝4/14·28.57%，含两张明细从表、"
+        "因 R-N3 不采用）与区间 4–10；自行重算核对，不改现行归档、不裁定优先级。")
 
 # ---------------------------------------------------------------- 工具
 def md5_file(p):
@@ -457,6 +457,17 @@ literal_sets = OrderedDict((r, [x for x in rows_out if p(x)]) for r, p in PREDS.
 archive_sets = OrderedDict((r, [x for x in rows_out if x["_band"] == r]) for r in PREDS)
 max_same = max(len(x["_same"]) for x in rows_out)
 
+# 第三读法（H2/H3 不限 L4决策）的规则字面集——本件不采用，仅披露；先行算出供贡献表与敏感性表引用
+def _h2_lit(x):
+    return (not x["_in_reg"]) and len(x["_same"]) == 1 and not x["_defense"][4]
+
+def _h3_lit(x):
+    return (not x["_in_reg"]) and len(x["_same"]) == 2 and not x["_defense"][4]
+
+H_LITERAL_ROWS = [x for x in rows_out if _h2_lit(x) or _h3_lit(x)]
+H3_ALL = [x for x in rows_out if _h3_lit(x)]
+DETAIL_ROWS = [x for x in H_LITERAL_ROWS if x["_decision"] == "随主表"]
+
 def status_of(s):
     return "已触发" if s else "未触发（实算空集）"
 
@@ -505,13 +516,15 @@ rules_out = [
          实际归档表数=len(archive_sets["H2"]), 实际归档序号=seqs(archive_sets["H2"]),
          触发状态=status_of(literal_sets["H2"]),
          说明=f"字面满足 {seqs(literal_sets['H2'])}（新建首例：不在册∧同候选=1∧零触发）；"
-              f"现行归档按 A4 优先 → 归档 0；优先级待第 6 题裁定"),
+              f"现行归档按 A4 优先 → 归档 0；优先级待第 6 题裁定；不限 L4决策亦为 "
+              f"{seqs([x for x in rows_out if _h2_lit(x)])}（同集）"),
     dict(规则编号="H3", 档位="人工",
          字面满足表数=len(literal_sets["H3"]), 字面满足序号=seqs(literal_sets["H3"]),
          实际归档表数=len(archive_sets["H3"]), 实际归档序号=seqs(archive_sets["H3"]),
          触发状态=status_of(literal_sets["H3"]),
-         说明=f"字面满足 {seqs(literal_sets['H3'])}（弱簇新建：不在册∧同候选=2∧零触发）；"
-              f"现行归档按 A4 优先 → 归档 0；优先级待第 6 题裁定"),
+         说明=f"字面满足 {seqs(literal_sets['H3'])}（弱簇新建：不在册∧同候选=2∧零触发·限 L4决策=新建）；"
+              f"现行归档按 A4 优先 → 归档 0；优先级待第 6 题裁定；"
+              f"若不限 L4决策，规则字面为 {seqs(H3_ALL)}（含两张明细从表，第三读法·本件不采用）"),
     dict(规则编号="H4", 档位="人工",
          字面满足表数=len(literal_sets["H4"]), 字面满足序号=seqs(literal_sets["H4"]),
          实际归档表数=len(archive_sets["H4"]), 实际归档序号=seqs(archive_sets["H4"]),
@@ -533,23 +546,37 @@ bands_out = [
          说明="三档之和=14（本批无非业务表参与挂接）"),
 ]
 
-CONFLICT_H = {1, 3, 6, 10}
+# ---- 第6题敏感性：三读法并列（不改现行归档、不裁定优先级）
+# 读法1＝现行 A4 优先；读法2＝H 优先·仅新建（H2/H3 限 L4决策=新建，脚本现口径）；读法3＝H 优先·规则字面
+CONFLICT_H = {1, 3, 6, 10}          # 读法2 与现归档的冲突行（H2/H3 限新建的字面集）
 auto_h = [x for x in auto if x["序号"] not in CONFLICT_H]
 manual_h = [x for x in rows_out if x not in auto_h]
+
+# 读法3（规则字面·不限 L4决策）——本件不采用，仅完整披露
+H_LITERAL_SEQ = {x["序号"] for x in H_LITERAL_ROWS}
+auto_lit = [x for x in auto if x["序号"] not in H_LITERAL_SEQ]
+manual_lit = [x for x in rows_out if x not in auto_lit]
+
 sens_out = [
     dict(口径="现行归档", 规则优先级假设="A4 裁定继承 > H2/H3（本件现行）",
          自动行数=len(auto), 自动率=f"{len(auto)/14*100:.2f}%", 自动序号=seqs(auto),
          人工行数=len(manual), 人工序号=seqs(manual),
          说明="三档不变；A1×4＋A4×6"),
-    dict(口径="备选口径", 规则优先级假设="H2/H3 > A4",
+    dict(口径="H优先·仅新建（读法2）", 规则优先级假设="H2/H3 > A4（限 L4决策=新建；脚本现口径）",
          自动行数=len(auto_h), 自动率=f"{len(auto_h)/14*100:.2f}%", 自动序号=seqs(auto_h),
          人工行数=len(manual_h), 人工序号=seqs(manual_h),
-         说明=f"1/3/6/10 四行由自动转人工（H3×2＋H2×2）"),
+         说明="1/3/6/10 四行由自动转人工（H3×2＋H2×2）；H3 仅计新建主表"),
+    dict(口径="H优先·规则字面（第三读法·不采用）",
+         规则优先级假设="H2/H3 > A4（不限 L4决策；规则字面）",
+         自动行数=len(auto_lit), 自动率=f"{len(auto_lit)/14*100:.2f}%", 自动序号=seqs(auto_lit),
+         人工行数=len(manual_lit), 人工序号=seqs(manual_lit),
+         说明=("第三读法的行集含两张明细从表（" + "／".join(x["_tbl"] for x in DETAIL_ROWS) +
+               "）；因 R-N3 明细不立实体，本件不采用该读法，仅作完整披露")),
     dict(口径="区间", 规则优先级假设="待第 6 题裁定",
-         自动行数=f"{len(auto_h)}–{len(auto)}",
-         自动率=f"{len(auto_h)/14*100:.2f}%–{len(auto)/14*100:.2f}%",
-         自动序号="—", 人工行数=f"{len(manual)}–{len(manual_h)}", 人工序号="—",
-         说明="收官件按『区间＋口径』写，不写单点"),
+         自动行数=f"{len(auto_lit)}–{len(auto)}",
+         自动率=f"{len(auto_lit)/14*100:.2f}%–{len(auto)/14*100:.2f}%",
+         自动序号="—", 人工行数=f"{len(manual)}–{len(manual_lit)}", 人工序号="—",
+         说明="三读法并存的区间；收官件按『区间＋口径』写，不写单点"),
 ]
 
 # ---- 注入必红：把『本应触发』的规则伪造为空集，确认状态断言能红
@@ -766,6 +793,24 @@ check("S7-B11", "贡献表含字面满足集／实际归档集两列，空集写
       all(r["字面满足序号"] and r["实际归档序号"] for r in rules_out), lambda e, a: a is True)
 check("S7-B12", "修正后说明栏不含旧述『无机器判定×在册达 80』", "0",
       sum(1 for r in rules_out if "无机器判定×在册达 80" in r["说明"]), lambda e, a: a == 0)
+# ---- C 组：敏感性表第三读法补行（QC 28.57% 缺数缺陷）
+check("S7-B13", "第三读法实算：自动 4／人工 10", "4/10",
+      f"{len(auto_lit)}/{len(manual_lit)}", lambda e, a: a == "4/10")
+check("S7-B14", "第三读法序号集核对", "5,8,9,13|1,2,3,4,6,7,10,11,12,14",
+      f"{seqs(auto_lit)}|{seqs(manual_lit)}",
+      lambda e, a: a == "5,8,9,13|1,2,3,4,6,7,10,11,12,14")
+check("S7-B15", "区间改为 4–10／28.57%–71.43%", "4–10/28.57%–71.43%",
+      f"{sens_out[3]['自动行数']}/{sens_out[3]['自动率']}",
+      lambda e, a: a == "4–10/28.57%–71.43%")
+check("S7-B16", "第三读法说明含两张明细从表名＋R-N3＋不采用", "True",
+      all(k in sens_out[2]["说明"] for k in
+          ["bl_wms_welfare_shoe_in_dtl", "bl_wms_welfare_shoe_out_dtl", "R-N3", "不采用"]),
+      lambda e, a: a is True)
+check("S7-B17", "现行归档仍 A4 优先、自动 10 不变", "10/0/4",
+      f"{len(auto)}/{len(review)}/{len(manual)}", lambda e, a: a == "10/0/4")
+check("S7-B18", "贡献表 H3 说明标注不限 L4决策的字面集 1,2,3,4", "True",
+      "1,2,3,4" in next(r for r in rules_out if r["规则编号"] == "H3")["说明"],
+      lambda e, a: a is True)
 
 all_pass = all(c["结论"] == "PASS" for c in CHECKS)
 with open(OUT_ASSERT, "w", encoding="utf-8-sig", newline="") as f:
@@ -779,7 +824,7 @@ def band_line(x):
             f"{x['命中通道（五级级联）']} | {x['分值']} | **{x['R-A档位']}** | {x['规则编号引用']} |")
 
 md = []
-md.append("# S7 挂接方案 自证件（生产制造域·MUL-113·R-A 档位实算＋逐规则代码实算修复）")
+md.append("# S7 挂接方案 自证件（生产制造域·MUL-113·R-A 档位实算＋逐规则代码实算＋敏感性三读法）")
 md.append("")
 md.append("## 0. R-U3 意图复述（≤100 字）")
 md.append(R_U3)
@@ -815,9 +860,10 @@ md.append(f"- **新增实体 {len(new_ents)}（本域{len(local_new)}／跨域{l
 md.append(f"- **三档**：高置信自动 **{len(auto)}** ／复核建议 **{len(review)}** ／人工裁决 **{len(manual)}**；"
           f"三档之和＝{len(auto)+len(review)+len(manual)}")
 md.append(f"- **分值分布**：95 分×{sc[95]}（有裁定×已在册）；70 分×{sc[70]}（其余）")
-md.append(f"- **真实自动率区间 = [{len(auto_h)}/14, {len(auto)}/14] = "
-          f"[{len(auto_h)/14*100:.2f}%, {len(auto)/14*100:.2f}%]**"
-          f"（现行 A4 优先＝{len(auto)}/14；若第 6 题裁 H2/H3 优先＝{len(auto_h)}/14）；"
+md.append(f"- **真实自动率区间 = [{len(auto_lit)}/14, {len(auto)}/14] = "
+          f"[{len(auto_lit)/14*100:.2f}%, {len(auto)/14*100:.2f}%]**"
+          f"（三读法：A4 优先＝{len(auto)}/14；H 优先·仅新建＝{len(auto_h)}/14；"
+          f"H 优先·规则字面＝{len(auto_lit)}/14，第三读法不采用）；"
           f"10 行自动全部可回溯 A4 裁定继承（A1 的 4 行 95 分亦由『有裁定×已在册』产生）")
 md.append("")
 md.append("### 实体级 L4 清单（12 个）")
@@ -855,7 +901,8 @@ for r in rules_out:
 md.append("")
 md.append("### 满足≠归档（第 6 题：A 档 vs H2/H3 优先级）")
 md.append("`挂载自动化规则.md` **无优先级/互斥条款**（`grep -c '优先级\\|互斥'` = 0）；"
-          "A4 与 H2/H3 在 1/3/6/10 四行字面同时成立。本件**不自行定优先级**，两口径并列：")
+          "A4 与 H2/H3 在**读法2 的 1/3/6/10 四行**、**读法3 的 1/2/3/4/6/10 六行**字面同时成立。"
+          "本件**不自行定优先级**，三读法并列：")
 md.append("")
 md.append("| 口径 | 规则优先级假设 | 自动行数 | 自动率 | 自动序号 | 人工行数 | 人工序号 | 说明 |")
 md.append("|---|---|---:|---|---|---:|---|---|")
@@ -863,11 +910,12 @@ for s in sens_out:
     md.append(f"| {s['口径']} | {s['规则优先级假设']} | {s['自动行数']} | {s['自动率']} | "
               f"{s['自动序号']} | {s['人工行数']} | {s['人工序号']} | {s['说明']} |")
 md.append("")
-md.append("**结论**：现行归档（A4 优先）自动 **10/14＝71.43%**；若第 6 题裁 H2/H3 优先，自动 **6/14＝42.86%** → "
-          "**真实自动率区间 [42.86%, 71.43%]**，两端均非零人工。"
-          "A2/A5 实算为空集；A3 字面满足 5/8/9/13（95 分·在册·零触发）但归档＝A1（**满足≠归档**，修正 QC A14）；"
-          "H2 字面 6/10、H3 字面 1/3，现行归档＝A4（优先级待第 6 题）；A4 字面 11 行、归档 6 行"
-          "（5/8/9/13 被 A1 吸收、14 被 H1 吸收）。"
+md.append("**结论**：三读法并列——现行归档（A4 优先）自动 **10/14＝71.43%**；H 优先·仅新建自动 "
+          "**6/14＝42.86%**；H 优先·规则字面自动 **4/14＝28.57%**（第三读法：含两张明细从表，"
+          "因 R-N3 明细不立实体**不采用**，仅完整披露）→ **真实自动率区间 [28.57%, 71.43%]**，"
+          "两端均非零人工。A2/A5 实算为空集；A3 字面满足 5/8/9/13（95 分·在册·零触发）但归档＝A1"
+          "（**满足≠归档**，修正 QC A14）；H2 字面 6/10、H3 限新建字面 1/3（不限新建为 1/2/3/4），"
+          "现行归档＝A4（优先级待第 6 题）；A4 字面 11 行、归档 6 行（5/8/9/13 被 A1 吸收、14 被 H1 吸收）。"
           "剥离裁定维度后**纯机器自动率 0/14 不变**。")
 md.append("")
 md.append("## 6. 待裁 4 行（原样带出，档位一律人工）")
@@ -907,6 +955,10 @@ md.append("## 10. 未做与边界")
 md.append("- **本次修复（QC `67719f6` 抽检 A13／A14／A17）**：9 条规则改代码实算可失败判定；"
           "贡献表增『字面满足集／实际归档集』双列；A3 表述修正（满足≠归档）；注入必红 3/3；"
           "三档归档（10/0/4）与四道防线触发集（7/11/12/14）不变、4 行待裁仍人工。")
+md.append("- **敏感性三读法补行（`71744a4` 口径清单同步）**：现行 A4 优先 10/14＝71.43%；"
+          "H 优先·仅新建 6/14＝42.86%；H 优先·规则字面 4/14＝28.57%（第三读法含两张明细从表，"
+          "因 R-N3 明细不立实体**不采用**，仅完整披露）；区间 4–10／28.57%–71.43%。"
+          "取数以 `审计/收官件口径清单.md` 为准，本表已同步该清单的唯一缺数 28.57%。")
 md.append("- **第 6 题未自行裁决**：A 档 vs H2/H3 优先级待南山裁定，本件两口径并列（`S7_档位敏感性`），"
           "未改现行归档、未新编规则号。")
 md.append("- **A16 免人工≠零人工**：10 行自动建议**全部含审批/Owner 终审**，"
