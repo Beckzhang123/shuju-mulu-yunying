@@ -1,0 +1,1 @@
+【资源编目变更点 2026-11-08⑤】技能库新增 S18 humanizer（去AI味）：24类AI写作模式检测+500+词表3档+统计指标（句长突变/词汇多样性/可读性），附 JS 分析器与 CLI；外部导入（brandonwise/ai-humanizer 镜像，原 slug 多返回 ClawHub 409）；已绑 catalog-lead。编目 17→18 条。
