@@ -92,9 +92,12 @@ def recompute():
     out = []
     for t in s3:
         a, b = s3[t], s5[t]
-        # startswith 判的是「字符串以该前缀开头」，要防的是「这一行是待裁行」。
-        # 两者仅在【待裁标记列值域封闭】前提下等价——该前提由断言 J1 守（不在注释里假设）。
-        pend = b["pend"].startswith("待裁·不阻断")
+        # 待裁标记列是「控制词｜理由」的复合值（实测 3 行＝「待裁·不阻断｜…」）。
+        # catalog-lead 建议改成字面 == "待裁·不阻断"：实测会把 3 行判成 0 行（复合值不相等）。
+        # 而 startswith 无前提地接受任意后缀（「待裁·不阻断X」也算待裁）。
+        # 取中：按全角分隔符切出控制词后**精确比较**——无需「值域封闭」前提，也不受后缀污染；
+        # 控制词本身的值域仍由 J1 守住（出现未知控制词即红，fail-closed 而非默默漏计）。
+        pend = b["pend"].split("｜")[0].strip() == "待裁·不阻断"
         dec_pend = (b["dec"] == "待裁")
         out.append(OrderedDict([
             ("行号（对齐S5）", b["seq"]),
@@ -284,7 +287,7 @@ def premise_checks(s5):
     # 注意：期望值行里只有归一化的「状态待裁标记」(Y/-)，原始值域须从 S5 底件读，不能从 exp 读。
     _pend_vals = {str(v["pend"]).split("｜")[0] for v in s5.values()}
     out.append(("J1", "PASS" if _pend_vals <= _PEND_ALLOWED else "FAIL",
-                f"待裁标记列值域封闭（startswith 判据的前提）｜许可={sorted(_PEND_ALLOWED)} "
+                f"待裁标记列控制词值域封闭（切词后精确比较；未知控制词即红＝fail-closed）｜许可={sorted(_PEND_ALLOWED)} "
                 f"实测={sorted(_pend_vals)} 越界={sorted(_pend_vals - _PEND_ALLOWED) or '无'}"))
     _ST_ALLOWED = {"定稿·新建实体", "定稿·沿用扩展", "定稿·随主表不立实体", "待裁·不阻断"}
     _st_vals = {str(r["状态"]) for r in rd(DRAFT)} if os.path.exists(DRAFT) else set()
@@ -375,7 +378,7 @@ def build_md(exp, checks, s3, s5):
 | G | 电脑号信息／岗位矩阵信息 不在册且不入 L3 路径 |
 | **H** | **执笔件逐项 diff**：行数对齐＋零实质分歧＋行序绑定 |
 | I1 | 本席产物零 U+FFFD（四分母：应扫/实读/读失败/违例） |
-| **J** | **前提守**：待裁标记列值域封闭／S6 台账状态列值域封闭——`startswith` 判据成立的前提 |
+| **J** | **前提守**：S5 待裁标记控制词值域封闭（切词精确比较，fail-closed）／S6 台账状态列值域封闭 |
 
 ## 8. 边界
 - 只审不改：未修改执笔件任何字节
