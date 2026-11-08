@@ -497,7 +497,7 @@ def sig_only():
             if ra[j] != rb[j]:
                 bad += 1
     return bad
-check("S7-A03", f"基线后漂移仅『复签席』签章列（{POST_DRIFT}），实质格 diff", "0", sig_only(),
+check("S7-A03", f"基线后台账漂移仅『复签席』签章列（{POST_DRIFT}/abd47cf/6e69d71 均未改实质列），实质格 diff", "0", sig_only(),
       lambda e, a: a == 0)
 # A04 待裁行
 pending = sorted(x["序号"] for x in rows_out if x["S6状态"].startswith("待裁"))
@@ -619,11 +619,13 @@ md.append(f"| 咨询锚点 | {CONSULT} |")
 md.append(f"| 614 权威源 | `{ANCHOR_COMMIT}`（md5 `{md5_file(OBJ614)[:12]}`）｜**{len(l3_rows)}** 行 |")
 md.append(f"| L4 本体 | `{ONTO_COMMIT}`（md5 `{md5_file(ONTO)[:12]}`） |")
 md.append("")
-md.append("**基线漂移记录（P1 防竞态）**：开工后 HEAD 由 `12a782c` 前移到 "
-          f"`{POST_DRIFT}`（[生产制造][S6] 执笔席回补复签签章）。逐格 diff 实测："
-          "**仅『复签席（logic-modeler）』列变化（待复签→已复签·12a782c），其余 13 列 14 行逐字未变**，"
-          "属非实质变更；S5_L4／S5_概念／输入 CSV／614／本体／两规则／裁定台账相对 `c4b0b07` diff=0（8/8）。"
-          "故按 P1②「实质变更才中止」继续，特此留痕。")
+md.append("**基线漂移记录（P1 防竞态）**：开工后 HEAD 由 `12a782c` 依次前移："
+          f"`{POST_DRIFT}`（S6 执笔席回补复签签章）→ `abd47cf`（S6 复签自我修正：冲突清单改脚本生成）"
+          "→ `6e69d71`（过程纪律登记）。逐格 diff 实测：**S6 定稿台账仅『复签席（logic-modeler）』列变化"
+          "（待复签→已复签·12a782c），其余 13 列 14 行逐字未变**（A03）；`abd47cf` 只改 S6 冲突清单/复签件、"
+          "未触台账（`git diff d989930 abd47cf -- S6_定稿台账` 为空）；"
+          "S5_L4／S5_概念／输入 CSV／614／本体／两规则／裁定台账相对 `c4b0b07` diff=0（8/8，A02）。"
+          "三者均属非实质变更，故按 P1②「实质变更才中止」继续，特此留痕。")
 md.append("")
 md.append("## 2. 统计（脚本现算）")
 md.append(f"- 交付行数 **{len(rows_out)}** ＝ S6 定稿 14 表（无非业务表参与挂接）")
