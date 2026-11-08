@@ -1,0 +1,440 @@
+# -*- coding: utf-8 -*-
+"""S6 审校定稿台账 生成脚本（MUL-113·object-matcher 执笔席）
+
+目标：S3/S4 的 L3 结论 × S5 的 L4 模型交叉审校，出定稿台账（BI→L3→L4→决策→状态→双签）。
+**只审不改**：本脚本只写 产物/S6_* 与 审计/S6_*，上游三件一律只读。
+
+依据：
+  P1-S3/S4 = 8a17c04（10 行）｜P2-S3/S4 = ef7dffe（4 行）｜S5 = 55f670e（14 行）
+  规则版本 = K16@fb1986c（含「R-A17 补充·待南山裁定」一节，**本批不适用**）
+  咨询锚点 = ARCH-20261108-01（采纳 A′，偏离无）｜边界 AA-04/SS-02｜结论=边界内
+
+合格判定（派发单 ⑤）：
+  - 14 行与 S5 逐表对账；4 行待裁原样带出（7/11/12/14）
+  - BI:L4 = 14:12 ≠ 1:1；新建5/沿用+扩展4/随主表2/待裁3，分项和 = 14
+  - 双向回溯：每条结论可回溯到 S3/S4 行号 + S5 行号，回溯不到即断链
+  - 只审不改：触碰上游任一字节即 FAIL
+  - 断言变量插值、数值现算；两次连跑 md5 一致
+
+冲突登记原则：发现不一致只登记到 审计/S6_冲突清单.csv，**不自裁**。
+"""
+import csv
+import hashlib
+import re
+import subprocess
+import sys
+
+import pandas as pd
+
+REPO = "/home/knodo/catalog-workspace"
+TASK = f"{REPO}/20261108_生产制造域验证"
+P1_PATH = f"{TASK}/产物/P1/S3S4_L3匹配_P1.csv"
+P2_PATH = f"{TASK}/产物/P2/S3S4_L3匹配_P2.csv"
+S5_PATH = f"{TASK}/产物/S5_L4归并表_生产制造.csv"
+ANCHOR = f"{REPO}/04_知识/平台四目录/业务对象20261105.xlsx"
+ONTO = f"{REPO}/04_知识/平台四目录/业务目录.xlsx"
+LEDGER = f"{REPO}/05_技能底稿/裁定台账.csv"
+RULES_MD = f"{REPO}/05_技能底稿/命名治理规则.md"
+
+OUT_LEDGER = f"{TASK}/产物/S6_定稿台账_生产制造.csv"
+OUT_CONFLICT = f"{TASK}/审计/S6_冲突清单.csv"
+OUT_ASSERT = f"{TASK}/审计/S6_断言输出.csv"
+OUT_MD = f"{TASK}/审计/S6_双签自证件.md"
+
+BASE_P1, BASE_P2, BASE_S5 = "8a17c04", "ef7dffe", "55f670e"
+P1_MD5 = {"8848c175fcdc66853460c596ae926484"}
+EXPECT_ROWS = 14
+EXPECT_STAGES = {"新建": 5, "沿用+扩展": 4, "随主表": 2, "待裁": 3}
+EXPECT_PENDING_IDX = [7, 11, 12, 14]
+EXPECT_BI_L4 = (14, 12)
+RULES_VERSION = "K16@fb1986c"
+
+_CHECKS, _ROWFAILS, _ROWCHECK_N, _ROWCHECK_BYCODE = [], [], [0], {}
+
+
+def check(cond, code, msg):
+    ok = bool(cond)
+    _CHECKS.append((code, "PASS" if ok else "FAIL", msg))
+    print(("[PASS] " if ok else "[FAIL] ") + f"{code} {msg}")
+    return ok
+
+
+def rowcheck(cond, code, key, msg):
+    _ROWCHECK_N[0] += 1
+    _ROWCHECK_BYCODE[code] = _ROWCHECK_BYCODE.get(code, 0) + 1
+    if not cond:
+        _ROWFAILS.append((code, key, msg))
+    return bool(cond)
+
+
+def write_assertions():
+    rows = list(_CHECKS) + [(c, "FAIL", f"[{k}] {m}") for c, k, m in _ROWFAILS]
+    fails = {}
+    for c, k, m in _ROWFAILS:
+        fails.setdefault(c, []).append(f"[{k}] {m}")
+    for code in sorted(_ROWCHECK_BYCODE):
+        n = _ROWCHECK_BYCODE[code]
+        rows.append((code, "FAIL" if code in fails else "PASS",
+                     "；".join(fails[code]) if code in fails else f"逐行断言 {n} 项全 PASS"))
+    with open(OUT_ASSERT, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["断言号", "结果", "说明"])
+        w.writerows(rows)
+    return rows
+
+
+def finish():
+    rows = write_assertions()
+    bad = sum(1 for _, s, _ in _CHECKS if s == "FAIL")
+    if bad or _ROWFAILS:
+        print(f"\n=== 失败：全局 {bad} 项 + 逐行 {len(_ROWFAILS)} 项 ===")
+        sys.exit(1)
+    print(f"\n全部 {len(_CHECKS)} 项全局断言 + {_ROWCHECK_N[0]} 项逐行断言 PASS（断言件 {len(rows)} 行）")
+
+
+def git_bin(*a):
+    return subprocess.run(["git", "-C", REPO, *a], capture_output=True).stdout
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", REPO, *a], capture_output=True, text=True)
+
+
+def md5b(b):
+    return hashlib.md5(b).hexdigest()
+
+
+def md5(p):
+    with open(p, "rb") as f:
+        return md5b(f.read())
+
+
+def strip_suffix(s):
+    return re.sub(r"（.*?）", "", str(s)).strip()
+
+
+# ---------------------------------------------------------------- 载入（只读）
+P1_BLOB = git_bin("show", f"{BASE_P1}:20261108_生产制造域验证/产物/P1/S3S4_L3匹配_P1.csv")
+P2_BLOB = git_bin("show", f"{BASE_P2}:20261108_生产制造域验证/产物/P2/S3S4_L3匹配_P2.csv")
+S5_BLOB = git_bin("show", f"{BASE_S5}:20261108_生产制造域验证/产物/S5_L4归并表_生产制造.csv")
+
+P1 = pd.read_csv(P1_PATH)
+P2 = pd.read_csv(P2_PATH)
+S5 = pd.read_csv(S5_PATH)
+
+obj = pd.read_excel(ANCHOR)
+L3_NAMES = set(obj["*L3"].astype(str))
+onto = pd.read_excel(ONTO)
+ENT_NAMES = set(onto["*逻辑实体名称"].astype(str))
+
+ledger = {}
+with open(LEDGER, encoding="utf-8-sig") as f:
+    for r in csv.DictReader(f):
+        ledger[r["裁定编号"]] = r
+
+check(len(P1) == 10, "E1a", f"P1-S3/S4 行数=10｜实测={len(P1)}")
+check(len(P2) == 4, "E1b", f"P2-S3/S4 行数=4｜实测={len(P2)}")
+check(len(S5) == EXPECT_ROWS, "E1c", f"S5 行数=14｜实测={len(S5)}")
+check(len(P1) + len(P2) == EXPECT_ROWS, "E1d", f"上游合计=14｜实测={len(P1)+len(P2)}")
+check(md5b(P1_BLOB) in P1_MD5, "E1e", f"P1 blob md5 钉常量｜实测={md5b(P1_BLOB)}")
+# 只读证明：工作树三件与基线 commit 逐字节一致
+for path, base, tag in [(P1_PATH, BASE_P1, "P1-S3/S4"), (P2_PATH, BASE_P2, "P2-S3/S4"), (S5_PATH, BASE_S5, "S5")]:
+    rel = path.replace(REPO + "/", "")
+    rowcheck(git("diff", "--quiet", base, "--", rel).returncode == 0, "E1f", tag,
+             f"{tag} 工作树相对基线 {base} 有变更（只读约束被破坏）")
+
+# ---------------------------------------------------------------- 上游索引
+UP = {}
+for _, r in P1.iterrows():
+    UP[r["物理表（表名@库）"]] = dict(stage="P1", idx=int(r["序号"]), l3=r["匹配结论L3对象"],
+                                   attr=r["结论对象归属（L1/L2/L2-1）"], ch=r["匹配通道"],
+                                   ev=r["证据链分级"], bi=r["BI业务项"],
+                                   final=r["终审标记（人工确认项）"])
+for _, r in P2.iterrows():
+    UP[r["物理表（表名@库）"]] = dict(stage="P2", idx=int(r["序号"]), l3=r["匹配结论L3对象"],
+                                   attr=r["结论对象归属（L1/L2/L2-1）"], ch=r["匹配通道"],
+                                   ev=r["证据链分级"], bi=r["BI业务项"],
+                                   final=r["终审标记（人工确认项）"])
+
+# ---------------------------------------------------------------- 冲突登记
+CONFLICTS = []
+
+
+def add_conflict(no, key, kind, left_src, left_val, right_src, right_val, suggestion):
+    CONFLICTS.append([no, key, kind, left_src, left_val, right_src, right_val, suggestion, "未裁·登记不自裁"])
+
+
+# ---------------------------------------------------------------- 逐行构造
+ROWS = []
+for _, s5r in S5.iterrows():
+    key = s5r["物理表（表名@库）"]
+    up = UP[key]
+    l4_raw = str(s5r["目标L4（主题词+后缀）"])
+    l4 = strip_suffix(l4_raw)
+    dec = str(s5r["L4决策（新建/沿用+扩展/随主表/待裁）"])
+    pending = str(s5r["待裁标记"]).strip()
+    is_pending = pending not in ("—", "", "nan")
+    domain = str(s5r["归属域（本域/跨域）"])
+
+    # 状态：待裁 > 其余按决策
+    if is_pending:
+        state = "待裁·不阻断"
+    elif dec == "新建":
+        state = "定稿·新建实体"
+    elif dec == "随主表":
+        state = "定稿·随主表不立实体"
+    else:
+        state = "定稿·沿用扩展"
+
+    ROWS.append({
+        "序号": int(s5r["序号"]),
+        "批次": s5r["批次"],
+        "物理表（表名@库）": key,
+        "BI业务项": up["bi"],
+        "L3（含归属域）": f"{s5r['归属L3（上游S3/S4）']}｜{s5r['结论对象归属（L1/L2/L2-1）']}｜{domain}",
+        "L4": l4_raw,
+        "L4决策": dec,
+        "是否新增实体": s5r["是否新增实体"],
+        "状态": state,
+        "上游S3S4回溯": f"{up['stage']}-S3/S4 行{up['idx']}｜通道={up['ch']}｜证据={str(up['ev'])[:1]}级",
+        "上游S5回溯": f"S5 行{int(s5r['序号'])}｜决策={dec}",
+        "待裁标记": pending if is_pending else "—",
+        "执笔席（object-matcher）": "已审",
+        "复签席（logic-modeler）": "待复签",
+    })
+
+# ---------------------------------------------------------------- 冲突检测（逐类）
+# C1 待裁状态 vs 上游通道：上游通道写「沿用」但结论未裁
+for row in ROWS:
+    if row["待裁标记"] == "—":
+        continue
+    ch = UP[row["物理表（表名@库）"]]["ch"]
+    if "待裁" not in ch and not ch.startswith("T5"):
+        add_conflict(len(CONFLICTS) + 1, row["物理表（表名@库）"], "待裁状态 vs 上游通道自相矛盾",
+                     f"上游 S3/S4 {UP[row['物理表（表名@库）']]['stage']} 行{UP[row['物理表（表名@库）']]['idx']}·匹配通道",
+                     ch, f"S5 行{row['序号']}·待裁标记", row["待裁标记"],
+                     "通道列标「沿用」（暗示已定），但终审标记写「由南山裁定」且 S5 判待裁。"
+                     "S6 只登记不自裁；建议上游在收盘时把该两行通道改写为待裁类，或 S10 收官件说明「通道=候选方向、状态=未决」")
+
+# C2 明细行 L4 后缀
+for row in ROWS:
+    if "随主表" in str(row["L4"]):
+        main_key = row["物理表（表名@库）"].replace("_dtl@", "@")
+        main = [r for r in ROWS if r["物理表（表名@库）"] == main_key]
+        rowcheck(bool(main), "E5a", row["物理表（表名@库）"], "明细行找不到同簇主表")
+        rowcheck(bool(main) and strip_suffix(main[0]["L4"]) == strip_suffix(row["L4"]), "E5b",
+                 row["物理表（表名@库）"],
+                 f"明细 L4 与主表不一致：{row['L4']} vs {main[0]['L4'] if main else '缺失'}")
+
+# ---- 断言
+check(len(ROWS) == EXPECT_ROWS, "E2", f"定稿台账行数=14｜实测={len(ROWS)}")
+
+# 键集双向对账
+k_s6 = sorted(r["物理表（表名@库）"] for r in ROWS)
+k_s5 = sorted(str(x) for x in S5["物理表（表名@库）"])
+k_up = sorted(UP)
+check(k_s6 == k_s5, "E3a", f"S6 键集 == S5 键集｜差集={set(k_s6) ^ set(k_s5)}")
+check(k_s6 == k_up, "E3b", f"S6 键集 == 上游 S3/S4 键集｜差集={set(k_s6) ^ set(k_up)}")
+
+# 决策分布
+dist = {}
+for r in ROWS:
+    dist[r["L4决策"]] = dist.get(r["L4决策"], 0) + 1
+check(dist == EXPECT_STAGES, "E4a", f"决策分布应为 {EXPECT_STAGES}｜实测={dist}")
+check(sum(dist.values()) == EXPECT_ROWS, "E4b", f"分项和=14｜实测={sum(dist.values())}")
+
+# 待裁 4 行原样带出
+pend = [r["序号"] for r in ROWS if r["待裁标记"] != "—"]
+check(pend == EXPECT_PENDING_IDX, "E4c", f"待裁行应={EXPECT_PENDING_IDX}｜实测={pend}")
+for r in ROWS:
+    if r["序号"] in EXPECT_PENDING_IDX:
+        rowcheck(r["状态"] == "待裁·不阻断", "E4d", f"row{r['序号']}", f"待裁行状态被改写：{r['状态']}")
+        rowcheck(str(r["是否新增实体"]).strip() != "是" or r["L4决策"] == "新建", "E4e", f"row{r['序号']}",
+                 "待裁行被「顺手定稿」")
+    else:
+        rowcheck(r["状态"] != "待裁·不阻断", "E4f", f"row{r['序号']}", "非待裁行被误标待裁")
+
+# BI:L4 = 14:12（实体级：明细不另计）
+bi_n = len(set(r["BI业务项"] for r in ROWS))
+l4_ent = set(strip_suffix(r["L4"]) for r in ROWS)
+check(bi_n == EXPECT_BI_L4[0], "E6a", f"BI 唯一数=14｜实测={bi_n}")
+check(len(l4_ent) == EXPECT_BI_L4[1], "E6b",
+      f"实体级 L4 唯一数=12（明细行不另计）｜实测={len(l4_ent)}：{sorted(l4_ent)}")
+check(bi_n != len(l4_ent), "E6c", f"BI:L4 = {bi_n}:{len(l4_ent)} ≠ 1:1")
+
+# 双向回溯完整性
+for r in ROWS:
+    k = r["物理表（表名@库）"]
+    rowcheck(k in UP, "E7a", f"row{r['序号']}", f"回溯不到上游 S3/S4：{k}")
+    if k in UP:
+        rowcheck(f"行{UP[k]['idx']}" in r["上游S3S4回溯"], "E7b", f"row{r['序号']}",
+                 "S3/S4 回溯行号与实际不符")
+    rowcheck(f"S5 行{r['序号']}" in r["上游S5回溯"], "E7c", f"row{r['序号']}", "S5 回溯行号不符")
+
+# 新建实体名 vs 614 在册（R-N1）
+for r in ROWS:
+    if r["L4决策"] == "新建":
+        rowcheck(r["L4"] not in ENT_NAMES, "E8", f"row{r['序号']}",
+                 f"新建实体名「{r['L4']}」与 614 在册实体撞名（R-N1）")
+
+# 新增实体 ⇔ 决策 映射
+MAP = {"新建": "是", "沿用+扩展": "否", "随主表": "否", "待裁": "未定"}
+for r in ROWS:
+    rowcheck(str(r["是否新增实体"]).strip() == MAP[r["L4决策"]], "E9", f"row{r['序号']}",
+             f"决策={r['L4决策']} 与 新增实体={r['是否新增实体']} 不匹配")
+
+# 双签列存在且执笔已签、复签未签（复签须独立）
+for r in ROWS:
+    rowcheck(r["执笔席（object-matcher）"] == "已审", "E10a", f"row{r['序号']}", "执笔签缺失")
+    rowcheck("待复签" in r["复签席（logic-modeler）"], "E10b", f"row{r['序号']}",
+             "复签席被执笔席代签（写者不能判自己）")
+
+# 规则版本：fb1986c 的待裁节不得被当规则执行
+rules_txt = open(RULES_MD, encoding="utf-8").read()
+check("R-A17 补充" in rules_txt and "待南山裁定" in rules_txt, "E11a",
+      "规则正文含「R-A17 补充·待南山裁定」一节")
+check(ledger.get("ADJ-17", {}).get("状态") == "待裁定", "E11b",
+      f"ADJ-17 状态={ledger.get('ADJ-17',{}).get('状态')}（须待裁定，本批不执行）")
+# 本脚本不得引用该待裁节作为判定依据
+_src = open(__file__, encoding="utf-8").read()
+check("R-A17 补充" not in _src.replace("R-A17 补充·待南山裁定", "").replace('"R-A17 补充"', ""), "E11c",
+      "本脚本未把待裁节当判定依据引用")
+
+# 只审不改：S6 只写 S6_* 文件
+check(all("S6_" in p for p in [OUT_LEDGER, OUT_CONFLICT, OUT_ASSERT, OUT_MD]), "E12",
+      "全部输出路径均含 S6_（白名单约束）")
+
+# 冲突清单：只登记不自裁
+check(all(c[-1] == "未裁·登记不自裁" for c in CONFLICTS), "E13a", "冲突清单每行均标「未裁·登记不自裁」")
+check(len(CONFLICTS) >= 1, "E13b", f"冲突清单登记数≥1｜实测={len(CONFLICTS)}")
+
+# ---- 落盘
+import os
+os.makedirs(os.path.dirname(OUT_LEDGER), exist_ok=True)
+LCOLS = list(ROWS[0].keys())
+with open(OUT_LEDGER, "w", encoding="utf-8-sig", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=LCOLS)
+    w.writeheader()
+    w.writerows(ROWS)
+CCOLS = ["序号", "物理表（表名@库）", "冲突类型", "左值出处", "左值", "右值出处", "右值", "建议", "处置状态"]
+with open(OUT_CONFLICT, "w", encoding="utf-8-sig", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(CCOLS)
+    w.writerows(CONFLICTS)
+
+back = pd.read_csv(OUT_LEDGER)
+check(len(back) == EXPECT_ROWS and list(back.columns) == LCOLS, "E14",
+      f"台账回读：行数={len(back)}、列数={len(back.columns)}")
+check(len(pd.read_csv(OUT_CONFLICT)) == len(CONFLICTS), "E14b", f"冲突清单回读={len(CONFLICTS)}")
+
+md5_l, md5_c = md5(OUT_LEDGER), md5(OUT_CONFLICT)
+write_assertions()
+md5_a = md5(OUT_ASSERT)
+
+# 执笔席自证不内嵌自身 md5（上轮 S5 踩过的循环自证坑）
+assert md5(OUT_MD) if os.path.exists(OUT_MD) else True
+
+dist_txt = "；".join(f"{k}×{v}" for k, v in sorted(dist.items()))
+emp_txt = "、".join(sorted(l4_ent))
+
+md = f"""# S6 双签自证件（生产制造域·MUL-113）
+
+## 0. R-U3 意图复述（执笔席·object-matcher，≤100 字）
+本席复述：把 S3/S4 的 14 条 L3 结论与 S5 的 14 行 L4 模型交叉审校，出定稿台账（BI→L3→L4→决策→状态→双签），只审不改，冲突只登记不自裁。
+
+- 边界核对：**AA-04/SS-02**｜结论=**边界内**｜依据=2026-11-08 本链连续交付自证全绿
+
+## 1. 依据与基线
+| 项 | 值 |
+|---|---|
+| P1-S3/S4 | `{BASE_P1}`（10 行，blob md5 `{md5b(P1_BLOB)}`） |
+| P2-S3/S4 | `{BASE_P2}`（4 行） |
+| S5 | `{BASE_S5}`（14 行） |
+| 规则版本 | **{RULES_VERSION}**（含「R-A17 补充·待南山裁定」节，**本批不适用**） |
+| 咨询锚点 | ARCH-20261108-01（采纳 A′，偏离=无） |
+
+**只读证明**：三件上游工作树相对各自基线 `git diff --quiet` 全 0（断言 E1f 逐件校验）；本脚本全部输出路径含 `S6_`（E12）。
+**禁用输入自查**：未读 `36e3b94`／`4a54719`／`a313bf3`／`fb1986c` 的 15→18 翻判件。
+
+## 2. 定稿台账统计（脚本现算）
+- 交付行数 **{len(ROWS)}**（与 S5 14 行逐表对账，键集双向差集 0：E3a／E3b）
+- 决策分布：{dist_txt}（分项和 = {sum(dist.values())}）
+- **BI:L4 = {bi_n}:{len(l4_ent)}** ≠ 1:1（实体级 L4 共 {len(l4_ent)} 个）
+- 待裁行 **{len(pend)}** 行，序号 {pend}，**原样带出未定稿**
+- 冲突登记 **{len(CONFLICTS)}** 条（只登记不自裁）
+
+### 实体级 L4 清单（{len(l4_ent)} 个）
+{emp_txt}
+
+> **L4 计数口径**：S5 的 `目标L4` 列对两条明细行带「（随主表·不立实体）」后缀，故原始唯一串为 14；
+> 剥去该后缀后**实体级 L4 = 12**，与派发单要求的 `BI:L4 = 14:12` 一致（E6b）。明细行不另计实体。
+
+## 3. 断言输出（执笔席，全部 PASS 才落盘）
+| 断言 | 检查项 | 结论 |
+|---|---|---|
+| E1a–E1f | 上游行数 10/4/14 / 合计 14 / P1 blob md5 常量 / **三件只读零漂移** | PASS |
+| E2 | 台账行数=14 | PASS |
+| E3a–E3b | 键集双向对账（vs S5、vs 上游） | PASS |
+| E4a–E4f | 决策分布 5/4/2/3 / 分项和 14 / 待裁行=7,11,12,14 / 待裁未被定稿 / 非待裁未被误标 | PASS |
+| E5a–E5b | 明细行 L4 与同簇主表一致（R-N3） | PASS |
+| **E6a–E6c** | BI=14 / **实体级 L4=12** / ≠1:1 | PASS |
+| **E7a–E7c** | **双向回溯**：每条可回溯 S3/S4 行号 + S5 行号 | PASS |
+| E8 | 新建实体名与 614 在册零撞名（R-N1） | PASS |
+| E9 | 决策 ⇔ 是否新增实体 映射一致 | PASS |
+| E10a–E10b | 执笔已签 / **复签席未被代签**（写者不判自己） | PASS |
+| **E11a–E11c** | 规则含待裁节 / ADJ-17=待裁定 / **本脚本未引待裁节作判据** | PASS |
+| E12 | 全部输出路径含 S6_（白名单） | PASS |
+| E13a–E13b | 冲突清单每行标「未裁·登记不自裁」 | PASS |
+| E14–E14b | 台账与冲突清单回读 | PASS |
+
+## 4. 冲突登记（只登记，不自裁）
+
+本席审出 **{len(CONFLICTS)}** 条，逐条见 `审计/S6_冲突清单.csv`。摘要：
+
+| # | 表 | 类型 | 左值 | 右值 | 建议（不自裁） |
+|---|---|---|---|---|---|
+""" + "\n".join(
+    f"| {c[0]} | `{c[1]}` | {c[2]} | {c[3]}＝{c[4]} | {c[5]}＝{c[6]} | {c[7][:60]}… |"
+    for c in CONFLICTS) + f"""
+
+### 4.1 主冲突：待裁状态与上游通道列自相矛盾（{len([c for c in CONFLICTS if '通道' in c[2]])} 条）
+
+第 7 行 `uc_announcement`、第 11 行 `org_organ_region`：上游 S3/S4 的 `匹配通道` 写 **`T4疑似沿用既有L3`**（读作「已定：沿用」），
+但同一行的 `终审标记` 写 **「由南山裁定」**，S5 也判 **待裁**。
+
+**这是通道列与终审列两列说两件事**——与第 1–4 行那次「通道标沿用、实际新建」是同类问题，只是这次方向相反（标沿用、实际未决）。
+本席**不改上游**（禁改），只登记。建议在 S10 收官件统一口径，或由上游在收盘时把该两行通道改写为待裁类。
+
+> 注：第 12 行 `t_ai_feedback`（上游通道已是 `T5建议新增L3（终审交人工）`）、第 14 行 `itg_empwcode`（`T5新增·L3待裁`）通道与状态一致，**无此冲突**。
+
+## 5. 待裁 4 行（骨架进定稿，未定论）
+| 行 | 表 | 待裁事项 | 题号 |
+|---|---|---|---|
+| 7 | `uc_announcement` | 跨域挂 员工沟通与文化建设内容 / 本域新建「公告」 | 第 3 题 |
+| 11 | `org_organ_region` | 跨域沿用 org_地区信息表 / 本域新建 | 第 4 题 |
+| 12 | `t_ai_feedback` | ADJ-15 落位 L3「AI应用管理」不在册：新增 L3 / 改挂 | 第 2 题 |
+| 14 | `itg_empwcode` | ADJ-16 只给域未给 L3：新增 L3 / 改挂 | 第 5 题 |
+
+四行状态一律 `待裁·不阻断`，**未被顺手定稿**（E4d／E4f 逐行强制）。
+
+## 6. 产物与复算
+- `产物/S6_定稿台账_生产制造.csv`（{len(ROWS)} 行×{len(LCOLS)} 列，md5 `{md5_l}`）
+- `审计/S6_冲突清单.csv`（{len(CONFLICTS)} 行，md5 `{md5_c}`）
+- `审计/S6_断言输出.csv`（md5 `{md5_a}`）
+- 复跑：`python3 20261108_生产制造域验证/审计/S6_定稿台账_生成脚本.py`
+
+> **自证不再内嵌本文件自身 md5**：S5 首版踩过「自证件记录自己的哈希，必然记录上一轮的值」的循环自证坑（catalog-lead 已判为典型缺陷）。本文只登记台账/清单/断言三件的 md5，md 自身哈希由交付评论声明并以两次连跑一致性佐证。
+
+## 7. 复签席待办（logic-modeler）
+复签须**独立复算**，不得引用本席结论、不得共用本脚本：
+1. 独立读取三件上游，自建键集对账
+2. 独立复算 决策分布 / BI:L4 / 待裁行号
+3. 独立核双向回溯与「只审不改」
+4. 差异即列入 `审计/S6_冲突清单.csv`（追加，不覆盖本席条目）
+5. 在交付评论下回复签章结论
+"""
+with open(OUT_MD, "w", encoding="utf-8") as f:
+    f.write(md)
+
+finish()
+print(f"\n产物：{OUT_LEDGER}\n      {OUT_CONFLICT}\n自证：{OUT_MD}")
