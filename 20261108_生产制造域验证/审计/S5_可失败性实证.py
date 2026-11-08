@@ -1,0 +1,49 @@
+# -*- coding: utf-8 -*-
+"""S5 断言可失败性实证（A15/MUL-34 沉淀）：逐条注入反例，确认断言非恒真式。
+用法：python3 审计/S5_可失败性实证.py   （退出码 0 = 全部注入均被捕获）
+"""
+import importlib.util, copy, sys, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GEN = os.path.join(HERE, "S5_概念模型与L4归并_生成脚本.py")
+spec = importlib.util.spec_from_file_location("s5", GEN)
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+B = m.build()
+m.build = lambda: B          # G1 组另测；此处只测判定面
+BASE_FAIL = {c[0] for c in m.run_checks(B) if c[1] == "FAIL"}
+assert not BASE_FAIL, f"基线本身不绿，实证无意义：{BASE_FAIL}"
+
+
+def pick(B, tbl):
+    return next(r for r in B["_merge"] if r["物理表（表名@库）"].startswith(tbl + "@"))
+
+
+MUT = [
+    ("M1 明细虚标新增实体", lambda B: pick(B, "bl_wms_welfare_shoe_in_dtl").update({"是否新增实体": "是"}), {"C9", "C9c", "C10"}),
+    ("M2 真 N:1（两 L3 挂同一 L4）", lambda B: pick(B, "uc_announcement").update({"目标L4（主题词+后缀）": "工作地"}), {"C2"}),
+    ("M3 关系类型写归属", lambda B: B["_model"][0].update({"关系类型": "归属"}), {"C3"}),
+    ("M4 扩展不标可空", lambda B: [r.update({"可空性": "按在册约束"}) for r in B["_attr"] if r["归属判定"] == "扩展"], {"C7"}),
+    ("M5 ADJ 点名扩展缺项", lambda B: pick(B, "por_edcp_brand_main").update({"扩展属性清单（Nullable）": "白名单上限份数"}), {"C8"}),
+    ("M6 待裁擅自补结论", lambda B: pick(B, "uc_announcement").update({"L4决策（新建/沿用+扩展/随主表/待裁）": "新建", "是否新增实体": "是"}), {"C6", "C6c", "C6d"}),
+    ("M7 沿用目标不在册", lambda B: pick(B, "uc_application").update({"目标L4（主题词+后缀）": "应用程序"}), {"C5"}),
+    ("M8 少一行", lambda B: B["_merge"].pop(5), {"B1", "B2", "B3"}),
+    ("M9 少一字段归属", lambda B: B["_attr"].pop(3), {"D1", "D2"}),
+    ("M10 字段数篡改", lambda B: pick(B, "itg_dutylevel").update({"字段数": "99"}), {"D6b"}),
+    ("M11 键索引少一行", lambda B: B["_keys"].pop(), {"B5"}),
+    ("M12 空单元格", lambda B: pick(B, "bl_wms_welfare_shoe_in").update({"依据摘要": ""}), {"B7"}),
+    ("M13 序号断号", lambda B: B["_merge"][2].update({"序号": 99}), {"B2"}),
+    ("M14 判定越界取值", lambda B: B["_attr"][0].update({"归属判定": "猜的"}), {"D5"}),
+    ("M15 关系基数留空", lambda B: B["_model"][0].update({"基数建议（终审交人工）": ""}), {"F1"}),
+    ("M16 概念模型截半", lambda B: B.__setitem__("_model", B["_model"][:5]), {"C4", "F3"}),
+]
+
+ok = True
+for name, fn, expect in MUT:
+    Bm = copy.deepcopy(B)
+    fn(Bm)
+    got = {c[0] for c in m.run_checks(Bm) if c[1] == "FAIL"} - BASE_FAIL
+    hit = bool(got & expect)
+    ok &= hit
+    print(f"{'PASS' if hit else 'FAIL'}  {name:34s} 期望{ sorted(expect) } 实测{ sorted(got) }")
+print(f"\n合计 {len(MUT)} 项注入，{sum(1 for _ in MUT)} 项应全部被捕获 -> {'PASS' if ok else 'FAIL'}")
+sys.exit(0 if ok else 1)

@@ -1,0 +1,108 @@
+﻿断言号,结果,说明
+A1.1,PASS,基线 49456d2 blob md5｜期望=36956dc3111c 实测=36956dc3111c
+A1.1b,PASS,工作树对 49456d2 的 S3S4_L3匹配_P1.csv 无实质变更（git diff --quiet=0）
+A1.2,PASS,基线 ef7dffe blob md5｜期望=af3a9f6ffbd3 实测=af3a9f6ffbd3
+A1.2b,PASS,工作树对 ef7dffe 的 S3S4_L3匹配_P2.csv 无实质变更（git diff --quiet=0）
+A1.3,PASS,基线 a17e0d6 blob md5｜期望=e176ccf5cfa2 实测=e176ccf5cfa2
+A1.3b,PASS,工作树对 a17e0d6 的 S2_表画像_P1.csv 无实质变更（git diff --quiet=0）
+A1.4,PASS,基线 91d0f9a blob md5｜期望=e49958eda9f7 实测=e49958eda9f7
+A1.4b,PASS,工作树对 91d0f9a 的 S2_表画像_P2.csv 无实质变更（git diff --quiet=0）
+A2,PASS,规则版本 K16@fb5c7dd 的 commit 可取
+A3,PASS,规则版本含 R-A11～R-A18｜实测缺=无
+A4,PASS,614 锚点行数｜实测=614
+A5,PASS,8 条 ADJ（09–16）台账状态=已生效｜异常=无
+B1,PASS,归并表行数=13｜实测=13
+B2,PASS,序号 1..13 连续
+B3,PASS,13 表＝上游 P1(9)+P2(4) 逐表对账，无静默跳过/多算｜实测=13 上游=13
+B4,PASS,上游 P1=9（期望 9）／P2=4（期望 4）
+B5,PASS,键索引行键唯一 13 个
+B6,PASS,键索引无重复行键
+B7,PASS,[row bl_wms_welfare_shoe_in@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row bl_wms_welfare_shoe_in_dtl@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row bl_wms_welfare_shoe_out@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row bl_wms_welfare_shoe_out_dtl@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row itg_dutylevel@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row itg_worksite@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row uc_announcement@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row uc_application@db_uc_scm] 无空单元格｜空列=无
+B7,PASS,[row por_edcp_brand_main@portal_02] 无空单元格｜空列=无
+B7,PASS,[row box_factory_relation@scs_ssp] 无空单元格｜空列=无
+B7,PASS,[row org_organ_region@scs_ssp] 无空单元格｜空列=无
+B7,PASS,[row t_ai_feedback@ai] 无空单元格｜空列=无
+B7,PASS,[row t_brand_alias@ai] 无空单元格｜空列=无
+C1,PASS,BI:L4≠1:1（SS-03 红线）｜BI=13 目标L4=11（若有独立明细映射自然不等）
+C2,PASS,L4→L3 单射（对象:实体=1:1 或 1:N，禁 N:1）｜N:1 违例=无
+C3,PASS,概念模型无「归属」型关系（对象间=关联）｜违例行=无
+C4,PASS,概念模型覆盖 13 表涉及的全部 L3｜未覆盖=无
+C5,PASS,[row itg_dutylevel] 沿用目标=在册实体「HR职级」｜实测「HR职级」
+C5b,PASS,[row itg_dutylevel] 在册性实测：人力资源/组织管理/内部职位 含「HR职级」=True
+C5,PASS,[row uc_application] 沿用目标=在册实体「应用」｜实测「应用」
+C5b,PASS,[row uc_application] 在册性实测：信息科技/IT产品构建和管理/产品开发/应用管理 含「应用」=True
+C5,PASS,[row por_edcp_brand_main] 沿用目标=在册实体「主品牌与子品牌对应信息」｜实测「主品牌与子品牌对应信息」
+C5b,PASS,[row por_edcp_brand_main] 在册性实测：财务管理/财务主数据/财务品牌信息 含「主品牌与子品牌对应信息」=True
+C5,PASS,[row t_brand_alias] 沿用目标=在册实体「品牌信息映射关系表」｜实测「品牌信息映射关系表」
+C5b,PASS,[row t_brand_alias] 在册性实测：生产制造/品质控制/中转仓检验 含「品牌信息映射关系表」=True
+C5,PASS,[row org_organ_region] 沿用目标=在册实体「org_地区信息表」｜实测「org_地区信息表」
+C5b,PASS,[row org_organ_region] 在册性实测：商品采购/数据分发/货品组织 含「org_地区信息表」=True
+C6,PASS,[row uc_announcement] 待裁行原样带出、不锁结论｜决策=待裁 新增=未定
+C6b,PASS,[row uc_announcement] 待裁理由原文已登记进待裁标记列
+C6,PASS,[row t_ai_feedback] 待裁行原样带出、不锁结论｜决策=待裁 新增=未定
+C6b,PASS,[row t_ai_feedback] 待裁理由原文已登记进待裁标记列
+C6,PASS,[row org_organ_region] 待裁行原样带出、不锁结论｜决策=待裁 新增=未定
+C6b,PASS,[row org_organ_region] 待裁理由原文已登记进待裁标记列
+C6c,PASS,待裁行恰 3 行｜实测=3
+C6d,PASS,"待裁行表集与派发单三表逐一对齐｜实测=['org_organ_region', 't_ai_feedback', 'uc_announcement'] 期望=['org_organ_region', 't_ai_feedback', 'uc_announcement']"
+C7,PASS,R-A15 扩展属性全标 Nullable｜未标=0/20
+C8,PASS,"[row itg_dutylevel] ADJ 点名扩展字段全部落表｜点名=['最低工资级', '最高工资级', '最低工资等', '最高工资等'] 缺=无"
+C8,PASS,"[row uc_application] ADJ 点名扩展字段全部落表｜点名=['工程编码', '工程名称', '工程url', '所属项目ID', '图标路径', '图标名称', 'jsurl', '排列序号'] 缺=无"
+C8,PASS,"[row por_edcp_brand_main] ADJ 点名扩展字段全部落表｜点名=['白名单上限份数', '每份白名单上限条数'] 缺=无"
+C8,PASS,[row t_brand_alias] ADJ 点名扩展字段全部落表｜点名=[] 缺=无
+C8,PASS,[row org_organ_region] ADJ 点名扩展字段全部落表｜点名=[] 缺=无
+C9,PASS,"新增实体实测（不得把明细算入）｜实测=['工作地', '福利鞋包入库单信息', '福利鞋包出库单信息', '箱号工厂关系信息']"
+C9b,PASS,新增实体数=4（其中本域 3：福利入/出库单信息＋箱号工厂关系信息；跨域 1：工作地）
+C9c,PASS,本域新增实体数=3（派发单 C8 口径）｜实测=3
+C10,PASS,[row bl_wms_welfare_shoe_in_dtl] 明细 按 R-N3 不立实体
+C10,PASS,[row bl_wms_welfare_shoe_out_dtl] 明细 按 R-N3 不立实体
+D1,PASS,字段全归属：明细行数=输入字段数｜155=155
+D2,PASS,字段级键集双向差集=0（无漏、无造）
+D3,PASS,无「未归属+无理由」字段｜未归属=0
+D4,PASS,表→实体映射：13 表各归 1 实体（多实体归属表数=0）；本域无跨实体拆分字段
+D5,PASS,归属判定取值在许可域内｜越界=无
+D6,PASS,[row bl_wms_welfare_shoe_in] 分项计数和=字段数｜9+0+2+0+6+0+0=17 vs 17
+D6b,PASS,[row bl_wms_welfare_shoe_in] 归并表字段数与实测一致
+D6,PASS,[row bl_wms_welfare_shoe_in_dtl] 分项计数和=字段数｜0+0+0+0+0+0+11=11 vs 11
+D6b,PASS,[row bl_wms_welfare_shoe_in_dtl] 归并表字段数与实测一致
+D6,PASS,[row bl_wms_welfare_shoe_out] 分项计数和=字段数｜9+0+2+0+6+0+0=17 vs 17
+D6b,PASS,[row bl_wms_welfare_shoe_out] 归并表字段数与实测一致
+D6,PASS,[row bl_wms_welfare_shoe_out_dtl] 分项计数和=字段数｜0+0+0+0+0+0+12=12 vs 12
+D6b,PASS,[row bl_wms_welfare_shoe_out_dtl] 归并表字段数与实测一致
+D6,PASS,[row itg_dutylevel] 分项计数和=字段数｜0+4+0+0+1+5+0=10 vs 10
+D6b,PASS,[row itg_dutylevel] 归并表字段数与实测一致
+D6,PASS,[row itg_worksite] 分项计数和=字段数｜3+0+0+0+1+0+0=4 vs 4
+D6b,PASS,[row itg_worksite] 归并表字段数与实测一致
+D6,PASS,[row uc_announcement] 分项计数和=字段数｜4+0+1+0+5+0+0=10 vs 10
+D6b,PASS,[row uc_announcement] 归并表字段数与实测一致
+D6,PASS,[row uc_application] 分项计数和=字段数｜0+1+1+0+5+8+0=15 vs 15
+D6b,PASS,[row uc_application] 归并表字段数与实测一致
+D6,PASS,[row por_edcp_brand_main] 分项计数和=字段数｜0+4+0+0+5+3+0=12 vs 12
+D6b,PASS,[row por_edcp_brand_main] 归并表字段数与实测一致
+D6,PASS,[row box_factory_relation] 分项计数和=字段数｜4+0+2+0+5+0+0=11 vs 11
+D6b,PASS,[row box_factory_relation] 归并表字段数与实测一致
+D6,PASS,[row org_organ_region] 分项计数和=字段数｜0+5+1+0+4+4+0=14 vs 14
+D6b,PASS,[row org_organ_region] 归并表字段数与实测一致
+D6,PASS,[row t_ai_feedback] 分项计数和=字段数｜8+0+2+0+4+0+0=14 vs 14
+D6b,PASS,[row t_ai_feedback] 归并表字段数与实测一致
+D6,PASS,[row t_brand_alias] 分项计数和=字段数｜0+1+2+1+4+0+0=8 vs 8
+D6b,PASS,[row t_brand_alias] 归并表字段数与实测一致
+D7,PASS,每行判据条件摘要均已写明（含待裁行的未定说明）｜缺失行=无
+E1,PASS,L4 命名不以「表」结尾（规范10；在册沿用名除外）｜违例=无
+E2,PASS,目标 L4 命名无重复越界
+F1,PASS,每条关系均标方向与基数建议（终审交人工）
+F2,PASS,"依据类型取自四源（外键/同库/血缘/业务规则）｜实测=['业务规则', '同库', '同库+业务规则', '外键', '外键（自引用）']"
+F3,PASS,关系数=14（覆盖 13 表涉及的主要关联）
+F4,PASS,关系两端均具名
+G1,PASS,两次独立构建字节一致（in-process double build）
+G2.OUT_MODEL,PASS,S5_概念模型_生产制造.csv 落盘 md5 与构建一致
+G2.OUT_MERGE,PASS,S5_L4归并表_生产制造.csv 落盘 md5 与构建一致
+G2.OUT_KEYS,PASS,S5_键索引_生产制造.csv 落盘 md5 与构建一致
+G2.OUT_ATTR,PASS,S5_属性级归属明细_生产制造.csv 落盘 md5 与构建一致

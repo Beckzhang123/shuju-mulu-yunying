@@ -1,0 +1,156 @@
+﻿表名,库,表中文名,序号,字段英文名,字段中名,归属实体,属性角色,归属判定,判定依据,可空性
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,1,id,行id(主键),福利鞋包入库单信息,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,2,bill_no,单据编号,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,3,bill_type_no,单号类型,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,4,bill_status,单据状态(取数据字典 bill_status),福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,5,division_no,事业部编号,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,6,owner_no,货主编号,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,7,store_no,仓库编号,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,8,in_store_type,入库类型（01 样板鞋、02 超补鞋、03旧库存（数据字典））,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,9,creator,创建人,福利鞋包入库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,10,create_time,创建时间,福利鞋包入库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,11,modifier,修改人,福利鞋包入库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,12,modify_time,修改时间,福利鞋包入库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,13,auditor,审核人,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,14,audit_time,审核时间,福利鞋包入库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,15,remarks,备注,福利鞋包入库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,16,update_time,记录更新时间,福利鞋包入库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_in,db_uc_scm,福利鞋包入库单主表,17,sync_data_sign,数据同步标志(1=同步 0=不同步),福利鞋包入库单信息,技术辅助字段,沿用（技术辅助）,同步/删除/修改标志类控制位，不承载业务语义,按在册约束
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,1,id,行id(主键),福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,2,bill_no,单据编号,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,3,material_no,产品ID,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,4,size_no,尺码,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,5,category_no,小类,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,6,normal_unit,基本类型,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,7,in_cell_no,入库储位,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,8,in_store_qty,入库数量,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,9,remarks,备注,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,10,update_time,记录更新时间,福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_in_dtl,db_uc_scm,福利鞋入库单从表,11,sync_data_sign,数据同步标志(1=同步 0=不同步),福利鞋包入库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,1,id,行id(主键),福利鞋包出库单信息,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,2,bill_no,单据编号,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,3,bill_type_no,单号类型,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,4,bill_status,单据状态(取数据字典 bill_status),福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,5,division_no,事业部编号,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,6,owner_no,货主编号,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,7,store_no,仓库编号,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,8,out_store_type,出库类型（01定制体验中心、02行政文化中心、03报废（数据字典））,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,9,creator,创建人,福利鞋包出库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,10,create_time,创建时间,福利鞋包出库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,11,modifier,修改人,福利鞋包出库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,12,modify_time,修改时间,福利鞋包出库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,13,auditor,审核人,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,14,audit_time,审核时间,福利鞋包出库单信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,15,remarks,备注,福利鞋包出库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,16,update_time,记录更新时间,福利鞋包出库单信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+bl_wms_welfare_shoe_out,db_uc_scm,福利鞋包出库单主表,17,sync_data_sign,数据同步标志(1=同步 0=不同步),福利鞋包出库单信息,技术辅助字段,沿用（技术辅助）,同步/删除/修改标志类控制位，不承载业务语义,按在册约束
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,1,id,行id(主键),福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,2,bill_no,单据编号,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,3,material_no,产品ID,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,4,size_no,尺码,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,5,category_no,小类,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,6,normal_unit,基本类型,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,7,out_cell_no,出库储位,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,8,store_qty,当前库存,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,9,out_store_qty,出库数量,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,10,remarks,备注,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,11,update_time,记录更新时间,福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+bl_wms_welfare_shoe_out_dtl,db_uc_scm,福利鞋包出库单从表,12,sync_data_sign,数据同步标志(1=同步 0=不同步),福利鞋包出库单信息,随主表归位,随主表,R-N3：明细字段随主表实体归位，不单独定义属性,—
+itg_dutylevel,db_uc_scm,职级表,1,dutyid,职级ID,HR职级,业务属性,沿用,同名异源收敛：本表「职级ID」→ 在册属性「BOID」，语义等价不重复定义（规范3）,按在册约束
+itg_dutylevel,db_uc_scm,职级表,2,dutyicode,职级编号,HR职级,业务属性,沿用,同名异源收敛：本表「职级编号」→ 在册属性「编码」，语义等价不重复定义（规范3）,按在册约束
+itg_dutylevel,db_uc_scm,职级表,3,dutyname,职级名称,HR职级,业务属性,沿用,同名异源收敛：本表「职级名称」→ 在册属性「名称」，语义等价不重复定义（规范3）,按在册约束
+itg_dutylevel,db_uc_scm,职级表,4,dutytype,职级类型,HR职级,业务属性,扩展,R-A15：原实体无此概念 → 可空扩展，禁改原必填约束,Nullable
+itg_dutylevel,db_uc_scm,职级表,5,minsalarylevel,最低工资级,HR职级,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+itg_dutylevel,db_uc_scm,职级表,6,maxsalarylevel,最高工资级,HR职级,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+itg_dutylevel,db_uc_scm,职级表,7,minsalarygrade,最低工资等,HR职级,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+itg_dutylevel,db_uc_scm,职级表,8,maxsalarygrade,最高工资等,HR职级,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+itg_dutylevel,db_uc_scm,职级表,9,remark,备注,HR职级,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+itg_dutylevel,db_uc_scm,职级表,10,dtlevel,职级层级,HR职级,业务属性,沿用,同名异源收敛：本表「职级层级」→ 在册属性「职级顺序号」，语义等价不重复定义（规范3）,按在册约束
+itg_worksite,db_uc_scm,工作地,1,worksiteid,工作地id,工作地,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+itg_worksite,db_uc_scm,工作地,2,worksitename,工作地名称,工作地,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+itg_worksite,db_uc_scm,工作地,3,address,地址,工作地,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+itg_worksite,db_uc_scm,工作地,4,remark,备注,工作地,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_announcement,db_uc_scm,公告表,1,id,ID,公告信息,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+uc_announcement,db_uc_scm,公告表,2,title,标题,公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+uc_announcement,db_uc_scm,公告表,3,content,公告内容,公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+uc_announcement,db_uc_scm,公告表,4,ant_date,公告日期,公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+uc_announcement,db_uc_scm,公告表,5,status,状态(),公告信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+uc_announcement,db_uc_scm,公告表,6,creator,建档人,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_announcement,db_uc_scm,公告表,7,create_time,建档时间,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_announcement,db_uc_scm,公告表,8,modifier,修改人,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_announcement,db_uc_scm,公告表,9,modify_time,修改时间,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_announcement,db_uc_scm,公告表,10,remarks,备注,公告信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_application,db_uc_scm,应用工程表,1,id,ID,应用,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+uc_application,db_uc_scm,应用工程表,2,app_code,工程编码,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,3,app_name,工程名称,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,4,app_url,工程url,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,5,prj_id,所属项目ID,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,6,image_url,图标路径,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,7,image_name,图标名称,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,8,js_url,jsurl,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,9,order_no,排列序号,应用,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+uc_application,db_uc_scm,应用工程表,10,status,状态,应用,业务属性,沿用,同名异源收敛：本表「状态」→ 在册属性「状态：0:正常 1:已删除」，语义等价不重复定义（规范3）,按在册约束
+uc_application,db_uc_scm,应用工程表,11,creator,建档人,应用,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_application,db_uc_scm,应用工程表,12,create_time,建档时间,应用,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_application,db_uc_scm,应用工程表,13,modifier,修改人,应用,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_application,db_uc_scm,应用工程表,14,modify_time,修改时间,应用,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+uc_application,db_uc_scm,应用工程表,15,remarks,备注,应用,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,1,brand_no,品牌编号,主品牌与子品牌对应信息,业务属性,沿用,同名异源收敛：本表「品牌编号」→ 在册属性「品牌编号」，语义等价不重复定义（规范3）,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,2,brand_name,品牌名称,主品牌与子品牌对应信息,业务属性,沿用,同名异源收敛：本表「品牌名称」→ 在册属性「品牌中文名」，语义等价不重复定义（规范3）,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,3,include_brand_no,实际包含的品牌编码,主品牌与子品牌对应信息,业务属性,沿用,同名异源收敛：本表「实际包含的品牌编码」→ 在册属性「父品牌编号」，语义等价不重复定义（规范3）,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,4,include_brand_name,实际包含的品牌名称,主品牌与子品牌对应信息,业务属性,扩展,R-A15：原实体无此概念 → 可空扩展，禁改原必填约束,Nullable
+por_edcp_brand_main,portal_02,edcp-品牌配置表,5,whitelist_max_num,白名单上限份数,主品牌与子品牌对应信息,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+por_edcp_brand_main,portal_02,edcp-品牌配置表,6,whitelist_value_max_num,每份白名单上限条数,主品牌与子品牌对应信息,业务属性,扩展,R-A15：裁定显式点名扩展字段 → 可空扩展，禁改原必填约束,Nullable
+por_edcp_brand_main,portal_02,edcp-品牌配置表,7,create_user,创建人,主品牌与子品牌对应信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,8,create_time,创建人,主品牌与子品牌对应信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,9,update_time,更新人,主品牌与子品牌对应信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,10,update_user,更新人,主品牌与子品牌对应信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,11,remark,备注,主品牌与子品牌对应信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+por_edcp_brand_main,portal_02,edcp-品牌配置表,12,sequence,排序,主品牌与子品牌对应信息,业务属性,沿用,同名异源收敛：本表「排序」→ 在册属性「排列序号」，语义等价不重复定义（规范3）,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,1,id,主键,箱号工厂关系信息,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,2,box_no,箱号,箱号工厂关系信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,3,factory_code,工厂编码,箱号工厂关系信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,4,factory_name,工厂名称,箱号工厂关系信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,5,factory_nick_name,工厂简称,箱号工厂关系信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,6,del_flag,"删除标识(1:删除,0:正常)",箱号工厂关系信息,技术辅助字段,沿用（技术辅助）,同步/删除/修改标志类控制位，不承载业务语义,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,7,remark,备注,箱号工厂关系信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,8,create_user,记录创建人,箱号工厂关系信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,9,create_time,记录创建时间,箱号工厂关系信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,10,update_user,记录更新人,箱号工厂关系信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+box_factory_relation,scs_ssp,箱号工厂关系表,11,update_time,记录更新时间,箱号工厂关系信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,1,region_id,地区ID,org_地区信息表,业务属性,扩展,R-A15：原实体无此概念 → 可空扩展，禁改原必填约束,Nullable
+org_organ_region,scs_ssp,org_地区信息表,2,region_no,地区编码,org_地区信息表,业务属性,沿用,同名异源收敛：本表「地区编码」→ 在册属性「地区编码」，语义等价不重复定义（规范3）,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,3,region_code,地区代号,org_地区信息表,业务属性,沿用,同名异源收敛：本表「地区代号」→ 在册属性「地区代号」，语义等价不重复定义（规范3）,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,4,region_name,地区名称,org_地区信息表,业务属性,沿用,同名异源收敛：本表「地区名称」→ 在册属性「地区名称」，语义等价不重复定义（规范3）,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,5,status,状态(1 正常;2 作废),org_地区信息表,业务属性,沿用,同名异源收敛：本表「状态(1 正常;2 作废)」→ 在册属性「状态」，语义等价不重复定义（规范3）,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,6,region_type,地区类型(0:直营地区;1:批发地区;),org_地区信息表,业务属性,沿用,同名异源收敛：本表「地区类型(0:直营地区;1:批发地区;)」→ 在册属性「地区类型」，语义等价不重复定义（规范3）,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,7,order_no,排序,org_地区信息表,业务属性,扩展,R-A15：原实体无此概念 → 可空扩展，禁改原必填约束,Nullable
+org_organ_region,scs_ssp,org_地区信息表,8,editor,修改人,org_地区信息表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,9,edittm,修改时间,org_地区信息表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,10,create_user,创建人,org_地区信息表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,11,createtm,创建时间,org_地区信息表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,12,edit_flag,修改标志(0 新增;1 修改),org_地区信息表,技术辅助字段,沿用（技术辅助）,同步/删除/修改标志类控制位，不承载业务语义,按在册约束
+org_organ_region,scs_ssp,org_地区信息表,13,belong_type,归属类型(来源于码表oth_sys_code.code_no=region_belong),org_地区信息表,业务属性,扩展,R-A15：原实体无此概念 → 可空扩展，禁改原必填约束,Nullable
+org_organ_region,scs_ssp,org_地区信息表,14,tenant_no,租户编码(来源于org_tenant),org_地区信息表,业务属性,扩展,R-A15：原实体无此概念 → 可空扩展，禁改原必填约束,Nullable
+t_ai_feedback,ai,AI解读用户反馈表,1,id,主键,AI解读反馈信息,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,2,session_id,会话ID,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,3,turn_id,对话轮次ID,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,4,user_id,用户ID,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,5,user_name,用户名,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,6,feedback,反馈类型：1=点赞，0=点踩,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,7,question,用户原始问题,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,8,category_name,解析出的品类名称,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,9,del_flag,删除标识,AI解读反馈信息,技术辅助字段,沿用（技术辅助）,同步/删除/修改标志类控制位，不承载业务语义,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,10,create_user,创建人,AI解读反馈信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,11,create_time,创建时间,AI解读反馈信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,12,update_user,更新人,AI解读反馈信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,13,update_time,更新时间,AI解读反馈信息,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_ai_feedback,ai,AI解读用户反馈表,14,comment,用户意见（点踩时填写）,AI解读反馈信息,业务属性,新建,新建实体自有业务属性（实体不存在，无在册属性可比对）,按在册约束
+t_brand_alias,ai,品牌别名映射表,1,id,id,品牌信息映射关系表,技术键,沿用（技术键）,技术主键，不作业务属性（引用五规则5：只定出处）,按在册约束
+t_brand_alias,ai,品牌别名映射表,2,brand_code,品牌编码，关联 /condition/brand 的 code,品牌信息映射关系表,引用属性,引用（只定出处）,引用五规则5：引「商品采购/数据分发/品牌（品牌主数据）」的身份标识，只定出处与引用规则，禁重定义业务含义,按在册约束
+t_brand_alias,ai,品牌别名映射表,3,alias_names,别名列表，英文逗号分隔，不区分大小写,品牌信息映射关系表,业务属性,沿用,同名异源收敛：本表「别名列表，英文逗号分隔，不区分大小写」→ 在册属性「映射前商标名」，语义等价不重复定义（规范3）,按在册约束
+t_brand_alias,ai,品牌别名映射表,4,create_user,创建人,品牌信息映射关系表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_brand_alias,ai,品牌别名映射表,5,create_time,创建时间,品牌信息映射关系表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_brand_alias,ai,品牌别名映射表,6,update_user,更新人,品牌信息映射关系表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_brand_alias,ai,品牌别名映射表,7,update_time,更新时间,品牌信息映射关系表,审计字段,沿用（审计字段）,审计/公共字段，不参与业务特征判定,按在册约束
+t_brand_alias,ai,品牌别名映射表,8,del_flag,删除标志：0有效 1删除,品牌信息映射关系表,技术辅助字段,沿用（技术辅助）,同步/删除/修改标志类控制位，不承载业务语义,按在册约束
