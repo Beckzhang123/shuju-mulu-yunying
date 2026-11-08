@@ -274,7 +274,7 @@ def diff_draft(exp, s3, s5):
     return bad, fmt, len(draft), rowbind
 
 
-def premise_checks(s5):
+def premise_checks(s5, exp):
     """J 前提守（签章后加固·净追加）。
 
     startswith 判的是「这个字符串是否以该前缀开头」，要防的是「这一行是不是待裁行」。
@@ -286,8 +286,11 @@ def premise_checks(s5):
     _PEND_ALLOWED = {"—", "待裁·不阻断"}
     # 注意：期望值行里只有归一化的「状态待裁标记」(Y/-)，原始值域须从 S5 底件读，不能从 exp 读。
     _pend_vals = {str(v["pend"]).split("｜")[0] for v in s5.values()}
+    # J1 原文保持 ee9c7f6 逐字节不变（append-only：已提交行不得原地改写）。
+    # 执笔席 E15c2 在 31c65b0 命中我一次真实改写，此即按路径①还原；
+    # 判据变更不写回 J1，改由新增的 J3 承载。
     out.append(("J1", "PASS" if _pend_vals <= _PEND_ALLOWED else "FAIL",
-                f"待裁标记列控制词值域封闭（切词后精确比较；未知控制词即红＝fail-closed）｜许可={sorted(_PEND_ALLOWED)} "
+                f"待裁标记列值域封闭（startswith 判据的前提）｜许可={sorted(_PEND_ALLOWED)} "
                 f"实测={sorted(_pend_vals)} 越界={sorted(_pend_vals - _PEND_ALLOWED) or '无'}"))
     _ST_ALLOWED = {"定稿·新建实体", "定稿·沿用扩展", "定稿·随主表不立实体", "待裁·不阻断"}
     _st_vals = {str(r["状态"]) for r in rd(DRAFT)} if os.path.exists(DRAFT) else set()
@@ -295,6 +298,15 @@ def premise_checks(s5):
     out.append(("J2", "PASS" if _ok2 else "FAIL",
                 f"S6 台账状态列值域封闭｜许可={sorted(_ST_ALLOWED)} 实测={sorted(_st_vals)} "
                 f"越界={sorted(_st_vals - _ST_ALLOWED) or '无'}"))
+    # J3（新增，不改写 J1）：记录判据由 startswith 改为「切『｜』取控制词后精确比较」。
+    # 不是声明书——它做一件可失败的事：按文档写明的式子重算待裁集合，与产物逐表比对。
+    # 有人只改 recompute 不改文档（或反之）时，两侧会分叉并转红。
+    _doc_pend = {t for t, v in s5.items()
+                 if str(v["pend"]).split("｜")[0].strip() == "待裁·不阻断"}
+    _prod_pend = {r["物理表（表名@库）"].split("@")[0] for r in exp if r["状态待裁标记"] == "Y"}
+    out.append(("J3", "PASS" if _doc_pend == _prod_pend else "FAIL",
+                f"判据文档与实算一致（切控制词后精确比较，取代前缀匹配）｜文档式算出={sorted(_doc_pend)} "
+                f"产物={sorted(_prod_pend)} 差集={sorted(_doc_pend ^ _prod_pend) or '无'}"))
     return out
 
 
@@ -378,7 +390,7 @@ def build_md(exp, checks, s3, s5):
 | G | 电脑号信息／岗位矩阵信息 不在册且不入 L3 路径 |
 | **H** | **执笔件逐项 diff**：行数对齐＋零实质分歧＋行序绑定 |
 | I1 | 本席产物零 U+FFFD（四分母：应扫/实读/读失败/违例） |
-| **J** | **前提守**：S5 待裁标记控制词值域封闭（切词精确比较，fail-closed）／S6 台账状态列值域封闭 |
+| **J** | **前提守**：S5 待裁标记控制词值域封闭／S6 台账状态列值域封闭／**J3 记录判据由前缀匹配改为切词精确比较**（J1 原文不动） |
 
 ## 8. 边界
 - 只审不改：未修改执笔件任何字节
@@ -416,7 +428,7 @@ def main():
     checks.append(("I1", "PASS" if _ok else "FAIL",
                    f"本席产物零 U+FFFD｜应扫={_should} 实读={_read} 读失败={_fail} 违例={_bad or '无'}"))
     # ---- J：签章后加固，**纯追加在末尾**，保住已签 33 行的字节与行位（与 f54aced/0df9609 前缀兼容）。
-    checks.extend(premise_checks(s5))
+    checks.extend(premise_checks(s5, exp))
     # 落盘前置闸门：**只对产物内容类断言（A–H、J）生效**。
     # I1 不能纳入——它检查的对象就是落盘产物，不落盘则读失败、读失败又红 → 死锁。
     # （这是「判据与要防的事错开」的另一种形态：把 I1 当闸门判据，它的输入却是闸门的输出。）
