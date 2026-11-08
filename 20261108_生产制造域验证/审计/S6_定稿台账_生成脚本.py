@@ -432,6 +432,29 @@ check("R-A17 补充" not in _src.replace("R-A17 补充·待南山裁定", "").re
 sym_s5 = set(k_s6) ^ set(k_s5)
 check(sym_s5 == set(), "E16a", f"台账键集 vs S5@1fa509e 对称差为空｜实测={sorted(sym_s5)}")
 
+# E16j：**逐行字段绑定**（横幅：键集相等 ≠ 每行字段相等）。
+# 起因：qc-auditor 对 S7 记 FAIL 的第一条正是「缺全量 L4 绑定断言」——数据 14/14 对，
+# 但没有任何断言把「第 i 行的 L4」钉到上游第 i 行。我查自己的 S6：**同病**——
+# E3a/E16a 只比键集，E7e 只比「回溯行号指不指得上」，没有一条逐行比 L4/决策/新增/待裁。
+# 本批恰好是「行号重排＋成员换」的重建，缺这条，下一版谁调了上游行序就发现不了。
+_s5i = {int(r["序号"]): r for r in S5.to_dict("records")}
+_bind_bad = []
+for _r in ROWS:
+    _no = _r["序号"]
+    _u = _s5i.get(_no)
+    if _u is None:
+        _bind_bad.append((_no, "S5 无此行")); continue
+    for _name, _mine, _theirs in [
+        ("L4", _r["L4"], _u["目标L4（主题词+后缀）"]),
+        ("L4决策", _r["L4决策"], _u["L4决策（新建/沿用+扩展/随主表/待裁）"]),
+        ("是否新增实体", str(_r["是否新增实体"]).strip(), str(_u["是否新增实体"]).strip()),
+        ("待裁标记", _r["待裁标记"], _u["待裁标记"]),
+    ]:
+        if str(_mine).strip() != str(_theirs).strip():
+            _bind_bad.append((_no, _name, _mine, _theirs))
+rowcheck(not _bind_bad, "E16j", "all14",
+         f"台账第 i 行须与 S5@1fa509e 第 i 行逐字段相等（L4/决策/新增/待裁）｜不符={_bind_bad[:4]}")
+
 # E16b：与**上一轮定稿件**（d989930）的成员集差异须恰为「−公告／＋岗位」
 prev_blob = git_bin("show", f"{PREV_LEDGER_COMMIT}:{PREV_LEDGER_PATH}")
 check(bool(prev_blob), "E16b_avail", f"可取到上一轮定稿件 {PREV_LEDGER_COMMIT}:{PREV_LEDGER_PATH}")
@@ -537,8 +560,29 @@ if os.path.exists(REG):
     _latest = subprocess.run(["git", "-C", REPO, "log", "-1", "--format=%h", "--",
                               "20261108_生产制造域验证/审计/S6_复签_断言输出.csv"],
                              capture_output=True, text=True).stdout.strip()
-    check(last["复签commit"] == _latest, "E15c",
-          f"登记件末行须为最新复签（git 现算 last-touch={_latest}）｜实测={last['复签commit']}")
+    # E15c 修正：原判据「末行 == last-touch」把「签章后追加断言行」误判成「登记件过期」。
+    # 复签席 b6c55af 在 f54aced 基础上**只追加** I1 一行（32→33，旧 32 行逐行不变、追加行 PASS），
+    # 那是正常的断言加固，不是新签章 —— 但 last-touch 变成 b6c55af，末行仍是 f54aced → 恒红。
+    # 这与 E15g 过期式同源：判据问的是「谁最后动过文件」，要防的其实是「签章没被登记」或「签章被偷偷改掉」。
+    # 改成三条都问事实：①登记 commit 是 last-touch 的祖先（不超前）②登记版是 last-touch 版的前缀（签章内容未被改写）
+    # ③追加行全 PASS（追加只能是加固，不能是补 FAIL 记录）。
+    _lastc = last["复签commit"]
+    _anc = subprocess.run(["git", "-C", REPO, "merge-base", "--is-ancestor", _lastc, _latest],
+                          capture_output=True).returncode == 0
+    _o = [x for x in subprocess.run(["git", "-C", REPO, "show",
+                                     f"{_lastc}:20261108_生产制造域验证/审计/S6_复签_断言输出.csv"],
+                                    capture_output=True).stdout.decode("utf-8-sig").splitlines() if x.strip()]
+    _n = [x for x in subprocess.run(["git", "-C", REPO, "show",
+                                     f"{_latest}:20261108_生产制造域验证/审计/S6_复签_断言输出.csv"],
+                                    capture_output=True).stdout.decode("utf-8-sig").splitlines() if x.strip()]
+    _prefix = _n[:len(_o)] == _o
+    _add = _n[len(_o):]
+    _add_ok = all("PASS" in x.split(",")[1] for x in _add) if _add else True
+    check(_anc, "E15c", f"登记件末行 commit 须为 last-touch 的祖先或本人（不超前）｜"
+                        f"登记={_lastc} last-touch={_latest} 祖先={_anc}")
+    check(_prefix and _add_ok, "E15c2",
+          f"登记版须为 last-touch 版的前缀且追加行全 PASS（签章内容未被改写/追加只能是加固）｜"
+          f"前缀={_prefix} 追加{len(_add)}行 全PASS={_add_ok}")
     # 本轮重出：台账复签栏须为空（待复签），不得把上一轮 12a782c 带过来充数
     # ——上一轮签的是「公告在、岗位不在」的成员集，对本轮新成员集不生效
     frozen = {r["复签席（logic-modeler）"] for r in ROWS}
@@ -715,8 +759,8 @@ R-A19 本席**独立复算**分层结果与变动方向一致（E16h 公告=L1 �
 | **E11a–E11d** | **R-A19 落地断言**：已入库 / 明写「取代 R-A17」 / **ADJ-17 台账状态滞后于正文（双轨不同步登记）** / 未引待裁节作判据 | PASS |
 | E12 | 全部输出路径含 S6_（白名单） | PASS |
 | E13a–E13b | 冲突清单每行标「未裁·登记不自裁」 | PASS |
-| **E15a–E15j** | **复签登记件**：≥2 行含历史 / 含 12a782c 与 abd47cf / 末行为最新（git 现算）/ **台账栏须待复签、不得带旧签章** / **末行 commit 真实存在（防伪造）** / **时点CST＝git实际（禁手写）** / **时点严格递增（防倒填）** / **断言数单调不减** | PASS |
-| **E16a–E16i** | **成员集断言**：键集 vs S5 对称差 ∅ / 两轮对称差＝−公告＋岗位 / 交集 13 / 无公告残留 / **R-A19 分层实证** | PASS |
+| **E15a–E15j** | **复签登记件**：≥2 行含历史 / 含 12a782c 与 abd47cf / **登记 commit 不超前且签章内容未被改写**（E15c／E15c2）/ **台账栏须待复签、不得带旧签章** / **末行 commit 真实存在（防伪造）** / **时点CST＝git实际（禁手写）** / **时点严格递增（防倒填）** / **断言数单调不减** | PASS |
+| **E16a–E16j** | **成员集断言**：键集 vs S5 对称差 ∅ / 两轮对称差＝−公告＋岗位 / 交集 13 / 无公告残留 / **R-A19 分层实证** / **逐行字段绑定（L4·决策·新增·待裁 全14行）** | PASS |
 | **E17a–E17k** | **岗位表观察项落实**：恰 1 行 / 保留 S5 原文 / 含观察项原文 / 5 个证据字段逐一在 / 不外溢他行 / **§6b 三值结论恰一＋实质理由＋复核时点 commit＋无「已知悉」** | PASS |
 | **M1–M3** | **元断言注入必返红**：成员集差异 / 待裁双口径差集 / 观察项标注（`ok=真表ok and not 注入ok`） | PASS |
 | E14–E14b | 台账与冲突清单回读 | PASS |
@@ -905,6 +949,56 @@ git diff --cached --name-only -z | tr -cd '\\0' | wc -c
 复签写完那一刻，它自己那行**还没进登记件**（`f54aced` 时点登记件只有 2 行），补行是后一步。
 
 **能失败的只有两个轴，本轮都实现了**：①声明值 vs git 实际值（E15h）；②时间序单调（E15i）。
+
+## 13. E16j 逐行绑定断言（起因＝qc-auditor 对 S7 的 FAIL）
+
+qc-auditor 在 `57fbd65` 把「缺全量 `ROW[i].L4 == S6[i].L4` 绑定断言」判为 S7 的 FAIL 第一条，
+并写明「按派发单原话『若该断言缺失或只核分布，记 FAIL』」。
+
+**我拿同一条标准回查自己的 S6，发现同病**：
+
+| S6 现有断言 | 它核的是什么 | 能不能防「行序被调」 |
+|---|---|---|
+| E3a／E16a | **键集**与 S5 相等 | ❌ 键集相等与行序无关 |
+| E7d／E7e | 回溯串里的**行号指不指得上** | ❌ 只证明指针自洽 |
+| E5b | 明细行 L4 与同簇主表一致 | ❌ 只覆盖 2 行明细 |
+
+数据 14/14 全对，但**没有任何一条断言把「第 i 行的 L4」钉到上游第 i 行**。
+本批恰好是「行号重排＋成员换」的重建——下一版谁调了上游行序，现有断言全绿。
+
+新增 **E16j**：逐行比 `L4`／`L4决策`／`是否新增实体`／`待裁标记` 四项，覆盖全 14 行，不符即列前 4 条。
+
+**这条是别人判别人的 FAIL，我拿来判自己的**——比"自己想到"更可靠，因为它已经有了外部裁定作依据。
+
+## 14. E15c 的误报：签章后「追加断言」不等于「登记件过期」
+
+复签席在 `b6c55af` 于 `f54aced` 的断言文件上**只追加了一行 I1**（32→33，旧 32 行逐行不变、追加行 PASS）。
+E15c 原判据「末行 commit == last-touch」随即恒红：
+
+```
+[FAIL] E15c 登记件末行须为最新复签（git 现算 last-touch=b6c55af）｜实测=f54aced
+```
+
+**又是过期式的变种**：判据问「谁最后动过文件」，要防的其实是「**签章没被登记**」或「**签章被偷偷改掉**」。
+
+改成三条都问事实：
+
+| 断言 | 判据 | 防什么 |
+|---|---|---|
+| **E15c** | 登记 commit 是 last-touch 的**祖先或本人**（不超前） | 倒填、假签章 |
+| **E15c2** | 登记版是 last-touch 版的**前缀**，且追加行**全 PASS** | 签章内容被改写；追加只能是加固，不能是补 FAIL 记录 |
+
+**注入实证**（隔离副本，两次都提交后再跑）：
+
+| 注入 | 结果 |
+|---|---|
+| 追加一行 `Z99,FAIL,伪造的失败行` | **E15c2 红**（`追加2行 全PASS=False`） |
+| 改写已有行（`零实质分歧`→`已修改`） | **E15c2 红**（`前缀=False`） |
+
+两次都被落盘前置闸门拦下（「全局 1 红 → 不写产物」）。
+
+> **顺带实证了 S6 与 S7 的差别**：S7 的闸门在断言之后（QC 判 FAIL 第二条），失败运行照样覆盖产物；
+> **S6 的闸门在落盘之前**——本轮两次注入，产物 md5 `8671a307…` 全程未变。
 """
 with open(OUT_MD, "w", encoding="utf-8") as f:
     f.write(md)
