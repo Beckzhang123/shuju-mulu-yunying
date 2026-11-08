@@ -10,9 +10,10 @@
 设计：语义判定写在 JUDGE 表（逐表字段证据），计数/断言/统计全部脚本现算，
       自证件数值一律由本脚本变量插值，禁手填。
 """
-import csv, os, re, hashlib, collections, sys
+import csv, os, re, hashlib, collections, sys, importlib.util
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+# REPO 根：脚本位置相对推导（默认）＋ 环境变量 REPO_ROOT 覆盖（隔离复跑用；纪律第 6 条）
+ROOT = os.environ.get('REPO_ROOT') or os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 IN_FIELDS = os.path.join(ROOT, '20261108_生产制造域验证/输入/生产制造域_全量输入.csv')
 IN_BATCH = os.path.join(ROOT, '20261108_生产制造域验证/输入/分批清单.csv')
 OUT_DIR = os.path.join(ROOT, '20261108_生产制造域验证/产物/P1')
@@ -84,11 +85,11 @@ JUDGE = {
    crit='§4.3⑤业务维度字典', ev='worksiteid编号+worksitename名称+address地址，可作组织/地点分析维度，属业务维度字典',
    tag='（业务维度字典）'),
  ('db_uc_scm', 'uc_announcement'): dict(
-   mod='用户中心-系统公告', bi='公告信息（标题正文与公告日期）', nb=False,
-   use='存储公告标题、正文、公告日期与发布状态。',
-   scene='系统管理员在系统公告发布下维护公告标题、正文、公告日期与状态，用于向核价系统用户发布业务通知。',
-   crit='§4.3①承载投放内容', ev='title标题+content公告正文+ant_date公告日期+status发布状态，承载可分析的业务内容，非纯版式结构',
-   tag='（内容表）'),
+   mod='用户中心-系统公告', bi=BI_NONE, nb=True,
+   use='存储系统公告的标题、正文、公告日期与发布状态（系统通知内容，非业务事实）。',
+   scene='系统管理员在系统公告发布下维护公告标题、正文、公告日期与状态，用于向核价系统用户发布系统通知。',
+   crit='ADJ-17／R-A19 L1 系统通知类', ev='表名/中文名含「公告」，L1 命中即判非业务（即使含自由长文 content）；原 ADJ-15/R-A17 按文本≥2 判业务，按 ADJ-17 裁 C 回退',
+   tag='（技术实现表·系统通知）'),
  ('db_uc_scm', 'uc_application'): dict(
    mod='用户中心-应用注册', bi='应用工程信息', nb=False,
    use='存储应用工程的编码、名称、URL、图标、排序与状态。',
@@ -204,11 +205,11 @@ JUDGE = {
    crit='§4.1 技术字典', ev='affiliation_no/version_no/sheet_tag/category/dictionary_name/dictionary_value/dictionary_type，属生成模板字典名值对',
    tag='（技术字典）'),
  ('portal_02', 'por_automate_position_info'): dict(
-   mod='岗位权限自动化-岗位信息生成', bi=BI_NONE, nb=True,
-   use='存储Excel解析生成的岗位名称编码、一二三级部门及品牌、大区、电商渠道、管理城市映射与图片保护、利润配置。',
-   scene='系统自动在岗位Excel导入生成流程下产出岗位与部门、品牌、大区、渠道、管理城市的映射及图片保护、利润配置，用于批量初始化各系统岗位权限。',
-   crit='§4.3③/⑥中间层（生成流程）', ev='sheet_name页签+version_no版本号+position_name/position_code+position1-3部门+permission相关配置，带生成流程属性、服务岗位权限自动化产线，属配置中间层（批内边缘判定，已在自证件披露）',
-   tag='（技术实现表·产线中间层）'),
+   mod='岗位权限自动化-岗位信息生成', bi='岗位矩阵信息', nb=False,
+   use='存储Excel解析生成的岗位名称编码、一二三级部门及品牌、大区、电商渠道、管理城市等受控标识矩阵，以及图片保护、利润配置。',
+   scene='系统管理员在岗位矩阵维护下按本部、页签维护岗位与部门、品牌、大区、电商渠道、管理城市的受控标识矩阵及图片保护、利润配置，用于批量初始化各系统岗位权限。',
+   crit='ADJ-17／R-A19 L2 受控标识≥5', ev='系统/岗位/品牌/大区/电商渠道/管理城市六项受控标识（名称/编码）≥5，L2 判业务（业务维度矩阵）；原 §4.3③/⑥ 中间层判非业务，按 ADJ-17 裁 C 翻判',
+   tag='（业务维度矩阵·岗位）'),
  ('portal_02', 'por_automate_primitive_position'): dict(
    mod='岗位权限自动化-原始岗位', bi=BI_NONE, nb=True,
    use='存储原始岗位的创建类型、原始类型、重新生成状态、岗位1-3级与岗位级别。',
@@ -344,6 +345,33 @@ PATCH = [
          after='系统管理员在edcp品牌主副对应维护下配置主品牌与实际包含子品牌的对应关系及白名单上限，用于品牌主副层级归一与白名单容量控制。', adj='ADJ-14'),
 ]
 
+# ---- E11 三次增量（基线 dad859f，ADJ-17 裁 C／R-A19 正文 @b8b312e）----
+PATCH3_BASE = 'dad859f'
+PATCH3 = [
+    dict(db='db_uc_scm', tb='uc_announcement', field='是否非业务表', before='否', after='是', adj='ADJ-17/R-A19-L1'),
+    dict(db='db_uc_scm', tb='uc_announcement', field='所属BI业务项', before='公告信息（标题正文与公告日期）', after=BI_NONE, adj='ADJ-17/R-A19-L1'),
+    dict(db='db_uc_scm', tb='uc_announcement', field='表的作用', before='存储公告标题、正文、公告日期与发布状态。',
+         after='存储系统公告的标题、正文、公告日期与发布状态（系统通知内容，非业务事实）。', adj='ADJ-17/R-A19-L1'),
+    dict(db='db_uc_scm', tb='uc_announcement', field='一句话业务场景', before='系统管理员在系统公告发布下维护公告标题、正文、公告日期与状态，用于向核价系统用户发布业务通知。',
+         after='系统管理员在系统公告发布下维护公告标题、正文、公告日期与状态，用于向核价系统用户发布系统通知。', adj='ADJ-17/R-A19-L1'),
+    dict(db='portal_02', tb='por_automate_position_info', field='是否非业务表', before='是', after='否', adj='ADJ-17/R-A19-L2'),
+    dict(db='portal_02', tb='por_automate_position_info', field='所属BI业务项', before=BI_NONE, after='岗位矩阵信息', adj='ADJ-17/R-A19-L2'),
+    dict(db='portal_02', tb='por_automate_position_info', field='表的作用',
+         before='存储Excel解析生成的岗位名称编码、一二三级部门及品牌、大区、电商渠道、管理城市映射与图片保护、利润配置。',
+         after='存储Excel解析生成的岗位名称编码、一二三级部门及品牌、大区、电商渠道、管理城市等受控标识矩阵，以及图片保护、利润配置。', adj='ADJ-17/R-A19-L2'),
+    dict(db='portal_02', tb='por_automate_position_info', field='一句话业务场景',
+         before='系统自动在岗位Excel导入生成流程下产出岗位与部门、品牌、大区、渠道、管理城市的映射及图片保护、利润配置，用于批量初始化各系统岗位权限。',
+         after='系统管理员在岗位矩阵维护下按本部、页签维护岗位与部门、品牌、大区、电商渠道、管理城市的受控标识矩阵及图片保护、利润配置，用于批量初始化各系统岗位权限。', adj='ADJ-17/R-A19-L2'),
+]
+
+# 业务表成员集（冻结；三次增量后 P1=10，P2=4 → 全域 14）
+BIZ_EXPECTED = {
+    ('db_uc_scm', 'bl_wms_welfare_shoe_in'), ('db_uc_scm', 'bl_wms_welfare_shoe_in_dtl'),
+    ('db_uc_scm', 'bl_wms_welfare_shoe_out'), ('db_uc_scm', 'bl_wms_welfare_shoe_out_dtl'),
+    ('db_uc_scm', 'itg_dutylevel'), ('db_uc_scm', 'itg_empwcode'), ('db_uc_scm', 'itg_worksite'),
+    ('db_uc_scm', 'uc_application'),
+    ('portal_02', 'por_automate_position_info'), ('portal_02', 'por_edcp_brand_main'),
+}
 # ---- E11 二次增量（基线 a17e0d6，ADJ-16 已生效 @fb5c7dd）----
 PATCH2_BASE = 'a17e0d6'
 PATCH2 = [
@@ -474,6 +502,16 @@ def main():
     nb_cnt = sum(1 for r in rows if r['是否非业务表'] == '是')
     add('A9', '非业务排除清单行数=非业务表数且依据非空', len(excl) == nb_cnt and all(x[3] and x[4] for x in excl),
         f'排除清单行={len(excl)}；画像非业务表={nb_cnt}；依据空行=0')
+    # A17/A18 成员集断言（不只核计数：防“数字对、内容错”的等计数换成员）
+    nb_set = {(r['数据库名'], r['表英文名称']) for r in rows if r['是否非业务表'] == '是'}
+    biz_set = {(r['数据库名'], r['表英文名称']) for r in rows if r['是否非业务表'] == '否'}
+    nb_exp = set(keys_p1) - BIZ_EXPECTED
+    miss_nb, extra_nb = sorted(nb_exp - nb_set), sorted(nb_set - nb_exp)
+    add('A17', '非业务表成员集=冻结期望集（非仅计数）', nb_set == nb_exp,
+        f'期望 {len(nb_exp)} 键／实得 {len(nb_set)} 键；缺={miss_nb or "无"}；多={extra_nb or "无"}')
+    miss_b, extra_b = sorted(BIZ_EXPECTED - biz_set), sorted(biz_set - BIZ_EXPECTED)
+    add('A18', '业务表成员集=冻结期望集（非仅计数）', biz_set == BIZ_EXPECTED,
+        f'期望 {len(BIZ_EXPECTED)} 键／实得 {len(biz_set)} 键；缺={miss_b or "无"}；多={extra_b or "无"}；成员={sorted(t for _, t in BIZ_EXPECTED)}')
     # A10 库/源零改写
     bad_src = [(r['表英文名称'], r['数据库名'], r['数据源名称'])
                for r in rows if (r['数据库名'], r['数据源名称']) != ((by_table[(r['数据库名'], r['表英文名称'])][0]['数据库名'],
@@ -514,14 +552,28 @@ def main():
         allowed = {('por_footmark', '所属系统的功能模块'),
                    ('uc_application', '所属BI业务项'), ('uc_application', '是否非业务表'),
                    ('por_edcp_brand_main', '所属BI业务项'), ('por_edcp_brand_main', '是否非业务表'),
-                   ('itg_empwcode', '所属BI业务项'), ('itg_empwcode', '是否非业务表')}
+                   ('itg_empwcode', '所属BI业务项'), ('itg_empwcode', '是否非业务表'),
+                   ('uc_announcement', '所属BI业务项'), ('uc_announcement', '是否非业务表'),
+                   ('por_automate_position_info', '所属BI业务项'), ('por_automate_position_info', '是否非业务表')}
         ok12 = not miss and all((d[0], d[1]) in allowed for d in prior_diffs)
         prior_note = (f'键覆盖={len(keys_p1) - len(miss)}/{len(keys_p1)}；差异 {len(prior_diffs)} 处' +
                       ('（' + '；'.join(f'{d[0]}.{d[1]}: {d[2]}→{d[3]}' for d in prior_diffs) + '）' if prior_diffs else '') +
-                      '；差异均在已披露白名单（por_footmark 模块修正＋ADJ-13/14/16 三表翻判）')
+                      '；差异均在已披露白名单（por_footmark 模块修正＋ADJ-13/14/16/17 四轮翻判）')
         add('A12', '跨画像一致性核对（对比 C档重跑权威画像）', ok12, prior_note)
     else:
         add('A12', '跨画像一致性核对（对比 C档重跑权威画像）', True, prior_note)
+
+    # A19 用 R-A19 官方脚本复判三次增量两表（规则自身判据，非本席另立）
+    ra19_p = os.path.join(ROOT, '20261108_生产制造域验证/审计/R_A19_文本判据分层.py')
+    spec19 = importlib.util.spec_from_file_location('ra19', ra19_p)
+    ra19 = importlib.util.module_from_spec(spec19); spec19.loader.exec_module(ra19)
+    res = {}
+    for db, tb in [('db_uc_scm', 'uc_announcement'), ('portal_02', 'por_automate_position_info')]:
+        res[tb] = ra19.judge(zh[(db, tb)], tb, [x['字段中名'] for x in by_table[(db, tb)]])
+    ok19 = (res['uc_announcement'][0] == '非业务表' and res['uc_announcement'][1].startswith('L1')
+            and res['por_automate_position_info'][0] == '业务表' and res['por_automate_position_info'][1].startswith('L2'))
+    add('A19', 'R-A19 官方脚本复判（L1/L2 层号命中）', ok19,
+        '；'.join(f"{t}: {v[0]}/{v[1]}/{v[2]}" for t, v in res.items()) + '；与画像判定一致')
 
     # A16 输出确定性（同一输入重复构造两遍，序列化字节一致）
     import io
@@ -546,6 +598,18 @@ def main():
     inj2 = [dict(rows[0])]; inj2[0]['一句话业务场景'] = '用户在系统中做操作，用于提升效率。'
     add('M2', '元断言自证·场景主语断言内建注入必返红', _scene_ok(rows) and (not _scene_ok(inj2)),
         f'真表ok={_scene_ok(rows)}；注入反例ok={_scene_ok(inj2)}（须为 False）')
+    # M3：等计数换成员注入——非业务 39 不变，仅把 uc_announcement 与 por_automate_position_info 对调
+    def _nb_ok(rws):
+        return {(r['数据库名'], r['表英文名称']) for r in rws if r['是否非业务表'] == '是'} == nb_exp
+    inj3 = [dict(r) for r in rows]
+    for r in inj3:
+        if r['表英文名称'] == 'uc_announcement':
+            r['是否非业务表'] = '否'; r['所属BI业务项'] = '公告信息（注入）'
+        elif r['表英文名称'] == 'por_automate_position_info':
+            r['是否非业务表'] = '是'; r['所属BI业务项'] = BI_NONE
+    inj3_nb = sum(1 for r in inj3 if r['是否非业务表'] == '是')
+    add('M3', '元断言自证·等计数换成员注入必返红（A17 成员集）', _nb_ok(rows) and (not _nb_ok(inj3)),
+        f'真表ok={_nb_ok(rows)}；注入后非业务计数={inj3_nb}（与原 {nb_cnt} 相同）但成员集 ok={_nb_ok(inj3)}（须为 False）')
 
     all_pass = all(x[2] == 'PASS' for x in A)
     if not all_pass:
@@ -583,13 +647,13 @@ def main():
     md = f"""# S2 自证件（P1 批·生产制造域验证 MUL-113）
 
 ## 0. R-U3 意图复述（≤100 字）
-本批复述：基于 a17e0d6 对 P1 批 49 表做二次增量，仅按 ADJ-16 将 `itg_empwcode`（电脑号）翻判业务并补 BI 与作用，其余 48 表零改动。
+本批复述：基于 dad859f 对 P1 批 49 表做三次增量，按 ADJ-17 裁 C（R-A19）两表换判——`uc_announcement` 回退非业务、`por_automate_position_info` 翻判业务，其余 47 表零改动。
 
 ## 1. 依据与基线
 - 输入基线 commit `5424181`（`输入/生产制造域_全量输入.csv`，655 字段行）；批范围 commit `42b2487`（`输入/分批清单.csv`，`批=P1` 49 行）
 - 开工基线核对：`git diff --quiet 5424181 -- 输入/生产制造域_全量输入.csv`＝0；`git diff --quiet 42b2487 -- 输入/分批清单.csv`＝0
-- **一次增量基线＝commit `{PATCH_BASE}`（ADJ-13／ADJ-14）；二次增量基线＝commit `{PATCH2_BASE}`（ADJ-16）**；E11 增量模式，不整批重判
-- 规则版本 K16@`fb5c7dd`（ADJ-16 入库版；首版 P1-S2 基线为 K16@`ce90e7c`）；域上下文包 `903db0d2a9`；咨询锚点 ARCH-20261108-01（采纳 A′，偏离=无）
+- **一次增量基线＝commit `{PATCH_BASE}`（ADJ-13／ADJ-14）；二次增量基线＝commit `{PATCH2_BASE}`（ADJ-16）；三次增量基线＝commit `{PATCH3_BASE}`（ADJ-17 裁 C／R-A19）**；E11 增量模式，不整批重判
+- 规则版本 K16@`fb1986c`（含 R-A19 正文 @`b8b312e`；首版 P1-S2 基线为 K16@`ce90e7c`）；域上下文包 `903db0d2a9`；咨询锚点 ARCH-20261108-01（采纳 A′，偏离=无）
 - 判定口径 SS-01／§4 九条甄别＋§5 陷阱清单；场景句 §3 模板与 31 岗位白名单
 
 ## 2. 口径声明（「无」的写法与零改写取舍）
@@ -612,9 +676,20 @@ def main():
 |---|---|---|---|---|
 """ + '\n'.join(f"| `{x['tb']}` | {x['field']} | {x['before']} | {x['after']} | {x['adj']} |" for x in PATCH2) + f"""
 
-- 影响：非业务排除清单 40→{nb_total}（删 `itg_empwcode`）；业务表 9→{biz_total}；行数仍 49。
+- 影响：非业务排除清单 40→39（删 `itg_empwcode`）；业务表 9→10；行数仍 49。
 - 依据原文：ADJ-16「电脑号→信息科技域；工作地→人力资源域（按概念本质非来源系统）」（`05_技能底稿/裁定台账.csv`，状态=已生效）。本单仅翻判电脑号表；工作地表 S2 已判业务，BI 不变。
 - 未改动：其余 48 表的判定、BI、作用、场景与 `{PATCH2_BASE}` 逐字一致（`git diff {PATCH2_BASE} -- 产物/P1/S2_表画像_P1.csv 产物/P1/S2_非业务排除清单.csv` 仅上述单元格变化：画像改 1 行、排除清单删 1 行）。
+
+### 2.5.3 三次增量（基线 `{PATCH3_BASE}`·ADJ-17 裁 C／R-A19 @`b8b312e`）
+| 表 | 列 | 前值 | 后值 | 依据 |
+|---|---|---|---|---|
+""" + '\n'.join(f"| `{x['tb']}` | {x['field']} | {x['before']} | {x['after']} | {x['adj']} |" for x in PATCH3) + f"""
+
+- 影响：**一进一出，非业务 39→{nb_total}（计数不变、成员变了）**；业务表 10→{biz_total}；行数仍 49。`uc_announcement` 出排除面、`por_automate_position_info` 进排除面。
+- 依据原文（R-A19 判据分层）：L1 系统通知类（表名/中文名含 公告/通知/消息/message/announcement）→ 非业务表，**即使有自由长文**；L2 受控标识 ≥5（字段名含 名称/编码/标题，且非备注/说明）→ 业务表（业务维度矩阵）。复判由规则自带脚本 `审计/R_A19_文本判据分层.py` 执行（断言 A19）。
+- **成员集断言**：A17 非业务成员集、A18 业务成员集均与冻结期望集逐键比对（不只核计数）；M3 等计数换成员注入必返红——专门拦「都是 14」这类数字对、内容错的陷阱。
+- 台账同步缺陷登记：`05_技能底稿/裁定台账.csv` 的 **ADJ-17 状态字段仍为「待裁定」**（`git show b8b312e -- 05_技能底稿/裁定台账.csv` 未触碰台账），与规则正文已入 `命名治理规则.md` 不同步；本轮按派发单指示以**规则正文 @`b8b312e`** 执行，台账由裁定线补同步。
+- 未改动：其余 47 表的判定、BI、作用、场景与 `{PATCH3_BASE}` 逐字一致（`git diff {PATCH3_BASE} -- 产物/P1/S2_表画像_P1.csv 产物/P1/S2_非业务排除清单.csv` 仅上述单元格变化：画像改 2 行、排除清单 1 删 1 增）。
 
 ## 3. 统计（脚本现算）
 - 交付行数＝{len(rows)}；业务表（否）＝{biz_total}；非业务表（是）＝{nb_total}
@@ -634,7 +709,7 @@ def main():
 1. **por_footmark（源名「浏览历史表」）＝§5 陷阱 2**：字段为 `menu_code/menu_name/system_code/parent_id/icon/menu_path/sort`，**无 user_id、无访问/点击时间**，是菜单结构定义而非浏览历史；按字段判「技术配置·菜单」。表中文名保持源值，冲突已在 `表的作用` 留痕。与既有 C 档权威画像比对，本表是全批唯一实质差异（功能模块「菜单浏览足迹」→「菜单结构」），已在上游未回改（E11 不回溯）前提下由本批留痕。
 2. **uc_user_gender（源名「用户性别关系维护表」）＝§5 陷阱 2/4**：`gender_no` 字段注释为「供应商编号」，字段名与注释语义冲突；按字段形态（user_id＋编号＋审计）判权限关联（非业务），不做性别语义外推。
 3. **同族变体 diff（`S2_变体族字段diff.csv`）**：por_privilege_info 三副本 14 字段全等；por_sys_role_resource 两副本 7 字段全等；uc_user_brand_sub＝基表＋parent_brand_no＋update_time（同判非业务）；itg_search_udata／uc_search_udata 键名不同（module_id/user_id vs res_code/user_code）但结构同型，同判非业务。
-4. **批内边缘判定（已在交付披露）**：`por_automate_position_info` 含品牌/大区/渠道等维度字段，但带 `sheet_name`／`version_no` 生成流程属性、服务岗位权限自动化产线，按 §4.3③/⑥ 判非业务（维持原判）。`por_edcp_brand_main` 与 `uc_application` 原按 §4.3⑦／§4.1 判非业务，**已依 ADJ-14／ADJ-13 翻判业务**（见 §2.5）：前者主体字段 4/6≥60%、白名单 2 字段为可空扩展；后者 R-A11 实测名称强、工程类属性作扩展。
+4. **批内边缘判定（已在交付披露）**：`por_automate_position_info` 原按 §4.3③/⑥ 判非业务，**已依 ADJ-17 裁 C／R-A19 L2（受控标识≥5）翻判业务**，BI=岗位矩阵信息（见 §2.5.3）。`por_edcp_brand_main` 与 `uc_application` 原按 §4.3⑦／§4.1 判非业务，**已依 ADJ-14／ADJ-13 翻判业务**（见 §2.5.1）。`uc_announcement` 原按 §4.3① 判业务，**已依 R-A19 L1（系统通知类）回退非业务**（见 §2.5.3）。
 5. **主从表**：`bl_wms_welfare_shoe_in_dtl`／`_out_dtl` 为明细（R-N3 挂主表，不立实体），主表标「（单据主表）」。
 6. **权限类表带 data_name 不翻判**：`por_privilege_info` 族、`por_user_wholesaler_privilege` 等含 `data_name`／客户名称展示字段，但行语义是「角色/用户↔数据对象」的授权绑定，按 §4.1 权限表优先判非业务；ADJ-04 关系型业务实体针对业务运营关系（如商家↔仓库路由），不适用于访问控制授权，故不按关系型业务实体处理。
 7. **BI 锚点方向**：4 张福利鞋包出入库表 BI 根名「福利鞋包出入库信息」，方向对齐 614 生产制造/生产库存「入库管理」「出库管理」（L4 归位由 S3/S4 判定，本表不预设）；职级／工作地／公告在 614 无同名 L3，采用域内业务项命名（BI 不等于 L3）。

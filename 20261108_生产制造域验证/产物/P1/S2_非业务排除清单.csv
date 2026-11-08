@@ -1,5 +1,6 @@
 ﻿表英文名称,表中文名称,数据库名,SS-01判定口径,字段形态证据,标签,字段数
 itg_search_udata,用户保存查询条件,db_uc_scm,§4.3⑨查询方案/偏好,module_id模块编码+user_id用户编码+search_key关键字+search_json查询面板键值JSON，属查询偏好配置,（技术实现表·用户偏好）,6
+uc_announcement,公告表,db_uc_scm,ADJ-17／R-A19 L1 系统通知类,表名/中文名含「公告」，L1 命中即判非业务（即使含自由长文 content）；原 ADJ-15/R-A17 按文本≥2 判业务，按 ADJ-17 裁 C 回退,（技术实现表·系统通知）,10
 uc_data_privilege,数据权限配置表,db_uc_scm,§4.1 权限表,privilege_name权限名称+privilege_sql取权限SQL+status状态，属权限实现配置,（权限配置）,9
 uc_favorite,用户收藏夹,db_uc_scm,§4.3⑨书签收藏偏好,user_code+module_name+url+group_name，属用户书签收藏偏好,（技术实现表·用户偏好）,10
 uc_project,项目表,db_uc_scm,§4.1 配置表,prj_code/prj_name/order_no/status，为门户分组配置，无业务度量,（技术配置）,10
@@ -18,7 +19,6 @@ uc_user_material_type,用户物料类型权限表,db_uc_scm,§4.3②仅ID对ID,u
 uc_user_online,用户在线表,db_uc_scm,§4.1 令牌/会话,id为sessionID+host/system_host/user_agent/timeout/status，属会话令牌与在线状态,（技术/会话）,11
 uc_user_permission,用户权限（含角色权限集合和用户特殊权限）,db_uc_scm,§4.3②仅ID对ID,user_id+res_id+all_role_right_value/add_right_value/sub_right_value/all_right_value，为权限值合成,（权限关联）,7
 por_automate_dictionary,自动化生成岗位字典表,portal_02,§4.1 技术字典,affiliation_no/version_no/sheet_tag/category/dictionary_name/dictionary_value/dictionary_type，属生成模板字典名值对,（技术字典）,14
-por_automate_position_info,excel生成原始岗位表,portal_02,§4.3③/⑥中间层（生成流程）,sheet_name页签+version_no版本号+position_name/position_code+position1-3部门+permission相关配置，带生成流程属性、服务岗位权限自动化产线，属配置中间层（批内边缘判定，已在自证件披露）,（技术实现表·产线中间层）,26
 por_automate_primitive_position,原始岗位表,portal_02,§4.3③模板/分组定义,create_type创建类型+primitive_type原始类型+recreate_flag重新生成状态+sheet_name+position1-3+level，属岗位生成模板定义,（技术实现表·模板定义）,15
 por_automate_primitive_position_system_detail,原始岗位系统权限表,portal_02,§4.3③授权范围配置,primitive_position_id+system_name+brand_info/organ_info/ec_info/profit_info/picture_info，全部为授权范围配置串，无业务度量,（技术实现表·授权范围）,12
 por_bpc_msg_record,权限中台下发消息表,portal_02,§4.1 接口日志,topic主题+msg_info消息体+msg_status消费状态+msg_status_detail解析，属接口消息日志,（技术/日志）,10

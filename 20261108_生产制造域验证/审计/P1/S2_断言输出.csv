@@ -2,15 +2,19 @@
 A1,行数=49且与批=P1逐表对账,PASS,交付行数=49；批=P1=49；逐表键集相等=True；分库 db_uc_scm=27/27、portal_02=22/22
 A2,十列列名逐字一致且无空值,PASS,列名一致=True；空值单元格=0（BI 非业务填「无（技术实现表）」为规定值，非空）
 A3,非业务表=是 ⇔ BI=无（技术实现表）双向,PASS,方向一违例=0[]；方向二违例=0[]
-A4,场景句式[主语]在[场景]下[做什么]，用于[价值]＋主语合规,PASS,"句式不合规=0[]；主语越界=0[]；主语分布={'仓管员': 4, '系统自动': 11, '系统管理员': 34}"
+A4,场景句式[主语]在[场景]下[做什么]，用于[价值]＋主语合规,PASS,"句式不合规=0[]；主语越界=0[]；主语分布={'仓管员': 4, '系统自动': 10, '系统管理员': 35}"
 A5,表中文名=源值零改写,PASS,改写行数=0[]
 A6,同族变体字段diff＋组内判定统一,PASS,por_privilege_info族:字段集全等=True；por_sys_role_resource族:字段集全等=True；uc_user_brand族:字段集全等=False；itg/uc_search_udata族:字段集全等=False；组内是否非业务表判定统一=True
 A7,同库同源所属系统唯一,PASS,分组=2；多名组=0{}
 A8,P1字段行覆盖=507（49表）,PASS,P1字段行=507；49表=∑字段数=507
 A9,非业务排除清单行数=非业务表数且依据非空,PASS,排除清单行=39；画像非业务表=39；依据空行=0
+A17,非业务表成员集=冻结期望集（非仅计数）,PASS,期望 39 键／实得 39 键；缺=无；多=无
+A18,业务表成员集=冻结期望集（非仅计数）,PASS,"期望 10 键／实得 10 键；缺=无；多=无；成员=['bl_wms_welfare_shoe_in', 'bl_wms_welfare_shoe_in_dtl', 'bl_wms_welfare_shoe_out', 'bl_wms_welfare_shoe_out_dtl', 'itg_dutylevel', 'itg_empwcode', 'itg_worksite', 'por_automate_position_info', 'por_edcp_brand_main', 'uc_application']"
 A10,数据库名/数据源名称=源值零改写,PASS,改写行数=0
-A11,名称启发值↔字段实测交叉对账可复算,PASS,启发非业务=24（配置/权限＋技术/日志）、启发业务=25；实测非业务=39；启发业务翻为实测非业务=16（按形态：一般×7、主表/档案×4、关系型×4、明细/从表×1）；启发非业务按 ADJ 回翻业务=1（按形态：配置/权限×1）；24-1+16=39
-A12,跨画像一致性核对（对比 C档重跑权威画像）,PASS,键覆盖=49/49；差异 7 处（itg_empwcode.所属BI业务项: 无（技术实现表）→电脑号信息；itg_empwcode.是否非业务表: 是→否；uc_application.所属BI业务项: 无（技术实现表）→应用工程信息；uc_application.是否非业务表: 是→否；por_edcp_brand_main.所属BI业务项: 无（技术实现表）→品牌主副对应信息；por_edcp_brand_main.是否非业务表: 是→否；por_footmark.所属系统的功能模块: 门户配置-菜单浏览足迹→门户配置-菜单结构）；差异均在已披露白名单（por_footmark 模块修正＋ADJ-13/14/16 三表翻判）
+A11,名称启发值↔字段实测交叉对账可复算,PASS,启发非业务=24（配置/权限＋技术/日志）、启发业务=25；实测非业务=39；启发业务翻为实测非业务=16（按形态：一般×8、主表/档案×3、关系型×4、明细/从表×1）；启发非业务按 ADJ 回翻业务=1（按形态：配置/权限×1）；24-1+16=39
+A12,跨画像一致性核对（对比 C档重跑权威画像）,PASS,键覆盖=49/49；差异 11 处（itg_empwcode.所属BI业务项: 无（技术实现表）→电脑号信息；itg_empwcode.是否非业务表: 是→否；uc_announcement.所属BI业务项: 公告信息（标题正文与公告日期）→无（技术实现表）；uc_announcement.是否非业务表: 否→是；uc_application.所属BI业务项: 无（技术实现表）→应用工程信息；uc_application.是否非业务表: 是→否；por_automate_position_info.所属BI业务项: 无（技术实现表）→岗位矩阵信息；por_automate_position_info.是否非业务表: 是→否；por_edcp_brand_main.所属BI业务项: 无（技术实现表）→品牌主副对应信息；por_edcp_brand_main.是否非业务表: 是→否；por_footmark.所属系统的功能模块: 门户配置-菜单浏览足迹→门户配置-菜单结构）；差异均在已披露白名单（por_footmark 模块修正＋ADJ-13/14/16/17 四轮翻判）
+A19,R-A19 官方脚本复判（L1/L2 层号命中）,PASS,"uc_announcement: 非业务表/L1-系统通知类/{'标识': 1, '长文': 2}；por_automate_position_info: 业务表/L2-受控标识≥5/{'标识': 12, '长文': 0}；与画像判定一致"
 A16,输出确定性（重复构造序列化字节一致）,PASS,两遍序列化一致=True；行序=批输入序（非 set 推导）；另由交付前两次连跑 md5 复验
 M1,元断言自证·互斥断言内建注入必返红,PASS,真表ok=True；注入反例ok=False（须为 False）
 M2,元断言自证·场景主语断言内建注入必返红,PASS,真表ok=True；注入反例ok=False（须为 False）
+M3,元断言自证·等计数换成员注入必返红（A17 成员集）,PASS,真表ok=True；注入后非业务计数=39（与原 39 相同）但成员集 ok=False（须为 False）
