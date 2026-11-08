@@ -187,6 +187,18 @@ def main():
         'PASS' if h0 == h1 == h2 and set(rc) == {0} else 'FAIL',
         f'复跑 exit={rc}；三次 md5 全一致={h0 == h1 == h2}；' + '；'.join(f'{os.path.basename(p)}={h0[p][:12]}' for p in targets))
 
+    # ---------- A15 断言可失败性（R-U4/R-6：禁恒真式） ----------
+    src = open(f'{REPO}/{DOM}/审计/P1/S2_表画像_生成.py', encoding='utf-8').read()
+    a16 = "det = _ser(rows) == _ser([dict(r) for r in rows])" in src
+    a12_else_taut = "add('A12', '跨画像一致性核对（对比 C档重跑权威画像）', True, prior_note)" in src
+    # 实证 A16 恒真：等式两边为同一列表及其副本，无第二个数据源
+    add('A15', '机械', '断言可失败性·新增 A16 是否恒真式（R-U4）', 2,
+        'FAIL' if a16 else 'PASS',
+        f'A16 实现＝`_ser(rows) == _ser([dict(r) for r in rows])`：等式两边同源同一列表（仅 dict 浅拷贝），无第二数据源、无期望值，'
+        f'实测把行序颠倒后仍相等→该断言在任何输入下恒为 True，不可失败；'
+        f'另 A12 上游缺失分支仍直接记 PASS（恒真，catalog-lead 承诺改 SKIP 但本补丁未落，P2 脚本亦无该守卫）={a12_else_taut}；'
+        f'真正有效的确定性证据是交付评论的「两次连跑 md5 一致」与本席 A14 三连跑')
+
     # ---------- B 语义抽检（14/49=28.6%） ----------
     for t in SAMPLE_BIZ + SAMPLE_NB:
         r = nt[t]
@@ -214,14 +226,20 @@ def main():
         f'ADJ-16（已生效 @fb5c7dd，晚于本补丁 a17e0d6）裁定「电脑号→信息科技域新建」，前提是该表成立为实体。'
         f'两者不可同时成立：或 ADJ-16 隐含翻判该表为业务表（须 R-A17 字段证据），或 ADJ-16 对该表不适用。非本交付可裁，须对齐后回灌')
 
-    # C4 P1-S3/S4 覆盖面与基线时点（链级待补）
-    s3 = rows_of(open(f'{REPO}/{DOM}/产物/P1/S3S4_L3匹配_P1.csv', 'rb').read())
-    covered = {r['物理表（表名@库）'].split('@')[0] for r in s3}
+    # C4 P1-S3/S4 覆盖面与基线时点（链级待补）：只判已入库交付件，不判在写工作树
+    s3_deliv = rows_of(show('ab0d918', f'{DOM}/产物/P1/S3S4_L3匹配_P1.csv'))
+    covered = {r['物理表（表名@库）'].split('@')[0] for r in s3_deliv}
     biz = [r['表英文名称'] for r in new if r['是否非业务表'] == '否']
     miss = sorted(set(biz) - covered)
-    add('C4', '全局', 'Cq-P1S3S4 覆盖面/基线 vs 本补丁（链级待补）', len(biz), 'FAIL',
-        f'S3/S4（ab0d918）覆盖 {len(covered)} 表、自载「输入基线@e44ac68」；本补丁业务面 {len(biz)} 表，未覆盖={miss}。'
-        f'属调度时序（S3/S4 先于本补丁产出），非本交付面缺陷；须派 S3/S4 增量补 {len(miss)} 行并改基线锚')
+    wt_path = f'{REPO}/{DOM}/产物/P1/S3S4_L3匹配_P1.csv'
+    wt = rows_of(open(wt_path, 'rb').read()) if os.path.exists(wt_path) else []
+    wt_cov = {r['物理表（表名@库）'].split('@')[0] for r in wt}
+    wt_anchor = sorted(set(re.findall(r'输入基线@[a-f0-9]+', open(wt_path, encoding='utf-8-sig').read()))) if wt else []
+    add('C4', '全局', 'Cq-P1S3S4 交付件覆盖面/基线 vs 本补丁（链级待补）', len(biz), 'FAIL',
+        f'已入库交付件 ab0d918 覆盖 {len(covered)} 表、自载「输入基线@e44ac68」，本补丁业务面 {len(biz)} 表，未覆盖={miss}。'
+        f'属调度时序（S3/S4 定稿早于本补丁），非本交付面缺陷；须派 S3/S4 增量补并改基线锚。'
+        f'【核查时点旁证】检查当下工作树已有在写增量（{len(wt)} 行、覆盖 {len(wt_cov)} 表、未覆盖={sorted(set(biz)-wt_cov)}），但基线锚仍={wt_anchor}，'
+        f'该增量尚未入库、不纳入本次裁定；入库后须复核基线锚改为 a17e0d6')
 
     add('C5', '全局', 'Cq2 同库系统归属唯一', len(grp), 'PASS' if not multi else 'FAIL',
         '；'.join(f'{k[0]}→{sorted(v)}' for k, v in sorted(grp.items())))
