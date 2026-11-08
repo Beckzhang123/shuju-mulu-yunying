@@ -1,0 +1,19 @@
+﻿序号,L3业务对象,从表实体,组长判据原文,实测父键字段,实测父表,父表在元数据,父表在59对象范围,核验结论,核验依据,本方原裁决,与本方一致
+1,商品直播手卡,商品直播手卡预览,（按名称推断）,card_id,tbl_lemai_commodity_live_card,Y,Y,A 成立·挂从属,父键 `card_id` → `tbl_lemai_commodity_live_card`（本批 59 对象内），Q1 成立,挂从属,Y
+2,AI生成商品PPT,商品ppt资源图片预览,（按名称推断）,ppt_id,tbl_lemai_commodity_ppt,N,N,B 不成立·本批无父可挂,父键 `ppt_id` → `tbl_lemai_commodity_ppt`：元数据中不存在该表；该 L3 将无任何主实体（孤儿 L3，违规范1）。R-N3 直觉正确但本批无父实体可挂——删除本表属性即丢 6 枚字段,保持独立,Y
+3,AI营销文案,文案内容块元素表,文案ID→文案表;文案分块ID→文案表;文案拆分类型：title:标题 →文案表,copywriting_id,tbl_lemai_copywriting,Y,Y,A 成立·挂从属,父键 `copywriting_id` → `tbl_lemai_copywriting`（本批 59 对象内），Q1 成立,挂从属,Y
+4,AI营销文案,文案草稿表子表,文案内容→文案表,track_id,tbl_lemai_copywriting_track,Y,Y,A 成立·挂从属,父键 `track_id` → `tbl_lemai_copywriting_track`（本批 59 对象内），Q1 成立,挂从属,Y
+5,AI营销文案,用户复制的历史文案内容,文案内容→文案表,（无）,（无）,—,—,C 不成立·零外键,"表内零外键字段（content, id, sub_biz_code, tenant_id）；组长侧举证「文案内容→文案表」是文本/内容字段或纯名称推断，非外键，Q1 无证据",保持独立,Y
+6,平台商品档案商品图片,淘宝商品导入-淘宝商品图片表,（按名称推断）,extend_id,tbl_merchant_taobao_item_extend,Y,N,B 不成立·本批无父可挂,父键 `extend_id` → `tbl_merchant_taobao_item_extend`：元数据存在（15 字段）但不属本次 59 对象；该 L3 将无任何主实体（孤儿 L3，违规范1）。R-N3 直觉正确但本批无父实体可挂——删除本表属性即丢 8 枚字段,保持独立,Y
+7,平台商品档案属性图片,淘宝商品导入-淘宝商品属性图片表,（按名称推断）,prop_id,tbl_merchant_taobao_item_prop,Y,N,B 不成立·本批无父可挂,父键 `prop_id` → `tbl_merchant_taobao_item_prop`：元数据存在（17 字段）但不属本次 59 对象；该 L3 将无任何主实体（孤儿 L3，违规范1）。R-N3 直觉正确但本批无父实体可挂——删除本表属性即丢 6 枚字段,保持独立,Y
+8,移动端预约活动,预约购买分享表,（按名称推断）,subject_id,tbl_mobile_subject,N,N,B 不成立·本批无父可挂,父键 `subject_id` → `tbl_mobile_subject`：元数据中不存在该表。R-N3 直觉正确但本批无父实体可挂——删除本表属性即丢 6 枚字段,保持独立,Y
+9,移动端栏目选品,模块商品表,（按名称推断）,board_id,tbl_mobile_cms_board,Y,N,B 不成立·本批无父可挂,父键 `board_id` → `tbl_mobile_cms_board`：元数据存在（25 字段）但不属本次 59 对象；该 L3 将无任何主实体（孤儿 L3，违规范1）。R-N3 直觉正确但本批无父实体可挂——删除本表属性即丢 7 枚字段,保持独立,Y
+10,移动端栏目选品,分类商品表,（按名称推断）,category_id,tbl_mobile_cms_classify,Y,N,B 不成立·本批无父可挂,父键 `category_id` → `tbl_mobile_cms_classify`：元数据存在（24 字段）但不属本次 59 对象；该 L3 将无任何主实体（孤儿 L3，违规范1）。R-N3 直觉正确但本批无父实体可挂——删除本表属性即丢 6 枚字段,保持独立,Y
+11,营销触达消息,首页消息盒子表,（按名称推断）,（无）,（无）,—,—,C 不成立·零外键,"表内零外键字段（content, create_time, deleted, desc_cms, expire_time, id, img_url, linkurl, operator, product_line_codes, send_type, skiptype, sort_no, start_time, subtype, title, typeargu, update_time）；组长侧举证「（按名称推断）」是文本/内容字段或纯名称推断，非外键，Q1 无证据",保持独立,Y
+12,秒杀拼团活动,秒杀商品,秒杀id→秒杀,sec_id,tbl_mobile_cms_sec,Y,Y,A 成立·挂从属,父键 `sec_id` → `tbl_mobile_cms_sec`（本批 59 对象内），Q1 成立,挂从属,Y
+13,特卖闪购活动,优品闪购广告图片表,（按名称推断）,（无）,（无）,—,—,C 不成立·零外键,"表内零外键字段（adv_name, create_time, enabled, id, image_url, link_url, sort）；组长侧举证「（按名称推断）」是文本/内容字段或纯名称推断，非外键，Q1 无证据",保持独立,Y
+14,特卖闪购活动,优品闪购商品表,（按名称推断）,outlets_id,tbl_cms_outlets,Y,Y,A 成立·挂从属,父键 `outlets_id` → `tbl_cms_outlets`（本批 59 对象内），Q1 成立,挂从属,Y
+15,互动游戏活动,游戏赠送奖品,游戏活动ID→游戏活动表,game_id,tbl_active_game,Y,Y,A 成立·挂从属,父键 `game_id` → `tbl_active_game`（本批 59 对象内），Q1 成立,挂从属,Y
+16,会员问卷调研,调查题目表,调查主表ID Ref: tbl_survey.id→调查主表,survey_id,tbl_survey,Y,Y,A 成立·挂从属,父键 `survey_id` → `tbl_survey`（本批 59 对象内），Q1 成立,挂从属,Y
+17,会员问卷调研,调查题目选项表,调查主表ID Ref: tbl_survey.id→调查主表,question_id,tbl_survey_question,Y,Y,A 成立·挂从属,父键 `question_id` → `tbl_survey_question`（本批 59 对象内），Q1 成立,挂从属,Y
+18,会员问卷调研,调查结果主表,调查主表ID Ref: tbl_survey.id→调查主表,survey_id,tbl_survey,Y,Y,D 不成立·R-A12 应独立,R-A12 三判据全成立（业务动作不同／责任主体不同／业务字段不同）→ 会员作答事务独立成实体，不是问卷定义的行级展开,保持独立,Y
