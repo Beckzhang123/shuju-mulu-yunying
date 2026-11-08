@@ -92,6 +92,8 @@ def recompute():
     out = []
     for t in s3:
         a, b = s3[t], s5[t]
+        # startswith 判的是「字符串以该前缀开头」，要防的是「这一行是待裁行」。
+        # 两者仅在【待裁标记列值域封闭】前提下等价——该前提由断言 J1 守（不在注释里假设）。
         pend = b["pend"].startswith("待裁·不阻断")
         dec_pend = (b["dec"] == "待裁")
         out.append(OrderedDict([
@@ -269,6 +271,30 @@ def diff_draft(exp, s3, s5):
     return bad, fmt, len(draft), rowbind
 
 
+def premise_checks(s5):
+    """J 前提守（签章后加固·净追加）。
+
+    startswith 判的是「这个字符串是否以该前缀开头」，要防的是「这一行是不是待裁行」。
+    两者仅在【值域封闭】前提下等价——所以该前提必须被断言守住，不能只写在注释里。
+    执笔席指正此点；此前 J 组插在 C 组之前，把已签 33 行的行位整体推开，
+    破坏了与 f54aced/0df9609 签章版本的前缀兼容。今改为返回独立列表，由 main 末尾纯追加。
+    """
+    out = []
+    _PEND_ALLOWED = {"—", "待裁·不阻断"}
+    # 注意：期望值行里只有归一化的「状态待裁标记」(Y/-)，原始值域须从 S5 底件读，不能从 exp 读。
+    _pend_vals = {str(v["pend"]).split("｜")[0] for v in s5.values()}
+    out.append(("J1", "PASS" if _pend_vals <= _PEND_ALLOWED else "FAIL",
+                f"待裁标记列值域封闭（startswith 判据的前提）｜许可={sorted(_PEND_ALLOWED)} "
+                f"实测={sorted(_pend_vals)} 越界={sorted(_pend_vals - _PEND_ALLOWED) or '无'}"))
+    _ST_ALLOWED = {"定稿·新建实体", "定稿·沿用扩展", "定稿·随主表不立实体", "待裁·不阻断"}
+    _st_vals = {str(r["状态"]) for r in rd(DRAFT)} if os.path.exists(DRAFT) else set()
+    _ok2 = (not _st_vals) or (_st_vals <= _ST_ALLOWED)
+    out.append(("J2", "PASS" if _ok2 else "FAIL",
+                f"S6 台账状态列值域封闭｜许可={sorted(_ST_ALLOWED)} 实测={sorted(_st_vals)} "
+                f"越界={sorted(_st_vals - _ST_ALLOWED) or '无'}"))
+    return out
+
+
 def write_csv(path, rows, cols=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -347,7 +373,9 @@ def build_md(exp, checks, s3, s5):
 | **E** | **成员集**：新旧不相等、移出 `{EXPECT_OUT[0]}`、新增 `{EXPECT_IN[0]}`、保留 13 |
 | **F** | **R-A19 独立重跑**：公告 L1 非业务／岗位 L2 业务／成员集与判定一致 |
 | G | 电脑号信息／岗位矩阵信息 不在册且不入 L3 路径 |
-| **H** | **执笔件逐项 diff**：行数对齐＋零实质分歧 |
+| **H** | **执笔件逐项 diff**：行数对齐＋零实质分歧＋行序绑定 |
+| I1 | 本席产物零 U+FFFD（四分母：应扫/实读/读失败/违例） |
+| **J** | **前提守**：待裁标记列值域封闭／S6 台账状态列值域封闭——`startswith` 判据成立的前提 |
 
 ## 8. 边界
 - 只审不改：未修改执笔件任何字节
@@ -360,14 +388,17 @@ def main():
     exp, s3, s5 = recompute()
     write_csv(OUT_RECOMP, exp)
     checks = run_checks(exp, s3, s5)
-    md = build_md(exp, checks, s3, s5)
-    open(OUT_MD, "w", encoding="utf-8").write(md)
     # I1：本席全部产物零 U+FFFD（乱码）——落盘后回读，任一文件含替换字符即红。
     # 教训：S7 交付件 5 个文件带 U+FFFD 进了 HEAD（S7_档位敏感性 12 个／自证件 12 个／
     # 生成脚本 3 个／R_A14 3 个／挂载结论_16表 2 个）。中文长串跨行拼接易掉字节，
     # 必须机器兜底，不能靠人肉 grep。
     # 按执笔席通则升级：任何逐文件扫描必须报「应扫/实读/读失败/违例」四数，缺一不可；
     # K>0（读失败）必须红——读失败不是「没违例」，是「没检查」。只报「违例=0」等于没报。
+    # I1 的三个扫描目标必须先存在：先落一版（内容即 A–H），否则读失败会被记成「违例」→ 误红。
+    # 终版在 I1/J 追加后重写；终版与临时版仅差「追加的行」与「计数行」，末段另有终检兜底。
+    with open(OUT_ASSERT, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f, lineterminator="\r\n"); w.writerow(["断言号", "结果", "说明"]); w.writerows(checks)
+    open(OUT_MD, "w", encoding="utf-8").write(build_md(exp, checks, s3, s5))
     _targets = (OUT_RECOMP, OUT_MD, OUT_ASSERT)
     _should = len(_targets); _read = 0; _fail = 0; _bad = []
     for _p in _targets:
@@ -381,12 +412,26 @@ def main():
     _ok = (_fail == 0) and (not _bad) and (_read == _should)
     checks.append(("I1", "PASS" if _ok else "FAIL",
                    f"本席产物零 U+FFFD｜应扫={_should} 实读={_read} 读失败={_fail} 违例={_bad or '无'}"))
-    # 落盘前置闸门：**只对产物内容类断言（A–H）生效**。
+    # ---- J：签章后加固，**纯追加在末尾**，保住已签 33 行的字节与行位（与 f54aced/0df9609 前缀兼容）。
+    checks.extend(premise_checks(s5))
+    # 落盘前置闸门：**只对产物内容类断言（A–H、J）生效**。
     # I1 不能纳入——它检查的对象就是落盘产物，不落盘则读失败、读失败又红 → 死锁。
     # （这是「判据与要防的事错开」的另一种形态：把 I1 当闸门判据，它的输入却是闸门的输出。）
     with open(OUT_ASSERT, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, lineterminator="\r\n")
         w.writerow(["断言号", "结果", "说明"]); w.writerows(checks)
+    # 自证件**必须在 checks 定稿后**生成——否则正文计的是旧长度、断言表却是新长度，
+    # 正是「断言外正文漂移」（R-3）。此前 build_md 排在 I1/J 之前，自证件写 34/34 而表有 35 行。
+    open(OUT_MD, "w", encoding="utf-8").write(build_md(exp, checks, s3, s5))
+    # 终检（不计入断言表，失败即非零退出）：终版三件零 U+FFFD。临时版已由 I1 覆盖，
+    # 这里补的是「追加 I1/J 之后才成形的终版字节」——I1 扫不到它自己的那行。
+    _final_bad = []
+    for _p in (OUT_RECOMP, OUT_MD, OUT_ASSERT):
+        _t = open(_p, encoding="utf-8").read()
+        if "\ufffd" in _t:
+            _final_bad.append((os.path.basename(_p), _t.count("\ufffd")))
+    if _final_bad:
+        print("FAIL 终检：终版产物含 U+FFFD", _final_bad)
     _pre = [c for c in checks if c[1] == "FAIL" and c[0] != "I1"]
     if _pre:
         print(f"\n=== 落盘前置闸门：产物内容类断言 {len(_pre)} 红 → 不落产物（断言件已写，供诊断）===")
