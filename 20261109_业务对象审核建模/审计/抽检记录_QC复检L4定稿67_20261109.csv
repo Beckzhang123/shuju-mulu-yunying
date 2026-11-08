@@ -1,0 +1,17 @@
+﻿抽检对象类型,对象,回源字段,判定,证据出处
+裁决对(重点4对),文案草稿表子表 vs 用户复制的历史文案内容,A=7字段/B=4字段;J全=0.571;J去公共=0.667,成立·无漏合,lemai_db.tbl_lemai_copywriting_sub_track / lemai_db.tbl_lemai_history_point_data
+裁决对(重点4对),预约购买分享表 vs 预约购买活动表,A=6字段/B=8字段;J全=0.556;J去公共=0.4,成立·无漏合,mobile_db.tbl_mobile_appointment_shared / mobile_db.tbl_mobile_support_trample
+裁决对(重点4对),调查主表 vs 调查结果主表,A=11字段/B=5字段;J全=0.067;J去公共=0.0,成立·R-A12 三判据齐全（外键存在但为作答事务，非行级展开）,promotion_db.tbl_survey / promotion_db.tbl_survey_result
+裁决对(重点4对),分类商品表 vs 一周精选品牌预告商品表,A=6字段/B=5字段;J全=0.833;J去公共=0.667,成立·无漏合,"mobile_db.tbl_mobile_cms_classify_commodity, mobile_db.tbl_mobile_cms_weekbrand_commodity / mobile_db.tbl_mobile_cms_weekbrand_commodity"
+挂从属外键,商品直播手卡预览 → 商品直播手卡表,元数据字段命中 ['card_id']/['card_id'],外键存在·挂从属成立,lemai_db.tbl_lemai_commodity_live_card_preview
+挂从属外键,文案内容块元素表 → 文案表,元数据字段命中 ['copywriting_id']/['copywriting_id'],外键存在·挂从属成立,lemai_db.tbl_lemai_copywriting_block_element
+挂从属外键,文案草稿表子表 → 文案表,元数据字段命中 ['track_id']/['track_id'],外键存在·挂从属成立,lemai_db.tbl_lemai_copywriting_sub_track
+挂从属外键,秒杀商品 → 秒杀,元数据字段命中 ['sec_id']/['sec_id'],外键存在·挂从属成立,mobile_db.tbl_mobile_cms_sec_commodity
+挂从属外键,优品闪购商品表 → 优品闪购门店表,元数据字段命中 ['outlets_id']/['outlets_id'],外键存在·挂从属成立,promotion_db.tbl_cms_outlets_commodity
+挂从属外键,游戏赠送奖品 → 游戏活动表,元数据字段命中 ['game_id']/['game_id'],外键存在·挂从属成立,promotion_db.tbl_active_game_gift
+挂从属外键,调查题目表 → 调查主表,元数据字段命中 ['survey_id']/['survey_id'],外键存在·挂从属成立,promotion_db.tbl_survey_question
+挂从属外键,调查题目选项表 → 调查主表,"元数据字段命中 ['survey_id', 'question_id']/['survey_id', 'question_id']",外键存在·挂从属成立,promotion_db.tbl_survey_question_option
+实体属性数全量,定稿 67 实体逐个,元数据英文名并集 vs 属性数(去重)，不一致 0 行,全部一致,需要挂载表_元数据补全_20261103.xlsx
+L4名溯源全量,定稿 67 实体名 vs 物理表元数据中文名,"名不等于任何表中文名 8 行（含后缀""（无业务含义）""等口径差）",见正文 §5 说明,需要挂载表_元数据补全_20261103.xlsx
+裁决对全量J,裁决表 25 对,J全/J去公共/名称相似度 三口径逐个复算,不一致 0 对／名称相似度不一致 0 对,04_知识 元数据 + 产物/L4归并后_59对象.csv
+总计,B 语义深检总分母,总分母 100 = 25 裁决对 + 8 挂从属子表 + 67 定稿实体；实际回源 100,抽检率 100%（≥25% 硬约束满足）,本脚本
