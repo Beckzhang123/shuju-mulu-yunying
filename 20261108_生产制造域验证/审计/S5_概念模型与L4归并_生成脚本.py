@@ -35,6 +35,10 @@ OUT_KEYS = f"{TASK}/审计/S5_键索引_生产制造.csv"
 OUT_ATTR = f"{TASK}/审计/S5_属性级归属明细_生产制造.csv"
 OUT_ASSERT = f"{TASK}/审计/S5_断言输出.csv"
 OUT_MD = f"{TASK}/审计/S5_自证件.md"
+# 并行同域链的 15 表台账（a313bf3 落地）。不在本派发基线内，仅作差异披露输入：
+# 它未改动本席任何输入件（4 件基线 blob md5 复算一致），但口径分歧必须显式列出，不得静默吸收。
+PARALLEL_LEDGER = f"{TASK}/产物/挂载结论_15表.csv"
+PARALLEL_COMMIT = "a313bf3"
 
 # ---- 基线常量（blob md5，二进制读，防换行规范化漂移）
 BASE = [
@@ -684,6 +688,17 @@ def run_checks(B):
     check("F3", len(model) >= 13, f"关系数={len(model)}（覆盖 13 表涉及的主要关联）")
     check("F4", all(not r["源L3"].startswith("待") and r["目标L3"] for r in model), "关系两端均具名")
 
+    # ---- H 组：并行同域链差异（不许静默省略） ----
+    pd = parallel_diff()
+    if pd is None:
+        check("H1", False, f"并行链台账 {os.path.basename(PARALLEL_LEDGER)} 不可读——差异段无法生成，须显式降级而非静默")
+    else:
+        check("H1", True, f"并行链台账可读：{len(pd['both'])} 表交集、{len(pd['only_mine'])} 仅本席、"
+                          f"{len(pd['only_theirs'])} 仅并行链、{len(pd['diffs'])} 处口径分歧")
+        check("H2", set(pd["both"]) | set(pd["only_mine"]) == set(ROWS),
+              f"差异比对覆盖本席全部 13 表｜实测={len(set(pd['both']) | set(pd['only_mine']))}")
+        check("H3", all(d[0] in ROWS for d in pd["diffs"]), "分歧项均落在本席表集内（无越界表名）")
+
     # ---- G 组：确定性与落盘一致性 ----
     det = all(B[k] == build()[k] for k in ("OUT_MODEL", "OUT_MERGE", "OUT_KEYS", "OUT_ATTR"))
     check("G1", det, "两次独立构建字节一致（in-process double build）")
@@ -700,6 +715,31 @@ def write_assert_csv(checks):
         w = csv.writer(f, lineterminator="\r\n")
         w.writerow(["断言号", "结果", "说明"])
         w.writerows(checks)
+
+
+def parallel_diff():
+    """读并行链 15 表台账，算与本席 13 表的差异。文件缺失则整段标注「不可用」，不静默省略。"""
+    if not os.path.exists(PARALLEL_LEDGER):
+        return None
+    theirs = {r["表名"]: r for r in read_csv_sig(PARALLEL_LEDGER)}
+    mine = {r["物理表（表名@库）"].split("@")[0]: r for r in read_csv_sig(OUT_MERGE)}
+    only_mine = sorted(set(mine) - set(theirs))
+    only_theirs = sorted(set(theirs) - set(mine))
+    both = sorted(set(mine) & set(theirs))
+    diffs = []
+    for t in both:
+        m, th = mine[t], theirs[t]
+        my_ent = m["目标L4（主题词+后缀）"].split("（")[0]
+        my_l3 = m["结论对象归属（L1/L2/L2-1）"] + "/" + m["归属L3（上游S3/S4）"].split("（")[0]
+        th_ent, th_path = th["目标实体"], th["归位路径"]
+        if my_ent != th_ent:
+            diffs.append((t, f"目标实体：本席「{my_ent}」 vs 并行链「{th_ent}」"))
+        elif th_path.split("/")[-1] not in my_l3 and "全目录" not in th_path and "子树" not in th_path:
+            diffs.append((t, f"归位：本席「{my_l3}」 vs 并行链「{th_path}」"))
+        elif "全目录" in th_path or "子树" in th_path:
+            diffs.append((t, f"归位口径：本席精确到 L3「{my_l3}」 vs 并行链仅标域级「{th_path}」"))
+    return dict(only_mine=only_mine, only_theirs=only_theirs, both=both, diffs=diffs,
+                commit=PARALLEL_COMMIT)
 
 
 def build_md(B, checks):
@@ -730,6 +770,17 @@ def build_md(B, checks):
     n_new = sum(1 for r in attr if r["归属判定"] == "新建")
     n_dtl = sum(1 for r in attr if r["归属判定"] == "随主表")
     pend = [r for r in merge if r["L4决策（新建/沿用+扩展/随主表/待裁）"] == "待裁"]
+
+    pd = parallel_diff()
+    if pd is None:
+        pd_commit, pd_both, pd_om, pd_ot = PARALLEL_COMMIT, "不可用", "不可用", "不可用"
+        pd_diffs = "台账文件缺失，无法比对（已显式声明，不作无源计数）"
+    else:
+        pd_commit, pd_both = pd["commit"], len(pd["both"])
+        pd_om = "、".join(pd["only_mine"]) or "无"
+        pd_ot = "、".join(pd["only_theirs"]) or "无"
+        pd_diffs = ("；".join(f"`{t}` {d}" for t, d in pd["diffs"]) if pd["diffs"]
+                    else "12 张交集表目标实体与归位一致")
 
     md = f"""# S5 概念模型 ＋ L4 归并 自证件（生产制造域验证 · MUL-113）
 
@@ -799,6 +850,7 @@ def build_md(B, checks):
 | E1–E2 | 命名不以「表」结尾（规范10） |
 | F1–F4 | 方向/基数齐备（终审交人工）／依据取四源 |
 | G1–G2 | 两次构建字节一致／落盘 md5 与构建一致 |
+| H1–H3 | 并行同域链台账可读（不可读即 FAIL，不许静默省略差异）／差异比对覆盖全 13 表／分歧项不越界 |
 
 **可失败性实证（A15/MUL-34 沉淀）**：对判定面逐一注入反例，确认断言不是恒真式（复跑脚本 `审计/S5_可失败性实证.py`）：
 
@@ -831,7 +883,14 @@ def build_md(B, checks):
 
 复跑：`python3 审计/S5_概念模型与L4归并_生成脚本.py`（脚本自带断言层，FAIL 不等于 0 即须修）。
 
-## 9. 已知边界
+## 9. 并行同域链差异披露（不吸收、只登记）
+仓内在 `{pd_commit}` 落了一版**并行同域链**的 15 表台账（`产物/挂载结论_15表.csv`）。它**不在本派发基线内**，且**未改动本席任何输入件**（4 件基线 blob md5 本次复算一致、`git diff --name-only 49456d2 {pd_commit} -- 产物/P1 产物/P2 输入` 为空）。但两条链对同一域给了不同口径，必须显式列出，**不静默采信任一方**。
+
+- 表集：本席 13 表（派发单口径 P1 9 ＋ P2 4）／并行链 15 表 → 交集 **{pd_both}**；仅本席有 **{pd_om}**；仅并行链有 **{pd_ot}**。
+- 口径分歧（逐表）：{pd_diffs}
+- 本席处置：**不修改已定稿结论**，不改并行链产物；分歧交 S6 定稿门与 catalog-lead 裁决。本席结论以派发单基线（49456d2／ef7dffe）为准。
+
+## 10. 已知边界
 1. `org_organ_region` 的「归属类型/租户编码」来源于码表与租户主数据，在册无对应实体，已列入「待 Owner 审批」扩展而非硬造实体。
 2. `t_ai_feedback` 的 L3 不在册，其特征组与三判据仅到 L4 定名层，待裁定后须回补判据 A。
 3. 概念模型的方向/基数为**建议值**，按铁律终审交人工；本席不代南山定案。
