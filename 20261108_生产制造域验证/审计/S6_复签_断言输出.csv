@@ -1,32 +1,32 @@
 ﻿断言号,结果,说明
-Z1.1,PASS,基线 8a17c04 S3S4_L3匹配_P1.csv md5｜期望=8848c175fcdc 实测=8848c175fcdc
-Z1.1b,PASS,工作树对 8a17c04 的 S3S4_L3匹配_P1.csv 无变更
-Z1.2,PASS,基线 ef7dffe S3S4_L3匹配_P2.csv md5｜期望=af3a9f6ffbd3 实测=af3a9f6ffbd3
-Z1.2b,PASS,工作树对 ef7dffe 的 S3S4_L3匹配_P2.csv 无变更
-Z1.3,PASS,基线 55f670e S5_L4归并表_生产制造.csv md5｜期望=deafa068a88e 实测=deafa068a88e
-Z1.3b,PASS,工作树对 55f670e 的 S5_L4归并表_生产制造.csv 无变更
-Z1.4,PASS,基线 55f670e S5_概念模型_生产制造.csv md5｜期望=6722a90f951a 实测=6722a90f951a
-Z1.4b,PASS,工作树对 55f670e 的 S5_概念模型_生产制造.csv 无变更
-Z2,PASS,14 表全集｜实测=14
-Z2b,PASS,S3/S4 与 S5 键集一致｜差集=无
-Z3,PASS,复算行轴＝S3/S4 14 表（无漏无增）
-Z4,PASS,决策分布 新建5／随主表2／沿用+扩展4／待裁3 （期望 5/2/4/3）
-Z4b,PASS,分项和=14 = 14
-Z5,PASS,新增实体 5（期望 5）
-Z6,PASS,待裁标记 4 行（期望 4）
-Z6b,PASS,"待裁行号＝['7', '11', '12', '14']（派发单指定 ['7', '11', '12', '14']）"
-Z6b2,PASS,"待裁表集（按表名核，抗行号漂移）＝['itg_empwcode', 'org_organ_region', 't_ai_feedback', 'uc_announcement']"
-Z6c,PASS,决策='待裁' 仅 3 行；第 14 行决策=新建属「仅落位待裁」，不重复计
-Z6d,PASS,第14行 形态B：决策=新建 新增=是 状态=待裁·不阻断
-Z7,PASS,BI:L4 = 14:12 ≠ 1:1
-Z8,PASS,双向回溯字段齐备｜缺=无
-Z8b,PASS,回溯指针可回到底件实际行号｜断链=无
-Z9,PASS,"状态取值域｜实测=['已定稿', '待裁·不阻断']"
-Z10,PASS,L4→L3 单射（禁 N:1）｜违例=无
-Z10b,PASS,L4 命名不以「表」结尾（在册沿用名豁免，豁免集实读 614）｜违例=无
-Z10c,PASS,"规范10 豁免清单（在册旧名，R-N1）：['org_地区信息表', '品牌信息映射关系表']"
-Z12a,PASS,冲突清单第1条枚举处数=2 = Z10c 豁免集大小=2
-Z12b,PASS,"冲突清单第1条逐表点名齐全｜豁免集=['org_地区信息表', '品牌信息映射关系表'] 清单已点=['org_地区信息表', '品牌信息映射关系表']"
-Z12c,PASS,冲突清单明确写出「共 N 处、不得只记 1 处」（防清单与断言再次脱节）
-Z11a,PASS,执笔件 14 行 = 本席复算 14 行
-Z11b,PASS,逐项 diff 零实质分歧｜分歧=无（格式差异 14 处已归一化，非分歧）
+A1,PASS,基线 79f0c97 S3S4_L3匹配_P1.csv md5｜期望=19d6dc7332ab 实测=19d6dc7332ab
+A1b,PASS,工作树对 79f0c97 的 S3S4_L3匹配_P1.csv 无变更
+A2,PASS,基线 ef7dffe S3S4_L3匹配_P2.csv md5｜期望=af3a9f6ffbd3 实测=af3a9f6ffbd3
+A2b,PASS,工作树对 ef7dffe 的 S3S4_L3匹配_P2.csv 无变更
+A3,PASS,基线 1fa509e S5_L4归并表_生产制造.csv md5｜期望=87ea3aa03e5e 实测=87ea3aa03e5e
+A3b,PASS,工作树对 1fa509e 的 S5_L4归并表_生产制造.csv 无变更
+B1,PASS,复算行数=14｜实测=14
+B2,PASS,S3/S4 与 S5 键集一致｜差集=无
+B3,PASS,S3/S4=14 S5=14
+C1,PASS,决策分布和=14
+C2,PASS,"决策待裁 2 行｜实测=['org_organ_region', 't_ai_feedback']"
+C3,PASS,"状态待裁标记 3 行｜实测=['itg_empwcode', 'org_organ_region', 't_ai_feedback']"
+C4,PASS,两口径差集须恰为 itg_empwcode｜实测={'itg_empwcode'}
+C5,PASS,两数不可相加（2+3=5，行10/11 被双重计数，5 不代表任何有意义的值）
+D1,PASS,BI:L4 = 14:12 ≠1:1
+E1,PASS,成员集无重复且 14 行
+E2,PASS,上一轮 d989930 也是 14 行（故行数校验看不出变化）｜实测=14
+E3,PASS,新旧成员集**不相等**（禁只核行数）
+E4,PASS,移出=['uc_announcement']
+E5,PASS,新增=['por_automate_position_info']
+E6,PASS,保留 13 行
+F1,PASS,uc_announcement → L1/非业务（应 L1/非业务）
+F2,PASS,por_automate_position_info → L2/业务（应 L2/业务）
+F3,PASS,公告已不在业务面
+F4,PASS,岗位表已在业务面
+G.电脑号信息,PASS,「电脑号信息」不在册（614 0 命中）
+G.岗位矩阵信息,PASS,「岗位矩阵信息」不在册（614 0 命中）
+G2.电脑号信息,PASS,「电脑号信息」不得出现在 L3 路径｜违例=无
+G2.岗位矩阵信息,PASS,「岗位矩阵信息」不得出现在 L3 路径｜违例=无
+H1,PASS,执笔件 14 行 = 复算 14 行
+H2,PASS,逐项 diff 零实质分歧｜分歧=无（格式差异 14 处已归一化）
