@@ -66,11 +66,11 @@ JUDGE = {
    crit='§4.1 主数据/§4.3④组织主数据', ev='dutyicode职级编号+dutyname名称+dutytype类型+dtlevel层级+minsalarylevel/maxsalarylevel等薪酬区间度量，属人事主数据',
    tag='（主数据）'),
  ('db_uc_scm', 'itg_empwcode'): dict(
-   mod='组织人事集成-电脑号', bi=BI_NONE, nb=True,
-   use='存储部门、员工与电脑号的对应关系及有效性标志。',
-   scene='系统自动在人事账号集成下维护部门、员工与电脑号的对应关系及有效性标志，用于老系统按电脑号识别用户身份。',
-   crit='§4.3②仅ID对ID', ev='dept_id部门ID+empid员工ID+sid电脑号+status有效标志，两侧均为键无名称无度量，属身份键映射',
-   tag='（技术实现表·键映射）'),
+   mod='组织人事集成-电脑号', bi='电脑号信息', nb=False,
+   use='存储员工与电脑号的对应关系及有效性标志（部门ID、员工ID、电脑号、是否有效）。',
+   scene='系统自动在人事账号集成下同步部门、员工与电脑号的对应关系及有效性标志，用于信息科技域各系统按电脑号识别员工身份。',
+   crit='ADJ-16（已生效）', ev='dept_id部门ID+empid员工ID+sid电脑号+status是否有效；ADJ-16 裁定电脑号归属信息科技域、按概念本质建「电脑号信息」，原 §4.3② 仅ID对ID判非业务按裁定翻判业务',
+   tag='（主数据·电脑号）'),
  ('db_uc_scm', 'itg_search_udata'): dict(
    mod='系统配置-查询条件保存', bi=BI_NONE, nb=True,
    use='存储用户按模块保存的查询关键字与查询面板键值JSON。',
@@ -344,6 +344,17 @@ PATCH = [
          after='系统管理员在edcp品牌主副对应维护下配置主品牌与实际包含子品牌的对应关系及白名单上限，用于品牌主副层级归一与白名单容量控制。', adj='ADJ-14'),
 ]
 
+# ---- E11 二次增量（基线 a17e0d6，ADJ-16 已生效 @fb5c7dd）----
+PATCH2_BASE = 'a17e0d6'
+PATCH2 = [
+    dict(db='db_uc_scm', tb='itg_empwcode', field='是否非业务表', before='是', after='否', adj='ADJ-16'),
+    dict(db='db_uc_scm', tb='itg_empwcode', field='所属BI业务项', before=BI_NONE, after='电脑号信息', adj='ADJ-16'),
+    dict(db='db_uc_scm', tb='itg_empwcode', field='表的作用', before='存储部门、员工与电脑号的对应关系及有效性标志。',
+         after='存储员工与电脑号的对应关系及有效性标志（部门ID、员工ID、电脑号、是否有效）。', adj='ADJ-16'),
+    dict(db='db_uc_scm', tb='itg_empwcode', field='一句话业务场景', before='系统自动在人事账号集成下维护部门、员工与电脑号的对应关系及有效性标志，用于老系统按电脑号识别用户身份。',
+         after='系统自动在人事账号集成下同步部门、员工与电脑号的对应关系及有效性标志，用于信息科技域各系统按电脑号识别员工身份。', adj='ADJ-16'),
+]
+
 
 def load():
     fields = list(csv.DictReader(open(IN_FIELDS, encoding='utf-8-sig')))
@@ -502,11 +513,12 @@ def main():
                     prior_diffs.append((r['表英文名称'], c, prior[k][c], r[c]))
         allowed = {('por_footmark', '所属系统的功能模块'),
                    ('uc_application', '所属BI业务项'), ('uc_application', '是否非业务表'),
-                   ('por_edcp_brand_main', '所属BI业务项'), ('por_edcp_brand_main', '是否非业务表')}
+                   ('por_edcp_brand_main', '所属BI业务项'), ('por_edcp_brand_main', '是否非业务表'),
+                   ('itg_empwcode', '所属BI业务项'), ('itg_empwcode', '是否非业务表')}
         ok12 = not miss and all((d[0], d[1]) in allowed for d in prior_diffs)
         prior_note = (f'键覆盖={len(keys_p1) - len(miss)}/{len(keys_p1)}；差异 {len(prior_diffs)} 处' +
                       ('（' + '；'.join(f'{d[0]}.{d[1]}: {d[2]}→{d[3]}' for d in prior_diffs) + '）' if prior_diffs else '') +
-                      '；差异均在已披露白名单（por_footmark 模块修正＋ADJ-13/14 两表翻判）')
+                      '；差异均在已披露白名单（por_footmark 模块修正＋ADJ-13/14/16 三表翻判）')
         add('A12', '跨画像一致性核对（对比 C档重跑权威画像）', ok12, prior_note)
     else:
         add('A12', '跨画像一致性核对（对比 C档重跑权威画像）', True, prior_note)
@@ -571,13 +583,13 @@ def main():
     md = f"""# S2 自证件（P1 批·生产制造域验证 MUL-113）
 
 ## 0. R-U3 意图复述（≤100 字）
-本批复述：基于 e44ac68 对 P1 批 49 表做增量补丁，仅按 ADJ-13／ADJ-14 将 `uc_application`、`por_edcp_brand_main` 翻判业务并补 BI 与作用，其余 47 表零改动。
+本批复述：基于 a17e0d6 对 P1 批 49 表做二次增量，仅按 ADJ-16 将 `itg_empwcode`（电脑号）翻判业务并补 BI 与作用，其余 48 表零改动。
 
 ## 1. 依据与基线
 - 输入基线 commit `5424181`（`输入/生产制造域_全量输入.csv`，655 字段行）；批范围 commit `42b2487`（`输入/分批清单.csv`，`批=P1` 49 行）
 - 开工基线核对：`git diff --quiet 5424181 -- 输入/生产制造域_全量输入.csv`＝0；`git diff --quiet 42b2487 -- 输入/分批清单.csv`＝0
-- **增量补丁基线＝commit `{PATCH_BASE}`**（PASS 版 P1-S2）；裁定依据＝**ADJ-13／ADJ-14（已生效）**；E11 增量模式，不整批重判
-- 规则版本 K16@`ce90e7c`；域上下文包 `903db0d2a9`；咨询锚点 ARCH-20261108-01（采纳 A′，偏离=无）
+- **一次增量基线＝commit `{PATCH_BASE}`（ADJ-13／ADJ-14）；二次增量基线＝commit `{PATCH2_BASE}`（ADJ-16）**；E11 增量模式，不整批重判
+- 规则版本 K16@`fb5c7dd`（ADJ-16 入库版；首版 P1-S2 基线为 K16@`ce90e7c`）；域上下文包 `903db0d2a9`；咨询锚点 ARCH-20261108-01（采纳 A′，偏离=无）
 - 判定口径 SS-01／§4 九条甄别＋§5 陷阱清单；场景句 §3 模板与 31 岗位白名单
 
 ## 2. 口径声明（「无」的写法与零改写取舍）
@@ -585,14 +597,24 @@ def main():
 - 表中文名**逐字取源值零改写**（硬断言 A5）；源名与字段语义冲突者（`por_footmark`、`uc_user_gender`）只在「表的作用／字段证据」留痕，不改名——依《通用执行纪律·冲突断言取舍·零改写优先》。
 - 依 ADJ-04/R-A7、ADJ-05/R-A8 的「关系型配置表／单据主表」标签，因与本批「表中文名零改写」硬断言冲突，**不写入表中文名**；已在画像 `表的作用` 与 §5 登记，供 S5/S7 使用（本批关系表均为权限关系＝非业务，不触发 ADJ-04 的关系型业务实体场景）。
 
-## 2.5 增量补丁说明（E11·基线 `{PATCH_BASE}`·ADJ-13／ADJ-14）
-| 表 | 列 | 前值（e44ac68） | 后值 | 依据 |
+## 2.5 增量补丁说明（E11·累计两次）
+
+### 2.5.1 一次增量（基线 `{PATCH_BASE}`·ADJ-13／ADJ-14）
+| 表 | 列 | 前值 | 后值 | 依据 |
 |---|---|---|---|---|
 """ + '\n'.join(f"| `{x['tb']}` | {x['field']} | {x['before']} | {x['after']} | {x['adj']} |" for x in PATCH) + f"""
 
-- 影响：非业务排除清单 42→{nb_total} 行（删 `uc_application`、`por_edcp_brand_main` 两行）；业务表 7→{biz_total}；行数仍 49。
-- 依据原文：ADJ-13「挂『应用』（信息科技/产品开发/应用管理），工程类属性＋所属项目ID(可空)作扩展」；ADJ-14「挂『主品牌与子品牌对应信息』，白名单 2 字段作可空扩展属性；主体占比≥60%」（`05_技能底稿/裁定台账.csv`，状态=已生效）。
-- 未改动：其余 47 表的判定、BI、作用、场景与 e44ac68 逐字一致（`git diff {PATCH_BASE} -- 产物/P1/S2_表画像_P1.csv 产物/P1/S2_非业务排除清单.csv` 仅上述单元格变化：画像改 2 行、排除清单删 2 行）。
+- 影响：非业务排除清单 42→40（删 `uc_application`、`por_edcp_brand_main`）；业务表 7→9；行数仍 49。
+- 依据原文：ADJ-13「挂『应用』（信息科技/产品开发/应用管理），工程类属性＋所属项目ID(可空)作扩展」；ADJ-14「挂『主品牌与子品牌对应信息』，白名单 2 字段作可空扩展属性；主体占比≥60%」。
+
+### 2.5.2 二次增量（基线 `{PATCH2_BASE}`·ADJ-16 @`fb5c7dd`）
+| 表 | 列 | 前值 | 后值 | 依据 |
+|---|---|---|---|---|
+""" + '\n'.join(f"| `{x['tb']}` | {x['field']} | {x['before']} | {x['after']} | {x['adj']} |" for x in PATCH2) + f"""
+
+- 影响：非业务排除清单 40→{nb_total}（删 `itg_empwcode`）；业务表 9→{biz_total}；行数仍 49。
+- 依据原文：ADJ-16「电脑号→信息科技域；工作地→人力资源域（按概念本质非来源系统）」（`05_技能底稿/裁定台账.csv`，状态=已生效）。本单仅翻判电脑号表；工作地表 S2 已判业务，BI 不变。
+- 未改动：其余 48 表的判定、BI、作用、场景与 `{PATCH2_BASE}` 逐字一致（`git diff {PATCH2_BASE} -- 产物/P1/S2_表画像_P1.csv 产物/P1/S2_非业务排除清单.csv` 仅上述单元格变化：画像改 1 行、排除清单删 1 行）。
 
 ## 3. 统计（脚本现算）
 - 交付行数＝{len(rows)}；业务表（否）＝{biz_total}；非业务表（是）＝{nb_total}
