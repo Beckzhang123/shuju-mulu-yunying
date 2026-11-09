@@ -1,0 +1,400 @@
+﻿层级,库,表,字段英文名,原字段中名,补全值,级位,命名性质,判据,结论,依据(备注截断)
+字段级,db_scm,bas_code_rule_dtl,code_rule_id,,编码规则ID,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根code=编码,rule=规则,id=标识;同前缀族锚sys_code_rule.name='编码规则名称'(明细表FK语义)"
+字段级,db_scm,bas_code_rule_dtl,code_rule_no,,编码规则编号,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,同前缀族锚sys_code_rule.name='编码规则名称'形态平行(no=编号)
+字段级,db_scm,bas_code_rule_dtl,code_begin_position,,编码起始位置,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'期初库存岗位'证伪(词根错配:code≠期初/begin≠库存);词根code=编码,begin=起始,position=位置;同表编码规则段位配置上下文"
+字段级,db_scm,bas_code_rule_dtl,code_end_position,,编码结束位置,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'调改结束日期岗位'证伪(词根错配);词根code=编码,end=结束,position=位置"
+字段级,db_scm,bas_code_rule_dtl,char_length,,字符长度,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根char=字符,length=长度;同表段位配置上下文"
+字段级,db_scm,bas_code_rule_dtl,code_type,,数据类型,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚×7表全批一致(cps_dict/sis_dict/scmp_dict/scm_dict/md_dict/cpp_dict/ssp_dict)
+字段级,db_scm,bas_code_rule_dtl,const_value,,常量,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'B低值易耗品'证伪(疑似取值示例混入);同名锚db_uc_new sys_code_rule.const_value='常量'+sys_searial_detail.const_value='常量'
+字段级,db_scm,bas_code_rule_dtl,date_format_value,,日期格式值,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'费用来源名称B低值易耗品'证伪(拼接串);词根date=日期,format=格式,value=值"
+字段级,db_scm,bas_code_rule_dtl,field_value,,字段值,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'B低值易耗品'证伪(取值示例混入);词根field=字段,value=值"
+字段级,db_scm,bas_code_rule_dtl,cut_begin_position,,截取起始位置,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'期初库存岗位'证伪;词根cut=截取,begin=起始,position=位置"
+字段级,db_scm,bas_code_rule_dtl,cut_end_position,,截取结束位置,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'调改结束日期岗位'证伪;词根cut=截取,end=结束,position=位置"
+字段级,db_scm,bas_code_rule_dtl,current_serial_date,,当前流水日期,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'当前版本号'证伪(与流水语义族冲突);近名锚db_uc_new sys_code_rule.cur_serial_date='当前流水日期'(cur=current缩写同义)
+字段级,db_scm,bas_code_rule_dtl,current_serial_no,,当前流水号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'当前版本号'证伪;近名锚cur_serial_no='当前流水号'(sys_code_rule/sys_searial_detail)
+字段级,db_scm,bas_code_rule_dtl,reset_mode,,重置方式,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'合作模式名称'证伪;同名锚sys_code_rule.reset_mode='重置方式(0=永不重置 1=按天重置 2=按月重置 3=按年重置)'取主语义
+字段级,db_scm,bas_code_rule_dtl,pad_char,,补位符,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚db_uc_new sys_code_rule.pad_char='补位符'
+字段级,db_scm,bas_code_rule_dtl,order_no,,序号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚cps_dict.order_no='序号'(全批dict族6库一致)
+字段级,db_scm,bas_code_rule_dtl,enable_flag,,"启用状态(1=启用,0=禁用)",回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空; R-N5非纯名(引用豁免/待判),PASS,"同库同名锚bas_billing_unit.enable_flag同值×2表(引用在册名保真,R-N5引用豁免)"
+字段级,db_scm,bas_code_rule_dtl,creator,,创建人,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚bas_billing_unit.creator='创建人'×2表
+字段级,db_scm,bas_code_rule_dtl,create_time,,创建时间,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·复核通过:同库bas_billing_unit.create_time='创建时间',全批create_time族一致"
+字段级,db_scm,bas_code_rule_dtl,modifier,,修改人,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·复核通过:同名锚db_uc_new sys_searial_detail.modifier='修改人',db_uc_scm uc_application.modifier='修改人'"
+字段级,db_scm,bas_code_rule_dtl,modify_time,,修改时间,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'修改时间创建时间'证伪(拼接串);同库同名锚bas_billing_unit.modify_time='修改时间'×2表
+字段级,db_scm,bas_code_rule_dtl,remarks,,备注,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表
+字段级,db_scm,bas_dict,dict_id,,字典ID,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根dict=字典,id=标识;族内sys_dict_dtl.dict_id='主表ID'佐证字典标识语义(本表为字典主表)"
+字段级,db_scm,bas_dict,dict_code,,编码,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚db_uc_new sys_dict.dict_code='编码';同库dict族cps_dict.code='编码'佐证
+字段级,db_scm,bas_dict,dict_name,,字典名称,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"同名锚票选:fmdm_dictionary_type.dict_name='字典名称'×2库 > sys_dict.dict_name='名称'×1,无平票"
+字段级,db_scm,bas_dict,app_no,,应用编号,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根app=应用,no=编号"
+字段级,db_scm,bas_dict,dict_level,,字典级别,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚sys_dict.dict_level='字典级别 (0=系统级…)'取主语义(枚举细节未证实不引入)
+字段级,db_scm,bas_dict,enable_flag,,"启用状态(1=启用,0=禁用)",回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空; R-N5非纯名(引用豁免/待判),PASS,同库同名锚bas_billing_unit.enable_flag同值×2表(引用在册名保真)
+字段级,db_scm,bas_dict,order_no,,序号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚cps_dict.order_no='序号'
+字段级,db_scm,bas_dict,creator,,创建人,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚bas_billing_unit.creator='创建人'
+字段级,db_scm,bas_dict,create_time,,创建时间,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同库bas_billing_unit.create_time='创建时间'
+字段级,db_scm,bas_dict,modifier,,修改人,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚modifier='修改人'(sys_searial_detail/uc_application)
+字段级,db_scm,bas_dict,modify_time,,修改时间,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'修改时间创建时间'证伪(拼接串);同库同名锚bas_billing_unit.modify_time='修改时间'
+字段级,db_scm,bas_dict,remarks,,备注,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表
+字段级,db_scm,bas_code_rule,code_rule_no,,编码规则编号,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,同前缀族锚sys_code_rule.name='编码规则名称'形态平行
+字段级,db_scm,bas_code_rule,code_rule_name,,编码规则名称,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,族锚db_uc_new sys_code_rule.name='编码规则名称'(code_rule_name=code_rule+name形态同构)
+字段级,db_scm,bas_code_rule,code_rule_type,,编码规则类型,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,同前缀族锚+词根type=类型
+字段级,db_scm,bas_code_rule,allow_manual_edit,,允许手动编辑,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'手动付款'证伪(词根错配);词根allow=允许,manual=手动,edit=编辑;同表编码规则配置上下文"
+字段级,db_scm,bas_code_rule,keep_continuous,,保留连续位数,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根keep=保留,continuous=连续;同表族serial_digits='流水位数'编码规则上下文"
+字段级,db_scm,bas_code_rule,order_no,,序号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚cps_dict.order_no='序号'
+字段级,db_scm,bas_code_rule,enable_flag,,"启用状态(1=启用,0=禁用)",回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空; R-N5非纯名(引用豁免/待判),PASS,同库同名锚bas_billing_unit.enable_flag同值×2表(引用在册名保真)
+字段级,db_scm,bas_code_rule,creator,,创建人,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚bas_billing_unit.creator='创建人'
+字段级,db_scm,bas_code_rule,create_time,,创建时间,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同库bas_billing_unit.create_time='创建时间'
+字段级,db_scm,bas_code_rule,modifier,,修改人,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚modifier='修改人'
+字段级,db_scm,bas_code_rule,modify_time,,修改时间,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'修改时间创建时间'证伪;同库同名锚bas_billing_unit.modify_time='修改时间'
+字段级,db_scm,bas_code_rule,remarks,,备注,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表
+字段级,scs_store_inspection,bas_dict,dict_id,,字典ID,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根dict=字典,id=标识;族内sys_dict_dtl.dict_id='主表ID'佐证"
+字段级,scs_store_inspection,bas_dict,dict_code,,编码,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚db_uc_new sys_dict.dict_code='编码';同库sis_dict.code='编码'佐证
+字段级,scs_store_inspection,bas_dict,dict_name,,字典名称,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"同名锚票选:'字典名称'×2库>'名称'×1,无平票;同库sis_dict.name='名称'语义佐证"
+字段级,scs_store_inspection,bas_dict,app_no,,应用编号,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根app=应用,no=编号"
+字段级,scs_store_inspection,bas_dict,dict_level,,字典级别,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚sys_dict.dict_level取主语义
+字段级,scs_store_inspection,bas_dict,enable_flag,,"启用状态(1=启用,0=禁用)",回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空; R-N5非纯名(引用豁免/待判),PASS,同库同名锚bas_billing_unit.enable_flag同值(引用在册名保真)
+字段级,scs_store_inspection,bas_dict,order_no,,序号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚sis_dict.order_no='序号'
+字段级,scs_store_inspection,bas_dict,creator,,创建人,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚bas_billing_unit.creator='创建人'
+字段级,scs_store_inspection,bas_dict,create_time,,创建时间,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同库sis_dict.create_time='记录创建时间'族一致
+字段级,scs_store_inspection,bas_dict,modifier,,修改人,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚modifier='修改人'
+字段级,scs_store_inspection,bas_dict,modify_time,,修改时间,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'修改时间创建时间'证伪;同库同名锚bas_billing_unit.modify_time='修改时间'
+字段级,scs_store_inspection,bas_dict,remarks,,备注,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表
+字段级,scs_qms,bas_dict,dict_id,,字典ID,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根dict=字典,id=标识;族内sys_dict_dtl.dict_id='主表ID'佐证"
+字段级,scs_qms,bas_dict,dict_code,,编码,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚db_uc_new sys_dict.dict_code='编码';同库scmp_dict.code='编码'佐证
+字段级,scs_qms,bas_dict,dict_name,,字典名称,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"同名锚票选:'字典名称'×2库>'名称'×1,无平票;同库scmp_dict.name='名称'语义佐证"
+字段级,scs_qms,bas_dict,app_no,,应用编号,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根app=应用,no=编号"
+字段级,scs_qms,bas_dict,dict_level,,字典级别,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,同名锚sys_dict.dict_level取主语义
+字段级,scs_qms,bas_dict,enable_flag,,"启用状态(1=启用,0=禁用)",回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空; R-N5非纯名(引用豁免/待判),PASS,同库同名锚bas_billing_unit.enable_flag同值(引用在册名保真)
+字段级,scs_qms,bas_dict,order_no,,序号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚scmp_dict/sis_dict.order_no='序号'
+字段级,scs_qms,bas_dict,creator,,创建人,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚bas_billing_unit.creator='创建人'
+字段级,scs_qms,bas_dict,create_time,,创建时间,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同库scmp_dict.create_time='记录创建时间'族一致
+字段级,scs_qms,bas_dict,modifier,,修改人,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚modifier='修改人'
+字段级,scs_qms,bas_dict,modify_time,,修改时间,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'修改时间创建时间'证伪;同库同名锚bas_billing_unit.modify_time='修改时间'
+字段级,scs_qms,bas_dict,remarks,,备注,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表
+字段级,oauth_center,sys_gateway_routes,createTime,,创建时间,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"词根create=创建,time=时间(驼峰变体);全批create_time族在册值一致(跨20+表)"
+字段级,oauth_center,sys_gateway_routes,updateTime,,更新时间,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"词根update=更新,time=时间(驼峰变体);同表createTime平行+全批update_time族一致"
+字段级,db_uc_new,sys_code_rule,if_date_code,,是否日期编码,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根if=是否,date=日期,code=编码;同表cur_serial_date='当前流水日期'/reset_mode='重置方式(按天/月/年)'上下文=编码是否含日期开关"
+字段级,db_uc_new,sys_code_rule,code_rule_no,,编码规则编号,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,同表name='编码规则名称'前缀形态平行(no=编号)
+字段级,db_uc_new,bas_photo_maintence,update_time,,记录更新时间,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'创建时间'证伪(update语义冲突,同表已有create_time='建档时间');同库同名锚bas_brand_company.update_time='记录更新时间'"
+字段级,db_uc_new,sys_user,phone_captcha,,手机验证码,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根phone=手机,captcha=验证码;同表phone_number='手机号码'前缀佐证"
+字段级,db_uc_new,sys_searial_detail,id,,ID,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚id='ID'×19表
+字段级,db_uc_new,sys_searial_detail,cur_serial_no,,当前流水号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,同库同名锚sys_code_rule.cur_serial_no='当前流水号'
+字段级,db_uc_new,sys_user_privilege_info,data_id,,数据ID,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'数据同步标志(1=同步 0=不同步)'证伪(与同表data_name='数据名称'/data_type='数据类型'同族语义冲突);同名锚portal por_privilege_info.data_id='数据ID'×5表
+字段级,portal,por_footmark,menu_path,,菜单路径,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=①存档自愈·值'menupath'证伪(未汉化拼接);同表menu_前缀族锚menu_code='菜单编码'/menu_name='菜单名称'/icon='菜单图标'
+字段级,crm_gateway,tbl_app_api_relation_info,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_app_api_relation_info,app_id,,应用ID,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"同名锚scs_qms api_app_url_relation.app_id='应用ID'+portal系'应用id'×4,取规范形式'应用ID'"
+字段级,crm_gateway,tbl_ip_control_policy,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_ip_control_policy,app_key,,应用key,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"词根app=应用,key=密钥/键;跨库同名近义锚outside_interface_db tbl_platform_push_message.app_key='平台应用key'"
+字段级,crm_gateway,tbl_api_history,is_in_service,,是否运行中,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"同表id行原值注释='是否运行中'疑错位指向本字段(原值保真不改写,源注释可疑)+词根in_service=服务运行"
+字段级,crm_gateway,tbl_api_info,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_group_variables,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_rate_control,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_rate_control,ver,,版本号,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·值'编码版本号'证伪('编码'前缀无据);同库同名锚ver='版本号'×6表(tbl_api_info/tbl_api_history等)
+字段级,crm_gateway,tbl_rate_control,description,,描述,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:同名锚oauth_center sys_gateway_routes.description='描述'
+字段级,crm_gateway,tbl_rate_control,created_user,,创建人,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'创建时间'证伪(user≠time词根错配);词根created=创建,user=人;同表created_time='创建时间'平行;泛库creator='创建人'惯例"
+字段级,crm_gateway,tbl_rate_control,created_time,,创建时间,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=③词根合成·复核通过:全批create_time族一致
+字段级,crm_gateway,tbl_rate_control,updated_user,,更新人,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['修改人'],FAIL或留痕,存档原级=③词根合成·值'更新时间'证伪(user≠time词根错配);同表updated_time='更新时间'平行+词根user=人
+字段级,crm_gateway,tbl_rate_control,updated_time,,更新时间,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['修改时间'],FAIL或留痕,存档原级=③词根合成·值'更新时间创建时间'证伪(拼接串);同表created_time='创建时间'形态平行+跨库UPDATE_TIME='更新时间'惯例
+字段级,crm_gateway,tbl_rate_control,status,,状态 是否有效,回填(③级),引用在册名,§3.3补全值≠表名截断; 依据非空; R-N5非纯名(引用豁免/待判),PASS,"同库同名锚status='状态 是否有效'×11表(引用在册名保真,R-N5引用豁免)"
+字段级,crm_gateway,tbl_stage_info,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_api_group,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_app_info,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_rate_api_relation_info,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_rate_api_relation_info,created_user,,创建人,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=③词根合成·值'创建时间'证伪(user≠time);词根created=创建,user=人;同库created_time族平行"
+字段级,crm_gateway,tbl_ip_api_relation_info,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,crm_gateway,tbl_group_stages,id,,ID,推断(④级),引用在册名,§3.3补全值≠表名截断; 依据非空; Cq1同库同字段值不一致: 本库原值面=['是否运行中'],FAIL或留痕,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+字段级,db_uc_scm,itg_search_udata,id,,ID,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=①存档自愈·复核通过:同库同名锚id='ID'×17表
+字段级,db_uc_scm,uc_search_udata,id,,ID,存档(①级·复核通过),引用在册名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=①存档自愈·复核通过:同库同名锚id='ID'×17表
+字段级,db_uc_scm,uc_resource,is_allprjs,,是否全部项目,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=①存档自愈·值'是否allprjs'证伪(未汉化);词根is=是否,all=全部,prjs=projects=项目;同表prj_code='所属项目'佐证"
+字段级,db_uc_scm,uc_application,js_url,,JS地址,推断(④级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,"存档原级=①存档自愈·值'jsurl'证伪(未汉化);词根js=JS脚本,url=地址;同表app_url='工程url'/image_url='图标路径'上下文"
+字段级,portal_02,por_footmark,menu_path,,菜单路径,回填(③级),新建名,§3.3补全值≠表名截断; 依据非空,PASS,存档原级=①存档自愈·值'menupath'证伪(未汉化拼接);同表menu_前缀族锚menu_code='菜单编码'/menu_name='菜单名称'/icon='菜单图标'(portal同构)
+表级,ai,t_ai_feedback,(表级),AI解读用户反馈表,AI解读用户反馈表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,app_dcp,dcp_mpush_sql_cfg,(表级),推送数据简报sql配置表,推送数据简报sql配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,app_dcp,dcp_system_description,(表级),系统说明配置表,系统说明配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,app_dcp,dcp_user_menu_permission,(表级),用户菜单权限分配表,用户菜单权限分配表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,app_dcp,dcp_user_permission,(表级),用户数据权限分配表,用户数据权限分配表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_api_group,(表级),API分组表,API分组表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_api_history,(表级),发布版本历史表,发布版本历史表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_api_info,(表级),API表,API表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_app_api_relation_info,(表级),APP API关联表,APP API关联表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,crm_gateway,tbl_app_info,(表级),应用管理表,应用管理表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_group_stages,(表级),API环境管理,API环境管理,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_group_variables,(表级),API环境变量表,API环境变量表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_ip_api_relation_info,(表级),ip访问控制api关联表,ip访问控制api关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_ip_control_policy,(表级),ip访问控制策略表,ip访问控制策略表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_rate_api_relation_info,(表级),流量控制api关联表,流量控制api关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_rate_control,(表级),流量控制表,流量控制表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_stage_info,(表级),API环境管理,API环境管理,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,crm_gateway,tbl_user,(表级),用户登录表,用户登录表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,bas_billing_unit,(表级),开票单位,开票单位,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,bas_billing_unit_new,(表级),开票单位,开票单位,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,bas_code_rule,(表级),编码规则主表,编码规则主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,bas_code_rule_dtl,(表级),编码规则从表,编码规则从表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,bas_dict,(表级),字典主表,字典主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,bl_bill_review,(表级),复核单表,复核单表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,cps_dict,(表级),核价字典表,核价字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,cps_file,(表级),附件表,附件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,cps_user_column,(表级),用户页面展示字段配置,用户页面展示字段配置,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,mysql_sequence,(表级),序列表,序列表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,pro_attribute_pool,(表级),产品属性池主表,产品属性池主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_scm,quoted_price_factory_relationship,(表级),报价单生产工厂关系表,报价单生产工厂关系表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,bas_brand_company,(表级),品牌部与生产商关系,品牌部与生产商关系,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,bas_photo_maintence,(表级),图片维护,图片维护,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_code_rule,(表级),编码规则表,编码规则表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_code_rule_dtl,(表级),编码规则从表,编码规则从表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_company,(表级),租赁公司表,租赁公司表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_data_privilege,(表级),数据权限主表,数据权限主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_dict,(表级),数据字典主表,数据字典主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_dict_dtl,(表级),数据字典细表,数据字典细表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_favorite,(表级),用户收藏夹,用户收藏夹,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_notice,(表级),公告列表,公告列表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_organization,(表级),组织机构表,组织机构表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_project,(表级),项目表,项目表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_resource,(表级),资源表,资源表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_resource_permission,(表级),资源权限值表,资源权限值表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_role_resource,(表级),角色资源表,角色资源表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_searial_detail,(表级),流水详情表,流水详情表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_user,(表级),用户表,用户表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_user_monitor,(表级),用户连接监控表,用户连接监控表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_user_permission,(表级),用户权限表,用户权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_user_privilege,(表级),用户特权表,用户特权表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_user_privilege_info,(表级),用户数据权限配置数据,用户数据权限配置数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_user_project,(表级),用户产品表,用户产品表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_new,sys_user_role,(表级),用户角色表,用户角色表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,bl_wms_welfare_shoe_in,(表级),福利鞋包入库单主表,福利鞋包入库单主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,bl_wms_welfare_shoe_in_dtl,(表级),福利鞋入库单从表,福利鞋入库单从表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,bl_wms_welfare_shoe_out,(表级),福利鞋包出库单主表,福利鞋包出库单主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,bl_wms_welfare_shoe_out_dtl,(表级),福利鞋包出库单从表,福利鞋包出库单从表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,itg_dutylevel,(表级), 职级表, 职级表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,db_uc_scm,itg_empwcode,(表级),电脑号表,电脑号表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,itg_search_udata,(表级),用户保存查询条件,用户保存查询条件,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,itg_worksite,(表级),工作地,工作地,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_announcement,(表级),公告表,公告表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_application,(表级),应用工程表,应用工程表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_data_privilege,(表级),数据权限配置表,数据权限配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_favorite,(表级),用户收藏夹,用户收藏夹,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_project,(表级),项目表,项目表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_resource,(表级),资源表,资源表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_role_resource_permisson,(表级),角色资源权限,角色资源权限,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_search_udata,(表级),用户保存查询条件,用户保存查询条件,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user,(表级),用户表,用户表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_brand,(表级),用户品牌权限表,用户品牌权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_brand_sub,(表级),用户品牌权限表,用户品牌权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_category,(表级),用户大类权限表,用户大类权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_division,(表级),用户事业部权限表,用户事业部权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_factory,(表级),用户厂区权限表,用户厂区权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_gender,(表级),用户性别关系维护表,用户性别关系维护表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_last_online,(表级),用户在线历史表,用户在线历史表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_material_type,(表级),用户物料类型权限表,用户物料类型权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_online,(表级),用户在线表,用户在线表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,db_uc_scm,uc_user_permission,(表级),用户权限（含角色权限集合和用户特殊权限）,用户权限（含角色权限集合和用户特殊权限）,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,mdm_db,ecommerce_brand_detail_mdm_relation,(表级),电商-主数据品牌关系表,电商-主数据品牌关系表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,mdm_db,express_company,(表级),快递公司表,快递公司表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,oauth_center,sys_gateway_routes,(表级),服务网关路由表,服务网关路由表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,aikucun_update_address,(表级),爱库存修改地址表,爱库存修改地址表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,base_code_dict,(表级),编码字典,编码字典,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_activity_aikucun,(表级),爱库存的活动表,爱库存的活动表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_area_jingdong2,(表级),京东地址库表,京东地址库表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_area_vip,(表级),唯品会地址表,唯品会地址表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_consign,(表级),分销发货,分销发货,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_jdself_sku,(表级),京东自营店铺SKU表,京东自营店铺SKU表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_jit_po,(表级),PO单列表,PO单列表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_jit_price,(表级),拣货商品价格列表,拣货商品价格列表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_jit_schedule,(表级),档期信息,档期信息,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_jitx_consign,(表级),JITX发货表,JITX发货表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_jitx_wms_cancel,(表级),唯品会JITX取消表,唯品会JITX取消表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,chain_sku,(表级),分销店铺SKU表,分销店铺SKU表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,platform_push_message,(表级),平台消息对接表,平台消息对接表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,platform_push_message_history,(表级),平台消息对接表,平台消息对接表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,sysmgt_authorization,(表级),角色授权表,角色授权表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,sysmgt_belle_area,(表级),BELLE地址表,BELLE地址表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,sysmgt_privilege,(表级),人员授权表,人员授权表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,sysmgt_resource_category,(表级),资源类别表,资源类别表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,sysmgt_user,(表级),用户表,用户表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_area2,(表级),淘宝地址库表,淘宝地址库表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_commodity,(表级),淘宝商品表,淘宝商品表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_consign,(表级),淘宝发货,淘宝发货,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_exchange,(表级),天猫换货单,天猫换货单,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_exchange_consign,(表级),淘宝发货,淘宝发货,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_exchange_suit,(表级),淘宝套装换货单,淘宝套装换货单,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_seller_address,(表级),淘宝店铺地址库,淘宝店铺地址库,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,taobao_sku,(表级),淘宝店铺SKU表,淘宝店铺SKU表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,tbl_platform_body,(表级),平台报文表,平台报文表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,outside_interface_db,tbl_platform_push_message,(表级),平台消息对接表,平台消息对接表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_announcement_info,(表级),公告详情,公告详情,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_automate_dictionary,(表级),自动化生成岗位字典表,自动化生成岗位字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_automate_position_info,(表级),excel生成原始岗位表,excel生成原始岗位表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_automate_primitive_position,(表级),原始岗位表,原始岗位表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_automate_primitive_position_system_detail,(表级),原始岗位系统权限表,原始岗位系统权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_bpc_msg_record,(表级),权限中台下发消息表,权限中台下发消息表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_custom_privilege,(表级),自定义权限表,自定义权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_data_privilege,(表级),数据权限主表,数据权限主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_dd_app_system_user,(表级),钉钉app_system_user关系表,钉钉app_system_user关系表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_dd_app_user,(表级),钉钉app_user关系表,钉钉app_user关系表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_dictionary_data,(表级),数据字典表,数据字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_edcp_brand_main,(表级),edcp-品牌配置表,edcp-品牌配置表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,portal,por_footmark,(表级),浏览历史表,浏览历史表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_major_user_auth,(表级),重点用户权限表,重点用户权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_privilege_info,(表级),角色数据权限配置数据,角色数据权限配置数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_privilege_info_20221101,(表级),角色数据权限配置数据,角色数据权限配置数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_privilege_info_bk20230717,(表级),角色数据权限配置数据,角色数据权限配置数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_privilege_info_bk20240508,(表级),角色数据权限配置数据,角色数据权限配置数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_privilege_source_conf,(表级),用户权限接口源配置表,用户权限接口源配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_privilege_user_group,(表级),用户组,用户组,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_prompt_info,(表级),提示词管理表,提示词管理表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_sys_role_resource,(表级),角色资源表,角色资源表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_sys_role_resource_20221101,(表级),角色资源表,角色资源表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_sys_role_resource_bk20240424,(表级),角色资源表,角色资源表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_system_role_sub_admin_info,(表级),角色二级管理员关联表,角色二级管理员关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_user_expand_permission,(表级),拓展权限表,拓展权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_user_index_privilege,(表级),用户指标设置表,用户指标设置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_user_index_privilege_20221201,(表级),用户指标设置表,用户指标设置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal,por_user_wholesaler_privilege,(表级),批发客户权限配置表,批发客户权限配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_automate_dictionary,(表级),自动化生成岗位字典表,自动化生成岗位字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_automate_position_info,(表级),excel生成原始岗位表,excel生成原始岗位表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_automate_primitive_position,(表级),原始岗位表,原始岗位表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_automate_primitive_position_system_detail,(表级),原始岗位系统权限表,原始岗位系统权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_bpc_msg_record,(表级),权限中台下发消息表,权限中台下发消息表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_custom_privilege,(表级),自定义权限表,自定义权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_data_privilege,(表级),数据权限主表,数据权限主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_dd_app_system_user,(表级),钉钉app_system_user关系表,钉钉app_system_user关系表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_dd_app_user,(表级),钉钉app_user关系表,钉钉app_user关系表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_dictionary_data,(表级),数据字典表,数据字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_edcp_brand_main,(表级),edcp-品牌配置表,edcp-品牌配置表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,portal_02,por_footmark,(表级),浏览历史表,浏览历史表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_privilege_info,(表级),角色数据权限配置数据,角色数据权限配置数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_privilege_info_bk20230717,(表级),角色数据权限配置数据,角色数据权限配置数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_privilege_source_conf,(表级),用户权限接口源配置表,用户权限接口源配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_privilege_user_group,(表级),用户组,用户组,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_sys_role_resource,(表级),角色资源表,角色资源表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_system_role_sub_admin_info,(表级),角色二级管理员关联表,角色二级管理员关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_user_expand_permission,(表级),拓展权限表,拓展权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_user_index_privilege,(表级),用户指标设置表,用户指标设置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,portal_02,por_user_wholesaler_privilege,(表级),批发客户权限配置表,批发客户权限配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,base_brand_image_info,(表级),品牌形象资料主表,品牌形象资料主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,base_material_item,(表级),物料管理项目表,物料管理项目表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,base_operator_userinfo_dtl,(表级),经办人品牌地区权限表,经办人品牌地区权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,base_operator_userinfo_dtl_20250321,(表级),经办人品牌地区权限表,经办人品牌地区权限表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,base_organ_normal_managing,(表级),标准行政架构与管理分区关联表,标准行政架构与管理分区关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,base_tasktemplate_dtl_20250321,(表级),施工任务模板明细表,施工任务模板明细表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,biz_ap_change_main,(表级),应付变更单主表,应付变更单主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,biz_project_design_copy1,(表级),图纸设计交流表,图纸设计交流表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,biz_project_oaprocess_main,(表级),OA流程单主表,OA流程单主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,biz_project_plan,(表级),项目计划表,项目计划表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,cp_announcement,(表级),公告主数据,公告主数据,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,cp_custom_tag,(表级),集采供应商自定义标记表,集采供应商自定义标记表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,cp_custom_tag_ref,(表级),集采供应商自定义标记关联表,集采供应商自定义标记关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,cpp_dict,(表级),cpp字典表,cpp字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,cpp_file,(表级),附件表,附件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,fmdm_dictionary_data,(表级),字典数据表,字典数据表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,fmdm_dictionary_type,(表级),字典类型表,字典类型表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,im_msg_config_receiving_record,(表级),消息规则接收记录表,消息规则接收记录表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,mysql_sequence,(表级),序列,序列,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,nc_managing_city,(表级),NC管理城市,NC管理城市,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,nc_org_orgs,(表级),NC_项目组织表,NC_项目组织表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,org_operate,(表级),运营组织表,运营组织表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,org_operate_organ,(表级),运营组织架构表,运营组织架构表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,org_organ_region,(表级),org_地区信息表,org_地区信息表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,project_spare_part,(表级),市场营销项目配件表,市场营销项目配件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,sys_auto_noa,(表级),单号自动编号表,单号自动编号表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,tbl_rule,(表级),规则表,规则表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,tbl_rule_action,(表级),规则执行动作表,规则执行动作表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_cpp,tbl_rule_brand,(表级),规则品牌关联表,规则品牌关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,btc_test_item,(表级),检测项目表,检测项目表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,btc_test_item_category,(表级),检测项目类型表,检测项目类型表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,executive_standard,(表级),执行标准表,执行标准表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,executive_standard_attr,(表级),执行标准属性表,执行标准属性表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,fmdm_dictionary_data,(表级),字典数据表,字典数据表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,fmdm_dictionary_type,(表级),字典类型表,字典类型表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,md_dict,(表级),scmp字典表,scmp字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,md_file,(表级),附件表,附件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,nc_managing_city,(表级),NC管理城市,NC管理城市,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,nc_org_orgs,(表级),NC_项目组织表,NC_项目组织表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,org_all_unit_merge,(表级),内外部员组织合并表,内外部员组织合并表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,org_operate,(表级),运营组织表,运营组织表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,org_operate_group,(表级),运营组织分组表,运营组织分组表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,org_operate_organ,(表级),运营组织架构表,运营组织架构表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,org_organ_business_company_region,(表级),工商公司地区明细表,工商公司地区明细表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,org_organ_region,(表级),org_地区信息表,org_地区信息表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,pro_attribute_pool,(表级),产品属性池主表,产品属性池主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,project_spare_part,(表级),市场营销项目配件表,市场营销项目配件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,sync_feedback_track_confg,(表级),系统数据同步反馈跟踪表,系统数据同步反馈跟踪表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,warehouse_events,(表级),中转仓事件记录总表,中转仓事件记录总表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_master_data,warehouse_schedule_sheet,(表级),中转仓成功设置排程事件记录表,中转仓成功设置排程事件记录表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,api_app_url_relation,(表级),api接口应用和URL的关系表,api接口应用和URL的关系表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,api_url,(表级),api接口配置表,api接口配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,asn_deal_pool,(表级),异步单据处理池,异步单据处理池,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,asn_deal_pool_ok,(表级),异步单据处理池(完成),异步单据处理池(完成),原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_qms,bas_billing_unit,(表级),开票单位,开票单位,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,bas_dict,(表级),字典主表,字典主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,brand_logo,(表级),品牌部logo表,品牌部logo表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,btc_test_apply_sheet,(表级),百丽检测申请单,百丽检测申请单,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,btc_test_item,(表级),检测项目表,检测项目表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,btc_test_item_category,(表级),检测项目类型表,检测项目类型表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,btc_test_item_maintain,(表级),检验项目维护,检验项目维护,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,btc_test_item_sheet_result,(表级),实验室检验单检验项目结果,实验室检验单检验项目结果,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,ding_notice_person,(表级),钉钉消息模板@人员配置表,钉钉消息模板@人员配置表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_qms,district_sampling_process_fas,(表级),地区抽检处理FAS信息,地区抽检处理FAS信息,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,executive_standard,(表级),执行标准表,执行标准表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,executive_standard_attr,(表级),执行标准属性表,执行标准属性表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,field_sequence,(表级),字段排序,字段排序,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,im_msg_config_receiving_record,(表级),消息规则接收记录表,消息规则接收记录表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,im_msg_config_receiving_record_history,(表级),消息规则接收记录表,消息规则接收记录表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,mysql_sequence,(表级),序列表,序列表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,number_range,(表级),数值范围表,数值范围表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,org_organ_region,(表级),org_地区信息表,org_地区信息表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,pro_attribute_pool,(表级),产品属性池主表,产品属性池主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,quality_result_cancel_sheet,(表级),取消/恢复验货结果单,取消/恢复验货结果单,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_qms,quality_result_warning,(表级),检测报告结论预警表,检测报告结论预警表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,quality_sync_check_data,(表级),质检报告同步检查数据表,质检报告同步检查数据表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,quality_sync_check_pull,(表级),质检报告同步检查拉取表,质检报告同步检查拉取表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,quality_sync_check_remind,(表级),质检报告同步检查提醒表,质检报告同步检查提醒表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,quality_sync_check_result,(表级),质检报告同步检查比对表,质检报告同步检查比对表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,repair_indicator_report,(表级),返修指标报表,返修指标报表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,rule_action,(表级),规则动作表,规则动作表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,rule_condition,(表级),规则条件表,规则条件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,scmp_dict,(表级),scmp字典表,scmp字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,sis_dict,(表级),scmp字典表,scmp字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,warehouse_brand_chat,(表级),复检推送群配置表,复检推送群配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,warehouse_inspection_exclude_sheet,(表级),质检箱号排除单据表,质检箱号排除单据表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,warehouse_inspection_sheet_extension,(表级),中转仓验货单拓展表,中转仓验货单拓展表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_qms,warehouse_sampling_ratio,(表级),抽检比例配置表,抽检比例配置表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,brand_evaluation_sheet_bak202404,(表级),品牌评分表,品牌评分表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,cp_apply_info,(表级),集采供应商审核单表,集采供应商审核单表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,cp_compliance,(表级),集采供应商合规性表,集采供应商合规性表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,cp_cooperation_case,(表级),集采供应商合作案例表,集采供应商合作案例表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,cp_cooperation_situation,(表级),集采供应商合作情况表,集采供应商合作情况表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,cp_custom_tag,(表级),集采供应商自定义标记表,集采供应商自定义标记表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,cp_custom_tag_ref,(表级),集采供应商自定义标记关联表,集采供应商自定义标记关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,cp_template_business_classify_rel,(表级),集采供应商模版-业务分类关系表,集采供应商模版-业务分类关系表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,ding_user_info,(表级),钉钉用户表,钉钉用户表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,draft_cp_compliance,(表级),草稿-集采供应商合规性表,草稿-集采供应商合规性表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,draft_cp_cooperation_case,(表级),草稿-集采供应商合作案列表,草稿-集采供应商合作案列表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,draft_cp_cooperation_situation,(表级),草稿-集采供应商合作情况表,草稿-集采供应商合作情况表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,field_info,(表级),字段表,字段表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,org_organ_business_company_region,(表级),工商公司地区明细表,工商公司地区明细表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,pbag,(表级),旧集采-工程供应商主表,旧集采-工程供应商主表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,pro_attribute_pool,(表级),产品属性池主表,产品属性池主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,scm_dict,(表级),scmp字典表,scmp字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,srm_custom_tag,(表级),自定义标记表,自定义标记表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,srm_draft_visible_brand,(表级),草稿-供应商可见品牌表,草稿-供应商可见品牌表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,srm_factory_group,(表级),工厂协同群-群主表,工厂协同群-群主表,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,srm_factory_group_brand,(表级),工厂协同群-品牌关系(SRM群用),工厂协同群-品牌关系(SRM群用),原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,srm_factory_group_compensate,(表级),工厂协同群-关系表写入失败补偿,工厂协同群-关系表写入失败补偿,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,srm_factory_group_tier1,(表级),工厂协同群-一级供应商关系,工厂协同群-一级供应商关系,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,srm_factory_group_tier2,(表级),工厂协同群-二级工厂关系,工厂协同群-二级工厂关系,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_scm,tbl_rule,(表级),规则表,规则表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,tbl_rule_action,(表级),规则执行动作表,规则执行动作表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,tbl_rule_brand,(表级),规则品牌关联表,规则品牌关联表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_scm,tbl_rule_snapshot,(表级),规则快照表（处罚单引用）,规则快照表（处罚单引用）,原值(①级),原值,R-N5非纯名(原值保真·登记脏面),PASS,"R-N5非纯名,已列脏面清单(原值保真不改写)"
+表级,scs_ssp,box_factory_relation,(表级),箱号工厂关系表,箱号工厂关系表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_ssp,im_msg_config_receiving_record,(表级),消息规则接收记录表,消息规则接收记录表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_ssp,mysql_sequence,(表级),序列表,序列表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_ssp,org_organ_region,(表级),org_地区信息表,org_地区信息表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_ssp,ssp_dict,(表级),ssp字典表,ssp字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_ssp,ssp_file,(表级),附件表,附件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_store_inspection,bas_billing_unit,(表级),开票单位,开票单位,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_store_inspection,bas_dict,(表级),字典主表,字典主表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_store_inspection,sis_dict,(表级),scmp字典表,scmp字典表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_store_inspection,sis_inspection_task,(表级),稽查任务表,稽查任务表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_store_inspection,sis_inspection_task_mat,(表级),稽查任务关联sku表,稽查任务关联sku表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_tds,seal_info,(表级),报告模板表,报告模板表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
+表级,scs_tds,tds_file,(表级),附件表,附件表,原值(①级),原值,S0一致+S0字段件同键+行数相符+R-N5纯度,PASS,
