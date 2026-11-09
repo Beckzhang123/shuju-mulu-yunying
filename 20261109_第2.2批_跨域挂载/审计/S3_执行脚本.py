@@ -735,9 +735,18 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
                    ev=len(ev_rows), matched=len(matched), l4names=l4names, n614=n614)
 
 if __name__ == '__main__':
+    verify_only = '--verify-only' in sys.argv
     objs, ents, rows, s2, evm, s0m, s1f, af = build()
-    p_out, p_s5, n5 = write_outputs(objs, ents, rows, s2, evm, s0m, s1f, af)
-    out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
+    p_out = os.path.join(WS, '产物/S3_L4归属候选.csv')
+    p_s5  = os.path.join(WS, '产物/S3_转S5终裁清单.csv')
+    if verify_only:
+        # 只校验**磁盘上已交付的产物**，不重新生成——这是唯一能发现"交付件被改坏"的模式
+        out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
+        n5 = len([x for x in out_rows if x.get('通道') == 'SP3转S5'])
+        print('校验模式：直接读产物 %s（行数 %d）' % (p_out, len(out_rows)))
+    else:
+        p_out, p_s5, n5 = write_outputs(objs, ents, rows, s2, evm, s0m, s1f, af)
+        out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
     A, M = build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out)
     p_a = os.path.join(WS, '审计/S3_自证件_快速版.csv')
     with open(p_a, 'w', encoding='utf-8-sig', newline='') as f:
@@ -745,7 +754,7 @@ if __name__ == '__main__':
         w.writeheader(); w.writerows(A)
     fails = [a for a in A if a['结论'] == 'FAIL']
     print('产物:', p_out)
-    print('S5清单:', p_s5, '行数', n5)
+    print('S5清单行数:', n5)
     print('自证件:', p_a, '断言 %d 条，FAIL %d 条' % (len(A), len(fails)))
     for a in fails: print('  FAIL', a['编号'], a['断言'], '期望', a['期望'], '实测', a['实测'])
     print('指标:', {k: (dict(v) if isinstance(v, C.Counter) else v) for k, v in M.items() if k != 'l4names'})
