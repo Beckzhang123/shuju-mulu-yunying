@@ -259,7 +259,7 @@ def main(s7_commit: str, baseline: str = "a89f394"):
         wb = openpyxl.load_workbook(out)
         ws = wb[wb.sheetnames[0]]
         for i, src in enumerate(rows, 1):
-            ws.append(row12(src, i, i <= len(l4_rows_src)))
+            ws.append(row12(src, i, vi == 1 and i <= len(l4_rows_src)))
         wb.save(out)
         vol_files.append((out, len(rows)))
 
