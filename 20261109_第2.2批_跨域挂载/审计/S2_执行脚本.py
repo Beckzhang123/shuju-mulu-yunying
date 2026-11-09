@@ -267,14 +267,21 @@ def main():
     add("A4", "互斥双向（是⇒BI=无 且 否⇒BI≠无）", "违例 %d + %d" % (len(fwd), len(bwd)), "0 + 0",
         not fwd and not bwd)
 
-    # A4b（F1 新增·致命项回归）非业务表 ⟹ 处置类∈{T2,EXCLUDE}，禁 NORMAL
+    # A4b（F1 新增·致命项回归）非业务表 => 处置类 in {T1,T2,EXCLUDE}，禁 NORMAL
     # 依据：SKILL §10 非业务列是下游直接过滤（技术表不进挂载）；R-A21 NORMAL=有业务语义正常挂接。
-    # 两列同行互斥 ⇒ 非业务表若填 NORMAL，S3/S4 会收到互相否定的指令（MUL-140 质检 F1/F2）。
+    # 两列同行互斥 => 非业务表若填 NORMAL，S3/S4 会收到互相否定的指令（MUL-140 质检 F1/F2）。
+    # H1 修（MUL-158）：原断言写死可集 {T2,EXCLUDE}，漏了 R-A21b@441b10c 明确的「是 ∧ T1 亦合法」
+    # （非业务判定管「是否进匹配流程」，T1 是「挂靠而非自立 L3」，二者不同层）。按 R-A21b 修正。
     nb_normal = [(r[8], r[0]) for r in ev_rows if r["是否非业务表"] == "是" and r["终裁处置类"] == "NORMAL"]
     nb_dist = Counter(r["终裁处置类"] for r in ev_rows if r["是否非业务表"] == "是")
-    add("A4b", "非业务表 ⟹ 处置类∈{T2,EXCLUDE}（禁 NORMAL 同行矛盾；对齐 2.3 批口径）",
-        "非业务∧NORMAL %d ／ 非业务分布 %s" % (len(nb_normal), dict(sorted(nb_dist.items()))),
-        "0 且分布⊆{T2,EXCLUDE}", not nb_normal and set(nb_dist) <= {"T2", "EXCLUDE"})
+    add("A4b", "非业务表 => 处置类 in {T1,T2,EXCLUDE}（禁 NORMAL 同行矛盾；R-A21b@441b10c 口径）",
+        "非业务∧NORMAL %d / 非业务分布 %s" % (len(nb_normal), dict(sorted(nb_dist.items()))),
+        "0 且分布包含于 {T1,T2,EXCLUDE}", not nb_normal and set(nb_dist) <= {"T1", "T2", "EXCLUDE"})
+
+    # A4b2（H1 修·MUL-158 新增）业务表 => 处置类 != EXCLUDE（R-A21b 反向约束）
+    biz_exclude = [(r[8], r[0]) for r in ev_rows if r["是否非业务表"] == "否" and r["终裁处置类"] == "EXCLUDE"]
+    add("A4b2", "业务表 => 处置类 != EXCLUDE（R-A21b 反向：EXCLUDE 仅限无业务归属技术表）",
+        "业务∧EXCLUDE %d" % len(biz_exclude), "0", not biz_exclude)
 
     # A4c（F7 新增）F1 冲突面的 11 张（原 5 张空留痕＋6 张改类）与全部非业务表、非 cms 1:1 面业务表
     # 必须有留痕。不要求「全部 72 行都写 note」——无观察项的表硬写 note 只会产生凑数文本（R-A27 同类）。
@@ -457,6 +464,53 @@ def main():
     with open(out_csv, "rb") as f:
         md5 = hashlib.md5(f.read()).hexdigest()
     add("A21", "产物 S2_表画像.csv md5 留痕（跨容器可复算）", md5, "见交付评论", True)
+
+    # A22（H1 修·MUL-158 新增）改判行「证据-终裁」同向断言（H1 原病理的直接回归门）。
+    # 病理：fb8f1f3 把 practice_good_record_report 终裁 NORMAL->T1，而同行判定证据1/2 原文
+    # 写「构成测评结果明细三要素」「属结果事实而非汇总报表」——证据明说「非报告」，终裁却填 T1。
+    # 判法（分句级，避免整段搜词的误报）：
+    #   正向：终裁=T1 的行，证据中不得出现「否定报告属性」的分句（非汇总/无汇总/明细事实/非报告…）。
+    #   反向：终裁!=T1 的行，证据中不得出现「未带否定的」汇总/统计/报表 正向词分句。
+    # 说明：不要求 T1 行必须出现"汇总"字样——本批 cms 31 张报表凭「度量组+多维粒度+对比列」
+    #   证明报告属性（见各表判定证据），以词面为正向前提会把它们全判红，属断言口径错。
+    REPORT_WORDS = re.compile(r"汇总|统计|报表")
+    NEG_REPORT = re.compile(r"非汇总|无汇总|无任何汇总|无任何汇总/统计|明细事实|非报告")
+    CLAUSE_SPLIT = re.compile(r"[；;，,。]")
+
+    def _clauses(ev):
+        return [c.strip() for c in CLAUSE_SPLIT.split(ev) if c.strip()]
+
+    t1_negates = ["%s.%s" % (r["数据库名"], r["表英文名称"]) for r in ev_rows
+                  if r["终裁处置类"] == "T1"
+                  and any(NEG_REPORT.search(c) for c in
+                          _clauses(r["判定证据1"] + "；" + r["判定证据2"]))]
+    nonT1_report = ["%s.%s" % (r["数据库名"], r["表英文名称"]) for r in ev_rows
+                    if r["终裁处置类"] != "T1"
+                    and any(REPORT_WORDS.search(c) and not NEG_REPORT.search(c) for c in
+                            _clauses(r["判定证据1"] + "；" + r["判定证据2"]))]
+    add("A22", "证据-终裁同向（H1 回归）：T1 行证据不得自述「非汇总/明细事实」；非 T1 行证据不得含未否定的汇总/统计/报表词",
+        "T1但证据否定报告 %d ／ 非T1但证据含报告词 %d" % (len(t1_negates), len(nonT1_report)),
+        "0 / 0", not t1_negates and not nonT1_report)
+
+    # A23（H1 修·MUL-158 新增）留痕只可追加禁覆盖：改判/修订行的原留痕必须仍以子串形式存在。
+    # 病理：F4 的 BI 改名说明把该表「R-A21 机械命中 report→T1…重判改 NORMAL」整段覆盖，
+    # 导致「为何不判 T1」的历史举证灭失（F7 留痕丢失缺陷复发）。同批共 7 行受影响。
+    # 基线取自 792f7ab 的原留痕；新增留痕只能前置/后置追加，不得整体替换。
+    BASE_NOTES = {
+        ("ai_label", "data_batch_relation"): "ADJ-04 关系型配置表形态；R-A19 判非业务表与之一致",
+        ("ai_label", "organization"): "与参考件一致（非业务表）；本席依「无层级字段→非组织树实体」取证，非仅凭表名",
+        ("ai_label", "user_organization_relation"): "ADJ-04 关系型配置表形态",
+        ("etcloud", "sb_mb_dq_r"): "与同族 sb_org_mb_r（机构↔模板）口径统一为关系型配置表",
+        ("etcloud", "sb_org_mb_r"): "与参考件「业务表」不一致（差异 D2），本席按 R-A7/ADJ-04 关系型配置表口径判非业务并统一同族 sb_mb_dq_r",
+        ("lemai_db", "tbl_lemai_detail_task_label"): "参考件判非业务表一致；形态为键值明细而非业务事实",
+        ("retail_pgs", "practice_good_record_report"): "R-A21 机械命中 report→T1；字段实测为测评明细事实（无任何汇总/统计列），且 614 在册「零售/门店运营/练货信息」可承接，故按 R-A21 实测重判改 NORMAL，登记观察项 O2",
+    }
+    note_lost = ["%s.%s" % k for k, v in sorted(BASE_NOTES.items())
+                 if v not in next(x for x in ev_rows
+                                  if (x["数据库名"], x["表英文名称"]) == k)["观察项/留痕"]]
+    add("A23", "留痕只可追加禁覆盖：7 处历史原留痕（792f7ab 基线）须仍可检索",
+        "原留痕丢失 %d ／ 基线 %d 处" % (len(note_lost), len(BASE_NOTES)),
+        "0", not note_lost)
 
     # ---- 写自证件 ----
     self_csv = os.path.join(HERE, "S2_自证件_快速版.csv")

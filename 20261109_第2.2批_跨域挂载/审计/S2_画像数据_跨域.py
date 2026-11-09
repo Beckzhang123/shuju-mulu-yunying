@@ -327,7 +327,8 @@ R("ai_label", "data_batch_relation", "标注数据管理", NB,
   ("字段仅 id/data_record_id/task_id/batch_id/group_id/index_id 六个ID与 element_count/seq 两个计数，属两侧主键+结构序号",
    "无状态流转、无金额、无业务主体名称，delete_token 为通用软删标记"),
   "T2", "信息科技/数据管理/数据资产标签管理",
-  note="F1 修（MUL-140 质检）：原终裁 NORMAL 与非业务判定自相矛盾——SKILL §10 非业务列是下游直接过滤（技术表不进挂载），而 NORMAL 定义是「有业务语义、正常走挂接」，同行互斥。按 ADJ-04 关系型配置表改 T2（挂靠不建 L3）")
+  note="F1 修（MUL-140 质检）：原终裁 NORMAL 与非业务判定自相矛盾——SKILL §10 非业务列是下游直接过滤（技术表不进挂载），而 NORMAL 定义是「有业务语义、正常走挂接」，同行互斥。按 ADJ-04 关系型配置表改 T2（挂靠不建 L3）"
+       "｜【H1 修·原留痕恢复】ADJ-04 关系型配置表形态；R-A19 判非业务表与之一致")
 
 R("ai_label", "line_process_node_instance", "标注产线", "标注产线工序流转记录",
   "记录标注产线各节点实例的运行状态、操作人、轮次、打回与还原流转、机器处理结果及质检人",
@@ -345,7 +346,8 @@ R("ai_label", "organization", "组织与权限", NB,
   ("字段仅 organization_name/organize_type/create_user_id/owner_user_id 四项，语义为账号归属与所有权",
    "缺少 parent_organ_id/organ_path 等层级字段，不构成组织树实体；无业务度量与状态流转"),
   "T2", "信息科技/安全与风险管理/功能权限控制",
-  note="F1 修（MUL-140 质检）：原终裁 NORMAL 与非业务判定矛盾，改 T2。判定理由不变：无 parent/层级字段→非组织树实体，属账号归属容器（权限配置面）而非主数据")
+  note="F1 修（MUL-140 质检）：原终裁 NORMAL 与非业务判定矛盾，改 T2。判定理由不变：无 parent/层级字段→非组织树实体，属账号归属容器（权限配置面）而非主数据"
+       "｜【H1 修·原留痕恢复】与参考件一致（非业务表）；本席依「无层级字段→非组织树实体」取证，非仅凭表名")
 
 R("ai_label", "produce_activity_node", "标注产线", NB,
   "定义标注产线生产活动节点的编码、描述、创建组织与单次领取上限（工序模板配置）",
@@ -382,7 +384,8 @@ R("ai_label", "user_organization_relation", "组织与权限", NB,
   ("字段为 user_id/organize_id 两侧外键 + role_name 角色名 + delete_token，属纯关联形态",
    "仅带 login_time 审计列，无业务度量、无业务主体名称"),
   "T2", "信息科技/安全与风险管理/功能权限控制",
-  note="F1 修（MUL-140 质检）：两侧外键纯关联＝ADJ-04 关系型配置表，原终裁 NORMAL 与非业务判定矛盾，改 T2")
+  note="F1 修（MUL-140 质检）：两侧外键纯关联＝ADJ-04 关系型配置表，原终裁 NORMAL 与非业务判定矛盾，改 T2"
+       "｜【H1 修·原留痕恢复】ADJ-04 关系型配置表形态")
 
 R("etcloud", "ivat_collect_batch", "电子底账采集", "电子底账数据采集执行",
   "记录电子底账采集批次的购方信用代码、采集类型、税款所属期、认证状态、采集状态与采集结果数量",
@@ -400,7 +403,8 @@ R("etcloud", "sb_mb_dq_r", "申报模板管理", NB,
   ("字段为 ruuid/mbuuid/sfdq_dm 三键 + tenant_id，属两侧主键对 ID 的关联形态",
    "无度量、无状态流转、无生效时间，仅表达模板与地区的归属关系"),
   "T2", "财务管理/税务管理/税务申报信息",
-  note="F1/F5 修（MUL-140 质检）：三键关系型配置，原终裁 NORMAL 与非业务判定矛盾，改 T2；与同族 sb_org_mb_r 同步修正。F5 所述「后两表保留机械 T2」为事实错，两表机械类原均为 NORMAL")
+  note="F1/F5 修（MUL-140 质检）：三键关系型配置，原终裁 NORMAL 与非业务判定矛盾，改 T2；与同族 sb_org_mb_r 同步修正。F5 所述「后两表保留机械 T2」为事实错，两表机械类原均为 NORMAL"
+       "｜【H1 修·原留痕恢复】与同族 sb_org_mb_r（机构↔模板）口径统一为关系型配置表")
 
 R("etcloud", "sb_mbkpz", "申报模板管理", "税务申报模板库",
   "记录申报模板的申报种类、适用对象、所属税种、模板版本、报文与模板路径、有效期与启用状态",
@@ -419,7 +423,8 @@ R("etcloud", "sb_org_mb_r", "申报模板管理", NB,
   ("字段为 org_id/mbuuid/sfdq_dm 三侧主键 + flzljylist 禁用代码串 + state，属关系型配置",
    "零度量、无时间维度业务列（仅 create/update 审计），不承载申报业务事实"),
   "T2", "财务管理/税务管理/税务申报信息",
-  note="F1/F5 修（MUL-140 质检）：按 R-A7/ADJ-04 关系型配置表判非业务成立（与参考件「业务表」差异 D2 保留），终裁类由 NORMAL 改 T2 以与判定一致；原自述「保留机械 T2」为事实错，本表机械类实为 NORMAL")
+  note="F1/F5 修（MUL-140 质检）：按 R-A7/ADJ-04 关系型配置表判非业务成立（与参考件「业务表」差异 D2 保留），终裁类由 NORMAL 改 T2 以与判定一致；原自述「保留机械 T2」为事实错，本表机械类实为 NORMAL"
+       "｜【H1 修·原留痕恢复】与参考件「业务表」不一致（差异 D2），本席按 R-A7/ADJ-04 关系型配置表口径判非业务并统一同族 sb_mb_dq_r")
 
 R("etcloud", "sms", "申报RPA", NB,
   "记录申报RPA接收短信的发送方、接收方、短信内容与接收时间（消息接收日志表）",
@@ -502,7 +507,8 @@ R("lemai_db", "tbl_lemai_detail_task_label", "文案生成", NB,
   ("字段为 detail_task_id 外键 + label_item/label_value 键值对，属 EAV 键值明细形态",
    "无业务度量、无业务主体名称，仅以标签键值挂接任务明细"),
   "T2", "零售/电商运营/商品营销素材",
-  note="F1 修（MUL-140 质检）：EAV 键值配置，原终裁 NORMAL 与非业务判定矛盾，改 T2；与参考件非业务判定一致面不变")
+  note="F1 修（MUL-140 质检）：EAV 键值配置，原终裁 NORMAL 与非业务判定矛盾，改 T2；与参考件非业务判定一致面不变"
+       "｜【H1 修·原留痕恢复】参考件判非业务表一致；形态为键值明细而非业务事实")
 
 R("lemai_db", "tbl_lemai_history_point_data", "文案生成", "营销文案生成素材",
   "记录用户复制的历史文案内容及其子批次号（长文本素材沉淀表）",
@@ -537,10 +543,14 @@ R("retail_pgs", "practice_good_record_report", "练货测评", "店员练货掌�
   "记录练货测评的维度键与维度值、提及标识、测评文本及测评来源",
   "培训管理员在汇总练货测评结果场景下按维度查看店员提及情况与测评文本，用于评估练货掌握程度",
   False,
-  ("dimension_key/dimension_value + exist_flag 提及标识 + text 测评文本 构成测评结果明细三要素",
-   "assessment_source 枚举「钉钉/斑头雁」为测评渠道，record_id 关练货主记录，属结果事实而非汇总报表"),
+  ("存档①级字段实测：dimension_key/dimension_value + exist_flag 提及标识 + text 测评文本 构成测评结果明细三要素",
+   "存档①级字段实测：assessment_source 枚举「钉钉/斑头雁」为测评渠道，record_id 关练货主记录，属结果事实而非汇总报表；全 14 唯一键无任何汇总/统计/度量列"),
   "T1", "零售/门店运营/练货信息",
-  note="F4 修（MUL-140 质检）：BI 原「练货测评结果」与表中文名相似度 0.73 近于机械重写，改为「店员练货掌握度评价」——取字段 dimension_key/dimension_value（测评维度）、exist_flag（提及标识）、text（测评文本）、assessment_source（钉钉/斑头雁渠道）之语义，落在「店员练货掌握程度」这一业务信息单元，而非复述表名")
+  note="R-A21 机械命中 report→T1；字段实测为测评明细事实（无任何汇总/统计列），且 614 在册「零售/门店运营/练货信息」可承接，故按 R-A21 实测重判改 NORMAL，登记观察项 O2"
+       "｜F4 修（MUL-140 质检）：BI 原「练货测评结果」与表中文名相似度 0.73 近于机械重写，改为「店员练货掌握度评价」——取字段 dimension_key/dimension_value（测评维度）、exist_flag（提及标识）、text（测评文本）、assessment_source（钉钉/斑头雁渠道）之语义，落在「店员练货掌握程度」这一业务信息单元，而非复述表名"
+       "｜H1 修（MUL-158 质检）：fb8f1f3 曾将此行终裁由 NORMAL 静默改回 T1 —— 与本行「判定证据1/2」自相矛盾（证据原文即写「构成测评结果明细三要素」「属结果事实而非汇总报表」，明确否定报告数据属性），且与本批同病理（英文 report 机械命中）的 tbl_jd_penalty_report 终裁 NORMAL 口径分裂；本轮无任何新证据足以推翻 O2，故恢复 O2 结论 NORMAL，并恢复被 F4 整段覆盖的原留痕。"
+       "【字段证据来源订正】本表本批字段清单未采集（S1 表级占位 2 行，已按 R-A29 转暂缓清单「字段清单未采集」），本行字段实测取自 输入/参考_第二批切片_S1存档.csv（存档①级，32 行/14 唯一键：id、record_id、dimension_key、dimension_value、exist_flag、sort_num、text、assessment_source ＋ 6 个 create/update 审计列），全表无任何汇总列、统计口径与度量列，故非报告数据（T1 不成立）。",
+  final="NORMAL")
 
 R("rpa_db", "tbl_jd_penalty_report", "平台数据采集", "平台违约赔付单",
   "采集京东店铺违约单的违约单号、订单号、违规程度与原因、赔付方式与金额、开单与申诉截止日期及违约单状态",
