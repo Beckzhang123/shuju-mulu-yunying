@@ -259,33 +259,16 @@ def main(s7_commit: str, baseline: str = "a89f394"):
                 _cn=fill, _en=r["字段英文名"], _reason=reason, _s7=d["s7序"], _tab=tab,
             ))
 
-    # ---- L5 属性唯一化（A5B·一属性一行，MUL-207 断言面）----
-    # 同一 (L4, L5英文名) 在同一交付面只许一行：族内多表同名列＝同一目录属性，
-    # 按 (S7序, S1 行序) 首证保留，其余并入去重台账（注记差异/中文名差异逐组留痕）。
-    dedup_ledger, seen = [], {}
-    l5_unique = []
-    for r in l5_rows_src:
-        key = (r["_l4"], r["_en"])
-        if key not in seen:
-            seen[key] = r
-            l5_unique.append(r)
-        else:
-            keep = seen[key]
-            diff_cn = keep["_cn"] != r["_cn"]
-            dedup_ledger.append(OrderedDict(
-                L4=r["_l4"], 字段英文名=r["_en"], 保留行表=r["_tab"], 保留名=keep["_cn"],
-                并入表=r["_tab"] if False else r["_tab"], 并入名=r["_cn"],
-                差异类型=("中文名不一致" if diff_cn else "仅来源注记不同"),
-            ))
-    l5_rows_final = l5_unique
-
-    # ---- 分卷（卷1=L4行+L5 至 499；余下进卷2；卷内序号 1..N；单卷则无卷号后缀）----
-    total = len(l4_rows_src) + len(l5_rows_final)
+    # ---- 分卷（lead 04:20 裁定：L5 回退 **758 行实例口径**——A5B 曾在工作区未提交，
+    # 且其「仅来源注记不同」本属待 ADJ 观察项，不得据未定稿断言改交付面；合并与否由
+    # R-N8 ADJ 裁定，本脚本不做任何合并）----
+    # 卷1=L4行63+L5 436=499（恰满行2..500）；卷2=L5 322（行2..323）；卷内序号 1..N
+    total = len(l4_rows_src) + len(l5_rows_src)
     if total <= CAP:
-        vols = [l4_rows_src + l5_rows_final]
+        vols = [l4_rows_src + l5_rows_src]
     else:
-        v1l5 = l5_rows_final[: CAP - len(l4_rows_src)]
-        vols = [l4_rows_src + v1l5, l5_rows_final[len(v1l5):]]
+        v1l5 = l5_rows_src[: CAP - len(l4_rows_src)]
+        vols = [l4_rows_src + v1l5, l5_rows_src[len(v1l5):]]
         if len(vols[1]) > CAP:
             print("卷2 仍超容量，需 3 卷——停止改代码人工复核")
             return 2
@@ -357,19 +340,31 @@ def main(s7_commit: str, baseline: str = "a89f394"):
         w = csv.DictWriter(f, fieldnames=list(ledger[0].keys()))
         w.writeheader()
         w.writerows(ledger)
-    with open(AUD / "S8_L5去重台账.csv", "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(dedup_ledger[0].keys()) if dedup_ledger else
-                           ["L4", "字段英文名", "保留行表", "保留名", "并入表", "并入名", "差异类型"])
+    # ADJ 呈报材料（lead 04:20 §六.4）：同 (L4,英文名) 多表实例清单——**非执行动作**、
+    # 不合并；名字全部为 S1 原文逐字值（独立复算=按 S1 过滤即得）
+    from collections import defaultdict
+    grp = defaultdict(list)
+    for r in l5_rows_src:
+        grp[(r["_l4"], r["_en"])].append(r)
+    adj_rows = []
+    for (l4, en), inst in sorted(grp.items()):
+        if len(inst) > 1:
+            adj_rows.append(OrderedDict(
+                L4逻辑实体=l4, 字段英文名=en, 实例数=len(inst),
+                各实例表与S1中文名逐字="；".join(f"{x['_tab']}={x['_cn']}" for x in inst),
+                差异类型=("中文名不一致" if len({x["_cn"] for x in inst}) > 1 else "仅来源注记不同"),
+            ))
+    with open(AUD / "S8_ADJ呈报_L5同字段多表清单.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["L4逻辑实体", "字段英文名", "实例数", "各实例表与S1中文名逐字", "差异类型"])
         w.writeheader()
-        w.writerows(dedup_ledger)
+        w.writerows(adj_rows)
 
     counts = OrderedDict(
         S7表=len(s7_rows), 挂载=len(mounted), 排除=len(excluded),
         L4新增实体=len({d["l4"] for d in tables.values() if d["mounted"] and d["ent_new"]}),
         L4新增行=len(l4_rows_src), L5新增行=len(l5_rows_src), 转人工字段=len(escalate),
-        L5唯一化后行=len(l5_rows_final), L5并入行=len(dedup_ledger),
-        L5差异分类=dict(Counter(d["差异类型"] for d in dedup_ledger)),
         L2分布卷1=dict(Counter(src["_l2"] for src in vols[0])),
+        L2分布卷2=dict(Counter(src["_l2"] for src in vols[1])) if len(vols) > 1 else {},
         模板总行=total, 卷数=len(vols), 各卷行数=[n for _, n in vol_files],
         数据行落位区间=[{"件": str(f.relative_to(PROD)), "首行": 2, "末行": 1 + n, "全部≤500": bool(1 + n <= 500), "模板预填序号残留": 0} for f, n in vol_files],
         L3件落位区间={"首行": 2, "末行": 1 + len(L3_ROWS), "全部≤500": True},

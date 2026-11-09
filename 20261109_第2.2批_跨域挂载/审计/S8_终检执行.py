@@ -23,9 +23,11 @@ ROOT = BATCH.parent
 S9 = ROOT / "03_审计" / "S9_两模板结构断言.py"
 
 L3 = PROD / "L3变更申请_第2.2批.xlsx"
-# 20261110 04:2x 起 L5 属性唯一化（A5B 一属性一行）后总行 406 ≤ 499 → **单卷交付**；
-# 历史卷1/卷2 文件已自产物/移除（A5B/A6 去重断言面，MUL-207 S9）
-VOLS = [PROD / "L4L5变更申请_第2.2批.xlsx"]
+# lead 04:20 裁定：L5 回退 758 行实例口径 → 恢复 **2 卷**（卷1=499 恰满、卷2=322）
+VOLS = [PROD / "L4L5变更申请_第2.2批_卷1.xlsx", PROD / "L4L5变更申请_第2.2批_卷2.xlsx"]
+# 闸门锚定：S9 用 **HEAD 已提交版**（20883ac·MUL-207 定稿；工作树 M 态含未定稿 A5B/A5C，
+# lead 明示「QC 不按未定稿断言判」→ 终检证据只认已提交断言）
+S9 = None  # 占位，main() 内解析
 
 
 def vol_l4_tables(vpath: Path) -> set:
@@ -57,7 +59,15 @@ def vol_l5_pairs(vpath: Path) -> set:
 
 
 def main() -> int:
+    global S9
     FIN.mkdir(exist_ok=True)
+    _head = subprocess.run(["git", "rev-parse", "HEAD:03_审计/S9_两模板结构断言.py"],
+                           cwd=ROOT, capture_output=True, text=True).stdout.strip()[:12]
+    S9 = FIN / f"S9_已提交版@{_head}.py"
+    if not S9.exists():
+        blob = subprocess.run(["git", "show", f"HEAD:03_审计/S9_两模板结构断言.py"],
+                              cwd=ROOT, capture_output=True, check=True).stdout
+        S9.write_bytes(blob)
     full_view = list(csv.DictReader(open(AUD / "S8_对账视图_S7.csv", encoding="utf-8-sig")))
     full_l5 = list(csv.DictReader(open(AUD / "S8_L5对账源.csv", encoding="utf-8-sig")))
     codes = []
