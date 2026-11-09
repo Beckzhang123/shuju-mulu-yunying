@@ -43,6 +43,7 @@ BANNED = ["用户", "人员", "工作人员", "货管单位"]
 NB_BI = "无（技术实现表）"
 R21_CLASSES = ["NORMAL", "T1", "T2", "EXCLUDE"]
 BI_SELFPROOF_THRESHOLD = 0.20          # 反自证断言阈值：distinct(BI)∩distinct(表中文名)/distinct(表中文名)
+BI_SIM_MAX = 0.55                      # A11b 独立取证阈值：业务表 BI 与表中文名 SequenceMatcher 相似度上限
 PLACEHOLDER_PAT = re.compile(r"查看并维护|相关数据|用于业务处理与记录")
 SCENE_PAT = re.compile(r"^(.+?)在(.+?)下(.+?)，用于(.+)$")
 
@@ -202,14 +203,56 @@ def main():
     def add(aid, desc, actual, expect, ok):
         A.append((aid, desc, str(actual), str(expect), "PASS" if ok else "FAIL"))
 
-    # A1 行数对账
-    add("A1", "产物行数对账（S0 72 表 / S1 distinct 72 表）",
-        "%d / %d" % (len(out_rows), len({(r['数据库名'], r['表名']) for r in s1})), "72 / 72",
-        len(out_rows) == 72 and len({(r['数据库名'], r['表名']) for r in s1}) == 72)
+    # A1 行数对账（对账口径＝S0 72 表；S1 在 MUL-149 C' 口径下只承 41 张有值表，
+    # 余 31 张在暂缓清单 → 输入面闭合由 A2c 单独断言，不得再拿 S1 表数当 72）
+    add("A1", "产物行数对账（产物 72 行 = S0 72 表，物理键逐一对闭）",
+        "%d / %d" % (len(out_rows), len(s0_idx)), "72 / 72",
+        len(out_rows) == 72 and len(s0_idx) == 72
+        and {(r[8], r[0]) for r in out_rows} == set(s0_idx))
 
     # A2 十列零空
     blanks = [(i, HEADER[c]) for i, row in enumerate(out_rows) for c, v in enumerate(row) if not str(v).strip()]
     add("A2", "十列零空（72×10=720 格全非空）", "空白格 %d" % len(blanks), "0", len(blanks) == 0)
+
+    # A2b 复跑基线显式登记（F3 质检要求：幂等声明须绑定基线）
+    # 本条不钉字节 md5 而钉**数值指纹**：S1 由 MUL-149 重出（792 行→758 行、占位行拆入暂缓清单），
+    # 且该文件正被并行链改写（同日 19:52 两度重写，md5 变动但逐键值零差异）。
+    # 若钉 md5，并行链每次重写都会让本断言误红，断言本身失真。故改为：
+    #   ①行数＝758（字段行）与 41 表（值域面）；②逐键字段中名 SHA 指纹等于交付时基线指纹。
+    # 任何真实值改动（换基线）都会改变指纹 → 报红并须同步改常量。
+    BASE_FIELD_FP = "d3d1bb463bbfee03"   # 交付基线（792f7ab）S1 758 字段键→中名 的 SHA256 前 16 位（实测复算）
+    BASE_CN_FP = "0e2feb8ecdde3969"      # 交付基线 S1 表级 72 键→表中文名 的 SHA256 前 16 位（实测复算）
+
+    def _fp(pairs):
+        h = hashlib.sha256()
+        for k in sorted(pairs):
+            h.update(("|".join(k) + "=" + str(pairs[k])).encode("utf-8"))
+        return h.hexdigest()[:16]
+
+    live_fields = {(r["数据库名"], r["表名"], r["字段英文名"]): r["字段中名"]
+                   for r in s1 if r["字段英文名"].strip()}
+    live_cn = {(r["数据库名"], r["表名"]): r["表中文名"] for r in tnames}
+    fp_f, fp_c = _fp(live_fields), _fp(live_cn)
+    add("A2b", "复跑基线登记（数值指纹，不钉字节）：S1 758 字段键与表级 72 键的逐键值指纹等于基线常量",
+        "字段 %d 键 fp=%s ｜ 表级 %d 键 fp=%s" % (len(live_fields), fp_f, len(live_cn), fp_c),
+        "fp=%s / %s 且 758/72 键" % (BASE_FIELD_FP, BASE_CN_FP),
+        fp_f == BASE_FIELD_FP and fp_c == BASE_CN_FP and len(live_fields) == 758 and len(live_cn) == 72)
+
+    # A2c 输入面闭合：S1 758 字段行/41 表 + 暂缓 34 行/31 表 = 792 行/72 表（MUL-149 C' 口径）
+    n_s1_rows = len([r for r in s1 if r["字段英文名"].strip()])
+    n_s1_tabs = len({(r["数据库名"], r["表名"]) for r in s1 if r["字段英文名"].strip()})
+    defer = load_rows(os.path.join(PROD, "暂缓清单_字段未采集.csv")) if os.path.exists(
+        os.path.join(PROD, "暂缓清单_字段未采集.csv")) else []
+    n_df_rows = len(defer)
+    n_df_tabs = len({(r["数据库名"], r["表名"]) for r in defer})
+    add("A2c", "输入面闭合：S1(758 行/41 表)＋暂缓(34 行/31 表)＝792 行/72 表",
+        "S1 %d 行/%d 表 ＋ 暂缓 %d 行/%d 表 ＝ %d 行/%d 表" % (
+            n_s1_rows, n_s1_tabs, n_df_rows, n_df_tabs, n_s1_rows + n_df_rows,
+            len({(r["数据库名"], r["表名"]) for r in s1 if r["字段英文名"].strip()} | {(r["数据库名"], r["表名"]) for r in defer})),
+        "792 行 / 72 表",
+        n_s1_rows + n_df_rows == 792 and
+        len({(r["数据库名"], r["表名"]) for r in s1 if r["字段英文名"].strip()} |
+            {(r["数据库名"], r["表名"]) for r in defer}) == 72)
 
     # A3 表中文名源值保真
     src_set = {(db, t): cn for (db, t), cn in cn_idx.items()}
@@ -223,6 +266,30 @@ def main():
     bwd = [r for r in out_rows if r[7] == "否" and r[4] == NB_BI]
     add("A4", "互斥双向（是⇒BI=无 且 否⇒BI≠无）", "违例 %d + %d" % (len(fwd), len(bwd)), "0 + 0",
         not fwd and not bwd)
+
+    # A4b（F1 新增·致命项回归）非业务表 ⟹ 处置类∈{T2,EXCLUDE}，禁 NORMAL
+    # 依据：SKILL §10 非业务列是下游直接过滤（技术表不进挂载）；R-A21 NORMAL=有业务语义正常挂接。
+    # 两列同行互斥 ⇒ 非业务表若填 NORMAL，S3/S4 会收到互相否定的指令（MUL-140 质检 F1/F2）。
+    nb_normal = [(r[8], r[0]) for r in ev_rows if r["是否非业务表"] == "是" and r["终裁处置类"] == "NORMAL"]
+    nb_dist = Counter(r["终裁处置类"] for r in ev_rows if r["是否非业务表"] == "是")
+    add("A4b", "非业务表 ⟹ 处置类∈{T2,EXCLUDE}（禁 NORMAL 同行矛盾；对齐 2.3 批口径）",
+        "非业务∧NORMAL %d ／ 非业务分布 %s" % (len(nb_normal), dict(sorted(nb_dist.items()))),
+        "0 且分布⊆{T2,EXCLUDE}", not nb_normal and set(nb_dist) <= {"T2", "EXCLUDE"})
+
+    # A4c（F7 新增）F1 冲突面的 11 张（原 5 张空留痕＋6 张改类）与全部非业务表、非 cms 1:1 面业务表
+    # 必须有留痕。不要求「全部 72 行都写 note」——无观察项的表硬写 note 只会产生凑数文本（R-A27 同类）。
+    must_note = set()
+    for x in ev_rows:
+        if x["是否非业务表"] == "是":
+            must_note.add((x["数据库名"], x["表英文名称"]))
+        elif x["数据库名"] != "cms":
+            must_note.add((x["数据库名"], x["表英文名称"]))
+    no_note = ["%s.%s" % k for k in sorted(must_note)
+               if not next(x for x in ev_rows if (x["数据库名"], x["表英文名称"]) == k)["观察项/留痕"].strip()]
+    add("A4c", "留痕必填面非空（全部非业务表 %d ＋ 非 cms 业务表 %d，F7 冲突集中面全覆盖）" % (
+            len([1 for x in ev_rows if x["是否非业务表"] == "是"]),
+            len([1 for x in ev_rows if x["是否非业务表"] == "否" and x["数据库名"] != "cms"])),
+        "必填面空留痕 %d ／ 必填面 %d 表" % (len(no_note), len(must_note)), "0", not no_note)
 
     # A5 非业务表判定须 ≥2 条证据
     nb_less = [r["表英文名称"] for r in ev_rows if r["是否非业务表"] == "是" and r["判定证据条数"] < 2]
@@ -261,12 +328,44 @@ def main():
         "重合 %d 项 ／ 率 %.2f%%（distinct BI=%d，distinct 表中文名=%d）" % (len(overlap), rate * 100, len(bi_set), len(cn_set)),
         "< %.0f%%" % (BI_SELFPROOF_THRESHOLD * 100), rate < BI_SELFPROOF_THRESHOLD)
 
-    # A11 反 1:1：业务表的 BI 不得与表中文名一一对应
+    # A11（F4 重写）反 1:1 须按面判，不得用全批聚合掩盖单库 1:1
+    # 旧判据 distinct BI < 业务表数 靠 cms 34→7 一族归并即通过，掩盖非 cms 面 18 张业务表→18 个 BI 的 1:1
+    # （正是 ADV §七.2 点名的退化形态）。改为：逐库面报「业务表数 / distinct BI」，并强制逐张独立取证断言。
     biz_tables = [r for r in out_rows if r[7] == "否"]
     bi_of_biz = {r[4] for r in biz_tables}
-    add("A11", "反自证：业务表 BI 呈族归并（distinct BI < 业务表数，非 1:1）",
-        "业务表 %d 张 → distinct BI %d 项" % (len(biz_tables), len(bi_of_biz)),
-        "distinct BI < %d" % len(biz_tables), len(bi_of_biz) < len(biz_tables))
+    face = OrderedDict()
+    for r in biz_tables:
+        d = face.setdefault(r[8], {"n": 0, "bi": set()})
+        d["n"] += 1
+        d["bi"].add(r[4])
+    face_txt = "；".join("%s %d表→%dBI%s" % (db, v["n"], len(v["bi"]),
+                                             "〔1:1〕" if v["n"] == len(v["bi"]) else "〔族归并〕")
+                          for db, v in sorted(face.items()))
+    add("A11", "反自证·分面：逐库报 业务表数→distinct BI，1:1 面须逐张独立取证（A11b）",
+        "合计 %d 表→%d BI｜%s" % (len(biz_tables), len(bi_of_biz), face_txt),
+        "cms 族归并；其余面 1:1 由 A11b 兜底", len(bi_of_biz) < len(biz_tables))
+
+    # A11b（F4 新增）独立取证：BI 与表中文名字面相似度上限，防「字面不同但语义复述表名」
+    import difflib as _dl
+    sim_rows = sorted(((_dl.SequenceMatcher(None, r[4], r[1]).ratio(), r[0], r[8]) for r in biz_tables), reverse=True)
+    worst = sim_rows[0]
+    n_ge50 = sum(1 for x, _, _ in sim_rows if x >= 0.50)
+    add("A11b", "反自证·独立取证：业务表 BI 与表中文名相似度 max < %.2f（1:1 面逐张已重命名至语义级）" % BI_SIM_MAX,
+        "max %.2f（%s/%s）｜≥0.50 共 %d 张｜均值 %.3f" % (
+            worst[0], worst[2], worst[1], n_ge50, sum(x for x, _, _ in sim_rows) / len(sim_rows)),
+        "max < %.2f" % BI_SIM_MAX, worst[0] < BI_SIM_MAX)
+
+    # A11c（F4 补）1:1 面逐库给出「确为不同业务对象」的依据已在证据件「观察项/留痕」列
+    one2one = [db for db, v in face.items() if v["n"] == len(v["bi"]) and v["n"] > 1]
+    justified = []
+    for db in one2one:
+        for r in biz_tables:
+            if r[8] == db:
+                ev = next(x for x in ev_rows if x["数据库名"] == db and x["表英文名称"] == r[0])
+                if len(ev["观察项/留痕"].strip()) >= 20:
+                    justified.append((db, r[0]))
+    add("A11c", "1:1 面逐库依据留痕：%s 各表留痕≥20 字符（独立取证可复核）" % (one2one or "无"),
+        "覆盖 %d 表" % len(justified), "1:1 面全表留痕", len(justified) >= sum(v["n"] for k, v in face.items() if k in one2one))
 
     # A12 BI 不得写成 BI 系统/系统名
     sys_names = {r["所属系统"] for r in s0}
