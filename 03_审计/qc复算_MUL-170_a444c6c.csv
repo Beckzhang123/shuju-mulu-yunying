@@ -1,0 +1,29 @@
+﻿检查项,名称,结果,说明
+A0,交付 commit 本容器可取且为 HEAD 祖先,PASS,a444c6c 可取；merge-base --is-ancestor a444c6c HEAD rc=0
+A0,实测直接父提交,PASS,a444c6c 直接父 = deed31146f27（交付评论写 f84f84b，实测为祖先而非父；按派发单不作 FAIL）
+Q1,白名单恰 2 件（合流件 M ＋ 审计说明 M）,PASS,"git show --name-status a444c6c → [('M', 'S2_合流_审计说明.md'), ('M', 'S2_表画像_全量292.csv')]"
+Q1,映射件/自证件字节未变故不入 commit＝正确行为,PASS,两件均不在 commit 内，且 dfd0275 与 a444c6c 版本字节相同
+Q2,行数 292 / 列数 21 / 列序逐字相同,PASS,dfd0275 292 行 21 列；a444c6c 292 行 21 列；表头逐字相等=True
+Q2,行序不变（逐行键序列相等）,PASS,292 行键序列逐位置相等
+Q2,变化格数恰 11 / 涉及行恰 11 / 列集合恰 {仲裁依据},PASS,格=11 行=11 列=['仲裁依据']
+Q2,20 判定列零格变动（含 备注）,PASS,判定列面 20 列；判定列命中变动 0 格
+Q2,涉及 11 键与派发单清单逐字相符,PASS,缺失=[] 多余=[]
+Q3,11 格新值逐字等于 c03d582 片2 同键值（== 比较）,PASS,11/11 相等；不等键=[]
+Q3,语义落点·ADJ-31/R-A35 族 5 行已改为「已裁」且「提 QC 裁」残留 0,PASS,5/5 含已裁句；提 QC 裁 残留 0
+Q3,语义落点·N3 两行含「本行不适用 R-A34b」,PASS,2/2 命中
+Q3,语义落点·D1–D4 四行 L3 名各自到位,PASS,4/4：por_edcp_brand_main→财务品牌信息、por_edcp_brand_main→财务品牌信息、bl_wms_welfare_shoe_out→出库管理、itg_dutylevel→内部职位
+Q4,映射件 md5＝3ce1ddb8… 且与 dfd0275 版逐字节相同,PASS,md5=3ce1ddb85df99515dc2b8605dcd4d32f；字节相同=True；长度 28270/28270
+Q4,自证件 md5＝964028ce… 且与 dfd0275 版逐字节相同,PASS,md5=964028ceb32612db27cd95ef134de37a；字节相同=True
+Q4,合流件 md5＝ac0f3598…（＝派发单预判值）,PASS,md5=ac0f35988fd57890bbe7452f7448e633
+Q4,独立重算终裁分布＝NORMAL 121／T2 143／EXCLUDE 26／T1 2,PASS,"实测 {'NORMAL': 121, 'T2': 143, 'EXCLUDE': 26, 'T1': 2}；映射件行数 292"
+Q4,三片零触碰 · 片1（基线 4bbe80d）,PASS,blob 同：488f23ca47c6
+Q4,三片零触碰 · 片2（基线 c03d582）,PASS,blob 同：88771ac31936
+Q4,三片零触碰 · 片3（基线 c155766）,PASS,blob 同：05c1be253f0b
+Q4,输入基线 0dcfcaa diff rc=0,PASS,git diff --quiet 0dcfcaa -- 20261109_第2.3批_跨域挂载/输入/ → rc=0
+Q6,UTF-8 with BOM / U+FFFD 0 / 纯 LF,PASS,BOM=True；U+FFFD=0；CRLF=0；裸 CR=0；总行 293
+B1,报备① uc_application L3 遗留原样保留（本单未越界改）,PASS,合流件仍为原串；uc_application 不在 11 键中（未变动）
+B2,报备② 两行「））」，合流件计数与片2源件全等（上游排版，忠实搬运）,PASS,"合流件 {'db_uc_scm.bl_wms_welfare_shoe_out': 1, 'db_uc_scm.itg_dutylevel': 1}；c03d582 源件 {'db_uc_scm.bl_wms_welfare_shoe_out': 1, 'db_uc_scm.itg_dutylevel': 1}"
+B3,报备③ L3 声称 7 处 / 末段名命中 614 *L3 6 处,PASS,"声称 7 处、命中 6 处；未命中=[('db_uc_scm.uc_application', '应用管理（应用/应用系统）')]；614 *L3 共 614 名、*L1 共 9 名"
+B3,报备③ 补充·por_automate_position_info×2 的「内部岗位」在册（上轮误报）,PASS,内部岗位 in *L3=True；内部职位 in *L3=True
+B3,报备③ 补充·uc_application 病灶为 L1 错（IT产品构建和管理 不在 9 个 L1）,PASS,"IT产品构建和管理 in 614 *L1=False；应用管理 in *L3=True；614 L1 名单=['人力资源', '信息科技', '品牌创意与营销', '商品企划及设计研发', '商品采购', '生产制造', '财务管理', '零售', '预算与经营计划']"
+TOTAL,合计,27/27 PASS,落盘时间戳见文件 mtime
