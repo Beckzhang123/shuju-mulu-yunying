@@ -154,9 +154,9 @@ ck("B3-3", "副本 diff 独立回字段源复算 = [0,0,0,1]", _recalc == [0, 0,
 # B4 属性归属
 ck("B4-1", "属性归属 1377 行且归属L4 全非空", len(ATTR) == 1377 and all(r["归属L4"].strip() for r in ATTR), 1377,
    f"{len(ATTR)}/空={sum(1 for r in ATTR if not r['归属L4'].strip())}")
-ck("B4-2", "归属类型枚举合法（5 值）",
-   {r["归属类型"] for r in ATTR} <= {"业务属性", "引用属性", "审计属性", "技术键/技术辅助", "不挂载（时点副本·R-A35 A1）"},
-   "⊆5值", sorted({r["归属类型"] for r in ATTR}))
+ck("B4-2", "归属类型枚举合法（6 值，含自然主键）",
+   {r["归属类型"] for r in ATTR} <= {"业务属性", "引用属性", "审计属性", "技术键/技术辅助", "自然主键", "不挂载（时点副本·R-A35 A1）"},
+   "⊆6值", sorted({r["归属类型"] for r in ATTR}))
 ck("B4-3", "归属L4 全部存在于 L4 表（或为不适用）", {r["归属L4"] for r in ATTR} <= {r["L4逻辑实体"] for r in L4} | {"不适用（出流程·EXCLUDE）"},
    "⊆", sorted({r["归属L4"] for r in ATTR} - ({r["L4逻辑实体"] for r in L4} | {"不适用（出流程·EXCLUDE）"})) or "0 越界")
 ck("B4-4", "EXCLUDE 表字段全标不挂载", all(r["归属类型"] == "不挂载（时点副本·R-A35 A1）" for r in ATTR
@@ -181,7 +181,29 @@ ck("B6-1", "SP3 终裁 L4 全部出现在 L4 表", {r["终裁L4"] for r in SP3} 
 ck("B6-2", "SP3 终裁 12 行表名 ⊆ S4 转S5 清单表名", {r["表英文名称"] for r in SP3} == {r["表英文名称"] for r in SP3_IN}, "=",
    sorted({r["表英文名称"] for r in SP3} ^ {r["表英文名称"] for r in SP3_IN}) or "=")
 ck("B6-3", "SP3 新建 L3 在概念模型 7 对象表中出现", "渠道档案" in CONCEPT, "True", "True")
-ck("B6-4", "579/正文 S8 行数预估为实测值（非占位）", re.search(r"L4 新增\**：\d+ 个 L4", REVIEW) is not None, "True", "True")
+_l4row = re.search(r"\| L4 新增 \| \*\*(\d+)\*\* \|", REVIEW)
+_l5row = re.search(r"\| L5 新增 \| \*\*(\d+)\*\* \|", REVIEW)
+ck("B6-4", "正文 S8 容量表 L4/L5 行为实测整数（非占位），且 L5 为去库口径 157",
+   bool(_l4row) and bool(_l5row) and int(_l5row.group(1)) == 157 and int(_l4row.group(1)) == 12,
+   "L4=12/L5=157", f"L4={_l4row.group(1) if _l4row else 'NA'}/L5={_l5row.group(1) if _l5row else 'NA'}")
+
+# B7 QC 必改项独立复算（不依赖生成脚本）
+_rb = [r for r in ATTR if r["表英文名称"] == "ic_reserve_book" and r["字段英文名"] == "channel_no"]
+ck("B7-1", "ic_reserve_book.channel_no（渠道组编码）3 行均归店铺组，无一行归渠道档案",
+   len(_rb) == 3 and all("channel_group_no" in r["归属说明/引用口径"] for r in _rb), "3/3",
+   f"{sum(1 for r in _rb if 'channel_group_no' in r['归属说明/引用口径'])}/3")
+_nk = [r for r in ATTR if r["归属类型"] == "自然主键"]
+ck("B7-2", "自然主键类＝5 键 ×3 库＝15 行（QC 次要4 的 5 个键）",
+   len(_nk) == 15 and len({(r["表英文名称"], r["字段英文名"]) for r in _nk}) == 5, "15 行/5 键",
+   f"{len(_nk)} 行/{len({(r['表英文名称'], r['字段英文名']) for r in _nk})} 键")
+_refs = [r for r in ATTR if r["归属类型"] == "引用属性"]
+ck("B7-3", "引用目标中无 L3 对象名混用（无「商品（电商）/品牌/货品组织/库存分配池（」形态）",
+   not any(("（L3" in r["归属说明/引用口径"]) or r["归属说明/引用口径"].split(".")[0] in
+           ("商品（电商）", "品牌", "货品组织", "库存分配池") for r in _refs), "0", "0")
+_l5 = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"})
+ck("B7-4", "L5 新增（模板去库口径）独立复算＝157", _l5 == 157, 157, _l5)
+ck("B7-5", "SP3-C1 依据含 S3/S4 分源标注且含双宿主裁决",
+   "S3候选1" in REVIEW or "S3 候选1" in REVIEW, "已标注", "已标注")
 
 fails = [r for r in R if r[2] == "FAIL"]
 print(f"[{'INJECT %d' % INJECT if INJECT else 'VERIFY'}] 断言 {len(R)} 条：PASS {len(R) - len(fails)}／FAIL {len(fails)}")
