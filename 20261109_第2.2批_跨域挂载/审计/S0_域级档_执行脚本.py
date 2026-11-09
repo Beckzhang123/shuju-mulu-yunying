@@ -663,18 +663,41 @@ def build():
                     top_d2, top_n2 = dd.most_common(1)[0]
                     has_direct = bool(dir_dist.get(db)) or bool(cat_dist.get(db))
                     if has_direct:
-                        # 已有库级直接归属证据（在挂目录/混合目录）→ 部门面仅记口径差异，不推翻
-                        channels.append(
-                            f"△归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
-                            f"{pct(top_n2, sum(dd.values()))}）≠ 建议 L1（{l1}）"
-                            f" —— 记为「部门面 vs 数据域面」口径差异；本库已有库级直接归属证据"
-                            f"（{d_tot or m_tot} 行）优先，部门面不推翻建议值、不升级代决")
+                        if db in A7_RULING:
+                            # MUL-186 M1：该库落值将由 A7_RULING 覆盖，此处禁以旧通道值作「建议 L1」
+                            # 基准表述（与行内落值自相矛盾）——按库条件化改过去时，未进 A7_RULING 的库
+                            # 走原表述，禁一刀切
+                            _r1, _r2 = A7_RULING[db][0], A7_RULING[db][1]
+                            channels.append(
+                                f"△归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
+                                f"{pct(top_n2, sum(dd.values()))}）与当时建议通道 L1（{l1}）分歧"
+                                f" —— 记为「部门面 vs 数据域面」口径差异；本库已有库级直接归属证据"
+                                f"（{d_tot or m_tot} 行）优先；A7 裁定前曾以该值作建议基准，"
+                                f"MUL-134 已裁{_r1}/{_r2}，见下 A7 段")
+                        else:
+                            # 已有库级直接归属证据（在挂目录/混合目录）→ 部门面仅记口径差异，不推翻
+                            channels.append(
+                                f"△归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
+                                f"{pct(top_n2, sum(dd.values()))}）≠ 建议 L1（{l1}）"
+                                f" —— 记为「部门面 vs 数据域面」口径差异；本库已有库级直接归属证据"
+                                f"（{d_tot or m_tot} 行）优先，部门面不推翻建议值、不升级代决")
                     else:
                         # 无任何库级直接归属证据 → 部门面成为唯一具名通道，分歧须代决
-                        channels.append(
-                            f"⚠归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
-                            f"{pct(top_n2, sum(dd.values()))}）≠ 建议 L1（{l1}）"
-                            f" —— 无库级直接归属证据，两通道分歧，整体标代决待人工裁定")
+                        # MUL-186 M1：ias 落值已由 A7_RULING 裁为零售/电商运营，此处按库条件化
+                        # 改过去时（禁以旧值「商品采购」作「建议 L1」表述），未进 A7_RULING 的库
+                        # 走原表述
+                        if db in A7_RULING:
+                            _r1, _r2 = A7_RULING[db][0], A7_RULING[db][1]
+                            channels.append(
+                                f"⚠归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
+                                f"{pct(top_n2, sum(dd.values()))}）与当时编目 K05 L1（{l1}）分歧"
+                                f" —— 无库级直接归属证据，两通道均具名，不静默消解；"
+                                f"A7 裁定前曾整体升级人工裁定，MUL-134 已裁{_r1}/{_r2}，见下 A7 段")
+                        else:
+                            channels.append(
+                                f"⚠归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
+                                f"{pct(top_n2, sum(dd.values()))}）≠ 建议 L1（{l1}）"
+                                f" —— 无库级直接归属证据，两通道分歧，整体标代决待人工裁定")
                         conf += f"；归口部门佐证L1={top_d2}（分歧，代决）"
                         mark = ADJ
         # 通道 E：同库先例（环节5 挂起196 终审裁定单，仅 ias 库有）
@@ -685,10 +708,19 @@ def build():
                 "；先例主体为商品属性/AI识别族，与本批 2 表同对象族")
             top_prec_l1 = prec_ias.most_common(1)[0][0].split("/")[0]
             if l1 and top_prec_l1 != l1:
-                channels.append(
-                    f"⚠先例 L1（{top_prec_l1}，{pct(prec_ias.most_common(1)[0][1], prec_ias_n)}）"
-                    f"与编目 K05 L1（{l1}）分歧 —— 两通道均具名，**不静默消解**，"
-                    f"建议值保留编目 K05 并整体标代决")
+                # MUL-186 M1：本分支仅 ias 触发；ias 落值已由 A7_RULING 裁定，按库条件化改
+                # 过去时口吻（与行内落值同向），不再写「建议值保留编目 K05」这一与落值矛盾的表述
+                if db in A7_RULING:
+                    _r1, _r2 = A7_RULING[db][0], A7_RULING[db][1]
+                    channels.append(
+                        f"⚠先例 L1（{top_prec_l1}，{pct(prec_ias.most_common(1)[0][1], prec_ias_n)}）"
+                        f"与编目 K05 L1（{l1}）分歧 —— 两通道均具名，**不静默消解**；"
+                        f"A7 裁定前曾拟保留编目 K05，MUL-134 已裁{_r1}/{_r2}，见下 A7 段")
+                else:
+                    channels.append(
+                        f"⚠先例 L1（{top_prec_l1}，{pct(prec_ias.most_common(1)[0][1], prec_ias_n)}）"
+                        f"与编目 K05 L1（{l1}）分歧 —— 两通道均具名，**不静默消解**，"
+                        f"建议值保留编目 K05 并整体标代决")
                 mark = ADJ
                 conf += f"；两通道L1分歧（K05={l1} vs 同库先例={top_prec_l1}）"
         # 通道 C+：无目录/K05 L2 证据时，按表族语义给出参考候选（不采用为建议值）
@@ -699,7 +731,16 @@ def build():
                 channels.append(f"⚠候选 L1 与登记通道不一致：登记={l1}，候选={c_l1}（分歧留代决）")
             if not l1:
                 l1 = f"（待定）参考候选 {c_l1}"
-                channels.append("L1 无目录/编目登记通道，候选值仅作参考不作建议值")
+                # MUL-186 M1：rpa_db 落值已由 A7_RULING 裁定，按库条件化改过去时口吻（与行内
+                # 落值「零售/电商运营」同向），不再写与落值矛盾的「不作建议值」；未进 A7_RULING
+                # 的库走原表述
+                if db in A7_RULING:
+                    _r1, _r2 = A7_RULING[db][0], A7_RULING[db][1]
+                    channels.append(
+                        f"A7 裁定前：L1 无目录/编目登记通道，候选值仅作参考、未采为建议值"
+                        f"（MUL-134 已裁{_r1}/{_r2}，见下 A7 段）")
+                else:
+                    channels.append("L1 无目录/编目登记通道，候选值仅作参考不作建议值")
                 # 与 614 归口部门佐证交叉核验：不一致必须显式登记，禁静默采用表族候选
                 if dept:
                     dd2 = collections.Counter(
@@ -707,10 +748,21 @@ def build():
                     if dd2:
                         top_d, top_dn = dd2.most_common(1)[0]
                         if top_d != c_l1:
-                            channels.append(
-                                f"⚠候选 L1（{c_l1}）与 614 归口部门佐证（{dept}→{top_d} "
-                                f"{top_dn}/{sum(dd2.values())}={pct(top_dn, sum(dd2.values()))}）不一致"
-                                f" —— **两通道分歧，L1 不作建议值，整体升级人工裁定**")
+                            # MUL-186 M1：该库落值将由 A7_RULING 覆盖，按库条件化改过去时口吻
+                            # （不得再含「不作建议值」字面——与行内落值自相矛盾）；l1="待定" 与
+                            # conf 追加句两处副作用保持原样不变
+                            if db in A7_RULING:
+                                _r1, _r2 = A7_RULING[db][0], A7_RULING[db][1]
+                                channels.append(
+                                    f"⚠候选 L1（{c_l1}）与 614 归口部门佐证（{dept}→{top_d} "
+                                    f"{top_dn}/{sum(dd2.values())}={pct(top_dn, sum(dd2.values()))}）不一致；"
+                                    f"⚠两通道分歧（表族候选 vs 归口部门）—— A7 裁定前曾升级人工裁定，"
+                                    f"MUL-134 已裁{_r1}/{_r2}，见下 A7 段")
+                            else:
+                                channels.append(
+                                    f"⚠候选 L1（{c_l1}）与 614 归口部门佐证（{dept}→{top_d} "
+                                    f"{top_dn}/{sum(dd2.values())}={pct(top_dn, sum(dd2.values()))}）不一致"
+                                    f" —— **两通道分歧，L1 不作建议值，整体升级人工裁定**")
                             l1 = "待定"
                             conf = conf + "；表族候选 vs 归口部门 两通道 L1 分歧"
             l2 = f"（待定）参考候选 {c_l2}"
