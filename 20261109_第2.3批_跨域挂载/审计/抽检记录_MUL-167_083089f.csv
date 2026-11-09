@@ -1,0 +1,28 @@
+﻿抽检序号,CSV行,数据库名,表名,字段英文名,字段中名,字段中名来源,表名截断,同表锚实测,同表锚成立,跨表锚实测,跨表锚成立,备注,结论
+1,2435,crm_gateway,tbl_api_group,id,ID,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行),PASS
+2,2345,crm_gateway,tbl_app_api_relation_info,id,ID,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行),PASS
+3,2469,crm_gateway,tbl_ip_api_relation_info,id,ID,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行),PASS
+4,2458,crm_gateway,tbl_rate_api_relation_info,id,ID,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行),PASS
+5,2410,crm_gateway,tbl_rate_control,id,ID,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行),PASS
+6,2411,crm_gateway,tbl_rate_control,ver,版本号,回填(③级),N,(无同表锚),Y,(无跨表锚),Y,存档原级=③词根合成·值'编码版本号'证伪('编码'前缀无据);同库同名锚ver='版本号'×6表(tbl_api_info/tbl_api_history等),PASS
+7,799,db_scm,bas_code_rule,code_rule_no,编码规则编号,回填(③级),N,(无同表锚),Y,(无跨表锚),Y,同前缀族锚sys_code_rule.name='编码规则名称'形态平行,PASS
+8,803,db_scm,bas_code_rule,keep_continuous,保留连续位数,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,"词根keep=保留,continuous=连续;同表族serial_digits='流水位数'编码规则上下文",PASS
+9,811,db_scm,bas_code_rule,remarks,备注,存档(①级·复核通过),N,(无同表锚),Y,(无跨表锚),Y,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表,PASS
+10,761,db_scm,bas_code_rule_dtl,code_rule_id,编码规则ID,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,"词根code=编码,rule=规则,id=标识;同前缀族锚sys_code_rule.name='编码规则名称'(明细表FK语义)",PASS
+11,780,db_scm,bas_code_rule_dtl,create_time,创建时间,存档(①级·复核通过),N,(无同表锚),Y,(无跨表锚),Y,"存档原级=③词根合成·复核通过:同库bas_billing_unit.create_time='创建时间',全批create_time族一致",PASS
+12,770,db_scm,bas_code_rule_dtl,cut_begin_position,截取起始位置,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,"存档原级=③词根合成·值'期初库存岗位'证伪;词根cut=截取,begin=起始,position=位置",PASS
+13,769,db_scm,bas_code_rule_dtl,field_value,字段值,推断(④级),N,(无同表锚),Y,(无跨表锚),Y,"存档原级=③词根合成·值'B低值易耗品'证伪(取值示例混入);词根field=字段,value=值",PASS
+14,775,db_scm,bas_code_rule_dtl,pad_char,补位符,回填(③级),N,(无同表锚),Y,db_uc_new.sys_code_rule.pad_char=补位符vs补位符,Y,同名锚db_uc_new sys_code_rule.pad_char='补位符',PASS
+15,794,db_scm,bas_dict,create_time,创建时间,存档(①级·复核通过),N,(无同表锚),Y,(无跨表锚),Y,存档原级=③词根合成·复核通过:同库bas_billing_unit.create_time='创建时间',PASS
+16,789,db_scm,bas_dict,dict_level,字典级别,回填(③级),N,(无同表锚),Y,(无跨表锚),Y,同名锚sys_dict.dict_level='字典级别 (0=系统级…)'取主语义(枚举细节未证实不引入),PASS
+17,796,db_scm,bas_dict,modify_time,修改时间,回填(③级),N,(无同表锚),Y,(无跨表锚),Y,存档原级=③词根合成·值'修改时间创建时间'证伪(拼接串);同库同名锚bas_billing_unit.modify_time='修改时间',PASS
+18,1822,db_uc_new,sys_code_rule,code_rule_no,编码规则编号,回填(③级),N,name='编码规则名称'vs'编码规则名称',Y,(无跨表锚),Y,同表name='编码规则名称'前缀形态平行(no=编号),PASS
+19,1941,db_uc_new,sys_user,phone_captcha,手机验证码,推断(④级),N,phone_number='手机号码'vs'手机号码',Y,(无跨表锚),Y,"词根phone=手机,captcha=验证码;同表phone_number='手机号码'前缀佐证",PASS
+20,2922,db_uc_scm,uc_resource,is_allprjs,是否全部项目,推断(④级),N,prj_code='所属项目'vs'所属项目',Y,(无跨表锚),Y,"存档原级=①存档自愈·值'是否allprjs'证伪(未汉化);词根is=是否,all=全部,prjs=projects=项目;同表prj_code='所属项目'佐证",PASS
+21,3429,portal_02,por_footmark,menu_path,菜单路径,回填(③级),N,(无同表锚),Y,(无跨表锚),Y,存档原级=①存档自愈·值'menupath'证伪(未汉化拼接);同表menu_前缀族锚menu_code='菜单编码'/menu_name='菜单名称'/icon='菜单图标'(portal同构),PASS
+22,1247,scs_qms,bas_dict,dict_code,编码,回填(③级),N,(无同表锚),Y,db_uc_new.sys_dict.dict_code=编码vs编码,Y,同名锚db_uc_new sys_dict.dict_code='编码';同库scmp_dict.code='编码'佐证,PASS
+23,1251,scs_qms,bas_dict,enable_flag,"启用状态(1=启用,0=禁用)",回填(③级),N,(无同表锚),Y,(无跨表锚),Y,同库同名锚bas_billing_unit.enable_flag同值(引用在册名保真),PASS
+24,1258,scs_qms,bas_dict,remarks,备注,存档(①级·复核通过),N,(无同表锚),Y,(无跨表锚),Y,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表,PASS
+25,932,scs_store_inspection,bas_dict,dict_code,编码,回填(③级),N,(无同表锚),Y,db_uc_new.sys_dict.dict_code=编码vs编码,Y,同名锚db_uc_new sys_dict.dict_code='编码';同库sis_dict.code='编码'佐证,PASS
+26,936,scs_store_inspection,bas_dict,enable_flag,"启用状态(1=启用,0=禁用)",回填(③级),N,(无同表锚),Y,(无跨表锚),Y,同库同名锚bas_billing_unit.enable_flag同值(引用在册名保真),PASS
+27,943,scs_store_inspection,bas_dict,remarks,备注,存档(①级·复核通过),N,(无同表锚),Y,(无跨表锚),Y,存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表,PASS
