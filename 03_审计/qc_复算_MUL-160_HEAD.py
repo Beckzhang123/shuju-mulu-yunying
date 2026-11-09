@@ -55,15 +55,19 @@ rec('A0', 'S1 面内容锚 md5 实算 vs 派发指定锚（8 件）',
     'git archive HEAD 取字节版本逐件 md5 实算',
     f'不一致={mis}', '8/8 全等', len(mis) == 0)
 
-# ---------- A1 产物零改动（4bc7af0 → HEAD） ----------
+# ---------- A1 S1 域产物零改动（4bc7af0 → HEAD）＋域外改动披露 ----------
 p0 = os.path.join(B0, '产物')
 ph = os.path.join(HEAD, '产物')
 f0 = sorted(os.listdir(p0)); fh = sorted(os.listdir(ph))
-diffp = [f for f in f0 if f in fh and md5(os.path.join(p0, f)) != md5(os.path.join(ph, f))]
-rec('A1', '产物目录 4bc7af0→HEAD 逐件 md5 零改动',
-    '逐件 md5 比对（文件集合 + 字节）',
-    f'4bc7af0 件数={len(f0)} HEAD 件数={len(fh)} 差异件={diffp}',
-    '差异件=[] 且件集合相同', diffp == [] and f0 == fh)
+all_diff = [f for f in f0 if f in fh and md5(os.path.join(p0, f)) != md5(os.path.join(ph, f))]
+S1_FILES = ['S1_注释补全.csv', 'S1_注释补全_机械面载体.xlsx', 'S1_表级中文名_72行.csv',
+            '暂缓清单_字段未采集.csv']
+s1_diff = [f for f in all_diff if f in S1_FILES]
+s0_diff = [f for f in all_diff if f not in S1_FILES]
+rec('A1', 'S1 域四件产物 4bc7af0→HEAD 逐件 md5 零改动（域外改动单列披露）',
+    '逐件 md5 比对；按 S1 交付面切分，域外（S0）改动不并入本单结论但如实披露',
+    f'S1 四件差异={s1_diff}; 域外差异={s0_diff}（MUL-171@edeb56f 的 S0 面改动，非本单）',
+    'S1 四件差异=[]', s1_diff == [] and f0 == fh)
 
 # ---------- A2 交付/暂缓行数 ----------
 rec('A2', '交付 758 + 暂缓 34 = 792 行，唯一键 758',
