@@ -48,6 +48,7 @@ SP3_IN = list(csv.DictReader(io.StringIO(blob(BL_S4, f"{TASK}/产物/S4_转S5终
 CAT = pd.read_excel(f"{BASE}/04_知识/平台四目录/业务目录.xlsx")
 CAT["ent"] = CAT["*逻辑实体名称"].astype(str)
 CAT["en"] = CAT["数据属性英文名称"].astype(str)
+CAT["attr"] = CAT["*逻辑属性名称"].astype(str)
 OBJ = pd.read_excel(f"{BASE}/04_知识/平台四目录/业务对象20261105.xlsx")
 OBJ["L3"] = OBJ["*L3"].astype(str)
 
@@ -85,6 +86,21 @@ if INJECT == 8:      # 声称一个不存在的对象为「在册」
             r["L3在册性"] = "在册"
 if INJECT == 9:      # 把 12 行删成 11 行
     SP3 = SP3[:11]
+if INJECT == 10:     # 引用目标字段改为 614 中不存在的字段（应命中 B7-3）
+    for r in ATTR:
+        if r["归属类型"] == "引用属性":
+            r["归属说明/引用口径"] = "主数据sku对应关系信息.item_no_no（不存在的字段）"
+            break
+if INJECT == 11:     # 引用目标括注中文名与 614 不符（应命中 B7-6）
+    for r in ATTR:
+        if r["归属类型"] == "引用属性" and r["归属说明/引用口径"].startswith("分配池基础信息.assign_pool_no"):
+            r["归属说明/引用口径"] = "分配池基础信息.assign_pool_no（分配池名称）"   # 614 实为「分配池编码」
+            break
+if INJECT == 12:     # 引用目标实体不存在（应命中 B7-3 的实体校验）
+    for r in ATTR:
+        if r["归属类型"] == "引用属性":
+            r["归属说明/引用口径"] = "不存在的实体.xyz（测试）"
+            break
 
 R = []
 
@@ -197,9 +213,50 @@ ck("B7-2", "自然主键类＝5 键 ×3 库＝15 行（QC 次要4 的 5 个键�
    len(_nk) == 15 and len({(r["表英文名称"], r["字段英文名"]) for r in _nk}) == 5, "15 行/5 键",
    f"{len(_nk)} 行/{len({(r['表英文名称'], r['字段英文名']) for r in _nk})} 键")
 _refs = [r for r in ATTR if r["归属类型"] == "引用属性"]
-ck("B7-3", "引用目标中无 L3 对象名混用（无「商品（电商）/品牌/货品组织/库存分配池（」形态）",
-   not any(("（L3" in r["归属说明/引用口径"]) or r["归属说明/引用口径"].split(".")[0] in
-           ("商品（电商）", "品牌", "货品组织", "库存分配池") for r in _refs), "0", "0")
+# B7-3 重写（QC 增量致命A）：不再只看「是否 L3 名」，改为字段级真校验——
+# 目标为 L4 形（实体.字段）→ 该实体须在 614 或本批 L4 中，且确有该字段；
+# 目标为 L3 形（无点号）→ 须为 614 *L3 在册，且必须以「（L3 级」显式声明「L4 阶段定」。
+_cf = {(str(r.ent), str(r.en)) for _, r in CAT.iterrows() if str(r.en) != "nan"}
+_l4n = {r["L4逻辑实体"] for r in L4}
+_l4fld = {(r["归属L4"], r["字段英文名"]) for r in ATTR}
+_l3ok = set(OBJ["L3"].astype(str))
+_bad3 = []
+for r in _refs:
+    note = r["归属说明/引用口径"]
+    if "（L3 级" in note:                       # L3 级目标（明确声明「L4 阶段定」）
+        l3 = note.split("（L3 级")[0].strip()
+        if l3 not in _l3ok:
+            _bad3.append(f"{l3}（L3 目标不在 614）")
+    else:                                        # L4 级目标：取第一个「（」前、再按最后一个「.」切
+        head = note.split("（")[0]
+        if "." not in head:
+            _bad3.append(f"{head}（无字段，且未标 L3 级）")
+            continue
+        ent, fld = head.rsplit(".", 1)
+        if ent in _l4n:
+            if (ent, fld) not in _l4fld:
+                _bad3.append(f"{ent}.{fld}（本批 L4 无此字段）")
+        elif (ent, fld) not in _cf:
+            _bad3.append(f"{ent}.{fld}（614 无此字段/实体）")
+ck("B7-3", "引用目标逐行字段级校验：L4 目标须确有该字段／L3 目标须在册且标「L3 级」",
+   not _bad3, "0 非法", _bad3[:5] or "0")
+_cnmap = {(str(x.ent), str(x.en)): str(x.attr) for _, x in CAT.iterrows() if str(x.en) != "nan"}
+_cnbad = []
+for r in _refs:
+    note = r["归属说明/引用口径"]
+    if "（L3 级" in note:
+        continue
+    head = note.split("（")[0]
+    if "." not in head:
+        continue
+    ent, fld = head.rsplit(".", 1)
+    real = _cnmap.get((ent, fld))
+    m = re.search(r"（([^）]*)）", note[len(head):])
+    if real and m and m.group(1) and m.group(1) not in real and real not in m.group(1):
+        _cnbad.append(f"{ent}.{fld}：括注「{m.group(1)}」≠614「{real}」")
+ck("B7-6", "引用目标括注中文名与 614 实际中文属性名一致（独立复算）",
+   not _cnbad, "0 不符", _cnbad[:5] or "0")
+
 _l5 = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"})
 ck("B7-4", "L5 新增（模板去库口径）独立复算＝157", _l5 == 157, 157, _l5)
 ck("B7-5", "SP3-C1 依据含 S3/S4 分源标注且含双宿主裁决",

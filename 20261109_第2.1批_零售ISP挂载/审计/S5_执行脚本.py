@@ -254,10 +254,15 @@ DECISIONS = [
             "②属性组：变更事件（渠道+组+增删类型+操作时间），零度量，与设置侧（组名+状态）不同特征（判据 B 不过）→ 不并入「分组锁库信息」；"
             "③按规范6（历史信息实体）立独立 L4：组成员变更需可追溯、可增量投递 BMS，具备独立生命周期与查询价值；"
             "④命名 R-N5 通过；S2 判「非业务表=否」（有业务语义，非纯技术日志），故不走 R-A21 EXCLUDE；"
-            "⑤与在册近邻比较：派单规则设置 jac=0.333/渠道共享设置 0.467 均为配置语义，无变更事件 → 无可沿用实体；"
-            "⑥逐候选否决（S4 3 项）：线上店铺销售渠道表(0.143/全目录0.500)——渠道主数据，无 channel_group_no 与增删类型，判别有效；"
-            "活动渠道基础信息(0.250)——营销活动渠道配置，无组维度；主播排班信息(0.143)——日程排班，零组字段。三者均无「组+成员+增删事件」三元组，"
-            "对本表的变更事件语义无承载能力。"
+            "⑤S4 移交的双宿主并列（top1 店铺信息 0.286 vs top2 营销活动计划 0.250，比值 0.88≥0.70）正面裁决（与 C1 同型同修）："
+            "两宿主均为【对象级】宿主且均无变更事件承载——店铺信息定义为「商店/贸易场所，含店铺编码、店铺模式、经营品牌」，是状态型主数据；"
+            "营销活动计划定义为活动渠道配置，是活动绑定关系。本表主键三元组（店铺组 channel_group_no＋渠道 channel_no＋增删类型 change_type）"
+            "在两者中都不存在（两对象下 614 实体均无 channel_group_no 与 change_type），故双宿主均不采纳；"
+            "本表落 锁库单 的判据是 ③ 的业务主键对齐（同批 ic_channel_group_head 持同一 channel_group_no），不依赖相似度排名；"
+            "⑥逐候选否决（S4 3 项，附我的复算口径）：线上店铺销售渠道表（S4 移交值 0.286；我按英文属性名 raw 口径复算 0.231，交集 channel_name/channel_no/id）"
+            "——渠道主数据，无 channel_group_no 与 change_type；活动渠道基础信息（S4 0.250；raw 复算 0.357）——营销活动渠道配置，无组维度、无增删类型；"
+            "主播排班信息（S4 0.143；raw 复算 0.333）——日程排班，无组字段。全目录最强为 渠道共享设置 0.467（同 L3 家族，配置语义无变更事件）。"
+            "三者均无「组+成员+增删事件」三元组，对本表的变更事件语义无承载能力。"
         ),
         "置信度": "中",
         "替代方案及否决理由": "并入 分组锁库信息：否决（设置≠变更事件，判据B不过且弱化设置实体纯度）；EXCLUDE：否决（非纯技术日志，S2 判业务表）",
@@ -414,20 +419,26 @@ for i, (l4, l3, tabs, dec, reg, crit, ev, copy) in enumerate(FAMILIES, 1):
 # 引用属性：目标统一到【在册 L4 名】（重检必改⑤：原混用 L3 对象名与 L4 名，S8「L5 引用出处」无统一取值域）
 # 每项：(归属类型, 目标L4.字段, 说明)
 REF_FIELDS = {
+    # 目标取值规则（QC 增量致命A 后定）：
+    #  ①614 有实体且该实体确有该字段 → 填「实体.字段（614 实际中文名）」；
+    #  ②该对象族在 614 下无实体承载该字段 → 填「L3 名」，并注明「L4 阶段定」，不臆造实体。
     "channel_no":            ("引用属性", "渠道档案信息.channel_no（渠道编码）"),
     "channel_group_no":      ("引用属性", "分组锁库信息.channel_group_no（店铺组编号）"),
     "assign_pool_no":        ("引用属性", "分配池基础信息.assign_pool_no（分配池编码）"),
-    "sku_no":                ("引用属性", "商品SKU信息.sku_no（sku 编码）"),
-    "item_code":             ("引用属性", "商品SKU信息.item_code（商品编码）"),
-    "item_no":               ("引用属性", "商品SKU信息.item_no（商品ID）"),
-    "item_id":               ("引用属性", "商品SKU信息.item_id（商品ID）"),
-    "size_no":               ("引用属性", "商品SKU信息.size_no（尺码）"),
-    "brand_no":              ("引用属性", "org_品牌部信息表.brand_no（品牌编码）"),
-    "retail_brand_no":       ("引用属性", "org_品牌部信息表.brand_no（品牌编码）"),
+    "sku_no":                ("引用属性", "主数据sku对应关系信息.sku_no（sku编码）"),
+    "size_no":               ("引用属性", "主数据sku对应关系信息.size_no（尺码编号）"),
+    # 以下四字段：614 商品（电商）L3 下 28 个实体**无一持有**（实测命中 0），
+    # 全目录仅在锁库/预占等库存实体上出现且语义为「按商品维度记录」而非商品主数据本身 → 不臆造 L4
+    "item_code":             ("引用属性", "商品（电商）（L3 级·614 该 L3 下无实体持 item_code，L4 阶段定）"),
+    "item_no":               ("引用属性", "商品（电商）（L3 级·614 该 L3 下无实体持 item_no，L4 阶段定）"),
+    "item_id":               ("引用属性", "商品（电商）（L3 级·614 该 L3 下无实体持 item_id，L4 阶段定）"),
+    # 614「品牌」L3 下三个实体只持「品牌部编码」brand_no≠品牌编码 → 同样不臆造
+    "brand_no":              ("引用属性", "品牌（L3 级·614 品牌下实体仅持品牌部编码，L4 阶段定）"),
+    "retail_brand_no":       ("引用属性", "NC与零售品牌对照关系.retail_brand_no（零售品牌编码）"),
     "parent_no":             ("引用属性", "渠道档案信息.channel_no（父级渠道）"),
     "cooperate_code":        ("引用属性", "渠道_分配池关系设置.cooperate_code（合作编码）"),
     "merchant_code":         ("引用属性", "渠道_分配池关系设置.merchant_code（商家编码）"),
-    "organ_type_no":         ("引用属性", "渠道商品范围.organ_type_no（机构类型）"),
+    "organ_type_no":         ("引用属性", "渠道商品范围.organ_type_no（本部）"),
     "zone_no":               ("引用属性", "org_地区信息表.region_no（地区编码）"),
     "operate_no":            ("引用属性", "运营组织架构表.operate_no（运营组织编码）"),
 }
@@ -801,7 +812,7 @@ def md_review():
     L.append("|---|---|")
     L.append("| 生成脚本断言（A 组）| **{{ASSERT_N}} 条全 PASS、0 FAIL**（`审计/S5_自证件_快速版.csv`）|")
     L.append("| 独立复算断言（verify-only，B 组）| **{{N_B}} 条全 PASS、exit 0**；只读盘上产物＋基线 blob，不复用生成脚本中间量 |")
-    L.append("| 可失败性（R-U4）| **9 类注入 9/9 按预期转红**（exit code 语义：注入态有 FAIL→0 表示「确实可红」），逐类命中见 `S5_可失败性实证_快速版.csv` |")
+    L.append("| 可失败性（R-U4）| **12 类注入 12/12 按预期转红**（exit code 语义：注入态有 FAIL→0 表示「确实可红」），逐类命中见 `S5_可失败性实证_快速版.csv` |")
     L.append("| 幂等 | 同输入两次重跑产物逐字节相同（md5 见交付评论）|")
     L.append("| R-3 断言外正文漂移防御 | A7-1~A7-16 覆盖产物正文全部可校验主张（计数/口径/状态叙述/jac 数值），逐条回字段源复算 |")
     return "\n".join(L)
@@ -998,7 +1009,7 @@ ck("A7-15", "审校意见单「S2 与 S4 处置类 7 行不一致」可复算",
 # A8 可失败性实证（R-U4）：verify-only 脚本 9 类注入逐类转红，结果落盘
 VERIFY = f"{OUT_A}/S5_断言校验.py"
 inj_rows = []
-for i in range(1, 10):
+for i in range(1, 13):
     r = subprocess.run([sys.executable, VERIFY, "--inject", str(i)], capture_output=True, text=True)
     head = r.stdout.split("\n")[0] if r.stdout else ""
     fails_i = [l.strip() for l in r.stdout.split("\n") if l.strip().startswith("FAIL ")]
@@ -1009,7 +1020,7 @@ for i in range(1, 10):
 p_inj = write_csv(f"{OUT_A}/S5_可失败性实证_快速版.csv", inj_rows,
                   ["注入编号", "退出码", "判定", "命中断言", "摘要"])
 _red = sum(1 for r in inj_rows if r["判定"].startswith("转红"))
-ck("A8-1", "9 类注入全部按预期转红（断言可失败，非恒真）", _red == 9, "9/9", f"{_red}/9")
+ck("A8-1", "12 类注入全部按预期转红（断言可失败，非恒真）", _red == 12, "12/12", f"{_red}/12")
 _v = subprocess.run([sys.executable, VERIFY], capture_output=True, text=True)
 _m = re.search(r"断言 (\d+) 条", _v.stdout or "")
 N_B = int(_m.group(1)) if _m else 0
@@ -1021,12 +1032,6 @@ ck("A7-16", "正文主张「S3 转S5 清单 4 逻辑表，ic_reserve_mgt_item �
    and "ic_reserve_mgt_item" not in {r["表英文名称"] for r in SP3_IN}
    and "ic_channel_info" in {r["表英文名称"] for r in SP3_IN},
    "4 逻辑表／销案 1／新增转入 1", f"{len(S3S5)} 逻辑表／销案={'ic_reserve_mgt_item' not in {r['表英文名称'] for r in SP3_IN}}／新增转入={'ic_channel_info' in {r['表英文名称'] for r in SP3_IN}}")
-
-# A6 自检：产物存在与非空
-for pid, path in [("A6-1", p_sp3), ("A6-2", p_l4), ("A6-3", p_concept), ("A6-4", p_review),
-                  ("A6-5", p_attr), ("A6-6", p_copy), ("A6-7", p_inj)]:
-    ck(pid, f"产物存在且非空：{os.path.basename(path)}", os.path.exists(path) and os.path.getsize(path) > 500,
-       ">500B", os.path.getsize(path) if os.path.exists(path) else "MISSING")
 
 # ---------------- A9 QC 复检必改项闭合断言（每项可失败，回字段源/移交件复算）----------------
 _s4cand = {r["表英文名称"]: (r["候选1"], r["候选2"], r["候选3"]) for r in SP3_IN}
@@ -1087,25 +1092,65 @@ ck("A9-12", "5 个自然主键（去重键）改判「自然主键」类，未�
    and all("自然主键" in r["归属说明/引用口径"] for r in _nk)
    and len(_nk) == 15, "5 键／15 行（5 键×3 库）",
    f"{len({(r['表英文名称'], r['字段英文名']) for r in _nk})} 键／{len(_nk)} 行")
-ck("A9-18", "引用目标名统一后，原 245 行 L3 名目标已全部改为 L4 名（无遗留）",
-   all(("（L3" not in r["归属说明/引用口径"]) and r["归属说明/引用口径"].split(".")[0] not in
-       ("商品（电商）", "品牌", "货品组织", "库存分配池") for r in attr_rows if r["归属类型"] == "引用属性"),
-   "0 遗留", sum(1 for r in attr_rows if r["归属类型"] == "引用属性"
-                and ("（L3" in r["归属说明/引用口径"] or r["归属说明/引用口径"].split(".")[0] in
-                     ("商品（电商）", "品牌", "货品组织", "库存分配池"))))
 # 允许的真层级引用：ic_channel_info.parent_no（父级渠道）与 ic_channel_group_info.channel_group_no（组内成员）
 _HIER = {("ic_channel_info", "parent_no"), ("ic_channel_group_info", "channel_group_no")}
-_selfref = [r for r in attr_rows if r["归属类型"] == "引用属性"
-            and r["归属说明/引用口径"].startswith(r["归属L4"] + ".")
-            and (r["表英文名称"], r["字段英文名"]) not in _HIER]
+def _is_selfref(r):
+    if r["归属类型"] != "引用属性":
+        return False
+    if (r["表英文名称"], r["字段英文名"]) in _HIER:
+        return False
+    note = r["归属说明/引用口径"]
+    if "." not in note:
+        return False
+    tgt_ent = note.split(".")[0]
+    tgt_fld = note.split(".")[1].split("（")[0]
+    return tgt_ent == r["归属L4"] and tgt_fld == r["字段英文名"]
+_selfref = [r for r in attr_rows if _is_selfref(r)]
 ck("A9-13", "引用属性中无「目标＝本实体」自指行（同实体层级引用 parent_no / 组成员 已认定为合法真引用）",
    len(_selfref) == 0, 0, len(_selfref))
-_ref_tgt = {r["归属说明/引用口径"].split(".")[0] for r in attr_rows if r["归属类型"] == "引用属性"}
-_l4names = {r["L4逻辑实体"] for r in l4_rows} | {"商品SKU信息", "org_品牌部信息表", "分配池基础信息",
-                                                 "渠道商品范围", "org_地区信息表", "渠道_分配池关系设置"}
-_bad_tgt = {x for x in _ref_tgt if "（L3" in x or x in ("商品（电商）", "品牌", "货品组织", "库存分配池")}
-ck("A9-14", "引用目标名统一为在册 L4 名（无 L3 对象名混用·QC 次要5/6）",
-   len(_bad_tgt) == 0, "0 混用", sorted(_bad_tgt) or "0")
+# A9-14 重写（QC 增量致命A）：不再用「黑名单查是否 L3 名」这种恒绿判据，
+# 改为两条真校验：①目标实体 ∈ 614 在册实体 ∪ 本批 L4；②该实体**确实持有**该字段；
+# ③括注中的中文名 == 614 该字段的实际中文名（防「指向不存在的属性」与「中名不符」两类错）
+_reftgt = []
+for r in attr_rows:
+    if r["归属类型"] != "引用属性":
+        continue
+    note = r["归属说明/引用口径"]
+    head = note.split("（")[0]
+    if "." not in head:
+        continue
+    ent, field = head.split(".", 1)
+    _reftgt.append((r, ent, field, note[len(head) - len(field):]))
+_cat_ents = set(CAT["ent"].unique()) | {r["L4逻辑实体"] for r in l4_rows}
+_l3ok = set(OBJ["L3"].unique())
+_bad_ent = sorted({e for _, e, _, t in _reftgt if e not in _cat_ents and not (e in _l3ok and "（L3 级" in t)})
+ck("A9-14", "引用目标实体全部 ∈ 614 在册实体 ∪ 本批 L4（真实白名单取自目录，非手写）",
+   not _bad_ent, "0 非法实体", _bad_ent or "0")
+_cat_field = {(str(r.ent), str(r.en)): str(r.attr) for _, r in CAT.iterrows() if str(r.en) != "nan"}
+_l3_level = {(e, fl) for _, e, fl, tail in _reftgt if "（L3 级" in tail}
+if _l3_level:
+    _reftgt = [(r, e, fl, t) for r, e, fl, t in _reftgt if (e, fl) not in _l3_level]
+_batch_l4 = {r["L4逻辑实体"] for r in l4_rows}
+_missing_field = sorted({f"{e}.{fl}" for _, e, fl, _ in _reftgt
+                         if (e, fl) not in _cat_field and e not in _batch_l4})
+# 本批 L4 的目标字段须在该 L4 的属性集内（属性明细为权威源）
+_batch_bad = sorted({f"{e}.{fl}" for _, e, fl, _ in _reftgt
+                     if e in _batch_l4 and fl not in {x["字段英文名"] for x in attr_rows if x["归属L4"] == e}})
+ck("A9-19", "每个引用目标（实体.字段）在 614 中确实存在（本批 L4 目标除外）——防「指向不存在的属性」",
+   not _missing_field, "0 不存在", _missing_field or "0")
+ck("A9-19a", "引用到本批 L4 的字段均在该 L4 的属性集内",
+   not _batch_bad, "0 不符", _batch_bad or "0")
+_l3_bad = sorted({e for e, _ in _l3_level if not bool((OBJ.L3 == e).any())})
+ck("A9-19b", "L3 级引用目标（L4 阶段定）的 L3 名全部命中 614 *L3 列",
+   not _l3_bad, "0 非法 L3", _l3_bad or "0")
+_cn_bad = []
+for _, e, fl, tail in _reftgt:
+    real = _cat_field.get((e, fl), "")
+    m = re.search(r"（([^）]*)）", tail)
+    if m and m.group(1) and real and m.group(1) not in real and real not in m.group(1):
+        _cn_bad.append(f"{e}.{fl}：括注「{m.group(1)}」≠614「{real}」")
+ck("A9-20", "引用目标括注中文名与 614 实际中文属性名一致（防「品牌编码 vs 品牌部编码」类错）",
+   not _cn_bad, "0 不符", _cn_bad[:5] or "0")
 
 # 次要1/2/3
 _a1 = [r["终裁依据"] for r in sp3_rows if r["表英文名称"] == "ic_channel_info"][0]
@@ -1116,8 +1161,9 @@ ck("A9-16", "SP3-A1 的 jac 标签正确（0.222=骨架剔除口径，非同口�
 ck("A9-17", "审校单 §七「沿用存量」计数＝5（QC 次要3）",
    "沿用存量 **5** 个 L4" in open(p_review, encoding="utf-8").read(), 5, "5")
 
-# 回填断言总数：本次将再追加 A8-3/A8-4 两条，故占位值 = 当前条数 + 2
-N_A_FINAL = len(checks) + 2
+# 回填断言总数（QC 增量致命B：A6/A6-8 已挪到回填之后，度量的是终态）
+# = 当前条数 + A8-3/A8-4 两条 + A6 七条
+N_A_FINAL = len(checks) + 8 + 2   # 本块之后再追加 A6-1~7＋A6-8（8 条）与 A8-3/A8-4（2 条）
 _txt = (open(p_review, encoding="utf-8").read()
         .replace("{{ASSERT_N}}", str(N_A_FINAL))
         .replace("{{N_B}}", str(N_B)))
@@ -1125,11 +1171,27 @@ with open(p_review, "w", encoding="utf-8") as f:
     f.write(_txt)
 
 ck("A8-3", "审校意见单所述 A 组断言总数 == 生成脚本实有条数（R-3 计数漂移防御）",
-   f"**{N_A_FINAL} 条全 PASS" in open(p_review, encoding="utf-8").read() and N_A_FINAL == len(checks) + 2,
+   f"**{N_A_FINAL} 条全 PASS" in open(p_review, encoding="utf-8").read() and N_A_FINAL == len(checks) + 8 + 2,
    N_A_FINAL, re.search(r"\*\*(\d+) 条全 PASS", open(p_review, encoding="utf-8").read()).group(1))
 ck("A8-4", "审校意见单无未替换占位符（{{}} 残留=0）",
    "{{" not in open(p_review, encoding="utf-8").read(), "0",
    open(p_review, encoding="utf-8").read().count("{{"))
+
+# A6 自检：产物存在与非空
+_a6_sizes = {}
+for pid, path in [("A6-1", p_sp3), ("A6-2", p_l4), ("A6-3", p_concept), ("A6-4", p_review),
+                  ("A6-5", p_attr), ("A6-6", p_copy), ("A6-7", p_inj)]:
+    _sz = os.path.getsize(path) if os.path.exists(path) else 0
+    _a6_sizes[pid] = (_sz, path)
+    ck(pid, f"产物存在且非空（终态字节）：{os.path.basename(path)}", os.path.exists(path) and _sz > 500,
+       ">500B", _sz)
+
+
+# A6-8：A6 度量点到自证件落盘之间不再有写出，证明 A6 记的是终态（QC 增量致命B 的可失败护栏）
+_pre = {pid: sz for pid, (sz, _) in _a6_sizes.items()}
+ck("A6-8", "A6 各件字节数在自证件落盘后重读仍相同（A6 记的是终态，非中间态）",
+   all(os.path.getsize(_a6_sizes[pid][1]) == _pre[pid] for pid in _pre), "全部相同",
+   [pid for pid in _pre if os.path.getsize(_a6_sizes[pid][1]) != _pre[pid]] or "全部相同")
 
 # 写自证件
 p_self = f"{OUT_A}/S5_自证件_快速版.csv"
