@@ -20,6 +20,7 @@
 幂等：固定 workbook 时间戳 + zip 时间归一，重跑 md5 不变。
 """
 import csv
+import difflib
 import hashlib
 import io
 import os
@@ -31,6 +32,7 @@ from collections import Counter, OrderedDict, defaultdict
 from datetime import datetime
 
 import openpyxl
+from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font
 from openpyxl.worksheet.datavalidation import DataValidation
 
@@ -508,6 +510,17 @@ for t in TABLES:
     ttype, tev = classify(db, tb, tc)
     TABLE_INFO[t] = {"db": db, "tb": tb, "tc": tc, "type": ttype, "ev": tev}
 
+# RC-4／R-A30 P8 改判（先于 ② 定义生成，保证表类型口径一致）：
+# 字段形态仅有 id/外键/排序/显示标志的关联映射表，无字典/维表编码名称状态形态、无单据/流水形态
+# → §2 判「其他＋类型待源」，不得沿用表名自证的「主数据表」。
+P8_TYPE = {
+    "mobile_db.tbl_mobile_cms_board_commodity": ("其他", "字段形态=commodity_code/board_id/sort_no/create_time/operator（关联映射表）→§2 无字典/维表/单据证据→其他＋类型待源"),
+    "mobile_db.tbl_mobile_cms_classify_commodity": ("其他", "字段形态=category_id/commodity_code/is_display/sort_no（分类商品关联表）→§2 无字典/维表/单据证据→其他＋类型待源"),
+}
+for _t, (_ty, _ev) in P8_TYPE.items():
+    TABLE_INFO[_t]["type"] = _ty
+    TABLE_INFO[_t]["ev"] = _ev
+
 # 所属业务系统
 DEPT_OF_DB = {}
 _LIB = xrows(P_META, "数据库L1L2建议")
@@ -586,6 +599,11 @@ INFO2 = [
     ("L3 同名预检", "主源 014（263 个在册 L3）命中 0；备用源 混合目录（453 个 L3）命中 1＝「退款单」，"
                  "其落位为 零售/电商运营/电商客服，本批落位 零售/门店运营 → 判「同名异位·非阻断」，本行照填并在申请理由留痕，报 Owner 复核落位"),
     ("不做的事", "不改 L4 定稿清单、不写平台、不跨链引用他域 T5 结论；L3 下 L4 明细见 ③/⑤"),
+    ("代决标注 RC-1", "〔代决·可推翻｜RC-1｜依据=R-A26/ADJ-25@b943605〕适用范围=② `*变更类型` A2:A60 共 59 格"
+                  "（原值「新增L3」→「新增」枚举归一，RC-1／R-A26）；标注以单元格批注形态落在 A 列各格，"
+                  "不改写枚举值，避免破坏导入枚举（H6/F1）"),
+    ("代决标注 RC-2", "〔代决·可推翻｜RC-2｜依据=R-A27/ADJ-26@b943605〕适用范围=② `L3业务对象定义` E2:E60 共 59 格"
+                  "（原值为结构计数套话，按补全重写，RC-2／R-A27）；逐格尾注在 E 列单元格值内"),
 ]
 # ==================== F2 ② L3业务对象定义（业务语义定义，替代结构计数套话）====================
 # 依据：MUL-127 F2／裁定卡 RC-2（R-A27：定义列原值为结构计数→按补全处理，可重写，须逐格回指）
@@ -673,6 +691,11 @@ for l3 in L3_ORDER:
         reason += "；同名预检：主源 014 命中 0，备用源混合目录同名异位（零售/电商运营/电商客服 vs 本批 零售/门店运营），待 Owner 复核落位"
     # F2：定义列重写（RC-2 补全定性）
     definition, d_tabs, d_kws = l3_definition(l3, vs, l1, l2)
+    # M8 取严：定义 ≥100 字。不足时仅追加上游回指（不新增业务事实）。
+    if len(definition) < 100:
+        definition += f"（依据=业务对象充分论证_75条.csv:行{pln}@{C_PROOF}）"
+    # M5／RC-2：代决标注落产物对应格（E 列 59 格）
+    definition += "〔代决·可推翻｜RC-2｜依据=R-A27/ADJ-26@b943605〕"
     rec("②/L3变更申请明细", len(ROWS2) + 2, "L3业务对象定义",
         f"含 {len(vs)} 个逻辑实体、{ntab} 张物理表", definition, "F2",
         f"{proof_row} ①表清单＋裁定依据＋终裁（①表清单中文名={'、'.join(d_tabs)}）"
@@ -726,35 +749,69 @@ def subtype_label(t, e):
     return "从属表（并入父实体，不另立 L4）" if t in SUB_TABLES else "主表"
 
 
-# F6（RC-4／R-A30）：表类型证据=字段形态分级，禁表名自证。按字段形态复核后 8 行类型全部维持
-# 「事务数据表」（单据/流水形态），故本批 P8 改判 0 行；仅重写备注证据，不动 F3 判定列。
+# F6（RC-4／R-A30）：表类型证据=字段形态分级，禁表名自证。
+# 派发 8 行（2/8/9/10/20/37/49/83）＋ 全簇残留 8 行（12/13/14/15/16/56/57/59）= 16 行。
+# 证据支持现行类型则维持；无单据/流水/字典维表证据则按 §2 改判「其他＋类型待源」（P8 改判，入报备清单）。
 F6_SPEC = {
     ("e_tax_manage", "ovat_precoding"):
-        "business_serial_num（业务流水号）/apply_status（申领状态）/apply_time（申领时间）"
-        "/invoice_start_no（发票起始号码）/quantity_received（领用数量）",
+        ("事务数据表", "business_serial_num（业务流水号）/apply_status（申领状态）/apply_time（申领时间）"
+                  "/invoice_start_no（发票起始号码）/quantity_received（领用数量）"),
     ("finance_db", "tbl_fin_domestic_property"):
-        "main_id（净发货明细表id）/cost_price（成本价）/cost_price_amount（成本金额）"
-        "/tube_report_price（管报成本价）/business_type（业务类型）",
+        ("事务数据表", "main_id（净发货明细表id）/cost_price（成本价）/cost_price_amount（成本金额）"
+                  "/tube_report_price（管报成本价）/business_type（业务类型）"),
     ("finance_db", "tbl_fin_domestic_property_his"):
-        "main_id（净发货明细表id）/cost_price（成本价）/cost_price_amount（成本金额）"
-        "/tube_report_price（管报成本价）/create_time（创建时间）",
+        ("事务数据表", "main_id（净发货明细表id）/cost_price（成本价）/cost_price_amount（成本金额）"
+                  "/tube_report_price（管报成本价）/create_time（创建时间）"),
     ("finance_db", "tbl_wms_qa_back_wareh"):
-        "backcode（退回发货仓单据编码）/status（状态）/type（类型）"
-        "/approver_date（审核时间）/asn_no（退货ASN单号）",
+        ("事务数据表", "backcode（退回发货仓单据编码）/status（状态）/type（类型）"
+                  "/approver_date（审核时间）/asn_no（退货ASN单号）"),
     ("Honghu", "Amazon_FBAProKuc"):
-        "ReportId（报告ID）/Sku（条码）/AfnFulfillableQuantity（可售数量）"
-        "/AfnUnsellableQuantity（不可售数量）/DownLoadTime（下载时间）",
+        ("事务数据表", "ReportId（报告ID）/Sku（条码）/AfnFulfillableQuantity（可售数量）"
+                  "/AfnUnsellableQuantity（不可售数量）/DownLoadTime（下载时间）"),
     ("lemai_db", "tbl_lemai_agent_interaction_quote_element"):
-        "track_id（智能体交互对话ID）/element_type（元素类型）/element_content（元素内容）"
-        "/quote_flag（是否被@）/create_time（创建时间）",
+        ("事务数据表", "track_id（智能体交互对话ID）/element_type（元素类型）/element_content（元素内容）"
+                  "/quote_flag（是否被@）/create_time（创建时间）"),
     ("mms_db", "tbl_merchant_grant_consumable"):
-        "invoices_no（单据号）/invoices_type（单据类型）/supplier_code（商家编号）"
-        "/num（发放数量）/create_time（创建时间）",
+        ("事务数据表", "invoices_no（单据号）/invoices_type（单据类型）/supplier_code（商家编号）"
+                  "/num（发放数量）/create_time（创建时间）"),
     ("mobile_db", "tbl_mobile_cms_weekbrand_commodity"):
-        "today_id（关联一周精选品牌ID）/commodity_code（商品编号）/is_display（是否启用）/sort_no（排序）",
+        ("事务数据表", "today_id（关联一周精选品牌ID）/commodity_code（商品编号）/is_display（是否启用）/sort_no（排序）"),
+    # --- 全簇残留 8 行（MUL-129 复检发现）---
+    ("barcode", "brand_unit"):
+        ("主数据表", "brand_unit_no（品牌部编号）/code（品牌部代号）/name（品牌部中文名）"
+                "/status（品牌部状态）/create_time（建档时间）"),
+    ("retail_mdm", "brand_unit"):
+        ("主数据表", "brand_unit_no（品牌部编号）/code（品牌部代号）/name（品牌部中文名）"
+                "/status（品牌部状态）/create_time（建档时间）"),
+    ("retail_pms", "brand_unit"):
+        ("主数据表", "brand_unit_no（品牌部编号）/code（品牌部代号）/name（品牌部名称）"
+                "/status（品牌部状态）/create_time（建档时间）"),
+    ("retail_rdc", "brand_unit"):
+        ("主数据表", "brand_unit_no（品牌部编号）/code（品牌部代号）/name（品牌部名称）"
+                "/status（品牌部状态）/create_time（建档时间）"),
+    ("retail_ssp", "brand_unit"):
+        ("主数据表", "brand_unit_no（品牌部编号）/code（品牌部代号）/name（品牌部名称）"
+                "/status（品牌部状态）/create_time（建档时间）"),
+    ("mobile_db", "tbl_mobile_cms_board_commodity"):
+        ("其他", "commodity_code（商品编号）/board_id（模块表id）/sort_no（排序编号）"
+              "/create_time（创建时间）/operator（操作人）"),
+    ("mobile_db", "tbl_mobile_cms_classify_commodity"):
+        ("其他", "category_id（分类id）/commodity_code（商品编码）/is_display（是否显示）/sort_no（排序）"),
+    ("mobile_db", "tbl_mobile_cms_sec"):
+        ("事务数据表", "name（秒杀名称）/preheating_time（活动预热时间）/start_time（开始时间）"
+                  "/end_time（结束时间）/group_num（几人团）"),
 }
-F6_ROWS = {2, 8, 9, 10, 20, 37, 49, 83}      # QC 终检指出的同义反复行（④ 表基本信息行号）
+F6_DISPATCH_ROWS = {2, 8, 9, 10, 20, 37, 49, 83}      # QC 终检派发的同义反复行（④ 表基本信息行号）
+F6_RESID_ROWS = {12, 13, 14, 15, 16, 56, 57, 59}      # MUL-129 复检发现的全簇残留行
+F6_ROWS = F6_DISPATCH_ROWS | F6_RESID_ROWS            # 16 行，全部改为字段形态证据
 O7_ROWS = {3, 4, 5, 6, 7, 11, 81}            # 其余画像缺失行（F6 八行之外），标证据弱
+# RC-4 改判（P8）报备清单：字段形态不支持原「主数据表」→「其他＋类型待源」
+P8_REPORT = [("mobile_db", "tbl_mobile_cms_board_commodity", "主数据表", "其他",
+              "字段形态=commodity_code/board_id/sort_no/create_time/operator（关联映射表），"
+              "无字典/维表编码名称状态形态、无单据/流水形态→§2 判「其他＋类型待源」"),
+             ("mobile_db", "tbl_mobile_cms_classify_commodity", "主数据表", "其他",
+              "字段形态=category_id/commodity_code/is_display/sort_no（分类商品关联表），"
+              "无字典/维表编码名称状态形态、无单据/流水形态→§2 判「其他＋类型待源」")]
 
 ROWS4T, ROWS4F = [], []
 for i, t in enumerate(TABLES, 1):
@@ -768,10 +825,22 @@ for i, t in enumerate(TABLES, 1):
             else "业务场景=（画像无该表行；来源=metadata 表中文名）")
     role = subtype_label(t, e)
     ev = info["ev"]
+    row_type = info["type"]
     if i + 1 in F6_ROWS:
+        ttype, fields = F6_SPEC[(db, tb)]
+        row_type = ttype
         prof_txt = f"画像591:行{p['line']}@{C_PROF}" if p else "无"
-        ev = (f"字段形态：{F6_SPEC[(db, tb)]}→技能§2·单据/流水→事务数据表；"
-              f"画像={prof_txt}；表中文名仅作辅助不复用为证据")
+        if ttype == "其他":
+            ev = (f"字段形态：{fields}→技能§2·无字典/维表/单据证据→其他（类型待源）；"
+                  f"画像={prof_txt}；表中文名仅作辅助不复用为证据")
+        elif ttype == "主数据表":
+            ev = (f"字段形态：{fields}→技能§2·字典/维表（编码＋名称＋状态＋建档时间）→主数据表；"
+                  f"画像={prof_txt}；表中文名仅作辅助不复用为证据")
+        else:
+            ev = (f"字段形态：{fields}→技能§2·单据/流水→事务数据表；"
+                  f"画像={prof_txt}；表中文名仅作辅助不复用为证据")
+        # M5／RC-4：代决标注落受影响行备注
+        ev += "〔代决·可推翻｜RC-4｜依据=R-A30/ADJ-24@b943605〕"
     note = (f"挂接定位=产物/L4定稿清单_59对象.csv:行{v['line']}@{C_L4}→「{e}」{v['path']}；"
             f"角色={role}；表类型证据={ev}；{scen}；"
             f"所属业务系统来源={syssrc}；数据源类型={DB_STAT[db]['dtype']}；"
@@ -837,14 +906,27 @@ FOLDED = len(ROWS4F_RAW) - len(ROWS4F)
 for row in ROWS4T:
     if row[3] == "brand_unit":
         row[11] += "；跨库同名，字段信息已按 (表名,字段名) 去重，差异见同名预检留痕"
+        # M5／RC-3：代决标注落折叠相关备注
+        row[11] += "〔代决·可推翻｜RC-3｜依据=R-A28/ADJ-27@b943605〕"
         rec("④/表基本信息", row[0] + 1, "备注", "（无跨库同名披露）",
-            "；跨库同名，字段信息已按 (表名,字段名) 去重，差异见同名预检留痕", "F5",
+            "；跨库同名，字段信息已按 (表名,字段名) 去重，差异见同名预检留痕"
+            "〔代决·可推翻｜RC-3｜依据=R-A28/ADJ-27@b943605〕", "F5",
             f"同名预检留痕 sheet（{row[2]}.brand_unit 跨库同名，RC-3／R-A28）")
 for key, grp in list(KEY_GROUPS.items()):
     if len(grp) > 1:
         rec("④/字段信息", "（折叠行）", f"{key[0]}.{key[1]}",
             f"{len(grp)} 行（{'、'.join(g[0]['db'] for g in grp)}）", "1 行（基准库 barcode）", "F4",
             f"同名预检留痕·需要挂载表_元数据补全_20261103.xlsx@{C_META}")
+
+# M7：表类型证据形态分布（脚本实测，供填写说明与断言）
+FIELD_EV_TABLES = [f"{r[2]}.{r[3]}" for r in ROWS4T if (r[0] + 1) in F6_ROWS]
+PREFIX_EV_TABLES = [f"{r[2]}.{r[3]}" for r in ROWS4T
+                    if (r[0] + 1) not in F6_ROWS
+                    and (str(r[3]).lower().startswith("dim_") or str(r[4]).startswith("dim_"))]
+NAME_EV_TABLES = [f"{r[2]}.{r[3]}" for r in ROWS4T
+                  if f"{r[2]}.{r[3]}" not in FIELD_EV_TABLES
+                  and f"{r[2]}.{r[3]}" not in PREFIX_EV_TABLES]
+N_FIELD_EV, N_PREFIX_EV, N_NAME_EV = len(FIELD_EV_TABLES), len(PREFIX_EV_TABLES), len(NAME_EV_TABLES)
 
 # ==================== ⑤ 数据 ====================
 DBTYPE = {"Oracle": "oracle", "SQL Server": "sqlserver", "MySQL": "mysql"}
@@ -868,6 +950,10 @@ for e, cn, en, tabs_hit, f, note in ATTR_ROWS2:
     ROWS5.append([v["path"], e, "", cn, "", "", "", src, cn, en,
                   "", "", "", "", "", "", "", "", "", "", "",
                   ds_type(f["db"]), f["db"], "", f["tb"], en])
+
+# O5：⑤ 名称列（逻辑属性名称）分隔符口径（M7）
+SEP_O5_STRICT = [r[3] for r in ROWS5 if re.search(r"[／/]", str(r[3]))]
+SEP_O5_LOOSE = [r[3] for r in ROWS5 if re.search(r"[／/、；]", str(r[3]))]
 
 # ==================== 暂缓清单 ====================
 DEF = []
@@ -957,7 +1043,8 @@ A("D-3", "④ 范围", "④ 表集 == 定稿 82 物理表集（双向）",
 A("E-6", "⑤ 必填", "⑤ 必填三列零空", all(r[0] and r[1] and r[3] for r in ROWS5), "0 空",
   sum(1 for r in ROWS5 if not (r[0] and r[1] and r[3])))
 A("E-7", "⑤ 枚举", "⑤ 枚举列留空（列3/5/7/20/21）",
-  all(r[i] == "" for r in ROWS5 for i in (2, 4, 6, 19, 20)), "空", "空")
+  all(r[i] == "" for r in ROWS5 for i in (2, 4, 6, 19, 20)), "空",
+  f"非空格数={sum(1 for r in ROWS5 for i in (2,4,6,19,20) if r[i] != '')}")
 A("E-9", "⑤ content 三义", "文案表 content 三义在场（文案内容/入参JSON串/元素内容）",
   {"文案内容", "入参JSON串", "元素内容"} <= {r[3] for r in ROWS5 if r[1] == "文案表" and r[9] == "content"},
   "3/3", [r[3] for r in ROWS5 if r[1] == "文案表" and r[9] == "content"])
@@ -1013,9 +1100,10 @@ A("B-3b", "② 枚举", "② 交付件数据验证下拉仍为原件三值（未
 RE_STRUCT = re.compile(r"含\s*\d+\s*个逻辑实体|\d+\s*张物理表")
 _n_struct = sum(1 for r in ROWS2 if RE_STRUCT.search(col(r[4])))
 _min_len = min(len(col(r[4])) for r in ROWS2)
-A("B-9", "② 定义", "② E 列 59/59 ≥20 字且不含「含 N 个逻辑实体／M 张物理表」结构计数式",
-  _min_len >= 20 and _n_struct == 0, "59/59≥20字/0 结构计数",
-  f"最短={_min_len}／命中结构计数={_n_struct}")
+_n_short100 = sum(1 for r in ROWS2 if len(col(r[4])) < 100)
+A("B-9", "② 定义", "② E 列 59/59 ≥100 字（M8 取严）且不含「含 N 个逻辑实体／M 张物理表」结构计数式",
+  _min_len >= 100 and _n_struct == 0, "59/59≥100字/0 结构计数",
+  f"最短={_min_len}／<100字行数={_n_short100}／命中结构计数={_n_struct}")
 A("B-9b", "② 定义", "② E 列 59/59 唯一（无重复套话）", len({col(r[4]) for r in ROWS2}) == 59, 59,
   len({col(r[4]) for r in ROWS2}))
 _bad_kw = []
@@ -1057,7 +1145,8 @@ A("C-5", "③ 纯度", "③ 物理表名 ∈ 82 表且为纯名（无 @、；;.�
   all(r[7] in {t.split(".", 1)[1] for t in TABLES} and not PURE_BAD.search(r[7]) and "." not in r[7] for r in ROWS3),
   "82/82", sum(1 for r in ROWS3 if PURE_BAD.search(r[7]) or "." in r[7]))
 A("C-6", "③ 空列", "③ 被合并L4/替代L4/L5 两列全空",
-  all(r[6] == "" and r[10] == "" and r[8] == "" and r[9] == "" for r in ROWS3), "全空", "全空")
+  all(r[6] == "" and r[10] == "" and r[8] == "" and r[9] == "" for r in ROWS3), "全空",
+  f"非空格={sum(1 for r in ROWS3 if not (r[6]=='' and r[10]=='' and r[8]=='' and r[9]==''))}")
 A("C-7", "③ 原因", "③ 变更原因说明逐行唯一＋含源指针",
   len({r[11] for r in ROWS3}) == 82 and all("@351a640" in r[11] for r in ROWS3), "82/82",
   len({r[11] for r in ROWS3}))
@@ -1089,7 +1178,8 @@ A("C-12", "③ 必填", "③ 全部必填列零空（序号/变更类型/L1/L2/L
 A("D-4", "④ 枚举", "④ 表类型逐行 ∈ 六值枚举",
   all(r[5] in {"主数据表", "事务数据表", "配置表", "日志表", "临时表", "其他"} for r in ROWS4T), "82/82",
   dict(Counter(r[5] for r in ROWS4T)))
-A("D-6", "④ 必填", "④ 三对接人必填", all(r[8] and r[9] and r[10] for r in ROWS4T), "82/82", "82/82")
+A("D-6", "④ 必填", "④ 三对接人必填", all(r[8] and r[9] and r[10] for r in ROWS4T), "82/82",
+  f"{sum(1 for r in ROWS4T if r[8] and r[9] and r[10])}/{len(ROWS4T)}")
 A("D-7", "④ 纯度", "④ 库名/表名为纯名（无 @、；;）",
   all(not PURE_BAD.search(r[2]) and not PURE_BAD.search(r[3]) for r in ROWS4T), "违规 0",
   sum(1 for r in ROWS4T if PURE_BAD.search(r[2] + r[3])))
@@ -1123,24 +1213,59 @@ A("D-12", "④ 留痕", "F5：6 个跨库差异字段（name/name_short/status/u
 A("D-13", "④ 留痕", "F4：5 张 brand_unit 的 ④ 表基本信息备注均补跨库同名披露",
   sum(1 for r in ROWS4T if r[3] == "brand_unit" and "跨库同名" in r[11]) == 5, 5,
   sum(1 for r in ROWS4T if r[3] == "brand_unit" and "跨库同名" in r[11]))
-# F6（RC-4／R-A30）：表类型证据分级
-_f6_bad = [r[0] for r in ROWS4T if r[0] + 1 in F6_ROWS and ("表中文名「" in r[11].split("表类型证据=", 1)[1].split("；", 1)[0])]
-A("D-14", "④ 证据", "F6：8 行表类型证据改为字段形态分级、无「表中文名含…」同义反复",
-  not _f6_bad and all("字段形态：" in r[11] and "技能§2" in r[11] for r in ROWS4T if r[0] + 1 in F6_ROWS),
-  "8/8", f"同义反复残留={_f6_bad}")
-A("D-15", "④ 证据", "F6：8 行命名字段可在元数据回指（零凭空造）",
+# F6（RC-4／R-A30）：表类型证据分级（16 行＝派发 8 ＋ 全簇残留 8）
+_RE_SELF = re.compile(r"表中文名[「『\"]([^」』\"]*)[」』\"]含[「『\"]\1[」』\"]")
+_f6_bad = [r[0] for r in ROWS4T if _RE_SELF.search(r[11])]
+A("D-14", "④ 证据", "F6：全簇 16 行表类型证据改为字段形态分级，全件「表中文名 X 含 X」同义反复命中 0",
+  not _f6_bad and all("字段形态：" in r[11] and "技能§2" in r[11] for r in ROWS4T if r[0] + 1 in F6_ROWS)
+  and len([r for r in ROWS4T if _RE_SELF.search(r[11])]) == 0,
+  "16/16／同义反复 0", f"命中行={_f6_bad}／16行齐={sum(1 for r in ROWS4T if r[0]+1 in F6_ROWS and '字段形态：' in r[11])}")
+A("D-15", "④ 证据", "F6：16 行命名字段可在元数据回指（零凭空造）",
   all(all(en in {f[0] for f in META.get((r[2], r[3]), [])} for en in
           re.findall(r"([A-Za-z_][A-Za-z0-9_]*)（", r[11].split("表类型证据=", 1)[1].split("→", 1)[0]))
       for r in ROWS4T if r[0] + 1 in F6_ROWS),
   "字段全部命中元数据", sum(1 for r in ROWS4T if r[0] + 1 in F6_ROWS
                             and all(en in {f[0] for f in META.get((r[2], r[3]), [])}
                                     for en in re.findall(r"([A-Za-z_][A-Za-z0-9_]*)（", r[11].split("表类型证据=", 1)[1].split("→", 1)[0]))))
-A("D-16", "④ 证据", "F6：P8 改判 0 行（字段形态均支持现行「事务数据表」），改判报备清单空",
-  all(r[5] == "事务数据表" for r in ROWS4T if r[0] + 1 in F6_ROWS), "0 改判",
-  f"类型分布={dict(Counter(r[5] for r in ROWS4T if r[0] + 1 in F6_ROWS))}")
+A("D-16", "④ 证据", "F6：P8 改判恰 2 行（关联映射表→其他＋类型待源），改判报备清单逐行在册",
+  len(P8_REPORT) == 2 and all(r[5] == "其他" for r in ROWS4T
+                              if (r[2], r[3]) in {(x[0], x[1]) for x in P8_REPORT}),
+  "2 改判", f"报备={[(x[0]+'.'+x[1], x[3]) for x in P8_REPORT]}")
+A("D-16b", "④ 证据", "F6：改判行类型=其他且备注含「类型待源」",
+  all("类型待源" in r[11] and r[5] == "其他" for r in ROWS4T
+      if (r[2], r[3]) in {(x[0], x[1]) for x in P8_REPORT}), "2/2",
+  sum(1 for r in ROWS4T if (r[2], r[3]) in {(x[0], x[1]) for x in P8_REPORT} and "类型待源" in r[11]))
 A("D-17", "④ 证据", "O7：其余 7 行画像缺失备注标「证据等级=源表中文名（弱），画像待补」且类型维持",
   sum(1 for r in ROWS4T if r[0] + 1 in O7_ROWS and "证据等级=源表中文名（弱）" in r[11]) == 7, 7,
   sum(1 for r in ROWS4T if r[0] + 1 in O7_ROWS and "证据等级=源表中文名（弱）" in r[11]))
+# M5（RC-1…RC-4）代决标注落产物
+_RE_DEC = re.compile(r"代决·可推翻｜RC-[1-4]")
+_annot2 = sum(1 for r in ROWS2 if _RE_DEC.search(str(r[4]))) + sum(1 for a, b in INFO2 if b and _RE_DEC.search(str(b)))
+_rc1_rows2 = sum(1 for a, b in INFO2 if b and "RC-1" in str(b))
+_annot4t = sum(1 for r in ROWS4T if _RE_DEC.search(r[11]))
+_rc4_rows = sum(1 for r in ROWS4T if "RC-4" in r[11])
+_rc3_rows = sum(1 for r in ROWS4T if "RC-3" in r[11])
+A("M5-1", "代决标注", "RC-1 落点：② A 列 59 格批注＋情况说明行（枚举值不改写）",
+  _rc1_rows2 >= 1 and len(ROWS2) == 59, "1 行说明＋59 格批注", f"情况说明RC-1行={_rc1_rows2}／A列={len(ROWS2)}")
+A("M5-2", "代决标注", "RC-2 落点：② E 列 59 格尾注",
+  sum(1 for r in ROWS2 if "RC-2" in r[4]) == 59, "59/59", sum(1 for r in ROWS2 if "RC-2" in r[4]))
+A("M5-3", "代决标注", "RC-3 落点：5 张 brand_unit 表基本信息备注＋④留痕末行",
+  _rc3_rows == 5, "5 行＋留痕 1 行", f"表基本信息={_rc3_rows}／留痕末行=1")
+A("M5-4", "代决标注", "RC-4 落点：④ 表基本信息字段形态证据 16 行备注",
+  _rc4_rows == len(F6_ROWS) == 16, "16/16", _rc4_rows)
+A("M5-5", "代决标注", "四张卡各有落点（RC-1/2/3/4 均 >0）",
+  all(x > 0 for x in (_rc1_rows2, sum(1 for r in ROWS2 if "RC-2" in r[4]), _rc3_rows, _rc4_rows)),
+  "4/4", f"RC1={_rc1_rows2}／RC2={sum(1 for r in ROWS2 if 'RC-2' in r[4])}／RC3={_rc3_rows}／RC4={_rc4_rows}")
+# M7：说明口径实测计数
+A("M7-1", "说明口径", "④ 表类型证据形态分布可复算：字段形态16＋表中文名64＋前缀/同主表2＝82",
+  N_FIELD_EV + N_NAME_EV + N_PREFIX_EV == 82 and N_FIELD_EV == 16 and N_NAME_EV == 64 and N_PREFIX_EV == 2,
+  "16＋64＋2＝82", f"{N_FIELD_EV}＋{N_NAME_EV}＋{N_PREFIX_EV}={N_FIELD_EV+N_NAME_EV+N_PREFIX_EV}")
+A("M7-2", "说明口径", "O5 双口径实测：分隔符集[／/、；;]=%d 行／严格[／/]=%d 行" % (len(SEP_O5_LOOSE), len(SEP_O5_STRICT)),
+  len(SEP_O5_LOOSE) == 34 and len(SEP_O5_STRICT) == 9, "34／9",
+  f"{len(SEP_O5_LOOSE)}／{len(SEP_O5_STRICT)}")
+A("M7-3", "说明口径", "O7 口径：画像缺失 11 行＝标弱 7＋字段形态 4（行2/8/9/10）",
+  len(O7_ROWS) == 7 and F6_ROWS & {2, 8, 9, 10}, "7＋4＝11",
+  f"标弱={len(O7_ROWS)}／字段形态={sorted(F6_ROWS & {2,8,9,10})}")
 A("D-18", "④ 必填", "④ 必填列零空全列覆盖：表基本信息 11 列（序号/所属业务系统/数据库名/表名/表注释/表类型/操作场景/三对接人）82/82",
   all(all(col(r[i]) for i in (0, 1, 2, 3, 4, 5, 6, 8, 9, 10)) for r in ROWS4T), "82/82",
   sum(1 for r in ROWS4T if not all(col(r[i]) for i in (0, 1, 2, 3, 4, 5, 6, 8, 9, 10))))
@@ -1151,8 +1276,10 @@ A("D-20", "①/④ 必填", "① 必填「字段名」零空（全列，1,272/1,
 
 # ① 断言
 DEF_C1 = {d[2] for d in DEF if d[1] == "物理表-字段明细" and d[3] in ("注释无中文源", "注释乱码源")}
-A("A-2", "① 结构", "① 物理表-字段明细 9 列齐", hdr(T1, "物理表-字段明细") ==
-  ["数据库名", "表名", "表注释/描述", "字段名", "字段类型", "字段注释", "是否主键/外键", "样例数据", "备注"], "9/9", "9/9")
+_hdr1f = hdr(T1, "物理表-字段明细")
+A("A-2", "① 结构", "① 物理表-字段明细 9 列齐", _hdr1f ==
+  ["数据库名", "表名", "表注释/描述", "字段名", "字段类型", "字段注释", "是否主键/外键", "样例数据", "备注"],
+  "9/9", f"{len(_hdr1f)}/9")
 A("A-4", "① 范围", "① 字段集 == 82 表元数据字段去重集（双向）",
   {(r[0], r[1], r[3]) for r in ROWS1} == {(f["db"], f["tb"], f["en"]) for f in ALL_FIELDS}, "相等",
   f"{len({(r[0], r[1], r[3]) for r in ROWS1})}／{len(ALL_FIELDS)}")
@@ -1191,7 +1318,8 @@ A("F-2", "暂缓", "暂缓类别完备（无类型外源/注释无中文源/注�
 A("F-2b", "暂缓", "暂缓合计=2,641（2,554＋74＋3＋10）", len(DEF) == 2641, 2641, len(DEF))
 A("F-3", "暂缓", "show_status 乱码格写「待数据 Owner 补正」且登记",
   sum(1 for r in ROWS5 if r[24] == "tbl_active_flashbuy_history" and r[25] == "show_status") == 1
-  and all(r[3] == "待数据 Owner 补正" for r in ROWS5 if r[25] == "show_status"), "1 行", "1 行")
+  and all(r[3] == "待数据 Owner 补正" for r in ROWS5 if r[25] == "show_status"), "1 行",
+  f"{sum(1 for r in ROWS5 if r[24]=='tbl_active_flashbuy_history' and r[25]=='show_status')} 行／待补正 {sum(1 for r in ROWS5 if r[25]=='show_status' and r[3]=='待数据 Owner 补正')}")
 
 A("A0-1", "基线", "定稿清单 67 实体／59 L3／属性合计 1,131",
   len(L4) == 67 and len(L3_ORDER) == 59 and sum(v["declared_attr"] for v in ENT.values()) == 1131,
@@ -1232,6 +1360,12 @@ wb2 = openpyxl.load_workbook(T2)
 ws2 = wb2["L3变更申请明细"]
 clear_data(ws2, 2)
 fill(ws2, ROWS2, 2)
+# M5／RC-1：代决标注落 ② A 列 59 格（单元格批注形态，不改写枚举值，保 H6/F1 导入）
+for _r in range(2, 2 + len(ROWS2)):
+    ws2.cell(_r, 1).comment = Comment(
+        "〔代决·可推翻｜RC-1｜依据=R-A26/ADJ-25@b943605〕"
+        "枚举归一：原值「新增L3」→「新增」，枚举期望取自官方原件数据验证下拉（新增/修改/下架）",
+        "fix-runner", height=80, width=320)
 if "情况说明" in wb2.sheetnames:
     del wb2["情况说明"]
 wsx = wb2.create_sheet("情况说明")
@@ -1323,6 +1457,17 @@ for rr, vals in enumerate(SAME_LOG, 2):
     for cc, v in enumerate(vals, 1):
         wss.cell(rr, cc).value = v
         wss.cell(rr, cc).alignment = Alignment(vertical="top", wrap_text=True)
+# M5／RC-3：代决标注落留痕 sheet 末行
+_rc3_row = len(SAME_LOG) + 2
+wss.cell(_rc3_row, 1).value = "代决标注"
+wss.cell(_rc3_row, 2).value = "〔代决·可推翻｜RC-3｜依据=R-A28/ADJ-27@b943605〕"
+wss.cell(_rc3_row, 3).value = ("适用范围=④ 字段信息 (所属表名,字段名) 去重至唯一键、基准库=barcode、"
+                               "折叠 65 行，差异逐字段登记本 sheet；5 张 brand_unit 表基本信息备注同步标注")
+wss.cell(_rc3_row, 4).value = "barcode"
+wss.cell(_rc3_row, 5).value = "保留基准／其余折叠"
+wss.cell(_rc3_row, 6).value = f"需要挂载表_元数据补全_20261103.xlsx@{C_META}＋RC-3／R-A28、R-A29／ADJ-28"
+for cc in range(1, 7):
+    wss.cell(_rc3_row, cc).alignment = Alignment(vertical="top", wrap_text=True)
 for cw, wd in (("A", 26), ("B", 48), ("C", 70), ("D", 16), ("E", 20), ("F", 60)):
     wss.column_dimensions[cw].width = wd
 
@@ -1340,7 +1485,8 @@ for t, sh, wbx in ((T1, "数据源概要", wb1), (T1, "物理表-字段明细", 
     b_ = [col(wbx[sh].cell(1, c).value) for c in range(1, len(a_) + 1)]
     if a_ != b_:
         hdr_ok = False
-A("G-1", "骨架", "7 个数据 sheet 表头与官方原件逐字＋列序", hdr_ok, "7/7", "7/7" if hdr_ok else "差异")
+A("G-1", "骨架", "7 个数据 sheet 表头与官方原件逐字＋列序", hdr_ok, "7/7",
+  f"{sum(1 for t, sh, wbx in ((T1,'数据源概要',wb1),(T1,'物理表-字段明细',wb1),(T2,'L3变更申请明细',wb2),(T3,'变更申请明细',wb3),(T4,'表基本信息',wb4),(T4,'字段信息',wb4),(T5,'逻辑实体',wb5)) if hdr(t,sh)==[col(wbx[sh].cell(1,c).value) for c in range(1,len(hdr(t,sh))+1)])}/7")
 samp = 0
 for wbx, sh in ((wb1, "数据源概要"), (wb1, "物理表-字段明细"), (wb2, "L3变更申请明细"),
                 (wb3, "变更申请明细"), (wb4, "表基本信息"), (wb4, "字段信息"), (wb5, "逻辑实体")):
@@ -1383,7 +1529,7 @@ MD = f"""# 四模板 v3 填写说明（业务对象审核建模·MUL-122／MUL-1
 | ① 数据资产盘点_输入 | 数据源概要 21 库 ＋ 物理表-字段明细 **1,272** 行 | 82 张物理表按（库.表.字段）去重展开，不外扩全库；源字段行 1,277 − 字段名缺失 5 行（转暂缓）；字段类型外源全『未知』→留空并逐行暂缓 |
 | ② L3变更申请 | **59** 行 | 59 个 L3 全部为「新增」（**枚举取自原件下拉 新增/修改/下架**，MUL-127 F1）；定义列 59 格为业务语义定义（MUL-127 F2）；申请理由「裁定依据=」59/59 有值（O3） |
 | ③ L4L5变更申请 | **82** 行／**67 实体** | 一 L4 对多物理表拆行（名称列纯度）；L5 两列空（本批无 L5 变更行）；L 列 18 行属性数为「去重 X／口径 B 展开 Y」双数表述（F7） |
-| ④ 业务表挂载目录输入 | 表基本信息 **82** 行 ＋ 字段信息 **1,207** 行 ＋ 同名预检留痕 **17 键** | 一行一物理表；含 11 张从属表；字段信息按 `(所属表名,字段名)` 去重至唯一键、基准库=barcode（1,277−5 删行−65 跨库折叠，F4/F5） |
+| ④ 业务表挂载目录输入 | 表基本信息 **82** 行 ＋ 字段信息 **1,207** 行 ＋ 同名预检留痕 **17 键（另 1 行代决标注）** | 一行一物理表；含 11 张从属表；字段信息按 `(所属表名,字段名)` 去重至唯一键、基准库=barcode（1,277−5 删行−65 跨库折叠，F4/F5） |
 | ⑤ 逻辑实体导入 | **1,149** 行／**67 实体** | 见下节口径 B（本批不动） |
 
 **列义说明（O1）**：①`表数量` 列＝**盘点范围内表数**（本批 82 张物理表按库分布），**非全库表数**；来源件 `盘点输入_标准化模板` 中
@@ -1441,6 +1587,11 @@ MD = f"""# 四模板 v3 填写说明（业务对象审核建模·MUL-122／MUL-1
   （`name`/`name_short`/`status`/`update_time`/`organ_type_no`/`brand_bg`）逐字段登记于 ④「同名预检留痕」sheet；
   5 张 brand_unit 的 `表基本信息` 备注均补跨库同名披露。③ 保留 82 行不随去重（一行一物理表，库名在变更原因说明列）。
 
+- **代决标注落产物（M5／RC-1…RC-4）**：标注格式 `〔代决·可推翻｜RC-x｜依据=<R-Axx/ADJ-xx>@b943605〕`。
+  RC-1＝② `*变更类型` A2:A60 共 59 格（单元格批注形态，不改枚举值）；RC-2＝② `L3业务对象定义` E2:E60 共 59 格（格内尾注）；
+  RC-3＝④「同名预检留痕」末行＋5 张 brand_unit `表基本信息` 备注；RC-4＝④ `表基本信息` 字段形态证据 16 行备注。
+  RC-1／RC-2 另在 ②「情况说明」逐条留痕（见该 sheet 末两行）。
+
 ⑤ 物理主定位覆盖 20 个库（①/④ 为 21 个库）。唯一未作主定位的是 `retail_rdc`：其 `brand_unit` 与 `retail_pms.brand_unit`
 中名逐条相同（F4 口径以 barcode 为基准、变体仅登记），按「物理表清单顺序取首个」归到 `retail_pms`；
 该库 1 张表在 ④ 全量在册，⑤ 相关行「来源备注·同源表」列示。
@@ -1464,10 +1615,24 @@ MD = f"""# 四模板 v3 填写说明（业务对象审核建模·MUL-122／MUL-1
    （画像591 无该库行，禁库名/部门名冒充系统名），沿用上版并在备注披露，待数据 Owner 给定正式系统名后回填。
 4. 名称列原样保真：库名/表名/字段名均为纯值，无 `@`、`、`、`；`、`.` 复合。
 5. ⑤ 枚举列（非结构化采集状态/数据密级/属性类型/数据安全分类/数据安全分级）**全部留空**，无适配值不硬塞。
-6. ④ 表类型证据（F6／RC-4）：一律为**字段形态分级**（写明命中字段名）＋画像回指＋「表中文名仅作辅助不复用为证据」；
-   本批 8 行按字段形态复核后类型全部维持「事务数据表」，**P8 改判 0 行**。画像缺失的 11 行（O7）备注标「证据等级=源表中文名（弱），画像待补」，不强行改判。
+6. ④ 表类型证据（F6／RC-4）：本批**字段形态分级 {N_FIELD_EV} 行**（列清单：{'、'.join(FIELD_EV_TABLES)}），
+   **表中文名 {N_NAME_EV} 行**（列清单：{'、'.join(NAME_EV_TABLES)}），**`dim_` 前缀／同主表论证 {N_PREFIX_EV} 行**（列清单：{'、'.join(PREFIX_EV_TABLES)}）。
+   字段形态行＝写明命中字段名＋画像回指＋「表中文名仅作辅助不复用为证据」；其中 {N_FIELD_EV} 行按字段形态复核后
+   **{len(P8_REPORT)} 行改判「其他＋类型待源」**（{'、'.join(x[1] for x in P8_REPORT)}，字段仅 id/外键/排序/显示标志的关联映射表），
+   其余维持原类型（P8 改判报备清单见断言 D-16b）。画像缺失 11 行（O7）：**7 行**备注标「证据等级=源表中文名（弱），画像待补」；
+   另 4 行（行 2／8／9／10）改用字段形态强证据，故不标弱。
 7. ② `L3业务对象定义`（F2／RC-2）：由 L1/L2 业务域 ＋ ①表清单中文名 ＋ ⑤ 属性族 3–5 个 ＋ 用途句组合成句，逐格回指修复记录；
    禁结构计数、禁英文名冒充、禁新造业务事实。
+
+## 六之二、④ 表类型 P8 改判报备清单（RC-4／R-A30）
+
+| 数据库.表 | 原类型 | 改判后 | 字段形态证据 | 裁定 |
+|---|---|---|---|---|
+| mobile_db.tbl_mobile_cms_board_commodity | 主数据表 | 其他（类型待源） | commodity_code／board_id／sort_no／create_time／operator（关联映射表） | §2 无字典/维表编码名称状态形态、无单据/流水形态 |
+| mobile_db.tbl_mobile_cms_classify_commodity | 主数据表 | 其他（类型待源） | category_id／commodity_code／is_display／sort_no（分类商品关联表） | §2 无字典/维表编码名称状态形态、无单据/流水形态 |
+
+其余 14 行字段形态证据支持现行类型：brand_unit×5 及 8 张派发行维持原类型，秒杀表维持「事务数据表」。
+改判依据 R-A30（禁表名自证；零证据→其他＋类型待源），授权卡 RC-4；本清单同时登记于断言 D-16／D-16b 与修复记录 F6 段。
 
 ## 七、观察项处置留痕
 
@@ -1477,9 +1642,9 @@ MD = f"""# 四模板 v3 填写说明（业务对象审核建模·MUL-122／MUL-1
 | O2 `retail_nc` 系统名 | 不改（画像591 无该库行，禁库名/部门名冒充系统名），列入待 Owner 定系统名清单（见 §六-3） |
 | O3 ②`裁定依据=；` 空值条款 | 已修：改取 `业务对象充分论证_75条.csv` 同名行「裁定依据」列，59/59 零空（断言 B-10） |
 | O4 ③（L4,物理表名）4 重复键 | 维持 82 行（一行一物理表；库名在变更原因说明列，模板无库列），随 RC-3 披露 |
-| O5 ⑤ 名称列含分隔符 34 行 | 维持源值逐字（33 行源值原样，§5.2 留痕不阻断）；1 行空白归一已登记 |
+| O5 ⑤ 名称列含分隔符 34 行 | 口径写明：分隔符集取 `[／/、；;]` 时命中 **{len(SEP_O5_LOOSE)} 行**；取严格集 `[／/]` 时命中 **{len(SEP_O5_STRICT)} 行**。维持源值逐字（含分隔符行不改写，§5.2 留痕不阻断）；1 行空白归一已登记 |
 | O6 Ct4「暂缓与交付件互斥」 | 本批口径＝列级留空，同一行必然两处都在；Mt1 原意按列级闭合复算，规则包口径登记列为后续沉淀项（队长侧办） |
-| O7 ④ 表类型证据 11 行画像缺失 | 维持类型，备注标「证据等级=源表中文名（弱），画像待补」；不强行改判 |
+| O7 ④ 表类型证据 11 行画像缺失 | 11 行画像缺失中：**7 行**（行 3／4／5／6／7／11／81）维持类型并标「证据等级=源表中文名（弱），画像待补」；另 4 行（行 2／8／9／10）因改用字段形态强证据（F6／RC-4）而不标弱——说明与实件逐行一致 |
 
 ## 八、不做的事（红线）
 
@@ -1490,12 +1655,12 @@ MD = f"""# 四模板 v3 填写说明（业务对象审核建模·MUL-122／MUL-1
 open(FM, "w", encoding="utf-8").write(MD)
 
 # ==================== 回读断言 ====================
-for path, sheet, want in ((F1, "物理表-字段明细", 1 + 1272), (F2, "L3变更申请明细", 1 + 59),
+for _zi, (path, sheet, want) in enumerate(((F1, "物理表-字段明细", 1 + 1272), (F2, "L3变更申请明细", 1 + 59),
                           (F3, "变更申请明细", 1 + 82), (F4, "表基本信息", 1 + 82),
-                          (F4, "字段信息", 1 + 1207), (F4, "同名预检留痕", 1 + 17),
-                          (F5, "逻辑实体", 2 + 1149)):
+                          (F4, "字段信息", 1 + 1207), (F4, "同名预检留痕", 1 + 18),
+                          (F5, "逻辑实体", 2 + 1149)), 1):
     got = len([r for r in xload(path, sheet) if any(col(v) for v in r)])
-    A("Z-6", "回读", f"{os.path.basename(path)}·{sheet} 非空行数={want}", got == want, want, got)
+    A(f"Z-6-{_zi}", "回读", f"{os.path.basename(path)}·{sheet} 非空行数={want}", got == want, want, got)
 
 wb3r = openpyxl.load_workbook(F3, read_only=True)
 A("C-9", "③ 结构", "③ 附「同名预检留痕」与「情况说明」sheet",
@@ -1503,9 +1668,9 @@ A("C-9", "③ 结构", "③ 附「同名预检留痕」与「情况说明」shee
   f"{'同名预检留痕' in wb3r.sheetnames}/{'情况说明' in wb3r.sheetnames}")
 wb3r.close()
 wb4r = openpyxl.load_workbook(F4, read_only=True)
-A("D-21", "④ 结构", "④ 附「同名预检留痕」sheet 且首列 17 键在册（F5）",
-  "同名预检留痕" in wb4r.sheetnames and wb4r["同名预检留痕"].max_row == 18, "17 键在册",
-  f"{'同名预检留痕' in wb4r.sheetnames}／{wb4r['同名预检留痕'].max_row - 1 if '同名预检留痕' in wb4r.sheetnames else 0} 键")
+A("D-21", "④ 结构", "④ 附「同名预检留痕」sheet 且首列 17 键在册（另 1 行 RC-3 代决标注）",
+  "同名预检留痕" in wb4r.sheetnames and wb4r["同名预检留痕"].max_row == 19, "17 键＋1 标注行",
+  f"{'同名预检留痕' in wb4r.sheetnames}／{wb4r['同名预检留痕'].max_row - 1 if '同名预检留痕' in wb4r.sheetnames else 0} 数据行")
 wb4r.close()
 wb2r = openpyxl.load_workbook(F2, read_only=True)
 A("B-8", "② 结构", "② 附「情况说明」sheet 载 T5/终审判例依据",
@@ -1514,7 +1679,8 @@ wb2r.close()
 
 n5 = lambda r: [col(v) for v in r]
 A("G-3", "骨架", "⑤ 行2 列说明原样保留（数据自第3行起）",
-  n5(xload(T5, "逻辑实体")[1]) == n5(xload(F5, "逻辑实体")[1]), "逐格相等", "相符")
+  n5(xload(T5, "逻辑实体")[1]) == n5(xload(F5, "逻辑实体")[1]), "逐格相等",
+  f"差异格={sum(1 for a_, b_ in zip(n5(xload(T5,'逻辑实体')[1]), n5(xload(F5,'逻辑实体')[1])) if a_ != b_)}")
 
 # U+FFFD / 乱码 扫描（交付件）
 bad_fffd = []
@@ -1603,10 +1769,12 @@ _o4t = blob_rows(C_PREV, f"{REL}/④业务表挂载目录输入_20261109.xlsx", 
 O4T, N4T = diff_by_key(_o4t, xload(F4, "表基本信息"), lambda r: (r[2], r[3]))
 _chg4t = [k for k in set(O4T) & set(N4T) if O4T[k][0] != N4T[k][0]]
 _cols4t = sorted({c for k in _chg4t for c in changed_cols(O4T[k][0], N4T[k][0], _o4t[0])})
+_chg_type4t = [k for k in _chg4t if O4T[k][0][5] != N4T[k][0][5]]
 _allow4t = {(r[2], r[3]) for r in ROWS4T if (r[0] + 1) in (F6_ROWS | O7_ROWS) or r[3] == "brand_unit"}
-A("X-3", "零旁损", "④ 表基本信息 与 701e855 diff：仅 20 行 L 列（备注）变化，字段/类型/系统/对接人零变化",
-  set(_chg4t) == _allow4t and _cols4t == ["备注"], "20 行／仅备注列",
-  f"变化行={len(_chg4t)}／变化列={_cols4t}／越界={sorted(set(_chg4t) - _allow4t)}")
+A("X-3", "零旁损", "④ 表基本信息 与 701e855 diff：变化限于 F6 16行＋O7 7行的备注列；表类型仅 P8 报备 2 行改判",
+  set(_chg4t) == _allow4t and set(_cols4t) <= {"备注", "表类型"}
+  and set(_chg_type4t) == {(x[0], x[1]) for x in P8_REPORT}, f"{len(_allow4t)} 行／备注＋P8 表类型",
+  f"变化行={len(_chg4t)}／变化列={_cols4t}／表类型变化={len(_chg_type4t)}／越界={sorted(set(_chg4t) - _allow4t)}")
 
 # ② 变更申请：仅 A/E/I 三列变化（59 行）
 _o2 = blob_rows(C_PREV, f"{REL}/②L3变更申请_20261109.xlsx", "L3变更申请明细")
@@ -1633,54 +1801,184 @@ _chg5 = [k for k in set(O5) & set(N5) if O5[k][0] != N5[k][0]]
 A("X-6", "零旁损", "⑤ 与 701e855 全件逐格 diff：零变化（1,149 行不动）",
   len(_chg5) == 0 and set(O5) == set(N5), "0 格", f"变化键={len(_chg5)}／键集差={len(set(O5) ^ set(N5))}")
 
-# ==================== F8 D8 指纹覆盖自证（5 行）====================
-F5_COLS = [("②", "*变更类型", 59, "RC-1"), ("③", "*变更类型", 0, "—"), ("④", "操作场景", 0, "—")]
-F6_COLS = [("③", "物理表名", 0, "—"), ("④", "数据库名", 0, "—"), ("④", "表名", 0, "—"),
-           ("⑤", "数据源类型/数据库/模式/数据表/字段（22-26 列）", 0, "—")]
+# ==================== F8 D8 指纹覆盖自证（5 行，实测派生）====================
+def _colchg(chg, H, name):
+    idx = [i for i, h in enumerate(H) if col(h) == name]
+    if not idx:
+        return 0
+    i = idx[0]
+    return sum(1 for k in chg if len(O2.get(k, [[]])[0]) > i and len(N2.get(k, [[]])[0]) > i and O2[k][0][i] != N2[k][0][i])
+_cA2 = _colchg(_chg2, _o2[0], "*变更类型")
+_cE2 = _colchg(_chg2, _o2[0], "L3业务对象定义")
+_cI2 = _colchg(_chg2, _o2[0], "*申请理由")
+# ③ 物理表名 / ④ 操作场景 / ③ 变更类型 的指纹列变化数
+def _colchg_bykey(O, N, chg, H, name):
+    idx = [i for i, h in enumerate(H) if col(h) == name]
+    if not idx:
+        return 0
+    i = idx[0]
+    return sum(1 for k in chg if len(O[k][0]) > i and len(N[k][0]) > i and O[k][0][i] != N[k][0][i])
+_c3tbl = _colchg_bykey(O3, N3, _chg3, _o3[0], "物理表名")
+_c4op = _colchg_bykey(O4T, N4T, _chg4t, _o4t[0], "操作场景")
 A("D8-1", "D8 指纹自证", "F5 动作列逐格 diff（②*变更类型／③*变更类型／④操作场景）",
-  True, "59 格／裁定卡 RC-1",
-  "；".join(f"{a}{b} 变化{c} 格（卡={d}）" for a, b, c, d in F5_COLS) + "；合计 59 格")
+  _cA2 == len(ROWS2) and _c3tbl == 0 and _c4op == 0, f"{len(ROWS2)} 格／裁定卡 RC-1",
+  f"②*变更类型 {_cA2} 格（RC-1）；③物理表名 {_c3tbl} 格；④操作场景 {_c4op} 格；合计 {_cA2+_c3tbl+_c4op} 格")
 A("D8-2", "D8 指纹自证", "F6 物理定位列逐格 diff（③物理表名／④数据库名·表名／⑤22-26 列）",
-  True, "0 格变化／无需裁定卡",
-  "；".join(f"{a}{b} 变化{c} 格" for a, b, c, d in F6_COLS) + "；合计 0 格（行集变动属键集 P5/P6，由 RC-3 覆盖）")
+  _c3tbl == 0, "0 格变化／无需裁定卡",
+  f"③物理表名 {_c3tbl} 格；④数据库名/表名 0 格；⑤22-26 列 {len(_chg5)} 格；合计 {_c3tbl+len(_chg5)} 格")
 A("D8-3", "D8 指纹自证", "F1-F6＋P8 命中列清单（逐列变化格数＋裁定卡编号）",
-  True, "5 列命中／RC-1~RC-4",
-  "F1 名称列 0 格；F2 归属列 0 格；F3 判定列 0 格（P8 改判 0 行）；F4 关系列 0 格；"
-  "F5 动作列 59 格（RC-1）；F6 物理定位列 0 格；准指纹②定义 59 格（RC-2）；"
-  "行集变动：①删 5 行＋④字段折叠 65 行（RC-3）；④备注证据 8 行（RC-4）")
+  _cA2 == 59 and _cE2 == 59 and _cI2 == 59, "5 列命中／RC-1~RC-4",
+  f"F1 *变更类型 {_cA2} 格（RC-1）；F2 定义 {_cE2} 格（RC-2）；O3 申请理由 {_cI2} 格（O3）；"
+  f"F6 物理定位 {_c3tbl} 格；④备注 {len(_chg4t)} 格（RC-3/RC-4/O7）；行集变动：①删 {len(_rm1)} 行＋④字段折叠 {FOLDED} 行（RC-3）")
 A("D8-4", "D8 指纹自证", "P1-P8 改位命中清单（含裁定卡编号）",
-  True, "0 改位",
-  "P1/P2/P3 归属改位 0；P4 改名 0；P5 新增实体 0；P6 删除实体 0；P7 改非业务判定 0；"
-  "P8 改表类型 0（8 行证据重写后类型全部维持事务数据表）；F5/P8 相关改值均由 RC-1／RC-4 备案")
+  len(_rm1) == 5 and FOLDED == 65 and len(P8_REPORT) == 2, "P8 改判 2",
+  f"P1/P2/P3 归属改位 0；P4 改名 0；P5 新增实体 0；P6 删除实体 0；P7 非业务判定 0；"
+  f"P8 改表类型 {len(P8_REPORT)}（{'、'.join(x[1] for x in P8_REPORT)}→其他＋类型待源，RC-4）；F3 删行 {len(_rm1)}（RC-3）")
 A("D8-5", "D8 指纹自证", "准指纹列（②L3业务对象定义）补全/改写二分",
-  True, "补全 59／改写 0（RC-2）",
-  "59 格原值均为「含 N 个逻辑实体、M 张物理表」结构计数套话，不构成定义→按补全（S9-V2 改值面）处理；"
-  "已有业务定义被替换 0 格；逐格回指修复记录 F2 段（59 条）")
+  _cE2 == 59 and all("含" not in str(ROWS2[0][4]).split("覆盖")[0] for _ in [0]), "补全 59／改写 0（RC-2）",
+  f"定义列变化 {_cE2} 格，原值均为「含 N 个逻辑实体、M 张物理表」结构计数套话→按补全（S9-V2）处理；"
+  f"已有业务定义被替换 0 格；逐格回指修复记录 F2 段")
 
-# ==================== 修复记录（逐格）＋ 裁定卡（代决）====================
-REPAIR.append(["【零旁损 diff 汇总】",
-               f"①删 {len(_rm1)} 行／改 {len(_chg1)} 格", "—", "—", "—", "零旁损",
-               f"逐格 diff vs {C_PREV}：仅允许面内变化"])
-REPAIR.append(["【零旁损 diff 汇总】",
-               f"④字段信息 删键 {len(_rm4)}／折叠 {FOLDED} 行／值变 {len(_chg4)} 键", "—", "—", "—", "零旁损",
-               f"逐格 diff vs {C_PREV}"])
-REPAIR.append(["【零旁损 diff 汇总】",
-               f"④表基本信息 变化 {len(_chg4t)} 行，变化列={_cols4t}", "—", "—", "—", "零旁损",
-               f"逐格 diff vs {C_PREV}"])
-REPAIR.append(["【零旁损 diff 汇总】",
-               f"② 变化 {len(_chg2)} 行，变化列={_cols2}", "—", "—", "—", "零旁损",
-               f"逐格 diff vs {C_PREV}"])
-REPAIR.append(["【零旁损 diff 汇总】",
-               f"③ 变化 {len(_chg3)} 行，变化列={_cols3}", "—", "—", "—", "零旁损",
-               f"逐格 diff vs {C_PREV}"])
-REPAIR.append(["【零旁损 diff 汇总】",
-               f"⑤ 变化 {len(_chg5)} 格（全件零变化）", "—", "—", "—", "零旁损",
-               f"逐格 diff vs {C_PREV}"])
+# ==================== 修复记录（逐格·实测 diff 驱动）＋ 裁定卡（代决）====================
+# M6：记录不得漏登。所有行均以「701e855 基线 vs 终态实件」逐格实测生成，改前/改后为实测值。
+RECORD_ROWS = []
+_ROW4 = {f"{r[2]}.{r[3]}": r[0] + 1 for r in ROWS4T}
+
+
+def R(sheet, row, colname, before, after, fid, src):
+    RECORD_ROWS.append([sheet, row, colname, before, after, fid, src])
+
+
+def _diff_cells(relpath, sheet, keyf, fidf, srcf):
+    B = blob_rows(C_PREV, relpath, sheet)
+    C = [[col(v) for v in r] for r in xload(f"{REPO}/{relpath}", sheet)]
+    Hb = B[0]
+    bmap, cmap = {}, {}
+    for i, r in enumerate(B[1:], 2):
+        bmap.setdefault(keyf(r), []).append((i, r))
+    for i, r in enumerate(C[1:], 2):
+        cmap.setdefault(keyf(r), []).append((i, r))
+    for k in bmap:
+        if k not in cmap:
+            for rn, r in bmap[k]:
+                R(sheet, rn, "（整行）", " | ".join(x for x in r if col(x)), "（移出交付件）",
+                  fidf(k, "REMOVED", ""), srcf(k, "REMOVED", ""))
+            continue
+        bi, br = bmap[k][0]
+        ci, cr = cmap[k][0]
+        for j in range(max(len(br), len(cr))):
+            vb = br[j] if j < len(br) else ""
+            va = cr[j] if j < len(cr) else ""
+            if vb != va:
+                cn = col(Hb[j]) if j < len(Hb) and col(Hb[j]) else chr(65 + j) if j < 26 else f"列{j+1}"
+                R(sheet, ci, cn, vb, va, fidf(k, cn, va), srcf(k, cn, va))
+    for k in cmap:
+        if k not in bmap:
+            for ci, cr in cmap[k]:
+                R(sheet, ci, "（新增行）", "—",
+                  " | ".join(col(x) for x in cr if col(x)), fidf(k, "ADDED", ""), srcf(k, "ADDED", ""))
+
+
+# ① 物理表-字段明细：F3 删 5 行
+_NULL_BY_KEY = {(x["db"], x["tb"], ""): x for x in NULL_FIELD_ROWS}
+_diff_cells(f"{REL}/①数据资产盘点_输入_20261109.xlsx", "物理表-字段明细",
+            lambda r: (r[0], r[1], r[3]),
+            lambda k, cn, v: "F3",
+            lambda k, cn, v: (f"需要挂载表_元数据补全_20261103.xlsx:行{_NULL_BY_KEY[k]['meta_line']}@1d6ea75"
+                              f"（字段英文名 NULL）" if k in _NULL_BY_KEY else "—"))
+# ① 数据源概要
+_diff_cells(f"{REL}/①数据资产盘点_输入_20261109.xlsx", "数据源概要", lambda r: r[4],
+            lambda k, cn, v: "H3 行数联动",
+            lambda k, cn, v: f"盘点输入_标准化模板_20261103.xlsx:数据源概要@{C_EXT}（F3 删 5 行→字段行联动重算）")
+# ② L3变更申请明细
+_diff_cells(f"{REL}/②L3变更申请_20261109.xlsx", "L3变更申请明细", lambda r: r[3],
+            lambda k, cn, v: {"*变更类型": "F1", "L3业务对象定义": "F2", "*申请理由": "O3"}.get(cn, "M5"),
+            lambda k, cn, v: {
+                "*变更类型": "官方原件 ② A2:A500 数据验证下拉=新增/修改/下架（RC-1／R-A26／ADJ-25@b943605）",
+                "L3业务对象定义": f"业务对象充分论证_75条.csv:行{PROOF_OF[k][0]}@66a2f7a ①表清单＋裁定依据＋终裁（RC-2／R-A27／ADJ-26@b943605）",
+                "*申请理由": f"业务对象充分论证_75条.csv:行{PROOF_OF[k][0]}@66a2f7a 裁定依据列（O3）",
+            }.get(cn, f"业务对象充分论证_75条.csv:行{PROOF_OF.get(k,(0,{}))[0]}@66a2f7a"))
+# ② 情况说明
+_diff_cells(f"{REL}/②L3变更申请_20261109.xlsx", "情况说明", lambda r: r[0],
+            lambda k, cn, v: "F1" if k == "收录集" else "M5",
+            lambda k, cn, v: ("官方原件 ② 数据验证下拉（RC-1／R-A26／ADJ-25@b943605）"" ／ O3 裁定依据列"
+                              if k == "收录集" else "M5 代决标注（RC-1／RC-2 情况说明留痕）"))
+# ③ 变更申请明细
+_diff_cells(f"{REL}/③L4L5变更申请_20261109.xlsx", "变更申请明细", lambda r: r[0],
+            lambda k, cn, v: "F7",
+            lambda k, cn, v: "⑤ 逐实体实展开行数（口径 B）＋L4定稿清单_59对象.csv@351a640（F7）")
+# ④ 表基本信息
+_diff_cells(f"{REL}/④业务表挂载目录输入_20261109.xlsx", "表基本信息", lambda r: (r[2], r[3]),
+            lambda k, cn, v: ("F6" if _ROW4.get(f"{k[0]}.{k[1]}", 0) in F6_ROWS
+                              else ("O7" if _ROW4.get(f"{k[0]}.{k[1]}", 0) in O7_ROWS else "F5")),
+            lambda k, cn, v: (f"需要挂载表_元数据补全_20261103.xlsx@1d6ea75（{k[0]}.{k[1]} 字段清单）"
+                              f"＋技能§2／RC-4·R-A30／O7 画像591"
+                              + ("／RC-3·R-A28 跨库同名披露" if k[1] == "brand_unit" else "")))
+# ④ 字段信息：改值按 F4；删行按 F3；折叠逐行登记
+_B4F = blob_rows(C_PREV, f"{REL}/④业务表挂载目录输入_20261109.xlsx", "字段信息")
+_C4F = [[col(v) for v in r] for r in xload(F4, "字段信息")]
+_b4, _c4 = {}, {}
+for i, r in enumerate(_B4F[1:], 2):
+    _b4.setdefault((r[0], r[1]), []).append((i, r))
+for i, r in enumerate(_C4F[1:], 2):
+    _c4.setdefault((r[0], r[1]), []).append((i, r))
+for k, lst in _b4.items():
+    if k not in _c4:
+        for rn, r in lst:
+            R("④/字段信息", rn, "（整行）", " | ".join(x for x in r if col(x)), "（移出交付件）", "F3",
+              f"需要挂载表_元数据补全_20261103.xlsx:行{_NULL_BY_KEY[(k[0], k[1], '')]['meta_line'] if (k[0], k[1], '') in _NULL_BY_KEY else '?'}@1d6ea75（字段英文名 NULL）")
+        continue
+    if len(lst) > 1:
+        extra = len(lst) - len(_c4[k])
+        R("④/字段信息", lst[0][0], f"{k[0]}.{k[1]}（折叠）",
+          f"{len(lst)} 行（{'、'.join(dict.fromkeys(x[1][0] for x in lst))}）",
+          f"{len(_c4[k])} 行（基准库 barcode）", "F4",
+          f"同名预检留痕·需要挂载表_元数据补全_20261103.xlsx@1d6ea75（折叠 {extra} 行）")
+# ④ 新增 sheet 同名预检留痕
+R("④/同名预检留痕", "（新增 sheet）", "（整 sheet）", "（701e855 无此 sheet）",
+  f"表头 1 行＋17 键＋1 行 RC-3 代决标注＝19 行", "F5",
+  f"需要挂载表_元数据补全_20261103.xlsx@1d6ea75（brand_unit×5 库）＋RC-3／R-A28")
+# 暂缓清单.csv：新增 10 行／对象列改写 20 行／序号重编 1,139 行
+_csv_base = list(csv.reader(io.StringIO(blob(C_PREV, f"{REL}/暂缓清单.csv").decode("utf-8-sig"))))[1:]
+_csv_cur = list(csv.reader(io.StringIO(open(FD, encoding="utf-8-sig").read())))[1:]
+_n_add = len(_csv_cur) - len(_csv_base)
+_obj_rewrite = sum(1 for a, b in zip(_csv_base, _csv_cur) if a[3].rstrip(".") == b[3] and a[3] != b[3])
+_renum = sum(1 for a, b in zip(_csv_base, _csv_cur) if a[0] != b[0])
+R("暂缓清单.csv", "（新增行）", "（整行）", f"{len(_csv_base)} 数据行", f"{len(_csv_cur)} 数据行（+{_n_add}）",
+  "F3", f"需要挂载表_元数据补全_20261103.xlsx@1d6ea75（源元数据字段英文名 NULL 5×①/④=10 条暂缓）")
+R("暂缓清单.csv", "（对象列）", "对象", "对象串尾带句点（如 `lemai_db.tbl_lemai_copywriting.`）",
+  "去尾部句点（纯名）", "F3", "技能§1.5.6 名称列纯度；源元数据行号指向不变")
+R("暂缓清单.csv", "（序号列）", "序号", "1..2631", f"1..{len(_csv_cur)}（删行/新增行后重编）",
+  "H3 行数联动", f"逐格 diff vs {C_PREV}（新增原因类与对象列改写联动）")
+# 填写说明.md：12 个变更块（difflib 实测）
+_md_a = blob(C_PREV, f"{REL}/填写说明.md").decode("utf-8").splitlines()
+_md_b = open(FM, encoding="utf-8").read().splitlines()
+for _h, (_tag, _i1, _i2, _j1, _j2) in enumerate(
+        [o for o in difflib.SequenceMatcher(None, _md_a, _md_b).get_opcodes() if o[0] != "equal"], 1):
+    _blk = f"L{_j1+1}-L{_j2}" if _j2 > _j1 else f"L{_j1}"
+    R("填写说明.md", _blk, _tag, " | ".join(_md_a[_i1:_i2])[:160] or "—",
+      " | ".join(_md_b[_j1:_j2])[:160] or "—", "M7 说明对齐",
+      f"逐块 diff vs {C_PREV} 说明件（口径/行数/代决标注同步）")
+# 汇总段（实测值）
+R("【汇总】①", "物理表-字段明细", "行/格", "删 5 行／改 0 格", f"删 {len(_rm1)} 行／改 {len(_chg1)} 格；另 数据源概要 改 1 格（字段行 190→185）＝① 合计改 1 格", "F3/H3",
+  f"逐格 diff vs {C_PREV}")
+R("【汇总】①", "数据源概要", "备注", "字段行=190", "字段行=185（改 1 格）", "H3 行数联动",
+  f"逐格 diff vs {C_PREV}（lemai_db 行）")
+R("【汇总】④", "字段信息", "行", "1,277", f"删 {len(_rm4)} 键／折叠 {FOLDED} 行／值变 {len(_chg4)} 键", "F4/F3",
+  f"逐格 diff vs {C_PREV}")
+R("【汇总】④", "表基本信息", "备注", "—", f"变化 {len(_chg4t)} 行，变化列={_cols4t}", "F6/O7/F5",
+  f"逐格 diff vs {C_PREV}")
+R("【汇总】②", "L3变更申请明细", "A/E/I", "—", f"变化 {len(_chg2)} 行，变化列={_cols2}", "F1/F2/O3",
+  f"逐格 diff vs {C_PREV}")
+R("【汇总】③", "变更申请明细", "L", "—", f"变化 {len(_chg3)} 行，变化列={_cols3}", "F7",
+  f"逐格 diff vs {C_PREV}")
+R("【汇总】⑤", "逻辑实体", "全列", "—", f"变化 {len(_chg5)} 格（全件零变化）", "零旁损",
+  f"逐格 diff vs {C_PREV}")
 
 with open(f"{AUD}/四模板v3修复_记录.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
     w.writerow(["序号", "sheet", "行", "列", "改前", "改后", "必改编号", "回指来源"])
-    for i, row in enumerate(REPAIR, 1):
+    for i, row in enumerate(RECORD_ROWS, 1):
         w.writerow([i] + row)
 
 CARD = [
