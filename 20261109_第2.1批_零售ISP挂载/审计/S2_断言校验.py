@@ -306,7 +306,7 @@ def main():
         f'不一致行 {len(inc_rows)} 个（RC2 面 {len(inc_rc2)}：{"、".join(sorted({r["表英文名称"] for r in inc_rc2}))}；R-A35 面 {len(inc_ra35)}：{"、".join(sorted({r["表英文名称"] for r in inc_ra35}))}）；'
         f'违例 {len(b12)} {b12[:3]}；一致行 {76 - len(inc_rows)} 个（NORMAL↔业务表／T1,T2,EXCLUDE↔非业务表映射）',
         '注入：行1 置 NORMAL/非业务表＋仲裁依据「R-A21/R-A19 一致…」', len(inj_b12) == 0,
-        'R-U4 元断言：ok = 真表ok and (not 注入ok)；依据＝MUL-169 必改①（2.3 批 PASS @a444c6c 同形态 68 行均写 R-A34 RC2）')
+        'R-U4 元断言：ok = 真表ok and (not 注入ok)；依据＝MUL-169 必改①＋R-A34 §七 RC2（a444c6c 该形态 NORMAL↔非业务表 77 行中 43 行已按 RC2、10 行仍写「一致」，68 为 distinct 表名数——本单口径以规则文本为依据，MUL-179 次要3 核正）')
 
     # A13 同族功能模块一致（元断言·MUL-169 必改②）
     # 族两口径：①同名族＝去 _his/_YYYYMMDD 后缀后同名（25 跨库族）；②语义派生族＝在册 591 锚点证明同一功能模块的表名族
@@ -332,16 +332,24 @@ def main():
                 bad.append(('语义族', '/'.join(sorted(fam)), '', vals))
         return bad
     b13 = a13_bad(rows)
-    inj_rows13 = [dict(r) for r in rows]
-    inj_rows13[0]['所属系统的功能模块'] = '注入-第二模块值'
-    inj_b13 = a13_bad(inj_rows13)
+    # 注入二分（QC MUL-179 复检 nit）：①ic_reserve_book 不属语义族→只同名族分支承重；②ic_presale_lock→语义族分支承重
+    def a13_inj(target):
+        rs = [dict(r) for r in rows]
+        for r in rs:
+            if A13_SUFFIX.sub('', r['表英文名称']) == target:
+                r['所属系统的功能模块'] = '注入-第二模块值'
+                break
+        return a13_bad(rs)
+    inj_b13_name = a13_inj('ic_reserve_book')
+    inj_b13_sem = a13_inj('ic_presale_lock')
     n_fam = len({A13_SUFFIX.sub('', r['表英文名称']) for r in rows})
     rec('A13', '同族功能模块一致（R-U4）：同名族（去 _his/_快照后缀）与登记语义族（预售锁库族）内「所属系统的功能模块」取值集合大小==1，违例 0',
         len(b13) == 0,
         f'同名族 {n_fam} 个；distinct 模块值 {len({r["所属系统的功能模块"] for r in rows})} 个；'
         f'语义族 {len(A13_SEMANTIC_FAM)} 组（预售锁库族 4 表名，模块均=库存共享管理-锁库分配）；违例 {len(b13)} {b13[:3]}',
-        '注入：行1（ic_presale_lock_book@db5）模块改为「注入-第二模块值」', len(inj_b13) == 0,
-        'R-U4 元断言：ok = 真表ok and (not 注入ok)；依据＝MUL-169 必改②（自引证据＋在册591 行531/534＋同族 3 表三路矛盾）')
+        '双注入：①ic_reserve_book 改值（同名族分支承重）②ic_presale_lock 改值（语义族分支承重），任一未返红即自判 FAIL',
+        not (len(inj_b13_name) > 0 and len(inj_b13_sem) > 0),
+        'R-U4 元断言：ok = 真表ok and (not 注入ok)；依据＝MUL-169 必改②（自引证据＋在册591 行531/534＋同族 3 表三路矛盾）；注入二分按 MUL-179 复检 nit')
 
     # A11 白名单提交复核（提交前＝暂存白名单；提交后＝S2_COMMIT 或 HEAD 文件清单）
     env_sha = os.environ.get('S2_COMMIT', '').strip()
