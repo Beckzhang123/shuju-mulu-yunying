@@ -34,11 +34,11 @@ for fname in TARGETS:
                          "PASS(可检出)" if fails else "FAIL(零空值无断言覆盖)"])
 
 dest = os.path.join(os.path.dirname(__file__), "..", "..", "..",
-                    "03_审计", "逐列空值可检出性_MUL-181.csv")
+                    "03_审计", "逐列空值可检出性_MUL-181_f60ba65.csv")
 dest = os.path.abspath(dest)
 with open(dest, "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
-    w.writerow(["件", "列", "注入位���", "原值", "FAIL数", "exit", "判"])
+    w.writerow(["件", "列", "注入位置", "原值", "FAIL数", "exit", "判"])
     w.writerows(out_rows)
 
 uncovered = [r for r in out_rows if r[4] == 0]
