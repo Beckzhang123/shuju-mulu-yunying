@@ -364,10 +364,11 @@ tb_inter = sorted(set(df['表名'].unique()) & cat_tb)
 # 改后=与产物 _k 同构的三段键,目录侧用「关联数据表」拆分生成; 命中=真0。
 # F1-v2(观察2): 目录「数据库/关联数据表」为分段表头(30,226行有库值/47,375行有属性英文名,下方留空),
 # 不ffill时三列同时非空行才入面=28,107,少覆盖分段归属键11,050; ffill后键面=39,157,0命中在ffill面上同样成立(真0)。
-def build_face(src):
+def build_face(src, ffill=True):
     # 键面构造唯一入口(正本与R-U4注入副本共用):注入与被测通道同管线,是注入承重的前提
     src = src.copy()
-    src[['数据库', '关联数据表']] = src[['数据库', '关联数据表']].ffill()
+    if ffill:
+        src[['数据库', '关联数据表']] = src[['数据库', '关联数据表']].ffill()
     src = src.fillna('')
     face = set()
     for _, r in src.iterrows():
@@ -376,6 +377,10 @@ def build_face(src):
             face.add(f'{r["数据库"]}|{t}|{r["数据属性英文名称"]}'.lower())
     return face
 cat_keys3 = build_face(cat)
+# F1-v3(必改1·键面双锁): 增不ffill对照面(三列同时非空行才入面)=28,107,与ffill面39,157一起进ok判据;
+# 改前键面数只写在实测f-string里给人看、判据不含它(R-2:测了未断言),ffill被删/关无人知晓→观察2修复不可证伪;
+# 改后ffill失效→cat_keys3落回28,107→判据不成立FAIL返红。
+cat_keys3_nofill = build_face(cat, ffill=False)
 k107_hit = {k for k in k_blank if k.lower() in cat_keys3}
 # F1-v2(观察1): 通道键=(库|表|字段)三级齐备,可评测前提=(库,表)∈目录(库,表)对——表级零覆盖时命中结构性不可能;
 # 改前按「库名∈目录库集」判,把表级零覆盖的70行记成「可评测未命中」=结构性0冒充实测0(E11-E2E原则②未贯彻到表级)。
@@ -404,7 +409,13 @@ ZERO_COV_DBS_EXPECT = ['crm_gateway', 'db_uc_new', 'db_uc_scm', 'oauth_center', 
 # 改后: 注入键取自通道外(本批真实空白键,非键面反查),以伪造目录行掺入目录DataFrame独立副本,
 # 经与正本同一build_face管线构造cat_keys3_inj; 断言「掺入前命中=0且掺入后命中≥1」(等价 真表ok and not 注入ok)。
 # 通道一旦断裂(取错列/键段数不符/ffill丢失),伪造行的键无法再现→掺入后命中=0→本断言FAIL返红。
-inj_key14 = sorted(k for k in k_blank if k.count('|') == 2 and all(k.split('|')))[0]
+# F1-v3(建议·注入键选取): 改前sorted(...)[0]偶然选中全小写键(crm_gateway|tbl_api_group|id),
+# 注入键自身无大写字符→.lower()丢失后照样命中,大小写归一断裂漏检(实测:删.lower()键面39,208仍PASS);
+# 改后优先取含大写字符的空白键(oauth_center|sys_gateway_routes|createTime/updateTime,本批107键中仅此2条含大写),
+# 通道大小写归一被删→注入键不再命中→返红; 保留fallback(无含大写键时取三段齐备首键)防键集变化崩。
+inj_key14 = next((k for k in sorted(k_blank)
+                  if k.count('|') == 2 and all(k.split('|')) and any(c.isupper() for c in k)),
+                 sorted(k for k in k_blank if k.count('|') == 2 and all(k.split('|')))[0])
 inj_db14, inj_tb14, inj_fe14 = inj_key14.split('|')
 fake14 = {c: '' for c in cat.columns}
 fake14['数据库'], fake14['关联数据表'], fake14['数据属性英文名称'] = inj_db14, inj_tb14, inj_fe14
@@ -509,19 +520,23 @@ mismatch = [f'{db}/{tb}' for db, tb in tl_out[['数据库名', '表名']].itertu
             if s0i.get((db, tb), None) != tl_out.set_index(['数据库名', '表名']).loc[(db, tb), '表中文名']]
 rec('A13', '表级292行有名且与S0零冲突', '表级中文名292/292非空(原值①级); 与S0表级切片逐表相等',
     f'292/292; 冲突={len(mismatch)}', '292/292; 0', len(mismatch) == 0)
-rec('A14', '②通道覆盖实测留痕(F1-v2修复:ffill键面+表级三档+通道外注入承重)',
+rec('A14', '②通道覆盖实测留痕(F1-v2修复:ffill键面+表级三档+通道外注入承重;F1-v3:键面双锁+注入键优先大写)',
     '混合目录三段键(库|表|字段,「关联数据表」拆分+分段表头ffill)面=39,157,对本批107空白键实测命中=0(真0); '
+    '键面双锁进判据(F1-v3必改1,R-2:改前键面数仅在实测列给人看、判据无它→关ffill仍PASS不可证伪): '
+    'ffill面=39,157 且 不ffill对照面=28,107,任一不符即FAIL(ffill被删/关→键面落28,107返红); '
     '表级三档(可评测前提=(库,表)∈目录(库,表)对): 表级可评测=0(结构性真0,不再按库级把表级零覆盖冒充实测未命中)/'
     '无法实测=107=成因A库级零覆盖37行(6库:crm_gateway/db_uc_new/db_uc_scm/oauth_center/portal/portal_02)+'
     '成因B库有名但表级零覆盖70行(db_scm46/scs_qms12/scs_store_inspection12,原70/37保留为成因分解不再标「可评测」); '
-    'R-U4注入承重(通道外): 注入键取本批真实空白键掺入伪造目录行,经与正本同一管线构造副本键面,掺入前命中=0且掺入后命中≥1,通道断裂即返红',
+    'R-U4注入承重(通道外): 注入键取本批真实空白键且优先含大写字符(F1-v3建议:改前偶然选中全小写键→.lower()断裂漏检),'
+    '以伪造目录行掺入目录独立副本经与正本同一管线构造副本键面,掺入前命中=0且掺入后命中≥1,通道断裂(含丢.lower())即返红',
     f'键命中={len(k107_hit)}; 表级可评测={n_eval}; 无法实测={n_uneval}=库级零覆盖{n_lib_gap}+表级零覆盖{n_tbl_gap}; '
-    f'成因B构成={gapB_dbs14}; 涉零覆盖库={uneval_dbs}; 目录零覆盖库全集={zero_cov_dbs}; 键面={len(cat_keys3)}; '
-    f'目录(库,表)对={len(cat_pairs)}; 注入前命中={len(k107_hit)}; 注入后命中={len(k107_hit_inj)}; 注入返红={inj_ok14}; '
+    f'成因B构成={gapB_dbs14}; 涉零覆盖库={uneval_dbs}; 目录零覆盖库全集={zero_cov_dbs}; 键面={len(cat_keys3)}; 键面不ffill={len(cat_keys3_nofill)}; '
+    f'目录(库,表)对={len(cat_pairs)}; 注入前命中={len(k107_hit)}; 注入后命中={len(k107_hit_inj)}; 注入返红={inj_ok14}; 注入键={inj_key14}; '
     f'库交叠={len(db_inter)}; 表交叠={len(tb_inter)}; 词典命中={sorted(dict_hits)}',
-    '命中0; 表级可评测0; 无法实测107(37+70); 涉零覆盖=6库; 键面39157; 注入前0/注入后≥1',
+    '命中0; 表级可评测0; 无法实测107(37+70); 涉零覆盖=6库; 键面39157+不ffill28107; 注入前0/注入后≥1',
     len(k107_hit) == 0 and n_eval == 0 and n_uneval == 107 and n_lib_gap == 37 and n_tbl_gap == 70
-    and uneval_dbs == ZERO_COV_DBS_EXPECT and inj_ok14)
+    and uneval_dbs == ZERO_COV_DBS_EXPECT and inj_ok14
+    and len(cat_keys3) == 39157 and len(cat_keys3_nofill) == 28107)
 # A15(F3修复·R-U5四件套): ①改前判据=rec(...,True)字面量 ②改后判据=实测71行 且 71行备注全含「源注释可疑」留痕串,越界即FAIL ③原判据无比较对象,构造0行仍PASS(R-2恒真;71行本身为实算值,已独立复核) ④可证伪反例=清空任1行留痕备注须返红
 trap_ok15 = lambda fr: len(trap_idx) == 71 and fr.loc[trap_idx, '备注'].fillna('').str.contains('源注释可疑').all()
 bad15 = out.copy(); bad15.loc[trap_idx[0], '备注'] = ''
