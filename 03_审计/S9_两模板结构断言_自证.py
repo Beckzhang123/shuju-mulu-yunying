@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import io
 import shutil
@@ -107,7 +108,8 @@ def _write_csv(path: Path, header, rows):
 def run(l3: Path, l4: Path, s7: Path | None, s5: Path | None, sus: Path | None, expect_l4=None):
     """调断言脚本，返回 (退出码, 编号→结论 dict)。"""
     cmd = [sys.executable, str(ASSERT_SCRIPT), "--l3", str(l3), "--l4l5", str(l4),
-           "--csv-out", str(l3.parent / "_断言输出_自证.csv"), "--quiet"]
+           "--csv-out", str(l3.parent / "_断言输出_自证.csv"), "--quiet",
+           "--template-dir", str(TPL_DIR)]
     if s7:
         cmd += ["--s7", str(s7)]
     if s5:
@@ -136,7 +138,7 @@ def run(l3: Path, l4: Path, s7: Path | None, s5: Path | None, sus: Path | None, 
             verdicts[code] = "未执行"
         else:
             verdicts[code] = "不适用"
-    return proc.returncode, verdicts
+    return proc.returncode, verdicts, proc.stderr
 
 
 def patch_workbook(path: Path, sheet_idx: int, mutate):
@@ -347,7 +349,13 @@ def injections(workdir: Path, base):
     ], copy_pair
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="S9 两模板结构断言 · 自证（可失败性实证）")
+    ap.add_argument("--out", default=None,
+                    help="自证留证 csv 落点。默认写回 03_审计/；做「缺陷版反向复跑」时"
+                         "**必须**传临时路径，否则旧版结果会覆盖仓库里的正式留证（M6 同源坑）。")
+    args = ap.parse_args(argv)
+
     if not TPL_DIR.is_dir():
         print(f"[无法执行] 模板原件目录不存在：{TPL_DIR}", file=sys.stderr)
         return 2
@@ -356,7 +364,7 @@ def main() -> int:
     rows = []
     try:
         base = build_clean(tmp)
-        code, verdicts = run(*base)
+        code, verdicts, base_err = run(*base)
         clean_ok = code == 0 and all(v == "PASS" for v in verdicts.values())
         print(f"[基线] 退出码 {code}｜{len(verdicts)} 条编号"
               f"｜非 PASS：{[k for k, v in verdicts.items() if v != 'PASS'] or '无'}")
@@ -377,7 +385,10 @@ def main() -> int:
             s7 = d["s7"] if (d["s7"].exists() and not no_upstream) else None
             s5 = d["s5"] if not no_upstream else None
             sus = d["sus"] if not no_upstream else None
-            code, v = run(d["l3"], d["l4"], s7, s5, sus, expect_l4=expect_l4)
+            code, v, err = run(d["l3"], d["l4"], s7, s5, sus, expect_l4=expect_l4)
+            if code == 2 and not v:
+                # 闸门自己判「未开检」（如证据未落盘）——这条必须冒泡，不能被夹具吞掉
+                print(f"[case{i:02d}] 闸门退出码 2：{err.strip()[-300:]}", file=sys.stderr)
             turned = {k for k, val in v.items() if val == "FAIL"}
             got = v.get(expect, "未产出")
             if mode == "guard":
@@ -405,7 +416,7 @@ def main() -> int:
             ))
 
         # 输出
-        out = HERE / "S9_两模板结构断言_自证.csv"
+        out = Path(args.out) if args.out else HERE / "S9_两模板结构断言_自证.csv"
         with open(out, "w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=["编号", "注入手法", "期望", "实测", "判定", "旁路转红", "串扰", "退出码"])
             w.writeheader()

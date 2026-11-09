@@ -747,6 +747,17 @@ def load_register(path: Path):
     return names, pairs
 
 
+def _abort_with_evidence(args, root: Path, reason: str) -> int:
+    """开检前就失败时，仍落一条证据（可审计），退出码恒 2（阻断）。
+
+    这类失败不可能给 PASS，故安全；但「零证据的阻断」事后无法回溯，一并留痕。
+    """
+    res = Result()
+    res.add("A0", "开检前置：模板原件可读", "原件目录存在且可解析", "未执行", reason)
+    emit(res, args, root)
+    return 2
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="S9 两模板结构断言（MUL-163 P0）")
     ap.add_argument("--l3", help="《业务目录L3变更申请》交付件 xlsx")
@@ -777,14 +788,14 @@ def main(argv=None) -> int:
     tdir = Path(args.template_dir) if args.template_dir else root / "04_知识" / "官方模板原件"
     if not tdir.is_dir():
         print(f"[未执行完] 模板原件目录不存在：{tdir}", file=sys.stderr)
-        return 2
+        return _abort_with_evidence(args, root, f"模板原件目录不存在：{tdir}")
 
     try:
         tpl3 = Template(tdir / "业务目录L3变更申请模版.xlsx")
         tpl4 = Template(tdir / "业务目录L4L5变更申请模版.xlsx")
     except Exception as e:  # noqa: BLE001
         print(f"[未执行完] 读取模板原件失败：{e}", file=sys.stderr)
-        return 2
+        return _abort_with_evidence(args, root, f"读取模板原件失败：{e}")
 
     l3_path = Path(args.l3) if args.l3 else None
     l4_path = Path(args.l4l5) if args.l4l5 else None
@@ -812,7 +823,7 @@ def main(argv=None) -> int:
         result.add("A5", "名称纯度", "—", "未执行", "两件不齐")
         result.add("A6", "行数对账", "—", "未执行", "两件不齐")
         emit(result, args, root)
-        return 2
+        return 2   # 两件不齐＝未执行完（exit 2，一律按阻断；不作通过依据）
 
     register, pairs = None, None
     reg_path = None
@@ -841,19 +852,45 @@ def main(argv=None) -> int:
             assert_example_rows(result, book, tag)
             assert_serial(result, book, tag)
 
-    emit(result, args, root, reg_path)
-    v = result.verdict()
-    return 0 if v == "PASS" else (1 if v == "FAIL" else 2)
+    return emit(result, args, root, reg_path)
 
 
-def emit(result: Result, args, root: Path, reg_path=None):
+def emit(result: Result, args, root: Path, reg_path=None) -> int:
+    """落盘断言输出并打印结论。返回**闸门应使用的退出码**。
+
+    落盘纪律（MUL-163 M6）：**默认不写仓库**。
+      - 给了 `--csv-out` → 写到该路径；
+      - 没给 → 只打印，不落盘（stderr 告警）。
+    `--md-out` 同理。
+    先前的默认值是「写回仓库固定文件名」，形状与自证件返库同一类；且 `root` 在
+    仓库外会退化成**脚本文件自身路径**，拼出的 `…/S9.py/03_审计/x.csv` 永不可写，
+    于是静默不落盘却照常 exit 0 PASS——门禁出结论、证据却是空的（最坏形态）。
+    故：**证据没写成 = 未开检**，退出码强制 2，不允许以 PASS 收场。
+    """
     v = result.verdict()
-    csv_out = Path(args.csv_out) if args.csv_out else root / "03_审计" / "S9_两模板结构断言_断言输出.csv"
-    if csv_out.parent.is_dir():
-        with open(csv_out, "w", encoding="utf-8-sig", newline="") as f:
+    wrote, problems = [], []
+
+    def _dump_csv(path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=["编号", "断言", "期望", "结论", "实测", "核心"])
             w.writeheader()
             w.writerows(result.rows)
+
+    if args.csv_out:
+        csv_out = Path(args.csv_out)
+        try:
+            _dump_csv(csv_out)
+            wrote.append(csv_out)
+        except OSError as e:
+            problems.append(f"--csv-out 写入失败：{csv_out}（{e}）")
+    else:
+        csv_out = None
+        problems.append("未提供 --csv-out：断言输出**不落盘**（防返库的默认行为），本次不产出证据文件")
+
+    md_out = None
+    if args.md_out:
+        md_out = Path(args.md_out)
 
     if not args.quiet:
         print(f"{'编号':<5}{'结论':<7}{'核心':<5}断言")
@@ -868,10 +905,9 @@ def emit(result: Result, args, root: Path, reg_path=None):
             print("  不适用：" + "、".join(f"{r['编号']}" for r in result.na))
         if reg_path:
             print(f"在册快照：{reg_path}")
-        print(f"断言输出：{csv_out}")
+        print(f"断言输出：{csv_out if csv_out else '（未落盘：需 --csv-out）'}")
 
-    md_out = Path(args.md_out) if args.md_out else None
-    if md_out and md_out.parent.is_dir():
+    if md_out is not None:
         lines = ["# S9 两模板结构断言 · 运行报告", "",
                  f"- 结论：**{v}**",
                  f"- 断言 {len(result.rows)} 条：真检 {len(result.checked)}"
@@ -882,7 +918,24 @@ def emit(result: Result, args, root: Path, reg_path=None):
                  "| 编号 | 类型 | 结论 | 断言 | 实测 |", "|---|---|---|---|---|"]
         for r in result.rows:
             lines.append(f"| {r['编号']} | {r['核心']} | {r['结论']} | {r['断言']} | {r['实测'][:160]} |")
-        md_out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        try:
+            md_out.parent.mkdir(parents=True, exist_ok=True)
+            md_out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            wrote.append(md_out)
+        except OSError as e:
+            problems.append(f"--md-out 写入失败：{md_out}（{e}）")
+
+    # ---- 落盘回执与结论 ----
+    for w in wrote:
+        print(f"证据已落盘：{w}", file=sys.stderr if args.quiet else sys.stdout)
+    if problems:
+        for msg in problems:
+            print(f"[证据告警] {msg}", file=sys.stderr)
+    # 证据没落成，就不能以 PASS 收场：门禁出结论而证据为空，等于未开检。
+    if not wrote:
+        print("[未开检] 本次未产出任何证据文件，结论不作数（退出码 2）", file=sys.stderr)
+        return 2
+    return 0 if v == "PASS" else (1 if v == "FAIL" else 2)
 
 
 if __name__ == "__main__":
