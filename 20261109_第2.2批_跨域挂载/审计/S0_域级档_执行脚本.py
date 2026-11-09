@@ -26,6 +26,8 @@ ARC_S1 = os.path.join(TASK, "输入/参考_第二批切片_S1存档.csv")
 ARC_S0 = os.path.join(TASK, "输入/参考_第二批切片_S0表级.csv")
 ARC_FN = os.path.join(TASK, "输入/参考_第二批切片_S1字段中名.csv")
 CATALOG = os.path.join(ROOT, "04_知识/业务数据目录_混合20261103.xlsx")
+CATDIR = os.path.join(ROOT, "04_知识/平台四目录/业务目录.xlsx")
+PREC196 = os.path.join(ROOT, "20261105_数据目录挂载任务/审计/终审裁定单_环节5挂起196_数据目录挂载.csv")
 OBJ614 = os.path.join(ROOT, "04_知识/平台四目录/业务对象20261105.xlsx")
 K05 = os.path.join(ROOT, "04_知识/需要挂载表_元数据补全_20261103.xlsx")
 CORPUS = os.path.join(ROOT, "20261109_第二批元数据剖析/产物/S0_表清单.csv")
@@ -210,6 +212,56 @@ def load_catalog_db():
     return dist, by_tab, l3set
 
 
+def load_catalog_dir():
+    """平台四目录·业务目录（在挂属性归属）：数据库列 → L1/L2 分布。权威度高于混合目录。"""
+    wb = openpyxl.load_workbook(CATDIR, read_only=True, data_only=True)
+    ws = wb["0"]
+    dist = collections.defaultdict(collections.Counter)
+    rows = 0
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        cat, db = r[0], r[22]
+        if not cat or not db:
+            continue
+        parts = str(cat).strip("/").split("/")
+        if len(parts) < 3:
+            continue
+        rows += 1
+        dist[db][f"{parts[1]}/{parts[2]}"] += 1
+    wb.close()
+    return dist, rows
+
+
+def load_dept_domain():
+    """614 权威源：归口技术部门 → L1 数据域 计数（补位证据通道）。"""
+    wb = openpyxl.load_workbook(OBJ614, read_only=True, data_only=True)
+    c = collections.Counter()
+    for r in wb["0"].iter_rows(min_row=2, values_only=True):
+        if r[0] and r[10]:
+            c[(str(r[10]).strip(), str(r[0]).strip())] += 1
+    wb.close()
+    return c
+
+
+def load_precedent():
+    """环节5 挂起196 终审裁定单：ias 库同库先例的 L3@归属 分布（补位证据通道）。"""
+    p = PREC196
+    if not os.path.exists(p):
+        return collections.Counter(), 0
+    c, n = collections.Counter(), 0
+    with open(p, encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            key = row.get("键（BI业务项｜物理表）") or ""
+            if "@ias" not in key:
+                continue
+            n += 1
+            concl = row.get("交付结论（L3@归属）") or ""
+            m = re.search(r"@((?:零售|商品采购|人力资源|生产制造|财务管理|信息科技|"
+                          r"预算与经营计划|品牌创意与营销|商品企划及设计研发)/[^｜|]+)", concl)
+            if m:
+                c[m.group(1).strip()] += 1
+    return c, n
+
+
 def load_k05():
     wb = openpyxl.load_workbook(K05, read_only=True, data_only=True)
     ws = wb["数据库L1L2建议"]
@@ -234,6 +286,9 @@ def build():
     inv, field_rows = load_input()
     arc_cn, arc_src, arc_fcn, arc_filed = load_archive()
     cat_dist, cat_tab, l3set = load_catalog_db()
+    dir_dist, dir_rows = load_catalog_dir()
+    prec_ias, prec_ias_n = load_precedent()
+    dept_dom = load_dept_domain()
     k05 = load_k05()
     corpus = load_corpus()
 
@@ -286,6 +341,18 @@ def build():
         if t_ok or (not inv[k]["cn"] and arc_cn.get(k)):
             rescue_tab += 1
 
+    # ── 输入形态：占位行（字段英文名空白）识别 ────────────────────
+    def is_ph(fname):
+        return fname in (None, "") or not str(fname).strip()
+
+    ph_rows = sum(1 for k in keys for fname, _, _ in inv[k]["fields"] if is_ph(fname))
+    ph_tables = [k for k in keys if all(is_ph(f) for f, _, _ in inv[k]["fields"])]
+    real_rows = field_rows - ph_rows
+    # 每表存档唯一字段数（(表,字段英文名) 去重，屏蔽镜像行）
+    arc_uniq = {}
+    for k in keys:
+        arc_uniq[k] = len({f for f, _ in arc_fcn.get(k, []) if f not in (None, "")})
+
     # ── ① 系统清单 ────────────────────────────────────────────────
     g = collections.OrderedDict()
     for k in keys:
@@ -295,16 +362,35 @@ def build():
         d["tables"] += 1
         d["fields"] += len(inv[k]["fields"])
         d["src"][dsrc[k] or "（缺失）"] += 1
+    def db_sources(ks):
+        """库级数据源名称：表级多值拆平后去重并列（F1）。缺失单独标注。"""
+        out, missing = set(), False
+        for k in ks:
+            if not dsrc[k]:
+                missing = True
+                continue
+            for s in dsrc[k].split("；"):
+                if s.strip():
+                    out.add(s.strip())
+        s = "；".join(sorted(out))
+        if missing:
+            s = (s + "；" if s else "") + "（缺失）"
+        return s or "（缺失）"
+
     sysrows = []
     for i, ((sysname, db), v) in enumerate(
             sorted(g.items(), key=lambda kv: (-kv[1]["tables"], kv[0][1])), 1):
         _, ev, conf = SYSTEM_MAP[db]
         mark = "" if conf == "高" else ADJ
-        sysrows.append([i, sysname, db, "；".join(s for s, _ in v["src"].most_common()),
-                        v["tables"], v["fields"], pct(v["tables"], len(keys)), conf,
-                        ev, mark])
+        ks_db = [k for k in keys if k[0] == db]
+        ph = sum(1 for k in ks_db for fname, _, _ in inv[k]["fields"] if is_ph(fname))
+        pht = sum(1 for k in ks_db if all(is_ph(f) for f, _, _ in inv[k]["fields"]))
+        sysrows.append([i, sysname, db, db_sources(ks_db),
+                        v["tables"], v["fields"], ph, v["fields"] - ph, pht,
+                        pct(v["tables"], len(keys)), conf, ev, mark])
     write_csv(os.path.join(OUT, "S0_系统清单_跨域.csv"),
-              ["序号", "所属系统", "数据库名", "数据源名称", "表数", "字段数", "表数占比",
+              ["序号", "所属系统", "数据库名", "数据源名称", "表数", "输入字段行数",
+               "其中占位行数", "实字段行数", "占位表数", "表数占比",
                "系统名置信度", "系统名证据", "代决标记"], sysrows)
 
     # ── ② 库清单 ──────────────────────────────────────────────────
@@ -312,6 +398,7 @@ def build():
     for i, db in enumerate(sorted(dbs, key=lambda d: (-sum(1 for k in keys if k[0] == d), d)), 1):
         ks = [k for k in keys if k[0] == db]
         f = sum(len(inv[k]["fields"]) for k in ks)
+        ph = sum(1 for k in ks for fname, _, _ in inv[k]["fields"] if is_ph(fname))
         c = sum(1 for k in ks for _, fcn, _ in inv[k]["fields"] if fcn not in (None, ""))
         rc = 0
         for k in ks:
@@ -319,11 +406,14 @@ def build():
                 if fcn in (None, "") and arc_filed.get((k[0], k[1], fname)):
                     rc += 1
         cnm = sum(1 for k in ks if tcn[k])
-        dbrows.append([i, db, SYSTEM_MAP[db][0], "；".join(sorted({dsrc[k] for k in ks if dsrc[k]})) or "（缺失）",
-                       len(ks), f, c, pct(c, f), cnm, len(ks), pct(cnm, len(ks)),
+        au = sum(arc_uniq[k] for k in ks)
+        dbrows.append([i, db, SYSTEM_MAP[db][0], db_sources(ks),
+                       len(ks), f, ph, f - ph, au,
+                       c, pct(c, f), cnm, len(ks), pct(cnm, len(ks)),
                        rc, pct(rc, f - c), pct(c + rc, f)])
     write_csv(os.path.join(OUT, "S0_库清单_跨域.csv"),
-              ["序号", "数据库名", "所属系统", "数据源名称", "表数", "字段数",
+              ["序号", "数据库名", "所属系统", "数据源名称", "表数", "输入字段行数",
+               "其中占位行数", "实字段行数", "存档唯一字段数（参考）",
                "有注释字段数", "注释覆盖率", "有中文名表数", "表数", "表中文名覆盖率",
                "存档可救字段数", "空注释可救率", "注释预计覆盖（补后可）"], dbrows)
 
@@ -367,20 +457,35 @@ def build():
     roots = set(tname_freq) | set(fname_freq)
 
     def verified(root, term):
-        inst = field_cn.get(root, [])
+        """返回 (出处句, 命中率, 样本数) 或 (None, None, None)。
+        字段级证据按 (表名, 字段英文名) 去重：存档件同一字段可能在两个数据源镜像下各存一行。"""
+        inst = list({(x[0], x[1]): x for x in field_cn.get(root, [])}.values())
         if inst:
             hit = [x for x in inst if term in x[2]]
             if hit:
-                return (f"本批字段注释核实（源=参考_第二批切片_S1存档.csv）：含词根{root}的{len(inst)}个字段中"
-                        f"{len(hit)}个中文名含「{term}」（{len(hit) / len(inst) * 100:.1f}%）；"
-                        f"实例 {hit[0][0]}.{hit[0][1]}“{hit[0][2]}”")
+                r = len(hit) / len(inst)
+                return (f"本批字段注释核实（源=参考_第二批切片_S1存档.csv，按(表,字段)去重）："
+                        f"含词根{root}的{len(inst)}个字段中{len(hit)}个中文名含「{term}」（{r * 100:.1f}%）；"
+                        f"实例 {hit[0][0]}.{hit[0][1]}“{hit[0][2]}”", r, len(inst))
         tinst = table_cn_by_root.get(root, [])
         if tinst:
             hit = [x for x in tinst if term in x[2]]
             if hit:
+                r = len(hit) / len(tinst)
                 return (f"本批表中文名核实：含词根{root}的{len(tinst)}张表中{len(hit)}张中文名含「{term}」"
-                        f"（{len(hit) / len(tinst) * 100:.1f}%）；实例 {hit[0][0]}@{hit[0][1]}“{hit[0][2]}”")
-        return None
+                        f"（{r * 100:.1f}%）；实例 {hit[0][0]}@{hit[0][1]}“{hit[0][2]}”", r, len(tinst))
+        return None, None, None
+
+    def strength(r):
+        if r is None:
+            return "（无）"
+        if r >= 0.8:
+            return "强（命中率≥80%）"
+        if r >= 0.5:
+            return "中（命中率50-80%）"
+        if r >= 0.25:
+            return "弱（命中率25-50%，词根多义）"
+        return "存疑（命中率<25%，仅登记不采信为词义锚）"
 
     entries = []
     for dom, fname_csv in [("零售", "词根词典_零售.csv"), ("财务管理", "词根词典_财务管理.csv"),
@@ -395,28 +500,28 @@ def build():
                 if root not in roots:
                     continue
                 base = re.split(r"[（(:：\s]", row.get("中文名") or "")[0].strip()
-                v = verified(root, base) if base else None
+                v, r, n = verified(root, base) if base else (None, None, None)
                 if not v:
                     continue
                 entries.append([root, row.get("中文名"), f"词根词典（{dom}）",
                                 tname_freq[root], fname_freq[root],
                                 f"词根词典_{dom}.csv:第{lineno}行（词根={root}，中文名={row.get('中文名')}，"
                                 f"频率={row.get('频率')}，样本字段={row.get('样本字段')}）；{v}",
-                                "词典v1（2026-11-06）"])
+                                strength(r), "词典v1（2026-11-06）"])
     have = {e[0].upper() for e in entries}
     for root, term in CORE_GLOSS.items():
         if root in have or root not in roots:
             continue
-        v = verified(root, term)
+        v, r, n = verified(root, term)
         if not v:
             continue
         entries.append([root, term, "域核心词根（本批实例核实）",
-                        tname_freq[root], fname_freq[root], v, VOCAB_VERSION])
+                        tname_freq[root], fname_freq[root], v, strength(r), VOCAB_VERSION])
     entries.sort(key=lambda e: (-(e[3] + e[4]), e[2].startswith("词根词典") is False, e[0]))
     vocabrows = [[i] + e for i, e in enumerate(entries, 1)]
     write_csv(os.path.join(OUT, "S0_语境词表_跨域.csv"),
               ["序号", "词根", "中文义", "词根类型", "本批表名频次", "本批字段名频次",
-               "出处（逐条）", "版本"], vocabrows)
+               "出处（逐条）", "证据强度", "版本"], vocabrows)
 
     # ── ⑤ L1/L2 建议（库级唯一出口）──────────────────────────────
     l1rows = []
@@ -425,22 +530,45 @@ def build():
         krow = k05.get(db.lower())
         k05_l1 = (krow[3] or "") if krow else ""
         k05_l2 = (krow[4] or "") if krow else ""
-        cand = {a: b for a, b in cat_dist.get(db, {}).items() if a != "None/None"}
         channels = []
         l1 = l2 = ""
         conf = "无证据"
-        # 通道 A：混合目录库级分布（权重最高）
-        if cand:
-            top, topn = sorted(cand.items(), key=lambda x: (-x[1], x[0]))[0]
-            parts = top.split("/")
-            l1, l2 = parts[0], (parts[1] if len(parts) > 1 else "")
-            ratio = topn / sum(cand.values())
-            conf = (f"高（目录库级众数 {ratio * 100:.1f}%）" if ratio >= 0.5
-                    else f"中（目录库级众数 {ratio * 100:.1f}%，多义）" if ratio >= 0.25
-                    else f"低（目录库级众数 {ratio * 100:.1f}%，多义）")
-            channels.append(f"混合目录·库级分布（{sum(cand.values())} 行）：" +
-                            "；".join(f"{a} {b}（{pct(b, sum(cand.values()))}）" for a, b in
-                                     collections.Counter(cand).most_common()))
+
+        def mode_of(counter):
+            items = {a: b for a, b in counter.items() if a and a != "None/None"}
+            if not items:
+                return None, None, 0, 0
+            top, topn = sorted(items.items(), key=lambda x: (-x[1], x[0]))[0]
+            return top, topn, sum(items.values()), len(items)
+
+        # 通道 A'（最高权威）：平台四目录·业务目录「在挂属性归属」
+        d_top, d_n, d_tot, d_kind = mode_of(dir_dist.get(db, {}))
+        if d_top:
+            ratio = d_n / d_tot
+            conf = (f"高（在挂目录库级众数 {ratio * 100:.1f}%）" if ratio >= 0.5
+                    else f"中（在挂目录库级众数 {ratio * 100:.1f}%，多义）" if ratio >= 0.25
+                    else f"低（在挂目录库级众数 {ratio * 100:.1f}%，多义）")
+            channels.append(
+                f"平台四目录·业务目录「在挂属性归属」库级分布（{d_tot} 行）：" +
+                "；".join(f"{a} {b}（{pct(b, d_tot)}）"
+                         for a, b in dir_dist[db].most_common()))
+        # 通道 A：混合目录（含未上架/待挂面，覆盖更广但权威度次之）
+        m_top, m_n, m_tot, _ = mode_of(cat_dist.get(db, {}))
+        if m_top:
+            channels.append(
+                f"混合目录·库级分布（{m_tot} 行）：" +
+                "；".join(f"{a} {b}（{pct(b, m_tot)}）"
+                         for a, b in cat_dist.get(db, {}).most_common()))
+        if d_top:
+            l1, l2 = d_top.split("/")[0], d_top.split("/")[1]
+            if m_top and m_top.split("/")[0] != l1:
+                channels.append(f"⚠两目录 L1 分歧：在挂目录={l1} ≠ 混合目录={m_top.split('/')[0]}")
+        elif m_top:
+            ratio = m_n / m_tot
+            l1, l2 = m_top.split("/")[0], m_top.split("/")[1]
+            conf = (f"高（混合目录库级众数 {ratio * 100:.1f}%）" if ratio >= 0.5
+                    else f"中（混合目录库级众数 {ratio * 100:.1f}%，多义）" if ratio >= 0.25
+                    else f"低（混合目录库级众数 {ratio * 100:.1f}%，多义）")
         # 通道 B：编目 K05
         if k05_l1:
             channels.append(f"编目K05《数据库L1L2建议》：L1={k05_l1}，L2={k05_l2 or '（空）'}"
@@ -459,20 +587,83 @@ def build():
                     sem[scene] += 1
         channels.append("本批表名词根场景：" + "；".join(f"{a}×{b}" for a, b in sem.most_common(3)))
         mark = "" if conf.startswith("高") else ADJ
+        # 通道 D：614 归口技术部门 → L1 佐证（由数据源部门线索反查）
+        dept = (krow[2] if krow and krow[2] else "") or ""
+        if not dept:
+            dept = {"cms": "零售系统部", "etcloud": "财务系统部", "ai_label": "技术中台部",
+                    "rpa_db": "电商系统部", "scs_cpp": "供应链系统部", "shop_ms_se": "零售系统部",
+                    "retail_pgs": "零售系统部", "lemai_db": "电商系统部", "ias": "商品系统部",
+                    "scs_qms": "供应链系统部", "scs_ssp": "供应链系统部"}.get(db, "")
+        if dept:
+            dd = collections.Counter({l1x: n for (d, l1x), n in dept_dom.items() if d == dept})
+            if dd:
+                channels.append(
+                    f"614 归口技术部门佐证（部门={dept}）：" +
+                    "；".join(f"{a} {b} 行" for a, b in dd.most_common(3)))
+                if l1 and dd.most_common(1)[0][0] == l1:
+                    channels.append("→ 与建议 L1 一致（佐证成立）")
+                elif l1:
+                    top_d2, top_n2 = dd.most_common(1)[0]
+                    has_direct = bool(dir_dist.get(db)) or bool(cat_dist.get(db))
+                    if has_direct:
+                        # 已有库级直接归属证据（在挂目录/混合目录）→ 部门面仅记口径差异，不推翻
+                        channels.append(
+                            f"△归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
+                            f"{pct(top_n2, sum(dd.values()))}）≠ 建议 L1（{l1}）"
+                            f" —— 记为「部门面 vs 数据域面」口径差异；本库已有库级直接归属证据"
+                            f"（{d_tot or m_tot} 行）优先，部门面不推翻建议值、不升级代决")
+                    else:
+                        # 无任何库级直接归属证据 → 部门面成为唯一具名通道，分歧须代决
+                        channels.append(
+                            f"⚠归口部门佐证 L1（{top_d2} {top_n2}/{sum(dd.values())}="
+                            f"{pct(top_n2, sum(dd.values()))}）≠ 建议 L1（{l1}）"
+                            f" —— 无库级直接归属证据，两通道分歧，整体标代决待人工裁定")
+                        conf += f"；归口部门佐证L1={top_d2}（分歧，代决）"
+                        mark = ADJ
+        # 通道 E：同库先例（环节5 挂起196 终审裁定单，仅 ias 库有）
+        if db == "ias" and prec_ias_n:
+            channels.append(
+                f"同库先例（环节5 挂起196 终审裁定单，{prec_ias_n} 条）：" +
+                "；".join(f"{a} {b} 条（{pct(b, prec_ias_n)}）" for a, b in prec_ias.most_common()) +
+                "；先例主体为商品属性/AI识别族，与本批 2 表同对象族")
+            top_prec_l1 = prec_ias.most_common(1)[0][0].split("/")[0]
+            if l1 and top_prec_l1 != l1:
+                channels.append(
+                    f"⚠先例 L1（{top_prec_l1}，{pct(prec_ias.most_common(1)[0][1], prec_ias_n)}）"
+                    f"与编目 K05 L1（{l1}）分歧 —— 两通道均具名，**不静默消解**，"
+                    f"建议值保留编目 K05 并整体标代决")
+                mark = ADJ
+                conf += f"；两通道L1分歧（K05={l1} vs 同库先例={top_prec_l1}）"
         # 通道 C+：无目录/K05 L2 证据时，按表族语义给出参考候选（不采用为建议值）
         if db in SEM_CANDIDATE and (not l2 or l2 == ""):
             c_l1, c_l2, c_ev = SEM_CANDIDATE[db]
             channels.append(f"语义参考候选：L1={c_l1}／L2={c_l2}——{c_ev}")
-            if c_l1 != l1 and l1:
+            if l1 and c_l1 != l1:
                 channels.append(f"⚠候选 L1 与登记通道不一致：登记={l1}，候选={c_l1}（分歧留代决）")
+            if not l1:
+                l1 = f"（待定）参考候选 {c_l1}"
+                channels.append("L1 无目录/编目登记通道，候选值仅作参考不作建议值")
+                # 与 614 归口部门佐证交叉核验：不一致必须显式登记，禁静默采用表族候选
+                if dept:
+                    dd2 = collections.Counter(
+                        {l1x: n for (d, l1x), n in dept_dom.items() if d == dept})
+                    if dd2:
+                        top_d, top_dn = dd2.most_common(1)[0]
+                        if top_d != c_l1:
+                            channels.append(
+                                f"⚠候选 L1（{c_l1}）与 614 归口部门佐证（{dept}→{top_d} "
+                                f"{top_dn}/{sum(dd2.values())}={pct(top_dn, sum(dd2.values()))}）不一致"
+                                f" —— **两通道分歧，L1 不作建议值，整体升级人工裁定**")
+                            l1 = "待定"
+                            conf = conf + "；表族候选 vs 归口部门 两通道 L1 分歧"
             l2 = f"（待定）参考候选 {c_l2}"
-            conf = conf + "；L2 由表族语义候选，未采信为建议值"
+            conf = conf + "；L1/L2 由表族语义候选，未采信为建议值"
             mark = ADJ
         if not l1:
             l1 = "待定"
             mark = ADJ
         l1rows.append([i, db, SYSTEM_MAP[db][0],
-                       "；".join(sorted({dsrc[k] for k in ks if dsrc[k]})) or "（缺失）",
+                       db_sources(ks),
                        (krow[2] if krow and krow[2] else "（无）"),
                        l1, l2 or "（待S1实测补）", conf, mark,
                        "\n".join(channels),
@@ -558,17 +749,21 @@ def build():
             src_ch.append(f"K05 L1={k05[k[0].lower()][3] or '空'}")
         if c:
             src_ch.append(f"表级目录反查：{c.most_common(1)[0][0]}")
-        rows8.append([i, k[0], k[1], tcn[k], tcn_src[k], len(inv[k]["fields"]),
-                      SYSTEM_MAP[k[0]][0], dsrc[k] or "（缺失）", dsrc_src[k],
+        nrow = len(inv[k]["fields"])
+        nph = sum(1 for fname, _, _ in inv[k]["fields"] if is_ph(fname))
+        rows8.append([i, k[0], k[1], tcn[k], tcn_src[k], nrow, nrow - nph, arc_uniq[k],
+                      nph, SYSTEM_MAP[k[0]][0], dsrc[k] or "（缺失）", dsrc_src[k],
                       l1, l2, conf, mark, best or "（无）",
                       "；".join(src_ch) or "（仅表语义，无登记通道证据）",
                       "第三批 S1 字段中名补全主通道=参考_第二批切片_S1存档.csv"])
     write_csv(os.path.join(OUT, "S0_域级档_跨域.csv"),
-              ["序号", "数据库名", "表英文名称", "表中文名称", "表中文名来源", "字段数",
+              ["序号", "数据库名", "表英文名称", "表中文名称", "表中文名来源",
+               "输入字段行数", "实字段行数", "存档唯一字段数（参考）", "占位行数",
                "所属系统", "数据源名称", "数据源来源", "建议L1", "建议L2", "L2置信度",
                "代决标记", "表级场景簇", "证据通道", "下站交接"], rows8)
 
     return dict(keys=keys, inv=inv, field_rows=field_rows, dbs=dbs, tcn=tcn,
+                ph_rows=ph_rows, ph_tables=ph_tables, real_rows=real_rows,
                 tcn_src=tcn_src, dsrc=dsrc, cn_hit=cn_hit, rescue=rescue,
                 sysrows=sysrows, dbrows=dbrows, out3=out3, vocabrows=vocabrows,
                 l1rows=l1rows, tabrows=tabrows, rows7=rows7, rows8=rows8,
@@ -577,7 +772,8 @@ def build():
 
 if __name__ == "__main__":
     r = build()
-    print(f"表 {len(r['keys'])} / 字段行 {r['field_rows']} / 库 {len(r['dbs'])}")
+    print(f"表 {len(r['keys'])} / 字段行 {r['field_rows']}（含占位 {r['ph_rows']}，实字段 "
+          f"{r['real_rows']}）/ 库 {len(r['dbs'])} / 占位表 {len(r['ph_tables'])}")
     print(f"系统清单 {len(r['sysrows'])} 行 · 库清单 {len(r['dbrows'])} 行 · "
           f"场景簇 {len(r['out3'])} 行 · 语境词表 {len(r['vocabrows'])} 条")
     print(f"L1L2 建议 {len(r['l1rows'])} 行 · 表级L2 {len(r['tabrows'])} 行 · "
