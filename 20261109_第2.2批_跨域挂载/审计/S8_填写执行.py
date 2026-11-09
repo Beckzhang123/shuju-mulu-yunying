@@ -11,7 +11,13 @@
   L5新增行 = 交付面 41 表全部字段（S1），净化规则：括号注释尾巴剥除；
              剥后在册=引用保真；剥后不在册=新建净化；剥后仍违禁/无主干=转人工禁猜
   商品（电商）引用零改写（在册 L3，R-N6 豁免面，catalog-lead 裁定）
-  排除面   = 出流程 4 表（不进模板）；字段未采集 31 表（无字段面，天然无 L5 行；
+  L2 词典越界收敛（MUL-207 B2·catalog-lead 令）：在册主题「工程项目采购」不在平台
+             模板 *L2数据主题 65 值下拉内（模板原件 D2:D500 实测）；scs_cpp 3 表按
+             S2 画像语义（工程采购流程/工程实施节点跟踪）收敛至「采购履行交付」
+             （商品采购×采购履行交付 配对在册）；词典变更提案另行走 ADJ，上游
+             S7/S0 产物保持原值不动。⚠ 复跑前置：a89f394 基线对 S4_L3判定.csv
+             已漂移，复跑须传入与工作树一致的基线 commit。
+排除面   = 出流程 4 表（不进模板）；字段未采集 31 表（无字段面，天然无 L5 行；
              其中挂载面 27 表仍按一表一行进 L4新增行——挂载结论与字段面解耦）
 分卷     = 每卷 ≤499 数据行；卷内序号 1..N（S9 B4 按卷断言）；L4 行全部进卷1
 """
@@ -41,6 +47,18 @@ CAP = 499
 BANNED = ["@", "、", "/", "；", ";", "（", "）", "(", ")"]
 PURE_LOGIC = re.compile(r"^[一-龥A-Za-z0-9_]+$")
 RISK_WORDS = re.compile(r"示例|demo|test|样例", re.I)
+
+# L2 词典越界收敛（MUL-207 B2·catalog-lead 令）：在册主题「工程项目采购」不在平台模板
+# *L2数据主题 65 值下拉内（模板原件 D2:D500 实测）；scs_cpp 3 表按 S2 画像语义
+# （工程采购流程/工程实施节点跟踪）收敛至「采购履行交付」（商品采购×采购履行交付
+# 配对在册）；词典变更提案另行走 ADJ，上游 S7/S0 产物保持原值不动。
+L2_DICT_CONVERGE = {
+    "biz_project_oaprocess_main": "采购履行交付",
+    "biz_project_plan": "采购履行交付",
+    "cpp_dict": "采购履行交付",
+}
+L2_CONVERGE_NOTE = ("L2在册主题「工程项目采购」不在平台模板65值词典（MUL-207 B2），"
+                    "按S2画像语义收敛「采购履行交付」（配对在册），词典变更另行走ADJ")
 
 
 def md5(p: Path) -> str:
@@ -202,8 +220,10 @@ def main(s7_commit: str, baseline: str = "a89f394"):
         n_same = sum(1 for x in mounted if tables[x]["l4"] == d["l4"])
         reason = (f"S7挂载方案序{d['s7序']}：{d['cn']}（{d['db']}.{t}）按{d['通道']}归入新建实体，"
                   f"S5决策{d['决策']}·置信{d['档']}；本实体本批承载{n_same}表。")
+        if t in L2_DICT_CONVERGE:
+            reason = reason.rstrip("。") + "；" + L2_CONVERGE_NOTE + "。"
         l4_rows_src.append(OrderedDict(
-            _l1=d["l1"], _l2=d["l2"], _l3=l3name(d), _l4=d["l4"], _tab=t, _reason=reason, _s7=d["s7序"],
+            _l1=d["l1"], _l2=L2_DICT_CONVERGE.get(t, d["l2"]), _l3=l3name(d), _l4=d["l4"], _tab=t, _reason=reason, _s7=d["s7序"],
         ))
     l4_rows_src.sort(key=lambda x: int(x["_s7"]))
 
@@ -233,7 +253,7 @@ def main(s7_commit: str, baseline: str = "a89f394"):
                       + (f"，源注释「{comment[:26]}」" if comment else "，源注释空，名承自字段语义。"))
             reason = reason.rstrip("，") + "。"
             l5_rows_src.append(OrderedDict(
-                _l1=d["l1"], _l2=d["l2"], _l3=l3name(d), _l4=d["l4"],
+                _l1=d["l1"], _l2=L2_DICT_CONVERGE.get(tab, d["l2"]), _l3=l3name(d), _l4=d["l4"],
                 _cn=fill, _en=r["字段英文名"], _reason=reason, _s7=d["s7序"], _tab=tab,
             ))
 

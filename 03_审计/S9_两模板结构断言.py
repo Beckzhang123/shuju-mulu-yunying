@@ -18,7 +18,9 @@
   A2  必填非空       `*` 前缀列逐行非空
   A3  容量 499       数据行 ≤ DV 容量（带实测 sqref，如 B2:B500）且 B/C/D 校验带均在
   A4  R-N5 字符集    逻辑名称列只含 中文/英文/数字/下划线（引用在册名保真豁免）
-  A5  名称纯度       名称列禁 `@` `、` `/` `；` 全角括号；物理表名列另禁 `.` 与空格
+  A5  名称纯度       名称列禁 `@` `、` `/` `；` 全/半角括号；物理表名列另禁 `.` 与空格
+                     （R-N6① 在册名引用豁免·ADJ-42：整串∈在册 ∧ 含禁用字符 →
+                      判豁免、模板原样保真、记观察项；整串在册时禁剥＝改写在册名）
   A6  行数对账       L4/L5 行数与上游方案键集双向闭合（交付 ⊎ 暂缓 == 源集）
   增补（--no-extra 可关）
   B1  条件必填       变更类型 × 列互斥（L4新增必填物理表名／L4合并必填被合并／L5新增必填英文名…）
@@ -391,14 +393,17 @@ def assert_charset(result: Result, book: Book, tag: str, register: set[str] | No
                "PASS" if (m == 0 and checked > 0) else ("FAIL" if m else "不适用"), measured)
 
 
-def assert_purity(result: Result, book: Book, tag: str):
-    """A5 名称纯度（禁 @ 、 / ； 全角括号；物理表名另禁点号与空格）。
+def assert_purity(result: Result, book: Book, tag: str, register: set[str] | None = None):
+    """A5 名称纯度（禁 @ 、 / ； 全/半角括号；物理表名另禁点号与空格）。
 
     列名按**去星号后**比对：两模板名称列表头带 `*`，按光名匹配会整列漏判（M1）。
     证据行必须给「实际受检列＋受检格数」——0 格报 PASS 从输出上看不出来（M1/M3）。
+    R-N6①（ADJ-42·裁定台账）：逻辑名称列整串∈在册 ∧ 含禁用字符 → 判豁免、
+    模板原样保真、记观察项（在册名禁剥改写，R-N5）；豁免**只射程逻辑名称列**，
+    物理表名列不适用（表名无在册名概念）。
     """
     headers = book.resolve(LOGIC_NAME_HEADERS)
-    hits, placeholders, checked = [], [], 0
+    hits, placeholders, exempt, checked = [], [], [], 0
     for h in headers:
         for rno, v in book.col_values(h):
             if not v:
@@ -408,8 +413,12 @@ def assert_purity(result: Result, book: Book, tag: str):
                 continue
             checked += 1
             found = [c for c in BANNED_CHARS if c in v]
-            if found:
-                hits.append(f"{h}行{rno}「{v}」含 {'、'.join(found)}")
+            if not found:
+                continue
+            if register and (v in register):
+                exempt.append(f"{h}行{rno}「{v}」")
+                continue
+            hits.append(f"{h}行{rno}「{v}」含 {'、'.join(found)}")
 
     table_hits, table_checked = [], 0
     table_cols = book.resolve([TABLE_NAME_HEADER])
@@ -432,10 +441,12 @@ def assert_purity(result: Result, book: Book, tag: str):
                 f"｜物理表名列 {len(table_cols)}：受检 {table_checked} 格；违例 {len(table_hits)} 个"
                 f"；数据行 {len(book.rows)}"
                 + (f"；占位值豁免 {len(placeholders)} 个" if placeholders else "")
+                + (f"；在册名豁免 {len(exempt)} 个（R-N6①·观察项，非 FAIL）："
+                   + "；".join(exempt[:4]) + ("…" if len(exempt) > 4 else "") if exempt else "")
                 + ("" if total == 0 else "；✗ " + "；".join((hits + table_hits)[:8])
                    + ("…" if total > 8 else "")))
     result.add("A5", f"{tag} 名称纯度：名称列禁 `@` `、` `/` `；` 全角括号，物理表名为纯表名",
-               "违例格数=0（逻辑名称列＋物理表名列）",
+               "违例格数=0（逻辑名称列＋物理表名列；在册名引用按 R-N6① 豁免并记观察项）",
                "PASS" if (total == 0 and checked > 0) else ("FAIL" if total else "不适用"), measured)
 
 
@@ -747,6 +758,22 @@ def load_register(path: Path):
     return names, pairs
 
 
+def load_auth_l3(path: Path) -> set[str]:
+    """权威 L3 源快照（业务对象20261105.xlsx，`*L3`＝第 7 列）→ 在册名集补源。
+
+    业务目录.xlsx 是**派生目录**，部分在册 L3 名（如「商品（电商）」）只在权威源。
+    口径与 S8 填写件同源（lead 03:15 钉死：L3 取第 7 列，非路径段）。
+    """
+    wb = openpyxl.load_workbook(path, read_only=True)
+    ws = wb[wb.sheetnames[0]]
+    names: set[str] = set()
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        if len(row) > 6 and row[6] and str(row[6]).strip():
+            names.add(norm(str(row[6]).strip()))
+    wb.close()
+    return names
+
+
 def _abort_with_evidence(args, root: Path, reason: str) -> int:
     """开检前就失败时，仍落一条证据（可审计），退出码恒 2（阻断）。
 
@@ -766,6 +793,8 @@ def main(argv=None) -> int:
     ap.add_argument("--template-dir", help="官方模板原件目录（默认 04_知识/官方模板原件）")
     ap.add_argument("--register", default="__auto__", help="在册目录快照 xlsx（用于 R-N5 豁免与 L1×L2 配对）；--no-register 关闭")
     ap.add_argument("--no-register", action="store_true")
+    ap.add_argument("--register-l3", default="__auto__",
+                    help="权威 L3 源 xlsx（*L3＝第7列；补入在册名集供 R-N5/R-N6① 豁免）；默认自动发现 04_知识/平台四目录/业务对象20261105.xlsx")
     ap.add_argument("--s7", help="上游挂接方案 csv（L4 键集对账）")
     ap.add_argument("--s7-table-col", default="物理表（表名@库）")
     ap.add_argument("--s7-status-col", default="存量状态")
@@ -835,13 +864,19 @@ def main(argv=None) -> int:
             reg_path = cand if cand.exists() else None
     if reg_path and reg_path.exists():
         register, pairs = load_register(reg_path)
+        l3_path_reg = Path(args.register_l3) if args.register_l3 != "__auto__" \
+            else root / "04_知识" / "平台四目录" / "业务对象20261105.xlsx"
+        if l3_path_reg.exists():
+            register = register | load_auth_l3(l3_path_reg)
+            if not args.quiet:
+                print(f"在册名集补源（权威 L3）：{l3_path_reg}")
 
     for tag, book, tpl in (("L3", book3, tpl3), ("L4L5", book4, tpl4)):
         assert_required(result, book, tpl, tag)
         assert_type_literal(result, book, tpl, tag)
         assert_capacity(result, book, tpl, tag)
         assert_charset(result, book, tag, register)
-        assert_purity(result, book, tag)
+        assert_purity(result, book, tag, register)
 
     assert_recon(result, book3, book4, args)
 

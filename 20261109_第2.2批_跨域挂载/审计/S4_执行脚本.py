@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """S4 L3 判定 / 缺口派生 · 第2.2批 跨 11 库 72 表 · MUL-189 · logic-modeler
-规则版本 = K16@441b10c（含 R-N5）｜SP 锚 @3ab0dfe（SP2/SP3）｜两模板 @70cc163
+规则版本 = K16@bdb2bd4（含 R-N5）｜SP 锚 @3ab0dfe（SP2/SP3）｜两模板 @70cc163
 输入基线 = commit 556939b
 
 铁律
@@ -25,6 +25,16 @@
   ② Q4 句式 6 处：4 表 E5「614 该 L3 在册 N 个 L4」→「614 该 L3 在册；业务目录同节点 N 个实体」（主件 4＋转S5清单 2），A23 负向禁式＋正向必含双判据
   ③ A9 分母=T5 候选清单行数 3（与派发单一致），承载表数 6 副注双口径
   ④ 弱证据 10 行（序号 9-13/23-26/58）置信度 高→中（交集全为 zone_*/brand_unit_*/organ_* 维度键，承「高」与 S3 自证 §二 31 表伪重合自陈矛盾）
+
+修复留痕（MUL-206·五项销项·基线 c84d349）
+  ① Q4 残留 12 行 24 处＋转S5清单 10 行 20 处改「614 该 L3 在册；业务目录同节点 N 个实体」（数值不动·主语归位·源头 S4_判定数据.py）；
+    A23 负向判据重写（R-U5 留痕）：两形态并集（在册｜子树）不要求量词「个」＋句含「业务目录」豁免（52/59/63/64 负向回归仍绿）；
+    扫描面=主件 72 行×{判定依据,证据指针}＋转S5清单全行×{S4新增证据,证据指针}，命中==0；三形态注入返红
+  ③ A11 的 s3s5 改读交付基线快照 556939b（git show 子进程·不落临时文件），消 MUL-201 在途 33 行扩写拖红；S3 工作树零改动
+  ④ 序号 27-30 命中串确定性（e==f 全等优先＞子串·同级按 L4 名排序取首个，消 hash 序漂移·QC 8 seed 3 结果）；
+    「立项费用」恢复全等命中＝基线正确值；新增 A24 固定期望逐字锁定＋注入返红
+  ⑤ 跨L2 回填：SP3 占位行 13 行全量显式注记（跨 L2 差异 7＋锚点同 L2 6），新增 A25 非空==13＋注入返红
+  （②=2.1批 S4 八件恢复至 0e54011，见本轮 commit 白名单）
 
 用法  python3 S4_执行脚本.py            # 生成产物并断言
       python3 S4_执行脚本.py --verify-only   # 只校验磁盘产物（不重算）
@@ -62,6 +72,14 @@ GENERIC = {'zone_no', 'zone_name', 'brand_unit_no', 'brand_unit_name', 'organ_no
 
 def R(name):
     return list(csv.DictReader(open(os.path.join(WS, name), encoding='utf-8-sig')))
+
+
+def R_snap(commit, repo_rel):
+    """交付基线快照读取（git show 子进程，不落临时文件·MUL-206③）"""
+    import subprocess
+    b = subprocess.run(['git', '-C', REPO, 'show', '%s:%s' % (commit, repo_rel)],
+                       capture_output=True, check=True).stdout
+    return list(csv.DictReader(b.decode('utf-8-sig').splitlines(True)))
 
 
 def load_614():
@@ -129,7 +147,7 @@ def build():
     ev = {(r['数据库名'], r['表英文名称']): r for r in R('审计/S2_判定证据_逐表.csv')}
     s0 = {(r['数据库名'], r['表英文名称']): r for r in R('产物/S0_表级L2建议_跨域.csv')}
     s3 = {(r['数据库名'], r['表英文名称']): r for r in R('产物/S3_L4归属候选.csv')}
-    s3s5 = R('产物/S3_转S5终裁清单.csv')
+    s3s5 = R_snap(BASE_COMMIT, '20261109_第2.2批_跨域挂载/产物/S3_转S5终裁清单.csv')  # MUL-206③：交付基线快照（S3 交付时点 5 行），不读在途实时件
     hold = R('产物/暂缓清单_字段未采集.csv')
     hold_keys = {(r['数据库名'], r['表名']) for r in hold}
     assert len(hold) == 34 and len(hold_keys) == 31, '暂缓清单口径异常'
@@ -177,9 +195,26 @@ def build():
             for f in sorted(fl['cn']):
                 if not c:
                     break
-                for e in c['l4']:
-                    if len(e) >= 3 and (e in f or f in e):
-                        l4_hit.append('%s≈%s' % (f, e)); break
+                # MUL-206④：确定性优先级——e==f 全等优先＞子串命中，同优先级内按 L4 名排序取首个
+                # （旧 break 取 set 迭代首个，随 hash 序漂移：QC 8 seed 实测 3 种结果·27-30 不可复现）
+                _ex = sorted(e for e in c['l4'] if e == f)
+                _sub = sorted(e for e in c['l4'] if len(e) >= 3 and e != f and (e in f or f in e))
+                if _ex:
+                    l4_hit.append('%s≈%s' % (f, _ex[0]))
+                elif _sub:
+                    l4_hit.append('%s≈%s' % (f, _sub[0]))
+        # MUL-206⑤：跨L2 回填——SP3 占位行 l3 无段（count('/')=0）结构性写不出（QC 13 行口径），
+        # 改按锚点三元组 L1/L2 与 S0 出口判定：13 行 SP3 全量显式注记（跨 L2 差异＋锚点同 L2），EXCLUDE 占位行不判 L3 保持「—」
+        if l3.count('/') == 2:
+            _cross = ('跨L2（L3 实体在册但他的 L2≠S0 出口 L2，L2 落位交 S5）'
+                      if l3.split('/')[:2] != [L1, L2] else '—')
+        elif dd['chan'] == 'SP3转S5' and anchor.count('/') == 2:
+            _a12 = anchor.split('/')[:2]
+            _cross = ('跨L2（锚点「%s/%s」≠S0 出口「%s/%s」，L2 落位交 S5）' % (_a12[0], _a12[1], L1, L2)
+                      if _a12 != [L1, L2] else
+                      '同L2（锚点「%s/%s」＝S0 出口「%s/%s」，无跨 L2 落位分歧·实体终裁交 S5）' % (_a12[0], _a12[1], L1, L2))
+        else:
+            _cross = '—'
         rows.append(dict(
             i=i, db=k[0], tb=k[1], cn=r['表中文名称'], bi=ev[k]['所属BI业务项'],
             cls=ev[k]['终裁处置类'], out_flow='是' if ev[k]['终裁处置类'] == 'EXCLUDE' else '否',  # MUL-202①：仅 EXCLUDE 出流程，其余全类仍须挂载
@@ -189,8 +224,7 @@ def build():
             attr_n=len(attr_hit), l4_hit=sorted(set(l4_hit))[:4], defn=defn,
             key_fields=substance(fl['en'])[:8], fn=fl['n'], s3_l4=s3r['L4归属候选'], s3_chan=s3r['通道'], s3_mark=s3r['终审标记'],
             prov=(s0r.get('代决标记') or '').strip() or '非代决（S0 已确定）',
-            cross_l2=('跨L2（L3 实体在册但他的 L2≠S0 出口 L2，L2 落位交 S5）'
-                      if (l3.count('/') == 2 and l3.split('/')[:2] != [L1, L2]) else '—')
+            cross_l2=_cross
         ))
     for x in rows:
         x['ev_text'] = evidence_text(x)
@@ -461,26 +495,66 @@ def checks(rows, st3s5, files):
         real = len(files['cat'].get(ref3, {}).get('l4', set())) if ref3 else 0
         if int(m.group(1)) != real:
             drift.append((x['i'], int(m.group(1)), real))
-    # MUL-202②：Q4 句式判据——L4 数只能记「业务目录」名下，禁记 614 名下（负向禁式＋正向必含·主件4表＋转S5清单2行）
-    q4_bad = [(x['i'], m.group(0)) for x in rows
-              for m in [re.search(r'614[^｜；。、]{0,60}在册\s*\d+\s*个', x['ev_text'])] if m]
-    q4_need = {('ai_label', 'organization'), ('ai_label', 'user'),
-               ('etcloud', 'ivat_collect_batch'), ('etcloud', 'sb_mb_dq_r')}
-    q4_miss = [(x['db'], x['tb']) for x in rows
-               if (x['db'], x['tb']) in q4_need
-               and '614 该 L3 在册；业务目录同节点' not in x['ev_text']]
-    q4_miss_s5 = []
-    if files.get('p_s5'):
-        for r5 in csv.DictReader(open(files['p_s5'], encoding='utf-8-sig')):
-            if (r5['数据库名'], r5['表英文名称']) in q4_need:
-                q4_miss_s5 += [(r5['数据库名'], r5['表英文名称'], c) for c in ('S4新增证据', '证据指针')
-                                if '614 该 L3 在册；业务目录同节点' not in (r5.get(c) or '')]
-    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（必改④两形态并集：E2 业务目录：N＋E2 关联在册…子树 N）；且 L4 数禁记 614 名下（MUL-202②：句式必须为「614 该 L3 在册；业务目录同节点 N 个实体」，4 表主件＋转S5清单 2 行双面锁定）',
+    # MUL-206①：Q4 负向判据重写（R-U5 留痕·旧判据假绿实证）——旧式 r'614[^｜；。、]{0,60}在册\s*\d+\s*个'
+    # 要求量词「个」结尾，而残留形态「614 在册 13 L4／614「X」在册、子树 15 L4／614 税务申报信息子树 116 L4」
+    # 全部无「个」→ 逐条 MISS（12 行 24 处＋清单 10 行 20 处在 c84d349 原样留存·注入只打过已修句子＝覆盖面假）。
+    # 新判据=两形态并集（在册｜子树）且不要求「个」；句中含「业务目录」者豁免（52/59/63/64 等合法写法零误伤·负向回归仍绿）；
+    # 扫描面=主件 72 行×{判定依据,证据指针}＋转S5清单全行×{S4新增证据,证据指针}，命中数==0（R-U12 计数进判据）
+    q4_pat = re.compile(r'614[^｜；。]{0,50}?(?:在册|子树)[^｜；。]{0,12}?\d+\s*(?:个)?\s*L4')
+
+    def _q4_hits(txt):
+        if not txt:
+            return []
+        out = []
+        for m in q4_pat.finditer(txt):
+            s0 = txt.rfind('｜', 0, m.start())
+            s0 = s0 + 1 if s0 >= 0 else 0
+            e0 = re.search(r'[｜；。]', txt[m.end():])
+            seg = txt[s0:m.end() + (e0.start() if e0 else 0)]
+            if '业务目录' not in seg:
+                out.append(m.group(0))
+        return out
+
+    q4_bad = [(x['i'], h) for x in rows for col in ('note', 'ev_text') for h in _q4_hits(x.get(col))]
+    _s5rows = list(csv.DictReader(open(files['p_s5'], encoding='utf-8-sig')))
+    q4_bad_s5 = [(r5['序号'], h) for r5 in _s5rows
+                 for col in ('S4新增证据', '证据指针') for h in _q4_hits(r5.get(col))]
+    # 正向必含锁定：QC 点名 22 行（主件 12＋清单 10）逐行逐列含修正句式（替代旧 q4_need 4 表写死·MUL-206①）
+    Q4_MAIN_ROWS = {7, 44, 45, 47, 49, 50, 54, 62, 67, 68, 69, 72}
+    Q4_S5_ROWS = {1, 2, 5, 8, 10, 11, 12, 13, 14, 15}
+    q4_keep = {('ai_label', 'organization'), ('ai_label', 'user'),
+               ('etcloud', 'ivat_collect_batch'), ('etcloud', 'sb_mb_dq_r')}  # MUL-202② 已修 4 表·防回归保留锁定
+    q4_miss = [x['i'] for x in rows if (x['i'] in Q4_MAIN_ROWS or (x['db'], x['tb']) in q4_keep)
+               and any('614 该 L3 在册；业务目录同节点' not in (x.get(c) or '') for c in ('note', 'ev_text'))]
+    q4_miss_s5 = [(r5['序号'], c) for r5 in _s5rows
+                  if int(r5['序号']) in Q4_S5_ROWS or (r5['数据库名'], r5['表英文名称']) in q4_keep
+                  for c in ('S4新增证据', '证据指针')
+                  if '614 该 L3 在册；业务目录同节点' not in (r5.get(c) or '')]
+    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（必改④两形态并集）；且 L4 数禁记 614 名下（MUL-206①：负向判据=两形态并集（在册｜子树）不要求「个」＋句含「业务目录」豁免·主件 72 行×2 列＋转S5清单全行×2 列命中==0；正向=QC 点名 12＋10 行修正句式逐行列齐）',
         len(drift) == 0 and n_ev2 == 62 and n_ev2 == len(rows) - ch['EXCLUDE出流程'] - ch['T5新增L3候选']
-        and len(q4_bad) == 0 and len(q4_miss) == 0 and len(q4_miss_s5) == 0,
-        '0 漂移 / 62 行含引用（72−4 EXCLUDE−6 T5）/ 0 处 614 记 L4 数 / 修正句式 6 处齐',
-        '%d 漂移 / %d 行含引用 %s / 614误记 %s / 句式缺 %s %s' % (len(drift), n_ev2, drift[:4], q4_bad[:2], q4_miss[:2], q4_miss_s5[:2]),
-        '改任一形态行 L4 数为 999 转 FAIL（两形态各注入·R-U4）；删「614 该 L3 在册；业务目录同节点」句式或回写 614 记数转 FAIL（MUL-202②注入）')
+        and len(q4_bad) == 0 and len(q4_bad_s5) == 0 and len(q4_miss) == 0 and len(q4_miss_s5) == 0,
+        '0 漂移 / 62 行含引用（72−4 EXCLUDE−6 T5）/ Q4 负向 0 命中（72×2 列＋清单 15 行×2 列）/ 修正句式 12＋10 行齐',
+        '%d 漂移 / %d 行含引用 %s / 614误记 %s %s / 句式缺 %s %s' % (len(drift), n_ev2, drift[:4], q4_bad[:2], q4_bad_s5[:2], q4_miss[:2], q4_miss_s5[:2]),
+        '改任一形态行 L4 数为 999 转 FAIL（两形态各注入·R-U4）；三形态残留注入（无个／顿号子树／纯子树）各转 FAIL；删修正句式转 FAIL')
+
+    # MUL-206④：序号 27-30 命中串确定性（R-U5 留痕）——旧 l4_hit break 取 set 迭代首个，随 Python hash 序漂移
+    # （QC 实测 8 seed 3 种结果·四行内容不可复现）；生成器改确定性优先级后固定产出下述唯一串。
+    # 注：首项「总费用=日常费用+立项费用」无全等对象，子串同级按 L4 名排序取「日常费用」
+    # （基线该位本随 hash 在 ≈立项费用/≈日常费用 间漂移·QC seed 实录两态·确定性口径取排序首）；
+    # 「立项费用」恢复全等命中＝基线正确值（c84d349 误降级为 ≈立项费用分摊）
+    Q4_HIT_EXP = "['总费用=日常费用+立项费用≈日常费用', '日常费用≈日常费用', '立项费用≈立项费用']"
+    hit30 = [x['i'] for x in rows if x['i'] in (27, 28, 29, 30)
+             and ('字段中文名逐字命中在册 L4：%s' % Q4_HIT_EXP) not in (x.get('ev_text') or '')]
+    add('A24', '序号 27-30 字段中文名命中串与固定期望逐字相等（e==f 全等优先＞子串·同级按 L4 名排序取首个·确定性可复现·MUL-206④）',
+        len(hit30) == 0, '4 行 × %s' % Q4_HIT_EXP, '%d 行漂移 %s' % (len(hit30), hit30[:4]),
+        '注入「改成子串匹配」（立项费用 全等→立项费用分摊）转 FAIL（R-U4）')
+    # MUL-206⑤：跨L2 回填断言——SP3 占位行 13 行全量显式标注（跨 L2 差异 7＋锚点同 L2 6），非空行数==13；
+    # EXCLUDE 占位行不判 L3 保持「—」；以 QC 13 行口径为准（R-U12 计数进判据）
+    cross_set = {x['i'] for x in rows if x.get('cross_l2', '—') not in ('—', '')}
+    sp3_set = {x['i'] for x in rows if x['chan'] == 'SP3转S5'}
+    add('A25', '跨L2 回填：非空行数==13 且恰为 SP3 占位行全量（跨 L2 差异 7＋锚点同 L2 6），EXCLUDE 占位行保持「—」（MUL-206⑤·QC 13 行口径）',
+        cross_set == sp3_set and len(cross_set) == 13, '13（=SP3 占位行全量）',
+        '%d 行 %s' % (len(cross_set), sorted(cross_set)), '清空任一 SP3 行跨L2标注→12 转 FAIL（R-U4）')
 
     add('A22', '元断言自证（R-U4）：A1/A4/A7/A9/A10/A12/A19 均含注入反例说明，且自检模式实测转红',
         all(a['注入反例自测'] != '—' for a in A if a['编号'] in ('A1', 'A4', 'A7', 'A9', 'A10', 'A12', 'A19')),
@@ -568,11 +642,41 @@ def self_test(rows, st3s5, files):
     run(_a8_ex, 'EXCLUDE 行出流程改「否」', 'A8')
 
     def _q4_del(r):
-        # MUL-202②注入三：删 ivat_collect_batch 的 E5 修正句式 → A23 须返红
+        # MUL-206①注入三：删 ivat_collect_batch 的修正句式（判定依据＋证据指针双列同删·正向判据按 QC 24 处口径双列锁定）→ A23 须返红
         for x in r:
             if (x['db'], x['tb']) == ('etcloud', 'ivat_collect_batch') and '614 该 L3 在册；业务目录同节点 27 个实体' in x['ev_text']:
-                x['ev_text'] = x['ev_text'].replace('；业务目录同节点 27 个实体', '', 1); return x['i']
+                x['ev_text'] = x['ev_text'].replace('；业务目录同节点 27 个实体', '', 1)
+                x['note'] = x['note'].replace('；业务目录同节点 27 个实体', '', 1); return x['i']
     run(_q4_del, '删 E5 修正句式（Q4）', 'A23')
+
+    def _q4_f1(r):
+        # MUL-206①注入·残留形态一（无「个」）→ A23 须返红
+        r[0]['ev_text'] += '｜E5 注入 614 在册 13 L4'
+    run(_q4_f1, '残留注入：614 在册 13 L4（无个）', 'A23')
+
+    def _q4_f2(r):
+        # 残留形态二（顿号＋子树）→ A23 须返红
+        r[0]['ev_text'] += '｜E5 注入 614「素材」在册、子树 15 L4'
+    run(_q4_f2, '残留注入：614「X」在册、子树 15 L4（顿号）', 'A23')
+
+    def _q4_f3(r):
+        # 残留形态三（纯子树）→ A23 须返红
+        r[0]['ev_text'] += '｜E5 注入 614 税务申报信息子树 116 L4'
+    run(_q4_f3, '残留注入：614 税务申报信息子树 116 L4（子树）', 'A23')
+
+    def _a24_sub(r):
+        # MUL-206④注入：27-30 命中串改回子串匹配降级形态（立项费用 全等→立项费用分摊）→ A24 须返红
+        for x in r:
+            if x['i'] == 27 and "'立项费用≈立项费用'" in x['ev_text']:
+                x['ev_text'] = x['ev_text'].replace("'立项费用≈立项费用'", "'立项费用≈立项费用分摊'", 1); return 27
+    run(_a24_sub, '27-30 命中串改子串匹配（→分摊）', 'A24')
+
+    def _a25_clr(r):
+        # MUL-206⑤注入：清空一行跨L2标注（13→12）→ A25 须返红
+        for x in r:
+            if x.get('cross_l2', '—') not in ('—', ''):
+                x['cross_l2'] = '—'; return x['i']
+    run(_a25_clr, '清空跨L2标注（13→12）', 'A25')
     return res
 
 
