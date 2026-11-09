@@ -215,7 +215,8 @@ def main():
                 j = jac(fld[t], rec_['attrs'])
                 if j > best_any_l1[0]:
                     best_any_l1 = (j, (t, e))
-        matches = any(abs(cv - b[0]) < 1e-6 for b in (fam_best, glob_best, best_any_l1))
+        # 交付件数值按 3 位小数呈现，比较须给半位容差，否则把舍入当成不符
+        matches = any(abs(cv - round(b[0], 3)) < 1e-9 for b in (fam_best, glob_best, best_any_l1))
         self_contra = cv >= 0.60
         rec('B2 不覆盖门', g['候选名称'],
             '声明 jac=%.3f ＜ 不放行门 0.60' % cv,
