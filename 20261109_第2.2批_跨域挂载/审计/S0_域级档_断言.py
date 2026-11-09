@@ -17,7 +17,8 @@
       A10 输入基线零漂移（git diff --quiet 逐文件）
       A11 源数据陷阱登记（S0 表级切片字段数=行计数非唯一字段数）
       A12 只剖析不判业务性（产物不含 S2 判定列）
-      A57 三件产物 建议L1/建议L2「待定」清零（R-A25 A7·MUL-155 增量补丁，内建注入反例）
+      A57 四件产物「待定」清零（R-A25 A7·MUL-155 增量补丁，内建注入反例；MUL-171 F8 扩面
+       增扫跨库同名对照 本批L1/L2建议 列）
       A58 域包版本号 11 行非空且与 域上下文包.py show 实测逐行一致（MUL-155 B 面，内建注入反例）
 """
 import collections
@@ -387,9 +388,10 @@ def main():
     expect_files = ["S0_域级档_跨域.csv", "S0_系统清单_跨域.csv", "S0_库清单_跨域.csv",
                     "S0_主业务场景清单_跨域.csv", "S0_语境词表_跨域.csv",
                     "S0_L1L2建议_跨域.csv", "S0_表级L2建议_跨域.csv",
-                    "S0_跨库同名对照_跨域.csv"]
+                    "S0_跨库同名对照_跨域.csv",
+                    "S0_域级档_跨域.md"]
     miss = [f for f in expect_files if not os.path.exists(os.path.join(OUT, f))]
-    add("A13", "产物集合契约", "0 缺件", len(miss), not miss, "；".join(miss))
+    add("A13", "产物集合契约（9 件，MUL-171 F8 增人类可读正本 md）", "0 缺件", len(miss), not miss, "；".join(miss))
     md5s = {f: md5_8(os.path.join(OUT, f)) for f in expect_files
             if os.path.exists(os.path.join(OUT, f))}
 
@@ -398,13 +400,15 @@ def main():
         return sum(1 for a, b in pairs if "待定" in a or "待定" in b)
     real_pairs = ([(x["建议L1"], x["建议L2"]) for x in l1] +
                   [(x["建议L1"], x["建议L2"]) for x in t2] +
-                  [(x["建议L1"], x["建议L2"]) for x in dom])
+                  [(x["建议L1"], x["建议L2"]) for x in dom] +
+                  [(x["本批L1/L2建议"], "") for x in same])
     n_real = pend_count(real_pairs)
     # 注入反例（R-U4）：塞入「待定」后计数器必须非零（真表ok and (not 注入ok)）
     n_inj = pend_count(real_pairs[:1] + [("待定", "（待定）注入反例")] + real_pairs[1:])
-    add("A57", "三件产物 建议L1/建议L2「待定」字面清零（R-A25 A7）", 0, n_real,
+    add("A57", "四件产物 建议L1/建议L2/本批L1L2建议「待定」字面清零（R-A25 A7·F8 扩面）", 0, n_real,
         n_real == 0 and n_inj > 0,
-        f"库级 L1L2建议 11 行＋表级L2建议 72 行＋域级档 72 行＝{len(real_pairs)} 行逐行扫描"
+        f"库级 L1L2建议 11 行＋表级L2建议 72 行＋域级档 72 行＋跨库同名对照 本批L1/L2建议 5 行"
+        f"＝{len(real_pairs)} 行逐行扫描"
         f"「待定」字面：实表命中 {n_real}；注入反例（伪造 1 行待定）命中 {n_inj}≠0 → "
         "扫描器可失败性成立。落值出处：rpa_db/ai_label＝A7 多路投票（队长裁定·MUL-134 评论）；"
         "ias＝R-A9 一致性锁（A7 未投出 2:1），代决标记改"
@@ -438,6 +442,17 @@ def main():
         "零售 verify 漂移 1 件（K16@70cc163 vs 现盘 f47abfc）按 2.1 批例外只读采纳，"
         "登记观察项 O1 不重建；注入反例（11 行全改 deadbeef01）识破 "
         f"{inj_hit}/11 → 逐行比对可失败性成立")
+
+    # ── A59 人类可读正本 md 全文「待定」清零（MUL-171 F8·防 md 逃逸断言面）──
+    md_path = os.path.join(OUT, "S0_域级档_跨域.md")
+    with open(md_path, encoding="utf-8") as _f:
+        md_txt = _f.read()
+    n_md_real = md_txt.count("待定")
+    n_md_inj = (md_txt + "\n（待定）注入反例").count("待定")
+    add("A59", "人类可读正本 md 全文「待定」字面计数＝0（R-A25 A7·F8 新增）", 0, n_md_real,
+        n_md_real == 0 and n_md_inj > 0,
+        f"S0_域级档_跨域.md 全文逐字扫描「待定」：实表命中 {n_md_real}；"
+        f"注入反例（内存拼接，不落盘）命中 {n_md_inj}≠0 → 扫描器可失败性成立")
 
     # ── 输出 ────────────────────────────────────────────────────
     ok = sum(1 for c in checks if c["ok"])

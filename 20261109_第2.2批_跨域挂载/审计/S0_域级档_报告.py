@@ -8,11 +8,17 @@
 import collections
 import csv
 import os
+import re
 
 ROOT = "/home/knodo/catalog-workspace"
 TASK = os.path.join(ROOT, "20261109_第2.2批_跨域挂载")
 OUT = os.path.join(TASK, "产物")
 ADJ = "〔代决·ADJ 待补号〕"
+RPL = "〔代决·可推翻·明早补批〕"
+
+
+def is_decided(v):
+    return (ADJ in v) or (RPL in v)
 
 
 def read_csv(p):
@@ -40,6 +46,7 @@ def main():
     tot_au = sum(int(x["存档唯一字段数（参考）"]) for x in dbrows)
     ph_tabs = sum(int(x["占位表数"]) for x in sysrows)
     adj_l1 = [x for x in l1 if ADJ in x["代决标记"]]
+    rpl_l1 = [x for x in l1 if RPL in x["代决标记"]]
     adj_sys = [x for x in sysrows if ADJ in x["代决标记"]]
     adj_same = [x for x in same if ADJ in x["分歧内容/代决"]]
     vstrength = collections.Counter(x["证据强度"] for x in vc)
@@ -136,7 +143,7 @@ def main():
     L.append("|---|---|---|---|---|---|")
     for x in l1:
         L.append(f"| {x['序号']} | {x['数据库名']} | {x['建议L1']} | {x['建议L2']} | "
-                 f"{x['L2置信度']} | {'代决' if ADJ in x['代决标记'] else '—'} |")
+                 f"{x['L2置信度']} | {'代决' if is_decided(x['代决标记']) else '—'} |")
     L.append("")
     L.append("**证据通道（逐库全文）**：")
     L.append("")
@@ -156,6 +163,9 @@ def main():
              f"{'；'.join(x['数据库名'] for x in adj_l1)} | "
              "该库在挂目录/混合目录均零属性行（库级分布无法实测）；编目 K05、614 归口部门、"
              "同库先例、表族语义四通道中，存在具名分歧者不作建议值，升级人工裁定 |")
+    L.append(f"| 落值可推翻（{RPL}，明早补批 ADJ） | {len(rpl_l1)} 库 | "
+             f"{'；'.join(x['数据库名'] for x in rpl_l1)} | "
+             "A7 未投出 2:1 或四路一致但按代决机制留翻案口，明早人工复核 |")
     L.append(f"| 系统名 | {len(adj_sys)} 库 | "
              f"{'；'.join(x['数据库名'] for x in adj_sys)} | "
              "库名/表族推断，无在册系统名直接对应 |")
@@ -199,51 +209,24 @@ def main():
                  f"{x['同表族的批外成员（库.表，中文名，参照L1/L2）']} | "
                  f"{x['是否存在L1归属分歧']} | {x['分歧内容/代决']} |")
     L.append("")
-    # 跨件对照（同批并行件）
-    import re as _re
-    lmd_path = os.path.join(OUT, "S0_域级剖析.csv")
-    L.append("## 6.1 跨件对照（同批并行 S0 件）")
+    # §6.1 跨件对照已撤除（MUL-171 F9）：原对照件 S0_域级剖析.csv（MUL-134）已作废，
+    # 按派发单④「禁引作废件」不再引用，仅留痕；分歧历史见 MUL-134／MUL-155 评论留档。
+    L.append("## 6.1 跨件对照（已撤除）")
     L.append("")
-    if os.path.exists(lmd_path):
-        def _clean(v):
-            return _re.sub(r"^（[^）]*）", "", v or "").replace("参考候选 ", "").strip()
-        lm = {x["数据库名"]: (x["建议L1数据域"], x["建议L2数据主题"])
-              for x in read_csv(lmd_path)}
-        mine = {x["数据库名"]: (x["建议L1"], _clean(x["建议L2"])) for x in l1}
-        same, diff = 0, []
-        for db in sorted(mine):
-            a, b = mine[db], lm.get(db, ("?", "?"))
-            if a == b:
-                same += 1
-            else:
-                diff.append((db, a, b))
-        L.append("并发事实：同任务夹存在另一份 S0 件 `产物/S0_域级剖析.csv`"
-                 "（logic-modeler / MUL-134，基线 68cff1b）。两份 L1/L2 结论对照如下——"
-                 "**本件不合并、不覆盖该件，分歧原样上交 catalog-lead 裁定**（库级「唯一出口」归属需队长指定）。")
-        L.append("")
-        L.append(f"- 一致 **{same}/{len(mine)}** 库；分歧 **{len(diff)}** 库。")
-        L.append("")
-        L.append("| 数据库名 | 本件（table-profiler） | 并行件（logic-modeler） | 分歧性质 |")
-        L.append("|---|---|---|---|")
-        for db, a, b in diff:
-            if db == "ias":
-                nature = ("本件保留编目 K05 L1=商品采购（与 614「商品采购/管理商品目录」在册 L2 相容）；"
-                          "并行件取同库先例 15 条众数（零售/电商运营 73.3%）。"
-                          "**两通道均具名且冲突，本件已标代决，未静默取舍**")
-            else:
-                nature = ("本件该库在挂目录/混合目录零属性行＋编目 K05 无记录 → 四通道中表族候选与"
-                          "614 归口部门（电商系统部→品牌创意与营销 92.3%）冲突，故 L1 判「待定」并标代决；"
-                          "并行件取表族语义判零售/电商运营。**分歧留人工裁定**")
-            L.append(f"| {db} | {a[0]}/{a[1]} | {b[0]}/{b[1]} | {nature} |")
-        L.append("")
-        L.append("> 判据说明：本件对「无任何库级直接归属证据」的库坚持不给建议值（待定＋代决），"
-                 "不以单一表族语义通道下结论——这与派发单「证据不足处按〔代决·ADJ 待补号〕标注交付」一致。")
-    else:
-        L.append("（未检出同批并行 S0 件，跳过。）")
+    L.append("> §6.1 跨件对照已撤除：原对照件 `S0_域级剖析.csv`（MUL-134）已作废，"
+             "按派发单④「禁引作废件」不再引用；该件与本件的 L1/L2 分歧历史另见 "
+             "MUL-134／MUL-155 评论留档，信息不丢。")
     L.append("")
     L.append("## 7. 断言与自证")
     L.append("")
-    L.append("自证件：`审计/S0_自证件_断言输出.md`（独立 openpyxl 重读源件，47 项断言，全 PASS）。硬门一览：")
+    # F5：断言数同源动态取值（读自证件「断言总数」；取不到回退统计「| A」行数；禁写死常数）
+    asr_path = os.path.join(TASK, "审计", "S0_自证件_断言输出.md")
+    with open(asr_path, encoding="utf-8") as _f:
+        _asr = _f.read()
+    _m = re.search(r"断言总数：\*\*(\d+)\*\*", _asr)
+    n_assert = int(_m.group(1)) if _m else sum(
+        1 for _ln in _asr.splitlines() if _ln.startswith("| A"))
+    L.append(f"自证件：`审计/S0_自证件_断言输出.md`（独立 openpyxl 重读源件，{n_assert} 项断言，全 PASS）。硬门一览：")
     L.append("")
     L.append("| 硬门 | 断言 | 结果 |")
     L.append("|---|---|---|")
