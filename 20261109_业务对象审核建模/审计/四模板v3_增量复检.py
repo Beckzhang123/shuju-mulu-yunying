@@ -12,6 +12,8 @@
        → 断言 CSV 写到 /tmp/x/，真源工作区零改动。
     2) 完整克隆场景：QC_REPO=<clone> 即可，产物落 QC_WORK，clone 也是干净的。
     3) 确需刷正本：追加 QC_WRITE=repo（会覆盖 <QC_REPO>/…/审计/四模板v3_增量复检断言.csv）。
+    4) 换被检 commit（第三轮起用）：QC_SHIP=<fix commit> 覆盖默认 f06a13a；
+       QC_BASE=<零旁损对照> 覆盖默认 701e855。BASE 应与被检件的上一交付版对齐。
 【红线】QC_WRITE=repo 时禁止把 QC_REPO 指向真源仓库以外想保护的路径；默认不写回，
          避免 catalog-lead 2026-11-09 复核指出的「QC_REPO 指真源 → 就地覆盖质检正本」。
 产物：默认 <QC_WORK>/四模板v3_增量复检断言.csv；QC_WRITE=repo 时写 <QC_REPO>/…/审计/（双跑 md5 一致）
@@ -31,9 +33,18 @@ import tempfile
 import openpyxl
 
 REPO = os.environ.get("QC_REPO", "/home/knodo/catalog-workspace")
-TD = "20260910_业务对象审核建模".replace("20260910", "20261109")
-F06 = "f06a13a"
-SHIP, BASE = "592da32", "701e855"
+TD = "20261109_业务对象审核建模"
+# 三个 commit 角色彼此独立，禁混用（混用会退化成「自己比自己」）：
+#   SHIP = 增量面基准（H1/H2/H5/H7 的「上一交付版」），默认 592da32
+#   F06  = 被检交付件（T-* 段 + 全部交付值断言），默认 f06a13a
+#   BASE = 零旁损对照（701e855）
+# 第三轮换目标：只改 QC_SHIP；QC_PREV 视情况改（若上一交付版变了）。
+SHIP = os.environ.get("QC_PREV", "592da32")      # 增量面基准/上一交付版（H1/H2/H5 对照）
+F06 = os.environ.get("QC_F06", "f06a13a")        # T-* 段被检终态件
+BASE = os.environ.get("QC_BASE", "701e855")      # 零旁损对照
+# 主体断言（H1–H7／F1–F8／O*／RC*）的被检件。默认 592da32＝二轮已交付正本（caf25ddf 可比）。
+# 第三轮：QC_TARGET=<新修复commit> 同时把 QC_F06 设为同一 commit，主体与 T-* 一起换目标。
+_TARGET = os.environ.get("QC_TARGET", "592da32")
 # 临时件一律落在仓库外（默认系统临时目录），可用 QC_WORK 覆盖；绝不写入真源工作区
 WORK = os.environ.get("QC_WORK") or tempfile.mkdtemp(prefix="qc_mul129_")
 os.makedirs(WORK, exist_ok=True)
@@ -62,10 +73,10 @@ def prep():
             shutil.rmtree(d)
         os.makedirs(d)
     for f in FILES:
-        open(os.path.join(S, f), "wb").write(blob(SHIP, f"{TD}/产物/四模板_v3/{f}"))
+        open(os.path.join(S, f), "wb").write(blob(_TARGET, f"{TD}/产物/四模板_v3/{f}"))
         open(os.path.join(B, f), "wb").write(blob(BASE, f"{TD}/产物/四模板_v3/{f}"))
     for f in AUD:
-        p = blob(SHIP, f"{TD}/审计/{f}")
+        p = blob(_TARGET, f"{TD}/审计/{f}")
         open(os.path.join(S, f), "wb").write(p)
     open(os.path.join(B, "四模板v3_断言输出.csv"), "wb").write(
         blob(BASE, f"{TD}/审计/四模板v3_断言输出.csv"))
@@ -198,17 +209,24 @@ def main():
         fn, title, r_, c = d[1], d[2], d[3], d[4]
         h = colname.get((fn[0], title), [])
         nm = h[c - 1] if c - 1 < len(h) else f"col{c}"
-        mm[(fn[0] + "/" + title, r_, nm)] = (d[5], d[6])
+        mm[(title, r_, nm)] = (d[5], d[6])
     cov = 0
     mism = []
+    # sheet 列兼容两种版式：旧「②/L3变更申请明细」与新版「L3变更申请明细」（无前缀）
+    def norm_sheet(v):
+        v = str(v).strip()
+        return v.split("/", 1)[1] if re.match(r"^[①②③④⑤]/", v) else v
+
+    rec_keys = {(norm_sheet(r[1]), int(r[2]) if str(r[2]).isdigit() else None, r[3])
+                for r in rec if not str(r[1]).startswith("【")}
     for r in rec:
-        key = (r[1], int(r[2]) if str(r[2]).isdigit() else None, r[3])
+        key = (norm_sheet(r[1]), int(r[2]) if str(r[2]).isdigit() else None, r[3])
         if key in mm:
             cov += 1
             b_, a_ = mm[key]
             if not (str(r[4]).strip() in b_ and str(r[5]).strip() in a_):
                 mism.append(key)
-    miss = [k for k in mm if k not in {(r[1], int(r[2]) if str(r[2]).isdigit() else None, r[3]) for r in rec}]
+    miss = [k for k in mm if k not in rec_keys]
     add("H2-1", "修复记录.csv × 实测变更格", "逐格覆盖（sheet|行|列）",
         f"覆盖 {len(mm)}/{len(mm)}", f"覆盖 {cov}/{len(mm)}；漏登 {len(miss)}", "FAIL" if miss else "PASS",
         "对照本 CSV H1-6 逐格清单与 四模板v3修复_记录.csv 的 (sheet,行,列) 三元组")
@@ -227,12 +245,22 @@ def main():
             "记录改前=实测改前", f"实测改前末 40 字={mm[k][0][-40:]!r}", "FAIL",
             "openpyxl 读 base 单元格全文，与记录第 5 列比对")
     # 汇总段数字 vs 实测
-    summ = [r[2] for r in rec if r[1].startswith("【")]
-    one_ge = [s for s in summ if s.startswith("①")][0]
-    add("H2-4", "修复记录.csv 【零旁损 diff 汇总】①段", "汇总数字 vs 实测",
-        "与实测一致", f"记录='{one_ge}'；实测：删 {rowdel_by.get('①',0)} 行／改 {byfile.get('①',0)} 格",
-        "FAIL" if byfile.get('①', 0) else "PASS",
-        "本 CSV H1-6 按文件统计 ① 的 CELL/ROWDEL 计数，与汇总段文字比对")
+    # 汇总段：兼容两种版式——旧版 sheet 列以「【】」起头；修复版以「【汇总】x」起头且内容在 行/列 列
+    summ_rows = [r for r in rec if r[1].startswith("【") or r[1].startswith("【汇总】")]
+    one_desc = ""
+    for r in summ_rows:
+        joined = " ".join(str(x) for x in r)
+        if "①" in joined or "物理表-字段明细" in joined:
+            one_desc += joined + " || "
+    n_rm1, n_ch1 = rowdel_by.get("①", 0), byfile.get("①", 0)
+    # 判定：汇总须显式承认 ① 的改格数（旧版写「改 0 格」而实测 1 格）
+    claimed_zero = bool(re.search(r"改\s*0\s*格", one_desc))
+    add("H2-4", "修复记录.csv 【零旁损 diff 汇总】①段", "汇总数字 vs 实测（删行数/改格数）",
+        f"删 {n_rm1} 行／改 {n_ch1} 格",
+        f"实测：删 {n_rm1} 行／改 {n_ch1} 格；汇总段{'称「改 0 格」' if claimed_zero else '未称零改格'}；"
+        f"汇总行数={len(summ_rows)}",
+        "FAIL" if (claimed_zero and n_ch1) else "PASS",
+        "统计 H1 实测 ① 的 CELL/ROWDEL；在修复记录汇总段检索「改 0 格」是否与实测矛盾")
     # 暂缓清单/填写说明 覆盖
     sb = list(csv.reader(open(os.path.join(B, "暂缓清单.csv"), encoding="utf-8-sig")))[1:]
     ss = list(csv.reader(open(os.path.join(S, "暂缓清单.csv"), encoding="utf-8-sig")))[1:]
@@ -332,7 +360,7 @@ def main():
                 else os.path.join(root, TD, "产物", "四模板_v3", f))
 
     before = {f: hashlib.md5(open(pth(tmp, f), "rb").read()).hexdigest() for f in targets}
-    commit_md5 = {f: hashlib.md5(blob(SHIP, f"{TD}/审计/{f}" if f.startswith('四模板v3_')
+    commit_md5 = {f: hashlib.md5(blob(_TARGET, f"{TD}/审计/{f}" if f.startswith('四模板v3_')
                                       else f"{TD}/产物/四模板_v3/{f}")).hexdigest() for f in targets}
     gen_src = open(os.path.join(tmp, TD, "审计", "四模板v3生成.py"), encoding="utf-8").read()
     gp = os.path.join(tmp, TD, "审计", "_gen_idem.py")
@@ -342,14 +370,14 @@ def main():
     after = {f: hashlib.md5(open(pth(tmp, f), "rb").read()).hexdigest() for f in targets}
     same = [f for f in targets if before[f] == after[f]]
     okc = [f for f in targets if after[f] == commit_md5[f]]
-    add("H5-1", f"重跑 四模板v3生成.py（git archive {SHIP} 导出副本，非工作区）",
+    add("H5-1", f"重跑 四模板v3生成.py（git archive {_TARGET} 导出副本，非工作区）",
         "五件+暂缓+说明+断言 CSV：重跑前后 md5 全等，且与 commit blob md5 全等",
         f"{len(targets)}/{len(targets)} 全等",
         f"重跑前后相等 {len(same)}/{len(targets)}；与 commit md5 相等 {len(okc)}/{len(targets)}；"
         f"重跑退出码={r.returncode}；"
         + "；".join(f"{f[:6]}={after[f][:8]}" for f in targets),
         "PASS" if len(same) == len(targets) == len(okc) and r.returncode == 0 else "FAIL",
-        f"git -C <repo> archive {SHIP} | tar -x -C <tmp>；把 生成.py 的 REPO 常量改为 <tmp>；python3 _gen_idem.py；"
+        f"git -C <repo> archive {_TARGET} | tar -x -C <tmp>；把 生成.py 的 REPO 常量改为 <tmp>；python3 _gen_idem.py；"
         "逐件 md5 比对（重跑前后、以及 vs git show <commit>:<path>｜md5sum）")
 
     # ---------------- H6 必填列 ----------------
@@ -386,10 +414,10 @@ def main():
         "PASS" if not any(bad.values()) else "FAIL", "逐列空值计数")
 
     # ---------------- H7 交付自证 ----------------
-    ok = subprocess.run(["git", "-C", REPO, "cat-file", "-e", f"{SHIP}^{{commit}}"]).returncode == 0
+    ok = subprocess.run(["git", "-C", REPO, "cat-file", "-e", f"{_TARGET}^{{commit}}"]).returncode == 0
     changed = [x for x in sh("git", "-C", REPO, "-c", "core.quotepath=false",
-                             "diff", "--name-only", f"{SHIP}~1", SHIP).splitlines() if x]
-    add("H7-1", f"commit {SHIP}", "真源仓库可取证", "cat-file -e 通过", "通过" if ok else "不可取证",
+                             "diff", "--name-only", f"{_TARGET}~1", _TARGET).splitlines() if x]
+    add("H7-1", f"commit {_TARGET}", "真源仓库可取证", "cat-file -e 通过", "通过" if ok else "不可取证",
         "PASS" if ok else "FAIL", "git -C <repo> cat-file -e 592da32^{commit}")
     add("H7-2", "本次提交文件集", "git diff --name-only HEAD~1 HEAD", "10 件且无越权",
         f"{len(changed)} 件；含上游件={'是' if any('L4定稿清单' in x or 'L4语义复核' in x for x in changed) else '否'}",
@@ -514,9 +542,12 @@ def main():
     wb = openpyxl.load_workbook(os.path.join(S, FILES[3]))
     reg = [r[0] for r in list(wb["同名预检留痕"].iter_rows(values_only=True))[1:]]
     wb.close()
-    regk = sorted(tuple(re.findall(r"\((.+?)\)", r)[0].split(",")) for r in reg)
+    # 只把形如 "(表,字段)" 的行当键；修复版可能在同 sheet 追加「代决标注」等非键行
+    regk = sorted(tuple(m.group(1).split(",")) for r in reg
+                  if (m := re.search(r"^\(([^()]+,[^()]+)\)$", str(r).strip())))
+    nonkey = [r for r in reg if not re.match(r"^\([^()]+,[^()]+\)$", str(r).strip())]
     add("F4-2", "④同名预检留痕 sheet", "17 键；键集=实测重复键集；折叠行数可复算", "17 键 / 集合相等 / 65 行",
-        f"{len(regk)} 键；集合相等={sorted(dupb)==regk}；多出行={exc}",
+        f"{len(regk)} 键；集合相等={sorted(dupb)==regk}；多出行={exc}；非键行 {len(nonkey)} 条{nonkey[:2]}",
         "PASS" if len(regk) == 17 and sorted(dupb) == regk and exc == 65 else "FAIL",
         "base 字段信息按 (表名,字段名) 计数取 >1 键集；与留痕 sheet A 列解析出的键集比较")
     diff_fields = [r[0] for r in list(openpyxl.load_workbook(os.path.join(S, FILES[3]))["同名预检留痕"].iter_rows(values_only=True))[1:]
