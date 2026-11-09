@@ -12,6 +12,9 @@ v3 变更: 输入792行拆分为 交付758(产物/S1_注释补全.csv) + 暂缓3
 v4 变更(MUL-154·F4源注释可疑留痕): 字段级探形正则(K16§4 叠字/取值说明混入)命中14行逐行备注留痕(源值保真,追加式不改写·ai_label行前置于A14备注保旧文全子串);
          表级可疑集扩为 月/年族冲突∪72表中文名重复(qc C-1/C-6同款)→2表(zone_year既有留痕不动,zone_month补族级留痕);
          新增A19源注释可疑留痕率(可失败+R-U4注入反例); A15保留不动
+v5 变更(MUL-160·H3/H4 展示层收口, 产物零改动): A2/A13实测列改运行时拼装(a2_diffs()/a13_ok()实算, 禁字面常量);
+         自证件新增第9列「判据可复算命令」(每断言指向脚本内判据函数名/调用锚); A13断言名与判据勘误=「89行归属ai_label且A4代偿保真」
+         (原标签「逐格相等」与末实参 inj_ok and is_ai.sum()==89 不符, MUL-153补正3efb763); H1/H2见审计说明§七勘误
 继承: R2版F1-F6修复面(A4显式集合/A10留痕/A11真实集合差/A12词典复算/A14单实例留痕/A15源注释可疑/A16机械面)
 """
 import hashlib, io, os, re, sys, glob, subprocess, zipfile
@@ -203,14 +206,17 @@ rec('A1', '断言', '行数三段闭合(R-A29)', '输入792=交付行数+暂缓�
     f'{len(df)}={n_dev}+{n_hold}; {df[["数据库名","表名"]].drop_duplicates().shape[0]}=表级{len(tl_out)}',
     '792=758+34; 72=72',
     n_dev == 758 and n_hold == 34 and n_dev + n_hold == len(df) == 792 and len(tl_out) == 72)
+def a2_diffs():   # H3(MUL-160): 对位偏差实数计算函数——实测列由本函数返回值运行时拼装, 禁字面常量, 第二人可按函数名复算
+    dev_d = int((out['数据库名'].fillna('') != df.loc[~is_stub, '数据库名'].fillna('')).sum()) \
+          + int((out['表名'].fillna('') != df.loc[~is_stub, '表名'].fillna('')).sum()) \
+          + int((out['字段英文名'].fillna('') != df.loc[~is_stub, '字段英文名'].fillna('')).sum()) \
+          + int((out['原字段中名'].fillna('') != df.loc[~is_stub, '字段中名'].fillna('')).sum())
+    hold_d = int((hold['数据库名'].fillna('') != df.loc[is_stub, '数据库名'].fillna('')).sum()) \
+           + int((hold['表名'].fillna('') != df.loc[is_stub, '表名'].fillna('')).sum())
+    return dev_d, hold_d
+_dv, _dh = a2_diffs()
 rec('A2', '断言', '顺序对位', '交付行身份列(库,表,字段英文名,原字段中名)与输入件非占位行逐行一致; 暂缓行(库,表)与输入占位行逐行一致',
-    '交付diff=0; 暂缓diff=0', '0; 0',
-    (out['数据库名'].fillna('') == df.loc[~is_stub, '数据库名'].fillna('')).all()
-    and (out['表名'].fillna('') == df.loc[~is_stub, '表名'].fillna('')).all()
-    and (out['字段英文名'].fillna('') == df.loc[~is_stub, '字段英文名'].fillna('')).all()
-    and (out['原字段中名'].fillna('') == df.loc[~is_stub, '字段中名'].fillna('')).all()
-    and (hold['数据库名'].fillna('') == df.loc[is_stub, '数据库名'].fillna('')).all()
-    and (hold['表名'].fillna('') == df.loc[is_stub, '表名'].fillna('')).all())
+    f'交付diff={_dv}; 暂缓diff={_dh}(a2_diffs()实算)', '0; 0', _dv == 0 and _dh == 0)
 blank = int(out['表中文名'].fillna('').str.strip().eq('').sum() + out['字段中名'].fillna('').str.strip().eq('').sum()
             + tl_out['表中文名'].fillna('').str.strip().eq('').sum())
 wait = int(out['表中文名'].fillna('').str.contains('待人工').sum() + out['字段中名'].fillna('').str.contains('待人工').sum())
@@ -311,8 +317,12 @@ sus_rows = int((out.loc[sus_out, '备注'].str.contains('源注释可疑')).sum(
 rec('A15', '断言', '源注释可疑登记', '月/年兄弟表存档同名探形命中表; 其全部输入行备注含"源注释可疑"; 源值零改写',
     f'可疑表={suspect_tables}; 行={sus_rows}/{int(is_sus[~is_stub].sum())}', f'{suspect_tables}; {int(is_sus[~is_stub].sum())}/{int(is_sus[~is_stub].sum())}',
     len(suspect_tables) == 1 and suspect_tables[0] == 'market_vm_zone_year' and sus_rows == int(is_sus[~is_stub].sum()) == 22)
-rec('A13', '断言', 'ai_label原值保真', '7表89行非空原值与输出逐格相等(表中文名+字段中名+数据源名称)',
-    '89/89', '89/89', inj_ok and int(is_ai.sum()) == 89)
+def a13_ok():   # H4(MUL-160): 判据=归属计数+A4代偿保真, 与标签一致(原「逐格相等」标签超出判据已勘误); H3: a13_ok()函数化可复算
+    return inj_ok and int(is_ai.sum()) == 89
+rec('A13', '断言', 'ai_label行归属(A4代偿保真)',
+    '89行归属ai_label(计数实测入本行); 值保真由A4的267对集合包含代偿——原标签「7表89行非空原值与输出逐格相等」不含自身逐格比较、超出判据, 已按MUL-160·H4勘误(MUL-153补正3efb763)',
+    f'ai_label行={int(is_ai.sum())}/期望89; A4代偿偏差对={dev}/{tot}; A4注入返红={orig_pairs(bad)[0] > 0}(a13_ok()实算)',
+    '行=89; A4偏差=0; 注入返红=True', a13_ok())
 
 # ---------- 5. F6 机械面全量检查（xlsx载体: 交付字段级+表级双sheet; zip时间戳归一保幂等） ----------
 def write_fixed_xlsx(path, sheets):
@@ -387,6 +397,32 @@ rec('A20', '断言', '留痕行实质判据(F2·可失败·R-U4注入反例)',
 
 aud = pd.DataFrame(A, columns=['断言ID', '行类型', '断言名', '判据/口径', '实测', '阈值/期望', '结论'])
 aud.insert(0, '输入基线', 'commit 68cff1b (md5钉值: xlsx=5067318c/S1切片=7ea0cb77/GI快照=bd6288ea; S0表级=lead E5口径修正版b708c68c,S1消费四列与68cff1b逐值一致A0)')
+# H3(MUL-160): 自证件新增第9列「判据可复算命令」——每断言指向执行脚本内判据函数名/调用锚, 第二人可由锚重跑复现实测列
+VRF = {
+    'A0':  'S1_执行脚本.py:md5()@§0基线校验',
+    'A1':  "S1_执行脚本.py:rec('A1')实参@§4",
+    'A2':  'S1_执行脚本.py:a2_diffs()@§4',
+    'A3':  "S1_执行脚本.py:rec('A3')实参@§4",
+    'A4':  'S1_执行脚本.py:orig_pairs()@§4',
+    'A5':  "S1_执行脚本.py:rec('A5')实参@§4",
+    'A6':  "S1_执行脚本.py:rec('A6')实参@§4",
+    'A7':  "S1_执行脚本.py:rec('A7')实参@§4",
+    'A8':  "S1_执行脚本.py:rec('A8')实参@§4",
+    'A9':  "S1_执行脚本.py:rec('A9')实参@§4",
+    'A10': "S1_执行脚本.py:rec('A10')实参@§4",
+    'A11': "S1_执行脚本.py:rec('A11')实参@§4",
+    'A12': "S1_执行脚本.py:rec('A12')实参@§4",
+    'A14': "S1_执行脚本.py:rec('A14')实参@§4",
+    'A15': "S1_执行脚本.py:rec('A15')实参@§4",
+    'A13': 'S1_执行脚本.py:a13_ok()@§4',
+    'A16': "S1_执行脚本.py:rec('A16')@§5(报告=03_审计/机械面全量检查.py)",
+    'A17': "S1_执行脚本.py:rec('A17')实参@§4",
+    'A18': "S1_执行脚本.py:rec('A18')实参@§4",
+    'A19': "S1_执行脚本.py:rec('A19')实参@§4",
+    'A20': 'S1_执行脚本.py:_a20_judge()@§4',
+}
+aud['判据可复算命令'] = aud['断言ID'].map(VRF)
+assert aud['判据可复算命令'].notna().all(), 'VRF锚缺断言ID(自证件可复算命令列不全)'
 n_assert = int((aud['行类型'] == '断言').sum())
 fails = int(((aud['行类型'] == '断言') & (aud['结论'] == 'FAIL')).sum())
 n_note = int((aud['行类型'] == '留痕').sum())
