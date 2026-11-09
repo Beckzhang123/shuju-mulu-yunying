@@ -67,6 +67,14 @@ SHARD_OF = {
     "outside_interface_db": "片3", "crm_gateway": "片3", "app_dcp": "片3",
     "mdm_db": "片3", "scs_tds": "片3", "oauth_center": "片3", "ai": "片3",
 }
+# 分片备注（供 S3 排程；不动分片归属，只补口径说明）
+SHARD_NOTES = {
+    "片3": ("outside_interface_db 判「零售/电商运营」与 F7 初判（零售≈5 表）相差 6 倍：该库 30 表全为"
+            "爱库存/京东/唯品会/淘宝渠道对接，014 在册 19 表 100% 落 零售/电商运营、内容形态"
+            "「电商渠道对接」14/30＝46.7%，判零售成立。**后果：片3 的 30/53＝56.6% 是零售域**，"
+            "与「片3＝外部接口+CRM」的直觉口径不同，S3 排程须按实际 L1 构成（零售30／信息科技21／商品采购2）排，"
+            "不得按「一片一域」假设。"),
+}
 # 分片内库序（固定，保证输出可复跑确定性 —— R-U6b）
 SHARD_ORDER = ["db_scm", "scs_cpp", "scs_master_data", "scs_qms", "scs_scm", "scs_ssp",
                "scs_store_inspection", "portal", "portal_02", "db_uc_scm", "db_uc_new",
@@ -310,7 +318,8 @@ def build():
 
     # ---------------- 产物②：S0_域剖面分派表.csv
     cols2 = ["序号", "数据库名", "建议L1数据域", "建议L2数据主题", "表数", "字段行数",
-             "建议分片归属", "分片成员口径", "分片内L1构成", "连通分量切断检查", "域包版本号"]
+             "建议分片归属", "分片成员口径", "分片内L1构成", "连通分量切断检查", "域包版本号",
+             "排程备注"]
     # 分片内 L1 构成
     shard_l1 = collections.defaultdict(collections.Counter)
     shard_tb = collections.Counter()
@@ -339,6 +348,7 @@ def build():
                 "分片内L1构成": "；".join(f"{k} {v}表" for k, v in sorted(shard_l1[sh].items(), key=lambda kv: (-kv[1], kv[0]))),
                 "连通分量切断检查": _cut_check(comp, multi_names, SHARD_OF, sh),
                 "域包版本号": f"{l1}={pkg_ver[l1]['版本']}",
+                "排程备注": SHARD_NOTES.get(sh, "") if db == members[0] else "",
             })
         # 分片小计行
         idx += 1
@@ -354,6 +364,7 @@ def build():
             "分片内L1构成": "；".join(f"{k} {v}表" for k, v in sorted(shard_l1[sh].items(), key=lambda kv: (-kv[1], kv[0]))),
             "连通分量切断检查": _cut_check(comp, multi_names, SHARD_OF, sh),
             "域包版本号": "／".join(f"{k}={pkg_ver[k]['版本']}" for k in DOMAINS if shard_l1[sh][k]),
+            "排程备注": SHARD_NOTES.get(sh, ""),
         })
     out2 = os.path.join(OUT_DIR, "S0_域剖面分派表.csv")
     with open(out2, "w", encoding="utf-8-sig", newline="") as f:
@@ -511,6 +522,22 @@ def _anchor_md(pkg_ver, db_level, tables, per_db, comp, multi_names,
     b.write(f"- 跨库同名族 **{len(multi_names)} 族**：逐族核对族成员库是否同片，**零切断**（分派表「连通分量切断检查」列逐库给出）。\n")
     b.write("- 三片互不共享同名表，可并行；片1 单族 139 表为本批吞吐主片。\n")
 
+    # §2.4 git 锚定与 commit 归属（catalog-lead 必改②：R-O3 须给 commit 锚）
+    packed = subprocess.run(
+        ["git", "-C", ROOT, "-c", "core.quotepath=false", "ls-tree", "-r",
+         PKG_COMMIT, "--name-only"], capture_output=True, text=True).stdout.splitlines()
+    pkg_files = sorted(f for f in packed if f.startswith("04_知识/域上下文包/"))
+    b.write("\n### 2.4 git 锚定与 commit 归属（R-O3）\n\n")
+    b.write(f"- **域包落盘 commit**：`{PKG_COMMIT}`（本批开工前既存；本单**未新建、未重建任何域包**，只读采纳）\n")
+    b.write(f"- **该 commit 内域包文件数（独立 `git ls-tree` 复核）**：{len(pkg_files)} 件\n\n")
+    b.write("| 文件 | 在 `" + PKG_COMMIT + "` 中 |\n|---|---|\n")
+    for f in pkg_files:
+        b.write(f"| `{f}` | ✓ |\n")
+    b.write("\n- **本单 commit 是否触碰 `04_知识/域上下文包/`**：见交付评论「白名单 commit 复核」；"
+            "本单产物只落 `20261109_第2.3批_跨域挂载/{产物,审计}/`，域包目录保持 `" + PKG_COMMIT + "` 原状。\n")
+    b.write("- **逐域版本的可复算命令**：`python3 03_审计/域上下文包.py show <域>` 与 `verify <域>`；"
+            "本件 §1 表格「版本（纯值）」列即该命令输出，逐字未改。\n")
+
     b.write("\n## 6. 与 2.2 批重叠 6 表（E11 禁同表双批并行）\n\n")
     b.write("| 库.表 | 本批 L1/L2 | 2.2 批 S0 出口 L1/L2 | 一致性 |\n|---|---|---|---|\n")
     tb22 = load_22_tb_exit()
@@ -528,8 +555,8 @@ def _anchor_md(pkg_ver, db_level, tables, per_db, comp, multi_names,
     b.write(f"| O1 | `零售` 域包规则锚滞后 | `零售.json` 记 K16@70cc163，另 3 域已 K16@f47abfc | 由 catalog-lead 排序重建后三批同步换锚 |\n")
     b.write("| O2 | 本批 L1/L2 唯一出口归属 | 库级 18 行＝`S0_域级档_第2.3批.csv`（b2e3f51）；表级 292 行＝`S0_表级_L2建议.csv` | 本件只锚定+分派，不重判，防第二出口（E11） |\n")
     b.write("| O3 | 10 库无在挂目录同库属性归属（无法实测·非伪 0） | scs_master_data/portal/portal_02/db_uc_scm/db_uc_new/crm_gateway/app_dcp/scs_tds/oauth_center/ai | 该 10 库 L1/L2 以「⑥内容形态·逐表字段实测归类」为主通道（证据落 `S0_L1L2建议_第2.3批.csv`）；S3-S6 逐表复核沿用该通道，不得回头只凭库名 |\n")
-    b.write("| O4 | `scs_store_inspection` 在册目录仅 1 表挂「商品采购/供应商管理」，与本批判「生产制造/品质控制」不同 | 在册 1 表为 supplier_relationship（供应商关系），本批 5 表中 2 表为稽查任务（质检形态 40%） | 已标〔代决·ADJ 待补号〕，留 QC/人类裁定 |\n")
-    b.write("| O5 | `scs_master_data` 在册目录 0 行（未在在挂目录） | L1 置信「中」/L2 置信「低」 | 已标〔代决·ADJ 待补号〕 |\n")
+    b.write("| O4 | `scs_store_inspection` 在册目录仅 1 表挂「商品采购/供应商管理」，与本批判「生产制造/品质控制」不同 | 在册 1 表为 supplier_relationship（供应商关系），本批 5 表中 2 表为稽查任务（质检形态 40%） | 已标〔待裁定·ADJ 待补号〕，留 QC/人类裁定 |\n")
+    b.write("| O5 | `scs_master_data` 在册目录 0 行（未在在挂目录） | L1 置信「中」/L2 置信「低」 | 已标〔待裁定·ADJ 待补号〕 |\n")
     b.write("\n---\n\n生成脚本：`审计/S0b_域剖面_执行脚本.py`（可复跑）；自证件：`审计/S0_自证件_快速版.csv`\n")
     return b.getvalue()
 

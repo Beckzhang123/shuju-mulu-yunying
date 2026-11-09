@@ -267,6 +267,46 @@ def main():
        all(_subtotal_l1_ok(shard, sh, tblv) for sh in ("片1", "片2", "片3")),
        "小计行「分片内L1构成」串 vs 逐库表级 L1 计数重建串（逐字比对）")
 
+    ok("H10", "分派表逐库表数合计 == 292（小计行不计）", "292",
+       sum(int(r["表数"]) for r in shard if not r["数据库名"].startswith("【")),
+       sum(int(r["表数"]) for r in shard if not r["数据库名"].startswith("【")) == 292,
+       "逐库行求和（排除小计行，避免双计）")
+    ok("H11", "分派表含「排程备注」列且片3 备注登记 outside_interface_db 口径差 6 倍",
+       "命中", "命中" if any(
+           r.get("排程备注") and "outside_interface_db" in r["排程备注"] and "6 倍" in r["排程备注"]
+           for r in shard) else "未命中",
+       any(r.get("排程备注") and "outside_interface_db" in r["排程备注"] and "6 倍" in r["排程备注"]
+           for r in shard), "列存在性＋文本检索")
+    domv = list(csv.DictReader(open(os.path.join(TASK, "产物/S0_域级剖析.csv"),
+                                    encoding="utf-8-sig")))
+    ok("H12", "域级剖析逐库带「域包版本号」且与现盘包版本一致", "18/18",
+       f"{sum(1 for r in domv if r.get('域包版本（纯值）') == _pkgver(r['建议L1数据域']))}/18",
+       all(r.get("域包版本（纯值）") == _pkgver(r["建议L1数据域"]) for r in domv),
+       "逐个读 04_知识/域上下文包/<域>.json 的 版本 字段比对")
+    ok("H12b", "域级档（等价件）逐库带「域包版本号」且与现盘包版本一致", "18/18",
+       f"{sum(1 for r in dblv if r.get('域包版本（纯值）') == _pkgver(r['建议L1']))}/18",
+       all(r.get("域包版本（纯值）") == _pkgver(r["建议L1"]) for r in dblv),
+       "MUL-141 ⑤① 域包版本号列（catalog-lead 第三节 ③ 必改项）")
+    ok("H13", "产物面无遗留「〔代决·ADJ」字样（措辞应为待裁定）", "0",
+       sum(str(v).count("〔代决·ADJ") for r in dblv for v in r.values())
+       + sum(str(v).count("〔代决·ADJ") for r in shard for v in r.values())
+       + sum(str(v).count("〔代决·ADJ") for r in tblv for v in r.values()),
+       sum(str(v).count("〔代决·ADJ") for r in dblv for v in r.values())
+       + sum(str(v).count("〔代决·ADJ") for r in shard for v in r.values())
+       + sum(str(v).count("〔代决·ADJ") for r in tblv for v in r.values()) == 0,
+       "三件逐格扫描")
+
+    ok("H14", "锚定说明登记域包 commit 锚且在库中可解析", "命中",
+       "命中" if "2.4 git 锚定与 commit 归属" in note else "未命中",
+       "2.4 git 锚定与 commit 归属" in note, "MD 文本检索")
+    pc = subprocess.run(["git", "-C", ROOT, "-c", "core.quotepath=false", "ls-tree",
+                         "-r", "bc40594", "--name-only"], capture_output=True, text=True).stdout
+    n_pkg = len([l for l in pc.splitlines() if l.startswith("04_知识/域上下文包/")])
+    ok("H15", "锚定说明所述 commit 内域包文件数 == git 实测（10 件）", "10", str(n_pkg),
+       n_pkg == 10 and "10 件" in note, "git ls-tree bc40594 独立复算")
+    ok("H16", "锚定说明 5 个观察项均已措辞为「待裁定」（无遗留代决）", "0",
+       note.count("〔代决·ADJ"), note.count("〔代决·ADJ") == 0, "MD 全文检索")
+
     # ---------------- 输出
     npass = sum(1 for r in REC if r["结果"] == "PASS")
     nfail = len(REC) - npass
@@ -285,6 +325,13 @@ def main():
             print("  FAIL", r["编号"], r["断言"], "| 期望", r["期望"], "| 实际", r["实际"])
     print("自证件:", out)
     return 1 if nfail else 0
+
+
+def _pkgver(domain):
+    p = os.path.join(ROOT, "04_知识/域上下文包", f"{domain}.json")
+    if not os.path.exists(p):
+        return ""
+    return json.load(open(p, encoding="utf-8")).get("版本", "")
 
 
 def _subtotal_l1_ok(shard, sh, tblv):

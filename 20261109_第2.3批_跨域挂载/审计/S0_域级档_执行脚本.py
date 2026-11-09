@@ -38,7 +38,9 @@ AUD = os.path.join(TASK, "审计")
 RULE_VERSION = "K16@f47abfc"
 BASE_COMMIT = "0dcfcaa"
 EXPECTED_TABLES, EXPECTED_FIELDS, EXPECTED_DBS = 292, 3666, 18
-ADJ = "〔代决·ADJ 待补号〕"
+# 措辞口径（2026-11-09 catalog-lead 裁定）：〔代决〕须有授权评论留痕方成立；
+# 本批无任何授权登记 → 未定项一律记「待裁定」，不用「代决」。
+ADJ = "〔待裁定·ADJ 待补号〕"
 PURE = re.compile(r"^[一-龥A-Za-z0-9_]+$")
 
 # 与 2.2 批重叠的 6 表（E11：不独立判定，引用 2.2 结论）
@@ -153,6 +155,18 @@ def write_csv(path, header, rows):
         w = csv.writer(f)
         w.writerow(header)
         w.writerows(rows)
+
+
+PKG_DIR = os.path.join(ROOT, "04_知识/域上下文包")
+
+
+def pkg_version(domain):
+    """域上下文包实测版本号（R-O3；与 域上下文包.py show <域> 输出逐字一致）。"""
+    p = os.path.join(PKG_DIR, f"{domain}.json")
+    if not os.path.exists(p):
+        return "（域包缺失）"
+    with open(p, encoding="utf-8") as f:
+        return str(json.load(f).get("版本", ""))
 
 
 def md5(path):
@@ -832,13 +846,15 @@ def emit(D):
     domrows = []
     for i, db in enumerate(sorted(dbs, key=lambda d: (-judged[d]["n"], d)), 1):
         j = judged[db]
+        ver = pkg_version(j["l1"])
         domrows.append([i, db, SYSTEM_MAP[db][0], j["n"], j["fields"], j["l1"], j["l2"],
                         j["conf"], j["src"], len(j["ch"]),
                         f"S0_L1L2建议_第2.3批.csv 第{i}行「证据（分通道）」列（{len(j['ch'])} 条通道）",
-                        j["mark"]])
+                        f"{j['l1']}={ver}", ver, j["mark"]])
     write_csv(os.path.join(OUT, "S0_域级档_第2.3批.csv"),
               ["序号", "数据库名", "所属系统", "表数", "字段行数", "建议L1", "建议L2",
-               "L2置信度", "采信通道", "证据通道数", "证据指针", "代决标记"], domrows)
+               "L2置信度", "采信通道", "证据通道数", "证据指针",
+               "域包版本号", "域包版本（纯值）", "代决标记"], domrows)
 
     # ⑨ 四清单合并件
     merged = []

@@ -349,6 +349,39 @@ def main():
         sum(int(r["命中表数"]) for r in scn) >= EXP_TABLES,
         f"合计={sum(int(r['命中表数']) for r in scn)}")
 
+    # ── A17 代决措辞（catalog-lead 2026-11-09 裁定：无授权登记不成立代决）────
+    # 全产物面不得残留「〔代决·ADJ」字样；未定项一律为「〔待裁定·ADJ 待补号〕」
+    all_files = ["S0_域级档_第2.3批.csv", "S0_表级_L2建议.csv", "S0_L1L2建议_第2.3批.csv",
+                 "S0_系统清单_第2.3批.csv", "S0_四清单合并_第2.3批.csv"]
+    legacy = sum(str(v).count("〔代决·ADJ") for n in all_files for r in F[n] for v in r.values())
+    chk("A17a", "产物面无遗留「〔代决·ADJ」字样（应为待裁定）", 0, legacy,
+        "全 5 件逐格扫描")
+    pending = sum(1 for r in dom if r.get("代决标记", "").startswith("〔待裁定"))
+    chk("A17b", "域级档未定库均标「〔待裁定·ADJ 待补号〕」", 8, pending,
+        f"待裁定库数={pending}")
+    chk("A17c", "待裁定库在清单中可枚举（非只报计数）", 8,
+        len([r["数据库名"] for r in dom if r.get("代决标记", "").startswith("〔待裁定")]),
+        "库名清单＝" + "/".join(r["数据库名"] for r in dom
+                               if r.get("代决标记", "").startswith("〔待裁定")))
+
+    # ── A18 域包版本号（MUL-141 ⑤①，R-O3）────────────────────────
+    pkgv = {}
+    for dname in ["商品采购", "生产制造", "零售", "信息科技"]:
+        p = os.path.join(ROOT, "04_知识/域上下文包", f"{dname}.json")
+        pkgv[dname] = json.load(open(p, encoding="utf-8")).get("版本", "")
+    chk("A18a", "域级档含「域包版本号」列", True, "域包版本号" in (dom[0].keys() if dom else []),
+        "列名扫描")
+    chk("A18b", "域级档含「域包版本（纯值）」列", True,
+        "域包版本（纯值）" in (dom[0].keys() if dom else []), "列名扫描")
+    mism = [r["数据库名"] for r in dom
+            if r["域包版本（纯值）"] != pkgv.get(r["建议L1"], "")]
+    chk("A18c", "逐库域包版本（纯值）与现盘包版本一致", 0, len(mism), f"不符={mism}")
+    mism2 = [r["数据库名"] for r in dom
+             if r["域包版本号"] != f"{r['建议L1']}={r['域包版本（纯值）']}"]
+    chk("A18d", "「域包版本号」列格式＝<L1>=<版本>", 0, len(mism2), f"不符={mism2}")
+    chk("A18e", "本批涉及域集合 ⊆ 614 权威源 9 域", True,
+        set(pkgv) <= set(l1s), f"涉及域={sorted(pkgv)}")
+
     # ── 汇总输出 ──────────────────────────────────────────────────
     fails = [x for x in R if not x["ok"]]
     lines = ["# 第2.3批 S0 域级剖析 · 自证件（独立断言输出）", "",

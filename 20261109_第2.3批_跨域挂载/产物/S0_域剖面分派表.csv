@@ -1,22 +1,22 @@
-﻿序号,数据库名,建议L1数据域,建议L2数据主题,表数,字段行数,建议分片归属,分片成员口径,分片内L1构成,连通分量切断检查,域包版本号
-1,db_scm,商品采购,管理商品目录,12,172,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e
-2,scs_cpp,商品采购,工程项目采购,29,367,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e
-3,scs_master_data,商品采购,数据分发,21,316,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e
-4,scs_qms,生产制造,品质控制,38,507,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,生产制造=53505de4d5
-5,scs_scm,商品采购,供应商管理,28,381,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e
-6,scs_ssp,生产制造,生产采购管理,6,74,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,生产制造=53505de4d5
-7,scs_store_inspection,生产制造,品质控制,5,81,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,生产制造=53505de4d5
-8,【片1小计】,商品采购90／生产制造49,（逐库见上）,139,1898,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e／生产制造=53505de4d5
-9,portal,信息科技,安全与风险管理,29,316,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee
-10,portal_02,信息科技,安全与风险管理,21,227,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee
-11,db_uc_scm,信息科技,安全与风险管理,27,269,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee
-12,db_uc_new,信息科技,安全与风险管理,23,222,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee
-13,【片2小计】,信息科技100,（逐库见上）,100,1034,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee
-14,outside_interface_db,零售,电商运营,30,485,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,零售=893ffb65cc
-15,crm_gateway,信息科技,IT产品构建和管理,13,144,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee
-16,app_dcp,信息科技,安全与风险管理,4,31,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee
-17,mdm_db,商品采购,数据分发,2,21,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,商品采购=79b807c05e
-18,scs_tds,信息科技,IT产品构建和管理,2,30,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee
-19,oauth_center,信息科技,IT产品构建和管理,1,9,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee
-20,ai,信息科技,IT产品构建和管理,1,14,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee
-21,【片3小计】,零售30／信息科技21／商品采购2,（逐库见上）,53,734,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,商品采购=79b807c05e／零售=893ffb65cc／信息科技=12049faaee
+﻿序号,数据库名,建议L1数据域,建议L2数据主题,表数,字段行数,建议分片归属,分片成员口径,分片内L1构成,连通分量切断检查,域包版本号,排程备注
+1,db_scm,商品采购,管理商品目录,12,172,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e,
+2,scs_cpp,商品采购,工程项目采购,29,367,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e,
+3,scs_master_data,商品采购,数据分发,21,316,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e,
+4,scs_qms,生产制造,品质控制,38,507,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,生产制造=53505de4d5,
+5,scs_scm,商品采购,供应商管理,28,381,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e,
+6,scs_ssp,生产制造,生产采购管理,6,74,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,生产制造=53505de4d5,
+7,scs_store_inspection,生产制造,品质控制,5,81,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,生产制造=53505de4d5,
+8,【片1小计】,商品采购90／生产制造49,（逐库见上）,139,1898,片1,连通分量A（db_scm/scs_cpp/scs_master_data/scs_qms/scs_scm/scs_ssp/scs_store_inspection，139表）,商品采购 90表；生产制造 49表,零切断（族成员库同片）,商品采购=79b807c05e／生产制造=53505de4d5,
+9,portal,信息科技,安全与风险管理,29,316,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee,
+10,portal_02,信息科技,安全与风险管理,21,227,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee,
+11,db_uc_scm,信息科技,安全与风险管理,27,269,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee,
+12,db_uc_new,信息科技,安全与风险管理,23,222,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee,
+13,【片2小计】,信息科技100,（逐库见上）,100,1034,片2,连通分量B+D+E（portal+portal_02 / db_uc_scm / db_uc_new，100表）,信息科技 100表,零切断（族成员库同片）,信息科技=12049faaee,
+14,outside_interface_db,零售,电商运营,30,485,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,零售=893ffb65cc,outside_interface_db 判「零售/电商运营」与 F7 初判（零售≈5 表）相差 6 倍：该库 30 表全为爱库存/京东/唯品会/淘宝渠道对接，014 在册 19 表 100% 落 零售/电商运营、内容形态「电商渠道对接」14/30＝46.7%，判零售成立。**后果：片3 的 30/53＝56.6% 是零售域**，与「片3＝外部接口+CRM」的直觉口径不同，S3 排程须按实际 L1 构成（零售30／信息科技21／商品采购2）排，不得按「一片一域」假设。
+15,crm_gateway,信息科技,IT产品构建和管理,13,144,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee,
+16,app_dcp,信息科技,安全与风险管理,4,31,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee,
+17,mdm_db,商品采购,数据分发,2,21,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,商品采购=79b807c05e,
+18,scs_tds,信息科技,IT产品构建和管理,2,30,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee,
+19,oauth_center,信息科技,IT产品构建和管理,1,9,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee,
+20,ai,信息科技,IT产品构建和管理,1,14,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,信息科技=12049faaee,
+21,【片3小计】,零售30／信息科技21／商品采购2,（逐库见上）,53,734,片3,连通分量C+F+G+H+I2+J1+K1（outside_interface_db/crm_gateway/app_dcp/mdm_db/scs_tds/oauth_center/ai，53表）,零售 30表；信息科技 21表；商品采购 2表,零切断（族成员库同片）,商品采购=79b807c05e／零售=893ffb65cc／信息科技=12049faaee,outside_interface_db 判「零售/电商运营」与 F7 初判（零售≈5 表）相差 6 倍：该库 30 表全为爱库存/京东/唯品会/淘宝渠道对接，014 在册 19 表 100% 落 零售/电商运营、内容形态「电商渠道对接」14/30＝46.7%，判零售成立。**后果：片3 的 30/53＝56.6% 是零售域**，与「片3＝外部接口+CRM」的直觉口径不同，S3 排程须按实际 L1 构成（零售30／信息科技21／商品采购2）排，不得按「一片一域」假设。
