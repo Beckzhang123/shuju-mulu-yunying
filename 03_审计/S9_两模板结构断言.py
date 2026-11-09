@@ -464,11 +464,18 @@ def _normtype(v: str) -> str:
 
     L3 必须双向归一（`新增L3`／`L3新增` → `新增`）：否则类型写作「新增L3」时
     COND_REQUIRED 一个键都命中不了，B1 静默零受检位报 PASS（MUL-163 M2）。
+
+    **动词必须原样保留，只翻转词序**（MUL-163 M5）：上一版 L4/L5 侧无条件拼「新增」、
+    L3 侧把三种动词一并压成「新增」，于是 `下架L4→L4新增`（下架行被当新增去查物理表名，
+    假 FAIL，且 A6 把下架行算进「L4新增/合并」交付集，可顶替真实缺行）、`修改L3→新增`。
+    改后 L3 三动词各自保留（本就在原件三值内）；L4/L5 翻成 `L4下架` 等，
+    `修改L4→L4修改` 不在原件五值内 → 落 A2B 报原件外写法，是正确行为，不为它加键。
     """
     s = re.sub(r"[（(].*?[）)]", "", v).strip()
-    m = re.match(r"^(?:新增|修改|下架)(L[345])$", s)      # 新增L3 / 新增L4 / 新增L5
+    m = re.match(r"^(新增|修改|下架)(L[345])$", s)        # 新增L3 / 下架L4 / 修改L5
     if m:
-        return m.group(1) + "新增" if m.group(1) != "L3" else "新增"
+        verb, lv = m.group(1), m.group(2)
+        return verb if lv == "L3" else lv + verb
     m = re.match(r"^(L[345])(新增|修改|下架)$", s)        # L3新增 / L4新增
     if m:
         return m.group(2) if m.group(1) == "L3" else s

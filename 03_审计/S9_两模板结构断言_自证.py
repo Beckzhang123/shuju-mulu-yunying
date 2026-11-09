@@ -104,7 +104,7 @@ def _write_csv(path: Path, header, rows):
 
 # ---------------------------------------------------------------- 跑断言
 
-def run(l3: Path, l4: Path, s7: Path | None, s5: Path | None, sus: Path | None):
+def run(l3: Path, l4: Path, s7: Path | None, s5: Path | None, sus: Path | None, expect_l4=None):
     """调断言脚本，返回 (退出码, 编号→结论 dict)。"""
     cmd = [sys.executable, str(ASSERT_SCRIPT), "--l3", str(l3), "--l4l5", str(l4),
            "--csv-out", str(l3.parent / "_断言输出_自证.csv"), "--quiet"]
@@ -114,6 +114,8 @@ def run(l3: Path, l4: Path, s7: Path | None, s5: Path | None, sus: Path | None):
         cmd += ["--s5", str(s5)]
     if sus:
         cmd += ["--suspend", str(sus)]
+    if expect_l4 is not None:
+        cmd += ["--expect-l4", str(expect_l4)]
     proc = subprocess.run(cmd, capture_output=True, text=True)
     out = l3.parent / "_断言输出_自证.csv"
     # 同一编号在 L3/L4L5 两趟里各出一行，按「任一 FAIL 即 FAIL；
@@ -300,6 +302,26 @@ def injections(workdir: Path, base):
             ws.cell(row=2, column=_header_index(ws, "L3业务对象定义")).value = None
         patch_workbook(d["l3"], 0, m)
 
+    # --- M5 守卫用例（MUL-163）：这类注入**不期望转红**，而是要证明修好之后
+    #     合法语义不再被误伤。旧 _normtype 把动词吞了，`下架L4`被当成新增去查物理表名。
+    def inj_down4_b1(d):
+        # 单行「下架L4」（词序颠倒）只填 L4名称、不填物理表名——下架本就不需要。
+        # 旧版：B1 假 FAIL「行2[L4新增] 物理表名 空」；修复后：B1 PASS。
+        def m(ws):
+            for r in range(2, ws.max_row + 1):
+                for c in range(1, ws.max_column + 1):
+                    ws.cell(row=r, column=c).value = None
+            for c, v in {1: 1, 2: "下架L4", 3: "零售", 4: "渠道管理",
+                         5: f"{TAG}渠道档案信息", 6: f"{TAG}渠道基础信息",
+                         12: "该逻辑实体不再使用，业务已并入其他实体，申请下架并保留历史数据"}.items():
+                ws.cell(row=2, column=c).value = v
+        patch_workbook(d["l4"], 0, m)
+
+    def inj_down4_a6(d):
+        # 同一份「下架L4」数据看 A6：旧版把下架行算进「L4新增/合并」交付集（交付 1），
+        # 修复后交付 0。用 --expect-l4 0 作基准，A6 应为 PASS。
+        inj_down4_b1(d)
+
     # (期望编号, 手法, 施加函数, 无上游跑法, 允许的连带编号)
     return [
         ("A1", "删掉 L4L5 件（两件不齐）", inj_pair, False, set()),
@@ -317,6 +339,11 @@ def injections(workdir: Path, base):
         ("B4", "序号跳号（2→99）", inj_serial, False, set()),
         ("A5", "L3 主名称列塞全角括号（星号列，M1 漏检面）", inj_purity_l3, False, set()),
         ("B1", "L3 类型写 新增L3＋清空 L3业务对象定义（M2 零受检位面）", inj_cond_l3, False, {"A2B"}),
+        # M5 守卫：期望「不红」（flag=guard），并给出 A6 计数基准
+        # A2B 连带是**正确行为**：`下架L4` 本就是原件外写法，取字规范面独立成立，
+        # 与「B1 不再假 FAIL」不矛盾——故声明为允许旁路。
+        ("B1", "守卫·下架L4 只填L4名不填物理表名（旧版假FAIL）", inj_down4_b1, True, {"A2B"}, "guard", None),
+        ("A6", "守卫·下架L4 不得算进L4新增/合并交付集（旧版交付1）", inj_down4_a6, True, {"A2B"}, "guard", 0),
     ], copy_pair
 
 
@@ -341,22 +368,36 @@ def main() -> int:
             return 2
 
         inj, copy_pair = injections(tmp, base)
-        for i, (expect, how, fn, no_upstream, allowed_side) in enumerate(inj, start=1):
+        for i, case in enumerate(inj, start=1):
+            expect, how, fn, no_upstream, allowed_side = case[:5]
+            mode = case[5] if len(case) > 5 else "red"
+            expect_l4 = case[6] if len(case) > 6 else None
             d = copy_pair(tmp / f"case{i:02d}")
             fn(d)
             s7 = d["s7"] if (d["s7"].exists() and not no_upstream) else None
             s5 = d["s5"] if not no_upstream else None
             sus = d["sus"] if not no_upstream else None
-            code, v = run(d["l3"], d["l4"], s7, s5, sus)
+            code, v = run(d["l3"], d["l4"], s7, s5, sus, expect_l4=expect_l4)
             turned = {k for k, val in v.items() if val == "FAIL"}
-            hit = v.get(expect) == "FAIL"
-            # 期望编号之外还翻红的＝旁路。声明过的连带不算串扰（判据本身有重叠，
-            # 如物理表名一改 A6 的键集必然对不上）；未声明的旁路一律记为串扰。
-            side = sorted(turned - {expect})
-            unexpected = sorted(set(side) - allowed_side)
+            got = v.get(expect, "未产出")
+            if mode == "guard":
+                # 守卫用例：该断言**不该红**。红了说明修复没生效（误伤仍在），
+                # 其余编号也不该被带红。
+                hit = got == "PASS"
+                side = sorted(turned)
+                # 与 red 用例同一套豁免规则：声明过的连带不算串扰
+                unexpected = sorted(set(side) - allowed_side)
+                exp_txt = f"{expect}=PASS"
+            else:
+                hit = got == "FAIL"
+                # 期望编号之外还翻红的＝旁路。声明过的连带不算串扰（判据本身有重叠，
+                # 如物理表名一改 A6 的键集必然对不上）；未声明的旁路一律记为串扰。
+                side = sorted(turned - {expect})
+                unexpected = sorted(set(side) - allowed_side)
+                exp_txt = f"{expect}=FAIL"
             rows.append(dict(
-                编号=expect, 注入手法=how, 期望=f"{expect}=FAIL",
-                实测="FAIL" if hit else v.get(expect, "未产出"),
+                编号=expect, 注入手法=how, 期望=exp_txt,
+                实测=got,
                 判定="PASS" if (hit and not unexpected) else "FAIL",
                 旁路转红=(",".join(side) if side else "无"),
                 串扰=(",".join(unexpected) if unexpected else "无"),
