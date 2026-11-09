@@ -15,6 +15,9 @@ v4 变更(MUL-154·F4源注释可疑留痕): 字段级探形正则(K16§4 叠字
 v5 变更(MUL-160·H3/H4 展示层收口, 产物零改动): A2/A13实测列改运行时拼装(a2_diffs()/a13_ok()实算, 禁字面常量);
          自证件新增第9列「判据可复算命令」(每断言指向脚本内判据函数名/调用锚); A13断言名与判据勘误=「89行归属ai_label且A4代偿保真」
          (原标签「逐格相等」与末实参 inj_ok and is_ai.sum()==89 不符, MUL-153补正3efb763); H1/H2见审计说明§七勘误
+v6 变更(MUL-164·B1 A7可失败化, 产物零改动): A7结论列与实测列同口径(a7_empty()实算, fillna+strip后非空, 空串与NaN同判
+         ——原结论列仅notna()恒真, qc 14项注入矩阵唯一未返红项); 补A7自身R-U4注入反例(一行置空串必返红, 不返红则本断言自身FAIL);
+         A7 VRF锚改a7_empty()@§4; §六豁免口径勘误见审计说明§六(B3)
 继承: R2版F1-F6修复面(A4显式集合/A10留痕/A11真实集合差/A12词典复算/A14单实例留痕/A15源注释可疑/A16机械面)
 """
 import hashlib, io, os, re, sys, glob, subprocess, zipfile
@@ -259,9 +262,18 @@ rec('A6', '断言', '暂缓清单完备(R-A29)', '暂缓34行×原因分类全=�
     and int(hold['备注'].eq('输入件仅表级占位，字段未随批采集').sum()) == 34
     and hold.groupby(['数据库名', '表名']).ngroups == 31
     and int(hold[['表中文名', '数据源类型', '数据源名称']].fillna('').apply(lambda c: c.str.strip().eq('')).sum().sum()) == 0)
-rec('A7', '断言', '三来源列零空', '交付表中文名/字段中名/数据源名称来源列零空值',
-    f'{int(out["表中文名来源"].fillna("").str.strip().eq("").sum() + out["字段中名来源"].fillna("").str.strip().eq("").sum() + out["数据源名称来源"].fillna("").str.strip().eq("").sum())}空',
-    '0', out['表中文名来源'].notna().all() and out['字段中名来源'].notna().all() and out['数据源名称来源'].notna().all())
+# B1(MUL-164) A7 可失败化: 原结论列仅 notna() 判 NaN, 空串≠NaN 故恒真(qc 14项注入矩阵唯一未返红项);
+# 结论列改与实测列同口径(fillna+strip后非空), R-U4注入反例内建(一行置空串必返红, 不返红则本断言自身FAIL)
+A7_COLS = ('表中文名来源', '字段中名来源', '数据源名称来源')
+def a7_empty(o):   # 判据函数化: 结论列与实测列同源, 防判据与展示串漂移(H3同款)
+    return int(sum(o[c].fillna('').astype(str).str.strip().eq('').sum() for c in A7_COLS))
+a7_e = a7_empty(out)                                                              # 实测: 三列空串实数(当前真值=0)
+bad7 = out.copy(); bad7.at[int(bad7.index[0]), '数据源名称来源'] = ''            # 注入: 一行置空串
+a7_inj = a7_empty(bad7) > 0                                                       # 注入必返红(空串≥1)
+rec('A7', '断言', '三来源列零空(B1·可失败·R-U4注入反例)',
+    '交付表中文名/字段中名/数据源名称来源列零空值(结论列与实测列同口径:fillna+strip后非空,空串与NaN同判;原结论列仅notna()恒真缺陷已勘误,MUL-164·B1); 注入反例(一行置空串)必返红,不返红则本断言自身FAIL',
+    f'空串={a7_e}/{len(out) * 3}; 注入返红={a7_inj}(a7_empty()实算)',
+    '0; 注入返红=True', a7_e == 0 and a7_inj)
 rec('A8', '断言', '占位行零残留(E4撤销)', '交付件字段英文名空白行=0; 输入占位34行全部移入暂缓清单(键逐行对位A2); 交付无推断级行',
     f'交付空白={int(out["字段英文名"].fillna("").str.strip().eq("").sum())}; 暂缓={n_hold}; 推断级行={n4}',
     '0; 34; 0', int(out['字段英文名'].fillna('').str.strip().eq('').sum()) == 0 and n_hold == 34 and n4 == 0)
@@ -406,7 +418,7 @@ VRF = {
     'A4':  'S1_执行脚本.py:orig_pairs()@§4',
     'A5':  "S1_执行脚本.py:rec('A5')实参@§4",
     'A6':  "S1_执行脚本.py:rec('A6')实参@§4",
-    'A7':  "S1_执行脚本.py:rec('A7')实参@§4",
+    'A7':  'S1_执行脚本.py:a7_empty()@§4',
     'A8':  "S1_执行脚本.py:rec('A8')实参@§4",
     'A9':  "S1_执行脚本.py:rec('A9')实参@§4",
     'A10': "S1_执行脚本.py:rec('A10')实参@§4",
