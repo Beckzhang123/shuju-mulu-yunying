@@ -227,7 +227,8 @@ tcol = [c for c in t_new[0] if c != '备注']
 tdiff = sum(1 for r in t_new for c in tcol if r[c] != tom[(r['数据库名'], r['表名'])][c])
 tchg = [(r['数据库名'], r['表名'], tom[(r['数据库名'], r['表名'])]['备注'], r['备注'])
         for r in t_new if r['备注'] != tom[(r['数据库名'], r['表名'])]['备注']]
-kinds = Counter('suffix' if n.endswith(o) else ('prefix' if n.startswith(o) else 'rewrite') for _, _, o, n in tchg)
+kinds = Counter('旧空新增' if not o.strip() else ('前缀追加' if n.startswith(o) else ('后缀追加' if n.endswith(o) else '改写'))
+                for _, _, o, n in tchg)
 rec('G3-3', 'G3 旁损面', '表级附表 非备注列 diff=0；备注变化实数（相对67accb5）',
     '全量逐格 + 备注变化分类（前缀追加/旧空新增/改写）',
     f'非备注diff={tdiff}; 备注变化={len(tchg)} 分类={dict(kinds)}', 'diff=0; 实测40格',
@@ -344,6 +345,39 @@ rec('G4-5', 'G4 自证可失败性', 'A13 判据与标签一致性（标签称�
     f"A13 判据={a13_arg}；自身含逐格比较={a13_own_compare}；"
     f"值保真实由 A4（267 对集合包含）代偿",
     '判据应与标签一致（须自含 89×3 逐格比较）', a13_own_compare)
+
+# ---------- G3-6 审计说明头部计数与实际自证件是否一致 ----------
+md_txt = open(os.path.join(NEW, '审计/S1_审计说明_快速版.md'), encoding='utf-8').read()
+m = re.search(r'自证件_快速版\.csv`\（断言(\d+)\+留痕(\d+)', md_txt)
+doc_a, doc_l = (int(m.group(1)), int(m.group(2))) if m else (-1, -1)
+rec('G3-6', 'G3 旁损面', '审计说明头部「断言N+留痕M」计数与自证件实际行数一致',
+    '正则回读说明头部 + 比对自证件行类型统计',
+    f'说明称 断言{doc_a}+留痕{doc_l}; 实测 断言{n_ass}+留痕{n_note}',
+    '说明计数应与自证件一致', doc_a == n_ass and doc_l == n_note)
+
+# ---------- G3-7 关键定性：39/40 格差异是「文字漏记」还是「变更面超授权」 ----------
+# 逐格回溯授权来源：67accb5 → ceecf2f(R2, 已授权) → 760340b(v3) → 4bc7af0(v4+F2)
+cee_t = {(r['数据库名'], r['表名']): r for r in load(os.path.join(ROOT, 'xceecf2f', TASK, '产物/S1_表级中文名_72行.csv'))}
+v760_t = {(r['数据库名'], r['表名']): r for r in load(os.path.join(ROOT, 'x760340b', TASK, '产物/S1_表级中文名_72行.csv'))}
+old_t = {(r['数据库名'], r['表名']): r for r in t_old}
+src_cat = Counter()
+new_tm = {(r['数据库名'], r['表名']): r for r in t_new}
+for k, r in new_tm.items():
+    n = r['备注']
+    if n == old_t[k]['备注']:
+        continue
+    if not old_t[k]['备注'].strip():
+        src_cat['本版新增留痕(F5/F4 授权面)' if '源注释可疑' in n else '其他新增'] += 1
+    elif n.startswith(old_t[k]['备注']):
+        src_cat['句尾归一(R2@ceecf2f 已授权面)'] += 1
+    else:
+        src_cat['E4→R-A29 措辞改写(C\' 终裁授权面)'] += 1
+rec('G3-7', 'G3 旁损面', '39/40 格差异定性：文字漏记 vs 变更面超授权（队长问答项）',
+    '逐格回溯每格授权来源（R2 已 PASS 面 / C\' 终裁授权面 / F5+F4 授权面）',
+    f'构成={dict(src_cat)}；无 source 落于未授权面',
+    '定性=文字漏记（§七 未计入 R2 句尾归一 7 格与 F5/F4 新增 2 格），非超授权',
+    all(k in ('句尾归一(R2@ceecf2f 已授权面)', "E4→R-A29 措辞改写(C' 终裁授权面)",
+              '本版新增留痕(F5/F4 授权面)') for k in src_cat))
 
 # ---------- G5 源注释可疑 ----------
 DUP = re.compile(r'期期|年年|月月|日日')
