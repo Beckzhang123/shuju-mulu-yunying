@@ -1084,8 +1084,15 @@ ck("A9-11", "ic_reserve_book.channel_no 归属已改为 店铺组（不再引渠
 _nk = [r for r in attr_rows if r["归属类型"] == "自然主键"]
 ck("A9-12", "5 个自然主键（去重键）改判「自然主键」类，未再记作引用属性",
    len({(r["表英文名称"], r["字段英文名"]) for r in _nk}) == 5
-   and all("自然主键" in r["归属说明/引用口径"] for r in _nk), "5 键",
+   and all("自然主键" in r["归属说明/引用口径"] for r in _nk)
+   and len(_nk) == 15, "5 键／15 行（5 键×3 库）",
    f"{len({(r['表英文名称'], r['字段英文名']) for r in _nk})} 键／{len(_nk)} 行")
+ck("A9-18", "引用目标名统一后，原 245 行 L3 名目标已全部改为 L4 名（无遗留）",
+   all(("（L3" not in r["归属说明/引用口径"]) and r["归属说明/引用口径"].split(".")[0] not in
+       ("商品（电商）", "品牌", "货品组织", "库存分配池") for r in attr_rows if r["归属类型"] == "引用属性"),
+   "0 遗留", sum(1 for r in attr_rows if r["归属类型"] == "引用属性"
+                and ("（L3" in r["归属说明/引用口径"] or r["归属说明/引用口径"].split(".")[0] in
+                     ("商品（电商）", "品牌", "货品组织", "库存分配池"))))
 # 允许的真层级引用：ic_channel_info.parent_no（父级渠道）与 ic_channel_group_info.channel_group_no（组内成员）
 _HIER = {("ic_channel_info", "parent_no"), ("ic_channel_group_info", "channel_group_no")}
 _selfref = [r for r in attr_rows if r["归属类型"] == "引用属性"
