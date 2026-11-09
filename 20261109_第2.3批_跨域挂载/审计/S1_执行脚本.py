@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """S1 注释补全·第2.3批跨18库挂载（MUL-142）·可复现执行脚本
 规则锚: K16@f47abfc(R-N5) + SP1@3ab0dfe(补全率100%) + 输入基线 commit 0dcfcaa
-四级优先级: ①存档(切片3,666键1:1, 原值3,559逐字同+可救46) → ②目录匹配(三段键28,107面实测0命中=真0; 可评测70/无法实测37逐库三档,A14留痕)
+四级优先级: ①存档(切片3,666键1:1, 原值3,559逐字同+可救46) → ②目录匹配(三段键39,157面(ffill分段表头)实测0命中=真0; 表级可评测0/无法实测107=库级零覆盖37+表级零覆盖70,A14留痕)
          → ③同表回填/跨库同名互证(50行) → ④词根语义推断(42行, 附依据)
 存档46行复核(派发单F4令: 不得照抄③词根合成值): 19行复核通过(存档①级) + 27行证伪重推导(留痕)
 铁律: 不修改任何非空原值; 每行带级位来源列; SP1 空白=0 硬断言; R-U4 注入反例内建; R-U6b 全排序防哈希序
@@ -361,25 +361,56 @@ for v in cat['关联数据表'].fillna(''):
         if p.strip(): cat_tb.add(p.strip())
 tb_inter = sorted(set(df['表名'].unique()) & cat_tb)
 # F1修复: 改前=两段键(库|字段,1个|)对三段键(库|表|字段,2个|)做 in 匹配——结构性恒False,0命中为构造产物(R-2)。
-# 改后=与产物 _k 同构的三段键,目录侧用「关联数据表」拆分生成(面=28,107,已实测); 命中=真0。
-cat_keys3 = set()
-cat_src = cat[['数据库', '关联数据表', '数据属性英文名称']].fillna('')
-for _, r in cat_src.iterrows():
-    if not r['数据属性英文名称'].strip(): continue
-    for t in (p.strip() for p in re.split(r'[,，;；]', r['关联数据表']) if p.strip()):
-        cat_keys3.add(f'{r["数据库"]}|{t}|{r["数据属性英文名称"]}'.lower())
+# 改后=与产物 _k 同构的三段键,目录侧用「关联数据表」拆分生成; 命中=真0。
+# F1-v2(观察2): 目录「数据库/关联数据表」为分段表头(30,226行有库值/47,375行有属性英文名,下方留空),
+# 不ffill时三列同时非空行才入面=28,107,少覆盖分段归属键11,050; ffill后键面=39,157,0命中在ffill面上同样成立(真0)。
+def build_face(src):
+    # 键面构造唯一入口(正本与R-U4注入副本共用):注入与被测通道同管线,是注入承重的前提
+    src = src.copy()
+    src[['数据库', '关联数据表']] = src[['数据库', '关联数据表']].ffill()
+    src = src.fillna('')
+    face = set()
+    for _, r in src.iterrows():
+        if not r['数据属性英文名称'].strip(): continue
+        for t in (p.strip() for p in re.split(r'[,，;；]', r['关联数据表']) if p.strip()):
+            face.add(f'{r["数据库"]}|{t}|{r["数据属性英文名称"]}'.lower())
+    return face
+cat_keys3 = build_face(cat)
 k107_hit = {k for k in k_blank if k.lower() in cat_keys3}
-# E11-E2E原则②: 目录零覆盖库的空白行=「无法实测」,不得记0; 逐库三档标注
+# F1-v2(观察1): 通道键=(库|表|字段)三级齐备,可评测前提=(库,表)∈目录(库,表)对——表级零覆盖时命中结构性不可能;
+# 改前按「库名∈目录库集」判,把表级零覆盖的70行记成「可评测未命中」=结构性0冒充实测0(E11-E2E原则②未贯彻到表级)。
+# 改后表级判定+成因分解: 可评测0/无法实测107=成因A库级零覆盖37(6库)+成因B库有名但表级零覆盖70
+# (db_scm46/scs_qms12/scs_store_inspection12); 原70/37保留为成因分解,不再标「可评测」。
+cat_pairs = set()
+for _, r in cat[['数据库', '关联数据表']].ffill().fillna('').iterrows():
+    d = r['数据库'].strip().lower()
+    for t in (p.strip() for p in re.split(r'[,，;；]', r['关联数据表']) if p.strip()):
+        cat_pairs.add((d, t.lower()))
+bp14 = df.loc[blank, ['数据库名', '表名']].copy()
+bp14['_p'] = [(d.lower(), t.lower()) for d, t in zip(bp14['数据库名'], bp14['表名'])]
+eval_m14 = bp14['_p'].isin(cat_pairs)
+n_eval = int(eval_m14.sum())                                # 表级可评测(实测=0)
+n_uneval = int((~eval_m14).sum())                           # 无法实测(实测=107)
+lib_gap_m14 = ~bp14['数据库名'].isin(cat_db)                # 成因A: 库级零覆盖(库名不在目录)
+tbl_gap_m14 = (~eval_m14) & ~lib_gap_m14                    # 成因B: 库有名但(库,表)表级零覆盖
+n_lib_gap = int(lib_gap_m14.sum())                          # 实测=37
+n_tbl_gap = int(tbl_gap_m14.sum())                          # 实测=70
+gapB_dbs14 = sorted(bp14.loc[tbl_gap_m14, '数据库名'].value_counts().items())
+uneval_dbs = sorted(bp14.loc[lib_gap_m14, '数据库名'].unique())
 zero_cov_dbs = sorted(batch_dbs - cat_db)
-blank_db = df.loc[blank, '数据库名']
-n_uneval = int(blank_db.isin(zero_cov_dbs).sum())
-n_eval = int(blank_db.isin(batch_dbs & cat_db).sum())
-uneval_dbs = sorted(blank_db[blank_db.isin(zero_cov_dbs)].unique())
 ZERO_COV_DBS_EXPECT = ['crm_gateway', 'db_uc_new', 'db_uc_scm', 'oauth_center', 'portal', 'portal_02']
-# R-U4 注入: 目录键面取一真键混入107键集,同法匹配必须命中; 注入不返红=通道失效,本断言自身FAIL
-inj_key14 = sorted(cat_keys3)[0]
-inj_hit14 = {k for k in (k_blank | {inj_key14}) if k.lower() in cat_keys3}
-inj_red14 = len(inj_hit14) > 0
+# R-U4注入(F1-v2必改1·承重版): 改前 inj_key14=sorted(cat_keys3)[0] 取自被测键面自身→inj_hit14必非空,
+# inj_red14恒True,ok末项=注入ok本身缺「not 注入ok」形态,与通道能力无关(R-2恒真=未断言)。
+# 改后: 注入键取自通道外(本批真实空白键,非键面反查),以伪造目录行掺入目录DataFrame独立副本,
+# 经与正本同一build_face管线构造cat_keys3_inj; 断言「掺入前命中=0且掺入后命中≥1」(等价 真表ok and not 注入ok)。
+# 通道一旦断裂(取错列/键段数不符/ffill丢失),伪造行的键无法再现→掺入后命中=0→本断言FAIL返红。
+inj_key14 = sorted(k for k in k_blank if k.count('|') == 2 and all(k.split('|')))[0]
+inj_db14, inj_tb14, inj_fe14 = inj_key14.split('|')
+fake14 = {c: '' for c in cat.columns}
+fake14['数据库'], fake14['关联数据表'], fake14['数据属性英文名称'] = inj_db14, inj_tb14, inj_fe14
+cat_keys3_inj = build_face(pd.concat([cat, pd.DataFrame([fake14])], ignore_index=True))
+k107_hit_inj = {k for k in (k_blank | {inj_key14}) if k.lower() in cat_keys3_inj}
+inj_ok14 = len(k107_hit) == 0 and len(k107_hit_inj) >= 1
 dict_dir = os.path.join(BASE, '..', '04_知识', '词根词典')
 toks = set()
 for fe in df.loc[blank, '字段英文名'].fillna(''):
@@ -478,12 +509,19 @@ mismatch = [f'{db}/{tb}' for db, tb in tl_out[['数据库名', '表名']].itertu
             if s0i.get((db, tb), None) != tl_out.set_index(['数据库名', '表名']).loc[(db, tb), '表中文名']]
 rec('A13', '表级292行有名且与S0零冲突', '表级中文名292/292非空(原值①级); 与S0表级切片逐表相等',
     f'292/292; 冲突={len(mismatch)}', '292/292; 0', len(mismatch) == 0)
-rec('A14', '②通道覆盖实测留痕(F1修复:同构三段键+逐库三档)',
-    '混合目录三段键(库|表|字段,「关联数据表」拆分生成)面=28,107,对本批107空白键实测命中=0(真0); 逐库三档:可评测未命中70行(8库)/无法实测37行(6目录零覆盖库:crm_gateway/db_uc_new/db_uc_scm/oauth_center/portal/portal_02,按E11-E2E原则②不得记0)/命中0行; R-U4注入混入1真目录键须返红',
-    f'键命中={len(k107_hit)}; 可评测={n_eval}; 无法实测={n_uneval}; 涉零覆盖库={uneval_dbs}; 目录零覆盖库全集={zero_cov_dbs}; 键面={len(cat_keys3)}; 注入返红={inj_red14}; 库交叠={len(db_inter)}; 表交叠={len(tb_inter)}; 词典命中={sorted(dict_hits)}',
-    '命中0; 可评测70+无法实测37=107; 涉零覆盖=6库; 注入返红=True',
-    len(k107_hit) == 0 and n_eval == 70 and n_uneval == 37
-    and uneval_dbs == ZERO_COV_DBS_EXPECT and inj_red14)
+rec('A14', '②通道覆盖实测留痕(F1-v2修复:ffill键面+表级三档+通道外注入承重)',
+    '混合目录三段键(库|表|字段,「关联数据表」拆分+分段表头ffill)面=39,157,对本批107空白键实测命中=0(真0); '
+    '表级三档(可评测前提=(库,表)∈目录(库,表)对): 表级可评测=0(结构性真0,不再按库级把表级零覆盖冒充实测未命中)/'
+    '无法实测=107=成因A库级零覆盖37行(6库:crm_gateway/db_uc_new/db_uc_scm/oauth_center/portal/portal_02)+'
+    '成因B库有名但表级零覆盖70行(db_scm46/scs_qms12/scs_store_inspection12,原70/37保留为成因分解不再标「可评测」); '
+    'R-U4注入承重(通道外): 注入键取本批真实空白键掺入伪造目录行,经与正本同一管线构造副本键面,掺入前命中=0且掺入后命中≥1,通道断裂即返红',
+    f'键命中={len(k107_hit)}; 表级可评测={n_eval}; 无法实测={n_uneval}=库级零覆盖{n_lib_gap}+表级零覆盖{n_tbl_gap}; '
+    f'成因B构成={gapB_dbs14}; 涉零覆盖库={uneval_dbs}; 目录零覆盖库全集={zero_cov_dbs}; 键面={len(cat_keys3)}; '
+    f'目录(库,表)对={len(cat_pairs)}; 注入前命中={len(k107_hit)}; 注入后命中={len(k107_hit_inj)}; 注入返红={inj_ok14}; '
+    f'库交叠={len(db_inter)}; 表交叠={len(tb_inter)}; 词典命中={sorted(dict_hits)}',
+    '命中0; 表级可评测0; 无法实测107(37+70); 涉零覆盖=6库; 键面39157; 注入前0/注入后≥1',
+    len(k107_hit) == 0 and n_eval == 0 and n_uneval == 107 and n_lib_gap == 37 and n_tbl_gap == 70
+    and uneval_dbs == ZERO_COV_DBS_EXPECT and inj_ok14)
 # A15(F3修复·R-U5四件套): ①改前判据=rec(...,True)字面量 ②改后判据=实测71行 且 71行备注全含「源注释可疑」留痕串,越界即FAIL ③原判据无比较对象,构造0行仍PASS(R-2恒真;71行本身为实算值,已独立复核) ④可证伪反例=清空任1行留痕备注须返红
 trap_ok15 = lambda fr: len(trap_idx) == 71 and fr.loc[trap_idx, '备注'].fillna('').str.contains('源注释可疑').all()
 bad15 = out.copy(); bad15.loc[trap_idx[0], '备注'] = ''
