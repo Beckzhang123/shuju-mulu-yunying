@@ -6,11 +6,16 @@
 复检面：H1–H7 硬门 ＋ F1–F8 必改面 ＋ O1–O7 观察处置 ＋ RN-1~3 命名治理 ＋ RC-1~4 代决卡
         ＋ T-1~T-12 终态 f06a13a 专项（幂等/自证矛盾/脚本同步/zip时间戳/越权件/卡面违反）。
 基线：交付=592da32 与终态=f06a13a；零旁损对照=701e855；必改清单=f6d5236。
-用法：
-    python3 四模板v3_增量复检.py            # 默认 REPO=/home/knodo/catalog-workspace
-    QC_REPO=<repo> QC_WORK=<tmp> python3 四模板v3_增量复检.py
-产物：<REPO>/20261109_业务对象审核建模/审计/四模板v3_增量复检断言.csv（双跑 md5 一致）
-纪律：临时件全部落在 QC_WORK（默认系统临时目录），不写入真源仓库任何路径。
+用法（三档，按需选一）：
+    1) 只想复跑看结论、不动真源（推荐，第三轮用这档）：
+         QC_REPO=<clone 或真源> QC_WORK=/tmp/x python3 四模板v3_增量复检.py
+       → 断言 CSV 写到 /tmp/x/，真源工作区零改动。
+    2) 完整克隆场景：QC_REPO=<clone> 即可，产物落 QC_WORK，clone 也是干净的。
+    3) 确需刷正本：追加 QC_WRITE=repo（会覆盖 <QC_REPO>/…/审计/四模板v3_增量复检断言.csv）。
+【红线】QC_WRITE=repo 时禁止把 QC_REPO 指向真源仓库以外想保护的路径；默认不写回，
+         避免 catalog-lead 2026-11-09 复核指出的「QC_REPO 指真源 → 就地覆盖质检正本」。
+产物：默认 <QC_WORK>/四模板v3_增量复检断言.csv；QC_WRITE=repo 时写 <QC_REPO>/…/审计/（双跑 md5 一致）
+纪律：临时件与产物默认全部落在 QC_WORK（默认系统临时目录），不写真源仓库任何路径。
 """
 import csv
 import difflib
@@ -860,8 +865,12 @@ def main():
         if r[0] in sev and r[5] != "PASS":
             r[1] = f"【{sev[r[0]]}】" + r[1]
 
-    # 写出
-    out = os.path.join(REPO, TD, "审计", "四模板v3_增量复检断言.csv")
+    # 写出：默认落到 QC_WORK（不覆盖真源质检件）；仅当显式 QC_WRITE=repo 才写回 QC_REPO。
+    # 这是 catalog-lead 2026-11-09 复核指出的风险点：QC_REPO 指向真源时会就地覆盖正本。
+    if os.environ.get("QC_WRITE") == "repo":
+        out = os.path.join(REPO, TD, "审计", "四模板v3_增量复检断言.csv")
+    else:
+        out = os.path.join(WORK, "四模板v3_增量复检断言.csv")
     with open(out, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["断言ID", "对象", "口径", "期望", "实测", "结论", "复跑方法"])
