@@ -53,6 +53,22 @@ def die(msg):
     sys.exit(1)
 
 
+def write_abort_cert(exc):
+    """M2（MUL-168·致命项）：构建/断言阶段任一异常 → 自证件先改写为显式失败态，再非 0 退出。
+
+    旧病理：断言自中段开始算、自证件在末尾才写；中途抛异常时旧 PASS 自证件原样留存，
+    而产物/证据件已写入新值——下游读自证件即假绿（MUL-158 复检实测：注入崩溃后自证件
+    md5 仍为旧 PASS 件且 A4b2 报 PASS）。
+    修后：崩溃件零 PASS 行（整体 ABORT＋异常摘要）。择「显式失败态」而非「先删旧件」：
+    下游解析器拿到明确 ERROR 行，不会把「文件不存在」当「跳过校验」。"""
+    self_csv = os.path.join(HERE, "S2_自证件_快速版.csv")
+    with open(self_csv, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["断言ID", "断言内容", "实测值", "阈值/期望", "结论"])
+        w.writerow(["ABORT", "构建/断言阶段异常中止（旧 PASS 自证已作废，本件零 PASS 行）",
+                    "%s: %s" % (type(exc).__name__, exc), "全部断言未能证真，禁采信本件", "ERROR"])
+
+
 def load_rows(path):
     with open(path, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
@@ -272,14 +288,17 @@ def main():
     # 两列同行互斥 => 非业务表若填 NORMAL，S3/S4 会收到互相否定的指令（MUL-140 质检 F1/F2）。
     # H1 修（MUL-158）：原断言写死可集 {T2,EXCLUDE}，漏了 R-A21b@441b10c 明确的「是 ∧ T1 亦合法」
     # （非业务判定管「是否进匹配流程」，T1 是「挂靠而非自立 L3」，二者不同层）。按 R-A21b 修正。
-    nb_normal = [(r[8], r[0]) for r in ev_rows if r["是否非业务表"] == "是" and r["终裁处置类"] == "NORMAL"]
+    # MUL-168 修：ev_rows 是 dict 列表（:158 以 {...} append），旧版误写 r[8]/r[0] 数组取键
+    # ——条件命中即 KeyError 崩溃、条件不命中即空表 PASS，该门禁结构上没有 FAIL 态。
+    # 改 dict 键取（与全文件其余写法一致）。
+    nb_normal = [(r["数据库名"], r["表英文名称"]) for r in ev_rows if r["是否非业务表"] == "是" and r["终裁处置类"] == "NORMAL"]
     nb_dist = Counter(r["终裁处置类"] for r in ev_rows if r["是否非业务表"] == "是")
     add("A4b", "非业务表 => 处置类 in {T1,T2,EXCLUDE}（禁 NORMAL 同行矛盾；R-A21b@441b10c 口径）",
         "非业务∧NORMAL %d / 非业务分布 %s" % (len(nb_normal), dict(sorted(nb_dist.items()))),
         "0 且分布包含于 {T1,T2,EXCLUDE}", not nb_normal and set(nb_dist) <= {"T1", "T2", "EXCLUDE"})
 
     # A4b2（H1 修·MUL-158 新增）业务表 => 处置类 != EXCLUDE（R-A21b 反向约束）
-    biz_exclude = [(r[8], r[0]) for r in ev_rows if r["是否非业务表"] == "否" and r["终裁处置类"] == "EXCLUDE"]
+    biz_exclude = [(r["数据库名"], r["表英文名称"]) for r in ev_rows if r["是否非业务表"] == "否" and r["终裁处置类"] == "EXCLUDE"]
     add("A4b2", "业务表 => 处置类 != EXCLUDE（R-A21b 反向：EXCLUDE 仅限无业务归属技术表）",
         "业务∧EXCLUDE %d" % len(biz_exclude), "0", not biz_exclude)
 
@@ -428,38 +447,6 @@ def main():
     add("A19", "是否非业务表取值合法且计数闭合", "是 %d ＋ 否 %d ＝ %d" % (nb_n, 72 - nb_n, nb_n + 72 - nb_n),
         "72 且取值∈{是,否}", nb_n + (72 - nb_n) == 72 and {r[7] for r in out_rows} == {"是", "否"})
 
-    # A20 元断言自证（R-U4）：注入反例必须使 A4/A6/A10 返红
-    def a4_fail(rows):
-        return bool([r for r in rows if r[7] == "是" and r[4] != NB_BI]) or \
-               bool([r for r in rows if r[7] == "否" and r[4] == NB_BI])
-
-    def a6_fail(rows):
-        return any(scene_subject(r[6])[1] is None or scene_subject(r[6])[0] in BANNED for r in rows)
-
-    def a10_fail(rows):
-        bis = {r[4] for r in rows}
-        cns = {r[1] for r in rows}
-        return (len(bis & cns) / len(cns)) >= BI_SELFPROOF_THRESHOLD
-
-    inj4 = [list(r) for r in out_rows]
-    for r in inj4:
-        if r[7] == "否":
-            r[4] = NB_BI
-            break
-    inj6 = [list(r) for r in out_rows]
-    inj6[0][6] = "用户在系统功能中查看并维护「" + inj6[0][1] + "」相关数据，用于业务处理与记录"
-    inj10 = [list(r) for r in out_rows]
-    for r in inj10:
-        r[4] = r[1]          # BI 直接照抄表中文名 → 重合率 100%
-    ok4 = (not a4_fail(out_rows)) and a4_fail(inj4)
-    ok6 = (not a6_fail(out_rows)) and a6_fail(inj6)
-    ok10 = (not a10_fail(out_rows)) and a10_fail(inj10)
-    add("A20", "元断言自证（R-U4）：A4/A6/A10 真表 ok 且注入反例均返红",
-        "A4 %s ／ A6 %s ／ A10 %s（注入后分别 %s/%s/%s）" % (
-            not a4_fail(out_rows), not a6_fail(out_rows), not a10_fail(out_rows),
-            a4_fail(inj4), a6_fail(inj6), a10_fail(inj10)),
-        "三组皆 真表 ok 且 注入 not ok", ok4 and ok6 and ok10)
-
     # A21 产物 md5 留痕（可复跑取证）
     with open(out_csv, "rb") as f:
         md5 = hashlib.md5(f.read()).hexdigest()
@@ -512,6 +499,82 @@ def main():
         "原留痕丢失 %d ／ 基线 %d 处" % (len(note_lost), len(BASE_NOTES)),
         "0", not note_lost)
 
+    # A20 元断言自证（R-U4）：注入反例必须使各门禁返红。
+    # MUL-168 扩面 3→7 组（A4/A6/A10＋新增 A4b/A4b2/A22/A23）：M1 教训——A4b/A4b2 的 r[8]
+    # 取键错长期潜伏，正因无人验过「该门禁能否返红」；元断言不覆盖的一票否决门禁＝结构上可假 PASS。
+    # 置于 A23 之后：注入复写 A22/A23 的判据，需引用其常量（REPORT_WORDS/NEG_REPORT/_clauses/BASE_NOTES）。
+    def a4_fail(rows):
+        return bool([r for r in rows if r[7] == "是" and r[4] != NB_BI]) or \
+               bool([r for r in rows if r[7] == "否" and r[4] == NB_BI])
+
+    def a6_fail(rows):
+        return any(scene_subject(r[6])[1] is None or scene_subject(r[6])[0] in BANNED for r in rows)
+
+    def a10_fail(rows):
+        bis = {r[4] for r in rows}
+        cns = {r[1] for r in rows}
+        return (len(bis & cns) / len(cns)) >= BI_SELFPROOF_THRESHOLD
+
+    def a4b_fail(rows):
+        nb_dist = Counter(r["终裁处置类"] for r in rows if r["是否非业务表"] == "是")
+        return bool([r for r in rows if r["是否非业务表"] == "是" and r["终裁处置类"] == "NORMAL"]) \
+            or not set(nb_dist) <= {"T1", "T2", "EXCLUDE"}
+
+    def a4b2_fail(rows):
+        return bool([r for r in rows if r["是否非业务表"] == "否" and r["终裁处置类"] == "EXCLUDE"])
+
+    def a22_fail(rows):
+        t1_neg = [r for r in rows if r["终裁处置类"] == "T1"
+                  and any(NEG_REPORT.search(c) for c in _clauses(r["判定证据1"] + "；" + r["判定证据2"]))]
+        non_t1_rep = [r for r in rows if r["终裁处置类"] != "T1"
+                      and any(REPORT_WORDS.search(c) and not NEG_REPORT.search(c) for c in
+                              _clauses(r["判定证据1"] + "；" + r["判定证据2"]))]
+        return bool(t1_neg) or bool(non_t1_rep)
+
+    def a23_fail(rows):
+        return any(v not in next(x for x in rows
+                                 if (x["数据库名"], x["表英文名称"]) == k)["观察项/留痕"]
+                   for k, v in BASE_NOTES.items())
+
+    inj4 = [list(r) for r in out_rows]
+    for r in inj4:
+        if r[7] == "否":
+            r[4] = NB_BI
+            break
+    inj6 = [list(r) for r in out_rows]
+    inj6[0][6] = "用户在系统功能中查看并维护「" + inj6[0][1] + "」相关数据，用于业务处理与记录"
+    inj10 = [list(r) for r in out_rows]
+    for r in inj10:
+        r[4] = r[1]          # BI 直接照抄表中文名 → 重合率 100%
+
+    def ev_inj(key, patch):
+        inj = [dict(r) for r in ev_rows]
+        hit = [r for r in inj if (r["数据库名"], r["表英文名称"]) == key]
+        if len(hit) != 1:
+            raise KeyError("元断言注入点不存在或不唯一：%s（命中 %d）" % (str(key), len(hit)))
+        hit[0].update(patch)
+        return inj
+
+    inj4b = ev_inj(("ai_label", "organization"), {"终裁处置类": "NORMAL"})           # 造 非业务∧NORMAL
+    inj4b2 = ev_inj(("rpa_db", "tbl_jd_penalty_report"), {"终裁处置类": "EXCLUDE"})   # 造 业务∧EXCLUDE
+    inj22 = ev_inj(("retail_pgs", "practice_good_record_report"), {"终裁处置类": "T1"})  # 证据自述非汇总→T1 同向违例
+    inj23 = ev_inj(("retail_pgs", "practice_good_record_report"),
+                   {"观察项/留痕": "（元断言注入）历史原留痕整段覆盖"})                 # 原留痕灭失
+
+    a20_groups = [
+        ("A4", a4_fail, out_rows, inj4),
+        ("A6", a6_fail, out_rows, inj6),
+        ("A10", a10_fail, out_rows, inj10),
+        ("A4b", a4b_fail, ev_rows, inj4b),
+        ("A4b2", a4b2_fail, ev_rows, inj4b2),
+        ("A22", a22_fail, ev_rows, inj22),
+        ("A23", a23_fail, ev_rows, inj23),
+    ]
+    add("A20", "元断言自证（R-U4）：七组门禁真表 ok 且注入反例均返红（MUL-168 扩面 3→7）",
+        "；".join("%s 真表ok=%s 注入返红=%s" % (g, not f(base), f(inj)) for g, f, base, inj in a20_groups),
+        "七组皆 真表ok=True 且 注入返红=True",
+        all((not f(base)) and f(inj) for _, f, base, inj in a20_groups))
+
     # ---- 写自证件 ----
     self_csv = os.path.join(HERE, "S2_自证件_快速版.csv")
     with open(self_csv, "w", encoding="utf-8-sig", newline="") as f:
@@ -542,4 +605,10 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as _exc:   # M2（MUL-168）：崩溃不得保留旧 PASS 自证件（die() 走 SystemExit 不入此支，
+        write_abort_cert(_exc)  # 且 die 均发生在任何产物落盘前，旧件旧值自洽，无假绿面）
+        print("FATAL: 构建/断言阶段异常中止，自证件已改写为显式失败态（零 PASS 行）：%s: %s"
+              % (type(_exc).__name__, _exc), file=sys.stderr)
+        sys.exit(2)
