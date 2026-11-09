@@ -266,9 +266,11 @@ def main(s7_commit: str, baseline: str = "a89f394"):
     total = len(l4_rows_src) + len(l5_rows_src)
     if total <= CAP:
         vols = [l4_rows_src + l5_rows_src]
+        vol_l5_parts = [l5_rows_src]
     else:
         v1l5 = l5_rows_src[: CAP - len(l4_rows_src)]
         vols = [l4_rows_src + v1l5, l5_rows_src[len(v1l5):]]
+        vol_l5_parts = [v1l5, l5_rows_src[len(v1l5):]]
         if len(vols[1]) > CAP:
             print("卷2 仍超容量，需 3 卷——停止改代码人工复核")
             return 2
@@ -296,6 +298,17 @@ def main(s7_commit: str, baseline: str = "a89f394"):
                 ws.cell(row=1 + i, column=c, value=(v if v != "" else None))
         wb.save(out)
         vol_files.append((out, len(rows)))
+        # 每卷 L5 对账源＝**本卷实例逐行**（R-N8 实例口径·多重集对账的键集子表，G3）；
+        # 键成员法会把跨卷键的实例全记到单卷名下（04:4x 实测 47/73 缺行假象），故由
+        # 切片直接生成。转人工字段（当前 0）归末卷记暂缓。
+        with open(AUD / f"S8_L5对账源_卷{vi}.csv", "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["归属实体", "字段英文名", "归属判定", "属性角色"])
+            for src3 in vol_l5_parts[vi - 1]:
+                w.writerow([src3["_l4"], src3["_en"], "新建", "业务属性"])
+            if vi == len(vols):
+                for r3 in escalate:
+                    w.writerow([tables[r3["表名"]]["l4"], r3["字段英文名"], "暂缓", "业务属性"])
 
     # L3 件
     l3_out = PROD / "L3变更申请_第2.2批.xlsx"

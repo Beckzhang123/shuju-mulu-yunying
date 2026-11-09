@@ -9,6 +9,7 @@ G3（catalog-lead 03:15）：分卷后每卷只跑自己的 --l4l5，A6 必须�
 S9 判据零改动，只换输入子集。幂等。
 """
 import csv
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -69,11 +70,9 @@ def main() -> int:
                               cwd=ROOT, capture_output=True, check=True).stdout
         S9.write_bytes(blob)
     full_view = list(csv.DictReader(open(AUD / "S8_对账视图_S7.csv", encoding="utf-8-sig")))
-    full_l5 = list(csv.DictReader(open(AUD / "S8_L5对账源.csv", encoding="utf-8-sig")))
     codes = []
     for vi, vp in enumerate(VOLS, 1):
         l4t = vol_l4_tables(vp)
-        l5p = vol_l5_pairs(vp)
         with open(FIN / f"卷{vi}_对账视图.csv", "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f)
             w.writerow(["序号", "表英文名称", "存量状态", "处置依据"])
@@ -82,14 +81,8 @@ def main() -> int:
                 if st == "L4行" and r["表英文名称"] not in l4t:
                     st = "他卷已交"
                 w.writerow([r["序号"], r["表英文名称"], st, r["处置依据"]])
-        with open(FIN / f"卷{vi}_L5对账源.csv", "w", encoding="utf-8-sig", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["归属实体", "字段英文名", "归属判定", "属性角色"])
-            for r in full_l5:
-                st = r["归属判定"]
-                if st == "新建" and (r["归属实体"], r["字段英文名"]) not in l5p:
-                    st = "他卷已交"
-                w.writerow([r["归属实体"], r["字段英文名"], st, r["属性角色"]])
+        # L5 对账源＝管线切片直出（实例口径），键成员法弃用（04:4x 假缺行教训）
+        shutil.copy(AUD / f"S8_L5对账源_卷{vi}.csv", FIN / f"卷{vi}_L5对账源.csv")
         cmd = [sys.executable, str(S9),
                "--l3", str(L3), "--l4l5", str(vp),
                "--register", str(ROOT / "04_知识" / "平台四目录" / "业务目录.xlsx"),
