@@ -13,6 +13,29 @@ REPO = '/home/knodo/catalog-workspace'
 T = f'{REPO}/20261109_业务对象审核建模'
 OUT = f'{T}/产物'
 AUD = f'{T}/审计'
+
+# ---------------------------------------------------------------- 写保护（MUL-120 复工增补）
+# 本脚本产出的是「语义层原始稿」，其后 MUL-123（审计/定稿净化.py）对整个交付件做净化：
+#   · 属性清单分隔符 ; → |（'|' 在 82 表中名里出现 0 次，';' 会与中名内分号碰撞）
+#   · 裁决表 25 行 → 26 行（追加 67 宇宙簇扩展补裁）
+#   · 同名异源 5 行 → 7 行（追加 撞名组/汇总行）
+# 因此**直接重跑本脚本会把净化成果回退到净化前状态**。本会话已实测踩中两次（均从 git 复原）。
+# 实测：`--force-overwrite` 也无法重现净化件——差异恰在 67 实体的「属性清单(去重)」列
+# （分隔符 ; vs |），裁决表 25 vs 26 行、同名异源 5 vs 7 行。
+# 保护：默认只写演练目录、不碰交付件。**净化后的交付件只能由 `审计/定稿净化.py` 生成**：
+#   正确复跑顺序 = L4语义复核.py（或 --force-overwrite）→ 定稿净化.py
+# `--force-overwrite` 仅供「从净化前基线重建」使用，用完必须再跑定稿净化.py，否则回退。
+FORCE = '--force-overwrite' in sys.argv
+WRITE_ROOT = OUT if FORCE else f'{T}/审计/_rerun_演练（不覆盖交付件）'
+if not FORCE:
+    os.makedirs(WRITE_ROOT, exist_ok=True)
+
+
+def wpath(name, base=None):
+    """交付件写入路径。非 --force 时改写到演练目录。"""
+    if base is not None:
+        return os.path.join((WRITE_ROOT if not FORCE else base), name)
+    return os.path.join(WRITE_ROOT, name)
 BASELINE = '3b2c99e'
 
 # ---------- 1. 装载元数据（全量字段） ----------
@@ -313,13 +336,13 @@ def cluster_expand(rows_):
                        '「分类商品表」（上游 J=0.667 误并），pairs 枚举不到；M3 拆回后才成为同 L3 组合')
         added.append(row)
     if added:
-        with open(f'{OUT}/L4语义复核_67定稿簇扩展裁决.csv', 'w', newline='', encoding='utf-8-sig') as f:
+        with open(wpath('L4语义复核_67定稿簇扩展裁决.csv'), 'w', newline='', encoding='utf-8-sig') as f:
             w = csv.DictWriter(f, fieldnames=list(added[0].keys()))
             w.writeheader()
             w.writerows(added)
     return added
 
-with open(f'{OUT}/L4语义复核_裁决表.csv', 'w', newline='', encoding='utf-8-sig') as f:
+with open(wpath('L4语义复核_裁决表.csv'), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.DictWriter(f, fieldnames=list(dec_rows[0].keys()))
     w.writeheader()
     w.writerows(dec_rows)
@@ -334,7 +357,7 @@ for mid, l3, a, b, ta, tb, verdict, why in MECH:
         '判据B_同业务特征': 'Y' if mid in ('M1', 'M4') else 'N',
         '复核结论': verdict, '复核依据': why,
     })
-with open(f'{OUT}/L4语义复核_机械合并复核.csv', 'w', newline='', encoding='utf-8-sig') as f:
+with open(wpath('L4语义复核_机械合并复核.csv'), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.DictWriter(f, fieldnames=list(mech_rows[0].keys()))
     w.writeheader()
     w.writerows(mech_rows)
@@ -453,7 +476,7 @@ order = {r['L4逻辑实体']: i for i, r in enumerate(rows)}
 out_rows.sort(key=lambda r: (order.get(r['L4逻辑实体'], 10 ** 6), r['L4逻辑实体']))
 cols = ['L3业务对象', 'L1', 'L2', 'L4逻辑实体', '归并表数', '归并前L4数', '属性数(去重)',
         '物理表清单', '属性清单(去重)', '多源属性数', '从属表清单', '复核动作']
-with open(f'{OUT}/L4定稿清单_59对象.csv', 'w', newline='', encoding='utf-8-sig') as f:
+with open(wpath('L4定稿清单_59对象.csv'), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.DictWriter(f, fieldnames=cols, extrasaction='ignore')
     w.writeheader()
     w.writerows(out_rows)
@@ -483,7 +506,7 @@ SYN = [
   'tbl_cms_outlets_commodity＝「优品闪购商品表」（门店表从属表），四条同前缀须按库.表全名而非中文名归档。'
   '按 R-N1 本次不改名，转命名治理批处理。'),
 ]
-with open(f'{OUT}/L4语义复核_同名异源登记.csv', 'w', newline='', encoding='utf-8-sig') as f:
+with open(wpath('L4语义复核_同名异源登记.csv'), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f)
     w.writerow(['实体', '字段', '来源A', '来源B', '判定', '处置'])
     w.writerows(SYN)
@@ -511,7 +534,7 @@ for r in out_rows:
         scan.append({'实体': nm, '属性数': n, '病种': '病1 拆分不足候选', '复核结论': OVER30[nm], '处置': '维持'})
     elif n <= 5:
         scan.append({'实体': nm, '属性数': n, '病种': '病2 拆分过度候选', '复核结论': LOW5[nm], '处置': '维持'})
-with open(f'{OUT}/L4语义复核_两病扫描.csv', 'w', newline='', encoding='utf-8-sig') as f:
+with open(wpath('L4语义复核_两病扫描.csv'), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.DictWriter(f, fieldnames=['实体', '属性数', '病种', '复核结论', '处置'])
     w.writeheader(); w.writerows(scan)
 
@@ -660,7 +683,7 @@ asrt('A44', '同名异源登记：同 L3 内撞名组（不同物理表共用表
 asrt('A45', '属性清单全量合计＝(EN,CN) 对并集 1149 ＋ 中名自带分号劈裂 19',
      sum(len(list_items(r)) for r in out_rows), 1168)
 
-with open(f'{AUD}/L4语义复核_断言输出.csv', 'w', newline='', encoding='utf-8-sig') as f:
+with open(wpath('L4语义复核_断言输出.csv', AUD), 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.DictWriter(f, fieldnames=['断言ID', '断言', '实测值', '期望值', '结论'])
     w.writeheader()
     w.writerows(A_)
@@ -680,4 +703,4 @@ json.dump({'n_in': len(rows), 'n_out': len(out_rows), 'n_pairs': len(pairs),
            'attr_sum': sum(int(r['属性数(去重)']) for r in out_rows),
            'n_assert': len(A_), 'n_fail': len(fails),
            'dist': Counter(r['裁决'] for r in dec_rows)},
-          open(f'{AUD}/_stats.json', 'w'), ensure_ascii=False)
+          open(wpath('_stats.json', AUD), 'w'), ensure_ascii=False)
