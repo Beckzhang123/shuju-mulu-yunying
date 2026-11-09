@@ -49,7 +49,7 @@ import argparse
 import csv
 import re
 import sys
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from pathlib import Path
 
 try:
@@ -715,7 +715,8 @@ def assert_recon(result: Result, l3: Book, l4: Book, args, books4: list["Book"] 
     # --- L5 面
     if s5_based:
         wanted5 = _split_status(args.s5_status_values)
-        src = set()
+        src: Counter = Counter()
+        per: Counter = Counter()
         for p5 in args.s5:
             for r in _load_csv(Path(p5)):
                 status = _pick(r, args.s5_status_col, "归属判定")
@@ -727,30 +728,38 @@ def assert_recon(result: Result, l3: Book, l4: Book, args, books4: list["Book"] 
                 ent = _pick(r, "归属实体")
                 fld = _pick(r, args.s5_field_col, "字段英文名")
                 if ent and fld:
-                    src.add((ent, fld))
-        got = set(l5_keys)
+                    # 分卷对账源是「全量 758 行 × 各卷自己的交卷标记」——同一键在每卷各计一遍，
+                    # 逐卷累加会把 758 算成 1516。取各卷计数的**最大值**即「按实例行取并集」：
+                    # 同一键在 N 张表各一实例，源侧该键计数是 N（不是 2N）。
+                    per[(p5, ent, fld)] += 1
+        for (_p, ent, fld), n in per.items():
+            src[(ent, fld)] = max(src.get((ent, fld), 0), n)
+        # R-N8（ADJ-45）：L5 口径＝**实例行**（一表一字段一行），同键多行是设计要求，
+        # 故对账必须用**多重集**（Counter）比，不能用 set——用 set 会把合法的实例行
+        # 当作重复申请判红，方向与裁定相反。
         src_tables = {t for t, _ in src}
         if sus_l5:
             src_tables -= sus_l5
-        need = {k for k in src if k[0] in src_tables}
-        miss, extra = sorted(need - got), sorted(got - src)
-        evidence.append(f"L5 源集 {len(src)}（归属判定∈{'/'.join(wanted5)}"
+        need = Counter({k: n for k, n in src.items() if k[0] in src_tables}) \
+            if isinstance(src, Counter) else Counter({k: 1 for k in src if k[0] in src_tables})
+        got = Counter(l5_keys)
+        miss = need - got
+        extra = got - need
+        evidence.append(f"L5 源集 {sum(need.values())} 实例行／{len(need)} 键"
+                        f"（归属判定∈{'/'.join(wanted5)}"
                         f"{'∧属性角色=' + args.s5_role if args.s5_role else ''}）；"
-                        f"交付键 {len(got)}／交付行 {len(l5_keys)}（差＝重复行）")
+                        f"交付 {sum(got.values())} 实例行／{len(got)} 键（R-N8 实例行口径·多重集对账）")
         if miss:
-            problems.append(f"L5 缺行 {len(miss)}：{'、'.join(f'{a}/{b}' for a, b in miss[:6])}")
+            problems.append(f"L5 缺行 {sum(miss.values())}："
+                            + "、".join(f"{a}/{b}×{n}" for (a, b), n in list(miss.items())[:6]))
         if extra:
-            problems.append(f"L5 超范围 {len(extra)}：{'、'.join(f'{a}/{b}' for a, b in extra[:6])}")
-        if len(l5_keys) != len(got):
-            problems.append(f"L5 交付行 {len(l5_keys)} ≠ 去重键 {len(got)}（重复 {len(l5_keys) - len(got)} 行，"
-                            f"键集对账看似闭合但实际重复申请；逐组见 A5B）")
+            problems.append(f"L5 超范围 {sum(extra.values())}："
+                            + "、".join(f"{a}/{b}×{n}" for (a, b), n in list(extra.items())[:6]))
     elif args.expect_l5 is not None:
         n, e = len(l5_keys), args.expect_l5
-        evidence.append(f"L5 计数法 交付行 {n}（去重键 {len(set(l5_keys))}）vs 期望 {e}")
-        if len(set(l5_keys)) != e:
-            problems.append(f"L5 去重键 {len(set(l5_keys))} ≠ 上游 {e}（差 {len(set(l5_keys)) - e}）")
-        if n != len(set(l5_keys)):
-            problems.append(f"L5 重复行 {n - len(set(l5_keys))}（同一 (L4,英文名) 多行；逐组见 A5B）")
+        evidence.append(f"L5 计数法 交付实例行 {n}（R-N8 口径＝实例行，非去重键 {len(set(l5_keys))}）vs 期望 {e}")
+        if n != e:
+            problems.append(f"L5 实例行 {n} ≠ 上游 {e}（差 {n - e}）")
 
     result.add("A6", "L4/L5 行数与上游方案行数可对账（交付 ⊎ 暂缓 == 源集）",
                "键集双向差集=∅（缺行=0 ∧ 超范围=0）",
