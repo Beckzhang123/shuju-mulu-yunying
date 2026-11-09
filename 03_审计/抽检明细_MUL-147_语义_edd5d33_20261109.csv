@@ -1,0 +1,19 @@
+﻿编号,表,终裁,①主语/主体匹配,②BI 命名是否自证（是否抄中文名去表字）,③非业务判定字段证据,④场景句维度/指标可寻,本席判定,证据摘要
+SM01,sysmgt_user,T2,"系统管理员｜操作人字段=['CREATE_BY', 'UPDATE_BY']",抄名（去表字同值）,T2｜分类器=NORMAL｜R-A19=非业务表,"0/3；未直命中=['登记与维护系', '统登录账号及', '启用状态']",次要,BI「用户」＝中文名「用户表」去表字，非实质业务项命名（A9a 逐字断言查不出）；主语「系统管理员」有 CREATE_BY/UPDATE_BY 证据
+SM02,base_code_dict,T2,系统自动｜操作人字段=无,实质命名,T2｜分类器=T2｜R-A19=业务表,"0/2；未直命中=['落库编码键值', '与有效标志']",次要,BI「系统参数编码」为按字段语义重写（存档「编码字典」），较优；主语已改「系统自动」，但该表实由系统管理员维护基础参数（场景句自述），主语与承载有轻微张力
+SM03,sysmgt_privilege,T2,"系统管理员｜操作人字段=['CREATE_BY', 'UPDATE_BY']",抄名（去表字同值）,T2｜分类器=NORMAL｜R-A19=非业务表,"0/2；未直命中=['维护用户与角', '色的对应关系']",次要,BI「人员授权」＝中文名去表字；主语「系统管理员」有 CREATE_BY/UPDATE_BY 证据
+SM04,tbl_user,T2,系统管理员｜操作人字段=无,抄名（去表字同值）,T2｜分类器=NORMAL｜R-A19=非业务表,"0/2；未直命中=['维护登录账号', '口令']",次要,BI「用户登录」＝中文名「用户登录表」去表字；仅 2 字段，主语「系统管理员」但零操作人字段（F7 只覆盖 OID 30 表口径）
+SM05,tbl_stage_info,T2,"系统管理员｜操作人字段=['created_user', 'updated_user']",实质命名,T2｜分类器=NORMAL｜R-A19=非业务表,"1/4；未直命中=['登记线上', '预发环境的访', '问地址']",PASS,BI「接口环境定义」为语义重写（存档「API环境管理」与表中文名逐字相同，属 F5 禁抄）；族内与 tbl_group_stages 同值
+SM06,tbl_group_stages,T2,"系统管理员｜操作人字段=['created_user', 'updated_user']",实质命名,T2｜分类器=NORMAL｜R-A19=非业务表,"0/2；未直命中=['分组维护环境', '清单']",PASS,BI「接口环境定义」与 tbl_stage_info 族内一致，重写理由已注明
+SM07,seal_info,T2,"系统管理员｜操作人字段=['create_user', 'update_user']",实质命名,T2｜分类器=NORMAL｜R-A19=非业务表,"0/3；未直命中=['维护签章控件', '类型与关键字', '定位']",PASS,BI「电子签章模板」按字段语义重写（存档「报告模板」承自源中文名误名·陷阱2），有 field_type/position_keyword 证据
+SM08,dcp_mpush_sql_cfg,T2,系统管理员｜操作人字段=无,抄名（去表字同值）,T2｜分类器=T1｜R-A19=报告数据表(T1),"0/3；未直命中=['配置数据指标', '的取数', '与推送处理器']",PASS,BI「推送数据简报sql配置」＝中文名去表字；T1→T2 改判有字段证据（无指标值/统计期）
+SM09,tbl_ip_control_policy,T2,系统管理员｜操作人字段=['updated_user'],抄名（去表字同值）,T2｜分类器=NORMAL｜R-A19=非业务表,"0/3；未直命中=['配置应用可访', '问的', '网段白名单']",PASS,BI「ip访问控制策略」＝中文名去表字；T2 有 app_key+cidr_ip 字段证据
+SM10,tbl_group_variables,T2,"系统管理员｜操作人字段=['created_user', 'updated_user']",抄名（去表字同值）,T2｜分类器=NORMAL｜R-A19=非业务表,"0/2；未直命中=['维护各环境变', '量取值']",PASS,BI「API环境变量」＝中文名去表字；key-value+status 配置形态成立
+SM11,tbl_rate_control,T2,系统管理员｜操作人字段=无,抄名（去表字同值）,T2｜分类器=NORMAL｜R-A19=非业务表,"0/3；未直命中=['或应用设置每', '秒请求数与突', '发容量']",PASS,BI「流量控制」＝中文名去表字；限流参数字段证据成立
+SM12,ecommerce_brand_detail_mdm_relation,T2,"商品数据管理员｜操作人字段=['create_user', 'update_user']",抄名（去表字同值）,T2｜分类器=NORMAL｜R-A19=非业务表,"0/4；未直命中=['维护电商品牌', '与主数据品牌', '编号的对应关']",PASS,BI「电商-主数据品牌关系」＝中文名去表字；两侧编码关联表形态成立
+SM13,platform_push_message,NORMAL,系统自动｜操作人字段=无,抄名（去表字同值）,NORMAL｜分类器=NORMAL｜R-A19=非业务表,"1/3；未直命中=['记录平台订单', '及同步结果']",PASS,F2 统一为 NORMAL；BI 根名「平台消息对接」取存档值复核保留，与 _history 一致
+SM14,platform_push_message_history,NORMAL,系统自动｜操作人字段=无,抄名（去表字同值）,NORMAL｜分类器=EXCLUDE｜R-A19=非业务表,"0/2；未直命中=['归档历史消息', '与同步结果']",PASS,F2 由 EXCLUDE 转 NORMAL，字段含 ORDER_NO/SHOP_ID/STATUS 支撑业务性；仲裁依据注明推翻存档
+SM15,tbl_platform_push_message,EXCLUDE,系统自动｜操作人字段=无,BI=无（EXCLUDE 受互斥）,EXCLUDE｜分类器=NORMAL｜R-A19=非业务表,2/3；未直命中=['步处理结果'],PASS,EXCLUDE 维持；9 字段无业务标识，与同族 12 字段版本 diff 证据充分
+SM16,sysmgt_belle_area,NORMAL,系统自动｜操作人字段=无,实质命名,NORMAL｜分类器=NORMAL｜R-A19=业务表,"1/4；未直命中=['落库省市区名', '称与', '码的对照关系']",次要,BI「地区区划地址（平台-主数据映射）」有括注补充，非纯抄名；主语已改「系统自动」，但字段仅省市区名+编码＝映射表，主语合理
+SM17,taobao_consign,NORMAL,系统自动｜操作人字段=无,实质命名,NORMAL｜分类器=NORMAL｜R-A19=非业务表,2/3；未直命中=['按同步批次落'],PASS,主语已改「系统自动」，与同步落库表实际承载一致（上轮 F7 已销）
+SM18,express_company,NORMAL,"商品数据管理员｜操作人字段=['create_user', 'update_user']",抄名（去表字同值）,NORMAL｜分类器=NORMAL｜R-A19=非业务表,"0/2；未直命中=['登记快递公司', '编码与名称']",PASS,BI「快递公司（公共基础数据）」614 在册 L3「快递公司」+括注；主语「商品数据管理员」有 create_user/update_user 证据

@@ -1,0 +1,5 @@
+﻿编号,反例实验,做法,预期,实测,结论
+INJ-A,摘除注入（保留真表检查）,inj_f7/inj_v16 改为只跑 prod,A3c/A11c 应 FAIL,A3c FAIL/A11c FAIL（注入拦截 False）,PASS·注入确为承重
+INJ-B1,真表重造 F2 缺陷,_history 改回 是/无/EXCLUDE,A11c 应 FAIL 并点名该对,A11c FAIL 真表违例 1: platform_push_message↔_history,PASS·真检非恒真
+INJ-B2,真表重造 F7 缺陷,taobao_consign 主语改「物流专员」,A3c 应 FAIL 并点名该表,"A3c FAIL 违例 1: (taobao_consign, 物流专员)",PASS·真检非恒真
+INJ-B3,真表重造 F1 缺陷,platform_push_message 终裁改 EXCLUDE（处置类不动）,A6b 应 FAIL,A6b FAIL 不自洽 1: ['platform_push_message'],PASS·真检非恒真
