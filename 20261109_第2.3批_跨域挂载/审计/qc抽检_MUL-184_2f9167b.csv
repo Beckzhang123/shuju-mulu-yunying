@@ -1,0 +1,34 @@
+﻿数据库名,表名,字段英文名,补全值,级位,B1值形态,B2级位自洽,B3锚可验,B3锚核口径,同库同字段原值面分布,备注摘要
+crm_gateway,tbl_api_group,id,ID,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'是否运行中': 1},词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+crm_gateway,tbl_api_history,is_in_service,是否运行中,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"同表id行原值注释='是否运行中'疑错位指向本字段(原值保真不改写,源注释可疑)+词根in_service=服务运行"
+crm_gateway,tbl_app_info,id,ID,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'是否运行中': 1},词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+crm_gateway,tbl_ip_api_relation_info,id,ID,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'是否运行中': 1},词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行)
+crm_gateway,tbl_rate_control,created_time,创建时间,存档(①级·复核通过),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'创建时间': 11},存档原级=③词根合成·复核通过:全批create_time族一致
+crm_gateway,tbl_rate_control,status,状态 是否有效,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'状态 是否有效': 11},"同库同名锚status='状态 是否有效'×11表(引用在册名保真,R-N5引用豁免)"
+crm_gateway,tbl_rate_control,updated_time,修改时间,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'修改时间': 11},存档原级=③词根合成·值'更新时间创建时间'证伪(拼接串);同表created_time='创建时间'形态平行+跨库UPDATE_TIME='更新时间'惯例
+crm_gateway,tbl_rate_control,updated_user,修改人,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'修改人': 11},存档原级=③词根合成·值'更新时间'证伪(user≠time词根错配);同表updated_time='更新时间'平行+词根user=人
+db_scm,bas_code_rule,allow_manual_edit,允许手动编辑,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"存档原级=③词根合成·值'手动付款'证伪(词根错配);词根allow=允许,manual=手动,edit=编辑;同表编码规则配置上下文"
+db_scm,bas_code_rule,code_rule_type,编码规则类型,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},同前缀族锚+词根type=类型
+db_scm,bas_code_rule_dtl,char_length,字符长度,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"词根char=字符,length=长度;同表段位配置上下文"
+db_scm,bas_code_rule_dtl,create_time,创建时间,存档(①级·复核通过),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,"{'创建时间': 7, '记录创建时间': 1}","存档原级=③词根合成·复核通过:同库bas_billing_unit.create_time='创建时间',全批create_time族一致"
+db_scm,bas_code_rule_dtl,creator,创建人,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'创建人': 2},同库同名锚bas_billing_unit.creator='创建人'×2表
+db_scm,bas_code_rule_dtl,current_serial_date,当前流水日期,回填(③级),PASS,PASS,PASS,强锚0缺0; 弱锚1缺0,{},存档原级=③词根合成·值'当前版本号'证伪(与流水语义族冲突);近名锚db_uc_new sys_code_rule.cur_serial_date='当前流水日期'(cur=current缩写同义)
+db_scm,bas_dict,app_no,应用编号,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"词根app=应用,no=编号"
+db_scm,bas_dict,creator,创建人,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'创建人': 2},同库同名锚bas_billing_unit.creator='创建人'
+db_uc_new,sys_searial_detail,cur_serial_no,当前流水号,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'当前流水号': 1},同库同名锚sys_code_rule.cur_serial_no='当前流水号'
+db_uc_new,sys_user_privilege_info,data_id,数据ID,回填(③级),PASS,PASS,PASS,强锚1缺0; 弱锚1缺0,{},存档原级=③词根合成·值'数据同步标志(1=同步 0=不同步)'证伪(与同表data_name='数据名称'/data_type='数据类型'同族语义冲突);同名锚portal por_privilege_info.da
+db_uc_scm,uc_application,js_url,JS地址,推断(④级),PASS,PASS,PASS,强锚1缺0; 弱锚0缺0,{},"存档原级=①存档自愈·值'jsurl'证伪(未汉化);词根js=JS脚本,url=地址;同表app_url='工程url'/image_url='图标路径'上下文"
+oauth_center,sys_gateway_routes,createTime,创建时间,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"词根create=创建,time=时间(驼峰变体);全批create_time族在册值一致(跨20+表)"
+portal_02,por_footmark,menu_path,菜单路径,回填(③级),PASS,PASS,PASS,强锚2缺0; 弱锚0缺0,{},存档原级=①存档自愈·值'menupath'证伪(未汉化拼接);同表menu_前缀族锚menu_code='菜单编码'/menu_name='菜单名称'/icon='菜单图标'(portal同构)
+scs_qms,bas_dict,create_time,创建时间,存档(①级·复核通过),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,"{'创建时间': 31, '记录创建时间': 2, '建档时间': 1}",存档原级=③词根合成·复核通过:同库scmp_dict.create_time='记录创建时间'族一致
+scs_qms,bas_dict,creator,创建人,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'创建人': 1},同库同名锚bas_billing_unit.creator='创建人'
+scs_qms,bas_dict,dict_level,字典级别,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},同名锚sys_dict.dict_level取主语义
+scs_qms,bas_dict,dict_name,字典名称,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"同名锚票选:'字典名称'×2库>'名称'×1,无平票;同库scmp_dict.name='名称'语义佐证"
+scs_qms,bas_dict,enable_flag,"启用状态(1=启用,0=禁用)",回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,"{'可用状态(1:正常,0:作废)': 4, '启用状态(1=启用,0=禁用)': 1}",同库同名锚bas_billing_unit.enable_flag同值(引用在册名保真)
+scs_qms,bas_dict,modifier,修改人,存档(①级·复核通过),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'修改人': 1},存档原级=③词根合成·复核通过:同名锚modifier='修改人'
+scs_store_inspection,bas_dict,app_no,应用编号,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"词根app=应用,no=编号"
+scs_store_inspection,bas_dict,dict_id,字典ID,推断(④级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"词根dict=字典,id=标识;族内sys_dict_dtl.dict_id='主表ID'佐证"
+scs_store_inspection,bas_dict,dict_level,字典级别,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},同名锚sys_dict.dict_level取主语义
+scs_store_inspection,bas_dict,dict_name,字典名称,回填(③级),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{},"同名锚票选:'字典名称'×2库>'名称'×1,无平票;同库sis_dict.name='名称'语义佐证"
+scs_store_inspection,bas_dict,modifier,修改人,存档(①级·复核通过),PASS,PASS,PASS,无显式锚(词根/概述式)→留痕,{'修改人': 1},存档原级=③词根合成·复核通过:同名锚modifier='修改人'
+scs_store_inspection,bas_dict,remarks,备注,存档(①级·复核通过),PASS,PASS,PASS,强锚1缺0; 弱锚0缺0,{'备注': 2},存档原级=③词根合成·复核通过:同名锚db_uc_new remarks='备注'×8表

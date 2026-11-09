@@ -1,0 +1,33 @@
+﻿检查项,期望,实测,结论
+R1 行数/表数,3666/292,3666/292,PASS
+R1b 产物md5(注释补全),26308ab3,26308ab3,PASS
+R2 SP1字段中名空白,0,0,PASS
+R2b SP1表级292行空白,0,0,PASS
+R2c SP1待人工字面,0,0,PASS
+R2d 表级vsS0冲突,0,0,PASS
+R3 键面ffill,39157,39157,PASS
+R3b 键面不ffill,28107,28107,PASS
+"R3c 目录(库,表)对",2685,2685,PASS
+R4 空白键数,107,107,PASS
+R4b 键三段率(|计数=2),107,107,PASS
+R4c 含大写候选键数,2,2,PASS
+R4d 注入键∈含大写候选集,True,True,PASS
+R4e 注入键在ffill真面命中,False,False,PASS
+R4f 注入键在无lower面命中,False,False,PASS
+R5 全批零覆盖库(参考面),10,10,PASS
+R5a 空白行涉零覆盖库,"['crm_gateway', 'db_uc_new', 'db_uc_scm', 'oauth_center', 'portal', 'portal_02']","['crm_gateway', 'db_uc_new', 'db_uc_scm', 'oauth_center', 'portal', 'portal_02']",PASS
+R5b 表级可评测,0,0,PASS
+R5c 无法实测=107,107,107,PASS
+R5d 成因A库级零覆盖=37,37,37,PASS
+R5e 成因B表级零覆盖=70,70,70,PASS
+R5f 107空白键在ffill面命中,0,0,PASS
+R6 级位闭合①/②/③/④,3578/0/51/37,3578/0/51/37,PASS
+R6b 存档复核通过=19,19,19,PASS
+R6c 源注释可疑行(独立复算),71,71,PASS
+R6c2 trap71行备注全含留痕,True,71行/全含=True,PASS
+R6d 脏面 字段级/表级,641/21,641/21,PASS
+M5 删 build_face 内 ffill 分支（必改1 主承重）,A14=FAIL; exit≠0; 键面28107; 不ffill28107,A14=FAIL; exit=1; 键面28107; 不ffill28107; 注入后命中1,PASS
+M4 删 build_face 内 .lower()（建议主承重）,A14=FAIL; exit≠0; 键面39208; 不ffill28107; 注入后命中0,A14=FAIL; exit=1; 键面39208; 不ffill28107; 注入后命中0,PASS
+M4b 删 .lower() + 注入键回退 sorted()[0]（验键面锁单承重）,A14=FAIL; exit≠0; 键面39208; 不ffill28107; 注入后命中1,A14=FAIL; exit=1; 键面39208; 不ffill28107; 注入后命中1,PASS
+M4c 删 .lower() + 键面双锁回退 F1-v2（验注入键单承重）,A14=FAIL; exit≠0; 键面39208; 不ffill28107; 注入后命中0,A14=FAIL; exit=1; 键面39208; 不ffill28107; 注入后命中0,PASS
+M6 忽略 ffill 开关恒 ffill（验不ffill 面锁单承重）,A14=FAIL; exit≠0; 键面39157; 不ffill39157; 注入后命中1,A14=FAIL; exit=1; 键面39157; 不ffill39157; 注入后命中1,PASS
