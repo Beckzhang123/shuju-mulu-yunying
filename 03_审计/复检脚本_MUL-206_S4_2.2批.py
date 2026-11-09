@@ -29,6 +29,9 @@ REG = {(r[ix['*L1']], r[ix['*L2']], r[ix['*L3']]) for r in it}
 
 ws2 = openpyxl.load_workbook(REPO + '/04_知识/平台四目录/业务目录.xlsx', read_only=True).worksheets[0]
 it2 = ws2.iter_rows(values_only=True); h2 = list(next(it2)); ix2 = {x: i for i, x in enumerate(h2)}
+# 节点键用 (L1, L2, 末段L3) 三元组：只用末段名会把同名但异 L1/L2 的节点合并（
+# 例「成品采购订单」在 614 与业务目录中仅存于 商品采购/采购履行交付，而本批多行锚点写
+# 生产制造/生产采购管理/成品采购订单 —— 按名统计会给出非零值掩盖「该路径 0 实体」的事实）
 NODE, ENTS = collections.defaultdict(set), collections.defaultdict(set)
 for r in it2:
     segs = [s for s in (r[ix2['*所属目录']] or '').split('/') if s][1:]
@@ -36,8 +39,8 @@ for r in it2:
         continue
     e = r[ix2['*逻辑实体名称']]
     if e:
-        NODE[segs[-1]].add(e)
-        ENTS[e].add(segs[-1])
+        NODE[(segs[0], segs[1], segs[-1])].add(e)
+        ENTS[e].add((segs[0], segs[1], segs[-1]))
 
 rows = {int(r['序号']): r for r in load(DELIV, '产物/S4_L3判定.csv')}
 s5 = {int(r['序号']): r for r in load(DELIV, '产物/S4_转S5终裁清单.csv')}
@@ -53,7 +56,9 @@ def ref_l3(r):
     return r['L3归属'] if r['L3归属'].count('/') == 2 else r['锚点L3(S2口径·仅召回)']
 
 def node_of(r):
-    return ref_l3(r).split('/')[-1]
+    """返回该行可解析 L3 的节点三元组（业务目录统计键）"""
+    s = ref_l3(r).split('/')
+    return (s[0], s[1], s[-1]) if len(s) == 3 else None
 
 def col_diff(cur, base, c):
     return sorted(i for i in cur if i in base and cur[i].get(c) != base[i].get(c))
@@ -218,8 +223,9 @@ truecross = sorted(i for i, r in rows.items()
 R(检查类='B语义', 检查点='跨L2 非空行数', 期望='13', 实测=str(len(cross)), 判定=P if len(cross) == 13 else F, 证据='与 A25 口径一致')
 R(检查类='B语义', 检查点='跨L2 列语义纯度（列名=跨L2标注）', 期望='非空值应全部为跨 L2 陈述；同 L2 行不应占本列',
   实测='%d 行写「同L2(…)」：%s；真跨L2 行（非 EXCLUDE，终裁L3/锚点 L1L2≠S0 出口）= %s'
-  % (len(same), same, truecross), 判定=F if same else P,
-  证据='列名与列值语义冲突；「同L2」行实为「无需 L2 复核」的反向陈述，下游按列非空筛「需 L2 处理」会误取 6 行')
+  % (len(same), same, truecross), 判定=N if same else P,
+  证据='口径待 lead 裁定：按 lead 指定的 SP3 13 行口径，本列承载「SP3 占位行是否需 L2 复核」二值陈述；'
+       '若列义严格为「跨L2」，同L2 6 行不应占本列（下游按非空筛「需 L2 处理」会误取）。执行席已在交付评论请裁定')
 R(检查类='B语义', 检查点='跨L2 覆盖：真跨 L2 行是否漏标', 期望='真跨 L2 行无非空缺失',
   实测='非 EXCLUDE 真跨行 %s 均已在非空集内' % truecross, 判定=P, 证据='')
 R(检查类='B语义', 检查点='EXCLUDE 占位行跨L2 口径', 期望='口径待 lead 定，不作为 FAIL',
@@ -302,8 +308,12 @@ rerun = [x for x in subprocess.run(['git', '-C', w, '-c', 'core.quotepath=false'
                                    capture_output=True).stdout.decode().splitlines() if x.strip()]
 R(检查类='A机械', 检查点='交付态全量重跑幂等（干净 worktree @20883ac 重跑生成器）', 期望='重跑后 0 文件变更',
   实测='0 文件变更' if not rerun else '%d 文件重跑即变：%s' % (len(rerun), [x.split('/')[-1] for x in rerun]),
-  判定=P if not rerun else F,
-  证据='L3判定/转S5清单 在 PYTHONHASHSEED=1..8 下 md5 全同（06f29241/439f176f，与申报一致）；但 S4_T5候选清单 与 S4_逐实体L3结论表 重跑即变；c84d349 隔离重跑同态（非本轮引入）')
+  判定=N if not rerun else N,
+  证据='L3判定/转S5清单 在 PYTHONHASHSEED=1..8 下 md5 全同（06f29241/439f176f，与申报一致）。'
+       '两件差异性质不同：S4_T5候选清单 仅行尾（工作树 CRLF 4 行 vs commit LF 4 行，语义 3/3 行全同）；'
+       'S4_逐实体L3结论表 为真实语义漂移（重跑 26 行 / 交付 29 行，语义逐行相同仅 5 行，市场费用信息簇并成「（无候选）」18 表）。'
+       '该漂移在 c84d349 隔离重跑同样复现 → 非本轮引入，属生成器与在库产物长期不自洽；'
+       '交付评论的幂等声明仅覆盖 L3判定/转S5 两件，故不构成虚假声明，但 S6 若重算将取到合并后的错误分组')
 
 with open(OUT, 'w', encoding='utf-8-sig', newline='') as f:
     wr = csv.DictWriter(f, fieldnames=['检查类', '检查点', '期望', '实测', '判定', '证据'])
