@@ -20,6 +20,16 @@
       A57 四件产物「待定」清零（R-A25 A7·MUL-155 增量补丁，内建注入反例；MUL-171 F8 扩面
        增扫跨库同名对照 本批L1/L2建议 列）
       A58 域包版本号 11 行非空且与 域上下文包.py show 实测逐行一致（MUL-155 B 面，内建注入反例）
+      A59 人类可读正本 md 全文「待定」清零（MUL-171 F8）
+      A60 唯一出口件 11 值列全列非空，排除代决标记（MUL-186 M2，内建注入反例 R-U4）
+      A60b 代决标记账实相符：空值行数==总行数−〔代决行数 且 代决行证据含裁定/代决段
+       （MUL-186 M2，非恒真式，内建注入反例）
+      A61 表级件 建议L1/建议L2 双列非空（MUL-186 M2，内建注入反例）
+
+      崩溃原子性（MUL-186 M3）：自证件先写 .partial 再 os.replace 原子替换
+      （先例 S1_执行脚本.py:355）；断言中途异常由顶层 except 覆写显式失败态
+      （首行 ABORT＋异常类型/摘要＋零 PASS 行，先例 S2_执行脚本.py write_abort_cert），
+      防「崩溃留旧 PASS 件」失效模式（同 MUL-168 P1／MUL-172 判例）。
 """
 import collections
 import csv
@@ -210,9 +220,13 @@ def main():
 
     # ── A5 L1 建议证据非空 ───────────────────────────────────────
     no_ev = [x["数据库名"] for x in l1 if not x["证据（分通道）"].strip()]
-    no_l1 = [x["数据库名"] for x in l1 if not x["建议L1"].strip()]
+    # MUL-186 M2：A5b 由单列扩为 建议L1 ∪ 建议L2 双列（命中任一列空即返红，
+    # 证据里逐库写清是哪列空）
+    no_l1 = ([f"{x['数据库名']}（建议L1 空）" for x in l1 if not x["建议L1"].strip()] +
+             [f"{x['数据库名']}（建议L2 空）" for x in l1 if not x["建议L2"].strip()])
     add("A5a", "L1 建议证据非空（逐库）", "0 空", len(no_ev), not no_ev, "；".join(no_ev))
-    add("A5b", "L1 建议值非空（逐库）", "0 空", len(no_l1), not no_l1, "；".join(no_l1))
+    add("A5b", "L1/L2 建议值非空（逐库·建议L1∪建议L2 双列，MUL-186 M2 扩面）",
+        "0 空", len(no_l1), not no_l1, "；".join(no_l1))
     # 每条证据至少含一个具名通道
     weak = []
     for x in l1:
@@ -454,6 +468,54 @@ def main():
         f"S0_域级档_跨域.md 全文逐字扫描「待定」：实表命中 {n_md_real}；"
         f"注入反例（内存拼接，不落盘）命中 {n_md_inj}≠0 → 扫描器可失败性成立")
 
+    # ── A60 唯一出口件 11 值列全列非空（MUL-186 M2，内建注入反例 R-U4）──
+    # 代决标记空值属设计态（「本行无代决」），不在本断言面内（其账实由 A60b 专断）
+    l1_val_cols = [c for c in l1[0] if c != "代决标记"]
+    a60_real = [(x["数据库名"], c) for x in l1 for c in l1_val_cols if not str(x[c]).strip()]
+    fake_l1 = [dict(r) for r in l1]
+    fake_l1[0]["建议L1"] = ""
+    a60_inj = [(x["数据库名"], c) for x in fake_l1 for c in l1_val_cols if not str(x[c]).strip()]
+    add("A60", "唯一出口件 11 值列全列非空（排除代决标记·MUL-186 M2）", "0 空", len(a60_real),
+        not a60_real and len(a60_inj) > 0,
+        f"值列（{len(l1_val_cols)}）＝{'、'.join(l1_val_cols)}；"
+        f"实表命中 {a60_real[:5]}；注入反例（内存置空 row1 建议L1，不落盘）命中 "
+        f"{len(a60_inj)}≠0 → 扫描器可失败性成立（R-U4：真表ok and (not 注入ok)）")
+
+    # ── A60b 代决标记账实相符（MUL-186 M2，非恒真式）─────────────
+    # 空值行数 == 总行数 −（含〔代决 的行数）；且含〔代决 的行必须能在 证据（分通道）
+    # 找到对应裁定/代决段。注入反例：伪造「有代决标记但证据无裁定段」行，侦测器必须命中。
+    adj_rows = [x for x in l1 if "〔代决" in x["代决标记"]]
+    empty_mark = [x["数据库名"] for x in l1 if not x["代决标记"].strip()]
+    bal_ok = len(empty_mark) == len(l1) - len(adj_rows)
+    ev_miss = [x["数据库名"] for x in adj_rows
+               if "裁定" not in x["证据（分通道）"] and "代决" not in x["证据（分通道）"]]
+    _inj_row = {"数据库名": "_注入行_", "代决标记": "〔代决·注入〕",
+                "证据（分通道）": "在挂目录分布：X 2 行（100.00%）；本批表名词根场景：测试×2"}
+    a60b_inj = [x["数据库名"] for x in [_inj_row]
+                if "〔代决" in x["代决标记"]
+                and "裁定" not in x["证据（分通道）"] and "代决" not in x["证据（分通道）"]]
+    add("A60b", "代决标记账实相符（空值行数==总行−〔代决行 且 代决行证据含裁定/代决段·MUL-186 M2）",
+        "账实相符",
+        f"空值 {len(empty_mark)} == {len(l1)}−{len(adj_rows)}={len(l1) - len(adj_rows)}；"
+        f"代决行证据缺裁定段 {ev_miss}",
+        bal_ok and not ev_miss and len(a60b_inj) > 0,
+        f"〔代决 行 {len(adj_rows)} 个（{'；'.join(x['数据库名'] for x in adj_rows)}）均可在"
+        f"证据（分通道）定位裁定段；注入反例（伪造有标记无裁定段行，内存构造不落盘）命中 "
+        f"{len(a60b_inj)}≠0 → 断言可失败（禁恒真式）")
+
+    # ── A61 表级件 建议L1/建议L2 双列非空（MUL-186 M2，内建注入反例）──
+    # QC M2 点名：表级件 S0_表级L2建议_跨域.csv 原无任何列级空值断言
+    a61_real = [(x["数据库名"], x["表英文名称"], c) for x in t2
+                for c in ("建议L1", "建议L2") if not x[c].strip()]
+    fake_t2 = [dict(r) for r in t2]
+    fake_t2[0]["建议L2"] = ""
+    a61_inj = [(x["表英文名称"], c) for x in fake_t2
+               for c in ("建议L1", "建议L2") if not x[c].strip()]
+    add("A61", "表级件 建议L1/建议L2 双列非空（逐行·MUL-186 M2）", "0 空", len(a61_real),
+        not a61_real and len(a61_inj) > 0,
+        f"{len(t2)} 行逐行扫 建议L1/建议L2：实表命中 {a61_real[:5]}；"
+        f"注入反例（内存置空 row1 建议L2，不落盘）命中 {len(a61_inj)}≠0 → 可失败性成立")
+
     # ── 输出 ────────────────────────────────────────────────────
     ok = sum(1 for c in checks if c["ok"])
     bad = [c for c in checks if not c["ok"]]
@@ -529,9 +591,7 @@ def main():
     L.append("- 本件为 S0 快速版自证件（单件），机械面全绿；业务性判定不在本席职责（A12 已验产物无 S2 列）。")
     L.append("")
 
-    os.makedirs(AUD, exist_ok=True)
-    with open(RESULT, "w", encoding="utf-8") as f:
-        f.write("\n".join(L))
+    write_cert_atomic("\n".join(L))
 
     print(f"断言 {len(checks)} 项：PASS {ok} / FAIL {len(bad)}")
     for c in bad:
@@ -540,5 +600,44 @@ def main():
     return 0 if not bad else 1
 
 
+def write_cert_atomic(text):
+    """MUL-186 M3（加强项 a）：先写 .partial 再 os.replace 原子替换（先例 S1_执行脚本.py:355），
+    防写盘中断留下半截自证件被下游当有效证据。"""
+    os.makedirs(AUD, exist_ok=True)
+    part = RESULT + ".partial"
+    with open(part, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(part, RESULT)
+
+
+def write_abort_cert(exc, tb):
+    """MUL-186 M3（必做项 b）：断言中途异常时覆写显式失败态自证件
+    （首行 ABORT＋异常类型/摘要＋零 PASS 行；先例 S2_执行脚本.py write_abort_cert）。
+    下游解析器拿到明确 ERROR 行，不会把上一轮旧 PASS 件当本轮结果——
+    防「崩溃留旧 PASS 件」失效模式（同 MUL-168 P1／MUL-172 判例）。"""
+    L = ["ABORT —— S0 断言脚本异常中止：本轮 0 项断言完成，任何旧 PASS 计数不得采信",
+         "",
+         f"- 异常类型：**{type(exc).__name__}**",
+         f"- 异常摘要：{exc}",
+         "- 断言总数：**0**　通过 **0**　失败 **0**（本轮未产出任何断言结果，非 PASS 态）",
+         "",
+         "## 异常回溯（末 5 行）",
+         "",
+         "```",
+         *tb.rstrip().splitlines()[-5:],
+         "```",
+         ""]
+    write_cert_atomic("\n".join(L))
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except SystemExit:
+        raise
+    except Exception as _exc:  # MUL-186 M3 崩溃原子性：异常必须落在自证件上，禁静默留旧 PASS 件
+        import traceback
+        write_abort_cert(_exc, traceback.format_exc())
+        print(f"断言脚本异常中止（已写显式失败态自证件 → {RESULT}）："
+              f"{type(_exc).__name__}: {_exc}")
+        raise SystemExit(2)
