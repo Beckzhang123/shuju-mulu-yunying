@@ -51,6 +51,15 @@ BANNED = ["@", "、", "/", "；", ";", "（", "）", "(", ")"]
 PURE_LOGIC = re.compile(r"^[一-龥A-Za-z0-9_]+$")
 RISK_WORDS = re.compile(r"示例|demo|test|样例", re.I)
 
+# R-N1 沿用修正（QC 终检 09ca309·catalog-lead 05:25 裁定，ADJ 终检 FAIL 修复项）：
+# S7 将 2 表 L4 定为「信息」尾缀变体名（在册=否），而在册已有同 L3 子树实体
+# （进项影像导入批次 15 条属性／申报附列资料）——按 R-N1 旧名复用：挂靠在册原名、
+# 不立 L4 新增行；S5 序17/序19「无同名同构实体」自述经实查为假（审计说明登记）。
+R_N1_REMAP = {
+    "进项影像导入批次信息": "进项影像导入批次",
+    "申报附列资料模板信息": "申报附列资料",
+}
+
 # 【已撤销·20261110 04:1x】曾有人在本脚本插入 L2_DICT_CONVERGE（3 表→「采购履行交付」
 # 近义收敛，注记称 MUL-207 B2·catalog-lead 令）。lead 04:00 复验裁定**相反**：
 # R-N7（词典缺值不换值，ADJ-44@091826r 相关）＝值在册∧父级配对在册→枚举豁免、
@@ -166,7 +175,7 @@ def main(s7_commit: str, baseline: str = "a89f394"):
     for r in s7_rows:
         tab = r["表英文名称"]
         mounted = r["挂载状态"].startswith("建议挂载")
-        l4 = r["L4逻辑实体"].strip()
+        l4 = R_N1_REMAP.get(r["L4逻辑实体"].strip(), r["L4逻辑实体"].strip())
         ent_new = bool(l4) and l4 not in l4reg
         tables[tab] = {
             "s7序": r["序号"], "db": r["数据库名"], "cn": r["表中文名称"],
@@ -188,6 +197,8 @@ def main(s7_commit: str, baseline: str = "a89f394"):
             continue
         want = "新建" if d["ent_new"] else "沿用存量"
         got = merge.get(d["l4"], "缺")
+        if d["l4"] in R_N1_REMAP.values():
+            continue  # R-N1 修复裁定覆盖 S5 归并建议（QC 终检 FAIL 修复项，登记见审计说明）
         if got != want:
             mism.append(f"{d['l4']}: S7分类={want} 归并建议={got}")
     if mism:
