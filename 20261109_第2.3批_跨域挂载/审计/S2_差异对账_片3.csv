@@ -1,0 +1,17 @@
+﻿数据库名,表名,表中文名,存档终裁,本站终裁,差异类型,R-A21分类器原判,R-A19原判,是否非业务表(本站),差异理由,字段数
+outside_interface_db,tbl_platform_push_message,平台消息对接表,NORMAL,EXCLUDE,NORMAL→EXCLUDE,NORMAL,非业务表,是,推翻存档终裁 NORMAL：9 字段无任何业务标识（对照同库 platform_push_message 12 字段多出 ORDER_NO/SHOP_ID/STATUS），R-A21 推送状态-技术表族,9
+outside_interface_db,sysmgt_user,用户表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：字段仅账号/密码/邮箱/启用标志＋审计，零业务度量，§4.3#4 权限账户/登录凭据→非业务；R-A21 T2 权限账户族挂靠（不建 L3）,9
+outside_interface_db,sysmgt_privilege,人员授权表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：字段仅 USER_ID/ROLE_ID 双侧外键＋审计，零度量、零业务语义，§4.1 权限表→非业务；R-A21 T2 权限账户族,8
+outside_interface_db,sysmgt_resource_category,资源类别表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：code+name+desc 形态，供 sysmgt_authorization.RESOURCE_CATEGORY_CODE 引用，属权限资源字典；R-A21 T2 字典族,9
+app_dcp,dcp_mpush_sql_cfg,推送数据简报sql配置表,T1,T2,T1→T2,T1,报告数据表(T1),是,推翻存档终裁 T1：字段无指标值/统计期，仅 data_kpi_sql＋data_source＋job_handler 取数与推送规则；R-A21 名称「简报」信号为假阳，实质规则数据→T2,10
+crm_gateway,tbl_ip_control_policy,ip访问控制策略表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：字段为策略规则（app_key+cidr_ip）＋审计，零度量，R-A21 规则数据-决策表族→T2,10
+crm_gateway,tbl_group_variables,API环境变量表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：key-value＋状态＝§4.2 配置表形态；R-A21 T2 配置族,11
+crm_gateway,tbl_user,用户登录表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：仅 username/password 两字段＝§4.3#4 登录凭据→非业务（陷阱6 小表按实有字段最小语义判）；R-A21 T2 账户族,2
+crm_gateway,tbl_rate_control,流量控制表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：字段为限流参数（replenish_rate/burst_capacity）＝技术参数非业务度量；R-A21 规则数据-决策表→T2,13
+crm_gateway,tbl_stage_info,API环境管理,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：环境定义字典（stage_code+stage_name+stage_address）＋审计，无业务度量；R-A21 T2 字典族,12
+crm_gateway,tbl_api_group,API分组表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：分组字典（仅名称/描述＋审计），无业务语义；R-A21 T2 字典族,10
+crm_gateway,tbl_rate_api_relation_info,流量控制api关联表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：仅 rate_control_id/api_id/stage_code 三侧外键＋审计＝纯关联表（§4.1）；R-A21 规则数据-关联关系表→T2,11
+crm_gateway,tbl_ip_api_relation_info,ip访问控制api关联表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：仅 ip_control_id/api_id/stage_code 三侧外键＋审计＝纯关联表（§4.1）；R-A21 T2 关联关系表,10
+crm_gateway,tbl_group_stages,API环境管理,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：与 tbl_stage_info 同中文名（API环境管理），字段 diff＝少 stage_address/tenant_id 的变体，同判 T2（族内一致）,10
+mdm_db,ecommerce_brand_detail_mdm_relation,电商-主数据品牌关系表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：字段为两侧品牌编码＋状态＋转换标志，零度量零名称，§4.1 关联表→非业务；R-A21 规则数据-关联关系表→T2,11
+scs_tds,seal_info,报告模板表,NORMAL,T2,NORMAL→T2,NORMAL,非业务表,是,推翻存档终裁 NORMAL：源中文名「报告模板表」与字段语义不符（陷阱2），实为电子签章模板配置（field_type=person_sign/corp_seal/corp_seal_cross_page、position_keyword、open_corp_id）；R-A21 配置/模板→T2,13
