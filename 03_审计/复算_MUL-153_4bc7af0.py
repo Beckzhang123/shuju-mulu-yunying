@@ -331,6 +331,20 @@ rec('G4-4', 'G4 自证可失败性', '实测列为硬写常数（非复算值，
     f'实测列硬写={hard_measured}（A2/A13 的判据侧为真计算，仅展示串硬写）',
     '0（展示串应随判据值生成）', len(hard_measured) == 0)
 
+# A13 判据与标签一致性：标签称「89行逐格相等」，判据实为 inj_ok and is_ai.sum()==89
+a13_ok_args = {}
+for c in calls:
+    p = split_top('(' + c[4:-1] + ')')
+    aid = p[0].strip("('")
+    a13_ok_args[aid] = p[-1].rstrip(')').strip()
+a13_arg = a13_ok_args.get('A13', '')
+a13_own_compare = ("out.at[" in a13_arg) or ("==" in a13_arg and "is_ai" not in a13_arg)
+rec('G4-5', 'G4 自证可失败性', 'A13 判据与标签一致性（标签称「89行三列逐格相等」）',
+    '源码解析 A13 末实参 + 覆盖面复核（是否由 A4 代偿）',
+    f"A13 判据={a13_arg}；自身含逐格比较={a13_own_compare}；"
+    f"值保真实由 A4（267 对集合包含）代偿",
+    '判据应与标签一致（须自含 89×3 逐格比较）', a13_own_compare)
+
 # ---------- G5 源注释可疑 ----------
 DUP = re.compile(r'期期|年年|月月|日日')
 ENUM = re.compile(r'默认\s*\d|\d+\s*为[A-Z]|\d-\S+，\d-|例：|\.\.\.$')
