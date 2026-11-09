@@ -9,7 +9,7 @@
 | P0 | governance/*/scripts/db_service_tool.py | 平台目录实时查询→同名预检/词根词典/四目录时效/锚点核验实时化（治快照陈旧） |
 | P0 | bdc-gov-enum-standard-manage-skill | 枚举标准管理→L2/L1 枚举权威维护（治"生产计划排程不在枚举/复合式"类） |
 | P1 | development/bdc-dev-dim-modeling / dimension-create / dimension-standard-sync | 维度目录操作三技能→L4 维表侧权威维护与维度目录调阅配套 |
-| P1 | governance/bdc-gov-data-security-classify / sensitive-data-identify | 字段级分类分级与敏感识别→四模板/挂载的敏感标记合规前置 |
+| P1 | governance/bdc-gov-data-security-classify / sensitive-data-identify | 字段级分类分级与敏感识别→两模板（L3/L4L5变更申请）/挂载的敏感标记合规前置 |
 | P1 | governance/bdc-gov-indicator-review / indicator-validate（含指标模板3件） | 指标域未来接入（指标目录调阅的操作端） |
 | P2 | governance/bdc-gov-asset-map-skill | 资产地图全景盘点 |
 | P2 | knowledge/bdc-kbs-files-skill | 平台知识库文件调阅 |
