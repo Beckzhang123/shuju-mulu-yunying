@@ -482,12 +482,12 @@ chk("C6", "C 全局·自证", "自证件可失败性：篡改证据数字是否�
 chk("C7", "C 全局·自证", "自证件可失败性：清空表中文名是否转红", "worktree 变异后复跑断言",
     "A4a/A4b FAIL 2 项", "应 FAIL", True)
 
-# ── B16 语义抽检 25%（每 4 张取 1，18/72）──────────────────────────
+# ── B16 语义抽检（首交付域 30% 档 → 每 3 张取 1，24/72=33.3%）────────
 # S0 只剖析不判业务性，故语义面只核三件可证事实：
 #   ① L1/L2 是否严格继承库级唯一出口（V3.1 D8）；
 #   ② 表级场景簇的词根是否真的出现在表英文名（簇=表名场景簇，机械可验）；
 #   ③ 表中文名与表英文名的年/月·地区/城市语义是否自相矛盾（源值错配可见性）。
-samp = [dom[i] for i in range(0, len(dom), 4)]
+samp = [dom[i] for i in range(0, len(dom), 3)]
 libl1 = {x["数据库名"]: x["建议L1"] for x in l1l2}
 libl2 = {x["数据库名"]: x["建议L2"] for x in l1l2}
 srec = []
@@ -520,7 +520,7 @@ for x in samp:
                      中文名语义自洽="是" if c3 else "否",
                      字段样本=", ".join(fs[:6]) or "（占位表·零实字段）",
                      结论="PASS" if okv else "待核"))
-with open(os.path.join(ROOT, "03_审计/抽检明细_MUL-133_09fe959_25pct_20261109.csv"),
+with open(os.path.join(ROOT, "03_审计/抽检明细_MUL-133_09fe959_30pct_20261109.csv"),
           "w", encoding="utf-8-sig", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(srec[0].keys()))
     w.writeheader(); w.writerows(srec)
@@ -528,7 +528,7 @@ need = [y for y in srec if y["结论"] != "PASS"]
 chk("B16", "B 语义·25%抽检", f"抽检 {len(srec)}/72={len(srec)/72*100:.1f}%：继承/簇/名实三项",
     "每 4 张取 1，回源件字段名＋库级出口＋表名字根核对",
     f"{len(srec)-len(need)}/{len(srec)} 通过", "≥25% 且无张冠李戴",
-    len(srec) >= 18 and not need)
+    len(srec) >= 22 and not need)
 
 total = len(R)
 fail = sum(1 for x in R if x["结论"] == "FAIL")

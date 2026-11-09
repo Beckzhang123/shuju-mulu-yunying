@@ -1,0 +1,25 @@
+﻿序号,数据库名,表英文名称,表中文名称,建议L1,建议L2,表级场景簇,继承库级出口,簇与表名词根一致,中文名语义自洽,字段样本,结论
+1,ai_label,data_batch_relation,数据批次映射表,信息科技,（待定）参考候选 数据管理,（无）,是,是,是,"id, gmt_create, gmt_modified, data_record_id, task_id, batch_id",PASS
+4,ai_label,produce_activity_node,生产活动节点表,信息科技,（待定）参考候选 数据管理,AI标注产线,是,是,是,"id, gmt_create, gmt_modified, produce_activity_node_code, produce_activity_node_desc, create_operator",PASS
+7,ai_label,user_organization_relation,用户组织关联表,信息科技,（待定）参考候选 数据管理,组织与地区主数据,是,是,是,"id, gmt_create, gmt_modified, user_id, organize_id, role_name",PASS
+10,cms,brand_publicity_city_year,品宣-管理城市按年汇总,零售,门店运营,品宣推广,是,是,是,"last_market_amt, zone_name, brand_unit_no, managing_city_name, zone_no, years",PASS
+13,cms,brand_publicize_annual,品牌宣传年度表,零售,门店运营,品宣推广,是,是,是,"zone_no, brand_unit_name, current_sales_amount, month_no, same_period_sales_amount, same_period_expense",PASS
+16,cms,exhibition_sale_detail_zone_year,展卖明细-地区按年汇总,零售,门店运营,展卖分析,是,是,是,"brand_unit_name, sale_amt, brand_unit_no, years, market_cost_amt, profit_amt",PASS
+19,cms,exhibition_sale_head_zone_month,展卖分析-地区按月汇总,零售,门店运营,展卖分析,是,是,是,"zone_no, last_month_sale_amt, b_sale_amt, brand_unit_no, last_sale_amt, sale_amt",PASS
+22,cms,expence_details_zone_year,费用明细-地区按年汇总,零售,门店运营,市场费用,是,是,是,"operate_no, zone_name, operate_zone_no, zone_project_expence_amt, project_expence_amt, head_project_expence_amt",PASS
+25,cms,expence_progress_zone_month,费用进度-地区按月汇总,零售,门店运营,市场费用,是,是,是,"years_month, budget_expence_amt, brand_unit_no, operate_no, actual_expence_amt, head_budget_expence_amt",PASS
+28,cms,expence_summary_city_year,费用汇总-管理城市按年汇总,零售,门店运营,市场费用,是,是,是,"zone_no, zone_name, daily_expence_amt, head_expence_amt, years, brand_unit_name",PASS
+31,cms,linkage_anniv_city_month,多品联动&周年庆-管理城市按月汇总,零售,门店运营,多品联动与周年庆,是,是,是,"all_amt, anniv_channel_num, years_month, all_market_amt, linkage_market_amt, linkage_cost_amt",PASS
+34,cms,linkage_anniv_zone_year,多品联动&周年庆-地区按年汇总,零售,门店运营,多品联动与周年庆,是,是,是,"all_market_amt, linkage_channel_num, years, zone_name, all_sale_amt, anniv_market_amt",PASS
+37,cms,market_vm_city_year,市场VM分析-管理城市按年汇总,零售,门店运营,市场VM,是,是,是,"zone_name, channel_name, a_vm_amt, s_vm_amt, b_vm_amt, c_vm_amt",PASS
+40,cms,market_vm_zone_year,市场VM分析-地区按月汇总,零售,门店运营,市场VM,是,是,否,"zone_no, brand_unit_name, years, channel_name, c_vm_store_qty, brand_unit_no",待核
+43,etcloud,sb_mb_dq_r,模板地区关系表,财务管理,税务管理,税务申报与模板,是,是,是,（占位表·零实字段）,PASS
+46,etcloud,sms,申报RPA接收短信表,财务管理,税务管理,税务申报与模板,是,是,是,（占位表·零实字段）,PASS
+49,etcloud,sys_region_department,区域表与部门编码关系表,财务管理,税务管理,组织与地区主数据,是,是,是,（占位表·零实字段）,PASS
+52,ias,bs_pro_keyword_seg_rel,商品和热搜词分词关系表,商品采购,（待定）参考候选 管理商品目录,商品属性与分词,是,是,是,（占位表·零实字段）,PASS
+55,lemai_db,tbl_lemai_history_point_data,用户复制的历史文案内容,零售,电商运营,文案与素材,是,是,是,（占位表·零实字段）,PASS
+58,retail_pgs,practice_good_record_report,练货测评表,零售,门店运营,练货与过款,是,是,是,（占位表·零实字段）,PASS
+61,rpa_db,tbl_rpa_processing_result,电商RPA-数据拉取结果标签表,待定,（待定）参考候选 电商运营,电商RPA采集,是,是,是,（占位表·零实字段）,PASS
+64,scs_cpp,biz_project_plan,项目计划表,商品采购,工程项目采购,项目与流程,是,是,是,（占位表·零实字段）,PASS
+67,scs_qms,scmp_dict,scmp字典表,生产制造,品质控制,字典与配置,是,是,是,（占位表·零实字段）,PASS
+70,shop_ms_se,im_project,IM项目表,零售,渠道管理,项目与流程,是,是,是,（占位表·零实字段）,PASS
