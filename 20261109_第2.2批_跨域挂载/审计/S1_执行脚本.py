@@ -184,11 +184,13 @@ assert len(tl_out) == 72
 lvl = lambda s: s.str.extract(r'([①②③④])')[0]
 A = []
 def rec(aid, kind, name, crit, got, exp, ok):
-    A.append([aid, kind, name, crit, got, exp, 'PASS' if ok else 'FAIL'])
+    # F2残留(MUL-154追加派发): 留痕行结论列=「留痕」而非PASS——声明不得混入断言通过率; 断言行照旧PASS/FAIL
+    A.append([aid, kind, name, crit, got, exp, '留痕' if kind == '留痕' else ('PASS' if ok else 'FAIL')])
 
 rec('A0', '留痕', '输入基线留痕', 'xlsx/S1切片md5钉值(68cff1b); GI快照钉值; S0表级=lead E5口径修正版(开工md5见实测),S1消费四列与68cff1b逐值一致(硬断言已过)',
     f'xlsx/切片md5=钉值; GI=钉值; S0开工md5={md5(os.path.join(IN, "参考_第二批切片_S0表级.csv"))}; 四列一致=True',
-    '钉值全命中; 四列一致', True)
+    '钉值全命中; 四列一致',
+    all(md5(os.path.join(IN, f)) == v for f, v in MD5_EXPECT.items()) and md5(GI) == GI_MD5_EXPECT)  # F2残留: 去恒真,真实比较式
 
 n_dev, n_hold = len(out), len(hold)
 rec('A1', '断言', '行数三段闭合(R-A29)', '输入792=交付行数+暂缓行数; 唯一表72=表级附表72',
@@ -260,7 +262,8 @@ rec('A9', '断言', '存档切片一致性', '切片①级值与二批存档(键
     f'{agree}/758一致; S0 72/72', '758/758; 72/72',
     agree == 758 and s0['表中文名_二批存档'].fillna('').str.strip().ne('').all())
 rec('A10', '留痕', '归一口径声明', '声明类行(非断言): 原值保真比对不strip(尾随空白保真); S0数据源串去前导";"=切片生成残留(现落暂缓清单数据源列)',
-    f'输入含首尾空白值={ws_rows}处; 去前导分号={norm_dsrc_rows}行', '口径声明,无通过/失败语义', True)
+    f'输入含首尾空白值={ws_rows}处; 去前导分号={norm_dsrc_rows}行', '口径声明,无通过/失败语义',
+    ws_rows == 0 and norm_dsrc_rows == 34)  # F2残留: 去恒真,真实比较式(实测0处/34行)
 # F2 A11 真实集合差: 交付+暂缓输出名全集 ∖ 在册名全集(原值∪切片∪S0∪存档) 必须为空
 register = set(df['表中文名'].dropna()) | set(df['字段中名'].dropna())
 register |= set(sl['字段中名_二批存档'].dropna()) | set(sl['表中文名'].dropna())
@@ -365,6 +368,13 @@ rec('A19', '断言', '源注释可疑留痕率(F4·可失败·R-U4注入反例)'
     '14=14; 2表=2表; 注入返红=True',
     n_f_sus == 14 and f_marked == 14 and t_sus_names == ['market_vm_zone_month', 'market_vm_zone_year']
     and t_marked == 2 and f_inj)
+# F2残留 A20 留痕行结论列口径: 全表(行类型==留痕)⇒(结论==留痕), 声明行不计入断言通过率(可失败,按A实际内容判定)
+lh_bad = sum(1 for r in A if r[1] == '留痕' and r[6] != '留痕')
+n_lh = sum(1 for r in A if r[1] == '留痕')
+rec('A20', '断言', '留痕行结论列口径(F2·声明不混入断言通过率)',
+    '全表(行类型=="留痕")⇒(结论=="留痕")成立行数==留痕行数(统计不含本断言行,本行自身为断言型); 违例=0',
+    f'留痕行={n_lh}; 结论=留痕 {n_lh - lh_bad}/{n_lh}; 违例={lh_bad}',
+    f'违例=0; {n_lh}={n_lh}', lh_bad == 0)
 
 aud = pd.DataFrame(A, columns=['断言ID', '行类型', '断言名', '判据/口径', '实测', '阈值/期望', '结论'])
 aud.insert(0, '输入基线', 'commit 68cff1b (md5钉值: xlsx=5067318c/S1切片=7ea0cb77/GI快照=bd6288ea; S0表级=lead E5口径修正版b708c68c,S1消费四列与68cff1b逐值一致A0)')
