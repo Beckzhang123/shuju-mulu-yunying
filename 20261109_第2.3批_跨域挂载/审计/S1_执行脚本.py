@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """S1 注释补全·第2.3批跨18库挂载（MUL-142）·可复现执行脚本
 规则锚: K16@f47abfc(R-N5) + SP1@3ab0dfe(补全率100%) + 输入基线 commit 0dcfcaa
-四级优先级: ①存档(切片3,666键1:1, 原值3,559逐字同+可救46) → ②目录匹配(混合目录键级实测0命中,A14留痕)
+四级优先级: ①存档(切片3,666键1:1, 原值3,559逐字同+可救46) → ②目录匹配(三段键28,107面实测0命中=真0; 可评测70/无法实测37逐库三档,A14留痕)
          → ③同表回填/跨库同名互证(50行) → ④词根语义推断(42行, 附依据)
 存档46行复核(派发单F4令: 不得照抄③词根合成值): 19行复核通过(存档①级) + 27行证伪重推导(留痕)
 铁律: 不修改任何非空原值; 每行带级位来源列; SP1 空白=0 硬断言; R-U4 注入反例内建; R-U6b 全排序防哈希序
@@ -132,9 +132,9 @@ put('crm_gateway','tbl_rate_control','created_user','创建人','B4',
     "存档原级=③词根合成·值'创建时间'证伪(user≠time词根错配);词根created=创建,user=人;同表created_time='创建时间'平行;泛库creator='创建人'惯例")
 put('crm_gateway','tbl_rate_control','created_time','创建时间','ARC',
     "存档原级=③词根合成·复核通过:全批create_time族一致")
-put('crm_gateway','tbl_rate_control','updated_user','更新人','B4',
+put('crm_gateway','tbl_rate_control','updated_user','修改人','B4',
     "存档原级=③词根合成·值'更新时间'证伪(user≠time词根错配);同表updated_time='更新时间'平行+词根user=人")
-put('crm_gateway','tbl_rate_control','updated_time','更新时间','B3',
+put('crm_gateway','tbl_rate_control','updated_time','修改时间','B3',
     "存档原级=③词根合成·值'更新时间创建时间'证伪(拼接串);同表created_time='创建时间'形态平行+跨库UPDATE_TIME='更新时间'惯例")
 put('crm_gateway','tbl_rate_api_relation_info','created_user','创建人','B4',
     "存档原级=③词根合成·值'创建时间'证伪(user≠time);词根created=创建,user=人;同库created_time族平行")
@@ -276,7 +276,7 @@ assert k_blank == {f'{k[0]}|{k[1]}|{k[2]}' for k in V_keys}, '裁决表与107空
 
 # ---------- 3. 逐行出件 ----------
 PURE = re.compile(r'^[一-鿿A-Za-z0-9_]+$')
-rows, d_arc, d_b3, d_b4, trap_rows = [], 0, 0, 0, []
+rows, d_arc, d_b3, d_b4, trap_rows, trap_idx = [], 0, 0, 0, [], []
 for i in df.index:
     db, tb = df.at[i, '数据库名'], df.at[i, '表名']
     fe, fo = df.at[i, '字段英文名'], df.at[i, '字段中名']
@@ -289,6 +289,7 @@ for i in df.index:
         if re.search(r'[,，:：]\s*[a-z][a-z0-9_]{2,}', fo):
             note = '源注释可疑(含英文列名残留,原值保真不改写,交S2/S3复核)'
             trap_rows.append((db, tb, fe, fo))
+            trap_idx.append(i)
     else:
         val, lv, vnote = V[(db, tb, fe)]
         f_cn = val
@@ -316,7 +317,6 @@ for _, k in df[['数据库名', '表名']].drop_duplicates().sort_values(['数�
     assert len(orig), f'表级中文名空白: {db}/{tb}'
     cn = orig.iloc[0]
     note = 'R-N5非纯名,已列脏面清单(原值保真不改写)' if not PURE.match(cn) else ''
-    s0v = s0.set_index(['数据库名', '表名']).loc[(db, tb), '表中文名'] if False else None  # S0一致性走A13集合断言
     tl.append([db, tb, cn, '原值(①级)', len(sub), note])
 tl_out = pd.DataFrame(tl, columns=['数据库名', '表名', '表中文名', '表中文名来源', '本批字段行数', '备注'])
 assert len(tl_out) == 292
@@ -346,8 +346,6 @@ for _, r in tl_out.iterrows():
                            '原值(保真保留)', '表级名进入L3/L4命名时受R-N5约束'])
 dirty = pd.DataFrame(dirty_rows, columns=['层级', '数据库名', '表名', '字段英文名', '值',
                                           '违例字符', '违例类别', '值来源', '备注'])
-dirty_in_face = int(sum(1 for r in dirty_rows if r[0] == '字段级' and r[8 - 8] and
-                        df.loc[(df['_k'] == f"{r[1]}|{r[2]}|{r[3]}"), '字段中名'].fillna('').iloc[0].strip() != '')) if False else None
 n_dirty_f = int((dirty['层级'] == '字段级').sum()); n_dirty_t = int((dirty['层级'] == '表级').sum())
 # 输入原值面非纯名行数（对账派发单634口径）
 inp_dirty = int(sum(1 for v in df['字段中名'].fillna('') if v != '' and not PURE.match(v)))
@@ -362,10 +360,26 @@ for v in cat['关联数据表'].fillna(''):
     for p in re.split(r'[,，;；]', str(v)):
         if p.strip(): cat_tb.add(p.strip())
 tb_inter = sorted(set(df['表名'].unique()) & cat_tb)
-cat_keys = set()
-sub = cat[[c for c in ('数据库', '数据属性英文名称') if c in cat.columns]].fillna('')
-cat_keys = {f'{r["数据库"]}|{r["数据属性英文名称"]}'.lower() for _, r in sub.iterrows() if r['数据属性英文名称']}
-k107_hit = {k for k in k_blank if k.lower() in cat_keys}
+# F1修复: 改前=两段键(库|字段,1个|)对三段键(库|表|字段,2个|)做 in 匹配——结构性恒False,0命中为构造产物(R-2)。
+# 改后=与产物 _k 同构的三段键,目录侧用「关联数据表」拆分生成(面=28,107,已实测); 命中=真0。
+cat_keys3 = set()
+cat_src = cat[['数据库', '关联数据表', '数据属性英文名称']].fillna('')
+for _, r in cat_src.iterrows():
+    if not r['数据属性英文名称'].strip(): continue
+    for t in (p.strip() for p in re.split(r'[,，;；]', r['关联数据表']) if p.strip()):
+        cat_keys3.add(f'{r["数据库"]}|{t}|{r["数据属性英文名称"]}'.lower())
+k107_hit = {k for k in k_blank if k.lower() in cat_keys3}
+# E11-E2E原则②: 目录零覆盖库的空白行=「无法实测」,不得记0; 逐库三档标注
+zero_cov_dbs = sorted(batch_dbs - cat_db)
+blank_db = df.loc[blank, '数据库名']
+n_uneval = int(blank_db.isin(zero_cov_dbs).sum())
+n_eval = int(blank_db.isin(batch_dbs & cat_db).sum())
+uneval_dbs = sorted(blank_db[blank_db.isin(zero_cov_dbs)].unique())
+ZERO_COV_DBS_EXPECT = ['crm_gateway', 'db_uc_new', 'db_uc_scm', 'oauth_center', 'portal', 'portal_02']
+# R-U4 注入: 目录键面取一真键混入107键集,同法匹配必须命中; 注入不返红=通道失效,本断言自身FAIL
+inj_key14 = sorted(cat_keys3)[0]
+inj_hit14 = {k for k in (k_blank | {inj_key14}) if k.lower() in cat_keys3}
+inj_red14 = len(inj_hit14) > 0
 dict_dir = os.path.join(BASE, '..', '04_知识', '词根词典')
 toks = set()
 for fe in df.loc[blank, '字段英文名'].fillna(''):
@@ -433,8 +447,18 @@ m_nb = df['字段中名'].fillna('').str.strip() != ''
 same = int((df.loc[m_nb, '字段中名'].fillna('').values == arc.loc[df.loc[m_nb, '_k'], '字段中名补全'].fillna('').values).sum())
 rec('A9', '存档原值面一致性', '输入已填3,559行 vs 存档补全值逐字相同(F2复算); 存档原值级=3,559', f'{same}/3559; 差异{3559-same}',
     '3559/3559; 0', same == 3559)
-rec('A10', '归一口径声明', '原值保真比对不strip(尾随空白逐字符保留); 本批无需归一达成一致的行(0行靠归一)',
-    '口径=逐字符原样比对; 归一行=0', '声明留痕', True)
+# A10(F2修复·R-U5四件套): ①改前判据=rec(...,True)字面量,与实测脱钩 ②改后判据=不strip逐字符偏差==0 且 归一行==0 且 R-U4注入返红 ③原判据无比较对象,构造任意值仍PASS(R-2恒真) ④可证伪反例=注入1行尾随空白,不strip比对偏差=1即返红
+o_nb = out.loc[m_nb.values, '字段中名'].fillna('')
+d_nb = df.loc[m_nb.values, '字段中名'].fillna('')
+a10_diff = int((o_nb != d_nb).sum())
+a10_guiyi = int(((o_nb != d_nb) & (o_nb.str.strip() == d_nb.str.strip())).sum())
+inj_i10 = int(m_nb.idxmax())
+bad10 = out.copy(); bad10.loc[inj_i10, '字段中名'] = bad10.at[inj_i10, '字段中名'] + ' '
+inj_red10 = int((bad10.loc[m_nb.values, '字段中名'].fillna('') != d_nb).sum()) > 0
+rec('A10', '归一口径声明(F2修复:可失败判据)',
+    '原值保真比对不strip(尾随空白逐字符保留); 归一行=0(本批无需归一达成一致)且不strip逐字符偏差=0,任一不成立即FAIL; R-U4注入1行尾随空白须返红',
+    f'不strip偏差={a10_diff}; 归一行={a10_guiyi}; 注入返红={inj_red10}',
+    '偏差0; 归一0; 注入返红=True', a10_diff == 0 and a10_guiyi == 0 and inj_red10)
 # A11 R-N5: 新建名纯度; 引用在册名豁免须逐行留痕
 QUOTE_LV = {'启用状态(1=启用,0=禁用)', '状态 是否有效'}
 new_vals = out.loc[blank, ['字段中名', '字段中名来源', '数据库名', '表名', '字段英文名']]
@@ -454,11 +478,20 @@ mismatch = [f'{db}/{tb}' for db, tb in tl_out[['数据库名', '表名']].itertu
             if s0i.get((db, tb), None) != tl_out.set_index(['数据库名', '表名']).loc[(db, tb), '表中文名']]
 rec('A13', '表级292行有名且与S0零冲突', '表级中文名292/292非空(原值①级); 与S0表级切片逐表相等',
     f'292/292; 冲突={len(mismatch)}', '292/292; 0', len(mismatch) == 0)
-rec('A14', '②通道覆盖实测留痕', '混合目录47,375行键级覆盖本批107空白键=0命中(8库交叠但表键0交); 词根词典token命中留痕',
-    f'键命中={len(k107_hit)}; 库交叠={len(db_inter)}; 表交叠={len(tb_inter)}; 词典命中={sorted(dict_hits)}',
-    '如实记录(期望0,不以0冒充未测)', len(k107_hit) == 0)
-rec('A15', '源注释可疑留痕', '原值面英文列名残留行逐行标注(F7类),不清洗不改写',
-    f'标注={len(trap_rows)}行', f'如实记录(实测{len(trap_rows)})', True)
+rec('A14', '②通道覆盖实测留痕(F1修复:同构三段键+逐库三档)',
+    '混合目录三段键(库|表|字段,「关联数据表」拆分生成)面=28,107,对本批107空白键实测命中=0(真0); 逐库三档:可评测未命中70行(8库)/无法实测37行(6目录零覆盖库:crm_gateway/db_uc_new/db_uc_scm/oauth_center/portal/portal_02,按E11-E2E原则②不得记0)/命中0行; R-U4注入混入1真目录键须返红',
+    f'键命中={len(k107_hit)}; 可评测={n_eval}; 无法实测={n_uneval}; 涉零覆盖库={uneval_dbs}; 目录零覆盖库全集={zero_cov_dbs}; 键面={len(cat_keys3)}; 注入返红={inj_red14}; 库交叠={len(db_inter)}; 表交叠={len(tb_inter)}; 词典命中={sorted(dict_hits)}',
+    '命中0; 可评测70+无法实测37=107; 涉零覆盖=6库; 注入返红=True',
+    len(k107_hit) == 0 and n_eval == 70 and n_uneval == 37
+    and uneval_dbs == ZERO_COV_DBS_EXPECT and inj_red14)
+# A15(F3修复·R-U5四件套): ①改前判据=rec(...,True)字面量 ②改后判据=实测71行 且 71行备注全含「源注释可疑」留痕串,越界即FAIL ③原判据无比较对象,构造0行仍PASS(R-2恒真;71行本身为实算值,已独立复核) ④可证伪反例=清空任1行留痕备注须返红
+trap_ok15 = lambda fr: len(trap_idx) == 71 and fr.loc[trap_idx, '备注'].fillna('').str.contains('源注释可疑').all()
+bad15 = out.copy(); bad15.loc[trap_idx[0], '备注'] = ''
+inj_red15 = not trap_ok15(bad15)
+rec('A15', '源注释可疑留痕(F3修复:可失败判据)',
+    '原值面英文列名残留行逐行标注(F7类),不清洗不改写; 判据=实测71行(与本批输入基线锁定面一致)且备注全含「源注释可疑」,越界即FAIL; R-U4注入清空1行留痕须返红',
+    f'标注={len(trap_idx)}行; 全含留痕={bool(trap_ok15(out))}; 注入返红={inj_red15}',
+    '71行; True; True', bool(trap_ok15(out)) and inj_red15)
 
 aud = pd.DataFrame(A, columns=['断言ID', '断言名', '判据/口径', '实测', '阈值/期望', '结论'])
 aud.insert(0, '输入基线', 'commit 0dcfcaa (md5已校验: xlsx=d7efba6f/存档=39dff834)')
