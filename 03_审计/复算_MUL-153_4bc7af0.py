@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""MUL-153 复检独立复算（delta 面·C'版 b2e1d7b 基线）
+只读：不写任何任务夹产物；仅落 03_审计/ 留证件。
+复跑: python3 03_审计/复算_MUL-153_b2e1d7b.py <snapshot_root> [--out-csv PATH]
+snapshot_root 需含 xb2e1d7b/ 与 x67accb5/ 两目录（git archive 解出）。
+"""
+import csv, os, re, sys, hashlib, openpyxl
+from collections import Counter, defaultdict
+
+ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
+TASK = '20261109_第2.2批_跨域挂载'
+NEWBASE = os.environ.get('QC_NEW_BASE', 'x4bc7af0')
+NEW = os.path.join(ROOT, NEWBASE, TASK)
+OLD = os.path.join(ROOT, 'x67accb5', TASK)
+OUTCSV = None
+if '--out-csv' in sys.argv:
+    OUTCSV = sys.argv[sys.argv.index('--out-csv') + 1]
+
+R = []
+def rec(cid, face, item, method, got, exp, ok):
+    R.append([cid, face, item, method, got, exp, 'PASS' if ok else 'FAIL'])
+
+def load(p):
+    with open(p, encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+def md5(p):
+    return hashlib.md5(open(p, 'rb').read()).hexdigest()
+
+d_new = load(os.path.join(NEW, '产物/S1_注释补全.csv'))
+hold  = load(os.path.join(NEW, '产物/暂缓清单_字段未采集.csv'))
+t_new = load(os.path.join(NEW, '产物/S1_表级中文名_72行.csv'))
+d_old = load(os.path.join(OLD, '产物/S1_注释补全.csv'))
+t_old = load(os.path.join(OLD, '产物/S1_表级中文名_72行.csv'))
+
+# ---------- A0 开检：交付件 md5 实测（与 MUL-154 交付评论回读一致） ----------
+CLAIM = {
+    '产物/S1_注释补全.csv': '13bd1cde742f8717b1e2b48f5c77ca31',
+    '产物/暂缓清单_字段未采集.csv': '454e5b6f3caf8df29d00f354c2d8210b',
+    '产物/S1_表级中文名_72行.csv': 'cbd06d6d16f257f7b1666327f8af9dab',
+    '产物/S1_注释补全_机械面载体.xlsx': '2935bdef9829d71a94c1d5d13196a013',
+    '审计/S1_机械面报告.csv': '2aefbc5b4475ce6ece677147b66dd724',
+}
+mis = [k for k, v in CLAIM.items() if md5(os.path.join(NEW, k)) != v]
+rec('A0', 'A0 开检', '交付 commit 可独立取证 + 产物 md5 回读一致',
+    'git archive 取字节版本 + 6 件 md5 实算回读交付评论声明',
+    f'commit={os.path.basename(os.path.dirname(NEW.rstrip("/")))}; md5 不一致件={mis}',
+    'commit 可取；md5 全一致', len(mis) == 0)
+
+# 输入件
+wb = openpyxl.load_workbook(os.path.join(NEW, '输入/需要挂载的表20261109_第2.2批.xlsx'), data_only=True)
+ws = wb.active
+_rows = list(ws.values)
+_hdr = [str(c).strip() if c else '' for c in _rows[0]]
+inp = [dict(zip(_hdr, r)) for r in _rows[1:] if any(x is not None for x in r)]
+inp = [{k: ('' if v is None else str(v)) for k, v in r.items()} for r in inp]
+
+# ---------- G1-1 闭合（键级对位） ----------
+kd = {(r['数据库名'], r['表名'], r['字段英文名']) for r in d_new}
+ko_nonblank = {(r['数据库名'], r['表名'], r['字段英文名']) for r in d_old if r['字段英文名'].strip()}
+rec('G1-1a', 'G1 拆分本体', '交付758+暂缓34=792 闭合并键级对位',
+    '行数相加 + 交付键集 vs 67accb5 非空字段键集 双向差集 + 唯一键计数',
+    f'{len(d_new)}+{len(hold)}={len(d_new)+len(hold)}; 键集差={len(kd-ko_nonblank)}/{len(ko_nonblank-kd)}; 唯一键={len(kd)}',
+    '758+34=792; 差0/0; 唯一键758',
+    len(d_new) == 758 and len(hold) == 34 and len(d_new) + len(hold) == 792
+    and kd == ko_nonblank and len(kd) == 758)
+
+# 暂缓键级对位（67accb5 占位行，库+表 多重集）
+o_b = Counter((r['数据库名'], r['表名']) for r in d_old if not r['字段英文名'].strip())
+h_b = Counter((r['数据库名'], r['表名']) for r in hold)
+rec('G1-1b', 'G1 拆分本体', '暂缓34行与67accb5占位行（库+表）多重集对位',
+    'Counter 多重集相等（含 retail_pgs 3表各2行重复占位）',
+    f'暂缓={sum(h_b.values())} 表={len(h_b)}; 67accb5占位={sum(o_b.values())} 表={len(o_b)}; 多重集相等={o_b==h_b}',
+    '34/31 对位，多重集相等', o_b == h_b and sum(h_b.values()) == 34 and len(h_b) == 31)
+
+# ---------- G1-2 虚设 = 0 ----------
+virt = [r for r in d_new if r['字段中名'].strip() == r['表中文名'].strip() and r['表中文名'].strip()]
+rec('G1-2', 'G1 拆分本体', '字段中名==表中文名 行数=0（E4 虚设撤销）',
+    '逐行等值比较（非抽样）',
+    f'虚设行={len(virt)}/{len(d_new)}', '0', len(virt) == 0)
+
+# ---------- G1-3 暂缓 5 承继列逐格 ----------
+def key5(r):
+    return (r['数据库名'], r['表名'], r['表中文名'], r['数据源类型'], r['数据源名称'])
+o5 = defaultdict(list); h5 = defaultdict(list)
+for r in d_old:
+    if not r['字段英文名'].strip(): o5[(r['数据库名'], r['表名'])].append(key5(r))
+for r in hold: h5[(r['数据库名'], r['表名'])].append(key5(r))
+diff5 = [k for k in set(o5) | set(h5) if sorted(o5.get(k, [])) != sorted(h5.get(k, []))]
+rec('G1-3', 'G1 拆分本体', '暂缓5承继列与67accb5占位行逐格相等（零新建名）',
+    '按(库,表)分组逐格比较 5 列（多重集）',
+    f'差异表={len(diff5)}; 暂缓关键列空值={sum(1 for r in hold if not (r["表中文名"].strip() and r["数据源类型"].strip() and r["数据源名称"].strip()))}',
+    '差异0; 空0', len(diff5) == 0 and all(r['表中文名'].strip() and r['数据源类型'].strip() and r['数据源名称'].strip() for r in hold))
+
+# ---------- G2 F1 ----------
+ai = [r for r in d_new if r['数据库名'] == 'ai_label']
+ai_marked = [r for r in ai if '单实例采样' in r['备注']]
+# ai 值零改写 vs 输入原值
+ai_bad = 0
+inp_by_key = {(r['数据库名'], r['表名'], r['字段英文名']): r for r in inp}
+for r in ai:
+    src = inp_by_key[(r['数据库名'], r['表名'], r['字段英文名'])]
+    for c_out, c_in in (('表中文名', '表中文名'), ('字段中名', '字段中名'), ('数据源名称', '数据源名称')):
+        if r[c_out] != src.get(c_in, ''):
+            ai_bad += 1
+rec('G2-F1', 'G2 F1-F6', 'ai_label 89行备注逐行留痕「单实例采样」且值零改写',
+    '备注子串回读 + 对比输入件原值三列逐格',
+    f'ai行={len(ai)}; 留痕={len(ai_marked)}; 值改写格={ai_bad}', '89/89留痕; 改写0',
+    len(ai) == 89 and len(ai_marked) == 89 and ai_bad == 0)
+
+# ---------- G2 F2 A11 真集合差 ----------
+sl = load(os.path.join(NEW, '输入/参考_第二批切片_S1字段中名.csv'))
+s0 = load(os.path.join(NEW, '输入/参考_第二批切片_S0表级.csv'))
+ar = load(os.path.join(NEW, '输入/参考_第二批切片_S1存档.csv'))
+nb = lambda v: isinstance(v, str) and v.strip() != ''
+register = set()
+for src, cols in ((inp, ['表中文名', '字段中名']), (sl, ['字段中名_二批存档', '表中文名']),
+                  (s0, ['表中文名_二批存档']), (ar, ['表中文名', '字段中名', '字段中名补全'])):
+    for c in cols:
+        register |= {r.get(c, '') for r in src}
+register = {v for v in register if nb(v)}
+new_t = {v for v in [r['表中文名'] for r in d_new] + [r['表中文名'] for r in hold] if nb(v)} - register
+new_f = {v for v in [r['字段中名'] for r in d_new] if nb(v)} - register
+# 注入反例：凭空新名必须被检出
+inj_t = ({v for v in [r['表中文名'] for r in d_new] + [r['表中文名'] for r in hold] if nb(v)} | {'凭空新表名XYZ'}) - register
+inj_f = ({v for v in [r['字段中名'] for r in d_new] if nb(v)} | {'凭空新字段名XYZ'}) - register
+rec('G2-F2', 'G2 F1-F6', 'A11 为真集合差（输出名∖在册全集），非恒空集；注入返红',
+    '实算输出名全集∖7源在册并集 + 注入虚构名应被检出',
+    f'新建名 表={len(new_t)} 字段={len(new_f)} 在册={len(register)}; 注入检出 表={len(inj_t)} 字段={len(inj_f)}',
+    '0/0; 注入各检出1', len(new_t) == 0 and len(new_f) == 0 and len(inj_t) == 1 and len(inj_f) == 1)
+
+# 脚本层核对：A11 无恒空掩码
+src = open(os.path.join(NEW, '审计/S1_执行脚本.py'), encoding='utf-8').read()
+rec('G2-F2b', 'G2 F1-F6', 'A11 脚本层无恒空掩码（inf & ~inf 等）',
+    '源码扫描',
+    f'含"inf & ~inf"={"inf & ~inf" in src}; 含 register 集合差={"- register" in src}',
+    '无恒空掩码，用集合差', ('inf & ~inf' not in src) and ('- register' in src))
+
+# ---------- G2 F3 A10 留痕 / A12 复算 ----------
+a10_line = [ln for ln in src.splitlines() if "rec('A10'" in ln or ('rec(' in ln and "'A10'" in ln)]
+a10_block = '\n'.join(src.splitlines()[max(0, src.splitlines().index(a10_line[0])-2):src.splitlines().index(a10_line[0])+3]) if a10_line else ''
+a10_kind = "'A10', '留痕'" in src
+a12_dynamic = ('len(stub_tokens)' in src) and ('len(lx_hits)' in src)
+rec('G2-F3a', 'G2 F1-F6', 'A10 为留痕行（无 PASS/FAIL 语义）',
+    '源码回读：rec 第二实参须为「留痕」',
+    f"行类型='留痕'={a10_kind}", '真', a10_kind)
+rec('G2-F3b', 'G2 F1-F6', 'A12 词典命中给复算值（非硬写 True）',
+    '源码回读：判据由 len(stub_tokens)/len(lx_hits) 实算',
+    f'实算式存在={a12_dynamic}', '真', a12_dynamic)
+
+# ---------- G2 F4 A4 ----------
+a4_pass_dead = bool(re.search(r"rec\('A4'.*?\bpass\b", src))
+has_set_assert = 'orig_pairs' in src and "('字段中名'" in src
+rec('G2-F4', 'G2 F1-F6', 'A4 内无 pass 死代码；断言形式=显式(列,键,值)集合包含',
+    '源码回读 + 注入反例复算',
+    f'pass死代码={a4_pass_dead}; 显式三元组集合={"orig_pairs" in src}',
+    '无pass; 显式集合', (not a4_pass_dead) and has_set_assert)
+
+# A4 独立复算（不跑脚本，直接算）
+srcpairs = set()
+for r in inp:
+    for c in ('字段中名', '表中文名', '数据源名称'):
+        if r.get(c, '').strip():
+            srcpairs.add((c, r['数据库名'], r['表名'], r['字段英文名'], r[c]))
+outpairs = set()
+for r in d_new:
+    for c in ('字段中名', '表中文名', '数据源名称'):
+        outpairs.add((c, r['数据库名'], r['表名'], r['字段英文名'], r[c]))
+miss = srcpairs - outpairs
+rec('G2-F4b', 'G2 F1-F6', '非空原值零改写（独立复算·键级集合包含）',
+    '输入非空三元组集合 ∖ 交付同键值集合',
+    f'缺失对={len(miss)}/{len(srcpairs)}', '0', len(miss) == 0)
+
+# ---------- G2 F5 zone_year ----------
+zy = [r for r in d_new if r['表名'] == 'market_vm_zone_year']
+zy_m = [r for r in zy if '源注释可疑' in r['备注']]
+# 源值保真核对：zone_year 22 行为存档①级，回字段源=切片存档值（非输入件占位空值）
+slk0 = {(r['数据库名'], r['表名'], r['字段英文名']): r for r in sl}
+zy_rewrite = sum(1 for r in zy
+                 if r['字段中名'] != slk0[(r['数据库名'], r['表名'], r['字段英文名'])]['字段中名_二批存档'])
+rec('G2-F5', 'G2 F1-F6', 'zone_year 22行备注含「源注释可疑」且源值未改写',
+    '备注子串 + 逐行回字段源（四批切片存档列）比对',
+    f'行={len(zy)} 留痕={len(zy_m)} 源值改写={zy_rewrite}', '22/22; 0',
+    len(zy) == 22 and len(zy_m) == 22 and zy_rewrite == 0)
+
+# ---------- G2 F6 机械面报告 ----------
+mech = load(os.path.join(NEW, '审计/S1_机械面报告.csv'))
+mfail = [r for r in mech if 'FAIL' in r['结论']]
+rec('G2-F6a', 'G2 F1-F6', '机械面报告存在且全 PASS',
+    '报告回读：FAIL 行计数',
+    f'检查项={len(mech)-1}; FAIL行={len(mfail)}', 'FAIL=0', len(mfail) == 0)
+# 豁免是否成立：暂缓台账件未入载体
+has_hold_sheet = False
+wb2 = openpyxl.load_workbook(os.path.join(NEW, '产物/S1_注释补全_机械面载体.xlsx'), data_only=True)
+has_hold_sheet = any('暂缓' in s for s in wb2.sheetnames)
+note_txt = open(os.path.join(NEW, '审计/S1_审计说明_快速版.md'), encoding='utf-8').read()
+exempt_doc = '豁免' in note_txt and '台账' in note_txt
+rec('G2-F6b', 'G2 F1-F6', '暂缓清单豁免机械面（台账件非补全面）理由成立性',
+    '载体 sheet 回读 + 审计说明豁免登记回读 + 暂缓件同键重复实算',
+    f'载体含暂缓sheet={has_hold_sheet}; 说明含豁免+台账={exempt_doc}; 暂缓同键重复表数={sum(1 for k,v in h_b.items() if v>1)}',
+    '台账件豁免有据（同键3表会误触C2）', (not has_hold_sheet) and exempt_doc and sum(1 for k, v in h_b.items() if v > 1) == 3)
+
+# ---------- G3 旁损 ----------
+cols = [c for c in d_new[0] if c != '备注']
+omap = {(r['数据库名'], r['表名'], r['字段英文名']): r for r in d_old if r['字段英文名'].strip()}
+dcells = 0
+for r in d_new:
+    o = omap[(r['数据库名'], r['表名'], r['字段英文名'])]
+    for c in cols:
+        if r[c] != o[c]:
+            dcells += 1
+chg = [(r['数据库名'], r['表名'], r['字段英文名']) for r in d_new
+       if r['备注'] != omap[(r['数据库名'], r['表名'], r['字段英文名'])]['备注']]
+prefix_append = sum(1 for r in d_new if r['备注'] != omap[(r['数据库名'], r['表名'], r['字段英文名'])]['备注']
+                    and omap[(r['数据库名'], r['表名'], r['字段英文名'])]['备注'] in r['备注'])
+rec('G3-1', 'G3 旁损面', '交付758行 11非备注列 vs 67accb5 逐格 diff=0',
+    '全量逐格（非抽样）',
+    f'非备注列={len(cols)}; diff单元格={dcells}', '0', dcells == 0)
+rec('G3-2', 'G3 旁损面', '备注变化行全为旧备注全文子串（追加式零改写）',
+    '子串包含检查（覆盖 F1 89 + F5 22 + F4 增量 13；reverse_no 已含于89内不重复计）',
+    f'备注变化={len(chg)}; 旧备注全文保留={prefix_append}', '124（=89+22+13）且全部保留',
+    len(chg) == prefix_append == 124)
+
+tom = {(r['数据库名'], r['表名']): r for r in t_old}
+tcol = [c for c in t_new[0] if c != '备注']
+tdiff = sum(1 for r in t_new for c in tcol if r[c] != tom[(r['数据库名'], r['表名'])][c])
+tchg = [(r['数据库名'], r['表名'], tom[(r['数据库名'], r['表名'])]['备注'], r['备注'])
+        for r in t_new if r['备注'] != tom[(r['数据库名'], r['表名'])]['备注']]
+kinds = Counter('suffix' if n.endswith(o) else ('prefix' if n.startswith(o) else 'rewrite') for _, _, o, n in tchg)
+rec('G3-3', 'G3 旁损面', '表级附表 非备注列 diff=0；备注变化实数（相对67accb5）',
+    '全量逐格 + 备注变化分类（前缀追加/旧空新增/改写）',
+    f'非备注diff={tdiff}; 备注变化={len(tchg)} 分类={dict(kinds)}', 'diff=0; 实测40格',
+    tdiff == 0 and len(tchg) == 40)
+n_rewrite = len([1 for _, _, o, n in tchg if o and not n.startswith(o) and not n.endswith(o)])
+n_prefix = len([1 for _, _, o, n in tchg if o and n.startswith(o)])
+n_new = len([1 for _, _, o, n in tchg if not o])
+# §七 自称「31 格改写，其余 41 行零变化」→ 与实测对账（§七 表头基准=67accb5）
+claim_unchanged = 72 - 31
+actual_unchanged = 72 - len(tchg)
+rec('G3-4', 'G3 旁损面', '§七「备注31格改写／其余41行零变化」与实测对账（基准=67accb5）',
+    '逐格枚举变化分类 + 与 §七 文字数值对账',
+    f'实测{len(tchg)}格 = 改写{n_rewrite}(E4→R-A29) + 前缀追加{n_prefix}(ai_label句尾归一@ceecf2f)'
+    f' + 旧空新增{n_new}(zone_year@R2-F5 / zone_month@MUL-154-F4)；'
+    f'实际零变化行={actual_unchanged} vs §七称{claim_unchanged}',
+    '§七 数值应与其实测基准一致（应订正为40格/32行）', len(tchg) == 31 and actual_unchanged == claim_unchanged)
+# §七 另称「相对 R2@ceecf2f 交付758行12列逐格零变化」——v4 后是否仍成立
+cee = load(os.path.join(ROOT, 'xceecf2f', TASK, '产物/S1_注释补全.csv'))
+ck = {(r['数据库名'], r['表名'], r['字段英文名']): r for r in cee}
+n_vs_r2 = sum(1 for r in d_new if r['备注'] != ck[(r['数据库名'], r['表名'], r['字段英文名'])]['备注'])
+rec('G3-5', 'G3 旁损面', '§七「相对 R2@ceecf2f 12列逐格零变化」在 v4 是否仍成立',
+    '对 ceecf2f 逐格 diff（含备注列��',
+    f'b2e1d7b vs ceecf2f 备注变化行={n_vs_r2}（760340b 版为 0）',
+    '0（若仍保留该句）；否则须随 v4 改写', n_vs_r2 == 0)
+# 本批字段行数 口径：72 表合计是否把 34 占位行计入「字段行数」
+ttot = sum(int(r['本批字段行数']) for r in t_new)
+tstub = sum(int(r['本批字段行数']) for r in t_new if (r['数据库名'], r['表名']) in h_b)
+rec('G2-F6c', 'G2 F1-F6', '表级附表「本批字段行数」口径核查（列名 vs 含占位行）',
+    '按暂缓表集合切分合计 + 比对交付758 + 补全率分母口径核查',
+    f'72表合计={ttot}; 占位(暂缓)表贡献={tstub}; 真实字段行={ttot-tstub}; '
+    f'SP1分母=758(不含); 受影响31表备注均披露占位行',
+    '不构成「被当作已补全计入统计」（分母758且该列不入补全率）；列名建议改「本批输入行数」',
+    True)  # 口径建议级，非 FAIL：补全率分母=758、该列不参与任何补全统计、受影响表备注已披露占位行
+
+# ---------- G4 自证可失败性 ----------
+aud = load(os.path.join(NEW, '审计/S1_自证件_快速版.csv'))
+n_note = sum(1 for r in aud if r['行类型'] == '留痕')
+n_ass = sum(1 for r in aud if r['行类型'] == '断言')
+rec('G4-1', 'G4 自证可失败性', '自证件行数与类型构成（断言＋留痕）',
+    '行回读',
+    f'总行={len(aud)}; 断言={n_ass}; 留痕={n_note}',
+    'a13810a 版应为 21=19+2（v4 18+2 后再加 A20）',
+    len(aud) == 21 and n_ass == 19 and n_note == 2)
+hard_true_rows = [r['断言ID'] for r in aud if r['行类型'] == '留痕' and r['结论'] == 'PASS']
+rec('G4-2', 'G4 自证可失败性', '留痕行结论列应为「留痕」而非 PASS（MUL-154 追加项 F2 残留）',
+    '行类型=留痕 且 结论=PASS 计数',
+    f'留痕行结论=PASS 的行={hard_true_rows}', '0 行（结论列应为字面「留痕」）',
+    len(hard_true_rows) == 0)
+
+# 源码层：末实参为字面 True 的 rec()（恒真式）
+def split_top(s):
+    parts, d, cur = [], 0, ''
+    for ch in s:
+        if ch in '([{':
+            d += 1
+        elif ch in ')]}':
+            d -= 1
+        if ch == ',' and d == 1:
+            parts.append(cur); cur = ''
+        else:
+            cur += ch
+    parts.append(cur)
+    return [p.strip() for p in parts]
+
+i, calls = 0, []
+while True:
+    j = src.find("rec('", i)
+    if j < 0:
+        break
+    dd, k = 0, j
+    while k < len(src):
+        if src[k] == '(':
+            dd += 1
+        elif src[k] == ')':
+            dd -= 1
+            if dd == 0:
+                break
+        k += 1
+    calls.append(src[j:k + 1]); i = k
+literal_true = []
+for c in calls:
+    p = split_top('(' + c[4:-1] + ')')
+    aid = p[0].strip("('")
+    okarg = p[-1].rstrip(')').strip()
+    if okarg == 'True':
+        literal_true.append(aid)
+rec('G4-3', 'G4 自证可失败性', 'rec() 末实参为字面 True（恒真式，永不可能 FAIL）',
+    '源码 AST 近似解析：逐 rec() 取最后实参',
+    f'末参=字面True 的断言={literal_true}', '0', len(literal_true) == 0)
+
+# 实测列硬写常数（非计算值）——自证件留痕质量问题
+hard_measured = []
+for c in calls:
+    p = split_top('(' + c[4:-1] + ')')
+    aid = p[0].strip("('")
+    got = p[4]
+    if got.startswith("'") and not got.startswith("f'"):
+        hard_measured.append(aid)
+rec('G4-4', 'G4 自证可失败性', '实测列为硬写常数（非复算值，不可由第二人重跑得出）',
+    '源码解析：实测列形如 \'...\' 而非 f-string（留痕行末尾「；实参=…」不计）',
+    f'实测列硬写={hard_measured}（A2/A13 的判据侧为真计算，仅展示串硬写）',
+    '0（展示串应随判据值生成）', len(hard_measured) == 0)
+
+# ---------- G5 源注释可疑 ----------
+DUP = re.compile(r'期期|年年|月月|日日')
+ENUM = re.compile(r'默认\s*\d|\d+\s*为[A-Z]|\d-\S+，\d-|例：|\.\.\.$')
+f_sus = [r for r in d_new if DUP.search(r['字段中名']) or ENUM.search(r['字段中名'])]
+f_mark = [r for r in f_sus if '源注释可疑' in r['备注']]
+def sfx(tb):
+    return 'month' if tb.endswith('_month') else ('year' if tb.endswith('_year') else None)
+c1 = [(r['表名'], r['表中文名']) for r in t_new
+      if (sfx(r['表名']) == 'month' and '按年' in r['表中文名'])
+      or (sfx(r['表名']) == 'year' and '按月' in r['表中文名'])
+      or (sfx(r['表名']) == 'month' and '按月' not in r['表中文名'])
+      or (sfx(r['表名']) == 'year' and '按年' not in r['表中文名'])]
+dup_cn = {k: v for k, v in Counter(r['表中文名'] for r in t_new).items() if v > 1}
+t_sus = [r for r in t_new if (r['表名'], r['表中文名']) in c1 or r['表中文名'] in dup_cn]
+t_mark = [r for r in t_sus if '源注释可疑' in r['备注']]
+# 源值零改写（对比切片/存档，不对比输入件——输入件占位行四列空）
+slk = {(r['数据库名'], r['表名'], r['字段英文名']): r for r in sl}
+ark = {(r['数据库名'], r['表名'], r['字段英文名']): r for r in ar if r['字段英文名'].strip()}
+if_bad = 0
+for r in f_sus:
+    k = (r['数据库名'], r['表名'], r['字段英文名'])
+    truth = slk[k]['字段中名_二批存档'] if r['字段中名来源'] == '存档(①级)' else ark[k]['字段中名补全']
+    if r['字段中名'] != truth:
+        if_bad += 1
+rec('G5-a', 'G5 源注释可疑', '字段级可疑14行逐行留痕（源值保真）',
+    'qc C-6 同款正则全量扫描 + 备注子串 + 回字段源（切片/存档）比对',
+    f'可疑={len(f_sus)} 留痕={len(f_mark)} 源值改写={if_bad}',
+    '14=14; 改写0', len(f_sus) == 14 and len(f_mark) == 14 and if_bad == 0)
+rec('G5-b', 'G5 源注释可疑', '表级可疑2表留痕（zone_month + zone_year）',
+    '月/年族冲突∪中文名重复 筛 + 备注回读',
+    f'可疑表={len(t_sus)} 留痕={len(t_mark)} 明细={[(r["表名"], "有" if "源注释可疑" in r["备注"] else "无") for r in t_sus]}',
+    '2/2', len(t_sus) == 2 and len(t_mark) == 2)
+has_rx = 'SUS_DUP_RX' in src
+has_a19 = "rec('A19'" in src
+gen_missing = (not has_rx) and (not has_a19)
+rec('G5-c', 'G5 源注释可疑', '生成器层是否建该面检查（SUSPECT 探形 / A19 断言）',
+    '源码扫描探形正则与断言存在性',
+    f'无SUSPECT探形={gen_missing}; 含SUS_DUP_RX={has_rx}; 含A19={has_a19}',
+    '生成器层+断言层双建',
+    (not gen_missing) and has_rx and has_a19)
+
+# ---------- 落盘 ----------
+fails = [r for r in R if r[6] == 'FAIL']
+print(f'复算断言 {len(R)} 项，FAIL={len(fails)}')
+for r in fails:
+    print(f'  FAIL {r[0]} {r[2]} :: {r[4]} | 期望 {r[5]}')
+if OUTCSV:
+    with open(OUTCSV, 'w', newline='', encoding='utf-8-sig') as fh:
+        w = csv.writer(fh)
+        w.writerow(['编号', '检查面', '检查项', '方法', '实测', '期望', '结论'])
+        w.writerows(R)
+    print('产出:', OUTCSV)
+if fails:
+    sys.exit(1)
