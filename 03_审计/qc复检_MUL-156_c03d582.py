@@ -210,9 +210,14 @@ chk('N1', 'N 次要', 'O5 影响行仍写「本片判 T2」（终裁已 EXCLUDE�
 n3txt = P[('db_uc_scm', 'uc_user_online')]['仲裁依据']
 chk('N2', 'N 次要', 'N3 同一模板句套用于两表：uc_user_online 无文件元数据字段', '仲裁依据 vs 源字段形态',
     f"句=「字段仅文件元数据/会话观测值」；uc_user_online 实际字段=session 观测", '按各表形态分别措辞', False)
+o1txt = [r for r in obs if r['观察号'] == 'O1'][0]['建议']
+o6txt = [r for r in obs if r['观察号'] == 'O6'][0]['建议']
+chk('N3', 'N 次要', 'O1/O6 建议前半句仍留「提请 QC 裁定…改回 NORMAL」未标作废', '观察项 建议 文本',
+    f"O1 含「提请 QC 裁定」={'提请 QC 裁定' in o1txt}；O6 含「按 O1 裁定同步调整」={'按 O1 裁定同步调整' in o6txt}",
+    '已裁结论与提议并存时标注「以上为裁定前建议」', False)
 # NOTE 结论转换
 for r in R:
-    if r['编号'] in ('N1', 'N2'):
+    if r['编号'] in ('N1', 'N2', 'N3'):
         r['结论'] = 'NOTE'
 
 os.makedirs(OUT, exist_ok=True)
