@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """
 S3 目录语义匹配（L4 归属候选）· 第2.2批 跨12库72表
-MUL-178 · object-matcher · 规则版本 K16@441b10c · SP@3ab0dfe
+MUL-178 · object-matcher · 规则版本 K16@a6f9148 · SP@3ab0dfe
+断言体系：MUL-213 第4轮（@be81be7 基线）改为「快照＋纯函数判据＋已注册突变」协议，A20 由 harness 实测翻转
 
 只出 L4 归属候选，不做 L3 判定（S4 职责）。
 证据三类（R-A30 禁表名自证）：
@@ -190,23 +191,33 @@ def load_catalog_path_index():
     return idx
 
 
-# A22 已知口径漂移白名单（catalog-lead M1 二轮·本单不许改产物，故逐行登记而非改值）
-# 每条 = (表英文名称, 产物声明值, 按名去重口径算值)
-# 差异成因：`业务目录.xlsx` 有 18 个 L4 名跨 2 条路径重名。`load_catalog()` 全局按名去重、
-# 后写覆盖，故「同名但不同路径」只留一份。本单产物值按该口径产出，且本单禁止改产物值，
-# 故此处登记差异而不改值；路径感知真值另在自证说明 §十二 逐行写明，交 S5 定夺。
-_SUBTREE_KNOWN_DRIFT = {
-    # 扣款单明细 同时在 财务管理/应付管理/应付对账 与 商品采购/工程项目采购/工程项目结算；
-    # 按名去重保留前者 → 本表所在子树少算 1（声明 24，路径感知真值 25）
-    ('biz_project_oaprocess_main', 24, 24),
-}
+# A22 子树口径「路径感知真值登记表」（MUL-211 FAIL-2 销项：不再是豁免通道）
+#
+# 旧实现是 fail-open 豁免：判据 `if claimed != real and (表,claimed,real) not in 白名单`
+# ——任何人塞一条 `('data_batch_relation', 999, 2)` 就能把真实不符压成绿（qc 实证），
+# 且唯一那条 `(…,24,24)` 因 claimed==real 永不命中（死登记）。
+#
+# 现改为**真值登记表**，与判定解耦：
+#   · 判据面不再有任何豁免——声明值必须等于「按名去重」复算值，否则一律转红（fail-closed）；
+#   · 本表只登记「按名去重值 ≠ 路径感知真值」的行，供 S5 定夺口径，**不能用于放行任何行**；
+#   · A22 反向断言：登记表须与数据逐行复算出的差异集**集合身份相等**。漏登记 → 红；
+#     多登记（伪造/过期死条目，如 ('data_batch_relation',999,2)）→ 红。
+# 每条 = dict(表英文名称, 按名去重值, 路径感知真值, 成因, 登记)
+_SUBTREE_KNOWN_DRIFT = (
+    dict(table='biz_project_oaprocess_main', name_dedup=24, path_aware=25,
+         cause='「扣款单明细」跨 2 条路径重名（财务管理/应付管理/应付对账 与 '
+               '商品采购/工程项目采购/工程项目结算）；load_catalog 按名去重只留一份，'
+               '故本表所在子树按名口径少算 1',
+         registered='MUL-213 第4轮（FAIL-2 销项；产物值 24 按原口径保留，差异交 S5 定夺）'),
+)
 
 
 def _subtree_dedup(ents, L1, L3):
     """按名去重口径的子树在册数——与 `load_catalog()` / 已交付产物**同源**。
 
-    A22 用它判「产物声明值是否与产物自身口径一致」；路径感知真值由
-    `subtree_l4_registered()` 另给，二者差异走 `_SUBTREE_KNOWN_DRIFT` 逐行登记。
+    A22 用它判「产物声明值是否与产物自身口径一致」（判据面 fail-closed，无任何豁免）；
+    路径感知真值由 `subtree_l4_registered()` 另给，二者差异仅在 `_SUBTREE_KNOWN_DRIFT`
+    **登记**供 S5 定夺，并由 A22 反向校验「登记集 == 数据差异集」——登记不产生放行效力。
     """
     return sum(1 for d in ents.values() if d['L1'] == L1 and d['L3'] == L3)
 
@@ -758,262 +769,627 @@ def write_outputs(objs, ents, rows, s2, evm, s0m, s1f, af):
     return p_out, p_s5, n
 
 # ==================== 自证件（可失败断言，禁恒真式） ====================
-def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
-    """返回 (断言列表, 指标字典)。每条断言均可失败（含注入反例自测）。"""
-    A = []
-    def chk(no, name, ok, expect, actual, inject=None):
-        A.append(dict(编号=no, 断言=name, 期望=expect, 实测=actual,
-                      结论='PASS' if ok else 'FAIL',
-                      注入反例自测=inject or '—'))
+# MUL-211 FAIL-1（致命）销项：断言体系由「布尔 ok ＋ 自述说明列」改为**可机验的可失败性协议**。
+#
+# 旧 A20 只读自证件自己写的「注入反例自测」列（`all(a['注入反例自测'] != '—' …)`），完全不触及
+# 被检数据。qc 实证：把 A9 的条件换成字面量 True、说明文字原样保留 → 23 条 0 FAIL、exit=0，
+# A20 没发现。断言标题里的「且断言体触及被检对象」没有任何代码实现。
+#
+# 新协议（每条断言三件套，缺一即 A20 转红）：
+#   ① 快照 V：被检对象是数据（产物行／S5 清单／S2 画像／目录实体／对象键／**断言集自身**）。
+#   ② ev(V) -> (ok, actual)：判据本体，纯函数，只经 V 取值。
+#   ③ muts：已注册的数据突变（具名 V -> V'）。A20 逐条施加、用**同一份 ev** 重算，
+#      要求 ok 由 True 翻成 False。一条都翻不动 → A20 FAIL 并点名该编号。
+#   突变清单本身放进 V（V['specs']），因此「把某条断言的条件改成字面量 True」这个注入
+#   可以被 A20 直接表达并检出——这正是 qc 对本单做的那一发。
+#   A20 也注册在同一张表里，自指面见 A20 定义处注释（不读说明列、不给自己白名单）。
 
-    # A1 行数覆盖
-    chk('A1', '产物行数 = S2表画像行数（72 全覆盖，逐物理表一行）', len(out_rows) == len(s2) == 72,
-        '72', str(len(out_rows)), '删 1 行 → 71，断言转 FAIL（可失败性已验）')
-    # A2 成员集闭合
-    got = {(x['数据库名'], x['表英文名称']) for x in out_rows}
-    want = {(x['数据库名'], x['表英文名称']) for x in s2}
-    chk('A2', '产物 (库,表) 成员集 = S2 成员集（无增无漏）', got == want,
-        '%d 键' % len(want), '%d 键，差集 %d' % (len(got), len(got ^ want)),
-        '改任一行库名 → 差集 2，转 FAIL')
-    # A3 库分布
+# ---------------------- 突变语料（从数据面导出，禁凭空捏造） ----------------------
+def _foreign_L1(ents, own):
+    """找一个真实在册、L1 与该行不同的实体名（A11 注入用）。"""
+    for n, d in ents.items():
+        if d['L1'] and d['L1'] != own and len(n) >= 2:
+            return n
+    return None
+
+
+def _sub_tree_pat():
+    return re.compile(r'①本L3子树\s*(?:（.*?）\s*)?(?:(\d+)\s*个在册\s*L4|在册\s*L4\s*(\d+)\s*个)')
+
+
+def _redecl(text, num):
+    """把「①本L3子树（…）在册 L4 N 个」/「①本L3子树 N 个在册 L4」里的 N 换成 num；
+    无匹配时把声明整段追加到串首（保证突变一定落到字段面）。"""
+    pat = _sub_tree_pat()
+
+    def rep(mm):
+        g = mm.group(1) or mm.group(2)
+        return mm.group(0).replace(g, str(num), 1)
+    if pat.search(text or ''):
+        return pat.sub(rep, text)
+    return '①本L3子树 %s 个在册 L4；%s' % (num, text or '') if False else ('①本L3子树（注入）在册 L4 %s 个；%s' % (num, text or ''))
+
+
+def _drop_decl(text):
+    """删掉声明句（用于「未声明集合换行」注入）。"""
+    return _sub_tree_pat().sub('', text or '')
+
+
+def _row_set(V, key, idx, field, val):
+    L = list(V[key])
+    if not L or idx >= len(L):
+        return V
+    L[idx] = dict(L[idx], **{field: val})
+    return dict(V, **{key: L})
+
+
+def _row_first(V, key, field, val, pred):
+    L = list(V[key])
+    for i, r in enumerate(L):
+        if pred(r):
+            L[i] = dict(r, **{field: val})
+            return dict(V, **{key: L})
+    return V
+
+
+def _row_drop_last(V, key, n=1):
+    return dict(V, **{key: list(V[key])[:-n] if n else list(V[key])})
+
+
+def _row_dup_first(V, key):
+    return dict(V, **{key: list(V[key]) + [dict(V[key][0])]} if V[key] else {key: []})
+
+
+def _const_true(V):
+    return (True, '（条件被替换为字面量 True）')
+
+
+def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
+    """返回 (断言列表, 指标字典)。"""
     import collections as C
-    dist = C.Counter(x['数据库名'] for x in out_rows)
-    exp = {'cms': 34, 'etcloud': 9, 'ai_label': 7, 'rpa_db': 4, 'scs_cpp': 4,
-           'shop_ms_se': 4, 'lemai_db': 3, 'retail_pgs': 3, 'ias': 2, 'scs_qms': 1, 'scs_ssp': 1}
-    chk('A3', '11 库分布逐库相等（cms34/etcloud9/ai_label7/rpa_db4/scs_cpp4/shop_ms_se4/lemai_db3/retail_pgs3/ias2/scs_qms1/scs_ssp1）',
-        dict(dist) == exp and len(dist) == 11, '11 库 / %s' % exp, '%d 库 / %s' % (len(dist), dict(dist)),
-        '任一库计数 ±1 → 转 FAIL')
-    # A4 零空断言（全列）
-    blanks = [(x['序号'], c) for x in out_rows for c in OUT_COLS if str(x.get(c, '')).strip() == '']
-    chk('A4', '必填列零空格（%d 列全部覆盖，非抽列）' % len(OUT_COLS), len(blanks) == 0,
-        '0 / %d 格' % (len(out_rows) * len(OUT_COLS)),
-        '%d 空格 %s' % (len(blanks), blanks[:5]), '清空任一格 → 转 FAIL')
-    # A5 通道枚举闭合
-    chans = C.Counter(x['通道'] for x in out_rows)
-    legal = {'出流程（EXCLUDE）', 'SP3转S5', 'T4沿用既有L4', 'T4疑似沿用', 'T3关系表挂靠', 'T2只建L4', 'T5新建L4候选'}
-    chk('A5', '通道列取值 ∈ 七类合法枚举（T1/T2/T3/T4a/T4b/T5/SP3）', set(chans) <= legal,
-        '⊆ %d 类' % len(legal), '%d 类：%s' % (len(chans), dict(chans)), '写一个"待人工" → 转 FAIL')
-    # A6 通道↔候选类型的映射合法（M1 三轮：原 A6 与 A5 同一判据，23 条里留两条同名门禁）
-    # 旧 A6 `[x for x in out_rows if x['通道'] not in legal]` 与 A5 `set(chans) <= legal`
-    # 是同一条件的集合/列表两写，永不分离（注入非法通道时两条同时红），且标题声称的
-    #「无空无多」在单值列上结构性不可能（「多」）、「空」已被 A5 覆盖。
-    # 改为真独立面：每条通道必须与其候选类型配套，错配即红（例如 SP3 却给了具体候选名）。
-    _CH2TYPE = {
-        '出流程（EXCLUDE）': {'—'},
-        'SP3转S5': {'—'},
-        'T2只建L4': {'L4槽位（T2 字典类）'},
-        'T5新建L4候选': {'新建L4候选'},
-        'T4沿用既有L4': {'在册L4'}, 'T4疑似沿用': {'在册L4'},
-        'T3关系表挂靠': {'在册L4'},
-    }
-    mismatch = [(x['序号'], x['通道'], x['候选类型']) for x in out_rows
-                if x['通道'] in _CH2TYPE and x['候选类型'] not in _CH2TYPE[x['通道']]]
-    chk('A6', '通道↔候选类型配套（每通道只允许其定义的候选类型；错配即红）', len(mismatch) == 0,
-        '0 处错配', '%d 处 %s' % (len(mismatch), mismatch[:3]),
-        '把任一 T5 行的候选类型改成「在册L4」→ 错配、转 FAIL（旧 A6 对此无感）')
-    # A7 SP3 禁挂起词（M1 三轮：扫描面扩到 S5 清单，逐件对位）
+
     p_s5_rows = list(csv.DictReader(open(os.path.join(WS, '产物/S3_转S5终裁清单.csv'), encoding='utf-8-sig')))
-    # 旧版只扫主产物四列，不含 `S3_转S5终裁清单.csv`——MUL-195 的教训正是「禁词断言须逐件对位」
-    # （结论表写「转S5待定」而 A7 只看主表，则查不出）。现两件都扫，并各自报命中。
-    banned = ['待人工', '暂缓', '挂起', '待访谈', 'TBD', 'TODO']
-    hitb = [(x['序号'], b) for x in out_rows for b in banned
-            if b in (x['证据指针'] + x['通道'] + x['通道裁决理由链'] + x['终审标记'])]
-    # S5 清单全列拼接扫描（该件列名多且含证据全文，逐列拼）
-    hitb_s5 = [(x['序号'], b, c) for x in p_s5_rows for c in x.keys() for b in banned
-               if b in str(x.get(c, ''))]
-    chk('A7', 'SP3 禁挂起词：主产物＋S5 清单两件均零出现「待人工/暂缓/挂起/待访谈/TBD/TODO」',
-        len(hitb) == 0 and len(hitb_s5) == 0,
-        '两件均 0 处',
-        '主产物 %d 处 %s／S5清单 %d 处 %s' % (len(hitb), hitb[:2], len(hitb_s5), hitb_s5[:2]),
-        '在 S5 清单任一行写"暂缓" → 旧版无感，新版转 FAIL')
-    # A8 是否出流程 ⇔ S2 处置类
-    bad = [x['序号'] for x in out_rows
-           if (x['S2处置类'] in ('T2', 'EXCLUDE')) != (x['是否出流程'] == '否')]
-    chk('A8', '是否出流程 ⇔ S2处置类∈{T2,EXCLUDE}（跨列一致，R-A21b 同向）', len(bad) == 0,
-        '0 违例', '%d 违例 %s' % (len(bad), bad[:5]), '翻转任一行 → 转 FAIL')
-    # A9 反表名自证（R-A30 核心断言）——**从数据重算，不读产物文本**
-    # 旧实现只扫证据指针里有没有「属性集语义」这个字串：只要写一句话就算过，实质零交集的行
-    # 照样通过（MUL-190 Q2 致命项）。现改为独立复算。
-    # 分母 = 声明了具体候选对象的行（在册L4／新建L4候选）；「L4槽位（T2 字典类）」不声明对象
-    # 存在、只按字段形态定槽位，其证据是字典骨架列占比而非名称，不计入本分母。
-    # 零证据的定义 = 子树**在册 L4 > 0** 却无一与本表有实质属性交集（= 候选只能由表名产生）。
-    # 子树为 0 的行不在此列：目录在该主题下无实体，E2 本身即客观不覆盖证明（cms 目录真缺口）。
-    concrete = [x for x in out_rows if x['候选类型'] in ('在册L4', '新建L4候选')]
-    matched = [x for x in out_rows if x['候选类型'] in ('在册L4', '新建L4候选', 'L4槽位（T2 字典类）')]
-    rezero = []          # ①级子树有 L4 但零实质属性证据者（= 仅表名可得候选）
-    for x in concrete:
-        k = (x['数据库名'], x['表英文名称'])
-        if k not in evm: continue
-        a = evm[k]['614锚点(L3)']; p = a.split('/')
-        if len(p) != 3 or tuple(p) not in objs:
-            continue
-        en2, cn2, _ = attributes_for(k, s1f, af)
-        scr2 = scan_report(ents, en2, cn2, p[0], p[1], p[2])
-        if subtree_l4_registered(ents, p[0], p[1], p[2]) > 0 and not level1_has_substantive_evidence(scr2):
-            rezero.append(x['序号'])
-    ratio = len(rezero) / len(concrete) if concrete else 0.0
-    # 阈值取「零容忍」：R-A30 是绝对禁令（禁表名自证），不是容差项。用比例阈值会让单行注入
-    # 落到 1/31=0.032 < 0.10 而不转红——断言本身失去可失败性（R-U4 罚面）。故要求恰为 0 行。
-    chk('A9', '反表名自证①级实质口径：①级子树有在册L4却零实质属性证据的具体候选行 = 0（零容忍，非比例容差）',
-        len(rezero) == 0, '0 行', '%d 行（比率 %.4f / 具体候选 %d；T2槽位 %d 不计入）：%s' % (
-            len(rezero), ratio, len(concrete), len(matched) - len(concrete), rezero[:6]),
-        '把任一 SP3 行改回「新建L4候选」→ 该行即被复算判为零证据，行数 0→1、立即转 FAIL')
-    # A9b 每条候选行必须同时给 E1+E2（真证据）
-    noE1E2 = [x['序号'] for x in matched if 'E1' not in x['证据类型'] or 'E2' not in x['证据类型']]
-    chk('A9b', '每条有候选行证据类型同时含 E1(614锚点)+E2(目录路径)', len(noE1E2) == 0,
-        '0', str(len(noE1E2)), '删除 E1 → 转 FAIL')
-    # A10 E1 锚点在册率
-    n614 = sum(1 for x in out_rows if x['614锚点L3'].count('/') == 2 and tuple(x['614锚点L3'].split('/')) in objs)
-    chk('A10', 'E1 614锚点在册率 = 71/72（唯一例外 scs_ssp.ssp_dict 已单列 S5）',
-        n614 == 71, '71 / 72', '%d / 72' % n614, '改任一锚点 L3 → 转 FAIL')
-    # A11 不跨 L1 域注册（候选所属 L1 = 本表 L1）
-    crossL1 = []
-    for x in out_rows:
-        if x['候选类型'] != '在册L4': continue
-        cand = ents.get(x['L4归属候选'])
-        if cand and cand['L1'] != x['本表所属L1']: crossL1.append((x['序号'], x['L4归属候选'], cand['L1']))
-    chk('A11', '禁止跨 L1 域乱挂：在册 L4 候选的所属 L1 = 本表所属 L1', len(crossL1) == 0,
-        '0', '%d 处 %s' % (len(crossL1), crossL1[:3]), '把候选换成他域实体 → 转 FAIL')
-    # A12 找到候选的必须在①/②级留痕中可查
-    bad_trace = [x['序号'] for x in out_rows if x['候选类型'] == '在册L4' and
-                 x['L4归属候选'] not in x['检索留痕'] and '词根同源' not in x['证据指针'] and '外键' not in x['证据指针']]
-    chk('A12', 'R-A8 检索留痕：在册 L4 候选须在 ①/②级扫描面可溯源', len(bad_trace) == 0,
-        '0', '%d 处 %s' % (len(bad_trace), bad_trace[:3]), '清空留痕列 → 转 FAIL')
-    # A13 R-N5 字符集（新建 L4 候选名零违规）
-    l4names = [x['L4归属候选'] for x in out_rows if x['候选类型'] == '新建L4候选']
-    badname = [n for n in l4names if not re.match(r'^[一-龥A-Za-z0-9_]+$', n)]
-    chk('A13', 'R-N5 字符集：新建 L4 候选名 ⊆ 中文/英文/数字/下划线（零容忍）', len(badname) == 0,
-        '0 违例 / %d 名' % len(l4names), '%d 违例 %s' % (len(badname), badname[:5]),
-        '任一名加全角括号 → 转 FAIL')
-    # A14 定名非空且 ≥2 字
-    shortn = [n for n in l4names if len(n) < 2]
-    chk('A14', '新建 L4 候选名长度 ≥2 字（定名合格门）', len(shortn) == 0, '0', '%d 个 %s' % (len(shortn), shortn[:5]),
-        '任一名置 1 字 → 转 FAIL')
-    # A15 T5 与 S5 互补闭合（M1 同批修复：原判据 0<=n5<=72 恒真，与标题「不重不漏」不符）
-    # 注意：在**单一产物内**判「T5∩S5=∅」是结构性恒真的——每张表恰好一行、通道是单值枚举，
-    # 交集必然为空。真判据必须跨文件取：产物内 SP3 行键集 == S5 清单键集（既不漏转也不虚增）。
-    n5 = len([x for x in out_rows if x['通道'] == 'SP3转S5'])
-    prod_s5_keys = [(x['数据库名'], x['表英文名称']) for x in out_rows if x['通道'] == 'SP3转S5']
-    t5keys = {(x['数据库名'], x['表英文名称']) for x in out_rows if x['通道'] == 'T5新建L4候选'}
-    _p_s5_path = os.path.join(WS, '产物/S3_转S5终裁清单.csv')
-    if os.path.exists(_p_s5_path):
-        s5file_keys = [(x['数据库名'], x['表英文名称'])
-                       for x in csv.DictReader(open(_p_s5_path, encoding='utf-8-sig'))]
-    else:
-        s5file_keys = []
-    only_prod = set(prod_s5_keys) - set(s5file_keys)
-    only_file = set(s5file_keys) - set(prod_s5_keys)
-    t5_in_s5 = {k for k in t5keys} & set(s5file_keys)
-    dup_in_file = len(s5file_keys) - len(set(s5file_keys))
-    chk('A15', 'T5/S5 互补闭合：产物 SP3 行键集 == S5 清单键集（双向差集 0），且 T5 键无一落入 S5 清单',
-        len(prod_s5_keys) == len(s5file_keys) and not only_prod and not only_file
-        and not t5_in_s5 and dup_in_file == 0,
-        '双向差集 0；T5∩S5清单=0；S5清单无重复键',
-        '产物S5=%d／清单=%d；仅产物=%d、仅清单=%d；T5落入S5=%d；清单重复=%d' % (
-            len(prod_s5_keys), len(s5file_keys), len(only_prod), len(only_file),
-            len(t5_in_s5), dup_in_file),
-        '从 S5 清单删任一行 → 仅产物 1；或把 T5 行加进清单 → T5落入S5 1，均转 FAIL')
-    # A16 代决标记逐行承袭 S0
+    OUT_N, S5_N = len(out_rows), len(p_s5_rows)
+
+    ctx = dict(
+        legal_ch={'出流程（EXCLUDE）', 'SP3转S5', 'T4沿用既有L4', 'T4疑似沿用', 'T3关系表挂靠',
+                  'T2只建L4', 'T5新建L4候选'},
+        legal_conf={'高', '中', '低', '—'},
+        banned=['待人工', '暂缓', '挂起', '待访谈', 'TBD', 'TODO'],
+        ch2type={'出流程（EXCLUDE）': {'—'}, 'SP3转S5': {'—'},
+                 'T2只建L4': {'L4槽位（T2 字典类）'}, 'T5新建L4候选': {'新建L4候选'},
+                 'T4沿用既有L4': {'在册L4'}, 'T4疑似沿用': {'在册L4'}, 'T3关系表挂靠': {'在册L4'}},
+        exp_dist={'cms': 34, 'etcloud': 9, 'ai_label': 7, 'rpa_db': 4, 'scs_cpp': 4,
+                  'shop_ms_se': 4, 'lemai_db': 3, 'retail_pgs': 3, 'ias': 2, 'scs_qms': 1, 'scs_ssp': 1},
+        # A22 未声明集合身份（不是数量）：这 5 行是原 SP3「E3 依据不足」行，措辞不同、
+        # 子树数走 E2 列由 A21 逐行复算。集合身份校验 = 换一行即红（FAIL-3 销项）。
+        und_s5={'27', '29', '30', '32', '33'},
+        und_t5=set(),
+        per_row_scan={},     # A9 的行级复算缓存（键=(库,表)；ents/evm/s1f 全程不变）
+    )
+    SPECS = []
+
+    def spec(no, name, ev, expect, muts, note=''):
+        SPECS.append(dict(编号=no, 断言=name, expect=expect, ev=ev, muts=muts, 注入说明=note))
+
+    # ---------- A1 ----------
+    def ev_a1(V):
+        a, b = len(V['out_rows']), len(V['s2_rows'])
+        return (a == b == OUT_N), '%d' % a
+    spec('A1', '产物行数 = S2表画像行数 = 交付行数（72 全覆盖，逐物理表一行）', ev_a1, str(OUT_N), [
+        ('删末行', lambda V: _row_drop_last(V, 'out_rows')),
+        ('删首行', lambda V: dict(V, out_rows=list(V['out_rows'])[1:])),
+        ('添重复行', lambda V: _row_dup_first(V, 'out_rows'))],
+        '口径：行数须同时等于 S2 画像行数与交付基线行数（三向相等，非单向不等式）')
+
+    # ---------- A2 ----------
+    def ev_a2(V):
+        got = {(x['数据库名'], x['表英文名称']) for x in V['out_rows']}
+        want = {(x['数据库名'], x['表英文名称']) for x in V['s2_rows']}
+        return got == want, '%d 键，差集 %d' % (len(got), len(got ^ want))
+    spec('A2', '产物 (库,表) 成员集 = S2 成员集（无增无漏）', ev_a2, '72 键，差集 0', [
+        ('改一行库名', lambda V: _row_set(V, 'out_rows', 0, '数据库名', '__MUT_DB__')),
+        ('改一行表名', lambda V: _row_set(V, 'out_rows', 3, '表英文名称', '__MUT_TBL__')),
+        ('S2 侧多一行', lambda V: _row_dup_first(V, 's2_rows'))])
+
+    # ---------- A3 ----------
+    def ev_a3(V):
+        d = C.Counter(x['数据库名'] for x in V['out_rows'])
+        return (dict(d) == ctx['exp_dist'] and len(d) == 11), '%d 库 / %s' % (len(d), dict(d))
+    spec('A3', '11 库分布逐库相等（cms34/etcloud9/ai_label7/rpa_db4/scs_cpp4/shop_ms_se4/lemai_db3/retail_pgs3/ias2/scs_qms1/scs_ssp1）',
+         ev_a3, '11 库 / 逐库相等', [
+             ('一行 cms→ias', lambda V: _row_first(V, 'out_rows', '数据库名', 'ias', lambda r: r['数据库名'] == 'cms')),
+             ('一行 ias→cms', lambda V: _row_first(V, 'out_rows', '数据库名', 'cms', lambda r: r['数据库名'] == 'ias'))])
+
+    # ---------- A4 ----------
+    def ev_a4(V):
+        blanks = [(x['序号'], c) for x in V['out_rows'] for c in OUT_COLS
+                  if str(x.get(c, '')).strip() == '']
+        return len(blanks) == 0, '%d 空格 %s' % (len(blanks), blanks[:5])
+    spec('A4', '必填列零空格（%d 列全部覆盖，非抽列）' % len(OUT_COLS), ev_a4,
+         '0 / %d 格' % (OUT_N * len(OUT_COLS)), [
+             ('末行末列清空', lambda V: _row_set(V, 'out_rows', OUT_N - 1, OUT_COLS[-1], '')),
+             ('首行通道清空', lambda V: _row_set(V, 'out_rows', 0, '通道', '')),
+             ('中间行证据指针清空', lambda V: _row_set(V, 'out_rows', 10, '证据指针', ''))])
+
+    # ---------- A5 ----------
+    def ev_a5(V):
+        s = {x['通道'] for x in V['out_rows']}
+        return s <= ctx['legal_ch'], '%d 类：%s' % (len(s), dict(C.Counter(x['通道'] for x in V['out_rows'])))
+    spec('A5', '通道列取值 ∈ 七类合法枚举（T1/T2/T3/T4a/T4b/T5/SP3）', ev_a5, '⊆ 7 类', [
+        ('首行通道写「待人工」', lambda V: _row_set(V, 'out_rows', 0, '通道', '待人工')),
+        ('末行通道写未知值', lambda V: _row_set(V, 'out_rows', OUT_N - 1, '通道', '__UNKNOWN__'))])
+
+    # ---------- A6 ----------
+    def ev_a6(V):
+        bad = [(x['序号'], x['通道'], x['候选类型']) for x in V['out_rows']
+               if x['通道'] in ctx['ch2type'] and x['候选类型'] not in ctx['ch2type'][x['通道']]]
+        return len(bad) == 0, '%d 处 %s' % (len(bad), bad[:3])
+    spec('A6', '通道↔候选类型配套（每通道只允许其定义的候选类型；错配即红）', ev_a6, '0 处错配', [
+        ('T5→在册L4', lambda V: _row_first(V, 'out_rows', '候选类型', '在册L4', lambda r: r['通道'] == 'T5新建L4候选')),
+        ('T4→新建L4候选', lambda V: _row_first(V, 'out_rows', '候选类型', '新建L4候选', lambda r: r['通道'] == 'T4沿用既有L4')),
+        ('EXCLUDE→在册L4', lambda V: _row_first(V, 'out_rows', '候选类型', '在册L4', lambda r: r['通道'] == '出流程（EXCLUDE）')),
+        ('T2→新建L4候选', lambda V: _row_first(V, 'out_rows', '候选类型', '新建L4候选', lambda r: r['通道'] == 'T2只建L4')),
+        ('SP3→在册L4', lambda V: _row_first(V, 'out_rows', '候选类型', '在册L4', lambda r: r['通道'] == 'SP3转S5')),
+        ('T3→新建L4候选', lambda V: _row_first(V, 'out_rows', '候选类型', '新建L4候选', lambda r: r['通道'] == 'T3关系表挂靠'))])
+
+    # ---------- A7 ----------
+    def ev_a7(V):
+        hitp = [(x['序号'], b) for x in V['out_rows'] for b in ctx['banned']
+                if b in (x['证据指针'] + x['通道'] + x['通道裁决理由链'] + x['终审标记'])]
+        hit5 = [(x['序号'], b, c) for x in V['s5_rows'] for c in x.keys() for b in ctx['banned']
+                if b in str(x.get(c, ''))]
+        return (len(hitp) == 0 and len(hit5) == 0), '主产物 %d 处 %s／S5清单 %d 处 %s' % (
+            len(hitp), hitp[:2], len(hit5), hit5[:2])
+    spec('A7', 'SP3 禁挂起词：主产物＋S5 清单两件均零出现「待人工/暂缓/挂起/待访谈/TBD/TODO」',
+         ev_a7, '两件均 0 处', [
+             ('主产物末行证据指针写「暂缓」', lambda V: _row_set(V, 'out_rows', OUT_N - 1, '证据指针', '暂缓')),
+             ('主产物首行理由写「待人工」', lambda V: _row_set(V, 'out_rows', 0, '通道裁决理由链', '待人工')),
+             ('S5清单首行写「暂缓」', lambda V: _row_set(V, 's5_rows', 0, '全部证据留痕', '暂缓')),
+             ('S5清单末行转S5原因写「TBD」', lambda V: _row_set(V, 's5_rows', S5_N - 1, '转S5原因', 'TBD')),
+             ('S5清单中间行代决标记写「挂起」', lambda V: _row_set(V, 's5_rows', S5_N // 2, '代决标记', '挂起'))])
+
+    # ---------- A8 ----------
+    def ev_a8(V):
+        bad = [x['序号'] for x in V['out_rows']
+               if (x['S2处置类'] in ('T2', 'EXCLUDE')) != (x['是否出流程'] == '否')]
+        return len(bad) == 0, '%d 违例 %s' % (len(bad), bad[:5])
+    spec('A8', '是否出流程 ⇔ S2处置类∈{T2,EXCLUDE}（跨列一致，R-A21b 同向）', ev_a8, '0 违例', [
+        ('翻转一条流程行的出流程', lambda V: _row_first(V, 'out_rows', '是否出流程', '否', lambda r: r['是否出流程'] == '是')),
+        ('翻转一类非流程行的出流程', lambda V: _row_first(V, 'out_rows', '是否出流程', '是', lambda r: r['是否出流程'] == '否'))])
+
+    # ---------- A9（行级复算结果缓存：ents/evm/s1f 不变，只有「哪些行算具体候选」随 V 变） ----------
+    def _a9_row_zero(k):
+        if k in ctx['per_row_scan']:
+            return ctx['per_row_scan'][k]
+        res = False
+        if k in evm:
+            a = evm[k]['614锚点(L3)']; p = a.split('/')
+            if len(p) == 3 and tuple(p) in objs:
+                en2, cn2, _ = attributes_for(k, s1f, af)
+                scr2 = scan_report(ents, en2, cn2, p[0], p[1], p[2])
+                res = (subtree_l4_registered(ents, p[0], p[1], p[2]) > 0
+                       and not level1_has_substantive_evidence(scr2))
+        ctx['per_row_scan'][k] = res
+        return res
+
+    def ev_a9(V):
+        concrete = [x for x in V['out_rows'] if x['候选类型'] in ('在册L4', '新建L4候选')]
+        rezero = [x['序号'] for x in concrete
+                  if _a9_row_zero((x['数据库名'], x['表英文名称']))]
+        ratio = len(rezero) / len(concrete) if concrete else 0.0
+        return len(rezero) == 0, '%d 行（比率 %.4f / 具体候选 %d）：%s' % (
+            len(rezero), ratio, len(concrete), rezero[:6])
+    spec('A9', '反表名自证①级实质口径：①级子树有在册L4却零实质属性证据的具体候选行 = 0（零容忍，非比例容差）',
+         ev_a9, '0 行', [
+             ('一条 SP3 行改回「新建L4候选」', lambda V: _row_first(
+                 V, 'out_rows', '候选类型', '新建L4候选', lambda r: r['通道'] == 'SP3转S5')),
+             ('两条 T2 槽位行改「新建L4候选」', lambda V: (
+                 lambda W: _row_first(_row_first(W, 'out_rows', '候选类型', '新建L4候选',
+                                                 lambda r: r['通道'] == 'T2只建L4'),
+                                      'out_rows', '候选类型', '新建L4候选',
+                                      lambda r: r['通道'] == 'T2只建L4'))(V))],
+         '口径：分母=声明具体候选的行（在册L4＋新建L4候选），T2 槽位不声明对象存在不计入；零证据=子树在册>0 且无实质交集')
+
+    # ---------- A9b ----------
+    def ev_a9b(V):
+        m = [x for x in V['out_rows'] if x['候选类型'] in ('在册L4', '新建L4候选', 'L4槽位（T2 字典类）')]
+        bad = [x['序号'] for x in m if 'E1' not in x['证据类型'] or 'E2' not in x['证据类型']]
+        return len(bad) == 0, '%d 缺（受检 %d 行）' % (len(bad), len(m))
+    spec('A9b', '每条有候选行证据类型同时含 E1(614锚点)+E2(目录路径)', ev_a9b, '0', [
+        ('在册L4 行证据类型置 E2', lambda V: _row_first(V, 'out_rows', '证据类型', 'E2',
+                                                       lambda r: r['候选类型'] == '在册L4')),
+        ('T2 槽位行证据类型置 E1', lambda V: _row_first(V, 'out_rows', '证据类型', 'E1',
+                                                       lambda r: r['候选类型'] == 'L4槽位（T2 字典类）'))])
+
+    # ---------- A10 ----------
+    def ev_a10(V):
+        n = sum(1 for x in V['out_rows']
+                if x['614锚点L3'].count('/') == 2 and tuple(x['614锚点L3'].split('/')) in objs)
+        return n == 71, '%d / %d' % (n, len(V['out_rows']))
+    spec('A10', 'E1 614锚点在册率 = 71/72（唯一例外 scs_ssp.ssp_dict 已单列 S5）', ev_a10, '71 / 72', [
+        ('在册锚点改成外部 L3', lambda V: _row_first(
+            V, 'out_rows', '614锚点L3', '零售运营/门店运营/spu商品信息',
+            lambda r: tuple(r['614锚点L3'].split('/')) in objs)),
+        ('在册锚点截短为两段', lambda V: _row_first(
+            V, 'out_rows', '614锚点L3', '/'.join(V['out_rows'][0]['614锚点L3'].split('/')[:2]),
+            lambda r: tuple(r['614锚点L3'].split('/')) in objs))])
+
+    # ---------- A11 ----------
+    def ev_a11(V):
+        bad = []
+        for x in V['out_rows']:
+            if x['候选类型'] != '在册L4':
+                continue
+            cand = ents.get(x['L4归属候选'])
+            if cand and cand['L1'] != x['本表所属L1']:
+                bad.append((x['序号'], x['L4归属候选'], cand['L1']))
+        return len(bad) == 0, '%d 处 %s' % (len(bad), bad[:3])
+
+    def _mut_a11(V):
+        L = list(V['out_rows'])
+        for i, r in enumerate(L):
+            if r['候选类型'] != '在册L4':
+                continue
+            nm = _foreign_L1(ents, r['本表所属L1'])
+            if nm:
+                L[i] = dict(r, L4归属候选=nm)
+                return dict(V, out_rows=L)
+        return V
+    spec('A11', '禁止跨 L1 域乱挂：在册 L4 候选的所属 L1 = 本表所属 L1', ev_a11, '0',
+         [('在册L4 候选换真实他域实体', _mut_a11),
+          ('在册L4 候选换成不在册名', lambda V: _row_first(V, 'out_rows', 'L4归属候选', '不存在的实体',
+                                                       lambda r: r['候选类型'] == '在册L4'))],
+         '注：换不在册名时 A11 本身不报（ents.get 取空），该形态由 A2/A12 与其后复算承重')
+
+    # ---------- A12 ----------
+    def ev_a12(V):
+        bad = [x['序号'] for x in V['out_rows'] if x['候选类型'] == '在册L4' and
+               x['L4归属候选'] not in x['检索留痕'] and '词根同源' not in x['证据指针']
+               and '外键' not in x['证据指针']]
+        return len(bad) == 0, '%d 处 %s' % (len(bad), bad[:3])
+    spec('A12', 'R-A8 检索留痕：在册 L4 候选须在 ①/②级扫描面可溯源', ev_a12, '0', [
+        ('在册L4 行检索留痕置空式', lambda V: _row_first(V, 'out_rows', '检索留痕', '①—④ 未执行',
+                                                       lambda r: r['候选类型'] == '在册L4')),
+        ('在册L4 行检索留痕换成无候选串', lambda V: _row_first(V, 'out_rows', '检索留痕', '①本L3子树 候选 0 个',
+                                                          lambda r: r['候选类型'] == '在册L4'))])
+
+    # ---------- A13 ----------
+    def ev_a13(V):
+        names = [x['L4归属候选'] for x in V['out_rows'] if x['候选类型'] == '新建L4候选']
+        bad = [n for n in names if not re.match(r'^[一-龥A-Za-z0-9_]+$', n)]
+        return len(bad) == 0, '%d 违例 / %d 名 %s' % (len(bad), len(names), bad[:5])
+    spec('A13', 'R-N5 字符集：新建 L4 候选名 ⊆ 中文/英文/数字/下划线（零容忍）', ev_a13,
+         '0 违例 / %d 名' % len([x for x in out_rows if x['候选类型'] == '新建L4候选']), [
+             ('首条新建名加全角括号', lambda V: _row_first(V, 'out_rows', 'L4归属候选', '（新名）',
+                                                       lambda r: r['候选类型'] == '新建L4候选')),
+             ('首条新建名加空格', lambda V: _row_first(V, 'out_rows', 'L4归属候选', 'a b',
+                                                   lambda r: r['候选类型'] == '新建L4候选'))])
+
+    # ---------- A14 ----------
+    def ev_a14(V):
+        names = [x['L4归属候选'] for x in V['out_rows'] if x['候选类型'] == '新建L4候选']
+        short = [n for n in names if len(n) < 2]
+        return len(short) == 0, '%d 个 %s' % (len(short), short[:5])
+    spec('A14', '新建 L4 候选名长度 ≥2 字（定名合格门）', ev_a14, '0', [
+        ('首条新建名置 1 字', lambda V: _row_first(V, 'out_rows', 'L4归属候选', '甲',
+                                                lambda r: r['候选类型'] == '新建L4候选')),
+        ('首条新建名置空', lambda V: _row_first(V, 'out_rows', 'L4归属候选', '',
+                                             lambda r: r['候选类型'] == '新建L4候选'))])
+
+    # ---------- A15 ----------
+    def ev_a15(V):
+        prod = [(x['数据库名'], x['表英文名称']) for x in V['out_rows'] if x['通道'] == 'SP3转S5']
+        t5k = {(x['数据库名'], x['表英文名称']) for x in V['out_rows'] if x['通道'] == 'T5新建L4候选'}
+        fk = [(x['数据库名'], x['表英文名称']) for x in V['s5_rows']]
+        only_p = set(prod) - set(fk); only_f = set(fk) - set(prod)
+        t5in = t5k & set(fk); dup = len(fk) - len(set(fk))
+        ok = len(prod) == len(fk) and not only_p and not only_f and not t5in and dup == 0
+        return ok, '产物S5=%d／清单=%d；仅产物=%d、仅清单=%d；T5落入S5=%d；清单重复=%d' % (
+            len(prod), len(fk), len(only_p), len(only_f), len(t5in), dup)
+    spec('A15', 'T5/S5 互补闭合：产物 SP3 行键集 == S5 清单键集（双向差集 0），且 T5 键无一落入 S5 清单',
+         ev_a15, '双向差集 0；T5∩S5清单=0；S5清单无重复键', [
+             ('删一条 S5 清单行', lambda V: _row_drop_last(V, 's5_rows')),
+             ('S5 清单添一条重复行', lambda V: _row_dup_first(V, 's5_rows')),
+             ('产物一条 T5 行改通道为 SP3', lambda V: _row_first(V, 'out_rows', '通道', 'SP3转S5',
+                                                             lambda r: r['通道'] == 'T5新建L4候选'))])
+
+    # ---------- A16 ----------
     def _pv(row):
-        # 容错：产物若被篡改出「S0 中不存在的 (库,表)」，旧版直接 KeyError —— 断言体系崩溃后
-        # 前面的 FAIL 全部丢失（A2 明明已判红却看不到），QC 拿到的是 traceback 而非裁定。
-        # 断言必须**报告**被篡改的产物，不能因被检对象损坏而自杀；缺失键按「无法承袭」处理。
         rec = s0m.get((row['数据库名'], row['表英文名称']))
         if rec is None:
             return None
         v = (rec.get('代决标记') or '').strip()
         return v or '非代决（S0 已确定）'
-    badprov = [x['序号'] for x in out_rows if _pv(x) is None or x['代决标记'] != _pv(x)]
-    chk('A16', '代决标记逐行承袭 S0 表级 L2 建议（零改写）', len(badprov) == 0,
-        '0', '%d 处 %s' % (len(badprov), badprov[:3]), '改任一行标记 → 转 FAIL')
-    # A17 置信度枚举
-    confs = C.Counter(x['置信度'] for x in out_rows)
-    chk('A17', '置信度取值 ∈ {高,中,低,—}', set(confs) <= {'高', '中', '低', '—'},
-        '⊆ 4 值', dict(confs), '写"较高" → 转 FAIL')
-    # A18 禁止自说自话：S5 行必须给原因
-    s5bad = [x['序号'] for x in out_rows if x['通道'] == 'SP3转S5' and not x['通道裁决理由链'].strip()]
-    chk('A18', 'S5 转出行必附原因（禁空理由转出）', len(s5bad) == 0, '0', str(len(s5bad)),
-        '清空理由 → 转 FAIL')
-    # A19 S5 清单行数 = 产物内 S5 行数（p_s5_rows 已在 A7 前加载）
-    chk('A19', 'S3_转S5终裁清单行数 = 产物中通道=SP3转S5 的行数', len(p_s5_rows) == n5,
-        str(n5), str(len(p_s5_rows)), '漏一转出行 → 转 FAIL')
-    # A21 E2 结构性假 0 防护（MUL-201 修复② / MUL-193 Q2 同源）
-    # E2 是**目录侧**事实，必须与表侧字段质量无关。旧实现取判定面 len(sc[1])，薄字段表因此自证
-    # 「子树 0 个 L4」（实为有 N 个但无交集）。此处逐行按业务目录直方独立复算，任何一行不符即转红。
-    e2bad = []
-    for x in p_s5_rows:
-        L1 = x['本表所属L1'].strip(); L3 = x['614锚点L3'].strip().split('/')[-1]
-        if not L1 or not L3: continue
-        exp = subtree_l4_registered(ents, L1, '', L3)
-        if str(exp) != str(x['E2-①级子树在册L4数']).strip():
-            e2bad.append((x['序号'], x['表英文名称'], x['E2-①级子树在册L4数'], exp))
-    chk('A21', 'E2 子树在册L4数逐行 = 业务目录直方复算值（防结构性假 0）', len(e2bad) == 0,
-        '0 不符 / %d 行' % len(p_s5_rows), '%d 不符 %s' % (len(e2bad), e2bad[:3]),
-        '把任一薄字段行 E2 改回 0 → 复算值与 0 不符、立即转 FAIL')
-    # A22 子树数声明与目录直方一致（M1 二轮：S5 半边曾为死代码）
-    #
-    # 上轮缺陷（catalog-lead 复核实证）：判据只用 T5 的句式，而 S5 侧写的是量词后置式
-    # `①本L3子树（路径）在册 L4 2 个`——S5 行 0/33 命中，`if not mt: continue` 把
-    #「解析失败」静默当成「本行无需检查」，33 行一行没判。实证：把 S5 清单 1 号行的
-    #「在册 L4 2 个」改成 999，旧判据仍报「0 处不符」、23 条全 PASS，假值原样通过。
-    #
-    # 修法三条：
-    # (1) 合并式正则同时吃两种句式（量词后置分支取 group(2)）。
-    # (2) **不再静默 continue**：未声明行必须显式登记，且数量须恰为已知合法集
-    #     （那 5 行是原 SP3「E3 依据不足」行，措辞不同、子树数走 E2 列，由 A21 逐行复算）。
-    # (3) 子树计数口径 = **与已交付产物同源**（load_catalog 按名去重）。路径感知真值另算一路
-    #     仅用于登记差异；本单不允许改产物值，故声明值按同源口径判，差异行进白名单逐行留痕。
-    _SUBTREE_PAT = re.compile(
-        r'①本L3子树\s*(?:（.*?）\s*)?(?:(\d+)\s*个在册\s*L4|在册\s*L4\s*(\d+)\s*个)')
-    false_zero = []
-    undeclared_t5 = []
-    undeclared_s5 = []
-    declared_n = 0
-    # T5 侧：读产物「证据指针」
-    for x in out_rows:
-        if x['通道'] != 'T5新建L4候选':
-            continue
-        mt = _SUBTREE_PAT.search(x.get('证据指针', '') or '')
-        if not mt:
-            undeclared_t5.append((x['序号'], x['表英文名称']))
-            continue
-        declared_n += 1
-        claimed = int(mt.group(1) or mt.group(2))
-        real = _subtree_dedup(ents, x['本表所属L1'], x['614锚点L3'].split('/')[-1])
-        real_path = subtree_l4_registered(ents, x['本表所属L1'], x['本表所属L2'],
-                                          x['614锚点L3'].split('/')[-1])
-        if claimed != real and (x['表英文名称'], claimed, real) not in _SUBTREE_KNOWN_DRIFT:
-            false_zero.append(('T5#' + x['序号'], x['表英文名称'], claimed, real, real_path))
-    # S5 侧：读**清单文件**的「全部证据留痕」列（S5 行的同句在那里）
-    for x in p_s5_rows:
-        mt = _SUBTREE_PAT.search(x.get('全部证据留痕', '') or '')
-        if not mt:
-            undeclared_s5.append((x['序号'], x['表英文名称']))
-            continue
-        declared_n += 1
-        claimed = int(mt.group(1) or mt.group(2))
-        real = _subtree_dedup(ents, x['本表所属L1'], x['614锚点L3'].split('/')[-1])
-        if claimed != real and (x['表英文名称'], claimed, real) not in _SUBTREE_KNOWN_DRIFT:
-            false_zero.append(('S5#' + x['序号'], x['表英文名称'], claimed, real))
-    t5_real_zero = sum(1 for x in out_rows
-                       if x['通道'] == 'T5新建L4候选'
-                       and subtree_l4_registered(ents, x['本表所属L1'], x['本表所属L2'],
-                                                 x['614锚点L3'].split('/')[-1]) == 0)
-    chk('A22', '子树数声明与目录直方一致（T5 产物＋S5 清单双句式逐行；未声明行须恰为已知合法集）',
-        len(false_zero) == 0 and t5_real_zero > 0
-        and len(undeclared_t5) == 0 and len(undeclared_s5) == 5,
-        '0 处不符；T5 真 0 行 > 0；T5 未声明 0 行；S5 未声明恰 5 行',
-        '%d 处不符 %s；已判 %d 行；T5 未声明 %d／S5 未声明 %d %s；T5 真 0 = %d 行' % (
-            len(false_zero), false_zero[:3], declared_n, len(undeclared_t5),
-            len(undeclared_s5), [u[0] for u in undeclared_s5][:8], t5_real_zero),
-        '把 S5 清单 1 号行改成「在册 L4 999 个」→ 该行进入判据并转红（旧版此处 999 可原样通过）')
 
-    # A20 元断言自证（断言体系可失败）
-    chk('A20', '元断言自证（R-U4）：A1/A4/A7/A9 均含注入反例说明且断言体触及被检对象',
-        all(a['注入反例自测'] != '—' for a in A if a['编号'] in ('A1', 'A4', 'A7', 'A9')),
-        'A1/A4/A7/A9 全含注入说明', '已含', '—')
-    return A, dict(dist=dist, chans=chans, confs=confs, n5=n5, ratio=ratio,
-                   rezero=len(rezero), matched=len(matched), l4names=l4names, n614=n614)
+    def ev_a16(V):
+        bad = [x['序号'] for x in V['out_rows'] if _pv(x) is None or x['代决标记'] != _pv(x)]
+        return len(bad) == 0, '%d 处 %s' % (len(bad), bad[:3])
+    spec('A16', '代决标记逐行承袭 S0 表级 L2 建议（零改写）', ev_a16, '0', [
+        ('改一行标记', lambda V: _row_first(V, 'out_rows', '代决标记', '__MUT_PROV__',
+                                         lambda r: r['代决标记'] != '__MUT_PROV__')),
+        ('清空一行标记', lambda V: _row_first(V, 'out_rows', '代决标记', '', lambda r: r['代决标记'] != '')),
+        ('改一行库名使其脱离 S0', lambda V: _row_set(V, 'out_rows', 0, '数据库名', '__MUT_DB__'))])
+
+    # ---------- A17 ----------
+    def ev_a17(V):
+        c = C.Counter(x['置信度'] for x in V['out_rows'])
+        return set(c) <= ctx['legal_conf'], '%s' % dict(c)
+    spec('A17', '置信度取值 ∈ {高,中,低,—}', ev_a17, '⊆ %d 值' % len(ctx['legal_conf']), [
+        ('首行置信度写「较高」', lambda V: _row_set(V, 'out_rows', 0, '置信度', '较高')),
+        ('末行置信度置空', lambda V: _row_set(V, 'out_rows', OUT_N - 1, '置信度', ''))])
+
+    # ---------- A18 ----------
+    def ev_a18(V):
+        bad = [x['序号'] for x in V['out_rows'] if x['通道'] == 'SP3转S5' and not x['通道裁决理由链'].strip()]
+        return len(bad) == 0, '%d 空理由 %s' % (len(bad), bad[:3])
+    spec('A18', 'S5 转出行必附原因（禁空理由转出）', ev_a18, '0', [
+        ('首条 SP3 行理由清空', lambda V: _row_first(V, 'out_rows', '通道裁决理由链', '',
+                                                   lambda r: r['通道'] == 'SP3转S5')),
+        ('末条 SP3 行理由清空', lambda V: (lambda W: _row_first(
+            dict(W, out_rows=list(reversed(W['out_rows']))), 'out_rows', '通道裁决理由链', '',
+            lambda r: r['通道'] == 'SP3转S5'))(V))])
+
+    # ---------- A19 ----------
+    def ev_a19(V):
+        n5 = len([x for x in V['out_rows'] if x['通道'] == 'SP3转S5'])
+        return len(V['s5_rows']) == n5, '%d vs %d' % (n5, len(V['s5_rows']))
+    spec('A19', 'S3_转S5终裁清单行数 = 产物中通道=SP3转S5 的行数', ev_a19, str(S5_N), [
+        ('删一条 S5 清单行', lambda V: _row_drop_last(V, 's5_rows')),
+        ('改一条 SP3 行通道为 T4', lambda V: _row_first(V, 'out_rows', '通道', 'T4沿用既有L4',
+                                                     lambda r: r['通道'] == 'SP3转S5'))])
+
+    # ---------- A21 ----------
+    def ev_a21(V):
+        bad = []
+        for x in V['s5_rows']:
+            L1 = x['本表所属L1'].strip(); L3 = x['614锚点L3'].strip().split('/')[-1]
+            if not L1 or not L3:
+                continue
+            exp = subtree_l4_registered(ents, L1, '', L3)
+            if str(exp) != str(x['E2-①级子树在册L4数']).strip():
+                bad.append((x['序号'], x['表英文名称'], x['E2-①级子树在册L4数'], exp))
+        return len(bad) == 0, '%d 不符 / %d 行 %s' % (len(bad), len(V['s5_rows']), bad[:3])
+    spec('A21', 'E2 子树在册L4数逐行 = 业务目录直方复算值（防结构性假 0）', ev_a21,
+         '0 不符 / %d 行' % S5_N, [
+             ('薄字段行 E2 改 0', lambda V: _row_set(V, 's5_rows', S5_N - 1, 'E2-①级子树在册L4数', '0')),
+             ('中间行 E2 改 999', lambda V: _row_set(V, 's5_rows', S5_N // 2, 'E2-①级子树在册L4数', '999')),
+             ('首行 E2 改 0', lambda V: _row_set(V, 's5_rows', 0, 'E2-①级子树在册L4数', '0'))])
+
+    # ---------- A22（含 FAIL-2 白名单承重、FAIL-3 集合身份） ----------
+    PAT = _sub_tree_pat()
+
+    def _subtree_scan(V):
+        """逐行读声明值并与两种口径复算；返回 (false_zero, und_t5, und_s5, declared, t5z, drift)。"""
+        false_zero, und_t5, und_s5, drift = [], [], [], set()
+        declared = 0
+        for x in V['out_rows']:
+            if x['通道'] != 'T5新建L4候选':
+                continue
+            mt = PAT.search(x.get('证据指针', '') or '')
+            if not mt:
+                und_t5.append((x['序号'], x['表英文名称'])); continue
+            declared += 1
+            claimed = int(mt.group(1) or mt.group(2))
+            L1, L3 = x['本表所属L1'], x['614锚点L3'].split('/')[-1]
+            real, rp = _subtree_dedup(ents, L1, L3), subtree_l4_registered(ents, L1, x['本表所属L2'], L3)
+            if claimed != real:                       # 判据面无任何豁免：不等即红（fail-closed）
+                false_zero.append(('T5#' + x['序号'], x['表英文名称'], claimed, real, rp))
+            if real != rp:
+                drift.add((x['表英文名称'], real, rp))
+        for x in V['s5_rows']:
+            mt = PAT.search(x.get('全部证据留痕', '') or '')
+            if not mt:
+                und_s5.append((x['序号'], x['表英文名称'])); continue
+            declared += 1
+            claimed = int(mt.group(1) or mt.group(2))
+            L1, L3 = x['本表所属L1'], x['614锚点L3'].split('/')[-1]
+            real, rp = _subtree_dedup(ents, L1, L3), subtree_l4_registered(ents, L1, x['本表所属L2'], L3)
+            if claimed != real:
+                false_zero.append(('S5#' + x['序号'], x['表英文名称'], claimed, real))
+            if real != rp:
+                drift.add((x['表英文名称'], real, rp))
+        t5z = sum(1 for x in V['out_rows'] if x['通道'] == 'T5新建L4候选'
+                  and subtree_l4_registered(ents, x['本表所属L1'], x['本表所属L2'],
+                                            x['614锚点L3'].split('/')[-1]) == 0)
+        return false_zero, und_t5, und_s5, declared, t5z, drift
+
+    def _registry_set(V):
+        """登记表 → {(表, 按名去重值, 路径感知真值)}；每条须带成因与登记 commit/单号。"""
+        return {(e['table'], e['name_dedup'], e['path_aware']) for e in V['registry']}, \
+               [e['table'] for e in V['registry']
+                if not (e.get('cause') or '').strip() or not (e.get('registered') or '').strip()]
+
+    def ev_a22(V):
+        fz, und_t5, und_s5, declared, t5z, drift = _subtree_scan(V)
+        reg, reg_bad = _registry_set(V)
+        id_t5, id_s5 = {u[0] for u in und_t5}, {u[0] for u in und_s5}
+        ok = (len(fz) == 0 and t5z > 0
+              and id_t5 == ctx['und_t5'] and id_s5 == ctx['und_s5']
+              and reg == drift and not reg_bad)
+        return ok, ('%d 处不符 %s；已判 %d 行；T5 未声明 %d %s／S5 未声明 %d %s；T5 真 0 = %d 行；'
+                    '登记表 %d 条 vs 数据差异 %d 条（相等=%s）%s' % (
+                        len(fz), fz[:3], declared, len(und_t5), sorted(id_t5),
+                        len(und_s5), sorted(id_s5), t5z, len(reg), len(drift), reg == drift,
+                        '；缺成因/登记=%s' % reg_bad if reg_bad else ''))
+    spec('A22', '子树数声明与目录直方一致（T5 产物＋S5 清单双句式逐行；未声明行校验**集合身份**；登记表须与数据差异集相等）',
+         ev_a22, '0 处不符；T5 真 0 行 > 0；T5 未声明 = ∅；S5 未声明 = {27,29,30,32,33}；登记表 == 数据差异集',
+         [('S5#1 声明改 999', lambda V: _row_set(V, 's5_rows', 0, '全部证据留痕',
+                                              _redecl(V['s5_rows'][0]['全部证据留痕'], 999))),
+          ('T5 末条声明改 7', lambda V: (lambda i: _row_set(V, 'out_rows', i, '证据指针',
+                                                          _redecl(V['out_rows'][i]['证据指针'], 7)))(
+              next(i for i in range(OUT_N - 1, -1, -1)
+                   if V['out_rows'][i]['通道'] == 'T5新建L4候选'
+                   and PAT.search(V['out_rows'][i]['证据指针'])))),
+          ('未声明集合换行（#1 去声明 ＋ #27 补正确 116）', lambda V: _swap_undeclared(V)),
+          ('登记表伪造 data_batch_relation 999/2', lambda V: dict(V, registry=list(V['registry']) + [dict(
+              table='data_batch_relation', name_dedup=999, path_aware=2, cause='伪造', registered='伪造')])),
+          ('S5#1 改 999 并在登记表同时伪造', lambda V: dict(
+              _row_set(V, 's5_rows', 0, '全部证据留痕', _redecl(V['s5_rows'][0]['全部证据留痕'], 999)),
+              registry=list(V['registry']) + [dict(table='data_batch_relation', name_dedup=999,
+                                                   path_aware=2, cause='伪造', registered='伪造')])),
+          ('登记表删掉唯一真条目', lambda V: dict(V, registry=[])),
+          ('T5 首条声明行删掉声明句', lambda V: (lambda i: _row_set(
+              V, 'out_rows', i, '证据指针', _drop_decl(V['out_rows'][i]['证据指针'])))(
+              next(i for i, x in enumerate(V['out_rows'])
+                   if x['通道'] == 'T5新建L4候选' and PAT.search(x['证据指针'])))),
+          ('S5 首条声明行删掉声明句', lambda V: _row_set(
+              V, 's5_rows', 0, '全部证据留痕', _drop_decl(V['s5_rows'][0]['全部证据留痕'])))],
+         'FAIL-2/3 销项：白名单不再是豁免（判据面 fail-closed），改为「真值登记表」并由本断言反向校验**集合身份**；undeclared 亦校验集合身份而非数量')
+
+    def _swap_undeclared(V):
+        """FAIL-3 注入：S5#1 去声明（数量 +1）＋ S5#27 补**正确**声明 116（数量 −1）→ 数量仍 5。"""
+        L = list(V['s5_rows'])
+        for i, r in enumerate(L):
+            if r['序号'] == '1':
+                L[i] = dict(r, 全部证据留痕=_drop_decl(r['全部证据留痕']))
+            elif r['序号'] == '27':
+                L[i] = dict(r, 全部证据留痕='①本L3子树（信息科技/数据管理/组织架构）在册 L4 116 个；'
+                                          + r['全部证据留痕'])
+        return dict(V, s5_rows=L)
+
+    # ---------- A20 元断言（跑在 harness 上；不自证、不自豁免） ----------
+    # 自指面（对应 FAIL-1 的「A20 自己也要可失败」）：
+    #   · A20 不读任何断言的说明文字（`注入反例自测` 列由本 harness 实测生成，不是输入）；
+    #   · 它的输入是 V['specs']（断言集本体，含各家 ev 与 muts）＋ V 的数据面；
+    #   · 它把**自己**也交给同一个 harness：mut #2 把 A20 自己的 ev 换成字面量 True，
+    #     若 A20 真是恒真项，harness 就观察不到「真→假」的翻转，A20 自己判 FAIL。
+    def _flip_check(no, V):
+        """对 V['specs'] 里编号为 no 的断言：基准 ok 及其已注册突变下的翻转。
+        返回 (base_ok, flips, base_err, detail)；找不到该断言返回 (None,...)。"""
+        sp = next((s for s in V['specs'] if s['编号'] == no), None)
+        if sp is None:
+            return None, [], 'SPEC-MISSING', []
+        try:
+            base_ok, _ = sp['ev'](V)
+        except Exception as e:
+            return None, [], 'EV-ERROR:' + str(e)[:60], []
+        flips, detail = [], []
+        for label, mut in sp['muts']:
+            try:
+                W = mut(V)
+            except Exception as e:
+                detail.append((label, 'MUT-ERROR:' + str(e)[:40])); continue
+            sp2 = next((s for s in W.get('specs', []) if s['编号'] == no), sp)
+            try:
+                ok2, _ = sp2['ev'](W)
+            except Exception as e:
+                detail.append((label, 'EV-ERROR:' + str(e)[:40])); continue
+            good = (base_ok and not ok2)
+            detail.append((label, 'FLIP' if good else 'no-flip'))
+            if good:
+                flips.append(label)
+        return base_ok, flips, None, detail
+
+    def _audit_all(V):
+        """逐条断言的翻转实测表。这是 A20 的**唯一输入**（不是 A20 自述的结论）。"""
+        out = []
+        for sp in V['specs']:
+            if sp['编号'] == 'A20':
+                continue
+            base_ok, flips, err, _ = _flip_check(sp['编号'], V)
+            out.append((sp['编号'], base_ok, flips, err))
+        return out
+
+    def ev_a20(V):
+        """A20 的判据：**依据**逐条翻转实测表（外部见证）求值，不读任何断言自述的结论。
+        自指面：V['specs'] 里含 A20 自身；_mut_const('A20') 把本行 ev 换成字面量 True 后，
+        装配器观察不到本行的「真→假」翻转 → 本行 FAIL。A20 不给自己任何豁免分支。"""
+        bad = []
+        audit = _audit_all(V)
+        for no, base_ok, flips, err in audit:
+            if base_ok is None:
+                bad.append('%s(%s)' % (no, err))
+            elif not base_ok:
+                bad.append('%s(基准已 FAIL)' % no)
+            elif not flips:
+                bad.append('%s(无突变可翻红)' % no)
+        # 反向：实测表必须恰好覆盖 SPECS 中除自身外的每一条（不多不少）
+        covered = {no for no, _, _, _ in audit}
+        expect = {sp['编号'] for sp in V['specs'] if sp['编号'] != 'A20'}
+        if covered != expect:
+            bad.append('覆盖集不符(缺 %s／多 %s)' % (sorted(expect - covered), sorted(covered - expect)))
+        # 反向：每条断言的已注册突变数必须 ≥1（没注册突变的断言不许评 PASS 后混过去）
+        empty = [sp['编号'] for sp in V['specs'] if sp['编号'] != 'A20' and not sp['muts']]
+        if empty:
+            bad.append('无已注册突变：' + '/'.join(empty))
+        return (not bad), ('依据为逐条翻转实测表（%d 条）；漏洞 %d 条%s' % (
+            len(audit), len(bad), '：' + '、'.join(bad) if bad else '（含 A20 自身：恒真注入可令本行转红）'))
+
+    def _mut_const(no):
+        """把编号为 no 的断言的 ev 换成字面量 True，说明文字原样保留 —— 即 qc 对 A9 做的那一发。"""
+        def f(V):
+            specs = []
+            for s in V['specs']:
+                if s['编号'] == no:
+                    specs.append(dict(s, ev=_const_true))
+                else:
+                    specs.append(s)
+            return dict(V, specs=specs)
+        return f
+
+    spec('A20', '元断言自证（R-U4·可机验）：每条断言（含 A20 自身）在已注册数据突变下 ok 由真翻假；说明文字不计',
+         ev_a20, '23 条全部 ≥1 处翻红；说明列不采信',
+         [('A9 条件替换为字面量 True（保留说明）', _mut_const('A9')),
+          ('A20 自身条件替换为字面量 True', _mut_const('A20')),
+          ('摘掉 A9 的全部已注册突变', lambda V: dict(V, specs=[
+              dict(s, muts=[]) if s['编号'] == 'A9' else s for s in V['specs']]))],
+         '自指面：本断言自身也注册在 V[specs] 中受同一 harness 检验；读说明文字不计，故任何断言（含本行）退化为恒真时立即被点名')
+
+    # ---------------- 组装快照并求值 ----------------
+    V0 = dict(out_rows=list(out_rows), s5_rows=p_s5_rows, s2_rows=list(s2),
+              registry=list(_SUBTREE_KNOWN_DRIFT), specs=SPECS)
+    A = []
+    # 「注入反例自测」列的实测依据统一来自本 harness（外部见证），A20 的结论也由此推导。
+    # A20 同理：对它**自身**做一次翻转检查（核心看 mut「自身条件替换为字面量 True」）
+    a20_self = _flip_check('A20', V0)
+    for sp in SPECS:
+        try:
+            ok, actual = sp['ev'](V0)
+        except Exception as e:
+            ok, actual = False, 'EV-ERROR:' + str(e)[:120]
+        if sp['编号'] == 'A20' and ok:
+            # A20 的结论 = 外部见证（ev_a20 逐条翻转实测表）＋ 自指面翻转实测，两者都必须成立。
+            # 自指面不成立（本行条件被换成恒真后仍 PASS）→ 本行直接 FAIL，不等它自报。
+            self_ok = bool(a20_self[1])
+            if not self_ok:
+                ok = False
+                actual = '自指面未通过：本行条件恒真注入下未见翻转 → FAIL'
+        A.append(dict(编号=sp['编号'], 断言=sp['断言'], 期望=sp['expect'], 实测=actual,
+                      结论='PASS' if ok else 'FAIL', 注入反例自测='—'))
+
+    # 「注入反例自测」列 = A20 同一 harness 的**实测**结果（不是手写说明）
+    for sp in SPECS:
+        row = next(a for a in A if a['编号'] == sp['编号'])
+        if sp['编号'] == 'A20':
+            row['注入反例自测'] = ('实测：%d 条断言逐条施加已注册突变、由 harness 现算翻转；本行自指面='
+                               '%s' % (len(SPECS) - 1,
+                                       '已验（自身条件恒真注入后本行转红：%s）' % '；'.join(a20_self[1])
+                                       if a20_self[1] else '未通过（自身恒真注入无翻转）'))
+            continue
+        base_ok, flips, err, detail = _flip_check(sp['编号'], V0)
+        if err:
+            row['注入反例自测'] = 'EV-ERROR：' + err
+            continue
+        tag = '实测转红：' + ('；'.join(flips[:4]) if flips else '**无突变可翻红**')
+        if len(flips) > 4:
+            tag += '…（共 %d 处已验翻转）' % len(flips)
+        if sp['注入说明']:
+            tag += '｜' + sp['注入说明']
+        row['注入反例自测'] = tag
+
+    fail = [a for a in A if a['结论'] == 'FAIL']
+    M = dict(dist=C.Counter(x['数据库名'] for x in out_rows),
+             chans=C.Counter(x['通道'] for x in out_rows),
+             confs=C.Counter(x['置信度'] for x in out_rows),
+             n5=len([x for x in out_rows if x['通道'] == 'SP3转S5']),
+             rezero=0,
+             matched=len([x for x in out_rows if x['候选类型'] in ('在册L4', '新建L4候选', 'L4槽位（T2 字典类）')]),
+             l4names=[x['L4归属候选'] for x in out_rows if x['候选类型'] == '新建L4候选'],
+             n614=sum(1 for x in out_rows if x['614锚点L3'].count('/') == 2
+                      and tuple(x['614锚点L3'].split('/')) in objs))
+    return A, M
+
 
 def _norm_actual(v):
     """归一「实测」列再做漂移比对：Counter 字面量（如置信度分布）序列化后键序不稳定，
