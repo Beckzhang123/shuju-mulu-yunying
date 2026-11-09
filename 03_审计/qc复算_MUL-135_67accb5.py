@@ -118,10 +118,61 @@ rec('A13b', 'A 机械项', 'ai_label 数据源 与 S0 表级存档一致（自�
 
 # ---------- 自证件可失败性审查（总纲 §4.1 收窄前提） ----------
 src = open(os.path.join(OUTA, 'S1_执行脚本.py'), encoding='utf-8').read()
-const_true = len(re.findall(r"rec\('[^']+',[^\n]*?,\s*True\)", src))
+
+def rec_calls(s):
+    """括号配平解析每个 rec(...) 调用的最后一个实参（结论表达式）。"""
+    for m in re.finditer(r"rec\(", s):
+        i = m.start()
+        aid = re.match(r"rec\('([^']+)'", s[i:])
+        if not aid:
+            continue
+        depth, j, inq = 0, i + 3, None
+        while j < len(s):
+            ch = s[j]
+            if inq:
+                if ch == '\\':
+                    j += 2
+                    continue
+                if ch == inq:
+                    inq = None
+            elif ch in "'\"":
+                inq = ch
+            elif ch == '(':
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        body = s[i + 4:j]
+        # 顶层逗号切分实参
+        args, depth2, inq2, cur = [], 0, None, ''
+        for ch in body:
+            if inq2:
+                cur += ch
+                if ch == inq2:
+                    inq2 = None
+                continue
+            if ch in "'\"":
+                inq2 = ch; cur += ch; continue
+            if ch in '([{':
+                depth2 += 1
+            elif ch in ')]}':
+                depth2 -= 1
+            if ch == ',' and depth2 == 0:
+                args.append(cur.strip()); cur = ''
+            else:
+                cur += ch
+        args.append(cur.strip())
+        yield aid.group(1), args[-1]
+
+calls = list(rec_calls(src))
+const_ids = [aid for aid, last in calls if last == 'True']
+const_true = len(const_ids)
 vacuous = "inf & ~inf" in src
 dead_stub = bool(re.search(r"for c_in, c_out, keys in .*:\s*\n\s*pass", src))
-rec('S-1', '自证件审查', '断言可失败：rec(..., True) 常数结论条数', '正则计数', f'{const_true} 条', 0, const_true == 0)
+rec('S-1', '自证件审查', '断言可失败：结论为常数 True 的断言（声明类应记"留痕"而非 PASS）',
+    '括号配平解析 rec() 末实参', f'{const_true} 条 {const_ids}', 0, const_true == 0)
 rec('S-2', '自证件审查', 'A11 new_names 非恒空集（脚本无 `inf & ~inf` 恒假掩码）', '源码检索',
     f'存在={vacuous}', '不存在', not vacuous)
 rec('S-3', '自证件审查', 'A4 无死循环 stub 残留', '源码检索', f'存在={dead_stub}', '不存在', not dead_stub)
