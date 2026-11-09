@@ -495,47 +495,77 @@ def checks(rows, st3s5, files):
         real = len(files['cat'].get(ref3, {}).get('l4', set())) if ref3 else 0
         if int(m.group(1)) != real:
             drift.append((x['i'], int(m.group(1)), real))
-    # MUL-206①：Q4 负向判据重写（R-U5 留痕·旧判据假绿实证）——旧式 r'614[^｜；。、]{0,60}在册\s*\d+\s*个'
-    # 要求量词「个」结尾，而残留形态「614 在册 13 L4／614「X」在册、子树 15 L4／614 税务申报信息子树 116 L4」
-    # 全部无「个」→ 逐条 MISS（12 行 24 处＋清单 10 行 20 处在 c84d349 原样留存·注入只打过已修句子＝覆盖面假）。
-    # 新判据=两形态并集（在册｜子树）且不要求「个」；句中含「业务目录」者豁免（52/59/63/64 等合法写法零误伤·负向回归仍绿）；
-    # 扫描面=主件 72 行×{判定依据,证据指针}＋转S5清单全行×{S4新增证据,证据指针}，命中数==0（R-U12 计数进判据）
+    # MUL-206①（负向）＋复检 F1b（正向升级）/次要1（豁免收紧）（R-U5 留痕·QC FAIL@20883ac）
+    # 负向=两形态并集（在册｜子树）不要求量词「个」；豁免收紧至匹配跨度（次要1：旧按子句豁免时
+    # 「614 在册 13 L4，业务目录同节点 13 个实体」同逗号子句漏检）；命中数==0 进断言（R-U12）
     q4_pat = re.compile(r'614[^｜；。]{0,50}?(?:在册|子树)[^｜；。]{0,12}?\d+\s*(?:个)?\s*L4')
 
     def _q4_hits(txt):
         if not txt:
             return []
+        return [m.group(0) for m in q4_pat.finditer(txt) if '业务目录' not in m.group(0)]
+
+    # F1b 正向=「主语名-数值」同源校验：句式「614「S」在册；业务目录「S」同节点 N 个实体」／
+    # 「614 该 L3 在册；业务目录同节点 N 个实体」。主语名 S 解析：显式宿主名＞行内真实 L3＞SP3 行锚点
+    # （占位行行内唯一可解析对象=锚点·QC F1 成因口径）；校验 N==业务目录 S 节点 distinct 实体数；
+    # 叶名非唯一或不存在 → 视为无法核实=违例。不依赖行号白名单，错句自然拦下。
+    q4_sent = re.compile(r'614(?:「([^」]+)」在册| 该 L3 在册)；业务目录(?:「([^」]+)」同节点|同节点) (\d+) 个实体')
+    _cat = files['cat']
+    _rows_by_key = {(x['db'], x['tb']): x for x in rows}
+
+    def _q4_subject(x, s):
+        if s:
+            return s
+        l3 = (x or {}).get('l3') or ''
+        if l3.count('/') == 2:
+            return l3
+        return (x or {}).get('anchor') or ''
+
+    def _q4_node_n(s):
+        if not s:
+            return None
+        if s.count('/') == 2:
+            nd = _cat.get(tuple(s.split('/')))
+            return len(nd['l4']) if nd else None
+        ns = sorted(k for k in _cat if k[2] == s)
+        return len(_cat[ns[0]]['l4']) if len(ns) == 1 else None
+
+    def _q4_mis_of(txt, x):
         out = []
-        for m in q4_pat.finditer(txt):
-            s0 = txt.rfind('｜', 0, m.start())
-            s0 = s0 + 1 if s0 >= 0 else 0
-            e0 = re.search(r'[｜；。]', txt[m.end():])
-            seg = txt[s0:m.end() + (e0.start() if e0 else 0)]
-            if '业务目录' not in seg:
-                out.append(m.group(0))
+        for m in q4_sent.finditer(txt or ''):
+            s = _q4_subject(x, m.group(1) or m.group(2))
+            n = int(m.group(3))
+            real = _q4_node_n(s)
+            if real is None or n != real:
+                out.append((s, n, real))
         return out
 
     q4_bad = [(x['i'], h) for x in rows for col in ('note', 'ev_text') for h in _q4_hits(x.get(col))]
     _s5rows = list(csv.DictReader(open(files['p_s5'], encoding='utf-8-sig')))
     q4_bad_s5 = [(r5['序号'], h) for r5 in _s5rows
                  for col in ('S4新增证据', '证据指针') for h in _q4_hits(r5.get(col))]
-    # 正向必含锁定：QC 点名 22 行（主件 12＋清单 10）逐行逐列含修正句式（替代旧 q4_need 4 表写死·MUL-206①）
+    q4_mis = [(x['i'], col, s, n, real) for x in rows for col in ('note', 'ev_text')
+              for (s, n, real) in _q4_mis_of(x.get(col), x)]
+    q4_mis += [(int(r5['序号']), col, s, n, real) for r5 in _s5rows
+               for col in ('S4新增证据', '证据指针')
+               for (s, n, real) in _q4_mis_of(r5.get(col), _rows_by_key.get((r5['数据库名'], r5['表英文名称'])))]
+    # 正向存在锁定（QC 点名 12＋10 行∪上轮 4 表防回归·按句式解析存在性而非子串字样）
     Q4_MAIN_ROWS = {7, 44, 45, 47, 49, 50, 54, 62, 67, 68, 69, 72}
     Q4_S5_ROWS = {1, 2, 5, 8, 10, 11, 12, 13, 14, 15}
     q4_keep = {('ai_label', 'organization'), ('ai_label', 'user'),
                ('etcloud', 'ivat_collect_batch'), ('etcloud', 'sb_mb_dq_r')}  # MUL-202② 已修 4 表·防回归保留锁定
     q4_miss = [x['i'] for x in rows if (x['i'] in Q4_MAIN_ROWS or (x['db'], x['tb']) in q4_keep)
-               and any('614 该 L3 在册；业务目录同节点' not in (x.get(c) or '') for c in ('note', 'ev_text'))]
+               and not all(q4_sent.search(x.get(c) or '') for c in ('note', 'ev_text'))]
     q4_miss_s5 = [(r5['序号'], c) for r5 in _s5rows
                   if int(r5['序号']) in Q4_S5_ROWS or (r5['数据库名'], r5['表英文名称']) in q4_keep
                   for c in ('S4新增证据', '证据指针')
-                  if '614 该 L3 在册；业务目录同节点' not in (r5.get(c) or '')]
-    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（必改④两形态并集）；且 L4 数禁记 614 名下（MUL-206①：负向判据=两形态并集（在册｜子树）不要求「个」＋句含「业务目录」豁免·主件 72 行×2 列＋转S5清单全行×2 列命中==0；正向=QC 点名 12＋10 行修正句式逐行列齐）',
+                  if not q4_sent.search(r5.get(c) or '')]
+    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（两形态并集）；且 L4 数禁记 614 名下（MUL-206①负向=并集（在册｜子树）不要求「个」＋豁免收紧至匹配跨度（次要1）·主件 72 行×2 列＋转S5清单全行×2 列命中==0；正向=F1b「主语名-数值」同源校验（显式宿主名＞行内真实 L3＞SP3 行锚点·N==业务目录该节点实体数·不依赖行号白名单）＋点名 12＋10 行句式存在锁定∪上轮 4 表防回归）',
         len(drift) == 0 and n_ev2 == 62 and n_ev2 == len(rows) - ch['EXCLUDE出流程'] - ch['T5新增L3候选']
-        and len(q4_bad) == 0 and len(q4_bad_s5) == 0 and len(q4_miss) == 0 and len(q4_miss_s5) == 0,
-        '0 漂移 / 62 行含引用（72−4 EXCLUDE−6 T5）/ Q4 负向 0 命中（72×2 列＋清单 15 行×2 列）/ 修正句式 12＋10 行齐',
-        '%d 漂移 / %d 行含引用 %s / 614误记 %s %s / 句式缺 %s %s' % (len(drift), n_ev2, drift[:4], q4_bad[:2], q4_bad_s5[:2], q4_miss[:2], q4_miss_s5[:2]),
-        '改任一形态行 L4 数为 999 转 FAIL（两形态各注入·R-U4）；三形态残留注入（无个／顿号子树／纯子树）各转 FAIL；删修正句式转 FAIL')
+        and len(q4_bad) == 0 and len(q4_bad_s5) == 0 and len(q4_mis) == 0 and len(q4_miss) == 0 and len(q4_miss_s5) == 0,
+        '0 漂移 / 62 行含引用（72−4 EXCLUDE−6 T5）/ 负向 0 命中（72×2 列＋清单 15 行×2 列）/ 主语-数值同源 0 错 / 句式存在 12＋10 行齐',
+        '%d 漂移 / %d 行含引用 %s / 614误记 %s %s / 主语异源 %s / 句式缺 %s %s' % (len(drift), n_ev2, drift[:4], q4_bad[:2], q4_bad_s5[:2], q4_mis[:3], q4_miss[:2], q4_miss_s5[:2]),
+        '改任一形态行 L4 数为 999 转 FAIL；三形态残留注入（无个／顿号子树／纯子树）各转 FAIL；同逗号子句残留注入转 FAIL（次要1）；主语-数值异源注入（47 的 N 改锚点值）转 FAIL（F1b）；删修正句式（双列）转 FAIL（R-U4）')
 
     # MUL-206④：序号 27-30 命中串确定性（R-U5 留痕）——旧 l4_hit break 取 set 迭代首个，随 Python hash 序漂移
     # （QC 实测 8 seed 3 种结果·四行内容不可复现）；生成器改确定性优先级后固定产出下述唯一串。
@@ -663,6 +693,19 @@ def self_test(rows, st3s5, files):
         # 残留形态三（纯子树）→ A23 须返红
         r[0]['ev_text'] += '｜E5 注入 614 税务申报信息子树 116 L4'
     run(_q4_f3, '残留注入：614 税务申报信息子树 116 L4（子树）', 'A23')
+
+    def _q4_span(r):
+        # 次要1注入：同逗号子句「614 在册 13 L4，业务目录同节点 13 个实体」（旧子句级豁免漏检形态）→ A23 须返红
+        r[0]['ev_text'] += '，614 在册 13 L4，业务目录同节点 13 个实体'
+    run(_q4_span, '豁免收紧注入（同逗号子句残留）', 'A23')
+
+    def _q4_hom(r):
+        # F1b注入：主语-数值异源（把 47 的句式 N 改为锚点实体数 5，复刻 F1 缺陷形态）→ A23 须返红
+        for x in r:
+            if x['i'] == 47 and '「税务申报信息」同节点 116 个实体' in x['ev_text']:
+                x['ev_text'] = x['ev_text'].replace('「税务申报信息」同节点 116 个实体', '「税务申报信息」同节点 5 个实体', 1)
+                return 47
+    run(_q4_hom, '主语-数值异源注入（47 的 N 改锚点值 5）', 'A23')
 
     def _a24_sub(r):
         # MUL-206④注入：27-30 命中串改回子串匹配降级形态（立项费用 全等→立项费用分摊）→ A24 须返红
