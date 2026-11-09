@@ -559,9 +559,11 @@ def assert_unique(result: Result, books: list["Book"]) -> None:
     conflicts = len(cn_diff) + len(other)
     redundant_c = sum(len(v) - 1 for lst in (cn_diff, other) for _, v in lst)
     redundant_p = sum(len(v) - 1 for _, v in prov_only)
+    # 措辞按判定分开：`其它列不一致` 才是「缺陷」，`中文名不一致` 已降观察项（ADJ-45），
+    # 若仍合成一句「判定缺陷 N 组」会与新结论自相矛盾（改判后残留语义词，QC 会读错）。
     ev = (f"受检 L5新增行 {checked}（{len(books)} 件合并）；(L4,英文名) 去重后 {len(buckets)} 键；"
-          f"判定缺陷 {conflicts} 组（多余行 {redundant_c}）"
-          f"＝中文名不一致 {len(cn_diff)}／其它列不一致 {len(other)}")
+          f"**判定缺陷 {len(other)} 组**（其它列不一致；多余行 {sum(len(v)-1 for _,v in other)}）"
+          f"／**待裁口径 {len(cn_diff)} 组**（中文名不一致，ADJ-45）")
     if prov_only:
         ev += (f"；观察项（非 FAIL·待 ADJ）：仅来源注记不同 {len(prov_only)} 组（多余行 {redundant_p}）"
                f"——同一实体同一字段在 N 张物理表各出一行，在册目录本身即按「表-属性」存储，"
