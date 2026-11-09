@@ -25,6 +25,8 @@ SCOPE = os.path.join(TASK, "审计/批次范围_表级明细.json")
 OUT = os.path.join(TASK, "产物")
 AUD = os.path.join(TASK, "审计")
 DIR014 = os.path.join(ROOT, "04_知识/平台四目录/业务目录.xlsx")
+K05 = os.path.join(ROOT, "04_知识/需要挂载表_元数据补全_20261103.xlsx")
+REG591 = os.path.join(ROOT, "04_知识/商品系统部业务目录表画像_v2终版_20261103.xlsx")
 
 PURE = re.compile(r"^[一-龥A-Za-z0-9_]+$")
 EXP_TABLES, EXP_FIELDS, EXP_DBS = 76, 1377, 3
@@ -176,12 +178,15 @@ def main():
 
     # ── A7 语境词条逐条带出处（Mq0-2）────────────────────────
     nosrc = [r["词根"] for r in vocabrows
-             if not re.search(r"(词根词典_零售\.csv:第\d+行|本批字段中名核实|本批表中文名核实)",
+             if not re.search(r"(词根词典_零售\.csv:第\d+行|本批字段中名核实|本批表中文名核实|本批表名层核实)",
                               r["出处（逐条）"])]
     check("A7-a", "语境词条零无源（每条指向词典行号或本批实例核实）", 0, len(nosrc),
           "逐条出处正则匹配")
-    check("A7-b", "语境词条数（D1 定标钉值，变动即须重审）", 21, len(vocabrows),
-          "基线钉值 2026-11-09；非恒真：产物增删词条即 FAIL")
+    _vtype = collections.Counter(r["词根类型"] for r in vocabrows)
+    check("A7-b", "语境词条数（D1 定标钉值；nit3 后 21 正条 + 9 场景专用 = 30）", 30, len(vocabrows),
+          f"基线钉值 2026-11-09 复标；非恒真：产物增删词条即 FAIL。分型 {dict(_vtype)}")
+    check("A7-c", "场景专用词根类条数（nit3 闭合：HIS/SKU/INFO/MATCH/ORG/PRIORITY/INTERNET/JFMALL/20240319）",
+          9, _vtype.get("场景专用词根（仅表名层）", 0), "按词根类型计数")
 
     # ── A8 L1/L2 建议（库级唯一出口 + 证据非空）──────────────
     wb14 = openpyxl.load_workbook(DIR014, read_only=True, data_only=True)
@@ -238,11 +243,37 @@ def main():
           len({d for r in sysrows for d in r["数据库名"].split("；")}),
           "展开数据库名列后查重")
     src_names = {v["src"] for v in inv.values()}
-    bad_sys = [r["所属系统"] for r in sysrows if r["所属系统"] not in src_names]
-    check("A10-b", "系统清单「所属系统」全部 ∈ 输入数据源名称集（不新造系统名）", 0, len(bad_sys),
-          "数据源名称集合比对")
+    # 在册系统名集（591 表画像所属系统 去重）——M3 修复：断言从「构造必真」改为可失败
+    wbr = openpyxl.load_workbook(REG591, read_only=True, data_only=True)
+    wsr = wbr["表画像591"]
+    itr = wsr.iter_rows(values_only=True)
+    hr = list(next(itr))
+    isys = hr.index("所属系统")
+    reg_systems = {str(r[isys]).strip() for r in itr if r[isys]}
+    wbr.close()
+    # 口径：(所属系统 ∈ 在册系统名集) OR (所属系统 ∈ 输入数据源别名集 AND 该行代决标记含〔代决〕)
+    # 非在册且无代决标注 = FAIL（防「忽略在册名直接用别名」这类缺陷，正是 F1 的形态）
+    bad_sys = []
+    for r in sysrows:
+        name = r["所属系统"]
+        if name in reg_systems:
+            continue
+        if name in src_names and "〔代决" in (r.get("代决标记") or ""):
+            continue
+        bad_sys.append(name)
+    check("A10-b", "所属系统 ∈（在册系统名集 ∪ 数据源别名集∩带〔代决〕标注）——非在册须留痕",
+          0, len(bad_sys), "在册 591 表画像所属系统集 ∪ 输入数据源名集∩代决标记列；只查∈数据源集为构造必真，已弃")
+    check("A10-b2", "在册同族名必须被显式引用（F1 防御）：系统清单证据列含在册系统名",
+          0, sum(1 for r in sysrows if "零售IIS系统" not in r.get("系统名证据", "")),
+          "591 表画像同名表→在册系统名，须出现在「系统名证据」列")
     check("A10-c", "系统清单行数＝数据源数（唯一性主张 count==2）", len(src_names), len(sysrows),
           "数据源去重 vs 系统清单行数")
+    check("A10-d", "系统名置信度/证据/代决标记三列齐备非空", 0,
+          sum(1 for r in sysrows
+              if not r.get("系统名置信度", "").strip()
+              or not r.get("系统名证据", "").strip()
+              or not r.get("代决标记", "").strip()),
+          "M4 补列后逐行非空")
 
     # ── A11 源值零改写 ─────────────────────────────────────
     # 表中文名：输入源值集合 == 语料中出现的集合（产物不含表中文名列，故验 md5 与行数）
@@ -264,6 +295,21 @@ def main():
           sum(1 for r in src_rows if "\n" in r[3]), "基线钉值 2026-11-09；非恒真")
     check("A12-e", "库清单非纯名行合计与实测一致", len(imp),
           sum(int(r["非纯名字段行数"]) for r in dbrows), "库清单逐行求和")
+
+    # ── A12-f 双口径标注（M2：未 strip vs strip 必须都能复算）──
+    imp_strip = [r for r in src_rows if not PURE.match(r[3].strip())]
+    check("A12-f", "strip 后非纯名行数（ADV 件口径 212，须可与未 strip 272 并列复算）",
+          212, len(imp_strip), "逐行 strip(字段中名) 后正则取反；与 A12-a(272) 构成双口径")
+
+    # ── A15 场景词根 ↔ 语境词表闭合（QC nit3）──────────────
+    vocab_roots = {r["词根"].upper() for r in vocabrows}
+    scene_roots = set()
+    for r in scenerows:
+        for tok in re.findall(r"([A-Z0-9]+)×\d+", r["证据词根（本批表名命中次数）"]):
+            scene_roots.add(tok)
+    missing = sorted(scene_roots - vocab_roots)
+    check("A15", "场景清单证据词根 ⊆ 语境词表词根（不闭合者须在词表显式标注「场景专用」）", 0,
+          len(missing), f"差集 {missing}；词表第 X 类须标注")
 
     # ── A13 合并件四清单齐套 ────────────────────────────────
     kinds = collections.Counter(r["清单类型"] for r in merged)
