@@ -39,7 +39,7 @@ for r in prod:
     rows.append({
         '数据库名': k[0], '表名': k[1], '表中文名': r['表中文名称'],
         '存档终裁': a, '本站终裁': m, '差异类型': kind,
-        'R-A21分类器原判': r['处置类(R-A21)'], 'R-A19原判': r['非业务判定(R-A19)'],
+        'R-A21分类器原判': r['分类器R-A21'], 'R-A19原判': r['非业务判定(R-A19)'],
         '是否非业务表(本站)': r['是否非业务表'],
         '差异理由': r['仲裁依据'],
         '字段数': r['字段数'],
@@ -70,7 +70,7 @@ for cn, members in groups.items():
         '成员终裁': '；'.join(f'{m["表英文名称"]}={m["终裁处置"]}' for m in members),
         '一致性': '一致' if len(finals) == 1 else '不一致',
         '字段集逐对diff': ' | '.join(diffs),
-        '处置结论': ('全族同判 ' + list(finals)[0]) if len(finals) == 1 else '按字段形态分别判定（见证据）',
+        '处置结论': ('全族同判 ' + list(finals)[0]) if len(finals) == 1 else '同构对已按 V16 统一判定，变体按字段 diff 分别判定（见证据）',
         '证据与说明': '；'.join(f'{m["表英文名称"]}：{m["仲裁依据"]}' for m in members),
     })
 with open(f'{TASK}/审计/S2_族内观察_片3.csv', 'w', encoding='utf-8-sig', newline='') as fh:

@@ -1,0 +1,124 @@
+﻿修复项,对象层级,对象,字段,前值,后值,字段证据/依据
+F1,产物层,S2_表画像_片3.csv 全 53 行,分类器R-A21,（列不存在）,机械分类器实跑值（R-A21 复跑 53/53 全等，A10 比对锚）,QC F1 必改＋catalog-lead 方案②；片1 双列先例（19 行同法）
+F1,产物层,outside_interface_db.tbl_platform_push_message,处置类(R-A21),NORMAL,EXCLUDE,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,outside_interface_db.sysmgt_user,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,outside_interface_db.sysmgt_privilege,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,outside_interface_db.sysmgt_resource_category,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F2,产物层,outside_interface_db.platform_push_message_history,处置类(R-A21),EXCLUDE,NORMAL,QC F2 必改：12/12 同构对统一在网（误排除永久丢表），推翻存档 EXCLUDE
+F1,产物层,app_dcp.dcp_mpush_sql_cfg,处置类(R-A21),T1,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_ip_control_policy,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_group_variables,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_user,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_rate_control,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_stage_info,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_api_group,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_rate_api_relation_info,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_ip_api_relation_info,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,crm_gateway.tbl_group_stages,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,mdm_db.ecommerce_brand_detail_mdm_relation,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F1,产物层,scs_tds.seal_info,处置类(R-A21),NORMAL,T2,QC F1 必改（终裁 16 行偏离仲裁表实为 R-A21 名称正则漏判，仲裁前置不满足）；三列自洽
+F2,产物层,outside_interface_db.platform_push_message,所属BI业务项,平台订单消息（对接）,平台消息对接,BI 根名「平台消息对接」取存档值（复核保留），V16 同构对统一
+F2,产物层,outside_interface_db.platform_push_message,仲裁依据,R-A34b R-A19仅信号不裁决→NORMAL；含平台订单号/店铺ID/单据状态（与同库 9 字段版本字段 diff 后区别判定）,推翻存档BI「平台订单消息（对接）」：与 platform_push_message_history 字段集 12/12 同构（V16 同构对统一），含 ORDER_NO/SHOP_ID/STATUS 业务标识，R-A34b R-A19仅信号不裁决→NORMAL；BI 根名「平台消息对接」取存档值（复核保留，与 _history 统一）,F2 必改：注明推翻存档 EXCLUDE／统一 BI 根名
+F2,产物层,outside_interface_db.platform_push_message_history,所属BI业务项,无（技术实现表）,平台消息对接,BI 根名「平台消息对接」取存档值（复核保留），V16 同构对统一
+F2,产物层,outside_interface_db.platform_push_message_history,是否非业务表,是,否,T2/挂靠非排除；同构对统一否
+F2,产物层,outside_interface_db.platform_push_message_history,一句话业务场景,系统开发人员在消息对接排障场景下比对历史消息与同步结果，用于消息重推验证与投递异常回溯。,系统自动在平台消息同步场景下归档历史消息与同步结果，用于消息重推验证与投递异常回溯。,F7：字段零操作人证据→系统自动；_history 随 F2 改挂靠口径
+F2,产物层,outside_interface_db.platform_push_message_history,排除理由,AUX-历史归档：字段集与在用 platform_push_message 完全一致（12/12 同构），仅为历史副本，无独立业务承载。,（不适用·正常挂载；原排除理由「AUX-历史归档」撤销——同构副本不作单侧排除，历史归档属性不改变业务承载，见仲裁依据）,原「AUX-历史归档」撤销改挂靠理由（仅 _history）
+F2,产物层,outside_interface_db.platform_push_message_history,终裁处置,EXCLUDE,NORMAL,推翻存档 EXCLUDE，V16 同构对必须同判（仅 _history）
+F2,产物层,outside_interface_db.platform_push_message_history,仲裁依据,R-A21 EXCLUDE 一致（history→日志/历史）；复核确认：与在用 platform_push_message 字段集 12/12 完全同构，属归档副本不作独立业务承载,推翻存档终裁 EXCLUDE：与在用 platform_push_message 字段集 12/12 同构（V16 同构对必须同判），含 ORDER_NO/SHOP_ID/STATUS 业务标识，按「误挂可修、误排除会永久丢表」取在网挂载；BI 根名「平台消息对接」取存档值（复核保留）；（分类器R-A21=EXCLUDE，按 V16 与字段形态改判 NORMAL）,F2 必改：注明推翻存档 EXCLUDE／统一 BI 根名
+F7,产物层,outside_interface_db.sysmgt_belle_area,一句话业务场景,电商运营专员在平台订单地址核对场景下维护省市区名称与BELLE主数据地址编码的对应关系，用于平台收货地址归一到主数据地址口径。,系统自动在平台地址数据同步场景下落库省市区名称与BELLE主数据地址编码的对照关系，用于平台收货地址归一到主数据地址口径。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F3,产物层,outside_interface_db.sysmgt_user,所属BI业务项,无（技术实现表）,用户,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_user,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_user,仲裁依据,（追加挂靠BI/分类器标注）,PDATE_BY(更新人)（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「用户」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F7,产物层,outside_interface_db.chain_sku,一句话业务场景,电商运营专员在分销渠道商品对接场景下维护各平台店铺的商品SKU编码、库存与上下架状态，用于分销渠道商品可售性与库存同步。,系统自动在平台商品接口同步场景下落库各平台店铺的商品SKU编码、库存与上下架状态，用于分销渠道商品可售性与库存同步。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.taobao_exchange,一句话业务场景,售后客服在平台换货处理场景下登记换货单的商品与物流信息并跟踪换货状态，用于换货履约与退款纠纷处理。,系统自动在平台换货单同步场景下落库换货单的商品与物流信息并跟踪换货状态，用于换货履约与退款纠纷处理。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.taobao_seller_address,一句话业务场景,电商运营专员在店铺发货配置场景下维护店铺发退货地址与默认地址标志，用于平台订单默认发货与退货地址选取。,系统自动在店铺地址接口同步场景下落库店铺发退货地址与默认地址标志，用于平台订单默认发货与退货地址选取。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F3,产物层,outside_interface_db.base_code_dict,所属BI业务项,无（技术实现表）,系统参数编码,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.base_code_dict,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.base_code_dict,仲裁依据,（追加挂靠BI/分类器标注）,业务语义，§4.2 技术字典；挂靠BI=「系统参数编码」（按字段语义重写：存档值「编码字典」与表中文名逐字相同，禁抄名）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F7,产物层,outside_interface_db.base_code_dict,一句话业务场景,系统管理员在基础参数维护场景下按编码类型维护编码键值与有效标志，用于外部接口系统的参数化取值统一。,系统自动在基础参数同步场景下落库编码键值与有效标志，用于外部接口系统的参数化取值统一。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_jitx_wms_cancel,一句话业务场景,电商运营专员在唯品会JITX订单取消场景下登记取消单与运单信息并跟踪WMS、POS同步结果，用于门店与仓配取消指令一致。,系统自动在唯品会JITX订单取消同步场景下落库取消单与运单信息并回写WMS、POS同步结果，用于门店与仓配取消指令一致。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_activity_aikucun,一句话业务场景,营销运营专员在爱库存平台活动对接场景下登记活动编号、品牌与起止时间并跟踪拉单进度，用于平台活动商品与订单的对齐。,系统自动在爱库存活动拉单场景下落库活动编号、品牌与起止时间并记录拉单进度，用于平台活动商品与订单的对齐。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.taobao_sku,一句话业务场景,电商运营专员在淘宝店铺商品维护场景下同步商品SKU的编码、库存、款色与在售状态，用于平台店铺商品资料与库存对齐。,系统自动在淘宝商品接口同步场景下落库商品SKU的编码、库存、款色与在售状态，用于平台店铺商品资料与库存对齐。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_consign,一句话业务场景,物流专员在分销订单发货场景下登记快递单号、发货仓库与送达状态，用于分销订单履约跟踪与物流异常排查。,系统自动在分销订单发货回传场景下落库快递单号、发货仓库与送达状态，用于分销订单履约跟踪与物流异常排查。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F3,产物层,outside_interface_db.sysmgt_privilege,所属BI业务项,无（技术实现表）,人员授权,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_privilege,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_privilege,仲裁依据,（追加挂靠BI/分类器标注）,ATE_BY(更新人)（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「人员授权」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F7,产物层,outside_interface_db.taobao_consign,一句话业务场景,物流专员在淘宝订单发货回传场景下登记快递单号与发货时间并跟进同步批次，用于平台发货状态回传与超时未发货排查。,系统自动在淘宝订单发货回传场景下按同步批次落库快递单号与发货时间，用于平台发货状态回传与超时未发货排查。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F3,产物层,outside_interface_db.sysmgt_resource_category,所属BI业务项,无（技术实现表）,资源类别,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_resource_category,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_resource_category,仲裁依据,（追加挂靠BI/分类器标注）,ATE_BY(更新人)（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「资源类别」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F7,产物层,outside_interface_db.chain_area_vip,一句话业务场景,电商运营专员在唯品会订单地址转换场景下维护省市区编码与优购地址编码的对应关系，用于唯品会地址与内部地址口径换算。,系统自动在唯品会区划数据同步场景下落库省市区编码与优购地址编码对照，用于唯品会地址与内部地址口径换算。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.taobao_commodity,一句话业务场景,商品管理员在淘宝店铺商品建档场景下维护商品标题、类目、价格与上下架时间，用于平台商品资料在电商渠道的完整还原。,系统自动在淘宝商品档案同步场景下落库商品标题、类目、价格与上下架时间，用于平台商品资料在电商渠道的完整还原。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_jit_price,一句话业务场景,核价专员在唯品会JIT供货对账场景下按PO单与拣货单登记货品条码供货价，用于供货结算价格核对。,系统自动在唯品会JIT拣货同步场景下落库货品条码与供货价，用于供货结算价格核对。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_jit_po,一句话业务场景,采购专员在唯品会JIT供货备货场景下跟踪PO单的虚拟库存、销售与未拣货数量，用于档期供货进度与库存缺口判断。,系统自动在唯品会JIT PO同步场景下落库PO单的虚拟库存、销售与未拣货数量，用于档期供货进度与库存缺口判断。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.taobao_area2,一句话业务场景,电商运营专员在淘宝订单地址归集场景下维护平台区划层级与优购地址编码对应关系，用于平台地址按省市区层级归集分析。,系统自动在淘宝区划数据同步场景下落库平台区划层级与优购地址编码对照，用于平台地址按省市区层级归集分析。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.aikucun_update_address,一句话业务场景,售后客服在爱库存订单改址场景下登记修改前后的收货信息并跟踪审核结果，用于改址申请审核与发货地址纠错。,系统自动在爱库存改址申请同步场景下落库修改前后的收货信息与审核结果，用于改址申请审核与发货地址纠错。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F3,产物层,outside_interface_db.sysmgt_authorization,所属BI业务项,无（技术实现表）,角色授权,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_authorization,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,outside_interface_db.sysmgt_authorization,仲裁依据,（追加挂靠BI/分类器标注）,工回写路径字段证据=CREATE_BY(创建人)/UPDATE_BY(更新人)；挂靠BI=「角色授权」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F7,产物层,outside_interface_db.chain_jitx_consign,一句话业务场景,物流专员在唯品会JITX发货场景下登记包裹总数与发货仓并跟踪同步结果，用于JITX订单发货履约与同步异常处理。,系统自动在唯品会JITX发货回传场景下落库包裹总数、发货仓与同步结果，用于JITX订单发货履约与同步异常处理。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_jit_schedule,一句话业务场景,营销运营专员在唯品会档期排期场景下维护档期上下线时间与关联PO单，用于档期商品备货与上线节奏协同。,系统自动在唯品会档期同步场景下落库档期上下线时间与关联PO单，用于档期商品备货与上线节奏协同。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.taobao_exchange_consign,一句话业务场景,售后客服在换货发货场景下登记快递单号与发货时间并跟踪回传结果，用于换货包裹履约与回传失败补发。,系统自动在淘宝换货发货回传场景下落库快递单号、发货时间与回传结果，用于换货包裹履约与回传失败补发。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_jdself_sku,一句话业务场景,电商运营专员在京东自营商品对接场景下维护商品编码与SKU映射及上下架状态，用于京东自营渠道商品资料同步。,系统自动在京东自营商品接口同步场景下落库商品编码与SKU映射及上下架状态，用于京东自营渠道商品资料同步。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.chain_area_jingdong2,一句话业务场景,电商运营专员在京东订单地址归集场景下维护平台区划层级与优购地址编码对应关系，用于京东订单按地区归集与仓配分流。,系统自动在京东区划数据同步场景下落库平台区划层级与优购地址编码对照，用于京东订单按地区归集与仓配分流。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F7,产物层,outside_interface_db.taobao_exchange_suit,一句话业务场景,售后客服在套装商品换货场景下按套装编号登记拆分后的购买与换货条码及数量，用于套装换货的单品级履约核对。,系统自动在套装换货单拆分同步场景下落库拆分后的购买与换货条码及数量，用于套装换货的单品级履约核对。,F7：字段清单零操作人证据（无 CREATE_BY/UPDATE_BY/操作人/经办人 类）→主语改「系统自动」（30 张 OID 表统一口径，不留特判）
+F3,产物层,app_dcp.dcp_user_menu_permission,所属BI业务项,无（技术实现表）,用户菜单权限分配,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_user_menu_permission,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_user_menu_permission,仲裁依据,（追加挂靠BI/分类器标注）, 权限/菜单）；字段为用户ID＋菜单名＋排序，零度量，§4.1 权限表；挂靠BI=「用户菜单权限分配」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,app_dcp.dcp_user_permission,所属BI业务项,无（技术实现表）,用户数据权限分配,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_user_permission,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_user_permission,仲裁依据,（追加挂靠BI/分类器标注）,T2 一致（权限/数据范围）；字段为权限类型＋权限数据范围，零业务度量；挂靠BI=「用户数据权限分配」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,app_dcp.dcp_system_description,所属BI业务项,无（技术实现表）,系统说明配置,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_system_description,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_system_description,仲裁依据,（追加挂靠BI/分类器标注）,（配置/说明）；字段为说明文本＋发布状态（0未发布/1已发布），无业务度量；挂靠BI=「系统说明配置」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,app_dcp.dcp_mpush_sql_cfg,所属BI业务项,无（技术实现表）,推送数据简报sql配置,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_mpush_sql_cfg,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,app_dcp.dcp_mpush_sql_cfg,仲裁依据,（追加挂靠BI/分类器标注）,规则数据→T2；（分类器R-A21=T1，按字段形态改判 T2）；挂靠BI=「推送数据简报sql配置」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,oauth_center.sys_gateway_routes,所属BI业务项,无（技术实现表）,服务网关路由,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,oauth_center.sys_gateway_routes,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,oauth_center.sys_gateway_routes,仲裁依据,（追加挂靠BI/分类器标注）,由规则（uri/predicates/filters/order），零度量；挂靠BI=「服务网关路由」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_ip_control_policy,所属BI业务项,无（技术实现表）,ip访问控制策略,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_ip_control_policy,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_ip_control_policy,仲裁依据,（追加挂靠BI/分类器标注）,决策表族→T2（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「ip访问控制策略」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_group_variables,所属BI业务项,无（技术实现表）,API环境变量,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_group_variables,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_group_variables,仲裁依据,（追加挂靠BI/分类器标注）,1 T2 配置族（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「API环境变量」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_user,所属BI业务项,无（技术实现表）,用户登录,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_user,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_user,仲裁依据,（追加挂靠BI/分类器标注）,-A21 T2 账户族（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「用户登录」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_rate_control,所属BI业务项,无（技术实现表）,流量控制,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_rate_control,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_rate_control,仲裁依据,（追加挂靠BI/分类器标注）,规则数据-决策表→T2（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「流量控制」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_stage_info,所属BI业务项,无（技术实现表）,接口环境定义,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_stage_info,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_stage_info,仲裁依据,（追加挂靠BI/分类器标注）,按字段形态改判 T2）；挂靠BI=「接口环境定义」（按字段语义重写：存档值「API环境管理」与表中文名逐字相同，禁抄名）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_api_group,所属BI业务项,无（技术实现表）,API分组,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_api_group,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_api_group,仲裁依据,（追加挂靠BI/分类器标注）,A21 T2 字典族（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「API分组」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_rate_api_relation_info,所属BI业务项,无（技术实现表）,流量控制api关联,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_rate_api_relation_info,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_rate_api_relation_info,仲裁依据,（追加挂靠BI/分类器标注）,关系表→T2（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「流量控制api关联」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_ip_api_relation_info,所属BI业务项,无（技术实现表）,ip访问控制api关联,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_ip_api_relation_info,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_ip_api_relation_info,仲裁依据,（追加挂靠BI/分类器标注）,联关系表（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「ip访问控制api关联」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,crm_gateway.tbl_group_stages,所属BI业务项,无（技术实现表）,接口环境定义,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_group_stages,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,crm_gateway.tbl_group_stages,仲裁依据,（追加挂靠BI/分类器标注）,按字段语义重写：存档值「API环境管理」与表中文名逐字相同，禁抄名；与 tbl_stage_info 同值保持族内一致）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,mdm_db.ecommerce_brand_detail_mdm_relation,所属BI业务项,无（技术实现表）,电商-主数据品牌关系,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,mdm_db.ecommerce_brand_detail_mdm_relation,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（存档值复核保留）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,mdm_db.ecommerce_brand_detail_mdm_relation,仲裁依据,（追加挂靠BI/分类器标注）,系表→T2（分类器R-A21=NORMAL，按字段形态改判 T2）；挂靠BI=「电商-主数据品牌关系」（存档值复核保留）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F3,产物层,scs_tds.seal_info,所属BI业务项,无（技术实现表）,电子签章模板,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,scs_tds.seal_info,是否非业务表,是,否,QC F3 必改：T2 行 BI 回填挂靠宿主（按字段语义重写）＋是否非业务表改否（T2=挂靠非排除，防 catalog-mount §0 误剔除）
+F3,产物层,scs_tds.seal_info,仲裁依据,（追加挂靠BI/分类器标注）,MAL，按字段形态改判 T2）；挂靠BI=「电子签章模板」（按字段语义重写：存档值「报告模板」承自源中文名误名·陷阱2）,F1/F3 留痕：挂靠BI 来源＋分类器改判标注
+F7,产物层,outside_interface_db.sysmgt_user,一句话业务场景,（未改）,（保留系统管理员主语）,人工回写路径字段证据=CREATE_BY(创建人)/UPDATE_BY(更新人)——F7 允许保留并补证据
+F7,产物层,outside_interface_db.sysmgt_privilege,一句话业务场景,（未改）,（保留系统管理员主语）,人工回写路径字段证据=CREATE_BY(创建人)/UPDATE_BY(更新人)——F7 允许保留并补证据
+F7,产物层,outside_interface_db.sysmgt_resource_category,一句话业务场景,（未改）,（保留系统管理员主语）,人工回写路径字段证据=CREATE_BY(创建人)/UPDATE_BY(更新人)——F7 允许保留并补证据
+F7,产物层,outside_interface_db.sysmgt_authorization,一句话业务场景,（未改）,（保留系统管理员主语）,人工回写路径字段证据=CREATE_BY(创建人)/UPDATE_BY(更新人)——F7 允许保留并补证据
+F1,生成器层,审计/S2_执行脚本_片3.py,COLS/build(),处置类(R-A21)=分类器实跑值；是否非业务表=T2/EXCLUDE→是；BI=否行取d[bi],处置类=终裁修正值；分类器R-A21=实跑值；仅 EXCLUDE→是；BI 一律取 d[bi],R-U6 修复完整性四件②：防重跑回滚
+F5,断言层,审计/S2_断言_片3.py,A3c,"chk(...,True,...) 恒真（岗位主语频次）",F7 主语承载匹配实断言＋R-U4 注入反例（注入返红=True）,QC F5 必改；恒真断言不可拦截任何违例
+F5,断言层,审计/S2_断言_片3.py,A6b,"chk(...,True,...) 恒真（分布对照）",三列自洽实断言：处置类(R-A21)==终裁处置 全表,QC F5 必改
+F5,断言层,审计/S2_断言_片3.py,A11c（新增）,（无 V16 断言，F2 同构违例未被自检拦下）,V16 同构对断言＋注入返红自证（2 对真表零违例）,QC F5/F2 必改；skill §8 断言6
+F1,断言层,审计/S2_断言_片3.py,A10/A1c,A10 比对 处置类(R-A21),A10 改比 分类器R-A21；A1c 增列校验,F1 修订：分类器实跑值与复核值分离后 A10 锚改列
+F5,自证件,审计/S2_自证件_片3.csv,结构,断言号/名称/结果/说明（31 条，含 2 恒真）,断言号/名称/结果/注入已返红/说明（32 条，实断言）,片1「注入已返红」列先例
+F2,下游生成物,审计/S2_差异对账_片3.csv／S2_族内观察_片3.csv,全件,16 行／族结论「按字段形态分别判定」,17 行（+EXCLUDE→NORMAL 1）／族结论「同构对已按 V16 统一判定，变体按字段 diff 分别判定」,重出对账与族观察；R-A21分类器原判列改取 分类器R-A21
+F4,说明件,审计/S2_审计说明_片3.md（新建）,数字,（首轮无此件；交付评论「推翻存档 4 项 EXCLUDE／5 项业务性翻判」）,EXCLUDE 维持2/推翻1/新增1；业务性翻判 4＋T1→T2 单列 1,QC F4 必改：按实测更正，评论与本件两处同步
