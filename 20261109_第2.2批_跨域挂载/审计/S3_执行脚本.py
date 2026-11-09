@@ -354,6 +354,22 @@ TH_RARE_L2     = 3
 TH_COV_L3      = 0.55   # ③同L1跨L2（须 S5 判颗粒度）
 TH_RARE_L3     = 5
 
+def _alt_ev_note(rt):
+    """R-A30 转 S5 时如实申报「本可补证据保留」的替代路径（qc 修法的第二选项）。
+
+    有替代证据不等于证据充分：若字段中文名核同时点名 **≥2 个不同在册 L4**（双核同现），补任一侧
+    都是替 S5 拍板，故仍转 S5 并把歧义随证据移交；英文属性交集若全是通用维度键则不计（R-A30）。
+    """
+    if not rt:
+        return ''
+    names = sorted({x['n'] for x in rt})
+    if len(names) >= 2:
+        return '｜⚠移交 S5 的歧义：字段中文名核同时点名 %d 个在册 L4（%s），三者互斥，' \
+               '补任一侧即替 S5 拍板，故不自行保留候选；请 S5 依建模语境择一或判新族' % (
+                   len(names), '／'.join(names[:4]))
+    return '｜⚠移交 S5：字段中文名核仅点名「%s」一处（非属性交集证据，证据级低于 E3 实质交集）' % names[0]
+
+
 def decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r, sc_report=None):
     ch = e['终裁处置类']
     p = a.split('/'); L1, L2, L3 = (p + ['', '', ''])[:3]
@@ -537,10 +553,11 @@ def decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r, sc_report=None
                     out_flow=out_flow, attr_ev=False,
                     why='R-A30 禁表名自证：①本L3子树（%s/%s/%s）在册 L4 %d 个，最近邻%s的实质属性交集 %d 项、'
                         'IDF覆盖 %.3f，**①级零属性证据**——候选「%s」若成立只可能来自表中文名语义，'
-                        '不构成本对象存在的 E3 支撑；依 SP3 转 S5 终裁（附全部证据，不回流悬置）' % (
+                        '不构成本对象存在的 E3 支撑；依 SP3 转 S5 终裁（附全部证据，不回流悬置）%s' % (
                             L1, L2, L3, sub_n,
                             '「%s」' % t1['n'] if t1 else '（无）',
-                            t1['subN'] if t1 else 0, t1['covIDF'] if t1 else 0.0, nm))
+                            t1['subN'] if t1 else 0, t1['covIDF'] if t1 else 0.0, nm,
+                            _alt_ev_note(root_evidence(cn, en, ents, L1, L2, L3))))
     m0 = (sc[1] or sc[2] or [None])[0]
     det = ('；①级最近邻「%s」IDF覆盖 %.2f、实质交集 %d 项，未达阈值' % (m0['n'], m0['covIDF'], m0['subN'])) \
           if m0 else '；①级无任一实体产生属性交集'
