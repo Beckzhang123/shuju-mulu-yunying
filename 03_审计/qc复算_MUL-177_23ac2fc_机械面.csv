@@ -1,0 +1,28 @@
+﻿检查项,实测,备注,裁定对象,复算人,复算快照
+A1 行数,292,交付声称 292,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A2 列数,23,交付声称 23,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A3 键集双向差集,S3-S2=0; S2-S3=0,应为 0/0,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A4 处置类分布,"{'T2': 143, 'NORMAL': 121, 'EXCLUDE': 26, 'T1': 2}",交声称 N121/T2 143/E26/T1 2,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A5 E1 取列逐键复算,与映射件终裁值不一致 0 行,应为 0,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A6 裸读 vs 终裁,"裸读={'NORMAL': 135, 'T2': 134, 'T1': 3, 'EXCLUDE': 20}; 终裁={'NORMAL': 121, 'T2': 143, 'EXCLUDE': 26, 'T1': 2}; EXCLUDE差=-6",交付称差 6 张,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A7 出流程/转S5 闭合,出流程=28; 转S5=250; 定挂=14,出+转+定挂应=292,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A8 S5清单行数,250,交付称 250,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A9 R-A21b 跨列,违例=0,应为 0,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A10 禁用词,待人工/暂缓/挂起 命中=0,应为 0,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+A11 挂靠型列,缺失,订正2 要求新增,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+B1 目录库.表级交集(db-scoped),0,交付称交集 0,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+B2 仅表名级交集,7,交付称交集全空,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+C1 片3 结论冲突表数,50/53,同批另一交付席 9ac763a 已裁定,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+C2 片3 定挂对比,本单1; 片3单50(其中定挂9),,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+D1 重叠6表在2.2批S3中占比,6/6,交付称 2.2 批无 S3 产物→无可引用,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+E1 候选100%在L4索引,0 个不在册 / 9,,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+E2 候选在业务目录在册,0 个不在册 / 9,,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+F1 抽检张数,88,下限 25%*292=73；实际 88/292=30.1%（首交付域 30% 加权）,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R1 本单范围,标题称239(片1 139+片2 100)；实际交付 292 行,片3 表数 53,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R2 T1 处置,"T1 2 行 是否出流程=['是'] L4候选=['', ''] 转S5=['否', '否']",K16: T1=挂靠任务，应进面,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R3 片3 结论冲突,50/53 表与 9ac763a 结论不同,重判越界,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R4 2.2批 S3 是否存在,2.2批S3产物存在，6/6 重叠表有 L4 结论,交付称「无任何S3产物」,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R5 挂靠型列,缺失,订正2 要求,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R6 向量不可用声明,缺失,订正附件要求自证件显式声明+R-U4反例,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R7 R-A30拦下238,无法从交付件复算（脚本仅打印 nameonly_blocked，未落盘清单）,264进面-14定挂=250 转S5,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
+R8 T2占比表述,T2 143/264=54.2%；交付称 122/264=46%（122=T2∧非业务表）,口径混淆,23ac2fc,qc-auditor,git archive 23ac2fc 隔离副本（避免并发写入污染）
