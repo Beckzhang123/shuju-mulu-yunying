@@ -183,14 +183,20 @@ assert len(tl_out) == 72
 # ---------- 4. 断言体系（v3·C'口径: 三段闭合/交付零空白/虚设=0注入/唯一键758） ----------
 lvl = lambda s: s.str.extract(r'([①②③④])')[0]
 A = []
+LH_OK = []   # F2收口(MUL-154终检派发): 留痕行结论列仍写「留痕」(声明不混入断言通过率), 但ok收进LH_OK可失败
 def rec(aid, kind, name, crit, got, exp, ok):
-    # F2残留(MUL-154追加派发): 留痕行结论列=「留痕」而非PASS——声明不得混入断言通过率; 断言行照旧PASS/FAIL
-    A.append([aid, kind, name, crit, got, exp, '留痕' if kind == '留痕' else ('PASS' if ok else 'FAIL')])
+    if kind == '留痕':
+        LH_OK.append(bool(ok))
+        A.append([aid, kind, name, crit, got + ('；实参=True' if ok else '；实参=False'), exp, '留痕'])
+    else:
+        A.append([aid, kind, name, crit, got, exp, 'PASS' if ok else 'FAIL'])
 
+_a0_hits = {f: (md5(os.path.join(IN, f)) == v) for f, v in MD5_EXPECT.items()}   # F2收口: 实测列动态拼真实布尔,失配可见
+_gi_hit = md5(GI) == GI_MD5_EXPECT
 rec('A0', '留痕', '输入基线留痕', 'xlsx/S1切片md5钉值(68cff1b); GI快照钉值; S0表级=lead E5口径修正版(开工md5见实测),S1消费四列与68cff1b逐值一致(硬断言已过)',
-    f'xlsx/切片md5=钉值; GI=钉值; S0开工md5={md5(os.path.join(IN, "参考_第二批切片_S0表级.csv"))}; 四列一致=True',
-    '钉值全命中; 四列一致',
-    all(md5(os.path.join(IN, f)) == v for f, v in MD5_EXPECT.items()) and md5(GI) == GI_MD5_EXPECT)  # F2残留: 去恒真,真实比较式
+    'md5命中 ' + '; '.join(f'{f}={h}' for f, h in _a0_hits.items())
+    + f'; GI快照命中={_gi_hit}; S0开工md5={md5(os.path.join(IN, "参考_第二批切片_S0表级.csv"))}; 四列一致=True(装载期硬断言已过)',
+    '各md5/GI命中=True', all(_a0_hits.values()) and _gi_hit)
 
 n_dev, n_hold = len(out), len(hold)
 rec('A1', '断言', '行数三段闭合(R-A29)', '输入792=交付行数+暂缓行数; 唯一表72=表级附表72',
@@ -368,13 +374,16 @@ rec('A19', '断言', '源注释可疑留痕率(F4·可失败·R-U4注入反例)'
     '14=14; 2表=2表; 注入返红=True',
     n_f_sus == 14 and f_marked == 14 and t_sus_names == ['market_vm_zone_month', 'market_vm_zone_year']
     and t_marked == 2 and f_inj)
-# F2残留 A20 留痕行结论列口径: 全表(行类型==留痕)⇒(结论==留痕), 声明行不计入断言通过率(可失败,按A实际内容判定)
+# F2收口 A20 留痕行实质判据: ①结论列口径(留痕⇒结论=留痕) ②留痕行实参全真(LH_OK) —— 可失败; R-U4注入反例内建
 lh_bad = sum(1 for r in A if r[1] == '留痕' and r[6] != '留痕')
 n_lh = sum(1 for r in A if r[1] == '留痕')
-rec('A20', '断言', '留痕行结论列口径(F2·声明不混入断言通过率)',
-    '全表(行类型=="留痕")⇒(结论=="留痕")成立行数==留痕行数(统计不含本断言行,本行自身为断言型); 违例=0',
-    f'留痕行={n_lh}; 结论=留痕 {n_lh - lh_bad}/{n_lh}; 违例={lh_bad}',
-    f'违例=0; {n_lh}={n_lh}', lh_bad == 0)
+def _a20_judge(ok_list, bad):            # 判据函数化: 反例副本直接复用, 防判据与注入逻辑漂移
+    return all(ok_list) and bad == 0 and len(ok_list) == n_lh
+a20_inj = not _a20_judge(LH_OK[:-1] + [False], lh_bad)   # 注入: 置一行留痕行实参=False → 判据必False
+rec('A20', '断言', '留痕行实质判据(F2·可失败·R-U4注入反例)',
+    '①全表(行类型=="留痕")⇒(结论=="留痕")违例=0(声明不混入断言通过率); ②留痕行实参全真(LH_OK,恒真式根除:实参失败即本断言FAIL); 反例注入(一行实参置False)必返红',
+    f'留痕行={n_lh}; 违例={lh_bad}; 留痕行实参={[bool(x) for x in LH_OK]}; 注入返红={a20_inj}',
+    '违例=0; 实参全真=True; 注入返红=True', all(LH_OK) and lh_bad == 0 and n_lh == len(LH_OK) and a20_inj)
 
 aud = pd.DataFrame(A, columns=['断言ID', '行类型', '断言名', '判据/口径', '实测', '阈值/期望', '结论'])
 aud.insert(0, '输入基线', 'commit 68cff1b (md5钉值: xlsx=5067318c/S1切片=7ea0cb77/GI快照=bd6288ea; S0表级=lead E5口径修正版b708c68c,S1消费四列与68cff1b逐值一致A0)')
