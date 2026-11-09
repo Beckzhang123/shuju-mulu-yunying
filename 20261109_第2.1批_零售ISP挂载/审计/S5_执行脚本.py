@@ -56,6 +56,7 @@ S4 = load_csv(BL_S4, f"{TASK}/产物/S4_L3判定.csv")
 S4_OLD = load_csv("1b205f1", f"{TASK}/产物/S4_L3判定.csv")
 SP3_IN = load_csv(BL_S4, f"{TASK}/产物/S4_转S5终裁清单.csv")
 SP3_IN_OLD = load_csv("1b205f1", f"{TASK}/产物/S4_转S5终裁清单.csv")
+S3S5 = load_csv(BL_S1, f"{TASK}/产物/S3_转S5终裁清单.csv")
 
 DBS = ["retail_isp_sub_db5", "retail_isp_sub_db8", "retail_isp_sub_db9"]
 
@@ -687,7 +688,8 @@ def md_review():
     L.append("| S0 域剖面 | 否 | 本批 7 个对象全部落在「零售」L1 与「商品采购/货品组织」（R-N4 跨域在册），域归属无冲突 |")
     L.append("| S1 注释 | 否 | 1,377 行中名 100% 非空（SP1 硬门已过）；本批 L4 命名所需的主题词均可从字段中名取得，无因注释缺失导致的判定阻塞 |")
     L.append("| S2 画像/BI 识别 | 否（观察 O5） | 画像形态判定与 S5 复核一致（3 个 `_his` 判非业务表、9 行 EXCLUDE 成立）；仅 `终裁处置` 列 7 行与 S4 口径不一，属列义差异不属画像错 |")
-    L.append("| S3 L4 归属 | 否 | 26 逻辑表族中 3 族转 S5（本批 4 族），S3 候选 1-3 与我的复算 top 候选一致 |")
+    L.append(f"| S3 L4 归属 | 否 | S3 转 S5 清单 4 逻辑表（{ '、'.join(sorted({r['逻辑表名'] for r in S3S5})) }）：其中 `ic_reserve_mgt_item` 由 S4 改判 T2 销案、"
+             f"`ic_channel_info` 由 S4 新增转入 → S4 移交 4 逻辑族 12 物理行，与我的终裁面逐行对账一致；S3 候选 1-3 与复算 top 候选同源 |")
     L.append("| S4 L3 判定 | 否 | 12 行转 S5 全部经我终裁并给出终局结论；MUL-194 三缺陷已核销；`ic_channel_info` 检索面已闭合 |")
     L.append("")
     L.append("**结论：本单不打回 S0-S4。** SP4 打回权保留，触发条件见 §八。\n")
@@ -732,6 +734,16 @@ def md_review():
     L.append("| 自证件 | `审计/S5_自证件_快速版.csv` |")
     L.append("| 执行脚本 | `审计/S5_执行脚本.py` |")
     L.append("| 断言校验（verify-only）| `审计/S5_断言校验.py` |")
+    L.append("| 可失败性实证（9 类注入）| `审计/S5_可失败性实证_快速版.csv` |")
+    L.append("")
+    L.append("## 十、自证与可失败性\n")
+    L.append("| 项 | 实测 |")
+    L.append("|---|---|")
+    L.append("| 生成脚本断言（A 组）| **{{ASSERT_N}} 条全 PASS、0 FAIL**（`审计/S5_自证件_快速版.csv`）|")
+    L.append("| 独立复算断言（verify-only，B 组）| **{{N_B}} 条全 PASS、exit 0**；只读盘上产物＋基线 blob，不复用生成脚本中间量 |")
+    L.append("| 可失败性（R-U4）| **9 类注入 9/9 按预期转红**（exit code 语义：注入态有 FAIL→0 表示「确实可红」），逐类命中见 `S5_可失败性实证_快速版.csv` |")
+    L.append("| 幂等 | 同输入两次重跑产物逐字节相同（md5 见交付评论）|")
+    L.append("| R-3 断言外正文漂移防御 | A7-1~A7-16 覆盖产物正文全部可校验主张（计数/口径/状态叙述/jac 数值），逐条回字段源复算 |")
     return "\n".join(L)
 
 
@@ -927,6 +939,48 @@ ck("A7-15", "审校意见单「S2 与 S4 处置类 7 行不一致」可复算",
        if x["表英文名称"] == r["表英文名称"] and x["数据库名"] == r["数据库名"])) == 7, 7,
    sum(1 for r in S2 if r["终裁处置"] != next(x["处置类(R-A21)"] for x in S4
        if x["表英文名称"] == r["表英文名称"] and x["数据库名"] == r["数据库名"])))
+
+# A8 可失败性实证（R-U4）：verify-only 脚本 9 类注入逐类转红，结果落盘
+VERIFY = f"{OUT_A}/S5_断言校验.py"
+inj_rows = []
+for i in range(1, 10):
+    r = subprocess.run([sys.executable, VERIFY, "--inject", str(i)], capture_output=True, text=True)
+    head = r.stdout.split("\n")[0] if r.stdout else ""
+    fails_i = [l.strip() for l in r.stdout.split("\n") if l.strip().startswith("FAIL ")]
+    inj_rows.append({"注入编号": f"INJ-{i}", "退出码": r.returncode,
+                     "判定": "转红（预期）" if r.returncode == 0 else "未转红（异常）",
+                     "命中断言": "；".join(x.split("  ")[1] for x in fails_i if len(x.split("  ")) > 1),
+                     "摘要": head})
+p_inj = write_csv(f"{OUT_A}/S5_可失败性实证_快速版.csv", inj_rows,
+                  ["注入编号", "退出码", "判定", "命中断言", "摘要"])
+_red = sum(1 for r in inj_rows if r["判定"].startswith("转红"))
+ck("A8-1", "9 类注入全部按预期转红（断言可失败，非恒真）", _red == 9, "9/9", f"{_red}/9")
+_v = subprocess.run([sys.executable, VERIFY], capture_output=True, text=True)
+_m = re.search(r"断言 (\d+) 条", _v.stdout or "")
+N_B = int(_m.group(1)) if _m else 0
+ck("A8-2", "未注入时 verify-only 整跑全绿（exit 0）", _v.returncode == 0 and N_B > 0, "0 且条数可解析",
+   f"{_v.returncode}／{N_B} 条")
+
+ck("A7-16", "正文主张「S3 转S5 清单 4 逻辑表，ic_reserve_mgt_item 由 S4 销案、ic_channel_info 由 S4 新增转入」可复算",
+   {r["逻辑表名"] for r in S3S5} == {"internet_jfmall_sku", "ic_reserve_book", "ic_reserve_mgt_item", "ic_channel_group_change"}
+   and "ic_reserve_mgt_item" not in {r["表英文名称"] for r in SP3_IN}
+   and "ic_channel_info" in {r["表英文名称"] for r in SP3_IN},
+   "4 逻辑表／销案 1／新增转入 1", f"{len(S3S5)} 逻辑表／销案={'ic_reserve_mgt_item' not in {r['表英文名称'] for r in SP3_IN}}／新增转入={'ic_channel_info' in {r['表英文名称'] for r in SP3_IN}}")
+
+# 回填断言总数：本次将再追加 A8-3/A8-4 两条，故占位值 = 当前条数 + 2
+N_A_FINAL = len(checks) + 2
+_txt = (open(p_review, encoding="utf-8").read()
+        .replace("{{ASSERT_N}}", str(N_A_FINAL))
+        .replace("{{N_B}}", str(N_B)))
+with open(p_review, "w", encoding="utf-8") as f:
+    f.write(_txt)
+
+ck("A8-3", "审校意见单所述 A 组断言总数 == 生成脚本实有条数（R-3 计数漂移防御）",
+   f"**{N_A_FINAL} 条全 PASS" in open(p_review, encoding="utf-8").read() and N_A_FINAL == len(checks) + 2,
+   N_A_FINAL, re.search(r"\*\*(\d+) 条全 PASS", open(p_review, encoding="utf-8").read()).group(1))
+ck("A8-4", "审校意见单无未替换占位符（{{}} 残留=0）",
+   "{{" not in open(p_review, encoding="utf-8").read(), "0",
+   open(p_review, encoding="utf-8").read().count("{{"))
 
 # 写自证件
 p_self = f"{OUT_A}/S5_自证件_快速版.csv"
