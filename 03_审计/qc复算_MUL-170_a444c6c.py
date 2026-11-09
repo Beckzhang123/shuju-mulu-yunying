@@ -203,9 +203,32 @@ def main():
         '合流件仍为原串；uc_application 不在 11 键中（%s）' % ('未变动' if 'db_uc_scm.uc_application' not in {d[1] for d in diffs} else 'ERROR'))
     paren = {k: txt(k).count('））') for k in ('db_uc_scm.bl_wms_welfare_shoe_out', 'db_uc_scm.itg_dutylevel')}
     src_paren = {k: s2m[(k.split('.')[0], k.split('.', 1)[1])]['仲裁依据'].count('））') for k in paren}
-    rec('B2', '报备② 两行「））」，合流件计数与片2源件全等（上游排版，忠实搬运）',
-        paren == src_paren and sum(paren.values()) == 2,
-        '合流件 %s；c03d582 源件 %s' % (paren, src_paren))
+    # 结构判据（非目视）：「））」不是多打的括号，而是「（标准单据主表：…（内层括注））」的嵌套收尾。
+    # 判据：净差 0、深度不为负、且删掉末尾任一「）」后立刻失衡。三条任一不成立才算缺陷。
+    def nested_close(s):
+        s = s.rstrip()
+        d, mn = 0, 0
+        for ch in s:
+            if ch == '（':
+                d += 1
+            elif ch == '）':
+                d -= 1
+                mn = min(mn, d)
+        if not (d == 0 and mn >= 0 and s.endswith('））')):
+            return False
+        cut = s.rfind('）')
+        t = s[:cut] + s[cut + 1:]
+        d2 = sum(1 if c == '（' else -1 if c == '）' else 0 for c in t)
+        return d2 != 0        # 删一个右括号后必须失衡，才证明两个括号各自闭合了一段
+    struct = {k: nested_close(txt(k)) for k in paren}
+    allp = [r['仲裁依据'] or '' for r in rn]
+    unbalanced = [r['数据库名'] + '.' + r['表英文名称'] for r in rn
+                  if sum(1 if c == '（' else -1 if c == '）' else 0 for c in (r['仲裁依据'] or '')) != 0]
+    rec('B2', '报备② 两行「））」＝正确嵌套收尾（非瑕疵）：净差0·深度非负·删任一「）」即失衡·全表括号不平衡0行',
+        paren == src_paren and sum(paren.values()) == 2 and all(struct.values())
+        and all('））' not in x or nested_close(x) for x in allp) and not unbalanced,
+        '合流件 %s；c03d582 源件 %s；嵌套结构判据=%s；全表 292 行括号不平衡=%d 行'
+        % (paren, src_paren, struct, len(unbalanced)))
 
     import openpyxl
     wb = openpyxl.load_workbook(os.path.join(REPO, '04_知识/平台四目录/业务对象20261105.xlsx'), data_only=True)
@@ -215,7 +238,11 @@ def main():
     ix = {n: i for i, n in enumerate(h)}
     data = [r for r in it if r]
     L1 = {(r[ix['*L1']] or '').strip() for r in data if r[ix['*L1']]}
+    L2 = {(r[ix['*L2']] or '').strip() for r in data if r[ix['*L2']]}
     L3 = {(r[ix['*L3']] or '').strip() for r in data if r[ix['*L3']]}
+    PATH3 = {((r[ix['*L1']] or '').strip(), (r[ix['*L2']] or '').strip(), (r[ix['*L3']] or '').strip())
+             for r in data if r[ix['*L3']]}
+    PATHS = {'/'.join(p) for p in PATH3 if all(p)}
     claims = []
     for r in rn:
         for m in re.finditer(r'L3(?:＝|「)([^」]*)', r['仲裁依据'] or ''):
@@ -236,18 +263,67 @@ def main():
         return s[last + 1:].strip()
 
     hit = [c for c in claims if l3_name(c[1]) in L3]
-    rec('B3', '报备③ L3 声称 7 处 / 末段名命中 614 *L3 6 处',
+    rec('B3', '报备③ L3 声称 7 处 / 末段名字面口径（含尾部括注）命中 6 处',
         len(claims) == 7 and len(hit) == 6,
         '声称 %d 处、命中 %d 处；未命中=%s；614 *L3 共 %d 名、*L1 共 %d 名'
         % (len(claims), len(hit),
            [(c[0], l3_name(c[1])) for c in claims if l3_name(c[1]) not in L3], len(L3), len(L1)))
+
+    # 三口径对照：字面 6/7 是唯一未去括注的那一处造成的，语义口径为 7/7。
+    # 留痕须连口径一起写，否则复核者按语义口径复算得 7/7 会误判自己算错。
+    def l3_semantic(s):
+        """末段名去全部尾部括注（不限于 614/在册 类），再取括号外最后一个 / 之后的段。"""
+        s = s.split('／L4')[0].strip()
+        while s.endswith('）'):
+            d, cut = 0, None
+            for i in range(len(s) - 1, -1, -1):
+                if s[i] == '）':
+                    d += 1
+                elif s[i] == '（':
+                    d -= 1
+                    if d == 0:
+                        cut = i
+                        break
+            if cut is None:
+                break
+            s = s[:cut].rstrip()
+        d, last = 0, -1
+        for i, ch in enumerate(s):
+            if ch == '（':
+                d += 1
+            elif ch == '）':
+                d -= 1
+            elif ch == '/' and d == 0:
+                last = i
+        return s[last + 1:].strip()
+
+    hit_sem = [c for c in claims if l3_semantic(c[1]) in L3]
+    hit_path = [c for c in claims if '/'.join(x for x in re.sub(r'（[^（）]*）', '', c[1]).split('/') if x) in PATHS]
+    rec('B3', '报备③ 三口径对照：字面 6/7、末段名去括注 7/7、全路径严格 2/7',
+        len(hit) == 6 and len(hit_sem) == 7 and len(hit_path) == 2,
+        '字面 %d/7（未命中＝%s）；去括注 %d/7；全路径 %d/7'
+        % (len(hit), [c[0] for c in claims if l3_name(c[1]) not in L3],
+           len(hit_sem), len(hit_path)))
+
     rec('B3', '报备③ 补充·por_automate_position_info×2 的「内部岗位」在册（上轮误报）',
         '内部岗位' in L3 and '内部职位' in L3,
         '内部岗位 in *L3=%s；内部职位 in *L3=%s' % ('内部岗位' in L3, '内部职位' in L3))
-    rec('B3', '报备③ 补充·uc_application 病灶为 L1 错（IT产品构建和管理 不在 9 个 L1）',
-        'IT产品构建和管理' not in L1 and '应用管理' in L3,
-        'IT产品构建和管理 in 614 *L1=%s；应用管理 in *L3=%s；614 L1 名单=%s'
-        % ('IT产品构建和管理' in L1, '应用管理' in L3, sorted(L1)))
+
+    # 口径订正（MUL-170-01）：uc_application 的病灶**不是** L1 命名错 ——
+    # `应用管理` 本身在册（信息科技/IT产品构建和管理/应用管理），`IT产品构建和管理` 是 L2。
+    # 真病灶两处：①两段式缺 L1 段 ②末尾括注「（应用/应用系统）」挂的是另一条 L3（信息科技/运维管理/应用系统）。
+    ok_uc = ('应用管理' in L3
+             and 'IT产品构建和管理' in L2
+             and 'IT产品构建和管理' not in L1
+             and ('信息科技', 'IT产品构建和管理', '应用管理') in PATH3
+             and ('信息科技', '运维管理', '应用系统') in PATH3)
+    rec('B3', '报备③ 补充·uc_application 病灶＝缺 L1 段＋括注挂他条 L3（非 L1 命名错）',
+        ok_uc,
+        '应用管理 in *L3=%s；IT产品构建和管理 in *L2=%s / in *L1=%s；'
+        '正确全路径 信息科技/IT产品构建和管理/应用管理 在册=%s；括注所指 信息科技/运维管理/应用系统 在册=%s'
+        % ('应用管理' in L3, 'IT产品构建和管理' in L2, 'IT产品构建和管理' in L1,
+           ('信息科技', 'IT产品构建和管理', '应用管理') in PATH3,
+           ('信息科技', '运维管理', '应用系统') in PATH3))
 
     # ---------- delta 逐格原值落盘 ----------
     out = os.path.join(REPO, '03_审计', 'qc复算_MUL-170_a444c6c_delta.csv')

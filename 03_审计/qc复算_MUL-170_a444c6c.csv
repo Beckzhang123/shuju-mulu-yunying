@@ -22,8 +22,9 @@ Q4,三片零触碰 · 片3（基线 c155766）,PASS,blob 同：05c1be253f0b
 Q4,输入基线 0dcfcaa diff rc=0,PASS,git diff --quiet 0dcfcaa -- 20261109_第2.3批_跨域挂载/输入/ → rc=0
 Q6,UTF-8 with BOM / U+FFFD 0 / 纯 LF,PASS,BOM=True；U+FFFD=0；CRLF=0；裸 CR=0；总行 293
 B1,报备① uc_application L3 遗留原样保留（本单未越界改）,PASS,合流件仍为原串；uc_application 不在 11 键中（未变动）
-B2,报备② 两行「））」，合流件计数与片2源件全等（上游排版，忠实搬运）,PASS,"合流件 {'db_uc_scm.bl_wms_welfare_shoe_out': 1, 'db_uc_scm.itg_dutylevel': 1}；c03d582 源件 {'db_uc_scm.bl_wms_welfare_shoe_out': 1, 'db_uc_scm.itg_dutylevel': 1}"
-B3,报备③ L3 声称 7 处 / 末段名命中 614 *L3 6 处,PASS,"声称 7 处、命中 6 处；未命中=[('db_uc_scm.uc_application', '应用管理（应用/应用系统）')]；614 *L3 共 614 名、*L1 共 9 名"
+B2,报备② 两行「））」＝正确嵌套收尾（非瑕疵）：净差0·深度非负·删任一「）」即失衡·全表括号不平衡0行,PASS,"合流件 {'db_uc_scm.bl_wms_welfare_shoe_out': 1, 'db_uc_scm.itg_dutylevel': 1}；c03d582 源件 {'db_uc_scm.bl_wms_welfare_shoe_out': 1, 'db_uc_scm.itg_dutylevel': 1}；嵌套结构判据={'db_uc_scm.bl_wms_welfare_shoe_out': True, 'db_uc_scm.itg_dutylevel': True}；全表 292 行括号不平衡=0 行"
+B3,报备③ L3 声称 7 处 / 末段名字面口径（含尾部括注）命中 6 处,PASS,"声称 7 处、命中 6 处；未命中=[('db_uc_scm.uc_application', '应用管理（应用/应用系统）')]；614 *L3 共 614 名、*L1 共 9 名"
+B3,报备③ 三口径对照：字面 6/7、末段名去括注 7/7、全路径严格 2/7,PASS,字面 6/7（未命中＝['db_uc_scm.uc_application']）；去括注 7/7；全路径 2/7
 B3,报备③ 补充·por_automate_position_info×2 的「内部岗位」在册（上轮误报）,PASS,内部岗位 in *L3=True；内部职位 in *L3=True
-B3,报备③ 补充·uc_application 病灶为 L1 错（IT产品构建和管理 不在 9 个 L1）,PASS,"IT产品构建和管理 in 614 *L1=False；应用管理 in *L3=True；614 L1 名单=['人力资源', '信息科技', '品牌创意与营销', '商品企划及设计研发', '商品采购', '生产制造', '财务管理', '零售', '预算与经营计划']"
-TOTAL,合计,27/27 PASS,落盘时间戳见文件 mtime
+B3,报备③ 补充·uc_application 病灶＝缺 L1 段＋括注挂他条 L3（非 L1 命名错）,PASS,应用管理 in *L3=True；IT产品构建和管理 in *L2=True / in *L1=False；正确全路径 信息科技/IT产品构建和管理/应用管理 在册=True；括注所指 信息科技/运维管理/应用系统 在册=True
+TOTAL,合计,28/28 PASS,落盘时间戳见文件 mtime
