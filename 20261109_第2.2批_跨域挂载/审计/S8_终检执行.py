@@ -97,9 +97,30 @@ def main() -> int:
                "--md-out", str(FIN / f"卷{vi}_报告.md")]
         p = subprocess.run(cmd, capture_output=True, text=True)
         codes.append(p.returncode)
-        print(f"--- 卷{vi} exit={p.returncode}")
+        print(f"--- 卷{vi} exit={p.returncode}（单卷＝明细留痕，R-N9/ADJ-46：不作验收依据）")
         tail = [l for l in (p.stdout + p.stderr).splitlines() if l.strip()]
-        print("\n".join(tail[-6:]))
+        print("\n".join(tail[-4:]))
+
+    # ---- 合并验收跑（R-N9/ADJ-46@a6f9148：分卷交付的 A6 必须合并全卷对账；
+    #      单卷结果无论 PASS/FAIL 都不得作验收依据）----
+    mcmd = [sys.executable, str(S9),
+            "--l3", str(L3),
+            *sum([["--l4l5", str(v)] for v in VOLS], []),
+            "--register", str(ROOT / "04_知识" / "平台四目录" / "业务目录.xlsx"),
+            "--s7", str(AUD / "S8_对账视图_S7.csv"),
+            "--s7-table-col", "表英文名称", "--s7-status-col", "存量状态",
+            "--s7-status-values", "L4行",
+            "--s5", str(AUD / "S8_L5对账源.csv"),
+            "--s5-field-col", "字段英文名", "--s5-status-col", "归属判定",
+            "--s5-status-values", "新建", "--s5-role", "业务属性",
+            "--suspend", str(AUD / "S8_SUS适配.csv"),
+            "--csv-out", str(FIN / "卷合并_断言.csv"),
+            "--md-out", str(FIN / "卷合并_报告.md")]
+    p = subprocess.run(mcmd, capture_output=True, text=True)
+    codes.append(p.returncode)
+    print(f"--- 卷合并（验收依据·R-N9） exit={p.returncode}")
+    tail = [l for l in (p.stdout + p.stderr).splitlines() if l.strip()]
+    print("\n".join(tail[-6:]))
     return 0 if all(c == 0 for c in codes) else 1
 
 
