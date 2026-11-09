@@ -1,0 +1,18 @@
+﻿编号,检查项,期望/判据,实测,结论,证据
+A0-1,修复 commit 可独立取证,git cat-file -e 412d5fe exit=0,exit=0,PASS,git cat-file -e
+A0-2,交付面零旁损（两件产物字节级）,1817fb3→412d5fe diff 空,两件 md5=80035216…/c6d6ae30…；diff exit=0,PASS,git diff 逐字节
+A0-3,修复 commit 改动面仅限本任务夹审计面,0 件他批/技能底稿,共4件；触2.2/2.3批=0；触05_技能底稿=0,PASS,git show --name-only
+R-2a,add() 末实参无字面 True,0 处,0 处,PASS,正则扫末实参
+R-2b,add() 数量（A16 已拆）,19 条,19 条,PASS,逐条计数
+REPRO-A,stateA 干净c4efb89 复跑,exit0 ∧ 11PASS/0FAIL/8留痕 ∧ 产物md5不变,"exit=0；{'PASS': 11, '留痕': 8}；产物md5=80035216…；自证件md5=11b9886b…",PASS,git worktree 独立复跑
+REPRO-B,stateB 修复commit 复跑,exit0 ∧ 11PASS/0FAIL/8留痕 ∧ 产物md5不变,"exit=0；{'PASS': 11, '留痕': 8}；产物md5=80035216…；自证件md5=11b9886b…",PASS,git worktree 独立复跑
+R-U4-1,上轮攻击复打（整列改纯名）→ 6 条留痕全返红,A7/A8/A9/A10/A11/A12 全 FAIL,"FAIL=['A7', 'A8', 'A9', 'A10', 'A11', 'A12']；exit=1",PASS,注入实证（qc 独立）
+R-U4-2,A12 定点注入（表中文名加全角括号）,A12 FAIL,FAIL｜28行/2个名：「店铺组成员变更流水（仅供增量通知BMS）」、「预售锁库库存流水,PASS,定点注入
+R-U4-3,A10 定点注入（拆散 L5 冲突）,A10 FAIL,FAIL｜0处/0族,PASS,定点注入
+R-U4-4,A11 定点注入（删一个斜杠）,A11 FAIL,FAIL｜14行命中（分号6/顿号0/@0/斜杠8）,PASS,定点注入
+CONTRACT,留痕门禁不得以 PASS 呈现；值域仅 PASS/FAIL/留痕,"违例 0；值域⊆{PASS,FAIL,留痕}","违例=无；值域=['PASS', '留痕']；分布={'PASS': 11, '留痕': 8}",PASS,自证件逐行
+A16a,输入面零漂移在任何 git 态可复算,exit 0（当前工作树含他席脏态）,gate_exit=0,PASS,git diff --quiet c4efb89 -- 输入/
+A16b-1,A16b 常量填错即 fail-loud（可失败）,常量错→SystemExit,loud=True；exit=1,PASS,常量篡改实测
+A16b-2,A16b 属一次性旁损门（非可重跑门）——声明如实,自证件门禁属性列明示,门禁属性=「一次性旁损门（非可重跑门）」,PASS,自证件字段
+FIX-3,必改-3 行数分解双式闭合且说明已改,1+1377+8==1386 ∧ 1+1373+4×3==1386 ∧ 说明文本已更新,式1=1386(OK)；式2=1386(OK)；实测物理行=1386；文本已改=True,PASS,逐字符计数 + 说明回读
+FIX-A11,S8_BAN 补收半角分号后命中数不变（影响0行）,增量 0 行,旧=15 新=15 增量=0,PASS,逐行字符扫描
