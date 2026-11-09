@@ -17,6 +17,8 @@
       A10 输入基线零漂移（git diff --quiet 逐文件）
       A11 源数据陷阱登记（S0 表级切片字段数=行计数非唯一字段数）
       A12 只剖析不判业务性（产物不含 S2 判定列）
+      A57 三件产物 建议L1/建议L2「待定」清零（R-A25 A7·MUL-155 增量补丁，内建注入反例）
+      A58 域包版本号 11 行非空且与 域上下文包.py show 实测逐行一致（MUL-155 B 面，内建注入反例）
 """
 import collections
 import csv
@@ -221,12 +223,13 @@ def main():
     add("A5c", "L1 证据含具名通道（目录/K05/语义）", "0 弱证据", len(weak), not weak, "；".join(weak))
 
     ADJ = "〔代决·ADJ 待补号〕"
+    RPL = "〔代决·可推翻·明早补批〕"  # MUL-155 A7 落值行专用（裁定出处=MUL-134 评论，待人工补批）
     # ── A5d/A5e 两目录与多通道一致性 ────────────────────────────
     two_dir = [x["数据库名"] for x in l1
                if "在挂属性归属" in x["证据（分通道）"] and "混合目录·库级分布" in x["证据（分通道）"]]
     conflict = [x["数据库名"] for x in l1 if "⚠" in x["证据（分通道）"]]
     silent = [x["数据库名"] for x in l1
-              if "⚠" in x["证据（分通道）"] and ADJ not in x["代决标记"]]
+              if "⚠" in x["证据（分通道）"] and "〔代决" not in x["代决标记"]]
     add("A5d", "双目录通道并用（在挂属性归属＋混合目录）", "≥5 库", len(two_dir),
         len(two_dir) >= 5, "；".join(two_dir))
     add("A5e", "通道分歧零静默消解（有⚠必带代决标记）", "0", len(silent),
@@ -234,14 +237,19 @@ def main():
 
     # ── A6 代决计数 ──────────────────────────────────────────────
     adj_l1 = [x["数据库名"] for x in l1 if ADJ in x["代决标记"]]
+    rpl_l1 = [x["数据库名"] for x in l1 if RPL in x["代决标记"]]
     adj_sys = [x["数据库名"] for x in sysrows if ADJ in x["代决标记"]]
     adj_dom = sum(1 for x in dom if ADJ in x["代决标记"])
+    rpl_dom = sum(1 for x in dom if RPL in x["代决标记"])
     adj_same = sum(1 for x in same if ADJ in x["分歧内容/代决"])
-    detail = (f"L1L2建议层 {len(adj_l1)} 库={adj_l1}；系统名层 {len(adj_sys)} 库={adj_sys}；"
-              f"域级档行 {adj_dom}；跨库同名分歧 {adj_same}")
+    detail = (f"L1L2建议层 ADJ待补号 {len(adj_l1)} 库={adj_l1}；可推翻·明早补批（A7 落值） "
+              f"{len(rpl_l1)} 库={rpl_l1}；系统名层 {len(adj_sys)} 库={adj_sys}；"
+              f"域级档行 ADJ={adj_dom}/可推翻={rpl_dom}；跨库同名分歧 {adj_same}")
     add("A6", "代决项计数（可复现）", "账实相符",
-        f"L1L2={len(adj_l1)} 系统={len(adj_sys)} 域级档行={adj_dom} 同名分歧={adj_same}", True,
-        detail + "；判定：每处代决均有具名证据通道，无空证代决")
+        f"L1L2: ADJ={len(adj_l1)} 可推翻={len(rpl_l1)}；系统={len(adj_sys)} "
+        f"域级档行: ADJ={adj_dom} 可推翻={rpl_dom}；同名分歧={adj_same}", True,
+        detail + "；判定：每处代决均有具名证据通道，无空证代决；"
+                 "可推翻·明早补批＝A7 队长裁定落值（MUL-134 评论），非终审")
 
     # ── A7 语境词条带出处 ─────────────────────────────────────────
     no_src = [x["词根"] for x in vc if not x["出处（逐条）"].strip()]
@@ -330,16 +338,20 @@ def main():
     # ── A11 源数据陷阱登记 ──────────────────────────────────────
     arc_rows = read_csv(ARC_S1)
     uniq = {(x["数据库名"], x["表名"], x["字段英文名"]) for x in arc_rows}
-    s0len = {x["表名"]: int(x["字段数_二批"]) for x in read_csv(ARC_S0)}
+    # MUL-155 同步：切片件经 E5 缺陷修复（9d762b9）已分列——『存档行数』＝行计数口径（原『字段数_二批』），
+    # 『存档唯一字段数』＝唯一键口径；本断言沿用行计数口径比对，口径登记结论不变
+    s0len = {x["表名"]: int(x["存档行数"]) for x in read_csv(ARC_S0)}
     diff_n = sum(1 for k in tabs if s0len.get(k[1]) != len(tabs[k]))
-    add("A11a", "源陷阱：S0 表级切片『字段数_二批』口径", "登记并绕行",
-        f"与输入件字段数不一致 {diff_n}/72 表", True,
+    add("A11a", "源陷阱：S0 表级切片字段数口径（E5@9d762b9 已分列，登记并绕行）", "登记并绕行",
+        f"存档行数与输入件字段数不一致 {diff_n}/72 表", True,
         "存档件同一 (库,表,字段) 在「具名数据源组」与「空白数据源组」各存一行"
         "（空白源组=第二批输入的 703 行原始面，具名源组=第二批 S1 补全面），切片按行计数 → "
-        "『字段数_二批』是存档行计数，非唯一字段数。"
-        f"实测：S1 存档 {len(arc_rows)} 行仅 {len(uniq)} 个唯一 (库,表,字段) 键。"
+        "原『字段数_二批』是存档行计数，非唯一字段数；E5 修复（9d762b9）已将其分列为"
+        "『存档行数』＋『存档唯一字段数』两列，源头口径缺陷销项。"
+        f"实测：S1 存档 {len(arc_rows)} 行仅 {len(uniq)} 个唯一 (库,表,字段) 键；"
+        f"存档行数口径下与输入件不一致仍 {diff_n}/72 表。"
         "处置：本 S0 全部表数/字段数以输入件（792 行/72 表）为唯一口径，切片件只用于"
-        "『表中文名/字段中名补位』与『数据源名称补位』；其字段数一概不采信；已在下站交接列注明。")
+        "『表中文名/字段中名补位』与『数据源名称补位』；其行计数一概不采信；已在下站交接列注明。")
     # 空白行精确分解（本批最关键输入形态事实）
     real_blank = [r for r in rows
                   if not is_ph(r[2]) and (r[3] in (None, "") or not str(r[3]).strip())]
@@ -380,6 +392,52 @@ def main():
     add("A13", "产物集合契约", "0 缺件", len(miss), not miss, "；".join(miss))
     md5s = {f: md5_8(os.path.join(OUT, f)) for f in expect_files
             if os.path.exists(os.path.join(OUT, f))}
+
+    # ── A57 待定清零（R-A25 A7 禁止待定出件·MUL-155 A 面）─────────
+    def pend_count(pairs):
+        return sum(1 for a, b in pairs if "待定" in a or "待定" in b)
+    real_pairs = ([(x["建议L1"], x["建议L2"]) for x in l1] +
+                  [(x["建议L1"], x["建议L2"]) for x in t2] +
+                  [(x["建议L1"], x["建议L2"]) for x in dom])
+    n_real = pend_count(real_pairs)
+    # 注入反例（R-U4）：塞入「待定」后计数器必须非零（真表ok and (not 注入ok)）
+    n_inj = pend_count(real_pairs[:1] + [("待定", "（待定）注入反例")] + real_pairs[1:])
+    add("A57", "三件产物 建议L1/建议L2「待定」字面清零（R-A25 A7）", 0, n_real,
+        n_real == 0 and n_inj > 0,
+        f"库级 L1L2建议 11 行＋表级L2建议 72 行＋域级档 72 行＝{len(real_pairs)} 行逐行扫描"
+        f"「待定」字面：实表命中 {n_real}；注入反例（伪造 1 行待定）命中 {n_inj}≠0 → "
+        "扫描器可失败性成立。落值出处=R-A25 A7 三路投票（队长裁定·MUL-134 评论），"
+        "rpa_db/ias→零售/电商运营、ai_label→信息科技/数据管理，代决标记改"
+        "〔代决·可推翻·明早补批〕，非终审")
+
+    # ── A58 域包版本号逐行一致（MUL-155 B 面·引用不复算）──────────
+    ver_cache = {}
+    def show_ver(domain):
+        """独立复跑 域上下文包.py show 取版本号（只读引用，不重建包）。"""
+        if domain not in ver_cache:
+            r = subprocess.run(
+                ["python3", os.path.join(ROOT, "03_审计", "域上下文包.py"), "show", domain],
+                capture_output=True, text=True)
+            m = re.search(r"版本 ([0-9a-f]+)", r.stdout)
+            ver_cache[domain] = m.group(1) if m else ""
+        return ver_cache[domain]
+    mism = []
+    for x in l1:
+        live = show_ver(x["建议L1"])
+        if not x["域包版本号"].strip() or x["域包版本号"].strip() != live:
+            mism.append(f"{x['数据库名']}（{x['建议L1']}）件={x['域包版本号'] or '空'}≠show={live}")
+    # 注入反例（R-U4）：伪造版本号必须被逐行比对识破
+    fake = [{**x, "域包版本号": "deadbeef01"} for x in l1]
+    inj_hit = sum(1 for x in fake if show_ver(x["建议L1"]) != x["域包版本号"])
+    add("A58", "域包版本号 11 行非空且与 show 实测逐行一致", "0 错配", len(mism),
+        not mism and inj_hit == len(l1),
+        "；".join(mism) or
+        f"11 行逐行独立复跑 `03_审计/域上下文包.py show <域>`（{len(ver_cache)} 域："
+        + "；".join(f"{d}={v}" for d, v in sorted(ver_cache.items())) +
+        "）；版本号是仓库事实非 S0 判定，执行席只取值回指 show；"
+        "零售 verify 漂移 1 件（K16@70cc163 vs 现盘 f47abfc）按 2.1 批例外只读采纳，"
+        "登记观察项 O1 不重建；注入反例（11 行全改 deadbeef01）识破 "
+        f"{inj_hit}/11 → 逐行比对可失败性成立")
 
     # ── 输出 ────────────────────────────────────────────────────
     ok = sum(1 for c in checks if c["ok"])
@@ -445,9 +503,13 @@ def main():
     L.append("## 六、阶段结论（S0 内部）")
     L.append("")
     L.append(f"- 72 表 / 792 字段行 / 11 库，行数对账逐项闭合（A1/A2/A3 全 PASS）。")
-    L.append(f"- L1 建议 11/11 库有证据（{len(adj_l1)} 库带〔代决·ADJ 待补号〕），无空证。")
-    L.append(f"- 代决项全景：L1L2 层 {len(adj_l1)} 库、系统名层 {len(adj_sys)} 库、"
-             f"域级档行 {adj_dom} 行、跨库同名 L1 分歧 {adj_same} 处。")
+    L.append(f"- L1 建议 11/11 库有证据、11 行 L1/L2 零「待定」（A57），无空证。")
+    L.append(f"- 代决项全景：L1L2 层 旧ADJ待补号 {len(adj_l1)} 库＋A7落值〔可推翻·明早补批〕"
+             f" {len(rpl_l1)} 库（={rpl_l1}，裁定出处=MUL-134 评论）、系统名层 {len(adj_sys)} 库、"
+             f"域级档行 ADJ={adj_dom}/可推翻={rpl_dom} 行、跨库同名 L1 分歧 {adj_same} 处。")
+    L.append("- MUL-155 增量补丁：A 面 rpa_db/ias/ai_label 按 R-A25 A7 三路投票落值（待定清零）；"
+             "B 面 L1L2建议增列「域包版本号」（11 行，值=域上下文包.py show 实测，A58 逐行复核，"
+             "零售按 2.1 批例外只读采纳·观察项 O1）。")
     L.append("- 本件为 S0 快速版自证件（单件），机械面全绿；业务性判定不在本席职责（A12 已验产物无 S2 列）。")
     L.append("")
 
