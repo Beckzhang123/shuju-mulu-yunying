@@ -9,7 +9,7 @@ OBS-01,2026-11-08,目录缺"汇率明细/汇率行情"层级（配置vs事实未
 ADJ-07,2026-11-08,L2结构签名1.0 vs S6链承接冲突（同L3兄弟实体）,retail_tax.t_vat_additional_charges_drafts,挂「增值税附加税信息」（采结构证据1.0），不挂增值税申报信息,R-A10 结构证据优先于链承接（≥0.95特例）,已生效
 ADJ-08,2026-11-08,裁定方式本身：批量呈批被纠正→固化一问一答协议,—,所有人工裁定改为五段式一轮一问，每题必沉淀R-xx规则,R-D 裁定讨论协作协议（禁批量呈批/裁定必落规则/规则可判定/自动优先）,已生效
 ADJ-09,2026-11-08,同名实体属性零重合（itg_dutylevel vs 在册HR职级）,—,挂HR职级，工资档位作为属性扩展；同一概念不新建,R-A11 零属性重合判定矩阵（S_attr×S_name双信号，<0.3+名称强→自动复用扩属性）,已生效
-ADJ-10,2026-11-08,入库单vs出库单是否合并（属性重合94%）,bl_wms_welfare_shoe_in/out 及从表,拆两个实体（福利鞋包入库单信息/出库单信息），各挂1张从表,R-A12 事务表不按属性重合度合并（三判据：业务动��/责任主体/从表业务字段）,已生效
+ADJ-10,2026-11-08,入库单vs出库单是否合并（属性重合94%）,bl_wms_welfare_shoe_in/out 及从表,拆两个实体（福利鞋包入库单信息/出库单信息），各挂1张从表,R-A12 事务表不按属性重合度合并（三判据：业务动作/责任主体/从表业务字段）,已生效
 ADJ-11,2026-11-08,品牌别名映射 vs 在册品牌信息映射关系表（目的同/形态不同：多值vs逐行）,ai.t_brand_alias,挂在册「品牌信息映射关系表」，别名列表规范化拆行；不新建,R-A13 结构形态差异收敛优先+多值拆行（目的同则合并，不为结构差异新建）,已生效
 ADJ-12,2026-11-08,箱号工厂关系表：挂哪个在册箱号实体或新建,—,新建「箱号工厂关系信息」（关系型，L3=箱条码信息），不降为单侧属性,R-A14 关系表多对多判据（双方外键非唯一→独立成实体）,已生效
 ADJ-13,2026-11-08,应用工程表挂哪个（R-A11实测：应用S_attr0.036名称强/应用信息名称强但字段不符）,db_uc_scm.uc_application,挂「应用」（信息科技/产品开发/应用管理），工程类属性+所属项目ID(可空)作扩展,R-A15 扩属性须标可空性+四要素报备（禁改原必填约束）,已生效
@@ -30,3 +30,5 @@ ADJ-27,2026-11-09,S9 FAIL F4/F5 ④跨库同名65行重复无留痕,—,按(表�
 ADJ-28,2026-11-09,S9 FAIL F3 ①5行字段名NULL且无备注列,—,删行转暂缓并新增原因类,R-A29 必填键缺失删行转暂缓·交付+暂缓=源集,已生效
 ADJ-29,2026-11-09,MUL-126 L3「退款单」同名异位（L2电商运营/并档电商客服/维持门店运营）,—,裁定 b 并档电商客服：退款单降为L4挂 零售/电商运营/电商客服（旧源落位＋R-N3 不新建L3）,R-A32 同名异位裁决（旧源落位优先·L3在册则降L4）,已生效
 ADJ-30,2026-11-09,看板仍有8张虚挂任务（in_review/backlog，被下游取代或已咨询完毕）,—,全部按终态关闭；常青任务职责并入 autopilot 后关单,R-A33 链中间任务自动关单+常青任务并入autopilot,已生效
+ADJ-31,2026-11-09,MUL-145 观察项O1：时点快照/备份族按R-A21判EXCLUDE，与R-A34a「EXCLUDE↔业务→NORMAL」冲突（5行被抬NORMAL）,portal.por_privilege_info_bk20230717；portal_02.por_privilege_info_bk20230717；portal.por_privilege_info_20221101；portal.por_privilege_info_bk20240508；portal.por_user_index_privilege_20221201；portal.por_sys_role_resource_bk20240424；portal.por_sys_role_resource_20221101,维持EXCLUDE：归档/备份/快照族优先，字段与在册主表逐字全等(diff 0)时时点副本无独立业务承载，R-A34a「误排除会永久丢表」前提不成立、不适用；字段不全等或无在册主表才回落R-A34a。7行全部EXCLUDE（5行撤销R-A34a抬升、2行维持）,R-A35 归档/备份/快照族的排除前置（字段全等→EXCLUDE并撤销R-A34a；diff≠0→回落常规仲裁）,已生效〔代决·可推翻·待南山补批〕
+ADJ-32,2026-11-09,MUL-145 观察项O5：推送状态类表T2/EXCLUDE边界跨片不一（片2 por_bpc_msg_record判T2，片3 tbl_platform_push_message判EXCLUDE）；根因=R-A21排除清单无「推送状态」而table-profile §4.1明列为非业务表,portal.por_bpc_msg_record；portal_02.por_bpc_msg_record；outside_interface_db.tbl_platform_push_message；outside_interface_db.platform_push_message；outside_interface_db.platform_push_message_history；scs_cpp/scs_qms/scs_ssp.im_msg_config_receiving_record；scs_qms.im_msg_config_receiving_record_history；app_dcp.dcp_mpush_sql_cfg,推送状态类判EXCLUDE、规则定义类判T2：按字段键四步分流——①归档优先EXCLUDE ②含rule_*/send_api/job_handler等规则定义键→T2 ③含order_no/shop_id等业务单号→NORMAL ④含≥2投放内容键→NORMAL ⑤纯投递态字段(零单号零规则)→EXCLUDE。全批292表净变化2行(片2 por_bpc_msg_record镜像族T2→EXCLUDE)，片1/片3不变,R-A36 消息/推送投递族四步判据（①归档 ②规则定义 ③业务单号 ④投放内容 ⑤纯投递状态）,已生效〔代决·可推翻·待南山补批〕
