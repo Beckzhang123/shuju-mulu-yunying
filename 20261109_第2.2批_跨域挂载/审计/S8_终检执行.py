@@ -23,7 +23,9 @@ ROOT = BATCH.parent
 S9 = ROOT / "03_审计" / "S9_两模板结构断言.py"
 
 L3 = PROD / "L3变更申请_第2.2批.xlsx"
-VOLS = [PROD / "L4L5变更申请_第2.2批_卷1.xlsx", PROD / "L4L5变更申请_第2.2批_卷2.xlsx"]
+# 20261110 04:2x 起 L5 属性唯一化（A5B 一属性一行）后总行 406 ≤ 499 → **单卷交付**；
+# 历史卷1/卷2 文件已自产物/移除（A5B/A6 去重断言面，MUL-207 S9）
+VOLS = [PROD / "L4L5变更申请_第2.2批.xlsx"]
 
 
 def vol_l4_tables(vpath: Path) -> set:

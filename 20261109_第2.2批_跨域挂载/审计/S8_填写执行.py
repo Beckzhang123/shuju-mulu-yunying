@@ -51,17 +51,11 @@ BANNED = ["@", "、", "/", "；", ";", "（", "）", "(", ")"]
 PURE_LOGIC = re.compile(r"^[一-龥A-Za-z0-9_]+$")
 RISK_WORDS = re.compile(r"示例|demo|test|样例", re.I)
 
-# L2 词典越界收敛（MUL-207 B2·catalog-lead 令）：在册主题「工程项目采购」不在平台模板
-# *L2数据主题 65 值下拉内（模板原件 D2:D500 实测）；scs_cpp 3 表按 S2 画像语义
-# （工程采购流程/工程实施节点跟踪）收敛至「采购履行交付」（商品采购×采购履行交付
-# 配对在册）；词典变更提案另行走 ADJ，上游 S7/S0 产物保持原值不动。
-L2_DICT_CONVERGE = {
-    "biz_project_oaprocess_main": "采购履行交付",
-    "biz_project_plan": "采购履行交付",
-    "cpp_dict": "采购履行交付",
-}
-L2_CONVERGE_NOTE = ("L2在册主题「工程项目采购」不在平台模板65值词典（MUL-207 B2），"
-                    "按S2画像语义收敛「采购履行交付」（配对在册），词典变更另行走ADJ")
+# 【已撤销·20261110 04:1x】曾有人在本脚本插入 L2_DICT_CONVERGE（3 表→「采购履行交付」
+# 近义收敛，注记称 MUL-207 B2·catalog-lead 令）。lead 04:00 复验裁定**相反**：
+# R-N7（词典缺值不换值，ADJ-44@091826r 相关）＝值在册∧父级配对在册→枚举豁免、
+# **禁以近义值替换求解**（采购履行交付 下在册 5 L3 全为补货订货域，换值＝改坏归属）。
+# 本脚本恢复 S7 终态直通：L2 恒取 S7「L2数据主题」列原值，零改写。
 
 
 def md5(p: Path) -> str:
@@ -145,20 +139,25 @@ def main(s7_commit: str, baseline: str = "a89f394"):
     FIN.mkdir(parents=True, exist_ok=True)
     rel_s7 = BATCH.relative_to(ROOT) / "产物" / "S7_挂载方案.csv"
 
-    # ---- 基线校验：S7 blob == commit；其余上游 == baseline ----
+    # ---- 基线校验：S7 blob == commit；上游取值一律 **blob 锚定** ----
+    # （20261110 04:1x：并发站点在编期间工作树随时变动——T5 两次格式漂移、
+    #   S7 曾有 03:50:58 并发重灌窗口、S4_T5 工作树在编。锚定 blob 后取值只认
+    #   commit 内容，工作树漂移降级为告警，不再阻断。）
     blob = git_blob(s7_commit, rel_s7)
-    # 漂移门只护**实耗取值文件**（S4_L3判定/S2/S3 为上下文件，不取值——S4 质检修复链
-    # 与 MUL-207 归集会合法更新它们，20261110 03:5x 实测两次误停后收窄口径）
     upstream = [BATCH.relative_to(ROOT) / "产物" / n for n in (
         "S1_注释补全.csv", "S4_T5候选清单.csv", "暂缓清单_字段未采集.csv")]
     drift = git_ensure_baseline(upstream, baseline)
     if drift:
-        print("基线漂移，禁执行：", drift)
-        return 2
+        print("[告警·取值仍锚定 blob，不受影响] 工作树与基线 blob 有差异：", drift)
+
+    def blob_csv(rel: Path) -> list:
+        b = git_blob(baseline, rel)
+        return list(csv.DictReader(b.decode("utf-8-sig").splitlines()))
+
     s7_rows = list(csv.DictReader(blob.decode("utf-8-sig").splitlines()))
-    s1 = load_csv(PROD / "S1_注释补全.csv")
-    t5 = load_csv(PROD / "S4_T5候选清单.csv")
-    sus31 = load_csv(PROD / "暂缓清单_字段未采集.csv")
+    s1 = blob_csv(upstream[0])
+    t5 = blob_csv(upstream[1])
+    sus31 = blob_csv(upstream[2])
     l4reg, l5reg, l3reg = load_register()
     sus_tabs = {(r["数据库名"], r["表名"]) for r in sus31}
 
@@ -225,10 +224,8 @@ def main(s7_commit: str, baseline: str = "a89f394"):
         n_same = sum(1 for x in mounted if tables[x]["l4"] == d["l4"])
         reason = (f"S7挂载方案序{d['s7序']}：{d['cn']}（{d['db']}.{t}）按{d['通道']}归入新建实体，"
                   f"S5决策{d['决策']}·置信{d['档']}；本实体本批承载{n_same}表。")
-        if t in L2_DICT_CONVERGE:
-            reason = reason.rstrip("。") + "；" + L2_CONVERGE_NOTE + "。"
         l4_rows_src.append(OrderedDict(
-            _l1=d["l1"], _l2=L2_DICT_CONVERGE.get(t, d["l2"]), _l3=l3name(d), _l4=d["l4"], _tab=t, _reason=reason, _s7=d["s7序"],
+            _l1=d["l1"], _l2=d["l2"], _l3=l3name(d), _l4=d["l4"], _tab=t, _reason=reason, _s7=d["s7序"],
         ))
     l4_rows_src.sort(key=lambda x: int(x["_s7"]))
 
@@ -258,17 +255,37 @@ def main(s7_commit: str, baseline: str = "a89f394"):
                       + (f"，源注释「{comment[:26]}」" if comment else "，源注释空，名承自字段语义。"))
             reason = reason.rstrip("，") + "。"
             l5_rows_src.append(OrderedDict(
-                _l1=d["l1"], _l2=L2_DICT_CONVERGE.get(tab, d["l2"]), _l3=l3name(d), _l4=d["l4"],
+                _l1=d["l1"], _l2=d["l2"], _l3=l3name(d), _l4=d["l4"],
                 _cn=fill, _en=r["字段英文名"], _reason=reason, _s7=d["s7序"], _tab=tab,
             ))
 
-    # ---- 分卷（卷1=L4行+L5 至 499；卷2=余下；卷内序号 1..N）----
-    total = len(l4_rows_src) + len(l5_rows_src)
+    # ---- L5 属性唯一化（A5B·一属性一行，MUL-207 断言面）----
+    # 同一 (L4, L5英文名) 在同一交付面只许一行：族内多表同名列＝同一目录属性，
+    # 按 (S7序, S1 行序) 首证保留，其余并入去重台账（注记差异/中文名差异逐组留痕）。
+    dedup_ledger, seen = [], {}
+    l5_unique = []
+    for r in l5_rows_src:
+        key = (r["_l4"], r["_en"])
+        if key not in seen:
+            seen[key] = r
+            l5_unique.append(r)
+        else:
+            keep = seen[key]
+            diff_cn = keep["_cn"] != r["_cn"]
+            dedup_ledger.append(OrderedDict(
+                L4=r["_l4"], 字段英文名=r["_en"], 保留行表=r["_tab"], 保留名=keep["_cn"],
+                并入表=r["_tab"] if False else r["_tab"], 并入名=r["_cn"],
+                差异类型=("中文名不一致" if diff_cn else "仅来源注记不同"),
+            ))
+    l5_rows_final = l5_unique
+
+    # ---- 分卷（卷1=L4行+L5 至 499；余下进卷2；卷内序号 1..N；单卷则无卷号后缀）----
+    total = len(l4_rows_src) + len(l5_rows_final)
     if total <= CAP:
-        vols = [l4_rows_src + l5_rows_src]
+        vols = [l4_rows_src + l5_rows_final]
     else:
-        v1l5 = l5_rows_src[: CAP - len(l4_rows_src)]
-        vols = [l4_rows_src + v1l5, l5_rows_src[len(v1l5):]]
+        v1l5 = l5_rows_final[: CAP - len(l4_rows_src)]
+        vols = [l4_rows_src + v1l5, l5_rows_final[len(v1l5):]]
         if len(vols[1]) > CAP:
             print("卷2 仍超容量，需 3 卷——停止改代码人工复核")
             return 2
@@ -340,11 +357,19 @@ def main(s7_commit: str, baseline: str = "a89f394"):
         w = csv.DictWriter(f, fieldnames=list(ledger[0].keys()))
         w.writeheader()
         w.writerows(ledger)
+    with open(AUD / "S8_L5去重台账.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(dedup_ledger[0].keys()) if dedup_ledger else
+                           ["L4", "字段英文名", "保留行表", "保留名", "并入表", "并入名", "差异类型"])
+        w.writeheader()
+        w.writerows(dedup_ledger)
 
     counts = OrderedDict(
         S7表=len(s7_rows), 挂载=len(mounted), 排除=len(excluded),
         L4新增实体=len({d["l4"] for d in tables.values() if d["mounted"] and d["ent_new"]}),
         L4新增行=len(l4_rows_src), L5新增行=len(l5_rows_src), 转人工字段=len(escalate),
+        L5唯一化后行=len(l5_rows_final), L5并入行=len(dedup_ledger),
+        L5差异分类=dict(Counter(d["差异类型"] for d in dedup_ledger)),
+        L2分布卷1=dict(Counter(src["_l2"] for src in vols[0])),
         模板总行=total, 卷数=len(vols), 各卷行数=[n for _, n in vol_files],
         数据行落位区间=[{"件": str(f.relative_to(PROD)), "首行": 2, "末行": 1 + n, "全部≤500": bool(1 + n <= 500), "模板预填序号残留": 0} for f, n in vol_files],
         L3件落位区间={"首行": 2, "末行": 1 + len(L3_ROWS), "全部≤500": True},
