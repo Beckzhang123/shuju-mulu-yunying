@@ -1,0 +1,14 @@
+﻿编号,注入手法,期望,实测,判定,旁路转红,串扰,退出码
+A1,删掉 L4L5 件（两件不齐）,A1=FAIL,FAIL,PASS,无,无,2
+A1,表头改一字（L3业务对象→L3业务对象名）,A1=FAIL,FAIL,PASS,无,无,1
+A2,清空一条 *申请理由,A2=FAIL,FAIL,PASS,无,无,1
+A2B,变更类型写成 新增L4（词序颠倒）,A2B=FAIL,FAIL,PASS,无,无,1
+A3,L4L5 灌到 500 数据行（>499）,A3=FAIL,FAIL,PASS,无,无,1
+A4,L4 名塞连字符（R-N5 禁／A5 不禁）,A4=FAIL,FAIL,PASS,无,无,1
+A5,L5 属性名塞斜杠多值挤格,A5=FAIL,FAIL,PASS,无,无,1
+A5,物理表名写成 表名@库（物理表名分支）,A5=FAIL,FAIL,PASS,A6,无,1
+A6,删一条 L4 交付行并重排序号,A6=FAIL,FAIL,PASS,无,无,1
+B1,L5新增行清空 L5英文名,B1=FAIL,FAIL,PASS,A6,无,1
+B2,L2 改成不在册主题,B2=FAIL,FAIL,PASS,无,无,1
+B3,插入一整行「示例」,B3=FAIL,FAIL,PASS,无,无,1
+B4,序号跳号（2→99）,B4=FAIL,FAIL,PASS,无,无,1

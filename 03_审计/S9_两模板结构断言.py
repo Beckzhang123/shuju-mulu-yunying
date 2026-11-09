@@ -1,0 +1,792 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""S9 两模板结构断言（P0·MUL-163）
+
+依据：MUL-163 派发单（catalog-lead 20:40 拆件重派）＋两模板收敛@70cc163
+     ＋K16 命名治理 R-N5@f47abfc＋bdc-official-rules-digest §1/§2/§4
+     ＋bdc-template-filling §1/§3/§5
+
+定位：交付闸门的**机械面**（结构断言）。语义面（主语/BI 命名/场景句维度）
+      不由本脚本承担，仍由 qc-auditor 以人工判定承担（R-D1 第③条：写者不能自证）。
+
+判据全部取自**模板原件**（`04_知识/官方模板原件/`），不硬编码列号——
+原件改版后本脚本自动跟随（E11 事实回潮防御：固化列号前先回原件）。
+
+断言集
+  A1  两件齐套       L3变更申请＋L4L5变更申请两件均存在且 sheet/表头与原件逐字一致；
+                     检出四/五件（①盘点/④挂载输入/⑤逻辑实体导入）**不作为通过依据**
+  A2  必填非空       `*` 前缀列逐行非空
+  A3  容量 499       数据行 ≤ DV 容量（带实测 sqref，如 B2:B500）且 B/C/D 校验带均在
+  A4  R-N5 字符集    逻辑名称列只含 中文/英文/数字/下划线（引用在册名保真豁免）
+  A5  名称纯度       名称列禁 `@` `、` `/` `；` 全角括号；物理表名列另禁 `.` 与空格
+  A6  行数对账       L4/L5 行数与上游方案键集双向闭合（交付 ⊎ 暂缓 == 源集）
+  增补（--no-extra 可关）
+  B1  条件必填       变更类型 × 列互斥（L4新增必填物理表名／L4合并必填被合并／L5新增必填英文名…）
+  B2  枚举          变更类型/L1/L2 逐行 ∈ 原件下拉；L1×L2 配对 ∈ 在册（--register）
+  B3  示例行=0
+  B4  序号连续唯一    L4L5 序号自 1 连续、不重号
+
+退出码
+  0 = PASS（全部已启用断言执行且全 PASS）
+  1 = FAIL（≥1 断言 FAIL）
+  2 = 未执行完（缺交付件／缺对账基准／无法读原件）——**不是 PASS**
+
+用法
+  python3 03_审计/S9_两模板结构断言.py --dir <任务夹/产物>
+  python3 03_审计/S9_两模板结构断言.py --l3 <xlsx> --l4l5 <xlsx> \
+      --s7 <S7_挂接方案.csv> --s5 <S5_属性级归属明细.csv> --suspend <暂缓清单.csv>
+  python3 03_审计/S9_两模板结构断言.py --l3 ... --l4l5 ... --expect-l4 6 --expect-l5 0
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import re
+import sys
+from collections import OrderedDict
+from pathlib import Path
+
+try:
+    import openpyxl
+except ImportError:  # pragma: no cover
+    sys.exit("需要 openpyxl：pip install openpyxl")
+
+CJK = "一-龥"
+PURE_LOGIC_NAME = re.compile(r"^[%sA-Za-z0-9_]+$" % CJK)
+PURE_TABLE_NAME = re.compile(r"^[A-Za-z0-9_$]+$")
+
+# 名称纯度：派发单「禁 @ 、 / ； 全角括号」（半角同禁，字符单独标出）
+BANNED_CHARS = ["@", "、", "/", "；", ";", "（", "）", "(", ")"]
+
+# R-N5 适用面**只到 L4 逻辑实体名称**——K16 正本《命名治理规则》R-N5「【逻辑实体名称】
+# （L4 名称）……适用面：S5 L4 归并候选命名、S6、S7 挂载方案候选实体名、S8 两模板
+# （L4L5 变更申请）L4 名称列」。L3 业务对象名、L5 逻辑属性名**不在** R-N5 射程，
+# 其字符集违规归 A5 名称纯度（模板 §3.3）判，不在此重复计。
+RN5_HEADERS = ["L4逻辑实体名称", "被合并L4名称", "替代L4名称"]
+# 全部名称列（A5 名称纯度适用面＝模板 §3.3「每格只放该列本体的单个纯值」）
+LOGIC_NAME_HEADERS = [
+    "L3业务对象名称", "变更后名称",
+    "L3业务对象", "L4逻辑实体名称", "被合并L4名称", "L5逻辑属性名称", "替代L4名称",
+]
+TABLE_NAME_HEADER = "物理表名"
+
+# 变更类型 → 条件必填列（取值以原件《填写说明》为准）
+COND_REQUIRED = {
+    "L4新增": ["L4逻辑实体名称", "物理表名"],
+    "L4合并": ["L4逻辑实体名称", "被合并L4名称", "物理表名"],
+    "L4下架": ["L4逻辑实体名称"],
+    "L5新增": ["L4逻辑实体名称", "L5逻辑属性名称", "L5英文名/字段名"],
+    "L5下架": ["L4逻辑实体名称", "L5逻辑属性名称"],
+    "新增": ["L3业务对象名称", "L3业务对象定义"],
+    "修改": ["L3业务对象名称", "变更后名称"],
+    "下架": ["L3业务对象名称", "下架原因分类", "下架原因说明"],
+}
+# 变更类型 → 必须为空的列（互斥面）
+COND_FORBIDDEN = {
+    "新增": ["变更后名称", "下架原因分类", "下架原因说明"],
+    "L4新增": ["被合并L4名称", "替代L4名称"],
+    "L5新增": ["被合并L4名称", "替代L4名称"],
+}
+
+DEPRECATED_MARKERS = ("数据资产盘点", "业务表挂载目录输入", "逻辑实体导入")
+
+
+def norm(v) -> str:
+    """单元格 → 去空白字符串；None/空/纯空白 → ''。"""
+    if v is None:
+        return ""
+    s = str(v).strip()
+    return "" if s in ("None", "nan") else s
+
+
+def to_int(v):
+    s = norm(v)
+    if not s:
+        return None
+    try:
+        return int(float(s))
+    except ValueError:
+        return None
+
+
+def find_repo_root(start: Path) -> Path:
+    for p in [start, *start.parents]:
+        if (p / "04_知识" / "官方模板原件").is_dir():
+            return p
+    return start
+
+
+class Template:
+    """官方模板原件：表头、必填列、下拉枚举、校验带容量。"""
+
+    def __init__(self, path: Path, sheet: str | None = None):
+        self.path = path
+        self.wb = openpyxl.load_workbook(path)
+        self.sheet = sheet or self.wb.sheetnames[0]
+        ws = self.wb[self.sheet]
+        self.ws = ws
+        self.headers = [norm(c) for c in next(ws.iter_rows(min_row=1, max_row=1, values_only=True))]
+        # 去掉尾部 None 列
+        while self.headers and not self.headers[-1]:
+            self.headers.pop()
+        self.ncols = len(self.headers)
+        self.col = {h: i for i, h in enumerate(self.headers)}
+        self.required = [h for h in self.headers if h.startswith("*")]
+        self.enums: dict[str, list[str]] = {}
+        self.dv_sqref: dict[str, str] = {}
+        self._read_dv()
+
+    def _read_dv(self):
+        ws = self.ws
+        for dv in ws.data_validations.dataValidation:
+            formula = (dv.formula1 or "").strip()
+            if not formula.startswith('"'):
+                continue
+            values = [x.strip() for x in formula.strip('"').split(",") if x.strip()]
+            for rng in str(dv.sqref).split():
+                m = re.match(r"^([A-Z]+)\d+:([A-Z]+)(\d+)$", rng)
+                if not m:
+                    continue
+                c1, c2, r2 = m.group(1), m.group(2), int(m.group(3))
+                i1 = openpyxl.utils.column_index_from_string(c1)
+                i2 = openpyxl.utils.column_index_from_string(c2)
+                self.dv_sqref[rng] = rng
+                for i in range(i1, i2 + 1):
+                    if i - 1 < self.ncols:
+                        self.enums[self.headers[i - 1]] = values
+                        self.dv_sqref[self.headers[i - 1]] = rng
+
+    @property
+    def capacity(self) -> int:
+        """DV 覆盖的最大数据行数（sqref 末行 − 表头行）。"""
+        best = 0
+        for rng in self.dv_sqref.values():
+            m = re.search(r":([A-Z]+)(\d+)$", rng)
+            if m:
+                best = max(best, int(m.group(2)))
+        return best - 1 if best else 0
+
+    def cap_sqref(self, headers) -> list[str]:
+        out, seen = [], set()
+        for h in headers:
+            s = self.dv_sqref.get(h)
+            if s and s not in seen:
+                seen.add(s)
+                out.append(s)
+        return out
+
+
+class Book:
+    """待检交付件。"""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.wb = openpyxl.load_workbook(path)
+        self.sheet = None
+        self.headers: list[str] = []
+        self.rows: list[dict] = []      # 数据行，含 __row__ 原 Excel 行号
+        self.raw_max_row = 0
+
+    def bind(self, sheet: str):
+        self.sheet = sheet
+        ws = self.wb[sheet]
+        self.raw_max_row = ws.max_row
+        hdr = [norm(c) for c in next(ws.iter_rows(min_row=1, max_row=1, values_only=True))]
+        while hdr and not hdr[-1]:
+            hdr.pop()
+        self.headers = hdr
+        year_col = hdr.index("*序号") if "*序号" in hdr else -1
+        for rno, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+            cells = [norm(c) for c in (list(row) + [None] * len(hdr))[: len(hdr)]]
+            # 数据行判据：除 *序号 外的任一列非空（模板原件预填 1..20 序号不算数据行）
+            if not any(v for i, v in enumerate(cells) if i != year_col):
+                continue
+            rec = {h: (cells[i] if i < len(cells) else "") for i, h in enumerate(hdr)}
+            rec["__row__"] = rno
+            self.rows.append(rec)
+        return self
+
+    def col_values(self, header: str) -> list[tuple[int, str]]:
+        return [(r["__row__"], r.get(header, "")) for r in self.rows]
+
+    @property
+    def dv_sqrefs(self) -> list[str]:
+        ws = self.wb[self.sheet]
+        return [str(dv.sqref) for dv in ws.data_validations.dataValidation]
+
+
+class Result:
+    def __init__(self):
+        self.rows: list[dict] = []
+
+    def add(self, code, assertion, expect, verdict, measured, core=True):
+        self.rows.append(OrderedDict(
+            编号=code, 断言=assertion, 期望=expect, 结论=verdict, 实测=measured, 核心=("核心" if core else "增补"),
+        ))
+
+    @property
+    def failed(self):
+        return [r for r in self.rows if r["结论"] == "FAIL"]
+
+    @property
+    def unexecuted(self):
+        return [r for r in self.rows if r["结论"] == "未执行"]
+
+    @property
+    def na(self):
+        return [r for r in self.rows if r["结论"] == "不适用"]
+
+    def verdict(self) -> str:
+        if self.failed:
+            return "FAIL"
+        if self.unexecuted:
+            return "未执行完"
+        return "PASS"
+
+
+# ---------------------------------------------------------------- 断言实现
+
+def assert_pair(result: Result, l3: Book | None, l4: Book | None, tpl3: Template, tpl4: Template,
+                scan_dir: Path | None):
+    """A1 两件齐套（四/五件不作为通过依据）。"""
+    problems, evidence = [], []
+    for label, book, tpl in (("L3变更申请", l3, tpl3), ("L4L5变更申请", l4, tpl4)):
+        if book is None:
+            problems.append(f"{label}缺失")
+            continue
+        evidence.append(f"{label}={book.path.name}")
+        if book.sheet != tpl.sheet:
+            problems.append(f"{label} sheet≠原件（{book.sheet}≠{tpl.sheet}）")
+        elif book.headers != tpl.headers:
+            diff = [f"第{i+1}列 {a or '空'}≠{b or '空'}"
+                    for i, (a, b) in enumerate(zip(book.headers + [""] * 9, tpl.headers + [""] * 9)) if a != b][:3]
+            problems.append(f"{label} 表头≠原件逐字：{'；'.join(diff)}")
+        else:
+            evidence.append(f"{label} 表头 {len(tpl.headers)} 列逐字一致")
+
+    deprecated = []
+    if scan_dir and scan_dir.is_dir():
+        for p in sorted(scan_dir.glob("*.xlsx")):
+            if "_自证夹具" in p.name or p.name.startswith("~$"):
+                continue
+            if any(k in p.name for k in DEPRECATED_MARKERS):
+                deprecated.append(p.name)
+    if deprecated:
+        evidence.append(f"检出历史模板 {len(deprecated)} 件（①/④/⑤：{'、'.join(deprecated)}）——**不构成两模板齐套依据**")
+
+    result.add("A1", "两件齐套：L3变更申请＋L4L5变更申请均存在，sheet 与表头逐字对齐原件",
+               "两件均存在 ∧ sheet 同名 ∧ 表头逐字一致",
+               "PASS" if not problems else "FAIL",
+               "；".join(evidence) if not problems else "；".join(problems + evidence))
+
+
+def assert_required(result: Result, book: Book, tpl: Template, tag: str):
+    """A2 `*` 前缀列逐行非空。"""
+    headers = [h for h in tpl.required if h in book.headers]
+    empties = []
+    for h in headers:
+        bad = [(r["__row__"], "") for r in book.rows if not norm(r.get(h))]
+        if bad:
+            empties.append(f"{h} 空 {len(bad)} 行（行号 {'/'.join(str(x[0]) for x in bad[:5])}）")
+    result.add("A2", f"{tag} 必填非空：`*` 前缀列逐行非空",
+               f"空值行数=0（列：{'、'.join(headers)}）",
+               "PASS" if not empties else "FAIL",
+               f"数据行 {len(book.rows)}；必填列 {len(headers)}；" + ("零空" if not empties else "；".join(empties)))
+
+
+def assert_capacity(result: Result, book: Book, tpl: Template, tag: str):
+    """A3 容量 499（判据只落在「数据行 ≤ 499」，sqref 实测留痕）。
+
+    DV 保留与否**不作 FAIL**：派发单的判据是「数据行 >499 → FAIL（校验带实测
+    B2:B500／C2:C500／D2:D500）」，即用原件校验带量容量；而交付件是否原样保留
+    DV 属导入端体验，openpyxl 重写即丢失、与本批数据质量无关——记为观察项，
+    免得把「工具链特征」冒充成「交付缺陷」（噪声 FAIL 会掩盖真缺陷）。
+    """
+    cap = tpl.capacity
+    probe = [h for h in ("*变更类型", "*L1数据域", "*L2数据主题") if h in tpl.headers]
+    sqrefs = tpl.cap_sqref(probe) or list(tpl.dv_sqref.values())
+    n = len(book.rows)
+    problems = []
+    if cap == 0:
+        problems.append("原件无 DV 校验带（无法判定容量）")
+    elif cap != 499:
+        problems.append(f"原件 DV 容量={cap}≠499（原件已改版，需复核准入）")
+    if n > cap:
+        problems.append(f"数据行 {n} > 容量 {cap}（超 {n - cap} 行）")
+    obs = ("交付件未保留 DV 校验带（openpyxl 重写特征，观察项非 FAIL）"
+           if not book.dv_sqrefs else f"交付件保留 DV {len(book.dv_sqrefs)} 条")
+    result.add("A3", f"{tag} 容量 499：数据行 ≤ 原件 DV 容量",
+               f"数据行 ≤ {cap or 499}（原件校验带实测 sqref）",
+               "PASS" if not problems else "FAIL",
+               f"原件容量 {cap}（实测 sqref {'／'.join(sqrefs)}）；数据行 {n}；{obs}"
+               + ("" if not problems else "；✗ " + "；".join(problems)))
+
+
+def assert_charset(result: Result, book: Book, tag: str, register: set[str] | None):
+    """A4 R-N5 字符集（**只判 L4 逻辑实体名称**；在册名保真豁免）。"""
+    headers = [h for h in RN5_HEADERS if h in book.headers]
+    bad, exempt, checked = [], set(), 0
+    for h in headers:
+        for rno, v in book.col_values(h):
+            if not v:
+                continue
+            checked += 1
+            if PURE_LOGIC_NAME.match(v):
+                continue
+            if register and (v in register):
+                exempt.add(v)
+                continue
+            bad.append(f"{h}行{rno}「{v}」")
+    m = len(bad)
+    expect = "白名单外字符=0（在册名豁免）"
+    measured = (f"R-N5 适用列 {len(headers)}：{'、'.join(headers) or '（本模板无 L4 名称列）'}；受检值 {checked} 个；"
+                f"违例 {m} 个" + (f"（{'；'.join(bad[:6])}{'…' if m > 6 else ''}）" if m else "")
+                + (f"；在册名豁免 {len(exempt)} 个" if exempt else "；在册名豁免 0 个"))
+    result.add("A4", f"{tag} R-N5 字符集：L4 逻辑实体名称只含中文/英文/数字/下划线",
+               expect, "PASS" if m == 0 else "FAIL", measured)
+
+
+def assert_purity(result: Result, book: Book, tag: str):
+    """A5 名称纯度（禁 @ 、 / ； 全角括号；物理表名另禁点号与空格）。"""
+    headers = [h for h in LOGIC_NAME_HEADERS if h in book.headers]
+    hits = []
+    for h in headers:
+        for rno, v in book.col_values(h):
+            if not v:
+                continue
+            found = [c for c in BANNED_CHARS if c in v]
+            if found:
+                hits.append(f"{h}行{rno}「{v}」含 {'、'.join(found)}")
+    table_hits = []
+    if TABLE_NAME_HEADER in book.headers:
+        for rno, v in book.col_values(TABLE_NAME_HEADER):
+            if not v:
+                continue
+            found = [c for c in BANNED_CHARS if c in v]
+            if "." in v or any(c.isspace() for c in v):
+                found.append("." if "." in v else "空格")
+            if found:
+                table_hits.append(f"行{rno}「{v}」含 {'、'.join(dict.fromkeys(found))}")
+            elif not PURE_TABLE_NAME.match(v):
+                table_hits.append(f"行{rno}「{v}」非 [A-Za-z0-9_$]")
+    total = len(hits) + len(table_hits)
+    result.add("A5", f"{tag} 名称纯度：名称列禁 `@` `、` `/` `；` 全角括号，物理表名为纯表名",
+               "违例格数=0（逻辑名称列＋物理表名列）",
+               "PASS" if total == 0 else "FAIL",
+               f"逻辑名称列违例 {len(hits)}；物理表名违例 {len(table_hits)}；"
+               f"数据行 {len(book.rows)}"
+               + ("" if total == 0 else "；✗ " + "；".join((hits + table_hits)[:8])
+                  + ("…" if total > 8 else "")))
+
+
+def _load_csv(path: Path) -> list[dict]:
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return [{k.strip() if k else k: norm(v) for k, v in row.items()} for row in csv.DictReader(f)]
+
+
+def _pick(row: dict, *names):
+    for n in names:
+        if n in row and row[n]:
+            return row[n]
+    return ""
+
+
+def _pure_table(v: str) -> str:
+    return v.split("@")[0].strip()
+
+
+def _normtype(v: str) -> str:
+    """把交付件的变更类型归一成原件五值/三值，并记下「原件外写法」。
+
+    实测（生产制造域 202608 四模板件）：写的是 `新增L4`／`新增L5（扩属性）`——
+    词序颠倒且夹带括注，**不是原件下拉值**（原件＝`L4新增`／`L5新增`）。
+    这里归一后仍要 A2B 报「原件外写法」，不能归一就算过——那会把真缺陷洗掉。
+    """
+    s = re.sub(r"[（(].*?[）)]", "", v).strip()
+    m = re.match(r"^新增(L[45])$", s)
+    if m:
+        return m.group(1) + "新增"
+    return s
+
+
+def _split_status(values: str) -> list[str]:
+    return [x.strip() for x in re.split(r"[,，]", values) if x.strip()]
+
+
+def assert_recon(result: Result, l3: Book, l4: Book, args) -> None:
+    """A6 行数对账：交付 ⊎ 暂缓 == 上游源集（键集双向）。"""
+    types = [(_normtype(r.get("*变更类型")), r) for r in l4.rows]
+    delivered_l4 = [r for t, r in types if t in ("L4新增", "L4合并")]
+    delivered_l5 = [r for t, r in types if t == "L5新增"]
+
+    sus_l4, sus_l5 = set(), set()
+    if args.suspend:
+        for r in _load_csv(Path(args.suspend)):
+            obj = _pick(r, "对象", "对象键", "表")
+            if not obj:
+                continue
+            sus_l4.add(_pure_table(obj))
+            sus_l5.add(_pure_table(obj))
+
+    s7_based = bool(args.s7)
+    s5_based = bool(args.s5)
+    count_based = args.expect_l4 is not None or args.expect_l5 is not None
+
+    if not (s7_based or s5_based or count_based):
+        result.add("A6", "L4/L5 行数与上游方案行数可对账",
+                   "键集双向闭合 或 计数相等（需提供 --s7/--s5 或 --expect-l4/--expect-l5）",
+                   "未执行", "未提供任何对账基准（--s7/--s5/--expect-*），本断言未执行——不得据此判 PASS")
+        return
+
+    problems, evidence = [], []
+
+    # --- L4 面
+    if s7_based:
+        wanted = _split_status(args.s7_status_values)
+        src = set()
+        for r in _load_csv(Path(args.s7)):
+            status = _pick(r, args.s7_status_col, "存量状态", "L4决策")
+            if status not in wanted:
+                continue
+            key = _pure_table(_pick(r, args.s7_table_col, "物理表（表名@库）", "物理表名", "表"))
+            if key:
+                src.add(key)
+        got = {norm(r.get(TABLE_NAME_HEADER)) for r in delivered_l4 if norm(r.get(TABLE_NAME_HEADER))}
+        need = src - sus_l4
+        miss, extra = sorted(need - got), sorted(got - src)
+        evidence.append(f"L4 源集 {len(src)}（状态∈{'/'.join(wanted)}）− 暂缓 {len(src & sus_l4)} = 应交 {len(need)}；交付 {len(got)}")
+        if miss:
+            problems.append(f"L4 缺行 {len(miss)}：{'、'.join(miss[:6])}")
+        if extra:
+            problems.append(f"L4 超范围 {len(extra)}：{'、'.join(extra[:6])}")
+    elif args.expect_l4 is not None:
+        n, e = len(delivered_l4), args.expect_l4
+        evidence.append(f"L4 计数法 交付 {n} vs 期望 {e}")
+        if n != e:
+            problems.append(f"L4 行数 {n} ≠ 上游 {e}（差 {n - e}）")
+
+    # --- L5 面
+    if s5_based:
+        wanted5 = _split_status(args.s5_status_values)
+        src = set()
+        for r in _load_csv(Path(args.s5)):
+            status = _pick(r, args.s5_status_col, "归属判定")
+            role = _pick(r, "属性角色")
+            if status not in wanted5:
+                continue
+            if args.s5_role and role and role != args.s5_role:
+                continue
+            ent = _pick(r, "归属实体")
+            fld = _pick(r, args.s5_field_col, "字段英文名")
+            if ent and fld:
+                src.add((ent, fld))
+        got = {(norm(r.get("L4逻辑实体名称")), norm(r.get("L5英文名/字段名")))
+               for r in delivered_l5 if norm(r.get("L4逻辑实体名称")) and norm(r.get("L5英文名/字段名"))}
+        src_tables = {t for t, _ in src}
+        if sus_l5:
+            src_tables -= sus_l5
+        need = {k for k in src if k[0] in src_tables}
+        miss, extra = sorted(need - got), sorted(got - src)
+        evidence.append(f"L5 源集 {len(src)}（归属判定∈{'/'.join(wanted5)}"
+                        f"{'∧属性角色=' + args.s5_role if args.s5_role else ''}）；交付 {len(got)}")
+        if miss:
+            problems.append(f"L5 缺行 {len(miss)}：{'、'.join(f'{a}/{b}' for a, b in miss[:6])}")
+        if extra:
+            problems.append(f"L5 超范围 {len(extra)}：{'、'.join(f'{a}/{b}' for a, b in extra[:6])}")
+    elif args.expect_l5 is not None:
+        n, e = len(delivered_l5), args.expect_l5
+        evidence.append(f"L5 计数法 交付 {n} vs 期望 {e}")
+        if n != e:
+            problems.append(f"L5 行数 {n} ≠ 上游 {e}（差 {n - e}）")
+
+    result.add("A6", "L4/L5 行数与上游方案行数可对账（交付 ⊎ 暂缓 == 源集）",
+               "键集双向差集=∅（缺行=0 ∧ 超范围=0）",
+               "PASS" if not problems else "FAIL",
+               "；".join(evidence) + ("" if not problems else "；✗ " + "；".join(problems)))
+
+
+def assert_cond(result: Result, book: Book, tpl: Template, tag: str):
+    """B1 条件必填与外斥（变更类型 × 列）。"""
+    problems, checked = [], 0
+    if "*变更类型" not in book.headers:
+        result.add("B1", f"{tag} 条件必填互斥", "存在 *变更类型 列", "FAIL", "缺 *变更类型 列", core=False)
+        return
+    for r in book.rows:
+        # 归一后再查条件位（真实件有「新增L4」词序颠倒写法；写法缺陷由 A2B 单独计，
+        # 不因此放过条件必填面——两面各判各的，免得一个 FAIL 掩盖另一个）
+        t, rno = _normtype(r.get("*变更类型")), r["__row__"]
+        if t in COND_REQUIRED:
+            for h in COND_REQUIRED[t]:
+                if h not in book.headers:
+                    continue
+                checked += 1
+                if not norm(r.get(h)):
+                    problems.append(f"行{rno}[{t}] {h} 空")
+        if t in COND_FORBIDDEN:
+            for h in COND_FORBIDDEN[t]:
+                if h in book.headers and norm(r.get(h)):
+                    problems.append(f"行{rno}[{t}] {h} 应为空实为「{norm(r.get(h))[:14]}」")
+    result.add("B1", f"{tag} 条件必填互斥：新增/修改/下架与 L4/L5 五类各自条件列齐、禁填列空",
+               "违例行数=0", "PASS" if not problems else "FAIL",
+               f"受检必填位 {checked} 个；违例 {len(problems)}"
+               + ("" if not problems else "：" + "；".join(problems[:6])), core=False)
+
+
+def assert_enum(result: Result, book: Book, tpl: Template, tag: str, pairs: set | None):
+    """B2 枚举逐行 ∈ 原件下拉；L1×L2 配对 ∈ 在册。
+
+    变更类型不在本断言判——它由 A2B 单列判（同一缺陷不重复计 FAIL）。
+    """
+    problems, evidence = [], []
+    for h in ("*L1数据域", "*L2数据主题"):
+        allowed = tpl.enums.get(h)
+        if not allowed or h not in book.headers:
+            continue
+        bad = [(r["__row__"], norm(r.get(h))) for r in book.rows
+               if norm(r.get(h)) and norm(r.get(h)) not in allowed]
+        evidence.append(f"{h} 允许 {len(allowed)} 值／违例 {len(bad)}")
+        if bad:
+            problems.append(f"{h} 越界 {len(bad)} 行：" + "、".join(f"行{a}「{b}」" for a, b in bad[:5]))
+    if pairs and "*L1数据域" in book.headers and "*L2数据主题" in book.headers:
+        bad = [(r["__row__"], norm(r.get("*L1数据域")), norm(r.get("*L2数据主题"))) for r in book.rows
+               if norm(r.get("*L1数据域")) and norm(r.get("*L2数据主题"))
+               and (norm(r.get("*L1数据域")), norm(r.get("*L2数据主题"))) not in pairs]
+        evidence.append(f"L1×L2 配对 在册 {len(pairs)} 组／违例 {len(bad)}")
+        if bad:
+            problems.append(f"L1×L2 不配对 {len(bad)} 行：" + "、".join(f"行{a}「{b1}/{b2}」" for a, b1, b2 in bad[:5]))
+    result.add("B2", f"{tag} 枚举逐行∈原件下拉清单（禁抽样）＋L1×L2 配对∈在册",
+               "越界行数=0 ∧ 不配对行数=0",
+               "PASS" if not problems else "FAIL",
+               "；".join(evidence) + ("" if not problems else "；✗ " + "；".join(problems)),
+               core=False)
+
+
+def assert_example_rows(result: Result, book: Book, tag: str):
+    """B3 示例行=0。"""
+    hits = []
+    for r in book.rows:
+        joined = "".join(norm(v) for k, v in r.items() if k != "__row__")
+        if re.search(r"示例|demo|test|样例", joined, re.I):
+            hits.append(r["__row__"])
+    result.add("B3", f"{tag} 示例行清零", "示例行=0", "PASS" if not hits else "FAIL",
+               f"命中行 {len(hits)}" + (f"：{'/'.join(map(str, hits[:8]))}" if hits else "（零命中）"), core=False)
+
+
+def assert_serial(result: Result, book: Book, tag: str):
+    """B4 序号连续唯一（仅 L4L5；L3 模板原件本就无 *序号 列）。"""
+    if "*序号" not in book.headers:
+        result.add("B4", f"{tag} 序号自 1 连续递增、全表不重号",
+                   "存在 *序号 列（L3 模板原件无此列→不适用）",
+                   "不适用", f"本模板无 *序号 列（原件同名 sheet 亦无）——不适用，非 FAIL", core=False)
+        return
+    seq, bad = [], []
+    for r in book.rows:
+        n = to_int(r.get("*序号"))
+        if n is None:
+            bad.append(f"行{r['__row__']} 非整数「{norm(r.get('*序号'))}」")
+        else:
+            seq.append((r["__row__"], n))
+    nums = [n for _, n in seq]
+    dup = sorted({x for x in nums if nums.count(x) > 1})
+    if dup:
+        bad.append(f"重号 {dup[:5]}")
+    if nums and nums != list(range(1, len(nums) + 1)):
+        bad.append(f"非 1..{len(nums)} 连续（首={nums[0]} 末={nums[-1]}）")
+    result.add("B4", f"{tag} 序号自 1 连续递增、全表不重号", "序号序列 == 1..N",
+               "PASS" if not bad else "FAIL",
+               f"数据行 {len(book.rows)}；序号 {len(nums)} 个" + ("" if not bad else "；✗ " + "；".join(bad[:5])),
+               core=False)
+
+
+def assert_type_literal(result: Result, book: Book, tpl: Template, tag: str):
+    """A2B 变更类型必须逐字取原件下拉值（防「新增L4」类词序颠倒写法蒙混）。"""
+    h = "*变更类型"
+    if h not in book.headers:
+        result.add("A2B", f"{tag} 变更类型取字规范", "存在 *变更类型 列", "FAIL", "缺 *变更类型 列")
+        return
+    allowed = tpl.enums.get(h, [])
+    bad = [(r["__row__"], norm(r.get(h))) for r in book.rows
+           if norm(r.get(h)) and norm(r.get(h)) not in allowed]
+    distinct = sorted({v for _, v in bad})
+    result.add("A2B", f"{tag} 变更类型逐字∈原件下拉（禁词序颠倒/括注变体）",
+               f"值 ∈ {allowed}",
+               "PASS" if not bad else "FAIL",
+               f"越界 {len(bad)} 行；非原件写法 {len(distinct)} 种："
+               + ("、".join(f"「{v}」×{sum(1 for _, x in bad if x == v)}" for v in distinct[:5]) if distinct else "无")
+               + (f"（行号 {'/'.join(str(r) for r, _ in bad[:8])}）" if bad else ""))
+
+
+# ---------------------------------------------------------------- 装载与发现
+
+def discover(folder: Path):
+    l3 = l4 = None
+    deprecated = []
+    for p in sorted(folder.glob("*.xlsx")):
+        if p.name.startswith("~$"):
+            continue
+        n = p.name
+        if "L4L5变更申请" in n:
+            l4 = l4 or p
+        elif "L3变更申请" in n:
+            l3 = l3 or p
+        elif any(k in n for k in DEPRECATED_MARKERS):
+            deprecated.append(p)
+    return l3, l4, deprecated
+
+
+def load_register(path: Path):
+    """在册名集（L3/L4/L5）与 L1×L2 配对集。"""
+    wb = openpyxl.load_workbook(path, read_only=True)
+    ws = wb[wb.sheetnames[0]]
+    names, pairs = set(), set()
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        d = norm(row[0]) if len(row) > 0 else ""
+        l4 = norm(row[1]) if len(row) > 1 else ""
+        l5 = norm(row[3]) if len(row) > 3 else ""
+        if l4:
+            names.add(l4)
+        if l5:
+            names.add(l5)
+        if d:
+            seg = [x for x in d.split("/") if x]
+            if len(seg) >= 3:
+                names.add(seg[2])
+                pairs.add((seg[1], seg[2]))
+    wb.close()
+    return names, pairs
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="S9 两模板结构断言（MUL-163 P0）")
+    ap.add_argument("--l3", help="《业务目录L3变更申请》交付件 xlsx")
+    ap.add_argument("--l4l5", help="《业务目录L4L5变更申请》交付件 xlsx")
+    ap.add_argument("--dir", help="交付目录（自动发现两件；四/五件不作通过依据）")
+    ap.add_argument("--template-dir", help="官方模板原件目录（默认 04_知识/官方模板原件）")
+    ap.add_argument("--register", default="__auto__", help="在册目录快照 xlsx（用于 R-N5 豁免与 L1×L2 配对）；--no-register 关闭")
+    ap.add_argument("--no-register", action="store_true")
+    ap.add_argument("--s7", help="上游挂接方案 csv（L4 键集对账）")
+    ap.add_argument("--s7-table-col", default="物理表（表名@库）")
+    ap.add_argument("--s7-status-col", default="存量状态")
+    ap.add_argument("--s7-status-values", default="新建,随主表（不立实体）")
+    ap.add_argument("--s5", help="上游属性级归属明细 csv（L5 键集对账）")
+    ap.add_argument("--s5-field-col", default="字段英文名")
+    ap.add_argument("--s5-status-col", default="归属判定")
+    ap.add_argument("--s5-status-values", default="新建,扩展")
+    ap.add_argument("--s5-role", default="业务属性", help="L5 只对账该属性角色（空串=不过滤）")
+    ap.add_argument("--suspend", help="暂缓清单 csv（交付⊎暂缓==源集）")
+    ap.add_argument("--expect-l4", type=int, help="L4 行数期望（无上游 csv 时的计数法）")
+    ap.add_argument("--expect-l5", type=int, help="L5 行数期望（无上游 csv 时的计数法）")
+    ap.add_argument("--no-extra", action="store_true", help="关闭增补断言 B1-B4")
+    ap.add_argument("--csv-out", default=None, help="断言输出 csv 路径")
+    ap.add_argument("--md-out", default=None, help="报告 md 路径")
+    ap.add_argument("--quiet", action="store_true")
+    args = ap.parse_args(argv)
+
+    root = find_repo_root(Path(__file__).resolve())
+    tdir = Path(args.template_dir) if args.template_dir else root / "04_知识" / "官方模板原件"
+    if not tdir.is_dir():
+        print(f"[未执行完] 模板原件目录不存在：{tdir}", file=sys.stderr)
+        return 2
+
+    try:
+        tpl3 = Template(tdir / "业务目录L3变更申请模版.xlsx")
+        tpl4 = Template(tdir / "业务目录L4L5变更申请模版.xlsx")
+    except Exception as e:  # noqa: BLE001
+        print(f"[未执行完] 读取模板原件失败：{e}", file=sys.stderr)
+        return 2
+
+    l3_path = Path(args.l3) if args.l3 else None
+    l4_path = Path(args.l4l5) if args.l4l5 else None
+    scan_dir = Path(args.dir) if args.dir else None
+    deprecated = []
+    if args.dir:
+        d3, d4, deprecated = discover(Path(args.dir))
+        l3_path = l3_path or d3
+        l4_path = l4_path or d4
+
+    book3 = book4 = None
+    if l3_path and l3_path.exists():
+        book3 = Book(l3_path).bind(tpl3.sheet)
+    if l4_path and l4_path.exists():
+        book4 = Book(l4_path).bind(tpl4.sheet)
+
+    result = Result()
+    assert_pair(result, book3, book4, tpl3, tpl4, scan_dir)
+
+    if book3 is None or book4 is None:
+        # 两件不齐：后续断言无法执行，按未执行完退出（不是 PASS）
+        result.add("A2", "必填非空", "—", "未执行", "两件不齐，基线断言未执行")
+        result.add("A3", "容量 499", "—", "未执行", "两件不齐")
+        result.add("A4", "R-N5 字符集", "—", "未执行", "两件不齐")
+        result.add("A5", "名称纯度", "—", "未执行", "两件不齐")
+        result.add("A6", "行数对账", "—", "未执行", "两件不齐")
+        emit(result, args, root)
+        return 2
+
+    register, pairs = None, None
+    reg_path = None
+    if not args.no_register:
+        if args.register and args.register != "__auto__":
+            reg_path = Path(args.register)
+        else:
+            cand = root / "04_知识" / "平台四目录" / "业务目录.xlsx"
+            reg_path = cand if cand.exists() else None
+    if reg_path and reg_path.exists():
+        register, pairs = load_register(reg_path)
+
+    for tag, book, tpl in (("L3", book3, tpl3), ("L4L5", book4, tpl4)):
+        assert_required(result, book, tpl, tag)
+        assert_type_literal(result, book, tpl, tag)
+        assert_capacity(result, book, tpl, tag)
+        assert_charset(result, book, tag, register)
+        assert_purity(result, book, tag)
+
+    assert_recon(result, book3, book4, args)
+
+    if not args.no_extra:
+        for tag, book, tpl in (("L3", book3, tpl3), ("L4L5", book4, tpl4)):
+            assert_cond(result, book, tpl, tag)
+            assert_enum(result, book, tpl, tag, pairs)
+            assert_example_rows(result, book, tag)
+            assert_serial(result, book, tag)
+
+    emit(result, args, root, reg_path)
+    v = result.verdict()
+    return 0 if v == "PASS" else (1 if v == "FAIL" else 2)
+
+
+def emit(result: Result, args, root: Path, reg_path=None):
+    v = result.verdict()
+    csv_out = Path(args.csv_out) if args.csv_out else root / "03_审计" / "S9_两模板结构断言_断言输出.csv"
+    if csv_out.parent.is_dir():
+        with open(csv_out, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["编号", "断言", "期望", "结论", "实测", "核心"])
+            w.writeheader()
+            w.writerows(result.rows)
+
+    if not args.quiet:
+        print(f"{'编号':<5}{'结论':<7}{'核心':<5}断言")
+        for r in result.rows:
+            print(f"{r['编号']:<5}{r['结论']:<7}{r['核心']:<5}{r['断言'][:44]}")
+            if r["结论"] != "PASS":
+                print(f"      ✗ {r['实测'][:180]}")
+        n_pass = sum(1 for r in result.rows if r["结论"] == "PASS")
+        print(f"\n断言 {len(result.rows)}：PASS {n_pass}／FAIL {len(result.failed)}／"
+              f"未执行 {len(result.unexecuted)}／不适用 {len(result.na)}  →  {v}")
+        if reg_path:
+            print(f"在册快照：{reg_path}")
+        print(f"断言输出：{csv_out}")
+
+    md_out = Path(args.md_out) if args.md_out else None
+    if md_out and md_out.parent.is_dir():
+        lines = ["# S9 两模板结构断言 · 运行报告", "",
+                 f"- 结论：**{v}**", f"- 断言：PASS {sum(1 for r in result.rows if r['结论']=='PASS')}"
+                 f"／FAIL {len(result.failed)}／未执行 {len(result.unexecuted)}／不适用 {len(result.na)}", "",
+                 "| 编号 | 类型 | 结论 | 断言 | 实测 |", "|---|---|---|---|---|"]
+        for r in result.rows:
+            lines.append(f"| {r['编号']} | {r['核心']} | {r['结论']} | {r['断言']} | {r['实测'][:160]} |")
+        md_out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
