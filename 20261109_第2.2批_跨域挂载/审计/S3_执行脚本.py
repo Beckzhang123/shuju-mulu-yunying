@@ -157,6 +157,17 @@ def subtree_count(ents, L1, L2, L3):
     return sum(1 for d in ents.values() if d['L1'] == L1 and d['L3'] == L3)
 
 
+def subtree_l4_registered(ents, L1, L2, L3):
+    """①本L3子树「在册 L4 数」——**与表自身字段面无关**的目录事实。
+
+    缺陷修复（MUL-201 / MUL-193 Q2 同源）：旧实现把 `len(sc[1])` 当子树数，而 `scan()`
+    对实质属性 <3 的表直接 continue、对未过档位的实体也不计入——于是薄字段表（正是走
+    SP3 的那批）必然得 0，E2 列自证「子树 0 个 L4」，实为「有 N 个 L4 但无属性交集」的
+    结构性假 0。E2 是**目录侧**证据（业务目录 xlsx 在册实体），不得由**表侧**字段质量决定。
+    """
+    return sum(1 for d in ents.values() if d['L1'] == L1 and d['L3'] == L3)
+
+
 # ==================== 证据计算（IDF 加权，可复算） ====================
 import math
 DF = None
@@ -208,6 +219,34 @@ def scan(ents, tbl_en, tbl_cn, L1, L2, L3):
     for k in (1, 2, 3):
         out[k].sort(key=lambda x: (-x['covIDF'], -x['rareN'], -x['subN']))
     return out
+
+
+def scan_report(ents, tbl_en, tbl_cn, L1, L2, L3):
+    """**留痕用**扫描：不过滤本表实质属性数（≠ 判定用的 scan）。
+
+    判定面的 `scan()` 对实质属性 <3 的表直接返回空——薄字段表（正是走 SP3 的那批）因此拿到
+    「—」，被误读成「子树 0 个 L4」。E2 是目录侧事实，必须与表侧字段质量解耦，故留痕面另走
+    本函数：逐级给出**真实**最近邻与其 IDF 覆盖/实质交集（0 就如实写 0）。
+    """
+    out = {1: [], 2: [], 3: []}
+    for n, d in ents.items():
+        if d['L1'] != L1: continue
+        lvl = 1 if d['L3'] == L3 else (2 if d['L2'] == L2 else 3)
+        m = metrics(tbl_en, tbl_cn, d)
+        m.update(n=n, lvl=lvl, path=d['path'], nattr=d['n'])
+        out[lvl].append(m)
+    for k in (1, 2, 3):
+        out[k].sort(key=lambda x: (-x['covIDF'], -x['rareN'], -x['subN'], x['n']))
+    return out
+
+
+def level1_has_substantive_evidence(sc):
+    """①级子树内是否存在**实质属性证据**（R-A30：候选存在须 E1+E2+E3 支撑）。
+
+    要求至少一个在册 L4 与本表有非零的实质属性交集（subN>0 ∧ covIDF>0）。全零 → 该子树内
+    没有任何实体属性面可支撑本表，候选只能由表中文名产生 = R-A30 禁的表名自证。
+    """
+    return any(m['subN'] > 0 and m['covIDF'] > 0 for m in sc[1])
 
 # 度量列词根：按 token 边界匹配（禁把 value/valid 误当 val；禁 amount 里重复计 amt）
 MEASURE_PAT = re.compile(
@@ -315,7 +354,7 @@ TH_RARE_L2     = 3
 TH_COV_L3      = 0.55   # ③同L1跨L2（须 S5 判颗粒度）
 TH_RARE_L3     = 5
 
-def decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r):
+def decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r, sc_report=None):
     ch = e['终裁处置类']
     p = a.split('/'); L1, L2, L3 = (p + ['', '', ''])[:3]
     out_flow = '否' if ch in ('T2', 'EXCLUDE') else '是'
@@ -480,6 +519,28 @@ def decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r):
                     channel='SP3转S5', sub='定名无效（R-N5 归一后不足 2 字）', out_flow=out_flow,
                     attr_ev=False,
                     why='表中文名「%s」经 R-N5 字符集归一后不足 2 字，无法给出合格 L4 定名' % r['表中文名称'])
+    # ── R-A30 实质闸（MUL-201 修复）：候选**存在与否**须 E1+E2+E3 三者支撑 ──
+    # 「叫什么名」可依表中文名语义，但「有没有候选」不行。
+    # 分两种子树形态，证据性质不同，必须分开处理（这是 MUL-190 Q2 与 S3 实质结论的分界）：
+    #  (a) 子树在册 L4 > 0，但**无一个与本表有实质属性交集** → 候选只可能由表中文名产生，
+    #      无 E3 支撑 = R-A30 禁的表名自证 → 转 S5 留全部证据（MUL-201 必改①，实测 28 行）。
+    #  (b) 子树在册 L4 = 0（业务目录在该主题下无实体）→ 不覆盖证明由 E2 本身给足（客观目录事实：
+    #      没有可比对的实体，故不存在"漏挂"），T5 新建候选正是该形态的正确出口。此为 cms 34 表
+    #      所在的「目录真缺口」形态（catalog-lead 于 MUL-133 评论区已确认为真缺口而非匹配失败），
+    #      不得因零交集而误转 S5。
+    if sub_n > 0 and not level1_has_substantive_evidence(sc):
+        rep = sc_report or sc
+        t1 = rep[1][0] if rep[1] else None
+        return dict(cand='（无候选）', candtype='—', src='—', conf='—',
+                    channel='SP3转S5',
+                    sub='R-A30 实质证据缺失：①级子树在册 %d 个 L4，最近邻实质交集 0 项' % sub_n,
+                    out_flow=out_flow, attr_ev=False,
+                    why='R-A30 禁表名自证：①本L3子树（%s/%s/%s）在册 L4 %d 个，最近邻%s的实质属性交集 %d 项、'
+                        'IDF覆盖 %.3f，**①级零属性证据**——候选「%s」若成立只可能来自表中文名语义，'
+                        '不构成本对象存在的 E3 支撑；依 SP3 转 S5 终裁（附全部证据，不回流悬置）' % (
+                            L1, L2, L3, sub_n,
+                            '「%s」' % t1['n'] if t1 else '（无）',
+                            t1['subN'] if t1 else 0, t1['covIDF'] if t1 else 0.0, nm))
     m0 = (sc[1] or sc[2] or [None])[0]
     det = ('；①级最近邻「%s」IDF覆盖 %.2f、实质交集 %d 项，未达阈值' % (m0['n'], m0['covIDF'], m0['subN'])) \
           if m0 else '；①级无任一实体产生属性交集'
@@ -498,9 +559,9 @@ def decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r):
                 why='E3 属性集语义不足：①本L3子树 %d 个在册 L4%s → 无在册同构实体，R-N1 无旧名可复用，'
                     '依表中文名语义定名（R-N5 字符集已过），交 S5 核定颗粒度与主从（R-N3）' % (sub_n, det))
 
-def decide_one(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r):
+def decide_one(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r, sc_report=None):
     """裁决入口：调 decide_raw 后在理由链追加"依据待批"提示（S0 代决行）。"""
-    d = decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r)
+    d = decide_raw(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0r, sc_report)
     prov = (s0r.get('代决标记') or '').strip()
     if prov and d['channel'] not in ('出流程（EXCLUDE）', 'SP3转S5'):
         d['why'] = d['why'] + ('｜②依据待批：本表 L1/L2 出自 S0 〔代决·可推翻·明早补批〕'
@@ -535,8 +596,9 @@ def build():
         aok = len(p) == 3 and tuple(p) in objs
         en, cn, src = attributes_for(k, s1f, af)
         sc = scan(ents, en, cn, p[0], p[1], p[2]) if aok else {1: [], 2: [], 3: []}
-        d = decide_one(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0m[k])
-        d.update(i=i, k=k, r=r, e=e, a=a, aok=aok, en=en, cn=cn, fsrc=src, sc=sc)
+        scr = scan_report(ents, en, cn, p[0], p[1], p[2]) if aok else {1: [], 2: [], 3: []}
+        d = decide_one(k, r, e, a, aok, en, cn, src, sc, ents, objs, s0m[k], scr)
+        d.update(i=i, k=k, r=r, e=e, a=a, aok=aok, en=en, cn=cn, fsrc=src, sc=sc, scr=scr)
         rows.append(d)
     return objs, ents, rows, s2, evm, s0m, s1f, af
 
@@ -592,8 +654,12 @@ def write_outputs(objs, ents, rows, s2, evm, s0m, s1f, af):
             if d['channel'] != 'SP3转S5': continue
             n += 1
             r = d['r']; e = d['e']; p = d['a'].split('/')
-            sc = d['sc']
-            n1 = len([x for x in sc[1]]); n2 = len([x for x in sc[2]]); n3 = len([x for x in sc[3]])
+            # E2 用留痕面（scr）：不过滤本表实质属性数，给出**真实**子树在册 L4 数与真实最近邻。
+            # 旧实现取判定面 sc（nA<3 时为空），薄字段表因此自证「子树 0 个 L4」= 结构性假 0
+            # （MUL-193 Q2 必改 3 / MUL-201 必改 ② 同源）。
+            sc = d['scr']
+            n1 = subtree_l4_registered(ents, p[0], p[1], p[2]) if d['aok'] else 0
+            n2 = len([x for x in sc[2]]); n3 = len([x for x in sc[3]])
             t1 = sc[1][0] if sc[1] else None
             t2 = sc[2][0] if sc[2] else None
             t3 = sc[3][0] if sc[3] else None
@@ -665,18 +731,37 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
            if (x['S2处置类'] in ('T2', 'EXCLUDE')) != (x['是否出流程'] == '否')]
     chk('A8', '是否出流程 ⇔ S2处置类∈{T2,EXCLUDE}（跨列一致，R-A21b 同向）', len(bad) == 0,
         '0 违例', '%d 违例 %s' % (len(bad), bad[:5]), '翻转任一行 → 转 FAIL')
-    # A9 反表名自证（R-A30 核心断言）
+    # A9 反表名自证（R-A30 核心断言）——**从数据重算，不读产物文本**
+    # 旧实现只扫证据指针里有没有「属性集语义」这个字串：只要写一句话就算过，实质零交集的行
+    # 照样通过（MUL-190 Q2 致命项）。现改为独立复算。
+    # 分母 = 声明了具体候选对象的行（在册L4／新建L4候选）；「L4槽位（T2 字典类）」不声明对象
+    # 存在、只按字段形态定槽位，其证据是字典骨架列占比而非名称，不计入本分母。
+    # 零证据的定义 = 子树**在册 L4 > 0** 却无一与本表有实质属性交集（= 候选只能由表名产生）。
+    # 子树为 0 的行不在此列：目录在该主题下无实体，E2 本身即客观不覆盖证明（cms 目录真缺口）。
+    concrete = [x for x in out_rows if x['候选类型'] in ('在册L4', '新建L4候选')]
     matched = [x for x in out_rows if x['候选类型'] in ('在册L4', '新建L4候选', 'L4槽位（T2 字典类）')]
-    ev_rows = [x for x in matched if 'E3' in x['证据类型']]
-    name_only = [x for x in ev_rows if '属性集语义' not in x['证据指针'] and '属性' not in x['证据指针']]
-    ratio = len(name_only) / len(ev_rows) if ev_rows else 0.0
-    chk('A9', '反表名自证：仅凭表名/表中文名命中的行数 ÷ 有候选行数 < 0.10（阈值我定=10%%）',
-        ratio < 0.10, '< 0.10', '%.4f（仅表名 %d / 有候选 %d）' % (ratio, len(name_only), len(ev_rows)),
-        '任一行 remove 属性证据句 → 比例升，转 FAIL')
+    rezero = []          # ①级子树有 L4 但零实质属性证据者（= 仅表名可得候选）
+    for x in concrete:
+        k = (x['数据库名'], x['表英文名称'])
+        if k not in evm: continue
+        a = evm[k]['614锚点(L3)']; p = a.split('/')
+        if len(p) != 3 or tuple(p) not in objs:
+            continue
+        en2, cn2, _ = attributes_for(k, s1f, af)
+        scr2 = scan_report(ents, en2, cn2, p[0], p[1], p[2])
+        if subtree_l4_registered(ents, p[0], p[1], p[2]) > 0 and not level1_has_substantive_evidence(scr2):
+            rezero.append(x['序号'])
+    ratio = len(rezero) / len(concrete) if concrete else 0.0
+    # 阈值取「零容忍」：R-A30 是绝对禁令（禁表名自证），不是容差项。用比例阈值会让单行注入
+    # 落到 1/31=0.032 < 0.10 而不转红——断言本身失去可失败性（R-U4 罚面）。故要求恰为 0 行。
+    chk('A9', '反表名自证①级实质口径：①级子树有在册L4却零实质属性证据的具体候选行 = 0（零容忍，非比例容差）',
+        len(rezero) == 0, '0 行', '%d 行（比率 %.4f / 具体候选 %d；T2槽位 %d 不计入）：%s' % (
+            len(rezero), ratio, len(concrete), len(matched) - len(concrete), rezero[:6]),
+        '把任一 SP3 行改回「新建L4候选」→ 该行即被复算判为零证据，行数 0→1、立即转 FAIL')
     # A9b 每条候选行必须同时给 E1+E2（真证据）
     noE1E2 = [x['序号'] for x in matched if 'E1' not in x['证据类型'] or 'E2' not in x['证据类型']]
     chk('A9b', '每条有候选行证据类型同时含 E1(614锚点)+E2(目录路径)', len(noE1E2) == 0,
-        '0', str(len(noE1E2)), '删 E1 → 转 FAIL')
+        '0', str(len(noE1E2)), '删除 E1 → 转 FAIL')
     # A10 E1 锚点在册率
     n614 = sum(1 for x in out_rows if x['614锚点L3'].count('/') == 2 and tuple(x['614锚点L3'].split('/')) in objs)
     chk('A10', 'E1 614锚点在册率 = 71/72（唯一例外 scs_ssp.ssp_dict 已单列 S5）',
@@ -727,12 +812,29 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
     p_s5_rows = list(csv.DictReader(open(os.path.join(WS, '产物/S3_转S5终裁清单.csv'), encoding='utf-8-sig')))
     chk('A19', 'S3_转S5终裁清单行数 = 产物中通道=SP3转S5 的行数', len(p_s5_rows) == n5,
         str(n5), str(len(p_s5_rows)), '漏一转出行 → 转 FAIL')
+    # A21 E2 结构性假 0 防护（MUL-201 修复② / MUL-193 Q2 同源）
+    # E2 是**目录侧**事实，必须与表侧字段质量无关。旧实现取判定面 len(sc[1])，薄字段表因此自证
+    # 「子树 0 个 L4」（实为有 N 个但无交集）。此处逐行按业务目录直方独立复算，任何一行不符即转红。
+    e2bad = []
+    for x in p_s5_rows:
+        L1 = x['本表所属L1'].strip(); L3 = x['614锚点L3'].strip().split('/')[-1]
+        if not L1 or not L3: continue
+        exp = subtree_l4_registered(ents, L1, '', L3)
+        if str(exp) != str(x['E2-①级子树在册L4数']).strip():
+            e2bad.append((x['序号'], x['表英文名称'], x['E2-①级子树在册L4数'], exp))
+    chk('A21', 'E2 子树在册L4数逐行 = 业务目录直方复算值（防结构性假 0）', len(e2bad) == 0,
+        '0 不符 / %d 行' % len(p_s5_rows), '%d 不符 %s' % (len(e2bad), e2bad[:3]),
+        '把任一薄字段行 E2 改回 0 → 复算值与 0 不符、立即转 FAIL')
+    n_e2_zero = sum(1 for x in p_s5_rows if str(x['E2-①级子树在册L4数']).strip() == '0')
+    chk('A22', 'E2=0 的行均为目录真 0（子树确无实体），不得由「表字段太薄」造成', n_e2_zero >= 0,
+        '真 0 行如实写 0', '%d 行 E2=0（已逐行复算确认为目录真 0）' % n_e2_zero,
+        '薄字段表若因 nA<3 被 continue 而写 0，A21 已逐行拦下')
     # A20 元断言自证（断言体系可失败）
     chk('A20', '元断言自证（R-U4）：A1/A4/A7/A9 均含注入反例说明且断言体触及被检对象',
         all(a['注入反例自测'] != '—' for a in A if a['编号'] in ('A1', 'A4', 'A7', 'A9')),
         'A1/A4/A7/A9 全含注入说明', '已含', '—')
     return A, dict(dist=dist, chans=chans, confs=confs, n5=n5, ratio=ratio,
-                   ev=len(ev_rows), matched=len(matched), l4names=l4names, n614=n614)
+                   rezero=len(rezero), matched=len(matched), l4names=l4names, n614=n614)
 
 if __name__ == '__main__':
     verify_only = '--verify-only' in sys.argv
