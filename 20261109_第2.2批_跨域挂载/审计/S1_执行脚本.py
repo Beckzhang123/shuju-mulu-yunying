@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""S1 注释补全·第2.2批跨11库挂载（MUL-135）·可复现执行脚本（R2 修复版：F1-F6）
-规则锚: K16@f47abfc(R-N5) + SP1@3ab0dfe(补全率100%) + 输入基线 commit 68cff1b
-四级优先级: ①存档自愈(二批切片758行+S0表级72表) → ②目录匹配(本批0) → ③同表回填(本批0) → ④语义推断(占位行34)
-铁律: 不修改任何非空原值; 每行带级位来源列; SP1 空白=0 硬断言; R-U4 注入反例内建
-R2 修复: F1 ai_label单实例采样留痕(F5同款备注登记) / F2 A11真实集合差 / F3 A10转留痕+A12词典命中复算
-         F4 A4显式集合断言删stub / F5 zone_year源注释可疑22行登记 / F6 机械面全量检查xlsx载体+报告
+"""S1 注释补全·第2.2批跨11库挂载（MUL-135）·可复现执行脚本（v3：C'口径重出·MUL-149）
+规则锚: K16@f47abfc(R-N5) + SP1@3ab0dfe(口径按队长终裁改写) + 输入基线 commit 68cff1b + R-A29(删行转暂缓)
+终裁依据: MUL-133 评论 01a1c005-9447（卡点C 终裁采纳 C'）＋ qc FAIL@67accb5 裁定 4690bc3（F1-F6）
+四级优先级: ①存档自愈(二批切片758行+S0表级72表) → ②目录匹配(本批0) → ③同表回填(本批0) → ④──已撤销(E4)
+铁律: 不修改任何非空原值; 每行带级位来源列; SP1 硬门=交付758行零空白; R-U4 注入反例内建; 交付＋暂缓=792闭合
+v3 变更: 输入792行拆分为 交付758(产物/S1_注释补全.csv) + 暂缓34(产物/暂缓清单_字段未采集.csv·R-A29);
+         E4虚设撤销(交付零"字段中名=表中文名"行·注入反例内建); 表级附表31行备注同步改写;
+         S0表级切片按 catalog-lead E5口径修正版读取(开工md5=b708c68c, S1所用四列与68cff1b逐值一致·A0断言);
+         xlsx载体zip时间戳归一 → 全产物连跑两次md5零变更(幂等含xlsx)
+继承: R2版F1-F6修复面(A4显式集合/A10留痕/A11真实集合差/A12词典复算/A14单实例留痕/A15源注释可疑/A16机械面)
 """
-import hashlib, os, sys, glob, subprocess
+import hashlib, io, os, re, sys, glob, subprocess, zipfile
 import pandas as pd
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # 任务夹根
@@ -15,13 +19,14 @@ REPO = os.path.dirname(BASE)                                                 # �
 IN, OUTP, OUTA = (os.path.join(BASE, d) for d in ('输入', '产物', '审计'))
 GI = os.path.join(REPO, '20261109_第二批元数据剖析', '输入', '第二批_全量输入.csv')
 
-# ---------- 0. 输入基线校验（md5, 对应 commit 68cff1b） ----------
+# ---------- 0. 输入基线校验（对应该脚本落盘时点的输入状态） ----------
 MD5_EXPECT = {
     '需要挂载的表20261109_第2.2批.xlsx': '5067318ce98f62d7709bc0e14132c90f',
     '参考_第二批切片_S1字段中名.csv':   '7ea0cb77761aaa99143ea5a8981a36cb',
-    '参考_第二批切片_S0表级.csv':       '583a3165b017efdb985da83882ef2f07',
 }
 GI_MD5_EXPECT = 'bd6288ea57e422fb98011f31ee90b939'   # 权威源(剖析批次快照), 漂移即中止防跨批读脏
+S0_FROZEN_USED_COLS = ['数据库名', '表名', '表中文名_二批存档', '数据源_二批']  # S1实际消费列·68cff1b冻结值
+S0_OPEN_MD5 = 'b708c68c5229ff7afbe86aa1b2503840'     # 开工(2026-11-09)工作区实测, 留痕不入硬门(lead E5口径修正可继续演化计数列)
 def md5(p):
     return hashlib.md5(open(p, 'rb').read()).hexdigest()
 for f, v in MD5_EXPECT.items():
@@ -35,13 +40,24 @@ sl = pd.read_csv(os.path.join(IN, '参考_第二批切片_S1字段中名.csv'), 
 s0 = pd.read_csv(os.path.join(IN, '参考_第二批切片_S0表级.csv'), dtype=str, encoding='utf-8-sig')
 ar = pd.read_csv(os.path.join(IN, '参考_第二批切片_S1存档.csv'), dtype=str, encoding='utf-8-sig')
 gi = pd.read_csv(GI, dtype=str, encoding='utf-8-sig')
-assert len(df) == 792 and len(sl) == 792 and len(s0) == 72, '装载行数失配'
+assert len(df) == 792 and len(sl) == 792, '装载行数失配'
+assert len(s0) == 72, '装载行数失配(S0表级)'
 for c in ('数据库名', '表名', '字段英文名'):
     assert (df[c].fillna('') == sl[c].fillna('')).all(), f'切片与输入件{c}列失序'
+# S0表级切片: lead E5口径修正重出(计数列改唯一键口径) → S1消费四列必须仍与68cff1b冻结值逐值一致(硬门)
+g = subprocess.run(['git', 'show', '68cff1b:' + os.path.relpath(os.path.join(IN, '参考_第二批切片_S0表级.csv'), REPO)],
+                   cwd=REPO, capture_output=True)
+assert g.returncode == 0, 'git show 68cff1b S0切片失败(复跑环境须含基线commit)'
+s0_ref = pd.read_csv(io.BytesIO(g.stdout), dtype=str, encoding='utf-8-sig')
+for c in S0_FROZEN_USED_COLS:
+    assert (s0[c].fillna('') == s0_ref[c].fillna('')).all(), f'S0切片消费列{c}偏离68cff1b冻结值(lead再修订?,中止)'
 
 nb = lambda v: isinstance(v, str) and v.strip() != ''
-is_stub = df['字段英文名'].fillna('').str.strip().eq('')      # 34 占位行
+is_stub = df['字段英文名'].fillna('').str.strip().eq('')      # 34 占位行 → C' 删行转暂缓
 is_ai   = df['数据库名'].eq('ai_label')                        # 89 原值保真行
+# E1 事实钉: 占位行输入件四列(英文名/表中文名/字段中名/数据源名称)全空 —— 破坏即输入契约变更,中止
+for c in ('表中文名', '字段中名', '数据源名称'):
+    assert df.loc[is_stub, c].fillna('').str.strip().eq('').all(), f'占位行输入{c}列非空(E1前提破坏,中止)'
 
 # ---------- 2. ①级子源分派（A16） ----------
 arc = ar.drop_duplicates(subset=['数据库名', '表名', '字段英文名'], keep='first')
@@ -60,34 +76,33 @@ suspect_tables = sorted(d['_year'] for b, d in pairs.items()
                         if '_month' in d and '_year' in d and nm[d['_month']] == nm[d['_year']])
 is_sus = df['表名'].isin(suspect_tables)
 
-rows, norm_dsrc_rows, ws_rows = [], 0, 0
+rows, hold_rows, norm_dsrc_rows, ws_rows = [], [], 0, 0
 for i in df.index:
     db, tb = df.at[i, '数据库名'], df.at[i, '表名']
     fe, fo = df.at[i, '字段英文名'], df.at[i, '字段中名']
-    to, dso = df.at[i, '表中文名'], df.at[i, '数据源名称']
+    to, dso, dstype = df.at[i, '表中文名'], df.at[i, '数据源名称'], df.at[i, '数据源类型']
     for v in (to, fo, dso):
         if isinstance(v, str) and v != v.strip():
             ws_rows += 1
-    notes = []
-    # --- 表中文名 ---
+    # --- 表中文名（交付/暂缓两态共用同一取值链, 值零分叉） ---
     if nb(to):
         t_cn, t_src = to, '原值(①级)'
     else:
         t_cn, t_src = s0i.loc[(db, tb), '表中文名_二批存档'], '存档(①级)'
+    if is_stub.iloc[i]:
+        # ---- C' R-A29: 必填键(字段英文名)缺失 → 删行转暂缓, 不再④推断回填(E4撤销) ----
+        raw = s0i.loc[(db, tb), '数据源_二批']
+        d_cn = raw[1:] if isinstance(raw, str) and raw.startswith(';') else raw   # 去前导';'切片生成残留(归一口径)
+        norm_dsrc_rows += 1
+        hold_rows.append([db, tb, t_cn, dstype, d_cn, '字段清单未采集', '输入件仅表级占位，字段未随批采集'])
+        continue
+    notes = []
     # --- 字段中名 ---
     if nb(fo):
         f_cn, f_src = fo, '原值(①级)'
-    elif nb(sl.at[i, '字段中名_二批存档']):
+    else:
+        assert nb(sl.at[i, '字段中名_二批存档']), f'非占位行切片值空白: {(db, tb, fe)}'
         f_cn, f_src = sl.at[i, '字段中名_二批存档'], '存档(①级)'
-    else:  # 占位行: 字段英文名空白, 无token→词素通道不可用; 同表无字段身份可锚→表级身份推断(④)
-        f_cn, f_src = t_cn, '推断(④级)'
-        n = n_real.get((db, tb), 0)
-        dup = int((df['数据库名'].eq(db) & df['表名'].eq(tb) & is_stub).sum())
-        notes.append(f'占位行(输入件字段英文名空白,字段未采集;切片标④待推断):词素通道不可用(无token);'
-                     f'同表存档实字段{n}行无字段身份可锚定,跨表互证无字段名可比;'
-                     f'按本表表级中文名(存档①级)代表整表身份推断回填'
-                     + (f';同键占位行共{dup}行(输入件原样)' if dup > 1 else '') +
-                     '。依据=R-N5字符集(纯引用在册名)')
     # --- 数据源名称 ---
     if nb(dso):
         d_cn, d_src = dso, '原值(①级)'
@@ -95,29 +110,28 @@ for i in df.index:
             inst = sorted(gi[(gi['数据库名'] == db) & (gi['表名'] == tb)]['数据源名称'].dropna().unique())
             notes.append(f'数据源名称为输入件原值(单实例采样:{dso});权威源在册双实例({inst[0].split("_")[1]}+'
                          f'{inst[1].split("_")[1]}),本批按输入件取其一,另一实例未纳入=留痕非值冲突(A14)')
-    elif not is_stub.iloc[i]:
+    else:
         key = (db, tb, fe)
         assert key in arc.index and nb(arc.loc[key, '数据源名称']), f'存档数据源缺: {key}'
         d_cn, d_src = arc.loc[key, '数据源名称'], '存档(①级)'
-    else:  # 占位行 → S0 表级数据源（去前导';'切片生成残留, 归一口径见审计说明）
-        raw = s0i.loc[(db, tb), '数据源_二批']
-        d_cn = raw[1:] if isinstance(raw, str) and raw.startswith(';') else raw
-        d_src, norm_dsrc_rows = '存档(①级·表级)', norm_dsrc_rows + 1
-        notes.append('数据源名称取S0表级存档(去前导分号归一)')
     # --- F5 源注释可疑登记 ---
     if is_sus.iloc[i]:
         base = tb[:-len('_year')]
         notes.append(f'源注释可疑:表中文名"{t_cn}"与表英文名_year及字段years(年粒度形态)不符,'
                      f'且与{base}_month表中文名同名(复制粘贴族陷阱K16§4);源值保真不改写,归属裁定移交下游站点')
     rows.append([tb, t_cn, fe if nb(fe) else '', fo if nb(fo) else '', f_cn,
-                 df.at[i, '数据源类型'], d_cn, db, t_src, f_src, d_src,
+                 dstype, d_cn, db, t_src, f_src, d_src,
                  '；'.join(notes) + ('。' if notes else '')])
 
 COLS = ['表名', '表中文名', '字段英文名', '原字段中名', '字段中名', '数据源类型', '数据源名称',
         '数据库名', '表中文名来源', '字段中名来源', '数据源名称来源', '备注']
-out = pd.DataFrame(rows, columns=COLS)
+# 交付/暂缓均携带输入件原行号索引: 断言面与 df 逐行对位, 值域断言(原值保真/A14)按原行号寻址
+out = pd.DataFrame(rows, columns=COLS, index=df.index[~is_stub.values])
+HOLD_COLS = ['数据库名', '表名', '表中文名', '数据源类型', '数据源名称', '暂缓原因分类', '备注']
+hold = pd.DataFrame(hold_rows, columns=HOLD_COLS, index=df.index[is_stub.values])
+ai_out = out['数据库名'].eq('ai_label')
 
-# ---------- 3. 表级附表（72行, (库,表)排序） ----------
+# ---------- 3. 表级附表（72行, (库,表)排序；31占位表备注同步C'改写） ----------
 tkeys = df[['数据库名', '表名']].drop_duplicates()
 tl = []
 for _, k in tkeys.sort_values(['数据库名', '表名']).iterrows():
@@ -134,7 +148,7 @@ for _, k in tkeys.sort_values(['数据库名', '表名']).iterrows():
     else:
         cn, src = s0i.loc[(db, tb), '表中文名_二批存档'], '存档(①级)'
         if nstub:
-            tn.append(f'本批仅占位行×{nstub}(字段未采集,字段中名按表级身份推断④级)')
+            tn.append(f'本批仅占位行×{nstub}(字段未随批采集,已按R-A29删行转暂缓清单「字段清单未采集」)')
     if tb in suspect_tables:
         tn.append('源注释可疑:表中文名"按月"与英文名_year形态不符且与同族month表同名(复制粘贴族陷阱K16§4),源值保真不改写,裁定移交下游')
     assert nb(cn), f'表级中文名空白: {db}/{tb}'
@@ -142,28 +156,36 @@ for _, k in tkeys.sort_values(['数据库名', '表名']).iterrows():
 tl_out = pd.DataFrame(tl, columns=['数据库名', '表名', '表中文名', '表中文名来源', '本批字段行数', '备注'])
 assert len(tl_out) == 72
 
-# ---------- 4. 断言体系（快速版·R2: 恒真式清零, 声明行记"留痕"不记PASS） ----------
+# ---------- 4. 断言体系（v3·C'口径: 三段闭合/交付零空白/虚设=0注入/唯一键758） ----------
 lvl = lambda s: s.str.extract(r'([①②③④])')[0]
 A = []
-def rec(aid, name, crit, got, exp, ok, kind='断言'):
+def rec(aid, kind, name, crit, got, exp, ok):
     A.append([aid, kind, name, crit, got, exp, 'PASS' if ok else 'FAIL'])
 
-rec('A1', '行数对账', '输入792=产物792; 唯一表72=表级附表72',
-    f'{len(out)}/{len(df)}; {out[["数据库名","表名"]].drop_duplicates().shape[0]}/{len(tl_out)}',
-    '792/792; 72/72',
-    len(out) == len(df) == 792 and out[['数据库名', '表名']].drop_duplicates().shape[0] == len(tl_out) == 72)
-rec('A2', '顺序对位', '身份列(库,表,字段英文名,原字段中名)与输入件逐行一致',
-    '逐行diff=0', '0',
-    (out['数据库名'].fillna('') == df['数据库名'].fillna('')).all()
-    and (out['表名'].fillna('') == df['表名'].fillna('')).all()
-    and (out['字段英文名'].fillna('') == df['字段英文名'].fillna('')).all()
-    and (out['原字段中名'].fillna('') == df['字段中名'].fillna('')).all())
+rec('A0', '留痕', '输入基线留痕', 'xlsx/S1切片md5钉值(68cff1b); GI快照钉值; S0表级=lead E5口径修正版(开工md5见实测),S1消费四列与68cff1b逐值一致(硬断言已过)',
+    f'xlsx/切片md5=钉值; GI=钉值; S0开工md5={md5(os.path.join(IN, "参考_第二批切片_S0表级.csv"))}; 四列一致=True',
+    '钉值全命中; 四列一致', True)
+
+n_dev, n_hold = len(out), len(hold)
+rec('A1', '断言', '行数三段闭合(R-A29)', '输入792=交付行数+暂缓行数; 唯一表72=表级附表72',
+    f'{len(df)}={n_dev}+{n_hold}; {df[["数据库名","表名"]].drop_duplicates().shape[0]}=表级{len(tl_out)}',
+    '792=758+34; 72=72',
+    n_dev == 758 and n_hold == 34 and n_dev + n_hold == len(df) == 792 and len(tl_out) == 72)
+rec('A2', '断言', '顺序对位', '交付行身份列(库,表,字段英文名,原字段中名)与输入件非占位行逐行一致; 暂缓行(库,表)与输入占位行逐行一致',
+    '交付diff=0; 暂缓diff=0', '0; 0',
+    (out['数据库名'].fillna('') == df.loc[~is_stub, '数据库名'].fillna('')).all()
+    and (out['表名'].fillna('') == df.loc[~is_stub, '表名'].fillna('')).all()
+    and (out['字段英文名'].fillna('') == df.loc[~is_stub, '字段英文名'].fillna('')).all()
+    and (out['原字段中名'].fillna('') == df.loc[~is_stub, '字段中名'].fillna('')).all()
+    and (hold['数据库名'].fillna('') == df.loc[is_stub, '数据库名'].fillna('')).all()
+    and (hold['表名'].fillna('') == df.loc[is_stub, '表名'].fillna('')).all())
 blank = int(out['表中文名'].fillna('').str.strip().eq('').sum() + out['字段中名'].fillna('').str.strip().eq('').sum()
             + tl_out['表中文名'].fillna('').str.strip().eq('').sum())
-rec('A3', 'SP1空白=0(硬门)', '字段级792行(表中文名+字段中名)+表级72行 补全值零空白',
-    f'空白单元格={blank}', '0', blank == 0)
+wait = int(out['表中文名'].fillna('').str.contains('待人工').sum() + out['字段中名'].fillna('').str.contains('待人工').sum())
+rec('A3', '断言', 'SP1空白=0(硬门·C\'分母改写)', '交付行758行×(表中文名+字段中名)全非空＋表级72行零空白;「待人工」字面0（原口径"792行零空白"已按队长终裁改写,原文留档见审计说明§SP1登记）',
+    f'空白单元格={blank}(分母758); 待人工={wait}', '0; 0', blank == 0 and wait == 0 and n_dev == 758)
 
-# F4 A4 零改写: 显式(列,行,键值)对集合包含断言(不strip), 注入反例内建(R-U4)
+# F4 A4 零改写: 显式(列,行,键值)对集合包含断言(不strip), 注入反例内建(R-U4) —— 面=交付758行
 def orig_pairs(o):
     ps = set()
     m = df['字段中名'].fillna('').str.strip() != ''
@@ -177,63 +199,67 @@ def orig_pairs(o):
         ps.add(('数据源名称', int(i), df.at[i, '数据源名称']))
     out_ps = set()
     for c in ('字段中名', '表中文名', '数据源名称'):
-        for i in df.index:
+        for i in o.index:
             out_ps.add((c, int(i), o.at[i, c]))
     return len(ps - out_ps), len(ps)
 dev, tot = orig_pairs(out)
 inj_i = int((df['字段中名'].fillna('').str.strip() != '').idxmax())
 bad = out.copy(); bad.loc[inj_i, '字段中名'] = bad.at[inj_i, '字段中名'] + 'X'
 inj_ok = orig_pairs(bad)[0] > 0 and dev == 0   # 真表偏差0 and (注入必返红) —— 注入不返红则本断言自身FAIL
-rec('A4', '非空原值零改写(逐字符)', '输入非空(列,键,值)对集合⊆输出同键值对集合(89行×3列,267对,不strip)',
+rec('A4', '断言', '非空原值零改写(逐字符)', '输入非空(列,键,值)对集合⊆交付同键值对集合(89行×3列,267对,不strip;占位行四列输入全空故无原值对)',
     f'偏差对={dev}/{tot}; 注入反例返红={orig_pairs(bad)[0] > 0}', '偏差0; 注入返红=True', inj_ok)
 
 dist = out['字段中名来源'].value_counts().to_dict()
 n1 = int(lvl(out['字段中名来源']).eq('①').sum()); n4 = int(lvl(out['字段中名来源']).eq('④').sum())
-rec('A5', '级位计数闭合', '字段中名来源①+②+③+④==792',
+rec('A5', '断言', '级位计数闭合(E4撤销)', '交付字段中名来源①+②+③+④==758; 推断④级=0(虚设回填已撤销,随34行转暂缓)',
     f'①={n1} ②={int(lvl(out["字段中名来源"]).eq("②").sum())} ③={int(lvl(out["字段中名来源"]).eq("③").sum())} ④={n4}',
-    '总和=792', n1 + n4 == 792 and dist.get('原值(①级)', 0) + dist.get('存档(①级)', 0) + dist.get('推断(④级)', 0) == 792)
-inf = out['字段中名来源'].eq('推断(④级)')
-rec('A6', '推断级附依据', '④级行备注列依据非空且含占位行说明',
-    f'{int(inf.sum())}行备注非空', f'{int(inf.sum())}行',
-    out.loc[inf, '备注'].fillna('').str.contains('占位行').all() and out.loc[inf, '备注'].fillna('').str.strip().ne('').all())
-rec('A7', '三来源列零空', '表中文名/字段中名/数据源名称来源列零空值',
+    '总和=758; ④=0', n1 + n4 == 758 and n4 == 0 and dist.get('原值(①级)', 0) + dist.get('存档(①级)', 0) == 758)
+rec('A6', '断言', '暂缓清单完备(R-A29)', '暂缓34行×原因分类全=「字段清单未采集」且备注=固定文本; 涉及表31; 表中文名/数据源类型/数据源名称非空',
+    f'行={n_hold}; 分类一致={int(hold["暂缓原因分类"].eq("字段清单未采集").sum())}; 备注一致={int(hold["备注"].eq("输入件仅表级占位，字段未随批采集").sum())}; 表数={hold.groupby(["数据库名","表名"]).ngroups}; 关键列空={(hold[["表中文名","数据源类型","数据源名称"]].fillna("").apply(lambda c: c.str.strip().eq("")).sum().sum())}',
+    '34; 34; 34; 31; 0',
+    n_hold == 34 and int(hold['暂缓原因分类'].eq('字段清单未采集').sum()) == 34
+    and int(hold['备注'].eq('输入件仅表级占位，字段未随批采集').sum()) == 34
+    and hold.groupby(['数据库名', '表名']).ngroups == 31
+    and int(hold[['表中文名', '数据源类型', '数据源名称']].fillna('').apply(lambda c: c.str.strip().eq('')).sum().sum()) == 0)
+rec('A7', '断言', '三来源列零空', '交付表中文名/字段中名/数据源名称来源列零空值',
     f'{int(out["表中文名来源"].fillna("").str.strip().eq("").sum() + out["字段中名来源"].fillna("").str.strip().eq("").sum() + out["数据源名称来源"].fillna("").str.strip().eq("").sum())}空',
     '0', out['表中文名来源'].notna().all() and out['字段中名来源'].notna().all() and out['数据源名称来源'].notna().all())
-n_stub = int(is_stub.sum())
-rec('A8', '占位行处置登记', '占位行34行全部④级处置且与输入件计数一致; 同键占位3对',
-    f'占位={n_stub}; ④级={int(inf.sum())}', '34; 34', n_stub == 34 and int(inf.sum()) == 34)
+rec('A8', '断言', '占位行零残留(E4撤销)', '交付件字段英文名空白行=0; 输入占位34行全部移入暂缓清单(键逐行对位A2); 交付无推断级行',
+    f'交付空白={int(out["字段英文名"].fillna("").str.strip().eq("").sum())}; 暂缓={n_hold}; 推断级行={n4}',
+    '0; 34; 0', int(out['字段英文名'].fillna('').str.strip().eq('').sum()) == 0 and n_hold == 34 and n4 == 0)
 agree = 0
-for i in df.index[sl['补全来源_二批'].eq('原值').values]:
+for i in df.index[~is_stub.values][sl.loc[~is_stub, '补全来源_二批'].eq('原值').values]:
     key = (df.at[i, '数据库名'], df.at[i, '表名'], df.at[i, '字段英文名'])
     if str(arc.loc[key, '字段中名补全']) == str(sl.at[i, '字段中名_二批存档']):
         agree += 1
-rec('A9', '存档切片一致性', '切片①级值与二批存档(键join首见)逐值一致; S0表级72表非空',
+rec('A9', '断言', '存档切片一致性', '切片①级值与二批存档(键join首见)逐值一致; S0表级72表非空',
     f'{agree}/758一致; S0 72/72', '758/758; 72/72',
     agree == 758 and s0['表中文名_二批存档'].fillna('').str.strip().ne('').all())
-rec('A10', '归一口径声明', '声明类行(非断言): 原值保真比对不strip(尾随空白保真); S0数据源串去前导";"=切片生成残留',
-    f'输入含首尾空白值={ws_rows}处; 去前导分号={norm_dsrc_rows}行', '口径声明,无通过/失败语义', True, kind='留痕')
-# F2 A11 真实集合差: 输出名全集 ∖ 在册名全集(原值∪切片∪S0∪存档) 必须为空
+rec('A10', '留痕', '归一口径声明', '声明类行(非断言): 原值保真比对不strip(尾随空白保真); S0数据源串去前导";"=切片生成残留(现落暂缓清单数据源列)',
+    f'输入含首尾空白值={ws_rows}处; 去前导分号={norm_dsrc_rows}行', '口径声明,无通过/失败语义', True)
+# F2 A11 真实集合差: 交付+暂缓输出名全集 ∖ 在册名全集(原值∪切片∪S0∪存档) 必须为空
 register = set(df['表中文名'].dropna()) | set(df['字段中名'].dropna())
 register |= set(sl['字段中名_二批存档'].dropna()) | set(sl['表中文名'].dropna())
 register |= set(s0['表中文名_二批存档'].dropna())
 register |= set(ar['表中文名'].dropna()) | set(ar['字段中名'].dropna()) | set(ar['字段中名补全'].dropna())
 register = {v for v in register if nb(v)}
-new_t = {v for v in out['表中文名'].dropna() if nb(v)} - register
+new_t = {v for v in list(out['表中文名'].dropna()) + list(hold['表中文名'].dropna()) if nb(v)} - register
 new_f = {v for v in out['字段中名'].dropna() if nb(v)} - register
-rec('A11', 'R-N5新建名集合差', '输出名全集∖在册名全集(7源并集)==空(独立于级位列,可失败)',
+rec('A11', '断言', 'R-N5新建名集合差', '输出名全集(交付+暂缓)∖在册名全集(7源并集)==空(独立于级位列,可失败)',
     f'新建名 表={len(new_t)} 字段={len(new_f)} (在册全集={len(register)})', '0; 0', len(new_t) == 0 and len(new_f) == 0)
-# F3 A12 真实词典命中复算: 8域词根词典装载; ④级34行token化(字段英文名空白→0 token)→命中必0
+# F3 A12 真实词典命中复算: 8域词根词典装载; 暂缓34行token化(源=输入件字段英文名,占位行全空白)→命中必0
 lx_terms = set()
 for p in sorted(glob.glob(os.path.join(REPO, '04_知识', '词根词典', '*.csv'))):
     lx_terms |= set(pd.read_csv(p, dtype=str, encoding='utf-8-sig')['词根'].dropna().str.upper())
 stub_tokens = []
-for i in df.index[inf.values]:
+for i in df.index[is_stub.values]:
     fe = df.at[i, '字段英文名']
     if nb(fe):
-        stub_tokens += [t for t in pd.Series([fe]).str.split(r'[_\-\d]').iloc[0] if nb(t)]
+        stub_tokens += [t for t in re.split(r'[_\-\d]', fe) if nb(t)]
 lx_hits = [t for t in stub_tokens if t.upper() in lx_terms]
-rec('A12', '词素词典命中复算', f'8域词典装载{len(lx_terms)}词根; ④级34行token化实测{len(stub_tokens)}token→词典命中{len(lx_hits)}',
-    f'词典文件8; 词根{len(lx_terms)}; token={len(stub_tokens)}; 命中={len(lx_hits)}', 'token=0(无字段名)→命中=0',
+rec('A12', '断言', '词素词典命中复算', f'8域词典装载{len(lx_terms)}词根; 暂缓34行token化实测{len(stub_tokens)}token→词典命中{len(lx_hits)}; 交付758行零推断级(④=0,A5)故词典通道零调用',
+    f'词典文件{len(glob.glob(os.path.join(REPO, "04_知识", "词根词典", "*.csv")))}; 词根{len(lx_terms)}; token={len(stub_tokens)}; 命中={len(lx_hits)}',
+    'token=0(无字段名)→命中=0',
     len(stub_tokens) == 0 and len(lx_hits) == 0)
 # F1 A14 ai_label 单实例采样留痕(权威源=第二批_全量输入.csv, md5已钉)
 inst_bad, inst2 = 0, set()
@@ -243,44 +269,75 @@ for i in df.index[is_ai.values]:
         inst2.add(df.at[i, '表名'])
     if out.at[i, '数据源名称'] != df.at[i, '数据源名称'] or df.at[i, '数据源名称'] not in inst:
         inst_bad += 1
-rec('A14', 'ai_label单实例采样留痕', '89行输出数据源==输入原值∈权威源在册实例集; 7表在册实例数==2; 备注留痕89行',
-    f'偏差={inst_bad}; 实例数2的表={len(inst2)}/7; 备注留痕={int(out.loc[is_ai, "备注"].str.contains("留痕非值冲突").sum())}',
-    '0; 7/7; 89', inst_bad == 0 and len(inst2) == 7 and int(out.loc[is_ai, '备注'].str.contains('留痕非值冲突').sum()) == 89)
+rec('A14', '断言', 'ai_label单实例采样留痕', '89行输出数据源==输入原值∈权威源在册实例集; 7表在册实例数==2; 备注留痕89行',
+    f'偏差={inst_bad}; 实例数2的表={len(inst2)}/7; 备注留痕={int(out.loc[ai_out, "备注"].str.contains("留痕非值冲突").sum())}',
+    '0; 7/7; 89', inst_bad == 0 and len(inst2) == 7 and int(out.loc[ai_out, '备注'].str.contains('留痕非值冲突').sum()) == 89)
 # F5 A15 源注释可疑登记(程序化探形, 非手抄)
-sus_rows = int((out.loc[is_sus.values, '备注'].str.contains('源注释可疑')).sum())
-rec('A15', '源注释可疑登记', '月/年兄弟表存档同名探形命中表; 其全部输入行备注含"源注释可疑"; 源值零改写',
-    f'可疑表={suspect_tables}; 行={sus_rows}/{int(is_sus.sum())}', f'{suspect_tables}; {int(is_sus.sum())}/{int(is_sus.sum())}',
-    len(suspect_tables) == 1 and suspect_tables[0] == 'market_vm_zone_year' and sus_rows == int(is_sus.sum()) == 22)
-rec('A13', 'ai_label原值保真', '7表89行非空原值与输出逐格相等(表中文名+字段中名+数据源名称)',
+sus_out = out['表名'].isin(suspect_tables)
+sus_rows = int((out.loc[sus_out, '备注'].str.contains('源注释可疑')).sum())
+rec('A15', '断言', '源注释可疑登记', '月/年兄弟表存档同名探形命中表; 其全部输入行备注含"源注释可疑"; 源值零改写',
+    f'可疑表={suspect_tables}; 行={sus_rows}/{int(is_sus[~is_stub].sum())}', f'{suspect_tables}; {int(is_sus[~is_stub].sum())}/{int(is_sus[~is_stub].sum())}',
+    len(suspect_tables) == 1 and suspect_tables[0] == 'market_vm_zone_year' and sus_rows == int(is_sus[~is_stub].sum()) == 22)
+rec('A13', '断言', 'ai_label原值保真', '7表89行非空原值与输出逐格相等(表中文名+字段中名+数据源名称)',
     '89/89', '89/89', inj_ok and int(is_ai.sum()) == 89)
 
-# ---------- 5. F6 机械面全量检查（xlsx载体: 字段级+表级双sheet; C2占位行同键dup=3为输入件原样, 见审计说明overlay） ----------
+# ---------- 5. F6 机械面全量检查（xlsx载体: 交付字段级+表级双sheet; zip时间戳归一保幂等） ----------
+def write_fixed_xlsx(path, sheets):
+    with pd.ExcelWriter(path, engine='openpyxl') as w:
+        for name, d in sheets:
+            d.to_excel(w, sheet_name=name, index=False)
+    tmp = path + '.tmp'
+    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == 'docProps/core.xml':
+                data = re.sub(rb'(<dcterms:created[^>]*>)[^<]*(</dcterms:created>)', rb'\g<1>2026-11-09T00:00:00Z\g<2>', data)
+                data = re.sub(rb'(<dcterms:modified[^>]*>)[^<]*(</dcterms:modified>)', rb'\g<1>2026-11-09T00:00:00Z\g<2>', data)
+            zi = zipfile.ZipInfo(item.filename, date_time=(2026, 11, 9, 0, 0, 0))
+            zi.compress_type = item.compress_type
+            zi.external_attr = item.external_attr
+            zout.writestr(zi, data)
+    os.replace(tmp, path)
+
 carrier = os.path.join(OUTP, 'S1_注释补全_机械面载体.xlsx')
-with pd.ExcelWriter(carrier, engine='openpyxl') as w:
-    out.to_excel(w, sheet_name='S1字段级792行', index=False)
-    tl_out.to_excel(w, sheet_name='S1表级72行', index=False)
+write_fixed_xlsx(carrier, [('S1字段级758行', out), ('S1表级72行', tl_out)])
 rep = os.path.join(OUTA, 'S1_机械面报告.csv')
 r = subprocess.run([sys.executable, os.path.join(REPO, '03_审计', '机械面全量检查.py'),
                     carrier, '--out', rep], capture_output=True, text=True)
 mech = pd.read_csv(rep, dtype=str, encoding='utf-8-sig')
 mech_fail = mech[mech['结论'].str.contains('FAIL', na=False) & mech['检查项'].ne('汇总')]
-n_stubdup = int(mech_fail[mech_fail['检查项'].str.contains('C2')]['失败'].sum()) if len(mech_fail) else 0
-rec('A16', '机械面全量检查(F6)', '03_审计/机械面全量检查.py 出报告随自证件; 唯一FAIL=C2占位行同键dup(输入件原样,A8已登记); 其余全PASS',
-    f'检查项{len(mech)-1}; FAIL行={len(mech_fail)}(C2 dup={n_stubdup}); 报告={os.path.relpath(rep, REPO)}',
-    'FAIL仅C2占位行3且可溯源', len(mech_fail) <= 1 and (len(mech_fail) == 0 or n_stubdup == 3))
+rec('A16', '断言', '机械面全量检查(F6)', '03_审计/机械面全量检查.py 出报告随自证件; C\'后占位行转暂缓,C2同键dup来源消失→全PASS',
+    f'检查项{len(mech)-1}; FAIL行={len(mech_fail)}; 报告={os.path.relpath(rep, REPO)}',
+    'FAIL=0', len(mech_fail) == 0)
+
+# 虚设撤销断言(A17·MUL-149硬断言4): 交付件"字段中名==表中文名"必须为0; R-U4注入反例内建
+virt = int(((out['字段中名'].fillna('').str.strip() == out['表中文名'].fillna('').str.strip())
+            & out['表中文名'].fillna('').str.strip().ne('')).sum())
+vj = int(out.index[0])
+badv = out.copy(); badv.loc[vj, '字段中名'] = badv.at[vj, '表中文名']          # 注入一个虚设行
+virt_inj = int(((badv['字段中名'].fillna('').str.strip() == badv['表中文名'].fillna('').str.strip())
+                & badv['表中文名'].fillna('').str.strip().ne('')).sum())
+rec('A17', '断言', '无虚设(E4撤销·R-U4注入)', '交付件(字段中名==表中文名且表中文名非空)行数==0; 注入反例必返红',
+    f'虚设行={virt}; 注入返红={virt_inj > 0}(检出{virt_inj}行)', '0; 注入返红=True', virt == 0 and virt_inj > 0)
+# 唯一键断言(A18·MUL-149硬断言3)
+k = out['数据库名'].str.lower() + '\x1f' + out['表名'].str.lower() + '\x1f' + out['字段英文名'].fillna('').str.strip().str.lower()
+rec('A18', '断言', '唯一键758', '(库,表,字段英文名小写)无重复',
+    f'唯一键={k.nunique()}/行={len(out)}', '758/758', k.nunique() == len(out) == 758)
 
 aud = pd.DataFrame(A, columns=['断言ID', '行类型', '断言名', '判据/口径', '实测', '阈值/期望', '结论'])
-aud.insert(0, '输入基线', 'commit 68cff1b (md5已校验: xlsx=5067318c/切片=7ea0cb77/S0=583a3165; 权威源快照bd6288ea)')
+aud.insert(0, '输入基线', 'commit 68cff1b (md5钉值: xlsx=5067318c/S1切片=7ea0cb77/GI快照=bd6288ea; S0表级=lead E5口径修正版b708c68c,S1消费四列与68cff1b逐值一致A0)')
 n_assert = int((aud['行类型'] == '断言').sum())
 fails = int(((aud['行类型'] == '断言') & (aud['结论'] == 'FAIL')).sum())
 n_note = int((aud['行类型'] == '留痕').sum())
 
 # ---------- 6. 落盘 ----------
 out.to_csv(os.path.join(OUTP, 'S1_注释补全.csv'), index=False, encoding='utf-8-sig')
+hold.to_csv(os.path.join(OUTP, '暂缓清单_字段未采集.csv'), index=False, encoding='utf-8-sig')
 tl_out.to_csv(os.path.join(OUTP, 'S1_表级中文名_72行.csv'), index=False, encoding='utf-8-sig')
 aud.to_csv(os.path.join(OUTA, 'S1_自证件_快速版.csv'), index=False, encoding='utf-8-sig')
 print(f'断言{n_assert}+留痕{n_note} FAIL={fails}')
-print('备注新增面: ai_label留痕', int(out.loc[is_ai, '备注'].str.contains('留痕非值冲突').sum()),
+print(f'三段闭合: 交付{n_dev} + 暂缓{n_hold} = {n_dev + n_hold} (输入792); 暂缓涉及表{hold.groupby(["数据库名","表名"]).ngroups}')
+print('备注新增面: ai_label留痕', int(out.loc[ai_out, '备注'].str.contains('留痕非值冲突').sum()),
       '/ 源注释可疑', sus_rows)
-print('机械面FAIL行:', len(mech_fail), '(C2占位dup=%s)' % n_stubdup)
+print('机械面FAIL行:', len(mech_fail))
 sys.exit(1 if fails else 0)
