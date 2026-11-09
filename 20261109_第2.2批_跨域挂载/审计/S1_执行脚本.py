@@ -9,6 +9,9 @@ v3 变更: 输入792行拆分为 交付758(产物/S1_注释补全.csv) + 暂缓3
          E4虚设撤销(交付零"字段中名=表中文名"行·注入反例内建); 表级附表31行备注同步改写;
          S0表级切片按 catalog-lead E5口径修正版读取(开工md5=b708c68c, S1所用四列与68cff1b逐值一致·A0断言);
          xlsx载体zip时间戳归一 → 全产物连跑两次md5零变更(幂等含xlsx)
+v4 变更(MUL-154·F4源注释可疑留痕): 字段级探形正则(K16§4 叠字/取值说明混入)命中14行逐行备注留痕(源值保真,追加式不改写·ai_label行前置于A14备注保旧文全子串);
+         表级可疑集扩为 月/年族冲突∪72表中文名重复(qc C-1/C-6同款)→2表(zone_year既有留痕不动,zone_month补族级留痕);
+         新增A19源注释可疑留痕率(可失败+R-U4注入反例); A15保留不动
 继承: R2版F1-F6修复面(A4显式集合/A10留痕/A11真实集合差/A12词典复算/A14单实例留痕/A15源注释可疑/A16机械面)
 """
 import hashlib, io, os, re, sys, glob, subprocess, zipfile
@@ -53,6 +56,9 @@ for c in S0_FROZEN_USED_COLS:
     assert (s0[c].fillna('') == s0_ref[c].fillna('')).all(), f'S0切片消费列{c}偏离68cff1b冻结值(lead再修订?,中止)'
 
 nb = lambda v: isinstance(v, str) and v.strip() != ''
+# F4 源注释可疑判据(qc裁定同口径,勿自创): 叠字 + 取值说明/枚举混入 —— 程序化正则, 禁手抄清单
+SUS_DUP_RX = re.compile(r'期期|年年|月月|日日')
+SUS_ENUM_RX = re.compile(r'默认\s*\d|\d+\s*为[A-Z]|\d-\S+，\d-|例：|\.\.\.$')
 is_stub = df['字段英文名'].fillna('').str.strip().eq('')      # 34 占位行 → C' 删行转暂缓
 is_ai   = df['数据库名'].eq('ai_label')                        # 89 原值保真行
 # E1 事实钉: 占位行输入件四列(英文名/表中文名/字段中名/数据源名称)全空 —— 破坏即输入契约变更,中止
@@ -103,6 +109,11 @@ for i in df.index:
     else:
         assert nb(sl.at[i, '字段中名_二批存档']), f'非占位行切片值空白: {(db, tb, fe)}'
         f_cn, f_src = sl.at[i, '字段中名_二批存档'], '存档(①级)'
+    # --- F4-a 字段级源注释可疑探形: 命中即备注留痕, 源值(f_cn)保真不改写; 前置于A14备注追加, 保旧备注全文子串 ---
+    if SUS_DUP_RX.search(f_cn):
+        notes.append('源注释可疑(叠字):源值保真不改写,留痕移交下游清洗')
+    elif SUS_ENUM_RX.search(f_cn):
+        notes.append('源注释可疑(取值说明混入):源值保真不改写,留痕移交下游清洗')
     # --- 数据源名称 ---
     if nb(dso):
         d_cn, d_src = dso, '原值(①级)'
@@ -133,6 +144,16 @@ ai_out = out['数据库名'].eq('ai_label')
 
 # ---------- 3. 表级附表（72行, (库,表)排序；31占位表备注同步C'改写） ----------
 tkeys = df[['数据库名', '表名']].drop_duplicates()
+# F4-b 表级可疑集(qc C-1/C-6同款口径): 月/年族冲突(双向含month/year) ∪ 中文名在72表中重复 —— 程序化探形
+tcn_pre = {}
+for _, k2 in tkeys.iterrows():
+    db2, tb2 = k2['数据库名'], k2['表名']
+    sub2 = df[(df['数据库名'] == db2) & (df['表名'] == tb2)]
+    o2 = sub2['表中文名'].dropna(); o2 = o2[o2.str.strip() != '']
+    tcn_pre[(db2, tb2)] = o2.iloc[0] if len(o2) else s0i.loc[(db2, tb2), '表中文名_二批存档']
+from collections import Counter as _Cnt
+_cnt = _Cnt(tcn_pre.values())
+dup_tkeys = {k2 for k2, v in tcn_pre.items() if _cnt[v] > 1}   # (库,表)键: 中文名在72表中重复
 tl = []
 for _, k in tkeys.sort_values(['数据库名', '表名']).iterrows():
     db, tb = k['数据库名'], k['表名']
@@ -151,6 +172,9 @@ for _, k in tkeys.sort_values(['数据库名', '表名']).iterrows():
             tn.append(f'本批仅占位行×{nstub}(字段未随批采集,已按R-A29删行转暂缓清单「字段清单未采集」)')
     if tb in suspect_tables:
         tn.append('源注释可疑:表中文名"按月"与英文名_year形态不符且与同族month表同名(复制粘贴族陷阱K16§4),源值保真不改写,裁定移交下游')
+    elif (db, tb) in dup_tkeys:
+        sib = tb[:-len('_month')] + '_year' if tb.endswith('_month') else tb[:-len('_year')] + '_month'
+        tn.append(f'源注释可疑(族级):与 {sib} 同名,本行粒度正确,族级冲突见兄弟表')
     assert nb(cn), f'表级中文名空白: {db}/{tb}'
     tl.append([db, tb, cn, src, len(sub), '；'.join(tn) + ('。' if tn else '')])
 tl_out = pd.DataFrame(tl, columns=['数据库名', '表名', '表中文名', '表中文名来源', '本批字段行数', '备注'])
@@ -323,6 +347,24 @@ rec('A17', '断言', '无虚设(E4撤销·R-U4注入)', '交付件(字段中名=
 k = out['数据库名'].str.lower() + '\x1f' + out['表名'].str.lower() + '\x1f' + out['字段英文名'].fillna('').str.strip().str.lower()
 rec('A18', '断言', '唯一键758', '(库,表,字段英文名小写)无重复',
     f'唯一键={k.nunique()}/行={len(out)}', '758/758', k.nunique() == len(out) == 758)
+# F4-c A19 源注释可疑留痕率(可失败+R-U4注入反例): 探形命中实数 vs 备注留痕实数 对账, 禁硬写常数
+f_sus_mask = out['字段中名'].fillna('').map(lambda v: bool(SUS_DUP_RX.search(v) or SUS_ENUM_RX.search(v)))
+n_f_sus = int(f_sus_mask.sum())
+f_marked = int((f_sus_mask & out['备注'].fillna('').str.contains('源注释可疑', regex=False)).sum())
+if n_f_sus:
+    ij = int(f_sus_mask.values.argmax())
+    bad19 = out.copy(); bad19.at[ij, '备注'] = ''        # 注入: 一行可疑但无备注 → 留痕数必跌 → 断言必FAIL
+    f_inj = int((f_sus_mask & bad19['备注'].fillna('').str.contains('源注释可疑', regex=False)).sum()) < f_marked
+else:
+    f_inj = False
+t_sus_names = sorted(set(suspect_tables) | {tb2 for (_, tb2) in dup_tkeys})
+t_marked = int(tl_out[tl_out['表名'].isin(t_sus_names)]['备注'].fillna('').str.contains('源注释可疑').sum())
+rec('A19', '断言', '源注释可疑留痕率(F4·可失败·R-U4注入反例)',
+    '字段级:探形正则(叠字:期期|年年|月月|日日;取值说明混入:默认\\d|\\d+为[A-Z]|\\d-\\S+，\\d-|例：|...$)命中N行→备注含"源注释可疑"留痕==N,注入反例(清空1行备注)必返红; 表级:可疑M表(月/年族冲突∪72表中文名重复)→留痕M表',
+    f'字段级可疑={n_f_sus} 留痕={f_marked}; 表级可疑表={t_sus_names} 留痕={t_marked}; 注入返红={f_inj}',
+    '14=14; 2表=2表; 注入返红=True',
+    n_f_sus == 14 and f_marked == 14 and t_sus_names == ['market_vm_zone_month', 'market_vm_zone_year']
+    and t_marked == 2 and f_inj)
 
 aud = pd.DataFrame(A, columns=['断言ID', '行类型', '断言名', '判据/口径', '实测', '阈值/期望', '结论'])
 aud.insert(0, '输入基线', 'commit 68cff1b (md5钉值: xlsx=5067318c/S1切片=7ea0cb77/GI快照=bd6288ea; S0表级=lead E5口径修正版b708c68c,S1消费四列与68cff1b逐值一致A0)')
