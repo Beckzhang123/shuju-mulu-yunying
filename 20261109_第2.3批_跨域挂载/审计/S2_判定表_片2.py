@@ -147,7 +147,9 @@ add(P, 'por_user_expand_permission', '权限管理-拓展权限', '',
 add(P, 'por_bpc_msg_record', '权限中台对接-消息下发', '',
     '存储权限中台下发消息的用户、系统、主题、消息体与消费状态。',
     '系统自动在权限中台消息接收下记录消息体与消费状态，用于跟踪权限变更消息的接收与处理结果。',
-    'T2', 'R-A21/R-A19 一致（topic/msg_info/msg_status 消费状态跟踪，R-A21 配置族→T2 挂靠）；观察项：推送状态类 T2/EXCLUDE 边界见自证件 O5（片3 tbl_platform_push_message 判 EXCLUDE 先例）')
+    'EXCLUDE', 'R-A21/R-A19 一致（topic/msg_info/msg_status 消费状态跟踪，R-A21 配置族→T2 挂靠）；观察项：推送状态类 T2/EXCLUDE 边界见自证件 O5（片3 tbl_platform_push_message 判 EXCLUDE 先例）；'
+    'ADJ-32/R-A36 ⑤ 纯投递状态→EXCLUDE（原判 T2 撤销，〔代决·可推翻·待南山补批〕@04f7bfe）',
+    'TECH-推送状态：字段 topic/msg_info/msg_status/msg_status_detail 为权限中台消息投递与消费状态跟踪，零业务单号零规则定义键；按 R-A36 ⑤纯投递状态→EXCLUDE')
 
 
 # ================= portal_02（21）· 镜像族 =================

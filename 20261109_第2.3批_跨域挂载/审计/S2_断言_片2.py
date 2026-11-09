@@ -152,7 +152,10 @@ for r in prod:
     c19, layer, _ = RA19.judge(SRC[k]['cn'], r['表英文名称'], [x[1] for x in SRC[k]['f']])
     if (c21, c19, layer) != (r['处置类(R-A21)'], r['非业务判定(R-A19)'], r['判据层']):
         mism.append(r['表英文名称'])
-chk('A10', 'R-A21/R-A19/判据层 三列 == 分类器复跑值', len(mism) == 0, f'不一致 {len(mism)} {mism[:3]}')
+chk('A10', 'R-A21/R-A19/判据层 三列 == 分类器复跑值', len(mism) == 0,
+    f'不一致 {len(mism)} {mism[:3]}｜口径注（MUL-156 ADJ-32）：三列恒为共用分类器实跑值（本断言不校验终裁层）；'
+    '终裁≠分类器的终裁层覆盖走 终裁处置/排除理由/仲裁依据 三列、不回写分类器列（先例模式），'
+    f"本站 {sum(1 for r in prod if r['处置类(R-A21)'] != r['终裁处置'])} 行（含 por_bpc_msg_record×2 @04f7bfe）")
 
 # A11 族内一致性
 chk('A11a', '族内观察清单存在（16 族）', len(fam) == 16, f'{len(fam)} 族')
