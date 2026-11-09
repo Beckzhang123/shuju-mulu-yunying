@@ -1,0 +1,27 @@
+﻿序号,数据库名,表英文名称,表中文名称,字段数(实测),是否非业务表,终裁处置,分类器R-A21,R-A19判定,判据层,场景句主语,所属BI业务项,R-A35实测diff,抽检项,结论,判定依据(回字段源)
+1,retail_isp_sub_db5（同族×3库）,ic_assign_occupied,分配池预占库存,13,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,分配池库存预占,,A+B+C,PASS,字段 assign_pool_no/occupied_qty 预占度量支撑业务表；BI 分配池库存预占与字段一致；主语库管员匹配
+2,retail_isp_sub_db5（同族×3库）,ic_assign_occupied_dispatch,分配池派单预占库存,13,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,分配池库存预占（派单环节）,,A+B+C,PASS,与主表同构 13/13，作用列已声明「按业务环节分列」；BI 根名一致、括注区分派单环节
+3,retail_isp_sub_db5（同族×3库）,ic_channel_group_change,店铺组成员变更流水（仅供增量通知BMS）,9,否,NORMAL,NORMAL,非业务表,L1-系统通知类,系统自动,店铺组成员变更（增删事件）,,A+B+C,PASS,change_type(1加入/0移出)+组成员双键=变更事实；R-A19 L1 仅字面命中「通知」已按 RC2 记录；主语系统自动与中文名「增量通知BMS」一致
+4,retail_isp_sub_db5（同族×3库）,ic_channel_group_head,分组锁库设置表头,8,是,T2,T2,非业务表,L4-其余,电商运营专员,无（技术实现表）,,A+B+C,PASS,channel_group_no+name+status 零度量→设置表头，T2 成立
+5,retail_isp_sub_db5（同族×3库）,ic_channel_group_info,分组锁库设置表,8,是,T2,T2,非业务表,L4-其余,电商运营专员,无（技术实现表）,,A+B+C,PASS,仅 channel_group_no/channel_no/channel_name 三键免审计→关系表，T2 成立
+6,retail_isp_sub_db5（同族×3库）,ic_channel_info,渠道基础数据,12,否,NORMAL,NORMAL,非业务表,L4-其余,电商运营专员,渠道档案（三级渠道树）,,A+B+C,必改#3,业务表/ NORMAL 判定正确（层级/父子/线上线下类型为可分析维度）；但判据层与正本脚本口径不符，连带仲裁依据「一致」表述失真
+7,retail_isp_sub_db5（同族×3库）,ic_channel_lock,渠道锁库库存,26,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,库存锁库分配（渠道锁库）,,A+B+C,PASS,original_lock_qty/remain_lock_qty/used_reserve_qty/un_lock/task_no 支撑锁库业务表；与在册591 模块/BI 逐字对齐
+8,retail_isp_sub_db5（同族×3库）,ic_channel_lock_book,渠道锁库流水,34,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,库存锁库分配（渠道锁库流水）,,A+B+C,PASS,bill_no/lock_type/lock_offset/seq 支撑流水业务表
+9,retail_isp_sub_db5（同族×3库）,ic_channel_lock_book_his,渠道锁库流水,34,是,EXCLUDE,NORMAL,业务表,L2-受控标识≥3,系统自动,无（技术实现表）,retail_isp_sub_db5:0+0;retail_isp_sub_db9:0+0;retail_isp_sub_db8:0+0;,A+B+C,PASS,实测与主表字段集 diff=0（34/34），R-A35 A1→EXCLUDE 成立
+10,retail_isp_sub_db5（同族×3库）,ic_channel_lock_his,渠道锁库库存,26,是,EXCLUDE,NORMAL,业务表,L2-受控标识≥3,系统自动,无（技术实现表）,retail_isp_sub_db5:0+0;retail_isp_sub_db9:0+0;retail_isp_sub_db8:0+0;,A+B+C,PASS,实测与主表字段集 diff=0（26/26），R-A35 A1→EXCLUDE 成立
+11,retail_isp_sub_db5（同族×3库）,ic_cooperate_code_priority,渠道合作编码库存使用优先级,10,是,T2,NORMAL,非业务表,L4-其余,库存管理员,无（技术实现表）,,A+B+C,PASS,channel_no+cooperate_code+seq+status 零度量→规则配置 T2；R-A34b 改判依据成立
+12,retail_isp_sub_db5（同族×3库）,ic_item_match,大拇指商品转换表,31,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,商品数据管理员,商品转换对照（百丽-大拇指）,,A+B+C,PASS,inside_code 百丽条码/brand_no 大拇指品牌/cat_name/size_name 支撑转换对照；BI 与表名不同源
+13,retail_isp_sub_db5,ic_item_match_20240319,大拇指商品转换表,30,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,系统自动,商品转换对照（百丽-大拇指）,db5:0+1(主独有=['sync_timestamp']),A+B+C,PASS,实测快照独有 ∅、主表独有 sync_timestamp，diff=1→A2 回落 NORMAL 成立（未硬套 A1）
+14,retail_isp_sub_db5（同族×3库）,ic_merchant_assign_pool_rel,商家与分配池关系表,10,是,T2,NORMAL,非业务表,L4-其余,库存管理员,无（技术实现表）,,A+B+C,PASS,四键零度量（merchant_code/transfer_element/assign_pool_no/organ_type_no）→关系型配置 T2 成立
+15,retail_isp_sub_db5（同族×3库）,ic_presale_channel_lock,预售分配池渠道锁库表,21,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,库存锁库分配（预售渠道锁库）,,A+B+C,PASS,原始/剩余锁库量+deliver_date+task_no 支撑；无 bill_no 与流水表区分
+16,retail_isp_sub_db5（同族×3库）,ic_presale_channel_lock_book,预售分配池渠道锁库流水,30,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,库存锁库分配（预售渠道锁库流水）,,A+B+C,PASS,lock_type 四值+offset 变动量+operate_version_no 支撑流水
+17,retail_isp_sub_db5（同族×3库）,ic_presale_lock,预售锁库库存,16,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,库存锁库分配（预售锁库核销）,,A+B+C,PASS,verify_lock_qty/verify_lend_qty 核销度量支撑；与流水表以「无单据号」区分
+18,retail_isp_sub_db5（同族×3库）,ic_presale_lock_book,预售锁库库存流水表,32,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,库存锁库分配（预售锁库核销流水）,,A+B+C,必改#2,业务判定与场景句可用；但功能模块值「预售锁库」与自证证据所引「库存预占／锁库分配」矛盾，且同族其它 3 表均为「锁库分配」
+19,retail_isp_sub_db5（同族×3库）,ic_reserve_book,渠道预留流水,25,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,渠道预留分配（计划/已分配/已使用）,,A+B+C,PASS,qty/actual_qty/used_qty 三量＋三 offset＋acc_type 支撑预留流水
+20,retail_isp_sub_db5（同族×3库）,ic_reserve_group_head,预留锁库设置表头,9,是,T2,T2,非业务表,L4-其余,电商运营专员,无（技术实现表）,,A+B+C,PASS,channel_group_no+name+assign_pool_no+status 零度量→设置表头 T2
+21,retail_isp_sub_db5（同族×3库）,ic_reserve_group_info,预留锁库设置表,8,是,T2,T2,非业务表,L4-其余,电商运营专员,无（技术实现表）,,A+B+C,PASS,三键免审计→关系表 T2
+22,retail_isp_sub_db5（同族×3库）,ic_reserve_mgt_item,赠品管控列表,13,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,库管员,赠品管控商品清单,,A+B+C,PASS,完整商品实体键＋bar_code，零度量但含业务实体字段→业务表（§4.3#2）
+23,retail_isp_sub_db5（同族×3库）,ic_sharing_ratio_brand,品牌年份季节共享比例,17,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,商品主管,库存共享比例（按品牌年份季节）,,A+B+C,PASS,sharing_ratio/safety_stock/ratio_type＋品牌年份季节维度支撑业务表
+24,retail_isp_sub_db5（同族×3库）,ic_sharing_ratio_brand_his,品牌年份季节共享比例,17,是,EXCLUDE,NORMAL,业务表,L2-受控标识≥3,系统自动,无（技术实现表）,retail_isp_sub_db5:0+0;retail_isp_sub_db9:0+0;retail_isp_sub_db8:0+0;,A+B+C,PASS,实测与主表 diff=0（17/17），R-A35 A1→EXCLUDE 成立
+25,retail_isp_sub_db5（同族×3库）,internet_jfmall_sku,积分商城全量商品表,5,否,NORMAL,NORMAL,非业务表,L4-其余,电商运营专员,积分商城商品范围（可兑换SKU）,,A+B+C,必改#1,5 字段按最小语义判业务表可接受（未脑补库存/价格）；但仲裁依据称「R-A21/R-A19 一致」与同行 R-A19=非业务表 自相矛盾，应写 R-A34 RC2
+26,retail_isp_sub_db5（同族×3库）,org_operate_organ,运营组织架构表,22,否,NORMAL,NORMAL,业务表,L2-受控标识≥3,系统管理员,运营组织架构（三级层级）,,A+B+C,PASS,organ_level/parent_no/organ_path/zone_no 支撑三级组织主数据；BI 与字段一致
