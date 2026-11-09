@@ -245,11 +245,30 @@ def checks(rows, t5, s5, objs, cat, s3, s3s5):
     add('A13-3', '每条判定依据按逻辑表分列（非批量共用同一句）',
         len({r['判定依据'] for r in rows}) >= 20, '≥20', len({r['判定依据'] for r in rows}))
 
-    # A14 可复现
-    h = hashlib.md5()
-    for r in rows:
-        h.update((r['数据库名'] + r['表英文名称'] + r['L3判定'] + r['L4名称'] + r['判定通道']).encode())
-    add('A14-1', '判定指纹（同输入重算稳定）', True, 'md5 稳定', h.hexdigest()[:12])
+    # A14 可复现（MUL-194 次要⑤：原 add(..., True, ...) 恒真断言废弃——R-U5 改判据留痕：
+    # ①改前判据：add('A14-1', ..., True, 'md5 稳定', h)——结果参数硬编码恒真，从未比对两次运行；
+    # ②改后判据：盘上产物两次独立读取 md5 一致 ＋ 与生成时点指纹文件（S4_产物指纹_快速版.csv）逐件相等
+    #   ＋ 内存注入改格（单字节翻转）后 md5 必失配；三项全部纳入 ok（R-U4：真表ok and not 注入ok）；
+    # ③原判据不成立缘由：True 恒真，对任何输入都 PASS，无证伪可能；
+    # ④反例：改动产物任意一格 → md5 失配 → 本断言返红（INJ-8 实证）。
+    def prod_md5():
+        out = {}
+        for fn in ('S4_L3判定.csv', 'S4_T5缺口候选清单.csv', 'S4_转S5终裁清单.csv'):
+            with open(os.path.join(P, fn), 'rb') as fh:
+                out[fn] = hashlib.md5(fh.read()).hexdigest()
+        return out
+    m1, m2 = prod_md5(), prod_md5()
+    fp_path = os.path.join(A, 'S4_产物指纹_快速版.csv')
+    fp = {r['文件'].split('/')[-1]: r['md5'] for r in rd(fp_path)} if os.path.exists(fp_path) else {}
+    stab = bool(fp) and (m1 == m2) and all(fp.get(k) == v for k, v in m1.items())
+    with open(os.path.join(P, 'S4_L3判定.csv'), 'rb') as fh:
+        raw = bytearray(fh.read())
+    i0 = raw.index(b'\n', 10) + 5          # 首数据行内单字节翻转＝改动一格（内存副本，不落盘）
+    raw[i0] ^= 0x01
+    mutant_md5 = hashlib.md5(bytes(raw)).hexdigest()
+    inj_red = mutant_md5 != m1['S4_L3判定.csv']
+    add('A14-1', '判定指纹真比较（两次独立读取一致∧与生成时点指纹一致∧注入改格失配）',
+        stab and inj_red, '稳定＝指纹＝注入失配', '稳定=%s 注入失配=%s' % (stab, inj_red))
 
     # A16 无逐表白名单（判定不得按表名硬编码）
     src = open(os.path.join(A, 'S4_执行脚本.py'), encoding='utf-8').read()
@@ -264,6 +283,57 @@ def checks(rows, t5, s5, objs, cat, s3, s3s5):
     # A15 输入基线承接
     add('A15-1', '规则版本列统一 K16', all(r['规则版本'] == RULE_VER for r in rows), RULE_VER, RULE_VER)
     add('A15-2', '输入基线列统一为派发基线 commit', all(r['输入基线'] == BASE for r in rows), BASE, BASE)
+
+    # ── A17 修复面断言（MUL-194 必改清单逐项；各带 INJ 注入反例，见 injection()）──
+    # A17-1 必改① M6 互斥
+    bad17 = [r['序号'] for r in rows if (r['判定通道'] == 'T2只建L4') != (r['处置类(R-A21)'] == 'T2')]
+    add('A17-1', '必改① M6 互斥：判定通道=T2只建L4 ⟺ 处置类=T2（0 违例）', not bad17, 0, len(bad17),
+        '违例 %s' % bad17[:8])
+    # A17-2 必改② 两文件同值＋数值成立（脚本断言，非人工核）
+    l3nc = {}
+    for r in rows:
+        m17 = re.search(r'不覆盖：[^；]*?jac=([\d.]+)', r['判定依据'])
+        if m17 and r['表英文名称'] not in l3nc:
+            l3nc[r['表英文名称']] = float(m17.group(1))
+    drift, overgate = [], []
+    for g in t5:
+        mv = re.search(r'jac=([\d.]+)', g['不覆盖证明'])
+        gv = float(mv.group(1)) if mv else None
+        if gv is None:
+            drift.append((g['候选名称'], '无 jac 值', None, None))
+            continue
+        if gv >= T_NOT_COVER:
+            overgate.append((g['候选名称'], gv))
+        for t in [x for x in g['来源逻辑表'].split('；') if x]:
+            lv = l3nc.get(t)
+            if lv is not None and abs(gv - lv) > 1e-9:
+                drift.append((g['候选名称'], t, gv, lv))
+    add('A17-2', '必改② 缺口清单不覆盖 jac＝判定行同表 jac（两文件同值）且声明值<0.60 数值成立',
+        not drift and not overgate, '同值且<0.60', '漂移 %d／越门 %d' % (len(drift), len(overgate)),
+        '漂移 %s；越门 %s' % (drift[:2], overgate[:2]))
+    # A17-3 必改③ 检索面闭合（主数据转 S5 行：判定行与转 S5 清单同档口径＋被排除候选带排除理由）
+    bad3 = []
+    for r in [x for x in rows if x['判定通道'] == '转S5终裁' and '主数据/档案形态' in x['判定依据']]:
+        if not ('检索面口径＝' in r['判定依据'] and '已按同语义门排除' in r['判定依据']
+                and '近邻在册 L3' in r['判定依据']):
+            bad3.append(('判定行', r['序号']))
+    for r in [x for x in s5 if '主数据/档案形态' in x['转S5事由']]:
+        if not ('检索面口径＝' in r['四道检索留痕'] and '已按同语义门排除' in r['四道检索留痕']
+                and '近邻在册 L3' in r['四道检索留痕']):
+            bad3.append(('S5清单', r['序号']))
+    add('A17-3', '必改③ 主数据转S5行检索面闭合：两处同档口径声明＋度量型/近邻 L3 排除理由齐备',
+        not bad3, '判定行×3＋清单×3 同档', '缺陷 %d 处' % len(bad3), str(bad3[:4]))
+    # A17-4 必改④ SP2 算式三份产物各命中 ≥1
+    hits = {}
+    for lst, nm in ((rows, 'S4_L3判定'), (t5, 'S4_T5缺口候选清单'), (s5, 'S4_转S5终裁清单')):
+        hits[nm] = sum(1 for r in lst if '76×1‰' in (r.get('SP2算式') or '')
+                       and '0.076' in (r.get('SP2算式') or '') and '上限=0 件' in (r.get('SP2算式') or ''))
+    add('A17-4', '必改④ SP2 算式（76×1‰=0.076<1 → 上限 0 件）三份产物各命中 ≥1 行',
+        all(v >= 1 for v in hits.values()) and len(hits) == 3, '三份各≥1', str(hits))
+    # A17-5 次要⑥ 缺口清单计数口径逐行落盘
+    bad6 = [g['候选名称'] for g in t5 if '分母=76' not in (g.get('计数口径') or '')]
+    add('A17-5', '次要⑥ 缺口清单逐行带计数口径（分母 76＋物理表数口径＋jac 门限口径）',
+        bool(t5) and not bad6, '%d 行全带口径' % len(t5), '缺 %d' % len(bad6), str(bad6[:3]))
     return R
 
 
@@ -286,6 +356,44 @@ def injection(rows, t5, s5, objs, cat, s3, s3s5):
     res = checks(r3, t5, s5, objs, cat, s3, s3s5)
     out.append(('INJ-3', '注入「待人工」措辞 → A11-1 应变 FAIL',
                 [x['结果'] for x in res if x['断言编号'] == 'A11-1'][0] == 'FAIL'))
+    # ── MUL-194 修复面注入（6 条断言各带反例；全部内存副本，不触盘）──
+    r4 = [dict(x) for x in rows]
+    for x in r4:
+        if x['判定通道'] == 'T2只建L4':
+            x['处置类(R-A21)'] = 'NORMAL'
+            break
+    res = checks(r4, t5, s5, objs, cat, s3, s3s5)
+    out.append(('INJ-4', '注入 T2通道×NORMAL处置 → A17-1 应变 FAIL',
+                [x['结果'] for x in res if x['断言编号'] == 'A17-1'][0] == 'FAIL'))
+    t5i = [dict(x) for x in t5]
+    if t5i:
+        t5i[0]['不覆盖证明'] = re.sub(r'jac=[\d.]+', 'jac=0.750', t5i[0]['不覆盖证明'], count=1)
+    res = checks(rows, t5i, s5, objs, cat, s3, s3s5)
+    out.append(('INJ-5', '注入缺口清单 jac=0.750（越门＋漂移）→ A17-2 应变 FAIL',
+                [x['结果'] for x in res if x['断言编号'] == 'A17-2'][0] == 'FAIL'))
+    s5i = [dict(x) for x in s5]
+    for x in s5i:
+        if '主数据/档案形态' in x.get('转S5事由', ''):
+            x['四道检索留痕'] = x['四道检索留痕'].split('；检索面口径')[0]
+            break
+    res = checks(rows, t5, s5i, objs, cat, s3, s3s5)
+    out.append(('INJ-6', '注入删除检索面口径声明 → A17-3 应变 FAIL',
+                [x['结果'] for x in res if x['断言编号'] == 'A17-3'][0] == 'FAIL'))
+    t5s = [dict(x) for x in t5]
+    for x in t5s:
+        x.pop('SP2算式', None)
+    res = checks(rows, t5s, s5, objs, cat, s3, s3s5)
+    out.append(('INJ-7', '注入剔除缺口清单 SP2算式列 → A17-4 应变 FAIL',
+                [x['结果'] for x in res if x['断言编号'] == 'A17-4'][0] == 'FAIL'))
+    a14 = [x for x in checks(rows, t5, s5, objs, cat, s3, s3s5) if x['断言编号'] == 'A14-1'][0]
+    out.append(('INJ-8', '注入改格（首数据行内存单字节翻转）→ A14-1 指纹必失配（恒真已废）',
+                '注入失配=True' in a14['实测值'] and a14['结果'] == 'PASS'))
+    t5c = [dict(x) for x in t5]
+    for x in t5c:
+        x.pop('计数口径', None)
+    res = checks(rows, t5c, s5, objs, cat, s3, s3s5)
+    out.append(('INJ-9', '注入剔除计数口径列 → A17-5 应变 FAIL',
+                [x['结果'] for x in res if x['断言编号'] == 'A17-5'][0] == 'FAIL'))
     return out
 
 
