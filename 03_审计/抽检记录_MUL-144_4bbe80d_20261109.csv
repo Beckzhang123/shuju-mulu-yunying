@@ -1,0 +1,31 @@
+﻿编号,检查面,检查项,方法,实测,期望,结论,备注
+A0-1,A 机械项,交付 commit 在本容器可独立取证,脚本复算（qc复算_MUL-144_4bbe80d.py）,git cat-file -e 4bbe80d exit=0,exit 0,PASS,
+A0-2,A 机械项,4 件产物 md5 与交付评论回读一致且工作树==commit,脚本复算（qc复算_MUL-144_4bbe80d.py）,全对=True,全对,PASS,"产物/S2_表画像_片1.csv:wt=663d767f,commit=663d767f,声明=663d767f | 审计/S2_自证件_片1.csv:wt=cd0dbb8e,commit=cd0dbb8e,声明=cd0dbb8e | 审计/S2_族一致性_片1.csv:wt=3d7a97e0,commit=3d7a97e0,声明=3d7a97e0 | 审计/S2_观察项_片1.csv:wt=c542c15f,commit=c542c15f,声明=c542c15f"
+A1,A 机械项,行数==139,脚本复算（qc复算_MUL-144_4bbe80d.py）,139,139,PASS,
+A2,A 机械项,十列列头齐全（逐字）,脚本复算（qc复算_MUL-144_4bbe80d.py）,[],[],PASS,
+A2b,A 机械项,4 判据列列头齐全,脚本复算（qc复算_MUL-144_4bbe80d.py）,[],[],PASS,
+A3,A 机械项,场景句非模板（模板首串命中==0）,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,
+A4,A 机械项,所属系统非空率≥99%,脚本复算（qc复算_MUL-144_4bbe80d.py）,139/139=100.00%,≥99%,PASS,
+A5,A 机械项,EXCLUDE 排除理由非空率==100%,脚本复算（qc复算_MUL-144_4bbe80d.py）,9/9==100%,9/9,PASS,
+A6,A 机械项,处置类合计==139 且类别合法,脚本复算（qc复算_MUL-144_4bbe80d.py）,"{'NORMAL': 73, 'T2': 55, 'EXCLUDE': 9, 'T1': 2}",合计139,PASS,
+A7,A 机械项,非业务表⇔BI=无 互斥（双向）,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,
+A8,A 机械项,主语合规（五类＋31岗位白名单）,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,[]
+A9,A 机械项,句式 [主语]在[场景]下[做什么]，用于[价值],脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,[]
+A10,A 机械项,十列零空值,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,
+A11,A 机械项,"(库,表) 与源精确对账",脚本复算（qc复算_MUL-144_4bbe80d.py）,源139 产出139 缺0 多0,缺0多0,PASS,
+A12,A 机械项,表中文名保持源值,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,
+A13,A 机械项,数据源名称保持源值,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,
+A14,A 机械项,同库同源「所属系统」单值（V17）,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,{}
+A15,A 机械项,V16 同构对（逐对口径）三项一致,脚本复算（qc复算_MUL-144_4bbe80d.py）,0,0,PASS,[]
+A15b,A 机械项,跨库同名族数量,脚本复算（qc复算_MUL-144_4bbe80d.py）,24,交付称 24,PASS,"['bas_billing_unit', 'bas_dict', 'btc_test_item', 'btc_test_item_category', 'cp_custom_tag', 'cp_custom_tag_ref', 'executive_standard', 'executive_standard_attr', 'fmdm_dictionary_data', 'fmdm_dictionary_type', 'im_msg_config_receiving_record', 'mysql_sequence', 'nc_managing_city', 'nc_org_orgs', 'org_operate', 'org_operate_organ', 'org_organ_business_company_region', 'org_organ_region', 'pro_attribute_pool', 'project_spare_part', 'sis_dict', 'tbl_rule', 'tbl_rule_action', 'tbl_rule_brand']"
+C1,C 新增机械项,仲裁依据「一致」与两分类实测相符,脚本复算（qc复算_MUL-144_4bbe80d.py）,13,0,FAIL,"[('db_scm', 'cps_dict', '业务表', '是'), ('scs_cpp', 'cpp_dict', '业务表', '是'), ('scs_cpp', 'tbl_rule_action', '业务表', '是'), ('scs_master_data', 'md_dict', '业务表', '是'), ('scs_master_data', 'sync_feedback_track_confg', '业务表', '是'), ('scs_qms', 'rule_condition', '业务表', '是')]"
+C2,C 新增机械项,T2 挂靠行列 BI=无 比例（下游无 L4 宿主锚点）,脚本复算（qc复算_MUL-144_4bbe80d.py）,55/55,见说明,FAIL,T2 需 L4 挂靠，BI=无则下游无法定位宿主
+S1,B 语义深检/穷尽追踪,技术过程字段簇(>=2)全片扫描,回字段源＋同批/前批对照,命中10 其中NORMAL/T1 6/T2 4,同形同判,FAIL,"scs_qms.asn_deal_pool=NORMAL(target_system,ref_id,failure_count,failure_reason); scs_qms.asn_deal_pool_ok=NORMAL(target_system,ref_id,failure_count,failure_reason); scs_qms.quality_sync_check_data=NORMAL(pull_id,send_status); scs_qms.quality_sync_check_pull=NORMAL(pull_status,failure_reason,alarm_message,check_status); scs_qms.quality_sync_check_result=NORMAL(pull_id,check_result); scs_scm.srm_factory_group_compensate=NORMAL(retry_count,error_msg) || T2: scs_cpp.im_msg_config_receiving_record; scs_master_data.sync_feedback_track_confg; scs_qms.im_msg_config_receiving_record; scs_ssp.im_msg_config_receiving_record"
+S2,B 语义深检/穷尽追踪,BI 项＝中文名机械派生（禁继承/须实测重写）,回字段源＋同批/前批对照,40/75=53%,同批对照 片2/片3/2.2批≈0%,FAIL,样例: 开票单位->开票单位信息; 开票单位->开票单位信息; 产品属性池主表->产品属性池信息; 品牌形象资料主表->品牌形象资料信息
+S3,B 语义深检/穷尽追踪,BI 项带括注比例（SKILL §2.3 自明写法）,回字段源＋同批/前批对照,3/75=4%,同批片2 100%/片3 89%,PASS,风格差异，非 FAIL
+S4,B 语义深检/穷尽追踪,scs_master_data 证据「在挂目录 340 属性行」可复核,回字段源＋同批/前批对照,业务目录.xlsx 本库行数=0,>0 且 ≈340,FAIL,21 行 scs_master_data 交付行均携此证据串，源头不可复核
+S5,B 语义深检/穷尽追踪,scs_qms 引 2.2 在册但置信度被抬升,回字段源＋同批/前批对照,2.2 册 序号10 置信度=低；本站 38 行填=中，并称「QC PASS」,引原值（低）或注明升档依据,FAIL,2.2 册原文：库名 qms 推断·置信度低·〔代决·ADJ 待补号〕；「QC PASS」与在册未经确认状态不符；38 行受影响
+S6,B 语义深检/穷尽追踪,「存档 12 张 L1.5 中 8 张 factory 误命中」陈述,回字段源＋同批/前批对照,本站切片 判据层L1.5=12 其中 factory=7,12/8,FAIL,全 292 行口径 L1.5=14/factory=8，与陈述的 12 混合了两种口径
+S7,B 语义深检/穷尽追踪,备份/副本/历史表无统一口径（族内不一致）,回字段源＋同批/前批对照,5,同类同判,PASS,scs_cpp.base_operator_userinfo_dtl_20250321=T2/非业务是; scs_cpp.base_tasktemplate_dtl_20250321=NORMAL/非业务否; scs_cpp.biz_project_design_copy1=NORMAL/非业务否; scs_qms.im_msg_config_receiving_record_history=EXCLUDE/非业务是; scs_scm.brand_evaluation_sheet_bak202404=NORMAL/非业务否
+S8,B 语义深检/穷尽追踪,备份副本表处置口径：bak202404 与 _history 同形不同判,回字段源＋同批/前批对照,"[('scs_scm', 'brand_evaluation_sheet_bak202404', '品牌评分表', 'NORMAL', '否')]",同形同判或注明差异依据,FAIL,brand_evaluation_sheet_bak202404 判 NORMAL、im_msg_config_receiving_record_history 判 EXCLUDE；两表同属「PI 命名治理明列『备份』技术形态」，但一线判业务、一线判排除，且 bak 行理由未提备份形态
+SAMP,B 抽检覆盖,语义抽检表数/抽检率,分层随机(处置类×库覆盖)+30%档,44/139=31.7%,≥30%（首交付域档）,PASS,清单见 抽检明细_MUL-144_4bbe80d_20261109.csv
