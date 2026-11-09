@@ -64,11 +64,11 @@ d('ai_label','produce_activity_node','数据标注产线','新建L3候选','T5�
 d('ai_label','strategy_node_instance','数据标注产线','新建L3候选','T5新增L3候选','中','簇#1（4 表）')
 d('ai_label','organization','（转 S5 终裁）','—','SP3转S5','—',
   '锚点「信息科技/安全与风险管理/功能权限控制」L2=安全与风险管理 ≠ S0 出口 L2=数据管理；'
-  '614 该 L3 在册 13 个 L4（角色表/用户组角色关系表/组织岗位角色关系表…）语义相符，但 E11② L2 单出口=S0，'
+  '614 该 L3 在册；业务目录同节点 13 个实体（角色表/用户组角色关系表/组织岗位角色关系表…）语义相符，但 E11② L2 单出口=S0，'
   'S4 不得自改 L2；且 S0 域归属为〔代决·可推翻〕→ 交 S5 建模语境定 L2 后复用在册 L3（R-N1/R-A32），不新建')
 d('ai_label','user','（转 S5 终裁）','—','SP3转S5','—',
   '锚点「信息科技/安全与风险管理/身份安全控制」L2=安全与风险管理 ≠ S0 出口 L2=数据管理；'
-  '614 该 L3 在册 3 个 L4 含「统一登录用户表」，字段 username/password/nick_login_time/source_id 语义相符；'
+  '614 该 L3 在册；业务目录同节点 3 个实体含「统一登录用户表」，字段 username/password/nick_login_time/source_id 语义相符；'
   'E11② L2 单出口禁自改 → S5 定 L2 后复用在册 L3')
 d('ai_label','user_organization_relation','（转 S5 终裁）','—','SP3转S5','—',
   '锚点「信息科技/安全与风险管理/功能权限控制」L2 跨出口；614 在册 13 L4 含「用户角色关系表」「用户组角色关系表」，'
@@ -77,15 +77,15 @@ d('ai_label','user_organization_relation','（转 S5 终裁）','—','SP3转S5'
 # ===== cms（S0=零售/门店运营）=====
 # 市场费用信息：614 在册 + 业务目录在册 4 个 L4（日常费用/渠道运营费用/立项费用/立项费用分摊）
 for tb, chan, conf, note in [
- ('brand_publicity_city_month','T1报告数据挂靠','高','字段级命中「市场费用」列 market_amt/last_market_amt 与在册 L4「渠道运营费用」同义'),
- ('brand_publicity_city_year','T1报告数据挂靠','高','同上（年粒度，粒度留物理模型）'),
- ('brand_publicity_zone_month','T1报告数据挂靠','高','同上（地区粒度）'),
- ('brand_publicity_zone_year','T1报告数据挂靠','高','同上（地区年粒度）'),
- ('brand_publicize_annual','T4沿用既有L3','高','NORMAL 报告主表（非 T1·非纯汇总）：current_expense/same_period_expense 市场费用族与在册 L4 同义'),
- ('expence_progress_city_month','T1报告数据挂靠','高','expence_amt 总费用=日常费用+立项费用，直接点名在册 L4「日常费用」「立项费用」'),
- ('expence_progress_city_year','T1报告数据挂靠','高','同上（年粒度）'),
- ('expence_progress_zone_month','T1报告数据挂靠','高','同上（地区粒度）'),
- ('expence_progress_zone_year','T1报告数据挂靠','高','同上（地区年粒度）'),
+ ('brand_publicity_city_month','T1报告数据挂靠','中','字段级命中「市场费用」列 market_amt/last_market_amt 与在册 L4「渠道运营费用」同义'),
+ ('brand_publicity_city_year','T1报告数据挂靠','中','同上（年粒度，粒度留物理模型）'),
+ ('brand_publicity_zone_month','T1报告数据挂靠','中','同上（地区粒度）'),
+ ('brand_publicity_zone_year','T1报告数据挂靠','中','同上（地区年粒度）'),
+ ('brand_publicize_annual','T4沿用既有L3','中','NORMAL 报告主表（非 T1·非纯汇总）：current_expense/same_period_expense 市场费用族与在册 L4 同义'),
+ ('expence_progress_city_month','T1报告数据挂靠','中','expence_amt 总费用=日常费用+立项费用，直接点名在册 L4「日常费用」「立项费用」'),
+ ('expence_progress_city_year','T1报告数据挂靠','中','同上（年粒度）'),
+ ('expence_progress_zone_month','T1报告数据挂靠','中','同上（地区粒度）'),
+ ('expence_progress_zone_year','T1报告数据挂靠','中','同上（地区年粒度）'),
  ('expence_summary_city_month','T1报告数据挂靠','高','daily_expence_amt=日常费用、project_expence_amt=立项费用，逐列命中在册 L4 两名'),
  ('expence_summary_city_year','T1报告数据挂靠','高','同上（年粒度）'),
  ('expence_summary_zone_month','T1报告数据挂靠','高','同上（地区粒度）'),
@@ -123,10 +123,10 @@ d('cms','rival_channel_follow','（转 S5 终裁）','—','SP3转S5','—',
 # ===== etcloud（S0=财务管理/税务管理）=====
 d('etcloud','ivat_collect_batch','财务管理/税务管理/进项发票信息','在册L3','T4沿用既有L3','高',
   '字段 collect_type/req_tax_period/req_auth_status 为进项采集业务参数＋collect_status 采集状态流转；'
-  '614 该 L3 在册 27 个 L4 含「进项发票电子底账采集配置」「进项影像导入批次」，业务目录同子树在册')
+  '614 该 L3 在册；业务目录同节点 27 个实体含「进项发票电子底账采集配置」「进项影像导入批次」，业务目录同子树在册')
 d('etcloud','sb_mb_dq_r','财务管理/税务管理/税务申报信息','在册L3','T2只建L4','高',
   '模板×地区关系（ruuid/mbuuid/sfdq_dm）：T2 规则数据不建 L3，L4 挂申报模板域；'
-  '614 该 L3 在册 116 个 L4 含「申报附列资料」「增值税申报附列资料配置」，字段中文名命中在册 L4 名')
+  '614 该 L3 在册；业务目录同节点 116 个实体含「申报附列资料」「增值税申报附列资料配置」，字段中文名命中在册 L4 名')
 d('etcloud','sb_mbkpz','财务管理/税务管理/税务申报信息','在册L3','T3关系表挂靠','高',
   '关系/配置实体（mbuuid/sbzl_dm/zsxm_dm/impl/bwmb）：T3 关系实体挂后出现对象；'
   '614 该 L3 在册 116 L4 含「增值税-申报配置信息」')
@@ -183,7 +183,7 @@ d('retail_pgs','dictionary','零售/门店运营/练货信息','在册L3','T2只
   '原锚点「信息科技/IT产品构建和管理/产品任务管理」跨 L1，按 R-N4 不采信；'
   '重判依据：通用键值字典（dictionary_key/dictionary_value＋text_flag 控件渲染＋personalization），T2 规则数据不建 L3；'
   '宿主随库主对象（零售商品练货系统），L4 挂宿主待 S5 复核（承 S3「机裁＋S5定宿主」标记）')
-d('retail_pgs','practice_good_record_report','零售/门店运营/练货信息','在册L3','T4沿用既有L3','高',
+d('retail_pgs','practice_good_record_report','零售/门店运营/练货信息','在册L3','T4沿用既有L3','中',
   '字段 dimension_key/dimension_value＋exist_flag 提及标识＋text 测评文本构成测评结果三要素；'
   'BI「店员练货掌握度评价」与表中文名「练货测评表」形态不同（非表名复述）；614 练货信息定义含练货掌握，同族成立')
 

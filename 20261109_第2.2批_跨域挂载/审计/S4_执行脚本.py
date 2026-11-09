@@ -20,6 +20,12 @@
   ⑤ 结论表加 EXCLUDE 口径行（4 表出流程不建 L4）
   ⑥ 结论表转 S5 行实体状态「转S5待定」→「转S5终裁中」
 
+修复留痕（MUL-202·四项残项·基线 c16b4e5）
+  ① 出流程列语义翻转 54 行：out_flow=是 ⇔ 仅 EXCLUDE（T1 31＋NORMAL 19 误「是」→「否」，EXCLUDE 4 误「否」→「是」，终值 是4/否68），A8 双向判据＋是数=4，双注入返红
+  ② Q4 句式 6 处：4 表 E5「614 该 L3 在册 N 个 L4」→「614 该 L3 在册；业务目录同节点 N 个实体」（主件 4＋转S5清单 2），A23 负向禁式＋正向必含双判据
+  ③ A9 分母=T5 候选清单行数 3（与派发单一致），承载表数 6 副注双口径
+  ④ 弱证据 10 行（序号 9-13/23-26/58）置信度 高→中（交集全为 zone_*/brand_unit_*/organ_* 维度键，承「高」与 S3 自证 §二 31 表伪重合自陈矛盾）
+
 用法  python3 S4_执行脚本.py            # 生成产物并断言
       python3 S4_执行脚本.py --verify-only   # 只校验磁盘产物（不重算）
       python3 S4_执行脚本.py --self-test     # 断言注入返红自证（R-U4）
@@ -176,7 +182,7 @@ def build():
                         l4_hit.append('%s≈%s' % (f, e)); break
         rows.append(dict(
             i=i, db=k[0], tb=k[1], cn=r['表中文名称'], bi=ev[k]['所属BI业务项'],
-            cls=ev[k]['终裁处置类'], out_flow='否' if ev[k]['终裁处置类'] in ('T2', 'EXCLUDE') else '是',
+            cls=ev[k]['终裁处置类'], out_flow='是' if ev[k]['终裁处置类'] == 'EXCLUDE' else '否',  # MUL-202①：仅 EXCLUDE 出流程，其余全类仍须挂载
             L1=L1, L2=L2, l3=l3, kind=dd['kind'], chan=dd['chan'], conf=dd['conf'], note=dd['note'],
             lvl=lvl, fsrc=fsrc, anchor=anchor, anchor_ok=anchor_ok,
             in614=in614, cat_l4=cat_l4, cat_path=cat_path, attr_hit=attr_hit[:8],
@@ -358,16 +364,20 @@ def checks(rows, st3s5, files):
     hit = [(x['i'], b) for x in rows for b in banned if b in txt(x)]
     add('A7', 'SP3 零挂起：全表扫「待人工/暂缓/挂起/待访谈/TBD/TODO/待定」=0（逐格非抽列）', len(hit) == 0,
         '0', '%d 处 %s' % (len(hit), hit[:3]), '任一行写「待人工」转 FAIL')
-    bad8 = [x['i'] for x in rows if (x['cls'] in ('T2', 'EXCLUDE')) != (x['out_flow'] == '否')]
-    add('A8', '是否出流程 ⇔ S2处置类∈{T2,EXCLUDE}（跨列同向·R-A21b）', len(bad8) == 0,
-        '0 违例', '%d 违例 %s' % (len(bad8), bad8[:4]), '翻转任一行转 FAIL')
+    n_out_yes = sum(1 for x in rows if x['out_flow'] == '是')
+    bad8 = [x['i'] for x in rows if (x['out_flow'] == '是') != (x['cls'] == 'EXCLUDE')]
+    add('A8', '是否出流程 ⇔ 仅 EXCLUDE（跨列同向·R-A21b·MUL-202①：EXCLUDE 直接出流程不参与匹配，其余全类仍须挂载进匹配面），且 是数=4',
+        len(bad8) == 0 and n_out_yes == 4,
+        '0 违例 且 是数=4', '%d 违例 %s；是数=%d' % (len(bad8), bad8[:4], n_out_yes),
+        'T1 行改「是」或 EXCLUDE 行改「否」转 FAIL（双向注入·R-U4）')
     n5 = ch['T5新增L3候选']
     t5f = list(csv.DictReader(open(files['p_t5'], encoding='utf-8-sig')))
     manual_col = sum(int(str(r.get('人工上呈', '0')).strip() or 0) for r in t5f)
     n_manual = manual_col + sum(1 for x in rows if x['chan'] == 'T5新增L3候选' and '上呈' in x['note'])
-    add('A9', 'SP2 人工上呈件数=0（T5清单「人工上呈」列求和 + 行级上呈标记，双面绑定）且 分母=T5候选行数 %d、人工率=0/%d ≤ 1‰' % (n5, n5),
-        n_manual == 0 and n5 == 6 and len(t5f) == 3 and (n_manual / n5 if n5 else 1) <= 0.001,
-        '0 上呈 / 6 候选 = 0.0000', '%d 上呈 / %d 候选 / T5清单 %d 行' % (n_manual, n5, len(t5f)),
+    add('A9', 'SP2 人工上呈件数=0（T5清单「人工上呈」列求和 + 行级上呈标记，双面绑定）且 分母=T5候选清单行数 %d（与派发单口径一致·MUL-202③）、人工率=0/%d ≤ 1‰（副注：承载表数 %d）' % (len(t5f), len(t5f), n5),
+        n_manual == 0 and len(t5f) == 3 and n5 == 6 and (n_manual / len(t5f) if len(t5f) else 1) <= 0.001,
+        '0 上呈 / 3 候选 = 0.0000（承载表数 6）',
+        '%d 上呈 / %d 候选 = %.4f / 承载表数 %d' % (n_manual, len(t5f), (n_manual / len(t5f) if len(t5f) else 1), n5),
         'T5 清单任一行「人工上呈」置 1 转 FAIL')
     fld = {x['i'] for x in rows if x['lvl'] == '字段级'}
     h31 = {x['i'] for x in rows if (x['db'], x['tb']) in files['hold_keys']}
@@ -451,11 +461,26 @@ def checks(rows, st3s5, files):
         real = len(files['cat'].get(ref3, {}).get('l4', set())) if ref3 else 0
         if int(m.group(1)) != real:
             drift.append((x['i'], int(m.group(1)), real))
-    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（必改④两形态并集：E2 业务目录：N＋E2 关联在册…子树 N）',
-        len(drift) == 0 and n_ev2 == 62 and n_ev2 == len(rows) - ch['EXCLUDE出流程'] - ch['T5新增L3候选'],
-        '0 漂移 / 62 行含引用（72−4 EXCLUDE−6 T5）',
-        '%d 漂移 / %d 行含引用 %s' % (len(drift), n_ev2, drift[:4]),
-        '改任一形态行 L4 数为 999 转 FAIL（两形态各注入·R-U4）')
+    # MUL-202②：Q4 句式判据——L4 数只能记「业务目录」名下，禁记 614 名下（负向禁式＋正向必含·主件4表＋转S5清单2行）
+    q4_bad = [(x['i'], m.group(0)) for x in rows
+              for m in [re.search(r'614[^｜；。、]{0,60}在册\s*\d+\s*个', x['ev_text'])] if m]
+    q4_need = {('ai_label', 'organization'), ('ai_label', 'user'),
+               ('etcloud', 'ivat_collect_batch'), ('etcloud', 'sb_mb_dq_r')}
+    q4_miss = [(x['db'], x['tb']) for x in rows
+               if (x['db'], x['tb']) in q4_need
+               and '614 该 L3 在册；业务目录同节点' not in x['ev_text']]
+    q4_miss_s5 = []
+    if files.get('p_s5'):
+        for r5 in csv.DictReader(open(files['p_s5'], encoding='utf-8-sig')):
+            if (r5['数据库名'], r5['表英文名称']) in q4_need:
+                q4_miss_s5 += [(r5['数据库名'], r5['表英文名称'], c) for c in ('S4新增证据', '证据指针')
+                                if '614 该 L3 在册；业务目录同节点' not in (r5.get(c) or '')]
+    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（必改④两形态并集：E2 业务目录：N＋E2 关联在册…子树 N）；且 L4 数禁记 614 名下（MUL-202②：句式必须为「614 该 L3 在册；业务目录同节点 N 个实体」，4 表主件＋转S5清单 2 行双面锁定）',
+        len(drift) == 0 and n_ev2 == 62 and n_ev2 == len(rows) - ch['EXCLUDE出流程'] - ch['T5新增L3候选']
+        and len(q4_bad) == 0 and len(q4_miss) == 0 and len(q4_miss_s5) == 0,
+        '0 漂移 / 62 行含引用（72−4 EXCLUDE−6 T5）/ 0 处 614 记 L4 数 / 修正句式 6 处齐',
+        '%d 漂移 / %d 行含引用 %s / 614误记 %s / 句式缺 %s %s' % (len(drift), n_ev2, drift[:4], q4_bad[:2], q4_miss[:2], q4_miss_s5[:2]),
+        '改任一形态行 L4 数为 999 转 FAIL（两形态各注入·R-U4）；删「614 该 L3 在册；业务目录同节点」句式或回写 614 记数转 FAIL（MUL-202②注入）')
 
     add('A22', '元断言自证（R-U4）：A1/A4/A7/A9/A10/A12/A19 均含注入反例说明，且自检模式实测转红',
         all(a['注入反例自测'] != '—' for a in A if a['编号'] in ('A1', 'A4', 'A7', 'A9', 'A10', 'A12', 'A19')),
@@ -527,6 +552,27 @@ def self_test(rows, st3s5, files):
                 return x['i']
     run(_drift1, '正文 L4 数漂移（业务目录形态）', 'A23')
     run(_drift2, '正文 L4 数漂移（SP3 关联在册形态）', 'A23')
+
+    def _a8_t1(r):
+        # MUL-202①注入一：任取一 T1 行出流程改「是」（应「否」）→ A8 须返红
+        for x in r:
+            if x['cls'] == 'T1' and x['out_flow'] == '否':
+                x['out_flow'] = '是'; return x['i']
+    run(_a8_t1, 'T1 行出流程改「是」', 'A8')
+
+    def _a8_ex(r):
+        # MUL-202①注入二：任取一 EXCLUDE 行出流程改「否」（应「是」）→ A8 须返红
+        for x in r:
+            if x['cls'] == 'EXCLUDE' and x['out_flow'] == '是':
+                x['out_flow'] = '否'; return x['i']
+    run(_a8_ex, 'EXCLUDE 行出流程改「否」', 'A8')
+
+    def _q4_del(r):
+        # MUL-202②注入三：删 ivat_collect_batch 的 E5 修正句式 → A23 须返红
+        for x in r:
+            if (x['db'], x['tb']) == ('etcloud', 'ivat_collect_batch') and '614 该 L3 在册；业务目录同节点 27 个实体' in x['ev_text']:
+                x['ev_text'] = x['ev_text'].replace('；业务目录同节点 27 个实体', '', 1); return x['i']
+    run(_q4_del, '删 E5 修正句式（Q4）', 'A23')
     return res
 
 
