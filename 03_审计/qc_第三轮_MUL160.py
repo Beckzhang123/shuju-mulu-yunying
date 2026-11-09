@@ -95,10 +95,12 @@ rec('G2-F4', 'A4 内无 pass 死代码；断言为显式 (列,键,值) 集合包
 
 # ---- G2-F6a 机械面报告存在且全 PASS ----
 fails = [r for r in mr if 'FAIL' in str(r.get('结论', ''))]
-rec('G2-F6a', '机械面报告存在且 FAIL 行=0',
-    '报告回读逐行结论（独立实现）',
-    f'检查项={len(mr)}; FAIL 行={len(fails)}; 全部结论={sorted({r["结论"].strip() for r in mr})}',
-    'FAIL=0', len(fails) == 0)
+real_items = [r for r in mr if r['sheet'] != 'TOTAL']
+rec('G2-F6a', '机械面报告存在、检查项 8 条（TOTAL 汇总行除外）且 FAIL 行=0',
+    '报告回读逐行结论（独立实现；TOTAL 为汇总行不计入检查项）',
+    f'明细检查项={len(real_items)}（另含 TOTAL 汇总行 {len(mr)-len(real_items)}）; FAIL 行={len(fails)}; '
+    f'结论取值={sorted({r["结论"].strip() for r in mr})}',
+    '检查项=8；FAIL=0', len(real_items) == 8 and len(fails) == 0)
 
 # ---- G2-F6b 暂缓清单豁免机械面：载体无暂缓 sheet + 说明有豁免登记 + 同键重复 3 表 ----
 import openpyxl
