@@ -21,6 +21,10 @@
   A5  名称纯度       名称列禁 `@` `、` `/` `；` 全/半角括号；物理表名列另禁 `.` 与空格
                      （R-N6① 在册名引用豁免·ADJ-42：整串∈在册 ∧ 含禁用字符 →
                       判豁免、模板原样保真、记观察项；整串在册时禁剥＝改写在册名）
+  A5B 名称唯一        同一 (L4逻辑实体名称, L5英文名/字段名) 在同一交付面只许出现一次
+                     —— 模板 §5「一属性一行」；跨卷合并计，按差异面分类计数
+  A5C 跨列一致       L3业务对象在权威 L3 源里的 L1/L2 父级 == 本行填入的 L1/L2
+                     （R-N7 配套硬约束：禁以「凑下拉」换值制造 L2×L3 矛盾·ADJ-44）
   A6  行数对账       L4/L5 行数与上游方案键集双向闭合（交付 ⊎ 暂缓 == 源集）
   增补（--no-extra 可关）
   B1  条件必填       变更类型 × 列互斥（L4新增必填物理表名／L4合并必填被合并／L5新增必填英文名…）
@@ -275,7 +279,7 @@ class Result:
 # ---------------------------------------------------------------- 断言实现
 
 def assert_pair(result: Result, l3: Book | None, l4: Book | None, tpl3: Template, tpl4: Template,
-                scan_dir: Path | None):
+                scan_dir: Path | None, n_l4: int = 1):
     """A1 两件齐套（四/五件不作为通过依据）。"""
     problems, evidence = [], []
     for label, book, tpl in (("L3变更申请", l3, tpl3), ("L4L5变更申请", l4, tpl4)):
@@ -291,6 +295,8 @@ def assert_pair(result: Result, l3: Book | None, l4: Book | None, tpl3: Template
             problems.append(f"{label} 表头≠原件逐字：{'；'.join(diff)}")
         else:
             evidence.append(f"{label} 表头 {len(tpl.headers)} 列逐字一致")
+    if n_l4 > 1:
+        evidence.append(f"L4L5 分 {n_l4} 卷交付，**每卷均受全套断言**（旧版只判首卷＝卷2 静默漏检）")
 
     deprecated = []
     if scan_dir and scan_dir.is_dir():
@@ -466,6 +472,142 @@ def _pure_table(v: str) -> str:
     return v.split("@")[0].strip()
 
 
+def assert_unique(result: Result, books: list["Book"]) -> None:
+    """A5B 名称唯一：同一 (L4, L5英文名) 只许一行（模板 §5「一属性一行」）。
+
+    跨卷合并后同键多行，按差异面分三类，判级不同（见下「定档口径」）：
+      ①仅来源注记不同（除 `*变更原因说明` 外全同）→ 该 L4 收编了多张物理表，每张表各出
+        一行同一属性；**判观察项不判 FAIL**（在册目录本身即按「表-属性」存储，见下）；
+      ②中文名不一致（英文名同、L5 中文名不同）→ 同一字段两个中文名，**判 FAIL**；
+      ③其它列不一致（L1/L2/L3 不同）→ **判 FAIL**。
+    把①当②③会要求执行席删掉合法的多表承载行；把②③当①会放过真命名冲突。
+    """
+    if not books:
+        result.add("A5B", "L4L5 名称唯一：同一(L4,L5英文名)只一行", "存在交付面",
+                   "不适用", "无交付件", core=False)
+        return
+    NOTE_COL = "*变更原因说明"
+    buckets: dict[tuple[str, str], list[tuple[str, int, dict]]] = {}
+    checked = 0
+    for b in books:
+        h4, h5 = b.resolve(["L4逻辑实体名称"]), b.resolve(["L5英文名/字段名"])
+        if not h4 or not h5:
+            continue
+        h4, h5 = h4[0], h5[0]
+        for r in b.rows:
+            if _normtype(r.get("*变更类型")) != "L5新增":
+                continue
+            k = (norm(r.get(h4)), norm(r.get(h5)))
+            if not k[0] or not k[1]:
+                continue
+            checked += 1
+            buckets.setdefault(k, []).append((b.path.name, r["__row__"], r))
+
+    if checked == 0:
+        result.add("A5B", "L4L5 名称唯一：同一(L4,L5英文名)只一行", "受检 L5新增行 > 0",
+                   "不适用", "受检 L5新增行 0（无 L4 名称/英文名列或全非 L5新增）——非 PASS",
+                   core=False)
+        return
+
+    def body(r: dict, skip=()) -> tuple:
+        return tuple(sorted((k, norm(v)) for k, v in r.items()
+                            if k not in ("__row__", "*序号", *skip)))
+
+    prov_only, cn_diff, other = [], [], []
+    for k, v in sorted(buckets.items()):
+        if len(v) <= 1:
+            continue
+        cn_col = "L5逻辑属性名称" if "L5逻辑属性名称" in v[0][2] else None
+        if len({body(r) for _, _, r in v}) == 1:
+            prov_only.append((k, v))
+        elif len({body(r, (NOTE_COL,)) for _, _, r in v}) == 1:
+            prov_only.append((k, v))
+        elif cn_col and len({norm(r.get(cn_col)) for _, _, r in v}) > 1 \
+                and len({body(r, (NOTE_COL, cn_col)) for _, _, r in v}) == 1:
+            cn_diff.append((k, v))
+        else:
+            other.append((k, v))
+
+    # 定档口径（2026-11-10 MUL-208 实测）：
+    #   中文名不一致／其它列不一致 = **无歧义的缺陷**，判 FAIL——同一实体同一字段给了两个
+    #   中文名（或两个 L1/L2/L3），导入端只能静默取一，等于把命名冲突丢给平台。
+    #   仅来源注记不同 = **口径未定**，不判 FAIL：在册 `业务目录.xlsx` 本身按「表-属性」存储
+    #   （实测 3,040 实体中 493 个存在同实体内同名字段、共 5,300 行），即多表承载同一���体时
+    #   同名字段重复是**在册常态**。L5 行不填物理表名，故「同 L4 同字段多行」是设计允许
+    #   还是重复申请，需 ADJ 裁定，不由质检单方定判（禁自造规则）。
+    #
+    # 2026-11-10 04:20 catalog-lead 定档修订（MUL-199 复验）：
+    #   ①「仅来源注记不同」= **观察项·本轮不合并**。S8 曾据此把 407 行并入、L5 由 758 降为
+    #     343，属**反向抉择**（把「待裁」当「已裁」），已裁定回退 758 实例口径（见 ADJ-45/R-N8）。
+    #   ②「中文名不一致」仍是 FAIL，且**不得以合并求解**——S1 实测 8 组皆为不同表的不同字段
+    #     （如 brand_unit_name：brand_publicize_annual=品牌部名称，其余4表=经营品牌部名称），
+    #     合并会丢「表-字段」对应，而 L5 行不填物理表名、导入端无从还原。
+    #   ③本断言只报告分组，**不作合并指令**；合并与否走 ADJ。
+    conflicts = len(cn_diff) + len(other)
+    redundant_c = sum(len(v) - 1 for lst in (cn_diff, other) for _, v in lst)
+    redundant_p = sum(len(v) - 1 for _, v in prov_only)
+    ev = (f"受检 L5新增行 {checked}（{len(books)} 件合并）；(L4,英文名) 去重后 {len(buckets)} 键；"
+          f"判定缺陷 {conflicts} 组（多余行 {redundant_c}）"
+          f"＝中文名不一致 {len(cn_diff)}／其它列不一致 {len(other)}")
+    if prov_only:
+        ev += (f"；观察项（非 FAIL·待 ADJ）：仅来源注记不同 {len(prov_only)} 组（多余行 {redundant_p}）"
+               f"——同一实体同一字段在 N 张物理表各出一行，在册目录本身即按「表-属性」存储，"
+               f"是否需合并或补物理表名以区分，属口径裁定")
+    if conflicts:
+        samp = []
+        for lbl, lst in (("中文名不一致", cn_diff), ("其它列", other)):
+            for k, v in lst[:3]:
+                names = sorted({norm(r.get("L5逻辑属性名称", "")) for _, _, r in v})
+                samp.append(f"[{lbl}]{k[0]}/{k[1]}×{len(v)}"
+                            f"（{'｜'.join(names[:3])}；{v[0][0]}#{'/#'.join(str(x[1]) for x in v[:4])}）")
+        ev += "；✗ " + "；".join(samp[:6])
+    result.add("A5B", "L4L5 名称唯一：同一(L4,L5英文名)不得有两个不同中文名/归属（模板 §5 一属性一行）",
+               "同键异名组数=0（跨卷合并计）",
+               "PASS" if conflicts == 0 else "FAIL", ev, core=False)
+
+
+
+def assert_cross_col(result: Result, books: list["Book"], l3map: dict[str, tuple[str, str]] | None) -> None:
+    """A5C 跨列一致：行内 L1/L2 == 该行 L3 在权威源里的父级。
+
+    R-N7（ADJ-44）配套硬约束的直接落地：为了让值落进模板下拉而改 L2，会把该行
+    L2 与 L3 的在册父级拆开——两列各自都「在册」，合起来却描述两个业务域。
+    B2 只看单列枚举、A6 只看行数，都抓不到这类矛盾，必须单列一条。
+    """
+    if not l3map:
+        result.add("A5C", "L4L5 跨列一致：L1/L2 与 L3 在册父级相符", "权威 L3 源可读",
+                   "未执行", "未提供/无法读取权威 L3 源（--register-l3），本断言未执行——不得据此判 PASS")
+        return
+    hits, checked, unknown = [], 0, set()
+    for b in books:
+        h3s, h1s, h2s = (b.resolve(["*L3业务对象"]), b.resolve(["*L1数据域"]),
+                         b.resolve(["*L2数据主题"]))
+        if not (h3s and h1s and h2s):
+            continue
+        h3, h1, h2 = h3s[0], h1s[0], h2s[0]
+        for r in b.rows:
+            l3 = norm(r.get(h3))
+            if not l3:
+                continue
+            if l3 not in l3map:
+                unknown.add(l3)
+                continue
+            checked += 1
+            want = l3map[l3]
+            got = (norm(r.get(h1)), norm(r.get(h2)))
+            if got != want:
+                hits.append(f"{b.path.name}#{r['__row__']}「{l3}」填 {got[0]}/{got[1]}，在册父级 {want[0]}/{want[1]}")
+    if checked == 0:
+        result.add("A5C", "L4L5 跨列一致：L1/L2 与 L3 在册父级相符", "可判定的 L3 行>0",
+                   "不适用", f"可判定行 0（L3 全部不在权威源：{sorted(unknown)[:5]}）——非 PASS")
+        return
+    ev = (f"受检行 {checked} 个（L3 ∈ 权威源）；违例 {len(hits)} 个"
+          + (f"；L3 不在权威源 {len(unknown)} 个（不计入判定：{sorted(unknown)[:4]}）" if unknown else "")
+          + ("" if not hits else "；✗ " + "；".join(hits[:6])))
+    result.add("A5C", "L4L5 跨列一致：行内 L1/L2 == L3 在权威源的父级（禁换值造跨列矛盾）",
+               "违例行数=0 ∧ 受检行>0", "PASS" if not hits else "FAIL", ev)
+
+
 def _normtype(v: str) -> str:
     """把交付件的变更类型归一成原件值，并记下「原件外写法」。
 
@@ -497,11 +639,21 @@ def _split_status(values: str) -> list[str]:
     return [x.strip() for x in re.split(r"[,，]", values) if x.strip()]
 
 
-def assert_recon(result: Result, l3: Book, l4: Book, args) -> None:
-    """A6 行数对账：交付 ⊎ 暂缓 == 上游源集（键集双向）。"""
-    types = [(_normtype(r.get("*变更类型")), r) for r in l4.rows]
+def assert_recon(result: Result, l3: Book, l4: Book, args, books4: list["Book"] | None = None,
+                 register_l4: set[str] | None = None) -> None:
+    """A6 行数对账：交付 ⊎ 暂缓 == 上游源集（键集双向）。
+
+    分卷交付必须**合并全部卷**再对账，否则卷2 的行不参与比对、缺行与重复都可能漏判。
+    另扣「已在册 L4 复用」：那些表不需要 L4新增行（模板 §填写说明「L4新增＝新业务对象
+    纳入管理」），把它们算进应交集会把正确交付判成缺行（MUL-208 实测 3 行 org_organ_region
+    /tbl_lemai_history_point_data/user 均属此形态）。
+    """
+    books = books4 if books4 else [l4]
+    types = [(_normtype(r.get("*变更类型")), r) for b in books for r in b.rows]
     delivered_l4 = [r for t, r in types if t in ("L4新增", "L4合并")]
     delivered_l5 = [r for t, r in types if t == "L5新增"]
+    l5_keys = [k for k in ((norm(r.get("L4逻辑实体名称")), norm(r.get("L5英文名/字段名")))
+                           for r in delivered_l5) if k[0] and k[1]]
 
     sus_l4, sus_l5 = set(), set()
     if args.suspend:
@@ -523,22 +675,33 @@ def assert_recon(result: Result, l3: Book, l4: Book, args) -> None:
         return
 
     problems, evidence = [], []
+    evidence.append(f"对账面＝{len(books)} 卷合并（{'、'.join(b.path.name for b in books)}）")
 
     # --- L4 面
     if s7_based:
         wanted = _split_status(args.s7_status_values)
         src = set()
+        tbl2l4: dict[str, str] = {}
         for r in _load_csv(Path(args.s7)):
             status = _pick(r, args.s7_status_col, "存量状态", "L4决策")
+            key = _pure_table(_pick(r, args.s7_table_col, "物理表（表名@库）", "物理表名", "表"))
+            l4n = _pick(r, args.s7_l4_col, "L4逻辑实体", "L4逻辑实体名称")
+            if key and l4n:
+                tbl2l4[key] = l4n
             if status not in wanted:
                 continue
-            key = _pure_table(_pick(r, args.s7_table_col, "物理表（表名@库）", "物理表名", "表"))
             if key:
                 src.add(key)
         got = {norm(r.get(TABLE_NAME_HEADER)) for r in delivered_l4 if norm(r.get(TABLE_NAME_HEADER))}
-        need = src - sus_l4
+        reuse = {t for t in src if register_l4 and tbl2l4.get(t) in register_l4}
+        need = src - sus_l4 - reuse
         miss, extra = sorted(need - got), sorted(got - src)
-        evidence.append(f"L4 源集 {len(src)}（状态∈{'/'.join(wanted)}）− 暂缓 {len(src & sus_l4)} = 应交 {len(need)}；交付 {len(got)}")
+        evidence.append(
+            f"L4 源集 {len(src)}（{args.s7_status_col}∈{'/'.join(wanted)}）"
+            f"− 暂缓 {len(src & sus_l4)} − 在册L4复用 {len(reuse)} = 应交 {len(need)}；交付 {len(got)}")
+        if reuse:
+            evidence.append("在册复用表（不出 L4新增行）："
+                            + "、".join(f"{t}→{tbl2l4.get(t)}" for t in sorted(reuse)[:6]))
         if miss:
             problems.append(f"L4 缺行 {len(miss)}：{'、'.join(miss[:6])}")
         if extra:
@@ -553,35 +716,41 @@ def assert_recon(result: Result, l3: Book, l4: Book, args) -> None:
     if s5_based:
         wanted5 = _split_status(args.s5_status_values)
         src = set()
-        for r in _load_csv(Path(args.s5)):
-            status = _pick(r, args.s5_status_col, "归属判定")
-            role = _pick(r, "属性角色")
-            if status not in wanted5:
-                continue
-            if args.s5_role and role and role != args.s5_role:
-                continue
-            ent = _pick(r, "归属实体")
-            fld = _pick(r, args.s5_field_col, "字段英文名")
-            if ent and fld:
-                src.add((ent, fld))
-        got = {(norm(r.get("L4逻辑实体名称")), norm(r.get("L5英文名/字段名")))
-               for r in delivered_l5 if norm(r.get("L4逻辑实体名称")) and norm(r.get("L5英文名/字段名"))}
+        for p5 in args.s5:
+            for r in _load_csv(Path(p5)):
+                status = _pick(r, args.s5_status_col, "归属判定")
+                role = _pick(r, "属性角色")
+                if status not in wanted5:
+                    continue
+                if args.s5_role and role and role != args.s5_role:
+                    continue
+                ent = _pick(r, "归属实体")
+                fld = _pick(r, args.s5_field_col, "字段英文名")
+                if ent and fld:
+                    src.add((ent, fld))
+        got = set(l5_keys)
         src_tables = {t for t, _ in src}
         if sus_l5:
             src_tables -= sus_l5
         need = {k for k in src if k[0] in src_tables}
         miss, extra = sorted(need - got), sorted(got - src)
         evidence.append(f"L5 源集 {len(src)}（归属判定∈{'/'.join(wanted5)}"
-                        f"{'∧属性角色=' + args.s5_role if args.s5_role else ''}）；交付 {len(got)}")
+                        f"{'∧属性角色=' + args.s5_role if args.s5_role else ''}）；"
+                        f"交付键 {len(got)}／交付行 {len(l5_keys)}（差＝重复行）")
         if miss:
             problems.append(f"L5 缺行 {len(miss)}：{'、'.join(f'{a}/{b}' for a, b in miss[:6])}")
         if extra:
             problems.append(f"L5 超范围 {len(extra)}：{'、'.join(f'{a}/{b}' for a, b in extra[:6])}")
+        if len(l5_keys) != len(got):
+            problems.append(f"L5 交付行 {len(l5_keys)} ≠ 去重键 {len(got)}（重复 {len(l5_keys) - len(got)} 行，"
+                            f"键集对账看似闭合但实际重复申请；逐组见 A5B）")
     elif args.expect_l5 is not None:
-        n, e = len(delivered_l5), args.expect_l5
-        evidence.append(f"L5 计数法 交付 {n} vs 期望 {e}")
-        if n != e:
-            problems.append(f"L5 行数 {n} ≠ 上游 {e}（差 {n - e}）")
+        n, e = len(l5_keys), args.expect_l5
+        evidence.append(f"L5 计数法 交付行 {n}（去重键 {len(set(l5_keys))}）vs 期望 {e}")
+        if len(set(l5_keys)) != e:
+            problems.append(f"L5 去重键 {len(set(l5_keys))} ≠ 上游 {e}（差 {len(set(l5_keys)) - e}）")
+        if n != len(set(l5_keys)):
+            problems.append(f"L5 重复行 {n - len(set(l5_keys))}（同一 (L4,英文名) 多行；逐组见 A5B）")
 
     result.add("A6", "L4/L5 行数与上游方案行数可对账（交付 ⊎ 暂缓 == 源集）",
                "键集双向差集=∅（缺行=0 ∧ 超范围=0）",
@@ -638,17 +807,35 @@ def assert_enum(result: Result, book: Book, tpl: Template, tag: str, pairs: set 
     """B2 枚举逐行 ∈ 原件下拉；L1×L2 配对 ∈ 在册。
 
     变更类型不在本断言判——它由 A2B 单列判（同一缺陷不重复计 FAIL）。
+
+    **R-N7（ADJ-44）在册值豁免**：值 ∈ 下拉 但 ∈ 在册（词典滞后），且该行 L3 的
+    在册父级与本行 L1/L2 一致时判豁免、记观察项——禁「以近义值替换下拉外册内值」。
+    豁免要成立必须同时满足两条，缺一不可（只满足「值在册」而无 L3 父级背书＝无人证）；
+    父级一致性由 A5C 单列全量判，这里只认「该行配对被在册支持」。
     """
     problems, evidence = [], []
     for h in ("*L1数据域", "*L2数据主题"):
         allowed = tpl.enums.get(h)
         if not allowed or h not in book.headers:
             continue
-        bad = [(r["__row__"], norm(r.get(h))) for r in book.rows
-               if norm(r.get(h)) and norm(r.get(h)) not in allowed]
-        evidence.append(f"{h} 允许 {len(allowed)} 值／违例 {len(bad)}")
+        bad, exempt = [], []
+        for r in book.rows:
+            v = norm(r.get(h))
+            if not v or v in allowed:
+                continue
+            if _rn7_supported(r, book, pairs):
+                exempt.append((r["__row__"], v))
+            else:
+                bad.append((r["__row__"], v))
+        evidence.append(f"{h} 允许 {len(allowed)} 值／越界 {len(bad)}"
+                        + (f"／R-N7 在册豁免 {len(exempt)}" if exempt else ""))
         if bad:
             problems.append(f"{h} 越界 {len(bad)} 行：" + "、".join(f"行{a}「{b}」" for a, b in bad[:5]))
+        if exempt:
+            distinct = sorted({v for _, v in exempt})
+            evidence.append("R-N7 观察项（在册配对面成立·原值保真·非 FAIL）："
+                            + "、".join(f"「{v}」×{sum(1 for _, x in exempt if x == v)}" for v in distinct[:4])
+                            + f"（行 {'/'.join(str(r) for r, _ in exempt[:6])}{'…' if len(exempt) > 6 else ''}）")
     if pairs and "*L1数据域" in book.headers and "*L2数据主题" in book.headers:
         bad = [(r["__row__"], norm(r.get("*L1数据域")), norm(r.get("*L2数据主题"))) for r in book.rows
                if norm(r.get("*L1数据域")) and norm(r.get("*L2数据主题"))
@@ -657,10 +844,28 @@ def assert_enum(result: Result, book: Book, tpl: Template, tag: str, pairs: set 
         if bad:
             problems.append(f"L1×L2 不配对 {len(bad)} 行：" + "、".join(f"行{a}「{b1}/{b2}」" for a, b1, b2 in bad[:5]))
     result.add("B2", f"{tag} 枚举逐行∈原件下拉清单（禁抽样）＋L1×L2 配对∈在册",
-               "越界行数=0 ∧ 不配对行数=0",
+               "越界行数=0（R-N7 在册配对面豁免并记观察项）∧ 不配对行数=0",
                "PASS" if not problems else "FAIL",
                "；".join(evidence) + ("" if not problems else "；✗ " + "；".join(problems)),
                core=False)
+
+
+def _rn7_supported(row: dict, book: Book, pairs: set | None) -> bool:
+    """R-N7 豁免前提（逐字对规则）：值 ∈ 在册 ∧ 其父级配对 ∈ 在册。
+
+    在册集用 「L1×L2 配对表」推出：`l2 ∈ {p[1] for p in pairs}` ∧ `(l1,l2) ∈ pairs`。
+    只看「单列 ∈ 下拉」不够——换值求解的特征正是「新值在册、配对也在册，但与 L3 分属两域」；
+    那类矛盾由 A5C 全量判，这里只负责「这个跨册值本身是否是合法在册值」。
+    """
+    if not pairs:
+        return False
+    h1s, h2s = book.resolve(["*L1数据域"]), book.resolve(["*L2数据主题"])
+    if not (h1s and h2s):
+        return False
+    l1, l2 = norm(row.get(h1s[0])), norm(row.get(h2s[0]))
+    if not l1 or not l2:
+        return False
+    return (l1, l2) in pairs and l2 in {p[1] for p in pairs}
 
 
 def assert_example_rows(result: Result, book: Book, tag: str):
@@ -721,19 +926,26 @@ def assert_type_literal(result: Result, book: Book, tpl: Template, tag: str):
 # ---------------------------------------------------------------- 装载与发现
 
 def discover(folder: Path):
-    l3 = l4 = None
+    """发现交付件：L3 一件；L4L5 **多卷全收**（卷1/卷2…）。
+
+    旧实现 `l4 = l4 or p` 只认第一件，卷2 被静默丢弃——3.5 小时跑批里
+    「卷2 322 行从未进入任何断言」却每轮都报 PASS，是本类闸门最坏的失效形态：
+    覆盖面缺一半而绿灯照旧。交付件按文件名排序，保证复跑顺序确定。
+    """
+    l3 = None
+    l4s: list[Path] = []
     deprecated = []
     for p in sorted(folder.glob("*.xlsx")):
         if p.name.startswith("~$"):
             continue
         n = p.name
         if "L4L5变更申请" in n:
-            l4 = l4 or p
+            l4s.append(p)
         elif "L3变更申请" in n:
             l3 = l3 or p
         elif any(k in n for k in DEPRECATED_MARKERS):
             deprecated.append(p)
-    return l3, l4, deprecated
+    return l3, l4s, deprecated
 
 
 def load_register(path: Path):
@@ -764,14 +976,24 @@ def load_auth_l3(path: Path) -> set[str]:
     业务目录.xlsx 是**派生目录**，部分在册 L3 名（如「商品（电商）」）只在权威源。
     口径与 S8 填写件同源（lead 03:15 钉死：L3 取第 7 列，非路径段）。
     """
+    return set(load_auth_l3_map(path))
+
+
+def load_auth_l3_map(path: Path) -> dict[str, tuple[str, str]]:
+    """权威 L3 源 → {L3: (L1, L2)}（第 1／3／7 列，ADJ-44 行 116-120 口径）。
+
+    A5C 需要的是**父级**而非仅名字：只看单列枚举是否在册，抓不到「L2 与 L3 分属两域」
+    这类跨列矛盾（MUL-208 换值即此形态）。
+    """
     wb = openpyxl.load_workbook(path, read_only=True)
     ws = wb[wb.sheetnames[0]]
-    names: set[str] = set()
+    out: dict[str, tuple[str, str]] = {}
     for row in ws.iter_rows(min_row=2, values_only=True):
         if len(row) > 6 and row[6] and str(row[6]).strip():
-            names.add(norm(str(row[6]).strip()))
+            out.setdefault(norm(str(row[6]).strip()),
+                           (norm(row[0]) if len(row) > 0 else "", norm(row[2]) if len(row) > 2 else ""))
     wb.close()
-    return names
+    return out
 
 
 def _abort_with_evidence(args, root: Path, reason: str) -> int:
@@ -788,7 +1010,8 @@ def _abort_with_evidence(args, root: Path, reason: str) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="S9 两模板结构断言（MUL-163 P0）")
     ap.add_argument("--l3", help="《业务目录L3变更申请》交付件 xlsx")
-    ap.add_argument("--l4l5", help="《业务目录L4L5变更申请》交付件 xlsx")
+    ap.add_argument("--l4l5", action="append",
+                    help="《业务目录L4L5变更申请》交付件 xlsx（可重复：分卷交付须逐卷给齐）")
     ap.add_argument("--dir", help="交付目录（自动发现两件；四/五件不作通过依据）")
     ap.add_argument("--template-dir", help="官方模板原件目录（默认 04_知识/官方模板原件）")
     ap.add_argument("--register", default="__auto__", help="在册目录快照 xlsx（用于 R-N5 豁免与 L1×L2 配对）；--no-register 关闭")
@@ -799,7 +1022,10 @@ def main(argv=None) -> int:
     ap.add_argument("--s7-table-col", default="物理表（表名@库）")
     ap.add_argument("--s7-status-col", default="存量状态")
     ap.add_argument("--s7-status-values", default="新建,随主表（不立实体）")
-    ap.add_argument("--s5", help="上游属性级归属明细 csv（L5 键集对账）")
+    ap.add_argument("--s7-l4-col", default="L4逻辑实体",
+                    help="S7 的 L4 列名（用于扣掉「已在册 L4 复用」的表，那些表不出 L4新增行）")
+    ap.add_argument("--s5", action="append",
+                    help="上游属性级归属明细 csv（L5 键集对账；可重复，分卷对账源须逐卷给齐）")
     ap.add_argument("--s5-field-col", default="字段英文名")
     ap.add_argument("--s5-status-col", default="归属判定")
     ap.add_argument("--s5-status-values", default="新建,扩展")
@@ -827,22 +1053,22 @@ def main(argv=None) -> int:
         return _abort_with_evidence(args, root, f"读取模板原件失败：{e}")
 
     l3_path = Path(args.l3) if args.l3 else None
-    l4_path = Path(args.l4l5) if args.l4l5 else None
+    l4_paths: list[Path] = [Path(x) for x in args.l4l5] if args.l4l5 else []
     scan_dir = Path(args.dir) if args.dir else None
     deprecated = []
     if args.dir:
-        d3, d4, deprecated = discover(Path(args.dir))
+        d3, d4s, deprecated = discover(Path(args.dir))
         l3_path = l3_path or d3
-        l4_path = l4_path or d4
+        l4_paths = l4_paths or d4s
 
-    book3 = book4 = None
+    book3 = None
     if l3_path and l3_path.exists():
         book3 = Book(l3_path).bind(tpl3.sheet)
-    if l4_path and l4_path.exists():
-        book4 = Book(l4_path).bind(tpl4.sheet)
+    books4 = [Book(p).bind(tpl4.sheet) for p in l4_paths if p.exists()]
+    book4 = books4[0] if books4 else None
 
     result = Result()
-    assert_pair(result, book3, book4, tpl3, tpl4, scan_dir)
+    assert_pair(result, book3, book4, tpl3, tpl4, scan_dir, len(books4))
 
     if book3 is None or book4 is None:
         # 两件不齐：后续断言无法执行，按未执行完退出（不是 PASS）
@@ -855,6 +1081,7 @@ def main(argv=None) -> int:
         return 2   # 两件不齐＝未执行完（exit 2，一律按阻断；不作通过依据）
 
     register, pairs = None, None
+    l3_map = None
     reg_path = None
     if not args.no_register:
         if args.register and args.register != "__auto__":
@@ -867,21 +1094,26 @@ def main(argv=None) -> int:
         l3_path_reg = Path(args.register_l3) if args.register_l3 != "__auto__" \
             else root / "04_知识" / "平台四目录" / "业务对象20261105.xlsx"
         if l3_path_reg.exists():
-            register = register | load_auth_l3(l3_path_reg)
+            l3_map = load_auth_l3_map(l3_path_reg)
+            register = register | set(l3_map)
             if not args.quiet:
-                print(f"在册名集补源（权威 L3）：{l3_path_reg}")
+                print(f"在册名集补源（权威 L3）：{l3_path_reg}（{len(l3_map)} 条 L3→L1/L2）")
 
-    for tag, book, tpl in (("L3", book3, tpl3), ("L4L5", book4, tpl4)):
+    for tag, book, tpl in [("L3", book3, tpl3)] + [(f"L4L5·{b.path.stem.split('_')[-1]}", b, tpl4)
+                                                   for b in books4]:
         assert_required(result, book, tpl, tag)
         assert_type_literal(result, book, tpl, tag)
         assert_capacity(result, book, tpl, tag)
         assert_charset(result, book, tag, register)
         assert_purity(result, book, tag, register)
 
-    assert_recon(result, book3, book4, args)
+    assert_recon(result, book3, book4, args, books4, register)
+    assert_unique(result, books4)
+    assert_cross_col(result, books4, l3_map)
 
     if not args.no_extra:
-        for tag, book, tpl in (("L3", book3, tpl3), ("L4L5", book4, tpl4)):
+        for tag, book, tpl in [("L3", book3, tpl3)] + [(f"L4L5·{b.path.stem.split('_')[-1]}", b, tpl4)
+                                                       for b in books4]:
             assert_cond(result, book, tpl, tag)
             assert_enum(result, book, tpl, tag, pairs)
             assert_example_rows(result, book, tag)
