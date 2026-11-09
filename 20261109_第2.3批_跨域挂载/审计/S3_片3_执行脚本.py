@@ -805,7 +805,7 @@ def run_assertions(ctx, rows, s5rows, stats):
     ck.check(ok5, 'A5',
              'R-N5 ^[一-龥A-Za-z0-9_]+$ 四列闭合校验：违规 ' + str(len(bad_names))
              + '；引用在册名保真例外 ' + str(len(preserved)) + ' 条'
-             + ('：' + '；'.join(f'{c}=「{v}」' for c, v in preserved[:16]) if preserved else '')
+             + ('：' + '；'.join(f'{c}=「{v}」' for c, v in preserved) if preserved else '')
              + ('；违规=' + str(bad_names[:3]) if bad_names else ''))
 
     # F6/Q9 —— A6 向量通道结构性 0 ＋ 可执行版本判据（禁恒真）
@@ -889,7 +889,7 @@ def run_assertions(ctx, rows, s5rows, stats):
             zero_attr.append((r['表英文名称'], srf[0]['attr']))
     ck.check(not mid_bad and not low_in and struct_ok, 'A11',
              f'attr<TH_ATTR_MID {TH["TH_ATTR_MID"]} 候选不得入中置信：违例 {len(mid_bad)}'
-             f'（引擎判定面；政策裁定行 {len(stay_rows)} 行单列留痕）；'
+             f'（引擎判定面；政策裁定行 {len(stay_rows)} 行单列留痕，政策行依 R-A37 @bdb2bd4）；'
              f'attr<TH_ATTR_LOW 行入定挂面：{len(low_in)}；attr<0.05 弱属性候选 {len(zero_attr)} 行'
              f'全部转S5；去常量结构：同库既有权重={W["db"]:.2f}（0.00=旁证），'
              f'路径分层最大档 {max(w for _, w in PATH_TIERS):.2f}<1.0，comp 探针失配 {probe_bad}；'
@@ -928,7 +928,8 @@ def run_assertions(ctx, rows, s5rows, stats):
     ck.check(not dcn and not den, 'A13',
              f'SKEL 与固定席@5b5818d 逐词 diff：CN 多/少 {sorted(dcn) if dcn else 0}，'
              f'EN 差 {sorted(den) if den else 0}（须双 0）；'
-             f'「唯一标识/是否可用」未入掩码表——固定席亦未入库，由 TH_CI=3＋TH_MINOR=2 门控拦阻'
+             f'「唯一标识/是否可用」未入掩码表——固定席亦未入库，依据 R-A38 @bdb2bd4，'
+             f'由 TH_CI=3＋TH_MINOR=2 门控拦阻'
              f'（逐词 diff=0 优先，不凭印象增删）；注入反例：掩码表增词「唯一标识」→ diff≠0 → 返红')
 
     # F3.4 —— A14 chain_jit_schedule 两路并存转 S5，不单独定挂
