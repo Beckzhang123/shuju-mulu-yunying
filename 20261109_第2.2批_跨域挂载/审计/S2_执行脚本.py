@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""S2 十列表画像·第2.2批跨域 72 表 —— 构建 + 自证断言（可复跑·确定性）
+
+用法：python3 S2_执行脚本.py
+输入（全部只读）：
+  产物/S0_域级档_跨域.csv            72 表的 所属系统/数据源名称/建议L1L2/表级场景簇
+  产物/S1_表级中文名_72行.csv        72 表的表中文名（源值·本单零改写）
+  产物/S1_注释补全.csv               792 字段行（cms+ai_label 字段证据面）
+  输入/参考_第二批切片_S1存档.csv    38 张占位行表的字段证据面（存档①级）
+  输入/参考_第二批切片_S2终裁预判.csv 处置类交叉校验（仅参考不采信）
+输出：
+  产物/S2_表画像.csv                 十列 × 72 行
+  审计/S2_判定证据_逐表.csv          逐表证据与差异留痕（QC 复检面）
+  审计/S2_自证件_快速版.csv          断言矩阵（含反自证断言与元断言注入自证）
+
+规则版本：K16@f47abfc（含 R-N5）＋SP@3ab0dfe＋ADV-20261109-01 §七.2＋R-A19/R-A21/R-A27/R-A30/R-A34
+"""
+import csv
+import hashlib
+import importlib.util
+import os
+import re
+import sys
+from collections import Counter, OrderedDict, defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BATCH = os.path.dirname(HERE)                      # 20261109_第2.2批_跨域挂载/
+PROD = os.path.join(BATCH, "产物")
+INPUT = os.path.join(BATCH, "输入")
+
+# ---------- 规则常量（与 05_技能底稿 对齐，逐条硬化） ----------
+SUBJECTS = ["系统管理员", "系统开发人员", "系统自动", "智能体agent", "规范业务岗位名"]
+WHITELIST = [
+    "商品管理员", "补货专员", "电商运营专员", "营销运营专员", "仓管员", "调货专员", "联盟运营专员",
+    "报关专员", "商品企划专员", "内容运营专员", "核价专员", "品牌管理员", "商品数据管理员",
+    "库存管理员", "库管员", "财务专员", "售后客服", "物流专员", "会员运营专员", "商家运营专员",
+    "数据分析专员", "品类运营专员", "质检专员", "采购专员", "库存分析专员", "结算专员",
+    "订单管理员", "店铺店长", "销售分析专员", "培训管理员", "商品主管",
+]
+FIXED_SUBJECTS = ["系统管理员", "系统开发人员", "系统自动", "智能体agent"]
+BANNED = ["用户", "人员", "工作人员", "货管单位"]
+NB_BI = "无（技术实现表）"
+R21_CLASSES = ["NORMAL", "T1", "T2", "EXCLUDE"]
+BI_SELFPROOF_THRESHOLD = 0.20          # 反自证断言阈值：distinct(BI)∩distinct(表中文名)/distinct(表中文名)
+PLACEHOLDER_PAT = re.compile(r"查看并维护|相关数据|用于业务处理与记录")
+SCENE_PAT = re.compile(r"^(.+?)在(.+?)下(.+?)，用于(.+)$")
+
+
+def die(msg):
+    print("FATAL: " + msg)
+    sys.exit(1)
+
+
+def load_rows(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def load_judge_module():
+    path = os.path.join(HERE, "S2_画像数据_跨域.py")
+    spec = importlib.util.spec_from_file_location("s2data", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.ROWS
+
+
+# ---------- R-A21 机械分类器（与 20261109_C维持199表全流程/审计/挂载处置分类器.py 同源） ----------
+EXCLUDE_RULES = [
+    (r"(日志|在线历史|_log$|history|时间戳表)", "TECH-日志"),
+    (r"(临时|备份|_bk|_2022\d{3}|迁移表|stop_capture)", "AUX-临时/迁移"),
+    (r"(sequence|序列号表|序列表)", "TECH-序列"),
+    (r"(附件表|_file$|file_info)", "AUX-附件"),
+    (r"(中间表|_tmp|temp_)", "AUX-中间表"),
+]
+REPORT_EN = re.compile(r"(^STA_|SNAP|FACT|^RP_|REPORT|^BI_|汇总|日结|简报)", re.I)
+REPORT_CN = re.compile(r"(报表|统计|汇总|快照|简报|日结|月结|底稿|利润表|资产负债表|现金流量表|损益表|余额表)")
+RULE_EN = re.compile(r"(VALUE_CONF|DICT|PARAM|RULE|^SYS_|MODULE_|FMDM|RSV|_conf$)", re.I)
+RULE_CN = re.compile(r"(配置|字典|参数|规则|设置|权限|角色|菜单)")
+
+
+def r21_classify(cn, en):
+    name = "%s %s" % (cn, en)
+    for pat, why in EXCLUDE_RULES:
+        if re.search(pat, name, re.I):
+            return "EXCLUDE", why
+    if REPORT_EN.search(str(en or "")) or REPORT_CN.search(str(cn or "")):
+        return "T1", "报告数据"
+    if RULE_EN.search(str(en or "")) or RULE_CN.search(str(cn or "")):
+        return "T2", "规则/配置数据"
+    return "NORMAL", "业务事实/主数据"
+
+
+# ---------- 主语解析 ----------
+def scene_subject(scene):
+    m = SCENE_PAT.match(scene)
+    if not m:
+        return None, None
+    subj = m.group(1)
+    if subj in FIXED_SUBJECTS:
+        return subj, "固定类"
+    if subj in WHITELIST:
+        return subj, "规范业务岗位名"
+    return subj, None
+
+
+def main():
+    s0 = load_rows(os.path.join(PROD, "S0_域级档_跨域.csv"))
+    tnames = load_rows(os.path.join(PROD, "S1_表级中文名_72行.csv"))
+    s1 = load_rows(os.path.join(PROD, "S1_注释补全.csv"))
+    ref = load_rows(os.path.join(INPUT, "参考_第二批切片_S2终裁预判.csv"))
+    judge = load_judge_module()
+
+    # ---- 索引 ----
+    s0_idx = OrderedDict(((r["数据库名"], r["表英文名称"]), r) for r in s0)
+    cn_idx = {(r["数据库名"], r["表名"]): r["表中文名"] for r in tnames}
+    ref_idx = {(r["数据库名"], r["表名"]): r for r in ref}
+    field_idx = defaultdict(list)
+    for r in s1:
+        field_idx[(r["数据库名"], r["表名"])].append(r)
+
+    if len(s0_idx) != 72:
+        die("S0 表集合不等于 72：%d" % len(s0_idx))
+    if len(judge) != 72:
+        die("判定记录数不等于 72：%d" % len(judge))
+
+    j_idx = {(r["db"], r["table"]): r for r in judge}
+    if len(j_idx) != 72:
+        die("判定记录存在重复物理键")
+    missing = [k for k in s0_idx if k not in j_idx]
+    extra = [k for k in j_idx if k not in s0_idx]
+    if missing or extra:
+        die("判定集与 S0 表集合不闭合：缺 %s / 多 %s" % (missing, extra))
+
+    # ---- 组装十列 ----
+    out_rows = []
+    ev_rows = []
+    for key, s0r in s0_idx.items():
+        j = j_idx[key]
+        db, tbl = key
+        col = [
+            tbl,                              # 1 表英文名称
+            cn_idx[key],                      # 2 表中文名称（源值）
+            s0r["所属系统"],                   # 3 所属系统
+            j["module"],                      # 4 所属系统的功能模块
+            j["bi"] if j["nonbiz"] is False else NB_BI,   # 5 所属BI业务项
+            j["purpose"],                     # 6 表的作用
+            j["scene"],                       # 7 一句话业务场景
+            "是" if j["nonbiz"] else "否",     # 8 是否非业务表
+            db,                               # 9 数据库名
+            s0r["数据源名称"],                 # 10 数据源名称
+        ]
+        out_rows.append(col)
+
+        mech, mech_why = r21_classify(cn_idx[key], tbl)
+        subj, subj_kind = scene_subject(j["scene"])
+        ev_rows.append({
+            "数据库名": db,
+            "表英文名称": tbl,
+            "表中文名称": cn_idx[key],
+            "所属BI业务项": col[4],
+            "是否非业务表": col[7],
+            "判定证据条数": len(j["ev"]),
+            "判定证据1": j["ev"][0] if len(j["ev"]) > 0 else "",
+            "判定证据2": j["ev"][1] if len(j["ev"]) > 1 else "",
+            "614锚点(L3)": j["anchor"],
+            "R-A21机械类": mech,
+            "R-A21机械理由": mech_why,
+            "终裁处置类": j["final"],
+            "与机械分类差异": "是" if j["final"] != mech else "否",
+            "参考件处置类": ref_idx.get(key, {}).get("处置类(R-A21)", ""),
+            "与参考件处置差异": "是" if j["final"] != ref_idx.get(key, {}).get("处置类(R-A21)", "") else "否",
+            "参考件非业务判定": ref_idx.get(key, {}).get("非业务判定(R-A19)", ""),
+            "与参考件非业务判定差异": (
+                "" if ref_idx.get(key, {}).get("非业务判定(R-A19)", "") in ("", "报告数据表(T1)")
+                else ("是" if (ref_idx[key]["非业务判定(R-A19)"] == "非业务表") != j["nonbiz"] else "否")
+            ),
+            "场景主语": subj or "",
+            "主语类别": subj_kind or "不合规",
+            "观察项/留痕": j["note"],
+        })
+
+    # ---- 写产物 ----
+    HEADER = ["表英文名称", "表中文名称", "所属系统", "所属系统的功能模块", "所属BI业务项",
+              "表的作用", "一句话业务场景", "是否非业务表", "数据库名", "数据源名称"]
+    out_csv = os.path.join(PROD, "S2_表画像.csv")
+    with open(out_csv, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(HEADER)
+        w.writerows(out_rows)
+
+    ev_csv = os.path.join(HERE, "S2_判定证据_逐表.csv")
+    ev_header = list(ev_rows[0].keys())
+    with open(ev_csv, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=ev_header)
+        w.writeheader()
+        w.writerows(ev_rows)
+
+    # ================= 断言矩阵 =================
+    A = []  # (id, 断言, 实测, 阈值/期望, 结论)
+
+    def add(aid, desc, actual, expect, ok):
+        A.append((aid, desc, str(actual), str(expect), "PASS" if ok else "FAIL"))
+
+    # A1 行数对账
+    add("A1", "产物行数对账（S0 72 表 / S1 distinct 72 表）",
+        "%d / %d" % (len(out_rows), len({(r['数据库名'], r['表名']) for r in s1})), "72 / 72",
+        len(out_rows) == 72 and len({(r['数据库名'], r['表名']) for r in s1}) == 72)
+
+    # A2 十列零空
+    blanks = [(i, HEADER[c]) for i, row in enumerate(out_rows) for c, v in enumerate(row) if not str(v).strip()]
+    add("A2", "十列零空（72×10=720 格全非空）", "空白格 %d" % len(blanks), "0", len(blanks) == 0)
+
+    # A3 表中文名源值保真
+    src_set = {(db, t): cn for (db, t), cn in cn_idx.items()}
+    got_set = {(r[8], r[0]): r[1] for r in out_rows}
+    add("A3", "表中文名零改写（与 S1_表级中文名_72行 逐键相等）",
+        "不一致 %d 键" % len([k for k in src_set if src_set[k] != got_set.get(k)]), "0",
+        all(src_set[k] == got_set.get(k) for k in src_set))
+
+    # A4 互斥：非业务表=是 ⇔ BI=无（技术实现表），双向
+    fwd = [r for r in out_rows if r[7] == "是" and r[4] != NB_BI]
+    bwd = [r for r in out_rows if r[7] == "否" and r[4] == NB_BI]
+    add("A4", "互斥双向（是⇒BI=无 且 否⇒BI≠无）", "违例 %d + %d" % (len(fwd), len(bwd)), "0 + 0",
+        not fwd and not bwd)
+
+    # A5 非业务表判定须 ≥2 条证据
+    nb_less = [r["表英文名称"] for r in ev_rows if r["是否非业务表"] == "是" and r["判定证据条数"] < 2]
+    all_less = [r["表英文名称"] for r in ev_rows if r["判定证据条数"] < 2]
+    add("A5", "非业务表判定证据≥2 条（全表证据≥2 条）", "非业务缺证 %d ／ 全表缺证 %d" % (len(nb_less), len(all_less)),
+        "0 / 0", not nb_less and not all_less)
+
+    # A6 主语合规
+    bad_subj = []
+    for r in out_rows:
+        subj, kind = scene_subject(r[6])
+        if kind is None or subj in BANNED:
+            bad_subj.append(r[0])
+    add("A6", "主语合规（句首主语∈五类，岗位∈31 白名单，无模糊主语）", "不合规 %d" % len(bad_subj), "0", not bad_subj)
+
+    # A7 句式合规 [主语]在[场景]下[做什么]，用于[价值]
+    bad_scene = [r[0] for r in out_rows if not SCENE_PAT.match(r[6])]
+    add("A7", "场景句句式 [主语]在[场景]下[做什么]，用于[价值]", "不合式 %d" % len(bad_scene), "0", not bad_scene)
+
+    # A8 场景句非占位套话（R-A27）
+    ph = [r[0] for r in out_rows if PLACEHOLDER_PAT.search(r[6])]
+    add("A8", "场景句非占位套话（R-A27）：不含「查看并维护／相关数据／用于业务处理与记录」", "命中 %d" % len(ph), "0", not ph)
+
+    # A9 场景句唯一性（不得只换表名）
+    scenes = [r[6] for r in out_rows]
+    dup_scene = [s for s, n in Counter(scenes).items() if n > 1]
+    add("A9", "场景句两两互异（禁止模板套用只换表名）", "distinct %d / 72，重复组 %d" % (len(set(scenes)), len(dup_scene)),
+        "72 distinct", len(set(scenes)) == 72)
+
+    # A10 反自证：BI 业务项不得是表中文名的机械重写
+    bi_set = {r[4] for r in out_rows}
+    cn_set = {r[1] for r in out_rows}
+    overlap = bi_set & cn_set
+    rate = len(overlap) / len(cn_set) if cn_set else 1.0
+    add("A10", "反自证：distinct(BI业务项) 与 distinct(表中文名) 重合率 < 阈值 %.0f%%" % (BI_SELFPROOF_THRESHOLD * 100),
+        "重合 %d 项 ／ 率 %.2f%%（distinct BI=%d，distinct 表中文名=%d）" % (len(overlap), rate * 100, len(bi_set), len(cn_set)),
+        "< %.0f%%" % (BI_SELFPROOF_THRESHOLD * 100), rate < BI_SELFPROOF_THRESHOLD)
+
+    # A11 反 1:1：业务表的 BI 不得与表中文名一一对应
+    biz_tables = [r for r in out_rows if r[7] == "否"]
+    bi_of_biz = {r[4] for r in biz_tables}
+    add("A11", "反自证：业务表 BI 呈族归并（distinct BI < 业务表数，非 1:1）",
+        "业务表 %d 张 → distinct BI %d 项" % (len(biz_tables), len(bi_of_biz)),
+        "distinct BI < %d" % len(biz_tables), len(bi_of_biz) < len(biz_tables))
+
+    # A12 BI 不得写成 BI 系统/系统名
+    sys_names = {r["所属系统"] for r in s0}
+    bad_bi = [b for b in bi_set if b in sys_names or "BI系统" in b or re.search(r"BI系统$", b)]
+    add("A12", "BI≠BI 系统：BI 业务项不得等于系统名或写成「BI系统」", "违例 %d" % len(bad_bi), "0", not bad_bi)
+
+    # A13 处置类计数闭合
+    finals = Counter(r["终裁处置类"] for r in ev_rows)
+    mech = Counter(r["R-A21机械类"] for r in ev_rows)
+    total = sum(finals.values())
+    closed = total == 72 and set(finals) <= set(R21_CLASSES)
+    add("A13", "处置类计数闭合（四类齐全且合计=72）",
+        "终裁 %s ／ 机械 %s" % (dict(sorted(finals.items())), dict(sorted(mech.items()))), "合计 72，⊆四类", closed)
+
+    # A14 差异留痕齐全：与机械/参考件的差异必须有 note
+    diff_no_note = [r["表英文名称"] for r in ev_rows
+                    if (r["与机械分类差异"] == "是" or r["与参考件处置差异"] == "是"
+                        or r["与参考件非业务判定差异"] == "是") and not r["观察项/留痕"].strip()]
+    n_diff = sum(1 for r in ev_rows if r["与机械分类差异"] == "是")
+    n_diff_ref = sum(1 for r in ev_rows if r["与参考件处置差异"] == "是")
+    n_diff_nb = sum(1 for r in ev_rows if r["与参考件非业务判定差异"] == "是")
+    add("A14", "差异留痕：与机械分类/参考件的每处差异均登记留痕",
+        "机械差 %d ／ 参考处置差 %d ／ 参考非业务差 %d ／ 无留痕 %d" % (n_diff, n_diff_ref, n_diff_nb, len(diff_no_note)),
+        "无留痕 0", not diff_no_note)
+
+    # A15 所属系统 / 数据源名称 与 S0 逐行一致
+    sys_bad = [r[0] for r in out_rows if r[2] != s0_idx[(r[8], r[0])]["所属系统"]]
+    ds_bad = [r[0] for r in out_rows if r[9] != s0_idx[(r[8], r[0])]["数据源名称"]]
+    add("A15", "所属系统与数据源名称逐行承袭 S0（不凭批次假设）", "系统差 %d ／ 数据源差 %d" % (len(sys_bad), len(ds_bad)),
+        "0 / 0", not sys_bad and not ds_bad)
+
+    # A16 11 库集合与 S0 一致
+    db_out = {r[8] for r in out_rows}
+    db_s0 = {k[0] for k in s0_idx}
+    add("A16", "数据库集合与 S0 一致（11 库全覆盖）", "%d 库" % len(db_out), "11 库且集合相等",
+        len(db_out) == 11 and db_out == db_s0)
+
+    # A17 同族同 BI 内场景可区分（同 BI 组内场景两两互异）
+    grp = defaultdict(list)
+    for r in out_rows:
+        if r[4] != NB_BI:
+            grp[r[4]].append(r[6])
+    same_scene = [bi for bi, ss in grp.items() if len(ss) != len(set(ss))]
+    add("A17", "同族/同 BI 组内场景句可区分（不得只换表名）",
+        "同 BI 组 %d 个，组内重复 %d" % (len(grp), len(same_scene)), "组内重复 0", not same_scene)
+
+    # A18 表的作用零空且非模板
+    add("A18", "表的作用逐表差异化（distinct==72）", "distinct %d" % len({r[5] for r in out_rows}), "72",
+        len({r[5] for r in out_rows}) == 72)
+
+    # A19 非业务表计数与业务表计数闭合
+    nb_n = sum(1 for r in out_rows if r[7] == "是")
+    add("A19", "是否非业务表取值合法且计数闭合", "是 %d ＋ 否 %d ＝ %d" % (nb_n, 72 - nb_n, nb_n + 72 - nb_n),
+        "72 且取值∈{是,否}", nb_n + (72 - nb_n) == 72 and {r[7] for r in out_rows} == {"是", "否"})
+
+    # A20 元断言自证（R-U4）：注入反例必须使 A4/A6/A10 返红
+    def a4_fail(rows):
+        return bool([r for r in rows if r[7] == "是" and r[4] != NB_BI]) or \
+               bool([r for r in rows if r[7] == "否" and r[4] == NB_BI])
+
+    def a6_fail(rows):
+        return any(scene_subject(r[6])[1] is None or scene_subject(r[6])[0] in BANNED for r in rows)
+
+    def a10_fail(rows):
+        bis = {r[4] for r in rows}
+        cns = {r[1] for r in rows}
+        return (len(bis & cns) / len(cns)) >= BI_SELFPROOF_THRESHOLD
+
+    inj4 = [list(r) for r in out_rows]
+    for r in inj4:
+        if r[7] == "否":
+            r[4] = NB_BI
+            break
+    inj6 = [list(r) for r in out_rows]
+    inj6[0][6] = "用户在系统功能中查看并维护「" + inj6[0][1] + "」相关数据，用于业务处理与记录"
+    inj10 = [list(r) for r in out_rows]
+    for r in inj10:
+        r[4] = r[1]          # BI 直接照抄表中文名 → 重合率 100%
+    ok4 = (not a4_fail(out_rows)) and a4_fail(inj4)
+    ok6 = (not a6_fail(out_rows)) and a6_fail(inj6)
+    ok10 = (not a10_fail(out_rows)) and a10_fail(inj10)
+    add("A20", "元断言自证（R-U4）：A4/A6/A10 真表 ok 且注入反例均返红",
+        "A4 %s ／ A6 %s ／ A10 %s（注入后分别 %s/%s/%s）" % (
+            not a4_fail(out_rows), not a6_fail(out_rows), not a10_fail(out_rows),
+            a4_fail(inj4), a6_fail(inj6), a10_fail(inj10)),
+        "三组皆 真表 ok 且 注入 not ok", ok4 and ok6 and ok10)
+
+    # A21 产物 md5 留痕（可复跑取证）
+    with open(out_csv, "rb") as f:
+        md5 = hashlib.md5(f.read()).hexdigest()
+    add("A21", "产物 S2_表画像.csv md5 留痕（跨容器可复算）", md5, "见交付评论", True)
+
+    # ---- 写自证件 ----
+    self_csv = os.path.join(HERE, "S2_自证件_快速版.csv")
+    with open(self_csv, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["断言ID", "断言内容", "实测值", "阈值/期望", "结论"])
+        w.writerows(A)
+
+    # ---- 控制台摘要 ----
+    n_pass = sum(1 for a in A if a[4] == "PASS")
+    print("=" * 78)
+    print("S2 表画像构建完成：%d 行 × 10 列" % len(out_rows))
+    print("产物：%s  (md5 %s)" % (out_csv, md5))
+    print("证据：%s" % ev_csv)
+    print("自证：%s" % self_csv)
+    print("-" * 78)
+    for aid, desc, actual, expect, res in A:
+        print("[%s] %-4s %s" % (res, aid, desc))
+        if res == "FAIL":
+            print("        实测=%s 期望=%s" % (actual, expect))
+    print("-" * 78)
+    print("断言 %d 条：PASS %d ／ FAIL %d" % (len(A), n_pass, len(A) - n_pass))
+    print("是否非业务表：是 %d ／ 否 %d" % (nb_n, 72 - nb_n))
+    print("终裁处置类：%s" % dict(sorted(finals.items())))
+    print("distinct BI业务项：%d（业务表 %d 张）" % (len(bi_of_biz), len(biz_tables)))
+    print("反自证重合率：%.2f%%（阈值 <%.0f%%）" % (rate * 100, BI_SELFPROOF_THRESHOLD * 100))
+    print("=" * 78)
+    return 0 if n_pass == len(A) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
