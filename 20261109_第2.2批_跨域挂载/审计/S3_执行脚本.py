@@ -1249,11 +1249,66 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
         return dict(V, s5_rows=L)
 
     # ---------- A20 元断言（跑在 harness 上；不自证、不自豁免） ----------
-    # 自指面（对应 FAIL-1 的「A20 自己也要可失败」）：
-    #   · A20 不读任何断言的说明文字（`注入反例自测` 列由本 harness 实测生成，不是输入）；
-    #   · 它的输入是 V['specs']（断言集本体，含各家 ev 与 muts）＋ V 的数据面；
-    #   · 它把**自己**也交给同一个 harness：mut #2 把 A20 自己的 ev 换成字面量 True，
-    #     若 A20 真是恒真项，harness 就观察不到「真→假」的翻转，A20 自己判 FAIL。
+    # 自指面（MUL-213 第5轮·qc D1 销项，第4轮写法被实证证伪）：
+    #   第4轮注释与自证件曾写「_mut_const('A20') 把本行 ev 换成恒真 → 本行 FAIL」。**实测不成立**：
+    #   ev_a20 的值取自 _audit_all（遍历**他人** spec），自身 ev 换成常量后求值仍是 True，与基准同值，
+    #   无从翻转；真正让 A20 转红的是 A9 那两发。把他人翻红记成「自指已验」，正是本单要消灭的自述失真。
+    #   故本轮改为**固定坏样本自测**：判据体拆成纯函数 _a20_bad ＋ 4 个已知坏样本，
+    #   每个样本必须被判 False；任一内部支路被删／被放宽，对应样本即「未被拦下」→ A20 转红。
+    def _a20_bad(audit, expect, mutless):
+        """A20 判据本体（纯函数）。audit=[(编号,base_ok,flips,err)]；expect=应被覆盖的编号集；
+        mutless=未注册任何突变的断言编号。返回漏洞清单（空 = 无漏洞）。"""
+        bad = []
+        for no, base_ok, flips, err in audit:
+            if base_ok is None:
+                bad.append('%s(%s)' % (no, err))
+            elif not base_ok:
+                bad.append('%s(基准已 FAIL)' % no)
+            elif not flips:
+                bad.append('%s(无突变可翻红)' % no)
+        covered = {no for no, _, _, _ in audit}
+        if covered != set(expect):
+            bad.append('覆盖集不符(缺 %s／多 %s)' % (sorted(set(expect) - covered),
+                                                sorted(covered - set(expect))))
+        if mutless:
+            bad.append('无已注册突变：' + '/'.join(sorted(mutless)))
+        return bad
+
+    # 固定坏样本：每个只触发 **_a20_bad 的一条支路**，据此把各支路钉成承重面。
+    # ① 断言恒真且无翻转      → 只由 `elif not flips` 拦下
+    # ② 断言未注册任何突变    → 只由 `if mutless` 拦下（fixture 让该分支不再是死分支）
+    # ③ 实测覆盖集缺一条      → 只由 `covered != expect` 拦下
+    SELFTEST = [
+        dict(name='①断言恒真且无翻转', audit=[('X1', True, [], None)], expect=['X1'], mutless=[]),
+        dict(name='②断言未注册任何突变', audit=[('X2', True, ['m'], None)], expect=['X2'], mutless=['X2']),
+        dict(name='③实测覆盖集缺一条', audit=[('X3', True, ['m'], None)], expect=['X3', 'X4'], mutless=[]),
+    ]
+    REQ_SELFTEST = tuple(s['name'] for s in SELFTEST)
+
+    def _selftest4(V):
+        """④ 登记表伪造条目：A22 必须判红。删除 A22 的 `reg == drift` 项后此样本即失守 → A20 转红。"""
+        forged = dict(table='__SELFTEST_FORGED__', name_dedup=999, path_aware=2,
+                      cause='自测样本', registered='自测样本')
+        try:
+            ok, _ = ev_a22(dict(V, registry=list(V['registry']) + [forged]))
+        except Exception:
+            return False          # 求值崩溃不许算「已拦下」
+        return not ok
+
+    def _selftest(V):
+        """固定坏样本自测：返回未被拦下的样本。空 = 4/4 全部按预期判 False。"""
+        bad = []
+        names = [s['name'] for s in V['selftest']]
+        for r in REQ_SELFTEST:
+            if r not in names:
+                bad.append('自测样本缺失：' + r)
+        for smp in V['selftest']:
+            if not _a20_bad(smp['audit'], smp['expect'], smp['mutless']):
+                bad.append('自测样本未被拦下：' + smp['name'])
+        if not _selftest4(V):
+            bad.append('自测样本未被拦下：④登记表伪造条目')
+        return bad
+
     def _flip_check(no, V):
         """对 V['specs'] 里编号为 no 的断言：基准 ok 及其已注册突变下的翻转。
         返回 (base_ok, flips, base_err, detail)；找不到该断言返回 (None,...)。"""
@@ -1292,29 +1347,14 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
         return out
 
     def ev_a20(V):
-        """A20 的判据：**依据**逐条翻转实测表（外部见证）求值，不读任何断言自述的结论。
-        自指面：V['specs'] 里含 A20 自身；_mut_const('A20') 把本行 ev 换成字面量 True 后，
-        装配器观察不到本行的「真→假」翻转 → 本行 FAIL。A20 不给自己任何豁免分支。"""
-        bad = []
+        """A20 判据 = 真实数据的逐条翻转实测表（外部见证）＋ 固定坏样本自测（4/4 必须判 False）。
+        它不读任何断言的说明文字，也不给自己白名单分支。"""
         audit = _audit_all(V)
-        for no, base_ok, flips, err in audit:
-            if base_ok is None:
-                bad.append('%s(%s)' % (no, err))
-            elif not base_ok:
-                bad.append('%s(基准已 FAIL)' % no)
-            elif not flips:
-                bad.append('%s(无突变可翻红)' % no)
-        # 反向：实测表必须恰好覆盖 SPECS 中除自身外的每一条（不多不少）
-        covered = {no for no, _, _, _ in audit}
-        expect = {sp['编号'] for sp in V['specs'] if sp['编号'] != 'A20'}
-        if covered != expect:
-            bad.append('覆盖集不符(缺 %s／多 %s)' % (sorted(expect - covered), sorted(covered - expect)))
-        # 反向：每条断言的已注册突变数必须 ≥1（没注册突变的断言不许评 PASS 后混过去）
-        empty = [sp['编号'] for sp in V['specs'] if sp['编号'] != 'A20' and not sp['muts']]
-        if empty:
-            bad.append('无已注册突变：' + '/'.join(empty))
-        return (not bad), ('依据为逐条翻转实测表（%d 条）；漏洞 %d 条%s' % (
-            len(audit), len(bad), '：' + '、'.join(bad) if bad else '（含 A20 自身：恒真注入可令本行转红）'))
+        expect = [sp['编号'] for sp in V['specs'] if sp['编号'] != 'A20']
+        mutless = [sp['编号'] for sp in V['specs'] if sp['编号'] != 'A20' and not sp['muts']]
+        bad = _a20_bad(audit, expect, mutless) + _selftest(V)
+        return (not bad), ('依据为逐条翻转实测表（%d 条）＋固定坏样本自测 4 类；漏洞 %d 条%s' % (
+            len(audit), len(bad), '：' + '、'.join(bad) if bad else ''))
 
     def _mut_const(no):
         """把编号为 no 的断言的 ev 换成字面量 True，说明文字原样保留 —— 即 qc 对 A9 做的那一发。"""
@@ -1328,33 +1368,57 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
             return dict(V, specs=specs)
         return f
 
-    spec('A20', '元断言自证（R-U4·可机验）：每条断言（含 A20 自身）在已注册数据突变下 ok 由真翻假；说明文字不计',
-         ev_a20, '23 条全部 ≥1 处翻红；说明列不采信',
+    def _mut_selftest_green(V):
+        """把自测样本①改成「可拦下」形态（假绿）：样本不再被判 False → A20 必须转红。"""
+        smp = list(V['selftest'])
+        smp[0] = dict(smp[0], audit=[('X1', True, ['m'], None)])
+        return dict(V, selftest=smp)
+
+    def _mut_selftest_widen(V):
+        """把自测样本③的期望覆盖集放宽到与实际一致（假绿）→ A20 必须转红。"""
+        smp = list(V['selftest'])
+        smp[2] = dict(smp[2], expect=['X3'])
+        return dict(V, selftest=smp)
+
+    def _mut_selftest_drop(V):
+        """从样本集里摘掉样本②（少了一类自测）→ A20 必须转红。"""
+        return dict(V, selftest=[s for s in V['selftest']
+                                 if s['name'] != '②断言未注册任何突变'])
+
+    spec('A20', '元断言自证（R-U4·可机验）：真实数据的逐条翻转实测表无漏洞 ＋ 固定坏样本自测 4/4 全部判 False；说明文字不计',
+         ev_a20, '翻转实测表 22 条无漏洞；坏样本 ①恒真无翻转／②无已注册突变／③覆盖缺条／④登记表伪造 全部被拦下',
          [('A9 条件替换为字面量 True（保留说明）', _mut_const('A9')),
-          ('A20 自身条件替换为字面量 True', _mut_const('A20')),
           ('摘掉 A9 的全部已注册突变', lambda V: dict(V, specs=[
-              dict(s, muts=[]) if s['编号'] == 'A9' else s for s in V['specs']]))],
-         '自指面：本断言自身也注册在 V[specs] 中受同一 harness 检验；读说明文字不计，故任何断言（含本行）退化为恒真时立即被点名')
+              dict(s, muts=[]) if s['编号'] == 'A9' else s for s in V['specs']])),
+          ('坏样本①改为可拦下形态（假绿）', _mut_selftest_green),
+          ('坏样本③期望覆盖集放宽（假绿）', _mut_selftest_widen),
+          ('坏样本②从样本集摘除', _mut_selftest_drop)],
+         '自指面＝固定坏样本自测（4 类各钉一条支路），不再使用「对自身 spec 施加数据突变」这一不可翻转的写法')
 
     # ---------------- 组装快照并求值 ----------------
     V0 = dict(out_rows=list(out_rows), s5_rows=p_s5_rows, s2_rows=list(s2),
-              registry=list(_SUBTREE_KNOWN_DRIFT), specs=SPECS)
+              registry=list(_SUBTREE_KNOWN_DRIFT), specs=SPECS, selftest=list(SELFTEST))
     A = []
     # 「注入反例自测」列的实测依据统一来自本 harness（外部见证），A20 的结论也由此推导。
     # A20 同理：对它**自身**做一次翻转检查（核心看 mut「自身条件替换为字面量 True」）
-    a20_self = _flip_check('A20', V0)
+    a20_self = _flip_check('A20', V0)      # 本行 ev 被换成常量时无人可翻 → 该检查即检出「A20 自身被削弱」
+    a20_fx = _selftest(V0)                 # 固定坏样本自测的外部见证（独立于 ev_a20 的返回值）
     for sp in SPECS:
         try:
             ok, actual = sp['ev'](V0)
         except Exception as e:
             ok, actual = False, 'EV-ERROR:' + str(e)[:120]
         if sp['编号'] == 'A20' and ok:
-            # A20 的结论 = 外部见证（ev_a20 逐条翻转实测表）＋ 自指面翻转实测，两者都必须成立。
-            # 自指面不成立（本行条件被换成恒真后仍 PASS）→ 本行直接 FAIL，不等它自报。
-            self_ok = bool(a20_self[1])
-            if not self_ok:
+            # A20 的结论 = ①本行 ev 在已注册突变下确有翻转（否则本行自己就是恒真项）
+            #             ②固定坏样本自测 4/4 被拦下（外部见证，不经 ev_a20 返回）
+            why = []
+            if not a20_self[1]:
+                why.append('本行 ev 在已注册突变下无翻转（本行自身即恒真项）')
+            if a20_fx:
+                why.append('固定坏样本未被拦下：' + '；'.join(a20_fx[:3]))
+            if why:
                 ok = False
-                actual = '自指面未通过：本行条件恒真注入下未见翻转 → FAIL'
+                actual = '自指面未通过 → FAIL：' + '｜'.join(why)
         A.append(dict(编号=sp['编号'], 断言=sp['断言'], 期望=sp['expect'], 实测=actual,
                       结论='PASS' if ok else 'FAIL', 注入反例自测='—'))
 
@@ -1362,10 +1426,12 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
     for sp in SPECS:
         row = next(a for a in A if a['编号'] == sp['编号'])
         if sp['编号'] == 'A20':
-            row['注入反例自测'] = ('实测：%d 条断言逐条施加已注册突变、由 harness 现算翻转；本行自指面='
-                               '%s' % (len(SPECS) - 1,
-                                       '已验（自身条件恒真注入后本行转红：%s）' % '；'.join(a20_self[1])
-                                       if a20_self[1] else '未通过（自身恒真注入无翻转）'))
+            row['注入反例自测'] = ('实测：%d 条断言逐条施加已注册突变、由 harness 现算翻转；'
+                               '自指面=固定坏样本自测 %d/%d 被拦下（①恒真无翻转／②无已注册突变／'
+                               '③覆盖缺条／④登记表伪造）%s' % (
+                                   len(SPECS) - 1, 4 - len(a20_fx), 4,
+                                   '；本行 ev 的翻转来自：' + '；'.join(a20_self[1][:3]) if a20_self[1] else
+                                   '；**本行 ev 无翻转 → A20 自指面失守**'))
             continue
         base_ok, flips, err, detail = _flip_check(sp['编号'], V0)
         if err:
@@ -1423,21 +1489,38 @@ if __name__ == '__main__':
         out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
     A, M = build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out)
     fails = [a for a in A if a['结论'] == 'FAIL']
+    cert_fatal = []       # 取证链断裂（MUL-213 第5轮·qc D2 销项：fail-closed，参与 exit）
     if verify_only:
-        # 只读模式：与磁盘上已交付的自证件逐行比对，**不覆写**
+        # 只读模式：与磁盘上已交付的自证件逐行比对，**不覆写**。
+        # MUL-213 第5轮（qc D2）：旧实现三处 fail-open——① `zip(A, disk)` 行数不等时静默截断，
+        # 删掉自证件末行即可把漂移清零并判绿；② 只比「实测」，不比「注入反例自测」（该列可任意改写）；
+        # ③ 漂移不参与 exit。现三处全部转 fail-closed。
         try:
             disk = list(csv.DictReader(open(p_a, encoding='utf-8-sig')))
         except FileNotFoundError:
             disk = []
+            cert_fatal.append('自证件缺失：%s' % p_a)
         drift = []
-        for a, b in zip(A, disk):
-            if a['编号'] != b.get('编号') or a['结论'] != b.get('结论'):
+        if len(disk) != len(A):
+            cert_fatal.append('自证件行数不符：磁盘 %d 行 / 现算 %d 行（禁 zip 截断）' % (len(disk), len(A)))
+        for i, a in enumerate(A):
+            if i >= len(disk):
+                drift.append((a['编号'], '<磁盘缺行>', '现算有该行')); continue
+            b = disk[i]
+            if a['编号'] != b.get('编号'):
+                drift.append((a['编号'], b.get('编号'), '行序/编号错位')); continue
+            if a['结论'] != b.get('结论'):
                 drift.append((a['编号'], b.get('结论'), a['结论'])); continue
-            if _norm_actual(a['实测']) != _norm_actual(b.get('实测', '')):
-                drift.append((a['编号'], b.get('实测'), a['实测']))
-        print('自证件（只读比对，未写盘）:', p_a, '磁盘 %d 行 / 现算 %d 行，漂移 %d 处' % (
+            for col in ('实测', '注入反例自测'):
+                if _norm_actual(a[col]) != _norm_actual(b.get(col, '')):
+                    drift.append((a['编号'] + '·' + col, b.get(col, ''), a[col]))
+        if drift:
+            cert_fatal.append('自证件漂移 %d 处' % len(drift))
+        print('自证件（只读比对，未写盘）:', p_a, '磁盘 %d 行 / 现算 %d 行，漂移 %d 处（比对列：实测＋注入反例自测）' % (
             len(disk), len(A), len(drift)))
         if drift: print('  漂移明细:', drift[:5])
+        for m in cert_fatal:
+            print('  FAIL 取证链', m)
     else:
         with open(p_a, 'w', encoding='utf-8-sig', newline='') as f:
             w = csv.DictWriter(f, fieldnames=['编号', '断言', '期望', '实测', '结论', '注入反例自测'])
@@ -1445,7 +1528,7 @@ if __name__ == '__main__':
         print('自证件（已写盘）:', p_a)
     print('产物:', p_out)
     print('S5清单行数:', n5)
-    print('断言 %d 条，FAIL %d 条' % (len(A), len(fails)))
+    print('断言 %d 条，FAIL %d 条；取证链断裂 %d 处' % (len(A), len(fails), len(cert_fatal)))
     for a in fails: print('  FAIL', a['编号'], a['断言'], '期望', a['期望'], '实测', a['实测'])
     print('指标:', {k: (dict(v) if isinstance(v, C.Counter) else v) for k, v in M.items() if k != 'l4names'})
-    sys.exit(1 if fails else 0)
+    sys.exit(1 if (fails or cert_fatal) else 0)
