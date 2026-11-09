@@ -1,0 +1,31 @@
+﻿编号,检查面,检查项,方法,实测,期望,结论
+A0-1,A0 开检,交付 commit 本容器可独立取证,git cat-file -e,c03d582,True,PASS
+A0-2,A0 开检,产物 md5 与交付评论清单回读一致,md5 vs 评论表,不一致 0 [],0,PASS
+A1a,A 机械,行数 == 100,len(),100,100,PASS
+A1b,A 机械,十列列头不变,表头逐字,17,17 列/前10列同基版,PASS
+A1c,A 机械,变更行恰为派发单增补后允许面（13 行）,逐单元格 diff vs 基版 85c2025,rows 13 / cells 17,13 行（ADJ-32×2+D1-D4×4+N3×2+N4×5）,PASS
+A1e,A 机械,变更列仅 终裁/排除理由/仲裁依据 三列（无判定列误改）,逐单元格 diff 列集合,"['仲裁依据', '排除理由', '终裁处置']","{'仲裁依据','排除理由','终裁处置'}",PASS
+A1f,A 机械,片1/片3 零触碰,git diff --name-only 基版..交付版,0,0,PASS
+A1g,A 机械,交付 commit 白名单恰为片2 路径,git show --name-only,7,7 件且全在 20261109_第2.3批_跨域挂载/ 下,PASS
+A1d,A 机械,变更单元格归属,逐单元格 diff,"{'仲裁依据': 13, '排除理由': 2, '终裁处置': 2}",D1-D4 应含 仲裁依据 变更,PASS
+A4a,A 机械,全列无空值,strip 后判空,0,0,PASS
+A5,A 机械,非业务表=是 ⇔ BI=无（技术实现表）,跨列互斥,违例 0,0,PASS
+A6a,A 机械,终裁分布,Counter,"{'T2': 67, 'NORMAL': 19, 'EXCLUDE': 14}","{'T2':67,'NORMAL':19,'EXCLUDE':14}",PASS
+A6c,A 机械,差异件行数 == 独立复算翻转数（双向闭合）,差异件 len vs 存档对账,34 vs 34,相等,PASS
+A10,A 机械,分类器三列 == 复跑值（不回写）,三列 vs 基版逐格,变更单元格含三列 [],none,PASS
+B-D,B 语义,D1-D4 证据列 L3/L4 层级纠错已执行,614 *L3 列回源,仍错 0/4 [],0/4,PASS
+B-N1,B 语义,N1 观察项 O3 影响行错列纠正,O3 名单 ∩ 独立复算 17 组,错列残留=False,False,PASS
+B-N1b,B 语义,N1 同源：O3 证据内嵌计数与实况一致,观察项文本 vs Counter(终裁),文本含「69 行」=False；实况 T2=67,一致 67,PASS
+B-N4,B 语义,N4 快照族 5 行〔偏离 R-A34a·提 QC 裁〕→〔ADJ-31/R-A35 已裁〕,仲裁依据子串,"5/5 [True, True, True, True, True]",5/5,PASS
+B-N3,B 语义,N3 两行补「不适用 R-A34b」说明或新增 O7,仲裁依据子串 + 观察项 O7,bas_photo_maintence=True;uc_user_online=True；O7 存在=False,两行 True 或 O7 存在,PASS
+B-ADJ32-portal,B 语义,portal.por_bpc_msg_record 终裁 EXCLUDE 且 R-A36⑤ 成立,字段回源逐键比,终裁=EXCLUDE；③零单号=True；②零规则键=True；④内容键=1,EXCLUDE + ③②不中 + ④<2,PASS
+B-ADJ32-portal-x,B 语义,portal 排除理由/仲裁依据已回填且非「不适用」,列值检查,排除理由前缀=TECH-推送状态：字段；含ADJ-32=True,TECH- + 含 ADJ-32,PASS
+B-ADJ32-portal_02,B 语义,portal_02.por_bpc_msg_record 终裁 EXCLUDE 且 R-A36⑤ 成立,字段回源逐键比,终裁=EXCLUDE；③零单号=True；②零规则键=True；④内容键=1,EXCLUDE + ③②不中 + ④<2,PASS
+B-ADJ32-portal_02-x,B 语义,portal_02 排除理由/仲裁依据已回填且非「不适用」,列值检查,排除理由前缀=TECH-推送状态：字段；含ADJ-32=True,TECH- + 含 ADJ-32,PASS
+B-ADJ32-fam,B 语义,镜像族成员终裁同改且一致性列不倒退,族内观察行,成员终裁含 EXCLUDE=True；一致性=一致（逐对 21/21）,EXCLUDE + 一致（逐对 21/21）,PASS
+B-O5,B 语义,O5/O1 已登记裁定状态（ADJ-32/ADJ-31 已裁）,观察项 类别+建议 文本,O5 类别=判据边界·已由 ADJ-32 裁定；O1 类别=判据偏离·已由 ADJ-31 裁定,含「已由 ADJ-31／ADJ-32 裁定」,PASS
+A-自证,A 机械,自证件断言 37 条全 PASS（交付版本复跑）,断言脚本复跑 + 提交版逐行,提交版 37 条 PASS 37,37/37,PASS
+C1,C 全局,同族变体归并一致（镜像族 21 对）,族内观察 成员终裁/BIA,一致（逐对 21/21）,一致（逐对 21/21）,PASS
+C2,C 全局,同库系统归属唯一,库→所属系统 单值,4,4,PASS
+N1,N 次要,O5 影响行仍写「本片判 T2」（终裁已 EXCLUDE，陈述陈旧）,观察项 O5 影响行文本,含「本片判 T2」=True,不含,NOTE
+N2,N 次要,N3 同一模板句套用于两表：uc_user_online 无文件元数据字段,仲裁依据 vs 源字段形态,句=「字段仅文件元数据/会话观测值」；uc_user_online 实际字段=session 观测,按各表形态分别措辞,NOTE
