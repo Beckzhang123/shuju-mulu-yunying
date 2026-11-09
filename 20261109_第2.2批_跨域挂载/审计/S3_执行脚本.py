@@ -806,15 +806,41 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
     shortn = [n for n in l4names if len(n) < 2]
     chk('A14', '新建 L4 候选名长度 ≥2 字（定名合格门）', len(shortn) == 0, '0', '%d 个 %s' % (len(shortn), shortn[:5]),
         '任一名置 1 字 → 转 FAIL')
-    # A15 T5 与 S5 互补闭合
+    # A15 T5 与 S5 互补闭合（M1 同批修复：原判据 0<=n5<=72 恒真，与标题「不重不漏」不符）
+    # 注意：在**单一产物内**判「T5∩S5=∅」是结构性恒真的——每张表恰好一行、通道是单值枚举，
+    # 交集必然为空。真判据必须跨文件取：产物内 SP3 行键集 == S5 清单键集（既不漏转也不虚增）。
     n5 = len([x for x in out_rows if x['通道'] == 'SP3转S5'])
-    chk('A15', 'T5 新建候选与 S5 转出清单互补（不重不漏），二者之和 ≤ 72',
-        0 <= n5 <= 72, 'S5 ∈ [0,72]', 'S5=%d，T5=%d' % (n5, len(l4names)), '—')
+    prod_s5_keys = [(x['数据库名'], x['表英文名称']) for x in out_rows if x['通道'] == 'SP3转S5']
+    t5keys = {(x['数据库名'], x['表英文名称']) for x in out_rows if x['通道'] == 'T5新建L4候选'}
+    _p_s5_path = os.path.join(WS, '产物/S3_转S5终裁清单.csv')
+    if os.path.exists(_p_s5_path):
+        s5file_keys = [(x['数据库名'], x['表英文名称'])
+                       for x in csv.DictReader(open(_p_s5_path, encoding='utf-8-sig'))]
+    else:
+        s5file_keys = []
+    only_prod = set(prod_s5_keys) - set(s5file_keys)
+    only_file = set(s5file_keys) - set(prod_s5_keys)
+    t5_in_s5 = {k for k in t5keys} & set(s5file_keys)
+    dup_in_file = len(s5file_keys) - len(set(s5file_keys))
+    chk('A15', 'T5/S5 互补闭合：产物 SP3 行键集 == S5 清单键集（双向差集 0），且 T5 键无一落入 S5 清单',
+        len(prod_s5_keys) == len(s5file_keys) and not only_prod and not only_file
+        and not t5_in_s5 and dup_in_file == 0,
+        '双向差集 0；T5∩S5清单=0；S5清单无重复键',
+        '产物S5=%d／清单=%d；仅产物=%d、仅清单=%d；T5落入S5=%d；清单重复=%d' % (
+            len(prod_s5_keys), len(s5file_keys), len(only_prod), len(only_file),
+            len(t5_in_s5), dup_in_file),
+        '从 S5 清单删任一行 → 仅产物 1；或把 T5 行加进清单 → T5落入S5 1，均转 FAIL')
     # A16 代决标记逐行承袭 S0
     def _pv(row):
-        v = (s0m[(row['数据库名'], row['表英文名称'])].get('代决标记') or '').strip()
+        # 容错：产物若被篡改出「S0 中不存在的 (库,表)」，旧版直接 KeyError —— 断言体系崩溃后
+        # 前面的 FAIL 全部丢失（A2 明明已判红却看不到），QC 拿到的是 traceback 而非裁定。
+        # 断言必须**报告**被篡改的产物，不能因被检对象损坏而自杀；缺失键按「无法承袭」处理。
+        rec = s0m.get((row['数据库名'], row['表英文名称']))
+        if rec is None:
+            return None
+        v = (rec.get('代决标记') or '').strip()
         return v or '非代决（S0 已确定）'
-    badprov = [x['序号'] for x in out_rows if x['代决标记'] != _pv(x)]
+    badprov = [x['序号'] for x in out_rows if _pv(x) is None or x['代决标记'] != _pv(x)]
     chk('A16', '代决标记逐行承袭 S0 表级 L2 建议（零改写）', len(badprov) == 0,
         '0', '%d 处 %s' % (len(badprov), badprov[:3]), '改任一行标记 → 转 FAIL')
     # A17 置信度枚举
@@ -842,10 +868,31 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
     chk('A21', 'E2 子树在册L4数逐行 = 业务目录直方复算值（防结构性假 0）', len(e2bad) == 0,
         '0 不符 / %d 行' % len(p_s5_rows), '%d 不符 %s' % (len(e2bad), e2bad[:3]),
         '把任一薄字段行 E2 改回 0 → 复算值与 0 不符、立即转 FAIL')
-    n_e2_zero = sum(1 for x in p_s5_rows if str(x['E2-①级子树在册L4数']).strip() == '0')
-    chk('A22', 'E2=0 的行均为目录真 0（子树确无实体），不得由「表字段太薄」造成', n_e2_zero >= 0,
-        '真 0 行如实写 0', '%d 行 E2=0（已逐行复算确认为目录真 0）' % n_e2_zero,
-        '薄字段表若因 nA<3 被 continue 而写 0，A21 已逐行拦下')
+    # A22 目录真 0 的如实登记（M1 修复：原判据 n_e2_zero >= 0 恒真，与 A9 旧版同一病根）
+    # 判据面：**T5 保留行**中，①级子树在册 L4 = 0 者必须属"目录真缺口"，且其候选必须由 E2 不覆盖
+    # 证明支撑（理由链写明子树 0），不得来自表侧字段过薄；S5 清单侧则**不得**出现假 0（已由 A21 逐行复算）。
+    # 两处都写成可失败判据：任一行声明「子树 0」而目录实有实体 → 转红。
+    false_zero = []
+    for x in out_rows:
+        if x['通道'] not in ('T5新建L4候选', 'SP3转S5'): continue
+        mt = re.search(r'①本L3子树 (\d+) 个在册 L4', x['证据指针'])
+        if not mt: continue
+        claimed = int(mt.group(1))
+        real = subtree_l4_registered(ents, x['本表所属L1'], x['本表所属L2'],
+                                     x['614锚点L3'].split('/')[-1])
+        if claimed != real:
+            false_zero.append((x['序号'], claimed, real))
+    t5_real_zero = sum(1 for x in out_rows
+                       if x['通道'] == 'T5新建L4候选'
+                       and subtree_l4_registered(ents, x['本表所属L1'], x['本表所属L2'],
+                                                 x['614锚点L3'].split('/')[-1]) == 0)
+    chk('A22', '子树数声明与目录直方一致（T5/S5 逐行；T5 侧真 0 = cms 目录缺口，S5 侧无假 0）',
+        len(false_zero) == 0 and t5_real_zero > 0,
+        '0 处声明不符；T5 真 0 行 > 0',
+        '%d 处不符 %s；T5 真 0 = %d 行，S5 中 E2=0 = %d 行' % (
+            len(false_zero), false_zero[:3], t5_real_zero,
+            sum(1 for x in p_s5_rows if str(x['E2-①级子树在册L4数']).strip() == '0')),
+        '把任一 T5 行的「子树 N」改成非真实值 → 声明不符、转 FAIL；若目录确无实体则该行真 0 计数归零亦转 FAIL')
     # A20 元断言自证（断言体系可失败）
     chk('A20', '元断言自证（R-U4）：A1/A4/A7/A9 均含注入反例说明且断言体触及被检对象',
         all(a['注入反例自测'] != '—' for a in A if a['编号'] in ('A1', 'A4', 'A7', 'A9')),
@@ -853,28 +900,61 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
     return A, dict(dist=dist, chans=chans, confs=confs, n5=n5, ratio=ratio,
                    rezero=len(rezero), matched=len(matched), l4names=l4names, n614=n614)
 
+def _norm_actual(v):
+    """归一「实测」列再做漂移比对：Counter 字面量（如置信度分布）序列化后键序不稳定，
+    直接字符串比较会把同值判成漂移。这里把 {…} 里的键值对排序后重组，其余原样。"""
+    s = str(v or '').strip()
+    if s.startswith('{') and s.endswith('}'):
+        pairs = re.findall(r"'([^']*)':\s*(\d+)", s)
+        nums = re.findall(r'-?\d+\.?\d*', s)
+        if pairs:
+            return '{' + ', '.join(sorted('%s=%s' % (k, n) for k, n in pairs)) + '}'
+        return '{' + ', '.join(sorted(nums)) + '}'
+    return s
+
+
 if __name__ == '__main__':
     verify_only = '--verify-only' in sys.argv
     objs, ents, rows, s2, evm, s0m, s1f, af = build()
     p_out = os.path.join(WS, '产物/S3_L4归属候选.csv')
     p_s5  = os.path.join(WS, '产物/S3_转S5终裁清单.csv')
+    p_a = os.path.join(WS, '审计/S3_自证件_快速版.csv')
     if verify_only:
-        # 只校验**磁盘上已交付的产物**，不重新生成——这是唯一能发现"交付件被改坏"的模式
+        # 只校验**磁盘上已交付的产物**，不重新生成——这是唯一能发现"交付件被改坏"的模式。
+        # M3 修复：本模式**全程不写盘**。旧版虽不重生成产物，却在校验末尾无条件覆写自证件
+        # （且失败时会用 FAIL 版覆盖已交付的 PASS 件），QC 复跑一次就改写交付件、断掉取证链。
+        # 现在自证件只读：校验结果打印到 stdout，交付件与自证件均保持原字节。
         out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
         n5 = len([x for x in out_rows if x.get('通道') == 'SP3转S5'])
-        print('校验模式：直接读产物 %s（行数 %d）' % (p_out, len(out_rows)))
+        print('校验模式（只读·不写任何文件）：直接读产物 %s（行数 %d）' % (p_out, len(out_rows)))
     else:
         p_out, p_s5, n5 = write_outputs(objs, ents, rows, s2, evm, s0m, s1f, af)
         out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
     A, M = build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out)
-    p_a = os.path.join(WS, '审计/S3_自证件_快速版.csv')
-    with open(p_a, 'w', encoding='utf-8-sig', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=['编号', '断言', '期望', '实测', '结论', '注入反例自测'])
-        w.writeheader(); w.writerows(A)
     fails = [a for a in A if a['结论'] == 'FAIL']
+    if verify_only:
+        # 只读模式：与磁盘上已交付的自证件逐行比对，**不覆写**
+        try:
+            disk = list(csv.DictReader(open(p_a, encoding='utf-8-sig')))
+        except FileNotFoundError:
+            disk = []
+        drift = []
+        for a, b in zip(A, disk):
+            if a['编号'] != b.get('编号') or a['结论'] != b.get('结论'):
+                drift.append((a['编号'], b.get('结论'), a['结论'])); continue
+            if _norm_actual(a['实测']) != _norm_actual(b.get('实测', '')):
+                drift.append((a['编号'], b.get('实测'), a['实测']))
+        print('自证件（只读比对，未写盘）:', p_a, '磁盘 %d 行 / 现算 %d 行，漂移 %d 处' % (
+            len(disk), len(A), len(drift)))
+        if drift: print('  漂移明细:', drift[:5])
+    else:
+        with open(p_a, 'w', encoding='utf-8-sig', newline='') as f:
+            w = csv.DictWriter(f, fieldnames=['编号', '断言', '期望', '实测', '结论', '注入反例自测'])
+            w.writeheader(); w.writerows(A)
+        print('自证件（已写盘）:', p_a)
     print('产物:', p_out)
     print('S5清单行数:', n5)
-    print('自证件:', p_a, '断言 %d 条，FAIL %d 条' % (len(A), len(fails)))
+    print('断言 %d 条，FAIL %d 条' % (len(A), len(fails)))
     for a in fails: print('  FAIL', a['编号'], a['断言'], '期望', a['期望'], '实测', a['实测'])
     print('指标:', {k: (dict(v) if isinstance(v, C.Counter) else v) for k, v in M.items() if k != 'l4names'})
     sys.exit(1 if fails else 0)
