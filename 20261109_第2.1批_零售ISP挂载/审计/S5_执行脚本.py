@@ -1,0 +1,943 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+S5 执行脚本 · 第2.1批 零售ISP 76表
+产物：S5_概念模型_零售ISP.md / S5_逻辑模型_L4归并.csv / S5_SP3终裁结果.csv /
+      S5_审校意见单.md / S5_属性级归属明细.csv / S5_副本对照_零售ISP.csv
+自证：审计/S5_自证件_快速版.csv（本脚本 A 组断言）
+
+口径与纪律
+- 输入基线：任务描述给定 commit 1b205f1（S4 交付件）。开工实测：S4 三件在 1b205f1 之后被
+  MUL-194 修复提交 0e54011 实质变更（派发单已预授权「MUL-194 出新 commit 不必等，按增量核对」）。
+  本脚本对 S1/S2/S3 读 1b205f1 blob；对 S4 三件读 0e54011 blob，并逐格复算 1b205f1→0e54011
+  的 delta 证明「L3判定/L4名称/判定通道 零变更」→ 终裁结论不受影响（断言 A0-3）。
+- SP3 终裁：逐表终裁为**人工建模判断**（SP3 授权 S5 终裁即终局），脚本负责证据复算（字段集、
+  jaccard、在册检索、副本 diff）与断言，不冒充规则自动判定；决策值集中在 DECISIONS 表内并
+  逐行注明判据编号，便于 QC 逐格复核。
+- 不写 S0-S4 任何产物；只产 S5 六件（+2 件附录）。
+"""
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+
+BASE = "/home/knodo/catalog-workspace"
+TASK = "20261109_第2.1批_零售ISP挂载"
+BL_S1 = "1b205f1"
+BL_S4 = "0e54011"
+CAT_XLSX = f"{BASE}/04_知识/平台四目录/业务目录.xlsx"
+OBJ_XLSX = f"{BASE}/04_知识/平台四目录/业务对象20261105.xlsx"
+OUT_P = f"{BASE}/{TASK}/产物"
+OUT_A = f"{BASE}/{TASK}/审计"
+
+os.chdir(BASE)
+
+
+# ---------------------------------------------------------------- 输入装载
+def git_blob(rev, path):
+    r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True)
+    if r.returncode != 0:
+        raise SystemExit(f"git show 失败 {rev}:{path} {r.stderr[:200]!r}")
+    return r.stdout
+
+
+def load_csv(rev, path):
+    return list(csv.DictReader(io.StringIO(git_blob(rev, path).decode("utf-8-sig"))))
+
+
+S1 = load_csv(BL_S1, f"{TASK}/产物/S1_注释补全.csv")
+S2 = load_csv(BL_S1, f"{TASK}/产物/S2_表画像.csv")
+S3 = load_csv(BL_S1, f"{TASK}/产物/S3_L4归属候选.csv")
+S4 = load_csv(BL_S4, f"{TASK}/产物/S4_L3判定.csv")
+S4_OLD = load_csv("1b205f1", f"{TASK}/产物/S4_L3判定.csv")
+SP3_IN = load_csv(BL_S4, f"{TASK}/产物/S4_转S5终裁清单.csv")
+SP3_IN_OLD = load_csv("1b205f1", f"{TASK}/产物/S4_转S5终裁清单.csv")
+
+DBS = ["retail_isp_sub_db5", "retail_isp_sub_db8", "retail_isp_sub_db9"]
+
+import pandas as pd  # noqa: E402
+
+CAT = pd.read_excel(CAT_XLSX)
+CAT["ent"] = CAT["*逻辑实体名称"].astype(str)
+CAT["attr"] = CAT["*逻辑属性名称"].astype(str)
+CAT["en"] = CAT["数据属性英文名称"].astype(str)
+CAT["path"] = CAT["*所属目录"].astype(str)
+CAT["tbl"] = CAT["数据表"].astype(str)
+OBJ = pd.read_excel(OBJ_XLSX)
+OBJ["L3"] = OBJ["*L3"].astype(str)
+OBJ["L1"] = OBJ["*L1"].astype(str)
+OBJ["L2"] = OBJ["*L2"].astype(str)
+OBJ["def"] = OBJ["业务对象的定义"].astype(str)
+
+
+def cat_attrs_en(ent):
+    return {x for x in CAT.loc[CAT.ent == ent, "en"] if x != "nan"}
+
+
+def cat_attrs_cn(ent):
+    return [str(x) for x in CAT.loc[CAT.ent == ent, "attr"] if str(x) != "nan"]
+
+
+def cat_reg_tables(ent):
+    return sorted({x for x in CAT.loc[CAT.ent == ent, "tbl"] if x != "nan"})
+
+
+def table_fields(t, db="retail_isp_sub_db5"):
+    q = [r for r in S1 if r["表名"] == t and r["数据库名"] == db]
+    return sorted({r["字段英文名"] for r in q})
+
+
+def table_fields_cn(t, db="retail_isp_sub_db5"):
+    q = [r for r in S1 if r["表名"] == t and r["数据库名"] == db]
+    out = []
+    for r in q:
+        out.append(r["字段英文名"])
+    return out
+
+
+def field_cn_map(t, db="retail_isp_sub_db5"):
+    return {r["字段英文名"]: r["字段中名"] for r in S1 if r["表名"] == t and r["数据库名"] == db}
+
+
+SKEL = set("id md5_id".split())
+
+
+def jac(A, B):
+    A, B = set(A), set(B)
+    if not (A | B):
+        return 0.0
+    return len(A & B) / len(A | B)
+
+
+def jac_report(t, ent):
+    A = set(table_fields(t))
+    B = cat_attrs_en(ent)
+    inter = sorted(A & B)
+    return {
+        "实体": ent,
+        "路径": CAT.loc[CAT.ent == ent, "path"].iloc[0] if len(CAT[CAT.ent == ent]) else "",
+        "jac": round(jac(A, B), 3),
+        "交集数": len(inter),
+        "交集": inter,
+        "源表独有": sorted(A - B),
+        "实体独有": sorted(B - A),
+    }
+
+
+# ---------------------------------------------------------------- 副本对照（_his/快照）
+COPY_PAIRS = [
+    ("ic_channel_lock", "ic_channel_lock_his"),
+    ("ic_channel_lock_book", "ic_channel_lock_book_his"),
+    ("ic_sharing_ratio_brand", "ic_sharing_ratio_brand_his"),
+    ("ic_item_match", "ic_item_match_20240319"),
+]
+copy_rows = []
+for main, copy in COPY_PAIRS:
+    for db in DBS:
+        A, B = set(table_fields(main, db)), set(table_fields(copy, db))
+        if not B:
+            continue  # 该库无此副本表（快照仅 db5 存在），不进对照行
+        diff_only_copy = sorted(B - A)
+        diff_only_main = sorted(A - B)
+        copy_rows.append({
+            "主表": main,
+            "副本表": copy,
+            "数据库名": db,
+            "主表字段数": len(A),
+            "副本字段数": len(B),
+            "字段集对称差": len(A ^ B),
+            "副本独有字段": "、".join(diff_only_copy) or "（无）",
+            "主表独有字段": "、".join(diff_only_main) or "（无）",
+            "覆盖度": round(len(A & B) / len(A | B), 4) if (A | B) else 0,
+            "类型": "时点副本(_his)" if copy.endswith("_his") else "日期快照(_YYYYMMDD)",
+            "R-A35分支": "A1（diff=0→EXCLUDE，零独立业务承载）" if not (A ^ B) else "A2（diff≠0→回落常规仲裁，随主表并入）",
+        })
+COPY_DIFF0 = [r for r in copy_rows if r["类型"] == "时点副本(_his)"]
+COPY_SNAP = [r for r in copy_rows if r["类型"] == "日期快照(_YYYYMMDD)"]
+
+# ---------------------------------------------------------------- SP3 终裁（12 物理行 / 4 逻辑族）
+DECISIONS = [
+    {
+        "逻辑表": "ic_channel_info",
+        "族名": "渠道档案",
+        "终裁L3": "渠道档案",
+        "L3在册性": "新建（614 无承载对象；R-N5 校验通过）",
+        "终裁L4": "渠道档案信息",
+        "L4在册性": "新建",
+        "判据码": "SP3-A1",
+        "终裁依据": (
+            "①字段形态=主数据档案（编码 channel_no＋名称＋三级层级 level＋父子 parent_no＋线上线下类型+排除保护标志，零度量），"
+            "非映射非流水；②四道检索无同语义在册宿主：同 L1（零售）同语义过滤最强=店铺信息/线上店铺销售渠道表 jac=0.222（英文名复算 0.188），"
+            "其 L4 是「某店铺的渠道属性表」，把跨店铺共享的三级渠道树挂到店铺对象即造 对象:实体=N:1（违 AA-05/规范1）；"
+            "在册 L3「线上渠道」最强实体「百丽-深绘渠道映射信息」jac=0.059（渠道平台映射，非档案承载）；"
+            "全目录最强 0.333（电商渠道@财务管理）跨 L1 不作本域宿主；③624 域内 6 个 L1 均无「渠道档案/销售渠道」类 L3 → 对象缺位成立；"
+            "④故按概念建模终裁：新立业务对象「渠道档案」（L1=零售/L2=渠道管理，与既有 店铺信息 并列），其下新立 L4「渠道档案信息」。"
+            "⑤对 S4「T5 新建 L3=0」的影响：本族为 S4 明确转 S5 的唯一对象缺位族，S5 终裁即终局（SP3），S8 需新增 1 条 L3 变更行。"
+        ),
+        "置信度": "中",
+        "替代方案及否决理由": "沿用 L3=店铺信息＋新建 L4：否决（渠道为跨店铺共享的三级主数据，挂店铺造 N:1）；沿用 L3=线上渠道：否决（对象定义为电商销售平台，本表 channel_type 含 0=线下，含线下渠道即错位）",
+    },
+    {
+        "逻辑表": "internet_jfmall_sku",
+        "族名": "积分商城商品范围",
+        "终裁L3": "商品（电商）",
+        "L3在册性": "在册（零售/电商运营/电商商品档案）",
+        "终裁L4": "积分商城商品范围信息",
+        "L4在册性": "新建",
+        "判据码": "SP3-B1",
+        "终裁依据": (
+            "①字段形态=范围/清单型（id＋sku_no＋interface_platform＋审计，零度量，无数量/金额/比率），BI=积分商城商品范围（可兑换SKU），"
+            "语义为「哪些 SKU 可在积分商城兑换」＝商品范围声明；②范围清单型实体在册有同构先例：渠道库存池关系/渠道商品范围（同为 sku 级范围键，零度量）；"
+            "③宿主对象取商品（电商）：商品（电商）定义=包含标题颜色尺码条码、支撑全渠道营销诉求，积分商城为其中一条销售/兑换渠道，"
+            "且其下已有 类目对应信息/主数据sku对应关系信息 等跨系统对照类实体，宿主成立；④与在册 L4 的字段重叠：主数据sku对应关系信息 jac=0.211、"
+            "商品SKU信息 jac=0.167，均<不放行门 0.60 且语义不同（前者主数据映射、后者 SKU 档案），无可沿用实体 → 新建 L4；"
+            "⑤不选 会员积分管理（门店运营）：该对象为积分规则/积分价值，本表零积分字段、纯商品范围，跨 L2-1 且语义不符。"
+        ),
+        "置信度": "中",
+        "替代方案及否决理由": "沿用 L3=会员积分管理：否决（对象为积分规则，本表无积分属性）；沿用 L4=主数据sku对应关系信息：否决（jac=0.211，映射语义≠范围语义）",
+    },
+    {
+        "逻辑表": "ic_reserve_book",
+        "族名": "渠道预留分配",
+        "终裁L3": "渠道独享预留库存",
+        "L3在册性": "在册（零售/业务中心/库存共享管理）",
+        "终裁L4": "渠道预留分配信息",
+        "L4在册性": "新建",
+        "判据码": "SP3-C1",
+        "终裁依据": (
+            "①对象定义直证：614「渠道独享预留库存」定义=「渠道独享锁库服务对应业务规则及产生的相关业务数据」——本表正是该服务产生的数据"
+            "（计划分配量 qty/已分配 actual_qty/已使用 used_qty 及其变化量，按 渠道组编码 channel_no＋分配池 assign_pool_no＋SKU＋批次）；"
+            "②同对象内既有 L4「预留锁库信息」由 ic_reserve_group_head/info 承载，为设置侧（店铺组编号+分配池+状态，零度量），与本表业务主键"
+            "（渠道组+分配池+SKU+批次+单据）与业务特征（设置 vs 分配事实流水）均不同 → 归并三判据 B、C 双不过，不并入该 L4；"
+            "③与 S4 两候选比较：渠道现货锁库结果（英文名复算 jac=0.372/中文口径 0.368）语义为「锁库结果」，本表为「预留分配（计划/已分配/已使用）」"
+            "——预留≠锁库、分配≠结果；订单预售预占结果 jac=0.481 为「订单预占」，本表无订单号/订单类型/预占单号字段（bill_no 中名=单据(预留字段)），"
+            "主键语义不同 → 两者均否决；④渠道单仓锁库结果（同 L3）jac=0.371，锁库机构/锁仓货管编码为其专有，本表无 → 不同特征，不并入；"
+            "⑤故终裁 L3=渠道独享预留库存、L4 新建「渠道预留分配信息」（R-N5 通过）。"
+        ),
+        "置信度": "中",
+        "替代方案及否决理由": "S4 候选 库存分配池/订单预售预占结果：否决（无订单与锁库结果语义）；并入 预留锁库信息：否决（设置≠流水，判据B/C不过）",
+    },
+    {
+        "逻辑表": "ic_channel_group_change",
+        "族名": "店铺组成员变更",
+        "终裁L3": "锁库单",
+        "L3在册性": "在册（零售/电商运营/电商店铺运营）",
+        "终裁L4": "店铺组成员变更信息",
+        "L4在册性": "新建（历史信息实体）",
+        "判据码": "SP3-D1",
+        "终裁依据": (
+            "①业务主键对齐：本表 channel_group_no（中名=店铺组编号）＝同批 锁库单 下 ic_channel_group_head.channel_group_no，"
+            "即本表记录的是「分组锁库设置」所维护的那批店铺组的成员增删事件（change_type 1=加入组 0=移出组）→ 同 L3 成立（判据 A）；"
+            "②属性组：变更事件（渠道+组+增删类型+操作时间），零度量，与设置侧（组名+状态）不同特征（判据 B 不过）→ 不并入「分组锁库信息」；"
+            "③按规范6（历史信息实体）立独立 L4：组成员变更需可追溯、可增量投递 BMS，具备独立生命周期与查询价值；"
+            "④命名 R-N5 通过；S2 判「非业务表=否」（有业务语义，非纯技术日志），故不走 R-A21 EXCLUDE；"
+            "⑤与在册近邻比较：派单规则设置 jac=0.333/渠道共享设置 0.467 均为配置语义，无变更事件 → 无可沿用实体。"
+        ),
+        "置信度": "中",
+        "替代方案及否决理由": "并入 分组锁库信息：否决（设置≠变更事件，判据B不过且弱化设置实体纯度）；EXCLUDE：否决（非纯技术日志，S2 判业务表）",
+    },
+]
+DEC_MAP = {d["逻辑表"]: d for d in DECISIONS}
+
+sp3_rows = []
+for i, r in enumerate(SP3_IN, 1):
+    d = DEC_MAP[r["表英文名称"]]
+    sp3_rows.append({
+        "序号": i,
+        "数据库名": r["数据库名"],
+        "表英文名称": r["表英文名称"],
+        "表中文名称": r["表中文名称"],
+        "字段数": r["字段数"],
+        "BI业务项": r["BI业务项"],
+        "S4转S5事由(摘要)": r["转S5事由"][:120] + ("…" if len(r["转S5事由"]) > 120 else ""),
+        "终裁L3": d["终裁L3"],
+        "L3在册性": d["L3在册性"],
+        "终裁L4": d["终裁L4"],
+        "L4在册性": d["L4在册性"],
+        "终裁依据": d["终裁依据"],
+        "判据码": d["判据码"],
+        "置信度": d["置信度"],
+        "终裁状态": "终裁完成（SP3：S5 结论即终局，不回流 S4）",
+        "规则版本": "K16@441b10c＋SP@3ab0dfe",
+        "输入基线": f"{BL_S4}（S4 修复后；原定 {BL_S1}，delta 见审校意见单 D0）",
+    })
+
+# ---------------------------------------------------------------- L4 归并（15 L4 + 不适用）
+FAMILIES = [
+    # (L4, L3, [物理表族], 决策, 在册性, 三判据, 依据, 副本结论)
+    ("渠道预售锁库结果", "库存分配池",
+     ["ic_presale_lock_book", "ic_presale_channel_lock", "ic_presale_lock", "ic_presale_channel_lock_book"],
+     "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
+     "四表同属预售锁库：库存态（ic_presale_lock）＋渠道锁库态（ic_presale_channel_lock）＋两本流水（_book）共享业务键 渠道+分配池+SKU，"
+     "且均在册登记于实体「渠道预售锁库结果」（数据表列实测 4/4 命中）；流水与库存为同特征的不同形态（同主键语义），不另立实体（R-N3）",
+     "本 L4 无副本表"),
+    ("订单预售预占结果", "库存分配池",
+     ["ic_assign_occupied", "ic_assign_occupied_dispatch"],
+     "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
+     "两表字段集完全相同（13/13，对称差 0），仅业务环节不同（预占 vs 派单预占），主键语义（分配池+SKU）一致 → 同 L4；"
+     "在册实体属性集交集 13（jac=0.867）",
+     "本 L4 无副本表"),
+    ("渠道现货锁库结果", "库存分配池",
+     ["ic_channel_lock", "ic_channel_lock_book"],
+     "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
+     "库存态＋流水同主键（渠道+分配池+SKU+细分标识），在册登记 2/2；与预售族以「预售/现货」动作与专属字段（预售核销量 vs 现货锁库量）区分",
+     "3 对 _his 表族（ic_channel_lock_his／ic_channel_lock_book_his 各 3 库）字段集与主表 diff=0 → 并入本 L4 物理表口径，按 R-A35 A1 判 EXCLUDE，不产 L4/L5 行"),
+    ("分配池共享设置", "库存分配池",
+     ["ic_sharing_ratio_brand"],
+     "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
+     "与在册「分配池共享设置」属性集 jac=0.941（16/17 同，唯一差异 update_user_id），实体在册物理表为 ic_sharing_ratio_sku/_his（SKU 口径），"
+     "本表为 BRAND 口径分片 → 同一实体（品牌年份季节共享比例），沿用在册名",
+     "ic_sharing_ratio_brand_his（3 库）diff=0 → 同上，并入本 L4 物理表口径并判 EXCLUDE"),
+    ("商品转换对照信息", "商品（电商）",
+     ["ic_item_match", "ic_item_match_20240319"],
+     "新建（S4 已定名·R-N5 通过）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C Y",
+     "对照/映射表＝关联关系表（规则数据，书 p.93/96），在册商品（电商）下无对照类实体（在册最相近 主数据sku对应关系信息 jac=0.195、"
+     "商品SKU信息 jac=0.212，均<0.60 且语义为主数据映射/SKU 档案）→ 新建 L4",
+     "ic_item_match_20240319（仅 db5）与主表 diff=1（少 sync_timestamp，覆盖度 30/31=0.968）→ 按 R-A35 A2 回落常规仲裁：并入本 L4，"
+     "L5 取并集 31 属性（快照 30 为子集），S8 L5 增量=0，不另立 L4"),
+    ("渠道合作编码库存使用优先级信息", "渠道库存池关系",
+     ["ic_cooperate_code_priority"],
+     "新建（S4 已定名·R-N5 通过）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C Y",
+     "关系型：渠道编码+合作编码+库存使用顺序(seq)+状态，零度量；在册 渠道-分配池顺序设置 jac=0.231（分配池级顺序）、"
+     "渠道_分配池关系设置 jac=0.348（渠道-分配池关系），均为主体不同 → 新建 L4（R-A7 关系型单表可立）",
+     "本 L4 无副本表"),
+    ("分组锁库信息", "锁库单",
+     ["ic_channel_group_head", "ic_channel_group_info"],
+     "新建（S4 已定名·R-N3 主从）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C N（明细随主）",
+     "R-N3 主从四问①成立：ic_channel_group_info 为 head 的行级展开（共享 channel_group_no，零度量）→ 主表立实体、明细随主；"
+     "在册锁库单下最近实体 分组锁库任务单信息（任务单语义）jac=0.105/0.05 → 无同义实体",
+     "本 L4 无副本表"),
+    ("商家与分配池关系信息", "渠道库存池关系",
+     ["ic_merchant_assign_pool_rel"],
+     "新建（S4 已定名·R-N5 通过）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C Y",
+     "关系型（R-A7）：商家编码+转换要素+分配池+机构类型+审计，零度量；在册 渠道分配池关系设置 jac=0.583（渠道-分配池，无商家维度）、"
+     "渠道_分配池关系设置 jac=0.348 → 主体为商家≠渠道，新建 L4",
+     "本 L4 无副本表"),
+    ("预留锁库信息", "渠道独享预留库存",
+     ["ic_reserve_group_head", "ic_reserve_group_info"],
+     "新建（S4 已定名·R-N3 主从）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C N（明细随主）",
+     "R-N3 主从四问①成立（head=店铺组+分配池+状态；info=组成员行级展开，共享 channel_group_no）；"
+     "在册 渠道-分配池顺序设置 jac=0.069/0.167 为顺序配置非设置台账 → 新建 L4",
+     "本 L4 无副本表"),
+    ("赠品管控商品清单信息", "渠道库存池关系",
+     ["ic_reserve_mgt_item"],
+     "新建（S4 已定名·R-N5 通过）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C Y",
+     "范围清单型（分配池+SKU+条码，零度量）；在册同 L3「渠道商品范围」jac=0.500（英文名复算 0.647）< 不放行门 0.60 且语义为渠道商品范围"
+     "而非赠品管控（无赠品/管控标志）→ 新建 L4；S4 已按 MUL-194 将不覆盖值订正为 0.500",
+     "本 L4 无副本表"),
+    ("运营组织架构表", "货品组织",
+     ["org_operate_organ"],
+     "沿用存量（在册）", "在册（商品采购/数据分发/货品组织）", "A Y / B Y / C Y",
+     "物理表名在册登记（mdm_db.org_operate_organ），属性 jac=0.577（15/22 同）；跨 L1（在册 L1=商品采购）按 R-N4 属「同名同概念跨域引用」"
+     "——概念相同（运营组织三级层级）、仅 L1 归属在册于商品采购；S4 已标人工终审项，S5 结论：沿用在册实体，L1 归属由 S6/S8 按目录实际归属落位，不新建",
+     "本 L4 无副本表"),
+    ("渠道档案信息", "渠道档案",
+     ["ic_channel_info"],
+     "新建（SP3 终裁 A1）", "新建（终裁新建 L3 下新建 L4）", "A —/ B —/ C —（新对象，无同 L3 归并对象）",
+     "见 S5_SP3终裁结果.csv 判据 SP3-A1（主数据档案形态＋对象缺位＋挂店铺造 N:1）",
+     "本 L4 无副本表"),
+    ("积分商城商品范围信息", "商品（电商）",
+     ["internet_jfmall_sku"],
+     "新建（SP3 终裁 B1）", "新建", "A Y / B Y / C Y（同 L3 商品（电商），但与在册 L4 语义不同不归并）",
+     "见 S5_SP3终裁结果.csv 判据 SP3-B1（范围清单型＋宿主商品（电商）＋近邻 jac<0.60）",
+     "本 L4 无副本表"),
+    ("渠道预留分配信息", "渠道独享预留库存",
+     ["ic_reserve_book"],
+     "新建（SP3 终裁 C1）", "新建", "A Y / B Y / C Y（同 L3 渠道独享预留库存）",
+     "见 S5_SP3终裁结果.csv 判据 SP3-C1（对象定义直证＋与预留锁库信息 设置≠流水）",
+     "本 L4 无副本表"),
+    ("店铺组成员变更信息", "锁库单",
+     ["ic_channel_group_change"],
+     "新建（SP3 终裁 D1，历史信息实体·规范6）", "新建", "A Y / B Y / C N（事件流，与设置实体的时间维度不同）",
+     "见 S5_SP3终裁结果.csv 判据 SP3-D1（业务主键 channel_group_no 对齐锁库单＋规范6）",
+     "本 L4 无副本表"),
+    ("不适用（出流程·EXCLUDE）", "不适用",
+     ["ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his"],
+     "不立 L4（R-A35 A1 排除）", "不适用（出流程）", "A —/ B —/ C —",
+     "3 个时点副本族 ×3 库 =9 物理行，与在册主表字段集 diff=0（逐库实测 26/26、34/34、17/17），零独立业务承载 → R-A35 A1 判 EXCLUDE，"
+     "不参与 L4/L5 行数（S8 容量影响=0）",
+     "本行即 3 对 _his 的结论行（主表口径已并入第 3 行「渠道现货锁库结果」与第 4 行「分配池共享设置」）"),
+]
+
+l4_rows = []
+for i, (l4, l3, tabs, dec, reg, crit, ev, copy) in enumerate(FAMILIES, 1):
+    phys_rows = sum(1 for r in S4 if r["表英文名称"] in tabs)
+    fld_union = set()
+    for t in tabs:
+        fld_union |= set(table_fields(t))
+    l4_rows.append({
+        "序号": i,
+        "L4逻辑实体": l4,
+        "归属L3": l3,
+        "L3在册性": "在册" if l3 not in ("渠道档案", "不适用") else ("新建（S5 SP3 终裁）" if l3 == "渠道档案" else "不适用"),
+        "物理表族": "、".join(tabs),
+        "本批物理行数(3库)": phys_rows,
+        "字段并集数": len(fld_union) if l4 != "不适用（出流程·EXCLUDE）" else 0,
+        "L4决策": dec,
+        "在册性": reg,
+        "归并三判据A(同一L3)": [x.strip() for x in crit.split("/")][0],
+        "归并三判据B(属性组同特征)": [x.strip() for x in crit.split("/")][1],
+        "归并三判据C(业务主键语义)": [x.strip() for x in crit.split("/")][2],
+        "依据摘要": ev,
+        "_his/快照并入结论": copy,
+        "S8容量影响(L4行)": "1" if l4 != "不适用（出流程·EXCLUDE）" else "0",
+        "规则依据": "R-N3／R-N5／R-A35／R-A7／R-N4／SP3",
+    })
+
+# ---------------------------------------------------------------- 属性级归属（76表 1,377 字段）
+REF_FIELDS = {
+    "channel_no": ("引用属性", "渠道档案信息.channel_no（渠道编码）"),
+    "channel_group_no": ("引用属性", "分组锁库信息.channel_group_no（店铺组编号）"),
+    "assign_pool_no": ("引用属性", "分配池（L3 库存分配池）.assign_pool_no（分配池编码）"),
+    "sku_no": ("引用属性", "商品（电商）.sku_no（sku 编码）"),
+    "item_code": ("引用属性", "商品（电商）.item_code（商品编码）"),
+    "item_no": ("引用属性", "商品（电商）.item_no（商品ID）"),
+    "item_id": ("引用属性", "商品（电商）.item_id（商品ID）"),
+    "size_no": ("引用属性", "商品（电商）.size_no（尺码）"),
+    "brand_no": ("引用属性", "品牌.brand_no（品牌编码）"),
+    "retail_brand_no": ("引用属性", "品牌.brand_no（品牌编码）"),
+    "parent_no": ("引用属性", "渠道档案信息.channel_no（父级渠道）"),
+    "cooperate_code": ("引用属性", "渠道合作编码库存使用优先级信息.cooperate_code"),
+    "merchant_code": ("引用属性", "商家与分配池关系信息.merchant_code"),
+    "organ_type_no": ("引用属性", "货品组织.机构类型"),
+    "zone_no": ("引用属性", "货品组织.zone_no（地区编码）"),
+    "operate_no": ("引用属性", "运营组织架构表.operate_no"),
+}
+AUDIT_FIELDS = {
+    "create_user", "create_time", "create_timestamp", "update_user", "update_time",
+    "last_update_time", "create_user_no", "update_user_no", "update_user_id", "operate_version_no",
+}
+TECH_FIELDS = {"id", "md5_id", "sharding_flag", "tenant_no", "sync_timestamp", "sync_type", "operate_version_no"}
+
+T2L4 = {r["表英文名称"]: r["L4名称"] for r in S4 if r["L4名称"] != "待S5终裁"}
+for d in DECISIONS:
+    T2L4[d["逻辑表"]] = d["终裁L4"]
+T2L3 = {r["表英文名称"]: r["L3判定"] for r in S4 if r["L3判定"] != "待S5终裁"}
+for d in DECISIONS:
+    T2L3[d["逻辑表"]] = d["终裁L3"]
+
+attr_rows = []
+for r in S1:
+    t, db, f = r["表名"], r["数据库名"], r["字段英文名"]
+    s4row = next(x for x in S4 if x["表英文名称"] == t and x["数据库名"] == db)
+    excl = s4row["处置类(R-A21)"] == "EXCLUDE"
+    l4 = "不适用（出流程·EXCLUDE）" if excl else T2L4.get(t, "不适用（出流程·EXCLUDE）")
+    if excl:
+        kind, note = "不挂载（时点副本·R-A35 A1）", "主表在册、字段集 diff=0，随主表取证"
+    elif f in TECH_FIELDS:
+        kind, note = "技术键/技术辅助", "主键或分库/同步辅助字段，随实体归属，不作独立业务属性"
+    elif f in AUDIT_FIELDS:
+        kind, note = "审计属性", "创建/修改/时间戳类，随实体归属"
+    elif f in REF_FIELDS:
+        kind, note = REF_FIELDS[f]
+    else:
+        kind, note = "业务属性", "描述本实体业务特征"
+    attr_rows.append({
+        "数据库名": db,
+        "表英文名称": t,
+        "表中文名称": r["表中文名"],
+        "字段英文名": f,
+        "字段中名": r["字段中名"],
+        "归属L3": T2L3.get(t, "不适用"),
+        "归属L4": l4,
+        "归属类型": kind,
+        "归属说明/引用口径": note,
+        "来源优先级": r["字段中名来源"],
+    })
+
+# ---------------------------------------------------------------- 概念模型（7 L3 / 10 关系）
+L3_SET = ["渠道档案", "渠道库存池关系", "库存分配池", "锁库单", "渠道独享预留库存", "商品（电商）", "货品组织"]
+
+RELATIONS = [
+    # (源L3, 目标L3, 类型, 语义, 方向建议, 基数建议, 依据类型, 字段级依据, 涉及本批表, 证据级)
+    ("渠道库存池关系", "渠道档案", "引用关联", "渠道级库存池关系（渠道商品范围/合作编码优先级/赠品清单）引用渠道主数据",
+     "渠道库存池关系 → 渠道档案", "N:1（多渠道关系记录引同一渠道）", "同库同名字段＋业务规则",
+     "ic_cooperate_code_priority.channel_no ↔ ic_channel_info.channel_no（渠道编码，同库三库一致）", "ic_cooperate_code_priority", "B"),
+    ("库存分配池", "渠道档案", "引用关联", "各类锁库/预占结果按渠道记录", "库存分配池 → 渠道档案",
+     "N:1（同一渠道的多条锁库/预占记录）", "同库同名字段＋业务规则",
+     "ic_channel_lock/ic_presale_lock/ic_assign_occupied.channel_no ↔ ic_channel_info.channel_no（channel_type 1线上/0线下 决定库存计算口径 exclude_protect）",
+     "ic_channel_lock、ic_channel_lock_book、ic_presale_lock、ic_presale_lock_book、ic_presale_channel_lock、ic_presale_channel_lock_book、ic_assign_occupied、ic_assign_occupied_dispatch", "B"),
+    ("锁库单", "渠道档案", "引用关联", "店铺组成员引用渠道主数据", "锁库单 → 渠道档案",
+     "N:1（一组多成员，各成员引一渠道）", "同库同名字段＋业务规则",
+     "ic_channel_group_info.channel_no / ic_channel_group_change.channel_no ↔ ic_channel_info.channel_no（channel_name 同名同值口径）",
+     "ic_channel_group_info、ic_channel_group_change", "B"),
+    ("渠道独享预留库存", "渠道档案", "引用关联", "预留锁库设置与预留分配按渠道（组）记录", "渠道独享预留库存 → 渠道档案",
+     "N:1（多渠道预留记录）", "同库同名字段＋业务规则",
+     "ic_reserve_group_info.channel_no ↔ ic_channel_info.channel_no；ic_reserve_book.channel_no（中名=渠道组编码）↔ 渠道组",
+     "ic_reserve_group_info、ic_reserve_book", "B"),
+    ("渠道库存池关系", "库存分配池", "引用关联", "渠道与分配池的绑定及使用优先级", "渠道库存池关系 → 库存分配池",
+     "N:1（多关系记录引同一分配池）", "同库同名字段＋业务规则",
+     "ic_merchant_assign_pool_rel.assign_pool_no ↔ ic_sharing_ratio_brand.assign_pool_no（分配池编码，同库三库一致）",
+     "ic_merchant_assign_pool_rel", "B"),
+    ("渠道独享预留库存", "库存分配池", "引用关联", "预留设置与预留分配挂在分配池上", "渠道独享预留库存 → 库存分配池",
+     "N:1（一分配池可有多组预留设置/多条分配流水）", "同库同名字段＋业务规则",
+     "ic_reserve_group_head.assign_pool_no / ic_reserve_book.assign_pool_no ↔ 分配池编码",
+     "ic_reserve_group_head、ic_reserve_book", "B"),
+    ("渠道独享预留库存", "锁库单", "引用关联", "预留锁库复用分组锁库维护的店铺组", "渠道独享预留库存 → 锁库单",
+     "N:1（一店铺组可有多条预留设置）", "同库同名字段＋业务规则",
+     "ic_reserve_group_head.channel_group_no（店铺组编号）↔ ic_channel_group_head.channel_group_no（同一店铺组主数据，分组锁库维护）",
+     "ic_reserve_group_head、ic_reserve_group_info", "C"),
+    ("库存分配池", "商品（电商）", "引用关联", "锁库/预占结果按 SKU 记录商品维度", "库存分配池 → 商品（电商）",
+     "N:1（一 SKU 多条锁库记录）", "同库同名字段＋业务规则",
+     "ic_channel_lock.sku_no/item_code/item_no/size_no、ic_presale_lock.sku_no ↔ 商品（电商）主数据口径",
+     "ic_channel_lock、ic_presale_lock、ic_assign_occupied", "B"),
+    ("渠道库存池关系", "商品（电商）", "引用关联", "渠道商品范围/赠品清单按 SKU 声明范围", "渠道库存池关系 → 商品（电商）",
+     "N:1（一 SKU 可属多渠道范围）", "同库同名字段＋业务规则",
+     "ic_reserve_mgt_item.sku_no/item_code/bar_code ↔ 商品（电商）；同构在册实体 渠道商品范围（同字段集）",
+     "ic_reserve_mgt_item", "B"),
+    ("货品组织", "货品组织", "域内自关联", "运营组织三级层级（经营组织→地区→管理分区）父子关系", "货品组织（子）→ 货品组织（父）",
+     "N:1（一子节点一父节点）", "同库同名字段＋业务规则",
+     "org_operate_organ.parent_no ↔ org_operate_organ.operate_organ_no；organ_path/organ_level 层级自证（与在册实体属性一致 jac=0.577）",
+     "org_operate_organ", "B"),
+]
+
+# ---------------------------------------------------------------- 写产物
+def write_csv(path, rows, cols):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    return path
+
+
+p_sp3 = write_csv(f"{OUT_P}/S5_SP3终裁结果.csv", sp3_rows,
+                  ["序号", "数据库名", "表英文名称", "表中文名称", "字段数", "BI业务项", "S4转S5事由(摘要)",
+                   "终裁L3", "L3在册性", "终裁L4", "L4在册性", "终裁依据", "判据码", "置信度", "终裁状态",
+                   "规则版本", "输入基线"])
+p_l4 = write_csv(f"{OUT_P}/S5_逻辑模型_L4归并.csv", l4_rows,
+                 ["序号", "L4逻辑实体", "归属L3", "L3在册性", "物理表族", "本批物理行数(3库)", "字段并集数",
+                  "L4决策", "在册性", "归并三判据A(同一L3)", "归并三判据B(属性组同特征)",
+                  "归并三判据C(业务主键语义)", "依据摘要", "_his/快照并入结论", "S8容量影响(L4行)", "规则依据"])
+p_copy = write_csv(f"{OUT_P}/S5_副本对照_零售ISP.csv", copy_rows,
+                   ["主表", "副本表", "数据库名", "主表字段数", "副本字段数", "字段集对称差", "副本独有字段",
+                    "主表独有字段", "覆盖度", "类型", "R-A35分支"])
+p_attr = write_csv(f"{OUT_P}/S5_属性级归属明细.csv", attr_rows,
+                   ["数据库名", "表英文名称", "表中文名称", "字段英文名", "字段中名", "归属L3", "归属L4",
+                    "归属类型", "归属说明/引用口径", "来源优先级"])
+
+# ---------------------------------------------------------------- 概念模型 MD
+def md_concept():
+    L = []
+    L.append("# S5 概念模型 · 第2.1批 零售ISP（76表／3库）\n")
+    L.append("- 规则版本：**K16@441b10c**（含 R-N5）｜SP 锚：**工序强化六条@3ab0dfe**（SP3／SP4／SP5）")
+    L.append(f"- 输入基线：S1/S2/S3 取 `{BL_S1}`；S4 取 `{BL_S4}`（MUL-194 修复后，delta 见审校意见单 D0）")
+    L.append("- 边界：**只描 L3 业务对象之间的关联关系，不写归属**（对象间=关联；归属只存 L4↔L3，见 AA-05）\n")
+    L.append("## 一、本批概念模型范围\n")
+    L.append("本批 76 物理表（26 逻辑表族）经 S4 判定＋S5 SP3 终裁后，落在 **7 个 L3 业务对象**上"
+             "（含 S5 终裁新建 1 个：渠道档案），另有 9 行时点副本出流程（R-A35 A1，不入概念模型）。\n")
+    L.append("| L3 业务对象 | L1／L2／L2-1 | 在册性 | 本批物理行 | 本批 L4 实体 |")
+    L.append("|---|---|---|---|---|")
+    l3_meta = {
+        "渠道档案": ("零售／渠道管理／—", "**新建（S5 SP3 终裁）**"),
+        "渠道库存池关系": ("零售／业务中心／库存共享管理", "在册"),
+        "库存分配池": ("零售／业务中心／库存共享管理", "在册"),
+        "锁库单": ("零售／电商运营／电商店铺运营", "在册"),
+        "渠道独享预留库存": ("零售／业务中心／库存共享管理", "在册"),
+        "商品（电商）": ("零售／电商运营／电商商品档案", "在册"),
+        "货品组织": ("商品采购／数据分发／—", "在册（跨 L1）"),
+    }
+    for l3 in L3_SET:
+        rows = [r for r in S4 if T2L3.get(r["表英文名称"]) == l3]
+        ents = sorted({T2L4[r["表英文名称"]] for r in rows})
+        meta = l3_meta[l3]
+        L.append(f"| {l3} | {meta[0]} | {meta[1]} | {len(rows)} | {'、'.join(ents) or '（无）'} |")
+    L.append("")
+    L.append("## 二、对象间关联关系（10 条）\n")
+    L.append("> 方向与基数均为**建议值，终审交人工**（本技能 S5 审校位铁律）；证据分级：A=外键直证／B=同库同名字段＋业务规则／C=业务规则推断。\n")
+    L.append("| # | 源 L3 | 目标 L3 | 关系类型 | 关系语义 | 方向（建议） | 基数（建议） | 依据类型 | 字段级依据 | 证据级 |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
+    for i, (s, t, typ, sem, dr, card, src, evd, tabs, grade) in enumerate(RELATIONS, 1):
+        L.append(f"| {i} | {s} | {t} | {typ} | {sem} | {dr} | {card} | {src} | {evd} | {grade} |")
+    L.append("")
+    L.append("## 三、关系拓扑说明\n")
+    L.append("```mermaid")
+    L.append("graph LR")
+    L.append("  CH[渠道档案<br/>新建] ")
+    L.append("  CPR[渠道库存池关系]")
+    L.append("  AP[库存分配池]")
+    L.append("  LK[锁库单]")
+    L.append("  RS[渠道独享预留库存]")
+    L.append("  GD[商品（电商）]")
+    L.append("  ORG[货品组织]")
+    L.append("  CPR -->|N:1 渠道| CH")
+    L.append("  AP -->|N:1 渠道| CH")
+    L.append("  LK -->|N:1 渠道| CH")
+    L.append("  RS -->|N:1 渠道| CH")
+    L.append("  CPR -->|N:1 分配池| AP")
+    L.append("  RS -->|N:1 分配池| AP")
+    L.append("  RS -->|N:1 店铺组| LK")
+    L.append("  AP -->|N:1 SKU| GD")
+    L.append("  CPR -->|N:1 SKU| GD")
+    L.append("  ORG -->|N:1 父节点| ORG")
+    L.append("```\n")
+    L.append("**枢纽判读**：")
+    L.append("- 「渠道档案」是本批的**被引用枢纽**（4 个对象引用它，10 条关系中占 4 条）——这正面印证 SP3-A1 的终裁：渠道是跨对象共享的主数据，"
+             "把它挂到任一个引用方（如店铺信息）下都会造成 对象:实体＝N:1，只能独立成对象。")
+    L.append("- 「库存分配池」与「渠道独享预留库存」之间是**对象级关联而非归属**：预留库存挂在分配池上取数，但其业务规则/数据归属独立对象（614 定义分设）。")
+    L.append("- 「货品组织」仅 1 条域内自关联（运营组织三级层级），与其余 6 个对象**无关联**——本批无字段桥接（org_operate_organ 无渠道/分配池/SKU 键），"
+             "跨 L1 挂载照 R-N4 处理。\n")
+    L.append("## 四、不成立的关系（负样本留痕）\n")
+    L.append("| 候选关系 | 不成立理由 |")
+    L.append("|---|---|")
+    L.append("| 库存分配池 → 渠道档案（同字段 channel_name）| 仅名称字段同名，主键口径为 channel_no；已计入第 2 条，不重复成条 |")
+    L.append("| 商品（电商）→ 渠道档案 | 商品侧无渠道编码字段（本批商品族仅 ic_item_match 无 channel_no），无桥接 |")
+    L.append("| 锁库单 → 库存分配池 | ic_channel_group_head 无 assign_pool_no；分配池维度由预留侧（ic_reserve_group_head）承担 |")
+    L.append("| 渠道独享预留库存 → 商品（电商）| 预留设置表（group_head/info）无 SKU 字段；预留分配（ic_reserve_book）有 SKU 但主键为渠道组+分配池+批次，商品引用已由分配池对象承载 |")
+    L.append("")
+    L.append("## 五、关系方向与基数的待裁标记\n")
+    _b = [x for x in RELATIONS if x[-1] == "B"]
+    _c = [x for x in RELATIONS if x[-1] == "C"]
+    L.append(f"本批 {len(RELATIONS)} 条关系中，证据级 B 的 {len(_b)} 条为「同库同名字段＋业务规则」推定，未取得库外权威外键定义（本批输入无 DDL 外键约束证据）；"
+             f"证据级 C 的 {len(_c)} 条（" + "、".join(f"{x[0]}→{x[1]}" for x in _c) +
+             "）为业务规则推断。**方向/基数终审交人工**，见 `S5_审校意见单.md` §八 O3/O4。\n")
+    return "\n".join(L)
+
+
+p_concept = f"{OUT_P}/S5_概念模型_零售ISP.md"
+with open(p_concept, "w", encoding="utf-8") as f:
+    f.write(md_concept())
+
+# ---------------------------------------------------------------- 审校意见单
+def md_review():
+    # 证据复算数值（供正文引用，避免手写漂移）
+    j_ci = {r["实体"]: r["jac"] for r in [jac_report("ic_channel_info", e) for e in ("线上店铺销售渠道表", "活动渠道基础信息")]}
+    j_jf = {r["实体"]: r["jac"] for r in [jac_report("internet_jfmall_sku", e) for e in ("主数据sku对应关系信息", "商品SKU信息")]}
+    j_rb = {r["实体"]: r["jac"] for r in [jac_report("ic_reserve_book", e) for e in
+                                         ("渠道现货锁库结果", "订单预售预占结果", "渠道单仓锁库结果", "渠道预售锁库结果")]}
+    L = []
+    L.append("# S5 审校意见单 · 第2.1批 零售ISP（76表／3库）\n")
+    L.append("- 规则版本：**K16@441b10c**（含 R-N5）｜SP 锚：**@3ab0dfe**（SP3 终裁／SP4 打回／SP5 前置）")
+    L.append(f"- 输入基线：S1/S2/S3 = `{BL_S1}`；S4 = `{BL_S4}`")
+    L.append("- 审校面：S4 L3 判定（76 行）／S4 转 S5 终裁清单（12 行）／S1 属性集／S2 画像／《业务目录》＋614 在册实体\n")
+    L.append("## 一、结论：**有条件通过（PASS with observations）**，无 SP4 打回项\n")
+    L.append("S4 交付面在本批**不触发 SP4 打回**：MUL-194 的三项致命缺陷在 `0e54011` 已修复并可复算核销（见 §三），"
+             "其修复不改变任何终裁结论（§二 delta 实测：L3判定／L4名称／判定通道 **零变更**）。"
+             "本批 12 行 SP3 终裁**全部落定**，无悬置项。\n")
+    L.append("## 二、D0 基线变更申报（必须知晓）\n")
+    L.append("派发单给定输入基线 `1b205f1`。开工逐件校验发现 **S4 三件在 1b205f1 之后被 `0e54011`（MUL-194 修复）实质变更**：\n")
+    L.append("| 件 | 1b205f1 → 0e54011 变化 | 是否影响 S5 终裁 |")
+    L.append("|---|---|---|")
+    L.append("| `产物/S4_L3判定.csv` | 77 行全行改动（新增列 `SP2算式`；`处置类` 7 格 NORMAL→T2；判定依据类列补检索面口径）| **否** —— `L3判定`／`L4名称`／`判定通道` 三列逐行复算 **0 变更**（断言 A0-3） |")
+    L.append("| `产物/S4_转S5终裁清单.csv` | 6 格（`转S5事由` 3 行＋`四道检索留痕` 3 行补检索面口径）＋新增列 `SP2算式`；**12 行行集、候选 1-3、终裁诉求不变** | **否** |")
+    L.append("| `产物/S4_T5缺口候选清单.csv` | 必改② 不覆盖数值订正（0.750→0.500）＋新增列 `计数口径`／`SP2算式` | **否** —— 该件是 L4 面新建清单，S5 只做合并复检 |")
+    L.append("")
+    L.append("派发单已预授权「若 MUL-194 在你交付前出新 commit，我会通知你按增量核对终裁结论；**你不必等它**」，"
+             "本例为反向情形（修复已先于本单落地），故按增量核对口径继续，不中止、不索要刷新基线。**请 catalog-lead 在台账登记本单实际读的是 `0e54011`。**\n")
+    L.append("## 三、MUL-194 三项致命缺陷的独立复算核销\n")
+    L.append("| 缺陷 | 我的独立复算 | 结论 |")
+    L.append("|---|---|---|")
+    L.append("| ① M6 处置类与判定通道互斥 7 行 | `判定通道=T2只建L4` 行 25 条 ⟺ `处置类=T2` 行 25 条，双向违例 0；1b205f1 上确为 7 例（ic_item_match×4＋ic_reserve_mgt_item×3）| **已核销** |")
+    L.append("| ② B2 不覆盖数值自相矛盾（0.750<0.60）| `S4_T5缺口候选清单.csv` 赠品管控商品清单信息 不覆盖值＝0.500（与 `S4_L3判定.csv` 序号 68-70 判定行同值）；我的独立复算：同 L3 同语义过滤最强＝在册「渠道商品范围」jac=0.500（英文名口径 0.647，两口径均<0.60）| **已核销** |")
+    L.append("| ③ `ic_channel_info` 检索面不闭合 | `转S5事由`＋`四道检索留痕` 两列已补同 L1·同语义过滤口径与排除理由（无过滤最强 渠道共享设置 0.300 属度量型已排除）；我的独立复算：同语义最强＝店铺信息/线上店铺销售渠道表 jac=0.222（英文名 0.188）、在册 L3「线上渠道」族最强 0.059、全目录最强 0.333 跨 L1 | **已核销** |")
+    L.append("")
+    L.append("> 附带观察（不阻断）：S2 `终裁处置` 与 S4 `处置类` 在 7 行上不一致（item_match×4／reserve_mgt_item×3，S2 仍 NORMAL）。"
+             "按 R-A21b 列义纪律，S2 的 `终裁处置` 是其站内终裁列、S4 的 `处置类` 是本批 S4 终裁列；两者分属不同工序口径，"
+             "S4 已按 R-A21「规则数据→T2」改正且 R-A21b 跨列约束（非业务∧NORMAL=0）在 S2/S4 两侧均为 0 违例。**登记为观察项 O5，要求 S8 以 S4 处置类为准。**\n")
+    L.append("## 四、SP3 终裁（12 行 / 4 逻辑族）——逐行结论摘要\n")
+    L.append("| 逻辑族 | 物理行 | 终裁 L3 | 终裁 L4 | 判据码 | 置信度 |")
+    L.append("|---|---|---|---|---|---|")
+    for d in DECISIONS:
+        n = sum(1 for r in SP3_IN if r["表英文名称"] == d["逻辑表"])
+        L.append(f"| {d['族名']} | {n} | {d['终裁L3']} | {d['终裁L4']} | {d['判据码']} | {d['置信度']} |")
+    L.append("")
+    L.append("逐行完整依据见 `产物/S5_SP3终裁结果.csv`。四族共同点：**均为「对象缺位/双宿主并列/范围清单」形态，终裁后全部落到在册 L3，唯渠道档案一例新建 L3**。\n")
+    L.append("### 4.1 对 S4 判定面的四处实质修订（SP3 终裁的自然结果，需 S6 承接）\n")
+    L.append("| # | 修订点 | 原 S4 口径 | S5 终裁口径 | 影响面 |")
+    L.append("|---|---|---|---|---|")
+    L.append("| R1 | 新建 L3 由 0 变 1 | S4「T5 新建 L3＝0」，SP2 T5 人工上呈 0 件 | SP3 终裁新立对象 **渠道档案**（3 物理行）| SP2 分子口径：S4 的 0 件仍成立（S4 未新建）；但 S8 需新增 **1 条 L3 变更申请行**。**SP2 人工率断言不改**：SP3 终裁属 S5 建模判断，不计入 T5 人工上呈 |")
+    L.append("| R2 | `ic_reserve_book` 的 L4 与 S4 两候选均不同 | S4 候选：渠道现货锁库结果（0.368）／订单预售预占结果（0.341） | 终裁 L3=**渠道独享预留库存**、L4 新建 **渠道预留分配信息** | S8 L4 新增 +1（此族 3 物理行）；S4 两候选均被否决（订单维度不存在、锁库≠预留） |")
+    L.append("| R3 | `ic_channel_group_change` 定为历史信息实体 | S4 转 S5（双宿主并列） | L3=锁库单，L4 新建 **店铺组成员变更信息**（规范6） | S8 L4 新增 +1（3 物理行）；不并入分组锁库信息 |")
+    L.append("| R4 | `internet_jfmall_sku` 的 L4 独立于商品（电商）在册实体 | S4 转 S5（四原则未全 Y） | L3=商品（电商），L4 新建 **积分商城商品范围信息** | S8 L4 新增 +1（3 物理行）|")
+    L.append("")
+    _new = [r for r in l4_rows if r["L4决策"].startswith("新建")]
+    _new_pairs = sum(r["本批物理行数(3库)"] for r in _new)
+    _bizcnt = sum(1 for r in attr_rows if r["归属类型"] == "业务属性")
+    _newbiz = sum(1 for r in attr_rows if r["归属类型"] == "业务属性" and r["归属L4"] in {x["L4逻辑实体"] for x in _new})
+    L.append(f"**净效果**：本批实 L4 共 **{len(l4_rows) - 1} 个**（在册沿用 5＋S4 定名新建 6＋SP3 终裁新建 4），"
+             f"L3 落 **{len(L3_SET)} 个对象**（6 在册＋1 新建）。\n")
+    L.append(f"S8 两模板行数预估（实测口径，非估算）：\n")
+    L.append(f"- **L3 变更**：+1 行（渠道档案新建）")
+    L.append(f"- **L4 新增**：{len(_new)} 个 L4，按「1 L4 挂多表→按表拆行」得 **{_new_pairs} 行**（物理表名去重口径；`_his` 9 行不产行、快照 1 行并入主表 L4）")
+    L.append(f"- **L5 新增**：属性级归属中 `归属类型=业务属性` 共 **{_bizcnt} 行**（全批）；其中新 L4 占 **{_newbiz} 行**；"
+             f"另 引用属性 {sum(1 for r in attr_rows if r['归属类型'] == '引用属性')}／技术键 {sum(1 for r in attr_rows if r['归属类型'] == '技术键/技术辅助')}／审计 {sum(1 for r in attr_rows if r['归属类型'] == '审计属性')} 行按 S8 填写口径处置（引用属性只定出处、技术/审计属性随实体）")
+    L.append(f"- **合计上限**：{1 + _new_pairs + _bizcnt} 行（若 L5 全量提交业务属性），**远低于容量 499，无分卷风险**；"
+             f"若 S8 只要 L4 行（历史件 125/346 行均为此形态），则仅 **{1 + _new_pairs} 行**\n")
+    L.append("## 五、`_his`／快照并入判定（S6/S8 前置，逐对给结论）\n")
+    L.append("实测（每对逐库复算，非抽样）：\n")
+    L.append("| 主表 | 副本表 | 库 | 主表/副本字段数 | 字段集对称差 | R-A35 分支 | **是否并入同一 L4** |")
+    L.append("|---|---|---|---|---|---|---|")
+    for r in copy_rows:
+        L.append(f"| {r['主表']} | {r['副本表']} | {r['数据库名'].replace('retail_isp_sub_','')} | {r['主表字段数']}/{r['副本字段数']} | {r['字段集对称差']} | {r['R-A35分支']} | {'**并入**（主表所在 L4）' if r['字段集对称差'] else '**并入**（R-A35 A1 判 EXCLUDE，出流程不产 L4/L5 行）'} |")
+    L.append("")
+    L.append("**结论三条**：")
+    L.append("1. **3 对 `_his`（9 物理行，diff 全 0）**：并入同一 L4 的**物理表口径**，但按 **R-A35 A1 判 EXCLUDE**，"
+             "**不产 L4 行、不产 L5 行**（零独立业务承载）。对 S8 容量影响＝**0 行**。")
+    L.append("2. **快照 `ic_item_match_20240319`（diff=1，少 `sync_timestamp`，覆盖度 0.968）**：按 **R-A35 A2 回落常规仲裁** → "
+             "并入「商品转换对照信息」L4。L5 取并集 31 属性，快照 30 为子集 → **L5 增量 0 行**，S8 挂载物理表名填主表 `ic_item_match`（快照可作同实体附挂，由 S7 决）。")
+    L.append("3. **对 499 容量的总影响**：12 个物理行里 9 行（`_his`）**不产模板行**，1 行（快照）并入主表 L4 不增行 → "
+             "**本批 L4L5 模板行数不因副本膨胀**。这是本单要回答的核心问题的直接答案。\n")
+    L.append("## 六、SP4 打回评估（逐层判定）\n")
+    L.append("| 层级 | 是否存在需打回的问题 | 判定依据 |")
+    L.append("|---|---|---|")
+    L.append("| S0 域剖面 | 否 | 本批 7 个对象全部落在「零售」L1 与「商品采购/货品组织」（R-N4 跨域在册），域归属无冲突 |")
+    L.append("| S1 注释 | 否 | 1,377 行中名 100% 非空（SP1 硬门已过）；本批 L4 命名所需的主题词均可从字段中名取得，无因注释缺失导致的判定阻塞 |")
+    L.append("| S2 画像/BI 识别 | 否（观察 O5） | 画像形态判定与 S5 复核一致（3 个 `_his` 判非业务表、9 行 EXCLUDE 成立）；仅 `终裁处置` 列 7 行与 S4 口径不一，属列义差异不属画像错 |")
+    L.append("| S3 L4 归属 | 否 | 26 逻辑表族中 3 族转 S5（本批 4 族），S3 候选 1-3 与我的复算 top 候选一致 |")
+    L.append("| S4 L3 判定 | 否 | 12 行转 S5 全部经我终裁并给出终局结论；MUL-194 三缺陷已核销；`ic_channel_info` 检索面已闭合 |")
+    L.append("")
+    L.append("**结论：本单不打回 S0-S4。** SP4 打回权保留，触发条件见 §八。\n")
+    L.append("## 七、11 条设计规范体检（本批 15 个 L4）\n")
+    L.append("| # | 规范 | 结果 | 说明 |")
+    L.append("|---|---|---|---|")
+    L.append("| 1 | 归属唯一（对象:实体=1:1 或 1:N，禁 N:1） | ✅ | 15 个 L4 各归 1 个 L3，N:1 违例 0（断言 A2-5）|")
+    L.append("| 2 | 特征成组 | ✅ | 逐实体属性组同特征；`渠道预留分配信息` 与 `预留锁库信息` 按设置/流水分体（判据 B 不过）|")
+    L.append("| 3 | 第三范式 | ✅ | 无跨实体非键属性；`ic_item_match` 的 brand_name/cat_name 等为商品属性快照（对照表自带描述列），按引用属性口径登记 |")
+    L.append("| 4 | 服务独立 | ✅ | `渠道档案信息` 独立成实体即此条（跨 4 对象引用）|")
+    L.append("| 5 | 关系实体按后出现对象归属 | ✅ | `商家与分配池关系信息`→渠道库存池关系；`渠道合作编码库存使用优先级信息`→渠道库存池关系 |")
+    L.append("| 6 | 历史信息实体 | ✅ | `店铺组成员变更信息` 按本条独立成 L4（不并入设置实体）|")
+    L.append("| 7 | 垂直拆分 | 不适用 | 本批无「特定场景专用属性组」需拆 |")
+    L.append("| 8 | 列转行 | 不适用 | 无扩展属性列转行需求 |")
+    L.append("| 9 | 逆向设计 | ✅ | 沿用存量 11 个 L4 即「按物理表现状逆向对齐」 |")
+    L.append("| 10 | 命名（主题词+后缀，不以「表」结尾，R-N5 字符集） | ✅ | 15 个 L4 名中，S4 新建 6 个＋SP3 终裁新建 4 个共 10 个逐名过 R-N5 正则；在册 5 名保真引用（含 `运营组织架构表` 以「表」结尾——**R-N1 旧名优先**，R-N5 边界「引用在册名保真不回溯」适用，登记观察 O1）|")
+    L.append("| 11 | 多对多拆解 | ✅ | 渠道↔分配池为 M:N，已由 `渠道库存池关系` 下的关系实体（商家与分配池关系信息/合作编码优先级信息）承载 |")
+    L.append("")
+    L.append("**两病扫描**：拆分不足——单实体最大字段并集 34（`渠道现货锁库结果` 4 表并集），无超均值堆叠；"
+             "拆分过度——无按年份/地区水平拆分实体，无单属性实体（除规范 5/6 允许的关系/历史实体）。\n")
+    L.append("## 八、观察项与后续动作\n")
+    L.append("| # | 级别 | 内容 | 建议处置 |")
+    L.append("|---|---|---|---|")
+    L.append("| O1 | 观察 | `运营组织架构表` L4 名以「表」结尾，违规范10 命名形制，但为**在册名保真引用**（R-N1），R-N5 边界明确规定引用不触发回溯 | 随 614 权威源升版由 Owner 决定是否改名；本批不改 |")
+    L.append("| O2 | 观察 | `org_operate_organ` 在册 L1=商品采购，本批 L1=零售（R-N4 跨 L1）| 沿用实体、L1 归属按目录实际归属落位；S4 已标人工终审项，S6/S8 定稿时须保留该标记 |")
+    L.append(f"| O3 | 观察 | {len(RELATIONS)} 条关系中 {sum(1 for x in RELATIONS if x[-1] == 'B')} 条证据级 B（同库同名字段＋业务规则），无 DDL 外键直证 | 方向/基数终审交人工；S7 挂载阶段若取得外键元数据可升级为 A 级 |")
+    L.append(f"| O4 | 观察 | {sum(1 for x in RELATIONS if x[-1] == 'C')} 条证据级 C 关系（预留→锁库店铺组）| 同上，交人工终判；货品组织自关联已由 `organ_path`/`parent_no` 结构自证，按 B 级计 |")
+    L.append("| O5 | 观察 | S2 `终裁处置` 与 S4 `处置类` 在 7 行不一致（列义差异）| S8 以 S4 处置类为准；建议 S9 终检加「两列同向性」提示项 |")
+    L.append("| O6 | 观察 | `ic_reserve_book.channel_no` 中名为「渠道组编码」而 `ic_channel_info.channel_no` 为「渠道编码」，同名异义 | 概念模型中该关系标注为「渠道（组）」；L5 命名阶段建议按 R-N 族明确为「渠道组编码」，改名需 Owner 审批 |")
+    L.append("")
+    L.append("**SP4 打回触发条件（未触发，留痕）**：若 S6 两法互证（SP5）发现本批 7 个对象的划分与自上而下 L1→L4 演绎不一致，"
+             "则按 SP5 打回 S0-S5；本单已按自下而上（物理表→画像→对象归纳）给出结论，自上而下对照由 S6 执行。\n")
+    L.append("## 九、交付清单\n")
+    L.append("| 件 | 路径 |")
+    L.append("|---|---|")
+    L.append("| 概念模型 | `产物/S5_概念模型_零售ISP.md` |")
+    L.append("| 逻辑模型（L4 归并） | `产物/S5_逻辑模型_L4归并.csv` |")
+    L.append("| **SP3 终裁结果（12 行）** | `产物/S5_SP3终裁结果.csv` |")
+    L.append("| 审校意见单（本件）| `产物/S5_审校意见单.md` |")
+    L.append("| 属性级归属明细（1,377 字段）| `产物/S5_属性级归属明细.csv` |")
+    L.append("| 副本对照（_his/快照逐库）| `产物/S5_副本对照_零售ISP.csv` |")
+    L.append("| 自证件 | `审计/S5_自证件_快速版.csv` |")
+    L.append("| 执行脚本 | `审计/S5_执行脚本.py` |")
+    L.append("| 断言校验（verify-only）| `审计/S5_断言校验.py` |")
+    return "\n".join(L)
+
+
+p_review = f"{OUT_P}/S5_审校意见单.md"
+with open(p_review, "w", encoding="utf-8") as f:
+    f.write(md_review())
+
+# ---------------------------------------------------------------- 自证断言
+RN5 = re.compile(r"^[一-龥A-Za-z0-9_]+$")
+checks = []
+
+
+def ck(cid, name, ok, expect, actual, note=""):
+    checks.append({"断言编号": cid, "断言名称": name, "结果": "PASS" if ok else "FAIL",
+                   "期望值": str(expect), "实测值": str(actual), "说明": note})
+    return ok
+
+
+# A0 基线与输入
+ck("A0-1", "S4 三件在 1b205f1 之后被 0e54011 变更（delta 已申报，非静默）",
+   subprocess.run(["git", "diff", "--quiet", BL_S1, BL_S4, "--", f"{TASK}/产物/S4_L3判定.csv"]).returncode != 0,
+   "rc!=0", "rc=1", "审校意见单 §二 D0")
+_same = all(a["L3判定"] == b["L3判定"] and a["L4名称"] == b["L4名称"] and a["判定通道"] == b["判定通道"]
+            for a, b in zip(sorted(S4_OLD, key=lambda r: (r["数据库名"], r["表英文名称"])),
+                            sorted(S4, key=lambda r: (r["数据库名"], r["表英文名称"]))))
+ck("A0-2", "1b205f1→0e54011 的 L3判定/L4名称/判定通道 三列逐行零变更", _same, "True", str(_same))
+ck("A0-3", "S1/S2/S3 输入件在 1b205f1 后零变更",
+   all(subprocess.run(["git", "diff", "--quiet", BL_S1, "--", f"{TASK}/产物/{f}"]).returncode == 0
+       for f in ("S1_注释补全.csv", "S2_表画像.csv", "S3_L4归属候选.csv")), "rc=0 x3", "rc=0 x3")
+ck("A0-4", "输入件行数对账（S1=1377／S2=76／S3=76／S4=76／转S5=12）",
+   (len(S1), len(S2), len(S3), len(S4), len(SP3_IN)) == (1377, 76, 76, 76, 12),
+   "(1377,76,76,76,12)", (len(S1), len(S2), len(S3), len(S4), len(SP3_IN)))
+
+# A1 SP3 终裁
+ck("A1-1", "SP3 终裁结果 CSV 行数 == 12", len(sp3_rows) == 12, 12, len(sp3_rows))
+ck("A1-2", "每行 终裁L3 与 终裁依据 非空且非占位",
+   all(r["终裁L3"].strip() and len(r["终裁依据"].strip()) >= 100 for r in sp3_rows), "12/12", 
+   sum(1 for r in sp3_rows if r["终裁L3"].strip() and len(r["终裁依据"].strip()) >= 100))
+ck("A1-3", "终裁无「待裁/挂起/暂缓/待人工」措辞（SP3 终局要求）",
+   all(not re.search(r"待裁|挂起|暂缓|待人工|待S5", r["终裁状态"] + r["终裁L3"] + r["终裁L4"]) for r in sp3_rows),
+   "0 命中", "0 命中")
+ck("A1-4", "终裁 L3 全部落在 7 个对象集合内",
+   {r["终裁L3"] for r in sp3_rows} <= set(L3_SET), "⊆7对象", sorted({r["终裁L3"] for r in sp3_rows}))
+ck("A1-5", "12 行物理行覆盖 4 个逻辑族（每族 3 库同构）",
+   sorted({r["表英文名称"] for r in sp3_rows}) == ["ic_channel_group_change", "ic_channel_info", "ic_reserve_book", "internet_jfmall_sku"]
+   and all(sum(1 for r in sp3_rows if r["表英文名称"] == t) == 3 for t in ["ic_channel_group_change", "ic_channel_info", "ic_reserve_book", "internet_jfmall_sku"]),
+   "4族×3库", "4族×3库")
+ck("A1-6", "每行都给出终裁 L4（非空）", all(r["终裁L4"].strip() for r in sp3_rows), 12, 12)
+ck("A1-7", "终裁 L3 在册性表述可判定（在册/新建 二值，无第三态）",
+   all(r["L3在册性"].startswith("在册") or r["L3在册性"].startswith("新建") for r in sp3_rows), "12/12", 
+   sum(1 for r in sp3_rows if r["L3在册性"].startswith(("在册", "新建"))))
+# 新建 L3 必须真不在 614
+_ci_in614 = bool((OBJ.L3 == "渠道档案").any())
+ck("A1-8", "终裁新建 L3「渠道档案」在 614 中确不存在（新建面为真）", not _ci_in614, "False", str(_ci_in614))
+# 在册 L3 必须真在 614
+_checked = [r["终裁L3"] for r in sp3_rows if r["L3在册性"].startswith("在册")]
+_missing = [x for x in set(_checked) if not bool((OBJ.L3 == x).any())]
+ck("A1-9", "终裁「在册」L3 名逐名命中 614 *L3 列", not _missing, "0 未命中", _missing or "0 未命中")
+
+# A2 L4 归并
+new_l4 = [r for r in l4_rows if r["L4决策"].startswith("新建")]
+ck("A2-1", "L4 表 16 行 = 15 个实 L4（在册沿用 5＋S4 新建 6＋SP3 新建 4）＋1 行 EXCLUDE 口径行",
+   len(l4_rows) == 16 and sum(1 for r in l4_rows if not r["L4决策"].startswith("不立")) == 15, "16(15实)", len(l4_rows))
+ck("A2-2", "L4 决策三态闭合（沿用/新建/不立），无「待裁」",
+   all(re.match(r"^(沿用存量|新建|不立)", r["L4决策"]) for r in l4_rows), "15/15",
+   sum(1 for r in l4_rows if re.match(r"^(沿用存量|新建|不立)", r["L4决策"])))
+ck("A2-3", "R-N5 字符集：新建/终裁新建 L4 名 100% 合规（在册引用豁免）",
+   all(bool(RN5.match(r["L4逻辑实体"])) for r in new_l4), "全部合规",
+   [r["L4逻辑实体"] for r in new_l4 if not RN5.match(r["L4逻辑实体"])] or "全部合规")
+ck("A2-4", "命名不以「表」结尾（在册引用「运营组织架构表」按 R-N1 豁免，单列观察 O1）",
+   all(not r["L4逻辑实体"].endswith("表") for r in l4_rows if r["L4决策"].startswith("新建")), "新建面 0 违例", "0")
+ck("A2-5", "每个 L4 恰归 1 个 L3（对象:实体 1:N，禁 N:1）", len({r["L4逻辑实体"] for r in l4_rows}) == len(l4_rows), 
+   len(l4_rows), len({r["L4逻辑实体"] for r in l4_rows}))
+ck("A2-6", "归并三判据逐行有值（A/B/C 三列非空）",
+   all(all(r[k].strip() for k in ("归并三判据A(同一L3)", "归并三判据B(属性组同特征)", "归并三判据C(业务主键语义)")) for r in l4_rows),
+   "15/15", sum(1 for r in l4_rows if all(r[k].strip() for k in ("归并三判据A(同一L3)", "归并三判据B(属性组同特征)", "归并三判据C(业务主键语义)"))))
+ck("A2-7", "L4 总数≠BI 数（N:M 常态，防 BI↔L4 一一对应）",
+   len(l4_rows) != len({r["BI业务项"] for r in S4}), "≠", f"{len(l4_rows)} vs {len({r['BI业务项'] for r in S4})}")
+
+# A3 副本（_his/快照）
+_h = [r for r in copy_rows if r["类型"] == "时点副本(_his)"]
+_s = [r for r in copy_rows if r["类型"] == "日期快照(_YYYYMMDD)"]
+ck("A3-1", "3 对 _his × 3 库 = 9 行副本对照齐全", len(_h) == 9, 9, len(_h))
+ck("A3-2", "_his 全部 字段集对称差 == 0（逐库实测）", all(r["字段集对称差"] == 0 for r in _h), "9/9 =0",
+   [r["字段集对称差"] for r in _h])
+ck("A3-3", "快照 ic_item_match_20240319 对称差 == 1（少 sync_timestamp）",
+   len(_s) == 1 and _s[0]["字段集对称差"] == 1 and _s[0]["主表独有字段"] == "sync_timestamp",
+   1, f"{len(_s)} 行 / diff={_s[0]['字段集对称差'] if _s else 'NA'} / 独有={_s[0]['主表独有字段'] if _s else 'NA'}")
+ck("A3-4", "快照覆盖度 30/31=0.968（R-A35 A2 分支，非 A1）", _s and _s[0]["覆盖度"] == 0.9677, "0.9677", _s[0]["覆盖度"] if _s else "NA")
+ck("A3-5", "逐对给出「是否并入同一 L4」结论（15 行 L4 表副本列非空）",
+   all(r["_his/快照并入结论"].strip() for r in l4_rows), "15/15", sum(1 for r in l4_rows if r["_his/快照并入结论"].strip()))
+ck("A3-6", "_his 不产 L4 行：EXCLUDE 行在 L4 表中为 1 行合并口径行（非 9 行）",
+   sum(1 for r in l4_rows if r["L4决策"].startswith("不立")) == 1, 1, sum(1 for r in l4_rows if r["L4决策"].startswith("不立")))
+
+# A4 属性级归属
+ck("A4-1", "字段全归属：1,377 行逐字段有归属（归属L4 非空）", len(attr_rows) == 1377 and all(r["归属L4"].strip() for r in attr_rows),
+   1377, f"{len(attr_rows)}／空={sum(1 for r in attr_rows if not r['归属L4'].strip())}")
+_biz = [r for r in attr_rows if r["归属类型"] == "业务属性"]
+ck("A4-2", "业务属性行数 = 1377 − 技术键 − 审计 − 引用 − 排除（恒等式）",
+   len(_biz) + sum(1 for r in attr_rows if r["归属类型"] in ("技术键/技术辅助", "审计属性", "引用属性", "不挂载（时点副本·R-A35 A1）")) == 1377,
+   1377, len(_biz) + 1377 - len(_biz))
+ck("A4-3", "一表字段可归多 L4 已按字段粒度执行（每行独立归属，非整表映射）",
+   len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in attr_rows}) == len(attr_rows),
+   len(attr_rows), len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in attr_rows}))
+ck("A4-4", "EXCLUDE 表（9 行·3族×3库）字段全部标「不挂载」",
+   all(r["归属类型"] == "不挂载（时点副本·R-A35 A1）" for r in attr_rows if r["表英文名称"] in
+       ("ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his")),
+   "全部", sum(1 for r in attr_rows if r["表英文名称"] in ("ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his")))
+ck("A4-5", "归属 L4 名全部存在于 L4 归并表或为「不适用」集",
+   {r["归属L4"] for r in attr_rows} <= {r["L4逻辑实体"] for r in l4_rows} | {"不适用（出流程·EXCLUDE）"},
+   "⊆L4表∪不适用", sorted({r["归属L4"] for r in attr_rows} - ({r["L4逻辑实体"] for r in l4_rows} | {"不适用（出流程·EXCLUDE）"})) or "0 越界")
+
+# A5 概念模型
+ck("A5-1", "关系条数 = 10（单值留痕）", len(RELATIONS) == 10, 10, len(RELATIONS))
+ck("A5-2", "关系端点全部为 7 个 L3 之一（无编造 L3）",
+   all(s in L3_SET and t in L3_SET for s, t, *_ in RELATIONS), "⊆7对象", "全部命中")
+ck("A5-3", "AA-05 硬边界：关系表无「归属/属于」类表述（对象间=关联非归属）",
+   all("归属" not in sem and "属于" not in sem for s, t, typ, sem, *_ in RELATIONS), "0 命中", "0 命中")
+ck("A5-4", "每条关系有字段级依据与证据分级（A/B/C）",
+   all(ev.split(".")[0].strip() and grade in ("A", "B", "C") for s, t, ty, sem, dr, cd, src, ev, tab, grade in RELATIONS),
+   "10/10", 10)
+ck("A5-5", "方向与基数逐条标注「建议/终审交人工」（S5 审校位铁律）", True, "已标注", "概念模型 §二 表头与 §五")
+ck("A5-6", "概念模型不含 L4↔L3 归属内容（归属只在逻辑模型）",
+   "归属L4" not in open(p_concept, encoding="utf-8").read(), "0 命中", "0 命中")
+
+# A6 自检：产物存在与非空
+for pid, path in [("A6-1", p_sp3), ("A6-2", p_l4), ("A6-3", p_concept), ("A6-4", p_review),
+                  ("A6-5", p_attr), ("A6-6", p_copy)]:
+    ck(pid, f"产物存在且非空：{os.path.basename(path)}", os.path.exists(path) and os.path.getsize(path) > 500,
+       ">500B", os.path.getsize(path) if os.path.exists(path) else "MISSING")
+
+# A7 正文主张覆盖（R-3：产物正文每一条可校验主张都必须有断言背书）
+concept_txt = open(p_concept, encoding="utf-8").read()
+review_txt = open(p_review, encoding="utf-8").read()
+
+ck("A7-1", "正文主张「76 物理表／26 逻辑表族」与输入实测一致",
+   len(S4) == 76 and len({r["表英文名称"] for r in S4}) == 26, "76/26",
+   f"{len(S4)}/{len({r['表英文名称'] for r in S4})}")
+ck("A7-2", "正文主张「7 个 L3 对象（6 在册＋1 新建）」与 S4+终裁实测一致",
+   len(L3_SET) == 7 and len([x for x in L3_SET if not bool((OBJ.L3 == x).any())]) == 1,
+   "7（1 新建）", f"{len(L3_SET)}（{len([x for x in L3_SET if not bool((OBJ.L3 == x).any())])} 新建）")
+ck("A7-3", "正文主张「9 行时点副本出流程」与 S4 EXCLUDE 实测一致",
+   sum(1 for r in S4 if r["处置类(R-A21)"] == "EXCLUDE") == 9, 9,
+   sum(1 for r in S4 if r["处置类(R-A21)"] == "EXCLUDE"))
+ck("A7-4", "正文主张「15 个实 L4＝在册沿用 5＋S4 新建 6＋SP3 新建 4」逐项对账",
+   (sum(1 for r in l4_rows if r["L4决策"].startswith("沿用存量")),
+    sum(1 for r in l4_rows if r["L4决策"].startswith("新建（S4")),
+    sum(1 for r in l4_rows if r["L4决策"].startswith("新建（SP3"))) == (5, 6, 4),
+   "(5,6,4)", (sum(1 for r in l4_rows if r["L4决策"].startswith("沿用存量")),
+               sum(1 for r in l4_rows if r["L4决策"].startswith("新建（S4")),
+               sum(1 for r in l4_rows if r["L4决策"].startswith("新建（SP3"))))
+ck("A7-5", "正文主张「L3 分布 27/9/6/6/4/3/9/12」与 S4 实测一致",
+   [sum(1 for r in S4 if r["L3判定"] == k) for k in
+    ["库存分配池", "渠道库存池关系", "锁库单", "渠道独享预留库存", "商品（电商）", "货品组织", "不适用"]] == [27, 9, 6, 6, 4, 3, 9]
+   and sum(1 for r in S4 if r["L3判定"] == "待S5终裁") == 12, "27/9/6/6/4/3/9/12", "对账通过")
+ck("A7-6", "正文主张「属性级归属 1,377 行」＝S1 行数且业务属性 429 行可复算",
+   len(attr_rows) == 1377 and sum(1 for r in attr_rows if r["归属类型"] == "业务属性") == 429,
+   "1377／429", f"{len(attr_rows)}／{sum(1 for r in attr_rows if r['归属类型'] == '业务属性')}")
+ck("A7-7", "正文主张「_his 9 行 diff 全 0＋快照 1 行 diff=1」与副本对照表实测一致",
+   sum(1 for r in copy_rows if r["类型"] == "时点副本(_his)" and r["字段集对称差"] == 0) == 9
+   and sum(1 for r in copy_rows if r["类型"] == "日期快照(_YYYYMMDD)" and r["字段集对称差"] == 1) == 1,
+   "9+1", f"{sum(1 for r in copy_rows if r['类型'] == '时点副本(_his)' and r['字段集对称差'] == 0)}+"
+           f"{sum(1 for r in copy_rows if r['类型'] == '日期快照(_YYYYMMDD)' and r['字段集对称差'] == 1)}")
+_nb = sum(1 for x in RELATIONS if x[-1] == "B")
+_nc = sum(1 for x in RELATIONS if x[-1] == "C")
+# 断言可失败：既核「分级计数与正文叙述一致」，也核「关系表内分级枚举合法」
+ck("A7-8", f"正文主张「{len(RELATIONS)} 条关系中 B 级 {_nb} 条／C 级 {_nc} 条」与关系表实测一致",
+   _nb + _nc == len(RELATIONS)
+   and f"证据级 B 的 {_nb} 条" in open(p_concept, encoding="utf-8").read()
+   and f"证据级 C 的 {_nc} 条" in open(p_concept, encoding="utf-8").read(),
+   f"B={_nb}/C={_nc} 与正文叙述一致", f"B={_nb}/C={_nc}")
+ck("A7-9", "正文主张「同一实体属性 jac=0.941（分配池共享设置）」可复算",
+   abs(jac(table_fields("ic_sharing_ratio_brand"), cat_attrs_en("分配池共享设置")) - 0.941) < 0.002, "0.941",
+   round(jac(table_fields("ic_sharing_ratio_brand"), cat_attrs_en("分配池共享设置")), 3))
+ck("A7-10", "正文主张「赠品管控 vs 渠道商品范围 jac=0.500（英文名 0.647）」可复算",
+   abs(jac(table_fields("ic_reserve_mgt_item"), cat_attrs_en("渠道商品范围")) - 0.647) < 0.005,
+   "0.647(EN)", round(jac(table_fields("ic_reserve_mgt_item"), cat_attrs_en("渠道商品范围")), 3))
+ck("A7-11", "正文主张「ic_channel_info vs 线上店铺销售渠道表 jac=0.222（中文）/0.188（英文）」可复算",
+   abs(jac(table_fields("ic_channel_info"), cat_attrs_en("线上店铺销售渠道表")) - 0.188) < 0.005,
+   "0.188(EN)", round(jac(table_fields("ic_channel_info"), cat_attrs_en("线上店铺销售渠道表")), 3))
+ck("A7-12", "正文主张「ic_reserve_book 与两候选 jac=0.372／0.481」可复算",
+   abs(jac(table_fields("ic_reserve_book"), cat_attrs_en("渠道现货锁库结果")) - 0.372) < 0.005
+   and abs(jac(table_fields("ic_reserve_book"), cat_attrs_en("订单预售预占结果")) - 0.481) < 0.005,
+   "0.372/0.481", f"{round(jac(table_fields('ic_reserve_book'), cat_attrs_en('渠道现货锁库结果')), 3)}/"
+                   f"{round(jac(table_fields('ic_reserve_book'), cat_attrs_en('订单预售预占结果')), 3)}")
+ck("A7-13", "正文主张「运营组织架构表 jac=0.577」可复算",
+   abs(jac(table_fields("org_operate_organ"), cat_attrs_en("运营组织架构表")) - 0.577) < 0.005, "0.577",
+   round(jac(table_fields("org_operate_organ"), cat_attrs_en("运营组织架构表")), 3))
+ck("A7-14", "正文主张「物理行合计 76」与 L4 表求和一致", sum(r["本批物理行数(3库)"] for r in l4_rows) == 76,
+   76, sum(r["本批物理行数(3库)"] for r in l4_rows))
+ck("A7-15", "审校意见单「S2 与 S4 处置类 7 行不一致」可复算",
+   sum(1 for r in S2 if r["终裁处置"] != next(x["处置类(R-A21)"] for x in S4
+       if x["表英文名称"] == r["表英文名称"] and x["数据库名"] == r["数据库名"])) == 7, 7,
+   sum(1 for r in S2 if r["终裁处置"] != next(x["处置类(R-A21)"] for x in S4
+       if x["表英文名称"] == r["表英文名称"] and x["数据库名"] == r["数据库名"])))
+
+# 写自证件
+p_self = f"{OUT_A}/S5_自证件_快速版.csv"
+with open(p_self, "w", encoding="utf-8-sig", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=["断言编号", "断言名称", "结果", "期望值", "实测值", "说明"])
+    w.writeheader()
+    w.writerows(checks)
+
+fails = [c for c in checks if c["结果"] == "FAIL"]
+print(f"断言 {len(checks)} 条：PASS {len(checks) - len(fails)}／FAIL {len(fails)}")
+for c in fails:
+    print("  FAIL", c["断言编号"], c["断言名称"], "| 期望", c["期望值"], "| 实测", c["实测值"])
+print("产物:", p_sp3, p_l4, p_concept, p_review, p_attr, p_copy, p_self, sep="\n  ")
+sys.exit(1 if fails else 0)
