@@ -1,0 +1,19 @@
+﻿输入基线,断言ID,断言名,判据/口径,实测,阈值/期望,门禁属性,结论
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A1,行数对账,"输入=产物=对账联接（字段级）；表级附表行数==唯一(库,表)数",字段级1377/1377；表级76/76表,字段级1377/1377；表级76/76表,硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A2,顺序对位,"身份列(库,表,字段英文名,原字段中名)与输入件逐行一致（不 strip）",逐行diff=0,0,硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A3,SP1 空白=0（本批唯一门禁）,字段级1377行(表中文名+登记值)+表级76行 零空白（strip 口径）,空白单元格=0,0,SP1 硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A4,原值零改写（逐字符保真）,输出登记值==输入字段中名 原样逐字符（不 strip/不清洗/不裁剪）,偏差=0；注入返红=True,偏差0；注入返红=True,硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A5,级位计数闭合,①+②+③+④==1377（②③④为本批空集：ADV Q1 撤销切片，无存档源）,①=1377 ②=0 ③=0 ④=0,总和=1377,内部硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A6,来源列零空,表中文名/登记来源/数据源名称 三来源列零空值,0空,0,内部硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A7,留痕①非纯名率,口径=原值不匹配 ^[一-龥A-Za-z0-9_]+$（含仅前后空格行）；distinct=去重名个数,272行/48 distinct（19.8%）,派发预判19.8%（212行口径实为R-N5档，见A8）——留痕不作门禁,留痕,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A8,留痕②R-N5 违例,口径=strip后仍不匹配纯名正则（若当 L4 名用即违例）,212行/43 distinct,派发预判212行/43 distinct——留痕不作门禁,留痕,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A9,留痕③表内中名重复,"按(库,表)分组原值精确计数；实例口径=分组计数==枚举行数",21表/42行；重名=最后修改时间,派发预判21表/42行（仅「最后修改时间」）——留痕不作门禁,留痕,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A10,留痕④L4合并后L5名冲突,族=表名去_his/_20240319；同族同一strip中名被≥2个英文名占用=冲突1处,5处/5族,派发预判5处5族——留痕不作门禁（S8 必改项）,留痕,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A11,留痕⑤S8名称列断言预演,名称列禁用字符 @/、/／/；（半全角并计）,15行命中（分号6/顿号0/@0/斜杠9）,派发预判6行（均分号）——留痕不作门禁（S8 处置）,留痕,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A12,留痕⑥表中文名脏面,表中文名 strip 后不匹配纯名正则,27行/1个名：「店铺组成员变更流水（仅供增量通知BMS）」,派发预判27行/1名（全角括号）——留痕不作门禁,留痕,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A13,脏面行备注标注闭合,实测脏面行集合==备注非空行集合；注入（清空一个脏面行备注）返红,脏面338行=备注338行；注入返红=True,相等；注入返红=True,内部硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A14,幂等（重复序列化字节一致）,同一数据二次序列化 md5 一致（确定性：sorted/输入序，禁 set 直出）,两次md5一致=True,True,内部硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A15,元断言自证（注入反例 R-U4）,空白/保真/行数/备注四检测器注入反例必须返红；ok=真表绿 and 注入红,blank=True fidelity=True count=True note=True,四项全 True,自证硬门,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A16,输入基线门复演（P1）,git diff --quiet c4efb89 -- 本任务夹 exit 0；xlsx md5=f01e334c,gate_exit=0; md5=f01e334c,exit=0; md5=f01e334c,开工门复演,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A17,来源列分布（ADV Q6 三条实测之三）,字段中名来源列分布,原值=1377,"派发预判 原值=1,377——留痕不作门禁",留痕,PASS
+commit c4efb89 (xlsx md5 f01e334c0fc4811c18003aae412e3fa4),A18,物理空单元格计数,输入 xlsx 物理空单元格数（architect 三法口径复演）,0,0,留痕,PASS
