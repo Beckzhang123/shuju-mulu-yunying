@@ -282,6 +282,24 @@ def injections(workdir: Path, base):
             ws.cell(row=3, column=j).value = 99
         patch_workbook(d["l4"], 0, m)
 
+    # --- L3 侧注入（MUL-163 M4：此前 13 条注入全在 L4L5 侧，
+    #     L3 的 A5/B1 从未被验过「能否返红」——正是 R-U4 记过的教训）
+    def inj_purity_l3(d):
+        # A5（L3 主名称列）：`*L3业务对象名称` 塞全角括号。
+        # 该列在表头带 `*`，正是 M1 漏检的那一格；注入到此可证明星号解析已修好。
+        def m(ws):
+            j = _header_index(ws, "*L3业务对象名称")
+            ws.cell(row=2, column=j).value = f"{TAG}客户档案（主数据）"
+        patch_workbook(d["l3"], 0, m)
+
+    def inj_cond_l3(d):
+        # B1（L3 分支）：类型写 `新增L3`（原件外写法）＋清空条件必填 `L3业务对象定义`。
+        # M2 前这个组合零受检位 → 假 PASS；M2 后必须转红。
+        def m(ws):
+            ws.cell(row=2, column=_header_index(ws, "*变更类型")).value = "新增L3"
+            ws.cell(row=2, column=_header_index(ws, "L3业务对象定义")).value = None
+        patch_workbook(d["l3"], 0, m)
+
     # (期望编号, 手法, 施加函数, 无上游跑法, 允许的连带编号)
     return [
         ("A1", "删掉 L4L5 件（两件不齐）", inj_pair, False, set()),
@@ -297,6 +315,8 @@ def injections(workdir: Path, base):
         ("B2", "L2 改成不在册主题", inj_enum, False, set()),
         ("B3", "插入一整行「示例」", inj_example, True, set()),
         ("B4", "序号跳号（2→99）", inj_serial, False, set()),
+        ("A5", "L3 主名称列塞全角括号（星号列，M1 漏检面）", inj_purity_l3, False, set()),
+        ("B1", "L3 类型写 新增L3＋清空 L3业务对象定义（M2 零受检位面）", inj_cond_l3, False, {"A2B"}),
     ], copy_pair
 
 

@@ -55,6 +55,12 @@ CJK = "一-龥"
 PURE_LOGIC_NAME = re.compile(r"^[%sA-Za-z0-9_]+$" % CJK)
 PURE_TABLE_NAME = re.compile(r"^[A-Za-z0-9_$]+$")
 
+# 非名称占位值：这些不是"被填的名称"，而是"本批无此类变更"的声明式占位，
+# 其字符（全角括号等）不构成名称纯度违例。**记观察项留痕，不判 FAIL**
+# ——否则修完星号匹配会把「（无新增）」的行直接转成假 FAIL（MUL-163 M1）。
+PLACEHOLDER_VALUES = {"（无新增）", "(无新增)", "无新增", "—", "——", "-", "－", "无", "不适用", "/"}
+PLACEHOLDER_RE = re.compile(r"^[（(]?\s*(无新增|无|不适用|待定|待补)\s*[）)]?$")
+
 # 名称纯度：派发单「禁 @ 、 / ； 全角括号」（半角同禁，字符单独标出）
 BANNED_CHARS = ["@", "、", "/", "；", ";", "（", "）", "(", ")"]
 
@@ -195,6 +201,9 @@ class Book:
         while hdr and not hdr[-1]:
             hdr.pop()
         self.headers = hdr
+        # 去星号视图：两模板的名称列在表头里带 `*`（`*L3业务对象名称`／`*L3业务对象`），
+        # 按光名匹配会一格都匹配不上——不是少判一格，是整列静默漏判（MUL-163 M1）。
+        self.bare = [h.lstrip("*").strip() for h in hdr]
         year_col = hdr.index("*序号") if "*序号" in hdr else -1
         for rno, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
             cells = [norm(c) for c in (list(row) + [None] * len(hdr))[: len(hdr)]]
@@ -205,6 +214,11 @@ class Book:
             rec["__row__"] = rno
             self.rows.append(rec)
         return self
+
+    def resolve(self, names) -> list[str]:
+        """逻辑列名 → 实际表头（去前导星号后比对，保持表头原序）。"""
+        want = {n.lstrip("*").strip() for n in names}
+        return [h for h, b in zip(self.headers, self.bare) if b in want]
 
     def col_values(self, header: str) -> list[tuple[int, str]]:
         return [(r["__row__"], r.get(header, "")) for r in self.rows]
@@ -236,10 +250,22 @@ class Result:
     def na(self):
         return [r for r in self.rows if r["结论"] == "不适用"]
 
+    @property
+    def passed(self):
+        return [r for r in self.rows if r["结论"] == "PASS"]
+
+    @property
+    def checked(self):
+        """真正检过的断言数（PASS＋FAIL）——分母不含不适用/未执行。"""
+        return [r for r in self.rows if r["结论"] in ("PASS", "FAIL")]
+
     def verdict(self) -> str:
         if self.failed:
             return "FAIL"
         if self.unexecuted:
+            return "未执行完"
+        if not self.checked:
+            # 一条都没真检过就报 PASS 等于没开检（M3）
             return "未执行完"
         return "PASS"
 
@@ -322,13 +348,24 @@ def assert_capacity(result: Result, book: Book, tpl: Template, tag: str):
                + ("" if not problems else "；✗ " + "；".join(problems)))
 
 
+def _is_placeholder(v: str) -> bool:
+    s = v.strip()
+    return s in PLACEHOLDER_VALUES or bool(PLACEHOLDER_RE.match(s))
+
+
 def assert_charset(result: Result, book: Book, tag: str, register: set[str] | None):
-    """A4 R-N5 字符集（**只判 L4 逻辑实体名称**；在册名保真豁免）。"""
-    headers = [h for h in RN5_HEADERS if h in book.headers]
-    bad, exempt, checked = [], set(), 0
+    """A4 R-N5 字符集（**只判 L4 逻辑实体名称**；在册名保真豁免）。
+
+    适用集为空 → 「不适用」，不是 PASS：一块没检过的面报绿，会把 PASS 数抬成虚数（M3）。
+    """
+    headers = book.resolve(RN5_HEADERS)
+    bad, exempt, placeholders, checked = [], set(), [], 0
     for h in headers:
         for rno, v in book.col_values(h):
             if not v:
+                continue
+            if _is_placeholder(v):
+                placeholders.append(f"{h}行{rno}「{v}」")
                 continue
             checked += 1
             if PURE_LOGIC_NAME.match(v):
@@ -337,31 +374,50 @@ def assert_charset(result: Result, book: Book, tag: str, register: set[str] | No
                 exempt.add(v)
                 continue
             bad.append(f"{h}行{rno}「{v}」")
+
+    if not headers:
+        result.add("A4", f"{tag} R-N5 字符集：L4 逻辑实体名称只含中文/英文/数字/下划线",
+                   "适用列存在（R-N5 只判 L4 名称列）", "不适用",
+                   f"本模板无 L4 名称列（受检列：无）——R-N5 不适用，非 PASS")
+        return
+
     m = len(bad)
-    expect = "白名单外字符=0（在册名豁免）"
-    measured = (f"R-N5 适用列 {len(headers)}：{'、'.join(headers) or '（本模板无 L4 名称列）'}；受检值 {checked} 个；"
+    measured = (f"受检列 {len(headers)}：{'、'.join(headers)}；受检值 {checked} 个；"
                 f"违例 {m} 个" + (f"（{'；'.join(bad[:6])}{'…' if m > 6 else ''}）" if m else "")
-                + (f"；在册名豁免 {len(exempt)} 个" if exempt else "；在册名豁免 0 个"))
+                + f"；在册名豁免 {len(exempt)} 个"
+                + (f"；占位值豁免 {len(placeholders)} 个（{'；'.join(placeholders[:3])}）" if placeholders else ""))
     result.add("A4", f"{tag} R-N5 字符集：L4 逻辑实体名称只含中文/英文/数字/下划线",
-               expect, "PASS" if m == 0 else "FAIL", measured)
+               "白名单外字符=0（在册名＋占位值豁免）；受检值>0",
+               "PASS" if (m == 0 and checked > 0) else ("FAIL" if m else "不适用"), measured)
 
 
 def assert_purity(result: Result, book: Book, tag: str):
-    """A5 名称纯度（禁 @ 、 / ； 全角括号；物理表名另禁点号与空格）。"""
-    headers = [h for h in LOGIC_NAME_HEADERS if h in book.headers]
-    hits = []
+    """A5 名称纯度（禁 @ 、 / ； 全角括号；物理表名另禁点号与空格）。
+
+    列名按**去星号后**比对：两模板名称列表头带 `*`，按光名匹配会整列漏判（M1）。
+    证据行必须给「实际受检列＋受检格数」——0 格报 PASS 从输出上看不出来（M1/M3）。
+    """
+    headers = book.resolve(LOGIC_NAME_HEADERS)
+    hits, placeholders, checked = [], [], 0
     for h in headers:
         for rno, v in book.col_values(h):
             if not v:
                 continue
+            if _is_placeholder(v):
+                placeholders.append(f"{h}行{rno}「{v}」")
+                continue
+            checked += 1
             found = [c for c in BANNED_CHARS if c in v]
             if found:
                 hits.append(f"{h}行{rno}「{v}」含 {'、'.join(found)}")
-    table_hits = []
-    if TABLE_NAME_HEADER in book.headers:
-        for rno, v in book.col_values(TABLE_NAME_HEADER):
-            if not v:
+
+    table_hits, table_checked = [], 0
+    table_cols = book.resolve([TABLE_NAME_HEADER])
+    for h in table_cols:
+        for rno, v in book.col_values(h):
+            if not v or _is_placeholder(v):
                 continue
+            table_checked += 1
             found = [c for c in BANNED_CHARS if c in v]
             if "." in v or any(c.isspace() for c in v):
                 found.append("." if "." in v else "空格")
@@ -369,14 +425,18 @@ def assert_purity(result: Result, book: Book, tag: str):
                 table_hits.append(f"行{rno}「{v}」含 {'、'.join(dict.fromkeys(found))}")
             elif not PURE_TABLE_NAME.match(v):
                 table_hits.append(f"行{rno}「{v}」非 [A-Za-z0-9_$]")
+
     total = len(hits) + len(table_hits)
+    cols_desc = "、".join(headers) or "无"
+    measured = (f"受检列 {len(headers)}：{cols_desc}；受检格 {checked} 个；违例 {len(hits)} 个"
+                f"｜物理表名列 {len(table_cols)}：受检 {table_checked} 格；违例 {len(table_hits)} 个"
+                f"；数据行 {len(book.rows)}"
+                + (f"；占位值豁免 {len(placeholders)} 个" if placeholders else "")
+                + ("" if total == 0 else "；✗ " + "；".join((hits + table_hits)[:8])
+                   + ("…" if total > 8 else "")))
     result.add("A5", f"{tag} 名称纯度：名称列禁 `@` `、` `/` `；` 全角括号，物理表名为纯表名",
                "违例格数=0（逻辑名称列＋物理表名列）",
-               "PASS" if total == 0 else "FAIL",
-               f"逻辑名称列违例 {len(hits)}；物理表名违例 {len(table_hits)}；"
-               f"数据行 {len(book.rows)}"
-               + ("" if total == 0 else "；✗ " + "；".join((hits + table_hits)[:8])
-                  + ("…" if total > 8 else "")))
+               "PASS" if (total == 0 and checked > 0) else ("FAIL" if total else "不适用"), measured)
 
 
 def _load_csv(path: Path) -> list[dict]:
@@ -396,16 +456,22 @@ def _pure_table(v: str) -> str:
 
 
 def _normtype(v: str) -> str:
-    """把交付件的变更类型归一成原件五值/三值，并记下「原件外写法」。
+    """把交付件的变更类型归一成原件值，并记下「原件外写法」。
 
-    实测（生产制造域 202608 四模板件）：写的是 `新增L4`／`新增L5（扩属性）`——
-    词序颠倒且夹带括注，**不是原件下拉值**（原件＝`L4新增`／`L5新增`）。
-    这里归一后仍要 A2B 报「原件外写法」，不能归一就算过——那会把真缺陷洗掉。
+    实测（生产制造域 202608 四模板件）：L4L5 侧写 `新增L4`／`新增L5（扩属性）`（词序颠倒＋括注），
+    L3 侧写 `新增L3`——**都不是原件下拉值**（原件＝`L4新增`／`L5新增`／`新增`）。
+    归一后仍要 A2B 报「原件外写法」，不能归一就算过——那会把真缺陷洗掉。
+
+    L3 必须双向归一（`新增L3`／`L3新增` → `新增`）：否则类型写作「新增L3」时
+    COND_REQUIRED 一个键都命中不了，B1 静默零受检位报 PASS（MUL-163 M2）。
     """
     s = re.sub(r"[（(].*?[）)]", "", v).strip()
-    m = re.match(r"^新增(L[45])$", s)
+    m = re.match(r"^(?:新增|修改|下架)(L[345])$", s)      # 新增L3 / 新增L4 / 新增L5
     if m:
-        return m.group(1) + "新增"
+        return m.group(1) + "新增" if m.group(1) != "L3" else "新增"
+    m = re.match(r"^(L[345])(新增|修改|下架)$", s)        # L3新增 / L4新增
+    if m:
+        return m.group(2) if m.group(1) == "L3" else s
     return s
 
 
@@ -506,29 +572,47 @@ def assert_recon(result: Result, l3: Book, l4: Book, args) -> None:
 
 
 def assert_cond(result: Result, book: Book, tpl: Template, tag: str):
-    """B1 条件必填与外斥（变更类型 × 列）。"""
-    problems, checked = [], 0
+    """B1 条件必填与外斥（变更类型 × 列）。
+
+    受检位=0 **不得报 PASS**：那意味着「一行都没查」却给了绿灯（MUL-163 M2）。
+    落「不适用」并在证据里写明受检位，使 0 位与真检过区分得开。
+    """
+    problems, checked, unknown = [], 0, set()
     if "*变更类型" not in book.headers:
         result.add("B1", f"{tag} 条件必填互斥", "存在 *变更类型 列", "FAIL", "缺 *变更类型 列", core=False)
         return
     for r in book.rows:
-        # 归一后再查条件位（真实件有「新增L4」词序颠倒写法；写法缺陷由 A2B 单独计，
+        # 归一后再查条件位（真实件有「新增L4」「新增L3」词序颠倒写法；写法缺陷由 A2B 单独计，
         # 不因此放过条件必填面——两面各判各的，免得一个 FAIL 掩盖另一个）
-        t, rno = _normtype(r.get("*变更类型")), r["__row__"]
+        raw = r.get("*变更类型")
+        t, rno = _normtype(raw), r["__row__"]
+        if t not in COND_REQUIRED and rno and raw:
+            unknown.add(raw)
         if t in COND_REQUIRED:
             for h in COND_REQUIRED[t]:
-                if h not in book.headers:
+                col = book.resolve([h])
+                if not col:
                     continue
                 checked += 1
-                if not norm(r.get(h)):
-                    problems.append(f"行{rno}[{t}] {h} 空")
+                if not norm(r.get(col[0])):
+                    problems.append(f"行{rno}[{t}] {col[0]} 空")
         if t in COND_FORBIDDEN:
             for h in COND_FORBIDDEN[t]:
-                if h in book.headers and norm(r.get(h)):
-                    problems.append(f"行{rno}[{t}] {h} 应为空实为「{norm(r.get(h))[:14]}」")
+                col = book.resolve([h])
+                if col and norm(r.get(col[0])):
+                    problems.append(f"行{rno}[{t}] {col[0]} 应为空实为「{norm(r.get(col[0]))[:14]}」")
+
+    if checked == 0 and not problems:
+        result.add("B1", f"{tag} 条件必填互斥：新增/修改/下架与 L4/L5 五类各自条件列齐、禁填列空",
+                   "受检条件位 > 0", "不适用",
+                   f"受检必填位 0 个（数据行 {len(book.rows)}；未识别的变更类型取值 "
+                   f"{sorted(unknown) if unknown else '无'}）——一行未查，不适用，非 PASS",
+                   core=False)
+        return
     result.add("B1", f"{tag} 条件必填互斥：新增/修改/下架与 L4/L5 五类各自条件列齐、禁填列空",
-               "违例行数=0", "PASS" if not problems else "FAIL",
+               "违例行数=0 ∧ 受检位>0", "PASS" if not problems else "FAIL",
                f"受检必填位 {checked} 个；违例 {len(problems)}"
+               + (f"；未识别类型 {sorted(unknown)}" if unknown else "")
                + ("" if not problems else "：" + "；".join(problems[:6])), core=False)
 
 
@@ -770,9 +854,11 @@ def emit(result: Result, args, root: Path, reg_path=None):
             print(f"{r['编号']:<5}{r['结论']:<7}{r['核心']:<5}{r['断言'][:44]}")
             if r["结论"] != "PASS":
                 print(f"      ✗ {r['实测'][:180]}")
-        n_pass = sum(1 for r in result.rows if r["结论"] == "PASS")
-        print(f"\n断言 {len(result.rows)}：PASS {n_pass}／FAIL {len(result.failed)}／"
-              f"未执行 {len(result.unexecuted)}／不适用 {len(result.na)}  →  {v}")
+        print(f"\n断言 {len(result.rows)} 条：真检 {len(result.checked)}"
+              f"（PASS {len(result.passed)}／FAIL {len(result.failed)}）"
+              f"｜不适用 {len(result.na)}（不计入 PASS）｜未执行 {len(result.unexecuted)}  →  {v}")
+        if result.na:
+            print("  不适用：" + "、".join(f"{r['编号']}" for r in result.na))
         if reg_path:
             print(f"在册快照：{reg_path}")
         print(f"断言输出：{csv_out}")
@@ -780,8 +866,12 @@ def emit(result: Result, args, root: Path, reg_path=None):
     md_out = Path(args.md_out) if args.md_out else None
     if md_out and md_out.parent.is_dir():
         lines = ["# S9 两模板结构断言 · 运行报告", "",
-                 f"- 结论：**{v}**", f"- 断言：PASS {sum(1 for r in result.rows if r['结论']=='PASS')}"
-                 f"／FAIL {len(result.failed)}／未执行 {len(result.unexecuted)}／不适用 {len(result.na)}", "",
+                 f"- 结论：**{v}**",
+                 f"- 断言 {len(result.rows)} 条：真检 {len(result.checked)}"
+                 f"（PASS {len(result.passed)}／FAIL {len(result.failed)}）"
+                 f"｜不适用 {len(result.na)}｜未执行 {len(result.unexecuted)}", "",
+                 "> 「不适用」＝该断言的适用集为空（如 L3 模板无 L4 名称列、无 *序号 列、"
+                 "受检位 0），**不计入 PASS**；与「未执行」（缺基准）分开单列。", "",
                  "| 编号 | 类型 | 结论 | 断言 | 实测 |", "|---|---|---|---|---|"]
         for r in result.rows:
             lines.append(f"| {r['编号']} | {r['核心']} | {r['结论']} | {r['断言']} | {r['实测'][:160]} |")
