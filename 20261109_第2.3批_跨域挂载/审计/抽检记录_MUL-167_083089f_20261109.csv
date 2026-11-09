@@ -1,0 +1,37 @@
+﻿序号,数据库名,表名,字段英文名,补全值,来源级位,备注(节选),锚点核验,核验说明
+1,crm_gateway,tbl_ip_api_relation_info,id,ID,推断(④级),词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行),PASS,
+2,crm_gateway,tbl_ip_control_policy,app_key,应用key,推断(④级),"词根app=应用,key=密钥/键;跨库同名近义锚outside_interface_db tbl_platform_push_message.app_key='平台应用key'",PASS,
+3,crm_gateway,tbl_rate_api_relation_info,created_user,创建人,推断(④级),"存档原级=③词根合成·值'创建时间'证伪(user≠time);词根created=创建,user=人;同库created_time族平行",PASS,
+4,crm_gateway,tbl_rate_api_relation_info,id,ID,推断(④级),词根id=唯一标识;跨库主流在册形式'ID'(db_uc_scm×17/db_uc_new×19/portal×8表);本库无同名在册锚(唯一同名行tbl_api_history.id='是否运行中'为源注释可疑行),PASS,
+5,crm_gateway,tbl_rate_control,created_time,创建时间,存档(①级·复核通过),存档原级=③词根合成·复核通过:全批create_time族一致,PASS,
+6,crm_gateway,tbl_rate_control,created_user,创建人,推断(④级),"存档原级=③词根合成·值'创建时间'证伪(user≠time词根错配);词根created=创建,user=人;同表created_time='创建时间'平行;泛库creator='创建人'惯例",PASS,
+7,crm_gateway,tbl_rate_control,updated_user,修改人,推断(④级),存档原级=③词根合成·值'更新时间'证伪(user≠time词根错配);同表updated_time='更新时间'平行+词根user=人,PASS,
+8,db_scm,bas_code_rule,allow_manual_edit,允许手动编辑,推断(④级),"存档原级=③词根合成·值'手动付款'证伪(词根错配);词根allow=允许,manual=手动,edit=编辑;同表编码规则配置上下文",PASS,
+9,db_scm,bas_code_rule,enable_flag,"启用状态(1=启用,0=禁用)",回填(③级),同库同名锚bas_billing_unit.enable_flag同值×2表(引用在册名保真),PASS,
+10,db_scm,bas_code_rule,keep_continuous,保留连续位数,推断(④级),"词根keep=保留,continuous=连续;同表族serial_digits='流水位数'编码规则上下文",PASS,
+11,db_scm,bas_code_rule_dtl,code_rule_no,编码规则编号,回填(③级),同前缀族锚sys_code_rule.name='编码规则名称'形态平行(no=编号),PASS,
+12,db_scm,bas_code_rule_dtl,const_value,常量,回填(③级),存档原级=③词根合成·值'B低值易耗品'证伪(疑似取值示例混入);同名锚db_uc_new sys_code_rule.const_value='常量'+sys_searial_detail.const_value='常量',PASS,跨库锚sys_code_rule.const_value=常量
+13,db_scm,bas_code_rule_dtl,creator,创建人,回填(③级),同库同名锚bas_billing_unit.creator='创建人'×2表,PASS,跨库锚t.creator=创建人
+14,db_scm,bas_code_rule_dtl,current_serial_date,当前流水日期,回填(③级),存档原级=③词根合成·值'当前版本号'证伪(与流水语义族冲突);近名锚db_uc_new sys_code_rule.cur_serial_date='当前流水日期'(cur=current缩写同义),PASS,
+15,db_scm,bas_code_rule_dtl,current_serial_no,当前流水号,回填(③级),存档原级=③词根合成·值'当前版本号'证伪;近名锚cur_serial_no='当前流水号'(sys_code_rule/sys_searial_detail),PASS,
+16,db_scm,bas_code_rule_dtl,field_value,字段值,推断(④级),"存档原级=③词根合成·值'B低值易耗品'证伪(取值示例混入);词根field=字段,value=值",PASS,
+17,db_scm,bas_code_rule_dtl,modify_time,修改时间,回填(③级),存档原级=③词根合成·值'修改时间创建时间'证伪(拼接串);同库同名锚bas_billing_unit.modify_time='修改时间'×2表,PASS,跨库锚t.modify_time=修改时间
+18,db_scm,bas_dict,creator,创建人,回填(③级),同库同名锚bas_billing_unit.creator='创建人',PASS,跨库锚t.creator=创建人
+19,db_scm,bas_dict,dict_code,编码,回填(③级),同名锚db_uc_new sys_dict.dict_code='编码';同库dict族cps_dict.code='编码'佐证,PASS,跨库锚sys_dict.dict_code=编码
+20,db_scm,bas_dict,dict_level,字典级别,回填(③级),同名锚sys_dict.dict_level='字典级别 (0=系统级…)'取主语义(枚举细节未证实不引入),PASS,跨库锚t.dict_level=字典级别 (0=系统级…)
+21,db_scm,bas_dict,dict_name,字典名称,回填(③级),"同名锚票选:fmdm_dictionary_type.dict_name='字典名称'×2库 > sys_dict.dict_name='名称'×1,无平票",PASS,
+22,db_scm,bas_dict,enable_flag,"启用状态(1=启用,0=禁用)",回填(③级),同库同名锚bas_billing_unit.enable_flag同值×2表(引用在册名保真),PASS,
+23,db_scm,bas_dict,modify_time,修改时间,回填(③级),存档原级=③词根合成·值'修改时间创建时间'证伪(拼接串);同库同名锚bas_billing_unit.modify_time='修改时间',PASS,跨库锚t.modify_time=修改时间
+24,db_uc_new,bas_photo_maintence,update_time,记录更新时间,回填(③级),"存档原级=③词根合成·值'创建时间'证伪(update语义冲突,同表已有create_time='建档时间');同库同名锚bas_brand_company.update_time='记录更新时间'",PASS,跨库锚y.update_time=记录更新时间
+25,db_uc_scm,itg_search_udata,id,ID,存档(①级·复核通过),存档原级=①存档自愈·复核通过:同库同名锚id='ID'×17表,PASS,
+26,oauth_center,sys_gateway_routes,updateTime,更新时间,推断(④级),"词根update=更新,time=时间(驼峰变体);同表createTime平行+全批update_time族一致",PASS,
+27,portal,por_footmark,menu_path,菜单路径,回填(③级),存档原级=①存档自愈·值'menupath'证伪(未汉化拼接);同表menu_前缀族锚menu_code='菜单编码'/menu_name='菜单名称'/icon='菜单图标',PASS,
+28,portal_02,por_footmark,menu_path,菜单路径,回填(③级),存档原级=①存档自愈·值'menupath'证伪(未汉化拼接);同表menu_前缀族锚menu_code='菜单编码'/menu_name='菜单名称'/icon='菜单图标'(portal同构),PASS,
+29,scs_qms,bas_dict,dict_code,编码,回填(③级),同名锚db_uc_new sys_dict.dict_code='编码';同库scmp_dict.code='编码'佐证,PASS,跨库锚sys_dict.dict_code=编码
+30,scs_qms,bas_dict,dict_level,字典级别,回填(③级),同名锚sys_dict.dict_level取主语义,PASS,
+31,scs_qms,bas_dict,dict_name,字典名称,回填(③级),"同名锚票选:'字典名称'×2库>'名称'×1,无平票;同库scmp_dict.name='名称'语义佐证",PASS,
+32,scs_qms,bas_dict,enable_flag,"启用状态(1=启用,0=禁用)",回填(③级),同库同名锚bas_billing_unit.enable_flag同值(引用在册名保真),PASS,
+33,scs_store_inspection,bas_dict,create_time,创建时间,存档(①级·复核通过),存档原级=③词根合成·复核通过:同库sis_dict.create_time='记录创建时间'族一致,PASS,
+34,scs_store_inspection,bas_dict,creator,创建人,回填(③级),同库同名锚bas_billing_unit.creator='创建人',PASS,跨库锚t.creator=创建人
+35,scs_store_inspection,bas_dict,dict_code,编码,回填(③级),同名锚db_uc_new sys_dict.dict_code='编码';同库sis_dict.code='编码'佐证,PASS,跨库锚sys_dict.dict_code=编码
+36,scs_store_inspection,bas_dict,enable_flag,"启用状态(1=启用,0=禁用)",回填(③级),同库同名锚bas_billing_unit.enable_flag同值(引用在册名保真),PASS,
