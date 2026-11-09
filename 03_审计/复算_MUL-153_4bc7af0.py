@@ -236,23 +236,64 @@ rec('G3-3', 'G3 旁损面', '表级附表 非备注列 diff=0；备注变化实�
 n_rewrite = len([1 for _, _, o, n in tchg if o and not n.startswith(o) and not n.endswith(o)])
 n_prefix = len([1 for _, _, o, n in tchg if o and n.startswith(o)])
 n_new = len([1 for _, _, o, n in tchg if not o])
-# §七 自称「31 格改写，其余 41 行零变化」→ 与实测对账（§七 表头基准=67accb5）
-claim_unchanged = 72 - 31
 actual_unchanged = 72 - len(tchg)
-rec('G3-4', 'G3 旁损面', '§七「备注31格改写／其余41行零变化」与实测对账（基准=67accb5）',
-    '逐格枚举变化分类 + 与 §七 文字数值对账',
-    f'实测{len(tchg)}格 = 改写{n_rewrite}(E4→R-A29) + 前缀追加{n_prefix}(ai_label句尾归一@ceecf2f)'
-    f' + 旧空新增{n_new}(zone_year@R2-F5 / zone_month@MUL-154-F4)；'
-    f'实际零变化行={actual_unchanged} vs §七称{claim_unchanged}',
-    '§七 数值应与其实测基准一致（应订正为40格/32行）', len(tchg) == 31 and actual_unchanged == claim_unchanged)
-# §七 另称「相对 R2@ceecf2f 交付758行12列逐格零变化」——v4 后是否仍成立
+# G3-4 现行数字正确 + 旧数仅存于「已勘误」标注内（v2：b5c4a17 起按现行文字判）
+md_txt = open(os.path.join(NEW, '审计/S1_审计说明_快速版.md'), encoding='utf-8').read()
+def _seg(md, anchor, nlines=3):
+    ls = md.splitlines()
+    for i, ln in enumerate(ls):
+        if anchor in ln:
+            return '\n'.join(ls[i:i + nlines])
+    return ''
+seg37 = _seg(md_txt, '表级附表 31 行占位表备注', 2)
+seg62 = _seg(md_txt, '**表级附表**（MUL-160', 2)
+cur40 = ('40 格' in seg62) and ('32 行' in seg62) and ('31' in seg62) and ('句尾归一' in seg62) and ('旧空新增' in seg62)
+errata_marked = ('已勘误' in seg62) and ('31 格' in seg62) and ('41 行' in seg62)
+rec('G3-4', 'G3 旁损面', '§七 表级备注现行数字=实测（40格/32行），旧数仅存于「已勘误」标注内',
+    '现行文字对账实测 + 旧表述须带勘误标注（M1 判据升级：旧数可留档，但不得作为现行主张）',
+    f'实测={len(tchg)}格/零变化{actual_unchanged}行；现行口号40格32行={cur40}；旧数带已勘误标注={errata_marked}',
+    '现行=40格/32行 且 旧数标已勘误',
+    len(tchg) == 40 and cur40 and errata_marked)
+
+# G3-5 现行文字须为「11 列零变化 + 备注 14 行追加」，且禁再主张 12 列
 cee = load(os.path.join(ROOT, 'xceecf2f', TASK, '产物/S1_注释补全.csv'))
 ck = {(r['数据库名'], r['表名'], r['字段英文名']): r for r in cee}
+cee_cols = [c for c in d_new[0] if c != '备注']
+r2_nonnote_diff = sum(1 for r in d_new for c in cee_cols
+                      if r[c] != ck[(r['数据库名'], r['表名'], r['字段英文名'])][c])
 n_vs_r2 = sum(1 for r in d_new if r['备注'] != ck[(r['数据库名'], r['表名'], r['字段英文名'])]['备注'])
-rec('G3-5', 'G3 旁损面', '§七「相对 R2@ceecf2f 12列逐格零变化」在 v4 是否仍成立',
-    '对 ceecf2f 逐格 diff（含备注列��',
-    f'b2e1d7b vs ceecf2f 备注变化行={n_vs_r2}（760340b 版为 0）',
-    '0（若仍保留该句）；否则须随 v4 改写', n_vs_r2 == 0)
+seg63 = _seg(md_txt, '**相对 R2@ceecf2f**', 2)
+cur11 = ('11 个非备注列' in seg63) and ('14 行' in seg63) and ('禁再说' in seg63)
+rec('G3-5', 'G3 旁损面', '§七 相对 R2 现行口径=（11 非备注列零变化＋备注14行追加），非12列',
+    '对 ceecf2f 逐格 diff 实算 + 现行文字对账（M2 判据升级）',
+    f'实测：非备注列diff={r2_nonnote_diff}/11列、备注变化={n_vs_r2}行；'
+    f'现行口号11列+14行+禁再说12列={cur11}',
+    '非备注0/备注14 且 现行文字已订正',
+    r2_nonnote_diff == 0 and n_vs_r2 == 14 and cur11)
+
+# G3-8 §七 交付备注变化行数（队长点名：111→124，我上一轮 G3 未覆盖）
+n_dnote = sum(1 for r in d_new if r['备注'] != omap[(r['数据库名'], r['表名'], r['字段英文名'])]['备注'])
+seg60 = next((ln for ln in md_txt.splitlines() if ln.startswith('- **交付 758 行**') and '备注变更' in ln), '')
+n60 = re.search(r'备注变更 \*\*(\d+) 行\*\*', seg60)
+claim60 = int(n60.group(1)) if n60 else -1
+# 组成核对：89(F1) + 22(F5) + 14(F4) − 交集1
+f1 = sum(1 for r in d_new if r['数据库名'] == 'ai_label' and '单实例采样' in r['备注'])
+f5 = sum(1 for r in d_new if r['表名'] == 'market_vm_zone_year' and '源注释可疑' in r['备注'])
+DUPX = re.compile(r'期期|年年|月月|日日')
+ENUMX = re.compile(r'默认\s*\d|\d+\s*为[A-Z]|\d-\S+，\d-|例：|\.\.\.$')
+f4 = sum(1 for r in d_new if DUPX.search(r['字段中名']) or ENUMX.search(r['字段中名']))
+inter = sum(1 for r in d_new if r['数据库名'] == 'ai_label' and '单实例采样' in r['备注']
+            and (DUPX.search(r['字段中名']) or ENUMX.search(r['字段中名'])))
+composed = f1 + f5 + f4 - inter
+all_prefix = all(omap[(r['数据库名'], r['表名'], r['字段英文名'])]['备注'] == ''
+                 for r in d_new if r['备注'] != omap[(r['数据库名'], r['表名'], r['字段英文名'])]['备注'])
+rec('G3-8', 'G3 旁损面', '§七 交付备注变更行数现行值=124（=89+22+14−交集1），实测与文字一致',
+    '实测备注变化行数 + 三源组成分解 + 交集去重 + 说明第60行数值回读',
+    f'实测={n_dnote}行；组成 {f1}+{f5}+{f4}-{inter}={composed}；说明称={claim60}行；'
+    f'全部旧备注为空(纯新增)={all_prefix}',
+    '124=124 且 组成闭合且纯新增',
+    n_dnote == claim60 == composed == 124 and inter == 1 and all_prefix)
+
 # 本批字段行数 口径：72 表合计是否把 34 占位行计入「字段行数」
 ttot = sum(int(r['本批字段行数']) for r in t_new)
 tstub = sum(int(r['本批字段行数']) for r in t_new if (r['数据库名'], r['表名']) in h_b)
@@ -308,6 +349,18 @@ while True:
                 break
         k += 1
     calls.append(src[j:k + 1]); i = k
+# 只保留真实调用：用 ast 解析，须为 7 实参的 Call（排除字符串字面量里出现的 rec('A1') 之类）
+import ast as _ast
+_real = []
+for c in calls:
+    try:
+        node = _ast.parse('_x' + c).body[0].value
+    except SyntaxError:
+        continue
+    if isinstance(node, _ast.Call) and len(node.args) == 7:
+        _real.append((_ast.literal_eval(node.args[0]), c))
+calls = [c for _, c in _real]
+call_ids = [a for a, _ in _real]
 literal_true = []
 for c in calls:
     p = split_top('(' + c[4:-1] + ')')
@@ -332,22 +385,57 @@ rec('G4-4', 'G4 自证可失败性', '实测列为硬写常数（非复算值，
     f'实测列硬写={hard_measured}（A2/A13 的判据侧为真计算，仅展示串硬写）',
     '0（展示串应随判据值生成）', len(hard_measured) == 0)
 
-# A13 判据与标签一致性：标签称「89行逐格相等」，判据实为 inj_ok and is_ai.sum()==89
-a13_ok_args = {}
+# A13 判据与标签一致性：标签若声称「逐格相等」，判据须自含逐格比较；否则标签须已订正
+a13_ok_args, a13_names = {}, {}
 for c in calls:
     p = split_top('(' + c[4:-1] + ')')
     aid = p[0].strip("('")
     a13_ok_args[aid] = p[-1].rstrip(')').strip()
+    a13_names[aid] = p[2].strip().strip("'")
 a13_arg = a13_ok_args.get('A13', '')
-a13_own_compare = ("out.at[" in a13_arg) or ("==" in a13_arg and "is_ai" not in a13_arg)
+a13_name = a13_names.get('A13', '')
+a13_overclaim = '逐格相等' in a13_name
+a13_self = ('out.at[' in a13_arg) or ('== df' in a13_arg) or ('a13_ok()' in a13_arg)
 rec('G4-5', 'G4 自证可失败性', 'A13 判据与标签一致性（标签称「89行三列逐格相等」）',
-    '源码解析 A13 末实参 + 覆盖面复核（是否由 A4 代偿）',
-    f"A13 判据={a13_arg}；自身含逐格比较={a13_own_compare}；"
-    f"值保真实由 A4（267 对集合包含）代偿",
-    '判据应与标签一致（须自含 89×3 逐格比较）', a13_own_compare)
+    '源码解析 A13 断言名 + 末实参；判「标签未超判据」或「判据自含逐格比较」二者居一',
+    f"A13 名称={a13_name!r}; 标签仍声称逐格相等={a13_overclaim}; 判据={a13_arg}; 值保真由 A4(267对)代偿",
+    '标签不得超判据（或判据自含比较）', (not a13_overclaim) or a13_self)
+
+# ---------- G3-9 §八 幂等/md5 自述与实测一致（文字声称 vs 字节实算） ----------
+aud_md5 = md5(os.path.join(NEW, '审计/S1_自证件_快速版.csv'))
+scr_md5 = md5(os.path.join(NEW, '审计/S1_执行脚本.py'))
+claim_a = re.findall(r'自证件=([0-9a-f]{8})', md_txt)
+claim_s = re.findall(r'脚本=([0-9a-f]{8})', md_txt)
+prod_claims = {k: v[:8] for k, v in {
+    'S1_注释补全': md5(os.path.join(NEW, '产物/S1_注释补全.csv')),
+    '暂缓清单': md5(os.path.join(NEW, '产物/暂缓清单_字段未采集.csv')),
+    '表级中文名': md5(os.path.join(NEW, '产物/S1_表级中文名_72行.csv')),
+    '载体xlsx': md5(os.path.join(NEW, '产物/S1_注释补全_机械面载体.xlsx')),
+    '机械面报告': md5(os.path.join(NEW, '审计/S1_机械面报告.csv')),
+}.items()}
+prod_ok = all(k in md_txt and v in md_txt for k, v in prod_claims.items())
+rec('G3-9', 'G3 旁损面', '§八 幂等条自述的自证件/脚本/五产物 md5 与字节实算一致',
+    'md5 实算 + 说明全文回读（含历史轮次，容许早期轮次 md5 存在）',
+    f'自证件实测={aud_md5[:8]} 声称集合={claim_a}；脚本实测={scr_md5[:8]} 声称集合={claim_s}；'
+    f'五产物 md5 均在文中={prod_ok}',
+    '本轮自述 md5 必须命中实测值',
+    aud_md5[:8] in claim_a and scr_md5[:8] in claim_s and prod_ok)
+
+# ---------- G4-6 A7 三来源列零空：可失败性独立复算（MUL-164·B1 自愈项） ----------
+A7_COLS = ['表中文名来源', '字段中名来源', '数据源名称来源']
+_a7 = lambda rows: sum(1 for r in rows for c in A7_COLS if not (r.get(c) or '').strip())
+a7_real = _a7(d_new)
+_dd = [dict(r) for r in d_new]; _dd[0]['数据源名称来源'] = ''
+a7_inj = _a7(_dd)
+_a7row = [r for r in aud if r['断言ID'] == 'A7']
+_a7concl = _a7row[0]['结论'] if _a7row else 'MISSING'
+rec('G4-6', 'G4 自证可失败性', 'A7 三来源列零空可失败（原 notna() 恒真缺陷已自愈）',
+    '独立复算空串实数 + 注入一行空串须检出 + 自证件结论回读',
+    f'真表空串={a7_real}/{len(d_new) * 3}; 注入1行后={a7_inj}; 自证件A7结论={_a7concl}',
+    '真表0；注入检出1；结论PASS',
+    a7_real == 0 and a7_inj == 1 and _a7concl == 'PASS')
 
 # ---------- G3-6 审计说明头部计数与实际自证件是否一致 ----------
-md_txt = open(os.path.join(NEW, '审计/S1_审计说明_快速版.md'), encoding='utf-8').read()
 m = re.search(r'自证件_快速版\.csv`\（断言(\d+)\+留痕(\d+)', md_txt)
 doc_a, doc_l = (int(m.group(1)), int(m.group(2))) if m else (-1, -1)
 rec('G3-6', 'G3 旁损面', '审计说明头部「断言N+留痕M」计数与自证件实际行数一致',
