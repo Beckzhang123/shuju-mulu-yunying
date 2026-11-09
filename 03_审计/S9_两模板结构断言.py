@@ -543,6 +543,19 @@ def assert_unique(result: Result, books: list["Book"]) -> None:
     #     （如 brand_unit_name：brand_publicize_annual=品牌部名称，其余4表=经营品牌部名称），
     #     合并会丢「表-字段」对应，而 L5 行不填物理表名、导入端无从还原。
     #   ③本断言只报告分组，**不作合并指令**；合并与否走 ADJ。
+    #
+    # 2026-11-10 04:24 catalog-lead ADJ-45 终裁（MUL-199）：「中文名不一致」改判
+    #   **观察项·口径不符（ADJ-45）**，不再判 FAIL。R-U5 记录：
+    #   - 改前判据：同 (L4,英文名) 跨行中文名不一致 → FAIL（隐含**合并/唯一属性语义**）；
+    #   - 改后判据：同键异名组照旧**全量检出、逐组列明**，但结论降为观察项（不计 FAIL）；
+    #   - 原判据为何不成立：交付口径已由 04:20/04:24 裁定回退为 **758 实例行**（一表一字段
+    #     一行、各表保 S1 原名＝引用保真）；本批 4 组冲突经 lead 逐条回查 S1 原文，根因＝
+    #     **源系统注释固有差异**（全部「来源=存档(①级)」原值，S1/S8 均未改写），合并语义
+    #     判据与实例口径裁定相抵触，故 FAIL 归属不成立；
+    #   - 证伪反例：`S8_ADJ呈报_L5同字段多表清单.csv` 152 组逐字对齐 S1（抽验通过）——
+    #     组内差异皆可溯源至 S1 存档原值，非填写缺陷；
+    #   - 处置：呈报 ADJ-45，晨间人工裁定是否在目录侧统一中文名（命名治理题，非交付缺陷）。
+    #   - 「其它列不一致」（同键归属/英文名错乱）仍判 FAIL，不在本豁免射程。
     conflicts = len(cn_diff) + len(other)
     redundant_c = sum(len(v) - 1 for lst in (cn_diff, other) for _, v in lst)
     redundant_p = sum(len(v) - 1 for _, v in prov_only)
@@ -553,17 +566,29 @@ def assert_unique(result: Result, books: list["Book"]) -> None:
         ev += (f"；观察项（非 FAIL·待 ADJ）：仅来源注记不同 {len(prov_only)} 组（多余行 {redundant_p}）"
                f"——同一实体同一字段在 N 张物理表各出一行，在册目录本身即按「表-属性」存储，"
                f"是否需合并或补物理表名以区分，属口径裁定")
-    if conflicts:
+    if cn_diff:
         samp = []
-        for lbl, lst in (("中文名不一致", cn_diff), ("其它列", other)):
-            for k, v in lst[:3]:
-                names = sorted({norm(r.get("L5逻辑属性名称", "")) for _, _, r in v})
-                samp.append(f"[{lbl}]{k[0]}/{k[1]}×{len(v)}"
-                            f"（{'｜'.join(names[:3])}；{v[0][0]}#{'/#'.join(str(x[1]) for x in v[:4])}）")
-        ev += "；✗ " + "；".join(samp[:6])
+        for k, v in cn_diff[:3]:
+            names = sorted({norm(r.get("L5逻辑属性名称", "")) for _, _, r in v})
+            samp.append(f"[中文名不一致]{k[0]}/{k[1]}×{len(v)}"
+                        f"（{'｜'.join(names[:3])}；{v[0][0]}#{'/#'.join(str(x[1]) for x in v[:4])}）")
+        ev += (f"；观察项·口径不符（ADJ-45，非 FAIL）：中文名不一致 {len(cn_diff)} 组——"
+               f"根因＝源注释固有差异（S1 存档①级原值保真未改写），处置＝呈报 ADJ-45 晨间人工裁；"
+               "✗ " + "；".join(samp))
+    if other:
+        samp = []
+        for k, v in other[:3]:
+            samp.append(f"[其它列不一致]{k[0]}/{k[1]}×{len(v)}")
+        ev += "；✗ " + "；".join(samp[:4])
+    if conflicts == 0:
+        verdict = "PASS"
+    elif other:
+        verdict = "FAIL"          # 其它列不一致（归属错乱等）仍为真缺陷
+    else:
+        verdict = "观察项·口径不符（ADJ-45）"   # 仅中文名不一致：源注释固有差异，呈报晨裁
     result.add("A5B", "L4L5 名称唯一：同一(L4,L5英文名)不得有两个不同中文名/归属（模板 §5 一属性一行）",
-               "同键异名组数=0（跨卷合并计）",
-               "PASS" if conflicts == 0 else "FAIL", ev, core=False)
+               "同键异名组数=0（跨卷合并计；中文名不一致按 ADJ-45 记观察项）",
+               verdict, ev, core=False)
 
 
 
