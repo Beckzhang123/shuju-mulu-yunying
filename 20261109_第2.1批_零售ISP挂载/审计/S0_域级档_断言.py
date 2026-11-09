@@ -180,18 +180,21 @@ def main():
                               r["出处（逐条）"])]
     check("A7-a", "语境词条零无源（每条指向词典行号或本批实例核实）", 0, len(nosrc),
           "逐条出处正则匹配")
-    check("A7-b", "语境词条数", 21, len(vocabrows), "产物行数（重建后应恒等）")
+    check("A7-b", "语境词条数（D1 定标钉值，变动即须重审）", 21, len(vocabrows),
+          "基线钉值 2026-11-09；非恒真：产物增删词条即 FAIL")
 
     # ── A8 L1/L2 建议（库级唯一出口 + 证据非空）──────────────
     wb14 = openpyxl.load_workbook(DIR014, read_only=True, data_only=True)
     it = wb14["0"].iter_rows(values_only=True)
     h14 = list(next(it))
     i_dir = h14.index("*所属目录")
-    l1s = set()
+    l1s, l2_set = set(), set()
     for r in it:
         p = [x for x in str(r[i_dir] or "").split("/") if x]
         if len(p) >= 2:
             l1s.add(p[1])
+        if len(p) >= 4 and p[1] == "零售":
+            l2_set.add((p[2], p[3]))
     wb14.close()
     check("A8-a", "L1 建议取值 ∈ 014 在册九域", 0,
           sum(1 for r in l1rows if r["建议L1"] not in l1s), "014 业务目录 L1 取值域")
@@ -205,8 +208,20 @@ def main():
           "L1L2 建议件行数 vs 库数")
     check("A8-f", "L1L2 建议库集合 == 库清单库集合（双向差集空）", 0,
           len({r["数据库名"] for r in l1rows} ^ set(dbc)), "库名集合对称差")
+    # 层位校验：建议L2 必须是 014 在册 L2 位名（防 L3 串层——本批首建即撞出的缺陷）
+    l2_names = set()
+    for (l2, _l3) in l2_set:
+        l2_names.add(l2)
+    check("A8-g", "建议L2 取值 ∈ 014 在册「零售」L2 位名集合（L3 不得串层）", 0,
+          sum(1 for r in l1rows if r["建议L2"] not in l2_names),
+          "014 *所属目录 第3段 L2 集合 vs 产物建议L2 列")
+    check("A8-h", "L3 参考候选非空且带两法标注", 0,
+          sum(1 for r in l1rows
+              if not r["L3参考候选（非S0判定）"].strip()
+              or "关键词加权法" not in r["L3参考候选（非S0判定）"]),
+          "L3参考候选列逐行")
 
-    # ── A9 表数��丢失零重复（Mq0-1）─────────────────────────
+    # ── A9 表数零丢失零重复（Mq0-1）─────────────────────────
     sys_sum = sum(int(r["表数"]) for r in sysrows)
     db_sum = sum(int(r["表数"]) for r in dbrows)
     sys_fld = sum(int(r["字段数"]) for r in sysrows)
@@ -234,14 +249,19 @@ def main():
     check("A11-a", "输入件 md5（源值未改写的锚）", "f01e334c0fc4811c18003aae412e3fa4", md5(SRC),
           "hashlib.md5")
     tcn = {v["cn"] for v in inv.values()}
-    check("A11-b", "表中文名 distinct", 22, len(tcn), "表中文名去重")
+    check("A11-b", "表中文名 distinct（D1 定标钉值，变动即须重审）", 22, len(tcn),
+          "基线钉值 2026-11-09；非恒真：源值改写即 FAIL")
 
     # ── A12 R-N5 脏面（S1 增补留痕，非门禁）──────────────────
     imp = [r for r in src_rows if not PURE.match(r[3])]
-    check("A12-a", "非纯名字段行数（R-N5 正则取反）", 272, len(imp), "逐行正则")
-    check("A12-b", "非纯名 distinct", 48, len({r[3] for r in imp}), "去重")
-    check("A12-c", "首尾空白行数", 60, sum(1 for r in src_rows if r[3] != r[3].strip()), "strip 比较")
-    check("A12-d", "含换行行数", 4, sum(1 for r in src_rows if "\n" in r[3]), "字符扫描")
+    check("A12-a", "非纯名字段行数（R-N5 正则取反；D1 定标钉值）", 272, len(imp),
+          "基线钉值 2026-11-09；非恒真：输入变更即 FAIL")
+    check("A12-b", "非纯名 distinct（D1 定标钉值）", 48, len({r[3] for r in imp}),
+          "基线钉值 2026-11-09；非恒真")
+    check("A12-c", "首尾空白行数（D1 定标钉值）", 60,
+          sum(1 for r in src_rows if r[3] != r[3].strip()), "基线钉值 2026-11-09；非恒真")
+    check("A12-d", "含换行行数（D1 定标钉值）", 4,
+          sum(1 for r in src_rows if "\n" in r[3]), "基线钉值 2026-11-09；非恒真")
     check("A12-e", "库清单非纯名行合计与实测一致", len(imp),
           sum(int(r["非纯名字段行数"]) for r in dbrows), "库清单逐行求和")
 
@@ -273,7 +293,7 @@ def main():
     L = []
     L.append("# 第2.1批 S0 域级档 · 自证件（单件快速版）")
     L.append("")
-    L.append(f"- 执行���：table-profiler ｜ 生成：2026-11-09 ｜ 规则版本：K16@f47abfc")
+    L.append(f"- 执行席：table-profiler ｜ 生成：2026-11-09 ｜ 规则版本：K16@f47abfc")
     L.append(f"- 输入基线：d38fd66（输入件 md5 `{md5(SRC)}`）＋ 3411905（切片参考，本批不采信）")
     L.append(f"- 断言总数 **{len(RESULTS)}** ｜ PASS **{npass}** ｜ FAIL **{len(RESULTS) - npass}**")
     L.append(f"- 唯一性主张一律 count==1（或明确计数）口径，见 A3-b/A4-a/A5-a/A8-b/A10-c/A13-a（R-4）")

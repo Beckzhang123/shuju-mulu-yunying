@@ -186,7 +186,7 @@ def build():
         assert sk in scope, f"批表不在范围底稿: {sk}"
         assert scope[sk]["fields"] == len(v["f"]), f"字段数不符: {sk}"
 
-    # ── 族结构（25 跨库族×3 + 1 独有表）──────────────────────��─
+    # ── 族结构（25 跨库族×3 + 1 独有表）────────────────────────
     fam3 = sorted(t for t, dbs in names.items() if len(dbs) == 3)
     solo = sorted(t for t, dbs in names.items() if len(dbs) == 1)
     assert len(fam3) == 25 and solo == ["ic_item_match_20240319"], (len(fam3), solo)
@@ -393,20 +393,24 @@ def build():
         l1 = l1_k05 if l1_k05 in l1s_014 else "零售"
         l1_src = ("K05《数据库L1L2建议》沿用" if l1_k05 in l1s_014
                   else "K05 无该库行（0/64 命中）→ 按 014 在册 L1 九域 + 表语义反推")
+        # 键均为 014 的 (L2, L3) 二级；L2 建议取 L2 位，L3 仅作 S4 参考候选（S0 不判 L3）
         best = kw_score.most_common(1)[0] if kw_score else (("", ""), 0)
         best2 = nnmatch.most_common(1)[0] if nnmatch else (("", ""), 0)
         agree = best[0] == best2[0]
         conf = ("高（两法同指）" if agree and best[1] >= 10
                 else "中（两法分歧，按语义加权取众数）" if not agree
                 else "中（证据偏薄）")
-        ev = (f"关键词加权（014 在册 L4 实体含≥2 个域关键词）{best[0][0]}/{best[0][1]} 得分 {best[1]}；"
-              f"表中文名↔014 L4 二元组相似度≥0.30 命中 {best2[0][0]}/{best2[0][1]} {best2[1]} 表；"
-              f"两法{'同指' if agree else '分歧'}")
-        return l1, best[0][1], conf, l1_src, ev, best[0][0], best2[0]
+        ev = (f"关键词加权（014 在册 L4 实体中文名含≥2 个域关键词）→L2/L3 `{best[0][0]}/{best[0][1]}` 得分 {best[1]}；"
+              f"表中文名↔014 L4 二元组相似度≥0.30 众数 →L2/L3 `{best2[0][0]}/{best2[0][1]}` 命中 {best2[1]} 表；"
+              f"两法{'同指' if agree else '分歧'}"
+              + ("" if agree else ("（L2/L3 两位均分歧，L2 位按语义加权法取）"
+                                   if best[0][0] != best2[0][0]
+                                   else "（分歧仅在 L3 侧，L2 位两法同指）")))
+        return l1, best[0][0], best[0][1], best2[0][1], conf, l1_src, ev
 
     l1rows = []
     for i, db in enumerate(sorted(db_dist, key=lambda d: (-db_dist[d], d)), 1):
-        l1, l2, conf, l1_src, ev, l2_a, l2_b = l1l2_for(db)
+        l1, l2, l3a, l3b, conf, l1_src, ev = l1l2_for(db)
         ks = [k for k in keys if k[0] == db]
         src = collections.Counter()
         for k in ks:
@@ -416,12 +420,14 @@ def build():
             l1_src, ev,
             "；".join(f"{a}/{b}" for (a, b), _ in kw_score.most_common(4)),
             "；".join(f"{a}/{b}" for (a, b), _ in nnmatch.most_common(4)),
+            f"{l3a}（关键词加权法）｜{l3b}（相似度法）",
             "〔代决·ADJ 待补号〕L2 为机器预裁（两法分歧时取语义加权众数），明早人工补批可推翻",
             "库级归属唯一出口（V3.1 D8）；不另出第二份 L1/L2 建议",
         ])
     write_csv(os.path.join(OUT, "S0_L1L2建议_零售ISP.csv"),
               ["序号", "数据库名", "所属系统/数据源", "部门线索", "建议L1", "建议L2", "L2置信度",
-               "L1来源", "L2判定证据", "014关键词加权Top4", "表名↔L4相似度Top4", "代决标注", "口径"],
+               "L1来源", "L2判定证据", "014关键词加权Top4", "表名↔L4相似度Top4",
+               "L3参考候选（非S0判定）", "代决标注", "口径"],
               l1rows)
 
     # ── 合并件：四清单（带「清单类型」列）──────────────────────
@@ -520,7 +526,7 @@ def report(D):
     L.append("**词典冲突 1 条（不入正文，登记观察项）**：")
     for c in D["dict_conflict"]:
         L.append(f"- `{c['词根']}` 词典中文名＝「{c['词典中文名']}」（{c['本批表名频次']} 表命中）——"
-                 f"���批实测 {c['本批实测']}。处置：{c['处置']}。")
+                 f"本批实测 {c['本批实测']}。处置：{c['处置']}。")
     L.append("")
     L.append("## 3. L1/L2 建议（库级归属唯一出口）")
     L.append("")
@@ -540,21 +546,33 @@ def report(D):
              "`渠道分配池关系设置`（9）——语义近邻密集。")
     L.append("3. K05 对本簇三库零命中（0/64）→ L1 由 014 在册域 + 表语义反推，非沿用既有行。")
     L.append("")
-    L.append("**L2 分法两法并存（本报告同时亮出，未择一掩盖）**：")
+    kwt = D["kw_score"].most_common(1)[0]
+    nnt = D["nnmatch"].most_common(1)[0]
+    L.append("**L2/L3 两法并存（本报告同时亮出，未择一掩盖；层位严格区分）**：")
     L.append("")
-    L.append(f"- 关键词加权（014 L4 实体中文名含 ≥2 个域关键词）：`{D['kw_score'].most_common(1)[0][0][0]}/"
-             f"{D['kw_score'].most_common(1)[0][0][1]}` 得分 {D['kw_score'].most_common(1)[0][1]}")
-    L.append(f"- 表中文名↔014 L4 二元组相似度 ≥0.30 众数：`{D['nnmatch'].most_common(1)[0][0][0]}/"
-             f"{D['nnmatch'].most_common(1)[0][0][1]}` 命中 {D['nnmatch'].most_common(1)[0][1]} 表")
+    L.append(f"| 法 | 命中 L2 | 命中 L3（仅 S4 参考） | 证据量 |")
+    L.append("|---|---|---|---|")
+    L.append(f"| 关键词加权（014 在册 L4 实体中文名含 ≥2 个域关键词） | {kwt[0][0]} | {kwt[0][1]} | 得分 {kwt[1]} |")
+    L.append(f"| 表中文名↔014 L4 二元组相似度 ≥0.30 众数 | {nnt[0][0]} | {nnt[0][1]} | {nnt[1]} 表 |")
     L.append("")
-    L.append("> 两法**分歧**（关键词法→业务中心/库存共享管理；相似度法→电商运营/电商店铺运营）。"
-             "机器预裁取语义加权众数，标注〔代决·ADJ 待补号〕；明早人工补批可推翻，翻案按 E11 增量。"
-             "分歧根源＝014 在册目录对 `retail_isp_*` 零覆盖（0 命中行），L4 相似度最高仅 0.55，"
-             "两法均在**跨域近似**而非同域直配——此项为 L2 建议的上置信上限。")
+    if kwt[0][0] == nnt[0][0]:
+        L.append(f"- **L2 建议（本表取值）＝`{kwt[0][0]}`**：两法 L2 位**同指**（均为「{kwt[0][0]}」），"
+                 f"分歧只发生在 L3 侧（`{kwt[0][1]}` vs `{nnt[0][1]}`）。")
+    else:
+        L.append(f"- **L2 位两法分歧**：关键词加权法→`{kwt[0][0]}`，相似度法→`{nnt[0][0]}`；"
+                 f"**本表取值＝`{kwt[0][0]}`（语义加权法，得分 {kwt[1]}）**，〔代决·ADJ 待补号〕。")
+        L.append(f"- 分歧口径说明：相似度法按表中文名二元组匹配 014 在册 L4，因 014 无 `retail_isp_*` "
+                 f"实体（0 命中行）而只能匹配到**字面近似**的电商域实体（最高 0.55）；"
+                 f"关键词法则按域关键词（锁库/预售/预留/分配池/共享/预占/渠道/商品）在 014 L4 中文名上的"
+                 f"**语义加权**判定，与本批 76 表的实际业务面（渠道库存共享）同向。两者均非在册直配。")
+    L.append("- L3 不属 S0 职责（S0 只给 L1/L2 库级归属）；上表 L3 列**仅作 S4 参考候选**，"
+             "S4 须按 R-A30 另取源判定，不得直接采信本报告 L3 列。")
+    L.append("- 仍标〔代决·ADJ 待补号〕：两法均建立在 014 对 `retail_isp_*` 零覆盖（0 命中行）的"
+             "跨域近似之上（L4 最高相似度 0.55），故不给「高」置信；明早人工补批可推翻，翻案按 E11 增量。")
     L.append("")
     L.append("## 4. 断言与自证")
     L.append("")
-    L.append("自证件：`审计/S0_自证件_零售ISP.md`（独立��算��本输出）；脚本：`审计/S0_域级档_断言.py`。")
+    L.append("自证件：`审计/S0_自证件_零售ISP.md`（独立复算，本输出）；脚本：`审计/S0_域级档_断言.py`。")
     L.append("")
     L.append("```bash")
     L.append("cd /home/knodo/catalog-workspace")
