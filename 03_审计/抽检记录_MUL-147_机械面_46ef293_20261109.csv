@@ -1,0 +1,26 @@
+﻿编号,层面,检查项,方法,实测,期望,结论,证据/说明
+A0-1,A0 开检断言,交付 commit 本容器可独立取证,git cat-file -e 46ef293,True,True,PASS,
+A0-2,A0 开检断言,4 件产物 md5 与交付评论清单回读一致（commit blob 口径）,git show 46ef293:<path> | md5,True,True,PASS,
+A1,A 机械项,画像行数 == 53,len(rows),53,53,PASS,
+A2,A 机械项,skill 十列列头逐字且居前 10 位,hdr[:10]==TEN,True,True,PASS,
+A3,A 机械项,十七列零空值,逐列逐行判空,0,0,PASS,[]
+A4,A 机械项,物理键唯一（库+表名）,Counter 重复键,0,0,PASS,[]
+A5,A 机械项,表集合 == 输入切片 53 表（双向）,set diff 双向,53,53,PASS,missing=set() extra=set()
+A6,A 机械项,字段数逐表 == 源 xlsx,逐表 len,0,0,PASS,[]
+A7,A 机械项,字段数合计 == 734,sum(字段数),734,734,PASS,
+A8,A 机械项,表中文名逐字 == 源（零改写）,逐表比对,0,0,PASS,[]
+A9,A 机械项,数据源名逐字 == 源（零改写）,逐表比对,0,0,PASS,[]
+A10,A 机械项,非业务表=是 ⇔ BI=无（技术实现表）双向互斥,逐行异或,0,0,PASS,[]
+A11,A 机械项,场景句模板首串命中 == 0,startswith,0,0,PASS,
+A12,A 机械项,场景句句式＋主语白名单合规（53/53）,正则+白名单,0,0,PASS,[]
+A13,A 机械项,EXCLUDE 行排除理由非空率 100%,逐行非空+非占位,4/4,100%,PASS,
+A14,A 机械项,处置类(R-A21) == 分类器复跑值,RA21.classify 逐行,0,0,PASS,[]
+A15,A 机械项,非业务判定(R-A19)/判据层 == 分类器复跑值（字段中文名口径）,RA19.judge 逐行,0,0,PASS,[]
+C1,C 全局一致性,终裁处置 == R-A34 仲裁表复算值（@ff50a2a）,逐行 R-A34 复算,16,0,FAIL,outside_interface_db.tbl_platform_push_message(NORMAL+非业务表→EXCLUDE) / outside_interface_db.sysmgt_user(NORMAL+非业务表→T2) / outside_interface_db.sysmgt_privilege(NORMAL+非业务表→T2) / outside_interface_db.sysmgt_resource_category(NORMAL+非业务表→T2) / app_dcp.dcp_mpush_sql_cfg(T1+报告数据表(T1)→T2) / crm_gateway.tbl_ip_control_policy(NORMAL+非业务表→T2) / crm_gateway.tbl_group_variables(NORMAL+非业务表→T2) / crm_gateway.tbl_user(NORMAL+非业务表→T2) / crm_gateway.tbl_rate_control(NORMAL+非业务表→T2) / crm_gateway.tbl_stage_info(NORMAL+非业务表→T2) / crm_gateway.tbl_api_group(NORMAL+非业务表→T2) / crm_gateway.tbl_rate_api_relation_info(NORMAL+非业务表→T2) / crm_gateway.tbl_ip_api_relation_info(NORMAL+非业务表→T2) / crm_gateway.tbl_group_stages(NORMAL+非业务表→T2) / mdm_db.ecommerce_brand_detail_mdm_relation(NORMAL+非业务表→T2) / scs_tds.seal_info(NORMAL+非业务表→T2)
+C2,C 全局一致性,V16 同构对「是否非业务表」＋BI 根名统一（skill §8 断言6）,逐对字段集相等→比对两列,1,0,FAIL,"[(('outside_interface_db', 'platform_push_message'), ('outside_interface_db', 'platform_push_message_history'), '否', '是', '平台订单消息（对接）', '无（技术实现表）')]"
+C3,C 全局一致性,"V17（库,数据源）→所属系统单值（skill §8 断言7）",分组 distinct,0,0,PASS,{}
+C4,C 全局一致性,T2 行保留 BI 所述对象（对照第二批存档口径）,本站 vs 第二批,0/21 保留,第二批 495/495 保留,FAIL,本站 T2 行 BI 全部填「无（技术实现表）」
+C5,C 全局一致性,交付评论「推翻存档 4 项 EXCLUDE」可复跑,存档 EXCLUDE 集合 ∩ 本站非 EXCLUDE,0,（评论称 4）,FAIL,存档 EXCLUDE 3 项全部维持；本站新增 EXCLUDE 1 项(tbl_platform_push_message)
+C6,C 全局一致性,交付评论「5 项业务性翻判」可复跑,存档 R-A19→本站 是否非业务表 比对,13,（评论称 5）,FAIL,"实测 13 行：['tbl_platform_body', 'platform_push_message', 'base_code_dict', 'taobao_consign', 'chain_jit_price', 'aikucun_update_address', 'taobao_exchange_consign', 'taobao_exchange_suit', 'dcp_mpush_sql_cfg', 'tbl_app_api_relation_info', 'tbl_rate_control', 'tbl_app_info', 'ecommerce_brand_detail_mdm_relation']"
+B1,B 自证件可失败性,"自证件无恒真断言（chk(...,True,...)）",正则扫描断言脚本,2,0,FAIL,"[('A3c', '岗位主语频次'), ('A6b', '分布与派发单 F2（存档 43/6/1/3）对照')]"
+B2,B 自证件可失败性,自证件含 V16 同构对断言,脚本含 V16/同构 关键字,False,True,FAIL,
