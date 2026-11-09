@@ -1,0 +1,46 @@
+﻿表英文名称,库数,所在库,各库字段数,族内是否非全等,非全等明细,各库L1/L2归属,是否存在跨库L1分歧,口径
+bas_billing_unit,3,db_scm；scs_qms；scs_store_inspection,17；17；17,否,族内逐对字段集全等,db_scm→商品采购/管理商品目录；scs_qms→生产制造/品质控制；scs_store_inspection→生产制造/品质控制,是,本批表级 L1 归属
+bas_dict,3,db_scm；scs_qms；scs_store_inspection,14；14；14,否,族内逐对字段集全等,db_scm→商品采购/管理商品目录；scs_qms→生产制造/品质控制；scs_store_inspection→生产制造/品质控制,是,本批表级 L1 归属
+btc_test_item,2,scs_master_data；scs_qms,16；16,否,族内逐对字段集全等,scs_master_data→商品采购/数据分发；scs_qms→生产制造/品质控制,是,本批表级 L1 归属
+btc_test_item_category,2,scs_master_data；scs_qms,10；10,否,族内逐对字段集全等,scs_master_data→商品采购/数据分发；scs_qms→生产制造/品质控制,是,本批表级 L1 归属
+cp_custom_tag,2,scs_cpp；scs_scm,9；9,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_scm→商品采购/供应商管理,否,本批表级 L1 归属
+cp_custom_tag_ref,2,scs_cpp；scs_scm,9；9,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_scm→商品采购/供应商管理,否,本批表级 L1 归属
+executive_standard,2,scs_master_data；scs_qms,16；14,是,scs_master_data↔scs_qms（本库多 2／对方多 0）,scs_master_data→商品采购/数据分发；scs_qms→生产制造/品质控制,是,本批表级 L1 归属
+executive_standard_attr,2,scs_master_data；scs_qms,12；12,否,族内逐对字段集全等,scs_master_data→商品采购/数据分发；scs_qms→生产制造/品质控制,是,本批表级 L1 归属
+fmdm_dictionary_data,2,scs_cpp；scs_master_data,12；12,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发,否,本批表级 L1 归属
+fmdm_dictionary_type,2,scs_cpp；scs_master_data,10；10,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发,否,本批表级 L1 归属
+im_msg_config_receiving_record,3,scs_cpp；scs_qms；scs_ssp,20；17；17,是,scs_cpp↔scs_qms（本库多 3／对方多 0）；scs_cpp↔scs_ssp（本库多 3／对方多 0）,scs_cpp→商品采购/工程项目采购；scs_qms→生产制造/品质控制；scs_ssp→生产制造/生产采购管理,是,本批表级 L1 归属
+mysql_sequence,4,db_scm；scs_cpp；scs_qms；scs_ssp,3；3；3；3,否,族内逐对字段集全等,db_scm→商品采购/管理商品目录；scs_cpp→商品采购/工程项目采购；scs_qms→生产制造/品质控制；scs_ssp→生产制造/生产采购管理,是,本批表级 L1 归属
+nc_managing_city,2,scs_cpp；scs_master_data,5；5,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发,否,本批表级 L1 归属
+nc_org_orgs,2,scs_cpp；scs_master_data,5；5,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发,否,本批表级 L1 归属
+org_operate,2,scs_cpp；scs_master_data,11；11,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发,否,本批表级 L1 归属
+org_operate_organ,2,scs_cpp；scs_master_data,19；19,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发,否,本批表级 L1 归属
+org_organ_business_company_region,2,scs_master_data；scs_scm,10；10,否,族内逐对字段集全等,scs_master_data→商品采购/数据分发；scs_scm→商品采购/供应商管理,否,本批表级 L1 归属
+org_organ_region,4,scs_cpp；scs_master_data；scs_qms；scs_ssp,14；14；14；14,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发；scs_qms→生产制造/品质控制；scs_ssp→生产制造/生产采购管理,是,本批表级 L1 归属
+por_automate_dictionary,2,portal；portal_02,14；14,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_automate_position_info,2,portal；portal_02,26；26,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_automate_primitive_position,2,portal；portal_02,15；15,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_automate_primitive_position_system_detail,2,portal；portal_02,12；12,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_bpc_msg_record,2,portal；portal_02,10；10,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_custom_privilege,2,portal；portal_02,9；9,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_data_privilege,2,portal；portal_02,12；12,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_dd_app_system_user,2,portal；portal_02,6；6,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_dd_app_user,2,portal；portal_02,7；7,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_dictionary_data,2,portal；portal_02,4；4,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_edcp_brand_main,2,portal；portal_02,12；12,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_footmark,2,portal；portal_02,10；10,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_privilege_info,2,portal；portal_02,14；14,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_privilege_info_bk20230717,2,portal；portal_02,14；14,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_privilege_source_conf,2,portal；portal_02,9；9,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_privilege_user_group,2,portal；portal_02,9；9,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_sys_role_resource,2,portal；portal_02,7；7,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_system_role_sub_admin_info,2,portal；portal_02,7；7,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_user_expand_permission,2,portal；portal_02,12；12,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_user_index_privilege,2,portal；portal_02,10；10,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+por_user_wholesaler_privilege,2,portal；portal_02,8；8,否,族内逐对字段集全等,portal→信息科技/安全与风险管理；portal_02→信息科技/安全与风险管理,否,本批表级 L1 归属
+pro_attribute_pool,4,db_scm；scs_master_data；scs_qms；scs_scm,14；14；14；14,否,族内逐对字段集全等,db_scm→商品采购/管理商品目录；scs_master_data→商品采购/数据分发；scs_qms→生产制造/品质控制；scs_scm→商品采购/供应商管理,是,本批表级 L1 归属
+project_spare_part,2,scs_cpp；scs_master_data,12；12,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_master_data→商品采购/数据分发,否,本批表级 L1 归属
+sis_dict,2,scs_qms；scs_store_inspection,13；13,否,族内逐对字段集全等,scs_qms→生产制造/品质控制；scs_store_inspection→生产制造/品质控制,否,本批表级 L1 归属
+tbl_rule,2,scs_cpp；scs_scm,12；12,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_scm→商品采购/供应商管理,否,本批表级 L1 归属
+tbl_rule_action,2,scs_cpp；scs_scm,11；11,是,scs_cpp↔scs_scm（本库多 1／对方多 1）,scs_cpp→商品采购/工程项目采购；scs_scm→商品采购/供应商管理,否,本批表级 L1 归属
+tbl_rule_brand,2,scs_cpp；scs_scm,9；9,否,族内逐对字段集全等,scs_cpp→商品采购/工程项目采购；scs_scm→商品采购/供应商管理,否,本批表级 L1 归属
