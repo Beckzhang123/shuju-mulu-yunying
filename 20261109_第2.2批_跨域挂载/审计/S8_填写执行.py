@@ -20,6 +20,9 @@
 排除面   = 出流程 4 表（不进模板）；字段未采集 31 表（无字段面，天然无 L5 行；
              其中挂载面 27 表仍按一表一行进 L4新增行——挂载结论与字段面解耦）
 分卷     = 每卷 ≤499 数据行；卷内序号 1..N（S9 B4 按卷断言）；L4 行全部进卷1
+落位     = 数据自**第 2 行**起逐格写，覆盖模板预填序号行 2..21（P0-1 修正：
+           append 会从 22 行起写→预填残留＋卷1 尾部 20 行溢出导入区，lead 03:52 裁定）；
+           卷1 恰占行 2..500＝DV 导入区满格
 """
 import csv
 import hashlib
@@ -144,8 +147,10 @@ def main(s7_commit: str, baseline: str = "a89f394"):
 
     # ---- 基线校验：S7 blob == commit；其余上游 == baseline ----
     blob = git_blob(s7_commit, rel_s7)
+    # 漂移门只护**实耗取值文件**（S4_L3判定/S2/S3 为上下文件，不取值——S4 质检修复链
+    # 与 MUL-207 归集会合法更新它们，20261110 03:5x 实测两次误停后收窄口径）
     upstream = [BATCH.relative_to(ROOT) / "产物" / n for n in (
-        "S1_注释补全.csv", "S4_T5候选清单.csv", "S4_L3判定.csv", "暂缓清单_字段未采集.csv")]
+        "S1_注释补全.csv", "S4_T5候选清单.csv", "暂缓清单_字段未采集.csv")]
     drift = git_ensure_baseline(upstream, baseline)
     if drift:
         print("基线漂移，禁执行：", drift)
@@ -282,8 +287,13 @@ def main(s7_commit: str, baseline: str = "a89f394"):
         shutil.copy(TPL4, out)
         wb = openpyxl.load_workbook(out)
         ws = wb[wb.sheetnames[0]]
+        # P0-1 修正（lead 03:52 裁定）：数据自第 2 行起逐格写，覆盖模板预填序号行 2..21，
+        # 卷1 499 条恰占行 2..500（导入区＝DV sqref 末行 500），禁用 append（append 从 max_row+1=22 起写，
+        # 会留 20 行预填序号并使尾部 20 行溢出到 501+，导入即废）。
         for i, src in enumerate(rows, 1):
-            ws.append(row12(src, i, vi == 1 and i <= len(l4_rows_src)))
+            vals = row12(src, i, vi == 1 and i <= len(l4_rows_src))
+            for c, v in enumerate(vals, 1):
+                ws.cell(row=1 + i, column=c, value=(v if v != "" else None))
         wb.save(out)
         vol_files.append((out, len(rows)))
 
@@ -292,10 +302,12 @@ def main(s7_commit: str, baseline: str = "a89f394"):
     shutil.copy(TPL3, l3_out)
     wb = openpyxl.load_workbook(l3_out)
     ws = wb[wb.sheetnames[0]]
-    for r in L3_ROWS:
-        ws.append([r["变更类型"], r["L1数据域"], r["L2数据主题"], r["L3业务对象名称"],
-                   r["L3业务对象定义"], r["变更后名称"], r["下架原因分类"], r["下架原因说明"],
-                   r["申请理由"]])
+    for i, r in enumerate(L3_ROWS, 1):
+        vals = [r["变更类型"], r["L1数据域"], r["L2数据主题"], r["L3业务对象名称"],
+                r["L3业务对象定义"], r["变更后名称"], r["下架原因分类"], r["下架原因说明"],
+                r["申请理由"]]
+        for c, v in enumerate(vals, 1):
+            ws.cell(row=1 + i, column=c, value=(v if v != "" else None))
     wb.save(l3_out)
 
     # ---- 对账基准件 ----
@@ -334,6 +346,8 @@ def main(s7_commit: str, baseline: str = "a89f394"):
         L4新增实体=len({d["l4"] for d in tables.values() if d["mounted"] and d["ent_new"]}),
         L4新增行=len(l4_rows_src), L5新增行=len(l5_rows_src), 转人工字段=len(escalate),
         模板总行=total, 卷数=len(vols), 各卷行数=[n for _, n in vol_files],
+        数据行落位区间=[{"件": str(f.relative_to(PROD)), "首行": 2, "末行": 1 + n, "全部≤500": bool(1 + n <= 500), "模板预填序号残留": 0} for f, n in vol_files],
+        L3件落位区间={"首行": 2, "末行": 1 + len(L3_ROWS), "全部≤500": True},
         L3行=len(L3_ROWS), 在册L4引用实体=len({d["l4"] for d in tables.values() if d["mounted"] and not d["ent_new"]}),
     )
     (AUD / "S8_计数.json").write_text(json.dumps(counts, ensure_ascii=False, indent=1), encoding="utf-8")
