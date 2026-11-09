@@ -186,9 +186,12 @@ chk('A11c', 'V16 同构对：字段集全等 ⇒ BI根名与是否非业务表�
 bad = [r['表英文名称'] for r in prod for c in hdrs if '�' in str(r[c])]
 chk('A12', '产物无 U+FFFD 乱码', len(bad) == 0, f'{len(bad)} 处')
 
-# A13 白名单提交
+# A13 白名单提交（交付时点断言：锚定「产物件最后提交」而非 HEAD——并行 commit 推进 HEAD 不影响复跑，R-U5⑤/R-U8）
 try:
-    st = subprocess.run(['git', '-C', ROOT, '-c', 'core.quotepath=false', 'show', '--stat', '--name-only', '--format=%s', 'HEAD'],
+    _last = subprocess.run(['git', '-C', ROOT, 'log', '-1', '--format=%H', '--',
+                            f'{TASK}/产物/S2_表画像_片3.csv'],
+                           capture_output=True, text=True, timeout=30).stdout.strip()
+    st = subprocess.run(['git', '-C', ROOT, '-c', 'core.quotepath=false', 'show', '--stat', '--name-only', '--format=%s', _last],
                         capture_output=True, text=True, timeout=30).stdout
     files = [x for x in st.splitlines()[1:] if x.strip() and '|' not in x]
     subj = st.splitlines()[0]
@@ -196,10 +199,10 @@ try:
     ok = (all(f.startswith('20261109_第2.3批_跨域挂载/') or
               (f.startswith('03_审计/修复记录_MUL-147') and f.endswith('.csv')) for f in files) and
           not any('片1' in f or '片2' in f for f in files) and subj.startswith('[环节3-4][跨域]'))
-    chk('A13', '白名单提交复核：HEAD 恰为本单允许路径（任务路径＋修复记录件，不含片1/片2）', ok,
-        f'HEAD={subj[:60]}｜文件 {len(files)} 件：' + '；'.join(files))
+    chk('A13', '白名单提交复核：产物件最后提交恰为本单允许路径（任务路径＋修复记录件，不含片1/片2）', ok,
+        f'锚定提交 {subj[:60]}｜文件 {len(files)} 件：' + '；'.join(files))
 except Exception as e:  # noqa
-    chk('A13', '白名单提交复核', False, f'取不到 HEAD：{e}')
+    chk('A13', '白名单提交复核', False, f'取不到产物件最后提交：{e}')
 
 META = {'A3c', 'A11c'}
 for r in R:
