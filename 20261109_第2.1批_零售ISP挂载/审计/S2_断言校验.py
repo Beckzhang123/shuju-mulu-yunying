@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """S2 自证断言（快速版·第2.1批·零售ISP 76 表）
-11 条断言，第 6/7 条为 R-U4 元断言类：内建注入反例，判据形如 ok = 真表ok and (not 注入ok)。
-产出：审计/S2_自证件_快速版.csv；exit 0 = 全 PASS（含注入已返红）。
+13 条断言，第 6/7/12/13 条为 R-U4 元断言类：内建注入反例，判据形如 ok = 真表ok and (not 注入ok)。
+A12（MUL-169 必改①）/A13（MUL-169 必改②）为修复新增。产出：审计/S2_自证件_快速版.csv；exit 0 = 全 PASS（含注入已返红）。
 """
 import csv, os, re, subprocess, sys
 from collections import Counter, defaultdict
@@ -263,6 +263,86 @@ def main():
         '注入：首张 _his 的 diff 置 1→A1 条件不成立', inj_a1,
         'A1 分支：diff=0→EXCLUDE 且 R-A34a 不适用；A2 分支：diff≠0→回落常规仲裁，不得硬套 EXCLUDE')
 
+    # A12 仲裁依据口径（元断言·MUL-169 必改①）：两分类器不一致行禁称「一致」，须引相应仲裁编号
+    # 映射：处置类(R-A21) NORMAL↔业务表、T1/T2/EXCLUDE↔非业务表＝一致；
+    # NORMAL↔非业务表＝不一致→须含「R-A34 RC2」（R-A19 仅信号不裁决，2.3 批 PASS @a444c6c 同口径）；
+    # EXCLUDE↔业务表＝不一致→须含「R-A35」（A1 前置）。其余不一致对未登记即违例。
+    A12_OK_PAIR = {('NORMAL', '业务表'), ('T1', '非业务表'), ('T2', '非业务表'), ('EXCLUDE', '非业务表')}
+    A12_AGREE_CLAIM = ('R-A21/R-A19 一致', '与 R-A19 一致')
+    def a12_bad(rs):
+        bad = []
+        for r in rs:
+            pair = (r['处置类(R-A21)'], r['非业务判定(R-A19)'])
+            if pair in A12_OK_PAIR:
+                continue
+            basis = r['仲裁依据'] or ''
+            why = None
+            if pair == ('NORMAL', '非业务表'):
+                if 'R-A34 RC2' not in basis:
+                    why = '缺 R-A34 RC2 引用'
+                elif any(s in basis for s in A12_AGREE_CLAIM):
+                    why = '不一致行仍称「一致」'
+            elif pair == ('EXCLUDE', '业务表'):
+                if 'R-A35' not in basis:
+                    why = '缺 R-A35 引用'
+                elif any(s in basis for s in A12_AGREE_CLAIM):
+                    why = '不一致行仍称「一致」'
+            else:
+                why = '未登记的不一致对'
+            if why:
+                bad.append((r['数据库名'], r['表英文名称'], f'{pair[0]}/{pair[1]}', why))
+        return bad
+    b12 = a12_bad(rows)
+    inc_rows = [r for r in rows if (r['处置类(R-A21)'], r['非业务判定(R-A19)']) not in A12_OK_PAIR]
+    inc_rc2 = [r for r in inc_rows if r['处置类(R-A21)'] == 'NORMAL']
+    inc_ra35 = [r for r in inc_rows if r['处置类(R-A21)'] == 'EXCLUDE']
+    inj_rows12 = [dict(r) for r in rows]
+    inj_rows12[0]['处置类(R-A21)'] = 'NORMAL'
+    inj_rows12[0]['非业务判定(R-A19)'] = '非业务表'
+    inj_rows12[0]['仲裁依据'] = 'R-A21/R-A19 一致（注入反例：两分类器不一致却称一致）'
+    inj_b12 = a12_bad(inj_rows12)
+    rec('A12', '仲裁依据口径（R-U4）：两分类器不一致行（NORMAL↔非业务表／EXCLUDE↔业务表）逐行引 R-A34 RC2／R-A35，禁称「R-A21/R-A19 一致」，违例 0',
+        len(b12) == 0,
+        f'不一致行 {len(inc_rows)} 个（RC2 面 {len(inc_rc2)}：{"、".join(sorted({r["表英文名称"] for r in inc_rc2}))}；R-A35 面 {len(inc_ra35)}：{"、".join(sorted({r["表英文名称"] for r in inc_ra35}))}）；'
+        f'违例 {len(b12)} {b12[:3]}；一致行 {76 - len(inc_rows)} 个（NORMAL↔业务表／T1,T2,EXCLUDE↔非业务表映射）',
+        '注入：行1 置 NORMAL/非业务表＋仲裁依据「R-A21/R-A19 一致…」', len(inj_b12) == 0,
+        'R-U4 元断言：ok = 真表ok and (not 注入ok)；依据＝MUL-169 必改①（2.3 批 PASS @a444c6c 同形态 68 行均写 R-A34 RC2）')
+
+    # A13 同族功能模块一致（元断言·MUL-169 必改②）
+    # 族两口径：①同名族＝去 _his/_YYYYMMDD 后缀后同名（25 跨库族）；②语义派生族＝在册 591 锚点证明同一功能模块的表名族
+    # （登记：预售锁库族 {ic_presale_lock,ic_presale_lock_book,ic_presale_channel_lock,ic_presale_channel_lock_book}
+    #  依据＝表画像591 行531 ic_presale_lock／行534 ic_presale_channel_lock 模块均=「库存共享管理-锁库分配」＋MUL-169 必改②）
+    A13_SUFFIX = re.compile(r'(_his|_\d{8})$')
+    A13_SEMANTIC_FAM = [
+        {'ic_presale_lock', 'ic_presale_channel_lock', 'ic_presale_channel_lock_book', 'ic_presale_lock_book'},
+    ]
+    def a13_bad(rs):
+        bad = []
+        gm, gt = defaultdict(set), defaultdict(set)
+        for r in rs:
+            k = A13_SUFFIX.sub('', r['表英文名称'])
+            gm[k].add(r['所属系统的功能模块'])
+            gt[k].add(r['表英文名称'])
+        for k in sorted(gm):
+            if len(gm[k]) > 1:
+                bad.append(('同名族', k, sorted(gt[k]), sorted(gm[k])))
+        for fam in A13_SEMANTIC_FAM:
+            vals = sorted({r['所属系统的功能模块'] for r in rs if A13_SUFFIX.sub('', r['表英文名称']) in fam})
+            if len(vals) > 1:
+                bad.append(('语义族', '/'.join(sorted(fam)), '', vals))
+        return bad
+    b13 = a13_bad(rows)
+    inj_rows13 = [dict(r) for r in rows]
+    inj_rows13[0]['所属系统的功能模块'] = '注入-第二模块值'
+    inj_b13 = a13_bad(inj_rows13)
+    n_fam = len({A13_SUFFIX.sub('', r['表英文名称']) for r in rows})
+    rec('A13', '同族功能模块一致（R-U4）：同名族（去 _his/_快照后缀）与登记语义族（预售锁库族）内「所属系统的功能模块」取值集合大小==1，违例 0',
+        len(b13) == 0,
+        f'同名族 {n_fam} 个；distinct 模块值 {len({r["所属系统的功能模块"] for r in rows})} 个；'
+        f'语义族 {len(A13_SEMANTIC_FAM)} 组（预售锁库族 4 表名，模块均=库存共享管理-锁库分配）；违例 {len(b13)} {b13[:3]}',
+        '注入：行1（ic_presale_lock_book@db5）模块改为「注入-第二模块值」', len(inj_b13) == 0,
+        'R-U4 元断言：ok = 真表ok and (not 注入ok)；依据＝MUL-169 必改②（自引证据＋在册591 行531/534＋同族 3 表三路矛盾）')
+
     # A11 白名单提交复核（提交前＝暂存白名单；提交后＝S2_COMMIT 或 HEAD 文件清单）
     env_sha = os.environ.get('S2_COMMIT', '').strip()
     g = ['git', '-C', ROOT, '-c', 'core.quotepath=false']
@@ -285,7 +365,8 @@ def main():
                '20261109_第2.1批_零售ISP挂载/审计/S2_执行脚本.py',
                '20261109_第2.1批_零售ISP挂载/审计/S2_断言校验.py',
                '20261109_第2.1批_零售ISP挂载/审计/S2_自证件_快速版.csv',
-               '20261109_第2.1批_零售ISP挂载/审计/S2_审计说明_快速版.md')
+               '20261109_第2.1批_零售ISP挂载/审计/S2_审计说明_快速版.md',
+               '20261109_第2.1批_零售ISP挂载/审计/修复记录_MUL-179.csv')
     leaked = [x for x in head_files if x not in allowed]
     s0s1_leak = [x for x in head_files if ('S0_' in os.path.basename(x) or 'S1_' in os.path.basename(x))]
     inj_list = staged + ['03_审计/外部混入件.csv']
