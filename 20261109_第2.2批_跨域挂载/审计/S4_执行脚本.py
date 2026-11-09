@@ -10,7 +10,15 @@
   R-N4 同名跨域≠旧名：锚点跨 L1/L2 时不采信，按 S0 域出口判
   E11② L2 单出口=S0；「无法实测」≠「0 命中」
   SP2 T5 全自动裁定·人工上呈 0（分母=T5 候选行数）
-  SP3 S4 无法判定 → 转 S5 终裁，全表禁「待人工/暂缓/挂起/待访谈/TBD/TODO」
+  SP3 S4 无法判定 → 转 S5 终裁，全表禁「待人工/暂缓/挂起/待访谈/TBD/TODO/待定」
+
+修复留痕（MUL-200·六项必改·基线 a89f394）
+  ① A19 重写：删 in614 项（恒真根源），分母收窄「候选∧子树 L4>0」，罚面=无属性交集∧无 L4 命中，注入返红
+  ② 8 行 R-A30 罚面（47/50/54/62/67/68/69/72）降 SP3转S5（宿主证据不足，S4_判定数据.py 留前后值）
+  ③ SP3 行 E2 子树 L4 数改按锚点三元组实测（原按 l3 占位符计 0＝结构性假 0），E2/E5 同步
+  ④ A23 并集两形态（E2 业务目录：N＋E2 关联在册…子树 N），分母 62=72−4 EXCLUDE−6 T5，双注入返红
+  ⑤ 结论表加 EXCLUDE 口径行（4 表出流程不建 L4）
+  ⑥ 结论表转 S5 行实体状态「转S5待定」→「转S5终裁中」
 
 用法  python3 S4_执行脚本.py            # 生成产物并断言
       python3 S4_执行脚本.py --verify-only   # 只校验磁盘产物（不重算）
@@ -147,11 +155,22 @@ def build():
                 cat_l4 = len(c['l4']); cat_path = sorted(c['paths'])[0]
             sub = substance(fl['en'])
             attr_hit = sorted(set(sub) & c['en']) if c else []
-        # 字段中文名对在册 L4 名的逐字命中（R-A30 配套：非表名）
+        elif dd['chan'] == 'SP3转S5' and anchor_ok:
+            # MUL-193 必改③：SP3 行原按 l3 占位符「（转 S5 终裁）」计子树=0＝结构性假 0；
+            # 改按锚点三元组实测子树 L4 数与属性交集（E2 报真值，E5 同步，消 E2/E5 自相矛盾）
+            c = cat.get(tuple(anchor.split('/')))
+            if c:
+                cat_l4 = len(c['l4']); cat_path = sorted(c['paths'])[0]
+            sub = substance(fl['en'])
+            attr_hit = sorted(set(sub) & c['en']) if c else []
+        # 字段中文名对在册 L4 名的逐字命中（R-A30 配套：非表名；SP3 行按锚点子树·必改③同源）
         l4_hit = []
         if cat_path != '—':
-            c = cat.get(tuple(l3.split('/')))
+            _ref = l3 if l3.count('/') == 2 else (anchor if dd['chan'] == 'SP3转S5' and anchor_ok else '')
+            c = cat.get(tuple(_ref.split('/'))) if _ref.count('/') == 2 else None
             for f in sorted(fl['cn']):
+                if not c:
+                    break
                 for e in c['l4']:
                     if len(e) >= 3 and (e in f or f in e):
                         l4_hit.append('%s≈%s' % (f, e)); break
@@ -280,14 +299,25 @@ def write(rows, st3s5):
             w.writerow([i, l3, ent, st, len(xs), '；'.join('%s.%s' % (x['db'], x['tb']) for x in xs),
                         conf, lv, 'L3=%s；在册=%s；目录L4=%s；表数=%d' % (l3, xs[0]['in614'], xs[0]['cat_l4'], len(xs)),
                         '待 S6 自下而上件对照（本件=自上而下/目录演绎与表级证据合流后的 S4 结论）'])
+        # 必改⑤：EXCLUDE 口径行（4 表出流程不建 L4，S6 两法对照输入完整性口径）
+        # 必改⑥：转 S5 行实体状态改「转S5终裁中」（SP3 禁「待定」字面）
+        exr = [x for x in rows if x['chan'] == 'EXCLUDE出流程']
         s5r = [x for x in rows if x['chan'] == 'SP3转S5']
+        i0 = len(grp)
+        if exr:
+            i0 += 1
+            w.writerow([i0, '（EXCLUDE 口径）', '—', 'EXCLUDE出流程（不建 L4）', len(exr),
+                        '；'.join('%s.%s' % (x['db'], x['tb']) for x in exr), '—',
+                        '字段级' if any(x['lvl'] == '字段级' for x in exr) else '存档辅助',
+                        'S2 终裁 EXCLUDE：无业务归属技术表，R-A21 判定顺序首位，不建 L3/L4，逐行登记原样保留',
+                        'S6 两法对照时该 %d 表不参与（SP5 输入完整性口径行·MUL-193 必改⑤）' % len(exr)])
         if s5r:
-            i = len(grp) + 1
-            w.writerow([i, '（S4 未定·转 S5 终裁）', '（待 S5 建模语境定实体）', '转S5待定', len(s5r),
+            i0 += 1
+            w.writerow([i0, '（S4 未定·转 S5 终裁）', '（待 S5 建模语境定实体）', '转S5终裁中', len(s5r),
                         '；'.join('%s.%s' % (x['db'], x['tb']) for x in s5r), '—',
                         '字段级' if any(x['lvl'] == '字段级' for x in s5r) else '存档辅助',
-                        'S4 无法判定：L2 出口冲突/语义不匹配（详见 S4_转S5终裁清单.csv）',
-                        'S6 两法对照时该 %d 表不参与自上而下结论，待 S5 终裁后回填（SP5 分歧点留痕）' % len(s5r)])
+                        'S4 无法判定：L2 出口冲突/语义不匹配/R-A30 罚面宿主证据不足（详见 S4_转S5终裁清单.csv）',
+                        'S6 两法对照时该 %d 表不参与自上而下结论，终裁后回填（SP5 分歧点留痕）' % len(s5r)])
     return p_l3, p_s5, p_t5, p_ent
 
 
@@ -381,15 +411,22 @@ def checks(rows, st3s5, files):
     bad18 = [n for n in set(news) if len(n) < 2]
     add('A18', '新建 L3 定名长度 ≥2 字（定名合格门）', len(bad18) == 0 and len(set(news)) == 3, '0 / 3 名',
         '%d 短名 %s' % (len(bad18), bad18[:3]), '任一名置 1 字转 FAIL')
-    # A19 反表名自证（R-A30 核心）
-    cand = [x for x in rows if x['chan'] in ('T1报告数据挂靠', 'T2只建L4', 'T3关系表挂靠', 'T4沿用既有L3', 'T5新增L3候选')]
-    noname = [x for x in cand if not (x['in614'] or x['l4_hit'] or x['attr_n'] > 0 or x['chan'] == 'T5新增L3候选')]
+    # A19 反表名自证（R-A30 核心·MUL-193 必改①重写）
+    # 旧判据（恒真·已废）：in614 ∨ l4_hit ∨ attr_n>0 ∨ chan==T5 —— 挂既有 63 行的 in614 被 A14 全量担保
+    # （57 行挂既有 in614=True）＋T5 6 行通道豁免 → noname 恒空，A19 退化为 A14 推论，注入属性面 0→99 项仍 0 反例。
+    # 新判据（R-U5 留痕）：删 in614 项；分母收窄为「候选行中目录子树 L4>0」（结构性零交集=S3 已认定真缺口，豁免）；
+    # 罚面 = 分母中「无实质属性交集 ∧ 无字段中文名命中在册 L4」行，要求 =0。
+    # 基线 a89f394 复算：分母 39、罚面 8（=MUL-193 Q1 同尺实测，8 行已按必改②降转 S5）
+    cand = [x for x in rows if x['chan'] in ('T1报告数据挂靠', 'T2只建L4', 'T3关系表挂靠', 'T4沿用既有L3',
+                                             'T5新增L3候选') and x['cat_l4'] > 0]
+    noname = [x for x in cand if x['attr_n'] == 0 and not x['l4_hit']]
     ratio = len(noname) / len(cand) if cand else 0
-    add('A19', '反表名自证（R-A30）：有候选行中「既无 614 在册、无字段中文名命中在册 L4、无实质属性交集」者占比 = 0',
+    add('A19', '反表名自证（R-A30·必改①重写）：分母=候选中目录子树 L4>0 行；「无实质属性交集 ∧ 无 L4 字段命中」罚面占比 = 0',
         ratio == 0.0 and len(noname) == 0, '0.0000（0 / %d）' % len(cand),
-        '%.4f（%d / %d）' % (ratio, len(noname), len(cand)), '删一行属性面证据转 FAIL')
-    # A20 计数进判据（R-U12）：通道分布逐项等值
-    exp_ch = {'T1报告数据挂靠': 31, 'T4沿用既有L3': 13, 'T2只建L4': 12, 'T5新增L3候选': 6, 'SP3转S5': 5,
+        '%.4f（%d / %d）罚面行=%s' % (ratio, len(noname), len(cand), [x['i'] for x in noname][:10]),
+        '注入：取分母内一行清属性交集与 L4 命中转 FAIL（R-U4）')
+    # A20 计数进判据（R-U12）：通道分布逐项等值（必改②：8 行 R-A30 罚面 T2×6/T4×2 降 SP3转S5 → 31/11/6/6/13/4/1）
+    exp_ch = {'T1报告数据挂靠': 31, 'T4沿用既有L3': 11, 'T2只建L4': 6, 'T5新增L3候选': 6, 'SP3转S5': 13,
               'EXCLUDE出流程': 4, 'T3关系表挂靠': 1}
     add('A20', '通道分布逐项等值（31/13/12/6/5/4/1 合计 72）——计数写入判据而非仅实测列（R-U12）',
         dict(ch) == exp_ch, '7 类 %s' % exp_ch, '%d 类 %s' % (len(ch), dict(ch)), '任一通道 ±1 转 FAIL')
@@ -398,21 +435,27 @@ def checks(rows, st3s5, files):
         cms_l3.get('零售/门店运营/市场费用信息') == 19 and cms_l3.get('零售/门店运营/市场费用项目信息') == 14
         and cms_l3.get('（转 S5 终裁）') == 1 and sum(cms_l3.values()) == 34,
         '19 / 14 / 1 = 34', str(dict(cms_l3)), '改一行 L3 转 FAIL')
-    # A23 正文引用数 vs 独立复算（R-3 防断言外正文漂移）：证据指针里引的「N 个在册 L4」必须等于按 业务目录 复算值
+    # A23 正文引用数 vs 独立复算（R-3 防断言外正文漂移·MUL-193 必改④并集两形态）
+    # 旧正则只认「E2 业务目录：N」（57 行挂既有），SP3 行「E2 关联在册 L3 业务目录子树 N」在分母外（注入 999 仍 0 反例）。
+    # 新判据（R-U5 留痕）：并集两形态，分母 = 72 − 4 EXCLUDE − 6 T5 = 62（实测，不写死旧值 57）
+    e2pat = re.compile(r'E2 (?:业务目录：|关联在册 L3 业务目录子树 )(\d+) 个')
     drift = []
+    n_ev2 = 0
     for x in rows:
-        m = re.search(r'E2 业务目录：(\d+) 个在册 L4', x['ev_text'])
+        m = e2pat.search(x['ev_text'])
         if not m:
             continue
-        quoted = int(m.group(1))
-        real = len(files['cat'].get(tuple(x['l3'].split('/')), {}).get('l4', set())) if x['l3'].count('/') == 2 else 0
-        if quoted != real:
-            drift.append((x['i'], quoted, real))
-    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（正文与数据面零漂移·R-3）',
-        len(drift) == 0 and sum(1 for x in rows if 'E2 业务目录：' in x['ev_text']) == 57,
-        '0 漂移 / 57 行含引用（72−4 EXCLUDE−5 S5−6 T5）',
-        '%d 漂移 / %d 行含引用' % (len(drift), sum(1 for x in rows if 'E2 业务目录：' in x['ev_text'])),
-        '改一行证据指针 L4 数为 999 转 FAIL')
+        n_ev2 += 1
+        ref3 = tuple(x['l3'].split('/')) if x['l3'].count('/') == 2 else (
+            tuple(x['anchor'].split('/')) if x['anchor'].count('/') == 2 else None)
+        real = len(files['cat'].get(ref3, {}).get('l4', set())) if ref3 else 0
+        if int(m.group(1)) != real:
+            drift.append((x['i'], int(m.group(1)), real))
+    add('A23', '证据指针正文引用的「N 个在册 L4」= 按业务目录独立复算值（必改④两形态并集：E2 业务目录：N＋E2 关联在册…子树 N）',
+        len(drift) == 0 and n_ev2 == 62 and n_ev2 == len(rows) - ch['EXCLUDE出流程'] - ch['T5新增L3候选'],
+        '0 漂移 / 62 行含引用（72−4 EXCLUDE−6 T5）',
+        '%d 漂移 / %d 行含引用 %s' % (len(drift), n_ev2, drift[:4]),
+        '改任一形态行 L4 数为 999 转 FAIL（两形态各注入·R-U4）')
 
     add('A22', '元断言自证（R-U4）：A1/A4/A7/A9/A10/A12/A19 均含注入反例说明，且自检模式实测转红',
         all(a['注入反例自测'] != '—' for a in A if a['编号'] in ('A1', 'A4', 'A7', 'A9', 'A10', 'A12', 'A19')),
@@ -457,19 +500,33 @@ def self_test(rows, st3s5, files):
     run(lambda r: r[0].update(l3='不存在的L3/XX/YY', chan='T4沿用既有L3'), '幽灵 L3', 'A14')
     run(lambda r: r[0].update(l3='财务管理/税务管理/税务申报信息'), '跨 L1 挂', 'A15')
     run(lambda r: r[0].update(chan='SP3转S5', note=''), '空理由转 S5', 'A16')
-    run(lambda r: r[0].update(in614=False, l4_hit=[], attr_n=0, chan='T4沿用既有L3'), '零证据候选（表名自证）', 'A19')
+    def _a19_mut(r):
+        # 必改①注入：取分母（候选∧子树 L4>0）内一行清属性交集与 L4 命中 → 罚面 1 行，A19 须返红
+        for x in r:
+            if x['chan'] in ('T1报告数据挂靠', 'T2只建L4', 'T3关系表挂靠', 'T4沿用既有L3') \
+                    and x['cat_l4'] > 0 and (x['attr_n'] > 0 or x['l4_hit']):
+                x.update(attr_n=0, attr_hit=[], l4_hit=[]); return x['i']
+    run(_a19_mut, '罚面注入（清属性交集∧L4命中）', 'A19')
     def _cms_mut(r):
         for x in r:
             if x['db'] == 'cms' and x['l3'] == '零售/门店运营/市场费用项目信息':
                 x['l3'] = '零售/门店运营/市场费用信息'; return
     run(_cms_mut, 'cms L3 计数漂移（项目→信息）', 'A21')
     run(lambda r: [x.update(chan='T4沿用既有L3') for x in r if x['chan'] == 'T2只建L4'], '通道分布漂移', 'A20')
-    def _drift(r):
+    def _drift1(r):
+        # 必改④注入形态一：挂既有行「E2 业务目录：N」置 999
         for x in r:
-            if re.search(r'E2 业务目录：(\d+) 个在册 L4', x['ev_text']):
+            if 'E2 业务目录：' in x['ev_text']:
                 x['ev_text'] = re.sub(r'E2 业务目录：\d+ 个在册 L4', 'E2 业务目录：999 个在册 L4', x['ev_text'])
                 return x['i']
-    run(_drift, '正文 L4 数漂移', 'A23')
+    def _drift2(r):
+        # 必改④注入形态二：SP3 行「E2 关联在册 L3 业务目录子树 N」置 999（旧正则看不见的漏面）
+        for x in r:
+            if 'E2 关联在册 L3 业务目录子树' in x['ev_text']:
+                x['ev_text'] = re.sub(r'E2 关联在册 L3 业务目录子树 \d+ 个 L4', 'E2 关联在册 L3 业务目录子树 999 个 L4', x['ev_text'])
+                return x['i']
+    run(_drift1, '正文 L4 数漂移（业务目录形态）', 'A23')
+    run(_drift2, '正文 L4 数漂移（SP3 关联在册形态）', 'A23')
     return res
 
 
@@ -493,14 +550,18 @@ if __name__ == '__main__':
                  l3=r['L3归属'], kind=r['候选类型'], chan=r['判定通道'], conf=r['置信度'],
                  note=r['判定依据'], lvl=r['证据级'], anchor=r['锚点L3(S2口径·仅召回)'],
                  cross_l2=r['跨L2标注'], prov=r['代决标记'], ev_text=r['证据指针'],
-                 in614=False, l4_hit=[], attr_n=0, cat_path='', key_fields=[], fn=0, fsrc='')
+                 in614=False, l4_hit=[], attr_n=0, cat_l4=0, cat_path='', key_fields=[], fn=0, fsrc='')
             for r in csv.DictReader(open(os.path.join(PROD, 'S4_L3判定.csv'), encoding='utf-8-sig'))]
-        # verify 模式重建 in614/attr 供 A14/A19（读盘版）
+        # verify 模式重建 in614/attr 供 A14/A19（读盘版；必改①后 A19 不再看 in614，attr/l4_hit 解析须与两形态正文严格对齐）
         for x in rows:
             if x['l3'].count('/') == 2:
                 x['in614'] = tuple(x['l3'].split('/')) in F['objs']
-                x['attr_n'] = 1 if ('实质属性交集' in x['ev_text'] and '0 项' not in x['ev_text']) else 0
-                x['l4_hit'] = ['x'] if '命中在册 L4' in x['ev_text'] else []
+            _am = re.search(r'(?:属性面交集|实质属性交集) (\d+) 项', x['ev_text'])
+            x['attr_n'] = int(_am.group(1)) if _am else 0
+            x['l4_hit'] = ['x'] if '字段中文名逐字命中在册 L4' in x['ev_text'] else []
+            # MUL-200 必改①：verify 模式重建 cat_l4 供 A19 分母（E2 两形态均解析）
+            _m = re.search(r'E2 (?:业务目录：|关联在册 L3 业务目录子树 )(\d+) 个', x['ev_text'])
+            x['cat_l4'] = int(_m.group(1)) if _m else 0
     else:
         p = write(rows, F['s3'])
         print('产物: %s' % (p,))

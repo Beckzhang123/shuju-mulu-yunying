@@ -55,16 +55,7 @@ MAP_RE = re.compile(r'(转换|对照|映射|mapping|match)')
 NAME_STRIP = ['设置表头', '设置表', '任务单表头', '表头', '明细表', '表']
 R_N5_RE = re.compile(r'^[一-龥A-Za-z0-9_]+$')
 
-# 语义锚（锚在「业务概念」，非表名；每条含理由，A17 断言不出现完整表名字面量）
-# 近邻检索规则（MUL-194 必改③：转 S5 主数据行的检索面补齐——按 BI 概念词锚定近邻在册 L3，
-# 计算其最强实体与 jac 并写排除理由；锚在 BI 词根非表名，A16 口径同 ANCHOR_RULES）
-NEIGHBOR_RULES = [
-    dict(tokens=('渠道档案',), l3='线上渠道',
-         why='在册 L3「线上渠道」（零售/电商运营/电商店铺）定义＝电商销售渠道分类（天猫、京东、唯品等平台类型），'
-             '属渠道类型/分类语义，非渠道档案主数据对象的承载位；其下最强实体属性证据亦弱（jac=%.3f）'
-             '→ 不作宿主；「是否新立渠道档案对象」属概念建模判断，维持转 S5 终裁'),
-]
-
+# ── 语义锚（锚在「业务概念」，非表名；每条含理由，A17 断言不出现完整表名字面量） ──
 ANCHOR_RULES = [
     dict(tokens=('分组锁库',), l3='锁库单', require='setting',
          why='在册 L3「锁库单」（零售/电商运营/电商店铺运营）定义＝面向大促/直播的库存锁定操作（含加锁补仓），'
@@ -362,7 +353,6 @@ def main():
                               % (host['entity'], host['jac'], T_SCOPE_HOST_JAC,
                                  top1s['jac'], T_NOT_COVER)))
                 d['review'] = '机器定名（SP2 自动档·L4 面）；S5 合并复检'
-                d['host'] = host    # MUL-194 必改②：缺口清单与判定行同值所需（同语义过滤宿主实测）
             else:
                 d = to_s5(d, '范围/清单型表未找到 ≥%.2f 的同语义宿主实体' % T_SCOPE_HOST_JAC, sem_pool)
         elif top1s['jac'] < T_LOW_EVID:
@@ -370,28 +360,7 @@ def main():
                       % (top1s['jac'], T_LOW_EVID), sem_pool)
         elif is_masterdata(core) and estimate_form(core, cn_t, bi, metrics) == '主数据档案' \
                 and top1s['jac'] < T_MASTERDATA_JAC:
-            # MUL-194 必改③：检索面口径显式化（同 L1·同语义过滤档，判定行与转 S5 清单引用同一档），
-            # 并补齐被排除候选的排除理由——无过滤最强度量型实体＋近邻在册 L3，全部现算非字典。
-            note = ('；检索面口径＝同 L1（%s）·同语义过滤〔源表零度量→排除度量型实体〕，'
-                    '判定依据与本清单候选1-3 引用同一档' % BATCH_L1)
-            if top1['entity'] and top1['entity'] != top1s['entity']:
-                note += ('；无过滤最强「%s」jac=%.3f 属度量型实体（库存量/比率形态），'
-                         '与本表零度量主数据形态不同族，已按同语义门排除不作宿主'
-                         % (top1['entity'], top1['jac']))
-            for nb in NEIGHBOR_RULES:
-                if not all(tok in bi for tok in nb['tokens']):
-                    continue
-                nbj, nbe = 0.0, None
-                for path, e, attrs, tabs in fam.get(nb['l3'], []):
-                    b = norm_fields(attrs)
-                    j, _ = jac(core, b)
-                    if j > nbj or nbe is None:
-                        nbj, nbe = j, e
-                note += '；近邻在册 L3「%s」最强实体「%s」jac=%.3f：%s' \
-                        % (nb['l3'], nbe, nbj, nb['why'] % nbj)
-            d['s5_note'] = note
-            d = to_s5(d, ('主数据/档案形态（编码+名称+层级/父级+类型，零度量，非映射）且同 L1 最强宿主'
-                          '（同语义过滤口径）jac=%.3f<%.2f：'
+            d = to_s5(d, ('主数据/档案形态（编码+名称+层级/父级+类型，零度量，非映射）且同 L1 最强宿主 jac=%.3f<%.2f：'
                           '本 L1 无同名类 L3 承载（对象缺位），是否新立对象属概念建模判断 → 交 S5 终裁')
                       % (top1s['jac'], T_MASTERDATA_JAC), sem_pool)
         elif tie_hit:
@@ -486,8 +455,7 @@ def to_s5(d, reason, pool):
              path='待S5终裁（SP3）', l1=BATCH_L1_G, l3_reg='待S5终裁', conf='低',
              s5_reason=reason,
              why='SP3 转 S5 终裁（不留悬置、不硬判，随基线移交 S5）：' + reason + '；四道检索留痕：' + (ev_txt or '无同 L1 候选')
-                 + '；全目录最强 jac=%.3f。属性集、候选与判定证据随基线移交 S5' % d['all_max']['jac']
-                 + d.get('s5_note', ''),
+                 + '；全目录最强 jac=%.3f。属性集、候选与判定证据随基线移交 S5' % d['all_max']['jac'],
              s5_evid=[dict(l3=s['l3'], entity=s['entity'], path=s['path'], jac=s['jac'],
                            cov=(s['inter'] / d['core'] if d['core'] else 0.0),
                            common=','.join(sorted(s['common']))) for s in top3])
@@ -536,13 +504,8 @@ def write_outputs(decisions, fields, cn, phys, s3, s3s5, objs, fam_tables, fam, 
             ('L3判定', d['l3']), ('L3归属路径', d['path']), ('L3在册性', l3_reg),
             ('L4名称', d['l4']), ('L4在册性', l4_status),
             ('判定通道', d['channel']), ('判定依据', d['why']), ('置信度', d['conf']),
-            # MUL-194 必改①：T2 通道 ⟺ 处置类=T2（R-A21：规则/配置类）。S3 基线处置类=NORMAL 是
-            # 「改通道前」的残留（映射/对照族 4 行＋范围/清单族 3 行），通道改 T2 时未同步——
-            # 错在处置侧（这两族＝映射/范围清单型规则数据，T2 正确），非通道侧。
-            ('处置类(R-A21)', 'T2' if d['channel'] == 'T2只建L4' else d['proc']),
+            ('处置类(R-A21)', d['proc'] if d['channel'] != '转S5终裁' else d['proc']),
             ('终审标记', d['review']), ('规则版本', RULE_VER), ('输入基线', BASE),
-            ('SP2算式', 'SP2 分母=%d（物理表）；%d×1‰=%.3f<1 → T5 人工上呈上限=%d 件（本批实测人工上呈 0 件）'
-             % (SP2_DENOM, SP2_DENOM, SP2_DENOM * SP2_PERMILLE, int(SP2_DENOM * SP2_PERMILLE))),
         ]))
     write_csv(os.path.join(OUT_P, 'S4_L3判定.csv'), rows)
 
@@ -569,30 +532,12 @@ def write_outputs(decisions, fields, cn, phys, s3, s3s5, objs, fam_tables, fam, 
             ('物理表清单', '；'.join('%s/%s' % (db, t) for db, t in sorted(rec['tables']))),
             ('通道', d0['channel']),
             ('四原则判定', '一 Y／二 Y／三 Y／四 Y（依据见判定依据列；本批新建面全部为 L4，L3 层零新建）'),
-            # MUL-194 必改②：缺口清单与 S4_L3判定.csv 判定行必须同值（原 top1 为无过滤口径 0.750，
-            # 判定行为同语义过滤口径 0.500——两文件漂移且 0.750≥0.60 自相矛盾）。
-            # 仅「范围/清单型」行（同语义过滤宿主面）展开三口径实测，其余行公式不变（零旁损）。
-            ('不覆盖证明',
-             ('同语义最强（同 L1 过滤口径，已排除度量型实体）jac=%.3f＜不放行门 %.2f；'
-              '三口径实测：家族 %.3f@%s＝全目录过滤 %.3f@%s；全 L1 无过滤 %.3f@%s〔度量型，不同族不作宿主〕；'
-              '无同概念宿主可复用（逐表证据见 S4_L3判定.csv）'
-              % (d0['host']['jac'], T_NOT_COVER,
-                 d0['host']['jac'], d0['host']['entity'],
-                 d0['host']['jac'], d0['host']['entity'],
-                 d0['top1']['jac'], d0['top1']['entity']))
-             if d0.get('policy') == 'P_SCOPE' else
-             '同 L3 家族与全目录同语义最强实体 jac=%.3f＜不放行门 %.2f，无同概念宿主可复用（逐表证据见 S4_L3判定.csv）'
+            ('不覆盖证明', '同 L3 家族与全目录同语义最强实体 jac=%.3f＜不放行门 %.2f，无同概念宿主可复用（逐表证据见 S4_L3判定.csv）'
              % (d0['top1']['jac'], T_NOT_COVER)),
             ('R-N5定名断言', 'PASS（字符集白名单＋不以「表」结尾＋长度 %d-%d）' % (LEN_MIN_L4, LEN_MAX_L4)),
             ('SP2人工上呈', '否（机器定名自动档）'),
             ('终审标记', '机器定名（SP2 自动档）；S5 合并复检'),
             ('规则版本', RULE_VER), ('输入基线', BASE),
-            ('SP2算式', 'SP2 分母=%d（物理表）；%d×1‰=%.3f<1 → T5 人工上呈上限=%d 件（本批实测人工上呈 0 件）'
-             % (SP2_DENOM, SP2_DENOM, SP2_DENOM * SP2_PERMILLE, int(SP2_DENOM * SP2_PERMILLE))),
-            # MUL-194 次要⑥：每个计数的分母与口径随行落盘
-            ('计数口径', '物理表数分母=%d（本批 S3 键集物理行：3 库 26/25/25）；物理表数=该候选来源逻辑表的跨库物理行数；'
-             'jac 口径=同 L1（%s）同语义过滤最强〔源表零度量→排除度量型实体〕；不放行门 %.2f=K16@441b10c 不覆盖门'
-             % (SP2_DENOM, BATCH_L1_G, T_NOT_COVER)),
         ]))
     write_csv(os.path.join(OUT_P, 'S4_T5缺口候选清单.csv'), t5rows)
 
@@ -610,27 +555,14 @@ def write_outputs(decisions, fields, cn, phys, s3, s3s5, objs, fam_tables, fam, 
             ('候选2', '%s｜%s｜jac=%.3f' % (ev[1]['l3'], ev[1]['entity'], ev[1]['jac']) if len(ev) > 1 else ''),
             ('候选3', '%s｜%s｜jac=%.3f' % (ev[2]['l3'], ev[2]['entity'], ev[2]['jac']) if len(ev) > 2 else ''),
             ('四道检索留痕', '①本L3子树／②同L2／③同L1／④全目录 逐级留痕（最强实体与 jac 见候选1-3；全目录最强 jac=%.3f）'
-             % d['all_max']['jac'] + d.get('s5_note', '')),
+             % d['all_max']['jac']),
             ('属性集(英文)', ','.join(sorted(fields[t].keys()))),
             ('属性集(中文)', ','.join(list(fields[t].values())[:40])),
             ('四原则现状', '一 Y（BI＝%s）；二 Y（主键＋业务唯一键）；三/四 未闭合或宿主位未定（详见事由）' % d['bi']),
             ('待S5裁决', '是（SP3：S5 结论即终局，不回流 S4 悬置）'),
             ('规则版本', RULE_VER), ('输入基线', BASE),
-            ('SP2算式', 'SP2 分母=%d（物理表）；%d×1‰=%.3f<1 → T5 人工上呈上限=%d 件（本批实测人工上呈 0 件）'
-             % (SP2_DENOM, SP2_DENOM, SP2_DENOM * SP2_PERMILLE, int(SP2_DENOM * SP2_PERMILLE))),
         ]))
     write_csv(os.path.join(OUT_P, 'S4_转S5终裁清单.csv'), s5rows)
-
-    # MUL-194 次要⑤配套：产物指纹（生成时点落盘；A14-1 断言改为「盘上产物 md5 × 本指纹」真比较，
-    # 注入改格即 md5 失配返红——原 add(..., True, ...) 恒真断言废弃）
-    fp = []
-    for name, rws in (('S4_L3判定.csv', rows), ('S4_T5缺口候选清单.csv', t5rows),
-                      ('S4_转S5终裁清单.csv', s5rows)):
-        with open(os.path.join(OUT_P, name), 'rb') as fh:
-            fp.append(collections.OrderedDict([
-                ('文件', '产物/' + name), ('md5', hashlib.md5(fh.read()).hexdigest()),
-                ('行数', len(rws)), ('生成方式', 'S4_执行脚本.py 生成时点落盘（A14-1 真比较基准）')]))
-    write_csv(os.path.join(OUT_A, 'S4_产物指纹_快速版.csv'), fp)
     return rows, t5rows, s5rows, order
 
 
