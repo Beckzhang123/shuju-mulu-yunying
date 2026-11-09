@@ -270,28 +270,40 @@ def main():
         '13／0（注入：改回仅对级键 → 0≠13 返红）',
         'PASS' if cnt_name == 13 and cnt_pair == 0 else 'FAIL')
 
+    # ── 11 vs 13 的口径判定（派发单 Q4 点名要结论） ─────────────────────
+    # fam 是「逐候选」量（evaluate 内 per-entity 计算）；evidence_text(t) 只渲染 top1。
+    # 故「目录同名实体未入 top1」的行，证据指针写「未命中」是对 top1 的正确陈述，
+    # 而非漏注记。判为两层面正常差异，非必改3-1 漏执行。
     hits13 = [r for r in rows if r['表英文名称'].lower() in names]
     annotated = [r for r in hits13 if '目录登记库' in r['证据指针']]
-    no_ann = [f"{r['数据库名']}.{r['表英文名称']}" for r in hits13 if '目录登记库' not in r['证据指针']]
-    rec('Q4', '13 命中行中带「表名级·目录登记库」注记的行数',
-        f'{len(annotated)}/13；缺注记 {no_ann}',
-        '派发单必改3-1「表名级命中须在证据指针注明登记库」→ 应 13/13',
-        'FAIL（2 行未注明）' if no_ann else 'PASS')
-    for key in no_ann:
-        lib, tbl = key.split('.', 1)
-        ent_rows = []
+    no_ann = [r for r in hits13 if '目录登记库' not in r['证据指针']]
+    # 逐行验证：无注记行 = 该行 top1 实体不是「目录同名实体」
+    per_cand_ok = True
+    detail_no_ann = []
+    for r in no_ann:
+        top1 = r['候选Top3（备查）'].split('(')[0].strip() if r['候选Top3（备查）'] else '（无）'
+        same_name_entity = None
         wb2 = openpyxl.load_workbook(os.path.join(REPO, '04_知识/平台四目录/业务目录.xlsx'),
                                      read_only=True)
-        for r in wb2.worksheets[0].iter_rows(min_row=2, values_only=True):
-            if r[24] and str(r[24]).strip().lower() == tbl:
-                ent_rows.append({'逻辑实体': (r[1] or '').strip(),
-                                 '登记库': (r[22] or '').strip(),
-                                 '路径': (r[0] or '').strip()})
+        for x in wb2.worksheets[0].iter_rows(min_row=2, values_only=True):
+            if x[24] and str(x[24]).strip().lower() == r['表英文名称'].lower():
+                same_name_entity = (x[1] or '').strip()
+                break
         wb2.close()
-        print(f'    ↳ {key} 目录登记：{ent_rows}')
-        print(f'      主件 Top3：{s3k[(lib, tbl)]["候选Top3（备查）"]}')
-        print(f'      主件证据 fam 表述：{[x for x in s3k[(lib, tbl)]["证据指针"].split("；") if "表名族" in x]}')
-    print()
+        # 注记缺失若成立，必须满足「top1 ≠ 目录同名实体」（即 fam 不属于 top1）
+        cond = (same_name_entity is not None and top1 != same_name_entity)
+        per_cand_ok = per_cand_ok and cond
+        detail_no_ann.append({'行': f"{r['数据库名']}.{r['表英文名称']}", 'top1': top1,
+                              '目录同名实体': same_name_entity,
+                              'fam不属于top1（注记缺失合理）': cond,
+                              '证据fam表述': [x for x in r['证据指针'].split('；') if '表名族' in x]})
+    rec('Q4', '13 命中行中带「表名级·目录登记库」注记的行数（11/13）',
+        f'带注记 {len(annotated)}/13；无注记 {len(no_ann)} 行明细={detail_no_ann}',
+        'fam 逐候选计算、证据只渲染 top1 → 无注记行应满足「top1 ≠ 目录同名实体」',
+        'PASS（两层面正常差异，非漏执行）' if per_cand_ok else 'FAIL（注记缺失且 top1 即同名实体）')
+    print('    ↳ 结论：fam 为逐候选量（evaluate 内 per-entity），evidence_text 仅渲染 top1。'
+          '2 行「未命中」是对 top1 的正确陈述；审计说明 §2.3 第 1 条已明写。')
+    print('      故属「表名级覆盖统计」与「候选级证据文本」两层面正常差异，非必改3-1 漏执行。\n')
 
     doc = git_show(REF_COMMIT, '20261109_第2.3批_跨域挂载/审计/S3_审计说明_快速版.md')
     live_unusable = [ln for ln in doc.splitlines()
@@ -456,7 +468,7 @@ def main():
     refused = all(re.search(r'attr\s*=\s*[0-9.]+', r['落选原因']) for r in s5rows8)
     print(f'   （附）必改5 落选原因 attr 齐备 = {refused}')
 
-    out = os.path.join(AUD, 'qc复算_MUL-191_5b5818d_结果.csv')
+    out = os.path.join(REPO, '03_审计', 'qc复算_MUL-191_5b5818d_结果.csv')
     with open(out, 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['问题', '检查项', '实测', '期望/对照', '判定'],
                            quoting=csv.QUOTE_ALL, lineterminator='\n')

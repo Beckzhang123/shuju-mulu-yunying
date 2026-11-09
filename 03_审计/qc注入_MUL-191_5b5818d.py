@@ -174,8 +174,7 @@ def main():
         f'porcelain 实测 {len(observed)} 件；交付后恒为空集 → 该断言在交付态必然 FAIL（状态依赖，非恒真但不可复跑）')
 
     # ── 输出 ──────────────────────────────────────────────────────────
-    out = os.path.join(REPO, '20261109_第2.3批_跨域挂载/审计',
-                       'qc注入_MUL-191_5b5818d_结果.csv')
+    out = os.path.join(REPO, '03_审计', 'qc注入_MUL-191_5b5818d_结果.csv')
     with open(out, 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['断言', '注入方式', '真表判据', '注入后判据', '结论', '备注'],
                            quoting=csv.QUOTE_ALL, lineterminator='\n')

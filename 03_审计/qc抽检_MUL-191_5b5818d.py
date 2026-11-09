@@ -68,8 +68,7 @@ def main():
                        and r['是否非业务表'] == s['是否非业务表'] else '★与 S2 不一致'),
         })
 
-    dst = os.path.join(REPO, '20261109_第2.3批_跨域挂载/审计',
-                       '抽检记录_MUL-191_5b5818d.csv')
+    dst = os.path.join(REPO, '03_审计', '抽检记录_MUL-191_5b5818d.csv')
     with open(dst, 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(out[0].keys()),
                            quoting=csv.QUOTE_ALL, lineterminator='\n')
