@@ -1,0 +1,64 @@
+﻿序号,发现路径,库,表,中文名,处置类,是否非业务表,R-A19基线(S2S4形态判定),主链画像是否非业务表,字段数,度量子段数,字段源核对结论,问题类型,证据
+1,随机抽检,RETAIL_IIF,TBL_IIF_COMPANY,基础配置-公司,T2,否,非业务表,否,12,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+2,随机抽检,RETAIL_IIF,TBL_IIF_DEPARTMENT,基础配置-部门,T2,否,业务表,否,26,2,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+3,随机抽检,retail_lmg,qrcode_regular,二维码生成规则,T2,否,非业务表,否,17,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+4,随机抽检,retail_tax,t_company_city_relation,辅助核算项配置,T2,否,非业务表,否,11,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+5,随机抽检,e_tax_manage,sys_organization,业务资源机构组织，对应子系统,T2,否,非业务表,否,21,0,WARN,名称通道与字段形态张力未按派发单§六上呈（次要）,依据全文仅「表名含『SYS_』」；实测21字段 org_id/org_name/org_code/parent_org_id/tree_level_code/org_phone/org_email/org_address/invoice_flag=组织树主数据，§4.3#4判业务表。本单对 NCCRS_ORGCODE 同类冲突走上呈、对 SYS_ 张力静默取名称通道，口径不一致（SYS_ 亦无词边界：sys_organization）
+6,随机抽检,retail_lmg,brand_logo,商品品牌LOGO配置,T2,否,非业务表,否,8,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+7,随机抽检,ECOLOGY,FMDM_SEAL_ARCHIVE,印章管理表,T2,否,非业务表,否,17,0,WARN,名称通道单一证据（字段形态为主数据）,依据仅「表名含『FMDM』」；字段 印章名称/编码/类别/图样URL/管理员/状态 为零度量业务主数据；R-A21 授名称通道但未披露与§4.2张力
+8,随机抽检,RETAIL_IIF,TBL_IIF_ASSET,基础配置-资产表,T2,否,非业务表,否,13,1,WARN,名称通道单一证据且含度量字段,依据仅「中文名含『配置』」；实测含 出售不含税金额（度量）＋资产标签＋资产状态
+9,随机抽检,RETAIL_IIF,TBL_IIF_HOUSE,基础配置-房屋表,T2,否,非业务表,否,15,2,WARN,名称通道单一证据且含度量字段,依据仅「中文名含『配置』」；实测含 月折旧额（度量）＋资产标签＋会计期间＋所属公司，字段形态偏资产台账
+10,随机抽检,ECOLOGY,FMDM_SELLER_BLACKLIST,销售方黑名单(fmdm),T2,否,非业务表,否,10,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+11,随机抽检,retail_nc,NCCRS_ORGCODE,NC和CRS对应关系表,EXCLUDE,是,非业务表,是,8,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+12,随机抽检,RETAIL_IIF,TBL_IIF_SF_SOCIAL_SECURITY,社保成本报表,T1,否,业务表,否,47,8,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+13,随机抽检,RETAIL_FRA_NB,STA_DATA_MANAGE_FEE,管理费用,T1,否,业务表,否,61,6,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+14,随机抽检,RETAIL_FRA_FYT,STA_COLLATE_RULE,整理规则表,T1,否,业务表,否,44,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+15,随机抽检,RETAIL_FRA_NB,STA_SOURCE_MANAGE_FEE,nc数据-管理费用,T1,否,业务表,否,73,8,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+16,随机抽检,etcloud_his,sb_cwbb_qykjzzybqy_xjllb,现金流量表（适用执行一般企业会计制度的企业）,T1,否,非业务表,否,8,2,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+17,随机抽检,RETAIL_FRA_NB,STA_FAS_BILL_SALES_SUM,FAS销售汇总表,T1,否,业务表,否,486,140,WARN,依据来源错标,写「表名含『汇总』」，汇总实为中文名；STA_ 已足够判T1，结论不受影响
+18,随机抽检,retail_tax,t_vat_additional_charges_drafts,增值税附加费用底稿 城市建设 教育附加 地方教育附加 三个税,T1,否,非业务表,否,23,4,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+19,随机抽检,RETAIL_FRA_NB,STA_REPORT_HQ_PERF_CHECK_TOTAL,总部报表：业绩税率还原检验表,T1,否,业务表,否,94,14,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+20,随机抽检,e_tax_manage,ivat_statistics_record,申请统计结果表,T1,否,非业务表,否,11,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+21,随机抽检,RETAIL_RNBDS,STA_BRAND_INFO,NBDS-品牌表,T1,否,业务表,否,30,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+22,随机抽检,RETAIL_FRA,STA_REPORT_STATISTICS_SHOES,鞋类调整报表,T1,否,业务表,否,44,8,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+23,随机抽检,RETAIL_FRA_FYT,STA_SOURCE_DIRECT_ARTIFICIAL,NC数据-FTY直接人工,T1,否,业务表,否,70,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+24,随机抽检,RETAIL_FRA,STA_SHARE_RULE_MANAGE_FEE,分摊规则-管理费用,T1,否,业务表,否,66,4,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+25,随机抽检,RETAIL_FRA_NB,STA_BRAND_INFO,sta品牌信息,T1,否,业务表,否,40,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+26,随机抽检,RETAIL_FRA_NB,STA_REPORT_HQ_PERF_CHECK_DTL,总部报表：业绩表检验,T1,否,业务表,否,92,14,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+27,随机抽检,RETAIL_FRA_NB,STA_SHARE_RULE_FAS_FEE,分摊规则-财务费用,T1,否,业务表,否,72,2,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+28,随机抽检,RETAIL_FRA_NB,STA_REPORT_HQ_BUSINESS_FEE_SUB,总部报表：营业费用附表,T1,否,业务表,否,96,4,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+29,随机抽检,RETAIL_FRA_FYT,STA_DATA_DIRECT_ARTIFICIAL,财务调整项-FTY直接人工,T1,否,业务表,否,64,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+30,随机抽检,RETAIL_FRA_NB,STA_DATA_BUSINESS_FEE,营业费用,T1,否,业务表,否,59,4,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+31,随机抽检,RETAIL_FRA_NB,STA_REPORT_STATISTICS_CHECK,统计基础表与财务数据核对,T1,否,非业务表,否,248,110,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+32,随机抽检,retail_nc,NC_PERIOD,会计期间表,NORMAL,否,非业务表,否,5,0,WARN,依据列自相矛盾（证据不成立）,写「主体字段×0，如无；度量×0」却称「字段形态为业务事实/主数据」；实字段 PERIOD/PERIOD_START/PERIOD_END 为期间主数据，类目可立但证据文本无效（A10 只查「综合判断」，未覆盖空证据）
+33,随机抽检,ECOLOGY,BIP_EPUB_ACCELEMENT,BIP_会计要素表,NORMAL,否,业务表,否,38,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+34,随机抽检,retail_nc,NC_SLEF_ELEMENTCONDITION,自定义元素辅助项条件,NORMAL,否,非业务表,否,7,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+35,随机抽检,db_uc_scm,bl_wms_welfare_shoe_in,福利鞋包入库单主表,NORMAL,否,非业务表,否,17,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+36,随机抽检,scs_cpp,biz_project_oaprocess_main,OA流程单主表,NORMAL,否,非业务表,否,25,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+37,随机抽检,ECOLOGY,BIP_BD_EXCHANGERATE,BIP_汇率表,NORMAL,否,非业务表,否,27,4,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+38,随机抽检,ECOLOGY,BIP_EPUB_ACCSUBJECT,BIP_会计科目表,NORMAL,否,业务表,否,195,8,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+39,随机抽检,scs_cpp,base_tasktemplate_dtl_20250321,施工任务模板明细表,NORMAL,否,非业务表,否,14,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+40,随机抽检,e_tax_manage,ovat_red_confirm,红字确认单主体表,NORMAL,否,非业务表,否,42,5,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+41,随机抽检,ECOLOGY,BIP_BD_PSNL_CATG,BIP_人员类别_员工类别,NORMAL,否,业务表,否,35,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+42,随机抽检,ECOLOGY,POSITION,岗位,NORMAL,否,业务表,否,13,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+43,随机抽检,ai,t_brand_alias,品牌别名映射表,NORMAL,否,非业务表,否,8,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+44,随机抽检,RETAIL_FRA_DS,SYSTEM_VIRTUAL_ZONE,虚拟大区表,NORMAL,否,业务表,否,26,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+45,随机抽检,RETAIL_FRA_FYT,SYSTEM_VIRTUAL_ZONE,虚拟大区表,NORMAL,否,业务表,否,26,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+46,随机抽检,ECOLOGY,BIP_ORG_ADMIN,BIP_部门,NORMAL,否,业务表,否,88,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+47,随机抽检,ai,t_ai_feedback,AI解读用户反馈表,NORMAL,否,业务表,否,14,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+48,随机抽检,scs_cpp,biz_ap_change_main,应付变更单主表,NORMAL,否,非业务表,否,14,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+49,随机抽检,retail_tax,t_institutions,机构表,NORMAL,否,非业务表,否,8,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+50,随机抽检,e_tax_manage,lq_auth_amount,授信额度表,NORMAL,否,非业务表,否,17,10,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+51,随机抽检,RETAIL_IIF,TBL_IIF_WAREHOUSE,仓库表,NORMAL,否,非业务表,否,16,1,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+52,随机抽检,ent_user,ding_user_info,钉钉用户表,NORMAL,否,非业务表,否,33,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+53,随机抽检,CMB_CPS,IGTB_MATCHED_RESULT,账户分类账余额匹配结果表,NORMAL,否,非业务表,否,27,13,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+54,随机抽检,CMB_CPS,BIP_BD_EXCHANGERATE,bip汇率详情,NORMAL,否,非业务表,否,26,4,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+55,随机抽检,scs_cpp,biz_project_plan,项目计划表,NORMAL,否,业务表,否,21,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+56,随机抽检,scs_cpp,cp_announcement,公告主数据,NORMAL,否,非业务表,否,13,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+57,随机抽检,retail_nc,NC_SLEF_ELEMENT,自定义元素,NORMAL,否,非业务表,否,14,1,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+58,随机抽检,ECOLOGY,BIP_EPUB_ACCSUBJECTCHART,科目表,NORMAL,否,业务表,否,65,0,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+59,随机抽检,e_tax_manage,ovat_precoding,预赋码申领表,NORMAL,否,非业务表,否,20,2,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+60,随机抽检,CMB_CPS,CBS_JOB_OA_COLLECT_DETAIL,调度同步OA数据记录明细表,NORMAL,否,业务表,否,28,1,PASS,—,未命中技术族关键词；类目与字段形态一致；依据列写明具体关键词/字段形态
+61,抽检外·机械簇扫描补采,etcloud_his,sb_cwbb_qykjzzybqy_syzqy,所有者权益（或股东权益）增减变动表（适用执行一般企业会计制度的企业）,NORMAL,否,非业务表,否,26,2,FAIL,判定错·同族单张特判（致命）,中文名「所有者权益（或股东权益）增减变动表」为财务主报表；同族4张（lrb/xjllb/zcfzb/syzqy）三张均T1，仅本张NORMAL且无字段级diff依据；字段为上年/本年实收资本、盈余公积、未分配利润、所有者权益合计等指标值。违反 skill §5 陷阱8「同形表族必须穷尽枚举、全族统一口径，不留单张特判」
+62,抽检外·机械簇扫描补采,scs_ssp,box_factory_relation,箱号工厂关系表,T1,否,非业务表,否,11,0,FAIL,判定错·子串误命中（致命）,分类器 REPORT_EN 的 FACT 无词边界，命中 factory 子串；实字段 id/box_no/factory_code/factory_name/factory_nick_name＋审计列，零度量、无报表语义；BI=箱号工厂归属（包装箱-工厂关系）、场景为采购��员维护箱号-工厂归属 → 应NORMAL。同缺陷已于第2.3批登记观察项O2（uc_user_factory 人工改判T1→T2），本批同形未同等纠正
+63,抽检外·机械簇扫描补采,db_uc_scm,uc_announcement,公告表,NORMAL,否,非业务表,否,10,0,FAIL,规则冲突未按派发单§六上报（致命）,R-A41「历史重判」明文「uc_announcement／uc_favorite 两张误翻随本条纠正为 EXCLUDE」，本单判NORMAL且未标「规则冲突＋两条原文」；与 S2S4 形态判定=非业务表、20261108 P1 S2画像=是 相悖。另依据列写「主体字段×0，如无；度量×0」却结论「字段形态为业务事实/主数据」，证据自相矛盾
