@@ -151,7 +151,10 @@ for batch,f,n in [('2.1','L4L5变更申请_第2.1批_卷1.xlsx',150),('2.3','L4L
         if l4row and str(l4row[0][4])!=str(r[4]): d.append('L3≠L4行终态')
         # 中文名：允许 R-N5 括注剥离（ADJ-42 三分法）
         cn_src=a['字段中名'].strip(); cn_tpl=str(r[8]).strip()
+        # R-N5 剥离：括注 + 换行/重复片段（源注释常见「品牌名称\n品牌名称」重复形态，MUL-226）
         stripped=re.sub(r'[\(（].*?[\)）]','',cn_src).strip()
+        parts=[x.strip() for x in re.split(r'[\r\n]+',stripped) if x.strip()]
+        if parts and all(x==parts[0] for x in parts): stripped=parts[0]
         if cn_src!=cn_tpl and stripped!=cn_tpl: d.append('中名')
         rec('B2-L5源','2.1',r[0],r[5],tb,'L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态','全等',
             '全等' if not d else '不符:'+','.join(d),'PASS' if not d else 'FAIL',
