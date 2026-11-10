@@ -230,6 +230,9 @@ def main():
             l3_note = '不适用（技术实现层无业务对象归属）'
             l3_src = 'R-A41 EXCLUDE：无业务归属技术表，不建 L3、不建 L4，出排除清单'
             channel = 'EXCLUDE 出流程'
+            # EXCLUDE 不立实体：候选面一并清空，避免下游误读为「可挂载」
+            ranked = []
+            top = []
             advice = '不挂载：技术实现层无业务归属，出排除清单'
             sp3 = 'EXCLUDE出流程（不建 L4）'
         elif top and top[0][1] >= 0.30 and l3_strong:

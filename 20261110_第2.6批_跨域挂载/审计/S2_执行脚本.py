@@ -54,6 +54,10 @@ COLS = ['表英文名称', '表中文名称', '所属系统', '所属系统的�
         '一句话业务场景', '是否非业务表', '数据库名', '数据源名称',
         '字段数', '终裁处置', '判据层', '排除理由', '继承通道', '存档终裁处置(存档口径)', '仲裁依据']
 
+# ── R-2：断言期望值（改判后实测基线，写死以便断言可失败；改判须同步更新本表）──
+A9_EXPECT = {'NORMAL': 287, 'T1': 11, 'T2': 106, 'EXCLUDE': 30}
+A10_EXPECT = {'全新面': 399, '2.2': 19, '2.3': 13, 'C维持199': 3}
+
 WHITELIST = {'商品管理员', '补货专员', '电商运营专员', '营销运营专员', '仓管员', '调货专员',
              '联盟运营专员', '报关专员', '商品企划专员', '内容运营专员', '核价专员', '品牌管理员',
              '商品数据管理员', '库存管理员', '库管员', '财务专员', '售后客服', '物流专员',
@@ -103,8 +107,8 @@ SYS_MAP = {
 
 # ── 终裁覆盖（相对存档切片的定向改判；每条带规则号与字段证据）──────────────
 OVERRIDE = {}
-def ov(db, t, final, layer, why, excl=''):
-    OVERRIDE[(db, t)] = dict(final=final, layer=layer, why=why, excl=excl)
+def ov(db, t, final, layer, why, excl='', master=None):
+    OVERRIDE[(db, t)] = dict(final=final, layer=layer, why=why, excl=excl, master=master)
 
 # R-N1／R-A9：2.3 批 13 表沿用已交付 PASS 终裁（存档切片为粗粒度预判，以已交付件为准）
 for _t in ['tbl_ip_control_policy', 'tbl_group_variables', 'tbl_user', 'tbl_rate_control',
@@ -148,20 +152,31 @@ for _db in ['retail_cps', 'retail_crm', 'retail_mdm', 'retail_pgs']:
 
 # 字段面复核（skill §4.3 同形表口径统一／§4.2 严禁只凭表名）：存档机械分类按「配置/模块」关键词误落 T2 的实例表
 ov('mobile_db', 'tbl_mobile_cms_module_commodity', 'NORMAL', 'L2-业务主体键',
-   'skill §4.3 第2条（同为关联表：含业务实体字段＝栏目选品 → 判业务表）：字段为 commodity_code＋module_id＋sort_no，'
-   '商品编码即页面选品结果，属可实例化的投放事实；与本库同形的 tbl_mobile_cms_board_commodity 已判 NORMAL，'
-   '两表字段形态一致但存档一 T2 一 NORMAL，属陷阱8「同形表口径矛盾」→ 按字段面统一判 NORMAL。')
+   'skill §4.3 第2条（同为关联表：含业务实体字段＝栏目选品 → 判业务表）：字段为 commodity_code＋module_id＋sort_no'
+   '（去重后 4 个实字段），商品编码即页面选品结果，属可实例化的投放事实。'
+   '【陷阱8 同形族穷尽点名】本库同形表逐张枚举：`tbl_mobile_cms_board_commodity`（board_id＋commodity_code＋sort_no）'
+   '与本表字段形态一致、本批判 NORMAL；`tbl_mobile_cms_classify_commodity`（category_id＋commodity_code＋sort_no）、'
+   '`tbl_mobile_cms_weekbrand_commodity`（today_id＋commodity_code＋sort_no）同为「容器ID＋商品编码＋排序」三件套，'
+   '本批亦判 NORMAL。四表同族同判，无单张特例。')
 ov('mobile_db', 'tbl_mobile_cms_module_details', 'NORMAL', 'L2-业务主体键',
-   'skill §4.3 第1条（同为 CMS 配置：承载投放内容＝图+跳转+时段 → 判业务表）：字段含 title／subtitle／imgurl／linkurl／'
-   'content／sub_start_time／sub_end_time，承载页面模块的实际投放内容与投放时段，非纯版式参数；'
-   '同库同形的 tbl_mobile_cms_board（模块表）已判 NORMAL → 统一判 NORMAL。存档机械分类因表名含 module 落 T2，属表名自证。')
+   'skill §4.3 第1条（同为 CMS 配置：承载投放内容＝图+跳转+时段 → 判业务表）：字段含 title／subtitle／imgurl／'
+   'linkurl／content／sub_start_time／sub_end_time（去重后 16 个实字段），承载页面模块的实际投放内容与投放时段，'
+   '非纯版式参数（对照纯版式表 `tbl_mobile_cms_board` 的 board_style／space／font_color 等样式列）。'
+   '【陷阱8 同形族穷尽点名】本库承载投放内容的同形表逐张枚举：`tbl_mobile_cms_activity`（activity_name／'
+   'share_img／share_content／is_display）、`tbl_mobile_cms_subject_details`（标题／subtpye／link_title／'
+   '排序）均含内容＋跳转＋排期三要素、本批判 NORMAL，本表与之同族同判。'
+   '存档机械分类因表名含 module 落 T2，属表名自证，本批纠正。')
 ov('mms_db', 'tbl_merchant_consignmentadress', 'NORMAL', 'L2-业务主体键',
    'skill §4.2／§4.3：字段为 supply_id（供应商主体键）＋发货点名称＋联系人电话＋地区邮编＋详细地址，'
    '为可实例化的商家发货地址档案，非规则/配置数据；同库同形的 tbl_merchant_rejected_address（商家售后换货地址表）'
    '存档已判 NORMAL，两表同形一 T2 一 NORMAL 属陷阱8 → 按字段面统一判 NORMAL（存档仅因中文名含「设置」落 T2）。')
 ov('edcp_db', 'edcp_commodity_class', 'NORMAL', 'L2-业务主体键',
-   'skill §4.2 严禁只凭表名：字段为 COMMODITY_NO＋COMMODITY_NAME＋审计四列，零规则键、零开关位、可实例化，'
-   '是平台在册商品清单而非配置；存档按中文名「商品分类配置表」的「配置」二字机械落 T2，本批按字段面纠正为 NORMAL。')
+   '【字段事实依据·不以同形表拉齐为据】字段为 COMMODITY_NO（商品业务主体键）＋COMMODITY_NAME（业务属性）'
+   '＋审计四列，去重后 3 个业务字段：零规则键、零开关位、零阈值配置、可实例化为一件件在册商品，'
+   '是平台在册商品清单而非配置。存档按中文名「商品分类配置表」的「配置」二字机械落 T2（表名自证），'
+   '本批按字段面纠正为 NORMAL。'
+   '（更正 QC 第1轮重要8：原依据写「与同库同形表拉齐」，但同库 edcp_brand_cfg_relation 为 T2 且形态不同'
+   '——该表含品牌组/平台配置字段，本表无，拉齐对象举证不成立，现改以字段面事实单独支撑。）')
 
 # R-A21b：观测数据挂靠（业务观测）——存档 T1 结论保留，但补齐字段面依据（R-A45 表名只作召回）
 ov('lemai_db', 'tbl_tracking_events_detail', 'T1', 'L1.5-业务观测数据挂靠',
@@ -237,6 +252,181 @@ ov('ai_label', 'produce_activity_node', 'T2', 'L3-规则配置',
    '2.2 批已判「技术实现表」；本批按 R-A41 复核：字段为节点编码／描述／create_operator／organize_id／fetch_upper_limit，'
    '是产线工序模板定义（含单次拉取上限），有明确宿主（标注产线），属规则配置 → T2 挂靠（不建 L3／L4），'
    '较前批 EXCLUDE 更贴合「配置有宿主」的处置口径（R-A48 派生列随终裁重算）。')
+
+# ══════════════════════════════════════════════════════════════════════
+# QC 第1轮（FAIL @b489ec0，裁定件 03_审计/QC裁定_MUL-285_b489ec0.md）销项改判
+# 每条格式：ov(db, 表, 终裁, 判据层, 依据, 排除理由)
+# ══════════════════════════════════════════════════════════════════════
+
+# ── 致命 1：disconf.env → T2（§4.3-5 明列「环境字典→非业务」＋R-A40 技术字典三层）──
+ov('disconf', 'env', 'T2', 'L3-技术字典三层',
+   'skill §4.3 第5条明列「技术状态码/参数码/环境字典 → 判非业务表」；R-A40 技术字典三层：字段仅 '
+   'env_id＋name＋env_mark 三件套（去重后 3 个实字段），零度量、零业务主体、无生命周期 → T2 挂靠所属业务对象'
+   '（配置中心应用），不建 L3／L4。前判 NORMAL 系套用通用模板句「字段面含业务主体键」而未经字段面复核，'
+   '与实测字段直接矛盾，本批纠正。')
+
+# ── 致命 2：disconf.user → T2（§4.3-4 权限账户/登录凭据/令牌会话）──
+ov('disconf', 'user', 'T2', 'L3-权限账户凭据',
+   'skill §4.3 第4条明列「权限账户／登录凭据／令牌会话 → 判非业务表」；字段为 user_id／name／password／token／'
+   'ownapps／role_id（去重后 8 个实字段），凭据＋角色标识零度量、不可实例化为业务对象 → T2 挂靠（有宿主＝'
+   '配置中心应用），不建 L3／L4。族级归口见下「登录凭据族统一裁」')
+
+# ── 致命 3：retail_mdm.item_filter → T2（§4.3-9 查询方案/书签收藏偏好）──
+ov('retail_mdm', 'item_filter', 'T2', 'L3-偏好配置',
+   'skill §4.3 第9条明列「查询方案／数据源配置／书签收藏偏好 → 判非业务表」；字段为 user／name／expression／'
+   'condition／item_status／exclude（去重后 9 个实字段），是用户保存的商品查询方案，零业务度量、'
+   '无业务主体生命周期 → T2 挂靠（有宿主＝商品主数据模块），不建 L3／L4。本批已对 mms_db '
+   'tbl_merchant_favorite_classify／_commodity 两表正确套用该条，本行属漏用，现补齐。')
+
+# ── 致命 4：retail_rdc.tid_bill_record_page → EXCLUDE（技术中间态强制排除）──
+ov('retail_rdc', 'tid_bill_record_page', 'EXCLUDE', 'L1-技术中间态',
+   'skill「技术中间态强制排除」：字段为 request_no／batch_no／total_page／total_count／page_no／page_size'
+   '（去重后 11 个实字段），是流水记账数据的分页批处理簿记，描述「某一请求取第几页共几页」，'
+   '不是业务实体、无业务度量、无业务归属；R-A41 EXCLUDE「中间表」命中 → 出排除清单。'
+   '其主表 tbl_bill_record 为 NORMAL 正常挂载，本表仅作分页读取载体。',
+   'TECH-分页批处理簿记')
+
+# ── 重要 1：disconf.app → T2（R-A40 技术字典三层推论）──
+ov('disconf', 'app', 'T2', 'L3-技术字典三层',
+   'R-A40 技术字典三层推论：字段为 app_id／name／description／emails（及审计两列），是配置中心的应用登记'
+   '（字典三件套＋联系人），零业务度量、零业务主体、无生命周期 → T2 挂靠所属业务对象，不建 L3／L4。'
+   '定「重要」而非致命：表名 app 与中文名均未命中 R-A21 T2 关键词，属字典三层推论而非明文列示。')
+
+# ── 重要 2：disconf 整库复核（env/user/app 三表改判后 role_resource 保持 T2，整库四表同向）──
+#        role_resource 原判 T2 不变，此处不加 ov，由断言 A12 校验整库单口径。
+
+# ── 重要 3：登录凭据族族级归口（skill 新防御规则2：有宿主→T2，无宿主→EXCLUDE，禁 NORMAL）──
+_CRED_WHY = ('登录凭据族族级归口（QC 第1轮建议2／skill §4.3-4）：字段含 password／login_password／'
+             'pwd_update_time 等凭据要素。判定规则＝**有宿主系统→T2 挂靠；无宿主独立账户库→EXCLUDE；禁 NORMAL**。'
+             '本表有明确业务宿主系统（{}），故 T2 挂靠，不建 L3／L4。')
+ov('mobile_db', 'tbl_weixin_systemmgt_user', 'T2', 'L3-权限账户凭据',
+   _CRED_WHY.format('微信订阅号后台运营'), '')
+ov('promotion_db', 'tbl_systemmgt_user', 'T2', 'L3-权限账户凭据',
+   _CRED_WHY.format('促销系统内部用户'), '')
+ov('yitian_b2c_db', 'tbl_systemmgt_user', 'T2', 'L3-权限账户凭据',
+   _CRED_WHY.format('宜天B2C商城后台'), '')
+ov('retail_ssp', 'authority_user', 'T2', 'L3-权限账户凭据',
+   _CRED_WHY.format('SSP商品系统'), '')
+ov('retail_ssp', 'system_user', 'T2', 'L3-权限账户凭据',
+   _CRED_WHY.format('SSP商品系统'), '')
+
+# ── 重要 4：mms 计数观测族与 analyze_* 同族拉齐（R-A45 三分：维度＋单一计数＝纯指标组合 → T1）──
+_T1_COUNT_WHY = ('R-A45 字段面三分：表体为「维度组合＋计数指标」（{}），无业务主体键（无订单号/商品号/'
+                 '商家主体）、无业务度量业务含义，属纯聚合观测结果 → T1 报告数据挂靠（不建 L3，L4 挂所述业务对象）。'
+                 '与同库同族 tbl_merchant_api_analyze_* 6 表已判 T1 同口径拉齐（QC 第1轮重要4）。')
+ov('mms_db', 'tbl_merchant_api_visit_counter', 'T1', 'L1.5-报告数据挂靠',
+   _T1_COUNT_WHY.format('visitor／visitor_ip／visit_count／visit_timestamp'))
+ov('mms_db', 'tbl_merchant_api_monitor_invalid_ip', 'T1', 'L1.5-报告数据挂靠',
+   _T1_COUNT_WHY.format('time_quantum／doubt_type／ip／invalid_count'))
+
+# ── 重要 7：纯 ID 对 ID 关系表 → EXCLUDE（无宿主、与 ai_label.data_batch_relation 同形同判）──
+ov('lemai_db', 'tbl_lemai_bizcode_relation', 'EXCLUDE', 'L1-技术实现',
+   'skill §4.3 第2条「仅 ID 对 ID 的关系表 → 判非业务表」；字段仅 ai_tracking_id／ai_biz_code／tenant_id'
+   '（去重后 3 个实字段），零业务属性零度量，纯键映射 → EXCLUDE。'
+   '与同形 ai_label.data_batch_relation（本批已判 EXCLUDE）族级拉齐（QC 第1轮重要7）。',
+   'TECH-ID关系表')
+
+# ── 重要 6：异步任务/同步异常族拉齐（技术中间态强制排除）──
+_TASK_WHY = ('skill「技术中间态强制排除：排队池／异步任务／日志回写／临时表，即使有编码与状态字段也不得立 L3／L4」；'
+             '字段以任务状态／重试次数／失败原因／分片标志为主（{}），是作业执行的中间态跟踪，'
+             '无业务实体、无业务度量、无业务归属 → EXCLUDE。与同形 asn_deal_pool×5／sync_state／'
+             'tbl_rpa_processing_result 族级拉齐（QC 第1轮重要6）。')
+ov('retail_pgs', 'vr_storage_task', 'EXCLUDE', 'L1-技术中间态',
+   _TASK_WHY.format('vr_code／vr_type／status／times／last_fail_reason／sharding_flag'), 'TECH-异步任务中间态')
+ov('rpa_db', 'tbl_rpa_task', 'EXCLUDE', 'L1-技术中间态',
+   _TASK_WHY.format('task_type／shop_code／task_status／task_result_json／is_end'), 'TECH-异步任务中间态')
+ov('order_db', 'tbl_wms_sync_error', 'EXCLUDE', 'L1-技术中间态',
+   _TASK_WHY.format('data_type／data／error_code／error_msg／is_handler／retry_num'), 'TECH-同步异常重试')
+ov('yg_order_db', 'tbl_wms_sync_error', 'EXCLUDE', 'L1-技术中间态',
+   _TASK_WHY.format('data_type／data／error_code／error_msg／is_handler／retry_num'), 'TECH-同步异常重试')
+
+# ── 重要 5：快照族 R-A42 标注补齐（副本与主表同判＋BI/判据层/仲裁依据三处标「时点副本」）──
+_SNAP_WHY = ('R-A42 备份/快照族各自成行＋R-A46 副本定性跟主表：本表为 {} 的时点副本'
+             '（`_his` 后缀；与主表字段集逐字全等，diff=0），主表判 {} → 副本随主表同判，'
+             '挂主表同一 L4 并标「时点副本」；旧 R-A35「字段全等即 EXCLUDE」已废止。'
+             'BI 业务项按主表同根名加「（时点副本）」括注，不与主表并列立新实体。')
+# (副本库, 副本表, 主表库, 主表名, 主表终裁) —— 主表所在库须显式点名，不可假设与副本同库
+for _db, _t, _mdb, _master, _mfinal in [
+        ('order_db', 'tbl_quality_inspection_result_his', 'order_db',
+         'tbl_quality_inspection_result', 'NORMAL'),
+        ('yg_order_db', 'tbl_quality_inspection_result_his', 'yg_order_db',
+         'tbl_quality_inspection_result', 'NORMAL'),
+        ('order_his_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle', 'NORMAL'),
+        ('yg_order_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle', 'NORMAL'),
+        ('order_his_db', 'tbl_wms_rejection_quality_inspection_his', 'yg_order_db',
+         'tbl_wms_rejection_quality_inspection', 'NORMAL'),
+        ('retail_mdm', 'item_sku_his', 'retail_mdm', 'item_sku', 'NORMAL')]:
+    ov(_db, _t, _mfinal, 'L2-时点副本跟主表', _SNAP_WHY.format(_master, _mfinal),
+       master=(_mdb, _master))
+
+# ── 次要：纯 ID 对 ID 关系表——依据改用 R-N14 关系型配置口径（原为通用模板句）──
+_RN14_WHY = ('R-N14 三类分流·关系型配置：字段为两侧业务键对（{}）＋审计列，零度量、零业务属性；'
+             '按「关系型配置→保留 L4（不受属性数门槛）→ 判 NORMAL 正常挂载，'
+             '不适用通用「含业务主体键与业务属性」句式（该句对本形态不成立，QC 第1轮次要项）。')
+for _db, _t, _keys in [
+        ('retail_cps', 'user_department_rel', 'user_no／dpt_no'),
+        ('retail_mdm', 'color_group_rel', 'color_group_no／color_no'),
+        ('retail_mdm', 'organ_type_zone_rel', 'organ_type_no／zone_no／brand_unit_no'),
+        ('mobile_db', 'tbl_mobile_cms_activity_navigation', 'navigation_id／activity_id'),
+        ('mms_db', 'tbl_merchant_api_error_mapper', 'api_id／error_id'),
+        ('promotion_db', 'tbl_cms_site_tags', 'tags_id／site_id')]:
+    ov(_db, _t, 'NORMAL', 'L2-关系型配置（R-N14）', _RN14_WHY.format(_keys))
+
+# ── 次要：单码/单名小表——依据改为字段最小语义，不套「含业务主体键」──
+_TINY_WHY = ('skill §5 陷阱6「单字段小表最易过度发挥」：按实有字段的最小语义判，不脑补实体结构。'
+             '本表实字段为（{}），{}。依据不套「含业务主体键与业务属性」通用句式'
+             '（该句对本形态不成立，QC 第1轮次要项）。')
+ov('barcode', 'code_monitor_white_list', 'NORMAL', 'L2-受控标识清单',
+   _TINY_WHY.format('barcode_code＋备注＋审计', '是69码监控的豁免条码清单，条码即受控标识、可实例化，'
+                   '零度量 → NORMAL 正常挂载（作主数据附属清单）'))
+ov('barcode', 'imbarcode', 'NORMAL', 'L2-受控标识清单',
+   _TINY_WHY.format('仅 barcode_code 一个实字段', '是商品条码的最小登记单元，条码即受控标识、可实例化 → NORMAL；'
+                   '属性面极薄，S3/S4 应作商品条码实体的属性级承载而非独立实体'))
+ov('retail_rdc', 'tid_water_mark', 'T2', 'L3-技术字典三层',
+   _TINY_WHY.format('code／name＋审计', '是单据流水的来源标识字典（code+name 三件套、零度量、零业务主体），'
+                   '按 R-A40 技术字典三层判 T2 挂靠，不建 L3／L4'))
+ov('retail_mdm', 'nc_managing_city', 'T2', 'L3-技术字典三层',
+   _TINY_WHY.format('code／name／createtm', '是 NC 管理城市的对照字典（code+name 三件套、零度量），'
+                   '按 R-A40 技术字典三层判 T2 挂靠，不建 L3／L4'))
+ov('retail_mdm', 'nc_org_orgs', 'T2', 'L3-技术字典三层',
+   _TINY_WHY.format('code／name／createtm', '是 NC 项目组织的对照字典（code+name 三件套、零度量），'
+                   '按 R-A40 技术字典三层判 T2 挂靠，不建 L3／L4'))
+
+# ── 次要：ias.bs_ai_extract_task_dtl「任务范围 vs 任务对象」边界举证（重要/次要）──
+ov('ias', 'bs_ai_extract_task_dtl', 'T2', 'L3-规则配置',
+   'skill §4.3 第3条 AI 产线三分，边界举证：本表字段为 task_no／brand_no／product_no／product_code／'
+   'style_number，回答「这次提取要处理哪些商品」（**任务范围**），不含属性值、不含识别结论、不含置信度 —— '
+   '与「识别结果」（应含 attr_value／confidence 等落值列）区分。因本表只界定作业范围、不承载识别产物，'
+   '按分类第3条判 **T2 挂靠**（有宿主＝属性提取任务），不建 L3／L4。'
+   '同族 bs_ai_extract_group（分组定义）／_group_prompt（提示词模板）／bs_ai_model（模型登记）同为 T2，族内一致。')
+
+# ── 次要：mms 两表边界说明（analyze_ip 纯维度无计数 / monitor_lock 锁事实）──
+ov('mms_db', 'tbl_merchant_api_analyze_ip', 'T1', 'L1.5-报告数据挂靠',
+   'R-A45 边界说明：字段仅 time_quantum／app_key／ip 三个维度、**零计数零度量**，是「某时段某应用由哪些 IP 调用」'
+   '的维度明细记录，属观测数据明细而非业务事实（无单号、无金额、无状态流转）→ T1 报告数据挂靠'
+   '（R-A21「观测数据：若为业务观测→T1」），不建 L3，L4 挂所述业务对象。'
+   '与同族 analyze_*（维度＋计数）同判 T1，口径一致。')
+ov('mms_db', 'tbl_merchant_api_monitor_lock', 'NORMAL', 'L2-业务主体键',
+   'R-A45 边界说明（维持 NORMAL）：与纯计数观测族不同，本表字段含 lock_type／lock_time／lock_hour／'
+   'lock_status／unlock_time，记录**一次接口封禁动作的完整生命周期**（谁在何时因何被锁、锁多久、何时解锁），'
+   '是风控处置的业务事实而非聚合指标；app_key／api_id 为业务主体键，状态流转可实例化 → NORMAL 正常挂载。'
+   '与 analyze_*（纯计数）／visit_counter（纯计数）的差别即「事实 vs 观测」，故不拉齐到 T1。')
+
+# ── 次要：promotion_db CMS 筛选器四表与 §4.3-9 的边界说明（维持 NORMAL）──
+_PROMO_FILTER_WHY = ('skill §4.3 第9条适用性边界说明（维持 NORMAL）：该条排除的是「**用户个人保存的查询方案／'
+                     '书签收藏偏好**」；本表属**站点运营统一配置的商品列表筛选栏定义**（{}），'
+                     '服务全部访客的前台筛选项，非个人偏好、非查询表达式，且含枚举取值与展示位置等可实例化配置，'
+                     '按 R-A21 T2 判据「配置」需中文名含配置/字典类词——本表中文名不含，'
+                     '业务上属商品列表的筛选口径定义，随所属 CMS 栏目运营面 → NORMAL 正常挂载。'
+                     '对照：retail_mdm.item_filter（字段含 user／expression，是个人查询方案）已改判 T2。')
+ov('promotion_db', 'tbl_cms_search_base_filter', 'NORMAL', 'L2-运营配置',
+   _PROMO_FILTER_WHY.format('filter_name／filter_no／filter_position／filter_css／service_type'))
+ov('promotion_db', 'tbl_cms_search_filter', 'NORMAL', 'L2-运营配置',
+   _PROMO_FILTER_WHY.format('filter_no／filter_name／filter_type／filter_number'))
+ov('promotion_db', 'tbl_cms_search_filter_condition', 'NORMAL', 'L2-运营配置',
+   _PROMO_FILTER_WHY.format('filter_condition_name／filter_condition_no／filter_position／sort_no'))
+ov('promotion_db', 'tbl_cms_search_filter_content', 'NORMAL', 'L2-运营配置',
+   _PROMO_FILTER_WHY.format('filter_content_name／filter_content_no／sort_no'))
 
 EXCLUDE_WHY_CN = {
     'TECH-序列': '数据库序列值表，属技术实现层，无业务归属',
@@ -342,10 +532,17 @@ def scene_of(j):
     act = j['act']
     # 时间/条件从句统一改写为「在{场景}场景下{动作}」，与 skill §3.1 句式模板逐字对齐
     if '场景下' not in act:
-        m = re.match(r'^在(.+?)(?:时|后|之后|前)(.+)$', act)
-        if m:
-            act = f'在{m.group(1)}场景下{m.group(2)}'
-        else:
+        # 断点优先级：时 → 之后 → 之前 → 后 → 前。「时」必须优先于「后」，
+        # 否则「售后单接入时」会被「后」先命中切到「售」，产出「在外部渠道售场景下单接入时」
+        # （QC 第1轮次要项·断句错误）。长词先于短词，避免「之后」被「后」抢占。
+        _done = False
+        for _mk in ('时', '之后', '之前', '后', '前'):
+            m = re.match(r'^在(.+?)' + _mk + r'(.+)$', act)
+            if m and len(m.group(1)) >= 3 and m.group(2).strip():
+                act = f'在{m.group(1)}场景下{m.group(2)}'
+                _done = True
+                break
+        if not _done:
             m = re.match(r'^在(.+?)([一-龥]{2,})$', act)
             if m:
                 act = f'在{m.group(1)}场景下{m.group(2)}'
@@ -376,9 +573,41 @@ def build_arbitration(final, j, src, arch_row, ovw):
         why = (f'R-A21 判定序 EXCLUDE→T1→T2 命中 T2：表名/中文名命中字典/配置/权限/规则关键词，'
                f'字段面为零度量键值配置或字典三件套（实测字段：{_fld(src,4)}）→ T2 挂靠（不建 L3／L4），挂所属业务对象。')
     else:
-        why = (f'R-A21 判定序 EXCLUDE→T1→T2→NORMAL 依次未命中；字段面含业务主体键与业务属性、可实例化、'
-               f'无纯聚合指标组合（实测字段：{_fld(src,5)}）→ NORMAL 正常挂载。')
+        why = _normal_why(src)
     return why
+
+
+# 通用审计/状态字段（不构成「业务主体键」证据）
+_GENERIC = {
+    'id', 'create_time', 'update_time', 'create_user', 'update_user', 'remark', 'remarks', 'time_seq',
+    'tenant_no', 'create_date', 'update_date', 'created', 'updated', 'creator', 'modifier', 'del_flag',
+    'delete_flag', 'deleted', 'is_delete', 'status', 'sort', 'sort_no', 'order_no', 'create_user_no',
+    'update_user_no', 'create_user_name', 'update_user_name', 'object_version', 'version', 'edittm',
+    'createtm', 'update_timestamp', 'db_update_time', 'is_valid', 'valid_flag',
+}
+# 业务主体键后缀（用于点出「哪一个是主体键」）
+_SUBJ_SUF = ('_no', '_code', '_id', '_key', '_sn')
+
+
+def _normal_why(src):
+    # QC 第1轮防御建议1：NORMAL 行依据必须点出该表区别于 T1/T2/EXCLUDE 的具体字段事实。
+    # 结构＝[逐级排除声明] + [业务主体键事实] + [业务属性事实] + [反证] + [实测字段]
+    names = [x[0].lower() for x in src['fields_list']]
+    biz = [n for n in names if n not in _GENERIC]
+    if not biz:
+        return (f'R-A21 判定序依次未命中；本表去重后仅 {len(names)} 个字段且全为通用审计/状态列'
+                f'（实测字段：{_fld(src, 6)}）→ NORMAL，但属性面极薄，S3/S4 须复核是否应为 T2 挂靠。')
+    subs = [n for n in biz if n.endswith(_SUBJ_SUF)] or biz[:1]
+    others = [n for n in biz if n not in subs][:3]
+    return (
+        f'R-A21 判定序 EXCLUDE（无日志/临时/序列/附件特征）→ T1（无纯聚合指标组合、无报表口径定义）→ '
+        f'T2（表名/中文名未命中字典·配置·权限·规则关键词，且字段非 code+name+sort 三件套）→ NORMAL 命中。'
+        f'业务主体键：{"/".join(subs[:3])}（可实例化的业务主体标识）；'
+        f'承载业务属性：{("/".join(others) if others else "无额外属性")}（有实质业务语义，非零度量配置）；'
+        f'反证：非纯计数/非纯指标聚合、非键值映射、非凭据令牌。'
+        f'业务字段共 {len(biz)} 个（已剔 {len(names) - len(biz)} 个通用审计/状态列）；'
+        f'实测字段：{_fld(src, 5)}'
+    )
 
 
 def main():
@@ -448,6 +677,18 @@ def main():
                 layer = f'表级占位·字段面缺失（存档口径 {final}，按 R-A45 名降级，SP3 转 S5 观察）'
         nonbiz, no_bi = derive(final)
         bi = '无（技术实现表）' if no_bi else j['bi']
+        # R-A42/R-A46：快照副本的 BI 须加「（时点副本）」括注（QC 第1轮重要5）
+        if ovw and '时点副本' in ovw['layer'] and bi != '无（技术实现表）':
+            # R-A42：副本 BI 根名必须与主表统一（skill §2.4 括注不参与归一），
+            # 故取主表 BI 根名 + 「（时点副本）」括注，而非在副本自己的「…历史」名后叠加括注。
+            _mst = ovw.get('master')
+            # 主表 BI 从判定表直接取（out 是边构建边追加，主表行可能尚未入列，不能回查 out）
+            _mroot = judge[_mst]['bi'] if (_mst and _mst in judge) else None
+            if _mroot:
+                _root = re.sub(r'（时点副本）$', '', _mroot)
+                bi = f'{_root}（时点副本）'
+            elif '时点副本' not in bi:
+                bi = f'{re.sub(r"（时点副本）$", "", bi)}（时点副本）'
         arch_final = (a.get('终裁处置') or '').strip()
         arch_col = arch_final if arch_final == final else f'存档口径：{arch_final}'
         excl = ''
@@ -510,11 +751,11 @@ def main():
                         'PASS' if len(sub) == n0 else 'FAIL'])
     print(f'[out] {cp}')
 
-    run_asserts(out, audit, tabs, judge)
+    run_asserts(out, audit, tabs, judge, arch, shard_of)
     write_self_cert(out, tabs, rows)
 
 
-def run_asserts(out, audit, tabs, judge):
+def run_asserts(out, audit, tabs, judge, ARCH, _S0_SHARD):
     res = []
 
     def add(name, ok, detail):
@@ -563,7 +804,9 @@ def run_asserts(out, audit, tabs, judge):
     # V16 跨库同构逐对统一（同名组内字段集相等 → BI 根名与判定一致）
     byname = collections.defaultdict(list)
     for k, d in tabs.items():
-        byname[k[1]].append((k, tuple(x[0] for x in d['fields'])))
+        # V16 口径按 skill §2.4＝「字段集」相等 → 用 frozenset，不用有序 tuple
+        # （有序 tuple 会漏检「集合相同但顺序不同」的同构对，QC 第1轮防御建议3 实测漏 3 对）
+        byname[k[1]].append((k, frozenset(x[0].lower() for x in d['fields'])))
     fmap = {(r['数据库名'], r['表英文名称']): r for r in out}
     v16 = collections.defaultdict(list)
     for name, members in byname.items():
@@ -578,7 +821,11 @@ def run_asserts(out, audit, tabs, judge):
                     vb = re.sub(r'（.*?）', '', rb['所属BI业务项'])
                     if va != vb or ra['是否非业务表'] != rb['是否非业务表']:
                         v16[f'{a[0]}.{a[1]}↔{b[0]}.{b[1]}'] = (va, vb, ra['是否非业务表'], rb['是否非业务表'])
-    add('A6 V16 跨库同构逐对统一（BI 根名＋定性）', not v16, f'违例 {len(v16)} {list(v16.items())[:4]}')
+    n_pairs = sum(1 for name, mem in byname.items() if len(mem) > 1
+                  for i in range(len(mem)) for jx in range(i + 1, len(mem))
+                  if mem[i][1] == mem[jx][1])
+    add('A6 V16 跨库同构逐对统一（BI 根名＋定性·字段集口径 frozenset）', not v16,
+        f'同构对 {n_pairs} 对 / 违例 {len(v16)} {list(v16.items())[:4]}')
 
     # V17 (库,数据源) → 所属系统单值
     g = collections.defaultdict(set)
@@ -587,30 +834,133 @@ def run_asserts(out, audit, tabs, judge):
     bad17 = {k: v for k, v in g.items() if len(v) > 1}
     add('A7 V17 同库同源所属系统唯一', not bad17, f'违例 {len(bad17)} {list(bad17.items())[:3]}')
 
-    # R-A49 存档列还原
-    bad49 = []
+    # A8 R-A49 存档列还原等式（R-2 改造：验「剥前缀后逐字等于存档原值」，非只验枚举）
+    bad49, prefixed, deviated = [], 0, 0
     for r in out:
-        v = r['存档终裁处置(存档口径)']
-        if v.startswith('存档口径：'):
-            v = v[len('存档口径：'):]
-        if v not in ('NORMAL', 'T1', 'T2', 'EXCLUDE'):
-            bad49.append((r['表英文名称'], r['存档终裁处置(存档口径)']))
-    add('A8 R-A49 存档对照列可还原且非空', not bad49, f'违例 {len(bad49)} {bad49[:5]}')
+        raw = r['存档终裁处置(存档口径)']
+        k = (r['数据库名'], r['表英文名称'])
+        arch_v = (ARCH[(k)]['终裁处置'] if k in ARCH else '').strip()
+        if raw.startswith('存档口径：'):
+            prefixed += 1
+            stripped = raw[len('存档口径：'):]
+        else:
+            stripped = raw
+        # 等式：剥离后必须逐字等于存档原值，且必须为合法枚举
+        if stripped != arch_v:
+            bad49.append((r['表英文名称'], raw, arch_v))
+        elif stripped not in ('NORMAL', 'T1', 'T2', 'EXCLUDE'):
+            bad49.append((r['表英文名称'], raw, '非合法枚举'))
+        # 反向：前缀行集必须等于改判行集（存档值≠本批终裁值）
+        if (stripped != r['终裁处置']) != raw.startswith('存档口径：'):
+            bad49.append((r['表英文名称'], raw, 'R-A49 前缀与改判不同步'))
+        if stripped != r['终裁处置']:
+            deviated += 1
+    add('A8 R-A49 存档列还原等式（剥前缀≡存档原值）', not bad49,
+        f'违例 {len(bad49)} {bad49[:3]}；前缀行 {prefixed}＝改判行 {deviated}')
 
-    # R-A51 片号闭合：S0 分派表分片 → S2 拆片行数一致且并集＝434
-    add('A11 R-A51 片号闭合（S2 拆片＝S0 分片）',
-        sum(1 for r in out if r.get('_shard')) == len(out),
-        f'已按 S0 分派表片号拆分；拆片合计 {len(out)} 行')
+    # A11 R-A51 片号闭合（R-2 改造：逐片行数与 S0 分派表比对，不只验「每行有片号」）
+    s0_shard = collections.Counter(_S0_SHARD.values())
+    s2_shard = collections.Counter(r.get('_shard') for r in out)
+    bad11 = {k: (s2_shard.get(k, 0), v) for k, v in s0_shard.items() if s2_shard.get(k, 0) != v}
+    extra = set(s2_shard) - set(s0_shard)
+    add('A11 R-A51 片号闭合（逐片行数＝S0 分派表）',
+        not bad11 and not extra and sum(s2_shard.values()) == EXPECTED_TABLES,
+        f'S2{sorted(s2_shard.items())} vs S0{sorted(s0_shard.items())}；错配 {bad11 or "0"}；多余片 {extra or "无"}')
 
-    # 判定分布
+    # A9 处置分布（R-2 改造：给出期望计数并以等式判定，不再用常量 True）
     dist = collections.Counter(r['终裁处置'] for r in out)
-    add('A9 处置分布', True, dict(dist))
-    inh = collections.Counter(r['继承通道'] for r in out)
-    add('A10 继承通道分布', True, dict(inh))
+    exp_a9 = A9_EXPECT
+    add('A9 处置分布（逐类计数＝期望值）',
+        all(dist.get(c, 0) == n for c, n in exp_a9.items()) and sum(dist.values()) == EXPECTED_TABLES,
+        f'实测 {dict(dist)} / 期望 {exp_a9} / Σ={sum(dist.values())}（期望 Σ={EXPECTED_TABLES}）')
 
-    # R-A42/R-A46 快照族断言：副本与主表同判
-    for r in out:
-        pass
+    # A10 继承通道分布（R-2 改造：同上）
+    inh = collections.Counter(r['继承通道'] for r in out)
+    exp_a10 = A10_EXPECT
+    add('A10 继承通道分布（逐类计数＝期望值）',
+        all(inh.get(c, 0) == n for c, n in exp_a10.items()) and sum(inh.values()) == EXPECTED_TABLES,
+        f'实测 {dict(inh)} / 期望 {exp_a10} / Σ={sum(inh.values())}（期望 Σ={EXPECTED_TABLES}）')
+
+    # A12 R-A42/R-A46 快照族：副本与主表同判，且 BI/判据层/仲裁依据三处均标「时点副本」
+    SNAP_PAIRS = [
+        ('order_db', 'tbl_quality_inspection_result_his', 'order_db', 'tbl_quality_inspection_result'),
+        ('yg_order_db', 'tbl_quality_inspection_result_his', 'yg_order_db', 'tbl_quality_inspection_result'),
+        ('order_his_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle'),
+        ('yg_order_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle'),
+        ('order_his_db', 'tbl_wms_rejection_quality_inspection_his',
+         'yg_order_db', 'tbl_wms_rejection_quality_inspection'),
+        ('yg_order_db', 'tbl_message_send_history', 'yg_order_db', 'tbl_message_send'),
+        ('yg_order_db', 'tbl_message_receive_history', 'yg_order_db', 'tbl_message_receive'),
+        ('retail_mdm', 'item_sku_his', 'retail_mdm', 'item_sku'),
+    ]
+    fmap2 = {(r['数据库名'], r['表英文名称']): r for r in out}
+    bad12 = []
+    for db, cp, dbb, mst in SNAP_PAIRS:
+        rc, rm = fmap2.get((db, cp)), fmap2.get((dbb, mst))
+        if not rc or not rm:
+            bad12.append((db, cp, '缺表'))
+            continue
+        if rc['终裁处置'] != rm['终裁处置']:
+            bad12.append((db, cp, f'终裁 {rc["终裁处置"]}≠主表 {rm["终裁处置"]}'))
+        if '时点副本' not in rc['所属BI业务项'] or '时点副本' not in rc['仲裁依据']:
+            bad12.append((db, cp, 'BI/判据层未标「时点副本」'))
+    add('A12 R-A42 快照族（副本随主表同判＋BI/仲裁依据标「时点副本」）',
+        not bad12, f'{len(SNAP_PAIRS)} 对 / 违例 {len(bad12)} {bad12[:4]}')
+
+    # A14 仲裁依据禁通用模板句（QC 第1轮防御建议1：一句话覆盖全类＝等于没写依据）
+    TMPL = 'R-A21 判定序 EXCLUDE→T1→T2→NORMAL 依次未命中；字段面含业务主体键与业务属性、可实例化、无纯聚合指标组合'
+    bad14 = [r['表英文名称'] for r in out if r['仲裁依据'].startswith(TMPL)]
+    # NORMAL 行必须点出「业务主体键」或「关系型配置」或「受控标识」等具体事实
+    # NORMAL 行的依据须包含「区别于 T1/T2/EXCLUDE 的具体事实」之一，而非空泛套话
+    _FACT_KEYS = ('业务主体键', '关系型配置', '受控标识', '时点副本', '字段事实依据',
+                  '§4.3', 'R-A45', 'R-N14', 'R-A42')
+    bad14b = [r['表英文名称'] for r in out if r['终裁处置'] == 'NORMAL'
+              and not any(k in r['仲裁依据'] for k in _FACT_KEYS)]
+    add('A14 仲裁依据禁通用模板句（NORMAL 须点出具体字段事实）', not bad14 and not bad14b,
+        f'模板句残留 {len(bad14)} / NORMAL 缺具体事实 {len(bad14b)} {bad14b[:4]}')
+
+    # A15 同形/同族表口径一致（QC 重要6/重要7/次要：族级拉齐，禁同族不同判）
+    FAMILY = {
+        '凭据族(有宿主→T2)': [('mobile_db', 'tbl_weixin_systemmgt_user'),
+                            ('promotion_db', 'tbl_systemmgt_user'),
+                            ('yitian_b2c_db', 'tbl_systemmgt_user'),
+                            ('retail_ssp', 'authority_user'), ('retail_ssp', 'system_user'),
+                            ('mms_db', 'tbl_merchant_user'), ('crm_gateway', 'tbl_user'),
+                            ('disconf', 'user')],
+        '凭据族(无宿主→EXCLUDE)': [('ai_label', 'user')],
+        '异步任务中间态族': [('barcode', 'asn_deal_pool'), ('barcode', 'asn_deal_pool_ok'),
+                        ('retail_cps', 'asn_deal_pool'), ('retail_cps', 'un_asn_deal_pool'),
+                        ('retail_mdm', 'asn_deal_pool'), ('retail_mdm', 'asn_deal_pool_ok'),
+                        ('retail_cps', 'sync_state'), ('retail_lmg', 'mall_syn'),
+                        ('rpa_db', 'tbl_rpa_processing_result'), ('retail_pgs', 'vr_storage_task'),
+                        ('rpa_db', 'tbl_rpa_task'), ('order_db', 'tbl_wms_sync_error'),
+                        ('yg_order_db', 'tbl_wms_sync_error')],
+        'ID对ID关系表族': [('ai_label', 'data_batch_relation'), ('lemai_db', 'tbl_lemai_bizcode_relation')],
+        'mms计数观测族': [('mms_db', 'tbl_merchant_api_analyze_appkey'), ('mms_db', 'tbl_merchant_api_analyze_appkey_day'),
+                     ('mms_db', 'tbl_merchant_api_analyze_detail'), ('mms_db', 'tbl_merchant_api_analyze_interface'),
+                     ('mms_db', 'tbl_merchant_api_analyze_interface_day'), ('mms_db', 'tbl_merchant_api_monitor_early_warning'),
+                     ('mms_db', 'tbl_merchant_api_visit_counter'), ('mms_db', 'tbl_merchant_api_monitor_invalid_ip'),
+                     ('mms_db', 'tbl_merchant_api_analyze_ip')],
+    }
+    EXP_FAM = {'凭据族(有宿主→T2)': 'T2', '凭据族(无宿主→EXCLUDE)': 'EXCLUDE',
+               '异步任务中间态族': 'EXCLUDE', 'ID对ID关系表族': 'EXCLUDE', 'mms计数观测族': 'T1'}
+    bad15 = []
+    for fam, members in FAMILY.items():
+        want = EXP_FAM[fam]
+        for db, t in members:
+            r = fmap2.get((db, t))
+            if not r:
+                bad15.append((fam, f'{db}.{t}', '缺表'))
+            elif r['终裁处置'] != want:
+                bad15.append((fam, f'{db}.{t}', f'{r["终裁处置"]}≠{want}'))
+    add('A15 同形表族级口径一致（逐族逐表点名）', not bad15,
+        f'{len(FAMILY)} 族 {sum(len(v) for v in FAMILY.values())} 表 / 违例 {len(bad15)} {bad15[:4]}')
+
+    # A13 disconf 整库单口径（QC 重要2：env/user/app 改判后整库复核）
+    conf4 = {r['表英文名称']: r['终裁处置'] for r in out if r['数据库名'] == 'disconf'}
+    add('A13 disconf 整库口径单值（4 表同判 T2）',
+        set(conf4.values()) == {'T2'} and len(conf4) == 4,
+        f'实测 {conf4}')
 
     with open(f'{AUD}/S2_结构断言.csv', 'w', encoding='utf-8-sig', newline='') as fh:
         w = csv.writer(fh)
