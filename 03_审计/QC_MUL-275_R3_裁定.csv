@@ -1,0 +1,30 @@
+﻿编号,断言,期望,实际,结果,依据/复算方式
+A0,S0_域级剖析.csv,可独立取证,21600B,PASS,git show 1d37c4f:<path>
+A0,S0_域剖面分派表.csv,可独立取证,176068B,PASS,git show 1d37c4f:<path>
+A0,S0_域包锚定说明.md,可独立取证,13171B,PASS,git show 1d37c4f:<path>
+A0,S0_自证件_快速版.csv,可独立取证,10887B,PASS,git show 1d37c4f:<path>
+A0,S0_域级档_构建元数据.json,可独立取证,14105B,PASS,git show 1d37c4f:<path>
+A0,财务管理.json,可独立取证,4771B,PASS,git show 1d37c4f:<path>
+M,S0_域级剖析.csv,05391d4f6be6,05391d4f6be6,PASS,git show|md5sum
+M,S0_域剖面分派表.csv,53eb55a0b7d4,53eb55a0b7d4,PASS,git show|md5sum
+M,S0_域包锚定说明.md,c87847c35a88,c87847c35a88,PASS,git show|md5sum
+M,S0_自证件_快速版.csv,14347b209ade,14347b209ade,PASS,git show|md5sum
+M,S0_域级档_构建元数据.json,29f5dcb6af0f,29f5dcb6af0f,PASS,git show|md5sum
+M,财务管理.json,cbfc8295baa4,cbfc8295baa4,PASS,git show|md5sum
+B-build,隔离 worktree 实跑 build() 后全 5 件 md5 与交付值相等,True,相等（build 后 git status 干净）,PASS,worktree @1d37c4f 跑 S0_域级档_执行脚本.py；rc=0；构建后 md5 全等且无改动
+B-face,分派表业务面 vs faa01ef v2 真源：唯一差异列=域包版本号,['域包版本号'],['域包版本号'],PASS,375 行逐列逐格比对
+C-row,375 行／375 唯一键,"(375, 375)","(375, 375)",PASS,Counter
+C-field,"字段数合计 6,212",6212,6212,PASS,逐表求和
+C-slice,四片 112/76/56/131,"[112, 76, 56, 131]","[112, 76, 56, 131]",PASS,Counter
+C-chan,继承通道 9/0/0/366,"{'沿袭2.2批': 9, '全新面': 366}","{'全新面': 366, '沿袭2.2批': 9}",PASS,Counter
+C-mark,两标记列全表零出现,0,0,PASS,��行判空
+E1e',行位回溯：原 C199 16 键行现通道=全新面,16,16,PASS,CC 键集筛选逐行判通道
+E1f',行位回溯：原 91 键行现通道=全新面,91,91,PASS,(CF−CC) 筛选逐行判通道
+E1e'-anchor,107 键行双锚齐备,107,107,PASS,子串双条件
+E1g',结构断言：跨批对账通道计数=0 且其余之和=375,"(0, 375)","(0, 375)",PASS,通道计数面
+S-count,自证件 PASS 68／N/A 1／FAIL 0（共 69）,"(68, 1, 0)","(68, 1, 0)",PASS,结果列计数
+S-vac,检查单：期望>0 而实测 0/N 记 PASS,0,0,PASS,R-U34 扫描
+S-repro,自证件隔离 worktree 复跑 md5 幂等,14347b209ade,14347b209ade,PASS,worktree @1d37c4f 实跑断言脚本
+D-carry,R1 标签面（通道/置信度/证据指针）自 995f733 起零回退,0,0,PASS,逐格比对
+S-meta,元数据图例/键名同口径（无 614语义/④614锚/⑤旧义）,0,0,PASS,子串扫描
+S-md,md §4 主表 v2＋ADJ-129 引证＋v1 历史注记,True,True,PASS,md 子串三条件
