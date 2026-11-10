@@ -128,16 +128,17 @@ new_rules = [x for x in _r.stdout.strip().splitlines() if x]
 _rules_txt = git_bytes((subprocess.run(["git", "log", "-1", "--format=%h", "--", "05_技能底稿/命名治理规则.md"],
                                        cwd=REPO, capture_output=True, text=True).stdout.strip(),
                         "05_技能底稿/命名治理规则.md")).decode("utf-8")
-_need = ["R-A41", "R-A42", "R-A45", "R-A56", "R-A57", "R-A58", "R-N26", "R-N31", "R-N32", "R-N34", "R-N35", "R-U30"]
+_need = ["R-A41", "R-A42", "R-A45", "R-A56", "R-A57", "R-A58", "R-N26", "R-N31", "R-N32", "R-N34", "R-N35", "R-U30", "R-A61"]
 _missing = [k for k in _need if k not in _rules_txt]
 _disc = git_bytes((subprocess.run(["git", "log", "-1", "--format=%h", "--", "05_技能底稿/通用执行纪律.md"],
                                   cwd=REPO, capture_output=True, text=True).stdout.strip(),
                    "05_技能底稿/通用执行纪律.md")).decode("utf-8")
-if "R-U33" not in _disc:
-    _missing.append("R-U33(通用执行纪律)")
+for _dk in ("R-U33", "R-U39"):
+    if _dk not in _disc:
+        _missing.append(f"{_dk}(通用执行纪律)")
 asm("AS-18", "规则引用闭合（现行正本执行·pin 漂移登记）", len(_missing) == 0,
     f"派发 pin=8fea29c（基线登记旧·R-N30 口径）；开工后规则正本新增 {len(new_rules)} commit（{','.join(new_rules) if new_rules else '无'}）→ 本单按现行正本执行；"
-    f"派发②九条＋新三条 R-N34/R-N35/R-U33（ADJ-126/127/128）＋R-U30（ADJ-123 改号）全部在册：缺={_missing if _missing else '0'}；"
+    f"派发②九条＋新三条 R-N34/R-N35/R-U33（ADJ-126/127/128）＋R-U30（ADJ-123 改号）＋ADJ-134 沉淀 R-A61（证据指针须对目标行自身成立·命名治理规则）/R-U39（证据字段取不到须显式失败·通用执行纪律·本件 AS 侧以暂缓清单全列非空断言承接）全部在册：缺={_missing if _missing else '0'}；"
     f"新规适用面：R-N34＝本批 16 实体全有 L5 行·零L5实体不发生（另加字段英文名非空滤行断言）；R-N35＝同包构建＋孤儿L5断言=0；R-U33＝包级凭证后置刷新·件数逐一相等（通用执行纪律.md）；"
     f"另：派发③ S3片A pin=07fca67（基线登记旧）→ 实际按修复终版 51686f2 执行（MUL-245 v3·R-N3 致命改判 60/61/76 三行 新建候选→转S5·南山令·终端态铁律）；片BC=341be61 无漂移")
 
@@ -257,7 +258,7 @@ asm("R-A57", "库.表双命中＝已随往批交付（35·必改2 重判后）",
     f"其余 35 表全命中往批（沿袭面 33 源自2.2批＋2 源自2.3批·逐行 L1/L2 证据见暂缓清单 v2·40 行中仅重判 5 行证据栏为空已修）")
 asm("AS-03", "SP3 先行分桶对账（必改2 重判后）", len(dup_set) == 35 and len(cand_rows) == 21 and len(exclude_rows) == 13
     and len(s5_rows) == 153 and len(host_rows) == 2,
-    f"已交付 35＋候选 21＋EXCLUDE 13（12＋base_dict_list 回炉降级）＋转S5 153（151＋2）＋挂靠在册实体 2＝193 暂缓侧·加模板承载 17 表（16 实体＋1 时点副本）＝224"
+    f"已交付 35＋候选 4（暂缓侧·21−进入 17）＋EXCLUDE 13（12＋base_dict_list 回炉降级）＋转S5 153（151＋2）＋挂靠在册实体 2＝35+4+13+153+2＝207 暂缓侧·加模板承载 17 表（16 实体＋1 时点副本）＝207+17＝224"
     f"（MUL269-10 销项：片BC 126 行按 SP3 状态分流·EXCLUDE 承接统一「不承接」）")
 
 # ---------- 候选簇判定（进入 16 实体＋副本 1·暂缓 4） ----------
@@ -320,7 +321,7 @@ asm("AS-03", "候选 21 分流＝进入 17 表＋暂缓 4", len(cand_rows) == 21
 
 _uf_ln = by_key[("retail_pms", "user_feedback")]["文件行"]  # 必改1：指针改片BC 独立行号
 DEFER_WHY = {
- "quotation_sheet": "614 唯一报价类 L3=报价管理（商品采购/管理商品目录·下挂报价单主信息），与本表（零售/门店运营·营销报价单）跨域——S3片A@07fca67 文件行76 按 R-N4 同根跨域已判不构成同构；单表成簇新建 L3 触孤儿门；同族 quotation_sheet_specialty 等 5 表为转S5终裁中，待 S5 归簇后复核",
+ "quotation_sheet": "614 唯一报价类 L3=报价管理（商品采购/管理商品目录·下挂报价单主信息），与本表（零售/门店运营·营销报价单）跨域——S3片A@51686f2 文件行76 按 R-N4 同根跨域已判不构成同构；单表成簇新建 L3 触孤儿门；同族 quotation_sheet_specialty 等 5 表为转S5终裁中，待 S5 归簇后复核",
  "bip_bd_exchangerate": "614 权威源 L3 名称含「汇率/币种/货币」实测 0 命中（名称包含口径·可复跑）；单表成簇新建 L3 触孤儿门；S3片A@51686f2 文件行79 不覆盖证明成立（rci=0/attr=0.000）",
  "weekday_holiday_date_info": "614 近名宿主：法定节假日（人力资源/假勤管理）与营销日历（商品企划及设计研发/营销企划）均与本表（零售/门店运营·工作日节假日日历）跨域；单表成簇新建 L3 触孤儿门；S3片A@51686f2 文件行95 在册近名 attr=0 无实质重合",
  "user_feedback": f"614 近名宿主：市场反馈（品牌创意与营销/营销策划）、投诉单（零售/电商运营·定义限向平台/工商提交单据）与本表（用户意见反馈）均不同义；单表成簇新建 L3 触孤儿门；S3片BC@341be61 文件行{_uf_ln} 不覆盖证明成立（rci=2/attr=0.052）",
@@ -688,7 +689,7 @@ asm("AS-13", "多卷序号（R-N26·逐卷自1连续≤499）", len(seq_err) == 
     f"{seq_err if seq_err else '卷1=1..296·卷2=1..326·数值型连续'}；唯一性=(卷,序号) 复合键·不作跨卷不重叠断言；R-N9 A6 对账＝合并全卷：L4新增 17（16 实体＋1 时点副本行）＋L5新增 605＝622")
 
 # ---------- 必改1 配套：指针全量回查断言（AS-P1/P2/P3·QC 要求纳入 S9） ----------
-_S3_PIN_OK = {"片A": {"07fca67", "51686f2"}, "片BC": {"341be61"}}
+_S3_PIN_OK = {"片A": {"51686f2"}, "片BC": {"341be61"}}  # ADJ-134 必改6：片A 收单值=实际读取 commit（多值放行即失去判别力）
 _re_s3 = re.compile(r"S3片(BC|A)@([0-9a-f]{6,})\s*文件行(\d+)")
 _re_s1 = re.compile(r"源字段 ([A-Za-z0-9_]+)·S1@([0-9a-f]{6,}) 文件行(\d+)")
 _tab2key = {}
@@ -726,20 +727,20 @@ for v, ws in w45v.items():
             if not hit or hit[2] != fld or hit[1].upper() not in ent_tabs:
                 _p1_bad.append(f"卷{v}行{row[0]} S1指针错位 行{ln}→{hit}≠(字段{fld}·实体表{sorted(ent_tabs)[:2]}…)")
 asm("AS-P1", "模板 622 行指针全量回查（S3 第N行 库.表==目标·S1 第N行 库.表.字段==目标·必改1 配套）", len(_p1_bad) == 0,
-    f"模板 L4 行 {sum(1 for ws in w45v.values() for r in ws.iter_rows(min_row=2, values_only=True) if r[0] and r[1]=='L4新增')} 条 S3 指针＋L5 行 605 条 S1 指针＝{_p1_n} 条逐条回读源文件比对（片A pin∈{{07fca67,51686f2}} 行映射实测相同·片BC pin=341be61）；错位={_p1_bad[:4] if _p1_bad else '0'}——必改1 修复面（+98 系统性偏移）销项凭证")
+    f"模板 L4 行 {sum(1 for ws in w45v.values() for r in ws.iter_rows(min_row=2, values_only=True) if r[0] and r[1]=='L4新增')} 条 S3 指针＋L5 行 605 条 S1 指针＝{_p1_n} 条逐条回读源文件比对（片A pin=51686f2 单值·ADJ-134 必改6 署名=实际读取 commit·与 07fca67 行映射实测相同·片BC pin=341be61）；错位={_p1_bad[:4] if _p1_bad else '0'}——必改1 修复面（+98 系统性偏移）销项凭证")
 
 # ---------- 暂缓清单 v2 ----------
 zh = []
 _zh_keys = []
 def zh_row(t, cat, why, ev, lack, nxt):
     zh.append([None, t["数据库名"], t["表英文名称"], t["表中文名称"], t.get("所属BI业务项") or "",
-               f"S3{'片A' if t['片'] == 'A' else '片BC'}@{'07fca67' if t['片'] == 'A' else '341be61'}",
+               f"S3{'片A' if t['片'] == 'A' else '片BC'}@{C_S3A if t['片'] == 'A' else '341be61'}",
                cat, why, ev, lack, nxt])
     _zh_keys.append((0 if t["片"] == "A" else 1, t["文件行"]))
 
 for t in all_t:
     key = (t["数据库名"], t["表英文名称"])
-    src = f"S3{'片A' if t['片'] == 'A' else '片BC'}@{'07fca67' if t['片'] == 'A' else '341be61'} 文件行{t['文件行']}"
+    src = f"S3{'片A' if t['片'] == 'A' else '片BC'}@{C_S3A if t['片'] == 'A' else '341be61'} 文件行{t['文件行']}"
     if key in dup_set:
         zh_row(t, "已随往批交付（R-A57 库.表双命中·禁重复申报）",
                "物理表已在往批交付件申报（R-A57 库名证据重判：上一版表名口径 33 → 库.表 双命中口径 40 → MUL-284 必改2 按上游实况重判 5 行退出后 35）；对应变更行已交付，本批沿袭引用不重判（R-N1/R-A9），重复申报即重复建模·禁。",
@@ -762,7 +763,7 @@ for t in all_t:
     elif key == ("cms", "market_vm_analysis"):
         zh_row(t, "挂靠在册实体（不立 L4 行·挂靠在册 L4 渠道运营费用）",
                "2.2 批按「挂靠在册实体·不立 L4 行」处置（同名预检命中在册 L4 渠道运营费用·2.2 卷1/卷2 明细实测查无此表=未立模板行）；S3 SP3=在册L4（引用 2.2 批 T4 沿用既有 L4：属性集证据成立·挂既有实体·本批不重判）；非往批申报件，禁并入「已随往批交付」（MUL-284 必改2 重判）。",
-               "2.2批 S8_L4挂靠在册对账.csv@20883ac 行3 逐字「挂靠在册实体（同名预检命中在册·不立L4行）」；S3片A@07fca67 文件行11 SP3=在册L4·Top1=渠道运营费用",
+               "2.2批 S8_L4挂靠在册对账.csv@20883ac 行3 逐字「挂靠在册实体（同名预检命中在册·不立L4行）」；S3片A@51686f2 文件行11 SP3=在册L4·Top1=渠道运营费用",
                "无（挂靠定性已终·不立行）", "无需处置；挂靠面复核留 S5")
     elif key == ("shop_ms_se", "org_organ_region"):
         zh_row(t, "挂靠在册实体（不立 L4 行·归入在册 L3·L2 改判）",
@@ -821,6 +822,17 @@ for r in csv.reader(open(zh_path, encoding="utf-8-sig")):
 asm("AS-P2", "暂缓清单 207 行 S3 指针落盘回查（行内指针回读源文件＝本行库.表·必改1 配套）", len(_p2_bad) == 0,
     f"暂缓清单实读回扫：行内 S3 片X@pin 文件行N 共 {_p2_n} 条逐条回读源文件（含必改2 重判 5 行新指针：片A行11/片BC行121/75/79/112）；"
     f"错位={_p2_bad[:4] if _p2_bad else '0'}——必改1 暂缓清单 108 条 +98 偏移（83 条越界）销项凭证")
+
+# R-U39（ADJ-134 沉淀·lead §五.2）：证据字段取不到须显式失败·禁静默写空——暂缓清单落盘回读全列非空扫描
+_ru39_bad = []
+for r in csv.reader(open(zh_path, encoding="utf-8-sig")):
+    if r and r[0] != "序号" and r[0]:
+        for ci, nm in ((6, "暂缓原因分类"), (7, "原因说明"), (8, "已具备证据（指针）"), (9, "还缺什么"), (10, "后续承接")):
+            if not (r[ci] or "").strip():
+                _ru39_bad.append(f"序{r[0]} {nm} 空")
+asm("R-U39", "暂缓清单证据/原因/承接全列非空（证据字段取不到须显式失败·禁静默写空·ADJ-134）", len(_ru39_bad) == 0,
+    f"207 行 × 5 列（分类/原因/证据指针/缺什么/承接）落盘回读逐格非空；空值={_ru39_bad[:4] if _ru39_bad else '0'}"
+    f"——根因封堵：dup_evidence() 取不到 L1 证据即空值的形态（必改2 五行证据栏为空即错桶）由断言拦截·必改2 五行新证据实测非空")
 
 # ---------- 视图2 ----------
 v2_path = os.path.join(REPO, OUT_V2)
