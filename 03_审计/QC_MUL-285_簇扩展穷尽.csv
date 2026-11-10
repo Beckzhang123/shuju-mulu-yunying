@@ -1,0 +1,53 @@
+﻿簇,数据库名,表英文名称,表中文名称,终裁处置,是否非业务表,所属BI业务项,字段证据(源输入件),判定,严重度,说明
+C1 登录凭据族,ai_label,user,用户表,EXCLUDE,是,无（技术实现表）,id/gmt_create/gmt_modified/username/password/nick_name/login_time/delete_token/source_id,口径待统一,重要,判 EXCLUDE。但 R-A21 的 EXCLUDE 限「无业务归属技术表」；本表有宿主（标签平台账户），依 §4.1 T2 判据（权限/角色）应 T2。与 crm_gateway.tbl_user（T2）同形不同判
+C1 登录凭据族,crm_gateway,tbl_user,用户登录表,T2,否,网关用户登录凭据,username/password,通过,—,T2 正确
+C1 登录凭据族,disconf,user,用户表,NORMAL,否,配置中心用户,user_id/name/password/token/ownapps/role_id/real_name,判定错,致命,含 password+token+role_id，属 §4.3-4「权限账户/登录凭据/令牌会话」，本批判 NORMAL；同族 crm_gateway.tbl_user=T2、ai_label.user=EXCLUDE，三处口径互斥。应 T2（有宿主挂靠）
+C1 登录凭据族,mms_db,tbl_merchant_static_route,招商静态文件分发路由表,NORMAL,否,静态文件分发路由,id/host_name/port/user_name/password/path/created,留存复核,次要,user_name/password 为路由连接凭据而非账户主体，判 NORMAL 可成立，但仲裁依据须点明「凭据为连接参数」以与账户族区分
+C1 登录凭据族,mms_db,tbl_merchant_user,商家用户权限表,T2,否,商家用户,id/merchant_code/user_name/login_name/password/mobile_code/email/emailstatus/creater/create_time,通过,—,T2 正确
+C1 登录凭据族,mobile_db,tbl_weixin_systemmgt_user,微信订阅号后台用户登录表,NORMAL,否,微信后台用户,id/login_name/login_password/state/user_role/create_time/update_time,口径待统一,重要,含 login_password 判 NORMAL；同族另 3 张判 T2/EXCLUDE，三口径并存无归口说明，须统一（建议全族 T2）
+C1 登录凭据族,promotion_db,tbl_systemmgt_user,内部用户,NORMAL,否,内部用户,id/username/sex/login_name/login_password/mobile_phone/tel_phone/email/qq_num/msn_num,口径待统一,重要,同上（内部用户含 login_password 判 NORMAL）
+C1 登录凭据族,retail_ssp,authority_user,用户表,NORMAL,否,权限用户,user_id/user_name/login_name/login_password/state/organ_name/organ_no/user_no/organ_type_no/pwd_update_time,口径待统一,重要,同上
+C1 登录凭据族,retail_ssp,system_user,系统用户表,NORMAL,否,系统用户档案,userid/username/sex/login_name/login_password/mobile_phone/tel_phone/email/qq_num/msn_num,口径待统一,重要,同上
+C1 登录凭据族,yitian_b2c_db,tbl_systemmgt_user,内部用户,NORMAL,否,内部用户,id/username/sex/login_name/login_password/mobile_phone/tel_phone/email/qq_num/msn_num,口径待统一,重要,同上
+C2 disconf 配置中心全库,disconf,app,app,NORMAL,否,配置应用,app_id/name/description/create_time/update_time/emails,判定错,重要,仅 app_id/name/description/emails，配置应用登记零度量零业务主体→按 R-A40 技术字典三层应 T2；仲裁依据自称「含业务主体键与业务属性」与字段面不符。另表中文名＝表英文名「app」（名称纯度），须按 §5 陷阱3 规范化。定重要而非致命：表名/中文名未命中 R-A21 T2 关键词，属字典三层推论
+C2 disconf 配置中心全库,disconf,env,环境表（rd/qa/local 可自定义，默认 DEFAULT_ENV）,NORMAL,否,配置环境,env_id/name/env_mark,判定错,致命,仅 env_id/name/env_mark，环境字典零业务主体零度量；§4.3-5 明列「环境字典→非业务」、R-A40 技术字典三层→T2。本批判 NORMAL，且仲裁依据自称「字段面含业务主体键与业务属性」与字段面不符
+C2 disconf 配置中心全库,disconf,role_resource,用户角色_url访问权限表,T2,否,角色URL访问权限,role_res_id/role_id/url_pattern/url_description/method_mask/update_time,通过,—,T2 正确（角色-URL 权限配置）
+C2 disconf 配置中心全库,disconf,user,用户表,NORMAL,否,配置中心用户,user_id/name/password/token/ownapps/role_id/real_name,判定错,致命,见 C1
+C3 查询方案/收藏偏好族,retail_mdm,item_filter,通用查询条件,NORMAL,否,通用查询条件,id/user/name/expression/condition/item_status/exclude/create_time/update_time/remark,判定错,致命,字段 user/expression/condition/item_status ＝查询方案保存；§4.3-9 明列「查询方案/书签收藏偏好→非业务」。本批判 NORMAL，而本批已对 mms 收藏两表正确判 T2——同规则漏用。应 T2
+C3 查询方案/收藏偏好族,mms_db,tbl_merchant_favorite_classify,商家中心数据报表收藏归类表,T2,否,报表收藏归类,id/classify_name/merchant_code/login_name/create_time/update_time/order_by,通过,—,T2 正确
+C3 查询方案/收藏偏好族,mms_db,tbl_merchant_favorite_commodity,商家中心数据报表收藏商品表,T2,否,收藏商品,id/commodity_no/merchant_code/login_name/create_time/update_time,通过,—,T2 正确
+C3 查询方案/收藏偏好族,promotion_db,tbl_cms_search_filter,筛选分类表,NORMAL,否,筛选分类,id/filter_no/filter_name/other_type/filter_type/filter_number/create_by_id/create_by_name/create_date,留存复核,次要,筛选配置判 NORMAL 与 §4.3-9 的边界需举证（是否承载投放内容而非查询偏好）
+C3 查询方案/收藏偏好族,promotion_db,tbl_cms_search_base_filter,基础筛选器表,NORMAL,否,基础筛选器,id/filter_name/filter_no/filter_extend_no/filter_position/filter_css/service_type,留存复核,次要,同上
+C3 查询方案/收藏偏好族,promotion_db,tbl_cms_search_filter_condition,筛选条件表,NORMAL,否,筛选条件,id/filter_catalog_id/filter_condition_name/filter_condition_no/filter_extend_no/filter_position/filter_css/filter_condition_number/sort_no/service_type,留存复核,次要,同上
+C3 查询方案/收藏偏好族,promotion_db,tbl_cms_search_filter_content,筛选内容表,NORMAL,否,筛选内容,id/filter_condition_id/orig_filter_content_name/filter_content_name/filter_content_no/sort_no/create_by_id/create_by_name/create_date,留存复核,次要,同上
+C3 查询方案/收藏偏好族,mms_db,tbl_merchant_api_filter,API过滤器表,NORMAL,否,接口过滤器,id/identifier/filter_class/filter_rule/order_no/creator/created/modifier/modified/description,通过,—,NORMAL 可成立（拦截器规则实体，含 filter_class/filter_rule）
+C4 技术中间态/分页批处理,retail_rdc,tid_bill_record_page,单据流水记账分页表,NORMAL,否,单据流水记账分页,id/request_no/batch_no/bill_no/total_page/total_count/page_no/page_size/create_user/create_time,判定错,致命,request_no/batch_no/total_page/total_count/page_no/page_size ＝分页批处理簿记，属 skill 2026-11-10 节「技术中间态强制排除」；本批判 NORMAL。应 EXCLUDE
+C4 技术中间态/分页批处理,mobile_db,tbl_mobile_cms_static_page,无线静态页管理表,NORMAL,否,无线静态页,id/page_name/uri/base_key/version_rel/product_rel/platfrom_rel/paging_rel/page_size/ext_attr_rel,通过,—,静态页内容配置，非中间态
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_analyze_appkey,API报表-appkey时统计表,T1,否,接口调用按应用小时统计,id/app_key/create_time/time_quantum/call_count/valid_call_count/sucess_call_count/fail_call_count/max_frequency/avg_ex_time,通过,—,T1 正确
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_analyze_appkey_day,API报表-appkey日统计表,T1,否,接口调用按应用日统计,id/app_key/create_time/time_quantum/call_count/valid_call_count/sucess_call_count/fail_call_count/max_frequency/order_qty,通过,—,T1 正确
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_analyze_detail,API报表-时统计原数据表,T1,否,接口调用明细统计,id/app_key/api_id/create_time/time_quantum/call_count/valid_call_count/sucess_call_count/fail_call_count/max_frequency,通过,—,T1 正确
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_analyze_interface,API报表-时统计表,T1,否,接口调用按接口小时统计,id/api_id/create_time/time_quantum/call_count/valid_call_count/sucess_call_count/fail_call_count/max_frequency/avg_ex_time,通过,—,T1 正确
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_analyze_interface_day,API报表-日统计表,T1,否,接口调用按接口日统计,id/api_id/create_time/time_quantum/call_count/valid_call_count/sucess_call_count/fail_call_count/max_frequency/avg_ex_time,通过,—,T1 正确
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_monitor_early_warning,API预警统计,T1,否,接口预警统计,id/app_key/time_quantum/warm_appkey_call_count/warm_day_call_count/warm_rate_count/warm_success_count,通过,—,T1 正确
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_analyze_ip,IP连接数-按天存储,NORMAL,否,接口调用IP连接数,id/time_quantum/app_key/ip,留存复核,次要,维度+键无测度，判 NORMAL 尚可，但须说明与 analyze_* 各族差异
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_monitor_invalid_ip,可疑IP列表,NORMAL,否,可疑IP清单,id/time_quantum/doubt_type/ip/invalid_count/last_call_time,口径不一致,重要,time_quantum/doubt_type/ip/invalid_count ＝维度+单一计数，纯指标维度组合→R-A45 应 T1；与同库 6 张 analyze_* 判 T1 不一致
+C5 mms 接口统计观测族,mms_db,tbl_merchant_api_visit_counter,API访问计数器,NORMAL,否,接口访问计数,id/visitor/visitor_ip/visit_count/visit_timestamp,口径不一致,重要,visitor/visitor_ip/visit_count ＝纯计数观测、无业务主体键；与同族 T1 口径不一致，须重核（T1 或 EXCLUDE 择一并说明）
+C6 快照/历史族（R-A42）,crm_gateway,tbl_api_history,发布版本历史表,EXCLUDE,是,无（技术实现表）,id/ver/stage_code/group_id/api_id/history_version/description/is_in_service/created_user/created_time,通过,—,EXCLUDE，且依据已写明「R-A42 快照族不适用（独立发布版本档案）」
+C6 快照/历史族（R-A42）,order_db,tbl_quality_inspection_result_his,质量检验结果历史表,NORMAL,否,质量检验结果历史,id/quality_id/order_sub_no/prod_no/quality_type/apply_no/is_cancel/create_time/update_time,标注缺失,重要,R-A42 要求副本标「时点副本」并挂主表同一 L4；本行 BI/判据层/仲裁依据三处均无标注（主表 order_db.tbl_quality_inspection_result 存在且字段全等）
+C6 快照/历史族（R-A42）,yg_order_db,tbl_quality_inspection_result_his,质量检验结果历史表,NORMAL,否,质量检验结果历史,id/quality_id/order_sub_no/prod_no/quality_type/apply_no/is_cancel/create_time/update_time,标注缺失,重要,未标「时点副本」，主表字段全等
+C6 快照/历史族（R-A42）,order_his_db,tbl_wms_bundle_his,包裹登记历史表,NORMAL,否,包裹登记历史,id/express_code/express_id/warehouse_code/creator/create_date/status/invalid_flag/invalid_person/invalid_date,标注缺失,重要,未标「时点副本」；主表在 yg_order_db（跨库），须在依据中写明主表定位
+C6 快照/历史族（R-A42）,order_his_db,tbl_wms_rejection_quality_inspection_his,拒收质检主表,NORMAL,否,拒收质检单历史,id/inspection_code/rejection_type/order_code/warehouse_id/creator/create_date/approver/approver_date/STATUS,标注缺失,重要,同上，未标「时点副本」
+C6 快照/历史族（R-A42）,retail_mdm,item_sku_his,商品SKU,NORMAL,否,商品SKU时点副本,id/item_no/size_kind/size_no/barcode/status/barcode_status/barcode_type/barcode_no/create_user,通过,—,已标「时点副本」，且字段分叉（与主表 diff≠0）已留痕
+C6 快照/历史族（R-A42）,yg_order_db,tbl_message_send_history,消息发送表历史表,NORMAL,否,消息发送（时点副本）,id/node_type/message_type/business_Id/deal_times/status/message_content/exception_desc/create_time/last_update_date,通过,—,已标「时点副本」，字段 diff=0 已留痕
+C6 快照/历史族（R-A42）,yg_order_db,tbl_message_receive_history,消息接收表历史表,NORMAL,否,消息接收（时点副本）,id/node_type/message_type/deal_times/status/content_type/message_content/exception_desc/create_time/last_update_date,通过,—,已标「时点副本」，字段 diff=0 已留痕
+C6 快照/历史族（R-A42）,yg_order_db,tbl_wms_bundle_his,包裹登记历史表,NORMAL,否,包裹登记历史,id/express_code/express_id/warehouse_code/creator/create_date/status/invalid_flag/invalid_person/invalid_date,标注缺失,次要,未标「时点副本」
+C7 异步任务/队列/同步异常族,retail_mdm,asn_deal_pool,异步单据处理池,EXCLUDE,是,无（技术实现表）,bill_no/target_system/failure_count/queue_status,通过,—,族基准：排队池判 EXCLUDE（技术中间态）
+C7 异步任务/队列/同步异常族,retail_pgs,vr_storage_task,vr转存任务表,NORMAL,否,VR转存任务,vr_code/vr_type/status/times/last_fail_reason/sharding_flag,同族口径不一致,重要,与 asn_deal_pool 同形（状态+失败次数+fail_reason+分片标志）却判 NORMAL，且未过「技术中间态强制排除」；仲裁依据为通用模板句，未说明与 asn_deal_pool 的差异
+C7 异步任务/队列/同步异常族,rpa_db,tbl_rpa_task,RPA任务信息表,NORMAL,否,RPA任务信息,task_type/shop_code/task_detail/task_status/task_result_json,同族口径不一致,重要,采集任务执行态（task_status+task_result_json），与同库 tbl_rpa_processing_result（EXCLUDE）同族不同判，须说明差异
+C7 异步任务/队列/同步异常族,order_db,tbl_wms_sync_error,仓库同步错误异常表,NORMAL,否,仓库同步异常,data_type/data/error_code/error_msg/is_handler,同族口径不一致,重要,同步异常/重试簿记，与 retail_cps.sync_state（EXCLUDE）同族不同判，须说明
+C7 异步任务/队列/同步异常族,yg_order_db,tbl_wms_sync_error,仓库同步错误异常表,NORMAL,否,仓库同步异常,data_type/data/error_code/error_msg/is_handler,同族口径不一致,重要,同上
+C7 异步任务/队列/同步异常族,mms_db,tbl_merchant_api_monitor_lock,api锁定记录,NORMAL,否,接口锁定,app_key/api_id/lock_type/lock_time/lock_status,留存复核,次要,限流锁定记录属观测态，与「技术中间态」边界需举证（当前依据为通用模板句）
+C8 V16 口径缺口（脚本侧）,—,（断言实现）,—,—,—,—,F 值为有序 tuple → 32 对中 3 对漏检,断言覆盖缺口,次要,A6 以 tuple（有序）比对字段集，skill §2.4 要求「英文字段名集」相等；实测漏 3 对（retail_pgs.item↔retail_ssp.item、retail_pgs.lookup↔retail_cps.lookup、barcode.item_sku↔retail_pgs.item_sku），本批三对结论一致故未造成误判，但口径须改 set
+C9 断言恒真（脚本侧）,—,A9／A10,—,—,—,—,"add(..., True, dict(dist))",断言恒真,重要,A9 处置分布、A10 继承通道分布以常量 True 作判据（R-2 恒真式），实测列只是快照，不构成断言；须改为与期望分布逐一比较
+C9 断言恒真（脚本侧）,—,A11,—,—,—,—,"sum(1 for r if r[""_shard""])==len(out)",断言恒真,次要,只验「每行都有片号」，未验各片行数与 S0 分派表一致（实测一致，但断言不覆盖该事实）；建议改为逐片行数对账
+C9 断言恒真（脚本侧）,—,A8,—,—,—,—,"v not in (NORMAL,T1,T2,EXCLUDE)",断言弱化,次要,只验枚举合法，未验「剥前缀后逐字等于存档原值」（实测 434 行还原成立，但断言不覆盖）
