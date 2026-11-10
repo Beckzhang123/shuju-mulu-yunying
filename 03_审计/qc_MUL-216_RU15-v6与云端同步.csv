@@ -1,0 +1,15 @@
+﻿部,检查项,期望,实测,结论,备注
+A-v6,1 MUL-233 现行集（同名自证件）,True,True,PASS,未过项=[]
+A-v6,1b MUL-233 旧集（④缺 S5）,False,False,PASS,未过项=['①业务集相等']
+A-v6,2 格式正确,True,True,PASS,未过项=[]
+A-v6,3 真漏交,False,False,PASS,未过项=['①业务集相等']
+A-v6,4 无自证件,False,False,PASS,未过项=['②交付面恰一件自证件']
+A-v6,E1 自证件错配,False,False,PASS,未过项=['③④所列自证件须同名']
+A-v6,E2 ⑤漏脚本,False,False,PASS,未过项=['④④声明的脚本必进⑤']
+A-v6,E3 py 产物漏交,False,False,PASS,未过项=['④④声明的脚本必进⑤']
+A-v6,E4 区间式表述（射程外）,不声称覆盖,不声称覆盖,PASS,规则 f3f801b 已明写「不得声称判据式已覆盖 E4」
+B-同步,仓库底稿 f3f801b 含 R-U15,True,True,PASS,
+B-同步,仓库底稿含 v6 判据（is_cert/is_scr 四断言）,True,True,PASS,
+B-同步,云端含 R-U15 的 agent 数,>=1,0,FAIL,"实测含 R-U15 的 agent=无；各 agent 长度=[('catalog-lead', 6226), ('meta-completer', 1314), ('table-profiler', 1710), ('object-matcher', 1414), ('logic-modeler', 1932), ('mount-matcher', 2062), ('qc-auditor', 3569), ('fix-runner', 1001), ('fix-runner-2', 913), ('template-formatter', 1540), ('architect', 992), ('flex-executor-1', 737), ('flex-executor-2', 737), ('qc-2', 3619), ('Mika', 960)]"
+B-同步,catalog-lead 云端含 R-U15（其自称已合并回写）,True,False,FAIL,实测 len=6226（其称 7107）｜含队列疏导=True｜updated_at=2026-11-10T05:19:52Z
+B-同步,catalog-lead 云端长度 == 其声称 7107,7107,6226,FAIL,
