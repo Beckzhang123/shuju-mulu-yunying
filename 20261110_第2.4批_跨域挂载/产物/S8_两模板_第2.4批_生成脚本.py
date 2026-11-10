@@ -133,7 +133,7 @@ _missing = [k for k in _need if k not in _rules_txt]
 _disc = git_bytes((subprocess.run(["git", "log", "-1", "--format=%h", "--", "05_技能底稿/通用执行纪律.md"],
                                   cwd=REPO, capture_output=True, text=True).stdout.strip(),
                    "05_技能底稿/通用执行纪律.md")).decode("utf-8")
-for _dk in ("R-U33", "R-U39"):
+for _dk in ("R-U33", "R-U39", "R-U40"):
     if _dk not in _disc:
         _missing.append(f"{_dk}(通用执行纪律)")
 asm("AS-18", "规则引用闭合（现行正本执行·pin 漂移登记）", len(_missing) == 0,
@@ -1068,8 +1068,8 @@ asm("AS-12", "交付目录同步（重出同名件覆盖＋卷2）", _sync_ok,
 # ---------- R-U33 包级凭证刷新（内容静止后置·件数逐一相等） ----------
 _delfp = os.path.join(REPO, DELIV)
 _xlsx_files = sorted(fn for fn in os.listdir(_delfp) if fn.endswith(".xlsx"))
-# 必改5（MUL-284 QC FAIL@595f8b9）：件数断言去硬编码（交付目录现含 2.5 批 4 件@d1551c5·共 16 件），md5 全量现算；
-# 2.2 三件行数列按盘上现测补齐（声明 499/318 陈旧值销项·实际 498/475/32），2.4 两卷仍自报 296/326。
+# 必改5→ADJ-135 保留态：2.2 三件行数（498/475/32 盘上现测）已随 f79937b 刷入清单/声明·裁定保留不回退；
+# 本 run 起清单刷新改「谁改件谁刷行」（ADJ-135 硬条件）·2.2 行非本单所有仅测不刷。
 _l45_rows = {"L4L5变更申请_第2.4批_卷1.xlsx": 296, "L4L5变更申请_第2.4批_卷2.xlsx": 326,
              "L4L5变更申请_第2.2批_卷1.xlsx": None, "L4L5变更申请_第2.2批_卷2.xlsx": None,
              "L4L5变更申请_第2.2批_卷3.xlsx": None}
@@ -1077,21 +1077,31 @@ for _k in [k for k, v in _l45_rows.items() if v is None]:
     _wsz = load_xlsx_from_bytes(open(os.path.join(_delfp, _k), "rb").read())["变更申请明细"]
     _l45_rows[_k] = sum(1 for row in _wsz.iter_rows(min_row=2, values_only=True) if any(v is not None for v in row))
 _md5_path = os.path.join(REPO, DELIV_MD5)
+# ADJ-135 §一 硬条件（R-U40②）：谁改件谁刷行·禁由他批代刷——本单只刷自有权行（2.4 三件＝本单重出件），
+# 其余行（2.1/2.2/2.3/2.5）逐字承继禁改写，且不为批外新件增行（2.5 卷4/卷5 由 2.5 批交付时自增）；
+# 整目录「消除漂移」式刷新停用（ADJ-131④ 禁止面收窄＝禁刷消除漂移凭证·允许刷正被修改件凭证）。
+_OWNED_XLSX = ("L3变更申请_第2.4批.xlsx", "L4L5变更申请_第2.4批_卷1.xlsx", "L4L5变更申请_第2.4批_卷2.xlsx")
+_md5_rows_in = [r for r in csv.reader(open(_md5_path, encoding="utf-8-sig")) if r and r[0]]
+assert set(_OWNED_XLSX) <= {r[0] for r in _md5_rows_in}, "md5清单缺本单所有行（首建面须由建批自建）"
+_md5_rows_out = []
+for _fn, _n, _m in [(r[0], r[1], r[2] if len(r) > 2 else "") for r in _md5_rows_in]:
+    if _fn in _OWNED_XLSX:
+        with open(os.path.join(_delfp, _fn), "rb") as fh:
+            _m = hashlib.md5(fh.read()).hexdigest()
+        _n = str(_l45_rows.get(_fn, _n))
+    _md5_rows_out.append([_fn, _n, _m])
 with open(_md5_path, "w", newline="", encoding="utf-8-sig") as f:
-    w = csv.writer(f)
-    for fn in _xlsx_files:
-        n_rows = ""
-        if fn in _l45_rows:
-            n_rows = _l45_rows[fn]
-        with open(os.path.join(_delfp, fn), "rb") as fh:
-            m = hashlib.md5(fh.read()).hexdigest()
-        w.writerow([fn, n_rows, m])
-_md5_listed = [r[0] for r in list(csv.reader(open(_md5_path, encoding="utf-8-sig")))]
-asm("R-U33", "包级凭证刷新（md5清单·件数逐一相等）", _md5_listed == _xlsx_files,
-    f"md5清单 列 {len(_md5_listed)} 件＝交付目录实存 xlsx {len(_xlsx_files)} 件（逐一相等·ADJ-128·逐件 md5 现算；2.5 批 4 件@d1551c5 盘上现算留痕·内容归 2.5 批交付席）；"
-    f"行数列自报：2.4 卷1/卷2={_l45_rows['L4L5变更申请_第2.4批_卷1.xlsx']}/{_l45_rows['L4L5变更申请_第2.4批_卷2.xlsx']}·"
-    f"2.2 三件盘上现测={_l45_rows['L4L5变更申请_第2.2批_卷1.xlsx']}/{_l45_rows['L4L5变更申请_第2.2批_卷2.xlsx']}/{_l45_rows['L4L5变更申请_第2.2批_卷3.xlsx']}（必改5·声明陈旧值 499/318 销项）；"
-    f"2.1/2.3 件内容零改动·md5 按盘上现算刷新")
+    csv.writer(f).writerows(_md5_rows_out)
+_md5_owned_ok = True
+for _fn, _n, _m in _md5_rows_out:
+    if _fn in _OWNED_XLSX:
+        with open(os.path.join(_delfp, _fn), "rb") as fh:
+            _md5_owned_ok = _md5_owned_ok and hashlib.md5(fh.read()).hexdigest() == _m
+        _md5_owned_ok = _md5_owned_ok and _n == str(_l45_rows.get(_fn, ""))
+asm("R-U33", "包级凭证刷新（谁改件谁刷行·ADJ-135 硬条件·本单只刷自有权行）", _md5_owned_ok and len(_md5_rows_out) == len(_md5_rows_in),
+    f"md5清单 {len(_md5_rows_out)} 行原样承继（2.1/2.2/2.3/2.5 行逐字未动·含 2.5 四件行＝其盘上已改值由 2.5 批自刷·禁他批代刷；2.5 卷4/卷5 新件行由 2.5 批自增）；"
+    f"本单自有权行实测：2.4 卷1/卷2 md5＝盘上现算且行数自报 {_l45_rows['L4L5变更申请_第2.4批_卷1.xlsx']}/{_l45_rows['L4L5变更申请_第2.4批_卷2.xlsx']}·L3 2.4 同步现算；"
+    f"2.2 三件行数自报 {_l45_rows['L4L5变更申请_第2.2批_卷1.xlsx']}/{_l45_rows['L4L5变更申请_第2.2批_卷2.xlsx']}/{_l45_rows['L4L5变更申请_第2.2批_卷3.xlsx']}（ADJ-135 保留态·本单不属改件不再刷）")
 
 _eff_path = os.path.join(REPO, DELIV_EFF)
 _eff = open(_eff_path, encoding="utf-8").read()
@@ -1113,14 +1123,19 @@ if _22_old in _eff:
 _eff_lines = _eff.rstrip("\n").split("\n")
 if not any("L4L5变更申请_第2.4批_卷2.xlsx" in ln for ln in _eff_lines):
     _eff_lines.append("| L4L5变更申请_第2.4批_卷2.xlsx | 326 | **重出实件·新增卷**（候选上卷预审版·R-D1 待终检，未过检前禁导入平台） | MUL-284 |")
+# ADJ-135 §一/§五.3：凭证覆盖对象显式化（16 件＝2.1～2.5 五批·非单批）＋「谁改件谁刷行」硬条件（R-U40② 配套）
+if not any("凭证覆盖 16 件" in ln for ln in _eff_lines):
+    _eff_lines.append("> 凭证覆盖 16 件＝第2.1～2.5 五批全部 xlsx，非单批清单（ADJ-135）；配套硬条件「谁改件谁刷行」（R-U40②）：此后各批刷新自己修改件的对应行并注明 @commit，禁由他批代刷。")
 with open(_eff_path, "w", encoding="utf-8") as f:
     f.write("\n".join(_eff_lines) + "\n")
-asm("R-U33", "包级凭证刷新（有效性声明 2.4 行更新＋2.2 行数刷新·必改5）", ("重出实件" in _eff) and ("空表降级档" not in _eff)
+asm("R-U33", "包级凭证刷新（有效性声明 2.4 行更新＋2.2 行数保留态·ADJ-135）", ("重出实件" in _eff) and ("空表降级档" not in _eff)
     and ("499／318" not in _eff) and ("／".join(str(_l45_rows[k]) for k in
-    ("L4L5变更申请_第2.2批_卷1.xlsx", "L4L5变更申请_第2.2批_卷2.xlsx", "L4L5变更申请_第2.2批_卷3.xlsx"))) in _eff,
-    f"声明头＋2.4 三行改判「重出实件·R-D1 待终检」；2.2 三件行数按盘上现测刷新为 "
+    ("L4L5变更申请_第2.2批_卷1.xlsx", "L4L5变更申请_第2.2批_卷2.xlsx", "L4L5变更申请_第2.2批_卷3.xlsx"))) in _eff
+    and any("凭证覆盖 16 件" in ln for ln in _eff_lines),
+    f"声明头＋2.4 三行改判「重出实件·R-D1 待终检」；2.2 三件行数按盘上现测保留为 "
     f"{_l45_rows['L4L5变更申请_第2.2批_卷1.xlsx']}／{_l45_rows['L4L5变更申请_第2.2批_卷2.xlsx']}／{_l45_rows['L4L5变更申请_第2.2批_卷3.xlsx']}"
-    f"（陈旧值 499／318 销项·卷3 存在已体现）；2.1/2.3 行零旁损（ADJ-101/99/100/103 原文保留）")
+    f"（ADJ-135 §一 裁定保留不回退·ADJ-131④ 禁止面收窄＝禁刷「消除漂移」凭证·允许刷「正被修改件」凭证）；凭证覆盖对象显式化：16 件＝2.1～2.5 五批·非单批＋「谁改件谁刷行」硬条件（R-U40②）；"
+    f"2.1/2.3 行零旁损（ADJ-101/99/100/103 原文保留）")
 
 # ---------- AS-12 md5 回读（7 件先回读·S9 断言后落盘再入 md5 面） ----------
 _out_files = [OUT_L3, OUT_451, OUT_452, OUT_ZH, OUT_SM, OUT_V1, OUT_V2]
