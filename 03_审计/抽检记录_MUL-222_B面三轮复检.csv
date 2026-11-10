@@ -1,0 +1,48 @@
+﻿抽检源,commit,基版,对象,核对项,结论,实测
+A0,7bfed20,7622f80/1f2f91b,7bfed20,交付 commit 本容器独立取证,相符,git cat-file -e rc=0
+A0,7bfed20,7622f80/1f2f91b,7bfed20,开工基线两件均为祖先,相符,7622f80=True 1f2f91b=True
+边界,7bfed20,7622f80/1f2f91b,7bfed20,变更件数 7（6M+1D）,相符,"7 件：['D', 'M', 'M', 'M', 'M', 'M', 'M']"
+边界,7bfed20,7622f80/1f2f91b,卷1,预期零改动（不在 commit 内）,相符,在 commit 内=False
+边界,7bfed20,7622f80/1f2f91b,SP3 终裁,禁改件零改动,相符,在 commit 内=False
+N5,7bfed20,7622f80/1f2f91b,03_审计 旧路径,有 D 条目（真 git rm）,相符,D=['03_审计/修复记录_MUL-222_B面修复轮.csv']
+N5,7bfed20,7622f80/1f2f91b,批内副本,唯一存留,相符,批内存在=True
+边界,7bfed20,7622f80/1f2f91b,四件禁改件,区间内零改动,相符,空（零改动）
+卷1,7bfed20,7622f80/1f2f91b,变更申请明细,与 7622f80 逐格相等（多重集）,相符,70 vs 70 行，相等=True
+Z-1,7bfed20,7622f80/1f2f91b,卷1 md5,工作树 == 7622f80 blob,相符,3c99c8b3 vs 3c99c8b3
+判定CSV,7bfed20,7622f80/1f2f91b,序1-8,变更面 == 声明面（N1/B-4 序6/7；N3/N4 序8）,相符,"{'6': ['段3实测·归位唯一性', '行处置'], '7': ['段3实测·归位唯一性', '行处置'], '8': ['段3实测·归位唯一性', '新结论', '行处置', '依据规则']}"
+N4,7bfed20,7622f80/1f2f91b,判定CSV 新结论,全列 ∈ 既有枚举，无自由文本,相符,"{'降 EXCLUDE（暂缓）': 4, '降 T2 挂靠': 2, '保留新建': 1, '降 EXCLUDE': 1}"
+N1,7bfed20,7622f80/1f2f91b,判定CSV 序6/序7 行处置,无「L1/L2/L3 改挂」前段,相符,序6含改挂=False；序7含改挂=False
+N1,7bfed20,7622f80/1f2f91b,判定CSV 序6/序7 行处置,判据文字保留（无自然键／交集=0／维度模型不同构）,相符,无自然键=True 交集=0:True 维度不同构:True
+B-4,7bfed20,7622f80/1f2f91b,判定CSV 序6/序7 段3,挂点补「T6 时点值·挂点不适用」,相符,序6=True；序7=True
+B-4,7bfed20,7622f80/1f2f91b,判定CSV 序8 段3,B-4 同口径时点值限定（序6/7 已加）,不符,序8 挂点列='—' 且段3 仍写「业务事实宿主为在册「线上订单」」= True
+B-4,7bfed20,7622f80/1f2f91b,判定CSV 序8 段3,R-A42 随主表同挂＋R-A36① 已标废止,相符,随主表同挂=True 已废止=True
+N3,7bfed20,7622f80/1f2f91b,判定CSV 序8 行处置,R-N39 理由更正＋属性面不足＋旧「宿主不成立」理由已去,相符,R-N39=True 属性面=True 旧理由=False
+N3,7bfed20,7622f80/1f2f91b,判定CSV 序8 依据规则,主引 R-N27＋R-N39；R-A36③ 仅出现于废止尾句,相符,主引=R-N27(属性面不足·英文名交集仅 2 公共字段)＋R-N39(挂载列空≠宿主不存在·base_rate>30% 不采信)＋R-N12 段3｜尾=撤回挂靠随 SP3 暂缓（上游锚 1f2f91b·G-1 归 MUL-231；原 R-A36 分支③ 判据与 R-N25
+移出CSV,7bfed20,7622f80/1f2f91b,全表,87→94 行、列结构不变、序号 1..94 连续,相符,87→94，序号 1..94
+零旁损,7bfed20,7622f80/1f2f91b,移出CSV 前 87 行,除序号外逐字段保真,相符,87/87
+N2,7bfed20,7622f80/1f2f91b,序82-94,撤回组 13 行全量落痕（6 暂缓＋7 留痕），含 L4 行,相符,"13 行，L4行=1，L5=['APP_KEY', 'BUSINESS_TYPE', 'ID', 'MESSAGE', 'ORDER_NO', 'SHOP_ID', 'STATUS', 'SYNC_REMARK', 'SYNC_STATUS', 'SYSTEM', 'create_time', 'update_time']"
+移出CSV,7bfed20,7622f80/1f2f91b,分类值域,新增 4 个「留痕」类（告知项）,相符,"{'技术中间态/无业务归属': 18, '归档副本(R-A36①)': 1, 'R-N24-同码异义待证': 19, 'EXCLUDE-无宿主（R-N11 段2②/R-N27）': 16, 'EXCLUDE-无宿主（R-N23 继承段3/R-N27）': 27, '暂缓（SP3单列）': 6, '销行留痕（L4 行不新建·撤回组）': 1, 'R-N25-查重删除（留痕·不入暂缓清单）': 3, 'R-N21-同义删除（留痕·不入暂缓清单）': 2, '撤回随组留痕（M4：ORDER_NO↔business_code 同义不成立）': 1}"
+暂缓清单,7bfed20,7622f80/1f2f91b,全表,225 行、键集合不变、dup=0、序号 1..225 连续,相符,225 行，键同=True，dup=0
+暂缓清单,7bfed20,7622f80/1f2f91b,序号,零重排零重编号（相对 1f2f91b）,相符,序号变动行数=0
+暂缓清单,7bfed20,7622f80/1f2f91b,变更面,13 行声明列变更，无旁及列,相符,"{('原因说明',): 3, ('暂缓原因分类', '原因说明', '终裁/建议L3', '还缺什么', '后续承接'): 4, ('原因说明', '终裁/建议L3'): 2, ('终裁/建议L3',): 4}"
+B-1,7bfed20,7622f80/1f2f91b,lead 指定 10 行,死名全部清空,相符,残留 0 行 []
+B-2,7bfed20,7622f80/1f2f91b,btc 族 4 行,终裁L3=复用在册「质检项目信息」＋无「缺宿主」＋未消化 0,相符,btc_test_item:复用在册「质检项目信息」；btc_test_item:复用在册「质检项目信息」；btc_test_item_category:复用在册「质检项目信息」；btc_test_item_category:复用在册「质检项目信息」
+B-2,7bfed20,7622f80/1f2f91b,btc_test_item,消化账目 16＝同名7＋同义4＋补录5,相符,MUL-222 B3 已消化（QC FAIL 01a1c6c4 B-2＋lead B-2）：16 字段＝在册同名 7（id/category_no/create
+B-2,7bfed20,7622f80/1f2f91b,btc_test_item_category,消化账目 10＝同名8＋重复2·补录0,相符,MUL-222 B1#1 已消化（R-A40 字典三层·属性级并入）：10 字段＝在册同名 8（id/category_no/category_name/rem
+B-3,7bfed20,7622f80/1f2f91b,5 行,处置类未改（定性不动）＋原因说明含承载面待定对齐句,相符,im_msg_config_rece:NORMAL/True；im_msg_config_rece:NORMAL/True；im_msg_config_rece:NORMAL/True；platform_push_mess:NORMAL/True；platform_push_mess:NORMAL/True
+B-2,7bfed20,7622f80/1f2f91b,btc_test_item 16 字段,独立复算 16＝同名7＋同义4＋补录5,相符,"16＝7＋4＋5｜补录=['cnas_flag', 'del_flag', 'detection_limit', 'enable_flag', 'experiment_type']"
+B-2,7bfed20,7622f80/1f2f91b,btc_test_item_category 10 字段,独立复算 10＝同名8＋重复2（补录0）,相符,"10＝8＋2｜非同名=['del_flag', 'enable_flag']"
+P1,7bfed20,7622f80/1f2f91b,暂缓清单 platform_push×2 终裁/建议L3,与锚定上游 1f2f91b 的 SP3 终裁一致,不符,清单格=未定（S5 v3 定性=挂靠NORMAL·L4 落点待 MUL-231 G-1）｜SP3@1f2f91b=暂缓（SP3单列）｜同行暂缓原因分类=SP3-无在册宿主
+Q2,7bfed20,7622f80/1f2f91b,lead 第2题 补 6 键,是否已在子基线内（执行席问「未列入 8 件边界」）,相符,5be4559 中 6/6｜1f2f91b 中 6/6｜7bfed20 中 6/6
+B0,7bfed20,7622f80/1f2f91b,SP3 序206/215 @1f2f91b,终裁=暂缓（SP3单列）,相符,206=暂缓（SP3单列）｜215=暂缓（SP3单列）
+上游一致性,7bfed20,7622f80/1f2f91b,SP3 @HEAD,真源当前是否仍为暂缓（观测）,相符,暂缓（SP3单列） / 
+B-5,7bfed20,7622f80/1f2f91b,自证件,断言行数 == 评论声称 22,相符,22 行，PASS=22
+P2,7bfed20,7622f80/1f2f91b,自证件 A5,幂等断言操作数非空（verify 路径可失败）,不符,"before=None after=('35541752', '420f0b9d', 'bb653be0')"
+B-5,7bfed20,7622f80/1f2f91b,注入表,4/4 转红，且转红断言号具体,相符,4 行
+N7,7bfed20,7622f80/1f2f91b,承载数（挂靠*＋新建*＋降T2挂靠）,lead 要求「按 48 口径自证」——自证件是否给出承载数,不符,5be4559=53｜1f2f91b=51｜7bfed20=51｜自证件含承载数=False
+N7,7bfed20,7622f80/1f2f91b,承载数口径差,子基线漂移致 48→51（1f2f91b 新增 3 行 新建L4（关系型配置））,相符,"5be4559 分布式={'EXCLUDE（出流程）': 15, '暂缓（SP3单列）': 182, '挂靠在册L4': 42, '降T2挂靠': 5, '新建L3+新建L4': 4, '挂靠NORMAL': 2}｜1f2f91b 分布式={'EXCLUDE（出流程）': 15, '暂缓（SP3单列）': 184, '挂靠在册L4': 42, '降T2挂靠': 2, '新建L3+新建L4': 4, '新建L4（关系型配置）': 3}"
+P3,7bfed20,7622f80/1f2f91b,自证件 A7（B-5 点名）,A7 已删除，其内容由 A8 以可判形态承接且标注不作判定支撑,相符,"A7 存续=False｜A8 实测=git diff rc=0｜A8 含""不作判定支撑""=True"
+N8,7bfed20,7622f80/1f2f91b,自证件 22 条,无操作数的恒真断言（R-U5/ADJ-137）,不符,"3 条：['A1-主-b', 'A5', 'B6-1']"
+O1,7bfed20,7622f80/1f2f91b,暂缓清单 @1f2f91b,U+FFFD 坏字符行数（5be4559 为 0，非本单引入）,相符,5be4559=0 处 / 1f2f91b=42 处 / 7bfed20=42 处
+O2,7bfed20,7622f80/1f2f91b,暂缓清单 剩余死名,B-1 清单外另有 6 行死名（1f2f91b 引入，转 MUL-307）,相符,"6 行 [('asn_deal_pool', 'scs_qms', '214'), ('asn_deal_pool_ok', 'scs_qms', '215'), ('bas_billing_unit', 'db_scm', '211'), ('bas_billing_unit_new', 'db_scm', '212'), ('por_automate_position_info', 'portal', '219'), ('por_automate_primitive_position', 'portal', '220')]"
+O3,7bfed20,7622f80/1f2f91b,B-1 同类死名（清单外 6 行）,5be4559 已正确 → 1f2f91b 被写回死名（上游回归，非本单）,相符,"6 行：[('bas_billing_unit', 'db_scm', '不适用（R-A41 EXCLUDE）', '开票单位信息'), ('bas_billing_unit_new', 'db_scm', '不适用（R-A41 EXCLUDE）', '开票单位信息'), ('asn_deal_pool', 'scs_qms', '', '异步单据处理信息'), ('asn_deal_pool_ok', 'scs_qms', '', '异步单据处理信息'), ('por_automate_position_info', 'portal', '不适用（R-A41 EXCLUDE）', '岗位矩阵信息'), ('por_automate_primitive_position', 'portal', '不适用（R-A41 EXCLUDE）', '岗位定义信息')]"
