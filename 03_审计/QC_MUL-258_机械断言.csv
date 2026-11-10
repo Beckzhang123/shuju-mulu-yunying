@@ -1,0 +1,73 @@
+﻿gate,item,measured,expect,verdict
+G1,v2 行数,250,250,PASS
+G1,"v2 (库,表) 去重数",250,250,PASS
+G1,键集对称差 |A△B|,0,0,PASS
+G1,键重复(基线/v2),0/0,0/0,PASS
+G2,终裁结论分布,"{'暂缓（SP3单列）': 190, '挂靠在册L4': 49, '新建L3+新建L4': 4, 'EXCLUDE（出流程）': 7}",枚举闭合,PASS
+G2,「待定」出现数,0,0,PASS
+G2,关键列空值,"{'数据库名': 0, '表英文名称': 0, '表中文名称': 0, '所属BI业务项': 0, 'S2处置类': 0, '终裁结论': 0, '终裁通道': 0, '置信度': 0}",全 0,PASS
+G3,M7 六行实测分,"{'26': '0.3973', '43': '0.3973', '46': '0.3674', '83': '0.3278', '160': '0.4075', '165': '0.3221'}",见派发单表,PASS
+G3,全句扫描 X>=Y 且同句含 <Y 的行数,3,0,FAIL
+G3,  命中 序83,scs_scm.cp_cooperation_case X=0.3278 vs <0.3,—,FAIL
+G3,  命中 序160,db_uc_scm.bl_wms_welfare_shoe_in X=0.4075 vs <0.3,—,FAIL
+G3,  命中 序165,db_uc_scm.bl_wms_welfare_shoe_in_dtl X=0.3221 vs <0.3,—,FAIL
+G4,"簇规模==""121"" 行数",0,0,PASS
+G4,技术表行数（BI项=无（技术实现表））,121,—,PASS
+G4,技术表簇规模分布,{'': 121},口径一致,PASS
+G4,技术表承接链含加注行数,121/121,全部加注,PASS
+G4,全表文本含「121」行数（INFO·非占位）,121,仅注释可接受,PASS
+G5,M2 序24 scs_cpp.nc_org_orgs 残留「引用2.2批」,False,False,PASS
+G5,  M2 序24 终裁结论/L4,挂靠在册L4／NC项目组织名录信息／新建（本批）,—,PASS
+G5,M2 序39 scs_master_data.nc_org_orgs 残留「引用2.2批」,True,False,FAIL
+G5,  M2 序39 终裁结论/L4,挂靠在册L4／NC项目组织名录信息／新建（本批）,—,PASS
+G5,M2 两表结论/L4 一致,True,True,PASS
+G6,M5 scs_cpp.nc_org_orgs 簇规模,2,2,PASS
+G6,M5 scs_cpp.nc_org_orgs 分类含「同簇双表·R-A30」,False,True,FAIL
+G6,M5 scs_cpp.nc_org_orgs 结论不变(应暂缓),挂靠在册L4,暂缓*,FAIL
+G6,M5 scs_cpp.project_spare_part 簇规模,2,2,PASS
+G6,M5 scs_cpp.project_spare_part 分类含「同簇双表·R-A30」,True,True,PASS
+G6,M5 scs_cpp.project_spare_part 结论不变(应暂缓),暂缓（SP3单列）,暂缓*,PASS
+G6,M5 scs_master_data.project_spare_part 簇规模,2,2,PASS
+G6,M5 scs_master_data.project_spare_part 分类含「同簇双表·R-A30」,True,True,PASS
+G6,M5 scs_master_data.project_spare_part 结论不变(应暂缓),暂缓（SP3单列）,暂缓*,PASS
+G7,sysmgt 行数,4,4,PASS
+G7,M4 序246 sysmgt_authorization,暂缓（SP3单列）｜MUL-223-M4 上游否决回退（R-N12 段3）,暂缓,PASS
+G7,  M4 序246 通道标上游否决回退,True,True,PASS
+G7,M4 序247 sysmgt_privilege,暂缓（SP3单列）｜MUL-223-M4 上游否决回退（R-N12 段3）,暂缓,PASS
+G7,  M4 序247 通道标上游否决回退,True,True,PASS
+G7,M4 序248 sysmgt_resource_category,暂缓（SP3单列）｜MUL-223-M4 上游否决回退（R-N12 段3）,暂缓,PASS
+G7,  M4 序248 通道标上游否决回退,True,True,PASS
+G7,M4 序249 sysmgt_user,暂缓（SP3单列）｜MUL-223-M4 上游否决回退（R-N12 段3）,暂缓,PASS
+G7,  M4 序249 通道标上游否决回退,True,True,PASS
+G8,S5 四类分布,"{'暂缓': 190, '挂靠': 49, '新建': 4, 'EXCLUDE': 7}",—,PASS
+G8,S2 行数,292,292,PASS
+G8,S5∪S4 行数,266,—,PASS
+G8,S2∖(S5∪S4) 键数,26,解释为EXCLUDE,PASS
+G8,S2 键集差 (并集−S2),0,0,PASS
+G8,S5 挂靠+新建 计数,53,53,PASS
+G8,四类闭合式 挂靠+新建+暂缓+EXCLUDE,49+4+190+7=250,292,FAIL
+G9,暂缓清单 v2 行数,223,223,PASS
+G9,暂缓清单 处置类分布,"{'NORMAL': 190, 'EXCLUDE': 33}",—,PASS
+G9,暂缓清单 键去重数,223,223,PASS
+G9,暂缓原因分类 空值,0,0,FAIL
+G9,暂缓原因分类 分布,"{'SP3-属性证据不足（同簇双表）': 16, 'SP3-属性证据不足（单表簇）': 116, 'SP3-R-A39增强后仍不足': 54, 'SP3-上游否决·S5无新增证据': 4, 'EXCLUDE-技术表出流程（R-A21）': 33}",—,PASS
+G9,暂缓清单 vs S5暂缓 差（清单独有）,26,0,FAIL
+G9,S5暂缓 未入清单 行数,0,0,PASS
+G9,105→223 Δ,223-105=118,118,PASS
+G9,原105 转出数,25,25,PASS
+G9,原105 保留数,80,26,FAIL
+G9,新增行数,143,143,PASS
+G9,闭合 105-25+143,223,223,PASS
+G9,原105 转出去向,{'挂靠在册L4': 25},—,PASS
+G9,新增行 来源站×结论,"{'暂缓（SP3单列） / S5 v2（MUL-222降T2）': 14, '暂缓（SP3单列） / S5 v2': 122, 'EXCLUDE（出流程） / S5 v2': 7}",—,PASS
+G10,交付 commit 改动件数,7,7,PASS
+G10,  改动件,20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv,—,PASS
+G10,  改动件,20261109_第2.3批_跨域挂载/产物/暂缓清单_S8_第2.3批.csv,—,PASS
+G10,  改动件,20261109_第2.3批_跨域挂载/审计/S5重定_MUL223.csv,—,PASS
+G10,  改动件,20261109_第2.3批_跨域挂载/审计/S5重定_MUL223_执行脚本.py,—,PASS
+G10,  改动件,20261109_第2.3批_跨域挂载/审计/S5重定_MUL223_自证件.csv,—,PASS
+G10,  改动件,20261109_第2.3批_跨域挂载/审计/_S5重定_基线快照.csv,—,PASS
+G10,  改动件,20261109_第2.3批_跨域挂载/审计/_S5重定_暂缓基线快照.csv,—,PASS
+G10,禁改件被改数,0,0,PASS
+G11,审计表 行数,156,156,PASS
+G11,审计表 待定/空动作,0,0,PASS
