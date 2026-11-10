@@ -113,6 +113,17 @@ def strip_tail(v: str) -> str:
     return s
 
 
+def clean_cn_name(s: str) -> str:
+    """L5 中文名取值前清洗（MUL-217 必改-3·S9 终检裁定书§三修法）：
+    1) 内嵌换行折叠（\\n、\\r 连同贴邻空白一并去除）；2) 折叠后若 前半==后半
+    （偶数长度且对半相同）取前半。幂等：净化名再入零变更。"""
+    s = re.sub(r"\s*[\r\n]+\s*", "", s)
+    n = len(s)
+    if n % 2 == 0 and n > 0 and s[: n // 2] == s[n // 2:]:
+        s = s[: n // 2]
+    return s
+
+
 def purify_l5(v: str, l5reg: set):
     """三分法（R-N6·ADJ-42 执行口径，同 2.2批 v2+ 脚本）：
     A 整串∈在册 L5 → 原样填禁剥；无禁用字符 → 合规直填；
@@ -374,7 +385,7 @@ def main():
     for idx, r in enumerate(attr, 1):
         if r["归属类型"] == EXCL_TYPE:
             continue
-        fill, disp, basis = purify_l5(r["字段中名"].strip(), l5reg)
+        fill, disp, basis = purify_l5(clean_cn_name(r["字段中名"].strip()), l5reg)
         ledger.append(OrderedDict(
             表名=r["表英文名称"], 库=r["数据库名"], 字段英文名=r["字段英文名"], 原名=r["字段中名"],
             填入名=fill, 处置=disp, 依据=basis, S5行=f"S5_属性级归属明细.csv 第{idx}行"))
@@ -436,6 +447,17 @@ def main():
         residues.extend(res)
         assert_eq(f"A17卷{vi}", f"卷{vi} 落位 2..{1+len(rows12)}≤500 且预填残留=0",
                   True, 1 + len(rows12) <= 500 and not res)
+    # A18 名称纯度补判（MUL-217 必改-3·S9 终检裁定书§三：A5 禁用字符不查换行/重复，
+    # 本次 4 行「品牌名称品牌名称」自 43 条自证与 S9 闸门双双漏检的逃逸点；对回读矩阵全量判）
+    def _half_dup(s: str) -> bool:
+        t = str(s); n = len(t)
+        return n % 2 == 0 and n > 0 and t[: n // 2] == t[n // 2:]
+    name_cells = [(vi, i + 2, c) for vi, mat in enumerate(mats, 1) for i, r in enumerate(mat)
+                  for c in (5, 8) if r[c - 1]]
+    nl_bad = [(vi, rw, c) for vi, rw, c in name_cells if re.search(r"[\r\n]", str(mats[vi - 1][rw - 2][c - 1]))]
+    dup_bad = [(vi, rw, c) for vi, rw, c in name_cells if _half_dup(str(mats[vi - 1][rw - 2][c - 1]))]
+    assert_eq("A18a", "名称列(F/I)禁内嵌换行·全交付面回读矩阵", 0, len(nl_bad))
+    assert_eq("A18b", "名称列(F/I)禁前半==后半重复名·全交付面回读矩阵", 0, len(dup_bad))
     l3_out = PROD / "L3变更申请_第2.1批.xlsx"
     shutil.copy(TPL3, l3_out)
     wb = openpyxl.load_workbook(l3_out)
