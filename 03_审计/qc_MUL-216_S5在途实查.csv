@@ -1,0 +1,9 @@
+﻿检查项,期望,实测,结论,备注
+S5 行数守恒,1377,1377,PASS,
+「不挂载（时点副本·R-A35 A1）」行数,0,0,PASS,
+副本行数,231,231,PASS,
+副本归属L4·渠道现货锁库结果,180,180,PASS,
+副本归属L4·分配池共享设置,51,51,PASS,
+L4归并 序3 不含「判 EXCLUDE」,False,False,PASS,3 对 _his 表族（ic_channel_lock_his／ic_channel_lock_book_his 各 3 库）字段集与主表 diff=0 → 按
+L4归并 序4 不含「判 EXCLUDE」,False,True,FAIL,ic_sharing_ratio_brand_his（3 库）diff=0 → 同上，并入本 L4 物理表口径并判 EXCLUDE
+S5 两件是否已提交,已提交,未提交（工作树有改动）,FAIL,MUL-246 in_review，交付尚在途，本席仅只读实查、未改动
