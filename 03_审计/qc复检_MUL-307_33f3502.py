@@ -356,6 +356,29 @@ def main():
     _late = [w for w in _rewrites if _scan_idx < w[0] < _wr_idx]
     rec("N14", "红线扫描须晚于证据字段的最后一次改写", "无晚于扫描的改写",
         f"{len(_late)} 处", len(_late) == 0, _late[:3])
+    # AS-22（ADJ-153@8d8bce8）两桶：触发／不可判定 分报，合并数不得冒充触发数
+    _two = bool(re.search(r"不可判定|_undet|undet_bucket|untestable", exec_src))
+    rec("AS-22", "红线两桶（触发／不可判定）已实现", "两桶分报",
+        ("已实现" if _two else "仅合计（旧口径）"), _two)
+    _trig, _und = [], []
+    _NSR2 = re.compile(r"名称相似\s*([0-9.]+)")
+    for _r in s5:
+        _raw = (_r["属性集分"] or "").strip()
+        if _raw in ("", "—", "-", "n/a", "NA"):
+            continue
+        try:
+            _X = float(_raw)
+        except ValueError:
+            continue
+        if not (_X < 0.10 and "同名族=True" not in (_r["证据（E1-E4）"] or "")):
+            continue
+        _m = _NSR2.search(_r["证据（E1-E4）"] or "")
+        if _m is None:
+            _und.append(_r["序号"])
+        elif float(_m.group(1)) < 0.3:
+            _trig.append(_r["序号"])
+    rec("AS-22", "两桶实测（终态产物）", "触发51／不可判定2",
+        f"触发{len(_trig)}／不可判定{len(_und)}", True, sorted(_und, key=int))
 
     # N15 R-A56 两口径须双向同归一（对称归一·禁单侧）
     _sem_line = re.search(r"best = max\(\(\(_r56_jac\([^\n]*\)", exec_src)
