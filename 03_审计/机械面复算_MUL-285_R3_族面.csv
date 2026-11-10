@@ -1,0 +1,10 @@
+﻿编号,断言,期望,结论,实测
+R1,快照强断言（逐字全等/真子集）逐条实算复现,违例 0,PASS,10 条强断言 / 违例 0 []
+R2,skill R-A42 全形态命中表均已标「时点副本」或已 EXCLUDE,未标 0,FAIL,"skill 形态命中 10 / 脚本形态命中 13 / 脚本漏掉的形态 [('permission_db', 't_sys_ehr_unit_20240418')] / 未标 [('permission_db', 't_sys_ehr_unit_20240418')]"
+R3,依据所列字段名全部可回源,违例 0,PASS,核对 2646 个字段名 / 不在源清单 0 []
+R4,「业务字段共 N（已剔 M）」N+M==源字段数,违例 0,PASS,违例 0 []
+R5,S3：T1/T2 挂靠面无新建 L3 且非空,违例 0,PASS,违例 0 []
+R6,S3 挂靠面语义相关度（登记项·非门）：零字符重合占比,登记,PASS,68/117 = 58% 零字符重合
+R7,零信号挂靠面行数（登记项·待裁）,登记,PASS,"8 行 [('retail_rdc', 'sys_standard', 'RFID信息'), ('retail_mdm', 'item_filter', '商品信息'), ('retail_pgs', 'pds_sys_dict', 'RFID信息')]"
+R8,S2 md5,记值,PASS,5bd8f797b922cf1a230e168e6dc48888
+R9,S3 md5,记值,PASS,e262694a8a7136eaa9f1077a905b846a
