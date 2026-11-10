@@ -12,7 +12,7 @@ from collections import defaultdict
 REPO = "/home/knodo/catalog-workspace"
 os.chdir(REPO)
 BASE = "7822573"
-HEAD = "f3a0f85"
+HEAD = os.environ.get("QC_HEAD", "f3a0f85")
 SRC = "20261109_第2.2批_跨域挂载"
 DEL = "20261109_三批两模板交付_20261110"
 import openpyxl

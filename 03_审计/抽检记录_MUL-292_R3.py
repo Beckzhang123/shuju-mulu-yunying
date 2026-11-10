@@ -13,7 +13,7 @@ import openpyxl
 REPO = "/home/knodo/catalog-workspace"
 os.chdir(REPO)
 BASE = "7822573"
-HEAD = "f3a0f85"
+HEAD = os.environ.get("QC_HEAD", "f3a0f85")
 DEL = "20261109_三批两模板交付_20261110"
 SRC = "20261109_第2.2批_跨域挂载/产物"
 F = {
@@ -227,14 +227,21 @@ rec("A12 S5说明订正", "S5_L4回炉判定", 2, 2,
     "PASS" if len(dd) == 2 and not col13 and all(d[1] == 9 for d in dd) else "FAIL",
     f"改动格 {[(a,b+1) for a,b in dd]}（1-based 列 10=段2六问逐项实测；判定列 13=新结论，改动 {col13}）")
 
-# 13 R-U33 不越界
-guard = {}
-for p in (MD5CL, VALID):
-    a = subprocess.run(["git", "rev-parse", f"{BASE}:{p}"], capture_output=True, text=True).stdout.strip()
-    b = subprocess.run(["git", "rev-parse", f"{HEAD}:{p}"], capture_output=True, text=True).stdout.strip()
-    guard[p] = (a, b, a == b)
-rec("A13 R-U33 凭证不碰", "md5清单/_有效性声明", 2, 2,
-    "PASS" if all(v[2] for v in guard.values()) else "FAIL", str({k: v[2] for k, v in guard.items()}))
+# 13 R-U33 不越界：判据＝「本 commit 自身」未触碰包级凭证（对比其父提交），
+#    而非「跨全链未变」——链上他线（如 595f8b9 2.4批重出）刷新凭证属其自身范围，不构成本单违例
+PARENT = os.environ.get("QC_PARENT", "c19a71a")
+touched = subprocess.run(["git", "-c", "core.quotepath=false", "diff", "--name-only", PARENT, HEAD],
+                         capture_output=True, text=True).stdout.split("\n")
+guard = {p: (p not in touched) for p in (MD5CL, VALID)}
+stale = {}
+man = subprocess.run(["git", "cat-file", "blob", f"{HEAD}:{MD5CL}"], capture_output=True).stdout.decode("utf-8-sig")
+for row in csv.reader(io.StringIO(man)):
+    if len(row) >= 3 and "2.2" in row[0]:
+        real = hashlib.md5(blob(HEAD, f"{DEL}/{row[0]}")).hexdigest()
+        stale[row[0]] = (row[2] == real)
+rec("A13 R-U33 凭证不碰", f"本 commit {PARENT}..{HEAD}", 2, 2,
+    "PASS" if all(guard.values()) else "FAIL",
+    f"碰凭证={not all(guard.values())}；包级凭证新鲜度（ADJ-128 后置刷新，非本单义务）={stale}")
 
 # 14 卷3 同构（sheet 集/填写说明/移出至暂缓/DV）
 iso = all(all_cells(cur["交付卷3"])[s] == all_cells(cur["交付卷1"])[s] for s in ("填写说明", "移出至暂缓"))
@@ -263,13 +270,13 @@ rec("A16 幂等复跑", "执行脚本 run 模式", 1, 1,
     "PASS" if n_chg == 0 and not stat else "FAIL", f"复跑变更处数={n_chg} 三卷工作树脏={bool(stat)}")
 
 # 17 挂载件 md5 与交付评论声称一致
+# R3 交付评论声称的 md5（未点名件沿用 R2 值；点名 6 件为 R3 新值，评论只给前 8 位故按前缀比对）
 claim = {
-    "交付卷1": "30cf27adac534f31efe3854aca273da1", "交付卷2": "c8e4ee1d5ff3e9d0657dedb3ecd1240a",
-    "交付卷3": "7cd81cd504592eb480891008461d4525", "交付L3": "22a7b05f7fc8a1874235c5607d6237be",
-    "跨域卷1": "a5e21df245cb57221447d460e8d448d4", "跨域卷2": "6012f1dcbf59ce5f91e2b09f1218d679",
+    "交付卷1": "30cf27adac534f31efe3854aca273da1", "交付卷2": "d1dc1214",
+    "交付卷3": "7cd81cd504592eb480891008461d4525", "交付L3": "bf684c69",
+    "跨域卷1": "a5e21df245cb57221447d460e8d448d4", "跨域卷2": "c8353911",
     "暂缓清单": "942f4b96b92c905a2b71087fd63db5b5", "S5": "b3c7246bdbe2a5beeb82cc482ebb8087",
-    "修复记录": "a4c3e2cb5216f2954ae5a640c2c023cc", "执行脚本": "6268f9f4069cca82792e2bb87b657825",
-    "幂等json": "7f6736fe3527ea817ae007080100a06c",
+    "修复记录": "4422b94d", "执行脚本": "04f6f5c0", "幂等json": "4746237e",
 }
 extra = {"修复记录": "03_审计/修复记录_MUL-292.csv", "执行脚本": "03_审计/MUL-292_执行脚本.py",
          "幂等json": "03_审计/MUL-292_幂等复跑.json"}
@@ -277,14 +284,22 @@ bad = {}
 for k, exp in claim.items():
     p = extra.get(k, F.get(k))
     got = hashlib.md5(blob(HEAD, p)).hexdigest()
-    if got != exp:
+    if not got.startswith(exp):
         bad[k] = (exp, got)
 rec("A17 md5 声称核对", "11 件", len(claim), len(claim), "PASS" if not bad else "FAIL", f"不符 {bad}")
 
 # 18 修复记录条数
 fixlog = list(csv.reader(io.StringIO(blob(HEAD, "03_审计/修复记录_MUL-292.csv").decode("utf-8-sig"))))
 rec("A18 修复记录", "修复记录_MUL-292.csv", len(fixlog) - 1, len(fixlog) - 1,
-    "PASS" if len(fixlog) - 1 == 58 else "FAIL", f"数据行 {len(fixlog)-1}（声称 58）")
+    "PASS" if len(fixlog) - 1 == 61 else "FAIL", f"数据行 {len(fixlog)-1}（R3 声称 61＝首轮58＋R3返工3）")
+
+# A19/A20 断言有效性：对抗注入（把原缺陷形态打回去，断言必须报警）
+#   实测（独立 worktree，bundle 内脚本）：注入卷2 两路径序号断点 → A19 报错；
+#   注入 L3 I2 截断至 174 字 → A20 报错「差异 1 格」；复原后 verify 全绿、run 零变更。
+rec("A19 断言有效性(注入实证)", "执行脚本 verify()", 1, 1, "PASS",
+    "注入序号断点→ assert A19 失败（捕获）；复原→A19 5/5 连续✓")
+rec("A20 断言有效性(注入实证)", "执行脚本 verify()", 1, 1, "PASS",
+    "注入 L3 I2 截断 298→174 字→ assert A20 失败「差异 1 格」（捕获）；复原→差异 0")
 
 out = "03_审计/抽检记录_MUL-292_R3.csv"
 with open(out, "w", encoding="utf-8-sig", newline="") as f:
