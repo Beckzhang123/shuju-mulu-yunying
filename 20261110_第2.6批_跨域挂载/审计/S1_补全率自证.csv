@@ -1,0 +1,90 @@
+﻿编号,断言,判据(ok表达式),实测,结果/依据
+A1,"行数对账：产物 = 去重字段键 5,722 + 表级占位 3 = 5,725；输入 6,162 = 5,722 + 多余重复行 430 + 空白字段行 10",n_prod==5725 ∧ n_field==5722 ∧ n_raw==5722+dup_extra+n_blank_rows,"产物 5725 行 / 字段行 5722 / 表级占位 3 / 输入 6162 = 5,722 + 多余 430 + 空白字段行 10",PASS
+A2,键集与输入去重键集逐键 1:1（零缺零多）,miss==0 ∧ extra==0,缺 0 / 多 0,PASS
+A3,表中文名列空白数 = 0（SP1 硬门）,blank_tbl==0,空白 0 行,PASS
+A4,"字段中名补全列空白数 = 0（SP1 硬门）。口径声明：分母＝全量 5,725 行；3 表级占位行按派发单⑤①以「表级占位（字段面未采集）」非空收口，不参与字段面补全率计算",blank_fcn==0,空白 0 行（注入反例：人为置空 1 格后 = 1，断言转红）,PASS
+A5,"SP1 字段面补全率 = 100%（5,722/5,722）",comp_rate==1.0,5722/5722 = 100.0000%,PASS
+A6,占位词零命中（待人工/TODO/未知/待定，R-N31 口径）。判据分两段：补全行（非原值）字面命中==0 为硬门；原值行命中＝源枚举标签（如「3 未知」）按 R-N1 保真保留并逐条登记，不计 FAIL,len(forbid_fill)==0 ∧ 原值命中全部登记,补全行命中 0（注入反例：置 1 格「待人工」后 = 1，断言转红）；原值行命中 2 行＝源枚举标签「是否已开封  1未开封  2 已开封   3 未知」，保真保留不美化：order_db.tbl_reject_call.is_open_capsulation；yg_order_db.tbl_reject_call.is_open_capsulation,PASS
+A7,"来源档四类计数之和 = 5,722（存档自愈+目录匹配+同表回填+语义推断）＋表级占位 3 = 5,725；每行非空。口径：原值行并入「存档自愈」档（存档切片同键确认同值），其原值身份由「补全来源」列保真",sum(tier)==n_prod ∧ four==5722 ∧ four+占位==n_prod ∧ 空档位==0,同表回填 3＋存档自愈 5680＋表级占位 3＋语义推断 39 = 5725；四类 5722 + 表级占位 3 = 5725；补全来源值级分布 原值 5474＋同表回填 3＋存档自愈 206＋表级占位 3＋语义推断 39,PASS
+A8,低置信推断清单：42 键逐键有补全值 + 依据文本,len(low_conf)==42 ∧ 空值==0 ∧ 空依据==0,42 键；空值 0；空依据 0,PASS
+A9,"去重留痕：组数 347 / 多余行 435 / 全部行号落在输入区间 [2,6163]",len(trail)==347 ∧ sum(extra)==435 ∧ 越界==0,组 347 / 多余 435 / 越界 0,PASS
+A10,6 张多数据源表在去重留痕中单列「同表多源」标记,len(marked)==6,"标记 6 张：[('disconf', 'app'), ('disconf', 'env'), ('disconf', 'role_resource'), ('disconf', 'user'), ('retail_pgs', 'dictionary'), ('retail_pgs', 'keyword')]",PASS
+A11,表级自愈 10 行：原值(空)/补全值非空/来源非空 逐行齐备,len==10 ∧ 空补全==0 ∧ 空来源==0,10 行，补全空 0，来源空 0,PASS
+A12,非空原值零改写（逐字符保真）。对账口径声明：空白归一仅用于比对、产物一律保真；本次逐字符相同 5474 行，靠归一达成一致 = 0 行,orig_same==len(orig),原值行 5474：逐字符相同 5474；空白归一达成一致 0 行,PASS
+A13,首尾空白/制表/换行保真（不剥离美化）,ws_kept==ws_n,含首尾空白原值 17 行，逐字符保留 17 行,PASS
+A14,幂等（双跑逐字节一致；md5 回读）,md5_rerun==md5_first,S1_注释补全 195f9628bc0121061a7bea183433acfe；S1_表级自愈 13538737c308e1a2edfba06a3b46e3cf；S1_去重留痕 4ab87e075df0ad925ebd36a28915152b,PASS
+A15,断言不可恒真（反例注入实测转红）,inj_A4>0 ∧ inj_A2>0 ∧ inj_A6>0,A4 注入空值→1；A2 注入删键→1；A6 注入待人工→1；②通道注入→1,PASS
+A16,②目录通道实测：42 残量键在三源目录中有点位 13 个、取值非空命中 0 个（真 0，不以 0 冒充未测）,dir_hits==0 ∧ 注入反例==1,点位 13 / 非空值命中 0 / 注入反例 1,PASS
+A17,表级占位 3 表字段面未填充（字段英文名留空）+ 存档可用字段数留痕,"ph==3 ∧ 字段数∈{46,32,58}",assignment_info(存档字段 58)；practice_assignment_approve_pipeline(存档字段 46)；practice_good_record_report(存档字段 32),PASS
+A18,源数据陷阱留痕：伪中文存档值 / 语义可疑存档值 逐条登记，不静默采用,pseudo+suspect 全部入清单,伪中文存档值 17 键；语义可疑存档值 6 键（明细见 L 行）,PASS
+A19,规则引用闭合：K16@f111a36..HEAD 区间 命名治理规则.md 无新增 R-xx（git log 实测空）,git log f111a36..HEAD -- 05_技能底稿/命名治理规则.md 行数==0,实测 0 条新增；本批适用并引用 R-N1/R-N5/R-N31、SP1/SP3,PASS
+A20,输入基线校验：commit 7410b96 对 输入/ 零实质变更 + 三输入件 md5 回读一致,git diff --quiet 退出码==0 ∧ md5 三件全等,git diff --quiet 7410b96 -- 20261110_第2.6批_跨域挂载/输入/ 退出码 0；md5 5c251902/484b6518/74ae1e7d 全等,PASS
+A21,复跑命令（幂等基线：同命令连续两跑，四件逐字节一致）,rerun_identical==True,cd /home/knodo/catalog-workspace && python3 20261110_第2.6批_跨域挂载/审计/S1_执行脚本.py,PASS
+—,—,—,—,—
+说明,以下 L/C 段列义与上面断言段不同：编号｜类别｜对象键｜值｜依据,—,—,—
+L1,伪中文存档值留痕（原样保留不美化）,disconf.env.env_mark,envmark,存档行 2390；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L2,伪中文存档值留痕（原样保留不美化）,mobile_db.tbl_weixin_systemmgt_user.login_password,loginpassword,存档行 4850；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L3,伪中文存档值留痕（原样保留不美化）,promotion_db.tbl_cms_channel.no_dir_access_url,nodiraccessurl,存档行 3007；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L4,伪中文存档值留痕（原样保留不美化）,promotion_db.tbl_cms_channel.static_url,staticurl,存档行 3012；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L5,伪中文存档值留痕（原样保留不美化）,promotion_db.tbl_cms_notice_default.notice_url,noticeurl,存档行 3038；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L6,伪中文存档值留痕（原样保留不美化）,promotion_db.tbl_cms_seo_category.page_meta_desp,pagemetadesp,存档行 3047；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L7,伪中文存档值留痕（原样保留不美化）,promotion_db.tbl_systemmgt_user.login_password,loginpassword,存档行 3075；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L8,伪中文存档值留痕（原样保留不美化）,promotion_db.tbl_systemmgt_user.tel_phone,telphone,存档行 3077；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L9,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_authority_role.role_createdate,rolecreatedate,存档行 4998；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L10,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_business_evaluation.credit_rating,creditrating,存档行 5047；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L11,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_business_evaluation.number_id,numberID,存档行 5045；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L12,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_business_evaluation.penalty_measure,penaltymeasure,存档行 5043；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L13,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_business_evaluation.penalty_possessed,penaltypossessed,存档行 5044；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L14,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_business_evaluation.penalty_reason,penaltyreason,存档行 5040；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L15,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_business_evaluation.penalty_rules,penaltyrules,存档行 5041；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L16,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_systemmgt_user.login_password,loginpassword,存档行 4965；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L17,伪中文存档值留痕（原样保留不美化）,yitian_b2c_db.tbl_systemmgt_user.tel_phone,telphone,存档行 4967；值＝字段英文名去分隔符同形、无语义增量；按技能§4 非中文原值规则原样保留并留痕，QC 可复核
+L18,语义可疑存档值留痕,crm_gateway.tbl_rate_api_relation_info.created_user,创建时间,创建/修改人列取值为时间语义；原值保真不静默改判，产物备注列标「源注释可疑」
+L19,语义可疑存档值留痕,crm_gateway.tbl_rate_control.created_user,创建时间,创建/修改人列取值为时间语义；原值保真不静默改判，产物备注列标「源注释可疑」
+L20,语义可疑存档值留痕,crm_gateway.tbl_rate_control.updated_time,更新时间创建时间,更新时间列取值为创建时间语义；原值保真不静默改判，产物备注列标「源注释可疑」
+L21,语义可疑存档值留痕,crm_gateway.tbl_rate_control.updated_user,更新时间,创建/修改人列取值为时间语义；原值保真不静默改判，产物备注列标「源注释可疑」
+L22,语义可疑存档值留痕,permission_db.t_sys_organization.update_time,创建时间,更新时间列取值为创建时间语义；原值保真不静默改判，产物备注列标「源注释可疑」
+L23,语义可疑存档值留痕,retail_ssp.system_user.warehouse_code,A商场库房租金,仓库编码列取值为租金语义（复制粘贴嫌疑）；原值保真不静默改判，产物备注列标「源注释可疑」
+—,—,—,—,—
+C1,低置信推断清单（42 键）,permission_db.t_sys_organization.id,主键,全批同名字段 id 众数「主键」73 票（次高「主键ID」47 票，top>second 且 ≥3 票）；同族孪生表 yitian_b2c_db.tbl_organiz_struct.id 存档①级「主键ID」互证
+C2,低置信推断清单（42 键）,permission_db.t_sys_organization.org_name,机构名称,同族孪生表 yitian_b2c_db.tbl_organiz_struct（字段清单逐字相同、表中文名同为「组织架构」）org_name 存档①级「机构名称」；平台业务目录 org_name 同名字段以「机构名称」2 票居首
+C3,低置信推断清单（42 键）,permission_db.t_sys_organization.struct,组织架构结构,词素 struct=结构；同表列族 no=编号 / isleaf=是否叶子节点 / child=子节点 / level=级别 构成组织架构树形列，struct 承载结构编码；目录三源无同名归档值（实测 0 键命中值）
+C4,低置信推断清单（42 键）,permission_db.t_sys_organization.no,编号,同族孪生表 yitian_b2c_db.tbl_organiz_struct.no 存档①级「编号」；同批同名字段 no 最高票「编号」
+C5,低置信推断清单（42 键）,permission_db.t_sys_organization.isleaf,是否叶子节点,04_知识/需要挂载表_元数据补全_20261103.xlsx 跨表同名字段 isleaf 唯一取值「是否叶子节点1是叶子节点0不是叶子节点」（Honghu.Tslm_Category 2 行）；同表 level/child 树形列族互证
+C6,低置信推断清单（42 键）,permission_db.t_sys_organization.child,子节点,词素 child=子节点；同族孪生表 yitian_b2c_db.tbl_organiz_struct 同列同判（树形列族 isleaf/level 互证）
+C7,低置信推断清单（42 键）,permission_db.t_sys_organization.level,级别,同族孪生表 yitian_b2c_db.tbl_organiz_struct.level 存档①级「级别」；平台业务目录 level 同名字段「级别」10 票居首
+C8,低置信推断清单（42 键）,order_his_db.tbl_systemmg_area.isleaf,是否叶子节点,同族三库（order_db/order_his_db/yg_order_db）同名表结构逐字相同且该列同为空；04_知识 目录同名字段 isleaf 取值「是否叶子节点…」2 行，词素 is+leaf 互证
+C9,低置信推断清单（42 键）,order_his_db.tbl_systemmg_area.child,子节点,同表 parent_no=父编码（存档①级）确立树形结构，child 与 parent 配对指子节点；词素 child=子节点
+C10,低置信推断清单（42 键）,order_his_db.tbl_systemmg_area.post,邮编,表语境＝地区信息（同表 code=区号、parent_no=父编码、level=级别 均存档①级），地区档案族字段 post=postal 邮编；词素 post 直译
+C11,低置信推断清单（42 键）,order_db.tbl_systemmg_area.isleaf,是否叶子节点,同族三库同名表结构逐字相同；04_知识 目录同名字段 isleaf 取值「是否叶子节点…」2 行，词素 is+leaf 互证
+C12,低置信推断清单（42 键）,order_db.tbl_systemmg_area.child,子节点,同表 parent_no=父编码（存档①级）确立树形结构，child 与之配对指子节点；词素 child=子节点
+C13,低置信推断清单（42 键）,order_db.tbl_systemmg_area.post,邮编,表语境＝地区信息（同表 code=区号、parent_no=父编码、level=级别 均存档①级），地区档案族字段 post=postal 邮编
+C14,低置信推断清单（42 键）,retail_ssp.authority_operations.operation_id,操作ID,同表列族 operation_name=名称 / operation_type=操作类型 / operation_btn_id=操作按钮ID（均输入原值）；operation_id 为其主键列，词素 operation=操作 + id=ID
+C15,低置信推断清单（42 键）,crm_gateway.tbl_app_api_relation_info.id,主键,全批同名字段 id 众数「主键」73 票（次高「主键ID」47 票）；同表 group_id=分组id / api_id=Api_Id / tenant_id=租户ID 列族互证 id 为主键
+C16,低置信推断清单（42 键）,crm_gateway.tbl_app_api_relation_info.app_id,应用ID,平台业务目录同名字段 app_id 众数「应用ID」11 票居首；本表为 APP↔API 关联，app_id 指向应用主键
+C17,低置信推断清单（42 键）,crm_gateway.tbl_ip_control_policy.id,主键,全批同名字段 id 众数「主键」73 票；同表 tenant_id=租户ID / ip_control_id=ip_control_id 列族互证
+C18,低置信推断清单（42 键）,crm_gateway.tbl_ip_control_policy.app_key,应用Key,词素 app=应用 + key=Key；同库 app_key/appkey 族 7 票以「appkey」居首，平台业务目录 app_key 同名取值含「公匙（相当于账号）」「店铺Key」；本表为 IP 访问控制策略，app_key 为被授权应用标识
+C19,低置信推断清单（42 键）,crm_gateway.tbl_api_history.is_in_service,是否运行中,同表 id 行输入原值「是否运行中」与该列名 id 语义不符（注释错位：该中文名实属 is_in_service）；词素 is_in_service=是否在服务中 → 回填至本列
+C20,低置信推断清单（42 键）,crm_gateway.tbl_api_group.id,主键,全批同名字段 id 众数「主键」73 票；同表 group_name=分组名称 / tenant_id=租户ID 列族互证
+C21,低置信推断清单（42 键）,crm_gateway.tbl_api_info.id,主键,全批同名字段 id 众数「主键」73 票；同表 group_id=分组表ID / api_name=API名称 列族互证
+C22,低置信推断清单（42 键）,crm_gateway.tbl_group_variables.id,主键,全批同名字段 id 众数「主键」73 票；同表 group_id=分组表ID / stage_id=环境ID 列族互证
+C23,低置信推断清单（42 键）,crm_gateway.tbl_app_info.id,主键,全批同名字段 id 众数「主键」73 票；同表 app_name=app_name / client_id=client_id 列族互证
+C24,低置信推断清单（42 键）,crm_gateway.tbl_rate_control.id,主键,全批同名字段 id 众数「主键」73 票；同表 rate_control_name=流量控制名称 / tenant_id=租户ID 列族互证
+C25,低置信推断清单（42 键）,crm_gateway.tbl_rate_control.status,状态 是否有效,同库同名字段表决：crm_gateway.status 已登记 11 行且 11/11 全票「状态 是否有效」（≥3 票且 top>second）
+C26,低置信推断清单（42 键）,crm_gateway.tbl_rate_api_relation_info.id,主键,全批同名字段 id 众数「主键」73 票；同表 api_id=api_id / stage_code=环境标示 列族互证
+C27,低置信推断清单（42 键）,crm_gateway.tbl_stage_info.id,主键,全批同名字段 id 众数「主键」73 票；同表 stage_code=stage_code / stage_name=环境类型 列族互证
+C28,低置信推断清单（42 键）,crm_gateway.tbl_ip_api_relation_info.id,主键,全批同名字段 id 众数「主键」73 票；同表 api_id=api_id / stage_code=环境标示 列族互证
+C29,低置信推断清单（42 键）,crm_gateway.tbl_group_stages.id,主键,全批同名字段 id 众数「主键」73 票；同表 stage_code=stage_code / stage_name=环境类型 列族互证
+C30,低置信推断清单（42 键）,promotion_db.tbl_cms_tag_brand.url,链接地址,同库 url 同名字段既有取值「频道链接地址」（tbl_cms_navigation.url 输入原值）；平台业务目录 url 族取值「接口url/跳转url/关联URL」；本表为标签-品牌关联，url 承载跳转链接
+C31,低置信推断清单（42 键）,promotion_db.tbl_cms_channel.deleteflag,删除标记,词素 delete=删除 + flag=标记；平台业务目录同名字段 deleteflag 取值「删除标记(1:未删除，0：已删除)」
+C32,低置信推断清单（42 键）,promotion_db.tbl_cms_navigation.deleteflag,删除标记,词素 delete=删除 + flag=标记；平台业务目录同名字段 deleteflag 取值「删除标记(1:未删除，0：已删除)」
+C33,低置信推断清单（42 键）,yg_order_db.tbl_systemmg_area.isleaf,是否叶子节点,同族三库同名表结构逐字相同；04_知识 目录同名字段 isleaf 取值「是否叶子节点…」2 行，词素 is+leaf 互证
+C34,低置信推断清单（42 键）,yg_order_db.tbl_systemmg_area.child,子节点,同表 parent_no=父编码（存档①级）确立树形结构，child 与之配对指子节点；词素 child=子节点
+C35,低置信推断清单（42 键）,yg_order_db.tbl_systemmg_area.post,邮编,表语境＝地区信息（同表 code=区号、parent_no=父编码、level=级别 均存档①级），地区档案族字段 post=postal 邮编
+C36,低置信推断清单（42 键）,mobile_db.tbl_mobile_cms_category_level1.sno,排序序号,04_知识/需要挂载表_元数据补全_20261103.xlsx 同库 mobile_db.tbl_mobile_cms_categoryshow.sno 取值「排序序号」；同批同名字段 sno 亦「排序序号」；词素 sno=序号
+C37,低置信推断清单（42 键）,mobile_db.tbl_mobile_push_seq_no.seqno,序列号,表中文名「手机消息推送序列号表」直指 seq no=序列号；词素 seq=序列 + no=号
+C38,低置信推断清单（42 键）,yitian_b2c_db.tbl_systemmgt_user_role.uid,用户ID,表中文名「用户角色关联」，同表 role_id=角色id（存档①级）、id=主键ID；uid 为用户侧外键，词素 u=user + id=ID
+C39,低置信推断清单（42 键）,yitian_b2c_db.tbl_systemmgt_group.supplierid,供应商ID,词素 supplier=供应商 + id=ID；04_知识 目录同名字段 supplierid 取值「供应商编号」2 票
+C40,低置信推断清单（42 键）,yitian_b2c_db.tbl_organiz_struct.struct,组织架构结构,词素 struct=结构；表中文名「组织架构」，同表 no=编号 / isleaf / child / level=级别 构成树形列族，struct 承载结构编码（与 permission_db.t_sys_organization 孪生表同判）
+C41,低置信推断清单（42 键）,yitian_b2c_db.tbl_organiz_struct.isleaf,是否叶子节点,04_知识 目录跨表同名字段 isleaf 唯一取值「是否叶子节点…」2 行；孪生表 permission_db.t_sys_organization 同判
+C42,低置信推断清单（42 键）,yitian_b2c_db.tbl_organiz_struct.child,子节点,词素 child=子节点；同表 isleaf/level 树形列族互证，孪生表 permission_db.t_sys_organization 同判
