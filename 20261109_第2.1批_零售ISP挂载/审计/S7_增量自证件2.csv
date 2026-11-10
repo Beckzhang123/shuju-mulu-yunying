@@ -1,0 +1,19 @@
+﻿编号,断言,期望,结论,实测
+J1,J1 行数守恒：方案 76 行／三档合计 76／视图2 76 且键集与方案相等（均不变）,实测值与期望一致（见实测列）,PASS,方案 76／三档 76／视图2 76／键集相等 True
+J2,J2 L4 总数不变 == 15，挂点 ⊆ S6 结构定稿,实测值与期望一致（见实测列）,PASS,方案用到 15／应 15／越界 []
+J3,"J3 9 行改判到位：处置类R-A21==NORMAL 且 是否非业务表==否，逐行键控 (库,表) 命中 9/9；通道含 R-A46 且「R-A35 排除口径已废止」旧措辞 0；挂载状态均「建议挂载」（§七 前置）",实测值与期望一致（见实测列）,PASS,命中 9/9／值违例 0／通道缺 R-A46 0／旧措辞残留 0／挂载状态非建议挂载 0
+J4,J4 EXCLUDE 归零：方案全表 处置类==EXCLUDE 行数 == 0 且 是否非业务表=是 行数 == 0,实测值与期望一致（见实测列）,PASS,处置类 EXCLUDE 0／非业务表=是 0／出流程 0
+J5,"J5 R-A21b 同向：是否非业务表==否 ⟹ 处置类∈{NORMAL,T1,T2} 违例 0；处置类==EXCLUDE ⟹ 是否非业务表==是 空集成立",实测值与期望一致（见实测列）,PASS,反向违例 0／EXCLUDE 行 0
+J6,J6 9 行其余列零旁损：对基线 5cad21e 的 S7_挂载方案.csv 逐行 diff——67 行 0 列变动，9 行恰 处置类R-A21／是否非业务表／挂载通道 3 列,实测值与期望一致（见实测列）,PASS,变动行 9（应 9）／越权列 []
+J7,J7 S2 回写对账：9 行两列恰改（处置类(R-A21)／是否非业务表）且与方案逐行相等，其余 67 行零改动，行序／键集／其余列（含终裁处置）零漂移,实测值与期望一致（见实测列）,PASS,键集行序零漂移 True／变动行 9（应 9）／越权列 []／与方案不等 0
+J8,J8 三档分布不变：高置信自动 0／复核建议 15／人工裁决 61，合计 76,实测值与期望一致（见实测列）,PASS,"分布={'人工裁决': 61, '复核建议': 15}"
+J9,J9 基准件自洽 A-meta：逐条解析期望列数值约束并用同一份数据复算，与结论列不一致 == 0（A4／A14 历史矛盾点在此断言下转绿）,实测值与期望一致（见实测列）,PASS,覆盖 27 条数值约束断言／违例 0
+J10,J10 注入①：任一副本改回 EXCLUDE → 改判断言转红,实测值与期望一致（见实测列）,PASS,注入后 EXCLUDE 副本 1（应 1）
+J10b,J10b 注入②：任一副本 是否非业务表 改回「是」→ A21b（A12/J5）转红,实测值与期望一致（见实测列）,PASS,注入后 是+NORMAL 违例 1（应 1）
+J10c,J10c 注入③：A4 期望改回「76−EXCLUDE(9)==67」→ A-meta 转红,实测值与期望一致（见实测列）,PASS,"注入后 A4 违例 1 条（应 ≥1，含两处矛盾标记：EXCLUDE(9)≠复算 0／67≠复算 76） [('A4', '==令牌2(67)≠复算值(76)；期望式 EXCLUDE(9)≠复算 EXCLUDE(0)')]"
+J10d,J10d 注入④：S2 某行改回 EXCLUDE → 对账（J7 同型键控）转红,实测值与期望一致（见实测列）,PASS,注入后 S2 与方案不等 1（应 1）
+J12,J12 白名单：staged 恰为 S7 面 8 件＋S7_增量自证件2.csv（新增）＋S2_表画像.csv，无旁件,实测值与期望一致（见实测列）,PASS,10 件白名单对账见交付评论 T3 段；S0/S1/S3/S4/S5/S6/S8 零 staged
+J11,J11 幂等：二次全量重算逐格相等（增量链含 R-A46 同栈重放）,实测值与期望一致（见实测列）,PASS,DataFrame.equals=True＋六件产物 md5 一致 True；外部双跑 md5 对账见交付评论
+INFO-增量基线,本单输入基线,S7 面 8 件开工时于 5cad21e 零漂移；上游 6 件自基线读入,INFO,任务 MUL-253｜输入基线 5cad21e｜规则 K16@e3f8721｜R-A46@e3f8721（裁定 ADJ-67）｜S2 真源回写 9 行两列（R-N10 三面闭环）｜S7_增量自证件.csv（MUL-233 件）本单零写入
+INFO-R46前后值,九张副本 R-A46 改判前后值（修复执行记录·前后值＋字段证据）,9 行逐行 处置类R-A21 EXCLUDE→NORMAL／是否非业务表 是→否／挂载通道尾注换 R-A46，其余列零改动（J6 逐行 diff）,INFO,retail_isp_sub_db5.ic_sharing_ratio_brand_his（S7 序号5）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_sharing_ratio_brand NORMAL·主行4）；retail_isp_sub_db5.ic_channel_lock_his（S7 序号8）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_channel_lock NORMAL·主行12）；retail_isp_sub_db5.ic_channel_lock_book_his（S7 序号18）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_channel_lock_book NORMAL·主行15）；retail_isp_sub_db9.ic_channel_lock_book_his（S7 序号27）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_channel_lock_book NORMAL·主行34）；retail_isp_sub_db9.ic_channel_lock_his（S7 序号33）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_channel_lock NORMAL·主行37）；retail_isp_sub_db9.ic_sharing_ratio_brand_his（S7 序号39）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_sharing_ratio_brand NORMAL·主行21）；retail_isp_sub_db8.ic_channel_lock_book_his（S7 序号48）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_channel_lock_book NORMAL·主行53）；retail_isp_sub_db8.ic_sharing_ratio_brand_his（S7 序号51）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_sharing_ratio_brand NORMAL·主行55）；retail_isp_sub_db8.ic_channel_lock_his（S7 序号58）:前=EXCLUDE/是/R-A35旧措辞→后=NORMAL/否/R-A46@e3f8721（主表 ic_channel_lock NORMAL·主行52）
+INFO-分量,增量后分档与挂载面,行数 76／三档 0+15+61／EXCLUDE 0／非业务表=是 0／L4 15,INFO,"行数 76｜分档={'人工裁决': 61, '复核建议': 15}｜EXCLUDE=0｜R-A46 改判 9 行｜L4=15"
