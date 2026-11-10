@@ -115,7 +115,7 @@ EXPECT = {
     'A15': '视图1/视图2 两文件在盘，且视图1 含 L1-L5 五层计数与「本批增量」节',
     'A16': '视图2 行数 == 方案行数',
     'A16-i': '给视图2 多追加一行后 A16 判假（断言可转红）',
-    'A16b': '逐行 (库,表) 键控比对：视图2「该L4在本批表数」== 方案「L4承载表数(S5)」，不一致 == 0',
+    'A16b': '逐行 (库,表) 键控比对：视图2「该L4在本批表数」== 方案「本批挂载表数」，不一致 == 0',
     'A17': '视图2 键集 == 方案键集（双向差集为空）',
     'A18': '挂载目录输入行数 == 方案行数 − EXCLUDE 行数',
     'A19': '字段信息行数 == S1 交付行数 == 1377',
@@ -139,7 +139,7 @@ EXPECT = {
     'I7b': '逐行 (库,表) 比对留痕表改判后值，差异数 == 0',
     'I8': '是否非业务表==是 的行全部落在 {T1,T2,EXCLUDE} 且 该类行数 == 9（EXCLUDE 且 是）',
     'I9': '复核建议档每行 置信度分 > 0 且 挂载通道 不以「级联通道未达阈」开头，违例 == 0',
-    'I10': '逐行 (库,表) 键控：视图2「该L4在本批表数」== 方案「L4承载表数(S5)」，不一致 == 0',
+    'I10': '逐行 (库,表) 键控：视图2「该L4在本批表数」== 方案「本批挂载表数」，不一致 == 0',
     'I10-i': '把方案某行「L4承载表数」改为 99 后，键控不一致数 == 1（断言可转红）',
     'I10b': '每个 L4 的「L4承载表数」== 本批该 L4 实际挂载行数',
     'I11': '七个名称列中 @ 、 ｜ ; 违例格数 == 0',
@@ -883,7 +883,7 @@ def purge_ra19_citations(plan):
 
 
 def recount_l4(plan):
-    """补挂后按「本批实际挂载表数」重算 L4承载表数(S5)（A16b 键控对账用）。
+    """补挂后按「本批实际挂载表数」重算 本批挂载表数（A16b 键控对账用）。
 
     口径：本批该 L4 下「建议挂载」行数（不含出流程行）。与视图2 同源计算。
     """
@@ -892,7 +892,7 @@ def recount_l4(plan):
     for _, p in plan.iterrows():
         if p['挂载状态'] != '出流程·不挂载':
             cnt[p['L4逻辑实体']] += 1
-    plan['L4承载表数(S5)'] = [
+    plan['本批挂载表数'] = [
         cnt[p['L4逻辑实体']] if p['挂载状态'] != '出流程·不挂载' else 0
         for _, p in plan.iterrows()]
     return plan, dict(cnt)
@@ -948,7 +948,7 @@ def todo_text(r, rec, de, main_of, plan_idx):
 # ─────────────────────────────────────────────────────────────
 PLAN_COLS = ['序号', '数据库名', '表英文名称', '表中文名称', '所属业务系统', '处置类R-A21',
              '是否非业务表', 'L1数据域', 'L2数据主题', 'L3业务对象', 'L4逻辑实体',
-             'L4实体性质', 'L4在册性', 'L4承载表数(S5)', 'S6放行状态', 'S6一致性',
+             'L4实体性质', 'L4在册性', '本批挂载表数', 'S6放行状态', 'S6一致性',
              'S6打回层级', 'L3对象路径(L1/L2/L3)', 'L2位差异', '挂载通道', '置信度分',
              '置信度档', '防线触发', '候选top2与margin', '证据链', '字段面状态',
              '挂载状态', '挡位归属', '待办/前置条件']
@@ -1030,7 +1030,7 @@ def plan_rows(rows, met, decisions, main_of, nfield=None):
             ('L3业务对象', r['L3']), ('L4逻辑实体', r['L4'] if not r['is_exc'] else '不适用（出流程）'),
             ('L4实体性质', r['l4meta'].get('nature', '') if not r['is_exc'] else '不适用'),
             ('L4在册性', r['l4meta'].get('reg', '') if not r['is_exc'] else '不适用'),
-            ('L4承载表数(S5)', r['cluster']),
+            ('本批挂载表数', r['cluster']),
             ('S6放行状态', r['l4meta'].get('status', '不适用') if not r['is_exc'] else '不适用'),
             ('S6一致性', cons.get('same', '不适用')),
             ('S6打回层级', cons.get('rej', '') or '—'),
@@ -1471,9 +1471,9 @@ def _inc_tasks(plan, v2, d, inc, n_exc, k_plan):
 
     # ── A16b 键控对账（补挂后重算）
     m_v2 = dict(zip(zip(v2['数据库名'], v2['表英文名称']), v2['该L4在本批表数']))
-    m_pl = dict(zip(zip(plan['数据库名'], plan['表英文名称']), plan['L4承载表数(S5)']))
+    m_pl = dict(zip(zip(plan['数据库名'], plan['表英文名称']), plan['本批挂载表数']))
     diff_keys = [k for k in m_pl if str(m_v2.get(k)) != str(m_pl.get(k))]
-    task('I10 A16b 键控对账：视图2「该L4在本批表数」== 方案「L4承载表数(S5)」'
+    task('I10 A16b 键控对账：视图2「该L4在本批表数」== 方案「本批挂载表数」'
          '（补挂后重算），不一致 0 行',
          len(diff_keys) == 0,
          f'不一致 {len(diff_keys)} 行 {[(k, m_v2.get(k), m_pl.get(k)) for k in diff_keys[:4]]}')
@@ -1532,8 +1532,8 @@ def _inc_tasks(plan, v2, d, inc, n_exc, k_plan):
     dk = ok_hit[0]['key']
     p_d.at[p_d.index[[(a, b) == dk for a, b in
                       zip(p_d['数据库名'], p_d['表英文名称'])]][0],
-           'L4承载表数(S5)'] = 99
-    m_pl_d = dict(zip(zip(p_d['数据库名'], p_d['表英文名称']), p_d['L4承载表数(S5)']))
+           '本批挂载表数'] = 99
+    m_pl_d = dict(zip(zip(p_d['数据库名'], p_d['表英文名称']), p_d['本批挂载表数']))
     bad_d = [k for k in m_pl_d if str(m_v2.get(k)) != str(m_pl_d.get(k))]
     task('I10-i 注入：方案「L4承载表数」改 99（视图2 不同步）→ A16b 转红',
          len(diff_keys) == 0 and len(bad_d) == 1, f'注入后不一致 {len(bad_d)}（应 1）')
@@ -1737,6 +1737,10 @@ def _inc2_tasks(plan, v2, d, inc, n_exc, k_plan, extra):
     base_plan = rd_base('S7_挂载方案.csv')
     cur = clean_df(plan.copy()).astype(str).reset_index(drop=True)
     bas = clean_df(base_plan).astype(str)
+    _gone = [c for c in bas.columns if c not in set(cur.columns)]
+    if len(_gone) == 1:
+        # 基线列名与现名对齐（MUL-261 列名去源改名；不回引旧名字面量）
+        bas = bas.rename(columns={_gone[0]: '本批挂载表数'})
     bidx = {tuple(x): i for i, x in
             enumerate(zip(bas['数据库名'], bas['表英文名称']))}
     dmap = {}
@@ -2019,10 +2023,10 @@ def main():
     task('A16 视图2 行数==方案行数（SP6 对账）',
          len(v2) == len(plan), f'视图2 {len(v2)}／方案 {len(plan)}')
     m_v2 = dict(zip(zip(v2['数据库名'], v2['表英文名称']), v2['该L4在本批表数']))
-    m_pl = dict(zip(zip(plan['数据库名'], plan['表英文名称']), plan['L4承载表数(S5)']))
+    m_pl = dict(zip(zip(plan['数据库名'], plan['表英文名称']), plan['本批挂载表数']))
     mism = [(k, m_v2.get(k), m_pl.get(k)) for k in m_pl
             if str(m_v2.get(k)) != str(m_pl.get(k))]
-    task('A16b 视图2「该L4在本批表数」==方案「L4承载表数(S5)」逐行对账（含 EXCLUDE 行）',
+    task('A16b 视图2「该L4在本批表数」==方案「本批挂载表数」逐行对账（含 EXCLUDE 行）',
          len(mism) == 0, f'不一致 {len(mism)} 行 {mism[:4]}')
     task('A17 视图2 键集==方案键集（双向差集 0/0）',
          set(zip(v2['数据库名'], v2['表英文名称'])) == k_plan,
@@ -2090,7 +2094,7 @@ def main():
             _v2_m = dict(zip(zip(v2['数据库名'], v2['表英文名称']),
                              v2['该L4在本批表数']))
             _pl_m = dict(zip(zip(plan['数据库名'], plan['表英文名称']),
-                             plan['L4承载表数(S5)']))
+                             plan['本批挂载表数']))
             _i2d = (len(set(zip(v2['数据库名'], v2['表英文名称'])) - k_plan)
                     + len(k_plan - set(zip(v2['数据库名'], v2['表英文名称']))))
             _i10d = sum(1 for k in _pl_m
