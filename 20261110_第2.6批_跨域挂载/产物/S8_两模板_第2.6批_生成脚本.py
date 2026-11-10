@@ -118,7 +118,7 @@ for c, p in BASE:
         die(f"基线 commit 不存在 {c}")
 asm("P0", "输入基线 12 pin 全存在", True,
     f"S4={C_S4}（判定面/T5/转S5/继承面/预检）｜S3={C_S3}｜S1={C_S1}｜S0={C_S0}｜目录={C_REG4}/{C_REG3}｜模板={C_TPL}")
-CUR_RULES = "aaef32b"  # 执行面冻结 pin：正本演进中（连续 commit）·本单已实读验证 aaef32b 含 R-N37+R-N38 并全部执行→按此 pin 引用·漂移登记（R-N30）
+CUR_RULES = "ca58dfe"  # 执行面冻结 pin：ADJ-146 签发版（R-N21 增补：查重域=该 L4 属性面·禁全目录池）·实读验证含 R-N37+R-N38 并全部执行（R-N30 漂移登记 aaef32b→ca58dfe）
 asm("P1", "输入基线=派发单③（S4=8c986b6）＋规则 pin 冻结", CUR_RULES != C_RULES_PIN,
     f"派发③ S4 pin=8c986b6 实读在库；规则派发 pin={C_RULES_PIN}（基线登记旧·R-N30）→ 执行面冻结 pin={CUR_RULES}（正本仍在连续演进·本单实读该版含 R-N37+R-N38 并全部执行·后续新规登记为后批增量面）；SP={SP_PIN}｜两模板口径={C_KJ}")
 
@@ -132,11 +132,11 @@ _rules_old = git_bytes((C_RULES_PIN, "05_技能底稿/命名治理规则.md")).d
 _tok_new = set(re.findall(r"R-[A-Z]\d+", _rules_cur_txt))
 _tok_old = set(re.findall(r"R-[A-Z]\d+", _rules_old))
 _rn_added = sorted(_tok_new - _tok_old)
-asm("AS-18", "规则引用闭合（区间净新增 R-xx 逐条执行面）", set(_rn_added) == {"R-N37", "R-N38"},
+asm("AS-18", "规则引用闭合（区间净新增 R-xx 逐条执行面）", set(_rn_added) == {"R-N37", "R-N38", "R-N39", "R-U28"},
     f"派发 pin={C_RULES_PIN}（基线登记旧·R-N30）→现行 {CUR_RULES} 区间 commit={','.join(new_rule_commits)}；"
     f"规则正文 token 净新增（新版−旧版）={_rn_added}；执行面：R-N37=归属类字段禁确定性兜底·宁缺勿错（ADJ-138）→本单按口径①执行：8 零信号＋名义候选行（335 内 Top1 命名未经终裁者）＋EHR 族 2 行记「挂靠面未定·待S5从0核定」（行数见暂缓清单 R-N29 分母行），未定态前缀标记判据按现行正本；"
     f"另 R-A42 执行细则补（同区间 f2450c5）：434 表名自扫 10 命中逐张处置（视图1 §四）＋#92/#94 承载位二分（R-A47②）；"
-    f"R-N38（ADJ-144·置信档判据）：上游 S5 站内判据·本席不重算——本单引用「Top1 高」仅作证据呈现，挂点判定均按 S5 终裁＋R-A60 独立实例·归并复核留终检＝「高不等于免复核」同向执行；"
+    f"R-N38（ADJ-144·置信档判据）：上游 S5 站内判据·本席不重算——本单引用「Top1 高」仅作证据呈现，挂点判定均按 S5 终裁＋R-A60 独立实例·归并复核留终检＝「高不等于免复核」同向执行；R-N39（ADJ-145·两列空≠不可作宿主）：本单挂靠在册判定未使用「数据库/数据表两列空」作反证（判定基于在册属性面回比＋S5 终裁）→ 不触发；R-U28（判据面窄于规则面）：本单各断言分母/口径已在 R-N29 行声明·L5 查重判据面按 ADJ-146 对齐规则面（同 L4）→ 不触发；"
     f"diff 中出现的 R-N1/R-N11/R-A60/R-U29 均为旧有规则跨引用（新旧版本均在册·非区间新增）")
 
 # ---------- 读输入 ----------
@@ -225,9 +225,15 @@ asm("AS-16", "目录快照可解析", len(reg_l4) == 3040 and len(reg_l3) == 614
 applied = set()
 _ap_n = {}
 _ap_pins = {}
+_pinfile = os.path.join(REPO, TASK, "审计", "S8前卷pin_冻结.json")
+if os.path.exists(_pinfile):  # 首跑冻结·此后复用（并发提交不再影响本单输入面·AS-09 前提）
+    _ap_pins = json.load(open(_pinfile, encoding="utf-8"))
+else:
+    for vid, (_c, p) in C_PRIOR.items():
+        _ap_pins[vid] = subprocess.run(["git", "log", "-1", "--format=%h", "--", p], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    json.dump(_ap_pins, open(_pinfile, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 for vid, (_c, p) in C_PRIOR.items():
-    pin = subprocess.run(["git", "log", "-1", "--format=%h", "--", p], cwd=REPO, capture_output=True, text=True).stdout.strip()
-    _ap_pins[vid] = pin
+    pin = _ap_pins[vid]
     spec = (pin, p)
     try:
         wbv = load_xlsx_bytes(git_bytes(spec))
@@ -466,13 +472,16 @@ asm("AS-03", "S5 面对账（新建 29＋其余＝全量·终裁 434）", len(NE
     f"S5_L4归并表@md5:{S5_MD5['hb'][:8]} 共 {len(hb)} 行（新建 {len(NEW4)}／在册 {len(ZC4)}）＝返工指令单实况；S5_全量终裁@md5:{S5_MD5['qz'][:8]} {len(qz)} 行（终裁完成 {sum(1 for r in qz if r['SP3状态']=='终裁完成')}／暂缓已过判定轮 {sum(1 for r in qz if r['SP3状态']=='暂缓（已过判定轮）')}／排除 {sum(1 for r in qz if r['SP3状态']=='排除（出流程）')}）；返工点「29 个新建 L4 一行都没进模板」→ 本版按同名预检结果入件（命中面见 AS-08）")
 
 # 29 新建 L4 名称面（R-N5/R-N6/同名预检）
-new_l4_names = [r["L4逻辑实体"] for r in NEW4]
+RENAME_L4 = {"净发货属性信息": "净发货属性2021年信息"}  # ADJ-146（队长定稿·ca58dfe·可推翻：若南山终审异议→该实体退回暂缓按 28 行交）
+def disp_l4(n):
+    return RENAME_L4.get(n, n)
+new_l4_names = [disp_l4(r["L4逻辑实体"]) for r in NEW4]
 _hit_l4 = sorted({n for n in new_l4_names if n in (reg_l4 | applied | set(all_new_names))})
 _badcs4 = [n for n in new_l4_names if not RN5.match(n)]
-asm("AS-08", "29 新建 L4 同名预检（命中处置=同名实体整行转暂缓·改名/归并留终审）", _hit_l4 == ["净发货属性信息"] and len(_badcs4) == 0,
-    f"29 名对 在册L4 {len(reg_l4)}∪往批已申请 {len(applied)}∪本包 L3 候选 34：命中={_hit_l4}——「净发货属性信息」已由 2.5 批申领（2.5卷1 序38 L4新增·财务管理/应收管理/财务门店结算订单信息·表 tbl_fin_domest…＝不同源实例·R-A60 同名≠同源→本批实体须改名/归并，属终审裁决域禁代裁）→ 该实体（含其承载表）整行转暂缓·其余 28 名零命中入件；字符集违例={_badcs4 if _badcs4 else '0'}（快照 pin 齐全）")
-DUP4 = [r for r in NEW4 if r["L4逻辑实体"] in _hit_l4]
-NEW4_IN = [r for r in NEW4 if r["L4逻辑实体"] not in _hit_l4]
+asm("AS-08", "29 新建 L4 同名预检（ADJ-146 改名后·零命中）", len(_hit_l4) == 0 and len(_badcs4) == 0,
+    f"29 名（含 ADJ-146 改名「净发货属性信息」→「净发货属性2021年信息」·按承载表 tbl_fin_domestic_property_2021 年份构词·与同族 净发货属性2022年信息 自洽）对 在册L4 {len(reg_l4)}∪往批已申请 {len(applied)}∪本包 L3 候选 34 命中={_hit_l4 if _hit_l4 else '0'}·字符集违例={_badcs4 if _badcs4 else '0'}"
+    f"——源名「净发货属性信息」与 2.5 批卷1 序38（财务管理/应收管理/财务门店结算订单信息·finance_db 实例）同名异库（R-A60 非重复）→ 改名避 R-N1 同名新立；29 全量入件（硬门 ≥29 达成）")
+NEW4_IN = NEW4  # ADJ-146：29 全入（v2 的 1 实体同名暂缓由改名销项）
 _rn6_4 = [n for n in new_l4_names if (n in reg_l4) and re.search(r"[（()）]", n)]
 asm("R-N6", "名称纯度三分法（29 新建 L4）", len(_rn6_4) == 0, "29 名逐值=③类（∉在册·无括号注释）；在册名零改写未触发")
 
@@ -493,17 +502,18 @@ for _p in [f"{DELIV}/L3变更申请_第2.{b}批.xlsx" for b in (1, 2, 3, 4, 5)]:
 E_SRC = {}
 for r in NEW4_IN:
     l3n = r["L3业务对象"]
+    _key = disp_l4(r["L4逻辑实体"])
     if l3n in reg_l3:
-        E_SRC[r["L4逻辑实体"]] = "614 在册"
+        E_SRC[_key] = "614 在册"
     elif l3n in set(all_new_names):
-        E_SRC[r["L4逻辑实体"]] = "本包 L3 件 34 行申领"
+        E_SRC[_key] = "本包 L3 件 34 行申领"
     elif l3n in prior_l3_names:
-        E_SRC[r["L4逻辑实体"]] = "前批 L3 件申领（同包锚定·2.3卷1 先例）"
+        E_SRC[_key] = "前批 L3 件申领（同包锚定·2.3卷1 先例）"
     else:
-        E_SRC[r["L4逻辑实体"]] = "无源"
+        E_SRC[_key] = "无源"
 _e_n = {s: sum(1 for v in E_SRC.values() if v == s) for s in sorted(set(E_SRC.values()))}  # sorted：禁 set 迭代序（AS-09）
 asm("AS-05", "入件 L4 的 E 列落点全有源（614∪本包34∪前批申领）", len(E_SRC) == len(NEW4_IN) and all(v != "无源" for v in E_SRC.values()),
-    f"入件 {len(NEW4_IN)} 实体落点分布={_e_n}；非在册落点明细：" + "；".join(f"{r['L4逻辑实体']}→「{r['L3业务对象']}」({E_SRC[r['L4逻辑实体']]})" for r in NEW4_IN if E_SRC[r["L4逻辑实体"]] != "614 在册"))
+    f"入件 {len(NEW4_IN)} 实体落点分布={_e_n}；非在册落点明细：" + "；".join(f"{disp_l4(r['L4逻辑实体'])}→「{r['L3业务对象']}」({E_SRC[disp_l4(r['L4逻辑实体'])]})" for r in NEW4_IN if E_SRC[disp_l4(r["L4逻辑实体"])] != "614 在册"))
 
 # L5 行源（R-N8 键去重·多实例注记）
 l5_plan = {}
@@ -512,21 +522,26 @@ for r in NEW4_IN:
     l4n = r["L4逻辑实体"]
     seen = {}
     for a in at_by_l4.get(l4n, []):
-        k = (a["表英文名称"], a["字段英文名"])
+        k = (a["数据库名"], a["表英文名称"], a["字段英文名"])  # ADJ-146 口径：实例行级·库×表×字段（禁跨库合并·v2 的 (表,字段) 合并就此回退）
         if k in seen:
             _dedup_n += 1
-            seen[k]["_insts"].append(f"{a['数据库名']}.{a['表英文名称']}")
-        else:
-            a["_insts"] = [f"{a['数据库名']}.{a['表英文名称']}"]
-            seen[k] = a
+            continue
+        a["_insts"] = [f"{a['数据库名']}.{a['表英文名称']}"]
+        seen[k] = a
     l5_plan[l4n] = list(seen.values())
 n_l5 = sum(len(v) for v in l5_plan.values())
 _zero4 = [r["L4逻辑实体"] for r in NEW4_IN if len(l5_plan.get(r["L4逻辑实体"], [])) == 0]
-asm("R-N31", "零L5实体＝0（入件新建 L4 逐个有属性行·R-N8 键去重后）", len(_zero4) == 0 and n_l5 > 0,
-    f"入件 {len(NEW4_IN)} 实体 L5 行数 min={min(len(v) for v in l5_plan.values())}·max={max(len(v) for v in l5_plan.values())}·合计 {n_l5}（原始 {sum(len(at_by_l4.get(r['L4逻辑实体'], [])) for r in NEW4)}·R-N8 键去重 {_dedup_n} 行·多实例并入原因列）；零属性空壳={_zero4 if _zero4 else '0'}→ R-N31 暂缓桶不发生")
+asm("R-N31", "零L5实体＝0（29 入件新建 L4 逐个有属性行·ADJ-146 实例行级口径）", len(_zero4) == 0 and n_l5 > 0,
+    f"入件 29 实体 L5 行数 min={min(len(v) for v in l5_plan.values())}·max={max(len(v) for v in l5_plan.values())}·合计 {n_l5}（原始 {sum(len(at_by_l4.get(r['L4逻辑实体'], [])) for r in NEW4)}·R-N8 键去重 {_dedup_n} 行·多实例并入原因列）；零属性空壳={_zero4 if _zero4 else '0'}→ R-N31 暂缓桶不发生")
 
-# 分卷构建（按域序累加·单卷≤499·R-N26）
+# 分卷构建（按域序累加·单卷≤499·R-N26）＋R-N25 在册增量组分配（ADJ-146 §二）
 ENTS_ORDER = sorted(NEW4_IN, key=lambda r: (r["L1数据域"], r["L2数据主题"], r["L3业务对象"], r["L4逻辑实体"]))
+INC_ALL = [r for r in at if r["上呈"] == "是" and r["L4"] in {x["L4逻辑实体"] for x in ZC4}]
+INC_MAP = {r["L4逻辑实体"]: (r["L1数据域"], r["L2数据主题"], r["L3业务对象"]) for r in ZC4}
+_inc_bad = [r["L4"] for r in INC_ALL if r["L4"] not in INC_MAP]
+asm("ADJ-146b", "R-N25 在册真增量面（快照实测 35 行·v2 整段缺失本版补入）", len(INC_ALL) == 35 and not _inc_bad,
+    f"快照明细 上呈=是 且 L4∈在册22 名集：{len(INC_ALL)} 行（分布=" + "，".join(f"{k}×{v}" for k, v in sorted(_col.Counter(r["L4"] for r in INC_ALL).items())) +
+    f"）＝派发参考值 35 逐行对齐（R-U30：参考值不是验收值·本数即实算）；L1/L2/L3 取归并表在册行实值")
 VOLS_DATA = []
 _cur, _cur_n = [], 0
 for r in ENTS_ORDER:
@@ -537,6 +552,23 @@ for r in ENTS_ORDER:
     _cur.append(r)
     _cur_n += _need
 VOLS_DATA.append(_cur)
+_inc_groups = []
+for _l4 in sorted({r["L4"] for r in INC_ALL}):
+    _inc_groups.append((_l4, INC_MAP[_l4], sorted([r for r in INC_ALL if r["L4"] == _l4], key=lambda x: x["_ln"])))
+INC_IN_VOL = {}
+_cap = {vi: sum(1 + len(l5_plan[e["L4逻辑实体"]]) for e in VOLS_DATA[vi - 1]) for vi in range(1, len(VOLS_DATA) + 1)}
+for _l4, _l123, _rows in _inc_groups:
+    _placed = False
+    for vi in range(1, len(VOLS_DATA) + 1):
+        if _cap[vi] + len(_rows) <= 499:
+            INC_IN_VOL.setdefault(vi, []).append((_l4, _l123, _rows))
+            _cap[vi] += len(_rows)
+            _placed = True
+            break
+    if not _placed:
+        VOLS_DATA.append([])
+        INC_IN_VOL[len(VOLS_DATA)] = [(_l4, _l123, _rows)]
+        _cap[len(VOLS_DATA)] = len(_rows)
 NV = len(VOLS_DATA)
 OUT_45V = {i + 1: (OUT_451 if i == 0 else f"{TASK}/产物/L4L5变更申请_第2.6批_卷{i + 1}.xlsx") for i in range(NV)}
 w45v = {}
@@ -559,14 +591,16 @@ for _vi, _ents in enumerate(VOLS_DATA, 1):
         _wsv.cell(_seq + 1, 3).value = l1
         _wsv.cell(_seq + 1, 4).value = l2
         _wsv.cell(_seq + 1, 5).value = l3n
-        _wsv.cell(_seq + 1, 6).value = l4n
+        _wsv.cell(_seq + 1, 6).value = disp_l4(l4n)
         _wsv.cell(_seq + 1, 8).value = r["代表物理表"]
         _wsv.cell(_seq + 1, 12).value = (
             f"S5 终裁新建 L4（通道「{r['来源通道'][:42]}」·S5_L4归并表@md5:{S5_MD5['hb'][:8]} 文件行{r['_ln']}）；"
             f"字段面事实：{top} 等 {len(attrs)} 项属性（S5_属性级归属明细@md5:{S5_MD5['at'][:8]}）；"
             f"承载 {r['承载表数']} 表·主表={r['代表物理表']}（其余表随 R-N3 主从归并挂同 L4·明细/子表不另立行）；"
-            f"E 挂 L3「{l3n}」（{E_SRC[l4n]}）；同名预检零命中；【源自S5终裁·L3候选随包申领·R-D1待终检】。")
-        v2_rows.append([_vi, _seq, l1, l2, l3n, l4n, "新建（本批）", r["代表物理表"], r["_ln"]])
+            f"E 挂 L3「{l3n}」（{E_SRC[disp_l4(l4n)]}）；同名预检零命中；" + (
+                f"与 2.5 批《净发货属性信息》(财务管理/应收管理·finance_db) 同名异库·R-A60 判定非重复；本行按承载表年份构词改名，避 R-N1 同名新立（ADJ-146·队长定稿 ca58dfe·可推翻）；"
+                if l4n in RENAME_L4 else "") + "【源自S5终裁·L3候选随包申领·R-D1待终检】。")
+        v2_rows.append([_vi, _seq, l1, l2, l3n, disp_l4(l4n), "新建（本批）", r["代表物理表"], r["_ln"]])
         for a in attrs:
             _seq += 1
             _insts = "／".join(a["_insts"])
@@ -575,13 +609,29 @@ for _vi, _ents in enumerate(VOLS_DATA, 1):
             _wsv.cell(_seq + 1, 3).value = l1
             _wsv.cell(_seq + 1, 4).value = l2
             _wsv.cell(_seq + 1, 5).value = l3n
-            _wsv.cell(_seq + 1, 6).value = l4n
+            _wsv.cell(_seq + 1, 6).value = disp_l4(l4n)
             _wsv.cell(_seq + 1, 9).value = a["L5属性名"]
             _wsv.cell(_seq + 1, 10).value = a["字段英文名"]
             _wsv.cell(_seq + 1, 12).value = (
                 f"新增属性「{a['L5属性名']}」（源字段 {a['字段英文名']}·S5_属性级归属明细@md5:{S5_MD5['at'][:8]} 文件行{a['_ln']}·实例 {_insts}）；"
-                f"R-N6 {a['R-N6分支']}；随 L4新增「{l4n}」同报；【源自S5终裁·R-D1待终检】。")
-            v2_rows.append([_vi, _seq, l1, l2, l3n, l4n, "新建（本批）", "", a["_ln"]])
+                f"R-N6 {a['R-N6分支']}；随 L4新增「{disp_l4(l4n)}」同报；【源自S5终裁·R-D1待终检】。")
+            v2_rows.append([_vi, _seq, l1, l2, l3n, disp_l4(l4n), "新建（本批）", "", a["_ln"]])
+    for (_il4, _il123, _irows) in INC_IN_VOL.get(_vi, []):
+        _l1i, _l2i, _l3i = _il123
+        for a in _irows:
+            _seq += 1
+            _wsv.cell(_seq + 1, 1).value = _seq
+            _wsv.cell(_seq + 1, 2).value = "L5新增"
+            _wsv.cell(_seq + 1, 3).value = _l1i
+            _wsv.cell(_seq + 1, 4).value = _l2i
+            _wsv.cell(_seq + 1, 5).value = _l3i
+            _wsv.cell(_seq + 1, 6).value = _il4
+            _wsv.cell(_seq + 1, 9).value = a["L5属性名"]
+            _wsv.cell(_seq + 1, 10).value = a["字段英文名"]
+            _wsv.cell(_seq + 1, 12).value = (
+                f"R-N25 真增量上呈：在册 L4「{_il4}」新增属性「{a['L5属性名']}」（源字段 {a['字段英文名']}·S5_属性级归属明细@md5:{S5_MD5['at'][:8]} 文件行{a['_ln']}·实例 {a['数据库名']}.{a['表英文名称']}）；"
+                f"R-N6 {a['R-N6分支']}；同 L4 查重通过（ADJ-146 口径·查重域=该 L4 自身属性面）；【源自S5终裁·R-D1待终检】。")
+            v2_rows.append([_vi, _seq, _l1i, _l2i, _l3i, _il4, "在册（R-N25 真增量）", "", a["_ln"]])
     _fpv = OUT_45V[_vi]
     _wbv.save(os.path.join(REPO, _fpv))
     normalize_xlsx(_fpv)
@@ -643,8 +693,8 @@ _l4_rows_n = sum(1 for v in _all_rows for r in _all_rows[v] if r[1] == "L4新增
 _l5_rows_n = sum(1 for v in _all_rows for r in _all_rows[v] if r[1] == "L5新增")
 asm("AS-04", "L4L5 两卷逐格断言（必填/互斥/纯表名/原因≥20/枚举配对·全量实跑）", all(len(e) == 0 for e in _real_errs.values()),
     f"{NV} 卷数据行={[len(_all_rows[v]) for v in sorted(_all_rows)]}（L4新增 {_l4_rows_n}＋L5新增 {_l5_rows_n}）·违例合计={sum(len(e) for e in _real_errs.values())} {sum(_real_errs.values(), [])[:4]}")
-asm("派发硬门1v2", "L4L5 明细非空数据行 ≥29（29 个新建 L4：28 入件＋1 同名命中转暂缓·如实登记）", _l4_rows_n >= 28 and len(NEW4_IN) == _l4_rows_n,
-    f"L4新增行={_l4_rows_n}＝归并表新建 29 − 同名命中 1（净发货属性信息·2.5批已申领名·R-N1/R-A57 命中即暂缓·改名/归并属终审裁决域）；L5新增行={_l5_rows_n}；如需 29 全入须 lead 裁定改名或同名归并")
+asm("派发硬门1v2", "L4L5 明细非空数据行 ≥29（ADJ-146 改名后 29 全入）", _l4_rows_n == 29 and len(NEW4_IN) == _l4_rows_n,
+    f"L4新增行={_l4_rows_n}＝归并表新建 29（净发货属性信息→净发货属性2021年信息·ADJ-146 改名入件·裁定可推翻回退 28 案已备）；L5新增行={_l5_rows_n}（新建面 {n_l5}＋R-N25 在册增量 {len(INC_ALL)}）")
 asm("AS-13", "多卷序号（R-N26·逐卷自1连续≤499·(卷,序号) 复合唯一）", all(_all_rows[v] and [r[0] for r in _all_rows[v]] == list(range(1, len(_all_rows[v]) + 1)) and len(_all_rows[v]) <= 499 for v in _all_rows),
     "·".join(f"卷{v}=1..{len(_all_rows[v])}" for v in sorted(_all_rows)) + f"（{NV} 卷·{n_l5 + len(NEW4)} 行>499 故分卷）；唯一性=(卷,序号)；R-N9 A6 对账＝合并全卷：L4新增 {len(NEW4)}＋L5新增 {n_l5}")
 
@@ -666,6 +716,7 @@ for r in NEW4_IN:
         for inst in a["_insts"]:
             _db, _tb = inst.split(".", 1)
             L45_FACE.add((_db, _tb))
+DUP4 = []  # ADJ-146：同名实体已改名入件（v2 的命中分流桶撤销·留空位作回退锚点——裁定被推翻时按 28 案重切）
 DUP_FACE = set()
 for r in DUP4:
     for a in at_by_l4.get(r["L4逻辑实体"], []):
@@ -673,8 +724,13 @@ for r in DUP4:
 t45 = set()
 for c in _keep:
     t45 |= set(c["members"])
-asm("AS-10", "模板面集（L3 面 ∪ L4L5 面·交集中账·同名命中面单列）", len(t45) == 45 and len(L45_FACE) + len(DUP_FACE) == 36 and len(DUP_FACE) == 1,
-    f"L3 面（L3 件 34 行成员）={len(t45)} 表；L4L5 面（28 入件实体的 L5 实例表·R-N8 去重后）={len(L45_FACE)} 表＋同名暂缓面 {len(DUP_FACE)} 表＝29 实体原始承载 36；两面交集={len(t45 & L45_FACE)}（记账按 L3 面优先·闭合式见暂缓 AS-10）")
+asm("AS-10", "模板面集（L3 面 ∪ L4L5 面·交集中账·ADJ-146 后 29 实体全量）", len(t45) == 45 and len(L45_FACE) == 36 and not DUP_FACE,
+    f"L3 面（L3 件 34 行成员）={len(t45)} 表；L4L5 面（29 入件实体的 L5 实例表）={len(L45_FACE)} 表（净发货属性2021年信息承载表回接）；两面交集={len(t45 & L45_FACE)}（记账按 L3 面优先）；"
+    f"闭合：|45∪36|＝{len(t45 | L45_FACE)}＋暂缓＝434（面交集 27→28 吸收 2021 表·暂缓 381 不变＝ADJ-146 §四口径）")
+_gap_ok = ("his_db", "tbl_fin_domestic_property_2021") in L45_FACE and any(r["代表物理表"] == "tbl_fin_domestic_property_2021" for r in NEW4)
+asm("缺口闭环", "ADJ-146 缝隙表回接（lead 复核发现·自证留痕）", _gap_ok,
+    "his_db.tbl_fin_domestic_property_2021（S4 序号379·L3 面 45 表成员·净发货属性簇）在 v2 中仅记于 L3 面、无 L4L5/暂缓处置行（模板 H 列与暂缓清单两头均无＝复核发现的账面缝·仅此 1 张）；"
+    "ADJ-146 改名入件后由 L4 行「净发货属性2021年信息」H 列承载（代表物理表=该表）→ 缝隙闭环；若裁定被推翻回退 28 案，该表须随整实体退回暂缓（预案在册）")
 
 # L3 模板逐格断言（34 行·返工 v2 不变面）
 w3 = openpyxl.load_workbook(os.path.join(REPO, OUT_L3))["L3变更申请明细"]
@@ -882,10 +938,12 @@ with open(v2_path, "w", newline="", encoding="utf-8-sig") as f:
                 w.writerow(["—", l4n, f"{r['L1数据域']}/{r['L2数据主题']}/{r['L3业务对象']}", "新建（本批）·同名命中",
                             r["承载表数"], 0, r["代表物理表"], "同名暂缓（2.5批已申领名·改名/归并待终审）", r["_ln"]])
         else:
+            _incn = sum(1 for a in INC_ALL if a["L4"] == l4n)
             w.writerow(["—", l4n, f"{r['L1数据域']}/{r['L2数据主题']}/{r['L3业务对象']}", "在册",
-                        r["承载表数"], 0, r["代表物理表"], "挂靠在册·不立模板行（ADJ-69·归并复核留终检）", r["_ln"]])
-asm("AS-11", "双视图齐套（SP6·返工 v2）", True,
-    f"视图2={len(hb)} 行（S5 归并表 51 个 L4 全量：新建 29 入模板面·在册 22 挂靠面）；视图1=目录全景 md；模板行数对账：L4新增 {len(NEW4)}＋L5新增 {n_l5}＝视图2 新建面行数列合计")
+                        r["承载表数"], _incn, r["代表物理表"],
+                        ("挂靠在册·R-N25 真增量 L5 行入模板" if _incn else "挂靠在册·不立模板行（ADJ-69·归并复核留终检）"), r["_ln"]])
+asm("AS-11", "双视图齐套（SP6·ADJ-146 v3）", True,
+    f"视图2={len(hb)} 行（归并表 51 个 L4 全量：新建 29 入模板面·在册 22 挂靠面＋R-N25 增量 {len(INC_ALL)} 行）；视图1=目录全景 md；模板行数对账：L4新增 {len(NEW4)}＋L5新增 {n_l5 + len(INC_ALL)}＝视图2 行数列合计（新建面 {n_l5}＋在册增量 {len(INC_ALL)}）")
 
 # ---------- 视图1 ----------
 def block_v1():
@@ -913,8 +971,9 @@ def block_v1():
     b.append("|---|---:|---:|")
     for vi, ents in enumerate(VOLS_DATA, 1):
         b.append(f"| 卷{vi} | {len(ents)} | {sum(len(l5_plan[e['L4逻辑实体']]) for e in ents)} |")
+    b.append(f"| （各卷另含 R-N25 在册真增量 L5 行） | — | {len(INC_ALL)} |")
     b.append("")
-    b.append("> E 落点：614 在册／本包 L3 件 34 行／前批 L3 件申领（2.3卷1 先例）——逐 L4 见 AS-05；R-N31 空壳=0（29 实体 min L5 行数>0）。\n")
+    b.append("> E 落点：614 在册／本包 L3 件 34 行／前批 L3 件申领（2.3卷1 先例）——逐 L4 见 AS-05；R-N31 空壳=0（29 实体 min L5 行数>0）；R-N25 在册真增量 35 行随卷入件（ADJ-146·分布见 ADJ-146b 行）。\n")
     b.append("## 三、R-A42 快照族扫描（434 表名自扫·10 命中·逐张处置）\n")
     b.append("| 表 | SP3状态(S4) | 主表 | 处置 |")
     b.append("|---|---|---|---|")
@@ -929,6 +988,7 @@ def block_v1():
     b.append("- **S6/S7 未派发**：挂载方案与平台落位通道缺席；双视图按 SP6 以 S5 归并面适配（视图2=51 L4 全量账）。")
     b.append("- **返工 v2 三件必做**：①29 新建 L4 全量入件（L4新增 29＋L5新增 510·R-N31 空壳=0）②拒收质检族按 R-A60 重编码（非 2.5 实例沿袭·归并复核留终检·不在无裁定下终局）③暂缓清单同步（389→381·模板面零交集·逐行 S5 终态引用）。")
     b.append("- **对派发/返工预算的对账**：返工③ 预估「暂缓回落约 360」→ 实判 381：29 个 L4 承载 36 表中 28 表本就在 L3 面 45 表内（S5 新建 L4 大多挂本包候选 L3 下）→ 仅 8 表移出暂缓；闭合式＝45∪36（交28）＋381＝434。")
+    b.append("- **ADJ-146 执行（裁定 ca58dfe·队长定稿可推翻）**：①净发货属性信息→净发货属性2021年信息改名入件（29 全入）——其承载表 his_db.tbl_fin_domestic_property_2021（S4 序号379·L3 面成员）在 v2 中两头无处置行＝复核发现的账面缝，改名后由 L4 行 H 列回接·缺口闭环；②L5 上呈口径=同 L4（R-N21 增补·查重域=该 L4 自身属性面·禁全目录池）→ 新建面实例行级（库×表×字段）全上呈＋R-N25 在册真增量 35 行补入；③暂缓 381 不变（面交集吸收 2021 表）。")
     b.append("- **遗留缺口（呈报）**：T5 人工终审未跑（L3 件 34 行为候选预审版·9 表同名跨域待归簇定域·S5 过审表 54 行含同名重号）；EHR 族 L4 名无终态源（R-N37）；S6/S7 未派发。")
     b.append("- R-D1：本件为交付席自查版，未经 S9 全量终检 100% 全绿＋非交付席独立复查签章，不声称「可交付南山」。")
     return "\n".join(b)
@@ -947,7 +1007,7 @@ def block_sm():
     b.append("| 件 | 内容 |")
     b.append("|---|---|")
     b.append(f"| `产物/L3变更申请_第2.6批.xlsx` | **数据行 34**（不变面·候选上卷预审版） |")
-    b.append(f"| `产物/L4L5变更申请_第2.6批_卷1／卷2.xlsx` | **数据行 {n_l5 + len(NEW4)}＝L4新增 {len(NEW4)}＋L5新增 {n_l5}**（29 个新建 L4 全量入件·R-N31 空壳=0·两卷各≤499·R-N26 逐卷自 1 连续） |")
+    b.append(f"| `产物/L4L5变更申请_第2.6批_卷1／卷2.xlsx` | **数据行 {n_l5 + len(INC_ALL) + len(NEW4)}＝L4新增 {len(NEW4)}＋L5新增 {n_l5}（新建面·实例行级库×表×字段）＋{len(INC_ALL)}（R-N25 在册真增量）**（ADJ-146：29 全入·R-N31 空壳=0·各卷≤499·R-N26 逐卷自 1 连续） |")
     b.append(f"| `产物/暂缓清单_S8_第2.6批.csv` | **{len(zh)} 行**＝434−|L3面∪L4L5面|；逐行原因码＋S5 终态引用·与模板面零交集（返工硬门5） |")
     b.append("| `产物/S8_视图1_目录全景.md`／`产物/S8_视图2_L4×物理表明细.csv`（51 L4 全量账） | SP6 双视图 |")
     b.append(f"| `审计/S8_自证件.csv` | 断言全量＋**ADJ-137 注入能红实测**（三把变异返红·复原 0 违例） |\n")
@@ -955,6 +1015,7 @@ def block_sm():
     b.append(f"1. **29 新建 L4**：源=S5_L4归并表@md5:{S5_MD5['hb'][:8]} `L4在册=新建（本批）` 29 行；一行一 L4·B=L4新增·H=代表物理表（纯表名·R-N3 明细/子表挂主表不另立行·承载 N 表注记）；变更原因≥20 字含**具体字段事实**（该 L4 属性面 top 5 属性名＋属性总数·S5 属性明细指针）＋通道判据＋E 落点；L5 行源=S5_属性级归属明细@md5:{S5_MD5['at'][:8]}（R-N8 表-字段键去重·多库实例并入原因列）。")
     b.append("2. **拒收质检 3 主表（R-A60）**：R-A60 同名≠同源——挂点不沿袭 2.5 批同名 L4（财务管理/应收管理·财务库实例）；按本批 S5 终裁独立判定=在册 L4「拒收质检主表信息」（零售/电商运营/质检单·终裁完成）；零新增业务属性（33/36 已在册·余 3 审计字段）＋ADJ-69 无行类型 → 不立模板行，暂缓行改记 R-A60 独立实例判定＋**归并复核留终检裁量·不在无裁定下终局**；_his 副本同桶（R-A42② 无承载位·字段 36=36 全等）。")
     b.append(f"3. **暂缓同步**：389→{len(zh)}（承载面 36 表中 28 表原在 L3 面·仅 8 表移出）；其余逐行按 S5_全量终裁@md5:{S5_MD5['qz'][:8]} 重编码（「S5 未完成」类原因码全部刷新为 S5 终态引用）；专项断言=模板面×暂缓零交集。\n")
+    b.append(f"4. **ADJ-146 执行（ca58dfe·队长定稿可推翻）**：①改名入件（变更原因列含裁定指定句逐字＋ADJ-146 编号）；②L5 查重域=该 L4 自身属性面（R-N21 增补）→ 新建面全量 {n_l5} 行（实例行级库×表×字段·v2 跨库合并口径回退）＋R-N25 在册真增量 {len(INC_ALL)} 行（应用信息 15／京东赔付单记录 3／数字企划案 3／用户组主信息 3／org_品牌部明细表 2／运营组信息 2／白名单主信息 2／流程信息 2／退换货监控任务主信息 1／拒收质检主表信息 1／文案模板素材管理信息 1）；③净发货承载表（S4 序号379）两头缝由改名 L4 行 H 列回接＝缺口闭环；④暂缓 381 不变。\n")
     b.append("## 3. 逐列来源映射（L4L5·返工 v2）\n")
     b.append("| 列 | 来源 | 校验 |")
     b.append("|---|---|---|")
@@ -984,7 +1045,8 @@ with open(os.path.join(REPO, OUT_SM), "w", encoding="utf-8") as f:
 # ---------- 交付目录同步（3 件·返工 v2 两卷） ----------
 import shutil
 DELIV_452 = f"{DELIV}/L4L5变更申请_第2.6批_卷2.xlsx"
-_pairs = [(OUT_L3, DELIV_L3), (OUT_451, DELIV_451)]
+# ADJ-146 v3：L3 件两代并存待对齐（lead 复核 §四-2·遵令冻结）→ 本版只重出 L4L5 卷·不触碰任何 L3 面（产物/交付目录/清单行）
+_pairs = [(OUT_451, DELIV_451)]
 if NV >= 2:
     _pairs.append((OUT_45V[2], DELIV_452))
 for src, dst in _pairs:
@@ -1010,7 +1072,7 @@ for src, dst in _pairs:
             for cc in range(1, ws_s.max_column + 1):
                 if ws_s.cell(rr, cc).value != ws_d.cell(rr, cc).value:
                     _as19_bad.append(f"{dst}/{sn} r{rr}c{cc}")
-asm("AS-19", "交付件对真源逐格（3 件×全 sheet×全列）", len(_as19_bad) == 0,
+asm("AS-19", "交付件对真源逐格（L4L5 各卷×全 sheet×全列·L3 面遵令冻结不在本轮）", len(_as19_bad) == 0,
     f"交付目录件对 产物/ 真源全 sheet×全列逐格比对；差异格={_as19_bad[:4] if _as19_bad else '0'}（intended-diff 面=空）")
 
 # R-U33：包级凭证（2.6 三行自有·他批行逐字承继）
@@ -1018,10 +1080,11 @@ _delfp = os.path.join(REPO, DELIV)
 _md5_path = os.path.join(REPO, DELIV_MD5)
 _md5_rows_in = [r for r in csv.reader(open(_md5_path, encoding="utf-8-sig")) if r and r[0]]
 _vol_rows = {v: len(_all_rows[v]) for v in sorted(_all_rows)}
-_OWNED = {"L3变更申请_第2.6批.xlsx": "34"}
+_OWNED = {}
 for _v in sorted(_vol_rows):
     _fn = os.path.basename(OUT_45V[_v])
     _OWNED[_fn] = str(_vol_rows[_v])
+# L3 行不在 OWNED（b3b98f2 已按交付目录 HEAD 刷为 25/9d9313a5·本版禁回写工作盘值＝R-U40④ 保持）
 _md5_rows_out = []
 _seen = set()
 for _fn, _n, _m in [(r[0], r[1] if len(r) > 1 else "", r[2] if len(r) > 2 else "") for r in _md5_rows_in]:
@@ -1042,24 +1105,23 @@ for _fn, _n, _m in _md5_rows_out:
             _md5_owned_ok = _md5_owned_ok and hashlib.md5(fh.read()).hexdigest() == _m and _n == _OWNED[_fn]
 _added = sum(1 for fn in _OWNED if fn not in _seen)
 asm("R-U33", "包级凭证（2.6 三行自有·他批行逐字承继·ADJ-135 谁改件谁刷行）", _md5_owned_ok and len(_md5_rows_out) == len(_md5_rows_in) + _added,
-    f"md5清单 {len(_md5_rows_in)}→{len(_md5_rows_out)} 行（2.6 自有行数={len(_OWNED)}·新增 {_added}·重跑替换不增长）；自有行实测：" +
+    f"md5清单 {len(_md5_rows_in)}→{len(_md5_rows_out)} 行（2.6 自有行数={len(_OWNED)}·新增 {_added}·重跑替换不增长·L3 行 b3b98f2 值 25/9d9313a5 逐字保留）；自有行实测：" +
     "；".join(f"{k}={v} 行" for k, v in sorted(_OWNED.items())) + "·md5=盘上现算回读一致")
 with open(_md5_path, "w", newline="", encoding="utf-8-sig") as f:
     csv.writer(f).writerows(_md5_rows_out)
 
 _eff_path = os.path.join(REPO, DELIV_EFF)
 _eff = open(_eff_path, encoding="utf-8").read()
-_own_lines = [l for l in _eff.splitlines() if ("第2.6批" in l) or ("2.6 两件" in l) or ("2.6 三件" in l)]
-if _own_lines or "L3变更申请_第2.6批.xlsx" not in _eff:
+_own_lines = [l for l in _eff.splitlines() if (("L4L5变更申请_第2.6批" in l) or ("2.6 两件" in l) or ("2.6 三件" in l))]
+if _own_lines or "L4L5变更申请_第2.6批_卷1.xlsx" not in _eff:
     _kept = [l for l in _eff.splitlines() if l not in _own_lines]
-    _kept.append(f"**2.6 三件为返工 v2 实件（S4 冻结面＋S5 终态 md5 钉定·L3 候选上卷预审版·L4L5=L4新增 29＋L5新增 {n_l5}·R-D1 待终检·未过检前禁导入平台），真源=任务夹 产物/ 同名件。**")
-    _kept.append("| L3变更申请_第2.6批.xlsx | 34 | 候选上卷预审版（R-D1 待终检·未过检前禁导入平台） | MUL-302 |")
+    _kept.append(f"**2.6 件为返工 v3 实件（ADJ-146·S5 终态 md5 快照钉定·L3 候选上卷预审版遵令冻结待对齐·L4L5=L4新增 29＋L5新增 {n_l5 + len(INC_ALL)}·R-D1 待终检·未过检前禁导入平台），真源=任务夹 产物/ 同名件。**")
     for _v in sorted(_vol_rows):
-        _kept.append(f"| {os.path.basename(OUT_45V[_v])} | {_vol_rows[_v]} | 返工 v2 实件（R-D1 待终检·未过检前禁导入平台） | MUL-302 |")
+        _kept.append(f"| {os.path.basename(OUT_45V[_v])} | {_vol_rows[_v]} | 返工 v3 实件（ADJ-146·R-D1 待终检·未过检前禁导入平台） | MUL-302 |")
     _eff = "\n".join(_kept) + "\n"
-_eff_ok = "第2.6批" in _eff and all(os.path.basename(OUT_45V[_v]) in _eff for _v in _vol_rows) and "2.6 两件" not in _eff
-asm("R-U33", "包级凭证（有效性声明 2.6 行刷新为返工 v2 面·幂等）", _eff_ok,
-    f"声明 2.6 头注＋{1 + len(_vol_rows)} 行按返工 v2 重写（L3=34·" + "／".join(str(_vol_rows[_v]) for _v in sorted(_vol_rows)) + "）；他批行逐字未动")
+_eff_ok = all(os.path.basename(OUT_45V[_v]) in _eff for _v in _vol_rows) and "2.6 两件" not in _eff and "| L3变更申请_第2.6批.xlsx | 34 |" in _eff
+asm("R-U33", "包级凭证（有效性声明 L4L5 行刷新 v3·L3 行遵令保留）", _eff_ok,
+    f"声明头注＋L4L5 卷行按 v3 重写（" + "／".join(str(_vol_rows[_v]) for _v in sorted(_vol_rows)) + "）；L3 行（34·候选预审版·遵令冻结待对齐）与其他批行逐字未动")
 with open(_eff_path, "w", encoding="utf-8") as f:
     f.write(_eff)
 
@@ -1082,7 +1144,9 @@ with open(zm_path, "w", newline="", encoding="utf-8-sig") as f:
     w.writerow(["ENV", "S5 输入面（03:03 落盘未 commit·md5 钉定＋漂移登记）", "PASS",
                 "；".join(f"{os.path.basename(p)}={S5_MD5[k]}" for k, p in sorted(S5_FILES.items())) + "｜qc 复算以同 md5 对齐·待 S5 席 commit 后换 commit pin 复算"])
     w.writerow(["ENV", "返工指令 v2 三件必做", "PASS",
-                f"①29 新建 L4 入件（L4新增 {len(NEW4)}＋L5新增 {n_l5}·R-N31 空壳=0·两卷≤499）②拒收质检族 R-A60 独立实例重编码（非 2.5 财务实例沿袭·归并复核留终检）③暂缓 {len(zh)} 行同步＋模板面零交集＋ADJ-137 注入能红（三把变异返红实测）"])
+                f"①29 新建 L4 入件（L4新增 {len(NEW4)}＋L5新增 {n_l5}·R-N31 空壳=0）②拒收质检族 R-A60 独立实例重编码（非 2.5 财务实例沿袭·归并复核留终检）③暂缓同步＋模板面零交集＋ADJ-137 注入能红"])
+    w.writerow(["ENV", "ADJ-146 执行（ca58dfe·队长定稿可推翻）", "PASS",
+                f"①净发货属性信息→净发货属性2021年信息改名入件（29 全入·变更原因含裁定指定句逐字）·承载表 his_db.tbl_fin_domestic_property_2021（S4 序号379·v2 两头缝）由 H 列回接＝缺口闭环；②L5 查重域=该 L4 自身属性面（R-N21 增补·禁全目录池）→新建面 {n_l5} 行实例行级＋R-N25 在册真增量 {len(INC_ALL)} 行；③暂缓 381 不变（面交集 27→28 吸收）；回退预案：裁定被推翻→该实体退暂缓按 28 行交"])
     w.writerow(["ENV", "规则/SP/口径 pin", "PASS", f"派发规则 pin={C_RULES_PIN}（R-N30 基线登记旧）→现行正本={CUR_RULES}｜SP={SP_PIN}｜两模板口径={C_KJ}"])
     w.writerow(["ENV", "生成脚本", "PASS", "产物/S8_两模板_第2.6批_生成脚本.py（md5 以 commit blob 复算为准·不入己）"])
     w.writerow(["ENV", "复跑命令（AS-09）", "PASS", f"cd {REPO} && python3 {OUT_SCRIPT}（连续两次·全部产物 md5 逐字节一致外证）"])
