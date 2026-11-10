@@ -1,0 +1,76 @@
+﻿来源档,库名,表名,字段英文名,补全值,依据(截断),字段源实测,判定
+语义推断,permission_db,t_sys_organization,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票（次高「主键ID」47 票，top>second 且 ≥3 票）；同族孪生表 yitia,输入原值='',OK
+语义推断,permission_db,t_sys_organization,org_name,机构名称,④语义推断：同族孪生表 yitian_b2c_db.tbl_organiz_struct（字段清单逐字相同、表中文名同为「组织架构」）org,输入原值='',OK
+语义推断,permission_db,t_sys_organization,struct,组织架构结构,④语义推断：词素 struct=结构；同表列族 no=编号 / isleaf=是否叶子节点 / child=子节点 / level=级别 构,输入原值='',OK
+语义推断,permission_db,t_sys_organization,no,编号,④语义推断：同族孪生表 yitian_b2c_db.tbl_organiz_struct.no 存档①级「编号」；同批同名字段 no 最高票,输入原值='',OK
+语义推断,permission_db,t_sys_organization,isleaf,是否叶子节点,④语义推断：04_知识/需要挂载表_元数据补全_20261103.xlsx 跨表同名字段 isleaf 唯一取值「是否叶子节点1是叶子节点0,输入原值='',OK
+语义推断,permission_db,t_sys_organization,child,子节点,④语义推断：词素 child=子节点；同族孪生表 yitian_b2c_db.tbl_organiz_struct 同列同判（树形列族 is,输入原值='',OK
+语义推断,permission_db,t_sys_organization,level,级别,④语义推断：同族孪生表 yitian_b2c_db.tbl_organiz_struct.level 存档①级「级别」；平台业务目录 lev,输入原值='',OK
+语义推断,order_his_db,tbl_systemmg_area,isleaf,是否叶子节点,④语义推断：同族三库（order_db/order_his_db/yg_order_db）同名表结构逐字相同且该列同为空；04_知识 目录同,输入原值='',OK
+语义推断,order_his_db,tbl_systemmg_area,child,子节点,④语义推断：同表 parent_no=父编码（存档①级）确立树形结构，child 与 parent 配对指子节点；词素 child=子节点,输入原值='',OK
+语义推断,order_his_db,tbl_systemmg_area,post,邮编,④语义推断：表语境＝地区信息（同表 code=区号、parent_no=父编码、level=级别 均存档①级），地区档案族字段 post=p,输入原值='',OK
+语义推断,order_db,tbl_systemmg_area,isleaf,是否叶子节点,④语义推断：同族三库同名表结构逐字相同；04_知识 目录同名字段 isleaf 取值「是否叶子节点…」2 行，词素 is+leaf 互证,输入原值='',OK
+语义推断,order_db,tbl_systemmg_area,child,子节点,④语义推断：同表 parent_no=父编码（存档①级）确立树形结构，child 与之配对指子节点；词素 child=子节点,输入原值='',OK
+语义推断,order_db,tbl_systemmg_area,post,邮编,④语义推断：表语境＝地区信息（同表 code=区号、parent_no=父编码、level=级别 均存档①级），地区档案族字段 post=p,输入原值='',OK
+语义推断,crm_gateway,tbl_app_api_relation_info,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票（次高「主键ID」47 票）；同表 group_id=分组id / api_id=Api,输入原值='',OK
+语义推断,crm_gateway,tbl_app_api_relation_info,app_id,应用ID,④语义推断：平台业务目录同名字段 app_id 众数「应用ID」11 票居首；本表为 APP↔API 关联，app_id 指向应用主键,输入原值='',OK
+语义推断,crm_gateway,tbl_ip_control_policy,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 tenant_id=租户ID / ip_control_id=ip_contro,输入原值='',OK
+语义推断,crm_gateway,tbl_ip_control_policy,app_key,应用Key,④语义推断：词素 app=应用 + key=Key；同库 app_key/appkey 族 7 票以「appkey」居首，平台业务目录 ap,输入原值='',OK
+语义推断,crm_gateway,tbl_api_group,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 group_name=分组名称 / tenant_id=租户ID 列族互证,输入原值='',OK
+语义推断,crm_gateway,tbl_api_info,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 group_id=分组表ID / api_name=API名称 列族互证,输入原值='',OK
+语义推断,crm_gateway,tbl_group_variables,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 group_id=分组表ID / stage_id=环境ID 列族互证,输入原值='',OK
+语义推断,crm_gateway,tbl_app_info,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 app_name=app_name / client_id=client_id ,输入原值='',OK
+语义推断,crm_gateway,tbl_rate_control,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 rate_control_name=流量控制名称 / tenant_id=租户I,输入原值='',OK
+语义推断,crm_gateway,tbl_rate_api_relation_info,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 api_id=api_id / stage_code=环境标示 列族互证,输入原值='',OK
+语义推断,crm_gateway,tbl_stage_info,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 stage_code=stage_code / stage_name=环境类型 ,输入原值='',OK
+语义推断,crm_gateway,tbl_ip_api_relation_info,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 api_id=api_id / stage_code=环境标示 列族互证,输入原值='',OK
+语义推断,crm_gateway,tbl_group_stages,id,主键,④语义推断：全批同名字段 id 众数「主键」73 票；同表 stage_code=stage_code / stage_name=环境类型 ,输入原值='',OK
+语义推断,promotion_db,tbl_cms_tag_brand,url,链接地址,④语义推断：同库 url 同名字段既有取值「频道链接地址」（tbl_cms_navigation.url 输入原值）；平台业务目录 url ,输入原值='',OK
+语义推断,promotion_db,tbl_cms_channel,deleteflag,删除标记,④语义推断：词素 delete=删除 + flag=标记；平台业务目录同名字段 deleteflag 取值「删除标记(1:未删除，0：已删除,输入原值='',OK
+语义推断,promotion_db,tbl_cms_navigation,deleteflag,删除标记,④语义推断：词素 delete=删除 + flag=标记；平台业务目录同名字段 deleteflag 取值「删除标记(1:未删除，0：已删除,输入原值='',OK
+语义推断,yg_order_db,tbl_systemmg_area,isleaf,是否叶子节点,④语义推断：同族三库同名表结构逐字相同；04_知识 目录同名字段 isleaf 取值「是否叶子节点…」2 行，词素 is+leaf 互证,输入原值='',OK
+语义推断,yg_order_db,tbl_systemmg_area,child,子节点,④语义推断：同表 parent_no=父编码（存档①级）确立树形结构，child 与之配对指子节点；词素 child=子节点,输入原值='',OK
+语义推断,yg_order_db,tbl_systemmg_area,post,邮编,④语义推断：表语境＝地区信息（同表 code=区号、parent_no=父编码、level=级别 均存档①级），地区档案族字段 post=p,输入原值='',OK
+语义推断,mobile_db,tbl_mobile_cms_category_level1,sno,排序序号,④语义推断：04_知识/需要挂载表_元数据补全_20261103.xlsx 同库 mobile_db.tbl_mobile_cms_cate,输入原值='',OK
+语义推断,mobile_db,tbl_mobile_push_seq_no,seqno,序列号,④语义推断：表中文名「手机消息推送序列号表」直指 seq no=序列号；词素 seq=序列 + no=号,输入原值='',OK
+语义推断,yitian_b2c_db,tbl_systemmgt_user_role,uid,用户ID,④语义推断：表中文名「用户角色关联」，同表 role_id=角色id（存档①级）、id=主键ID；uid 为用户侧外键，词素 u=user ,输入原值='',OK
+语义推断,yitian_b2c_db,tbl_systemmgt_group,supplierid,供应商ID,④语义推断：词素 supplier=供应商 + id=ID；04_知识 目录同名字段 supplierid 取值「供应商编号」2 票,输入原值='',OK
+语义推断,yitian_b2c_db,tbl_organiz_struct,struct,组织架构结构,④语义推断：词素 struct=结构；表中文名「组织架构」，同表 no=编号 / isleaf / child / level=级别 构成树,输入原值='',OK
+语义推断,yitian_b2c_db,tbl_organiz_struct,isleaf,是否叶子节点,④语义推断：04_知识 目录跨表同名字段 isleaf 唯一取值「是否叶子节点…」2 行；孪生表 permission_db.t_sys_o,输入原值='',OK
+语义推断,yitian_b2c_db,tbl_organiz_struct,child,子节点,④语义推断：词素 child=子节点；同表 isleaf/level 树形列族互证，孪生表 permission_db.t_sys_orga,输入原值='',OK
+同表回填,retail_ssp,authority_operations,operation_id,操作ID,③同表回填：同表列族 operation_name=名称 / operation_type=操作类型 / operation_btn_id=,输入原值='',OK
+同表回填,crm_gateway,tbl_api_history,is_in_service,是否运行中,③同表回填：同表 id 行输入原值「是否运行中」与该列名 id 语义不符（注释错位：该中文名实属 is_in_service）；词素 is_,输入原值='',OK
+同表回填,crm_gateway,tbl_rate_control,status,状态 是否有效,③同表回填：同库同名字段表决：crm_gateway.status 已登记 11 行且 11/11 全票「状态 是否有效」（≥3 票且 to,输入原值='',OK
+存档自愈,eis,item,id,主键(自增),①存档切片行 3200,"存档#3200 键=('eis', 'item', 'id') 值='主键(自增)'",OK
+存档自愈,yitian_b2c_db,tbl_systemmgt_user,msn_num,msn数量,①存档切片行 4970,"存档#4970 键=('yitian_b2c_db', 'tbl_systemmgt_user', 'msn_num') 值='msn数量'",OK
+存档自愈,promotion_db,tbl_cms_channel,static_url,staticurl,①存档切片行 3012,"存档#3012 键=('promotion_db', 'tbl_cms_channel', 'static_url') 值='staticurl'",OK
+存档自愈,mobile_db,tbl_mobile_wap_home_salerank,id,主键id,①存档切片行 4801,"存档#4801 键=('mobile_db', 'tbl_mobile_wap_home_salerank', 'id') 值='主键id'",OK
+存档自愈,yitian_b2c_db,tbl_organiz_struct,remark,备注,①存档切片行 5027,"存档#5027 键=('yitian_b2c_db', 'tbl_organiz_struct', 'remark') 值='备注'",OK
+存档自愈,yitian_b2c_db,tbl_organiz_struct,level,级别,①存档切片行 5031,"存档#5031 键=('yitian_b2c_db', 'tbl_organiz_struct', 'level') 值='级别'",OK
+存档自愈,mms_db,tbl_merchant_taobao_yougou_itemcat_templet,id,主键,①存档切片行 3731,"存档#3731 键=('mms_db', 'tbl_merchant_taobao_yougou_itemcat_templet', 'id') 值='主键'",OK
+存档自愈,yitian_b2c_db,tbl_search_seo_prop,sort_no,排序,①存档切片行 5038,"存档#5038 键=('yitian_b2c_db', 'tbl_search_seo_prop', 'sort_no') 值='排序'",OK
+存档自愈,yitian_b2c_db,tbl_systemmgt_user,organiz_no,organiz编号,①存档切片行 4976,"存档#4976 键=('yitian_b2c_db', 'tbl_systemmgt_user', 'organiz_no') 值='organiz编号'",OK
+存档自愈,mms_db,tbl_merchant_role,id,主键,①存档切片行 3448,"存档#3448 键=('mms_db', 'tbl_merchant_role', 'id') 值='主键'",OK
+存档自愈,mms_db,tbl_merchant_help_img,id,主键,①存档切片行 3324,"存档#3324 键=('mms_db', 'tbl_merchant_help_img', 'id') 值='主键'",OK
+存档自愈,promotion_db,tbl_cms_brand,id,主键,①存档切片行 3014,"存档#3014 键=('promotion_db', 'tbl_cms_brand', 'id') 值='主键'",OK
+存档自愈,mobile_db,tbl_mobile_cms_sales_category,id,主键id,①存档切片行 4787,"存档#4787 键=('mobile_db', 'tbl_mobile_cms_sales_category', 'id') 值='主键id'",OK
+存档自愈,mms_db,tbl_merchant_help_img,updated,更新时间,①存档切片行 3327,"存档#3327 键=('mms_db', 'tbl_merchant_help_img', 'updated') 值='更新时间'",OK
+存档自愈,promotion_db,tbl_systemmgt_user,mobile_phone,手机号码,①存档切片行 3076,"存档#3076 键=('promotion_db', 'tbl_systemmgt_user', 'mobile_phone') 值='手机号码'",OK
+存档自愈,yitian_b2c_db,tbl_business_evaluation,penalty_possessed,penaltypossessed,①存档切片行 5044,"存档#5044 键=('yitian_b2c_db', 'tbl_business_evaluation', 'penalty_possessed') 值='penaltypossessed'",OK
+存档自愈,mobile_db,tbl_mobile_cms_static_page,id,主键id,①存档切片行 4648,"存档#4648 键=('mobile_db', 'tbl_mobile_cms_static_page', 'id') 值='主键id'",OK
+存档自愈,mobile_db,tbl_mobile_wap_brand_seo_pc,id,主键id,①存档切片行 4740,"存档#4740 键=('mobile_db', 'tbl_mobile_wap_brand_seo_pc', 'id') 值='主键id'",OK
+存档自愈,mms_db,tbl_merchant_user_role,id,主键,①存档切片行 3578,"存档#3578 键=('mms_db', 'tbl_merchant_user_role', 'id') 值='主键'",OK
+存档自愈,yitian_b2c_db,tbl_business_evaluation,penalty_rules,penaltyrules,①存档切片行 5041,"存档#5041 键=('yitian_b2c_db', 'tbl_business_evaluation', 'penalty_rules') 值='penaltyrules'",OK
+存档自愈,promotion_db,tbl_cms_tag_brand,brand_id,品牌ID,①存档切片行 2979,"存档#2979 键=('promotion_db', 'tbl_cms_tag_brand', 'brand_id') 值='品牌ID'",OK
+存档自愈,mms_db,tbl_merchant_api_interceptor,id,主键,①存档切片行 3403,"存档#3403 键=('mms_db', 'tbl_merchant_api_interceptor', 'id') 值='主键'",OK
+存档自愈,yitian_b2c_db,tbl_authority_role,remark,备注,①存档切片行 4999,"存档#4999 键=('yitian_b2c_db', 'tbl_authority_role', 'remark') 值='备注'",OK
+存档自愈,mobile_db,tbl_mobile_push_manage,id,主键id,①存档切片行 4914,"存档#4914 键=('mobile_db', 'tbl_mobile_push_manage', 'id') 值='主键id'",OK
+存档自愈,mms_db,tbl_merchant_user,id,主键,①存档切片行 3636,"存档#3636 键=('mms_db', 'tbl_merchant_user', 'id') 值='主键'",OK
+存档自愈,mms_db,tbl_merchant_api_validator,id,主键,①存档切片行 3568,"存档#3568 键=('mms_db', 'tbl_merchant_api_validator', 'id') 值='主键'",OK
+存档自愈,promotion_db,tbl_systemmgt_user,login_password,loginpassword,①存档切片行 3075,"存档#3075 键=('promotion_db', 'tbl_systemmgt_user', 'login_password') 值='loginpassword'",OK
+存档自愈,retail_cps,epoque_image_simi_result,id,主键ID,①存档切片行 5402,"存档#5402 键=('retail_cps', 'epoque_image_simi_result', 'id') 值='主键ID'",OK
+存档自愈,retail_cps,sync_state,data,数据同步标志(1=同步 0=不同步),①存档切片行 5391,"存档#5391 键=('retail_cps', 'sync_state', 'data') 值='数据同步标志(1=同步 0=不同步)'",OK
+存档自愈,yitian_b2c_db,tbl_authority_role,id,主键ID,①存档切片行 4995,"存档#4995 键=('yitian_b2c_db', 'tbl_authority_role', 'id') 值='主键ID'",OK
+存档自愈,yg_order_db,tbl_systemmg_area,id,主键,①存档切片行 3967,"存档#3967 键=('yg_order_db', 'tbl_systemmg_area', 'id') 值='主键'",OK
+存档自愈,mobile_db,tbl_mobile_cms_weekbrand_commodity,id,主键id,①存档切片行 4735,"存档#4735 键=('mobile_db', 'tbl_mobile_cms_weekbrand_commodity', 'id') 值='主键id'",OK
+存档自愈,promotion_db,tbl_cms_seo_category,create_time,创建时间,①存档切片行 3057,"存档#3057 键=('promotion_db', 'tbl_cms_seo_category', 'create_time') 值='创建时间'",OK

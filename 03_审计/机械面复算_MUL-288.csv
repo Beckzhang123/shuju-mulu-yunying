@@ -1,0 +1,45 @@
+﻿检查项,独立实测,期望/备注
+A01 输入数据行数,6162,期望 6162
+A02 字段英文名非空行,6152,期望 6152
+A03 字段英文名空行,10,期望 10
+A04 去重键(含空字段键),5727,期望 5725
+A05 去重键(非空字段名),5722,期望 5722
+A06 重复组数,347,期望 347
+A07 多余行数,435,期望 435
+A08 去重后字段中名空白键,248,期望 248
+A09 表中文名空白行,10,期望 10
+A09b 表中文名空白涉及表数,5,期望 5
+A10 全字段空表数,3,"期望 3 | [('retail_pgs', 'assignment_info'), ('retail_pgs', 'practice_assignment_approve_pipeline'), ('retail_pgs', 'practice_good_record_report')]"
+B01 S1_注释补全 数据行,5725,期望 5725
+B02 字段中名补全 空白行,0,期望 0
+B03 表中文名 空白行,0,期望 0
+B04 占位词命中,4,"期望 0 | {('字段中名', '未知'): 2, ('字段中名补全', '未知'): 2}"
+B05 产物键数,5725,
+B06 产物键去重后,5725,=B05 则无重复
+B07 键集差(缺),2,"期望 0 | [('retail_pgs', 'dictionary', ''), ('retail_pgs', 'keyword', '')]"
+B08 键集差(多),0,期望 0 | []
+B09 输入行号≠首见行,0,期望 0
+B10 来源档分布,"{'存档自愈': 5680, '语义推断': 39, '同表回填': 3, '表级占位': 3}",和须=5725
+B10b 来源档合计,5725,期望 5725
+B11 表级占位行数,3,期望 3
+B11b 占位行来源档,{'表级占位': 3},
+B11c 占位行备注,retail_pgs.assignment_info,表级占位·字段面未采集（本批输入件无字段行）；存档可用字段数 58
+B11c 占位行备注,retail_pgs.practice_assignment_approve_pipeline,表级占位·字段面未采集（本批输入件无字段行）；存档可用字段数 46
+B11c 占位行备注,retail_pgs.practice_good_record_report,表级占位·字段面未采集（本批输入件无字段行）；存档可用字段数 32
+B12 原值行不保真数,0,期望 0
+B12b 原值行数,5474,交付称 5474
+B13 原空白键仍空数,0,期望 0
+B14 非原值行缺依据数,0,期望 0
+B14b 非原值行数,248,
+C01 表级自愈行数,10,期望 10
+C02 原值全空,0,期望 0
+C03 补全值空,0,期望 0
+C04 来源空,0,期望 0
+C05 自愈行与输入空白行对账,MISMATCH,"Counter({('retail_pgs', 'dictionary', '2'): 2, ('retail_pgs', 'keyword', '3'): 2, ('retail_pgs', 'practice_assignment_approve_pipeline', '4'): 2, ('retail_pgs', 'practice_good_record_report', '5'): 2, ('retail_pgs', 'assignment_info', '6'): 2}) | Counter({('retail_pgs', 'dictionary', '3000'): 1, ('retail_pgs', 'keyword', '3001'): 1, ('retail_pgs', 'practice_assignment_approve_pipeline', '3002'): 1, ('retail_pgs', 'practice_good_record_report', '3003'): 1, ('retail_pgs', 'assignment_info', '3004'): 1, ('retail_pgs', 'dictionary', '6159'): 1, ('retail_pgs', 'keyword', '6160'): 1, ('retail_pgs', 'practice_assignment_approve_pipeline', '6161'): 1, ('retail_pgs', 'practice_good_record_report', '6162'): 1, ('retail_pgs', 'assignment_info', '6163'): 1})"
+D01 去重留痕组数,347,期望 347
+D02 多余行合计,435,期望 435
+D03 组键与输入重复组1:1,MATCH,缺0 多0
+D04 组内行数不符组,0,期望 0
+D05 同表多源标记行,42,交付称 6 张表
+E01 自证断言计数,"{'PASS': 23, 'FAIL': 1, 'OTHER': 65}",交付称 21 全 PASS
+E02 低置信行数(含词),0,交付称 42
