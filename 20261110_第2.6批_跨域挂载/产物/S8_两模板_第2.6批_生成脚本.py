@@ -847,7 +847,8 @@ asm("AS-P1", "L3 模板指针全量回查（S4 文件行 N→(库,表)·T5 文�
 
 # ---------- 暂缓清单 v2（返工·承载表移出＋S5 终态重编码） ----------
 ZH_HDR = ["序号", "数据库名", "表英文名称（物理表名）", "表中文名称", "所属BI业务项", "来源站",
-          "暂缓原因分类（卡在哪一环）", "原因说明", "已具备证据（指针）", "还缺什么（缺哪一环）", "后续承接"]
+          "暂缓原因分类（卡在哪一环）", "原因说明", "已具备证据（指针）", "还缺什么（缺哪一环）", "后续承接",
+          "预计回流批次"]  # 12 列口径@a887a18（当前态总表.md §4 降级档协议·回流义务：暂缓行必须带预计回流批次）
 zh = []
 _zh_keys = []
 def zh_row(r, cat, why, ev, lack, nxt):
@@ -986,6 +987,34 @@ zh = [zh[i] for i in _order]
 _zh_keys = [_zh_keys[i] for i in _order]
 for i, r in enumerate(zh, 1):
     r[0] = i
+
+# ── §4 回流义务（当前态总表.md §4 降级档协议·两出口）：逐行按分类机械派生「预计回流批次」 ──
+# 取值规则（与 a887a18 12 列口径同源·全部由行内分类文本派生·零手填）：
+#   EXCLUDE → 不回流（终局排除，R-A41）；已随往批覆盖 → 不回流（禁重报）；
+#   ADJ-69/R-A60/R-A42 完成不立行 → 不回流（承接列已载明「无需处置·留 S7/S5 复核」）；
+#   其余真暂缓（承接后批 E11/T5 待终审/R-N37 待核定）→ 第2.7批。
+def _reflow(cat):
+    if "EXCLUDE" in cat:
+        return "不回流（终局排除，R-A41）"
+    if "已随往批覆盖" in cat:
+        return "不回流（已随往批覆盖·禁重报）"
+    if "ADJ-69" in cat:
+        return "不回流（ADJ-69 已挂靠在册·零新增属性不立行）"
+    if "R-A60" in cat:
+        return "不回流（R-A60 零新增属性不立行·多实例对账留 S7）"
+    if "R-A42" in cat:
+        return "不回流（R-A42② 时点副本·副本字段 diff 复核留 S5）"
+    return "第2.7批"
+
+_zh_rf = _col.Counter()
+for r in zh:
+    _v = _reflow(r[6])
+    assert _v.strip()
+    r.append(_v)
+    _zh_rf[_v] += 1
+asm("§4回流", "暂缓清单逐行带预计回流批次（§4 降级档协议·两出口·机械派生非手填）",
+    len(_zh_rf) >= 1 and sum(_zh_rf.values()) == len(zh),
+    f"{len(zh)} 行满填·取值分布 {dict(_zh_rf)}（回流=待 2.7 承接；不回流=行内分类/承接已载终局口径）")
 asm("AS-10", "档位记账（v3.1·按交付面·不硬凑 434）", len(zh) == 398 and len(DEFER334 - _zh_keys_set) == 0 and len(_naked) == 0,
     f"暂缓 {len(zh)}＝381＋17（复核补 defer334 裸表·复核§二断言 defer334⊆清单 PASS·全量裸表=0）；"
     f"434 硬闭合暂不成立：冻结面记账式（45∪36−交＋暂缓＝434）随跳过集改交付面而失效——lead 复核 §三 实测口径 26∪29H（交23）＝32＋398＝430·余 4 属 L3 面描述与实物差（两代并存待裁·已定位不硬加）；"
@@ -1003,6 +1032,25 @@ with open(zh_path, "w", newline="", encoding="utf-8-sig") as f:
     w = csv.writer(f)
     w.writerow(ZH_HDR)
     w.writerows(zh)
+
+# ── §4 必带列硬门（当前态总表.md §4 降级档协议·回流义务）：落盘回读，缺列/空填即 FAIL 禁出件 ──
+with open(zh_path, "r", encoding="utf-8-sig", newline="") as _f:
+    _hr = list(csv.reader(_f))
+_req_cols = ["暂缓原因分类（卡在哪一环）", "原因说明", "已具备证据（指针）",
+             "还缺什么（缺哪一环）", "后续承接", "预计回流批次"]
+_hdr = _hr[0]
+_miss = [c for c in _req_cols if c not in _hdr]
+_empty = {}
+for c in _req_cols:
+    if c in _hdr:
+        _ci = _hdr.index(c)
+        _n = sum(1 for _r in _hr[1:] if not (_r[_ci] if _ci < len(_r) else "").strip())
+        if _n:
+            _empty[c] = _n
+if _miss or _empty:
+    raise SystemExit(f"[FAIL] §4 必带列硬门：缺列 {_miss}｜空填 {_empty}"
+                     f" —— 暂缓清单禁止出件（当前态总表.md §4：暂缓行必须带预计回流批次·禁无限期暂缓第三态）")
+print(f"[OK] §4 必带列硬门：{len(_hr) - 1} 行 × §4 必带列 {_req_cols} 全在且零空填")
 
 # AS-P2：暂缓清单落盘回查（行内 S4 指针＝本行 (库,表)）
 _p2_bad, _p2_n = [], 0
@@ -1023,7 +1071,7 @@ asm("AS-P2", "暂缓清单 " + str(len(zh)) + " 行 S4 指针落盘回查（行�
 _ru39_bad = []
 for r in csv.reader(open(zh_path, encoding="utf-8-sig")):
     if r and r[0] != "序号" and r[0]:
-        for ci, nm in ((6, "暂缓原因分类"), (7, "原因说明"), (8, "已具备证据（指针）"), (9, "还缺什么"), (10, "后续承接")):
+        for ci, nm in ((6, "暂缓原因分类"), (7, "原因说明"), (8, "已具备证据（指针）"), (9, "还缺什么"), (10, "后续承接"), (11, "预计回流批次")):
             if not (r[ci] or "").strip():
                 _ru39_bad.append(f"序{r[0]} {nm} 空")
 asm("R-U39", "暂缓清单证据/原因/承接全列非空（ADJ-134）", len(_ru39_bad) == 0,

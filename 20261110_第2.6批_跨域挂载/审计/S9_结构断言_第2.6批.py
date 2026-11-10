@@ -133,21 +133,25 @@ def main():
         len(sp3) == 335 and {(r["数据库名"], r["表英文名称"]) for r in sp3} <= keys["S4"],
         f"{len(sp3)} 行")
 
-    # AS-04 模板必填零空
+    # AS-04 模板必填零空（实测按卷记数·与交付面 499＋75 对位）
     vols = sorted(f for f in os.listdir(DELIVER)
                   if re.match(r"L4L5变更申请_第2\.6批_卷\d+\.xlsx$", f))
-    tpl_rows, tpl_blank = [], 0
+    tpl_rows, tpl_blank, tpl_per = [], 0, collections.OrderedDict()
     for v in vols:
         wb = openpyxl.load_workbook(os.path.join(DELIVER, v))
         ws = wb.worksheets[0]
+        n_vol = 0
         for r in ws.iter_rows(min_row=2, values_only=True):
             if not any(x not in (None, "") for x in r):
                 continue
             tpl_rows.append(r)
+            n_vol += 1
             if any(r[i] in (None, "") for i in (1, 2, 3, 4, 11)):
                 tpl_blank += 1
+        tpl_per[v.split("第2.6批_")[-1].replace(".xlsx", "")] = n_vol
+    _per = "＋".join(f"{k} {n}" for k, n in tpl_per.items())
     asm("AS-04", "模板必填列零空（变更类型/L1/L2/L3/原因）", tpl_blank == 0 and len(tpl_rows) > 0,
-        f"行 {len(tpl_rows)} 空白 {tpl_blank}")
+        f"{_per}＝{len(tpl_rows)} 行｜空白 {tpl_blank}")
 
     # AS-05 枚举列 ∈ DV 清单
     badl1 = [r for r in tpl_rows if r[2] not in DV_L1]
@@ -208,21 +212,42 @@ def main():
     cats = collections.Counter(h["暂缓原因分类（卡在哪一环）"] for h in hold)
     asm("AS-13b", "暂缓清单原因分类无「其它」兜底（须可归类到具体环）",
         cats.get("暂缓·其它", 0) == 0, f"分类分布 {dict(cats)}")
-    # 裁定 B：暂缓清单行集须与 S5 未完成面逐键一致（防清单与主判据面脱节）
+    # 裁定 B：暂缓清单行集对账（现行口径 b3a3078/lead v3.1 闭合式 32＋398＝430——
+    #   清单 = S5 未完成面 ∪ 完成不立行面；后者准入分类白名单＝ADJ-69 零新增属性不立行／
+    #   R-A60 独立实例／R-A42② 时点副本／已随往批覆盖·沿袭禁重报，逐行须为 S5 终裁完成且带白名单码，
+    #   白名单外分类的完成行＝矛盾挂单判 FAIL；未完成面缺行判 FAIL。旧判据「≡未完成面(364)」对 398 现件失效，订正留痕。）
     k5 = {(r["数据库名"], r["表英文名称"]) for r in s5 if r["SP3状态"] != "终裁完成"}
     kh = {(h["数据库名"], h["表英文名称（物理表名）"]) for h in hold}
-    asm("AS-13c", "裁定 B：暂缓清单行集 ≡ S5 未完成面（434−终裁完成，逐键一致，禁多禁缺）",
-        k5 == kh, f"S5 {len(k5)} vs 清单 {len(kh)}；差 {len(k5 ^ kh)}",
-        "注入：删 1 行清单 → 差 2 → FAIL")
+    _WL = ("ADJ-69", "R-A60", "R-A42", "已随往批覆盖")
+    _hcat = {(h["数据库名"], h["表英文名称（物理表名）"]): h["暂缓原因分类（卡在哪一环）"] for h in hold}
+    _s5st = {(r["数据库名"], r["表英文名称"]): r["SP3状态"] for r in s5}
+    _missk = k5 - kh
+    _badwl = {k for k in (kh - k5)
+              if _s5st.get(k) != "终裁完成" or not any(w in _hcat[k] for w in _WL)}
+    _contra = {k for k in kh if _s5st.get(k) == "终裁完成"
+               and not any(w in _hcat[k] for w in _WL)}
+    asm("AS-13c", "裁定 B：暂缓清单 = S5 未完成面(364) ∪ 完成不立行面(34·白名单分类准入)＝398（禁缺·禁白名单外矛盾挂单）",
+        not _missk and not _badwl and not _contra,
+        f"未完成 {len(k5 & kh)}＋完成不立行 {len(kh - k5)}＝清单 {len(kh)}｜缺 {_missk and sorted(_missk)[:3]}｜白名单外准入 {sorted(_badwl)[:3]}｜矛盾挂单 {sorted(_contra)[:3]}",
+        "注入：删 1 行清单（未完成面）→ 缺 1 → FAIL；把 1 行 ADJ-69 分类改白名单外 → 矛盾挂单 1 → FAIL")
     asm("AS-13d", "裁定 B：清单「来源站」的 S5 md5 与当前 S5 实算一致（禁引旧件）",
         all(h["来源站"].endswith(C.md5(open(P_S5, "rb").read())[:8] + "）") for h in hold),
         f"当前 S5 md5={C.md5(open(P_S5,'rb').read())[:8]}")
 
-    # AS-14 双视图三件齐（SP6）
-    asm("AS-14", "SP6 双视图三件齐（视图1/视图2/挂载明细行数对账）",
-        all(os.path.exists(p) for p in [P_V1, P_V2, P_DOC]) and
-        len(rows(P_V2)) == sum(1 for r in s5 if r["终裁L4"]),
-        f"视图2 {len(rows(P_V2))} 行 vs 挂点 {sum(1 for r in s5 if r['终裁L4'])}")
+    # AS-14 双视图三件齐（SP6）——v2 归并后单位订正：视图2 是 L4 实体粒度（50 行），S5 挂点是表粒度（70）；
+    #   旧式 len(视图2)==挂点 仅在「1 实体=1 表」时偶然成立（0b29652 归并后单位失配→50≠70 误红）。
+    #   现行三重对账：Σ承载表数==挂点 ＋ 视图2 L4集≡S5挂点L4集 ＋ ΣL5属性行数==模板数据行数。
+    _v2 = rows(P_V2)
+    _v2_tabs = sum(int(r["承载表数"]) for r in _v2)
+    _mnt = [r for r in s5 if r["终裁L4"]]
+    _v2l4 = {r["L4逻辑实体"] for r in _v2}
+    _sl4 = {r["终裁L4"] for r in _mnt}
+    _v2l5 = sum(int(r["L5属性行数(入模板)"]) for r in _v2)
+    asm("AS-14", "SP6 双视图三件齐（视图2 Σ承载表数=挂点·L4集≡S5挂点L4集·ΣL5属性行=模板行数）",
+        all(os.path.exists(p) for p in [P_V1, P_V2, P_DOC]) and _v2_tabs == len(_mnt)
+        and _v2l4 == _sl4 and _v2l5 == len(tpl_rows),
+        f"实体 {len(_v2)} 行｜Σ承载表数 {_v2_tabs}＝挂点 {len(_mnt)}｜L4集差 {len(_v2l4 ^ _sl4)}｜ΣL5属性行 {_v2l5}＝模板 {len(tpl_rows)}",
+        "注入：视图2 任 1 行承载表数 −1 → Σ≠挂点 → FAIL")
 
     # AS-15 R-N5 新建 L4 名字符白名单 + 不以「表」结尾
     newl4 = [x for x in l4 if x["L4在册"] == "新建（本批）"]
