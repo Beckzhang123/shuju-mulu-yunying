@@ -1,0 +1,26 @@
+﻿数据库名,表英文名称,表中文名称,判据层,机械分类器(R-A21),终裁处置,两列是否同值,差异方向,是否终裁列,终裁依据（摘仲裁依据前 120 字）
+retail_pms,api_app_url_relation,PmsApi接口 应用于URL的关系表,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段仅 app_id＋url_id 双外键＋四项审计，零度量零业务属性（§4.3#2 仅 ID 对 ID）→ 非业务；R-A21 规则数据「关联关系表」→ T2 挂靠接口配置（同 2.3 批 scs_qms.api_app_url_rela
+retail_pms,sample_mixtureratio,广亿童鞋-商品配码设置,L2-业务事项键+度量,T2,NORMAL,否,T2→NORMAL,机械分类器(R-A21) 否 / 终裁处置 是,中文名含「设置」仅为召回信号；字段含订货会编码 meet_order_no＋样品 sample_id＋尺码 size_no＋qty 数量度量＋line_number，属订货会配码业务事实（业务事项键与度量齐备、可实例化）→ NORMAL；B
+retail_pms,asn_deal_pool_extension,异步任务扩展归档表,L1-技术中间态,NORMAL,EXCLUDE,否,NORMAL→EXCLUDE,机械分类器(R-A21) 否 / 终裁处置 是,排除依据同排除理由；与 un_asn_deal_pool_extension 字段集逐字全等（14/14，diff 0），同族同判 EXCLUDE。
+retail_pms,favorite,用户收藏夹,L3-偏好配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段仅 meet_order_no＋item_id＋建档人审计，零度量零业务属性；§4.3#9 收藏/书签偏好明列非业务 → R-A21 配置 → T2 挂靠订货会对象（同 2.3 批 sys_favorite/uc_favorite 同族
+retail_pms,api_url,PmsApi接口 URL,L3-接口配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为 url_id/url_address/url_desc＋审计，属接口注册配置，零业务主体零度量（§4.3#9 数据源配置类）→ T2 挂靠接口配置对象。
+retail_pms,recommend_dtl,主推款到订货单位表,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段仅 recommend_id＋order_unit_no 双外键＋审计与备注，零度量、无状态与业务时间字段 → 关系型配置（§4.3#2 仅 ID 对 ID）→ T2 挂靠主推款对象（R-N14 关系型配置按 R-A7 保留实体、不受属
+retail_pms,category_brand_unit,类别品牌部表,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段仅 category_no＋brand_unit_no 双编码＋status＋审计与租户，零度量零独立业务属性 → §4.3#2 仅 ID 对 ID → 关系型配置 → T2 挂靠商品类别对象。
+retail_pms,color_group_rel,颜色分组关系表（otter表-来源mdm）,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段仅 color_group_no＋color_no 双编码＋审计与时间序列，零度量零独立业务属性（§4.3#2 仅 ID 对 ID）→ T2 挂靠颜色分组对象；与父表 color_group 不同判的依据＝本表不承载独立业务属性（父表有
+retail_pms,login_device,设备管理表,L3-权限配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为设备标识/机器码/类型枚举/审核状态（0未审核 1启用 2禁用）＋使用人姓名电话，零度量零业务事实，属设备准入与账号权限面（§4.3#4 账户/登录凭据侧）→ T2 挂靠用户权限对象；不判 EXCLUDE（有明确宿主＝订货 APP 用
+retail_pms,un_asn_deal_pool_extension,异步任务扩展表,L1-技术中间态,NORMAL,EXCLUDE,否,NORMAL→EXCLUDE,机械分类器(R-A21) 否 / 终裁处置 是,排除依据同排除理由；与 asn_deal_pool_extension 字段集逐字全等（14/14，diff 0），同族同判 EXCLUDE。
+retail_pms,recommend_zone_info,主推款到地区表,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,同 recommend_dtl：仅 recommend_id＋zone_no 双外键＋审计与备注，零度量 → 关系型配置 → T2；与 recommend_dtl 字段集对称差＝2（本表独有 zone_no，后者独有 order_unit_
+retail_pms,item_attribute,产品属性主表（otter表-来源mdm）,L3-字典三件套,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为 attribute_no＋中英文名称＋order_no＋status 字典三件套，另含 flag（集团/品牌属性）/is_null/input_type 录入约束控制位与 attribute_pool_no 归属，零度量、不承载商品
+retail_pms,category_size_relationship,样品大类尺码关系表,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为 brand_no＋category_no＋size_kind 三维受控键＋status，零度量零业务事件，属尺码可用范围配置（关系型配置）→ T2；与 bs_sample_root_category_set 字段集对称差＝5（本表独
+retail_pms,item_access,商品与辅料关系设置表,L2-业务事项键+度量,T2,NORMAL,否,T2→NORMAL,机械分类器(R-A21) 否 / 终裁处置 是,字段含 item_no＋access_id 双业务实体键＋qty 辅料用量度量；非零度量故不落 R-N14「关系型配置」（该类要求零度量），属可实例化的商品辅料构成事实 → NORMAL。
+retail_pms,lookup_pms_brand,品牌码表维护,L3-字典三件套,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为 brand_unit_no＋CODE＋NAME＋TYPE 的字典三件套（品牌部维度分组），零度量零业务事实 → 技术字典（R-A40 第2层，宿主为品牌对象）→ T2。
+retail_pms,item_maker_rel,商品与生产厂家关系表,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段仅 item_no＋brand_no＋maker_no 三个业务编码＋审计，零度量零独立业务属性（§4.3#2 仅 ID 对 ID）→ 关系型配置 → T2 挂靠商品对象（同 2.3 批 bas_brand_company 品牌部与生产
+retail_pms,sample_filter,通用查询条件,L3-偏好配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为 user＋name＋expression/condition 查询串＋item_status/exclude 过滤参数，零业务度量零业务主体 → §4.3#9 查询方案明列非业务；R-A21 配置 → T2（同 2.3 批 itg_
+retail_pms,asn_deal_pool,已异步单据处理池（归档表）,L1-技术中间态,NORMAL,EXCLUDE,否,NORMAL→EXCLUDE,机械分类器(R-A21) 否 / 终裁处置 是,排除依据同排除理由；与 un_asn_deal_pool 字段集逐字全等（21/21，diff 0），同族同判 EXCLUDE。
+retail_pms,organ_type,组织类型(本部)（otter表-来源mdm）,L3-字典三件套,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为 organ_type_no＋name＋repeat_flag 的分类字典（有限允许值、静态），零度量零业务主体 → 基础数据字典（R-A40 第2层，宿主为组织对象）→ T2；不判业务维度字典（分类本身非分析维度，无独立业务属性）。
+retail_pms,lookup_pms,PMS码表主表,L3-字典三件套,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段为 code＋name＋type 的码表主表，零度量零业务主体 → 技术字典（R-A40 第2层，宿主为商品建档）→ T2；与 lookup_pms_brand 字段集对称差＝7（区分大小写：本表独有 code/name/type，后者
+retail_pms,lookup,码表主表（otter表-来源mdm）,L3-字典三件套,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,code+name+type 三件套零度量零业务主体 → 技术字典（§4.2）→ T2 挂靠码表对象；跨库同构：与 cms.lookup 字段集逐字全等（11/11，diff 0），BI 根名与是否非业务表判定与片A一致（V16）。
+retail_pms,un_asn_deal_pool,异步单据处理池,L1-技术中间态,NORMAL,EXCLUDE,否,NORMAL→EXCLUDE,机械分类器(R-A21) 否 / 终裁处置 是,排除依据同排除理由；与 asn_deal_pool 字段集逐字全等（21/21，diff 0），同族同判 EXCLUDE。
+retail_pms,bs_holidays_set,节假日配置,L2-业务维度字典,T2,NORMAL,否,T2→NORMAL,机械分类器(R-A21) 否 / 终裁处置 是,中文名含「配置」仅为召回信号；字段为 holidays_year＋holidays_day＋备注的日历值表，业务字段仅 2 项；R-A40 第 3 层：本表每行即「年度×具体节假日日期」的可实例化日历事实（补货收单与订货节奏顺延的分析维度）
+retail_pms,ini_sample_comment,商品评价报表,L2-业务主体键,T1,NORMAL,否,T1→NORMAL,机械分类器(R-A21) 否 / 终裁处置 是,R-A45 报表识别看内容：中文名含「报表」仅为召回嫌疑；字段面无指标值与维度聚合组合，而是 meet_order_no＋item_id＋user_id 业务主体键＋comment 评价长文的明细记录 → 按 R-A45 第①类（有业务主体
+retail_pms,zone_info_label,地区所属标签表,L3-关系型配置,NORMAL,T2,否,NORMAL→T2,机械分类器(R-A21) 否 / 终裁处置 是,字段仅 zone_no＋zone_label_no 双编码＋status＋审计，零度量零独立业务属性 → §4.3#2 仅 ID 对 ID → 关系型配置 → T2 挂靠地区对象（R-N14：关系型配置按 R-A7 保留实体）。

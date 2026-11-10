@@ -49,13 +49,13 @@ add('lookup_pms', MOD_BASE, 'PMS码表',
     '存储 PMS 自有码表的字典编码、名称与字典类型。',
     '系统管理员在PMS码表维护场景下登记字典编码与名称，用于商品建档等下拉选项的码表分组管理。',
     'T2', 'L3-字典三件套',
-    '字段为 code＋name＋type 的码表主表，零度量零业务主体 → 技术字典（R-A40 第2层，宿主为商品建档）→ T2；与 lookup_pms_brand 字段 diff＝2（后者多 brand_unit_no），与 lookup（11 列含 time_seq/tenant_no）diff＝4，均非全等副本，各自成行。')
+    '字段为 code＋name＋type 的码表主表，零度量零业务主体 → 技术字典（R-A40 第2层，宿主为商品建档）→ T2；与 lookup_pms_brand 字段集对称差＝7（区分大小写：本表独有 code/name/type，后者独有 CODE/NAME/TYPE/brand_unit_no；大小写归一后对称差＝1，即后者独有 brand_unit_no）；与 lookup（11 列）对称差＝2（后者独有 time_seq/tenant_no，本表字段集为其子集）。均非全等副本，各自成行。')
 
 add('lookup_entry_pms', MOD_BASE, 'PMS数据字典项',
     '存储 PMS 自有码表的字典项编号、编码、特征码、名称、序号、字典类型与启用状态。',
     '商品数据管理员在PMS码表维护场景下登记字典项编码与名称并设置启用状态，用于商品建档各下拉选项的取值来源。',
     'T2', 'L3-字典三件套',
-    'code+name+order_no 三件套＋type/status/default_flag 控制位，零度量零业务主体 → 技术字典 → T2；与 lookup_entry_pms_brand 字段集逐字全等（13/13，diff 0），但分属通用码表与品牌码表两类宿主，各自成行且同判 T2（同形表族全族统一口径，§5 陷阱8）。')
+    'code+name+order_no 三件套＋type/status/default_flag 控制位，零度量零业务主体 → 技术字典 → T2；与 lookup_entry_pms_brand 字段集大小写归一后全等（13/13；区分大小写对称差＝8，系两表 code/name/status/type 仅大小写形式之别），但分属通用码表与品牌码表两类宿主，各自成行且同判 T2（同形表族全族统一口径，§5 陷阱8）。')
 
 add('lookup_rel', MOD_BASE, '字典项层级对应关系',
     '存储码表项之间的父子层级对应关系，标明主字典项与其子字典项的挂接。',
@@ -67,7 +67,7 @@ add('coding_rule', MOD_BASE, '单据编号规则',
     '存储各类单号的生成规则，含请求名称、前缀、当前序号、序号长度、重置模式与是否允许断号。',
     '系统管理员在单号规则配置场景下维护前缀、序号长度与重置模式，用于采购订单等单据按规则自动生成连续单号。',
     'T2', 'L3-规则配置',
-    '字段含 request_id/prefix/serial_no_length/reset_mode/allow_break_no 规则要素＋current_serial_no 序号当前值，规则本体与序号状态同表；R-A21 规则数据→T2（不判 EXCLUDE：承载可配置单号规则，排除将丢失规则取证，对照 2.3 批 sys_code_rule 同为 T2）；同族：与 cms.coding_rule 字段 diff＝2（本表多 create_user/update_user），非全等副本，BI 根名统一「单据编号规则」。')
+    '字段含 request_id/prefix/serial_no_length/reset_mode/allow_break_no 规则要素＋current_serial_no 序号当前值，规则本体与序号状态同表；R-A21 规则数据→T2（不判 EXCLUDE：承载可配置单号规则，排除将丢失规则取证，对照 2.3 批 sys_code_rule 同为 T2）；同族：与 cms.coding_rule 字段集对称差＝2（均为本表独有 create_user/update_user），非全等副本，BI 根名统一「单据编号规则」。')
 
 add('organ_type', MOD_ORG, '组织类型字典',
     '存储组织分类编码、名称与是否允许重复的标志。',
@@ -85,7 +85,7 @@ add('bs_holidays_set', MOD_BASE, '节假日日历',
     '存储各年度的节假日日期清单。',
     '系统管理员在节假日日历维护场景下按年度登记节假日日期，用于补货收单与订货节奏按节假日顺延计算。',
     'NORMAL', 'L2-业务维度字典',
-    '中文名含「配置」仅为召回信号；字段为 holidays_year＋holidays_day＋备注的日历值表，无 code+name+sort 三件套、无控制位，属可作分析维度的时间基础数据 → NORMAL（同 2.4 批片A weekday_holiday_date_info 工作日节假日日历判 NORMAL 先例，跨片同族同判）。')
+    '中文名含「配置」仅为召回信号；字段为 holidays_year＋holidays_day＋备注的日历值表，业务字段仅 2 项；R-A40 第 3 层：本表每行即「年度×具体节假日日期」的可实例化日历事实（补货收单与订货节奏顺延的分析维度），非不可实例化的分类/类型枚举值，不落入第 3 层「仅 2-3 个枚举值 → 降为父实体属性」的从属归位情形（该降级对象是服务于单一父实体属性的码值表，本表无此父实体、独立承载日历维度）→ 业务维度字典 NORMAL（判据层 L2-业务维度字典；同库 color_group 颜色维度字典同判可互证）。')
 
 # ── 品牌 / 类别 / 码表 ──────────────────────────────────────────
 add('lookup_pms_brand', MOD_BRAND, '品牌码表',
@@ -98,7 +98,7 @@ add('lookup_entry_pms_brand', MOD_BRAND, '品牌数据字典项',
     '存储 PMS 品牌码表的字典项编码、特征码、名称与启用状态。',
     '品牌管理员在品牌数据字典项维护场景下登记品牌字典项编码与名称，用于品牌相关下拉选项的取值来源。',
     'T2', 'L3-字典三件套',
-    'code+name+order_no 三件套＋opcode/STATUS/default_flag 控制位，零度量 → 技术字典 → T2；与 lookup_entry_pms 字段集逐字全等（13/13，diff 0），同形表族全族统一判 T2（§5 陷阱8），各按自身宿主挂靠不合并行。')
+    'code+name+order_no 三件套＋opcode/STATUS/default_flag 控制位，零度量 → 技术字典 → T2；与 lookup_entry_pms 字段集大小写归一后全等（13/13；区分大小写对称差＝8，系 CODE/NAME/STATUS/TYPE 与小写形式之别），同形表族全族统一判 T2（§5 陷阱8），各按自身宿主挂靠不合并行。')
 
 add('category_brand_unit', MOD_BRAND, '类别与品牌部对应关系',
     '存储类别与品牌部的归属对应关系及作废状态。',
@@ -129,19 +129,19 @@ add('item_u010101', MOD_MASTER, '商品扩展属性（鞋类）',
     '存储鞋类商品的扩展属性取值，按商品编码横向展开采购季节、品牌风格、风格系列、货品等级、产地与底材等属性及名称。',
     '商品数据管理员在鞋类商品建档场景下按商品编码维护风格、系列、货品等级与产地等扩展属性，用于鞋类商品的企划口径与销售分析维度归集。',
     'NORMAL', 'L2-业务主体键',
-    '以 item_no 为主体键横向展开 30 余组属性编码＋名称对，含 public_price_hk（公价）等业务值，属商品扩展属性实例 → NORMAL；变体 diff：与 item_u010102（48 列）、item_u010105（59 列）字段集互不相等（本表 77 列，独有 brand_style/employee_discount_hk/public_price_hk/sale_type 等 18 列），非副本各自成行，BI 根名统一「商品扩展属性」。')
+    '以 item_no 为主体键横向展开 30 余组属性编码＋名称对，含 public_price_hk（公价）等业务值，属商品扩展属性实例 → NORMAL；变体 diff：与 item_u010102（48 列）、item_u010105（59 列）字段集互不相等（本表 77 列；较 item_u010105 独有 18 列——u010105 为本表子集，对称差 18），非副本各自成行，BI 根名统一「商品扩展属性」。')
 
 add('item_u010102', MOD_MASTER, '商品扩展属性（体育）',
     '存储体育类商品的扩展属性取值，按商品编码横向展开支持类型、价格区间、科技、渠道、运动项目等属性及其名称。',
     '商品数据管理员在体育商品建档场景下按商品编码维护支持类型、科技与运动项目等扩展属性，用于体育类商品的属性检索与品类分析。',
     'NORMAL', 'L2-业务主体键',
-    '以 item_no 为业务主体键，横向展开 20 余组属性编码＋名称对（support_type/technology/sports_events/buy_goods_type 等），属商品主数据的扩展属性实例 → NORMAL；变体 diff：与 item_u010101/u010105 字段集不等（48 vs 77/59，独有 brand_season/buy_goods_type/channel/sports_events 等 44 列），非副本各自成行，BI 根名统一「商品扩展属性」。')
+    '以 item_no 为业务主体键，横向展开 20 余组属性编码＋名称对（support_type/technology/sports_events/buy_goods_type 等），属商品主数据的扩展属性实例 → NORMAL；变体 diff：与 item_u010101/u010105 字段集不等（48 vs 77/59，本表独有 brand_season/buy_goods_type/channel/sports_events 等 45 列，对两张表相同——与各表共有仅 brand_no/item_no/update_time 3 列），非副本各自成行，BI 根名统一「商品扩展属性」。')
 
 add('item_u010105', MOD_MASTER, '商品扩展属性（新事业）',
     '存储新事业商品的扩展属性取值，按商品编码横向展开企划划分、商品标志、上柜周、货品等级与产地等属性及名称。',
     '商品数据管理员在新事业商品建档场景下按商品编码维护企划划分与货品等级等扩展属性，用于新事业线商品的企划口径与上柜节奏分析。',
     'NORMAL', 'L2-业务主体键',
-    '以 item_no 为主体键横向展开 25 组以上属性编码＋名称对，属商品扩展属性实例 → NORMAL；变体 diff：较 item_u010101 少 18 列（无 brand_style/employee_discount_hk/public_price_hk/sale_type/series_classify 等），非副本各自成行，BI 根名统一「商品扩展属性」。')
+    '以 item_no 为主体键横向展开 25 组以上属性编码＋名称对，属商品扩展属性实例 → NORMAL；变体 diff：与 item_u010101 字段集对称差＝18（全部为 u010101 独有，本表为其子集；无 brand_style/employee_discount_hk/public_price_hk/sale_type/series_classify 等），非副本各自成行，BI 根名统一「商品扩展属性」。')
 
 add('item_attribute', MOD_MASTER, '商品属性定义',
     '存储商品属性编码、中英文名称、集团与品牌属性标志、是否必填、录入方式与属性池归属。',
@@ -214,19 +214,19 @@ add('category_size_relationship', MOD_PLAN, '大类与尺码类型对应关系',
     '存储品牌与样品大类可用的尺码类型及其启停状态。',
     '品类运营专员在样品尺码范围维护场景下按品牌与大类启用尺码类型，用于样品建档时按大类限定可录尺码。',
     'T2', 'L3-关系型配置',
-    '字段为 brand_no＋category_no＋size_kind 三维受控键＋status，零度量零业务事件，属尺码可用范围配置（关系型配置）→ T2；与 bs_sample_root_category_set（多 gender/size_no）字段 diff＝2，非副本，族内同判 T2。')
+    '字段为 brand_no＋category_no＋size_kind 三维受控键＋status，零度量零业务事件，属尺码可用范围配置（关系型配置）→ T2；与 bs_sample_root_category_set 字段集对称差＝5（本表独有 category_no/size_kind，后者独有 gender/root_category_no/size_no），非副本，族内同判 T2。')
 
 add('bs_sample_root_category_set', MOD_PLAN, '样品大类尺码配置',
     '存储样品按品牌、性别与大类可用的尺码范围。',
     '品类运营专员在样品大类尺码配置场景下按品牌性别大类设定可用尺码，用于样品建档时限定可录尺码集合。',
     'T2', 'L3-规则配置',
-    '字段为 brand_no＋gender＋root_category_no＋size_no 四维范围键＋status，零度量无可实例化业务事件，属样品尺码可用范围规则 → T2；与 bs_sample_category_set 字段 diff＝1（本表按大类 root_category_no，后者按小类 category_no＋size_kind），族内同判 T2。')
+    '字段为 brand_no＋gender＋root_category_no＋size_no 四维范围键＋status，零度量无可实例化业务事件，属样品尺码可用范围规则 → T2；与 bs_sample_category_set 字段集对称差＝3（本表独有 root_category_no，后者独有 category_no/size_kind），族内同判 T2。')
 
 add('bs_sample_category_set', MOD_PLAN, '样品小类尺码配置',
     '存储样品按品牌、性别与小类可用的尺码类型与尺码范围。',
     '品类运营专员在样品小类尺码配置场景下按品牌性别小类设定尺码类型与尺码，用于样品建档时按小类校验尺码合法性。',
     'T2', 'L3-规则配置',
-    '同 bs_sample_root_category_set：字段为 brand_no＋gender＋category_no＋size_kind＋size_no 五维范围键＋status，零度量 → 尺码可用范围规则 → T2；两表 diff＝1，族内统一口径。')
+    '同 bs_sample_root_category_set：字段为 brand_no＋gender＋category_no＋size_kind＋size_no 五维范围键＋status，零度量 → 尺码可用范围规则 → T2；与 bs_sample_root_category_set 字段集对称差＝3（本表独有 category_no/size_kind，后者独有 root_category_no），族内统一口径。')
 
 # ── 组织 / 地区 ───────────────────────────────────────────────
 add('organ', MOD_ORG, '管理城市与经营城市组织关系',
@@ -239,7 +239,7 @@ add('org_organ_rel', MOD_ORG, '组织架构层级关系',
     '存储管理架构下的组织层级关系，含组织编码名称、上级组织、层级路径与品牌部、地区、省区、管理区域编码及有效性标志。',
     '系统管理员在管理架构维护场景下登记组织层级与上级关系，用于商品订货范围按品牌部—地区—省区—管理区域逐级汇总与权限归属。',
     'NORMAL', 'L2-业务主体键',
-    '字段含 organ_no/organ_code/organ_name 业务主体键＋parent_organ_id 层级键＋organ_path 路径＋valid_flag 生命周期＋brand_unit_no/zone_no 归属编码，可实例化 → NORMAL；与同库 organ 字段 diff＝18（organ 为经营城市/管理分区口径，本表为管理架构口径，各自独有 11 项），非副本各自成行。')
+    '字段含 organ_no/organ_code/organ_name 业务主体键＋parent_organ_id 层级键＋organ_path 路径＋valid_flag 生命周期＋brand_unit_no/zone_no 归属编码，可实例化 → NORMAL；与同库 organ 字段集对称差＝22（各自独有 11 项；organ 为经营城市/管理分区口径，本表为管理架构口径），非副本各自成行。')
 
 add('bs_brand_zone_sort_set', MOD_ORG, '品牌部地区排序规则',
     '存储品牌部下属地区的展示排序与统配消息发送标志。',
@@ -288,7 +288,7 @@ add('recommend_zone_info', MOD_SAMPLE, '主推款与地区对应关系',
     '存储主推款与投放地区的推荐挂接关系。',
     '商品企划专员在主推款投放场景下按地区挂接推荐款，用于各地区订货时按区域推送主推款清单。',
     'T2', 'L3-关系型配置',
-    '同 recommend_dtl：仅 recommend_id＋zone_no 双外键＋审计与备注，零度量 → 关系型配置 → T2；与 recommend_dtl 字段 diff＝1（zone_no 对 order_unit_no），非副本，族内同判 T2。')
+    '同 recommend_dtl：仅 recommend_id＋zone_no 双外键＋审计与备注，零度量 → 关系型配置 → T2；与 recommend_dtl 字段集对称差＝2（本表独有 zone_no，后者独有 order_unit_no），非副本，族内同判 T2。')
 
 add('ini_material_composition', MOD_SAMPLE, '商品原料成分',
     '存储订货会样品按原料类别登记的材料编码与占比。',
@@ -343,7 +343,7 @@ add('bs_replenish_endtime_set', MOD_REPL, '每周补货收单时间规则',
 add('user_feedback', MOD_FEEDBACK, '用户意见反馈',
     '存储用户提交的反馈意见、联系电话、处理状态、产品与开发处理意见、解决版本及禅道问题编号。',
     '售后客服在用户意见处理场景下登记反馈内容与处理意见并流转解决版本，用于问题闭环跟踪与产品改进归集。',
-    'NORMAL', 'L3-自由长文≥1',
+    'NORMAL', 'L2-自由长文≥1',
     '字段含 feedback_contents/deal_advice/last_contents 三段业务长文＋deal_status/deve_status 状态流转＋cd_id/cd_type 禅道问题键，可实例化且有业务主体（用户编码/品牌部）→ NORMAL（同 2.3 批 t_ai_feedback 长文判据先例）；不判 T2（T2 关键词不命中，且承载独立业务事件）。')
 
 # ── 异步任务族（4 表，技术中间态强制排除）─────────────────────

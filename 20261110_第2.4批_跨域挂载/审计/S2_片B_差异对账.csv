@@ -20,7 +20,7 @@ color_group_rel,颜色分组关系表（otter表-来源mdm）,NORMAL,T2,是,非�
 bs_bc_level_color_num_set,品类评级颜色数量设置,T2,T2,否,非业务表,否,是,L3-规则配置,一致（存档口径与本片终裁相同）
 lookup_entry,数据字典项（otter表-来源mdm）,T2,T2,否,业务表,否,否,L3-字典三件套,一致（存档口径与本片终裁相同）
 import_tariff_rate,进口关税率维护表,NORMAL,NORMAL,否,非业务表,否,是,L2-业务事项键+度量,一致（存档口径与本片终裁相同）
-user_feedback,用户意见反馈表,NORMAL,NORMAL,否,业务表,否,否,L3-自由长文≥1,一致（存档口径与本片终裁相同）
+user_feedback,用户意见反馈表,NORMAL,NORMAL,否,业务表,否,否,L2-自由长文≥1,一致（存档口径与本片终裁相同）
 item_trademark_regist,商标注册号维护表,NORMAL,NORMAL,否,业务表,否,否,L2-业务主体键,一致（存档口径与本片终裁相同）
 login_device,设备管理表,NORMAL,T2,是,非业务表,否,是,L3-权限配置,R-A21 规则/配置/字典定性：字段面零度量，属字典三件套、关系型配置或规则参数 → T2
 color_group,颜色分组（otter表-来源mdm）,NORMAL,NORMAL,否,非业务表,否,是,L2-业务维度字典,一致（存档口径与本片终裁相同）
@@ -49,7 +49,7 @@ lookup,码表主表（otter表-来源mdm）,NORMAL,T2,是,业务表,否,否,L3-�
 un_asn_deal_pool,异步单据处理池,NORMAL,EXCLUDE,是,业务表,是,是,L1-技术中间态,2026-11-10 技术中间态强制排除：排队池/异步任务池，即使有编码与状态字段亦不立实体
 organ,组织关系表（otter表-来源mdm）,NORMAL,NORMAL,否,业务表,否,否,L2-业务主体键,一致（存档口径与本片终裁相同）
 bs_holidays_set,节假日配置,T2,NORMAL,是,非业务表,否,是,L2-业务维度字典,字段面含业务主体键与业务度量（可实例化），不支持纯规则/配置判定 → NORMAL
-ini_sample_comment,商品评价报表,T1,NORMAL,是,报告数据表(T1),否,是,L2-业务主体键,R-A45 报表识别看内容：有业务主体键、无指标值与维度聚合 → NORMAL（表名/中文名只作召回）
+ini_sample_comment,商品评价报表,T1,NORMAL,是,报告数据表(T1),否,否,L2-业务主体键,R-A45 报表识别看内容：有业务主体键、无指标值与维度聚合 → NORMAL（表名/中文名只作召回）；存档信号「报告数据表(T1)」经 R-A45 按内容证伪（中文名报表词误召回），其语义翻转与终裁变化（T1→NORMAL）同源，单点承载于终裁变化列，不再双计
 bs_brand_zone_sort_set,品牌部地区排序设置表,T2,T2,否,非业务表,否,是,L3-关系型配置,一致（存档口径与本片终裁相同）
 zone_info_label,地区所属标签表,NORMAL,T2,是,非业务表,否,是,L3-关系型配置,R-A21 规则/配置/字典定性：字段面零度量，属字典三件套、关系型配置或规则参数 → T2
 bs_brand_category_set,品牌大类参数配置表,T2,T2,否,非业务表,否,是,L3-规则配置,一致（存档口径与本片终裁相同）

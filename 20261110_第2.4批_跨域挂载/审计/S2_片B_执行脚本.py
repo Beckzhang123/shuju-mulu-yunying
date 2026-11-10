@@ -11,10 +11,12 @@ SP 锚：@3ab0dfe（SP2 T5 人工率≤1‰、SP3 无法判定转 S5）
   1) 表集合由输入件 (库,表) 精确切片＝retail_pms 56 表 / 891 字段行；数据库名、数据源名称、
      表中文名取源值零改写；
   2) 终裁处置＝逐表过字段清单后的 R-A21 四分类结论，是**唯一终裁列**；
-     `处置类(R-A21)`／`非业务判定(R-A19)` 两列存**第二批存档预判口径**（只作召回与对账，
-     不得据此两列定性——MUL-140 列义教训）；
+     `机械分类器(R-A21)`／`已废止信号(R-A19)` 两列存**第二批存档预判口径**（只作召回与对账，
+     不得据此两列定性——MUL-140 列义教训；列名带口径标记，对齐片A MUL-238 M1/M2）；
   3) R-A41 派生：EXCLUDE→是否非业务表=是＋BI=无（技术实现表）；T1/T2/NORMAL→否＋BI 出值；
-  4) 17 列＝skill 十列在前（逐字列名）＋处置类/非业务判定(存档)/判据层/排除理由/字段数/终裁处置/仲裁依据。
+  4) 17 列＝skill 十列在前（逐字列名）＋机械分类器/已废止信号(存档)/判据层/排除理由/字段数/终裁处置/仲裁依据；
+  5) 字段集 diff 口径＝**对称差**（|A△B|，MUL-239 M1 统一）；码表族大小写形式差异同时给出
+     区分大小写与大小写归一两口径（见判定表 lookup_pms／lookup_entry_pms 行与审计说明 §二之一）。
 """
 import csv
 import importlib.util
@@ -42,7 +44,7 @@ SYS = '零售商品管理系统（PMS）'
 
 COLS = ['表英文名称', '表中文名称', '所属系统', '所属系统的功能模块', '所属BI业务项', '表的作用',
         '一句话业务场景', '是否非业务表', '数据库名', '数据源名称',
-        '处置类(R-A21)', '非业务判定(R-A19)', '判据层', '排除理由',
+        '机械分类器(R-A21)', '已废止信号(R-A19)', '判据层', '排除理由',
         '字段数', '终裁处置', '仲裁依据']
 
 SUBJECTS = {'系统管理员', '系统开发人员', '系统自动', '智能体agent'}
@@ -135,8 +137,8 @@ def build():
             '是否非业务表': nonbiz,
             '数据库名': DB,
             '数据源名称': src['ds'],
-            '处置类(R-A21)': a.get('处置类(R-A21)', ''),
-            '非业务判定(R-A19)': a.get('非业务判定(R-A19)', ''),
+            '机械分类器(R-A21)': a.get('处置类(R-A21)', ''),
+            '已废止信号(R-A19)': a.get('非业务判定(R-A19)', ''),
             '判据层': d['layer'],
             '排除理由': d['excl'] if nonbiz == '是' else '',
             '字段数': len(src['f']),
@@ -346,8 +348,34 @@ def chk_queue_family(rows, tabs):
 
 def chk_archive_col(rows, tabs):
     """存档两列仅作对账：如实登记且不得被当作终裁（本片 存档=T2 而终裁=NORMAL 的行须存在以证明两列口径不同）"""
-    diff = [r['表英文名称'] for r in rows if r['处置类(R-A21)'] and r['处置类(R-A21)'] != r['终裁处置']]
+    diff = [r['表英文名称'] for r in rows if r['机械分类器(R-A21)'] and r['机械分类器(R-A21)'] != r['终裁处置']]
     return True, f'存档口径≠终裁行 {len(diff)} 行（列义分离已登记）：{diff[:6]}'
+
+
+def chk_layer_vocab(rows, tabs):
+    """A24（MUL-239 M3/M4 背书）：判据层取值与词表逐值闭合（值→终裁类→行数），
+    L 前缀→终裁类映射自洽（L1*→EXCLUDE／L2*→NORMAL／L3*→T2；L 前缀是判据形态标记，非治理分层）"""
+    VOCAB = {
+        'L1-技术中间态': ('EXCLUDE', 4), 'L2-业务主体键': ('NORMAL', 10),
+        'L2-业务事项键+度量': ('NORMAL', 4), 'L2-业务维度字典': ('NORMAL', 2),
+        'L2-自由长文≥1': ('NORMAL', 1), 'L3-关系型配置': ('T2', 10),
+        'L3-字典三件套': ('T2', 9), 'L3-规则配置': ('T2', 9), 'L3-偏好配置': ('T2', 3),
+        'L3-接口配置': ('T2', 1), 'L3-权限配置': ('T2', 1), 'L3-消息配置': ('T2', 1),
+        'L3-运维配置': ('T2', 1),
+    }
+    got = collections.Counter(r['判据层'] for r in rows)
+    finals = {r['判据层']: r['终裁处置'] for r in rows}
+    bad_map = sorted({r['表英文名称'] for r in rows
+                      if not ((r['判据层'].startswith('L1') and r['终裁处置'] == 'EXCLUDE')
+                              or (r['判据层'].startswith('L2') and r['终裁处置'] == 'NORMAL')
+                              or (r['判据层'].startswith('L3') and r['终裁处置'] == 'T2'))})
+    bad_vocab = {k: {'期望': VOCAB.get(k), '实测': (finals.get(k), got.get(k, 0))}
+                 for k in set(VOCAB) | set(got)
+                 if VOCAB.get(k) != (finals.get(k), got.get(k, 0))}
+    ok = not bad_map and not bad_vocab and len(got) == 13 and sum(got.values()) == 56
+    detail = (f'词表 13 值逐值闭合（值→终裁类→行数全等，Σ=56）；映射违例 0'
+              if ok else f'取值数={len(got)}；映射违例={bad_map[:4]}；词表违例={bad_vocab}')
+    return ok, detail
 
 
 CHECKS = [
@@ -374,6 +402,7 @@ CHECKS = [
     ('A21', 'S1 并行 delta 对齐（56/56）', chk_s1_delta),
     ('A22', '异步队列池族 4 表终裁统一 EXCLUDE', chk_queue_family),
     ('A23', '存档两列与终裁列口径分离已登记（MUL-140）', chk_archive_col),
+    ('A24', '判据层 13 值词表闭合＋L 前缀→终裁类映射自洽（MUL-239 M3/M4）', chk_layer_vocab),
 ]
 
 
@@ -490,6 +519,15 @@ def inj_ra45(rows):
     return r
 
 
+def inj_layer_vocab(rows):
+    r = [dict(x) for x in rows]
+    for x in r:
+        if x['表英文名称'] == 'user_feedback':
+            x['判据层'] = 'L3-自由长文≥1'  # 复刻 MUL-239 M4 缺陷形态：L3 却终裁 NORMAL
+            break
+    return r
+
+
 INJECTIONS = [
     ('I1', 'A1', '删除一行', inj_rowcount),
     ('I2', 'A2', '字段数 +1', inj_fieldsum),
@@ -507,10 +545,13 @@ INJECTIONS = [
     ('I14', 'A17', '同构表 item 的 BI 根名改注入值', inj_isomorph),
     ('I15', 'A20', '表的作用注入 U+FFFD', inj_fffd),
     ('I16', 'A19', 'ini_sample_comment 按名判 T1', inj_ra45),
+    ('I17', 'A24', 'user_feedback 判据层改回 L3-自由长文≥1（L3∧NORMAL 破坏映射）', inj_layer_vocab),
 ]
 
 
 DELTA = f'{AUD}/S2_片B_差异对账.csv'
+MAP21 = f'{AUD}/S2_片B_两处置列差异映射.csv'
+MAP19 = f'{AUD}/S2_片B_R-A19信号矛盾映射.csv'
 
 WHY_FINAL = {
     ('NORMAL', 'T2'): 'R-A21 规则/配置/字典定性：字段面零度量，属字典三件套、关系型配置或规则参数 → T2',
@@ -519,27 +560,44 @@ WHY_FINAL = {
     ('T1', 'NORMAL'): 'R-A45 报表识别看内容：有业务主体键、无指标值与维度聚合 → NORMAL（表名/中文名只作召回）',
 }
 
+# MUL-239 M2 语义归一：「报告数据表(T1)」为按名召回信号，本片唯一取值行 ini_sample_comment
+# 已由 R-A45 按内容证伪（中文名报表词误召回，字段面为评价长文明细），其极性翻转与终裁翻转
+# （T1→NORMAL）同源，由 终裁变化 列单点承载，不再计入 非业务判定变化（qc 裁定：语义归一后 28 行而非 29 行）
+ARCH_NB_SIGNAL_RESOLVED = ('报告数据表(T1)',)
+
+
+def nb_semantic(old_nb, new_nb, final_changed):
+    """存档 R-A19 信号 vs 本片 是否非业务表 的语义归一比较 → (是否变化, 备注)"""
+    if old_nb == new_nb:
+        return '否', ''
+    if old_nb in ARCH_NB_SIGNAL_RESOLVED and final_changed:
+        return ('否', '；存档信号「报告数据表(T1)」经 R-A45 按内容证伪（中文名报表词误召回），'
+                      '其语义翻转与终裁变化（T1→NORMAL）同源，单点承载于终裁变化列，不再双计')
+    return '是', ''
+
 
 def write_delta(rows):
-    miss = [r for r in rows if r['处置类(R-A21)'] not in ('NORMAL', 'T1', 'T2', 'EXCLUDE')]
+    miss = [r for r in rows if r['机械分类器(R-A21)'] not in ('NORMAL', 'T1', 'T2', 'EXCLUDE')]
     if miss:
         raise SystemExit(f'存档口径列缺失 {len(miss)} 行')
     out = []
     for r in rows:
-        old = r['处置类(R-A21)']
+        old = r['机械分类器(R-A21)']
         new = r['终裁处置']
-        old_nb = r['非业务判定(R-A19)']
+        old_nb = r['已废止信号(R-A19)']
         new_nb = '非业务表' if r['是否非业务表'] == '是' else '业务表'
-        if old == new:
+        final_changed = old != new
+        if not final_changed:
             why = '一致（存档口径与本片终裁相同）'
         else:
             why = WHY_FINAL.get((old, new), f'{old}→{new}（见仲裁依据）')
+        chg, note = nb_semantic(old_nb, new_nb, final_changed)
         out.append({
             '表英文名称': r['表英文名称'], '表中文名称': r['表中文名称'],
-            '存档终裁': old, '本片终裁': new, '终裁变化': '是' if old != new else '否',
+            '存档终裁': old, '本片终裁': new, '终裁变化': '是' if final_changed else '否',
             '存档非业务判定': old_nb, '本片是否非业务表': r['是否非业务表'],
-            '非业务判定变化': '是' if old_nb != new_nb else '否',
-            '本片判据层': r['判据层'], '变化归因': why,
+            '非业务判定变化': chg,
+            '本片判据层': r['判据层'], '变化归因': why + note,
         })
     with open(DELTA, 'w', encoding='utf-8-sig', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=list(out[0]))
@@ -547,7 +605,63 @@ def write_delta(rows):
         w.writerows(out)
     n_final = sum(1 for x in out if x['终裁变化'] == '是')
     n_nb = sum(1 for x in out if x['非业务判定变化'] == '是')
-    print(f'wrote {DELTA}（终裁变化 {n_final} 行；非业务判定变化 {n_nb} 行）')
+    print(f'wrote {DELTA}（终裁变化 {n_final} 行；非业务判定变化 {n_nb} 行·语义归一）')
+    write_maps(rows)
+
+
+def write_maps(rows):
+    """MUL-239 M2：两处置列映射件（对齐片A MUL-238 M1/M2 结构）
+    MAP21＝机械分类器(R-A21)≠终裁处置（25 行）；
+    MAP19＝已废止信号(R-A19) 语义与 是否非业务表 反义（28 行，语义归一）"""
+    out21 = []
+    for r in rows:
+        old, new = r['机械分类器(R-A21)'], r['终裁处置']
+        if old == new:
+            continue
+        out21.append({
+            '数据库名': r['数据库名'], '表英文名称': r['表英文名称'], '表中文名称': r['表中文名称'],
+            '判据层': r['判据层'],
+            '机械分类器(R-A21)': old, '终裁处置': new,
+            '两列是否同值': '否', '差异方向': f'{old}→{new}',
+            '是否终裁列': '机械分类器(R-A21) 否 / 终裁处置 是',
+            '终裁依据（摘仲裁依据前 120 字）': r['仲裁依据'][:120],
+        })
+    with open(MAP21, 'w', encoding='utf-8-sig', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=list(out21[0]))
+        w.writeheader()
+        w.writerows(out21)
+
+    out19 = []
+    for r in rows:
+        sig = r['已废止信号(R-A19)']
+        nb = r['是否非业务表']
+        cur = '非业务表' if nb == '是' else '业务表'
+        if sig == cur or sig in ARCH_NB_SIGNAL_RESOLVED:
+            continue
+        if sig == '业务表':
+            why = ('R-A19「业务表」信号由 bill_no 等业务编码字段触发；字段面实为投递链路控制位、'
+                   '传输量两列源注已作废，按 2026-11-10 技术中间态强制排除 → '
+                   f'{r["终裁处置"]}，是否非业务表={nb} 与终裁一致，信号不再采信'
+                   '（逐表字段证据见该行仲裁依据）。')
+        else:
+            why = (f'R-A19「{sig}」为表名/中文名关键词触发信号（R-A41 体系已于 2026-11-10 废止，降级为召回）；'
+                   f'本片按字段面重判 {r["终裁处置"]}，派生列 是否非业务表={nb} 与终裁一致，信号不再采信'
+                   '（逐表字段证据见该行仲裁依据）。')
+        out19.append({
+            '数据库名': r['数据库名'], '表英文名称': r['表英文名称'], '表中文名称': r['表中文名称'],
+            '判据层': r['判据层'], '已废止信号(R-A19)': sig, '是否非业务表': nb,
+            '终裁处置': r['终裁处置'],
+            '矛盾类型': f'R-A19={sig} ∧ 是否非业务表={nb}',
+            '为何不再采信该源信号': why,
+        })
+    with open(MAP19, 'w', encoding='utf-8-sig', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=list(out19[0]))
+        w.writeheader()
+        w.writerows(out19)
+    print(f'wrote {MAP21}（{len(out21)} 行）；{MAP19}（{len(out19)} 行·语义归一）')
+    if len(out21) != 25 or len(out19) != 28:
+        raise SystemExit(f'映射件行数偏离申报（MAP21={len(out21)}≠25 或 MAP19={len(out19)}≠28）；'
+                         '若系判定值有意变更，须同步更新审计说明与申报数后另行送检')
 
 
 def main():

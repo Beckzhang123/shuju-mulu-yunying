@@ -22,6 +22,7 @@ A20,实质断言,无 U+FFFD 替换字符,PASS,U+FFFD 命中 0 行,PASS
 A21,实质断言,S1 并行 delta 对齐（56/56）,PASS,S1 件对齐 56/56，delta≠0 行 0,PASS
 A22,实质断言,异步队列池族 4 表终裁统一 EXCLUDE,PASS,队列池族 4 表终裁=['EXCLUDE'],PASS
 A23,实质断言,存档两列与终裁列口径分离已登记（MUL-140）,PASS,"存档口径≠终裁行 25 行（列义分离已登记）：['api_app_url_relation', 'sample_mixtureratio', 'asn_deal_pool_extension', 'favorite', 'api_url', 'recommend_dtl']",PASS
+A24,实质断言,判据层 13 值词表闭合＋L 前缀→终裁类映射自洽（MUL-239 M3/M4）,PASS,词表 13 值逐值闭合（值→终裁类→行数全等，Σ=56）；映射违例 0,PASS
 I1,注入反例,注入「删除一行」→ 断言 A1 必须返红,A1 返红,返红=['A1'],PASS
 I2,注入反例,注入「字段数 +1」→ 断言 A2 必须返红,A2 返红,返红=['A2'],PASS
 I3,注入反例,注入「末行表名改为 __injected__」→ 断言 A3 必须返红,A3 返红,返红=['A3'],PASS
@@ -38,3 +39,4 @@ I13,注入反例,注入「所属系统改注入值」→ 断言 A16 必须返红
 I14,注入反例,注入「同构表 item 的 BI 根名改注入值」→ 断言 A17 必须返红,A17 返红,返红=['A17'],PASS
 I15,注入反例,注入「表的作用注入 U+FFFD」→ 断言 A20 必须返红,A20 返红,返红=['A20'],PASS
 I16,注入反例,注入「ini_sample_comment 按名判 T1」→ 断言 A19 必须返红,A19 返红,返红=['A19'],PASS
+I17,注入反例,注入「user_feedback 判据层改回 L3-自由长文≥1（L3∧NORMAL 破坏映射）」→ 断言 A24 必须返红,A24 返红,返红=['A24'],PASS
