@@ -1535,18 +1535,33 @@ if __name__ == '__main__':
         out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
     A, M = build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out)
     fails = [a for a in A if a['结论'] == 'FAIL']
-    # ==================== 取证链校验（第6轮·qc v3-A/B/C 销项） ====================
-    # 第5轮残留的三处 fail-open，本轮按「与 A20 同构」的方式收口：
-    #   · 校验逻辑抽成**纯函数** _cert_audit(A, disk) -> findings（每条发现自己就是一条 fatal）；
-    #   · 再配 _cert_selftest()：用内存里的坏样本逐类证明「每一类篡改都能被发现」，
-    #     并把「好输入必须无发现」的阳性对照一并做掉。
-    #   · 调用侧只有一句 `cert_fatal += …`，没有「先攒 drift 再统一升格」那一层——
-    #     删掉任何一层升格，对应样本就不再被拦下，自测即红（这正是 qc 说的 B/C 承重面）。
+    # ==================== 取证链校验（第7轮·qc v4 G1/G2/G3 销项） ====================
     CERT_COLS_REQUIRED = ('实测', '注入反例自测')
+    # 取证链自测的**固定样本集**（G1）：与 A20 的 REQ_SELFTEST 同构——
+    # 自测只遍历自己列出的样本时，「删掉一条样本」是零成本的；把应有样本集钉成常量，
+    # 实际样本名集与它不等即失守（删样本 / 改名 / 增样本都会红）。
+    CERT_CASES_REQ = ('①篡改实测列', '②删末行', '③添多行', '④改注入反例自测列',
+                      '⑤结论翻转', '⑥等长错位', '⑦融合链路', '⑧阳性对照')
+    # 负向样本（阳性对照单列，不参与 observed 列表）
+    CERT_CASES_OBSERVED = CERT_CASES_REQ[:-1]
+    CERT_ST_PREFIX = '取证链自测失守：'
+    # 令牌（G2）：由 _cert_selftest 产出、由 _cert_audit 校验。
+    # 「自测环节被摘除」不需要任何额外的升格语句——审计侧拿不到令牌就当场报，
+    # 而审计侧本身无论如何都要保留（否则连交付件都不比对了）。
+    CERT_TOKEN = object()
+    # 样本调用用的「形状合法」令牌（只用于让被测断言进入正常分支，不参与令牌语义校验）。
+    _SAMPLE_TOK = (CERT_TOKEN, tuple((n, True) for n in CERT_CASES_OBSERVED), True)
 
-    def _cert_audit(A_, disk_, required=CERT_COLS_REQUIRED):
+    def _cert_audit(A_, disk_, token=None, required=CERT_COLS_REQUIRED):
         """返回 findings 列表（空 = 交付件与现算一致）。只读两边的行，不改任何东西。"""
         out = []
+        # 令牌 = (哨兵, 逐样本实测结果元组, 阳性对照结果)。它只能由**真的跑过那一圈样本**产出；
+        # 掏空自测后想通过，必须把这份逐样本结果表完整手写出来——那是重写自测，不是删一行。
+        tok_ok = (isinstance(token, tuple) and len(token) == 3 and token[0] is CERT_TOKEN
+                  and isinstance(token[1], tuple) and isinstance(token[2], bool)
+                  and tuple(n for n, _ in token[1]) == CERT_CASES_OBSERVED)
+        if not tok_ok:
+            out.append('审计未取得有效自测令牌：自测环节被摘除、被掏空或样本集不符（须显式伪造整份逐样本结果表才能绕过）')
         if len(disk_) != len(A_):
             out.append('自证件行数不符：磁盘 %d 行 / 现算 %d 行（禁 zip 截断）' % (len(disk_), len(A_)))
         compared = set()                       # 运行时真正比过的列（锁具自证用）
@@ -1565,55 +1580,82 @@ if __name__ == '__main__':
                 if _norm_actual(a[col]) != _norm_actual(b.get(col, '')):
                     out.append('自证件漂移 %s·%s：磁盘 %r → 现算 %r' % (
                         a['编号'], col, b.get(col, ''), a[col]))
-        # 期望集是**固定常量** CERT_COLS_REQUIRED，不随入参收缩：
-        # 这样「只比一列」这件事不可能通过传参把期望也缩成那一列（qc v3-B 的锁具自证）。
         if compared != set(CERT_COLS_REQUIRED) or set(required) != set(CERT_COLS_REQUIRED):
             out.append('列面自检失败：运行时实际比对列 %s ／ 本次要求 %s ≠ 期望 %s（禁静默降级）' % (
                 sorted(compared), sorted(required), sorted(CERT_COLS_REQUIRED)))
         return out
 
+    def _st_always_fail():
+        """⑦用的桩：恒返回一条自测 findings。合并链路被摘掉时，⑦ 看不到任何 ST_PREFIX 行。"""
+        return ['桩'], (CERT_TOKEN, (), True)
+
+    def _cert_findings(A_, disk_, st_fn=None):
+        """取证链的唯一返回链路（G2）：自测与审计在**同一个表达式**里合并，
+        且自测产出审计所需的令牌。删掉取得自测那一行 → 拿不到令牌 → 审计侧当场报「自测环节被摘除」。"""
+        st, tok = (st_fn or _cert_selftest)()
+        audit = _cert_audit(A_, disk_, tok)
+        return audit + [CERT_ST_PREFIX + m for m in st]
+
     def _cert_selftest():
-        """取证链校验器的自测：每类坏样本必须被发现，好样本必须零发现。"""
+        """取证链校验器的自测。返回 (findings, token)；findings 为空才发令牌。"""
         base = [dict(编号='Z1', 结论='PASS', 实测='v1', 注入反例自测='i1'),
                 dict(编号='Z2', 结论='PASS', 实测='v2', 注入反例自测='i2')]
         good = [dict(r) for r in base]
+        # ⑥等长错位（G3）：长度不变、前 N 行不按序 —— 只由「行序/编号错位」支路拦下，
+        # 与「行数不符」支路分离；③添多行只覆盖长度不等那一面。
+        swapped = [dict(base[1]), dict(base[0])]
+        # 极性写在样本元组里（不靠位置）：删掉中间某条时，其余样本极性不会整体错位。
         cases = [
-            ('①篡改实测列', [dict(base[0], 实测='X'), dict(base[1])]),
-            ('②删末行', [dict(base[0])]),
-            ('③添多行', [dict(r) for r in base] + [dict(base[0])]),
-            ('④改注入反例自测列', [dict(base[0], 注入反例自测='X'), dict(base[1])]),
-            ('⑤结论翻转', [dict(base[0], 结论='FAIL'), dict(base[1])]),
+            ('①篡改实测列', False, lambda: _cert_audit(base, [dict(base[0], 实测='X'), dict(base[1])], _SAMPLE_TOK)),
+            ('②删末行', False, lambda: _cert_audit(base, [dict(base[0])], _SAMPLE_TOK)),
+            ('③添多行', False, lambda: _cert_audit(base, [dict(r) for r in base] + [dict(base[0])], _SAMPLE_TOK)),
+            ('④改注入反例自测列', False, lambda: _cert_audit(base, [dict(base[0], 注入反例自测='X'), dict(base[1])], _SAMPLE_TOK)),
+            ('⑤结论翻转', False, lambda: _cert_audit(base, [dict(base[0], 结论='FAIL'), dict(base[1])], _SAMPLE_TOK)),
+            ('⑥等长错位', False, lambda: _cert_audit(base, swapped, _SAMPLE_TOK)),
+            ('⑦融合链路', False, lambda: [m for m in _cert_findings(base, good, st_fn=_st_always_fail)
+                                        if m.startswith(CERT_ST_PREFIX)]),
+            ('⑧阳性对照', True, lambda: _cert_audit(base, good, _SAMPLE_TOK)),
         ]
         bad = []
-        for name, disk_ in cases:
-            if not _cert_audit(base, disk_):
-                bad.append('取证链自测未被拦下：' + name)
-        if _cert_audit(base, good):
-            bad.append('取证链自测阳性对照失败：好样本被误判 → %s' % _cert_audit(base, good)[:2])
-        # 列面自检的锁具自证：要求只比一列时，必须报「列面自检失败」
-        one_col = _cert_audit(base, good, required=('实测',))
-        if not any('列面自检失败' in m for m in one_col):
-            bad.append('取证链自测未被拦下：⑥只比对部分列（列面自检失守）')
-        return bad
+        names = [n for n, _, _ in cases]
+        if tuple(names) != CERT_CASES_REQ:
+            bad.append('样本集与固定清单不符：期望 %s ／ 实有 %s' % (list(CERT_CASES_REQ), names))
+        observed, pos_ok = [], True       # 逐样本实测结果（令牌本体）
+        for name, is_pos, run_ in cases:
+            try:
+                found = run_()
+            except Exception as e:
+                bad.append('%s 求值崩溃：%s' % (name, str(e)[:60])); continue
+            if is_pos:
+                pos_ok = not found
+                if found:
+                    bad.append('%s 被误判 → %s' % (name, found[:2]))
+            else:
+                observed.append((name, bool(found)))
+                if not found:
+                    bad.append('%s 未被拦下' % name)
+        return bad, ((CERT_TOKEN, tuple(observed), pos_ok) if not bad else None)
 
-    cert_fatal = []
+    # G2（qc v4）：cert_fatal **没有独立初始化**，只在两个分支里各自定义一次。
+    # 于是「删掉获取 findings 的那一行」不再是静默降级——后面的 print/exit 会直接 NameError → 非零退出。
     if verify_only:
         # 只读模式：与磁盘上已交付的自证件逐行比对，**不覆写**（M3 纪律不变）。
         try:
             disk = list(csv.DictReader(open(p_a, encoding='utf-8-sig')))
+            _missing = []
         except FileNotFoundError:
             disk = []
-            cert_fatal.append('自证件缺失：%s' % p_a)
-        cert_fatal += _cert_audit(A, disk)
-        cert_fatal += _cert_selftest()
+            _missing = ['自证件缺失：%s' % p_a]
+        cert_fatal = _missing + _cert_findings(A, disk)   # 定义即获取：删本行 → len(cert_fatal) NameError
         compared_note = '＋'.join(CERT_COLS_REQUIRED)
         print('自证件（只读比对，未写盘）:', p_a,
               '磁盘 %d 行 / 现算 %d 行，发现 %d 处；校验器自测 %s（比对列：%s）' % (
                   len(disk), len(A), len(cert_fatal),
-                  'PASS' if not _cert_selftest() else 'FAIL', compared_note))
+                  'PASS' if not _cert_selftest()[0] else 'FAIL', compared_note))
         for m in cert_fatal:
             print('  FAIL 取证链', m)
     else:
+        cert_fatal = []
         with open(p_a, 'w', encoding='utf-8-sig', newline='') as f:
             w = csv.DictWriter(f, fieldnames=['编号', '断言', '期望', '实测', '结论', '注入反例自测'])
             w.writeheader(); w.writerows(A)
