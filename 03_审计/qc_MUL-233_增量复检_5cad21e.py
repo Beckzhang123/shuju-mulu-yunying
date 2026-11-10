@@ -247,16 +247,17 @@ rec('B5', '语义', 'R-A21 EXCLUDE（不挂载）与「建议挂载」并存行'
     f'{len(b5)} 行 {sorted(int(i) for i in b5)}', 'INFO' if b5 else 'PASS',
     'R-A21 EXCLUDE 的处置定义＝不挂载；本单按边界未改定性，属待裁口径冲突')
 
-# B6 S6 承载表数
+# B6 S6 承载表数（派发单 §六：补挂后某 L4 超出 S6 承载表数 → 回帖，不自行改 S6）
 cap = []
 for l4 in ['渠道现货锁库结果', '分配池共享设置']:
     names = {x['表英文名称'] for x in plan if x['L4逻辑实体'] == l4}
     s6n = next(int(x['本批表数']) for x in s6 if x['实体'] == l4)
     if len(names) > s6n:
-        cap.append((l4, s6n, len(names)))
-rec('B6', '语义', '补挂后 L4 物理表名数 vs S6 本批表数（派发单 §六：超出应回帖）',
-    '超出处 0 或已回帖', f'{cap}', 'INFO' if cap else 'PASS',
-    '交付评论未提及该超出，属应报未报' if cap else '')
+        cap.append((l4, f'S6本批表数{s6n}', f'S7实际{len(names)}表'))
+rec('B6', '语义', '补挂后 L4 物理表名数 vs S6 承载表数（派发单 §六：超出须回帖）',
+    '超出处 0 或已回帖', f'{cap}', 'FAIL' if cap else 'PASS',
+    '交付评论未提及该超出，属应报未报；S6 亦需同步（渠道现货锁库结果 本批表数2→4、物理行数180→360；'
+    '分配池共享设置 1→2、51→102），按 §六「不自行改 S6」须由队长裁' if cap else '')
 
 # B9 下游耦合实证：S8 的排除逻辑以 S5 归属类型为唯一阈值，不读 S7 挂载状态
 _s8 = open(os.path.join(ROOT, D, '审计/S8_执行脚本.py'), encoding='utf-8').read()
