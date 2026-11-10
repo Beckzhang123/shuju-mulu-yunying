@@ -1109,87 +1109,6 @@ SCOPE = {(r['数据库名'], r['表英文名称']) for r in T2ALL} | {(r['数据
 note('M3 分母', f'{len(SCOPE)} 行 = T2 {len(T2ALL)} ∪ MUL-222 降T2 {len(R222)}',
      '与 v2 一致（交集 0）', 'PASS' if len(SCOPE) == 156 else 'INFO')
 
-NSR = re.compile(r'名称相似\s*([0-9.]+)')
-
-
-def redline_scan(rows):
-    bad, unp, noscore = [], 0, []
-    for r in rows:
-        raw = (r['属性集分'] or '').strip()
-        if raw in ('', '—', '-', 'n/a', 'NA'):
-            noscore.append(r['序号'])
-            continue
-        try:
-            X = float(raw)
-        except Exception:
-            unp += 1
-            continue
-        m = NSR.search(r['证据（E1-E4）'])
-        ns = float(m.group(1)) if m else None
-        # MUL-307 v2.2 N12（R-A62 条1）：红线判据＝正文三条件 X<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族，
-        # 禁增条件——原第 4 条件「长名重合=0」静默吞掉 209/219/220（52→49），废止；触发后豁免走 R-A39 信号（见分桶）。
-        fam_ = ('同名族=True' in (r['证据（E1-E4）'] or ''))
-        if X < 0.10 and (ns is None or ns < 0.3) and not fam_:
-            bad.append(r['序号'])
-    return bad, unp, noscore
-
-
-b_all, u_all, ns_all = redline_scan(OUT)
-b_156, u_156, ns_156 = redline_scan([r for r in OUT if (r['数据库名'], r['表英文名称']) in SCOPE])
-def is_mounted(sid):
-    v = next(x for x in OUT if x['序号'] == sid)['终裁结论']
-    return (v.startswith('挂靠') or v.startswith('降T2') or v.startswith('新建'))
-
-
-left_all = [s for s in b_all if is_mounted(s)]
-left_156 = [s for s in b_156 if is_mounted(s)]
-# 红线只对「以属性相似性作挂靠依据」的行生效（M3 病灶正是此类）。
-# 以规则分型定性的行（R-A43 内容三分／R-N14 形态实测／ADJ-98 上游承接／MUL-251 v5）不靠属性分定挂，
-# 单独列出、逐行写规则依据，不混算——避免把规则分型误判成假绿。
-# MUL-307 v2.2 N12（R-A62 分桶条）：红线命中行「属性通道／规则分型」二分，按该行实际定挂依据
-# 是否为字段面属性判定，禁按「终裁通道」字符串白名单（漏「R-A39 增强轮」即判据域自清空、H3a 恒绿）。
-# 豁免＝R-A39 信号1（判别性长名重合≥2·过 R-N22 净化）／信号3（同 BI 族并簇含来源成员），
-# 且依据列已逐行写实测值（209/220 由 F8/ADJ-149/150 落；MUL-251 v5 族归并行同口径）。
-_RULETYPED = re.compile(r'R-A43|R-N14|R-N16同源分片|R-A42时点副本|R-N23|R-N24|R-N27|ADJ-98|R-N12段3|R-N11')
-
-
-def split_redline(ids):
-    attr, ruled, sig, newent = [], [], [], []
-    for sid in ids:
-        r = next(x for x in OUT if x['序号'] == sid)
-        txt = (r['裁定依据与规则'] or '') + '｜' + (r['规则条款'] or '') + '｜' + (r['终裁通道'] or '')
-        if _RULETYPED.search(txt):
-            ruled.append(sid)
-        elif r['终裁结论'].startswith('新建'):
-            # 新建行无宿主可「充数」，其相似度门由 R-A56 两口径＋R-N12 段3 承担（本单 N10/N8 已落），
-            # 不属「属性通道仍挂靠」违规语义；单列计数留痕
-            newent.append(sid)
-        elif re.search(r'信号[13]|簇级判别性长名|簇级长名重合|R-N22规则一|MUL-251', txt):
-            # 信号1/信号3（R-A62）：含 MUL-251 v5 族归并（簇级长名＋来源成员）与 R-N22 净化口径行
-            sig.append(sid)
-        else:
-            attr.append(sid)
-    return attr, ruled, sig, newent
-
-
-attr_all, ruled_all, sig_all, new_all = split_redline(left_all)
-attr_156, ruled_156, sig_156, new_156 = split_redline(left_156)
-note('H3a 红线·属性相似性通道·全表250', f'红线 {len(b_all)} 行（R-A62 三条件）｜属性通道仍挂靠且无信号豁免 {len(attr_all)} 行 {attr_all[:6]}｜信号豁免 {len(sig_all)} 行 {sig_all[:6]}｜规则分型 {len(ruled_all)} 行｜新建行（门走 R-A56/R-N12） {len(new_all)} 行 {new_all[:6]}',
-     '门＝R-A62 正本三条件（X<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族），禁增条件；'
-     '分桶按定挂依据是否为字段面属性（R-A62 分桶条，禁通道字符串白名单）；'
-     '豁免仅 R-A39 信号1/信号3 且依据列须有逐行实测（R-N22 净化门）', 'PASS' if not attr_all else 'FAIL')
-note('H3b 红线·属性相似性通道·156分母', f'红线 {len(b_156)} 行｜属性通道仍挂靠且无信号豁免 {len(attr_156)} 行 {attr_156[:6]}｜信号豁免 {len(sig_156)} 行｜新建行 {len(new_156)} 行',
-     'ADJ-97 双口径分列；不以「和等于总数」作证明', 'PASS' if not attr_156 else 'FAIL')
-note('H3c 红线命中但按规则分型定性', f'{len(ruled_all)} 行：' +
-     '；'.join(f"序{s}〔{next(x for x in OUT if x['序号']==s)['终裁通道'][:20]}〕" for s in ruled_all),
-     '这些行不靠属性集分定挂，依据见各行裁定依据列：R-A43 内容三分（含业务单号→NORMAL）、'
-     'R-N14 形态实测（三件套/三条件）、ADJ-98 上游承接、MUL-251 v5。'
-     '红线立意是禁"属性最近邻充数"，不适用于显式规则分型，故不判违规，逐行留痕交 QC 复核。', 'INFO')
-note('H3d 未解析行数', f'有分值但解析失败 {u_all} 行（全表）／{u_156} 行（156分母）',
-     f'另有无分值行 {len(ns_all)} 行 {ns_all}：属性集分原值「—」，系 2.2 批引用未重评（S3 原件即无此值），'
-     '非解析失败；已按 R-N14/R-A40 定性，不依赖属性分。ADJ-97「未解析=0」按"有分值却解析失败"口径成立',
-     'PASS' if u_all == 0 and u_156 == 0 else 'FAIL')
-note('H3e 无分值行登记', f'{len(ns_all)} 行 = {ns_all}', '均已按规则定性并留痕', 'PASS' if len(ns_all) == 3 else 'INFO')
 # ── N10（MUL-307 v2.2）：R-A56 两口径相似度复算（QC N10·lead 1.5）────────
 # S_lit＝英文字段名原值 Jaccard（仅参考）；S_sem＝语义归一后 Jaccard（判据）；
 # 候选集＝同 L1 在册 L4；分流（S_sem）：≥0.8 复用／0.3–0.8 强制转人工（禁 S5 自裁）／<0.3 无宿主；
@@ -1800,6 +1719,94 @@ note('N9 模板面缺口', f'新建 L4 {len(NEWL4S)} 个（{"、".join(NEWL4S)}�
      '由 MUL-271 重出承接（判定面已冻结，lead 串行派发）；'
      'R-U26 射程标记：模板落行前承载计数不作批次级闭合数字', 'INFO')
 
+NSR = re.compile(r'名称相似\s*([0-9.]+)')
+
+
+def redline_scan(rows):
+    # MUL-307 v2.5 N14＋ADJ-153/AS-22：
+    # ①求值时点＝终态（本块整体移至全部「证据（E1-E4）」改写之后、写盘之前——QC 实证原时序先扫后改，
+    #   序24 中间态有 ns=0.85 不触发、终态 ns 缺失被误判触发，判据必须对终态求值）；
+    # ②ns 缺失判「不可判定」单列一桶，禁按 0 处理（两桶分别报数，合并不得冒充触发数——ADJ-153/AS-22·R-N37 宁缺勿错）。
+    trig, undet, unp, noscore = [], [], 0, []
+    for r in rows:
+        raw = (r['属性集分'] or '').strip()
+        if raw in ('', '—', '-', 'n/a', 'NA'):
+            noscore.append(r['序号'])
+            continue
+        try:
+            X = float(raw)
+        except Exception:
+            unp += 1
+            continue
+        m = NSR.search(r['证据（E1-E4）'])
+        fam_ = ('同名族=True' in (r['证据（E1-E4）'] or ''))
+        if not m:
+            undet.append(r['序号'])  # AS-22：ns 缺失 → 不可判定桶（禁确定性兜底）
+            continue
+        ns = float(m.group(1))
+        if X < 0.10 and ns < 0.3 and not fam_:
+            trig.append(r['序号'])
+    return trig, undet, unp, noscore
+
+
+b_all, det_all, u_all, ns_all = redline_scan(OUT)
+b_156, det_156, u_156, ns_156 = redline_scan([r for r in OUT if (r['数据库名'], r['表英文名称']) in SCOPE])
+def is_mounted(sid):
+    v = next(x for x in OUT if x['序号'] == sid)['终裁结论']
+    return (v.startswith('挂靠') or v.startswith('降T2') or v.startswith('新建'))
+
+
+left_all = [s for s in b_all if is_mounted(s)]
+left_156 = [s for s in b_156 if is_mounted(s)]
+# 红线只对「以属性相似性作挂靠依据」的行生效（M3 病灶正是此类）。
+# 以规则分型定性的行（R-A43 内容三分／R-N14 形态实测／ADJ-98 上游承接／MUL-251 v5）不靠属性分定挂，
+# 单独列出、逐行写规则依据，不混算——避免把规则分型误判成假绿。
+# MUL-307 v2.2 N12（R-A62 分桶条）：红线命中行「属性通道／规则分型」二分，按该行实际定挂依据
+# 是否为字段面属性判定，禁按「终裁通道」字符串白名单（漏「R-A39 增强轮」即判据域自清空、H3a 恒绿）。
+# 豁免＝R-A39 信号1（判别性长名重合≥2·过 R-N22 净化）／信号3（同 BI 族并簇含来源成员），
+# 且依据列已逐行写实测值（209/220 由 F8/ADJ-149/150 落；MUL-251 v5 族归并行同口径）。
+_RULETYPED = re.compile(r'R-A43|R-N14|R-N16同源分片|R-A42时点副本|R-N23|R-N24|R-N27|ADJ-98|R-N12段3|R-N11')
+
+
+def split_redline(ids):
+    attr, ruled, sig, newent = [], [], [], []
+    for sid in ids:
+        r = next(x for x in OUT if x['序号'] == sid)
+        txt = (r['裁定依据与规则'] or '') + '｜' + (r['规则条款'] or '') + '｜' + (r['终裁通道'] or '')
+        if _RULETYPED.search(txt):
+            ruled.append(sid)
+        elif r['终裁结论'].startswith('新建'):
+            # 新建行无宿主可「充数」，其相似度门由 R-A56 两口径＋R-N12 段3 承担（本单 N10/N8 已落），
+            # 不属「属性通道仍挂靠」违规语义；单列计数留痕
+            newent.append(sid)
+        elif re.search(r'信号[13]|簇级判别性长名|簇级长名重合|R-N22规则一|MUL-251', txt):
+            # 信号1/信号3（R-A62）：含 MUL-251 v5 族归并（簇级长名＋来源成员）与 R-N22 净化口径行
+            sig.append(sid)
+        else:
+            attr.append(sid)
+    return attr, ruled, sig, newent
+
+
+attr_all, ruled_all, sig_all, new_all = split_redline(left_all)
+attr_156, ruled_156, sig_156, new_156 = split_redline(left_156)
+note('H3a 红线·属性相似性通道·全表250', f'触发 {len(b_all)} 行 {b_all[:6]}｜不可判定（ns 缺失·AS-22 单列） {len(det_all)} 行 {det_all[:6]}｜属性通道仍挂靠且无信号豁免 {len(attr_all)} 行 {attr_all[:6]}｜信号豁免 {len(sig_all)} 行 {sig_all[:6]}｜规则分型 {len(ruled_all)} 行｜新建行（门走 R-A56/R-N12） {len(new_all)} 行 {new_all[:6]}',
+     '门＝R-A62 正本三条件（X<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族），禁增条件；'
+     'ns 缺失→不可判定桶单列（ADJ-153/AS-22·禁按 0 处理·两桶分别报数）；'
+     '分桶按定挂依据是否为字段面属性（R-A62 分桶条，禁通道字符串白名单）；'
+     '豁免仅 R-A39 信号1/信号3 且依据列须有逐行实测（R-N22 净化门）。'
+     '求值时点＝终态（N14：本块已移至全部证据改写之后）', 'PASS' if not attr_all else 'FAIL')
+note('H3b 红线·属性相似性通道·156分母', f'触发 {len(b_156)} 行｜不可判定 {len(det_156)} 行 {det_156[:6]}｜属性通道仍挂靠且无信号豁免 {len(attr_156)} 行 {attr_156[:6]}｜信号豁免 {len(sig_156)} 行｜新建行 {len(new_156)} 行',
+     'ADJ-97 双口径分列；不以「和等于总数」作证明', 'PASS' if not attr_156 else 'FAIL')
+note('H3c 红线命中但按规则分型定性', f'{len(ruled_all)} 行：' +
+     '；'.join(f"序{s}〔{next(x for x in OUT if x['序号']==s)['终裁通道'][:20]}〕" for s in ruled_all),
+     '这些行不靠属性集分定挂，依据见各行裁定依据列：R-A43 内容三分（含业务单号→NORMAL）、'
+     'R-N14 形态实测（三件套/三条件）、ADJ-98 上游承接、MUL-251 v5。'
+     '红线立意是禁"属性最近邻充数"，不适用于显式规则分型，故不判违规，逐行留痕交 QC 复核。', 'INFO')
+note('H3d 未解析行数', f'有分值但解析失败 {u_all} 行（全表）／{u_156} 行（156分母）',
+     f'另有无分值行 {len(ns_all)} 行 {ns_all}：属性集分原值「—」，系 2.2 批引用未重评（S3 原件即无此值），'
+     '非解析失败；已按 R-N14/R-A40 定性，不依赖属性分。ADJ-97「未解析=0」按"有分值却解析失败"口径成立',
+     'PASS' if u_all == 0 and u_156 == 0 else 'FAIL')
+note('H3e 无分值行登记', f'{len(ns_all)} 行 = {ns_all}', '均已按规则定性并留痕', 'PASS' if len(ns_all) == 3 else 'INFO')
 # MUL-307 附带修：以下两条 note 原在 wr(自证件) 之后调用、从未落盘，前移至写出前
 KEYCOL = ['数据库名', '表英文名称', '表中文名称', '终裁结论', '终裁通道', '裁定依据与规则', '规则条款', 'L4在册']
 empty = [(r['序号'], c) for r in OUT for c in KEYCOL if not (r.get(c) or '').strip()]
