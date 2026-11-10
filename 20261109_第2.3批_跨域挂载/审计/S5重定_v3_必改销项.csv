@@ -109,6 +109,10 @@
 245,outside_interface_db.chain_area_jingdong2,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,双外键=不过（仅 PARENT_ID 层级自引用，非双实体引用）／审计=不过（0 审计字段）→ 关系型不成立；
 250,outside_interface_db.taobao_area2,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,双外键=不过（仅 PARENT_ID 层级自引用）／审计=不过（0 审计字段）→ 关系型不成立；
 100,scs_scm.srm_factory_group_compensate,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,零度量=不过（retry_count 为计数度量字段；status 为三值状态）→ 关系型不成立（双外键/审计虽齐不补零度量）；
+236,crm_gateway.tbl_rate_api_relation_info,N8 R-N12 段3 证据补登,依据列无段3 事实,属性族/复合键/键命中三类实测,R-N12段3｜QC N8｜lead 1.1,"en最大重合=1 cn最大重合=0 复合键全含=0 键命中={'api_id': 4, 'rate_control_id': 0} 段3成立=False"
+237,crm_gateway.tbl_ip_api_relation_info,N8 R-N12 段3 证据补登,依据列无段3 事实,属性族/复合键/键命中三类实测,R-N12段3｜QC N8｜lead 1.1,"en最大重合=1 cn最大重合=0 复合键全含=0 键命中={'api_id': 4, 'ip_control_id': 0} 段3成立=False"
+239,mdm_db.ecommerce_brand_detail_mdm_relation,N8 R-N5 字符集更名,电商-主数据品牌关系表,电商主数据品牌关系表,R-N5｜QC N5 附加,U+002D 越界
+239,mdm_db.ecommerce_brand_detail_mdm_relation,N8 R-N12 段3 证据补登,依据列无段3 事实,属性族/复合键/键命中三类实测,R-N12段3｜QC N8｜lead 1.1,"en最大重合=1 cn最大重合=1 复合键全含=0 键命中={'ec_brand_detail_no': 0, 'ec_relation_id': 0, 'mdm_brand_detail_no': 0, 'relation_id': 4} 段3成立=False"
 209,outside_interface_db.chain_consign,F8 红线豁免逐行,挂靠在册L4,挂靠在册L4,R-A39｜F8,"中文重合=['仓库编号', '发货时间', '快递单号', '物流公司名称'] 判别性=['发货时间', '物流公司名称']｜英文重合=['logistics_code', 'logistics_name', 'ship_time', 'warehouse_code'] 判别性=['logistics_code', 'ship_time', 'warehouse_code']"
 220,outside_interface_db.chain_jdself_sku,必改6 依据列改引信号3,合流 MUL-221（R-A39@afcea7d，基线后增量，本单不重判）：S1 字段级语义互证：在册 L4「渠道sku扩展信息」（/业务数据目录/零售/电商运,R-A62 信号3 簇级判别性长名（结论不变）,R-A62信号3｜R-N22规则一①｜ADJ-149/150,"簇 203/208/220 BI 全含「平台店铺商品SKU」=True；三长名提供者={'同步描述': ['203'], '是否可用': ['203'], '第三方商城商品编码': ['203']}；本表 ITEM_NO「第三方商城商品编码 对应接口wareId字段」净化后非全串相等→自身贡献0（ADJ-150）"
 24,scs_cpp.nc_org_orgs,必改3 删旧错路径块,双 E2 并存 ['/业务数据目录/商品采购/工程项目采购/工程项目设计与执行'],单 E2 /业务数据目录/商品采购/数据分发/货品组织,R-U28第1层｜MUL-310 必改3,旧块整删（第二块无「原证据：」标记＝拼接漏标记的非有意双证据，非字典类重写豁免已登记）

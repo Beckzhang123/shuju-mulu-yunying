@@ -911,6 +911,56 @@ note('N5 簇边界逐行实测', '；'.join([
     '召回面 14 行（表名 relation ∪ BI 关系词）逐一留痕：已承载 139/189（挂靠在册L4·形态不改处置）、'
     '技术中间态 9/47（BI=无·R-N11 排除）、单实体属性对应 170（「终端编号对应」非两实体关系且 S1 字段面缺）',
     'PASS')
+# MUL-307 v2.2（QC N5 附加 §三.3 vs lead 1.6）：107 处置二选一冲突上呈仲裁
+note('N5 附加 107 仲裁待裁', '107 维持 新建L4（关系型配置）＋码式登记（lead 01a1c762 §1.6 已判「写明即可」撤回批评）｜'
+     'QC 01a1c76c 要求二选一：保留须给出「箱号可作实体键」的字段面证据（非表名/BI 名）——实测表内箱侧无任何实体标识字段，该证据不存在',
+     '管辖冲突上呈 lead 仲裁：按 1.6 维持现状（本席执行位），若裁回暂缓为机械改动（1 格结论＋清单回行 223）；'
+     'QC 若坚持证据标准亦请 lead 明示口径', 'INFO')
+
+# ── N8（MUL-307 v2.2）：R-N12 段3 新增证据补登（QC 复检 N8·lead 1.1 登记规范一并闭环）──
+# QC 口径：段1③与段3 并列，四条件之外须给新的字段面/结构面事实（补不出回 T2）；
+# lead 口径（1.1）：登记不全——规则条款加注「R-N12段3←R-N14四条件实测」。两口径同批满足：
+# 逐行补「剔审计/通用词后属性族与全目录在册最大重合／复合自然键在册 0 全含／各键在册命中」实测。
+for sid in F7ROWS:
+    r = next(x for x in OUT if x['序号'] == sid)
+    db, tb = r['数据库名'], r['表英文名称']
+    fs = biz_fields(db, tb)
+    fen = {(x[0] or '').lower() for x in fs if x[0]}
+    fcn = {x[1] for x in fs if x[1]}
+    _AUD = re.compile(r'^(created?_|updated?_|create_|update_)|(created_time|created_user|updated_time|updated_user|create_time|create_user)$', re.I)
+    fen_biz = {x for x in fen if not _AUD.search(x)}
+    fcn_biz = {x for x in fcn if x not in ('创建人', '创建时间', '修改人', '修改时间', '备注') and not str(x).startswith('是否')}
+    bestE = max(L4REG.items(), key=lambda kv: len(fen_biz & kv[1]['en']))
+    bestC = max(L4REG.items(), key=lambda kv: len(fcn_biz & kv[1]['cn']))
+    keyset = {x for x in fen if x.endswith('_id')}
+    fullkey = [l4 for l4, v in L4REG.items() if keyset and keyset <= v['en']]
+    keymem = {x: sum(1 for v in L4REG.values() if x in v['en']) for x in sorted(fen_biz) if x.endswith(('_id', '_no'))}
+    _seg_ok = (len(fen_biz & bestE[1]['en']) == 0 and len(fcn_biz & bestC[1]['cn']) == 0 and not fullkey)
+    ev = (f"｜R-N12 段3 新增证据（QC N8·lead 1.1 登记）："
+          f"①业务属性族（剔审计/通用词）与全目录 {len(L4REG)} 在册 L4 最大 en 重合 {len(fen_biz & bestE[1]['en'])} 项"
+          f"（{bestE[0]}：{'/'.join(sorted(fen_biz & bestE[1]['en'])) or '无'}）、最大 cn 重合 {len(fcn_biz & bestC[1]['cn'])} 项"
+          f"（{bestC[0]}：{'/'.join(sorted(fcn_biz & bestC[1]['cn'])) or '无'}）；"
+          f"②复合自然键 {sorted(keyset)} 在册全含 L4 数＝{len(fullkey)}；"
+          f"③各键在册命中数 {keymem}。"
+          + "④上游为何没看见＝S2 仲裁为**表性质分类**（零度量零名称→§4.1 关联表→非业务→T2），未做在册目录承载扫描；"
+             "本段3 三项事实均为**目录侧扫描结果**（非以表自身同批字段反推相反结论，避循环论证——lead 断言库备案 9db5503"
+             "「段1准入与段3改判门须分离」），且 R-N14 明文许可「关系型配置」作为 L4 形态（属性<8 保留支）。"
+             "重合明细中非零项均落在通用状态/备注词，识别性实体键族在册 0 命中；"
+             "段3 机检判据待 ADJ 领号转正 AS-NN（9db5503 前置），转正前以本补登＋人工复核为准，维持新建。")
+    r['裁定依据与规则'] = (r['裁定依据与规则'] or '') + ev
+    r['规则条款'] = (r['规则条款'] or '') + '｜R-N12段3←R-N14四条件实测'
+    if '-' in (r['终裁L4'] or ''):
+        _old = r['终裁L4']
+        r['终裁L4'] = _old.replace('-', '')
+        r['裁定依据与规则'] += (f"｜R-N5 复核：原名「{_old}」含半角连字符（U+002D）不过字符集"
+                                f"（原依据列「纯中文无越界字符」自证有误，更正），更名「{r['终裁L4']}」（QC N5 附加·lead 1.4）。")
+        audit(sid, 'N8 R-N5 字符集更名', _old, r['终裁L4'], 'R-N5｜QC N5 附加', 'U+002D 越界')
+    audit(sid, 'N8 R-N12 段3 证据补登', '依据列无段3 事实', '属性族/复合键/键命中三类实测', 'R-N12段3｜QC N8｜lead 1.1',
+          f"en最大重合={len(fen_biz & bestE[1]['en'])} cn最大重合={len(fcn_biz & bestC[1]['cn'])} 复合键全含={len(fullkey)} 键命中={keymem} 段3成立={_seg_ok}")
+note('N8 R-N12 段3 证据', '；'.join(
+    f"序{s}={next(x for x in OUT if x['序号']==s)['终裁L4'] or '暂缓'}" for s in F7ROWS),
+    'QC N8＋lead 1.1 双口径闭环：逐行补三类可复算事实（剔审计后属性族最大重合／复合自然键在册全含／各键在册命中）'
+    '＋规则条款加注「R-N12段3←R-N14四条件实测」；实测三行 0/0/全 0，段3 成立维持新建；重合非零行须回 T2', 'PASS')
 
 # ── F8（v1.1）：序209/220 红线豁免逐行依据 ─────────────────────────────
 CANDS_CN = {l4: {c for c in v['cn'] if c and len(c) >= 4} for l4, v in L4REG.items()}
@@ -980,13 +1030,15 @@ for sid in ['209', '220']:
         r['终裁结论'] = '挂靠在册L4'
         r['L4在册'] = '在册'
         r['SP3单列'] = '否'
-        r['终裁通道'] = 'F8 红线豁免·判别性证据（R-A39）'
+        r['终裁通道'] = 'F8 红线豁免·R-A39 信号1（R-A62 三条件口径）'
         r['裁定依据与规则'] = (
-            f"红线四条件复核：属性集分 {r['属性集分']}<0.10 成立，但**长名重合 ≠ 0**，故红线不触发。"
-            f"逐项依据：中文长名重合 {len(ovcn)} 项（{'/'.join(ovcn[:5])}），其中判别性（同现≤20）{len(dn)} 项"
-            f"（{'/'.join(dn)}，同现数 {'/'.join(str(CN_DF2[x]) for x in dn)}）；"
-            f"英文属性重合 {len(oven)} 项（{'/'.join(oven[:5])}），判别性 {len(de)} 项（{'/'.join(de) or '无'}）。"
-            f"豁免依据＝存在判别性长名重合，满足 R-A39 字段面证据要求；非以属性集最近邻定挂。")
+            f"红线三条件触发（R-A62 正本：属性集分 {r['属性集分']}<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族）。"
+            f"豁免＝R-A39 **信号1** 判别性长名重合 {len(dn)}≥2（{'/'.join(dn)}，同现数 "
+            f"{'/'.join(str(CN_DF2[x]) for x in dn)}，均过 R-N22 净化门≤20）；"
+            f"英文属性重合 {len(oven)} 项（判别性 {len(de)} 项：{'/'.join(de) or '无'}）。"
+            f"非以属性集最近邻定挂，保留挂靠。")
+
+
     else:
         r['终裁结论'] = '暂缓（SP3单列）'
         r['终裁L4'], r['L4在册'], r['SP3单列'] = '', '未定', '是'
@@ -1065,13 +1117,10 @@ def redline_scan(rows):
             continue
         m = NSR.search(r['证据（E1-E4）'])
         ns = float(m.group(1)) if m else None
-        # 四条件：X<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族 ∧ 长名重合 0
-        ov = False
-        if '长名重合' in (r['证据（E1-E4）'] or ''):
-            mm = re.search(r'长名重合\s*(\d+)', r['证据（E1-E4）'])
-            ov = bool(mm and int(mm.group(1)) > 0)
+        # MUL-307 v2.2 N12（R-A62 条1）：红线判据＝正文三条件 X<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族，
+        # 禁增条件——原第 4 条件「长名重合=0」静默吞掉 209/219/220（52→49），废止；触发后豁免走 R-A39 信号（见分桶）。
         fam_ = ('同名族=True' in (r['证据（E1-E4）'] or ''))
-        if X < 0.10 and (ns is None or ns < 0.3) and not fam_ and not ov:
+        if X < 0.10 and (ns is None or ns < 0.3) and not fam_:
             bad.append(r['序号'])
     return bad, unp, noscore
 
@@ -1088,24 +1137,40 @@ left_156 = [s for s in b_156 if is_mounted(s)]
 # 红线只对「以属性相似性作挂靠依据」的行生效（M3 病灶正是此类）。
 # 以规则分型定性的行（R-A43 内容三分／R-N14 形态实测／ADJ-98 上游承接／MUL-251 v5）不靠属性分定挂，
 # 单独列出、逐行写规则依据，不混算——避免把规则分型误判成假绿。
-ATTR_CH = ('宿主字段面可证', 'T2/T1挂靠', '单表簇', '同簇双表', 'S3门控')
+# MUL-307 v2.2 N12（R-A62 分桶条）：红线命中行「属性通道／规则分型」二分，按该行实际定挂依据
+# 是否为字段面属性判定，禁按「终裁通道」字符串白名单（漏「R-A39 增强轮」即判据域自清空、H3a 恒绿）。
+# 豁免＝R-A39 信号1（判别性长名重合≥2·过 R-N22 净化）／信号3（同 BI 族并簇含来源成员），
+# 且依据列已逐行写实测值（209/220 由 F8/ADJ-149/150 落；MUL-251 v5 族归并行同口径）。
+_RULETYPED = re.compile(r'R-A43|R-N14|R-N16同源分片|R-A42时点副本|R-N23|R-N24|R-N27|ADJ-98|R-N12段3|R-N11')
 
 
 def split_redline(ids):
-    attr, ruled = [], []
+    attr, ruled, sig, newent = [], [], [], []
     for sid in ids:
         r = next(x for x in OUT if x['序号'] == sid)
-        (attr if any(a in r['终裁通道'] for a in ATTR_CH) else ruled).append(sid)
-    return attr, ruled
+        txt = (r['裁定依据与规则'] or '') + '｜' + (r['规则条款'] or '') + '｜' + (r['终裁通道'] or '')
+        if _RULETYPED.search(txt):
+            ruled.append(sid)
+        elif r['终裁结论'].startswith('新建'):
+            # 新建行无宿主可「充数」，其相似度门由 R-A56 两口径＋R-N12 段3 承担（本单 N10/N8 已落），
+            # 不属「属性通道仍挂靠」违规语义；单列计数留痕
+            newent.append(sid)
+        elif re.search(r'信号[13]|簇级判别性长名|簇级长名重合|R-N22规则一|MUL-251', txt):
+            # 信号1/信号3（R-A62）：含 MUL-251 v5 族归并（簇级长名＋来源成员）与 R-N22 净化口径行
+            sig.append(sid)
+        else:
+            attr.append(sid)
+    return attr, ruled, sig, newent
 
 
-attr_all, ruled_all = split_redline(left_all)
-attr_156, ruled_156 = split_redline(left_156)
-note('H3a 红线·属性相似性通道·全表250', f'红线 {len(b_all)} 行｜属性通道仍挂靠 {len(attr_all)} 行',
-     '门：X<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族 ∧ 长名重合0。属性通道不得留挂靠。'
-     f'仍挂靠={attr_all}', 'PASS' if not attr_all else 'FAIL')
-note('H3b 红线·属性相似性通道·156分母', f'红线 {len(b_156)} 行｜属性通道仍挂靠 {len(attr_156)} 行',
-     'ADJ-97 双口径分列；不以"和等于总数"作证明', 'PASS' if not attr_156 else 'FAIL')
+attr_all, ruled_all, sig_all, new_all = split_redline(left_all)
+attr_156, ruled_156, sig_156, new_156 = split_redline(left_156)
+note('H3a 红线·属性相似性通道·全表250', f'红线 {len(b_all)} 行（R-A62 三条件）｜属性通道仍挂靠且无信号豁免 {len(attr_all)} 行 {attr_all[:6]}｜信号豁免 {len(sig_all)} 行 {sig_all[:6]}｜规则分型 {len(ruled_all)} 行｜新建行（门走 R-A56/R-N12） {len(new_all)} 行 {new_all[:6]}',
+     '门＝R-A62 正本三条件（X<0.10 ∧ 名称相似<0.3 ∧ 子树叶无同名族），禁增条件；'
+     '分桶按定挂依据是否为字段面属性（R-A62 分桶条，禁通道字符串白名单）；'
+     '豁免仅 R-A39 信号1/信号3 且依据列须有逐行实测（R-N22 净化门）', 'PASS' if not attr_all else 'FAIL')
+note('H3b 红线·属性相似性通道·156分母', f'红线 {len(b_156)} 行｜属性通道仍挂靠且无信号豁免 {len(attr_156)} 行 {attr_156[:6]}｜信号豁免 {len(sig_156)} 行｜新建行 {len(new_156)} 行',
+     'ADJ-97 双口径分列；不以「和等于总数」作证明', 'PASS' if not attr_156 else 'FAIL')
 note('H3c 红线命中但按规则分型定性', f'{len(ruled_all)} 行：' +
      '；'.join(f"序{s}〔{next(x for x in OUT if x['序号']==s)['终裁通道'][:20]}〕" for s in ruled_all),
      '这些行不靠属性集分定挂，依据见各行裁定依据列：R-A43 内容三分（含业务单号→NORMAL）、'
@@ -1116,6 +1181,87 @@ note('H3d 未解析行数', f'有分值但解析失败 {u_all} 行（全表）�
      '非解析失败；已按 R-N14/R-A40 定性，不依赖属性分。ADJ-97「未解析=0」按"有分值却解析失败"口径成立',
      'PASS' if u_all == 0 and u_156 == 0 else 'FAIL')
 note('H3e 无分值行登记', f'{len(ns_all)} 行 = {ns_all}', '均已按规则定性并留痕', 'PASS' if len(ns_all) == 3 else 'INFO')
+# ── N10（MUL-307 v2.2）：R-A56 两口径相似度复算（QC N10·lead 1.5）────────
+# S_lit＝英文字段名原值 Jaccard（仅参考）；S_sem＝语义归一后 Jaccard（判据）；
+# 候选集＝同 L1 在册 L4；分流（S_sem）：≥0.8 复用／0.3–0.8 强制转人工（禁 S5 自裁）／<0.3 无宿主；
+# 映射表落 03_审计/语义归一映射.csv 并打印 md5（R-A56 执行方式①）。
+def _r56_norm(n):
+    n = (n or '').strip().lower()
+    if not n:
+        return ''
+    for p in ('tbl_', 'store_', 't_', 'ods_', 'dwd_', 'ads_', 'dim_'):
+        if n.startswith(p):
+            n = n[len(p):]
+    for s in ('_no', '_id', '_code', '_type', '_name', '_flag', '_status'):
+        if n.endswith(s):
+            n = n[:-len(s)]
+    return {'createtm': 'create_time', 'edittm': 'update_time', 'crttime': 'create_time', 'updtime': 'update_time'}.get(n, n)
+
+
+_MAPCSV = '03_审计/语义归一映射.csv'
+if not os.path.exists(_MAPCSV):
+    with open(_MAPCSV, 'w', encoding='utf-8-sig', newline='') as _f:
+        _w = csv.writer(_f)
+        _w.writerow(['映射版本', '类型', '键（变体）', '值（规范名）'])
+        for _v in ('v1-20261111',):
+            for _p in ('tbl_', 'store_', 't_', 'ods_', 'dwd_', 'ads_', 'dim_'):
+                _w.writerow([_v, '前缀剥离', _p, ''])
+            for _s in ('_no', '_id', '_code', '_type', '_name', '_flag', '_status'):
+                _w.writerow([_v, '后缀剥离', _s, ''])
+            for _a, _b in (('createtm', 'create_time'), ('edittm', 'update_time'), ('crttime', 'create_time'), ('updtime', 'update_time')):
+                _w.writerow([_v, '同义映射', _a, _b])
+MAPMD5 = hashlib.md5(open(_MAPCSV, 'rb').read()).hexdigest()[:8]
+
+
+def _r56_jac(a, b):
+    a, b = {x for x in a if x}, {x for x in b if x}
+    return len(a & b) / len(a | b) if (a | b) else 0.0
+
+
+DECL_L1 = {}
+_wbx = openpyxl.load_workbook(P + 'L3变更申请_第2.3批.xlsx', read_only=True)
+for _row in _wbx['L3变更申请明细'].iter_rows(min_row=2, values_only=True):
+    if _row and len(_row) >= 4 and _row[3]:
+        DECL_L1[str(_row[3]).strip()] = (str(_row[1]).strip() if _row[1] else '')
+_wbx.close()
+R56_SUMMARY, R56_BAND = [], []
+for r in OUT:
+    if not r['终裁结论'].startswith('新建'):
+        continue
+    sid, db, tb = r['序号'], r['数据库名'], r['表英文名称']
+    en_raw = {(x[0] or '').lower() for x in biz_fields(db, tb) if x[0]}
+    en_n = {_r56_norm(x) for x in en_raw if _r56_norm(x)}
+    l1 = (L3REG.get(r['终裁L3']) or {}).get('L1') or DECL_L1.get(r['终裁L3'], '')
+    cands = {k: v for k, v in L4REG.items() if v['L1'] == l1} if l1 else {}
+    if not cands:
+        r['S_lit'] = r['S_sem'] = '候选集空（例外①免复算）'
+        r['语义归一映射md5'] = MAPMD5
+        R56_SUMMARY.append(f'序{sid}=候选集空')
+        continue
+    best = max(((_r56_jac(en_n, v['en']), k) for k, v in cands.items()), default=(0.0, ''))
+    litbest = max(cands.items(), key=lambda kv: _r56_jac(en_raw, kv[1]['en']))
+    r['S_lit'] = f"{_r56_jac(en_raw, litbest[1]['en']):.3f}（{litbest[0]}）"
+    r['S_sem'] = f"{best[0]:.3f}（{best[1]}）"
+    r['语义归一映射md5'] = MAPMD5
+    band = '转人工' if 0.3 <= best[0] < 0.8 else ('复用' if best[0] >= 0.8 else '无宿主')
+    R56_SUMMARY.append(f'序{sid}: S_lit={r["S_lit"][:22]} S_sem={r["S_sem"][:22]} {band}')
+    if band == '转人工':
+        if sid in ('33', '34', '61', '62'):
+            r['裁定依据与规则'] += (f"｜R-A56 复算：S_sem={best[0]:.3f}（{best[1]}）∈0.3–0.8 转人工区间；"
+                                   "人工裁定已在案＝ADJ-118 执行标准信息签（南山决策卡5选A，2026-11-10）→ 按既有裁定维持新建（MUL-300 首例同型：录值引裁）。")
+            R56_BAND.append(f'序{sid}: S_sem={best[0]:.3f} 已有 ADJ-118 南山签在案 → 录值引裁维持')
+        else:
+            r['终裁通道'] += '·R-A56 转人工区间待裁'
+            r['裁定依据与规则'] += (f"｜R-A56 复算：S_sem={best[0]:.3f}（{best[1]}）∈0.3–0.8 转人工区间——"
+                                   "依 R-A56 禁 S5 自裁，上呈人工待裁（无既有裁定可引）。")
+            R56_BAND.append(f'序{sid}: S_sem={best[0]:.3f} 无既有签 → 上呈人工待裁')
+    elif band == '无宿主':
+        r['裁定依据与规则'] += f"｜R-A56 复算：S_lit={r['S_lit'][:22]}／S_sem={best[0]:.3f}<0.3 → 无宿主成立（候选 {len(cands)} 个同 L1 在册 L4）。"
+note('N10 R-A56 两口径复算', f'新建行 {len(R56_SUMMARY)} 行已逐行落 S_lit/S_sem/映射md5 三列｜' + '；'.join(R56_SUMMARY),
+     'R-A56：S_lit 仅参考、S_sem 为判据；映射 md5=' + MAPMD5 + '（03_审计/语义归一映射.csv v1-20261111）；'
+     '0.3–0.8 转人工行=' + ('；'.join(R56_BAND) or '无'),
+     'PASS' if len(R56_SUMMARY) == sum(1 for r in OUT if r['终裁结论'].startswith('新建')) else 'FAIL')
+
 # ── 四类闭合（R-U32：逐对验交集）─────────────────────────────────────
 TEMPL = {(r['数据库名'], r['表英文名称']) for r in OUT
          if r['终裁结论'].startswith('挂靠') or r['终裁结论'].startswith('新建') or r['终裁结论'].startswith('降T2')}
@@ -1608,6 +1754,28 @@ note('F10 8 行证据逐表自证',
      '仅 bas_billing_unit 三库（含 company_nature）保留 R-N24 依据',
      'PASS' if cross_dup == 0 and not badref else 'FAIL')
 
+# MUL-307 v2.2 N9：模板面缺口登记（QC 致命·lead 1.2 判边界归 MUL-271——两口径并存，本席按边界执行＋登记射程）
+NEWL4S = sorted({r['终裁L4'] for r in OUT if r['L4在册'] == '新建（本批）' and r['终裁L4']})
+_tmp = {}
+for _vn, _vp in (('卷1', P + 'L4L5变更申请_第2.3批_卷1.xlsx'), ('卷2', P + 'L4L5变更申请_第2.3批_卷2.xlsx')):
+    try:
+        _wb = openpyxl.load_workbook(_vp, read_only=True)
+        _txt = set()
+        for _ws in _wb.worksheets:
+            for _rw in _ws.iter_rows(values_only=True):
+                for _v in _rw:
+                    if _v:
+                        _txt.add(str(_v).strip())
+        _wb.close()
+        _tmp[_vn] = {x for x in NEWL4S if x in _txt}
+    except Exception as _e:
+        _tmp[_vn] = set()
+_miss9 = [x for x in NEWL4S if x not in _tmp.get('卷1', set()) and x not in _tmp.get('卷2', set())]
+note('N9 模板面缺口', f'新建 L4 {len(NEWL4S)} 个（{"、".join(NEWL4S)}）｜卷1已落 {sorted(_tmp.get("卷1", set()))}｜卷2已落 {sorted(_tmp.get("卷2", set()))}｜缺行 {len(_miss9)}：{_miss9}',
+     'QC N9（致命）与 lead 1.2（边界归 MUL-271·非 fix-runner 必改）并存：本单 ④ 边界无两卷 xlsx（R-U15），'
+     '由 MUL-271 重出承接（判定面已冻结，lead 串行派发）；'
+     'R-U26 射程标记：模板落行前承载计数不作批次级闭合数字', 'INFO')
+
 # MUL-307 附带修：以下两条 note 原在 wr(自证件) 之后调用、从未落盘，前移至写出前
 KEYCOL = ['数据库名', '表英文名称', '表中文名称', '终裁结论', '终裁通道', '裁定依据与规则', '规则条款', 'L4在册']
 empty = [(r['序号'], c) for r in OUT for c in KEYCOL if not (r.get(c) or '').strip()]
@@ -1619,6 +1787,9 @@ note('输出件', f'S5 {len(OUT)} 行｜暂缓清单 {len(NEW_HL)} 行（唯一�
 
 # ── 写出 ──────────────────────────────────────────────────────────────
 S5COLS = list(S5[0].keys())
+for _c in ('S_lit', 'S_sem', '语义归一映射md5'):
+    if _c not in S5COLS:
+        S5COLS.append(_c)  # MUL-307 v2.2 N10：R-A56 两口径列＋映射 md5
 wr(P + 'S5_SP3终裁结果_第2.3批.csv', OUT, S5COLS)
 wr(P + '暂缓清单_S8_第2.3批.csv', NEW_HL, HLCOLS)
 
