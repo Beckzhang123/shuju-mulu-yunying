@@ -1,0 +1,435 @@
+﻿数据库名,表名,表中文名,字段数,一句话业务场景,所属BI业务项,所属系统,处置类(R-A21),非业务判定(R-A19),判据层,排除理由,终裁处置,仲裁依据
+retail_rdc,sys_standard,系统字典,11,业务人员在系统功能中查看并维护「系统字典」相关数据，用于业务处理与记录,系统字典,dct_商品系统部_10_250_81_21_3306,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_rdc,champion_tmp_20200429_v2,临时数据表2,15,业务人员在系统功能中查看并维护「临时数据表2」相关数据，用于业务处理与记录,临时数据表2,dct_商品系统部_10_250_81_21_3306,EXCLUDE,非业务表,L4-其余,AUX-临时/迁移,EXCLUDE,一致
+retail_rdc,produce_bill_main,rfid生成单据表头,27,业务人员在系统功能中查看并维护「rfid生成单据表头」相关数据，用于业务处理与记录,rfid生成单据表头,dct_商品系统部_10_250_81_21_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_rdc,tid_bill_adjust,TID商品对应关系变更单表头,14,商品管理人员在系统功能中查看并维护「TID商品对应关系变更单表头」相关数据，用于业务处理与记录,TID商品对应关系变更单表头,dct_商品系统部_10_250_81_21_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_rdc,item,商品资料表,75,商品管理人员在系统功能中查看并维护「商品资料表」相关数据，用于业务处理与记录,商品资料,dct_商品系统部_10_250_81_21_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_rdc,tid_bill_type,单据类型表,16,业务人员在系统功能中查看并维护「单据类型表」相关数据，用于业务处理与记录,单据类型,dct_商品系统部_10_250_81_21_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_rdc,item_attribute,产品属性主表（otter表-来源mdm）,21,业务人员在系统功能中查看并维护「产品属性主表（otter表-来源mdm）」相关数据，用于业务处理与记录,产品属性主表（otter表-来源mdm）,dct_商品系统部_10_250_81_21_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_rdc,api_app_url_relation,api接口应用和URL的关系表,9,业务人员在系统功能中查看并维护「api接口应用和URL的关系表」相关数据，用于业务处理与记录,api接口应用和URL的关系,dct_商品系统部_10_250_81_21_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_rdc,tid_bill_record,单据流水记账表,44,财务人员在系统功能中查看并维护「单据流水记账表」相关数据，用于业务处理与记录,单据流水记账,dct_商品系统部_10_250_81_21_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_rdc,size_internat_rel,国际尺码对照表,16,业务人员在系统功能中查看并维护「国际尺码对照表」相关数据，用于业务处理与记录,国际尺码对照,dct_商品系统部_10_250_81_21_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_rdc,tid_base_info,RFID基础资料表,42,业务人员在系统功能中查看并维护「RFID基础资料表」相关数据，用于业务处理与记录,RFID基础资料,dct_商品系统部_10_250_81_21_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_rdc,tid_water_mark,流水标识表,8,业务人员在系统功能中查看并维护「流水标识表」相关数据，用于业务处理与记录,流水标识,dct_商品系统部_10_250_81_21_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_rdc,tid_bill_record_page,单据流水记账分页表,13,财务人员在系统功能中查看并维护「单据流水记账分页表」相关数据，用于业务处理与记录,单据流水记账分页,dct_商品系统部_10_250_81_21_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_rdc,api_url,api接口配置表,8,业务人员在系统功能中查看并维护「api接口配置表」相关数据，用于业务处理与记录,api接口配置,dct_商品系统部_10_250_81_21_3306,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_rdc,produce_epc_serial_num,生成EPC流水号,10,业务人员在系统功能中查看并维护「生成EPC流水号」相关数据，用于业务处理与记录,生成EPC流水号,dct_商品系统部_10_250_81_21_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_rdc,coding_rule,编码规则,12,业务人员在系统功能中查看并维护「编码规则」相关数据，用于业务处理与记录,编码规则,dct_商品系统部_10_250_81_21_3306,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_mdm,org_organ_rel,org_组织关系表,24,业务人员在系统功能中查看并维护「org_组织关系表」相关数据，用于业务处理与记录,org_组织关系,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item_customized,商品定制表,14,商品管理人员在系统功能中查看并维护「商品定制表」相关数据，用于业务处理与记录,商品定制,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item,商品资料表,75,商品管理人员在系统功能中查看并维护「商品资料表」相关数据，用于业务处理与记录,商品资料,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,lookup,码表主表,11,业务人员在系统功能中查看并维护「码表主表」相关数据，用于业务处理与记录,码表主,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,lookup_rel,数据字典关系表,10,业务人员在系统功能中查看并维护「数据字典关系表」相关数据，用于业务处理与记录,数据字典关系,dct_商品系统部_10_250_81_88_3306,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_mdm,coding_rule,单据号配置表,14,业务人员在系统功能中查看并维护「单据号配置表」相关数据，用于业务处理与记录,单据号配置,dct_商品系统部_10_250_81_88_3306,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_mdm,asn_deal_pool_ok,异步单据处理池,15,业务人员在系统功能中查看并维护「异步单据处理池」相关数据，用于业务处理与记录,异步单据处理池,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item_u010101,鞋类商品扩展属性打横表,77,商品管理人员在系统功能中查看并维护「鞋类商品扩展属性打横表」相关数据，用于业务处理与记录,鞋类商品扩展属性打横,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item_u010106,康俪隆商品扩展属性打横表,13,商品管理人员在系统功能中查看并维护「康俪隆商品扩展属性打横表」相关数据，用于业务处理与记录,康俪隆商品扩展属性打横,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,nc_managing_city,NC管理城市,5,业务人员在系统功能中查看并维护「NC管理城市」相关数据，用于业务处理与记录,NC管理城市,dct_商品系统部_10_250_81_88_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_mdm,organ,组织关系(管理城市/经营城市)表,24,业务人员在系统功能中查看并维护「组织关系(管理城市/经营城市)表」相关数据，用于业务处理与记录,组织关系(管理城市/经营城市),dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item_attribute_expand,商品扩充分类主表,18,商品管理人员在系统功能中查看并维护「商品扩充分类主表」相关数据，用于业务处理与记录,商品扩充分类主,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item_sku_his,商品SKU,15,商品管理人员在系统功能中查看并维护「商品SKU」相关数据，用于业务处理与记录,商品SKU,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,lookup_entry,数据字典项,18,业务人员在系统功能中查看并维护「数据字典项」相关数据，用于业务处理与记录,数据字典项,dct_商品系统部_10_250_81_88_3306,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_mdm,item_filter,通用查询条件,12,业务人员在系统功能中查看并维护「通用查询条件」相关数据，用于业务处理与记录,通用查询条件,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,nc_org_orgs,NC_项目组织表,5,业务人员在系统功能中查看并维护「NC_项目组织表」相关数据，用于业务处理与记录,NC_项目组织,dct_商品系统部_10_250_81_88_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_mdm,item_attribute,产品属性主表,21,业务人员在系统功能中查看并维护「产品属性主表」相关数据，用于业务处理与记录,产品属性主,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,asn_deal_pool,异步单据处理池,15,业务人员在系统功能中查看并维护「异步单据处理池」相关数据，用于业务处理与记录,异步单据处理池,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,color_group_rel,颜色分组关系表,8,业务人员在系统功能中查看并维护「颜色分组关系表」相关数据，用于业务处理与记录,颜色分组关系,dct_商品系统部_10_250_81_88_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_mdm,sales_channel,销售渠道表,16,业务人员在系统功能中查看并维护「销售渠道表」相关数据，用于业务处理与记录,销售渠道,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,express_company,快递公司表,10,业务人员在系统功能中查看并维护「快递公司表」相关数据，用于业务处理与记录,快递公司,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,organ_type,组织类型(本部),11,业务人员在系统功能中查看并维护「组织类型(本部)」相关数据，用于业务处理与记录,组织类型(本部),dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,organ_type_zone_rel,组织类型和区域关系表,10,业务人员在系统功能中查看并维护「组织类型和区域关系表」相关数据，用于业务处理与记录,组织类型和区域关系,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,size_internat_rel,国际尺码对照表,16,业务人员在系统功能中查看并维护「国际尺码对照表」相关数据，用于业务处理与记录,国际尺码对照,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item_u010105,新事业商品扩展属性打横表,60,商品管理人员在系统功能中查看并维护「新事业商品扩展属性打横表」相关数据，用于业务处理与记录,新事业商品扩展属性打横,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,cmcdist,商圈信息表(commercial district),13,业务人员在系统功能中查看并维护「商圈信息表(commercial district)」相关数据，用于业务处理与记录,商圈信息表(commercial district),dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,item_sku,商品SKU,18,商品管理人员在系统功能中查看并维护「商品SKU」相关数据，用于业务处理与记录,商品SKU,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,color_group,颜色分组,8,业务人员在系统功能中查看并维护「颜色分组」相关数据，用于业务处理与记录,颜色分组,dct_商品系统部_10_250_81_88_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_mdm,category_brand_unit,类别品牌部表,10,业务人员在系统功能中查看并维护「类别品牌部表」相关数据，用于业务处理与记录,类别品牌部,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,bill_company_part,结算公司大区分片,13,业务人员在系统功能中查看并维护「结算公司大区分片」相关数据，用于业务处理与记录,结算公司大区分片,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,asn_deal_pool,异步任务查询,12,业务人员在系统功能中查看并维护「异步任务查询」相关数据，用于业务处理与记录,异步任务查询,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+barcode,item,商品资料表,74,商品管理人员在系统功能中查看并维护「商品资料表」相关数据，用于业务处理与记录,商品资料,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,code_monitor_white_list,69码监控白名单表,7,业务人员在系统功能中查看并维护「69码监控白名单表」相关数据，用于业务处理与记录,69码监控白名单,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+barcode,item_attribute,产品属性主表,21,业务人员在系统功能中查看并维护「产品属性主表」相关数据，用于业务处理与记录,产品属性主,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,item_sku,商品SKU,17,商品管理人员在系统功能中查看并维护「商品SKU」相关数据，用于业务处理与记录,商品SKU,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,asn_deal_pool_ok,异步任务查询(已完成),12,业务人员在系统功能中查看并维护「异步任务查询(已完成)」相关数据，用于业务处理与记录,异步任务查询(已完成),dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+barcode,coding_rule,编号规则规则,12,业务人员在系统功能中查看并维护「编号规则规则」相关数据，用于业务处理与记录,编号规则规则,dct_商品系统部_mysql_69码系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+barcode,bill_barcode_adjust,69码调整,11,业务人员在系统功能中查看并维护「69码调整」相关数据，用于业务处理与记录,69码调整,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_mdm,zone_info_label,地区所属标签表,10,业务人员在系统功能中查看并维护「地区所属标签表」相关数据，用于业务处理与记录,地区所属标签,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,org_operate_organ,运营组织架构表,22,业务人员在系统功能中查看并维护「运营组织架构表」相关数据，用于业务处理与记录,运营组织架构,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,org_operate,运营组织表,12,业务人员在系统功能中查看并维护「运营组织表」相关数据，用于业务处理与记录,运营组织,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,org_operate_group,运营组织分类表,10,业务人员在系统功能中查看并维护「运营组织分类表」相关数据，用于业务处理与记录,运营组织分类,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,practice_good_record_report,练货测评表,32,业务人员在系统功能中查看并维护「练货测评表」相关数据，用于业务处理与记录,练货测评,,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+retail_pgs,assignment_info,过款任务表,58,业务人员在系统功能中查看并维护「过款任务表」相关数据，用于业务处理与记录,过款任务,,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,dictionary,字典表,36,业务人员在系统功能中查看并维护「字典表」相关数据，用于业务处理与记录,字典,,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_mdm,item_attribute_pool,产品属性池主表,15,业务人员在系统功能中查看并维护「产品属性池主表」相关数据，用于业务处理与记录,产品属性池主,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,code_non_recycle,69码不可回收表,9,业务人员在系统功能中查看并维护「69码不可回收表」相关数据，用于业务处理与记录,69码不可回收,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ccp_server,base_dict,基础字典主表,8,业务人员在系统功能中查看并维护「基础字典主表」相关数据，用于业务处理与记录,基础字典主,dct_零售系统部_mysql_店铺系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_mdm,pro_category_ecommerce,电商产品类别表,15,业务人员在系统功能中查看并维护「电商产品类别表」相关数据，用于业务处理与记录,电商产品类别,dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_mdm,org_organ_country,国家编码基础表(ISO 3166-1标准),12,业务人员在系统功能中查看并维护「国家编码基础表(ISO 3166-1标准)」相关数据，用于业务处理与记录,国家编码基础表(ISO 3166-1标准),dct_商品系统部_10_250_81_88_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,brand_sale_type_company,品牌部销售类型公司配置表,10,业务人员在系统功能中查看并维护「品牌部销售类型公司配置表」相关数据，用于业务处理与记录,品牌部销售类型公司配置,dct_商品系统部_mysql_69码系统_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+barcode,org_organ_country,国家编码基础表(ISO 3166-1标准),12,业务人员在系统功能中查看并维护「国家编码基础表(ISO 3166-1标准)」相关数据，用于业务处理与记录,国家编码基础表(ISO 3166-1标准),dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,sale_type_generation_type,销售类型生成方式配置表,10,业务人员在系统功能中查看并维护「销售类型生成方式配置表」相关数据，用于业务处理与记录,销售类型生成方式配置,dct_商品系统部_mysql_69码系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+barcode,country_generation_type,国家生成方式配置表,9,业务人员在系统功能中查看并维护「国家生成方式配置表」相关数据，用于业务处理与记录,国家生成方式配置,dct_商品系统部_mysql_69码系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+barcode,imbarcode,商品条码表,2,商品管理人员在系统功能中查看并维护「商品条码表」相关数据，用于业务处理与记录,商品条码,dct_商品系统部_mysql_69码系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+edcp_db,edcp_operation_group,运营组配置表,11,业务人员在系统功能中查看并维护「运营组配置表」相关数据，用于业务处理与记录,运营组配置,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+edcp_db,edcp_commodity_class,商品分类配置表,7,商品管理人员在系统功能中查看并维护「商品分类配置表」相关数据，用于业务处理与记录,商品分类配置,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+edcp_db,edcp_ding_action_card_detail,卡片详情表,5,业务人员在系统功能中查看并维护「卡片详情表」相关数据，用于业务处理与记录,卡片详情,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+edcp_db,edcp_brand_main,品牌配置表,19,业务人员在系统功能中查看并维护「品牌配置表」相关数据，用于业务处理与记录,品牌配置,dct_电商系统部_mysql_大拇指_p3307_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+edcp_db,edcp_zbk_cfg,直播款数据表,9,业务人员在系统功能中查看并维护「直播款数据表」相关数据，用于业务处理与记录,直播款数据,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+edcp_db,edcp_ignore_group,白名单配置主表,11,业务人员在系统功能中查看并维护「白名单配置主表」相关数据，用于业务处理与记录,白名单配置主,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+edcp_db,edcp_brand_cfg_relation,EDCP品牌组与平台关系配置表,8,业务人员在系统功能中查看并维护「EDCP品牌组与平台关系配置表」相关数据，用于业务处理与记录,EDCP品牌组与平台关系配置,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+edcp_db,edcp_user_group,用户组主表,11,业务人员在系统功能中查看并维护「用户组主表」相关数据，用于业务处理与记录,用户组主,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+edcp_db,edcp_sys_notice,odp_系统公告,11,业务人员在系统功能中查看并维护「odp_系统公告」相关数据，用于业务处理与记录,odp_系统公告,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L1-系统通知类,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+common_db,org_operate_organ,运营组织架构表,19,业务人员在系统功能中查看并维护「运营组织架构表」相关数据，用于业务处理与记录,运营组织架构,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+common_db,tbl_basic_system,系统配置表,9,业务人员在系统功能中查看并维护「系统配置表」相关数据，用于业务处理与记录,系统配置,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+common_db,tbl_basic_component_system,组件与系统关联表,5,业务人员在系统功能中查看并维护「组件与系统关联表」相关数据，用于业务处理与记录,组件与系统关联,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+common_db,org_operate,运营组织表,10,业务人员在系统功能中查看并维护「运营组织表」相关数据，用于业务处理与记录,运营组织,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+common_db,tbl_basic_module,模块配置表,12,业务人员在系统功能中查看并维护「模块配置表」相关数据，用于业务处理与记录,模块配置,dct_电商系统部_mysql_大拇指_p3307_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+common_db,tbl_sms_corp_unit_info,一级组织ID对应的钉钉企业ID基础信息,3,业务人员在系统功能中查看并维护「一级组织ID对应的钉钉企业ID基础信息」相关数据，用于业务处理与记录,一级组织ID对应的钉钉企业ID基础,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+common_db,tbl_basic_ehr_unit,组织信息,14,业务人员在系统功能中查看并维护「组织信息」相关数据，用于业务处理与记录,组织,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+common_db,tbl_basic_component_relation,组件与其他数据类型关联表,6,业务人员在系统功能中查看并维护「组件与其他数据类型关联表」相关数据，用于业务处理与记录,组件与其他数据类型关联,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+common_db,tbl_basic_component,组件配置表,23,业务人员在系统功能中查看并维护「组件配置表」相关数据，用于业务处理与记录,组件配置,dct_电商系统部_mysql_大拇指_p3307_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+common_db,org_organ_region,org_地区信息表,12,业务人员在系统功能中查看并维护「org_地区信息表」相关数据，用于业务处理与记录,org_地区信息,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+ocr_db,t_spider_pcp_detail,比价系统商品表（京东&淘宝）,31,商品管理人员在系统功能中查看并维护「比价系统商品表（京东&淘宝）」相关数据，用于业务处理与记录,比价系统商品表（京东&淘宝）,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+permission_db,t_sys_gray_group,灰度分组表,8,业务人员在系统功能中查看并维护「灰度分组表」相关数据，用于业务处理与记录,灰度分组,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+permission_db,t_sys_organization,组织架构,12,业务人员在系统功能中查看并维护「组织架构」相关数据，用于业务处理与记录,组织架构,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+permission_db,t_sys_role_resource_brand,角色对应的资源，绑定的品牌组权限表,6,业务人员在系统功能中查看并维护「角色对应的资源，绑定的品牌组权限表」相关数据，用于业务处理与记录,角色对应的资源，绑定的品牌组权限,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+permission_db,t_sys_ehr_unit_20240418,组织信息,14,业务人员在系统功能中查看并维护「组织信息」相关数据，用于业务处理与记录,组织,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_his_db,tbl_systemmg_area,地区信息,20,业务人员在系统功能中查看并维护「地区信息」相关数据，用于业务处理与记录,地区,dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_his_db,tbl_wms_rejection_quality_inspection_his,拒收质检主表,36,业务人员在系统功能中查看并维护「拒收质检主表」相关数据，用于业务处理与记录,拒收质检主,dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_his_db,tbl_quality_inspection_result_2020,质量检验结果历史表,9,业务人员在系统功能中查看并维护「质量检验结果历史表」相关数据，用于业务处理与记录,质量检验结果历史,dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_his_db,tbl_wms_bundle_his,包裹登记历史表,24,业务人员在系统功能中查看并维护「包裹登记历史表」相关数据，用于业务处理与记录,包裹登记历史,dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_his_db,tbl_wms_warehouse,物理仓库(otter表-来源wms_db),44,仓储人员在系统功能中查看并维护「物理仓库(otter表-来源wms_db)」相关数据，用于业务处理与记录,物理仓库(otter表-来源wms_db),dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+outside_oms_db,t_outside_after_sale_data_flow,预处理售后单据表,7,业务人员在系统功能中查看并维护「预处理售后单据表」相关数据，用于业务处理与记录,预处理售后单据,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+outside_oms_db,tbl_logistic_code_type,渠道物流编码和类型映射,7,业务人员在系统功能中查看并维护「渠道物流编码和类型映射」相关数据，用于业务处理与记录,渠道物流编码和类型映射,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+outside_oms_db,t_outside_platform_status,各渠道订单单据状态映射表,6,业务人员在系统功能中查看并维护「各渠道订单单据状态映射表」相关数据，用于业务处理与记录,各渠道订单单据状态映射,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_db,tbl_reject_call,拒收回访登记表,12,业务人员在系统功能中查看并维护「拒收回访登记表」相关数据，用于业务处理与记录,拒收回访登记,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_db,tbl_wms_transport,揽收数据,20,业务人员在系统功能中查看并维护「揽收数据」相关数据，用于业务处理与记录,揽收数据,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_db,tbl_wms_bundle,包裹登记表,24,业务人员在系统功能中查看并维护「包裹登记表」相关数据，用于业务处理与记录,包裹登记,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_db,tbl_wms_logisticscompany,物流公司,48,业务人员在系统功能中查看并维护「物流公司」相关数据，用于业务处理与记录,物流公司,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_db,tbl_quality_inspection_result_his,质量检验结果历史表,9,业务人员在系统功能中查看并维护「质量检验结果历史表」相关数据，用于业务处理与记录,质量检验结果历史,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_db,tbl_systemmg_area,地区信息,20,业务人员在系统功能中查看并维护「地区信息」相关数据，用于业务处理与记录,地区,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_db,tbl_wms_vipstorage,VIP入库单主表,6,业务人员在系统功能中查看并维护「VIP入库单主表」相关数据，用于业务处理与记录,VIP入库单主,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_db,tbl_wms_warehouse,物理仓库(otter表-来源wms_db),44,仓储人员在系统功能中查看并维护「物理仓库(otter表-来源wms_db)」相关数据，用于业务处理与记录,物理仓库(otter表-来源wms_db),dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_db,tbl_chain_commodity,分销商授权商品表(otter表-来源outside_db),4,商品管理人员在系统功能中查看并维护「分销商授权商品表(otter表-来源outside_db)」相关数据，用于业务处理与记录,分销商授权商品表(otter表-来源outside_db),dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_db,tbl_wms_rejection_quality_inspection,拒收质检主表,36,业务人员在系统功能中查看并维护「拒收质检主表」相关数据，用于业务处理与记录,拒收质检主,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_db,tbl_wms_sync_error,仓库同步错误异常表,12,仓储人员在系统功能中查看并维护「仓库同步错误异常表」相关数据，用于业务处理与记录,仓库同步错误异常,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+order_db,tbl_quality_inspection_result,质量检验结果,9,业务人员在系统功能中查看并维护「质量检验结果」相关数据，用于业务处理与记录,质量检验结果,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_db,tbl_wms_fake_management,假货管理表,16,业务人员在系统功能中查看并维护「假货管理表」相关数据，用于业务处理与记录,假货管理,dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+order_db,tbl_systemmg_sequence,序列值表,9,业务人员在系统功能中查看并维护「序列值表」相关数据，用于业务处理与记录,序列值,dct_电商系统部_mysql_订单系统_p3306_src,EXCLUDE,非业务表,L4-其余,TECH-序列,EXCLUDE,一致
+order_db,tbl_wms_virtual_warehouse,虚拟仓库表(otter表-来源wms_db),17,仓储人员在系统功能中查看并维护「虚拟仓库表(otter表-来源wms_db)」相关数据，用于业务处理与记录,虚拟仓库表(otter表-来源wms_db),dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+order_db,tbl_chain_seller,分销商列表(otter表-来源outside_db),14,业务人员在系统功能中查看并维护「分销商列表(otter表-来源outside_db)」相关数据，用于业务处理与记录,分销商列表(otter表-来源outside_db),dct_电商系统部_mysql_订单系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,lookup_entry,数据字典项,68,业务人员在系统功能中查看并维护「数据字典项」相关数据，用于业务处理与记录,数据字典项,dct_零售系统部_mysql_店铺系统_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_pgs,item_attribute,产品属性主表,82,业务人员在系统功能中查看并维护「产品属性主表」相关数据，用于业务处理与记录,产品属性主,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,org_operate,运营组织表,44,业务人员在系统功能中查看并维护「运营组织表」相关数据，用于业务处理与记录,运营组织,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,lookup,码表主表,40,业务人员在系统功能中查看并维护「码表主表」相关数据，用于业务处理与记录,码表主,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,hot_word,热词表,36,业务人员在系统功能中查看并维护「热词表」相关数据，用于业务处理与记录,热词,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,org_operate_organ,运营组织架构表,84,业务人员在系统功能中查看并维护「运营组织架构表」相关数据，用于业务处理与记录,运营组织架构,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,brand_unit,品牌部表,66,业务人员在系统功能中查看并维护「品牌部表」相关数据，用于业务处理与记录,品牌部,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,item,商品资料表,294,商品管理人员在系统功能中查看并维护「商品资料表」相关数据，用于业务处理与记录,商品资料,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,org_operate_group,运营组织分类表,36,业务人员在系统功能中查看并维护「运营组织分类表」相关数据，用于业务处理与记录,运营组织分类,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,item_sku,商品SKU,68,商品管理人员在系统功能中查看并维护「商品SKU」相关数据，用于业务处理与记录,商品SKU,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,pds_sys_dict,系统字典主表,18,业务人员在系统功能中查看并维护「系统字典主表」相关数据，用于业务处理与记录,系统字典主,dct_零售系统部_mysql_店铺系统_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_pgs,keyword,关键词表,42,业务人员在系统功能中查看并维护「关键词表」相关数据，用于业务处理与记录,关键词,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,test_item,商品编码（近一年无销售、无库存）,8,商品管理人员在系统功能中查看并维护「商品编码（近一年无销售、无库存）」相关数据，用于业务处理与记录,商品编码（近一年无销售、无库存）,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_ssp,authority_role_module,角色模块表,5,业务人员在系统功能中查看并维护「角色模块表」相关数据，用于业务处理与记录,角色模块,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,organ_type,组织类型(本部),10,业务人员在系统功能中查看并维护「组织类型(本部)」相关数据，用于业务处理与记录,组织类型(本部),dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_ssp,authority_operations,操作权限表,5,业务人员在系统功能中查看并维护「操作权限表」相关数据，用于业务处理与记录,操作权限,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,authority_user_brand,用户品牌权限表,3,业务人员在系统功能中查看并维护「用户品牌权限表」相关数据，用于业务处理与记录,用户品牌权限,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,external_link,外链配置,6,业务人员在系统功能中查看并维护「外链配置」相关数据，用于业务处理与记录,外链配置,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,authority_user_role,用户角色表,3,业务人员在系统功能中查看并维护「用户角色表」相关数据，用于业务处理与记录,用户角色,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,authority_user_organization,用户机构权限表,4,业务人员在系统功能中查看并维护「用户机构权限表」相关数据，用于业务处理与记录,用户机构权限,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,item,商品资料表,73,商品管理人员在系统功能中查看并维护「商品资料表」相关数据，用于业务处理与记录,商品资料,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_ssp,authority_user,用户表,13,业务人员在系统功能中查看并维护「用户表」相关数据，用于业务处理与记录,用户,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_ssp,authority_system,系统表,13,业务人员在系统功能中查看并维护「系统表」相关数据，用于业务处理与记录,系统,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_ssp,system_user_role,用户权限对应表,2,业务人员在系统功能中查看并维护「用户权限对应表」相关数据，用于业务处理与记录,用户权限对应,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,authority_role_system,角色系统表,3,业务人员在系统功能中查看并维护「角色系统表」相关数据，用于业务处理与记录,角色系统,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_ssp,authority_module,权限模块表,8,业务人员在系统功能中查看并维护「权限模块表」相关数据，用于业务处理与记录,权限模块,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_ssp,system_user,系统用户表,22,业务人员在系统功能中查看并维护「系统用户表」相关数据，用于业务处理与记录,系统用户,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+disconf,app,app,36,业务人员在系统功能中查看并维护「app」相关数据，用于业务处理与记录,app,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+disconf,user,用户表,42,业务人员在系统功能中查看并维护「用户表」相关数据，用于业务处理与记录,用户,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+disconf,env,rd/qa/local可以自定义，默认为 DEFAULT_ENV,18,业务人员在系统功能中查看并维护「rd/qa/local可以自定义，默认为 DEFAULT_ENV」相关数据，用于业务处理与记录,rd/qa/local可以自定义，默认为 DEFAULT_ENV,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+disconf,role_resource,用户角色_url访问权限表,36,业务人员在系统功能中查看并维护「用户角色_url访问权限表」相关数据，用于业务处理与记录,用户角色_url访问权限,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+crm_gateway,tbl_app_api_relation_info,APP API关联表,28,业务人员在系统功能中查看并维护「APP API关联表」相关数据，用于业务处理与记录,APP API关联,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_ip_control_policy,ip访问控制策略表,20,业务人员在系统功能中查看并维护「ip访问控制策略表」相关数据，用于业务处理与记录,ip访问控制策略,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_api_history,发布版本历史表,28,业务人员在系统功能中查看并维护「发布版本历史表」相关数据，用于业务处理与记录,发布版本历史,dct_电商系统部_mysql_大拇指_p3307_src,EXCLUDE,非业务表,L4-其余,TECH-日志,EXCLUDE,一致
+crm_gateway,tbl_api_group,API分组表,20,业务人员在系统功能中查看并维护「API分组表」相关数据，用于业务处理与记录,API分组,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_api_info,API表,28,业务人员在系统功能中查看并维护「API表」相关数据，用于业务处理与记录,API,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+crm_gateway,tbl_group_variables,API环境变量表,22,业务人员在系统功能中查看并维护「API环境变量表」相关数据，用于业务处理与记录,API环境变量,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_app_info,应用管理表,26,业务人员在系统功能中查看并维护「应用管理表」相关数据，用于业务处理与记录,应用管理,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_user,用户登录表,4,业务人员在系统功能中查看并维护「用户登录表」相关数据，用于业务处理与记录,用户登录,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_rate_control,流量控制表,26,业务人员在系统功能中查看并维护「流量控制表」相关数据，用于业务处理与记录,流量控制,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+crm_gateway,tbl_rate_api_relation_info,流量控制api关联表,22,业务人员在系统功能中查看并维护「流量控制api关联表」相关数据，用于业务处理与记录,流量控制api关联,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_stage_info,API环境管理,24,业务人员在系统功能中查看并维护「API环境管理」相关数据，用于业务处理与记录,API环境管理,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_ip_api_relation_info,ip访问控制api关联表,20,业务人员在系统功能中查看并维护「ip访问控制api关联表」相关数据，用于业务处理与记录,ip访问控制api关联,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+crm_gateway,tbl_group_stages,API环境管理,20,业务人员在系统功能中查看并维护「API环境管理」相关数据，用于业务处理与记录,API环境管理,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+search_recommend,tbl_seo_prop_value,属性值表,5,业务人员在系统功能中查看并维护「属性值表」相关数据，用于业务处理与记录,属性值,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+search_recommend,tbl_seo_category,销售分类名称编号表,5,业务人员在系统功能中查看并维护「销售分类名称编号表」相关数据，用于业务处理与记录,销售分类名称编号,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+search_recommend,tbl_seo_prop_item,属性项表,4,业务人员在系统功能中查看并维护「属性项表」相关数据，用于业务处理与记录,属性项,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+rpa_db,tbl_data_collect,rpa采集数据表,9,业务人员在系统功能中查看并维护「rpa采集数据表」相关数据，用于业务处理与记录,rpa采集数据,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+rpa_db,tbl_dsr_jd_standard,rpa数据采集表-京东-dsr店铺评分标准,105,门店运营人员在系统功能中查看并维护「rpa数据采集表-京东-dsr店铺评分标准」相关数据，用于业务处理与记录,rpa数据采集表-京东-dsr店铺评分标准,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+rpa_db,tbl_rpa_task,RPA任务信息表,11,业务人员在系统功能中查看并维护「RPA任务信息表」相关数据，用于业务处理与记录,RPA任务信息,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+rpa_db,tbl_rpa_processing_result,电商RPA-数据拉取结果标签表,6,业务人员在系统功能中查看并维护「电商RPA-数据拉取结果标签表」相关数据，用于业务处理与记录,电商RPA-数据拉取结果标签,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+rpa_db,tbl_tm_pxi_item_list,rpa数据采集表-淘宝-商品PXI-店铺商品列表,14,门店运营人员在系统功能中查看并维护「rpa数据采集表-淘宝-商品PXI-店铺商品列表」相关数据，用于业务处理与记录,rpa数据采集表-淘宝-商品PXI-店铺商品列,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+rpa_db,tbl_pdd_reviews,rpa数据采集表-拼多多-评价管理,16,业务人员在系统功能中查看并维护「rpa数据采集表-拼多多-评价管理」相关数据，用于业务处理与记录,rpa数据采集表-拼多多-评价管理,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+rpa_db,tbl_tm_custservsat,rpa数据采集表-淘宝-咨询洞察-旺旺满意度,42,业务人员在系统功能中查看并维护「rpa数据采集表-淘宝-咨询洞察-旺旺满意度」相关数据，用于业务处理与记录,rpa数据采集表-淘宝-咨询洞察-旺旺满意度,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+rpa_db,tbl_pdd_cs_handling_report,rpa数据采集表-拼多多-客服巡店消息对接表,12,业务人员在系统功能中查看并维护「rpa数据采集表-拼多多-客服巡店消息对接表」相关数据，用于业务处理与记录,rpa数据采集表-拼多多-客服巡店消息对接,dct_电商系统部_mysql_订单系统_p3307_src1,T1,非业务表,L1-系统通知类,报告数据,T1,一致
+rpa_db,tbl_jd_penalty_report,rpa数据采集表-京东-违约单,15,业务人员在系统功能中查看并维护「rpa数据采集表-京东-违约单」相关数据，用于业务处理与记录,rpa数据采集表-京东-违约单,dct_电商系统部_mysql_订单系统_p3307_src1,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+retail_pgs,practice_assignment_approve_pipeline,练货任务审批流水线,46,业务人员在系统功能中查看并维护「练货任务审批流水线」相关数据，用于业务处理与记录,练货任务审批流水线,dct_零售系统部_10_250_81_47_p3306_retail_pgs,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+rpa_db,tbl_tm_copc,rpa数据采集表-天猫-客服绩效表,20,业务人员在系统功能中查看并维护「rpa数据采集表-天猫-客服绩效表」相关数据，用于业务处理与记录,rpa数据采集表-天猫-客服绩效,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+rpa_db,tbl_tm_review_buyer_show,rpa数据采集表-天猫-评价管理-买家秀数据,9,业务人员在系统功能中查看并维护「rpa数据采集表-天猫-评价管理-买家秀数据」相关数据，用于业务处理与记录,rpa数据采集表-天猫-评价管理-买家秀数据,dct_电商系统部_mysql_订单系统_p3307_src1,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+retail_pgs,vr_storage_task,vr转存任务表,22,业务人员在系统功能中查看并维护「vr转存任务表」相关数据，用于业务处理与记录,vr转存任务,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_pgs,check_item,巡店检查项表,36,业务人员在系统功能中查看并维护「巡店检查项表」相关数据，用于业务处理与记录,巡店检查项,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+barcode,gpc_category_level,大类GPC分类层级设置,8,业务人员在系统功能中查看并维护「大类GPC分类层级设置」相关数据，用于业务处理与记录,大类GPC分类层级设置,dct_商品系统部_mysql_69码系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+barcode,company_brand_unit,结算公司品牌部设置,8,业务人员在系统功能中查看并维护「结算公司品牌部设置」相关数据，用于业务处理与记录,结算公司品牌部设置,dct_商品系统部_mysql_69码系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_pgs,perm_data_dimension,应用数据权限维度,24,业务人员在系统功能中查看并维护「应用数据权限维度」相关数据，用于业务处理与记录,应用数据权限维度,dct_零售系统部_mysql_店铺系统_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_pgs,display_check_table_user,检查表指定使用人表,22,业务人员在系统功能中查看并维护「检查表指定使用人表」相关数据，用于业务处理与记录,检查表指定使用人,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+edcp_db,tbl_edcp_user_group,用户组主表,11,业务人员在系统功能中查看并维护「用户组主表」相关数据，用于业务处理与记录,用户组主,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+edcp_db,tbl_edcp_zbk_cfg,直播款数据表,9,业务人员在系统功能中查看并维护「直播款数据表」相关数据，用于业务处理与记录,直播款数据,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+edcp_db,tbl_edcp_ignore_group,白名单配置主表,11,业务人员在系统功能中查看并维护「白名单配置主表」相关数据，用于业务处理与记录,白名单配置主,dct_电商系统部_mysql_大拇指_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_pgs,open_oa_instance_flow,钉钉OA审批流程表,52,业务人员在系统功能中查看并维护「钉钉OA审批流程表」相关数据，用于业务处理与记录,钉钉OA审批流程,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_pgs,check_item_image,检查项标准图片表,20,业务人员在系统功能中查看并维护「检查项标准图片表」相关数据，用于业务处理与记录,检查项标准图片,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_mdm,org_tenant,租户表,11,业务人员在系统功能中查看并维护「租户表」相关数据，用于业务处理与记录,租户,dct_商品系统部_10_250_81_88_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_commodity_recommend_set,商品推荐设置表,8,商品管理人员在系统功能中查看并维护「商品推荐设置表」相关数据，用于业务处理与记录,商品推荐设置,dct_电商系统部_10_10_14_200_3306,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+promotion_db,tbl_cms_projects_tags_rel,projects 和 tags的关系表，只关联level 0 的tag,6,业务人员在系统功能中查看并维护「projects 和 tags的关系表，只关联level 0 的tag」相关数据，用于业务处理与记录,projects 和 tags的关系表，只关联level 0 的tag,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_price_interval,价格区间,10,业务人员在系统功能中查看并维护「价格区间」相关数据，用于业务处理与记录,价格区间,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_survey_remind,问卷提醒,20,业务人员在系统功能中查看并维护「问卷提醒」相关数据，用于业务处理与记录,问卷提醒,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_tag_brand,标签品牌关联表,24,业务人员在系统功能中查看并维护「标签品牌关联表」相关数据，用于业务处理与记录,标签品牌关联,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_search_filter,筛选分类表,18,业务人员在系统功能中查看并维护「筛选分类表」相关数据，用于业务处理与记录,筛选分类,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_bm_edited_brand,已编辑的品牌旗舰店对应的品牌,10,业务人员在系统功能中查看并维护「已编辑的品牌旗舰店对应的品牌」相关数据，用于业务处理与记录,已编辑的品牌旗舰店对应的品牌,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_channel,栏目频道,20,业务人员在系统功能中查看并维护「栏目频道」相关数据，用于业务处理与记录,栏目频道,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_brand,CMS品牌表,32,业务人员在系统功能中查看并维护「CMS品牌表」相关数据，用于业务处理与记录,CMS品牌,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_help_group,cms帮助分组表,10,业务人员在系统功能中查看并维护「cms帮助分组表」相关数据，用于业务处理与记录,cms帮助分组,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_notice_default,强制显示公告表,12,业务人员在系统功能中查看并维护「强制显示公告表」相关数据，用于业务处理与记录,强制显示公告,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L1-系统通知类,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_seo_category,seo品类聚合二级页面属性设置表,60,业务人员在系统功能中查看并维护「seo品类聚合二级页面属性设置表」相关数据，用于业务处理与记录,seo品类聚合二级页面属性设置,dct_电商系统部_10_10_14_200_3306,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+promotion_db,tbl_systemmgt_user,内部用户,44,业务人员在系统功能中查看并维护「内部用户」相关数据，用于业务处理与记录,内部用户,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_projects,网站项目表,10,业务人员在系统功能中查看并维护「网站项目表」相关数据，用于业务处理与记录,网站项目,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_topics_tabs,活动推荐标签表,36,业务人员在系统功能中查看并维护「活动推荐标签表」相关数据，用于业务处理与记录,活动推荐标签,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_site_tags,站点和页面标签的关联表,8,业务人员在系统功能中查看并维护「站点和页面标签的关联表」相关数据，用于业务处理与记录,站点和页面标签的关联,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_tag_prop,标签属性表,10,业务人员在系统功能中查看并维护「标签属性表」相关数据，用于业务处理与记录,标签属性,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_search_filter_content,筛选内容表,18,业务人员在系统功能中查看并维护「筛选内容表」相关数据，用于业务处理与记录,筛选内容,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_search_filter_condition,筛选条件表,26,业务人员在系统功能中查看并维护「筛选条件表」相关数据，用于业务处理与记录,筛选条件,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_topics_commodity,活动关联商品表,12,商品管理人员在系统功能中查看并维护「活动关联商品表」相关数据，用于业务处理与记录,活动关联商品,dct_电商系统部_10_10_14_200_3306,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+promotion_db,tbl_cms_search_base_filter,基础筛选器表,14,业务人员在系统功能中查看并维护「基础筛选器表」相关数据，用于业务处理与记录,基础筛选器,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_navigation,栏目频道,34,业务人员在系统功能中查看并维护「栏目频道」相关数据，用于业务处理与记录,栏目频道,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_search_seo_catb2c,seo分类对照表,12,业务人员在系统功能中查看并维护「seo分类对照表」相关数据，用于业务处理与记录,seo分类对照,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+promotion_db,tbl_cms_site,测试站点,12,业务人员在系统功能中查看并维护「测试站点」相关数据，用于业务处理与记录,测试站点,dct_电商系统部_10_10_14_200_3306,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+sms_email_db,tbl_sms_quickreply_words,çŸ­ä¿¡å›žå¤å¿«æ·è¯­,8,业务人员在系统功能中查看并维护「çŸ­ä¿¡å›žå¤å¿«æ·è¯­」相关数据，用于业务处理与记录,çŸ­ä¿¡å›žå¤å¿«æ·è¯­,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+sms_email_db,tbl_sms_corp_unit_info,一级组织ID对应的钉钉企业ID基础信息,3,业务人员在系统功能中查看并维护「一级组织ID对应的钉钉企业ID基础信息」相关数据，用于业务处理与记录,一级组织ID对应的钉钉企业ID基础,dct_电商系统部_mysql_大拇指_p3307_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+eis,item,商品资料表,75,商品管理人员在系统功能中查看并维护「商品资料表」相关数据，用于业务处理与记录,商品资料,dct_零售系统部_mysql_采购管理系统_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_api_monitor_early_warning,API预警统计,7,业务人员在系统功能中查看并维护「API预警统计」相关数据，用于业务处理与记录,API预警统计,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_merchant_rejected_address,商家售后换货地址表,11,业务人员在系统功能中查看并维护「商家售后换货地址表」相关数据，用于业务处理与记录,商家售后换货地址,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_taobao_yougou_item_prop_value,淘宝商品导入-优购淘宝分类属性对应表,11,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝分类属性对应表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝分类属性对应,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_favorite_classify,商家中心数据报表收藏归类表,7,业务人员在系统功能中查看并维护「商家中心数据报表收藏归类表」相关数据，用于业务处理与记录,商家中心数据报表收藏归类,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_merchant_api_error_mapper,API错误映射表,3,业务人员在系统功能中查看并维护「API错误映射表」相关数据，用于业务处理与记录,API错误映射,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_yougou_itemcat,淘宝商品导入-优购淘宝分类属性绑定表,10,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝分类属性绑定表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝分类属性绑定,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_help_img,商家帮助中心图片表,4,业务人员在系统功能中查看并维护「商家帮助中心图片表」相关数据，用于业务处理与记录,商家帮助中心图片,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_qa_back_wareh,首尔直发退回发货仓主表,9,业务人员在系统功能中查看并维护「首尔直发退回发货仓主表」相关数据，用于业务处理与记录,首尔直发退回发货仓主,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_topapp,淘宝商品导入-淘宝Appkey表,7,商品管理人员在系统功能中查看并维护「淘宝商品导入-淘宝Appkey表」相关数据，用于业务处理与记录,淘宝商品导入-淘宝Appkey,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_interceptor_mapper,API拦截器映射表,5,业务人员在系统功能中查看并维护「API拦截器映射表」相关数据，用于业务处理与记录,API拦截器映射,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_yougou_item_prop_templet,淘宝商品导入-优购淘宝分类对应表,8,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝分类对应表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝分类对应,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_monitor_ip_blacklist,IP黑名单,7,业务人员在系统功能中查看并维护「IP黑名单」相关数据，用于业务处理与记录,IP黑名单,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_faq,API常见问题,8,业务人员在系统功能中查看并维护「API常见问题」相关数据，用于业务处理与记录,API常见问题,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_api_analyze_detail,API报表-时统计原数据表,11,业务人员在系统功能中查看并维护「API报表-时统计原数据表」相关数据，用于业务处理与记录,API报表-时统计原数据,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_merchant_api_analyze_ip,IP连接数-按天存储,4,业务人员在系统功能中查看并维护「IP连接数-按天存储」相关数据，用于业务处理与记录,IP连接数-按天存储,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_category,API类别表,9,业务人员在系统功能中查看并维护「API类别表」相关数据，用于业务处理与记录,API类别,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_latest_news,API最新动态,7,业务人员在系统功能中查看并维护「API最新动态」相关数据，用于业务处理与记录,API最新动态,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_api_interceptor,API拦截器表,8,业务人员在系统功能中查看并维护「API拦截器表」相关数据，用于业务处理与记录,API拦截器,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_visit_counter,API访问计数器,5,业务人员在系统功能中查看并维护「API访问计数器」相关数据，用于业务处理与记录,API访问计数器,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_yougou_item_prop_value_templet,淘宝商品导入-优购淘宝分类属性对应表,9,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝分类属性对应表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝分类属性对应,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_authority,商家资源表,8,业务人员在系统功能中查看并维护「商家资源表」相关数据，用于业务处理与记录,商家资源,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_user_authority,商家用户资源表,5,业务人员在系统功能中查看并维护「商家用户资源表」相关数据，用于业务处理与记录,商家用户资源,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_yougou_item_prop,淘宝商品导入-优购淘宝分类对应表,10,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝分类对应表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝分类对应,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_role,商家角色表,6,业务人员在系统功能中查看并维护「商家角色表」相关数据，用于业务处理与记录,商家角色,dct_电商系统部_mysql_优购网_p3306_src2,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mms_db,tbl_merchant_favorite_commodity,商家中心数据报表收藏商品表,6,商品管理人员在系统功能中查看并维护「商家中心数据报表收藏商品表」相关数据，用于业务处理与记录,商家中心数据报表收藏商品,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_merchant_api_analyze_interface_day,API报表-日统计表,11,业务人员在系统功能中查看并维护「API报表-日统计表」相关数据，用于业务处理与记录,API报表-日统计,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_merchant_api_analyze_appkey,API报表-appkey时统计表,11,业务人员在系统功能中查看并维护「API报表-appkey时统计表」相关数据，用于业务处理与记录,API报表-appkey时统计,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_merchant_taobao_yougou_brand,淘宝商品导入-优购淘宝品牌对应表,8,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝品牌对应表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝品牌对应,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_wms_rejection_quality_inspection,拒收质检主表,30,业务人员在系统功能中查看并维护「拒收质检主表」相关数据，用于业务处理与记录,拒收质检主,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_api_error,API错误表,9,业务人员在系统功能中查看并维护「API错误表」相关数据，用于业务处理与记录,API错误,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_partner,合作伙伴表,8,业务人员在系统功能中查看并维护「合作伙伴表」相关数据，用于业务处理与记录,合作伙伴,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_itemcat,淘宝商品导入-淘宝类目关系表,8,商品管理人员在系统功能中查看并维护「淘宝商品导入-淘宝类目关系表」相关数据，用于业务处理与记录,淘宝商品导入-淘宝类目关系,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_trust_ip,商家登录信任IP表,5,业务人员在系统功能中查看并维护「商家登录信任IP表」相关数据，用于业务处理与记录,商家登录信任IP,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_item_cat_prop_value,淘宝商品导入-淘宝商品类目属性值表,4,商品管理人员在系统功能中查看并维护「淘宝商品导入-淘宝商品类目属性值表」相关数据，用于业务处理与记录,淘宝商品导入-淘宝商品类目属性值,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_access_track,淘宝商品导入-访问轨迹表,8,商品管理人员在系统功能中查看并维护「淘宝商品导入-访问轨迹表」相关数据，用于业务处理与记录,淘宝商品导入-访问轨迹,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_pics_catalog,商家中心-图片空间目录表,6,业务人员在系统功能中查看并维护「商家中心-图片空间目录表」相关数据，用于业务处理与记录,商家中心-图片空间目录,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_validator,API校验器表,10,业务人员在系统功能中查看并维护「API校验器表」相关数据，用于业务处理与记录,API校验器,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_user_role,商家角色用户表,5,业务人员在系统功能中查看并维护「商家角色用户表」相关数据，用于业务处理与记录,商家角色用户,dct_电商系统部_mysql_优购网_p3306_src2,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mms_db,tbl_merchant_taobao_yougou_brand_templet,淘宝商品导入-优购淘宝品牌对应表,7,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝品牌对应表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝品牌对应,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_sp_limit_brand_cat,商家中心商家品牌--分类关系表,3,业务人员在系统功能中查看并维护「商家中心商家品牌--分类关系表」相关数据，用于业务处理与记录,商家中心商家品牌--分类关系,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_image_jms,商家图片处理jms消息表,11,业务人员在系统功能中查看并维护「商家图片处理jms消息表」相关数据，用于业务处理与记录,商家图片处理jms消息,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L1-系统通知类,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_taobao_item_cat_prop,淘宝商品导入-淘宝商品类目属性表,2,商品管理人员在系统功能中查看并维护「淘宝商品导入-淘宝商品类目属性表」相关数据，用于业务处理与记录,淘宝商品导入-淘宝商品类目属性,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_abnormal_alarm,API异常报警表,9,业务人员在系统功能中查看并维护「API异常报警表」相关数据，用于业务处理与记录,API异常报警,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_consignmentadress,商家发货地址设置表,11,业务人员在系统功能中查看并维护「商家发货地址设置表」相关数据，用于业务处理与记录,商家发货地址设置,dct_电商系统部_mysql_优购网_p3306_src2,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mms_db,tbl_merchant_api_license,API许可表,5,业务人员在系统功能中查看并维护「API许可表」相关数据，用于业务处理与记录,API许可,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_role_authority,商家角色资源表,5,业务人员在系统功能中查看并维护「商家角色资源表」相关数据，用于业务处理与记录,商家角色资源,dct_电商系统部_mysql_优购网_p3306_src2,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mms_db,tbl_merchant_user,商家用户权限表,16,业务人员在系统功能中查看并维护「商家用户权限表」相关数据，用于业务处理与记录,商家用户权限,dct_电商系统部_mysql_优购网_p3306_src2,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mms_db,tbl_merchant_api,API表,16,业务人员在系统功能中查看并维护「API表」相关数据，用于业务处理与记录,API,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_api_monitor_lock,api锁定记录,10,业务人员在系统功能中查看并维护「api锁定记录」相关数据，用于业务处理与记录,api锁定,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_sp_limit_cat,招商商家分类权限表,4,业务人员在系统功能中查看并维护「招商商家分类权限表」相关数据，用于业务处理与记录,招商商家分类权限,dct_电商系统部_mysql_优购网_p3306_src2,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mms_db,tbl_merchant_api_analyze_interface,API报表-时统计表,11,业务人员在系统功能中查看并维护「API报表-时统计表」相关数据，用于业务处理与记录,API报表-时统计,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_merchant_api_example,API示例数据表,8,业务人员在系统功能中查看并维护「API示例数据表」相关数据，用于业务处理与记录,API示例数据,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_monitor_invalid_ip,可疑IP列表,6,业务人员在系统功能中查看并维护「可疑IP列表」相关数据，用于业务处理与记录,可疑IP列,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_monitor_template_detail,api监控模板明细,10,业务人员在系统功能中查看并维护「api监控模板明细」相关数据，用于业务处理与记录,api监控模板,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_analyze_appkey_day,API报表-appkey日统计表,11,业务人员在系统功能中查看并维护「API报表-appkey日统计表」相关数据，用于业务处理与记录,API报表-appkey日统计,dct_电商系统部_mysql_优购网_p3306_src2,T1,报告数据表(T1),L1.5-报告数据,报告数据,T1,一致
+mms_db,tbl_sp_limit_brand,招商商家品牌权限表,3,业务人员在系统功能中查看并维护「招商商家品牌权限表」相关数据，用于业务处理与记录,招商商家品牌权限,dct_电商系统部_mysql_优购网_p3306_src2,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mms_db,tbl_merchant_taobao_yougou_itemcat_templet,淘宝商品导入-优购淘宝分类属性绑定表,8,商品管理人员在系统功能中查看并维护「淘宝商品导入-优购淘宝分类属性绑定表」相关数据，用于业务处理与记录,淘宝商品导入-优购淘宝分类属性绑定,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_api_key,商家密钥表,6,业务人员在系统功能中查看并维护「商家密钥表」相关数据，用于业务处理与记录,商家密钥,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mms_db,tbl_merchant_api_filter,API过滤器表,10,业务人员在系统功能中查看并维护「API过滤器表」相关数据，用于业务处理与记录,API过滤器,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+mms_db,tbl_merchant_static_route,招商静态文件分发路由表,7,业务人员在系统功能中查看并维护「招商静态文件分发路由表」相关数据，用于业务处理与记录,招商静态文件分发路由,dct_电商系统部_mysql_优购网_p3306_src2,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_message_send,消息发送表,10,业务人员在系统功能中查看并维护「消息发送表」相关数据，用于业务处理与记录,消息发送,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L1-系统通知类,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_reject_call,拒收回访登记表,10,业务人员在系统功能中查看并维护「拒收回访登记表」相关数据，用于业务处理与记录,拒收回访登记,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_wms_transport,揽收数据,18,业务人员在系统功能中查看并维护「揽收数据」相关数据，用于业务处理与记录,揽收数据,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_message_receive,消息接收表,10,业务人员在系统功能中查看并维护「消息接收表」相关数据，用于业务处理与记录,消息接收,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L1-系统通知类,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_wms_virtual_warehouse,虚拟仓库表,17,仓储人员在系统功能中查看并维护「虚拟仓库表」相关数据，用于业务处理与记录,虚拟仓库,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_message_send_history,消息发送表历史表,10,业务人员在系统功能中查看并维护「消息发送表历史表」相关数据，用于业务处理与记录,消息发送表历史,dct_电商系统部_mysql_优购网_p3306_src4,EXCLUDE,非业务表,L1-系统通知类,TECH-日志,EXCLUDE,一致
+yg_order_db,tbl_chain_seller,分销商列表,14,业务人员在系统功能中查看并维护「分销商列表」相关数据，用于业务处理与记录,分销商列,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_wms_vipstorage,VIP入库单主表,4,业务人员在系统功能中查看并维护「VIP入库单主表」相关数据，用于业务处理与记录,VIP入库单主,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_message_receive_history,消息接收表历史表,10,业务人员在系统功能中查看并维护「消息接收表历史表」相关数据，用于业务处理与记录,消息接收表历史,dct_电商系统部_mysql_优购网_p3306_src4,EXCLUDE,非业务表,L1-系统通知类,TECH-日志,EXCLUDE,一致
+yg_order_db,tbl_wms_fake_management,假货管理表,15,业务人员在系统功能中查看并维护「假货管理表」相关数据，用于业务处理与记录,假货管理,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_wms_bundle_his,包裹登记历史表,21,业务人员在系统功能中查看并维护「包裹登记历史表」相关数据，用于业务处理与记录,包裹登记历史,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_chain_commodity,分销商授权商品表,4,商品管理人员在系统功能中查看并维护「分销商授权商品表」相关数据，用于业务处理与记录,分销商授权商品,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_wms_rejection_quality_inspection,拒收质检主表,32,业务人员在系统功能中查看并维护「拒收质检主表」相关数据，用于业务处理与记录,拒收质检主,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_wms_sync_error,仓库同步错误异常表,12,仓储人员在系统功能中查看并维护「仓库同步错误异常表」相关数据，用于业务处理与记录,仓库同步错误异常,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_systemmg_sequence,序列值表,9,业务人员在系统功能中查看并维护「序列值表」相关数据，用于业务处理与记录,序列值,dct_电商系统部_mysql_优购网_p3306_src4,EXCLUDE,非业务表,L4-其余,TECH-序列,EXCLUDE,一致
+yg_order_db,tbl_quality_inspection_result_his,质量检验结果历史表,9,业务人员在系统功能中查看并维护「质量检验结果历史表」相关数据，用于业务处理与记录,质量检验结果历史,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_systemmg_area,地区信息,17,业务人员在系统功能中查看并维护「地区信息」相关数据，用于业务处理与记录,地区,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_wms_warehouse,物理仓库,41,仓储人员在系统功能中查看并维护「物理仓库」相关数据，用于业务处理与记录,物理仓库,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_quality_inspection_result,质量检验结果,9,业务人员在系统功能中查看并维护「质量检验结果」相关数据，用于业务处理与记录,质量检验结果,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_mobile_install_package_manage,手机安装包管理表,5,业务人员在系统功能中查看并维护「手机安装包管理表」相关数据，用于业务处理与记录,手机安装包管理,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yg_order_db,tbl_wms_bundle,包裹登记表,21,业务人员在系统功能中查看并维护「包裹登记表」相关数据，用于业务处理与记录,包裹登记,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yg_order_db,tbl_wms_logisticscompany,物流公司,45,业务人员在系统功能中查看并维护「物流公司」相关数据，用于业务处理与记录,物流公司,dct_电商系统部_mysql_优购网_p3306_src4,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+ccp_channel,time_dim,时间维度表,11,业务人员在系统功能中查看并维护「时间维度表」相关数据，用于业务处理与记录,时间维度,dct_零售系统部_mysql_店铺系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_live_card_module_element_text,元素对应的文字设置表,40,业务人员在系统功能中查看并维护「元素对应的文字设置表」相关数据，用于业务处理与记录,元素对应的文字设置,dct_电商系统部_mysql_丽麦_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_live_card_module_element_image,元素对应的图片设置表,41,业务人员在系统功能中查看并维护「元素对应的图片设置表」相关数据，用于业务处理与记录,元素对应的图片设置,dct_电商系统部_mysql_丽麦_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_flow_info,FLOW配置表,12,业务人员在系统功能中查看并维护「FLOW配置表」相关数据，用于业务处理与记录,FLOW配置,dct_电商系统部_mysql_丽麦_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+lemai_db,tbl_tracking_events_detail,页面操作流水明细表,18,业务人员在系统功能中查看并维护「页面操作流水明细表」相关数据，用于业务处理与记录,页面操作流水明细,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,报告数据表(T1),L1.5-报告数据,业务事实/主数据,T1,R-A34c 报告信号优先
+lemai_db,tbl_lemai_pic_extend,图片拓展表,3,业务人员在系统功能中查看并维护「图片拓展表」相关数据，用于业务处理与记录,图片拓展,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_live_card_module_element_table,元素对应的表格相关设置表,14,业务人员在系统功能中查看并维护「元素对应的表格相关设置表」相关数据，用于业务处理与记录,元素对应的表格相关设置,dct_电商系统部_mysql_丽麦_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_live_card_module_element_cell,元素对应的表格相关单元格设置表,15,业务人员在系统功能中查看并维护「元素对应的表格相关单元格设置表」相关数据，用于业务处理与记录,元素对应的表格相关单元格设置,dct_电商系统部_mysql_丽麦_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_bizcode_relation,bizcode关联AI流水ID表,4,业务人员在系统功能中查看并维护「bizcode关联AI流水ID表」相关数据，用于业务处理与记录,bizcode关联AI流水ID,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_data_authorization,内容库授权关系表,12,业务人员在系统功能中查看并维护「内容库授权关系表」相关数据，用于业务处理与记录,内容库授权关系,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_live_card_module_element,模块关联元素表,58,业务人员在系统功能中查看并维护「模块关联元素表」相关数据，用于业务处理与记录,模块关联元素,dct_电商系统部_mysql_丽麦_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_market_observation,市场观察表,8,业务人员在系统功能中查看并维护「市场观察表」相关数据，用于业务处理与记录,市场观察,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_hot_category_keyword,品类热搜词表,17,业务人员在系统功能中查看并维护「品类热搜词表」相关数据，用于业务处理与记录,品类热搜词,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_wb_hot_topic,微博热门话题表,13,业务人员在系统功能中查看并维护「微博热门话题表」相关数据，用于业务处理与记录,微博热门话题,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_template_label,模板标签信息表,8,业务人员在系统功能中查看并维护「模板标签信息表」相关数据，用于业务处理与记录,模板标签信息,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_commodity_ppt_extend,ppt资源拓展表,3,业务人员在系统功能中查看并维护「ppt资源拓展表」相关数据，用于业务处理与记录,ppt资源拓展,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_copywriting_export,文案导出日志表,7,业务人员在系统功能中查看并维护「文案导出日志表」相关数据，用于业务处理与记录,文案导出日志,dct_电商系统部_mysql_丽麦_p3306_src,EXCLUDE,非业务表,L4-其余,TECH-日志,EXCLUDE,一致
+lemai_db,tbl_lemai_module_element_shape,形状元素详情表,19,业务人员在系统功能中查看并维护「形状元素详情表」相关数据，用于业务处理与记录,形状元素详情,dct_电商系统部_mysql_丽麦_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_dropdown_options,字典配置表,12,业务人员在系统功能中查看并维护「字典配置表」相关数据，用于业务处理与记录,字典配置,dct_电商系统部_mysql_丽麦_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_pop_article,pop文章表,16,业务人员在系统功能中查看并维护「pop文章表」相关数据，用于业务处理与记录,pop文章,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_betteryeah_model_list,斑头雁模型列表,11,业务人员在系统功能中查看并维护「斑头雁模型列表」相关数据，用于业务处理与记录,斑头雁模型列,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_bili_hot_video,b站热门视频表,14,业务人员在系统功能中查看并维护「b站热门视频表」相关数据，用于业务处理与记录,b站热门视频,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_hot_project,热门项目表,14,业务人员在系统功能中查看并维护「热门项目表」相关数据，用于业务处理与记录,热门项目,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_psd_font,psd字体映射,4,业务人员在系统功能中查看并维护「psd字体映射」相关数据，用于业务处理与记录,psd字体映射,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_img_asset_label,图片素材标签表,9,业务人员在系统功能中查看并维护「图片素材标签表」相关数据，用于业务处理与记录,图片素材标签,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_hot_content,热点内容,9,业务人员在系统功能中查看并维护「热点内容」相关数据，用于业务处理与记录,热点内容,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_advertising_article,营销文案表,13,业务人员在系统功能中查看并维护「营销文案表」相关数据，用于业务处理与记录,营销文案,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_hot_topic,热门话题榜单,13,业务人员在系统功能中查看并维护「热门话题榜单」相关数据，用于业务处理与记录,热门话题榜单,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_live_card_module,直播手卡模块表,31,业务人员在系统功能中查看并维护「直播手卡模块表」相关数据，用于业务处理与记录,直播手卡模块,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_lemai_history_point_data,用户复制的历史文案内容,5,业务人员在系统功能中查看并维护「用户复制的历史文案内容」相关数据，用于业务处理与记录,用户复制的历史文案内容,dct_电商系统部_mysql_丽麦_p3306_src,EXCLUDE,业务表,L3-自由长文≥1,TECH-日志,NORMAL,R-A34a 冲突→保守取业务
+lemai_db,tbl_lemai_hot_note,热门笔记表,22,业务人员在系统功能中查看并维护「热门笔记表」相关数据，用于业务处理与记录,热门笔记,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_cms_navigation,页面频道表,8,业务人员在系统功能中查看并维护「页面频道表」相关数据，用于业务处理与记录,页面频道,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_board,模块表,25,业务人员在系统功能中查看并维护「模块表」相关数据，用于业务处理与记录,模块,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_cms_classify_show,分类展示表,5,业务人员在系统功能中查看并维护「分类展示表」相关数据，用于业务处理与记录,分类展示,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_usebrand,已使用品牌表,8,业务人员在系统功能中查看并维护「已使用品牌表」相关数据，用于业务处理与记录,已使用品牌,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_category_level1,一级分类与二级分类、品牌关联表,10,业务人员在系统功能中查看并维护「一级分类与二级分类、品牌关联表」相关数据，用于业务处理与记录,一级分类与二级分类、品牌关联,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_channel,频道页表,10,业务人员在系统功能中查看并维护「频道页表」相关数据，用于业务处理与记录,频道页,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_sec_cr,秒杀(U惠购)分类关联表,3,业务人员在系统功能中查看并维护「秒杀(U惠购)分类关联表」相关数据，用于业务处理与记录,秒杀(U惠购)分类关联,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_static_page,无线静态页管理表,14,业务人员在系统功能中查看并维护「无线静态页管理表」相关数据，用于业务处理与记录,无线静态页管理,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_activity,页面表,14,业务人员在系统功能中查看并维护「页面表」相关数据，用于业务处理与记录,页面,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_systemmg_sequence,序列值表,9,业务人员在系统功能中查看并维护「序列值表」相关数据，用于业务处理与记录,序列值,dct_电商系统部_mysql_优购网_p3306_src3,EXCLUDE,非业务表,L4-其余,TECH-序列,EXCLUDE,一致
+mobile_db,tbl_mobile_cms_topics_tag,最优惠活动标签配置表,5,业务人员在系统功能中查看并维护「最优惠活动标签配置表」相关数据，用于业务处理与记录,最优惠活动标签配置,dct_电商系统部_mysql_优购网_p3306_src3,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mobile_db,tbl_mobile_install_package_manage,手机安装包管理表,14,业务人员在系统功能中查看并维护「手机安装包管理表」相关数据，用于业务处理与记录,手机安装包管理,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_cms_classify,分类表,24,业务人员在系统功能中查看并维护「分类表」相关数据，用于业务处理与记录,分类,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_cms_module_commodity,页面模块商品表,7,商品管理人员在系统功能中查看并维护「页面模块商品表」相关数据，用于业务处理与记录,页面模块商品,dct_电商系统部_mysql_优购网_p3306_src3,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+mobile_db,tbl_mobile_cms_weekbrand_commodity,一周精选品牌预告商品表,5,商品管理人员在系统功能中查看并维护「一周精选品牌预告商品表」相关数据，用于业务处理与记录,一周精选品牌预告商品,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_wap_brand_seo_pc,wap端品牌专区SEO文本同步PC端文本,17,业务人员在系统功能中查看并维护「wap端品牌专区SEO文本同步PC端文本」相关数据，用于业务处理与记录,wap端品牌专区SEO文本同步PC端文本,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_cms_module_details,页面模块子表,20,业务人员在系统功能中查看并维护「页面模块子表」相关数据，用于业务处理与记录,页面模块子,dct_电商系统部_mysql_优购网_p3306_src3,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+mobile_db,tbl_mobile_cms_category_level2,二级分类及其关联下属维度关系表,10,业务人员在系统功能中查看并维护「二级分类及其关联下属维度关系表」相关数据，用于业务处理与记录,二级分类及其关联下属维度关系,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_sales_category,已使用二级销售分类表,9,业务人员在系统功能中查看并维护「已使用二级销售分类表」相关数据，用于业务处理与记录,已使用二级销售分类,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_classify_commodity,分类商品表,5,商品管理人员在系统功能中查看并维护「分类商品表」相关数据，用于业务处理与记录,分类商品,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_wap_home_salerank,wap热门销售表,9,业务人员在系统功能中查看并维护「wap热门销售表」相关数据，用于业务处理与记录,wap热门销售,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_wap_all_brand_keywords_pc,同步pc所有品牌seo表,7,业务人员在系统功能中查看并维护「同步pc所有品牌seo表」相关数据，用于业务处理与记录,同步pc所有品牌seo,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_classify_relation,分类及其关联下属维度关系表,10,业务人员在系统功能中查看并维护「分类及其关联下属维度关系表」相关数据，用于业务处理与记录,分类及其关联下属维度关系,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_activity_navigation,页面频道关联表,4,业务人员在系统功能中查看并维护「页面频道关联表」相关数据，用于业务处理与记录,页面频道关联,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_online_users,手机在线用户表,3,业务人员在系统功能中查看并维护「手机在线用户表」相关数据，用于业务处理与记录,手机在线用户,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_category,分类表,13,业务人员在系统功能中查看并维护「分类表」相关数据，用于业务处理与记录,分类,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_push_seq_no,手机消息推送序列号表,1,业务人员在系统功能中查看并维护「手机消息推送序列号表」相关数据，用于业务处理与记录,手机消息推送序列号,dct_电商系统部_mysql_优购网_p3306_src3,EXCLUDE,非业务表,L1-系统通知类,TECH-序列,EXCLUDE,一致
+mobile_db,tbl_weixin_systemmgt_user,微信订阅号后台用户登录表,7,业务人员在系统功能中查看并维护「微信订阅号后台用户登录表」相关数据，用于业务处理与记录,微信订阅号后台用户登录,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_module,页面模块表,25,业务人员在系统功能中查看并维护「页面模块表」相关数据，用于业务处理与记录,页面模块,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_cms_skintb,顶部和底部换肤表,16,业务人员在系统功能中查看并维护「顶部和底部换肤表」相关数据，用于业务处理与记录,顶部和底部换肤,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_board_commodity,模块商品表,7,商品管理人员在系统功能中查看并维护「模块商品表」相关数据，用于业务处理与记录,模块商品,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_sec_channel,秒杀(U惠购)分类表,11,业务人员在系统功能中查看并维护「秒杀(U惠购)分类表」相关数据，用于业务处理与记录,秒杀(U惠购)分类,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_push_manage,push模板,14,业务人员在系统功能中查看并维护「push模板」相关数据，用于业务处理与记录,push模板,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+mobile_db,tbl_mobile_cms_categoryshow,分类展示APP位置表,5,业务人员在系统功能中查看并维护「分类展示APP位置表」相关数据，用于业务处理与记录,分类展示APP位置,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_subject,专题表,10,业务人员在系统功能中查看并维护「专题表」相关数据，用于业务处理与记录,专题,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+mobile_db,tbl_mobile_cms_subject_details,专题详情表,9,业务人员在系统功能中查看并维护「专题详情表」相关数据，用于业务处理与记录,专题详情,dct_电商系统部_mysql_优购网_p3306_src3,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+yitian_b2c_db,tbl_systemmgt_user_role,用户角色关联,3,业务人员在系统功能中查看并维护「用户角色关联」相关数据，用于业务处理与记录,用户角色关联,dct_电商系统部_mysql_优购网_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+yitian_b2c_db,tbl_search_seo_catb2c,seo分类对照表,6,业务人员在系统功能中查看并维护「seo分类对照表」相关数据，用于业务处理与记录,seo分类对照,dct_电商系统部_mysql_优购网_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yitian_b2c_db,tbl_systemmgt_user,内部用户,22,业务人员在系统功能中查看并维护「内部用户」相关数据，用于业务处理与记录,内部用户,dct_电商系统部_mysql_优购网_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yitian_b2c_db,tbl_data_object,数据权限对象规则表,8,业务人员在系统功能中查看并维护「数据权限对象规则表」相关数据，用于业务处理与记录,数据权限对象规则,dct_电商系统部_mysql_优购网_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+yitian_b2c_db,tbl_systemmgt_group,用户组别,4,业务人员在系统功能中查看并维护「用户组别」相关数据，用于业务处理与记录,用户组别,dct_电商系统部_mysql_优购网_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yitian_b2c_db,tbl_authority_role,系统角色,5,业务人员在系统功能中查看并维护「系统角色」相关数据，用于业务处理与记录,系统角色,dct_电商系统部_mysql_优购网_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+yitian_b2c_db,tbl_user_group,用户权限组表,7,业务人员在系统功能中查看并维护「用户权限组表」相关数据，用于业务处理与记录,用户权限组,dct_电商系统部_mysql_优购网_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+yitian_b2c_db,tbl_wms_logisticslocale,配送区域设置表,16,业务人员在系统功能中查看并维护「配送区域设置表」相关数据，用于业务处理与记录,配送区域设置,dct_电商系统部_mysql_优购网_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+yitian_b2c_db,tbl_organiz_struct,组织架构,9,业务人员在系统功能中查看并维护「组织架构」相关数据，用于业务处理与记录,组织架构,dct_电商系统部_mysql_优购网_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+yitian_b2c_db,tbl_search_seo_prop,seo属性对照表,7,业务人员在系统功能中查看并维护「seo属性对照表」相关数据，用于业务处理与记录,seo属性对照,dct_电商系统部_mysql_优购网_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+yitian_b2c_db,tbl_business_evaluation,商家评价体系,11,业务人员在系统功能中查看并维护「商家评价体系」相关数据，用于业务处理与记录,商家评价体系,dct_电商系统部_mysql_优购网_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+his_db,tbl_fin_balance_bill_2016,2016年招商结算主表,40,业务人员在系统功能中查看并维护「2016年招商结算主表」相关数据，用于业务处理与记录,2016年招商结算主,dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+his_db,tbl_fin_domestic_property_2021,净发货-属性表,20,业务人员在系统功能中查看并维护「净发货-属性表」相关数据，用于业务处理与记录,净发货-属性,dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+his_db,tbl_fin_domestic_property_2022_1,净发货-属性2022年表,20,业务人员在系统功能中查看并维护「净发货-属性2022年表」相关数据，用于业务处理与记录,净发货-属性2022年,dct_电商系统部_mysql_订单系统_p3306_src1,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_crm,sys_standard,系统字典,11,业务人员在系统功能中查看并维护「系统字典」相关数据，用于业务处理与记录,系统字典,dct_零售系统部_mysql_采购管理系统_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_crm,brand_unit,品牌部表,17,业务人员在系统功能中查看并维护「品牌部表」相关数据，用于业务处理与记录,品牌部,dct_零售系统部_mysql_采购管理系统_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_crm,lookup_entry,数据字典项,18,业务人员在系统功能中查看并维护「数据字典项」相关数据，用于业务处理与记录,数据字典项,dct_零售系统部_mysql_采购管理系统_p3307_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_crm,integral_rule_fuc,功能对应积分规则组合,10,业务人员在系统功能中查看并维护「功能对应积分规则组合」相关数据，用于业务处理与记录,功能对应积分规则组合,dct_零售系统部_mysql_采购管理系统_p3307_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_crm,lookup,码表主表,11,业务人员在系统功能中查看并维护「码表主表」相关数据，用于业务处理与记录,码表主,dct_零售系统部_mysql_采购管理系统_p3307_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+be_merchandising,condition_memory,条件记忆表,8,业务人员在系统功能中查看并维护「条件记忆表」相关数据，用于业务处理与记录,条件记忆,dct_商品系统部_10_250_12_153_p3306_be_merchandising,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ai_label,user,用户表,18,业务人员在系统功能中查看并维护「用户表」相关数据，用于业务处理与记录,用户,dct_技术中台部_10_250_85_43_p3306_ai_label,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ai_label,produce_activity_node,生产活动节点表,18,业务人员在系统功能中查看并维护「生产活动节点表」相关数据，用于业务处理与记录,生产活动节点,dct_技术中台部_10_250_85_43_p3306_ai_label,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ai_label,line_process_node_instance,产线流程节点实例,54,业务人员在系统功能中查看并维护「产线流程节点实例」相关数据，用于业务处理与记录,产线流程节点实例,dct_技术中台部_10_250_85_43_p3306_ai_label,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+ai_label,organization,组织表,14,业务人员在系统功能中查看并维护「组织表」相关数据，用于业务处理与记录,组织,dct_技术中台部_10_250_85_43_p3306_ai_label,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ai_label,data_batch_relation,数据批次映射表,22,业务人员在系统功能中查看并维护「数据批次映射表」相关数据，用于业务处理与记录,数据批次映射,dct_技术中台部_10_250_85_43_p3306_ai_label,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ai_label,user_organization_relation,用户组织关联表,16,业务人员在系统功能中查看并维护「用户组织关联表」相关数据，用于业务处理与记录,用户组织关联,dct_技术中台部_10_250_85_43_p3306_ai_label,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ai_label,strategy_node_instance,策略实例表,36,业务人员在系统功能中查看并维护「策略实例表」相关数据，用于业务处理与记录,策略实例,dct_技术中台部_10_250_85_43_p3306_ai_label,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+lemai_db,tbl_resource_white_list,资源白名单配置表,10,业务人员在系统功能中查看并维护「资源白名单配置表」相关数据，用于业务处理与记录,资源白名单配置,dct_电商系统部_mysql_丽麦_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+lemai_db,tbl_task_error_msg_convert,任务处理异常信息转换表,9,业务人员在系统功能中查看并维护「任务处理异常信息转换表」相关数据，用于业务处理与记录,任务处理异常信息转换,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+be_composition,condition_memory,条件记忆表,8,业务人员在系统功能中查看并维护「条件记忆表」相关数据，用于业务处理与记录,条件记忆,dct_商品系统部_10_250_12_153_p3306_be_composition,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ai_label,label_question,问题表,13,业务人员在系统功能中查看并维护「问题表」相关数据，用于业务处理与记录,问题,dct_商品系统部_10_250_12_153_p3306_ai_label,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+ai_label,user_property,个人资产表,9,业务人员在系统功能中查看并维护「个人资产表」相关数据，用于业务处理与记录,个人资产,dct_商品系统部_10_250_12_153_p3306_ai_label,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_lmg,mall_syn,同步表,8,业务人员在系统功能中查看并维护「同步表」相关数据，用于业务处理与记录,同步,dct_零售系统部_10_250_81_66_p3307_retail_lmg,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_lmg,home_item,首页商品展示,11,商品管理人员在系统功能中查看并维护「首页商品展示」相关数据，用于业务处理与记录,首页商品展示,dct_零售系统部_10_250_81_66_p3307_retail_lmg,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_lmg,brand_logo,商品品牌LOGO配置,8,商品管理人员在系统功能中查看并维护「商品品牌LOGO配置」相关数据，用于业务处理与记录,商品品牌LOGO配置,dct_零售系统部_10_250_81_66_p3307_retail_lmg,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_lmg,qrcode_regular,二维码生成规则,17,业务人员在系统功能中查看并维护「二维码生成规则」相关数据，用于业务处理与记录,二维码生成规则,dct_零售系统部_10_250_81_66_p3307_retail_lmg,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_cps,sync_state,数据同步状态,7,业务人员在系统功能中查看并维护「数据同步状态」相关数据，用于业务处理与记录,数据同步状态,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_cps,color_group,颜色分组,8,业务人员在系统功能中查看并维护「颜色分组」相关数据，用于业务处理与记录,颜色分组,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_cps,epoque_image_simi_result,意礡图片相似度匹配结果表,7,业务人员在系统功能中查看并维护「意礡图片相似度匹配结果表」相关数据，用于业务处理与记录,意礡图片相似度匹配结果,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L3-自由长文≥1,业务事实/主数据,NORMAL,一致
+retail_cps,user_department_rel,用户与部门关系表,7,业务人员在系统功能中查看并维护「用户与部门关系表」相关数据，用于业务处理与记录,用户与部门关系,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_cps,asn_deal_pool,已异步单据处理池,18,业务人员在系统功能中查看并维护「已异步单据处理池」相关数据，用于业务处理与记录,已异步单据处理池,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_cps,lookup,码表主表,10,业务人员在系统功能中查看并维护「码表主表」相关数据，用于业务处理与记录,码表主,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_cps,bill_asn_dtl,到货单-表体,7,业务人员在系统功能中查看并维护「到货单-表体」相关数据，用于业务处理与记录,到货单-表体,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_cps,un_asn_deal_pool,异步单据处理池,18,业务人员在系统功能中查看并维护「异步单据处理池」相关数据，用于业务处理与记录,异步单据处理池,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_cps,lookup_entry,数据字典项,14,业务人员在系统功能中查看并维护「数据字典项」相关数据，用于业务处理与记录,数据字典项,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+retail_cps,quote_reason_rel,å•æ®åŽŸå› å…³è”è¡¨,11,业务人员在系统功能中查看并维护「å•æ®åŽŸå› å…³è”è¡¨」相关数据，用于业务处理与记录,å•æ®åŽŸå› å…³è”è¡¨,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_cps,base_data,基本表(配置表),8,业务人员在系统功能中查看并维护「基本表(配置表)」相关数据，用于业务处理与记录,基本表(配置表),dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+retail_cps,color_group_rel,颜色分组关系表,8,业务人员在系统功能中查看并维护「颜色分组关系表」相关数据，用于业务处理与记录,颜色分组关系,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_cps,bill_asn,到货单-表头,12,业务人员在系统功能中查看并维护「到货单-表头」相关数据，用于业务处理与记录,到货单-表头,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+retail_cps,brand_unit,品牌部表,11,业务人员在系统功能中查看并维护「品牌部表」相关数据，用于业务处理与记录,品牌部,dct_商品系统部_mysql_零售主数据系统_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+retail_cps,authority,权限表,6,业务人员在系统功能中查看并维护「权限表」相关数据，用于业务处理与记录,权限,dct_商品系统部_mysql_零售主数据系统_p3306_src,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_detail_task_label,任务明细标签表,8,业务人员在系统功能中查看并维护「任务明细标签表」相关数据，用于业务处理与记录,任务明细标签,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+be_merchandising,sales_channel_permission_rule,销售渠道权限规则配置表,10,业务人员在系统功能中查看并维护「销售渠道权限规则配置表」相关数据，用于业务处理与记录,销售渠道权限规则配置,dct_商品系统部_10_250_12_153_p3306_be_merchandising,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+lemai_db,tbl_lemai_notice_attachment,丽麦系统通知-公告附件表,7,业务人员在系统功能中查看并维护「丽麦系统通知-公告附件表」相关数据，用于业务处理与记录,丽麦系统通知-公告附件,dct_电商系统部_mysql_丽麦_p3306_src,EXCLUDE,非业务表,L1-系统通知类,AUX-附件,EXCLUDE,一致
+lemai_db,tbl_lemai_notice_page,丽麦系统通知-公告适用页面表,4,业务人员在系统功能中查看并维护「丽麦系统通知-公告适用页面表」相关数据，用于业务处理与记录,丽麦系统通知-公告适用页面,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L1-系统通知类,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+lemai_db,tbl_lemai_notice,丽麦系统通知-公告主表,14,业务人员在系统功能中查看并维护「丽麦系统通知-公告主表」相关数据，用于业务处理与记录,丽麦系统通知-公告主,dct_电商系统部_mysql_丽麦_p3306_src,NORMAL,非业务表,L1-系统通知类,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+be_merchandising,cps_plan_indicator_value,品类结构规划-已发布指标数值,21,业务人员在系统功能中查看并维护「品类结构规划-已发布指标数值」相关数据，用于业务处理与记录,品类结构规划-已发布指标数值,dct_商品系统部_10_250_12_153_p3306_be_merchandising,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+be_merchandising,cps_price_band,品类结构规划-价格带配置,12,业务人员在系统功能中查看并维护「品类结构规划-价格带配置」相关数据，用于业务处理与记录,品类结构规划-价格带配置,dct_商品系统部_10_250_12_153_p3306_be_merchandising,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+be_merchandising,sys_standard,系统字典主表,11,业务人员在系统功能中查看并维护「系统字典主表」相关数据，用于业务处理与记录,系统字典主,dct_商品系统部_10_250_12_153_p3306_be_merchandising,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+ias,bs_unit_brand_rel_cfg,组织与品牌的关系配置表,10,业务人员在系统功能中查看并维护「组织与品牌的关系配置表」相关数据，用于业务处理与记录,组织与品牌的关系配置,dct_商品系统部_10_250_81_183_p3306_ias,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+ias,bs_sys_data_dict,系统数据字典主表,11,业务人员在系统功能中查看并维护「系统数据字典主表」相关数据，用于业务处理与记录,系统数据字典主,dct_商品系统部_10_250_81_183_p3306_ias,T2,非业务表,L4-其余,规则/配置数据,T2,一致
+ias,bs_ai_model,ai模型表,10,业务人员在系统功能中查看并维护「ai模型表」相关数据，用于业务处理与记录,ai模型,dct_商品系统部_10_250_81_183_p3306_ias,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ias,bs_ai_document_image,文档图片表,12,业务人员在系统功能中查看并维护「文档图片表」相关数据，用于业务处理与记录,文档图片,dct_商品系统部_10_250_81_183_p3306_ias,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
+ias,bs_ai_extract_task_dtl,属性提取单-任务明细（商品范围）,10,商品管理人员在系统功能中查看并维护「属性提取单-任务明细（商品范围）」相关数据，用于业务处理与记录,属性提取单-任务明细（商品范围）,dct_商品系统部_10_250_81_183_p3306_ias,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+ias,bs_ai_extract_group,属性提取单-属性分组定义,14,业务人员在系统功能中查看并维护「属性提取单-属性分组定义」相关数据，用于业务处理与记录,属性提取单-属性分组定义,dct_商品系统部_10_250_81_183_p3306_ias,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+ias,bs_pro_keyword_seg_rel,商品和热搜词分词关系表,14,商品管理人员在系统功能中查看并维护「商品和热搜词分词关系表」相关数据，用于业务处理与记录,商品和热搜词分词关系,dct_商品系统部_10_250_81_183_p3306_ias,NORMAL,业务表,L2-受控标识≥3,业务事实/主数据,NORMAL,一致
+ias,bs_sys_enum_dict,百识系统枚举值字典表,12,业务人员在系统功能中查看并维护「百识系统枚举值字典表」相关数据，用于业务处理与记录,百识系统枚举值字典,dct_商品系统部_10_250_81_183_p3306_ias,T2,业务表,L2-受控标识≥3,规则/配置数据,T2,一致
+ias,bs_ai_extract_group_prompt,属性提取单-属性分组提示词,8,业务人员在系统功能中查看并维护「属性提取单-属性分组提示词」相关数据，用于业务处理与记录,属性提取单-属性分组提示词,dct_商品系统部_10_250_81_183_p3306_ias,NORMAL,非业务表,L4-其余,业务事实/主数据,NORMAL,R-A34b R-A19仅信号不裁决
