@@ -81,8 +81,12 @@ rec('C1','同族序3／序4 承载位口径一致','True',str(('模板物理表�
     '否＝同族两种口径并存：序3 走「模板物理表名列多一行」(L4新增 H 列)、序4 走「L5 取主表同型 51 行」(L5 L 列)；两行 L4决策同为「沿用存量（在册）」，按 R-A47 应同走 L5 L 列。序3 属本单派单明文禁改面（「不要动序3」）→ 记观察，不记本单必改，待 ADJ-69 一次性裁定')
 rec('C2','并行提交数（除本提交；R-U19 自报数核）',7,len([c for c in subprocess.run(['git','rev-list','6ec2b0e..bdef042'],capture_output=True,text=True).stdout.split() if c])-1,
     '交付写「另有 6 个」，实测 7（含 bdef042 共 8）；逐条核无一触碰本单两件（2be27eb 仅动 l4-merge SKILL.md）→ 自报数偏差（次要）')
-rec('C3','工作树第三种变体是否进入任何提交','False',str(bool(subprocess.run(['git','log','--all','-S物理表名走 L5 行 L 列承载','--oneline'],capture_output=True,text=True).stdout.strip())),
+# C3 限定在产物文件路径内检索（防自指：本记录脚本自身含该串，纳入全库检索会把 QC 记录提交误判为「变体已入库」）
+c3=subprocess.run(['git','log','--all','-S物理表名走 L5 行 L 列承载','--oneline','--',P],capture_output=True,text=True).stdout.strip()
+rec('C3','工作树第三种变体是否进入本件产物提交（检索面限定 %s）'%P.split('/')[-1],'False',str(bool(c3)),
     'R-U17 情形成立：工作树序4 第三种写法未入任何提交；本裁定全程 git show 取证，未读工作树')
+# 守卫说明：本记录全部数字由本脚本现算；「重跑==落盘」由外置双跑 diff 证明
+# （见同目录 抽检记录_MUL-260_重跑核对.txt，命令：python3 本脚本 > /tmp/x.csv && diff /tmp/x.csv 本记录）
 s6t=show('bdef042',S6).decode('utf-8-sig'); s8t=show('bdef042',S8).decode('utf-8-sig'); zst=show('bdef042',ZS).decode('utf-8-sig')
 stale=('按 R-A35 A1 判 EXCLUDE' in s6t) or ('（时点副本·R-A35 A1）' in s8t) or ('（时点副本·R-A35 A1）' in zst)
 rec('C4','下游 S6/S8 面与本件序4 同向（无「R-A35 A1 判 EXCLUDE」残留）','False',str(stale),
