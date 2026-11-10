@@ -89,7 +89,7 @@ def main():
     k5 = [k(r) for r in s5]
     kz = [k(r) for r in zh]
     rec("G1", "S5 数据行数", 250, len(s5), len(s5) == 250)
-    rec("G1", "暂缓清单数据行数", 222, len(zh), len(zh) == 222)
+    rec("G1", "暂缓清单数据行数", 223, len(zh), len(zh) == 223)
     rec("G1", "S5 键唯一", "dup=0", f"dup={len(k5)-len(set(k5))}", len(k5) == len(set(k5)))
     rec("G1", "暂缓清单键唯一", "dup=0", f"dup={len(kz)-len(set(kz))}", len(kz) == len(set(kz)))
 
@@ -102,9 +102,9 @@ def main():
     s2only = k2 - set(k5)
     s4d = s2only & k4
     ex = ex5 | (s2only - s4d)
-    rec("G2", "模板承载", 54, len(tmpl), len(tmpl) == 54)
+    rec("G2", "模板承载", 53, len(tmpl), len(tmpl) == 53)
     rec("G2", "S4 直判", 16, len(s4d), len(s4d) == 16)
-    rec("G2", "暂缓", 181, len(hold), len(hold) == 181)
+    rec("G2", "暂缓", 182, len(hold), len(hold) == 182)
     rec("G2", "EXCLUDE（S5内∪S2独有非S4）", 41, len(ex), len(ex) == 41,
         f"S5内={len(ex5)} S2独有非S4={len(s2only-s4d)}")
     tot = len(tmpl) + len(s4d) + len(hold) + len(ex)
@@ -120,9 +120,9 @@ def main():
     import collections
     c5 = collections.Counter(r["清单处置类"] for r in zh)
     mis = [r for r in zh if (r["处置类"] == "NORMAL") != (r["清单处置类"] == "暂缓")]
-    rec("G3", "清单处置类分解", "暂缓181/EXCLUDE41",
+    rec("G3", "清单处置类分解", "暂缓182/EXCLUDE41",
         f"暂缓{c5.get('暂缓',0)}/EXCLUDE{c5.get('EXCLUDE',0)}",
-        c5.get("暂缓", 0) == 181 and c5.get("EXCLUDE", 0) == 41)
+        c5.get("暂缓", 0) == 182 and c5.get("EXCLUDE", 0) == 41)
     rec("G3", "两列同行映射一致", 0, len(mis), len(mis) == 0,
         [(r["数据库名"], r["表英文名称"]) for r in mis[:5]])
 
@@ -346,6 +346,23 @@ def main():
             badfk.append((r["序号"], m.group(1), {"本表主键冒充": own_pk, "字段不存在": missing}))
     rec("N13", "关系型行『双外键』字段名须为双侧实体键（非本表主键）", 0, len(badfk),
         len(badfk) == 0, badfk)
+
+    # N14 红线扫描时序：判据须在全部字段改写完成后求值（禁「先扫描后改写」）
+    _r_before = re.search(r"b_all,\s*u_all,\s*ns_all\s*=\s*redline_scan\(OUT\)", exec_src)
+    _wr_idx = exec_src.find("wr(P + 'S5_SP3终裁结果_第2.3批.csv'")
+    _scan_idx = _r_before.start() if _r_before else -1
+    _rewrites = [(m.start(), m.group(0)[:50]) for m in
+                 re.finditer(r"\[\'证据（E1-E4）\'\]\s*=\s*", exec_src)]
+    _late = [w for w in _rewrites if _scan_idx < w[0] < _wr_idx]
+    rec("N14", "红线扫描须晚于证据字段的最后一次改写", "无晚于扫描的改写",
+        f"{len(_late)} 处", len(_late) == 0, _late[:3])
+
+    # N15 R-A56 两口径须双向同归一（对称归一·禁单侧）
+    _sem_line = re.search(r"best = max\(\(\(_r56_jac\([^\n]*\)", exec_src)
+    _one_sided = bool(_sem_line and re.search(r"_r56_jac\(en_n,\s*v\['en'\]", _sem_line.group(0)))
+    rec("N15", "R-A56 S_sem 两侧同归一（禁单侧）", "两侧归一",
+        ("单侧（候选侧未归一）" if _one_sided else "两侧归一"), not _one_sided,
+        (_sem_line.group(0)[:90] if _sem_line else "未找到 S_sem 计算行"))
 
     # ---------- 汇总 ----------
     fails = [r for r in results if r["verdict"] == "FAIL"]
