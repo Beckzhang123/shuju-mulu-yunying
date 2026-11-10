@@ -169,19 +169,34 @@ def fix_d_v1():
         "L4新增|拼多多评价信息|tbl_pdd_reviews", f"整行删除；序号重编 1..{n}（49 L4＋449 L5＝498）",
         "ADJ-116 商品评价不新建；真源=跨域面@0027bc0（498行）")
 
-# ---------- 修复①：交付L3 按真源重出（删商品评价行） ----------
+# ---------- 修复①：交付L3 按真源重出（删商品评价行＋对真源逐格同步，A20 逃逸面） ----------
 def fix_d_l3():
     wb = load(D_L3); ws = wb["L3变更申请明细"]
     hit = [r for r in range(2, ws.max_row + 1) if str(ws.cell(r, 4).value) == "商品评价"]
-    if not hit and ws.max_row == 20:
-        return
-    assert len(hit) == 1, f"交付L3 商品评价行命中 {len(hit)}"
-    r0 = hit[0]
-    ws.delete_rows(r0, 1)
-    wb.save(D_L3)
-    rec("必改1", "交付/L3变更申请_第2.2批.xlsx", f"第{r0}行",
-        "新增|零售|电商运营|商品评价", "整行删除；L3件＝2行",
-        "ADJ-116 商品评价不新建；真源=跨域面@0027bc0（2行）")
+    if hit:
+        assert len(hit) == 1, f"交付L3 商品评价行命中 {len(hit)}"
+        r0 = hit[0]
+        ws.delete_rows(r0, 1)
+        rec("必改1", "交付/L3变更申请_第2.2批.xlsx", f"第{r0}行",
+            "新增|零售|电商运营|商品评价", "整行删除；L3件＝2行",
+            "ADJ-116 商品评价不新建；真源=跨域面@0027bc0（2行）")
+    # R3 必改2：与真源 0027bc0 逐格同步（首轮在旧交付件删行、未按真源重出，I2 缺尾段 124 字）
+    src = head_wb(F_L3)
+    fixed = 0
+    for sn in wb.sheetnames:
+        wa, wsb = wb[sn], src[sn]
+        mr, mc = max(wa.max_row, wsb.max_row), max(wa.max_column, wsb.max_column)
+        for r in range(1, mr + 1):
+            for c in range(1, mc + 1):
+                a, b = wa.cell(r, c).value, wsb.cell(r, c).value
+                if a != b:
+                    wa.cell(r, c).value = b
+                    rec("必改1·R3返工", "交付/L3变更申请_第2.2批.xlsx", f"{sn}!{wa.cell(r, c).coordinate}",
+                        str(a), str(b),
+                        "QC R3 必改2：首轮 fix_d_l3 在旧交付件 delete_rows 未按真源重出该行（自证件缺 A20 逃逸）；按真源 0027bc0 逐格补齐")
+                    fixed += 1
+    if fixed:
+        wb.save(D_L3)
 
 # ---------- 修复②③④：卷2 两路径（删15孤儿L5＋14格规范化＋C条刷新） ----------
 def fix_v2(path, tag):
@@ -197,6 +212,17 @@ def fix_v2(path, tag):
             "拼多多评价信息 15 行 L5（id/platform_shop_name/order_no/review_content/item_title/item_id/item_color/item_size/buyer_nickname/review_time/review_image/seller_reply_Content/add_review_content/create_time/update_time）",
             "整段删除；序号重编 1..475", "R-N35：其 L4 行已判不建（ADJ-116），孤儿 L5 必须同删")
         pend.append("del15")
+    # R3 必改1：序号自1起连续（首轮 delete_rows 后漏调 renumber，A19 逃逸面）
+    nums = [ws.cell(r, 1).value for r in range(2, ws.max_row + 1)]
+    if nums != list(range(1, len(nums) + 1)):
+        bads = [i for i in range(len(nums)) if nums[i] != i + 1]
+        b0 = bads[0]
+        renumber(ws)
+        rec("必改2·R3返工", f"{tag}/L4L5变更申请_第2.2批_卷2.xlsx", "变更申请明细!A列",
+            f"序号 {nums[0]}..{nums[b0 - 1]} 断点后 {nums[b0]}..{nums[-1]}（n={len(nums)}，max={max(nums)}）",
+            "序号自1起重编 1..475 连续全数值",
+            "QC R3 必改1（R-N26 每卷各自自1起连续）；首轮 fix_v2 删行后漏调 renumber（fix_d_v1 有调而 fix_v2 缺），自证件缺 A19 逃逸")
+        pend.append("renum")
     # 14格规范化
     for l4, en, newn, desc in NAMES14:
         rs = [r for r in range(2, ws.max_row + 1)
@@ -333,6 +359,7 @@ def fix_s5():
 
 # ================= 主流程 =================
 BASELINE = "7822573"   # 派发时 HEAD（R-U8：钉时点常量，禁用 HEAD 动态引用）
+R3BASE = "8a12f0e"     # R3 判定 FAIL 的缺陷态（QC 留证 commit，bundle 内可达）
 
 def head_bytes(path):
     import subprocess
@@ -406,6 +433,29 @@ def build_records():
                           ("sys_region_department", "4.不过（纯系统执行态/无业务主体）", "4.通过（一条记录＝某部门归某区域，业务可识别实例成立）")]:
         recs.append(["必改7", "跨域产物/S5_L4回炉判定_第2.2批.csv", f"L4名={tbl}｜段2六问逐项实测 第4问",
                      old, new, "QC R2 必改7：与其自身「保留」结论冲突；只改说明列，判定列（新结论=保留）零改动"])
+    # R3 返工 delta（前值＝QC 判 FAIL 的缺陷态 R3BASE=8a12f0e，禁手填）
+    for p, tag in [(D_V2, "交付"), (F_V2, "跨域")]:
+        import subprocess as _sp
+        _b = _sp.run(["git", "show", f"{R3BASE}:{p}"], capture_output=True).stdout
+        _w = openpyxl.load_workbook(io.BytesIO(_b))["变更申请明细"]
+        ns = [_w.cell(r, 1).value for r in range(2, _w.max_row + 1)]
+        bads = [i for i in range(len(ns)) if ns[i] != i + 1]
+        cur = load(p)["变更申请明细"]
+        cn = [cur.cell(r, 1).value for r in range(2, cur.max_row + 1)]
+        recs.append(["必改2·R3返工", f"{tag}/L4L5变更申请_第2.2批_卷2.xlsx", "变更申请明细!A列",
+                     f"序号 {ns[0]}..{ns[bads[0] - 1]} 断点后 {ns[bads[0]]}..{ns[-1]}（n={len(ns)}，max={max(ns)}）" if bads else f"序号 1..{len(ns)} 连续",
+                     f"序号 1..{len(cn)} 连续全数值" if cn == list(range(1, len(cn) + 1)) else "仍不连续（异常）",
+                     "QC R3 必改1（R-N26）；首轮删行后漏调 renumber，A19 逃逸面已补进 verify()"])
+    _b = _sp.run(["git", "show", f"{R3BASE}:{D_L3}"], capture_output=True).stdout
+    _w = openpyxl.load_workbook(io.BytesIO(_b))["L3变更申请明细"]
+    _cur = load(D_L3)["L3变更申请明细"]
+    for r in range(1, max(_w.max_row, _cur.max_row) + 1):
+        for c in range(1, max(_w.max_column, _cur.max_column) + 1):
+            a, b = _w.cell(r, c).value, _cur.cell(r, c).value
+            if a != b:
+                recs.append(["必改1·R3返工", "交付/L3变更申请_第2.2批.xlsx", f"L3变更申请明细!{_cur.cell(r, c).coordinate}",
+                             str(a), str(b),
+                             "QC R3 必改2：首轮在旧交付件删行未按真源 0027bc0 重出该行（A20 逃逸面已补进 verify()）；按真源逐格补齐"])
     return recs
 
 def write_records():
@@ -555,6 +605,19 @@ def verify():
                         for c in range(1, max(A.max_column, B.max_column) + 1))
     out["卷3同构"] = same3
     assert all(same3.values())
+    # A19（QC R3 逃逸面补）：逐卷逐路径 序号==1..n 连续全数值
+    a19 = {}
+    for p in (D_V1, F_V1, D_V2, F_V2, D_V3):
+        wsx = load(p)["变更申请明细"]
+        ns = [wsx.cell(r, 1).value for r in range(2, wsx.max_row + 1)]
+        ok = ns == list(range(1, len(ns) + 1)) and all(isinstance(x, (int, float)) for x in ns)
+        a19[os.path.basename(p) + ("@交付" if p.startswith(DEL) else "@跨域")] = "连续1..%d✓" % len(ns) if ok else f"断点：{ns[:3]}...{ns[-3:]}"
+        assert ok, f"A19 失败 {p}"
+    out["A19序号连续性"] = a19
+    # A20（QC R3 逃逸面补）：交付L3 与真源 0027bc0 逐格比对
+    d3 = cmp_wb(D_L3, F_L3, ["L3变更申请明细", "填写说明", "L3识别原则"])
+    out["A20交付L3对真源逐格差异"] = d3
+    assert d3 == 0, f"A20 失败：交付L3 对真源差异 {d3} 格"
     # C条（必改4）5 处全在位：卷1/卷2 两路径＋卷3
     cnew = "按库实例出行 L4 49 行 / L5 956 行"
     cold = "L4 50 行 / L5 767 行"
