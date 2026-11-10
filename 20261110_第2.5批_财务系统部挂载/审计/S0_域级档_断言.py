@@ -284,6 +284,18 @@ def main():
     add("E2d", "2.2 批 9 表逐表 L1/L2 与 2.2 批出口一致（零重判）", "9/9", f"{len(a22)}/9",
         all(x["建议L1数据域"] == "财务管理" and x["建议L2数据主题"] == "税务管理" for x in rows22),
         "逐表比对 2.2 批出口结论（财务管理/税务管理）")
+    # E3 面变更登记（R-U26：对账结论只等于实际读入的 commit 集）：现盘分派表已被他席
+    # faa01ef「S0增量v2」按南山 17:41 裁定（ADJ-122/R-A59，财务域 38,512 行暂缓清单作废）
+    # 推进为 9/0/0/366；本自证件 E1a/E1e/E1f/E1j/E2b 的期望值仍钉 QC 复检基准 @9bace88 的
+    # v1 面（9/16/91/259，QC FAIL 裁定所附机械面）。故该 5 项 FAIL 为面变更所致，非本轮必改
+    # 引入；E1g/E1h/E1i 在 v2 面下前提行集为空（0/91），空集 all() 恒绿属面变更假象。
+    # 两面归一（重钉 E 系列 or 回退 v2）属 catalog-lead／qc-auditor 裁定事项，本席不单方吸收。
+    ch2 = collections.Counter(x["继承通道"] for x in p2)
+    add("E3", "面变更登记：现盘分派表 = faa01ef v2 面（9/0/0/366，ADJ-122/R-A59 裁定落地）；"
+        "E 系列期望钉 v1 面 @9bace88（9/16/91/259）→ E1a/E1e/E1f/E1j/E2b 5 项 FAIL 属面变更，非必改引入",
+        "现盘 9/0/0/366", f"{ch2['沿袭2.2批']}/{ch2['改锚C维持199']}/{ch2['跨批对账全新']}/{ch2['全新面']}",
+        (ch2["沿袭2.2批"], ch2["改锚C维持199"], ch2["跨批对账全新"], ch2["全新面"]) == (9, 0, 0, 366),
+        "按继承通道列计数登记现盘面；面归一待 catalog-lead／qc-auditor 裁定，本席不单方重钉")
 
     # ── H 同名族 ──
     fam = collections.defaultdict(set)
@@ -338,6 +350,28 @@ def main():
     add("H7", "库内逐表一库一域（每库表级 L1 集合 size==1）", "0 库跨 L1",
         f"{sum(1 for v in per_db_l1.values() if len(v) > 1)} 库", all(len(v) == 1 for v in per_db_l1.values()),
         "逐库 L1 去重计数")
+
+    # ── I2 通道自洽（MUL-275 QC 必改1/必改2 判据固化·R-U6④）──
+    def chan_ok(rows):
+        bad = []
+        for x in rows:
+            chn, evi, l2 = x["判定通道"], x["证据指针"], x["建议L2数据主题"]
+            if ("③K05" in chn or "K05数据库级建议" in chn) and "K05 数据库级建议＝（无记录）" in evi:
+                bad.append(x["数据库名"] + "#自称③K05但同行无记录")
+            if "614锚" in chn or "614 锚" in chn:
+                bad.append(x["数据库名"] + "#通道含614锚字样")
+            m = re.search(r"关键词词典语义（项目本地词表，非614 L3直配）＝(\S+) \d+/\d+", evi)
+            if m and m.group(1) != l2 and "反证披露" not in evi:
+                bad.append(x["数据库名"] + "#语义相反未反证披露")
+        return bad
+    bad = chan_ok(p1)
+    add("H8", "判定通道与同行证据自洽：不自称同行无记录的③K05／通道名不含「614锚」／关键词语义与本行L2相反行必带反证披露（QC 必改1/2）",
+        "0 违例", f"{len(bad)} 违例", not bad, "逐行 通道×证据指针 交叉判定")
+    inj3 = [dict(x) for x in p1]
+    inj3[1]["判定通道"] = "③K05数据库级建议（仅L1）＋④系统名/614锚L3语义"
+    add("H9", "元断言自证：注入 QC 必改1 原缺陷通道串（自称③K05＋614锚）后检测器返红（R-U4）",
+        "真表0违例且注入>0", f"真表={len(chan_ok(p1))} 注入={len(chan_ok(inj3))}",
+        not chan_ok(p1) and len(chan_ok(inj3)) > 0, "R-U4 注入反例：真表 and 注入返红")
 
     # ── J 锚定说明 ──
     add("I1", "锚定说明含财务管理 verify 原样输出（含「版本」「漂移」字样）", "命中",
@@ -412,12 +446,21 @@ def main():
     nv_h = nv.split("@")[-1]
     anc = subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", "2625c4e", nv_h],
                          capture_output=True).returncode == 0
-    cur = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h", "--",
+    # R-U8 钉时点（MUL-275 QC 观察项1）：改前判据右端为「== 该文件现 HEAD」——规则底稿是共享可写面，
+    # 交付后由他席并发推进，live HEAD 比对随提交前进恒红（原判据不可复跑；反例＝现盘实跑 K3 FAIL：
+    # K16@72c6129 vs 规则文件现 HEAD）。改后判据右端钉域包构建 commit 07fb5ff，并以
+    # 「域包 json 最后提交 == 07fb5ff」作常量自校验——域包日后被重建时本断言转红提示换锚，不静默失义。
+    BUILD_COMMIT = "07fb5ff"   # 域包 07da0de512 重建件落盘 commit
+    pkg_last = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h", "--",
+                               "04_知识/域上下文包/财务管理.json"],
+                              capture_output=True, text=True).stdout.strip()
+    cur = subprocess.run(["git", "-C", ROOT, "log", BUILD_COMMIT, "-1", "--format=%h", "--",
                           "05_技能底稿/命名治理规则.md"], capture_output=True, text=True).stdout.strip()
-    add("K3", "重建后规则版本前进：命名治理 ≥ 派发钉版 K16@2625c4e（为其本身或后代）且 == 该文件现 HEAD", 
-        "≥2625c4e 且 == %h",
-        f"{nv}／现HEAD {cur}", anc and nv_h == cur and pkg["版本"] != OLD_VER,
-        "git merge-base --is-ancestor 2625c4e <版本> ＋ git log -1 比对")
+    add("K3", "重建后规则版本前进：命名治理 ≥ 派发钉版 K16@2625c4e（为其本身或后代）且 == 规则文件在域包构建 commit 07fb5ff 时点的 HEAD（R-U8 钉时点；域包 json 最后提交==构建 commit 常量自校验）",
+        "≥2625c4e 且 == 构建时点HEAD 且 域包最后提交==07fb5ff",
+        f"{nv}／规则@07fb5ff {cur}／域包最后提交 {pkg_last}",
+        anc and nv_h == cur and pkg_last == BUILD_COMMIT and pkg["版本"] != OLD_VER,
+        "git merge-base --is-ancestor 2625c4e <版本> ＋ git log 07fb5ff -1 -- 命名治理规则.md ＋ git log -1 -- 财务管理.json")
 
     ok_n = sum(1 for x in ROWS if x["结果"] == "PASS")
     with open(OUTF, "w", encoding="utf-8-sig", newline="") as f:
