@@ -183,8 +183,9 @@ ck("B4-4", "R-A42：时点副本字段全部补挂主表 L4（带 R-A42 标记�
    and all(r["归属L3"] != "不适用" for r in _his_rows),
    f">0 且全带 {_mark}", f"{len(_his_rows)} 行／无标记 {sum(1 for r in _his_rows if _mark not in r['归属说明/引用口径'])}")
 _bizcnt2 = sum(1 for r in ATTR if r["归属类型"] == "业务属性")
+_l5 = len({(r["归属L4"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"})
 ck("B4-5", f"业务属性计数与去库口径结构一致（逐库 {_bizcnt2}，去库必小于逐库；R-A42 后非旧 429）",
-   _bizcnt2 > 0 and len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"}) < _bizcnt2,
+   _bizcnt2 > 0 and _l5 < _bizcnt2,
    "逐库>去库>0", _bizcnt2)
 
 # B5 概念模型
@@ -205,7 +206,7 @@ ck("B6-2", "SP3 终裁 12 行表名 ⊆ S4 转S5 清单表名", {r["表英文名
 ck("B6-3", "SP3 新建 L3 在概念模型 7 对象表中出现", "渠道档案" in CONCEPT, "True", "True")
 _l4row = re.search(r"\| L4 新增 \| \*\*(\d+)\*\* \|", REVIEW)
 _l5row = re.search(r"\| L5 新增 \| \*\*(\d+)\*\* \|", REVIEW)
-_l5real = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"})
+_l5real = len({(r["归属L4"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"})
 ck("B6-4", "正文 S8 容量表 L4/L5 行为实测整数（非占位），且与去库实测一致",
    bool(_l4row) and bool(_l5row) and int(_l5row.group(1)) == _l5real and int(_l4row.group(1)) >= 1,
    f"L5={_l5real}", f"L4={_l4row.group(1) if _l4row else 'NA'}/L5={_l5row.group(1) if _l5row else 'NA'}")
@@ -264,8 +265,8 @@ for r in _refs:
 ck("B7-6", "引用目标括注中文名与 614 实际中文属性名一致（独立复算）",
    not _cnbad, "0 不符", _cnbad[:5] or "0")
 
-_l5 = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"})
-ck("B7-4", "L5 新增（模板去库口径）独立复算与正文一致", _l5 == _l5real, _l5real, _l5)
+_l5 = len({(r["归属L4"], r["字段英文名"]) for r in ATTR if r["归属类型"] == "业务属性"})
+ck("B7-4", "L5 新增按 (L4,属性名) 口径独立复算与正文一致（R-A47：副本不新增 L5 行）", _l5 == _l5real, _l5real, _l5)
 ck("B7-5", "SP3-C1 依据含 S3/S4 分源标注且含双宿主裁决",
    "S3候选1" in REVIEW or "S3 候选1" in REVIEW, "已标注", "已标注")
 

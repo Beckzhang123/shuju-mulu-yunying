@@ -28,6 +28,7 @@ import sys
 BASE = "/home/knodo/catalog-workspace"
 TASK = "20261109_第2.1批_零售ISP挂载"
 BL_S1 = "1b205f1"
+BL_S2 = "fccdb82"   # S2_表画像 被 MUL-253（R-A46 九行副本定性）改 9 行；本单按新版读入并申报（A0-3b）
 BL_S4 = "0e54011"
 CAT_XLSX = f"{BASE}/04_知识/平台四目录/业务目录.xlsx"
 OBJ_XLSX = f"{BASE}/04_知识/平台四目录/业务对象20261105.xlsx"
@@ -50,7 +51,7 @@ def load_csv(rev, path):
 
 
 S1 = load_csv(BL_S1, f"{TASK}/产物/S1_注释补全.csv")
-S2 = load_csv(BL_S1, f"{TASK}/产物/S2_表画像.csv")
+S2 = load_csv(BL_S2, f"{TASK}/产物/S2_表画像.csv")
 S3 = load_csv(BL_S1, f"{TASK}/产物/S3_L4归属候选.csv")
 S4 = load_csv(BL_S4, f"{TASK}/产物/S4_L3判定.csv")
 S4_OLD = load_csv("1b205f1", f"{TASK}/产物/S4_L3判定.csv")
@@ -315,13 +316,14 @@ FAMILIES = [
      ["ic_channel_lock", "ic_channel_lock_book"],
      "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
      "库存态＋流水同主键（渠道+分配池+SKU+细分标识），在册登记 2/2；与预售族以「预售/现货」动作与专属字段（预售核销量 vs 现货锁库量）区分",
-     "3 对 _his 表族（ic_channel_lock_his／ic_channel_lock_book_his 各 3 库）字段集与主表 diff=0 → 按 R-A42 各自成行挂本 L4（不新建 L4），模板物理表名列各多一行"),
+     "3 对 _his 表族（ic_channel_lock_his／ic_channel_lock_book_his 各 3 库）字段集与主表 diff=0 → 按 R-A42 各自成行挂本 L4（不新建 L4）；"
+     "本 L4 为沿用存量，按 R-A47 副本物理表名走**已有 L5 行的 L 列**承载，不新增 L4/L5 行"),
     ("分配池共享设置", "库存分配池",
      ["ic_sharing_ratio_brand"],
      "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
      "与在册「分配池共享设置」属性集 jac=0.941（16/17 同，唯一差异 update_user_id），实体在册物理表为 ic_sharing_ratio_sku/_his（SKU 口径），"
      "本表为 BRAND 口径分片 → 同一实体（品牌年份季节共享比例），沿用在册名",
-     "ic_sharing_ratio_brand_his（3 库）diff=0 → 同上，并入本 L4 物理表口径并判 EXCLUDE"),
+     "ic_sharing_ratio_brand_his（3 库）diff=0 → 按 R-A42 各自成行挂本 L4（R-A35 排除口径已废止），物理表名走 L5 行 L 列承载（R-A47）"),
     ("商品转换对照信息", "商品（电商）",
      ["ic_item_match", "ic_item_match_20240319"],
      "新建（S4 已定名·R-N5 通过）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C Y",
@@ -391,7 +393,7 @@ FAMILIES = [
      ["ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his"],
      "不立 L4（R-A42：副本各自成行挂主表 L4，本行仅留存差异证据，不再独立 L4）", "挂主表 L4（见各行 R-A42处置）", "A —/ B —/ C —",
      "3 个时点副本族 ×3 库 =9 物理行，与在册主表字段集 diff=0（逐库实测 26/26、34/34、17/17）→ 按 R-A42 各自成行挂主表 L4，"
-     "不参与 L4/L5 行数（S8 容量影响=0）",
+     "主表 L4 均为沿用存量，按 R-A47 副本表名走 L5 行 L 列承载（模板口径 77 次），**不新增 L4/L5 行**（S8 容量影响=0）",
      "本行即 3 对 _his 的结论行（主表口径已并入第 3 行「渠道现货锁库结果」与第 4 行「分配池共享设置」）"),
 ]
 
@@ -757,24 +759,41 @@ def md_review():
     _new_set = {r["表英文名称"] for r in attr_rows if r["归属L4"] in _new_names}
     _new_set.discard("ic_item_match_20240319")
     _l4_rows_n = len(_new_set)
-    _l5_all = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in attr_rows
-                   if r["归属类型"] == "业务属性"})
-    _l5_new = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in attr_rows
+    # L5 行键＝(L4, 属性名)——模板 L5 新增行 1 属性 1 行，物理表不参与键（QC 第七轮 FAIL@eafc029 + R-A47②）
+    # R-A47②「副本物理表名承载位＝L5 行 L 列」，副本**不新增 L5 行**（副本 28 组 (L4,字段) 全被主表覆盖）
+    _l5_all = len({(r["归属L4"], r["字段英文名"]) for r in attr_rows if r["归属类型"] == "业务属性"})
+    _l5_new = len({(r["归属L4"], r["字段英文名"]) for r in attr_rows
                    if r["归属类型"] == "业务属性" and r["归属L4"] in _new_names})
+    # R-A47 两级口径：模板(去库) / S5实例(含库)，禁相加、禁互换
+    _his_all = [r for r in attr_rows if r["表英文名称"].endswith("_his")]
+    _ra47_tpl = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in _his_all})
+    _ra47_inst = len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in _his_all})
     L.append(f"**净效果**：本批实 L4 共 **{len(l4_rows) - 1} 个**（在册沿用 5＋S4 定名新建 6＋SP3 终裁新建 4），"
              f"L3 落 **{len(L3_SET)} 个对象**（6 在册＋1 新建）。\n")
-    L.append("**S8 两模板行数（统一按模板口径：`L4L5变更申请` 12 列无「数据库名」列，行数按 (L4, 物理表名) 去重）**：\n")
+    L.append("**S8 两模板行数（模板口径：`L4L5变更申请` 12 列无「数据库名」列；**L5 新增行键＝(L4, 属性名)**，物理表不参与键）**：\n")
     L.append("| 模板面 | 行数 | 口径 |")
     L.append("|---|---|---|")
     L.append(f"| L3 变更 | **1** | 渠道档案新建（1 L3 1 行）|")
-    L.append(f"| L4 新增 | **{_l4_rows_n}** | {len(_new)} 个新 L4 × 按表拆行；`_his` 9 行不出行、快照 `ic_item_match_20240319` 并入主表 L4 不出行 |")
-    L.append(f"| L5 新增 | **{_l5_all}** | `归属类型=业务属性` 按 (L4,表名,字段) 三库去重；逐库原始行 {sum(1 for r in attr_rows if r['归属类型'] == '业务属性')} 行，跨库完全重复已合并 |")
+    L.append(f"| L4 新增 | **{_l4_rows_n}** | {len(_new)} 个新 L4 × 按表拆行；时点副本不新建 L4；快照 `ic_item_match_20240319` 并入主表 L4 |")
+    L.append(f"| L5 新增 | **{_l5_all}** | `归属类型=业务属性` 按 **(L4, 属性名)** 去重（逐库原始 {sum(1 for r in attr_rows if r['归属类型'] == '业务属性')} 行）；"
+             f"**时点副本不新增 L5 行**——其 (L4,字段) 组全被主表覆盖，按 R-A47 走已有 L5 行的 L 列承载 |")
     L.append(f"| **合计** | **{1 + _l4_rows_n + _l5_all}** | 远低于容量 499，**无分卷风险** |")
     L.append("")
-    L.append(f"> 口径说明（防三处互斥）：①逐库口径（{sum(1 for r in attr_rows if r['归属类型'] == '业务属性')} 行业务属性）**仅用于 S5 内部属性归属自证**，不是模板行数——"
-             f"模板无库列，同 L4／同表／同字段在 3 库重复填写会在模板里产生 {sum(1 for r in attr_rows if r['归属类型'] == '业务属性') - _l5_all} 行重复；"
-             f"②全场唯一口径＝上表去库口径（L3 {1}＋L4 {_l4_rows_n}＋L5 {_l5_all}＝{1 + _l4_rows_n + _l5_all}）；③S8 交接件须引用本表。\n")
-    L.append(f"新 L4 的 L5 业务属性 {_l5_new} 行（去库口径）；另 引用属性 {sum(1 for r in attr_rows if r['归属类型'] == '引用属性')}／"
+    L.append("**时点副本承载位（R-A42＋R-A47 两级口径，禁相加禁互换）**：\n")
+    L.append("| 口径 | 定义 | 本批实测 | R-A47 基准 |")
+    L.append("|---|---|---|---|")
+    L.append(f"| ① 模板口径 | (L4, 副本表名, 字段英文名) 去重 | **{_ra47_tpl}**（26/34/17）| 77 |")
+    L.append(f"| ② S5 实例口径 | (库, 副本表名, 字段英文名) | **{_ra47_inst}**（78/102/51）| 231 |")
+    L.append("")
+    L.append("> 副本物理表名的承载位＝该 L4 下**已有** L5 新增行的 `变更原因说明`（L 列），逐行含 `库.副本表名.字段英文名`；"
+             "L 列三副本表名出现次数合计须 == **77**（模板口径）。两级数是同一批副本的两种计数，**禁相加、禁互换**。\n")
+    L.append("> 口径说明（防三处互斥）：①逐库业务属性行（"
+             f"{sum(1 for r in attr_rows if r['归属类型'] == '业务属性')}）**仅用于 S5 内部属性归属自证**，不是模板行数；"
+             f"②模板 L5 行键为 (L4, 属性名)＝{_l5_all}——若误按 (L4,表,字段) 计会得 "
+             f"{len({(r['归属L4'], r['表英文名称'], r['字段英文名']) for r in attr_rows if r['归属类型'] == '业务属性'})} 行，"
+             "其中含同一 L4 下多张物理表同名字段的重复行（本批 60 组），是**口径串档**；③全场唯一口径＝上表合计 "
+             f"{1 + _l4_rows_n + _l5_all}；④S8 交接件须引用本表。\n")
+    L.append(f"新 L4 的 L5 业务属性 {_l5_new} 行（(L4,属性名) 口径）；另 引用属性 {sum(1 for r in attr_rows if r['归属类型'] == '引用属性')}／"
              f"技术键 {sum(1 for r in attr_rows if r['归属类型'] == '技术键/技术辅助')}／审计 {sum(1 for r in attr_rows if r['归属类型'] == '审计属性')} 行为逐库原始计数（同样需去库后入模板）。\n")
     L.append("## 五、`_his`／快照并入判定（S6/S8 前置，逐对给结论）\n")
     L.append("实测（每对逐库复算，非抽样）：\n")
@@ -786,9 +805,10 @@ def md_review():
     L.append("**结论三条**：")
     L.append("1. **3 对 `_his`（9 物理行，diff 全 0）**：按 **R-A42**（2026-11-10 南山裁定，已覆盖 R-A35 排除口径）"
              "**各自成行、挂到主表同一 L4**，不新建 L4。模板 `物理表名` 列各多一行、变更原因标「XX 主表的时点副本」；"
-             "其业务属性行计入 L5（本批 L5 由 157 升至 189）；R-A35 仅保留「逐对 diff 留痕」方法论。")
+             "**但副本不新增 L5 行**——副本 (L4,字段) 组被主表全覆盖（本批副本独有 0 组），按 **R-A47** 走已有 L5 行的 L 列承载"
+             "（模板口径 77／实例口径 231，两级禁相加）。R-A35 仅保留「逐对 diff 留痕」方法论。")
     L.append("2. **快照 `ic_item_match_20240319`（diff=1，少 `sync_timestamp`，覆盖度 0.968）**：按 **R-A42** 同样各自成行挂主表 L4；"
-             "diff≠0 保留 R-A35 方法论要求（须逐对 diff 留痕并单独判是否为新实体，本表判定为否）→ "
+             "diff≠0 保留 R-A35 方法论要求（逐对 diff 留痕、单判是否新实体，本表判定为否）→ 并入主表 L4，同样不新增 L5 行（其属性为 `sync_timestamp` 技术键，不属业务属性）→ "
              "并入「商品转换对照信息」L4。L5 取并集 31 属性，快照 30 为子集 → **L5 增量 0 行**，S8 挂载物理表名填主表 `ic_item_match`（快照可作同实体附挂，由 S7 决）。")
     L.append("3. **对 499 容量的总影响**：12 个物理行里 9 行（`_his`）**不产模板行**，1 行（快照）并入主表 L4 不增行 → "
              "**本批 L4L5 模板行数不因副本膨胀**。这是本单要回答的核心问题的直接答案。\n")
@@ -881,8 +901,9 @@ def md_review():
 
 
 p_review = f"{OUT_P}/S5_审校意见单.md"
+_review_txt = md_review()          # 本轮生成的全文（含 A9-9 断言值），供断言校验用，避免读到上一轮盘上副本
 with open(p_review, "w", encoding="utf-8") as f:
-    f.write(md_review())
+    f.write(_review_txt)
 
 # ---------------------------------------------------------------- 自证断言
 RN5 = re.compile(r"^[一-龥A-Za-z0-9_]+$")
@@ -903,9 +924,21 @@ _same = all(a["L3判定"] == b["L3判定"] and a["L4名称"] == b["L4名称"] an
             for a, b in zip(sorted(S4_OLD, key=lambda r: (r["数据库名"], r["表英文名称"])),
                             sorted(S4, key=lambda r: (r["数据库名"], r["表英文名称"]))))
 ck("A0-2", "1b205f1→0e54011 的 L3判定/L4名称/判定通道 三列逐行零变更", _same, "True", str(_same))
-ck("A0-3", "S1/S2/S3 输入件在 1b205f1 后零变更",
+ck("A0-3", "S1/S3 输入件在 1b205f1 后零变更（S2 另有变更，见 A0-3b）",
    all(subprocess.run(["git", "diff", "--quiet", BL_S1, "--", f"{TASK}/产物/{f}"]).returncode == 0
-       for f in ("S1_注释补全.csv", "S2_表画像.csv", "S3_L4归属候选.csv")), "rc=0 x3", "rc=0 x3")
+       for f in ("S1_注释补全.csv", "S3_L4归属候选.csv")), "rc=0 x2", "rc=0 x2")
+# A0-3b：S2 的变更必须**恰为** MUL-253 R-A46 那 9 行（副本族 是否非业务表 是→否），
+# 且与 S5 的 R-A42 处置方向一致（副本不是纯技术表 → 不该 EXCLUDE）。多一格即中止。
+_S2_OLD = load_csv("1b205f1", f"{TASK}/产物/S2_表画像.csv")
+_k = ("数据库名", "表英文名称")
+_o = {tuple(r[x] for x in _k): r for r in _S2_OLD}
+_n = {tuple(r[x] for x in _k): r for r in S2}
+_s2chg = [kk for kk in _n if _o.get(kk) != _n[kk]]
+_s2chg_cols = sorted({c for kk in _s2chg for c in _n[kk] if _o.get(kk, {}).get(c) != _n[kk][c]})
+_s2chg_copy = all(_n[kk]["表英文名称"].endswith(("_his", "_20240319")) for kk in _s2chg)
+ck("A0-3b", f"S2 基线变更已申报：恰 {len(_s2chg)} 行（MUL-253 R-A46 九行副本），且全为副本族",
+   len(_s2chg) == 9 and _s2chg_copy, "9 行·全副本族",
+   f"{len(_s2chg)} 行／全副本族={_s2chg_copy}／列={_s2chg_cols}")
 ck("A0-4", "输入件行数对账（S1=1377／S2=76／S3=76／S4=76／转S5=12）",
    (len(S1), len(S2), len(S3), len(S4), len(SP3_IN)) == (1377, 76, 76, 76, 12),
    "(1377,76,76,76,12)", (len(S1), len(S2), len(S3), len(S4), len(SP3_IN)))
@@ -1141,20 +1174,37 @@ ck("A9-6", "S4 移交候选总数为 12（4 族×3）", len(_allcand) == 12, 12,
 
 # 容量口径（致命3）
 _biz_all = sum(1 for r in attr_rows if r["归属类型"] == "业务属性")
-_l5 = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in attr_rows if r["归属类型"] == "业务属性"})
+# L5 行键＝(L4, 属性名)（QC 第七轮 FAIL@eafc029）：模板 L5 新增行 1 属性 1 行，物理表不参与键。
+_l5 = len({(r["归属L4"], r["字段英文名"]) for r in attr_rows if r["归属类型"] == "业务属性"})
+_l5_bytable = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in attr_rows if r["归属类型"] == "业务属性"})
 _NEWN = {r["L4逻辑实体"] for r in l4_rows if r["L4决策"].startswith("新建")}
 _newset = {r["表英文名称"] for r in attr_rows if r["归属L4"] in _NEWN}
 _newset.discard("ic_item_match_20240319")
 # R-A42 后 L5 行数上移（9 张时点副本补挂带来其业务属性行）；改为动态基准 + 逐库/去库并列，
 # 并断言「去库口径必小于逐库口径」这一结构关系（防两个数字被写成同一个）。
-ck("A9-7", "L5 新增按模板口径（去库）计数 < 逐库计数（R-A42 后 189/525，非旧 157/429）",
-   _l5 < _biz_all and _l5 > 0, "去库<逐库 且 >0", f"{_l5}（去库）／{_biz_all}（逐库）")
+ck("A9-7", "L5 新增按模板键 (L4,属性名) 计数 < (L4,表,字段) 计数 < 逐库计数（三口径严格递降，防串档）",
+   _l5 < _l5_bytable < _biz_all and _l5 > 0, "(L4,属性)<(L4,表,字段)<逐库",
+   f"{_l5} < {_l5_bytable} < {_biz_all}")
+# R-A47 两级口径：副本 模板(去库) 与 实例(含库) 必须两个数、不可互换、不可相加
+_hisw = [r for r in attr_rows if r["表英文名称"].endswith("_his")]
+_ra47_a = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in _hisw})
+_ra47_b = len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in _hisw})
+ck("A9-7b", "R-A47 两级口径：模板去库 77 ／ 实例含库 231，两数不等且各自命中基准",
+   _ra47_a == 77 and _ra47_b == 231, "77／231", f"{_ra47_a}／{_ra47_b}")
+_his_biz_pairs = {(r["归属L4"], r["字段英文名"]) for r in _hisw if r["归属类型"] == "业务属性"}
+_main_biz_pairs = {(r["归属L4"], r["字段英文名"]) for r in attr_rows
+                   if r["归属类型"] == "业务属性" and not r["表英文名称"].endswith("_his")}
+ck("A9-7c", "副本不新增 L5 行：副本 (L4,属性名) 组全部被主表覆盖（独有=0，R-A47）",
+   len(_his_biz_pairs - _main_biz_pairs) == 0, "副本独有 = 0",
+   f"独有 {len(_his_biz_pairs - _main_biz_pairs)} 组／副本共 {len(_his_biz_pairs)} 组")
 ck("A9-8", "L4 新增按模板口径（去库）计数＝12，且快照不单独出行",
    len(_newset) == 12 and "ic_item_match_20240319" not in _newset, 12, len(_newset))
-ck("A9-9", "审校单容量表采用统一口径（170），三处不再互斥",
-   "| **170** |" in open(p_review, encoding="utf-8").read()
-   or f"| **{1 + len(_newset) + _l5}** |" in open(p_review, encoding="utf-8").read(),
-   "170", f"{1 + len(_newset) + _l5}")
+# A9-9 时序修正：原判据读盘上的审校单，但本脚本是「先读后写」，读到的永远是上一轮产物 → 恒滞后一拍。
+# 改为校验**本轮已生成、待写盘的 md 文本**（_review_txt），再在 A6/A8 侧核盘上落定值。
+_now_total = 1 + len(_newset) + _l5
+ck("A9-9", f"本轮生成的审校单容量表合计 =(L4,属性名) 口径实测 {_now_total}（R-A47 后，非旧 170/202）",
+   f"| **{_now_total}** |" in _review_txt and f"| L5 新增 | **{_l5}** |" in _review_txt,
+   f"合计={_now_total}／L5={_l5}", f"合计命中={f'| **{_now_total}** |' in _review_txt}／L5 命中={f'| L5 新增 | **{_l5}** |' in _review_txt}")
 _tot = 1 + len(_newset) + _l5
 ck("A9-10", "合计行数 < 499（容量无风险）", _tot < 499, "<499", _tot)
 
