@@ -197,6 +197,7 @@ def build_l45_rows(s5, l4map, at, reg_path, obs_of):
             "被合并L4名称": "", "物理表名": "",
             "L5逻辑属性名称": a["L5属性名"], "L5英文名/字段名": a["字段英文名"],
             "替代L4名称": "", "变更原因说明": reason + "。",
+            "_face": "新建" if face_new else "在册",
             "_k": (a["数据库名"], a["表英文名称"]),
         })
     return rows
@@ -494,11 +495,29 @@ def selfcheck(s5, l4, at, rows45, vols, vol_paths, l3_new, obs):
     k46 = [(r["L4逻辑实体名称"], r["物理表名"]) for r in rows45 if r["变更类型"] == "L4新增"]
     dup46 = len(k46) - len(set(k46))
     asm("S8-A12", "QC I6：模板 (L4,物理表名) 复合键零重复（跨库同形归并）", dup46 == 0, f"重复 {dup46}")
-    # QC I1/R-N25（v3 改实例行口径）：在册面 L5 行齐备——模板在册面行数 == S5 在册面上呈字段数
-    reg_ok = all("L4 复用在册『" in r["变更原因说明"] and "（在册路径" in r["变更原因说明"]
-                 for r in rows45 if r["变更类型"] == "L5新增" and "仅补录在册未有" in r["变更原因说明"])
-    asm("S8-A13", "QC I1/R-N25：在册面行原因固定含「L4 复用在册『X』（在册路径…）」（1,767/1,767 由 A17 计数）",
-        reg_ok, "")
+    # QC I1/R-N25（v4 必改1：全集判，不预过滤——R-U28 同族「空集恒真」防复发）：
+    # 分母＝rows45 中在册面全部 L5 行（_face==在册），被检值＝固定句式缺失行数（须为 0）
+    REG_PHRASES = ("L4 复用在册『", "（在册路径", "仅补录在册未有")
+    def reg_phrase_missing(rows_):
+        return [r for r in rows_
+                if not all(p in (r["变更原因说明"] or "") for p in REG_PHRASES)]
+    reg_face = [r for r in rows45 if r["变更类型"] == "L5新增" and r.get("_face") == "在册"]
+    reg_miss = reg_phrase_missing(reg_face)
+    asm("S8-A13", f"QC I1/R-N25：在册面行（全集 {len(reg_face)} 行，不预过滤）原因固定含"
+                  f"「L4 复用在册『X』（在册路径…）」三段句式（{len(reg_face)}/{len(reg_face)} 全判，"
+                  f"句式缺失 {len(reg_miss)} 行须为 0）",
+        bool(reg_face) and len(reg_miss) == 0,
+        f"在册面 {len(reg_face)}｜句式缺失 {len(reg_miss)}")
+    # 反例门（X-04 同型，v4 必改1③）：抹掉一行固定句式后 A13 检具必须返红——证非空集恒真
+    if reg_face:
+        mrow = dict(reg_face[0])
+        for p in REG_PHRASES:
+            mrow["变更原因说明"] = (mrow["变更原因说明"] or "").replace(p, "")
+        gate_red = len(reg_phrase_missing([mrow])) > 0
+    else:
+        gate_red = False
+    asm("S8-A13X", "反例门：抹掉在册行固定句式后 A13 检具返红（A13 非空集恒真，X-04 同型）",
+        gate_red, "抹句式 1 行试红")
     # QC I8＋v3 I15：观察项两类型登记齐备（跨域按 (L4,批次L3) 组合级＝9 组、属性面按宿主实体级）
     reg_path = register_paths()
     n_mism = len({(r["终裁L4"], l3_split(r["终裁L3"])[0]) for r in s5
