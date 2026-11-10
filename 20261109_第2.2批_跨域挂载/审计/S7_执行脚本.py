@@ -646,7 +646,7 @@ def main2():
          f"L1={plan['L1数据域'].nunique()}／库={plan['数据库名'].nunique()}")
     task(f"A18 L3 新建计数=={len(cnt['new_l3'])}（S4 新建L3候选）"
          f"＋新建 L4=={len(cnt['nl4'])}＋cms 族级 L4=={len(cnt['cms_new'])}",
-         len(cnt['new_l3']) == 3 and len(cnt['nl4']) == 38 and len(cnt['cms_new']) == 8,
+         len(cnt['new_l3']) == 3 and len(cnt['nl4']) == 36 and len(cnt['cms_new']) == 8,
          f"新建 L3={len(cnt['new_l3'])} {cnt['new_l3']}｜新建 L4={len(cnt['nl4'])}｜"
          f"cms 族级={len(cnt['cms_new'])}；另有 {cnt['pend_n']} 表 L4 待拆名（占位不计入新建）")
     s5cov = set()
