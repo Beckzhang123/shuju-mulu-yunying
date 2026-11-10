@@ -17,6 +17,12 @@ S1 注释补全 · 第2.5批（财务系统部 14库/375表/6,097唯一字段键
   ④推断    = 词素/同族窗口/跨表互证，逐行附依据
 
 SP1 硬门：空白单元格数 = 0；零「待人工」出场。
+
+修后版本（MUL-276 QC 复检必改 I1/I2/I5＋S2，2026-11-10）：
+  I1/S2 非中文原值逐处留痕（字段级 659 行＋表级同形 316 行逐行备注）；
+  I2 F6 表级改写同步「表中文名来源=默认归一(F6)」；
+  I5 brdrel 由 ④显式规则迁至 ③同表上下文回填（级位与依据机制对齐）。
+  值面零变化：字段中名/级位/顺序全部不变，仅备注列、F6 来源列与 brdrel 依据列变更。
 """
 import hashlib
 import os
@@ -241,9 +247,7 @@ EXPLICIT = {
     ('finance_db', 'verification_status'): ('核销状态', '推断', '同上，STATUS=状态'),
     ('finance_db', 'verification_way'): ('核销方式', '推断', '同上，WAY=方式'),
     ('finance_db', 'error_type'): ('错误类型', '推断', 'ERROR=错误（语料「错误原因」「错误日志信息」）、TYPE=类型'),
-    # ---- retail_fmdm 联行号表（同表上下文回填：brdrl2~5 全为「关联联行号N」）
-    ('retail_fmdm', 'brdrel'): ('关联联行号', '回填',
-        '同表 brdrl2/brdrl3/brdrl4/brdrl5 均登记「关联联行号2..5」，brdrel 为其基字段；语料 brdrel 亦命中「关联联行号」'),
+    # brdrel 已移至 TAB_SIBLING（③同表上下文回填，级位与依据机制对齐——QC I5）
     # ---- retail_crs 权限用户表（同表上下文：organ_no 已注明对应 managing_city_no，region_no 与之同族）
     ('retail_crs', 'region_no'): ('大区编码', '推断',
         '同表 organ_no 注明「表示部门编号，对应管理城市的 managing_city_no」，managing_city_no=管理城市编码，'
@@ -254,6 +258,16 @@ SIBLING_VIEW = {
     'ELE_COUNT_METHODNAME': ('元素计算方法名称', '同表 ELE_COUNT_METHOD=「元素计算方法」+ NAME 后缀（方法名）'),
     'ELE_FILTER_CONDITIONVIEW': ('辅助项筛选条件视图', '同表 ELE_FILTER_CONDITION=「辅助项筛选条件」+ VIEW 后缀'),
     'ELE_RELATIONSVIEW': ('科目属性视图', '同表 ELE_RELATIONS=「科目属性」+ VIEW 后缀'),
+}
+# 同表同族上下文（表级限定；③回填。QC I5：brdrel 的取值机制即同表 brdrl2..5 上下文，
+# 依据前缀随机制标 ③，与级位「回填」对齐，不再借道 ④显式规则）
+TAB_SIBLING = {
+    ('fmdm_brdinfo', 'BRDREL'): (
+        '关联联行号',
+        '同表 brdrl2/brdrl3/brdrl4/brdrl5 均登记「关联联行号2..5」，brdrel 为其基字段；语料 brdrel 亦命中「关联联行号」'),
+    ('fmdm_brdinfo_20230328', 'BRDREL'): (
+        '关联联行号',
+        '同表 brdrl2/brdrl3/brdrl4/brdrl5 均登记「关联联行号2..5」，brdrel 为其基字段；语料 brdrel 亦命中「关联联行号」'),
 }
 
 
@@ -295,6 +309,11 @@ def decide(rec):
     # ③回填：同表同族上下文
     if fld.upper() in SIBLING_VIEW:
         v, ev = SIBLING_VIEW[fld.upper()]
+        return v, '回填', f'③同表上下文回填：{ev}'
+
+    # ③回填：同表同族上下文（表级限定；QC I5）
+    if (tab, fld.upper()) in TAB_SIBLING:
+        v, ev = TAB_SIBLING[(tab, fld.upper())]
         return v, '回填', f'③同表上下文回填：{ev}'
 
     # ③回填：同库同名字段表决（≥3 票且 top>second；平票防护）
@@ -348,6 +367,8 @@ if TBD:
 
 print(f'OK 定值完成 {len(recs)} 行')
 print(Counter(r['级位'] for r in recs))
+# QC I5 自检：brdrel 两表各 1 行走 ③同表上下文回填 通道（级位与依据机制对齐）
+assert sum(1 for r in recs if r['证据'].startswith('③同表上下文回填') and r['表名'].startswith('fmdm_brdinfo')) == 2
 
 # ------------------------------------------------------------ 6. 备注（源数据陷阱防御留痕）
 # 源注释可疑：存档/上游值语义与字段不自洽，或截断为通用词而丢失限定语
@@ -361,6 +382,31 @@ GENERIC = {'编码', '名称', '金额', '数量', '余额', '备注', '状态',
 # 表级「同表多中文名」登记（F6）
 MULTI_TAB = {('finance_db', 'tbl_wms_rejection_quality_inspection')}
 
+
+def fld_nc_note(val, fld):
+    """非中文「字段中名」的逐行留痕分类（SKILL §4 陷阱表/A14，QC I1）。
+    值为非空原值，按铁律原样保留、不改写；备注仅作诚实披露。"""
+    if str(val).strip() == '~':
+        return '源值为占位符「~」，非注释亦非空白单元格，按非空原值原样保留（A14 逐处留痕）'
+    if norm_key(val) == norm_key(fld):
+        return '源值为字段英文名同形（大小写/分隔符差异），非中文注释，按非空原值原样保留（A14 逐处留痕）'
+    return '源值为非中文文本（英文枚举/英文说明），按非空原值原样保留（A14 逐处留痕）'
+
+
+def tab_is_sameform(val, tab):
+    """表中文名英文同形判定：去「表」后缀后与表名去分隔符同形（QC S2）。"""
+    core = re.sub(r'表$', '', str(val).strip())
+    return norm_key(core) == norm_key(tab)
+
+
+def tab_nc_note(val, tab):
+    if tab_is_sameform(val, tab):
+        tail = '＋「表」后缀' if str(val).strip() != re.sub(r'表$', '', str(val).strip()) else ''
+        return f'表中文名为英文同形（表名{tail}，非中文注释），源值原样保留（A14 同类留痕）'
+    return '表中文名不含中文字符，源值原样保留（A14 同类留痕）'
+
+
+n_nc_fld, n_nc_tab = 0, 0
 for r in recs:
     notes = []
     key = (r['数据库名'], r['字段英文名'].upper())
@@ -372,9 +418,20 @@ for r in recs:
         notes.append('平票防护已过：top>second 且 ≥3 票')
     if r['级位'] == '推断':
         notes.append('④级推断，依据见「依据」列')
-    if key == ('FINANCE_DB', 'X'):
-        notes.append('')
+    # I1：非中文字段中名逐行留痕（全部为非空原值行，零改写）
+    if not CJK.search(str(r['字段中名'])):
+        notes.insert(0, fld_nc_note(r['字段中名'], r['字段英文名']))
+        n_nc_fld += 1
+    # S2：表中文名英文同形逐行留痕
+    if not CJK.search(str(r['表中文名'])) or tab_is_sameform(r['表中文名'], r['表名']):
+        notes.append(tab_nc_note(r['表中文名'], r['表名']))
+        n_nc_tab += 1
     r['备注'] = '；'.join(notes)
+
+# 修后自检（QC I1/S2 硬数）：非中文原值行数 == 有备注行数；表级同形全覆盖
+assert n_nc_fld == 659, f'非中文字段中名 {n_nc_fld} != 659'
+assert n_nc_tab == 316, f'表中文名英文同形 {n_nc_tab} != 316'
+assert all(r['备注'].strip() != '' for r in recs if not CJK.search(str(r['字段中名']))), '非中文行存在空备注'
 
 # 表中文名（本批 375/375 非空，零补全）＋ 表级多值归一（F6 默认案）
 # F6：finance_db.tbl_wms_rejection_quality_inspection 同表两值，委托卡口径取「业务含义清晰侧」，
@@ -385,10 +442,13 @@ f6_touched = 0
 for r in recs:
     if (r['数据库名'], r['表名']) == F6 and r['表中文名'] == F6_ALT:
         r['表中文名'] = F6_CHOSEN
+        r['表来源覆写'] = '默认归一(F6)'   # QC I2：表级改写须同步来源列，不得仍标「原值(①级)」
         r['表级备注'] = (f'〔默认·待南山确认〕同表两值：源值「{F6_ALT}」按委托卡口径取业务含义清晰侧'
                        f'「{F6_CHOSEN}」；原值已在审计/去重留痕登记，未丢失')
         f6_touched += 1
 assert f6_touched == 26, f'F6 归一应触及 26 行，实得 {f6_touched}'
+# QC I2 自检：表级来源覆写恰为 F6 26 行，且全表仅此 26 行来源非「原值(①级)」
+assert sum(1 for r in recs if r.get('表来源覆写') == '默认归一(F6)') == 26
 
 # ------------------------------------------------------------ 7. 产物写出
 OUT_COLS = ['表名', '表中文名', '字段英文名', '原字段中名', '字段中名', '数据源类型', '数据源名称',
@@ -404,7 +464,7 @@ for r in recs:
         '数据源类型': r['数据源类型'],
         '数据源名称': r['数据源名称'],
         '数据库名': r['数据库名'],
-        '表中文名来源': '原值(①级)' if not blank(r['表中文名']) else '存档(①级·S0表级切片)',
+        '表中文名来源': r.get('表来源覆写', '原值(①级)' if not blank(r['表中文名']) else '存档(①级·S0表级切片)'),
         '字段中名来源': {
             '原值': '原值(①级)', '存档': '存档(①级)', '目录匹配': '目录匹配(②级)',
             '回填': '回填(③级)', '推断': '推断(④级)',

@@ -86,9 +86,15 @@ A('A4', 'SP1 硬门：空白单元格数=0（表级＋字段级）', cell_blank 
   f'表中文名空 {cnt_tab_blank} ＋ 字段中名空 {cnt_fld_blank} = {cell_blank}',
   'cnt_tab_blank＋cnt_fld_blank==0')
 
-# A5 补全率 100%
-full = (N_PROD - cnt_fld_blank) / N_PROD
-A('A5', '补全率==100%（字段级）', abs(full - 1.0) < 1e-12, f'{full:.4%}', 'full==1.0')
+# A5 SP1 口径 + 中文覆盖率（QC I1：口径须可复算，非中文占位不再冒充 100% 中文补全）
+n_nc_fld = int(sum(1 for v in prod['字段中名'] if not CJK.search(str(v))))
+n_cjk_fld = N_PROD - n_nc_fld
+nc_noted_a5 = int(sum(1 for _, r in prod.iterrows()
+                      if not CJK.search(str(r['字段中名'])) and str(r['备注']).strip() != ''))
+A('A5', 'SP1 口径空白=0；字段级含中文 5,438/6,097=89.19%，非中文 659 行全部逐行留痕（留痕断言见 A14）',
+  cell_blank == 0 and n_cjk_fld == 5438 and n_nc_fld == 659 and nc_noted_a5 == 659,
+  f'空白 {cell_blank}；含中文 {n_cjk_fld} 行（{n_cjk_fld / N_PROD:.2%}）；非中文 {n_nc_fld} 行（占位「~」等），'
+  f'已留痕 {nc_noted_a5} 行', 'cell_blank==0 ∧ n_cjk_fld==5438 ∧ n_nc_fld==659 ∧ nc_noted_a5==659')
 
 # A6 来源列零空 + 取值闭合
 src_cols = ['表中文名来源', '字段中名来源', '数据源名称来源', '补全来源']
@@ -128,24 +134,43 @@ A('A9', '首尾空白/制表符/换行保真（不剥离美化）', ws_kept == w
   f'带首尾空白原值 {ws_n} 行，逐字符保留 {ws_kept} 行；含制表/换行 {tab_n} 行',
   'ws_kept==ws_n')
 
-# A10 平票防护：无低票硬落
-votes_ok = True
-tie_n = 0
+# A10 平票防护（QC I4/R-2 加严：从输入独立重建表决面重算 top/second，不解析「依据」列文本；
+# 分母 27 与回填档通道归档 4+27==31 均进 ok）
+libface_a = defaultdict(lambda: defaultdict(Counter))
+_seen = set()
+for _, r in xl.iterrows():
+    k = (r['数据库名'], r['表名'], r['字段英文名'])
+    if k in _seen:          # 首见去重，与规约同口径但代码独立于执行脚本
+        continue
+    _seen.add(k)
+    v = str(r['字段中名']).strip()
+    if v != '':
+        libface_a[r['数据库名']][r['字段英文名'].lower()][v] += 1
+n_vote, n_ctx, vote_bad, vote_unmatched = 0, 0, 0, []
 for _, r in prod.iterrows():
-    if not r['补全来源'] == '回填':
+    if r['补全来源'] != '回填':
         continue
-    if '同库同名字段表决' not in r['依据']:
-        continue
-    m = re.search(r'「(.+?)」(\d+) 票居首（次高 (\d+) 票）', r['依据'])
-    if not m:
-        votes_ok = False
-        continue
-    top, second = int(m.group(2)), int(m.group(3))
-    if not (top >= 3 and top > second):
-        tie_n += 1
-        votes_ok = False
-A('A10', '平票防护：回填档每行 top≥3 且 top>second（top==second 一律不硬落）',
-  votes_ok and tie_n == 0, f'回填档 {dist["回填"]} 行，违反 {tie_n} 行', 'votes_ok ∧ tie_n==0')
+    if '同库同名字段表决' in r['依据']:
+        n_vote += 1
+        votes = libface_a.get(r['数据库名'], {}).get(r['字段英文名'].lower())
+        mc = votes.most_common() if votes else []
+        top_n = mc[0][1] if mc else 0
+        second_n = mc[1][1] if len(mc) > 1 else 0
+        # 值必须等于输入重建面的首票值，且满足 ≥3 票、top>second（平票一律不得硬落）
+        if not (top_n >= 3 and top_n > second_n and mc and mc[0][0] == str(r['字段中名'])):
+            vote_bad += 1
+            vote_unmatched.append(f"{r['数据库名']}.{r['字段英文名']}")
+    elif r['依据'].startswith('③同表上下文回填'):
+        n_ctx += 1
+    else:
+        vote_bad += 1
+        vote_unmatched.append(f"未归档通道:{r['数据库名']}.{r['字段英文名']}")
+A('A10', '平票防护（输入重建面）：回填档 31 行全量归档为 同表上下文 4＋同库表决 27；表决 27 行逐行由输入'
+         '重算 n/top/second 复核 top≥3 ∧ top>second ∧ 产物值==首票值（top==second 一律不硬落）',
+  n_vote == 27 and n_ctx == 4 and vote_bad == 0 and dist['回填'] == n_vote + n_ctx,
+  f'回填档 {dist["回填"]}＝上下文 {n_ctx}＋表决 {n_vote}；重建面复核违反 {vote_bad} 行'
+  + (f'：{vote_unmatched[:5]}' if vote_unmatched else ''),
+  'n_vote==27 ∧ n_ctx==4 ∧ vote_bad==0 ∧ dist[回填]==n_vote+n_ctx')
 
 # A11 零「待人工」/零挂起出场
 pend = sorted({v for v in prod['字段中名'] if '待人工' in v or '待推断' in v or v.strip() in ('', 'TBD', '待定')})
@@ -155,11 +180,26 @@ A('A11', '零「待人工」/零挂起出场（SP1）', len(pend) == 0, f'命中
 s0tab = {(r['数据库名'], r['表名']): r['表中文名'] for _, r in s0.iterrows()}
 tabvals = {(r['数据库名'], r['表名']): r['表中文名'] for _, r in prod.iterrows()}
 multi = {k: v for k, v in tabvals.items() if k in s0tab and s0tab[k] != v}
-A('A12', '表级中文名 375/375 非空；与 S0 表级切片差异仅 F6 登记项',
+# 表级零改写拦截（QC I2）：产物表中文名与输入逐行比对，改写必须恰为 F6 26 行且来源列已同步
+tab_diff_n, tab_diff_all_f6, tab_src_sync = 0, True, False
+for _, r in prod.iterrows():
+    src_val = xl.loc[int(r['输入行号']) - 2, '表中文名']
+    if r['表中文名'] != src_val:
+        tab_diff_n += 1
+        if (r['数据库名'], r['表名']) != ('finance_db', 'tbl_wms_rejection_quality_inspection'):
+            tab_diff_all_f6 = False
+n_src_f6 = int((prod['表中文名来源'] == '默认归一(F6)').sum())
+n_src_orig = int((prod['表中文名来源'] == '原值(①级)').sum())
+tab_src_sync = (n_src_f6 == tab_diff_n and n_src_orig == N_PROD - tab_diff_n)
+A('A12', '表级中文名 375/375 非空；与 S0 表级切片差异仅 F6 登记项；'
+         '表级改写==26 行且全部落在 F6 表、来源列同步为「默认归一(F6)」（QC I2 表级零改写拦截）',
   len(tabvals) == 375 and sum(1 for v in tabvals.values() if blank(v)) == 0 and set(multi) == {
-      ('finance_db', 'tbl_wms_rejection_quality_inspection')},
-  f'表 {len(tabvals)}，空 {sum(1 for v in tabvals.values() if blank(v))}，与 S0 差异 {len(multi)}：{multi}',
-  'len(tabvals)==375 ∧ 空==0 ∧ set(multi)=={{F6}}')
+      ('finance_db', 'tbl_wms_rejection_quality_inspection')}
+  and tab_diff_n == 26 and tab_diff_all_f6 and tab_src_sync,
+  f'表 {len(tabvals)}，空 {sum(1 for v in tabvals.values() if blank(v))}，与 S0 差异 {len(multi)}；'
+  f'与输入逐行改写 {tab_diff_n} 行（全 F6={tab_diff_all_f6}）；来源列：默认归一(F6) {n_src_f6}／原值(①级) {n_src_orig}',
+  'len(tabvals)==375 ∧ 空==0 ∧ set(multi)=={{F6}} ∧ tab_diff_n==26 ∧ tab_diff_all_f6 ∧ '
+  'n_src_f6==tab_diff_n ∧ n_src_orig==N_PROD-tab_diff_n')
 
 # A13 ②目录通道：键面双锁 ＋ R-U4 注入承重 ＋ 变异自测（逐锁单承重）
 dx = pd.read_excel(DIRECTORY, dtype=str, keep_default_na=False)
@@ -218,12 +258,29 @@ A('A13', '②目录通道：三段键面 28,107 ＋ (库,表) 对 1,504 双锁�
   'face_rows==29045 ∧ face_keys==28107 ∧ dir_pairs==1504 ∧ pair_hit==0 ∧ dir_hits==0 ∧ '
   'dist[目录匹配]==0 ∧ inj_before==0 ∧ inj_after==1 ∧ inj_nolower==0 ∧ face_notable<face_keys')
 
-# A14 ①级子源分派明细（A16 承接）：存档档可分解为 ①a/①b
-sub_a = sum(1 for _, r in prod.iterrows() if r['依据'].startswith('①a'))
-sub_b = sum(1 for _, r in prod.iterrows() if r['依据'].startswith('①b'))
-A('A14', '①级子源分派明细：存档档 = ①a 存档切片 + ①b 上游产物自愈（两数之和==存档档）',
-  sub_a + sub_b == dist['存档'], f'①a {sub_a} ＋ ①b {sub_b} = {sub_a + sub_b}（存档档 {dist["存档"]}）',
-  'sub_a+sub_b==dist[存档]')
+# A14 非中文原值逐处留痕（SKILL §4 陷阱表/A14，QC I1+S2：非中文行数==有备注行数）
+nc_rows_mask = [not CJK.search(str(v)) for v in prod['字段中名']]
+n_nc = sum(nc_rows_mask)
+nc_noted = sum(1 for m, (_, r) in zip(nc_rows_mask, prod.iterrows())
+               if m and str(r['备注']).strip() != '')
+
+
+def _tab_sameform(v, t):
+    core = re.sub(r'表$', '', str(v).strip())
+    return re.sub(r'[_\-\s]', '', core).lower() == re.sub(r'[_\-\s]', '', str(t)).lower()
+
+
+tab_nc_mask = [(not CJK.search(str(v))) or _tab_sameform(v, t)
+               for v, t in zip(prod['表中文名'], prod['表名'])]
+n_tab_nc = sum(tab_nc_mask)
+tab_nc_noted = sum(1 for m, (_, r) in zip(tab_nc_mask, prod.iterrows())
+                   if m and str(r['备注']).strip() != '')
+A('A14', '非中文原值逐处留痕（SKILL A14）：字段中名非中文 659 行 == 有备注行数；'
+         '表中文名英文同形 316 行 == 有备注行数（QC S2 表级披露）',
+  n_nc == 659 and nc_noted == n_nc and n_tab_nc == 316 and tab_nc_noted == n_tab_nc,
+  f'字段级非中文 {n_nc}／已留痕 {nc_noted}（占位「~」528＋英文名同形＋英文枚举）；'
+  f'表级英文同形 {n_tab_nc}／已留痕 {tab_nc_noted}',
+  'n_nc==659 ∧ nc_noted==n_nc ∧ n_tab_nc==316 ∧ tab_nc_noted==n_tab_nc')
 
 # A15 存档值非照抄：被弃用的存档值逐行有理由，且产物值不与之相同（除显式采信）
 rej_examples = prod[prod['备注'].str.contains('源注释可疑', na=False)]
@@ -260,6 +317,13 @@ r = subprocess.run(['git', '-C', REPO, 'diff', '--quiet', BASELINE, '--',
                     '20261110_第2.5批_财务系统部挂载/输入/'], capture_output=True)
 A('A19', f'输入基线 commit {BASELINE} 零实质变更', r.returncode == 0,
   f'git diff --quiet {BASELINE} 退出码 {r.returncode}', 'returncode==0')
+
+# A20 ①级子源分派明细（原 A14 编号归还 SKILL A14「非中文原值逐处留痕」后重编号，QC I1）
+sub_a = sum(1 for _, r in prod.iterrows() if r['依据'].startswith('①a'))
+sub_b = sum(1 for _, r in prod.iterrows() if r['依据'].startswith('①b'))
+A('A20', '①级子源分派明细：存档档 = ①a 存档切片 + ①b 上游产物自愈（两数之和==存档档）',
+  sub_a + sub_b == dist['存档'], f'①a {sub_a} ＋ ①b {sub_b} = {sub_a + sub_b}（存档档 {dist["存档"]}）',
+  'sub_a+sub_b==dist[存档]')
 
 cdf = pd.DataFrame(checks, columns=['编号', '断言', '判据(ok表达式)', '实测', '结果'])
 cdf.to_csv(os.path.join(OUT_A, 'S1_自证件_快速版.csv'), index=False, encoding='utf-8-sig')
