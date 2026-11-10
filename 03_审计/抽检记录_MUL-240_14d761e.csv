@@ -1,0 +1,31 @@
+﻿数据库名,表英文名称,抽检理由,终裁处置,是否非业务表,字段数,场景主语,主语在白名单,度量字段,主体键数,BI命名,BI前缀违规,BI互斥违规,判定,字段证据
+mdm_db,asn_deal_pool,改判 NORMAL→EXCLUDE（R-N11 排队池族）,EXCLUDE,是,19,系统开发人员,是,（无）,5,无（技术实现表）,否,否,PASS,字段 id/bill_no/bill_type/operate_type/failure_count/content 为投递编排态，无业务度量列（measure 命中 0），R-N11 段2「技术中间态强制排除」成立；bill_no 为被同步外部单号，非本表业务事实
+mdm_db,asn_deal_pool_ok,改判（族内完成态分区）,EXCLUDE,是,19,系统开发人员,是,（无）,5,无（技术实现表）,否,否,PASS,与主池字段集 19/19 逐字全等（实测 set 相等），完成态分区；R-N11 成立
+mdm_db,asn_deal_pool_ok_his,改判（R-A42 时点副本回落 EXCLUDE）,EXCLUDE,是,19,系统开发人员,是,（无）,5,无（技术实现表）,否,否,PASS,_his 与主池 19/19 全等，主表无业务 L4 可挂，R-A42「各自成行」在本态无宿主，回落 EXCLUDE 有据
+mdm_db,asn_deal_pool_pro_attribute,改判（排队池附属扩展）,EXCLUDE,是,9,系统开发人员,是,（无）,4,无（技术实现表）,否,否,PASS,id/asn_deal_pool_id/attribute_no/审计，纯外键扩展，R-N11 成立
+mdm_db,asn_deal_pool_pro_attribute_su,改判（附属完成态）,EXCLUDE,是,9,系统开发人员,是,（无）,4,无（技术实现表）,否,否,PASS,与 _pro_attribute 9/9 全等，完成态副本，成立
+mdm_db,ecommerce_brand_detail_mdm_relation,改判+沿袭2.3批（T2）,T2,否,10,商品数据管理员,是,（无）,4,电商-主数据品牌关系,否,否,PASS,relation_id/ec_brand_detail_no/mdm_brand_detail_no/ec_status 双外键零度量；2.3批终裁 T2 沿用，字段 diff=1（本批无 conversion_flag）经 2.3 输入件实测核实
+mdm_db,ecommerce_pro_category_attribute,改判 NORMAL→T2（R-N14）,T2,否,9,商品管理员,是,（无）,3,电商类别属性关系,否,否,PASS,ec_category_no/ec_attribute_no 双外键+ec_is_null/ec_status 零度量，R-N14 关系型配置挂上级，T2 成立
+mdm_db,ecommerce_pro_category_attribute_value,改判 NORMAL→T2（R-N14）,T2,否,9,商品管理员,是,（无）,4,电商类别属性值关系,否,否,PASS,三键关系+ec_status 零度量，同上
+mdm_db,oth_brand_dept_rel,改判 NORMAL→T2（R-N14 关系型）,T2,否,9,系统管理员,是,（无）,3,品牌部-部门映射,否,否,PASS,brand_no/dept_id 双外键+status 零度量零名称，关系型配置，T2 成立
+mdm_db,oth_http_url,改判 NORMAL→T2（R-A40 技术字典）,T2,否,9,系统开发人员,是,（无）,3,oth_http接口URL,是,否,PASS,url_no/url_name/status/remarks 为地址登记三件套零度量，R-A40 技术字典挂靠，T2 成立（BI 命名错误另计入 C2）
+mdm_db,oth_mq_message_track,改判 NORMAL→EXCLUDE（R-A43 纯投递）,EXCLUDE,是,20,系统开发人员,是,（无）,5,无（技术实现表）,否,否,PASS,字段 log_id/object_no/status/send_time/receive_time/failure_count 为投递态，无 business 单号键（object_no 为同步对象号），R-A43 纯投递态成立
+mdm_db,pro_barcode_sequence,改判 EXCLUDE→NORMAL（R-A45 字段面）,NORMAL,否,15,商品数据管理员,是,（无）,6,条码序号,否,否,PASS,product_no/product_year_no/season_no/style_number/sequence_type/sequence_no 含产品主体键+序号分配，非纯发号器；判 NORMAL 与 oth_sequence（lbel/number 5字段）形态可区分，R-A45 字段面三分成立
+mdm_db,pro_scheme,改判 NORMAL→T2（规则数据）,T2,否,13,商品数据管理员,是,（无）,4,pro_产品货号生成方案,是,否,PASS,brand_detail_no/message_source/start_cut_place/cut_length 为货号生成规则参数，不可实例化，T2 成立
+shop_ms_se,con_change_key_field,改判 NORMAL→T2（字段定义配置）,T2,否,12,系统管理员,是,（无）,4,合同变更重点字段,否,否,PASS,field_name/level/sort/business_type/parent_id 字段树配置零度量零实例，T2 成立
+shop_ms_se,sys_message_note,改判 T2→NORMAL（R-A43 step③）,NORMAL,否,9,系统开发人员,是,（无）,2,系统消息通知,否,否,PASS,字段含 biz_no（业务单号）+biz_type+content/status，R-A43 第二步业务单号命中→NORMAL；但主语「系统开发人员」与 NORMAL 业务表不匹配（见 C1）
+shop_ms_se,base_dict_list,沿袭2.2批 T2（R-A41 派生列争议行）,T2,是,8,系统管理员,是,（无）,2,无（技术实现表）,否,是,PASS,dict_code/field_name/field_value 三件套零度量，T2 成立；派生列「是」违 R-A41 机械映射（另计）
+shop_ms_se,im_project,沿袭2.2批 NORMAL,NORMAL,否,43,商品企划专员,是,（无）,16,新开店与调改店项目,否,否,PASS,43 字段含 project_code/shop_no/mall_no/contract_no/apply_no 及开业/到货日期族，项目单据实体，NORMAL 成立
+shop_ms_se,org_organ,沿袭2.2批 NORMAL,NORMAL,否,16,商品数据管理员,是,（无）,6,销售组织架构,否,否,PASS,organ_no/parent_organ_id/organ_level/organ_path/valid_flag 组织树，NORMAL 成立
+shop_ms_se,org_organ_region,沿袭2.2批 NORMAL,NORMAL,否,9,商品数据管理员,是,（无）,3,行政地区主数据,否,否,PASS,region_no/region_code/region_name/status 地区维度，R-A45 业务维度字典→NORMAL 成立（无度量属正常）
+mdm_db,express_company,沿袭2.3批 NORMAL,NORMAL,否,10,商品数据管理员,是,（无）,3,快递公司（公共基础数据）,否,否,PASS,express_company_no/name/status 快递公司业务维度字典（R-A40 第1层业务维度字典→可判业务表），NORMAL 成立
+mdm_db,oth_sequence,EXCLUDE（序列发号器）,EXCLUDE,是,5,系统开发人员,是,（无）,1,无（技术实现表）,否,否,PASS,lbel/number 5 字段纯发号器，无业务主体，序列→EXCLUDE 成立
+mdm_db,org_organ_affiliation,上游主动上报的口径分歧行,T2,否,11,系统管理员,是,（无）,3,org_系统本部配置表(鞋体拆分当前系统支持本部),是,否,PASS,organ_type_no/organ_type_name/status 本部配置，T2 与存档一致；上游披露「若判 NORMAL 接受回炉」已如实上报，不构成事实错
+mdm_db,coding_rule,T2（发号规则；与 pro_barcode_sequence 同族对照）,T2,否,14,系统开发人员,是,（无）,4,流水号,否,否,PASS,prefix/current_serial_no/serial_no_length/reset_mode/allow_break_no 为发号规则定义，T2 成立（与 pro_barcode_sequence 形态差异已核）
+shop_ms_se,work_cpp_apply_status,NORMAL（系统自动主语）,NORMAL,否,36,系统自动,是,（无）,13,工程补单/关店申请集中采购回写,否,否,PASS,apply_no+document_status+各环节日期/回写人共 36 字段，系统回写流程实体，主语「系统自动」匹配（无人工参与）
+shop_ms_se,hr_unit,NORMAL（58字段大表��,NORMAL,否,58,商品数据管理员,是,（无）,18,EHR组织信息,否,否,PASS,58 字段含 unit_code/编制人数/负责人/成本中心/门店属性，EHR 组织维度，NORMAL 成立
+U_PT_PFR,DPP_UNIT_PRO_SAME_SAL_WM,cn 存档补全＋BI 带系统前缀,NORMAL,否,25,商品管理员,是,"last_total_order_qty,last_sal_amt,total_order_rep_qty,last_score_num,last_sal_qty,last_sales_turnover_rate,last_sal_nos_amt,season_inv_qty,last_sal_actual_amt,last_inv_qty,season_sal_qty,season_sal_amt,last_replenish_qty,last_total_sal_qty,last_total_replenish_qty,last_sal_zb_cost_amt",4,DPP_单品分析页(相似商品参考),是,否,PASS,product_no/brand_no/region_no/order_unit_no 主体键+last_sal_qty/last_inv_qty/last_sales_turnover_rate 度量，NORMAL 成立（BI 命名见 C2）
+shop_ms_se,sys_special_deal_data,T2（主语待核）,T2,否,7,系统开发人员,是,（无）,2,特殊处理数据,否,否,PASS,biz_no/biz_type/status/remark 7 字段零度量，T2 成立；主语「系统开发人员」承担业务登记动作，主体匹配存疑（见 C1）
+mdm_db,bill_mq_data_send,NORMAL（系统管理员主语，单据主表）,NORMAL,否,12,系统管理员,是,（无）,3,MQ数据下发,否,否,PASS,bill_no/STATUS/model_type/auditor/audit_time 标准单据主表（有审核生命周期），NORMAL 成立；主语「系统管理员」维护下发任务与系统配置职责相符
+mdm_db,org_tenant,NORMAL（系统管理员主语，主数据）,NORMAL,否,11,系统管理员,是,（无）,3,租户,否,否,PASS,tenant_no/tenant_code/tenant_name/status 多租户主数据，NORMAL 成立；租户开通属系统管理员职责，主语匹配
+retail_pgs,week_org_staff_prac_data,NORMAL（培训管理员主语＋源登记重复）,NORMAL,否,104,培训管理员,是,"after_sal_qty,sal_amt,before_sal_amt,after_sal_amt,before_sal_qty,sal_qty,after_sal_qty,sal_amt,before_sal_amt,after_sal_amt,before_sal_qty,sal_qty",32,周机构员工商品练货数据（时间 + 店 + 人 + 商品 + 练货类型）,否,否,PASS,staff_no/store_no/product_no 主体键+sal_qty/prac_pro_times/pass·fail 度量，NORMAL 成立；「培训管理员」在白名单31内（第30项）
