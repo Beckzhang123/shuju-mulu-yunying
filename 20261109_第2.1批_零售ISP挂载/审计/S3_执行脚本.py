@@ -42,7 +42,7 @@ import pandas as pd
 # ============================================================================
 # 0. 具名常量（QC R2）
 # ============================================================================
-BASE_COMMIT = "d325aa6"
+BASE_COMMIT = "1b6b6e3"   # MUL-268 R2 授权扩面：升到含 9 行改判的已落库提交（原 d325aa6 钉改判前世界）
 BATCH_DIR = "20261109_第2.1批_零售ISP挂载"
 REPO = "/home/knodo/catalog-workspace"
 RULES_VER = "K16@441b10c"
@@ -767,25 +767,29 @@ for t, d in DEC.items():
         "待S5裁决": "是（SP3：S5 结论即终局，不回流 S4 悬置）",
         "规则版本": RULES_VER, "输入基线": BASE_COMMIT})
 
-os.makedirs(OUT_DIR, exist_ok=True)
-OUT_COLS = ["数据库名", "表英文名称", "表中文名称", "L1", "L2", "L4归属候选", "候选来源",
-            "置信度", "证据指针", "处置类(R-A21)", "是否出流程", "通道", "终审标记",
-            "L3参考锚(非S3判定)", "字段数", "所属系统", "功能模块", "BI业务项",
-            "逻辑表判定键", "规则版本", "输入基线"]
-pd.DataFrame(rows)[OUT_COLS].to_csv(P_OUT, index=False, encoding="utf-8-sig")
-pd.DataFrame(s5_rows).to_csv(P_S5, index=False, encoding="utf-8-sig")
+if __name__ == "__main__":  # MUL-268 R2 授权扩面：去模块级写盘副作用（import 不再覆写盘面交付件）
+    # MUL-268 R2 第③处（申报请追认）：写盘落点安全化——重算副本写 审计/_s3_replay/，
+    # 交付件（产物/S3_*.csv）零触碰；REPO 锚定，任意 cwd 可跑（修复 _s3_state.json 相对路径崩溃）
+    _REPLAY = os.path.join(REPO, BATCH_DIR, "审计", "_s3_replay")
+    os.makedirs(_REPLAY, exist_ok=True)
+    OUT_COLS = ["数据库名", "表英文名称", "表中文名称", "L1", "L2", "L4归属候选", "候选来源",
+                "置信度", "证据指针", "处置类(R-A21)", "是否出流程", "通道", "终审标记",
+                "L3参考锚(非S3判定)", "字段数", "所属系统", "功能模块", "BI业务项",
+                "逻辑表判定键", "规则版本", "输入基线"]
+    pd.DataFrame(rows)[OUT_COLS].to_csv(os.path.join(_REPLAY, "S3_L4归属候选.csv"), index=False, encoding="utf-8-sig")
+    pd.DataFrame(s5_rows).to_csv(os.path.join(_REPLAY, "S3_转S5终裁清单.csv"), index=False, encoding="utf-8-sig")
 
-print(f"[OK] {P_OUT}  {len(rows)} 行")
-print(f"[OK] {P_S5}  {len(s5_rows)} 行")
-print("[逻辑表通道]" + " " * 2)
-for t, d in DEC.items():
-    print(f"  {t:32s} {d['channel']:16s} {d['l4']}")
+    print(f"[OK] {P_OUT}  {len(rows)} 行")
+    print(f"[OK] {P_S5}  {len(s5_rows)} 行")
+    print("[逻辑表通道]" + " " * 2)
+    for t, d in DEC.items():
+        print(f"  {t:32s} {d['channel']:16s} {d['l4']}")
 
-with open(os.path.join(AUD_DIR, "_s3_state.json"), "w", encoding="utf-8") as f:
-    json.dump({"decisions": DEC,
-               "skeleton_by_l21": {k: sorted(v) for k, v in SKEL_BY_L21.items()},
-               "registry": {t: ev_registry(t) for t in LOGICAL},
-               "n_phys": len(rows), "n_logical": len(DEC), "n_s5": len(s5_rows),
-               "s2_profile_md5": __import__("hashlib").md5(gj(P_S2)).hexdigest()},
-              f, ensure_ascii=False, indent=1)
-print("[OK] _s3_state.json")
+    with open(os.path.join(_REPLAY, "_s3_state.json"), "w", encoding="utf-8") as f:
+        json.dump({"decisions": DEC,
+                   "skeleton_by_l21": {k: sorted(v) for k, v in SKEL_BY_L21.items()},
+                   "registry": {t: ev_registry(t) for t in LOGICAL},
+                   "n_phys": len(rows), "n_logical": len(DEC), "n_s5": len(s5_rows),
+                   "s2_profile_md5": __import__("hashlib").md5(gj(P_S2)).hexdigest()},
+                  f, ensure_ascii=False, indent=1)
+    print("[OK] _s3_state.json")
