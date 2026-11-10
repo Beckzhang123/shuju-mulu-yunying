@@ -267,6 +267,24 @@ def fix_d_v3():
         "(无此件)", "32行L5新增＝4(申报模板地区关系信息)＋11(申报模板机构启用关系信息)＋4(申报地区部门启用关系)＋13(商品与热搜词分词关系信息)，序号1..32",
         "ADJ-126·R-N34 字段面已采→补行；容量 1005>998 故分卷；sqref B2:B500 同构")
 
+# ---------- 修复④补：卷1 两路径 C条 同步刷新（必改4 位置列＝卷1/卷2 填写说明） ----------
+def fix_v1_c(path, tag):
+    wb = load(path)
+    wc = wb["填写说明"]
+    cur = wc.cell(15, 1).value
+    if str(cur).strip() != C_OLD.strip():
+        return
+    wb1v = load(F_V1)["变更申请明细"]
+    l4tabs = {str(wb1v.cell(r, 8).value) for r in range(2, wb1v.max_row + 1)
+              if str(wb1v.cell(r, 2).value) == "L4新增"}
+    assert len(l4tabs) == 49, f"按表名去重 L4 实算 {len(l4tabs)}≠49"
+    wc.cell(15, 1).value = ("   本批：按库实例出行 L4 49 行 / L5 956 行；"
+                            "按表名去重 L4 49 行 / L5 356 行（L5 去重口径为回炉时点快照，未随本轮重算）。")
+    rec("必改4", f"{tag}/L4L5变更申请_第2.2批_卷1.xlsx", "填写说明!A15（C条）",
+        str(cur).strip(), "按库实例出行 L4 49 行 / L5 956 行；按表名去重 L4 49 行（L5 356 标注回炉时点快照）",
+        "必改4 位置列＝卷1/卷2 填写说明；两路径同改；补行后重算 449+475+32=956")
+    wb.save(path)
+
 # ---------- 修复⑥：暂缓清单销项 4 行（R-U20） ----------
 def fix_hold():
     raw = open(F_HOLD, "rb").read()
@@ -356,6 +374,12 @@ def build_records():
                      cw.cell(15, 1).value,
                      "本批：按库实例出行 L4 49 行 / L5 956 行；按表名去重 L4 49 行 / L5 356 行（L5 去重口径为回炉时点快照，未随本轮重算）",
                      "补行后重算：卷1 449＋卷2 475＋卷3 32＝956；49 L4 各持独立表名（卷1 实算）；QC R2 必改9"])
+    for path, tag in [(D_V1, "交付"), (F_V1, "跨域")]:
+        cw = head_wb(path)["填写说明"]
+        recs.append(["必改4", f"{tag}/L4L5变更申请_第2.2批_卷1.xlsx", "填写说明!A15（C条）",
+                     cw.cell(15, 1).value,
+                     "本批：按库实例出行 L4 49 行 / L5 956 行；按表名去重 L4 49 行 / L5 356 行（L5 去重口径为回炉时点快照，未随本轮重算）",
+                     "必改4 位置列＝卷1/卷2 填写说明，两路径同改；补行后重算 449+475+32=956"])
     for l4, en, newn, desc in NAMES14:
         old = OLDNAME_EXPECT[(l4, en)]
         recs.append(["必改3", "交付+跨域/L4L5变更申请_第2.2批_卷2.xlsx", f"{l4}｜{en}｜L5逻辑属性名称（两路径同改）",
@@ -531,6 +555,16 @@ def verify():
                         for c in range(1, max(A.max_column, B.max_column) + 1))
     out["卷3同构"] = same3
     assert all(same3.values())
+    # C条（必改4）5 处全在位：卷1/卷2 两路径＋卷3
+    cnew = "按库实例出行 L4 49 行 / L5 956 行"
+    cold = "L4 50 行 / L5 767 行"
+    cc = {}
+    for p in (D_V1, F_V1, D_V2, F_V2, D_V3):
+        v = str(load(p)["填写说明"].cell(15, 1).value)
+        cc[os.path.basename(p) + ("@交付" if p.startswith(DEL) else "@跨域")] = {
+            "新值在位": cnew in v, "旧值残留": cold in v}
+        assert cnew in v and cold not in v
+    out["C条5处"] = cc
     # 9+结构补充：DV 同构
     out["DV"] = {os.path.basename(p): [str(dv.sqref) for dv in load(p)["变更申请明细"].data_validations.dataValidation]
                  for p in (D_V1, D_V2, D_V3)}
@@ -544,7 +578,7 @@ if __name__ == "__main__":
     import csv as _csv
     if mode == "run":
         pre_md5 = {p: md5(p) for p in [D_V1, D_V2, D_V3] if os.path.exists(p)}
-        fix_d_v1(); fix_d_l3(); fix_v2(D_V2, "交付"); fix_v2(F_V2, "跨域"); fix_d_v3(); fix_hold(); fix_s5()
+        fix_d_v1(); fix_d_l3(); fix_v2(D_V2, "交付"); fix_v2(F_V2, "跨域"); fix_d_v3(); fix_hold(); fix_s5(); fix_v1_c(D_V1, "交付"); fix_v1_c(F_V1, "跨域")
         post_md5 = {p: md5(p) for p in [D_V1, D_V2, D_V3] if os.path.exists(p)}
         print(json.dumps({"mode": mode, "本轮变更处数": len(changes),
                           "三卷md5_本轮前": pre_md5, "三卷md5_本轮后": post_md5}, ensure_ascii=False, indent=1))
