@@ -1,0 +1,36 @@
+﻿序号,数据库名,表英文名称,表中文名称,继承通道,前批终裁值,前批终裁依据,前批L3,前批L4,前批SP3单列,前批来源,本批S2终裁,本批S4_L3判定,一致性
+125,retail_pgs,dictionary,字典表,2.2,挂靠,,练货信息,练货字典信息,否,2.2批 S7_挂载方案@970f9cd,T2,练货信息,同向·沿袭
+149,crm_gateway,tbl_app_api_relation_info,APP API关联表,2.3,暂缓,暂缓（SP3单列）,代码构建流水线,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,NORMAL,,★异向·已报备
+150,crm_gateway,tbl_ip_control_policy,ip访问控制策略表,2.3,暂缓,暂缓（SP3单列）,应用API管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+151,crm_gateway,tbl_api_history,发布版本历史表,2.3,EXCLUDE,EXCLUDE-技术表出流程（R-A21）：发布版本历史表 判定为无业务归属技术表（附件/序列/日志/备份/监控类），按 R-A21 出挂载流程，不挂载。,—,—,否,2.3批 暂缓清单_S8@da0239b,EXCLUDE,—（EXCLUDE 出流程，不建 L3）,同向·沿袭
+152,crm_gateway,tbl_api_group,API分组表,2.3,暂缓,暂缓（SP3单列）,应用API管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+153,crm_gateway,tbl_api_info,API表,2.3,暂缓,暂缓（SP3单列）,应用API管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,NORMAL,,★异向·已报备
+154,crm_gateway,tbl_group_variables,API环境变量表,2.3,EXCLUDE,EXCLUDE（出流程）,应用API标签管理,—,否,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+155,crm_gateway,tbl_app_info,应用管理表,2.3,暂缓,暂缓（SP3单列）,应用管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,NORMAL,,★异向·已报备
+156,crm_gateway,tbl_user,用户登录表,2.3,暂缓,暂缓（SP3单列）,邮箱弱口令管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+157,crm_gateway,tbl_rate_control,流量控制表,2.3,暂缓,暂缓（SP3单列）,代码构建流水线,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+158,crm_gateway,tbl_rate_api_relation_info,流量控制api关联表,2.3,暂缓,暂缓（SP3单列）,应用API管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+159,crm_gateway,tbl_stage_info,API环境管理,2.3,暂缓,暂缓（SP3单列）,测试计划与用例管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+160,crm_gateway,tbl_ip_api_relation_info,ip访问控制api关联表,2.3,暂缓,暂缓（SP3单列）,应用API管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+161,crm_gateway,tbl_group_stages,API环境管理,2.3,暂缓,暂缓（SP3单列）,测试计划与用例管理,—,是,2.3批 S5_SP3终裁结果@7d5650d＋2.3批 暂缓清单_S8@da0239b,T2,,★异向·已报备
+168,rpa_db,tbl_rpa_processing_result,电商RPA-数据拉取结果标签表,2.2,EXCLUDE,,—,—,否,2.2批 S7_挂载方案@970f9cd,EXCLUDE,—（EXCLUDE 出流程，不建 L3）,同向·沿袭
+169,rpa_db,tbl_tm_pxi_item_list,rpa数据采集表-淘宝-商品PXI-店铺商品列表,2.2,挂靠,归入在册 L3,商品（电商）,淘宝商品PXI体验分信息,否,2.2批 S5_SP3终裁回填@a07f890＋2.2批 S7_挂载方案@970f9cd,NORMAL,商品（电商）,同向·沿袭
+170,rpa_db,tbl_pdd_reviews,rpa数据采集表-拼多多-评价管理,2.2,挂靠,,商品评价,拼多多评价信息,否,2.2批 S7_挂载方案@970f9cd,NORMAL,商品评价,同向·沿袭
+173,rpa_db,tbl_jd_penalty_report,rpa数据采集表-京东-违约单,2.2,挂靠,,赔付信息,京东赔付单记录,否,2.2批 S7_挂载方案@970f9cd,NORMAL,赔付信息,同向·沿袭
+189,retail_pgs,practice_good_record_report,练货测评表,2.2,挂靠,,练货信息,练货测评记录信息,否,2.2批 S7_挂载方案@970f9cd,T1,练货信息,同向·沿袭
+190,retail_pgs,assignment_info,过款任务表,2.2,挂靠,,练货信息,门店过款任务信息,否,2.2批 S7_挂载方案@970f9cd,NORMAL,练货信息,同向·沿袭
+316,lemai_db,tbl_lemai_copywriting_export,文案导出日志表,2.2,EXCLUDE,,—,—,否,2.2批 S7_挂载方案@970f9cd,EXCLUDE,—（EXCLUDE 出流程，不建 L3）,同向·沿袭
+329,lemai_db,tbl_lemai_history_point_data,用户复制的历史文案内容,2.2,挂靠,归入在册 L3,商品营销素材,商品营销文案库,否,2.2批 S5_SP3终裁回填@a07f890＋2.2批 S7_挂载方案@970f9cd,NORMAL,商品营销素材,同向·沿袭
+390,ai_label,user,用户表,2.2,挂靠,归入在册 L3（L2 改判）,身份安全控制,统一登录用户表,否,2.2批 S5_SP3终裁回填@a07f890＋2.2批 S7_挂载方案@970f9cd,EXCLUDE,,★异向·已报备
+392,ai_label,produce_activity_node,生产活动节点表,2.2,挂靠,,数据标注产线,标注策略节点信息,否,2.2批 S7_挂载方案@970f9cd,T2,数据标注产线,同向·沿袭
+393,ai_label,line_process_node_instance,产线流程节点实例,2.2,挂靠,,数据标注产线,标注产线流程节点实例信息,否,2.2批 S7_挂载方案@970f9cd,NORMAL,数据标注产线,同向·沿袭
+394,ai_label,organization,组织表,2.2,挂靠,归入在册 L3（L2 改判）,功能权限控制,标注平台组织单元信息,否,2.2批 S5_SP3终裁回填@a07f890＋2.2批 S7_挂载方案@970f9cd,EXCLUDE,,★异向·已报备
+395,ai_label,data_batch_relation,数据批次映射表,2.2,挂靠,,数据标注产线,数据批次映射信息,否,2.2批 S7_挂载方案@970f9cd,EXCLUDE,,★异向·已报备
+397,ai_label,user_organization_relation,用户组织关联表,2.2,挂靠,归入在册 L3（L2 改判）,功能权限控制,用户组织角色关系信息,否,2.2批 S5_SP3终裁回填@a07f890＋2.2批 S7_挂载方案@970f9cd,EXCLUDE,,★异向·已报备
+398,ai_label,strategy_node_instance,策略实例表,2.2,挂靠,,数据标注产线,标注策略节点实例信息,否,2.2批 S7_挂载方案@970f9cd,NORMAL,数据标注产线,同向·沿袭
+400,retail_lmg,home_item,首页商品展示,C维持199,挂靠,档位=排除／形态=非业务表,首页商品投放信息,—,否,C维持199 S2S4_挂载判定_v2@6e7b9e5＋R-A45重判,NORMAL,首页商品投放信息,同向·沿袭
+401,retail_lmg,brand_logo,商品品牌LOGO配置,C维持199,挂靠,档位=排除／形态=非业务表,品牌展示素材信息,—,否,C维持199 S2S4_挂载判定_v2@6e7b9e5＋R-A45重判,T2,品牌展示素材信息,同向·沿袭
+402,retail_lmg,qrcode_regular,二维码生成规则,C维持199,挂靠,档位=排除／形态=非业务表,渠道二维码规则信息,—,否,C维持199 S2S4_挂载判定_v2@6e7b9e5＋R-A45重判,T2,渠道二维码规则信息,同向·沿袭
+418,lemai_db,tbl_lemai_detail_task_label,任务明细标签表,2.2,挂靠,归入在册 L3,商品营销素材,商品营销素材标签信息,否,2.2批 S5_SP3终裁回填@a07f890＋2.2批 S7_挂载方案@970f9cd,EXCLUDE,,★异向·已报备
+429,ias,bs_ai_document_image,文档图片表,2.2,EXCLUDE,,—,—,否,2.2批 S7_挂载方案@970f9cd,EXCLUDE,—（EXCLUDE 出流程，不建 L3）,同向·沿袭
+432,ias,bs_pro_keyword_seg_rel,商品和热搜词分词关系表,2.2,挂靠,,商品（电商）,商品与热搜词分词关系信息,否,2.2批 S7_挂载方案@970f9cd,NORMAL,商品（电商）,同向·沿袭

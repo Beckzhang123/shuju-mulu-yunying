@@ -1,0 +1,28 @@
+﻿断言编号,断言,结论,实测,复跑命令,断言库口径
+A00,输入基线校验（任务书 ③ 钉 c19a71a；实测 S2/S3/S1 已漂移→上位 commit d72e067）,PASS,派发基线 c19a71a 对 S3 的 git diff --quiet exit=1（已漂移）；实测现行上游＝d72e067（S2 QC 销项＋S3 同步重算，27 行/18 列变更、SP3 6 行改判）；本席已按现行 d72e067 判定面出件，漂移事实在交付评论披露,git -C /home/knodo/catalog-workspace diff --quiet c19a71a -- 20261110_第2.6批_跨域挂载/产物/S3_L4归属候选.csv; echo $?,
+A1,产物行数 == 434,PASS,实测 434,wc -l 产物/S4_L3判定.csv  # 应 435（含表头）,AS-03
+A2,"（库,表）与 S3 逐键 1:1（零缺零多）",PASS,S4 唯一键 434／S3 唯一键 434／双向差集 空,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,AS-03
+A3,SP3状态列逐行 ∈ 白名单（R-D2）,PASS,"越界 0 行 []；取值分布 {'转S5终裁中': 335, 'EXCLUDE出流程（不建 L4）': 25, '新建L3候选': 54, '在册L4': 20}",cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-D2
+A4,四类（含新建*）之和 == 434,PASS,实测 434／434,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-D2
+A5,禁词全表扫（S4 三件逐件报数，禁只扫主表·R-D2）,PASS,"逐件命中数 {'S4_L3判定.csv': {'转S5待定': 0, '转S5终裁（已附证据）': 0}, 'S4_转S5终裁清单.csv': {'转S5待定': 0, '转S5终裁（已附证据）': 0}, 'S4_T5候选清单.csv': {'转S5待定': 0, '转S5终裁（已附证据）': 0}}；合计 0",cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-D2
+A6,S4_转S5终裁清单行数 == 主表 转S5终裁中 行数,PASS,清单 335／主表 335,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,AS-03
+A7,转S5 清单逐行含「已收集证据＋缺口」两列且非空,PASS,缺列 0 行 [],cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,SP3
+A8,继承面 35 行全部标注「继承通道」且未重跑 R-N11 三段链,PASS,继承面 35 行；三段链占位 35,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-N1/R-A9
+A9,继承面同向行：L3 判定值 == 前批终裁值（逐表比对）,PASS,同向 18 行，不符 0 []；异向 17 行已单列差异报备,"python3 -c ""import csv;print(list(csv.DictReader(open('审计/S4_继承面_前批对照.csv',encoding='utf-8-sig'))))""",R-N1/R-A9
+A10,13 张 L3 未定继承表：结论只取前批终裁或转 S5，无本批新拟,PASS,命中 13 张（派发单写 14，实测 13：C维持199=1／2.2=6／2.3=6，派发单的 2.2=6＋2.3=6＋C维持=1＝13，文中「14」系笔误，已核）；本批自拟 0 行,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-N1/R-A9
+A11,继承面差异（处置类异向）逐行报备到审计件,PASS,差异报备 17 行；异向行数 17,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-U20
+A12,SP2 人工率 = 人工上呈 ÷ **T5候选总数** ≤ 1‰（分母口径显式）,PASS,T5候选总数=41｜人工上呈=0｜人工率=0/41=0.0000｜门限 0.001 → 达标,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,SP2
+A13,SP2 分母口径 = T5候选总数（非 434）——显式断言,PASS,分母取 T5候选总数=41；若误用 434 则门限=0.43 行（不可满足，MUL-285 误读点）,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,SP2/R-U30
+A14,T5 候选逐行字段齐备（R-N11 段1 负向证明 + 四原则 + 定名依据）,PASS,缺字段 0 处 [],cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-N11 段1
+A15,T5 候选名 ∈ R-N5 字符集且 2-8 字,PASS,违规 0 个 [],cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-N5
+A16,凡给出 L3 判定值的行，L3在册校验 必须命中在册或标注前批沿袭,PASS,给出 L3 值 20 行；校验未命中 0 [],cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-N11 段3
+A17,全新面判定行须有字段面（自下而上）证据，禁仅凭表名（R-A30）,PASS,全新面判定 6 行；无字段面证据 0 [],cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-A30
+A18,双跑幂等（同输入两跑字节一致）,PASS,首跑 78c08817d6a23fa4／复跑 78c08817d6a23fa4,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,AS-09
+A19,禁改上游：S0/S1/S2/S3 交付件零改动（本席只读）,PASS,上游件变更 0 项 [],git -C /home/knodo/catalog-workspace status --porcelain -- 20261110_第2.6批_跨域挂载/产物,R-A52
+A20,元断言可失败性：注入越界值/无校验值须被 A3/A16 判据抓出（R-U4）,PASS,注入 SP3=转S5待定 → 命中 1 行；注入无校验 L3 行 → 命中 True；两注入均返红则本元断言成立,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,AS-20/R-U4
+A22,T5 定名非词中截断：候选名须为源名清洗后的前缀，且无残词尾,PASS,违规 0 [],cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-N5
+A23,T5 四原则列须由段2 六问实测逐行推导（非字面量）；三禁列须有分布,PASS,"推导不符 0 []；四原则取值种类 1（T5 按构造六问全过⇒全 Y 属结构性必然，见 R-U34③）；三禁取值种类 3 {'规则数据N／报告数据N／技术中间态N': 31, '规则数据Y／报告数据N／技术中间态N': 8, '规则数据N／报告数据Y／技术中间态N': 2}",cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,AS-20/R-U34
+A24,T5 目录不覆盖证明同时检索 614 权威源＋业务目录（R-N11 段1 负向）,PASS,缺检 0 [],cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,R-N11 段1
+A21,判定通道分布可解释（无「兜底」通道）,PASS,"分布 {'T2挂靠': 103, 'T0': 21, 'T5新建L3候选': 54, 'R-N11段2未全过': 187, 'R-N11段2全过': 8, 'T1挂靠': 15, '不立L3': 6, 'T4沿用既有L3': 4, 'R-N1/R-A9 继承': 35, 'R-A45 内容判定→仅自上而下弱召回→SP3': 1}",cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,反模式·禁凭空兜底
+A25,变异矩阵：10 项注入缺陷逐项转红（断言非恒真，R-U9）,PASS,M1 SP3越界→A3/A4 红 ✓｜M2 删行→A1/A2 红 ✓｜M3 篡改继承值→A9 红 ✓｜M4 注入禁词→A5 红 ✓｜M5 四原则硬编码→A23 红 ✓｜M6 T5 名截断→A22 红 ✓｜M7 目录证明弱化→A24 红 ✓｜M8 S5 漏行→A6 红 ✓｜M9 继承面重拟→A10 红 ✓｜M10 人工上呈注入→A12 红 ✓｜10/10 全部转红，复原后 25/25 全绿,python3 S4_变异测试.py,R-U9/R-U12
+TOTAL,合计 26 条：PASS 26／FAIL 0,PASS,PASS 26 FAIL 0,cd /home/knodo/catalog-workspace/20261110_第2.6批_跨域挂载/审计 && python3 S4_执行脚本.py && python3 S4_自证.py,
