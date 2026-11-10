@@ -11,7 +11,9 @@
   2) 新面 64 表：五类证据加权，出 Top3＋置信度；R-A30 禁表名自证（仅表名命中不得成立候选）；
      不覆盖证明/弱信号回退的证据文本全部由引擎现测数值生成（QC 必改2/6c，禁写死模板）；
      Top1 占位行由「备查候选#1」列承接引擎最高分候选（QC 必改3）；
-     在册同名 L4 而属性证据不足的行，候选保留＋R-N4 同名跨域标（QC 必改5，与 org_operate_organ 同口径）
+     在册同名 L4 而属性证据不足的行，候选保留＋R-N4 同名跨域标（QC 必改5，与 org_operate_organ 同口径）；
+     R-N3 主从四问实质门：四问①–④ 任一「是/疑是」→ 不出新建候选，按四问记录改判挂靠
+     （QC 增量复检必改4·致命·无例外，qc-model §4.3；60/61/76 三行改判，南山批注不存在故不适用例外）
   3) SP3：证据不足以定挂 → 状态唯一钉「转S5终裁中」，状态列取值限定六值白名单
 
 口径纪律
@@ -554,6 +556,12 @@ def rn5_name(cn):
 # 在册 L4 名集合（main() 载入目录后填入）；R-N6 ①：整串在册则原样保真
 REGISTERED = set()
 
+# R-N3 主从四问实质门（QC 增量复检必改4·致命级）：由「审计/S3_片A_主从四问记录_11新建候选.csv」
+# 载入。规则正本 qc-model §4.3：对每个新建 L4 须附四问记录；四问任一为「是/疑是」而仍新建
+# → 违 R-N3，致命，**无例外**（个案须南山批注）。本批 60/61/76 三行四问②（或①）为「是/疑是」，
+# 按记录结论改判挂靠（R-N3 主从归并／R-N14 值表分流），不再出新建候选。
+R_N3_GATES = {}
+
 
 def _INREG(x):
     return x in REGISTERED
@@ -745,6 +753,29 @@ def judge(row, fset, ent, EC, EE, l1, l2, inherited_map, a22, df, max_df, prior=
                     f'不构成实质属性证据；候选保留，与同族同名件（如 org_operate_organ→运营组织架构表）'
                     f'合并裁定'))
 
+    # R-N3 主从四问实质门（QC 增量复检必改4·致命·无例外）：四问①–④ 任一「是/疑是」
+    # → 不得出新建候选，按四问记录的处置结论改判挂靠，宿主交 S5。
+    # 记录正本＝审计/S3_片A_主从四问记录_11新建候选.csv（处置通道/宿主挂点列由本脚本消费）。
+    gate = R_N3_GATES.get(tbl)
+    if gate:
+        hits = [f'四问{q}={v}' for q, v in zip('①②③④', gate['verdicts'])
+                if v in ('是', '疑是')]
+        if hits:
+            return dict(
+                cand=gate['host'], top3=top3_text(cands), c1=conf1, c2=conf2, c3=conf3,
+                channel=gate['channel'],
+                advice=(f'R-N3 主从归并（南山令·qc-model §4.3 无例外）：'
+                        f'{"；".join(hits)}——不独立成实体；处置＝{gate["disp"]}；'
+                        '宿主/挂点见证据列与四问记录，终审随基线移交 S5'),
+                status='转S5终裁中',
+                ev=(f'R-N3 主从四问违例成立（{"；".join(hits)}；逐问依据见四问记录正本 '
+                    f'审计/S3_片A_主从四问记录_11新建候选.csv 本表行）；'
+                    f'按 R-N3 主从归并（实体只立主表·致命级无例外）＋{gate["rule"]}处置：'
+                    f'{gate["disp"]}；宿主/挂点＝{gate["host"]}；'
+                    f'改判依据＝四问记录＋QC 增量复检裁定（本议题评论 01a1c4dd·必改4）；'
+                    f'不覆盖检索仍成立（' + nocover_text(len(ent), cands, nameonly) + '）；'
+                    '终审移交 S5'))
+
     # 无在册同构实体 → 新建候选 or 转 S5
     body_cn = len(mk_cn(fset['cn']))
     any_meaningful = [c for c in cands if c['attr'] >= TH_ATTR_WEAK]
@@ -850,6 +881,24 @@ def main():
     df = build_df(EC)
     REGISTERED.update(ent.keys())
     a22 = {(r['数据库名'], r['表英文名称']): r for r in read_csv(IN_A22)}
+    # R-N3 门数据源：主从四问记录（缺件即中止，防静默回退为新建）
+    fq_path = os.path.join(AUD, 'S3_片A_主从四问记录_11新建候选.csv')
+    if not os.path.exists(fq_path):
+        raise SystemExit('[ABORT] 主从四问记录缺失（R-N3 实质门无数据源，防静默放行新建），中止')
+    for fr in read_csv(fq_path):
+        verdicts = []
+        for c in ('四问①行级展开（明细）', '四问②依赖他表才有身份',
+                  '四问③报告/统计载体', '四问④簇内唯一≠全局无主（全局同构检索）'):
+            m = re.match(r'(疑是|是|否)', str(fr.get(c, '') or '').strip())
+            verdicts.append(m.group(1) if m else '未作答')
+        R_N3_GATES[fr['表英文名称']] = {
+            'verdicts': verdicts,
+            'channel': (fr.get('处置通道') or '').strip(),
+            'host': (fr.get('宿主挂点') or '').strip(),
+            'disp': (fr.get('主从结论') or '').strip(),
+            'rule': (('R-N14 分流' if 'R-N14' in (fr.get('处置通道') or '')
+                      else 'R-N3 主从归并')),
+        }
     inherited = [r['表英文名称'] for r in s2 if '沿袭' in r['判据层']]
     assert len(inherited) == 34, f'沿袭面应为 34，实测 {len(inherited)}'
     inherited_map = {t: t for t in inherited}

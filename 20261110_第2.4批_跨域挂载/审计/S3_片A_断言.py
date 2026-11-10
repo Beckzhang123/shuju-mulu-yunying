@@ -823,36 +823,67 @@ def inj_rn2(rows):
 
 
 def ev_rn3(rows):
-    """违R-N3（主从四问强制位）：11 个本批新建候选逐表有四问记录；记录中存疑项必须
-    显式移交 S5（不留静默新建）。记录面＝审计/S3_片A_主从四问记录_11新建候选.csv。"""
+    """违R-N3（qc-model §4.3·致命·无例外，判据按 QC 增量复检收紧）：
+
+    ①覆盖面：11 个本批新建候选逐表有四问记录（集合全等）；
+    ②**实质门**：四问①–④ 任一为「是/疑是」的行，其 SP3状态 不得为新建类——
+      「记录写存疑移交而状态仍新建」＝同一份件内自相矛盾＝实质违例（v2 缺陷形态，必返红）。"""
     if not os.path.exists(FQ):
         return (False, f'四问记录文件缺失：{os.path.basename(FQ)}')
     fqr = read(FQ)
+    # 覆盖面＝「本批新建候选行＋按 R-N3/R-N14 改判的挂靠行」——四问分析面必须全覆盖
     keys_main = {r['表英文名称'] for r in rows
-                 if r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选'}
+                 if r['沿袭标记'] == '本批判定'
+                 and (r['SP3状态'] == '新建L4候选'
+                      or '主从归并' in r['匹配通道'] or '值表挂靠' in r['匹配通道'])}
     keys_fq = {r['表英文名称'] for r in fqr}
     missing = sorted(keys_main - keys_fq)
     extra = sorted(keys_fq - keys_main)
+    vcols = ('四问①行级展开（明细）', '四问②依赖他表才有身份',
+             '四问③报告/统计载体', '四问④簇内唯一≠全局无主（全局同构检索）')
+    new_st = ('新建L4候选', '新建候选', '新建L3候选')
+    status_map = {r['表英文名称']: r['SP3状态'] for r in rows}
+    bad = []
+    n_trigger = 0
+    for r in fqr:
+        verdicts = []
+        for c in vcols:
+            m = re.match(r'(疑是|是|否)', str(r.get(c, '') or '').strip())
+            verdicts.append(m.group(1) if m else '未作答')
+        hits = [f'四问{q}={v}' for q, v in zip('①②③④', verdicts) if v in ('是', '疑是')]
+        if not hits:
+            if '未作答' in verdicts:
+                bad.append(f"{r['表英文名称']}:四问存在未作答项{verdicts}")
+            continue
+        n_trigger += 1
+        st = status_map.get(r['表英文名称'])
+        if st is None:
+            bad.append(f"{r['表英文名称']}:触发行不在主件")
+        elif st in new_st:
+            bad.append(f"{r['表英文名称']}:{'、'.join(hits)} 而状态仍为{st}（实质违 R-N3）")
     unsure_stay = [r['表英文名称'] for r in fqr
-                   if '存疑' in str(r.get('主从结论') or '')
-                   and 'S5' not in str(r.get('移交与依据') or '')]
-    ok = (not missing and not extra and not unsure_stay
+                   if '违例成立' not in str(r.get('主从结论') or '')
+                   and '存疑' in str(r.get('主从结论') or '')]
+    ok = (not missing and not extra and not bad and not unsure_stay
           and len(fqr) == len(keys_main))
-    return (ok, f'四问记录 {len(fqr)} 条＝主件新建候选 {len(keys_main)}；缺 {missing or "无"}；'
-                f'多 {extra or "无"}；存疑未移交 S5 {unsure_stay or "无"}'
-                f'（存疑行已逐一标注移交，状态面按增量复检纪律保留）')
+    return (ok, f'四问记录 {len(fqr)} 条＝分析面 {len(keys_main)}（新建候选 '
+                f'{sum(1 for r in rows if r["沿袭标记"] == "本批判定" and r["SP3状态"] == "新建L4候选")}'
+                f'＋改判挂靠 {n_trigger}）；缺 {missing or "无"}；'
+                f'多 {extra or "无"}；四问「是/疑是」触发行 {n_trigger} 条全部已改判非新建类；'
+                f'实质违例 {len(bad)}{("：" + "；".join(bad[:3])) if bad else ""}；'
+                f'结论栏停留「存疑」{unsure_stay or "无"}')
 
 
 def inj_rn3(rows):
     rows = copy.deepcopy(rows)
-    dropped = False
-    out = []
     for r in rows:
-        if not dropped and r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选':
-            dropped = True   # 注入：抹掉一行新建候选 → 四问记录多出 1 条 → 必须返红
-            continue
-        out.append(r)
-    return out
+        if r['表英文名称'] in ('project_oa_instance_flow', 'project_custom_index',
+                              'quotation_sheet_specialty'):
+            # 注入 QC 复检发现的缺陷形态：记录判「是/疑是」而行状态仍新建 → 必须返红
+            r['SP3状态'] = '新建L4候选'
+            return rows
+    rows[0]['SP3状态'] = '新建L4候选'
+    return rows
 
 
 ASSERTS = [
@@ -879,7 +910,7 @@ ASSERTS = [
     ('A22', '占位行候选列完整性：备查候选#1 承接首候选＋备查串全部候选名可定位', ev_a22, inj_a22, '清空一行备查候选#1'),
     ('违R-N1', '本批新建名四道归一后在册零碰撞＋同根名在册件披露（检索留痕）', ev_rn1, inj_rn1, '一个新建名改为在册名「日常费用」'),
     ('违R-N2', '本批实名 Top1 行挂点与引擎复算一致（静默换挂更粗筐=违例）', ev_rn2, inj_rn2, '一行实名 Top1 改挂「日常费用」'),
-    ('违R-N3', '11 本批新建候选逐表有主从四问记录；存疑项显式移交 S5', ev_rn3, inj_rn3, '抹掉一行新建候选 → 记录面失衡'),
+    ('违R-N3', '四问①–④ 任一「是/疑是」的行不得为新建类（实质门·无例外）＋记录面集合全等', ev_rn3, inj_rn3, '把一触发行状态改回「新建L4候选」→ 实质违例返红'),
 ]
 
 
