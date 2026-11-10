@@ -1,0 +1,14 @@
+﻿检查项,期望,实测,结论,备注
+62b307c 改动文件数,1,1,PASS,['20261109_第2.1批_零售ISP挂载/审计/S5_增量自证件.csv']
+62b307c 是否含 S5_逻辑模型_L4归并.csv,False,False,PASS,
+62b307c 唯一改动文件是否为自证件件,True,True,PASS,20261109_第2.1批_零售ISP挂载/审计/S5_增量自证件.csv
+提交 62b307c 序3 不含「判 EXCLUDE」,False,False,PASS,3 对 _his 表族（ic_channel_lock_his／ic_channel_lock_book_his 各 3 库）字段集与主表 diff=0 → 按 R-A42@89e
+提交 62b307c 序4 不含「判 EXCLUDE」,False,False,PASS,ic_sharing_ratio_brand_his（3 库）diff=0 → 按 R-A42@89e2605 各自成行，补挂本 L4；L5 取主表同型 51 行
+工作树序4 是否含「判 EXCLUDE」,True,True,PASS,ic_sharing_ratio_brand_his（3 库）diff=0 → 同上，并入本 L4 物理表口径并判 EXCLUDE
+结论：提交与工作树不一致（提交对、工作树旧）,True,True,PASS,本席上轮据工作树判「序4漏改」，方向错；提交为准则序4 已改对
+S5 明细「不挂载」首次归零的提交（实测）,['1666f94'],['1666f94'],PASS,"各提交计数(新→旧)={'1666f94': 0, 'cd8a048': 231, '7ff9ec1': 231, '886f3c9': 231}"
+该提交是否为 MUL-246 的 62b307c,False,False,PASS,实际首现于 1666f94（Mika 配置提交夹带 S5 两件改动）；62b307c 仅补自证件
+云端 catalog-lead 含 R-U15,True,True,PASS,
+云端 catalog-lead 含 R-U16,True,True,PASS,
+云端 catalog-lead 含 R-U17,True,True,PASS,
+云端 catalog-lead len == 其本轮声明 7740,7740,8426,FAIL,实测 8426 md5 5a004861；7740 为 R-U17 写入前中间态
