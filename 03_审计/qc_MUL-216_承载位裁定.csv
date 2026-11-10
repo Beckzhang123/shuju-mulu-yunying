@@ -1,0 +1,13 @@
+﻿检查项,期望,实测,结论,备注
+挂载目录输入模版 是否列在「在用」节,False,False,PASS,
+挂载目录输入模版 是否列在「已废弃」节,True,True,PASS,
+废弃节措辞含「不得填写/交付/终检」,True,True,PASS,
+在用交付件数（南山令：只用两件）,2,2,PASS,
+状态文件存在于 MUL-233 基线 df2ccbe,True,True,PASS,
+状态文件存在于 S7 基线 5b9529a（规则先于 S7 派发）,True,True,PASS,
+bdc 官方摘要 §3 标注挂载输入「已废弃」,True,True,PASS,
+bdc 官方摘要 §3 写明「不再是交付物」,True,True,PASS,
+catalog-mount SKILL 仍要求「三件齐交付」含挂载目录输入,True,True,PASS,
+两份底稿对该件存在口径冲突（catalog-mount 要求交付 vs 官方判废）,True,True,PASS,冲突成立；按 00_模板现行状态.md「唯一现行口径」优先，交付面以官方两模板为准
+官方在用交付件是否含「挂载目录输入」,False,False,PASS,
+结论：挂载目录输入件可否作 R-A42 物理表名的交付承载面,False,False,PASS,False＝不可：该件 2026-11-09 已废，官方交付面只剩 L3/L4L5 两模板
