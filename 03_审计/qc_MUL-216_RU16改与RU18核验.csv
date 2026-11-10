@@ -1,0 +1,15 @@
+﻿检查项,期望,实测,结论,备注
+cf1db5a 含 R-U18 条,True,True,PASS,
+R-U18 要求核 git show --name-only,True,True,PASS,
+R-U16 段含相对锚点判据（push_segment in cloud）,True,True,PASS,
+R-U16 段明确「长度/md5 不入规则正文」,True,True,PASS,
+"R-U16 段内旧死数字句「…7,068 B…才算真同步」是否已删",False,True,FAIL,若 True → 同段内新旧并存：前半句按死数字判同步，后半句说死数字不该写
+"R-U16 段内 7,068 出现次数（含教训引用）",2,2,PASS,一次为旧实证残留、一次为「初版写死…随后失效」的教训引用
+云端 len/md5,9326/2cac86e8,9326/2cac86e8,PASS,
+云端含 R-U15,True,True,PASS,
+云端含 R-U16,True,True,PASS,
+云端含 R-U17,True,True,PASS,
+云端含 R-U18,True,True,PASS,
+云端含 队列疏导,True,True,PASS,
+云端含 SP7,True,True,PASS,
+云端 R-U16 段内旧死数字句是否残留,False,True,FAIL,与仓库底稿同步残留
