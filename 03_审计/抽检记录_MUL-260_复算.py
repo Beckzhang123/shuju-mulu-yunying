@@ -8,7 +8,7 @@ def show(r,p): return subprocess.run(['git','show',f'{r}:{p}'],capture_output=Tr
 def rows(r,p):
     return [{(k or '').lstrip('﻿'):v for k,v in x.items()} for x in csv.DictReader(io.StringIO(show(r,p).decode('utf-8-sig')))]
 out=[]
-OBS={'A27b','C1','C4','C5'}   # 观察项：超本单边界或次要，不计入 FAIL 门
+OBS={'A27b','C1','C4','C5','C6'}   # 观察项：超本单边界或次要，不计入 FAIL 门
 def rec(no,item,expect,measured,note=''):
     v='PASS' if str(expect)==str(measured) else ('观察' if no in OBS else 'FAIL')
     out.append([no,item,str(expect),str(measured),v,note])
@@ -93,6 +93,27 @@ rec('C4','下游 S6/S8 面与本件序4 同向（无「R-A35 A1 判 EXCLUDE」�
     '否＝实测仍残留：S6_两法对照序23／S6_结构定稿序23／S8_对账视图_S5 第68-76 行 9 行（排除·不出模板行）／暂缓清单_S8 9 行，与本件「各自成行补挂」反向。三者均属本单派单禁改面（禁改 S6/S8），且 R-N10 三面闭环本就不由本单承担 → 记观察，须由 S8 增量单闭环')
 rec('C5','修复记录落点与跟踪状态','批次审计目录且已跟踪','仓库根 03_审计/ 且 untracked',
     '03_审计/修复记录_MUL-260.csv 为 untracked（git ls-files 空），本批既有惯例为 20261109_第2.1批_零售ISP挂载/审计/（MUL-161／MUL-226 均已跟踪）→ 落点+跟踪双偏离（次要，收官归位）')
+# C6 R-A47 承载位在模板面的落点实测（只读 git show 取件，不读工作树）
+import zipfile, tempfile, os
+try:
+    import openpyxl
+    hits=0; tot=0
+    for v in (1,2,3):
+        raw=show('bdef042', B+f'/产物/L4L5变更申请_第2.1批_卷{v}.xlsx')
+        with tempfile.NamedTemporaryFile(suffix='.xlsx',delete=False) as f:
+            f.write(raw); tmp=f.name
+        wb=openpyxl.load_workbook(tmp, read_only=True); os.unlink(tmp)
+        ws=wb['变更申请明细']
+        for r in ws.iter_rows(min_row=2, values_only=True):
+            if not any(r): continue
+            if r[5]=='分配池共享设置' and r[1]=='L5新增':
+                tot+=1
+                if 'ic_sharing_ratio_brand_his' in str(r[11] or ''): hits+=1
+        wb.close()
+    rec('C6','模板面 R-A47 承载位：分配池共享设置 L5新增行「变更原因说明」含副本表名的行数',51,hits,
+        f'实测 分配池共享设置 L5新增 {tot} 行、含副本表名 {hits} 行 → R-A47 承载位（沿用 L4 副本物理表名走 L5 行 L 列）尚未落 S8 模板面；属下游面（本单禁改 S8），记观察，须由 S8 增量单闭环')
+except Exception as e:
+    rec('C6','模板面 R-A47 承载位实测','可测','异常: %s'%e,'')
 w=csv.writer(sys.stdout,lineterminator='\n')
 w.writerow(['编号','检查项','期望','实测','结论','证据/说明'])
 for r in out: w.writerow(r)
