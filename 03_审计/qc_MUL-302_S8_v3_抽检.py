@@ -10,8 +10,8 @@ import openpyxl
 
 REPO = "/home/knodo/catalog-workspace"
 TASK = f"{REPO}/20261110_第2.6批_跨域挂载"
-OUT = f"{REPO}/03_审计/抽检记录_MUL-302_S8_终检_HEAD.csv"
-C = sys.argv[1] if len(sys.argv) > 1 else "d3d4599"
+OUT = f"{REPO}/03_审计/抽检记录_MUL-302_S8_终检_2163f1b.csv"
+C = sys.argv[1] if len(sys.argv) > 1 else "2163f1b"
 
 
 def blob(p):
@@ -98,8 +98,9 @@ for r in l4:
         for db in dbof.get(t, {"?"}):
             L4t.add((db, t))
 Zt = {(r["数据库名"], r["表英文名称（物理表名）"]) for r in zh}
-rec("A5", "模板承载表 ∩ 暂缓清单＝0", len(L4t), len(Zt), "PASS" if not (L4t & Zt) else "FAIL",
+rec("A5", "模板承载表（H面）∩ 暂缓清单＝0", len(L4t), len(Zt), "PASS" if not (L4t & Zt) else "FAIL",
     f"交集 {len(L4t & Zt)} {sorted(L4t & Zt)[:3]}")
+
 
 # ---- A6 档位闭合（按实际交付面）----
 def l3face(rs):
@@ -112,6 +113,9 @@ def l3face(rs):
 f25, f34 = l3face(l3), l3face(l3p)
 allt = set(S4)
 cov = f25 | L4t | Zt
+rec("A5b", "L3 面 ∩ 暂缓清单（自证「返工硬门5 交集=0」vs DEFER334 豁免 7 张）", len(f25), len(Zt),
+    "次要" if (f25 & Zt) else "PASS",
+    f"交集 {len(f25 & Zt)}：{sorted(t for _, t in (f25 & Zt))}（自证同表另记「DEFER334 中 7 张虽有面落点仍恒入」，两行互斥）")
 rec("A6", "档位闭合（交付面 25 行 L3）＝434", len(cov), 434, "FAIL" if len(cov) != 434 else "PASS",
     f"L3面 {len(f25)}／L4L5面 {len(L4t)}／交集 {len(f25 & L4t)}／并集 {len(f25 | L4t)}／暂缓 {len(Zt)}；覆盖 {len(cov)}/434 缺 {len(allt - cov)}")
 rec("A6", "L3 面表数口径（25 行份）与自证 AS-10 记值差异", len(f25), len(f25), "次要",
