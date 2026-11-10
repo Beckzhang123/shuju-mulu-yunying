@@ -1,0 +1,38 @@
+﻿检查类别,检查项,覆盖量,结论,证据摘要
+A0开检,commit 47490ce 本容器可独立取证,1,PASS,git cat-file -e 47490ce 通过；merge-base --is-ancestor 47490ce HEAD 成立；产物 blob md5=0907f686087ab801dfef04b6cc21420c 与交付声明 0907f686087ab801dfef04b6cc21420c 相等
+A0开检,复跑幂等,3,PASS,实跑 审计/S2_片B_执行脚本.py → exit 0；产物/自证件/差异对账 md5 复跑前后逐件不变（0907f686…/4502b023…/e089cf46…）
+A机械面,行数对账,56,PASS,产物 56 行；输入件 retail_pms 唯一表 56
+A机械面,字段行对账,891,PASS,Σ字段数=891；输入件 retail_pms 字段行 891
+A机械面,表集合精确相等,56,PASS,双向差集 []
+A机械面,重复键,56,PASS,唯一键 56；重复 []
+A机械面,零空值（排除理由按设计仅 EXCLUDE 有值）,17×56,PASS,空值分布 {'排除理由': 52}；EXCLUDE 4 行排除理由均非空、非 EXCLUDE 52 行均空
+A机械面,名称纯度（@ / 、）,5,PASS,C3 五列正则 @|、 命中 0
+A机械面,示例行/占位行,56,PASS,C5 中文名 ^(示例|demo|test) 命中 0
+A机械面,枚举越界,56,PASS,"是否非业务表∈{是,否} 违例 0；终裁分布 {'T2': 35, 'NORMAL': 17, 'EXCLUDE': 4}"
+A机械面,互斥：是 ⇔ BI=无（技术实现表）,56,PASS,违例 []
+A机械面,R-A21b 双向（以终裁处置为判据列）,56,PASS,是∧NORMAL []；否∧EXCLUDE []
+A机械面,EXCLUDE 排除理由 100%,4,PASS,EXCLUDE 4 行全有理由；非 EXCLUDE 误填 0
+A机械面,表中文名/数据源零改写,56×2,PASS,与输入件逐格比对，中文名差异 0、数据源名差异 0（独立复算，非引述 A14/A15）
+A机械面,句式 [主语]在[场景]下[做什么]，用于[价值],56,PASS,违例 []；「，用于」次数≠1 行 0
+A机械面,主语五类/31白名单/模糊主语,56,PASS,"白名单外 []；模糊主语（用户/人员/工作人员）0；主语分布 {'商品数据管理员': 10, '系统管理员': 14, '商品管理员': 7, '商品企划专员': 7, '系统开发人员': 4, '智能体agent': 1, '品类运营专员': 5, '财务专员': 1, '售后客服': 1, '品牌管理员': 4, '采购专员': 1, '补货专员': 1}"
+A机械面,U+FFFD / 首尾空白,56,PASS,U+FFFD 命中 0；值首尾空白 0
+B语义,抽检率,56/56=100%,PASS,分层：retail_pms 为首交付域（零沿袭）→ 30% 下限=17 张；实测逐张回字段源 56 张（100%），超出下限 39 张
+B语义,Bq1 字段数与槽位回源核对,56,PASS,不符 []
+B语义,Bq2 仲裁依据 diff 数字回源：org_organ_rel~organ,1,FAIL,声明「diff＝18（各自独有 11 项）」｜实测 A独有11/B独有11/对称差22
+B语义,Bq2 仲裁依据 diff 数字回源：lookup_pms~lookup_pms_brand,1,FAIL,声明「diff＝2（后者多 brand_unit_no）」｜实测 A独有0/B独有1/对称差1
+B语义,Bq2 仲裁依据 diff 数字回源：lookup_pms~lookup,1,FAIL,声明「diff＝4」｜实测 A独有0/B独有2/对称差2
+B语义,Bq2 仲裁依据 diff 数字回源：item_u010102~item_u010101,1,FAIL,声明「独有 44 列」｜实测 A独有45/B独有74/对称差119
+B语义,Bq2 仲裁依据 diff 数字回源：category_size_relationship~bs_sample_root_category_set,1,PASS,"声明「diff＝2（多 gender/size_no）」｜实测 A独有2/B独有3/对称差5；B多=['gender', 'root_category_no', 'size_no']"
+B语义,Bq2 仲裁依据 diff 数字回源：bs_sample_root_category_set~bs_sample_category_set,1,PASS,声明「diff＝1」｜实测 A独有1/B独有2/对称差3
+B语义,Bq2「字段集逐字全等（13/13，diff 0）」回源：lookup_entry_pms~lookup_entry_pms_brand,1,FAIL,"原样（区分大小写）对称差=8，差集=['CODE', 'NAME', 'STATUS', 'TYPE', 'code', 'name', 'status', 'type']；大小写归一后对称差=0。声明「逐字全等」不成立——实为「大小写归一后全等」"
+B语义,Bq3 引用的「同族先例」同族性回源：bs_holidays_set vs 片A weekday_holiday_date_info,1,FAIL,片A 表 25 字段 / 本表 8 字段；业务字段交集 []；对称差 23 → 非同族
+B语义,Bq4 判据层前缀 ↔ 终裁类映射自洽,13,FAIL,跨类 ['L3-自由长文≥1→NORMAL']（L3-自由长文≥1→NORMAL 破坏 L3*→T2 约定）
+B语义,Bq5 判据层取值词表披露,13,FAIL,审计说明全文 grep「判据层」命中 0；13 个取值无词表定义（片A MUL-238 M6 同形态，片A 已修）
+B语义,Bq6 两处置列与终裁/是否非业务表的口径冲突,56,FAIL,处置类(R-A21)≠终裁 25 行；非业务判定(R-A19) 语义反义 28 行；CSV 内无任何口径标记（列名与存档源列逐字同名）
+C全局,V16 跨库同构逐对统一（与片A cms）,6,PASS,独立复算 6 对：item 75/75、item_sku 18/18、lookup 11/11、lookup_entry 18/18、organ 24/24 对称差均为 0；coding_rule 对称差=2（pms 多 create_user/update_user）。5 对同构 BI 根名与是否非业务表逐对相等
+C全局,V17 同库同源系统归属唯一,56,PASS,"所属系统取值=[零售商品管理系统（PMS）]；在册凭据核实：20261105…数据目录挂载.csv 行438 brand_unit(retail_pms, 同数据源)=零售商品管理系统（PMS）"
+C全局,沿袭面 0,56,PASS,跨批交叉预检.json 中 retail_pms 出现 0 次（2.2 段 0／2.3 段 0）
+C全局,S1 并行 delta,56,PASS,独立读 S1_注释补全.csv retail_pms 段 56 表，中文名逐格 56/56 相等、键差集空；S1 来源全为「原值(①级)」
+C全局,存档两列不作判据（MUL-140）,56,PASS,审计说明§二已声明终裁列=终裁处置；差异对账.csv 56 行覆盖全表，与存档源/本片产物逐格不符 0 处（独立复算）
+C全局,存档 vs 终裁差异对账件自洽,25,PASS,终裁变化 25 行 / 非业务判定变化 28+1 行；对账件 56 行与存档源/本片产物逐格不符 0 处（独立复算）
+C全局,存档 vs 终裁差异对账件自洽,25,PASS,终裁变化 25 行 / 非业务判定变化 29 行；差异对账 56 行与存档源(参考_第二批切片_S2预判.csv retail_pms 段)及本片产物逐格比对，不符 0 处（独立复算）
