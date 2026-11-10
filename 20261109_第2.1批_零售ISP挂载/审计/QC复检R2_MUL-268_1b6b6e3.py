@@ -195,24 +195,36 @@ def main():
         '内容随 S3 改动重出且入提交',
         f'与基版逐字相同={a==b}；在本提交内={incommit}', (a != b) and incommit)
 
-    # ── R8b S3 校验器是否改写盘面交付件（隔离 worktree 实测）───────
-    wt = '/tmp/wt_r2'
-    if os.path.isdir(wt):
-        r_ = subprocess.run([sys.executable, os.path.join(wt, TASK, '审计', 'S3_断言校验.py')],
-                            cwd=wt, capture_output=True, text=True)
-        after = subprocess.run(['git', '-C', wt, 'show', f'HEAD:{TASK}/产物/S3_L4归属候选.csv'],
-                               capture_output=True).stdout
-        print_md5 = hashlib.md5(after).hexdigest()
-        disk = os.path.join(wt, TASK, '产物', 'S3_L4归属候选.csv')
-        now = hashlib.md5(open(disk, 'rb').read()).hexdigest() if os.path.exists(disk) else '-'
-        dirty = subprocess.run(['git', '-C', wt, 'status', '--porcelain', '--',
-                                f'{TASK}/产物/S3_L4归属候选.csv'], capture_output=True, text=True).stdout.strip()
-        rec('R8b', 'S3_断言校验.py 只读：运行前后盘面交付件不变（若会改写，则该件不可自证/不可复跑）',
-            '运行后盘面 md5 == 提交态 md5，git status 干净',
-            f'运行 exit {r_.returncode}；提交态 {print_md5[:12]} → 跑后盘面 {now[:12]}；'
-            f'git status {dirty or "干净"}', print_md5 == now and not dirty)
-    else:
-        rec('R8b', 'S3_断言校验.py 只读性（隔离 worktree 未就绪，跳过）', '—', f'{wt} 不存在', True, obs=True)
+    # ── R8b S3 校验器是否改写盘面交付件（脚本自建隔离 worktree 实测）──
+    # 自建临时 worktree，不依赖任何预置路径，保证第二个人可复跑出同一结论。
+    import tempfile
+    _wt = None
+    try:
+        _wt = tempfile.mkdtemp(prefix='qc268r2_')
+        os.rmdir(_wt)
+        _add = subprocess.run(['git', '-C', REPO, 'worktree', 'add', '--detach', _wt, CUR],
+                              capture_output=True, text=True)
+        if _add.returncode != 0:
+            rec('R8b', 'S3_断言校验.py 只读性（worktree 创建失败）', '—',
+                _add.stderr.strip()[:160], False)
+        else:
+            _f = os.path.join(_wt, TASK, '产物', 'S3_L4归属候选.csv')
+            _before = hashlib.md5(open(_f, 'rb').read()).hexdigest()
+            _r = subprocess.run([sys.executable, os.path.join(_wt, TASK, '审计', 'S3_断言校验.py')],
+                                cwd=_wt, capture_output=True, text=True)
+            _after = hashlib.md5(open(_f, 'rb').read()).hexdigest()
+            _dirty = subprocess.run(['git', '-C', _wt, '-c', 'core.quotepath=false',
+                                     'status', '--porcelain', '--', f'{TASK}/产物/S3_L4归属候选.csv'],
+                                    capture_output=True, text=True).stdout.strip()
+            rec('R8b', 'S3_断言校验.py 只读：运行前后盘面交付件不变（若会改写，该件不可自证且复跑污染工作树）',
+                '运行后盘面 md5 == 运行前，git status 干净',
+                f'worktree@{CUR}；跑前 {_before[:12]} → 跑后 {_after[:12]}；exit {_r.returncode}；'
+                f'git status {"有改动 M" if _dirty else "干净"}', _before == _after and not _dirty)
+    finally:
+        if _wt and os.path.isdir(_wt):
+            subprocess.run(['git', '-C', REPO, 'worktree', 'remove', '--force', _wt],
+                           capture_output=True)
+            subprocess.run(['git', '-C', REPO, 'worktree', 'prune'], capture_output=True)
 
     # ── R9 注入反例（自造，不采信自证件）───────────────────────────
     # ① 复本 S2 把某副本 BI 改回技术实现表 → §2.7 判据必须转红
