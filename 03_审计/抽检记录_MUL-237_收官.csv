@@ -1,0 +1,10 @@
+表序号,表英文名,表中文名,抽样维度,S2是否非业务,S2处置类,S5归属L3,S5归属L4,交付件L4行,判定,依据
+1,ic_assign_occupied,分配池预占库存,字段面,NORMAL 否,NORMAL,库存分配池,订单预售预占结果,沿用存量（无新增行）,PASS,S5 归属L4=订单预售预占结果；该L4在册（路径 /零售/业务中心/库存共享管理/库存分配池）逐字一致；39 字段行全挂
+2,ic_channel_group_head,分组锁库设置表头,主从归并,T2 是（机械零度量）,T2→R-N14 改判 NORMAL,锁库单,分组锁库信息,有（MUL-229）,+预裁,R-N14 段2 六问全过（head+info 主从 6 实例）判保留；S2 仍写 T2 未回打落原件；R-N14「回打 S2 改判 NORMAL 并留痕」仅落 S5_L4回炉判定.csv，S2_表画像.csv 18 个 T2 名未改 → 上游面未闭环
+3,ic_channel_lock,渠道锁库库存,字段面,NORMAL 否,NORMAL,库存分配池,渠道现货锁库结果,沿用存量,PASS,BI「库存锁库分配（渠道锁库）」与字段 original_lock_qty/remain_lock_qty 一致；在册 L4 路径逐字一致
+4,ic_channel_lock_his,渠道锁库库存（时点副本）,R-A42 快照族,EXCLUDE 是,EXCLUDE（R-A35 已废止）,不适用,不适用（出流程）,交付件 0 行 / MUL-229 3 行,FAIL（交付件面）,R-A42 覆盖 R-A35；交付包@40750ad 仍按旧口径判 EXCLUDE 未进件（_his L4 行=0），MUL-229 已补 3 行但未回灌
+5,ic_item_match_20240319,大拇指商品转换表,时点副本 diff=1,NORMAL 否,NORMAL,商品（电商）,商品转换对照信息,有（标注时点副本）,PASS,与非快照主表 diff=1（独有 sync_timestamp）→ R-A42 各自成行成立；MUL-229 补标注
+6,ic_presale_channel_lock_book,预售分配池渠道锁库流水,字段面,NORMAL 否,NORMAL,库存分配池,渠道预售锁库结果,沿用存量,PASS,90 字段行；BI「库存锁库分配（预售渠道锁库流水）」与 bill_no+qty 度量一致
+7,ic_reserve_book,渠道预留流水,字段面,NORMAL 否,NORMAL,渠道独享预留库存,渠道预留分配信息,有,PASS,SP3-C1 终裁；与在册「渠道单仓锁库结果」jac=0.361<0.60 新建成立；R-N14 保留
+8,ic_reserve_mgt_item,赠品管控列表,L3 改挂,NORMAL 否,NORMAL,渠道库存池关系,赠品管控商品清单信息,有,FAIL（L3 面）,R-N14 判「改名改挂」→ L3 应为库存分配池；交付包@40750ad 仍写渠道库存池关系（S5 源未回写），MUL-229 已改但未回灌
+9,internet_jfmall_sku,积分商城全量商品表,字段面,NORMAL 否,NORMAL,商品（电商）,积分商城商品范围信息,有,PASS,15 字段行；BI「积分商城商品范围（可兑换SKU）」与 item_no/sku_no 一致
