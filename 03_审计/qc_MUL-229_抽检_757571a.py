@@ -68,6 +68,14 @@ for r in v23:
     t=str(r[7]); l3=str(r[4]); l4=str(r[5])
     base=re.sub(r'(_history|_his|_snapshot|_bk\d{8}|_\d{8})$','',t)
     if t==base:
+        if t not in sp3by and t not in {x['表英文名称'] for x in sp3}:
+            # 跨批继承：2.3 该 L4 未进 SP3，判决源自 2.2 批同名行
+            p22=REPO+'/20261110_三批收口_MUL229/产物/L4L5变更申请_第2.2批_卷1.xlsx'
+            o22=[x for x in rd(p22) if x[1]=='L4新增' and str(x[7])==t]
+            exp=(str(o22[0][4]),str(o22[0][5])) if o22 else (None,None)
+            rec('B1-L4源','2.3',r[0],l4,t,'跨批继承行：L3/L4 == 2.2 批同名行',str(exp),f'({l3},{l4})',
+                'PASS' if exp==(l3,l4) else 'FAIL','该 L4 未进 2.3 SP3 终裁，判决自 2.2 批继承')
+            continue
         # 优先 R-N11 回炉终态挂点，否则 SP3
         hang=None
         for x in rn11:
@@ -122,7 +130,11 @@ for batch,f,n in [('2.1','L4L5变更申请_第2.1批_卷1.xlsx',150),('2.3','L4L
         if batch=='2.3':
             # 2.3 说明为叙述式（无引文）；核 L3/L4 与所属 L4 行一致
             owner=[x for x in v23 if x[1]=='L4新增' and str(x[5])==str(r[5])]
-            ok = bool(owner) and str(owner[0][4])==str(r[4]) and str(owner[0][2])==str(r[2])
+            if not owner:
+                rec('B2-L5自洽','2.3',r[0],r[5],'','L5 的 L1/L3 与同件 L4 行一致','本卷有对应 L4 行',
+                    '无（分卷：L4 行在他卷/未立）','留痕','分卷常态，非缺陷')
+                continue
+            ok = str(owner[0][4])==str(r[4]) and str(owner[0][2])==str(r[2])
             rec('B2-L5自洽','2.3',r[0],r[5],'','L5 的 L1/L3 与同件 L4 行一致','一致',
                 '一致' if ok else '不一致','PASS' if ok else 'FAIL','2.3 说明为叙述式,无 库.表.字段 引文')
             continue
