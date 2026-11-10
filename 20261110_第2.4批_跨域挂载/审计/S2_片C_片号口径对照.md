@@ -7,9 +7,9 @@
 
 | S2 文件名（批次内序号） | 行数 | S0 分派表口径覆盖（e7ad724 版） |
 |---|---|---|
-| `产物/S2_表画像_片A_cms.csv` | 98 | S0 片A（cms 继承面，2.2 批沿袭 38 表）＋S0 片B（cms 新面）——S2 片A 按 cms 库整库成件 |
+| `产物/S2_表画像_片A_cms.csv` | 98 | S0 片A 继承面 40（cms 34＋shop_ms_se 4＋mdm_db 2；其中 2.2 批沿袭 38 表＝cms 34＋shop_ms_se 4，该 shop_ms_se 4 表随库落 S2 片C 文件、仅 cms 34 表进 S2 片A）＋S0 片B（cms 新面 64）——S2 片A 按 cms 库整库成件（34＋64＝98） |
 | `产物/S2_表画像_片B_pms.csv` | 56 | S0 片C（retail_pms 56） |
-| `产物/S2_表画像_片C_mdm零散.csv` | 70 | S0 片D（mdm_db 49＋shop_ms_se 15＝64）＋零散 6（U_PT_IIDS 2／U_PT_PFR 2／retail_pgs 2）＋沿袭 6 表（S0 计入片A 继承面，本单随库归片C） |
+| `产物/S2_表画像_片C_mdm零散.csv` | 70 | S0 片D **64**（mdm_db 47＋shop_ms_se 11＋零散 6＝U_PT_IIDS 2／U_PT_PFR 2／retail_pgs 2，逐库实测=e7ad724 版）＋S0 片A 的沿袭 6 表（shop_ms_se 4＋mdm_db 2，S0 计入片A 继承面，本单随库归片C）＝**70** |
 | **合计** | **224** | S0 四片 40＋64＋56＋64＝224（沿袭 6 表双覆盖） |
 
 ## 校验口径

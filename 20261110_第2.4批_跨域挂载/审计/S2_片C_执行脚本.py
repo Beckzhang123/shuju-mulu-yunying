@@ -539,7 +539,7 @@ def main():
         mutate(bad)
         inj_ok = detect(bad)          # 注入后应为 False（被检出）
         fired = (not inj_ok)
-        checks.append((cid, name, bool(real_ok and fired), detail if callable(detail) else detail,
+        checks.append((cid, name, bool(real_ok and fired), detail() if callable(detail) else detail,
                        f"{inj_desc}→实测{'返红' if fired else '未返红(本断言FAIL)'}"))
 
     # A1 行数对账（70 表）——D2 修复：接入实跑变异器
@@ -762,11 +762,17 @@ def main():
             "注入：伪造新建名（含越界字符◆）→溯源闭包检出返红")
 
     # A20 产物回读一致（写盘→回读逐格相等；注入：写后篡改一行须被检出）
-    # A23 前版快照：写盘前捕获现盘（修复首跑=d18ae0a 版；复跑=上一版），供范围锁比对
+    # A23 修复基线快照（G5·QC 必改3·R-U17）：改读提交内容 git show d18ae0a:<产物>（禁读现盘——
+    # 现盘随每轮写盘收敛，diff 恒空集＝自证空转；钉 commit 后任何人复跑/换工作树均得同一 diff 清单）
+    import subprocess
+    _gb = subprocess.run(["git", "-C", REPO, "show", "d18ae0a:20261110_第2.4批_跨域挂载/产物/S2_表画像_片C_mdm零散.csv"],
+                         capture_output=True)
     pre = None
-    if os.path.exists(OUT_CSV):
-        with open(OUT_CSV, encoding="utf-8-sig") as f:
-            pre = list(csv.reader(f))
+    if _gb.returncode == 0:
+        pre = list(csv.reader(_gb.stdout.decode("utf-8-sig").splitlines()))
+        basenote = "基线=d18ae0a 提交内容（git show，非现盘）"
+    else:
+        basenote = f"基线读取失败 git show d18ae0a: {_gb.stderr.decode('utf-8', 'ignore')[:60]}"
     os.makedirs(os.path.dirname(OUT_CSV), exist_ok=True)
     with open(OUT_CSV, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
@@ -919,11 +925,11 @@ def main():
         ALLOW.add(f"{kk}|非业务判定(R-A19)")                                # G2（ADJ-91）：反值 28/28 加「存档口径：」前缀
     def d23(rs):
         dc = diff_cells(pre, rs)
-        return dc <= ALLOW and ("HEADER" not in dc or pre is not None)
+        return pre is not None and dc <= ALLOW   # G5：基线读取失败（pre=None）即 FAIL，禁空集放行
     def m23(rs):
         rs[0]["终裁处置"] = "NORMAL" if rs[0]["终裁处置"] != "NORMAL" else "T2"
-    guarded("A23", "其余 diff 面＝0：现盘对前版逐格 diff 全落在修复白名单格（D3 4＋D4 10＋D5 1＋D6 前缀 7＋G2 前缀 28＝50）＋表头，白名单外＝0（判定面零漂移·正本判定值零改动）",
-            d23, m23, f"白名单外diff={sorted(diff_cells(pre, rows) - ALLOW)} 全部diff={sorted(diff_cells(pre, rows))}",
+    guarded("A23", "其余 diff 面＝0：对修复基线 d18ae0a（提交内容，G5 钉 commit 非现盘）逐格 diff 全落在修复白名单格（D3 4＋D4 10＋D5 1＋D6 前缀 7＋G2 前缀 28＝50）＋表头，白名单外＝0（判定面零漂移·正本判定值零改动）",
+            d23, m23, lambda: f"{basenote} 白名单外diff={sorted(diff_cells(pre, rows) - ALLOW)} 全部diff共{len(diff_cells(pre, rows))}项={sorted(diff_cells(pre, rows))}",
             "注入：改终裁处置一格（白名单外）→范围锁返红")
 
     # A24 片号口径对账（D7/R-A51）：三片 (库,表) 并集=224、两两零重叠、片C=70
