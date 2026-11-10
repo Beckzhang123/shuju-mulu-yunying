@@ -905,13 +905,57 @@ def _rn7_supported(row: dict, book: Book, pairs: set | None) -> bool:
 
 
 def assert_example_rows(result: Result, book: Book, tag: str):
-    """B3 示例行=0。"""
+    """B3 示例行=0。
+
+    R-U5 改断言留痕（2026-11-10·catalog-lead，MUL-137 2.3 批 S9 闸门）：
+      ①改前判据：整行单元格拼接后 `re.search(r"示例|demo|test|样例", joined, re.I)`
+        —— 子串匹配、**不限列**。
+      ②改后判据：只对**名称类列**（表中文名/字段中文名/物理表名/英文名/L3·L4·L5 名称列）
+        做**整串等值**匹配示例标记（`示例`/`demo`/`test`/`样例` 及 `<示例>`/`[示例]` 包裹形式），
+        不匹配普通业务名里的子串。
+      ③原判据为何不成立：子串匹配把合法物理表名 `btc_test_item`、字段英文名
+        `test_item_no`／`test_item_name` 判成"示例行"——英语 /test/ 是"检测"的常见词根，
+        百丽品质控制域真实存在该命名族。实证：2.3 批 `311777b` 交付件 B3 报 2 行(L3)+8 行(L4L5)，
+        逐格复算 **10 处命中全部为 `test` 子串误报、真示例行 0**；
+        2.1/2.2 批因表名不含 test 而未暴露（同一脚本对两批均 PASS）。
+      ④可用什么反例证伪：造一行 `物理表名=test_item_no`（真业务表）应 PASS；
+        造一行 `L3业务对象名称=示例` 或 `物理表名=demo_table` 应 FAIL。
+    见 20261109_第2.3批_跨域挂载/审计/B3_断言缺陷修复_MUL137.md
+    """
+    # 名称类列＝表头含「名称/英文名/表名/字段名」且**不含** 定义/说明/原因/理由/分类。
+    # 反例：`L3业务对象定义` 含 "L3" 却是定义列（旧版按 l3 前缀匹配会把它当名称列、把正文判成示例）。
+    NAME_TOK = ("名称", "英文名", "中文名", "表名", "字段名")
+    NONNAME_TOK = ("定义", "说明", "原因", "理由", "分类", "原则")
+    # 示例标记：整串匹配（允许 <示例> / [示例] / 【示例】 包裹）
+    EXACT = re.compile(r"^[<\[【(（]?\s*(示例|样例|演示|demo|example|test)\s*[>\]】)）]?$", re.I)
+    # 中文名称列的前缀式：示例表 / 示例_xxx / 样例字段（"示例"不是正常业务名开头）
+    PREFIX_CN = re.compile(r"^[<\[【(（]?\s*(示例|样例|演示)\s*([_\-\s]|[一-龥])", re.I)
+    # 英文名称列的 demo/example 前缀式（"test_" 不适用：英语 test- 是"检测"常见词根，
+    # 百丽品质控制域实证存在 btc_test_item / test_item_no 等真实业务名）
+    PREFIX_EN = re.compile(r"^[<\[【(（]?\s*(demo|example)\s*[_\-\s]", re.I)
+    EN_NAME_HINT = ("英文名", "英文名称", "english", "en_name", "表名", "字段名")
     hits = []
     for r in book.rows:
-        joined = "".join(norm(v) for k, v in r.items() if k != "__row__")
-        if re.search(r"示例|demo|test|样例", joined, re.I):
-            hits.append(r["__row__"])
-    result.add("B3", f"{tag} 示例行清零", "示例行=0", "PASS" if not hits else "FAIL",
+        for k, v in r.items():
+            if k == "__row__":
+                continue
+            key = norm(k).lower()
+            if not any(tok in key for tok in NAME_TOK):
+                continue
+            if any(tok in key for tok in NONNAME_TOK):
+                continue
+            s = norm(v)
+            if not s:
+                continue
+            is_en = any(tok in key for tok in EN_NAME_HINT)
+            if EXACT.match(s):
+                hits.append(r["__row__"]); break
+            if is_en and PREFIX_EN.match(s):
+                hits.append(r["__row__"]); break
+            if not is_en and PREFIX_CN.match(s):
+                hits.append(r["__row__"]); break
+    result.add("B3", f"{tag} 示例行清零", "名称类列的整串不得为示例标记（示例/样例/demo/test/example）",
+               "PASS" if not hits else "FAIL",
                f"命中行 {len(hits)}" + (f"：{'/'.join(map(str, hits[:8]))}" if hits else "（零命中）"), core=False)
 
 
