@@ -18,4 +18,4 @@ A16,EXCLUDE 行（7张）仲裁依据含排除依据,PASS,"EXCLUDE=['mdm_db.asn_
 A17,R-A45 表名只作召回：召回面实测＋T1 行须带字段面三分依据,PASS,本批召回命中=0（[]） T1终裁=0 缺依据=[],注入反例：STA_FAKE_SUM 假行→召回器命中 1/1 返红
 A18,终裁≠存档口径行（15张）仲裁依据写明改判依据,PASS,"差异行=['mdm_db.asn_deal_pool', 'mdm_db.asn_deal_pool_ok', 'mdm_db.asn_deal_pool_ok_his', 'mdm_db.asn_deal_pool_pro_attribute', 'mdm_db.asn_deal_pool_pro_attribute_su', 'mdm_db.ecommerce_brand_detail_mdm_relation', 'mdm_db.ecommerce_pro_category_attribute', 'mdm_db.ecommerce_pro_category_attribute_value', 'mdm_db.oth_brand_dept_rel', 'mdm_db.oth_http_url', 'mdm_db.oth_mq_message_track', 'mdm_db.pro_barcode_sequence', 'mdm_db.pro_scheme', 'shop_ms_se.con_change_key_field', 'shop_ms_se.sys_message_note'] 缺留痕=[]",注入：删改判留痕→实测返红
 A19,R-N5 执行面：本批零新建实体名（S2 层无 L4 命名）；补全 cn 为存档引用豁免并逐名记录,PASS,新建名=0；补全cn含白名单外字符（引用豁免·R-N5边界）=[]；R-N5 硬门在 S5-S8 命名面生效,注入：伪造新建名→断言面移入 S5-S8 后返红（本批 S2 零新建名为事实面）
-A20,产物回读一致：70行×17列逐格相等（比对函数带注入自证）,PASS,回读行=70 列=17 md5=fd5a4855,注入：篡改一格→比对函数检出 返红
+A20,产物回读一致：70行×17列逐格相等（比对函数带注入自证）,PASS,回读行=70 列=17 md5=4744f36b,注入：篡改一格→比对函数检出 返红
