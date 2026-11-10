@@ -143,6 +143,76 @@ def is_skeleton(f):
     return False
 
 
+# ── 公共字段判定（MUL-286 QC I2 配套：新建 L4 作宿主门槛的「非骨架判别性字段」） ──
+# 骨架字段之外、跨实体普遍复现的维度/审计语义字段：单独出现在两表交集中不构成同实体证据
+# （QC B1 实证：备注描述/删除标识/时间序列/租户编码/本部名称/本部编码 类交集均为伪证据）。
+PUBLIC_EN = re.compile(
+    r"(?i)(REMARK|MEMO|NOTE|DESC|CONTENT|_DR$|^DR$|DEL|DELETE|DELETED|"
+    r"SYNCHTS|PUBTS|^TS$|TENANT|VERSION|^SORT|^ORDER$|SEQ_|_SEQ$|"
+    r"^STATUS$|_STATUS$|^ENABLE|IS_?ENABLE|_FLAG$|^FLAG$|"
+    r"(ORG|ORGAN|DEPT|DEPARTMENT|UNIT|CADRE|COMPANY|GROUP|ZONE|REGION|AREA)"
+    r"_(NAME|CODE|ID)$|^EXT_)", )
+PUBLIC_CN = re.compile(
+    r"^(备注|描述|说明|内容|删除标识|删除标志|是否删除|时间序列|租户|版本|版本号|排序|序号|"
+    r"状态|启用|停用|是否启用|"
+    r"(本部|组织|机构|公司|部门|集团|大区|区域|地区)(名称|编码|代码|编号|ID))$")
+
+
+def is_public_field(f):
+    """公共字段＝骨架字段 ∪ 跨实体普遍复现的维度/状态/备注语义字段（仅用于宿主门槛，不改变 biz_fields）。"""
+    if is_skeleton(f):
+        return True
+    en, cn = f["en"] or "", (f["cn"] or "").strip()
+    if PUBLIC_EN.search(en) or PUBLIC_CN.match(cn):
+        return True
+    return False
+
+
+# ── R-A50 所属BI业务项：业务项名词短语归纳（MUL-286 QC I4 配套） ─────────────
+BI_PREFIX = re.compile(r"^(DRS_|DPP_|pro_|oth_|cdc_|mdm_|org_|sys_|ods_|bi_|bip_|fmdm_|kd_|"
+                       r"tbl_|t_|uat_|uat|tmp_|bak_)+", re.I)
+BI_SUFFIX = re.compile(r"(信息表|数据表|明细表|主表|子表|配置表|记录表|历史表|表)+$")
+CN_PLACEHOLDER = re.compile(r"^[\s~\-—._]*$")
+
+
+def gloss(tbl):
+    """表名逐词释义；未登录词剔除（不臆造中文、不产英文残串）。全部未登录返回空。"""
+    words = [w for w in re.split(r"[_\d]+", str(tbl or "").lower()) if w and len(w) > 1]
+    return "".join(EN_GLOSS[w] for w in words if w in EN_GLOSS)
+
+
+EN_GLOSS = {
+    "register": "注册", "belle": "Belle", "merchant": "客商", "character": "特征",
+    "client": "客户端", "details": "明细", "user": "用户", "org": "组织",
+    "organization": "组织", "system": "系统", "info": "信息", "message": "消息",
+    "task": "任务", "center": "中心", "record": "记录", "config": "配置",
+    "service": "服务", "portal": "门户", "url": "URL", "long": "长",
+    "request": "请求", "precast": "预赋", "bill": "单据", "kindship": "种类关系",
+    "auth": "认证", "alarm": "告警", "email": "邮件", "file": "文件",
+    "upload": "上传", "merge": "合并", "income": "收款", "statement": "结算",
+    "property": "属性", "domestic": "内销", "project": "项目", "unit": "单位",
+    "department": "部门", "subject": "科目", "account": "科目", "cashflow": "现金流量",
+    "item": "项目", "category": "类别", "exchange": "汇率", "rate": "率",
+    "supplier": "供应商", "customer": "客户", "brand": "品牌", "shop": "店铺",
+    "position": "岗位", "role": "角色", "permission": "权限", "module": "模块",
+    "authority": "授权", "notice": "通知", "pay": "支付",
+}
+
+
+def bi_item(cn, tbl):
+    """R-A50：BI＝业务项名词短语（保留括注），剥系统/表名前缀与「表」尾；未翻译名按词义归纳。
+    口径对齐 2.6 批合规先例：剥前缀＋剥「表」尾（括注前亦剥），括注保留并全角化（组织类型(本部)→组织类型（本部））。"""
+    s = str(cn or "").strip()
+    base = BI_PREFIX.sub("", s)
+    base = re.sub(r"(信息表|数据表|明细表|主表|子表|配置表|记录表|历史表|表)+(?=（|\(|$)", "", base)
+    base = base.replace("(", "（").replace(")", "）").strip()
+    if CN_PLACEHOLDER.match(s) or not re.search(r"[一-龥]", re.sub(r"[（(].*?[)）]", "", base)):
+        g = gloss(tbl)
+        if g:
+            return g
+    return base or s
+
+
 def biz_fields(fields):
     return [f for f in fields if not is_skeleton(f)]
 

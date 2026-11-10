@@ -2,15 +2,24 @@
 # -*- coding: utf-8 -*-
 """第2.5批 S5 逻辑模型终裁（375 表 · L4 归并＋属性归属）— MUL-286
 
-规则版本：K16@8fea29c｜R-N1/R-N3/R-N5/R-N11/R-N12/R-N14/R-N21/R-N22/R-N25/R-N28/R-N31/R-A40/R-A41/R-A45
+规则版本：K16@3aa89ca（修复轮 2026-11-10 实查规则正本 HEAD）｜
+R-N1/R-N3/R-N5/R-N11/R-N12/R-N14/R-N21/R-N22/R-N23/R-N25/R-N28/R-N31/R-A40/R-A41/R-A45/R-A50
 SP 锚：@3ab0dfe（SP2 T5 人工率≤1‰、SP3 转 S5 终裁、SP5 两法互证）
+
+修复轮（QC FAIL@d1551c5 · 必改 I1/I2/I3 配套）：
+  I2 Pass2 宿主资格：新建 L4 作宿主须「业务字段交集 ≥3 且 含非骨架判别性字段」（公共字段交集
+     ——备注/描述/删除标识/时间序列/租户/组织维度编码类——不构成同实体证据，is_public_field）；
+     T1/T2 挂靠型不进新建宿主池（R-N12 段3：落表即成 L4新增 行、与 S2=T1/T2 矛盾）。
+  I3 R-N14 形态实测：未过门表逐行实测三类形态（字典/关系型/单表单例）三条件，实测值落
+     S5_R-N12三段门实测.csv 新增三列＋C0 暂缓通道文本双处留痕；豁免不成立即不立 L4。
+  I1 配套 R-N25：复用在册 L4 的行组另加英文名集合比对（REG5_EN），命中即不上呈（重复申报）。
 
 两遍制（关键设计）：
   Pass 1 — 立实体：逐簇（同 L3＋同主从根）判定「沿用在册 L4」或「新建 L4」；
            新建须过 R-N12 三段门（准入三选一／对象存在性六问／判定链一致）。
   Pass 2 — 挂靠：Pass 1 未定挂点的表（T1/T2 挂靠型、以及 NORMAL 中未过三段门者），
            按 R-A21「L4 挂所述对象」/ R-N14「回落 T2 挂靠」，挂到**同一 L3 下**
-           语义最近的 L4（含本批新建实体）。逐级降档：
+           语义最近的 L4（含本批新建实体，新建宿主受上述 I2 门槛约束）。逐级降档：
              ① 字段面重合（本表业务字段 vs 该 L4 属性词表，≥2 项）
              ② 名称语义（本表中文名/BI 项 vs L4 名）
              ③ 对象级默认（该 L3 下在册属性量最大的 L4）——标「对象级默认」，S5 复核项
@@ -19,8 +28,10 @@ SP 锚：@3ab0dfe（SP2 T5 人工率≤1‰、SP3 转 S5 终裁、SP5 两法互�
 两模板口径：
   L3 变更申请：仅收「614 不覆盖的新建 L3」。本批 375 表全部落在 614 在册 72 个财务管理 L3
               内 → 0 行，须逐表给「不需新建」证据（死线铁律：0 行须给不可上卷证据）。
-  L4L5 变更申请：L4新增行＝每 (实体, 物理表) 一对一行（硬门：纯表名一表一行＋原因≥20字）；
-              L5新增行＝新建 L4 的全部业务字段，减去 R-N21 查重命中项。
+  L4L5 变更申请：L4新增行＝每 (实体, 物理表) 一对一行（硬门：纯表名一表一行＋原因≥20字；
+              同名跨库同形表按 (实体,表名) 一行归并、双库列入原因——QC I6）；
+              L5新增行＝新建 L4 的全部业务字段，减去 R-N21 查重命中项；
+              沿用在册 L4 按 R-N25 只上呈真增量（S8 承接）。
 """
 import collections
 import csv
@@ -68,28 +79,9 @@ CN_SUFFIX = [("编号", r"(编号|ID|号)"), ("代码", r"(代码|编码|代号)
              ("率", r"(率|比例|比率)"), ("标志", r"(标志|标识|是否)"), ("顺序", r"(顺序|序号|排序)"),
              ("内容", r"(备注|说明|描述|内容|地址|链接)")]
 
-EN_GLOSS = {
-    "register": "注册", "belle": "Belle", "merchant": "客商", "character": "特征",
-    "client": "客户端", "details": "明细", "user": "用户", "org": "组织",
-    "organization": "组织", "system": "系统", "info": "信息", "message": "消息",
-    "task": "任务", "center": "中心", "record": "记录", "config": "配置",
-    "service": "服务", "portal": "门户", "url": "URL", "long": "长",
-    "request": "请求", "precast": "预赋", "bill": "单据", "kindship": "种类关系",
-    "auth": "认证", "alarm": "告警", "email": "邮件", "file": "文件",
-    "upload": "上传", "merge": "合并", "income": "收款", "statement": "结算",
-    "property": "属性", "domestic": "内销", "project": "项目", "unit": "单位",
-    "department": "部门", "subject": "科目", "account": "科目", "cashflow": "现金流量",
-    "item": "项目", "category": "类别", "exchange": "汇率", "rate": "率",
-    "supplier": "供应商", "customer": "客户", "brand": "品牌", "shop": "店铺",
-    "position": "岗位", "role": "角色", "permission": "权限", "module": "模块",
-    "authority": "授权", "notice": "通知", "pay": "支付",
-}
-
-
 def _gloss(tbl):
-    """表名逐词释义；未登录词**剔除**（不臆造中文、不产英文残串）。全部未登录则返回空。"""
-    words = [w for w in re.split(r"[_\d]+", str(tbl or "").lower()) if w and len(w) > 1]
-    return "".join(EN_GLOSS[w] for w in words if w in EN_GLOSS)
+    """表名逐词释义（共享实现见 _2_5_common.EN_GLOSS／C.gloss；未登录词剔除）。"""
+    return C.gloss(tbl)
 
 
 def l5_suffix(en, cn):
@@ -147,7 +139,7 @@ def derive_from_en(en):
     for w in parts:
         if not w:
             continue
-        if w in EN_GLOSS:
+        if w in C.EN_GLOSS:
             out.append(EN_GLOSS[w])
         elif len(w) <= 3:
             out.append(w.upper())
@@ -202,7 +194,7 @@ def _r_n1_match(name, reg_names):
 
 def build_register_names():
     import openpyxl
-    l4, l5 = set(), set()
+    l4, l5, l5_en = set(), set(), set()
     wb = openpyxl.load_workbook(os.path.join(C.REPO, C.P_REG4), read_only=True, data_only=True)
     ws = wb.worksheets[0]
     for r in ws.iter_rows(min_row=2, values_only=True):
@@ -212,8 +204,9 @@ def build_register_names():
             l5.add(str(r[3]).strip())
         if r[8]:
             l5.add(str(r[8]).strip())
+            l5_en.add(str(r[8]).strip())
     wb.close()
-    return l4, l5
+    return l4, l5, l5_en
 
 
 def build_l4_vocab():
@@ -243,6 +236,51 @@ def build_l4_vocab():
 
 def _sixq(seg2):
     return re.findall(r"=(是|否)", seg2 or "")
+
+
+def rn14_form(fields, tbl, bi, seg2_pass, seg3_ok):
+    """R-N14 三类形态实测（MUL-286 QC I3 配套）→ (形态, 三条件实测文本, 豁免是否成立)。
+
+    字典类→挂上级（不建 L4）；关系型配置→R-A7 允许保留 L4（零度量＋双外键＋审计＋BI「对应/关系/映射」）；
+    单表单例→允许单独成 L4（自然主键＋属性≥8＋可实例化，且须过段2 六问＋段3 链一致，R-N14/R-N23）。
+    豁免不成立时实测值仍落表留痕——禁未实测就写「暂缓」当处置（ADJ-96）。
+    """
+    biz = C.biz_fields(fields)
+    n = len(biz)
+    en_l = [(f["en"] or "") for f in biz]
+    fk = [e for e in en_l if re.search(r"(?i)(_ID$|_NO$|_CODE$)", e)]
+    meas = [e for e in en_l if re.search(r"(?i)(AMOUNT|AMT|QTY|RATE|PRICE|BALANCE)", e)]
+    has_code = any(re.search(r"(?i)(^CODE$|_CODE$|编码)", e) for e in en_l)
+    has_name = any(re.search(r"(?i)(^NAME$|_NAME$|名称)", e) for e in en_l)
+    has_sort = any(re.search(r"(?i)(^SORT|_SORT|^ORDER|_ORDER|排序|序号)", e) for e in en_l)
+    trio = sum([has_code, has_name, has_sort])
+    audit_n = len(fields) - len(biz)
+    is_dict = (trio == 3 and not meas and not fk)
+    bi_form = bool(re.search(r"(对应|关系|映射)", str(bi or "")))
+    is_rel = (not meas) and len(fk) >= 2 and audit_n >= 2 and bi_form
+    has_id = any(re.match(r"(?i)^(ID|.*_ID|.*_NO|.*_CODE)$", e) for e in en_l)
+    natkey = any(re.search(r"(?i)(_NO$|_CODE$)", e) for e in en_l)
+    inst = has_id and n >= 2
+    if is_dict:
+        return ("字典类",
+                f"三件套(code/name/sort)={trio}/3｜零度量={not bool(meas)}｜业务主体键={len(fk)}→挂上级，不建 L4（R-N14①）",
+                False)
+    if is_rel:
+        return ("关系型配置",
+                f"零度量={not bool(meas)}｜双外键={len(fk)}｜审计字段={audit_n}｜BI「对应/关系/映射」形态={bi_form}"
+                f"→R-A7 允许保留 L4（R-N14②）",
+                True)
+    if 8 <= n <= 40 or (n > 40 and natkey):
+        ok = natkey and n >= 8 and inst and seg2_pass and seg3_ok
+        return ("单表单例",
+                f"自然主键(非仅代理id)={natkey}｜属性≥8={n >= 8}（实测 {n}）｜可实例化={inst}｜"
+                f"段2六问{'全过' if seg2_pass else '未全过'}｜段3一致={seg3_ok}"
+                f"→{'允许单独成 L4（R-N14③）' if ok else '豁免不成立，不立 L4（R-N14③/R-N23）'}",
+                ok)
+    return ("不适用",
+            f"属性 {n}（非 8–40 单例带自然键形态｜字典三件套 {trio}/3｜关系型零度量={not bool(meas)}·双外键={len(fk)}）"
+            f"→无 R-N14 豁免形态，不立 L4",
+            False)
 
 
 def gate_rn12(fields, tbl, cls, s2_nonbiz, n_tab):
@@ -286,7 +324,7 @@ def main():
     s3 = {(r["数据库名"], r["表英文名称"]): r for r in csv.DictReader(open(P_S3, encoding="utf-8-sig"))}
     s4 = {(r["数据库名"], r["表英文名称"]): r for r in csv.DictReader(open(P_S4, encoding="utf-8-sig"))}
     s1 = C.load_s1()
-    REG4, REG5 = build_register_names()
+    REG4, REG5, REG5_EN = build_register_names()
     REG3_ALL = set(C.load_l3_register())
     VOCAB_L4, DF = build_l4_vocab()
     l5_norm = {strip_comment(x) for x in REG5}
@@ -324,6 +362,8 @@ def main():
             fields, biz = s1[kk], C.biz_fields(s1[kk])
             cls, nonbiz = r2["终裁处置"], r2["是否非业务表"]
             seg1, seg2, seg3, passed = gate_rn12(fields, kk[1], cls, nonbiz, n_tab)
+            seg2_pass = "通过 6/6" in seg2
+            seg3_ok = passed or str(seg3).startswith("一致")
             conf = r3["Top1置信度"]
             cand = r3["L4候选Top1"]
             l3_eff = l3 or r4_l3(s4, kk)
@@ -333,9 +373,12 @@ def main():
                 l3_eff, l3_why = R.cross_l2_probe(kk[1], r2["表中文名称"], "", biz,
                                                   r2["所属BI业务项"])
                 l3_note = "〔待 S0 复核 L2：S0 判「应收管理」，语义指向 财务主数据〕"
+            # R-N14 形态实测（未过门表逐行实测，豁免成立与否都落表留痕——ADJ-96 禁未测先判）
+            form14, txt14, ok14 = ("不适用（三段门已过）", "", False) if passed else \
+                rn14_form(fields, kk[1], r2["所属BI业务项"], seg2_pass, seg3_ok)
             st = {"l3": l3_eff, "l3_note": l3_note, "seg1": seg1, "seg2": seg2,
                   "seg3": seg3, "passed": passed, "conf": conf, "l4": "", "l4_state": "",
-                  "ch": "", "path": ""}
+                  "ch": "", "path": "", "rn14": form14, "rn14_txt": txt14, "rn14_ok": ok14}
             if cls == "EXCLUDE":
                 st.update(l4="", l4_state="不适用", ch="R-A41 EXCLUDE（技术表·出流程）", path="D")
             elif cand and conf in {"高", "中"}:
@@ -355,11 +398,33 @@ def main():
             state[kk] = st
 
     # ── Pass 2：挂靠（含本批新建的 L4 作候选宿主） ──────────────────
-    # 本批新建 L4 属性词表：以簇内各表业务字段并集构造
+    # 本批新建 L4 属性词表：以簇内各表业务字段并集构造（cn→en 影射随建，供判别性字段判定）
     new_vocab = collections.defaultdict(set)
+    new_vocab_en = collections.defaultdict(dict)
     for kk, st in state.items():
         if st["l4_state"] == "新建（本批）":
-            new_vocab[st["l4"]] |= {f["cn"] for f in C.biz_fields(s1[kk]) if f["cn"] and len(f["cn"]) <= 30}
+            for f in C.biz_fields(s1[kk]):
+                cn = f["cn"]
+                if cn and len(cn) <= 30 and cn not in new_vocab_en[st["l4"]]:
+                    new_vocab[st["l4"]].add(cn)
+                    new_vocab_en[st["l4"]][cn] = f["en"] or ""
+
+    def _host_ok_new(l4, inter, fset_en, n_biz, cov):
+        """MUL-286 QC I2：新建 L4 作宿主须「业务字段交集 ≥3 且 含非骨架判别性字段」。
+        交集成员落公共字段（备注/描述/删除标识/时间序列/租户/组织编码维度类）不构成同实体证据。
+        QC B1 独立基础数据逐张重判：业务字段 ≥8 且 IDF 覆盖 <0.5 的新建宿主匹配（实证
+        bip_bd_transtype 0.15／psnl_catg 0.18／dept_type 0.22 vs 真同簇 0.56/0.72/1.00）
+        判「独立基础数据被宿主并集吸入」，不挂新建实体。→ (是否通过, 拒因, 判别字段)"""
+        if len(inter) < 3:
+            return False, "count", []
+        # sorted：交集来自 set，禁止按哈希序进证据文本（幂等要求——两跑逐字节一致）
+        disc = sorted(c for c in inter
+                      if not C.is_public_field({"en": fset_en.get(c) or new_vocab_en[l4].get(c) or "", "cn": c}))
+        if not disc:
+            return False, "disc", []
+        if n_biz >= 8 and cov < 0.5:
+            return False, "cov", disc
+        return True, "", disc
 
     for kk, st in state.items():
         if st["path"] != "C":
@@ -368,29 +433,50 @@ def main():
         cls = r2["终裁处置"]
         fields = s1[kk]
         fset = {f["cn"] for f in C.biz_fields(fields) if f["cn"] and len(f["cn"]) <= 30}
+        fset_en = {f["cn"]: (f["en"] or "") for f in C.biz_fields(fields) if f["cn"] and len(f["cn"]) <= 30}
         l3 = st["l3"]
         # 候选宿主池＝该 L3 下在册 L4 ∪ 本批新建 L4（同 L3）
+        # MUL-286 QC I2/I3：T1/T2 挂靠型不得挂入本批新建实体（R-N12 段3 判定链一致；
+        # 落表即成 L4新增 行、与该表 S2=T1/T2 矛盾）——新建宿主仅对 S2=NORMAL 表开放。
+        allow_new_host = cls not in {"T1", "T2"}
         pool = dict((x, set(v)) for x, v in (VOCAB_L4.get(l3) or {}).items())
-        for nl, nv in new_vocab.items():
-            # 新建 L4 的 L3 归属
-            owner = next((s["l3"] for k2, s in state.items()
-                          if s["l4"] == nl and s["l4_state"] == "新建（本批）"), "")
-            if owner == l3:
-                pool.setdefault(nl, set()).update(nv)
+        new_hosts = {}
+        if allow_new_host:
+            for nl, nv in new_vocab.items():
+                owner = next((s["l3"] for k2, s in state.items()
+                              if s["l4"] == nl and s["l4_state"] == "新建（本批）"), "")
+                if owner == l3:
+                    pool.setdefault(nl, set()).update(nv)
+                    new_hosts[nl] = True
         # ① 字段面重合
-        best, best_n, best_cov = "", 0, 0.0
+        best, best_n, best_cov, best_note = "", 0, 0.0, ""
         wsum = sum(1.0 / (1.0 + DF.get(f, 0)) for f in fset) or 1.0
+        n_biz = len(fset)
         for l4, v in pool.items():
             inter = fset & v
             if len(inter) < 2:
                 continue
             cov = sum(1.0 / (1.0 + DF.get(f, 0)) for f in inter) / wsum
+            if l4 in new_hosts:
+                ok_gate, why, disc = _host_ok_new(l4, inter, fset_en, n_biz, cov)
+                if not ok_gate:
+                    if why == "cov" and cov > (st.get("indie_new_cov") or 0.0):
+                        # QC B1 独立基础数据逐张重判：大表低覆盖（交集/字段面覆盖<0.5）非同实体证据，
+                        # 不挂新建实体；且不得由 C3 对象级代表「充数」（R-N14 禁项①）→ 直接暂缓留证
+                        st["indie_new"] = True
+                        st["indie_new_cov"] = cov
+                        st["indie_new_stats"] = (f"新建宿主「{l4}」字段面覆盖 {cov:.2f}<0.5"
+                                                 f"（交集 {len(inter)}/业务字段 {n_biz}）")
+                    continue
+                note = f"；判别字段 {'、'.join(disc[:3])}"
+            else:
+                note = ""
             if (cov, len(inter)) > (best_cov, best_n):
-                best, best_n, best_cov = l4, len(inter), cov
+                best, best_n, best_cov, best_note = l4, len(inter), cov, note
         if best:
             _st_owner = _l4_state_of(best, state)
             st.update(l4=best, l4_state=_st_owner, path="C1",
-                      ch=f"R-A21 {cls} 挂靠（字段面宿主：重合 {best_n} 项·覆盖 {best_cov:.2f}）")
+                      ch=f"R-A21 {cls} 挂靠（字段面宿主：重合 {best_n} 项·覆盖 {best_cov:.2f}{best_note}）")
             continue
         # ② 名称语义
         tgt = f"{r2['表中文名称']} {r2['所属BI业务项']}"
@@ -406,16 +492,23 @@ def main():
         # ③ 对象级代表实体：取该 L3 下**名称与该 L3 最贴近**的在册 L4（即该 L3 的核心实体）。
         #     R-A21「T2 挂所属对象」＝挂到对象自身的代表实体，而不是随便挑属性最多的一个
         #     （本批实测：按属性量最大会把组织表挂到「唯品会账单明细」，已废弃该口径）。
+        #     QC B1 逐张重判：被新建宿主以低覆盖拒入的独立基础数据不进 C3——对象级代表
+        #     不是其所属对象，挂入即「充数」（R-N14 禁项①），直接暂缓留证。
         cands = list((VOCAB_L4.get(l3) or {}).keys())
-        if cands:
+        if cands and not st.get("indie_new"):
             rep = max(cands, key=lambda x: _name_sim(x, l3))
             if _name_sim(rep, l3) >= 0.34:
                 st.update(l4=rep, l4_state=_l4_state_of(rep, state), path="C3",
                           ch=f"R-A21 {cls} 挂靠（对象级代表实体：与 L3「{l3}」名称贴近 "
                              f"{_name_sim(rep, l3):.2f}）")
                 continue
+        why_indie = (f"｜QC B1 独立基础数据逐张重判：{st['indie_new_stats']}，"
+                     f"不挂新建实体亦不挂对象级代表（R-N14 禁项①禁充数）→ 暂缓留证"
+                     if st.get("indie_new") else "")
         st.update(l4="", l4_state="未定", path="C0",
-                  ch="R-N28 暂缓（同 L3 下字段面/名称/代表实体三档均无可挂宿主，已实测）")
+                  ch=(f"R-N28 暂缓（同 L3 下字段面/名称/代表实体三档均无可挂宿主，已实测）"
+                      f"｜R-N14 {st['rn14']}：{st['rn14_txt']}{why_indie}" if st.get("rn14_txt") or why_indie else
+                      "R-N28 暂缓（同 L3 下字段面/名称/代表实体三档均无可挂宿主，已实测）"))
 
     # ── 空壳回收（R-N31） ─────────────────────────────────────────
     def up_count(l4):
@@ -459,11 +552,15 @@ def main():
             key3 = strip_comment(nm)
             # R-N21 三段查重：整串 / 剥注释 / 源注释整串 命中在册即不上呈
             hit = nm in REG5 or key3 in l5_norm or (f["orig"] or "").strip() in REG5
+            # R-N25（MUL-286 QC I1）：复用在册 L4 的行组另加英文名集合比对，命中即不上呈（重复申报）
+            en_hit = bool(l4) and l4_state == "在册" and (f["en"] or "").strip() in REG5_EN
             dups.append({"数据库名": kk[0], "表英文名称": kk[1], "字段英文名": f["en"],
                          "候选L5名": nm, "剥注释名": key3, "源注释原文": f["orig"],
                          "在册命中": "是" if hit else "否",
-                         "处置": "不上呈（R-N21 查重命中）" if hit else "上呈"})
-            will_up = (not hit) and bool(l4) and ok_up
+                         "R-N25英文名命中": "是" if en_hit else "否",
+                         "处置": "不上呈（R-N21 查重命中）" if hit else
+                                 ("不上呈（R-N25 英文名命中在册）" if en_hit else "上呈")})
+            will_up = (not hit) and (not en_hit) and bool(l4) and ok_up
             if will_up:
                 up += 1
             attrs.append({"数据库名": kk[0], "表英文名称": kk[1], "字段英文名": f["en"],
@@ -477,6 +574,8 @@ def main():
                       "S2终裁处置": cls, "簇规模": CLUSTER_SIZE.get(kk, 1),
                       "段1准入三选一": st["seg1"], "段2对象存在性": st["seg2"],
                       "段3判定链": st["seg3"], "三段门": "过" if st["passed"] else "未过",
+                      "R-N14形态": st.get("rn14", ""), "R-N14三条件实测": st.get("rn14_txt", ""),
+                      "R-N14豁免": "是" if st.get("rn14_ok") else "否",
                       "业务字段数": len(C.biz_fields(fields))})
         rows.append({
             "序号": len(rows) + 1, "来源S3序号": r3["序号"],

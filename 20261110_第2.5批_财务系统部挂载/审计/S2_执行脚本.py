@@ -2,8 +2,15 @@
 # -*- coding: utf-8 -*-
 """第2.5批 S2 表画像（375 表 · 14 库）— MUL-286
 
-规则版本：K16@8fea29c｜SP@3ab0dfe｜断言库 AS-01/AS-03/AS-12/AS-16
+规则版本：K16@3aa89ca（修复轮 2026-11-10 实查规则正本 HEAD；本批适用新增：R-A50／R-A41 已在基线）｜SP@3ab0dfe
 输入基线：S0 分派表 v2 = faa01ef｜S1 注释补全 = 5903c49（均 git show 读取，R-U17）
+修复轮（QC FAIL@d1551c5 · 必改 I4/I5）：
+  I4 所属BI业务项＝业务项名词短语归纳（SKILL §2.2），EXCLUDE 固定「无（技术实现表）」（§2.7 互斥），
+    R-A50 前缀正则 0 行；逐行「原值→归一值」留痕 → 审计/S2_BI归一留痕_R-A50.csv；表中文名列零改动。
+  I5 场景句逐字套 SKILL §3.1「[主语]在[场景]下[做什么]，用于[目的/价值]」；主语∈§3.2 五类∪§3.3
+    31 白名单∪本批扩充记录（税务专员/财务主数据管理员/应收会计，见
+    审计/S2_岗位白名单扩充记录_第2.5批.csv）；权限/组织/授权类 20 行主语改「财务主数据管理员」；
+    逐行前后值留痕 → 审计/S2_场景句重写留痕_第2.5批.csv。
 产出：
   产物/S2_表画像.csv            375 行 × 18 列（skill 十列 + R-A21 处置类 + R-A45 判报表）
   审计/S2_执行脚本.py（本文件） 审计/S2_自证件_快速版.csv 审计/S2_R-A45字段面判据明细.csv
@@ -32,6 +39,9 @@ PROD = os.path.join(os.path.dirname(AUD), "产物")
 OUT = os.path.join(PROD, "S2_表画像.csv")
 OUT_DIFF = os.path.join(AUD, "S2_R-A45字段面判据明细.csv")
 OUT_SELF = os.path.join(AUD, "S2_自证件_快速版.csv")
+OUT_BI = os.path.join(AUD, "S2_BI归一留痕_R-A50.csv")
+OUT_SCN = os.path.join(AUD, "S2_场景句重写留痕_第2.5批.csv")
+OUT_WL = os.path.join(AUD, "S2_岗位白名单扩充记录_第2.5批.csv")
 
 COLS = ["表英文名称", "表中文名称", "所属系统", "所属系统的功能模块", "所属BI业务项",
         "表的作用", "一句话业务场景", "是否非业务表", "数据库名", "数据源名称",
@@ -88,29 +98,52 @@ def role_of(cn, tbl, fields):
     return f"记录「{cn}」，业务字段 {n} 个，主要包括 {shown}"
 
 
-# ── 一句话业务场景：按处置类分句，不写「业务人员在系统功能中查看并维护」套话 ──
+# ── 一句话业务场景：逐字套 SKILL §3.1「[主语]在[场景]下[做什么]，用于[目的/价值]」 ──
+# 主语五类（SKILL §3.2）＋ §3.3 白名单外岗位扩充记录（本批扩充 3 个财务管理岗位，见
+# 审计/S2_岗位白名单扩充记录_第2.5批.csv，MUL-286 QC I5 必改①）。
+EXPANDED_ROLES = ["税务专员", "财务主数据管理员", "应收会计"]
 SCENE_ACTOR = {
     "税务管理": "税务专员", "财务主数据": "财务主数据管理员", "应收管理": "应收会计",
 }
+# 权限/组织/授权类表的实际使用主体＝主数据管理员（QC B5：20 行主语张冠李戴改判）
+MD_MODULE = {"组织架构", "权限管理", "数据授权"}
+MD_CN = re.compile(r"(权限|角色|行政架构|组织架构|用户权限)")
+
+
+def actor_of(module, cn, l2):
+    if module in MD_MODULE or MD_CN.search(cn or ""):
+        return "财务主数据管理员"
+    return SCENE_ACTOR.get(l2, "财务专员")
 
 
 def scene_of(cn, tbl, cls, l2, module):
-    actor = SCENE_ACTOR.get(l2, "财务业务人员")
+    subj = actor_of(module, cn, l2)
     if cls == "EXCLUDE":
-        return f"无业务场景：该表为「{cn}」技术实现数据（{module}），不承载业务事实"
+        # 技术实现表：主语取五类中的系统侧（系统管理员/系统开发人员/系统自动），不占业务岗位
+        if re.search(r"日志", cn or ""):
+            return (f"系统自动在{module}运行留痕场景下记录「{cn}」的访问与操作日志，"
+                    f"用于支撑审计回溯与异常排查")
+        if re.search(r"(历史|发布)", cn or "") or re.search(r"(release|history|commit)", tbl or "", re.I):
+            return (f"系统开发人员在{module}发布与回溯场景下登记「{cn}」的版本与变更记录，"
+                    f"用于支撑版本回溯与故障定位")
+        return (f"系统自动在{module}运行留痕场景下记录「{cn}」的过程数据，"
+                f"用于支撑审计回溯与异常排查")
     if cls == "T2":
-        return f"{actor}在{module}中维护「{cn}」的规则与配置项，供同类业务按统一口径取用"
+        return f"{subj}在{module}场景下维护「{cn}」的规则与配置项，用于同类业务按统一口径取用"
     if cls == "T1":
-        return f"{actor}在{module}中按维度汇总查看「{cn}」的指标结果，用于口径核对与决策参考"
-    return f"{actor}在{module}中登记并维护「{cn}」的业务明细，用于后续核算与对账"
+        return f"{subj}在{module}场景下按维度汇总查看「{cn}」的指标结果，用于口径核对与决策参考"
+    return f"{subj}在{module}场景下登记并维护「{cn}」的业务明细，用于后续核算与对账"
 
 
 def main():
     s0 = C.load_s0()
     s1 = C.load_s1()
     dom = C.load_s0_domain()
+    # 修复留痕前值源：QC 裁定基线 d1551c5 的 S2 画像（R-U17 git show，禁读工作树）
+    old = {(r["数据库名"], r["表英文名称"]): r
+           for r in C.git_rows(("d1551c5", C.BATCH + "/产物/S2_表画像.csv"))}
 
-    rows, diffs = [], []
+    rows, diffs, bi_trace, scn_trace = [], [], [], []
     for r in s0:
         db, tbl = r["数据库名"], r["表英文名称"]
         fields = s1[(db, tbl)]
@@ -144,13 +177,17 @@ def main():
         if snap and "R-A42" not in ev:
             ev += f"；R-A42 时点副本族已识别（{tbl}）：跟主表口径各自成行，本行终裁 {cls} 未触发 T1 改判"
         nonbiz = C.derive_nonbiz(cls)
+        # ⑤ BI 业务项（R-A50 / SKILL §2.2·§2.7）：名词短语归纳；非业务表固定「无（技术实现表）」；
+        #    逐行「原值→归一值」留痕（QC I4：原 375/375 照抄表中文名系缺陷）
+        bi = "无（技术实现表）" if cls == "EXCLUDE" else (C.bi_item(cn, tbl) or "业务数据")
+        scn = scene_of(cn, tbl, cls, l2, module)
         rows.append({
             "表英文名称": tbl, "表中文名称": cn,
             "所属系统": dom[db]["所属系统"],
             "所属系统的功能模块": module,
-            "所属BI业务项": r["表中文名称"],
+            "所属BI业务项": bi,
             "表的作用": role_of(cn, tbl, fields),
-            "一句话业务场景": scene_of(cn, tbl, cls, l2, module),
+            "一句话业务场景": scn,
             "是否非业务表": nonbiz, "数据库名": db,
             "数据源名称": C.ds_of(fields),
             "机械分类器(R-A21)": _archive_cell(mech, cls),
@@ -160,6 +197,20 @@ def main():
             "字段数": len(fields), "终裁处置": cls, "仲裁依据": ev,
             "名称召回": "是" if recall else "否",
         })
+        bi_trace.append({"数据库名": db, "表英文名称": tbl, "表中文名称": cn,
+                         "BI原值(存档口径)": old.get((db, tbl), {}).get("所属BI业务项", ""),
+                         "BI归一值(R-A50)": bi,
+                         "是否变更": "是" if old.get((db, tbl), {}).get("所属BI业务项", "") != bi else "否",
+                         "依据": "SKILL §2.7 互斥（EXCLUDE⇔无（技术实现表））" if cls == "EXCLUDE"
+                                 else "R-A50/SKILL §2.2 业务项名词短语归纳"})
+        scn_trace.append({"数据库名": db, "表英文名称": tbl,
+                          "场景句原值(存档口径)": old.get((db, tbl), {}).get("一句话业务场景", ""),
+                          "场景句新值": scn,
+                          "主语": scn.split("在", 1)[0],
+                          "主语依据": ("五类·系统侧（SKILL §3.2）" if cls == "EXCLUDE"
+                                       else ("权限/组织/授权类→主数据管理员（QC B5 改判）"
+                                             if module in MD_MODULE or MD_CN.search(cn or "")
+                                             else f"L2 映射＋白名单扩充记录（{actor_of(module, cn, l2)}）"))})
         diffs.append({
             "数据库名": db, "表英文名称": tbl, "表中文名称": cn,
             "名称召回": "是" if recall else "否",
@@ -172,6 +223,9 @@ def main():
 
     _write(OUT, COLS, rows)
     _write(OUT_DIFF, list(diffs[0].keys()), diffs)
+    _write(OUT_BI, list(bi_trace[0].keys()), bi_trace)
+    _write(OUT_SCN, list(scn_trace[0].keys()), scn_trace)
+    _write_whitelist_record()
     selfcheck(rows, diffs, s0, s1)
     return rows, diffs
 
@@ -226,6 +280,25 @@ def _write(path, cols, rows):
         w.writerows(rows)
 
 
+def _write_whitelist_record():
+    """SKILL §3.3「白名单外岗位须先扩充白名单再使用」——扩充登记（MUL-286 QC I5 必改①）。"""
+    recs = [
+        ("1", "税务专员", "准用", "本批 L2=税务管理 258 表的实际作业岗位：进项发票采集勾选、纳税申报、"
+                               "底账管理均由税务专员执行；域内无白名单岗位可替代（31 白名单为零售域岗位集）",
+         "L2=税务管理 的 NORMAL/T2/T1 行场景句主语"),
+        ("2", "财务主数据管理员", "准用", "本批 L2=财务主数据 84 表＋权限/组织/授权类表的实际作业岗位："
+                                      "主数据与组织权限的登记维护属主数据管理职责（QC B5 改判 20 行亦归此主语）",
+         "L2=财务主数据 行＋权限/组织/授权类表场景句主语"),
+        ("3", "应收会计", "准用", "本批 L2=应收管理 31 表的实际作业岗位：门店结算、收款稽核、电商对账由应收会计执行",
+         "L2=应收管理 的 NORMAL/T2/T1 行场景句主语"),
+    ]
+    with open(OUT_WL, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["序号", "岗位", "状态", "扩充依据（SKILL §3.3 先扩充后使用）", "适用面", "登记轮次"])
+        for r in recs:
+            w.writerow(list(r) + ["MUL-286 QC FAIL@d1551c5 → 修复轮（2026-11-10）"])
+
+
 def selfcheck(rows, diffs, s0, s1):
     """S2 自身断言（AS-01/AS-03/AS-04/R-A21b/R-A45）。"""
     A = []
@@ -258,6 +331,33 @@ def selfcheck(rows, diffs, s0, s1):
     # 反例门（AS 入库反例规范）：构造一行机械 T1 但字段面 NORMAL 的差异，确认 A5/A7 可变红
     asm("S2-A8", "反例门：注入「终裁=T1 且 非业务表=是」应使 A5 变红",
         any((r["终裁处置"] == "T1") for r in rows), "存在 T1 行，A5 非恒真")
+    # QC I4（MUL-286）：BI 互斥硬规则（SKILL §2.7）＋ R-A50 前缀正则零行＋非照抄表中文名
+    bad9 = [r for r in rows if (r["终裁处置"] == "EXCLUDE") !=
+            (r["所属BI业务项"] == "无（技术实现表）")]
+    asm("S2-A9", "SKILL §2.7 互斥：EXCLUDE ⇔ BI=无（技术实现表）双向一致", not bad9, f"违例 {len(bad9)}")
+    pref = [r for r in rows if C.BI_PREFIX.search(r["所属BI业务项"])]
+    tail_tab = [r for r in rows if r["终裁处置"] != "EXCLUDE"
+                and re.search(r"(信息表|数据表|明细表|主表|子表|配置表|记录表|历史表|表)$",
+                              r["所属BI业务项"])]
+    asm("S2-A10", "R-A50：BI 无系统/表名前缀（正则 0 行）且不以「表」族后缀结尾（名词短语形态）",
+        not pref and not tail_tab, f"前缀 {len(pref)}／表尾 {len(tail_tab)}")
+    # QC I5：场景句句式（§3.1 逐字）＋主语合规（§3.2/§3.3＋本批扩充记录）
+    wl31 = {"商品管理员", "补货专员", "电商运营专员", "营销运营专员", "仓管员", "调货专员",
+            "联盟运营专员", "报关专员", "商品企划专员", "内容运营专员", "核价专员", "品牌管理员",
+            "商品数据管理员", "库存管理员", "库管员", "财务专员", "售后客服", "物流专员",
+            "会员运营专员", "商家运营专员", "数据分析专员", "品类运营专员", "质检专员", "采购专员",
+            "库存分析专员", "结算专员", "订单管理员", "店铺店长", "销售分析专员", "培训管理员",
+            "商品主管"}
+    base5 = {"系统管理员", "系统开发人员", "系统自动", "智能体agent"}
+    ok_roles = base5 | wl31 | set(EXPANDED_ROLES)
+    bad11 = []
+    for r in rows:
+        scn = r["一句话业务场景"]
+        subj = scn.split("在", 1)[0]
+        if subj not in ok_roles or "场景下" not in scn or "，用于" not in scn:
+            bad11.append(r["表英文名称"])
+    asm("S2-A11", "SKILL §3.1/§3.2/§3.3：场景句逐字句式＋主语∈五类∪31白名单∪扩充记录",
+        not bad11, f"违例 {len(bad11)}: {bad11[:5]}")
     print("终裁分布:", dict(collections.Counter(r["终裁处置"] for r in rows)))
     print("名称召回:", dict(collections.Counter(r["名称召回"] for r in rows)))
     print("字段面变更行:", sum(1 for d in diffs if d["是否变更"] == "是"))

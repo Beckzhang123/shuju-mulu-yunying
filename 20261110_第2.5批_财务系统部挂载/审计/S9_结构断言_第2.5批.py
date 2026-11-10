@@ -154,13 +154,69 @@ def main():
     shell = [x for x in l4 if x["L4在册"] == "新建（本批）" and x["L5属性数"] == 0]
     asm("X-01", "R-N31 新建 L4 无空壳（零上呈 L5=0）", not shell, f"空壳 {len(shell)}")
     newl4 = sum(1 for x in l4 if x["L4在册"] == "新建（本批）")
-    asm("X-02", "两模板 L4新增行数==新建 L4 实体×表对（6us）",
-        sum(1 for r in tpl_rows if r[1] == "L4新增") == sum(1 for r in s5 if r["L4在册"] == "新建（本批）"),
-        f"模板 {sum(1 for r in tpl_rows if r[1]=='L4新增')} vs S5 {sum(1 for r in s5 if r['L4在册']=='新建（本批）')}")
+    # X-02（QC I6 归并口径）：模板 L4新增 行的 (L4,物理表名) 键集 == S5 新建承载 (终裁L4,表名) 键集
+    tpl_keys = {(str(r[5]).strip(), str(r[7]).strip()) for r in tpl_rows
+                if r[1] == "L4新增" and r[5] not in (None, "")}
+    s5_keys = {(r["终裁L4"].strip(), r["表英文名称"].strip()) for r in s5
+               if r["L4在册"] == "新建（本批）" and r["终裁L4"]}
+    asm("X-02", "模板 L4新增 (L4,物理表名) 键集 == S5 新建承载键集（跨库同形已归并）",
+        tpl_keys == s5_keys, f"模板 {len(tpl_keys)} vs S5 {len(s5_keys)}，差 {len(tpl_keys ^ s5_keys)}")
     asm("X-03", "暂缓清单行数==S5 非终裁完成行数",
         len(hold) == n_hold + n_ex, f"{len(hold)} vs {n_hold+n_ex}")
     # 反例门：X-01 非恒真（本批确有新建 L4）
     asm("X-04", "反例门：本批确有新建 L4（X-01 非恒真）", newl4 > 0, f"{newl4} 个")
+
+    # AS-19（QC I4）：S2 BI 互斥硬规则（SKILL §2.7）＋ R-A50 前缀正则 0 行
+    bad19 = [r for r in s2 if (r["终裁处置"] == "EXCLUDE") != (r["所属BI业务项"] == "无（技术实现表）")]
+    pref19 = [r for r in s2 if re.search(r"^(DRS_|DPP_|pro_|oth_|cdc_|mdm_|org_|sys_|ods_|bi_|bip_|fmdm_|kd_|tbl_|t_|uat_|tmp_|bak_)+",
+                                         str(r["所属BI业务项"]), re.I)]
+    asm("AS-19", "QC I4：BI⇔非业务表互斥（双向）＋R-A50 前缀 0 行",
+        not bad19 and not pref19, f"互斥违例 {len(bad19)}／前缀 {len(pref19)}")
+    # AS-20（QC I5）：场景句句式＋主语白名单（五类∪31∪本批扩充 3 岗位）
+    WL = {"商品管理员", "补货专员", "电商运营专员", "营销运营专员", "仓管员", "调货专员",
+          "联盟运营专员", "报关专员", "商品企划专员", "内容运营专员", "核价专员", "品牌管理员",
+          "商品数据管理员", "库存管理员", "库管员", "财务专员", "售后客服", "物流专员",
+          "会员运营专员", "商家运营专员", "数据分析专员", "品类运营专员", "质检专员", "采购专员",
+          "库存分析专员", "结算专员", "订单管理员", "店铺店长", "销售分析专员", "培训管理员",
+          "商品主管", "税务专员", "财务主数据管理员", "应收会计",
+          "系统管理员", "系统开发人员", "系统自动", "智能体agent"}
+    bad20 = [r["表英文名称"] for r in s2
+             if (lambda scn: scn.split("在", 1)[0] not in WL or "场景下" not in scn
+                 or "，用于" not in scn)(r["一句话业务场景"])]
+    asm("AS-20", "QC I5：场景句逐字句式＋主语∈白名单∪扩充记录（375/375）",
+        not bad20, f"违例 {len(bad20)}: {bad20[:5]}")
+    # AS-21（QC I1/R-N25）：模板在册面 L5 行 == S5 在册面真增量去重数，且原因含固定句式
+    by_tab = {(r["数据库名"], r["表英文名称"]): r for r in s5}
+    reg_keys = set()
+    for a in at:
+        if a["上呈"] != "是":
+            continue
+        r = by_tab.get((a["数据库名"], a["表英文名称"]))
+        if r and r["L4在册"] == "在册" and r["终裁L4"]:
+            reg_keys.add((r["终裁L4"], a["L5属性名"]))
+    reg_rows = [r for r in tpl_rows if r[1] == "L5新增" and "仅补录在册未有" in str(r[11] or "")]
+    ok21 = len(reg_rows) == len(reg_keys) and all(
+        "L4 复用在册『" in str(r[11]) and "（在册路径" in str(r[11]) for r in reg_rows)
+    asm("AS-21", "QC I1/R-N25：在册面 L5 行齐备且原因含「L4 复用在册『X』（在册路径…）」固定句式",
+        ok21, f"模板 {len(reg_rows)} vs S5 真增量 {len(reg_keys)}")
+    # AS-22（QC B6/I8）：K 观察项登记齐备（跨域在册实体数==观察项行数）
+    import openpyxl as _ox
+    _wb = _ox.load_workbook(os.path.join(C.REPO, C.P_REG4), read_only=True, data_only=True)
+    _ws = _wb.worksheets[0]
+    _reg = {}
+    for _r in _ws.iter_rows(min_row=2, values_only=True):
+        if _r[1] and _r[0]:
+            _p = [x for x in str(_r[0]).split("/") if x and x != "业务数据目录"]
+            if _p:
+                _reg.setdefault(str(_r[1]).strip(), set()).add(_p[-1])
+    _wb.close()
+    mism = {x["L4逻辑实体"] for x in l4 if x["L4在册"] == "在册"
+            and x["L3业务对象"].split(" ")[0] not in _reg.get(x["L4逻辑实体"], set())}
+    obs_f = os.path.join(PROD, "S8_K观察项_在册L4跨域归并_第2.5批.csv")
+    obs_rows = rows(obs_f) if os.path.exists(obs_f) else []
+    obs_set = {r.get("在册L4") for r in obs_rows}
+    asm("AS-22", "QC B6/I8：跨域在册 L4 实体 100% 登记 K 观察项",
+        obs_set == mism and os.path.exists(obs_f), f"观察项 {len(obs_set)} vs 不一致实体 {len(mism)}")
 
     _write(OUT, md5s)
     nf = sum(1 for x in A if x[2] == "FAIL")
