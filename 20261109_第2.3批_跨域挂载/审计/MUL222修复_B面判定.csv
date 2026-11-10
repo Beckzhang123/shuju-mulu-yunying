@@ -1,0 +1,47 @@
+﻿面,对象/字段,码,本批值,在册值,一致,实测/存留理由,结论/处置,依据规则,证据源
+B1#1 段1,"检测项目类型基础信息(btc_test_item_category,scs_qms)",,,,,单表 1 张；L5 行 10；全属性 10,段1 准入过（≥8 为下限非豁免）,R-N12/R-N23,卷1@554dc6b 行 3-52
+B1#1 段2①②③⑤,同上,,,,,"①名称无切分结构；②category_no「检测项目类型编码（系统生成）」为系统生成键非业务自然键（弱过）；③自包含字典表；⑤enable_flag 可用状态(1:正常,0:作废)",①③⑤ 过，②弱,R-N12,S1 注释补全 btc_test_item_category
+B1#1 段2⑥,同上,,,,,"剔 id/del_flag/审计 7 项后业务字段 3 个：语义簇=标识[category_no,category_name]＋状态[enable_flag]；标识 2 字段与在册『质检项目信息』既有属性逐字全等",⑥ 不过（属性族不足且标识已在册）——继承 L3 段2⑥,R-N23,业务目录 质检项目信息 15 属性含 category_no/category_name
+B1#1 段3,同上,,,,,挂点在册『质检项目信息』15 属性已含 category_no/category_name，同库 scs_qms；平行新建即同概念重复,段3 不过,R-A8/R-N23,业务目录.xlsx
+B1#1 结论,检测项目类型基础信息,,,,,L4 行删；10 行 L5 查重：8 行整串在册已有（id/category_no/category_name/remark/create_user/create_time/update_user/update_time）＋2 行（enable_flag/del_flag）与本批 B3 保留行同名重复；补录 0,降 T2 挂靠：R-A40 字典三层·属性级并入在册『质检项目信息』；未援引 R-N14 豁免,R-N23/R-N25/R-A40,判定 CSV 行3 行处置同步
+B1#2 段1,"原始岗位定义信息(por_automate_primitive_position「原始岗位表」,portal)",,,,,单表 1 张；L5 行 15；全属性 15,段1 准入过,R-N12/R-N23,卷1@554dc6b 行 71-85
+B1#2 段2②④,同上,,,,,剔 id/审计 4 项后业务字段 10 个（create_type/primitive_type/recreate_flag/sheet_name/position_order/position1-3/business_type/level）无一业务自然键：sheet_name 为 Excel 导入 sheet 名、recreate_flag「重新生成流程状态1已生成2修改后未生成」为生成流程态；实例为自动化导入原始行，业务人员无可识别实例,②④ 不过——继承 L3 段2② 无自然键,R-N23,S1 注释补全 por_automate_primitive_position
+B1#2 段3,同上,,,,,在册 HR『内部岗位』子树 6 个 L4（HR岗位72/标准岗位48/岗位模板-主表20/岗位模板类型-主表12/岗位属性-主表6/汇报关系类型21 属性）均为 f* 编码体系，与本表 15 字段同名业务交集=0（R-N27① 不过）→ 无挂点,段3 无宿主,R-N27/R-N23,业务目录.xlsx 内部岗位子树实测
+B1#2 结论,原始岗位定义信息,,,,,16 行（1 L4＋15 L5）移出卷1；暂缓清单 +1（por_automate_primitive_position，EXCLUDE-技术表出流程）,降 EXCLUDE（移出至暂缓，可逆）；未援引 R-N14 豁免,R-N23/R-A21,移出暂缓 CSV＋暂缓清单 序226
+B1#3 段1,"岗位授权矩阵信息(por_automate_position_info「excel生成原始岗位表」,portal)",,,,,单表 1 张；L5 行 26；全属性 26,段1 准入过,R-N12/R-N23,卷1@554dc6b 行 86-111
+B1#3 段2①-⑥,同上,,,,,①过；②弱过（position_code＋affiliation_no＋version_no 版本型配置键）；③自包含宽表过；④不过——表中文名字段源原文「excel生成原始岗位表」，实例为 Excel 生成中间产物；⑤过（version_no）；⑥簇=岗位标识[3]＋组织维度[position1-3/brand/region/ec/city 8对]＋系统[2]＋配置[4]＝4 簇（簇数过）,②弱④不过——宿主生成链，业务授权实例由下游承载,R-N23,S1 注释补全 por_automate_position_info
+B1#3 段3,同上,,,,,继承 L3 段3：在册『组织岗位授权表』（信息科技/安全与风险管理/数据权限控制，job_code/org_code/type/source）已承载岗位×组织授权；本表与在册同名业务交集=0（id/create_time/create_user 均 3 公共字段，R-N27① 不过），维度模型不同构（品牌/大区/渠道/城市 8 维 vs job×org 二维）→ 无挂点,段3 不过（同概念在册已立＋不可强行并入）,R-N23/R-N27,业务目录 组织岗位授权表 10 属性实测
+B1#3 结论,岗位授权矩阵信息,,,,,27 行（1 L4＋26 L5）移出卷1；暂缓清单 +1（por_automate_position_info，EXCLUDE-同概念在册已立）,降 EXCLUDE（移出至暂缓）；未援引 R-N14 豁免,R-N23/R-A8,移出暂缓 CSV＋暂缓清单 序227
+B1#4 段1,"平台消息推送记录信息(platform_push_message「平台消息对接表」,outside_interface_db)",,,,,单表 1 张；L5 行 12；全属性 12,段1 准入过,R-N12/R-N23,"卷1@554dc6b 行 8,112-123"
+B1#4 段2①-⑥,同上,,,,,①过；②过（ID 代理主键；业务键 ORDER_NO＋SYSTEM＋BUSINESS_TYPE）；③过；④部分——推送记录可实例化但属投递日志态（R-A36③ 投递记录非对象）；⑤过（SYNC_STATUS/SYNC_REMARK/STATUS）；⑥簇=标识[ID/APP_KEY/SYSTEM/ORDER_NO/SHOP_ID]＋内容[MESSAGE]＋投递态[4]＋审计[2]＝4 簇,簇数过但对象本质为投递记录——继承 L3 R-A36③ 判挂靠,R-N23/R-A36,S1 注释补全 platform_push_message
+B1#4 同族判,宿主线上订单 44 在册 L4 属性集对比,,,,,vs 订单日志信息(11 属性)：同名业务交集 order_no 1 个、语义对标 1 组（ORDER_NO↔order_no）→ 不同族；vs 卡片推送记录信息(11 属性)：同名业务交集 0、语义对标 3 组（MESSAGE↔msg_content、SYNC_STATUS↔push_status、ORDER_NO↔business_code）→ 同族成立（推送记录家族）,挂点=在册『卡片推送记录信息』（零售/电商运营/线上订单）,R-N25/R-N21,业务目录.xlsx 44 L4 逐实体属性集实测
+B1#4 结论,平台消息推送记录信息,,,,,13 行：L4 行删；12 行 L5 查重＝同名公共 3（ID/create_time/update_time）删＋同义对标 3（MESSAGE/SYNC_STATUS/ORDER_NO，即本席引证同族的 3 组，保留即自相矛盾，同 B3 判例）删＋真增量 6（APP_KEY/SYSTEM/BUSINESS_TYPE/SYNC_REMARK/STATUS/SHOP_ID）保留改挂并重写原因说明,降 T2 挂靠：复用在册 L4『卡片推送记录信息』；未援引 R-N14 豁免,R-N23/R-N25,卷1 重出行 112-123 改挂
+B1 反向校验,四个 L4 均未判「保留新建」,,,,,无保留新建项 → 「L3 判据在 L4 层为何不成立」字段级反向解释不适用；四个 L4 逐个已写明继承 L3 的哪个判据（#1 段2⑥／#2 段2②／#2④/#3 段3／#4 R-A36③）,继承链成立,R-N23,上述 B1 行
+B2 码值,company_nature,1,纯贸易,纯贸易,一致,本批注释「公司性质1：纯贸易 2：工贸一体3：生产工厂」vs 在册「1：纯贸易 3：工贸一体2：生产工厂」,码1 同义,R-N24,本批值源=S1_注释补全 bas_billing_unit/bas_billing_unit_new 字段注释（字段源复测）；在册值源=qc FAIL 裁定 MUL-222 评论 01a1c3ad 码值表＋派发单§三（在册 scm 一级供应商信息 注释）
+B2 码值,company_nature,2,工贸一体,生产工厂,不一致（同码异义·互换）,同码不同义——同族共用最危险形态,R-N24 不过,R-N24,本批值源=S1_注释补全 bas_billing_unit/bas_billing_unit_new 字段注释（字段源复测）；在册值源=qc FAIL 裁定 MUL-222 评论 01a1c3ad 码值表＋派发单§三（在册 scm 一级供应商信息 注释）
+B2 码值,company_nature,3,生产工厂,工贸一体,不一致（同码异义·互换）,同码不同义,R-N24 不过,R-N24,本批值源=S1_注释补全 bas_billing_unit/bas_billing_unit_new 字段注释（字段源复测）；在册值源=qc FAIL 裁定 MUL-222 评论 01a1c3ad 码值表＋派发单§三（在册 scm 一级供应商信息 注释）
+B2 码值,type,0,本厂,本厂（supplier_type 0）,一致,,码0 同义,R-N24,本批值源=S1_注释补全 bas_billing_unit/bas_billing_unit_new 字段注释（字段源复测）；在册值源=qc FAIL 裁定 MUL-222 评论 01a1c3ad 码值表＋派发单§三（在册 scm 一级供应商信息 注释）
+B2 码值,type,1,外厂,外厂（supplier_type 1）,一致,,码1 同义,R-N24,本批值源=S1_注释补全 bas_billing_unit/bas_billing_unit_new 字段注释（字段源复测）；在册值源=qc FAIL 裁定 MUL-222 评论 01a1c3ad 码值表＋派发单§三（在册 scm 一级供应商信息 注释）
+B2 码值,type,3,进口,（在册无此值）,不一致（值域不齐）,在册 supplier_type 仅 0=本厂 1=外厂,值域不齐,R-N24,本批值源=S1_注释补全 bas_billing_unit/bas_billing_unit_new 字段注释（字段源复测）；在册值源=qc FAIL 裁定 MUL-222 评论 01a1c3ad 码值表＋派发单§三（在册 scm 一级供应商信息 注释）
+B2 属性面,bas_billing_unit×一级供应商信息,,本批 17 属性,在册 23 属性,,英文名交集 4＝id/company_nature/create_time/update_time（3 个公共字段）；业务属性交集仅 company_nature 1 个；开票单位独有 13（unit_no/unit_name/tax_rate/contacts/telephone/enable_flag/remarks/creator/modifier/modify_time/affiliation/report_type 等）、在册独有 19,连「子对象」都不成立——不挂鞋类供应商,R-N27①,S1 注释补全＋业务目录 一级供应商信息 23 属性实测
+B2 判据③,db_scm 同前缀表族,,bas_billing_unit/bas_billing_unit_new,无在册锚点,不过,两表均本批候选；三库同名（db_scm/scs_qms/scs_store_inspection）字段集逐库全等 17/17/17——19 行=1 个逻辑对象的 2 张表,R-N27③ 不过,R-N27,S1 注释补全三库字段集 diff=0
+B2 动作,开票单位 19 行（2 L4新增＋17 L5新增）,,,,,全部移出卷1；暂缓清单 +2 行表级登记（bas_billing_unit／bas_billing_unit_new），分类 R-N24-同码异义待证，原因说明含①码值互换②进口值域③交集仅1④17 行 L5 一并暂缓⑤回炉缺什么,降 EXCLUDE（暂缓）——T2 需宿主而三判据全不过，EXCLUDE 可逆且证据在册,R-N24/R-N27,暂缓清单 序224/225
+C1,卷2 序号断档 170-189,,,,,MUL-230 已于 554dc6b 两卷重编各卷自 1 起连续——已销项，本单不处理、不碰卷2、不断言卷2 行数序号（R-N26 口径）,销项不处理,R-N26,commit 554dc6b
+C2 18行悬挂,asn_deal_pool／asn_deal_pool_ok（暂缓清单 序218/219）,,,,,已在清单（223 行基线实测），缺原因说明——补写：R-N11 段2④ 技术中间态＋该表下 16 行 L5 一并暂缓＋后续承接=随下批批量裁定；不新增行（表级清单不承载 L5 粒度）,补 2 行原因说明/后续承接,R-A21,暂缓清单 序218/219 前后值见 03_审计/修复记录
+闭合,行数闭合,,,,,167 ＝ 76（重出卷1）＋62（本单移出暂缓：B2 19＋#2 16＋#3 27）＋29（销行：#1 11＋B3 11＋#4 净 7）,闭合成立,契约硬门,脚本断言 A1
+B3 逐行,质检项目信息·id,,,,,删-整串在册已有,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·test_item_no,,,,,删-同义异名↔project_no（判定 CSV 同概念证据，保留即自相矛盾）,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·experiment_type,,,,,留-真增量,保留，原因说明写明复用在册＋仅补录,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·category_no,,,,,删-整串在册已有,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·test_item_name,,,,,删-同义异名↔project_name,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·required_standard,,,,,删-同义异名↔standard_value,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·detection_method,,,,,删-同义异名↔check_method,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·detection_limit,,,,,留-真增量,保留，原因说明写明复用在册＋仅补录,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·enable_flag,,,,,留-真增量,保留，原因说明写明复用在册＋仅补录,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·del_flag,,,,,留-真增量,保留，原因说明写明复用在册＋仅补录,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·create_user,,,,,删-整串在册已有,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·create_time,,,,,删-整串在册已有,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·update_user,,,,,删-整串在册已有,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·update_time,,,,,删-整串在册已有,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·remark,,,,,删-整串在册已有,删（重复申报/同义）,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
+B3 逐行,质检项目信息·cnas_flag,,,,,留-真增量,保留，原因说明写明复用在册＋仅补录,R-N25/R-N21,在册 质检项目信息 15 属性逐名比对
