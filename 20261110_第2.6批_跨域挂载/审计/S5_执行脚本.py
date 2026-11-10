@@ -65,7 +65,22 @@ HIT_HOST = 2           # 挂靠宿主交集数
 SP3_COLS = ["序号", "来源S4序号", "数据库名", "表英文名称", "表中文名称", "所属BI业务项",
             "S2终裁处置", "L1数据域", "L2数据主题", "终裁L3", "L3在册", "终裁L4", "L4在册",
             "终裁通道", "置信度", "R-N12段1准入", "R-N12段2存在性", "R-N12段3判定链",
-            "SP3状态", "两法判定", "裁定依据与规则", "字段数", "上呈L5数", "证据指针"]
+            "SP3状态", "两法判定", "裁定依据与规则", "跨批裁定组", "字段数", "上呈L5数", "证据指针"]
+
+
+def load_ds_map(path):
+    """输入件 → {(库,表): 数据源名称}（取该键首见值；同键多值取排序首，差异在自证件披露）。"""
+    import openpyxl
+    if not os.path.exists(path):
+        return {}
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    m = collections.defaultdict(set)
+    for row in list(wb.worksheets[0].values)[1:]:
+        if not any(row):
+            continue
+        m[(str(row[6] or "").strip(), str(row[0] or "").strip())].add(str(row[5] or "").strip())
+    wb.close()
+    return {k: sorted(v - {""})[0] if (v - {""}) else "" for k, v in m.items()}
 
 
 # ══════════════════ 语料 ══════════════════
@@ -93,6 +108,15 @@ class Ctx:
                        for l3, v in self.SURF.items()}
         self.F = C.load_fields(self.s1)
         self.reg5_norm = {C.strip_comment(x) for x in self.REG5}
+        # 跨批同源判定所需的数据源物理实例（裁定 A·R-A60）：
+        #   本批 ← 输入件「需要挂载的表…第2.6批.xlsx」的数据源列；前批 ← 2.2/2.3 输入件同列。
+        # 用 xlsx 而非 S1（S1 的「数据源名称」是采集账号口径，且 2.6 批 S1 该列在本批表上恒同值）。
+        self.ds26 = load_ds_map(os.path.join(BASE, "输入", "需要挂载的表20261109_第2.6批.xlsx"))
+        self.ds_prior = {}
+        for tag, rel in (("2.2", "20261109_第2.2批_跨域挂载/输入/需要挂载的表20261109_第2.2批.xlsx"),
+                         ("2.3", "20261109_第2.3批_跨域挂载/输入/需要挂载的表20261109_第2.3批.xlsx")):
+            for kk, v in load_ds_map(os.path.join(C.REPO, rel)).items():
+                self.ds_prior[(tag, kk)] = v
 
     def fields(self, k):
         return self.F.get(k, [])
@@ -342,7 +366,11 @@ def main():
         cls = r["S2终裁处置"]
         fs = ctx.fields(k)
 
-        if r["SP3状态"] == "EXCLUDE出流程（不建 L4）":
+        # R-A41 定性唯一入口：以 S2 终裁处置为准，**不看 S4 的 SP3 分流状态**。
+        # 继承面表（前批有终局结论）在 S4 侧走「异向→转 S5」分支，SP3状态 是「转S5终裁中」，
+        # 但其 S2 定性若是 EXCLUDE，仍必须出排除流程——若按 SP3状态 判会漏进暂缓（实测 5 行：
+        # ai_label×4＋lemai_db×1）。这正是 MUL-299 首版 S5 的缺陷，S9 断言 AS-02 未覆盖到此处。
+        if r["S2终裁处置"] == "EXCLUDE":
             st.update(l3="", l3_state="不适用", l4="", l4_state="不适用",
                       ch="R-A41 EXCLUDE（无业务归属技术表，出流程）", conf="高",
                       two="一致（S2 定性唯一入口）", seg3="S2 判 EXCLUDE，不得立 L4（R-N12 段3）")
@@ -728,8 +756,13 @@ def main():
             "SP3状态": status, "两法判定": st["two"],
             "裁定依据与规则": reason_of(ctx, r, st),
             "字段数": len(fs), "上呈L5数": up,
+            "跨批裁定组": "",
             "证据指针": evidence_ptr(ctx, r, st),
         }
+        xb, xb_grp = xbatch_note(ctx, k)
+        if xb:
+            rec["裁定依据与规则"] = (rec["裁定依据与规则"] or "") + "｜" + xb
+            rec["跨批裁定组"] = xb_grp
         all_rows.append(rec)
         if r["SP3状态"] == "转S5终裁中":
             sp3_rows.append(dict(rec, 序号=len(sp3_rows) + 1))
@@ -787,6 +820,33 @@ def purify(ctx, nm, en=""):
     if len(core2) > 40:
         core2 = core2[:40]
     return core2, "③剥注释净化（新建名）", True
+
+
+def xbatch_note(ctx, k):
+    """跨批同源标注（裁定 A·2026-11-11 catalog-lead）——按 R-A60 用**数据源物理实例**判，不用表名。
+
+    返回 (标注文本, 分组)；非继承面表 → ("", "")。
+      B1 组（同名异库）：本批实例 ≠ 前批实例 → 写 `R-A60 同名异库（实例 2.6=X／前批=Y）→ 本批独立判`
+      B2 组（前批无字段面）：前批该表数据源名称为空（表级行）→ 写 `前批无字段面证据 → 本批独立判`
+      C维持199：不属跨批冲突面 → 不标注
+    实测见 reconf 段：ai_label 2.6=10_250_12_153_p3306 vs 2.2=10_250_85_43_p3306；
+    crm_gateway 2.6=电商系统部_大拇指_p3307 vs 2.3=客户运营部_会员CRM_p3306（字段 Jaccard=1.00，结构同源而实例不同）。
+    """
+    inh = ctx.inhm.get(k)
+    if not inh:
+        return "", ""
+    ch = inh.get("继承通道", "")
+    if ch.startswith("C维持"):
+        return "", "C维持199"
+    inst26 = ctx.ds26.get(k, "")
+    inst_prior = ctx.ds_prior.get((ch, k), "")
+    if not inst_prior:
+        return (f"前批无字段面证据（{ch}批该表仅表级行、数据源名称为空）→ 本批按自身字段面独立判"
+                f"（裁定 A·B 组·2026-11-11 catalog-lead）"), "B2"
+    if inst26 and inst_prior and inst26 != inst_prior:
+        return (f"R-A60 同名异库（实例 2.6={inst26}／前批 {ch}={inst_prior}）→ 本批独立判；"
+                f"前批定稿零改动（跨批同名异库是两个物理对象，R-A52 保护的是同批定稿面）"), "B1"
+    return "", ""
 
 
 def reason_of(ctx, r, st):

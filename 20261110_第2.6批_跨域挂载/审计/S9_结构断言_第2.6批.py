@@ -89,6 +89,36 @@ def main():
         not bad02, f"违例 {len(bad02)}",
         "注入 1 行 是∧NORMAL → 判据 1≠0 → FAIL")
 
+    # AS-02b R-A41 定性唯一入口在 S5 的落地：S5 的「排除」必须恰等于 S2 的 EXCLUDE 集
+    #   （首版缺陷：继承面 5 行 S2=EXCLUDE 因走 S4 的 SP3 分流分支漏进暂缓 → 本条为其断言化）
+    ex_s2 = {(r["数据库名"], r["表英文名称"]) for r in s5 if r["S2终裁处置"] == "EXCLUDE"}
+    ex_s5 = {(r["数据库名"], r["表英文名称"]) for r in s5 if r["SP3状态"].startswith("排除")}
+    asm("AS-02b", "R-A41：S5 排除集 ≡ S2 EXCLUDE 集（S2 定性唯一入口，禁被 S4 分流状态改写）",
+        ex_s2 == ex_s5, f"S2 {len(ex_s2)} vs S5 排除 {len(ex_s5)}；差 {sorted(ex_s2 ^ ex_s5)[:3]}",
+        "注入：把 1 张 EXCLUDE 表状态改回暂缓 → 集合不等 → FAIL")
+    # 反例门：把 1 张本应排除的表从 S5 排除集里抹掉（模拟首版缺陷：漏进暂缓），AS-02b 必须返红
+    _one = sorted(ex_s5)[0] if ex_s5 else None
+    _inj = ex_s5 - {_one} if _one else set()
+    asm("AS-02bX", "反例门：把 1 张排除表移出排除集（模拟漏判）后 AS-02b 判据返红",
+        _one is not None and (_inj != ex_s2),   # 注入后判据不等 → AS-02b 会返 FAIL，证非恒真
+        f"注入后 S5 排除 {len(_inj)} vs S2 {len(ex_s2)}（应不等）")
+
+    # AS-02c 跨批裁定 A 落地：继承面 17 行异向必须逐行有跨批同源标注（B1 同名异库 / B2 前批无字段面）
+    inh = {tuple([x["数据库名"], x["表英文名称"]]): x for x in
+           C.git_rows(C.P_INH)}
+    star = [k for k, x in inh.items() if (x.get("一致性") or "").startswith("★")]
+    s5m = {(r["数据库名"], r["表英文名称"]): r for r in s5}
+    miss = [k for k in star
+            if not (("R-A60 同名异库" in (s5m[k]["裁定依据与规则"] or "")) or
+                    ("前批无字段面证据" in (s5m[k]["裁定依据与规则"] or "")))]
+    asm("AS-02c", "裁定 A：继承面 17 行异向逐行有跨批同源标注（B1/B2，禁静默按同源判）",
+        len(star) == 17 and not miss, f"异向 {len(star)}｜缺标注 {miss[:3]}",
+        "注入：抹掉 1 行 B1 标注 → 缺标注 1 → FAIL")
+    grp = collections.Counter(r["跨批裁定组"] for r in s5)
+    asm("AS-02d", "裁定 A 分组与裁定书一致（B1 同名异库 20／B2 前批无字段面 12／C维持 3 不标注）",
+        grp.get("B1", 0) == 20 and grp.get("B2", 0) == 12,
+        f"B1={grp.get('B1',0)} B2={grp.get('B2',0)}")
+
     # AS-03 行数对账：434 表全站键集 1:1
     keys = {}
     for nm, rr in [("S2", s2), ("S3", s3), ("S4", s4), ("S5", s5)]:
