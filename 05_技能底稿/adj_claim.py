@@ -18,6 +18,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # catalog-wo
 LEDGER = os.path.join(BASE, '05_技能底稿', '裁定台账.csv')
 LOCK = LEDGER + '.lock'
 PAT = re.compile(r'^ADJ-(\d+)$')
+HEADER = ['裁定编号', '讨论日期', '问题', '涉及表', '裁定结论', '沉淀规则', '状态']
 
 
 def next_number(rows):
@@ -41,6 +42,10 @@ def main():
     lock = ledger + '.lock'
     with open(lock, 'w') as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)  # 独占锁：并发领号在此串行
+        # 表头守门（csv_guard，防 BOM/字段漂移致 KeyError——6d5d2f8 教训）
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from csv_guard import guard_csv
+        guard_csv(ledger, HEADER)
         with open(ledger, encoding='utf-8-sig', newline='') as f:
             rows = list(csv.reader(f))
         header, body = rows[0], rows[1:]
