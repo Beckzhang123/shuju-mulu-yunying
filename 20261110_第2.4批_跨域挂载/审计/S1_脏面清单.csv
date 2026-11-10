@@ -1,0 +1,945 @@
+﻿层级,数据库名,表名,字段英文名,值,值来源
+字段,retail_pms,ini_material_set,id,主键(自增),原值
+字段,retail_pms,api_app_url_relation,url_id,URL ID,原值
+字段,retail_pms,lookup_entry_pms,type,字典类型(1 系统;0 普通),原值
+字段,retail_pms,lookup_entry_pms,status,"状态(1正常,0无效)",原值
+字段,retail_pms,bs_pack_set_hk,status,状态(1:生效 2:禁用),原值
+字段,retail_pms,bs_message_send_set,message_type,消息类型(1:每天推送补货提醒总部审批 2:补货审批推送 3:补货收单提醒 4:待审核采购价消息推送),原值
+字段,retail_pms,bs_message_send_set,business_code,业务编号(对应dmc系统business表),原值
+字段,retail_pms,bs_message_send_set,im_config_id,DPP-IM配置ID,原值
+字段,retail_pms,bs_message_send_set,status,状态(1:启用 2:禁用),原值
+字段,retail_pms,bs_message_send_set,online_date,上线日期(用于消息类型(补货审批推送)过滤查询发送数据范围),原值
+字段,retail_pms,asn_deal_pool_extension,status,状态(1:正常;2:失败),原值
+字段,retail_pms,ai_common_page_user_fieid,common_page_type,页面类型 来源于AiCommonPageTypeEnum,原值
+字段,retail_pms,ai_common_page_user_fieid,business_code,技能编码 来源于AiSkillBusinessCodeEnum,原值
+字段,retail_pms,ai_common_page_user_fieid,business_name,技能名称 来源于AiSkillBusinessCodeEnum,原值
+字段,retail_pms,ai_common_page_user_fieid,fixed_flag,固定列(1 固定，2不固定),原值
+字段,retail_pms,ai_common_page_user_fieid,hide_flag,是否隐藏(1 显示 2 隐藏),原值
+字段,retail_pms,api_url,url_id,URL ID,原值
+字段,retail_pms,api_url,url_address,URl 地址,原值
+字段,retail_pms,api_url,url_desc,URl 描述,原值
+字段,retail_pms,item_u010102,suit_multi,上下装（多品）,原值
+字段,retail_pms,item_u010102,suit_multi_name,上下装（多品）名称,原值
+字段,retail_pms,recommend_dtl,id,主键(UUID),原值
+字段,retail_pms,item_sku,id,主键(UUID),原值
+字段,retail_pms,item_sku,status,尺码状态(1 正常;2 冻结),原值
+字段,retail_pms,item_sku,barcode_status,条码状态(1 正常;2 作废),原值
+字段,retail_pms,item_sku,barcode_type,条码类型(0 默认条码; 1 多条码; 2 69码; 3 EPC码),原值
+字段,retail_pms,item_sku,object_version,版本号（当前时间戳，System.currentTimeMillis）,原值
+字段,retail_pms,item_sku,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,category_brand_unit,id,ID,原值
+字段,retail_pms,category_brand_unit,status,状态(1 正常;2 作废),原值
+字段,retail_pms,category_brand_unit,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,item_u010101,object_version,版本号（当前时间戳，System.currentTimeMillis）,原值
+字段,retail_pms,item_u010101,cutting,Cutting,原值
+字段,retail_pms,item_u010101,product_type,Product Type,原值
+字段,retail_pms,item_u010101,product_type_name,Product Type名称,原值
+字段,retail_pms,item_u010101,pyramid_level,Pyramid Level,原值
+字段,retail_pms,item_u010101,pyramid_level_name,Pyramid Level名称,原值
+字段,retail_pms,item_u010101,packing_method,Packing Method,原值
+字段,retail_pms,item_u010101,packing_method_name,Packing Method名称,原值
+字段,retail_pms,item_u010101,brand,Brand,原值
+字段,retail_pms,item_u010101,delivery_plan_hk,送货计划（HK）,原值
+字段,retail_pms,item_u010101,delivery_plan_hk_name,送货计划（HK）名称,原值
+字段,retail_pms,item_u010101,product_rank_hk,货品等级（HK）,原值
+字段,retail_pms,item_u010101,product_rank_hk_name,货品等级（HK）名称,原值
+字段,retail_pms,item_u010101,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,coding_rule,id,主键(自增),原值
+字段,retail_pms,coding_rule,reset_mode,重置模式(0:永不重置 1:按天重置 2:按月重置 3:按年重置),原值
+字段,retail_pms,coding_rule,allow_break_no,是否允许断号(1表示允许 0表示不允许),原值
+字段,retail_pms,coding_rule,reset_time,重置时间，在判断是否需要重置时有用,原值
+字段,retail_pms,coding_rule,is_abstract,是否抽象。1表抽象，抽象的不能建立实例化，只能作为模板供其他复制,原值
+字段,retail_pms,bs_bc_level_color_num_set,id,"主键,自增长",原值
+字段,retail_pms,bs_bc_level_color_num_set,status,"状态(0:禁用,1:生效)",原值
+字段,retail_pms,lookup_entry,lookup_entry_name_hk,字典项名称 繁体,原值
+字段,retail_pms,lookup_entry,lookup_entry_name_en,字典项名称 英文,原值
+字段,retail_pms,lookup_entry,type,字典类型(1 系统;0 普通),原值
+字段,retail_pms,lookup_entry,status,"状态(1正常,0无效)",原值
+字段,retail_pms,lookup_entry,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,import_tariff_rate,id,ID,原值
+字段,retail_pms,import_tariff_rate,item_no,"商品系统唯一编码(系统编码,对用户不可见)",原值
+字段,retail_pms,import_tariff_rate,tariff_rate,关税率（%）,原值
+字段,retail_pms,user_feedback,project_type,"系统(可1-PMS,2-SSP,3-移动APP,4-龙浩)",原值
+字段,retail_pms,user_feedback,cd_type,禅道问题类型 1:需求 2:bug,原值
+字段,retail_pms,item_trademark_regist,id,ID,原值
+字段,retail_pms,login_device,id,ID,原值
+字段,retail_pms,login_device,app_name,设备类型(1:鞋类 2:龙浩 3:广亿 4:新业务 5:加盟部 6:新订货APP),原值
+字段,retail_pms,login_device,status,"状态 0 未审核,1：启用,2：禁用",原值
+字段,retail_pms,un_asn_deal_pool_extension,status,状态(1:正常;2:失败),原值
+字段,retail_pms,item_u010105,cutting,Cutting,原值
+字段,retail_pms,item_u010105,product_type,Product Type,原值
+字段,retail_pms,item_u010105,product_type_name,Product Type名称,原值
+字段,retail_pms,item_u010105,pyramid_level,Pyramid Level,原值
+字段,retail_pms,item_u010105,pyramid_level_name,Pyramid Level名称,原值
+字段,retail_pms,item_u010105,packing_method,Packing Method,原值
+字段,retail_pms,item_u010105,packing_method_name,Packing Method名称,原值
+字段,retail_pms,item_u010105,brand,Brand,原值
+字段,retail_pms,item_u010105,delivery_plan_hk,送货计划（HK）,原值
+字段,retail_pms,item_u010105,delivery_plan_hk_name,送货计划（HK）名称,原值
+字段,retail_pms,item_u010105,product_rank_hk,货品等级（HK）,原值
+字段,retail_pms,item_u010105,product_rank_hk_name,货品等级（HK）名称,原值
+字段,retail_pms,item_u010105,object_version,版本号（当前时间戳，System.currentTimeMillis）,原值
+字段,retail_pms,recommend_zone_info,id,主键(UUID),原值
+字段,retail_pms,bs_certificate_expire_set,status,状态(1:正常 2:作废),原值
+字段,retail_pms,item_attribute,attribute_name_hk,属性名称 繁体,原值
+字段,retail_pms,item_attribute,attribute_name_en,属性名称 英文,原值
+字段,retail_pms,item_attribute,flag,属性标志(0 集团属性;1 品牌属性),原值
+字段,retail_pms,item_attribute,is_null,是否为空(Y 可为空;N 必填),原值
+字段,retail_pms,item_attribute,status,状态，1正常，2作废,原值
+字段,retail_pms,item_attribute,input_type,输入类型，0下拉框，1手工录入,原值
+字段,retail_pms,item_attribute,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,item_pack_set,item_pack_set_id,商品装箱设置id，自增主键,原值
+字段,retail_pms,item_pack_set,status,"状态（1正常，2作废）,默认正常",原值
+字段,retail_pms,category_size_relationship,id,主键(自增),原值
+字段,retail_pms,category_size_relationship,status,状态(0 = 禁用 1 = 启用),原值
+字段,retail_pms,ini_material_composition,id,主键(自增),原值
+字段,retail_pms,bs_level_score_set,id,"主键,自增长",原值
+字段,retail_pms,bs_level_score_set,status,"状态(0:禁用,1:生效)",原值
+字段,retail_pms,item_access,update_user, 更新人,原值
+字段,retail_pms,lookup_pms_brand,TYPE,字典类型(1 系统;0 普通),原值
+字段,retail_pms,lookup_entry_pms_brand,TYPE,字典类型(1 系统;0 普通),原值
+字段,retail_pms,lookup_entry_pms_brand,STATUS,"状态(1正常,0无效)",原值
+字段,retail_pms,lookup_entry_pms_brand,default_flag,是否选中（1 选中;0 未选中）,原值
+字段,retail_pms,item_maker_rel,id,ID,原值
+字段,retail_pms,org_organ_rel,organ_type,架构数据类型(1:总部行政架构数据;2:管理架构数据;),原值
+字段,retail_pms,org_organ_rel,organ_level,组织级别(管理架构:0:顶级;1.品牌部;2.地区;3.省区;4.管理区域;5 管理分区),原值
+字段,retail_pms,org_organ_rel,managing_city_no,管理分区编码 (来源于organ.organ_no),原值
+字段,retail_pms,org_organ_rel,valid_flag,"是否有效,'Y'有效,'N'无效",原值
+字段,retail_pms,org_organ_rel,edit_flag,修改标志(0 新增;1 修改),原值
+字段,retail_pms,org_organ_rel,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,sample_filter,id,主键(自增),原值
+字段,retail_pms,sample_filter,item_status,0商品，1非商品,原值
+字段,retail_pms,sample_filter,exclude,"排除货号','分隔",原值
+字段,retail_pms,asn_deal_pool,bill_type,单据类型AsnTypeEnum(120006:采购订单传GMS批发订单 120007:采购订单传GMS批发订单 120009:采购订单传69码系统 120010:交货日期新增单&维护单传BLF1 120012:定制采购订单传BLSF 120013:采购订单传GMS货运单 120015:采购订单传新条码系统 120016:采购价传核价系统 120017:临时商品修改传核价系统 120018:鞋盒尺寸传BI-MDM 120019:采购订单调整单传新条码系统 120020:采购订单取消量传新条码系统 120021:采购订单撤回量传新条码系统 120022:采购订单调整单传BLF1 120023:采购订单新增传RDC系统 120024:采购价审批传BLF1 120025:采购价驳回传BLF1 120026:辅料订单传包装F1系统 120027:分类装箱设置传新条码系统 120028:采购订单调整单计算完工状态 120029:补货申请单的GMS批发订单传货办系统 120030:采购订单审核传SCMP-质检 120031:采购订单反审核传SCMP-质检 120032:正式商品修改楦型传BI-MDM 120033:采购订单审核传SCMP-货期 120034:采购订单调整单传SCMP-货期 120035:采购订单取消/撤回量传SCMP-货期 120036:交货日期调整单(BLF1)传SCMP-货期 120037:采购订单供应商确认状态(SSP)传SCMP-货期,原值
+字段,retail_pms,asn_deal_pool,in_out_flag,已作废-消息目标系统InOutFlagEnum( 2:MDM 3:PMS 4:GMS 5:69码 6:BLF1 7:条码中心 8:BLSF 9:RDC 10:SCM 11:包装F1 12:DPP 13:SCMP),原值
+字段,retail_pms,asn_deal_pool,transfer_qty,已传输数量(已作废),原值
+字段,retail_pms,asn_deal_pool,exp_transfer_qty,预期传输数量(已作废),原值
+字段,retail_pms,asn_deal_pool,queue_status,是否已发送到MQ标志（0：未放入队列；1：已放入队列）,原值
+字段,retail_pms,asn_deal_pool,target_system,"消息目标SynTargetEnums 3:GMS,7:PMS,8:MDM,9:69码,10:BLF1,11:条码中心,12:BLSF,13:RDC,14:SCM,15:包装F1系统,16:DPP,17:SCMP",原值
+字段,retail_pms,asn_deal_pool,is_do_code,是否生成货号(0:否；1:是),原值
+字段,retail_pms,asn_deal_pool,alarm_flag,"告警标识(0-未告警,1-已告警)",原值
+字段,retail_pms,asn_deal_pool,exec_status,执行状态(0:待执行 1:执行中 2:完成),原值
+字段,retail_pms,asn_deal_pool,exec_milli,执行时长(毫秒),原值
+字段,retail_pms,item,id,主键(自增),原值
+字段,retail_pms,item,item_no,"商品系统唯一编码(系统编码,对用户不可见)",原值
+字段,retail_pms,item,code,商品编码(出厂时的商品编码),原值
+字段,retail_pms,item,full_name,商品全称(默认与商品名称一致),原值
+字段,retail_pms,item,shoe_model,"款型(下拉框选择,值: 1.5, 2, 2.5, 无)",原值
+字段,retail_pms,item,ingredients,"主料(下拉框选择,值: 1:皮 2:布 3:绒 4:PU 5:木 6:弹力 7:
+
+网 8:其它 9:不涉及)",原值
+字段,retail_pms,item,lining,内里(D:单里 M:毛里 R:绒里 F:仿毛里),原值
+字段,retail_pms,item,repeatlisting,"重复上市(下拉框选择,值: 是, 否)",原值
+字段,retail_pms,item,gender,"性别(下拉框选择,值: 男, 女, 童, 无性别)",原值
+字段,retail_pms,item,heeltype,"跟高(下拉框选择,值: 高, 中, 低, 平, 不涉及)",原值
+字段,retail_pms,item,bottomtype,"底型(下拉框选择,值: 成型底, 片底, 成型片, 不涉及)",原值
+字段,retail_pms,item,status,状态(1=正常 2=冻结 99=作废),原值
+字段,retail_pms,item,orderfrom,"订货形式(下拉框选择,值: 1:自产 2:外购 3:地区自购)",原值
+字段,retail_pms,item,years,"年份(指上市的年份,下拉框选择,值: 2006~2026,默认当年)",原值
+字段,retail_pms,item,sell_season,"产品季节(下拉框选择,A:春 B:夏 C:秋 D:冬)",原值
+字段,retail_pms,item,liner,衬里/內垫,原值
+字段,retail_pms,item,item_style_no,款式编码(体育),原值
+字段,retail_pms,item,item_series_no,系列编码(体育),原值
+字段,retail_pms,item,object_version,版本号（当前时间戳，System.currentTimeMillis）,原值
+字段,retail_pms,item,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,item,industry_category_no,行业类目编码(最小节点),原值
+字段,retail_pms,organ_type,repeat_flag,"是否允许重复,0不允许，1允许",原值
+字段,retail_pms,organ_type,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,lookup_pms,type,字典类型(1 系统;0 普通),原值
+字段,retail_pms,bs_replenish_endtime_set,set_type,设置类型(1:特殊周 2:默认时间),原值
+字段,retail_pms,bs_replenish_endtime_set,end_day,截至日(0:周日 1:周一 2:周二 3:周三 4:周四 5:周五 6:周六),原值
+字段,retail_pms,bs_replenish_endtime_set,status,状态(1:启用 2:禁用),原值
+字段,retail_pms,lookup,type,字典类型(1 系统;0 普通),原值
+字段,retail_pms,lookup,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,un_asn_deal_pool,bill_type,单据类型AsnTypeEnum(120006:采购订单传GMS批发订单 120007:采购订单传GMS批发订单 120009:采购订单传69码系统 120010:交货日期新增单&维护单传BLF1 120012:定制采购订单传BLSF 120013:采购订单传GMS货运单 120015:采购订单传新条码系统 120016:采购价传核价系统 120017:临时商品修改传核价系统 120018:鞋盒尺寸传BI-MDM 120019:采购订单调整单传新条码系统 120020:采购订单取消量传新条码系统 120021:采购订单撤回量传新条码系统 120022:采购订单调整单传BLF1 120023:采购订单新增传RDC系统 120024:采购价审批传BLF1 120025:采购价驳回传BLF1 120026:辅料订单传包装F1系统 120027:分类装箱设置传新条码系统 120028:采购订单调整单计算完工状态 120029:补货申请单的GMS批发订单传货办系统 120030:采购订单审核传SCMP-质检 120031:采购订单反审核传SCMP-质检 120032:正式商品修改楦型传BI-MDM 120033:采购订单审核传SCMP-货期 120034:采购订单调整单传SCMP-货期 120035:采购订单取消/撤回量传SCMP-货期 120036:交货日期调整单(BLF1)传SCMP-货期 120037:采购订单供应商确认状态(SSP)传SCMP-货期,原值
+字段,retail_pms,un_asn_deal_pool,in_out_flag,已作废-消息目标系统InOutFlagEnum( 2:MDM 3:PMS 4:GMS 5:69码 6:BLF1 7:条码中心 8:BLSF 9:RDC 10:SCM 11:包装F1 12:DPP 13:SCMP),原值
+字段,retail_pms,un_asn_deal_pool,transfer_qty,已传输数量(已作废),原值
+字段,retail_pms,un_asn_deal_pool,exp_transfer_qty,预期传输数量(已作废),原值
+字段,retail_pms,un_asn_deal_pool,queue_status,是否已发送到MQ标志（0：未放入队列；1：已放入队列）,原值
+字段,retail_pms,un_asn_deal_pool,target_system,"消息目标SynTargetEnums 3:GMS,7:PMS,8:MDM,9:69码,10:BLF1,11:条码中心,12:BLSF,13:RDC,14:SCM,15:包装F1系统,16:DPP,17:SCMP",原值
+字段,retail_pms,un_asn_deal_pool,is_do_code,是否生成货号(0:否；1:是),原值
+字段,retail_pms,un_asn_deal_pool,alarm_flag,"告警标识(0-未告警,1-已告警)",原值
+字段,retail_pms,un_asn_deal_pool,exec_status,执行状态(0:待执行 1:执行中 2:完成),原值
+字段,retail_pms,un_asn_deal_pool,exec_milli,执行时长(毫秒),原值
+字段,retail_pms,organ,parent_no,上级管理分区编码(城市类型=2 经营城市 用),原值
+字段,retail_pms,organ,status,"状态(1:有效,0:无效,2:作废)",原值
+字段,retail_pms,organ,organ_level,"城市类型:1 管理分区,2 经营城市",原值
+字段,retail_pms,organ,zone_no,地区编码(作废),原值
+字段,retail_pms,organ,city_level,管理分区级别(来源于码表MANAGING_CITY_LEVEL),原值
+字段,retail_pms,organ,business_type,经营类型(来源于码表managing_city_business_type),原值
+字段,retail_pms,organ,operation_group_no,运营分组（来源于zone_info.zone_no）,原值
+字段,retail_pms,organ,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,ini_sample_comment,id,主键(自增),原值
+字段,retail_pms,bs_brand_zone_sort_set,id,id,原值
+字段,retail_pms,bs_brand_zone_sort_set,status,状态(0 = 禁用 1 = 正常),原值
+字段,retail_pms,bs_brand_zone_sort_set,hq_status,统配消息是否发送状态(0=不发送 1=发送),原值
+字段,cms,linkage_anniv_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,linkage_anniv_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,linkage_anniv_zone_year,all_channel_num,全部渠道数=多品联动渠道数+周年庆渠道数,原值
+字段,cms,linkage_anniv_zone_year,all_sale_amt,全部销售额=多品联动销售额+周年庆销售额,原值
+字段,cms,linkage_anniv_zone_year,all_project_days,全部项目总天数=多品联动项目总天数+周年庆项目总天数,原值
+字段,cms,linkage_anniv_zone_year,all_market_amt,全部市场费用=多品联动市场费用+周年庆市场费用,原值
+字段,cms,linkage_anniv_zone_year,all_mall_amt,全部商场扣费=多品联动商场扣费+周年庆商场扣费,原值
+字段,cms,linkage_anniv_zone_year,all_amt,全部费用=全部市场费用+全部商场扣费,原值
+字段,cms,linkage_anniv_zone_year,all_cost_amt,全部成本=多品联动成本+周年庆成本,原值
+字段,cms,linkage_anniv_zone_year,all_profit_amt,全部利润额=全部销售额-全部费用-全部成本,原值
+字段,cms,linkage_anniv_zone_year,linkage_amt,多品联动费用=多品联动市场费用+多品联动商场扣费,原值
+字段,cms,linkage_anniv_zone_year,linkage_profit_amt,多品联动利润额=多品联动销售额-多品联动费用-多品联动成本,原值
+字段,cms,linkage_anniv_zone_year,anniv_amt,周年庆费用=周年庆市场费用+周年庆商场扣费,原值
+字段,cms,linkage_anniv_zone_year,anniv_profit_amt,周年庆利润额=周年庆销售额-周年庆费用-周年庆成本,原值
+字段,cms,exhibition_sale_detail_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,exhibition_sale_detail_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,exhibition_sale_detail_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibition_sale_detail_zone_month,profit_amt,利润额=销售额-市场费用-商场扣费-成本,原值
+字段,cms,exhibition_sale_head_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,exhibition_sale_head_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibition_sale_head_zone_year,head_type,1-展卖分析，2-多品联动&周年庆分析,原值
+字段,cms,exhibition_sale_head_zone_year,last_sale_amt,上一年度同期的销售额（实）,原值
+字段,cms,linkage_anniv_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,linkage_anniv_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,linkage_anniv_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,linkage_anniv_zone_month,all_channel_num,全部渠道数=多品联动渠道数+周年庆渠道数,原值
+字段,cms,linkage_anniv_zone_month,all_sale_amt,全部销售额=多品联动销售额+周年庆销售额,原值
+字段,cms,linkage_anniv_zone_month,all_project_days,全部项目总天数=多品联动项目总天数+周年庆项目总天数,原值
+字段,cms,linkage_anniv_zone_month,all_market_amt,全部市场费用=多品联动市场费用+周年庆市场费用,原值
+字段,cms,linkage_anniv_zone_month,all_mall_amt,全部商场扣费=多品联动商场扣费+周年庆商场扣费,原值
+字段,cms,linkage_anniv_zone_month,all_amt,全部费用=全部市场费用+全部商场扣费,原值
+字段,cms,linkage_anniv_zone_month,all_cost_amt,全部成本=多品联动成本+周年庆成本,原值
+字段,cms,linkage_anniv_zone_month,all_profit_amt,全部利润额=全部销售额-全部费用-全部成本,原值
+字段,cms,linkage_anniv_zone_month,linkage_amt,多品联动费用=多品联动市场费用+多品联动商场扣费,原值
+字段,cms,linkage_anniv_zone_month,linkage_profit_amt,多品联动利润额=多品联动销售额-多品联动费用-多品联动成本,原值
+字段,cms,linkage_anniv_zone_month,anniv_amt,周年庆费用=周年庆市场费用+周年庆商场扣费,原值
+字段,cms,linkage_anniv_zone_month,anniv_profit_amt,周年庆利润额=周年庆销售额-周年庆费用-周年庆成本,原值
+字段,cms,sid_center_power,id,id,原值
+字段,cms,sid_center_power,role_codes,角色编码(权限中台的菜单权限code),原值
+字段,cms,sid_center_power,system_code,系统编码 数智门店 wisdom  酷店掌  coolshop,原值
+字段,cms,brand_publicity_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,brand_publicity_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibition_sale_head_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,exhibition_sale_head_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,exhibition_sale_head_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibition_sale_head_zone_month,head_type,1-展卖分析，2-多品联动&周年庆分析,原值
+字段,cms,exhibition_sale_head_zone_month,last_sale_amt,上一年度对应月份的销售额（实）,原值
+字段,cms,market_vm_efficiency,month_no,月份 1 1月份 2 2月份...,原值
+字段,cms,market_vm_efficiency,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,market_vm_efficiency,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,market_vm_efficiency,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,expence_summary_city_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_summary_city_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_summary_city_year,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,expence_summary_city_year,expence_amt,总费用=日常费用+立项费用,原值
+字段,cms,market_vm_analysis,years_month,分摊年月 例：2023-04,原值
+字段,cms,market_vm_analysis,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,market_vm_analysis,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,market_vm_analysis,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,brand_publicity_city_month,years_month,年份-月份：2023-04,原值
+字段,cms,brand_publicity_city_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,brand_publicity_city_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,brand_publicity_city_month,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,sys_standard,lookup_code,"字典编码,小写",原值
+字段,cms,sys_standard,lookup_level,"参数级别,0=不允许修改，1=允许客户化修改",原值
+字段,cms,expence_details_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,expence_details_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_details_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_details_zone_month,project_expence_amt,总项目实际费用合计=总部主导的项目实际费用+地区主导的项目实际费用,原值
+字段,cms,expence_summary_city_month,years_month,年份-月份：2023-04,原值
+字段,cms,expence_summary_city_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_summary_city_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_summary_city_month,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,expence_summary_city_month,expence_amt,总费用=日常费用+立项费用,原值
+字段,cms,expence_details_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_details_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_details_zone_year,project_expence_amt,总项目实际费用合计=总部主导的项目实际费用+地区主导的项目实际费用,原值
+字段,cms,linkage_anniv_city_month,years_month,年份-月份：2023-04,原值
+字段,cms,linkage_anniv_city_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,linkage_anniv_city_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,linkage_anniv_city_month,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,linkage_anniv_city_month,all_channel_num,全部渠道数=多品联动渠道数+周年庆渠道数,原值
+字段,cms,linkage_anniv_city_month,all_sale_amt,全部销售额=多品联动销售额+周年庆销售额,原值
+字段,cms,linkage_anniv_city_month,all_project_days,全部项目总天数=多品联动项目总天数+周年庆项目总天数,原值
+字段,cms,linkage_anniv_city_month,all_market_amt,全部市场费用=多品联动市场费用+周年庆市场费用,原值
+字段,cms,linkage_anniv_city_month,all_mall_amt,全部商场扣费=多品联动商场扣费+周年庆商场扣费,原值
+字段,cms,linkage_anniv_city_month,all_amt,全部费用=全部市场费用+全部商场扣费,原值
+字段,cms,linkage_anniv_city_month,all_cost_amt,全部成本=多品联动成本+周年庆成本,原值
+字段,cms,linkage_anniv_city_month,all_profit_amt,全部利润额=全部销售额-全部费用-全部成本,原值
+字段,cms,linkage_anniv_city_month,linkage_amt,多品联动费用=多品联动市场费用+多品联动商场扣费,原值
+字段,cms,linkage_anniv_city_month,linkage_profit_amt,多品联动利润额=多品联动销售额-多品联动费用-多品联动成本,原值
+字段,cms,linkage_anniv_city_month,anniv_amt,周年庆费用=周年庆市场费用+周年庆商场扣费,原值
+字段,cms,linkage_anniv_city_month,anniv_profit_amt,周年庆利润额=周年庆销售额-周年庆费用-周年庆成本,原值
+字段,cms,expence_progress_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_progress_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_progress_zone_year,budget_expence_amt,总预算费用=总部预算费用+地区预算费用,原值
+字段,cms,expence_progress_zone_year,budget_sale_amt,地区收入预算总目标（销售额实）,原值
+字段,cms,expence_progress_zone_year,actual_sale_amt,地区实际销售额（实）,原值
+字段,cms,brand_publicize_annual,month_no,月份 1 1月份 2 2月份...,原值
+字段,cms,brand_publicize_annual,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,brand_publicize_annual,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,brand_publicize_annual,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,market_vm_city_month,years_month,年份-月份：2023-04,原值
+字段,cms,market_vm_city_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,market_vm_city_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,market_vm_city_month,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,market_vm_city_month,vm_amt,全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_city_month,vm_store_qty,全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_city_month,last_month_vm_amt,上月全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_city_month,last_month_vm_store_qty,上月全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_city_month,last_vm_amt,上年度同期全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_city_month,last_vm_store_qty,上年度同期全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_city_month,s_vm_store_qty,全国“VM”项目导入的S级店铺数量,原值
+字段,cms,market_vm_city_month,a_vm_store_qty,全国“VM”项目导入的A级店铺数量,原值
+字段,cms,market_vm_city_month,b_vm_store_qty,全国“VM”项目导入的B级店铺数量,原值
+字段,cms,market_vm_city_month,c_vm_store_qty,全国“VM”项目导入的C级店铺数量,原值
+字段,cms,lookup,type,字典类型(1 系统;0 普通),原值
+字段,cms,lookup,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,expence_progress_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,expence_progress_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_progress_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_progress_zone_month,budget_expence_amt,总预算费用=总部预算费用+地区预算费用,原值
+字段,cms,expence_progress_zone_month,budget_sale_amt,地区收入预算总目标（销售额实）,原值
+字段,cms,expence_progress_zone_month,actual_sale_amt,地区实际销售额（实）,原值
+字段,cms,expence_summary_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_summary_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_summary_zone_year,expence_amt,总费用=日常费用+立项费用,原值
+字段,cms,expence_progress_city_month,years_month,年份-月份：2023-04,原值
+字段,cms,expence_progress_city_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_progress_city_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_progress_city_month,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,expence_progress_city_month,budget_expence_amt,总预算费用=总部预算费用+地区预算费用,原值
+字段,cms,expence_progress_city_month,budget_sale_amt,地区收入预算总目标（销售额实）,原值
+字段,cms,expence_progress_city_month,actual_sale_amt,地区实际销售额（实）,原值
+字段,cms,anniversary_linkage_annual,month_no,月份 1 1月份 2 2月份...,原值
+字段,cms,anniversary_linkage_annual,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,anniversary_linkage_annual,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,anniversary_linkage_annual,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,anniversary_linkage_annual,channel_type,渠道级别类型 默认0 0 为S 1 为A 2 为B,原值
+字段,cms,coding_rule,request_id,请求id，该id为业务系统预先知道的,原值
+字段,cms,coding_rule,request_name,请求名称，如“仓库引进单”,原值
+字段,cms,coding_rule,reset_mode,重置模式(0:永不重置 1:按天重置 2:按月重置 3:按年重置),原值
+字段,cms,coding_rule,reset_time,重置时间，在判断是否需要重置时有用,原值
+字段,cms,coding_rule,allow_break_no,是否允许断号，1表示允许，0表示不允许，允许时会在应用程序中缓存10个序号，不允许时，每次都从数据库请求，允许断号性能更好,原值
+字段,cms,coding_rule,is_abstract,是否抽象。1-表抽象，抽象的不能建立实例化，只能作为模板供其他复制 0-不抽象,原值
+字段,cms,bsgroups,id,ID,原值
+字段,cms,bsgroups,status,(0 ;1 ;2 ),原值
+字段,cms,bsgroups,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,market_vm_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,market_vm_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,market_vm_zone_year,vm_amt,全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_zone_year,vm_store_qty,全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_zone_year,last_vm_amt,上年度同期全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_zone_year,last_vm_store_qty,上年度同期全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_zone_year,s_vm_store_qty,全国“VM”项目导入的S级店铺数量,原值
+字段,cms,market_vm_zone_year,a_vm_store_qty,全国“VM”项目导入的A级店铺数量,原值
+字段,cms,market_vm_zone_year,b_vm_store_qty,全国“VM”项目导入的B级店铺数量,原值
+字段,cms,market_vm_zone_year,c_vm_store_qty,全国“VM”项目导入的C级店铺数量,原值
+字段,cms,expence_progress_city_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_progress_city_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_progress_city_year,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,expence_progress_city_year,budget_expence_amt,总预算费用=总部预算费用+地区预算费用,原值
+字段,cms,expence_progress_city_year,budget_sale_amt,地区收入预算总目标（销售额实）,原值
+字段,cms,expence_progress_city_year,actual_sale_amt,地区实际销售额（实）,原值
+字段,cms,rival_channel_follow,years_month,分摊年月 例：2023-04,原值
+字段,cms,lookup_entry,lookup_entry_name_hk,字典项名称 繁体,原值
+字段,cms,lookup_entry,lookup_entry_name_en,字典项名称 英文,原值
+字段,cms,lookup_entry,type,字典类型(1 系统;0 普通),原值
+字段,cms,lookup_entry,status,"状态(1正常,0无效)",原值
+字段,cms,lookup_entry,organ_type_no,本部编码(鞋类、新业务、康丽隆),原值
+字段,cms,lookup_entry,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,brand_unit,id,ID,原值
+字段,cms,brand_unit,operate_no,默认运营组织编码(来源:org_operate.operate_no),原值
+字段,cms,brand_unit,status,品牌部状态(0 = 撤消 1 = 正常),原值
+字段,cms,brand_unit,organ_type_no,本部编码(鞋类、新业务、康丽隆),原值
+字段,cms,brand_unit,brand_bg,"品牌组(原鞋类BG01,原新业务BG05,康利隆BG06) 用来判断新业务迁移鞋类原本部个性化流程用(已作废)",原值
+字段,cms,brand_unit,brand_category,所属品类(来源于码表oth_sys_code.code_no=brand_category),原值
+字段,cms,brand_unit,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,brand_publicity_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,brand_publicity_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,brand_publicity_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibit_sell_monthly_efficiency,month_no,月份 1 1月份 2 2月份...,原值
+字段,cms,exhibit_sell_monthly_efficiency,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,exhibit_sell_monthly_efficiency,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibit_sell_monthly_efficiency,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,exhibit_sell_monthly_efficiency,channel_type,渠道级别类型 默认0 0 为S 1 为A 2 为B 3 为C,原值
+字段,cms,exhibition_sale_head_city_month,years_month,年份-月份：2023-04,原值
+字段,cms,exhibition_sale_head_city_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,exhibition_sale_head_city_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibition_sale_head_city_month,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,exhibition_sale_head_city_month,head_type,1-展卖分析，2-多品联动&周年庆分析,原值
+字段,cms,exhibition_sale_head_city_month,last_sale_amt,上一年度对应月份的销售额（实）,原值
+字段,cms,market_vm_city_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,market_vm_city_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,market_vm_city_year,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,market_vm_city_year,vm_amt,全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_city_year,vm_store_qty,全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_city_year,last_vm_amt,上年度同期全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_city_year,last_vm_store_qty,上年度同期全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_city_year,s_vm_store_qty,全国“VM”项目导入的S级店铺数量,原值
+字段,cms,market_vm_city_year,a_vm_store_qty,全国“VM”项目导入的A级店铺数量,原值
+字段,cms,market_vm_city_year,b_vm_store_qty,全国“VM”项目导入的B级店铺数量,原值
+字段,cms,market_vm_city_year,c_vm_store_qty,全国“VM”项目导入的C级店铺数量,原值
+字段,cms,brand_publicity_city_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,brand_publicity_city_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,brand_publicity_city_year,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,market_vm_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,market_vm_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,market_vm_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,market_vm_zone_month,vm_amt,全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_zone_month,vm_store_qty,全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_zone_month,last_month_vm_amt,上月全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_zone_month,last_month_vm_store_qty,上月全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_zone_month,last_vm_amt,上年度同期全国项目类型为市场”VM”项目的总费用,原值
+字段,cms,market_vm_zone_month,last_vm_store_qty,上年度同期全国市场“VM”项目导入的店铺数量,原值
+字段,cms,market_vm_zone_month,s_vm_store_qty,全国“VM”项目导入的S级店铺数量,原值
+字段,cms,market_vm_zone_month,a_vm_store_qty,全国“VM”项目导入的A级店铺数量,原值
+字段,cms,market_vm_zone_month,b_vm_store_qty,全国“VM”项目导入的B级店铺数量,原值
+字段,cms,market_vm_zone_month,c_vm_store_qty,全国“VM”项目导入的C级店铺数量,原值
+字段,cms,organ,parent_no,上级管理分区编码(城市类型=2 经营城市 用),原值
+字段,cms,organ,status,状态(1 正常;2 作废),原值
+字段,cms,organ,organ_level,"城市类型:1 管理分区,2 经营城市",原值
+字段,cms,organ,zone_no,地区编码(作废),原值
+字段,cms,organ,organ_type_no,本部编码(鞋类、新业务、康丽隆),原值
+字段,cms,organ,city_level,管理分区级别(来源于码表MANAGING_CITY_LEVEL),原值
+字段,cms,organ,business_type,(managing_city_business_type),原值
+字段,cms,organ,operation_group_no,运营分组（来源于zone_info.zone_no）,原值
+字段,cms,organ,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,exhibition_sale_detail_zone_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,exhibition_sale_detail_zone_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibition_sale_detail_zone_year,profit_amt,利润额=销售额-市场费用-商场扣费-成本,原值
+字段,cms,linkage_anniv_city_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,linkage_anniv_city_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,linkage_anniv_city_year,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,linkage_anniv_city_year,all_channel_num,全部渠道数=多品联动渠道数+周年庆渠道数,原值
+字段,cms,linkage_anniv_city_year,all_sale_amt,全部销售额=多品联动销售额+周年庆销售额,原值
+字段,cms,linkage_anniv_city_year,all_project_days,全部项目总天数=多品联动项目总天数+周年庆项目总天数,原值
+字段,cms,linkage_anniv_city_year,all_market_amt,全部市场费用=多品联动市场费用+周年庆市场费用,原值
+字段,cms,linkage_anniv_city_year,all_mall_amt,全部商场扣费=多品联动商场扣费+周年庆商场扣费,原值
+字段,cms,linkage_anniv_city_year,all_amt,全部费用=全部市场费用+全部商场扣费,原值
+字段,cms,linkage_anniv_city_year,all_cost_amt,全部成本=多品联动成本+周年庆成本,原值
+字段,cms,linkage_anniv_city_year,all_profit_amt,全部利润额=全部销售额-全部费用-全部成本,原值
+字段,cms,linkage_anniv_city_year,linkage_amt,多品联动费用=多品联动市场费用+多品联动商场扣费,原值
+字段,cms,linkage_anniv_city_year,linkage_profit_amt,多品联动利润额=多品联动销售额-多品联动费用-多品联动成本,原值
+字段,cms,linkage_anniv_city_year,anniv_amt,周年庆费用=周年庆市场费用+周年庆商场扣费,原值
+字段,cms,linkage_anniv_city_year,anniv_profit_amt,周年庆利润额=周年庆销售额-周年庆费用-周年庆成本,原值
+字段,cms,exhibition_sale_head_city_year,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,exhibition_sale_head_city_year,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,exhibition_sale_head_city_year,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,exhibition_sale_head_city_year,head_type,1-展卖分析，2-多品联动&周年庆分析,原值
+字段,cms,exhibition_sale_head_city_year,last_sale_amt,上一年度同期的销售额（实）,原值
+字段,cms,sid_center_power_lwh_20230925,id,id,原值
+字段,cms,expence_summary_zone_month,years_month,年份-月份：2023-04,原值
+字段,cms,expence_summary_zone_month,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,expence_summary_zone_month,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,expence_summary_zone_month,expence_amt,总费用=日常费用+立项费用,原值
+字段,shop_ms_se,engineeing_brand_image,status,"是否失效, 0: 未失效, 1: 已失效",原值
+字段,shop_ms_se,sys_message_note,id,id,原值
+字段,shop_ms_se,sys_message_note,biz_type,业务类型，参考合同枚举类：BusinessTypeEnum,原值
+字段,shop_ms_se,sys_message_note,sys_flag,系统标记：contract-合同,原值
+字段,shop_ms_se,sys_message_note,status,状态：0-未处理 1-已处理,原值
+字段,shop_ms_se,base_dict,status,"使用状态 0-启用,1-停用",原值
+字段,shop_ms_se,work_replenishments_apply,shop_category,"店铺类别(1: 自营(零售), 2:加盟(批发))",原值
+字段,shop_ms_se,work_replenishments_apply,fed_batch_category,补料细类(1: 工程类),原值
+字段,shop_ms_se,work_replenishments_apply,cost_bearer,"费用承担方(1: 地区付, 2: 加盟付, 3: 鞋类总部付, 5: 服饰品类群)",原值
+字段,shop_ms_se,work_replenishments_apply,prop_maker,"道具制作方(1: 总部制作道具, 2: 地区制作道具)",原值
+字段,shop_ms_se,work_replenishments_apply,fire_protect_type,"防火阻燃类型(A: 普通夹板+普通中纤板, B: 阻燃夹板+普通中纤板, C: 阻燃夹板+阻燃中纤板)",原值
+字段,shop_ms_se,work_replenishments_apply,delivery_method,"送货方式(A: 货运, B: 快递)",原值
+字段,shop_ms_se,work_replenishments_apply,normal_province_no,收货地址省(标准行政架构),原值
+字段,shop_ms_se,work_replenishments_apply,normal_city_no,收货地址市(标准行政架构),原值
+字段,shop_ms_se,work_replenishments_apply,normal_county_no,收货地址区(标准行政架构),原值
+字段,shop_ms_se,work_replenishments_apply,address,"地址, 道路名+门牌号+楼层",原值
+字段,shop_ms_se,work_replenishments_apply,ope_status,"操作状态(save: 保存, submit: 提交)",原值
+字段,shop_ms_se,org_organ,organ_no,组织编码(存储层级关系),原值
+字段,shop_ms_se,org_organ,organ_original_no,组织原始编码（品牌部编码、地区编码、...）,原值
+字段,shop_ms_se,org_organ,organ_level,组织级别(管理架构:1.品牌部;2.地区;3.省区;4.管理区域;5 管理城市）,原值
+字段,shop_ms_se,org_organ,affiliation,归属（前端输入）,原值
+字段,shop_ms_se,org_organ,valid_flag,"是否有效,'Y'有效,'N'无效",原值
+字段,shop_ms_se,org_organ,edit_flag,修改标志(0 新增;1 修改),原值
+字段,shop_ms_se,hr_unit,org_status,组织状态0-无效1-有效,原值
+字段,shop_ms_se,hr_unit,total_employee_count,总编制人数（含子组织）,原值
+字段,shop_ms_se,hr_unit,delflag,删除状态1:已删除 0:正常,原值
+字段,shop_ms_se,hr_unit,is_center_city,是否中心城市 0：否 1：是',原值
+字段,shop_ms_se,hr_unit,brand_property,品牌属性0:中端、1:中高端、2:休闲、3:多品、4:童鞋、5:运动城,原值
+字段,shop_ms_se,hr_unit,create_time,创建时间（首次下发时间）,原值
+字段,shop_ms_se,sys_special_deal_data,id,id,原值
+字段,shop_ms_se,sys_special_deal_data,biz_type,业务类型，1-店铺开店日,原值
+字段,shop_ms_se,sys_special_deal_data,status,状态：0-未处理 1-已处理,原值
+字段,shop_ms_se,con_change_key_field,parent_id,父节点ID（根节点设置为0）,原值
+字段,shop_ms_se,con_change_key_field,level,字段级别/菜单级别（0根字段，1次级字段）,原值
+字段,shop_ms_se,con_change_key_field,create_user_no,创建人工号/编码,原值
+字段,shop_ms_se,con_change_key_field,update_user_no,更新人工号/编码,原值
+字段,shop_ms_se,work_cpp_apply_status,document_status,"单据状态(补单申请: B1: 待业务审核, B2: 业务部退回, B3: 已业务审核, B5: 工程部退回, B6: 已工程审核, BX:已作废; 工程关店申请: C0: 预算未提交, C1: 决算未提交, C2: 结算未提交, C3: 提交完成)",原值
+字段,shop_ms_se,work_cpp_apply_status,draw_date_user_no,图纸采用人 HR 工号,原值
+字段,shop_ms_se,work_cpp_apply_status,verify_order_date_user_no,定单审核人 HR 工号,原值
+字段,shop_ms_se,work_cpp_apply_status,acceptance_date_user_no,验收人 HR 工号,原值
+字段,shop_ms_se,work_cpp_apply_status,receipt_date_user_no,回执人 HR 工号,原值
+字段,shop_ms_se,org_organ_region,status,状态(0 未生效;1 正常;2 作废),原值
+字段,shop_ms_se,org_organ_region,edit_flag,修改标志(0 新增;1 修改),原值
+字段,shop_ms_se,im_project,project_template_code,项目模板编码(来源任务中心),原值
+字段,shop_ms_se,im_project,project_code,项目编码，P0000001,原值
+字段,shop_ms_se,im_project,mall_type,商场渠道大类 1-百货 2-购物中心 3-街铺 4-奥特莱斯 5-折扣 6-无所属商场,原值
+字段,shop_ms_se,im_project,category_no2,店铺大类：单品店，综合店，多牌店,原值
+字段,shop_ms_se,im_project,plan_type,计划情况（1-计划内，2-计划外）,原值
+字段,shop_ms_se,im_project,category_level,品类级别: 1-中端、2-高端、3-综合,原值
+字段,shop_ms_se,im_project,cooperation_mode,合作方式（20210924000001-联营模式，20210924000002-租金模式,原值
+字段,shop_ms_se,im_project,status,"项目状态 0-未开始,1-进行中,2-已完成 3-作废",原值
+字段,shop_ms_se,im_project,apply_type,业务类型:1-新开店;2-调改店;3-关店;4-展特卖新开店,原值
+字段,shop_ms_se,im_project,shop_operator,店铺经营方 鞋-20230515000003 服-20230515000004,原值
+字段,shop_ms_se,im_project,budget_flag,是否关联预算：0-否 1-是,原值
+字段,mdm_db,asn_deal_pool_ok_his,target_system,"目标系统(1:WMS),(2:ISP),(3:YOUGOU),(4:BI-MDM),(5:条码系统)",原值
+字段,mdm_db,asn_deal_pool_ok_his,bill_type,"单据类型(20000:MQ下发日志生成,30000:生成到货号的69码,40000:生成到尺码的69码-无需采购订单,70000:新业务冠军自动生成EPC条码,80000:自动生成默认条码,,90000:鞋champion自动生成EPC条码",原值
+字段,mdm_db,asn_deal_pool_ok_his,type,"下发类型（0:全量下发,1:增量下发(基础表+SKU表+修改的品牌属性）",原值
+字段,mdm_db,asn_deal_pool_ok_his,in_out_flag,"消息类型(20000+ModelTypeEnums:MQ下发日志生成,30000:生成到货号的69码,40000:生成到尺码的69码-无需采购订单,70000:新业务冠军自动生成EPC条码,80000:自动生成默认条码,,90000:鞋champion自动生成EPC条码",原值
+字段,mdm_db,asn_deal_pool_ok_his,operate_type,"操作类型(1:新增,2:修改,3:删除)",原值
+字段,mdm_db,asn_deal_pool_ok_his,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,cdc_sys_code_base,status,"状态(1:正常,2:作废)",原值
+字段,mdm_db,cdc_sys_code_base,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,oth_http_url,url_id,URLID,原值
+字段,mdm_db,oth_http_url,url_no,url_no,原值
+字段,mdm_db,oth_http_url,status,状态(1:启用;2:禁用;),原值
+字段,mdm_db,oth_http_url,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,bill_pro_map_attr_update,id,"主键ID,UUID",原值
+字段,mdm_db,bill_pro_map_attr_update,status,单据状态(1-编辑、10-提交、99-作废、100-审核),原值
+字段,mdm_db,pro_scheme,edit_flag,修改标志(0 新增;1 修改),原值
+字段,mdm_db,oth_sys_code_base,status,"状态(1:正常,2:作废)",原值
+字段,mdm_db,oth_sys_code_base,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,asn_deal_pool_pro_attribute_su,attribute_no,增量下发产品属性no/货管单位申请作废申请人工号,原值
+字段,mdm_db,asn_deal_pool_pro_attribute_su,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,pro_ba_relation,related_type,关系类型（oth_sys_code.code_no=U0403）,原值
+字段,mdm_db,pro_ba_relation,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,pro_attribute_main,id,属性ID(自增),原值
+字段,mdm_db,pro_attribute_main,affiliation,本部编码(来源于org_organ_affiliation),原值
+字段,mdm_db,pro_attribute_main,attribute_field_name,属性字段名（对应java实体字段）,原值
+字段,mdm_db,pro_attribute_main,is_null,是否为空(Y:是 N:否),原值
+字段,mdm_db,pro_attribute_main,status,状态(1:正常 2:作废),原值
+字段,mdm_db,pro_attribute_main,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,org_organ_normal_dif_his,country_organ_status,国家行政状态(1:正常，2:作废),原值
+字段,mdm_db,org_organ_normal_dif_his,parent_organ_code_city,上级国家行政编码（市）,原值
+字段,mdm_db,org_organ_normal_dif_his,parent_organ_name_city,上级国家行政名称（市）,原值
+字段,mdm_db,org_organ_normal_dif_his,parent_organ_code_province,上级国家行政编码（省）,原值
+字段,mdm_db,org_organ_normal_dif_his,parent_organ_name_province,上级国家行政名称（省）,原值
+字段,mdm_db,org_organ_normal_dif_his,mdm_organ_status,主数据行政状态（1:正常;2:作废）,原值
+字段,mdm_db,org_organ_normal_dif_his,dif_type,差异类型(1:新增国家编码;2:作废国家编码;3:行政名称不一致;4:行政层级差异;5:启用国家编码;),原值
+字段,mdm_db,org_organ_normal_dif_his,dif_batch_no,差异批次号（取高德行政架构拉取主表batch_no）,原值
+字段,mdm_db,org_organ_normal_dif_his,handle_status,处理状态（1:未处理；2:已处理）,原值
+字段,mdm_db,org_organ_normal_dif_his,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,oth_http_brand_category_relation,status,状态（1-正常 2-作废）,原值
+字段,mdm_db,asn_deal_pool,target_system,"目标系统(1:WMS),(2:ISP),(3:YOUGOU),(4:BI-MDM),(5:条码系统)",原值
+字段,mdm_db,asn_deal_pool,bill_type,"单据类型(20000:MQ下发日志生成,30000:生成到货号的69码,40000:生成到尺码的69码-无需采购订单,70000:新业务冠军自动生成EPC条码,80000:自动生成默认条码,,90000:鞋champion自动生成EPC条码",原值
+字段,mdm_db,asn_deal_pool,type,"下发类型（0:全量下发,1:增量下发(基础表+SKU表+修改的品牌属性）",原值
+字段,mdm_db,asn_deal_pool,in_out_flag,"消息类型(20000+ModelTypeEnums:MQ下发日志生成,30000:生成到货号的69码,40000:生成到尺码的69码-无需采购订单,70000:新业务冠军自动生成EPC条码,80000:自动生成默认条码,,90000:鞋champion自动生成EPC条码",原值
+字段,mdm_db,asn_deal_pool,operate_type,"操作类型(1:新增,2:修改,3:删除)",原值
+字段,mdm_db,asn_deal_pool,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,bill_yougou_brand_adjust,id,"主键ID,UUID",原值
+字段,mdm_db,bill_yougou_brand_adjust,status,单据状态(1-编辑、10-提交、99-作废、100-审核),原值
+字段,mdm_db,oth_mq_track_model_set,STATUS,状态(1-启用、2-禁用,原值
+字段,mdm_db,oth_mq_track_model_set,activemq_flag,"activemq消息跟踪标识(1-启用,0-禁用)默认为1--已作废",原值
+字段,mdm_db,oth_mq_track_model_set,kafka_flag,"kafka消息跟踪标识(1-启用,0-禁用)默认为0 --已作废",原值
+字段,mdm_db,oth_pro_plant_rule,id,ID,原值
+字段,mdm_db,oth_pro_plant_rule,brand_detail_no,品牌编码(14位流水号),原值
+字段,mdm_db,oth_pro_plant_rule,status,状态(0 未生效；1 正常),原值
+字段,mdm_db,oth_pro_plant_rule,edit_flag,修改标志(0 新增;1 修改),原值
+字段,mdm_db,oth_pro_plant_rule,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,bill_mq_data_send,id,"主键ID,UUID",原值
+字段,mdm_db,bill_mq_data_send,STATUS,单据状态(1-编辑、99-作废、100-审核),原值
+字段,mdm_db,bill_mq_data_send,model_type,"模块类型(参考oth_sys_code表,code_no:MQ_MODEL_TYPE)",原值
+字段,mdm_db,bill_mq_data_send,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,ecommerce_brand_detail,ec_status,状态(1:正常;2:作废),原值
+字段,mdm_db,ecommerce_brand_detail_mdm_relation,ec_brand_detail_no,电商品牌编号(来源于ecommerce_brand_detail),原值
+字段,mdm_db,ecommerce_brand_detail_mdm_relation,mdm_brand_detail_no,主数据品牌编号(来源于org_organ_brand_detail),原值
+字段,mdm_db,ecommerce_brand_detail_mdm_relation,ec_status,状态(1:正常;2:作废),原值
+字段,mdm_db,pro_attribute_pool,attribute_pool_name_hk,属性名称(繁体),原值
+字段,mdm_db,pro_attribute_pool,attribute_pool_name_en,属性名称(英文),原值
+字段,mdm_db,pro_attribute_pool,input_type,属性输入类型(0 下拉框; 1 文本),原值
+字段,mdm_db,pro_attribute_pool,attribute_pool_type,属性分类(1 FAB),原值
+字段,mdm_db,pro_attribute_pool,affiliation,本部编码(来源于org_organ_affiliation),原值
+字段,mdm_db,pro_attribute_pool,status,状态，1正常，2作废,原值
+字段,mdm_db,pro_attribute_pool,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,oth_http_brand_relation,status,状态（1-正常 2-作废）,原值
+字段,mdm_db,pro_picture_import,match_result,匹配结果：0:失败，1成功,原值
+字段,mdm_db,pro_picture_import,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,asn_deal_pool_ok,target_system,"目标系统(1:WMS),(2:ISP),(3:YOUGOU),(4:BI-MDM),(5:条码系统)",原值
+字段,mdm_db,asn_deal_pool_ok,bill_type,"单据类型(20000:MQ下发日志生成,30000:生成到货号的69码,40000:生成到尺码的69码-无需采购订单,70000:新业务冠军自动生成EPC条码,80000:自动生成默认条码,,90000:鞋champion自动生成EPC条码",原值
+字段,mdm_db,asn_deal_pool_ok,type,"下发类型（0:全量下发,1:增量下发(基础表+SKU表+修改的品牌属性）",原值
+字段,mdm_db,asn_deal_pool_ok,in_out_flag,"消息类型(20000+ModelTypeEnums:MQ下发日志生成,30000:生成到货号的69码,40000:生成到尺码的69码-无需采购订单,70000:新业务冠军自动生成EPC条码,80000:自动生成默认条码,,90000:鞋champion自动生成EPC条码",原值
+字段,mdm_db,asn_deal_pool_ok,operate_type,"操作类型(1:新增,2:修改,3:删除)",原值
+字段,mdm_db,asn_deal_pool_ok,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,org_organ_affiliation,organ_type_id,id,原值
+字段,mdm_db,org_organ_affiliation,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,ecommerce_pro_attribute,ec_is_null,是否可为空(0:不可为空;1:可为空),原值
+字段,mdm_db,ecommerce_pro_attribute,ec_input_type,属性输入类型(0:下拉单选;1:下拉多选;2:文本输入),原值
+字段,mdm_db,ecommerce_pro_attribute,ec_status,状态(1正常;2作废),原值
+字段,mdm_db,oth_mq_receive_sys_set,id,"主键ID,UUID",原值
+字段,mdm_db,oth_mq_receive_sys_set,status,状态(1-启用、2-禁用),原值
+字段,mdm_db,oth_mq_receive_sys_set,business_line,业务线(来源:oth_sys_code.code_no=business_line),原值
+字段,mdm_db,oth_mq_receive_sys_set,dingtalk_robot_token,机器人token(来源:oth_sys_code.code_no=dingtalk_robot_token),原值
+字段,mdm_db,oth_mq_receive_sys_set,person_charge_mobile,负责人手机号(来源:oth_sys_code.code_no=sys_person_charge),原值
+字段,mdm_db,pro_barcode_sequence,sequence_type,序号类型(1 新业务冠军EPC条码序号; 2 鞋championEPC条码序号),原值
+字段,mdm_db,pro_barcode_sequence,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,bill_organ_adjust,id,"主键ID,UUID",原值
+字段,mdm_db,bill_organ_adjust,status,单据状态(1-编辑;10-提交;100-审核;99-审核不通过),原值
+字段,mdm_db,bill_organ_adjust,bill_type,"单据类型(1:大区调整,2:管理分区调整,3:结算公司调整单,4:货管单位调整单)",原值
+字段,mdm_db,bill_organ_adjust,affiliation,本部编码(来源于org_organ_affiliation),原值
+字段,mdm_db,bill_organ_adjust,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,pro_category_ecommerce,status,状态(1:正常;2:作废;),原值
+字段,mdm_db,org_organ_normal_dif,country_organ_status,国家行政状态(1:正常，2:作废),原值
+字段,mdm_db,org_organ_normal_dif,parent_organ_code_city,上级国家行政编码（市）,原值
+字段,mdm_db,org_organ_normal_dif,parent_organ_name_city,上级国家行政名称（市）,原值
+字段,mdm_db,org_organ_normal_dif,parent_organ_code_province,上级国家行政编码（省）,原值
+字段,mdm_db,org_organ_normal_dif,parent_organ_name_province,上级国家行政名称（省）,原值
+字段,mdm_db,org_organ_normal_dif,mdm_organ_status,主数据行政状态（1:正常;2:作废）,原值
+字段,mdm_db,org_organ_normal_dif,dif_type,差异类型(1:新增国家编码;2:作废国家编码;3:行政名称不一致;4:行政层级差异;5:启用国家编码;),原值
+字段,mdm_db,org_organ_normal_dif,dif_batch_no,差异批次号（取高德行政架构拉取主表batch_no）,原值
+字段,mdm_db,org_organ_normal_dif,handle_status,处理状态（1:未处理；2:已处理）,原值
+字段,mdm_db,org_organ_normal_dif,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,pro_brand_internat_size_extend,id,行id(主键),原值
+字段,mdm_db,pro_brand_internat_size_extend,dic_type,字典类型 1 年龄段 2 童装性别 3 小类,原值
+字段,mdm_db,pro_brand_internat_size_extend,dic_type_no,字典类型编码(性别来源于pro_attribute_detail的attribute_detail_no 年龄段来源于pro_attribute_detail的attribute_detail_no 小类来源于pro_category的category_no),原值
+字段,mdm_db,pro_brand_internat_size_extend,status,状态(1-启用、99-作废),原值
+字段,mdm_db,pro_brand_internat_size_extend,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,oth_sequence,sequence_id,ID,原值
+字段,mdm_db,express_company,id,ID,原值
+字段,mdm_db,express_company,status,状态(1:正常;2:作废),原值
+字段,mdm_db,express_company,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,oth_dingtalk_robot,id,id,原值
+字段,mdm_db,oth_dingtalk_robot,status,状态(1:启用 2:禁用),原值
+字段,mdm_db,asn_deal_pool_pro_attribute,attribute_no,增量下发产品属性no/货管单位申请作废申请人工号,原值
+字段,mdm_db,asn_deal_pool_pro_attribute,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,oth_mq_message_track,id,ID,原值
+字段,mdm_db,oth_mq_message_track,model_type,模块类型(ModelTypeEnum枚举值)1-商场 2-产品列表 4-产品条码 5-客户 6-客户地址 7-片区 9-店铺类别 11-店铺属性 12-店铺属性明细 13-管理分区 14-经营城市 15-结算公司 16-管理区域 17-总部行政架构/管理架构 18-地区 19-品牌部 20-品牌 21-货管单位 22-货管单位扩展 23-仓库 24-供应商 25-尺码 26-颜色 27-产品类别 28-产品属性明细 29-商圈 30-法人公司 31-分区 32-供应商扩展 33-商业集团 35-款式系列 36-尺码明细 37-尺码关联品牌 38-产品属性 42-鞋盒尺寸维护 43-店铺 45-标准行政架构 46-产品图片 47-店铺-仓库配置 48-产品定制 49-产品组合 50-方位-货管单位 53-码表 54-产品图片保护,原值
+字段,mdm_db,oth_mq_message_track,class_type,下发类型(MqBizTypeEnums枚举值)1-品牌 2-销售渠道 3-客户 4-供应商 5-产品类别 6-颜色 8-尺码类型 9-尺码 11-地区 13-品牌部 14-品牌信息 15-管理分区 16-经营城市 17-结算公司 18-货管单位 19-货管单位扩展 20-商圈 21-片区 22-仓库 25-商场 26-商业集团 27-总部行政架构/管理架构 28-条码 29-产品属性 30-产品属性明细 32-店铺属性 33-店铺属性明细 35-省区 36-管理区域 37-产品图片 38-店铺类别 39-产品尺码扩充 40-供应商扩展 41-客户地址 42-微店图片 43-法人公司 44-款式系列 45-鞋盒尺寸 46-分区 47-店铺json 49-标准行政架构 50-结算公司 51-店铺仓库关系 52-产品定制 53-产品json 54-产品组合 55-方位-货管单位 56-扩充分类(体育数据已作废) 57-扩充分类明细(体育数据已作废) 58-码表 59-图片保护,原值
+字段,mdm_db,oth_mq_message_track,operate_type,操作类型(1-新增、2-修改),原值
+字段,mdm_db,oth_mq_message_track,status,消息状态(0-未发送、1-已发未收、2-发送失败、3-已接收、4-接收失败、5-不接收),原值
+字段,mdm_db,oth_mq_message_track,message_type,"消息类型(1-activemq,2-kafka 默认为:1)(已作废)",原值
+字段,mdm_db,oth_mq_message_track,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,bill_picture,id,"主键ID,UUID",原值
+字段,mdm_db,bill_picture,bill_type,单据类型(1-按品牌部导入 2-按品牌导入),原值
+字段,mdm_db,bill_picture,status,单据状态(1-编辑、99-作废、100-审核),原值
+字段,mdm_db,coding_rule,id,主键(自增),原值
+字段,mdm_db,coding_rule,reset_mode,重置模式(0:永不重置 1:按天重置 2:按月重置 3:按年重置),原值
+字段,mdm_db,coding_rule,allow_break_no,是否允许断号(1表示允许 0表示不允许),原值
+字段,mdm_db,coding_rule,is_abstract,是否抽象(0否 1表抽象，抽象的不能建立实例化，只能作为模板供其他复制),原值
+字段,cms,market_retail_marketing_target,state,状态(默认0 0 正常 99 作废),原值
+字段,cms,brand_unit_sequence,id,ID,原值
+字段,cms,brand_unit_sequence,organ_type_no,本部编码(鞋类、新业务、康丽隆),原值
+字段,cms,brand_unit_sequence,status,"品牌部状态(1:正常,2:作废)",原值
+字段,cms,task_center_info,proj_code,项目编码，来源于各业务编码,原值
+字段,cms,task_center_info,out_task_id,任务中心标识唯一ID(生成规则:预算编码+任务编码),原值
+字段,cms,task_center_info,user_no,任务接收人工号，多个逗号隔开,原值
+字段,cms,task_center_info,user_name,任务接收人姓名，多个逗号隔开,原值
+字段,cms,task_center_info,status,任务状态：0未开始，1进行中，2已完成，3已取消，4删除,原值
+字段,cms,task_center_info,todo_flag,是否生成待办：0-启动时生成待办，1不生成待办，2-计划生成待办,原值
+字段,cms,task_center_info,task_type,任务类型 0系统任务，1审批任务，2线下任务,原值
+字段,cms,market_brand_market_direction_target,state,状态(默认0 0 正常 99 作废),原值
+字段,cms,market_brand_budget_fill,brand_type,品牌类型 默认0 0 鞋类品牌 1 新业务品牌,原值
+字段,cms,market_brand_budget_fill,state,状态(默认1 1 待提交 2 待审核 3 驳回 4 已确认 5 已生成 99 作废),原值
+字段,cms,market_target_score_weight,fill_state,是否填报数据 默认0 0 未填 1 已填,原值
+字段,cms,market_marketing_direction_target,target_roi,目标ROI 共有,原值
+字段,cms,market_marketing_direction_target,sale_target1000,目标爆款量 销额千万级以上 共有,原值
+字段,cms,market_marketing_direction_target,sale_target500,目标爆款量 销额五百万级以上 共有,原值
+字段,cms,market_marketing_direction_target,sale_target300,目标爆款量 销额三百万级以上 共有,原值
+字段,cms,market_marketing_direction_target,sale_target100,目标爆款量 销额百万级以上 共有,原值
+字段,cms,market_marketing_direction_target,sale_target50,目标爆款量 销额50万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,avg_discount1000,目标爆款系列平均折扣 销额千万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,avg_discount500,目标爆款系列平均折扣 销额五百万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,avg_discount300,目标爆款系列平均折扣 销额三百万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,avg_discount100,目标爆款系列平均折扣 销额百万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,avg_discount50,目标爆款系列平均折扣 销额50万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,finish_target1000,目标爆款系列售罄率 销额千万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,finish_target500,目标爆款系列售罄率 销额五百万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,finish_target300,目标爆款系列售罄率 销额三百万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,finish_target100,目标爆款系列售罄率 销额百万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,finish_target50,目标爆款系列售罄率 销额50万级以上 新业务,原值
+字段,cms,market_marketing_direction_target,fill_state,是否填报数据 默认0 0 未填 1 已填,原值
+字段,cms,market_brand_direction_construct_target,target_score,核心定位人群 目标评价均分填写范围：【0~10】,原值
+字段,cms,market_brand_direction_construct_target,receive_rate,核心定位人群 关键信息点接收度 填写范围：【0%~100%】,原值
+字段,cms,market_brand_direction_construct_target,state,状态(默认0 0 正常 99 作废),原值
+字段,cms,market_retail_budget_fill,state,状态(1-待提交 2-待审核 3-驳回 4-已确认 5-已生成 99-作废),原值
+字段,cms,market_retail_budget_fill,fill_type,类型(1-大区 2-市场营销线 3-ZH 4-MA),原值
+字段,retail_pms,zone_info_label,id,ID,原值
+字段,retail_pms,zone_info_label,zone_label_no,所属标签编码(来源于码表oth_sys_code.code_no=region_label),原值
+字段,retail_pms,zone_info_label,status,状态(1:正常;2:作废),原值
+字段,cms,permission_center_power_after,id,id,原值
+字段,cms,permission_center_power_after,status,"状态：0-初始化,2-失败,3-成功",原值
+字段,cms,permission_center_power_after,permission_source,"权限来源：1-通用数据权限,2-陈列管店工具",原值
+字段,cms,permission_center_power_after,system_code,"权限中台系统编码：巡店-shuzhimendian_xd, 陈列-shuzhimendian",原值
+字段,cms,item_sku,id,主键(UUID),原值
+字段,cms,item_sku,status,尺码状态(1 正常;2 冻结),原值
+字段,cms,item_sku,barcode_status,条码状态(1 正常;2 作废),原值
+字段,cms,item_sku,barcode_type,条码类型(0 默认条码; 1 多条码; 2 69码; 3 EPC条码;),原值
+字段,cms,item_sku,object_version,版本号（当前时间戳，System.currentTimeMillis）,原值
+字段,cms,item_sku,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,item,id,主键(自增),原值
+字段,cms,item,full_name,商品全称(默认与商品名称一致),原值
+字段,cms,item,sys_no,所属业务单元(作废),原值
+字段,cms,item,shoe_model,"款型(下拉框选择,值: 1.5, 2, 2.5, 无)",原值
+字段,cms,item,ingredients,"主料(下拉框选择,值: 1:皮 2:布 3:绒 4:PU 5:木 6:弹力 7:
+
+网 8:其它 9:不涉及)",原值
+字段,cms,item,lining,内里(D:单里 M:毛里 R:绒里 F:仿毛里),原值
+字段,cms,item,repeatlisting,"重复上市(下拉框选择,值: 是, 否)(作废)",原值
+字段,cms,item,gender,"性别(下拉框选择,值: 男, 女, 童, 无性别)",原值
+字段,cms,item,heeltype,"跟高(下拉框选择,值: 高, 中, 低, 平, 不涉及)",原值
+字段,cms,item,bottomtype,"底型(下拉框选择,值: 成型底, 片底, 成型片, 不涉及)",原值
+字段,cms,item,status,商品状态(1 正式;2 冻结;99 作废),原值
+字段,cms,item,suggest_tag_price,建议牌价(作废),原值
+字段,cms,item,purchase_tax_price,含税采购价(作废),原值
+字段,cms,item,costtaxrate,进项税率(作废),原值
+字段,cms,item,saletaxrate,销项税率(作废),原值
+字段,cms,item,material_price,物料价(作废),原值
+字段,cms,item,orderfrom,"订货形式(下拉框选择,值: 1:自产 2:外购 3:地区自购)",原值
+字段,cms,item,years,"年份(指上市的年份,下拉框选择,值: 2006~2026,默认当年)",原值
+字段,cms,item,sell_season,"产品季节(下拉框选择,A:春 B:夏 C:秋 D:冬)",原值
+字段,cms,item,style,风格(作废),原值
+字段,cms,item,season,采购季节(品牌属性),原值
+字段,cms,item,liner,衬里/內垫,原值
+字段,cms,item,ext_dev_prop,开发属性(品牌属性),原值
+字段,cms,item,ext_brand_style,品牌风格(品牌属性),原值
+字段,cms,item,ext_style,风格(品牌属性),原值
+字段,cms,item,ext_series,系列(品牌属性),原值
+字段,cms,item,ext_spec_prop,特定属性(品牌属性),原值
+字段,cms,item,item_style_no,款式编码(体育)(作废),原值
+字段,cms,item,item_series_no,系列编码(体育)(作废),原值
+字段,cms,item,japan_name,日本品名(品牌属性),原值
+字段,cms,item,designer_name,设计师(品牌属性),原值
+字段,cms,item,origine_country,原产国(品牌属性),原值
+字段,cms,item,japan_tag_price,日本牌价(品牌属性),原值
+字段,cms,item,japan_cost,日本成本(品牌属性),原值
+字段,cms,item,sale_year,上柜年(品牌属性),原值
+字段,cms,item,sale_week,上柜周(品牌属性),原值
+字段,cms,item,brand_season,品牌季节(品牌属性),原值
+字段,cms,item,item_flag,商品标志(品牌属性),原值
+字段,cms,item,object_version,版本号（当前时间戳，System.currentTimeMillis）,原值
+字段,cms,item,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,item,industry_category_no,行业类目编码(最小节点),原值
+字段,cms,project_attachment,bill_type,业务类型(参见枚举类AttachmentTypeEnum),原值
+字段,cms,project_attachment,state,状态(0:正常;99:作废),原值
+字段,cms,project_take_apart,state,状态(默认0 0 无状态 1 待提交 2 审核中 3 已驳回 4 已通过),原值
+字段,cms,project_take_apart,need_workflow,是否需要工作流审核(默认0 0 不需要审核 1 需要审核),原值
+字段,cms,project_oa_instance_flow,status,"审批状态 0-待审批,1-已审批,2-已拒绝 3-已撤销 4-已删除",原值
+字段,cms,project_oa_instance_flow,url,审批实例url，可在钉钉内跳转到审批页面,原值
+字段,cms,project_oa_instance_flow,form_type,"表单类型：0-项目立项,1-品牌全年执行性质",原值
+字段,cms,project_oa_instance_flow,instance_code,"实例编码,用户自定义uuid",原值
+字段,cms,project_oa_instance_flow,fiscal_year_fee_json,"财年费用json：[{""fiscalYear"": ""2602"",""budgetFee"": 1222222.22},{""fiscalYear"": 2702,""budgetFee"": 1222222.22}]",原值
+字段,cms,project_related_parties,take_part_type_no,参与类型编号 0 拆主项目 1 拆子项目,原值
+字段,cms,project_related_parties,related_parties_no,相关方类型编号 0=品牌 1=地区 2=品牌+地区 3=总部 4=管理分区),原值
+字段,cms,customize_template_module,module_level,模块级别(默认1 1 根节点 2 子节点),原值
+字段,cms,customize_template_module,parameter_code,参数名 模块参数名,原值
+字段,cms,project_spare_part,parts_type,配件类型(默认 0 0 品牌 1 地区 2 财年 3 运营组织 4 管理分区),原值
+字段,cms,project_vip_correlation,merge_increase_vip,拉新&召回双方向 新增会员数,原值
+字段,cms,project_vip_correlation,merge_vip_consume_amount,拉新&召回双方向 新会员消费金额,原值
+字段,cms,project_vip_correlation,merge_recall_customer_target,拉新&召回双方向 召回老客目标,原值
+字段,cms,project_vip_correlation,merge_recall_sale_amount,拉新&召回双方向 召回老客销额,原值
+字段,cms,project_item_correlation,push_flag,"是否主推：0-否,1-是",原值
+字段,cms,customize_template_module_field,tip,字段tip(用于前端展现tip),原值
+字段,cms,customize_template_module_field,field_type,字段类型：1=文本 2=整型数字 3=浮点数据,原值
+字段,cms,customize_template_module_field,show_flag,是否显示(默认 1 0=否 1=是),原值
+字段,cms,customize_template_module_field,required_flag,是否必填(默认 0 0=否 1=是),原值
+字段,cms,project_spread_correlation,broadcast_rate1,目标传播点及对应SOV提升-1,原值
+字段,cms,project_spread_correlation,broadcast_rate2,目标传播点及对应SOV提升-2,原值
+字段,cms,project_spread_correlation,broadcast_rate3,目标传播点及对应SOV提升-3,原值
+字段,mdm_db,bill_operate_organ_adjust,id,ID,原值
+字段,mdm_db,bill_operate_organ_adjust,status,单据状态(1-编辑;100-审核;99-作废),原值
+字段,mdm_db,bill_operate_organ_adjust,model_type,调整模块类型(来源于ModelTypeEnums:21-货管单位),原值
+字段,mdm_db,bill_operate_organ_adjust,affiliation,本部编码(来源于org_organ_affiliation),原值
+字段,mdm_db,bill_operate_organ_adjust,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,org_operate_organ,operate_no,运营组织编码(来源于org_operate.operate_no),原值
+字段,cms,org_operate_organ,zone_no,地区编码(来源于zone_info.zone_no),原值
+字段,cms,org_operate_organ,managing_city_no,管理分区编码(来源于organ.organ_no),原值
+字段,cms,org_operate_organ,order_no,排序(同组织/同地区下的排序值)(已作废),原值
+字段,cms,org_operate_organ,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,org_operate_organ,operate_managing_city_no,运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码),原值
+字段,cms,org_operate_organ,manage_zone_no,"管理地区编码,用于区分越泽真实地区 (来源于zone_info.zone_no)",原值
+字段,cms,org_operate_organ,organ_level,"组织架构级别(1 经营组织,2 地区,3 管理分区)",原值
+字段,cms,org_operate_organ,status,"状态(1:正常,2:作废)",原值
+字段,cms,org_operate_organ,tenant_no,租户编码(来源于org_tenant),原值
+字段,retail_pms,bs_brand_category_set,brand_no,品牌编码(需存在品牌参数:鞋类组合装箱标准订货),原值
+字段,retail_pms,bs_brand_category_set,root_category_no,"大类编码(不能在码表配置范围,FLZX_TYPE:订补货需要分类装箱的大类设置)",原值
+字段,retail_pms,bs_brand_category_set,status,"状态(1:正常,2:作废)",原值
+字段,cms,quotation_normal_category,category_level,分类级别(1 一级;2 二级;3 三级),原值
+字段,cms,quotation_normal_category,store_type,到店类型(0:是;1:否),原值
+字段,cms,quotation_normal_category,organ_type,到店组织类型(0:全部;1:零售中心;2:总部),原值
+字段,cms,quotation_normal_category,state,状态(0:正常;99:作废),原值
+字段,cms,quotation_spare_part,parts_type,配件类型(0-品牌部;1-地区;2-财年;3-运营组织;4-管理分区;5-子品牌),原值
+字段,cms,quotation_sheet_normal,unit_price,刊例价/单价,原值
+字段,cms,quotation_sheet_normal,net_price,净价(净价=总额*折扣),原值
+字段,cms,quotation_sheet,operate_zone_no,运营地区唯一码(正常状态同层级唯一，生成规则：地区编码-运营组织编码),原值
+字段,cms,quotation_sheet,payment_type,"付款类型(1:对内-财务结算公司;2:对外-集采供应商),默认2",原值
+字段,cms,quotation_sheet,tax_flag,税是否单独体现(0:否;1:是),原值
+字段,cms,quotation_sheet,service_flag,是否含服务费(0:否;1:是),原值
+字段,cms,quotation_sheet,service_range,服务费范围编码(0:全部;1:常规类;2:达人类),原值
+字段,cms,quotation_sheet,state,状态(0:待提交;1:已提交;2:已关联99:作废),原值
+字段,cms,quotation_sheet,source,数据来源(0:费用系统;1:集采平台),原值
+字段,cms,quotation_sheet_specialty,report_type_no,"是否报备编码(A:是,B:否)",原值
+字段,cms,quotation_sheet_specialty,report_type,"是否报备(A:是,B:否)",原值
+字段,cms,quotation_sheet_specialty,unit_price,刊例价/单价,原值
+字段,cms,quotation_sheet_specialty,net_price,净价(净价=总额*折扣),原值
+字段,cms,quotation_specialty_contrast,mode_level,模式级别(1 一级;2 二级;3 三级),原值
+字段,cms,quotation_specialty_contrast,state,状态(0:正常;99:作废),原值
+字段,mdm_db,mdm_sys_code_base,status,"状态(1:正常,2:作废)",原值
+字段,mdm_db,mdm_sys_code_base,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,tbl_commodity_pics_drop,pic_type,"图片类型（l最大图，角度图；b宝贝描述图，描述图;m大图，角度图；s中图，搜索列表图；t小图，角度图;c最小图，颜色图；u、U图,U图；mb手机手机客户端大图，手机图片；ms手机手机客户端大图，手机图片；目前只存放宝贝描述图片）",原值
+字段,mdm_db,tbl_commodity_pics_drop,del_flag,删除标志，0是删除、1是为删除,原值
+字段,mdm_db,tbl_commodity_pics_drop,pic_tag,图片使用范围：0普通，1电商专用,原值
+字段,retail_pms,bs_sample_root_category_set,status,状态（1：正常，2：作废）,原值
+字段,retail_pms,bs_sample_category_set,status,状态（1：正常，2：作废）,原值
+字段,mdm_db,ecommerce_pro_category_attribute_value,ec_category_no,类别编码(来源: pro_category_ecommerce.category_no),原值
+字段,mdm_db,ecommerce_pro_category_attribute_value,ec_attribute_no,属性唯一码(来源: ecommerce_pro_attribute.ec_attribute_no),原值
+字段,mdm_db,ecommerce_pro_category_attribute_value,ec_attribute_detail_no,属性明细编码(来源: ecommerce_pro_attribute_detail.ec_attribute_detail_no),原值
+字段,mdm_db,ecommerce_pro_category_attribute_value,ec_status,状态(1正常;2作废),原值
+字段,mdm_db,ecommerce_pro_category_attribute,ec_category_no,类别编码(来源: pro_category_ecommerce.category_no),原值
+字段,mdm_db,ecommerce_pro_category_attribute,ec_attribute_no,属性唯一码(来源: ecommerce_pro_attribute.ec_attribute_no),原值
+字段,mdm_db,ecommerce_pro_category_attribute,ec_is_null,是否必填(0必填;1选填),原值
+字段,mdm_db,ecommerce_pro_category_attribute,ec_status,状态(1正常;2作废),原值
+字段,cms,bip_bd_exchangerate,id,ID,原值
+字段,cms,bip_bd_exchangerate,tenantid,TENANTID,原值
+字段,cms,bip_bd_exchangerate,creator,CREATOR,原值
+字段,cms,bip_bd_exchangerate,creationtime,CREATIONTIME,原值
+字段,cms,bip_bd_exchangerate,modifier,MODIFIER,原值
+字段,cms,bip_bd_exchangerate,name_resid,name_resid,原值
+字段,cms,bip_bd_exchangerate,data_type,0初始，1已升级,原值
+字段,cms,org_operate,operate_group_no,运营组织分类编码(来源于org_operate_group.operate_group_no),原值
+字段,cms,org_operate,status,"状态(1:正常,2:作废)",原值
+字段,cms,org_operate,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,marketing_brand_budget,state,状态(1-待上传;2-已上传;3-生成中;4-已生成),原值
+字段,cms,marketing_brand_exec_nature,one_category,一级分类(常规类一级分类，达人类为发布平台),原值
+字段,cms,marketing_brand_exec_nature,exec_nature_no,执行性质(0-明确线上;1-明确线下;2-全渠道无法区分),原值
+字段,cms,marketing_brand_category,one_category,一级分类(常规类一级分类，达人类为发布平台),原值
+字段,cms,marketing_brand_category,category_level,分类级别(1:一级;2:二级),原值
+字段,cms,marketing_brand_sale_correlation,store_yoy,同店同比（线下）,原值
+字段,cms,marketing_brand_spread_correlation,broadcast_sov_point,目标传播点及对应SOV提升-目标传播点,原值
+字段,cms,marketing_brand_spread_correlation,broadcast_sov_promote,目标传播点及对应SOV提升-对应SOV提升值,原值
+字段,cms,marketing_brand_spread_correlation,custom1_index_name,品牌自定义目标1-自定义指标名称,原值
+字段,cms,marketing_brand_spread_correlation,custom1_index_value,品牌自定义目标1-目标值,原值
+字段,cms,marketing_brand_spread_correlation,custom2_index_name,品牌自定义目标2-自定义指标名称,原值
+字段,cms,marketing_brand_spread_correlation,custom2_index_value,品牌自定义目标2-目标值,原值
+字段,cms,marketing_brand_vip_correlation,new_vip_qty,会员拉新方向-新增会员数,原值
+字段,cms,marketing_brand_vip_correlation,new_vip_consume_amount,会员拉新方向-新增会员消费金额,原值
+字段,cms,marketing_brand_vip_correlation,recall_vip_target,召回老客方向-召回老客目标（1年以上无购买记录）,原值
+字段,cms,marketing_brand_vip_correlation,recall_vip_consume_amount,召回老客方向-召回老客销额,原值
+字段,cms,marketing_brand_vip_correlation,merge_new_vip_qty,拉新&召回双方向-新增会员数,原值
+字段,cms,marketing_brand_vip_correlation,merge_new_vip_consume_amount,拉新&召回双方向-新会员消费金额,原值
+字段,cms,marketing_brand_vip_correlation,merge_recall_vip_target,拉新&召回双方向-召回老客目标（1年以上无购买记录）,原值
+字段,cms,marketing_brand_vip_correlation,merge_recall_vip_consume_amount,拉新&召回双方向-召回老客销额,原值
+字段,cms,sales_channel,status,"状态(1:正常,2:作废)",原值
+字段,cms,sales_channel,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,project_allocation_rule,allocation_scene,分摊场景(1-按规模分摊;2-按店数分摊),原值
+字段,cms,project_allocation_rule,allocation_dimension,"分摊维度,多个用逗号分隔",原值
+字段,cms,project_allocation_rule,dimension1_type,"第一维度（X轴)类型编码(01-管理分区,02-渠道类型,03-渠道级别,04-店铺级别,05-业务范围)",原值
+字段,cms,project_allocation_rule,dimension2_type,"第二维度(Y轴)类型编码(01-管理分区,02-渠道类型,03-渠道级别,04-店铺级别,05-业务范围)",原值
+字段,cms,project_allocation_rule,include_online,是否包含线上(0-否;1-是),原值
+字段,cms,project_allocation_rule,allocation_scope,分摊范围(0-线下;1-线上;2-线上+线下),原值
+字段,cms,project_allocation_rule,state,单据状态(0-待提交;1-审批中;2-已确认;3-已驳回;99-已作废),原值
+字段,cms,project_allocation_dimension,dimension_scope,维度范围(1-线下;2-线上),原值
+字段,cms,project_allocation_dimension,dimension_type,"维度类型(01-管理分区,02-渠道类型,03-渠道级别,04-店铺级别,05-业务范围,99-线上分摊渠道)",原值
+字段,cms,project_allocation_dimension,budget_num,预算规模|预算店数,原值
+字段,cms,project_allocation_dimension,budget_ratio,预算规模比例|预算店铺比例,原值
+字段,cms,project_allocation_dimension,actaul_num,实际规模|实际店数,原值
+字段,cms,project_allocation_dimension,actaul_ratio,实际规模比例|实际店铺比例,原值
+字段,cms,project_allocation_dimension,state,状态(0:正常;99:作废),原值
+字段,cms,marketing_brand_budget_generation,real_date,年月(格式:YYYY-MM-DD) 如：2026-01-01,原值
+字段,cms,marketing_brand_budget_generation,fee_type,费用类型 1:市场_店铺（含税） 2:市场_非店铺（含税） 3:市场_店铺 4:市场_非店铺,原值
+字段,cms,marketing_brand_generation_base,real_date,年月(格式:YYYY-MM-DD) 如：2026-01-01,原值
+字段,mdm_db,org_organ_country,id,"ID,自增",原值
+字段,mdm_db,org_organ_country,country_code,"国家编码：Alpha-3 编码（3位）,如CHN/USA",原值
+字段,mdm_db,org_organ_country,country_name,"国家/地区中文名称,如中国、美国",原值
+字段,mdm_db,org_organ_country,country_name_en,国家/地区英文名称（跨境业务用）,原值
+字段,mdm_db,org_organ_country,status,状态(1：正常，2：作废),原值
+字段,mdm_db,org_organ_country,tenant_no,租户编码(来源于org_tenant),原值
+字段,cms,org_platform_all_unit_merge,unit_type_id,组织类型ID(2:办公室 4:物流 354:店铺 355:产线),原值
+字段,cms,org_platform_all_unit_merge,org_status,组织状态(0:停用 1:启用),原值
+字段,cms,org_platform_all_unit_merge,operate_no,运营组织编码 (来源于org_operate.operate_no),原值
+字段,cms,org_platform_all_unit_merge,invented,是否虚拟(1:实体组织 2:虚拟组织),原值
+字段,cms,org_platform_all_unit_merge,outside_dept_type_code,外部组织标识编码(取码表),原值
+字段,cms,org_platform_all_unit_merge,outside_supplier_brand,外部组织供应商关联子品牌（多个用英文逗号隔开）,原值
+字段,cms,org_platform_all_unit_merge,supplier_type,供应商类型(枚举值：1-一级 2-二级  0-既是一级又是二级),原值
+字段,cms,org_platform_all_unit_merge,source_type,数据来源(1:内部组织 2:外部组织),原值
+字段,cms,org_platform_all_unit_merge,operation,是否营运组织(0:否 1:是),原值
+字段,mdm_db,org_tenant,tenant_no,租户编码(特征码+11位随机数字字母),原值
+字段,mdm_db,org_tenant,tenant_code,"租户简码(手工输入,长度2位,用途:编码前缀)",原值
+字段,mdm_db,org_tenant,status,租户状态：0作废/1正常,原值
+字段,cms,weekday_holiday_date_info,weekend,是否为周末（1:是，2:否）,原值
+字段,cms,weekday_holiday_date_info,workday,是否为工作日（1:是，2:否）,原值
+字段,cms,weekday_holiday_date_info,holiday,节假日（10表示非节假日，99表示全部节假日）,原值
+字段,cms,weekday_holiday_date_info,holiday_overtime,节假日调休（00：非，其他为是）,原值
+字段,cms,weekday_holiday_date_info,holiday_today,是否为节日当天（1:是，2:否）,原值
+字段,cms,weekday_holiday_date_info,holiday_legal,是否为法定节假日（1:是，2:否）,原值
+字段,cms,weekday_holiday_date_info,holiday_recess,是否为假期节假日（1:是，2:否）,原值
+字段,mdm_db,pro_industry_category,tenant_no,租户编码(来源于org_tenant),原值
+字段,mdm_db,pro_industry_category,category_name_hk,类别名称 繁体,原值
+字段,mdm_db,pro_industry_category,category_name_en,类别名称 英文,原值
+字段,mdm_db,pro_industry_category,affiliation,本部编码(来源于org_organ_affiliation),原值
+字段,mdm_db,pro_industry_category,min_node_flag,是否最小节点(Y 是;N 否),原值
+字段,mdm_db,pro_industry_category,status,状态(1 正常;2 作废),原值
+字段,mdm_db,tbl_commodity_query_extend,spec_name,规格名称(一般为颜色的名称),原值
+字段,mdm_db,tbl_commodity_query_extend,is_new_season,"是否是当季新品,0不是,1是",原值
+字段,mdm_db,tbl_commodity_query_extend,delete_flag,"删除标记(1:未删除,0：已删除)",原值
+字段,cms,market_mp_story_record_content,record_id,故事包记录主键(market_mp_story_record.id),原值
+字段,cms,market_mp_story_record_content,report_content,报告JSON快照(系列总览+款号分节),原值
+字段,cms,market_mp_hot_word_record_content,record_id,热词记录主键(market_mp_hot_word_record.id),原值
+字段,cms,market_mp_hot_word_record_content,report_content,报告JSON快照(矩阵/类型统计/脚注),原值
+字段,cms,market_mp_competitor_record_content,record_id,竞品分析记录主键(market_mp_competitor_record.id),原值
+字段,cms,market_mp_competitor_record_content,report_content,报告JSON快照(分品类分组),原值
+字段,mdm_db,oth_brand_dept_rel,dept_id,"部门ID,组织中台提供",原值
+字段,mdm_db,oth_brand_dept_rel,status,状态：0-正常，1-作废,原值
+表,U_PT_IIDS,DRS_ATRA_ORG_PRO_EX_OSI_MID,,DRS_ATRA日机构货品销存(包含撤柜店的数据),原值/存档表级
+表,U_PT_IIDS,DRS_ATRA_ORG_PRO_OSI14_M,,DRS_ATRA日机构货品销存(近14天),原值/存档表级
+表,U_PT_PFR,DPP_UNIT_PRO_SAME_SAL_WM,,DPP_单品分析页(相似商品参考),原值/存档表级
+表,cms,anniversary_linkage_annual,,周年庆&渠道多品联动年度报表,原值/存档表级
+表,cms,brand_publicity_city_month,,品宣-管理城市按月汇总,原值/存档表级
+表,cms,brand_publicity_city_year,,品宣-管理城市按年汇总,原值/存档表级
+表,cms,brand_publicity_zone_month,,品宣-地区按月汇总,原值/存档表级
+表,cms,brand_publicity_zone_year,,品宣-地区按年汇总,原值/存档表级
+表,cms,bsgroups,,(Business groups),原值/存档表级
+表,cms,exhibition_sale_detail_zone_month,,展卖明细-地区按月汇总,原值/存档表级
+表,cms,exhibition_sale_detail_zone_year,,展卖明细-地区按年汇总,原值/存档表级
+表,cms,exhibition_sale_head_city_month,,展卖分析-管理城市按月汇总,原值/存档表级
+表,cms,exhibition_sale_head_city_year,,展卖分析-管理城市按年汇总,原值/存档表级
+表,cms,exhibition_sale_head_zone_month,,展卖分析-地区按月汇总,原值/存档表级
+表,cms,exhibition_sale_head_zone_year,,展卖分析-地区按年汇总,原值/存档表级
+表,cms,expence_details_zone_month,,费用明细-地区按月汇总,原值/存档表级
+表,cms,expence_details_zone_year,,费用明细-地区按年汇总,原值/存档表级
+表,cms,expence_progress_city_month,,费用进度-管理城市按月汇总,原值/存档表级
+表,cms,expence_progress_city_year,,费用进度-管理城市按年汇总,原值/存档表级
+表,cms,expence_progress_zone_month,,费用进度-地区按月汇总,原值/存档表级
+表,cms,expence_progress_zone_year,,费用进度-地区按年汇总,原值/存档表级
+表,cms,expence_summary_city_month,,费用汇总-管理城市按月汇总,原值/存档表级
+表,cms,expence_summary_city_year,,费用汇总-管理城市按年汇总,原值/存档表级
+表,cms,expence_summary_zone_month,,费用汇总-地区按月汇总,原值/存档表级
+表,cms,expence_summary_zone_year,,费用汇总-地区按年汇总,原值/存档表级
+表,cms,linkage_anniv_city_month,,多品联动&周年庆-管理城市按月汇总,原值/存档表级
+表,cms,linkage_anniv_city_year,,多品联动&周年庆-管理城市按年汇总,原值/存档表级
+表,cms,linkage_anniv_zone_month,,多品联动&周年庆-地区按月汇总,原值/存档表级
+表,cms,linkage_anniv_zone_year,,多品联动&周年庆-地区按年汇总,原值/存档表级
+表,cms,market_core_locate_crowd_ratio,,品牌资产：核心定位人群总量与占比,原值/存档表级
+表,cms,market_vm_city_month,,市场VM分析-管理城市按月汇总,原值/存档表级
+表,cms,market_vm_city_year,,市场VM分析-管理城市按年汇总,原值/存档表级
+表,cms,market_vm_zone_month,,市场VM分析-地区按月汇总,原值/存档表级
+表,cms,market_vm_zone_year,,市场VM分析-地区按月汇总,原值/存档表级
+表,cms,org_platform_all_unit_merge,,组织中台-内外部员组织合并表,原值/存档表级
+表,cms,organ,,组织关系(管理城市/经营城市)表,原值/存档表级
+表,cms,weekday_holiday_date_info,,工作日节假日-日期表,原值/存档表级
+表,mdm_db,ecommerce_brand_detail_mdm_relation,,电商-主数据品牌关系表,原值/存档表级
+表,mdm_db,org_organ_affiliation,,org_系统本部配置表(鞋体拆分当前系统支持本部),原值/存档表级
+表,mdm_db,org_organ_country,,国家编码基础表(ISO 3166-1标准),原值/存档表级
+表,mdm_db,oth_brand_dept_rel,,品牌部-部门映射表,原值/存档表级
+表,retail_pgs,week_org_item_dtl,,周机构商品数据（时间 + 店 + 商品）,原值/存档表级
+表,retail_pgs,week_org_staff_prac_data,,周机构员工商品练货数据（时间 + 店 + 人 + 商品 + 练货类型）,原值/存档表级
+表,retail_pms,api_app_url_relation,,PmsApi接口 应用于URL的关系表,原值/存档表级
+表,retail_pms,api_url,,PmsApi接口 URL,原值/存档表级
+表,retail_pms,asn_deal_pool,,已异步单据处理池（归档表）,原值/存档表级
+表,retail_pms,bs_sample_category_set,,样品-小类尺码配置表,原值/存档表级
+表,retail_pms,bs_sample_root_category_set,,样品-大类尺码配置表,原值/存档表级
+表,retail_pms,color_group,,颜色分组（otter表-来源mdm）,原值/存档表级
+表,retail_pms,color_group_rel,,颜色分组关系表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,item,,商品资料表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,item_attribute,,产品属性主表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,item_sku,,商品SKU（otter表-来源mdm）,原值/存档表级
+表,retail_pms,item_u010101,,鞋类商品扩展属性打横表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,item_u010102,,体育商品扩展属性及扩充分类打横表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,item_u010105,,新事业商品扩展属性打横表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,lookup,,码表主表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,lookup_entry,,数据字典项（otter表-来源mdm）,原值/存档表级
+表,retail_pms,lookup_rel,,数据字典关系表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,org_organ_rel,,org_组织关系表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,organ,,组织关系表（otter表-来源mdm）,原值/存档表级
+表,retail_pms,organ_type,,组织类型(本部)（otter表-来源mdm）,原值/存档表级
+表,retail_pms,sample_mixtureratio,,广亿童鞋-商品配码设置,原值/存档表级
+表,shop_ms_se,work_cpp_apply_status,,工程补单/关店申请集中采购回写表,原值/存档表级
