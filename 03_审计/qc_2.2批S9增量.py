@@ -21,8 +21,8 @@ S5CSV = CROSS + 'S5_L4回炉判定_第2.2批.csv'
 V1 = DELIV + 'L4L5变更申请_第2.2批_卷1.xlsx'
 V2 = DELIV + 'L4L5变更申请_第2.2批_卷2.xlsx'
 L3 = DELIV + 'L3变更申请_第2.2批.xlsx'
-BASE_COMMIT = '47f0ccd'
-PASS_BASE = '1dc486b'      # 回炉前 S9 PASS 裁定对象
+BASE_COMMIT = '4c92929'   # R2 派修 commit
+PASS_BASE = '4c92929'      # R1 裁定对象（R2 复检承接）
 PRE_COMMIT = 'd9e6f8a'     # _回炉前原卷 落库提交
 
 out = []
@@ -56,10 +56,10 @@ def s(x):
 md5v1 = subprocess.check_output(['md5sum', V1]).decode().split()[0]
 md5v2 = subprocess.check_output(['md5sum', V2]).decode().split()[0]
 md5l3 = subprocess.check_output(['md5sum', L3]).decode().split()[0]
-decl = {'卷1': '2aab2bb9', '卷2': '7e2f9108'}
+decl = {'卷1': '2aab2bb9', '卷2': '87346bbe'}   # R2：卷2 为派修后 490 行版
 rec('A0-1', 'A0 基线四元断言①受检路径', '派发单指定 20261109_三批两模板交付_20261110/',
     DELIV, 'PASS')
-rec('A0-2', 'A0 基线四元断言②受检件 md5', '卷1=2aab2bb9 / 卷2=7e2f9108（派发单）',
+rec('A0-2', 'A0 基线四元断言②受检件 md5（R2 派修后）', '卷1=2aab2bb9 / 卷2=87346bbe',
     f'卷1={md5v1[:8]} / 卷2={md5v2[:8]} / L3={md5l3[:8]}',
     'PASS' if md5v1.startswith(decl['卷1']) and md5v2.startswith(decl['卷2']) else 'FAIL')
 rc_commit, _ = git(['cat-file', '-e', f'{BASE_COMMIT}^{{commit}}'])
@@ -182,9 +182,9 @@ mv_l4 = [r for r in mv if s(r[1]) == 'L4新增']
 rec('A6', '行数闭合：回炉前 L4 行 61 = 交付 L4 50 + 移出 L4 11',
     '61 == 50 + 11', f'回炉前 L4={pre_l4}｜交付 L4={len(l4)}（唯一名 {n_l4_names}）｜移出 L4={len(mv_l4)}',
     'PASS' if pre_l4 == len(l4) + len(mv_l4) == 61 else 'FAIL')
-rec('A6B', '总行数闭合：回炉前 819 − 移出 27 + 口径补 25 = 817',
-    '817 == 499 + 318', f'回炉前={len(pre1) + len(pre2)}｜交付={len(r1)} + {len(r2)} = {len(rows)}｜移出 sheet 行={len(mv)}',
-    'PASS' if len(pre1) + len(pre2) - len(mv) + 25 == len(rows) else 'FAIL')
+rec('A6B', '行数闭合（R2）：回炉后 817 ＋ 必改1 补 172 = 交付 989',
+    '817 + 172 == 499 + 490', f'卷1={len(r1)} + 卷2={len(r2)} = {len(rows)}；回炉后基数 817＋补行 172={817 + 172}',
+    'PASS' if len(rows) == 817 + 172 else 'FAIL')
 
 # ================= A7 序号 R-N26/AS-13 =================
 for tag, rs in (('卷1', r1), ('卷2', r2)):
@@ -310,6 +310,17 @@ rec('A14', '两路径一致性：交付目录件 vs 跨域面件逐格比（差�
     f'卷1 全表差异格={len(d1)}（明细 sheet {len(dvflag1)}）{sorted(d1)[:4]}｜卷2 差异格={len(d2)}｜包级 md5 卷1 {md5v1[:8]}≠639bbf7c／卷2 {md5v2[:8]}≠b8664b89（ADJ-99 已知：DV 与 zip 包级不同）',
     'PASS' if not dvflag1 and not d2 else 'FAIL')
 
+
+# ================= A14B 卷1 差异归因（逐行证明差异＝ADJ-116 单侧删除） =================
+cx1rows = load_rows(CROSS + 'L4L5变更申请_第2.2批_卷1.xlsx')
+_cut = [r for r in r1 if not (s(r[1]) == 'L4新增' and s(r[5]) == '拼多多评价信息')]
+_cut = [tuple([str(i + 1)] + [s(x) for x in r[1:]]) for i, r in enumerate(_cut)]
+rec('A14B', '卷1 两路径差异归因：交付件删去「拼多多评价信息」L4 行并重编号后 == 跨域面逐行全等',
+    '全等（差异 100% 由 ADJ-116 单侧删除解释）',
+    f'交付去行后 {len(_cut)} 行 vs 跨域 {len(cx1rows)} 行；全等={_cut == [tuple([s(x) for x in r]) for r in cx1rows]}',
+    'SAME' if _cut == [tuple([s(x) for x in r]) for r in cx1rows] else 'FAIL',
+    '结论：不是「两份内容各自演化」，而是 ADJ-116 只改了跨域面（0027bc0 未触碰交付目录）→ 交付件为过期副本（R-U24 增补：t_deliv 1794290728 < t_src 1794302596）')
+
 # ================= A15 零旁损 =================
 co = collections.Counter(tuple(s(x) for x in r[1:]) for r in pre1 + pre2)
 cnew = collections.Counter(tuple(s(x) for x in r[1:]) for r in rows)
@@ -320,14 +331,16 @@ new_l4 = collections.Counter(r[0] for r in only_new.elements())
 expected_old_l4 = len(DROP)  # 11 L4 + 16 L5
 moved_l5 = len(mv) - len(mv_l4)
 reparent = 31
-ok_delta = (sum(only_old.values()) == 27 + reparent + 1 and sum(only_new.values()) == 25 + reparent + 1
+FIX2_L5 = 172   # R2：必改1 补出的 L5 行（8 实体）
+ok_delta = (sum(only_old.values()) == 27 + reparent + 1
+            and sum(only_new.values()) == 25 + reparent + 1 + FIX2_L5
             and old_l4.get('L4新增') == 11 + 1 and old_l4.get('L5新增') == moved_l5 + reparent
-            and new_l4.get('L4新增') == 1 and new_l4.get('L5新增') == 25 + reparent)
-rec('A15', '零旁损：与回炉前 PASS 版逐行 diff，变更必须恰为回炉在案面',
-    '移除=27 在案 + 31 改挂 + 1 改挂 L4 行；新增=25 口径补 + 31 改挂 + 1 改挂 L4 行；旁损=0',
+            and new_l4.get('L4新增') == 1 and new_l4.get('L5新增') == 25 + reparent + FIX2_L5)
+rec('A15', '零旁损（R2）：与回炉前 PASS 版逐行 diff，变更必须恰为回炉在案面＋必改1 补 172 行',
+    f'移除=27 在案 + 31 改挂 + 1 改挂 L4 行；新增=25 口径补 + 31 改挂 + 1 改挂 L4 行 + 172 必改1 补行；旁损=0',
     f'移除 {sum(only_old.values())}（L4 {old_l4.get("L4新增",0)}/L5 {old_l4.get("L5新增",0)}）｜新增 {sum(only_new.values())}（L4 {new_l4.get("L4新增",0)}/L5 {new_l4.get("L5新增",0)}）｜旁损判定={ok_delta}',
     'PASS' if ok_delta else 'FAIL',
-    f'改挂面=渠道结构覆盖统计（原 L3 市场费用信息 → 门店竞品信息）L4 1 行 + L5 {reparent} 行；旁损=0 即除上述在案面外零格变动')
+    f'改挂面=渠道结构覆盖统计（原 L3 市场费用信息 → 门店竞品信息）L4 1 行 + L5 {reparent} 行；补行面=必改1 8 实体 {FIX2_L5} 行；旁损=0 即除上述在案面外零格变动')
 
 # ================= A16 回炉自证件复算 =================
 s5rows = list(csv.DictReader(open(S5CSV, encoding='utf-8-sig')))
@@ -486,6 +499,75 @@ rec('A18', 'L3 件：3 行新增 ∧ 必填 5 列零空 ∧ 变更类型 ∈ {�
 rec('A18B', 'L3 件新增 L3 名与模板 L4 归属一致（新增 L3 ⊆ 交付 L4 的 L3 列）', '差集=∅',
     f'新增 L3={sorted(s(r[3]) for r in l3rows)}；不在模板 L4 L3 列={sorted({s(r[3]) for r in l3rows} - {s(x[4]) for x in l4})}',
     'PASS' if not ({s(r[3]) for r in l3rows} - {s(x[4]) for x in l4}) else 'FAIL')
+
+
+# ================= A19 孤儿 L5（本批被裁定删除的 L4 仍残留 L5） =================
+# 口径：只有「本批 S5 判降T2/降EXCLUDE（或经 ADJ 裁定删除）」的 L4 残留 L5 才算违例；
+#       对在册存量 L4 出 L5新增 行属 E11 增量，合法。
+l4_names_now = {s(r[5]) for r in l4}
+DELETED = set(DROP) | {'拼多多评价信息'}   # ADJ-116 删除本批 L4
+orphan = sorted({s(r[5]) for r in l5 if s(r[5]) not in l4_names_now and s(r[5]) in DELETED})
+rec('A19', '孤儿 L5：本批裁定删除的 L4 不得残留 L5新增 行', '孤儿组=0',
+    f'本批删除面={len(DELETED)}；孤儿={len(orphan)} {orphan}（在册存量 L4 的增量 L5 不计）',
+    'PASS' if not orphan else 'FAIL',
+    '口径：ADJ-116 删除 L4 行时须同步删其 L5；存量 L4（如 统一登录用户表／渠道运营费用）出增量 L5 属 E11，不计违例')
+# 跨域面同口径（交付面与跨域面各自独立判定，不因一面正确而豁免另一面）
+cx1 = load_rows(CROSS + 'L4L5变更申请_第2.2批_卷1.xlsx')
+cx2 = load_rows(CROSS + 'L4L5变更申请_第2.2批_卷2.xlsx')
+cx_l4 = {s(r[5]) for r in cx1 + cx2 if s(r[1]) == 'L4新增'}
+cx_l5 = {s(r[5]) for r in cx1 + cx2 if s(r[1]) == 'L5新增'}
+cx_orphan = sorted(n for n in cx_l5 if n not in cx_l4 and n in DELETED)
+rec('A19B', '孤儿 L5（跨域面）：本批裁定删除的 L4 不得残留 L5新增 行', '孤儿组=0',
+    f'跨域面孤儿={len(cx_orphan)} {cx_orphan}',
+    'PASS' if not cx_orphan else 'FAIL',
+    'ADJ-116 在 0027bc0 只删了跨域面 L4 行，未同步删其 15 行 L5')
+
+# ================= A20 ADJ-116 落地一致性（2.2 批商品评价不新建） =================
+adjs = {'拼多多评价信息': False, '商品评价': False}
+for r in l4:
+    if s(r[5]) == '拼多多评价信息':
+        adjs['拼多多评价信息'] = True
+for r in wbl3['L3变更申请明细'].iter_rows(min_row=2, values_only=True):
+    if s(r[3] if len(r) > 3 else '') == '商品评价':
+        adjs['商品评价'] = True
+rec('A20', 'ADJ-116 落地：2.2 批「商品评价」L3 与「拼多多评价信息」L4 均不得出现在交付件',
+    '两项均缺席（False/False）',
+    f'拼多多评价信息 L4行存在={adjs["拼多多评价信息"]}｜商品评价 L3行存在={adjs["商品评价"]}｜支撑表 tbl_pdd_reviews 在暂缓清单=是',
+    'PASS' if not adjs['拼多多评价信息'] and not adjs['商品评价'] else 'FAIL',
+    'ADJ-116（南山决策卡3选B）＋R-N31：空壳实体不新建，暂挂电商订单；本批 S1 存档虽有 15 字段但本批未采集')
+
+
+# ================= A21 必改1 补行面：172 行逐行回字段源 =================
+arch = collections.defaultdict(list)
+for r in csv.DictReader(open(CROSS + '../输入/参考_第二批切片_S1存档.csv', encoding='utf-8-sig')):
+    tb = s(r.get('表名')); fl = s(r.get('字段英文名'))
+    if tb and fl:
+        arch[tb].append(fl)
+TAB_OF = {'门店过款任务信息': 'assignment_info', '练货测评记录信息': 'practice_good_record_report',
+          '拼多多评价信息': 'tbl_pdd_reviews', '淘宝商品PXI体验分信息': 'tbl_tm_pxi_item_list',
+          '工程项目OA流程单信息': 'biz_project_oaprocess_main', '工程项目计划信息': 'biz_project_plan',
+          '开改关店项目信息': 'im_project', '销售组织架构信息': 'org_organ'}
+new_rows = r2[318:] if len(r2) > 318 else []   # 卷2 第 319 行起＝必改1 追加面（按位置切片，非按序号）
+bad_src, per = [], {}
+for r in new_rows:
+    n = s(r[5]); tab = TAB_OF.get(n)
+    src = arch.get(tab, [])
+    if s(r[9]) not in src:
+        bad_src.append((s(r[0]), n, s(r[9])))
+    per[n] = per.get(n, 0) + 1
+rec('A21', '必改1 补行面：172 行逐行回到 S1 存档字段源（英文名 ∈ 该表存档字段集）', '越界=0 ∧ 补行数=172',
+    f'补行={len(new_rows)}；分布={per}；越界={len(bad_src)} {bad_src[:3]}',
+    'PASS' if len(new_rows) == 172 and not bad_src else 'FAIL',
+    '判据：S5 判定依据「按 S1存档切片实测补 <库>.<表>.<字段>」；此为回炉增量面，全量核对不抽样')
+
+# ================= A22 填写说明 行数对照时效 =================
+l5_total = sum(1 for r in rows if s(r[1]) == 'L5新增')
+note_txt = ' '.join(s(c) for row in wb1['填写说明'].iter_rows(values_only=True) for c in row if c)
+m_note = re.search(r'按库实例出行 L4 (\d+) 行 / L5 (\d+) 行', note_txt)
+rec('A22', '填写说明「行数去重口径」对照数与交付件实测一致（禁过期数字）', '说明中的 L5 行数 == 实测 L5 行数',
+    f'说明={m_note.groups() if m_note else "未匹配"}；实测 L5={l5_total}（L4 行={len(l4)}）',
+    'PASS' if (m_note and int(m_note.group(2)) == l5_total) else 'FAIL',
+    '回炉时点静态描述，补 172 行后未同步（派修评论已自报，属次要）')
 
 # ================= 输出 =================
 os.chdir(REPO)
