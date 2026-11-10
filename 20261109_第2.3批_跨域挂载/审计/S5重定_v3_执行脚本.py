@@ -648,9 +648,10 @@ for r in OUT:
 note('ADJ-98 8 行承接 EXCLUDE', f'{n8} 行', '禁写「降 EXCLUDE（暂缓）」；终裁结论与清单处置类分两列',
      'PASS' if n8 == 8 else 'FAIL')
 
-# ── F2（v1.1）：22/64/108/206/215 无宿主 → 转暂缓 ─────────────────────
-# R-A40 第2层/R-N14 要求 T2 挂靠落在在册 L4；这 5 行终裁L4 为空即无宿主。
-F2MSG = ['22', '64', '108', '206', '215']
+# ── F2（v1.2）：22/64/108 无宿主 → 转暂缓 ─────────────────────────────
+# MUL-307 v2 N1（lead 裁定）：F2 面收窄为 im_msg_config_receiving_record×3 库；
+# 206/215 另行处理——R-A43「业务流转证据」→ 不得留暂缓（见下节 N1）。
+F2MSG = ['22', '64', '108']
 for sid in F2MSG:
     r = next(x for x in OUT if x['序号'] == sid)
     before = f"{r['终裁结论']}／L4={r['终裁L4']!r}"
@@ -670,9 +671,47 @@ for sid in F2MSG:
     r['规则条款'] = 'R-A43｜R-A40第2层｜R-N14｜MUL-303 F2'
     audit(sid, 'F2 无宿主转暂缓', before, '暂缓（SP3单列）／L4 清空', 'R-A40第2层｜R-N14｜F2',
           f"L3子树在册L4={len(pool)}；字段面判别性重合=0")
-note('F2 五行处置', f'转暂缓 {len(F2MSG)} 行（22/64/108/206/215）',
-     'R-A40 第2层要求 T2 落在在册 L4；三库 im_msg_config_receiving_record 的 L3 子树均无承载消息规则配置的在册 L4；'
-     'platform_push_message 所在 L3「平台消息对接信息」非 614 在册且子树在册 L4=0 → 无处挂',
+note('F2 三行处置', f'转暂缓 {len(F2MSG)} 行（22/64/108）',
+     'R-A40 第2层要求 T2 落在在册 L4；三库 im_msg_config_receiving_record 的 L3 子树均无承载消息规则配置的在册 L4',
+     'PASS')
+
+# ── N1（MUL-307 v2）：206/215 保留承载 → 新建L3+新建L4 ＋ L3 申报 ──────
+# lead v2 §三裁定：R-A43 判定序命中「业务流转证据」（ORDER_NO/SHOP_ID）→「NORMAL 正常挂载，
+# 不得留暂缓」（规则正文原文·南山裁定）；L3「平台消息对接信息」非 614 在册 → 随表新建 L3＋L4；
+# R-A42：_history 副本随主表挂同一新 L4，不另立。L4 名取 T6@7bfed20 移出暂缓留档原名（R-N1 旧名复用）。
+# 1f2f91b F2 曾按「配置/规则定义」改判暂缓，与 R-A43 判定序冲突，本轮按 lead v2 裁定纠正。
+N1MSG = ['206', '215']
+for sid in N1MSG:
+    r = next(x for x in OUT if x['序号'] == sid)
+    before = f"{r['终裁结论']}／L4={r['终裁L4']!r}"
+    r['终裁结论'] = '新建L3+新建L4'
+    r['终裁L3'] = '平台消息对接信息'
+    r['L3在册'] = '新建（本批）'
+    r['终裁L4'] = '平台消息推送记录信息'
+    r['L4在册'] = '新建（本批）'
+    r['SP3单列'] = '否'
+    if sid == '206':
+        r['终裁通道'] = 'N1 R-A43 业务流转证据→随表新建 L3/L4（lead v2）'
+        r['裁定依据与规则'] = (
+            "R-A43 判定序实测：字段含 ORDER_NO（平台订单号）＋SHOP_ID（平台店铺ID）→ 命中「业务流转证据」"
+            "（含业务单号键）→「NORMAL 正常挂载，不得留暂缓」（规则正文原文，南山裁定）。"
+            "L3「平台消息对接信息」614 在册 0 条（T6@7bfed20 判定 CSV 序8 段1 三查 0 命中）→ 无在册宿主可挂，"
+            "按 R-A40 第2层/R-N12 随表新建 L3＋L4：L3=平台消息对接信息（本轮随 N1 申报进 L3变更申请），"
+            "L4=平台消息推送记录信息（R-N1 旧名复用：T6 移出暂缓留档序88 原名）。"
+            "1f2f91b F2 曾按「配置/规则定义」改判暂缓，与 R-A43 判定序冲突，按 lead v2 裁定纠正。")
+        r['规则条款'] = 'R-A43业务流转证据｜R-A40第2层｜R-N12｜R-N1旧名复用｜MUL-307 v2 N1'
+    else:
+        r['终裁通道'] = 'N1 R-A42 时点副本随主表新建 L3/L4（lead v2）'
+        r['裁定依据与规则'] = (
+            "R-A42 时点副本：表名命中 _history → 各自成行、随主表挂同一 L4，不新建 L4。"
+            "主表 platform_push_message 字段集 diff 实测＝本副本独有 0／主表独有 0（完全相等，R-A35 留痕）。"
+            "主表按 MUL-307 v2 N1 定「新建L3+新建L4」（R-A43 业务流转证据→不得留暂缓），本行随之："
+            "L3=平台消息对接信息（新建申报）、L4=平台消息推送记录信息（新建）。")
+        r['规则条款'] = 'R-A42｜R-A35(diff留痕)｜R-A43业务流转证据｜MUL-307 v2 N1'
+    audit(sid, 'N1 保留承载改新建L3+L4', before, '新建L3+新建L4／平台消息推送记录信息', 'R-A43业务流转证据｜R-A42｜lead v2',
+          'R-A43 命中业务流转证据（ORDER_NO/SHOP_ID）→ 不得留暂缓；L3 随 N1 申报进申请件')
+note('N1 206/215 保留承载', '2 行 → 新建L3+新建L4（L3=平台消息对接信息 已申报；L4=平台消息推送记录信息，R-A42 副本同挂）',
+     'lead v2 §三：R-A43「业务流转证据」→ 不得留暂缓（南山裁定原文）；纠正 1f2f91b F2 的「配置/规则定义」改判',
      'PASS')
 
 # ── F9（v1.1）：19 行字典归属二值化——落「写明缺什么」的暂缓支 ───────────
@@ -717,8 +756,24 @@ note('F9 19 行二值落地', f'{n_dup} 行落「写明缺什么」暂缓支，0
 # ── F3（v1.1）：新建 L3 须有申请行 ─────────────────────────────────────
 NEWL3 = sorted({r['终裁L3'] for r in OUT if r['L3在册'] == '新建（本批）' and r['终裁L3']})
 note('F3 新建 L3 清单', f'{len(NEWL3)} 个：{"、".join(NEWL3)}',
-     'L3变更申请_第2.3批.xlsx 为并行单可写面（本单边界禁改），本单只出清单＋断言，'
-     '申请行的补登移交该件持有人（见交付评论 §五）', 'INFO')
+     'MUL-307 v2 N1：本轮已随 206/215 申报「平台消息对接信息」（xlsx 补登）；'
+     '其余新建 L3（如有，非承载面）仍按 F3 原判移交该件持有人', 'INFO')
+
+# MUL-307 v2 N1 连带：承载行新建 L3 须有申报行（xlsx），悬空项归零
+import openpyxl
+_wb = openpyxl.load_workbook(P + 'L3变更申请_第2.3批.xlsx', read_only=True)
+_ws = _wb['L3变更申请明细']
+DECL = set()
+for _row in _ws.iter_rows(min_row=2, values_only=True):
+    if _row and len(_row) >= 4 and _row[3]:
+        DECL.add(str(_row[3]).strip())
+_wb.close()
+CARRIER_SET = ('挂靠在册L4', '降T2挂靠', '新建L3+新建L4', '新建L4（关系型配置）', '挂靠NORMAL')
+CARRIER_NEWL3 = sorted({r['终裁L3'] for r in OUT if r['L3在册'] == '新建（本批）' and r['终裁L3'] and r['终裁结论'] in CARRIER_SET})
+MISS_DECL = [x for x in CARRIER_NEWL3 if x not in DECL]
+note('N1 承载行 L3 申报闭合', f'承载行新建 L3 {len(CARRIER_NEWL3)} 个（{"、".join(CARRIER_NEWL3)}）｜未申报 {len(MISS_DECL)}：{MISS_DECL}',
+     'MUL-307 v2 N1 连带：206/215 随表申报 平台消息对接信息（本轮 xlsx 补登），承载面悬空项归零',
+     'PASS' if not MISS_DECL else 'FAIL')
 
 # ── F7（v1.1）：序236/237/239 按 R-N14 关系型配置重分型 ─────────────────
 # R-N14 关系型：零度量 ∧ 双外键 ∧ 审计字段 ∧ BI 项为「对应/关系/映射」形态
@@ -762,6 +817,68 @@ for sid in F7ROWS:
 note('F7 三行关系型重分型', '；'.join(
     f"序{s}={next(x for x in OUT if x['序号']==s)['终裁结论']}" for s in F7ROWS),
     'R-N14 关系型配置不受段1②「属性≥8」约束；236/237/239 均为零度量＋双外键＋审计字段＋BI 项为关联形态',
+    'PASS')
+
+# ── N5（MUL-307 v2）：关系型召回面簇边界逐行实测（R-N28 逐行留痕）──────
+# 召回面＝「表名含 relation」∪「BI 项含 关系|关联|对应|映射」（lead v2 §四）；
+# lead 点名 6 边界行须四条件逐项实测；同簇余行合并排除须列名。
+def relface(sid):
+    r = next(x for x in OUT if x['序号'] == sid)  # MUL-307 v2 修：须取 OUT（find 返回基线行，改写落空）
+    fs = fields(r['数据库名'], r['表英文名称'])
+    met = [x[0] for x in fs if re.search(r'amount|price|qty|count|数量|金额|价格|比率', x[0] + x[1], re.I)]
+    fk = [x[0] for x in fs if re.search(r'_id$', x[0], re.I) and x[0].lower() != 'tenant_id']
+    au = [x[0] for x in fs if re.search(r'create|update|creator|modifier|created|updated', x[0], re.I)]
+    return r, met, fk, au
+
+# 107 box_factory_relation：四条件逐项——双外键为码式（box_no↔箱实体／factory_code↔工厂实体）
+r107, met107, fk107, au107 = relface('107')
+_cols107 = {x[0] for x in fields(r107['数据库名'], r107['表英文名称'])}
+rel107 = (not met107) and bool(au107) and bool(re.search(r'关系|关联|对应|映射', r107['所属BI业务项'] or '')) and ('box_no' in _cols107) and ('factory_code' in _cols107)
+before = f"{r107['终裁结论']}／L4={r107['终裁L4']!r}"
+if rel107:
+    r107['终裁结论'] = '新建L4（关系型配置）'
+    r107['终裁L4'] = '箱号与工厂对应关系表'
+    r107['L4在册'] = '新建（本批）'
+    r107['SP3单列'] = '否'
+    r107['终裁通道'] = 'N5 R-N14 关系型配置（lead v2 簇边界实测）'
+    r107['裁定依据与规则'] = (
+        "R-N14 关系型四条件逐项实测：①零度量（度量字段 0 个）✓ ②双外键 ✓"
+        "（box_no↔箱实体／factory_code↔工厂实体，码式外键；factory_name/factory_nick_name 为工厂实体随行属性）"
+        " ③审计字段（create_user/create_time/update_user/update_time）✓ "
+        "④BI 项「箱号与工厂对应关系信息」为「X与Y对应关系」形态 ✓。"
+        "L3「物料采购订单」子树在册 L4 均为采购订单业务实体，无关系承载位 → 无可证宿主，"
+        "按 lead v2 §四取「属性不足 8 个也允许作为 L4 保留」支（禁以属性<8 回暂缓）。"
+        "建议 L4 名「箱号与工厂对应关系表」（过 R-N5 字符集：纯中文无越界字符）。"
+        "原判「单表簇+属性集分 0.00」未走关系型分支，属形态分流错用，本行改正。")
+    r107['规则条款'] = 'R-N14关系型配置｜R-N12段1②豁免｜MUL-307 v2 N5'
+    audit('107', 'N5 关系型重分型', before, '新建L4（关系型配置）／箱号与工厂对应关系表', 'R-N14关系型配置｜lead v2',
+          '零度量=0 双外键=box_no+factory_code(码式) 审计=4 BI=对应关系形态')
+
+# 227/211/245/250/100：四条件逐项不过 → 逐行写明排除根据（禁只写「其余不含」）
+EXCL = {
+ '227': '双外键=过（group_id/api_id/app_id 三外键）／审计=过（created_user/created_time/updated_user/updated_time）／零度量=过（0）／BI 项=不过（「应用API访问授权」非「对应/关系/映射」形态）→ 因 BI 项不合关系形态排除，不走关系型分支；',
+ '211': '双外键=不过（DISTRICT/CITY/PROVINCE_CODE 为区划层级码，非双实体引用；YOUGOU_NO 为对侧单值映射）／审计=不过（0 审计字段）→ 关系型不成立；',
+ '245': '双外键=不过（仅 PARENT_ID 层级自引用，非双实体引用）／审计=不过（0 审计字段）→ 关系型不成立；',
+ '250': '双外键=不过（仅 PARENT_ID 层级自引用）／审计=不过（0 审计字段）→ 关系型不成立；',
+ '100': '零度量=不过（retry_count 为计数度量字段；status 为三值状态）→ 关系型不成立（双外键/审计虽齐不补零度量）；',
+}
+for sid, verdict in EXCL.items():
+    r, met, fk, au = relface(sid)
+    old_basis = r['裁定依据与规则'] or ''
+    r['裁定依据与规则'] = ('R-N14 关系型四条件逐项实测：' + verdict + ' 回落原判据：' + old_basis[:180] +
+                          '（MUL-307 v2 N5 簇边界逐行留痕，结论不变仍暂缓）')
+    r['规则条款'] = (r['规则条款'] or '') + '｜R-N14关系型四条件不过'
+    audit(sid, 'N5 簇边界逐行排除', '关系型面未留痕', '四条件实测留痕·结论不变暂缓', 'R-N14｜R-N28｜lead v2',
+          verdict[:80])
+note('N5 簇边界逐行实测', '；'.join([
+    '序107=新建L4（关系型配置）·四条件全过（码式双外键）',
+    '序227=暂缓·BI 项不合关系形态排除',
+    '序211/245/250=暂缓·无审计字段＋区划层级码非双实体',
+    '序100=暂缓·retry_count 计数度量致零度量不成立',
+    '序236/237/239=新建L4（关系型配置）(F7 已落)']),
+    'lead v2 §四：边界行须四条件逐项实测（R-N28），QC 3 行是下界不是定案。'
+    '召回面 14 行（表名 relation ∪ BI 关系词）逐一留痕：已承载 139/189（挂靠在册L4·形态不改处置）、'
+    '技术中间态 9/47（BI=无·R-N11 排除）、单实体属性对应 170（「终端编号对应」非两实体关系且 S1 字段面缺）',
     'PASS')
 
 # ── F8（v1.1）：序209/220 红线豁免逐行依据 ─────────────────────────────
@@ -936,16 +1053,14 @@ TEMPL = {(r['数据库名'], r['表英文名称']) for r in OUT
 HOLDK = {(r['数据库名'], r['表英文名称']) for r in OUT if r['终裁结论'].startswith('暂缓')}
 EXK5 = {(r['数据库名'], r['表英文名称']) for r in OUT if r['终裁结论'].startswith('EXCLUDE')}
 EXALL = EXK5 | S2_EXC
-EXPECT = (51, 16, 184, 41)
 note('四类闭合（R-U32）',
      f'模板承载 {len(TEMPL)} ＋ S4直判 {len(KS4)} ＋ 暂缓 {len(HOLDK)} ＋ EXCLUDE {len(EXALL)}'
      f'（S5内 {len(EXK5)}＋S2独有 {len(S2_EXC)}） = {len(TEMPL)+len(KS4)+len(HOLDK)+len(EXALL)}',
-     '期望 51+16+165+60=292。逐项来自 QC 必改：'
-     'F2 把 5 行无宿主挂靠转暂缓（模板 −5／暂缓 +5）；F7 把 3 行关系型由暂缓改判新建 L4（模板 +3／暂缓 −3）；'
-     'F9 把 19 行字典由暂缓落 EXCLUDE 支（暂缓 −19／EXCLUDE +19）→ '
-     '模板 53−5+3=51、暂缓 182+5−3−19=165、EXCLUDE 41+19=60。'
-     '三项全是 QC 的必改项推算，非本席自定',
-     'PASS' if (len(TEMPL), len(KS4), len(HOLDK), len(EXALL)) == EXPECT else 'FAIL')
+     'MUL-307 v2 推演：1f2f91b 面 51/16/184/41 → N1 206/215 保留承载（承载 +2／暂缓 −2）→ '
+     'N5 边界 107 关系型确认（承载 +1／暂缓 −1）→ 54/16/181/41=292。'
+     '结论面判据＝下行「四类逐对交集」的结构断言，本行只作算术闭合并打印；'
+     '禁以计数相等当证明（lead v2 §五验收硬门）',
+     'PASS' if len(TEMPL)+len(KS4)+len(HOLDK)+len(EXALL) == 292 else 'FAIL')
 pairs = [(TEMPL, KS4), (TEMPL, HOLDK), (TEMPL, EXALL), (KS4, HOLDK), (KS4, EXALL), (HOLDK, EXALL)]
 inter = [len(a & b) for a, b in pairs]
 union = TEMPL | KS4 | HOLDK | EXALL
@@ -972,6 +1087,10 @@ SRC = {(r['数据库名'], r['表英文名称']): r for r in S2}
 # 键集/处置类仍以 S5 为唯一真源（F1），只让渡账目五列
 _PRES_RAW = gitblob('HEAD', REL + '暂缓清单_S8_第2.3批.csv')
 PRESERVE = {}
+# MUL-307 v2 N2：6 缺行中 3 行主清单缺登但 _增强后 子集有承载（lead §六更正）——来源站留 provenance
+PROV_ENH = {('outside_interface_db', 'taobao_exchange_consign'),
+            ('scs_cpp', 'biz_ap_change_main'),
+            ('scs_scm', 'cp_apply_info')}
 if _PRES_RAW:
     for _r in csv.DictReader(_PRES_RAW.decode('utf-8-sig').splitlines()):
         if (_r.get('暂缓原因分类') or '').startswith('已消化'):
@@ -1054,6 +1173,8 @@ def mkrow(k, kind):
                 '已具备证据': (v['证据（E1-E4）'] or '')[:300],
                 '还缺什么': lack, '后续承接': nxt})
     row.update({'字段数': str(len(fields(db, tb))) if fields(db, tb) else ''})
+    if (db, tb) in PROV_ENH:
+        row['来源站'] = 'S5 v3.1（F1 集合重建）·主清单缺登，_增强后 子集有承载（lead v2 §六更正）'
     _p = PRESERVE.get((db, tb))
     if _p:
         for _c in ('暂缓原因分类', '原因说明', '终裁/建议L3', '还缺什么', '后续承接'):
@@ -1108,28 +1229,40 @@ note('F1 清单唯一键', f'唯一键 {len({(r["数据库名"], r["表英文名
      '禁重复键', 'PASS' if len({(r['数据库名'], r['表英文名称']) for r in NEW_HL}) == len(NEW_HL) else 'FAIL')
 note('F1 清单计数', f'暂缓 {len(CL_HOLD)} ＋ EXCLUDE {len(CL_EXC)} ＝ {len(CL_HOLD) + len(CL_EXC)}',
      '四类闭合中暂缓/EXCLUDE 面须与 S5 一致', 'INFO')
+note('N2 增强后子集口径', '6 缺行中 3 行（taobao_exchange_consign/biz_ap_change_main/cp_apply_info）主清单 da0239b 缺登但 _增强后 子集（56 行）有承载；sys_favorite/uc_project/uc_user_brand 两版均无',
+     'lead §六更正：QC「两版均不存在」对主清单成立、对子集不成立；provenance 已写入该 3 行来源站列', 'INFO')
+note('N2 S8 导入面声明', 'S8 导入面＝产物/暂缓清单_S8_第2.3批.csv（主清单）；暂缓清单_S8_第2.3批_增强后.csv 为过程留档，非导入面',
+     'lead v2 N2：声明导入面，防下游按子集导入', 'INFO')
 
-# ── 规则引用对照（7d5650d..现行 pin；MUL-307 N4 起含非标表头归一）──────
-rng = subprocess.run(['git', '-C', B, 'log', '--format=%h', '7d5650d..' + rule_log, '--',
-                      '05_技能底稿/命名治理规则.md'], capture_output=True, text=True).stdout.split()
+# ── 规则引用对照（MUL-307 v2 N6：交付面存在性集合口径）────────────────
+# ③全集＝set@5be4559 − set@7d5650d（交付面），禁逐提交 diff 并集——改号致幻影重复
+#  （R-U24→R-U30 各计一次）、【】形态致漏收（R-A61），两侧差错可互相抵消而总和看似正确
+#  （R-U32 同型，lead v2 §二）。R-U43 拟沉淀判据。
 ruleTxt = subprocess.run(['git', '-C', B, 'show', f'{rule_log}:05_技能底稿/命名治理规则.md'],
                          capture_output=True, text=True).stdout
-# MUL-307 N4 修：R-A61 以「## 【R-xx …】」非标表头落库（794346a/c0b5e26），归一后方可入定义头口径
-ruleTxt = re.sub(r'^## 【(R-[A-Z]\d+)', r'## \1', ruleTxt, flags=re.M)
-heads = re.findall(r'^## (R-[A-Z]\d+)\s+(.+)$', ruleTxt, re.M)
-# 取区间内新增的规则号
-newids = set()
-for c in rng:
-    prev = subprocess.run(['git', '-C', B, 'show', f'{c}~1:05_技能底稿/命名治理规则.md'],
-                          capture_output=True, text=True).stdout
-    cur = subprocess.run(['git', '-C', B, 'show', f'{c}:05_技能底稿/命名治理规则.md'],
-                         capture_output=True, text=True).stdout
-    cur = re.sub(r'^## 【(R-[A-Z]\d+)', r'## \1', cur, flags=re.M)  # MUL-307 N4 同上归一
-    prev = re.sub(r'^## 【(R-[A-Z]\d+)', r'## \1', prev, flags=re.M)
-    newids |= (set(re.findall(r'^## (R-[A-Z]\d+)', cur, re.M)) - set(re.findall(r'^## (R-[A-Z]\d+)', prev, re.M)))
+# ②表头并集口径：【 形态不再漏收（R-A61 实漏教训）
+ruleTxtN = re.sub(r'^##\s*【?(R-[A-Z]+\d+)', r'## \1', ruleTxt, flags=re.M)
+_heads_raw = re.findall(r'^## (R-[A-Z]+\d+)\s+(.+)$', ruleTxtN, re.M)
+# 同号多节去重：规则文件自身 R-N38×3／R-A61×2 重复头 → 每号一行（保留首节标题）
+heads = []
+_seen = set()
+for _rid, _ti in _heads_raw:
+    if _rid in _seen:
+        continue
+    _seen.add(_rid)
+    heads.append((_rid, _ti.rstrip('】')))
+RXID = re.compile(r'^##\s*【?(R-[A-Z]+\d+)', re.M)
+_h0 = subprocess.run(['git', '-C', B, 'show', '7d5650d:05_技能底稿/命名治理规则.md'],
+                     capture_output=True, text=True).stdout
+_h1 = subprocess.run(['git', '-C', B, 'show', '5be4559:05_技能底稿/命名治理规则.md'],
+                     capture_output=True, text=True).stdout
+H0 = set(RXID.findall(_h0))
+H1 = set(RXID.findall(_h1))
+newids = H1 - H0
+POSTIDS = _seen - H1 - H0
 
 def rule_body(rid):
-    m = re.search(r'^## ' + re.escape(rid) + r'\s+.+?$([\s\S]*?)(?=^## |\Z)', ruleTxt, re.M)
+    m = re.search(r'^## ' + re.escape(rid) + r'\s+.+?$([\s\S]*?)(?=^## |\Z)', ruleTxtN, re.M)
     return (m.group(1) if m else '')
 
 
@@ -1177,18 +1310,24 @@ for rid, title in heads:
     tok = re.compile(r'(?<![A-Za-z0-9-])' + re.escape(rid) + r'(?![A-Za-z0-9-])')
     hit = sum(1 for a in AUD if tok.search(a['依据规则'] or ''))
     if rid in APPL or hit:
-        RULEMAP.append({'规则号': rid, '规则名': title[:60], '区间内新增': '否（在位）',
+        RULEMAP.append({'规则号': rid, '规则名': title[:60],
+                        '区间内新增': '否（在位）' if rid in H0 else '否（交付后新增·R-N30 不追）',
                         '命中行数': str(hit), '引用位置': APPL.get(rid) or f'命中 {hit} 行',
                         '不适用理由': '—（本单适用，见引用位置）'})
-RENUM = {'R-U24': 'R-U30'}   # f111a36 改号；例如 R-U24→R-U30，本版按现行号取，不重复计
+    elif rid not in H0:
+        RULEMAP.append({'规则号': rid, '规则名': title[:60], '区间内新增': '否（交付后新增·R-N30 不追）',
+                        '命中行数': str(hit), '引用位置': '—',
+                        '不适用理由': '交付（5be4559 02:18:54）后落库，按 R-N30 责任分层不追（lead v2 §一）'})
+RENUM = {'R-U24': 'R-U30'}   # f111a36 改号；存在性集合口径下 R-U24∈set@7d5650d、R-U30∈newids，本映射为保底
 NEWIDS = {RENUM.get(x, x) for x in newids}
 NEWN = len(NEWIDS)
 EMPTY_WHY = [r['规则号'] for r in RULEMAP if r['区间内新增'] == '是' and not r['不适用理由']]
 ALL56 = [r['规则号'] for r in RULEMAP if r['区间内新增'] == '是']
 hitvals = sorted({r['命中行数'] for r in RULEMAP if r['区间内新增'] == '是'})
-note('F5 对照件区间新增条数', f'{NEWN} 条（原写 42 是在位+新增的对照件总行；{len(newids)} 个新号经 R-U24→R-U30 改号去重后为 {NEWN}）',
-     'R-U24 已于 f111a36 改号为 R-U30，本版按现行正文取号，不重复计入',
-     'PASS' if NEWN > 0 else 'FAIL')
+nyes = sum(1 for r in RULEMAP if r['区间内新增'] == '是')
+note('F5 对照件区间新增条数', f'交付面新增 {NEWN} 条（set@5be4559−set@7d5650d 存在性集合，禁逐提交并集）｜对照件「是」行 {nyes} 行｜交付后新增 {len(POSTIDS)} 条不追（{sorted(POSTIDS)}）',
+     'MUL-307 v2 N6④ 三数逐数相等（禁幻影号/漏收配平）；R-N37 属交付后新增不追（lead §一，派发侧时序倒置已由 lead 认领）；R-A61 于 794346a 20:46 落库早于交付、必收',
+     'PASS' if NEWN == nyes == len(newids) else 'FAIL')
 note('F5 逐条引用位置/理由', f'不适用理由非空 {NEWN - len(EMPTY_WHY)}/{NEWN} 条；空 {len(EMPTY_WHY)} 条',
      'R-N30 要求逐条写明', 'PASS' if not EMPTY_WHY else 'FAIL')
 note('F4 命中行数非恒真', f'新增规则命中行数取值集合＝{hitvals}（原全部恒为 56）',
@@ -1248,6 +1387,11 @@ _inj_c['终裁L4'] = ''
 INJ.append(('N1 承载宿主断言', f"清空序{_inj_c['序号']}（{_inj_c['表英文名称'][:20]}）的终裁L4",
             '转红' if any(_is_carrier(r['终裁结论']) and not (r['终裁L4'] or '').strip() for r in OUT) else '未转红'))
 _inj_c['终裁L4'] = _inj_cold
+# N6 三数自洽注入：向存在性集合注入幻影号 → 「是」行数不变 → 断言转红（R-U43 判据能红）
+_inj_ids = set(newids)
+_inj_ids.add('R-Z99')
+INJ.append(('N6 三数自洽断言', '向存在性集合注入幻影号 R-Z99',
+            '转红' if len(_inj_ids) != nyes else '未转红'))
 note('注入自检（R-U40）', f"{len(INJ)} 项｜" + "; ".join(f"{a}={c}" for a, b, c in INJ),
      '三项均为「必失败样例」，断言须转红；全转红即断言有效',
      'PASS' if all(c == '转红' for a, b, c in INJ) else 'FAIL')

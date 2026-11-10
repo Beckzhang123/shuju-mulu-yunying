@@ -65,8 +65,8 @@
 22,scs_cpp.im_msg_config_receiving_record,F2 无宿主转暂缓,降T2挂靠／L4='',暂缓（SP3单列）／L4 清空,R-A40第2层｜R-N14｜F2,L3子树在册L4=13；字段面判别性重合=0
 64,scs_qms.im_msg_config_receiving_record,F2 无宿主转暂缓,降T2挂靠／L4='',暂缓（SP3单列）／L4 清空,R-A40第2层｜R-N14｜F2,L3子树在册L4=41；字段面判别性重合=0
 108,scs_ssp.im_msg_config_receiving_record,F2 无宿主转暂缓,降T2挂靠／L4='',暂缓（SP3单列）／L4 清空,R-A40第2层｜R-N14｜F2,L3子树在册L4=18；字段面判别性重合=0
-206,outside_interface_db.platform_push_message,F2 无宿主转暂缓,挂靠NORMAL／L4='',暂缓（SP3单列）／L4 清空,R-A40第2层｜R-N14｜F2,L3子树在册L4=0；字段面判别性重合=0
-215,outside_interface_db.platform_push_message_history,F2 无宿主转暂缓,挂靠NORMAL／L4='',暂缓（SP3单列）／L4 清空,R-A40第2层｜R-N14｜F2,L3子树在册L4=0；字段面判别性重合=0
+206,outside_interface_db.platform_push_message,N1 保留承载改新建L3+L4,挂靠NORMAL／L4='',新建L3+新建L4／平台消息推送记录信息,R-A43业务流转证据｜R-A42｜lead v2,R-A43 命中业务流转证据（ORDER_NO/SHOP_ID）→ 不得留暂缓；L3 随 N1 申报进申请件
+215,outside_interface_db.platform_push_message_history,N1 保留承载改新建L3+L4,挂靠NORMAL／L4='',新建L3+新建L4／平台消息推送记录信息,R-A43业务流转证据｜R-A42｜lead v2,R-A43 命中业务流转证据（ORDER_NO/SHOP_ID）→ 不得留暂缓；L3 随 N1 申报进申请件
 5,db_scm.bas_dict,F9 字典二值·写明缺什么,暂缓（第三态·无明细）,暂缓（SP3单列）·缺宿主L4已写明,R-N14｜R-A40第2层｜F9,L3子树在册L4=25；三件套=True；度量=0；缺=可承载字典的在册L4
 7,db_scm.cps_dict,F9 字典二值·写明缺什么,暂缓（第三态·无明细）,暂缓（SP3单列）·缺宿主L4已写明,R-N14｜R-A40第2层｜F9,L3子树在册L4=25；三件套=True；度量=0；缺=可承载字典的在册L4
 20,scs_cpp.fmdm_dictionary_data,F9 字典二值·写明缺什么,暂缓（第三态·无明细）,暂缓（SP3单列）·缺宿主L4已写明,R-N14｜R-A40第2层｜F9,L3子树在册L4=23；三件套=True；度量=0；缺=可承载字典的在册L4
@@ -89,6 +89,12 @@
 236,crm_gateway.tbl_rate_api_relation_info,F7 R-N14 关系型重分型,暂缓（SP3单列）,新建L4（关系型配置）／流量控制api关联表,R-N14关系型配置｜F7,零度量=True 双外键=rate_control_id/api_id 审计=True BI=流量控制api关联（自然键与 S5 正文同源）
 237,crm_gateway.tbl_ip_api_relation_info,F7 R-N14 关系型重分型,暂缓（SP3单列）,新建L4（关系型配置）／ip访问控制api关联表,R-N14关系型配置｜F7,零度量=True 双外键=ip_control_id/api_id 审计=True BI=ip访问控制api关联（自然键与 S5 正文同源）
 239,mdm_db.ecommerce_brand_detail_mdm_relation,F7 R-N14 关系型重分型,暂缓（SP3单列）,新建L4（关系型配置）／电商-主数据品牌关系表,R-N14关系型配置｜F7,零度量=True 双外键=relation_id/ec_relation_id 审计=True BI=电商-主数据品牌关系（自然键与 S5 正文同源）
+107,scs_ssp.box_factory_relation,N5 关系型重分型,暂缓（SP3单列）／L4='',新建L4（关系型配置）／箱号与工厂对应关系表,R-N14关系型配置｜lead v2,零度量=0 双外键=box_no+factory_code(码式) 审计=4 BI=对应关系形态
+227,crm_gateway.tbl_app_api_relation_info,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,双外键=过（group_id/api_id/app_id 三外键）／审计=过（created_user/created_time/updated_user/up
+211,outside_interface_db.chain_area_vip,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,双外键=不过（DISTRICT/CITY/PROVINCE_CODE 为区划层级码，非双实体引用；YOUGOU_NO 为对侧单值映射）／审计=不过（0 审计字段
+245,outside_interface_db.chain_area_jingdong2,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,双外键=不过（仅 PARENT_ID 层级自引用，非双实体引用）／审计=不过（0 审计字段）→ 关系型不成立；
+250,outside_interface_db.taobao_area2,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,双外键=不过（仅 PARENT_ID 层级自引用）／审计=不过（0 审计字段）→ 关系型不成立；
+100,scs_scm.srm_factory_group_compensate,N5 簇边界逐行排除,关系型面未留痕,四条件实测留痕·结论不变暂缓,R-N14｜R-N28｜lead v2,零度量=不过（retry_count 为计数度量字段；status 为三值状态）→ 关系型不成立（双外键/审计虽齐不补零度量）；
 209,outside_interface_db.chain_consign,F8 红线豁免逐行,挂靠在册L4,挂靠在册L4,R-A39｜F8,"中文重合=['仓库编号', '发货时间', '快递单号', '物流公司名称'] 判别性=['发货时间', '物流公司名称']｜英文重合=['logistics_code', 'logistics_name', 'ship_time', 'warehouse_code'] 判别性=['logistics_code', 'ship_time', 'warehouse_code']"
 220,outside_interface_db.chain_jdself_sku,F8 红线豁免逐行,挂靠在册L4,挂靠在册L4,R-A39｜F8,"中文重合=['店铺ID,对应chain_seller表id'] 判别性=['店铺ID,对应chain_seller表id']｜英文重合=['item_no', 'seller_id'] 判别性=[]"
 24,scs_cpp.nc_org_orgs,N1 证据列 E2 路径,路径含 L2-1 层,/商品采购/数据分发/货品组织,MUL-303 N1,与序39 对齐
