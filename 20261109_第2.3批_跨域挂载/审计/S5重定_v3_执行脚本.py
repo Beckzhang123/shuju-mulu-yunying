@@ -821,7 +821,10 @@ for sid in F7ROWS:
     rel = (not met) and (len(fk) >= 2 or sid == '239') and bool(au)
     before = r['终裁结论']
     if rel:
-        nm = r['终裁L4'] or r['表中文名称']
+        nm_raw = r['终裁L4'] or r['表中文名称']
+        nm = nm_raw.replace('-', '')  # MUL-307 v2.4 项3：R-N5 禁半角连字符（U+002D），源头归一
+        rn5 = (f"（R-N5 复核：原名「{nm_raw}」含半角连字符（U+002D），已按 R-N5 更名）" if nm != nm_raw
+               else "（过 R-N5 字符集：纯中文无越界字符）")
         r['终裁结论'] = '新建L4（关系型配置）'
         r['终裁L4'] = nm
         r['L4在册'] = '在册' if nm in L4REG else '新建（本批）'
@@ -833,7 +836,7 @@ for sid in F7ROWS:
             f"④BI 项「{r['所属BI业务项']}」为「关联/关系」形态 ✓。"
             f"R-N14 明文「关系型配置…属性不足 8 个也允许作为 L4 保留（不受段1 ②门槛约束）」——"
             f"原判按单表单例的「业务属性≥8」门槛判暂缓属**形态分流错用**，本行改正。"
-            f"建议 L4 名「{nm}」（过 R-N5 字符集：纯中文无越界字符）。")
+            f"建议 L4 名「{nm}」{rn5}。")
         r['规则条款'] = 'R-N14关系型配置｜R-N12段1②豁免｜MUL-303 F7'
     else:
         r['终裁结论'] = '暂缓（SP3单列）'
@@ -988,42 +991,49 @@ for sid in ['209', '220']:
     before = r['终裁结论']
     exempt = bool(dn or de)
     if sid == '220':
-        # ── 必改6：ADJ-149 终裁＋ADJ-150 更正——维持挂靠（不改终裁结论），依据列改引 R-A62 信号3 簇级判别性长名 ──
+        # ── 必改6：ADJ-149 终裁＋ADJ-150@3399acf 正本——维持挂靠（不改终裁结论），依据列改引 R-A62 信号3 簇级判别性长名 4 项 ──
+        # （MUL-310 C-2：前版写 3 项漏「0未同步…」且未披露 208 来源，与所引 ADJ-150 正本不一致，按正本改 4 项口径）
         _mem = {s: next(x for x in OUT if x['序号'] == s) for s in ('203', '208', '220')}
         _biok = all('平台店铺商品SKU' in (_mem[s]['所属BI业务项'] or '') for s in _mem)
         _acn0 = CANDS_CN.get(r['终裁L4'], set())
-        _T3 = ['同步描述', '是否可用', '第三方商城商品编码']
+        _T4 = ['0未同步，1同步中，2已同步，3同步失败，其他值废弃', '同步描述', '是否可用', '第三方商城商品编码']
         _prov = {}
         for s, rr in _mem.items():
             _fcn = {c.strip() for c in [f[1] for f in biz_fields(rr['数据库名'], rr['表英文名称'])] if c and len(c.strip()) >= 4}
-            for t in _T3:
+            for t in _T4:
                 if t in _fcn and t in _acn0:
                     _prov.setdefault(t, []).append(s)
+        _cnt = {s: sum(1 for v in _prov.values() if s in v) for s in ('203', '208', '220')}
         _itno = next((f for f in biz_fields(r['数据库名'], r['表英文名称']) if (f[0] or '').lower() == 'item_no'), ('', ''))
-        _t3ok = _biok and all(t in _prov for t in _T3)
+        _t4ok = (_biok and all(t in _prov for t in _T4) and len(_prov) == 4
+                 and _cnt['203'] == 4 and _cnt['208'] == 1 and _cnt['220'] == 0)
         _btxt220 = r['裁定依据与规则']
         r['终裁结论'] = '挂靠在册L4'
         r['L4在册'] = '在册'
         r['SP3单列'] = '否'
-        r['终裁通道'] = 'F8→ADJ-149 R-A62 信号3 簇级判别性长名（ADJ-150 更正证据句）'
+        r['终裁通道'] = 'F8→ADJ-149 R-A62 信号3 簇级判别性长名 4 项（ADJ-150@3399acf 正本）'
         r['裁定依据与规则'] = (
-            "按 R-A62 信号3（簇级判别性长名）维持挂靠「渠道sku扩展信息」，不转暂缓（ADJ-149 终裁；ADJ-150 更正证据句）。"
+            "按 R-A62 信号3（簇级判别性长名）维持挂靠「渠道sku扩展信息」，不转暂缓（ADJ-149 终裁；ADJ-150@3399acf 正本落句）。"
             "BI 归一后「平台店铺商品SKU」簇＝序203 chain_sku（分销）／序208 taobao_sku（淘宝）／序220 chain_jdself_sku（京东自营）三表。"
-            "簇级判别性长名 3 项（净化后全串相等·同现≤20，ADJ-108 来源披露）："
-            + "；".join(f"「{t}」（同现 {CN_DF2.get(t)}）—{'、'.join('序' + s for s in _prov.get(t, []))} 提供" for t in _T3)
-            + f"。本表自身贡献 0 项（ADJ-150）：本表 ITEM_NO 字段中名「{_itno[1]}」剥空白净化后与「第三方商城商品编码」非全串相等（含接口注释），"
+            "簇级判别性长名 4 项（S1×业务目录·R-N22 四道净化后全串相等·同现≤20，ADJ-108 来源披露）："
+            + "；".join(f"「{t}」（同现 {CN_DF2.get(t)}）—{'、'.join('序' + s for s in _prov.get(t, []))} 提供" for t in _T4)
+            + f"。计来源成员：序203 提供 4 项／序208 提供 1 项（与 203 共享「0未同步…」）／本表自身贡献 0 项。"
+            f"本表 ITEM_NO 字段中名「{_itno[1]}」剥空白净化后为「第三方商城商品编码对应接口wareId字段」≠宿主属性名「第三方商城商品编码」（ADJ-150），"
             "不新增簇级判别性长名，仅作本表侧证据写明。"
             "原依据「店铺ID,对应chain_seller表id（同现1）」按 R-N22 规则一①不计入判别性长名（R-A62 明列此例），撤销其豁免依据地位。"
             "与序208 同口径（MUL-251 v5@804b93c 先例）。")
-        r['规则条款'] = 'R-A62信号3｜R-N22规则一①｜R-A39｜ADJ-149｜ADJ-150｜MUL-251@804b93c先例'
-        audit('220', '必改6 依据列改引信号3', _btxt220[:80], 'R-A62 信号3 簇级判别性长名（结论不变）',
-              'R-A62信号3｜R-N22规则一①｜ADJ-149/150',
-              f"簇 203/208/220 BI 全含「平台店铺商品SKU」={_biok}；三长名提供者={_prov}；"
-              f"本表 ITEM_NO「{_itno[1]}」净化后非全串相等→自身贡献0（ADJ-150）")
+        r['规则条款'] = 'R-A62信号3｜R-N22规则一①｜R-A39｜ADJ-149｜ADJ-150@3399acf｜MUL-251@804b93c先例'
+        audit('220', '必改6 依据列改引信号3（4 项·C-2）', _btxt220[:80], 'R-A62 信号3 簇级判别性长名 4 项（结论不变）',
+              'R-A62信号3｜R-N22规则一①｜ADJ-149｜ADJ-150@3399acf',
+              f"簇 203/208/220 BI 全含「平台店铺商品SKU」={_biok}；四长名提供者={_prov}；"
+              f"计数 203={_cnt['203']}／208={_cnt['208']}／220={_cnt['220']}（ADJ-150 正本：4/1/0）；"
+              f"本表 ITEM_NO「{_itno[1]}」净化后非全串相等→自身贡献0")
         note('必改6 序220 信号3 改写',
-             f"结论维持挂靠在册L4／渠道sku扩展信息；BI 簇三表齐={_biok}｜三长名齐={_t3ok}｜提供者={_prov}｜本表自身贡献=0",
-             'ADJ-149 维持挂靠＋ADJ-150 更正：判别性长名须净化后全串相等、本表自身贡献实为 0；只改依据列，不改终裁结论列',
-             'PASS' if _t3ok else 'FAIL')
+             f"结论维持挂靠在册L4／渠道sku扩展信息；BI 簇三表齐={_biok}｜四长名齐={all(t in _prov for t in _T4)}｜"
+             f"提供者计数 203={_cnt['203']}／208={_cnt['208']}／220={_cnt['220']}（ADJ-150 正本 4/1/0）",
+             'ADJ-149 维持挂靠＋ADJ-150@3399acf 正本：簇级判别性长名 4 项（0未同步…／同步描述／是否可用／第三方商城商品编码），'
+             '203 提供 4／208 提供 1（共享 0未同步…）／本表自身 0；只改依据列，终裁结论／终裁L4／置信度零改动（MUL-310 C-2）',
+             'PASS' if _t4ok else 'FAIL')
         continue
     if exempt:
         r['终裁结论'] = '挂靠在册L4'
@@ -1237,7 +1247,9 @@ for r in OUT:
         r['语义归一映射md5'] = MAPMD5
         R56_SUMMARY.append(f'序{sid}=候选集空')
         continue
-    best = max(((_r56_jac(en_n, v['en']), k) for k, v in cands.items()), default=(0.0, ''))
+    # MUL-307 v2.4 项2（lead 06:18 §2.2②·2863dd0 备案）：R-A56 语义归一须**两侧同归一**（对称归一·禁单侧）
+    cands_n = {k: {_r56_norm(x) for x in v['en'] if x} for k, v in cands.items()}
+    best = max(((_r56_jac(en_n, cands_n[k]), k) for k in cands), default=(0.0, ''))
     litbest = max(cands.items(), key=lambda kv: _r56_jac(en_raw, kv[1]['en']))
     r['S_lit'] = f"{_r56_jac(en_raw, litbest[1]['en']):.3f}（{litbest[0]}）"
     r['S_sem'] = f"{best[0]:.3f}（{best[1]}）"
@@ -1631,28 +1643,35 @@ WL22 = {'39': '援引历史判断：撤「引用2.2批」错键的声明句（M2
 
 
 def _scan22(rows):
+    # （序号, (库,表), 命中列）三元组——库表名随断言「实测」列输出，便于人眼复核（MUL-310 C-3）
     out = []
     for x in rows:
         hitc = [c for c, v in x.items() if v and INJ22.search(v)]
         if hitc:
-            out.append((x['序号'], hitc))
+            out.append((x['序号'], (x['数据库名'], x['表英文名称']), hitc))
     return out
+
+
+def _fmt22(entries):
+    return [(a, f'{b[0]}.{b[1]}', c) for a, b, c in entries]
 
 
 L5 = _scan22(OUT)
 WLH5 = [x for x in L5 if x[0] in WL22]
 RES5 = [x for x in L5 if x[0] not in WL22]
 note('N2 引用2.2批残留三数（S5 全表全列·全变体）',
-     f'全量命中 {len(L5)} 行 {L5}｜白名单豁免 {len(WLH5)} 行（39/201）｜真残留 {len(RES5)} 行',
+     f'全量命中 {len(L5)} 行 {_fmt22(L5)}｜白名单豁免 {len(WLH5)} 行（39/201）｜真残留 {len(RES5)} 行 {_fmt22(RES5)}',
      '必改5：原断言只扫【】括注形态×证据列，漏『撤引用2.2批』／「引用2.2批」引号变体与依据列；'
      '现正则=引用2\\.2批×全列，命中行按援引历史判断逐一登记（含行号与理由），真残留须为 0；'
      f'白名单：{"；".join(f"序{k}={v[:30]}" for k, v in WL22.items())}',
      'PASS' if not RES5 and len(WLH5) == 2 else 'FAIL')
 _inj5 = dict(OUT[0])
 _inj5['序号'] = 'INJ5'
+_inj5['数据库名'] = 'inj_db'
+_inj5['表英文名称'] = 'inj_tbl'
 _inj5['证据（E1-E4）'] = '注入【引用2.2批@fake】样例'
 _inj5res = [x for x in _scan22([_inj5]) if x[0] not in WL22]
-note('N2 注入自检（R-U40）', f'注入 1 条假残留行 → 真残留捕获 {len(_inj5res)} 行',
+note('N2 注入自检（R-U40）', f'注入 1 条假残留行 → 真残留捕获 {len(_inj5res)} 行 {_fmt22(_inj5res)}',
      '捕获不到即断言无判别力', 'PASS' if len(_inj5res) == 1 else 'FAIL')
 # MUL-307 v2.3：白名单改「(库,表)」内容键控——序号键在清单重排（如 107 回行）时失配（本轮实测教训）
 QLH5 = []
@@ -1663,8 +1682,9 @@ for x in NEW_HL:
 QLWL22 = {('scs_cpp', 'cpp_dict'): 'S2 承接 EXCLUDE（cpp字典·2.2批回炉判同承接），上游 provenance 留痕（锚点已按 R-A63 律三剥离，留叙述）'}
 QLRES5 = [x for x in QLH5 if x[1] not in QLWL22]
 note('N2 清单面残留三数（暂缓清单全列）',
-     f'全量命中 {len(QLH5)} 行 {[(a, b[1][:14], c) for a, b, c in QLH5]}｜白名单豁免 {len(QLH5) - len(QLRES5)} 行｜真残留 {len(QLRES5)} 行',
-     '清单「已具备证据」承接自上游判定面并按 R-A63 律三剥离越批锚点；白名单按 (库,表) 内容键控（禁序号键——重排即失配）',
+     f'全量命中 {len(QLH5)} 行 {_fmt22(QLH5)}｜白名单豁免 {len(QLH5) - len(QLRES5)} 行｜真残留 {len(QLRES5)} 行 {_fmt22(QLRES5)}',
+     '清单「已具备证据」承接自上游判定面并按 R-A63 律三剥离越批锚点；白名单按 (库,表) 内容键控（禁序号键——重排即失配）；'
+     '命中行库表名随实测列输出（MUL-310 C-3，前版 b[1][:14] 误切元组仅显库名前缀）',
      'PASS' if not QLRES5 else 'FAIL')
 
 # N3 序208 E2 路径＋宿主全名：单 E2 落定＋删旧错路径块（MUL-310 必改3）
