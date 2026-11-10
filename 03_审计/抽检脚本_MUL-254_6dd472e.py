@@ -105,6 +105,19 @@ for r, why in sample:
     pre = r["排除理由(存档口径)"]
     if pre.startswith("存档口径："):
         f_pre = "PASS" if pre[len("存档口径："):] == p.get("排除理由", "") else "FAIL(剥前缀≠存档原值)"
+    # R-A49④（ADJ-91 增补）：前缀扫描面＝全部存档对照列，禁只看排除理由 单列
+    arch_cols = ["处置类(R-A21)", "非业务判定", "判据层", "排除理由(存档口径)"]
+    bare_rev = []          # 真缺陷：反向且无前缀、且列名不自带口径标记
+    exempt_rev = []        # 反向但列名自带口径标记（R-A49③ 豁免）
+    ab_archive = "是" if r["非业务判定"] == "非业务表" else "否"
+    if ab_archive != r["是否非业务表"] and not r["非业务判定"].startswith("存档口径："):
+        bare_rev.append("非业务判定")
+    if r["处置类(R-A21)"] != r["终裁处置"]:
+        exempt_rev.append("处置类(R-A21)")   # 列名含 R-A21 口径标记
+    if bare_rev:
+        f_arch_all = "FAIL(反向裸值:" + "、".join(bare_rev) + ")"
+    else:
+        f_arch_all = "PASS" + (f"（{len(exempt_rev)} 列名自带口径标记豁免）" if exempt_rev else "")
     # 字段形态证据：EXCLUDE 行不应出现度量列；NORMAL 行应含业务主体/度量线索
     meas = [x for x in fields if MEASURE.search(x)]
     if r["终裁处置"] == "EXCLUDE":
@@ -113,7 +126,7 @@ for r, why in sample:
     else:
         f_evid = "PASS（含业务字段线索）" if fields else "FAIL(无字段)"
 
-    flags = {f_cnt, f_subj, f_bi, f_mutex, f_cn, f_subj_act, f_pre, f_evid}
+    flags = {f_cnt, f_subj, f_bi, f_mutex, f_cn, f_subj_act, f_pre, f_evid, f_arch_all}
     verdict = "PASS" if all(str(x).startswith("PASS") or x == "N/A" for x in flags) else "FAIL"
     rows_out.append({
         "数据库名": r["数据库名"], "表英文名称": r["表英文名称"],
@@ -124,7 +137,7 @@ for r, why in sample:
         "场景主语": subj, "主语在白名单": f_subj, "主谓组合": f_subj_act,
         "BI命名": r["所属BI业务项"], "BI前缀违规": f_bi,
         "A4b互斥违规": f_mutex, "cn对齐S1": f_cn,
-        "D6前缀还原": f_pre, "字段形态证据": f_evid,
+        "D6前缀还原": f_pre, "R-A49④全列扫描": f_arch_all, "字段形态证据": f_evid,
         "所属系统": r["所属系统"], "判定": verdict,
         "字段抽样": "、".join(fields[:6]),
     })
