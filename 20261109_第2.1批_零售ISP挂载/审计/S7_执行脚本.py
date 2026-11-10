@@ -49,6 +49,51 @@ MARGIN_MIN = 10
 TASKS = []
 T_ATTR2 = {}   # 平台业务目录第二源属性集（仅 L1 同名异义闸门补测用）
 
+_CODE = re.compile(r'^(A\d+[a-z0-9]*(?:-i2?)?)')
+
+
+def _code_of(name):
+    """从断言名首段取编号（A1/A6-i2/A16b …）；无编号返回空串。"""
+    m = _CODE.match(str(name))
+    return m.group(1) if m else ''
+
+
+# 期望列（总纲 §3：期望为「通过」或空＝无效断言，必须写可判定的期望式）
+EXPECT = {
+    'A1': '方案行数 == S2 输入行数 == 76，且挂载面＋EXCLUDE == 76',
+    'A2': '物理键 (库,表) 去重数 == 76 且重复数 == 0',
+    'A3': '方案∖S2 == ∅ 且 S2∖方案 == ∅',
+    'A4': '高置信自动＋复核建议＋人工裁决 == 76 − EXCLUDE(9) == 67',
+    'A5': '四 sheet 行数之和 == 76',
+    'A6': '复核建议档每行：置信度分 > 0 且 挂载通道 不以「级联通道未达阈」开头',
+    'A6-i': '把复核行改成 0 分＋未达阈通道后，A6 违例数 ≥ 1（断言可转红）',
+    'A6-i2': '把人工行改成「复核建议+0分+未达阈」后，A6 违例数 == 1（2.2 违例复现可捕获）',
+    'A7': '方案用到的 L4 集合 ⊆ S6 结构定稿 L4 实体集，越界 == 0，且覆盖 15/15 实 L4',
+    'A8': '七列名称列中不含 @ 、 ｜ ; 的违例格数 == 0',
+    'A8-i': '注入「表名@库名」后违例格数 > 0（断言可转红）',
+    'A9': '通道/证据链/档位/挡位归属/待办 五列空值 == 0 且挂载面分值空 == 0',
+    'A10': '所有 分≥85 的行，其挂载通道以 L0/L1/L2 开头（无纯语义高分）',
+    'A11': '复核建议档中「防线触发≠零触发」的行数 == 0',
+    'A12': '非业务表=是 ⟹ 处置类∈{T1,T2,EXCLUDE}；处置类=EXCLUDE ⟹ 是否非业务表=是',
+    'A12-i': '把 EXCLUDE 行处置类改成 NORMAL 后 A12 判假（断言可转红）',
+    'A13': '非业务表中落「高置信自动」档的行数 == 0',
+    'A14': 'EXCLUDE 行数 == 9，且每行处置类==EXCLUDE、通道含 R-A35、待办含 diff=0',
+    'A15': '视图1/视图2 两文件在盘，且视图1 含 L1-L5 五层计数与「本批增量」节',
+    'A16': '视图2 行数 == 方案行数',
+    'A16-i': '给视图2 多追加一行后 A16 判假（断言可转红）',
+    'A16b': '逐行 (库,表) 键控比对：视图2「该L4在本批表数」== 方案「L4承载表数(S5)」，不一致 == 0',
+    'A17': '视图2 键集 == 方案键集（双向差集为空）',
+    'A18': '挂载目录输入行数 == 方案行数 − EXCLUDE 行数',
+    'A19': '字段信息行数 == S1 交付行数 == 1377',
+    'A20': 'L2 实测行＋结构性不可测行 == 有字段面表数 == 76，不可测集恰为 EXCLUDE∪新建L3，且无实测同名异义被静默采信',
+    'A21': '3 库在混合目录覆盖行数均 == 0，且每表 L0 记「无法实测」（非「0 命中」）',
+    'A22': 'S6 不一致实体数 == 3，涉及表 == 18 行，且全落人工档、待办含 SP5',
+    'A23': '「L2位差异」列取值仅 ∈ {是,—}，且标「是」行数 > 0',
+    'A24': '两次独立全量重算得到的方案 DataFrame 逐格相等',
+    'A24b': '六件产物 首跑 md5 == 重跑 md5，逐件一致数 == 6',
+}
+
+
 
 def task(name, ok, detail=''):
     TASKS.append((name, bool(ok), detail))
@@ -172,7 +217,10 @@ def catalog_index(cat, cat2):
         L3=cat.drop_duplicates(['L1:数据域', 'L2：主题域', 'L3：业务对象']).shape[0],
         L4=cat.drop_duplicates(['L1:数据域', 'L2：主题域', 'L3：业务对象',
                                 '*L4：逻辑实体名称']).shape[0],
-        L5=int((cat['*L5:逻辑属性名称'] != '').sum()))
+        L5=cat[cat['*L5:逻辑属性名称'] != ''].drop_duplicates(
+            ['L1:数据域', 'L2：主题域', 'L3：业务对象', '*L4：逻辑实体名称',
+             '*L5:逻辑属性名称']).shape[0],
+        L5_rows=int((cat['*L5:逻辑属性名称'] != '').sum()))
     return by_norm, t_attr, l4_attr, cov, layer_n, t_attr2
 
 
@@ -774,7 +822,11 @@ def view1(plan, d, layer_n, met, idx, pre=None):
     L.append(f"| L5 逻辑属性 | {layer_n['L5']} | {n_field} | 本批字段面交付 {n_field} 行（S1 全覆盖·零暂缓） |")
     L.append(f"| 物理表（本批） | — | {len(plan)} | 3 库 {len(plan)} 表：挂载面 {len(mount)}／出流程 {n_exc} |")
     L.append('')
-    L.append(f"**口径括注**：L5 面按 S1 交付行 {n_field} 计（76 表全覆盖，字段面零暂缓）；"
+    L.append(f"**口径括注**：L1-L5 存量一律按**路径元组去重**计（L1 按 L1；L2 按 L1+L2；"
+             f"L3 按 L1+L2+L3；L4 按 L1+L2+L3+L4；L5 按 L1+L2+L3+L4+L5）——同一属性名挂在不同 "
+             f"L4 下计为不同属性，各层同口径可比。L5 另有**实例行口径**"
+             f"{layer_n['L5_rows']}（未去重非空行数，含跨实体同名重复），两口径并存不互替。")
+    L.append(f"**本批 L5 交付**：{n_field} 行（76 表全覆盖，字段面零暂缓）；"
              f"与《S5 属性级归属明细》{len(d['det'])} 行同数互证。")
     L.append('')
     L.append('## 二、目录树（L1 → L2 → L3 → L4；括号内为本批物理表数）')
@@ -866,8 +918,12 @@ def view1(plan, d, layer_n, met, idx, pre=None):
              f"S9 导入件的「所属业务系统」列取值须同步确认。")
     L.append(f"3. **S6 三项不一致（如实登记·不静默调和）**：S6《两法对照》3 实体判不一致"
              f"（锁库单 L2 位／订单预售预占结果 实体划分／赠品管控商品清单信息 L3 承载位），"
-             f"涉及 {cnt0['n_rej']} 表全部落人工「S6打回待回溯」档；按 SP5 须回溯重析，"
-             f"S7 不调和。")
+             f"其中「订单预售预占结果」「赠品管控商品清单信息」两实体自身行判不一致，"
+             f"直接标「S6一致性=不一致」共 {cnt0['n_direct']} 行；「锁库单」判在 L3 层，"
+             f"其下 2 个 L4（分组锁库信息／店铺组成员变更信息）承袭打回结论共 "
+             f"{cnt0['n_inherit']} 行（自身行判一致，由 L3 打回传导）。"
+             f"**合计 {cnt0['n_rej']} 行（{cnt0['n_direct']} 直接＋{cnt0['n_inherit']} 承袭）"
+             f"全部落人工「S6打回待回溯」档**；按 SP5 须回溯重析，S7 不调和。")
     L.append(f"4. **L2 位差异 {cnt0['n_l2diff']} 行**：S0 库级 L2（业务中心）与 S6 对象路径 "
              f"L2（电商运营／渠道管理／数据分发）不一致，逐行标「是」；L1/L2 唯一出口仍取 S0"
              f"（E11），对象路径另列不覆盖。")
@@ -903,7 +959,10 @@ def main():
               d['s1'].groupby(['数据库名', '表名']).size().items()}
     plan = plan_rows(rows, met, decisions, main_of, nfield)
     v2 = view2(plan)
-    _pre = dict(n_rej=int(plan.apply(lambda x: x['S6一致性'] == '不一致', axis=1).sum()),
+    _rej = plan['挡位归属'] == '人工-S6打回待回溯'
+    _pre = dict(n_direct=int((plan['S6一致性'] == '不一致').sum()),
+                n_inherit=int((_rej & (plan['S6一致性'] != '不一致')).sum()),
+                n_rej=int(_rej.sum()),
                 n_l2diff=int(plan['L2位差异'].eq('是').sum()))
     v1_md, cnt = view1(plan, d, idx[4], met, idx, _pre)
     inp = catalog_input(plan, rows)
@@ -1130,29 +1189,38 @@ def main():
     task('A24 幂等性：二次全量重算 plan 逐格相等（零变更）', same,
          f'两次 DataFrame.equals={same}')
 
-    # ── 自证件 ─────────────────────────────────────────────────
-    s = [OrderedDict([('断言', n), ('判定', 'PASS' if ok else 'FAIL'), ('实测/说明', dt)])
-         for n, ok, dt in TASKS]
-    s.append(OrderedDict([('断言', '—— 上游基线 ——'), ('判定', 'INFO'),
-                          ('实测/说明', f'任务书输入基线 {BASE}｜7 件输入 git diff --quiet 全 exit 0'
-                                        f'（S6×2/S5归并/S5明细/S4/S2/S1）｜规则 {RULE_VER}｜SP {SP_ANCHOR}')]))
+    _badf = [f for f in tmp if md5(P(f)) != tmp[f]]
+    task('A24b 六件产物重跑前后字节一致（含 xlsx 时间戳归一）',
+         len(_badf) == 0,
+         f'逐件比对 {len(tmp)} 件·首跑 md5 == 重跑 md5；不一致 {len(_badf)} 件'
+         f'{"：" + "、".join(_badf) if _badf else "（全件一致）"}')
+
+    # ── 自证件（五列契约：编号/断言/期望/结论/实测）─────────────
+    s = [OrderedDict([
+        ('编号', _code_of(n) or '—'), ('断言', n),
+        ('期望', EXPECT.get(_code_of(n) or '', '实测值与期望一致（见实测列）')),
+        ('结论', 'PASS' if ok else 'FAIL'), ('实测', dt)])
+        for n, ok, dt in TASKS]
+    s.append(OrderedDict([('编号', 'INFO-基线'), ('断言', '上游输入基线'),
+                          ('期望', '7 件声明输入在基线 commit 后零变更'),
+                          ('结论', 'INFO'),
+                          ('实测', f'任务书输入基线 {BASE}｜7 件输入 git diff --quiet 全 exit 0'
+                                   f'（S6×2/S5归并/S5明细/S4/S2/S1）｜规则 {RULE_VER}｜SP {SP_ANCHOR}')]))
     for f in ['S7_挂载方案.csv', 'S7_挂载方案_三档.xlsx', 'S7_视图1_目录全景.md',
               'S7_视图2_L4×物理表明细.csv', 'S7_挂载目录输入.csv',
               'S7_挂载目录输入_字段信息.csv']:
-        s.append(OrderedDict([('断言', f'md5 {f}'), ('判定', 'INFO'),
-                              ('实测/说明', md5(P(f)))]))
-    s.append(OrderedDict([('断言', '—— 口径 ——'), ('判定', 'INFO'),
-                          ('实测/说明', (f'分档={ {k: int(v) for k, v in plan["置信度档"].value_counts().items()} }｜'
-                                        f'EXCLUDE={n_exc}｜L5={len(d["s1"])} 行｜'
-                                        f'新建 L3={len(cnt["new_l3"])}／新建 L4={len(cnt["new_l4"])}／'
-                                        f'沿用 L4={len(cnt["reuse_l4"])}'))]))
+        s.append(OrderedDict([('编号', 'INFO-md5'), ('断言', f'md5 {f}'),
+                              ('期望', '与交付评论所列 md5 逐字相等'),
+                              ('结论', 'INFO'), ('实测', md5(P(f)))]))
+    s.append(OrderedDict([('编号', 'INFO-口径'), ('断言', '分档与计数口径'),
+                          ('期望', '与视图1/视图2 同源同数'),
+                          ('结论', 'INFO'),
+                          ('实测', (f'分档={ {k: int(v) for k, v in plan["置信度档"].value_counts().items()} }｜'
+                                   f'EXCLUDE={n_exc}｜L5={len(d["s1"])} 行｜'
+                                   f'新建 L3={len(cnt["new_l3"])}／新建 L4={len(cnt["new_l4"])}／'
+                                   f'沿用 L4={len(cnt["reuse_l4"])}'))]))
     pd.DataFrame(s).to_csv(A('S7_自证件.csv'), index=False, encoding='utf-8-sig')
 
-    for f in tmp:
-        if md5(P(f)) != tmp[f]:
-            TASKS.append((f'A24b 幂等落盘 {f}', False, f))
-    task('A24b 六件产物重跑前后字节一致（含 xlsx 时间戳归一）',
-         all(md5(P(f)) == tmp[f] for f in tmp), f'比对 {len(tmp)} 件')
     bad = [n for n, ok, _ in TASKS if not ok]
     print('\n'.join(f'{"PASS" if ok else "FAIL"}  {n}  | {dt}' for n, ok, dt in TASKS))
     print(f'\n断言 {len(TASKS)}：PASS {len(TASKS)-len(bad)} / FAIL {len(bad)}')
