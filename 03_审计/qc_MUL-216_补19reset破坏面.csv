@@ -1,0 +1,7 @@
+﻿检查项,期望,实测,结论,备注
+reset 前暂存区,mod.md,mod.md,PASS,
+reset 后暂存区,,,PASS,
+reset 后工作树内容（关键）,MODIFIED CONTENT,MODIFIED CONTENT,PASS,内容完整保留 → 其「不动工作树」的更正成立，本席原判夸大
+reset 后 git status 显示未暂存,M mod.md,M mod.md,PASS,
+未重新 add 直接 commit 的结果,失败并提示,失败并提示,PASS,"报 ""no changes added to commit""，非静默吞掉——失败可见"
+reset 后改用 git commit -a 的提交范围,"['a.md', 'b.md']","['a.md', 'b.md']",PASS,延伸边界：-a 会提交工作树全部修改，含其原本只想留着的 b.md——非内容丢失，而是提交范围失控
