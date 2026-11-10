@@ -17,7 +17,7 @@ OUT = f'{AUD}/S2_片A_自证件_快速版.csv'
 
 COLS = ['表英文名称', '表中文名称', '所属系统', '所属系统的功能模块', '所属BI业务项', '表的作用',
         '一句话业务场景', '是否非业务表', '数据库名', '数据源名称',
-        '处置类(R-A21)', '非业务判定(R-A19)', '判据层', '排除理由',
+        '机械分类器(R-A21)', '已废止信号(R-A19)', '判据层', '排除理由',
         '字段数', '终裁处置', '仲裁依据']
 
 SUBJ = ['系统管理员', '系统开发人员', '系统自动', '智能体agent', '规范业务岗位名']
@@ -106,18 +106,24 @@ def run(rows, tabs, arch, f22, ale):
       not bad_scene)
     vague = [r['表英文名称'] for r in rows if VAGUE.match(r['一句话业务场景'])]
     A('A8', '模糊主语禁项', '无「用户/人员/工作人员」模糊主语、无无主语句', 0, len(vague), not vague)
-    role_rows = [r for r in rows if r['一句话业务场景'][:4] in ROLES or
-                 any(r['一句话业务场景'].startswith(x) for x in ROLES)]
-    A('A9', '岗位白名单', '岗位主语全部落在 31 岗位白名单内', 0,
-      len([r for r in role_rows if not any(r['一句话业务场景'].startswith(x) for x in ROLES)]),
-      all(any(r['一句话业务场景'].startswith(x) for x in ROLES) for r in role_rows))
+    # A9 对「全量 98 行」断言主语∈(五类派生主体 ∪ 31 岗位白名单)，不再用 ROLES 自我过滤（MUL-238 M3 修）
+    LEGAL = set(ROLES) | {'系统管理员', '系统开发人员', '系统自动', '智能体agent'}
+    a9_bad = []
+    for r in rows:
+        head = r['一句话业务场景'].split('在', 1)[0]
+        if head not in LEGAL:
+            a9_bad.append((r['表英文名称'], head))
+    A('A9', '主语白名单（全量·非自引用）', '98 行逐行主语∈{31 岗位白名单 ∪ 系统管理员/系统开发人员/系统自动/智能体agent}',
+      0, f'{len(a9_bad)} 越界 {a9_bad[:3]}', not a9_bad)
 
     n_cn = [r['表英文名称'] for r in rows if r['表中文名称'] != tabs[r['表英文名称']]['cn']]
     A('A10', '表中文名源值', '表中文名称逐行等于输入件源值（零改写）', 0, len(n_cn), not n_cn)
     n_ds = [r['表英文名称'] for r in rows if r['数据源名称'] != tabs[r['表英文名称']]['ds']]
     A('A11', '数据源源值', '数据源名称逐行等于输入件源值', 0, len(n_ds), not n_ds)
-    A('A12', '同库同源系统唯一（§8-7 V17）', '98 行「所属系统」单值＝零售内容管理系统（cms库）',
-      1, len({r['所属系统'] for r in rows}), len({r['所属系统'] for r in rows}) == 1)
+    sys_vals = {r['所属系统'] for r in rows}
+    A('A12', '同库同源系统唯一（§8-7 V17）', '98 行「所属系统」单值且取值＝零售内容管理系统（cms库）',
+      "1 值 = '零售内容管理系统（cms库）'", f'{len(sys_vals)} 值 {sorted(sys_vals)}',
+      sys_vals == {'零售内容管理系统（cms库）'})
 
     got_ale = {r['表英文名称'] for r in rows if r['判据层'].startswith('沿袭')}
     A('A13', '沿袭面集合', '沿袭面 34 表＝跨批交叉预检.json「2.2」cms 段，精确相等',
@@ -159,9 +165,23 @@ def run(rows, tabs, arch, f22, ale):
 
     snap = [r for r in rows if re.search(r'_\d{8}$|_bk\d{6,8}$|_history$|_his$|_snap$|_backup$',
                                          r['表英文名称'], re.I)]
-    A('A18', 'R-A42 快照族各自成行', '时点副本（_YYYYMMDD 等）不判 EXCLUDE，处置类与主表同',
-      '≥1 且无 EXCLUDE', '%d 行, %s' % (len(snap), '；'.join('%s=%s' % (r['表英文名称'], r['终裁处置']) for r in snap)),
-      len(snap) >= 1 and all(r['终裁处置'] != 'EXCLUDE' for r in snap))
+    by_name = {r['表英文名称']: r for r in rows}
+    snap_bad = []
+    for r in snap:
+        base = re.sub(r'_\d{8}$|_bk\d{6,8}$|_history$|_his$|_snap$|_backup$', '', r['表英文名称'], flags=re.I)
+        # 主表名候选：去后缀名 → 再去 _lwh/_bak 等短标记（本例 sid_center_power_lwh_20230925 → sid_center_power）
+        cands = [base, re.sub(r'_(lwh|bak|old|copy)$', '', base, flags=re.I)]
+        main = next((c for c in cands if c in by_name and c != r['表英文名称']), base)
+        m = by_name.get(main)
+        if m is None:
+            snap_bad.append((r['表英文名称'], '主表不在本片', '-'))
+        elif m['终裁处置'] != r['终裁处置']:
+            snap_bad.append((r['表英文名称'], m['终裁处置'], r['终裁处置']))
+        if r['终裁处置'] == 'EXCLUDE':
+            snap_bad.append((r['表英文名称'], 'EXCLUDE', 'R-A42 禁 EXCLUDE'))
+    A('A18', 'R-A42 快照族各自成行', '时点副本不判 EXCLUDE，且终裁与主表逐对相等',
+      '0 例外', '%d 行, 例外 %s' % (len(snap), snap_bad),
+      len(snap) >= 1 and not snap_bad)
 
     msg = [r['表英文名称'] for r in rows if re.search(r'(msg|message|push|推送|消息|通知)', r['表英文名称'] + r['表中文名称'], re.I)]
     A('A19', 'R-A43 消息族', '本片无消息/推送触发表（触发面＝表名命中且含投递态字段）', 0, len(msg), not msg)
@@ -172,8 +192,10 @@ def run(rows, tabs, arch, f22, ale):
       f'{len(dbad)} 违例 {dbad}', not dbad)
 
     fam = [r for r in rows if r['表英文名称'].startswith('market_mp_') and r['表英文名称'].endswith('_content')]
-    A('A21', '同形表族统一（§5 陷阱 8）', 'market_mp_*_record_content 3 表 终裁与 BI 根名一致',
-      '3/T1', f'{len(fam)}/{sorted({r["终裁处置"] for r in fam})}', len(fam) == 3 and {r['终裁处置'] for r in fam} == {'T1'})
+    A('A21', '同形表族统一（§5 陷阱 8）', 'market_mp_*_record_content 3 表 终裁族内统一为 T1'
+      '（BI 各自独立成 L4，不要求根名相同——本域按报告类型分立）',
+      '3/T1', f'{len(fam)}/{sorted({r["终裁处置"] for r in fam})}',
+      len(fam) == 3 and {r['终裁处置'] for r in fam} == {'T1'})
 
     perm = ['sid_center_power', 'sid_center_power_lwh_20230925', 'permission_center_power_after']
     pbad = [t for t in perm if next(r for r in rows if r['表英文名称'] == t)['终裁处置'] != 'T2']
@@ -233,6 +255,18 @@ def main():
         ('A29', '注入反例3', '篡改一行场景主语为「用户」→ 主语/句式断言 A7、A8 必检出', m3, 'A7'),
         ('A30', '注入反例4', '删除一行 → 行数/表集合断言 A1、A3 必检出', m4, 'A1'),
         ('A31', '注入反例5', '改写一行表中文名 → 源值断言 A10 必检出', m5, 'A10'),
+        # ── M5 补：压测弱断言 A12（所属系统）、A21（族内终裁）、A18（快照=主表终裁） ──
+        ('A32', '注入反例6', '篡改 98 行「所属系统」为错误系统名 → 系统唯一断言 A12 必检出',
+         lambda rs: [r.__setitem__('所属系统', '完全错误的系统（xxx库）') for r in rs], 'A12'),
+        ('A33', '注入反例7', '族内一张 market_mp_* 终裁由 T1 改 NORMAL → 同形族断言 A21 必检出',
+         lambda rs: [r.__setitem__('终裁处置', 'NORMAL') for r in rs
+                     if r['表英文名称'] == 'market_mp_hot_word_record_content'], 'A21'),
+        ('A34', '注入反例8', '快照表 sid_center_power_lwh_20230925 终裁改 T1（≠主表 T2）→ 快照断言 A18 必检出',
+         lambda rs: [r.__setitem__('终裁处置', 'T1') for r in rs
+                     if r['表英文名称'] == 'sid_center_power_lwh_20230925'], 'A18'),
+        ('A35', '注入反例9', '篡改一行主语为白名单外岗位「产品经理」→ 主语断言 A7/A9 必检出',
+         lambda rs: rs[7].__setitem__('一句话业务场景',
+                                      '产品经理在商品档案建档场景下登记商品信息，用于统一引用'), 'A9'),
     ]
     for aid, cat, claim, mut, target in inj:
         failed = inject(rows, mut, cat)
