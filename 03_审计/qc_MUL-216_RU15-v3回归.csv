@@ -1,0 +1,11 @@
+﻿组,用例,期望,实测,结论,备注
+五用例,①MUL-233 现行集（④⑤同含 S5 两件）,True,True,PASS,only_in_4=[] only_in_5=[]；catalog-lead 表内记 False 用的是修订前旧集
+五用例,①b MUL-233 修订前旧集（④缺 S5）,False,False,PASS,"only_in_5=['S5_属性级归属明细.csv', 'S5_逻辑模型_L4归并.csv']"
+五用例,②格式正确 A,True,True,PASS,
+五用例,③格式正确 B（两自证件齐）,True,True,PASS,
+五用例,④真漏交（④有 c ⑤无）,False,False,PASS,only_in_4=['c.csv']
+五用例,⑤无自证件,False,False,PASS,
+边界,E1 ④写存量自证件名、⑤用增量自证件名,不应通过,通过,FAIL,两件不同名，剔 aux 后业务集相等 → 判 True；但「交付面写哪个自证件」仍未验
+边界,E2 ⑤漏脚本（④有 s.py）,应报漏交,漏检,FAIL,脚本被 is_aux 剔出两侧 → 漏脚本不报
+边界,E3 业务产物本身是 .py,不应被当辅助件,被当辅助件剔除,FAIL,is_aux 以 .py 结尾判辅助，若交付物本身就是 py 脚本则误剔
+边界,E4 ④写区间式（如「S7 面 8 文件」）,无法成集→应拒发,需人工解析,FAIL,规则已要求显式清单，但判据式无法机械检出区间式
