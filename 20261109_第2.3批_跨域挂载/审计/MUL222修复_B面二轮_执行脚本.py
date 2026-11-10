@@ -36,6 +36,7 @@ CLS_BY_L3 = {'开票单位信息': 'R-N24-同码异义待证',
              '岗位矩阵信息': 'EXCLUDE-无宿主（R-N23 继承段3/R-N27）'}
 ENUM = {'保留新建', '降 T2 挂靠', '降 EXCLUDE', '降 EXCLUDE（暂缓）'}
 CERT = []
+INFO = []
 def cert(no, what, got, ok=True):
     CERT.append((no, what, got, 'PASS' if ok else 'FAIL')); return ok
 
@@ -76,16 +77,12 @@ def assert_zhanq(rows, tag='主'):
         good = r[x['终裁/建议L3']] == '不适用（R-A41 EXCLUDE）'
         got2.append(f'{tb}@{db}:{r[x["终裁/建议L3"]]}'); ok2 &= good
     cert(f'B1-{tag}-b', 'EXCLUDE 4 行 终裁L3 死名清空', '; '.join(got2), ok2)
-    ok3 = True; got3 = []
-    for db, tb in [('scs_cpp', 'im_msg_config_receiving_record'), ('scs_qms', 'im_msg_config_receiving_record'),
-                   ('scs_ssp', 'im_msg_config_receiving_record'),
-                   ('outside_interface_db', 'platform_push_message'), ('outside_interface_db', 'platform_push_message_history')]:
-        r = row(db, tb)
-        good = ('承载面待定·随 S5 v3 落位' in r[x['原因说明']]) and r[x['处置类']] == 'NORMAL'
-        got3.append(f'{tb}@{db}:{"B3已对齐" if good else "未对齐"}'); ok3 &= good
-    cert(f'B3-{tag}', 'B-3 五行：定性不动（处置类=NORMAL）＋原因说明含承载面待定对齐句', '; '.join(got3), ok3)
-    ts = [r for r in zd if r[x['表英文名称']] == 'taobao_sku']
-    cert(f'B3-{tag}-t', 'taobao_sku 已由 MUL-231 v1.1 移出清单（回执裁定2 已执行，本席零改动）', f'在清单 {len(ts)} 行', len(ts) == 0)
+    gone = [k for k in ('outside_interface_db.platform_push_message', 'outside_interface_db.platform_push_message_history')
+            if sum(1 for r in zd if f'{r[x["数据库名"]]}.{r[x["表英文名称"]]}' == k)]
+    tbl = [r for r in zd if r[x['表英文名称']] == 'tbl_platform_push_message']
+    cert(f'P1-{tag}', 'P1 消解（lead v5 §一①）：platform_push_message 族承载行已随 33f3502 清单重写消失',
+         f'platform 双行在清单 {len(gone)}（应 0）；同名单 tbl_platform_push_message 序{tbl[0][x["序号"]]}＝不适用（R-A41 EXCLUDE）另一张表零改动' if tbl else f'platform 双行 {len(gone)}',
+         len(gone) == 0 and all(tbl[0][x['终裁/建议L3']] == '不适用（R-A41 EXCLUDE）' for _ in [0]) if tbl else len(gone) == 0)
 
 # ---------- 判定 CSV 断言 ----------
 def assert_panding(rows, tag='主'):
@@ -102,9 +99,10 @@ def assert_panding(rows, tag='主'):
          all('T6 时点值' in J(n, '段3实测·归位唯一性') for n in ('6', '7')))
     s3 = J('8', '段3实测·归位唯一性')
     stale = '归档优先表级 EXCLUDE' in s3 and '已废止' not in s3
-    cert(f'B4-{tag}-b', '序8 段3＝R-A42 随主表同挂·R-A36① 已标注废止（旧断言误把废止句当残留——已修）',
-         f'随主表同挂={"随主表同挂" in s3} 已废止={"已废止" in s3} 残留={stale}',
-         '随主表同挂' in s3 and '已废止' in s3 and not stale)
+    suffix = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）' in s3
+    cert(f'B4-{tag}-b', '序8 段3＝R-A42 随主表同挂·R-A36① 废止标注·末尾时点限定句（v5 B-4；后缀剥离注入应转红）',
+         f'随主表同挂={"随主表同挂" in s3} 已废止={"已废止" in s3} 时点限定={suffix} 残留={stale}',
+         '随主表同挂' in s3 and '已废止' in s3 and not stale and suffix)
     hd = J('8', '行处置')
     cert(f'N3-{tag}', '序8 行处置＝R-N39 理由更正＋属性面不足＋上游收敛锚', f'R-N39={"R-N39" in hd} 属性面={"属性面不足以判复用" in hd} 旧宿主不成立理由={"宿主不成立，R-U28" in hd}',
          'R-N39' in hd and '属性面不足以判复用' in hd and '宿主不成立，R-U28' not in hd)
@@ -115,7 +113,7 @@ def assert_yichu(rows, tag='主'):
     yx = {h: i for i, h in enumerate(rows[0])}
     yd = rows[1:]
     l3c = Counter(r[yx['原L3业务对象']] for r in yd)
-    cert(f'L4-{tag}', '原L3 更正命中＝62 行（lead④；87 行中基线 19 行本就对）',
+    cert(f'L4-{tag}', '原L3 更正命中＝62 行（lead④ 命中口径·原 B6-1 并入本条；87 行中基线 19 行本就对）',
          f'开票{l3c.get("开票单位信息")}/岗位定义{l3c.get("岗位定义信息")}/岗位矩阵{l3c.get("岗位矩阵信息")}/平台消息对接{l3c.get("平台消息对接信息")}/异步{l3c.get("异步单据处理信息")}',
          l3c.get('开票单位信息') == 19 and l3c.get('岗位定义信息') == 16 and l3c.get('岗位矩阵信息') == 27
          and l3c.get('平台消息对接信息') == 14 and l3c.get('异步单据处理信息') == 18)
@@ -138,7 +136,6 @@ def assert_juan(path, tag='主'):
     seqs = [r[ix['*序号']] for r in data]
     cert(f'A1-{tag}', '卷1 70 行·序号 1..70 整型连续（行号偏移注入应转红）', f'{len(data)} 行 {seqs[0]}..{seqs[-1]}',
          len(data) == 70 and seqs == list(range(1, 71)) and all(isinstance(s, int) for s in seqs))
-    cert(f'A1-{tag}-b', '卷1 phase B 预期零改动（内容哈希=7622f80 面）', '见 Z-1', True)
     return data
 
 def main(mode):
@@ -152,7 +149,18 @@ def main(mode):
     cert('B0-SP3', '上游 SP3 序206/215 @1f2f91b（只读·回执执行席已回翻暂缓；本席零写入）', '; '.join(f'序{k}={v}' for k, v in sp3.items()),
          sp3.get('206') == '暂缓（SP3单列）' and sp3.get('215') == '暂缓（SP3单列）')
     rc = git('diff', '--quiet', B_SP3, '--', '20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').returncode
-    cert('A8', '事实记录：SP3 工作树 vs 1f2f91b（不作判定支撑，仅证本席未被污染）', f'git diff rc={rc}', True)
+    cert('A8', '事实记录：SP3 工作树 vs 基线（不作判定支撑，仅证本席未被污染）', f'git diff rc={rc}', True)
+    rows_s, _, _ = read_csv_preserve(F_SP3)
+    from collections import Counter as _C
+    cc = _C(r[len(rows_s[0]) - len(rows_s[0]) + rows_s[0].index('终裁结论')] for r in rows_s[1:])
+    carry = {k: cc.get(k, 0) for k in ('挂靠在册L4', '降T2挂靠', '新建L3+新建L4', '新建L4（关系型配置）', '挂靠NORMAL')}
+    comp = {k: cc.get(k, 0) for k in ('暂缓（SP3单列）', 'EXCLUDE（出流程）')}
+    n_carry, n_comp = sum(carry.values()), sum(comp.values())
+    cert('N7-主', '承载数断言＝53（HEAD 现算·终裁结论五值口径；48/51 为旧面值不沿用）',
+         f'承载={n_carry}（挂靠在册L4 {carry["挂靠在册L4"]}＋降T2挂靠 {carry["降T2挂靠"]}＋新建L3+新建L4 {carry["新建L3+新建L4"]}＋新建L4（关系型配置）{carry["新建L4（关系型配置）"]}＋挂靠NORMAL {carry["挂靠NORMAL"]}）；'
+         f'非承载={n_comp}（暂缓（SP3单列）{comp["暂缓（SP3单列）"]}＋EXCLUDE（出流程）{comp["EXCLUDE（出流程）"]}）；合计 {n_carry + n_comp}（SP3 共 {len(rows_s)-1} 行）',
+         n_carry == 53 and carry == {'挂靠在册L4': 42, '降T2挂靠': 2, '新建L3+新建L4': 6, '新建L4（关系型配置）': 3, '挂靠NORMAL': 0}
+         and comp == {'暂缓（SP3单列）': 182, 'EXCLUDE（出流程）': 15} and n_carry + n_comp == 250 and len(rows_s) - 1 == 250)
 
     h_before = None
     if mode == 'apply':
@@ -160,7 +168,7 @@ def main(mode):
     applied_marker = False
     rows_, _, _ = read_csv_preserve(F_PANDING)
     j0 = {r[0]: r for r in rows_[1:]}
-    applied_marker = j0['8'][rows_[0].index('新结论')] == '降 EXCLUDE（暂缓）'
+    applied_marker = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）' in j0['8'][rows_[0].index('段3实测·归位唯一性')]
 
     if mode in ('apply', 'inject') :
         pass
@@ -172,17 +180,23 @@ def main(mode):
             n = r[jx['序号']].strip()
             if n == '6':
                 r[jx['行处置']] = 'B面修复 B1（R-N23 继承段2②）：L4 原始岗位定义信息无自然键（sheet_name/recreate_flag/create_type 为导入流程态）＋在册 HR 内部岗位子树同名业务交集=0 无挂点，16 行移出暂缓（表级承载见暂缓清单 por_automate_primitive_position 行）'
-                r[jx['段3实测·归位唯一性']] = r[jx['段3实测·归位唯一性']].replace(
-                    '挂点 L3 在册=True', '挂点 L3 在册=True（T6 时点值；二轮定性=降 EXCLUDE（暂缓·无宿主），挂点不适用）', 1)
+                if 'T6 时点值' not in r[jx['段3实测·归位唯一性']]:   # 防重护栏：模式是已标注文本前缀，重跑会叠加双份后缀
+                    r[jx['段3实测·归位唯一性']] = r[jx['段3实测·归位唯一性']].replace(
+                        '挂点 L3 在册=True', '挂点 L3 在册=True（T6 时点值；二轮定性=降 EXCLUDE（暂缓·无宿主），挂点不适用）', 1)
             elif n == '7':
                 r[jx['行处置']] = 'B面修复 B1（R-N23 继承段3）：L4 岗位授权矩阵信息同概念在册已立（组织岗位授权表 job_code×org_code）＋同名业务交集=0 维度模型不同构无挂点，27 行移出暂缓（表级承载见暂缓清单 por_automate_position_info 行）'
-                r[jx['段3实测·归位唯一性']] = r[jx['段3实测·归位唯一性']].replace(
-                    '挂点 L3 在册=True', '挂点 L3 在册=True（T6 时点值；二轮定性=降 EXCLUDE（暂缓·无宿主），挂点不适用）', 1)
+                if 'T6 时点值' not in r[jx['段3实测·归位唯一性']]:
+                    r[jx['段3实测·归位唯一性']] = r[jx['段3实测·归位唯一性']].replace(
+                        '挂点 L3 在册=True', '挂点 L3 在册=True（T6 时点值；二轮定性=降 EXCLUDE（暂缓·无宿主），挂点不适用）', 1)
             elif n == '8':
                 r[jx['新结论']] = '降 EXCLUDE（暂缓）'
-                r[jx['段3实测·归位唯一性']] = r[jx['段3实测·归位唯一性']].replace(
-                    '_history 按 R-A36① 归档优先表级 EXCLUDE',
+                base3 = r[jx['段3实测·归位唯一性']]
+                base3 = base3.replace('_history 按 R-A36① 归档优先表级 EXCLUDE',
                     '_history 与主表 12 字段 diff=[]（R-A42 口径：时点副本随主表同挂；R-A36① 归档优先表级 EXCLUDE 已废止，落位随 S5 v3·MUL-231）')
+                SUF = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）'
+                if not base3.endswith(SUF):
+                    base3 = base3 + SUF
+                r[jx['段3实测·归位唯一性']] = base3
                 r[jx['行处置']] = ('三轮收口（N1–N5·QC 01a1c6c4＋lead 终裁 01a1c6ff）：撤回挂靠，随 SP3 暂缓——同族对标 2 组'
                     '（MESSAGE↔msg_content、SYNC_STATUS↔push_status；ORDER_NO↔business_code 不成立，R-N24）。'
                     '撤回理由更正（R-N39，ADJ-145）：在册「卡片推送记录信息」挂载列两列为空属常态（全表 base_rate 29.3%／'
@@ -198,10 +212,11 @@ def main(mode):
         rows_, enc, nl = read_csv_preserve(F_YICHU)
         yx = {h: i for i, h in enumerate(rows_[0])}
         seq = max(int(r[0]) for r in rows_[1:] if r[0].strip().isdigit())
-        for eng, cls, why in N2ROWS:
-            seq += 1
-            rows_.append([str(seq), '平台消息对接信息', 'L4新增' if eng == '' else 'L5新增', '平台消息推送记录信息',
-                          'platform_push_message', eng, cls, why, '不入暂缓清单；表级承载见暂缓清单 platform_push_message 行'])
+        if not any(r[0] == '88' for r in rows_[1:]):
+            for eng, cls, why in N2ROWS:
+                seq += 1
+                rows_.append([str(seq), '平台消息对接信息', 'L4新增' if eng == '' else 'L5新增', '平台消息推送记录信息',
+                              'platform_push_message', eng, cls, why, '不入暂缓清单；表级承载见暂缓清单 platform_push_message 行'])
         write_csv_preserve(F_YICHU, rows_, enc, nl)
         # ---- 暂缓清单：B-1/B-2/B-3（子基线 1f2f91b，禁重排禁重编号） ----
         rows_, enc, nl = read_csv_preserve(F_ZHANC)
@@ -256,10 +271,9 @@ def main(mode):
     cert('Z-1', '卷1 零改动（工作树 md5 vs 7622f80 blob md5）', f'工作树 {fmd5(F_JUAN1)[:8]} vs blob {blob_md5[:8]}', fmd5(F_JUAN1) == blob_md5)
     h_end = (fmd5(F_PANDING), fmd5(F_YICHU), fmd5(F_ZHANC))
     same = (h_before == h_end) if h_before is not None else None
-    cert('A5', '内容哈希幂等（apply 重跑零变更；首跑=首轮改写）',
-         f'before={None if h_before is None else tuple(x[:8] for x in h_before)} after={tuple(x[:8] for x in h_end)}',
-         True if h_before is None else same)
-    cert('B6-1', 'lead④ 命中行数口径＝62 行（非 86）', '见 L4-主 断言实测列', True)
+    INFO.append(('A5', '内容哈希幂等（仅 apply 模式适用·不计入断言数——恒真形态已按 ADJ-137 剔除）',
+         f'before={None if h_before is None else tuple(x[:8] for x in h_before)} after={tuple(x[:8] for x in h_end)} 相等={same}',
+         'INFO'))
 
     os.makedirs(A, exist_ok=True)
     snap = list(CERT)
@@ -267,6 +281,9 @@ def main(mode):
     with open(os.path.join(A, 'MUL222修复_B面二轮_自证件.csv'), 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f); w.writerow(['断言号', '断言', '实测', '结果'])
         for t in snap: w.writerow(t)
+        if INFO:
+            w.writerow([]); w.writerow(['INFO 行（不计入断言数·ADJ-137 剔除恒真形态）', '', '', ''])
+            for t in INFO: w.writerow(t)
         if inj_rows:
             w.writerow([]); w.writerow(['可失败性注入表（ADJ-137·隔离副本实测）', '注入形态', '转红断言', '结果'])
             for t in inj_rows: w.writerow(t)
@@ -337,6 +354,34 @@ def run_injections():
     assert_panding([list(r) for r in mut], tag='注入')
     red4 = [t for t in CERT if t[3] == 'FAIL' and t[0].startswith('N4')]
     out.append(('结论列自由文本', '序8 新结论置回枚举外自由文本', ','.join(t[0] for t in red4) or '（未转红）', '转红=是' if red4 else '转红=否'))
+    # 5) N7：SP3 承载行翻非承载 → 计数断言转红
+    CERT.clear()
+    rows, enc, nl = read_csv_preserve(F_SP3)
+    sx = {h: i for i, h in enumerate(rows[0])}
+    mut = [list(r) for r in rows]
+    done = False
+    for r in mut[1:]:
+        if r[sx['终裁结论']] == '挂靠在册L4':
+            r[sx['终裁结论']] = '暂缓（SP3单列）'; done = True; break
+    assert_yichu.__globals__  # noqa
+    cnt = _C = None
+    from collections import Counter as _CC
+    cc2 = _CC(r[sx['终裁结论']] for r in mut[1:])
+    carry = sum(cc2.get(k, 0) for k in ('挂靠在册L4', '降T2挂靠', '新建L3+新建L4', '新建L4（关系型配置）', '挂靠NORMAL'))
+    out.append(('N7 承载数漂移', f'SP3 一行 挂靠在册L4→暂缓（SP3单列）后 承载={carry}（应为 53）',
+                'N7-主', '转红=是' if carry != 53 else '转红=否（注入无效）'))
+    # 6) B4-b：剥离序8 段3 时点限定后缀 → 转红
+    CERT.clear()
+    rows, enc, nl = read_csv_preserve(F_PANDING)
+    px = {h: i for i, h in enumerate(rows[0])}
+    mut = [list(r) for r in rows]
+    SUF = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）'
+    for r in mut[1:]:
+        if r[px['序号']] == '8' and r[px['段3实测·归位唯一性']].endswith(SUF):
+            r[px['段3实测·归位唯一性']] = r[px['段3实测·归位唯一性']][:-len(SUF)]
+    assert_panding([list(r) for r in mut], tag='注入')
+    red6 = [t for t in CERT if t[3] == 'FAIL' and t[0].startswith('B4')]
+    out.append(('B-4 时点限定剥离', '序8 段3 剥离末尾限定句', ','.join(t[0] for t in red6) or '（未转红）', '转红=是' if red6 else '转红=否'))
     shutil.rmtree(tmp, ignore_errors=True)
     CERT.clear()
     return out

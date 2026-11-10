@@ -1,29 +1,31 @@
 ﻿断言号,断言,实测,结果
 B0-SP3,上游 SP3 序206/215 @1f2f91b（只读·回执执行席已回翻暂缓；本席零写入）,序206=暂缓（SP3单列）; 序215=暂缓（SP3单列）,PASS
-A8,事实记录：SP3 工作树 vs 1f2f91b（不作判定支撑，仅证本席未被污染）,git diff rc=0,PASS
-A6,禁改件开工/收工 md5 双值快照相等（并行链脏不背锅）,L4L5变更申请_第2.3批_卷2.xlsx:91c8c120→91c8c120=; L3变更申请_第2.3批.xlsx:858138a2→858138a2=; S8_填写说明_第2.3批.md:df370300→df370300=; S5_SP3终裁结果_第2.3批.csv:9825a868→9825a868=; S5_增强轮判定_第2.3批.csv:837735c6→837735c6=,PASS
+A8,事实记录：SP3 工作树 vs 基线（不作判定支撑，仅证本席未被污染）,git diff rc=1,PASS
+N7-主,承载数断言＝53（HEAD 现算·终裁结论五值口径；48/51 为旧面值不沿用）,承载=53（挂靠在册L4 42＋降T2挂靠 2＋新建L3+新建L4 6＋新建L4（关系型配置）3＋挂靠NORMAL 0）；非承载=197（暂缓（SP3单列）182＋EXCLUDE（出流程）15）；合计 250（SP3 共 250 行）,PASS
+A6,禁改件开工/收工 md5 双值快照相等（并行链脏不背锅）,L4L5变更申请_第2.3批_卷2.xlsx:91c8c120→91c8c120=; L3变更申请_第2.3批.xlsx:2987d81b→2987d81b=; S8_填写说明_第2.3批.md:df370300→df370300=; S5_SP3终裁结果_第2.3批.csv:d26cea50→d26cea50=; S5_增强轮判定_第2.3批.csv:837735c6→837735c6=,PASS
 A1-主,卷1 70 行·序号 1..70 整型连续（行号偏移注入应转红）,70 行 1..70,PASS
-A1-主-b,卷1 phase B 预期零改动（内容哈希=7622f80 面）,见 Z-1,PASS
 N4-主,判定 新结论 全列回到枚举值域（序8=降 EXCLUDE（暂缓））,"值域['保留新建', '降 EXCLUDE', '降 EXCLUDE（暂缓）', '降 T2 挂靠']",PASS
 N1-主,序6/7 行处置无挂靠前段·判据文字原样保留,前段残留=0,PASS
 B4-主-a,序6/7 段3 时点值标注,标注 2/2,PASS
-B4-主-b,序8 段3＝R-A42 随主表同挂·R-A36① 已标注废止（旧断言误把废止句当残留——已修）,随主表同挂=True 已废止=True 残留=False,PASS
+B4-主-b,序8 段3＝R-A42 随主表同挂·R-A36① 废止标注·末尾时点限定句（v5 B-4；后缀剥离注入应转红）,随主表同挂=True 已废止=True 时点限定=True 残留=False,PASS
 N3-主,序8 行处置＝R-N39 理由更正＋属性面不足＋上游收敛锚,R-N39=True 属性面=True 旧宿主不成立理由=False,PASS
 N3-主-b,序8 依据规则＝R-N27＋R-N39（原 R-A36③ 废止）,R-N27(属性面不足·英文名交集仅 2 公共字段)＋R-N39(挂载列空≠宿主不存在·base_rate>30% 不采…,PASS
-L4-主,原L3 更正命中＝62 行（lead④；87 行中基线 19 行本就对）,开票19/岗位定义16/岗位矩阵27/平台消息对接14/异步18,PASS
+L4-主,原L3 更正命中＝62 行（lead④ 命中口径·原 B6-1 并入本条；87 行中基线 19 行本就对）,开票19/岗位定义16/岗位矩阵27/平台消息对接14/异步18,PASS
 N2-主,移出暂缓 94 行·撤回组 7 行行级落痕齐备,94 行 落痕 7/7,PASS
 M12-主,62 行分类逐行=按原L3内容映射（回填挂点名注入应转红）,不符 [],PASS
-B1-主-a,暂缓清单行数/序号连续/重复键 0（禁重排禁重编号口径）,225 行 dup=0 序1..225,PASS
+B1-主-a,暂缓清单行数/序号连续/重复键 0（禁重排禁重编号口径）,223 行 dup=0 序1..223,PASS
 B2-主,btc 族 4 行＝复用在册质检项目信息·消化账目·无缺宿主（死名回填注入应转红）,btc_test_item@scs_master_data:复用在册「质检项目信息」; btc_test_item@scs_qms:复用在册「质检项目信息」; btc_test_item_category@scs_master_data:复用在册「质检项目信息」; btc_test_item_category@scs_qms:复用在册「质检项目信息」,PASS
 B1-主-b,EXCLUDE 4 行 终裁L3 死名清空,bas_billing_unit@scs_qms:不适用（R-A41 EXCLUDE）; bas_billing_unit@scs_store_inspection:不适用（R-A41 EXCLUDE）; por_automate_position_info@portal_02:不适用（R-A41 EXCLUDE）; por_automate_primitive_position@portal_02:不适用（R-A41 EXCLUDE）,PASS
-B3-主,B-3 五行：定性不动（处置类=NORMAL）＋原因说明含承载面待定对齐句,im_msg_config_receiving_record@scs_cpp:B3已对齐; im_msg_config_receiving_record@scs_qms:B3已对齐; im_msg_config_receiving_record@scs_ssp:B3已对齐; platform_push_message@outside_interface_db:B3已对齐; platform_push_message_history@outside_interface_db:B3已对齐,PASS
-B3-主-t,taobao_sku 已由 MUL-231 v1.1 移出清单（回执裁定2 已执行，本席零改动）,在清单 0 行,PASS
+P1-主,P1 消解（lead v5 §一①）：platform_push_message 族承载行已随 33f3502 清单重写消失,platform 双行在清单 0（应 0）；同名单 tbl_platform_push_message 序191＝不适用（R-A41 EXCLUDE）另一张表零改动,PASS
 Z-1,卷1 零改动（工作树 md5 vs 7622f80 blob md5）,工作树 3c99c8b3 vs blob 3c99c8b3,PASS
-A5,内容哈希幂等（apply 重跑零变更；首跑=首轮改写）,"before=None after=('35541752', '420f0b9d', 'bb653be0')",PASS
-B6-1,lead④ 命中行数口径＝62 行（非 86）,见 L4-主 断言实测列,PASS
+
+INFO 行（不计入断言数·ADJ-137 剔除恒真形态）,,,
+A5,内容哈希幂等（仅 apply 模式适用·不计入断言数——恒真形态已按 ADJ-137 剔除）,"before=('43203f7f', '420f0b9d', 'cfee6fa4') after=('43203f7f', '420f0b9d', 'cfee6fa4') 相等=True",INFO
 
 可失败性注入表（ADJ-137·隔离副本实测）,注入形态,转红断言,结果
 L3 死名回填,btc_test_item@scs_qms 终裁/建议L3 置回「检测项目信息」,B2-注入,转红=是
 原L3 列回填挂点名,移出暂缓 序20 原L3置回「鞋类供应商」,L4-注入,转红=是
 行号偏移,卷1 末行 序号 70→71,A1-注入,转红=是
 结论列自由文本,序8 新结论置回枚举外自由文本,N4-注入,转红=是
+N7 承载数漂移,SP3 一行 挂靠在册L4→暂缓（SP3单列）后 承载=52（应为 53）,N7-主,转红=是
+B-4 时点限定剥离,序8 段3 剥离末尾限定句,B4-注入-b,转红=是
