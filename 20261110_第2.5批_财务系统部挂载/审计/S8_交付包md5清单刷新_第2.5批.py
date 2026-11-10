@@ -30,7 +30,14 @@ def n_rows(p):
 def main():
     rows = list(csv.reader(open(MF, encoding="utf-8-sig")))
     head, body = rows[0], [r for r in rows[1:] if r]
+    have = {r[0] for r in body}
+    # 交付目录里实有的 2.5 批卷清单（支持重分卷后卷数变化，如 5→6 卷）
+    vols = sorted((f for f in os.listdir(DELIVER)
+                   if re.match(r"L4L5变更申请_第2\.5批_卷\d+\.xlsx$", f)),
+                  key=lambda f: int(re.search(r"卷(\d+)", f).group(1)))
+    missing = [f for f in vols if f not in have]
     out = []
+    ins = []
     for r in body:
         name = r[0]
         if re.match(r"L3变更申请_第2\.5批\.xlsx$", name):
@@ -38,18 +45,18 @@ def main():
         elif re.match(r"L4L5变更申请_第2\.5批_卷\d+\.xlsx$", name):
             r[1], r[2] = str(n_rows(os.path.join(DELIVER, name))), md5(os.path.join(DELIVER, name))
         out.append(r)
-        # 新增卷（卷4/5）插在最后一个既有 2.5 批卷行之后
-        if re.match(r"L4L5变更申请_第2\.5批_卷3\.xlsx$", name):
-            for v in (4, 5):
-                nm = f"L4L5变更申请_第2.5批_卷{v}.xlsx"
-                if not any(x[0] == nm for x in body):
-                    p = os.path.join(DELIVER, nm)
-                    out.append([nm, str(n_rows(p)), md5(p)])
+    # 新增卷插在最后一个既有 2.5 批卷行之后（按卷序，保持 2.5 批行相邻，不动他批行）
+    last = max(i for i, r in enumerate(out)
+               if re.match(r"L4L5变更申请_第2\.5批_卷\d+\.xlsx$", r[0]))
+    for nm in missing:
+        p = os.path.join(DELIVER, nm)
+        ins.append([nm, str(n_rows(p)), md5(p)])
+    out = out[:last + 1] + ins + out[last + 1:]
     with open(MF, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(head)
         w.writerows(out)
-    print(f"清单总行 {len(out)}（原 {len(body)}）")
+    print(f"清单总行 {len(out)}（原 {len(body)}）；卷清单 {len(vols)}")
     for r in out:
         if "2.5" in r[0]:
             print("  ", r)

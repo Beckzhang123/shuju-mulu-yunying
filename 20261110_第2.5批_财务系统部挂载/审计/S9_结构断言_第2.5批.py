@@ -185,21 +185,26 @@ def main():
                  or "，用于" not in scn)(r["一句话业务场景"])]
     asm("AS-20", "QC I5：场景句逐字句式＋主语∈白名单∪扩充记录（375/375）",
         not bad20, f"违例 {len(bad20)}: {bad20[:5]}")
-    # AS-21（QC I1/R-N25）：模板在册面 L5 行 == S5 在册面真增量去重数，且原因含固定句式
+    # AS-21（QC I1/R-N25，v3 改实例行口径·不归一）：模板 L5 行与 S5 字段源上呈按
+    # (L4, 属性名, 英文字段名) 多重集逐一相等——禁 (L4,属性名) 去重键（键归一会掩盖合并丢行）
     by_tab = {(r["数据库名"], r["表英文名称"]): r for r in s5}
-    reg_keys = set()
+    src_ms = collections.Counter()
     for a in at:
         if a["上呈"] != "是":
             continue
         r = by_tab.get((a["数据库名"], a["表英文名称"]))
-        if r and r["L4在册"] == "在册" and r["终裁L4"]:
-            reg_keys.add((r["终裁L4"], a["L5属性名"]))
+        if r and r["终裁L4"]:
+            src_ms[(r["终裁L4"], a["L5属性名"], a["字段英文名"])] += 1
+    tpl_ms = collections.Counter(
+        (str(r[5]).strip(), str(r[8]).strip(), str(r[9]).strip())
+        for r in tpl_rows if r[1] == "L5新增")
     reg_rows = [r for r in tpl_rows if r[1] == "L5新增" and "仅补录在册未有" in str(r[11] or "")]
-    ok21 = len(reg_rows) == len(reg_keys) and all(
-        "L4 复用在册『" in str(r[11]) and "（在册路径" in str(r[11]) for r in reg_rows)
-    asm("AS-21", "QC I1/R-N25：在册面 L5 行齐备且原因含「L4 复用在册『X』（在册路径…）」固定句式",
-        ok21, f"模板 {len(reg_rows)} vs S5 真增量 {len(reg_keys)}")
-    # AS-22（QC B6/I8）：K 观察项登记齐备（跨域在册实体数==观察项行数）
+    ok21 = (tpl_ms == src_ms
+            and all("L4 复用在册『" in str(r[11]) and "（在册路径" in str(r[11]) for r in reg_rows))
+    asm("AS-21", "QC I1/I14：模板 L5 行与 S5 字段源上呈多重集逐一相等（实例行·不归一）＋在册面原因含固定句式",
+        ok21, f"模板 {sum(tpl_ms.values())} vs 字段源 {sum(src_ms.values())}，"
+              f"差集 {sum(((tpl_ms - src_ms) + (src_ms - tpl_ms)).values())} 键")
+    # AS-22（QC B6/I8，v3 升组合级＋按观察类型过滤）：跨域在册 (L4,失配路径) 组合 100% 登记
     import openpyxl as _ox
     _wb = _ox.load_workbook(os.path.join(C.REPO, C.P_REG4), read_only=True, data_only=True)
     _ws = _wb.worksheets[0]
@@ -208,15 +213,37 @@ def main():
         if _r[1] and _r[0]:
             _p = [x for x in str(_r[0]).split("/") if x and x != "业务数据目录"]
             if _p:
-                _reg.setdefault(str(_r[1]).strip(), set()).add(_p[-1])
+                _reg.setdefault(str(_r[1]).strip(), set()).add("/".join(_p))
     _wb.close()
-    mism = {x["L4逻辑实体"] for x in l4 if x["L4在册"] == "在册"
-            and x["L3业务对象"].split(" ")[0] not in _reg.get(x["L4逻辑实体"], set())}
+    _l3clean = lambda s: str(s or "").split("〔")[0].strip()   # 上游 S5/L4归并表的流程标注（数据准备，非断言归一）
+    mism = {(x["终裁L4"], _l3clean(x["终裁L3"])) for x in s5 if x["L4在册"] == "在册" and x["终裁L4"]
+            and _l3clean(x["终裁L3"]) not in
+            {p.split("/")[-1] for p in _reg.get(x["终裁L4"], set())}}
     obs_f = os.path.join(PROD, "S8_K观察项_在册L4跨域归并_第2.5批.csv")
     obs_rows = rows(obs_f) if os.path.exists(obs_f) else []
-    obs_set = {r.get("在册L4") for r in obs_rows}
-    asm("AS-22", "QC B6/I8：跨域在册 L4 实体 100% 登记 K 观察项",
-        obs_set == mism and os.path.exists(obs_f), f"观察项 {len(obs_set)} vs 不一致实体 {len(mism)}")
+    cross_obs = [r for r in obs_rows if r.get("观察类型") == "跨域归并"]
+    attr_obs = [r for r in obs_rows if r.get("观察类型") == "属性面扩张"]
+    cross_set = {(r.get("关联L4/实体"), r.get("批次判定L3")) for r in cross_obs}
+    asm("AS-22", "QC B6/I8＋v3：跨域 (L4,批次L3) 失配组合 100% 登记（组合级）＋属性面扩张按实体登记（I15）",
+        cross_set == mism and len(attr_obs) > 0,
+        f"跨域 {len(cross_set)} vs 失配组合 {len(mism)}；属性面实体 {len(attr_obs)}")
+    # AS-23（v3 QC I13/R2-1）：模板 L3 列逐格 ∈ 614 在册合法名 且 不含流程标注「〔」（逐字比对，禁归一）
+    reg3_all = set(_reg.keys())  # L4 名集合仅作占位——L3 校验用 614 L3 名集（load_l3_register）
+    reg3_fin = {n for n, (_l1, _l2) in C.load_l3_register().items()}
+    bad23 = sorted({str(r[4]).strip() for r in tpl_rows
+                    if str(r[4]).strip() not in reg3_fin or "〔" in str(r[4])})
+    asm("AS-23", "QC I13：模板 L3 列逐字∈614 在册 L3 名 且 不含「〔」流程标注（0 例外）",
+        not bad23, f"违规值 {len(bad23)}: {bad23[:5]}")
+    # AS-24（v3 QC I14/R-N8）：L5 实例行数 == 字段源上呈数（从 S5 属性级明细现算，禁硬编码目标值）；
+    # 并报告同 (L4,中文名) 重复组数为观测值（不作合并依据——R-N8 断言纪律）
+    n_src = sum(src_ms.values())
+    n_tpl = sum(1 for r in tpl_rows if r[1] == "L5新增")
+    dup_groups = collections.Counter((str(r[5]).strip(), str(r[8]).strip())
+                                     for r in tpl_rows if r[1] == "L5新增")
+    n_dup = sum(1 for v in dup_groups.values() if v > 1)
+    asm("AS-24", "QC I14/R-N8：L5 实例行数 == 字段源上呈数（2,856 由属性级明细现算）"
+                 f"；观测值：同 (L4,中文名) 重复组 {n_dup}（只报告，不合并）",
+        n_tpl == n_src, f"模板 {n_tpl} vs 字段源 {n_src}（=模板 L4新增 {sum(1 for r in tpl_rows if r[1]=='L4新增')}＋L5 实例行 {n_tpl} 总计 {sum(1 for r in tpl_rows if any(x not in (None,'') for x in r))}）")
 
     _write(OUT, md5s)
     nf = sum(1 for x in A if x[2] == "FAIL")
