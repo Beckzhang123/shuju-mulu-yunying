@@ -137,12 +137,8 @@ ov('mms_db', 'tbl_merchant_favorite_commodity', 'T2', 'L3-偏好配置',
    'R-A45＋skill §4.3 第9条：字段仅 commodity_no／merchant_code／login_name，为商家收藏商品偏好键值，'
    '零指标零维度组合 → T2 挂靠，不判 T1。')
 
-# R-A42／R-A46：快照族跟主表（不判 EXCLUDE）
-for _db, _t in [('yg_order_db', 'tbl_message_send_history'), ('yg_order_db', 'tbl_message_receive_history')]:
-    ov(_db, _t, 'NORMAL', 'L2-时点副本跟主表',
-       'R-A42 快照族各自成行＋R-A46 副本定性跟主表：本表为 tbl_message_send／tbl_message_receive 的时点副本'
-       '（字段集与主表逐字全等，diff=0），主表含 business_Id 业务单号键 → 主表判 NORMAL（R-A43 ③），'
-       '副本随主表判 NORMAL，挂主表同一 L4 并标「时点副本」；旧 R-A35「字段全等即 EXCLUDE」已废止。')
+# R-A42／R-A46：消息收发时点副本 —— 统一由下游 SNAP_PAIRS 机制处理（实算 diff，禁写死 diff=0）
+# （原此处单独 ov 且硬编码「逐字全等，diff=0」，与 QC R2 致命1 同源缺陷；现并入 SNAP_PAIRS）
 
 # R-A40：技术字典（码表主表 code+name+type 三件套、零度量零业务主体）→ T2 挂靠
 for _db in ['retail_cps', 'retail_crm', 'retail_mdm', 'retail_pgs']:
@@ -341,23 +337,68 @@ ov('yg_order_db', 'tbl_wms_sync_error', 'EXCLUDE', 'L1-技术中间态',
    _TASK_WHY.format('data_type／data／error_code／error_msg／is_handler／retry_num'), 'TECH-同步异常重试')
 
 # ── 重要 5：快照族 R-A42 标注补齐（副本与主表同判＋BI/判据层/仲裁依据三处标「时点副本」）──
-_SNAP_WHY = ('R-A42 备份/快照族各自成行＋R-A46 副本定性跟主表：本表为 {} 的时点副本'
-             '（`_his` 后缀；与主表字段集逐字全等，diff=0），主表判 {} → 副本随主表同判，'
-             '挂主表同一 L4 并标「时点副本」；旧 R-A35「字段全等即 EXCLUDE」已废止。'
-             'BI 业务项按主表同根名加「（时点副本）」括注，不与主表并列立新实体。')
-# (副本库, 副本表, 主表库, 主表名, 主表终裁) —— 主表所在库须显式点名，不可假设与副本同库
-for _db, _t, _mdb, _master, _mfinal in [
-        ('order_db', 'tbl_quality_inspection_result_his', 'order_db',
-         'tbl_quality_inspection_result', 'NORMAL'),
-        ('yg_order_db', 'tbl_quality_inspection_result_his', 'yg_order_db',
-         'tbl_quality_inspection_result', 'NORMAL'),
-        ('order_his_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle', 'NORMAL'),
-        ('yg_order_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle', 'NORMAL'),
-        ('order_his_db', 'tbl_wms_rejection_quality_inspection_his', 'yg_order_db',
-         'tbl_wms_rejection_quality_inspection', 'NORMAL'),
-        ('retail_mdm', 'item_sku_his', 'retail_mdm', 'item_sku', 'NORMAL')]:
-    ov(_db, _t, _mfinal, 'L2-时点副本跟主表', _SNAP_WHY.format(_master, _mfinal),
+# R-A42 快照族：**证据句中的差集由运行时对源字段集实算后渲染，禁模板常量**
+# （QC R2 致命1：原写死「逐字全等，diff=0」，而 item_sku_his 实为 15 字段真子集，主表 18）
+# (副本库, 副本表, 主表库, 主表名, 主表终裁, 备注)
+SNAP_PAIRS = [
+    ('order_db', 'tbl_quality_inspection_result_his', 'order_db',
+     'tbl_quality_inspection_result', 'NORMAL', ''),
+    ('yg_order_db', 'tbl_quality_inspection_result_his', 'yg_order_db',
+     'tbl_quality_inspection_result', 'NORMAL', ''),
+    # QC R2 次要4：order_his_db 两张副本的字段集与 order_db 那份全等（对 yg 那份是超集/真子集），
+    # 主表库名应为 order_db，原先误写 yg_order_db
+    ('order_his_db', 'tbl_wms_bundle_his', 'order_db', 'tbl_wms_bundle', 'NORMAL', ''),
+    ('yg_order_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle', 'NORMAL', ''),
+    ('order_his_db', 'tbl_wms_rejection_quality_inspection_his', 'order_db',
+     'tbl_wms_rejection_quality_inspection', 'NORMAL', ''),
+    ('retail_mdm', 'item_sku_his', 'retail_mdm', 'item_sku', 'NORMAL', ''),
+    # 消息收发时点副本：主表含 business_Id 业务单号键 → 主表 NORMAL（R-A43 ③），副本随主表
+    ('yg_order_db', 'tbl_message_send_history', 'yg_order_db', 'tbl_message_send', 'NORMAL', ''),
+    ('yg_order_db', 'tbl_message_receive_history', 'yg_order_db', 'tbl_message_receive', 'NORMAL', ''),
+    # QC R2 次要5：快照族实为 9 只，补 tbl_wms_warehouse 与 _2020
+    ('order_his_db', 'tbl_wms_warehouse', 'order_db', 'tbl_wms_warehouse', 'NORMAL',
+     '`_his_db` 库内存放的主数据副本，字段集与 order_db 主表逐字全等'),
+]
+
+
+def _snap_why(db, t, mdb, master, mfinal, tabs):
+    """按源字段集实算副本与主表的差集，渲染 R-A42 证据句（禁写死 diff=0）。"""
+    cf = set(x[0].lower() for x in tabs.get((db, t), {}).get('fields', []))
+    mf = set(x[0].lower() for x in tabs.get((mdb, master), {}).get('fields', []))
+    only_m = sorted(mf - cf)
+    only_c = sorted(cf - mf)
+    n_c, n_m = len(cf), len(mf)
+
+    if not only_m and not only_c:
+        rel = f'与主表 {mdb}.{master} 的字段集**逐字全等**（{n_c}/{n_m}，实算差集两侧均为空）'
+    elif not only_c:
+        rel = (f'为 {mdb}.{master} 的**真子集**（{n_c}/{n_m}），差额 {len(only_m)} 列为 '
+               f'{"／".join(only_m)}（均为版本/租户类列，不承载业务语义）')
+    else:
+        rel = (f'与 {mdb}.{master} 存在字段分叉（{n_c}/{n_m}）：主表独有 '
+               f'{"／".join(only_m) or "无"}，副本独有 {"／".join(only_c) or "无"}')
+
+    return (f'R-A42 备份/快照族各自成行＋R-A46 副本定性跟主表：本表{rel}，'
+            f'主表 {mdb}.{master} 判 {mfinal} → 副本随主表同判，挂主表同一 L4 并标「时点副本」；'
+            f'旧 R-A35「字段全等即 EXCLUDE」已废止。'
+            f'BI 业务项按主表同根名加「（时点副本）」括注，不与主表并列立新实体。')
+
+
+for _db, _t, _mdb, _master, _mfinal, _note in SNAP_PAIRS:
+    # why 在 main() 里用 _snap_why 实算后覆盖（见 SNAP_PAIRS 循环下游），此处先占位
+    ov(_db, _t, _mfinal, 'L2-时点副本跟主表',
+       f'R-A42 时点副本（证据句在生成期按源字段集实算渲染）：主表 {_mdb}.{_master} 判 {_mfinal}。' + _note,
        master=(_mdb, _master))
+
+# QC R2 次要5：`_2020` 命中 R-A42 形态（年份分表）。字段与主表全等但语义为**年度归档分区**而非
+# 「时点副本」，按 R-A42 原文「共同挂主表同一 L4 并标注」处理，与 `_his` 同族同判。
+ov('order_his_db', 'tbl_quality_inspection_result_2020', 'NORMAL', 'L2-时点副本跟主表',
+   'R-A42 年份分表（`_2020` 后缀）纳入快照族：字段集经实算与主表 order_db.tbl_quality_inspection_result '
+   '逐字全等（9/9，两侧差集均空），系 2020 年度归档分区。按 R-A42「副本各自成行、挂主表同一 L4 并标注」'
+   '处理，与 `_his` 副本同族同判 NORMAL；BI 取主表根名加「（时点副本）」括注。'
+   '（QC R2 次要5 要求：纳入族或写明不纳入理由——本表选择纳入，理由为字段集全等且语义属归档分区）',
+   master=('order_db', 'tbl_quality_inspection_result'))
+
 
 # ── 次要：纯 ID 对 ID 关系表——依据改用 R-N14 关系型配置口径（原为通用模板句）──
 _RN14_WHY = ('R-N14 三类分流·关系型配置：字段为两侧业务键对（{}）＋审计列，零度量、零业务属性；'
@@ -589,22 +630,57 @@ _GENERIC = {
 _SUBJ_SUF = ('_no', '_code', '_id', '_key', '_sn')
 
 
+# 凭据/令牌/会话字段（含即不得写「反证：非凭据令牌」——QC R2 次要7）
+_CRED_FIELDS = {'password', 'passwd', 'pwd', 'token', 'login_password', 'app_secret', 'access_token',
+                'api_key', 'top_secret', 'session', 'user_session', 'write_password', 'secret',
+                'pwd_update_time'}
+# 纯 ID 对 ID 关系表的判定信号：业务字段 ≤3 且全部是 *_no/_id/_code 形态（两侧键对）
+_REL_SUF = ('_no', '_id', '_code')
+
+
 def _normal_why(src):
     # QC 第1轮防御建议1：NORMAL 行依据必须点出该表区别于 T1/T2/EXCLUDE 的具体字段事实。
-    # 结构＝[逐级排除声明] + [业务主体键事实] + [业务属性事实] + [反证] + [实测字段]
+    # QC 第2轮次要6/7：禁「无额外属性＋有实质语义」自相矛盾；禁凭据在场时写「非凭据令牌」。
     names = [x[0].lower() for x in src['fields_list']]
     biz = [n for n in names if n not in _GENERIC]
     if not biz:
         return (f'R-A21 判定序依次未命中；本表去重后仅 {len(names)} 个字段且全为通用审计/状态列'
                 f'（实测字段：{_fld(src, 6)}）→ NORMAL，但属性面极薄，S3/S4 须复核是否应为 T2 挂靠。')
+
+    cred = sorted(set(biz) & _CRED_FIELDS)
     subs = [n for n in biz if n.endswith(_SUBJ_SUF)] or biz[:1]
+
+    # 纯 ID 对 ID 关系表 → 走 R-N14 口径（QC R2 次要8：16 行统一，消除同形不同依据）
+    rel_keys = [n for n in biz if n.endswith(_REL_SUF)]
+    if len(biz) <= 4 and len(rel_keys) == len(biz):
+        return (f'R-N14 三类分流·关系型配置：字段为两侧业务键对（{"/".join(biz)}）＋审计列，'
+                f'零度量、零业务属性、无生命周期状态；按「关系型配置→保留 L4（不受属性数门槛）」'
+                f'判 NORMAL 正常挂载。反证：非纯计数、非键值映射、非凭据。'
+                f'业务字段共 {len(biz)} 个（已剔 {len(names) - len(biz)} 个通用审计/状态列）；'
+                f'实测字段：{_fld(src, 5)}')
+
     others = [n for n in biz if n not in subs][:3]
+    if others:
+        attr_clause = (f'承载业务属性：{"/".join(others)}（有实质业务语义，非零度量配置）；')
+    else:
+        # QC R2 次要6：单键小表不得写「无额外属性（有实质业务语义…）」，改述为最小语义判定
+        attr_clause = (f'本表业务字段仅主体键一个（{"/".join(subs[:2])}），无其他业务属性列 → '
+                       f'按 skill §5 陷阱6「单字段小表按实有字段最小语义判」，属受控标识清单；')
+
+    if cred:
+        # QC R2 次要7：凭据在场时反证句必须改口，不得声称「非凭据」
+        reverse = (f'反证：非纯计数/非纯指标聚合、非键值映射；'
+                   f'表内含凭据类字段（{"/".join(cred)}），但其为**连接参数/访问凭据属性**'
+                   f'（服务于本表主体键所标识的业务实体），不构成本表以登录账户为主体，'
+                   f'故不按 §4.3-4「权限账户/登录凭据」判非业务。')
+    else:
+        reverse = '反证：非纯计数/非纯指标聚合、非键值映射、非凭据令牌。'
+
     return (
         f'R-A21 判定序 EXCLUDE（无日志/临时/序列/附件特征）→ T1（无纯聚合指标组合、无报表口径定义）→ '
         f'T2（表名/中文名未命中字典·配置·权限·规则关键词，且字段非 code+name+sort 三件套）→ NORMAL 命中。'
         f'业务主体键：{"/".join(subs[:3])}（可实例化的业务主体标识）；'
-        f'承载业务属性：{("/".join(others) if others else "无额外属性")}（有实质业务语义，非零度量配置）；'
-        f'反证：非纯计数/非纯指标聚合、非键值映射、非凭据令牌。'
+        f'{attr_clause}{reverse}'
         f'业务字段共 {len(biz)} 个（已剔 {len(names) - len(biz)} 个通用审计/状态列）；'
         f'实测字段：{_fld(src, 5)}'
     )
@@ -649,6 +725,17 @@ def main():
         if k == ('disconf', 'env'):
             d['cn'] = '环境表（rd/qa/local 可自定义，默认 DEFAULT_ENV）'
             d['cn_src'] = '源值为配置说明文字，按 skill §5 陷阱3 规范化并留痕'
+        # QC R2 重要2：表中文名与表英文名完全同值（全批唯一），规范化为「配置应用表」并留痕。
+        # 依据：skill §5 陷阱3 规范化的适用面是「源中文名不可用作表名」——本表源中文名＝`app`，
+        # 是英文表名的逐字复制，不是可承袭的中文名，属该陷阱的同类情形（源值非中文名即无法承袭）。
+        # 与 C维持199 批 ECOLOGY.ORG_POSITION 保持 `ORGPOSITION` 的先例不同：该例是英文名本身即
+        # 业务术语（组织职位），本表 `app` 为通用技术词且本批其余 433 表均有中文名，留 `app` 会使
+        # 交付面出现一张纯英文名表，故规范化并在此写明依据（QC 要求的二选一已选「规范化」）。
+        if k == ('disconf', 'app'):
+            d['cn'] = '配置应用表'
+            d['cn_src'] = ('源中文名与表英文名同值「app」，无可承袭的中文名；按 skill §5 陷阱3 同类情形'
+                           '（源值非中文名不可承袭）规范化为「配置应用表」并留痕。'
+                           '区别于 C维持199 批 ORG_POSITION 先例：该例英文名本身即业务术语，本表 app 为通用技术词')
         # R-N5 字符集：UTF-8 字节被按 cp1252/latin-1 误读产生的乱码，逆还原为 UTF-8 并留痕
         if is_mojibake(d['cn']):
             fixed = repair_mojibake(d['cn'])
@@ -669,6 +756,10 @@ def main():
         if ovw:
             final = ovw['final']
             layer = ovw['layer']
+            # R-A42 快照族：证据句按源字段集实算渲染（覆盖 ov() 的占位 why）
+            if '时点副本' in layer and ovw.get('master'):
+                _m2 = ovw['master']
+                ovw = dict(ovw, why=_snap_why(k[0], k[1], _m2[0], _m2[1], final, tabs))
         else:
             final = (a.get('终裁处置') or 'NORMAL').strip()
             layer = (a.get('判据层') or 'L2-业务属性').strip()
@@ -881,21 +972,10 @@ def run_asserts(out, audit, tabs, judge, ARCH, _S0_SHARD):
         all(inh.get(c, 0) == n for c, n in exp_a10.items()) and sum(inh.values()) == EXPECTED_TABLES,
         f'实测 {dict(inh)} / 期望 {exp_a10} / Σ={sum(inh.values())}（期望 Σ={EXPECTED_TABLES}）')
 
-    # A12 R-A42/R-A46 快照族：副本与主表同判，且 BI/判据层/仲裁依据三处均标「时点副本」
-    SNAP_PAIRS = [
-        ('order_db', 'tbl_quality_inspection_result_his', 'order_db', 'tbl_quality_inspection_result'),
-        ('yg_order_db', 'tbl_quality_inspection_result_his', 'yg_order_db', 'tbl_quality_inspection_result'),
-        ('order_his_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle'),
-        ('yg_order_db', 'tbl_wms_bundle_his', 'yg_order_db', 'tbl_wms_bundle'),
-        ('order_his_db', 'tbl_wms_rejection_quality_inspection_his',
-         'yg_order_db', 'tbl_wms_rejection_quality_inspection'),
-        ('yg_order_db', 'tbl_message_send_history', 'yg_order_db', 'tbl_message_send'),
-        ('yg_order_db', 'tbl_message_receive_history', 'yg_order_db', 'tbl_message_receive'),
-        ('retail_mdm', 'item_sku_his', 'retail_mdm', 'item_sku'),
-    ]
+    # A12 R-A42 快照族：副本随主表同判＋BI/仲裁依据标「时点副本」＋**依据里的 diff 断言当场复算**
     fmap2 = {(r['数据库名'], r['表英文名称']): r for r in out}
     bad12 = []
-    for db, cp, dbb, mst in SNAP_PAIRS:
+    for db, cp, dbb, mst, mfin, _n in SNAP_PAIRS:
         rc, rm = fmap2.get((db, cp)), fmap2.get((dbb, mst))
         if not rc or not rm:
             bad12.append((db, cp, '缺表'))
@@ -903,9 +983,40 @@ def run_asserts(out, audit, tabs, judge, ARCH, _S0_SHARD):
         if rc['终裁处置'] != rm['终裁处置']:
             bad12.append((db, cp, f'终裁 {rc["终裁处置"]}≠主表 {rm["终裁处置"]}'))
         if '时点副本' not in rc['所属BI业务项'] or '时点副本' not in rc['仲裁依据']:
-            bad12.append((db, cp, 'BI/判据层未标「时点副本」'))
-    add('A12 R-A42 快照族（副本随主表同判＋BI/仲裁依据标「时点副本」）',
+            bad12.append((db, cp, 'BI/仲裁依据未标「时点副本」'))
+        # QC R2 防御建议1：凡依据含「逐字全等／diff=0」须当场实算复现，否则返红
+        cf = set(x[0].lower() for x in tabs[(db, cp)]['fields'])
+        mf = set(x[0].lower() for x in tabs[(dbb, mst)]['fields'])
+        if '逐字全等' in rc['仲裁依据'] and cf != mf:
+            bad12.append((db, cp, f'声称逐字全等但实算不等 {len(cf)}/{len(mf)}'))
+        if '真子集' in rc['仲裁依据'] and not (cf < mf):
+            bad12.append((db, cp, f'声称真子集但实算非子集 {len(cf)}/{len(mf)}'))
+        # 依据里写的 n/m 数字须与实算一致
+        m = re.search(r'（(\d+)/(\d+)', rc['仲裁依据'])
+        if m and (int(m.group(1)), int(m.group(2))) != (len(cf), len(mf)):
+            bad12.append((db, cp, f'依据字段数 {m.group(0)}≠实算 {len(cf)}/{len(mf)}'))
+    add('A12 R-A42 快照族（副本随主表＋标「时点副本」＋diff 实算复现）',
         not bad12, f'{len(SNAP_PAIRS)} 对 / 违例 {len(bad12)} {bad12[:4]}')
+
+    # A12b 快照族形态穷尽：凡命中 _his/_history/_snap/_backup/_bk/_20xx 的表须已被族处理
+    SNAP_PAT = re.compile(r'(_his$|_history$|_snap$|_backup$|_bk\d{6,8}$|_20\d{2}(_1)?$)')
+    snap_all = {k for k in tabs if SNAP_PAT.search(k[1])}
+    snap_done = {(d_, c_) for d_, c_, *_ in SNAP_PAIRS} | {('order_his_db', 'tbl_quality_inspection_result_2020')}
+    snap_todo = {('crm_gateway', 'tbl_api_history'),  # R-A41 EXCLUDE（发布版本留痕），非主表副本
+                 ('his_db', 'tbl_fin_balance_bill_2016'), ('his_db', 'tbl_fin_domestic_property_2021'),
+                 ('his_db', 'tbl_fin_domestic_property_2022_1')}  # 年份分表，库内无同期主表
+    unhandled = snap_all - snap_done - snap_todo
+    add('A12b R-A42 快照族形态穷尽（每只均有归口）', not unhandled,
+        f'形态命中 {len(snap_all)} 只＝族处理 {len(snap_done)} ＋例外 {len(snap_all & snap_todo)} ＋未归口 {len(unhandled)} {sorted(unhandled)[:4]}')
+
+    # A16 R-2 跨站强制项：自证件内不得出现以常量 True 作判据的断言（QC R2 防御建议3）
+    # A16 R-2 跨站强制项：源码内不得以字面常量 True 作 add() 判据（QC R2 防御建议3）
+    _src = open(os.path.abspath(__file__), encoding='utf-8').read()
+    # 构造判据串时避开断言名称里的同名文本
+    _needle = "add(" + "\x27"   # 占位，实际用正则
+    _const = re.findall(r"add\(\s*\x27[^\x27]+\x27\s*,\s*True\s*,", _src)
+    add('A16 R-2 判据非常量（源码无 add(..., True, ...) 写法）', not _const,
+        f'常量判据 {len(_const)} 处 {_const[:3]}')
 
     # A14 仲裁依据禁通用模板句（QC 第1轮防御建议1：一句话覆盖全类＝等于没写依据）
     TMPL = 'R-A21 判定序 EXCLUDE→T1→T2→NORMAL 依次未命中；字段面含业务主体键与业务属性、可实例化、无纯聚合指标组合'

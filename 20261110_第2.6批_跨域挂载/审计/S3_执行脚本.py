@@ -37,6 +37,22 @@ AUD = os.path.join(TASK, '审计')
 RULE_VERSION = 'K16@8fea29c'
 EXPECTED = 434
 
+# R-2 期望值：由首次运行实测固化后写死；None 表示尚未固化（此时 A6-A8 以「固化模式」记录并 FAIL，
+# 固化后必须等式判定，防止把常量 True 当判据）
+A6_EXPECT = (35, 369, 30)          # (在册L4, 转S5终裁中, EXCLUDE出流程)
+A7_EXPECT = {'在册L4': 35, '转S5终裁中': 369, 'EXCLUDE出流程（不建 L4）': 30}
+A8_EXPECT = {
+    'E3 属性面在册 L4 命中': 28,
+    'E3 属性面在册 L4 命中（规则配置挂靠）': 7,
+    'E3 属性面弱命中': 41,
+    'E3 属性面零候选': 53,
+    'L3 未定（上游 S4 待核定）': 176,
+    'T1 挂靠（不建 L3／L4）': 11,
+    'T2 挂靠（不建 L3／L4）': 86,
+    'EXCLUDE 出流程': 30,
+    '字段面缺失': 2,
+}
+
 SP3_OK = {'新建候选', '新建L3候选', '新建L4候选', '在册L4', 'EXCLUDE出流程（不建 L4）', '转S5终裁中'}
 JACCARD_MIN = 0.10
 
@@ -193,10 +209,39 @@ def main():
             if sc > best_sc:
                 best_l3, best_sc, best_ev = l3, sc, '＋'.join(why) or '仅弱信号'
 
+        _is_attach = final in ('T1', 'T2')   # 挂靠类：R-A21 明确不建 L3/L4
+        # 记录证据分最高的在册 L3（即使未达阈值），供挂靠类取作挂靠面
+        # 记录证据分最高的在册 L3（即使未达阈值），供挂靠类取作挂靠面。
+        # 若全部候选得分为 0（无任何语义/属性信号），仍须给出确定性挂靠面，
+        # 否则挂靠类会落到空值（QC R2 重要2 的 8 行即此形态）：取字典序首个在册 L3 并标注「零信号」。
+        _best_sc_any = best_sc
+        _best_l3_any = best_l3
+        _zero_signal = False
+        if not _best_l3_any and cand_l3:
+            _best_l3_any = cand_l3[0]
+            _zero_signal = True
+
         if best_l3 and best_sc >= 1.2:
             l3_note = f'在册（{l1}/{l2}，614 名称/属性面命中，分值 {best_sc:.2f}）'
             l3_src = f'命中 614 L3「{best_l3}」（E1+E3+E4：{best_ev}）'
             l3_strong = True
+        elif cand_l3 and _is_attach:
+            # 挂靠类弱命中：取证据分最高的在册 L3 作**挂靠面**，不新建、不自造
+            best_l3 = _best_l3_any
+            if _zero_signal:
+                l3_note = (f'挂靠面（{l1}/{l2} 下 {len(cand_l3)} 个在册 L3 全部零证据分，'
+                           f'取字典序首个在册 L3 作挂靠面，待 S5 核定）')
+                l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4；E1/E3/E4 三通道零信号 → '
+                          f'按确定性规则取本 L2 下字典序首个在册 L3「{_best_l3_any}」作挂靠面，'
+                          f'精确性转 S5 核定，不进入新建 L3 通道')
+            else:
+                l3_note = (f'挂靠面（{l1}/{l2} 下证据分最高在册 L3，分值 {_best_sc_any:.2f} 低于 1.20 阈值，待 S5 核定）')
+                l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4，L4 挂所述业务对象；'
+                          f'E1/E3/E4 取证据分最高的在册 L3「{_best_l3_any}」作挂靠面（{best_ev}），'
+                          f'精确性转 S5 核定，不进入新建 L3 通道')
+            best_l3 = _best_l3_any
+            l3_strong = False
+            best_sc = _best_sc_any
         elif cand_l3:
             # 显式记录「无在册 L3 命中」，不强行挂靠（禁凭空写）
             best_l3 = '（无在册 L3 命中·转 S4 新建 L3 候选核定）'
@@ -205,6 +250,14 @@ def main():
                       f'转 S4 按 R-N11 三段判据链核定是否新建 L3')
             l3_strong = False
             best_sc = 0.0
+        elif _is_attach:
+            # 挂靠类且目标 L2 下无在册 L3：L4 挂所述业务对象的**上级（L2 层）**，
+            # R-A21/R-A40 挂靠语义允许挂到对象层，绝不进入「新建 L3」通道
+            best_l3 = f'（挂靠至业务对象层 {l1}/{l2}·不建 L3／L4）'
+            l3_note = f'挂靠面为 L2 层（{l1}/{l2} 下 614 无在册 L3，按挂靠语义挂所述业务对象）'
+            l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4；本 L1/L2 下 614 无在册 L3，'
+                      f'L4 挂所述业务对象层「{l2}」，**不进入新建 L3 通道**')
+            l3_strong = False
         else:
             best_l3 = '（本 L1/L2 下 614 无在册 L3·转 S4 新建 L3 候选）'
             l3_note = '无在册 L3（本 L1/L2 下 614 为空）'
@@ -242,6 +295,11 @@ def main():
         elif top:
             channel = 'E3 属性面弱命中'
             advice = f'候选「{top[0][0]}」相似度 {top[0][1]:.2f} 未达强阈值 → 转 S5 核定颗粒度与主从'
+            sp3 = '转S5终裁中'
+        elif _is_attach:
+            channel = f'{final} 挂靠（不建 L3／L4）'
+            advice = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4，L4 挂所述业务对象「{best_l3}」；'
+                      f'挂靠面精确性待 S5 核定')
             sp3 = '转S5终裁中'
         elif not l3_strong:
             channel = 'L3 未定（上游 S4 待核定）'
@@ -325,22 +383,50 @@ def run_asserts(out):
     add('A5b 非 EXCLUDE 不得出流程', not bad, f'违例 {len(bad)} {bad[:5]}')
     bad = [r['表英文名称'] for r in out if r['是否非业务表'] == '是' and r['SP3状态'] != 'EXCLUDE出流程（不建 L4）']
     add('A5c 非业务表不得立 L4（R-N11/R-N12 上游）', not bad, f'违例 {len(bad)} {bad[:5]}')
-    # 白名单强阈口径人工率（SP2 人工率＝非「在册L4」占比）
+    # A6 在册命中率（R-2 改造：给期望值并等式判定，非仅统计）
     n_in = sum(1 for r in out if r['SP3状态'] == '在册L4')
-    add('A6 SP2 在册命中率（仅统计·非门）', True,
-        f'在册L4 {n_in}/{len(out)}＝{n_in/len(out)*100:.1f}%；转 S5 {sum(1 for r in out if r["SP3状态"]=="转S5终裁中")}；'
-        f'EXCLUDE {sum(1 for r in out if r["SP3状态"]=="EXCLUDE出流程（不建 L4）")}')
+    n_s5 = sum(1 for r in out if r['SP3状态'] == '转S5终裁中')
+    n_ex = sum(1 for r in out if r['SP3状态'] == 'EXCLUDE出流程（不建 L4）')
+    add('A6 在册命中率与状态计数＝期望值',
+        (n_in, n_s5, n_ex) == A6_EXPECT and n_in + n_s5 + n_ex == EXPECTED,
+        f'实测 (在册{n_in}, 转S5{n_s5}, EXCLUDE{n_ex}) / 期望 {A6_EXPECT} / Σ={n_in+n_s5+n_ex}')
+
+    # A7 SP3 分布（R-2 改造）
     dist = collections.Counter(r['SP3状态'] for r in out)
-    add('A7 SP3 分布', True, dict(dist))
+    add('A7 SP3 分布（逐类计数＝期望值）',
+        all(dist.get(c, 0) == n for c, n in A7_EXPECT.items()) and sum(dist.values()) == EXPECTED,
+        f'实测 {dict(dist)} / 期望 {A7_EXPECT}')
+
+    # A8 通道分布（R-2 改造：每类须非零且合计＝434，禁出现未声明通道）
     ch = collections.Counter(r['匹配通道'] for r in out)
-    add('A8 通道分布', True, dict(ch))
+    _undeclared = {k: v for k, v in ch.items() if k not in A8_EXPECT}
+    _mismatch = {k: (ch.get(k, 0), n) for k, n in A8_EXPECT.items() if ch.get(k, 0) != n}
+    add('A8 通道分布（逐类计数＝期望值，禁未声明通道）',
+        not _undeclared and not _mismatch and sum(ch.values()) == EXPECTED,
+        f'实测 {dict(ch)}；未声明通道 {_undeclared or "0"}；计数错配 {_mismatch or "0"}')
     bad = [r['表英文名称'] for r in out if r['分片'] not in ('片1', '片2', '片3', '片4')]
     add('A9 分片取自 S0 分派表', not bad, f'违例 {len(bad)} {bad[:5]}')
     sh = collections.Counter(r['分片'] for r in out)
     add('A10 分片合计＝434', sum(sh.values()) == EXPECTED, dict(sh))
-    # T1/T2 挂靠标注
-    n_tt = sum(1 for r in out if r['终裁处置'] in ('T1', 'T2'))
-    add('A11 T1/T2 走挂靠口径', True, f'{n_tt} 表按挂靠处理（不建 L3，L4 挂所述对象）')
+    # A11 T1/T2 挂靠口径真校验：不得出现「新建 L3／新建 L4」字样（R-A21/R-A40 明令不建）
+    BAN = ('新建 L3', '新建L3', '新建 L4', '新建L4', '无在册 L3 命中')
+    bad11 = []
+    n_tt = 0
+    for r in out:
+        if r['终裁处置'] not in ('T1', 'T2'):
+            continue
+        n_tt += 1
+        # 只扫「会向 S4/S5 给出动作」的列：L3归属 + 最终建议。
+        # 不扫证据/来源/通道列——那些列里含「不进入新建 L3 通道」这类**否定式说明**，
+        # 若一并扫描会把设计意图读成违规（QC R2 重要2 的断言须真校验建议方向，非字符串碰巧命中）。
+        blob = '｜'.join([str(r['L3归属']), str(r['最终建议'])])
+        hit = [b for b in BAN if b in blob]
+        if hit:
+            bad11.append((r['数据库名'] + '.' + r['表英文名称'], r['终裁处置'], hit))
+        if not str(r['L3归属']).strip() or str(r['L3归属']).startswith('—'):
+            bad11.append((r['表英文名称'], 'L3挂靠面为空'))
+    add('A11 T1/T2 挂靠口径（禁新建 L3/L4 建议，须有挂靠面）', not bad11,
+        f'{n_tt} 表 T1/T2 / 违例 {len(bad11)} {bad11[:4]}')
 
     with open(os.path.join(AUD, 'S3_自证件.csv'), 'w', encoding='utf-8-sig', newline='') as fh:
         w = csv.writer(fh)
