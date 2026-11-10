@@ -399,14 +399,14 @@ def main():
                 for k, v in sorted(grp.items()) if len(v) > 1]
     a5b_diff = [r for r in adj_rows if r["差异类型"] == "中文名不一致"]
 
-    # ---- 9. 分卷（L4 行全进卷1；序号跨卷连续；每卷≤499）----
+    # ---- 9. 分卷（L4 行全进卷1；*序号各卷自 1 起连续·S9 B4 同口径；每卷≤499）----
     total = len(l4_rows) + len(l5_rows)
     n_vol = (total + CAP - 1) // CAP
-    vols, seq = [], 0
+    vols = []
     pool = l4_rows + l5_rows
     for vi in range(n_vol):
         chunk = pool[vi * CAP:(vi + 1) * CAP]
-        rows12, start = [], seq
+        rows12, seq = [], 0   # 各卷复位：*序号是模板内序号非全局编号（MUL-220 M2）
         for x in chunk:
             seq += 1
             if "_tab" in x:      # L4新增行
@@ -420,8 +420,9 @@ def main():
     assert_eq("A13h", "L5新增行数＝1377−231−转人工", 1377 - 231 - len(escalate), n_l5)
     assert_eq("A13i", "闭合：L5交付+转人工+不挂载", 1377, n_l5 + len(escalate) + 231)
     assert_eq("A13j", "闭合：挂载实例+EXCLUDE实例", 76, n_l4tab + sum(len(d["dbs"]) for t, d in tabs.items() if d["l4"] in old_l4s) + 9)
-    assert_eq("A15a", "序号跨卷连续 1..N", list(range(1, total + 1)),
-              [r[0] for v in vols for r in v])
+    assert_eq("A15a", "序号各卷自 1 起连续（逐卷 1..len(卷)·与 S9 B4 同源同口径）",
+              [list(range(1, len(v) + 1)) for v in vols],
+              [[r[0] for r in v] for v in vols])
 
     # ---- 10. 写件 ----
     PROD.mkdir(exist_ok=True)
