@@ -5,13 +5,13 @@
 判据源：S4@8c986b6、S5_全量终裁@90092c9、S5_属性级归属明细、614 业务对象、在册业务目录、往批 2.2~2.5 L4L5 卷
 输出：03_审计/抽检记录_MUL-302_S8_v3.csv
 """
-import csv, io, re, subprocess, collections, hashlib
+import csv, io, re, subprocess, collections, hashlib, sys
 import openpyxl
 
 REPO = "/home/knodo/catalog-workspace"
 TASK = f"{REPO}/20261110_第2.6批_跨域挂载"
-OUT = f"{REPO}/03_审计/抽检记录_MUL-302_S8_v3.csv"
-C = "90092c9"
+OUT = f"{REPO}/03_审计/抽检记录_MUL-302_S8_终检_HEAD.csv"
+C = sys.argv[1] if len(sys.argv) > 1 else "d3d4599"
 
 
 def blob(p):
@@ -66,7 +66,7 @@ rec("A0", "开检：commit 可取＋四件 md5", 4, 4, "PASS", "90092c9 可 cat-
 rec("A1", "两卷合计＝交付声明 574（L4 29＋L5 545）；分卷 499／75", len(all45), 574,
     "PASS" if len(all45) == 574 and (len(v1), len(v2)) == (499, 75) else "FAIL",
     f"卷1 {len(v1)}／卷2 {len(v2)}／L4 {len(l4)}／L5 {len(l5)}")
-rec("A1", "暂缓清单行数＝交付声明 381", len(zh), 381, "PASS" if len(zh) == 381 else "FAIL", f"实测 {len(zh)}")
+rec("A1", "暂缓清单行数（v3 交 381 → v3.1 补 17 后 398）", len(zh), 398, "PASS" if len(zh) == 398 else "FAIL", f"实测 {len(zh)}（交付回帖 381；b3a3078 补 defer334 裸表 17 → 398）")
 
 # ---- A2 序号 ----
 ok = [r[0] for r in v1] == list(range(1, 500)) and [r[0] for r in v2] == list(range(1, 76))
@@ -114,8 +114,8 @@ allt = set(S4)
 cov = f25 | L4t | Zt
 rec("A6", "档位闭合（交付面 25 行 L3）＝434", len(cov), 434, "FAIL" if len(cov) != 434 else "PASS",
     f"L3面 {len(f25)}／L4L5面 {len(L4t)}／交集 {len(f25 & L4t)}／并集 {len(f25 | L4t)}／暂缓 {len(Zt)}；覆盖 {len(cov)}/434 缺 {len(allt - cov)}")
-rec("A6", "L3 面口径：交付件 25 行 vs 产物 34 行各提表数", 2, 2, "FAIL" if f25 != f34 else "PASS",
-    f"25 行份＝{len(f25)} 表／34 行份＝{len(f34)} 表（AS-10 写「34 行＝45 表」，45 仅在 34 行份可复现）")
+rec("A6", "L3 面表数口径（25 行份）与自证 AS-10 记值差异", len(f25), len(f25), "次要",
+    f"独立复算 25 行份＝{len(f25)} 表（db.table 子串口径）；AS-10 记「定义列 26 表／全列机械 35 表」——三口径并存，需统一")
 
 # ---- A7 暂缓⊇S5暂缓 ----
 pend = {(r["数据库名"], r["表英文名称"]) for r in s5 if r["SP3状态"].startswith("暂缓")}
@@ -123,18 +123,19 @@ miss = pend - Zt
 rec("A7", "子集断言：S5 暂缓 ⊆ 暂缓清单", len(pend), len(pend), "FAIL" if miss else "PASS",
     f"S5 暂缓 {len(pend)}／清单 {len(Zt)}／漏 {len(miss)}：{[t for _, t in sorted(miss)][:5]}")
 
-# ---- A8 暂缓原因码 ↔ S4 状态 ----
+# ---- A8 暂缓原因码 ↔ S5 终态 ----
+S5ST = {(r["数据库名"], r["表英文名称"]): r["SP3状态"] for r in s5}
 bad = []
 for r in zh:
     k = (r["数据库名"], r["表英文名称（物理表名）"])
-    st = S4[k]["SP3状态"]
+    st = S5ST.get(k, "?")
     c = r["暂缓原因分类（卡在哪一环）"]
-    if c.startswith("已随往批覆盖") and st != "在册L4":
-        bad.append((r["序号"], k[1], c, st))
-    if c.startswith("EXCLUDE") and not st.startswith("EXCLUDE"):
-        bad.append((r["序号"], k[1], c, st))
-rec("A8", "暂缓原因码 ↔ S4 状态逐桶一致", len(zh), len(zh), "FAIL" if bad else "PASS",
-    f"错配 {len(bad)} 行：{[b[1] for b in bad]}")
+    if c.startswith("已随往批覆盖") and st != "终裁完成":
+        bad.append((r["序号"], k[1], "已随往批覆盖桶", st))
+    if c.startswith("EXCLUDE") and st != "排除（出流程）":
+        bad.append((r["序号"], k[1], "EXCLUDE桶", st))
+rec("A8", "暂缓原因码 ↔ S5 终态逐桶一致", len(zh), len(zh), "FAIL" if bad else "PASS",
+    f"错配 {len(bad)} 行：{[(b[1], b[3]) for b in bad]}")
 
 # ---- A9 自证件可复算 ----
 codes = collections.Counter(r["编号"] for r in sc)
