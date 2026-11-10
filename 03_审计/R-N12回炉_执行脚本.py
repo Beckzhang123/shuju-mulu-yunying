@@ -246,7 +246,7 @@ def build(batch, batch_dir, volumes, s6_entities):
         for db, tb in inst:
             v = s2.get((db, tb))
             if v:
-                d = v.get("终裁处置") or v.get("处置类(R-A21)", "")
+                d = v.get("终裁处置") or v.get("处置类(R-A21)") or "该列不存在"
                 s2v.append(f"{db}.{tb}：是否非业务表={v.get('是否非业务表')}／处置类={d}／BI={v.get('所属BI业务项','')}")
             for r in s3.get(tb, []):
                 if r["数据库名"].strip() == db:
