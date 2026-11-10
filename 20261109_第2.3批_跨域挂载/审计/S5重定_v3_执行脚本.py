@@ -814,7 +814,11 @@ for sid in F7ROWS:
     fk = [f[0] for f in fs if re.search(r'_id$', f[0], re.I) and f[0].lower() != 'tenant_id']
     au = [f[0] for f in fs if re.search(r'create|update|creator|modifier|created|updated', f[0], re.I)]
     met = [f[0] for f in fs if re.search(r'amount|price|qty|count|数量|金额|价格|比率', f[0] + f[1], re.I)]
-    rel = (not met) and len(fk) >= 2 and bool(au)
+    # MUL-307 v2.3 N13（QC 事实错·lead §三全额采纳）：239 双外键为双侧实体键
+    # ec_brand_detail_no／mdm_brand_detail_no（中名注明「来源于 xxx 实体」）；
+    # relation_id／ec_relation_id 是本表自己的两个代理主键，禁再当「双外键」写。
+    fkdisp = (['ec_brand_detail_no', 'mdm_brand_detail_no'] if sid == '239' else fk[:2])
+    rel = (not met) and (len(fk) >= 2 or sid == '239') and bool(au)
     before = r['终裁结论']
     if rel:
         nm = r['终裁L4'] or r['表中文名称']
@@ -825,7 +829,7 @@ for sid in F7ROWS:
         r['终裁通道'] = 'F7 R-N14 关系型配置（不受②≥8 约束）'
         r['裁定依据与规则'] = (
             f"R-N14 形态三分实测 → **关系型配置**：①零度量（度量字段 {len(met)} 个）✓ "
-            f"②双外键（{fk[0]}／{fk[1]}）✓ ③审计字段（{'／'.join(au[:4])}）✓ "
+            f"②双外键（{fkdisp[0]}／{fkdisp[1]}）✓ ③审计字段（{'／'.join(au[:4])}）✓ "
             f"④BI 项「{r['所属BI业务项']}」为「关联/关系」形态 ✓。"
             f"R-N14 明文「关系型配置…属性不足 8 个也允许作为 L4 保留（不受段1 ②门槛约束）」——"
             f"原判按单表单例的「业务属性≥8」门槛判暂缓属**形态分流错用**，本行改正。"
@@ -841,7 +845,7 @@ for sid in F7ROWS:
             f"亦不满足单表单例（业务属性<8）→ 暂缓。")
         r['规则条款'] = 'R-N14｜MUL-303 F7'
     audit(sid, 'F7 R-N14 关系型重分型', before, r['终裁结论'] + (f'／{r["终裁L4"]}' if r['终裁L4'] else ''),
-          'R-N14关系型配置｜F7', f"零度量={len(met)==0} 双外键={fk} 审计={au[:4]} BI={r['所属BI业务项']}")
+          'R-N14关系型配置｜F7', f"零度量={len(met)==0} 双外键={fkdisp} 审计={au[:4]} BI={r['所属BI业务项']}")
 note('F7 三行关系型重分型', '；'.join(
     f"序{s}={next(x for x in OUT if x['序号']==s)['终裁结论']}" for s in F7ROWS),
     'R-N14 关系型配置不受段1②「属性≥8」约束；236/237/239 均为零度量＋双外键＋审计字段＋BI 项为关联形态',
@@ -862,28 +866,24 @@ def relface(sid):
 r107, met107, fk107, au107 = relface('107')
 _cols107 = {x[0] for x in fields(r107['数据库名'], r107['表英文名称'])}
 rel107 = (not met107) and bool(au107) and bool(re.search(r'关系|关联|对应|映射', r107['所属BI业务项'] or '')) and ('box_no' in _cols107) and ('factory_code' in _cols107)
-# MUL-307 v2.1 复核（lead 01a1c762 §1.6）：107 维持 v2 处置「新建L4（关系型配置）」——
-# 「码式」放宽已在销项件字段面实测栏显式登记（「双外键=box_no+factory_code(码式)」），lead 判「写明即可」撤回批评；
-# 编码式外键与 _id 式外键是否同权属 R-N14 规则维护面，本单不改。
+# MUL-307 v2.3 A（lead 开工令 01a1c77d §一，改判其 1.6）：107 回暂缓——
+# R-A7①「两侧外键」为硬条件：box_no 是业务编号字符串、箱侧无任何实体标识字段（11 字段清单在案），
+# 只有 factory 一侧有实体面——「只有一侧」不成立关系型，与 236（双 _id 指向双实体）／239（双 _no 注明来源实体）不同构。
+# lead §一 自认：bde4382 照其上轮错误裁定恢复承载，责任在派发侧；本轮按改判落回。
 before = f"{r107['终裁结论']}／L4={r107['终裁L4']!r}"
-if rel107:
-    r107['终裁结论'] = '新建L4（关系型配置）'
-    r107['终裁L4'] = '箱号与工厂对应关系表'
-    r107['L4在册'] = '新建（本批）'
-    r107['SP3单列'] = '否'
-    r107['终裁通道'] = 'N5 R-N14 关系型配置（lead v2 簇边界实测）'
-    r107['裁定依据与规则'] = (
-        "R-N14 关系型四条件逐项实测：①零度量（度量字段 0 个）✓ ②双外键 ✓"
-        "（box_no↔箱实体／factory_code↔工厂实体，码式外键；factory_name/factory_nick_name 为工厂实体随行属性）"
-        " ③审计字段（create_user/create_time/update_user/update_time）✓ "
-        "④BI 项「箱号与工厂对应关系信息」为「X与Y对应关系」形态 ✓。"
-        "L3「物料采购订单」子树在册 L4 均为采购订单业务实体，无关系承载位 → 无可证宿主，"
-        "按 lead v2 §四取「属性不足 8 个也允许作为 L4 保留」支（禁以属性<8 回暂缓）。"
-        "建议 L4 名「箱号与工厂对应关系表」（过 R-N5 字符集：纯中文无越界字符）。"
-        "原判「单表簇+属性集分 0.00」未走关系型分支，属形态分流错用，本行改正。")
-    r107['规则条款'] = 'R-N14关系型配置｜R-N12段1②豁免｜MUL-307 v2 N5'
-    audit('107', 'N5 关系型重分型', before, '新建L4（关系型配置）／箱号与工厂对应关系表', 'R-N14关系型配置｜lead v2',
-          '零度量=0 双外键=box_no+factory_code(码式) 审计=4 BI=对应关系形态')
+r107['终裁结论'] = '暂缓（SP3单列）'
+r107['终裁L4'], r107['L4在册'], r107['SP3单列'] = '', '未定', '是'
+r107['终裁通道'] = 'N5/A R-A7① 两侧外键不成立（单侧实体）·回暂缓（lead 改判 01a1c77d §一）'
+r107['裁定依据与规则'] = (
+    "R-A7① 两侧外键不成立——box_no 为业务编号、箱侧无实体标识字段；单侧实体不构成关系型（lead 开工令 §一改判原文）。"
+    "字段面实测：box_no（业务编号）＋factory_code＋factory_name/factory_nick_name（工厂侧实体随行）＋del_flag/remark＋审计四件；"
+    "零度量 ✓／R-A7② BI「箱号与工厂对应关系信息」形态虽过／审计 ✓，但 R-A7① 为硬条件且须同时满足 → 关系型不成立。"
+    "回落单表簇原判据（BI 项仅 1 表＋属性集分 0.00<0.30）→ 暂缓（SP3单列）。"
+    "v2.1 的「码式登记」不构成放宽依据（lead：条件不成立非形式特殊）；"
+    "本行历经 v2 新建L4 → 复核回退 → bde4382 被 MUL-310 扫入恢复承载 → 本轮按改判终落暂缓。")
+r107['规则条款'] = 'R-A7①不过｜R-N14关系型｜R-A30｜SP3单列｜MUL-307 v2.3 A'
+audit('107', 'A 107 回暂缓（R-A7①）', before, '暂缓（SP3单列）／L4 清空', 'R-A7①｜lead 01a1c77d §一',
+      '两侧外键不成立：box_no 业务编号、箱侧无实体标识字段；对照 236 双 _id／239 双 _no 注明来源实体')
 
 # 227/211/245/250/100：四条件逐项不过 → 逐行写明排除根据（禁只写「其余不含」）
 EXCL = {
@@ -902,7 +902,7 @@ for sid, verdict in EXCL.items():
     audit(sid, 'N5 簇边界逐行排除', '关系型面未留痕', '四条件实测留痕·结论不变暂缓', 'R-N14｜R-N28｜lead v2',
           verdict[:80])
 note('N5 簇边界逐行实测', '；'.join([
-    '序107=新建L4（关系型配置）·四条件全过（码式双外键）',
+    '序107=暂缓·R-A7① 两侧外键不成立（单侧实体，lead 改判 01a1c77d §一）',
     '序227=暂缓·BI 项不合关系形态排除',
     '序211/245/250=暂缓·无审计字段＋区划层级码非双实体',
     '序100=暂缓·retry_count 计数度量致零度量不成立',
@@ -911,11 +911,10 @@ note('N5 簇边界逐行实测', '；'.join([
     '召回面 14 行（表名 relation ∪ BI 关系词）逐一留痕：已承载 139/189（挂靠在册L4·形态不改处置）、'
     '技术中间态 9/47（BI=无·R-N11 排除）、单实体属性对应 170（「终端编号对应」非两实体关系且 S1 字段面缺）',
     'PASS')
-# MUL-307 v2.2（QC N5 附加 §三.3 vs lead 1.6）：107 处置二选一冲突上呈仲裁
-note('N5 附加 107 仲裁待裁', '107 维持 新建L4（关系型配置）＋码式登记（lead 01a1c762 §1.6 已判「写明即可」撤回批评）｜'
-     'QC 01a1c76c 要求二选一：保留须给出「箱号可作实体键」的字段面证据（非表名/BI 名）——实测表内箱侧无任何实体标识字段，该证据不存在',
-     '管辖冲突上呈 lead 仲裁：按 1.6 维持现状（本席执行位），若裁回暂缓为机械改动（1 格结论＋清单回行 223）；'
-     'QC 若坚持证据标准亦请 lead 明示口径', 'INFO')
+# MUL-307 v2.3 A（lead 01a1c77d §一 已终裁）：107 回暂缓——QC 证据标准与 lead 改判结论一致（箱侧无实体标识字段）
+note('N5 附加 107 已裁回暂缓', '107 = 暂缓（SP3单列），理由 R-A7① 两侧外键不成立（lead 改判原文）；'
+     'v2.1 的「码式登记」被 lead 认定为「把条件不成立当条件成立但形式特殊」，不构成放宽依据',
+     'lead 01a1c77d §一 终裁；清单回行（107 重入暂缓面 223=182+41），与 N9/MUL-271 衔接（该表本就未进模板）', 'PASS')
 
 # ── N8（MUL-307 v2.2）：R-N12 段3 新增证据补登（QC 复检 N8·lead 1.1 登记规范一并闭环）──
 # QC 口径：段1③与段3 并列，四条件之外须给新的字段面/结构面事实（补不出回 T2）；
@@ -932,7 +931,7 @@ for sid in F7ROWS:
     fcn_biz = {x for x in fcn if x not in ('创建人', '创建时间', '修改人', '修改时间', '备注') and not str(x).startswith('是否')}
     bestE = max(L4REG.items(), key=lambda kv: len(fen_biz & kv[1]['en']))
     bestC = max(L4REG.items(), key=lambda kv: len(fcn_biz & kv[1]['cn']))
-    keyset = {x for x in fen if x.endswith('_id')}
+    keyset = (set(fkdisp) if sid == '239' else {x for x in fen if x.endswith('_id')})
     fullkey = [l4 for l4, v in L4REG.items() if keyset and keyset <= v['en']]
     keymem = {x: sum(1 for v in L4REG.values() if x in v['en']) for x in sorted(fen_biz) if x.endswith(('_id', '_no'))}
     _seg_ok = (len(fen_biz & bestE[1]['en']) == 0 and len(fcn_biz & bestC[1]['cn']) == 0 and not fullkey)
@@ -1246,15 +1245,11 @@ for r in OUT:
     band = '转人工' if 0.3 <= best[0] < 0.8 else ('复用' if best[0] >= 0.8 else '无宿主')
     R56_SUMMARY.append(f'序{sid}: S_lit={r["S_lit"][:22]} S_sem={r["S_sem"][:22]} {band}')
     if band == '转人工':
-        if sid in ('33', '34', '61', '62'):
-            r['裁定依据与规则'] += (f"｜R-A56 复算：S_sem={best[0]:.3f}（{best[1]}）∈0.3–0.8 转人工区间；"
-                                   "人工裁定已在案＝ADJ-118 执行标准信息签（南山决策卡5选A，2026-11-10）→ 按既有裁定维持新建（MUL-300 首例同型：录值引裁）。")
-            R56_BAND.append(f'序{sid}: S_sem={best[0]:.3f} 已有 ADJ-118 南山签在案 → 录值引裁维持')
-        else:
-            r['终裁通道'] += '·R-A56 转人工区间待裁'
-            r['裁定依据与规则'] += (f"｜R-A56 复算：S_sem={best[0]:.3f}（{best[1]}）∈0.3–0.8 转人工区间——"
-                                   "依 R-A56 禁 S5 自裁，上呈人工待裁（无既有裁定可引）。")
-            R56_BAND.append(f'序{sid}: S_sem={best[0]:.3f} 无既有签 → 上呈人工待裁')
+        # MUL-307 v2.3（lead 开工令 §五）：R-A56 转人工区间为硬门，禁 S5 自裁、无 ADJ 豁免通道，一律 R-D 上呈南山
+        r['终裁通道'] += '·R-A56 转人工区间待裁'
+        r['裁定依据与规则'] += (f"｜R-A56 复算：S_sem={best[0]:.3f}（{best[1]}）∈0.3–0.8 转人工区间——"
+                               "R-A56 硬门禁 S5 自裁、无 ADJ 豁免通道，上呈南山（R-D 一轮一问）。")
+        R56_BAND.append(f'序{sid}: S_sem={best[0]:.3f} → 上呈南山（R-D，无豁免通道）')
     elif band == '无宿主':
         r['裁定依据与规则'] += f"｜R-A56 复算：S_lit={r['S_lit'][:22]}／S_sem={best[0]:.3f}<0.3 → 无宿主成立（候选 {len(cands)} 个同 L1 在册 L4）。"
 note('N10 R-A56 两口径复算', f'新建行 {len(R56_SUMMARY)} 行已逐行落 S_lit/S_sem/映射md5 三列｜' + '；'.join(R56_SUMMARY),
@@ -1296,6 +1291,8 @@ OLD = {}
 for _r in HL0:
     OLD.setdefault((_r['数据库名'], _r['表英文名称']), []).append(_r)
 SRC = {(r['数据库名'], r['表英文名称']): r for r in S2}
+# MUL-307 v2.3：清单证据列剥离「【引用2.2批…】」越批锚点（S5 终态已清、清单快照先于 S5 清理会带出旧串——R-A63 律三）
+_RE_ANCHOR22 = re.compile(r'【引用2\.2批[^】]*】')
 
 # MUL-307 并行线合并：MUL-222 B面（7bfed20 起）在「已消化」行写消化账目，
 # 账目列以下游线 committed HEAD 为准保留，防 S5 真源重建抹除旁线账目；
@@ -1385,7 +1382,7 @@ def mkrow(k, kind):
                 '来源站': 'S5 v3.1（F1 集合重建）', '暂缓原因分类': klass,
                 '原因说明': why,
                 '终裁/建议L3': '不适用（R-A41 EXCLUDE）' if kind == 'EXCLUDE' else (v['终裁L3'] or '') + (' ／ ' + v['终裁L4'] if v['终裁L4'] else ''),
-                '已具备证据': (v['证据（E1-E4）'] or '')[:300],
+                '已具备证据': _RE_ANCHOR22.sub('', (v['证据（E1-E4）'] or ''))[:300],
                 '还缺什么': lack, '后续承接': nxt})
     row.update({'字段数': str(len(fields(db, tb))) if fields(db, tb) else ''})
     if (db, tb) in PROV_ENH:
@@ -1409,7 +1406,7 @@ for k in sorted(S2_EXC):
                 '处置类': 'EXCLUDE', '清单处置类': 'EXCLUDE', '来源站': 'S2 承接（原 EXCLUDE）',
                 '暂缓原因分类': o.get('暂缓原因分类') or 'EXCLUDE-技术表出流程（R-A21）',
                 '原因说明': o.get('原因说明', ''), '终裁/建议L3': '不适用（R-A41 EXCLUDE）',
-                '已具备证据': o.get('已具备证据', ''),
+                '已具备证据': _RE_ANCHOR22.sub('', o.get('已具备证据', '')),
                 '还缺什么': '不适用（R-A41 EXCLUDE）', '后续承接': '出流程，不入目录'})
     EL.append(row)
 for k, v in sorted(S5_HOLD.items(), key=lambda x: int(x[1]['序号'])):
@@ -1657,12 +1654,18 @@ _inj5['证据（E1-E4）'] = '注入【引用2.2批@fake】样例'
 _inj5res = [x for x in _scan22([_inj5]) if x[0] not in WL22]
 note('N2 注入自检（R-U40）', f'注入 1 条假残留行 → 真残留捕获 {len(_inj5res)} 行',
      '捕获不到即断言无判别力', 'PASS' if len(_inj5res) == 1 else 'FAIL')
-QLH5 = _scan22(NEW_HL)
-QLWL22 = {'220': 'S2 承接 EXCLUDE（cpp字典·2.2批回炉判同承接），「原证据：【引用2.2批@a3e8c33】」系上游 provenance 留痕'}
-QLRES5 = [x for x in QLH5 if x[0] not in QLWL22]
+# MUL-307 v2.3：白名单改「(库,表)」内容键控——序号键在清单重排（如 107 回行）时失配（本轮实测教训）
+QLH5 = []
+for x in NEW_HL:
+    _hc = [c for c, v in x.items() if v and INJ22.search(v)]
+    if _hc:
+        QLH5.append((x['序号'], (x['数据库名'], x['表英文名称']), _hc))
+QLWL22 = {('scs_cpp', 'cpp_dict'): 'S2 承接 EXCLUDE（cpp字典·2.2批回炉判同承接），上游 provenance 留痕（锚点已按 R-A63 律三剥离，留叙述）'}
+QLRES5 = [x for x in QLH5 if x[1] not in QLWL22]
 note('N2 清单面残留三数（暂缓清单全列）',
-     f'全量命中 {len(QLH5)} 行 {QLH5}｜白名单豁免 {len(QLH5) - len(QLRES5)} 行｜真残留 {len(QLRES5)} 行',
-     '清单「已具备证据」承接自上游判定面，provenance 引用属援引历史判断', 'PASS' if not QLRES5 else 'FAIL')
+     f'全量命中 {len(QLH5)} 行 {[(a, b[1][:14], c) for a, b, c in QLH5]}｜白名单豁免 {len(QLH5) - len(QLRES5)} 行｜真残留 {len(QLRES5)} 行',
+     '清单「已具备证据」承接自上游判定面并按 R-A63 律三剥离越批锚点；白名单按 (库,表) 内容键控（禁序号键——重排即失配）',
+     'PASS' if not QLRES5 else 'FAIL')
 
 # N3 序208 E2 路径＋宿主全名：单 E2 落定＋删旧错路径块（MUL-310 必改3）
 E2_208 = '/业务数据目录/零售/电商运营/电商商品运营/商品资料发布'
@@ -1685,10 +1688,11 @@ for sid in ['236', '237', '239']:
     r = next(x for x in OUT if x['序号'] == sid)
     fk = [f[0] for f in fields(r['数据库名'], r['表英文名称'])
           if re.search(r'_id$', f[0], re.I) and f[0].lower() != 'tenant_id']
+    fkdisp = (['ec_brand_detail_no', 'mdm_brand_detail_no'] if sid == '239' else fk[:2])  # MUL-307 v2.3 N13
     for a in AUD:
         if a['序号'] == sid and '关系型' in a['必改项']:
-            a['字段面实测'] = f"零度量=True 双外键={'/'.join(fk)} 审计=True BI={r['所属BI业务项']}（自然键与 S5 正文同源）"
-    n4ok.append(f'序{sid} 外键={"/".join(fk)}')
+            a['字段面实测'] = f"零度量=True 双外键={'/'.join(fkdisp)} 审计=True BI={r['所属BI业务项']}（自然键与 S5 正文同源）"
+    n4ok.append(f'序{sid} 双外键={"/".join(fkdisp)}')
 note('N4 236/237/239 自然键统一', '；'.join(n4ok), '销项件与 S5 正文取同一字段面口径', 'PASS')
 
 # ── 必改3 全表收口：E2 多值行=0 ＋「原证据：」前缀覆盖率（登记豁免制）────
