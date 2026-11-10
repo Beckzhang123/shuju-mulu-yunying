@@ -175,18 +175,25 @@ for _, r in plan.iterrows():
 rec('ALL', '—', 'A-L2 补给链独立回算（子树数/最优L4/J/中文同名）',
     'PASS' if l2bad == 0 else 'FAIL', f'不一致 {l2bad} 行')
 
-# 视图1 §六.3 范围声明 vs 实际打回档（含跨件矛盾：自证件 A22 记「18 行」）
+# 视图1 §六.3 范围声明 vs 实际打回档（含跨件矛盾：自证件 A22 与视图1 须同数）
+# 列制兼容：645020a＝断言/判定/实测，df2ccbe＝编号/断言/期望/结论/实测（总纲 §3.1 按列名映射）
+C_DETAIL = '实测' if '实测' in se.columns else '实测/说明'
+C_VERDICT = '结论' if '结论' in se.columns else '判定'
 buck = plan[plan['挡位归属'] == '人工-S6打回待回溯']
 inc = plan[plan['S6一致性'] == '不一致']
 v1 = open(P('S7_视图1_目录全景.md'), encoding='utf-8').read()
-m = re.search(r'涉及 (\d+) 表全部落人工', v1)
-a22 = [x for _, x in se.iterrows() if 'A22' in x['断言']]
-a22_n = re.search(r'涉及表 (\d+) 行', a22[0]['实测/说明']) if a22 else None
-rec('—', '—', 'C-视图1 §六.3「涉及 N 表」vs 打回档实测（并与自证件 A22 互校）',
-    'FAIL' if m and int(m.group(1)) != len(buck) else 'PASS',
-    f'视图1 声明 {m.group(1) if m else "缺"} 表／实际打回档 {len(buck)} 行'
-    f'（distinct 物理表 {buck["表英文名称"].nunique()}×3 库）／'
-    f'自证件 A22 记「{a22_n.group(1) if a22_n else "缺"} 行」→ 同批两件自相矛盾（9≠18）')
+m = re.search(r'(?:涉及 (\d+) 表全部落人工|合计 (\d+) 行)', v1)
+v1_n = int(next(g for g in (m.groups() if m else ()) if g)) if m else None
+a22 = [x for _, x in se.iterrows() if 'A22' in str(x.get('断言', ''))]
+a22_n = re.search(r'涉及表 (\d+) 行', str(a22[0][C_DETAIL])) if a22 else None
+a22_v = int(a22_n.group(1)) if a22_n else None
+# 通过条件：视图1 声明 == 打回档实测 == 自证件 A22 三处同数
+ok_m1 = v1_n == len(buck) and a22_v == len(buck)
+rec('—', '—', 'C-视图1 §六.3 打回档范围 vs 实测 vs 自证件 A22（三处同数）',
+    'PASS' if ok_m1 else 'FAIL',
+    f'视图1 声明 {v1_n}／实测打回档 {len(buck)} 行'
+    f'（distinct 物理表 {buck["表英文名称"].nunique()}×3 库；直接不一致 {len(inc)}＋承袭 {len(buck)-len(inc)}）'
+    f'／自证件 A22 记 {a22_v} 行')
 
 # L5 存量口径
 l5_rows = int((cat['*L5:逻辑属性名称'] != '').sum())
@@ -197,25 +204,37 @@ rec('—', '—', 'A-视图1 L5 存量口径（与 L1-L4 去重口径可比）',
     'FAIL' if m1 and int(m1.group(1)) != l5_dedup else 'PASS',
     f'视图1 {m1.group(1) if m1 else "缺"}／非空行 {l5_rows}／去重 {l5_dedup}')
 
-# 自证件契约
-has_exp = '期望' in list(se.columns)
-n_pass = int((se['判定'] == 'PASS').sum()) if '判定' in se else -1
-rec('—', '—', 'A-自证件五列契约（编号/断言/期望/结论/实测）+ A24b 落盘',
-    'FAIL' if (not has_exp or 'A24b' not in ','.join(se['断言'])) else 'PASS',
-    f'列={list(se.columns)}／PASS 行 {n_pass}／A24b 在文件 '
-    f'{"A24b" in ",".join(se["断言"])}（评论声明 31 条）')
+# 自证件契约（五列：编号/断言/期望/结论/实测；期望须可判定、A24b 须落盘）
+COLS5 = ['编号', '断言', '期望', '结论', '实测']
+has5 = list(se.columns) == COLS5
+n_pass = int((se[C_VERDICT] == 'PASS').sum())
+has_a24b = 'A24b' in ','.join(se['断言'].astype(str))
+bad_exp = [r['编号'] for _, r in se.iterrows()
+           if r[C_VERDICT] == 'PASS'
+           and (not str(r['期望']).strip() or str(r['期望']).strip() in ('通过', '符合规范', '全绿'))] \
+    if has5 else ['—']
+rec('—', '—', 'A-自证件五列契约（编号/断言/期望/结论/实测）+ A24b 落盘 + 期望可判定',
+    'PASS' if (has5 and has_a24b and not bad_exp) else 'FAIL',
+    f'列={list(se.columns)}／PASS {n_pass}／A24b 在文件 {has_a24b}／期望无效行 {len(bad_exp)}')
 
-# 交付件 md5 vs 评论
-claim = {'S7_挂载方案.csv': 'd5d22edf', 'S7_挂载方案_三档.xlsx': '8a4b8804',
-         'S7_视图1_目录全景.md': 'ada9545e', 'S7_视图2_L4×物理表明细.csv': 'f6e16bc6',
-         'S7_挂载目录输入.csv': 'caddfb85', 'S7_挂载目录输入_字段信息.csv': '43ab0e8b'}
+# 交付件 md5 vs 该 commit 的已交付声明（645020a 六件；df2ccbe 五件零变动+视图1/自证件新 md5）
+CLAIM = {
+    '645020a': {'S7_挂载方案.csv': 'd5d22edf', 'S7_挂载方案_三档.xlsx': '8a4b8804',
+                'S7_视图1_目录全景.md': 'ada9545e', 'S7_视图2_L4×物理表明细.csv': 'f6e16bc6',
+                'S7_挂载目录输入.csv': 'caddfb85', 'S7_挂载目录输入_字段信息.csv': '43ab0e8b'},
+    # 修订版：五件须与 645020a 字节同（零旁损），视图1/自证件取本 commit 落盘值
+    'df2ccbe': {'S7_挂载方案.csv': 'd5d22edf', 'S7_挂载方案_三档.xlsx': '8a4b8804',
+                'S7_视图2_L4×物理表明细.csv': 'f6e16bc6', 'S7_挂载目录输入.csv': 'caddfb85',
+                'S7_挂载目录输入_字段信息.csv': '43ab0e8b', 'S7_视图1_目录全景.md': 'b2db69c6'},
+}
+claim = CLAIM[ARGS.commit]
 bad = []
 for f, h in claim.items():
     got = hashlib.md5(open(P(f), 'rb').read()).hexdigest()
     if not got.startswith(h):
         bad.append((f, h, got[:8]))
-rec('ALL', '—', 'A0 六件产物 md5 == 交付评论声明', 'PASS' if not bad else 'FAIL',
-    f'六件比对／不符 {bad}')
+rec('ALL', '—', f'A0 产物 md5 == {ARGS.commit} 交付声明（五件零变动锚定 645020a）',
+    'PASS' if not bad else 'FAIL', f'{len(claim)} 件比对／不符 {bad}')
 
 # ── B 面：语义深检抽检（24/76 = 31.6%，五档全覆盖）────────────
 # 分层：候选冲突 6/6｜跨L1 3/3｜S6打回 6/18｜复核建议 5/15｜强簇新建 4/25
