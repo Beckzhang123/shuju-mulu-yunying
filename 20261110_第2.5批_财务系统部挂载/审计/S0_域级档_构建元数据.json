@@ -1,0 +1,558 @@
+{
+ "批": "第2.5批_财务系统部",
+ "议题": "MUL-275",
+ "站在": "S0",
+ "执行": "flex-executor-2",
+ "输入基线": "e438856",
+ "规则版本": {
+  "命名治理规则": "K16@2625c4e",
+  "通用执行纪律": "R-U@d32bac2"
+ },
+ "域包": {
+  "域": "财务管理",
+  "版本": "07da0de512",
+  "原版本": "2ea1dd7250",
+  "规则版本": {
+   "命名治理规则": "K16@72c6129",
+   "通用执行纪律": "R-U@66761b5"
+  },
+  "verify": "漂移 0 件（重建后）",
+  "重建原因": "原包源文件规则版本落后（K16@f47abfc / R-U@2e91352），verify 报漂移 2 件（命名治理规则/通用执行纪律）；按 R-O3 重建"
+ },
+ "实测": {
+  "唯一表": 375,
+  "字段行": 6212,
+  "库数": 14,
+  "四片": {
+   "片A": 112,
+   "片B": 76,
+   "片C": 56,
+   "片D": 131
+  },
+  "继承通道": {
+   "全新面": 259,
+   "沿袭2.2批": 9,
+   "跨批对账全新": 91,
+   "改锚C维持199": 16
+  }
+ },
+ "证据通道": "①在挂目录库级众数 ＞ ②混合目录库级众数 ＞ ③K05数据库级建议 ＞ ④614锚L3语义 ＞ ⑤数据源部门线索",
+ "逐库": {
+  "etcloud": {
+   "所属系统": "企业纳税申报采集（etcloud库）",
+   "表数": 112,
+   "字段行": 1447,
+   "L1": "财务管理",
+   "L2": "税务管理",
+   "在挂目录": {
+    "财务管理/税务管理": 2754
+   },
+   "混合目录": {
+    "财务管理/税务管理": 2754
+   },
+   "K05": [],
+   "系统名": "企业纳税申报采集（etcloud库）",
+   "数据源": [
+    "财务系统部_10_250_21_75"
+   ],
+   "614语义": {
+    "税务管理": 15,
+    "财务主数据": 48,
+    "资金管理": 1
+   },
+   "理由": "2.2 批同库 9 表同判 财务管理/税务管理；在挂目录同库 2,754 属性行 100% 挂「财务管理/税务管理」；表族为申报模板/税控同步/电子底账"
+  },
+  "retail_crs": {
+   "所属系统": "合并报表系统（retail_crs库）",
+   "表数": 76,
+   "字段行": 546,
+   "L1": "财务管理",
+   "L2": "税务管理",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [],
+   "系统名": "合并报表系统（retail_crs库）",
+   "数据源": [
+    "dct_财务系统部_mysql_合并报表系统_p3306_src"
+   ],
+   "614语义": {
+    "资产管理": 12,
+    "税务管理": 15,
+    "应收管理": 6,
+    "财务主数据": 11,
+    "应付管理": 6,
+    "资金管理": 2,
+    "费用管理": 2
+   },
+   "理由": "系统名＝合并报表系统；表族为合并报表格（利潤表/資產負債表/固定資產/應收帳齡），614 锚 L3「财报」归 L2 税务管理"
+  },
+  "retail_fmdm": {
+   "所属系统": "财务主数据系统（retail_fmdm库）",
+   "表数": 56,
+   "字段行": 2132,
+   "L1": "财务管理",
+   "L2": "财务主数据",
+   "在挂目录": {
+    "财务管理/财务主数据": 133
+   },
+   "混合目录": {
+    "财务管理/财务主数据": 133
+   },
+   "K05": [],
+   "系统名": "财务主数据系统（retail_fmdm库）",
+   "数据源": [
+    "dct_财务系统部_10_250_86_4_33061"
+   ],
+   "614语义": {
+    "财务主数据": 42,
+    "税务管理": 1,
+    "应收管理": 2
+   },
+   "理由": "在挂目录同库 133/133 属性行挂「财务管理/财务主数据」；表族为科目体系/会计科目/组织/品牌/字典主数据"
+  },
+  "e_tax_manage": {
+   "所属系统": "税务管理系统（e_tax_manage库）",
+   "表数": 45,
+   "字段行": 523,
+   "L1": "财务管理",
+   "L2": "税务管理",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [
+    "财务管理",
+    "",
+    "Skill推荐"
+   ],
+   "系统名": "税务管理系统（e_tax_manage库）",
+   "数据源": [
+    "dct_财务系统部_mysql_财务辅助_p3306_src1"
+   ],
+   "614语义": {
+    "财务主数据": 24,
+    "税务管理": 1
+   },
+   "理由": "K05 数据库级建议 L1 财务管理；表族为税种/申报/发票/受信额度/预赋码（L3 税务申报信息、销项发票信息）"
+  },
+  "retail_sspay": {
+   "所属系统": "财务公共资源系统（retail_sspay库）",
+   "表数": 20,
+   "字段行": 232,
+   "L1": "财务管理",
+   "L2": "应收管理",
+   "在挂目录": {
+    "财务管理/应收管理": 488,
+    "财务管理/应付管理": 1
+   },
+   "混合目录": {
+    "财务管理/应收管理": 24,
+    "财务管理/应付管理": 1
+   },
+   "K05": [],
+   "系统名": "财务公共资源系统（retail_sspay库）",
+   "数据源": [
+    "dct_财务系统部_mysql_公共资源_p3306_src"
+   ],
+   "614语义": {
+    "财务主数据": 17
+   },
+   "理由": "在挂目录同库 488/489 属性行挂「财务管理/应收管理」（99.8%）；表族含组织/权限公共资源表"
+  },
+  "retail_tax": {
+   "所属系统": "财务公共服务系统（retail_tax库）",
+   "表数": 13,
+   "字段行": 189,
+   "L1": "财务管理",
+   "L2": "税务管理",
+   "在挂目录": {
+    "财务管理/税务管理": 1729,
+    "财务管理/财务主数据": 14,
+    "商品采购/供应商管理": 1
+   },
+   "混合目录": {
+    "财务管理/税务管理": 75,
+    "商品采购/供应商管理": 1,
+    "财务管理/财务主数据": 1
+   },
+   "K05": [
+    "财务管理",
+    "税务管理",
+    "Skill推荐"
+   ],
+   "系统名": "财务公共服务系统（retail_tax库）",
+   "数据源": [
+    "dct_财务系统部_mysql_财务公共服务系统_p3306_src"
+   ],
+   "614语义": {
+    "财务主数据": 9,
+    "税务管理": 3
+   },
+   "理由": "在挂目录同库 1,729/1,744 属性行挂「财务管理/税务管理」（99.1%）；K05 L1/L2＝财务管理/税务管理"
+  },
+  "etcloud_config_service": {
+   "所属系统": "财务辅助·配置中心（etcloud_config_service库）",
+   "表数": 12,
+   "字段行": 121,
+   "L1": "财务管理",
+   "L2": "财务主数据",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [
+    "财务管理",
+    "",
+    "Skill推荐"
+   ],
+   "系统名": "财务辅助·配置中心（etcloud_config_service库）",
+   "数据源": [
+    "dct_财务系统部_mysql_财务辅助_p3306_src1"
+   ],
+   "614语义": {
+    "财务主数据": 11
+   },
+   "理由": "K05 数据库级建议 L1 财务管理；表族为配置中心 namespace/配置项/发布历史（基础配置类，无业务事实）"
+  },
+  "finance_db": {
+   "所属系统": "电商订单财务结算系统（finance_db库）",
+   "表数": 11,
+   "字段行": 533,
+   "L1": "财务管理",
+   "L2": "应收管理",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [
+    "财务管理",
+    "",
+    "Skill推荐"
+   ],
+   "系统名": "电商订单财务结算系统（finance_db库）",
+   "数据源": [
+    "dct_财务系统部_mysql_电商财务系统_p3306_src",
+    "dct_财务系统部_mysql_订单系统_p3306_src"
+   ],
+   "614语义": {
+    "应收管理": 5,
+    "财务主数据": 3
+   },
+   "理由": "K05 L1 财务管理；表族为收款/内销结算/发退货日报（应收结算面）；含 kafka 消息与导出控制等辅助表"
+  },
+  "etcloud_config_portal": {
+   "所属系统": "财务辅助·开放平台门户（etcloud_config_portal库）",
+   "表数": 9,
+   "字段行": 75,
+   "L1": "财务管理",
+   "L2": "财务主数据",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [
+    "财务管理",
+    "",
+    "Skill推荐"
+   ],
+   "系统名": "财务辅助·开放平台门户（etcloud_config_portal库）",
+   "数据源": [
+    "dct_财务系统部_mysql_财务辅助_p3306_src1"
+   ],
+   "614语义": {
+    "财务主数据": 5
+   },
+   "理由": "K05 数据库级建议 L1 财务管理；表族为开放平台 consumer/权限/应用（基础配置类）"
+  },
+  "etcloud_his": {
+   "所属系统": "企业纳税申报采集·历史库（etcloud_his库）",
+   "表数": 7,
+   "字段行": 125,
+   "L1": "财务管理",
+   "L2": "税务管理",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [
+    "财务管理",
+    "",
+    "Skill推荐"
+   ],
+   "系统名": "企业纳税申报采集·历史库（etcloud_his库）",
+   "数据源": [
+    "dct_财务系统部_mysql_财务辅助_p3306_src1"
+   ],
+   "614语义": {
+    "税务管理": 6
+   },
+   "理由": "K05 L1 财务管理；表族为历史纳税申报表（利润表/资产负债表/增值税申报）→ 税务管理"
+  },
+  "RETAIL_NC": {
+   "所属系统": "零售NC财务核算系统（RETAIL_NC库）",
+   "表数": 5,
+   "字段行": 40,
+   "L1": "财务管理",
+   "L2": "财务主数据",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [
+    "财务管理",
+    "",
+    "Skill推荐"
+   ],
+   "系统名": "零售NC财务核算系统（RETAIL_NC库）",
+   "数据源": [
+    "dct_财务系统部_10_250_29_5_p1521_oasel"
+   ],
+   "614语义": {
+    "财务主数据": 1
+   },
+   "理由": "K05 L1 财务管理；表族为会计期间/自定义核算要素（核算基础主数据）"
+  },
+  "RETAIL_NC_REPORT": {
+   "所属系统": "NC报表系统（RETAIL_NC_REPORT库）",
+   "表数": 5,
+   "字段行": 193,
+   "L1": "财务管理",
+   "L2": "税务管理",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [
+    "财务管理",
+    "",
+    "Skill推荐"
+   ],
+   "系统名": "NC报表系统（RETAIL_NC_REPORT库）",
+   "数据源": [
+    "dct_财务系统部_10_250_29_5_p1521_oasel"
+   ],
+   "614语义": {
+    "财务主数据": 3,
+    "税务管理": 1
+   },
+   "理由": "K05 L1 财务管理；614 锚 L3「财报」归税务管理；表族为合并底稿缓存（CCH_BALANCE_ASSID_ALL）/fsp 管理"
+  },
+  "etcloud_bi": {
+   "所属系统": "财务辅助·BI 数据集市（etcloud_bi库）",
+   "表数": 3,
+   "字段行": 46,
+   "L1": "财务管理",
+   "L2": "财务主数据",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [],
+   "系统名": "财务辅助·BI 数据集市（etcloud_bi库）",
+   "数据源": [
+    "dct_财务系统部_mysql_财务辅助_p3306_src1"
+   ],
+   "614语义": {
+    "财务主数据": 2,
+    "资金管理": 1
+   },
+   "理由": "数据源属财务辅助；表族为科目余额表/数据字典/组织机构（财务主数据面）"
+  },
+  "fas_interface": {
+   "所属系统": "FAS 公共接口（fas_interface库）",
+   "表数": 1,
+   "字段行": 10,
+   "L1": "财务管理",
+   "L2": "财务主数据",
+   "在挂目录": {},
+   "混合目录": {},
+   "K05": [],
+   "系统名": "FAS 公共接口（fas_interface库）",
+   "数据源": [
+    "dct_财务系统部_mysql_公共资源_p3306_src"
+   ],
+   "614语义": {
+    "财务主数据": 1
+   },
+   "理由": "数据源属财务公共资源；表族仅 1 张公共接口系统配置表（基础配置类）；证据最弱"
+  }
+ },
+ "同名跨库族": {
+  "appnamespace": [
+   "etcloud_config_portal",
+   "etcloud_config_service"
+  ],
+  "bi_alarm_info": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_alarm_notifier": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_alarm_point": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_alarm_point_kpi": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_alarm_point_org": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_alarm_ruleset": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_kpi_calculator": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_kpi_field": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_kpi_object": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "bi_kpi_rule": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "coding_rule": [
+   "retail_crs",
+   "retail_sspay"
+  ],
+  "sb_cwbb_qykjzzybqy_lrb": [
+   "etcloud",
+   "etcloud_his"
+  ],
+  "sb_cwbb_qykjzzybqy_syzqy": [
+   "etcloud",
+   "etcloud_his"
+  ],
+  "sb_cwbb_qykjzzybqy_xjllb": [
+   "etcloud",
+   "etcloud_his"
+  ],
+  "sb_cwbb_qykjzzybqy_zcfzb": [
+   "etcloud",
+   "etcloud_his"
+  ],
+  "sb_zzs_ybnsr": [
+   "etcloud",
+   "etcloud_his"
+  ],
+  "sb_zzs_ybnsr_fb4_sedjqk": [
+   "etcloud",
+   "etcloud_his"
+  ],
+  "sb_zzs_ybnsr_fb5_bdcfqdkb": [
+   "etcloud",
+   "etcloud_his"
+  ],
+  "sys_api": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_dictionary": [
+   "e_tax_manage",
+   "etcloud",
+   "etcloud_bi"
+  ],
+  "sys_dl_batch": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_dl_type": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_file_templet": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_file_type_field": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_func_api_relation": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_function": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_id_worker_dispatcher": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_image": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_login_session": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_notice": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_notice_user": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_open_api": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_org_function": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_org_pack_relation": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_organization": [
+   "e_tax_manage",
+   "etcloud",
+   "etcloud_bi"
+  ],
+  "sys_pack": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_pack_function": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_password_policy": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_role": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_role_func_relation": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_user": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "sys_user_customized": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "uims_callback_org": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "uims_client_details": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "uims_client_init_script": [
+   "e_tax_manage",
+   "etcloud"
+  ],
+  "uims_server_subscrip": [
+   "e_tax_manage",
+   "etcloud"
+  ]
+ },
+ "C维持199锚核对": "16/16 在拍板清单与 S5S7 处置表均命中，中文名逐表一致，零差异",
+ "字段数口径": "取本批输入件逐 (库,表) 实测字段行数（合计 6,212）；切片 S0 表级 字段数 列合计 6,453，差异 241 行集中在 2.2批9表＋C维持199 中 RETAIL_NC/RETAIL_NC_REPORT 10 表（存档切片含更宽快照），本表仅作参考列，不参与域判定与合计断言"
+}
