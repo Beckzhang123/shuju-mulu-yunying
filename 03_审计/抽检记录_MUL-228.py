@@ -139,9 +139,8 @@ T1=[k for k,r in N.items() if r['处置类(R-A21)']=='T1']
 x6=[k for k in T1 if len(prof(k)['fee'])>=8]
 x6nn=[k for k in x6 if prof(k)['per'] and prof(k)['org']]
 add('X6','T1 表不应含≥8 个费用科目事项列','T1 中 fee≥8 = 0','T1 中 fee≥8 者 %d 张；其中「fee≥8 ∧ 有期间 ∧ 有组织」者 %d 张，仅因执行脚本自设的比例闸留下（例 BI_REPORT_FEE fee=25/129=19%%）'%(len(x6),len(x6nn)),'FAIL(致命)')
-add('X6b','自设阈值不得替代规则判据','阈值须出自规则原文','K16@4c261fd 的 R-A45 原文只述「业务度量可归到具体事项」，无「≥8 且占度量列≥50%%」；该阈值由执行脚本 R4 自设。撤掉比例闸单项后，T1→NORMAL 增加 %d 张，T1 将降至 %d（跌出 40–60 区间）'%(
-    len([k for k in T1 if len(prof(k)['fee'])>=8 and prof(k)['per'] and prof(k)['org']]),
-    53-len([k for k in T1 if len(prof(k)['fee'])>=8 and prof(k)['per'] and prof(k)['org']])),'FAIL(致命)')
+add('X6b','自设阈值不得替代规则判据','阈值须出自规则原文','K16@4c261fd 的 R-A45 原文只述「业务度量可归到具体事项」，无「≥8 且占度量列≥50%%」；该阈值由执行脚本 R4 自设。撤掉比例闸单项后 T1→NORMAL 增加 %d 张（口径见 X6c，另有独立复算）'%(
+    len([k for k in T1 if len(prof(k)['fee'])>=8 and prof(k)['per'] and prof(k)['org']])),'FAIL(致命)')
 
 # ---- X7 证据空缺 ----
 x7=[k for k,r in N.items() if re.search(r'度量（[，,]',r['定性依据'])]

@@ -22,7 +22,7 @@ X4b,度量判定须回字段形态，不得由中文注释字样触发,amt 成�
 X4c,注释触发的 amt 直接压掉 R1/R1b 口径闸,口径定义表应走 R1/R1b→T2,STA_REPORT_CALC_EXPRESSION 的 amt 唯一成员是 CALC_EXPRESSION，仅因其注释含「成本」二字被判为度量，从而 R1（口径定义键 cal 且 not amt）不再命中；STA_VALUE_CONF_BRAND_CATEGORY 同因注释含「计算公式…成本额」得 amt×6,FAIL(致命)
 X5,口径定义键表按 R1 判 T2,命中 cal 且零金额度量 → T2,RETAIL_FRA.STA_REPORT_CALC_EXPRESSION=T1（证据「指标列×1（CALC_EXPRESSION）」）；RETAIL_FRA_DS 同名表=T2。cal 命中 CALC_COLUMN_NAME/CALC_EXPRESSION/CALC_FIELD_NAME/CALC_FIELD_TITLE,FAIL(致命)
 X6,T1 表不应含≥8 个费用科目事项列,T1 中 fee≥8 = 0,T1 中 fee≥8 者 21 张；其中「fee≥8 ∧ 有期间 ∧ 有组织」者 15 张，仅因执行脚本自设的比例闸留下（例 BI_REPORT_FEE fee=25/129=19%）,FAIL(致命)
-X6b,自设阈值不得替代规则判据,阈值须出自规则原文,K16@4c261fd 的 R-A45 原文只述「业务度量可归到具体事项」，无「≥8 且占度量列≥50%」；该阈值由执行脚本 R4 自设。撤掉比例闸单项后，T1→NORMAL 增加 15 张，T1 将降至 38（跌出 40–60 区间）,FAIL(致命)
+X6b,自设阈值不得替代规则判据,阈值须出自规则原文,K16@4c261fd 的 R-A45 原文只述「业务度量可归到具体事项」，无「≥8 且占度量列≥50%」；该阈值由执行脚本 R4 自设。撤掉比例闸单项后 T1→NORMAL 增加 15 张（口径见 X6c，另有独立复算）,FAIL(致命)
 X7,事项键→NORMAL 须给出度量证据,度量不得空缺,「度量（，」空缺 3 行：RETAIL_FRA.STA_DATA_REVIEW; RETAIL_FRA_NB.STA_DATA_REVIEW; RETAIL_FRA_FYT.STA_AUXILIARY_SUBJECT,FAIL(次要)
 X9,配置/规则类名称＋零金额度量 → T2（R0）,违例=0,中文名含配置/规则/取值却判 T1：1 张（RETAIL_RNBDS.STA_VALUE_CONF_BRAND_CATEGORY｜NBDS-FAS取值配置-品牌大类配置）,FAIL(致命)
 C1,同库所属系统唯一,同库内所属系统应唯一,同库多所属系统 1 个库：RETAIL_FRA_NB→2种（RETAIL_FRA_NB 两句系统名互斥，须核归属）,留痕
