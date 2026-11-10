@@ -1,0 +1,9 @@
+﻿层级,检查项,抽检行数,总量,结论,实测证据
+I1,撤出 10 簇 14 表逐行补撤出码,14,14,PASS,"produce_bill_main,tid_base_info,item_u010101,item_u010106,item_attribute_expand,item_u010105,tbl_wms_bundle_his,tbl_wms_bundle,brand_unit,tbl_cms_brand,tbl_wms_bundle_his,tbl_wms_bundle,tbl_mobile_wap_brand_seo_pc,brand_unit"
+I3,过时子句「仍同名多行未归簇定域」清零,0,0,PASS,残留 0
+I3,原因码「S5未完成」字样,0,0,PASS,零残留
+I6,定义「区别事实」逐行,25,25,PASS,25/25；定义去重 25/25
+I1,物理仓库 614 口径按 R-N11 段1（名称包含）,1,1,FAIL,E/I 列含「整名口径」；614 实有「仓库」⊂「物理仓库」=1 条 → 段1 负向不成立
+AS-08,目录不覆盖断言方向 vs T5 口径,1,1,FAIL,"生成脚本:326 `c[""name""] in n`＝候选⊂在册（反向）；T5 原证＝在册⊂候选（品牌/仓库各 1 条）→ 断言结构上抓不到物理仓库"
+第7项,凭证覆盖三数（声明/目录/清单）,3,3,FAIL,21/22/22
+F3×F4,删 F4 四行后 F3 面收缩及归零表,31,14,次要,"删前 31 行/14 表 → 删后 29 行/12 表；提交行归零表 2：['order_db.tbl_wms_rejection_quality_inspection', 'edcp_db.tbl_edcp_ignore_group']"
