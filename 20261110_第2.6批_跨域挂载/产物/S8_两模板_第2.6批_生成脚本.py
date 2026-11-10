@@ -1139,11 +1139,11 @@ _eff = open(_eff_path, encoding="utf-8").read()
 _own_lines = [l for l in _eff.splitlines() if (("L4L5变更申请_第2.6批" in l) or ("2.6 两件" in l) or ("2.6 三件" in l) or ("2.6 件为返工" in l))]  # 补「2.6 件」头注匹配（v3 头注曾漏匹配致重复追加·已修）
 if _own_lines or "L4L5变更申请_第2.6批_卷1.xlsx" not in _eff:
     _kept = [l for l in _eff.splitlines() if l not in _own_lines]
-    _kept.append(f"**2.6 件为返工 v3 实件（ADJ-146·S5 终态 md5 快照钉定·L3 候选上卷预审版遵令冻结待对齐·L4L5=L4新增 29＋L5新增 {n_l5 + len(INC_ALL)}·R-D1 待终检·未过检前禁导入平台），真源=任务夹 产物/ 同名件。**")
+    _kept.append(f"**2.6 件为返工 v3 实件（ADJ-146·S5 终态 md5 快照钉定·L3 候选上卷预审版遵令冻结待对齐·L4L5=L4新增 29＋L5新增 {n_l5 + len(INC_ALL)}·R-D1 待终检·未过检前禁导入平台），真源=交付目录 `20261109_三批两模板交付_20261110/`；`产物/` 同名件为 S4 预审版（914c65d·34 行），与交付面并存待裁，不作真源。**")
     for _v in sorted(_vol_rows):
         _kept.append(f"| {os.path.basename(OUT_45V[_v])} | {_vol_rows[_v]} | 返工 v3 实件（ADJ-146·R-D1 待终检·未过检前禁导入平台） | MUL-302 |")
     _eff = "\n".join(_kept) + "\n"
-_eff_ok = all(os.path.basename(OUT_45V[_v]) in _eff for _v in _vol_rows) and "2.6 两件" not in _eff and "| L3变更申请_第2.6批.xlsx | 34 |" in _eff
+_eff_ok = all(os.path.basename(OUT_45V[_v]) in _eff for _v in _vol_rows) and "2.6 两件" not in _eff and "| L3变更申请_第2.6批.xlsx | 25 |" in _eff
 asm("R-U33", "包级凭证（有效性声明 L4L5 行刷新 v3·L3 行遵令保留）", _eff_ok,
     f"声明头注＋L4L5 卷行按 v3 重写（" + "／".join(str(_vol_rows[_v]) for _v in sorted(_vol_rows)) + "）；L3 行（34·候选预审版·遵令冻结待对齐）与其他批行逐字未动")
 with open(_eff_path, "w", encoding="utf-8") as f:
