@@ -447,17 +447,28 @@ def main():
         residues.extend(res)
         assert_eq(f"A17卷{vi}", f"卷{vi} 落位 2..{1+len(rows12)}≤500 且预填残留=0",
                   True, 1 + len(rows12) <= 500 and not res)
-    # A18 名称纯度补判（MUL-217 必改-3·S9 终检裁定书§三：A5 禁用字符不查换行/重复，
-    # 本次 4 行「品牌名称品牌名称」自 43 条自证与 S9 闸门双双漏检的逃逸点；对回读矩阵全量判）
+    # A12a/A12b 名称纯度补判（MUL-217 必改-3·S9 终检裁定书§三：A5 禁用字符不查换行/重复，
+    # 本次 4 行「品牌名称品牌名称」自 43 条自证与 S9 闸门双双漏检的逃逸点；对回读矩阵全量判。
+    # MUL-226 复检必改-1：列位按表头名定位禁写死列号——曾写死 (5,8) 实取 E/H 成哑断言；
+    # 必改-3：编号归 A12 名称纯度族（A18 已被「SP3 终裁一致」占用，禁撞号）。
     def _half_dup(s: str) -> bool:
         t = str(s); n = len(t)
         return n % 2 == 0 and n > 0 and t[: n // 2] == t[n // 2:]
+    wbh = openpyxl.load_workbook(vol_files[0][0], read_only=True)
+    hdr = [str(cell.value or "") for cell in wbh[wbh.sheetnames[0]][1][:12]]
+    wbh.close()
+    try:
+        name_cols = (hdr.index("L4逻辑实体名称") + 1, hdr.index("L5逻辑属性名称") + 1)
+    except ValueError:
+        name_cols = (6, 9)   # 模板固定布局兜底：F=L4逻辑实体名称、I=L5逻辑属性名称
     name_cells = [(vi, i + 2, c) for vi, mat in enumerate(mats, 1) for i, r in enumerate(mat)
-                  for c in (5, 8) if r[c - 1]]
+                  for c in name_cols if r[c - 1]]
     nl_bad = [(vi, rw, c) for vi, rw, c in name_cells if re.search(r"[\r\n]", str(mats[vi - 1][rw - 2][c - 1]))]
     dup_bad = [(vi, rw, c) for vi, rw, c in name_cells if _half_dup(str(mats[vi - 1][rw - 2][c - 1]))]
-    assert_eq("A18a", "名称列(F/I)禁内嵌换行·全交付面回读矩阵", 0, len(nl_bad))
-    assert_eq("A18b", "名称列(F/I)禁前半==后半重复名·全交付面回读矩阵", 0, len(dup_bad))
+    assert_eq("A12a", f"名称列({name_cols[0]}/{name_cols[1]}＝L4逻辑实体名称/L5逻辑属性名称)"
+                      "禁内嵌换行·全交付面回读矩阵", 0, len(nl_bad))
+    assert_eq("A12b", f"名称列({name_cols[0]}/{name_cols[1]}＝L4逻辑实体名称/L5逻辑属性名称)"
+                      "禁前半==后半重复名·全交付面回读矩阵", 0, len(dup_bad))
     l3_out = PROD / "L3变更申请_第2.1批.xlsx"
     shutil.copy(TPL3, l3_out)
     wb = openpyxl.load_workbook(l3_out)
