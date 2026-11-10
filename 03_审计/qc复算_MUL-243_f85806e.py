@@ -574,6 +574,22 @@ add('C-7 派发方 R-N6 分类计数复核（派单：合法 442／①34／②0�
     f'基线同口径差亦为 3 行（派单①25 vs 本席不含括号型 {len(b1_np_o)}），属口径定义差、非本次引入')
 
 
+# ---- C-8 全局一致性：同一英文字段跨实体中文名异同（R-N8/ADJ-45 观察项口径） ----
+byfield = defaultdict(Counter)
+for r in l5:
+    byfield[r[9]][str(r[8]).strip()] += 1
+hetero = {f: dict(c) for f, c in byfield.items() if len(c) > 1 and f in
+          {'lock_type', 'seq', 'status', 'id', 'level', 'delete_flag', 'is_new_season',
+           'create_timestamp', 'acc_type', 'change_type', 'manage_zone_no', 'del_flag'}}
+n2_fields = {str(bod_n[x - 2][9]).strip() for x in N2ROWS}
+add('C-8 全局一致性：同英文字段跨实体中文名异同（观察项口径）', 'C',
+    '按字段英文名分组统计中名取值', len(hetero),
+    '观察',
+    '；'.join(f'{f}: {c}' for f, c in sorted(hetero.items()))
+    + f'｜其中 N2 处置涉及的字段={sorted(n2_fields & set(hetero))}——异名成因是 R-N6①在册整串保真'
+      '（如 283/460 行 lock_type 的在册名「1-补锁 2-重锁 3-解锁」按规则原样保真，禁改写），'
+      '非处置失误；按 R-N8/ADJ-45 属观察项，列明呈报供目录侧后续统一')
+
 # ============ 写盘 ============
 with open(OUT, 'w', encoding='utf-8-sig', newline='') as f:
     w = csv.writer(f)
