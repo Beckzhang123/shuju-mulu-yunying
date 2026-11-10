@@ -899,11 +899,13 @@ ck("A2-1", "L4 表 16 行 = 15 个实 L4（在册沿用 5＋S4 新建 6＋SP3 �
 ck("A2-2", "L4 决策三态闭合（沿用/新建/不立），无「待裁」",
    all(re.match(r"^(沿用存量|新建|不立)", r["L4决策"]) for r in l4_rows), "15/15",
    sum(1 for r in l4_rows if re.match(r"^(沿用存量|新建|不立)", r["L4决策"])))
-ck("A2-3", "R-N5 字符集：新建/终裁新建 L4 名 100% 合规（在册引用豁免）",
-   all(bool(RN5.match(r["L4逻辑实体"])) for r in new_l4), "全部合规",
+ck("A2-3", "R-N5 字符集：新建/终裁新建 L4 名 100% 合规（在册引用豁免；样本非空守卫）",
+   len(new_l4) > 0 and all(bool(RN5.match(r["L4逻辑实体"])) for r in new_l4), f">0 且全部合规（实 {len(new_l4)}）",
    [r["L4逻辑实体"] for r in new_l4 if not RN5.match(r["L4逻辑实体"])] or "全部合规")
-ck("A2-4", "命名不以「表」结尾（在册引用「运营组织架构表」按 R-N1 豁免，单列观察 O1）",
-   all(not r["L4逻辑实体"].endswith("表") for r in l4_rows if r["L4决策"].startswith("新建")), "新建面 0 违例", "0")
+_newl4 = [r for r in l4_rows if r["L4决策"].startswith("新建")]
+ck("A2-4", "命名不以「表」结尾（在册引用「运营组织架构表」按 R-N1 豁免；样本非空守卫）",
+   len(_newl4) > 0 and all(not r["L4逻辑实体"].endswith("表") for r in _newl4),
+   f">0 且 0 违例（实 {len(_newl4)}）", f"{len(_newl4)} 行／违例 {sum(1 for r in _newl4 if r['L4逻辑实体'].endswith('表'))}")
 ck("A2-5", "每个 L4 恰归 1 个 L3（对象:实体 1:N，禁 N:1）", len({r["L4逻辑实体"] for r in l4_rows}) == len(l4_rows), 
    len(l4_rows), len({r["L4逻辑实体"] for r in l4_rows}))
 ck("A2-6", "归并三判据逐行有值（A/B/C 三列非空）",
@@ -916,8 +918,9 @@ ck("A2-7", "L4 总数≠BI 数（N:M 常态，防 BI↔L4 一一对应）",
 _h = [r for r in copy_rows if r["类型"] == "时点副本(_his)"]
 _s = [r for r in copy_rows if r["类型"] == "日期快照(_YYYYMMDD)"]
 ck("A3-1", "3 对 _his × 3 库 = 9 行副本对照齐全", len(_h) == 9, 9, len(_h))
-ck("A3-2", "_his 全部 字段集对称差 == 0（逐库实测）", all(r["字段集对称差"] == 0 for r in _h), "9/9 =0",
-   [r["字段集对称差"] for r in _h])
+ck("A3-2", "_his 全部 字段集对称差 == 0（逐库实测；样本非空守卫）",
+   len(_h) == 9 and all(r["字段集对称差"] == 0 for r in _h), "9/9 =0",
+   f"{len(_h)} 行／差异 {[r['字段集对称差'] for r in _h]}")
 ck("A3-3", "快照 ic_item_match_20240319 对称差 == 1（少 sync_timestamp）",
    len(_s) == 1 and _s[0]["字段集对称差"] == 1 and _s[0]["主表独有字段"] == "sync_timestamp",
    1, f"{len(_s)} 行 / diff={_s[0]['字段集对称差'] if _s else 'NA'} / 独有={_s[0]['主表独有字段'] if _s else 'NA'}")
@@ -937,10 +940,11 @@ ck("A4-2", "业务属性行数 = 1377 − 技术键 − 审计 − 引用 − �
 ck("A4-3", "一表字段可归多 L4 已按字段粒度执行（每行独立归属，非整表映射）",
    len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in attr_rows}) == len(attr_rows),
    len(attr_rows), len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in attr_rows}))
-ck("A4-4", "EXCLUDE 表（9 行·3族×3库）字段全部标「不挂载」",
-   all(r["归属类型"] == "不挂载（时点副本·R-A35 A1）" for r in attr_rows if r["表英文名称"] in
-       ("ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his")),
-   "全部", sum(1 for r in attr_rows if r["表英文名称"] in ("ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his")))
+_excl_rows = [r for r in attr_rows if r["表英文名称"] in
+              ("ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his")]
+ck("A4-4", "EXCLUDE 表（9 行·3族×3库）字段全部标「不挂载」（样本非空守卫）",
+   len(_excl_rows) > 0 and all(r["归属类型"] == "不挂载（时点副本·R-A35 A1）" for r in _excl_rows),
+   ">0 行且全部不挂载", f"{len(_excl_rows)} 行／非不挂载 {sum(1 for r in _excl_rows if r['归属类型'] != '不挂载（时点副本·R-A35 A1）')}")
 ck("A4-5", "归属 L4 名全部存在于 L4 归并表或为「不适用」集",
    {r["归属L4"] for r in attr_rows} <= {r["L4逻辑实体"] for r in l4_rows} | {"不适用（出流程·EXCLUDE）"},
    "⊆L4表∪不适用", sorted({r["归属L4"] for r in attr_rows} - ({r["L4逻辑实体"] for r in l4_rows} | {"不适用（出流程·EXCLUDE）"})) or "0 越界")
@@ -1145,9 +1149,21 @@ _bad_ent = sorted({e for _, e, _, t in _reftgt if e not in _cat_ents and not (e 
 ck("A9-14", "引用目标实体全部 ∈ 614 在册实体 ∪ 本批 L4（真实白名单取自目录，非手写）",
    not _bad_ent, "0 非法实体", _bad_ent or "0")
 _cat_field = {(str(r.ent), str(r.en)): str(r.attr) for _, r in CAT.iterrows() if str(r.en) != "nan"}
-_l3_level = {(e, fl) for _, e, fl, tail in _reftgt if "（L3 级" in tail}
-if _l3_level:
-    _reftgt = [(r, e, fl, t) for r, e, fl, t in _reftgt if (e, fl) not in _l3_level]
+# L3 级目标必须从 attr_rows 直取——不能从 _reftgt 反推：
+# _reftgt 的构造对「无点号」的行 continue 掉了，L3 级行恰恰全都没有点号，
+# 若从 _reftgt 取，样本集恒空、A9-19b 恒真（QC 第四轮 FAIL@bce04b0 抓到的洞）。
+_l3_level = set()      # 去重后的 (L3名, 字段) 组合——用于「是否在册」判定
+_l3_rows = 0           # 行数（含 3 库重复）——用于结构守恒计数，不能用 set 的 len
+for _r in attr_rows:
+    if _r["归属类型"] != "引用属性":
+        continue
+    _note = _r["归属说明/引用口径"]
+    if "（L3 级" not in _note:
+        continue
+    _l3name = re.sub(r"（L3 级.*$", "", _note).strip()
+    _l3_fld = _r["字段英文名"]
+    _l3_level.add((_l3name, _l3_fld))
+    _l3_rows += 1
 _batch_l4 = {r["L4逻辑实体"] for r in l4_rows}
 _missing_field = sorted({f"{e}.{fl}" for _, e, fl, _ in _reftgt
                          if (e, fl) not in _cat_field and e not in _batch_l4})
@@ -1159,8 +1175,53 @@ ck("A9-19", "每个引用目标（实体.字段）在 614 中确实存在（本�
 ck("A9-19a", "引用到本批 L4 的字段均在该 L4 的属性集内",
    not _batch_bad, "0 不符", _batch_bad or "0")
 _l3_bad = sorted({e for e, _ in _l3_level if not bool((OBJ.L3 == e).any())})
+# 非空守卫（QC 第四轮方法论）：样本集为空时断言必须判 FAIL 而非 PASS——
+# 恒真的根因就是「集合空 → 全称命题真」，加这一条把空集变成硬失败。
+ck("A9-19b-guard", "L3 级引用目标样本集非空（防空集使全称断言恒真）",
+   len(_l3_level) > 0, ">0", len(_l3_level))
 ck("A9-19b", "L3 级引用目标（L4 阶段定）的 L3 名全部命中 614 *L3 列",
-   not _l3_bad, "0 非法 L3", _l3_bad or "0")
+   len(_l3_level) > 0 and not _l3_bad, "样本>0 且 0 非法 L3",
+   f"样本 {len(_l3_level)}／非法 {_l3_bad or 0}")
+# 非空守卫（QC 第四轮方法论·一套判据一个样本守卫）：
+# A9-14/A9-19/A9-19a/A9-20 都作用于 _reftgt，若 _reftgt 恒空则四条同时恒真。
+_n_ref_all = sum(1 for r in attr_rows if r["归属类型"] == "引用属性")
+_n_dotted = sum(1 for r in attr_rows if r["归属类型"] == "引用属性" and "." in r["归属说明/引用口径"].split("（")[0])
+ck("A9-25", "字段级引用目标样本集 _reftgt 非空，且 = 引用属性中含点号的行数（防四条位级断言同时恒真）",
+   len(_reftgt) > 0 and len(_reftgt) == _n_dotted, f">0 且 == {_n_dotted}",
+   f"{len(_reftgt)}／{_n_dotted}")
+# A9-19b 可失败性自证（R-U4）：把同一判据喂给「坏 L3 名」与「样本清零」两份内存副本，
+# 两种情形都必须判 FAIL——证明它不是恒真项（QC 第四轮点名 A9-19b 恒真）。
+def _l3_pred(rows):
+    _s = set()
+    for _r in rows:
+        if _r["归属类型"] != "引用属性" or "（L3 级" not in _r["归属说明/引用口径"]:
+            continue
+        _s.add((re.sub(r"（L3 级.*$", "", _r["归属说明/引用口径"]).strip(), _r["字段英文名"]))
+    _bad = sorted({e for e, _ in _s if not bool((OBJ.L3 == e).any())})
+    return (len(_s) > 0 and not _bad), len(_s), _bad
+
+_mut_bad = [dict(r) for r in attr_rows]
+_k = 0
+for _r in _mut_bad:
+    if _r["归属类型"] == "引用属性" and "（L3 级" in _r["归属说明/引用口径"]:
+        _r["归属说明/引用口径"] = "不存在的对象" + _r["归属说明/引用口径"]
+        _k += 1
+        if _k >= 3:
+            break
+_mut_empty = [dict(r) for r in attr_rows]
+for _r in _mut_empty:
+    if _r["归属类型"] == "引用属性" and "（L3 级" in _r["归属说明/引用口径"]:
+        _r["归属类型"] = "业务属性"
+_ok_bad, _n_bad, _badlist = _l3_pred(_mut_bad)
+_ok_empty, _n_empty, _ = _l3_pred(_mut_empty)
+ck("A9-19b-INJ", "A9-19b 可失败性自证：坏 L3 名 → FAIL、样本清零 → FAIL（证明非恒真）",
+   (not _ok_bad) and (not _ok_empty), "两次均 FAIL",
+   f"坏L3名={'FAIL' if not _ok_bad else 'PASS(恒真!)'}／清零={'FAIL' if not _ok_empty else 'PASS(恒真!)'}／非法={_badlist[:3]}")
+
+ck("A9-26", "引用属性总行数 = 字段级（含点号行数）+ L3 级延后行数，且两部分均非空（结构守恒）",
+   _n_ref_all == _n_dotted + _l3_rows and _n_dotted > 0 and _l3_rows > 0,
+   f"{_n_ref_all} = {_n_dotted} + {_l3_rows}",
+   f"{_n_ref_all} vs {_n_dotted}+{_l3_rows}（去重组合 {len(_l3_level)} 组）")
 _cn_bad = []
 for _, e, fl, tail in _reftgt:
     real = _cat_field.get((e, fl), "")
