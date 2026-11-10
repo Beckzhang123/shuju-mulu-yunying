@@ -1,0 +1,8 @@
+﻿检查项,期望,实测,结论,备注
+提交前暂存区含他席文件（模拟并发）,"mine.md
+other.csv","mine.md
+other.csv",PASS,
+固定命令提交后，HEAD 文件集,mine.md,mine.md,PASS,并发场景下只提交点名路径，命令有效
+提交后暂存区残留,other.csv,other.csv,PASS,边界：他席文件仍留在暂存区，未清理
+残留是否会被下次普通 git commit 带走（真）,True,True,PASS,若下次不用点名式，残留文件会被夹带——命令本身不清理暂存区
+git show HEAD 的校验时机,提交之后,提交之后,PASS,故它是「违规后可发现」，非「违规前可阻止」；真正的阻止来自 commit -- <路径> 本身
