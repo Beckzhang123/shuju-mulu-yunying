@@ -1,0 +1,17 @@
+﻿编号,断言,期望,实际,结果,依据/复算方式
+M-md5,S0_域级剖析.csv,4633d3199c7e0318a22212542810f2d4,4633d3199c7e0318a22212542810f2d4,PASS,git show 995f733:<path>|md5sum
+M-md5,S0_域包锚定说明.md,5babb1cbd301bbb239f7cf08a0ab8532,5babb1cbd301bbb239f7cf08a0ab8532,PASS,git show 995f733:<path>|md5sum
+M-md5,S0_自证件_快速版.csv,e278776e6008c665f7a84120c80b743a,e278776e6008c665f7a84120c80b743a,PASS,git show 995f733:<path>|md5sum
+M-md5,财务管理.json,b27f6681a87388200ceeb4a181fbb802,b27f6681a87388200ceeb4a181fbb802,PASS,git show 995f733:<path>|md5sum
+M-md5,S0_域剖面分派表.csv,b1ed7dcc3ad9da1984f5e441f0405522,b1ed7dcc3ad9da1984f5e441f0405522,PASS,git show 995f733:<path>|md5sum
+D-id,零旁损：14 行×15 非变更列逐格恒等,0,0,PASS,逐格 diff 9bace88 vs 995f733
+D-scope,变更格仅限 判定通道10/L2置信度10/证据指针14＋列改名1,"{'证据指针': 14, 'L2置信度': 10, '判定通道': 10}","{'证据指针': 14, 'L2置信度': 10, '判定通道': 10}",PASS,逐格 diff 按列计数
+H8',判定通道×同行证据自洽（QC 独立复算，替换交付脚本口径）,0,0,PASS,逐行通道×证据交叉判定
+S-vac,自证件空集恒真（期望 91/91 而实际 0/91 仍判 PASS）,0,2,FAIL,E1g; E1i
+S-meta,构建元数据图例与产物同口径（无④614锚/无⑤旧义/键名已改）,False,True,FAIL,json 子串扫描：④614=True ⑤旧义=True 旧键=True
+G-face,生成器复现现盘面（重跑不得回滚 faa01ef v2 面）,已随 ADJ-122 更新,仍钉 v1 面且无 ADJ-122,FAIL,grep chan_cnt 断言＋ADJ-122/R-A59
+F-face,现盘分派表面＝9/0/0/366（R-A59 首例）,"(9, 0, 0, 366)","(9, 0, 0, 366)",PASS,Counter 继承通道
+F-107,faа01ef 改动集恰＝v1 面 16+91，其余 268 行零改动,"(107, 107, 0)","(107, 107, 0)",PASS,逐行 19 列比对
+F-anchor,107 行锚来源引作废说明@ADJ-122/R-A59 且保留输入件锚,107,107,PASS,子串双条件计数
+S-md,锚定说明 §4 已登记面变更（faa01ef/9-0-0-366/裁定向 catalog-lead）,True,True,PASS,md 子串三条件
+S-resid,产物内旧标签零残留,0,0,PASS,0
