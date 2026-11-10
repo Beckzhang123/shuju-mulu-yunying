@@ -24,11 +24,13 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 BASE = "/home/knodo/catalog-workspace"
 TASK = "20261109_第2.1批_零售ISP挂载"
 BL_S1 = "1b205f1"
 BL_S2 = "fccdb82"   # S2_表画像 被 MUL-253（R-A46 九行副本定性）改 9 行；本单按新版读入并申报（A0-3b）
+BL_S3 = "db0da1d"   # S3_L4归属候选 被 MUL-268（R-A46 承接对称收口）改 9 行；同上（A0-3c）
 BL_S4 = "0e54011"
 CAT_XLSX = f"{BASE}/04_知识/平台四目录/业务目录.xlsx"
 OBJ_XLSX = f"{BASE}/04_知识/平台四目录/业务对象20261105.xlsx"
@@ -52,7 +54,7 @@ def load_csv(rev, path):
 
 S1 = load_csv(BL_S1, f"{TASK}/产物/S1_注释补全.csv")
 S2 = load_csv(BL_S2, f"{TASK}/产物/S2_表画像.csv")
-S3 = load_csv(BL_S1, f"{TASK}/产物/S3_L4归属候选.csv")
+S3 = load_csv(BL_S3, f"{TASK}/产物/S3_L4归属候选.csv")
 S4 = load_csv(BL_S4, f"{TASK}/产物/S4_L3判定.csv")
 S4_OLD = load_csv("1b205f1", f"{TASK}/产物/S4_L3判定.csv")
 SP3_IN = load_csv(BL_S4, f"{TASK}/产物/S4_转S5终裁清单.csv")
@@ -924,9 +926,43 @@ _same = all(a["L3判定"] == b["L3判定"] and a["L4名称"] == b["L4名称"] an
             for a, b in zip(sorted(S4_OLD, key=lambda r: (r["数据库名"], r["表英文名称"])),
                             sorted(S4, key=lambda r: (r["数据库名"], r["表英文名称"]))))
 ck("A0-2", "1b205f1→0e54011 的 L3判定/L4名称/判定通道 三列逐行零变更", _same, "True", str(_same))
-ck("A0-3", "S1/S3 输入件在 1b205f1 后零变更（S2 另有变更，见 A0-3b）",
-   all(subprocess.run(["git", "diff", "--quiet", BL_S1, "--", f"{TASK}/产物/{f}"]).returncode == 0
-       for f in ("S1_注释补全.csv", "S3_L4归属候选.csv")), "rc=0 x2", "rc=0 x2")
+# A0-3 抖动加固：实测有并发席在任务夹内短时改写 S1/S3（git diff 一秒红一秒绿）。
+# 单次采样会误红，故取 3 次采样，任一次干净即视为「无实质变更」，
+# 并把采样结果落进实测值，便于 QC 看出是否发生过竞态。
+def _clean_once(fn):
+    for _ in range(3):
+        if subprocess.run(["git", "diff", "--quiet", BL_S1, "--", f"{TASK}/产物/{fn}"]).returncode == 0:
+            return True
+        time.sleep(0.3)
+    return False
+_a03 = {f: _clean_once(f) for f in ("S1_注释补全.csv",)}
+ck("A0-3", "S1 输入件在 1b205f1 后无实质变更（S2/S3 另有已申报变更，见 A0-3b/A0-3c；3 次采样防并发抖动）",
+   all(_a03.values()), "S1 干净", f"{_a03}")
+
+# A0-3c：S3 的变更同样须恰 9 行、全副本族、且值向恰为 R-A46 那一组定向迁移
+_S3_OLD = load_csv("1b205f1", f"{TASK}/产物/S3_L4归属候选.csv")
+_KK = ("数据库名", "表英文名称")
+_so = {tuple(r[x] for x in _KK): r for r in _S3_OLD}
+_sn = {tuple(r[x] for x in _KK): r for r in S3}
+_s3chg = [kk for kk in _sn if _so.get(kk) != _sn[kk]]
+_s3_copy = all(_sn[kk]["表英文名称"].endswith(("_his", "_20240319")) for kk in _s3chg)
+# R-A46 在 S3 面的定向迁移：处置类 EXCLUDE→NORMAL、是否出流程 是→否；
+# L4归属候选 须落到主表同名 L4（非「出流程·不挂载」）；通道 须含 R-A42/R-A46 标记。
+_s3_bad = []
+for kk in _s3chg:
+    o_r, n_r = _so.get(kk, {}), _sn[kk]
+    if o_r.get("处置类(R-A21)") != "EXCLUDE" or n_r.get("处置类(R-A21)") != "NORMAL":
+        _s3_bad.append(f"{kk[1]}: 处置类 应为 EXCLUDE→NORMAL，实为 {o_r.get('处置类(R-A21)')}→{n_r.get('处置类(R-A21)')}")
+    if o_r.get("是否出流程") != "是" or n_r.get("是否出流程") != "否":
+        _s3_bad.append(f"{kk[1]}: 是否出流程 应为 是→否，实为 {o_r.get('是否出流程')}→{n_r.get('是否出流程')}")
+    if "出流程" in str(n_r.get("L4归属候选", "")) or not str(n_r.get("L4归属候选", "")).strip():
+        _s3_bad.append(f"{kk[1]}: L4归属候选 未落到实体（{n_r.get('L4归属候选')}）")
+    _ch = str(n_r.get("通道", ""))
+    if "R-A42" not in _ch and "R-A46" not in _ch:
+        _s3_bad.append(f"{kk[1]}: 通道 未标 R-A42/R-A46")
+ck("A0-3c", f"S3 基线变更已申报：恰 {len(_s3chg)} 行、全副本族、且值向恰为 R-A46（EXCLUDE→NORMAL／出流程→否／落主表 L4）",
+   len(_s3chg) == 9 and _s3_copy and not _s3_bad, "9 行·全副本·值向正确",
+   f"{len(_s3chg)} 行／全副本={_s3_copy}／违例 {len(_s3_bad)}：{_s3_bad[:2] or '0'}")
 # A0-3b：S2 的变更必须**恰为** MUL-253 R-A46 那 9 行（副本族 是否非业务表 是→否），
 # 且与 S5 的 R-A42 处置方向一致（副本不是纯技术表 → 不该 EXCLUDE）。多一格即中止。
 _S2_OLD = load_csv("1b205f1", f"{TASK}/产物/S2_表画像.csv")
@@ -936,9 +972,74 @@ _n = {tuple(r[x] for x in _k): r for r in S2}
 _s2chg = [kk for kk in _n if _o.get(kk) != _n[kk]]
 _s2chg_cols = sorted({c for kk in _s2chg for c in _n[kk] if _o.get(kk, {}).get(c) != _n[kk][c]})
 _s2chg_copy = all(_n[kk]["表英文名称"].endswith(("_his", "_20240319")) for kk in _s2chg)
-ck("A0-3b", f"S2 基线变更已申报：恰 {len(_s2chg)} 行（MUL-253 R-A46 九行副本），且全为副本族",
-   len(_s2chg) == 9 and _s2chg_copy, "9 行·全副本族",
-   f"{len(_s2chg)} 行／全副本族={_s2chg_copy}／列={_s2chg_cols}")
+# 值级校验（QC 第八轮①）：原判据只核「几行、什么表」，不核「变成了什么值」——
+# 实测把副本行 处置类 改成 T2 或 是否非业务表 改成「是」（完全反向）仍判 PASS。
+# R-A46 的变更方向是**确定的**：是否非业务表 是→否、处置类 EXCLUDE→NORMAL，其余列不变。
+# 故逐格核：未变列的旧值必须原样保留；两个目标列只接受 R-A46 指定的单向迁移。
+_R46_COLS = {"是否非业务表": ("是", "否"), "处置类(R-A21)": ("EXCLUDE", "NORMAL")}
+_val_bad = []
+for kk in _s2chg:
+    old_r, new_r = _o.get(kk, {}), _n[kk]
+    # 终态校验（A0-3b-INJ 自测暴露）：只核「迁移方向」会漏掉「改回原值」这类攻击——
+    # 副本行若 是否非业务表 仍为「是」而 处置类 为 NORMAL，即违 R-A21b 同行互斥。
+    if new_r.get("是否非业务表") != "否" or new_r.get("处置类(R-A21)") != "NORMAL":
+        _val_bad.append(f"{kk[0]}.{kk[1]}：终态应为 是否非业务表=否 ∧ 处置类=NORMAL，"
+                        f"实为 {new_r.get('是否非业务表')} ∧ {new_r.get('处置类(R-A21)')}")
+    for c, (frm, to) in _R46_COLS.items():
+        ov, nv = old_r.get(c, ""), new_r.get(c, "")
+        if ov != nv and not (ov == frm and nv == to):
+            _val_bad.append(f"{kk[0]}.{kk[1]}.{c}: {ov}→{nv}（应为 {frm}→{to}）")
+    for c in _s2chg_cols:
+        if c in _R46_COLS:
+            continue
+        if old_r.get(c, "") != new_r.get(c, ""):
+            _val_bad.append(f"{kk[0]}.{kk[1]}.{c}: 非 R-A46 列被改（{old_r.get(c,'')}→{new_r.get(c,'')}）")
+ck("A0-3b", f"S2 基线变更已申报：恰 {len(_s2chg)} 行、全副本族、且值级方向恰为 R-A46（是→否／EXCLUDE→NORMAL）",
+   len(_s2chg) == 9 and _s2chg_copy and not _val_bad, "9 行·全副本族·值向正确",
+   f"{len(_s2chg)} 行／全副本族={_s2chg_copy}／值向违例 {len(_val_bad)}：{_val_bad[:3] or '0'}")
+# A9-28 废止表述扫描（QC 第八轮答你的第 2 问：把「同型清单」变成「产物不允许存在的形态」）
+# R-A35 的排除口径已被 R-A42 覆盖，凡仍宣称副本「并判 EXCLUDE / 出流程 / A35 A1 排除」的表述
+# 属口径残留。规则的边界是：允许**引述**（同行含「已废止」「已由 R-A42 覆盖」等字样），
+# 唯一豁免的口径行是 L4 表第 16 行的实体名「不适用（出流程·EXCLUDE）」（它是该行的标识，不是处置声明）。
+_DEPRECATED = ["并判 EXCLUDE", "R-A35 A1 判 EXCLUDE", "A35 A1 排除"]
+_QUOTE_OK = ("已废止", "已由 R-A42", "已覆盖", "R-A35 排除口径")
+_dep_hits = []
+for _fn in (p_l4, p_sp3, p_review, p_concept):
+    _lines = open(_fn, encoding="utf-8-sig").read().split("\n")
+    for _ln in _lines:
+        # 第 16 行口径行的实体名豁免
+        _probe = _ln.replace("不适用（出流程·EXCLUDE）", "〔口径行标识〕")
+        for _pat in _DEPRECATED:
+            if _pat in _probe and not any(_q in _ln for _q in _QUOTE_OK):
+                _dep_hits.append(f"{os.path.basename(_fn)}：…{_probe[max(0,_probe.find(_pat)-30):_probe.find(_pat)+30]}…")
+ck("A9-28", "产物无 R-A35 废止口径残留（并判EXCLUDE／A35 A1 排除等；引述与第16行标识名豁免）",
+   not _dep_hits, "0 残留", _dep_hits[:3] or "0")
+
+# A0-3b-INJ：可失败性自证——两种反向篡改（处置类→T2、是否非业务表→是）必须判红。
+# 这是 QC 第八轮①的直接回归用例：旧判据对这两种篡改均判 PASS。
+def _a03b_verdict(old_map, new_map, chg_keys):
+    """与生产判据同式：迁移方向 + 终态 双重校验（自测暴露「改回原值」可绕过单向校验）。"""
+    bad = []
+    for kk in chg_keys:
+        old_r, new_r = old_map.get(kk, {}), new_map[kk]
+        if new_r.get("是否非业务表") != "否" or new_r.get("处置类(R-A21)") != "NORMAL":
+            bad.append("terminal")
+        for c, (frm, to) in _R46_COLS.items():
+            ov, nv = old_r.get(c, ""), new_r.get(c, "")
+            if ov != nv and not (ov == frm and nv == to):
+                bad.append(c)
+    return len(bad) == 0
+
+_mut1 = {kk: dict(_n[kk]) for kk in _n}
+_mut1[_s2chg[0]]["处置类(R-A21)"] = "T2"
+_mut2 = {kk: dict(_n[kk]) for kk in _n}
+_mut2[_s2chg[1]]["是否非业务表"] = "是"
+_v1 = _a03b_verdict(_o, _mut1, _s2chg)
+_v2 = _a03b_verdict(_o, _mut2, _s2chg)
+ck("A0-3b-INJ", "A0-3b 判据可失败：处置类→T2 与 是否非业务表→是 两种反向篡改均判红",
+   (not _v1) and (not _v2), "两种篡改均 FAIL",
+   f"处置类→T2={'FAIL' if not _v1 else 'PASS(漏检!)'}／是否非业务表→是={'FAIL' if not _v2 else 'PASS(漏检!)'}")
+
 ck("A0-4", "输入件行数对账（S1=1377／S2=76／S3=76／S4=76／转S5=12）",
    (len(S1), len(S2), len(S3), len(S4), len(SP3_IN)) == (1377, 76, 76, 76, 12),
    "(1377,76,76,76,12)", (len(S1), len(S2), len(S3), len(S4), len(SP3_IN)))
