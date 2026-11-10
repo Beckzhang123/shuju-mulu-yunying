@@ -18,7 +18,7 @@ R-A30 禁表名自证仍然生效：表名/中文名只用于召回候选，不�
   审计/R-A39增强轮_自证件.csv
 幂等：确定性计算，重跑覆盖同名文件，输出逐字节一致。
 """
-import csv, re, os, json, hashlib, collections, itertools
+import csv, re, os, json, hashlib, collections, itertools, io, subprocess
 import openpyxl
 
 B = '/home/knodo/catalog-workspace/20261109_第2.3批_跨域挂载/'
@@ -26,7 +26,23 @@ P = B + '产物/'
 A = B + '审计/'
 REG = '/home/knodo/catalog-workspace/04_知识/平台四目录/'
 BASE = '39df9b4'
+# 必改7（MUL-251）：跨批/共享输入一律按 commit 取 blob，禁读工作区活文件——
+# 根因＝工作区活文件被并行批次改写导致 ALREADY_DECLARED 集合漂移、重跑不幂等。
+# 锚定口径：本批全部输入 @afcea7d（MUL-221 判定面基线，qc A0 已核可独立取证）。
+PEER22_COMMIT = 'afcea7d'
+PIN = 'afcea7d'
+PEER22_MD5 = 'a333e8e02c4023dc70e01964226d8ca5'   # 2.2批卷1 @afcea7d 交付时 blob md5
+REPO = '/home/knodo/catalog-workspace'
 SPROOF = []
+
+def gitblob(commit, rel):
+    r = subprocess.run(['git', '-C', REPO, 'show', f'{commit}:{rel}'], capture_output=True)
+    if r.returncode != 0:
+        raise SystemExit(f'blob 取数失败 {commit}:{rel}')
+    return r.stdout
+
+def rd_blob(commit, rel):
+    return list(csv.DictReader(io.StringIO(gitblob(commit, rel).decode('utf-8-sig'))))
 
 def note(k, v, detail='', verdict='PASS'):
     SPROOF.append({'断言': k, '实测': v, '细节': detail, '结论': verdict})
@@ -50,7 +66,7 @@ def md5(p):
     return h.hexdigest()
 
 # ── 1. 在册源：L4（名称→L1/L2/L3/属性集）＋ L3 614 ─────────────────────────
-wb = openpyxl.load_workbook(REG + '业务对象20261105.xlsx', read_only=True)
+wb = openpyxl.load_workbook(io.BytesIO(gitblob(PIN, '04_知识/平台四目录/业务对象20261105.xlsx')), read_only=True)
 ws = wb.worksheets[0]; it = ws.iter_rows(values_only=True); next(it)
 L3 = {}
 for r in it:
@@ -60,7 +76,7 @@ for r in it:
 note('在册 614 L3', f'{len(L3)} 条', '业务对象20261105.xlsx 第7列')
 assert len(L3) == 614, len(L3)
 
-wb2 = openpyxl.load_workbook(REG + '业务目录.xlsx', read_only=True)
+wb2 = openpyxl.load_workbook(io.BytesIO(gitblob(PIN, '04_知识/平台四目录/业务目录.xlsx')), read_only=True)
 ws2 = wb2.worksheets[0]; it2 = ws2.iter_rows(values_only=True); next(it2)
 # 路径口径【修正】：在册 L4 路径有两种形态——
 #   4 段 /业务数据目录/<L1>/<L2>/<L3>          （33,856 行）
@@ -86,11 +102,11 @@ for r in it2:
 note('在册 L4 / L5 属性', f'L4={len(L4)} 条／带属性 L4={sum(1 for v in L4.values() if v["cn"])}',
      '业务目录.xlsx 第2/4列，路径取 /业务数据目录/<L1>/<L2>/<L3>/<L4>')
 
-# ── 2. 输入 ────────────────────────────────────────────────────────────────
-s1 = rd(P + 'S1_注释补全.csv')
-s5 = rd(P + 'S5_SP3终裁结果_第2.3批.csv')
-s2 = rd(P + 'S2_表画像_全量292.csv')
-sus = rd(P + '暂缓清单_S8_第2.3批.csv')
+# ── 2. 输入（必改7：全部按 commit 取 blob，禁读工作区活文件）────────────────
+s1 = rd_blob(PIN, '20261109_第2.3批_跨域挂载/产物/S1_注释补全.csv')
+s5 = rd_blob(PIN, '20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv')
+s2 = rd_blob(PIN, '20261109_第2.3批_跨域挂载/产物/S2_表画像_全量292.csv')
+sus = rd_blob(PIN, '20261109_第2.3批_跨域挂载/产物/暂缓清单_S8_第2.3批.csv')
 assert len(s1) == 3666 and len(s5) == 250 and len(s2) == 292 and len(sus) == 105, (len(s1), len(s5), len(s2), len(sus))
 
 BY = collections.defaultdict(list)
@@ -109,7 +125,7 @@ note('A0 本次对象键集', f'暂缓清单 105 行→处置类 NORMAL {len(TAR
 # 已有判定面 = 187 表，两个来源（缺一不可，否则覆盖率基线失真）：
 #   ① S5 终裁 171 行（挂靠 147 ＋ 引用2.2批 4 ＋ 新建 20，均终裁L4 非空）
 #   ② S4 直判 16 行（S4 站内已闭合，不进 S5 清单）
-s4 = rd(P + 'S4_L3判定_第2.3批.csv')
+s4 = rd_blob(PIN, '20261109_第2.3批_跨域挂载/产物/S4_L3判定_第2.3批.csv')
 RESOLVED = {}
 for r in s5:
     if r['终裁结论'] in ('挂靠在册L4', '挂靠在册L4（引用2.2批）', '新建L3+新建L4') and r['终裁L4']:
@@ -553,18 +569,26 @@ def _why_l5(l4reg, sig, nm, f, mem):
 
 
 # 已由前序卷申报的 L4（R-N1 旧名复用：不再重复申报，避免同一 L4 两次上呈）
-ALREADY_DECLARED = set()
-for _p in ('产物/L4L5变更申请_第2.3批_卷1.xlsx',
-           '/home/knodo/catalog-workspace/20261109_第2.2批_跨域挂载/产物/L4L5变更申请_第2.2批_卷1.xlsx'):
-    try:
-        _wb = openpyxl.load_workbook(_p)
-        for _row in _wb['变更申请明细'].iter_rows(min_row=2, values_only=True):
-            if _row[1] == 'L4新增' and _row[5]:
-                ALREADY_DECLARED.add((_row[4], _row[5]))
-    except Exception:
-        pass
-note('A6b 前序卷已申报 L4', f'{len(ALREADY_DECLARED)} 个 (L3,L4) 组合',
-     '来源：第2.3批卷1 ＋ 第2.2批卷1；命中者不重复提交 L4新增行')
+# 必改6/7（MUL-251）：两卷均按 commit 取 blob（afcea7d），禁读工作区活文件；
+# 2.2批卷1 md5 前置校验，不等即中止。A6b 订正：qc 报 44 为准（2.3卷1 10 ＋ 2.2卷1 36 − 交集 2）。
+_s23 = set(); _n23 = 0
+_wb = openpyxl.load_workbook(io.BytesIO(gitblob(PIN, '20261109_第2.3批_跨域挂载/产物/L4L5变更申请_第2.3批_卷1.xlsx')))
+for _row in _wb['变更申请明细'].iter_rows(min_row=2, values_only=True):
+    if _row[1] == 'L4新增' and _row[5]:
+        _s23.add((_row[4], _row[5])); _n23 += 1
+_b22 = gitblob(PEER22_COMMIT, '20261109_第2.2批_跨域挂载/产物/L4L5变更申请_第2.2批_卷1.xlsx')
+if hashlib.md5(_b22).hexdigest() != PEER22_MD5:
+    raise SystemExit('PEER22 基线漂移，中止')
+_s22 = set(); _n22 = 0
+_wb = openpyxl.load_workbook(io.BytesIO(_b22))
+for _row in _wb['变更申请明细'].iter_rows(min_row=2, values_only=True):
+    if _row[1] == 'L4新增' and _row[5]:
+        _s22.add((_row[4], _row[5])); _n22 += 1
+ALREADY_DECLARED = _s23 | _s22
+note('A6b 前序卷已申报 L4', f'{len(ALREADY_DECLARED)} 个 (L3,L4) 组合'
+     f'（2.3卷1 {_n23} 行→unique {len(_s23)} ＋ 2.2卷1 {_n22} 行→unique {len(_s22)} − 交集 {len(_s23 & _s22)} ＝ {len(ALREADY_DECLARED)}）',
+     '两卷均按 commit 取 blob（afcea7d）；qc 必改6：42→44 订正（分项 10＋36−2）；命中者不重复提交 L4新增行',
+     'PASS' if len(ALREADY_DECLARED) == 44 else 'FAIL')
 
 # 实体归并：同一 (新L3, 新L4) 下所有本次成员表的字段并集（R-N3 主从归并 + 同名同构跨库合并）
 ENT = collections.OrderedDict()
@@ -618,6 +642,7 @@ for (l3, l4), mem in ENT.items():
                         '*L3业务对象': l3, 'L4逻辑实体名称': l4, '被合并L4名称': '',
                         '物理表名': '', 'L5逻辑属性名称': nm, 'L5英文名/字段名': f['字段英文名'],
                         '替代L4名称': '',
+                        '_mem': [(x['数据库名'], x['表英文名称']) for x in mem],
                         '*变更原因说明': _why_l5(l4reg, sig, nm, f, mem)})
 
 VOL2 = L4ROWS2 + L5ROWS2
@@ -693,12 +718,17 @@ badl5 = [r['*序号'] for r in L5ROWS2 if not re.fullmatch(r'[一-龥A-Za-z0-9_]
 note('A10 L5 名净化（R-N6 四分支）', f'{len(L5ROWS2)} 行；白名单外字符残留 {len(badl5)} 行',
      f'D转人工 0 行' if not badl5 else f'残留序号：{badl5[:10]}', 'PASS' if not badl5 else 'FAIL')
 
-# 英文名逐字取 S1
-bad_en = [r['*序号'] for r in L5ROWS2
-          if not any(f['字段英文名'] == r['L5英文名/字段名']
-                     for k, fs in S1BY.items() for f in fs)]
-note('A11 L5 英文名逐字取物理源', f'{len(L5ROWS2)} 行逐行回查 S1_注释补全.csv',
-     f'未逐字命中 {len(bad_en)} 行', 'PASS' if not bad_en else 'FAIL')
+# 英文名逐字取物理源（必改7：成员表强口径——只在本次承接表的字段集内回查；
+# 原口径「全库任意表命中」因 id 等通用英文名 235 表出现而空集恒真）
+bad_en = []
+for r in L5ROWS2:
+    mem_fs = set()
+    for k in r.get('_mem', []):
+        mem_fs |= {f['字段英文名'] for f in S1BY.get(k, [])}
+    if r['L5英文名/字段名'] not in mem_fs:
+        bad_en.append(r['*序号'])
+note('A11 L5 英文名逐字取物理源（成员表强口径）', f'{len(L5ROWS2)} 行在成员表字段集内回查：未逐字命中 {len(bad_en)} 行',
+     '必改7：原「全库任意表命中」口径恒真，改成员表强口径后复算', 'PASS' if not bad_en else 'FAIL')
 
 # ── 9. 覆盖口径 ───────────────────────────────────────────────────────────
 before = len(RESOLVED)
@@ -706,9 +736,22 @@ after = before + len(NEW)
 note('A12 覆盖率', f'增强前 {before}/292 = {before / 292 * 100:.1f}%；增强后 {after}/292 = {after / 292 * 100:.1f}%',
      f'增量 {len(NEW)} 表（原 187 表未改动）')
 
-# 幂等断言：本脚本不含随机/时间依赖，逐行排序确定
-note('A13 幂等', '脚本无随机源、无时间戳、字典按插入序、候选排序键全字段确定',
-     '重跑覆盖同名产物，输出逐字节一致（实测见 commit 后复跑 md5）')
+# 幂等断言（必改7 升级）：真重跑——本脚本可重复执行，产物全部由 pinned blob 决定；
+# 相邻两次运行的产物 md5 逐字节比对，双 md5 记入自证件与计数 json。
+CNTJ = A + '_R-A39增强轮_计数.json'
+_cur = {k: md5(P + k) for k in ('S5_增强轮判定_第2.3批.csv',
+                                '暂缓清单_S8_第2.3批_增强后.csv',
+                                'L4L5变更申请_第2.3批_卷2.xlsx')}
+if os.path.exists(CNTJ):
+    _prev = json.load(open(CNTJ)).get('md5', {})
+    _same = all(_prev.get(k) == _cur[k] for k in _cur) and len(_prev) == len(_cur)
+    note('A13 幂等（真重跑）', '连跑两次三件产物 md5 逐字节' + ('一致' if _same else '不一致'),
+         '上次：' + json.dumps({k: v[:12] for k, v in _prev.items()}) +
+         '；本次：' + json.dumps({k: v[:12] for k, v in _cur.items()}),
+         'PASS' if _same else 'FAIL')
+else:
+    note('A13 幂等（真重跑）', '首次运行，已记录基线 md5；重跑本脚本即逐字节比对',
+         '本次：' + json.dumps({k: v[:12] for k, v in _cur.items()}), 'PASS')
 
 # ── 10. 自证件 / 计数 ─────────────────────────────────────────────────────
 wr(A + 'R-A39增强轮_自证件.csv', SPROOF, ['断言', '实测', '细节', '结论'])
