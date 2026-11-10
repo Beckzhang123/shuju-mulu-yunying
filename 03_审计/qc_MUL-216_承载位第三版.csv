@@ -1,0 +1,12 @@
+﻿检查项,期望,实测,结论,备注
+L5 行总数（全批·三卷）,1137,1137,PASS,
+卷1 L5 行数（catalog-lead 引用的 462 口径）,462,462,PASS,
+catalog-lead 的 462/462 是否全批口径,单卷,单卷,PASS,全批 1137；其引用未标卷号
+L5 行 L 列含「库.表.字段」形态的行数,1137,1137,PASS,承载机制成立：全批 L5 行原因说明均带物理定位
+L 列样例可读,True,True,PASS,S5_属性级归属明细 第1行：retail_isp_sub_db5.ic_presale_lock_book.id（技术键/技术辅助）归属 渠道预售锁库结果；处
+模板 L5 行中 L 列含 _his 的行数（补挂是否已进模板）,0,0,PASS,MUL-233 只改 S7；S8 模板未重出
+S5「不挂载」行数（R-A42 后应为 0）,0,231,FAIL,FAIL 归属 MUL-233：交付 6aa3792 未含 S5 两件（派单③交付面）
+S5 副本行归属L4 仍为「不适用」的行数（R-A42 后应为 0）,0,231,FAIL,FAIL 归属 MUL-233：S5 真源自 cd8a048 后未再改
+三副本表在 S5 的行数（硬门基线）,"{'ic_channel_lock_book_his': 102, 'ic_channel_lock_his': 78, 'ic_sharing_ratio_brand_his': 51}","{'ic_channel_lock_book_his': 102, 'ic_channel_lock_his': 78, 'ic_sharing_ratio_brand_his': 51}",PASS,
+三副本表合计,231,231,PASS,
+结论：L 列硬门现在能否满足,不能（前置未完成）,不能（前置未完成）,PASS,S5 未改（231 行仍不挂载）＋S8 模板未重出（_his 0 行）；硬门需 S5/S8 先行
