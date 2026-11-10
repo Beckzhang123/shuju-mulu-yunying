@@ -1136,7 +1136,7 @@ with open(_md5_path, "w", newline="", encoding="utf-8-sig") as f:
 
 _eff_path = os.path.join(REPO, DELIV_EFF)
 _eff = open(_eff_path, encoding="utf-8").read()
-_own_lines = [l for l in _eff.splitlines() if (("L4L5变更申请_第2.6批" in l) or ("2.6 两件" in l) or ("2.6 三件" in l))]
+_own_lines = [l for l in _eff.splitlines() if (("L4L5变更申请_第2.6批" in l) or ("2.6 两件" in l) or ("2.6 三件" in l) or ("2.6 件为返工" in l))]  # 补「2.6 件」头注匹配（v3 头注曾漏匹配致重复追加·已修）
 if _own_lines or "L4L5变更申请_第2.6批_卷1.xlsx" not in _eff:
     _kept = [l for l in _eff.splitlines() if l not in _own_lines]
     _kept.append(f"**2.6 件为返工 v3 实件（ADJ-146·S5 终态 md5 快照钉定·L3 候选上卷预审版遵令冻结待对齐·L4L5=L4新增 29＋L5新增 {n_l5 + len(INC_ALL)}·R-D1 待终检·未过检前禁导入平台），真源=任务夹 产物/ 同名件。**")
