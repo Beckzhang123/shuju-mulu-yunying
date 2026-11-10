@@ -9,9 +9,11 @@
 本批实测事实（复算）：
   4,252 字段行 / 224 表 / 7 库；字段中名空白 399 行（9.38%）
   表中文名空白 388 行（6 表全空 385 ＋ 3 张表的表级占位行 3）
-  字段英文名空白 3 行（mdm_db 表级占位行，存档切片按先例剔除）
+  字段英文名空白 3 行（mdm_db 表级占位行）→ 按队长终裁 R-A29 删行转暂缓
+  （qc-auditor FAIL@ef18f43 F4 裁定）：产物 4,249 ＋ 暂缓清单 3 行 ＝ 源集 4,252 闭合
 
-铁律：不修改任何非空原值；每行带级位来源；SP1 空白=0 硬断言；R-U4 注入反例内建。
+铁律：不修改任何非空原值；每行带级位来源；SP1 空白=0 硬断言；R-U4 注入反例内建；
+     占位行（源无字段身份）一律转暂缓清单，产物内「给不存在的字段命名」必须为 0（A21 硬断言）。
 用法：python3 "20261110_第2.4批_跨域挂载/审计/S1_执行脚本.py"（exit 0=全绿）
 """
 import collections
@@ -37,6 +39,8 @@ CATALOG = os.path.join(REPO, '04_知识', '业务数据目录_混合20261103.xls
 
 N_INPUT_ROWS = 4252
 N_TABLES = 224
+N_PRODUCT_ROWS = 4249   # R-A29：3 行表级占位行删行转暂缓（qc FAIL@ef18f43 F4 裁定）
+N_DEFERRED = 3
 
 
 def md5(p):
@@ -224,7 +228,8 @@ ties = []
 backfill_log = []
 infer_log = []
 conflict_log = []
-placeholder_log = []
+deferred_log = []      # R-A29 删行转暂缓（qc FAIL@ef18f43 F4 裁定）
+kept_idx = []          # 产物保留行的源索引（供对位断言按行对齐）
 
 for i, r in df.iterrows():
     k = r['_k']
@@ -248,15 +253,13 @@ for i, r in df.iterrows():
     # ---- 字段中名
     fname, fsrc = '', ''
     is_placeholder = not nz(r['字段英文名'])
+    if is_placeholder:
+        # 表级占位行：源无字段身份。按队长终裁 R-A29 删行转暂缓（qc FAIL@ef18f43 F4 裁定）：
+        # 不给不存在的字段命名，产物不含该行；承继列与源行逐格相等，转入 暂缓清单_字段未采集.csv。
+        deferred_log.append((r['数据库名'], r['表名'], tname, r['数据源类型'], r['数据源名称']))
+        continue
     if nz(r['字段中名']):
         fname, fsrc = r['字段中名'], '原值(①级)'
-    elif is_placeholder:
-        # 表级占位行：源无字段身份（派发单令：按推断级补全并在备注标「源无字段名」）
-        fname, fsrc = tname, '推断(④级)'
-        note.append('源无字段名')
-        note.append('表级占位行：输入件未采集字段身份，字段中名=表级身份推断，非真实字段注释，禁下游直用')
-        note.append('E4观察项：2.2批同形行经队长终裁判为R-A29删行转暂缓；本批按派发单1:1行数硬门保留，提请复审')
-        placeholder_log.append((r['数据库名'], r['表名'], tname, fname))
     else:
         arc_src = arow['补全来源'] if arow is not None else ''
         arc_val = arow['字段中名补全'] if arow is not None else ''
@@ -309,6 +312,7 @@ for i, r in df.iterrows():
         note.append(f'源注释可疑：中文名「{tname}」在本批同库另有他表同名，'
                     f'疑同族窗口复制粘贴；原值保真不改写，交S2/S3复核')
 
+    kept_idx.append(i)
     rows.append({
         '表名': r['表名'],
         '表中文名': tname,
@@ -326,7 +330,21 @@ for i, r in df.iterrows():
     })
 
 out = pd.DataFrame(rows)
-assert len(out) == N_INPUT_ROWS, f'产物行数失配 {len(out)}'
+assert len(out) == N_PRODUCT_ROWS, f'产物行数失配 {len(out)}'
+
+# R-A29 源集闭合：输入 = 产物 + 暂缓（qc FAIL@ef18f43 F4 裁定的硬门实质）
+deferred_df = pd.DataFrame([
+    {'数据库名': a, '表名': b, '表中文名': c, '数据源类型': d, '数据源名称': e,
+     '暂缓原因分类': '字段清单未采集',
+     '备注': '输入件该行未采集字段身份（表级占位行，字段英文名源空），按队长终裁 R-A29 删行转暂缓；'
+             '表内其余字段行正常交付，本行不给不存在的字段命名'}
+    for a, b, c, d, e in deferred_log])
+assert len(deferred_df) == N_DEFERRED, f'暂缓行数失配 {len(deferred_df)}'
+assert len(out) + len(deferred_df) == N_INPUT_ROWS, f'源集不闭合 {len(out)}+{len(deferred_df)}≠{N_INPUT_ROWS}'
+
+# 对位断言用对齐帧（仅产物保留行，与 out 逐行对位）
+dfa = df.loc[kept_idx].reset_index(drop=True)
+assert len(dfa) == len(out), f'对位帧失配 {len(dfa)}≠{len(out)}'
 
 # ---------------------------------------------- 4. 陷阱探形（只留痕，不改写原值）
 CJK = re.compile(r'[一-鿿]')
@@ -379,19 +397,21 @@ def check(aid, name, crit, got, expect, ok):
 BASE_S = (f'commit {BASELINE} (md5已校验: xlsx={MD5_EXPECT["需要挂载的表20261109_第2.4批.xlsx"][:8]}/'
           f'存档={MD5_EXPECT["参考_第二批切片_S1存档.csv"][:8]}/S0={MD5_EXPECT["参考_第二批切片_S0表级.csv"][:8]})')
 
-# A1 行数对账
-check('A1', '行数对账 1:1',
-      '输入4,252=产物4,252；唯一表224=224；空白行399=裁决行399',
-      f'{len(df)}/{len(out)}; {len(tables)}/{len(tables)}; {int(blank_fld.sum())}/{int(blank_fld.sum())}',
-      '4252/4252; 224/224; 399/399',
-      len(df) == len(out) == N_INPUT_ROWS and len(tables) == N_TABLES and int(blank_fld.sum()) == 399)
+# A1 行数对账（源集闭合·R-A29）
+check('A1', '行数对账（源集闭合·R-A29）',
+      '输入4,252 = 产物4,249 + 暂缓3（R-A29 删行转暂缓，源集闭合硬门）；唯一表224=224；输入空白行399=裁决行399',
+      f'{len(df)}={len(out)}+{len(deferred_df)}; {len(tables)}/{len(tables)}; {int(blank_fld.sum())}/{int(blank_fld.sum())}',
+      f'{N_INPUT_ROWS}={N_PRODUCT_ROWS}+{N_DEFERRED}; 224/224; 399/399',
+      len(df) == N_INPUT_ROWS and len(out) == N_PRODUCT_ROWS and len(deferred_df) == N_DEFERRED
+      and len(out) + len(deferred_df) == N_INPUT_ROWS
+      and len(tables) == N_TABLES and int(blank_fld.sum()) == 399)
 
-# A2 顺序对位（身份列）
+# A2 顺序对位（身份列·对齐帧）
 ident = ['表名', '字段英文名', '数据源类型', '数据源名称', '数据库名']
 diff2 = 0
-for i in range(len(df)):
+for i in range(len(dfa)):
     for c in ident:
-        a_, b_ = df.iloc[i][c], out.iloc[i][c]
+        a_, b_ = dfa.iloc[i][c], out.iloc[i][c]
         if c == '字段英文名':
             a_ = a_ if nz(a_) else '（源空）'
         a_ = a_ if isinstance(a_, str) else ''
@@ -399,7 +419,8 @@ for i in range(len(df)):
         if a_ != b_:
             diff2 += 1
 check('A2', '顺序对位（身份列）',
-      '身份列（表名/字段英文名/数据源类型/数据源名称/数据库名）与输入逐行一致（源空记「（源空）」）',
+      '身份列（表名/字段英文名/数据源类型/数据源名称/数据库名）与输入逐行一致（源空记「（源空）」）；'
+      '对位基准=产物保留行（暂缓 3 行不进对位）',
       f'逐行diff={diff2}', '0', diff2 == 0)
 
 # A3 SP1 硬门（补全面零空白）
@@ -416,30 +437,30 @@ check('A3b', '全表字面空白单元格=0',
       '全 13 列所有单元格非空（源空记「（源空）」、无备注记「—」）',
       f'全表空白单元格={blank_all}', '0', blank_all == 0)
 
-# A4 非空原值零改写（逐字符，不 strip）＋ R-U4 注入返红
+# A4 非空原值零改写（逐字符，不 strip）＋ R-U4 注入返红（对齐帧）
 bad4 = []
-for i in range(len(df)):
+for i in range(len(dfa)):
     for sc in ('表中文名', '字段中名'):
-        a_ = df.iloc[i][sc]
+        a_ = dfa.iloc[i][sc]
         if nz(a_) and out.iloc[i][sc] != a_:
             bad4.append((i, sc, a_, out.iloc[i][sc]))
-n_orig_vals = int(df['表中文名'].map(nz).sum() + df['字段中名'].map(nz).sum())
+n_orig_vals = int(dfa['表中文名'].map(nz).sum() + dfa['字段中名'].map(nz).sum())
 # 注入：在一条非空原值行尾追加一个空格，不 strip 比对须检出
-probe_rows = [i for i in range(len(df)) if nz(df.iloc[i]['字段中名'])]
+probe_rows = [i for i in range(len(dfa)) if nz(dfa.iloc[i]['字段中名'])]
 p0 = probe_rows[0]
-injected = df.iloc[p0]['字段中名'] + ' '
+injected = dfa.iloc[p0]['字段中名'] + ' '
 inj4 = int(injected != out.iloc[p0]['字段中名'])
 check('A4', '非空原值零改写（逐字符不strip）',
       '输入非空表/字段中文名逐字符 ⊆ 输出同键值（不 strip，保真尾随空白）；R-U4 注入须返红',
       f'比对值={n_orig_vals}; 偏差={len(bad4)}; 注入返红={bool(inj4)}',
       f'{n_orig_vals}; 0; True', len(bad4) == 0 and inj4 == 1)
 
-# A5 级位计数闭合
+# A5 级位计数闭合（产物面；推断 0 因占位行按 R-A29 转暂缓）
 lv_cnt = out['补全来源'].value_counts().to_dict()
 check('A5', '级位计数闭合',
-      '原值+存档+目录匹配+回填+推断 == 4,252；取值 ⊂ 五值全集',
-      str(lv_cnt), f'总和={N_INPUT_ROWS}; 取值⊂五值',
-      sum(lv_cnt.values()) == N_INPUT_ROWS
+      '原值+存档+目录匹配+回填+推断 == 4,249（产物面；R-A29 后推断=0）；取值 ⊂ 五值全集',
+      str(lv_cnt), f'总和={N_PRODUCT_ROWS}; 取值⊂五值',
+      sum(lv_cnt.values()) == N_PRODUCT_ROWS
       and set(lv_cnt) <= {'原值', '存档', '目录匹配', '回填', '推断'})
 
 # A6 推断/回填级附依据
@@ -488,38 +509,37 @@ d9 = int((cmp9['字段中名'] != cmp9['_arcv']).sum())
 check('A9', '原值面与存档一致性', '输入非空字段中名 vs 存档值逐字相同',
       f'{len(cmp9) - d9}/{len(cmp9)}; 差异={d9}', f'{len(cmp9)}/{len(cmp9)}; 0', d9 == 0)
 
-# A10 空白归一口径声明（可失败判据）
+# A10 空白归一口径声明（可失败判据·对齐帧）
 norm_rows = 0
-for i in range(len(df)):
-    a_ = df.iloc[i]['字段中名']
+for i in range(len(dfa)):
+    a_ = dfa.iloc[i]['字段中名']
     if nz(a_):
         b_ = out.iloc[i]['字段中名']
         if a_ != b_ and a_.strip() == (b_.strip() if isinstance(b_, str) else ''):
             norm_rows += 1
-ws_rows = df[df['字段中名'].map(lambda v: nz(v) and v != v.strip())]
-ws_kept = all(out.iloc[i]['字段中名'] == df.iloc[i]['字段中名'] for i in ws_rows.index)
+ws_rows = dfa[dfa['字段中名'].map(lambda v: nz(v) and v != v.strip())]
+ws_kept = all(out.iloc[i]['字段中名'] == dfa.iloc[i]['字段中名'] for i in ws_rows.index)
 # R-U4：对一条「原值非空」行注入尾随空白，不 strip 比对须返红
 probe10 = out.copy()
 probe10.loc[p0, '字段中名'] = probe10.loc[p0, '字段中名'] + ' '
-inj10 = sum(1 for i in range(len(df))
-            if nz(df.iloc[i]['字段中名']) and probe10.iloc[i]['字段中名'] != df.iloc[i]['字段中名'])
+inj10 = sum(1 for i in range(len(dfa))
+            if nz(dfa.iloc[i]['字段中名']) and probe10.iloc[i]['字段中名'] != dfa.iloc[i]['字段中名'])
 check('A10', '空白归一口径声明（防误读）',
       '原值保真不 strip（首/尾空白逐字符保留）；靠归一才相等行=0 且不strip偏差=0；R-U4 注入尾随空白须返红',
       f'归一行={norm_rows}; 含空白原值{len(ws_rows)}行保真={ws_kept}; 注入返红={inj10 > 0}',
       '归一0; 保真True; 注入True',
       norm_rows == 0 and ws_kept and inj10 > 0)
 
-# A11 R-N5 字符集（本批新建名；占位行表级身份引用按 R-N5 边界单独登记）
+# A11 R-N5 字符集（本批新建名；占位行已按 R-A29 转暂缓，产物无源空字段行）
 bbox = out.loc[out['补全来源'].isin(['回填', '推断']), ['表名', '字段英文名', '字段中名']]
 created = bbox[bbox['字段英文名'] != '（源空）'].drop_duplicates('字段中名')
 bad11 = [v for v in created['字段中名'] if not WL.match(str(v))]
-ph_names = bbox.loc[bbox['字段英文名'] == '（源空）', '字段中名'].drop_duplicates().tolist()
-ph_bad = [v for v in ph_names if not WL.match(str(v))]
+ph_left = int((out['字段英文名'] == '（源空）').sum())
 check('A11', 'R-N5 字符集（新建名）',
-      '回填/推断级真实字段的新建名全过中英数下划线白名单；表级占位行的表级身份引用按 R-N5 边界'
-      '（引用在册名≠新建名）单列登记为观察项，不计违例',
-      f'新建名={len(created)}条; 违例={len(bad11)}; 占位行引用={len(ph_names)}条(含括号{len(ph_bad)}条,观察项)',
-      '违例0', len(bad11) == 0)
+      '回填/推断级真实字段的新建名全过中英数下划线白名单；占位行已按 R-A29 删行转暂缓（F4 裁定），'
+      '产物内「字段英文名=（源空）」行必须为 0',
+      f'新建名={len(created)}条; 违例={len(bad11)}; 产物内源空字段行={ph_left}',
+      '违例0; 源空字段行0', len(bad11) == 0 and ph_left == 0)
 
 # A12 脏面清单并列
 check('A12', 'R-N5 脏面清单并列',
@@ -553,34 +573,52 @@ check('A14', '②目录匹配通道实测留痕',
       and m4_inj_after == 0                # M4 锁承重：丢 .lower() 后注入不再命中
       and len(m4_broken_hit) == 0)
 
-# A15 源注释可疑留痕（三类：英文列名残留 / 同族同名 / 名实不符）
+# A15 源注释可疑留痕（F5 改逐表核＋F6 措辞修正：①仅专表登记，②③逐行标）
+# ①英文蛇形残留 → 仅专表登记（S1_源注释可疑清单.csv），不逐行备注（qc FAIL@ef18f43 F6）；
+# ②同族不同窗口同名／③名实不符 → 备注逐行标，且逐表核各自 ≥1 行（qc FAIL@ef18f43 F5，原行数vs表数单位错配已废）。
 _sus_note = out['备注'].str.contains('源注释可疑')
+_trap_tabs = {tuple(k.split('|', 1)) for k in SAME_NAME_TABLES | PERIOD_CONFLICT}
+_marked_tabs = set(map(tuple, out.loc[_sus_note, ['数据库名', '表名']].drop_duplicates().values))
+_unmarked = sorted(f'{d}.{t}' for d, t in (_trap_tabs - _marked_tabs))
+_per_tab = {f'{d}.{t}': int(((out['数据库名'] == d) & (out['表名'] == t) & _sus_note).sum())
+            for d, t in sorted(_trap_tabs)}
 check('A15', '源注释可疑留痕（三类陷阱）',
-      '①分隔符后英文蛇形列名残留 ②同族不同窗口却同名 ③表名周期与中文名矛盾 —— '
-      '三类均原值保真不改写、备注逐行标「源注释可疑」',
-      f'英文列名残留={len(susp)}行; 同族不同窗口同名表={len(SAME_NAME_TABLES)}(组{len(SAME_NAME_GROUPS)}); '
-      f'周期名实不符表={len(PERIOD_CONFLICT)}; 备注含源注释可疑={int(_sus_note.sum())}行',
-      '三类逐行留痕',
-      len(susp) > 0 and len(SAME_NAME_TABLES) > 0 and len(PERIOD_CONFLICT) > 0
-      and int(_sus_note.sum()) >= len(SAME_NAME_TABLES) + len(PERIOD_CONFLICT))
+      '①分隔符后英文蛇形列名残留 16 行仅专表登记（S1_源注释可疑清单.csv==16），不逐行备注；'
+      '②同族不同窗口却同名 ③表名周期与中文名矛盾 —— 原值保真不改写、备注逐行标「源注释可疑」，'
+      '且逐表核：同族4表+周期1表各自 ≥1 行留痕、缺标表=0、总留痕==99 行',
+      f'①专表={len(susp)}行; ②③逐表={_per_tab}; 缺标表={_unmarked}; 备注含源注释可疑={int(_sus_note.sum())}行',
+      '①专表16; 缺标表0; 总留痕99',
+      len(susp) == 16 and len(_unmarked) == 0 and int(_sus_note.sum()) == 99)
 
-# A16 ①级子源分派明细
-sub16 = (f'S1存档切片 4,152行/4,152键; 其中原值面{int((ar["补全来源"] == "原值").sum())}行+'
-         f'①存档自愈{int((ar["补全来源"] == "①存档自愈").sum())}行+③词根合成{int((ar["补全来源"] == "③词根合成").sum())}行; '
-         f'S0表级切片224行')
-check('A16', '①级子源分派明细', '①级各子源（S1存档切片/S0表级切片）行数与消费面逐项列明',
-      sub16, '子源行数齐', True)
+# A16 ①级子源分派明细（F1：恒真式已废，改可失败判据——行数/键数/消费面三数进 ok 表达式）
+n_ar_orig = int((ar['补全来源'] == '原值').sum())
+n_ar_heal = int((ar['补全来源'] == '①存档自愈').sum())
+n_ar_root = int((ar['补全来源'] == '③词根合成').sum())
+sub16 = (f'S1存档切片 {len(ar)}行/{ar["_k"].nunique()}键; 其中原值面{n_ar_orig}行+'
+         f'①存档自愈{n_ar_heal}行+③词根合成{n_ar_root}行; '
+         f'S0表级切片{len(s0)}行')
+check('A16', '①级子源分派明细',
+      'S1存档切片行数==4,152 且键唯一，且切片消费面 原值+①存档自愈+③词根合成==4,152；S0表级切片行数==224'
+      '（三个数全部进 ok 表达式，任一不符即 FAIL——qc FAIL@ef18f43 F1）',
+      sub16, 'S1存档切片=4152行/4152键; 原值+自愈+词根=4152; S0=224',
+      len(ar) == 4152 and ar['_k'].is_unique and len(s0) == N_TABLES
+      and n_ar_orig + n_ar_heal + n_ar_root == 4152)
 
-# A17 平票防护留痕
+# A17 平票防护留痕（F2：平票弃权计数并入 ok 判据，防通道断裂照记 PASS）
 check('A17', '平票防护留痕',
-      '候选 top==second 且 <3 票不得硬落；平票弃权逐行留痕；待人工=0',
+      '候选 top==second 且 <3 票不得硬落；平票弃权==0（弃权非零即通道断裂，必须 FAIL——qc FAIL@ef18f43 F2）；待人工==0',
       f'平票弃权={len(ties)}行; 待人工={int((out["补全来源"] == "待人工").sum())}行',
-      '留痕; 待人工0', int((out['补全来源'] == '待人工').sum()) == 0)
+      '平票弃权0; 待人工0',
+      len(ties) == 0 and int((out['补全来源'] == '待人工').sum()) == 0)
 
-# A18 同表同值多字段登记（复制粘贴风险）
+# A18 同表同值多字段登记（复制粘贴风险·F1：恒真式已废，组数对复核值＋逐组字段集非空）
+grp_ok = bool(dup_name['英文名列'].map(
+    lambda s: len([t for t in str(s).split(',') if t.strip()]) >= 2).all())
 check('A18', '同表同值多字段登记',
-      '同一表内不同英文字段共享同一中文名的组逐组登记（风险提示，不改写原值）',
-      f'组数={len(dup_name)}', '逐组留痕', True)
+      '组数==复核值 11 且逐组英文字段集非空（每组 ≥2 个不同英文字段，占位行已转暂缓不参与）'
+      '（qc FAIL@ef18f43 F1——ok 不再硬编码 True）',
+      f'组数={len(dup_name)}; 逐组字段集≥2={grp_ok}',
+      '组数11; True', len(dup_name) == 11 and grp_ok)
 
 # A19 幂等（跨运行·可失败判据）
 # 判据：本轮序列化字节 == 磁盘上「上一跑」产物字节（首跑无前件时记 建立基线，不冒充已验证）。
@@ -603,11 +641,32 @@ check('A19', '幂等（跨运行字节级）',
       '本轮序列化字节 == 磁盘上一跑产物字节；二阶起可失败（非确定性即返红）',
       got19, '字节相等', ok19)
 
-# A20 表级占位行登记（E4 观察项，不隐藏）
-check('A20', '表级占位行登记（E4观察项）',
-      '源无字段名的 3 行逐行登记库/表/表名/推断值，并标注禁下游直用；提请复审',
-      f'占位行={len(placeholder_log)}行: ' + ' | '.join(f'{a}.{b}' for a, b, _, _ in placeholder_log),
-      '3行登记', len(placeholder_log) == 3)
+# A20 R-A29 暂缓闭合（原「占位行登记·E4观察项」——按 qc FAIL@ef18f43 F4 裁定改删行转暂缓）
+src_ph = df[~df['字段英文名'].map(nz)]
+src_ph_keys = sorted((src_ph['数据库名'] + '|' + src_ph['表名']).tolist())
+defer_keys = sorted((deferred_df['数据库名'] + '|' + deferred_df['表名']).tolist())
+s0_ident_ok = all(deferred_df.iloc[j]['表中文名'] == s0m.get(f"{deferred_df.iloc[j]['数据库名']}|{deferred_df.iloc[j]['表名']}", '')
+                  for j in range(len(deferred_df)))
+inherit_ok = all(deferred_df.iloc[j]['数据源类型'] == src_ph.iloc[j]['数据源类型']
+                 and deferred_df.iloc[j]['数据源名称'] == src_ph.iloc[j]['数据源名称']
+                 for j in range(len(deferred_df)))
+check('A20', 'R-A29 暂缓闭合（源集=产物+暂缓）',
+      '源字段英文名空 3 行全部转暂缓清单：键闭合（清单键==源空键）、承继列（数据源类型/数据源名称）与源行逐格相等、'
+      '表中文名==S0切片①级值；源集闭合 4,252=4,249+3（qc FAIL@ef18f43 F4 裁定）',
+      f'暂缓={len(deferred_df)}行: ' + ' | '.join(f'{a}.{b}' for a, b, _, _, _ in deferred_log)
+      + f'; 键闭合={defer_keys == src_ph_keys}; 承继列相等={inherit_ok}; 表中文名==S0值={s0_ident_ok}',
+      '3行; 键闭合True; 承继True; S0值True',
+      len(deferred_df) == N_DEFERRED and defer_keys == src_ph_keys
+      and inherit_ok and s0_ident_ok)
+
+# A21 E4 形态防线（qc FAIL@ef18f43 F4 指出的防线缺位——2.2 批 A17「该模式行数==0」等价硬断言）
+e4_pat = int((out['字段中名'] == out['表中文名']).sum())
+e4_src_empty = int((out['字段英文名'] == '（源空）').sum())
+check('A21', 'E4 形态防线（给不存在的字段命名=0）',
+      '产物内「字段中名==表中文名」行数==0 且「字段英文名=（源空）」行数==0——占位行一律转暂缓清单，'
+      '不给不存在的字段命名（R-A29 终裁等价硬断言）',
+      f'模式行={e4_pat}; 源空字段行={e4_src_empty}',
+      '0; 0', e4_pat == 0 and e4_src_empty == 0)
 
 # ------------------------------------------------------------------ 6. 落盘
 os.makedirs(OUTP, exist_ok=True)
@@ -642,9 +701,9 @@ traps_df = pd.DataFrame(traps)
 traps_path = os.path.join(OUTA, 'S1_源数据陷阱清单.csv')
 traps_df.to_csv(traps_path, index=False, encoding='utf-8-sig')
 
-ph_path = os.path.join(OUTA, 'S1_占位行登记.csv')
-pd.DataFrame(placeholder_log, columns=['数据库名', '表名', '表中文名', '推断字段中名']).to_csv(
-    ph_path, index=False, encoding='utf-8-sig')
+# 暂缓清单（R-A29 删行转暂缓，命名照 2.2 批先例；占位行登记随之废止）
+defer_path = os.path.join(OUTP, '暂缓清单_字段未采集.csv')
+deferred_df.to_csv(defer_path, index=False, encoding='utf-8-sig')
 
 proof = pd.DataFrame(A)
 proof.insert(0, '输入基线', [BASE_S] * len(proof))
@@ -660,9 +719,10 @@ print(f'②通道: 键面={len(cat_face)}/{len(cat_face_nofill)} 对={len(cat_pa
       f'可评测={n_eval} 无法实测={n_uneval}(库级{n_lib_gap}+表级{n_tbl_gap}) 注入{inj_before}→{inj_after}')
 print(f'脏面 字段={len(dirty_fld)} 表={len(dirty_tbl)}; 源注释可疑={len(susp)}; 代码引用={len(coderef)}; '
       f'同值多字段组={len(dup_name)}; 平票={len(ties)}')
-print(f'冲突登记={len(conflict_log)}; 回填={len(backfill_log)}; 推断={len(infer_log)}; 占位行={len(placeholder_log)}')
+print(f'冲突登记={len(conflict_log)}; 回填={len(backfill_log)}; 推断={len(infer_log)}; 暂缓={len(deferred_df)}')
 print(f'源数据陷阱: 同族不同窗口同名={len(SAME_NAME_GROUPS)}组/{len(SAME_NAME_TABLES)}表 {SAME_NAME_GROUPS}; '
       f'周期名实不符={sorted(PERIOD_CONFLICT)}; 陷阱清单={len(traps_df)}行')
+print(f'R-A29 暂缓: {defer_path} 行={len(deferred_df)}  源集闭合 {len(out)}+{len(deferred_df)}={len(df)}')
 
 fail = [a for a in A if a['结论'] != 'PASS']
 if fail:
