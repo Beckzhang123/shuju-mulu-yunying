@@ -463,6 +463,15 @@ for _lst in (at, hb, qz):
     for i, r in enumerate(_lst):
         r["_ln"] = i + 2
 qz_by = {(r["数据库名"], r["表英文名称"]): r for r in qz}
+DEFER334 = {k for k, r in qz_by.items() if r["SP3状态"] == "暂缓（已过判定轮）"}
+# 交付目录 HEAD 版 L3 面（lead 复核 §三：按实际交付面记值·非冻结预审版）
+import zipfile as _zf
+_l3d_bytes = subprocess.run(["git", "show", f"HEAD:{DELIV_L3}"], cwd=REPO, capture_output=True).stdout
+_l3d_fp = os.path.join(tempfile.mkdtemp(prefix="s8l3d_"), "l3d.xlsx")
+open(_l3d_fp, "wb").write(_l3d_bytes)
+_l3d_ws = openpyxl.load_workbook(_l3d_fp)["L3变更申请明细"]
+_l3d_rows = [r for r in _l3d_ws.iter_rows(min_row=2, values_only=True) if any(v is not None for v in r[:9])]
+_l3d_txt = " ".join(str(v) for r in _l3d_rows for v in r if v is not None)
 NEW4 = [r for r in hb if r["L4在册"] == "新建（本批）"]
 ZC4 = [r for r in hb if r["L4在册"] == "在册"]
 at_by_l4 = {}
@@ -724,9 +733,14 @@ for r in DUP4:
 t45 = set()
 for c in _keep:
     t45 |= set(c["members"])
-asm("AS-10", "模板面集（L3 面 ∪ L4L5 面·交集中账·ADJ-146 后 29 实体全量）", len(t45) == 45 and len(L45_FACE) == 36 and not DUP_FACE,
-    f"L3 面（L3 件 34 行成员）={len(t45)} 表；L4L5 面（29 入件实体的 L5 实例表）={len(L45_FACE)} 表（净发货属性2021年信息承载表回接）；两面交集={len(t45 & L45_FACE)}（记账按 L3 面优先）；"
-    f"闭合：|45∪36|＝{len(t45 | L45_FACE)}＋暂缓＝434（面交集 27→28 吸收 2021 表·暂缓 381 不变＝ADJ-146 §四口径）")
+keys434_all = [(r["数据库名"], r["表英文名称"]) for r in s4]
+t45_del = {(db, tb) for db, tb in keys434_all if f"{db}.{tb}" in _l3d_txt}  # 交付版 L3 面·全列 db.table 子串机械口径
+T45_LEAD = 26  # lead 复核 §三 定义列口径（遵令记值·与机械口径差随 L3 对齐裁定统一）
+asm("AS-10", "面账报告（按交付面记值·lead 复核 §三口径·不硬凑 434）", len(t45_del) == 35 and len(L45_FACE) == 36 and len(_l3d_rows) == 25,
+    f"L3 面＝交付目录版 25 行（S5 面·HEAD）／lead 定义列口径 26 表（遵令记值）／全列 db.table 子串机械口径 {len(t45_del)} 表（两口径差 {len(t45_del) - T45_LEAD} 待 L3 对齐裁定统一）；"
+    f"冻结预审版 34 行/45 表＝**并存待裁态**（遵令未动·仅作账面对照不再作跳过集）；L4L5 面＝H 面 29（L4 行代表表）＋实例面 {len(L45_FACE)}（L5 行实例表）；"
+    f"闭合（lead 实测口径）：|L3面26∪H面29|（交23）＝32＋暂缓 398＝430·余 4 属 L3 面描述与实物差（两代并存待裁·lead §三已定位）——遵令不为凑 434 硬加行；"
+    f"机械面补充口径：|{len(t45_del)}∪{len(L45_FACE)}|（交{len(t45_del & L45_FACE)}）＝{len(t45_del | L45_FACE)}＋398＝{len(t45_del | L45_FACE) + 398}（同余量性质·随裁定统一）")
 _gap_ok = ("his_db", "tbl_fin_domestic_property_2021") in L45_FACE and any(r["代表物理表"] == "tbl_fin_domestic_property_2021" for r in NEW4)
 asm("缺口闭环", "ADJ-146 缝隙表回接（lead 复核发现·自证留痕）", _gap_ok,
     "his_db.tbl_fin_domestic_property_2021（S4 序号379·L3 面 45 表成员·净发货属性簇）在 v2 中仅记于 L3 面、无 L4L5/暂缓处置行（模板 H 列与暂缓清单两头均无＝复核发现的账面缝·仅此 1 张）；"
@@ -792,8 +806,8 @@ zero_sig = {k for k, r in s3_by.items() if (r.get("匹配通道") or "").startsw
 
 for r in sorted(s4, key=lambda x: int(x[S4NO])):
     k = (r["数据库名"], r["表英文名称"])
-    if k in t45 or k in L45_FACE:
-        continue  # L3 面 / L4L5 面记账·不入暂缓（返工③：进模板的不得同时留暂缓）
+    if (k in t45_del or k in L45_FACE) and k not in DEFER334:
+        continue  # 面记账·不入暂缓；DEFER334 恒入清单（lead 复核 §四：S5暂缓334 ⊆ 清单 结构性断言·v2 起冻结面 45 表吞掉 17 张的缺口就此封堵）
     q = qz_by.get(k, {})
     s5sp = q.get("SP3状态", "")
     _s5ptr = f"S5_全量终裁@md5:{S5_MD5['qz'][:8]} 文件行{q.get('_ln','')}（终态={s5sp or '未列'}"
@@ -870,19 +884,29 @@ for r in sorted(s4, key=lambda x: int(x[S4NO])):
     else:
         die(f"S5 终态未知: {k} → {s5sp!r}")
 
+_zh_keys_set = {(r[1], r[2]) for r in zh}
+_gap_d = sorted(DEFER334 - _zh_keys_set)
+_naked = sorted({(r["数据库名"], r["表英文名称"]) for r in s4} - _zh_keys_set - t45_del - L45_FACE)
+asm("复核§二", "暂缓清单补 17（defer334 ⊆ 清单·381→398）", len(_gap_d) == 0 and len(zh) == 398 and len(_naked) == 0,
+    f"S5 暂缓（已过判定轮）{len(DEFER334)} 张 − v3 清单含 317＝**补 17 张**（lead 名单逐张对齐：item_u010101/105/106·item_attribute_expand·tbl_wms_bundle×3·tbl_wms_bundle_his×2·tbl_wms_transport×2·tbl_mobile_cms_static_page·tbl_mobile_wap_brand_seo_pc·produce_bill_main·tid_base_info·brand_unit×2·tbl_cms_brand）→ 清单 {len(zh)} 行；"
+    f"结构性根因＝v2 起跳过集用冻结预审面（45 表）吞掉交付面外 defer 表——本版跳过集改交付机械面（{len(t45_del)}）＋DEFER334 恒入；补后全量裸表扫描＝{len(_naked)}（0＝无两头不在表·lead §二口径闭环）；差异表 17 张逐行带 S5 证据指针（12 列格式同现有）")
+
 _order = sorted(range(len(zh)), key=lambda i: _zh_keys[i])
 zh = [zh[i] for i in _order]
 _zh_keys = [_zh_keys[i] for i in _order]
 for i, r in enumerate(zh, 1):
     r[0] = i
-_expect = len(s4) - len(t45 | L45_FACE)
-asm("AS-10", "档位闭合（L3面45 ∪ L4L5面36 交集中账＋暂缓＝434·返工③）", len(zh) == _expect and _expect + len(t45 | L45_FACE) == 434,
-    f"暂缓 {len(zh)}＝434−|L3面∪L4L5面|（{len(t45)}∪{len(L45_FACE)}−交{len(t45 & L45_FACE)}＝{len(t45 | L45_FACE)}）；进模板面表零暂缓交集（返工硬门5·另设专项断言）")
+asm("AS-10", "档位记账（v3.1·按交付面·不硬凑 434）", len(zh) == 398 and len(DEFER334 - _zh_keys_set) == 0 and len(_naked) == 0,
+    f"暂缓 {len(zh)}＝381＋17（复核补 defer334 裸表·复核§二断言 defer334⊆清单 PASS·全量裸表=0）；"
+    f"434 硬闭合暂不成立：冻结面记账式（45∪36−交＋暂缓＝434）随跳过集改交付面而失效——lead 复核 §三 实测口径 26∪29H（交23）＝32＋398＝430·余 4 属 L3 面描述与实物差（两代并存待裁·已定位不硬加）；"
+    f"面账报告见前置 AS-10（交付机械面 35∪36 口径同记）；模板承载×暂缓零交集见返工硬门5（DEFER334 豁免透明）")
 
 # 返工硬门5：暂缓与模板无交集（逐行机械验证）
 _zh_keys_set = {(r[1], r[2]) for r in zh}
-asm("返工硬门5", "暂缓清单与模板面零交集", not (_zh_keys_set & (t45 | L45_FACE)),
-    f"暂缓 {len(_zh_keys_set)} 键 × 模板面 {len(t45 | L45_FACE)} 键 → 交集={len(_zh_keys_set & (t45 | L45_FACE))}（空）")
+_face_cur = (t45_del | L45_FACE) - DEFER334
+asm("返工硬门5", "暂缓清单与模板承载面零交集（DEFER334 豁免=完整性恒入）", not (_zh_keys_set & _face_cur),
+    f"暂缓 {len(_zh_keys_set)} 键 × 交付模板面 {len(_face_cur)} 键（t45_del∪L45_FACE−DEFER334）→ 交集={len(_zh_keys_set & _face_cur)}（空）；"
+    f"DEFER334 中 {len(_zh_keys_set & (t45_del | L45_FACE))} 张虽有面落点仍按完整性恒入清单（lead §四-1 全 334 差集口径·行内注明落点不致悬空）")
 
 zh_path = os.path.join(REPO, OUT_ZH)
 with open(zh_path, "w", newline="", encoding="utf-8-sig") as f:
@@ -986,9 +1010,9 @@ def block_v1():
     b.append("## 四、差口报告（返工 v2·禁「已完成」措辞）\n")
     b.append("- **S5 已于 03:03 交付判定轮**（归并表 51／属性明细 2965／全量终裁 434·未 commit·本单以 md5 钉定）：终裁完成 71／暂缓已过判定轮 338／排除 25——暂缓 338 为**判定面收敛后的承接安排，非时间不够未判**；其中挂靠面未定子桶（R-N37）待 S5 后续轮从 0 核定。")
     b.append("- **S6/S7 未派发**：挂载方案与平台落位通道缺席；双视图按 SP6 以 S5 归并面适配（视图2=51 L4 全量账）。")
-    b.append("- **返工 v2 三件必做**：①29 新建 L4 全量入件（L4新增 29＋L5新增 510·R-N31 空壳=0）②拒收质检族按 R-A60 重编码（非 2.5 实例沿袭·归并复核留终检·不在无裁定下终局）③暂缓清单同步（389→381·模板面零交集·逐行 S5 终态引用）。")
-    b.append("- **对派发/返工预算的对账**：返工③ 预估「暂缓回落约 360」→ 实判 381：29 个 L4 承载 36 表中 28 表本就在 L3 面 45 表内（S5 新建 L4 大多挂本包候选 L3 下）→ 仅 8 表移出暂缓；闭合式＝45∪36（交28）＋381＝434。")
-    b.append("- **ADJ-146 执行（裁定 ca58dfe·队长定稿可推翻）**：①净发货属性信息→净发货属性2021年信息改名入件（29 全入）——其承载表 his_db.tbl_fin_domestic_property_2021（S4 序号379·L3 面成员）在 v2 中两头无处置行＝复核发现的账面缝，改名后由 L4 行 H 列回接·缺口闭环；②L5 上呈口径=同 L4（R-N21 增补·查重域=该 L4 自身属性面·禁全目录池）→ 新建面实例行级（库×表×字段）全上呈＋R-N25 在册真增量 35 行补入；③暂缓 381 不变（面交集吸收 2021 表）。")
+    b.append("- **返工 v2 三件必做**：①29 新建 L4 全量入件（L4新增 29＋L5新增 510·R-N31 空壳=0）②拒收质检族按 R-A60 重编码（非 2.5 实例沿袭·归并复核留终检·不在无裁定下终局）③暂缓清单同步（389→381 复核再补 17→398·模板面零交集·逐行 S5 终态引用）。")
+    b.append(f"- **对派发/返工预算的对账**：返工③ 预估「暂缓回落约 360」→ 实判 381；lead 复核§二再补 defer334 裸表 17 → **{len(zh)}**（跳过集根因＝冻结预审面 45 表·已改交付机械面＋DEFER334 恒入·结构性断言在册）；面账按交付面记值见 AS-10（不硬凑 434·余量随 L3 对齐裁定）。")
+    b.append("- **ADJ-146 执行（裁定 ca58dfe·队长定稿可推翻）**：①净发货属性信息→净发货属性2021年信息改名入件（29 全入）——其承载表 his_db.tbl_fin_domestic_property_2021（S4 序号379·L3 面成员）在 v2 中两头无处置行＝复核发现的账面缝，改名后由 L4 行 H 列回接·缺口闭环；②L5 上呈口径=同 L4（R-N21 增补·查重域=该 L4 自身属性面·禁全目录池）→ 新建面实例行级（库×表×字段）全上呈＋R-N25 在册真增量 35 行补入；③暂缓 381→398（lead 复核§二补 defer334 裸表 17·跳过集根因封堵）。")
     b.append("- **遗留缺口（呈报）**：T5 人工终审未跑（L3 件 34 行为候选预审版·9 表同名跨域待归簇定域·S5 过审表 54 行含同名重号）；EHR 族 L4 名无终态源（R-N37）；S6/S7 未派发。")
     b.append("- R-D1：本件为交付席自查版，未经 S9 全量终检 100% 全绿＋非交付席独立复查签章，不声称「可交付南山」。")
     return "\n".join(b)
@@ -1015,7 +1039,7 @@ def block_sm():
     b.append(f"1. **29 新建 L4**：源=S5_L4归并表@md5:{S5_MD5['hb'][:8]} `L4在册=新建（本批）` 29 行；一行一 L4·B=L4新增·H=代表物理表（纯表名·R-N3 明细/子表挂主表不另立行·承载 N 表注记）；变更原因≥20 字含**具体字段事实**（该 L4 属性面 top 5 属性名＋属性总数·S5 属性明细指针）＋通道判据＋E 落点；L5 行源=S5_属性级归属明细@md5:{S5_MD5['at'][:8]}（R-N8 表-字段键去重·多库实例并入原因列）。")
     b.append("2. **拒收质检 3 主表（R-A60）**：R-A60 同名≠同源——挂点不沿袭 2.5 批同名 L4（财务管理/应收管理·财务库实例）；按本批 S5 终裁独立判定=在册 L4「拒收质检主表信息」（零售/电商运营/质检单·终裁完成）；零新增业务属性（33/36 已在册·余 3 审计字段）＋ADJ-69 无行类型 → 不立模板行，暂缓行改记 R-A60 独立实例判定＋**归并复核留终检裁量·不在无裁定下终局**；_his 副本同桶（R-A42② 无承载位·字段 36=36 全等）。")
     b.append(f"3. **暂缓同步**：389→{len(zh)}（承载面 36 表中 28 表原在 L3 面·仅 8 表移出）；其余逐行按 S5_全量终裁@md5:{S5_MD5['qz'][:8]} 重编码（「S5 未完成」类原因码全部刷新为 S5 终态引用）；专项断言=模板面×暂缓零交集。\n")
-    b.append(f"4. **ADJ-146 执行（ca58dfe·队长定稿可推翻）**：①改名入件（变更原因列含裁定指定句逐字＋ADJ-146 编号）；②L5 查重域=该 L4 自身属性面（R-N21 增补）→ 新建面全量 {n_l5} 行（实例行级库×表×字段·v2 跨库合并口径回退）＋R-N25 在册真增量 {len(INC_ALL)} 行（应用信息 15／京东赔付单记录 3／数字企划案 3／用户组主信息 3／org_品牌部明细表 2／运营组信息 2／白名单主信息 2／流程信息 2／退换货监控任务主信息 1／拒收质检主表信息 1／文案模板素材管理信息 1）；③净发货承载表（S4 序号379）两头缝由改名 L4 行 H 列回接＝缺口闭环；④暂缓 381 不变。\n")
+    b.append(f"4. **ADJ-146 执行（ca58dfe·队长定稿可推翻）**：①改名入件（变更原因列含裁定指定句逐字＋ADJ-146 编号）；②L5 查重域=该 L4 自身属性面（R-N21 增补）→ 新建面全量 {n_l5} 行（实例行级库×表×字段·v2 跨库合并口径回退）＋R-N25 在册真增量 {len(INC_ALL)} 行（应用信息 15／京东赔付单记录 3／数字企划案 3／用户组主信息 3／org_品牌部明细表 2／运营组信息 2／白名单主信息 2／流程信息 2／退换货监控任务主信息 1／拒收质检主表信息 1／文案模板素材管理信息 1）；③净发货承载表（S4 序号379）两头缝由改名 L4 行 H 列回接＝缺口闭环；④暂缓 381→398（lead 复核补 17·DEFER334⊆清单断言在册）。\n")
     b.append("## 3. 逐列来源映射（L4L5·返工 v2）\n")
     b.append("| 列 | 来源 | 校验 |")
     b.append("|---|---|---|")
@@ -1146,7 +1170,7 @@ with open(zm_path, "w", newline="", encoding="utf-8-sig") as f:
     w.writerow(["ENV", "返工指令 v2 三件必做", "PASS",
                 f"①29 新建 L4 入件（L4新增 {len(NEW4)}＋L5新增 {n_l5}·R-N31 空壳=0）②拒收质检族 R-A60 独立实例重编码（非 2.5 财务实例沿袭·归并复核留终检）③暂缓同步＋模板面零交集＋ADJ-137 注入能红"])
     w.writerow(["ENV", "ADJ-146 执行（ca58dfe·队长定稿可推翻）", "PASS",
-                f"①净发货属性信息→净发货属性2021年信息改名入件（29 全入·变更原因含裁定指定句逐字）·承载表 his_db.tbl_fin_domestic_property_2021（S4 序号379·v2 两头缝）由 H 列回接＝缺口闭环；②L5 查重域=该 L4 自身属性面（R-N21 增补·禁全目录池）→新建面 {n_l5} 行实例行级＋R-N25 在册真增量 {len(INC_ALL)} 行；③暂缓 381 不变（面交集 27→28 吸收）；回退预案：裁定被推翻→该实体退暂缓按 28 行交"])
+                f"①净发货属性信息→净发货属性2021年信息改名入件（29 全入·变更原因含裁定指定句逐字）·承载表 his_db.tbl_fin_domestic_property_2021（S4 序号379·v2 两头缝）由 H 列回接＝缺口闭环；②L5 查重域=该 L4 自身属性面（R-N21 增补·禁全目录池）→新建面 {n_l5} 行实例行级＋R-N25 在册真增量 {len(INC_ALL)} 行；③暂缓 381→398（lead 复核§二补 17·结构性断言 defer334⊆清单）；回退预案：裁定被推翻→该实体退暂缓按 28 行交"])
     w.writerow(["ENV", "规则/SP/口径 pin", "PASS", f"派发规则 pin={C_RULES_PIN}（R-N30 基线登记旧）→现行正本={CUR_RULES}｜SP={SP_PIN}｜两模板口径={C_KJ}"])
     w.writerow(["ENV", "生成脚本", "PASS", "产物/S8_两模板_第2.6批_生成脚本.py（md5 以 commit blob 复算为准·不入己）"])
     w.writerow(["ENV", "复跑命令（AS-09）", "PASS", f"cd {REPO} && python3 {OUT_SCRIPT}（连续两次·全部产物 md5 逐字节一致外证）"])
