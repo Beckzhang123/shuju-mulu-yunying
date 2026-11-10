@@ -246,7 +246,9 @@ def build(batch, batch_dir, volumes, s6_entities):
         for db, tb in inst:
             v = s2.get((db, tb))
             if v:
-                d = v.get("终裁处置") or v.get("处置类(R-A21)") or "该列不存在"
+                d = v.get("终裁处置") or v.get("处置类(R-A21)")
+                if not d:   # 2.2 批 S2 仅 10 列无处置类列 → 取 S3 的 S2处置类 列回填并注明来源
+                    d = next((f"{r.get('S2处置类')}(取自S3「S2处置类」列，2.2批S2原件无此列)" for r in s3.get(tb, []) if r["数据库名"].strip() == db), "2.2批S2原件无此列")
                 s2v.append(f"{db}.{tb}：是否非业务表={v.get('是否非业务表')}／处置类={d}／BI={v.get('所属BI业务项','')}")
             for r in s3.get(tb, []):
                 if r["数据库名"].strip() == db:
