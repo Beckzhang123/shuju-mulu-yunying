@@ -302,12 +302,27 @@ def main():
             if X < 0.10 and (ns is None or ns < 0.3) and not fam and (three or not ov):
                 bad.append(r)
         return bad
+    # 直接查脚本源码：红线判据不得含「长名重合」第 4 条件；分桶不得用通道字符串白名单
+    _m = re.search(r"def redline_scan.*?\n(?=def |\Z)", exec_src, re.S)
+    _body = _m.group(0) if _m else ""
+    _cond = [ln.strip() for ln in _body.splitlines() if re.search(r"if X < 0\.10", ln)]
+    _has4 = any("ov" in ln for ln in _cond)
+    rec("N12", "红线判据＝正文三条件（脚本源码，禁第 4 条件）", "三条件",
+        ("三条件" if not _has4 else "四条件（含长名重合）"), not _has4, _cond)
+    _attr = re.search(r"ATTR_CH\s*=\s*\(([^)]*)\)", exec_src)
+    _attr_used = bool(re.search(r"any\(a in r\['终裁通道'\] for a in ATTR_CH\)", exec_src))
+    rec("N12", "分桶禁按「终裁通道」字符串白名单", "已废",
+        ("已废" if not _attr_used else "仍在用 ATTR_CH"),
+        not _attr_used, (_attr.group(1)[:80] if _attr else "未定义 ATTR_CH"))
     r3, r4 = redline(s5, True), redline(s5, False)
-    rec("N12", "红线口径：脚本是否按三条件（R-A62 正文）", "三条件",
-        "三条件" if len(r3) == len(r4) else "四条件（多了长名重合条件）",
-        len(r3) == len(r4),
-        {"三条件": len(r3), "四条件": len(r4),
-         "差集": sorted(set(x["序号"] for x in r3) - set(x["序号"] for x in r4), key=int)})
+    rec("N12", "（对账）三条件 vs 四条件红线行数", "（参考）",
+        f"三={len(r3)} 四={len(r4)}", True,
+        sorted(set(x["序号"] for x in r3) - set(x["序号"] for x in r4), key=int))
+    # H3a 真绿：红线命中里「属性通道仍挂靠且无豁免」须为 0，且分桶非空
+    _h3a = [r for r in s5 if r["序号"] in {x["序号"] for x in r3}
+            and CARRIED(r["终裁结论"])]
+    rec("N12", "H3a 分母非空（防空前提集恒绿 R-U34）", ">0", len(_h3a), len(_h3a) > 0,
+        [(r["序号"], r["终裁结论"]) for r in _h3a])
 
     # N13 关系型行「双外键」字段名须指向双侧实体（禁以本表主键冒充）
     import csv as _csv, io as _io
