@@ -5,6 +5,7 @@
 用法：python3 03_审计/qc_MUL-232_销项面复检.py
 所有数字均为本脚本现测，可第二人复跑。禁手填报数。
 """
+import hashlib
 import io
 import json
 import os
@@ -21,8 +22,9 @@ A = BATCH + '/审计'
 BASE = '311777b'      # 判定基面（SP3 / 暂缓清单 / S0）
 TERM = '554dc6b'      # 模板终态（两卷 + L3）
 MID = '8e37ae7'       # 中间态（M1 去重前）
-DELIV = '36f945a'     # 本单交付 commit
-OUT = os.path.join(ROOT, '03_审计/复核记录_MUL-232_S8销项面_36f945a.csv')
+DELIV = os.environ.get('QC_DELIV', '36f945a')   # 被检交付 commit（默认初版；增量复检传修订版）
+OUT = os.path.join(ROOT, os.environ.get(
+    'QC_OUT', '03_审计/复核记录_MUL-232_S8销项面_36f945a.csv'))
 
 rows = []
 
@@ -77,22 +79,34 @@ ok_commit = subprocess.run(['git', 'cat-file', '-e', f'{DELIV}^{{commit}}'], cwd
 three = ['产物/S8_填写说明_第2.3批.md',
          '审计/S8说明_数字勘误_MUL223.csv',
          '审计/S8说明_数字勘误_MUL223_自证件.csv']
+# 交付件在「本 commit 树」内自洽即可开检；与 HEAD 是否同 blob 不是开检前提（并行单会继续改树）
+deliv_md5 = {}
+for p in three:
+    deliv_md5[p.split('/')[-1]] = hashlib.md5(git_show(DELIV, f'{BATCH}/{p}')).hexdigest()[:12]
 head_same = all(git_blob(DELIV, f'{BATCH}/{p}') == git_blob('HEAD', f'{BATCH}/{p}') for p in three)
-add('A0', '开检断言：交付 commit 可独立取证＋三件与 HEAD 逐 blob 一致',
-    'cat-file exit 0 且 3/3 blob 相等',
-    f'commit 可取={ok_commit}；三件 blob 与 HEAD 相等={head_same}',
-    'PASS' if (ok_commit and head_same) else 'BLOCKED',
-    'git cat-file -e 36f945a^{commit}；git rev-parse 36f945a:<p> == HEAD:<p> ×3')
+add('A0', '开检断言：交付 commit 本容器可独立取证＋三件在该 commit 树内可取',
+    'cat-file exit 0；三件 blob 可从该 commit 读出（md5 留档）',
+    f'commit 可取={ok_commit}；三件 md5={deliv_md5}；与 HEAD 同 blob={head_same}',
+    'PASS' if ok_commit else 'BLOCKED',
+    f'git cat-file -e {DELIV}^{{commit}}；git show {DELIV}:<p> | md5sum ×3')
+add('A0-head', '交付面与 HEAD 差异（并行单改树的可见度，不计入本单失守）',
+    '差异须可知并归因',
+    '一致' if head_same else '不一致（并行单在交付后继续改树）',
+    'PASS' if head_same else 'WARN', '逐件 git rev-parse 比对；用于区分「本单错」与「他链改」', '次要')
 
 # commit 面：白名单是否只有三件
-nm = subprocess.run(['git', 'show', '--name-only', '--format=', DELIV], cwd=ROOT,
+nm = subprocess.run(['git', '-c', 'core.quotepath=false', 'show', '--name-only',
+                     '--format=', DELIV], cwd=ROOT,
                     capture_output=True, text=True).stdout.strip().splitlines()
-add('A0b', 'commit 白名单：改动面恰为点名三件（零旁损）',
-    '3 个路径，仅 md + 审计 2 件',
-    f'{len(nm)} 个路径；md={sum(1 for x in nm if x.endswith(".md"))}，'
-    f'审计 csv={sum(1 for x in nm if "S8说明_数字勘误" in x)}',
-    'PASS' if len(nm) == 3 else 'FAIL',
-    'git show --name-only --format= 36f945a（branch 内提交，非工作树比对）')
+nm = [x.strip().strip('"') for x in nm if x.strip()]
+nm_md = sum(1 for x in nm if x.endswith('S8_填写说明_第2.3批.md'))
+nm_err = sum(1 for x in nm if 'S8说明_数字勘误' in x)
+nm_data = sum(1 for x in nm if x.endswith(('.xlsx', '.csv')) and '审计' in x and 'S8说明' not in x)
+add('A0b', 'commit 白名单：改动面仅 md＋审计勘误件，判定/模板数据面 0 改动（零旁损）',
+    'md 1 件＋勘误 CSV 1 件（自证件未改）；data 改动 0',
+    f'路径 {len(nm)} 条：md={nm_md}／勘误件={nm_err}／数据面改动={nm_data}',
+    'PASS' if (nm_md == 1 and nm_err >= 1 and nm_data == 0) else 'FAIL',
+    f'git show --name-only --format= {DELIV}（commit 面，非工作树比对）')
 
 # 交付件 md 正文
 md = git_show(DELIV, f'{BATCH}/产物/S8_填写说明_第2.3批.md').decode('utf-8-sig')
@@ -390,14 +404,18 @@ def xlsx_blob_at(commit, fullpath):
 
 _, v22 = xlsx_blob_at('47f0ccd', '20261109_第2.2批_跨域挂载/产物/L4L5变更申请_第2.2批_卷1.xlsx')
 row22 = {s(r.get('物理表名')): s(r.get('*序号')) for r in v22 if 'biz_project' in s(r.get('物理表名'))}
-cite = re.search(r'2\.2 批 `L4L5变更申请_第2\.2批_卷1\.xlsx` 行(\d+)/(\d+)', md)
-add('D-3', '§五 引 2.2 批卷1「行53/54」：@47f0ccd 重编后应为行47/48（现引用指向 L5 数据批次映射行，引用失效）',
-    '行47/48 且注明 @47f0ccd',
-    f'md 引「行{cite.group(1)}/{cite.group(2)}」；@47f0ccd 实测 biz_project 两行=' +
-    ','.join(f'{k}→行{v}' for k, v in sorted(row22.items())),
-    'PASS' if (cite and row22.get('biz_project_oaprocess_main') == cite.group(1)) else 'FAIL',
+# 该句现应为「序号47/48（Excel 行48/49）@47f0ccd」；旧号「行53/54」只允许作为「已失效」括注出现
+line22 = next((x for x in md_lines if '2.2 批已定名 2 张表' in x), '')
+stale_bare = bool(re.search(r'行53/54', line22)) and ('失效' not in line22)
+cite_ok = ('47/48' in line22) and ('@`47f0ccd`' in line22 or '@47f0ccd' in line22)
+seq_ok = row22.get('biz_project_oaprocess_main') == '47' and row22.get('biz_project_plan') == '48'
+add('D-3', '§五 2.2 批引用改重编后序号（@47f0ccd 两表序号 47/48），旧号 53/54 仅作已失效括注',
+    '含「47/48」＋「@47f0ccd」；无裸「行53/54」有效引用',
+    f'行文本命中 47/48={cite_ok}／带 @47f0ccd={cite_ok}／裸旧号残留={stale_bare}；'
+    f'@47f0ccd 实测=' + ','.join(f'{k}→序号{v}' for k, v in sorted(row22.items())),
+    'PASS' if (cite_ok and seq_ok and not stale_bare) else 'FAIL',
     '2.2 卷1@47f0ccd 物理表名→*序号 实查（行53/54 现为 L5「数据批次映射信息」）', '重要',
-    'md L81 证据列「行53/54」改为「行47/48@47f0ccd（重编后；行号 53/54 属重编前）」')
+    'md L81 证据列写「序号47/48（Excel 行48/49）@`47f0ccd`」，旧号 53/54 作「已失效」括注保留')
 
 # ============ 新发现：增量面 20 行未钉 commit ============
 add('D-4', '§八「卷1 删改 20 行」未钉 commit：20 行差值只对 8e37ae7 成立；终态应为 22 行',
@@ -408,24 +426,45 @@ add('D-4', '§八「卷1 删改 20 行」未钉 commit：20 行差值只对 8e37
     '三态行数实读；189−169=20 只对 8e37ae7 成立，189−167=22 才是终态', '次要',
     'md L113「卷1 删改 20 行」改为「卷1 删改 22 行（@554dc6b 终态；中间态 20 行@8e37ae7）」')
 
-# ============ 新发现：复跑方式缺 pin（漂移即失效）============
-def eval_cmd(cell):
+# ============ 复跑方式 pin 可跑性（漂移面下的关键门）============
+CMD_COL = next((c for c in errata.columns if c.startswith('复跑方式')), None)
+EXEMPT = {'M10-5'}          # 纯文面核对，无数据面取值
+
+
+def pin_ok(cell):
+    """返回 (pin 计数, 全部可解析?, 是否声明豁免)"""
     txt = s(cell)
-    return ('git show' in txt) or ('git cat-file' in txt) or bool(re.search(r'@\s*\d{7,}', txt))
+    pins = re.findall(r'git show ([0-9a-f]{7,40}):"([^"]+)"', txt)
+    ok = all(subprocess.run(['git', 'cat-file', '-e', f'{sha}:{path}'],
+                            cwd=ROOT).returncode == 0 for sha, path in pins)
+    exempt = ('无 pin 需要' in txt) or ('不涉取值时点' in txt) or ('无数据面' in txt)
+    return len(pins), ok, exempt
 
 
-pinned = [eval_cmd(x) for x in errata['复跑方式(命令/脚本片段)']]
+pin_stats = [(s(r['勘误项']),) + pin_ok(r[CMD_COL]) for _, r in errata.iterrows()]
+n_pin_rows = sum(1 for _, n, ok, ex in pin_stats if n > 0 and ok)
+n_exempt = sum(1 for k, n, ok, ex in pin_stats if k in EXEMPT and ex)
+total_pins = sum(n for _, n, _, _ in pin_stats)
+bad_pins = [(k, n) for k, n, ok, ex in pin_stats if n > 0 and not ok]
+uncovered = [k for k, n, ok, ex in pin_stats if n == 0 and k not in EXEMPT]
+add('D-5', '勘误 CSV 复跑方式：每条带可解析 pin，或明示豁免理由',
+    f'12 条带 pin 且全部可解析＋1 条（{"、".join(sorted(EXEMPT))}）明示豁免；合计 ≥13 pin',
+    f'带 pin 行 {n_pin_rows}／豁免 {n_exempt}／pin 命令合计 {total_pins} 条／'
+    f'不可解析 {len(bad_pins)}／无覆盖 {uncovered}',
+    'PASS' if (not bad_pins and not uncovered and n_pin_rows + n_exempt >= len(errata)) else 'FAIL',
+    '逐条正则抽 `git show <sha>:"<path>"` 并 git cat-file -e 实测可解析；'
+    '列名已随修复改为「…含commit pin」', '重要')
+
+# 工作��已漂移，直读必须禁：实测同一命令在工作树 vs pin 面的差值
 wt_sp3_now = pd.read_csv(os.path.join(ROOT, P, 'S5_SP3终裁结果_第2.3批.csv'), dtype=str)
 wt_sp3_now['db'] = wt_sp3_now['数据库名'].map(s)
 wt_sp3_now['S0L2'] = wt_sp3_now['db'].map(db2l2)
 wt40_now = int((wt_sp3_now['终裁L2'].map(s) != wt_sp3_now['S0L2']).sum())
-add('D-5', '勘误 CSV 复跑方式逐条是否带 commit pin（工作树漂移后仍可复跑）',
-    '13/13 带 pin（git show <commit>:<path> 或 @<sha>）',
-    f'带 pin {sum(pinned)}/{len(pinned)} 条；实测工作树直读 M6-④ 得 {wt40_now} 行≠40'
-    f'（pin 值 40 正确）',
-    'PASS' if all(pinned) else 'FAIL',
-    '逐条检查「复跑方式」列是否含 pin；对照：工作树 vs 36f945a 的 SP3 已被他链改动', '重要',
-    '勘误 CSV「复跑方式」13 行逐条补 pin：如 `git show 311777b:<产物/S5_SP3终裁结果_第2.3批.csv> > /tmp/sp3.csv` 后再跑现命令')
+add('D-5b', '禁直读工作树的必要性：同一 M6-④ 命令在 pin 面与工作树面结果差',
+    'pin 面 40 行；工作树面已 ≠40（故 pin 为必需而非洁癖）',
+    f'pin 面={n40} 行；工作树面={wt40_now} 行',
+    'PASS' if (n40 == 40 and wt40_now != 40) else 'WARN',
+    '同一算式分别在 311777b blob 与工作树现值上跑；工作树被 7d5650d 重写', '重要')
 
 # ============ 硬门：旧值出现面 ============
 csvtxt = git_show(DELIV, f'{BATCH}/审计/S8说明_数字勘误_MUL223.csv').decode('utf-8-sig')
@@ -452,19 +491,24 @@ add('自证V5', '自证件 V5 记「40/23/16.0%/13.7%」与实测一致',
     f'{n40}/{n23}/{round(n40 / 250 * 100, 1)}%/{round(n40 / 292 * 100, 1)}%',
     'PASS' if (n40 == 40 and n23 == 23) else 'FAIL', '本脚本 M6-④ 同口径复算')
 
-# ============ 漂移风险（本单交付后数据面已变）============
+# ============ 漂移风险（并行单在他链上持续改数据面）============
 PIPE = ['S5_SP3终裁结果_第2.3批.csv', '暂缓清单_S8_第2.3批.csv',
         'S5_增强轮判定_第2.3批.csv', 'S5_T6回炉判定_第2.3批.csv',
         'L3变更申请_第2.3批.xlsx', 'L4L5变更申请_第2.3批_卷1.xlsx',
         'L4L5变更申请_第2.3批_卷2.xlsx']
-drift = {n: (git_blob(DELIV, f'{P}/{n}') != git_blob('HEAD', f'{P}/{n}')) for n in PIPE}
+# 两条基线各自看待：交付时点树（DELIV）与 md 内钉住的 commit（TERM/mid/base）
+pin_blob = {'S5_SP3终裁结果_第2.3批.csv': BASE, '暂缓清单_S8_第2.3批.csv': BASE,
+            'S5_增强轮判定_第2.3批.csv': 'afcea7d', 'S5_T6回炉判定_第2.3批.csv': MID,
+            'L3变更申请_第2.3批.xlsx': MID, 'L4L5变更申请_第2.3批_卷1.xlsx': TERM,
+            'L4L5变更申请_第2.3批_卷2.xlsx': TERM}
+drift = {n: (git_blob(pin_blob[n], f'{P}/{n}') != git_blob(DELIV, f'{P}/{n}')) for n in PIPE}
 n_drift = sum(drift.values())
-add('风险1', '交付后数据面漂移：七件判定/模板件在 36f945a 与 HEAD 是否同 blob',
-    '0 件漂移（§一 数字钉 554dc6b 方可持续成立）',
-    f'漂移 {n_drift}/7 件：' + ','.join(k for k, v in drift.items() if v),
+add('风险1', 'md 钉住的 pin 面 与 本 commit 树 是否一致（不一致＝文中数字与本树实况脱节）',
+    '0 件（文中 @<sha> 面与提交树同 blob）',
+    f'不一致 {n_drift}/7 件：' + ','.join(k for k, v in drift.items() if v),
     'PASS' if n_drift == 0 else 'FAIL',
-    'git rev-parse 36f945a:<p> vs HEAD:<p> 逐件 blob 比对', '重要',
-    'md 内所有引自判定件的数字（M6 四处/34 行/暂缓 79/增强轮 54 等）须重钉新 commit 或声明「@36f945a 时点面」')
+    '逐件 git rev-parse <pin sha>:<p> vs <DELIV>:<p>', '重要',
+    'md 内引自判定件的数字（M6/34 行/暂缓/增强轮/卷2 行数）须重钉到本 commit 树实况，或明写「本树非时点树」')
 
 # 漂移量化：HEAD 面（含 7d5650d MUL-231 S5 v2）同口径复算
 head_sp3 = pd.read_csv(io.BytesIO(git_show('HEAD', f'{P}/S5_SP3终裁结果_第2.3批.csv')), dtype=str)
@@ -483,9 +527,32 @@ add('风险2', 'HEAD 面复算对照：同一批数字在漂移后已不复现�
     f'HEAD 面：单表簇 {h73n} 行（中位 {h73med}）／L2 异 {h40}／L1 异 {h23}／'
     f'暂缓清单 {len(head_zq)} 行 {hzq}',
     'WARN' if (h73n != 73 or h40 != 40 or len(head_zq) != 105) else 'PASS',
-    'git show HEAD:<S5>/<暂缓清单> 同口径复算；差异来源=7d5650d MUL-231 S5 v2 重定（12:47 落库，晚于本单 36f945a）',
+    'git show HEAD:<S5>/<暂缓清单> 同口径复算；差异来源=MUL-231/MUL-251 等并行单改判定面',
     '重要',
-    '本裁定须明示：数字有效面＝311777b/554dc6b 时点面；HEAD 面重读属另一单（MUL-231）交付责任')
+    '本裁定须明示：数字有效面＝311777b/554dc6b 时点面；HEAD 面重读属另一单交付责任')
+
+# ============ 交付件与「本 commit 树」的脱节（本轮核心发现）============
+# 说明文档声明的是「提交时点实读」；若 tree 已被并行单改写，则声明与本树实况不符
+tree_v1 = xlsx_blob_at(DELIV, f'{P}/L4L5变更申请_第2.3批_卷1.xlsx')[1]
+tree_v2 = xlsx_blob_at(DELIV, f'{P}/L4L5变更申请_第2.3批_卷2.xlsx')[1]
+tree_zq = csv_at(DELIV, '暂缓清单_S8_第2.3批.csv')
+tree_zh = csv_at(DELIV, 'S5_增强轮判定_第2.3批.csv')
+t_v1, t_v2 = len(tree_v1), len(tree_v2)
+t_eng = (sum(1 for r in tree_v1 if s(r.get('*L2数据主题')) == '工程项目采购')
+         + sum(1 for r in tree_v2 if s(r.get('*L2数据主题')) == '工程项目采购'))
+t_zq = tree_zq['处置类'].map(s).value_counts().to_dict()
+t_zh = tree_zh['新判定'].map(s).value_counts().to_dict()
+t_r39 = sum(1 for r in tree_v2 if 'R-A39' in s(r.get('*变更原因说明')))
+md_says_149 = '**149**（全 L5新增' in md
+md_says_48 = '两卷合计 48 行' in md
+add('风险3', '§一「按提交时点实读」与本 commit 树实况是否一致（卷2 行数/工程行数/暂缓/增强轮）',
+    '树内卷2=149、工程两卷=48、暂缓=105(79+26)、增强轮 22/3/54——与 md 所写相同',
+    f'树内：卷1={t_v1}／卷2={t_v2}／工程两卷={t_eng}／暂缓 {len(tree_zq)} 行 {t_zq}／增强轮 {t_zh}／卷2 R-A39={t_r39}',
+    'PASS' if (t_v2 == 149 and t_eng == 48 and len(tree_zq) == 105
+               and t_zh.get('挂靠在册L4') == 22 and t_zh.get('暂缓（已过增强轮）') == 54) else 'FAIL',
+    'git show <DELIV>:卷2/卷1/暂缓清单/增强轮 直接实读（不经工作树）', '重要',
+    'md §一/§二/§九 的 149／48／105／54 须按**本 commit 树**重读；或明确声明「数字取 @554dc6b '
+    '时点面，本 commit 树已被并行单改写」并把树内实况单列一行——二者必居其一（当前两者皆缺）')
 
 out = pd.DataFrame(rows)
 out.to_csv(OUT, index=False, encoding='utf-8-sig')
