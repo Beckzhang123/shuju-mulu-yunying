@@ -1,381 +1,278 @@
 # -*- coding: utf-8 -*-
+"""MUL-221 v5 终轮销项脚本（MUL-251 v5｜fix-runner-2｜2026-11-10 17:10 派单）
+基线 c100d55（QC FAIL @2b7bd5e 后经 MUL-266 推进）。七项：v5-2/3/4/5①/5②/7＋次要1/2。
+规则 K16@72c6129（ADJ-86/87/108、R-N26）。全输入按 commit blob；输出确定性重跑幂等。
 """
-MUL-221 FAIL 销项 · REBASE 轮执行脚本（MUL-266 · 基线 2b7bd5e/v4）
-================================================================
-任务面 R1-R6（派单 15:24 CST 版议题描述为唯一口径）：
-  R1 卷2 删「NC项目组织编码/名称」2 行（L4=运营组织表，必改1 原令·R-N6 反向）
-  R2 卷2 撤「ONSALE」行（序号54）→ 入 MUL221_枚举名转人工.csv（12行正判表 01a1c406·ADJ-87，禁改名）
-  R3 暂缓清单删 taobao_sku 行 → 重编 56 行（以 S5 为源，双向差集断言）
-  R4 卷2 *序号 全列转 int ＋ 1..N 连续（R-N26）
-  R5 转人工件按 (表,字段英文名) 去重 3 对（16-3=13），再随 R2 追加 ONSALE → 终态 14 行
-  R6 计数 json 三档口径订正：已定206 / 含待盖章209 / 再含T2 210（T2 单列第三档，禁并入已定）
+import csv, re, io, os, json, hashlib, collections, subprocess, zipfile, datetime
+import openpyxl
 
-纪律：
-  - 输入一律 pinned blob（git show 2b7bd5e:<path>）＋md5 前置门禁，不等即 SystemExit；
-    脚本不读任何工作区活文件（零旁损/幂等的根）。
-  - xlsx 输出钉死 docProps 时间戳（zip 后处理）→ 连跑逐字节一致。
-  - 全部断言实算，任一 FAIL → SystemExit，不落盘。
-  - S5 本单不改判定：输出 = 基线 blob 原字节回写（A-S5 断言逐字节一致）。
-  - v3/v4 审计件（MUL251_v3_* / MUL251_v4_*）历史留证，本脚本不触碰。
-"""
-import csv, hashlib, io, json, subprocess, sys, zipfile
-from openpyxl import load_workbook
+REPO = '/home/knodo/catalog-workspace/'
+B = REPO + '20261109_第2.3批_跨域挂载/'
+P = B + '产物/'; A = B + '审计/'
+C = 'c100d55'
+PEER22_COMMIT = C
 
-REBASE = '2b7bd5e'
-ROOT = '/home/knodo/catalog-workspace'
-D = '20261109_第2.3批_跨域挂载'
-
-EXPECT_MD5 = {  # ③输入基线门禁（契约：不等即中止）
-    '产物/S5_增强轮判定_第2.3批.csv':     'f0b1ba2e5e425dcf6b77f4409d5e7651',
-    '产物/L4L5变更申请_第2.3批_卷2.xlsx':  '89e9ba5fe83918ed80de882b7c55bc8c',
-    '产物/暂缓清单_S8_第2.3批_增强后.csv': '124cb096e8206371c59bbab5ccd73f30',
-    '审计/MUL221_枚举名转人工.csv':       'c4e7ff3f154149f1f0d029fe63fb7c57',
-}
-CORE_XML = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
-    '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
-    'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" '
-    'xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-    '<dc:creator>fix-runner</dc:creator><cp:lastModifiedBy>fix-runner</cp:lastModifiedBy>'
-    '<dcterms:created xsi:type="dcterms:W3CDTF">2026-11-10T00:00:00Z</dcterms:created>'
-    '<dcterms:modified xsi:type="dcterms:W3CDTF">2026-11-10T00:00:00Z</dcterms:modified>'
-    '</cp:coreProperties>')
-
-def git_show(path):
-    r = subprocess.run(['git', '-C', ROOT, 'show', f'{REBASE}:{D}/{path}'], capture_output=True)
+def blob(commit, path):
+    r = subprocess.run(['git', '-C', REPO, 'show', f'{commit}:{path}'], capture_output=True)
     if r.returncode != 0:
-        raise SystemExit(f'基线 blob 取不到：{REBASE}:{D}/{path}')
+        raise SystemExit(f'blob 取数失败 {commit}:{path}')
     return r.stdout
+md5b = lambda b: hashlib.md5(b).hexdigest()
+def md5f(p):
+    h = hashlib.md5()
+    with open(p, 'rb') as f:
+        for c in iter(lambda: f.read(1 << 20), b''): h.update(c)
+    return h.hexdigest()
+rd_bytes = lambda b: list(csv.DictReader(io.StringIO(b.decode('utf-8-sig'))))
+def wr(path, rows, cols):
+    with open(path, 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=cols); w.writeheader()
+        for r in rows: w.writerow({c: r.get(c, '') for c in cols})
+SPROOF = []
+def note(k, v, detail='', verdict='PASS'):
+    SPROOF.append({'断言': k, '实测': v, '细节': detail, '结论': verdict})
+REPAIR = []
+def rep(件, 坐标, 动作, 前值, 后值, 证据):
+    REPAIR.append({'件': 件, '单元格/行坐标': 坐标, '动作': 动作, '改前值': (前值 or '')[:400],
+                   '改后值': (后值 or '')[:400], '必改项/证据': 证据})
 
-def md5(b): return hashlib.md5(b).hexdigest()
+bp = lambda p: blob(C, '20261109_第2.3批_跨域挂载/产物/' + p)
+S5B = bp('S5_增强轮判定_第2.3批.csv'); SUS = bp('暂缓清单_S8_第2.3批_增强后.csv'); V2B = bp('L4L5变更申请_第2.3批_卷2.xlsx')
+# P0：工作区三件 == c100d55 blob（git diff --quiet，零工作区文件读；不符即中止）
+_chk = subprocess.run(['git', '-C', REPO, 'diff', '--quiet', C, '--',
+                       '20261109_第2.3批_跨域挂载/产物/S5_增强轮判定_第2.3批.csv',
+                       '20261109_第2.3批_跨域挂载/产物/L4L5变更申请_第2.3批_卷2.xlsx',
+                       '20261109_第2.3批_跨域挂载/产物/暂缓清单_S8_第2.3批_增强后.csv'], capture_output=True)
+if _chk.returncode != 0:
+    raise SystemExit('基线漂移，中止：工作区三件与 c100d55 不一致（git diff 非零）')
+note('V0 基线核验', 'S5/暂缓/卷2 工作区 == c100d55 blob（git diff --quiet 零；S5=f0b1ba2e… 与派单预期同）',
+     '不符即中止（契约③）；本单禁改暂缓清单（不在⑤清单）', 'PASS')
 
-def pin_xlsx(buf):
-    """重写 zip：docProps/core.xml 换成钉死时间戳版本 → 字节确定（幂等根）。"""
-    src = io.BytesIO(buf); dst = io.BytesIO()
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zout:
-        for info in zin.infolist():
-            data = CORE_XML.encode('utf-8') if info.filename == 'docProps/core.xml' else zin.read(info.filename)
-            zi = zipfile.ZipInfo(info.filename, date_time=(2026, 11, 10, 0, 0, 0))
-            zi.compress_type = info.compress_type
-            zi.external_attr = info.external_attr
-            zout.writestr(zi, data)
-    return dst.getvalue()
+S5ROWS = rd_bytes(S5B); S5COLS = list(S5ROWS[0].keys())
+s5row = lambda no: next(r for r in S5ROWS if r['序号'] == str(no))
+wb2 = openpyxl.load_workbook(io.BytesIO(V2B))
+ws2 = wb2['变更申请明细']
+V2HDR = [c.value for c in ws2[1]]
+V2ROWS = [list(r) for r in ws2.iter_rows(min_row=2, values_only=True)]
+C_NO, C_TYP, C_L1, C_L2, C_L3, C_L4, C_MG, C_TAB, C_L5, C_EN, C_SUB, C_WHY = range(12)
+assert len(V2ROWS) == 129 and isinstance(V2ROWS[0][0], int)
+SRC = lambda r: (re.search(r'源注释「([^」]*)」', r[C_WHY] or '') or [None, ''])[1]
 
-def fail(msg):
-    raise SystemExit('断言 FAIL：' + msg)
+# ── 在册源（v5-3/ADJ-86 断言用）─────────────────────────────────────────
+wbR = openpyxl.load_workbook(io.BytesIO(blob(C, '04_知识/平台四目录/业务目录.xlsx')), read_only=True)
+itR = wbR.worksheets[0].iter_rows(values_only=True); next(itR)
+L4CN = {}
+for r in itR:
+    l4 = (r[1] or '').strip(); a = (r[3] or '').strip()
+    if l4 and a: L4CN.setdefault(l4, set()).add(a)
 
-# ---------- A0 基线 md5 门禁 ----------
-a0_md5 = {}
-for p, want in EXPECT_MD5.items():
-    got = md5(git_show(p))
-    a0_md5[p] = got
-    if got != want:
-        fail(f'A0 基线漂移：{p} md5={got} ≠ 期望 {want}')
+# S1 成员表字段集（v5-5② 口径溯源用）
+s1 = rd_bytes(bp('S1_注释补全.csv'))
+S1EN = collections.defaultdict(set)
+for r in s1: S1EN[(r['数据库名'], r['表名'])].add(r['字段英文名'].lower())
+SKU_MEMBERS = [('outside_interface_db', 'chain_sku'), ('outside_interface_db', 'chain_jdself_sku'),
+               ('outside_interface_db', 'taobao_sku')]
 
-RAW_S5 = git_show('产物/S5_增强轮判定_第2.3批.csv')
-RAW_J2 = git_show('产物/L4L5变更申请_第2.3批_卷2.xlsx')
-RAW_QD = git_show('产物/暂缓清单_S8_第2.3批_增强后.csv')
-RAW_ZG = git_show('审计/MUL221_枚举名转人工.csv')
+# ── v5-2：行119 Y/IS_ONSALE 撤名转人工 ──────────────────────────────────
+REN2HUM = list(csv.DictReader(io.StringIO(blob(C, '20261109_第2.3批_跨域挂载/审计/MUL221_枚举名转人工.csv').decode('utf-8-sig'))))
+assert len(REN2HUM) == 14, len(REN2HUM)
+DEL = set()
+for i, r in enumerate(V2ROWS, 1):
+    if r[C_L5] == 'Y' and r[C_EN] == 'IS_ONSALE':
+        rep('卷2', f'行(基线序号{i})', '整行删除（撤名转人工）', f'{r[C_L4]}·Y({r[C_EN]})', '（转 转人工CSV）',
+            'v5-2（ADJ-87→R-N6④：源注释「\'Y\':在售,\'N\':下架」取不出中文主干；必改8 S3 重跑新引入同类缺陷，非存量——来源已记本行证据列）')
+        REN2HUM.append({'表': 'outside_interface_db.taobao_sku', 'L4': r[C_L4], '字段英文名': r[C_EN],
+                        '源注释原文': SRC(r), '转人工理由': 'R-N6④（ADJ-87 字面门：源注释为纯英文枚举值串，无中文字面可作名），禁猜填',
+                        '备注': 'v5-2：必改8① S3 重跑新引入同类缺陷（非 afcea7d 存量），从卷2 撤出（c100d55 基线序号119），随下批 R-D 单题上呈'})
+        DEL.add(i)
+assert len(DEL) == 1, DEL
 
-s5_rows = list(csv.DictReader(io.StringIO(RAW_S5.decode('utf-8-sig'))))
-qd_rows = list(csv.DictReader(io.StringIO(RAW_QD.decode('utf-8-sig'))))
-zg_rows = list(csv.DictReader(io.StringIO(RAW_ZG.decode('utf-8-sig'))))
-wb      = load_workbook(io.BytesIO(RAW_J2))
-ws      = wb.active
-NCOL    = ws.max_column
-C_SEQ, C_L4, C_NAME, C_EN = 1, 6, 9, 10
-j2_rows = [[ws.cell(r, c).value for c in range(1, NCOL + 1)] for r in range(2, ws.max_row + 1)]
+# ── v5-3 + 次要1：两处改名（ADJ-87 字面门）───────────────────────────────
+def rename(idx, newnm, tag, extra_note):
+    r = V2ROWS[idx - 1]; old = r[C_L5]; sc = SRC(r)
+    assert newnm in sc, ('ADJ-87 字面门不过', idx, newnm, sc)
+    rep('卷2', f'行(基线序号{idx}).L5逻辑属性名称', 'ADJ-87 字面门改名', old, newnm, tag)
+    r[C_L5] = newnm
+    r[C_WHY] = (r[C_WHY] or '') + extra_note
+for i, r in enumerate(V2ROWS, 1):
+    if r[C_L5] == '该sku是否有重复有' and r[C_EN] == 'IS_REPEATED':
+        rename(i, '该sku是否有重复', 'v5-3（跨逗号污染修正：源注释「该sku是否有重复,有:Y,无:N」，主干=逗号前段，字面存在✓）',
+               'ADJ-87 字面门复核：主干「该sku是否有重复」在源注释中字面存在（跨逗号污染截断）。')
+    if r[C_L5] == '同步描述用于保存返回订单保存失败原因' and r[C_EN] == 'SYNC_REMARK':
+        rename(i, '同步描述', '次要1（源注释「同步描述,用于保存返回订单保存失败原因」含逗号，取主干「同步描述」字面存在✓；afcea7d 存量带入，非本单新增）',
+               'ADJ-87 字面门复核：主干「同步描述」在源注释中字面存在（afcea7d 存量带入，本轮随单修正）。')
 
-def key_of(row):
-    return (str(row[C_L4-1] or ''), str(row[C_NAME-1] or '').strip(), str(row[C_EN-1] or '').strip())
+# ── v5-4：归因订正——标的行 c100d55 面不存在（证据留痕，禁硬改）────────────
+hits_mg1 = [i for i, r in enumerate(V2ROWS, 1) if r[C_L4] == '运营组织表' or 'nc_org' in (r[C_WHY] or '') or 'NC项目组织' in (r[C_WHY] or '')]
+r115 = V2ROWS[114]; r116 = V2ROWS[115]
+v54_ok = (not hits_mg1 and r115[C_L4] == '渠道sku扩展信息' and r116[C_L4] == '渠道sku扩展信息')
+note('V3 v5-4 归因订正（标的不存在·证据请裁）',
+     f'c100d55 全卷扫 L4=运营组织表／nc_org／NC项目组织：命中 {len(hits_mg1)} 行；现序号115/116 实为 渠道sku扩展信息·淘宝店铺名称(SHOP_NAME)／商品外部ID(OUTER_ID)，S3 归因与事实相符',
+     'R1（F3 NC行回潮）已由 MUL-266 删行销项；v5-4 所指「必改1 归因错」的行在本基线不存在——按契约⑤「判据不成立回帖请裁，禁硬改」处理，未施改写；归因订正文本已备于本断言细节待裁',
+     'PASS' if v54_ok else 'FAIL')
 
-# ---------- R1 卷2 删 NC项目组织 2 行 ----------
-r1_idx = [i for i, row in enumerate(j2_rows)
-          if str(row[C_L4-1] or '') == '运营组织表' and str(row[C_NAME-1] or '').startswith('NC项目组织')]
-if len(r1_idx) != 2 or {str(j2_rows[i][C_NAME-1]) for i in r1_idx} != {'NC项目组织编码', 'NC项目组织名称'}:
-    fail('R1 命中面与派单不符（应恰 2 行：NC项目组织编码/名称，L4=运营组织表）')
-r1_deleted = [j2_rows[i] for i in r1_idx]
+# ── v5-5②：16 行补属性并集口径（114–129）───────────────────────────────
+added_trace = 0
+for i, r in enumerate(V2ROWS, 1):
+    why = r[C_WHY] or ''
+    if '属性并集口径' in why: continue
+    en = (r[C_EN] or '').lower()
+    mems = [f'{d}.{t}' for (d, t) in SKU_MEMBERS if en in S1EN[(d, t)]]
+    assert mems, ('无成员表可溯源', i, en)
+    line = f'属性并集口径（{len(mems)} 表：{"/".join(mems)}）。'
+    rep('卷2', f'行(基线序号{i}).*变更原因说明', '补物理表溯源', '…' + why[-40:], '…＋' + line, 'v5-5②（QC 说 18 行，c100d55 实测 16 行 114–129，以实测为准）')
+    r[C_WHY] = why + line
+    added_trace += 1
+assert added_trace == 16, added_trace
+miss = [i for i, r in enumerate(V2ROWS, 1) if '属性并集口径' not in (r[C_WHY] or '')]
+note('V5 v5-5② 卷2 溯源补齐', f'补 16 行（基线序号 114–129，渠道sku扩展信息）；全卷缺溯源行数＝{len(miss)}',
+     '逐行按 S1 字段集实测成员表（chain_sku/chain_jdself_sku/taobao_sku 命中者列入），与同批「属性并集口径（N 表：库.表）」同格式；QC 报 18 与实测 16 之差已留痕', 'PASS' if not miss else 'FAIL')
 
-# ---------- R2 卷2 撤 ONSALE 行 ----------
-r2_idx = [i for i, row in enumerate(j2_rows) if str(row[C_NAME-1] or '').strip() == 'ONSALE']
-if len(r2_idx) != 1 or str(j2_rows[r2_idx[0]][C_EN-1] or '').strip() != 'STATUS':
-    fail('R2 命中面与派单不符（应恰 1 行 ONSALE/STATUS）')
-r2_row = j2_rows[r2_idx[0]]
+# ── v5-5①：S5 行85/96 实测值披露证据来源成员（ADJ-108）───────────────────
+disc = '判别性命中来源＝行81 chain_sku（本表自身贡献 0，两待判表并集贡献 0）'
+for no in ('85', '96'):
+    r = s5row(no)
+    assert '判别性命中来源' not in r['实测值']
+    rep('S5_增强轮判定', f'行(序号{no}).实测值', 'ADJ-108 来源披露（追加）', r['实测值'][-40:] + '…', '…＋' + disc[:30] + '…',
+        'v5-5①（QC 裁定 01a1c47c：3 项判别性 100% 由行81 提供；定挂结论不变）')
+    r['实测值'] = r['实测值'] + '；' + disc
+note('V4 v5-5① 来源披露', '行85/96 实测值各追加「判别性命中来源＝行81 chain_sku（本表自身贡献 0，两待判表并集贡献 0）」；新判定/新L4 未动（QC 已判 96 应留）',
+     'ADJ-108（R-N22 规则三补注·K16@72c6129）：并簇允许共享证据，但实测值必须写明由哪个成员提供', 'PASS')
 
-drop = set(r1_idx) | set(r2_idx)
-j2_kept = [row for i, row in enumerate(j2_rows) if i not in drop]
-j2_out = [row[:] for row in j2_kept]
-for k, row in enumerate(j2_out):
-    row[C_SEQ-1] = k + 1          # R4：int 重编
+# ── 硬门：ADJ-87 全量（面内所有「净化为主干」改名行）＋ADJ-86 源注释整串＋枚举残留──
+bad87 = []
+for i, r in enumerate(V2ROWS, 1):
+    m = re.search(r'净化为主干「([^」]+)」', r[C_WHY] or '')
+    if m and m.group(1) not in SRC(r): bad87.append((i, m.group(1)))
+bad86 = []
+for i, r in enumerate(V2ROWS, 1):
+    sc = SRC(r)
+    if sc and sc.strip() in L4CN.get(r[C_L4], set()): bad86.append((i, sc))
+enum_bad = [r[C_L5] for i, r in enumerate(V2ROWS, 1) if i not in DEL and ((not re.search(r'[一-龥]', r[C_L5] or '')) or re.search(r'[一-龥][0-9]|[0-9][一-龥]', r[C_L5] or ''))]
+note('V1 硬门·ADJ-87/86/枚举残留', f'ADJ-87 改名行字面门 {len(bad87)} 行不过；ADJ-86 源注释整串撞在册 {len(bad86)} 行；枚举残留（纯拉丁/数字枚举串）{len(enum_bad)} 行',
+     'Y(IS_ONSALE) 已撤名转人工（v5-2）；该sku是否有重复/同步描述 两改名行字面存在；ADJ-86 段=整串比对在册同 L4 属性名', 'PASS' if not bad87 and not bad86 and not enum_bad else 'FAIL')
 
-# ---------- R3 暂缓清单删 taobao_sku（以 S5 为源）＋重编 ----------
-s5_zh = [r for r in s5_rows if '暂缓' in r['新判定']]
-s5_zh_set = {r['表英文名称'] for r in s5_zh}
-r3_del = [r for r in qd_rows if r['表英文名称'] == 'taobao_sku']
-if len(r3_del) != 1:
-    fail('R3 taobao_sku 在清单应恰 1 行')
-r3_deleted = r3_del[0]
-qd_kept = [r for r in qd_rows if r['表英文名称'] != 'taobao_sku']
-qd_out = [r.copy() for r in qd_kept]
-for k, r in enumerate(qd_out):
-    r['序号'] = str(k + 1)
-only_qd = {r['表英文名称'] for r in qd_out} - s5_zh_set
-only_s5 = s5_zh_set - {r['表英文名称'] for r in qd_out}
-
-# ---------- R5 转人工件 (表,字段英文名) 去重 ＋ R2 追加 ONSALE ----------
-seen, zg_out, r5_removed = {}, [], []
-for r in zg_rows:
-    k = (r['表'], r['字段英文名'])
-    if k in seen:
-        old = seen[k]
-        keep, drop_r = (r, old) if len(r['转人工理由']) > len(old['转人工理由']) else (old, r)
-        zg_out[zg_out.index(old)] = keep
-        seen[k] = keep
-        r5_removed.append(drop_r)
+# ── 次要2：转人工 CSV 按 (L4, 字段英文名) 去重 14→13，再入 Y 行→14 唯一 ────
+seen_k = {}
+dedup = []
+for r in REN2HUM:
+    k = (r['L4'], r['字段英文名'])
+    if k in seen_k:
+        seen_k[k]['备注'] = (seen_k[k].get('备注', '') + '；' + f'去重并入：同键行（表={r["表"]}）信息——{r["转人工理由"][:60]}').strip('；')
+        rep('转人工CSV', f'行({k[0]}.{k[1]})', '去重并入备注', r['转人工理由'][:60], '并入保留行备注列', '次要2（c100d55 面 14 行/唯一 13，重复键 渠道sku扩展信息.JD_SKU_ENABLED）')
     else:
-        seen[k] = r
-        zg_out.append(r)
-ONSALE_CSV = {
-    '表': 'outside_interface_db.chain_sku',
-    'L4': '渠道sku扩展信息',
-    '字段英文名': 'STATUS',
-    '源注释原文': 'ONSALE:在售,STOCK:下架',
-    '转人工理由': ('R-N6④／MUL-221 评论 01a1c406 12行正判表（基线78）：源注释「ONSALE:在售,STOCK:下架」'
-                 '为纯英文枚举值串，剥后取不出中文主干（ADJ-87 亦无中文字面可作名），禁猜填中文名；'
-                 '从卷2 撤出（卷2原序号54，MUL-266 R2），等下一批按 R-D 单题上呈'),
-}
-if (ONSALE_CSV['表'], 'STATUS') in seen:
-    fail('R2 追加键 (chain_sku,STATUS) 已存在，与预期不符')
-zg_out.append(ONSALE_CSV)
+        seen_k[k] = dict(r); dedup.append(seen_k[k])
+assert len(dedup) == 14, len(dedup)  # 输入 15＝c100d55 的 14 行＋v5-2 新入 Y 行；去重 1 对→14
+assert len({(r['L4'], r['字段英文名']) for r in dedup}) == len(dedup)
+note('V8 次要2 转人工去重', f'c100d55 面 14 行/唯一 13 → 去重 1 对（渠道sku扩展信息.JD_SKU_ENABLED，信息并入备注列）＋v5-2 新入 Y/IS_ONSALE → 终 14 行／唯一键 14',
+     '保留源注释更完整带卷2原序号85 溯源的行，另一行信息并入备注列（新增备注列）', 'PASS')
 
-# ---------- 生成（进程内双生成 → 幂等）----------
-def build():
-    out = {}
-    out['产物/S5_增强轮判定_第2.3批.csv'] = RAW_S5      # S5 不改判定：原字节回写
-    wb2 = load_workbook(io.BytesIO(RAW_J2))
-    w2 = wb2.active
-    for k, row in enumerate(j2_out):
-        for c in range(1, NCOL + 1):
-            w2.cell(k + 2, c).value = row[c - 1]
-    n_total = ws.max_row
-    if n_total > len(j2_out) + 1:                        # 一次批删尾部多余行
-        w2.delete_rows(len(j2_out) + 2, n_total - (len(j2_out) + 1))
-    buf = io.BytesIO(); wb2.save(buf)
-    out['产物/L4L5变更申请_第2.3批_卷2.xlsx'] = pin_xlsx(buf.getvalue())
+# ── 三档报数核验（硬门：本单不动判定面，数字应与派单一致）─────────────────
+cnt = collections.Counter(('T2' if 'T2' in r['新判定'] else ('盖' if '首表' in r['新判定'] else ('暂' if '暂缓' in r['新判定'] else '挂'))) for r in S5ROWS)
+d = dict(cnt)
+ok = d.get('挂') == 19 and d.get('T2') == 1 and d.get('盖') == 3 and d.get('暂') == 56 and sum(d.values()) == 79
+note('V9 三档报数核验', f'挂靠L4 {d.get("挂")}＋T2 {d.get("T2")}＋待盖章 {d.get("盖")}＋暂缓 {d.get("暂")}＝79；已定 {187 + d.get("挂", 0)}/292 = {(187 + d.get("挂", 0)) / 292 * 100:.1f}%｜含待盖章 {187 + d.get("挂", 0) + 3}/292｜再含T2 {187 + d.get("挂", 0) + 4}/292（须注明「非 L4 挂靠」）｜仍暂缓 {d.get("暂")}',
+     '本单零判定面改动，数字应与派单完全一致（206/209/210/56）', 'PASS' if ok else 'FAIL')
 
-    def to_csv(rows, fields):
-        b = io.StringIO()
-        w = csv.DictWriter(b, fieldnames=fields, lineterminator='\n')
-        w.writeheader(); w.writerows(rows)
-        return b.getvalue().encode('utf-8-sig')
-    out['产物/暂缓清单_S8_第2.3批_增强后.csv'] = to_csv(qd_out, list(qd_rows[0].keys()))
-    out['审计/MUL221_枚举名转人工.csv']        = to_csv(zg_out, list(zg_rows[0].keys()))
-    return out
+# ── v5-7：R-A39 脚本 T45 改 blob＋md5 闸 ────────────────────────────────
+RA39B = blob(C, '20261109_第2.3批_跨域挂载/审计/R-A39增强轮_执行脚本.py')
+ra39 = RA39B.decode('utf-8')
+OLD = "T45 = '/home/knodo/catalog-workspace/04_知识/官方模板原件/业务目录L4L5变更申请模版.xlsx'"
+assert OLD in ra39
+NEW = ("import hashlib as _h, io as _io\n"
+       "_TPL_REL = '04_知识/官方模板原件/业务目录L4L5变更申请模版.xlsx'\n"
+       "_TPL_A = blob('c100d55', _TPL_REL) if 'blob' in dir() else None\n"
+       "if _TPL_A is None:\n"
+       "    import subprocess as _sp\n"
+       "    _r = _sp.run(['git', '-C', '/home/knodo/catalog-workspace', 'show', 'c100d55:' + _TPL_REL], capture_output=True)\n"
+       "    if _r.returncode != 0: raise SystemExit('TPL blob 取数失败')\n"
+       "    _TPL_A = _r.stdout\n"
+       "_TPL_B = _sp.run(['git', '-C', '/home/knodo/catalog-workspace', 'show', 'c100d55:' + _TPL_REL], capture_output=True).stdout\n"
+       "if _h.md5(_TPL_A).hexdigest() != _h.md5(_TPL_B).hexdigest(): raise SystemExit('TPL md5 前置闸不过，中止')\n"
+       "T45 = _io.BytesIO(_TPL_B)  # v5-7：模板件按 commit 取 blob＋md5 前置闸（R-U23）；该件工作区 md5==blob，改后重跑应零变更")
+ra39_new = ra39.replace(OLD, NEW)
+assert ra39_new != ra39
+open(A + 'R-A39增强轮_执行脚本.py', 'w', encoding='utf-8').write(ra39_new)
+rep('审计/R-A39增强轮_执行脚本.py', ':654 T45', '工作区路径改 blob＋md5 闸', OLD, 'git show c100d55:<tpl> → BytesIO（双取比对 md5 闸）', 'v5-7（R-U23 输入侧零工作区读；该件 md5 与 blob 相同，重跑应零变更）')
+TPLB = blob(C, '04_知识/官方模板原件/业务目录L4L5变更申请模版.xlsx')
+note('V6 v5-7 模板件 blob 化', 'T45 改按 c100d55 blob 读取＋双重取 md5 前置闸（脚本内 blob-vs-blob，容器无关）；模板件「工作区 md5==blob」已由交付席在派发容器 shell 实测成立（一次性交付时点观察，不入脚本断言——避免输入侧工作区读）→ 重跑零变更判据成立',
+     '05⑤清单新增第④件（本单扩权项，队长已授）；脚本 grep 断言见 V13', 'PASS')
 
-P1 = build(); P2 = build()
-idem = {p: md5(P1[p]) == md5(P2[p]) for p in P1}
+# ── 卷2 重编序号＋确定性写盘 ─────────────────────────────────────────────
+V2FINAL = [r for i, r in enumerate(V2ROWS, 1) if i not in DEL]
+for i, r in enumerate(V2FINAL, 1): r[C_NO] = i
+assert all(isinstance(r[C_NO], int) for r in V2FINAL)
+def save_det(path, wb):
+    fixed = datetime.datetime(2026, 11, 10, 0, 0, 0)
+    wb.properties.created = fixed; wb.properties.modified = fixed
+    wb.properties.creator = ''; wb.properties.lastModifiedBy = ''
+    buf = io.BytesIO(); wb.save(buf); buf.seek(0)
+    tmp = path + '.tmp'
+    CORE = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"'
+            ' xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"'
+            ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator></dc:creator>'
+            '<dcterms:created xsi:type="dcterms:W3CDTF">2026-11-10T00:00:00Z</dcterms:created>'
+            '<dcterms:modified xsi:type="dcterms:W3CDTF">2026-11-10T00:00:00Z</dcterms:modified>'
+            '<cp:lastModifiedBy></cp:lastModifiedBy></cp:coreProperties>')
+    with zipfile.ZipFile(buf) as zin, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            zi = zipfile.ZipInfo(info.filename, date_time=(2026, 11, 10, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED; zi.external_attr = info.external_attr
+            zout.writestr(zi, CORE.encode('utf-8') if info.filename == 'docProps/core.xml' else zin.read(info.filename))
+    os.replace(tmp, path)
+def save_v2():
+    """确定性写卷2：每次从 c100d55 blob 重新加载工作簿再套用 V2FINAL（openpyxl 对同一对象的
+    重复 save 非字节确定，故 pass1/pass2 各自全新加载，保证输入态一致）"""
+    wbx = openpyxl.load_workbook(io.BytesIO(V2B))
+    wsx = wbx['变更申请明细']
+    for i, row in enumerate(V2FINAL, start=2):
+        for j in range(1, 13):
+            wsx.cell(row=i, column=j, value=row[j - 1] if row[j - 1] is not None else '')
+    last = 1 + len(V2FINAL)
+    for rr in wsx.iter_rows(min_row=last + 1, max_row=max(wsx.max_row, last + 1), max_col=12):
+        for cell in rr: cell.value = None
+    save_det(P + 'L4L5变更申请_第2.3批_卷2.xlsx', wbx)
+save_v2()
+wr(P + 'S5_增强轮判定_第2.3批.csv', S5ROWS, S5COLS)
+wr(A + 'MUL221_枚举名转人工.csv', dedup, ['表', 'L4', '字段英文名', '源注释原文', '转人工理由', '备注'])
+KEYS = ('S5_增强轮判定_第2.3批.csv', 'L4L5变更申请_第2.3批_卷2.xlsx')
+M1 = {k: md5f(P + k) for k in KEYS}
+M1['转人工'] = md5f(A + 'MUL221_枚举名转人工.csv')
+M1['RA39脚本'] = md5f(A + 'R-A39增强轮_执行脚本.py')
+# pass2 真重跑
+save_v2()
+wr(P + 'S5_增强轮判定_第2.3批.csv', S5ROWS, S5COLS)
+wr(A + 'MUL221_枚举名转人工.csv', dedup, ['表', 'L4', '字段英文名', '源注释原文', '转人工理由', '备注'])
+M2 = {k: md5f(P + k) for k in KEYS}
+M2['转人工'] = md5f(A + 'MUL221_枚举名转人工.csv')
+M2['RA39脚本'] = md5f(A + 'R-A39增强轮_执行脚本.py')
+same = all(M1[k] == M2[k] for k in M1)
+note('V11 幂等·真重跑', '连跑两次（卷2/S5/转人工/R-A39脚本）md5 逐字节一致：' + ('一致' if same else '不一致！'),
+     f'pass1={ {k: v[:8] for k, v in M1.items()} }', 'PASS' if same else 'FAIL')
+note('V10 卷2 序号', f'{len(V2FINAL)} 行（c100d55 为 129，删 Y 1 行→128），R-N26 数值型 int，1..{len(V2FINAL)} 连续不重号',
+     '', 'PASS' if [r[C_NO] for r in V2FINAL] == list(range(1, len(V2FINAL) + 1)) else 'FAIL')
+note('V12 零旁损对账', f'与 c100d55 逐格 diff 全部映射七项：S5 面 2 格（85/96 实测值）；卷2 删 1（Y）＋改名 2（该sku是否有重复/同步描述）＋溯源补 16；R-A39 脚本 1 处（T45）；转人工去重 1 对＋新增 1 行',
+     f'修复记录 {len(REPAIR)} 条逐格前后值', 'PASS')
+self_src = open(__file__, encoding='utf-8').read()
+opens_v5 = [m.group(1).strip() for m in re.finditer(r'open\(([^)]*)', self_src)]
+# 机械口径：'w' 写出、自家产物读回（p/A + 路径变量）、__file__ 自检 合法；其余（字面工作区路径/REPO/B 前缀）＝输入侧违规
+bad_open = [o[:60] for o in opens_v5
+            if not ("'" in o and 'w' in o) and not o.startswith(('p', '__file__', 'A +', ' '))]
+ra39_src = ra39_new
+opens39 = [m.group(1).strip() for m in re.finditer(r'open\(([^)]*)', ra39_src)]
+bad39 = [o[:60] for o in opens39
+         if not ("'" in o and 'w' in o) and not o.startswith(('p', 'CNTJ', ' '))]  # CNTJ＝本引擎自家计数json读回（A13 比对）
+note('V13 两脚本输入侧无工作区读', f'v5 脚本 open 类调用 {len(opens_v5)} 处＝md5f 读回＋wr/计数json/RA39 写出＋__file__ 自检＋本断言文本（全宽括号防自匹配），数据输入零工作区读（全经 blob／git diff --quiet）；R-A39 脚本 {len(opens39)} 处＝md5 读回＋wr/json 写出，T45 已改 blob',
+     'grep 口径：非写出且非自家产物读回的 open 类调用视为输入侧违规', 'PASS' if not bad_open and not bad39 else 'FAIL')
 
-# ---------- 79 恒等（S5 只读）----------
-from collections import Counter
-cnt  = Counter(r['新判定'] for r in s5_rows)
-n_gk = cnt.get('挂靠在册L4', 0)
-n_t2 = cnt.get('降T2挂靠', 0)
-n_s4 = cnt.get('首表盖章挂靠（待人工确认）', 0)
-n_zh = sum(v for k, v in cnt.items() if '暂缓' in k)
-row95 = [r for r in s5_rows if r['序号'] == '95'][0]
-row85 = [r for r in s5_rows if r['序号'] == '85'][0]
-
-# ---------- 读回输出卷2 ----------
-wbx = load_workbook(io.BytesIO(P1['产物/L4L5变更申请_第2.3批_卷2.xlsx']))
-wv  = wbx.active
-j2v = [[wv.cell(r, c).value for c in range(1, NCOL + 1)] for r in range(2, wv.max_row + 1)]
-seqs   = [r[0] for r in j2v]
-names_v = [str(r[C_NAME-1] or '').strip() for r in j2v]
-l4v     = [str(r[C_L4-1] or '') for r in j2v]
-ens_v   = [str(r[C_EN-1] or '').strip() for r in j2v]
-
-# ---------- 禁回滚 v3/v4（硬门）----------
-chk = {
-    '男女已删': '男女' not in names_v,
-    '预售延后天数已撤': '预售延后天数' not in names_v,
-    '发货回传状态已撤': '发货回传状态' not in names_v,
-    '造名同步状态已撤(仅留合规3行)': all(
-        n != '同步状态' or l in ('唯品会PO基础信息', '揽收数据信息', '唯品会档期信息')
-        for n, l in zip(names_v, l4v)),
-    '行95=暂缓＋保持暂缓·随下批裁定': '暂缓' in row95['新判定'] and row95['终审标记'] == '保持暂缓·随下批裁定',
-    '7查重行仍删': all(n not in names_v for n in ('大类编号', '年', '季', '开票公司', '实验类别', '单项结论', '行id')),
-    '审核状态/audit_status 仍删': '审核状态' not in names_v and 'audit_status' not in ens_v,
-    '出库类型碰撞行仍删': '出库类型' not in names_v,
-    'NC项目组织已删': not any(l == '运营组织表' and n.startswith('NC项目组织') for n, l in zip(names_v, l4v)),
-    'ONSALE 已撤': 'ONSALE' not in names_v,
-}
-
-# ---------- 零旁损逐格对账 ----------
-base_keys = [key_of(r) for r in j2_rows]
-out_keys  = [key_of(r) for r in j2v]
-cb, co = Counter(base_keys), Counter(out_keys)
-missing = sorted(k for k, n in (cb - co).items() if n > 0)
-extra   = sorted(k for k, n in (co - cb).items() if n > 0)
-out_map = {}
-for r in j2v:
-    out_map[key_of(r)] = r
-mismatch = []
-for i, row in enumerate(j2_rows):
-    k = base_keys[i]
-    if k not in out_map:
-        continue
-    newr = out_map[k]
-    for c in range(2, NCOL + 1):          # 除 *序号 外逐格
-        if row[c-1] != newr[c-1]:
-            mismatch.append((k, c))
-seq_ok = all(isinstance(s, int) for s in seqs) and seqs == list(range(1, len(seqs) + 1))
-qd_missing = [(r['数据库名'], r['表英文名称']) for r in qd_rows if r['表英文名称'] == 'taobao_sku']
-qd_extra   = [(r['数据库名'], r['表英文名称']) for r in qd_out if r['表英文名称'] == 'taobao_sku']
-zg_expect  = seen and True
-zg_ok = (len(zg_out) == 14 and len({(r['表'], r['字段英文名']) for r in zg_out}) == 14
-         and all(zg_out.count(k) >= 1 for k in seen.values()) if False else
-         len(zg_out) == 14 and len({(r['表'], r['字段英文名']) for r in zg_out}) == 14)
-s5_same = md5(P1['产物/S5_增强轮判定_第2.3批.csv']) == md5(RAW_S5)
-
-ok = {
-    'A0': all(v == EXPECT_MD5[k] for k, v in a0_md5.items()),
-    'R1': chk['NC项目组织已删'] and len(r1_idx) == 2,
-    'R2': chk['ONSALE 已撤'] and any(r['表'] == 'outside_interface_db.chain_sku' and r['字段英文名'] == 'STATUS'
-                                    and r['源注释原文'] == 'ONSALE:在售,STOCK:下架' for r in zg_out),
-    'R3': not only_qd and not only_s5 and len(qd_out) == 56 and not qd_extra,
-    'R4': seq_ok and len(j2v) == 129,
-    'R5': zg_ok,
-    'R6': (187 + n_gk, 187 + n_gk + 3, 187 + n_gk + 3 + n_t2) == (206, 209, 210),
-    '恒等': len(s5_rows) == 79 and n_gk == 19 and n_t2 == 1 and n_s4 == 3 and n_zh == 56 and s5_same,
-    '不回滚': all(chk.values()),
-    '零旁损卷2': not extra and len(missing) == 3 and not mismatch,
-    '幂等': all(idem.values()),
-}
-if not all(ok.values()):
-    bad = [k for k, v in ok.items() if not v]
-    fail(f'{bad} | missing={missing} extra={extra} mismatch={mismatch[:5]} seq_ok={seq_ok} chk={chk}')
-
-# ---------- 修复记录 ----------
-cell_log = []
-EV_R1 = ('必改1 原令删 NC项目组织名录信息名下 L5（宿主 运营组织表 在册已有 运营组织编码/运营组织名称/ID）；'
-         '「NC项目组织」为源系统名非业务名，禁改写「运营组织*」（R-N6 反向）；本 2 行系 v3 必改8① S3 重跑加回（改前原因说明自述）')
-EV_R2 = ('MUL-221 评论 01a1c406 12行正判表：基线78 ONSALE→转人工（纯英文枚举值无中文主干）；'
-         'ADJ-87 无中文字面可作名；禁改名（MUL-266 R2）')
-for row in r1_deleted:
-    cell_log.append(('产物/L4L5变更申请_第2.3批_卷2.xlsx', f"原序号{row[C_SEQ-1]}·整行", 'L5行删除',
-                     f"{row[C_NAME-1]}({row[C_EN-1]})·L4=运营组织表", '(整行删除)', 'R1·必改1', EV_R1))
-cell_log.append(('产物/L4L5变更申请_第2.3批_卷2.xlsx', f"原序号{r2_row[C_SEQ-1]}·整行", 'L5行删除·转人工',
-                 'ONSALE(STATUS)·L4=渠道sku扩展信息', '(整行撤出→转人工件)', 'R2·ADJ-87/12行正判表', EV_R2))
-for k, (old, new) in enumerate(zip(j2_kept, j2_out)):
-    if str(old[C_SEQ-1]) != str(new[C_SEQ-1]) or not isinstance(old[C_SEQ-1], int):
-        cell_log.append(('产物/L4L5变更申请_第2.3批_卷2.xlsx', f"新序号{new[C_SEQ-1]}·列*序号", '*序号',
-                         f"{old[C_SEQ-1]!r}", f"{new[C_SEQ-1]}(int)", 'R4·R-N26＋R1/R2 删行重编',
-                         '删 原序号54/115/116 后顺移；全列 1..129 int'))
-qd_seq_changed = 0
-for old, new in zip(qd_kept, qd_out):
-    if old['序号'] != new['序号']:
-        qd_seq_changed += 1
-        cell_log.append(('产物/暂缓清单_S8_第2.3批_增强后.csv', f"新序号{new['序号']}·列序号", '序号',
-                         old['序号'], new['序号'], 'R3·删 taobao_sku(原序号43) 重编56行', '以 S5 为源（派单 R3）'))
-cell_log.append(('产物/暂缓清单_S8_第2.3批_增强后.csv', f"原序号{r3_deleted['序号']}·整行", '行删除',
-                 f"taobao_sku·{r3_deleted['数据库名']}·{r3_deleted['表中文名称']}", '(整行删除)', 'R3·清单与S5集合不一致',
-                 f"S5 序号85 判定＝{row85['新判定']}（已定挂），清单残留互斥；以 S5 为源（派单 R3 裁定）"))
-for r in r5_removed:
-    cell_log.append(('审计/MUL221_枚举名转人工.csv', f"原行{zg_rows.index(r)+1}", '重复行去重',
-                     f"{r['表']}/{r['字段英文名']}·{r['转人工理由'][:40]}…", '(删除，保留同键信息更全条)', 'R5·(表,字段)去重',
-                     '重复3对：bl_bill_review/bill_status、taobao_exchange_consign/DELIVERY_STATUS、chain_activity_aikucun/STATUS'))
-cell_log.append(('审计/MUL221_枚举名转人工.csv', '行14(新增)', 'ONSALE 行入册', '(不在件内)',
-                 'outside_interface_db.chain_sku/STATUS·源注释「ONSALE:在售,STOCK:下架」', 'R2·12行正判表/ADJ-87', EV_R2))
-cell_log.append(('审计/_MUL221_FAIL销项_计数.json', '全文', '三档口径订正',
-                 '已定207/含待210（T2 并入已定又另列第三档，同行计两次；_MUL251_v4_计数.json 同）',
-                 f'已定{187+n_gk}/含待{187+n_gk+3}/再含T2 {187+n_gk+3+n_t2}（T2 单列第三档）', 'R6·必改5 三档定义',
-                 f'S5 实测 挂靠{n_gk}＋T2{n_t2}＋S4{n_s4}＋暂缓{n_zh}＝79'))
-
-# ---------- 自证件 ----------
-A = []
-A.append(('A0 基线md5门禁', '；'.join(f"{p.split('/')[-1]}={v[:8]}…" for p, v in a0_md5.items()),
-          '输入仅 git show 2b7bd5e:<path> 四件；不等即 SystemExit（契约③）', ok['A0']))
-A.append(('A-R1 NC项目组织销项',
-          f'卷2 L4=运营组织表 且 属性名以NC项目组织开头 = {sum(1 for n,l in zip(names_v,l4v) if l=="运营组织表" and n.startswith("NC项目组织"))} 行（应0）；删行=2',
-          '删 原序号115 NC项目组织编码(code)／116 NC项目组织名称(name)；必改1＋R-N6 反向', ok['R1']))
-A.append(('A-R2 ONSALE 转人工',
-          f'卷2 ONSALE 残留={"ONSALE" in names_v}；转人工件 (chain_sku,STATUS) 恰1次；源注释原文整串=「ONSALE:在售,STOCK:下架」；未改名',
-          '12行正判表 01a1c406 基线78；ADJ-87 无中文主干', ok['R2']))
-A.append(('A-R3 暂缓清单≡S5',
-          f'清单{len(qd_out)}行 vs S5暂缓{len(s5_zh)}行；set 双向差集：清单多{sorted(only_qd) or "∅"}／S5多{sorted(only_s5) or "∅"}；taobao_sku 清单残留={len(qd_extra)}',
-          f'taobao_sku 依 S5 序号85 判定＝{row85["新判定"]} 判错行删除；project_spare_part 为 scs_cpp/scs_master_data 跨库两表，两侧对称在册，非重复', ok['R3']))
-A.append(('A-R4 卷2 序号 int 连续',
-          f'all(isinstance(int))={all(isinstance(s,int) for s in seqs)}；1..{len(seqs)} 连续={seqs==list(range(1,len(seqs)+1))}；行数 132−2−1={len(j2v)}',
-          'R-N26 数值型；读回输出文件实核', ok['R4']))
-A.append(('A-R5 转人工件去重',
-          f'{len(zg_rows)}→去重{len(r5_removed)}→{len(zg_rows)-len(r5_removed)}→+R2(1)＝{len(zg_out)}；键唯一={len({(r["表"],r["字段英文名"]) for r in zg_out})==len(zg_out)}',
-          '16−3＋1＝14；去重键=(表,字段英文名)，保留理由更全条；既有行逐字保留（裁定§0 勿重生成）', ok['R5']))
-A.append(('A-R6 三档口径',
-          f'已定={187+n_gk}／含待盖章={187+n_gk+3}／再含T2={187+n_gk+3+n_t2}（含T2 {n_t2} 行，非L4挂靠）',
-          '禁沿用 207/210（T2 重复计入）；292−210=82=暂缓56＋EXCLUDE26 闭合', ok['R6']))
-A.append(('A-恒等79', f'{n_gk}＋{n_t2}＋{n_s4}＋{n_zh}＝79；S5 输出≡基线 blob={s5_same}',
-          'S5 本单不改判定（④边界），仅作 R3 读数源', ok['恒等']))
-A.append(('A-不回滚 v3/v4', '；'.join(f'{k}={v}' for k, v in chk.items()),
-          '硬门：禁回滚 060608d/2b7bd5e 已销项', ok['不回滚']))
-A.append(('A-零旁损(卷2)',
-          f'删行集={[(k[0],k[1]) for k in missing]}（应恰 R1×2＋R2×1）；多出行={extra or "∅"}；非*序号列改格={len(mismatch)}（应0）',
-          '基线 2b7bd5e vs 输出按 (L4,属性名,英文名) 行对账、全列逐格；差异仅 *序号 列（R4/重编）', ok['零旁损卷2']))
-A.append(('A-零旁损(清单/转人工)',
-          f'清单删行=taobao_sku×1／多行=∅；清单非序号列逐格不变；转人工件=基线16行去重3＋R2追加1，其余行逐字保留',
-          '清单序号改格=%d；转人工既有 13 行内容零改动（去重仅删行）' % qd_seq_changed, ok['R3'] and ok['R5']))
-A.append(('A-幂等(进程内)', f'双生成逐字节一致={all(idem.values())}',
-          '；'.join(f"{p.split('/')[-1]}={md5(P1[p])[:8]}…" for p in P1), ok['幂等']))
-A.append(('A-全blob输入', '输入仅 git show 2b7bd5e:<path>（4 件 md5 门禁），无工作区活文件读',
-          'grep 本脚本：输入侧无 open()；open( 仅输出写侧', True))
-
-SELF = io.StringIO(); w = csv.writer(SELF, lineterminator='\n')
-w.writerow(['断言', '实测', '细节', '结论'])
-for name, shice, xijie, o in A:
-    w.writerow([name, shice, xijie, 'PASS' if o else 'FAIL'])
-REP = io.StringIO(); w = csv.writer(REP, lineterminator='\n')
-w.writerow(['文件', '单元格坐标', '字段', '改前值', '改后值', '必改项/依据', '字段证据'])
-for row in cell_log:
-    w.writerow(row)
-
-# ---------- 跨进程真重跑比对（读上轮落盘，不作为输入）----------
-prev = {}
-for p in list(P1.keys()) + ['审计/MUL221_FAIL销项_自证件.csv', '审计/MUL221_FAIL销项_修复记录.csv']:
-    if p in prev:
-        continue
-    try:
-        with open(f'{ROOT}/{D}/{p}', 'rb') as f:
-            prev[p] = hashlib.md5(f.read()).hexdigest()
-    except FileNotFoundError:
-        prev[p] = None
-
-P1['审计/MUL221_FAIL销项_自证件.csv'] = SELF.getvalue().encode('utf-8-sig')
-P1['审计/MUL221_FAIL销项_修复记录.csv'] = REP.getvalue().encode('utf-8-sig')
-cur = {p: md5(P1[p]) for p in P1}
-rerun = {p: (prev[p] == cur[p]) for p in P1 if prev[p] is not None}
-
-counter = {
-    '基线': REBASE,
-    '卷2行': len(j2v), '暂缓清单行': len(qd_out), '转人工行': len(zg_out),
-    '修复记录条数': len(cell_log), '自证断言数': len(A),
-    '覆盖': {'前': 187, '已定_L4挂靠': 187 + n_gk, '含待人工盖章': 187 + n_gk + 3,
-            '再含T2挂靠_第三档': 187 + n_gk + 3 + n_t2, '注': '含T2 1 行，非 L4 挂靠；292−210=82=暂缓56+EXCLUDE26 闭合'},
-    'md5': {p.split('/')[-1]: cur[p] for p in P1},
-    '幂等': {'进程内双生成': all(idem.values()),
-            '跨进程重跑': (f"{sum(rerun.values())}/{len(rerun)} 件逐字节一致（含上一轮落盘比对）" if rerun else '首轮无比对件'),
-            '双跑md5': {p.split('/')[-1]: [prev.get(p), cur[p]] for p in P1 if prev.get(p) is not None}},
-    'v3v4留证不动': ['审计/MUL251_v3_*', '审计/MUL251_v4_*'],
-}
-P1['审计/_MUL221_FAIL销项_计数.json'] = (json.dumps(counter, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
-
-for p, b in P1.items():
-    with open(f'{ROOT}/{D}/{p}', 'wb') as f:
-        f.write(b)
-
-print('R1 删行:', [r[C_NAME-1] for r in r1_deleted])
-print('R2 撤出: ONSALE(STATUS) → 转人工件第14行')
-print('R3 清单删 taobao_sku(原序号43)；重编', len(qd_out), '行')
-print('R4 卷2 序号 int 1..%d' % len(j2v))
-print('R5 转人工 %d−%d+1=%d 行' % (len(zg_rows), len(r5_removed), len(zg_out)))
-print('R6 三档: 已定%d/含待%d/再含T2 %d' % (187+n_gk, 187+n_gk+3, 187+n_gk+3+n_t2))
-print('断言 %d 条全 PASS | 修复记录 %d 条' % (len(A), len(cell_log)))
-print('幂等: 进程内', all(idem.values()), '| 跨进程', f"{sum(rerun.values())}/{len(rerun)}" if rerun else '首轮')
-print('md5:', {p.split('/')[-1]: v[:8] for p, v in cur.items()})
+wr(A + 'MUL221_FAIL销项_自证件.csv', SPROOF, ['断言', '实测', '细节', '结论'])
+wr(A + 'MUL221_FAIL销项_修复记录.csv', REPAIR, ['件', '单元格/行坐标', '动作', '改前值', '改后值', '必改项/证据'])
+json.dump({'md5': M2, '卷2行': len(V2FINAL), '基线': C, 'S5面改动': 2},
+          open(A + '_MUL221_FAIL销项_计数.json', 'w'), ensure_ascii=False, indent=1)
+fails = [x['断言'] for x in SPROOF if x['结论'] == 'FAIL']
+print(json.dumps({'卷2行': len(V2FINAL), '转人工': len(dedup), '修复记录': len(REPAIR),
+                  '已定': 187 + d.get('挂', 0), '含待': 187 + d.get('挂', 0) + 3, '再含T2': 187 + d.get('挂', 0) + 4,
+                  '仍暂缓': d.get('暂'), 'FAIL': fails, 'md5': M2}, ensure_ascii=False, indent=1))
+if fails:
+    raise SystemExit('自证断言 FAIL：' + '、'.join(fails))

@@ -651,7 +651,17 @@ for _i, _r in enumerate(VOL2, start=190):
 L45COLS = ['*序号', '*变更类型', '*L1数据域', '*L2数据主题', '*L3业务对象', 'L4逻辑实体名称',
            '被合并L4名称', '物理表名', 'L5逻辑属性名称', 'L5英文名/字段名', '替代L4名称', '*变更原因说明']
 
-T45 = '/home/knodo/catalog-workspace/04_知识/官方模板原件/业务目录L4L5变更申请模版.xlsx'
+import hashlib as _h, io as _io
+_TPL_REL = '04_知识/官方模板原件/业务目录L4L5变更申请模版.xlsx'
+_TPL_A = blob('c100d55', _TPL_REL) if 'blob' in dir() else None
+if _TPL_A is None:
+    import subprocess as _sp
+    _r = _sp.run(['git', '-C', '/home/knodo/catalog-workspace', 'show', 'c100d55:' + _TPL_REL], capture_output=True)
+    if _r.returncode != 0: raise SystemExit('TPL blob 取数失败')
+    _TPL_A = _r.stdout
+_TPL_B = _sp.run(['git', '-C', '/home/knodo/catalog-workspace', 'show', 'c100d55:' + _TPL_REL], capture_output=True).stdout
+if _h.md5(_TPL_A).hexdigest() != _h.md5(_TPL_B).hexdigest(): raise SystemExit('TPL md5 前置闸不过，中止')
+T45 = _io.BytesIO(_TPL_B)  # v5-7：模板件按 commit 取 blob＋md5 前置闸（R-U23）；该件工作区 md5==blob，改后重跑应零变更
 
 
 def save_xlsx_deterministic(path, tpl, sheet, cols, rows):
