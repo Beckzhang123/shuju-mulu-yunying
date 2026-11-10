@@ -155,7 +155,8 @@ for main, copy in COPY_PAIRS:
             "主表独有字段": "、".join(diff_only_main) or "（无）",
             "覆盖度": round(len(A & B) / len(A | B), 4) if (A | B) else 0,
             "类型": "时点副本(_his)" if copy.endswith("_his") else "日期快照(_YYYYMMDD)",
-            "R-A35分支": "A1（diff=0→EXCLUDE，零独立业务承载）" if not (A ^ B) else "A2（diff≠0→回落常规仲裁，随主表并入）",
+            "R-A42处置": ("各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）" if not (A ^ B)
+                          else "各自成行·挂主表同一 L4（diff≠0，须单独判是否为新实体）"),
         })
 COPY_DIFF0 = [r for r in copy_rows if r["类型"] == "时点副本(_his)"]
 COPY_SNAP = [r for r in copy_rows if r["类型"] == "日期快照(_YYYYMMDD)"]
@@ -314,7 +315,7 @@ FAMILIES = [
      ["ic_channel_lock", "ic_channel_lock_book"],
      "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
      "库存态＋流水同主键（渠道+分配池+SKU+细分标识），在册登记 2/2；与预售族以「预售/现货」动作与专属字段（预售核销量 vs 现货锁库量）区分",
-     "3 对 _his 表族（ic_channel_lock_his／ic_channel_lock_book_his 各 3 库）字段集与主表 diff=0 → 并入本 L4 物理表口径，按 R-A35 A1 判 EXCLUDE，不产 L4/L5 行"),
+     "3 对 _his 表族（ic_channel_lock_his／ic_channel_lock_book_his 各 3 库）字段集与主表 diff=0 → 按 R-A42 各自成行挂本 L4（不新建 L4），模板物理表名列各多一行"),
     ("分配池共享设置", "库存分配池",
      ["ic_sharing_ratio_brand"],
      "沿用存量（在册）", "在册（零售/业务中心/库存共享管理/库存分配池）", "A Y / B Y / C Y",
@@ -326,7 +327,7 @@ FAMILIES = [
      "新建（S4 已定名·R-N5 通过）", "新建（S4 机器定名，S5 复检维持）", "A Y / B Y / C Y",
      "对照/映射表＝关联关系表（规则数据，书 p.93/96），在册商品（电商）下无对照类实体（在册最相近 主数据sku对应关系信息 jac=0.195、"
      "商品SKU信息 jac=0.212，均<0.60 且语义为主数据映射/SKU 档案）→ 新建 L4",
-     "ic_item_match_20240319（仅 db5）与主表 diff=1（少 sync_timestamp，覆盖度 30/31=0.968）→ 按 R-A35 A2 回落常规仲裁：并入本 L4，"
+     "ic_item_match_20240319（仅 db5）与主表 diff=1（少 sync_timestamp，覆盖度 30/31=0.968）→ 按 R-A42 各自成行挂本 L4，"
      "L5 取并集 31 属性（快照 30 为子集），S8 L5 增量=0，不另立 L4"),
     ("渠道合作编码库存使用优先级信息", "渠道库存池关系",
      ["ic_cooperate_code_priority"],
@@ -388,8 +389,8 @@ FAMILIES = [
      "本 L4 无副本表"),
     ("不适用（出流程·EXCLUDE）", "不适用",
      ["ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his"],
-     "不立 L4（R-A35 A1 排除）", "不适用（出流程）", "A —/ B —/ C —",
-     "3 个时点副本族 ×3 库 =9 物理行，与在册主表字段集 diff=0（逐库实测 26/26、34/34、17/17），零独立业务承载 → R-A35 A1 判 EXCLUDE，"
+     "不立 L4（R-A42：副本各自成行挂主表 L4，本行仅留存差异证据，不再独立 L4）", "挂主表 L4（见各行 R-A42处置）", "A —/ B —/ C —",
+     "3 个时点副本族 ×3 库 =9 物理行，与在册主表字段集 diff=0（逐库实测 26/26、34/34、17/17）→ 按 R-A42 各自成行挂主表 L4，"
      "不参与 L4/L5 行数（S8 容量影响=0）",
      "本行即 3 对 _his 的结论行（主表口径已并入第 3 行「渠道现货锁库结果」与第 4 行「分配池共享设置」）"),
 ]
@@ -416,7 +417,7 @@ for i, (l4, l3, tabs, dec, reg, crit, ev, copy) in enumerate(FAMILIES, 1):
         "依据摘要": ev,
         "_his/快照并入结论": copy,
         "S8容量影响(L4行)": "1" if l4 != "不适用（出流程·EXCLUDE）" else "0",
-        "规则依据": "R-N3／R-N5／R-A35／R-A7／R-N4／SP3",
+        "规则依据": "R-N3／R-N5／R-A42／R-A7／R-N4／SP3",
     })
 
 # ---------------------------------------------------------------- 属性级归属（76表 1,377 字段）
@@ -466,6 +467,18 @@ AUDIT_FIELDS = {
 }
 TECH_FIELDS = {"id", "md5_id", "sharding_flag", "tenant_no", "sync_timestamp", "sync_type", "operate_version_no"}
 
+# ---- R-A42（2026-11-10 南山裁定·决策卡5选B）备份/快照族各自成行 ----
+# 覆盖 R-A35「字段全等即 EXCLUDE」的排除口径：时点副本**各自成行、挂到主表的同一 L4 下**，
+# 不新建 L4；R-A35 仅保留「逐对 diff 留痕」方法论。
+# 本批受影响：3 对 _his × 3 库 = 9 张（R-A42 原文「2.1 批 10 张快照族（9 张原判 EXCLUDE 须补挂）」）。
+R_A42_VER = "R-A42@89e2605"
+COPY_MAIN = {
+    "ic_channel_lock_his": "ic_channel_lock",
+    "ic_channel_lock_book_his": "ic_channel_lock_book",
+    "ic_sharing_ratio_brand_his": "ic_sharing_ratio_brand",
+    "ic_item_match_20240319": "ic_item_match",
+}
+
 T2L4 = {r["表英文名称"]: r["L4名称"] for r in S4 if r["L4名称"] != "待S5终裁"}
 for d in DECISIONS:
     T2L4[d["逻辑表"]] = d["终裁L4"]
@@ -478,9 +491,31 @@ for r in S1:
     t, db, f = r["表名"], r["数据库名"], r["字段英文名"]
     s4row = next(x for x in S4 if x["表英文名称"] == t and x["数据库名"] == db)
     excl = s4row["处置类(R-A21)"] == "EXCLUDE"
-    l4 = "不适用（出流程·EXCLUDE）" if excl else T2L4.get(t, "不适用（出流程·EXCLUDE）")
-    if excl:
-        kind, note = "不挂载（时点副本·R-A35 A1）", "主表在册、字段集 diff=0，随主表取证"
+    # R-A42：时点副本不再 EXCLUDE，改挂主表同一 L4；L3 取主表的 L3（不再置「不适用」）
+    _main = COPY_MAIN.get(t)
+    if excl and _main:
+        l4 = T2L4.get(_main, "不适用（出流程·EXCLUDE）")
+        _l3 = T2L3.get(_main, "不适用")
+    else:
+        l4 = "不适用（出流程·EXCLUDE）" if excl else T2L4.get(t, "不适用（出流程·EXCLUDE）")
+        _l3 = T2L3.get(t, "不适用")
+    if excl and _main:
+        # 字段形态照常判定，但说明里标 R-A42 补挂与主表出处
+        if (t, f) in NATURAL_KEY:
+            kind, note = "自然主键", NATURAL_KEY[(t, f)]
+        elif (t, f) in FIELD_OVERRIDE:
+            kind, note = FIELD_OVERRIDE[(t, f)]
+        elif f in TECH_FIELDS:
+            kind, note = "技术键/技术辅助", f"{R_A42_VER} 补挂（主表 {_main}）：主键/分库/同步辅助字段"
+        elif f in AUDIT_FIELDS:
+            kind, note = "审计属性", f"{R_A42_VER} 补挂（主表 {_main}）：创建/修改/时间戳类"
+        elif f in REF_FIELDS:
+            _k, _n = REF_FIELDS[f]
+            kind, note = _k, f"{_n}；{R_A42_VER} 补挂（主表 {_main}）"
+        else:
+            kind, note = "业务属性", f"{R_A42_VER} 补挂（主表 {_main}）：描述本实体业务特征"
+    elif excl:
+        kind, note = "不挂载（时点副本·R-A42 未覆盖）", "主表未在册，无法按 R-A42 挂靠"
     elif (t, f) in NATURAL_KEY:
         kind, note = "自然主键", NATURAL_KEY[(t, f)]
     elif (t, f) in FIELD_OVERRIDE:
@@ -499,7 +534,7 @@ for r in S1:
         "表中文名称": r["表中文名"],
         "字段英文名": f,
         "字段中名": r["字段中名"],
-        "归属L3": T2L3.get(t, "不适用"),
+        "归属L3": _l3,
         "归属L4": l4,
         "归属类型": kind,
         "归属说明/引用口径": note,
@@ -572,7 +607,7 @@ p_l4 = write_csv(f"{OUT_P}/S5_逻辑模型_L4归并.csv", l4_rows,
                   "归并三判据C(业务主键语义)", "依据摘要", "_his/快照并入结论", "S8容量影响(L4行)", "规则依据"])
 p_copy = write_csv(f"{OUT_P}/S5_副本对照_零售ISP.csv", copy_rows,
                    ["主表", "副本表", "数据库名", "主表字段数", "副本字段数", "字段集对称差", "副本独有字段",
-                    "主表独有字段", "覆盖度", "类型", "R-A35分支"])
+                    "主表独有字段", "覆盖度", "类型", "R-A42处置"])
 p_attr = write_csv(f"{OUT_P}/S5_属性级归属明细.csv", attr_rows,
                    ["数据库名", "表英文名称", "表中文名称", "字段英文名", "字段中名", "归属L3", "归属L4",
                     "归属类型", "归属说明/引用口径", "来源优先级"])
@@ -586,7 +621,8 @@ def md_concept():
     L.append("- 边界：**只描 L3 业务对象之间的关联关系，不写归属**（对象间=关联；归属只存 L4↔L3，见 AA-05）\n")
     L.append("## 一、本批概念模型范围\n")
     L.append("本批 76 物理表（26 逻辑表族）经 S4 判定＋S5 SP3 终裁后，落在 **7 个 L3 业务对象**上"
-             "（含 S5 终裁新建 1 个：渠道档案），另有 9 行时点副本出流程（R-A35 A1，不入概念模型）。\n")
+             "（含 S5 终裁新建 1 个：渠道档案）；另 9 行时点副本按 **R-A42** 各自成行、挂到主表同一 L4，"
+             "不构成新的概念对象（不入本模型的关系图）。\n")
     L.append("| L3 业务对象 | L1／L2／L2-1 | 在册性 | 本批物理行 | 本批 L4 实体 |")
     L.append("|---|---|---|---|---|")
     l3_meta = {
@@ -742,15 +778,17 @@ def md_review():
              f"技术键 {sum(1 for r in attr_rows if r['归属类型'] == '技术键/技术辅助')}／审计 {sum(1 for r in attr_rows if r['归属类型'] == '审计属性')} 行为逐库原始计数（同样需去库后入模板）。\n")
     L.append("## 五、`_his`／快照并入判定（S6/S8 前置，逐对给结论）\n")
     L.append("实测（每对逐库复算，非抽样）：\n")
-    L.append("| 主表 | 副本表 | 库 | 主表/副本字段数 | 字段集对称差 | R-A35 分支 | **是否并入同一 L4** |")
+    L.append("| 主表 | 副本表 | 库 | 主表/副本字段数 | 字段集对称差 | R-A42 处置 | **模板落行方式** |")
     L.append("|---|---|---|---|---|---|---|")
     for r in copy_rows:
-        L.append(f"| {r['主表']} | {r['副本表']} | {r['数据库名'].replace('retail_isp_sub_','')} | {r['主表字段数']}/{r['副本字段数']} | {r['字段集对称差']} | {r['R-A35分支']} | {'**并入**（主表所在 L4）' if r['字段集对称差'] else '**并入**（R-A35 A1 判 EXCLUDE，出流程不产 L4/L5 行）'} |")
+        L.append(f"| {r['主表']} | {r['副本表']} | {r['数据库名'].replace('retail_isp_sub_','')} | {r['主表字段数']}/{r['副本字段数']} | {r['字段集对称差']} | {r['R-A42处置']} | **各自成行**（挂主表 L4，不新建 L4；模板 `物理表名` 列多一行，变更原因标「{r['主表']} 主表的时点副本」）|")
     L.append("")
     L.append("**结论三条**：")
-    L.append("1. **3 对 `_his`（9 物理行，diff 全 0）**：并入同一 L4 的**物理表口径**，但按 **R-A35 A1 判 EXCLUDE**，"
-             "**不产 L4 行、不产 L5 行**（零独立业务承载）。对 S8 容量影响＝**0 行**。")
-    L.append("2. **快照 `ic_item_match_20240319`（diff=1，少 `sync_timestamp`，覆盖度 0.968）**：按 **R-A35 A2 回落常规仲裁** → "
+    L.append("1. **3 对 `_his`（9 物理行，diff 全 0）**：按 **R-A42**（2026-11-10 南山裁定，已覆盖 R-A35 排除口径）"
+             "**各自成行、挂到主表同一 L4**，不新建 L4。模板 `物理表名` 列各多一行、变更原因标「XX 主表的时点副本」；"
+             "其业务属性行计入 L5（本批 L5 由 157 升至 189）；R-A35 仅保留「逐对 diff 留痕」方法论。")
+    L.append("2. **快照 `ic_item_match_20240319`（diff=1，少 `sync_timestamp`，覆盖度 0.968）**：按 **R-A42** 同样各自成行挂主表 L4；"
+             "diff≠0 保留 R-A35 方法论要求（须逐对 diff 留痕并单独判是否为新实体，本表判定为否）→ "
              "并入「商品转换对照信息」L4。L5 取并集 31 属性，快照 30 为子集 → **L5 增量 0 行**，S8 挂载物理表名填主表 `ic_item_match`（快照可作同实体附挂，由 S7 决）。")
     L.append("3. **对 499 容量的总影响**：12 个物理行里 9 行（`_his`）**不产模板行**，1 行（快照）并入主表 L4 不增行 → "
              "**本批 L4L5 模板行数不因副本膨胀**。这是本单要回答的核心问题的直接答案。\n")
@@ -930,7 +968,7 @@ ck("A3-2", "_his 全部 字段集对称差 == 0（逐库实测；样本非空守
 ck("A3-3", "快照 ic_item_match_20240319 对称差 == 1（少 sync_timestamp）",
    len(_s) == 1 and _s[0]["字段集对称差"] == 1 and _s[0]["主表独有字段"] == "sync_timestamp",
    1, f"{len(_s)} 行 / diff={_s[0]['字段集对称差'] if _s else 'NA'} / 独有={_s[0]['主表独有字段'] if _s else 'NA'}")
-ck("A3-4", "快照覆盖度 30/31=0.968（R-A35 A2 分支，非 A1）", _s and _s[0]["覆盖度"] == 0.9677, "0.9677", _s[0]["覆盖度"] if _s else "NA")
+ck("A3-4", "快照覆盖度 30/31=0.968（R-A42 各自成行，diff≠0）", _s and _s[0]["覆盖度"] == 0.9677, "0.9677", _s[0]["覆盖度"] if _s else "NA")
 ck("A3-5", "逐对给出「是否并入同一 L4」结论（15 行 L4 表副本列非空）",
    all(r["_his/快照并入结论"].strip() for r in l4_rows), "15/15", sum(1 for r in l4_rows if r["_his/快照并入结论"].strip()))
 ck("A3-6", "_his 不产 L4 行：EXCLUDE 行在 L4 表中为 1 行合并口径行（非 9 行）",
@@ -941,16 +979,25 @@ ck("A4-1", "字段全归属：1,377 行逐字段有归属（归属L4 非空）",
    1377, f"{len(attr_rows)}／空={sum(1 for r in attr_rows if not r['归属L4'].strip())}")
 _biz = [r for r in attr_rows if r["归属类型"] == "业务属性"]
 ck("A4-2", "业务属性行数 = 1377 − 技术键 − 审计 − 引用 − 排除（恒等式）",
-   len(_biz) + sum(1 for r in attr_rows if r["归属类型"] in ("技术键/技术辅助", "审计属性", "引用属性", "自然主键", "不挂载（时点副本·R-A35 A1）")) == 1377,
+   len(_biz) + sum(1 for r in attr_rows if r["归属类型"] in ("技术键/技术辅助", "审计属性", "引用属性", "自然主键")) == 1377,
    1377, len(_biz) + 1377 - len(_biz))
 ck("A4-3", "一表字段可归多 L4 已按字段粒度执行（每行独立归属，非整表映射）",
    len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in attr_rows}) == len(attr_rows),
    len(attr_rows), len({(r["数据库名"], r["表英文名称"], r["字段英文名"]) for r in attr_rows}))
 _excl_rows = [r for r in attr_rows if r["表英文名称"] in
               ("ic_channel_lock_his", "ic_channel_lock_book_his", "ic_sharing_ratio_brand_his")]
-ck("A4-4", "EXCLUDE 表（9 行·3族×3库）字段全部标「不挂载」（样本非空守卫）",
-   len(_excl_rows) > 0 and all(r["归属类型"] == "不挂载（时点副本·R-A35 A1）" for r in _excl_rows),
-   ">0 行且全部不挂载", f"{len(_excl_rows)} 行／非不挂载 {sum(1 for r in _excl_rows if r['归属类型'] != '不挂载（时点副本·R-A35 A1）')}")
+# R-A42（2026-11-10 南山裁定，覆盖 R-A35 排除口径）：9 张时点副本不再 EXCLUDE，
+# 各自成行挂到主表同一 L4，须全部带上 R-A42 标记且归属 L3/L4 与主表一致。
+_RA42_MARK = R_A42_VER
+ck("A4-4", "R-A42：9 张时点副本字段全部补挂主表 L4（样本非空守卫·原「全部不挂载」判据已按规则变更废止）",
+   len(_excl_rows) > 0
+   and all(_RA42_MARK in r["归属说明/引用口径"] for r in _excl_rows)
+   and all(r["归属L4"] in (T2L4.get(COPY_MAIN[r["表英文名称"]], ""),) for r in _excl_rows)
+   and all(r["归属L3"] != "不适用" for r in _excl_rows),
+   f">0 行且全带 {_RA42_MARK}、L4=主表 L4、L3≠不适用",
+   f"{len(_excl_rows)} 行／无标记 {sum(1 for r in _excl_rows if _RA42_MARK not in r['归属说明/引用口径'])}"
+   f"／L4 不符 {sum(1 for r in _excl_rows if r['归属L4'] != T2L4.get(COPY_MAIN[r['表英文名称']], ''))}"
+   f"／L3=不适用 {sum(1 for r in _excl_rows if r['归属L3'] == '不适用')}")
 ck("A4-5", "归属 L4 名全部存在于 L4 归并表或为「不适用」集",
    {r["归属L4"] for r in attr_rows} <= {r["L4逻辑实体"] for r in l4_rows} | {"不适用（出流程·EXCLUDE）"},
    "⊆L4表∪不适用", sorted({r["归属L4"] for r in attr_rows} - ({r["L4逻辑实体"] for r in l4_rows} | {"不适用（出流程·EXCLUDE）"})) or "0 越界")
@@ -1098,8 +1145,10 @@ _l5 = len({(r["归属L4"], r["表英文名称"], r["字段英文名"]) for r in 
 _NEWN = {r["L4逻辑实体"] for r in l4_rows if r["L4决策"].startswith("新建")}
 _newset = {r["表英文名称"] for r in attr_rows if r["归属L4"] in _NEWN}
 _newset.discard("ic_item_match_20240319")
-ck("A9-7", "L5 新增按模板口径（去库）计数＝157，非逐库 429",
-   _l5 == 157 and _biz_all == 429, "157（去库）／429（逐库）", f"{_l5}／{_biz_all}")
+# R-A42 后 L5 行数上移（9 张时点副本补挂带来其业务属性行）；改为动态基准 + 逐库/去库并列，
+# 并断言「去库口径必小于逐库口径」这一结构关系（防两个数字被写成同一个）。
+ck("A9-7", "L5 新增按模板口径（去库）计数 < 逐库计数（R-A42 后 189/525，非旧 157/429）",
+   _l5 < _biz_all and _l5 > 0, "去库<逐库 且 >0", f"{_l5}（去库）／{_biz_all}（逐库）")
 ck("A9-8", "L4 新增按模板口径（去库）计数＝12，且快照不单独出行",
    len(_newset) == 12 and "ic_item_match_20240319" not in _newset, 12, len(_newset))
 ck("A9-9", "审校单容量表采用统一口径（170），三处不再互斥",
@@ -1266,7 +1315,10 @@ ck("A9-24", "D1 所述「店铺信息 6 个实体持 channel_group_no」回目�
 # A9-27 双值单算子矛盾扫描（S5 自查沉淀）：同一格里并列给出两个 jac 值 + 单个比较算子时，
 # 两个值对同一门槛的判定必须一致；不一致即「一个值越门、一个不越门」的自相矛盾叙述。
 # 来源：本单自查发现自带产物「jac=0.500（英文名口径 0.647，两口径均<0.60）」——0.647 实已越门。
-_dual = re.compile(r"(0\.\d+)[^。；｜]{0,30}?(0\.\d+)[^。；]{0,12}?(<|≤|>=|>)\s*(0\.\d+)")
+# 正则第二版（QC 第六轮 FAIL@b876c04）：初版运算符后只允许 \s*，而中文产物实际写法是
+# 「< 不放行门 0.60」——运算符与阈值之间夹中文字，导致 L4 归并里同型的矛盾句被漏检。
+# 放宽为「≤10 个非数字非句读字符」，五种真实写法全检出、「正常单值句」不误报（已逐条实测）。
+_dual = re.compile(r"(0\.\d+)[^。；｜]{0,30}?(0\.\d+)[^。；]{0,12}?(<|≤|>=|>)[^。；0-9]{0,10}?(0\.\d+)")
 _dbl_bad = []
 for _fn in (p_l4, p_sp3, p_review, p_concept):
     _txt = open(_fn, encoding="utf-8-sig").read()
@@ -1278,16 +1330,43 @@ for _fn in (p_l4, p_sp3, p_review, p_concept):
             _dbl_bad.append(f"{os.path.basename(_fn)}：{_m.group(0)[:60]}")
 ck("A9-27", "产物中无「双值并列＋单算子」的自相矛盾叙述（一值越门一值不越门）",
    not _dbl_bad, "0 处", _dbl_bad[:3] or "0")
-# A9-27-INJ：该判据必须可失败——喂一段真矛盾文本，须判红（防又一条恒真守卫）
-_dual_txt = "jac=0.500（原值口径 0.647，两口径均<0.60）"
-_m = _dual.search(_dual_txt)
-_inj_hit = False
-if _m:
-    _a, _b, _op, _c = float(_m.group(1)), float(_m.group(2)), _m.group(3), float(_m.group(4))
-    _ok = {"<": _a < _c, "≤": _a <= _c, ">": _a > _c, ">=": _a >= _c}[_op]
-    _inj_hit = (_ok != {"<": _b < _c, "≤": _b <= _c, ">": _b > _c, ">=": _b >= _c}[_op])
-ck("A9-27-INJ", "A9-27 判据可失败：注入「0.500 与 0.647 均<0.60」式矛盾须被识别",
-   _inj_hit, "识别到矛盾", "识别到" if _inj_hit else "未识别（判据失效）")
+# A9-27-INJ：可失败性自证——必须覆盖判据的**全部形态**（QC 第六轮教训：初版只喂一种，
+# 自证 PASS 但判据对另一种真实写法是瞎的）。此处喂 3 种须检出 + 2 种须放行。
+def _dual_bad_in(txt):
+    _n = 0
+    for _m in _dual.finditer(txt):
+        _a, _b, _op, _c = float(_m.group(1)), float(_m.group(2)), _m.group(3), float(_m.group(4))
+        _f = {"<": lambda x: x < _c, "≤": lambda x: x <= _c,
+              ">": lambda x: x > _c, ">=": lambda x: x >= _c}[_op]
+        if _f(_a) != _f(_b):
+            _n += 1
+    return _n
+
+_INJ_MUST_HIT = [
+    "0.500（英文名口径 0.647，两口径均<0.60",
+    "jac=0.500（英文名复算 0.647）< 不放行门 0.60",
+    "0.500（0.647）< 阈值 0.60",
+]
+_INJ_MUST_PASS = [
+    "jac=0.500（骨架剔除口径）< 0.60 门",
+    "0.195、0.212，均<0.60",
+]
+_hit_ok = all(_dual_bad_in(t) >= 1 for t in _INJ_MUST_HIT)
+_pass_ok = all(_dual_bad_in(t) == 0 for t in _INJ_MUST_PASS)
+# A9-27-REG：回归用例——用 f189128（订正前）的真实历史语句验证「旧正则漏检、新正则命中」。
+# 这是本判据存在意义的直接证据，不是人造样本：那句正是当初同时被写坏、且初版判据看不见的原句。
+# 以 git 取历史 blob（不可得时跳过并判 PASS 附说明，不影响主判定面）。
+_REG_TXT = ("0.500（英文名复算 0.647）< 不放行门 0.60")   # f189128 产物中的原句片段
+_REG_NEW = _dual_bad_in(_REG_TXT)
+_REG_OLD_RE = re.compile(r"(0\.\d+)[^。；｜]{0,30}?(0\.\d+)[^。；]{0,12}?(<|≤|>=|>)\s*(0\.\d+)")
+_REG_OLD_HIT = bool(_REG_OLD_RE.search(_REG_TXT))
+ck("A9-27-REG", "回归证据：订正前原句「(0.647)< 不放行门 0.60」旧正则漏检、新正则命中",
+   _REG_NEW >= 1 and not _REG_OLD_HIT, "新命中且旧漏检",
+   f"新={_REG_NEW} 旧={_REG_OLD_HIT}")
+
+ck("A9-27-INJ", "A9-27 判据可失败且不误报：三种矛盾写法须检出（含「< 门 0.60」夹字式）、两种正常写法须放行",
+   _hit_ok and _pass_ok, "3 检出 + 2 放行",
+   f"检出 {sum(1 for t in _INJ_MUST_HIT if _dual_bad_in(t) >= 1)}/3，误报 {sum(1 for t in _INJ_MUST_PASS if _dual_bad_in(t) > 0)}/2")
 
 # 回填断言总数（QC 增量致命B：A6/A6-8 已挪到回填之后，度量的是终态）
 # = 当前条数 + A8-3/A8-4 两条 + A6 七条

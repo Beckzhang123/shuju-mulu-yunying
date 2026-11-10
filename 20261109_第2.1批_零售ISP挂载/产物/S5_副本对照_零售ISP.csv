@@ -1,11 +1,11 @@
-﻿主表,副本表,数据库名,主表字段数,副本字段数,字段集对称差,副本独有字段,主表独有字段,覆盖度,类型,R-A35分支
-ic_channel_lock,ic_channel_lock_his,retail_isp_sub_db5,26,26,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_channel_lock,ic_channel_lock_his,retail_isp_sub_db8,26,26,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_channel_lock,ic_channel_lock_his,retail_isp_sub_db9,26,26,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_channel_lock_book,ic_channel_lock_book_his,retail_isp_sub_db5,34,34,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_channel_lock_book,ic_channel_lock_book_his,retail_isp_sub_db8,34,34,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_channel_lock_book,ic_channel_lock_book_his,retail_isp_sub_db9,34,34,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_sharing_ratio_brand,ic_sharing_ratio_brand_his,retail_isp_sub_db5,17,17,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_sharing_ratio_brand,ic_sharing_ratio_brand_his,retail_isp_sub_db8,17,17,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_sharing_ratio_brand,ic_sharing_ratio_brand_his,retail_isp_sub_db9,17,17,0,（无）,（无）,1.0,时点副本(_his),A1（diff=0→EXCLUDE，零独立业务承载）
-ic_item_match,ic_item_match_20240319,retail_isp_sub_db5,31,30,1,（无）,sync_timestamp,0.9677,日期快照(_YYYYMMDD),A2（diff≠0→回落常规仲裁，随主表并入）
+﻿主表,副本表,数据库名,主表字段数,副本字段数,字段集对称差,副本独有字段,主表独有字段,覆盖度,类型,R-A42处置
+ic_channel_lock,ic_channel_lock_his,retail_isp_sub_db5,26,26,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_channel_lock,ic_channel_lock_his,retail_isp_sub_db8,26,26,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_channel_lock,ic_channel_lock_his,retail_isp_sub_db9,26,26,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_channel_lock_book,ic_channel_lock_book_his,retail_isp_sub_db5,34,34,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_channel_lock_book,ic_channel_lock_book_his,retail_isp_sub_db8,34,34,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_channel_lock_book,ic_channel_lock_book_his,retail_isp_sub_db9,34,34,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_sharing_ratio_brand,ic_sharing_ratio_brand_his,retail_isp_sub_db5,17,17,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_sharing_ratio_brand,ic_sharing_ratio_brand_his,retail_isp_sub_db8,17,17,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_sharing_ratio_brand,ic_sharing_ratio_brand_his,retail_isp_sub_db9,17,17,0,（无）,（无）,1.0,时点副本(_his),各自成行·挂主表同一 L4（diff=0，R-A35 排除口径已由 R-A42 废止）
+ic_item_match,ic_item_match_20240319,retail_isp_sub_db5,31,30,1,（无）,sync_timestamp,0.9677,日期快照(_YYYYMMDD),各自成行·挂主表同一 L4（diff≠0，须单独判是否为新实体）
