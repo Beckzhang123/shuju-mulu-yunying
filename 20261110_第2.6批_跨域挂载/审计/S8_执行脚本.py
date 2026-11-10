@@ -63,6 +63,9 @@ OUT_AUD = os.path.join(AUD, "S8_自证件.csv")
 
 MAX_ROWS = 499
 
+# 暂缓清单「来源站」列引用的 S5 md5：运行期现算，禁写死（R-U30 异源口径）
+S5_MD5 = C.md5(open(P_S5, "rb").read())[:8]
+
 # 模板下拉清单（从官方模板原件实测抄录，禁自行增删）
 DV_L1 = {"预算与经营计划", "品牌创意与营销", "商品企划及设计研发", "商品采购", "生产制造",
          "仓储物流", "零售", "人力资源", "财务管理", "信息科技"}
@@ -265,33 +268,30 @@ def main():
         w = csv.writer(f)
         # 列集取**超集**（裁定 B 要求 原因码＋证据指针；R-N25 纪律要求预计回流批次＋承接）：
         # 既满足裁定 B「逐行写原因码＋证据指针、禁手写（本文件由脚本生成）」，也保留回流口径。
-        w.writerow(["序号", "数据库名", "表英文名称", "表中文名称", "S2终裁处置", "终裁L3",
-                    "暂缓/排除原因分类", "来源站", "暂缓/排除原因", "已具备证据（指针）",
-                    "逐档实测证据", "字段数", "还缺什么", "预计回流批次", "承接"])
+        # 列名采用 MUL-302 席已落件的口径（与裁定 B 字面一致：原因码/证据指针/还缺什么/承接），
+        # 增补 R-N25 要求的「预计回流批次」；行集以**当前 S5** 为准（暂缓 334＋排除 30 = 364）。
+        w.writerow(["序号", "数据库名", "表英文名称（物理表名）", "表中文名称", "所属BI业务项",
+                    "来源站", "暂缓原因分类（卡在哪一环）", "原因说明", "已具备证据（指针）",
+                    "还缺什么（缺哪一环）", "后续承接", "预计回流批次"])
         for i, r in enumerate(hold, 1):
             why = r["裁定依据与规则"]
-            cat = ("排除·无业务归属技术表" if r["SP3状态"].startswith("排除") else
-                   "暂缓·缺L3落点" if "缺 L3 落点" in why or "无 L3" in why else
-                   "暂缓·R-N11未过" if "R-N11" in why else
-                   "暂缓·缺宿主" if "R-N28" in why else
-                   "暂缓·R-N31空壳" if "R-N31" in why else "暂缓·其它")
-            back = ("不回流（终局排除，R-A41）" if cat.startswith("排除")
-                    else "第2.7批")
-            catch = ("无（出流程）" if cat.startswith("排除")
+            cat = ("EXCLUDE出流程（R-A21·S5 终态同向）" if r["SP3状态"].startswith("排除") else
+                   "暂缓·缺L3落点（A/B/C/D/E 五通道无成立证据）" if "缺 L3 落点" in why or "无 L3" in why else
+                   "暂缓·缺L4宿主（同L3下字段面/名称语义无过阈值命中）" if "R-N28" in why else
+                   "暂缓·R-N11 未过（在册同名或同L1平行对象已覆盖）" if "R-N11" in why else
+                   "暂缓·R-N31 空壳回收（上呈L5=0）" if "R-N31" in why else "暂缓·其它")
+            back = ("不回流（终局排除，R-A41）" if cat.startswith("EXCLUDE") else "第2.7批")
+            catch = ("不承接；下批禁再纳入（R-A21 已定性）" if cat.startswith("EXCLUDE")
                      else "catalog-lead 派发 S5 增量（补 L4 级宿主字段证据／S0 域归属复核）后按 E11 重检")
-            src = "S5@S5_全量终裁（md5 见 S9 AS-18）"
-            lack = ("—（技术表出流程，无缺口）" if cat.startswith("排除")
-                    else ("缺 L3 落点：A/B/C/D/E 五通道均无成立证据" if "缺L3" in cat else
-                          "缺可挂 L4 宿主：该 L3 下字段面/名称语义均无 ≥阈值命中（R-N14 形态已实测）"
-                          if "缺宿主" in cat else
-                          "缺 R-N11 段1/段3：在册同名或同 L1 平行对象已覆盖该概念" if "R-N11" in cat else
-                          "缺上呈属性：R-N31 空壳回收（上呈 L5=0）" if "R-N31" in cat else "—"))
-            ev = (f"S5_全量终裁.csv 序号{r['序号']}（{src}）｜终裁通道：{r['终裁通道']}"
-                  f"｜R-N12段1 {r['R-N12段1准入']}｜段2 {r['R-N12段2存在性']}")
-            w.writerow([i, r["数据库名"], r["表英文名称"], r["表中文名称"], r["S2终裁处置"],
-                        r["终裁L3"], cat, src, why, ev,
-                        f"字段数 {r['字段数']}；R-N12段1 {r['R-N12段1准入']}；段2 {r['R-N12段2存在性']}",
-                        r["字段数"], lack, back, catch])
+            lack = ("—（技术表出流程，无缺口）" if cat.startswith("EXCLUDE")
+                    else "缺 L3 落点：五通道均无成立证据（已过判定轮）" if "缺L3" in cat
+                    else "缺该 L3 下的可挂 L4 宿主（R-N14 形态已实测）" if "缺L4" in cat
+                    else "缺 R-N11 段1/段3：在册已覆盖该概念" if "R-N11" in cat
+                    else "缺上呈属性：R-N31 空壳回收" if "R-N31" in cat else "—")
+            ev = (f"S5_全量终裁.csv 序号{r['序号']}（md5 见下方 S5 md5 行）｜"
+                  f"终裁通道：{r['终裁通道']}｜R-N12段1 {r['R-N12段1准入']}｜段2 {r['R-N12段2存在性']}")
+            w.writerow([i, r["数据库名"], r["表英文名称"], r["表中文名称"], r["所属BI业务项"],
+                        f"S4@8c986b6（＋S5@md5:{S5_MD5}）", cat, why, ev, lack, catch, back])
 
     # ── K 观察项（跨域挂靠 + 属性面扩张，按 2.5 批先例）─────────────
     obs = []

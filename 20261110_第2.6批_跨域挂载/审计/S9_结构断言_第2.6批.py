@@ -203,11 +203,20 @@ def main():
     # AS-13 暂缓清单：逐行原因分类 + 承接 + 预计回流
     asm("AS-13", "暂缓清单逐行有原因分类＋承接＋预计回流批次",
         len(hold) > 0 and all(all((h.get(c) or "").strip() for c in
-                                  ["暂缓/排除原因分类", "承接", "预计回流批次"]) for h in hold),
+                                  ["暂缓原因分类（卡在哪一环）", "后续承接", "预计回流批次"]) for h in hold),
         f"行 {len(hold)}")
-    cats = collections.Counter(h["暂缓/排除原因分类"] for h in hold)
-    asm("AS-13b", "暂缓清单原因分类无「其它」兜底（须可归类）",
+    cats = collections.Counter(h["暂缓原因分类（卡在哪一环）"] for h in hold)
+    asm("AS-13b", "暂缓清单原因分类无「其它」兜底（须可归类到具体环）",
         cats.get("暂缓·其它", 0) == 0, f"分类分布 {dict(cats)}")
+    # 裁定 B：暂缓清单行集须与 S5 未完成面逐键一致（防清单与主判据面脱节）
+    k5 = {(r["数据库名"], r["表英文名称"]) for r in s5 if r["SP3状态"] != "终裁完成"}
+    kh = {(h["数据库名"], h["表英文名称（物理表名）"]) for h in hold}
+    asm("AS-13c", "裁定 B：暂缓清单行集 ≡ S5 未完成面（434−终裁完成，逐键一致，禁多禁缺）",
+        k5 == kh, f"S5 {len(k5)} vs 清单 {len(kh)}；差 {len(k5 ^ kh)}",
+        "注入：删 1 行清单 → 差 2 → FAIL")
+    asm("AS-13d", "裁定 B：清单「来源站」的 S5 md5 与当前 S5 实算一致（禁引旧件）",
+        all(h["来源站"].endswith(C.md5(open(P_S5, "rb").read())[:8] + "）") for h in hold),
+        f"当前 S5 md5={C.md5(open(P_S5,'rb').read())[:8]}")
 
     # AS-14 双视图三件齐（SP6）
     asm("AS-14", "SP6 双视图三件齐（视图1/视图2/挂载明细行数对账）",
