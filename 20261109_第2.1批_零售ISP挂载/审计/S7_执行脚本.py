@@ -23,6 +23,13 @@ S7 挂载方案 + SP6 双视图 生成/自证脚本 — 第2.1批 零售ISP 76�
             叠加在 --increment 全链之上，只多改 3 列×9 行（J6 逐行 diff 证明零旁损）。
             上游输入一律从 git 基线 5cad21e 读入（抗并行链工作树漂移），
             A-meta 元断言逐条解析期望列数值约束并同数据复算（防假绿）。
+      python3 S7_执行脚本.py [--root <仓库根>] --increment2（MUL-268 增量后）
+          ↑ MUL-268（R-A46 终裁列对称收口）：
+            S2 终裁处置 9 行 EXCLUDE→NORMAL（J13 对 worktree 断言）；
+            9 行证据链 EXCLUDE 现行表述改「原判存档＋R-A46 改判」（evidence INC2 分支）；
+            A24b 改真重跑（二次重算六件落盘临时目录逐件 md5）；
+            apply_ra46 幂等化（NORMAL/否 → 跳过记 already）。
+            INC2_BASE 保留 5cad21e＝变换链重放锚；终态真值以 worktree/交付 commit 断言为准。
 """
 import argparse
 import csv
@@ -124,7 +131,7 @@ EXPECT = {
     'A22': 'S6 不一致实体数 == 3，涉及表 == 18 行，且全落人工档、待办含 SP5',
     'A23': '「L2位差异」列取值仅 ∈ {是,—}，且标「是」行数 > 0',
     'A24': '两次独立全量重算得到的方案 DataFrame 逐格相等',
-    'A24b': '六件产物 首跑 md5 == 重跑 md5，逐件一致数 == 6',
+    'A24b': '二次重算六件产物落盘临时目录，逐件 md5 == 首跑盘上件（xlsx 归一），一致数 == 6',
     # ── E11 增量层（MUL-233）期望式 ──
     'I1': '方案行数 == 76 且 三档合计 == 76 且 视图2 行数 == 76',
     'I2': '视图2 键集 == 方案键集（双向差集均 == 0）',
@@ -595,9 +602,17 @@ def evidence(r, rec, de, copy_row=None):
     L4 = r['L4']
     if r['is_exc']:
         cr = copy_row or {}
+        if INC2:
+            # MUL-268：现行结论 NORMAL 与镜像列一致，EXCLUDE 降为存档表述（禁词不回落）
+            _exc_head = (f"S2 原判 EXCLUDE（R-A35 A1·存档）／{INC2_RA46_VER} "
+                         f"改判 NORMAL（跟主表）（R-A21 唯一入口·"
+                         f"原判据层={r.get('s2_reason', '')} 留档追溯·"
+                         f"旧四层文本判据已按 R-A41@62d763d 废止）")
+        else:
+            _exc_head = (f"S2 终裁处置=EXCLUDE·是否非业务表={r['nonbiz']}"
+                         f"（R-A19 判据层={r.get('s2_reason', '')}）")
         q = [f"S0 域出口 {r['L1']}/{r['L2']}（库级唯一出口·E11）",
-             f"S2 终裁处置=EXCLUDE·是否非业务表={r['nonbiz']}（R-A19 判据层="
-             f"{r.get('s2_reason', '')}）",
+             _exc_head,
              f"R-A35 A1 判定：时点副本（类型={cr.get('类型', '时点副本(_his)')}）"
              f"与主表 {cr.get('主表', '（S5 副本对照无记录）')} 字段集对称差="
              f"{cr.get('字段集对称差', '—')}·覆盖度={cr.get('覆盖度', '—')}"
@@ -789,16 +804,20 @@ def apply_ra46(plan, hit):
     """
     plan = plan.copy()
     n = 0
+    n_already = 0
     for h in hit:
         if not h['ok']:
             continue
         i = h['row']
         cur_d = str(plan.at[i, '处置类R-A21']).strip()
         cur_n = str(plan.at[i, '是否非业务表']).strip()
+        if cur_d == 'NORMAL' and cur_n == '否':
+            n_already += 1   # MUL-268 幂等路径：已改判 → 跳过记 already
+            continue
         if cur_d != 'EXCLUDE' or cur_n != '是':
             raise AssertionError(
                 f'R-A46 前置不成立：{h["key"]} 处置类={cur_d}/非业务表={cur_n}'
-                f'（应 EXCLUDE/是）')
+                f'（应 EXCLUDE/是，或已 NORMAL/否）')
         ch = str(plan.at[i, '挂载通道'])
         old = '·R-A35 排除口径已废止）'
         if old not in ch:
@@ -809,7 +828,7 @@ def apply_ra46(plan, hit):
         plan.at[i, '处置类R-A21'] = 'NORMAL'
         plan.at[i, '是否非业务表'] = '否'
         n += 1
-    return plan, n
+    return plan, n, n_already
 
 
 def apply_s2_rollback(plan, rb):
@@ -1680,7 +1699,8 @@ def _meta_engine(plan, v2, d, inc, n_exc, extra):
 # ─────────────────────────────────────────────────────────────
 # 6d. E11 增量层2（MUL-253）硬门断言（J 系列·对应派发单 §六）
 # ─────────────────────────────────────────────────────────────
-RA46_3COLS = {'处置类R-A21', '是否非业务表', '挂载通道'}
+RA46_3COLS = {'处置类R-A21', '是否非业务表', '挂载通道',
+              '证据链'}   # MUL-268：证据链 EXCLUDE 现行表述→存档改写（第 4 列）
 
 
 def _inc2_tasks(plan, v2, d, inc, n_exc, k_plan, extra):
@@ -1757,7 +1777,8 @@ def _inc2_tasks(plan, v2, d, inc, n_exc, k_plan, extra):
     ok6 = (set(dmap) == {tuple(k) for k in k9}
            and all(dmap[k] == RA46_3COLS for k in dmap))
     task('J6 9 行其余列零旁损：对基线 5cad21e 的 S7_挂载方案.csv 逐行 diff——'
-         '67 行 0 列变动，9 行恰 处置类R-A21／是否非业务表／挂载通道 3 列',
+         '67 行 0 列变动，9 行恰 处置类R-A21／是否非业务表／挂载通道（MUL-253）'
+         '＋证据链 存档改写（MUL-268）共 4 列',
          ok6,
          f'变动行 {len(dmap)}（应 9）／越权列 '
          f'{sorted({c for k in dmap for c in dmap[k]} - RA46_3COLS)}'
@@ -1777,7 +1798,8 @@ def _inc2_tasks(plan, v2, d, inc, n_exc, k_plan, extra):
                     if str(s2_disk.at[i, c]) != str(s2_base.at[i, c])}
             if cols:
                 dmap2[kd[i]] = cols
-    expect_cols = {'处置类(R-A21)', '是否非业务表'}
+    expect_cols = {'处置类(R-A21)', '是否非业务表',
+                   '终裁处置'}   # MUL-268：终裁列跟改
     pm = {(r['数据库名'], r['表英文名称']): r for _, r in plan.iterrows()}
     mism = []
     for k in k9:
@@ -1785,13 +1807,23 @@ def _inc2_tasks(plan, v2, d, inc, n_exc, k_plan, extra):
         if (str(s2_disk.at[i, '处置类(R-A21)']) != str(pm[k]['处置类R-A21'])
                 or str(s2_disk.at[i, '是否非业务表']) != str(pm[k]['是否非业务表'])):
             mism.append(k)
-    task('J7 S2 回写对账：9 行两列恰改（处置类(R-A21)／是否非业务表）且与方案逐行相等，'
-         '其余 67 行零改动，行序／键集／其余列（含终裁处置）零漂移',
+    task('J7 S2 回写对账：9 行三列恰改（处置类(R-A21)／是否非业务表＋终裁处置·MUL-268）'
+         '且与方案逐行相等，其余 67 行零改动，行序／键集／其余列零漂移',
          keys_eq and set(dmap2) == {tuple(k) for k in k9}
          and all(dmap2[k] == expect_cols for k in dmap2) and len(mism) == 0,
          f'键集行序零漂移 {keys_eq}／变动行 {len(dmap2)}（应 9）／'
          f'越权列 {sorted({c for k in dmap2 for c in dmap2[k]} - expect_cols)}／'
          f'与方案不等 {len(mism)}')
+
+    # ── S2 终裁列跟改（MUL-268·R-A46 终裁列对称·镜像列=终裁列）
+    n_term9 = sum(1 for k in k9
+                  if str(s2_disk.at[kd.index(k), '终裁处置']).strip() == 'NORMAL')
+    n_mirror = int((s2_disk['处置类(R-A21)'].str.strip()
+                    != s2_disk['终裁处置'].str.strip()).sum())
+    task('J13 S2 终裁列跟改（MUL-268）：worktree S2 9 行 终裁处置==NORMAL 且'
+         '全表 处置类(R-A21)==终裁处置 76/76（R-N10 终裁面对称闭合）',
+         n_term9 == 9 and n_mirror == 0,
+         f'9 行终裁==NORMAL {n_term9}/9／全表镜像不等 {n_mirror}')
 
     # ── 三档分布不变
     vc = plan['置信度档'].value_counts()
@@ -1874,9 +1906,9 @@ def main():
         if INC2:
             # R-A46@e3f8721（MUL-253）：9 行副本定性跟主表走——链上第 3 层，
             # 只叠 3 列×9 行；上游输入已由 rd_base 钉在 5cad21e 基线。
-            plan, n_ra46 = apply_ra46(plan, hit)
+            plan, n_ra46, n_ra46_al = apply_ra46(plan, hit)
         inc = dict(rb=rb, n_rb=n_rb, hit=hit, l4cnt=l4cnt, n_ra19=n_ra19,
-                   n_ra46=n_ra46)
+                   n_ra46=n_ra46, n_ra46_al=n_ra46_al)
     v2 = view2(plan)
     _rej = plan['挡位归属'] == '人工-S6打回待回溯'
     _pre = dict(n_direct=int((plan['S6一致性'] == '不一致').sum()),
@@ -2203,17 +2235,51 @@ def main():
         plan_b, _ = purge_ra19_citations(plan_b)
         plan_b, _ = recount_l4(plan_b)
         if INC2:
-            plan_b, _ = apply_ra46(plan_b, hit2)
+            plan_b, _, _al_b = apply_ra46(plan_b, hit2)
     # 落盘版 plan 已过 clean_df（str 化）；二次重算须同栈再 clean 一次再比，
     # 否则 R-A42 补挂把「置信度分」列填满后 dtype（int64 vs object）会造成假不等。
     same = clean_df(plan).equals(clean_df(plan_b))
     task('A24 幂等性：二次全量重算 plan 逐格相等（零变更）', same,
          f'两次 DataFrame.equals={same}' + ('（增量链同栈重放）' if INC else ''))
 
-    _badf = [f for f in tmp if md5(P(f)) != tmp[f]]
-    task('A24b 六件产物重跑前后字节一致（含 xlsx 时间戳归一）',
+    # MUL-268 必改4：A24b 同义反复改真重跑——二次重算六件产物落盘临时目录后
+    # 逐件 md5 对比首跑盘上件（旧判据「盘上件 vs 自身」恒绿，已废弃）。
+    v2_b = view2(plan_b)
+    _rej_b = plan_b['挡位归属'] == '人工-S6打回待回溯'
+    _pre_b = dict(n_direct=int((plan_b['S6一致性'] == '不一致').sum()),
+                  n_inherit=int((_rej_b & (plan_b['S6一致性'] != '不一致')).sum()),
+                  n_rej=int(_rej_b.sum()),
+                  n_l2diff=int(plan_b['L2位差异'].eq('是').sum()))
+    _idx2 = catalog_index(d2['cat'], d2['cat2'])
+    v1_b, _cnt_b = view1(plan_b, d2, _idx2[4], met2, _idx2, _pre_b)
+    inp_b = catalog_input(plan_b, rows2)
+    fin_b = field_input(d2)
+    import tempfile
+    _badf, _cmp = [], {}
+    with tempfile.TemporaryDirectory() as _td:
+        def _q(nm):
+            return os.path.join(_td, nm)
+        clean_df(plan_b).to_csv(_q('S7_挂载方案.csv'), index=False, encoding='utf-8-sig')
+        clean_df(v2_b).to_csv(_q('S7_视图2_L4×物理表明细.csv'), index=False, encoding='utf-8-sig')
+        clean_df(inp_b).to_csv(_q('S7_挂载目录输入.csv'), index=False, encoding='utf-8-sig')
+        clean_df(fin_b).to_csv(_q('S7_挂载目录输入_字段信息.csv'), index=False, encoding='utf-8-sig')
+        with open(_q('S7_视图1_目录全景.md'), 'w', encoding='utf-8') as f:
+            f.write(v1_b)
+        with pd.ExcelWriter(_q('S7_挂载方案_三档.xlsx'), engine='openpyxl') as w:
+            plan_b[plan_b['置信度档'] == '高置信自动'].to_excel(w, sheet_name='高置信自动', index=False)
+            plan_b[plan_b['置信度档'] == '复核建议'].to_excel(w, sheet_name='复核建议', index=False)
+            plan_b[plan_b['置信度档'] == '人工裁决'].to_excel(w, sheet_name='人工裁决', index=False)
+            plan_b[plan_b['置信度档'] == '单列-出流程'].to_excel(w, sheet_name='单列_出流程', index=False)
+        normalize_xlsx(_q('S7_挂载方案_三档.xlsx'))
+        for _f in tmp:
+            _same_f = (md5(P(_f)) == md5(_q(_f)))
+            _cmp[_f] = _same_f
+            if not _same_f:
+                _badf.append(_f)
+    task('A24b 真重跑落盘比对（MUL-268 必改4）：二次重算六件产物写临时目录，'
+         '逐件 md5 == 首跑盘上件（xlsx 经 normalize_xlsx 归一）',
          len(_badf) == 0,
-         f'逐件比对 {len(tmp)} 件·首跑 md5 == 重跑 md5；不一致 {len(_badf)} 件'
+         f'逐件比对 {len(tmp)} 件；不一致 {len(_badf)} 件'
          f'{"：" + "、".join(_badf) if _badf else "（全件一致）"}')
     if INC2:
         task('J11 幂等：二次全量重算逐格相等（增量链含 R-A46 同栈重放）',
@@ -2230,12 +2296,12 @@ def main():
     if INC2:
         s.append(OrderedDict([
             ('编号', 'INFO-基线'), ('断言', '上游输入基线（增量层2）'),
-            ('期望', 'S7 面复算的上游 6 件输入与 5cad21e 基线零漂移；S2 按 R-A46 授权回写 9 行两列'),
+            ('期望', '重算锚钉 5cad21e 保证变换链重放一致；终态真值由 J6/J7/J13 对 worktree 断言（MUL-268：S2 回写 9 行三列）'),
             ('结论', 'INFO'),
-            ('实测', f'任务 {INC2_TASK}｜基线 {INC2_BASE}｜规则 {INC2_RULE_VER}｜'
-                     f'{INC2_RA46_VER}（裁定 ADJ-67）｜S7 面开工时 git diff --quiet '
-                     f'{INC2_BASE} exit 0；上游输入自 git show {INC2_BASE} 读入'
-                     f'（工作树含他单 MUL-246 在途改动，不采工作树）｜SP {SP_ANCHOR}')]))
+            ('实测', f'任务 {INC2_TASK}＋MUL-268 增量｜重算锚 {INC2_BASE}｜规则 {INC2_RULE_VER}｜'
+                     f'{INC2_RA46_VER}（裁定 ADJ-67）｜'
+                     f'上游输入自 git show {INC2_BASE} 读入'
+                     f'（INC2_BASE 保留 5cad21e＝重放锚·升新 commit 需先落库形成自指，终态以 worktree 断言为准）｜SP {SP_ANCHOR}')]))
     else:
         s.append(OrderedDict([('编号', 'INFO-基线'), ('断言', '上游输入基线'),
                               ('期望', '7 件声明输入在基线 commit 后零变更'),
