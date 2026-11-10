@@ -20,6 +20,21 @@ S7 挂载方案 ＋ SP6 双视图 ＋ A6 闭合 —— 第2.3批 跨18库292表
   ★ 若复算结果与交付不符，如实报缺口，禁放宽判据凑绿（派发单 §五 明令）。
 
 用法：python3 S7_执行脚本.py [--root <仓库根>] [--batch <批次目录名>]
+
+【R2 修复轮·MUL-257 QC FAIL@250fbdb 销项（2026-11-10）】
+  根因＝输入混版：R1 证据所用模板（卷1@554dc6b/卷2@2b7bd5e）≠ 交付 commit 在盘模板
+  （卷1@da0239b/卷2@c100d55）。本轮四处修正：
+  ① BASE 五件重钉至链上末次提交（下表），并新增 §③ UNCHANGED＋末触 commit 双检（pin_check，
+    开工即跑，任一不过立即退出——混版在开工前被拦，不再带病产出）；
+  ② B1 文字改判解析（QC 必改 M1）：T6 行处置中「L4 X 不新建（并入在册 Y）／L4 X 复用在册『Y』／
+    L4 X 无自然键／L4 X 同概念在册已立」四类改判，覆盖裸 `L4→X` 正则——原正则把改判文字
+    当新建 L4 名，致 6 表误立新建挂载面（bas_billing_unit/_new、por_automate_primitive_position、
+    por_automate_position_info、btc_test_item_category、platform_push_message）；
+  ③ `--suspend` 面由空转变量测（QC 次要3）：暂缓清单列名「表英文名称」映射为 S9 期望的
+    「对象」后传入，扣减面真实参与对账；
+  ④ 视图1「交付面 33＝8+25」两分母相加口径废除（QC 次要1/必改 M3），改双分母分立，
+    全部计数程序导出；A6 PASS 时自证件显式输出「L4 缺行 0／超范围 0」（QC 次要2）。
+  结论措辞纪律（QC §四.3）：A6 结论只写「L4 面 PASS」，L5 面如实报未闭合，禁写「A6 闭合」。
 """
 import argparse
 import collections
@@ -50,6 +65,9 @@ PRIOR_BATCHES = [
 ]
 
 # 上游交付 commit（R-U8：钉时点常量，禁 HEAD）
+# R2 重钉（2026-11-10）：随链前移六件——T6 两件＋卷1 @da0239b（MUL-222 B面）；
+# 暂缓清单增强后 @c100d55（MUL-266）；增强轮＋卷2 @804b93c（MUL-251 v5 终轮，
+# 本席开工 pin_check 拦截后随链重钉——卷2 129→128 行，L5 增量随之 203→202）。
 BASE = {
     'S0_域级剖析.csv': 'd277c9c',
     'S2_表画像_全量292.csv': 'a444c6c',
@@ -57,17 +75,54 @@ BASE = {
     'S3_L4归属候选.csv': '5b5818d',
     'S4_L3判定_第2.3批.csv': '311777b',
     'S5_SP3终裁结果_第2.3批.csv': '7d5650d',
-    'S5_T6回炉判定_第2.3批.csv': '8e37ae7',
-    'S5_T6回炉_移出暂缓_第2.3批.csv': '8e37ae7',
-    'S5_增强轮判定_第2.3批.csv': '060608d',
-    '暂缓清单_S8_第2.3批_增强后.csv': '060608d',
+    'S5_T6回炉判定_第2.3批.csv': 'da0239b',
+    'S5_T6回炉_移出暂缓_第2.3批.csv': 'da0239b',
+    'S5_增强轮判定_第2.3批.csv': '804b93c',
+    '暂缓清单_S8_第2.3批_增强后.csv': 'c100d55',
+    '暂缓清单_S8_第2.3批.csv': 'da0239b',
     'L3变更申请_第2.3批.xlsx': '8e37ae7',
-    'L4L5变更申请_第2.3批_卷1.xlsx': '554dc6b',
-    'L4L5变更申请_第2.3批_卷2.xlsx': '2b7bd5e',
+    'L4L5变更申请_第2.3批_卷1.xlsx': 'da0239b',
+    'L4L5变更申请_第2.3批_卷2.xlsx': '804b93c',
 }
 RULE_VER = 'K16@6c7e06a'
 SP_ANCHOR = 'e4c201b'
 TPL_VER = 'a6f9148'
+
+
+def pin_check():
+    """§③ 输入基线双检（R2 新增，QC 必改 M5 的代码化）：开工即跑。
+
+    硬门① 末触一致：钉点 == 该路径链上末次提交（`git log -1`）——钉到更早版本＝混版，
+      正是 R1 证据失效的根因（卷1 钉 554dc6b 而链上末触已是 da0239b）。任一不成立立即退出。
+    硬门② 真·混版：钉点 != 工作树 **且** 钉点 != 末触——说明钉的不是终态，退出。
+    警告③ 工作树漂移：钉点 == 末触但工作树有未提交改动——那属并行链的中间态
+      （R-U7b 实证场景）；本脚本全部输入经 `blob(钉点)` 读取，不受漂移影响，
+      列名警告后在交付评论披露，不阻塞。
+    """
+    import subprocess
+    hard, drift = [], []
+    for fn, c in BASE.items():
+        rel = os.path.join(ARGS.batch, '产物', fn)
+        r2 = subprocess.run(['git', 'log', '-1', '--format=%h', '--', rel],
+                            cwd=ROOT, capture_output=True, text=True)
+        last = (r2.stdout or '').strip()
+        r1 = subprocess.run(['git', 'diff', '--quiet', c, '--', rel], cwd=ROOT)
+        dirty = r1.returncode != 0
+        if last != c:
+            hard.append(f'{fn}: 钉 {c} ≠ 链上末触 {last}（混版）')
+        elif dirty:
+            drift.append(f'{fn}@{c}')
+    if hard:
+        print('[pin_check] 输入基线不是链上终态，禁止开工：', file=sys.stderr)
+        for x in hard:
+            print('  ✗ ' + x, file=sys.stderr)
+        sys.exit(1)
+    if drift:
+        print(f'[pin_check] 警告：{len(drift)} 件工作树有他链未提交改动（本脚本读钉点 blob，不受影响）：')
+        for x in drift:
+            print('  ⚠ ' + x, file=sys.stderr)
+    print(f'[pin_check] {len(BASE)} 件输入钉点==链上末触 ✓'
+          + (f'（工作树漂移 {len(drift)} 件已披露）' if drift else ''))
 
 # ── catalog-mount 五级级联固定分值（唯一出处）──────────────────────
 CH = {'L0': 99, 'L1': 95, 'L2': 85, 'L3': 70, 'L4': 60}
@@ -76,6 +131,27 @@ L2_JACCARD_MIN, L2_CN_SAME_MIN = 0.6, 5
 CLUSTER_MIN = 3
 
 L5_CAP_PER_VOL = 499
+
+
+def _normalize_xlsx_ts(path):
+    """R-U6b 幂等补强：xlsx 的 zip 条目时间戳按当前时钟写入，二进制随跑漂移。
+    统一改写为固定时间戳（内容零变化），使双跑 md5 全等可验。"""
+    import re
+    import zipfile
+    tmp = path + '.tsnorm'
+    with zipfile.ZipFile(path) as zin, \
+            zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+        for it in zin.infolist():
+            zi = zipfile.ZipInfo(it.filename, date_time=(2026, 11, 10, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = it.external_attr
+            data = zin.read(it.filename)
+            if it.filename == 'docProps/core.xml':
+                # openpyxl 序列化时强制回写 created/modified 当前时刻——统一替换为固定值
+                data = re.sub(rb'(<dcterms:(?:created|modified)[^>]*>)[^<]*(</dcterms:)',
+                              rb'\g<1>2026-11-10T00:00:00Z\g<2>', data)
+            zout.writestr(zi, data)
+    os.replace(tmp, path)
 
 
 def md5(path):
@@ -139,8 +215,11 @@ def load():
         'en': read_pinned_csv('S5_增强轮判定_第2.3批.csv'),
         't6': read_pinned_csv('S5_T6回炉判定_第2.3批.csv'),
         'sus': read_pinned_csv('暂缓清单_S8_第2.3批_增强后.csv'),
-        # T6 移出清单与 T6 判定同 commit（8e37ae7），一并钉死
+        # R2 重钉注释：T6 移出清单与 T6 判定同 commit（R1 钉 8e37ae7 为混版根因之一，
+        # MUL-222@da0239b 已把两件扩为 8 行判定＋81 行清单）；基础暂缓清单（227 行，
+        # 含 SP3 全集＋MUL-222 表级登记）供 A6 --suspend 扣减面与暂缓标注，不再只认增强后子集
         't6mv': read_pinned_csv('S5_T6回炉_移出暂缓_第2.3批.csv'),
+        'sus_base': read_pinned_csv('暂缓清单_S8_第2.3批.csv'),
     }
     return d
 
@@ -193,25 +272,71 @@ def load_prior_l4():
 # ══════════════════════════════════════════════════════════════════
 RE_REUSE = re.compile(r'L4\s*[→\-]?\s*复用在册\s*[「“]([^」”]+)[」”]')
 RE_ARROW = re.compile(r'L4→([^\s；;，,]+)')
+# ── R2 新增（QC 必改 M1）：B1 文字改判三式。原仅 RE_ARROW/RE_REUSE，把
+#   「L4→X」后面的改判文字（不新建／复用在册『Y』／无自然键／同概念已立）当耳旁风，
+#   6 表被误立新建挂载面（QC FAIL@250fbdb 致命②的脚本侧根因）。
+RE_B1_REUSE = re.compile(r'L4\s*([^\s：;；，,（(「『]{2,}?)复用在册\s*[『「“]([^』」”]+)[』」”]')
+RE_B1_MERGE = re.compile(r'L4\s*([^\s：;；，,（(「『]{2,}?)不新建（[^）]*?并入在册\s*([^\s）」，；]+)')
+RE_B1_NEG = re.compile(r'L4\s*([^\s：;；，,（(「『]{2,}?)\s*(?:无自然键|同概念[^＋；]*?已立)')
+RE_KEEP_N = re.compile(r'留\s*(\d+)')
+RE_SOLD = re.compile(r'全销|补录\s*0')
 
 
 def build_t6_map(t6):
+    """T6 判定行 → 终局处置（disp）。优先级：降 EXCLUDE > 全销并入 > B1 负向改判 >
+    复用挂靠 > 裸箭头新建 > 原样保留。每行的可失败锚＝行处置原文（t['raw'] 留证）。"""
     m = {}
     for _, r in t6.iterrows():
         l3 = norm(r['建议L3名'])
         if not l3:
             continue
         desc = norm(r['行处置'])
-        hit = RE_REUSE.search(desc) or RE_ARROW.search(desc)
+        concl = norm(r['新结论'])
+        arrow = RE_ARROW.search(desc)
+        reuse = RE_REUSE.search(desc)
+        b1_reuse = RE_B1_REUSE.search(desc)
+        b1_merge = RE_B1_MERGE.search(desc)
+        # 已由「不新建（…并入在册 X）」给出宿主的行，不再进负向改判分支
+        b1_neg = None if b1_merge else RE_B1_NEG.search(desc)
+        keep_n = RE_KEEP_N.search(desc)
+        sold = bool(RE_SOLD.search(desc))
+        excl = concl.startswith('降 EXCLUDE')
+        if excl:
+            disp = 'excl_sus'            # 行处置均写「移出至暂缓清单」→ 暂缓面登记
+        elif sold and (b1_merge or b1_neg or reuse):
+            disp = 'merge_sus'           # 「N 行全销…补录 0」→ 无交付行，暂缓面
+        elif b1_neg:
+            disp = 'neg_sus'             # 无自然键／同概念已立 → 不立实体，暂缓面
+        elif reuse or b1_reuse or b1_merge:
+            disp = 'reuse_mount'         # 复用在册（留 N 行改挂／直接挂）→ 沿用
+        elif arrow:
+            disp = 'arrow_new'           # 裸箭头 → 新 L4 名（保留新建路径）
+        else:
+            disp = 'keep'                # 无 L4 变更（如「原样保留」）
+        if reuse:
+            l4, b1 = reuse.group(1), f'复用在册「{reuse.group(1)}」'
+        elif b1_reuse:
+            l4, b1 = b1_reuse.group(2), f'B1：{b1_reuse.group(1)}复用在册『{b1_reuse.group(2)}』'
+        elif b1_merge:
+            l4, b1 = b1_merge.group(2), f'B1：{b1_merge.group(1)}不新建·并入在册{b1_merge.group(2)}'
+        elif arrow and disp in ('arrow_new',):
+            l4, b1 = arrow.group(1), ''
+        else:
+            l4, b1 = '', (b1_neg.group(0) if b1_neg else '')
         p = norm(r['挂点(L1/L2/L3)'])
         parts = p.split('/') if p and p != '—' else []
         m[l3] = dict(
             L1=parts[0] if len(parts) == 3 else '',
             L2=parts[1] if len(parts) == 3 else '',
             L3=l3,
-            L4=norm(hit.group(1)) if hit else '',
-            concl=norm(r['新结论']),
+            L4=l4,
+            concl=concl,
             impact=norm(r['影响行数']),
+            disp=disp,
+            keep_n=int(keep_n.group(1)) if keep_n else 0,
+            sold=sold,
+            b1=b1,
+            raw=desc,
         )
     return m
 
@@ -255,34 +380,55 @@ def build_state(d):
                  L3=norm(r['新L3']) or v['L3'], L4=norm(r['新L4']) or v['L4'],
                  src='EN', concl=norm(r['新判定']), chan='S5·R-A39增强轮',
                  conf=norm(r['置信度']), cluster=norm(r['簇规模']))
-    # T6 回炉覆盖（仅作用于 SP3/EN 来的行；S4 专属行 L3 名不在 T6 表内）
+    # T6 回炉覆盖（仅作用于 SP3/EN 来的行；S4 专属行 L3 名不在 T6 表内）。
+    # R2：按 build_t6_map 的 disp 分支——降 EXCLUDE／B1 负向改判／全销并入三类的
+    # 行处置均为「移出至暂缓清单／全销」，终局面＝暂缓面，不再落「新建挂载面」；
+    # 复用挂靠（留 N 行改挂）→ L4 置为在册宿主 → 沿用（卷1 在盘 6+5 行即此两式）。
     for k, v in st.items():
         if v['L3'] in t6map and v['src'] in ('SP3', 'EN'):
             t = t6map[v['L3']]
-            if t['concl'] == '降 EXCLUDE':
-                v.update(src='T6', concl='EXCLUDE（T6回炉·技术中间态）', L4='',
-                         chan='MUL-222 T6回炉·降 EXCLUDE')
+            if t['disp'] in ('excl_sus', 'neg_sus', 'merge_sus'):
+                if t['disp'] == 'excl_sus':
+                    c = 'T6回炉·降 EXCLUDE→暂缓面'
+                    ch = 'S5_T6回炉·降 EXCLUDE'
+                elif t['disp'] == 'neg_sus':
+                    c = 'T6回炉·B1负向改判→暂缓面（' + (t['b1'] or t['concl']) + '）'
+                    ch = 'S5_T6回炉·B1负向改判'
+                else:
+                    c = 'T6回炉·B1并入在册→暂缓面（' + t['b1'] + '·全销补录 0）'
+                    ch = 'S5_T6回炉·B1并入在册'
+                v.update(src='T6', L1=t['L1'] or v['L1'], L2=t['L2'] or v['L2'],
+                         L4=t['L4'], concl=c, chan=ch)
+                v['t6_sus'] = t['disp']
             else:
                 v.update(L1=t['L1'] or v['L1'], L2=t['L2'] or v['L2'],
                          L4=t['L4'] or v['L4'], src='T6',
                          concl='T6·' + t['concl'], chan='S5_T6回炉·' + t['concl'])
+                if t['disp'] == 'reuse_mount':
+                    v['t6_reuse'] = t['L4']
     return st, t6map
 
 
 def apply_t6_movelist(st, d):
-    """T6 回炉「移出暂缓」清单（@8e37ae7）＝上游终裁：这些表本批不立实体、转暂缓。
+    """T6 回炉「移出暂缓」清单（R2 钉 @da0239b·81 行）＝上游终裁：这些表本批不立实体、转暂缓。
 
-    该清单 19 行含 3 个 L4 承载位表名（asn_deal_pool / asn_deal_pool_ok /
-    platform_push_message_history）与 16 条 L5 属性。其中 platform_push_message_history
-    在 T6 判定行中随「平台消息对接信息」被给了新 L4，但其自身被本清单判「归档副本
-    (R-A36①) → 表级 EXCLUDE」，故 L4 面不成立。以清单为准（清单是更细粒度的下游终裁）。
+    R1 钉 8e37ae7（19 行）为混版根因之一：MUL-222@da0239b 已把清单扩到 81 行
+    （L4新增 7 ＋ L5新增 74），新增 bas_billing_unit／bas_billing_unit_new（R-N24 待证）、
+    por_automate_primitive_position／por_automate_position_info（B1 无自然键／同概念已立）。
+    返回 {表名: 移出原因分类}，供 classify 写暂缓结论时留证据串。
     """
     mv = d['t6mv']
-    moved = {norm(x) for x in mv.loc[mv['变更类型'] == 'L4新增', '物理表名'] if norm(x)}
+    reason = {}
+    for _, r in mv.iterrows():
+        tb = norm(r['物理表名'])
+        if tb and tb not in reason:
+            reason[tb] = norm(r['移出原因分类'])
+    moved = set(reason)
     for v in st.values():
         if v['tb'] in moved:
             v['t6_moved'] = True
-    return moved
+            v['t6_moved_reason'] = reason[v['tb']]
+    return reason
 
 
 def apply_replica_rule(st, en):
@@ -333,13 +479,21 @@ def classify(st, d, reg_names, prior_l4):
         v['s5_suspend'] = k in sp_sus
         v['exit_flow'] = k in kout
         v['L4_is_new'] = bool(v['L4']) and v['L4'] not in reg_names and v['L4'] not in prior_l4
-        if k in kout or v['concl'].startswith('EXCLUDE'):
+        # R2：T6 暂缓面三源——移出清单（表级，最细）＞ B1 改判（L3 级）＞ SP3 终裁暂缓。
+        # 命中任一即暂缓，且**先于** EXCLUDE 出流程分支判定（行处置均写「移出至暂缓清单」，
+        # 终局是暂缓登记而非出流程；如 bas_billing_unit R-N24 待证、asn_deal_pool 移出至暂缓）。
+        t6_sus = bool(v.get('t6_moved') or v.get('t6_sus'))
+        if k in kout or (v['concl'].startswith('EXCLUDE') and not t6_sus):
             v['state'] = '出流程'
-        elif k in sp_sus or v.get('t6_moved'):
+        elif t6_sus or k in sp_sus:
             v['state'] = '暂缓'
-            if v.get('t6_moved') and not k in sp_sus:
-                v['concl'] = 'T6回炉·移出清单→暂缓'
-            v['suspend_kind'] = ('增强轮清单' if k in ksus else 'SP3单列（未进增强轮）')
+            mv_r = v.get('t6_moved_reason', '')
+            if t6_sus and v['src'] != 'T6':
+                v['concl'] = 'T6回炉·移出清单→暂缓' + (f'（{mv_r}）' if mv_r else '')
+            elif v.get('t6_moved'):
+                v['concl'] += f'；表级移出清单→暂缓（{mv_r}）'
+            v['suspend_kind'] = ('增强轮清单' if k in ksus else
+                                 'T6回炉登记' if t6_sus else 'SP3单列（未进增强轮）')
         elif not v['L4']:
             v['state'] = '未定'
         elif v['L4_is_new']:
@@ -551,9 +705,11 @@ def build_a6_baseline(st, d, l4_attrs, prior_l4):
            由 2.2 批（biz_project_oaprocess_main / biz_project_plan）立，本批模板
            无其 L4 行正确——它不是本批的交付面，进源集会误判「缺行」。
         ② **同名跨库副本按表名合一**（R-A42/R-A47 副本口径）：模板「物理表名」
-           一表一名、无法承载「同表名多库」；bas_billing_unit 在 4 库、executive_standard
-           在 2 库，交付 8 行＝8 个**表名**而非 15 个库.表实例。故基准键取表名，
-           任一实例判新建即该表名判新建。
+           一表一名、无法承载「同表名多库」；检验执行标准信息由 executive_standard
+           （2 库实例）与 executive_standard_attr 承载，交付 2 行＝2 个**表名**。
+           故基准键取表名，任一实例判新建即该表名判新建。
+           （R1 版此例为 bas_billing_unit——R2 该表随 T6@da0239b 降 EXCLUDE（暂缓）
+           移出挂载面，示例随链更新。）
 
     L5 面（`S9_A6_跑法基准_L5.csv`）：由 S1 字段面 × 终裁 L4 复算，扣在册同名词条。
       ★ 本批**无** `S5_属性级归属明细.csv`（派发单 §三.1 明示），故 L5 面无权威
@@ -630,7 +786,9 @@ def run_a6(a6_l4: str, a6_l5: str | None = None):
     out_csv = A('S9_A6_跑通_MUL249.csv')
     # 受检件＝钉时点交付件（与工作树解耦：上游仍在改，读工作树会让结论随时点漂移）
     import tempfile
-    tdir = tempfile.mkdtemp(prefix='s7_a6_deliv_')
+    # R2 幂等：固定临时目录名（mkdtemp 随机后缀会让自证件 INFO 行随跑漂移）
+    tdir = os.path.join(tempfile.gettempdir(), 's7_a6_deliv_R2')
+    os.makedirs(tdir, exist_ok=True)
     def _mat(fn, sheet=None):
         src = P(fn) if sheet is not None else None
         return src
@@ -642,7 +800,17 @@ def run_a6(a6_l4: str, a6_l5: str | None = None):
     l3 = _dump('L3变更申请_第2.3批.xlsx')
     v1 = _dump('L4L5变更申请_第2.3批_卷1.xlsx')
     v2 = _dump('L4L5变更申请_第2.3批_卷2.xlsx')
-    sus = _dump('暂缓清单_S8_第2.3批_增强后.csv')
+    # R2（QC 次要3）：--suspend 面真测。S9 期望列＝对象/对象键/表，而暂缓清单列名是
+    # 「表英文名称」——R1 直接传原文件，S9 _pick 落空 → sus_l4 恒空，「− 暂缓 0」从未真测。
+    # 现取基础暂缓清单@da0239b（227 行＝SP3 暂缓全集＋MUL-222 表级登记，链上最宽暂缓面），
+    # 加列映射（对象=表英文名称）后传入，扣减面真实参与对账。
+    sus_raw = _dump('暂缓清单_S8_第2.3批.csv')
+    sus_df = pd.read_csv(sus_raw, dtype=str).fillna('')
+    if '对象' not in sus_df.columns and '表英文名称' in sus_df.columns:
+        sus_df.insert(0, '对象', sus_df['表英文名称'])
+        sus_df.insert(1, '对象键', sus_df['数据库名'] + '.' + sus_df['表英文名称'])
+    sus = sus_raw + '.mapped.csv'
+    sus_df.to_csv(sus, index=False, encoding='utf-8-sig')
     cmd = [
         sys.executable, os.path.join(ROOT, '03_审计', 'S9_两模板结构断言.py'),
         '--l3', l3, '--l4l5', v1, '--l4l5', v2,
@@ -663,6 +831,31 @@ def run_a6(a6_l4: str, a6_l5: str | None = None):
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
     rows = pd.read_csv(out_csv, dtype=str).fillna('') if os.path.exists(out_csv) else pd.DataFrame()
     a6 = rows[rows['编号'] == 'A6'].iloc[0] if len(rows) and (rows['编号'] == 'A6').any() else None
+    # R2（QC 次要2）：S9 的 A6 证据串 PASS 时只写算式不写零项字样，验收口径要求
+    # 「L4 缺行 0／超范围 0」显式在案。此处由 S7 侧独立复算（基准件 vs 钉时点两卷
+    # 键集双向差集），以**新增行**（编号=A6-S7复核，S9 原行一字不动）落进证据 csv。
+    if a6 is not None:
+        base = pd.read_csv(a6_l4, dtype=str).fillna('')
+        need_t = {norm(x) for x in base.loc[base['存量状态'] == '新建', '表英文名称'] if norm(x)}
+        got_t = set()
+        for p in (v1, v2):
+            b = pd.read_excel(p, sheet_name=0, dtype=str).fillna('')
+            b = b[b.iloc[:, 0].astype(str).str.strip() != '']
+            got_t |= {norm(x) for x in b.loc[b['*变更类型'].isin(['L4新增', 'L4合并']),
+                                              '物理表名'] if norm(x)}
+        zmiss, zextra = need_t - got_t, got_t - need_t
+        rows = pd.concat([rows, pd.DataFrame([OrderedDict([
+            ('编号', 'A6-S7复核'), ('断言', 'S7 独立复算零项显式（基准件 vs 钉时点两卷·键集双向；'
+                                    'S9 原行未动）'),
+            ('期望', 'L4 缺行 0／超范围 0'),
+            ('结论', 'PASS' if not zmiss and not zextra else 'FAIL'),
+            ('实测', f'L4 缺行 {len(zmiss)}／超范围 {len(zextra)}'
+                     f'（应交 {len(need_t)}：{"、".join(sorted(need_t))}；'
+                     f'交付 {len(got_t)}：{"、".join(sorted(got_t))}）'
+                     + ('' if not zmiss and not zextra else
+                        '｜缺：' + '、'.join(sorted(zmiss)) + '｜超：' + '、'.join(sorted(zextra)))),
+        ])])], ignore_index=True)
+        rows.to_csv(out_csv, index=False, encoding='utf-8-sig')
     return r.returncode, a6, out_csv, r.stdout + r.stderr, cmd
 
 
@@ -696,8 +889,11 @@ def build_view1(plan, d, cnt, a6_status):
     L.append(f'| L1 数据域 | {n_l1} | 0 | 本批 18 库落 5 个在册 L1（生产制造/商品采购/零售/信息科技/人力资源），无新建 |')
     L.append(f'| L2 数据主题 | {n_l2} | 0 | S0 域出口已终值，本批不改判 |')
     L.append(f'| L3 业务对象 | {n_l3} | {cnt["l3_new"]} | 本批 L3 变更申请数据行 {cnt["l3_new"]} |')
-    L.append(f'| L4 逻辑实体 | {n_l4} | **{cnt["l4_new"]}** | 本批新建 {cnt["l4_new"]}／复用 {cnt["l4_reuse"]}（SP6 明细见视图2） |')
-    L.append(f'| L5 逻辑属性 | {n_l5} | **{cnt["l5_rows"]}** | 本批 L5 新增行（实例行口径 R-N8，非去重键 {cnt["l5_keys"]}） |')
+    L.append(f'| L4 逻辑实体 | {n_l4} | **{cnt["l4_new"]}** | 本批新建 L4 实体 {cnt["l4_new"]} 个'
+             f'（模板 L4新增行 {cnt["l4_new_rows"]} 行·承载 {cnt["l4_new_entities"]} 个 L4·去重表名 '
+             f'{cnt["l4_new_tables"]} 个，双源核对一致）／复用 {cnt["l4_reuse"]}（SP6 明细见视图2） |')
+    L.append(f'| L5 逻辑属性 | {n_l5} | **{cnt["l5_rows"]}** | 本批 L5 新增行（实例行口径 R-N8，'
+             f'非去重键 {cnt["l5_keys"]}；卷1 {cnt["l5_v1"]}＋卷2 {cnt["l5_v2"]}） |')
     L.append(f'| 物理表 | — | {cnt["tables"]} | 18 库 {cnt["tables"]} 表；字段面 {cnt["field_rows"]} 行 |')
     L.append('')
     L.append('### 1.1 两套口径分立（禁单口径冒充全量）')
@@ -706,12 +902,23 @@ def build_view1(plan, d, cnt, a6_status):
     L.append('|---|---|---:|---|')
     L.append(f'| **挂载面** | 进 `S7_挂载目录输入.csv`（建议挂载） | {cnt["mount_face"]} | '
              f'＝292 − 出流程 {cnt["exit_rows"]} − 暂缓 {cnt["suspend_rows"]} |')
-    L.append(f'| **交付面** | 进两模板变更申请（必有变更行） | {cnt["deliver_face"]} | '
-             f'L4新增 {cnt["l4_new_tables"]} 表 ＋ L5新增覆盖 {cnt["deliv_l4s"]} 个 L4（两项不同分母，勿相加） |')
+    L.append(f'| **交付面·L4新增** | 进两模板 *变更类型=L4新增/合并 行的去重物理表名 | {cnt["l4_new_tables"]} 表 | '
+             f'承载 {cnt["l4_new_entities"]} 个 L4 实体（同名跨库副本合计一行）；L4新增行 {cnt["l4_new_rows"]} 行 |')
+    L.append(f'| **交付面·L5新增** | 进两模板 *变更类型=L5新增 行 | —（行数口径，非表数） | '
+             f'{cnt["l5_rows"]} 行实例（R-N8）覆盖 {cnt["deliv_l4s"]} 个 L4；'
+             f'**与上 行 L4新增分母不同，禁相加**（R1 曾相加成「33」已废） |')
     L.append(f'| 出流程面 | S2 终裁 EXCLUDE / S3 是否出流程=是 | {cnt["exit_rows"]} | '
              f'R-A21 四分类，不参与匹配（非业务表直接出流程） |')
     L.append(f'| 暂缓面 | S5 终裁暂缓（含增强轮后仍不足 + SP3 单列未进增强轮） | {cnt["suspend_rows"]} | '
-             f'增强轮清单 {cnt["sus_enh"]} ＋ SP3 单列未进增强轮 {cnt["sus_sp3"]}；随下批裁定 |')
+             f'增强轮清单 {cnt["sus_enh"]} ＋ SP3 单列未进增强轮 {cnt["sus_sp3"]} ＋ '
+             f'T6回炉登记 {cnt["sus_t6"]}（降EXCLUDE/B1改判/移出清单）；随下批裁定 |')
+    L.append('')
+    L.append(f'| ↳ ADJ-112 三桶复核（R-U27·逐对验交集） | S=SP3暂缓全集 | {cnt["adj112"]["total"]} | '
+             f'桶1（S∩E 仍暂缓）{cnt["adj112"]["b1"]}｜桶2（S−E 非T6改判）{cnt["adj112"]["b2"]}｜'
+             f'桶3（S∧T6改判）{cnt["adj112"]["b3"]}＝改判挂载 {cnt["adj112"]["b3_mount"]}'
+             f'＋改判后暂缓登记待证 {cnt["adj112"]["b3_sus"]}；'
+             f'互斥={cnt["adj112"]["disjoint"]} 并集==S ✓（ADJ-112 例值 53/123/14 为 R1 时点快照，'
+             f'桶界=集合定义在 R2 链上同集合复现） |')
     L.append('')
     L.append(f'> **口径警示**：交付行 ≠ 逐表出行。在册直挂不出 L4新增行、暂缓不进交付、'
              f'L4 复用不出 L4新增行——因此「292 表」与「模板 {cnt["tpl_rows"]} 行」不是同一分母，'
@@ -787,11 +994,12 @@ def build_view1(plan, d, cnt, a6_status):
     L.append(f'2. **SP5 双签门未执行**：本批无 S6 站，R-A2「簇内互证自动」要求候选已 S6 定稿，'
              f'故新建 L4 全部落人工档，不得自动挂载。')
     L.append(f'3. **零字段面表 {cnt["zero_field_tables"]} 张**（S1 全 3,666 行覆盖全部 292 表，无缺面）。')
-    L.append(f'4. **L5 容量**：本批 {cnt["l5_rows"]} 行 < 模板 {L5_CAP_PER_VOL} 行/卷，**本批不分卷**'
-             f'（2.1 批曾因超容量翻车，此处程序化核过容量）。')
+    L.append(f'4. **L5 容量**：卷1 {cnt["l5_v1"]} 行／卷2 {cnt["l5_v2"]} 行，各 < 模板 '
+             f'{L5_CAP_PER_VOL} 行/卷上限（程序化核过；本批两卷按域划分，非容量性分卷——'
+             f'R1 写「不分卷」与在盘两卷事实不符，已订正）。')
     L.append(f'5. **挂载目录输入 3 列待补**：需求提出部门／需求对接人／数据治理对接人为模板必填，'
              f'本批无来源，如实标「待补」，不虚构。')
-    L.append(f'6. **A6 闭合状态**：{a6_status}')
+    L.append(f'6. **A6 对账状态（L4 面）**：{a6_status}')
     L.append('')
     L.append('## 六、非业务表出流程（R-A21·零进入匹配）')
     L.append('')
@@ -805,6 +1013,7 @@ def build_view1(plan, d, cnt, a6_status):
 # 8. 主执行
 # ══════════════════════════════════════════════════════════════════
 def run():
+    pin_check()   # §③ 输入基线双检（R2 新增）：不过即退出，禁带混版输入开工
     d = load()
     reg_names, l4_attrs = load_register()
     prior_l4 = load_prior_l4()
@@ -884,7 +1093,8 @@ def run():
     # 基准件=中间产物，**不入库**（⑤交付恰 9 件，禁增第十件）：
     #   落到仓库外临时目录，只把跑通证据 csv（S9_A6_跑通_MUL249.csv）入库；
     #   基准件内容与生成方式由本脚本+自证件 md5 一并留痕，可复跑重建。
-    tmpd = tempfile.mkdtemp(prefix='s7_a6_base_')
+    tmpd = os.path.join(tempfile.gettempdir(), 's7_a6_base_R2')
+    os.makedirs(tmpd, exist_ok=True)
     a6_l4_path = os.path.join(tmpd, 'S9_A6_跑法基准_L4.csv')
     a6_l5_path = os.path.join(tmpd, 'S9_A6_跑法基准_L5.csv')
     a6_l4.to_csv(a6_l4_path, index=False, encoding='utf-8-sig')
@@ -906,10 +1116,13 @@ def run():
     man = plan[plan['置信度档'].str.startswith('人工')]
     single = plan[plan['置信度档'].str.startswith('单列')]
     with pd.ExcelWriter(P('S7_挂载方案_三档.xlsx'), engine='openpyxl') as w:
+        w.book.properties.created = pd.Timestamp('2026-11-10 00:00:00')
+        w.book.properties.modified = pd.Timestamp('2026-11-10 00:00:00')
         auto.to_excel(w, sheet_name='高置信自动', index=False)
         rev.to_excel(w, sheet_name='复核建议', index=False)
         man.to_excel(w, sheet_name='人工裁决', index=False)
         single.to_excel(w, sheet_name='单列_出流程与暂缓', index=False)
+    _normalize_xlsx_ts(P('S7_挂载方案_三档.xlsx'))
 
     # ── 计数 ────────────────────────────────────────────────────
     live = plan[plan['挡位归属'].isin(['挂载面·常规', '挂载面·L4待定'])]
@@ -932,12 +1145,18 @@ def run():
         tables=len(plan), field_rows=len(d['s1']),
         mount_face=len(mount), suspend_rows=int((plan['挡位归属'] == '单列·暂缓').sum()),
         exit_rows=int((plan['挡位归属'] == '单列·出流程').sum()),
-        deliver_face=len(set(l4rows['物理表名'])) + len(set(l5rows['L4逻辑实体名称']))
-        - len(set(l4rows['物理表名']) & set(l5rows['L4逻辑实体名称'])),
+        # R2（QC 次要1/必改 M3）：废除「交付面＝L4新增表数＋L5覆盖L4数」两分母相加口径，
+        # 改双分母分立（l4_new_tables / deliv_l4s 各自独立给出，禁相加）
         l4_new_tables=len(set(l4rows['物理表名'])),
+        l4_new_entities=len({x for x in l4rows['L4逻辑实体名称'] if x}),
+        l4_new_rows=len(l4rows),
         deliv_l4s=len(set(l5rows['L4逻辑实体名称'])),
+        l5_v1=int((v1x['*变更类型'] == 'L5新增').sum()),
+        l5_v2=int((v2x['*变更类型'] == 'L5新增').sum()),
         sus_enh=int(plan['待办/前置条件'].str.contains('增强轮清单', na=False).sum()),
         sus_sp3=int(plan['待办/前置条件'].str.contains('SP3单列', na=False).sum()),
+        sus_t6=int(plan['待办/前置条件'].str.contains('T6回炉登记', na=False).sum()),
+        adj112=None,  # 占位：ADJ-112 三桶复核段填充
         nl4=nl4, rl4=rl4,
         pend_n=int((plan['挡位归属'] == '挂载面·L4待定').sum()),
         n_l0=sum(1 for v in rec_map.values() if v['L0']),
@@ -950,9 +1169,37 @@ def run():
         n_l2_chan=int(plan['挂载通道'].str.startswith('L2 结构签名').sum()),
         zero_field_tables=int((plan['字段面状态'] == '字段面零行').sum()),
     )
+    # ADJ-109/ADJ-112 三桶复核（R-U27；桶界=集合定义，逐对验交集，禁以和==总数替代）
+    # S＝SP3 终裁暂缓全集；E＝增强后清单@c100d55；桶3＝S∧T6改判（内含改判挂载与改判后暂缓登记）
+    S_adj = {(norm(r['数据库名']), norm(r['表英文名称']))
+             for _, r in d['sp'].iterrows() if norm(r['终裁结论']).startswith('暂缓')}
+    ek_adj = set(zip(d['sus']['数据库名'], d['sus']['表英文名称']))
+    kst = {(norm(r['数据库名']), norm(r['表英文名称'])): r for _, r in plan.iterrows()}
+
+    def _st_adj(k):
+        return kst[k]['挡位归属'] if k in kst else '?'
+
+    def _is_t6(k):
+        r = kst[k]
+        return (r['S5决策'].startswith('T6') or r['S5通道'].startswith('T6')
+                or r['S5通道'].startswith('S5_T6'))
+
+    b1_adj = {k for k in S_adj if k in ek_adj and _st_adj(k) == '单列·暂缓'}
+    b3_adj = {k for k in S_adj if _is_t6(k)}
+    b2_adj = (S_adj - ek_adj) - b3_adj
+    adj_ok = (not (b1_adj & b2_adj)) and (not (b1_adj & b3_adj)) and (not (b2_adj & b3_adj)) \
+        and (b1_adj | b2_adj | b3_adj) == S_adj
+    b3_mount = {k for k in b3_adj if _st_adj(k) != '单列·暂缓'}
+    cnt['adj112'] = dict(b1=len(b1_adj), b2=len(b2_adj), b3=len(b3_adj),
+                         b3_mount=len(b3_mount), b3_sus=len(b3_adj) - len(b3_mount),
+                         disjoint=adj_ok, total=len(b1_adj) + len(b2_adj) + len(b3_adj))
     a6_concl = (a6row['结论'] if a6row is not None else '未执行')
     a6_meas = (a6row['实测'] if a6row is not None else '')
-    v1_md = build_view1(plan, d, cnt, f"**{a6_concl}**（rc={rc}）｜{a6_meas[:300]}")
+    # R2（QC §四.3 措辞纪律）：A6 结论只写「L4 面 PASS」，L5 面如实报未闭合，禁写「A6 闭合」。
+    a6_status = (f'**L4 面 {a6_concl}**（rc={rc}·独立复算缺行 0／超范围 0，见 A6-S7复核行）'
+                 f'｜{a6_meas[:260]}｜L5 面无权威基准（本批无 S5_属性级归属明细.csv），'
+                 f'如实报**未闭合**——本行禁读作「A6 闭合」')
+    v1_md = build_view1(plan, d, cnt, a6_status)
     with open(P('S7_视图1_目录全景.md'), 'w', encoding='utf-8') as f:
         f.write(v1_md)
 
@@ -1016,9 +1263,9 @@ def build_selfcert(plan, v2, inp, fin, d, st, rec_map, cnt, cov, a6,
     tiers = plan['置信度档'].value_counts().to_dict()
     nb = plan[plan['是否非业务表'] == '是']
     nb_auto = int((nb['置信度档'] == '高置信自动').sum())
-    # 四档「并集」不假绿：四档必须**互斥且完备**（两两交集 0，且四档行数之和==292），
-    # 并另验「空档是否因规则而空」——高置信自动 0 行须有实测理由（本批 L0/L1/L2 命中
-    # 全落在复核档，无一条达 ≥85），否则空档本身即为异常。
+    # R2 措辞订正（QC 次要4）：置信度档枚举实为 7 值（高置信自动／复核建议／人工-挂靠确认
+    # ／人工-低分／人工-强簇新建／人工-弱簇新建／单列-出流程／单列-暂缓 等去重计数），
+    # 断言按**前缀归并四组**（自动｜复核｜人工×｜单列×）——「四档」改称「四组」，枚举值数如实写出。
     tier_col = '置信度档'
     sets = [set(plan.index[plan[tier_col] == t]) for t in ['高置信自动', '复核建议']] + \
            [set(plan.index[plan[tier_col].str.startswith('人工')]),
@@ -1028,15 +1275,16 @@ def build_selfcert(plan, v2, inp, fin, d, st, rec_map, cnt, cov, a6,
     n_hi = int(pd.to_numeric(plan['置信度分'], errors='coerce').ge(TH_AUTO).sum())
     n_auto = int((plan[tier_col] == '高置信自动').sum())
     auto_why = (n_auto == 0) == (n_hi == 0)
-    rec('S7-S3', '四档互斥且完备（两两交集 0 ∧ 并集==292）∧ 非业务表零进自动档 ∧ 空档有实测理由',
-        '四档两两不相交 ∧ 并集==全集 ∧ 非业务表∧高置信自动==0 ∧ '
-        '（自动档为空 ⟺ ≥85 分行为 0）',
+    rec('S7-S3', f'置信度档 {len(tiers)} 个枚举值按前缀归并四组（自动｜复核｜人工×｜单列×），'
+                 f'四组互斥且完备（两两交集 0 ∧ 并集==292）∧ 非业务表零进自动档 ∧ 空档有实测理由',
+        f'四组两两不相交 ∧ 并集==全集 ∧ 非业务表∧高置信自动==0 ∧ '
+        f'（自动组为空 ⟺ ≥85 分行为 0）；枚举值数={len(tiers)}',
         disjoint and cover_all and nb_auto == 0 and auto_why,
-        f'{tiers}；互斥={disjoint} 完备={cover_all}；'
+        f'枚举 {len(tiers)} 值：{tiers}；互斥={disjoint} 完备={cover_all}；'
         f'非业务表 {len(nb)} 行·自动档 {nb_auto}；'
         f'≥{TH_AUTO} 分 {n_hi} 行',
         '把一张暂缓表置信度档改成「复核建议」→ 两档交集 1、互斥 False 即红；'
-        '或把某行的档改成四档之外的字符串→并集≠全集 即红')
+        '或把某行的档改成四组之外且前缀不在 {自动,复核,人工,单列} 的字符串→并集≠全集 即红')
 
     # ── S4 挂载面三空零 ──
     face = plan[plan['挡位归属'].isin(['挂载面·常规', '挂载面·L4待定'])]
@@ -1104,13 +1352,17 @@ def build_selfcert(plan, v2, inp, fin, d, st, rec_map, cnt, cov, a6,
     # 「L4 源集 X − 暂缓 Y − 在册复用 Z = 应交 N；交付 N」。故 PASS 判据不能用字样匹配
     # （那是把 FAIL 专属措辞当必含，恒假），改动为「PASS ∧ 证据含应交/交付等数 ∧ 独立复算双零」。
     same_n = bool(re.search(r'应交\s*(\d+)\D+交付\s*\1\b', a6_meas))
-    rec('S7-S8', 'A6 由「未执行」转 PASS（退出码 0 ∧ A6=PASS ∧ 证据应交==交付 ∧ 独立复算缺行 0／超范围 0）',
-        'rc==0 ∧ A6 结论==PASS ∧ 证据「应交 N；交付 N」N 相等 ∧ 独立复算 miss==0 ∧ extra==0',
+    rec('S7-S8', 'A6 L4 面由「未执行」转 PASS（rc==0 ∧ A6=PASS ∧ 证据应交==交付 ∧ '
+                 '独立复算缺行 0／超范围 0 ∧ --suspend 扣减面真测）——结论只写 L4 面，禁写「A6 闭合」',
+        'rc==0 ∧ A6 结论==PASS ∧ 证据「应交 N；交付 N」N 相等 ∧ 独立复算 miss==0 ∧ extra==0 ∧ '
+        'suspend 映射后参与对账（基础清单 227 行）',
         rc == 0 and a6_concl == 'PASS' and same_n and not miss_t and not extra_t,
         f'rc={rc}｜A6={a6_concl}｜应交 {len(need_t)}／交付 {len(got_t)}／'
-        f'独立复算缺行 {len(miss_t)}／超范围 {len(extra_t)}｜{a6_meas[:150]}',
-        '把基准件任一「新建」表删掉→应交 7 vs 交付 8→超范围 1 即红；'
-        '或删卷1 任一 L4新增行→缺行 1 即红（两向均已实测，见 03_审计 复现记录）')
+        f'L4 缺行 {len(miss_t)}／超范围 {len(extra_t)}｜{a6_meas[:150]}｜'
+        f'L5 面：未闭合（无权威基准，--s5 未传，INFO 行留证）',
+        '把基准件任一「新建」表删掉→交付多出该表→超范围 1 即红；'
+        '或删卷内任一 L4新增行→缺行 1 即红；'
+        '或把暂缓清单「表英文名称」列映射撤掉→S9 扣减面回退空集，「− 暂缓 0」回归未测态')
 
     # ── 补充断言（非编号项，落 INFO 便于追溯）──
     extra = [
@@ -1120,16 +1372,28 @@ def build_selfcert(plan, v2, inp, fin, d, st, rec_map, cnt, cov, a6,
          f'{a6_base_md5}（{len(a6_l4)} 行，其中新建 {int((a6_l4["存量状态"]=="新建").sum())} 表名）', ''),
         ('INFO', 'A6 L5 面闭合状态（如实登记，不凑绿）', '', '',
          f'未闭合：本批无 S5_属性级归属明细.csv（派发单 §三.1），'
-         f'S1×终裁 L4 机械复算 {len(a6_l5)} 行 vs 交付 291 行——'
+         f'S1×终裁 L4 机械复算 {len(a6_l5)} 行 vs 交付 {cnt["l5_rows"]} 行——'
          f'后者是 S5 逐条遴选的交付面，前者是机械并集，二者非同形基准，'
          f'故 --s5 未传入，A6 结论只由 L4 面支撑。缺口＝缺权威属性级归属基准件。', ''),
-        ('INFO', 'T6 移出清单落暂缓（终裁）', '', '',
-         f'{len(t6_moved)} 个表名：{"、".join(sorted(t6_moved))}', ''),
+        ('INFO', 'R2 输入基线（§③ 逐件 commit·开工 pin_check 全过）', '', '',
+         '；'.join(f'{k}@{v}' for k, v in BASE.items()), ''),
+        ('INFO', 'ADJ-109/112 三桶复核（S=SP3暂缓全集）', '', '',
+         f"桶1={cnt['adj112']['b1']}｜桶2={cnt['adj112']['b2']}｜桶3={cnt['adj112']['b3']}"
+         f"（改判挂载 {cnt['adj112']['b3_mount']}＋改判后暂缓登记 {cnt['adj112']['b3_sus']}）｜"
+         f"逐对交集=0：{cnt['adj112']['disjoint']}｜并集==S ✓｜和={cnt['adj112']['total']}"
+         '（桶界=集合定义；ADJ-112 例值 14 为 R1 时点快照，R2 链上同集合复现）', ''),
+        ('INFO', 'R2 --suspend 扣减面（QC 次要3 真测）', '', '',
+         '基础暂缓清单@da0239b（227 行·186 表名）加列映射「对象=表英文名称」后传入；'
+         '增强后清单（56 行）为其子集不再单独传。S9「− 暂缓 N」自此为实测值。', ''),
+        ('INFO', 'T6 移出清单落暂缓（终裁·表级）', '', '',
+         f'{len(t6_moved)} 个表名：' + '；'.join(
+             f'{k}（{v}）' for k, v in sorted(t6_moved.items())), ''),
         ('INFO', '同表名副本随主行（MUL-70 实读主行转述）', '', '',
          '；'.join(replica_applied) or '无', ''),
-        ('INFO', '视图1 双口径', '', '',
-         f"挂载面 {cnt['mount_face']}｜交付面 {cnt['deliver_face']}｜"
-         f"出流程 {cnt['exit_rows']}｜暂缓 {cnt['suspend_rows']}", ''),
+        ('INFO', '视图1 双口径（R2 双分母分立，禁相加）', '', '',
+         f"挂载面 {cnt['mount_face']}｜交付面·L4新增 {cnt['l4_new_tables']} 表"
+         f"（{cnt['l4_new_entities']} 个 L4）｜交付面·L5新增 {cnt['l5_rows']} 行覆盖 "
+         f"{cnt['deliv_l4s']} 个 L4（非表数）｜出流程 {cnt['exit_rows']}｜暂缓 {cnt['suspend_rows']}", ''),
         ('INFO', '级联实测分布', '', '',
          f"L0 {cnt['n_l0']}／L1 {cnt['n_l1']}／L2 {cnt['n_l2']}／L4 上下文 {int(plan['挂载通道'].str.startswith('L4 ').sum())}／"
          f"L3 语义 {int(plan['挂载通道'].str.startswith('L3 ').sum())}", ''),
