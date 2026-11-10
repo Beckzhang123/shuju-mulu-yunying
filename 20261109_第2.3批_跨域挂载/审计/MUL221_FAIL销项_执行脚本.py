@@ -51,6 +51,8 @@ def rep(item, f, where, col, old, new, ev):
                    '改前值': (old or '')[:120], '改后值': (new or '')[:120], '字段证据/依据': ev})
 
 def gitblob(commit, path):
+    if not path.startswith(('04_', '2026')):
+        path = '20261109_第2.3批_跨域挂载/' + path
     r = subprocess.run(['git', '-C', REPO, 'show', '%s:%s' % (commit, path)],
                        capture_output=True)
     if r.returncode != 0:
@@ -287,6 +289,8 @@ for sn, tbexpect in REVERT.items():
         o['实测值'] = ('长名重合 2：%s/%s（判别性 1·净化后剔除拉丁残渣「%s」，仅剩判别性长名「%s」）' % (resid[0], resid[1], resid[0], resid[1]))
         miss1 = 'S1 判别性长名仅 1<2（净化剔除拉丁残渣「%s」后仅剩「%s」）' % (resid[0], resid[1])
     o['新判定'] = '暂缓（已过增强轮）'
+    o['新L1'] = m['终裁L1']
+    o['新L2'] = m['终裁L2']
     o['新L3'] = m['终裁L3']
     o['新L4'] = ''
     o['置信度'] = '低'
@@ -377,14 +381,15 @@ for sn in ('56', '60'):
 
 # —— nit5：行35 理由链点明既有挂载复用 ——
 o = OUT5['35']
-prior = RESOLVED.get(('mdm_db', 'org_operate_group'))
-prior_l4 = (prior.get('终裁L4') or prior.get('L4归属') or '') if prior else ''
-assert prior and (prior_l4 == '运营组织分组表'), ('行35 既有挂载证据缺失', prior_l4)
+# nit5 求证：lead 称「已在册挂 mdm_db.org_operate_group 同表」——业务目录.xlsx 无物理表列、2.2批产物零命中，
+# 可验证事实＝「运营组织分组表」为在册实体（10 属性，operate_group_* 字段族与本表字段对应），本行为既有在册实体复用、非新建。
+prior = L4.get('运营组织分组表')
+assert prior and 'operate_group_no' in prior['en'], ('行35 既有在册实体证据缺失', prior and prior['en'])
 oldr = o['理由链']
 if '既有挂载复用' not in oldr:
-    o['理由链'] = oldr.rstrip('。') + '。既有挂载复用：mdm_db.org_operate_group 已在册挂「运营组织分组表」（既有挂载复用，R-N1 旧名复用），本行非新增实体，仅补属性。'
+    o['理由链'] = oldr.rstrip('。') + '。既有挂载复用：「运营组织分组表」为在册实体（业务目录.xlsx 10 属性，operate_group_* 字段族与本表字段对应，R-N1 旧名复用），本行为既有在册实体复用、非新建 L4，仅补属性。'
     rep('nit5', 'S5_增强轮判定_第2.3批.csv', '序号35 org_operate_group', '理由链', oldr, o['理由链'],
-        'RESOLVED(mdm_db,org_operate_group)→运营组织分组表 实查（裁定评论 nit5）')
+        '业务目录.xlsx 在册 10 属性实查（裁定评论 nit5；mdm_db.org_operate_group 字样在字段源不可验证，已按可验证事实改写并在交付评论报请确认）')
 
 NEW = [o for o in OUT5.values() if '暂缓' not in o['新判定']]
 STILL = [o for o in OUT5.values() if '暂缓' in o['新判定']]
@@ -416,7 +421,7 @@ V2BASE = [collections.OrderedDict(zip(HDR, [c.value if c.value is not None else 
 
 def byseq(sn):
     for r in V2BASE:
-        if r['*序号'] == str(sn):
+        if str(r['*序号']) == str(sn):
             return r
     raise KeyError(sn)
 
@@ -440,9 +445,13 @@ for sn, why4 in ((1, '枚举值当属性名 R-N6④ 取不出主干（核价20�
 RENAMES = {  # 旧序号 → (新名, 主干依据)
     11: ('审核状态', '审核状态'),
     50: ('删除标识', '删除标识'),
-    66: ('出库类型', '出库类型'),
     102: ('同步状态', '同步状态'),
 }
+# 旧66 改名候选「出库类型」经字段源验证：与在册「出库类型(非定额出库类型，取数据字典 nqu_so_type)」
+# R-N21 剥注释段命中 ⇒ 属性已在册，本行判重删除（并入 DEL），不入改名。
+DEL[66] = ('必改4→R-N21查重',
+           'A类改名候选「出库类型」三段查重剥注释段命中在册「出库类型(非定额出库类型，取数据字典 nqu_so_type)」——'
+           '属性已在册，按 R-N21 判重删除，不申报；源注释原文「%s」留痕' % '出库类型（01定制体验中心、02行政文化中心、03报废（数据字典））')
 ADJ65_MARK = '；首表人工盖章·待确认（ADJ-65 双标注，不计入已定覆盖）'
 ADJ66_NOTE = '；ADJ-66：L3 回退非鞋类供应商（撤销横移），L4 暂挂资产供应商合同信息待 R-D 上呈'
 NANDU_NOTE = '（与在册「鞋工艺(数据字典)」/gender_no 非同属性：中文名与英文名均不一致，non-dup 复算留痕见修复记录）'
@@ -459,13 +468,9 @@ for r in V2BASE:
     if sn in RENAMES:
         newnm, zhuguan = RENAMES[sn]
         oldnm = o['L5逻辑属性名称']
-        src = re.search(r'源注释「([^」]*)」', o['*变更原因说明'])
-        srcfull = re.search(r'字段中名为源注释原文「([^」]*)」', o['*变更原因说明'])
+        en = o['L5英文名/字段名']
         # 完整源注释原文取自 S1 原字段中名
         frow = None
-        en = o['L5英文名/字段名']
-        for x in BY.get((None, ''), []):
-            pass
         for (d2, t2), fs in BY.items():
             for f in fs:
                 if f['字段英文名'] == en:
@@ -540,20 +545,22 @@ for sn, why4 in ((1, '源注释「核价20，议价30」纯枚举值，R-N6④ �
                                  if re.search(r'源注释「([^」]*)」', r['*变更原因说明']) else '',
                    '转人工理由': why4})
 
-NEW_ENT_MEM = [('outside_interface_db', 'chain_sku', '81'),
-               ('outside_interface_db', 'chain_jdself_sku', '96'),
-               ('outside_interface_db', 'taobao_sku', '85')]
+# 并集补行只取 **新成员** taobao_sku 的字段——chain_sku/jdself_sku 字段的申报决定由 554dc6b 原轮作出，
+# 本单已删除的 4 行（B类/查重）不因并集循环复活（增量面零旁损）。
+ENUMCMT = re.compile(r'[0-9]\s*[：:]|[:：]\s*[YN]|[，,；;]\s*[YN]\s*[:：]')
+NEW_ENT_FIELDS = [('outside_interface_db', 'taobao_sku')]
+MANUAL_EN = {'bill_status', 'JD_SKU_ENABLED', 'STATUS', 'PRESALE_DELAY'}
 l1, l2, l3, l4e = '零售', '电商运营', '商品资料发布', '渠道sku扩展信息'
 sig = 'S1/S3'
-memtbl = '/'.join('%s.%s' % (d, t) for d, t, _ in NEW_ENT_MEM)
+memtbl = '/'.join('%s.%s' % (d, t) for d, t in (('outside_interface_db', 'chain_sku'), ('outside_interface_db', 'chain_jdself_sku'), ('outside_interface_db', 'taobao_sku')))
 exist_nm = {r['L5逻辑属性名称'] for r in V2OUT if r['L4逻辑实体名称'] == l4e}
 exist_en = {r['L5英文名/字段名'] for r in V2OUT if r['L4逻辑实体名称'] == l4e}
 reg_cn = L4[l4e]['cn']; reg_en = L4[l4e]['en']
 added = 0
-for d, t, _ in NEW_ENT_MEM:
+for d, t in NEW_ENT_FIELDS:
     for f in BY.get((d, t), []):
         en = f['字段英文名']
-        if en.lower() in reg_en or en in exist_en:
+        if en.lower() in reg_en or en in exist_en or en.lower() in MANUAL_EN or en.lower() in {x.lower() for x in MANUAL_EN}:
             continue
         nm, branch = l5name(f['字段中名'], en)
         if nm in reg_cn or nm in exist_nm:
@@ -562,8 +569,8 @@ for d, t, _ in NEW_ENT_MEM:
                                                                        '修改人', '修改时间', '更新时间',
                                                                        '更新人', '备注', '删除标识')):
             continue
-        if branch == 'D转人工' or not re.fullmatch(r'[一-龥A-Za-z0-9_]+', nm) or (
-                LATIN.search(nm) and re.search(r'[0-9]', nm)):
+        if branch == 'D转人工' or not re.fullmatch(r'[一-龥A-Za-z0-9_]+', nm) \
+                or re.fullmatch(r'[A-Za-z]{1,2}', nm) or ENUMCMT.search(f['原字段中名'] or ''):
             MANUAL.append({'表': '%s.%s' % (d, t), 'L4': l4e, '字段英文名': en,
                            '源注释原文': f['原字段中名'] or f['字段中名'],
                            '转人工理由': 'S3 增量成员新字段，%s，按 ADJ-60④ 转 R-D 上呈，禁猜填中文名' % (
@@ -691,7 +698,7 @@ mark_missing = [r['*序号'] for r in V2OUT if r['L4逻辑实体名称'] in (
     '品牌大类消息配置信息', '原材料出售单', '质检范围人员信息') and '首表人工盖章·待确认' not in r['*变更原因说明']]
 note('A-M5 ADJ-65 双标注', '3 个 S4 L4 名下卷2 L5 行 %d 行全部含「首表人工盖章·待确认」，缺标 %d' % (
     sum(1 for r in V2OUT if r['L4逻辑实体名称'] in ('品牌大类消息配置信息', '原材料出售单')), len(mark_missing)),
-    '行48 质检范围人员信息 0 行 L5 产出（无行可标，如实记录）；旧号65 行id 已被必改3 删除，标记落在余 4 行＋品牌大类 1 行＝5 行（qc 必改5 的 6 行口径按删后 5 行执行）',
+    '行48 质检范围人员信息 0 行 L5 产出（无行可标，如实记录）；旧号65 行id（必改3）与旧号66 出库类型（必改4→R-N21 查重）均已删除，标记落在余 3 行＋品牌大类 1 行＝4 行（qc 必改5 的 6 行口径按删后 4 行执行）',
      'PASS' if not mark_missing else 'FAIL')
 
 # 零旁损：S5 改动格与卷2 改动行的清单必须可解释（与修复记录一一对应）
@@ -753,8 +760,15 @@ note('A13 幂等（真重跑）', '连跑两次三件产物 md5 逐字节一致=
 note('A-M7 跨批输入 blob 化（必改7）', 'grep 本脚本：无工作区 2.2 批路径读取；PEER22_COMMIT=%s 取 blob＋md5 前置闸（a333e8e0…）' % PEER22_COMMIT,
      'git show → io.BytesIO → openpyxl；A6b 读 2.3卷1@%s blob（eadb76bd…）' % JUDGE, 'PASS')
 
+_seen_m = set(); _m2 = []
+for _x in MANUAL:
+    _k = (_x['L4'], _x['字段英文名'].lower())
+    if _k in _seen_m:
+        continue
+    _seen_m.add(_k); _m2.append(_x)
+MANUAL = _m2
 wrc(A + 'MUL221_枚举名转人工.csv', MANUAL, ['表', 'L4', '字段英文名', '源注释原文', '转人工理由'])
-note('A-M4 枚举名 11 行销项', '必改4 全 11 行：A类净化改名 4（旧号11/50/66/102）＋B类撤出转人工 4（旧号1/85/143/89）＋随必改2 整行删除 3（旧号57/134/136 所在实体因行53/95 回退全部删除）＝11',
+note('A-M4 枚举名 11 行销项', '必改4 全 11 行：A类净化改名 3（旧号11/50/102）＋旧号66 改名候选经字段源验证改判 R-N21 查重删除＋B类撤出转人工 4（旧号1/85/143/89）＋随必改2 整行删除 3（旧号57/134/136 所在实体因行53/95 回退删除）＝11',
      '行89 派单授权「若主干不可靠改走B类」——执行席判定混合语义主干不可靠→B类；转人工清单共 %d 行（必改4 的 4 行＋S3 新成员 2 字段 IS_ONSALE/IS_REPEATED 纯枚举注释）' % len(MANUAL),
      'PASS' if len(MANUAL) == 6 else 'CHECK')
 
@@ -767,7 +781,7 @@ json.dump({'改前覆盖': N_BEFORE, '已定': cov_fixed, '含待确认': cov_wi
 
 fails = [x['断言'] for x in SPROOF if x['结论'] == 'FAIL']
 print(json.dumps({'前': N_BEFORE, '已定': cov_fixed, '含待确认': cov_with_s4, '新定': FIXED_N,
-                  'S1': n_s1, 'T2': n_t2, 'S3': n_s3, 'S4': n_s4, '暂缓': len(STILL),
+                  '挂靠在册L4': n_s1, 'T2挂靠': n_t2, '信号S3': n_s3, '首表盖章': n_s4, '暂缓': len(STILL),
                   '卷2': len(V2OUT), '新增行': added, '转人工': len(MANUAL), '修复记录': len(REPAIR),
                   'md5': m2, 'FAIL': fails}, ensure_ascii=False, sort_keys=True))
 if fails:
