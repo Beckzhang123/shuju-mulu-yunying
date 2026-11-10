@@ -1,0 +1,6 @@
+﻿注入,构造,期望,实测,实测摘要
+I0 无注入（对照）,R2 钉点基准＋在盘两卷,rc=0 ∧ A6=PASS,rc=0｜PASS,对账面＝2 卷合并（v1.xlsx、v2.xlsx）；L4 源集 2（存量状态∈新建）− 暂缓 0 − 在册L4复用 0 = 应交 2；交付 2
+I1 基准多一张表,基准加 dummy_not_in_delivery（新建）,FAIL（缺行 1）,rc=1｜FAIL,对账面＝2 卷合并（v1.xlsx、v2.xlsx）；L4 源集 3（存量状态∈新建）− 暂缓 0 − 在册L4复用 0 = 应交 3；交付 2；✗ L4 缺行 1：dummy_not_in_delivery
+I2 基准少一张表,基准仅留 executive_standard（删 _attr）,FAIL（超范围 1）,rc=1｜FAIL,对账面＝2 卷合并（v1.xlsx、v2.xlsx）；L4 源集 1（存量状态∈新建）− 暂缓 0 − 在册L4复用 0 = 应交 1；交付 2；✗ L4 超范围 1：executive_standard_attr
+I3 交付删一条 L4新增行,卷1 删 executive_standard 行,FAIL（缺行 1）,rc=1｜FAIL,对账面＝2 卷合并（v1_del.xlsx、v2.xlsx）；L4 源集 2（存量状态∈新建）− 暂缓 0 − 在册L4复用 0 = 应交 2；交付 1；✗ L4 缺行 1：executive_standard
+I4 钉点改到上游旧版本,卷2 钉 c100d55（链上末触 804b93c）,pin_check 拦截 exit≠0,exit=1,[pin_check] 输入基线不是链上终态，禁止开工： /   ✗ L4L5变更申请_第2.3批_卷2.xlsx: 钉 c100d55 ≠ 链上末触 804b93c（混版）
