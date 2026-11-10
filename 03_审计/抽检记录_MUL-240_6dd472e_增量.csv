@@ -1,0 +1,35 @@
+﻿数据库名,表英文名称,是否增量面,变更列,终裁处置,是否非业务表,字段数,场景主语,BI命名,排除理由存档口径,判定,问题
+U_PT_IIDS,DRS_ATRA_ORG_PRO_EX_OSI_MID,是,所属BI业务项,NORMAL,否,71,商品管理员,日机构货品销存(包含撤柜店的数据),业务事实/主数据,PASS,—
+U_PT_IIDS,DRS_ATRA_ORG_PRO_OSI14_M,是,所属BI业务项,NORMAL,否,60,商品管理员,日机构货品销存(近14天),业务事实/主数据,PASS,—
+U_PT_PFR,DPP_UNIT_PRO_SAME_SAL_WM,是,所属BI业务项,NORMAL,否,25,商品管理员,单品分析页(相似商品参考),业务事实/主数据,PASS,—
+U_PT_PFR,DRS_DPP_DAY_PRO_SDALES_RATE_M,是,所属BI业务项,NORMAL,否,35,商品管理员,货品铺货成交率,业务事实/主数据,PASS,—
+mdm_db,asn_deal_pool,是,排除理由,EXCLUDE,是,19,系统开发人员,无（技术实现表）,存档口径：业务事实/主数据,PASS,—
+mdm_db,asn_deal_pool_ok,是,排除理由,EXCLUDE,是,19,系统开发人员,无（技术实现表）,存档口径：业务事实/主数据,PASS,—
+mdm_db,asn_deal_pool_ok_his,是,排除理由,EXCLUDE,是,19,系统开发人员,无（技术实现表）,存档口径：业务事实/主数据,PASS,—
+mdm_db,asn_deal_pool_pro_attribute,是,排除理由,EXCLUDE,是,9,系统开发人员,无（技术实现表）,存档口径：业务事实/主数据,PASS,—
+mdm_db,asn_deal_pool_pro_attribute_su,是,排除理由,EXCLUDE,是,9,系统开发人员,无（技术实现表）,存档口径：业务事实/主数据,PASS,—
+mdm_db,coding_rule,是,"一句话业务场景,仲裁依据",T2,否,14,系统管理员,流水号,规则/配置数据,PASS,—
+mdm_db,oth_http_url,是,"一句话业务场景,仲裁依据",T2,否,9,系统管理员,接口地址,业务事实/主数据,PASS,—
+mdm_db,oth_mq_message_track,是,排除理由,EXCLUDE,是,20,系统开发人员,无（技术实现表）,存档口径：业务事实/主数据,PASS,—
+mdm_db,pro_barcode_sequence,是,排除理由,NORMAL,否,15,商品数据管理员,条码序号,存档口径：TECH-序列,PASS,—
+shop_ms_se,base_dict_list,是,仲裁依据,T2,否,8,系统管理员,基础字典关联,规则/配置数据,PASS,—
+shop_ms_se,business_city_first_char,是,"一句话业务场景,仲裁依据",NORMAL,否,7,商品数据管理员,经营城市中文名称首字母,业务事实/主数据,PASS,—
+shop_ms_se,sys_message_note,是,"一句话业务场景,仲裁依据",NORMAL,否,9,电商运营专员,系统消息通知,规则/配置数据,PASS,—
+shop_ms_se,sys_special_deal_data,是,"一句话业务场景,仲裁依据",T2,否,7,系统管理员,特殊处理数据,规则/配置数据,PASS,—
+mdm_db,bill_mq_data_send,否,—,NORMAL,否,12,系统管理员,MQ数据下发,业务事实/主数据,PASS,—
+mdm_db,bill_picture,否,—,NORMAL,否,13,商品管理员,产品图片导入单,业务事实/主数据,PASS,—
+mdm_db,cdc_sys_code_base,否,—,T2,否,11,系统管理员,系统字典（CDC同步通道）,规则/配置数据,PASS,—
+mdm_db,ecommerce_brand_detail_mdm_relation,否,—,T2,否,10,商品数据管理员,电商-主数据品牌关系,业务事实/主数据,PASS,—
+mdm_db,ecommerce_pro_category_attribute_value,否,—,T2,否,9,商品管理员,电商类别属性值关系,业务事实/主数据,PASS,—
+mdm_db,nc_managing_city,否,—,NORMAL,否,5,商品数据管理员,NC管理城市,业务事实/主数据,PASS,—
+mdm_db,org_organ_country,否,—,NORMAL,否,12,商品数据管理员,国家编码基础表(ISO 3166-1标准),业务事实/主数据,PASS,—
+mdm_db,org_tenant,否,—,NORMAL,否,11,系统管理员,租户,业务事实/主数据,PASS,—
+mdm_db,oth_http_brand_category_relation,否,—,T2,否,10,系统管理员,http品牌权限大类关系,规则/配置数据,PASS,—
+mdm_db,oth_pro_plant_rule,否,—,T2,否,18,商品管理员,品牌供应商关系,规则/配置数据,PASS,—
+mdm_db,pro_attribute_main,否,—,NORMAL,否,13,商品管理员,产品固有属性,业务事实/主数据,PASS,—
+mdm_db,pro_industry_category,否,—,NORMAL,否,18,商品管理员,行业类目,业务事实/主数据,PASS,—
+mdm_db,tbl_commodity_pics_drop,否,—,NORMAL,否,11,商品管理员,商品图片,业务事实/主数据,PASS,—
+retail_pgs,week_org_staff_prac_data,否,—,NORMAL,否,104,培训管理员,周机构员工商品练货数据（时间 + 店 + 人 + 商品 + 练货类型）,业务事实/主数据,PASS,—
+shop_ms_se,hr_unit,否,—,NORMAL,否,58,商品数据管理员,EHR组织信息,业务事实/主数据,PASS,—
+shop_ms_se,nc_org_orgs,否,—,NORMAL,否,5,商品数据管理员,NC项目组织,业务事实/主数据,PASS,—
+shop_ms_se,work_replenishments_apply,否,—,NORMAL,否,39,商品企划专员,工程补单申请,业务事实/主数据,PASS,—
