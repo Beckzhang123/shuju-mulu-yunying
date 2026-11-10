@@ -125,7 +125,7 @@ note('A4 暂缓行缺项具体', f'{len(STILL)} 行；缺「已过增强轮，�
      'PASS' if not noX and not vague else 'FAIL')
 note('A5 暂缓行零新挂点', f'{len(STILL)} 行中新L4 非空 {len(withL4)} 行', 'PASS' if not withL4 else 'FAIL')
 
-# ── 字段面复算：R-A39 信��1（独立实现，非引用交付脚本）──────────────────
+# ── 字段面复算：R-A39 信号1（独立实现，非引用交付脚本）──────────────────
 PAR = re.compile(r'[（(][^（）()]*[）)]'); PUNC = re.compile(r'[^一-龥A-Za-z0-9_]'); DIG = re.compile(r'[0-9]')
 COLON = re.compile(r'[:：]\s*,?\s*[A-Za-z_][A-Za-z0-9_]*\s*$')
 GENERIC = sorted(set(['唯一标识','最后修改人','最后修改时间','记录更新时间','创建人','创建时间','修改人','修改时间',
@@ -220,7 +220,7 @@ for p in ('20261109_第2.3批_跨域挂载/产物/L4L5变更申请_第2.3批_卷
         if row[1] == 'L4新增' and row[5]:
             DECL.add((row[4], row[5])); n += 1
     per[p.split('/')[0]] = n
-note('A6b 复算·前序卷已申报 L4（��付时点）', f'unique (L3,L4)={len(DECL)}；分行 A99={len(DECL)}',
+note('A6b 复算·前序卷已申报 L4（交付时点）', f'unique (L3,L4)={len(DECL)}；两卷分行={per}',
      'FAIL', f'自证件称 42，实测 {len(DECL)}；明细={per}')
 # 当前工作区（漂移后）
 DECL_NOW = set()
@@ -236,7 +236,8 @@ note('A13b 幂等·外部输入漂移', f'交付时前序卷已申报 {len(DECL)
 import os, shutil, tempfile
 bak = tempfile.mkdtemp()
 NAMES = ['产物/S5_增强轮判定_第2.3批.csv', '产物/L4L5变更申请_第2.3批_卷2.xlsx',
-         '产物/暂缓清单_S8_第2.3批_增强后.csv', '审计/R-A39增强轮_自证件.csv']
+         '产物/暂缓清单_S8_第2.3批_增强后.csv', '审计/R-A39增强轮_自证件.csv',
+         '审计/_R-A39增强轮_计数.json']
 for n in NAMES: shutil.copy(BATCH + n, bak + '/')
 before = {n: hashlib.md5(open(BATCH + n, 'rb').read()).hexdigest() for n in NAMES}
 subprocess.run([sys.executable, BATCH + '审计/R-A39增强轮_执行脚本.py'], capture_output=True)
@@ -248,7 +249,7 @@ note('A13 幂等复跑（当前容器）', f'重跑后变更 {len(changed)} 件�
      'PASS' if not changed else 'FAIL',
      f'变更件: {[os.path.basename(x) for x in changed]}' if changed else '与交付 md5 逐字节一致')
 
-# ── L5 重复上呈（净化双向比对）────────────────────────────��─────────────
+# ── L5 重复上呈（净化双向比对）─────────────────────────────────────────
 def norm(x):
     s = PUNC.sub('', PAR.sub('', COLON.sub('', str(x or ''))))
     for suf in ('数据字典', '字典', '枚举'): s = s.replace(suf, '')
