@@ -6,8 +6,12 @@
 输入基线：5457afd（输入件）＋ S2 片A @af1ac97（表画像 98×17）
 
 三件事
-  1) 沿袭面 34 表：R-N1/R-A9 引用 2.2 批 S3 @a3e8c33 结论（逐表证据指针，不重判、不新名）
-  2) 新面 64 表：五类证据加权，出 Top3＋置信度；R-A30 禁表名自证（仅表名命中不得成立候选）
+  1) 沿袭面 34 表：R-N1/R-A9 引用 2.2 批 S3 @c9b555a 结论（逐表证据指针，不重判、不新名；
+     基线 commit 与 md5 同源锁死＋加载时交叉断言，QC 必改1）
+  2) 新面 64 表：五类证据加权，出 Top3＋置信度；R-A30 禁表名自证（仅表名命中不得成立候选）；
+     不覆盖证明/弱信号回退的证据文本全部由引擎现测数值生成（QC 必改2/6c，禁写死模板）；
+     Top1 占位行由「备查候选#1」列承接引擎最高分候选（QC 必改3）；
+     在册同名 L4 而属性证据不足的行，候选保留＋R-N4 同名跨域标（QC 必改5，与 org_operate_organ 同口径）
   3) SP3：证据不足以定挂 → 状态唯一钉「转S5终裁中」，状态列取值限定六值白名单
 
 口径纪律
@@ -47,8 +51,12 @@ OUT_SCRIPT = os.path.join(AUD, 'S3_片A_执行脚本.py')
 MD5_S1 = 'ca940b7d879a787e1f3cd0ff8150a92c'   # S1 cms 段指纹（开工实测，2078 字段行）
 MD5_S1_WHOLE = '7dff2cc44e5269d152471580587bfcf8'  # 开工时全件 md5（他库增删会变，仅记录不判）
 MD5_S0 = '0f7149b02d065f0a67a3c60ff1ade495'
-MD5_A22 = '8be26c3c76b4c123f47a831651142929'
-A22_COMMIT = 'a3e8c33'
+# 引用基线单一常量（QC 必改1②）：标签 commit 与内容 md5 同源锁死，check_refs 加载时交叉断言
+# 「git show 所标 commit 的文件 md5 == 锁定 md5 == 工作区 md5」，标签与内容从此不可能分叉。
+# 基线历史：a3e8c33（MUL-178 首版）→ 2f9afe3（MUL-201 28 行改判）→ c9b555a（MUL-201 补：
+# expence_summary_* 4 行双核歧义随证据移交 S5，该披露仅此版有，故基线钉 c9b555a）。
+A22_BASELINE = {'commit': 'c9b555a', 'md5': '8be26c3c76b4c123f47a831651142929',
+                'rel': '20261109_第2.2批_跨域挂载/产物/S3_L4归属候选.csv'}
 S2_COMMIT = 'af1ac97'
 
 # ── 阈值（全部进自证件，可复算） ──────────────────────────────────────────────
@@ -265,12 +273,25 @@ def cms_fingerprint(path):
 
 
 def check_refs():
-    for path, want, label in [(IN_S0, MD5_S0, 'S0 域剖面分派表'),
-                              (IN_A22, MD5_A22, '2.2 批 S3@' + A22_COMMIT)]:
+    refs = [(IN_S0, MD5_S0, 'S0 域剖面分派表')]
+    a22_path = os.path.join(ROOT, A22_BASELINE['rel'])
+    refs.append((a22_path, A22_BASELINE['md5'],
+                 '2.2 批 S3@' + A22_BASELINE['commit']))
+    for path, want, label in refs:
         got = md5(path)
         if got != want:
             raise SystemExit(f'[ABORT] 引用件漂移：{label} md5 {got} ≠ 锁定 {want}；'
                              f'上游已变更，引用结论须重新对账后再跑（报 catalog-lead）')
+    # 标签交叉断言（QC 必改1②）：所标 commit 的文件内容 md5 必须等于锁定 md5——
+    # 防止「锁的是 A 版内容、贴的是 B 版标签」的分叉（07fca67 的机制根因）。
+    shown = subprocess.run(['git', '-C', ROOT, 'show',
+                            f"{A22_BASELINE['commit']}:{A22_BASELINE['rel']}"],
+                           capture_output=True, check=True).stdout
+    m_shown = hashlib.md5(shown).hexdigest()
+    if m_shown != A22_BASELINE['md5']:
+        raise SystemExit(f'[ABORT] 基线标签交叉断言失败：git show {A22_BASELINE["commit"]}:'
+                         f'{A22_BASELINE["rel"]} md5 {m_shown} ≠ 锁定 {A22_BASELINE["md5"]}；'
+                         f'标签版本与实取内容分叉，中止（报 catalog-lead）')
     fp, n = cms_fingerprint(IN_S1)
     if fp != MD5_S1:
         raise SystemExit(f'[ABORT] 引用件漂移：S1 注释补全 cms 段指纹 {fp} ≠ 锁定 {MD5_S1}；'
@@ -278,7 +299,8 @@ def check_refs():
     whole = md5(IN_S1)
     drift = ('全件 md5 与开工时一致' if whole == MD5_S1_WHOLE
              else f'全件 md5 已变（{whole}），但 cms 段 {n} 行逐字指纹未变——漂移面在他库，不影响本片')
-    print(f'[REF] S0 / 2.2批S3@{A22_COMMIT} md5 命中；S1 cms 段指纹命中（{n} 行）；{drift}')
+    print(f'[REF] S0 / 2.2批S3@{A22_BASELINE["commit"]} md5 命中'
+          f'（git show 标签交叉断言命中）；S1 cms 段指纹命中（{n} 行）；{drift}')
 
 
 def check_s2_baseline():
@@ -472,6 +494,53 @@ def top3_text(cands):
     return ' | '.join(f"{c['entity']}({c['comp']:.2f})" for c in cands[:3]) or '—'
 
 
+def nocover_text(ent_n, cands, nameonly):
+    """不覆盖证明（QC 必改2）：文本全部由引擎现测数值生成，禁写死「重合<2」模板。
+
+    事实口径：任何分支进入本函数时 any_meaningful 均为空（无 attr≥弱证据线 0.12 的候选），
+    但可能存在 rci≥2 的候选——其重合项属全目录通用词（df>MAX_DF）或实质分低于弱证据线，
+    不构成 R-A30 认可的实质证据。文本须把这一点如实写出（自证件 A21 逐行复算）。"""
+    allc = list(cands) + list(nameonly)
+    if not allc:
+        return (f'全目录 {ent_n} 个在册 L4 中无任何可召回候选（实质属性重合 0，'
+                f'骨架字段剔后无交集）')
+    sub = sorted((c for c in allc if c['rci'] >= 2),
+                 key=lambda c: (-c['rci'], -c['attr'], c['entity']))
+    mx = max(allc, key=lambda c: (c['rci'], c['attr']))
+    if sub:
+        det = '、'.join(f"{c['entity']}(rci={c['rci']},attr={c['attr']:.3f})" for c in sub[:4])
+        return (f'全目录 {ent_n} 个在册 L4 中无属性实质分≥弱证据线 0.12 的候选；'
+                f'实质中文字段重合最高 rci={mx["rci"]}：{det}，'
+                f'重合项均属全目录通用词（df>MAX_DF=30）或实质分<弱证据线 0.12，'
+                f'不构成实质同构证据（R-A30），故无候选可采纳')
+    return (f'全目录 {ent_n} 个在册 L4 中实质中文字段重合最高 rci={mx["rci"]}'
+            f'（{mx["entity"]}，attr={mx["attr"]:.3f}）<2，无实质属性重合候选')
+
+
+def same_root_note(ent, cand_name, l1, l2):
+    """新建候选定名时的在册同根名检索披露（QC 必改6d）。
+
+    R-N1「无旧名可复用」须以检索留痕支撑：root 名相同（去括注/去后缀）的在册实体必须披露，
+    并写明域差异判据——跨域则 R-N4（R-N1 不适用），命名/归并随 S5 终裁。"""
+    root = root_name(cand_name)
+    hits = sorted({e for e in ent if root_name(e) == root})
+    if not hits:
+        return 'R-N1 无旧名可复用（同根名检索 0 命中）'
+    det = []
+    cross = True
+    for e in hits[:4]:
+        l1s = sorted({x[0] for x in ent[e]['l3'] if x[0]})
+        l2s = {(x[0], x[1]) for x in ent[e]['l3'] if x[0]}
+        same_domain = (l1, l2) in l2s or l1 in l1s
+        cross = cross and not same_domain
+        det.append(f'「{e}」（在册域={"、".join(l1s) or "—"}）')
+    if cross:
+        return (f'R-N1 检索披露：在册同根名 {"、".join(det)}，与本表 {l1}/{l2} 均跨域'
+                f'→ 按 R-N4 同根跨域不等于旧名，R-N1 旧名优先不适用，命名/归并随 S5 终裁')
+    return (f'R-N1 检索披露：在册同根名 {"、".join(det)}（与本表同域）'
+            f'→ 旧名优先适用性须 S5 人工复核，不自行拍板')
+
+
 def rn5_name(cn):
     """R-N5：新建 L4 名只允许中文/英文/数字/下划线；整串在册时原样保真（R-N6 ①）。"""
     s = (cn or '').strip()
@@ -523,10 +592,12 @@ def judge(row, fset, ent, EC, EE, l1, l2, inherited_map, a22, df, max_df, prior=
             status='EXCLUDE出流程（不建 L4）',
             ev=f"判据层={row['判据层']}（附件元数据类）；字段数={row['字段数']}；R-A30 不适用（不出匹配面）")
 
-    # ② 沿袭面 34 表：引用 2.2 批结论，不重判
+    # ② 沿袭面 34 表：引用 2.2 批结论，不重判（基线标签＝A22_BASELINE['commit']，
+    #    与锁定 md5 同源交叉断言——必改1：34 行标签统一 @c9b555a，数据不动）
     if tbl in inherited_map:
         r22 = a22[(db, tbl)]
         ch22 = r22['通道']
+        lbl = A22_BASELINE['commit']
         if ch22 == 'SP3转S5':
             status, advice = '转S5终裁中', '引用 2.2 批未定挂结论：证据不足以定挂，随 2.2 批移交 S5 终裁（本批不重判）'
         elif ch22 == 'T5新建L4候选':
@@ -537,9 +608,9 @@ def judge(row, fset, ent, EC, EE, l1, l2, inherited_map, a22, df, max_df, prior=
             status, advice = '转S5终裁中', f'引用 2.2 批通道={ch22}，随证据移交 S5'
         return dict(
             cand=r22['L4归属候选'], top3='—', c1=r22['置信度'], c2='—', c3='—',
-            channel=f'引用2.2批@{A22_COMMIT}',
+            channel=f'引用2.2批@{lbl}',
             advice=advice, status=status,
-            ev=(f'【源自2.2批·引用不重判】2.2 批 S3@{A22_COMMIT} 通道={ch22}／候选类型={r22["候选类型"]}／'
+            ev=(f'【源自2.2批·引用不重判】2.2 批 S3@{lbl} 通道={ch22}／候选类型={r22["候选类型"]}／'
                 f'置信度={r22["置信度"]}；614锚点L3={r22["614锚点L3"] or "—"}；'
                 f'2.2 证据指针原文：{r22["证据指针"]}'))
 
@@ -652,10 +723,31 @@ def judge(row, fset, ent, EC, EE, l1, l2, inherited_map, a22, df, max_df, prior=
             status='转S5终裁中',
             ev=evidence_text(top) + (f'；【R-N4】{flag}——{why}' if flag else ''))
 
+    # 同名跨域保留（QC 必改5）：Top1 与在册 L4 根名逐字同（name_sim=1.0）而属性证据
+    # 不足以定挂时，不得以「（无候选）」出件——候选保留＋R-N4 同名跨域标，与
+    # org_operate_organ（目录对键 R-N4 通道）同口径，在册同名事实写进证据指针。
+    if top and conf1 not in ('高', '中') and top['nm'] >= 1.0:
+        flag, why = rn4_flag(top, l1, l2)
+        if flag:
+            return dict(
+                cand=top['entity'], top3=top3_text(cands), c1=conf1, c2=conf2, c3=conf3,
+                channel='T4沿用候选·R-N4同名跨域待终审',
+                advice=(f'在册存在字面同名 L4「{top["entity"]}」（根名逐字同，名称相似 1.00），'
+                        f'但 {flag}：{why}，且属性实质重合仅 {top["rci"]} 项（其余重合词为全目录'
+                        f'通用词 df>MAX_DF=30）→ 按 R-N4 候选保留转 S5 人工终审，'
+                        f'同名同族件合并裁定，不以「无候选」出件'),
+                status='转S5终裁中',
+                ev=(evidence_text(top)
+                    + f'；【R-N4·同名跨域】在册同名 L4=「{top["entity"]}」（根名逐字同，'
+                    f'name_sim=1.00；在册域={("/".join(top["l1s"]) or "—")}），与本表 {l1}/{l2} '
+                    f'{flag}——{why}；R-N1 旧名优先不适用；实质重合 {top["rci"]} 项'
+                    f'（{("、".join(top["inter"]) or "—")}），其余重合词 df>MAX_DF=30 属通用维度词，'
+                    f'不构成实质属性证据；候选保留，与同族同名件（如 org_operate_organ→运营组织架构表）'
+                    f'合并裁定'))
+
     # 无在册同构实体 → 新建候选 or 转 S5
     body_cn = len(mk_cn(fset['cn']))
     any_meaningful = [c for c in cands if c['attr'] >= TH_ATTR_WEAK]
-    never = f'全目录 {len(ent)} 个在册 L4 中无实质属性重合候选（实质中文字段重合<2）'
 
     # R-N14 关系型配置：零度量＋关联键为主 → 不建 L4，挂所属对象
     if REL_RE.search(tbl):
@@ -681,46 +773,63 @@ def judge(row, fset, ent, EC, EE, l1, l2, inherited_map, a22, df, max_df, prior=
                     '按 R-A7 判关系型实体，挂所属对象，不单独新建 L4；宿主 L4 由 S5 指定'),
             status='转S5终裁中',
             ev=(f'R-N14 形态判据：表名 {tbl} 属 correlation/related/contrast 族；'
-                f'业务字段 {body_cn} 项且以关联键为主；{never}；'
-                'R-N14 性质：关系型不受「属性数<8」门槛约束，仍须由 S5 指定宿主'))
+                f'业务字段 {body_cn} 项且以关联键为主；不覆盖证明：'
+                + nocover_text(len(ent), cands, nameonly)
+                + '；R-N14 性质：关系型不受「属性数<8」门槛约束，仍须由 S5 指定宿主'))
 
     # T5 新建 L4 候选：字段面足以成实体 ∧ 全目录无同构宿主（附不覆盖证明）
     if body_cn >= 8 and not any_meaningful:
+        new_name = rn5_name(row['表中文名称'])
         return dict(
-            cand=rn5_name(row['表中文名称']), top3=top3_text(cands), c1='低', c2=conf2, c3=conf3,
+            cand=new_name, top3=top3_text(cands), c1='低', c2=conf2, c3=conf3,
             channel='T5新建L4候选·无在册同构实体',
-            advice=('T5 新建 L4 候选：不覆盖证明成立（全目录 3,044 个在册 L4 无实质属性重合），'
+            advice=('T5 新建 L4 候选：不覆盖证明成立（全目录无属性实质分≥弱证据线 0.12 的候选，'
+                    '重合项均属全目录通用词或实质分不足，逐行数值见证据列·自证件 A21 复算），'
                     '且业务字段足以承载实体；按 R-N5 字符集命名后作新建申请，'
                     '**终审永交人工**（SP2：本席只出候选不判终审）'),
             status='新建L4候选',
-            ev=(f'不覆盖证明：{never}；本表业务字段 {body_cn} 项（R-N14 单表单例门槛≥8 已过）；'
+            ev=(f'不覆盖证明：' + nocover_text(len(ent), cands, nameonly)
+                + f'；本表业务字段 {body_cn} 项（R-N14 单表单例门槛≥8 已过）；'
                 f'BI=「{row["所属BI业务项"]}」；定名依据＝表中文名「{row["表中文名称"]}」'
-                f'（R-N1 无旧名可复用，R-N5 字符集校验见自证件）；Top3 备查=' + top3_text(cands)))
+                f'（' + same_root_note(ent, new_name, l1, l2)
+                + '，R-N5 字符集校验见自证件）；Top3 备查=' + top3_text(cands)))
 
     if body_cn >= 3 and not any_meaningful:
         return dict(
             cand='（无候选）', top3=top3_text(cands), c1=conf1, c2=conf2, c3=conf3,
             channel='SP3转S5',
-            advice=('R-A30 禁表名自证：全目录无实质属性重合候选，仅表名相似不构成对象存在性证据 → '
-                    '转 S5 终裁（附全部证据）'),
+            advice=('R-A30 禁表名自证：全目录无实质属性证据成立候选（重合项为通用词或实质分'
+                    '低于弱证据线），仅表名相似不构成对象存在性证据 → 转 S5 终裁（附全部证据）'),
             status='转S5终裁中',
-            ev=(f'{never}；本表业务字段 {body_cn} 项（< R-N14 单表单例门槛 8）、'
+            ev=(nocover_text(len(ent), cands, nameonly)
+                + f'；本表业务字段 {body_cn} 项（< R-N14 单表单例门槛 8）、'
                 f'BI=「{row["所属BI业务项"]}」；'
                 + ('Top3 备查=' + top3_text(cands) if cands else 'Top3 空')))
+    if top is None:
+        return dict(
+            cand='（无候选）', top3='—', c1='—', c2='—', c3='—',
+            channel='SP3转S5',
+            advice=('全目录无可召回候选（骨架字段剔后无实质交集）且业务字段过少，'
+                    '无法证明对象存在性 → 转 S5 终裁'),
+            status='转S5终裁中',
+            ev=(f'全目录 {len(ent)} 个在册 L4 中无可召回候选；本表业务字段 {body_cn} 项、'
+                f'BI=「{row["所属BI业务项"]}」'))
     return dict(
         cand='（无候选）', top3=top3_text(cands), c1=conf1, c2=conf2, c3=conf3,
         channel='SP3转S5',
-        advice=('属性证据为弱信号（< %.2f）或业务字段过少，无法证明对象存在性 → 转 S5 终裁' % TH_ATTR_MID),
+        advice=('最优候选的属性实质证据不足以成立候选（未达置信档判据，逐项数值见证据列），'
+                '按 R-A30 仅召回不采纳 → 转 S5 终裁（附全部证据）'),
         status='转S5终裁中',
-        ev=(f'全目录 {len(ent)} 个在册 L4 中最优候选属性实质分 '
-            f'{top["attr"]:.2f}（< 中置信线 {TH_ATTR_MID}）；本表业务字段 {body_cn} 项、'
-            f'BI=「{row["所属BI业务项"]}」；Top3 备查=' + top3_text(cands)))
+        ev=(f'最优候选「{top["entity"]}」：属性实质分 {top["attr"]:.2f}、实质重合 rci={top["rci"]}'
+            f'（中置信线须 rci≥4 且长名≥2）；证据类型={"+".join(sorted(top["ev"]))}；'
+            f'重合项为全目录通用词（df>MAX_DF=30）或量不足 → 属性证据不成立候选（R-A30 仅召回）；'
+            f'本表业务字段 {body_cn} 项、BI=「{row["所属BI业务项"]}」；Top3 备查=' + top3_text(cands)))
 
 
 COLS = ['序号', '数据库名', '表英文名称', '表中文名称', '所属BI业务项', '建议L1', '建议L2',
         '处置类', '是否非业务表', '字段数', '沿袭标记',
         'L4候选Top1', 'Top1置信度', 'L4候选Top2', 'Top2置信度', 'L4候选Top3', 'Top3置信度',
-        '候选Top3（含分值）', '匹配通道', '最终建议', 'SP3状态', '证据指针']
+        '备查候选#1', '候选Top3（含分值）', '匹配通道', '最终建议', 'SP3状态', '证据指针']
 
 
 def main():
@@ -780,16 +889,21 @@ def main():
             'Top2置信度': d['c2'],
             'L4候选Top3': '',
             'Top3置信度': d['c3'],
+            '备查候选#1': '',
             '候选Top3（含分值）': d['top3'],
             '匹配通道': d['channel'],
             '最终建议': d['advice'],
             'SP3状态': d['status'],
             '证据指针': d['ev'],
         }
-        # Top2/Top3 候选名从 Top3 字符串解析（保持三者同源）
+        # Top2/Top3 候选名从 Top3 字符串解析（保持三者同源）；
+        # Top1 为占位值时（无候选/T2·T1 挂靠/关系型/出流程），「备查候选#1」承接引擎
+        # 最高分候选名（QC 必改3：占位不得把最高分候选挤出候选名称列）。
         parts = [p.strip() for p in d['top3'].split(' | ') if p.strip() and p.strip() != '—']
         rec['L4候选Top2'] = parts[1].rsplit('(', 1)[0] if len(parts) > 1 else ''
         rec['L4候选Top3'] = parts[2].rsplit('(', 1)[0] if len(parts) > 2 else ''
+        if d['cand'].startswith('（') and parts:
+            rec['备查候选#1'] = parts[0].rsplit('(', 1)[0]
         rows.append(rec)
         stat_status[rec['SP3状态']] += 1
         stat_channel[rec['匹配通道']] += 1

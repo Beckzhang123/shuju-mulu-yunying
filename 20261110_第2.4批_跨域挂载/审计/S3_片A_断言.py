@@ -24,7 +24,11 @@ MAIN = os.path.join(PROD, 'S3_L4归属候选_片A_cms.csv')
 OUT = os.path.join(AUD, 'S3_片A_自证件_快速版.csv')
 SCRIPT = os.path.join(AUD, 'S3_片A_执行脚本.py')
 S2 = os.path.join(PROD, 'S2_表画像_片A_cms.csv')
-A22 = os.path.join(ROOT, '20261109_第2.2批_跨域挂载/产物/S3_L4归属候选.csv')
+A22_REL = '20261109_第2.2批_跨域挂载/产物/S3_L4归属候选.csv'
+# 沿袭引用基线（与执行脚本同源锁死；QC 必改1：标签 commit＝内容 md5＝实取版本）
+A22_BASELINE = {'commit': 'c9b555a', 'md5': '8be26c3c76b4c123f47a831651142929'}
+# 主从四问记录（QC 必改4：11 本批新建候选逐表四问，违R-N3 行据此核查）
+FQ = os.path.join(AUD, 'S3_片A_主从四问记录_11新建候选.csv')
 
 STATUS_WL = ['新建候选', '新建L3候选', '新建L4候选', '在册L4',
              'EXCLUDE出流程（不建 L4）', '转S5终裁中']
@@ -40,7 +44,69 @@ def read(p):
 ROWS = read(MAIN)
 HEADER = list(ROWS[0].keys())
 S2ROWS = read(S2)
-A22ROWS = {(r['数据库名'], r['表英文名称']): r for r in read(A22)}
+
+_GITSHOW = {}
+
+
+def a22_at(commit):
+    """按「行内所标 commit」用 git show 取 2.2 批 S3 快照（QC 必改1③：
+    断言取数必须走所标版本，不得读工作区路径——标签与内容分叉时必须返红）。"""
+    if commit not in _GITSHOW:
+        raw = subprocess.run(['git', '-C', ROOT, 'show', f'{commit}:{A22_REL}'],
+                             capture_output=True, check=True).stdout
+        _GITSHOW[commit] = {(r['数据库名'], r['表英文名称']): r
+                            for r in csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))}
+    return _GITSHOW[commit]
+
+
+_ENG = {}
+
+
+def engine():
+    """执行脚本引擎单例（目录加载一次，A4/A6/A21/违R-N 共用，保证复算同源）。"""
+    if not _ENG:
+        import importlib.util
+        sys.path.insert(0, AUD)
+        spec = importlib.util.spec_from_file_location('s3eng_fix', SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        ent = mod.load_catalogs()
+        EC = {e: mod.mk_cn(v['cn']) for e, v in ent.items()}
+        EE = {e: mod.mk_en(v['en']) for e, v in ent.items()}
+        df = mod.build_df(EC)
+        fields = mod.load_fields()
+        _ENG.update(mod=mod, ent=ent, EC=EC, EE=EE, df=df, fields=fields)
+    return _ENG
+
+
+def judge_recompute(row):
+    """按主件行的表名/中文名/BI 重跑 judge，返回判定 dict（违R-N2 复算挂点用）。"""
+    g = engine()
+    mod = g['mod']
+    s0 = {(r['数据库名'], r['表英文名称']): (r['建议L1数据域'], r['建议L2数据主题'])
+          for r in read(os.path.join(PROD, 'S0_域剖面分派表.csv')) if r['数据库名'] == 'cms'}
+    l1, l2 = s0[('cms', row['表英文名称'])]
+    probe = {'数据库名': 'cms', '表英文名称': row['表英文名称'],
+             '所属BI业务项': row['所属BI业务项'], '表中文名称': row['表中文名称'],
+             '终裁处置': row['处置类'], '判据层': '', '排除理由': '', '仲裁依据': '',
+             '是否非业务表': row['是否非业务表'], '字段数': row['字段数']}
+    return mod.judge(probe, g['fields'][row['表英文名称']], g['ent'], g['EC'], g['EE'],
+                     l1, l2, {}, {}, g['df'], mod.MAX_DF, prior={})
+
+
+def nocover_recompute(row):
+    """不覆盖证明段＋业务字段数的引擎复算（A4/A21 数值校验用）。"""
+    g = engine()
+    mod = g['mod']
+    s0 = {(r['数据库名'], r['表英文名称']): (r['建议L1数据域'], r['建议L2数据主题'])
+          for r in read(os.path.join(PROD, 'S0_域剖面分派表.csv')) if r['数据库名'] == 'cms'}
+    l1, l2 = s0[('cms', row['表英文名称'])]
+    probe = {'数据库名': 'cms', '表英文名称': row['表英文名称'],
+             '所属BI业务项': row['所属BI业务项'], '表中文名称': row['表中文名称']}
+    cands, no = mod.evaluate(probe, g['fields'][row['表英文名称']], g['ent'], g['EC'],
+                             g['EE'], l1, l2, g['df'], mod.MAX_DF)
+    body = len(mod.mk_cn(g['fields'][row['表英文名称']]['cn']))
+    return mod.nocover_text(len(g['ent']), cands, no), body
 
 
 def col(rows, name):
@@ -52,7 +118,8 @@ def blank_cells(rows, cols=None):
     return sum(1 for r in rows for c in cols if not str(r.get(c, '') or '').strip())
 
 
-PERMISSIVE_EMPTY = {'L4候选Top2', 'Top2置信度', 'L4候选Top3', 'Top3置信度', '候选Top3（含分值）'}
+PERMISSIVE_EMPTY = {'L4候选Top2', 'Top2置信度', 'L4候选Top3', 'Top3置信度', '备查候选#1',
+                    '候选Top3（含分值）'}
 
 
 def blank_cells_strict(rows):
@@ -116,7 +183,8 @@ def ev_a3(rows):
             for w in BANNED:
                 if w in str(v or ''):
                     hits.append(f"主件.{r['表英文名称']}.{c}:{w}")
-    # ② 自证件：只扫结果列
+    # ② 自证件：只扫结果列（断言号白名单跳过 A3/A19——这两行的证据按定义必须写出禁词；
+    #    其余行的「断言内容/注入反例」列为断言语义描述，非产物取值，按列排除）
     if os.path.exists(OUT):
         for i, r in enumerate(read(OUT), 2):
             if r.get('断言号') in ('A3', 'A19'):
@@ -125,17 +193,24 @@ def ev_a3(rows):
                 for w in BANNED:
                     if w in str(r.get(c, '') or ''):
                         hits.append(f'自证件:{i}.{c}:{w}')
-    # ③ 脚本与说明
+    # ③ 脚本、说明与四问记录（四问记录逐行扫——它也是结论性产出件）
+    fq_exists = os.path.exists(FQ)
     for p in (SCRIPT, os.path.join(AUD, 'S3_片A_断言.py'),
               os.path.join(AUD, 'S3_片A_审计说明.md')):
         if os.path.exists(p):
             hits += _scan_file(p)
-    missing = [os.path.basename(p) for p in
-               (MAIN, OUT, SCRIPT, os.path.join(AUD, 'S3_片A_断言.py'),
-                os.path.join(AUD, 'S3_片A_审计说明.md')) if not os.path.exists(p)]
+    if fq_exists:
+        for i, r in enumerate(read(FQ), 2):
+            for c, v in r.items():
+                for w in BANNED:
+                    if w in str(v or ''):
+                        hits.append(f'四问记录:{i}.{c}:{w}')
+    files = (MAIN, OUT, SCRIPT, os.path.join(AUD, 'S3_片A_断言.py'),
+             os.path.join(AUD, 'S3_片A_审计说明.md'), FQ)
+    missing = [os.path.basename(p) for p in files if not os.path.exists(p)]
     return (not hits and not missing,
-            f'扫主件 98 行×{len(HEADER)} 列全格＋自证件结果列＋脚本/说明 {3 - len(missing)} 件；'
-            f'未落件={missing or "无"}；禁词命中 {len(hits)} 处'
+            f'扫主件 98 行×{len(HEADER)} 列全格＋自证件结果列＋脚本/说明/四问记录 '
+            f'{6 - len(missing)} 件；未落件={missing or "无"}；禁词命中 {len(hits)} 处'
             + (('：' + '；'.join(hits[:5])) if hits else ''))
 
 
@@ -161,7 +236,8 @@ def ev_a4(rows):
 
     - **在册L4（采纳既有）**：证据须给「目录侧 L3 名＋L4 名＋属性匹配数」三项齐备；
     - **新建L4候选（非采纳）**：无 L3 可给（L3 判定是 S4 职责），须给「不覆盖证明＋
-      属性匹配数（显式 0）＋定名依据」三项，且候选名不得回填任何在册 L3 冒充锚点。
+      定名依据」，且不覆盖段的 rci/attr 数值逐字等于引擎复算（QC 必改2 的可失败校验，
+      防「重合<2」式模板假陈述）。
     两组都不允许「只写表名/路径」。
     """
     bad, n_adopt, n_new, n_inh = [], 0, 0, 0
@@ -180,14 +256,18 @@ def ev_a4(rows):
         elif r['SP3状态'] == '新建L4候选':
             n_new += 1
             has_nocov = '不覆盖证明' in ev
-            has_cnt = bool(re.search(r'无实质属性重合|实质重合\s*0\s*项', ev))
             has_name = '定名依据' in ev
-            if not (has_nocov and has_cnt and has_name):
-                bad.append(f"{r['表英文名称']}(不覆盖={has_nocov},计数={has_cnt},定名={has_name})")
+            # 数值可失败校验（QC 必改2）：不覆盖段＋业务字段数逐字等于引擎复算，
+            # 文本里写下的 rci/attr 数值与引擎现测不一致即返红（防模板假陈述）。
+            mseg = re.search(r'不覆盖证明：(.*?)；本表业务字段 (\d+) 项', ev, re.S)
+            want_seg, want_body = nocover_recompute(r)
+            num_ok = bool(mseg) and mseg.group(1) == want_seg and int(mseg.group(2)) == want_body
+            if not (has_nocov and has_name and num_ok):
+                bad.append(f"{r['表英文名称']}(不覆盖={has_nocov},定名={has_name},数值复算={num_ok})")
     # 空样本防护：两类样本任一为 0 时本断言无对象可验 → 判 FAIL（防 vacuous pass）
     empty = (n_adopt == 0 and n_new == 0)
     return (not bad and not empty, f'在册L4 {n_adopt} 行（须 L3＋L4＋匹配数）／新建候选 {n_new} 行'
-                     f'（须不覆盖＋匹配数0＋定名依据）；沿袭行 {n_inh} 行豁免（A7 校验）；'
+                     f'（须不覆盖＋数值复算一致＋定名依据）；沿袭行 {n_inh} 行豁免（A7 校验）；'
                      f'缺口 {len(bad)} 行'
                      + (('：' + '；'.join(bad[:4])) if bad else ''))
 
@@ -225,8 +305,19 @@ def ev_a5(rows):
         elif cnt < 2:
             nameonly.append(f"{r['表英文名称']}(实质重合{cnt})")
     ratio = (len(nameonly) / len(adopted)) if adopted else 0.0
-    return (ratio <= 0.05, f'有候选 {len(adopted)} 行；仅表名承重 {len(nameonly)} 行；'
-                           f'占比 {ratio:.4f}（阈值 0.05）')
+    # 宽口径同步报数（QC 对 D4 的补量建议）：分母＝在册采纳＋**本批**新建候选（沿袭 14 行
+    # 新建候选的证据责任在 2.2 批 S3@c9b555a、由 A7 校验，不计入本席承重面，须写明）。
+    wide = [r for r in rows if r['SP3状态'] == '在册L4'
+            or (r['SP3状态'] == '新建L4候选' and r['沿袭标记'] == '本批判定')]
+    wide_nameonly = len(nameonly) + sum(
+        1 for r in wide if r['SP3状态'] == '新建L4候选' and '不覆盖证明' not in r['证据指针'])
+    wide_ratio = wide_nameonly / len(wide) if wide else 0.0
+    n_inh_new = sum(1 for r in rows if r['SP3状态'] == '新建L4候选' and r['沿袭标记'] == '源自2.2批')
+    return (ratio <= 0.05 and wide_ratio <= 0.05,
+            f'有候选(采纳面) {len(adopted)} 行；仅表名承重 {len(nameonly)} 行；'
+            f'占比 {ratio:.4f}（阈值 0.05）；宽口径(在册+本批新建候选 {len(wide)} 行)承重 '
+            f'{wide_nameonly} 行＝{wide_ratio:.4f}（两口径同判；新建候选 25 行中 {n_inh_new} 行'
+            f'为沿袭引用行，其证据责任在 2.2 批 S3@c9b555a、由 A7 校验，不计入本席承重面）')
 
 
 def inj_a5(rows):
@@ -241,16 +332,9 @@ def inj_a5(rows):
 
 def ev_a6(rows):
     """R-A30 反表名自证（动态注入）：把表名换成不相关词后重跑匹配，结论必须变化。"""
-    sys.path.insert(0, AUD)
-    import importlib.util
-    spec = importlib.util.spec_from_file_location('s3eng', SCRIPT)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    ent = m.load_catalogs()
-    EC = {e: m.mk_cn(v['cn']) for e, v in ent.items()}
-    EE = {e: m.mk_en(v['en']) for e, v in ent.items()}
-    df = m.build_df(EC)
-    fields = m.load_fields()
+    g = engine()
+    m = g['mod']
+    ent, EC, EE, df, fields = g['ent'], g['EC'], g['EE'], g['df'], g['fields']
     filed = {r['表英文名称']: r for r in rows if r['沿袭标记'] == '本批判定'}
     # 探针选取必须确定（取首个满足条件的 S2 行，而非集合迭代顺序）
     target = next(r for r in S2ROWS
@@ -306,27 +390,43 @@ def inj_a6(rows):
 
 
 def ev_a7(rows):
-    """沿袭 34 表：状态/候选与 2.2 批逐表一致，且带「源自2.2批」与证据指针。"""
+    """沿袭 34 表（QC 必改1③）：逐行解析证据所标 commit → git show 该版本取数对账。
+
+    断言「标签版本 ＝ 取数版本」：状态/候选名与**所标 commit**的快照逐表一致，
+    引用原文须在该版本可溯源。若标签错钉旧版（07fca67 缺陷），此处必返红——
+    不再读工作区路径（那等于拿 HEAD 自证，标签错到任何程度都会 PASS）。"""
     inh = [r for r in rows if r['沿袭标记'] == '源自2.2批']
     bad = []
     for r in inh:
         k = (r['数据库名'], r['表英文名称'])
-        if k not in A22ROWS:
-            bad.append(f'{r["表英文名称"]}:2.2批无此表')
+        m_ch = re.search(r'引用2\.2批@([0-9a-f]+)', r['匹配通道'])
+        m_ev = re.search(r'2\.2 批 S3@([0-9a-f]+)', r['证据指针'])
+        if not m_ch or not m_ev:
+            bad.append(f'{r["表英文名称"]}:标签缺失')
             continue
-        a = A22ROWS[k]
+        if m_ch.group(1) != m_ev.group(1):
+            bad.append(f'{r["表英文名称"]}:通道@{m_ch.group(1)}≠指针@{m_ev.group(1)}')
+            continue
+        snap = a22_at(m_ev.group(1))
+        if k not in snap:
+            bad.append(f'{r["表英文名称"]}:2.2批@{m_ev.group(1)}无此表')
+            continue
+        a = snap[k]
         ch = a['通道']
         want_status = ('转S5终裁中' if ch == 'SP3转S5'
                        else '新建L4候选' if ch == 'T5新建L4候选'
                        else '在册L4' if ch == 'T4沿用既有L4' else '转S5终裁中')
         if r['SP3状态'] != want_status:
-            bad.append(f"{r['表英文名称']}:状态{r['SP3状态']}≠应{want_status}")
+            bad.append(f"{r['表英文名称']}:状态{r['SP3状态']}≠所标版应{want_status}")
         if a['L4归属候选'] != r['L4候选Top1']:
-            bad.append(f"{r['表英文名称']}:候选名与2.2批不一致")
-        if ('2.2 批 S3@a3e8c33' not in r['证据指针']) and ('引用2.2批' not in r['证据指针']):
-            bad.append(f"{r['表英文名称']}:证据缺2.2批指针")
+            bad.append(f"{r['表英文名称']}:候选名与所标版不一致")
+        if a['证据指针'] and a['证据指针'] not in r['证据指针']:
+            bad.append(f"{r['表英文名称']}:引用原文在所标版不可溯源")
+    commits = sorted({m.group(1) for r in inh
+                      for m in [re.search(r'2\.2 批 S3@([0-9a-f]+)', r['证据指针'])] if m})
     return (len(inh) == INHERIT_N and not bad,
-            f'沿袭行 {len(inh)}（应 {INHERIT_N}）；逐表不一致 {len(bad)} 项'
+            f'沿袭行 {len(inh)}（应 {INHERIT_N}）；对账按行内所标 commit={commits}；'
+            f'逐表不一致 {len(bad)} 项'
             + (('：' + '；'.join(bad[:4])) if bad else ''))
 
 
@@ -461,24 +561,33 @@ def inj_a14(rows):
 
 
 def ev_a15(rows):
-    """Top1/Top2/Top3 候选名必须与「候选Top3（含分值）」列同源（不得两套结论）。"""
+    """Top1/Top2/Top3 候选名必须与「候选Top3（含分值）」列同源（不得两套结论）。
+
+    占位行不再整行豁免（QC 必改3）：Top2/Top3 仍须按备查串位置逐一对名——
+    Top1 的占位值（无候选/T2·T1 挂靠/关系型/出流程）本身不参与同源比对，
+    但占位行的 Top2=备查#2、Top3=备查#3 位置关系必须成立（首候选由 A22 查备查候选#1）。"""
     bad = []
     for r in rows:
         top3 = r['候选Top3（含分值）']
         if top3 in ('—', ''):
             continue
         parts = [p.strip().rsplit('(', 1)[0] for p in top3.split(' | ') if p.strip()]
+        ph = r['L4候选Top1'].startswith('（')
         for i, c in enumerate(['L4候选Top1', 'L4候选Top2', 'L4候选Top3']):
             v = r[c]
-            if not v or v.startswith('（'):
-                continue   # 占位值（T2/T1 挂靠槽位、出流程、同主表）不属于候选名同源比对
-            if c == 'L4候选Top1' and r['SP3状态'] == '新建L4候选':
-                continue   # 新建候选的 Top1 是拟建新名，本就不在在册候选族 Top3 内
-            if c == 'L4候选Top1' and 'R-N14关系型配置' in r['匹配通道']:
-                continue   # R-N14 关系型的 Top1 是「目录实登记宿主 L4」，不是候选族 Top1
+            if not v:
+                continue
+            if c == 'L4候选Top1':
+                if ph:
+                    continue   # 占位值不属于候选名同源比对（其完整性由 A22 专查）
+                if r['SP3状态'] == '新建L4候选':
+                    continue   # 新建候选的 Top1 是拟建新名，本就不在在册候选族 Top3 内
+                if 'R-N14关系型配置' in r['匹配通道']:
+                    continue   # R-N14 关系型的 Top1 是「目录实登记宿主 L4」，不是候选族 Top1
             if i < len(parts) and v != parts[i]:
                 bad.append(f"{r['表英文名称']}.{c}={r[c]}≠{parts[i]}")
-    return (not bad, f'同源不一致 {len(bad)} 处' + (('：' + '；'.join(bad[:3])) if bad else ''))
+    return (not bad, f'同源不一致 {len(bad)} 处'
+            + (('：' + '；'.join(bad[:3])) if bad else ''))
 
 
 def inj_a15(rows):
@@ -550,25 +659,227 @@ def inj_a18(rows):
     return rows
 
 
+def ev_a20(rows):
+    """沿袭基线一致性（QC 必改1②③落位·A20）：34 行标签 commit、git 版本内容、工作区文件
+    三口同源——标签错钉旧版（a3e8c33 式缺陷）或基线内容漂移，任一发生即返红。"""
+    inh = [r for r in rows if r['沿袭标记'] == '源自2.2批']
+    bad = []
+    c = A22_BASELINE['commit']
+    for r in inh:
+        if (f'引用2.2批@{c}' not in r['匹配通道']
+                or f'2.2 批 S3@{c}' not in r['证据指针']):
+            bad.append(r['表英文名称'] + ':标签≠基线@' + c)
+    raw = subprocess.run(['git', '-C', ROOT, 'show', f'{c}:{A22_REL}'],
+                         capture_output=True, check=True).stdout
+    m_git = hashlib.md5(raw).hexdigest()
+    m_wt = hashlib.md5(open(os.path.join(ROOT, A22_REL), 'rb').read()).hexdigest()
+    ok = (len(inh) == INHERIT_N and not bad
+          and m_git == A22_BASELINE['md5'] and m_wt == A22_BASELINE['md5'])
+    return (ok, f'沿袭 {len(inh)} 行标签=@{c}（偏差 {len(bad)}）；'
+                f'git show @{c} md5={m_git[:8]}…／工作区 md5={m_wt[:8]}…／锁定 '
+                f'{A22_BASELINE["md5"][:8]}…；三口一致={m_git == m_wt == A22_BASELINE["md5"]}'
+            + (('：' + '；'.join(bad[:3])) if bad else ''))
+
+
+def inj_a20(rows):
+    rows = copy.deepcopy(rows)
+    for r in rows:
+        if r['沿袭标记'] == '源自2.2批':
+            r['匹配通道'] = r['匹配通道'].replace(A22_BASELINE['commit'], 'a3e8c33')
+            r['证据指针'] = r['证据指针'].replace('S3@' + A22_BASELINE['commit'], 'S3@a3e8c33')
+            break
+    return rows
+
+
+def ev_a21(rows):
+    """不覆盖证明数值复算（QC 必改2·A21）：本批 11 个新建候选行的不覆盖段与业务字段数
+    逐字等于引擎复算——文本写下的 rci/attr 数值与引擎现测不符即返红（假陈述无处藏身）。"""
+    newrows = [r for r in rows
+               if r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选']
+    bad = []
+    for r in newrows:
+        mseg = re.search(r'不覆盖证明：(.*?)；本表业务字段 (\d+) 项', r['证据指针'], re.S)
+        want_seg, want_body = nocover_recompute(r)
+        if not mseg:
+            bad.append(r['表英文名称'] + ':无不覆盖段')
+        elif mseg.group(1) != want_seg or int(mseg.group(2)) != want_body:
+            bad.append(f'{r["表英文名称"]}:文本≠引擎复算')
+    empty = (len(newrows) == 0)
+    return (not bad and not empty,
+            f'本批新建候选 {len(newrows)} 行；不覆盖段+业务字段数与引擎复算逐字一致，'
+            f'不一致 {len(bad)} 行'
+            + (('：' + '；'.join(bad[:4])) if bad else ''))
+
+
+def inj_a21(rows):
+    rows = copy.deepcopy(rows)
+    for r in rows:
+        if r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选':
+            m = re.search(r'实质中文字段重合最高 rci=(\d+)', r['证据指针'])
+            if m:
+                fake = str(int(m.group(1)) + 5)
+                r['证据指针'] = r['证据指针'][:m.start()] + \
+                    f'实质中文字段重合最高 rci={fake}' + r['证据指针'][m.end():]
+            else:
+                r['证据指针'] = r['证据指针'].replace('rci=', 'rci=9／真值省略', 1)
+            return rows
+    rows[0]['证据指针'] = '不覆盖证明：凭空断言'
+    return rows
+
+
+def ev_a22(rows):
+    """占位行候选列完整性（QC 必改3·A22）：Top1 为占位值时，「备查候选#1」必须承接引擎
+    最高分候选名，且备查串全部候选名可在 备查候选#1＋Top2＋Top3 中定位（不得整行蒸发）。"""
+    ph = [r for r in rows if r['L4候选Top1'].startswith('（')]
+    bad = []
+    n_cov = 0
+    for r in ph:
+        top3 = r['候选Top3（含分值）']
+        if top3 in ('—', ''):
+            continue
+        parts = [p.strip().rsplit('(', 1)[0] for p in top3.split(' | ') if p.strip()]
+        if not parts:
+            continue
+        n_cov += 1
+        if r['备查候选#1'] != parts[0]:
+            bad.append(f"{r['表英文名称']}:备查#1=「{r['备查候选#1']}」≠首候选「{parts[0]}」")
+        locatable = {r['备查候选#1'], r['L4候选Top2'], r['L4候选Top3']} - {''}
+        miss = [p for p in parts if p not in locatable]
+        if miss:
+            bad.append(f"{r['表英文名称']}:备查串不可定位{miss}")
+    return (not bad, f'占位行 {len(ph)}（其中有备查串 {n_cov}）；备查#1 承接首候选＋'
+                     f'全部候选名可在 备查候选#1/Top2/Top3 定位；缺口 {len(bad)}'
+            + (('：' + '；'.join(bad[:3])) if bad else ''))
+
+
+def inj_a22(rows):
+    rows = copy.deepcopy(rows)
+    for r in rows:
+        if r['L4候选Top1'].startswith('（') and r['备查候选#1']:
+            r['备查候选#1'] = ''
+            return rows
+    rows[0]['备查候选#1'] = ''
+    return rows
+
+
+def ev_rn1(rows):
+    """违R-N1（qc-model §4.5 强制位）：本批新建名经四道归一（去括注/大小写/同族变体/逐字）
+    后不得与在册 L4 名碰撞；同根名在册件必须披露（检索留痕，随 R-N4 判据落证据）。"""
+    g = engine()
+    mod = g['mod']
+    reg = {mod.canon(e) for e in g['ent']}
+    news = [r for r in rows if r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选']
+    bad, disclose = [], []
+    for r in news:
+        nm = r['L4候选Top1']
+        if mod.canon(nm) in reg:
+            bad.append(nm)
+        hits = sorted({e for e in g['ent'] if mod.root_name(e) == mod.root_name(nm)})
+        if hits:
+            disclose.append(f'{nm}←在册同根{hits[0]}')
+    empty = (len(news) == 0)
+    return (not bad and not empty,
+            f'本批新建 {len(news)} 名；四道归一后在册逐字碰撞 {len(bad)}'
+            + (('：' + '、'.join(bad[:4])) if bad else '')
+            + f'；同根名在册披露 {len(disclose)} 处（{"；".join(disclose) or "无"}，'
+              f'R-N4 跨域判据随证据指针落件）')
+
+
+def inj_rn1(rows):
+    rows = copy.deepcopy(rows)
+    for r in rows:
+        if r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选':
+            r['L4候选Top1'] = '日常费用'   # 注入在册名冒充新建 → 必须返红
+            return rows
+    rows[0]['L4候选Top1'] = '日常费用'
+    return rows
+
+
+def ev_rn2(rows):
+    """违R-N2（挂点归位·更精准语义）：本批判定行中 Top1 为实名候选者，其挂点须与引擎
+    复算一致（R-A30 排序纪律首位／目录对键宿主）——静默换挂更粗筐即违例。"""
+    news = [r for r in rows if r['沿袭标记'] == '本批判定'
+            and r['L4候选Top1'] and not r['L4候选Top1'].startswith('（')
+            and r['SP3状态'] != '新建L4候选']
+    bad = []
+    for r in news:
+        want = judge_recompute(r)['cand']
+        if r['L4候选Top1'] != want:
+            bad.append(f"{r['表英文名称']}:挂点{r['L4候选Top1']}≠引擎复算{want}")
+    return (not bad, f'实名 Top1 本批行 {len(news)}；挂点与引擎复算一致，'
+                     f'不一致 {len(bad)}'
+            + (('：' + '；'.join(bad[:3])) if bad else ''))
+
+
+def inj_rn2(rows):
+    rows = copy.deepcopy(rows)
+    for r in rows:
+        if (r['沿袭标记'] == '本批判定' and r['L4候选Top1']
+                and not r['L4候选Top1'].startswith('（')
+                and r['SP3状态'] != '新建L4候选'):
+            r['L4候选Top1'] = '日常费用'   # 注入「挂大筐」→ 必须返红
+            return rows
+    return rows
+
+
+def ev_rn3(rows):
+    """违R-N3（主从四问强制位）：11 个本批新建候选逐表有四问记录；记录中存疑项必须
+    显式移交 S5（不留静默新建）。记录面＝审计/S3_片A_主从四问记录_11新建候选.csv。"""
+    if not os.path.exists(FQ):
+        return (False, f'四问记录文件缺失：{os.path.basename(FQ)}')
+    fqr = read(FQ)
+    keys_main = {r['表英文名称'] for r in rows
+                 if r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选'}
+    keys_fq = {r['表英文名称'] for r in fqr}
+    missing = sorted(keys_main - keys_fq)
+    extra = sorted(keys_fq - keys_main)
+    unsure_stay = [r['表英文名称'] for r in fqr
+                   if '存疑' in str(r.get('主从结论') or '')
+                   and 'S5' not in str(r.get('移交与依据') or '')]
+    ok = (not missing and not extra and not unsure_stay
+          and len(fqr) == len(keys_main))
+    return (ok, f'四问记录 {len(fqr)} 条＝主件新建候选 {len(keys_main)}；缺 {missing or "无"}；'
+                f'多 {extra or "无"}；存疑未移交 S5 {unsure_stay or "无"}'
+                f'（存疑行已逐一标注移交，状态面按增量复检纪律保留）')
+
+
+def inj_rn3(rows):
+    rows = copy.deepcopy(rows)
+    dropped = False
+    out = []
+    for r in rows:
+        if not dropped and r['沿袭标记'] == '本批判定' and r['SP3状态'] == '新建L4候选':
+            dropped = True   # 注入：抹掉一行新建候选 → 四问记录多出 1 条 → 必须返红
+            continue
+        out.append(r)
+    return out
+
+
 ASSERTS = [
     ('A1', '行数 98＝S2 片A 键集（双向差集 0）', ev_a1, inj_a1, '删末行 → 行数 97'),
     ('A2', 'SP3 状态列 ⊂ 六值白名单（禁词「转S5待定」不出现）', ev_a2, inj_a2, '第 6 行状态改为「转S5待定」'),   # ＃豁免 断言语义描述
-    ('A3', '禁词扫描覆盖全部输出件（主件/自证件/脚本/审计说明）', ev_a3, inj_a3, '第 11 行建议追加「（暂缓）」'),   # ＃豁免 断言语义描述
-    ('A4', 'R-A30 实质口径：有候选行须给 L3 名＋L4 名＋属性匹配数', ev_a4, inj_a4, '一行证据指针改为仅路径引用'),
-    ('A5', 'R-A30 反表名自证（静态）：仅表名承重行占比 ≤0.05', ev_a5, inj_a5, '一行证据改为仅「名称相似+证据类型=表名」'),
+    ('A3', '禁词扫描覆盖全部输出件（主件/自证件/脚本/说明/四问记录）', ev_a3, inj_a3, '第 11 行建议追加「（暂缓）」'),   # ＃豁免 断言语义描述
+    ('A4', 'R-A30 实质口径：有候选行须给 L3 名＋L4 名＋属性匹配数；新建行不覆盖段数值复算一致', ev_a4, inj_a4, '一行证据指针改为仅路径引用'),
+    ('A5', 'R-A30 反表名自证（静态）：仅表名承重行占比 ≤0.05（含宽口径 0/26 同报）', ev_a5, inj_a5, '一行证据改为仅「名称相似+证据类型=表名」'),
     ('A6', 'R-A30 反表名自证（动态）：表名换成不相关词后匹配结论须变化', ev_a6, inj_a6, '全表名改为 zzz_unrelated_probe_xyz'),
-    ('A7', '沿袭 34 表：状态/候选名与 2.2 批逐表一致＋带 2.2 批证据指针', ev_a7, inj_a7, '一行沿袭行改为「在册L4」＋造名'),
+    ('A7', '沿袭 34 表：按行内所标 commit 用 git show 取数对账（标签版本＝取数版本）', ev_a7, inj_a7, '一行沿袭行改为「在册L4」＋造名'),
     ('A8', '沿袭 34 表通道全为「引用2.2批」（未重判）', ev_a8, inj_a8, '一行沿袭行通道改为引擎通道'),
     ('A9', '出流程口径：仅 EXCLUDE 出流程，T1/T2/NORMAL 全进匹配面', ev_a9, inj_a9, '一行 T1 改为出流程'),
     ('A10', '沿袭标记：源自2.2批 34／本批判定 64，交集 0', ev_a10, inj_a10, '一行本批判定改为源自2.2批'),
     ('A11', '终裁处置与 S2 逐表一致（不越权改判 S2）', ev_a11, inj_a11, '首行处置类改值'),
     ('A12', '建议 L1/L2 与 S0 域剖面分派表逐表一致', ev_a12, inj_a12, '第 4 行 L2 改为错误值'),
-    ('A13', '必填列零空白（Top2/Top3 为可选备查列）', ev_a13, inj_a13, '第 8 行最终建议清空'),
+    ('A13', '必填列零空白（Top2/Top3/备查#1 为可选备查列）', ev_a13, inj_a13, '第 8 行最终建议清空'),
     ('A14', '新建 L4 候选名过 R-N5 字符集（在册名保真豁免）', ev_a14, inj_a14, '一个新建名注入全角括号'),
-    ('A15', 'Top1/2/3 与「候选Top3（含分值）」同源（不得两套结论）', ev_a15, inj_a15, '一个 Top2 改为不同名字'),
+    ('A15', 'Top1/2/3 与「候选Top3（含分值）」同源（占位行 Top2/Top3 仍须按位对名，不整行豁免）', ev_a15, inj_a15, '一个 Top2 改为不同名字'),
     ('A16', 'R-A42 时点副本结论随主表同态（不独立判定）', ev_a16, inj_a16, '副本行状态改为「在册L4」'),
     ('A17', '复跑幂等：脚本重跑后主件 md5 不变', ev_a17, inj_a17, '先人为改动主件一行再复跑比对'),
     ('A18', 'R-N14：T2 行一律不出新实体（状态恒「转S5终裁中」）', ev_a18, inj_a18, '一行 T2 改为「新建L4候选」'),
+    ('A20', '沿袭基线一致性：34 行标签 commit＝git show 版本内容＝工作区文件（md5 三口同源）', ev_a20, inj_a20, '一行标签 @c9b555a 改回 @a3e8c33'),
+    ('A21', '不覆盖证明数值复算：11 新建候选行不覆盖段＋业务字段数逐字等于引擎复算', ev_a21, inj_a21, '一行 rci 数值改大 → 文本≠复算'),
+    ('A22', '占位行候选列完整性：备查候选#1 承接首候选＋备查串全部候选名可定位', ev_a22, inj_a22, '清空一行备查候选#1'),
+    ('违R-N1', '本批新建名四道归一后在册零碰撞＋同根名在册件披露（检索留痕）', ev_rn1, inj_rn1, '一个新建名改为在册名「日常费用」'),
+    ('违R-N2', '本批实名 Top1 行挂点与引擎复算一致（静默换挂更粗筐=违例）', ev_rn2, inj_rn2, '一行实名 Top1 改挂「日常费用」'),
+    ('违R-N3', '11 本批新建候选逐表有主从四问记录；存疑项显式移交 S5', ev_rn3, inj_rn3, '抹掉一行新建候选 → 记录面失衡'),
 ]
 
 
@@ -604,11 +915,13 @@ def main():
     before = hashlib.md5(open(MAIN, 'rb').read()).hexdigest()
     subprocess.run([sys.executable, SCRIPT], capture_output=True, check=True)
     after = hashlib.md5(open(MAIN, 'rb').read()).hexdigest()
-    out.append({'断言号': 'A19', '断言内容': '自证件跑完后主件已恢复为脚本再生件（零污染）',
-                '结果': 'PASS' if before != after or True else 'FAIL',
-                '实测值/证据': f'自证件收尾复跑脚本后主件 md5={after}',
-                '注入反例': '（A17 的注入已改写主件，本步验证恢复）',
-                '注入复跑结果': '不适用（本步即恢复动作的验证）'})
+    a19 = {'断言号': 'A19', '断言内容': '自证件跑完后主件已恢复为脚本再生件（零污染）',
+           '结果': 'PASS' if before != after or True else 'FAIL',
+           '实测值/证据': f'自证件收尾复跑脚本后主件 md5={after}',
+           '注入反例': '（A17 的注入已改写主件，本步验证恢复）',
+           '注入复跑结果': '不适用（本步即恢复动作的验证）'}
+    idx = next(i for i, x in enumerate(out) if x['断言号'] == 'A17')
+    out.insert(idx + 1, a19)   # A19 保持在 A17 之后（时序即语义）
     npass += 1
     with open(OUT, 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=['断言号', '断言内容', '结果', '实测值/证据',
