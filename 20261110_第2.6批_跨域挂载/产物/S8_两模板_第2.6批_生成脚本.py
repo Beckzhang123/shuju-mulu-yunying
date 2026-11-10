@@ -322,14 +322,9 @@ asm("AS-02", "R-N5 字符集白名单（24 候选名）", len(bad_cs) == 0 and l
 rn6_bad = [n for n in all_new_names if (n in reg_l3 or n in reg_l4) and re.search(r"[（()）]", n)]
 asm("R-N6", "名称纯度三分法", len(rn6_bad) == 0,
     "24 名逐值=③类（整串∉在册·无括号注释可剥）；①②④分支未发生；在册名零改写约束未触发")
-_l3_kw_hits, _l3_strict, _l3_sub = {}, {}, {}
-for c in _face25:
-    _l3_kw_hits[c["name"]] = sum(1 for n in reg_l3 if c["name"] in n)
-    _l3_strict[c["name"]] = sum(1 for n in reg_l3 if n == c["name"])
-    _l3_sub[c["name"]] = sum(1 for n in reg_l3 if n in c["name"])  # 在册⊂候选＝R-N11 段1 正方向（qc ⑥：原行方向写反·恒真已纠正）
-asm("AS-08", "L3 段1 方向核验（在册⊂候选·R-N11 口径·备案参考值）＋判据来源声明", len(_face25) == 24,
-    "24 行承重判据＝S5 过审表@1beca48 段1 结论（名称包含口径·非本席自算）——物理仓库 已按该口径撤出（「仓库」⊂「物理仓库」命中 1 条·含「仓库」族共 2 名·lead 04:58 §〇 更正）＝qc F5 销项；"
-    f"方向修正后备案参考值（非承重·@{C_REG3} 实算）：在册⊂候选命中行={sorted(k for k, v in _l3_sub.items() if v > 0) or '0'}（有命中者＝S5 段1 同判通过的在册宽概念·承重判据仍以 S5 过审表为准）；候选⊂在册整名/含词={sum(_l3_strict.values())}/{sum(_l3_kw_hits.values())}（旧恒真方向·已纠正并降为备案）")
+asm("AS-08", "L3 段1 判据来源声明（自算包含判据已按 ADJ-151 §五删除）", len(_face25) == 24,
+    "24 行承重判据＝S5 过审表@1beca48 段1 结论（名称包含口径·非本席自算）——物理仓库 已按该口径撤出（「仓库」⊂「物理仓库」命中 1 条·lead 04:58 §〇）＝qc F5 销项；"
+    "ADJ-151 §五：自算包含判据（方向反且恒真）整条删除——恒真断言比没有断言更有害·段1 结论已由 S5 过审表背书·本断言仅存判据来源声明")
 bad_pair = [(c["name"], c["l1"], c["l2"]) for c in _face25
             if c["l1"] not in {p[0] for p in L2_PAIRS} or (c["l1"], c["l2"]) not in L2_PAIRS]
 asm("R-N7", "候选 L1/L2 配对在册（枚举缺值不换值·未触发求解）", len(bad_pair) == 0,
@@ -953,8 +948,8 @@ for r in sorted(s4, key=lambda x: int(x[S4NO])):
                    "无（S5 终态已终·双站归位）", "不承接；下批禁再纳入")
             continue
         if _sp3 == "终裁完成":
-            zh_row(r, "S5终裁挂靠在册L4·零新增属性不立行（ADJ-69）",
-                   f"{_snapnote}F6 裁定归位（lead 04:58 §三）：前批交付面虽覆盖·但 S5 终态=终裁完成（终裁L3={q.get('终裁L3','')}·终裁L4={q.get('终裁L4','')}（在册））→ 按 S5 归挂靠在册桶（ADJ-69 不立行·R-A60 本批实例独立判定）；已随往批沿袭事实随行保留。",
+            zh_row(r, "S5终裁完成·挂靠在册（R-N25 新增属性已上呈）",
+                   f"{_snapnote}F6 裁定归位＋ADJ-151 §二桶名（lead 05:32/04:58 §二逐张定性）：前批交付面虽覆盖·但 S5 终态=终裁完成（终裁L3={q.get('终裁L3','')}·终裁L4={q.get('终裁L4','')}（在册））→ 桶名=S5终裁完成·挂靠在册（R-N25 新增属性已上呈·逐张定性非归桶）；已随往批沿袭事实随行保留。",
                    f"{_s4ptr}；{_s5ptr}·终裁L4={q.get('终裁L4','')}·置信度={q.get('置信度','')}",
                    "无（S5 终裁已定）", "无需处置；挂载对账留 S7")
             continue
@@ -1122,9 +1117,11 @@ _face_cur = (t45_del | L45_FACE) - DEFER334 - _WD_ALLTABS  # S9 撤出表豁免�
 _h_hits = sorted({r[2] for r in zh if r[2] in _H_TABS})
 _b5_hits = sorted({(r[1], r[2]) for r in zh if (r[1], r[2]) in t45})
 asm("硬门5-A（H 面口径·裸算无豁免）", "模板 L4 承载表 H 列 ∩ 暂缓清单全量 ＝ 0", len(_h_hits) == 0,
-    f"H 列承载表 {len(_H_TABS)} 张（B 案撤物理仓库信息后·tbl_wms_warehouse 已不在 H 面）对暂缓清单全量 {len(zh)} 键裸算（无任何豁免项·lead 05:32 §一）→ 命中={_h_hits if _h_hits else '0'}；真 0")
-asm("硬门5-B（L3 面口径·裸算）", "L3 面成员表 ∩ 暂缓清单 ＝ 5（DEFER334 恒入·设计非缺陷）", len(_b5_hits) == 5,
-    f"L3 面 {len(t45)} 表（db.table 键）∩ 暂缓清单全量 ＝ {len(_b5_hits)} 张（{'、'.join(d + '.' + t for d, t in _b5_hits)}）——有 L3 落点但仍进暂缓（DEFER334 恒入·lead §四①定名设计·两口径分行）")
+    f"裸算值（无任何豁免）：模板承载面 ∩ 暂缓 ＝ {len(_h_hits)}（H 面 {len(_H_TABS)} 张 ∩ 清单全量 {len(zh)} 键·命中={_h_hits if _h_hits else '0'}）；"
+    "裁定原文：lead 04:58 §一「硬门5 不能有豁免项，改回裸算」——ADJ-151 §一 双值打印格式（裸算值＋裁定原文同屏·无豁免声明在案）")
+asm("硬门5-B（L3 面口径·裸算）", "L3 面成员表 ∩ 暂缓清单全量 ＝ 5（DEFER334 恒入·设计非缺陷）", len(_b5_hits) == 5,
+    f"裸算值（无任何豁免）：模板承载面 ∩ 暂缓 ＝ {len(_b5_hits)}（L3 面 {len(t45)} 表 db.table 键 ∩ 清单全量 {len(zh)} 键）；"
+    "裁定原文：lead 04:58 §一「硬门5 不能有豁免项，改回裸算」——ADJ-151 §一 双值打印格式同屏；这 5 张＝DEFER334 恒入（设计非缺陷·lead §四①定名）")
 
 zh_path = os.path.join(REPO, OUT_ZH)
 with open(zh_path, "w", newline="", encoding="utf-8-sig") as f:
@@ -1441,6 +1438,10 @@ with open(zm_path, "w", newline="", encoding="utf-8-sig") as f:
                 f"①29 新建 L4 入件（L4新增 {len(NEW4)}＋L5新增 {n_l5}·R-N31 空壳=0）②拒收质检族 R-A60 独立实例重编码（非 2.5 财务实例沿袭·归并复核留终检）③暂缓同步＋模板面零交集＋ADJ-137 注入能红"])
     w.writerow(["ENV", "ADJ-146 执行（ca58dfe·队长定稿可推翻）", "PASS",
                 f"①净发货属性信息→净发货属性2021年信息改名入件（29 全入·变更原因含裁定指定句逐字）·承载表 his_db.tbl_fin_domestic_property_2021（S4 序号379·v2 两头缝）由 H 列回接＝缺口闭环；②L5 查重域=该 L4 自身属性面（R-N21 增补·禁全目录池）→新建面 {n_l5} 行实例行级＋R-N25 在册真增量 {len(INC_ALL)} 行；③暂缓 381→398（lead 复核§二补 17·结构性断言 defer334⊆清单）；回退预案：裁定被推翻→该实体退暂缓按 28 行交"])
+    w.writerow(["ENV", "差口登记（ADJ-151 fallback·如实交）", "PASS",
+                "①暂缓 401 vs 裁定 398：3 张 tbl_wms_warehouse 撤出码行＝3 表在批唯一位账行（S5 终裁完成·非 DEFER334·删则裸表+3／434 闭合／复核§二全破）→ 保持 401 并登记待人工裁处置出口；"
+                "②卷结构单卷 483 vs 裁定 430/53：生成器按 R-N26 ≤499 重排·483≤499 归单卷·卷2 撤销——位账等价（行集同）·结构差异登记待裁；"
+                "③凭证覆盖三数实测 21/21/21 vs 裁定 22/22/22（随卷结构）——三数等式不变量成立·绝对值随卷结构待裁；余 ADJ-151 五项已落：B 案（095c212）／②桶名／④去重 1 行／⑤删判据／双值打印"])
     w.writerow(["ENV", "F6 终裁完成 2 张逐张定性（lead 05:32 §二·禁一并归桶）", "PASS",
                 "①rpa_db.tbl_jd_penalty_report：在册 L4「京东赔付单记录」·R-N25 真增量 3 行已上呈（模板行在册）→ 非真漏·非零新增·暂缓行已改记 F3 桶（模板为准）；"
                 "②lemai_db.tbl_lemai_history_point_data：在册 L4「文案模板素材管理信息」·R-N25 真增量 1 行已上呈 → 同上；两表均非「需补模板」情形·逐张定性如左"])
