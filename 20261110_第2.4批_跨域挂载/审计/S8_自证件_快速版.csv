@@ -1,6 +1,6 @@
 ﻿断言编号,断言名称,判定,说明/证据
 P1,输入基线=派发单③六 commit,PASS,e7ad724；9b212cc；2af33a5；c27c02c；6dd472e；07fca67
-P1,S3片BC入库状态实查,PASS,git log 实查=已入库 341be61→按父单SP7口径计入
+P1,S3片BC入库状态实查（钉交付时点）,PASS,交付时点(b781498 @2026-11-10 16:00:51 +0800) 片BC 无 commit → 126 表列差口（未计入）；341be61 于 16:15:17 入库，晚于本单基线，本单不重跑归类，下批按 E11 处理（判定=commit_time 比较·确定性·与跑批时刻无关）
 AS-01,S1 基线闭合复算,PASS,"S1@9b212cc 数据行=4249（派发基线 4,249＋暂缓3）"
 AS-16,S3片A 判据解析覆盖率,PASS,98 行全表扫·SP3状态/沿袭标记未解析=0（R-N29 双格式全表扫）
 AS-16,S2片B/C 行数与键可解析,PASS,片B=56 片C=70（派发③ 56/70）
@@ -12,6 +12,7 @@ AS-02,R-N5 候选名字符集,PASS,11 候选名全过 ^[一-龥A-Za-z0-9_]+$（�
 R-N6,候选名 R-N6 四分支分类,PASS,零售营销费用及目标:③；品牌营销方向费用及目标:③；品牌市场营销预算填报:③；产品营销方向费用及目标:③；品牌建设方向费用及目标:③；项目发起OA审批流程表:③；市场营销立项目标自定义指标值表:③；报价单主表:③；报价单达人类:③；bip汇率详情:③；工作日节假日日期表:③
 AS-08,同名预检（在册∪已申请）,PASS,11 候选 vs 在册L4(3040名·业务目录.xlsx快照)命中=0；vs 2.1/2.2/2.3批已申请集命中=0（口径=5件模板 F∪被合并∪替代 全名集去重=69名·F列口径去重=69名·分文件 L4L5变更申请_第2.1批_卷1.xlsx:F列15·F∪G∪K15；L4L5变更申请_第2.2批_卷1.xlsx:F列26·F∪G∪K26；L4L5变更申请_第2.2批_卷2.xlsx:F列5·F∪G∪K5；L4L5变更申请_第2.3批_卷1.xlsx:F列10·F∪G∪K10；L4L5变更申请_第2.3批_卷2.xlsx:F列19·F∪G∪K19）；快照 cleanliness 已验（git status clean）
 R-A21,L3 上卷推导=0 行,PASS,11 候选证据列全表扫：614锚点L3/锚点L3/在册路径 未解析命中=0 → 无一携带 L3 锚定结论，不构成 L3 变更行（SP2 终审永交人工；S4 未跑）
+FIX2,片BC×往批交付命中全量盘点（必改2销项）,PASS,"命中 5 行（序号[103, 104, 157, 216, 219]）：mdm_db.asn_deal_pool→L4L5变更申请_第2.3批_卷1.xlsx 行8；mdm_db.asn_deal_pool_ok→L4L5变更申请_第2.3批_卷1.xlsx 行9；retail_pms.asn_deal_pool→L4L5变更申请_第2.3批_卷1.xlsx 行8；shop_ms_se.im_project→L4L5变更申请_第2.2批_卷1.xlsx 行50；shop_ms_se.org_organ→L4L5变更申请_第2.2批_卷1.xlsx 行51；2.3批卷1 行号按文件实测=行8（asn_deal_pool）/行9（asn_deal_pool_ok），qc R2 表所引「行7」实为 executive_standard_attr（勘误）；im_project/org_organ=2.2批卷1 行50/51 与台账 MUL269-01 同向；5 行承接措辞已改「先比对命中即转已交付·禁重复申报」，同名歧义 3 行归属判定留 catalog-lead（R-A54：若实为改名应走重命名）"
 FIX1,同名表全量盘点＋复合键回源,PASS,"同名 4 组全量盘点：片B∩片C 跨文件 2 组（asn_deal_pool,coding_rule）＋片C 内部跨库 2 组（nc_managing_city,nc_org_orgs·mdm_db vs shop_ms_se）；转录一律按(库,表)复合键，禁表英文名单键回源（防御规则沉淀：模板/暂缓清单任何跨件转录同此口径）"
 FIX1,retail_pms.asn_deal_pool 独立回源,PASS,片B侧=已异步单据处理池（归档表）·片C侧=异步单据处理池，两侧互不串值（S2片B@c27c02c 文件行42／S2片C@6dd472e 文件行6）
 FIX1,retail_pms.coding_rule 独立回源,PASS,片B侧 BI=单据编号规则·片C侧 BI=流水号，两侧互不串值（S2片B@c27c02c 文件行18／S2片C@6dd472e 文件行18）
@@ -48,15 +49,16 @@ AS-18,规则引用闭合 R-N29,PASS,已引用——判据全表扫＋双格式�
 AS-18,规则引用闭合 R-N30,PASS,已引用——本站规则 pin=派发单所载 K16@4c261fd；区间新增 23 条已逐条引用/声明不适用（本表）；对 HEAD 规则集只表述「基线登记旧」，不断言「判据面未变」。
 AS-09,幂等 L3变更申请_第2.4批.xlsx,PASS,重存+归一化后逐字节一致（docProps 时钟已固定） md5=c98f9b9a
 AS-09,幂等 L4L5变更申请_第2.4批_卷1.xlsx,PASS,重存+归一化后逐字节一致（docProps 时钟已固定） md5=f1a12d69
-AS-12,产物 md5 回读,PASS,L3变更申请_第2.4批.xlsx=c98f9b9a；L4L5变更申请_第2.4批_卷1.xlsx=f1a12d69；暂缓清单_S8_第2.4批.csv=75f00b71；S8_填写说明_第2.4批.md=16206d97；S8_视图1_目录全景.md=dd343570；S8_视图2_L4×物理表明细.csv=41cacd53
-AS-12,md5 留痕覆盖=8件,PASS,6 件产物见 ENV 产物md5 行；脚本 S8_执行脚本.py=5f364fff（ENV 补全行）；自证件本身自引用不入己，以交付 commit blob 复算为准（qc 口径）
+AS-12,产物 md5 回读,PASS,L3变更申请_第2.4批.xlsx=c98f9b9a；L4L5变更申请_第2.4批_卷1.xlsx=f1a12d69；暂缓清单_S8_第2.4批.csv=149c8b64；S8_填写说明_第2.4批.md=3fb218e0；S8_视图1_目录全景.md=dd343570；S8_视图2_L4×物理表明细.csv=41cacd53
+AS-12,md5 留痕覆盖=8件,PASS,6 件产物见 ENV 产物md5 行；脚本 S8_执行脚本.py=00405062（ENV 补全行）；自证件本身自引用不入己，以交付 commit blob 复算为准（qc 口径）
 AS-09,幂等 S8_视图1_目录全景.md,PASS,重生成逐字节一致
 AS-09,幂等 S8_填写说明_第2.4批.md,PASS,重生成逐字节一致
 AS-09,幂等 暂缓清单,PASS,重生成逐字节一致（utf-8-sig）
 AS-17,结论标签互斥,PASS,「已交付」标签（按暂缓原因分类列判）行必附物理表命中实测指针；「在册L4」仅 S3 终裁行（1 行）；候选行标「候选·未终审」
 AS-08,同名预检留痕,PASS,在册L4=3040·在册L3=614（业务目录.xlsx/业务对象20261105·HEAD blob·cleanliness已验）；已申请集=2.1/2.2/2.3批L4名69个
 ENV,断言库版本,PIN,断言库=05_技能底稿/断言库/README.md@HEAD（AS-01~AS-18 全量逐条跑分，本表即跑分件；同脚本同版本：本脚本随交付 commit 入库）
-ENV,输入基线,PIN,K16@4c261fd｜SP@3ab0dfe｜S0 e7ad724／S1 9b212cc／S2A 2af33a5／S2B c27c02c／S2C 6dd472e／S3A 07fca67｜S3BC=无commit(列差口)
-ENV,产物md5,PIN,L3变更申请_第2.4批.xlsx=c98f9b9abc613548e321213320a84734；L4L5变更申请_第2.4批_卷1.xlsx=f1a12d69638b3a33261252b4b2e4dd56；暂缓清单_S8_第2.4批.csv=75f00b71bfb8358dae730e643f4e76f1；S8_填写说明_第2.4批.md=16206d97dc660ac978e3712270dd4b59；S8_视图1_目录全景.md=dd34357085a08b767555540c7bad7470；S8_视图2_L4×物理表明细.csv=41cacd53f6ef0ace9f8bc8c841215617
-ENV,产物md5补全,PIN,S8_执行脚本.py=5f364fffefdb842e58b9e8d48e955929；S8_自证件_快速版.csv=自引用不入己·以交付 commit blob 复算为准（qc R2 次要5）
+ENV,输入基线,PIN,K16@4c261fd｜SP@3ab0dfe｜S0 e7ad724／S1 9b212cc／S2A 2af33a5／S2B c27c02c／S2C 6dd472e／S3A 07fca67｜S3BC=交付时点无commit（列差口·未计入·与 P1 行同口径）
+ENV,产物md5,PIN,L3变更申请_第2.4批.xlsx=c98f9b9abc613548e321213320a84734；L4L5变更申请_第2.4批_卷1.xlsx=f1a12d69638b3a33261252b4b2e4dd56；暂缓清单_S8_第2.4批.csv=149c8b64af2c905fd12a837473907a13；S8_填写说明_第2.4批.md=3fb218e0f6b24b07a905d1b02c482793；S8_视图1_目录全景.md=dd34357085a08b767555540c7bad7470；S8_视图2_L4×物理表明细.csv=41cacd53f6ef0ace9f8bc8c841215617
+ENV,产物md5补全,PIN,S8_执行脚本.py=0040506276a813f6cb56340943cac2b6；S8_自证件_快速版.csv=自引用不入己·以交付 commit blob 复算为准（qc R2 次要5）
 ENV,R2修订口径,PIN,同名预检已申请集=F∪被合并∪替代全名集（5件模板分文件计数见 AS-08 行）；指针「行N」=CSV 文件行号（表头=行1）＝S3「序号」列+1；S3片BC=交付时点无 commit·未采用 15:42 授权例外·16:15:17 已入库 341be61·下批 E11 重新归类；R1 必改销项=6 单元格复合键重取（见 FIX1 三行），其余 222 行零旁损
+ENV,R3修订口径,PIN,"必改1：P1 片BC 断言钉交付时点（commit_time(触及片BC的commit) vs commit_time(b781498) 比较·与跑批时刻无关·AS-09 跨时刻幂等恢复），ENV 与 P1 同口径「交付时点无 commit·未计入」；必改2：片BC×往批交付命中 5 行（序号见 FIX2）承接措辞改「先按(库,表)与往批交付件比对·命中即转已随往批交付·禁重复申报」，同名歧义 3 行（mdm_db/retail_pms.asn_deal_pool·asn_deal_pool_ok）归属判定留 catalog-lead（台账 MUL269-01 已登 im_project/org_organ 同向）"

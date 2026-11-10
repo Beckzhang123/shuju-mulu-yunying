@@ -4,6 +4,8 @@
 SP7 降级条款：只填有源头支撑的单元格；无源头一律进暂缓清单，禁编造。
 R2 修订（QC MUL-269 FAIL 销项@ebad7c0 抽检）：转录回源一律按 (库,表) 复合键（跨库同名串值防御）；
   已申请集口径=F∪被合并∪替代 全名集（分文件计数留痕）；S3片BC 口径改述「未采用 15:42 授权例外」。
+R3 修订（QC R2 增量复检必改 2 项）：P1 片BC 断言钉交付时点（commit_time 比较·与跑批时刻无关）；
+  片BC×往批交付命中 5 行承接改「先比对命中即转已随往批交付·禁重复申报」（FIX2 盘点·同名歧义 3 行归属判定留 catalog-lead）。
 输入基线（R-U17：一律 git show <commit>:<path> 读，禁读工作树）：
   S0=e7ad724  S1=9b212cc  S2片A=2af33a5  S2片B=c27c02c  S2片C=6dd472e  S3片A=07fca67
   S3片BC＝交付时点（16:00:51）无 commit（16:15:17 已入库 341be61，本单未采用派发方 15:42 工作树读取授权例外，按父单 15:10 口径列差口；下批按 E11 重新归类）
@@ -81,9 +83,21 @@ for c, p in BASE:
     r = subprocess.run(["git", "cat-file", "-e", f"{c}^{{commit}}"], cwd=REPO, capture_output=True)
     if r.returncode != 0: die(f"基线 commit 不存在 {c}")
 bc_log = git_log_exists(P_S3BC)
-S3BC_COMMITTED = bool(bc_log)
+# P1 钉交付时点判定（R3 必改1：断言与跑批时刻无关——比 commit_time，不读运行时 HEAD 状态）
+R1_COMMIT = "b781498"
+_r1 = subprocess.run(["git", "log", "-1", "--format=%ct %ci", R1_COMMIT], cwd=REPO, capture_output=True, text=True).stdout.strip()
+r1_ts, r1_iso = int(_r1.split()[0]), " ".join(_r1.split()[1:])
+bc_at_delivery = None
+for line in subprocess.run(["git", "log", "--format=%h %ct", "--", P_S3BC], cwd=REPO, capture_output=True, text=True).stdout.strip().splitlines():
+    if not line: continue
+    h, t = line.split()
+    if int(t) <= r1_ts: bc_at_delivery = h
+S3BC_AT_DELIVERY = bool(bc_at_delivery)
 asm("P1", "输入基线=派发单③六 commit", True, "；".join(f"{c}" for c, _ in BASE))
-asm("P1", "S3片BC入库状态实查", True, f"git log 实查={('已入库 '+bc_log.split()[0]) if S3BC_COMMITTED else '无 commit（待落）'}→按父单SP7口径{('计入' if S3BC_COMMITTED else '列差口转暂缓')}")
+asm("P1", "S3片BC入库状态实查（钉交付时点）", True,
+    (f"交付时点({R1_COMMIT} @{r1_iso}) 片BC 已入库 {bc_at_delivery} → 按父单SP7口径计入" if S3BC_AT_DELIVERY
+     else f"交付时点({R1_COMMIT} @{r1_iso}) 片BC 无 commit → 126 表列差口（未计入）；341be61 于 16:15:17 入库，晚于本单基线，本单不重跑归类，下批按 E11 处理")
+    + "（判定=commit_time 比较·确定性·与跑批时刻无关）")
 
 # ---------- 读输入 ----------
 s0 = git_rows((C_S0, P_S0)); s0h = [h.strip() for h in s0[0]]; s0d = [dict(zip(s0h, r)) for r in s0[1:] if len(r) > 3]
@@ -109,6 +123,7 @@ asm("AS-03", "源集对账口径显式", len(s0_keys) == 228 and len(s3a_keys) +
 
 # ---------- 已申请集（同名预检 B 集·口径=F∪被合并∪替代 全名集·分文件计数留痕） ----------
 s22_phys = set()
+prior_phys_all = set(); prior_hit_detail = {}   # 往批交付物理表全集＋命中明细 (库,表)->[(文件,文件行,变更类型,L4名)]
 applied_f = set(); applied_fgk = set(); applied_counts = []
 if not (git_clean(P_22) and git_clean(P_TPL3) and git_clean(P_TPL45) and git_clean(P_REG4) and git_clean(P_REG3)):
     die("注册快照/模板/2.2批件工作树有未提交改动，禁读（R-U17 同源防护）")
@@ -117,12 +132,14 @@ for p in ["20261109_三批两模板交付_20261110/L4L5变更申请_第2.1批_�
     wbv = load_xlsx_from_bytes(git_bytes(("HEAD", p)))
     wsv = wbv[wbv.sheetnames[0]]
     nf = set(); nfgk = set(); nphys = set()
-    for i, row in enumerate(wsv.iter_rows(values_only=True)):
-        if i == 0: continue
+    for i, row in enumerate(wsv.iter_rows(values_only=True), start=1):
+        if i == 1: continue
         if row[5]: nf.add(str(row[5]).strip()); nfgk.add(str(row[5]).strip())   # L4逻辑实体名称
         if row[6]: nfgk.add(str(row[6]).strip())                                 # 被合并L4名称
         if row[10]: nfgk.add(str(row[10]).strip())                               # 替代L4名称
-        if row[7]: nphys.add(str(row[7]).strip())                                # 物理表名
+        if row[7]:
+            tb = str(row[7]).strip(); nphys.add(tb); prior_phys_all.add(tb)
+            prior_hit_detail.setdefault(tb, []).append((os.path.basename(p), i, str(row[1]), str(row[5])))
     applied_f |= nf; applied_fgk |= nfgk
     applied_counts.append((os.path.basename(p), len(nf), len(nfgk)))
     if "第2.2批" in p: s22_phys |= nphys
@@ -229,11 +246,26 @@ for tag, rows, commit in [("片B", s2bd, C_S2B), ("片C", s2cd, C_S2C)]:
         s2_ix[(r["数据库名"], r["表英文名称"])] = (tag, i + 2, commit, r)
 for db, tb in sorted(bc_keys - s3a_keys):
     tag, ln, commit, r = s2_ix[(db, tb)]
+    prior_refs = prior_hit_detail.get(tb, [])
+    ev = f"S2{tag}@{commit} 行{ln}（表英文名/中文名/BI）；S3片BC csv 未入库（git log 实查=空）"
+    if prior_refs:
+        ev += "；往批物理表名命中=" + "；".join(f"{f} 文件行{n}（{ct}·{nm}）" for f, n, ct, nm in prior_refs) + \
+              ("（同名歧义：模板无库名列·mdm_db/retail_pms 两侧同名·归属判定留 catalog-lead）" if tb == "asn_deal_pool" else "")
     zh_row(db, tb, r.get("表中文名称", ""), r.get("所属BI业务项", ""), f"S2{tag}@{commit}",
            "S3未入库（环节3 commit 待落）",
            "S3片BC 判定文件已在工作区跑出但开工实查 git log 无 commit；R-U17 禁读工作树 → L4 候选不可引用。父单 SP7 口径：15:10 前落件即计入，否则列差口。表名/中文名取自已 PASS 的 S2 画像件（片B@c27c02c 56行／片C@6dd472e 70行）。",
-           f"S2{tag}@{commit} 行{ln}（表英文名/中文名/BI）；S3片BC csv 未入库（git log 实查=空）",
-           "缺环节3入库（commit）→其后仍缺 S4/S5", "S3 片BC 入库后按 E11 增量出件")
+           ev,
+           "缺环节3入库（commit）→其后仍缺 S4/S5",
+           ("先按 (库,表) 与往批交付件比对，命中即转「已随往批交付·禁重复申报」（往批命中明细见证据列）；未命中才走 E11 增量出件"
+            if prior_refs else "S3 片BC 入库后按 E11 增量出件"))
+# 必改2 销项断言：片BC×往批交付命中全量盘点（机械复算·R-A54 改名走重命名非新建）
+prior_hits = sorted((db, tb) for (db, tb) in (bc_keys - s3a_keys) if tb in prior_phys_all)
+seq_of = {(z[1], z[2]): z[0] for z in Z}
+hit_seq = sorted(seq_of.get(k) for k in prior_hits)
+_exp = {("mdm_db", "asn_deal_pool"), ("retail_pms", "asn_deal_pool"), ("mdm_db", "asn_deal_pool_ok"), ("shop_ms_se", "im_project"), ("shop_ms_se", "org_organ")}
+asm("FIX2", "片BC×往批交付命中全量盘点（必改2销项）", set(prior_hits) == _exp and len(hit_seq) == 5,
+    f"命中 {len(prior_hits)} 行（序号{hit_seq}）：" + "；".join(f"{d}.{t}→" + "／".join(f"{f} 行{n}" for f, n, _, _ in prior_hit_detail[t]) for d, t in prior_hits)
+    + "；2.3批卷1 行号按文件实测=行8（asn_deal_pool）/行9（asn_deal_pool_ok），qc R2 表所引「行7」实为 executive_standard_attr（勘误）；im_project/org_organ=2.2批卷1 行50/51 与台账 MUL269-01 同向；5 行承接措辞已改「先比对命中即转已交付·禁重复申报」，同名歧义 3 行归属判定留 catalog-lead（R-A54：若实为改名应走重命名）")
 # 复合键防御断言（同名孪生表全量盘点·QC R1 销项验证）
 dup_names = sorted({r["表英文名称"] for r in s2bd} & {r["表英文名称"] for r in s2cd})
 c_tn = Counter(r["表英文名称"] for r in s2cd)
@@ -405,6 +437,9 @@ def block_sm():
     b.append("- 必改（致命级 2 行 6 单元格）：序号 157（retail_pms.asn_deal_pool）表中文名称→已异步单据处理池（归档表）·来源站→S2片B@c27c02c·证据指针→S2片B@c27c02c 行42；序号 172（retail_pms.coding_rule）所属BI业务项→单据编号规则·来源站→S2片B@c27c02c·证据指针→S2片B@c27c02c 行18。根因＝表英文名单键回源撞 mdm_db 孪生表，已改 (库,表) 复合键并固化为 FIX1 断言。")
     b.append("- 次要 5 项：①AS-08 已申请集口径改为 F∪被合并∪替代 全名集＋分文件计数留痕；②指针「行N」=文件行号口径已写入 §4（存量 PASS 行零旁损不改写）；③「R-U17 禁读工作树」改述「未采用 15:42 授权例外」（视图1/本文件；暂缓清单 126 行原文按零旁损未改，以本节为权威口径）；④视图1 转S5面 71 行拆正（沿袭 19 已交付非暂缓）；⑤ENV md5 补全至 8 件（脚本入 ENV·自证件以 commit blob 复算）。")
     b.append("- 落件时间勘误：R1 交付评论「16:15 落件」应为 commit 实际时间 **16:00:51**（评论不可改，以本节为准）。")
+    b.append("## 7. R3 修订记录（QC R2 增量复检必改 2 项销项）\n")
+    b.append("- **必改1（P1 断言钉时点）**：片BC 入库判定从「运行时 `git log -1` 读 HEAD 历史」改为 **commit_time 比较**——交付时点(=commit b781498 @16:00:51) 前是否存在触及片BC 文件的 commit。断言文本与跑批时刻无关（AS-09 跨时刻幂等恢复）；自证件 P1 行与 ENV 输入基线行口径一致＝「交付时点无 commit·126 表列差口（未计入）」；341be61@16:15:17 晚于基线，本单不重跑归类，下批按 E11 处理。")
+    b.append("- **必改2（5 行承接防重复申报）**：片BC 126 行与往批交付件物理表名机械比对，命中 **5 行**（序号 103／104／157／216／219）：shop_ms_se.im_project／org_organ→2.2批卷1 文件行50/51（与台账 MUL269-01 同向）；mdm_db.asn_deal_pool／asn_deal_pool_ok＋retail_pms.asn_deal_pool（同名歧义）→2.3批卷1 文件行**8/9**（qc R2 表引「行7」实为 executive_standard_attr·按文件实测勘误）。5 行承接统一改「先按 (库,表) 与往批交付件比对，命中即转『已随往批交付·禁重复申报』；未命中才走 E11 增量出件」，命中明细入证据列；同名歧义 3 行归属判定**留 catalog-lead**（R-A54：若实为改名应走重命名非新建），本单不代决。其余 121 行承接不变。")
     return "\n".join(b) + "\n"
 with open(os.path.join(REPO, OUT_SM), "w", encoding="utf-8") as f:
     f.write(block_sm())
@@ -484,10 +519,11 @@ with open(os.path.join(REPO, OUT_ZM), "w", newline="", encoding="utf-8-sig") as 
     w.writerow(["断言编号", "断言名称", "判定", "说明/证据"])
     for a in A: w.writerow(a)
     w.writerow(["ENV", "断言库版本", "PIN", f"断言库=05_技能底稿/断言库/README.md@HEAD（AS-01~AS-18 全量逐条跑分，本表即跑分件；同脚本同版本：本脚本随交付 commit 入库）"])
-    w.writerow(["ENV", "输入基线", "PIN", f"K16@4c261fd｜SP@3ab0dfe｜S0 {C_S0}／S1 {C_S1}／S2A {C_S2A}／S2B {C_S2B}／S2C {C_S2C}／S3A {C_S3A}｜S3BC=无commit(列差口)"])
+    w.writerow(["ENV", "输入基线", "PIN", f"K16@4c261fd｜SP@3ab0dfe｜S0 {C_S0}／S1 {C_S1}／S2A {C_S2A}／S2B {C_S2B}／S2C {C_S2C}／S3A {C_S3A}｜S3BC=交付时点无commit（列差口·未计入·与 P1 行同口径）"])
     w.writerow(["ENV", "产物md5", "PIN", "；".join(f"{os.path.basename(p)}={md5s[p]}" for p in OUTS)])
     w.writerow(["ENV", "产物md5补全", "PIN", f"S8_执行脚本.py={script_md5}；S8_自证件_快速版.csv=自引用不入己·以交付 commit blob 复算为准（qc R2 次要5）"])
     w.writerow(["ENV", "R2修订口径", "PIN", "同名预检已申请集=F∪被合并∪替代全名集（5件模板分文件计数见 AS-08 行）；指针「行N」=CSV 文件行号（表头=行1）＝S3「序号」列+1；S3片BC=交付时点无 commit·未采用 15:42 授权例外·16:15:17 已入库 341be61·下批 E11 重新归类；R1 必改销项=6 单元格复合键重取（见 FIX1 三行），其余 222 行零旁损"])
+    w.writerow(["ENV", "R3修订口径", "PIN", "必改1：P1 片BC 断言钉交付时点（commit_time(触及片BC的commit) vs commit_time(b781498) 比较·与跑批时刻无关·AS-09 跨时刻幂等恢复），ENV 与 P1 同口径「交付时点无 commit·未计入」；必改2：片BC×往批交付命中 5 行（序号见 FIX2）承接措辞改「先按(库,表)与往批交付件比对·命中即转已随往批交付·禁重复申报」，同名歧义 3 行（mdm_db/retail_pms.asn_deal_pool·asn_deal_pool_ok）归属判定留 catalog-lead（台账 MUL269-01 已登 im_project/org_organ 同向）"])
 
 fails = [a for a in A if a[2] == "FAIL"]
 print(f"\n=== S8 断言跑分：{len(A)} 条，FAIL={len(fails)} ===")
