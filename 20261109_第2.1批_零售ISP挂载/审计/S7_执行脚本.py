@@ -1220,8 +1220,11 @@ def view1(plan, d, layer_n, met, idx, pre=None):
                  f"原 9 张 `_his` 时点副本由「出流程·不挂载」改挂主表同一 L4，"
                  f"**EXCLUDE 9 → 0、挂载面 67 → 76**；L4 总数不变（15）。"
                  f"9 行 `处置类R-A21` 仍为 EXCLUDE、`是否非业务表` 仍为「是」"
-                 f"（R-A21 定性不回溯，R-A42 只改挂载动作）——二者不再冲突，"
-                 f"因 R-A42 已把备份族移出 R-A21 的「不挂载」处置面。"
+                 f"（派发单 §四边界只授权改「挂载状态／L4逻辑实体／证据链」三列"
+                 f"＋挡位/置信度，R-A21 定性不回溯）。"
+                 f"**遗留口径待裁**：R-A21 对 EXCLUDE 的处置表述是「不挂载」，"
+                 f"与本单「建议挂载」并存——按本单边界不改定性列，"
+                 f"该口径冲突报 catalog-lead 定夺（是否回打 R-A21 定性为 NORMAL）。"
                  f"三档合计断言改为 高置信自动＋复核建议＋人工裁决 == 76。")
         L.append(f"10. **S2 回打 18 行并回（{INC_TASK} 增量·{INC_RN12_VER}）**："
                  f"MUL-224 回炉已对 2.1 批 6 实体 18 表执行 S2 回打"
@@ -1350,7 +1353,8 @@ def _inc_tasks(plan, v2, d, inc, n_exc, k_plan):
             and (plan[plan['处置类R-A21'] == 'EXCLUDE']['是否非业务表'] == '是').all())
     n_exc_decl = int((plan['处置类R-A21'] == 'EXCLUDE').sum())
     task('I8 A21b 同向：是否非业务表==否 ⟹ 处置类∈{NORMAL}；'
-         '非业务表=是 的行 == 本批未被回打的 9 行（R-A42 副本按 R-A21 定性未变）',
+         '非业务表=是 的行 == 本批未被回打的 9 行（R-A42 副本按 R-A21 定性未变；'
+         '其 EXCLUDE「不挂载」表述与 R-A42「各自挂载」并存，已报 catalog-lead 定夺）',
          ok_b and len(nb) == 9 and n_exc_decl == 9 and int((nb['处置类R-A21'] == 'EXCLUDE').sum()) == 9,
          f'非业务表=是 {len(nb)}（应 9）／其中 EXCLUDE {int((nb["处置类R-A21"]=="EXCLUDE").sum())}／'
          f'处置类 EXCLUDE 总数 {n_exc_decl}')
