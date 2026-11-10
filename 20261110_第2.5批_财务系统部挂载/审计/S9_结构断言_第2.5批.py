@@ -49,6 +49,36 @@ def rows(p):
     return list(csv.DictReader(open(p, encoding="utf-8-sig")))
 
 
+# ── AS-18 规则引用闭合（MUL-305：判据面自动化——分母=区间新增规则全集现算，禁硬编码白名单） ──
+# 断言库定义（05_技能底稿/断言库/README.md AS-18）：git log <pin>..<current> 区间内新增的每个
+# R-xx，须被交付件引用或逐条写明不适用理由，违例数==0。R-U34：前提集空＝all() 恒绿假绿；
+# R-U38：断言在库≠被执行——配套反例门 AS-18X（空前提集注入必须返红）。
+RULE_RE = re.compile(r"^(?:#+\s*)?(?:【)?(R-[A-Z]+\d+)")
+RULE_FILES = ["05_技能底稿/命名治理规则.md", "05_技能底稿/通用执行纪律.md"]
+
+
+def rule_titles_at(commit):
+    """git show <commit>:两规则文件 → {规则号: 首个标题}（标题行解析，幂等）。"""
+    out = {}
+    for f in RULE_FILES:
+        for ln in C.git_bytes((commit, f)).decode("utf-8").splitlines():
+            m = RULE_RE.match(ln)
+            if not m:
+                continue
+            rid = m.group(1)
+            seg = re.split(r"】", ln, 1)[0]
+            seg = re.sub(r"^#+\s*", "", seg).strip().lstrip("【").strip()
+            seg = re.sub(r"^" + re.escape(rid) + r"\s*", "", seg).strip().strip(" ·—-：:")
+            out.setdefault(rid, seg or "（标题未解析）")
+    return out
+
+
+def as18_evaluate(cited, need):
+    """AS-18 评估器 → (未引用清单, 是否过)。前提集空 → 恒不判 PASS（R-U34 防恒绿）。"""
+    miss = [x for x in need if x not in cited]
+    return miss, bool(need) and not miss
+
+
 def main():
     s0, s1, s2 = rows(P_S0), rows(P_S1), rows(P_S2)
     s3, s4, s5 = rows(P_S3), rows(P_S4), rows(P_S5)
@@ -143,12 +173,32 @@ def main():
     bad17 = [r for r in s5 if r["L4在册"] == "在册" and "T5 新建" in r["终裁通道"]]
     asm("AS-17", "结论标签互斥（在册行不得标 T5 新建）", not bad17, f"违例 {len(bad17)}")
 
-    # AS-18 规则引用闭合（K16@8fea29c 之后新增 R-xx 须被引用或不适用说明）
-    cited = " ".join([r["仲裁依据"] for r in s2] + [r["裁定依据与规则"] for r in s5])
-    need = ["R-A41", "R-A45", "R-A21", "R-N12", "R-N21", "R-N31", "R-A42", "R-N1", "R-N28"]
-    missing = [x for x in need if x not in cited]
-    asm("AS-18", "规则引用闭合（R-A41/A45/A21/N12/N21/N31/A42/N1/N28 均被引用）",
-        not missing, f"未引用 {missing}")
+    # AS-18 规则引用闭合（分母自动化：pin 经参数传入，默认 8fea29c；need=HEAD−pin 标题行差集）
+    PIN = sys.argv[sys.argv.index("--pin") + 1] if "--pin" in sys.argv else "8fea29c"
+    rules_head = rule_titles_at("HEAD")
+    need = sorted(rules_head.keys() - rule_titles_at(PIN).keys())
+    corpus2 = [r["仲裁依据"] for r in s2]
+    corpus5 = [r["裁定依据与规则"] for r in s5]
+    cited2, cited5 = " ".join(corpus2), " ".join(corpus5)
+    cited = cited2 + " " + cited5
+    missing, ok18 = as18_evaluate(cited, need)
+    n_need, n_ok = len(need), len(need) - len(missing)
+    asm("AS-18", f"AS-18 规则引用闭合（区间新增 {n_need} 条，逐条引用或不适用说明，违例 0）",
+        ok18, f"区间新增 {n_need} 条／引用或说明 {n_ok} 条／违例 {len(missing)} 条：{missing}")
+    # 对照全集落盘（⑤交付件，脚本生成可复现；不适用理由留空=内容面归 S2/S5，本单只修判据面）
+    with open(os.path.join(AUD, "S9_AS18_规则全集对照.csv"), "w", encoding="utf-8-sig",
+              newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["规则号", "该规则标题", "是否被引用", "引用位置", "不适用理由"])
+        for rid in need:
+            pos = "；".join(x for x, c in [("S2_表画像.csv:仲裁依据", rid in cited2),
+                                          ("S5_SP3终裁结果.csv:裁定依据与规则", rid in cited5)] if c)
+            w.writerow([rid, rules_head.get(rid, ""), "是" if rid in cited else "否", pos, ""])
+    # 反例门（R-U34/R-U38）：need 人为清空注入必须返红；自证件单列一行实测结论
+    ce_miss, ce_ok = as18_evaluate(cited, [])
+    print(f"[反例门] AS-18X 注入 need=[]（空前提集）→ 判定 {'PASS' if ce_ok else 'FAIL'}（期望 FAIL＝返红）")
+    asm("AS-18X", "反例门：AS-18 前提集清空注入必须返红（R-U34 空集恒绿＝假绿／R-U38 在库≠被执行）",
+        ce_ok is False, f"注入 need=[] → 判定 {'PASS' if ce_ok else 'FAIL'}（期望 FAIL）")
 
     # 补充：R-N31 空壳、SP1/SP2 人工率、否证门
     shell = [x for x in l4 if x["L4在册"] == "新建（本批）" and x["L5属性数"] == 0]
