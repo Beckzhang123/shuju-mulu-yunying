@@ -1,0 +1,24 @@
+﻿断言编号,断言名称,判定,说明/证据
+A0-1,R3 commit 文件面=声明 4 件且全在④白名单,PASS,"实测 4 件：['S8_填写说明_第2.4批.md', 'S8_执行脚本.py', 'S8_自证件_快速版.csv', '暂缓清单_S8_第2.4批.csv']"
+A0-2,md5 复现 暂缓清单_S8_第2.4批.csv,PASS,实测 149c8b64／申报 149c8b64
+A0-2,md5 复现 S8_填写说明_第2.4批.md,PASS,实测 3fb218e0／申报 3fb218e0
+A0-2,md5 复现 S8_执行脚本.py,PASS,实测 00405062／申报 00405062
+A0-2,md5 复现 S8_自证件_快速版.csv,PASS,实测 06d1cd57／申报 06d1cd57
+A0-3,未动件 md5 承接 R2 L3变更申请_第2.4批.xlsx,PASS,实测 c98f9b9a／R2 c98f9b9a
+A0-3,未动件 md5 承接 R2 L4L5变更申请_第2.4批_卷1.xlsx,PASS,实测 f1a12d69／R2 f1a12d69
+A0-3,未动件 md5 承接 R2 S8_视图1_目录全景.md,PASS,实测 dd343570／R2 dd343570
+A0-3,未动件 md5 承接 R2 S8_视图2_L4×物理表明细.csv,PASS,实测 41cacd53／R2 41cacd53
+A1-1,delta 面=10 单元格／5 行（序 103/104/157/216/219）,PASS,"实测 10 格／5 行：['103', '104', '157', '216', '219']"
+A1-2,其余 221 行字节级零旁损＋表头/序号列不变,PASS,行数 226→226；受影响行 5；221=226-5 行未动
+A1-3,5 行各仅改 2 列（已具备证据指针＋后续承接）,PASS,序103:后续承接/已具备证据（指针）；序104:后续承接/已具备证据（指针）；序157:后续承接/已具备证据（指针）；序216:后续承接/已具备证据（指针）；序219:后续承接/已具备证据（指针）
+A2-1,交付时点(b781498) 片BC 确无 commit（commit_time＋祖先关系双证）,PASS,b781498@1794297651；341be61@1794298517；341be61 是 b781498 祖先=False；交付时点前触及片BC 的 commit=0
+A2-2,P1 行不再声称「计入」且钉为交付时点口径,PASS,交付时点(b781498 @2026-11-10 16:00:51 +0800) 片BC 无 commit → 126 表列差口（未计入）；341be61 于 16:15:17 入库，晚于本单基线，本单不重跑归类，下批按 E11 处理（判定=commit_time 比较·确定性·与跑批时刻无关）
+A2-3,P1 行与 ENV 输入基线行同口径（相斥消除）,PASS,K16@4c261fd｜SP@3ab0dfe｜S0 e7ad724／S1 9b212cc／S2A 2af33a5／S2B c27c02c／S2C 6dd472e／S3A 07fca67｜S3BC=交付时点无commit（列差口·未计入·与 P1 行同口径）
+A2-4,P1 判定已不依赖运行时 HEAD 状态（bc_log 未被断言消费）,PASS,bc_log 读取点=0（赋值行残留 1 处＝死代码，非判定依赖）
+A3-1,5 行承接措辞已改·其余 221 行未改,PASS,5 行命中=True；误改他行=0
+A3-2,2.3批卷1 行号实测 asn_deal_pool=行8／asn_deal_pool_ok=行9（qc R2「行7」系本席错）,PASS,实测 asn_deal_pool=8／asn_deal_pool_ok=9／行7=['executive_standard_attr']
+A3-3,2.2批卷1 行号实测 im_project=行50／org_organ=行51,PASS,实测 im_project=50／org_organ=51
+A3-4,片BC×往批物理表名命中全量盘点=5 行（独立复算）,PASS,"实测 5 行：[('mdm_db', 'asn_deal_pool'), ('mdm_db', 'asn_deal_pool_ok'), ('retail_pms', 'asn_deal_pool'), ('shop_ms_se', 'im_project'), ('shop_ms_se', 'org_organ')]"
+A4-1,自证件断言全绿,PASS,PASS=57 FAIL=0
+A4-2,FIX2 断言存在且含 5 行命中集,PASS,"命中 5 行（序号[103, 104, 157, 216, 219]）：mdm_db.asn_deal_pool→L4L5变更申请_第2.3批_卷1.xlsx 行8；mdm_db.asn_deal_pool_ok→L4L5变更申请_第2.3"
+A5-1,226 行逐行回源（中文名/BI/分类）,PASS,FAIL 0 行：[]
