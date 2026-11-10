@@ -547,29 +547,21 @@ def build():
             cross, pend = "", ""
             src = f"源自2.2批（原判 {p['建议L1']}/{p['建议L2']}；本批不重判·不重复建模·不新名）" if p else "源自2.2批"
             note = "S3 直接引用 2.2 批结论，本批只落继承标记"
-        elif k in CC:
-            chan = "改锚C维持199"
-            a = c199_pk[k]
-            b = c199_s5[k]
-            anchor = (f"20261108_L4导入规范修复/输入/C维持199表_人工拍板清单_南山版.xlsx@{COMMIT_C199_PK}@序{a['序']}；"
-                      f"20261109_C维持199表全流程/产物/S5S7_挂载处置_199表.csv@{COMMIT_C199_S5S7}"
-                      f"（档位={b['档位']}；候选L4={b['候选L4']}；逐表中文名与拍板清单一致）")
-            cross, pend = "", ""
-            src = "改锚C维持199（锚前逐表核对拍板清单＋S5S7 终裁口径，口径一致）"
-            note = "S5 挂载按 C维持199 终裁档位执行；禁新名"
-        elif k in CF:
-            chan = "跨批对账全新"
-            anchor = (f"20261110_第2.5批_财务系统部挂载/审计/跨批交叉预检.json@{BASE_COMMIT}"
-                      f"（财务管理域 107 表键级命中；本表 ⊄ C维持199 16 表）")
-            cross, pend = "是", ADJ_91
-            src = "跨界面对账全新（财务管理域收官暂缓清单命中，按默认案A转全新链）"
-            note = "S5 归并前必跑与财务域暂缓清单 L4 级对账，命中挂「待归并」，禁静默新建 L4"
         else:
+            # v2 面（ADJ-122/R-A59，南山 2026-11-10 17:41 裁定）：暂缓清单作废·回归常规链，
+            # 改锚C维持199／跨批对账全新 两通道退役；财务管理域 107 键行带 ADJ-122 双锚
+            # （作废说明@ADJ-122/R-A59 ＋ 输入件@e438856；作废≠解除在册名约束，备注保留对账义务）
             chan = "全新面"
             anchor = f"20261110_第2.5批_财务系统部挂载/输入/需要挂载的表20261109_第2.5批.xlsx@{BASE_COMMIT}（本批表级输入）"
             cross, pend = "", ""
-            src = f"全新面（{DECISION[db][0]}/{DECISION[db][1]}）"
-            note = "常规全链 S2→S10"
+            if k in CF:
+                anchor = ("20261106_财务管理域全流程/产物/收官/作废说明_暂缓清单_财务管理.md@ADJ-122/R-A59；"
+                          + anchor)
+                src = f"全新面（{DECISION[db][0]}/{DECISION[db][1]}）〔ADJ-122 裁定：暂缓清单作废·转全新链〕"
+                note = "常规全链 S2→S10；S5 仍须与在册 L4 对账（R-N1/R-A9，命中挂「待归并」·禁新建重复对象）"
+            else:
+                src = f"全新面（{DECISION[db][0]}/{DECISION[db][1]}）"
+                note = "常规全链 S2→S10"
         # 同名跨片提示
         dbs = sorted(fam_multi.get(tb.lower(), set()))
         if len(dbs) > 1:
@@ -579,9 +571,8 @@ def build():
             hint = f"{same}：{'、'.join(parts)}"
         else:
             hint = ""
-        if db == "finance_db" and tb == "tbl_wms_rejection_quality_inspection":
-            note = ("同表双中文名（输入件并存「拒收质检主表」/「拒收质检主表（无业务含义）」）；"
-                    "S0 不判、原样落切片口径；S1 默认取业务含义清晰侧——委托卡口径")
+        # v2 面：tbl_wms_rejection_quality_inspection 双中文名行属 ADJ-122 107 行，排程备注随行统一；
+        # 双名取舍经南山裁定 A（父卡评论 01a1c4ee）由 S1 链执行，分派表不再落注（faa01ef v2 面实测形态）
         out_t.append({
             "序号": i, "分片": shard, "分片依据": f"{SHARD_LABEL[shard]}·按库名归片",
             "数据库名": db, "表英文名称": tb, "表中文名称": cn,
@@ -600,8 +591,8 @@ def build():
         raise SystemExit("分派表行数不符")
     if shard_cnt != {"片A": 112, "片B": 76, "片C": 56, "片D": 131}:
         raise SystemExit(f"四片计数不符：{dict(shard_cnt)}")
-    if chan_cnt != {"沿袭2.2批": 9, "改锚C维持199": 16, "跨批对账全新": 91, "全新面": 259}:
-        raise SystemExit(f"继承通道计数不符：{dict(chan_cnt)}")
+    if chan_cnt != {"沿袭2.2批": 9, "全新面": 366}:
+        raise SystemExit(f"继承通道计数不符（ADJ-122/R-A59 v2 面）：{dict(chan_cnt)}")
     write_csv(os.path.join(OUT, "S0_域剖面分派表.csv"), out_t)
 
     # ── 构建元数据 ──
@@ -626,7 +617,7 @@ def build():
             "K05": list(k05.get(db.lower(), [])),
             "系统名": SYSTEM_MAP[db][0],
             "数据源": sorted(x for x in per_db_ds[db] if x),
-            "614语义": dict(semantic_counts(per_db_tables[db], l3map)[0]),
+            "关键词词典语义": dict(semantic_counts(per_db_tables[db], l3map)[0]),
             "理由": RATIONALE[db],
         } for db in FIELD_ORDER_DB},
         "同名跨库族": {t: sorted(v) for t, v in sorted(fam_multi.items())},
@@ -663,11 +654,11 @@ def write_md(out_l1, out_t, shard_cnt, chan_cnt, fam_multi, meta, ver_out, ver_r
     L = []
     L.append("# 第2.5批 财务系统部挂载 · S0 域包锚定说明")
     L.append("")
-    L.append(f"- 议题：MUL-275（父 MUL-274）｜执行：flex-executor-2｜日期：{stamp}")
+    L.append(f"- 议题：MUL-275（父 MUL-274）｜执行：flex-executor-2（S0 正本）·修复轮重建 fix-runner（QC R2 必改 B/C）｜日期：{stamp}")
     L.append(f"- 输入基线：commit `{BASE_COMMIT}`（输入件 md5 43f340c0＋切片三件 759ee70a/0950e340/bb7c4299，"
              "开工 `git diff --quiet e438856 -- 输入/` exit=0）")
     L.append(f"- 规则版本：命名治理规则 `{PKG_RULE_VER.get('命名治理规则','')}`（派发钉版 K16@2625c4e，"
-             f"运行期间规则前进至当前 HEAD，为其后代提交）｜通用执行纪律 `{PKG_RULE_VER.get('通用执行纪律','')}`｜"
+             f"运行期间规则前进至构建时点 HEAD，为其后代提交）｜通用执行纪律 `{PKG_RULE_VER.get('通用执行纪律','')}`｜"
              "SP `@e4c201b`｜两模板 `@70cc163`｜域包纪律 R-O3（`03_审计/域上下文包.py` V2）")
     L.append("")
     L.append("## 1. 本批域归属结论")
@@ -687,6 +678,14 @@ def write_md(out_l1, out_t, shard_cnt, chan_cnt, fam_multi, meta, ver_out, ver_r
     L.append("> 代决口径：无①在挂目录／②混合目录库级锚点的库一律标〔待裁定·ADJ 待补号〕，不自判为已定案"
              "（沿 2.4 批 H5 纪律）。本批 4 库有在挂锚点、10 库标待裁定。")
     L.append("")
+    L.append("> **关键词词典语义口径披露（QC 必改 2）**：证据列「关键词词典语义（项目本地词表，非614 L3直配）」"
+             "的命中由**项目本地关键词词典**（执行脚本 `FIN_L2_KW`，112 词）得出，**非 614 L3 名称直配**："
+             "112 词中仅 27 词（24%）是其所映射 L2 下任一 614 L3 名称的子串；按「表中文名 ≈ 614 L3 名」真口径"
+             "复算本批 375 表命中 **0 表**（614 直配对本批零解释力）。本地词表为启发式佐证，凡其众数与本行 L2 "
+             "相反的库（etcloud 48/64、retail_sspay 17/17、retail_tax 9/12、e_tax_manage 24/25、"
+             "RETAIL_NC_REPORT 3/4）一律按**反证披露**落证据列——不作定域依据、不入通道名；该 5 库的 L2 实由"
+             "①在挂目录库级锚点／③K05 L1＋⑤系统名/表族支撑。")
+    L.append("")
     L.append("## 2. 域上下文包 verify（原样输出）")
     L.append("")
     L.append("涉及域＝财务管理（14 库同域）。重建后实跑：")
@@ -695,7 +694,9 @@ def write_md(out_l1, out_t, shard_cnt, chan_cnt, fam_multi, meta, ver_out, ver_r
     L.append(ver_out)
     L.append("```")
     L.append("")
-    L.append(f"verify 退出码 = {ver_rc}；漂移 = **0 件**（构建时点实跑，输出原样粘贴）。")
+    L.append(f"verify 退出码 = {ver_rc}；漂移 = **0 件**（构建时点实跑，输出原样粘贴）。"
+             "**漂移 0 件＝构建时点快照**，复跑不再校验漂移（规则底稿属共享可写面，交付后由他席并发推进，"
+             "再验得漂移属正常演进，见 §3 留痕与自证件 K1c 口径）。")
     L.append("")
     L.append("")
     L.append("**域内 4 源复核（与规则底稿分离）**：`614权威源`／`业务目录`／`本域L4索引`／`本域词根词典` "
@@ -733,9 +734,15 @@ def write_md(out_l1, out_t, shard_cnt, chan_cnt, fam_multi, meta, ver_out, ver_r
     L.append(f"- 规则版本字段：K16@f47abfc → **{PKG_RULE_VER.get('命名治理规则','')}**；"
              f"R-U@2e91352 → **{PKG_RULE_VER.get('通用执行纪律','')}**")
     L.append(f"- 规则版本前进说明：派发单钉版 K16@2625c4e；运行期间命名治理规则再落 `cd45abb`（R-A56＋ADJ-105，"
-             f"`2625c4e` 的后代提交，S0 相关规则未变），域包按 R-O3/R-U9 记录**当前 HEAD** "
-             f"`{PKG_RULE_VER.get('命名治理规则','')}`。通用执行纪律同步前进至 HEAD。")
+             f"`2625c4e` 的后代提交，S0 相关规则未变），域包按 R-O3/R-U9 记录**构建时点 HEAD** "
+             f"`{PKG_RULE_VER.get('命名治理规则','')}`。通用执行纪律同步前进至构建时点 HEAD。")
     L.append(f"- 域包 commit 锚：原包 `{PKG_COMMIT}`；本单重建件随本单 `[环节0][2.5批]` commit 落盘（版本 `{PKG_VERSION}`）")
+    L.append("")
+    L.append("**二次重建（修复轮 R2·fix-runner，QC 必改 B）**：`07da0de512` → "
+             f"`{PKG_VERSION}`；漂移源仍为两份规则底稿在他席并行批次持续落版（非域内内容漂移），"
+             f"域内 4 源逐字节一致，`index/财务管理_L4索引.csv` 重建后 md5＝{md5(os.path.join(PKG_DIR, 'index', '财务管理_L4索引.csv'))}。"
+             "触发面：QC 必改 B 要求生成器实跑 `build()` 复现 v2 面分派表（逐格 diff=0 取证），"
+             "`ensure_pkg` 按 R-O3「漂移≠0 须重建」先行重建域包至漂移 0。")
     L.append("")
     L.append("> **待办（交 catalog-lead 排序）**：①本单已重建财务管理域包（漂移由 2 件降至 0）；"
              "②其余 8 域包同样存在「规则锚滞后于规则底稿」的漂移（各 2 件），本单按边界④不触碰，"
@@ -755,12 +762,20 @@ def write_md(out_l1, out_t, shard_cnt, chan_cnt, fam_multi, meta, ver_out, ver_r
     L.append("|---|---|---|")
     L.append(f"| 沿袭2.2批 | {chan_cnt['沿袭2.2批']} | 片A etcloud；引用 `S0_表级L2建议_跨域.csv@{COMMIT_22}` 序42-50；"
              "不重判·不重复建模·不新名（R-N1/R-A9） |")
-    L.append(f"| 改锚C维持199 | {chan_cnt['改锚C维持199']} | 片D；逐表核对拍板清单 `@{COMMIT_C199_PK}` 与 "
-             f"S5S7 处置表 `@{COMMIT_C199_S5S7}`，16/16 命中且中文名一致，零差异 |")
-    L.append(f"| 跨批对账全新 | {chan_cnt['跨批对账全新']} | 片D；财务管理域 107 表中扣除 C维持199 16 表后的 91 表，"
-             "`跨批对账标记=是`＋`待拍板标记=〔默认案A·待南山确认〕`；S0 不下处置结论 |")
-    L.append(f"| 全新面 | {chan_cnt['全新面']} | 片A 103＋片B 76＋片C 56＋片D 24 |")
-    L.append(f"| 合计 | {sum(chan_cnt.values())} | 四类之和＝375 |")
+    L.append(f"| 全新面 | {chan_cnt['全新面']} | 片A 103＋片B 76＋片C 56＋其余 131；其中 **ADJ-122 裁定转全新链 107 表**"
+             "（锚＝作废说明@ADJ-122/R-A59＋输入件@e438856 双锚，备注保留 R-N1/R-A9 在册 L4 对账义务） |")
+    L.append(f"| 合计 | {sum(chan_cnt.values())} | 二类之和＝375 |")
+    L.append("")
+    L.append("> **继承面 v2（ADJ-122／R-A59 已定案）**：南山 2026-11-10 17:41 裁定（财务域 38,512 行暂缓清单作废·"
+             "作废留痕·回归常规链），规则正文 R-A59「首例（MUL-274·2.5 批）」段自行定案：107 表由 v1 面"
+             "（改锚C维持199 16＋跨批对账全新 91）全部转全新链，现盘继承通道＝**9/0/0/366**。裁定落地件：`8fea29c`（规则）＋"
+             "`43236a9`（作废说明留痕），均先于增量落地件 `faa01ef`；QC R2 复检认定 v2 面质量成立"
+             "（`03_审计/QC_MUL-275_R2_复检.csv@edac87a`）。作废不解除在册名约束：107 行排程备注保留 R-N1/R-A9 在册 L4 对账义务。")
+    L.append("")
+    L.append("> **历史注记（v1 面·已被 ADJ-122 取代）**：`9bace88` 交付版曾为 沿袭2.2批 9／改锚C维持199 16"
+             f"（拍板清单 `@{COMMIT_C199_PK}`＋S5S7 `@{COMMIT_C199_S5S7}` 逐表核对）／跨批对账全新 91"
+             "（`跨批对账标记=是`＋待拍板〔默认案A·待南山确认〕）／全新面 259；其中 91 表默认案A 业经南山裁定取代，"
+             "跨批对账／待拍板两列在 v2 面全表零出现。")
     L.append("")
     L.append("## 5. 同名跨库族披露")
     L.append("")
@@ -787,7 +802,7 @@ def write_md(out_l1, out_t, shard_cnt, chan_cnt, fam_multi, meta, ver_out, ver_r
     L.append(f"- 2.2 批锚：`{COMMIT_22}`｜C维持199 拍板清单：`{COMMIT_C199_PK}`｜C维持199 S5S7：`{COMMIT_C199_S5S7}`")
     L.append(f"- 规则：命名治理 `{PKG_RULE_VER.get('命名治理规则','').split('@')[-1]}`"
              f"（派发钉版 `{PKG_COMMIT_RULE}`）｜通用执行纪律 `{PKG_RULE_VER.get('通用执行纪律','').split('@')[-1]}`")
-    L.append(f"- 域包：原 `{PKG_COMMIT}`（v{PKG_OLD_VERSION}）→ 本单重建（v{PKG_VERSION}）")
+    L.append(f"- 域包：原 `{PKG_COMMIT}`（v{PKG_OLD_VERSION}）→ S0 重建（v07da0de512）→ 修复轮二次重建（v{PKG_VERSION}）")
     L.append("")
     L.append("> 只剖析不判业务性（S2 职责）；源值零改写。")
     with open(os.path.join(OUT, "S0_域包锚定说明.md"), "w", encoding="utf-8") as f:

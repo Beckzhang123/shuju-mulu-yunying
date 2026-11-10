@@ -62,6 +62,12 @@ def add(code, claim, expect, actual, ok, how):
                  "结果": "PASS" if ok else "FAIL", "依据/复算方式": how})
 
 
+def add_na(code, claim, reason):
+    """显式不适用行（结果=N/A；QC R2 必改 A：空集 all() 恒真禁计 PASS）。"""
+    ROWS.append({"编号": code, "断言": claim, "期望": "N/A（显式不适用）", "实际": reason,
+                 "结果": "N/A", "依据/复算方式": reason})
+
+
 def load_xlsx():
     import openpyxl
     wb = openpyxl.load_workbook(SRC, read_only=True, data_only=True)
@@ -226,10 +232,10 @@ def main():
 
     # ── G 继承通道 ──
     ch = collections.Counter(x["继承通道"] for x in p2)
-    add("E1a", "继承通道计数 == 沿袭2.2批9／改锚C维持199 16／跨批对账全新91／全新面259",
-        "9/16/91/259", f"{ch['沿袭2.2批']}/{ch['改锚C维持199']}/{ch['跨批对账全新']}/{ch['全新面']}",
-        (ch["沿袭2.2批"], ch["改锚C维持199"], ch["跨批对账全新"], ch["全新面"]) == (9, 16, 91, 259),
-        "按继承通道列计数")
+    add("E1a", "继承通道计数 == 沿袭2.2批9／全新面366（ADJ-122/R-A59 v2 面，R-A59「首例（MUL-274·2.5批）」段定案）",
+        "9/366", f"{ch['沿袭2.2批']}/{ch['全新面']}",
+        ch["沿袭2.2批"] == 9 and ch["全新面"] == 366 and len(ch) == 2,
+        "按继承通道列计数（v2 面）")
     add("E1b", "四类之和 == 375", 375, sum(ch.values()), sum(ch.values()) == 375, "四类求和")
     s22 = {x.lower() for x in xc["2.2"]}
     cc = {x.lower() for x in xc["C维持199"]}
@@ -243,36 +249,37 @@ def main():
         f"{sum(1 for x in rows22 if x['分片'] == '片A' and x['数据库名'] == 'etcloud')}/9",
         len(rows22) == 9 and all(x["分片"] == "片A" and x["数据库名"] == "etcloud" for x in rows22),
         "逐行筛选")
-    rowscc = [x for x in p2 if x["继承通道"] == "改锚C维持199"]
-    n_e1e = sum(1 for x in rowscc
-                if x["分片"] == "片D" and (x["数据库名"] + "." + x["表英文名称"]).lower() in cf)
-    add("E1e", "16 表「改锚C维持199」全在片D 且键 ⊆ 财务管理域", "16/16",
-        f"{n_e1e}/16",
-        len(rowscc) == 16 and all(x["分片"] == "片D" and
-                                  f"{x['数据库名']}.{x['表英文名称']}".lower() in cf for x in rowscc),
-        "逐行筛选")
-    rows91 = [x for x in p2 if x["继承通道"] == "跨批对账全新"]
-    keys91 = {f"{x['数据库名']}.{x['表英文名称']}".lower() for x in rows91}
-    add("E1f", "91 表 = 财务管理域107 − C维持199 16，逐键 1:1（零缺零多）", "91=107−16",
-        f"{len(rows91)}／{len(cf - cc)}／差集{len(keys91 ^ (cf - cc))}",
-        len(rows91) == 91 and keys91 == (cf - cc), "集合差集复算")
-    add("E1g", "91 表「跨批对账标记=是」逐行非空", "91/91",
-        f"{sum(1 for x in rows91 if x['跨批对账标记'].strip() == '是')}/91",
-        all(x["跨批对账标记"].strip() == "是" for x in rows91), "逐行判值")
-    pend_other = [x for x in p2 if x["待拍板标记"].strip() and x["继承通道"] != "跨批对账全新"]
-    add("E1h", "待拍板标记仅出现在 91 表行（其余 284 行零出现）", 0, len(pend_other),
-        not pend_other, "逐行筛选越界标记")
-    add("E1i", "91 表待拍板标记取值 == 〔默认案A·待南山确认〕", "91/91",
-        f"{sum(1 for x in rows91 if x['待拍板标记'] == '〔默认案A·待南山确认〕')}/91",
-        all(x["待拍板标记"] == "〔默认案A·待南山确认〕" for x in rows91), "逐行判值")
-    add("E1j", "全新面 == 259 == 375 − 116（9+16+91）", 259, ch["全新面"], ch["全新面"] == 259,
-        "四类求和反算")
+    add_na("E1e", "16 表「改锚C维持199」全在片D 且键 ⊆ 财务管理域（v1 面断言）",
+           "N/A：ADJ-122/R-A59 撤销改锚C维持199 通道（v2 面无该通道行，空集 all() 恒真不计 PASS，QC R2 必改 A）；覆盖转 E1e'/E1f'")
+    rows_cf = [x for x in p2 if f"{x['数据库名']}.{x['表英文名称']}".lower() in cf]
+    keys_cf = {f"{x['数据库名']}.{x['表英文名称']}".lower() for x in rows_cf}
+    n_dual = sum(1 for x in rows_cf
+                 if "作废说明_暂缓清单_财务管理.md@ADJ-122/R-A59" in x["锚来源"]
+                 and "@e438856" in x["锚来源"])
+    add("E1e'", "财务管理域 107 键行（ADJ-122 链）锚来源含 作废说明@ADJ-122/R-A59 ＋ 输入件@e438856 双锚",
+        "107/107", f"{n_dual}/107", len(rows_cf) == 107 and n_dual == 107,
+        "按跨批预检 CF 键集筛选后逐行锚来源检索（作废≠解除在册名约束）")
+    add("E1f'", "107 键行键集 == 跨批预检 财务管理域 107 键集 逐键 1:1（零缺零多、零重复）",
+        "107=107", f"{len(rows_cf)}／{len(keys_cf)}／差集{len(keys_cf ^ cf)}",
+        len(rows_cf) == 107 and keys_cf == cf, "集合差集复算")
+    add_na("E1f", "91 表 = 财务管理域107 − C维持199 16，逐键 1:1（v1 面断言）",
+           "N/A：ADJ-122/R-A59 后「跨批对账全新」通道不存在（v2 面 0 行）；覆盖转 E1f'")
+    add_na("E1g", "91 表「跨批对账标记=是」逐行非空（v1 面断言）",
+           "N/A：v2 面该通道 0 行，原判据 all() 空集恒真不计 PASS（QC R2 必改 A）；覆盖转 E1g'（全表零出现）")
+    add_na("E1h", "待拍板标记仅出现在 91 表行（其余 284 行零出现）（v1 面断言）",
+           "N/A：v2 面无 91 表行；覆盖转 E1g'（全表零出现）")
+    add_na("E1i", "91 表待拍板标记取值 == 〔默认案A·待南山确认〕（v1 面断言）",
+           "N/A：默认案A 业经南山 17:41 裁定（ADJ-122）取代，v2 面该标记零出现（E1g' 覆盖）")
+    z_mark = sum(1 for x in p2 if x["跨批对账标记"].strip() or x["待拍板标记"].strip())
+    add("E1g'", "v2 面：跨批对账标记／待拍板标记全表 375 行零出现（两列随 ADJ-122 退役）",
+        0, z_mark, z_mark == 0, "逐行判空（任一非空即违例，非空集恒真形态）")
+    add("E1j", "全新面 == 366 == 375 − 9（沿袭2.2批）", 366, ch["全新面"], ch["全新面"] == 366,
+        "二类求和反算（v2 面）")
     a22 = [x for x in rows22 if re.search(r"[0-9a-f]{7,40}@序\d+", x["锚来源"])]
     add("E2a", "9 表锚来源含 2.2 批 commit@序 N（R-U21 格式）", "9/9", f"{len(a22)}/9",
         len(a22) == 9, "正则 [0-9a-f]{7,40}@序\\d+ 逐行命中")
-    acc = [x for x in rowscc if "cbf7b3c" in x["锚来源"] and "6e7b9e5" in x["锚来源"]]
-    add("E2b", "16 表锚来源同引 C维持199 拍板清单@cbf7b3c 与 S5S7@6e7b9e5", "16/16",
-        f"{len(acc)}/16", len(acc) == 16, "逐行字符串检索两锚 commit")
+    add_na("E2b", "16 表锚来源同引 C维持199 拍板清单@cbf7b3c 与 S5S7@6e7b9e5（v1 面断言）",
+           "N/A：ADJ-122/R-A59 撤销改锚C维持199 通道，拍板清单/S5S7 锚随通道退役（历史锚见锚定说明 §4 历史注记与 §7）；覆盖转 E1e'")
     # 元断言＋注入反例：锚来源完整性检测器
     def anchor_ok(rows):
         return all(re.search(r"[0-9a-f]{7,40}@序\d+", x["锚来源"]) for x in rows)
@@ -284,18 +291,13 @@ def main():
     add("E2d", "2.2 批 9 表逐表 L1/L2 与 2.2 批出口一致（零重判）", "9/9", f"{len(a22)}/9",
         all(x["建议L1数据域"] == "财务管理" and x["建议L2数据主题"] == "税务管理" for x in rows22),
         "逐表比对 2.2 批出口结论（财务管理/税务管理）")
-    # E3 面变更登记（R-U26：对账结论只等于实际读入的 commit 集）：现盘分派表已被他席
-    # faa01ef「S0增量v2」按南山 17:41 裁定（ADJ-122/R-A59，财务域 38,512 行暂缓清单作废）
-    # 推进为 9/0/0/366；本自证件 E1a/E1e/E1f/E1j/E2b 的期望值仍钉 QC 复检基准 @9bace88 的
-    # v1 面（9/16/91/259，QC FAIL 裁定所附机械面）。故该 5 项 FAIL 为面变更所致，非本轮必改
-    # 引入；E1g/E1h/E1i 在 v2 面下前提行集为空（0/91），空集 all() 恒绿属面变更假象。
-    # 两面归一（重钉 E 系列 or 回退 v2）属 catalog-lead／qc-auditor 裁定事项，本席不单方吸收。
+    # E3 面钉定（QC R2 裁定：R-A59 正文首例段已自行定案，无需裁定）：现盘分派表为 ADJ-122/R-A59
+    # v2 面（9/0/0/366）；v1 面 9/16/91/259 系 @9bace88 交付版历史形态（锚定说明 §4 历史注记）。
     ch2 = collections.Counter(x["继承通道"] for x in p2)
-    add("E3", "面变更登记：现盘分派表 = faa01ef v2 面（9/0/0/366，ADJ-122/R-A59 裁定落地）；"
-        "E 系列期望钉 v1 面 @9bace88（9/16/91/259）→ E1a/E1e/E1f/E1j/E2b 5 项 FAIL 属面变更，非必改引入",
-        "现盘 9/0/0/366", f"{ch2['沿袭2.2批']}/{ch2['改锚C维持199']}/{ch2['跨批对账全新']}/{ch2['全新面']}",
+    add("E3", "面钉定：现盘分派表 = ADJ-122/R-A59 v2 面（9/0/0/366）——R-A59「首例（MUL-274·2.5批）」段自行定案（裁定落地 8fea29c＋43236a9 先于 faa01ef），QC R2 认定 v2 面质量成立",
+        "9/0/0/366", f"{ch2['沿袭2.2批']}/{ch2['改锚C维持199']}/{ch2['跨批对账全新']}/{ch2['全新面']}",
         (ch2["沿袭2.2批"], ch2["改锚C维持199"], ch2["跨批对账全新"], ch2["全新面"]) == (9, 0, 0, 366),
-        "按继承通道列计数登记现盘面；面归一待 catalog-lead／qc-auditor 裁定，本席不单方重钉")
+        "按继承通道列计数钉定现盘面（v1 面 9/16/91/259 见锚定说明 §4 历史注记）")
 
     # ── H 同名族 ──
     fam = collections.defaultdict(set)
@@ -330,9 +332,9 @@ def main():
     meta = json.load(open(META, encoding="utf-8"))
     bad = [d for d, v in meta["逐库"].items()
            if not (len([1 for k in ("在挂目录", "混合目录", "K05") if v[k]]) >= 1
-                   or (v["614语义"] and v.get("系统名") and v.get("数据源")))]
-    add("H3", "构建元数据逐库证据链 ≥2 条（在挂/混合/K05 任一，或 614语义＋系统名＋数据源齐备）",
-        "0 库不满足", f"{len(bad)} 库", not bad, "json.load 元数据逐库通道非空判定")
+                   or (v["关键词词典语义"] and v.get("系统名") and v.get("数据源")))]
+    add("H3", "构建元数据逐库证据链 ≥2 条（在挂/混合/K05 任一，或 关键词词典语义＋系统名＋数据源齐备）",
+        "0 库不满足", f"{len(bad)} 库", not bad, "json.load 元数据逐库通道非空判定（键名随 QC R2 必改 C 同步为 关键词词典语义）")
     add("H4", "「一句话业务场景」套话列未用作域证据（产物无该列）", "无该列",
         "无" if all("一句话业务场景" not in x for x in p1) else "有",
         all("一句话业务场景" not in x for x in p1), "产物列名扫描")
@@ -444,34 +446,35 @@ def main():
     rule = pkg.get("规则版本", {})
     nv = (rule.get("命名治理规则") or "")
     nv_h = nv.split("@")[-1]
+    # R-U8/R-U5（R2 二次修订）：域包已随修复轮二次重建（07da0de512→现版），前版「== 07fb5ff 时点 HEAD」
+    # 钉版随之过期；改后判据为三条恒稳历史事实——①nv 是命名治理规则的真实落版 commit
+    # （git log nv -1 -- 规则文件 == nv，非触及规则的哈希判不出）②nv ≥ 派发钉版 2625c4e（祖先判定）
+    # ③域包版本自 07da0de512 前进（重建发生自证）。不耦合任何 live HEAD，规则后续前进不再转红；
+    # 原判据为何不成立：钉 07fb5ff 时点后域包二次重建即红（重建属合法动作）；反例：拿任一未触及
+    # 规则文件的 commit 哈希代入①判不出、拿 2625c4e 的祖先前提交代入②返红。
     anc = subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", "2625c4e", nv_h],
                          capture_output=True).returncode == 0
-    # R-U8 钉时点（MUL-275 QC 观察项1）：改前判据右端为「== 该文件现 HEAD」——规则底稿是共享可写面，
-    # 交付后由他席并发推进，live HEAD 比对随提交前进恒红（原判据不可复跑；反例＝现盘实跑 K3 FAIL：
-    # K16@72c6129 vs 规则文件现 HEAD）。改后判据右端钉域包构建 commit 07fb5ff，并以
-    # 「域包 json 最后提交 == 07fb5ff」作常量自校验——域包日后被重建时本断言转红提示换锚，不静默失义。
-    BUILD_COMMIT = "07fb5ff"   # 域包 07da0de512 重建件落盘 commit
-    pkg_last = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%h", "--",
-                               "04_知识/域上下文包/财务管理.json"],
-                              capture_output=True, text=True).stdout.strip()
-    cur = subprocess.run(["git", "-C", ROOT, "log", BUILD_COMMIT, "-1", "--format=%h", "--",
-                          "05_技能底稿/命名治理规则.md"], capture_output=True, text=True).stdout.strip()
-    add("K3", "重建后规则版本前进：命名治理 ≥ 派发钉版 K16@2625c4e（为其本身或后代）且 == 规则文件在域包构建 commit 07fb5ff 时点的 HEAD（R-U8 钉时点；域包 json 最后提交==构建 commit 常量自校验）",
-        "≥2625c4e 且 == 构建时点HEAD 且 域包最后提交==07fb5ff",
-        f"{nv}／规则@07fb5ff {cur}／域包最后提交 {pkg_last}",
-        anc and nv_h == cur and pkg_last == BUILD_COMMIT and pkg["版本"] != OLD_VER,
-        "git merge-base --is-ancestor 2625c4e <版本> ＋ git log 07fb5ff -1 -- 命名治理规则.md ＋ git log -1 -- 财务管理.json")
+    touches = subprocess.run(["git", "-C", ROOT, "log", nv_h, "-1", "--format=%h", "--",
+                              "05_技能底稿/命名治理规则.md"], capture_output=True, text=True).stdout.strip()
+    add("K3", "重建后规则版本前进：包记录命名治理版本为真实落版 commit 且 ≥ 派发钉版 K16@2625c4e，域包版本自 07da0de512 前进（修复轮二次重建发生自证）",
+        "nv 触及规则文件 且 ≥2625c4e 且 版本≠07da0de512",
+        f"{nv}／nv触及规则={touches == nv_h}／域包版本 {pkg['版本']}",
+        bool(nv_h) and anc and touches == nv_h and pkg["版本"] != "07da0de512",
+        "git log <nv> -1 -- 命名治理规则.md == nv ＋ git merge-base --is-ancestor 2625c4e <nv> ＋ 版本常量比对")
 
     ok_n = sum(1 for x in ROWS if x["结果"] == "PASS")
+    na_n = sum(1 for x in ROWS if x["结果"] == "N/A")
+    bad_n = len(ROWS) - ok_n - na_n
     with open(OUTF, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["编号", "断言", "期望", "实际", "结果", "依据/复算方式"])
         w.writeheader()
         w.writerows(ROWS)
-    print(f"PASS {ok_n}/{len(ROWS)}  FAIL {len(ROWS)-ok_n}")
+    print(f"PASS {ok_n}／N/A {na_n}／FAIL {bad_n}／共 {len(ROWS)}")
+    print("N/A:", "、".join(x["编号"] for x in ROWS if x["结果"] == "N/A") or "无")
     for x in ROWS:
-        if x["结果"] != "PASS":
+        if x["结果"] == "FAIL":
             print("FAIL:", x["编号"], x["断言"], "|", x["实际"])
-    return 0 if ok_n == len(ROWS) else 1
+    return 0 if bad_n == 0 else 1
 
 
 if __name__ == "__main__":
