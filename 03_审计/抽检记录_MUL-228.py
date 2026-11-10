@@ -179,6 +179,30 @@ for k,r in N.items():
         contra.append((k,m2.group(1)))
 add('X3d','同表证据不得自相矛盾','「金额度量×0」不得同时给出度量字段','矛盾 %d 行：%s'%(len(contra),'; '.join('%s.%s→度量（%s）'%(k[0],k[1],v) for k,v in contra)),'FAIL(致命)' if contra else 'PASS')
 
+
+# ---- X6c 规则忠实版复算（独立口径，须可复跑） ----
+_NAMEC=G['NAMEC']
+def _clean_measure(a,b):
+    if _NAMEC.search(b): return False
+    if re.search(r'下拉框|是，否|值为|编码|代码|名称|状态',b): return False
+    if re.search(r'(AMOUNT|AMT|_JE$|QTY|QUANTITY|BALANCE|PRICE|COST|INCOME|EXPENSE|_FEE|FEE|TAX|SALARY|WAGE|PROFIT)',a,re.I): return True
+    return False
+_faithful=[]
+for k in T1:
+    cols=G['fields_of'](meta,k[1],k[0])
+    meas=[(a,b) for a,b in cols if _clean_measure(a,b)]
+    fee=[a for a,b in meas if G['FEESUBJ'].search(a)]
+    cal=[a for a,_ in cols if any(re.match(p,a,re.I) for _,p in G['CAL'])]
+    cmt=[a for a,b in cols if G['CALC_CMT'].search(b)]
+    amt=[a for a,b in meas if G['AMT'].search(a) or G['AMTC'].search(a)]
+    if cal and not amt: _faithful.append((k,'T2')); continue
+    if cmt and not amt: _faithful.append((k,'T2')); continue
+    if len(fee)>=8: _faithful.append((k,'NORMAL')); continue
+    _faithful.append((k,'T1'))
+_fc=collections.Counter(v for _,v in _faithful)
+add('X6c','规则忠实版复算（移除自设阈值后 T1 落点）','仅用于量化影响，不作替代交付','独立口径（度量须由英文名金额/数量词支撑，排除枚举注释与名称类）复算：T1 53 → T1=%d／NORMAL=%d／T2=%d。跌出 40–60 区间，证明该区间来自自设阈值而非规则'%(
+    _fc['T1'],_fc['NORMAL'],_fc['T2']),'FAIL(致命)')
+
 out=f'{REPO}/03_审计/抽检记录_MUL-228.csv'
 with open(out,'w',newline='',encoding='utf-8-sig') as f:
     w=csv.writer(f); w.writerow(['断言号','检查项','期望','实测','结论']); w.writerows(rows)

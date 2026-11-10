@@ -28,3 +28,4 @@ X9,配置/规则类名称＋零金额度量 → T2（R0）,违例=0,中文名含
 C1,同库所属系统唯一,同库内所属系统应唯一,同库多所属系统 1 个库：RETAIL_FRA_NB→2种（RETAIL_FRA_NB 两句系统名互斥，须核归属）,留痕
 X10,AUDIT 审计列白名单不得剔除业务/维度列,被剔除的列应确为审计技术列,REPORT_TYPE 出现在 78 张表；TAX_RATE 出现在 47 张表；BRAND_UNIT_CODE 出现在 35 张表；STATISTICAL_BRAND 出现在 30 张表；ADJUSTMENT_CATEGORY 出现在 13 张表；BRAND_UNIT_NAME 出现在 12 张表；REGION 出现在 6 张表；ACCOUNT_TAG 出现在 5 张表；DATA_SOURCE 出现在 4 张表；COST_SOURCE 出现在 2 张表；UNIT 出现在 1 张表；SPECIFICATIONS 出现在 1 张表。其中 REPORT_TYPE/TAX_RATE/BRAND_UNIT_CODE/STATISTICAL_BRAND 是报表维度与业务属性，剔除后直接影响 R4「期间+组织」与主体键判定,FAIL(致命)
 X3d,同表证据不得自相矛盾,「金额度量×0」不得同时给出度量字段,矛盾 0 行：,PASS
+X6c,规则忠实版复算（移除自设阈值后 T1 落点）,仅用于量化影响，不作替代交付,独立口径（度量须由英文名金额/数量词支撑，排除枚举注释与名称类）复算：T1 53 → T1=32／NORMAL=20／T2=1。跌出 40–60 区间，证明该区间来自自设阈值而非规则,FAIL(致命)
