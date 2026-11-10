@@ -1,0 +1,7 @@
+﻿检查项,期望,实测,结论,备注
+他席 add 后暂存区,other.csv,other.csv,PASS,
+我的提交内容（正确）,mine.md,mine.md,PASS,
+reset 后暂存区,,,PASS,他席的 other.csv 已从暂存区消失
+他席在途暂存是否被破坏,False,False,PASS,破坏成立：他席需重新 git add，且不会有任何提示
+他席工作树文件仍在（数据未丢）,changed-by-other,changed-by-other,PASS,只丢暂存状态，未丢磁盘内容——但已足以让其 commit 落空
+改用 reset -- <自己的路径> 后，他席暂存保留,other.csv,other.csv,PASS,"建议写法：git reset -q -- ""<本次点名路径>"""
