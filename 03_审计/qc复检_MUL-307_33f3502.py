@@ -42,6 +42,10 @@ def rec(gate, name, expected, actual, ok, detail=""):
     print(f"[{gate}] {'PASS' if ok else 'FAIL'} {name}: 实测={actual} 期望={expected} {detail}")
 
 
+def src_line(text, off):
+    return text[:off].count("\n") + 1
+
+
 def gitshow(path, repo, commit):
     p = subprocess.run(["git", "-C", repo, "show", f"{commit}:{path}"],
                        capture_output=True)
@@ -348,14 +352,34 @@ def main():
         len(badfk) == 0, badfk)
 
     # N14 红线扫描时序：判据须在全部字段改写完成后求值（禁「先扫描后改写」）
-    _r_before = re.search(r"b_all,\s*u_all,\s*ns_all\s*=\s*redline_scan\(OUT\)", exec_src)
+    _r_before = re.search(r"=\s*redline_scan\(OUT\)", exec_src)
     _wr_idx = exec_src.find("wr(P + 'S5_SP3终裁结果_第2.3批.csv'")
     _scan_idx = _r_before.start() if _r_before else -1
-    _rewrites = [(m.start(), m.group(0)[:50]) for m in
+    _rewrites = [(m.start(), src_line(exec_src, m.start())) for m in
                  re.finditer(r"\[\'证据（E1-E4）\'\]\s*=\s*", exec_src)]
     _late = [w for w in _rewrites if _scan_idx < w[0] < _wr_idx]
-    rec("N14", "红线扫描须晚于证据字段的最后一次改写", "无晚于扫描的改写",
-        f"{len(_late)} 处", len(_late) == 0, _late[:3])
+    rec("N14", "红线扫描须晚于证据字段的最后一次改写",
+        "扫描位置 > 所有改写位置", f"扫描@{_scan_idx}｜晚于扫描的改写 {len(_late)} 处",
+        _scan_idx > 0 and len(_late) == 0,
+        {"改写行号": [w[1] for w in _late][:5]})
+
+    # N17 证据整块重写��保留 E1-E4 四项指标（只换 E2 路径段）
+    import re as _re2
+    _NSR3 = _re2.compile(r"名称相似\s*([0-9.]+)")
+    _lost = []
+    for _r in s5:
+        _raw = (_r["属性集分"] or "").strip()
+        try:
+            _X = float(_raw)
+        except ValueError:
+            continue
+        if _X >= 0.10:
+            continue
+        _e = _r["证据（E1-E4）"] or ""
+        if "属性集分" not in _e and "名称相似" not in _e:
+            _lost.append(_r["序号"])
+    rec("N17", "红线涉及行（属性分<0.10）证据须保留 属性集分／名称相似 指标", 0,
+        len(_lost), len(_lost) == 0, _lost)
     # AS-22（ADJ-153@8d8bce8）两桶：触发／不可判定 分报，合并数不得冒充触发数
     _two = bool(re.search(r"不可判定|_undet|undet_bucket|untestable", exec_src))
     rec("AS-22", "红线两桶（触发／不可判定）已实现", "两桶分报",
