@@ -24,9 +24,12 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 import time
 
-BASE = "/home/knodo/catalog-workspace"
+# 仓库根由脚本位置派生（<仓库根>/<TASK>/审计/本脚本 → parents[2]=仓库根），
+# 隔离 worktree 里跑也只写本 worktree（防硬编码绝对路径误写真源工作树）
+BASE = str(Path(__file__).resolve().parents[2])
 TASK = "20261109_第2.1批_零售ISP挂载"
 BL_S1 = "1b205f1"
 BL_S2 = "fccdb82"   # S2_表画像 被 MUL-253（R-A46 九行副本定性）改 9 行；本单按新版读入并申报（A0-3b）
@@ -490,6 +493,29 @@ T2L3 = {r["表英文名称"]: r["L3判定"] for r in S4 if r["L3判定"] != "待
 for d in DECISIONS:
     T2L3[d["逻辑表"]] = d["终裁L3"]
 
+
+def _plain_kind_note(t, f):
+    """非副本行归属类型/说明（单一链源：自然主键→覆盖→技术→审计→引用→业务）。
+
+    副本行说明列须以主表同名行的说明原文为段首（B7-3 head 解析的必要条件），
+    故副本分支经本函数取主表 (库, 字段) 行的既有说明，不另行构造。
+    """
+    if (t, f) in NATURAL_KEY:
+        return "自然主键", NATURAL_KEY[(t, f)]
+    if (t, f) in FIELD_OVERRIDE:
+        return FIELD_OVERRIDE[(t, f)]
+    if f in TECH_FIELDS:
+        return "技术键/技术辅助", "主键或分库/同步辅助字段，随实体归属，不作独立业务属性"
+    if f in AUDIT_FIELDS:
+        return "审计属性", "创建/修改/时间戳类，随实体归属"
+    if f in REF_FIELDS:
+        return REF_FIELDS[f]
+    return "业务属性", "描述本实体业务特征"
+
+
+# R-A42 引用目标解析失败登记（不猜测目标；交付自证件须列「无法解析 N 行」）
+R42_UNPARSED = []
+
 attr_rows = []
 for r in S1:
     t, db, f = r["表名"], r["数据库名"], r["字段英文名"]
@@ -504,34 +530,31 @@ for r in S1:
         l4 = "不适用（出流程·EXCLUDE）" if excl else T2L4.get(t, "不适用（出流程·EXCLUDE）")
         _l3 = T2L3.get(t, "不适用")
     if excl and _main:
-        # 字段形态照常判定，但说明里标 R-A42 补挂与主表出处
-        if (t, f) in NATURAL_KEY:
-            kind, note = "自然主键", NATURAL_KEY[(t, f)]
-        elif (t, f) in FIELD_OVERRIDE:
-            kind, note = FIELD_OVERRIDE[(t, f)]
-        elif f in TECH_FIELDS:
-            kind, note = "技术键/技术辅助", f"{R_A42_VER} 补挂（主表 {_main}）：主键/分库/同步辅助字段"
-        elif f in AUDIT_FIELDS:
-            kind, note = "审计属性", f"{R_A42_VER} 补挂（主表 {_main}）：创建/修改/时间戳类"
-        elif f in REF_FIELDS:
-            _k, _n = REF_FIELDS[f]
-            kind, note = _k, f"{_n}；{R_A42_VER} 补挂（主表 {_main}）"
+        # O1/O2 取证回写（MUL-263）：段首=主表同名行说明原文；中段=diff=0 取证＋补挂出处；
+        # 引用属性行尾段=引用目标（只取自主表行既有说明，解析不出不猜）
+        _mk, _mn = _plain_kind_note(_main, f)
+        _tgt = None
+        if _mk == "引用属性":
+            if "（L3 级" in _mn:
+                # 实体名自身可含括号（如「商品（电商）」），须切到（L3 级 标记处，不能取首个（
+                _tgt = _mn.split("（L3 级")[0] + "（L3 级·L4 阶段定）"
+            else:
+                _head = _mn.split("（")[0]
+                _tgt = _head if "." in _head else None
+        if _mk == "引用属性" and _tgt:
+            kind = _mk
+            note = f"{_mn}；主表在册、字段集 diff=0，随主表取证；{R_A42_VER} 补挂（主表 {_main}）；引用目标 {_tgt}"
+        elif _mk == "引用属性":
+            kind = _mk
+            note = f"{_mn}；主表在册、字段集 diff=0，随主表取证；{R_A42_VER} 补挂（主表 {_main}）"
+            R42_UNPARSED.append(f"{db}/{t}/{f} 主表行说明解析不出引用目标，未构造")
         else:
-            kind, note = "业务属性", f"{R_A42_VER} 补挂（主表 {_main}）：描述本实体业务特征"
+            kind = _mk
+            note = f"主表在册、字段集 diff=0，随主表取证；{R_A42_VER} 补挂（主表 {_main}）"
     elif excl:
         kind, note = "不挂载（时点副本·R-A42 未覆盖）", "主表未在册，无法按 R-A42 挂靠"
-    elif (t, f) in NATURAL_KEY:
-        kind, note = "自然主键", NATURAL_KEY[(t, f)]
-    elif (t, f) in FIELD_OVERRIDE:
-        kind, note = FIELD_OVERRIDE[(t, f)]
-    elif f in TECH_FIELDS:
-        kind, note = "技术键/技术辅助", "主键或分库/同步辅助字段，随实体归属，不作独立业务属性"
-    elif f in AUDIT_FIELDS:
-        kind, note = "审计属性", "创建/修改/时间戳类，随实体归属"
-    elif f in REF_FIELDS:
-        kind, note = REF_FIELDS[f]
     else:
-        kind, note = "业务属性", "描述本实体业务特征"
+        kind, note = _plain_kind_note(t, f)
     attr_rows.append({
         "数据库名": db,
         "表英文名称": t,
@@ -615,6 +638,10 @@ p_copy = write_csv(f"{OUT_P}/S5_副本对照_零售ISP.csv", copy_rows,
 p_attr = write_csv(f"{OUT_P}/S5_属性级归属明细.csv", attr_rows,
                    ["数据库名", "表英文名称", "表中文名称", "字段英文名", "字段中名", "归属L3", "归属L4",
                     "归属类型", "归属说明/引用口径", "来源优先级"])
+if R42_UNPARSED:
+    # 引用目标解析不出即登记成件（不猜测）；零失败则不产此件
+    write_csv(f"{OUT_A}/S5_R42引用目标无法解析.csv",
+              [{"行标识": x} for x in R42_UNPARSED], ["行标识"])
 
 # ---------------------------------------------------------------- 概念模型 MD
 def md_concept():

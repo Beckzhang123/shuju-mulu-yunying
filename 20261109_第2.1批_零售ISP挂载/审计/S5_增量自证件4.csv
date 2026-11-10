@@ -1,0 +1,17 @@
+编号,断言,期望,结论,实测
+Z1,重跑等价 ATTR：生成器重跑产出 S5_属性级归属明细.csv md5,d44a8e12（==9ff5353 交付件）,PASS,d44a8e12（隔离 worktree 重跑实测）
+Z2,重跑等价 L4：生成器重跑产出 S5_逻辑模型_L4归并.csv md5 == 执行时 HEAD blob,cbbaaf31,PASS,cbbaaf31（v3：d1e15b7f 已被 1e86c02 R-A47 口径超越，不再为目标）
+Z3,序4 已改：L4 全件「判 EXCLUDE」出现次数,0,PASS,0
+Z4,O1 取证不丢：3 表 _his 副本行 归属说明 含 diff=0,231/231,PASS,231/231
+Z5,O2 可解析不丢：引用属性行 归属说明 含「引用目标 」段,63/63,PASS,63/63
+Z6,归属L3 回填取主表 L3（原 T2L3.get(_main) 实现核对）,副本行与同库主表行 归属L3 零差异,PASS,0 差异（原实现已正确，未改）
+Z7,引用目标解析失败行数（解析不出不猜、成件登记）,0 行,PASS,0 行（S5_R42引用目标无法解析.csv 未产出）
+Z8,B7-3 仍绿：S5_断言校验.py 整跑（对重跑产物）,36/36 PASS exit 0,PASS,断言 36 条：PASS 36／FAIL 0 exit 0
+Z9,注入反例①：序4 文案改回「并入本 L4 物理表口径并判 EXCLUDE」,断言 Z3 转红,PASS(反例成立),实测 判 EXCLUDE=1 → Z3 判据转红
+Z10,注入反例②：删除说明模板中的「diff=0」,断言 Z4 转红,PASS(反例成立),实测 diff=0=0/231 → Z4 判据转红
+Z11,BASE 去硬编码：grep -n '^BASE' 无绝对路径,Path 派生,PASS,BASE = str(Path(__file__).resolve().parents[2])
+Z12,白名单提交（第一笔）：staged 恰 2 件,生成器＋自证件4,PASS,git diff --cached --name-only 恰 2 件
+Z13,保留性验证①（v3⑦）：A0-3b 值级三重校验（基线 9ee91ed 已落实，本单不重复实现）,rebase 后重跑仍 PASS,PASS,9 行／全副本族=True／值向违例 0
+Z14,保留性验证②：A0-3b-INJ 两类反向篡改自证,均判红,PASS,处置类→T2=FAIL／是否非业务表→是=FAIL
+Z15,保留性验证③：A9-28 废止口径扫描,rebase 后重跑仍 0 残留,PASS,0
+Z16,脚本自带断言整跑（103 条，含 Z13-Z15 保留项）,全 PASS exit 0,PASS,断言 103 条：PASS 103／FAIL 0 exit 0
