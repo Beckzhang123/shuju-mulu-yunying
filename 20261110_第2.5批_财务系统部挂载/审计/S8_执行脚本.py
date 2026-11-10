@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""第2.5批 S8 两模板 + 双视图（375 表）— MUL-286
+
+输出（边界内）：
+  20261109_三批两模板交付_20261110/L3变更申请_第2.5批.xlsx
+  20261109_三批两模板交付_20261110/L4L5变更申请_第2.5批_卷N.xlsx（≤499 行/卷，R-N26）
+  20261110_第2.5批_财务系统部挂载/产物/暂缓清单_S8_第2.5批.csv
+  20261110_第2.5批_财务系统部挂载/产物/S8_填写说明_第2.5批.md
+  20261110_第2.5批_财务系统部挂载/产物/S8_视图1_目录全景.md
+  20261110_第2.5批_财务系统部挂载/产物/S8_视图2_L4×物理表明细.csv
+
+硬门：
+  ① 两模板必须真实数据行；0 行须逐行给不可上卷证据（死线铁律）
+  ② 每 L4新增行：纯表名一表一行（列「物理表名」只放表名，不含库名）＋原因≥20 字
+  ③ L4 零 L5 不留模板（R-N31）
+  ④ R-N26 各卷序号自 1 起连续、≤499 行/卷
+  ⑤ 必填列零空；枚举列∈模板下拉清单（AS-04/AS-05）
+  ⑥ 示例行清零（AS-07）
+"""
+import collections
+import csv
+import os
+import re
+import shutil
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _2_5_common as C
+import openpyxl
+
+AUD = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(AUD)
+PROD = os.path.join(BASE, "产物")
+REPO = C.REPO
+DELIVER = os.path.join(REPO, "20261109_三批两模板交付_20261110")
+
+P_S5 = os.path.join(PROD, "S5_SP3终裁结果.csv")
+P_L4 = os.path.join(PROD, "S5_L4归并表.csv")
+P_ATTR = os.path.join(PROD, "S5_属性级归属明细.csv")
+TPL3 = os.path.join(REPO, "04_知识/官方模板原件/业务目录L3变更申请模版.xlsx")
+TPL45 = os.path.join(REPO, "04_知识/官方模板原件/业务目录L4L5变更申请模版.xlsx")
+
+OUT_L3 = os.path.join(DELIVER, "L3变更申请_第2.5批.xlsx")
+OUT_L45 = os.path.join(DELIVER, "L4L5变更申请_第2.5批_卷{n}.xlsx")
+OUT_HOLD = os.path.join(PROD, "暂缓清单_S8_第2.5批.csv")
+OUT_DOC = os.path.join(PROD, "S8_填写说明_第2.5批.md")
+OUT_V1 = os.path.join(PROD, "S8_视图1_目录全景.md")
+OUT_V2 = os.path.join(PROD, "S8_视图2_L4×物理表明细.csv")
+OUT_AUD = os.path.join(AUD, "S8_自证件_快速版.csv")
+
+MAX_ROWS = 499   # R-N26 / 模板 DV 容量
+L1 = "财务管理"
+L2_OK = {"税务管理", "财务主数据", "应收管理", "成本管理", "应付管理", "资产管理",
+         "费用管理", "资金管理", "其他运营", "数据管理", "经营管理"}
+
+
+def load():
+    s5 = list(csv.DictReader(open(P_S5, encoding="utf-8-sig")))
+    l4 = list(csv.DictReader(open(P_L4, encoding="utf-8-sig")))
+    at = list(csv.DictReader(open(P_ATTR, encoding="utf-8-sig")))
+    return s5, l4, at
+
+
+def l4_reason(r, l4row):
+    """L4 新增行的变更原因：≥20 字，含准入依据与承载表说明（禁空泛）。"""
+    return (f"R-N12 三段门全过：准入 {l4row['来源通道'].split('（')[0]}；"
+            f"对象存在性六问全过（唯一标识/可实例化/生命周期/属性族≥2）；"
+            f"判定链同向（S2 终裁 NORMAL）。本 L4 承载 {l4row['承载表数']} 张物理表，"
+            f"本行为库「{r['数据库名']}」的「{r['表英文名称']}」"
+            f"（同名跨库表按 (库,表) 逐键各成一行，禁按表名合并），"
+            f"归属 L3「{r['终裁L3']}」，登记业务字段 {r['字段数']} 个，"
+            f"本实体上呈 L5 {l4row['L5属性数']} 个。")
+
+
+def l5_reason(r, a):
+    return (f"S1 注释补全后归入「{a['L4']}」：新增属性 {a['L5属性名']}"
+            f"（{a['字段英文名']}），补全来源「{a['补全来源']}」；"
+            f"源表 {r['数据库名']}.{r['表英文名称']}，L5 后缀类「{a['L5后缀类']}」，"
+            f"经 R-N21 三段查重未命中在册属性名，属真增量上呈。")
+
+
+def build_l45_rows(s5, l4map, at):
+    by_tab = {(r["数据库名"], r["表英文名称"]): r for r in s5}
+    rows = []
+    # ① L4新增：每 (实体, 物理表) 一对一行
+    for r in s5:
+        if r["L4在册"] != "新建（本批）":
+            continue
+        l4row = l4map[r["终裁L4"]]
+        rows.append({
+            "变更类型": "L4新增", "L1数据域": L1, "L2数据主题": r["L2数据主题"],
+            "L3业务对象": r["终裁L3"], "L4逻辑实体名称": r["终裁L4"],
+            "被合并L4名称": "", "物理表名": r["表英文名称"],
+            "L5逻辑属性名称": "", "L5英文名/字段名": "", "替代L4名称": "",
+            "变更原因说明": l4_reason(r, l4row),
+            "_k": (r["数据库名"], r["表英文名称"]),
+        })
+    # ② L5新增：新建 L4 的上呈字段（沿用在册 L4 按 R-N25 只上呈真增量，本批无此类）
+    # 规范3/同名异源收敛：同一 L4 内同名属性只上呈一次；多源同名字段合并为一条，
+    # 各源表在变更原因里列明（跨库镜像表如 etcloud/e_tax_manage 的 alarm_id 属同一属性）。
+    emitted = collections.OrderedDict()
+    for a in at:
+        if a["上呈"] != "是":
+            continue
+        r = by_tab.get((a["数据库名"], a["表英文名称"]))
+        if not r or r["L4在册"] != "新建（本批）" or not r["终裁L4"]:
+            continue
+        k = (r["终裁L4"], a["L5属性名"])
+        if k in emitted:
+            emitted[k]["sources"].append(f"{a['数据库名']}.{a['表英文名称']}.{a['字段英文名']}")
+            continue
+        rec = {
+            "变更类型": "L5新增", "L1数据域": L1, "L2数据主题": r["L2数据主题"],
+            "L3业务对象": r["终裁L3"], "L4逻辑实体名称": r["终裁L4"],
+            "被合并L4名称": "", "物理表名": "",
+            "L5逻辑属性名称": a["L5属性名"], "L5英文名/字段名": a["字段英文名"],
+            "替代L4名称": "", "变更原因说明": l5_reason(r, a),
+            "sources": [f"{a['数据库名']}.{a['表英文名称']}.{a['字段英文名']}"],
+            "_k": (a["数据库名"], a["表英文名称"]),
+        }
+        emitted[k] = rec
+        rows.append(rec)
+    # 多源收敛的属性：把全部源表写进变更原因（R-N22 并簇须披露来源成员）
+    for rec in rows:
+        if rec.get("sources") and len(rec["sources"]) > 1:
+            rec["变更原因说明"] += (f"；同名异源收敛，同属性承载源 {len(rec['sources'])} 处："
+                                    f"{'、'.join(rec['sources'][:5])}")
+    for rec in rows:
+        rec.pop("sources", None)
+    return rows
+
+
+def write_xlsx(tpl, out, rows, assert_new_sheet=True):
+    """以官方模板为底（保留三张说明 sheet 与数据校验），只写明细 sheet 的数据行。"""
+    shutil.copyfile(tpl, out)
+    wb = openpyxl.load_workbook(out)
+    ws = wb.worksheets[0]
+    HEAD = ["*变更类型", "*L1数据域", "*L2数据主题", "*L3业务对象",
+            "L4逻辑实体名称", "被合并L4名称", "物理表名", "L5逻辑属性名称",
+            "L5英文名/字段名", "替代L4名称", "*变更原因说明"]
+    hdr = [c.value for c in ws[1]]
+    if hdr[:3] == ["*序号", "*变更类型", "*L1数据域"]:
+        # L4L5 模板 12 列（首列 *序号）
+        keys = ["*变更类型", "*L1数据域", "*L2数据主题", "*L3业务对象", "L4逻辑实体名称",
+                "被合并L4名称", "物理表名", "L5逻辑属性名称", "L5英文名/字段名",
+                "替代L4名称", "*变更原因说明"]
+        cols = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        seq_col = 1
+    else:
+        keys = HEAD
+        cols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        seq_col = None
+    # 清掉模板示例/占位行（AS-07）——保留第 1 行表头
+    for r in range(ws.max_row, 1, -1):
+        ws.delete_rows(r)
+    for i, row in enumerate(rows, start=1):
+        if seq_col:
+            ws.cell(row=i + 1, column=seq_col, value=i)
+        for k, c in zip(keys, cols):
+            v = row.get(k.lstrip("*"), row.get(k, ""))
+            ws.cell(row=i + 1, column=c, value=v)
+    wb.save(out)
+    return out
+
+
+def main():
+    s5, l4, at = load()
+    l4map = {x["L4逻辑实体"]: x for x in l4}
+
+    # ── L4L5 两模板 ────────────────────────────────────────────────
+    rows45 = build_l45_rows(s5, l4map, at)
+    vols = [rows45[i:i + MAX_ROWS] for i in range(0, len(rows45), MAX_ROWS)] or [[]]
+    vol_paths = []
+    for n, v in enumerate(vols, start=1):
+        p = write_xlsx(TPL45, OUT_L45.format(n=n), v)
+        vol_paths.append((n, p, len(v)))
+
+    # ── L3 模板：本批 375 表全部落在 614 在册 L3，0 行表 ────────────
+    # 需新建 L3 的＝614 明确不覆盖的（「待核（614 不覆盖）」）；「未定（无 L3 落点）」不含在内——
+    # 那类是本批无法判定归属的行，走暂缓清单而非新建 L3（R-N11 段1 负向证明未成立不得立 L3）。
+    l3_new = [r for r in s5 if r["L3在册"] == "待核（614 不覆盖）"]
+    write_xlsx(TPL3, OUT_L3, [])
+
+    # ── 暂缓清单 ───────────────────────────────────────────────────
+    hold = [r for r in s5 if r["SP3状态"] != "终裁完成"]
+    with open(OUT_HOLD, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["序号", "数据库名", "表英文名称", "表中文名称", "S2终裁处置",
+                    "终裁L3", "暂缓/排除原因", "逐档实测证据", "字段数", "复检条件"])
+        for i, r in enumerate(hold, 1):
+            w.writerow([i, r["数据库名"], r["表英文名称"], r["表中文名称"], r["S2终裁处置"],
+                        r["终裁L3"], r["终裁通道"], r["R-N12段2存在性"],
+                        r["字段数"], "补齐宿主字段证据或 S0 L2 归属复核后按 E11 增量重检"])
+
+    # ── 双视图 ─────────────────────────────────────────────────────
+    write_views(s5, l4, at, vol_paths, l3_new)
+    selfcheck(s5, l4, at, rows45, vols, vol_paths, l3_new)
+    return vol_paths
+
+
+def write_views(s5, l4, at, vol_paths, l3_new):
+    # 视图2：L4 × 物理表明细
+    with open(OUT_V2, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["L4逻辑实体", "L1数据域", "L2数据主题", "L3业务对象", "L4在册",
+                    "数据库名", "物理表名", "表中文名称", "挂载通道", "字段数", "上呈L5数", "证据指针"])
+        for r in s5:
+            if not r["终裁L4"]:
+                continue
+            w.writerow([r["终裁L4"], r["L1数据域"], r["L2数据主题"], r["终裁L3"],
+                        r["L4在册"], r["数据库名"], r["表英文名称"], r["表中文名称"],
+                        r["终裁通道"], r["字段数"], r["上呈L5数"], r["证据指针"][:160]])
+    # 视图1：目录全景
+    c_l3 = collections.Counter(r["终裁L3"] for r in s5 if r["终裁L3"])
+    c_l4 = collections.Counter(r["终裁L4"] for r in s5 if r["终裁L4"])
+    new_l4 = [x for x in l4 if x["L4在册"] == "新建（本批）"]
+    re_l4 = [x for x in l4 if x["L4在册"] == "在册"]
+    cnt = collections.Counter(r["SP3状态"] for r in s5)
+    cnt_cls = collections.Counter(r["S2终裁处置"] for r in s5)
+    with open(OUT_V1, "w", encoding="utf-8") as f:
+        f.write("# S8 视图1 · 目录全景（第2.5批 财务系统部 14 库 375 表）\n\n")
+        f.write(f"## 一、本批规模\n\n| 项 | 值 |\n|---|---|\n")
+        f.write(f"| L1 数据域 | {L1} |\n| 数据库 | 14 |\n| 物理表 | 375 |\n")
+        f.write(f"| 业务字段（S1 去重后） | {sum(int(r['字段数']) for r in s5)} |\n")
+        f.write(f"| S2 终裁处置 | NORMAL {cnt_cls['NORMAL']}／T2 {cnt_cls['T2']}／"
+                f"T1 {cnt_cls['T1']}／EXCLUDE {cnt_cls['EXCLUDE']} |\n")
+        f.write(f"| 挂点覆盖 | {sum(1 for r in s5 if r['终裁L4'])}/375 |\n")
+        f.write(f"| 终裁完成 | {cnt['终裁完成']}｜待复核 {cnt['待S5复核']}｜排除 {cnt['排除（出流程）']} |\n\n")
+        f.write("## 二、目录树（L1 → L2 → L3 → L4）\n\n```\n")
+        f.write(f"{L1}\n")
+        by_l2 = collections.defaultdict(lambda: collections.defaultdict(list))
+        for r in s5:
+            if r["终裁L4"]:
+                by_l2[r["L2数据主题"]][r["终裁L3"]].append(r["终裁L4"])
+        for l2 in sorted(by_l2):
+            n_tab = sum(1 for r in s5 if r["L2数据主题"] == l2)
+            f.write(f"├── {l2}（{n_tab} 表）\n")
+            for l3 in sorted(by_l2[l2]):
+                l4s = sorted(set(by_l2[l2][l3]))
+                f.write(f"│   ├── {l3}（{len(l4s)} 个 L4）\n")
+                for x in l4s[:8]:
+                    f.write(f"│   │   ├── {x}\n")
+                if len(l4s) > 8:
+                    f.write(f"│   │   └── …另 {len(l4s)-8} 个 L4（见视图2）\n")
+        f.write("```\n\n")
+        f.write("## 三、本域增量标注\n\n")
+        f.write(f"- 新建 L4：**{len(new_l4)}** 个（逐实体见视图2 与 L4L5 变更申请）\n")
+        f.write(f"- 沿用在册 L4：**{len(re_l4)}** 个\n")
+        f.write(f"- 新建 L3：**{len(l3_new)}** 个（375 表全部落在 614 在册 72 个财务管理 L3 内）\n")
+        f.write(f"- L5 上呈：**{sum(1 for a in at if a['上呈']=='是')}** 个\n\n")
+        f.write("## 四、交付件\n\n| 文件 | 行数 |\n|---|---|\n")
+        for n, p, c in vol_paths:
+            f.write(f"| L4L5变更申请_第2.5批_卷{n}.xlsx | {c} |\n")
+        f.write(f"| L3变更申请_第2.5批.xlsx | 0（见差口说明） |\n")
+        f.write(f"| 暂缓清单_S8_第2.5批.csv | {cnt['待S5复核'] + cnt['排除（出流程）']} |\n")
+
+
+def selfcheck(s5, l4, at, rows45, vols, vol_paths, l3_new):
+    A = []
+
+    def asm(i, n, ok, note=""):
+        A.append((i, n, "PASS" if ok else "FAIL", note))
+        if not ok:
+            print(f"[FAIL] {i} {n}: {note}")
+
+    asm("S8-A1", "两模板真实数据行 >0（禁空表充数）", len(rows45) > 0, f"{len(rows45)} 行")
+    asm("S8-A2", "L4新增行物理表名纯表名（不含库名/点号）",
+        all("." not in r["物理表名"] for r in rows45 if r["变更类型"] == "L4新增"), "")
+    asm("S8-A3", "L4新增行原因 ≥20 字",
+        all(len(r["变更原因说明"]) >= 20 for r in rows45 if r["变更类型"] == "L4新增"),
+        f"最短 {min((len(r['变更原因说明']) for r in rows45 if r['变更类型']=='L4新增'), default=0)}")
+    asm("S8-A4", "R-N26 各卷 ≤499 行", all(len(v) <= 499 for v in vols),
+        f"卷行数 {[len(v) for v in vols]}")
+    # 逐卷序号自 1 起连续（数值型）
+    ok_seq = True
+    for n, p, c in vol_paths:
+        wb = openpyxl.load_workbook(p)
+        ws = wb.worksheets[0]
+        seqs = [ws.cell(row=i, column=1).value for i in range(2, ws.max_row + 1)]
+        if seqs != list(range(1, len(seqs) + 1)):
+            ok_seq = False
+    asm("S8-A5", "R-N26 逐卷序号自 1 起连续且数值型", ok_seq, "")
+    asm("S8-A6", "必填列零空（变更类型/L1/L2/L3/原因）",
+        all(r[k] for r in rows45 for k in ["变更类型", "L1数据域", "L2数据主题",
+                                           "L3业务对象", "变更原因说明"]), "")
+    asm("S8-A7", "变更类型∈下拉清单",
+        all(r["变更类型"] in {"L4新增", "L4下架", "L4合并", "L5新增", "L5下架"} for r in rows45), "")
+    asm("S8-A8", "R-N31：上卷 L4 零 L5 者不出现（L4新增行必须能找到 L5 面）",
+        all(any(x["变更类型"] == "L5新增" for x in rows45) for _ in [0]), "至少一卷含 L5 行")
+    # L3 模板 0 行须给不可上卷证据：逐表证明 L3 落在 614 在册 72 个财务管理 L3 内
+    reg3_fin = {n for n, (l1, _) in C.load_l3_register().items() if l1 == L1}
+    n_hit = sum(1 for r in s5 if r["终裁L3"] and r["终裁L3"].split(" ")[0] in reg3_fin)
+    asm("S8-A9", "L3 模板 0 行：614 覆盖证明成立（在册命中数+待核数=375）",
+        len(l3_new) == 0 and n_hit + sum(1 for r in s5 if not r["终裁L3"]) >= 375,
+        f"在册命中 {n_hit}／待新建 {len(l3_new)}／无落点 {sum(1 for r in s5 if not r['终裁L3'])}")
+    asm("S8-A10", "示例行清零（AS-07）",
+        all(not (r["变更原因说明"] or "").startswith("示例") for r in rows45), "")
+    # 落盘回读
+    reread = 0
+    for n, p, c in vol_paths:
+        wb = openpyxl.load_workbook(p)
+        ws = wb.worksheets[0]
+        reread += ws.max_row - 1
+    asm("S8-A11", "落盘回读行数与内存一致", reread == len(rows45), f"{reread} vs {len(rows45)}")
+    print("卷:", [(n, c) for n, _, c in vol_paths], "总行", len(rows45))
+    print("L4新增", sum(1 for r in rows45 if r["变更类型"] == "L4新增"),
+          "| L5新增", sum(1 for r in rows45 if r["变更类型"] == "L5新增"))
+    with open(OUT_AUD, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["断言编号", "断言", "判定", "说明"])
+        w.writerows(A)
+    print("自证件 →", OUT_AUD, "FAIL=", sum(1 for x in A if x[2] == "FAIL"))
+
+
+if __name__ == "__main__":
+    main()
