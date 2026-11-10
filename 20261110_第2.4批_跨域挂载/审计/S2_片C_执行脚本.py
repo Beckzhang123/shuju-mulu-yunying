@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
 [S环节3-4][2.4批] S2 表画像 片C（mdm_db 49＋shop_ms_se 15＋零散 6＝70表）执行脚本
-契约：MUL-240（派发=catalog-lead）｜修复：MUL-254 D1-D7 销项（14d761e→d18ae0a→本次交付 commit）
-规则版本 K16@6c7e06a（R-A45/R-A21/R-A39/R-A42/R-N14/R-N5）＋R-A48/R-A49/R-A50/R-A51@ead84b4｜SP@e4c201b
+契约：MUL-240（派发=catalog-lead）｜修复：MUL-254 D1-D7 销项（14d761e→d18ae0a→6dd472e）｜补件：MUL-265 G1-G3（6dd472e→本次交付 commit，正本判定值零改动）
+规则版本 K16@1ccb3d7（R-A45/R-A21/R-A39/R-A42/R-N14/R-N5）＋R-A48/R-A49/R-A50/R-A51@ead84b4＋R-A49 判据④@1ccb3d7（前缀扫描面＝全部存档对照列）｜SP@e4c201b
 技能正本：05_技能底稿/skills/table-profile/SKILL.md@e4fe805（含「2026-11-10 规则更新」节，R-A41 唯一入口）
 输入基线：commit 5457afd（输入 xlsx md5 23469308／S2预判 md5 558a913d／S1存档 md5 825c92b6）
 修复基线：commit d18ae0a（修复前 4 件内容正本；D1：交付独立 commit 重入库，禁两版并存）
-产物：产物/S2_表画像_片C_mdm零散.csv（70 行×17 列：skill 十列在前＋处置类/非业务判定/判据层/排除理由/字段数/终裁/仲裁依据）
-列义（MUL-140）：第11-14列＝第二批存档口径对照列（不作终裁断言，与终裁列并列展示）；第16列「终裁处置」＝本批 K16 终裁列；
+产物：产物/S2_表画像_片C_mdm零散.csv（70 行×17 列：skill 十列在前＋处置类(R-A21)/非业务判定(R-A19)/判据层/排除理由(存档口径)/字段数/终裁/仲裁依据）
+列义（MUL-140）：第11-14列＝第二批存档口径对照列（不作终裁断言，与终裁列并列展示；反值格带「存档口径：」前缀，扫描面=全部存档对照列，R-A49 判据④）；第16列「终裁处置」＝本批 K16 终裁列；
 第8列「是否非业务表」＝R-A41 派生列（EXCLUDE→是，T1/T2/NORMAL→否）。
 沿袭 6 表：R-N1/R-A9 沿袭核定（2.2批 shop_ms_se 4＋2.3批 mdm_db 2），只核定不重判，标「源自2.2批/2.3批」。
 表中文名补全（四级优先级）：①输入件自带（64 表）→②存档匹配（6 表 cn 空：retail_pgs 2 表取第二批 S1 存档切片，
@@ -37,8 +37,9 @@ OUT_AUDIT = f"{BATCH}/审计/S2_片C_自证件_快速版.csv"
 MY_DBS = {"mdm_db", "shop_ms_se", "U_PT_IIDS", "U_PT_PFR", "retail_pgs"}
 COLS = ["表英文名称", "表中文名称", "所属系统", "所属系统的功能模块", "所属BI业务项",
         "表的作用", "一句话业务场景", "是否非业务表", "数据库名", "数据源名称",
-        "处置类(R-A21)", "非业务判定", "判据层", "排除理由(存档口径)", "字段数", "终裁处置", "仲裁依据"]
+        "处置类(R-A21)", "非业务判定(R-A19)", "判据层", "排除理由(存档口径)", "字段数", "终裁处置", "仲裁依据"]
 # D6（ADJ-77/R-A49）：存档对照列「排除理由」列名标口径→「排除理由(存档口径)」；与本批终裁方向相反的单元格加「存档口径：」前缀（禁置空，剥前缀后逐字=存档原值，断言 A22）
+# G2（ADJ-91/R-A49 判据④@1ccb3d7：前缀扫描面＝全部存档对照列，禁硬编码单列）：「非业务判定」列名标口径→「非业务判定(R-A19)」（与片B/存档源列名对齐），28 行反值格同规则加前缀
 ARCHIVE_PREFIX = "存档口径："
 OUT_MAP = f"{BATCH}/审计/S2_片C_存档对照列差异映射.csv"
 OUT_PA = f"{BATCH}/产物/S2_表画像_片A_cms.csv"
@@ -451,14 +452,18 @@ def build_rows(fields, meta, pred, s1_cn):
             ar_reason = ARCHIVE_PREFIX + ar_reason
         elif disp != "EXCLUDE" and "TECH" in ar_reason:
             ar_reason = ARCHIVE_PREFIX + ar_reason
+        # G2（ADJ-91/R-A49 判据④）：存档「非业务判定(R-A19)」与本批派生「是否非业务表」方向相反的 28 格同规则加前缀
+        ar_nonbiz = p["非业务判定(R-A19)"]
+        if (ar_nonbiz == "非业务表") != (nonbiz == "是"):
+            ar_nonbiz = ARCHIVE_PREFIX + ar_nonbiz
         out.append(OrderedDict([
             ("表英文名称", tb), ("表中文名称", cn), ("所属系统", SYSTEM_MAP[db]),
             ("所属系统的功能模块", module), ("所属BI业务项", bi), ("表的作用", role),
             ("一句话业务场景", scene), ("是否非业务表", nonbiz), ("数据库名", db),
             ("数据源名称", m["sname"]),
-            ("处置类(R-A21)", p["处置类(R-A21)"]),        # 存档口径对照列
-            ("非业务判定", p["非业务判定(R-A19)"]),        # 存档口径对照列
-            ("判据层", p["判据层"]),                      # 存档口径对照列
+            ("处置类(R-A21)", p["处置类(R-A21)"]),        # 存档口径对照列（列名自带口径标记，R-A49③ 免单元格前缀）
+            ("非业务判定(R-A19)", ar_nonbiz),             # 存档口径对照列（G2 改名＋反值前缀）
+            ("判据层", p["判据层"]),                      # 存档口径对照列（ADJ-91：无终裁方向对应列，扫描报告豁免前缀）
             ("排除理由(存档口径)", ar_reason),            # 存档口径对照列（反值带「存档口径：」前缀）
             ("字段数", len(fields[(db, tb)])),
             ("终裁处置", disp),                           # 本批 K16 终裁列
@@ -790,9 +795,11 @@ def main():
         if r["处置类(R-A21)"] != r["终裁处置"]:
             maprows.append([db, tb, "处置类(R-A21)", r["处置类(R-A21)"], r["终裁处置"], "存档≠本批终裁（改判）", r["仲裁依据"]])
             c1 += 1
-        ab = "是" if r["非业务判定"] == "非业务表" else "否"
+        # G2 后产物格可能带前缀，映射的存档值一律取存档源原值（pred），禁取产物格
+        raw_nb = pred[(db, tb)]["非业务判定(R-A19)"]
+        ab = "是" if raw_nb == "非业务表" else "否"
         if ab != r["是否非业务表"]:
-            maprows.append([db, tb, "非业务判定(R-A19)", r["非业务判定"], r["是否非业务表"],
+            maprows.append([db, tb, "非业务判定(R-A19)", raw_nb, r["是否非业务表"],
                             "存档非业务→本批业务" if ab == "是" else "存档业务→本批非业务", r["仲裁依据"]])
             c3 += 1 if ab != "是" else 0
             c2 += 1 if ab == "是" else 0
@@ -810,20 +817,68 @@ def main():
     guarded("A21", f"存档对照列差异映射（R-A49）：处置类改判{c1}行＋存档非业务→本批业务{c2}行＋存档业务→本批非业务{c3}行，现算={len(maprows)}行与盘上回读逐行相等（禁手填）",
             d21, m21, f"映射件={OUT_MAP.split('/')[-1]} 回读行={len(back_m)}", "注入：向现算集手填假行→对账失衡返红")
 
-    # A22 存档口径还原断言（D6/R-A49）：剥「存档口径：」前缀后逐字=存档原值
+    # A22/A22b 存档口径还原断言（G3/ADJ-91/R-A49 判据④：扫描面＝全部存档对照列，禁硬编码单列）
+    # 逐列：反向行数／缺前缀／多前缀／剥前缀还原违例；须加前缀列（排除理由、非业务判定(R-A19)）反向格前缀必须完备，
+    # 豁免列（处置类(R-A21) 列名自带标记 R-A49③、判据层 ADJ-91 无终裁方向对应列）扫描报告不设前缀返红。
+    ARCH_SCAN = [  # (产物列名, 存档源列名, 是否强制单元格前缀)
+        ("处置类(R-A21)", "处置类(R-A21)", False),
+        ("非业务判定(R-A19)", "非业务判定(R-A19)", True),
+        ("判据层", "判据层", False),
+        ("排除理由(存档口径)", "排除理由", True),
+    ]
+    def _exp_prefix(col, raw, r):
+        """该存档格按规则是否应加「存档口径：」前缀（与 build_rows 生成规则同源）。"""
+        if col == "排除理由(存档口径)":
+            disp = r["终裁处置"]
+            return (disp == "EXCLUDE" and ("业务事实" in raw or "主数据" in raw)) or \
+                   (disp != "EXCLUDE" and "TECH" in raw)
+        if col == "非业务判定(R-A19)":
+            return (raw == "非业务表") != (r["是否非业务表"] == "是")
+        return False   # 豁免列
+    def _scan(rs):
+        """逐列扫描，返回 (逐列明细串, 是否合规)。"""
+        ok = True
+        parts = []
+        for col, src, need in ARCH_SCAN:
+            rev = miss = over = bad = 0
+            for r in rs:
+                raw = pred[(r["数据库名"], r["表英文名称"])][src]
+                v = r[col]
+                exp = _exp_prefix(col, raw, r)
+                has = v.startswith(ARCHIVE_PREFIX)
+                if exp != has:
+                    if exp:
+                        miss += 1
+                    else:
+                        over += 1
+                if has:
+                    rev += 1
+                    if v[len(ARCHIVE_PREFIX):] != raw:
+                        bad += 1
+                elif exp:
+                    bad += 1   # 应前缀而未前缀：无法还原校验
+            ok = ok and miss == 0 and over == 0 and bad == 0
+            parts.append(f"{col}:反向{rev}/70 缺前缀{miss} 多前缀{over} 还原违例{bad}{'(强制)' if need else '(豁免·列名级标记)'}")
+        # 豁免列的列名标记仍须在位（R-A49③：处置类(R-A21)；G2 后非业务判定(R-A19) 亦带标记）
+        ok = ok and "R-A21" in COLS[10] and "R-A19" in COLS[11]
+        return ok, "；".join(parts)
     def d22(rs):
+        return _scan(rs)[0]
+    det22 = _scan(rows)[1]
+    def m22a(rs):
         for r in rs:
-            v = r["排除理由(存档口径)"]
-            if v.startswith(ARCHIVE_PREFIX):
-                v = v[len(ARCHIVE_PREFIX):]
-            if v != pred[(r["数据库名"], r["表英文名称"])]["排除理由"]:
-                return False
-        return True
-    def m22(rs):
-        rs[0]["排除理由(存档口径)"] = ARCHIVE_PREFIX + "（篡改值）"
-    npre = sum(1 for r in rows if r["排除理由(存档口径)"].startswith(ARCHIVE_PREFIX))
-    guarded("A22", f"存档口径还原（R-A49）：反值加「存档口径：」前缀行={npre}/70，剥前缀后逐字=存档原值、禁置空",
-            d22, m22, "还原违例=0", "注入：篡改一格→剥前缀≠存档原值返红")
+            if r["排除理由(存档口径)"].startswith(ARCHIVE_PREFIX):
+                r["排除理由(存档口径)"] = r["排除理由(存档口径)"][len(ARCHIVE_PREFIX):]
+                return
+    def m22b(rs):
+        for r in rs:
+            if r["非业务判定(R-A19)"].startswith(ARCHIVE_PREFIX):
+                r["非业务判定(R-A19)"] = r["非业务判定(R-A19)"][len(ARCHIVE_PREFIX):]
+                return
+    guarded("A22", f"存档口径还原·逐列扫描（G3/R-A49 判据④）：{det22}",
+            d22, m22a, det22, "注入：排除理由列反向值摘前缀→缺前缀违例返红")
+    guarded("A22b", "存档口径还原·非业务判定(R-A19) 列逐列扫描（G2/G3/ADJ-91，每列各一条注入反例）",
+            d22, m22b, "非业务判定(R-A19) 反向 28/28 已加前缀", "注入：非业务判定列反向值摘前缀→缺前缀违例返红")
 
     # A23 其余 diff 面＝0（修复范围锁 D1）：与前版（d18ae0a 现盘）逐格 diff ⊆ 修复白名单格（pre 已于 A20 写盘前捕获）
     def diff_cells(grid, rs):
@@ -851,12 +906,23 @@ def main():
                "mdm_db.asn_deal_pool_pro_attribute", "mdm_db.asn_deal_pool_pro_attribute_su",
                "mdm_db.oth_mq_message_track", "mdm_db.pro_barcode_sequence"):
         ALLOW.add(f"{kk}|排除理由(存档口径)")                               # D6：反值加「存档口径：」前缀（7/7）
+    for kk in ("mdm_db.asn_deal_pool", "mdm_db.asn_deal_pool_ok", "mdm_db.asn_deal_pool_ok_his",
+               "mdm_db.bill_pro_map_attr_update", "mdm_db.bill_yougou_brand_adjust", "mdm_db.coding_rule",
+               "mdm_db.ecommerce_pro_category_attribute", "mdm_db.ecommerce_pro_category_attribute_value",
+               "mdm_db.nc_managing_city", "mdm_db.nc_org_orgs", "mdm_db.org_tenant", "mdm_db.oth_brand_dept_rel",
+               "mdm_db.oth_dingtalk_robot", "mdm_db.oth_http_brand_category_relation", "mdm_db.oth_http_brand_relation",
+               "mdm_db.oth_http_url", "mdm_db.oth_mq_receive_sys_set", "mdm_db.oth_mq_track_model_set",
+               "mdm_db.pro_ba_relation", "shop_ms_se.base_dict", "shop_ms_se.base_dict_list",
+               "shop_ms_se.business_city_first_char", "shop_ms_se.engineeing_brand_image",
+               "shop_ms_se.nc_managing_city", "shop_ms_se.nc_org_orgs", "shop_ms_se.org_organ_region",
+               "shop_ms_se.sys_message_note", "shop_ms_se.sys_special_deal_data"):
+        ALLOW.add(f"{kk}|非业务判定(R-A19)")                                # G2（ADJ-91）：反值 28/28 加「存档口径：」前缀
     def d23(rs):
         dc = diff_cells(pre, rs)
         return dc <= ALLOW and ("HEADER" not in dc or pre is not None)
     def m23(rs):
         rs[0]["终裁处置"] = "NORMAL" if rs[0]["终裁处置"] != "NORMAL" else "T2"
-    guarded("A23", "其余 diff 面＝0：现盘对前版逐格 diff 全落在 22 个修复白名单格（D3 4＋D4 10＋D5 1＋D6 前缀 7）＋表头 1，白名单外＝0（判定面零漂移）",
+    guarded("A23", "其余 diff 面＝0：现盘对前版逐格 diff 全落在修复白名单格（D3 4＋D4 10＋D5 1＋D6 前缀 7＋G2 前缀 28＝50）＋表头，白名单外＝0（判定面零漂移·正本判定值零改动）",
             d23, m23, f"白名单外diff={sorted(diff_cells(pre, rows) - ALLOW)} 全部diff={sorted(diff_cells(pre, rows))}",
             "注入：改终裁处置一格（白名单外）→范围锁返红")
 
