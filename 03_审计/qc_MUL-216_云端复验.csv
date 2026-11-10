@@ -1,0 +1,11 @@
+﻿检查项,期望,实测,结论,备注
+云端含 R-U15 的 agent,['catalog-lead'],['catalog-lead'],PASS,
+云端含 R-U16 的 agent,['catalog-lead'],['catalog-lead'],PASS,
+catalog-lead 云端含 R-U15,True,True,PASS,
+catalog-lead 云端含 R-U16,True,True,PASS,
+catalog-lead 云端含队列疏导调令,True,True,PASS,
+catalog-lead 云端 len == 其声明 7740,7740,8426,FAIL,本席实测 8426；其 md5 257ef8b1 vs 本席 5a004861
+catalog-lead 云端 md5 == 其声明 257ef8b1,257ef8b1,5a004861,FAIL,
+连读 3 次云端是否稳定,1,1,PASS,"[(8426, '5a004861'), (8426, '5a004861'), (8426, '5a004861')]"
+R-U16 正文所记云端字节 == 当前云端,6226,8426,FAIL,规则写于 b41e36c，其后云端被继续写入（含 R-U17），故规则内数字必然过期
+云端当前是否已含 R-U17（晚于 R-U16 的规则）,True,True,PASS,说明云端在 R-U16 之后仍被写入 → 「一次相等」有时效边界
