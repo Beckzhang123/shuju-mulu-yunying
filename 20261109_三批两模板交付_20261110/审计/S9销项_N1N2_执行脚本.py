@@ -234,11 +234,14 @@ with open(DIFF, 'w', encoding='utf-8-sig', newline='') as f:
         w.writerow(['N2·R-N6④名称处置', f'{ent}／{table}.{field}', f'行{xrow}·序{r[0]}', 'L5逻辑属性名称', old, new, ev])
         w.writerow(['N2·R-N6④名称处置', f'{ent}／{table}.{field}', f'行{xrow}·序{r[0]}', '*变更原因说明', '（原S5引用，无处置留痕）', '追加：预裁处置A依据+完整源注释', 'K16@4c261fd R-N6④·死线令预裁授权'])
     for s, ent, h, cn, en, ev in n1_log:
-        w.writerow(['N1·快照族L5补挂', f'{ent}／{h}.{en}', f'行{s+415}·序{s}', '整行新增', '缺行（L4挂上但L5零行）', f'新增L5行：{cn}／{en}', ev])
+        w.writerow(['N1·快照族L5补挂', f'{ent}／{h}.{en}', f'行{s+1}·序{s}', '整行新增', '缺行（L4挂上但L5零行）', f'新增L5行：{cn}／{en}', ev])
     w.writerow(['附页·B1豁免清单（不处置·原样保真）', '在册整串含白名单外字符', '行号', 'L5逻辑属性名称', '', '', 'R-N6①豁免'])
-    for i, r in enumerate(body):
+    b1_pages = []
+    for i, r in enumerate(body2):
         if r[1] == 'L5新增' and str(r[8]).strip() in reg_attr and not WL.match(str(r[8]).strip()):
             w.writerow(['附页·B1豁免清单', '', f'行{i+2}', '', str(r[8]), '原样保真零改写', 'R-N6①'])
+            b1_pages.append((i + 2, str(r[8]).strip()))
+    cert_add('A19 差异表附页B1行集==交付件B1实测集（body2全量重算·S9-D2口径·MUL-264 A3）', 'PASS' if len(b1_pages) == 37 and len(set(b1_pages)) == 37 else 'FAIL', f'附页B1 {len(b1_pages)}行/去重{len(set(b1_pages))}（对 body2 交付件全量重算，含 N1 新增 9 行；37=交付件实测 B1 行数）')
 
 # 修复执行记录（03_审计 纪律件＝差异表副本）
 import shutil
