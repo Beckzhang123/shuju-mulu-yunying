@@ -1286,11 +1286,11 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
     REQ_SELFTEST = tuple(s['name'] for s in SELFTEST)
 
     def _selftest4(V):
-        """④ 登记表伪造条目：A22 必须判红。删除 A22 的 `reg == drift` 项后此样本即失守 → A20 转红。"""
-        forged = dict(table='__SELFTEST_FORGED__', name_dedup=999, path_aware=2,
-                      cause='自测样本', registered='自测样本')
+        """④ 登记表伪造条目：A22 必须判红。第6轮（qc v3-B）：伪造条目改由 V['forge'] 提供，
+        于是「把伪造条目换成无害条目」可以作为 A20 的**已注册突变**施加——第5轮此样本没有对应突变，
+        `_selftest4` 恒真时无人能发现。"""
         try:
-            ok, _ = ev_a22(dict(V, registry=list(V['registry']) + [forged]))
+            ok, _ = ev_a22(dict(V, registry=list(V['registry']) + [V['forge']]))
         except Exception:
             return False          # 求值崩溃不许算「已拦下」
         return not ok
@@ -1305,8 +1305,30 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
         for smp in V['selftest']:
             if not _a20_bad(smp['audit'], smp['expect'], smp['mutless']):
                 bad.append('自测样本未被拦下：' + smp['name'])
-        if not _selftest4(V):
+        s4 = V.get('selftest4') or _selftest4
+        # ④ 正负对照（第6轮·qc v3-C）：既要「坏输入判红」，也要「好输入判绿」。
+        #   只测前者时，把 _selftest4 写成 `return True` 就能骗过全部检查（第5轮正是如此）。
+        if not s4(V):
             bad.append('自测样本未被拦下：④登记表伪造条目')
+        # 阳性对照：伪造条目换成本就在登记表里的条目（集合不变 → A22 应通过 → s4 应回 True）。
+        # 该对照为真才说明 s4 有判别力；恒 True / 恒 False 都会在这里被抓。
+        try:
+            # 让「伪造条目」恰好等于一条**本就该在登记表里**的条目，并把 registry 同步成数据差异集
+            # ＋该条目 —— 此时 A22 应通过（env 自洽），s4 应回 True。
+            # 阳性对照的判据：A22 此时**通过**，故 s4 必须回 False（s4 = 「A22 被判红」）。
+            # 恒 True   → s4(好样本)=True → 被抓
+            # 恒 False  → 上面那条「坏样本必须被拦下」被抓
+            # 只有真有判别力的 s4 才能同时满足两条。
+            legit = dict(V['registry'][0]) if V.get('registry') else None
+            pos_ok = False
+            if legit is not None:
+                pos_v = dict(V, forge=legit)
+                ok_pos, _ = ev_a22(pos_v)
+                pos_ok = bool(ok_pos) and (not bool(s4(pos_v)))
+        except Exception:
+            pos_ok = False
+        if not pos_ok:
+            bad.append('自测④无判别力（恒真/恒假，阳性对照未通过）')
         return bad
 
     def _flip_check(no, V):
@@ -1368,6 +1390,22 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
             return dict(V, specs=specs)
         return f
 
+    def _mut_forge_harmless(V):
+        """把自测④的伪造条目换成「与数据差异集一致的无害条目」→ ④ 应当失守 → A20 必须转红。
+        若某人把 _selftest4 写成恒返回 True，此突变就抓不住 → 下一发 _mut_selftest4_const 专抓它。"""
+        # 「无害」的定义：伪造条目与登记表里那条**重复**（集合语义下不改变 reg）→ A22 仍通过
+        # → s4 回 False（④ 未被拦下）→ A20 必须转红。
+        legit = V['registry'][0] if V.get('registry') else dict(table='__X__', name_dedup=1, path_aware=1)
+        return dict(V, forge=dict(legit, cause='无害', registered='无害'))
+
+    def _mut_selftest4_const(V):
+        """把 _selftest4 整个换成恒真（第5轮此削弱是绿的）→ A20 必须转红。"""
+        return dict(V, selftest4=lambda _V: True)
+
+    def _mut_selftest4_dead(V):
+        """把 _selftest4 整个换成恒假（「什么都报错」的另一种伪安全）→ A20 必须转红。"""
+        return dict(V, selftest4=lambda _V: False)
+
     def _mut_selftest_green(V):
         """把自测样本①改成「可拦下」形态（假绿）：样本不再被判 False → A20 必须转红。"""
         smp = list(V['selftest'])
@@ -1392,12 +1430,18 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
               dict(s, muts=[]) if s['编号'] == 'A9' else s for s in V['specs']])),
           ('坏样本①改为可拦下形态（假绿）', _mut_selftest_green),
           ('坏样本③期望覆盖集放宽（假绿）', _mut_selftest_widen),
-          ('坏样本②从样本集摘除', _mut_selftest_drop)],
+          ('坏样本②从样本集摘除', _mut_selftest_drop),
+          ('坏样本④伪造条目换无害条目（假绿）', _mut_forge_harmless),
+          ('_selftest4 整体恒真', _mut_selftest4_const),
+          ('_selftest4 整体恒假（伪安全）', _mut_selftest4_dead)],
          '自指面＝固定坏样本自测（4 类各钉一条支路），不再使用「对自身 spec 施加数据突变」这一不可翻转的写法')
 
     # ---------------- 组装快照并求值 ----------------
     V0 = dict(out_rows=list(out_rows), s5_rows=p_s5_rows, s2_rows=list(s2),
-              registry=list(_SUBTREE_KNOWN_DRIFT), specs=SPECS, selftest=list(SELFTEST))
+              registry=list(_SUBTREE_KNOWN_DRIFT), specs=SPECS, selftest=list(SELFTEST),
+              forge=dict(table='__SELFTEST_FORGED__', name_dedup=999, path_aware=2,
+                         cause='自测样本', registered='自测样本'),
+              selftest4=_selftest4)
     A = []
     # 「注入反例自测」列的实测依据统一来自本 harness（外部见证），A20 的结论也由此推导。
     # A20 同理：对它**自身**做一次翻转检查（核心看 mut「自身条件替换为字面量 True」）
@@ -1430,7 +1474,9 @@ def build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out):
                                '自指面=固定坏样本自测 %d/%d 被拦下（①恒真无翻转／②无已注册突变／'
                                '③覆盖缺条／④登记表伪造）%s' % (
                                    len(SPECS) - 1, 4 - len(a20_fx), 4,
-                                   '；本行 ev 的翻转来自：' + '；'.join(a20_self[1][:3]) if a20_self[1] else
+                                   '；本行 ev 的翻转 %d/%d 发：%s' % (
+                                       len(a20_self[1]), len(a20_self[3]) if a20_self[3] else 0,
+                                       '；'.join(a20_self[1])) if a20_self[1] else
                                    '；**本行 ev 无翻转 → A20 自指面失守**'))
             continue
         base_ok, flips, err, detail = _flip_check(sp['编号'], V0)
@@ -1489,36 +1535,82 @@ if __name__ == '__main__':
         out_rows = list(csv.DictReader(open(p_out, encoding='utf-8-sig')))
     A, M = build_audit(objs, ents, rows, s2, evm, s0m, s1f, af, out_rows, p_out)
     fails = [a for a in A if a['结论'] == 'FAIL']
-    cert_fatal = []       # 取证链断裂（MUL-213 第5轮·qc D2 销项：fail-closed，参与 exit）
+    # ==================== 取证链校验（第6轮·qc v3-A/B/C 销项） ====================
+    # 第5轮残留的三处 fail-open，本轮按「与 A20 同构」的方式收口：
+    #   · 校验逻辑抽成**纯函数** _cert_audit(A, disk) -> findings（每条发现自己就是一条 fatal）；
+    #   · 再配 _cert_selftest()：用内存里的坏样本逐类证明「每一类篡改都能被发现」，
+    #     并把「好输入必须无发现」的阳性对照一并做掉。
+    #   · 调用侧只有一句 `cert_fatal += …`，没有「先攒 drift 再统一升格」那一层——
+    #     删掉任何一层升格，对应样本就不再被拦下，自测即红（这正是 qc 说的 B/C 承重面）。
+    CERT_COLS_REQUIRED = ('实测', '注入反例自测')
+
+    def _cert_audit(A_, disk_, required=CERT_COLS_REQUIRED):
+        """返回 findings 列表（空 = 交付件与现算一致）。只读两边的行，不改任何东西。"""
+        out = []
+        if len(disk_) != len(A_):
+            out.append('自证件行数不符：磁盘 %d 行 / 现算 %d 行（禁 zip 截断）' % (len(disk_), len(A_)))
+        compared = set()                       # 运行时真正比过的列（锁具自证用）
+        for i, a in enumerate(A_):
+            if i >= len(disk_):
+                out.append('自证件缺行：%s（磁盘无此行）' % a['编号'])
+                continue
+            b = disk_[i]
+            if a['编号'] != b.get('编号'):
+                out.append('自证件行序/编号错位：现算 %s / 磁盘 %s' % (a['编号'], b.get('编号')))
+                continue
+            if a['结论'] != b.get('结论'):
+                out.append('自证件漂移 %s·结论：磁盘 %r → 现算 %r' % (a['编号'], b.get('结论'), a['结论']))
+            for col in required:
+                compared.add(col)
+                if _norm_actual(a[col]) != _norm_actual(b.get(col, '')):
+                    out.append('自证件漂移 %s·%s：磁盘 %r → 现算 %r' % (
+                        a['编号'], col, b.get(col, ''), a[col]))
+        # 期望集是**固定常量** CERT_COLS_REQUIRED，不随入参收缩：
+        # 这样「只比一列」这件事不可能通过传参把期望也缩成那一列（qc v3-B 的锁具自证）。
+        if compared != set(CERT_COLS_REQUIRED) or set(required) != set(CERT_COLS_REQUIRED):
+            out.append('列面自检失败：运行时实际比对列 %s ／ 本次要求 %s ≠ 期望 %s（禁静默降级）' % (
+                sorted(compared), sorted(required), sorted(CERT_COLS_REQUIRED)))
+        return out
+
+    def _cert_selftest():
+        """取证链校验器的自测：每类坏样本必须被发现，好样本必须零发现。"""
+        base = [dict(编号='Z1', 结论='PASS', 实测='v1', 注入反例自测='i1'),
+                dict(编号='Z2', 结论='PASS', 实测='v2', 注入反例自测='i2')]
+        good = [dict(r) for r in base]
+        cases = [
+            ('①篡改实测列', [dict(base[0], 实测='X'), dict(base[1])]),
+            ('②删末行', [dict(base[0])]),
+            ('③添多行', [dict(r) for r in base] + [dict(base[0])]),
+            ('④改注入反例自测列', [dict(base[0], 注入反例自测='X'), dict(base[1])]),
+            ('⑤结论翻转', [dict(base[0], 结论='FAIL'), dict(base[1])]),
+        ]
+        bad = []
+        for name, disk_ in cases:
+            if not _cert_audit(base, disk_):
+                bad.append('取证链自测未被拦下：' + name)
+        if _cert_audit(base, good):
+            bad.append('取证链自测阳性对照失败：好样本被误判 → %s' % _cert_audit(base, good)[:2])
+        # 列面自检的锁具自证：要求只比一列时，必须报「列面自检失败」
+        one_col = _cert_audit(base, good, required=('实测',))
+        if not any('列面自检失败' in m for m in one_col):
+            bad.append('取证链自测未被拦下：⑥只比对部分列（列面自检失守）')
+        return bad
+
+    cert_fatal = []
     if verify_only:
-        # 只读模式：与磁盘上已交付的自证件逐行比对，**不覆写**。
-        # MUL-213 第5轮（qc D2）：旧实现三处 fail-open——① `zip(A, disk)` 行数不等时静默截断，
-        # 删掉自证件末行即可把漂移清零并判绿；② 只比「实测」，不比「注入反例自测」（该列可任意改写）；
-        # ③ 漂移不参与 exit。现三处全部转 fail-closed。
+        # 只读模式：与磁盘上已交付的自证件逐行比对，**不覆写**（M3 纪律不变）。
         try:
             disk = list(csv.DictReader(open(p_a, encoding='utf-8-sig')))
         except FileNotFoundError:
             disk = []
             cert_fatal.append('自证件缺失：%s' % p_a)
-        drift = []
-        if len(disk) != len(A):
-            cert_fatal.append('自证件行数不符：磁盘 %d 行 / 现算 %d 行（禁 zip 截断）' % (len(disk), len(A)))
-        for i, a in enumerate(A):
-            if i >= len(disk):
-                drift.append((a['编号'], '<磁盘缺行>', '现算有该行')); continue
-            b = disk[i]
-            if a['编号'] != b.get('编号'):
-                drift.append((a['编号'], b.get('编号'), '行序/编号错位')); continue
-            if a['结论'] != b.get('结论'):
-                drift.append((a['编号'], b.get('结论'), a['结论'])); continue
-            for col in ('实测', '注入反例自测'):
-                if _norm_actual(a[col]) != _norm_actual(b.get(col, '')):
-                    drift.append((a['编号'] + '·' + col, b.get(col, ''), a[col]))
-        if drift:
-            cert_fatal.append('自证件漂移 %d 处' % len(drift))
-        print('自证件（只读比对，未写盘）:', p_a, '磁盘 %d 行 / 现算 %d 行，漂移 %d 处（比对列：实测＋注入反例自测）' % (
-            len(disk), len(A), len(drift)))
-        if drift: print('  漂移明细:', drift[:5])
+        cert_fatal += _cert_audit(A, disk)
+        cert_fatal += _cert_selftest()
+        compared_note = '＋'.join(CERT_COLS_REQUIRED)
+        print('自证件（只读比对，未写盘）:', p_a,
+              '磁盘 %d 行 / 现算 %d 行，发现 %d 处；校验器自测 %s（比对列：%s）' % (
+                  len(disk), len(A), len(cert_fatal),
+                  'PASS' if not _cert_selftest() else 'FAIL', compared_note))
         for m in cert_fatal:
             print('  FAIL 取证链', m)
     else:
