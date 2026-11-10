@@ -705,7 +705,7 @@ for _vi, _ents in enumerate(VOLS_DATA, 1):
             f"承载 {r['承载表数']} 表·主表={r['代表物理表']}（其余表随 R-N3 主从归并挂同 L4·明细/子表不另立行）；"
             f"E 挂 L3「{l3n}」（{E_SRC[disp_l4(l4n)]}）；同名预检见 AS-08（R-N1 改用旧名 3 名合规采用）；" + (
                 RENAME_NOTE.get(l4n, "") + "；"
-                if l4n in RENAME_NOTE else "") + "【源自S5终裁·L3候选随包申领·R-D1待终检】。")
+                if l4n in RENAME_NOTE else "") + "【源自S5终裁·L3候选随包申领】。")
         v2_rows.append([_vi, _seq, l1, l2, l3n, disp_l4(l4n), "新建（本批）", r["代表物理表"], r["_ln"]])
         for a in attrs:
             _seq += 1
@@ -720,7 +720,7 @@ for _vi, _ents in enumerate(VOLS_DATA, 1):
             _wsv.cell(_seq + 1, 10).value = a["字段英文名"]
             _wsv.cell(_seq + 1, 12).value = (
                 f"新增属性「{a['L5属性名']}」（源字段 {a['字段英文名']}·S5_属性级归属明细@md5:{S5_MD5['at'][:8]} 文件行{a['_ln']}·实例 {_insts}）；"
-                f"R-N6 {a['R-N6分支']}；随 L4新增「{disp_l4(l4n)}」同报；【源自S5终裁·R-D1待终检】。")
+                f"R-N6 {a['R-N6分支']}；随 L4新增「{disp_l4(l4n)}」同报；【源自S5终裁】。")
             v2_rows.append([_vi, _seq, l1, l2, l3n, disp_l4(l4n), "新建（本批）", "", a["_ln"]])
     for (_il4, _il123, _irows) in INC_IN_VOL.get(_vi, []):
         _l1i, _l2i, _l3i = _il123
@@ -736,7 +736,7 @@ for _vi, _ents in enumerate(VOLS_DATA, 1):
             _wsv.cell(_seq + 1, 10).value = a["字段英文名"]
             _wsv.cell(_seq + 1, 12).value = (
                 f"R-N25 真增量上呈：在册 L4「{_il4}」新增属性「{a['L5属性名']}」（源字段 {a['字段英文名']}·S5_属性级归属明细@md5:{S5_MD5['at'][:8]} 文件行{a['_ln']}·实例 {a['数据库名']}.{a['表英文名称']}）；"
-                f"R-N6 {a['R-N6分支']}；同 L4 查重通过（ADJ-146 口径·查重域=该 L4 自身属性面）；【源自S5终裁·R-D1待终检】。")
+                f"R-N6 {a['R-N6分支']}；同 L4 查重通过（ADJ-146 口径·查重域=该 L4 自身属性面）；【源自S5终裁】。")
             v2_rows.append([_vi, _seq, _l1i, _l2i, _l3i, _il4, "在册（R-N25 真增量）", "", a["_ln"]])
     _fpv = OUT_45V[_vi]
     _wbv.save(os.path.join(REPO, _fpv))
@@ -813,6 +813,9 @@ _m2[3][0] = 99
 _m3 = [list(r) for r in _all_rows[1]]
 _m3[0][7] = "db.tbl@x"
 _muts = [("M1 原因<20字", validate_45(_m1)), ("M2 序号断连", validate_45(_m2)), ("M3 H列复合键", validate_45(_m3))]
+_dtj = sum(1 for v in _all_rows for r in _all_rows[v] if "待终检" in str(r[11] or ""))
+asm("S9-尾注①", "L4L5 全部行「待终检」＝0（lead 06:40 §四判据1·B 方案整段删）", _dtj == 0,
+    f"483+行变更原因列扫「待终检」={_dtj}（0＝方案 B 落地·尾注改【源自S5终裁】·申报件不带流程状态·lead 06:40 §三）")
 asm("ADJ-137", "注入能红（三把变异→同验证器返红·放行以能红为证据）", all(len(e) > 0 for _, e in _muts) and all(len(e) == 0 for e in _real_errs.values()),
     "；".join(f"{m}→违例 {len(e)}（{'已红' if e else '未红!'}）" for m, e in _muts) + "→复原后正例违例 0（变异注入实测返红·ADJ-137）")
 asm("AS-20", "断言不得是空转桩（断言库 README 口径·期望/实测两列齐备）", all(len(e) > 0 for _, e in _muts) and all(len(e) == 0 for e in _real_errs.values()),
@@ -1300,7 +1303,7 @@ def block_sm():
     b.append("- §3.11 落位：预填序号已清除；落位区间自报（视图1/自证件）。同名预检（AS-08）：29 L4 名＋25 L3 名双预检零命中。")
     b.append("- 幂等（AS-09）：双跑逐字节一致（md5 外证）·S5 输入面以 md5 钉定（未 commit 漂移登记·待 S5 commit 后 qc 换 pin 复算）。\n")
     b.append("## 5. 移交与红线\n")
-    b.append("- L3 件为 S5 终裁版【24 行·物理仓库已撤出】；L4L5 件【574→552 行：F1 三改名＋F4 删 4 行＋ADJ-87 18 行转人工】；交付目录随本轮终同步（lead §六）；未过终检前禁导入平台。")
+    b.append("- L3 件为 S5 终裁版【24 行·物理仓库已撤出】；L4L5 件【483 行单卷：B 案撤 69＋F1 三改名＋F4 删 4 行＋ADJ-87 18 行转人工】；R-D1 S9 终检 PASS @16dabeb·待导入（导入通道未验）。")
     b.append("- R-D1：本件为交付席自查版（断言实跑＋注入能红），**未经 S9 全量终检 100% 全绿＋非交付席独立复查签章，不声称「可交付南山」**；交 qc-auditor 终检，同一 FAIL 类三振即停报 catalog-lead。")
     b.append("- 后续承接：①T5 人工终审（34 候选＋9 表同名归簇定域）②S5 后续轮（338 暂缓面承接＋EHR 族 L4 核定＋挂靠面未定桶从 0 核定）③S6/S7 挂载方案④E11 增量出终审版。")
     b.append("## 6. 差口登记\n")
@@ -1399,12 +1402,13 @@ with open(_md5_path, "w", newline="", encoding="utf-8-sig") as f:
 _eff_path = os.path.join(REPO, DELIV_EFF)
 _eff = open(_eff_path, encoding="utf-8").read()
 _own_lines = [l for l in _eff.splitlines() if (("L4L5变更申请_第2.6批" in l) or ("2.6 两件" in l) or ("2.6 三件" in l) or ("2.6 件为" in l))]  # qc ② 根修：「2.6 件为」通配（历版头注/S9 变体全匹配·不再逐版枚举）
-_eff = _eff.replace("| L3变更申请_第2.6批.xlsx | 25 |", "| L3变更申请_第2.6批.xlsx | 24 |")
+_eff = _eff.replace("候选上卷预审版（R-D1 待终检·未过检前禁导入平台） | MUL-302 |",
+                    "S5 终裁 24 行版（S9 终检 PASS @16dabeb·待导入（导入通道未验）） | MUL-302 |")
 if _own_lines or "L4L5变更申请_第2.6批_卷1.xlsx" not in _eff:
     _kept = [l for l in _eff.splitlines() if l not in _own_lines]
-    _kept.append(f"**2.6 件为 S9 第四轮实件（lead 05:32 指令：①B 案撤物理仓库信息 L4＋68 L5·L3=24 行（物理仓库撤出）·L4L5=L4新增 28＋L5新增 {n_l5 + len(INC_ALL)}（F1 三改名/F4 删 4/ADJ-87 18 转人工/B 案撤 68）·交付目录与产物/ 同字节终同步·R-D1 待终检·未过检前禁导入平台），真源=交付目录 `20261109_三批两模板交付_20261110/`。**")
+    _kept.append(f"**2.6 件为 S9 第四轮实件（lead 05:32 指令：①B 案撤物理仓库信息 L4＋68 L5·L3=24 行（物理仓库撤出）·L4L5=L4新增 28＋L5新增 {n_l5 + len(INC_ALL)}（F1 三改名/F4 删 4/ADJ-87 18 转人工/B 案撤 68）·交付目录与产物/ 同字节终同步·R-D1 S9 终检 PASS @16dabeb·待导入（导入通道未验），真源=交付目录 `20261109_三批两模板交付_20261110/`。**")
     for _v in sorted(_vol_rows):
-        _kept.append(f"| {os.path.basename(OUT_45V[_v])} | {_vol_rows[_v]} | 返工 v3 实件（ADJ-146·R-D1 待终检·未过检前禁导入平台） | MUL-302 |")
+        _kept.append(f"| {os.path.basename(OUT_45V[_v])} | {_vol_rows[_v]} | 返工 v3 实件（ADJ-146·R-D1 S9 终检 PASS @16dabeb·待导入（导入通道未验）） | MUL-302 |")
     _eff = "\n".join(_kept) + "\n"
 _dirn = len([f for f in os.listdir(_delfp) if f.endswith(".xlsx")])
 _m = re.search(r"凭证覆盖 (\d+) 件", _eff)
@@ -1421,6 +1425,11 @@ asm("凭证覆盖三数", "声明＝目录＝清单（qc 第 7 项·三数同屏
 _eff_ok = all(os.path.basename(OUT_45V[_v]) in _eff for _v in _vol_rows) and "2.6 两件" not in _eff and "| L3变更申请_第2.6批.xlsx | 24 |" in _eff
 asm("R-U33", "包级凭证（有效性声明 L3/L4L5 行随终同步刷新）", _eff_ok,
     f"声明头注＋L4L5 卷行＋L3 行（25→24·物理仓库撤出）按 S9 第二轮重写（" + "／".join(str(_vol_rows[_v]) for _v in sorted(_vol_rows)) + "）；其他批行逐字未动")
+_own_dtj = [l for l in _eff.splitlines() if "待终检" in l and "MUL-302" in l]
+_oth_dtj = sum(1 for l in _eff.splitlines() if "待终检" in l and "MUL-302" not in l)
+asm("S9-尾注②", "声明 2.6 行（MUL-302 归属）「待终检」＝0 且全文「PASS」≥1（lead 06:40 §四判据2·重跑自验）", len(_own_dtj) == 0 and _eff.count("PASS") >= 1,
+    f"本席（MUL-302）行扫「待终检」={len(_own_dtj)}（0＝③层落地：L3 行依据文本＋头注＋L4L5 卷行全部改 PASS@16dabeb）；他批（2.4/2.5·MUL-284 系）行含「待终检」={_oth_dtj}——ADJ-135 谁改件谁刷行·非本席面不动·已在差口备案请其席自刷；"
+    f"全文「PASS」={_eff.count('PASS')} 次（≥1）")
 with open(_eff_path, "w", encoding="utf-8") as f:
     f.write(_eff)
 
