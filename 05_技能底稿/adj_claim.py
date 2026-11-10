@@ -35,7 +35,14 @@ def main():
     ap.add_argument('--ledger', default=LEDGER,
                     help='台账路径（测试隔离用；缺省=真实台账）')
     ap.add_argument('--backfill', nargs='+', metavar='ARG',
-                    help='回填：ADJ-xx 问题 结论 [状态]')
+                    help='回填：ADJ-xx 问题 结论 [状态]；推荐具名式 '
+                         '--backfill ADJ-xx --q 问题 --tables 涉及表 --conclusion 结论 '
+                         '--rule 沉淀规则 [--status 状态]（七列全覆盖）')
+    ap.add_argument('--q', help='具名回填：问题列（第二列）')
+    ap.add_argument('--tables', help='具名回填：涉及表列（第四列）')
+    ap.add_argument('--conclusion', help='具名回填：裁定结论列（第五列）')
+    ap.add_argument('--rule', help='具名回填：沉淀规则列（第六列）')
+    ap.add_argument('--status', help='具名回填：状态列（第七列，缺省 已生效）')
     args = ap.parse_args()
 
     ledger = os.path.abspath(args.ledger)
@@ -51,13 +58,33 @@ def main():
         header, body = rows[0], rows[1:]
 
         if args.backfill:
-            aid, q, concl = args.backfill[0], args.backfill[1], args.backfill[2]
-            status = args.backfill[3] if len(args.backfill) > 3 else '已生效'
+            # 具名式优先：七列全覆盖（位置式只能填 问题/结论/状态 三列，
+            # 涉及表 与 沉淀规则 静默留空——2026-11-10 ADJ-133 实测踩中，
+            # 位置式传入 5 个实参时第 3/4 个会被当成 结论/状态，静默错位）
+            aid = args.backfill[0]
+            named = any([args.q, args.tables, args.conclusion, args.rule, args.status])
+            if named:
+                q = args.q or ''
+                tables = args.tables or ''
+                concl = args.conclusion or ''
+                rule = args.rule or ''
+                status = args.status or '已生效'
+            elif len(args.backfill) >= 3:
+                q, concl = args.backfill[1], args.backfill[2]
+                tables, rule = '', ''
+                status = args.backfill[3] if len(args.backfill) > 3 else '已生效'
+                if len(args.backfill) > 4:
+                    sys.exit('位置式最多 4 个实参（ADJ / 问题 / 结论 / 状态）；'
+                             '需要填「涉及表」「沉淀规则」请用具名式 --q/--tables/--conclusion/--rule')
+            else:
+                sys.exit('位置式至少 3 个实参：ADJ-xx 问题 结论')
             hit = False
             for r in body:
                 if (r[0] or '').strip() == aid:
+                    while len(r) < len(header):
+                        r.append('')
                     r[1] = datetime.date.today().isoformat()
-                    r[2], r[4], r[6] = q, concl, status
+                    r[2], r[3], r[4], r[5], r[6] = q, tables, concl, rule, status
                     hit = True
                     break
             if not hit:
