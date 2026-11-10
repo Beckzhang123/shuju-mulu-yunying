@@ -144,10 +144,11 @@ def main():
 
     # ---------- G5 结论白名单（6 值 / 7 值双口径）----------
     vals = set(r["终裁结论"] for r in s5)
-    rec("G5", "终裁结论 ∈ 派发单 6 值白名单", 0, len(vals - DISP6), not (vals - DISP6),
-        sorted(vals - DISP6))
-    rec("G5", "终裁结论 ∈ 7 值白名单（含关系型）", 0, len(vals - DISP7), not (vals - DISP7),
+    # AS-21（ADJ-152@75cb6d1）已入库：白名单＝7 值；派发单早期 6 值口径作废，仅留 INFO
+    rec("G5", "终裁结论 ∈ AS-21 七值白名单", 0, len(vals - DISP7), not (vals - DISP7),
         sorted(vals - DISP7))
+    rec("G5", "（INFO）派发单 6 值口径已由 AS-21 取代", "（参考）", len(vals - DISP6), True,
+        sorted(vals - DISP6))
 
     # ---------- G6 基线 md5 ----------
     def md5(path, cmt):
@@ -174,11 +175,15 @@ def main():
     rec("G7", "变更集合 == 白名单", "相等", "相等" if set(names) == expect
         else f"差={set(names) ^ expect}", set(names) == expect)
     # 不变量：本单（含同批）产物零旁损——只动 2.3 批目录内件
-    # 允许同批审计台账（03_审计/修复记录_*、次要项台账）
-    off = [n for n in names
-           if not n.startswith(D) and not re.match(r"03_审计/修复记录_[\w\-]+\.csv$", n)]
-    rec("G7", "变更件无本单外旁损（2.3 批目录 ∪ 03_审计修复记录）", 0, len(off),
-        len(off) == 0, off)
+    # 零旁损只对「本批交付 commit」有意义；规则/断言库等仓级提交不适用
+    if commit in ("33f3502", "8029351"):
+        off = [n for n in names
+               if not n.startswith(D) and not re.match(r"03_审计/修复记录_[\w\-]+\.csv$", n)]
+        rec("G7", "变更件无本单外旁损（2.3 批目录 ∪ 03_审计修复记录）", 0, len(off),
+            len(off) == 0, off)
+    else:
+        rec("G7", "零旁损（非本批交付 commit，不适用）", "N/A", "N/A", True,
+            f"{commit} 为仓级提交（{len(names)} 件），不做批内旁损判定")
     # 不变量：被检 commit 中 S5/清单两件产物与后续提交无关，逐件给 md5 供跨版比对
     for pth in (P_S5, P_ZH):
         rec("G7", f"产物 md5 {pth.rsplit('/',1)[-1]}", "（记录）",
@@ -303,6 +308,29 @@ def main():
         len(r3) == len(r4),
         {"三条件": len(r3), "四条件": len(r4),
          "差集": sorted(set(x["序号"] for x in r3) - set(x["序号"] for x in r4), key=int)})
+
+    # N13 关系型行「双外键」字段名须指向双侧实体（禁以本表主键冒充）
+    import csv as _csv, io as _io
+    _s1 = {}
+    for _r in s1:
+        _s1.setdefault((_r["数据库名"].strip(), _r["表名"].strip()), []).append(
+            (_r["字段英文名"].strip(), _r["字段中名"].strip()))
+    _pk = {"id", "relation_id", "ec_relation_id", "ver", "stage_code"}
+    badfk = []
+    for r in s5:
+        if not r["终裁结论"].startswith("新建L4") or "关系型" not in r["终裁结论"]:
+            continue
+        m = re.search(r"双外键（([^）]+)）", r["裁定依据与规则"] or "")
+        if not m:
+            continue
+        cited = [x.strip() for x in re.split(r"[/／]", m.group(1)) if x.strip()]
+        cols = {e for e, _ in _s1.get(k(r), [])}
+        own_pk = [c for c in cited if c in _pk]
+        missing = [c for c in cited if c not in cols]
+        if own_pk or missing:
+            badfk.append((r["序号"], m.group(1), {"本表主键冒充": own_pk, "字段不存在": missing}))
+    rec("N13", "关系型行『双外键』字段名须为双侧实体键（非本表主键）", 0, len(badfk),
+        len(badfk) == 0, badfk)
 
     # ---------- 汇总 ----------
     fails = [r for r in results if r["verdict"] == "FAIL"]
