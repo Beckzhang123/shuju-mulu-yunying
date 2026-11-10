@@ -293,6 +293,57 @@ except Exception:
 A('B7', '同包 2.6 批同源表 L3 名与本单新名一致（全局一致性）', 'old=0', o26 == 0,
   f'2.6卷1 旧名 {o26} 格／新名 {n26} 格（范围外，见裁定 C 项）')
 
+# ---- C 补件轮增量断言（catalog-lead 补件＋口径更正 v2 的验收口径）----
+C_COMMIT = '21320dd'
+
+# C1 补件 commit 恰 3 件
+cfiles = [x for x in (git('-c', 'core.quotepath=false', 'show', '--name-only',
+                          '--pretty=format:', C_COMMIT) or '').splitlines() if x]
+A('C1', '补件 commit 文件数', '3（声明／S7三档／改名落件CSV）', len(cfiles) == 3,
+  f'{len(cfiles)} 件：' + '；'.join(x.split('/')[-1] for x in cfiles))
+
+# C2 S7 全簿值 diff 恰 8 格且坐标为 J2/J3/J5/J6/U2/U3/U5/U6
+want = {('人工裁决', x + r) for x in ('J', 'U') for r in ('2', '3', '5', '6')}
+wa, wb2 = load(C_COMMIT + '^', S7), load(C_COMMIT, S7)
+got = {(sh, wa[sh].cell(r, c).coordinate)
+       for sh in wa.sheetnames if sh in wb2.sheetnames
+       for r in range(1, max(wa[sh].max_row, wb2[sh].max_row) + 1)
+       for c in range(1, max(wa[sh].max_column, wb2[sh].max_column) + 1)
+       if wa[sh].cell(r, c).value != wb2[sh].cell(r, c).value}
+A('C2', 'S7 全簿值 diff 坐标', '恰 8 格＝人工裁决 J/U×2,3,5,6', got == want,
+  f'{len(got)} 格，坐标集{"相符" if got == want else "不符：" + str(sorted(got ^ want))}')
+
+# C3 S7 sheets 数 4、DV 改前改后均 0
+dv_a = sum(len(w.data_validations.dataValidation) for w in wa.worksheets)
+dv_b = sum(len(w.data_validations.dataValidation) for w in wb2.worksheets)
+A('C3', 'S7 sheets 数／DV 改前→改后', '4 页／0→0',
+  wa.sheetnames == wb2.sheetnames and len(wb2.sheetnames) == 4 and dv_a == 0 and dv_b == 0,
+  f'{len(wb2.sheetnames)} 页／{dv_a}→{dv_b}')
+
+# C4 v2 硬门③：md5清单 vs 开工基线 2b3ab64 恰 4 行变动（diff 行数 4+/4-）
+m_a = (git('show', f'2b3ab64:{DELIV}md5清单.csv') or '').lstrip('﻿').splitlines()
+m_b = (git('show', f'{C_COMMIT}:{DELIV}md5清单.csv') or '').lstrip('﻿').splitlines()
+A('C4', 'md5清单 vs 2b3ab64 变动行数', '恰 4 行（其余 17 行逐字不动）',
+  len(m_a) == len(m_b) and sum(1 for x, y in zip(m_a, m_b) if x != y) == 4,
+  f'{len(m_a)}→{len(m_b)} 行／变动 {sum(1 for x, y in zip(m_a, m_b) if x != y)} 行')
+
+# C5 v2 硬门②：声明表物理行 14（14 行覆盖 21 件）
+dn = git('show', f'{C_COMMIT}:{DELIV}_有效性声明.md')
+A('C5', '声明表物理行数（并卷式）', '14 行覆盖 21 件',
+  sum(1 for l in dn.splitlines() if l.startswith('|') and '.xlsx' in l) == 14,
+  f'{sum(1 for l in dn.splitlines() if l.startswith("|") and ".xlsx" in l)} 行／覆盖 {len(names)} 件')
+
+# C6 补件时点批次侧卷3 仍是 f7702d96（未被并发重同步）——用于区分「谁改的」
+v3 = hashlib.md5(blob(C_COMMIT, BATCH + 'L4L5变更申请_第2.2批_卷3.xlsx')).hexdigest()
+A('C6', f'补件 commit {C_COMMIT} 时批次侧卷3 md5', 'f7702d968dd8bf80…（改后待同步态）',
+  v3.startswith('f7702d968dd8bf80'), v3)
+
+# C7 孤儿 commit c3d52ce：非 HEAD 祖先、未被任何分支包含、内容齐全可取证
+orphan = git('cat-file', '-t', 'c3d52ce') == 'commit\n' and \
+    subprocess.run(['git', '-C', REPO, 'merge-base', '--is-ancestor', 'c3d52ce', 'HEAD']).returncode != 0
+A('C7', '孤儿 commit c3d52ce 状态', '存在但非 HEAD 祖先（未混入主干）', orphan,
+  'commit 对象在库／merge-base 判定非祖先')
+
 print('编号,断言,期望,结论,实测')
 for r in rows:
     print(','.join(str(x).replace(',', '，') for x in r))
