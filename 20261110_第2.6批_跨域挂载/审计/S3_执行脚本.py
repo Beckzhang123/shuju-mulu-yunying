@@ -59,7 +59,7 @@ JACCARD_MIN = 0.10
 COLS = ['序号', '数据库名', '表英文名称', '表中文名称', '所属BI业务项', '建议L1', '建议L2',
         '终裁处置', '是否非业务表', '字段数', 'L3归属', 'L3在册校验', 'L3来源',
         'L4候选Top1', 'Top1置信度', 'Top1相似度(Jaccard)', 'L4候选Top2', 'Top2置信度', 'Top2相似度(Jaccard)',
-        'L4候选Top3', 'Top3置信度', 'Top3相似度(Jaccard)', '候选Top3（含分值）', '匹配通道',
+        'L4候选Top3', 'Top3置信度', 'Top3相似度(Jaccard)', '候选Top3（含分值）', '匹配通道', '挂靠面置信档',
         '采纳证据（E1-E5）', '最终建议', 'SP3状态', '证据指针', '继承通道', '分片']
 
 
@@ -210,40 +210,45 @@ def main():
                 best_l3, best_sc, best_ev = l3, sc, '＋'.join(why) or '仅弱信号'
 
         _is_attach = final in ('T1', 'T2')   # 挂靠类：R-A21 明确不建 L3/L4
-        # 记录证据分最高的在册 L3（即使未达阈值），供挂靠类取作挂靠面
-        # 记录证据分最高的在册 L3（即使未达阈值），供挂靠类取作挂靠面。
-        # 若全部候选得分为 0（无任何语义/属性信号），仍须给出确定性挂靠面，
-        # 否则挂靠类会落到空值（QC R2 重要2 的 8 行即此形态）：取字典序首个在册 L3 并标注「零信号」。
+        l3_conf = '未定'
         _best_sc_any = best_sc
         _best_l3_any = best_l3
-        _zero_signal = False
-        if not _best_l3_any and cand_l3:
-            _best_l3_any = cand_l3[0]
-            _zero_signal = True
+        # QC R3 重要2（ADJ-138 第2问）：**确定性兜底禁用于归属类字段**。
+        # 「零信号取字典序首个 L3」形式上满足「L3 归属非空」，实质制造错挂
+        # （系统字典→RFID信息 等 8 行），比留空更危险：留空会被下游拦住，错值不会。
+        # 故零信号一律输出「未定」态，不产出任何具名 L3。
+        _zero_signal = (_best_sc_any <= 0.0)
 
         if best_l3 and best_sc >= 1.2:
             l3_note = f'在册（{l1}/{l2}，614 名称/属性面命中，分值 {best_sc:.2f}）'
             l3_src = f'命中 614 L3「{best_l3}」（E1+E3+E4：{best_ev}）'
             l3_strong = True
+            l3_conf = '高'
+        elif cand_l3 and _is_attach and _zero_signal:
+            # 挂靠类 + 零信号：**不出具名挂靠面**，只出未定态
+            best_l3 = '（挂靠面未定·待 S5 从 0 核定）'
+            l3_note = (f'挂靠面未定（{l1}/{l2} 下 {len(cand_l3)} 个在册 L3 全部零证据分；'
+                       f'禁确定性兜底，不产出具名归属）')
+            l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4；E1/E3/E4 三通道零信号 → '
+                      f'**按 ADJ-138 口径不出具名挂靠面**（确定性兜底禁用于归属类字段），'
+                      f'交 S5 从 0 核定所述业务对象')
+            l3_strong = False
+            l3_conf = '未定'
         elif cand_l3 and _is_attach:
-            # 挂靠类弱命中：取证据分最高的在册 L3 作**挂靠面**，不新建、不自造
+            # 挂靠类弱命中（有分但 <1.20）：出具名挂靠面，但标低置信、S5 必审
             best_l3 = _best_l3_any
-            if _zero_signal:
-                l3_note = (f'挂靠面（{l1}/{l2} 下 {len(cand_l3)} 个在册 L3 全部零证据分，'
-                           f'取字典序首个在册 L3 作挂靠面，待 S5 核定）')
-                l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4；E1/E3/E4 三通道零信号 → '
-                          f'按确定性规则取本 L2 下字典序首个在册 L3「{_best_l3_any}」作挂靠面，'
-                          f'精确性转 S5 核定，不进入新建 L3 通道')
-            else:
-                l3_note = (f'挂靠面（{l1}/{l2} 下证据分最高在册 L3，分值 {_best_sc_any:.2f} 低于 1.20 阈值，待 S5 核定）')
-                l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4，L4 挂所述业务对象；'
-                          f'E1/E3/E4 取证据分最高的在册 L3「{_best_l3_any}」作挂靠面（{best_ev}），'
-                          f'精确性转 S5 核定，不进入新建 L3 通道')
-            best_l3 = _best_l3_any
+            _name_hit = bool(set(re.findall(r'[一-龥]{2,}', _best_l3_any)) & set(re.findall(r'[一-龥]{2,}', cn)))
+            l3_conf = '低置信·S5 必审' if not _name_hit else '中置信·S5 核定'
+            l3_note = (f'挂靠面（{l1}/{l2} 下证据分最高在册 L3，分值 {_best_sc_any:.2f}＜1.20 阈值；'
+                       f'{l3_conf}）')
+            l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4，L4 挂所述业务对象；'
+                      f'E1/E3/E4 取证据分最高的在册 L3「{_best_l3_any}」作挂靠面（{best_ev}），'
+                      f'{l3_conf}，不进入新建 L3 通道')
             l3_strong = False
             best_sc = _best_sc_any
         elif cand_l3:
             # 显式记录「无在册 L3 命中」，不强行挂靠（禁凭空写）
+            l3_conf = '未定'
             best_l3 = '（无在册 L3 命中·转 S4 新建 L3 候选核定）'
             l3_note = f'在册 L3 全未达阈值（{l1}/{l2} 下 {len(cand_l3)} 个，最高分值 {best_sc:.2f}＜1.20）'
             l3_src = (f'E1/E3/E4 三通道均未达阈值（{best_ev}）→ 不强行挂靠，'
@@ -253,6 +258,7 @@ def main():
         elif _is_attach:
             # 挂靠类且目标 L2 下无在册 L3：L4 挂所述业务对象的**上级（L2 层）**，
             # R-A21/R-A40 挂靠语义允许挂到对象层，绝不进入「新建 L3」通道
+            l3_conf = '挂靠（L2 层）'
             best_l3 = f'（挂靠至业务对象层 {l1}/{l2}·不建 L3／L4）'
             l3_note = f'挂靠面为 L2 层（{l1}/{l2} 下 614 无在册 L3，按挂靠语义挂所述业务对象）'
             l3_src = (f'R-A21 {final} 挂靠类：不建 L3、不建 L4；本 L1/L2 下 614 无在册 L3，'
@@ -263,6 +269,7 @@ def main():
             l3_note = '无在册 L3（本 L1/L2 下 614 为空）'
             l3_src = '本 L1/L2 下 614 无在册 L3 → 转 S4 按 R-N11 核定新建'
             l3_strong = False
+            l3_conf = '未定'
 
         # ── L4 候选（E3 属性面 Jaccard）──
         ranked = []
@@ -282,6 +289,7 @@ def main():
             best_l3 = '—（EXCLUDE 出流程，不建 L3）'
             l3_note = '不适用（技术实现层无业务对象归属）'
             l3_src = 'R-A41 EXCLUDE：无业务归属技术表，不建 L3、不建 L4，出排除清单'
+            l3_conf = '不适用'
             channel = 'EXCLUDE 出流程'
             # EXCLUDE 不立实体：候选面一并清空，避免下游误读为「可挂载」
             ranked = []
@@ -329,7 +337,7 @@ def main():
             '序号': i, '数据库名': r['数据库名'], '表英文名称': r['表英文名称'], '表中文名称': cn,
             '所属BI业务项': bi, '建议L1': l1, '建议L2': l2, '终裁处置': final, '是否非业务表': nonbiz,
             '字段数': r['字段数'], 'L3归属': best_l3, 'L3在册校验': l3_note, 'L3来源': l3_src,
-            '匹配通道': channel, '采纳证据（E1-E5）': ev, '最终建议': advice,
+            '匹配通道': channel, '挂靠面置信档': l3_conf, '采纳证据（E1-E5）': ev, '最终建议': advice,
             'SP3状态': sp3, '证据指针': ev, '继承通道': r['继承通道'],
             '分片': shard_of.get(k, ''),
         }
@@ -408,6 +416,24 @@ def run_asserts(out):
     add('A9 分片取自 S0 分派表', not bad, f'违例 {len(bad)} {bad[:5]}')
     sh = collections.Counter(r['分片'] for r in out)
     add('A10 分片合计＝434', sum(sh.values()) == EXPECTED, dict(sh))
+    # A12 零信号不得产出具名挂靠面（QC R3 重要2／ADJ-138 第2问：兜底禁用于归属类字段）
+    _zero_ok, _zero_bad = 0, []
+    for r in out:
+        if r['终裁处置'] not in ('T1', 'T2'):
+            continue
+        conf = r.get('挂靠面置信档', '')
+        l3 = str(r['L3归属'])
+        if conf == '未定':
+            _zero_ok += 1
+            # 未定态必须显式标「未定」字样，且不得是具名 L3
+            if '未定' not in l3:
+                _zero_bad.append((r['表英文名称'], l3[:40], '未定态却给了具名 L3'))
+        elif conf == '低置信·S5 必审':
+            if 'S5' not in l3 and '待 S5' not in str(r['最终建议']):
+                _zero_bad.append((r['表英文名称'], l3[:40], '低置信未标 S5 必审'))
+    add('A12 零信号不出具名挂靠面（未定态）＋低置信标 S5 必审', not _zero_bad,
+        f'未定态 {_zero_ok} 行 / 违例 {len(_zero_bad)} {_zero_bad[:3]}')
+
     # A11 T1/T2 挂靠口径真校验：不得出现「新建 L3／新建 L4」字样（R-A21/R-A40 明令不建）
     BAN = ('新建 L3', '新建L3', '新建 L4', '新建L4', '无在册 L3 命中')
     bad11 = []

@@ -28,6 +28,7 @@
 复跑：cd /home/knodo/catalog-workspace && python3 "20261110_第2.6批_跨域挂载/审计/S2_执行脚本.py"
 """
 import collections
+import ast as _ast
 import csv
 import hashlib
 import importlib.util
@@ -340,6 +341,11 @@ ov('yg_order_db', 'tbl_wms_sync_error', 'EXCLUDE', 'L1-技术中间态',
 # R-A42 快照族：**证据句中的差集由运行时对源字段集实算后渲染，禁模板常量**
 # （QC R2 致命1：原写死「逐字全等，diff=0」，而 item_sku_his 实为 15 字段真子集，主表 18）
 # (副本库, 副本表, 主表库, 主表名, 主表终裁, 备注)
+# skill §4.1 正文明文的快照形态字面量（集中定义，供 A12b 引用与自检）
+SKILL_SNAP_LITERAL = [r'_bk\d{6,8}$', r'_\d{8}$', '_history$', '_his$', '_snap$', '_backup$']
+_BK_FORM = SKILL_SNAP_LITERAL[0]
+_D8_FORM = SKILL_SNAP_LITERAL[1]
+
 SNAP_PAIRS = [
     ('order_db', 'tbl_quality_inspection_result_his', 'order_db',
      'tbl_quality_inspection_result', 'NORMAL', ''),
@@ -357,7 +363,11 @@ SNAP_PAIRS = [
     ('yg_order_db', 'tbl_message_receive_history', 'yg_order_db', 'tbl_message_receive', 'NORMAL', ''),
     # QC R2 次要5：快照族实为 9 只，补 tbl_wms_warehouse 与 _2020
     ('order_his_db', 'tbl_wms_warehouse', 'order_db', 'tbl_wms_warehouse', 'NORMAL',
-     '`_his_db` 库内存放的主数据副本，字段集与 order_db 主表逐字全等'),
+     '形态命中在**库名**（`order_his_db`）而非表名，字段集与 order_db 主表实算全等'),
+    # QC R3 重要1（第 11 只）：`_20240418` 属 skill §4.1 明文形态 `_\d{8}$`
+    ('permission_db', 't_sys_ehr_unit_20240418', 'common_db', 'tbl_basic_ehr_unit', 'NORMAL',
+     'skill §4.1 明文形态 `_\d{8}$` 命中：8 位日期后缀的人事组织单元快照版本，'
+     '字段集与 common_db.tbl_basic_ehr_unit 实算全等'),
 ]
 
 
@@ -422,7 +432,10 @@ ov('barcode', 'code_monitor_white_list', 'NORMAL', 'L2-受控标识清单',
                    '零度量 → NORMAL 正常挂载（作主数据附属清单）'))
 ov('barcode', 'imbarcode', 'NORMAL', 'L2-受控标识清单',
    _TINY_WHY.format('仅 barcode_code 一个实字段', '是商品条码的最小登记单元，条码即受控标识、可实例化 → NORMAL；'
-                   '属性面极薄，S3/S4 应作商品条码实体的属性级承载而非独立实体'))
+                   '属性面极薄，S3/S4 应作商品条码实体的属性级承载而非独立实体。'
+                   '（QC R3 次要5 口径说明：本表与 code_monitor_white_list 为**单键表**，'
+                   '非「两侧键对」形态，故适用 skill §5 陷阱6 最小语义判而非 R-N14 关系型配置口径——'
+                   'R-N14 要求两侧业务键，本表仅一侧，故不误套）'))
 ov('retail_rdc', 'tid_water_mark', 'T2', 'L3-技术字典三层',
    _TINY_WHY.format('code／name＋审计', '是单据流水的来源标识字典（code+name 三件套、零度量、零业务主体），'
                    '按 R-A40 技术字典三层判 T2 挂靠，不建 L3／L4'))
@@ -468,6 +481,21 @@ ov('promotion_db', 'tbl_cms_search_filter_condition', 'NORMAL', 'L2-运营配置
    _PROMO_FILTER_WHY.format('filter_condition_name／filter_condition_no／filter_position／sort_no'))
 ov('promotion_db', 'tbl_cms_search_filter_content', 'NORMAL', 'L2-运营配置',
    _PROMO_FILTER_WHY.format('filter_content_name／filter_content_no／sort_no'))
+
+# ── QC R3 次要5：剩 4 张纯键表口径统一到 R-N14（原走通用主体键句/特例句）──
+# 注：tbl_mobile_cms_board_commodity / classify_show 已由 _REL 通用规则自动命中 R-N14（字段全是键对）；
+# 此处补 2 张未被自动命中者：
+ov('mms_db', 'tbl_merchant_taobao_item_cat_prop', 'NORMAL', 'L2-关系型配置（R-N14）',
+   'R-N14 三类分流·关系型配置：字段仅 cid／pid 两个键（淘宝类目-属性父子对），零度量、零业务属性、'
+   '无生命周期状态；按「关系型配置→保留 L4（不受属性数门槛）」判 NORMAL 正常挂载。'
+   '反证：非纯计数、非键值映射、非凭据。（QC R3 次要5：原走通用主体键句，与本族口径不一致）')
+ov('mobile_db', 'tbl_mobile_cms_module_commodity', 'NORMAL', 'L2-关系型配置（R-N14）',
+   'R-N14 三类分流·关系型配置：字段为两侧业务键对（commodity_code／module_id）＋sort_no 排序＋审计，'
+   '零度量、零业务属性、无生命周期状态；按「关系型配置→保留 L4（不受属性数门槛）」判 NORMAL 正常挂载。'
+   '【陷阱8 同形族穷尽点名】本库同形表逐张枚举：tbl_mobile_cms_board_commodity（board_id＋commodity_code＋sort_no）、'
+   'tbl_mobile_cms_classify_commodity（category_id＋commodity_code＋sort_no）、'
+   'tbl_mobile_cms_weekbrand_commodity（today_id＋commodity_code＋sort_no）同为「容器ID＋商品编码＋排序」三件套，'
+   '本批四表同族同判 NORMAL，依据口径统一为 R-N14。')
 
 EXCLUDE_WHY_CN = {
     'TECH-序列': '数据库序列值表，属技术实现层，无业务归属',
@@ -625,6 +653,9 @@ _GENERIC = {
     'delete_flag', 'deleted', 'is_delete', 'status', 'sort', 'sort_no', 'order_no', 'create_user_no',
     'update_user_no', 'create_user_name', 'update_user_name', 'object_version', 'version', 'edittm',
     'createtm', 'update_timestamp', 'db_update_time', 'is_valid', 'valid_flag',
+    # QC R3 次要4：操作人/操作时间类列属审计面，不得充当「承载业务属性」
+    'operator', 'operater', 'operated', 'operate_by', 'op_user', 'op_time', 'op_timestamp',
+    'create_by_id', 'create_by_name', 'submit_user', 'submit_time', 'auditor', 'audit_time',
 }
 # 业务主体键后缀（用于点出「哪一个是主体键」）
 _SUBJ_SUF = ('_no', '_code', '_id', '_key', '_sn')
@@ -998,25 +1029,84 @@ def run_asserts(out, audit, tabs, judge, ARCH, _S0_SHARD):
     add('A12 R-A42 快照族（副本随主表＋标「时点副本」＋diff 实算复现）',
         not bad12, f'{len(SNAP_PAIRS)} 对 / 违例 {len(bad12)} {bad12[:4]}')
 
-    # A12b 快照族形态穷尽：凡命中 _his/_history/_snap/_backup/_bk/_20xx 的表须已被族处理
-    SNAP_PAT = re.compile(r'(_his$|_history$|_snap$|_backup$|_bk\d{6,8}$|_20\d{2}(_1)?$)')
-    snap_all = {k for k in tabs if SNAP_PAT.search(k[1])}
-    snap_done = {(d_, c_) for d_, c_, *_ in SNAP_PAIRS} | {('order_his_db', 'tbl_quality_inspection_result_2020')}
-    snap_todo = {('crm_gateway', 'tbl_api_history'),  # R-A41 EXCLUDE（发布版本留痕），非主表副本
-                 ('his_db', 'tbl_fin_balance_bill_2016'), ('his_db', 'tbl_fin_domestic_property_2021'),
-                 ('his_db', 'tbl_fin_domestic_property_2022_1')}  # 年份分表，库内无同期主表
-    unhandled = snap_all - snap_done - snap_todo
-    add('A12b R-A42 快照族形态穷尽（每只均有归口）', not unhandled,
-        f'形态命中 {len(snap_all)} 只＝族处理 {len(snap_done)} ＋例外 {len(snap_all & snap_todo)} ＋未归口 {len(unhandled)} {sorted(unhandled)[:4]}')
+    # A12b 快照族形态穷尽（QC R3 重要1：形态串**直接引用 skill §4.1 正文**，禁自拟正则）
+    # skill §4.1 原文形态：`_bk\d{6,8}`／`_\d{8}`／`_history`／`_his`／`_snap`／`_backup`
+    SKILL_SNAP_FORMS = [_BK_FORM, _D8_FORM, '_history$', '_his$', '_snap$', '_backup$']
+    SKILL_SNAP_RE = re.compile('(' + '|'.join(SKILL_SNAP_FORMS) + ')')
+    # 自检（QC R3 防御建议1）：断言固化的形态集必须 ⊇ skill 形态集，缺一即返红
+    _missing_form = set(SKILL_SNAP_LITERAL) - set(SKILL_SNAP_FORMS)
 
-    # A16 R-2 跨站强制项：自证件内不得出现以常量 True 作判据的断言（QC R2 防御建议3）
-    # A16 R-2 跨站强制项：源码内不得以字面常量 True 作 add() 判据（QC R2 防御建议3）
-    _src = open(os.path.abspath(__file__), encoding='utf-8').read()
-    # 构造判据串时避开断言名称里的同名文本
-    _needle = "add(" + "\x27"   # 占位，实际用正则
-    _const = re.findall(r"add\(\s*\x27[^\x27]+\x27\s*,\s*True\s*,", _src)
-    add('A16 R-2 判据非常量（源码无 add(..., True, ...) 写法）', not _const,
-        f'常量判据 {len(_const)} 处 {_const[:3]}')
+    snap_all = {k for k in tabs if SKILL_SNAP_RE.search(k[1])}
+    snap_done = {(d_, c_) for d_, c_, *_ in SNAP_PAIRS} | {('order_his_db', 'tbl_quality_inspection_result_2020')}
+    # 形态内、但明确排除（逐条写明理由，不再是「漏」）
+    snap_exempt = {
+        ('crm_gateway', 'tbl_api_history'):
+            'R-A41 EXCLUDE（发布版本留痕），非主表时点副本；库内无同期 tbl_api 主表',
+    }
+    # 形态**外**入族：表名不命 skill 形态，但与主表字段集实算全等且位于历史库
+    snap_extra = {
+        ('order_his_db', 'tbl_wms_warehouse'):
+            '形态命中在库名（order_his_db）而非表名；44/44 与 order_db 主表全等',
+        ('order_his_db', 'tbl_quality_inspection_result_2020'):
+            '年份归档分区（`_2020` 不属 skill §4.1 明文形态）；9/9 与 order_db 主表全等，按 R-A42 语义纳入',
+    }
+    # 形态外且不纳入（写明理由，供审计追溯）
+    snap_out = {
+        ('his_db', 'tbl_fin_balance_bill_2016'),
+        ('his_db', 'tbl_fin_domestic_property_2021'),
+        ('his_db', 'tbl_fin_domestic_property_2022_1'),
+    }
+    unhandled = snap_all - snap_done - set(snap_exempt)
+    _n_in = len(snap_all)
+    _n_family = len(snap_done & snap_all)
+    _n_exempt = len(snap_all & set(snap_exempt))
+    _n_unhandled = len(unhandled)
+    _n_extra = len(snap_done - snap_all)
+    add('A12b R-A42 形态穷尽（形态引用 skill 正文＋算式自洽）',
+        not unhandled and not _missing_form
+        and _n_family + _n_exempt + _n_unhandled == _n_in
+        and _n_extra == len(snap_extra),
+        f'skill 形态 {len(SKILL_SNAP_FORMS)} 种，缺 {sorted(_missing_form) or "0"}；'
+        f'形态内命中 {_n_in} ＝ 族处理 {_n_family} ＋ 显式例外 {_n_exempt} ＋ 未归口 {_n_unhandled}'
+        f'（{_n_family}+{_n_exempt}+{_n_unhandled}={_n_in}）；'
+        f'形态外入族 {_n_extra} 只（已登记 {len(snap_extra)}）；族总计 {len(snap_done)} 只；'
+        f'形态外不纳入 {len(snap_out)} 只（his_db 年份分表，库内无主表）'
+        + (f'；未归口 {sorted(unhandled)}' if unhandled else ''))
+
+
+    # A16 R-2 跨站强制项（QC R3 次要3：改 AST 扫描，覆盖单/双引号与恒真表达式）
+    # 判据：源码内所有 add(name, cond, ...) 调用的 cond 参数，不得为字面 True，
+    # 也不得为「结构上恒真」的表达式（空容器的 not / 自比较 / 非空字面量）。
+    _tree = _ast.parse(open(os.path.abspath(__file__), encoding='utf-8').read())
+
+    def _is_always_true(node):
+        if isinstance(node, _ast.Constant):
+            return node.value is True
+        if isinstance(node, _ast.UnaryOp) and isinstance(node.op, _ast.Not):
+            v = node.operand
+            # not <空字面量> 恒真
+            if isinstance(v, (_ast.List, _ast.Tuple, _ast.Set, _ast.Dict)):
+                return len(getattr(v, 'elts', getattr(v, 'keys', []))) == 0
+            if isinstance(v, _ast.Constant) and not v.value:
+                return True
+        if isinstance(node, _ast.Compare) and len(node.ops) == 1:
+            # x == x（同结构自比较）恒真
+            try:
+                if _ast.dump(node.left) == _ast.dump(node.comparators[0]) \
+                        and isinstance(node.ops[0], _ast.Eq):
+                    return True
+            except Exception:
+                pass
+        return False
+
+    _always = []
+    for _n in _ast.walk(_tree):
+        if isinstance(_n, _ast.Call) and getattr(_n.func, 'id', '') == 'add' and len(_n.args) >= 2:
+            if _is_always_true(_n.args[1]):
+                _nm = _n.args[0].value if isinstance(_n.args[0], _ast.Constant) else '?'
+                _always.append((_nm, _n.lineno))
+    add('A16 R-2 判据非常量（AST 扫描：字面 True／恒真表达式）', not _always,
+        f'恒真判据 {len(_always)} 处 {_always[:4]}')
 
     # A14 仲裁依据禁通用模板句（QC 第1轮防御建议1：一句话覆盖全类＝等于没写依据）
     TMPL = 'R-A21 判定序 EXCLUDE→T1→T2→NORMAL 依次未命中；字段面含业务主体键与业务属性、可实例化、无纯聚合指标组合'
@@ -1111,7 +1201,11 @@ def write_self_cert(out, tabs, src_rows_list):
         for c in ['NORMAL', 'T1', 'T2', 'EXCLUDE']:
             w.writerow([f'终裁 {c}', dist.get(c, 0), ''])
         w.writerow(['非业务表(是)', sum(1 for r in out if r['是否非业务表'] == '是'), '＝EXCLUDE 数'])
-        w.writerow(['不同 BI 业务项', len({r['所属BI业务项'] for r in out if r['所属BI业务项'] != '无（技术实现表）'}), ''])
+        _bi_all = {r['所属BI业务项'] for r in out}
+        _bi_excl = _bi_all - {'无（技术实现表）'}
+        w.writerow(['不同 BI 业务项（不含「无（技术实现表）」）', len(_bi_excl),
+                    f'口径注明（QC R3 次要6）：含「无（技术实现表）」时共 {len(_bi_all)} 项；'
+                    f'本行取**不含**口径 {len(_bi_excl)} 项（＝有业务语义的业务项去重数）'])
         w.writerow(['改判行（相对存档）', sum(1 for r in out if r['存档终裁处置(存档口径)'].startswith('存档口径：')), '逐行仲裁依据留痕'])
         w.writerow(['表中文名修复行', sum(1 for r in out if '表中文名：' in r['仲裁依据']), '空白/注释型/乱码三类'])
         w.writerow(['所属系统列口径', '在册中文系统名', '按 skill §6.2 由数据源名称权威解析为在册系统名（同 591 画像／2.2-2.4 批 S2 口径）'])
