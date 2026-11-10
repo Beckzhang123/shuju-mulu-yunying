@@ -967,6 +967,16 @@ for _r in HL0:
     OLD.setdefault((_r['数据库名'], _r['表英文名称']), []).append(_r)
 SRC = {(r['数据库名'], r['表英文名称']): r for r in S2}
 
+# MUL-307 并行线合并：MUL-222 B面（7bfed20 起）在「已消化」行写消化账目，
+# 账目列以下游线 committed HEAD 为准保留，防 S5 真源重建抹除旁线账目；
+# 键集/处置类仍以 S5 为唯一真源（F1），只让渡账目五列
+_PRES_RAW = gitblob('HEAD', REL + '暂缓清单_S8_第2.3批.csv')
+PRESERVE = {}
+if _PRES_RAW:
+    for _r in csv.DictReader(_PRES_RAW.decode('utf-8-sig').splitlines()):
+        if (_r.get('暂缓原因分类') or '').startswith('已消化'):
+            PRESERVE[(_r['数据库名'], _r['表英文名称'])] = _r
+
 
 def mkrow(k, kind):
     """按 S5 终裁生成清单行；原因列逐表按该行自身字段面/规则重写，禁模板复用（F10）。"""
@@ -1040,10 +1050,15 @@ def mkrow(k, kind):
                 '清单处置类': '暂缓' if kind == 'NORMAL' else 'EXCLUDE',
                 '来源站': 'S5 v3.1（F1 集合重建）', '暂缓原因分类': klass,
                 '原因说明': why,
-                '终裁/建议L3': (v['终裁L3'] or '') + (' ／ ' + v['终裁L4'] if v['终裁L4'] else ''),
+                '终裁/建议L3': '不适用（R-A41 EXCLUDE）' if kind == 'EXCLUDE' else (v['终裁L3'] or '') + (' ／ ' + v['终裁L4'] if v['终裁L4'] else ''),
                 '已具备证据': (v['证据（E1-E4）'] or '')[:300],
                 '还缺什么': lack, '后续承接': nxt})
     row.update({'字段数': str(len(fields(db, tb))) if fields(db, tb) else ''})
+    _p = PRESERVE.get((db, tb))
+    if _p:
+        for _c in ('暂缓原因分类', '原因说明', '终裁/建议L3', '还缺什么', '后续承接'):
+            if (_p.get(_c) or '').strip():
+                row[_c] = _p[_c]
     return row
 
 
@@ -1057,7 +1072,7 @@ for k in sorted(S2_EXC):
                 '所属BI业务项': o.get('所属BI业务项') or src.get('所属BI业务项', ''),
                 '处置类': 'EXCLUDE', '清单处置类': 'EXCLUDE', '来源站': 'S2 承接（原 EXCLUDE）',
                 '暂缓原因分类': o.get('暂缓原因分类') or 'EXCLUDE-技术表出流程（R-A21）',
-                '原因说明': o.get('原因说明', ''), '终裁/建议L3': '',
+                '原因说明': o.get('原因说明', ''), '终裁/建议L3': '不适用（R-A41 EXCLUDE）',
                 '已具备证据': o.get('已具备证据', ''),
                 '还缺什么': '不适用（R-A41 EXCLUDE）', '后续承接': '出流程，不入目录'})
     EL.append(row)
@@ -1094,11 +1109,13 @@ note('F1 清单唯一键', f'唯一键 {len({(r["数据库名"], r["表英文名
 note('F1 清单计数', f'暂缓 {len(CL_HOLD)} ＋ EXCLUDE {len(CL_EXC)} ＝ {len(CL_HOLD) + len(CL_EXC)}',
      '四类闭合中暂缓/EXCLUDE 面须与 S5 一致', 'INFO')
 
-# ── 规则引用对照（7d5650d..现行，31 条）────────────────────────────────
+# ── 规则引用对照（7d5650d..现行 pin；MUL-307 N4 起含非标表头归一）──────
 rng = subprocess.run(['git', '-C', B, 'log', '--format=%h', '7d5650d..' + rule_log, '--',
                       '05_技能底稿/命名治理规则.md'], capture_output=True, text=True).stdout.split()
 ruleTxt = subprocess.run(['git', '-C', B, 'show', f'{rule_log}:05_技能底稿/命名治理规则.md'],
                          capture_output=True, text=True).stdout
+# MUL-307 N4 修：R-A61 以「## 【R-xx …】」非标表头落库（794346a/c0b5e26），归一后方可入定义头口径
+ruleTxt = re.sub(r'^## 【(R-[A-Z]\d+)', r'## \1', ruleTxt, flags=re.M)
 heads = re.findall(r'^## (R-[A-Z]\d+)\s+(.+)$', ruleTxt, re.M)
 # 取区间内新增的规则号
 newids = set()
@@ -1107,6 +1124,8 @@ for c in rng:
                           capture_output=True, text=True).stdout
     cur = subprocess.run(['git', '-C', B, 'show', f'{c}:05_技能底稿/命名治理规则.md'],
                          capture_output=True, text=True).stdout
+    cur = re.sub(r'^## 【(R-[A-Z]\d+)', r'## \1', cur, flags=re.M)  # MUL-307 N4 同上归一
+    prev = re.sub(r'^## 【(R-[A-Z]\d+)', r'## \1', prev, flags=re.M)
     newids |= (set(re.findall(r'^## (R-[A-Z]\d+)', cur, re.M)) - set(re.findall(r'^## (R-[A-Z]\d+)', prev, re.M)))
 
 def rule_body(rid):
@@ -1131,6 +1150,7 @@ APPL = {
     'R-A39': '必改8 判别性', 'R-A55': '终态 L4在册 互斥归一', 'R-U27': '暂缓清单去重收敛',
     'R-U32': '四类闭合逐对交集', 'R-N30': '规则 pin 漂移登记', 'R-N12': '承接判定',
     'R-A21': 'EXCLUDE 定性', 'R-N11': '技术中间态排除', 'R-A35': '副本 diff 留痕',
+    'R-A61': 'F10 8 行原因证据逐表自证（清单 EXCLUDE 原因列逐表重写）',
 }
 for rid, title in heads:
     if rid not in newids:
@@ -1166,7 +1186,7 @@ NEWN = len(NEWIDS)
 EMPTY_WHY = [r['规则号'] for r in RULEMAP if r['区间内新增'] == '是' and not r['不适用理由']]
 ALL56 = [r['规则号'] for r in RULEMAP if r['区间内新增'] == '是']
 hitvals = sorted({r['命中行数'] for r in RULEMAP if r['区间内新增'] == '是'})
-note('F5 对照件区间新增条数', f'{NEWN} 条（原写 42 是在位+新增的对照件总行；34 个新号经 R-U24→R-U30 改号去重后为 {NEWN}）',
+note('F5 对照件区间新增条数', f'{NEWN} 条（原写 42 是在位+新增的对照件总行；{len(newids)} 个新号经 R-U24→R-U30 改号去重后为 {NEWN}）',
      'R-U24 已于 f111a36 改号为 R-U30，本版按现行正文取号，不重复计入',
      'PASS' if NEWN > 0 else 'FAIL')
 note('F5 逐条引用位置/理由', f'不适用理由非空 {NEWN - len(EMPTY_WHY)}/{NEWN} 条；空 {len(EMPTY_WHY)} 条',
@@ -1214,6 +1234,20 @@ INJ.append(('F1 集合相等断言', '从 S5 暂缓集合删 1 键',
 _legacy = {sum(1 for a in AUD if 'R' in (a['依据规则'] or '')) for _ in ['R-N20', 'R-N24', 'R-A42']}
 INJ.append(('F4 整号token断言', '退回裸 R 子串口径（3 条规则同值即恒真）',
             '转红' if len(_legacy) == 1 else '未转红'))
+# ── N1 断言（MUL-307 G8-INJ-H 盲区补）：承载类行终裁L4 禁空 ────────────
+def _is_carrier(v):
+    return ('挂靠' in v) or v.startswith('新建') or v.startswith('降T2')
+nocar = [(r['序号'], r['终裁结论']) for r in OUT if _is_carrier(r['终裁结论']) and not (r['终裁L4'] or '').strip()]
+ncar_total = sum(1 for r in OUT if _is_carrier(r['终裁结论']))
+note('N1 承载行宿主非空', f'承载行 {ncar_total} 行｜终裁L4 为空 {len(nocar)} 行 {nocar[:5]}',
+     'MUL-307 N1/INJ-H：无宿主的「挂靠」在模板面无行可落；本断言补 QC 注入盲区（挂靠行终裁L4 清空须转红）',
+     'PASS' if not nocar else 'FAIL')
+_inj_c = next(r for r in OUT if _is_carrier(r['终裁结论']))
+_inj_cold = _inj_c['终裁L4']
+_inj_c['终裁L4'] = ''
+INJ.append(('N1 承载宿主断言', f"清空序{_inj_c['序号']}（{_inj_c['表英文名称'][:20]}）的终裁L4",
+            '转红' if any(_is_carrier(r['终裁结论']) and not (r['终裁L4'] or '').strip() for r in OUT) else '未转红'))
+_inj_c['终裁L4'] = _inj_cold
 note('注入自检（R-U40）', f"{len(INJ)} 项｜" + "; ".join(f"{a}={c}" for a, b, c in INJ),
      '三项均为「必失败样例」，断言须转红；全转红即断言有效',
      'PASS' if all(c == '转红' for a, b, c in INJ) else 'FAIL')
@@ -1311,6 +1345,15 @@ note('F10 8 行证据逐表自证',
      '仅 bas_billing_unit 三库（含 company_nature）保留 R-N24 依据',
      'PASS' if cross_dup == 0 and not badref else 'FAIL')
 
+# MUL-307 附带修：以下两条 note 原在 wr(自证件) 之后调用、从未落盘，前移至写出前
+KEYCOL = ['数据库名', '表英文名称', '表中文名称', '终裁结论', '终裁通道', '裁定依据与规则', '规则条款', 'L4在册']
+empty = [(r['序号'], c) for r in OUT for c in KEYCOL if not (r.get(c) or '').strip()]
+note('8 个关键列无空值', f'空值 {len(empty)} 处', str(empty[:6]), 'PASS' if not empty else 'FAIL')
+
+note('输出件', f'S5 {len(OUT)} 行｜暂缓清单 {len(NEW_HL)} 行（唯一键 {len({(r["数据库名"],r["表英文名称"]) for r in NEW_HL})}）'
+     f'｜审计 {len(AUD)} 行｜规则对照 {len(RULEMAP)} 条',
+     f'目标：S5 250／清单 {len(NEW_HL)} 唯一键（暂缓 {len(CL_HOLD)}＋EXCLUDE {len(CL_EXC)}）', 'PASS' if len(OUT) == 250 else 'FAIL')
+
 # ── 写出 ──────────────────────────────────────────────────────────────
 S5COLS = list(S5[0].keys())
 wr(P + 'S5_SP3终裁结果_第2.3批.csv', OUT, S5COLS)
@@ -1321,14 +1364,6 @@ wr(A + 'S5重定_v3_必改销项.csv', AUD, AUDF)
 wr(A + 'S5重定_v3_自证件.csv', SPROOF, ['断言', '实测', '细节', '结论'])
 wr(A + 'S5重定_v3_规则引用对照.csv', RULEMAP, ['规则号', '规则名', '区间内新增', '命中行数', '引用位置', '不适用理由'])
 
-# 八列无空值（暂缓/EXCLUDE 的 L4 列按口径允许空）
-KEYCOL = ['数据库名', '表英文名称', '表中文名称', '终裁结论', '终裁通道', '裁定依据与规则', '规则条款', 'L4在册']
-empty = [(r['序号'], c) for r in OUT for c in KEYCOL if not (r.get(c) or '').strip()]
-note('8 个关键列无空值', f'空值 {len(empty)} 处', str(empty[:6]), 'PASS' if not empty else 'FAIL')
-
-note('输出件', f'S5 {len(OUT)} 行｜暂缓清单 {len(NEW_HL)} 行（唯一键 {len({(r["数据库名"],r["表英文名称"]) for r in NEW_HL})}）'
-     f'｜审计 {len(AUD)} 行｜规则对照 {len(RULEMAP)} 条',
-     '目标：S5 250／清单 223 唯一键', 'PASS' if len(OUT) == 250 else 'FAIL')
 
 nf = [x for x in SPROOF if x['结论'] == 'FAIL']
 print(f'[自证] {len(SPROOF)} 条：PASS {sum(1 for x in SPROOF if x["结论"]=="PASS")}／'
