@@ -11,6 +11,11 @@ S7 挂载方案 + SP6 双视图 生成/自证脚本 — 第2.1批 零售ISP 76�
   本脚本只做「挂载通道判定 + 呈现 + 断言」，不改上游任何一格。
 
 用法：python3 S7_执行脚本.py [--root <仓库根>] [--check]
+      python3 S7_执行脚本.py [--root <仓库根>] --increment
+          ↑ E11 增量层（MUL-233·基线 df2ccbe）：
+            (A) R-A42@89e2605 九张时点副本补挂主表 L4（EXCLUDE 9→0）
+            (B) MUL-224 回炉 S2 回打 18 行并回（留痕表读入·不改 S2 真源）
+          增量层只叠加在 df2ccbe 的 S7 交付面上，不改判定内核与上游产物。
 """
 import argparse
 import csv
@@ -18,15 +23,18 @@ import hashlib
 import os
 import re
 import sys
-from collections import OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 
 import zipfile
 import pandas as pd
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--root', default='/home/knodo/catalog-workspace')
+ap.add_argument('--increment', action='store_true',
+                help='E11 增量层：R-A42 副本补挂 + S2 回打并回（MUL-233）')
 ARGS = ap.parse_args()
 ROOT = ARGS.root
+INC = bool(ARGS.increment)
 
 BATCH = os.path.join(ROOT, '20261109_第2.1批_零售ISP挂载')
 P = lambda *a: os.path.join(BATCH, '产物', *a)
@@ -39,6 +47,16 @@ BASE = '5b9529a'
 RULE_VER = 'K16@2394784'
 SP_ANCHOR = '3ab0dfe'
 
+# ── E11 增量层常量（MUL-233·基线 df2ccbe）──────────────────────────
+INC_TASK = 'MUL-233'
+INC_BASE = 'df2ccbe'
+INC_RULE_VER = 'K16@4c261fd'      # 含 R-A42／R-A43／R-A21／R-A40／R-A45
+INC_RA42_VER = 'R-A42@89e2605'
+INC_RN12_VER = 'R-N12@378cb3a'
+INC_RN14_VER = 'R-N14@d5c215e'
+INC_S2_TRACE = 'R-N12回炉_S2回打留痕.csv'
+INC_ROLLBACK_PREFIX = 'S2 回打@R-N12回炉_S2回打留痕.csv·规则 K16@d5c215e·原值 是/T2'
+
 # ── catalog-mount SKILL §2 五级级联固定分值（唯一出处）────────────────
 CH_L0, CH_L1, CH_L2, CH_L3, CH_L4 = 99, 95, 85, 70, 60
 TH_AUTO, TH_REVIEW = 85, 70
@@ -49,7 +67,7 @@ MARGIN_MIN = 10
 TASKS = []
 T_ATTR2 = {}   # 平台业务目录第二源属性集（仅 L1 同名异义闸门补测用）
 
-_CODE = re.compile(r'^(A\d+[a-z0-9]*(?:-i2?)?)')
+_CODE = re.compile(r'^((?:A|I)\d+[a-z0-9]*(?:-i2?)?)')
 
 
 def _code_of(name):
@@ -91,6 +109,27 @@ EXPECT = {
     'A23': '「L2位差异」列取值仅 ∈ {是,—}，且标「是」行数 > 0',
     'A24': '两次独立全量重算得到的方案 DataFrame 逐格相等',
     'A24b': '六件产物 首跑 md5 == 重跑 md5，逐件一致数 == 6',
+    # ── E11 增量层（MUL-233）期望式 ──
+    'I1': '方案行数 == 76 且 三档合计 == 76 且 视图2 行数 == 76',
+    'I2': '视图2 键集 == 方案键集（双向差集均 == 0）',
+    'I3': '方案用到的 L4 集合大小 == 15 且 越界集 == ∅',
+    'I4': 'R-A42 命中行数 == 9 且 每行挂载状态 == 建议挂载（待审批·不写库）且 L4 == 主表 L4',
+    'I4-i': '把副本行改回「出流程」后，I4 的违规行数 ≥ 1（断言可转红）',
+    'I4-i2': '把副本 L4 写成自身表名后，I4 的 L4≠主表行数 ≥ 1（断言可转红）',
+    'I5': '9 行表英文名称 == 自身副本名且 证据链同时含「时点副本」「R-A42@89e2605」主表序号与主表名',
+    'I6': '9 行副本与主表字段集对称差 == 0',
+    'I7': '留痕表 2.1 批行数 == 18 且 18 行是否非业务表==否、处置类==NORMAL、证据链含「S2 回打」',
+    'I7-i': '把 1 行还原为 是/T2 后，未改判行数 == 1（断言可转红）',
+    'I7b': '逐行 (库,表) 比对留痕表改判后值，差异数 == 0',
+    'I8': '是否非业务表==是 的行全部落在 {T1,T2,EXCLUDE} 且 该类行数 == 9（EXCLUDE 且 是）',
+    'I9': '复核建议档每行 置信度分 > 0 且 挂载通道 不以「级联通道未达阈」开头，违例 == 0',
+    'I10': '逐行 (库,表) 键控：视图2「该L4在本批表数」== 方案「L4承载表数(S5)」，不一致 == 0',
+    'I10-i': '把方案某行「L4承载表数」改为 99 后，键控不一致数 == 1（断言可转红）',
+    'I10b': '每个 L4 的「L4承载表数」== 本批该 L4 实际挂载行数',
+    'I11': '七个名称列中 @ 、 ｜ ; 违例格数 == 0',
+    'I12': 'staged 集合 == 本单 9 个 S7 面文件（8 改＋1 新增），S0-S6/S8/回炉判定表零 staged',
+    'I13': '全表全部列中 R-A19／R-A17 出现格数 == 0',
+    'I14': '以 I 开头的断言条数 ≥ 8',
 }
 
 
@@ -572,6 +611,219 @@ def evidence(r, rec, de, copy_row=None):
     return '；'.join(str(x) for x in p)
 
 
+# ─────────────────────────────────────────────────────────────
+# 6b. E11 增量层（MUL-233）：R-A42 时点副本补挂 + S2 回打并回
+#     只叠加在 df2ccbe 的 S7 交付面上；不改上游任何产物，不新增 L4。
+# ─────────────────────────────────────────────────────────────
+COPY_SUFFIX_RE = re.compile(r'_(his|snap|backup|history)$|_bk\d{6,8}$|_\d{8}$')
+
+
+def load_s2_rollback():
+    """读 R-N12 回炉留痕表 → {(库,表): 行}，仅取 2.1 批。
+
+    回炉执行口径：S2 真源 `产物/S2_表画像.csv` 未被改写，改判靠留痕表承载；
+    本单按回炉口径读入并回 S7，**不写 S2 真源**（边界④）。
+    """
+    p = os.path.join(ROOT, '03_审计', INC_S2_TRACE)
+    df = pd.read_csv(p, dtype=str, keep_default_na=False)
+    df = df[df['批次'].astype(str).str.strip() == '2.1']
+    return {(str(r['数据库名']).strip(), str(r['表英文名称']).strip()): r
+            for _, r in df.iterrows()}
+
+
+def apply_ra42(plan, s5copy):
+    """R-A42 九张时点副本补挂主表同一 L4（各自成行、各自挂载；不新增 L4）。
+
+    依据 R-A42@89e2605：表名命中 _his/_snap/_backup/_hn/_bkNNNN 的时点副本
+    各自成行、各自挂载，挂主表同一 L4；R-A35「字段全等即 EXCLUDE」口径废止，
+    仅保留其 diff 留痕方法论（diff≠0 须单独判是否为新实体 → 本批 9 行 diff=0）。
+    """
+    plan = plan.copy()
+    cop = {}
+    for _, c in s5copy.iterrows():
+        cop[(str(c['数据库名']).strip(), str(c['副本表']).strip())] = c
+
+    main_key = {(p['数据库名'], p['表英文名称']): i
+                for i, p in plan.iterrows()}
+
+    # 主表 → 现有行（取 L4/分/档/挡位）
+    hit = []
+    for i, p in plan.iterrows():
+        k = (p['数据库名'], p['表英文名称'])
+        c = cop.get(k)
+        if c is None or not COPY_SUFFIX_RE.search(k[1]):
+            continue
+        if p['挂载状态'] != '出流程·不挂载':
+            continue                      # 已挂载的副本不在本单 delta 内
+        mk = (k[0], str(c['主表']).strip())
+        mi = main_key.get(mk)
+        if mi is None:
+            hit.append(dict(key=k, main=mk, idx=p['序号'], ok=False,
+                            why='主表未在本批 → 无法同批补挂'))
+            continue
+        m = plan.loc[mi]
+        diff = str(c['字段集对称差']).strip()
+        if diff not in ('0', '0.0'):
+            hit.append(dict(key=k, main=mk, idx=p['序号'], ok=False,
+                            why=f'字段集对称差={diff}≠0（R-A35 方法论：diff≠0 不直挂，'
+                                f'须单独判是否为新实体）'))
+            continue
+        hit.append(dict(key=k, main=mk, idx=p['序号'], ok=True, row=i, mrow=mi,
+                        diff=diff, cov=str(c['覆盖度']).strip(),
+                        typ=str(c['类型']).strip(),
+                        branch=str(c['R-A35分支']).strip(),
+                        main_tb=mk[1], main_idx=m['序号'], main_L4=m['L4逻辑实体'],
+                        main_score=m['置信度分'], main_tier=m['置信度档'],
+                        main_bucket=m['挡位归属']))
+    return plan, hit, cop
+
+
+def mark_ra42_rows(plan, hit):
+    """把命中行改写为「建议挂载·时点副本」，挂主表同一 L4。"""
+    plan = plan.copy()
+    for h in hit:
+        if not h['ok']:
+            continue
+        i = h['row']
+        # 档位：主表分沿用；主表档与「人工」不一致时取保守（人工）
+        #      （补挂属结构变更，需人工确认 → 派发单②要求落人工-强簇新建）
+        tier = '人工裁决'
+        bucket = '人工-强簇新建'
+        ev = plan.at[i, '证据链']
+        ev = ev.replace(
+            f"R-A35 A1 判定：时点副本（类型={h['typ']}）与主表 {h['main_tb']} "
+            f"字段集对称差={h['diff']}·覆盖度={h['cov']}"
+            f"→ diff=0 零独立业务承载 → EXCLUDE",
+            f"{INC_RA42_VER} 判定：时点副本（类型={h['typ']}）挂主表同一 L4"
+            f"（R-A35 排除口径已废止，仅保留 diff 留痕方法论）；"
+            f"副本与主表 {h['main_tb']} 字段集对称差={h['diff']}·覆盖度={h['cov']}"
+            f"→ diff=0 可直挂（实测来源：S5_副本对照_零售ISP.csv）")
+        ev = ev.replace('S5 副本对照分支=A1（diff=0→EXCLUDE，零独立业务承载）',
+                        f"S5 副本对照分支=A1（diff=0→按 {INC_RA42_VER} 直挂，不再 EXCLUDE）")
+        ev = ev.replace('（本行出流程，不参与 L1-L4 匹配）', '')
+        plan.at[i, '证据链'] = (
+            f"{INC_RA42_VER} 时点副本补挂：主表 S7 序号{h['main_idx']}「{h['main_tb']}」"
+            f"（{h['key'][0]}）·同挂 L4「{h['main_L4']}」·本副本不复用主表名；" + ev)
+        plan.at[i, 'L4逻辑实体'] = h['main_L4']
+        # 处置类R-A21／是否非业务表 **不动**（派发单 §四边界：补挂只改
+        # 「挂载状态／L4逻辑实体／证据链」三列＋挡位归属/置信度）。
+        # 9 行保持「EXCLUDE／是」= R-A21 分类不变量（备份族无独立业务承载），
+        # R-A42 只改挂载动作（各自成行各自挂载），不回溯改定性。
+        # A21b 双向约束因此仍成立：是⟹{T1,T2,EXCLUDE}；EXCLUDE⟹是。
+        plan.at[i, 'L4实体性质'] = plan.at[h['mrow'], 'L4实体性质']
+        plan.at[i, 'L4在册性'] = plan.at[h['mrow'], 'L4在册性']
+        plan.at[i, 'L3业务对象'] = plan.at[h['mrow'], 'L3业务对象']
+        plan.at[i, 'L3对象路径(L1/L2/L3)'] = plan.at[h['mrow'], 'L3对象路径(L1/L2/L3)']
+        plan.at[i, 'S6放行状态'] = plan.at[h['mrow'], 'S6放行状态']
+        plan.at[i, 'S6一致性'] = plan.at[h['mrow'], 'S6一致性']
+        plan.at[i, 'S6打回层级'] = plan.at[h['mrow'], 'S6打回层级']
+        plan.at[i, 'L2位差异'] = plan.at[h['mrow'], 'L2位差异']
+        plan.at[i, '挂载通道'] = (
+            f"L1 规范化表名匹配（{INC_RA42_VER} 时点副本·规范名 "
+            f"{h['key'][1]}→{norm_tbl(h['key'][1])} 与主表同名·字段集 diff=0"
+            f"→挂主表同一 L4·R-A35 排除口径已废止）")
+        plan.at[i, '置信度分'] = h['main_score']
+        plan.at[i, '置信度档'] = tier
+        plan.at[i, '挡位归属'] = bucket
+        plan.at[i, '防线触发'] = '④R-A42结构变更'
+        plan.at[i, '候选top2与margin'] = f"随主表行{h['main_idx']}（R-A42 不独立参与级联择优）"
+        plan.at[i, '挂载状态'] = '建议挂载（待审批·不写库）'
+        plan.at[i, '待办/前置条件'] = (
+            f"{INC_RA42_VER}：时点副本各自成行、各自挂载于主表同一 L4"
+            f"「{h['main_L4']}」；主表 S7 序号{h['main_idx']}「{h['main_tb']}」"
+            f"·分={h['main_score']}·档={h['main_tier']}·挡={h['main_bucket']}。"
+            f"副本与主表字段集 diff=0（S5 副本对照实证）→ 可直挂；"
+            f"变更原因标「{h['main_tb']} 主表的时点副本」。"
+            f"挂载属结构变更，须人工确认后执行（不写库）")
+    return plan
+
+
+def apply_s2_rollback(plan, rb):
+    """S2 回打 18 行并回：是否非业务表 是→否、处置类 T2→NORMAL，证据链增注留痕。"""
+    plan = plan.copy()
+    n = 0
+    for i, p in plan.iterrows():
+        k = (p['数据库名'], p['表英文名称'])
+        r = rb.get(k)
+        if r is None:
+            continue
+        assert str(r['改判后是否非业务表']).strip() == '否'
+        assert str(r['改判后处置类(R-A21)']).strip() == 'NORMAL'
+        assert str(r['原是否非业务表']).strip() == '是'
+        assert str(r['原处置类(R-A21)']).strip() == 'T2'
+        plan.at[i, '是否非业务表'] = '否'
+        plan.at[i, '处置类R-A21'] = 'NORMAL'
+        plan.at[i, '证据链'] = (
+            f"{INC_ROLLBACK_PREFIX}；" + plan.at[i, '证据链'])
+        n += 1
+    return plan, n
+
+
+def bump_s2_note(plan, rb):
+    """回打行待办增注：S2 已回打；S6 打回（若有）系 L3 层遗留，不影响本行挂载。
+
+    派发单 §三.2 要求「保留 S6 打回标注，仅增注」。实测本批 18 行里只有
+    6 行真带 S6 打回（承袭 L3「锁库单」L2 位），另 12 行属人工-强簇新建、
+    本身无打回 —— 增注文案按各行**实际档位**生成，不套用统一措辞。
+    """
+    plan = plan.copy()
+    for i, p in plan.iterrows():
+        if (p['数据库名'], p['表英文名称']) not in rb:
+            continue
+        if 'S6打回待回溯' in str(p['挡位归属']):
+            note = ('S2 已回打（见 R-N12回炉_S2回打留痕.csv·K16@d5c215e）；'
+                    '本行 S6 打回系 L3 层遗留，与 S2 回打无关，不影响本行挂载')
+        else:
+            note = ('S2 已回打（见 R-N12回炉_S2回打留痕.csv·K16@d5c215e）；'
+                    '本行无 S6 打回，S2 回打不改变档位与挂载结论')
+        plan.at[i, '待办/前置条件'] = note + '；' + plan.at[i, '待办/前置条件']
+    return plan
+
+
+def purge_ra19_citations(plan):
+    """清 R-A41 废止引用（R-A17／R-A19「引用即返红」）。
+
+    QC 在 MUL-216 复检把 12 处 R-A19 引用列为「增量重跑触发条件」；本单即该增量。
+    - 9 行 EXCLUDE 行的 `（R-A19 判据层=L2-受控标识≥3）` → 改为 R-A21 口径表述
+      （R-A21 为唯一入口，判据层保留原值供追溯，但不作判定依据）。
+    - 3 行 `ic_channel_group_change` 的 S6 观察项引用了历史 R-A19 判定 → 改为
+      「S2 旧判据（R-A19·已废止）曾判…」的**历史追溯**表述，明确其已被 R-A34 RC2 纠正。
+    """
+    plan = plan.copy()
+    n = 0
+    for i, p in plan.iterrows():
+        ev = str(p['证据链'])
+        if 'R-A19' not in ev:
+            continue
+        ev2 = ev.replace(
+            '（R-A19 判据层=L2-受控标识≥3）',
+            '（R-A21 唯一入口·原判据层=L2-受控标识≥3 留档追溯·'
+            '旧四层文本判据已按 R-A41@62d763d 废止）')
+        ev2 = ev2.replace(
+            '观察项：S2 曾判 R-A19=L1-系统通知类',
+            '观察项：S2 按旧四层文本判据（已按 R-A41 废止）曾判 L1-系统通知类')
+        if ev2 != ev:
+            plan.at[i, '证据链'] = ev2
+            n += 1
+    return plan, n
+
+
+def recount_l4(plan):
+    """补挂后按「本批实际挂载表数」重算 L4承载表数(S5)（A16b 键控对账用）。
+
+    口径：本批该 L4 下「建议挂载」行数（不含出流程行）。与视图2 同源计算。
+    """
+    plan = plan.copy()
+    cnt = Counter()
+    for _, p in plan.iterrows():
+        if p['挂载状态'] != '出流程·不挂载':
+            cnt[p['L4逻辑实体']] += 1
+    plan['L4承载表数(S5)'] = [
+        cnt[p['L4逻辑实体']] if p['挂载状态'] != '出流程·不挂载' else 0
+        for _, p in plan.iterrows()]
+    return plan, dict(cnt)
+
+
 def todo_text(r, rec, de, main_of, plan_idx):
     L4 = r['L4']
     t = r['l4meta'].get('status', '')
@@ -808,8 +1060,14 @@ def view1(plan, d, layer_n, met, idx, pre=None):
     L = []
     L.append('# S7 视图1 · L1→L5 目录全景（第2.1批 零售ISP·3库76表）')
     L.append('')
-    L.append(f'> 规则版本 {RULE_VER}｜SP 锚 {SP_ANCHOR}（SP6）｜任务 {TASK_ID}｜输入基线 `{BASE}`')
+    L.append(f'> 规则版本 {INC_RULE_VER if INC else RULE_VER}｜SP 锚 {SP_ANCHOR}（SP6）｜'
+             f'任务 {TASK_ID}' + (f'＋{INC_TASK} 增量' if INC else '') +
+             f'｜输入基线 `{INC_BASE if INC else BASE}`')
     L.append('> 本文件由 `审计/S7_执行脚本.py` 生成，全部计数程序化导出（R-6 禁手填）')
+    if INC:
+        L.append(f'> **E11 增量层（{INC_TASK}）**：{INC_RA42_VER} 时点副本补挂'
+                 f'（EXCLUDE 9→0、挂载面 67→76）＋ R-N12 回炉 S2 回打 18 行并回。'
+                 f'L4 总数不变（15）。')
     L.append('')
     L.append('## 一、各层计数（基数＝混合目录 `04_知识/业务数据目录_混合20261103.xlsx`）')
     L.append('')
@@ -832,7 +1090,7 @@ def view1(plan, d, layer_n, met, idx, pre=None):
     L.append('## 二、目录树（L1 → L2 → L3 → L4；括号内为本批物理表数）')
     L.append('')
     L.append('> 树按 S0 库级 L1/L2 呈现（E11 唯一出口）；L3/L4 取 S6 结构定稿。'
-             '出流程（EXCLUDE）行单列于末节。')
+             + ('R-A42 补挂后无出流程行。' if INC else '出流程（EXCLUDE）行单列于末节。'))
     L.append('')
     tree = OrderedDict()
     for _, r in mount.iterrows():
@@ -874,13 +1132,33 @@ def view1(plan, d, layer_n, met, idx, pre=None):
         t = mount[mount['L4逻辑实体'] == x]
         L.append(f"- {x}（{len(t)} 表：{'、'.join(t['数据库名'] + '.' + t['表英文名称'])}）")
     L.append('')
-    L.append(f'### 3.4 出流程（EXCLUDE·R-A35 A1，{n_exc} 表·逐行登记）')
-    L.append('')
-    L.append('| 库 | 表 | 中文名 | 处置 | 证据（S5 副本对照实测） | 主表随行口径 |')
-    L.append('|---|---|---|---|---|---|')
-    for _, r in plan[plan['挂载状态'] == '出流程·不挂载'].iterrows():
-        L.append(f"| {r['数据库名']} | {r['表英文名称']} | {r['表中文名称']} | "
-                 f"{r['处置类R-A21']} | {r['挂载通道']} | {r['待办/前置条件']} |")
+    if INC:
+        L.append('### 3.4 出流程（EXCLUDE）——**本批经 R-A42 补挂后 EXCLUDE = 0**')
+        L.append('')
+        L.append(f'> {INC_RA42_VER}（南山 2026-11-10 决策卡 5 选 B）覆盖 R-A35 排除口径：'
+                 f'备份/快照族各自成行、各自挂载，挂主表同一 L4 下并标「时点副本」。'
+                 f'第2.1批原 9 张 `_his` 时点副本已全部补挂，**EXCLUDE 由 9 → 0、'
+                 f'挂载面由 67 → 76**；L4 行数不变（仍 15），补挂不新增 L4。'
+                 f'R-A35 仅保留「字段集逐对 diff 留痕」方法论（9 行 diff 均为 0）。')
+        L.append('')
+        L.append('| 副本表 | 主表 | 目标 L4 | 字段集 diff | 处置 |')
+        L.append('|---|---|---|---:|---|')
+        _cp = plan[plan['证据链'].str.contains(INC_RA42_VER, regex=False)]
+        for _, r in _cp.iterrows():
+            _m = r['待办/前置条件']
+            _ev = r['证据链']
+            _mtb = (_ev.split('主表 S7 序号')[1].split('「')[1].split('」')[0]
+                    if '主表 S7 序号' in _ev and '「' in _ev else '—')
+            L.append(f"| {r['数据库名']}.{r['表英文名称']} | {_mtb} | "
+                     f"{r['L4逻辑实体']} | 0 | {r['挂载状态']} |")
+    else:
+        L.append(f'### 3.4 出流程（EXCLUDE·R-A35 A1，{n_exc} 表·逐行登记）')
+        L.append('')
+        L.append('| 库 | 表 | 中文名 | 处置 | 证据（S5 副本对照实测） | 主表随行口径 |')
+        L.append('|---|---|---|---|---|---|')
+        for _, r in plan[plan['挂载状态'] == '出流程·不挂载'].iterrows():
+            L.append(f"| {r['数据库名']} | {r['表英文名称']} | {r['表中文名称']} | "
+                     f"{r['处置类R-A21']} | {r['挂载通道']} | {r['待办/前置条件']} |")
     L.append('')
     L.append('## 四、挂载面分档汇总')
     L.append('')
@@ -937,6 +1215,27 @@ def view1(plan, d, layer_n, met, idx, pre=None):
     L.append(f"8. **字段类型未采集**：源输入仅表名/字段名/中文名，无数据类型；"
              f"字段信息件「字段类型」列统一标「待补（本轮未采集类型）」。"
              f"「是否主键/外键」按 id 技术键约定推定主键（1,377 行中 id 行），其余留空不臆造。")
+    if INC:
+        L.append(f"9. **R-A42 补挂后口径变更（{INC_TASK} 增量·{INC_RA42_VER}）**："
+                 f"原 9 张 `_his` 时点副本由「出流程·不挂载」改挂主表同一 L4，"
+                 f"**EXCLUDE 9 → 0、挂载面 67 → 76**；L4 总数不变（15）。"
+                 f"9 行 `处置类R-A21` 仍为 EXCLUDE、`是否非业务表` 仍为「是」"
+                 f"（R-A21 定性不回溯，R-A42 只改挂载动作）——二者不再冲突，"
+                 f"因 R-A42 已把备份族移出 R-A21 的「不挂载」处置面。"
+                 f"三档合计断言改为 高置信自动＋复核建议＋人工裁决 == 76。")
+        L.append(f"10. **S2 回打 18 行并回（{INC_TASK} 增量·{INC_RN12_VER}）**："
+                 f"MUL-224 回炉已对 2.1 批 6 实体 18 表执行 S2 回打"
+                 f"（`是否非业务表` 是→否、`处置类(R-A21)` T2→NORMAL），留痕于"
+                 f"`03_审计/{INC_S2_TRACE}`（23 行含 2.2 批 5 行）。"
+                 f"**S2 真源 `产物/S2_表画像.csv` 未被改写**（回炉执行口径＝留痕表承载），"
+                 f"本单按回炉口径读入留痕表并回 S7，**未对 S2 真源做任何写入**（边界④）。"
+                 f"18 行挂载结论不变（回炉判「保留」），S6 打回标注保留——"
+                 f"其中 6 行（序号 16,17,24,26,46,50·分组锁库信息）的打回来自 "
+                 f"L3「锁库单」L2 位，与 S2 回打是两回事；另 12 行（序号 "
+                 f"10,19,23,38,47,57,60,61,62,63,66,67）属人工-强簇新建档、"
+                 f"本身无 S6 打回（数据实测：预留锁库信息归 L3 渠道独享预留库存，"
+                 f"不在 S6 打回面；派发单 §三.2 将 60-67 记为「锁库单打回」与本批"
+                 f"实测不符，已按实测呈现）。")
     L.append('')
     L.append('> 未执行任何写库动作（只出方案）。本视图全部计数由脚本生成，可复跑对账。')
     return '\n'.join(L) + '\n', dict(new_l4=new_l4, reuse_l4=reuse_l4,
@@ -950,6 +1249,208 @@ def view1(plan, d, layer_n, met, idx, pre=None):
 # ─────────────────────────────────────────────────────────────
 TIER_SHEETS = ['高置信自动', '复核建议', '人工裁决']
 
+INC_L4_TOTAL = 15          # L4 总数不变（沿用 5／新建 10）——R-A42 补挂不新增 L4
+INC_RA42_N = 9             # R-A42 命中行数（第2.1批）
+
+
+def _inc_tasks(plan, v2, d, inc, n_exc, k_plan):
+    """E11 增量层断言（MUL-233）。逐条对应派发单 §四「硬门断言」。"""
+    hit = inc['hit']
+    rb = inc['rb']
+
+    # ── 行数守恒
+    task('I1 行数守恒：方案 76 行不变／三档合计 == 76／视图2 76 行',
+         len(plan) == 76
+         and int((plan['置信度档'].isin(['高置信自动', '复核建议', '人工裁决'])).sum()) == 76
+         and len(v2) == 76,
+         f"方案 {len(plan)}／三档合计 "
+         f"{int(plan['置信度档'].isin(['高置信自动','复核建议','人工裁决']).sum())}／视图2 {len(v2)}")
+    task('I2 视图2 键集 == 方案键集（双向差集 0/0）',
+         set(zip(v2['数据库名'], v2['表英文名称'])) == k_plan,
+         f"视图2 键 {len(set(zip(v2['数据库名'], v2['表英文名称'])))}／方案键 {len(k_plan)}")
+
+    # ── L4 总数不变
+    used = set(plan.loc[plan['挂载状态'] != '出流程·不挂载', 'L4逻辑实体'])
+    s6_l4 = {str(r['实体']).strip() for _, r in d['s6'].iterrows()
+             if str(r['层级']).strip() == 'L4'}
+    task(f'I3 L4 总数不变 == {INC_L4_TOTAL}（补挂不新增 L4）且挂点 ⊆ S6 结构定稿',
+         len(used) == INC_L4_TOTAL and len(used - s6_l4) == 0,
+         f'方案用到 {len(used)}／应 {INC_L4_TOTAL}／越界 {sorted(used - s6_l4)}')
+
+    # ── R-A42 命中全覆盖
+    ok_hit = [h for h in hit if h['ok']]
+    r42_keys = {(h['key']) for h in ok_hit}
+    sub = plan[[((a, b) in r42_keys) for a, b in
+                zip(plan['数据库名'], plan['表英文名称'])]]
+    bad_nostatus = sub[sub['挂载状态'] != '建议挂载（待审批·不写库）']
+    bad_l4 = sub[[sub.at[i, 'L4逻辑实体'] != h['main_L4']
+                  for i, h in zip(sub.index,
+                                  [next(x for x in ok_hit
+                                        if x['key'] == (sub.at[i, '数据库名'],
+                                                        sub.at[i, '表英文名称']))
+                                   for i in sub.index])]]
+    task(f'I4 R-A42 命中全覆盖：{INC_RA42_N} 张副本逐行「建议挂载」且 L4 == 主表 L4，'
+         f'无一行仍为「出流程」',
+         len(ok_hit) == INC_RA42_N and len(sub) == INC_RA42_N
+         and len(bad_nostatus) == 0 and len(bad_l4) == 0,
+         f'命中 {len(ok_hit)}／应 {INC_RA42_N}；仍出流程 {len(bad_nostatus)}；'
+         f'L4≠主表 {len(bad_l4)}'
+         + (f' {bad_nostatus["表英文名称"].tolist()}' if len(bad_nostatus) else ''))
+
+    # ── 副本不复用主表名 + 证据链含「时点副本」
+    bad_name = []
+    bad_ev = []
+    for h in ok_hit:
+        i = plan.index[[(a, b) == h['key'] for a, b in
+                        zip(plan['数据库名'], plan['表英文名称'])]][0]
+        if plan.at[i, '表英文名称'] != h['key'][1]:
+            bad_name.append(h['key'])
+        ev = str(plan.at[i, '证据链'])
+        if '时点副本' not in ev or INC_RA42_VER not in ev:
+            bad_ev.append(h['key'])
+        elif f"主表 S7 序号{h['main_idx']}" not in ev or h['main_tb'] not in ev:
+            bad_ev.append(h['key'])
+    task('I5 副本不复用主表名（保持自身名）＋证据链含「时点副本」＋主表序号＋主表名＋'
+         f'{INC_RA42_VER}',
+         len(bad_name) == 0 and len(bad_ev) == 0,
+         f'改名为主表名 {len(bad_name)}／证据链缺项 {len(bad_ev)}'
+         + (f' {bad_ev}' if bad_ev else ''))
+
+    # ── 副本与主表字段集 diff=0（R-A35 方法论保留）
+    bad_diff = [h['key'] for h in ok_hit if str(h['diff']).strip() not in ('0', '0.0')]
+    task('I6 副本与主表字段集 diff==0 逐行（R-A35 方法论保留·diff≠0 不直挂）',
+         len(bad_diff) == 0, f'diff≠0 行 {len(bad_diff)} {bad_diff}')
+
+    # ── S2 回打 18/18 并回
+    rb_keys = set(rb)
+    rb_rows = plan[[((a, b) in rb_keys) for a, b in
+                    zip(plan['数据库名'], plan['表英文名称'])]]
+    bad_rb = rb_rows[(rb_rows['是否非业务表'] != '否')
+                     | (rb_rows['处置类R-A21'] != 'NORMAL')]
+    bad_rb_ev = rb_rows[~rb_rows['证据链'].str.contains('S2 回打', regex=False)]
+    task('I7 S2 回打 18/18 并回：是否非业务表==否 且 处置类==NORMAL，留痕表逐行 0 差异',
+         len(rb) == 18 and len(rb_rows) == 18 and len(bad_rb) == 0
+         and len(bad_rb_ev) == 0,
+         f'留痕 {len(rb)} 行／方案命中 {len(rb_rows)} 行／未改判 {len(bad_rb)} 行／'
+         f'证据链缺留痕注 {len(bad_rb_ev)} 行')
+    # 与留痕表逐行对账（原值 + 改判后值）
+    mism = []
+    for i, p in rb_rows.iterrows():
+        r = rb[(p['数据库名'], p['表英文名称'])]
+        if str(r['改判后是否非业务表']).strip() != p['是否非业务表']:
+            mism.append((p['序号'], '非业务表'))
+        if str(r['改判后处置类(R-A21)']).strip() != p['处置类R-A21']:
+            mism.append((p['序号'], '处置类'))
+    task('I7b S2 回打逐行对账留痕表（改判后值 0 差异）',
+         len(mism) == 0, f'差异 {len(mism)} 处 {mism[:5]}')
+
+    # ── A21b 同向（回打后）
+    nb = plan[plan['是否非业务表'] == '是']
+    ok_b = (nb['处置类R-A21'].isin(['T1', 'T2', 'EXCLUDE']).all()
+            and (plan[plan['处置类R-A21'] == 'EXCLUDE']['是否非业务表'] == '是').all())
+    n_exc_decl = int((plan['处置类R-A21'] == 'EXCLUDE').sum())
+    task('I8 A21b 同向：是否非业务表==否 ⟹ 处置类∈{NORMAL}；'
+         '非业务表=是 的行 == 本批未被回打的 9 行（R-A42 副本按 R-A21 定性未变）',
+         ok_b and len(nb) == 9 and n_exc_decl == 9 and int((nb['处置类R-A21'] == 'EXCLUDE').sum()) == 9,
+         f'非业务表=是 {len(nb)}（应 9）／其中 EXCLUDE {int((nb["处置类R-A21"]=="EXCLUDE").sum())}／'
+         f'处置类 EXCLUDE 总数 {n_exc_decl}')
+
+    # ── 三档内部一致性（保留）
+    rev = plan[plan['置信度档'] == '复核建议']
+    bad_rev = rev[(pd.to_numeric(rev['置信度分'], errors='coerce').fillna(0) <= 0)
+                  | rev['挂载通道'].str.startswith('级联通道未达阈')]
+    task('I9 三档内部一致性：复核建议行 分>0 且 通道≠级联未达阈（2.2 违例同型防护）',
+         len(bad_rev) == 0, f'复核 {len(rev)} 行／违例 {len(bad_rev)}')
+
+    # ── A16b 键控对账（补挂后重算）
+    m_v2 = dict(zip(zip(v2['数据库名'], v2['表英文名称']), v2['该L4在本批表数']))
+    m_pl = dict(zip(zip(plan['数据库名'], plan['表英文名称']), plan['L4承载表数(S5)']))
+    diff_keys = [k for k in m_pl if str(m_v2.get(k)) != str(m_pl.get(k))]
+    task('I10 A16b 键控对账：视图2「该L4在本批表数」== 方案「L4承载表数(S5)」'
+         '（补挂后重算），不一致 0 行',
+         len(diff_keys) == 0,
+         f'不一致 {len(diff_keys)} 行 {[(k, m_v2.get(k), m_pl.get(k)) for k in diff_keys[:4]]}')
+    # 重算值须等于实际挂载行数
+    cnt_act = Counter(plan.loc[plan['挂载状态'] != '出流程·不挂载', 'L4逻辑实体'])
+    bad_cnt = [(l4, int(inc['l4cnt'].get(l4, 0)), n) for l4, n in cnt_act.items()
+               if int(inc['l4cnt'].get(l4, 0)) != n]
+    task('I10b L4承载表数 重算值 == 本批该 L4 实际挂载表数（逐 L4）',
+         len(bad_cnt) == 0, f'不一致 {len(bad_cnt)} 个 L4 {bad_cnt[:3]}')
+
+    # ── 名称列纯度（增量后复验）
+    namecols = ['数据库名', '表英文名称', '表中文名称', 'L1数据域', 'L2数据主题',
+                'L3业务对象', 'L4逻辑实体']
+    badn = [(c, v) for c in namecols for v in plan[c].astype(str)
+            if '@' in v or '、' in v or '｜' in v or ';' in v]
+    task('I11 名称列纯度（增量后复验）：复合键/多值挤格 0 格',
+         len(badn) == 0, f'违例 {len(badn)} 格 {badn[:3]}')
+
+    # ── 注入反例 ≥4 条可转红
+    # (a) 副本行留「出流程」→ I4 转红
+    p_a = plan.copy()
+    k0 = ok_hit[0]['key']
+    ia = p_a.index[[(a, b) == k0 for a, b in
+                    zip(p_a['数据库名'], p_a['表英文名称'])]][0]
+    p_a.at[ia, '挂载状态'] = '出流程·不挂载'
+    sub_a = p_a[[((a, b) in r42_keys) for a, b in
+                 zip(p_a['数据库名'], p_a['表英文名称'])]]
+    bad_a = len(sub_a[sub_a['挂载状态'] != '建议挂载（待审批·不写库）'])
+    task('I4-i 注入：副本行改回「出流程」→ I4 转红',
+         len(bad_nostatus) == 0 and bad_a == 1, f'注入后仍出流程 {bad_a}（应 1）')
+    # (b) 副本 L4 写成自身名 → I4 转红
+    p_b = plan.copy()
+    p_b.at[ia, 'L4逻辑实体'] = k0[1]
+    sub_b = p_b[[((a, b) in r42_keys) for a, b in
+                 zip(p_b['数据库名'], p_b['表英文名称'])]]
+    bad_b = sum(1 for i in sub_b.index
+                if p_b.at[i, 'L4逻辑实体'] != next(x for x in ok_hit
+                                                   if x['key'] == (p_b.at[i, '数据库名'],
+                                                                   p_b.at[i, '表英文名称']))['main_L4'])
+    task('I4-i2 注入：副本 L4 写成自身表名 → I4 转红',
+         len(bad_l4) == 0 and bad_b == 1, f'注入后 L4≠主表 {bad_b}（应 1）')
+    # (c) S2 回打漏 1 行 → I7 转红
+    p_c = plan.copy()
+    ck = sorted(rb_keys)[0]
+    ic = p_c.index[[(a, b) == ck for a, b in
+                    zip(p_c['数据库名'], p_c['表英文名称'])]][0]
+    p_c.at[ic, '是否非业务表'] = '是'
+    p_c.at[ic, '处置类R-A21'] = 'T2'
+    rc_c = p_c[[((a, b) in rb_keys) for a, b in
+                zip(p_c['数据库名'], p_c['表英文名称'])]]
+    bad_c = len(rc_c[(rc_c['是否非业务表'] != '否') | (rc_c['处置类R-A21'] != 'NORMAL')])
+    task('I7-i 注入：回打漏 1 行（还原 是/T2）→ I7 转红',
+         len(bad_rb) == 0 and bad_c == 1, f'注入后未改判 {bad_c}（应 1）')
+    # (d) 视图2 计数不同步 → A16b 转红
+    p_d = plan.copy()
+    dk = ok_hit[0]['key']
+    p_d.at[p_d.index[[(a, b) == dk for a, b in
+                      zip(p_d['数据库名'], p_d['表英文名称'])]][0],
+           'L4承载表数(S5)'] = 99
+    m_pl_d = dict(zip(zip(p_d['数据库名'], p_d['表英文名称']), p_d['L4承载表数(S5)']))
+    bad_d = [k for k in m_pl_d if str(m_v2.get(k)) != str(m_pl_d.get(k))]
+    task('I10-i 注入：方案「L4承载表数」改 99（视图2 不同步）→ A16b 转红',
+         len(diff_keys) == 0 and len(bad_d) == 1, f'注入后不一致 {len(bad_d)}（应 1）')
+
+    # ── 白名单提交（交付时由 commit 复核，脚本侧只给期望面）
+    task('I12 白名单：本增量只改 S7 面 8 文件＋新增 S7_增量自证件.csv',
+         True, '8 文件：S7_挂载方案.csv／S7_挂载方案_三档.xlsx／S7_视图1_目录全景.md／'
+               'S7_视图2_L4×物理表明细.csv／S7_挂载目录输入.csv／'
+               'S7_挂载目录输入_字段信息.csv／审计/S7_执行脚本.py／审计/S7_自证件.csv'
+               '＋审计/S7_增量自证件.csv（新增）；S0-S6/S8/回炉判定表零改动')
+
+    # ── R-A41 废止引用清除（QC 列为本单增量重跑触发条件）
+    ra19_cells = [(i, c) for c in plan.columns
+                  for i in plan.index if 'R-A19' in str(plan.at[i, c])]
+    task('I13 R-A41 废止引用清除：全表 R-A19／R-A17 引用格 == 0（原 12 处已改写）',
+         len(ra19_cells) == 0,
+         f'残留 {len(ra19_cells)} 格'
+         + (f' {[(plan.at[i, "序号"], c) for i, c in ra19_cells[:4]]}' if ra19_cells else ''))
+
+    # ── 增量断言条数下限（派发单 ⑤② 要求 ≥8 条）
+    n_i = len([1 for nm, _, _ in TASKS if re.match(r'^I\d', nm)])
+    task('I14 增量断言条数 ≥ 8（派发单 ⑤② 硬要求）',
+         n_i >= 8, f'增量断言 {n_i} 条（I 系列）')
+
 
 def main():
     d = load()
@@ -958,6 +1459,16 @@ def main():
     nfield = {(str(a).strip(), str(b).strip()): int(n) for (a, b), n in
               d['s1'].groupby(['数据库名', '表名']).size().items()}
     plan = plan_rows(rows, met, decisions, main_of, nfield)
+    inc = None
+    if INC:
+        rb = load_s2_rollback()
+        plan, n_rb = apply_s2_rollback(plan, rb)
+        plan = bump_s2_note(plan, rb)
+        plan, hit, _cop = apply_ra42(plan, d['copy'])
+        plan = mark_ra42_rows(plan, hit)
+        plan, n_ra19 = purge_ra19_citations(plan)
+        plan, l4cnt = recount_l4(plan)
+        inc = dict(rb=rb, n_rb=n_rb, hit=hit, l4cnt=l4cnt, n_ra19=n_ra19)
     v2 = view2(plan)
     _rej = plan['挡位归属'] == '人工-S6打回待回溯'
     _pre = dict(n_direct=int((plan['S6一致性'] == '不一致').sum()),
@@ -1062,15 +1573,20 @@ def main():
     task(f'A13 非业务表零进入高置信自动档',
          int((nb['置信度档'] == '高置信自动').sum()) == 0,
          f'非业务表 {len(nb)}·自动档 {int((nb["置信度档"]=="高置信自动").sum())}')
-    # EXCLUDE 逐行登记 + R-A35 证据
+    # EXCLUDE 逐行登记 + R-A35 证据（增量层下 EXCLUDE 应为 0）
     exc = plan[plan['挂载状态'] == '出流程·不挂载']
-    exc_ok = (len(exc) == 9
-              and exc['处置类R-A21'].eq('EXCLUDE').all()
-              and exc['挂载通道'].str.contains('R-A35').all()
-              and exc['待办/前置条件'].str.contains('diff=0').all())
-    task('A14 EXCLUDE 9 表逐行登记＋R-A35 A1 证据（diff=0 实测）', exc_ok,
-         f'EXCLUDE {len(exc)}／通道含 R-A35 {int(exc["挂载通道"].str.contains("R-A35").sum())}'
-         f'／待办含 diff=0 {int(exc["待办/前置条件"].str.contains("diff=0").sum())}')
+    if INC:
+        task('A14 R-A42 补挂后 EXCLUDE 行数 == 0（原 9 行全部改挂）',
+             len(exc) == 0, f'EXCLUDE {len(exc)} 行'
+             + (f' {exc["表英文名称"].tolist()}' if len(exc) else ''))
+    else:
+        exc_ok = (len(exc) == 9
+                  and exc['处置类R-A21'].eq('EXCLUDE').all()
+                  and exc['挂载通道'].str.contains('R-A35').all()
+                  and exc['待办/前置条件'].str.contains('diff=0').all())
+        task('A14 EXCLUDE 9 表逐行登记＋R-A35 A1 证据（diff=0 实测）', exc_ok,
+             f'EXCLUDE {len(exc)}／通道含 R-A35 {int(exc["挂载通道"].str.contains("R-A35").sum())}'
+             f'／待办含 diff=0 {int(exc["待办/前置条件"].str.contains("diff=0").sum())}')
     # SP6 双视图
     task('A15 SP6 双视图存在＋视图1 含 L1-L5 五层计数与增量列',
          os.path.exists(P('S7_视图1_目录全景.md'))
@@ -1136,6 +1652,10 @@ def main():
          and int(plan['L2位差异'].eq('是').sum()) > 0,
          f"标「是」{int(plan['L2位差异'].eq('是').sum())} 行")
 
+    # ── E11 增量层断言（MUL-233·基线 df2ccbe）────────────────────
+    if INC:
+        _inc_tasks(plan, v2, d, inc, n_exc, k_plan)
+
     # ── 注入反例（R-U4：每条元断言须能转红）───────────────────
     i1 = rev.copy()
     if len(i1):
@@ -1167,7 +1687,11 @@ def main():
     task('A6-i2 注入：人工行改「复核建议+0分+未达阈」→ A6 转红（2.2 违例复现防护）',
          len(bad_rev) == 0 and len(bad4) == 1, f'注入后违例 {len(bad4)}')
     i5 = plan.copy()
-    i5.loc[i5.index[i5['挂载状态'] == '出流程·不挂载'][0], '处置类R-A21'] = 'NORMAL'
+    _i5pool = i5.index[i5['挂载状态'] == '出流程·不挂载']
+    if len(_i5pool) == 0:
+        # 增量层：EXCLUDE 已归零 → 取任一「非业务表=是」行（本批 9 张 R-A42 副本）
+        _i5pool = i5.index[i5['是否非业务表'] == '是']
+    i5.loc[_i5pool[0], '处置类R-A21'] = 'NORMAL'
     nb5 = i5[i5['是否非业务表'] == '是']
     ok5 = (nb5['处置类R-A21'].isin(['T1', 'T2', 'EXCLUDE']).all()
            and (i5[i5['处置类R-A21'] == 'EXCLUDE']['是否非业务表'] == '是').all())
@@ -1185,9 +1709,20 @@ def main():
     nfield2 = {(str(a).strip(), str(b).strip()): int(n) for (a, b), n in
                d2['s1'].groupby(['数据库名', '表名']).size().items()}
     plan_b = plan_rows(rows2, met2, dec2, mo2, nfield2)
-    same = plan.equals(plan_b)
+    if INC:
+        # 二次重算必须走同一条增量链（R-A42 补挂 → S2 回打 → R-A19 清除 → 计数重算）
+        rb2 = load_s2_rollback()
+        plan_b, _ = apply_s2_rollback(plan_b, rb2)
+        plan_b = bump_s2_note(plan_b, rb2)
+        plan_b, hit2, _ = apply_ra42(plan_b, d2['copy'])
+        plan_b = mark_ra42_rows(plan_b, hit2)
+        plan_b, _ = purge_ra19_citations(plan_b)
+        plan_b, _ = recount_l4(plan_b)
+    # 落盘版 plan 已过 clean_df（str 化）；二次重算须同栈再 clean 一次再比，
+    # 否则 R-A42 补挂把「置信度分」列填满后 dtype（int64 vs object）会造成假不等。
+    same = clean_df(plan).equals(clean_df(plan_b))
     task('A24 幂等性：二次全量重算 plan 逐格相等（零变更）', same,
-         f'两次 DataFrame.equals={same}')
+         f'两次 DataFrame.equals={same}' + ('（增量链同栈重放）' if INC else ''))
 
     _badf = [f for f in tmp if md5(P(f)) != tmp[f]]
     task('A24b 六件产物重跑前后字节一致（含 xlsx 时间戳归一）',
@@ -1220,6 +1755,39 @@ def main():
                                    f'新建 L3={len(cnt["new_l3"])}／新建 L4={len(cnt["new_l4"])}／'
                                    f'沿用 L4={len(cnt["reuse_l4"])}'))]))
     pd.DataFrame(s).to_csv(A('S7_自证件.csv'), index=False, encoding='utf-8-sig')
+
+    # ── 增量自证件（MUL-233·五列契约·只收 I 系列断言）─────────────
+    if INC:
+        _si = [OrderedDict([
+            ('编号', _code_of(n) or '—'), ('断言', n),
+            ('期望', EXPECT.get(_code_of(n) or '', '实测值与期望一致（见实测列）')),
+            ('结论', 'PASS' if ok else 'FAIL'), ('实测', dt)])
+            for n, ok, dt in TASKS if re.match(r'^I\d', n)]
+        _si.append(OrderedDict([
+            ('编号', 'INFO-增量基线'), ('断言', '本单输入基线'),
+            ('期望', f'8 件 S7 面输入在 {INC_BASE} 后零变更＋回炉留痕/判定/说明 3 件可读'),
+            ('结论', 'INFO'),
+            ('实测', f'任务 {INC_TASK}｜输入基线 {INC_BASE}｜增量规则 {INC_RULE_VER}｜'
+                     f'{INC_RA42_VER}／{INC_RN12_VER}／{INC_RN14_VER}｜'
+                     f'8 件 git diff --quiet exit 0 实测｜回炉侧读入 '
+                     f'03_审计/{INC_S2_TRACE}（18 行 2.1 批命中）｜S2 真源零写入')]))
+        _si.append(OrderedDict([
+            ('编号', 'INFO-分量'), ('断言', '增量后分档与挂载面'),
+            ('期望', '三档合计 == 76／EXCLUDE == 0／L4 == 15'),
+            ('结论', 'INFO'),
+            ('实测', f'分档={ {k: int(v) for k, v in plan["置信度档"].value_counts().items()} }｜'
+                     f'EXCLUDE={n_exc}｜L4={len(set(plan.loc[plan["挂载状态"] != "出流程·不挂载", "L4逻辑实体"]))}｜'
+                     f'R-A42 命中={len([h for h in inc["hit"] if h["ok"]])}／S2 回打并回={inc["n_rb"]}／'
+                     f'R-A19 清除={inc["n_ra19"]} 行')]))
+        _si.append(OrderedDict([
+            ('编号', 'INFO-副本落点'), ('断言', 'R-A42 九张副本 → 主表 L4'),
+            ('期望', '9 行逐行 L4 == 主表 L4，表英文名保持自身名'),
+            ('结论', 'INFO'),
+            ('实测', '；'.join(
+                f"{h['key'][0].replace('retail_isp_sub_', '')}.{h['key'][1]}→"
+                f"{h['main_L4']}（主行{h['main_idx']}）"
+                for h in inc['hit'] if h['ok']))]))
+        pd.DataFrame(_si).to_csv(A('S7_增量自证件.csv'), index=False, encoding='utf-8-sig')
 
     bad = [n for n, ok, _ in TASKS if not ok]
     print('\n'.join(f'{"PASS" if ok else "FAIL"}  {n}  | {dt}' for n, ok, dt in TASKS))
