@@ -1,0 +1,267 @@
+﻿抽检类型,批,序号,L4,物理表/源表,检查项,期望,实测,结论,备注
+B1-L4源,2.1,1,商品转换对照信息,ic_item_match,L3/L4 == S5_逻辑模型_L4归并,"('商品（电商）', '商品转换对照信息')","(商品（电商）,商品转换对照信息)",PASS,
+B1-L4源,2.1,2,商品转换对照信息,ic_item_match_20240319,副本行 L3/L4 == 主表在 S5_逻辑模型_L4归并 的归属,"('商品（电商）', '商品转换对照信息')","(商品（电商）,商品转换对照信息)",PASS,
+B1-L4源,2.1,3,渠道合作编码库存使用优先级信息,ic_cooperate_code_priority,L3/L4 == S5_逻辑模型_L4归并,"('渠道库存池关系', '渠道合作编码库存使用优先级信息')","(渠道库存池关系,渠道合作编码库存使用优先级信息)",PASS,
+B1-L4源,2.1,4,分组锁库信息,ic_channel_group_head,L3/L4 == S5_逻辑模型_L4归并,"('锁库单', '分组锁库信息')","(锁库单,分组锁库信息)",PASS,
+B1-L4源,2.1,5,分组锁库信息,ic_channel_group_info,L3/L4 == S5_逻辑模型_L4归并,"('锁库单', '分组锁库信息')","(锁库单,分组锁库信息)",PASS,
+B1-L4源,2.1,6,商家与分配池关系信息,ic_merchant_assign_pool_rel,L3/L4 == S5_逻辑模型_L4归并,"('渠道库存池关系', '商家与分配池关系信息')","(渠道库存池关系,商家与分配池关系信息)",PASS,
+B1-L4源,2.1,7,预留锁库信息,ic_reserve_group_head,L3/L4 == S5_逻辑模型_L4归并,"('渠道独享预留库存', '预留锁库信息')","(渠道独享预留库存,预留锁库信息)",PASS,
+B1-L4源,2.1,8,预留锁库信息,ic_reserve_group_info,L3/L4 == S5_逻辑模型_L4归并,"('渠道独享预留库存', '预留锁库信息')","(渠道独享预留库存,预留锁库信息)",PASS,
+B1-L4源,2.1,9,赠品管控商品清单信息,ic_reserve_mgt_item,L3/L4 == S5_逻辑模型_L4归并,"('渠道库存池关系', '赠品管控商品清单信息')","(库存分配池,赠品管控商品清单信息)",PASS(改挂已留痕),"R-N12 改名改挂 L3→库存分配池，说明列留痕（S5_L4回炉判定 新结论=改名改挂, 宿主=库存分配池）"
+B1-L4源,2.1,10,渠道档案信息,ic_channel_info,L3/L4 == S5_逻辑模型_L4归并,"('渠道档案', '渠道档案信息')","(渠道档案,渠道档案信息)",PASS,
+B1-L4源,2.1,11,积分商城商品范围信息,internet_jfmall_sku,L3/L4 == S5_逻辑模型_L4归并,"('商品（电商）', '积分商城商品范围信息')","(商品（电商）,积分商城商品范围信息)",PASS,
+B1-L4源,2.1,12,渠道预留分配信息,ic_reserve_book,L3/L4 == S5_逻辑模型_L4归并,"('渠道独享预留库存', '渠道预留分配信息')","(渠道独享预留库存,渠道预留分配信息)",PASS,
+B1-L4源,2.1,13,店铺组成员变更信息,ic_channel_group_change,L3/L4 == S5_逻辑模型_L4归并,"('锁库单', '店铺组成员变更信息')","(锁库单,店铺组成员变更信息)",PASS,
+B1-L4源,2.1,14,渠道现货锁库结果,ic_channel_lock_his,副本行 L3/L4 == 主表在 S5_逻辑模型_L4归并 的归属,"('库存分配池', '渠道现货锁库结果')","(库存分配池,渠道现货锁库结果)",PASS,
+B1-L4源,2.1,15,渠道现货锁库结果,ic_channel_lock_book_his,副本行 L3/L4 == 主表在 S5_逻辑模型_L4归并 的归属,"('库存分配池', '渠道现货锁库结果')","(库存分配池,渠道现货锁库结果)",PASS,
+B1-L4源,2.1,16,分配池共享设置,ic_sharing_ratio_brand_his,副本行 L3/L4 == 主表在 S5_逻辑模型_L4归并 的归属,"('库存分配池', '分配池共享设置')","(库存分配池,分配池共享设置)",PASS,
+B1-L4源,2.3,1,开票单位基础信息,bas_billing_unit,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('开票单位信息', '开票单位基础信息') / R-N11 命中","(鞋类供应商,开票单位基础信息)",PASS,R-N11 回炉降 T2 改挂，优先于 SP3 原值
+B1-L4源,2.3,2,开票单位基础信息,bas_billing_unit_new,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('开票单位信息', '开票单位基础信息') / R-N11 命中","(鞋类供应商,开票单位基础信息)",PASS,R-N11 回炉降 T2 改挂，优先于 SP3 原值
+B1-L4源,2.3,3,检测项目类型基础信息,btc_test_item_category,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('检测项目类型信息', '检测项目类型基础信息') / R-N11 命中","(实验室检验,检测项目类型基础信息)",PASS,R-N11 回炉降 T2 改挂，优先于 SP3 原值
+B1-L4源,2.3,4,检验执行标准信息,executive_standard,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('执行标准信息', '检验执行标准信息')","(执行标准信息,检验执行标准信息)",PASS,
+B1-L4源,2.3,5,检验执行标准信息,executive_standard_attr,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('执行标准信息', '检验执行标准信息')","(执行标准信息,检验执行标准信息)",PASS,
+B1-L4源,2.3,6,原始岗位定义信息,por_automate_primitive_position,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('岗位定义信息', '原始岗位定义信息') / R-N11 命中","(内部岗位,原始岗位定义信息)",PASS,R-N11 回炉降 T2 改挂，优先于 SP3 原值
+B1-L4源,2.3,7,岗位授权矩阵信息,por_automate_position_info,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('岗位矩阵信息', '岗位授权矩阵信息') / R-N11 命中","(数据权限控制,岗位授权矩阵信息)",PASS,R-N11 回炉降 T2 改挂，优先于 SP3 原值
+B1-L4源,2.3,8,平台消息推送记录信息,platform_push_message,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"('平台消息对接信息', '平台消息推送记录信息') / R-N11 命中","(线上订单,平台消息推送记录信息)",PASS,R-N11 回炉降 T2 改挂，优先于 SP3 原值
+B1-L4源,2.3,9,工程项目OA流程单信息,biz_project_oaprocess_main,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"(None, None)","(工程项目结算,工程项目OA流程单信息)",FAIL,
+B1-L4源,2.3,10,工程项目计划信息,biz_project_plan,L3/L4 == SP3终裁 或 R-N11 回炉终态挂点,"(None, None)","(工程项目设计与执行,工程项目计划信息)",FAIL,
+B1-L4源,2.3,11,招标单用户查看记录信息,base_operator_userinfo_dtl_20250321,副本行 L3/L4 == 主表同一 L4,"('工程项目招标', '招标单用户查看记录信息')（SP3(按副本所在库)）","(工程项目招标,招标单用户查看记录信息)",PASS,
+B1-依据溯源,2.3,11,招标单用户查看记录信息,base_operator_userinfo_dtl_20250321,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,T2,FAIL,
+B1-R-A42diff,2.3,11,招标单用户查看记录信息,base_operator_userinfo_dtl_20250321,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('scs_cpp', 11, 11, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,12,品牌大类消息配置信息,im_msg_config_receiving_record_history,副本行 L3/L4 == 主表同一 L4,"('中转仓检验', '品牌大类消息配置信息')（SP3(按副本所在库)）","(中转仓检验,品牌大类消息配置信息)",PASS,
+B1-依据溯源,2.3,12,品牌大类消息配置信息,im_msg_config_receiving_record_history,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A21 TECH-日志,FAIL,TECH-日志：消息规则接收记录的历史归档副本，字段全为规则编码/批次/发送参数与结果等流程跟踪形态，无业务度量与业务事实，属技术日志层（h
+B1-R-A42diff,2.3,12,品牌大类消息配置信息,im_msg_config_receiving_record_history,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('scs_qms', 17, 17, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,13,平台消息推送记录信息,platform_push_message_history,副本行 L3/L4 == 主表同一 L4,"('线上订单', '平台消息推送记录信息')（主表本批模板终态）","(线上订单,平台消息推送记录信息)",PASS,
+B1-依据溯源,2.3,13,平台消息推送记录信息,platform_push_message_history,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,NORMAL,FAIL,（不适用·正常挂载；原排除理由「AUX-历史归档」撤销——同构副本不作单侧排除，历史归档属性不改变业务承载，见仲裁依据）
+B1-R-A42diff,2.3,13,平台消息推送记录信息,platform_push_message_history,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('outside_interface_db', 12, 12, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,14,角色信息,por_privilege_info_20221101,副本行 L3/L4 == 主表同一 L4,"('功能权限控制', '角色信息')（SP3(按副本所在库)）","(功能权限控制,角色信息)",PASS,
+B1-依据溯源,2.3,14,角色信息,por_privilege_info_20221101,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A35 字段全等,PASS,AUX-快照：全字段与在册主表 por_privilege_info 逐字同构（14/14，diff 0）；主表同片在册，排除不影响业务语义
+B1-R-A42diff,2.3,14,角色信息,por_privilege_info_20221101,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('portal', 14, 14, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,15,角色信息,por_privilege_info_bk20230717,副本行 L3/L4 == 主表同一 L4,"('功能权限控制', '角色信息')（SP3(按副本所在库)）","(功能权限控制,角色信息)",PASS,
+B1-依据溯源,2.3,15,角色信息,por_privilege_info_bk20230717,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A35 字段全等,PASS,AUX-备份：全字段与在册主表 por_privilege_info 逐字同构（14/14，diff 0），零独立业务承载；主表同片在册，排
+B1-R-A42diff,2.3,15,角色信息,por_privilege_info_bk20230717,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('portal', 14, 14, 0), ('portal_02', 14, 14, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,16,角色信息,por_privilege_info_bk20240508,副本行 L3/L4 == 主表同一 L4,"('功能权限控制', '角色信息')（SP3(按副本所在库)）","(功能权限控制,角色信息)",PASS,
+B1-依据溯源,2.3,16,角色信息,por_privilege_info_bk20240508,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A35 字段全等,PASS,AUX-备份：全字段与在册主表 por_privilege_info 逐字同构（14/14，diff 0）；主表同片在册，排除不影响业务语义
+B1-R-A42diff,2.3,16,角色信息,por_privilege_info_bk20240508,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('portal', 14, 14, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,17,角色信息,por_sys_role_resource_20221101,副本行 L3/L4 == 主表同一 L4,"('功能权限控制', '角色信息')（SP3(按副本所在库)）","(功能权限控制,角色信息)",PASS,
+B1-依据溯源,2.3,17,角色信息,por_sys_role_resource_20221101,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A35 字段全等,PASS,AUX-快照：全字段与主表 por_sys_role_resource 同构（7/7，diff 0）；纯角色↔资源 ID 对，零业务承载，主
+B1-R-A42diff,2.3,17,角色信息,por_sys_role_resource_20221101,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('portal', 7, 7, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,18,角色信息,por_sys_role_resource_bk20240424,副本行 L3/L4 == 主表同一 L4,"('功能权限控制', '角色信息')（SP3(按副本所在库)）","(功能权限控制,角色信息)",PASS,
+B1-依据溯源,2.3,18,角色信息,por_sys_role_resource_bk20240424,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A35 字段全等,PASS,AUX-备份：全字段与主表 por_sys_role_resource 同构（7/7，diff 0）；纯角色↔资源 ID 对＋显示名＋排序，
+B1-R-A42diff,2.3,18,角色信息,por_sys_role_resource_bk20240424,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('portal', 7, 7, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,19,用户授权表,por_user_index_privilege_20221201,副本行 L3/L4 == 主表同一 L4,"('数据权限控制', '用户授权表')（SP3(按副本所在库)）","(数据权限控制,用户授权表)",PASS,
+B1-依据溯源,2.3,19,用户授权表,por_user_index_privilege_20221201,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A35 字段全等,PASS,AUX-快照：全字段与在册主表 por_user_index_privilege 逐字同构（10/10，diff 0）；主表同片在册，排除不
+B1-R-A42diff,2.3,19,用户授权表,por_user_index_privilege_20221201,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('portal', 10, 10, 0)]",FAIL(未留痕),diff=0 但交付未实测留痕
+B1-L4源,2.3,20,定性评分规则信息,tbl_rule_snapshot,副本行 L3/L4 == 主表同一 L4,"('供应商评估', '定性评分规则信息')（SP3(按副本所在库)）","(供应商评估,定性评分规则信息)",PASS,
+B1-依据溯源,2.3,20,定性评分规则信息,tbl_rule_snapshot,交付所引「旧R-A35 EXCLUDE 由R-A42覆盖」须与 S2 实依据一致,R-A35 字段全等,R-A21 T1 报告数据表,FAIL,
+B1-R-A42diff,2.3,20,定性评分规则信息,tbl_rule_snapshot,R-A42 要求逐对 diff 留痕且 diff≠0 须判是否新实体,交付值 = 实算值,"交付「diff 未实测(无源)」；实算 [('scs_scm', 12, 17, 11)]",FAIL,diff=11 属 R-A42「diff≠0 须单独判是否新实体」未判
+B2-L5源,2.1,287,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.bill_channel_no | 源L3=库存分配池 源中名='订单渠道编码'
+B2-L5源,2.1,88,分配池共享设置,ic_sharing_ratio_brand,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_sharing_ratio_brand.purchase_season | 源L3=库存分配池 源中名='季节'
+B2-L5源,2.1,132,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.sharding_flag | 源L3=商品（电商） 源中名='分库字段：取值于库存分库规则配置表'
+B2-L5源,2.1,289,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.create_user | 源L3=库存分配池 源中名='创建人'
+B2-L5源,2.1,237,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.lock_type | 源L3=库存分配池 源中名='1-补锁 2-重锁 3-解锁 4-预占使用'
+B2-L5源,2.1,152,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.spec_no | 源L3=商品（电商） 源中名='规格编码'
+B2-L5源,2.1,338,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.used_offset | 源L3=渠道独享预留库存 源中名='已使用变化量'
+B2-L5源,2.1,124,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.merchant_code | 源L3=商品（电商） 源中名='商家编号'
+B2-L5源,2.1,331,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.channel_no | 源L3=渠道独享预留库存 源中名='渠道组编码'
+B2-L5源,2.1,104,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.item_gender_name | 源L3=商品（电商） 源中名='性别名称'
+B2-L5源,2.1,302,分组锁库信息,ic_channel_group_head,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_head.status | 源L3=锁库单 源中名='状态 1有效 0：无效'
+B2-L5源,2.1,269,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.brand_no | 源L3=库存分配池 源中名='品牌编码'
+B2-L5源,2.1,372,赠品管控商品清单信息,ic_reserve_mgt_item,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_mgt_item.id | 源L3=渠道库存池关系 源中名='主键'
+B2-L5源,2.1,168,渠道档案信息,ic_channel_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_info.create_time | 源L3=渠道档案 源中名='创建时间'
+B2-L5源,2.1,56,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.relate_flag | 源L3=库存分配池 源中名='库存细分标识'
+B2-L5源,2.1,276,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.lock_qty | 源L3=库存分配池 源中名='原始锁库量'
+B2-L5源,2.1,21,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.channel_no | 源L3=库存分配池 源中名='渠道编码'
+B2-L5源,2.1,106,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.struct_cat_name | 源L3=商品（电商） 源中名='完整商品分类名称'
+B2-L5源,2.1,137,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.style_season_name | 源L3=商品（电商） 源中名='款式季节名称'
+B2-L5源,2.1,401,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.create_user | 源L3=货品组织 源中名='创建人'
+B2-L5源,2.1,387,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.operate_no | 源L3=货品组织 源中名='运营组织编码(来源于org_operate.operate_no)'
+B2-L5源,2.1,178,渠道合作编码库存使用优先级信息,ic_cooperate_code_priority,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_cooperate_code_priority.update_user | 源L3=渠道库存池关系 源中名='最后修改人'
+B2-L5源,2.1,160,渠道档案信息,ic_channel_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_info.id | 源L3=渠道档案 源中名='主键ID'
+B2-L5源,2.1,45,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,"retail_isp_sub_db5.ic_presale_lock_book.create_timestamp | 源L3=库存分配池 源中名='创建的时间,带毫秒'"
+B2-L5源,2.1,25,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.item_code | 源L3=库存分配池 源中名='商品编码'
+B2-L5源,2.1,130,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.sku_no | 源L3=商品（电商） 源中名='sku编码'
+B2-L5源,2.1,235,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.remain_lock_qty | 源L3=库存分配池 源中名='剩余锁库量'
+B2-L5源,2.1,329,积分商城商品范围信息,internet_jfmall_sku,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.internet_jfmall_sku.update_time | 源L3=商品（电商） 源中名='修改时间'
+B2-L5源,2.1,399,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,"retail_isp_sub_db5.org_operate_organ.organ_level | 源L3=货品组织 源中名='组织架构级别(1 经营组织,2 地区,3 管理分区)'"
+B2-L5源,2.1,368,预留锁库信息,ic_reserve_group_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_info.create_user | 源L3=渠道独享预留库存 源中名='创建人'
+B2-L5源,2.1,154,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.merchant_code | 源L3=商品（电商） 源中名='商家编号'
+B2-L5源,2.1,172,渠道合作编码库存使用优先级信息,ic_cooperate_code_priority,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_cooperate_code_priority.channel_no | 源L3=渠道库存池关系 源中名='渠道编码'
+B2-L5源,2.1,359,预留锁库信息,ic_reserve_group_head,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_head.status | 源L3=渠道独享预留库存 源中名='状态 1有效 0：无效'
+B2-L5源,2.1,133,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.years | 源L3=商品（电商） 源中名='年份'
+B2-L5源,2.1,256,订单预售预占结果,ic_assign_occupied_dispatch,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_assign_occupied_dispatch.item_code | 源L3=库存分配池 源中名='商品编码'
+B2-L5源,2.1,208,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.reserve_flag | 源L3=库存分配池 源中名='锁库共享标识 (0 不共享 1 共享 预留锁库)'
+B2-L5源,2.1,348,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.create_time | 源L3=渠道独享预留库存 源中名='创建时间'
+B2-L5源,2.1,260,订单预售预占结果,ic_assign_occupied_dispatch,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_assign_occupied_dispatch.sharding_flag | 源L3=库存分配池 源中名='分库字段：取值于库存分库规则配置表'
+B2-L5源,2.1,304,分组锁库信息,ic_channel_group_head,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_head.create_time | 源L3=锁库单 源中名='创建时间'
+B2-L5源,2.1,55,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.sku_no | 源L3=库存分配池 源中名='sku编码'
+B2-L5源,2.1,318,商家与分配池关系信息,ic_merchant_assign_pool_rel,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_merchant_assign_pool_rel.assign_pool_no | 源L3=渠道库存池关系 源中名='分配池编码'
+B2-L5源,2.1,377,赠品管控商品清单信息,ic_reserve_mgt_item,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_mgt_item.size_no | 源L3=渠道库存池关系 源中名='尺码'
+B2-L5源,2.1,244,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.sharding_flag | 源L3=库存分配池 源中名='分库字段：取值于库存分库规则配置表'
+B2-L5源,2.1,170,渠道档案信息,ic_channel_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_info.update_time | 源L3=渠道档案 源中名='最后修改时间'
+B2-L5源,2.1,29,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.verify_lock_offset | 源L3=库存分配池 源中名='已核销预售锁库变化量'
+B2-L5源,2.1,119,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.unit_name | 源L3=商品（电商） 源中名='单位名称'
+B2-L5源,2.1,280,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.used_reserve_qty | 源L3=库存分配池 源中名='预留库存'
+B2-L5源,2.1,365,预留锁库信息,ic_reserve_group_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_info.channel_group_no | 源L3=渠道独享预留库存 源中名='店铺组编号'
+B2-L5源,2.1,207,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.used_reserve_qty | 源L3=库存分配池 源中名='使用预留库存'
+B2-L5源,2.1,355,预留锁库信息,ic_reserve_group_head,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_head.id | 源L3=渠道独享预留库存 源中名='主键id'
+B2-L5源,2.1,216,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.cooperate_code | 源L3=库存分配池 源中名='合作编码'
+B2-L5源,2.1,414,店铺组成员变更信息,ic_channel_group_change,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_change.update_user | 源L3=锁库单 源中名='最后修改人'
+B2-L5源,2.1,79,订单预售预占结果,ic_assign_occupied,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_assign_occupied.create_time | 源L3=库存分配池 源中名='创建时间'
+B2-L5源,2.1,292,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.update_time | 源L3=库存分配池 源中名='最后修改时间'
+B2-L5源,2.1,278,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.remain_lock_qty | 源L3=库存分配池 源中名='剩余锁库量'
+B2-L5源,2.1,228,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.item_code | 源L3=库存分配池 源中名='商品编码'
+B2-L5源,2.1,180,渠道预售锁库结果,ic_presale_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock.id | 源L3=库存分配池 源中名='主键ID'
+B2-L5源,2.1,290,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.create_time | 源L3=库存分配池 源中名='创建时间'
+B2-L5源,2.1,213,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.update_time | 源L3=库存分配池 源中名='最后修改时间'
+B2-L5源,2.1,337,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.actual_qty | 源L3=渠道独享预留库存 源中名='已分配数量'
+B2-L5源,2.1,146,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.cat_structname | 源L3=商品（电商） 源中名='分类结构字符串'
+B2-L5源,2.1,382,赠品管控商品清单信息,ic_reserve_mgt_item,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_mgt_item.create_time | 源L3=渠道库存池关系 源中名='创建时间'
+B2-L5源,2.1,39,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.order_type | 源L3=库存分配池 源中名='订单类型'
+B2-L5源,2.1,403,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.update_user | 源L3=货品组织 源中名='修改人'
+B2-L5源,2.1,231,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.relate_flag | 源L3=库存分配池 源中名='库存细分标识'
+B2-L5源,2.1,80,订单预售预占结果,ic_assign_occupied,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_assign_occupied.update_user | 源L3=库存分配池 源中名='最后修改人'
+B2-L5源,2.1,141,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.size_name | 源L3=商品（电商） 源中名='尺码名称(注:不能直接当作零售主数据尺码使用)'
+B2-L5源,2.1,389,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.zone_no | 源L3=货品组织 源中名='地区编码(来源于zone_info.zone_no)'
+B2-L5源,2.1,218,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.request_sku_no | 源L3=库存分配池 源中名='请求的skuNo'
+B2-L5源,2.1,317,商家与分配池关系信息,ic_merchant_assign_pool_rel,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_merchant_assign_pool_rel.transfer_element | 源L3=渠道库存池关系 源中名='转换项目'
+B2-L5源,2.1,62,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.create_time | 源L3=库存分配池 源中名='创建时间'
+B2-L5源,2.1,105,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.channel_division_name | 源L3=商品（电商） 源中名='渠道划分名称'
+B2-L5源,2.1,405,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.remarks | 源L3=货品组织 源中名='备注'
+B2-L5源,2.1,323,商家与分配池关系信息,ic_merchant_assign_pool_rel,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_merchant_assign_pool_rel.update_user | 源L3=渠道库存池关系 源中名='最后修改人'
+B2-L5源,2.1,384,赠品管控商品清单信息,ic_reserve_mgt_item,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_mgt_item.update_time | 源L3=渠道库存池关系 源中名='记录更新时间'
+B2-L5源,2.1,320,商家与分配池关系信息,ic_merchant_assign_pool_rel,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_merchant_assign_pool_rel.remark | 源L3=渠道库存池关系 源中名='备注'
+B2-L5源,2.1,156,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.delete_flag | 源L3=商品（电商） 源中名='删除标记（1：未删除，0：已删除），默认为 1'
+B2-L5源,2.1,206,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.remain_lock_qty | 源L3=库存分配池 源中名='剩余锁库量'
+B2-L5源,2.1,361,预留锁库信息,ic_reserve_group_head,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_head.create_time | 源L3=渠道独享预留库存 源中名='创建时间'
+B2-L5源,2.1,305,分组锁库信息,ic_channel_group_head,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_head.update_user | 源L3=锁库单 源中名='最后修改人'
+B2-L5源,2.1,395,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.operate_managing_city_no | 源L3=货品组织 源中名='运营管理分区唯一码(正常状态同层级唯一，生成规则：管理分区编码-运营组织编码)'
+B2-L5源,2.1,89,分配池共享设置,ic_sharing_ratio_brand,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_sharing_ratio_brand.sharing_ratio | 源L3=库存分配池 源中名='库存共享比例%'
+B2-L5源,2.1,68,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.task_no | 源L3=库存分配池 源中名='每次重锁的任务单号'
+B2-L5源,2.1,272,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.size_no | 源L3=库存分配池 源中名='尺码'
+B2-L5源,2.1,161,渠道档案信息,ic_channel_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_info.channel_no | 源L3=渠道档案 源中名='渠道编码'
+B2-L5源,2.1,143,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.no | 源L3=商品（电商） 源中名='商品编码'
+B2-L5源,2.1,169,渠道档案信息,ic_channel_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_info.update_user | 源L3=渠道档案 源中名='最后修改人'
+B2-L5源,2.1,27,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.sku_no | 源L3=库存分配池 源中名='sku编码'
+B2-L5源,2.1,223,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.bill_no | 源L3=库存分配池 源中名='单据编码'
+B2-L5源,2.1,214,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.last_update_time | 源L3=库存分配池 源中名='最后修改时间'
+B2-L5源,2.1,61,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.create_user | 源L3=库存分配池 源中名='创建人'
+B2-L5源,2.1,344,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.sku_no | 源L3=渠道独享预留库存 源中名='sku编码'
+B2-L5源,2.1,65,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.last_update_time | 源L3=库存分配池 源中名='最后修改时间'
+B2-L5源,2.1,350,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.update_user_no | 源L3=渠道独享预留库存 源中名='修改人工号'
+B2-L5源,2.1,122,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.spec_no | 源L3=商品（电商） 源中名='规格编码'
+B2-L5源,2.1,366,预留锁库信息,ic_reserve_group_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_info.channel_no | 源L3=渠道独享预留库存 源中名='渠道编码'
+B2-L5源,2.1,392,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.managing_city_name | 源L3=货品组织 源中名='管理分区名称'
+B2-L5源,2.1,108,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.commodity_id | 源L3=商品（电商） 源中名='商品编码ID'
+B2-L5源,2.1,189,渠道预售锁库结果,ic_presale_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock.verify_lend_qty | 源L3=库存分配池 源中名='核销已借用数量'
+B2-L5源,2.1,242,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.sub_order_no | 源L3=库存分配池 源中名='子订单编号'
+B2-L5源,2.1,109,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.inside_code | 源L3=商品（电商） 源中名='百丽条码'
+B2-L5源,2.1,315,商家与分配池关系信息,ic_merchant_assign_pool_rel,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_merchant_assign_pool_rel.id | 源L3=渠道库存池关系 源中名='主键id'
+B2-L5源,2.1,58,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.remain_lock_qty | 源L3=库存分配池 源中名='剩余锁库量'
+B2-L5源,2.1,53,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.item_code | 源L3=库存分配池 源中名='商品编码'
+B2-L5源,2.1,151,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.style_no | 源L3=商品（电商） 源中名='款号'
+B2-L5源,2.1,44,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.create_time | 源L3=库存分配池 源中名='创建时间'
+B2-L5源,2.1,364,预留锁库信息,ic_reserve_group_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_info.id | 源L3=渠道独享预留库存 源中名='主键id'
+B2-L5源,2.1,226,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.brand_no | 源L3=库存分配池 源中名='品牌编码'
+B2-L5源,2.1,311,分组锁库信息,ic_channel_group_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_info.create_user | 源L3=锁库单 源中名='创建人'
+B2-L5源,2.1,97,分配池共享设置,ic_sharing_ratio_brand,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_sharing_ratio_brand.ratio_type | 源L3=库存分配池 源中名='比例类型 1-基础比例 2-特殊比例'
+B2-L5源,2.1,92,分配池共享设置,ic_sharing_ratio_brand,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_sharing_ratio_brand.sharding_flag | 源L3=库存分配池 源中名='分库字段'
+B2-L5源,2.1,345,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.sharding_flag | 源L3=渠道独享预留库存 源中名='分库字段：取值于库存分库规则配置表'
+B2-L5源,2.1,101,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.retail_brand_no | 源L3=商品（电商） 源中名='零售品牌编码'
+B2-L5源,2.1,158,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.update_time | 源L3=商品（电商） 源中名='更新时间'
+B2-L5源,2.1,268,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.assign_pool_no | 源L3=库存分配池 源中名='分配池编码'
+B2-L5源,2.1,96,分配池共享设置,ic_sharing_ratio_brand,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_sharing_ratio_brand.update_time | 源L3=库存分配池 源中名='最后修改时间'
+B2-L5源,2.1,41,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.occupied_type | 源L3=库存分配池 源中名='预占场景'
+B2-L5源,2.1,114,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.cat_no | 源L3=商品（电商） 源中名='分类编码'
+B2-L5源,2.1,116,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.cat_structname | 源L3=商品（电商） 源中名='分类结构字符串'
+B2-L5源,2.1,75,订单预售预占结果,ic_assign_occupied,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_assign_occupied.sku_no | 源L3=库存分配池 源中名='sku编码'
+B2-L5源,2.1,148,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,不符:中名,FAIL,retail_isp_sub_db5.ic_item_match.brand_name | 源L3=商品（电商） 源中名='品牌名称\n品牌名称'
+B2-L5源,2.1,215,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.un_lock | 源L3=库存分配池 源中名='是否解锁(0 非解锁操作 1解锁)'
+B2-L5源,2.1,134,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.item_gender_name | 源L3=商品（电商） 源中名='性别名称'
+B2-L5源,2.1,173,渠道合作编码库存使用优先级信息,ic_cooperate_code_priority,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_cooperate_code_priority.cooperate_code | 源L3=渠道库存池关系 源中名='合作编码'
+B2-L5源,2.1,32,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.verify_lend_qty | 源L3=库存分配池 源中名='核销已借用数量'
+B2-L5源,2.1,412,店铺组成员变更信息,ic_channel_group_change,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_change.create_user | 源L3=锁库单 源中名='操作人'
+B2-L5源,2.1,319,商家与分配池关系信息,ic_merchant_assign_pool_rel,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_merchant_assign_pool_rel.organ_type_no | 源L3=渠道库存池关系 源中名='所属本部'
+B2-L5源,2.1,117,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.cat_name | 源L3=商品（电商） 源中名='分类名称'
+B2-L5源,2.1,336,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.actual_offset | 源L3=渠道独享预留库存 源中名='已分配变化量'
+B2-L5源,2.1,252,订单预售预占结果,ic_assign_occupied_dispatch,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_assign_occupied_dispatch.id | 源L3=库存分配池 源中名='主键ID'
+B2-L5源,2.1,393,运营组织架构表,org_operate_organ,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.org_operate_organ.order_no | 源L3=货品组织 源中名='排序(同组织/同地区下的排序值)(已作废)'
+B2-L5源,2.1,347,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.create_user_no | 源L3=渠道独享预留库存 源中名='创建人工号'
+B2-L5源,2.1,194,渠道预售锁库结果,ic_presale_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock.update_time | 源L3=库存分配池 源中名='最后修改时间'
+B2-L5源,2.1,313,分组锁库信息,ic_channel_group_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_info.update_user | 源L3=锁库单 源中名='最后修改人'
+B2-L5源,2.1,245,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.deliver_date | 源L3=库存分配池 源中名='预计发货时间'
+B2-L5源,2.1,281,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.md5_id | 源L3=库存分配池 源中名='根据渠道+分配池+sku+细分标识生成的唯一key值'
+B2-L5源,2.1,225,渠道预售锁库结果,ic_presale_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock_book.assign_pool_no | 源L3=库存分配池 源中名='分配池编码'
+B2-L5源,2.1,82,分配池共享设置,ic_sharing_ratio_brand,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_sharing_ratio_brand.id | 源L3=库存分配池 源中名='主键ID'
+B2-L5源,2.1,282,渠道现货锁库结果,ic_channel_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock_book.lock_type | 源L3=库存分配池 源中名='1-补锁 2-重锁 3-解锁'
+B2-L5源,2.1,413,店铺组成员变更信息,ic_channel_group_change,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_change.create_time | 源L3=锁库单 源中名='创建时间'
+B2-L5源,2.1,356,预留锁库信息,ic_reserve_group_head,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_group_head.channel_group_no | 源L3=渠道独享预留库存 源中名='店铺组编号'
+B2-L5源,2.1,103,商品转换对照信息,ic_item_match_20240319,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match_20240319.years | 源L3=商品（电商） 源中名='年份'
+B2-L5源,2.1,139,商品转换对照信息,ic_item_match,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_item_match.inside_code | 源L3=商品（电商） 源中名='百丽条码'
+B2-L5源,2.1,310,分组锁库信息,ic_channel_group_info,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_group_info.channel_name | 源L3=锁库单 源中名='渠道名称'
+B2-L5源,2.1,349,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.update_user | 源L3=渠道独享预留库存 源中名='修改人'
+B2-L5源,2.1,36,渠道预售锁库结果,ic_presale_lock_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock_book.parent_order_no | 源L3=库存分配池 源中名='父订单编号'
+B2-L5源,2.1,66,渠道预售锁库结果,ic_presale_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_channel_lock.item_id | 源L3=库存分配池 源中名='平台商品ID'
+B2-L5源,2.1,182,渠道预售锁库结果,ic_presale_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_presale_lock.assign_pool_no | 源L3=库存分配池 源中名='分配池编码'
+B2-L5源,2.1,200,渠道现货锁库结果,ic_channel_lock,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_channel_lock.item_no | 源L3=库存分配池 源中名='商品ID'
+B2-L5源,2.1,330,渠道预留分配信息,ic_reserve_book,L4/英文名/中文名(R-N5剥离后)/L3 == 字段源与L4终态,全等,全等,PASS,retail_isp_sub_db5.ic_reserve_book.id | 源L3=渠道独享预留库存 源中名='主键ID'
+B2-L5自洽,2.3,156,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,56,检测项目类型基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,78,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,157,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,131,平台消息推送记录信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,88,原始岗位定义信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,74,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,64,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,163,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,147,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,96,原始岗位定义信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,40,质检项目信息,,L5 的 L1/L3 与同件 L4 行一致,一致,不一致,FAIL,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,150,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,23,开票单位基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,65,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,81,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,168,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,101,岗位授权矩阵信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,92,原始岗位定义信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,35,开票单位基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,25,开票单位基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,77,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,130,平台消息推送记录信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,166,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,89,原始岗位定义信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,98,岗位授权矩阵信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,79,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,140,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,116,岗位授权矩阵信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,142,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,171,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,134,平台消息推送记录信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,59,检测项目类型基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,24,开票单位基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,46,质检项目信息,,L5 的 L1/L3 与同件 L4 行一致,一致,不一致,FAIL,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,175,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,133,平台消息推送记录信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,86,原始岗位定义信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,108,岗位授权矩阵信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,68,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,105,岗位授权矩阵信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,138,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,70,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,38,质检项目信息,,L5 的 L1/L3 与同件 L4 行一致,一致,不一致,FAIL,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,36,开票单位基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,155,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,167,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,73,检验执行标准信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,61,检测项目类型基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,129,平台消息推送记录信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,148,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,137,工程项目OA流程单信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,162,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,125,平台消息推送记录信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,53,质检项目信息,,L5 的 L1/L3 与同件 L4 行一致,一致,不一致,FAIL,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,50,质检项目信息,,L5 的 L1/L3 与同件 L4 行一致,一致,不一致,FAIL,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,26,开票单位基础信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,170,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,173,工程项目计划信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
+B2-L5自洽,2.3,135,平台消息推送记录信息,,L5 的 L1/L3 与同件 L4 行一致,一致,一致,PASS,"2.3 说明为叙述式,无 库.表.字段 引文"
