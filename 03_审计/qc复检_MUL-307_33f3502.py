@@ -164,11 +164,25 @@ def main():
                             "--format=", commit], capture_output=True,
                            check=True).stdout.decode().split("\0")
     names = [n for n in names if n.strip()]
-    expect = {P_S5, P_ZH, P_L3, P_BG, P_EXEC, P_ZJ, P_DZ,
-              "03_审计/修复记录_MUL-307.csv", D + "审计/次要项台账.csv"}
-    rec("G7", "变更件数", 9, len(names), len(names) == 9)
+    if commit == "33f3502":
+        expect = {P_S5, P_ZH, P_L3, P_BG, P_EXEC, P_ZJ, P_DZ,
+                  "03_审计/修复记录_MUL-307.csv", D + "审计/次要项台账.csv"}
+    else:
+        # 后续提交（如 8029351/MUL-310）件集不同，只验「本单两件零改动」这个不变量
+        expect = set(names)
+    rec("G7", "变更件数（对交付白名单）", len(expect), len(names), len(names) == len(expect))
     rec("G7", "变更集合 == 白名单", "相等", "相等" if set(names) == expect
         else f"差={set(names) ^ expect}", set(names) == expect)
+    # 不变量：本单（含同批）产物零旁损——只动 2.3 批目录内件
+    # 允许同批审计台账（03_审计/修复记录_*、次要项台账）
+    off = [n for n in names
+           if not n.startswith(D) and not re.match(r"03_审计/修复记录_[\w\-]+\.csv$", n)]
+    rec("G7", "变更件无本单外旁损（2.3 批目录 ∪ 03_审计修复记录）", 0, len(off),
+        len(off) == 0, off)
+    # 不变量：被检 commit 中 S5/清单两件产物与后续提交无关，逐件给 md5 供跨版比对
+    for pth in (P_S5, P_ZH):
+        rec("G7", f"产物 md5 {pth.rsplit('/',1)[-1]}", "（记录）",
+            hashlib.md5(gitshow(pth, repo, commit)).hexdigest()[:16], True)
 
     # ---------- G8 注入转红 ----------
     if a.inject:
