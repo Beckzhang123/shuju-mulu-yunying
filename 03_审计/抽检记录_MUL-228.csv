@@ -1,0 +1,30 @@
+﻿断言号,检查项,期望,实测,结论
+A0,交付 commit 本容器可独立取证,git cat-file 退出码=0,退出码=0；产物 sha256 前16位=684e631d57e7c735,PASS
+A1,行数对账,199 = 199,源 199 / 新 199,PASS
+A2,"(库,表) 键集对账",双向差集=0,new-base=0，base-new=0，重复键=0,PASS
+A3,三列非空,空值=0,空值列=无,PASS
+A4/A5,四分类↔是否非业务表 机械映射＋双向互斥,违例=0,违例=0,PASS
+A13,是否非业务表=是 ⟺ 所属BI业务项=无,违例=0,违例=0,PASS
+A6,四列逐格 diff（vs 21e49a7）,各列 diff=0,"{'所属BI业务项': 0, '一句话业务场景': 0, '表的作用': 0, '所属系统的功能模块': 0}",PASS
+A7,L3/L4 载体未改动,git diff 退出码=0,退出码=0,PASS
+A8,T1 张数落 40–60,40 ≤ T1 ≤ 60,T1=53／T2=42／NORMAL=103／EXCLUDE=1,PASS
+A17,名称召回完备,源 T1=137 全在召回集,"名称召回=是 137／否 62；变更 84 行 {('T1', 'NORMAL'): 52, ('T1', 'T2'): 32}",PASS
+A16,差异表契约与一致性,是否变更/证据与产物一致,差异表 11 列；是否变更不符 0 处；证据不符 0 处,PASS
+A11,字段清单可获得,199/199 命中,缺失=0,PASS
+X8,差异表「字段数」可复算,"声明值 ∈ {补全后全量原值, 去重值}",不符 195/199 行；例：CMB_CPS.IGTB_MATCHED_RESULT 记21 实27/27; RETAIL_FRA.BI_REPORT_AREA 记77 实89/89; RETAIL_FRA.BI_REPORT_BASIC_02 记60 实61/61,FAIL(次要)
+X1,同族同名跨库定性一致,同名同族表同判,"同名跨库定性不一致 6 组：STA_REPORT_CALC_EXPRESSION{'RETAIL_FRA': 'T1', 'RETAIL_FRA_DS': 'T2'}；STA_REPORT_STATISTICS_AREA{'RETAIL_FRA': 'NORMAL', 'RETAIL_FRA_NB': 'T1'}；STA_REPORT_STATISTICS_BRAND{'RETAIL_FRA': 'NORMAL', 'RETAIL_FRA_NB': 'T1'}；STA_REPORT_STATISTICS_FUN{'RETAIL_FRA': 'NORMAL', 'RETAIL_FRA_NB': 'T1'}；STA_REPORT_STATISTICS_PART{'RETAIL_FRA': 'NORMAL', 'RETAIL_FRA_NB': 'T1'}；STA_SHARE_RULE_MANAGE_FEE{'RETAIL_FRA': 'NORMAL', 'RETAIL_FRA_NB': 'T2'}",FAIL(致命)
+X1b,同族子集证明,若 NB 字段集 ⊆ FRA 且费用科目列同族，同判,STA_REPORT_STATISTICS_AREA：NB 61 列 ⊆ FRA 101 列=True，NB 独有 0 列；STA_REPORT_STATISTICS_BRAND：NB 52 列 ⊆ FRA 92 列=True，NB 独有 0 列；STA_REPORT_STATISTICS_FUN：NB 52 列 ⊆ FRA 92 列=True，NB 独有 0 列；STA_REPORT_STATISTICS_PART：NB 61 列 ⊆ FRA 101 列=True，NB 独有 0 列,FAIL(致命)
+X2,分裂归因须落在字段实质上,分裂须由字段实质差异解释,"RETAIL_FRA.STA_REPORT_STATISTICS_AREA=NORMAL(fee44/54,per3,org2)；RETAIL_FRA_NB.STA_REPORT_STATISTICS_AREA=T1(fee35/41,per0,org0)；RETAIL_FRA.STA_REPORT_STATISTICS_BRAND=NORMAL(fee42/48,per3,org2)；RETAIL_FRA_NB.STA_REPORT_STATISTICS_BRAND=T1(fee31/32,per0,org0)；RETAIL_FRA.STA_REPORT_STATISTICS_FUN=NORMAL(fee42/49,per3,org2)；RETAIL_FRA_NB.STA_REPORT_STATISTICS_FUN=T1(fee31/32,per0,org0)；RETAIL_FRA.STA_REPORT_STATISTICS_PART=NORMAL(fee44/54,per3,org2)；RETAIL_FRA_NB.STA_REPORT_STATISTICS_PART=T1(fee35/41,per0,org0)。两侧费用科目事项列同量级，分裂仅因 R4 的「期间+组织」闸；而期间/组织由主信息表 STA_REPORT_STATISTICS_BASIC（两库均 NORMAL）承载，子表本无此列",FAIL(致命)
+X3,事项键不得被当作金额度量,「度量（…）」所举字段不得全为事项键,度量证据全为事项键的行 1 张：RETAIL_FRA.STA_SHARE_RULE_MANAGE_FEE→FEE_BASE_ITEM,FAIL(致命)
+X3b,同族分摊规则表同判,STA_SHARE_RULE_MANAGE_FEE 两库同判,"RETAIL_FRA=NORMAL（证据「度量（FEE_BASE_ITEM）」）／RETAIL_FRA_NB=T2（证据「RULE_VERSION 零金额度量」）；机制：AMT 正则 ""FEE_"" 让 is_measure('FEE_BASE_ITEM')=True",FAIL(致命)
+X4,「是/否」布尔配置不得计为指标,指标列须为数值度量,"RETAIL_RNBDS.STA_VALUE_CONF_BRAND_CATEGORY 判 T1，其证据所举指标中 3 个注释为「下拉框，值为""是，否""」：MANAGE_REPORT_PRICE/SALES_VOLUME/SALES_VOLUME_REAL；该表中文名「NBDS-FAS取值配置-品牌大类配置」按 R0 应判 T2",FAIL(致命)
+X4b,度量判定须回字段形态，不得由中文注释字样触发,amt 成员须由字段名形态支撑,"RETAIL_FRA.STA_REPORT_STATISTICS_BASIC 判 NORMAL，其证据「度量（SHOP_SOURCE_TYPE）」中的字段注释为「店铺数据来源: 1=销售汇总表, 2=调整项导入-营业费用, 3=NC数据-营业费用, 」——是枚举数据来源，非金额",FAIL(致命)
+X4c,注释触发的 amt 直接压掉 R1/R1b 口径闸,口径定义表应走 R1/R1b→T2,STA_REPORT_CALC_EXPRESSION 的 amt 唯一成员是 CALC_EXPRESSION，仅因其注释含「成本」二字被判为度量，从而 R1（口径定义键 cal 且 not amt）不再命中；STA_VALUE_CONF_BRAND_CATEGORY 同因注释含「计算公式…成本额」得 amt×6,FAIL(致命)
+X5,口径定义键表按 R1 判 T2,命中 cal 且零金额度量 → T2,RETAIL_FRA.STA_REPORT_CALC_EXPRESSION=T1（证据「指标列×1（CALC_EXPRESSION）」）；RETAIL_FRA_DS 同名表=T2。cal 命中 CALC_COLUMN_NAME/CALC_EXPRESSION/CALC_FIELD_NAME/CALC_FIELD_TITLE,FAIL(致命)
+X6,T1 表不应含≥8 个费用科目事项列,T1 中 fee≥8 = 0,T1 中 fee≥8 者 21 张；其中「fee≥8 ∧ 有期间 ∧ 有组织」者 15 张，仅因执行脚本自设的比例闸留下（例 BI_REPORT_FEE fee=25/129=19%）,FAIL(致命)
+X6b,自设阈值不得替代规则判据,阈值须出自规则原文,K16@4c261fd 的 R-A45 原文只述「业务度量可归到具体事项」，无「≥8 且占度量列≥50%」；该阈值由执行脚本 R4 自设。撤掉比例闸单项后，T1→NORMAL 增加 15 张，T1 将降至 38（跌出 40–60 区间）,FAIL(致命)
+X7,事项键→NORMAL 须给出度量证据,度量不得空缺,「度量（，」空缺 3 行：RETAIL_FRA.STA_DATA_REVIEW; RETAIL_FRA_NB.STA_DATA_REVIEW; RETAIL_FRA_FYT.STA_AUXILIARY_SUBJECT,FAIL(次要)
+X9,配置/规则类名称＋零金额度量 → T2（R0）,违例=0,中文名含配置/规则/取值却判 T1：1 张（RETAIL_RNBDS.STA_VALUE_CONF_BRAND_CATEGORY｜NBDS-FAS取值配置-品牌大类配置）,FAIL(致命)
+C1,同库所属系统唯一,同库内所属系统应唯一,同库多所属系统 1 个库：RETAIL_FRA_NB→2种（RETAIL_FRA_NB 两句系统名互斥，须核归属）,留痕
+X10,AUDIT 审计列白名单不得剔除业务/维度列,被剔除的列应确为审计技术列,REPORT_TYPE 出现在 78 张表；TAX_RATE 出现在 47 张表；BRAND_UNIT_CODE 出现在 35 张表；STATISTICAL_BRAND 出现在 30 张表；ADJUSTMENT_CATEGORY 出现在 13 张表；BRAND_UNIT_NAME 出现在 12 张表；REGION 出现在 6 张表；ACCOUNT_TAG 出现在 5 张表；DATA_SOURCE 出现在 4 张表；COST_SOURCE 出现在 2 张表；UNIT 出现在 1 张表；SPECIFICATIONS 出现在 1 张表。其中 REPORT_TYPE/TAX_RATE/BRAND_UNIT_CODE/STATISTICAL_BRAND 是报表维度与业务属性，剔除后直接影响 R4「期间+组织」与主体键判定,FAIL(致命)
+X3d,同表证据不得自相矛盾,「金额度量×0」不得同时给出度量字段,矛盾 0 行：,PASS
