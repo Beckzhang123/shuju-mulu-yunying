@@ -1,0 +1,44 @@
+﻿数据库名,表英文名称,存档列名,存档值,本批值,差异方向,本批依据
+mdm_db,asn_deal_pool,处置类(R-A21),NORMAL,EXCLUDE,存档≠本批终裁（改判）,R-N11 技术中间态强制排除：异步单据处理池＝系统间单据同步排队池（target_system/failure_count/failure_reason），纯系统执行态无业务人员可识别实例；2.3批同形态「异步单据处理信息」已裁定不立实体；存档NORMAL为K16前旧判，按字段面改判EXCLUDE
+mdm_db,asn_deal_pool,非业务判定(R-A19),业务表,是,存档业务→本批非业务,R-N11 技术中间态强制排除：异步单据处理池＝系统间单据同步排队池（target_system/failure_count/failure_reason），纯系统执行态无业务人员可识别实例；2.3批同形态「异步单据处理信息」已裁定不立实体；存档NORMAL为K16前旧判，按字段面改判EXCLUDE
+mdm_db,asn_deal_pool_ok,处置类(R-A21),NORMAL,EXCLUDE,存档≠本批终裁（改判）,R-N11 排队池完成态分区：字段集与 asn_deal_pool 19对19 逐字全等（diff=0），同族技术编排态；存档NORMAL为K16前旧判，按字段面改判EXCLUDE
+mdm_db,asn_deal_pool_ok,非业务判定(R-A19),业务表,是,存档业务→本批非业务,R-N11 排队池完成态分区：字段集与 asn_deal_pool 19对19 逐字全等（diff=0），同族技术编排态；存档NORMAL为K16前旧判，按字段面改判EXCLUDE
+mdm_db,asn_deal_pool_ok_his,处置类(R-A21),NORMAL,EXCLUDE,存档≠本批终裁（改判）,R-A42 核验后随族排除：_his 时点副本与 asn_deal_pool 字段集逐字全等（diff=0），但主表即技术排队池、无业务L4可挂靠，随 R-N11 排队池族 EXCLUDE；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,asn_deal_pool_ok_his,非业务判定(R-A19),业务表,是,存档业务→本批非业务,R-A42 核验后随族排除：_his 时点副本与 asn_deal_pool 字段集逐字全等（diff=0），但主表即技术排队池、无业务L4可挂靠，随 R-N11 排队池族 EXCLUDE；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,asn_deal_pool_pro_attribute,处置类(R-A21),NORMAL,EXCLUDE,存档≠本批终裁（改判）,R-N11 排队池附属扩展表（asn_deal_pool_id 外键+attribute_no 下发属性登记，零度量零业务主体），随主池 EXCLUDE；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,asn_deal_pool_pro_attribute_su,处置类(R-A21),NORMAL,EXCLUDE,存档≠本批终裁（改判）,R-N11 排队池附属完成态（与 asn_deal_pool_pro_attribute 字段集9对9同构），随主池 EXCLUDE；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,bill_pro_map_attr_update,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,标准单据主表（bill_no+状态流转+审核）→NORMAL；与存档终裁一致
+mdm_db,bill_yougou_brand_adjust,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,单据主表（bill_no+状态+审核）→NORMAL；与存档终裁一致
+mdm_db,coding_rule,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A21 T2 规则数据（流水号生成规则定义：prefix/reset_mode/allow_break_no）；与存档终裁一致；D4 修复（SKILL §3.2）：配置类动作主语由「系统开发人员」改「系统管理员」（系统管理员＝运维/配置，开发人员＝开发/联调/排障）
+mdm_db,ecommerce_brand_detail_mdm_relation,处置类(R-A21),NORMAL,T2,存档≠本批终裁（改判）,沿袭核定【源自2.3批】：采纳2.3批片3终裁 T2（推翻存档 NORMAL：两侧品牌编码+状态，零度量关联表→R-A21 规则数据 T2）；本批字段 diff=1（2.3批11字段含 conversion_flag，本批10字段无，数据源由 dct_客户运营部_10_242_0_106_3306 变登记为 商品系统部_10_250_81_87_3306），关系形态不变，终裁不变；禁新名禁重复建模
+mdm_db,ecommerce_pro_category_attribute,处置类(R-A21),NORMAL,T2,存档≠本批终裁（改判）,R-N14/R-A21 T2 改判：类别↔属性关系配置（双外键+ec_is_null+状态，零度量），发布校验规则数据→T2；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,ecommerce_pro_category_attribute,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-N14/R-A21 T2 改判：类别↔属性关系配置（双外键+ec_is_null+状态，零度量），发布校验规则数据→T2；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,ecommerce_pro_category_attribute_value,处置类(R-A21),NORMAL,T2,存档≠本批终裁（改判）,R-N14/R-A21 T2 改判：类别↔属性↔属性值三级关系配置零度量→T2；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,ecommerce_pro_category_attribute_value,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-N14/R-A21 T2 改判：类别↔属性↔属性值三级关系配置零度量→T2；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,nc_managing_city,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A40 业务维度字典→NORMAL；与存档终裁一致；跨库同构（与 shop_ms_se.nc_managing_city 字段集5对5全等）已统一（V16）
+mdm_db,nc_org_orgs,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A40 业务维度字典（组织维度 code+name）→NORMAL；与存档终裁一致；跨库同构（与 shop_ms_se.nc_org_orgs 字段集5对5全等）BI 根与判定已统一（V16）
+mdm_db,org_tenant,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,主数据→NORMAL；与存档终裁一致
+mdm_db,oth_brand_dept_rel,处置类(R-A21),NORMAL,T2,存档≠本批终裁（改判）,R-N14/R-A21 T2 改判：brand_no+dept_id 双外键零度量零名称，映射形态→T2 挂靠；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,oth_brand_dept_rel,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-N14/R-A21 T2 改判：brand_no+dept_id 双外键零度量零名称，映射形态→T2 挂靠；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,oth_dingtalk_robot,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,T2 配置（机器人密钥/加签/状态）；与存档终裁一致
+mdm_db,oth_http_brand_category_relation,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,T2 权限关系配置（token+品牌+类别，零度量）；与存档终裁一致
+mdm_db,oth_http_brand_relation,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A21 T2：中文名含「权限」＋token/brand 授权配置形态（零度量）；与存档终裁一致
+mdm_db,oth_http_url,处置类(R-A21),NORMAL,T2,存档≠本批终裁（改判）,R-A40 技术字典改判：url_no+url_name+status 零度量零业务主体的接口地址登记，属系统集成配置→T2；存档NORMAL为K16前旧判，按字段面改判；D4 修复（SKILL §3.2）：登记/维护类动作主语由「系统开发人员」改「系统管理员」
+mdm_db,oth_http_url,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A40 技术字典改判：url_no+url_name+status 零度量零业务主体的接口地址登记，属系统集成配置→T2；存档NORMAL为K16前旧判，按字段面改判；D4 修复（SKILL §3.2）：登记/维护类动作主语由「系统开发人员」改「系统管理员」
+mdm_db,oth_mq_message_track,处置类(R-A21),NORMAL,EXCLUDE,存档≠本批终裁（改判）,R-A43 改判：表名含 message＋投递态字段（status/send_time/receive_time/failure_count）触发四步判据：①非归档②零规则键③object_no 为同步对象键非业务单号（order_no/shop_id/trade_no/bill_no 等）④零投放内容键→纯投递态→EXCLUDE（推送状态表属观测数据）；存档NORMAL为K16前旧判，按字段面改判
+mdm_db,oth_mq_receive_sys_set,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,T2 设置（接收系统/队列/机器人token/负责人）；与存档终裁一致
+mdm_db,oth_mq_track_model_set,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,T2 配置（sys_no/model_type/开关标志，规则配置）；与存档终裁一致
+mdm_db,pro_ba_relation,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,T2 配置（related_type/key/value 键值配置，零度量）；与存档终裁一致
+mdm_db,pro_barcode_sequence,处置类(R-A21),EXCLUDE,NORMAL,存档≠本批终裁（改判）,R-A45 字段面三分：业务主体键（product_no/style_number/season）＋业务序号分配记录→NORMAL 业务数据（与 oth_sequence 纯发号器形态区分：有序号类型业务语义）；存档口径列 EXCLUDE 系旧判，按字段面改判采纳存档终裁 NORMAL
+mdm_db,pro_scheme,处置类(R-A21),NORMAL,T2,存档≠本批终裁（改判）,R-A21 T2 改判：字段面为编码生成规则参数（message_source/start_cut_place/cut_length 按品牌×属性定义），规则数据不可实例化→T2；存档NORMAL为K16前旧判，按字段面改判
+shop_ms_se,base_dict,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A40 技术字典（dict_code/dict_name/status 零度量）→T2；与存档终裁一致
+shop_ms_se,base_dict_list,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,沿袭核定【源自2.2批】：2.2批终裁 T2 不变（R-N14 字典类：dict_code+field_name+field_value 三件套零度量，挂靠不建 L4），本批字段面核定一致（8字段零度量），禁新名禁重复建模；派生列按 R-A41 重算：2.2批写作「是否非业务表=是」为 R-A41 前的二分口径残留，R-A41 规定 T2→否，故本批派生列更正为「否／基础字典关联」，BI 业务项由「无（技术实现表）」更正为「基础字典关联」（互斥硬规则：是⇔无（技术实现表），T2 不得配「无」）；R-A48（ADJ-76）裁定：派生列不适用沿袭冻结，本格系按 R-A41 现行映射重算非重判（前批值「是」→本批值「否」留痕），终裁 T2 与命名仍沿袭不变
+shop_ms_se,business_city_first_char,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,业务维度辅助表（organ_no 经营城市主体键+first_char_en）→NORMAL；与存档终裁一致；D4 修复（SKILL §3.2）：业务维度表场景句主语由「系统开发人员」改「商品数据管理员」（同库 nc_managing_city 组织维度业务岗同型口径，原句技术主语×业务维度错配）
+shop_ms_se,con_change_key_field,处置类(R-A21),NORMAL,T2,存档≠本批终裁（改判）,R-A21 T2 改判：字段面为字段定义配置（field_name/level/sort/business_type 零度量零实例），展示规则配置→T2；存档NORMAL为K16前旧判，按字段面改判
+shop_ms_se,engineeing_brand_image,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,主数据（品牌形象档案，image_no/brand_no 主体键）→NORMAL；与存档终裁一致
+shop_ms_se,nc_managing_city,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A40 业务维度字典（code+name）→NORMAL；与存档终裁一致；跨库同构（与 mdm_db.nc_managing_city 字段集5对5全等）已统一（V16）
+shop_ms_se,nc_org_orgs,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A40 业务维度字典（code+name）→NORMAL；与存档终裁一致；跨库同构（与 mdm_db.nc_org_orgs 字段集5对5全等）BI 根与判定已统一（V16）
+shop_ms_se,org_organ_region,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,沿袭核定【源自2.2批】：与2.2批终态一致（业务表）；本批字段面核定一致（9字段地区维度），禁新名禁重复建模
+shop_ms_se,sys_message_note,处置类(R-A21),T2,NORMAL,存档≠本批终裁（改判）,R-A43 改判：表名含 message/消息＋投递态字段（status 未处理/已处理）触发四步判据：②零规则键→③业务单号键 biz_no（业务编码，BusinessTypeEnum 合同枚举）命中→业务流转证据→NORMAL；存档T2为R-A43生效前旧判，按四步改判；D4 修复（SKILL §3.2）：终裁 NORMAL 业务流转表主语由「系统开发人员」改「电商运营专员」（biz_no 业务单号命中→消息处理跟踪归业务岗，排查类主语仅配技术排障场景）
+shop_ms_se,sys_message_note,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,R-A43 改判：表名含 message/消息＋投递态字段（status 未处理/已处理）触发四步判据：②零规则键→③业务单号键 biz_no（业务编码，BusinessTypeEnum 合同枚举）命中→业务流转证据→NORMAL；存档T2为R-A43生效前旧判，按四步改判；D4 修复（SKILL §3.2）：终裁 NORMAL 业务流转表主语由「系统开发人员」改「电商运营专员」（biz_no 业务单号命中→消息处理跟踪归业务岗，排查类主语仅配技术排障场景）
+shop_ms_se,sys_special_deal_data,非业务判定(R-A19),非业务表,否,存档非业务→本批业务,T2 挂靠（biz_no+biz_type+status 处理登记形态，零度量零内容字段，小表按实有字段最小语义判·陷阱6）；与存档终裁一致；D4 修复（SKILL §3.2）：登记/维护类动作主语由「系统开发人员」改「系统管理员」

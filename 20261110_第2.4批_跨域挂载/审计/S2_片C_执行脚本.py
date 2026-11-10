@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """
 [S环节3-4][2.4批] S2 表画像 片C（mdm_db 49＋shop_ms_se 15＋零散 6＝70表）执行脚本
-契约：MUL-240（派发=catalog-lead）｜规则版本 K16@4c261fd（R-A45/R-A21/R-A39/R-A42/R-N14/R-N5）｜SP@3ab0dfe
-技能正本：05_技能底稿/skills/table-profile/SKILL.md（含「2026-11-10 规则更新」节，R-A41 唯一入口）
+契约：MUL-240（派发=catalog-lead）｜修复：MUL-254 D1-D7 销项（14d761e→d18ae0a→本次交付 commit）
+规则版本 K16@6c7e06a（R-A45/R-A21/R-A39/R-A42/R-N14/R-N5）＋R-A48/R-A49/R-A50/R-A51@ead84b4｜SP@e4c201b
+技能正本：05_技能底稿/skills/table-profile/SKILL.md@e4fe805（含「2026-11-10 规则更新」节，R-A41 唯一入口）
 输入基线：commit 5457afd（输入 xlsx md5 23469308／S2预判 md5 558a913d／S1存档 md5 825c92b6）
+修复基线：commit d18ae0a（修复前 4 件内容正本；D1：交付独立 commit 重入库，禁两版并存）
 产物：产物/S2_表画像_片C_mdm零散.csv（70 行×17 列：skill 十列在前＋处置类/非业务判定/判据层/排除理由/字段数/终裁/仲裁依据）
 列义（MUL-140）：第11-14列＝第二批存档口径对照列（不作终裁断言，与终裁列并列展示）；第16列「终裁处置」＝本批 K16 终裁列；
 第8列「是否非业务表」＝R-A41 派生列（EXCLUDE→是，T1/T2/NORMAL→否）。
@@ -35,7 +37,12 @@ OUT_AUDIT = f"{BATCH}/审计/S2_片C_自证件_快速版.csv"
 MY_DBS = {"mdm_db", "shop_ms_se", "U_PT_IIDS", "U_PT_PFR", "retail_pgs"}
 COLS = ["表英文名称", "表中文名称", "所属系统", "所属系统的功能模块", "所属BI业务项",
         "表的作用", "一句话业务场景", "是否非业务表", "数据库名", "数据源名称",
-        "处置类(R-A21)", "非业务判定", "判据层", "排除理由", "字段数", "终裁处置", "仲裁依据"]
+        "处置类(R-A21)", "非业务判定", "判据层", "排除理由(存档口径)", "字段数", "终裁处置", "仲裁依据"]
+# D6（ADJ-77/R-A49）：存档对照列「排除理由」列名标口径→「排除理由(存档口径)」；与本批终裁方向相反的单元格加「存档口径：」前缀（禁置空，剥前缀后逐字=存档原值，断言 A22）
+ARCHIVE_PREFIX = "存档口径："
+OUT_MAP = f"{BATCH}/审计/S2_片C_存档对照列差异映射.csv"
+OUT_PA = f"{BATCH}/产物/S2_表画像_片A_cms.csv"
+OUT_PB = f"{BATCH}/产物/S2_表画像_片B_pms.csv"
 DISP4 = {"NORMAL", "T1", "T2", "EXCLUDE"}
 
 # ── 1. 所属系统解析（§6.2 数据源名称权威＋跨批归一 §6.3；V17 同库同源单值）──────────────
@@ -53,7 +60,7 @@ INHERITED_22 = {
     "base_dict_list": dict(cn="基础字典关联表", module="基础数据管理", bi="基础字典关联", nonbiz="否",
         role="记录字典编码、字典属性名称与属性值（键值型字典关联，零度量）",
         scene="系统管理员在配置公共基础字典场景下维护字典属性与取值，用于统一各业务模块的字典口径",
-        disp="T2", basis="沿袭核定【源自2.2批】：2.2批终裁 T2 不变（R-N14 字典类：dict_code+field_name+field_value 三件套零度量，挂靠不建 L4），本批字段面核定一致（8字段零度量），禁新名禁重复建模；派生列按 R-A41 重算：2.2批写作「是否非业务表=是」为 R-A41 前的二分口径残留，R-A41 规定 T2→否，故本批派生列更正为「否／基础字典关联」，BI 业务项由「无（技术实现表）」更正为「基础字典关联」（互斥硬规则：是⇔无（技术实现表），T2 不得配「无」）"),
+        disp="T2", basis="沿袭核定【源自2.2批】：2.2批终裁 T2 不变（R-N14 字典类：dict_code+field_name+field_value 三件套零度量，挂靠不建 L4），本批字段面核定一致（8字段零度量），禁新名禁重复建模；派生列按 R-A41 重算：2.2批写作「是否非业务表=是」为 R-A41 前的二分口径残留，R-A41 规定 T2→否，故本批派生列更正为「否／基础字典关联」，BI 业务项由「无（技术实现表）」更正为「基础字典关联」（互斥硬规则：是⇔无（技术实现表），T2 不得配「无」）；R-A48（ADJ-76）裁定：派生列不适用沿袭冻结，本格系按 R-A41 现行映射重算非重判（前批值「是」→本批值「否」留痕），终裁 T2 与命名仍沿袭不变"),
     "im_project": dict(cn="IM项目表", module="开店项目管理", bi="新开店与调改店项目",
         role="记录新开店/调改/关店项目的编码与内容、店铺与商场信息、品牌部、合作方式、开业与道具到货日期及预算标识",
         scene="商品企划专员在推进新开店项目场景下跟踪项目阶段、预计开业日期与道具到货节点，用于保障新店按期开业",
@@ -146,8 +153,8 @@ J = {
    basis="R-A40 技术字典→T2；与存档终裁一致"),
  ("mdm_db","oth_http_url"): dict(module="系统集成配置", bi="接口地址", disp="T2", flip=True,
    role="登记外部接口URL的编号、名称与启停状态（接口地址登记）",
-   scene="系统开发人员在登记外部接口地址场景下维护URL名称与启停状态，用于系统集成调用的地址统一管理",
-   basis="R-A40 技术字典改判：url_no+url_name+status 零度量零业务主体的接口地址登记，属系统集成配置→T2；存档NORMAL为K16前旧判，按字段面改判"),
+   scene="系统管理员在登记外部接口地址场景下维护URL名称与启停状态，用于系统集成调用的地址统一管理",
+   basis="R-A40 技术字典改判：url_no+url_name+status 零度量零业务主体的接口地址登记，属系统集成配置→T2；存档NORMAL为K16前旧判，按字段面改判；D4 修复（SKILL §3.2）：登记/维护类动作主语由「系统开发人员」改「系统管理员」"),
  ("mdm_db","oth_http_brand_relation"): dict(module="接口权限配置", bi="http品牌权限", disp="T2", flip=False,
    role="记录外部接口品牌授权的token、品牌编码与状态",
    scene="系统管理员在配置外部接口品牌授权场景下按token维护品牌授权关系与状态，用于管控接口可访问的品牌范围",
@@ -182,8 +189,8 @@ J = {
    basis="EXCLUDE 核定一致：序列/发号器纯技术表（lbel+number 共5字段零业务语义），R-A21 无业务归属技术表→排除；与存档终裁一致"),
  ("mdm_db","coding_rule"): dict(module="编码规则管理", bi="流水号", disp="T2", flip=False,
    role="记录各请求流水号的前缀、当前序号、长度与重置规则（编码生成规则）",
-   scene="系统开发人员在配置单据流水号场景下维护前缀、序号长度与重置规则，用于各单据类型的编码生成规则管理",
-   basis="R-A21 T2 规则数据（流水号生成规则定义：prefix/reset_mode/allow_break_no）；与存档终裁一致"),
+   scene="系统管理员在配置单据流水号场景下维护前缀、序号长度与重置规则，用于各单据类型的编码生成规则管理",
+   basis="R-A21 T2 规则数据（流水号生成规则定义：prefix/reset_mode/allow_break_no）；与存档终裁一致；D4 修复（SKILL §3.2）：配置类动作主语由「系统开发人员」改「系统管理员」（系统管理员＝运维/配置，开发人员＝开发/联调/排障）"),
  ("mdm_db","pro_scheme"): dict(module="商品编码管理", bi="产品货号生成方案", disp="T2", flip=True,
    role="记录按品牌与产品属性定义的货号生成规则（信息来源、截取位置与截取长度）",
    scene="商品数据管理员在配置货号生成规则场景下按品牌维护属性取值的截取位置与长度，用于产品货号的自动生成",
@@ -283,16 +290,16 @@ J = {
    basis="主数据（品牌形象档案，image_no/brand_no 主体键）→NORMAL；与存档终裁一致"),
  ("shop_ms_se","sys_message_note"): dict(module="系统通知", bi="系统消息通知", disp=N, flip=True,
    role="记录系统消息通知的业务编码、类型、内容与处理状态（合同消息通知）",
-   scene="系统开发人员在排查合同消息通知场景下按业务编码查看消息内容与处理状态，用于跟踪合同消息的已读处理",
-   basis="R-A43 改判：表名含 message/消息＋投递态字段（status 未处理/已处理）触发四步判据：②零规则键→③业务单号键 biz_no（业务编码，BusinessTypeEnum 合同枚举）命中→业务流转证据→NORMAL；存档T2为R-A43生效前旧判，按四步改判"),
+   scene="电商运营专员在处理合同消息通知场景下按业务编码查看消息内容与处理状态，用于跟踪合同消息的已读处理",
+   basis="R-A43 改判：表名含 message/消息＋投递态字段（status 未处理/已处理）触发四步判据：②零规则键→③业务单号键 biz_no（业务编码，BusinessTypeEnum 合同枚举）命中→业务流转证据→NORMAL；存档T2为R-A43生效前旧判，按四步改判；D4 修复（SKILL §3.2）：终裁 NORMAL 业务流转表主语由「系统开发人员」改「电商运营专员」（biz_no 业务单号命中→消息处理跟踪归业务岗，排查类主语仅配技术排障场景）"),
  ("shop_ms_se","base_dict"): dict(module="基础数据管理", bi="基础字典", disp="T2", flip=False,
    role="记录公共基础字典的编码、名称与启停状态（技术字典）",
    scene="系统管理员在维护公共基础字典场景下增改字典编码与名称并启停，用于零售各模块的码值统一",
    basis="R-A40 技术字典（dict_code/dict_name/status 零度量）→T2；与存档终裁一致"),
  ("shop_ms_se","business_city_first_char"): dict(module="组织维度", bi="经营城市中文名称首字母", disp=N, flip=False,
    role="记录经营城市的标准行政市编码、名称与首字母（检索辅助维度）",
-   scene="系统开发人员在生成经营城市索引场景下按标准行政市维护城市名称首字母，用于经营城市列表的字母检索",
-   basis="业务维度辅助表（organ_no 经营城市主体键+first_char_en）→NORMAL；与存档终裁一致"),
+   scene="商品数据管理员在维护经营城市维度场景下按标准行政市维护城市名称首字母，用于经营城市列表的字母检索",
+   basis="业务维度辅助表（organ_no 经营城市主体键+first_char_en）→NORMAL；与存档终裁一致；D4 修复（SKILL §3.2）：业务维度表场景句主语由「系统开发人员」改「商品数据管理员」（同库 nc_managing_city 组织维度业务岗同型口径，原句技术主语×业务维度错配）"),
  ("shop_ms_se","work_replenishments_apply"): dict(module="开店工程", bi="工程补单申请", disp=N, flip=False,
    role="记录工程补单申请的大区、店铺、工程地区、品牌形象、费用承担方与防火阻燃等工程要素",
    scene="商品企划专员在门店工程补单场景下提交申请单并登记工程地区、品牌形象与费用承担方，用于补单的工程执行与费用归集",
@@ -303,8 +310,8 @@ J = {
    basis="单据状态回写表（apply_no+document_status B/C 状态机+环节日期族）→NORMAL；与存档终裁一致"),
  ("shop_ms_se","sys_special_deal_data"): dict(module="系统特殊处理", bi="特殊处理数据", disp="T2", flip=False,
    role="记录特殊处理事项的业务编码、类型与处理状态（如店铺开店日）",
-   scene="系统开发人员在登记特殊处理事项场景下按业务编码与类型维护处理状态，用于店铺开店日等特殊场景的例外处理",
-   basis="T2 挂靠（biz_no+biz_type+status 处理登记形态，零度量零内容字段，小表按实有字段最小语义判·陷阱6）；与存档终裁一致"),
+   scene="系统管理员在登记特殊处理事项场景下按业务编码与类型维护处理状态，用于店铺开店日等特殊场景的例外处理",
+   basis="T2 挂靠（biz_no+biz_type+status 处理登记形态，零度量零内容字段，小表按实有字段最小语义判·陷阱6）；与存档终裁一致；D4 修复（SKILL §3.2）：登记/维护类动作主语由「系统开发人员」改「系统管理员」"),
  ("shop_ms_se","con_change_key_field"): dict(module="合同管理", bi="合同变更重点字段", disp="T2", flip=True,
    role="记录合同变更重点字段的名称、级别、排序与业务类型（字段树配置）",
    scene="系统管理员在配置合同变更重点字段场景下按业务类型维护字段树与排序，用于合同变更页的重点字段展示规则",
@@ -322,22 +329,22 @@ J = {
    scene="商品数据管理员在维护NC管理城市维度场景下登记城市编码与名称，用于NC系统管理城市维度的对照",
    basis="R-A40 业务维度字典（code+name）→NORMAL；与存档终裁一致；跨库同构（与 mdm_db.nc_managing_city 字段集5对5全等）已统一（V16）"),
  # ── U_PT_IIDS / U_PT_PFR 新面 4（表中文名=②存档匹配：第二批S2存档切片）──
- ("U_PT_IIDS","DRS_ATRA_ORG_PRO_OSI14_M"): dict(module="补货分析", bi="DRS_ATRA日机构货品销存(近14天)", disp=N, flip=False,
+ ("U_PT_IIDS","DRS_ATRA_ORG_PRO_OSI14_M"): dict(module="补货分析", bi="日机构货品销存(近14天)", disp=N, flip=False,
    cn="DRS_ATRA日机构货品销存(近14天)", cn_src="②存档匹配（第二批S2存档切片）",
    role="按近14天窗口记录机构与商品的销量、金额、库存与动销店数等销存指标",
    scene="商品管理员在分析机构货品销存场景下按近14天窗口查看机构与商品的销量、库存与动销店数，用于补货与调拨决策",
    basis="R-A45 字段面三分：业务主体键（product_no/organ/store/brand 族）＋业务度量（sal_qty/sal_amt/inv_qty）→NORMAL 业务数据（非纯指标聚合，维度可归具体业务事项）；陷阱1：同名族窗口以后缀为准（OSI14=近14天）；存档终裁一致"),
- ("U_PT_IIDS","DRS_ATRA_ORG_PRO_EX_OSI_MID"): dict(module="补货分析", bi="DRS_ATRA日机构货品销存(包含撤柜店的数据)", disp=N, flip=False,
+ ("U_PT_IIDS","DRS_ATRA_ORG_PRO_EX_OSI_MID"): dict(module="补货分析", bi="日机构货品销存(包含撤柜店的数据)", disp=N, flip=False,
    cn="DRS_ATRA日机构货品销存(包含撤柜店的数据)", cn_src="②存档匹配（第二批S2存档切片）",
    role="记录含撤柜店口径的机构与商品日销存指标（销量、库存、金额与各维度序号）",
    scene="商品管理员在分析含撤柜店销存场景下按机构与商品查看含撤柜店口径的销量与库存，用于撤柜期货品处置决策",
    basis="R-A45：主体键+度量齐备→NORMAL（MID 中间层但字段面承载完整业务度量，§4.3#6）；陷阱1：窗口后缀 EX_OSI_MID 与 OSI14 分窗，中文名按存档口径（含撤柜店）；存档终裁一致"),
- ("U_PT_PFR","DRS_DPP_DAY_PRO_SDALES_RATE_M"): dict(module="补货分析", bi="DPP_货品铺货成交率", disp=N, flip=False,
+ ("U_PT_PFR","DRS_DPP_DAY_PRO_SDALES_RATE_M"): dict(module="补货分析", bi="货品铺货成交率", disp=N, flip=False,
    cn="DPP_货品铺货成交率表", cn_src="②存档匹配（第二批S2存档切片）",
    role="按日记录商品的铺货店数、分类销量与成交率比值等铺货成交指标",
    scene="商品管理员在监控铺货成交效率场景下按商品查看各周期的铺货店数与成交率比值，用于铺货策略的周期复盘",
    basis="R-A45：主体键（product_no/brand/region/storage）＋度量（scale_sal_qty/pu_store_num/cate_sal_qty）→NORMAL；存档终裁一致"),
- ("U_PT_PFR","DPP_UNIT_PRO_SAME_SAL_WM"): dict(module="补货分析", bi="DPP_单品分析页(相似商品参考)", disp=N, flip=False,
+ ("U_PT_PFR","DPP_UNIT_PRO_SAME_SAL_WM"): dict(module="补货分析", bi="单品分析页(相似商品参考)", disp=N, flip=False,
    cn="DPP_单品分析页(相似商品参考)", cn_src="②存档匹配（第二批S2存档切片）",
    role="按归并货号口径记录单品的周销量、周转率、库存与补货对比指标（相似商品参考）",
    scene="商品管理员在单品分析场景下按归并货号查看上周销量、周转率与库存对比，用于相似商品推荐参考",
@@ -415,7 +422,8 @@ def build_rows(fields, meta, pred, s1_cn):
             role = inherited["role"]
             scene = inherited["scene"]
             basis = inherited["basis"]
-            # 沿袭行派生列取前批终态值（R-A21b 允许 是∧T2；不按本批 R-A41 机械派生覆盖前批结论）
+            # D5（ADJ-76/R-A48）：派生列不适用沿袭冻结，按本批 R-A41 现行映射重算（重算≠重判）——
+            # 前批 2.2 批「是」产于已废止的 R-A17/R-A19 二分口径；终裁与命名仍锁沿袭（R-N1/R-A9），派生列不锁
             nonbiz = inherited.get("nonbiz") or ("是" if disp == "EXCLUDE" else "否")
         else:
             assert j is not None, f"缺终裁判定: {db}.{tb}"
@@ -437,6 +445,12 @@ def build_rows(fields, meta, pred, s1_cn):
             scene = j["scene"]
             basis = j["basis"] + (f"；表中文名={cn_src}" if cn_src != "①输入件自带" else "")
             nonbiz = "是" if disp == "EXCLUDE" else "否"   # R-A41 派生
+        # D6（ADJ-77/R-A49）：存档「排除理由」与本批终裁方向相反的单元格加「存档口径：」前缀（禁置空，剥前缀=存档原值，断言 A22）
+        ar_reason = p["排除理由"]
+        if disp == "EXCLUDE" and ("业务事实" in ar_reason or "主数据" in ar_reason):
+            ar_reason = ARCHIVE_PREFIX + ar_reason
+        elif disp != "EXCLUDE" and "TECH" in ar_reason:
+            ar_reason = ARCHIVE_PREFIX + ar_reason
         out.append(OrderedDict([
             ("表英文名称", tb), ("表中文名称", cn), ("所属系统", SYSTEM_MAP[db]),
             ("所属系统的功能模块", module), ("所属BI业务项", bi), ("表的作用", role),
@@ -445,7 +459,7 @@ def build_rows(fields, meta, pred, s1_cn):
             ("处置类(R-A21)", p["处置类(R-A21)"]),        # 存档口径对照列
             ("非业务判定", p["非业务判定(R-A19)"]),        # 存档口径对照列
             ("判据层", p["判据层"]),                      # 存档口径对照列
-            ("排除理由", p["排除理由"]),                  # 存档口径对照列
+            ("排除理由(存档口径)", ar_reason),            # 存档口径对照列（反值带「存档口径：」前缀）
             ("字段数", len(fields[(db, tb)])),
             ("终裁处置", disp),                           # 本批 K16 终裁列
             ("仲裁依据", basis),
@@ -486,6 +500,19 @@ def chk_rows(rows):
         if head not in ALLOWED_SUBJECTS:
             v8.append((r["_key"], head))
     res["A8"] = ok(not v8, f"主语违例={len(v8)}" + (f" {v8[:3]}" if v8 else ""))
+    # A4b R-A41 派生列双向（D5/R-A48 派生列按现行映射重算）：终裁=EXCLUDE ⇔ 是否非业务表=是
+    v4b = [r["_key"] for r in rows if (r["终裁处置"] == "EXCLUDE") != (r["是否非业务表"] == "是")]
+    res["A4b"] = ok(not v4b, f"派生列双向违例={len(v4b)}" + (f" {v4b[:3]}" if v4b else ""))
+    # A8b 主谓匹配（D4）：技术主语只许配 EXCLUDE 排障场景，禁配 NORMAL/T2 及配置类动作
+    v8b = []
+    for r in rows:
+        head = r["一句话业务场景"].split("在", 1)[0]
+        if head == "系统开发人员":
+            if r["终裁处置"] != "EXCLUDE":
+                v8b.append((r["_key"], "技术主语×非EXCLUDE"))
+            elif re.search(r"配置|维护|登记|设置|启停", r["一句话业务场景"].split("场景下", 1)[-1]):
+                v8b.append((r["_key"], "技术主语×配置类动作"))
+    res["A8b"] = ok(not v8b, f"主谓错配={len(v8b)}" + (f" {v8b[:3]}" if v8b else ""))
     # A9 句式模板：…在…场景下…，用于…
     v9 = [r["_key"] for r in rows if not re.match(r"^[^在]+在.+场景下.+，用于.+", r["一句话业务场景"])]
     res["A9"] = ok(not v9, f"句式违例={len(v9)}" + (f" {v9[:3]}" if v9 else ""))
@@ -510,15 +537,22 @@ def main():
         checks.append((cid, name, bool(real_ok and fired), detail if callable(detail) else detail,
                        f"{inj_desc}→实测{'返红' if fired else '未返红(本断言FAIL)'}"))
 
-    # A1 行数对账（70 表）
-    a1 = len(rows) == 70 and len(keys) == 70
-    checks.append(("A1", "行数对账：片C=70表（mdm49+shop15+零散6）", a1,
-                   f"产物行={len(rows)}，输入唯一表={len(keys)}", "注入：重复行集→行数≠70 返红"))
+    # A1 行数对账（70 表）——D2 修复：接入实跑变异器
+    def d1a(rs):
+        return len(rs) == 70 and len({r["_key"] for r in rs}) == 70
+    def m1a(rs):
+        rs.append(dict(rs[0]))
+    guarded("A1", "行数对账：片C=70表（mdm49+shop15+零散6）", d1a, m1a,
+            f"产物行={len(rows)}，输入唯一表={len(keys)}", "注入：重复行集→行数=71≠70")
 
-    # A2 字段行对账（1,283）
+    # A2 字段行对账（1,283）——D2 修复：接入实跑变异器
+    def d2a(rs):
+        return sum(r["字段数"] for r in rs) == 1283
+    def m2a(rs):
+        rs[0]["字段数"] += 1
     tot = sum(r["字段数"] for r in rows)
-    checks.append(("A2", "字段行对账：624+274+131+60+194=1,283", tot == 1283,
-                   f"Σ字段数={tot}", "注入：任一表字段数+1→≠1283 返红"))
+    guarded("A2", "字段行对账：624+274+131+60+194=1,283", d2a, m2a,
+            f"Σ字段数={tot}", "注入：任一表字段数+1→Σ=1,284≠1,283")
 
     # A3-A9 行级断言（chk_rows 可注入复用）
     real = chk_rows(rows)
@@ -530,10 +564,17 @@ def main():
     inj45 = inject(lambda rs: (rs[0].__setitem__("终裁处置", "NORMAL"),
                                rs[0].__setitem__("是否非业务表", "是"),
                                rs[0].__setitem__("所属BI业务项", "测试业务项")) and None or None, ["A4", "A5"])
-    checks.append(("A3", "无空值：17列全非空", real["A3"][0], real["A3"][1], "注入：清空一格→返红（见A3变体注记）"))
+    inj3 = inject(lambda rs: rs[0].__setitem__("表的作用", "") and None or None, ["A3"])
+    checks.append(("A3", "无空值：17列全非空", real["A3"][0] and not inj3["A3"], real["A3"][1],
+                   f"注入反例：清空一格→{'返红' if not inj3['A3'] else '未返红(FAIL)'}"))
     checks.append(("A4", "互斥断言（skill§8.3）：是 ⇔ BI=无（技术实现表）",
                    real["A4"][0] and not inj45["A4"], real["A4"][1],
                    f"注入反例：是+BI改非无→{'返红' if not inj45['A4'] else '未返红(FAIL)'}"))
+    inj4b = inject(lambda rs: (rs[0].__setitem__("终裁处置", "EXCLUDE"),
+                               rs[0].__setitem__("是否非业务表", "否")) and None or None, ["A4b"])
+    checks.append(("A4b", "R-A41 派生列双向（D5/R-A48）：终裁=EXCLUDE ⇔ 是否非业务表=是",
+                   real["A4b"][0] and not inj4b["A4b"], real["A4b"][1],
+                   f"注入反例：EXCLUDE+否→{'返红' if not inj4b['A4b'] else '未返红(FAIL)'}"))
     checks.append(("A5", "R-A21b-1：是 ⟹ 终裁∈{T1,T2,EXCLUDE}（禁NORMAL）",
                    real["A5"][0] and not inj45["A5"], real["A5"][1],
                    f"注入反例：是+NORMAL→{'返红' if not inj45['A5'] else '未返红(FAIL)'}"))
@@ -549,6 +590,11 @@ def main():
     inj8 = inject(lambda rs: rs[0].__setitem__("一句话业务场景", "业务人员在系统中处理数据，用于记录") and None or None, ["A8"])
     checks.append(("A8", "主语合规：句首主语∈五类∪白名单31（禁模糊主语）", real["A8"][0] and not inj8["A8"], real["A8"][1],
                    f"注入反例：模糊主语「业务人员」→{'返红' if not inj8['A8'] else '未返红(FAIL)'}"))
+    inj8b = inject(lambda rs: next(r for r in rs if r["_key"] == "shop_ms_se.sys_message_note").__setitem__(
+        "一句话业务场景", "系统开发人员在排查合同消息通知场景下按业务编码查看消息内容与处理状态，用于跟踪合同消息的已读处理") and None or None, ["A8b"])
+    checks.append(("A8b", "主谓匹配（D4/SKILL §3.2）：技术主语只许配 EXCLUDE 排障场景，禁「技术主语×非EXCLUDE」及「技术主语×配置类动作」",
+                   real["A8b"][0] and not inj8b["A8b"], real["A8b"][1],
+                   f"注入反例：NORMAL 行回植「系统开发人员＋排查」→{'返红' if not inj8b['A8b'] else '未返红(FAIL)'}"))
     inj9 = inject(lambda rs: rs[0].__setitem__("一句话业务场景", "商品管理员维护品牌数据") and None or None, ["A9"])
     checks.append(("A9", "句式模板：X在Y场景下Z，用于W", real["A9"][0] and not inj9["A9"], real["A9"][1],
                    f"注入反例：删场景与目的段→{'返红' if not inj9['A9'] else '未返红(FAIL)'}"))
@@ -686,17 +732,36 @@ def main():
     guarded("A18", f"终裁≠存档口径行（{len(fl)}张）仲裁依据写明改判依据", d18, m18,
             f"差异行={sorted(r['_key'] for r in fl)} 缺留痕={v18}", "注入：删改判留痕")
 
-    # A19 R-N5 名称纯度（新建/补全面：本批新建名=0；对补全 cn 逐名跑白名单并记录）
+    # A19 R-N5 执行面（D2 修复：接入实跑变异器）——零新建实体名（S2 逐名溯源）＋①输入件 cn 字符集纯度（②存档引用豁免并记录）
     impure = []
-    for k in filled:
-        r = next(r for r in rows if r["_key"] == k)
+    for r in rows:
         if not re.fullmatch(r"[一-龥A-Za-z0-9_（）()＋+、,，；;：:·．\-—\s]*", r["表中文名称"]):
-            impure.append((k, r["表中文名称"]))
-    checks.append(("A19", "R-N5 执行面：本批零新建实体名（S2 层无 L4 命名）；补全 cn 为存档引用豁免并逐名记录",
-                   True, f"新建名=0；补全cn含白名单外字符（引用豁免·R-N5边界）={impure}；R-N5 硬门在 S5-S8 命名面生效",
-                   "注入：伪造新建名→断言面移入 S5-S8 后返红（本批 S2 零新建名为事实面）"))
+            impure.append((r["_key"], r["表中文名称"]))
+    inh_cn = {}
+    inh_cn.update({f"shop_ms_se.{k}": v["cn"] for k, v in INHERITED_22.items()})
+    inh_cn.update({f"mdm_db.{k}": v["cn"] for k, v in INHERITED_23.items()})
+    def d19(rs):
+        for r in rs:
+            k = (r["数据库名"], r["表英文名称"])
+            allow = {meta[k]["cn"], s1_cn.get(k) or "", J.get(k, {}).get("cn", ""), inh_cn.get(r["_key"], "")}
+            if r["表中文名称"] not in allow:
+                return False   # 零新建实体名：逐名必须溯源到①输入件/②存档/沿袭引用，S2 不造名
+        return True
+    def m19(rs):
+        for r in rs:
+            if r["数据库名"] == "mdm_db":
+                r["表中文名称"] = "凭空捏造新名◆"
+                return
+    guarded("A19", "R-N5 执行面：零新建实体名（S2 逐名溯源①②沿袭闭包，伪造名返红）；字符集纯度为记录面（①沿用/②存档引用均非本批造名·豁免留痕，R-N5 硬门在 S5-S8）",
+            d19, m19, f"新建名=0；含白名单外字符之名（①沿用/②存档引用豁免·逐名记录）={impure}；R-N5 硬门在 S5-S8 命名面生效",
+            "注入：伪造新建名（含越界字符◆）→溯源闭包检出返红")
 
     # A20 产物回读一致（写盘→回读逐格相等；注入：写后篡改一行须被检出）
+    # A23 前版快照：写盘前捕获现盘（修复首跑=d18ae0a 版；复跑=上一版），供范围锁比对
+    pre = None
+    if os.path.exists(OUT_CSV):
+        with open(OUT_CSV, encoding="utf-8-sig") as f:
+            pre = list(csv.reader(f))
     os.makedirs(os.path.dirname(OUT_CSV), exist_ok=True)
     with open(OUT_CSV, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
@@ -717,6 +782,104 @@ def main():
     checks.append(("A20", "产物回读一致：70行×17列逐格相等（比对函数带注入自证）", a20,
                    f"回读行={len(back)-1} 列={len(back[0]) if back else 0} md5={hashlib.md5(open(OUT_CSV,'rb').read()).hexdigest()[:8]}",
                    f"注入：篡改一格→比对函数检出 {'返红' if not d20(bad_back) else '未返红(FAIL)'}"))
+    # A21 存档对照列差异映射落盘对账（D6/R-A49）：三类差异现算（禁手填），写盘回读逐行相等
+    maprows = []
+    c1 = c2 = c3 = 0
+    for r in rows:
+        db, tb = r["_key"].split(".", 1)
+        if r["处置类(R-A21)"] != r["终裁处置"]:
+            maprows.append([db, tb, "处置类(R-A21)", r["处置类(R-A21)"], r["终裁处置"], "存档≠本批终裁（改判）", r["仲裁依据"]])
+            c1 += 1
+        ab = "是" if r["非业务判定"] == "非业务表" else "否"
+        if ab != r["是否非业务表"]:
+            maprows.append([db, tb, "非业务判定(R-A19)", r["非业务判定"], r["是否非业务表"],
+                            "存档非业务→本批业务" if ab == "是" else "存档业务→本批非业务", r["仲裁依据"]])
+            c3 += 1 if ab != "是" else 0
+            c2 += 1 if ab == "是" else 0
+    os.makedirs(os.path.dirname(OUT_MAP), exist_ok=True)
+    with open(OUT_MAP, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["数据库名", "表英文名称", "存档列名", "存档值", "本批值", "差异方向", "本批依据"])
+        w.writerows(maprows)
+    with open(OUT_MAP, encoding="utf-8-sig") as f:
+        back_m = list(csv.reader(f))[1:]
+    def d21(rs):
+        return len(back_m) == len(maprows) and all(a == b for a, b in zip(back_m, maprows))
+    def m21(rs):
+        maprows.append(["mdm_db", "（手填假行注入）", "处置类(R-A21)", "x", "x", "x", "x"])
+    guarded("A21", f"存档对照列差异映射（R-A49）：处置类改判{c1}行＋存档非业务→本批业务{c2}行＋存档业务→本批非业务{c3}行，现算={len(maprows)}行与盘上回读逐行相等（禁手填）",
+            d21, m21, f"映射件={OUT_MAP.split('/')[-1]} 回读行={len(back_m)}", "注入：向现算集手填假行→对账失衡返红")
+
+    # A22 存档口径还原断言（D6/R-A49）：剥「存档口径：」前缀后逐字=存档原值
+    def d22(rs):
+        for r in rs:
+            v = r["排除理由(存档口径)"]
+            if v.startswith(ARCHIVE_PREFIX):
+                v = v[len(ARCHIVE_PREFIX):]
+            if v != pred[(r["数据库名"], r["表英文名称"])]["排除理由"]:
+                return False
+        return True
+    def m22(rs):
+        rs[0]["排除理由(存档口径)"] = ARCHIVE_PREFIX + "（篡改值）"
+    npre = sum(1 for r in rows if r["排除理由(存档口径)"].startswith(ARCHIVE_PREFIX))
+    guarded("A22", f"存档口径还原（R-A49）：反值加「存档口径：」前缀行={npre}/70，剥前缀后逐字=存档原值、禁置空",
+            d22, m22, "还原违例=0", "注入：篡改一格→剥前缀≠存档原值返红")
+
+    # A23 其余 diff 面＝0（修复范围锁 D1）：与前版（d18ae0a 现盘）逐格 diff ⊆ 修复白名单格（pre 已于 A20 写盘前捕获）
+    def diff_cells(grid, rs):
+        d = set()
+        if grid is None:
+            return d
+        if grid[0] != COLS:
+            d.add("HEADER")
+        for i, r in enumerate(rs):
+            for j, c in enumerate(COLS):
+                old = grid[i + 1][j] if i + 1 < len(grid) else None
+                if str(r[c]) != old:
+                    d.add(f"{r['_key']}|{c}")
+        return d
+    ALLOW = {"HEADER"}   # D6：列名「排除理由」→「排除理由(存档口径)」
+    for kk in ("U_PT_IIDS.DRS_ATRA_ORG_PRO_EX_OSI_MID", "U_PT_IIDS.DRS_ATRA_ORG_PRO_OSI14_M",
+               "U_PT_PFR.DPP_UNIT_PRO_SAME_SAL_WM", "U_PT_PFR.DRS_DPP_DAY_PRO_SDALES_RATE_M"):
+        ALLOW.add(f"{kk}|所属BI业务项")                                    # D3
+    for kk in ("shop_ms_se.business_city_first_char", "shop_ms_se.sys_message_note",
+               "mdm_db.coding_rule", "mdm_db.oth_http_url", "shop_ms_se.sys_special_deal_data"):
+        ALLOW.add(f"{kk}|一句话业务场景")                                   # D4
+        ALLOW.add(f"{kk}|仲裁依据")
+    ALLOW.add("shop_ms_se.base_dict_list|仲裁依据")                         # D5
+    for kk in ("mdm_db.asn_deal_pool", "mdm_db.asn_deal_pool_ok", "mdm_db.asn_deal_pool_ok_his",
+               "mdm_db.asn_deal_pool_pro_attribute", "mdm_db.asn_deal_pool_pro_attribute_su",
+               "mdm_db.oth_mq_message_track", "mdm_db.pro_barcode_sequence"):
+        ALLOW.add(f"{kk}|排除理由(存档口径)")                               # D6：反值加「存档口径：」前缀（7/7）
+    def d23(rs):
+        dc = diff_cells(pre, rs)
+        return dc <= ALLOW and ("HEADER" not in dc or pre is not None)
+    def m23(rs):
+        rs[0]["终裁处置"] = "NORMAL" if rs[0]["终裁处置"] != "NORMAL" else "T2"
+    guarded("A23", "其余 diff 面＝0：现盘对前版逐格 diff 全落在 22 个修复白名单格（D3 4＋D4 10＋D5 1＋D6 前缀 7）＋表头 1，白名单外＝0（判定面零漂移）",
+            d23, m23, f"白名单外diff={sorted(diff_cells(pre, rows) - ALLOW)} 全部diff={sorted(diff_cells(pre, rows))}",
+            "注入：改终裁处置一格（白名单外）→范围锁返红")
+
+    # A24 片号口径对账（D7/R-A51）：三片 (库,表) 并集=224、两两零重叠、片C=70
+    def piece_keys(path):
+        with open(path, encoding="utf-8-sig") as f:
+            rd = csv.reader(f)
+            hdr = next(rd)
+            idb, itb = hdr.index("数据库名"), hdr.index("表英文名称")
+            return {(x[idb], x[itb]) for x in rd}
+    ka, kb = piece_keys(OUT_PA), piece_keys(OUT_PB)
+    def d24(rs):
+        u = ka | kb | {(r["数据库名"], r["表英文名称"]) for r in rs}
+        return (len(u) == 224 and len({(r["数据库名"], r["表英文名称"]) for r in rs}) == 70
+                and not (ka & kb) and not (ka & kc) and not (kb & kc))
+    def m24(rs):
+        rs.append(dict(rs[0], **{"数据库名": "mdm_db", "表英文名称": "伪新增表", "_key": "mdm_db.伪新增表"}))
+    kc = {(r["数据库名"], r["表英文名称"]) for r in rows}
+    union = ka | kb | kc
+    guarded("A24", f"片号口径（R-A51：片号唯一真源=S0 分派表，S2 文件名片号=批次内序号）：片A={len(ka)}＋片B={len(kb)}＋片C={len(kc)}=224，两两交集=0，Σ={len(union)}",
+            d24, m24, f"对照件=审计/S2_片C_片号口径对照.md 并集={len(union)} 224",
+            "注入：片C 伪增一行→224 破防返红")
+
     # 自证件
     os.makedirs(os.path.dirname(OUT_AUDIT), exist_ok=True)
     fails = [c for c in checks if not c[2]]
