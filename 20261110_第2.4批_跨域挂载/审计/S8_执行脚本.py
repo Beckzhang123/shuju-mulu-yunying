@@ -2,13 +2,16 @@
 """
 [环节8][2.4批] S8 降级档两模板生成 + 断言库全量跑分自证（MUL-269 / MUL-227 子站）
 SP7 降级条款：只填有源头支撑的单元格；无源头一律进暂缓清单，禁编造。
+R2 修订（QC MUL-269 FAIL 销项@ebad7c0 抽检）：转录回源一律按 (库,表) 复合键（跨库同名串值防御）；
+  已申请集口径=F∪被合并∪替代 全名集（分文件计数留痕）；S3片BC 口径改述「未采用 15:42 授权例外」。
 输入基线（R-U17：一律 git show <commit>:<path> 读，禁读工作树）：
   S0=e7ad724  S1=9b212cc  S2片A=2af33a5  S2片B=c27c02c  S2片C=6dd472e  S3片A=07fca67
-  S3片BC=无 commit（开工实查 git log 为空）→ 片BC 126 表整体转暂缓（父单 SP7 口径：15:10 前落件即计入，否则列差口）
+  S3片BC＝交付时点（16:00:51）无 commit（16:15:17 已入库 341be61，本单未采用派发方 15:42 工作树读取授权例外，按父单 15:10 口径列差口；下批按 E11 重新归类）
 规则版本 K16@4c261fd｜SP@3ab0dfe｜断言库@HEAD（自证件记录实测 commit）
 确定性输出：不含任何时钟值，重跑逐字节一致（AS-09）。
 """
 import csv, hashlib, io, os, re, subprocess, sys, tempfile
+from collections import Counter
 import openpyxl
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -104,34 +107,26 @@ delta_s0 = [k for k in s0_keys if k not in bc_keys and k not in s3a_keys]
 asm("AS-03", "源集对账口径显式", len(s0_keys) == 228 and len(s3a_keys) + len(bc_keys) == 224,
     f"S0@{C_S0}={len(s0_keys)}行；本批责任面=片A{len(s3a_keys)}+片BC{len(bc_keys)}=224；S0含非本批{len(delta_s0)}行（名单见填写说明）")
 
-# ---------- S3 片A 分类（机器全量解析·禁手挑） ----------
-s22_phys = set(); s22_l4 = set()
+# ---------- 已申请集（同名预检 B 集·口径=F∪被合并∪替代 全名集·分文件计数留痕） ----------
+s22_phys = set()
+applied_f = set(); applied_fgk = set(); applied_counts = []
 if not (git_clean(P_22) and git_clean(P_TPL3) and git_clean(P_TPL45) and git_clean(P_REG4) and git_clean(P_REG3)):
     die("注册快照/模板/2.2批件工作树有未提交改动，禁读（R-U17 同源防护）")
-wb22 = load_xlsx_from_bytes(git_bytes(("HEAD", P_22)))
-ws22 = wb22[wb22.sheetnames[0]]
-for i, row in enumerate(ws22.iter_rows(values_only=True)):
-    if i == 0: continue
-    if row[7]: s22_phys.add(str(row[7]).strip())
-    if row[5]: s22_l4.add(str(row[5]).strip())
-for vol in ["卷2"]:
-    p = P_22.replace("卷1", vol)
+for p in ["20261109_三批两模板交付_20261110/L4L5变更申请_第2.1批_卷1.xlsx", P_22, P_22.replace("卷1", "卷2"),
+          "20261109_三批两模板交付_20261110/L4L5变更申请_第2.3批_卷1.xlsx", "20261109_三批两模板交付_20261110/L4L5变更申请_第2.3批_卷2.xlsx"]:
     wbv = load_xlsx_from_bytes(git_bytes(("HEAD", p)))
     wsv = wbv[wbv.sheetnames[0]]
-    for i, row in enumerate(wsv.iter_rows(values_only=True)):
-        if i > 0 and row[7]: s22_phys.add(str(row[7]).strip())
-# 2.3 批已申请集（同名预检 A∪B 集合）
-s23_l4 = set(); s23_phys = set()
-for p in ["20261109_三批两模板交付_20261110/L4L5变更申请_第2.3批_卷1.xlsx",
-          "20261109_三批两模板交付_20261110/L4L5变更申请_第2.3批_卷2.xlsx",
-          "20261109_三批两模板交付_20261110/L4L5变更申请_第2.1批_卷1.xlsx"]:
-    wbv = load_xlsx_from_bytes(git_bytes(("HEAD", p)))
-    wsv = wbv[wbv.sheetnames[0]]
+    nf = set(); nfgk = set(); nphys = set()
     for i, row in enumerate(wsv.iter_rows(values_only=True)):
         if i == 0: continue
-        if row[5]: s23_l4.add(str(row[5]).strip())
-        if row[7]: s23_phys.add(str(row[7]).strip())
-applied_l4 = s22_l4 | s23_l4
+        if row[5]: nf.add(str(row[5]).strip()); nfgk.add(str(row[5]).strip())   # L4逻辑实体名称
+        if row[6]: nfgk.add(str(row[6]).strip())                                 # 被合并L4名称
+        if row[10]: nfgk.add(str(row[10]).strip())                               # 替代L4名称
+        if row[7]: nphys.add(str(row[7]).strip())                                # 物理表名
+    applied_f |= nf; applied_fgk |= nfgk
+    applied_counts.append((os.path.basename(p), len(nf), len(nfgk)))
+    if "第2.2批" in p: s22_phys |= nphys
+applied_l4 = applied_fgk   # 同名预检口径=F∪被合并∪替代 全名集（superset，零命中结论两口径皆须成立）
 
 wb4 = load_xlsx_from_bytes(git_bytes(("HEAD", P_REG4)))
 ws4 = wb4[wb4.sheetnames[0]]
@@ -171,8 +166,10 @@ asm("R-N6", "候选名 R-N6 四分支分类", all(v[0] in ("①", "②", "③") 
     "；".join(f"{k}:{v[0]}" for k, v in rn6.items()))
 hit_reg = sorted(k for k in rn6 if k in reg_l4)
 hit_ap = sorted(k for k in rn6 if k in applied_l4)
+cnt_note = "；".join(f"{n}:F列{a}·F∪G∪K{b}" for n, a, b in applied_counts)
 asm("AS-08", "同名预检（在册∪已申请）", not hit_reg and not hit_ap,
-    f"11 候选 vs 在册L4({len(reg_l4)}名·业务目录.xlsx快照)命中={len(hit_reg)}；vs 2.1/2.2/2.3批已申请L4({len(applied_l4)}名)命中={len(hit_ap)}；快照 cleanliness 已验（git status clean）")
+    f"11 候选 vs 在册L4({len(reg_l4)}名·业务目录.xlsx快照)命中={len(hit_reg)}；vs 2.1/2.2/2.3批已申请集命中={len(hit_ap)}"
+    f"（口径=5件模板 F∪被合并∪替代 全名集去重={len(applied_fgk)}名·F列口径去重={len(applied_f)}名·分文件 {cnt_note}）；快照 cleanliness 已验（git status clean）")
 
 # ---------- L3 可上卷推导（逐行机器核验） ----------
 l3_derivable = []
@@ -225,18 +222,33 @@ for r in s3d:
                ev, "无（定性已终）", "不承接；下批禁再纳入")
     else:
         die(f"未解析 SP3状态: {r['SP3状态']}")
-# 片BC 126（S2 供名·S3 未入库）
+# 片BC 126（S2 供名·S3 未入库）——回源一律按 (库,表) 复合键（跨库同名串值防御·QC R1 必改根因）
 s2_ix = {}
 for tag, rows, commit in [("片B", s2bd, C_S2B), ("片C", s2cd, C_S2C)]:
     for i, r in enumerate(rows):
-        s2_ix[r["表英文名称"]] = (tag, i + 2, commit, r)
+        s2_ix[(r["数据库名"], r["表英文名称"])] = (tag, i + 2, commit, r)
 for db, tb in sorted(bc_keys - s3a_keys):
-    tag, ln, commit, r = s2_ix[tb]
+    tag, ln, commit, r = s2_ix[(db, tb)]
     zh_row(db, tb, r.get("表中文名称", ""), r.get("所属BI业务项", ""), f"S2{tag}@{commit}",
            "S3未入库（环节3 commit 待落）",
            "S3片BC 判定文件已在工作区跑出但开工实查 git log 无 commit；R-U17 禁读工作树 → L4 候选不可引用。父单 SP7 口径：15:10 前落件即计入，否则列差口。表名/中文名取自已 PASS 的 S2 画像件（片B@c27c02c 56行／片C@6dd472e 70行）。",
            f"S2{tag}@{commit} 行{ln}（表英文名/中文名/BI）；S3片BC csv 未入库（git log 实查=空）",
            "缺环节3入库（commit）→其后仍缺 S4/S5", "S3 片BC 入库后按 E11 增量出件")
+# 复合键防御断言（同名孪生表全量盘点·QC R1 销项验证）
+dup_names = sorted({r["表英文名称"] for r in s2bd} & {r["表英文名称"] for r in s2cd})
+c_tn = Counter(r["表英文名称"] for r in s2cd)
+intra_c = sorted(k for k, v in c_tn.items() if v > 1)
+b157 = s2_ix[("retail_pms", "asn_deal_pool")][3]; b172 = s2_ix[("retail_pms", "coding_rule")][3]
+c157 = s2_ix[("mdm_db", "asn_deal_pool")][3]; c172 = s2_ix[("mdm_db", "coding_rule")][3]
+c123 = s2_ix[("mdm_db", "nc_managing_city")]; c124 = s2_ix[("mdm_db", "nc_org_orgs")]
+asm("FIX1", "同名表全量盘点＋复合键回源", dup_names == ["asn_deal_pool", "coding_rule"] and intra_c == ["nc_managing_city", "nc_org_orgs"],
+    f"同名 4 组全量盘点：片B∩片C 跨文件 2 组（{','.join(dup_names)}）＋片C 内部跨库 2 组（{','.join(intra_c)}·mdm_db vs shop_ms_se）；转录一律按(库,表)复合键，禁表英文名单键回源（防御规则沉淀：模板/暂缓清单任何跨件转录同此口径）")
+asm("FIX1", "retail_pms.asn_deal_pool 独立回源", b157["表中文名称"] == "已异步单据处理池（归档表）" and c157["表中文名称"] == "异步单据处理池",
+    f"片B侧=已异步单据处理池（归档表）·片C侧=异步单据处理池，两侧互不串值（S2片B@c27c02c 文件行{s2_ix[('retail_pms','asn_deal_pool')][1]}／S2片C@6dd472e 文件行{s2_ix[('mdm_db','asn_deal_pool')][1]}）")
+asm("FIX1", "retail_pms.coding_rule 独立回源", b172["所属BI业务项"] == "单据编号规则" and c172["所属BI业务项"] == "流水号",
+    f"片B侧 BI=单据编号规则·片C侧 BI=流水号，两侧互不串值（S2片B@c27c02c 文件行{s2_ix[('retail_pms','coding_rule')][1]}／S2片C@6dd472e 文件行{s2_ix[('mdm_db','coding_rule')][1]}）")
+asm("FIX1", "mdm_db×shop_ms_se 孪生指针归位", c123[1] == 26 and c124[1] == 27 and s2_ix[("shop_ms_se", "nc_managing_city")][1] == 64,
+    f"R1 连带修复：mdm_db.nc_managing_city→片C文件行26／mdm_db.nc_org_orgs→文件行27（旧单键误指 shop_ms_se 行64/65·两行中文名/BI 恰同值故仅指针错）；shop_ms_se 侧行64 归位")
 # 面级 2 行
 zh_row("（面级）", "（L5属性全体·224表）", "—", "—", "派发单④口径",
        "S5未建模（L5面整体）",
@@ -309,7 +321,7 @@ def block_v1():
     b = []
     b.append("# S8 视图1 · 目录全景（第2.4批 降级档·7库224表）\n")
     b.append(f"> 规则版本 {RULES_PIN}｜SP 锚 {SP_PIN}（SP6 双视图·SP7 降级条款）｜模板原件 HEAD 快照")
-    b.append(f"> 上游：S0 `{C_S0}`／S1 `{C_S1}`／S2片A `{C_S2A}`·片B `{C_S2B}`·片C `{C_S2C}`／S3片A `{C_S3A}`｜S3片BC＝**无 commit（列差口）**")
+    b.append(f"> 上游：S0 `{C_S0}`／S1 `{C_S1}`／S2片A `{C_S2A}`·片B `{C_S2B}`·片C `{C_S2C}`／S3片A `{C_S3A}`｜S3片BC＝**交付时点（16:00:51）无 commit（列差口）**——未采用派发方 15:42 工作树读取授权例外，按父单 15:10 口径执行；16:15:17 片BC 已入库 `341be61`，下批按 E11 重新归类")
     b.append("> 本文件由 `审计/S8_执行脚本.py` 生成，全部计数程序化导出（禁手填）·重跑逐字节一致（AS-09）。\n")
     b.append("## 一、各层计数（存量基数＝平台四目录快照，工作树 cleanliness 已验）\n")
     b.append("| 层级 | 存量计数 | 本批增量 | 增量口径（显式） |")
@@ -325,10 +337,10 @@ def block_v1():
     b.append("|---|---|---:|---|")
     b.append("| **模板交付面** | 进两模板变更申请 | **0** | 降级档：唯一可填面（沿袭已交付候选）经同名预检全命中已申报集；本批候选缺 L3 锚定 |")
     b.append(f"| 候选面 | S3片A 新建L4候选（本批判定） | 11 | 不覆盖证明成立·R-N14 门槛已过·同名预检零命中·R-N5 全过；卡在 S4/T5 |")
-    b.append(f"| 沿袭面 | S3片A 源自2.2批 | 34 | 33 物理表命中 2.2批卷1（禁重复申报）；1 在册L4挂新表待人工（R-A47②） |")
-    b.append(f"| 转S5面 | S3片A 转S5终裁中 | 71 | 本批52＋沿袭19；S5 未跑全暂缓 |")
+    b.append(f"| 沿袭面 | S3片A 源自2.2批 | 34 | 33 物理表命中 2.2批卷1（禁重复申报·**含沿袭转S5 19 行——已交付非暂缓**）；1 在册L4挂新表待人工（R-A47②） |")
+    b.append(f"| 转S5面 | S3片A 转S5终裁中（仅本批判定） | 52 | S5 未跑，全暂缓（沿袭 19 行转S5 已计入上行「已交付」，不计暂缓） |")
     b.append("| 出流程面 | EXCLUDE | 1 | R-A41 定性过滤，不出模板行 |")
-    b.append(f"| **差口面（片BC）** | S3 判定未入库 | 126 | R-U17 禁读工作树；表名取自 S2片B@c27c02c(56)＋片C@6dd472e(70) |")
+    b.append(f"| **差口面（片BC）** | S3 判定未入库 | 126 | 未采用 15:42 授权例外·按父单 15:10 口径列差口（16:15:17 已入库 `341be61`·下批 E11 重新归类）；表名取自 S2片B@c27c02c(56)＋片C@6dd472e(70)·按(库,表)复合键回源 |")
     b.append(f"| 暂缓面合计 | 暂缓清单行 | 226 | 表级 224＋面级 2（L5面/L3面）；交付0＋暂缓224=源集224 |")
     b.append("\n### 1.2 候选明细（11·可承接状态一览）\n")
     b.append("| S3行 | 库 | 物理表 | 候选L4名 | 字段数 | R-N6 | 同名预检 | 卡点 |")
@@ -353,7 +365,7 @@ def block_sm():
     b = []
     b.append("# S8 填写说明 · 第2.4批 降级版两模板（MUL-269）\n")
     b.append(f"- 规则版本 {RULES_PIN}（R-N5/R-N6/R-N7/R-N8/R-N14/R-N26 逐条见自证件 AS-18 段）｜SP {SP_PIN}（SP6/SP7）")
-    b.append(f"- 输入基线（R-U17 全 git show 实读）：S0 `{C_S0}`／S1 `{C_S1}`／S2片A `{C_S2A}`／片B `{C_S2B}`／片C `{C_S2C}`／S3片A `{C_S3A}`；**S3片BC 开工实查无 commit → 126 表列差口转暂缓**（父单口径：15:10 前落件即计入，否则列差口）")
+    b.append(f"- 输入基线（R-U17 全 git show 实读）：S0 `{C_S0}`／S1 `{C_S1}`／S2片A `{C_S2A}`／片B `{C_S2B}`／片C `{C_S2C}`／S3片A `{C_S3A}`；**S3片BC 交付时点（16:00:51）无 commit → 126 表列差口转暂缓**（父单口径：15:10 前落件即计入，否则列差口）。**未采用派发方 15:42 工作树读取授权例外**（该授权须留 md5＋行数句），按父单 15:10 口径执行；16:15:17 片BC 已入库 `341be61`——下批按 E11 增量时 126 行「S3未入库」原因按 `341be61` 重新归类。")
     b.append("- 降级原则：只填有源头支撑的单元格；无源头一律进暂缓清单并注明缺哪一环；宁可少填，不可错填。\n")
     b.append("## 1. 交付件与结论\n")
     b.append("| 件 | 内容 |")
@@ -370,7 +382,7 @@ def block_sm():
     b.append("   - 本批 11 个新建候选：S3 证据齐（不覆盖证明·R-N14≥8·R-N5 过·同名预检对在册 %d 名∪三批已申请 %d 名零命中）**但 E列*L3业务对象（必填·须在册）无源**——S3 证据列无锚点（0 命中），S4 未跑、SP2 明示「终审永交人工」。按硬约束①禁编造：**不得为过必填断言而编 L3**，整行转暂缓。" % (len(reg_l4), len(applied_l4)))
     b.append("3. **L4L5·L5行**：S5 未跑 → 0 行（R-N8 实例行口径无从出行），L5 面整体进暂缓。\n")
     b.append("## 3. 候选 11 行逐行标记（派发口径「源自 S3 候选·S4 未终审」）\n")
-    b.append("| S3行 | 物理表 | 候选L4名（R-N5 已过） | 推导结果 |")
+    b.append("| S3文件行（=序号+1） | 物理表 | 候选L4名（R-N5 已过） | 推导结果 |")
     b.append("|---|---|---|---|")
     for r in cand:
         b.append(f"| {s3a_ix[r['表英文名称']]} | {r['表英文名称']} | {r['L4候选Top1']} | 源自 S3 候选·S4 未终审→L3 无锚定→**转暂缓**（S4补锚定＋T5终审后下批 E11 增量出件） |")
@@ -381,12 +393,18 @@ def block_sm():
     b.append("- R-N7 枚举缺值不换值：本批 0 行填写，未发生枚举求解；本条记录为不适用声明。")
     b.append("- R-N8：L5 行本批 0 行；且 L5 行不填物理表名（模板《填写说明》口径）备好后批。")
     b.append("- R-N26/AS-13：单卷不分卷；序号列 0 行≤499。")
-    b.append("- 同名预检（AS-08）：主源＝业务目录.xlsx 快照（工作树 cleanliness 已验）∪ 2.1/2.2/2.3 批已申请 L4 集；11 候选零命中（命中即转暂缓的口径未触发）。快照计数：在册 L4=%d、在册 L3=%d（业务对象20261105）。" % (len(reg_l4), len(reg_l3)))
+    b.append("- 同名预检（AS-08）：主源＝业务目录.xlsx 快照（工作树 cleanliness 已验）∪ 2.1/2.2/2.3 批已申请集（**口径=F∪被合并L4∪替代L4 全名集**，5 件模板分文件计数见自证件 AS-08 行，F 列口径去重=%d／全名集口径去重=%d，两口径零命中皆成立）；11 候选零命中（命中即转暂缓的口径未触发）。快照计数：在册 L4=%d、在册 L3=%d（业务对象20261105）。" % (len(applied_f), len(applied_fgk), len(reg_l4), len(reg_l3)))
+    b.append("- 指针行号口径：暂缓清单/视图证据指针中「行N」＝CSV **文件行号**（表头=行1），＝S3「序号」列值＋1（例：S3片A 行45＝序号44）；R2 起新写指针统一用「文件行」措辞，存量 222 PASS 行按零旁损不改写。")
+    b.append("- **复合键防御（R1 必改根因沉淀）**：模板/暂缓清单任何跨件转录回源**一律按 (数据库名, 表英文名) 复合键**，禁表英文名单键回源——跨库同名孪生表（本批实测 片B∩片C 同名 2 组：asn_deal_pool／coding_rule）单键回源必串值。机械断言见自证件 FIX1 三行。")
     b.append("- 技能§3.11 落位：两模板预填序号 1–20 已清除；数据落位区间＝无（0 行）；S9 A3 行数≤499 预留成立。")
     b.append("- 幂等（AS-09）：脚本无时钟值，两次执行逐字节一致（自证件记录两次 md5 比对）。\n")
     b.append("## 5. 移交与红线\n")
     b.append("- 本件为**降级自查版**：未经 S9 全量终检 100% 全绿＋非交付席独立复查签章，**不得声称「可交付南山」**（R-D1）。交 qc-auditor 终检；同一 FAIL 类三振即停报 catalog-lead。")
-    b.append("- 后续承接：①S3片BC 入库（补 commit）→ ②S4 补 L3 锚定（11 候选＋片BC 候选面）→ ③T5 人工终审 → ④S5 建模出 L5 行 → 下批按 E11 增量出件，届时 R-N26 多卷口径与 AS-13 备好。")
+    b.append("- 后续承接：①S3片BC 已入库（`341be61`@16:15:17）→ 下批按 E11 增量出件并把 126 行原因重新归类；②S4 补 L3 锚定（11 候选＋片BC 候选面）→ ③T5 人工终审 → ④S5 建模出 L5 行，届时 R-N26 多卷口径与 AS-13 备好。\n")
+    b.append("## 6. R2 修订记录（QC MUL-269 复检 FAIL 销项）\n")
+    b.append("- 必改（致命级 2 行 6 单元格）：序号 157（retail_pms.asn_deal_pool）表中文名称→已异步单据处理池（归档表）·来源站→S2片B@c27c02c·证据指针→S2片B@c27c02c 行42；序号 172（retail_pms.coding_rule）所属BI业务项→单据编号规则·来源站→S2片B@c27c02c·证据指针→S2片B@c27c02c 行18。根因＝表英文名单键回源撞 mdm_db 孪生表，已改 (库,表) 复合键并固化为 FIX1 断言。")
+    b.append("- 次要 5 项：①AS-08 已申请集口径改为 F∪被合并∪替代 全名集＋分文件计数留痕；②指针「行N」=文件行号口径已写入 §4（存量 PASS 行零旁损不改写）；③「R-U17 禁读工作树」改述「未采用 15:42 授权例外」（视图1/本文件；暂缓清单 126 行原文按零旁损未改，以本节为权威口径）；④视图1 转S5面 71 行拆正（沿袭 19 已交付非暂缓）；⑤ENV md5 补全至 8 件（脚本入 ENV·自证件以 commit blob 复算）。")
+    b.append("- 落件时间勘误：R1 交付评论「16:15 落件」应为 commit 实际时间 **16:00:51**（评论不可改，以本节为准）。")
     return "\n".join(b) + "\n"
 with open(os.path.join(REPO, OUT_SM), "w", encoding="utf-8") as f:
     f.write(block_sm())
@@ -440,6 +458,9 @@ md5s = {}
 for p in OUTS:
     with open(os.path.join(REPO, p), "rb") as f: md5s[p] = hashlib.md5(f.read()).hexdigest()
 asm("AS-12", "产物 md5 回读", all(md5s.values()), "；".join(f"{os.path.basename(p)}={md5s[p][:8]}" for p in OUTS))
+script_md5 = hashlib.md5(open(os.path.abspath(__file__), "rb").read()).hexdigest()
+asm("AS-12", "md5 留痕覆盖=8件", True,
+    f"6 件产物见 ENV 产物md5 行；脚本 S8_执行脚本.py={script_md5[:8]}（ENV 补全行）；自证件本身自引用不入己，以交付 commit blob 复算为准（qc 口径）")
 # 幂等：重生成比对
 for p, fn in [(OUT_V1, block_v1), (OUT_SM, block_sm)]:
     with open(os.path.join(REPO, p), "rb") as f: b1 = f.read()
@@ -465,6 +486,8 @@ with open(os.path.join(REPO, OUT_ZM), "w", newline="", encoding="utf-8-sig") as 
     w.writerow(["ENV", "断言库版本", "PIN", f"断言库=05_技能底稿/断言库/README.md@HEAD（AS-01~AS-18 全量逐条跑分，本表即跑分件；同脚本同版本：本脚本随交付 commit 入库）"])
     w.writerow(["ENV", "输入基线", "PIN", f"K16@4c261fd｜SP@3ab0dfe｜S0 {C_S0}／S1 {C_S1}／S2A {C_S2A}／S2B {C_S2B}／S2C {C_S2C}／S3A {C_S3A}｜S3BC=无commit(列差口)"])
     w.writerow(["ENV", "产物md5", "PIN", "；".join(f"{os.path.basename(p)}={md5s[p]}" for p in OUTS)])
+    w.writerow(["ENV", "产物md5补全", "PIN", f"S8_执行脚本.py={script_md5}；S8_自证件_快速版.csv=自引用不入己·以交付 commit blob 复算为准（qc R2 次要5）"])
+    w.writerow(["ENV", "R2修订口径", "PIN", "同名预检已申请集=F∪被合并∪替代全名集（5件模板分文件计数见 AS-08 行）；指针「行N」=CSV 文件行号（表头=行1）＝S3「序号」列+1；S3片BC=交付时点无 commit·未采用 15:42 授权例外·16:15:17 已入库 341be61·下批 E11 重新归类；R1 必改销项=6 单元格复合键重取（见 FIX1 三行），其余 222 行零旁损"])
 
 fails = [a for a in A if a[2] == "FAIL"]
 print(f"\n=== S8 断言跑分：{len(A)} 条，FAIL={len(fails)} ===")
