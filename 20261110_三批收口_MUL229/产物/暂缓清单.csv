@@ -1,3 +1,12 @@
 ﻿批,副本表,主表,处置,原因（可溯源）
 2.3,base_tasktemplate_dtl_20250321,base_tasktemplate_dtl,副本待定（不进件）,主表不在本批挂载清单（S2_表画像/S3_L4归属候选/S5_SP3终裁 均无主表行），主表 L4 不可溯，按派发单第六节不猜
 2.3,tbl_api_history,tbl_api,副本待定（不进件）,主表 tbl_api 及副本均被上游终裁 EXCLUDE（S2_表画像_全量292 终裁处置=EXCLUDE，R-A41 定性过滤不出行）；主表无挂载 L4，不猜
+2.3,por_privilege_info_20221101,por_privilege_info,副本待定（不进件）,主表 SP3 终裁暂缓（S5_SP3终裁结果_第2.3批 序148/188「宿主不可证」，top1 候选 角色信息为在册 L4 未终裁）；主表无已定 L4，按派发单§六不猜；S2 EXCLUDE（AUX-快照 14/14 diff=0，S1_注释补全 实测）系旧 R-A35 口径，R-A42/R-A46 下待主表挂点终裁后随主表（T2）承载。出现库：portal/portal_02。
+2.3,por_privilege_info_bk20230717,por_privilege_info,副本待定（不进件）,同族：主表 SP3 暂缓（序148/188）；S2 EXCLUDE（AUX-备份 14/14 diff=0，S1 实测）；出现库：portal/portal_02。
+2.3,por_privilege_info_bk20240508,por_privilege_info,副本待定（不进件）,同族：主表 SP3 暂缓（序148/188）；S2 EXCLUDE（AUX-备份 14/14 diff=0，S1 实测）；出现库：portal/portal_02。
+2.3,por_sys_role_resource_20221101,por_sys_role_resource,副本待定（不进件）,主表 SP3 暂缓（序133/182「宿主不可证」，top1 角色信息在册未终裁）；S2 EXCLUDE（AUX-快照 7/7 diff=0）；出现库：portal。
+2.3,por_sys_role_resource_bk20240424,por_sys_role_resource,副本待定（不进件）,同族：主表 SP3 暂缓（序133/182）；S2 EXCLUDE（AUX-备份 7/7 diff=0）；出现库：portal。
+2.3,por_user_index_privilege_20221201,por_user_index_privilege,副本待定（不进件）,主表 SP3 暂缓（序141/183「宿主不可证」，top1 用户授权表在册未终裁）；S2 EXCLUDE（AUX-快照 10/10 diff=0）；出现库：portal。
+2.3,im_msg_config_receiving_record_history,im_msg_config_receiving_record,副本待定（不进件）,主表 scs_qms SP3 暂缓 REDLINE（序64；scs_cpp 序22/scs_ssp 序108 同暂缓）；S2 对副本 EXCLUDE·TECH-日志（非 R-A35 字段全等口径）与 R-A46「副本定性跟主表走（主表 T2）」相左，定性冲突待裁；同库字段集 17/17 diff=0（S1 实测）；出现库：scs_qms。
+2.3,base_operator_userinfo_dtl_20250321,base_operator_userinfo_dtl,副本待定（不进件）,主表 SP3 暂缓 REDLINE（序12/13，top1 招标单用户查看记录信息为在册候选未终裁）；S2 T2（跟主表挂靠）；字段集 11/11 diff=0（S1 实测）；出现库：scs_cpp。
+2.3,tbl_rule_snapshot,tbl_rule（scs_scm）,按 SP3 终裁独立处置（不按副本挂载）,SP3 序106 终裁：T1 报告数据表，挂靠在册 L4 评分规则信息（商品采购/供应商管理/供应商评估·R-N1 复用·不建 L3/L4 新行）；主表 tbl_rule@scs_scm SP3 序103 暂缓无已定 L4，R-A42「随主表同一 L4」不可满足；与主表对称差 diff=11（主表独有 priority/rule_no/rule_status；副本独有 match_mode/rule_id/rule_subtype/rule_version/snapshot_hash/snapshot_json/valid_from/valid_to，S1_注释补全 实测）→ 按 R-A42「diff≠0 单独判是否新实体」判为独立挂靠对象（S2 T1·是否非业务表=否），非纯时点副本；出现库：scs_scm。
