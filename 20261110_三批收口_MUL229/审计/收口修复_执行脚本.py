@@ -27,7 +27,7 @@ T  = '20261110_三批收口_MUL229/'                  # 本单任务夹
 A  = T + '审计/'
 PR = T + '产物/'
 REV_BASE  = 'dd7520c'                             # 真源汇总包基线（qc F1 指定）
-REV_FACE  = 'HEAD'                                # 当前真源 HEAD（对齐面，含 f85806e/554dc6b/e3f8721）
+REV_FACE  = 'e3f8721'                                 # 修订开工时真源 HEAD（对齐面，含 f85806e/554dc6b/e3f8721；钉死 sha 防 HEAD 漂移）
 REV_FAIL  = '757571a'                             # 初版交付（增量复检对照面）
 ANCHOR = {  # 基线路径＋md5 防御断言（qc 复盘：基线本身必须被断言）
     (REV_BASE, P+'L4L5变更申请_第2.3批_卷1.xlsx'): 'eadb76bd7819de71da81ba842c4ce495',
