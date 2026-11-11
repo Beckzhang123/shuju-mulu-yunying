@@ -1,0 +1,14 @@
+﻿序,检查项,规则,期望,实测,结论,证据
+0,基线,R-U17,被检面=commit 内容禁读工作树,全部取值出自 git show/git archive 83ffb2e（+ffc3a6c 仅声明件）；脚本实跑在隔离 clone@83ffb2e，本仓零写入,PASS,clone83 隔离副本
+1,四件 md5/行数,AS-19,L3=2 行 md5 2987d81b…；卷1=84（L4 4/L5 80）md5 649918eb…；卷2=128 md5 91c8c120…；暂缓=223 行,L3 2 行/2987d81bd05e65623b07e15891d0bd70；卷1 84 行（L4新增 4＋L5新增 80）/649918eb7299ae2cd19144be47cff2a1；卷2 128 行/91c8c12097029bf41ebdd79f877f1130；暂缓 223 数据行/5c9b1971ef522e0cb5a39e3c80658a57；md5清单 三行自洽,PASS,@83ffb2e git archive 实测
+2,包内三件逐字节,派单表,包内==批次逐字节相同,L3/卷1/卷2 包内 vs 批次产物 字节比对三件全 SAME，md5 同上,PASS,字节比对
+3,R1 对齐句,B-3/ADJ 对照,三库行逐行：清单处置类≠「暂缓」且带「承载面待定」；原因说明含 B-3 原文对齐句,序18 scs_cpp／序38 scs_qms／序71 scs_ssp 三行清单处置类=「承载面待定·S5 定向」≠暂缓 3/3；原因说明均含「MUL-222 B面修复三（B-3 陈述对齐）：本行定性归 MUL-231（S5 v3/R-A43 面），承载面待定·随 S5 v3 落位；清单承载不改变定性」且与 7bfed20 同位行原因说明逐字节一致 3/3,PASS,暂缓清单_S8_第2.3批.csv 同位行 vs git show 7bfed20 blob
+4,R2 锚一致,R-U22/R-U31,序8 与自证 B0-SP3 同锚；锚可达；钉版序206/215=新建L3+新建L4,序8 依据规则引 SP3@519307c；B0-SP3 引 519307c——两处同锚 519307c；git cat-file -e 519307c^{commit}=可达；@519307c 钉版 blob（250 行）序206 platform_push_message／序215 platform_push_message_history 终裁结论均=「新建L3+新建L4」、终裁L4=平台消息推送记录信息,PASS,git show 519307c:产物/S5_SP3终裁结果_第2.3批.csv
+5,R3 缺口闭合,R-U43,「终裁通道含新建」表集⊆卷1 L4新增物理表名·报差集成员,"终裁通道含新建={executive_standard, executive_standard_attr, platform_push_message, platform_push_message_history}；卷1 L4新增 物理表名=同 4 表；差集=∅（双向均为空·成员 0）",PASS,git show 519307c blob × 卷1 变更申请明细 实算
+6,R4 断言对位,R-U19/ADJ-137,自证 PASS22＋INFO3=25 与脚本 cert( 实际调用逐条对位（含循环展开真值）,隔离 clone@83ffb2e 实跑 verify＋cert() 插桩计数：主断言 cert 调用=22 条全 PASS（B0-SP3/A8/N7-主/A6/A1-主/Z-1-主/R3-主/N4-主/N1-主/B4-主-a/B4-主-b/N3-主/N3-主-b/L4-主/N2-主/M12-主/R3-主-sup/B1-主-a/B2-主/B1-主-b/P1-主/B3-主-rest·逐条列出）；INFO=3（A5/REG-1/REG-2）；22+3=25 对位成立；主断言无循环展开（每 assert 函数仅 tag=主 调用一次）；提交版自证件与脚本重生成版 38 行逐行一致（唯一差异 A5 INFO 行 before=None/相等=None——verify vs apply 模式标记，非断言行）,PASS,clone83 隔离实跑日志＋重生成自证件对照
+7,注入1·独立重做,ADJ-137,注入后断言转红，不红=无判别力,随机抽自证注入表#7 同形态（独立重写检查代码，未复用脚本）：im_msg_config_receiving_record@scs_cpp 清单处置类置回「暂缓」→ 独立 R1 检查转红（红项：处置类=暂缓＋无承载面待定）,转红=是,隔离副本 inj1
+8,注入2·独立重做,ADJ-137,注入后断言转红,随机抽#3b 同形态：卷1 删 platform_push_message L4新增行 → 独立 R3 差集={platform_push_message} 转红,转红=是,隔离副本 inj2
+9,注入3·独立重做,ADJ-137,注入后断言转红,随机抽#5 同形态：SP3 一行 挂靠在册L4→暂缓（SP3单列）→ 五值承载桶 52≠53 转红,转红=是,隔离副本 inj3
+10,提交改动面,R-U18,git show --name-only 83ffb2e 与交付清单对位,11 件：包内 L3/卷1/卷2＋md5清单＋批次 卷1/S5_T6回炉_移出暂缓/S5_T6回炉判定/暂缓清单＋审计 MUL222修复_B面二轮_执行脚本.py/MUL222修复_B面二轮_自证件.csv/修复记录_MUL-222_v6.csv——全部落于 v6 修复交付面与审计留痕，无清单外文件,PASS,git show --name-only 83ffb2e
+11,声明件,ffc3a6c,声明 2.3 三行有效,_有效性声明 2.3 三行=有效（L3=2/卷1=84/卷2=128·依据 cite 83ffb2e）,PASS,git show ffc3a6c
+12,终裁,R-D1 门,四项全绿＋注入全转红＋改动面对位→PASS；任一不成立→FAIL,序 0-11 全绿：四项复算 PASS＋注入 3/3 独立转红（另脚本自带 8/8 红）＋改动面对位——终裁 PASS,PASS,本件全部行
