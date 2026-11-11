@@ -1,0 +1,24 @@
+﻿检查项,取证方式,实测（脚本现写）,结论
+A0 交付/基线 commit 本容器可取证,git cat-file -e ×6,9fbabd9/83ffb2e/01b14bb/519307c/311777b/36ef7a7 可达=True,PASS
+机械·行数对账,openpyxl/csv 现读 9fbabd9 blob,L3=2（应2）｜卷1=119（应119，L4 7+L5 112）｜卷2=128（应128）｜暂缓清单=223（应223）,PASS
+机械·卷1 序号连续性,取 *序号 列,1..119 连续=True 唯一=True,PASS
+M4·上游「新建」全集 ⊆ 卷1 L4行集,SP3@519307c 终裁 startswith 新建 vs 卷1 L4新增 物理表名,全集 7 表｜缺 []（差集 0）｜N1通道缺 []｜关系型缺 [],PASS
+M4·tbl_rate_api_relation_info L4 行,卷1 L4新增 物理表名,行 [85],PASS
+M4·tbl_ip_api_relation_info L4 行,卷1 L4新增 物理表名,行 [97],PASS
+M4·ecommerce_brand_detail_mdm_relation L4 行,卷1 L4新增 物理表名,行 [108],PASS
+M4·三关系型表无双承载,卷1 L4行 ∩ 暂缓清单表集,交集=[],PASS
+M4·MUL-320 既有 84 行零旁损,逐格 diff 83ffb2e(84行) vs 9fbabd9 前84行,差异格数=0,PASS
+B语义·新增 32 L5 回字段源 S1,逐行 字段英文名→字段中名 比对,32 行中不符 0（[]）,PASS
+M1·R3-主/R3-主-b 缺陷态转红,卷1 还原 519307c 70 行缺陷态后 verify（本席独立跑）,verify 19/23 PASS·FAIL=A1-主/Z-1-主/R3-主(差集2)/R3-主-b(差集3)·exit=4,PASS
+M2·verify 零写（被检件）,缺陷态 verify 后 openpyxl 复测行数+暂缓清单 md5,卷1 保持 70 行（未自愈）｜暂缓清单 md5 与还原态一致,PASS
+M3·A8 真判据,篡改 SP3 一处值后 verify（本席独立跑）,A8 FAIL·git diff rc=1·22/23 PASS·exit=4,PASS
+机械·自证断言数 == 脚本 cert() 数,AST 计数 vs 自证件 PASS 行,脚本 23 条｜自证 PASS 23｜硬编码 ok=True 0 条,PASS
+机械·注入转红数,自证件注入表,8 条,PASS
+机械·包内三件==批次产物,git show 双路 blob md5,L3变更申请_第2.3批.xlsx:2987d81b==2987d81b=True; L4L5变更申请_第2.3批_卷1.xlsx:90c654c1==90c654c1=True; L4L5变更申请_第2.3批_卷2.xlsx:91c8c120==91c8c120=True,PASS
+机械·md5清单 2.3 三行,清单值 vs 包内实算,L3变更申请_第2.3批.xlsx:一致; L4L5变更申请_第2.3批_卷1.xlsx:一致; L4L5变更申请_第2.3批_卷2.xlsx:一致,PASS
+机械·v7 提交面,git show --name-only,3 件：MUL222\344\277\256\345\244\215_B\351\235\242\344\272\214\350\275\256_\346\211\247\350\241\214\350\204\232\346\234\254.py｜MUL222\344\277\256\345\244\215_B\351\235\242\344\272\214\350\275\256_\350\207\252\350\257\201\344\273\266.csv｜\344\277\256\345\244\215\350\256\260\345\275\225_MUL-316_v7.csv,PASS
+N8·SP3 锚未漂移,519307c vs 9fbabd9 blob md5,d26cea50==d26cea50=True,PASS
+语义观察·L5 中文名=英文标识,新增 35 行逐行比对 中文名 vs 英文名,"5 行：[(86, 'ID', 'id'), (89, 'api_id', 'api_id'), (98, 'ID', 'id'), (100, 'ip_control_id', 'ip_control_id'), (101, 'api_id', 'api_id')]（其中序88 rate_control_id 的中文名为「ip_control_id」＝源库注释串行，行内已披露并转 QC；余为源注释即英文标识）",OBSERVE
+文档一致性·assert_r3 docstring,读函数 docstring vs 实现,docstring 仍写「⊆ 暂缓清单行集且处置类=人工档」（路径②草稿）=True；实际实现检查 卷1 L4新增 行集（路径①）,OBSERVE
+声明一致性·有效性声明断言数,grep 声明 vs 脚本实跑,声明写「22/22 PASS」=True；v7 脚本实跑 23/23（声明为 83ffb2e 时点文案，v7 未改声明）,OBSERVE
+机械·自证件 verify 确定性,clean-state 连跑 2 次比对 md5,md5 84853cf0→84853cf0（逐字节不变）；缺陷态会写入 FAIL 记录（预期行为）,PASS

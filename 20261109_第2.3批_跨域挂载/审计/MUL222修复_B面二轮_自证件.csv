@@ -7,6 +7,7 @@ A1-主,v7 M4：卷1 119 行（L4 7＋L5 112·含 MUL-320@01b14bb 补口 3 L4＋3
 Z-1-主,v7 零改动：工作树卷1 与 01b14bb（MUL-320 补口面）blob 逐格一致,基线 119 行 逐格差 []（共 0）,PASS
 R3-主,v6/v7 R3：SP3 新建L3+新建L4 判定集（4 表）⊆ 卷1 L4新增 行集·差集=0（删 platform L4 行注入应转红）,"上游新建表 ['executive_standard', 'executive_standard_attr', 'platform_push_message', 'platform_push_message_history']｜卷1 缺 []（差集 0）",PASS
 R3-主-b,v7 M4：SP3 新建L4（关系型配置）判定集（3 表）⊆ 卷1 L4新增 行集（MUL-320@01b14bb 路径①补口·10点验收 eb305fe 通过）——上游新建全集 7 表承载差集=0（删关系型 L4 行注入应转红）,"关系型新建表 ['ecommerce_brand_detail_mdm_relation', 'tbl_ip_api_relation_info', 'tbl_rate_api_relation_info']｜卷1 缺 []（差集 0）",PASS
+R3-主-need7,v7.1（MUL-321 F4/R-U43）：SP3 规则面（终裁结论含「新建」）全集（7 表）⊆ 卷1 L4新增 ∪ 暂缓清单·双向差集并报——正向 need∖(卷1∪清单) 与反向 卷1L4新增∖need 均须空（规则面覆盖通道面，qc 36ef7a7 F4 判据面教训）,"need7=7 表 ['ecommerce_brand_detail_mdm_relation', 'executive_standard', 'executive_standard_attr', 'platform_push_message', 'platform_push_message_history', 'tbl_ip_api_relation_info', 'tbl_rate_api_relation_info']｜正向缺 []（0）｜反向多 []（0）",PASS
 N4-主,判定 新结论 全列回到枚举值域（v6 R2/R3：序8 随上游 SP3@519307c 翻案=保留新建）,"值域['保留新建', '降 EXCLUDE', '降 EXCLUDE（暂缓）', '降 T2 挂靠']",PASS
 N1-主,序6/7 行处置无挂靠前段·判据文字原样保留,前段残留=0,PASS
 B4-主-a,序6/7 段3 时点值标注,标注 2/2,PASS
@@ -22,6 +23,7 @@ B2-主,btc 族 4 行＝复用在册质检项目信息·消化账目·无缺宿�
 B1-主-b,EXCLUDE 4 行 终裁L3 死名清空,bas_billing_unit@scs_qms:不适用（R-A41 EXCLUDE）; bas_billing_unit@scs_store_inspection:不适用（R-A41 EXCLUDE）; por_automate_position_info@portal_02:不适用（R-A41 EXCLUDE）; por_automate_primitive_position@portal_02:不适用（R-A41 EXCLUDE）,PASS
 P1-主,P1 消解（lead v5 §一①）：platform_push_message 族承载行已随 33f3502 清单重写消失,platform 双行在清单 0（应 0）；同名单 tbl_platform_push_message 序191＝不适用（R-A41 EXCLUDE）另一张表零改动,PASS
 B3-主-rest,R1 销项：im_msg_config_receiving_record 三库行 B-3 对齐句 3/3＋清单处置类=承载面待定·S5 定向（禁写「暂缓」；处置类回写「暂缓」注入应转红）,scs_cpp:承载面待定·S5 定向|对齐句=有; scs_qms:承载面待定·S5 定向|对齐句=有; scs_ssp:承载面待定·S5 定向|对齐句=有,PASS
+V0,v7.1（MUL-321 F2）verify 零写硬门：被检件四件（卷1/判定/移出暂缓/暂缓清单）verify 前后 md5 逐件相等·不等即 FAIL（qc 36ef7a7 F2：v6 verify 实测 70→84 非零写；A6 只护禁改件、A5 仅 apply 恒真形态，本条补被检件真判据）,L4L5变更申请_第2.3批_卷1.xlsx:90c654c1→90c654c1=; S5_T6回炉判定_第2.3批.csv:ac809b06→ac809b06=; S5_T6回炉_移出暂缓_第2.3批.csv:32264f60→32264f60=; 暂缓清单_S8_第2.3批.csv:5c9b1971→5c9b1971=｜漂移=无,PASS
 
 INFO 行（不计入断言数·ADJ-137 剔除恒真形态）,,,
 A5,内容哈希幂等（仅 apply 模式适用·不计入断言数——恒真形态已按 ADJ-137 剔除）,"before=None after=('ac809b06', '32264f60', '5c9b1971') 相等=None",INFO
@@ -32,8 +34,9 @@ REG-2,v6 N8 处置登记：v5 面 B_SP3 变量曾为空串（QC 806fce3 N8）—
 L3 死名回填,btc_test_item@scs_qms 终裁/建议L3 置回「检测项目信息」,B2-注入,转红=是
 原L3 列回填挂点名,移出暂缓 序20 原L3置回「鞋类供应商」,L4-注入,转红=是
 行号偏移,卷1 末行 序号 84→85,"A1-注入,Z-1-注入",转红=是
-R3 新建族缺行,卷1 删 platform_push_message L4 行 → assert_r3(tag=注入) 真调 cert（R3-注入 差集=1）,R3-注入,转红=是
+R3 新建族缺行,卷1 删 platform_push_message L4 行 → assert_r3(tag=注入) 真调 cert（R3-注入 差集=1）,"R3-注入,R3-注入-need7",转红=是
 结论列自由文本,序8 新结论置回枚举外自由文本,N4-注入,转红=是
 N7 承载数漂移,SP3 一行 挂靠在册L4→暂缓（SP3单列）后 承载=52（应为 53）,N7-主,转红=是
 B-4 时点限定剥离,序8 段3 剥离末尾 v6 上游翻案限定句,B4-注入-b,转红=是
 B-3 处置类回暂缓,im_msg_config_receiving_record@scs_cpp 清单处置类 置回「暂缓」,B3-注入-rest,转红=是
+A8 锚面漂移,SP3 工作树单值篡改（挂靠在册L4→挂靠在册L4X·1 处）→ assert_a8 真调 cert（rc=1）；finally 字节级还原后 rc 回 0（还原自检 assert 把关）,A8,转红=是

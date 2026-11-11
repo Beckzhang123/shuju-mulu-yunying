@@ -10,6 +10,8 @@ v6（MUL-316·QC 806fce3 FAIL@4987d62 销项）：R1 B-3 对齐句恢复 3/3＋�
 R2 依据/断言统一锚 HEAD 真源 519307c（序8 206/215=新建L3+新建L4·L4=平台消息推送记录信息，纠正 1f2f91b 旧锚）；
 R3 上游新建族复入卷1（14 行·序71-84，行内容@311777b 钉版 blob）＋移出暂缓 序82-94 转撤销留痕；
 N8 断言取值改 git show <commit>:<path> 钉版 blob（R-U17），B_SP3 空变量登记处置（v6 起恒赋 B_ANCHOR）。
+v7（MUL-316·qc 36ef7a7 FAIL@83ffb2e 必改 M1-M4·commit 9fbabd9）：R3 复入写入段收进 apply 护栏（verify 只读·不自愈）＋R3 判定提函数 assert_r3（main/注入共调）＋A8 补真判据 ok=(rc==0)＋M4 路径①收编（卷1 119 行＝MUL-320@01b14bb 补口面）。
+v7.1（MUL-321·四条硬门补强）：R3-need7 规则面全集 7 表双向差集断言（R-U43·销 F4 判据面缺口）＋A8 函数化 assert_a8 并入 SP3 真件篡改注入例（F3）＋verify 被检件四件 md5 前后守卫 V0（F2 verify 零写真判据）＋assert_r3 docstring 路径②旧稿纠偏。
 用法：apply|verify|inject
 """
 import csv, hashlib, io, os, shutil, subprocess, sys, tempfile
@@ -185,11 +187,14 @@ def assert_juan(path, tag='主'):
 # ---------- v7 M1/M4：R3 断言函数化（断言本体可被注入直接调用·证据链闭合） ----------
 def assert_r3(jdata, tag='主'):
     """R3-主：SP3 新建L3+新建L4 判定集（4 表）⊆ 卷1 L4新增 行集，差集=0；
-    R3-主-b：SP3 新建L4（关系型配置）判定集（3 表）⊆ 暂缓清单行集且处置类=人工档（R-A1 H2）≠暂缓——上游新建全集 7 表承载差集=0。"""
+    R3-主-b：SP3 新建L4（关系型配置）判定集（3 表）⊆ 卷1 L4新增 行集（MUL-320@01b14bb 路径①补口·10点验收 eb305fe）——
+    R3-{tag}-need7：规则面（终裁结论含「新建」）全集 7 表 ⊆ 卷1∪暂缓清单，双向差集并报（R-U43）。
+    （v7.1 纠偏：本 docstring 曾残留路径②「暂缓清单人工档」旧稿描述，与 v7 M4 路径①实现不符，现已对齐——qc 36ef7a7 F2 同形态自述漂移禁再犯）"""
     fam_rows = list(csv.reader(io.StringIO(git('show', f'{B_SP3}:20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').stdout.lstrip(chr(0xfeff)))))
     fx = {h: i for i, h in enumerate(fam_rows[0])}
     newfam = sorted({r[fx['表英文名称']] for r in fam_rows[1:] if r[fx['终裁结论']] == '新建L3+新建L4'})
     relfam = sorted({r[fx['表英文名称']] for r in fam_rows[1:] if r[fx['终裁结论']] == '新建L4（关系型配置）'})
+    need7 = sorted({r[fx['表英文名称']] for r in fam_rows[1:] if '新建' in r[fx['终裁结论']]})
     juan_tbls = {str(r[7] or '') for r in jdata if r[1] == 'L4新增'}
     miss = sorted(set(newfam) - juan_tbls)
     cert(f'R3-{tag}', 'v6/v7 R3：SP3 新建L3+新建L4 判定集（4 表）⊆ 卷1 L4新增 行集·差集=0（删 platform L4 行注入应转红）',
@@ -197,11 +202,26 @@ def assert_r3(jdata, tag='主'):
     miss_b = sorted(set(relfam) - juan_tbls)
     cert(f'R3-{tag}-b', 'v7 M4：SP3 新建L4（关系型配置）判定集（3 表）⊆ 卷1 L4新增 行集（MUL-320@01b14bb 路径①补口·10点验收 eb305fe 通过）——上游新建全集 7 表承载差集=0（删关系型 L4 行注入应转红）',
          f'关系型新建表 {relfam}｜卷1 缺 {miss_b}（差集 {len(miss_b)}）', not miss_b)
+    zrow, _, _ = read_csv_preserve(F_ZHANC)
+    zset = {r[{h: i for i, h in enumerate(zrow[0])}['表英文名称']] for r in zrow[1:]}
+    fwd = sorted(set(need7) - (juan_tbls | zset))
+    rev = sorted(juan_tbls - set(need7))
+    cert(f'R3-{tag}-need7', 'v7.1（MUL-321 F4/R-U43）：SP3 规则面（终裁结论含「新建」）全集（7 表）⊆ 卷1 L4新增 ∪ 暂缓清单·双向差集并报——正向 need∖(卷1∪清单) 与反向 卷1L4新增∖need 均须空（规则面覆盖通道面，qc 36ef7a7 F4 判据面教训）',
+         f'need7={len(need7)} 表 {need7}｜正向缺 {fwd}（{len(fwd)}）｜反向多 {rev}（{len(rev)}）',
+         not fwd and not rev)
+
+# ---------- v7.1（MUL-321 F3）：A8 断言函数化（断言本体可被注入直接调用·证据链闭合） ----------
+def assert_a8():
+    rc = git('diff', '--quiet', B_SP3, '--', '20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').returncode
+    cert('A8', 'v7 M3 补真判据：SP3 工作树与 519307c blob 逐字节一致（非 0＝锚面漂移/被污染应转红；N8 口径：判定取值一律出自 git show 钉版 blob）',
+         f'git diff rc={rc}（0=一致）', rc == 0)
 
 def main(mode):
     forbid_before = {rel: fmd5(os.path.join(BATCH, rel)) for rel in
                      ['产物/L4L5变更申请_第2.3批_卷2.xlsx', '产物/L3变更申请_第2.3批.xlsx', '产物/S8_填写说明_第2.3批.md',
                       '产物/S5_SP3终裁结果_第2.3批.csv', '产物/S5_增强轮判定_第2.3批.csv']}
+    v_files = (F_JUAN1, F_PANDING, F_YICHU, F_ZHANC)  # v7.1（MUL-321 F2）：verify 被检件四件
+    v_before = {os.path.basename(p): fmd5(p) for p in v_files} if mode == 'verify' else None
     sp3c = git('show', f'{B_SP3}:20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').stdout  # v6 N8：钉版 blob（R-U17）
     rowsc = list(csv.reader(io.StringIO(sp3c.lstrip(chr(0xfeff)))))
     sc = {h: i for i, h in enumerate(rowsc[0])}
@@ -211,9 +231,7 @@ def main(mode):
          '; '.join(f'序{k}={v}(L4={sp3_l4.get(k, "")})' for k, v in sorted(sp3.items())),
          sp3.get('206') == '新建L3+新建L4' and sp3.get('215') == '新建L3+新建L4'
          and sp3_l4.get('206') == '平台消息推送记录信息' and sp3_l4.get('215') == '平台消息推送记录信息')
-    rc = git('diff', '--quiet', B_SP3, '--', '20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').returncode
-    cert('A8', 'v7 M3 补真判据：SP3 工作树与 519307c blob 逐字节一致（非 0＝锚面漂移/被污染应转红；N8 口径：判定取值一律出自 git show 钉版 blob）',
-         f'git diff rc={rc}（0=一致）', rc == 0)
+    assert_a8()  # v7.1（MUL-321 F3）：A8 断言函数化（main/注入共调）
     rows_sb = list(csv.reader(io.StringIO(git('show', f'{B_SP3}:20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').stdout.lstrip(chr(0xfeff)))))  # v6 N8：钉版 blob
     from collections import Counter as _C
     cc = _C(r[rows_sb[0].index('终裁结论')] for r in rows_sb[1:])
@@ -399,6 +417,12 @@ def main(mode):
     INFO.append(('REG-2', 'v6 N8 处置登记：v5 面 B_SP3 变量曾为空串（QC 806fce3 N8）——v6 起恒赋 B_ANCHOR=519307c；断言取值一律 git show <commit>:<path> 钉版 blob（R-U17）',
          'B_SP3=' + B_SP3 + '（非空）；钉版 blob 读取面=B0-SP3／N7-主／R3-主／Z-1-主／卷1 复入源 B_ORIG311=' + B_ORIG311, 'INFO'))
 
+    if v_before is not None:  # v7.1（MUL-321 F2）：verify 零写硬门——被检件 md5 前后逐件相等·不等即 FAIL
+        v_after = {os.path.basename(p): fmd5(p) for p in v_files}
+        drift = sorted(k for k in v_before if v_before[k] != v_after[k])
+        cert('V0', 'v7.1（MUL-321 F2）verify 零写硬门：被检件四件（卷1/判定/移出暂缓/暂缓清单）verify 前后 md5 逐件相等·不等即 FAIL（qc 36ef7a7 F2：v6 verify 实测 70→84 非零写；A6 只护禁改件、A5 仅 apply 恒真形态，本条补被检件真判据）',
+             '; '.join(f'{k}:{v_before[k][:8]}→{v_after[k][:8]}{"=" if v_before[k] == v_after[k] else "≠"}' for k in v_before) + f'｜漂移={drift or "无"}',
+             not drift)
     os.makedirs(A, exist_ok=True)
     snap = list(CERT)
     inj_rows = run_injections() if mode in ('verify', 'apply', 'inject') else []
@@ -533,6 +557,21 @@ def run_injections():
     assert_zhanq([list(r) for r in mut], tag='注入')
     red7 = [t for t in CERT if t[3] == 'FAIL' and t[0].startswith('B3')]
     out.append(('B-3 处置类回暂缓', 'im_msg_config_receiving_record@scs_cpp 清单处置类 置回「暂缓」', ','.join(t[0] for t in red7) or '（未转红）', '转红=是' if red7 else '转红=否'))
+    # 8) v7.1（MUL-321 F3）：SP3 工作树单值篡改 → assert_a8 真调转红（真件篡改·finally 字节级还原）
+    CERT.clear()
+    sp3_raw = open(F_SP3, 'rb').read()
+    red8 = []
+    try:
+        mutb = sp3_raw.replace('挂靠在册L4'.encode('utf-8'), '挂靠在册L4X'.encode('utf-8'), 1)
+        assert mutb != sp3_raw, 'SP3 篡改未生效（锚串未命中）'
+        open(F_SP3, 'wb').write(mutb)
+        assert_a8()
+        red8 = [t for t in CERT if t[3] == 'FAIL' and t[0] == 'A8']
+    finally:
+        open(F_SP3, 'wb').write(sp3_raw)  # 字节级还原
+        assert open(F_SP3, 'rb').read() == sp3_raw, 'SP3 还原后字节不等（注入自检失败）'
+    out.append(('A8 锚面漂移', 'SP3 工作树单值篡改（挂靠在册L4→挂靠在册L4X·1 处）→ assert_a8 真调 cert（rc=1）；finally 字节级还原后 rc 回 0（还原自检 assert 把关）',
+                ','.join(t[0] for t in red8) or '（未转红）', '转红=是' if red8 else '转红=否（注入无效）'))
     shutil.rmtree(tmp, ignore_errors=True)
     CERT.clear()
     return out
