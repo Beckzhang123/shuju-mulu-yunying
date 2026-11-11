@@ -1,0 +1,22 @@
+﻿项,检查/判据,期望,实测,结论
+A0-commit,c9a0d8d 在本容器可取（git cat-file -e）,rc=0,rc=0,PASS
+A0-commit,9fbabd9 在本容器可取（git cat-file -e）,rc=0,rc=0,PASS
+A0-commit,519307c 在本容器可取（git cat-file -e）,rc=0,rc=0,PASS
+A0-md5-卷1,批次产物 vs 交付包 逐字节相同 且 == md5清单 2.3 行,90c654c1 / 90c654c1,90c654c1 / 90c654c1 / 清单=90c654c1,PASS
+A0-md5-卷2,批次产物 vs 交付包 逐字节相同（v7.1 零改动面）,91c8c120 / 91c8c120,91c8c120 / 91c8c120,PASS
+A0-md5-暂缓清单,暂缓清单 md5（方案A 下三表 0 行面）,5c9b1971 起,5c9b1971,PASS
+A0-md5-自证件,自证件 md5 == 交付评论声称 98409b09,98409b09,98409b09,PASS
+机械-cert对位,脚本 ^\s*cert\( 顶格调用数 == 自证件断言行数,25 == 25,自证件=25 脚本=25,PASS
+机械-卷1,119 行 / L4 7 / L5 112 / 序号 1..119 整型连续,119/7/112/1..119,119/7/112/1..119,PASS
+机械-暂缓清单,223 行·重复键 0,223/dup 0,223/0,PASS
+F4-need7,SP3@519307c 终裁结论含「新建」全集 ⊆ 卷1 L4新增 ∪ 暂缓清单；双向差集并报,need=7 / fwd=0 / rev=0,need=7 / fwd=0[] / rev=0[],PASS
+F4-语义映射,"3 关系表 卷1(L3,L4) == SP3 终裁L3/终裁L4（表实际主语一致）","{'tbl_rate_api_relation_info': ('应用API管理', '流量控制api关联表'), 'tbl_ip_api_relation_info': ('应用API管理', 'ip访问控制api关联表'), 'ecommerce_brand_detail_mdm_relation': ('货品组织', '电商主数据品牌关系表')}","{'tbl_rate_api_relation_info': ('应用API管理', '流量控制api关联表'), 'tbl_ip_api_relation_info': ('应用API管理', 'ip访问控制api关联表'), 'ecommerce_brand_detail_mdm_relation': ('货品组织', '电商主数据品牌关系表')}",PASS
+零旁损,v7@9fbabd9 → HEAD 卷1/卷2/暂缓清单/md5清单 零改动,[],[],PASS
+声明-2.3,2.3 三行均标「待复检」（PASS 前保持）,3/3 待复检,3/3,PASS
+F2-verify零写,完好态 verify：4 被检件 md5 前后逐件相等＋工作树零改动（git status 空）＋V0 断言 PASS,drift=[] / status 空 / 25/25 exit0,drift=[] / status=空 / verify: 断言 25/25 PASS / rc=0,PASS
+注入表,注入 9/9 转红（含 A8 锚面漂移真件篡改）,9/9,注入表 9/9 转红,PASS
+F2-双跑幂等,自证件 md5 两次一致（重跑后仍 98409b09）,98409b09 == 98409b09,98409b09 == 98409b09,PASS
+F1-缺陷态转红,卷1@519307c 70 行缺陷态 → verify 转红（R3-主/R3-主-b/R3-主-need7 必红）·exit=4,rc=4 / R3 三断言红 / 20/25,"rc=4 / FAIL=['A1-主', 'Z-1-主', 'R3-主', 'R3-主-b', 'R3-主-need7'] / verify: 断言 20/25 PASS",PASS
+F1-零自愈,缺陷件 verify 跑前跑后 md5 相等（不再自动补行）,3c99c8b3 前后不变,3c99c8b3→3c99c8b3,PASS
+F2-V0判别力,V0 变异（verify 内写暂缓清单）→ V0 必红并点名漂移件,V0 FAIL / rc=4,V0 FAIL / rc=4,PASS
+F3-A8判别力,A8 真判据 rc==0；注入#8 SP3 单值篡改 → A8 转红（由注入表 9/9 覆盖）,转红=是,注入表 9/9 含「A8 锚面漂移」,PASS
