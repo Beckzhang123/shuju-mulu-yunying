@@ -1,0 +1,84 @@
+﻿S7序号,库,表,列,改前值,改后值,字段证据
+31,crm_gateway,tbl_rate_control,S5通道,MUL-223-M3 红线触发,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+34,crm_gateway,tbl_api_group,S5通道,MUL-223-M3 宿主不可证,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+36,crm_gateway,tbl_ip_api_relation_info,S5决策,暂缓（SP3单列）,新建L4（关系型配置）,SP3@af371f7 终裁结论=新建L4（关系型配置）
+36,crm_gateway,tbl_ip_api_relation_info,S5通道,MUL-223-M3 宿主不可证,F7 R-N14 关系型配置（不受②≥8 约束）,SP3@af371f7 终裁通道=F7 R-N14 关系型配置（不受②≥8 约束）
+36,crm_gateway,tbl_ip_api_relation_info,L4逻辑实体,,ip访问控制api关联表,SP3@af371f7 终裁L4=ip访问控制api关联表
+36,crm_gateway,tbl_ip_api_relation_info,L4在册性,未定,新建（本批）,SP3@af371f7 L4在册=新建（本批）
+36,crm_gateway,tbl_ip_api_relation_info,待办/前置条件,暂缓口径=SP3单列（未进增强轮）；终裁=暂缓（SP3单列）,S5 新建「ip访问控制api关联表」且本批仅本表承载（簇=1）→ R-A1 H2 新建实体首例，交人工,S7 decide() 模板随决策/通道层联动（S7_执行脚本.py@a102532）
+37,crm_gateway,tbl_ip_control_policy,S5通道,MUL-223-M3 红线触发,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+38,crm_gateway,tbl_rate_api_relation_info,S5决策,暂缓（SP3单列）,新建L4（关系型配置）,SP3@af371f7 终裁结论=新建L4（关系型配置）
+38,crm_gateway,tbl_rate_api_relation_info,S5通道,MUL-223-M3 宿主不可证,F7 R-N14 关系型配置（不受②≥8 约束）,SP3@af371f7 终裁通道=F7 R-N14 关系型配置（不受②≥8 约束）
+38,crm_gateway,tbl_rate_api_relation_info,L4逻辑实体,,流量控制api关联表,SP3@af371f7 终裁L4=流量控制api关联表
+38,crm_gateway,tbl_rate_api_relation_info,L4在册性,未定,新建（本批）,SP3@af371f7 L4在册=新建（本批）
+38,crm_gateway,tbl_rate_api_relation_info,待办/前置条件,暂缓口径=SP3单列（未进增强轮）；终裁=暂缓（SP3单列）,S5 新建「流量控制api关联表」且本批仅本表承载（簇=1）→ R-A1 H2 新建实体首例，交人工,S7 decide() 模板随决策/通道层联动（S7_执行脚本.py@a102532）
+44,scs_tds,seal_info,S5通道,MUL-223-M3 宿主不可证,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+45,db_uc_new,sys_dict,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+46,portal,por_dictionary_data,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+47,portal_02,por_dictionary_data,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+80,db_uc_scm,uc_user_brand,S5决策,挂靠在册L4,暂缓（SP3单列）,SP3@af371f7 终裁结论=暂缓（SP3单列）
+80,db_uc_scm,uc_user_brand,S5通道,宿主字段面可证（E4）·R-A21 T2挂靠,MUL-258 必改9 主语对照,SP3@af371f7 终裁通道=MUL-258 必改9 主语对照
+80,db_uc_scm,uc_user_brand,L4逻辑实体,用户组授权图片表,未定（S7 待定挂载）,R-N37 硬约束：SP3@af371f7 终裁L4 未给值 → 写未定态（禁字典序首项/众数/最近邻兜底）
+80,db_uc_scm,uc_user_brand,L4在册性,在册/前批已立,未定,SP3@af371f7 L4在册=未定
+80,db_uc_scm,uc_user_brand,待办/前置条件,S5 终裁「用户组授权图片表」在册；终裁通道=宿主字段面可证（E4）·R-A21 T2挂靠,暂缓口径=SP3单列（未进增强轮）；终裁=暂缓（SP3单列）,S7 decide() 模板随决策/通道层联动（S7_执行脚本.py@a102532）
+87,db_uc_new,sys_dict_dtl,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+99,portal,por_automate_dictionary,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+104,portal_02,por_automate_dictionary,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+108,db_uc_new,sys_favorite,S5决策,挂靠在册L4,暂缓（SP3单列）,SP3@af371f7 终裁结论=暂缓（SP3单列）
+108,db_uc_new,sys_favorite,S5通道,宿主字段面可证（E3）·R-A21 T2挂靠,MUL-258 必改9 主语对照,SP3@af371f7 终裁通道=MUL-258 必改9 主语对照
+108,db_uc_new,sys_favorite,L4逻辑实体,用户模式表,未定（S7 待定挂载）,R-N37 硬约束：SP3@af371f7 终裁L4 未给值 → 写未定态（禁字典序首项/众数/最近邻兜底）
+108,db_uc_new,sys_favorite,L4在册性,在册/前批已立,未定,SP3@af371f7 L4在册=未定
+108,db_uc_new,sys_favorite,待办/前置条件,S5 终裁「用户模式表」在册；终裁通道=宿主字段面可证（E3）·R-A21 T2挂靠,暂缓口径=SP3单列（未进增强轮）；终裁=暂缓（SP3单列）,S7 decide() 模板随决策/通道层联动（S7_执行脚本.py@a102532）
+114,app_dcp,dcp_mpush_sql_cfg,S5通道,MUL-223-M3 红线触发,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+115,app_dcp,dcp_system_description,S5通道,MUL-223-M3 宿主不可证,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+143,scs_scm,cp_apply_info,L4逻辑实体,供应商申请信息,未定（S7 待定挂载）,R-N37 硬约束：SP3@af371f7 终裁L4 未给值 → 写未定态（禁字典序首项/众数/最近邻兜底）
+143,scs_scm,cp_apply_info,L4在册性,在册/前批已立,未定,SP3@af371f7 L4在册=未定
+149,scs_scm,scm_dict,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+159,scs_cpp,base_operator_userinfo_dtl_20250321,S5通道,MUL-223-M3 红线触发,R-A42 时点副本·随主表同挂（MUL-258 必改7）,SP3@af371f7 终裁通道=R-A42 时点副本·随主表同挂（MUL-258 必改7）
+162,scs_cpp,biz_ap_change_main,L4逻辑实体,采购订单变更单主信息,未定（S7 待定挂载）,R-N37 硬约束：SP3@af371f7 终裁L4 未给值 → 写未定态（禁字典序首项/众数/最近邻兜底）
+162,scs_cpp,biz_ap_change_main,L4在册性,在册/前批已立,未定,SP3@af371f7 L4在册=未定
+165,scs_cpp,fmdm_dictionary_data,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+166,scs_cpp,fmdm_dictionary_type,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+171,scs_cpp,im_msg_config_receiving_record,S5通道,MUL-223-M3 红线触发,F2 无宿主转暂缓（R-A40第2层/R-N14）,SP3@af371f7 终裁通道=F2 无宿主转暂缓（R-A40第2层/R-N14）
+174,scs_master_data,fmdm_dictionary_type,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+176,mdm_db,ecommerce_brand_detail_mdm_relation,S5决策,暂缓（SP3单列）,新建L4（关系型配置）,SP3@af371f7 终裁结论=新建L4（关系型配置）
+176,mdm_db,ecommerce_brand_detail_mdm_relation,S5通道,MUL-223-M3 宿主不可证,F7 R-N14 关系型配置（不受②≥8 约束）,SP3@af371f7 终裁通道=F7 R-N14 关系型配置（不受②≥8 约束）
+176,mdm_db,ecommerce_brand_detail_mdm_relation,L4逻辑实体,,电商主数据品牌关系表,SP3@af371f7 终裁L4=电商主数据品牌关系表
+176,mdm_db,ecommerce_brand_detail_mdm_relation,L4在册性,未定,新建（本批）,SP3@af371f7 L4在册=新建（本批）
+176,mdm_db,ecommerce_brand_detail_mdm_relation,待办/前置条件,暂缓口径=SP3单列（未进增强轮）；终裁=暂缓（SP3单列）,S5 新建「电商主数据品牌关系表」且本批仅本表承载（簇=1）→ R-A1 H2 新建实体首例，交人工,S7 decide() 模板随决策/通道层联动（S7_执行脚本.py@a102532）
+179,scs_master_data,fmdm_dictionary_data,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+180,scs_master_data,md_dict,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+187,scs_master_data,org_organ_business_company_region,S5通道,宿主字段面可证（E2）·R-A21 T2挂靠,R-A39 判别性复核（MUL-258 必改8）,SP3@af371f7 终裁通道=R-A39 判别性复核（MUL-258 必改8）
+188,scs_scm,org_organ_business_company_region,S5通道,宿主字段面可证（E2）·R-A21 T2挂靠,R-A39 判别性复核（MUL-258 必改8）,SP3@af371f7 终裁通道=R-A39 判别性复核（MUL-258 必改8）
+198,db_scm,bas_dict,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+199,db_scm,cps_dict,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+209,scs_qms,bas_dict,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+214,scs_qms,im_msg_config_receiving_record,S5通道,MUL-223-M3 红线触发,F2 无宿主转暂缓（R-A40第2层/R-N14）,SP3@af371f7 终裁通道=F2 无宿主转暂缓（R-A40第2层/R-N14）
+217,scs_qms,sis_dict,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+234,scs_store_inspection,sis_dict,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+252,scs_store_inspection,bas_dict,S5通道,MUL-223-M3 宿主不可证,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+254,scs_ssp,im_msg_config_receiving_record,S5通道,MUL-223-M3 红线触发,F2 无宿主转暂缓（R-A40第2层/R-N14）,SP3@af371f7 终裁通道=F2 无宿主转暂缓（R-A40第2层/R-N14）
+255,scs_ssp,ssp_dict,S5通道,宿主字段面可证（R22）·R-A21 T2挂靠,R-A40第2层 T2挂靠（MUL-258 必改9 证据重写）,SP3@af371f7 终裁通道=R-A40第2层 T2挂靠（MUL-258 必改9 证据重写）
+255,scs_ssp,ssp_dict,待办/前置条件,S5 终裁「供应商信息」在册；终裁通道=宿主字段面可证（R22）·R-A21 T2挂靠,S5 终裁「供应商信息」在册；终裁通道=R-A40第2层 T2挂靠（MUL-258 必改9 证据重写）,S7 decide() 模板随决策/通道层联动（S7_执行脚本.py@a102532）
+260,db_uc_scm,uc_project,S5决策,挂靠在册L4,暂缓（SP3单列）,SP3@af371f7 终裁结论=暂缓（SP3单列）
+260,db_uc_scm,uc_project,S5通道,宿主字段面可证（E1）·R-A21 T2挂靠,MUL-258 必改9 主语对照,SP3@af371f7 终裁通道=MUL-258 必改9 主语对照
+260,db_uc_scm,uc_project,L4逻辑实体,开关改店执行项目基础信息,未定（S7 待定挂载）,R-N37 硬约束：SP3@af371f7 终裁L4 未给值 → 写未定态（禁字典序首项/众数/最近邻兜底）
+260,db_uc_scm,uc_project,L4在册性,在册/前批已立,未定,SP3@af371f7 L4在册=未定
+260,db_uc_scm,uc_project,待办/前置条件,S5 终裁「开关改店执行项目基础信息」在册；终裁通道=宿主字段面可证（E1）·R-A21 T2挂靠,暂缓口径=SP3单列（未进增强轮）；终裁=暂缓（SP3单列）,S7 decide() 模板随决策/通道层联动（S7_执行脚本.py@a102532）
+261,outside_interface_db,base_code_dict,S5通道,MUL-223-M3 红线触发,F9 R-N14字典类·缺宿主L4（写明细）,SP3@af371f7 终裁通道=F9 R-N14字典类·缺宿主L4（写明细）
+264,outside_interface_db,taobao_exchange_consign,L4逻辑实体,一单多包裹信息（售后业务）,未定（S7 待定挂载）,R-N37 硬约束：SP3@af371f7 终裁L4 未给值 → 写未定态（禁字典序首项/众数/最近邻兜底）
+264,outside_interface_db,taobao_exchange_consign,L4在册性,在册/前批已立,未定,SP3@af371f7 L4在册=未定
+265,outside_interface_db,sysmgt_authorization,S5通道,MUL-223-M4 上游否决回退（R-N12 段3）,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+266,outside_interface_db,sysmgt_privilege,S5通道,MUL-223-M4 上游否决回退（R-N12 段3）,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+267,outside_interface_db,sysmgt_resource_category,S5通道,MUL-223-M4 上游否决回退（R-N12 段3）,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+268,outside_interface_db,sysmgt_user,S5通道,MUL-223-M4 上游否决回退（R-N12 段3）,R-N14 单表单例三条件（MUL-258 必改5）,SP3@af371f7 终裁通道=R-N14 单表单例三条件（MUL-258 必改5）
+271,outside_interface_db,platform_push_message,S5决策,T6·降 T2 挂靠,新建L3+新建L4,lead MUL-313 必改表＋SP3@af371f7 序206（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+271,outside_interface_db,platform_push_message,S5通道,S5_T6回炉·降 T2 挂靠,N1 R-A43 业务流转证据→随表新建 L3/L4（lead v2）,lead MUL-313 必改表＋SP3@af371f7 序206（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+271,outside_interface_db,platform_push_message,L4逻辑实体,卡片推送记录信息,平台消息推送记录信息,lead MUL-313 必改表＋SP3@af371f7 序206（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+271,outside_interface_db,platform_push_message,L4在册性,在册/前批已立,新建（本批）,lead MUL-313 必改表＋SP3@af371f7 序206（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+271,outside_interface_db,platform_push_message,待办/前置条件,S5 终裁「卡片推送记录信息」在册；终裁通道=S5_T6回炉·降 T2 挂靠,弱簇 2 表；R-A1 H3 弱簇新建，交人工,lead MUL-313 必改表＋SP3@af371f7 序206（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+272,outside_interface_db,platform_push_message_history,S5决策,T6·降 T2 挂靠；表级移出清单→暂缓（归档副本(R-A36①)）,新建L3+新建L4,lead MUL-313 必改表＋SP3@af371f7 序215（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+272,outside_interface_db,platform_push_message_history,S5通道,S5_T6回炉·降 T2 挂靠,N1 R-A42 时点副本随主表新建 L3/L4（lead v2）,lead MUL-313 必改表＋SP3@af371f7 序215（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+272,outside_interface_db,platform_push_message_history,L4逻辑实体,卡片推送记录信息,平台消息推送记录信息,lead MUL-313 必改表＋SP3@af371f7 序215（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+272,outside_interface_db,platform_push_message_history,L4在册性,在册/前批已立,新建（本批）,lead MUL-313 必改表＋SP3@af371f7 序215（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
+272,outside_interface_db,platform_push_message_history,待办/前置条件,暂缓口径=T6回炉登记；终裁=T6·降 T2 挂靠；表级移出清单→暂缓（归档副本(R-A36①)）,弱簇 2 表；R-A1 H3 弱簇新建，交人工,lead MUL-313 必改表＋SP3@af371f7 序215（33f3502 MUL-307v2 N1 终局；T6判定@da0239b 行8 锚 1f2f91b 已被纠正，不适用）
