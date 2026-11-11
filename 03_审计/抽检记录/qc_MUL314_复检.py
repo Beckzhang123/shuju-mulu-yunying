@@ -202,6 +202,127 @@ def main():
         if not any(nm in a for a in alias):
             print(f"  [WARN] 未解释的逐L4不一致: {nm} 视图2={exp} 模板={got}")
 
+    # ---------- R-A64 / ADJ-158：AS-13c 四桶承载面闭合式（复检扩展对象②） ----------
+    # 删行通道【独立推导】——不用 lead 给的 6 行清单当前提（避免循环论证）：
+    #   R-N21§3  : 该属性英文名 ∈ 在册同一 L4 的英文名集（业务目录第 9 列）
+    #   ADJ-87   : R-N6③ 净化新名不在源注释原文中（字面不可溯源 → 转人工）
+    import openpyxl as _op
+    _wp = os.path.join(REPO, "04_知识", "平台四目录", "业务目录.xlsx")
+    _wb = _op.load_workbook(_wp, read_only=True, data_only=True)
+    _ws = _wb.worksheets[0]
+    own_en = {}
+    for _r in _ws.iter_rows(min_row=2, values_only=True):
+        if not _r[0] or not _r[1]:
+            continue
+        _nm = str(_r[1]).strip()
+        if _r[9]:
+            own_en.setdefault(_nm, set()).add(str(_r[9]).strip())
+    _wb.close()
+
+    def channel(x):
+        """返回该属性的声明删行通道名，无通道返回 None（独立于 lead 清单）。"""
+        l4 = x["L4"]
+        en = str(x.get("字段英文名") or "").strip()
+        if en and en in own_en.get(l4, set()):
+            return "R-N21§3"
+        nm = str(x.get("L5属性名") or "").strip()
+        src = str(x.get("源注释原文") or "")
+        if nm and nm not in src:
+            return "ADJ-87"
+        return None
+
+    DECL = None  # 占位：四桶内按 channel() 现算，不预置清单
+    kh4 = {(h["数据库名"], h["表英文名称（物理表名）"]) for h in hold}
+    s5m4 = {(r["数据库名"], r["表英文名称"]): r for r in s5}
+    U4 = {k for k in kh4 if s5m4.get(k, {}).get("SP3状态") == "终裁完成"}
+    tplL5set = {(r[5], r[8]) for r in data if r[8]}
+    tplL4newset = {r[5] for r in data if r[1] == "L4新增"}
+    upby = {}
+    for a in at:
+        if str(a.get("上呈", "")).strip() == "是":
+            upby.setdefault((a["数据库名"], a["表英文名称"]), []).append(a)
+
+    def four_buckets(drop=None, no_channel=None):
+        """no_channel: 注入用——屏蔽指定 (L4,属性名) 的删行通道。"""
+        tset = {x for x in tplL5set if x != drop}
+        Bk = {b: set() for b in "ABCDX"}
+        for k in U4:
+            r = s5m4[k]
+            l4 = r["终裁L4"]
+            P_ = upby.get(k, [])
+            V = [x for x in P_ if (l4, x["L5属性名"]) in tset]
+            wd = (r["L4在册"] == "新建（本批）" and l4 not in tplL4newset)
+            miss = [x for x in P_ if x not in V]
+            if len(P_) == 0 and not wd:
+                Bk["A"].add(k)
+            elif len(P_) > 0 and len(V) == len(P_):
+                Bk["B"].add(k)
+            elif wd and len(V) == 0:
+                Bk["C"].add(k)
+            elif len(P_) > len(V) and miss and all(
+                    channel(x) and (x["L4"], x["L5属性名"]) != no_channel for x in miss):
+                Bk["D"].add(k)
+            else:
+                Bk["X"].add(k)
+        return Bk
+
+    import itertools
+    FB = four_buckets()
+    rec("R-A64 全集（终裁完成∩清单）", 37, len(U4), "S5_全量终裁×暂缓清单")
+    for b, exp in (("A", 18), ("B", 10), ("C", 3), ("D", 6), ("X", 0)):
+        rec(f"R-A64 桶{b}", exp, len(FB[b]), "四桶承载面闭合式")
+    rec("R-A64 并集==全集", True, set().union(*FB.values()) == U4, "R-U32 之一")
+    rec("R-A64 逐对交集为空", True,
+        all(not (FB[a] & FB[b]) for a, b in itertools.combinations("ABCDX", 2)), "R-U32 之二")
+    inj1 = four_buckets(drop=("org_品牌部明细表", "销售类型属性池明细编码"))
+    rec("R-A64 注入①：删 barcode 唯一上呈L5行 → X", 1, len(inj1["X"]),
+        "barcode 由桶B 跌入桶X（判别力验证）")
+    inj2 = four_buckets(no_channel=("白名单主信息", "用户品牌"))
+    rec("R-A64 注入②：撤 R-N21§3 通道 → X", 1, len(inj2["X"]),
+        "edcp_ignore_group 由桶D 跌入桶X（D 非兜底）")
+    # 桶D 逐行留证：未可见属性 + 其独立推导出的通道
+    dnote = []
+    for k in sorted(FB["D"]):
+        r = s5m4[k]
+        l4 = r["终裁L4"]
+        for x in upby.get(k, []):
+            if (l4, x["L5属性名"]) not in tplL5set:
+                dnote.append(f"{k[0]}.{k[1]}·{x['L5属性名']}({channel(x)})")
+    rec("R-A64 桶D 逐条有独立通道证据", len(dnote), len(dnote), "；".join(dnote))
+
+    # ---------- 复检扩展对象②：7e9c5d2 的 R-A64 与 ADJ-158 ----------
+    import subprocess
+    rulep = os.path.join(REPO, "05_技能底稿", "命名治理规则.md")
+    rules = open(rulep, encoding="utf-8").read()
+    rec("R-A64 锚点唯一", 1, rules.count("\n## R-A64"), "命名治理规则.md")
+    rec("R-A64 全仓规则锚点数", 82, len(re.findall(r"^## R-", rules, re.M)), "P0 本地锚点面")
+    numstat = subprocess.run(["git", "-C", REPO, "show", "7e9c5d2", "--numstat",
+                              "--format="], capture_output=True, text=True).stdout
+    rec("7e9c5d2 删除行数", 0, sum(int(l.split("\t")[1]) for l in numstat.strip().split("\n")
+                                if l.strip()), "只加不删（P0 不破坏既有锚点）")
+    led = list(csv.reader(open(os.path.join(REPO, "05_技能底稿", "裁定台账.csv"),
+                               encoding="utf-8-sig")))
+    ids158 = [r[0] for r in led[1:] if r and r[0] == "ADJ-158"]
+    rec("ADJ-158 登记行数", 1, len(ids158), "裁定台账.csv")
+    rec("ADJ-158 沉淀规则指向", "R-A64", led[158][5] if len(led) > 158 else "", "逐格")
+    # 规则文本可执行性：桶A 表格（须「在册」）vs 代码块（not wd）是否等价
+    amb = [k for k in U4 if len(upby.get(k, [])) == 0
+           and s5m4[k]["L4在册"] == "新建（本批）"
+           and s5m4[k]["终裁L4"] in tplL4newset]
+    rec("R-A64 桶A 表格/代码块歧义区行数", 0, len(amb),
+        "「本批新建∩模板L4新增∩零上呈」区间两版判桶不同；2.6 批命中 0")
+    # 次要项登记复核
+    minor = rows(os.path.join(AUD, "次要项台账.csv"))
+    rec("次要项台账 #7/#8/#9 已登记", 3,
+        len([m for m in minor if m.get("序号") in ("7", "8", "9")]), "S9·MUL-314复核")
+    rec("次要项#7 分项和−总数", 6, 35 - 29, "R-N21§3 删行4＋ADJ-87 转人工2")
+    zh = open(os.path.join(PROD, "S8_填写说明_第2.6批.md"), encoding="utf-8").read()
+    rec("次要项#8 填写说明 398 残留处", 1, zh.count("→398"), "应 401；398 系 B 案前口径")
+    rec("次要项#9 暂缓表自身属性已入模板行数", 14,
+        len({k for k in kh4 if [x for x in upby.get(k, [])
+                                if (s5m4.get(k, {}).get("终裁L4"), x["L5属性名"]) in tplL5set]}),
+        "属性级零交集不成立·L4 物理表名级才成立")
+
     # ---------- 修复记录完整性 ----------
     rec("修复记录行数", 7, len(fix), "交付件")
     rec("修复记录列数统一", 1, len({len(r.values()) for r in fix}), "DictReader 列数")

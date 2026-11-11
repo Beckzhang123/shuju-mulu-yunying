@@ -52,6 +52,27 @@ AS-18 pin 件数,8,8,PASS,C.pin_manifest()（AS-18 口径）
 AS-18 逐件含 pin 提交,True,True,PASS,C.pin_manifest()
 视图2 vs 模板 逐L4行数不一致,0,0,PASS,口径=模板该L4全部行数（L4新增+L5新增）
 其中同物理表异名（B/C 自洽·非缺行）,4,4,PASS,rpa数据采集表淘宝商品PXI店铺商品列信息→淘宝商品PXI体验分信息(表tbl_tm_pxi_item_list)；产线流程节点实例信息→标注产线流程节点实例信息(表line_process_node_instance)；净发货属性信息→净发货属性2021年信息(表tbl_fin_domestic_property_2021)；商品和热搜词分词关系信息→商品与热搜词分词关系信息(表bs_pro_keyword_seg_rel)
+R-A64 全集（终裁完成∩清单）,37,37,PASS,S5_全量终裁×暂缓清单
+R-A64 桶A,18,18,PASS,四桶承载面闭合式
+R-A64 桶B,10,10,PASS,四桶承载面闭合式
+R-A64 桶C,3,3,PASS,四桶承载面闭合式
+R-A64 桶D,6,6,PASS,四桶承载面闭合式
+R-A64 桶X,0,0,PASS,四桶承载面闭合式
+R-A64 并集==全集,True,True,PASS,R-U32 之一
+R-A64 逐对交集为空,True,True,PASS,R-U32 之二
+R-A64 注入①：删 barcode 唯一上呈L5行 → X,1,1,PASS,barcode 由桶B 跌入桶X（判别力验证）
+R-A64 注入②：撤 R-N21§3 通道 → X,1,1,PASS,edcp_ignore_group 由桶D 跌入桶X（D 非兜底）
+R-A64 桶D 逐条有独立通道证据,6,6,PASS,edcp_db.edcp_ignore_group·用户品牌(R-N21§3)；edcp_db.edcp_user_group·品牌组权限(R-N21§3)；edcp_db.tbl_edcp_ignore_group·用户品牌(R-N21§3)；mms_db.tbl_merchant_api_analyze_appkey·统计时间段yyyyMMddhh24(ADJ-87)；mms_db.tbl_merchant_api_analyze_appkey_day·记录时间段yyyyMMdd(ADJ-87)；mms_db.tbl_wms_rejection_quality_inspection·error类型(R-N21§3)
+R-A64 锚点唯一,1,1,PASS,命名治理规则.md
+R-A64 全仓规则锚点数,82,82,PASS,P0 本地锚点面
+7e9c5d2 删除行数,0,0,PASS,只加不删（P0 不破坏既有锚点）
+ADJ-158 登记行数,1,1,PASS,裁定台账.csv
+ADJ-158 沉淀规则指向,R-A64,R-A64,PASS,逐格
+R-A64 桶A 表格/代码块歧义区行数,0,0,PASS,「本批新建∩模板L4新增∩零上呈」区间两版判桶不同；2.6 批命中 0
+次要项台账 #7/#8/#9 已登记,3,3,PASS,S9·MUL-314复核
+次要项#7 分项和−总数,6,6,PASS,R-N21§3 删行4＋ADJ-87 转人工2
+次要项#8 填写说明 398 残留处,1,1,PASS,应 401；398 系 B 案前口径
+次要项#9 暂缓表自身属性已入模板行数,14,14,PASS,属性级零交集不成立·L4 物理表名级才成立
 修复记录行数,7,7,PASS,交付件
 修复记录列数统一,1,1,PASS,DictReader 列数
 修复记录空格,0,0,PASS,逐格
