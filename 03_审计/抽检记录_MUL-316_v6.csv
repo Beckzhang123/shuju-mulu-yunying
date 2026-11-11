@@ -1,0 +1,24 @@
+﻿检查项,取证方式,实测（脚本现写）,结论
+A0 交付 commit 本容器可取证,git cat-file -e ×3,83ffb2e/519307c/311777b 可达=True,PASS
+机械·行数对账,openpyxl/csv 现读 83ffb2e blob,L3=2（应2）｜卷1=84（应84，L4 4+L5 80）｜卷2=128（应128）｜暂缓清单=223（应223）,PASS
+R1·对齐句 3/3,grep 子串 '承载面待定·随 S5 v3 落位',"命中 3/3 行（序['18', '38', '71']）",PASS
+R1·清单处置类≠暂缓,逐行取 清单处置类,=承载面待定·S5 定向 3/3；=暂缓 0,PASS
+R1·原文回填纯度,difflib 对 7bfed20 同位行做 opcode 分析,三行差异全为 insert（无 replace/delete）=True,PASS
+R2·序8 依据锚,子串判定 行处置+依据规则,519307c 命中=True｜206/215 写实=True｜1f2f91b 仍作活锚=False,PASS
+R2·SP3@519307c 序206/215 实证,读 519307c 钉版 blob,206=新建L3+新建L4(L4=平台消息推送记录信息)；215=新建L3+新建L4(L4=平台消息推送记录信息),PASS
+R2·N7/B0 口径分注不并写,序8 三列 grep '53',含 53 的列=无,PASS
+R3·既存 70 行零旁损,逐格 diff vs 519307c blob,基线 70 行 差异格数=0,PASS
+R3·12 L5 行内容=311777b 钉版,逐字段比对 7 列,不符 [],PASS
+B语义·L5 主语/字段源对位,S1 注释补全 逐字段回核,12 行中不符 0（[]）,PASS
+R3·上游「新建」全集 ⊆ 卷1 行集,SP3 终裁结论 startswith 新建,"全集 7 表，缺 3：['ecommerce_brand_detail_mdm_relation', 'tbl_ip_api_relation_info', 'tbl_rate_api_relation_info']｜仅 N1 通道缺 0",ATTENTION
+R3·移出暂缓 序82-94 留痕,diff vs 519307c,"变更 26 格；涉及列=['原因说明', '后续承接']；序号=['82', '83', '84']..",PASS
+机械·包内三件==批次产物,git show 双路取 blob 求 md5,L3变更申请_第2.3批.xlsx:2987d81b==2987d81b=True; L4L5变更申请_第2.3批_卷1.xlsx:649918eb==649918eb=True; L4L5变更申请_第2.3批_卷2.xlsx:91c8c120==91c8c120=True,PASS
+机械·md5清单 2.3 三行,清单值 vs 包内实算,L3变更申请_第2.3批.xlsx:一致; L4L5变更申请_第2.3批_卷1.xlsx:一致; L4L5变更申请_第2.3批_卷2.xlsx:一致,PASS
+机械·自证断言数 == 脚本 cert() 数,AST 计数 vs 自证件 PASS 行,脚本 22 条；自证 PASS 22；硬编码 ok=True 1 条 ['True'],PASS
+C全局·S7 状态 vs 卷1 立行,交集比对 表名,"卷1 立 L4 行但 S7 非建议挂载：[('platform_push_message_history', '暂缓·不进本批')]",ATTENTION
+可失败性·B3 断言（本席独立注入）,暂缓清单序18 清单处置类 置回「暂缓」后 verify,B3-主-rest 转红=是（22→21 PASS）,PASS
+可失败性·A1/Z-1（本席独立注入）,卷1 删 platform_push_message L4 行后 verify,A1-主+Z-1-主 转红=是（22→20 PASS）,PASS
+可失败性·R3-主 主路径,将卷1 还原为 519307c 的 70 行缺陷态后跑 verify,脚本自动复入补回 84 行并报 22/22 PASS —— R3-主 在主路径不可能失败（复入段先于断言且无 mode 护栏）,FAIL
+verify 零写契约,干净 84 行态 vs 70 行态各跑一次 verify 并比对产物 md5,干净态零写（md5 不变）；缺行态写盘 70→84 行（脚本第319行注释称「verify/inject 下均为零写 noop」不成立）,FAIL
+A8 断言恒真,篡改 SP3@519307c 一处判定值后跑 verify,A8 仍 PASS，全表仍 22/22 —— A8 硬编码 ok=True，无判别力，却计入 22 条,FAIL
+机械·双跑幂等,apply 二次，卷1/清单/判定/移出 md5 前后比,卷1 649918eb→649918eb；清空 5c9b1971→5c9b1971；判定 ac809b06→ac809b06；移出 32264f60→32264f60（相等）,PASS
