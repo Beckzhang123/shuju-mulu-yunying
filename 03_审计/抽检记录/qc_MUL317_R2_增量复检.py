@@ -170,12 +170,20 @@ rec("A5 越权事故闭环", "aebde3b 已无历史引用；重做 commit 不含 
 # ── N1 观察项：R-A60 理由前提与 S0 文档 ==──
 s0 = txt(commit, f"{PROD}/S0_域包锚定说明.md")
 s0_inherit = "沿袭2.2批 | 9" in s0.replace(" ", " ")
-rec("N1 观察项 R-A60 措辞前提", "理由「无跨批同名表比对场景」须与 S0 继承登记一致",
-    f"S0 文档含「沿袭2.2批 9」={s0_inherit}；对照件 R-A60 理由含「无跨批同名表比对场景」="
-    f"{'无跨批同名表比对场景' in (cmp_rows.get('R-A60') or {}).get('不适用理由','')}",
-    "WARN",
-    "判为措辞/粒度（该 9 张同实例、按 R-N1 沿袭；R-A60 诞生 20:40 晚于 S0 决策 19:25，"
-    "未触发判定成立）；建议下轮按 R-N36 同款「实际触发过但晚生」措辞精确化，不阻塞本轮")
+# R-A60 理由事实核查：2.5 与 2.2 批 (库,表) 交集 9 张＋S0 文档「沿袭2.2批 9」
+def keys(c, p):
+    return {(r["数据库名"], r["表英文名称"]) for r in rows_at(c, p)}
+inter = keys(commit, f"{PROD}/S2_表画像.csv") & keys("8f6f482", "20261109_第2.2批_跨域挂载/产物/S2_表画像.csv")
+s0_inherit = "沿袭2.2批 | 9" in s0
+a60_reason = (cmp_rows.get("R-A60") or {}).get("不适用理由", "")
+claims_none = "无跨批同名表比对场景" in a60_reason
+rec("B6 R-A60 理由事实核查", "不适用理由的事实前提须与本批实物一致",
+    f"2.5∩2.2 (库,表) = {len(inter)} 张（全 etcloud）；S0 文档「沿袭2.2批 9」={s0_inherit}；"
+    f"R-A60 理由称「无跨批同名表比对场景」={claims_none}",
+    "FAIL" if (len(inter) > 0 and s0_inherit and claims_none) else "PASS",
+    "同 commit 实物证伪：9 张跨批同名表（etcloud，2.5 与 2.2 同实例 财务系统部_10_250_21_75）"
+    "经 S0 沿袭处置（S0_域包锚定说明.md:86）；R-A60 诞生 3aa89ca@11-10 20:40 晚于该决策 1d37c4f@19:25，"
+    "结论「未引用」成立但**理由前提事实错**——应照 R-N36 同款写「本批确有 9 张跨批同名表，按 R-N1/R-A9 沿袭，规则晚生未以规则号引用」")
 
 with open(os.path.join(REPO, "03_审计/抽检记录_MUL-317_R2.csv"), "w",
           encoding="utf-8-sig", newline="") as f:
