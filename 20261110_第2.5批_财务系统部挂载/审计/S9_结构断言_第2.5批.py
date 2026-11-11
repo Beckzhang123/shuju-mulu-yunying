@@ -50,26 +50,30 @@ def rows(p):
     return list(csv.DictReader(open(p, encoding="utf-8-sig")))
 
 
-# ── AS-18 规则引用闭合（MUL-305 分母现算；MUL-317 区间双锚钉死＋引用面扩至审计件＋逐条理由落盘） ──
+# ── AS-18 规则引用闭合（MUL-305 分母现算；MUL-317 区间双锚＋引用面全载体；MUL-322 实例化＋成员化） ──
 # 断言库定义（05_技能底稿/断言库/README.md AS-18）：区间内新增的每个 R-xx，须被交付件引用或逐条
-# 写明不适用理由，违例数==0。MUL-317 判据修正：区间两端钉死（--pin 批起锚 8fea29c／--head-ref
-# 本批交付锚 8f6f482），禁浮 HEAD——519307c 较 8f6f482 多出的 R-A62/R-A63/R-N38/R-N39/R-U41/
-# R-U42/R-U43 属 2.6 批区间，归 2.6 批 AS-18 管（浮 HEAD 会把 need 从 15 涨到 22＝判据面错锚，
-# 实测复现）；引用面 R2（QC B1 必改#1）改为全载体自动反推：批内 .py/.csv/.md 全递归、命中即入面、
-# 逐文件报计数（禁手工枚举「扫哪些文件」——QC 复检实证手工清单 7 件 0 命中而全载体 72 件命中 3 条，
-# 系统性盲区）；防自指剔除＝判据件自身＋AS-18 自身输出 3 件＋本轮修复记录；另扫 03_审计 修复记录
-# MUL-275/286（对齐 QC 复检口径）。R-U43 报成员。
+# 写明不适用理由，违例数==0。区间两端钉死（--pin 批起锚 8fea29c／--head-ref 本批交付锚 8f6f482），
+# 禁浮 HEAD——519307c 较 8f6f482 多出的 R-A62/R-A63/R-N38/R-N39/R-U41/R-U42/R-U43 属 2.6 批区间
+# （浮 HEAD 实测 need 15→22＝判据面错锚）。R3（QC 15d66ad G3）：need 改「规则文件×标题行」实例报
+# ——禁 setdefault 同号合并，R-U30 跨文件同号异义／R-A61 同文件主条＋增补条各自分行、标题并列
+#（钉区间实测：实例 17／唯一 ID 15／多实例 {R-U30: 2 条语义不同, R-A61: 2 条}）；R-U43 报成员不报
+# 基数：引用位置逐条「文件:行号」。引用面 R2：全载体自动反推——批内 .py/.csv/.md 全递归、命中即入面
+#（QC 15d66ad G1 实证手工清单 0 命中而全载体命中 3 条＝系统性盲区）；防自指剔除＝判据件自身＋
+# AS-18 自身输出 3 件＋本轮修复记录；批外 03_审计 不入面（修复记录_MUL-286 系 AS-18 建账轮违例
+# 清单转录件，入面即 15 条全「命中」＝「因未引用而被引用」恒绿循环，R-U38 防自指）。
 SELF_FILES = {"S9_结构断言_第2.5批.py", "S9_结构断言_第2.5批.csv", "S9_AS18_规则全集对照.csv",
               "S9_产物md5_第2.5批.csv", "修复记录_MUL-318.csv"}
 RULE_RE = re.compile(r"^(?:#+\s*)?(?:【)?(R-[A-Z]+\d+)")
 RULE_FILES = ["05_技能底稿/命名治理规则.md", "05_技能底稿/通用执行纪律.md"]
 
 
-def rule_titles_at(commit):
-    """git show <commit>:两规则文件 → {规则号: 首个标题}（标题行解析，幂等）。"""
+def rule_instances_at(commit):
+    """git show <commit>:两规则文件 → {文件: [(行号, 规则号, 标题)]}（标题行级实例，禁同号合并——
+    QC G3：跨文件同号异义／同文件主条＋增补条各自成实例）。"""
     out = {}
     for f in RULE_FILES:
-        for ln in C.git_bytes((commit, f)).decode("utf-8").splitlines():
+        lst = []
+        for i, ln in enumerate(C.git_bytes((commit, f)).decode("utf-8").splitlines(), 1):
             m = RULE_RE.match(ln)
             if not m:
                 continue
@@ -77,7 +81,8 @@ def rule_titles_at(commit):
             seg = re.split(r"】", ln, 1)[0]
             seg = re.sub(r"^#+\s*", "", seg).strip().lstrip("【").strip()
             seg = re.sub(r"^" + re.escape(rid) + r"\s*", "", seg).strip().strip(" ·—-：:")
-            out.setdefault(rid, seg or "（标题未解析）")
+            lst.append((i, rid, seg or "（标题未解析）"))
+        out[f] = lst
     return out
 
 
@@ -87,8 +92,10 @@ def as18_evaluate(cited, need):
     return miss, bool(need) and not miss
 
 
-# MUL-317：本批区间新增规则数（8fea29c..8f6f482 双锚实算）；前提集计数入 verdict，防分母漂移（R-U34）
-N_EXPECT = 15
+# MUL-322 R3：本批区间新增规则实例数（8fea29c..8f6f482 双锚实算·实例＝规则文件×标题行）；
+# 前提集计数入 verdict 防分母漂移（R-U34）——实测实例 17（唯一 ID 15：R-U30 两文件各一／
+# R-A61 主条＋增补各一），禁按规则号聚合吞并同号异义。
+N_EXPECT = 17
 
 # MUL-317：仍未被引用规则的逐条不适用理由——两段式「该规则管什么；本批为何未以规则号触发/引用」，
 # 禁「不适用」「本批无此场景」类无信息量措辞（六问契约②⑤）；时点证据＝各规则诞生 commit 实测。
@@ -113,12 +120,27 @@ def _solid(reason):
     return bool(reason) and len(reason) >= 60 and "；" in reason and "管" in reason
 
 
-def as18_judge(need, cited, na_reg):
-    """MUL-317 评估器 → (缺, 弱理由, 是否过)。
-    过＝前提集计数命中 N_EXPECT（R-U34 空集恒绿防）且每条「已引用或两段式理由」（R-U38）。"""
-    miss = [x for x in need if x not in cited and x not in na_reg]
-    weak = [x for x in need if x not in cited and x in na_reg and not _solid(na_reg[x])]
-    return miss, weak, len(need) == N_EXPECT and not miss and not weak
+def na_reason(fname, rid, title):
+    """逐实例不适用理由（QC G3 同号异义可见：同号第二实例禁与主条共用一段理由）。
+    钉死区间 8fea29c..8f6f482 下同号实例恰两处：R-U30 两文件各一／R-A61 主条＋增补各一。"""
+    if rid == "R-U30" and fname == RULE_FILES[1]:
+        return ("管执行席参考值的计数口径声明（表名级≠实例行级）；本批 L5 计数即按实例行口径现算"
+                "（AS-21 多重集／AS-24 实例行==字段源上呈在库实测），口径本体已满足，规则系 MUL-257 R2 "
+                "沉淀（cab1af1 18:23）晚于断言件判据冻结，边界④无回溯补引通道，后续轮按规则号引用")
+    if rid == "R-A61" and title.startswith("增补"):
+        return ("管改件后的凭证行刷新归属（谁改件谁刷行·禁止面收窄·ADJ-131④ 增补）；本批包级凭证由 "
+                "S8 刷新件在内容静止后统一刷新（与 R-U33 同工序在库实测），本批无禁止面收窄场景；增补条"
+                "与主条同号同窗沉淀（794346a 20:46），依据列未回填规则号即冻结（边界④禁动产物），后续轮按规则号引用")
+    return AS18_NA.get(rid)
+
+
+def as18_judge(insts, cited, na_lookup):
+    """MUL-317/MUL-322 评估器 → (缺实例, 弱理由实例, 是否过)。
+    过＝实例数命中 N_EXPECT（R-U34 空集恒绿防）且每实例「已引用或两段式理由」（R-U38）。"""
+    miss = [x for x in insts if x[2] not in cited and na_lookup(x[0], x[2], x[3]) is None]
+    weak = [x for x in insts if x[2] not in cited and na_lookup(x[0], x[2], x[3]) is not None
+            and not _solid(na_lookup(x[0], x[2], x[3]))]
+    return miss, weak, len(insts) == N_EXPECT and not miss and not weak
 
 
 def main():
@@ -215,11 +237,26 @@ def main():
     bad17 = [r for r in s5 if r["L4在册"] == "在册" and "T5 新建" in r["终裁通道"]]
     asm("AS-17", "结论标签互斥（在册行不得标 T5 新建）", not bad17, f"违例 {len(bad17)}")
 
-    # AS-18 规则引用闭合（MUL-317：区间双锚 8fea29c..8f6f482＋显式引用面＋四数并报＋逐条理由落盘）
+    # AS-18 规则引用闭合（MUL-317：区间双锚 8fea29c..8f6f482＋全载体引用面；MUL-322 R3：实例化＋成员化）
     PIN = sys.argv[sys.argv.index("--pin") + 1] if "--pin" in sys.argv else "8fea29c"
     HEADR = sys.argv[sys.argv.index("--head-ref") + 1] if "--head-ref" in sys.argv else "8f6f482"
-    rules_head = rule_titles_at(HEADR)
-    need = sorted(rules_head.keys() - rule_titles_at(PIN).keys())
+    inst_head = rule_instances_at(HEADR)
+    pin_rids = {x[1] for f in RULE_FILES for x in rule_instances_at(PIN)[f]}
+    # R3（QC 15d66ad G3 禁 setdefault 同号合并）：实例＝规则文件×标题行——R-U30 跨文件同号异义／
+    # R-A61 同文件主条＋增补条各自成行、标题并列（实测实例 17／唯一 ID 15）
+    need_inst = [(f, ln, rid, ttl) for f in RULE_FILES for ln, rid, ttl in inst_head[f]
+                 if rid not in pin_rids]
+    uniq = sorted({rid for _f, _ln, rid, _ttl in need_inst})
+    multi = list(dict.fromkeys(rid for _f, _ln, rid, _ttl in need_inst
+                               if sum(1 for x in need_inst if x[2] == rid) > 1))
+
+    def _multi_label(rid):
+        n = sum(1 for x in need_inst if x[2] == rid)
+        nf = len({x[0] for x in need_inst if x[2] == rid})
+        return f"{rid}: {n} 条" + ("语义不同" if nf > 1 else "")
+
+    multi_fmt = ", ".join(_multi_label(r) for r in multi)
+    print(f"[AS-18] 区间新增实例 {len(need_inst)}／唯一 ID {len(uniq)}／多实例 {{{multi_fmt}}}")
     # R2（QC B1 必改#1）：引用面全载体自动反推——凡命中文件自动入面，禁手工枚举
     surf = []
     for _root, _dirs, _files in os.walk(BASE):
@@ -235,67 +272,111 @@ def main():
     # 引用面锁定本批目录（QC 修法建议原话：本批全部 .py/.csv/.md 反推生成）；批外语件不入面——
     # 实测 03_审计/修复记录_MUL-286 系 AS-18 建账轮违例清单转录件，入面即 15 条全「命中」＝
     # 「因未引用而被引用」恒绿循环（R-U38 防自指），故批外修复记录一律不扫。
-    hit_by_file = [(lab, {rid: txt.count(rid) for rid in need if txt.count(rid)}) for lab, txt in surf]
-    cited_pos = {}
-    for lab, hh in hit_by_file:
-        for rid, c in hh.items():
-            cited_pos.setdefault(rid, []).append(f"{lab}×{c}")
-    cited = {rid for rid in need if rid in cited_pos}
-    print(f"[AS-18] need 全集 {len(need)}：{need}")
-    print(f"[AS-18] 已引用 {len(cited)}：{sorted(cited)}")
-    print(f"[AS-18] 不适用 {len(need) - len(cited)}：{sorted(r for r in need if r not in cited)}")
-    print("[AS-18] 引用面清单（全载体自动反推，逐文件命中，R-U43 报成员）：")
-    for lab, hh in hit_by_file:
-        if hh:
-            print(f"   [命中] {lab}：{hh}")
-    print(f"   未命中 {sum(1 for _, h in hit_by_file if not h)}／共 {len(hit_by_file)} 件")
-    miss, weak, ok18 = as18_judge(need, cited, AS18_NA)
-    print(f"[AS-18] 四数并报：need {len(need)}／已引用 {len(cited)}／不适用 {len(need)-len(cited)}"
-          f"／缺 {len(miss)}（引用+不适用={len(cited)+(len(need)-len(cited))}）；缺 {miss}；弱理由 {weak}")
-    pos18 = {rid: "；".join(cited_pos[rid]) for rid in need if rid in cited_pos}
-    asm("AS-18", f"AS-18 规则引用闭合（区间新增 {len(need)} 条，逐条引用或不适用说明，违例 0）",
-        ok18, f"前提集 {len(need)}=={N_EXPECT}；need {len(need)}／引用 {len(cited)}／不适用 "
-              f"{len(need)-len(cited)}／缺 {len(miss)}；弱理由 {len(weak)}；违例 {miss or '无'}")
-    # 对照全集落盘（⑤交付件：15 行三列全有值＋引用面清单行；脚本生成可复现）
+    # R-U43 报成员不报基数：命中逐条落「文件:行号」（R-U33@S8 刷新件:5 等，QC G1 文件:行号口径）
+    hit_by_file, hit_pos = [], {}
+    for lab, txt in surf:
+        line_hits = []
+        for i, ln_txt in enumerate(txt.splitlines(), 1):
+            hs = [rid for rid in uniq if rid in ln_txt]
+            if hs:
+                line_hits.append((i, hs))
+                for rid in hs:
+                    hit_pos.setdefault(rid, []).append(f"{lab}:{i}")
+        hit_by_file.append((lab, line_hits))
+    cited = {rid for rid in uniq if rid in hit_pos}
+    pos18 = {rid: "、".join(hit_pos[rid]) for rid in uniq if rid in hit_pos}
+    file_members = []
+    for lab, line_hits in hit_by_file:
+        if line_hits:
+            mm = {}
+            for i, hs in line_hits:
+                for rid in hs:
+                    mm.setdefault(rid, []).append(str(i))
+            file_members.append(f"{lab}：" + "；".join(f"{r} 行{'/'.join(ls)}" for r, ls in mm.items()))
+
+    def _fmt(x):
+        return f"{os.path.basename(x[0])}:{x[2]}@行{x[1]}"
+
+    print(f"[AS-18] 已引用 {len(cited)}／{len(uniq)}：{sorted(cited)}")
+    print(f"[AS-18] 不适用（唯一 ID）{len(uniq) - len(cited)}：{sorted(r for r in uniq if r not in cited)}")
+    print("[AS-18] 引用面清单（全载体自动反推·逐文件逐行报成员，R-U43）：")
+    for lab, line_hits in hit_by_file:
+        if line_hits:
+            mm = {}
+            for i, hs in line_hits:
+                for rid in hs:
+                    mm.setdefault(rid, []).append(str(i))
+            print(f"   [命中] {lab}：" + "；".join(f"{r} 行{'/'.join(ls)}" for r, ls in mm.items()))
+    print(f"   未命中 {sum(1 for _, lh in hit_by_file if not lh)}／共 {len(hit_by_file)} 件")
+    miss, weak, ok18 = as18_judge(need_inst, cited, na_reason)
+    n_cited_i = sum(1 for x in need_inst if x[2] in cited)
+    print(f"[AS-18] 四数并报：实例 need {len(need_inst)}／已引用(实例) {n_cited_i}"
+          f"／不适用(实例) {len(need_inst)-n_cited_i}／缺 {len(miss)}"
+          f"；唯一 ID {len(uniq)}（引用 {len(cited)}／不适用 {len(uniq)-len(cited)}）；"
+          f"缺 {[_fmt(x) for x in miss]}；弱理由 {[_fmt(x) for x in weak]}")
+    asm("AS-18", f"AS-18 规则引用闭合（区间新增实例 {len(need_inst)}／唯一 ID {len(uniq)}，"
+                 f"逐实例引用或不适用说明，违例 0）",
+        ok18, f"前提集 {len(need_inst)}=={N_EXPECT} 实例（唯一 ID {len(uniq)}，多实例 {multi_fmt}）；"
+              f"引用 {len(cited)}／不适用 {len(uniq)-len(cited)}／缺 {len(miss)}；弱理由 {len(weak)}；"
+              f"违例 {[_fmt(x) for x in miss] or '无'}")
+    # 对照全集落盘（⑤交付件：17 实例行·6 列含源文件·同号异义分行标题并列＋引用面清单说明行；可复现）
     with open(os.path.join(AUD, "S9_AS18_规则全集对照.csv"), "w", encoding="utf-8-sig",
               newline="") as f:
         w = csv.writer(f)
-        w.writerow(["规则号", "该规则标题", "是否被引用", "引用位置", "不适用理由"])
-        for rid in need:
-            w.writerow([rid, rules_head.get(rid, ""), "是" if rid in cited else "否",
-                        pos18.get(rid, "—（未引用）") if rid not in cited else pos18[rid],
-                        AS18_NA.get(rid, "") if rid not in cited else "（已引用，无不适用）"])
+        w.writerow(["规则号", "源文件", "该规则标题", "是否被引用", "引用位置", "不适用理由"])
+        for fname, ln, rid, ttl in need_inst:
+            w.writerow([rid, fname, ttl, "是" if rid in cited else "否",
+                        pos18[rid] if rid in cited else "—（未引用）",
+                        "（已引用，无不适用）" if rid in cited else na_reason(fname, rid, ttl)])
         w.writerow(["", f"引用面清单（说明行·规则号列留空防机器误取）：全载体自动反推扫描 {len(hit_by_file)} 件"
-                    "（防自指剔除：判据件自身＋AS-18 自身输出 3 件＋修复记录_MUL-318）",
-                    f"命中 {len(cited)}/{len(need)} 条",
-                    "；".join(f"{lab}:{sum(hh.values())}处" for lab, hh in hit_by_file if hh),
-                    "引用=规则号字面命中（全载体自动反推·禁手工枚举）；不适用理由两段式=管什么；本批为何未以规则号引用"])
+                    "（防自指剔除：判据件自身＋AS-18 自身输出 3 件＋修复记录_MUL-318；批外 03_审计 不入面"
+                    "防 MUL-286 转录件恒绿循环）",
+                    f"区间新增实例 {len(need_inst)}／唯一 ID {len(uniq)}／多实例 {{{multi_fmt}}}；"
+                    f"命中 {len(cited)}/{len(uniq)} 条",
+                    "；".join(file_members),
+                    "引用=规则号字面逐行命中（文件:行号成员·R-U43 报成员不报基数）；不适用理由两段式="
+                    "管什么；本批为何未以规则号引用（同号第二实例逐实例给由）"])
     # 反例门（R-U34/R-U38）：need 人为清空注入必须返红；自证件单列一行实测结论
     ce_miss, ce_ok = as18_evaluate(" ".join(t for _, t in surf), [])
     print(f"[反例门] AS-18X 注入 need=[]（空前提集）→ 判定 {'PASS' if ce_ok else 'FAIL'}（期望 FAIL＝返红）")
     asm("AS-18X", "反例门：AS-18 前提集清空注入必须返红（R-U34 空集恒绿＝假绿／R-U38 在库≠被执行）",
         ce_ok is False, f"注入 need=[] → 判定 {'PASS' if ce_ok else 'FAIL'}（期望 FAIL）")
-    # 判别力注入门（R2·QC B3 必改#4：真删一处引用，非 cited−probe 空操作）：从全载体实文抹掉
-    # 已引用规则 R-U35 的字样重算 → AS-18 必须转红；另保留弱理由注入与引用注入敏感。
+    # 判别力注入门（R2·QC B3 必改#4＋MUL-322 G4：真删一处真实引用，非 cited−probe 空操作；
+    # 附注入前后 cited 集合实测输出——cited 3→2 必转红）：从全载体实文抹掉已引用规则 R-U35 的
+    # 字样重算 → AS-18 必须转红；另保留弱理由注入与引用注入敏感。
     probe1 = "R-U35"   # 已引用规则（QC 必改建议对象；命中 3 载体见引用面清单），漂移时退化取首引用
     if probe1 not in cited:
         probe1 = sorted(cited)[0]
-    hit_inj = [(lab, {rid: t.count(rid) for rid in need if t.count(rid)})
-               for lab, t in ((lab, txt.replace(probe1, "")) for lab, txt in surf)]
-    cited_inj = {rid for rid in need if any(rid in hh for _, hh in hit_inj)}
-    miss_del, _, ok_del = as18_judge(need, cited_inj, AS18_NA)
-    probe2 = sorted(r for r in need if r not in cited)[0]
-    _, _, ok_weak = as18_judge(need, cited, {**AS18_NA, probe2: "不适用"})
-    _, _, ok_sens = as18_judge(need, cited | {probe2}, {k: v for k, v in AS18_NA.items() if k != probe2})
-    print(f"[注入门] AS-18Y：真删引用 {probe1}（全载体抹字重算）→ 判定 "
-          f"{'PASS' if ok_del else 'FAIL'}（期望 FAIL＝返红，miss={miss_del}）；"
+    hit_pos_inj = {}
+    for lab, txt in ((lab, txt.replace(probe1, "")) for lab, txt in surf):
+        for i, ln_txt in enumerate(txt.splitlines(), 1):
+            for rid in uniq:
+                if rid in ln_txt:
+                    hit_pos_inj.setdefault(rid, []).append(f"{lab}:{i}")
+    cited_inj = {rid for rid in uniq if rid in hit_pos_inj}
+    miss_del, _, ok_del = as18_judge(need_inst, cited_inj, na_reason)
+    probe2 = sorted(r for r in uniq if r not in cited)[0]
+
+    def _na_weak(f, r, t):
+        return "不适用" if r == probe2 else na_reason(f, r, t)
+
+    _, _, ok_weak = as18_judge(need_inst, cited, _na_weak)
+
+    def _na_sens(f, r, t):
+        return None if r == probe2 else na_reason(f, r, t)
+
+    _, _, ok_sens = as18_judge(need_inst, cited | {probe2}, _na_sens)
+    print(f"[注入门] AS-18Y：注入前 cited={sorted(cited)}；真删 {probe1} 后 cited={sorted(cited_inj)}"
+          f"（{len(cited)}→{len(cited_inj)}）→ 判定 {'PASS' if ok_del else 'FAIL'}"
+          f"（期望 FAIL＝返红，miss={[_fmt(x) for x in miss_del]}）；"
           f"弱理由 {probe2}→「不适用」→ 判定 {'PASS' if ok_weak else 'FAIL'}（期望 FAIL＝返红）；"
           f"引用注入 {probe2} → 判定 {'PASS' if ok_sens else 'FAIL'}（期望 PASS＝判据真读引用面）")
     asm("AS-18Y", "注入门：真删引用（全载体抹 R-U35 字样重算）必须返红＋弱理由返红＋引用注入敏感"
-                  "（R-U38 不红不计自证·QC B3 必改落实）",
+                  "（R-U38 不红不计自证·QC B3 必改落实·MUL-322 G4 附前后 cited 集合）",
         (not ok_del) and (not ok_weak) and ok_sens,
-        f"真删引用 {probe1} → {'FAIL' if not ok_del else 'PASS'}（期望 FAIL·miss={miss_del}）；"
-        f"弱理由 {probe2} → {'FAIL' if not ok_weak else 'PASS'}（期望 FAIL）；"
+        f"注入前 cited {len(cited)}={sorted(cited)}；真删引用 {probe1} → cited {len(cited_inj)}"
+        f"={sorted(cited_inj)}（{len(cited)}→{len(cited_inj)}）→ {'FAIL' if not ok_del else 'PASS'}"
+        f"（期望 FAIL）；弱理由 {probe2} → {'FAIL' if not ok_weak else 'PASS'}（期望 FAIL）；"
         f"引用注入 {probe2} → {'PASS' if ok_sens else 'FAIL'}（期望 PASS）")
 
     # 补充：R-N31 空壳、SP1/SP2 人工率、否证门
