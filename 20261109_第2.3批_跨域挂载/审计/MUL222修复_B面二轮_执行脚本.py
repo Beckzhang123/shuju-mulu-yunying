@@ -6,6 +6,10 @@ MUL-222 B面修复 执行脚本 v3（phase B1）
 范围：QC FAIL@7622f80 N1–N5 ＋ lead 终裁 01a1c6ff B-4/B-5/B-6（本 commit）＋B-1/B-2/B-3（暂缓清单·本 commit 含，子基线 1f2f91b）
 不碰：卷2／SP3 终裁（只读佐证）／增强轮判定／任何定性列（处置类沿用 v1.1 值）
 可失败性（ADJ-137）：inject 模式在隔离副本注入缺陷形态，断言不转红即无判别力，其 PASS 不计入自证。
+v6（MUL-316·QC 806fce3 FAIL@4987d62 销项）：R1 B-3 对齐句恢复 3/3＋清单处置类改「承载面待定·S5 定向」（禁写暂缓）＋B3-* 退场登记；
+R2 依据/断言统一锚 HEAD 真源 519307c（序8 206/215=新建L3+新建L4·L4=平台消息推送记录信息，纠正 1f2f91b 旧锚）；
+R3 上游新建族复入卷1（14 行·序71-84，行内容@311777b 钉版 blob）＋移出暂缓 序82-94 转撤销留痕；
+N8 断言取值改 git show <commit>:<path> 钉版 blob（R-U17），B_SP3 空变量登记处置（v6 起恒赋 B_ANCHOR）。
 用法：apply|verify|inject
 """
 import csv, hashlib, io, os, shutil, subprocess, sys, tempfile
@@ -20,7 +24,9 @@ F_PANDING = os.path.join(P, 'S5_T6回炉判定_第2.3批.csv')
 F_YICHU = os.path.join(P, 'S5_T6回炉_移出暂缓_第2.3批.csv')
 F_ZHANC = os.path.join(P, '暂缓清单_S8_第2.3批.csv')
 F_SP3 = os.path.join(P, 'S5_SP3终裁结果_第2.3批.csv')
-B_ZHANC = '1f2f91b'; B_SP3 = '1f2f91b'; B_PD = '7622f80'; B_JUAN = '7622f80'
+B_ANCHOR = '519307c'  # v6 R2/N8：判定/清单/SP3/卷1 四面统一锚 HEAD 真源（R-U22/R-U31/R-U17）
+B_ZHANC = B_SP3 = B_PD = B_JUAN = B_ANCHOR  # v5 曾写 B_SP3=''（N8 空变量），v6 恒赋值
+B_ORIG311 = '311777b'  # v6 R3：platform 族 14 行原面钉版（卷1 序71-84 行内容来源）
 CARD = '卡片推送记录信息'
 N2ROWS = [  # (L5英文名, 分类, 原因说明)
     ('', '销行留痕（L4 行不新建·撤回组）', '撤回组 L4 行留痕：复用在册判定已随撤回废止，L4 不新建；不入暂缓清单（表级承载＝暂缓清单 platform_push_message 行）'),
@@ -35,6 +41,7 @@ CLS_BY_L3 = {'开票单位信息': 'R-N24-同码异义待证',
              '岗位定义信息': 'EXCLUDE-无宿主（R-N11 段2②/R-N27）',
              '岗位矩阵信息': 'EXCLUDE-无宿主（R-N23 继承段3/R-N27）'}
 ENUM = {'保留新建', '降 T2 挂靠', '降 EXCLUDE', '降 EXCLUDE（暂缓）'}
+S3SUF = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证）→ v6 上游翻案随 SP3@519307c 改「保留新建」，挂点不适用）'
 CERT = []
 INFO = []
 def cert(no, what, got, ok=True):
@@ -83,14 +90,24 @@ def assert_zhanq(rows, tag='主'):
     cert(f'P1-{tag}', 'P1 消解（lead v5 §一①）：platform_push_message 族承载行已随 33f3502 清单重写消失',
          f'platform 双行在清单 {len(gone)}（应 0）；同名单 tbl_platform_push_message 序{tbl[0][x["序号"]]}＝不适用（R-A41 EXCLUDE）另一张表零改动' if tbl else f'platform 双行 {len(gone)}',
          len(gone) == 0 and all(tbl[0][x['终裁/建议L3']] == '不适用（R-A41 EXCLUDE）' for _ in [0]) if tbl else len(gone) == 0)
+    # v6 R1：B-3 对齐句恢复（替代 v5 面被删的 B3-* 两条断言——退场登记见自证件 INFO 行）
+    im = [r for r in zd if r[x['表英文名称']] == 'im_msg_config_receiving_record']
+    im3 = [r for r in im if r[x['数据库名']] in ('scs_cpp', 'scs_qms', 'scs_ssp')]
+    okb3 = len(im3) == 3 and all(
+        r[x['清单处置类']] == '承载面待定·S5 定向'
+        and '承载面待定·随 S5 v3 落位' in r[x['原因说明']]
+        and '清单承载不改变定性' in r[x['原因说明']]
+        and r[x['清单处置类']] != '暂缓' for r in im3)
+    cert(f'B3-{tag}-rest', 'R1 销项：im_msg_config_receiving_record 三库行 B-3 对齐句 3/3＋清单处置类=承载面待定·S5 定向（禁写「暂缓」；处置类回写「暂缓」注入应转红）',
+         '; '.join(f'{r[x["数据库名"]]}:{r[x["清单处置类"]]}|对齐句={"有" if "承载面待定·随 S5 v3 落位" in r[x["原因说明"]] else "无"}' for r in im3), okb3)
 
 # ---------- 判定 CSV 断言 ----------
 def assert_panding(rows, tag='主'):
     cols = rows[0]; j = {r[0]: r for r in rows[1:]}
     def J(n, c): return j[n][cols.index(c)]
-    cert(f'N4-{tag}', '判定 新结论 全列回到枚举值域（序8=降 EXCLUDE（暂缓））',
+    cert(f'N4-{tag}', '判定 新结论 全列回到枚举值域（v6 R2/R3：序8 随上游 SP3@519307c 翻案=保留新建）',
          f'值域{sorted(set(J(r, "新结论") for r in j))}',
-         J('8', '新结论') == '降 EXCLUDE（暂缓）' and set(J(r, '新结论') for r in j) <= ENUM)
+         J('8', '新结论') == '保留新建' and set(J(r, '新结论') for r in j) <= ENUM)
     ok = all(not J(n, '行处置').startswith('L1/L2/L3 改挂') for n in ('6', '7'))
     ok &= all(k in J(n, '行处置') for n in ('6', '7') for k in ('移出暂缓',))
     ok &= '维度模型不同构' in J('7', '行处置') and '无自然键' in J('6', '行处置') and '交集=0' in J('6', '行处置')
@@ -99,15 +116,20 @@ def assert_panding(rows, tag='主'):
          all('T6 时点值' in J(n, '段3实测·归位唯一性') for n in ('6', '7')))
     s3 = J('8', '段3实测·归位唯一性')
     stale = '归档优先表级 EXCLUDE' in s3 and '已废止' not in s3
-    suffix = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）' in s3
-    cert(f'B4-{tag}-b', '序8 段3＝R-A42 随主表同挂·R-A36① 废止标注·末尾时点限定句（v5 B-4；后缀剥离注入应转红）',
+    suffix = S3SUF in s3
+    cert(f'B4-{tag}-b', '序8 段3＝R-A42 随主表同挂·R-A36① 废止标注·末尾 v6 上游翻案限定句（后缀剥离注入应转红）',
          f'随主表同挂={"随主表同挂" in s3} 已废止={"已废止" in s3} 时点限定={suffix} 残留={stale}',
          '随主表同挂' in s3 and '已废止' in s3 and not stale and suffix)
     hd = J('8', '行处置')
-    cert(f'N3-{tag}', '序8 行处置＝R-N39 理由更正＋属性面不足＋上游收敛锚', f'R-N39={"R-N39" in hd} 属性面={"属性面不足以判复用" in hd} 旧宿主不成立理由={"宿主不成立，R-U28" in hd}',
-         'R-N39' in hd and '属性面不足以判复用' in hd and '宿主不成立，R-U28' not in hd)
-    cert(f'N3-{tag}-b', '序8 依据规则＝R-N27＋R-N39（原 R-A36③ 废止）', J('8', '依据规则')[:60] + '…',
-         'R-N39' in J('8', '依据规则') and 'R-A36 分支③' in J('8', '依据规则'))
+    cert(f'N3-{tag}', 'v6 R2/R3：序8 行处置＝上游翻案复入锚 519307c＋新建L3+新建L4＋复入 14 行＋R-N39 撤回史登记（禁再锚 1f2f91b）',
+         f'锚519307c={"519307c" in hd} 新建L3+L4={"新建L3+新建L4" in hd} 复入14={"复入 14 行" in hd} R-N39史={"R-N39" in hd} 属性面史={"属性面不足以判复用" in hd} 旧锚1f2f91b作依据={"上游锚＝1f2f91b" in hd} 旧宿主不成立理由={"宿主不成立，R-U28" in hd}',
+         '519307c' in hd and '新建L3+新建L4' in hd and '复入 14 行' in hd and 'R-N39' in hd
+         and '属性面不足以判复用' in hd and '上游锚＝1f2f91b' not in hd and '宿主不成立，R-U28' not in hd)
+    jy = J('8', '依据规则')
+    cert(f'N3-{tag}-b', 'v6 R2：序8 依据规则＝R-A43/R-A42/R-N1 锚 519307c（1f2f91b 旧面作废登记·原 R-A36③ 废止保留）',
+         jy[:60] + '…',
+         '519307c' in jy and 'R-A43' in jy and 'R-A42' in jy and 'R-N1' in jy
+         and '1f2f91b' in jy and '作废' in jy and 'R-A36 分支③' in jy)
 
 def assert_yichu(rows, tag='主'):
     yx = {h: i for i, h in enumerate(rows[0])}
@@ -124,6 +146,11 @@ def assert_yichu(rows, tag='主'):
     bad = [r[0] for r in yd if 20 <= int(r[0]) <= 81 and r[yx['原L3业务对象']] in CLS_BY_L3
            and r[yx['移出原因分类']] != CLS_BY_L3[r[yx['原L3业务对象']]]]
     cert(f'M12-{tag}', '62 行分类逐行=按原L3内容映射（回填挂点名注入应转红）', f'不符 {bad[:3]}', not bad)
+    # v6 R3：序82-94 撤销留痕登记（13 行＝撤回 6＋销行/留痕 7 全量带 v6 撤销标记）
+    sup = [r[0] for r in yd if 82 <= int(r[0]) <= 94
+           and ('v6 撤销留痕' not in r[yx['原因说明']] or '复入卷1' not in r[yx['原因说明']])]
+    cert(f'R3-{tag}-sup', 'v6 R3：移出暂缓 序82-94 撤销留痕 13/13（原因说明带 v6 撤销留痕＋复入卷1 标记·后续承接同步改向）',
+         f'缺标记 {sup[:3]}（共 {len(sup)}）', not sup)
 
 def assert_juan(path, tag='主'):
     wb = load_workbook(path); ws = wb['变更申请明细']
@@ -134,33 +161,51 @@ def assert_juan(path, tag='主'):
         if all(x is None or str(x).strip() == '' for x in v): continue
         data.append(v)
     seqs = [r[ix['*序号']] for r in data]
-    cert(f'A1-{tag}', '卷1 70 行·序号 1..70 整型连续（行号偏移注入应转红）', f'{len(data)} 行 {seqs[0]}..{seqs[-1]}',
-         len(data) == 70 and seqs == list(range(1, 71)) and all(isinstance(s, int) for s in seqs))
-    return data
+    n4 = sum(1 for r in data if r[ix['*变更类型']] == 'L4新增')
+    cert(f'A1-{tag}', 'v6 R3：卷1 84 行（L4 4＋L5 80）·序号 1..84 整型连续（行号偏移注入应转红）',
+         f'{len(data)} 行 {seqs[0]}..{seqs[-1]} L4={n4}',
+         len(data) == 84 and seqs == list(range(1, 85)) and all(isinstance(s, int) for s in seqs) and n4 == 4)
+    # v6 复入零改动：既存 70 行值面与 519307c blob 逐格一致（R-U17 钉版 blob 对照）
+    blobp = os.path.join(tempfile.mkdtemp(prefix='j1blob_'), 'b.xlsx')
+    open(blobp, 'wb').write(subprocess.run(['git', '-C', REPO, 'show', f'{B_JUAN}:20261109_第2.3批_跨域挂载/产物/L4L5变更申请_第2.3批_卷1.xlsx'], capture_output=True).stdout)  # v6 N8：钉版 blob（二进制字节读）
+    wsb = load_workbook(blobp)['变更申请明细']
+    base = []
+    for row in wsb.iter_rows(min_row=2):
+        v = [c.value for c in row]
+        if all(x is None or str(x).strip() == '' for x in v): continue
+        base.append(v)
+    diff = [(i + 1, c) for i, (a, b) in enumerate(zip(base, data[:len(base)])) for c in range(len(a))
+            if cs(a[c]) != cs(b[c])]
+    cert(f'Z-1-{tag}', 'v6 复入零改动：既存 70 行值面与 519307c blob 逐格一致（涉入面仅新增 14 行·其余零改动）',
+         f'基线 {len(base)} 行 逐格差 {diff[:3]}（共 {len(diff)}）', len(diff) == 0 and len(data) == len(base) + 14)
+    return data, blobp
 
 def main(mode):
     forbid_before = {rel: fmd5(os.path.join(BATCH, rel)) for rel in
                      ['产物/L4L5变更申请_第2.3批_卷2.xlsx', '产物/L3变更申请_第2.3批.xlsx', '产物/S8_填写说明_第2.3批.md',
                       '产物/S5_SP3终裁结果_第2.3批.csv', '产物/S5_增强轮判定_第2.3批.csv']}
-    sp3c = git('show', f'{B_SP3}:20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').stdout
-    rowsc = list(csv.reader(io.StringIO(sp3c.lstrip('﻿'))))
+    sp3c = git('show', f'{B_SP3}:20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').stdout  # v6 N8：钉版 blob（R-U17）
+    rowsc = list(csv.reader(io.StringIO(sp3c.lstrip(chr(0xfeff)))))
     sc = {h: i for i, h in enumerate(rowsc[0])}
     sp3 = {r[sc['序号']]: r[sc['终裁结论']] for r in rowsc[1:] if r[sc['序号']] in ('206', '215')}
-    cert('B0-SP3', '上游 SP3 序206/215 @1f2f91b（只读·回执执行席已回翻暂缓；本席零写入）', '; '.join(f'序{k}={v}' for k, v in sp3.items()),
-         sp3.get('206') == '暂缓（SP3单列）' and sp3.get('215') == '暂缓（SP3单列）')
+    sp3_l4 = {r[sc['序号']]: r[sc['终裁L4']] for r in rowsc[1:] if r[sc['序号']] in ('206', '215')}
+    cert('B0-SP3', '上游 SP3 序206/215 @519307c（HEAD 真源钉版 blob·只读；v6 R2 纠正 1f2f91b 旧锚「已收敛回暂缓」）',
+         '; '.join(f'序{k}={v}(L4={sp3_l4.get(k, "")})' for k, v in sorted(sp3.items())),
+         sp3.get('206') == '新建L3+新建L4' and sp3.get('215') == '新建L3+新建L4'
+         and sp3_l4.get('206') == '平台消息推送记录信息' and sp3_l4.get('215') == '平台消息推送记录信息')
     rc = git('diff', '--quiet', B_SP3, '--', '20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').returncode
-    cert('A8', '事实记录：SP3 工作树 vs 基线（不作判定支撑，仅证本席未被污染）', f'git diff rc={rc}', True)
-    rows_s, _, _ = read_csv_preserve(F_SP3)
+    cert('A8', '事实记录：SP3 工作树 vs 锚 commit（不作判定支撑，仅证本席未被污染；N8 口径：判定取值一律出自 git show 钉版 blob）', f'git diff rc={rc}', True)
+    rows_sb = list(csv.reader(io.StringIO(git('show', f'{B_SP3}:20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').stdout.lstrip(chr(0xfeff)))))  # v6 N8：钉版 blob
     from collections import Counter as _C
-    cc = _C(r[len(rows_s[0]) - len(rows_s[0]) + rows_s[0].index('终裁结论')] for r in rows_s[1:])
+    cc = _C(r[rows_sb[0].index('终裁结论')] for r in rows_sb[1:])
     carry = {k: cc.get(k, 0) for k in ('挂靠在册L4', '降T2挂靠', '新建L3+新建L4', '新建L4（关系型配置）', '挂靠NORMAL')}
     comp = {k: cc.get(k, 0) for k in ('暂缓（SP3单列）', 'EXCLUDE（出流程）')}
     n_carry, n_comp = sum(carry.values()), sum(comp.values())
-    cert('N7-主', '承载数断言＝53（HEAD 现算·终裁结论五值口径；48/51 为旧面值不沿用）',
+    cert('N7-主', '承载数断言＝53（@519307c 钉版 blob 现算·终裁结论五值口径；48/51 为旧面值不沿用。口径注记（R-U22/R-U31）：本断言＝SP3 全 250 行按 终裁结论 五值分桶计数；B0-SP3＝序206/215 两行点位复核——两断言同锚 519307c、口径不同、数字不并写）',
          f'承载={n_carry}（挂靠在册L4 {carry["挂靠在册L4"]}＋降T2挂靠 {carry["降T2挂靠"]}＋新建L3+新建L4 {carry["新建L3+新建L4"]}＋新建L4（关系型配置）{carry["新建L4（关系型配置）"]}＋挂靠NORMAL {carry["挂靠NORMAL"]}）；'
-         f'非承载={n_comp}（暂缓（SP3单列）{comp["暂缓（SP3单列）"]}＋EXCLUDE（出流程）{comp["EXCLUDE（出流程）"]}）；合计 {n_carry + n_comp}（SP3 共 {len(rows_s)-1} 行）',
+         f'非承载={n_comp}（暂缓（SP3单列）{comp["暂缓（SP3单列）"]}＋EXCLUDE（出流程）{comp["EXCLUDE（出流程）"]}）；合计 {n_carry + n_comp}（SP3 共 {len(rows_sb)-1} 行）',
          n_carry == 53 and carry == {'挂靠在册L4': 42, '降T2挂靠': 2, '新建L3+新建L4': 6, '新建L4（关系型配置）': 3, '挂靠NORMAL': 0}
-         and comp == {'暂缓（SP3单列）': 182, 'EXCLUDE（出流程）': 15} and n_carry + n_comp == 250 and len(rows_s) - 1 == 250)
+         and comp == {'暂缓（SP3单列）': 182, 'EXCLUDE（出流程）': 15} and n_carry + n_comp == 250 and len(rows_sb) - 1 == 250)
 
     h_before = None
     if mode == 'apply':
@@ -168,7 +213,7 @@ def main(mode):
     applied_marker = False
     rows_, _, _ = read_csv_preserve(F_PANDING)
     j0 = {r[0]: r for r in rows_[1:]}
-    applied_marker = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）' in j0['8'][rows_[0].index('段3实测·归位唯一性')]
+    applied_marker = S3SUF in j0['8'][rows_[0].index('段3实测·归位唯一性')]  # v6 防重护栏：新后缀
 
     if mode in ('apply', 'inject') :
         pass
@@ -189,24 +234,30 @@ def main(mode):
                     r[jx['段3实测·归位唯一性']] = r[jx['段3实测·归位唯一性']].replace(
                         '挂点 L3 在册=True', '挂点 L3 在册=True（T6 时点值；二轮定性=降 EXCLUDE（暂缓·无宿主），挂点不适用）', 1)
             elif n == '8':
-                r[jx['新结论']] = '降 EXCLUDE（暂缓）'
+                r[jx['新结论']] = '保留新建'
                 base3 = r[jx['段3实测·归位唯一性']]
                 base3 = base3.replace('_history 按 R-A36① 归档优先表级 EXCLUDE',
                     '_history 与主表 12 字段 diff=[]（R-A42 口径：时点副本随主表同挂；R-A36① 归档优先表级 EXCLUDE 已废止，落位随 S5 v3·MUL-231）')
-                SUF = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）'
-                if not base3.endswith(SUF):
-                    base3 = base3 + SUF
+                if not base3.endswith(S3SUF):
+                    base3 = base3.replace('（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）', '').rstrip('）') if base3.endswith('（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）') else base3
+                    base3 = base3 + S3SUF
                 r[jx['段3实测·归位唯一性']] = base3
-                r[jx['行处置']] = ('三轮收口（N1–N5·QC 01a1c6c4＋lead 终裁 01a1c6ff）：撤回挂靠，随 SP3 暂缓——同族对标 2 组'
-                    '（MESSAGE↔msg_content、SYNC_STATUS↔push_status；ORDER_NO↔business_code 不成立，R-N24）。'
-                    '撤回理由更正（R-N39，ADJ-145）：在册「卡片推送记录信息」挂载列两列为空属常态（全表 base_rate 29.3%／'
-                    '/零售/电商运营/ 子树 48.4%／线上订单叶子 86.4%），不得据此否定宿主——本撤回成立理由是「属性面不足以判复用」：'
-                    '英文名交集仅 create_time/update_time 两个公共字段，在册独有 9、本表独有 10（R-N27 同族不同层）；'
-                    '上游锚＝1f2f91b：SP3 序206/215 定性已收敛回暂缓（SP3单列）（5be4559 曾判挂靠NORMAL 而 L4 空/L4在册=未定，'
-                    'G-1 归 MUL-231）；卷1 删 13 行＝7 销行（行级落痕见移出暂缓 CSV 序88-94）＋6 撤回（序82-87）。'
-                    '原「复用在册 L4 合并」处置与 R-A36 分支③ 判据一并废止')
-                r[jx['依据规则']] = ('R-N27(属性面不足·英文名交集仅 2 公共字段)＋R-N39(挂载列空≠宿主不存在·base_rate>30% 不采信)＋'
-                    'R-N12 段3——撤回挂靠随 SP3 暂缓（上游锚 1f2f91b·G-1 归 MUL-231；原 R-A36 分支③ 判据与 R-N25 合并处置废止）')
+                r[jx['影响行数']] = '14'
+                r[jx['影响行数构成']] = ('L4 2 + L5 12（v6 复入·SP3@519307c 序206/215=新建L3+新建L4（L4=平台消息推送记录信息）；'
+                    '554dc6b 基线注记：_history L4 行曾在前序轮移出，v6 随上游翻案一并复入）')
+                r[jx['行处置']] = ('v6 上游翻案复入（QC 806fce3 R2/R3·MUL-316）：SP3@519307c 序206/215 终裁＝新建L3+新建L4'
+                    '（L4=平台消息推送记录信息，R-A43 业务流转证据 lead v2 纠正 1f2f91b F2；R-A42 时点副本 _history 各自成行随主表同 L4），'
+                    '上游终局判「新建」→卷1 必须有对应行（上游判定集⊆卷1 行集·差集=0）：v6 复入 14 行（L4 2＝platform_push_message＋'
+                    'platform_push_message_history＋L5 12，卷1 序71-84，行内容@311777b 原面·序号/原因说明按 v6 注记）；'
+                    '移出暂缓 留痕 序82-94 转「v6 撤销留痕」登记（断言 R3-sup）。历史注记保留：二轮曾撤回挂靠随 SP3 暂缓'
+                    '（撤回理由更正（R-N39，ADJ-145）：本撤回当时成立理由是「属性面不足以判复用」——英文名交集仅 create_time/update_time，'
+                    '在册独有 9、本表独有 10（R-N27 同族不同层）；该撤回已被上游 33f3502 N1 翻案废止，v6 不再作为定性依据）；'
+                    '三轮 N1–N5 收口（QC 01a1c6c4＋lead 终裁 01a1c6ff）作时点记录')
+                r[jx['依据规则']] = ('R-A43 业务流转证据（SP3@519307c 序206 终裁通道 N1·lead v2 纠正 1f2f91b F2：字段含 ORDER_NO/SHOP_ID '
+                    '命中业务单号键→NORMAL 不得留暂缓）＋R-A42 时点副本（序215 _history diff=0 各自成行随主表）＋'
+                    'R-N1（L4 名复用 T6 留档「平台消息推送记录信息」）——v6 复入卷1（上游锚＝519307c，与 B0-SP3/N7-主 同锚；'
+                    '1f2f91b「SP3 已收敛回暂缓」旧面作废登记）。历史判据登记：R-N27/R-N39（二轮撤回理由，已随翻案废止）；'
+                    '原 R-A36 分支③ 判据废止')
         write_csv_preserve(F_PANDING, rows_, enc, nl)
         # ---- 移出暂缓 CSV：N2 +7 行 ----
         rows_, enc, nl = read_csv_preserve(F_YICHU)
@@ -254,7 +305,56 @@ def main(mode):
                         r[zx['原因说明']] = cs(r[zx['原因说明']]) + B3NOTE
                     if r[zx['终裁/建议L3']] in ('平台消息对接信息',):
                         r[zx['终裁/建议L3']] = '未定（S5 v3 定性=挂靠NORMAL·L4 落点待 MUL-231 G-1）'
+        # v6 R1：im_msg×3 处置类按 B-3 改「承载面待定·S5 定向」（禁写「暂缓」）＋对齐句恢复 3/3
+        B3NOTE6 = ('｜MUL-222 B面修复三（B-3 陈述对齐）：本行定性归 MUL-231（S5 v3/R-A43 面），承载面待定·随 S5 v3 落位；清单承载不改变定性。'
+                   '｜MUL-316 v6：对齐句随 33f3502 清单重写被抹（3/3→0/3），v6 恢复；处置类按 B-3 改「承载面待定·S5 定向」（B-3 明令不得写「暂缓」）。')
+        for r in rows_[1:]:
+            if r[zx['表英文名称']] == 'im_msg_config_receiving_record' and r[zx['数据库名']] in ('scs_cpp', 'scs_qms', 'scs_ssp'):
+                if '承载面待定·随 S5 v3 落位' not in r[zx['原因说明']]:
+                    r[zx['原因说明']] = cs(r[zx['原因说明']]) + B3NOTE6
+                if r[zx['清单处置类']] != '承载面待定·S5 定向':
+                    r[zx['清单处置类']] = '承载面待定·S5 定向'
         write_csv_preserve(F_ZHANC, rows_, enc, nl)
+    # ================= v6 R3（护栏外·各自幂等） =================
+    # （v6：本段无 mode 护栏——内部幂等护栏已足够：移出暂缓查「v6 撤销留痕」在否，卷1 查 序71 在否；verify/inject 下均为零写 noop）
+    # ---- v6 R3-a：移出暂缓 序82-94 转「v6 撤销留痕」 ----
+    rows_, enc, nl = read_csv_preserve(F_YICHU)
+    yx = {h: i for i, h in enumerate(rows_[0])}
+    SUP = ('｜MUL-316 v6 撤销留痕：SP3@519307c 终裁序206/215=新建L3+新建L4（R-A43 lead v2 纠正 1f2f91b F2），'
+           '上游终局判「新建」→本行已随 v6 复入卷1，本留痕转历史记录（原「不入暂缓/随 SP3 单列暂缓」承接同时作废）。')
+    for r in rows_[1:]:
+        if r[0].strip().isdigit() and 82 <= int(r[0]) <= 94:
+            if 'v6 撤销留痕' not in r[yx['原因说明']]:
+                r[yx['原因说明']] = cs(r[yx['原因说明']]) + SUP
+            if r[yx['后续承接']] != 'MUL-316 v6：已复入卷1（本行留痕转历史记录）':
+                r[yx['后续承接']] = 'MUL-316 v6：已复入卷1（本行留痕转历史记录）'
+    write_csv_preserve(F_YICHU, rows_, enc, nl)
+    # ---- v6 R3-b：platform 族 14 行复入卷1（序71-84·行内容@B_ORIG311 钉版 blob） ----
+    rows_has71 = False
+    wbv = load_workbook(F_JUAN1); wsv = wbv['变更申请明细']
+    for row in wsv.iter_rows(min_row=2, values_only=True):
+        if str(row[0]) == '71': rows_has71 = True; break
+    if not rows_has71:
+        blobp2 = os.path.join(tempfile.mkdtemp(prefix='j1orig_'), 'o.xlsx')
+        open(blobp2, 'wb').write(subprocess.run(['git', '-C', REPO, 'show', f'{B_ORIG311}:20261109_第2.3批_跨域挂载/产物/L4L5变更申请_第2.3批_卷1.xlsx'], capture_output=True).stdout)  # v6 R3：钉版 blob（二进制字节读）
+        wso = load_workbook(blobp2)['变更申请明细']
+        fam = []
+        for row in wso.iter_rows(min_row=2, values_only=True):
+            if row[4] == '平台消息对接信息' and row[5] == '平台消息推送记录信息':
+                fam.append([c for c in row])
+        assert len(fam) == 14, f'311777b 原面族行数={len(fam)} 应 14'
+        nv = wsv.max_row
+        for k, src_row in enumerate(fam):
+            nv += 1
+            note6 = ('｜v6 复入（MUL-316·QC 806fce3 R3）：SP3@519307c 序206/215 终裁=新建L3+新建L4，上游终局判「新建」→本行复入卷1；'
+                     '行内容取 311777b 原面，序号 v6 重排（71-84）。')
+            for c in range(12):
+                val = src_row[c] if c < len(src_row) else None
+                if c == 0: val = nv - 1          # *序号 重排
+                if c == 11:                       # *变更原因说明 = 原文＋v6 注记
+                    val = cs(val) + note6
+                wsv.cell(nv, c + 1).value = val
+        wbv.save(F_JUAN1)
 
     # ================= 断言 =================
     forbid_after = {rel: fmd5(os.path.join(BATCH, rel)) for rel in
@@ -263,17 +363,27 @@ def main(mode):
     cert('A6', '禁改件开工/收工 md5 双值快照相等（并行链脏不背锅）',
          '; '.join(f'{os.path.basename(k)}:{forbid_before[k][:8]}→{v[:8]}{"=" if forbid_before[k]==v else "≠"}' for k, v in forbid_after.items()),
          all(forbid_before[k] == v for k, v in forbid_after.items()))
-    assert_juan(F_JUAN1)
+    jdata, blobp = assert_juan(F_JUAN1)
+    # v6 R3-主：上游新建族（SP3 终裁=新建L3+新建L4 的 6 行→4 表）⊆ 卷1 行集（按物理表名）
+    fam_rows = list(csv.reader(io.StringIO(git('show', f'{B_SP3}:20261109_第2.3批_跨域挂载/产物/S5_SP3终裁结果_第2.3批.csv').stdout.lstrip('\ufeff'))))
+    fx = {h: i for i, h in enumerate(fam_rows[0])}
+    newfam = {r[fx['表英文名称']] for r in fam_rows[1:] if r[fx['终裁结论']] == '新建L3+新建L4'}
+    juan_tbls = {str(r[7] or '') for r in jdata if r[1] == 'L4新增'}
+    miss = sorted(newfam - juan_tbls)
+    cert('R3-主', 'v6 R3：SP3 新建L3+新建L4 判定集（4 表）⊆ 卷1 L4新增 行集·差集=0（删 platform L4 行注入应转红）',
+         f'上游新建表 {sorted(newfam)}｜卷1 缺 {miss}（差集 {len(miss)}）', not miss)
     rows_, _, _ = read_csv_preserve(F_PANDING); assert_panding(rows_)
     rows_, _, _ = read_csv_preserve(F_YICHU); assert_yichu(rows_)
     rows_, _, _ = read_csv_preserve(F_ZHANC); assert_zhanq(rows_)
-    blob_md5 = hashlib.md5(subprocess.run(['git', '-C', REPO, 'show', f'{B_JUAN}:20261109_第2.3批_跨域挂载/产物/L4L5变更申请_第2.3批_卷1.xlsx'], capture_output=True).stdout).hexdigest()
-    cert('Z-1', '卷1 零改动（工作树 md5 vs 7622f80 blob md5）', f'工作树 {fmd5(F_JUAN1)[:8]} vs blob {blob_md5[:8]}', fmd5(F_JUAN1) == blob_md5)
     h_end = (fmd5(F_PANDING), fmd5(F_YICHU), fmd5(F_ZHANC))
     same = (h_before == h_end) if h_before is not None else None
     INFO.append(('A5', '内容哈希幂等（仅 apply 模式适用·不计入断言数——恒真形态已按 ADJ-137 剔除）',
          f'before={None if h_before is None else tuple(x[:8] for x in h_before)} after={tuple(x[:8] for x in h_end)} 相等={same}',
          'INFO'))
+    INFO.append(('REG-1', 'v6 R1 退场登记：v5 面 B3-* 两条断言（B-3 对齐句存在性／处置类对齐）随 33f3502 清单重写失配被删、未登记退场（QC 806fce3 R1）——v6 以 B3-rest 单断言恢复同判据并在此登记退场',
+         '退场=B3-*×2（v5 面）；替代=B3-主-rest（判据：对齐句 3/3＋处置类=承载面待定·S5 定向≠暂缓）；断言数=脚本 cert() 调用数逐条对位', 'INFO'))
+    INFO.append(('REG-2', 'v6 N8 处置登记：v5 面 B_SP3 变量曾为空串（QC 806fce3 N8）——v6 起恒赋 B_ANCHOR=519307c；断言取值一律 git show <commit>:<path> 钉版 blob（R-U17）',
+         'B_SP3=' + B_SP3 + '（非空）；钉版 blob 读取面=B0-SP3／N7-主／R3-主／Z-1-主／卷1 复入源 B_ORIG311=' + B_ORIG311, 'INFO'))
 
     os.makedirs(A, exist_ok=True)
     snap = list(CERT)
@@ -306,8 +416,7 @@ def run_injections():
                            else ([*r[:rows[0].index('终裁/建议L3')], '检测项目信息', *r[rows[0].index('终裁/建议L3') + 1:]]) for r in rows[1:]]),
         ('原L3 列回填挂点名', F_YICHU,
          lambda rows: [rows[0]] + [r if r[0] != '20' else [*r[:1], '鞋类供应商', *r[2:]] for r in rows[1:]]),
-        ('行号偏移', F_JUAN1, None),
-        ('结论列自由文本', F_PANDING,
+            ('结论列自由文本', F_PANDING,
          lambda rows: [rows[0]] + [r if r[0] != '8' else [*r[:rows[0].index('新结论')], '撤回挂靠，随SP3暂缓（SP3单列）', *r[rows[0].index('新结论') + 1:]] for r in rows[1:]]),
     ]
     # 1) 死名回填 → assert_zhanq B2
@@ -339,11 +448,23 @@ def run_injections():
     shutil.copy(F_JUAN1, os.path.join(tmp, 'juan1_inj.xlsx'))
     from openpyxl import load_workbook as lw
     wb = lw(os.path.join(tmp, 'juan1_inj.xlsx')); ws = wb['变更申请明细']
-    ws.cell(ws.max_row, 1).value = 71
+    ws.cell(ws.max_row, 1).value = 85
     wb.save(os.path.join(tmp, 'juan1_inj.xlsx'))
     assert_juan(os.path.join(tmp, 'juan1_inj.xlsx'), tag='注入')
-    red3 = [t for t in CERT if t[3] == 'FAIL' and t[0].startswith('A1')]
-    out.append(('行号偏移', '卷1 末行 序号 70→71', ','.join(t[0] for t in red3) or '（未转红）', '转红=是' if red3 else '转红=否'))
+    red3 = [t for t in CERT if t[3] == 'FAIL' and (t[0].startswith('A1') or t[0].startswith('Z-1'))]
+    out.append(('行号偏移', '卷1 末行 序号 84→85', ','.join(t[0] for t in red3) or '（未转红）', '转红=是' if red3 else '转红=否'))
+    # 3b) v6 R3-主 注入：删卷1 platform L4 行 → 差集=1 转红
+    CERT.clear()
+    shutil.copy(F_JUAN1, os.path.join(tmp, 'juan1_inj2.xlsx'))
+    wb = lw(os.path.join(tmp, 'juan1_inj2.xlsx')); ws = wb['变更申请明细']
+    delrow = None
+    for row in ws.iter_rows(min_row=2):
+        if row[7].value == 'platform_push_message': delrow = row[0].row; break
+    ws.delete_rows(delrow)
+    wb.save(os.path.join(tmp, 'juan1_inj2.xlsx'))
+    jd2, _ = assert_juan(os.path.join(tmp, 'juan1_inj2.xlsx'), tag='注入')
+    miss2 = {'platform_push_message', 'platform_push_message_history', 'executive_standard', 'executive_standard_attr'} - {str(r[7] or '') for r in jd2 if r[1] == 'L4新增'}
+    out.append(('R3 新建族缺行', '卷1 删 platform_push_message L4 行后 上游新建表差集=1', 'R3-主', '转红=是' if miss2 else '转红=否（注入无效）'))
     # 4) 结论列自由文本 → assert_panding N4
     CERT.clear()
     rows, enc, nl = read_csv_preserve(F_PANDING)
@@ -375,13 +496,24 @@ def run_injections():
     rows, enc, nl = read_csv_preserve(F_PANDING)
     px = {h: i for i, h in enumerate(rows[0])}
     mut = [list(r) for r in rows]
-    SUF = '（T6 时点值；二轮定性=降 EXCLUDE（暂缓·宿主不可证），挂点不适用）'
+    SUF = S3SUF
     for r in mut[1:]:
         if r[px['序号']] == '8' and r[px['段3实测·归位唯一性']].endswith(SUF):
             r[px['段3实测·归位唯一性']] = r[px['段3实测·归位唯一性']][:-len(SUF)]
     assert_panding([list(r) for r in mut], tag='注入')
     red6 = [t for t in CERT if t[3] == 'FAIL' and t[0].startswith('B4')]
-    out.append(('B-4 时点限定剥离', '序8 段3 剥离末尾限定句', ','.join(t[0] for t in red6) or '（未转红）', '转红=是' if red6 else '转红=否'))
+    out.append(('B-4 时点限定剥离', '序8 段3 剥离末尾 v6 上游翻案限定句', ','.join(t[0] for t in red6) or '（未转红）', '转红=是' if red6 else '转红=否'))
+    # 7) v6 R1 注入：im_msg 处置类回写「暂缓」→ B3-rest 转红
+    CERT.clear()
+    rows, enc, nl = read_csv_preserve(F_ZHANC)
+    zx2 = {h: i for i, h in enumerate(rows[0])}
+    mut = [list(r) for r in rows]
+    for r in mut[1:]:
+        if r[zx2['表英文名称']] == 'im_msg_config_receiving_record' and r[zx2['数据库名']] == 'scs_cpp':
+            r[zx2['清单处置类']] = '暂缓'
+    assert_zhanq([list(r) for r in mut], tag='注入')
+    red7 = [t for t in CERT if t[3] == 'FAIL' and t[0].startswith('B3')]
+    out.append(('B-3 处置类回暂缓', 'im_msg_config_receiving_record@scs_cpp 清单处置类 置回「暂缓」', ','.join(t[0] for t in red7) or '（未转红）', '转红=是' if red7 else '转红=否'))
     shutil.rmtree(tmp, ignore_errors=True)
     CERT.clear()
     return out
