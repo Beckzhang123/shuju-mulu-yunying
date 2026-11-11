@@ -212,24 +212,35 @@ def main():
     cats = collections.Counter(h["暂缓原因分类（卡在哪一环）"] for h in hold)
     asm("AS-13b", "暂缓清单原因分类无「其它」兜底（须可归类到具体环）",
         cats.get("暂缓·其它", 0) == 0, f"分类分布 {dict(cats)}")
-    # 裁定 B：暂缓清单行集对账（现行口径 b3a3078/lead v3.1 闭合式 32＋398＝430——
-    #   清单 = S5 未完成面 ∪ 完成不立行面；后者准入分类白名单＝ADJ-69 零新增属性不立行／
-    #   R-A60 独立实例／R-A42② 时点副本／已随往批覆盖·沿袭禁重报，逐行须为 S5 终裁完成且带白名单码，
-    #   白名单外分类的完成行＝矛盾挂单判 FAIL；未完成面缺行判 FAIL。旧判据「≡未完成面(364)」对 398 现件失效，订正留痕。）
+    # 裁定 B：暂缓清单行集对账（MUL-318 修订·K16@1928b67＋ADJ-151＋R-U44/R-U43——
+    #   清单 = S5 未完成面(364) ∪ 完成不立行面(37·白名单分类准入)＝401；白名单准入码＝
+    #   ADJ-69 零新增属性不立行／R-A60 独立实例／R-A42② 时点副本／已随往批覆盖·沿袭禁重报／
+    #   挂靠在册（R-N25 新增属性已上呈：S5 终裁完成、上呈属性逐项入卷1挂靠在册 L4——
+    #     表不另立行而属性已交付＝完成不立行，非矛盾挂单【矛盾挂单=完成但无任何处置码】；ADJ-151 §二桶名，
+    #     MUL-318 A 类 10 行标签订正＋B 类 4 行逐项定性后归此桶）／
+    #   ADJ-151（B 案随 L4 撤出·属性随族出批：物理仓库信息 L4 序25＋68 行 L5 撤出——
+    #     属性行未入件是 B 案裁定结果非漏报，挂点承接待 S5 后续）。
+    #   401≠ADJ-151 原文口径 398 差额构成：差 3 行＝物理仓库信息族 3 表（order_db/order_his_db/yg_order_db
+    #   .tbl_wms_warehouse）——lead MUL-318 C 类处置=留单改标＋ADJ-151 入白名单，清单维持 401，差额如实报出。
+    #   R-U44 三桶显式分判（禁混判）：桶1 键不存在=清单键不在 S5 面内｜桶2 键不存在=未完成面键缺清单行｜
+    #   桶3 键存在但值不合=白名单外准入∪矛盾挂单。R-U43：实测列报成员全集，禁 [:N] 截断
+    #   （旧件 [:3] 截断把真值 17 显示成 3，本版订正）。）
     k5 = {(r["数据库名"], r["表英文名称"]) for r in s5 if r["SP3状态"] != "终裁完成"}
     kh = {(h["数据库名"], h["表英文名称（物理表名）"]) for h in hold}
-    _WL = ("ADJ-69", "R-A60", "R-A42", "已随往批覆盖")
+    _WL = ("ADJ-69", "R-A60", "R-A42", "已随往批覆盖", "挂靠在册", "ADJ-151")
     _hcat = {(h["数据库名"], h["表英文名称（物理表名）"]): h["暂缓原因分类（卡在哪一环）"] for h in hold}
     _s5st = {(r["数据库名"], r["表英文名称"]): r["SP3状态"] for r in s5}
+    _s5keys = set(_s5st)
+    _nokey = kh - _s5keys
     _missk = k5 - kh
-    _badwl = {k for k in (kh - k5)
-              if _s5st.get(k) != "终裁完成" or not any(w in _hcat[k] for w in _WL)}
-    _contra = {k for k in kh if _s5st.get(k) == "终裁完成"
+    _badwl = {k for k in ((kh - k5) & _s5keys)
+              if _s5st[k] != "终裁完成" or not any(w in _hcat[k] for w in _WL)}
+    _contra = {k for k in (kh & _s5keys) if _s5st[k] == "终裁完成"
                and not any(w in _hcat[k] for w in _WL)}
-    asm("AS-13c", "裁定 B：暂缓清单 = S5 未完成面(364) ∪ 完成不立行面(34·白名单分类准入)＝398（禁缺·禁白名单外矛盾挂单）",
-        not _missk and not _badwl and not _contra,
-        f"未完成 {len(k5 & kh)}＋完成不立行 {len(kh - k5)}＝清单 {len(kh)}｜缺 {_missk and sorted(_missk)[:3]}｜白名单外准入 {sorted(_badwl)[:3]}｜矛盾挂单 {sorted(_contra)[:3]}",
-        "注入：删 1 行清单（未完成面）→ 缺 1 → FAIL；把 1 行 ADJ-69 分类改白名单外 → 矛盾挂单 1 → FAIL")
+    asm("AS-13c", "裁定 B：暂缓清单 = S5 未完成面(364) ∪ 完成不立行面(37·白名单分类准入)＝401（禁缺·禁白名单外矛盾挂单·R-U44 三桶分判）",
+        not _nokey and not _missk and not _badwl and not _contra,
+        f"未完成 {len(k5 & kh)}＋完成不立行 {len(kh - k5)}＝清单 {len(kh)}｜键缺失(桶1·清单键不在S5面内) {len(_nokey)}{sorted(_nokey)}｜缺(桶2) {len(_missk)}{sorted(_missk)}｜白名单外准入(桶3) {len(_badwl)}{sorted(_badwl)}｜矛盾挂单(桶3) {len(_contra)}{sorted(_contra)}",
+        "注入：删 1 行清单（未完成面）→ 缺(桶2) 1 → FAIL；把 1 行 ADJ-151 B 案行改回「父 L3 撤出＋子 L4 撤出·本表随族出批」→ 矛盾挂单(桶3) 1 → FAIL")
     asm("AS-13d", "裁定 B：清单「来源站」的 S5 md5 与当前 S5 实算一致（禁引旧件）",
         all(h["来源站"].endswith(C.md5(open(P_S5, "rb").read())[:8] + "）") for h in hold),
         f"当前 S5 md5={C.md5(open(P_S5,'rb').read())[:8]}")
