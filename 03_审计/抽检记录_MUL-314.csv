@@ -1,0 +1,62 @@
+﻿检查项,期望(交付声明),现测,结论,口径/证据
+断言总条数,33,33,PASS,len(csv)
+PASS 数,32,32,PASS,Counter(结果)
+FAIL 数,1,1,PASS,Counter(结果)
+N-A 数,0,0,PASS,总=PASS+FAIL+N-A
+AS-04 卷1 数据行,483,483,PASS,openpyxl 非空行-表头
+AS-04 必填空白,0,0,PASS,列 2/3/4/5/12(=变更类型/L1/L2/L3/原因)
+AS-04 实测含「483」,True,True,PASS,卷1 483＝483 行｜空白 0
+AS-04 实测不含「574」,True,True,PASS,卷1 483＝483 行｜空白 0
+AS-04 实测不含「卷2」,True,True,PASS,卷1 483＝483 行｜空白 0
+AS-06b 卷清单长度,1,1,PASS,['L4L5变更申请_第2.6批_卷1.xlsx']
+AS-06b 列表长度=1,True,True,PASS,['L4L5变更申请_第2.6批_卷1.xlsx']
+AS-06b 不含卷2,True,True,PASS,['L4L5变更申请_第2.6批_卷1.xlsx']
+AS-08 新增L4行,28,28,PASS,模板实算
+AS-08 最短原因字数,270,270,PASS,模板实算
+AS-13 暂缓清单行数,401,401,PASS,暂缓清单实算
+AS-13b 分类桶数,13,13,PASS,Counter 分类列
+AS-14 ΣL5属性行,483,483,PASS,视图2 求和
+AS-14 模板数据行,483,483,PASS,openpyxl
+AS-14 Σ承载表数,70,70,PASS,视图2 求和
+AS-14 S5挂点L4集,50,50,PASS,S5 终裁完成且有终裁L4
+AS-14 L4集差,0,0,PASS,对称差
+AS-13c 未完成面,364,364,PASS,S5 SP3状态≠终裁完成
+AS-13c 完成不立行面,37,37,PASS,清单-S5未完成
+AS-13c 缺,0,0,PASS,未完成面 差 清单
+AS-13c 白名单外准入,17,17,PASS,四码白名单 ADJ-69/R-A60/R-A42/已随往批覆盖
+AS-13c 矛盾挂单,17,17,PASS,S5终裁完成 且分类无白名单码
+AS-13c 桶A(F3裁定),12,12,PASS,分类计数
+AS-13c 桶B(随族出批),3,3,PASS,分类计数
+AS-13c 桶C(R-N25挂靠),2,2,PASS,分类计数
+AS-01 S1 空白格行,0,0,PASS,S1 五列
+AS-01b 表级占位行,3,3,PASS,S1 补全来源
+AS-03-S2 行数,434,434,PASS,行数与键集 1:1
+AS-03-S3 行数,434,434,PASS,行数与键集 1:1
+AS-03-S4 行数,434,434,PASS,行数与键集 1:1
+AS-03-S5 行数,434,434,PASS,行数与键集 1:1
+AS-03-SP3 行数,335,335,PASS,SP3 终裁结果
+AS-02b S2≡S5 排除集差,0,0,PASS,R-A41
+AS-02 同向违例,0,0,PASS,R-A21b
+AS-10 未归属⊆非完成,True,True,PASS,未归属 347／非完成 364
+AS-11 查重行=属性行,2965,2965,PASS,R-N21 逐字段留痕
+AS-12 段门实测行,107,107,PASS,R-N12 三段门
+AS-02d B1,20,20,PASS,裁定A 分组
+AS-02d B2,12,12,PASS,裁定A 分组
+AS-05 L1/类型违例,0,0,PASS,模板枚举
+AS-06 序号连续,True,True,PASS,1..483
+AS-07 示例/空原因行,0,0,PASS,模板
+AS-09 零L5空壳实体,0,0,PASS,R-N31
+AS-17 过审新建L3,25,25,PASS,S5_新建L3过审表
+AS-17b 非空集,True,True,PASS,反例门：非恒真
+AS-18 pin 件数,8,8,PASS,C.pin_manifest()（AS-18 口径）
+AS-18 逐件含 pin 提交,True,True,PASS,C.pin_manifest()
+视图2 vs 模板 逐L4行数不一致,0,0,PASS,口径=模板该L4全部行数（L4新增+L5新增）
+其中同物理表异名（B/C 自洽·非缺行）,4,4,PASS,rpa数据采集表淘宝商品PXI店铺商品列信息→淘宝商品PXI体验分信息(表tbl_tm_pxi_item_list)；产线流程节点实例信息→标注产线流程节点实例信息(表line_process_node_instance)；净发货属性信息→净发货属性2021年信息(表tbl_fin_domestic_property_2021)；商品和热搜词分词关系信息→商品与热搜词分词关系信息(表bs_pro_keyword_seg_rel)
+修复记录行数,7,7,PASS,交付件
+修复记录列数统一,1,1,PASS,DictReader 列数
+修复记录空格,0,0,PASS,逐格
+S9 CSV md5,ddf56f059a9d911baf0dba4f68c56e42,ddf56f059a9d911baf0dba4f68c56e42,PASS,双跑一致（本席实测两轮）
+注入后是否被重跑purge,True,True,PASS,已实测：注 574 → 重跑恢复 483 → md5 回 ddf56f05
+T3 交付面文件数,2,2,PASS,git diff --name-only HEAD~1 HEAD（本席实测）
+语义深检覆盖条数,33,33,PASS,总纲 §4 下限 25% → 本轮 33/33=100% 逐条独立复算
+A16 守卫：本表 FAIL 数,0,0,PASS,无
