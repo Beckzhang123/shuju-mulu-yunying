@@ -1,0 +1,28 @@
+﻿检查项,判定,证据（本脚本实测现写）
+A0 commit 本容器可取证,PASS,git cat-file -e 426f3e5 rc=0
+A0 点名提交文件集,PASS,4 件：S9_AS18_规则全集对照.csv；S9_结构断言_第2.5批.csv；S9_结构断言_第2.5批.py；修复记录_MUL-318.csv
+A0 md5@426f3e5 S9_结构断言_第2.5批.py,PASS,c0b5277459dba45ec38b17638ce76f68
+A0 md5@426f3e5 S9_结构断言_第2.5批.csv,PASS,cf75aca41f8ca1e0f6af349f60bab2da
+A0 md5@426f3e5 S9_AS18_规则全集对照.csv,PASS,2b824659547819c82f01571e65d5250d
+A0 md5@426f3e5 修复记录_MUL-318.csv,PASS,2184e68955c51c08221ed726edb66d18
+G1 引用面件数≥70,PASS,自动反推 72 件
+G1 R-U33 命中成员,PASS,1 处：审计/S8_交付包md5清单刷新_第2.5批.py:5
+G1 R-U34 命中成员,PASS,3 处：审计/S0_域级档_断言.py:253、审计/S0_域级档_断言.py:284、审计/S0_自证件_快速版.csv:37
+G1 R-U35 命中成员,PASS,4 处：审计/S0_域级档_执行脚本.py:773、审计/S0_域级档_断言.py:253、审计/S0_域级档_断言.py:307、产物/S0_域包锚定说明.md:90
+G2 R-U33 分类=是+位置,PASS,是|审计/S8_交付包md5清单刷新_第2.5批.py:5
+G2 R-U34 分类=是+位置,PASS,是|审计/S0_域级档_断言.py:253、审计/S0_域级档_断言.py:284、审计/S0_自证件_快速版.csv:37
+G2 R-U35 分类=是+位置,PASS,是|审计/S0_域级档_执行脚本.py:773、审计/S0_域级档_断言.py:253、审计/S0_域级档_断言.py:307、产物/S0_域包锚定说明.md:90
+G3 实例/唯一ID/多实例,PASS,"实例 17／唯一 ID 15／多实例 ['R-A61', 'R-U30']"
+G3 对照件数据行,PASS,17 行（+说明行 1）
+G3 17 行逐格=规则源标题/源文件,PASS,逐格相等 17/17
+G3 同号异义标题互异,PASS,R-A61: 增补：ADJ-131④ 禁止面收窄·「谁改件谁刷行」·2026-11-10（ADJ-135） ≠ 证据指针须对「目标行自身」成立·禁跨批借用锚点字面·2026-11-10 沉淀（MUL-284 必改4·ADJ-134）；R-U30: 给执行席的参考值必须声明计数口径·表名级≠实例行级·2026-11-10 沉淀（MUL-257 R2 ADJ-124①·本席造成） ≠ 闸门两侧须异源·同源自比即恒真（2026-11-10 队长定稿 ADJ-120·MUL-267 终轮 nit2）
+G4 注入前后 cited 3→2 返红,PASS,"[注入门] AS-18Y：注入前 cited=['R-U33', 'R-U34', 'R-U35']；真删 R-U35 后 cited=['R-U33', 'R-U34']（3→2）→ 判定 FAIL（期望 FAIL＝返红，miss=['通用执行纪律.md:R-U35@行291']）；弱理由 R-A60→「不适用」→ 判定 FAIL（期望 FAIL＝返红）；引用注入 R-A60 → 判定 PASS（期望 PASS＝判据真读引用面）"
+G4 断言 29 条 FAIL 0,PASS,断言 29 条，FAIL 0
+G4 双跑幂等（冻结副本）,PASS,断言件 cf75aca41f8ca1e0f6af349f60bab2da／对照件 2b824659547819c82f01571e65d5250d
+G4 冻结副本复现交付 md5,PASS,复跑 vs git blob：cf75aca41f8ca1e0f6af349f60bab2da / 2b824659547819c82f01571e65d5250d
+A 断言数==锚定 asm 真调用,PASS,静态 25 点，AS-03 循环×5 → 执行 29；断言件数据行 29
+A 断言件零旁损,PASS,"delta 恰 ['AS-18', 'AS-18Y']（-2/+2 行）"
+A 判据件 .py 改动全落 AS-18 区,PASS,16 hunk，旧文件行界 53-299
+A 边界：本提交仅 4 件、产物零改动,PASS,4 件：S9_AS18_规则全集对照.csv；S9_结构断言_第2.5批.csv；S9_结构断言_第2.5批.py；修复记录_MUL-318.csv
+OBS 评论 T3「git diff --name-only 8294c17..426f3e5 恰 4 件」,OBS,该区间实含中间 QC/他批提交，现测 29 件；本提交自身（^..）才恰 4 件——白名单实质成立，但 T3 所写命令输出不可复跑，建议改 git show --name-only
+OBS R-A60「无跨批同名表比对场景」措辞,OBS,"2.5∩2.2 同名(库,表) 9 张（均 etcloud）：etcloud.ivat_collect_batch、etcloud.sb_mb_dq_r、etcloud.sb_mbkpz、etcloud.sb_org_mb_r、etcloud.sms、etcloud.sys_check_rule、etcloud.sys_organization、etcloud.sys_region_department、etcloud.sys_server_sync_batch——分类「否」不受影响，理由字面与实物有出入，建议下轮改「本批未做跨批同源归并判定」"
