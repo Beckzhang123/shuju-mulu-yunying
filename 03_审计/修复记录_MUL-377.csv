@@ -1,0 +1,6 @@
+﻿编号,位置(文件·行·字段),前值,后值,字段证据,修改依据,执行commit
+MUL377-01,产物/S2_表画像.csv·行32·列5(所属BI业务项),supply,供应商信息,S1_注释补全.xlsx·cmp_base_supply(19字段)：供应商名称 supply_name／供应商编码 supply_code／供应商类型 supply_type(1企业供应商;2个人供应商)／纳税人识别号 tax_num／联系人 contacter／开票税率 tax_rate,QC必改清单§四#1(纯英文无中文语义)＋R-A50(BI自明中文)＋同表命名惯例(cmp_base_area→区域信息),3449356
+MUL377-02,产物/S2_表画像.csv·行33·列5(所属BI业务项),user,用户信息,S1_注释补全.xlsx·cmp_base_user(27字段)：用户编码 user_code／用户名(登录名) account／员工姓名 emp_name／手机号 mobile／默认所属公司id company_id／默认所属部门id department_id,QC必改清单§四#2(纯英文无中文语义)＋R-A50(BI自明中文)＋同表命名惯例(cmp_base_area→区域信息),3449356
+MUL377-03,产物/S2_表画像.csv·行34·列5(所属BI业务项),user auth,用户权限信息,"S1_注释补全.xlsx·cmp_base_user_auth(8字段)：用户id user_id／权限编码 auth_code／权限名称 auth_name／权限类型 auth_type(1工程项目,2客户,3核算主体,4订单业务类型)",QC必改清单§四#3(中英混排语义不明)＋R-A50(BI自明中文)＋同族命名惯例(cmp_base_user_company→用户组织关联信息),3449356
+MUL377-04,产物/S2_表画像.csv·行38·列5(所属BI业务项),user third relation,用户第三方关联信息,"S1_注释补全.xlsx·cmp_base_user_third_relation(6字段)：诺税通用户ID user_id／第三方用户id third_user_id／第三方平台类别 third_platform_type(1.钉钉,2.致远,3.泛微,4.企业微信,6.诺诺工作台)",QC必改清单§四#4(中英混排语义不明)＋R-A50(BI自明中文)＋表中文名(用户与第三方平台用户id关联表)＋同族命名惯例(cmp_base_user_department→用户部门关联信息),3449356
+MUL377-MD5,产物/S2_表画像.csv·全件MD5,4df4b6a67399f3e5a951e4c7593d1596,43f3ef44d06fef07d907a30b3c10c8e7,修复前后各重跑一次 md5sum；修复 commit 3449356（4 insertions/4 deletions，仅4行第5列）,QC 修改纪律：修改后重跑 MD5 留档,3449356
