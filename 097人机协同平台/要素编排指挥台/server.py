@@ -350,12 +350,17 @@ def cmd_parse(text):
         STATE.update(new_state())
         m = re.match(r'^(?:建任务|新建任务|新任务)\s+(\S+)', t)
         STATE['task'] = m.group(1) if m else '未命名任务'
-        mt = re.search(r'(\d+)\s*表', t) or re.search(r'表数\s*(\d+)', t)
+        mt = re.search(r'(\d+)\s*表', t) or re.search(r'表数\s*(\d+)', t) or re.search(r'\s(\d{2,5})(?:\s|$)', t)
         if mt:
             STATE['params']['tables'] = int(mt.group(1))
-        md = re.search(r'域\s*([一-龥]{2,4})', t)
-        if md:
+        md = re.search(r'域\s*([一-龥]{2,6})', t)
+        if md and md.group(1) in REG['domains']:
             STATE['params']['domain'] = md.group(1)
+        else:
+            for d in REG['domains']:
+                if d in t:
+                    STATE['params']['domain'] = d
+                    break
         return f"✅ 任务[{STATE['task']}]已建(表{STATE['params']['tables']}/域{STATE['params']['domain'] or '未设'})。下一步: `加工序`(如: 加工序 S0 S1 S2 S7 S8 S9),或 `加工序 全部`"
     if re.match(r'^(重置|清空)$', t):
         STATE.update(new_state())
@@ -595,21 +600,26 @@ def _llm_cfg():
         except Exception:
             key = ''
     model = os.environ.get('ORCH_LLM_MODEL') or os.environ.get('ANTHROPIC_MODEL') or 'glm-5.3'
+    model = re.sub(r'\[[^\]]*\]$', '', model.strip())  # 剥掉 harness 档位后缀如 glm-5.3[1m] → glm-5.3
     base = re.sub(r'/v1/(messages|chat/completions)/?$', '', base.rstrip('/'))
     return base, key, model
 
-LLM_SYS = ("你是指令转译器。把用户的话翻译成指令(每行一条,只输出指令行,禁止解释)。可用指令:"
-           "建任务 <名> [N表] [域 X]｜加工序 S1 S2…/加工序 全部｜减工序 S5｜换席位 S6=席位1,席位2｜"
+LLM_SYS = ("你是指令转译器。把用户的话翻译成指令(每行一条,只输出指令行,禁止解释、禁止思考结论)。可用指令:"
+           "建任务 <名> <N>表 域 <域>｜加工序 S1 S2…/加工序 全部｜减工序 S5｜换席位 S6=席位1,席位2｜"
            "绑技能 S7=技能｜绑知识 S1=K05@776条｜设表数 N｜设域 零售｜设分片 N｜设跨库 N｜设死线 2026-11-20｜"
            "确认红线｜查状态｜查缺口｜跑验证｜跑沙盘｜资源重编排｜生成派发单｜场景 挂载批/轻量批/全检｜沿袭 <词>｜发布｜重置。"
-           "用户只是提问时选最接近的查询指令。席位只可从:{seats}。知识只可从:{knows}。")
+           "格式必须逐字模仿示例:\n"
+           "示例1——用户:来个零售批,150张表,下周五截止 →\n建任务 零售批 150表 域 零售\n设死线 2026-11-21\n"
+           "示例2——用户:全部工序都跑,顺便看看缺什么 →\n加工序 全部\n查缺口\n"
+           "示例3——用户:两百多张表的财务域,月底要 →\n建任务 财务批 200表 域 财务\n加工序 全部\n设死线 2026-11-30\n"
+           "席位只可从:{seats}。知识只可从:{knows}。域只可从:零售/财务/生产制造/信息科技/商品采购/跨域。")
 
 def llm_translate(text):
     base, key, model = _llm_cfg()
     if not base:
         return None
     seats = ','.join(SEAT); knows = ','.join(KNOWN_KNOWS)
-    body = json.dumps({'model': model, 'max_tokens': 400,
+    body = json.dumps({'model': model, 'max_tokens': 8000,
                        'system': LLM_SYS.format(seats=seats, knows=knows),
                        'messages': [{'role': 'user', 'content': text}]}).encode()
     req = urllib.request.Request(base + '/v1/messages', data=body, method='POST',
@@ -617,11 +627,17 @@ def llm_translate(text):
     if key:
         req.add_header('x-api-key', key)
         req.add_header('Authorization', 'Bearer ' + key)
+    req.add_header('anthropic-version', '2023-06-01')
     try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
+        with urllib.request.urlopen(req, timeout=90) as resp:
             j = json.loads(resp.read())
-        raw = ''.join(b.get('text', '') for b in (j.get('content') or []) if isinstance(b, dict))
-        return [ln.strip() for ln in raw.splitlines() if ln.strip().startswith(CMD_PREFIXES)][:6] or None
+        raw = ''.join(b.get('text', '') for b in (j.get('content') or []) if isinstance(b, dict) and b.get('type') == 'text')
+        out = []
+        for ln in raw.splitlines():
+            ln = ln.strip().strip('\u300c\u300d\"\'+-\u00b7\u2022 ').strip()
+            if ln.startswith(CMD_PREFIXES):
+                out.append(ln)
+        return out[:6] or None
     except Exception:
         return None
 

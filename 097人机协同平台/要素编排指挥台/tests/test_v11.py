@@ -57,6 +57,8 @@ print('== U4 LLM 降级与凭据策略 ==')
 env_backup = {k: os.environ.pop(k, None) for k in ('ORCH_LLM_BASE_URL', 'ORCH_LLM_KEY', 'ANTHROPIC_BASE_URL', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_API_KEY')}
 kf = os.path.join(S.ROOT, 'data', 'llm.key')
 kf_bak = open(kf).read() if os.path.exists(kf) else None
+if os.path.exists(kf):
+    os.remove(kf)  # 真实keyfile存在时先挪开,测凭据策略本身
 try:
     os.environ['ANTHROPIC_BASE_URL'] = 'http://gw.test'          # 有base无key
     check('有网关无key→LLM关闭(不空等)', S.llm_enabled() is False)
