@@ -1,13 +1,13 @@
+// 平台单面板入口：整个六模块平台（顶栏+左导航+主区）作为一个工作空间面板
 import { useState } from 'react';
-import { navigateApp } from '@knodo/ui';
-import styles from './libs/platform.module.css';
-import Dashboard from './views/Dashboard';
-import TaskCenter from './views/TaskCenter';
-import Orchest from './views/Orchest';
-import Experts from './views/Experts';
-import SkillMarket from './views/SkillMarket';
-import Knowledge from './views/Knowledge';
-import { REG_SUM } from './libs/platform';
+import styles from '../libs/platform.module.css';
+import Dashboard from '../views/Dashboard';
+import TaskCenter from '../views/TaskCenter';
+import Orchest from '../views/Orchest';
+import Experts from '../views/Experts';
+import SkillMarket from '../views/SkillMarket';
+import Knowledge from '../views/Knowledge';
+import { REG_SUM } from '../libs/platform';
 
 type View = 'dash' | 'tasks' | 'orchest' | 'experts' | 'skills' | 'knowledge';
 const NAV: { id: View; icon: string; label: string; sub: string }[] = [
@@ -19,30 +19,23 @@ const NAV: { id: View; icon: string; label: string; sub: string }[] = [
   { id: 'knowledge', icon: '📚', label: '知识库', sub: '三层·健康度' },
 ];
 
-export default function App({ routeBase, workspaceId }: { routeBase?: string; workspaceId?: string }) {
+export default function ConsolePanel(_props: { workspaceId?: string; executionEnvironmentId?: string }) {
   const [view, setView] = useState<View>('dash');
-  const go = (id: View) => {
-    setView(id);
-    if (routeBase) {
-      try { navigateApp(routeBase, `/${id}`); } catch { /* 预览环境无路由基座时静默 */ }
-    }
-  };
   return (
-    <div className={styles.app}>
+    <div className={styles.app} style={{ height: '100vh' }}>
       <div className={styles.topbar}>
         <span className={styles.brand}>◆ 数据治理编排平台</span>
         <span className={styles.topdim}>睿治OPT推理版设计 × 自家体系活样本</span>
         <div className={styles.topRight}>
           <span className={styles.pill}>{REG_SUM.seats}席 · {REG_SUM.skills}技能 · {REG_SUM.knows}知识库 · {REG_SUM.rules}规则 · {REG_SUM.stations}工序</span>
           <span className={styles.pill}>规则锚 K16@commit · 断言锚 K18@A0</span>
-          {workspaceId ? <span className={styles.topdim}>空间已绑定</span> : null}
         </div>
       </div>
       <div className={styles.mainBody}>
         <nav className={styles.nav}>
           <div className={styles.navSub}>平台模块</div>
           {NAV.map(n => (
-            <button key={n.id} className={`${styles.navItem} ${view === n.id ? styles.navItemActive : ''}`} onClick={() => go(n.id)}>
+            <button key={n.id} className={`${styles.navItem} ${view === n.id ? styles.navItemActive : ''}`} onClick={() => setView(n.id)}>
               <span>{n.icon}</span>
               <span>
                 <div>{n.label}</div>

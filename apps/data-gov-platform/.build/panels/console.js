@@ -1,6 +1,5 @@
-// src/index.tsx
+// src/panels/console.tsx
 import { useState as useState6 } from "react";
-import { navigateApp } from "@knodo/ui";
 
 // src/libs/platform.module.css
 var platform_default = {
@@ -1488,7 +1487,7 @@ function Knowledge() {
   ] });
 }
 
-// src/index.tsx
+// src/panels/console.tsx
 import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
 var NAV = [
   { id: "dash", icon: "\u{1F4CA}", label: "\u9A7E\u9A76\u8231", sub: "\u4F53\u7CFB\u5065\u5EB7\xB7\u4E09\u8272\u5206\u6D41" },
@@ -1498,18 +1497,9 @@ var NAV = [
   { id: "skills", icon: "\u{1F9E9}", label: "\u6280\u80FD\u5E02\u573A", sub: "11\u57DF\u5165\u53E3\xB7\u80FD\u529B\u5361" },
   { id: "knowledge", icon: "\u{1F4DA}", label: "\u77E5\u8BC6\u5E93", sub: "\u4E09\u5C42\xB7\u5065\u5EB7\u5EA6" }
 ];
-function App({ routeBase, workspaceId }) {
+function ConsolePanel(_props) {
   const [view, setView] = useState6("dash");
-  const go = (id) => {
-    setView(id);
-    if (routeBase) {
-      try {
-        navigateApp(routeBase, `/${id}`);
-      } catch {
-      }
-    }
-  };
-  return /* @__PURE__ */ jsxs7("div", { className: platform_default.app, children: [
+  return /* @__PURE__ */ jsxs7("div", { className: platform_default.app, style: { height: "100vh" }, children: [
     /* @__PURE__ */ jsxs7("div", { className: platform_default.topbar, children: [
       /* @__PURE__ */ jsx7("span", { className: platform_default.brand, children: "\u25C6 \u6570\u636E\u6CBB\u7406\u7F16\u6392\u5E73\u53F0" }),
       /* @__PURE__ */ jsx7("span", { className: platform_default.topdim, children: "\u777F\u6CBBOPT\u63A8\u7406\u7248\u8BBE\u8BA1 \xD7 \u81EA\u5BB6\u4F53\u7CFB\u6D3B\u6837\u672C" }),
@@ -1526,14 +1516,13 @@ function App({ routeBase, workspaceId }) {
           REG_SUM.stations,
           "\u5DE5\u5E8F"
         ] }),
-        /* @__PURE__ */ jsx7("span", { className: platform_default.pill, children: "\u89C4\u5219\u951A K16@commit \xB7 \u65AD\u8A00\u951A K18@A0" }),
-        workspaceId ? /* @__PURE__ */ jsx7("span", { className: platform_default.topdim, children: "\u7A7A\u95F4\u5DF2\u7ED1\u5B9A" }) : null
+        /* @__PURE__ */ jsx7("span", { className: platform_default.pill, children: "\u89C4\u5219\u951A K16@commit \xB7 \u65AD\u8A00\u951A K18@A0" })
       ] })
     ] }),
     /* @__PURE__ */ jsxs7("div", { className: platform_default.mainBody, children: [
       /* @__PURE__ */ jsxs7("nav", { className: platform_default.nav, children: [
         /* @__PURE__ */ jsx7("div", { className: platform_default.navSub, children: "\u5E73\u53F0\u6A21\u5757" }),
-        NAV.map((n) => /* @__PURE__ */ jsxs7("button", { className: `${platform_default.navItem} ${view === n.id ? platform_default.navItemActive : ""}`, onClick: () => go(n.id), children: [
+        NAV.map((n) => /* @__PURE__ */ jsxs7("button", { className: `${platform_default.navItem} ${view === n.id ? platform_default.navItemActive : ""}`, onClick: () => setView(n.id), children: [
           /* @__PURE__ */ jsx7("span", { children: n.icon }),
           /* @__PURE__ */ jsxs7("span", { children: [
             /* @__PURE__ */ jsx7("div", { children: n.label }),
@@ -1563,5 +1552,5 @@ function App({ routeBase, workspaceId }) {
   ] });
 }
 export {
-  App as default
+  ConsolePanel as default
 };
