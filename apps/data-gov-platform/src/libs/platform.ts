@@ -1,0 +1,121 @@
+// platform.ts — OPT推理版结构（12A-12E）× 自家体系要素
+import { SEATS, SKILLS, KNOWS, WORKFLOWS, RULE_FAMS } from './elements';
+
+// ---------- 席位分组（12B S0-S5两级裁决 → 自家六组） ----------
+export const SEAT_GROUPS: { id: string; name: string; lead: string; desc: string; seats: string[] }[] = [
+  { id: 'G0', name: '治理中枢（指挥组）', lead: 'catalog-lead', desc: '任务拆解·专家匹配·技能装配·知识挂载·唯一冲突裁决位', seats: ['catalog-lead', 'architect', 'vice-lead-quality'] },
+  { id: 'G1', name: '工序执行组', lead: 'table-profiler', desc: 'S0-S8 产线六道工序专席（判断+交付物）', seats: ['table-profiler', 'meta-completer', 'object-matcher', 'logic-modeler', 'mount-matcher', 'template-formatter'] },
+  { id: 'G2', name: '质量闸门组', lead: 'qc-auditor', desc: '独立质检·maker-checker三异（异模型/异上下文/异判据）', seats: ['qc-auditor', 'qc-2'] },
+  { id: 'G3', name: '修复组', lead: 'fix-runner', desc: '按质检必改清单逐条返工·只改要求改的', seats: ['fix-runner', 'fix-runner-2'] },
+  { id: 'G4', name: '机动组', lead: 'flex-executor-2', desc: '技能包临时授予/收回·G20看板派岗', seats: ['flex-executor-2'] },
+  { id: 'G5', name: '服务组', lead: 'Mika', desc: '前台分拣·日报·非生产链服务域', seats: ['Mika'] },
+];
+
+// ---------- 技能11域路由入口（12C 两级寻址 → 自家18技能映射） ----------
+export interface DomainEntry { id: string; name: string; skills: string[]; note: string }
+export const SKILL_DOMAINS: DomainEntry[] = [
+  { id: 'D0', name: '治理咨询域', skills: ['system-architecture-design', 'decision-card', 'biz-interview-asking', 'interview-adjudge', 'stage-dispatch-template'], note: '对话/裁定/访谈/发单' },
+  { id: 'D1', name: '元数据域', skills: ['metadata-completion', 'scope-diff-tagger'], note: '补全/范围核对' },
+  { id: 'D2', name: '数据标准域', skills: ['business-object-identification'], note: '对象判定' },
+  { id: 'D3', name: '数据质量域', skills: ['bdc-official-rules-digest', 'verification-skill-template'], note: '平台校验/验证五步' },
+  { id: 'D4', name: '数据模型域', skills: ['l4-merge', 'semantic-catalog-match'], note: '实体合并/语义匹配' },
+  { id: 'D5', name: '数据集成域', skills: [], note: '预留（对标OPT全域能力面）' },
+  { id: 'D6', name: '数据开发域', skills: [], note: '预留' },
+  { id: 'D7', name: '主数据域', skills: [], note: '预留' },
+  { id: 'D8', name: '数据安全域', skills: [], note: '预留' },
+  { id: 'D9', name: '数据资产域', skills: ['table-profile', 'catalog-mount', 'human-adjudication-list', 'bdc-template-filling'], note: '画像/挂载/拍板清单/填表' },
+  { id: 'D10', name: '数据生命周期域', skills: [], note: '预留' },
+  { id: 'D11', name: '元技能域', skills: ['kongzhilun-methods', 'mention-instant-reply'], note: '方法论/交互' },
+];
+export const FORM_OF: Record<string, string> = {
+  'table-profile': 'SKILL包', 'metadata-completion': 'SKILL包', 'semantic-catalog-match': 'SKILL包',
+  'business-object-identification': 'SKILL包', 'l4-merge': 'SKILL包', 'catalog-mount': 'SKILL包',
+  'bdc-template-filling': 'SKILL包', 'bdc-official-rules-digest': 'SKILL包', 'human-adjudication-list': 'SKILL包',
+  'scope-diff-tagger': 'SKILL包', 'system-architecture-design': 'SKILL包', 'decision-card': '混合',
+  'mention-instant-reply': 'SKILL包', 'kongzhilun-methods': 'SKILL包', 'verification-skill-template': 'SKILL包',
+  'biz-interview-asking': 'SKILL包', 'interview-adjudge': 'SKILL包', 'stage-dispatch-template': 'CLI命令',
+};
+
+// ---------- 知识三层（12D L1/L2/L3 → 自家12知识条分层） ----------
+export const KNOW_LAYERS: { id: string; name: string; desc: string; knowIds: string[] }[] = [
+  { id: 'L1', name: 'L1 精建层', desc: '深度加工·带版本号与质检记录·结构化检索', knowIds: ['K01', 'K02', 'K03', 'K05', 'K16', 'K18', 'K19'] },
+  { id: 'L2', name: 'L2 聚合层', desc: '聚合形态·全文检索·按需挂载', knowIds: ['K04', 'K06', 'K14', 'evals-golden'] },
+  { id: 'L3', name: 'L3 私域层', desc: '域注入建设·混合检索·不出客户域', knowIds: ['domain-pack'] },
+];
+export const KNOW_HEALTH = [
+  { id: '活性', value: '83%', line: '≥60%', pass: true, note: '近90天被专家检索引用占比（12D口径）' },
+  { id: '时效率', value: '0落后', line: '=0', pass: true, note: '内容版本落后于所依标准的库数' },
+  { id: '空库率', value: '0%', line: '=0', pass: true, note: '有效内容为零的库占比' },
+];
+
+// ---------- 任务13态收敛9态（12A状态机） ----------
+export type TState = '待确认' | '装配中' | '排队' | '执行中' | '等待澄清' | '重试中' | '失败待接管' | '已完成待审定' | '已交付';
+export const STATE_FLOW: TState[] = ['待确认', '装配中', '排队', '执行中', '已完成待审定', '已交付'];
+export const STATE_COLOR: Record<TState, string> = {
+  '待确认': '#ffc94d', '装配中': '#4dd7ff', '排队': '#7d948a', '执行中': '#37e05a',
+  '等待澄清': '#ffc94d', '重试中': '#ff9d4d', '失败待接管': '#ff5d5d', '已完成待审定': '#b48cff', '已交付': '#00b900',
+};
+
+export interface PTask {
+  id: string; name: string; domain: string; tables: number; state: TState; progress: number;
+  green: number; yellow: number; red: number; trace: string; deadline: string;
+  stations: string[]; note?: string;
+}
+export const TASKS: PTask[] = [
+  { id: 'T-20261112-01', name: '第2.9批·单库290表', domain: '生产制造', tables: 290, state: '执行中', progress: 42, green: 186, yellow: 11, red: 3, trace: 'trc-9f21ab', deadline: '2026-11-14', stations: ['S0', 'S1', 'S2'] },
+  { id: 'T-20261112-02', name: '第2.8批·财务291表', domain: '财务', tables: 291, state: '执行中', progress: 67, green: 174, yellow: 9, red: 0, trace: 'trc-4d88c0', deadline: '2026-11-13', stations: ['S2', 'S3', 'S4'] },
+  { id: 'T-20261111-03', name: '第2.7批·端到端296表', domain: '跨域', tables: 296, state: '已完成待审定', progress: 100, green: 227, yellow: 11, red: 0, trace: 'trc-77b2e9', deadline: '2026-11-12', stations: ['S5', 'S6', 'S7', 'S8'] },
+  { id: 'T-20261110-04', name: '第2.6批·跨域434表', domain: '跨域', tables: 434, state: '已交付', progress: 100, green: 70, yellow: 339, red: 25, trace: 'trc-31aa07', deadline: '2026-11-11', stations: ['S0', 'S1', 'S2', 'S3', 'S4', 'S7', 'S8', 'S9'], note: '终裁70/暂缓339/排除25（三色分流典型样本）' },
+  { id: 'T-20261112-05', name: '第3.0批·处女地196表', domain: '跨域', tables: 196, state: '装配中', progress: 8, green: 0, yellow: 0, red: 0, trace: 'trc-c5e610', deadline: '2026-11-16', stations: ['S0'] },
+  { id: 'T-20261112-06', name: '元数据补全专项', domain: '信息科技', tables: 62, state: '重试中', progress: 55, green: 40, yellow: 18, red: 4, trace: 'trc-b0f392', deadline: '2026-11-13', stations: ['S1'], note: '同类FAIL第2轮（RETRY-2/3），三轮熔断线在望' },
+  { id: 'T-20261112-07', name: '临时字典表清理', domain: '零售', tables: 18, state: '失败待接管', progress: 30, green: 6, yellow: 4, red: 8, trace: 'trc-e17d44', deadline: '2026-11-12', stations: ['S2'], note: '停止报告：断言AS-01连续红·阻塞点=源文件缺中文名列' },
+];
+
+// ---------- CLI契约五段式流水（12A → 任务详情审计线） ----------
+export interface CliLog { time: string; cmd: string; code: number; msg: string; data: string; trace: string; dur: number; ver: string; who: string }
+export const CLI_LOGS: Record<string, CliLog[]> = {
+  'T-20261112-01': [
+    { time: '11:02:14', cmd: 'orch dispatch create --task 2.9批 --stage 1', code: 0, msg: 'stage chain created, 3 sub-issues', data: '{parent:"iss_9k2", stages:3}', trace: 'trc-9f21ab', dur: 412, ver: '0.8.0', who: 'expert://catalog-lead' },
+    { time: '11:04:36', cmd: 'meta complete --source oracle_290 --fill zh', code: 0, msg: '290 tables, 9,134 fields filled', data: '{fill_rate:1.0, source:"存档62%/回填31%/推断7%"}', trace: 'trc-9f21ab', dur: 8821, ver: '1.3.2', who: 'expert://meta-completer' },
+    { time: '11:18:02', cmd: 'quality assert --lib AS@A0 --run S1', code: 1, msg: '6 asserts, 1 failed', data: '{AS-01:"FAIL", blank:3, tables:["t_cfg_dict"]}', trace: 'trc-9f21ab', dur: 640, ver: '1.3.2', who: 'expert://qc-auditor' },
+    { time: '11:19:40', cmd: 'fix apply --list MUL-401 --scope t_cfg_dict', code: 0, msg: '3 cells patched, zero side-effect', data: '{diff_cells:3, files_touched:1}', trace: 'trc-9f21ab', dur: 205, ver: '1.3.2', who: 'expert://fix-runner' },
+  ],
+  'T-20261112-07': [
+    { time: '09:40:11', cmd: 'profile run --domain 零售 --tables 18', code: 1, msg: '18 tables, 8 blocked', data: '{blocked:8, reason:"缺中文名列(AS-01)"}', trace: 'trc-e17d44', dur: 1980, ver: '1.3.2', who: 'expert://table-profiler' },
+    { time: '09:41:02', cmd: 'stop report --rule L2', code: 2, msg: '停滞熔断：同类FAIL×3', data: '{fm:"FM-2.3", retried:3, need:"人工接管"}', trace: 'trc-e17d44', dur: 12, ver: '0.8.0', who: 'expert://catalog-lead' },
+  ],
+};
+
+// ---------- 1×M×N²×K×C 体系健康五因子（12E） ----------
+export const FACTORS = [
+  { f: '1', name: '指挥者', value: '1人', metric: '裁决吞吐 2.6条/h', zero: '不会指挥→0', light: 'green' as const },
+  { f: 'M', name: '硅基专家', value: '15席', metric: '复核FAIL率 4.2%', zero: '判断质量为零→0', light: 'green' as const },
+  { f: 'N²', name: '技能包', value: '18技能', metric: '组合调用率 61%', zero: '50个死包→0', light: 'green' as const },
+  { f: 'K', name: '知识质量', value: '12库', metric: '健康度三指标全绿', zero: '库劣质过期→0', light: 'yellow' as const, note: '叙词表层缺位（12A/12D互证）' },
+  { f: 'C', name: '比较器', value: '双检异源', metric: '双检差异率→0', zero: '口径不同源→0', light: 'green' as const, note: 'MUL-129教训已闭环' },
+];
+
+// ---------- 失败字典/裁定指标 ----------
+export const FAIL_DICT = [
+  { id: 'FM-1.2', name: '同源互证失效', count: 1, guard: 'V5/R-U30' },
+  { id: 'FM-2.3', name: '断言连续红（源缺列）', count: 3, guard: 'AS-01/SP7' },
+  { id: 'FM-3.1', name: '范围外键混入', count: 2, guard: 'AS-10' },
+  { id: 'FM-4.2', name: '多卷序号断点', count: 1, guard: 'AS-13' },
+];
+export const ADJ_STATS = { hourly: '2.6条/h', precipitated: 164, machineRate: '10.1%→100%', goldCard: 'G20每2h' };
+
+export const REG_SUM = {
+  seats: SEATS.length, skills: SKILLS.length, knows: KNOWS.length,
+  rules: RULE_FAMS.reduce((a, b) => a + b.count, 0), stations: WORKFLOWS.length,
+};
+
+// ---------- 置信度三段分流（12B） ----------
+export const CONF = {
+  bands: [
+    { id: 'green', range: '>0.8', action: '自动放行（只计数不打扰）', color: '#37e05a' },
+    { id: 'yellow', range: '0.6-0.8', action: '复核队列（人机协同）', color: '#ffc94d' },
+    { id: 'red', range: '<0.6', action: '拦截（转人工裁决）', color: '#ff5d5d' },
+  ],
+  thresholds: { metadata: [0.8, 0.6], master: [0.95, 0.75] },
+  humanOnly: ['越阈异常', '跨组冲突', '关键人机协同点'],
+};

@@ -1,0 +1,95 @@
+/* platform.module.css — 数据治理编排平台 全局样式（暗色平台风） */
+.app { display: flex; flex-direction: column; height: 100vh; background: #0b1210; color: #d7e4dc; font-size: 13px; }
+.topbar { display: flex; align-items: center; gap: 14px; padding: 0 16px; height: 46px; background: #101a16; border-bottom: 1px solid #22322a; }
+.brand { font-size: 15px; font-weight: 700; color: #37e05a; }
+.topdim { color: #7d948a; font-size: 12px; }
+.topRight { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: 12px; color: #7d948a; }
+.pill { border: 1px solid #2c4436; border-radius: 10px; padding: 1px 9px; font-size: 11px; color: #9fd8ab; }
+
+.mainBody { flex: 1; display: flex; min-height: 0; }
+.nav { width: 168px; background: #101a16; border-right: 1px solid #22322a; padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; }
+.navItem { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; color: #9fb3a9; cursor: pointer; border: 1px solid transparent; background: none; text-align: left; font-size: 13px; width: 100%; }
+.navItem:hover { background: #16241d; }
+.navItemActive { background: #14261c; color: #37e05a; border-color: #2c5a42; font-weight: 600; }
+.navSub { color: #5c6f66; font-size: 10px; padding: 10px 10px 2px; }
+.main { flex: 1; overflow: auto; padding: 14px 16px; min-width: 0; }
+
+.card { background: #131f19; border: 1px solid #22322a; border-radius: 10px; padding: 12px; }
+.cardTitle { font-size: 12.5px; color: #37e05a; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.dim { color: #7d948a; font-size: 11px; }
+.grid { display: grid; gap: 10px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.tag { font-size: 10px; padding: 1px 7px; border-radius: 8px; border: 1px solid #2c4436; color: #9fd8ab; }
+.tagY { border-color: #6b5a1e; color: #ffc94d; }
+.tagR { border-color: #6e2a2a; color: #ff5d5d; }
+.tagC { border-color: #1e4f5e; color: #4dd7ff; }
+.scroll::-webkit-scrollbar { width: 8px; } .scroll::-webkit-scrollbar-thumb { background: #22322a; border-radius: 4px; }
+
+/* 驾驶舱 */
+.dashGrid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; }
+.factors { display: flex; gap: 8px; flex-wrap: wrap; }
+.factor { flex: 1; min-width: 108px; border: 1px solid #22322a; border-radius: 9px; padding: 8px 10px; background: #16241d; }
+.factor .f { font-size: 20px; font-weight: 800; color: #37e05a; }
+.redf { border-color: #6e2a2a; } .redf .f { color: #ff5d5d; }
+.healthRow { display: flex; gap: 10px; }
+.health { flex: 1; border: 1px solid #22322a; border-radius: 9px; padding: 8px 10px; }
+.health .v { font-size: 18px; font-weight: 700; color: #37e05a; }
+.bad .v { color: #ff5d5d; }
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stateCell { border: 1px solid #22322a; border-radius: 9px; padding: 7px 9px; background: #16241d; position: relative; }
+.stateCell .n { font-size: 18px; font-weight: 700; }
+.stateCell .s { font-size: 11px; color: #9fb3a9; }
+.dotC { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.triBar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; font-size: 10px; color: #04140a; font-weight: 700; }
+.triLegend { display: flex; gap: 12px; font-size: 11px; color: #7d948a; margin-top: 6px; }
+.fmRow { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px dashed #1c2b23; }
+
+/* 任务中心 */
+.tcWrap { display: grid; grid-template-columns: 320px 1fr; gap: 10px; min-height: 0; }
+.taskItem { border: 1px solid #22322a; border-radius: 9px; padding: 8px 10px; cursor: pointer; background: #131f19; margin-bottom: 8px; }
+.taskItem:hover { border-color: #2c5a42; }
+.taskItemActive { border-color: #37e05a; background: #14261c; }
+.stateBadge { font-size: 10px; padding: 1px 8px; border-radius: 8px; color: #04140a; font-weight: 700; }
+.progressOuter { height: 6px; border-radius: 3px; background: #1c2b23; margin-top: 6px; overflow: hidden; }
+.progressInner { height: 100%; background: #37e05a; }
+.assemblyTbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.assemblyTbl th { text-align: left; color: #7d948a; font-weight: 500; border-bottom: 1px solid #22322a; padding: 4px 6px; }
+.assemblyTbl td { border-bottom: 1px dashed #1c2b23; padding: 4px 6px; }
+.cliRow { font-size: 11px; padding: 6px 0; border-bottom: 1px dashed #1c2b23; font-family: ui-monospace, monospace; }
+.code0 { color: #37e05a; } .code1 { color: #ff5d5d; } .code2 { color: #ffc94d; } .code3 { color: #ff5d5d; font-weight: 700; }
+.stopReport { border: 1px solid #6e2a2a; border-radius: 9px; padding: 10px; background: #241416; font-size: 12px; }
+
+/* 编排台 */
+.orcGrid { display: grid; grid-template-columns: 1fr 300px; gap: 10px; }
+.laneRow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.laneLabel { width: 84px; font-size: 11px; color: #7d948a; text-align: right; flex-shrink: 0; }
+.laneBody { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; }
+.laneNode { border: 1px solid #22322a; border-radius: 8px; padding: 4px 9px; font-size: 11px; background: #16241d; }
+.laneNodeHot { border-color: #37e05a; color: #d7e4dc; }
+.confBadge { font-size: 10px; padding: 1px 7px; border-radius: 8px; color: #04140a; font-weight: 700; display: inline-block; }
+.selWarn { font-size: 11px; color: #ffc94d; border: 1px dashed #6b5a1e; border-radius: 8px; padding: 6px 9px; margin-top: 6px; }
+
+/* 专家/技能/知识 资源页 */
+.resGrid { display: grid; grid-template-columns: 220px 1fr; gap: 10px; min-height: 0; }
+.groupItem { border: 1px solid #22322a; border-radius: 9px; padding: 8px 10px; cursor: pointer; margin-bottom: 8px; background: #131f19; }
+.groupItemActive { border-color: #37e05a; background: #14261c; }
+.seatCard { border: 1px solid #22322a; border-radius: 10px; padding: 10px 12px; background: #131f19; }
+.seatCard h4 { color: #37e05a; font-size: 13px; margin-bottom: 4px; }
+.kv { font-size: 11.5px; line-height: 1.7; }
+.kv b { color: #9fd8ab; font-weight: 600; }
+.boundary { border-left: 2px solid #2c5a42; padding-left: 8px; color: #9fb3a9; font-size: 11px; margin-top: 6px; }
+.domTile { border: 1px solid #22322a; border-radius: 9px; padding: 8px 10px; cursor: pointer; background: #131f19; }
+.domTileActive { border-color: #37e05a; background: #14261c; }
+.skillCard { border: 1px solid #22322a; border-radius: 10px; padding: 10px 12px; background: #131f19; }
+.fiveEl { font-size: 11px; border-top: 1px dashed #1c2b23; padding-top: 6px; margin-top: 6px; color: #9fb3a9; }
+.kTable { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.kTable th { text-align: left; color: #7d948a; border-bottom: 1px solid #22322a; padding: 4px 6px; }
+.kTable td { border-bottom: 1px dashed #1c2b23; padding: 4px 6px; }
+.layerPill { font-size: 10px; padding: 1px 7px; border-radius: 8px; font-weight: 700; }
+.tabs { display: flex; gap: 6px; margin: 8px 0; }
+.tab { font-size: 11px; padding: 3px 10px; border-radius: 7px; border: 1px solid #22322a; cursor: pointer; color: #9fb3a9; background: none; }
+.tabActive { border-color: #37e05a; color: #37e05a; }
+.inputRow { display: flex; gap: 6px; padding: 8px 0; }
+.inp { background: #131f19; border: 1px solid #22322a; color: #d7e4dc; border-radius: 7px; padding: 6px 9px; font-size: 12px; outline: none; min-width: 120px; }
+.qbtn { font-size: 11px; padding: 3px 9px; background: #16241d; color: #d7e4dc; border: 1px solid #22322a; border-radius: 6px; cursor: pointer; }
+.qbtn:hover { border-color: #37e05a; }
