@@ -30,6 +30,13 @@ curl -s -X POST localhost:$PORT/api/publish -d '{"dry": true}' | python3 -c "
 import json,sys; r=json.load(sys.stdin); assert r['ok'], r.get('error')
 cmds=r['record']['cmds']; print('  cmds:', len(cmds), '| 母任务:', cmds[0]['cmd'][:60], '...')
 assert any('--stage' in c['cmd'] for c in cmds); print('  ✅ DRY发布 stage链构造OK')"
+echo "== 5.5 v1.1: 场景/沿袭/实况 =="
+curl -s -X POST localhost:$PORT/api/chat -d '{"text": "场景 轻量批"}' | python3 -c "
+import json,sys; r=json.load(sys.stdin); assert len(r['state']['stations'])==3, r['state']['stations']; print('  ✅ 场景轻量批=3站')"
+curl -s -X POST localhost:$PORT/api/chat -d '{"text": "沿袭 冒烟"}' | python3 -c "
+import json,sys; r=json.load(sys.stdin); assert '沿袭' in r['state']['task'] and len(r['state']['stations'])==13; print('  ✅ 沿袭恢复13站')"
+curl -s -X POST localhost:$PORT/api/live -d '{}' | python3 -c "
+import json,sys; L=json.load(sys.stdin); assert L['ok'] and L['dry']; print('  ✅ 实况DRY演示态:', len(L['stations']), '站')"
 echo "== 6 截图 =="
 CHROME=/home/knodo/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome
 timeout 40 $CHROME --headless --no-sandbox --disable-gpu --virtual-time-budget=8000 --screenshot=/tmp/orch_smoke.png --window-size=1600,950 "http://127.0.0.1:$PORT/" 2>/dev/null || echo "  (截图跳过)"

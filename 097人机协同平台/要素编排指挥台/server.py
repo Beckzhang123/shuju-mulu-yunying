@@ -4,7 +4,7 @@
 用法: python3 server.py [--port 8766] [--dry-run]
 API: GET /api/state | POST /api/chat {text} | POST /api/simulate | POST /api/manifest | POST /api/publish
 """
-import json, re, os, sys, threading, subprocess, hashlib, datetime, copy
+import json, re, os, sys, threading, subprocess, hashlib, datetime, copy, glob as _glob, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +13,7 @@ WF = {w['id']: w for w in REG['workflows']}
 SEAT = {s['id']: s for s in REG['seats']}
 SKILL = {s['id']: s for s in REG['skills']}
 KNOW = {k['id']: k for k in REG['knowledge']}
+KNOWN_KNOWS = list(KNOW) + ['官方模板原件']
 LOCK = threading.Lock()
 DRY_RUN = '--dry-run' not in sys.argv  # 默认演练模式；--no-dry-run 才真实发布
 
@@ -199,8 +200,14 @@ def simulate(st=None):
             problems.append({'id': 'P8', 'level': 'yellow', 'gate': None, 'title': f"域[{p['domain']}]未挂域上下文包,起跑慢",
                              'ref': 'T09', 'advice': 'S0绑知识 domain-pack'})
     red = [x for x in problems if x['level'] == 'red']
-    return {'events': events, 'problems': problems, 'window': est,
-            'ok': len(events) > 1, 'blocked': bool(red)}
+    res = {'events': events, 'problems': problems, 'window': est,
+           'baseline': baseline_band(st['params']['tables'] or 100),
+           'ok': len(events) > 1, 'blocked': bool(red)}
+    fit = res['baseline']
+    if st['params']['tables'] and not (fit['low_h'] <= est['total_h'] <= fit['high_h']):
+        res['problems'].append({'id': 'P9', 'level': 'yellow', 'gate': 'V6', 'title': f"估窗{est['total_h']}h落在同类批实测带[{fit['low_h']}~{fit['high_h']}h]之外",
+                                'ref': 'K19实测D1-D4', 'advice': '复核分片/并行度,或以实测带为基准调整死线'})
+    return res
 
 # ---------------------------------------------------------------- 资源自动重编排
 def auto_rebind(st=None):
@@ -450,6 +457,27 @@ def cmd_parse(text):
             return '🧪 DRY_RUN 演练通过 ✅(未真实建单)\n' + '\n'.join(f"[{c['tag']}] {c['cmd'][:120]}" for c in rec['cmds'][:4]) + ('\n…' if len(rec['cmds']) > 4 else '') + f"\n台账:{r['ledger']}。真实发布: `发布 --真实`"
         return ('🚀 已真实发布 ✅\n' + '\n'.join(f"[{x['tag']}] {'OK' if x.get('rc') == 0 else 'FAIL'} {x.get('issue', x.get('stdout', ''))}" for x in rec['issues'])
                 + f"\n台账:{r['ledger']}")
+    if m := re.match(r'^场景\s*(?P<sc>挂载批|轻量批|全检)$', t):
+        sc = m.group('sc')
+        if not STATE['task']:
+            STATE['task'] = '场景任务'
+        STATE['stations'] = []
+        STATE['bind'] = {s: station_bind(s) for s in SCENARIOS[sc]}
+        STATE['stations'] = list(SCENARIOS[sc])
+        return f"✅ 场景[{sc}]已套用(替换工序集): {len(STATE['stations'])}站({','.join(STATE['stations'])})\n按需改参数(设表数/设域/设死线)后 `确认红线` → `跑沙盘`"
+    if m := re.match(r'^沿袭\s*(?P<kw>\S+)$', t):
+        fn, d = find_ledger(m.group('kw'))
+        if not fn:
+            return f"⚠ 台账中找不到含[{m.group('kw')}]的发布记录。已有: " + ','.join(os.path.basename(x) for x in _glob.glob(os.path.join(ROOT, 'ledger', 'publish_*.json'))[-3:]) or '无'
+        mf = d['manifest']
+        STATE.update(new_state())
+        STATE['task'] = f"{mf['task']}·沿袭"
+        STATE['stations'] = list(mf['stations'])
+        STATE['bind'] = copy.deepcopy(mf['bind'])
+        STATE['params'] = copy.deepcopy(mf['params'])
+        v = validate()
+        return (f"✅ 已沿袭[{mf['task']}]终态编排: {len(STATE['stations'])}站(派发单md5 {d['record'].get('manifest_md5','?')})\n"
+                f"当前验证 {v['percent']}%——沿袭件默认可信,但红线需本轮重新确认: `确认红线`")
     if t in ('帮助', 'help', '?'):
         return HELP
     near = []
@@ -509,9 +537,131 @@ def progress():
     flow = sum(1 for s in sel if st['bind'].get(s, {}).get('seats') and st['bind'].get(s, {}).get('rules')) / len(sel)
     return {'resource': round(filled / max(total, 1) * 100), 'flow': round(flow * 100), 'slots': slots}
 
-# ---------------------------------------------------------------- HTTP
+# ---------------------------------------------------------------- v1.1: K19 实测基准带
+K19_POINTS = [(76, 13.0), (72, 8.0), (292, 13.0), (224, 11.0)]  # (表数, 实测h) D1-D4
+
+def baseline_band(tables):
+    n = len(K19_POINTS)
+    sx = sum(p[0] for p in K19_POINTS); sy = sum(p[1] for p in K19_POINTS)
+    sxx = sum(p[0] ** 2 for p in K19_POINTS); sxy = sum(p[0] * p[1] for p in K19_POINTS)
+    b = (n * sxy - sx * sy) / (n * sxx - sx * sx)
+    a = (sy - b * sx) / n
+    fit = a + b * max(tables, 1)
+    return {'fit_h': round(fit, 1), 'low_h': round(fit * 0.6, 1), 'high_h': round(fit * 1.4, 1), 'points': n}
+
+# ---------------------------------------------------------------- v1.1: 场景模板与沿袭通道
+SCENARIOS = {
+    '挂载批': ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10'],
+    '轻量批': ['S1', 'S8', 'S9'],
+    '全检': [f'S{i}' for i in range(13)],
+}
+
+def find_ledger(kw):
+    files = sorted(_glob.glob(os.path.join(ROOT, 'ledger', 'publish_*.json')), reverse=True)
+    for fn in files:
+        try:
+            d = json.load(open(fn, encoding='utf-8'))
+            mf = d.get('manifest') or {}
+            if kw in (mf.get('task') or ''):
+                return fn, d
+        except Exception:
+            continue
+    return None, None
+
+# ---------------------------------------------------------------- v1.1: LLM 自由对话转译
+CMD_PREFIXES = ('建任务', '新建任务', '新任务', '加工序', '减工序', '选工序', '换席位', '绑技能', '绑知识',
+                '设表数', '设域', '设分片', '设跨库', '设死线', '确认红线', '查状态', '状态', '查缺口',
+                '跑验证', '验证', '跑沙盘', '沙盘', '资源重编排', '重编排', '自动补全', '生成派发单', '派发单',
+                '发布', '重置', '帮助', '场景', '沿袭')
+
+def _llm_keyfile():
+    return os.path.join(ROOT, 'data', 'llm.key')
+
+def llm_enabled():
+    base = os.environ.get('ORCH_LLM_BASE_URL') or os.environ.get('ANTHROPIC_BASE_URL')
+    if not base:
+        return False
+    if os.environ.get('ORCH_LLM_KEY') or os.environ.get('ANTHROPIC_AUTH_TOKEN') or os.environ.get('ANTHROPIC_API_KEY'):
+        return True
+    kf = _llm_keyfile()
+    return os.path.exists(kf) and open(kf, encoding='utf-8').read().strip() != ''
+
+def _llm_cfg():
+    base = os.environ.get('ORCH_LLM_BASE_URL') or os.environ.get('ANTHROPIC_BASE_URL') or ''
+    key = os.environ.get('ORCH_LLM_KEY') or os.environ.get('ANTHROPIC_AUTH_TOKEN') or os.environ.get('ANTHROPIC_API_KEY') or ''
+    if not key and os.path.exists(_llm_keyfile()):
+        try:
+            key = open(_llm_keyfile(), encoding='utf-8').read().strip()
+        except Exception:
+            key = ''
+    model = os.environ.get('ORCH_LLM_MODEL') or os.environ.get('ANTHROPIC_MODEL') or 'glm-5.3'
+    base = re.sub(r'/v1/(messages|chat/completions)/?$', '', base.rstrip('/'))
+    return base, key, model
+
+LLM_SYS = ("你是指令转译器。把用户的话翻译成指令(每行一条,只输出指令行,禁止解释)。可用指令:"
+           "建任务 <名> [N表] [域 X]｜加工序 S1 S2…/加工序 全部｜减工序 S5｜换席位 S6=席位1,席位2｜"
+           "绑技能 S7=技能｜绑知识 S1=K05@776条｜设表数 N｜设域 零售｜设分片 N｜设跨库 N｜设死线 2026-11-20｜"
+           "确认红线｜查状态｜查缺口｜跑验证｜跑沙盘｜资源重编排｜生成派发单｜场景 挂载批/轻量批/全检｜沿袭 <词>｜发布｜重置。"
+           "用户只是提问时选最接近的查询指令。席位只可从:{seats}。知识只可从:{knows}。")
+
+def llm_translate(text):
+    base, key, model = _llm_cfg()
+    if not base:
+        return None
+    seats = ','.join(SEAT); knows = ','.join(KNOWN_KNOWS)
+    body = json.dumps({'model': model, 'max_tokens': 400,
+                       'system': LLM_SYS.format(seats=seats, knows=knows),
+                       'messages': [{'role': 'user', 'content': text}]}).encode()
+    req = urllib.request.Request(base + '/v1/messages', data=body, method='POST',
+                                 headers={'Content-Type': 'application/json'})
+    if key:
+        req.add_header('x-api-key', key)
+        req.add_header('Authorization', 'Bearer ' + key)
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            j = json.loads(resp.read())
+        raw = ''.join(b.get('text', '') for b in (j.get('content') or []) if isinstance(b, dict))
+        return [ln.strip() for ln in raw.splitlines() if ln.strip().startswith(CMD_PREFIXES)][:6] or None
+    except Exception:
+        return None
+
+# ---------------------------------------------------------------- v1.1: 发布后实况回流
+def live_status(ledger_fn=None):
+    files = sorted(_glob.glob(os.path.join(ROOT, 'ledger', 'publish_*.json')), reverse=True)
+    if ledger_fn:
+        files = [os.path.join(ROOT, 'ledger', ledger_fn)]
+    if not files:
+        return {'ok': False, 'error': '无发布台账'}
+    d = json.load(open(files[0], encoding='utf-8'))
+    rec, mf = d.get('record', {}), d.get('manifest', {})
+    stations = mf.get('stations', [])
+    parent = next((x.get('issue') for x in rec.get('issues', []) if x.get('tag') == '母任务'), None)
+    out = {'ok': True, 'task': mf.get('task'), 'dry': rec.get('dry'), 'ledger': os.path.basename(files[0]), 'stations': {}}
+    if rec.get('dry') or not parent:
+        for i, s in enumerate(stations):
+            out['stations'][s] = {'status': 'done' if i < len(stations) - 3 else ('in_progress' if i == len(stations) - 3 else 'todo'), 'issue': None, 'demo': True}
+        out['note'] = 'DRY单:演示态推进(发布真实单后可看实况)'
+        return out
+    try:
+        r = subprocess.run(['multica', 'issue', 'children', parent, '--output', 'json'],
+                           capture_output=True, text=True, timeout=30)
+        ch = json.loads(r.stdout)
+        items = ch if isinstance(ch, list) else ch.get('children') or ch.get('issues') or []
+        for it in items:
+            st = it.get('stage') or it.get('position')
+            stat = (it.get('status_name') or it.get('status') or 'todo').lower()
+            sid = stations[int(st) - 1] if isinstance(st, int) and 0 < st <= len(stations) else None
+            if sid:
+                cat = 'done' if ('done' in stat or 'close' in stat or 'complete' in stat) else ('in_progress' if ('progress' in stat or 'review' in stat or 'active' in stat) else 'todo')
+                out['stations'][sid] = {'status': cat, 'issue': it.get('id'), 'title': it.get('title', '')[:40]}
+        return out
+    except Exception as e:
+        return {'ok': False, 'error': f'实况查询失败: {e}'}
+
+
 def state_payload(events=None):
     return {'state': STATE, 'validate': validate(), 'progress': {k: v for k, v in progress().items() if k != 'slots'},
+            'llm': llm_enabled(),
             'registry_counts': {'seats': len(REG['seats']), 'models': len(REG['models']), 'skills': len(REG['skills']),
                                 'knowledge': len(REG['knowledge']), 'rules': sum(r['count'] for r in REG['ruleFamilies']),
                                 'assertions': len(REG['assertions']), 'tools': len(REG['tools']), 'templates': len(REG['templates'])},
@@ -556,8 +706,21 @@ class H(BaseHTTPRequestHandler):
                 ev = []
                 if isinstance(out, tuple):
                     out, ev = out
+                if out.startswith('⚠ 未识别') and llm_enabled():
+                    cmds = llm_translate(body.get('text', ''))
+                    if cmds:
+                        parts = [f'🤖 转译为 {len(cmds)} 条指令:']
+                        for c in cmds:
+                            try:
+                                r2 = cmd_parse(c)
+                                parts.append(f'▸ {c}\n{r2.splitlines()[0]}')
+                            except Exception as e2:
+                                parts.append(f'▸ {c}\n⚠ {e2}')
+                        out = '\n'.join(parts)
                 STATE['history'] = (STATE['history'] + [{'q': body.get('text'), 'a': out}])[-40:]
                 self._send(200, {'reply': out, **state_payload(ev)})
+            elif self.path == '/api/live':
+                self._send(200, live_status(body.get('ledger')))
             elif self.path == '/api/simulate':
                 STATE['sim'] = simulate()
                 self._send(200, {'sim': STATE['sim'], **state_payload([{'type': 'simulate'}])})

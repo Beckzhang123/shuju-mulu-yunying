@@ -97,6 +97,7 @@ gate.bad,.gate.bad b{color:var(--red)} .gate.bad{border-color:var(--red)}
   <h1>🎛 要素自由编排指挥台</h1>
   <span class="cnt" id="reg"></span>
   <span style="flex:1"></span>
+  <span class="badge" id="llmbadge" style="display:none">🤖 LLM对话</span>
   <span class="badge" id="mode">DRY_RUN 演练</span>
   <span class="cnt">规则锚 K16@commit · 断言锚 K18@A0</span>
 </header>
@@ -132,7 +133,7 @@ gate.bad,.gate.bad b{color:var(--red)} .gate.bad{border-color:var(--red)}
     </div>
     <div id="gates"></div>
     <h2 style="border-top:1px solid var(--line)">🎬 沙盘预演</h2>
-    <div class="quick" style="border:none;padding:4px 12px"><button onclick="api('跑沙盘')">▶ 跑沙盘</button><button onclick="api('生成派发单')">📄 派发单</button><button onclick="api('资源重编排')">♻ 重编排</button><button onclick="api('查缺口')">🔎 查缺口</button></div>
+    <div class="quick" style="border:none;padding:4px 12px"><button onclick="api('跑沙盘')">▶ 跑沙盘</button><button onclick="api('生成派发单')">📄 派发单</button><button onclick="api('资源重编排')">♻ 重编排</button><button onclick="api('查缺口')">🔎 查缺口</button><button onclick="live()">📡 实况</button></div>
     <div id="tl"></div>
     <div id="problems"><div class="hint">跑沙盘后显示：时间线 + 问题预测（每条带规则出处）</div></div>
     <div id="pubarea">
@@ -208,7 +209,20 @@ function renderSim(sim){
   const maxT=Math.max(...sim.events.map(e=>e.t+e.dur_h),1);
   $('tl').style.display='block';
   $('tl').innerHTML=sim.events.map(e=>`<div class="tle" style="left:${e.t/maxT*100}%;height:${Math.max(18,e.dur_h/maxT*100)}%">${e.station}</div>`).join('');
-  $('problems').innerHTML=(sim.problems.length?sim.problems.map(p=>`<div class="pb ${p.level}"><b>${p.level=='red'?'🔴':'🟡'} ${p.id} ${p.title}</b><div class="ref">出处:${p.ref} · 影响:${p.gate||'预警'}</div><div class="adv">→ ${p.advice}</div></div>`).join(''):'<div class="hint">✅ 无预测问题（估窗 '+sim.window.total_h+'h · 轮次'+sim.window.rounds+' · 并行'+sim.window.parallel+'席）</div>');
+  const bl=sim.baseline?`<div class="hint">📊 K19实测带(D1-D4拟合): 同类批约 <b style="color:var(--green2)">${sim.baseline.low_h}~${sim.baseline.high_h}h</b>（拟合${sim.baseline.fit_h}h）｜公式估窗 ${sim.window.total_h}h</div>`:'';
+  $('problems').innerHTML=bl+(sim.problems.length?sim.problems.map(p=>`<div class="pb ${p.level}"><b>${p.level=='red'?'🔴':'🟡'} ${p.id} ${p.title}</b><div class="ref">出处:${p.ref} · 影响:${p.gate||'预警'}</div><div class="adv">→ ${p.advice}</div></div>`).join(''):'<div class="hint">✅ 无预测问题（估窗 '+sim.window.total_h+'h · 轮次'+sim.window.rounds+' · 并行'+sim.window.parallel+'席）</div>');
+}
+function live(){
+  fetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(L=>{
+    if(!L.ok){$('pubresult').textContent='📡 '+L.error;return}
+    document.querySelectorAll('.st').forEach(x=>x.classList.remove('run','done'));
+    Object.entries(L.stations).forEach(([sid,info])=>{
+      const el=$('st_'+sid); if(!el)return;
+      if(info.status=='in_progress')el.classList.add('run');
+      if(info.status=='done')el.classList.add('done');
+    });
+    $('pubresult').textContent=`📡 ${L.task} 实况（${L.dry?'DRY单·演示态':'Multica实时'}｜台账${L.ledger}）\n`+Object.entries(L.stations).map(([s,i])=>`${s}: ${({todo:'⬜待办',in_progress:'🔵进行',done:'✅完成'})[i.status]}${i.issue?' '+i.issue:''}`).join('\n');
+  });
 }
 function runAnim(sim){
   let i=0;const evs=sim.events;
@@ -224,8 +238,10 @@ function runAnim(sim){
   step();
 }
 // 快捷指令
-const QUICK=['建任务 第3.0批 300表 域 跨域','加工序 全部','确认红线','设分片 3','设死线 2026-11-20','跑沙盘','查缺口','生成派发单','帮助'];
+const QUICK=['建任务 第3.0批 300表 域 跨域','加工序 全部','场景 挂载批','场景 轻量批','沿袭 冒烟','确认红线','设分片 3','设死线 2026-11-20','跑沙盘','查缺口','生成派发单','帮助'];
 $('quick').innerHTML=QUICK.map(q=>`<button onclick="api('${q}')">${q}</button>`).join('');
+// LLM 徽章
+fetch('/api/state').then(r=>r.json()).then(r=>{if(r.llm){$('llmbadge').style.display='';$('llmbadge').classList.add('live')}});
 // 首屏骨架：不等后端先画五层+工序链（灰态）
 const GATES0=[['V1','完整性'],['V2','能力绑定'],['V3','版本锚'],['V4','存在性'],['V5','异源纪律'],['V6','可行性'],['V7','齐套性'],['V8','红线确认']];
 render({state:{stations:[],bind:{},task:null,sim:null,params:{}},
