@@ -856,6 +856,7 @@ function Studio({ workspaceId }) {
   const stRef = useRef(newState());
   const [ver, setVer] = useState2(0);
   const [picked, setPicked] = useState2(null);
+  const [palTab, setPalTab] = useState2("station");
   const [hover, setHover] = useState2(null);
   const [mf, setMf] = useState2("");
   const [pubOut, setPubOut] = useState2("");
@@ -961,55 +962,126 @@ function Studio({ workspaceId }) {
     commit();
   };
   return /* @__PURE__ */ jsxs3("div", { style: { display: "grid", gridTemplateColumns: "215px 1fr 262px", gap: 10, height: "100%", minHeight: 0 }, children: [
-    /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", padding: 10 }, children: [
+    /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", padding: 10, display: "flex", flexDirection: "column", minHeight: 0 }, children: [
       /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, style: { marginBottom: 6 }, children: [
         "\u8D44\u6E90\u5E93",
         /* @__PURE__ */ jsx3("span", { className: platform_default.dim, children: "\u62D6\u5230\u753B\u5E03/\u69FD\u4F4D" })
       ] }),
-      /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { marginBottom: 4 }, children: "\u25B8 \u5DE5\u5E8F\u6A21\u677F" }),
-      /* @__PURE__ */ jsx3("div", { className: platform_default.palette, children: WORKFLOWS.map((w) => /* @__PURE__ */ jsxs3(
-        "div",
-        {
-          draggable: true,
-          onDragStart: (e) => onDragStart(e, { kind: "station", id: w.id }),
-          onClick: () => {
-            if (picked) setPicked(null);
-            else setPicked({ kind: "station", id: w.id });
-          },
-          className: `${platform_default.palItem} ${picked?.kind === "station" && picked.id === w.id ? platform_default.palPick : ""} ${st.stations.includes(w.id) ? platform_default.palUsed : ""}`,
-          children: [
-            w.id,
-            " ",
-            w.name
-          ]
-        },
-        w.id
-      )) }),
-      [
-        ["seat", "\u5E2D\u4F4D\uFF08\u6309\u7EC4\uFF09", seatGroups.map((g2) => ({ id: g2, label: GROUP_NAME[g2] || g2, sub: SEATS.filter((s) => s.role === g2).map((s) => s.id).join(" ") }))],
-        ["skill", "\u6280\u80FD", SKILLS.map((s) => ({ id: s.id, label: s.name, sub: s.id }))],
-        ["know", "\u77E5\u8BC6", KNOWS.map((k2) => ({ id: k2.id, label: k2.name, sub: `@${k2.version}` }))],
-        ["tool", "\u5DE5\u5177", TOOLS.map((t) => ({ id: t.id, label: t.name, sub: t.use }))]
-      ].map(([kind, title, items]) => /* @__PURE__ */ jsxs3("div", { children: [
-        /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { margin: "8px 0 4px" }, children: [
-          "\u25B8 ",
-          title
-        ] }),
-        /* @__PURE__ */ jsx3("div", { className: platform_default.palette, children: items.map((it) => /* @__PURE__ */ jsxs3(
+      /* @__PURE__ */ jsx3("div", { className: platform_default.tabs, style: { marginBottom: 8 }, children: [["station", "\u5DE5\u5E8F"], ["seat", "\u5E2D\u4F4D"], ["skill", "\u6280\u80FD"], ["know", "\u77E5\u8BC6"], ["tool", "\u5DE5\u5177"]].map(([k2, label]) => {
+        const n = k2 === "station" ? WORKFLOWS.length : k2 === "seat" ? SEATS.length : k2 === "skill" ? SKILLS.length : k2 === "know" ? KNOWS.length : TOOLS.length;
+        return /* @__PURE__ */ jsxs3("button", { className: `${platform_default.tab} ${palTab === k2 ? platform_default.tabActive : ""}`, onClick: () => setPalTab(k2), children: [
+          label,
+          "\xB7",
+          n
+        ] }, k2);
+      }) }),
+      /* @__PURE__ */ jsxs3("div", { className: platform_default.palette, style: { flex: 1, overflowY: "auto", minHeight: 0 }, children: [
+        palTab === "station" && WORKFLOWS.map((w) => /* @__PURE__ */ jsxs3(
           "div",
           {
             draggable: true,
-            onDragStart: (e) => onDragStart(e, { kind, id: it.id }),
-            onClick: () => setPicked((p) => p && p.kind === kind && p.id === it.id ? null : { kind, id: it.id }),
-            className: `${platform_default.palItem} ${picked?.kind === kind && picked?.id === it.id ? platform_default.palPick : ""}`,
+            onDragStart: (e) => onDragStart(e, { kind: "station", id: w.id }),
+            onClick: () => setPicked((p) => p ? null : { kind: "station", id: w.id }),
+            className: `${platform_default.palItem} ${picked?.kind === "station" && picked.id === w.id ? platform_default.palPick : ""} ${st.stations.includes(w.id) ? platform_default.palUsed : ""}`,
             children: [
-              /* @__PURE__ */ jsx3("b", { children: it.label }),
-              /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: it.sub })
+              /* @__PURE__ */ jsxs3("b", { children: [
+                w.id,
+                " ",
+                w.name
+              ] }),
+              /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+                w.seats.join(","),
+                " \uFF5C ",
+                w.tier,
+                "\u6863 \uFF5C ",
+                w.outputs
+              ] })
             ]
           },
-          it.id
-        )) })
-      ] }, kind))
+          w.id
+        )),
+        palTab === "seat" && seatGroups.map((g2) => /* @__PURE__ */ jsxs3("div", { children: [
+          /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { margin: "6px 0 3px" }, children: GROUP_NAME[g2] || g2 }),
+          SEATS.filter((x) => x.role === g2).map((x) => /* @__PURE__ */ jsxs3(
+            "div",
+            {
+              draggable: true,
+              onDragStart: (e) => onDragStart(e, { kind: "seat", id: x.id }),
+              onClick: () => setPicked((p) => p && p.kind === "seat" && p.id === x.id ? null : { kind: "seat", id: x.id }),
+              className: `${platform_default.palItem} ${picked?.kind === "seat" && picked?.id === x.id ? platform_default.palPick : ""}`,
+              children: [
+                /* @__PURE__ */ jsx3("b", { children: x.id }),
+                /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+                  x.name,
+                  " \uFF5C ",
+                  x.tier,
+                  "\u6863",
+                  x.model ? "\xB7" + x.model.replace("Qwen", "Q") : ""
+                ] })
+              ]
+            },
+            x.id
+          ))
+        ] }, g2)),
+        palTab === "skill" && SKILLS.map((x) => /* @__PURE__ */ jsxs3(
+          "div",
+          {
+            draggable: true,
+            onDragStart: (e) => onDragStart(e, { kind: "skill", id: x.id }),
+            onClick: () => setPicked((p) => p && p.kind === "skill" && p.id === x.id ? null : { kind: "skill", id: x.id }),
+            className: `${platform_default.palItem} ${picked?.kind === "skill" && picked?.id === x.id ? platform_default.palPick : ""}`,
+            children: [
+              /* @__PURE__ */ jsx3("b", { children: x.name }),
+              /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+                x.id,
+                " \uFF5C ",
+                x.station.join("/"),
+                " \uFF5C ",
+                x.out
+              ] })
+            ]
+          },
+          x.id
+        )),
+        palTab === "know" && KNOWS.map((x) => /* @__PURE__ */ jsxs3(
+          "div",
+          {
+            draggable: true,
+            onDragStart: (e) => onDragStart(e, { kind: "know", id: x.id }),
+            onClick: () => setPicked((p) => p && p.kind === "know" && p.id === x.id ? null : { kind: "know", id: x.id }),
+            className: `${platform_default.palItem} ${picked?.kind === "know" && picked?.id === x.id ? platform_default.palPick : ""}`,
+            children: [
+              /* @__PURE__ */ jsx3("b", { children: x.name }),
+              /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+                x.id,
+                "@",
+                x.version,
+                " \uFF5C ",
+                x.scale
+              ] })
+            ]
+          },
+          x.id
+        )),
+        palTab === "tool" && TOOLS.map((x) => /* @__PURE__ */ jsxs3(
+          "div",
+          {
+            draggable: true,
+            onDragStart: (e) => onDragStart(e, { kind: "tool", id: x.id }),
+            onClick: () => setPicked((p) => p && p.kind === "tool" && p.id === x.id ? null : { kind: "tool", id: x.id }),
+            className: `${platform_default.palItem} ${picked?.kind === "tool" && picked?.id === x.id ? platform_default.palPick : ""}`,
+            children: [
+              /* @__PURE__ */ jsxs3("b", { children: [
+                x.id,
+                " ",
+                x.name
+              ] }),
+              /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: x.use })
+            ]
+          },
+          x.id
+        ))
+      ] })
     ] }),
     /* @__PURE__ */ jsxs3("div", { style: { display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }, children: [
       /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { padding: 10 }, children: [

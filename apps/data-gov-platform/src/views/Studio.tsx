@@ -25,6 +25,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
   const stRef = useRef<OrchState>(newState());
   const [ver, setVer] = useState(0);
   const [picked, setPicked] = useState<Drag | null>(null);
+  const [palTab, setPalTab] = useState<Kind>('station');
   const [hover, setHover] = useState<string | null>(null);
   const [mf, setMf] = useState<string>('');
   const [pubOut, setPubOut] = useState<string>('');
@@ -98,36 +99,57 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '215px 1fr 262px', gap: 10, height: '100%', minHeight: 0 }}>
-      {/* 左：资源库 */}
-      <div className={`${styles.card} ${styles.scroll}`} style={{ overflowY: 'auto', padding: 10 }}>
+      {/* 左：资源库（按类型分页签） */}
+      <div className={`${styles.card} ${styles.scroll}`} style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <div className={styles.cardTitle} style={{ marginBottom: 6 }}>资源库<span className={styles.dim}>拖到画布/槽位</span></div>
-        <div className={styles.dim} style={{ marginBottom: 4 }}>▸ 工序模板</div>
-        <div className={styles.palette}>
-          {WORKFLOWS.map(w => (
+        <div className={styles.tabs} style={{ marginBottom: 8 }}>
+          {([['station', '工序'], ['seat', '席位'], ['skill', '技能'], ['know', '知识'], ['tool', '工具']] as [Kind, string][]).map(([k, label]) => {
+            const n = k === 'station' ? WORKFLOWS.length : k === 'seat' ? SEATS.length : k === 'skill' ? SKILLS.length : k === 'know' ? KNOWS.length : TOOLS.length;
+            return <button key={k} className={`${styles.tab} ${palTab === k ? styles.tabActive : ''}`} onClick={() => setPalTab(k)}>{label}·{n}</button>;
+          })}
+        </div>
+        <div className={styles.palette} style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
+          {palTab === 'station' && WORKFLOWS.map(w => (
             <div key={w.id} draggable onDragStart={e => onDragStart(e, { kind: 'station', id: w.id })}
-              onClick={() => { if (picked) setPicked(null); else setPicked({ kind: 'station', id: w.id }); }}
+              onClick={() => setPicked(p => (p ? null : { kind: 'station', id: w.id }))}
               className={`${styles.palItem} ${picked?.kind === 'station' && picked.id === w.id ? styles.palPick : ''} ${st.stations.includes(w.id) ? styles.palUsed : ''}`}>
-              {w.id} {w.name}
+              <b>{w.id} {w.name}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{w.seats.join(',')} ｜ {w.tier}档 ｜ {w.outputs}</div>
             </div>
           ))}
-        </div>
-        {([['seat', '席位（按组）', seatGroups.map(g => ({ id: g, label: GROUP_NAME[g] || g, sub: SEATS.filter(s => s.role === g).map(s => s.id).join(' ') }))],
-           ['skill', '技能', SKILLS.map(s => ({ id: s.id, label: s.name, sub: s.id }))],
-           ['know', '知识', KNOWS.map(k => ({ id: k.id, label: k.name, sub: `@${k.version}` }))],
-           ['tool', '工具', TOOLS.map(t => ({ id: t.id, label: t.name, sub: t.use }))]] as [Kind, string, { id: string; label: string; sub: string }[]][]).map(([kind, title, items]) => (
-          <div key={kind}>
-            <div className={styles.dim} style={{ margin: '8px 0 4px' }}>▸ {title}</div>
-            <div className={styles.palette}>
-              {items.map(it => (
-                <div key={it.id} draggable onDragStart={e => onDragStart(e, { kind, id: it.id })}
-                  onClick={() => setPicked(p => (p && p.kind === kind && p.id === it.id ? null : { kind, id: it.id }))}
-                  className={`${styles.palItem} ${picked?.kind === kind && picked?.id === it.id ? styles.palPick : ''}`}>
-                  <b>{it.label}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{it.sub}</div>
+          {palTab === 'seat' && seatGroups.map(g => (
+            <div key={g}>
+              <div className={styles.dim} style={{ margin: '6px 0 3px' }}>{GROUP_NAME[g] || g}</div>
+              {SEATS.filter(x => x.role === g).map(x => (
+                <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'seat', id: x.id })}
+                  onClick={() => setPicked(p => (p && p.kind === 'seat' && p.id === x.id ? null : { kind: 'seat', id: x.id }))}
+                  className={`${styles.palItem} ${picked?.kind === 'seat' && picked?.id === x.id ? styles.palPick : ''}`}>
+                  <b>{x.id}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{x.name} ｜ {x.tier}档{x.model ? '·' + x.model.replace('Qwen', 'Q') : ''}</div>
                 </div>
               ))}
             </div>
-          </div>
-        ))}
+          ))}
+          {palTab === 'skill' && SKILLS.map(x => (
+            <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'skill', id: x.id })}
+              onClick={() => setPicked(p => (p && p.kind === 'skill' && p.id === x.id ? null : { kind: 'skill', id: x.id }))}
+              className={`${styles.palItem} ${picked?.kind === 'skill' && picked?.id === x.id ? styles.palPick : ''}`}>
+              <b>{x.name}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{x.id} ｜ {x.station.join('/')} ｜ {x.out}</div>
+            </div>
+          ))}
+          {palTab === 'know' && KNOWS.map(x => (
+            <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'know', id: x.id })}
+              onClick={() => setPicked(p => (p && p.kind === 'know' && p.id === x.id ? null : { kind: 'know', id: x.id }))}
+              className={`${styles.palItem} ${picked?.kind === 'know' && picked?.id === x.id ? styles.palPick : ''}`}>
+              <b>{x.name}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{x.id}@{x.version} ｜ {x.scale}</div>
+            </div>
+          ))}
+          {palTab === 'tool' && TOOLS.map(x => (
+            <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'tool', id: x.id })}
+              onClick={() => setPicked(p => (p && p.kind === 'tool' && p.id === x.id ? null : { kind: 'tool', id: x.id }))}
+              className={`${styles.palItem} ${picked?.kind === 'tool' && picked?.id === x.id ? styles.palPick : ''}`}>
+              <b>{x.id} {x.name}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{x.use}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* 中：画布 */}
