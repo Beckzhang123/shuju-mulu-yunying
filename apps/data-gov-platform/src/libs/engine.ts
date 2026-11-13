@@ -1,7 +1,5 @@
 // engine.ts — 指令引擎 TS 移植（与容器版 server.py 同源同语义）＋ v2.4 固化扩展（发布快照/DSL导入/待审卡）
-import {
-  SEAT_MAP, SKILL_MAP, KNOW_MAP, KNOWN_KNOWS, WF_MAP, WORKFLOWS, DOMAINS, REDLINES, TOOLS,
-} from './elements.ts';
+import { reg } from './registry.ts';
 import { buildSnapshot, emitDsl, parseDsl } from './dsl.ts';
 import type { KRef, WF } from './elements.ts';
 import type { WorkflowDsl } from './dsl.ts';
@@ -33,8 +31,6 @@ export interface OrchState {
 }
 export interface LedgerRec { ts: string; task: string | null; manifestMd5: string; manifest: { task: string | null; params: Params; stations: string[]; bind: Record<string, Bind> }; version?: number; dsl?: string }
 
-const PROD = new Set(Array.from({ length: 9 }, (_, i) => `S${i}`)); // S0-S8 生产面
-const K19_POINTS = [[76, 13.0], [72, 8.0], [292, 13.0], [224, 11.0]];
 
 export function newState(): OrchState {
   return {
@@ -47,13 +43,13 @@ export function newState(): OrchState {
 
 // v2.5: 统一工序取值器——注册表 ∪ 自建(st.custom) ∪ 元数据覆盖(st.meta)；渲染/引擎一律走此函数
 export function wfInfo(st: OrchState, sid: string): WF {
-  const base: WF = WF_MAP[sid] || { ...st.custom?.[sid], id: sid, name: st.custom?.[sid]?.name || sid, seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: '中', duration_min: st.custom?.[sid]?.duration_min ?? 45, outputs: st.custom?.[sid]?.outputs || '' } as WF;
+  const base: WF = reg().wfMap[sid] || { ...st.custom?.[sid], id: sid, name: st.custom?.[sid]?.name || sid, seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: '中', duration_min: st.custom?.[sid]?.duration_min ?? 45, outputs: st.custom?.[sid]?.outputs || '' } as WF;
   const ov = st.meta?.[sid];
   return ov?.name || ov?.outputs ? { ...base, name: ov.name || base.name, outputs: ov.outputs || base.outputs } : base;
 }
 
 export function stationBind(sid: string): Bind {
-  const w = WF_MAP[sid];
+  const w = reg().wfMap[sid];
   if (!w) return { seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: '中' }; // v2.5: 自建工序空五件套起步
   return {
     seats: [...w.seats], skills: [...w.skills],
@@ -64,15 +60,15 @@ export function stationBind(sid: string): Bind {
 
 function normStations(st: OrchState) {
   const order: Record<string, number> = {};
-  WORKFLOWS.forEach((w, i) => (order[w.id] = i));
+  reg().workflows.forEach((w, i) => (order[w.id] = i));
   st.stations.sort((a, b) => (order[a] ?? 99) - (order[b] ?? 99));
 }
 
-const tierModels = (b?: Bind) => (b?.seats || []).filter(s => SEAT_MAP[s]).map(s => SEAT_MAP[s].model);
+const tierModels = (b?: Bind) => (b?.seats || []).filter(s => reg().seatMap[s]).map(s => reg().seatMap[s].model);
 const hasAssert = (b?: Bind) => (b?.rules || []).some(r => r.includes('AS-') || r.includes('断言'));
 function producerSeats(st: OrchState): Set<string> {
   const ps = new Set<string>();
-  for (const x of st.stations) if (PROD.has(x)) (st.bind[x]?.seats || []).forEach(s => ps.add(s));
+  for (const x of st.stations) if (reg().wfMap[x]?.phase === 'produce') (st.bind[x]?.seats || []).forEach(s => ps.add(s));
   return ps;
 }
 
@@ -87,8 +83,8 @@ export function validate(st: OrchState): VResult {
   const nosk: string[] = [], noas: string[] = [];
   for (const s of sel) {
     const b = st.bind[s];
-    if ((WF_MAP[s]?.skills || []).length && !(b?.skills || []).length) nosk.push(s);
-    if (s === 'S8' || s === 'S9') if (!hasAssert(b)) noas.push(s);
+    if ((reg().wfMap[s]?.skills || []).length && !(b?.skills || []).length) nosk.push(s);
+    if (reg().wfMap[s]?.needAssert && !hasAssert(b)) noas.push(s);
   }
   gates.push({ id: 'V2', name: '能力绑定', pass: !nosk.length && !noas.length, detail: !nosk.length && !noas.length ? '技能+断言齐' : `缺技能:${nosk.join(',') || '无'} 缺断言:${noas.join(',') || '无'}` });
   const nover: string[] = [];
@@ -97,21 +93,17 @@ export function validate(st: OrchState): VResult {
   const bad: string[] = [];
   for (const s of sel) {
     const b = st.bind[s];
-    (b?.seats || []).forEach(x => { if (!SEAT_MAP[x]) bad.push(`席位${x}@${s}`); });
-    (b?.skills || []).forEach(x => { if (!SKILL_MAP[x]) bad.push(`技能${x}@${s}`); });
-    (b?.knowledge || []).forEach(kk => { if (!KNOW_MAP[kk.id] && kk.id !== '官方模板原件') bad.push(`知识${kk.id}@${s}`); });
+    (b?.seats || []).forEach(x => { if (!reg().seatMap[x]) bad.push(`席位${x}@${s}`); });
+    (b?.skills || []).forEach(x => { if (!reg().skillMap[x]) bad.push(`技能${x}@${s}`); });
+    (b?.knowledge || []).forEach(kk => { if (!reg().knowMap[kk.id] && kk.id !== '官方模板原件') bad.push(`知识${kk.id}@${s}`); });
   }
   gates.push({ id: 'V4', name: '存在性', pass: !bad.length, detail: !bad.length ? '要素在册' : `不在册: ${bad.slice(0, 4).join(',')}` });
   const v5d: string[] = [];
-  if (sel.includes('S6')) {
-    const ms = tierModels(st.bind.S6);
-    if (new Set(ms).size < ms.length || ms.length < 2) v5d.push('S6双签须两席且不同模型(R-U30)');
-  }
-  if (sel.includes('S9')) {
-    const q = new Set(st.bind.S9?.seats || []);
-    const pr = producerSeats(st);
-    const inter = [...q].filter(x => pr.has(x));
-    if (inter.length) v5d.push(`S9质检席与生产席重叠(R-U45):${inter.join(',')}`);
+  const pr = producerSeats(st);
+  for (const x of sel) {
+    const wd = reg().wfMap[x];
+    if (wd?.dual) { const ms = tierModels(st.bind[x]); if (new Set(ms).size < ms.length || ms.length < 2) v5d.push(`${x}双签须两席且不同模型(R-U30)`); }
+    if (wd?.qaGate) { const inter = [...new Set(st.bind[x]?.seats || [])].filter(p => pr.has(p)); if (inter.length) v5d.push(`${x}质检席与生产席重叠(R-U45):${inter.join(',')}`); }
   }
   gates.push({ id: 'V5', name: '异源纪律', pass: !v5d.length, detail: !v5d.length ? '闸门异源' : v5d.join(';') });
   const est = estimateWindow(st);
@@ -125,8 +117,9 @@ export function validate(st: OrchState): VResult {
   gates.push({ id: 'V6', name: '可行性', pass: v6, detail: `K19估窗${est.total_h}h${avail != null ? `≤死线${Math.round(avail)}h` : '(未设死线,仅估窗)'}` });
   const ok7 = !sel.length || (st.params.tables <= 200 || st.params.shards >= 3);
   gates.push({ id: 'V7', name: '齐套性', pass: ok7, detail: !sel.length ? '未选工序' : ok7 ? '模板随S8挂载;分片达标' : `${st.params.tables}表>200须分片≥3(现${st.params.shards})` });
-  const nOk = [1, 2, 3, 4, 5].filter(i => st.redlines[String(i)]).length;
-  gates.push({ id: 'V8', name: '红线确认', pass: nOk === 5 && sel.length > 0, detail: `${nOk}/5已确认${sel.length ? '' : ';未选工序'}` });
+  const rl = reg().redlines;
+  const nOk = rl.filter(r => st.redlines[String(r.id)]).length;
+  gates.push({ id: 'V8', name: '红线确认', pass: nOk === rl.length && sel.length > 0, detail: `${nOk}/${rl.length}已确认${sel.length ? '' : ';未选工序'}` });
   const passed = gates.filter(g => g.pass).length;
   return { gates, percent: Math.round((passed / gates.length) * 100), passed };
 }
@@ -144,6 +137,7 @@ export function estimateWindow(st: OrchState): Window {
 }
 
 export function baselineBand(tables: number): Baseline {
+  const K19_POINTS = reg().heuristics.k19Points;
   const n = K19_POINTS.length;
   const sx = K19_POINTS.reduce((a, p) => a + p[0], 0), sy = K19_POINTS.reduce((a, p) => a + p[1], 0);
   const sxx = K19_POINTS.reduce((a, p) => a + p[0] * p[0], 0), sxy = K19_POINTS.reduce((a, p) => a + p[0] * p[1], 0);
@@ -168,22 +162,25 @@ export function simulate(st: OrchState): Sim {
     events.push({ t: Math.round(clock * 10) / 10, station: s, name: w.name, dur_h: Math.round(dur * 10) / 10, seats: st.bind[s]?.seats || [], tier: st.bind[s]?.tier || '' });
     clock += dur;
   }
-  events.push({ t: Math.round(clock * 10) / 10, station: 'DONE', name: '发布交付', dur_h: 2.0, seats: ['catalog-lead'], tier: '重' });
+  events.push({ t: Math.round(clock * 10) / 10, station: 'DONE', name: '发布交付', dur_h: 2.0, seats: [reg().heuristics.defaultSeat], tier: '重' });
   const problems: Problem[] = [];
   const p = st.params;
   const addP = (id: string, level: 'red' | 'yellow', gate: string | null, title: string, ref: string, advice: string) => problems.push({ id, level, gate, title, ref, advice });
   if (p.tables > 200 && p.shards < 3) addP('P1', 'red', 'V7', `${p.tables}表>200未分片`, 'K19硬约束', '设分片 3');
-  const ms = tierModels(st.bind.S6);
-  if (st.stations.includes('S6') && (new Set(ms).size < ms.length || ms.length < 2)) addP('P2', 'red', 'V5', 'S6双签同源/缺席，互证失效', 'R-U30', '双签两席配不同档模型');
-  if (st.stations.includes('S9')) {
-    const q = new Set(st.bind.S9?.seats || []);
-    const pr = producerSeats(st);
-    const inter = [...q].filter(x => pr.has(x));
-    if (inter.length) addP('P3', 'red', 'V5', `质检席${inter.join(',')}兼任生产席`, 'R-U45', '换 S9 席位与生产面异源');
+  for (const s of st.stations) {
+    const wd = reg().wfMap[s];
+    if (wd?.dual) {
+      const ms = tierModels(st.bind[s]);
+      if (new Set(ms).size < ms.length || ms.length < 2) addP('P2', 'red', 'V5', `${s}双签同源/缺席，互证失效`, 'R-U30', '双签两席配不同档模型');
+    }
+    if (wd?.qaGate) {
+      const inter = [...new Set(st.bind[s]?.seats || [])].filter(x => producerSeats(st).has(x));
+      if (inter.length) addP('P3', 'red', 'V5', `质检席${inter.join(',')}兼任生产席`, 'R-U45', `换 ${s} 席位与生产面异源`);
+    }
+    if (wd?.finalManual && !(st.bind[s]?.rules || []).some(r => r.includes('T5'))) addP('P4', 'yellow', null, `${s}未显式设T5终审通道`, 'SP2(≤1‰)', `${s}规则含 T1-T6通道+T5终审人工`);
   }
-  if (st.stations.includes('S4') && !(st.bind.S4?.rules || []).some(r => r.includes('T5'))) addP('P4', 'yellow', null, 'S4未显式设T5终审通道', 'SP2(≤1‰)', 'S4规则含 T1-T6通道+T5终审人工');
-  const s8as = hasAssert(st.bind.S8), s9as = hasAssert(st.bind.S9);
-  if (st.stations.includes('S8') && st.stations.includes('S9') && s8as !== s9as) addP('P5', 'red', 'V2', 'S8/S9断言绑定不一致，口径差事故重演风险', 'MUL-129', '统一锚定断言库同版本');
+  const assertSts = st.stations.filter(s => reg().wfMap[s]?.needAssert);
+  if (assertSts.length >= 2 && new Set(assertSts.map(s => hasAssert(st.bind[s]))).size > 1) addP('P5', 'red', 'V2', `${assertSts.join('/')}断言绑定不一致，口径差事故重演风险`, 'MUL-129', '统一锚定断言库同版本');
   for (const s of st.stations) for (const kk of st.bind[s]?.knowledge || []) if (!kk.version) addP('P6', 'yellow', 'V3', `${s}知识${kk.id}无版本锚(快照时效)`, 'R-U8', '绑知识时带@版本');
   if (p.deadline) {
     const d1 = new Date(p.deadline + 'T00:00:00');
@@ -192,7 +189,10 @@ export function simulate(st: OrchState): Sim {
       if (est.total_h > avail) addP('P7', 'yellow', 'V6', `估窗${est.total_h}h>死线余量${Math.round(avail)}h`, 'SP7死线收敛', '加分片/并行席或顺延死线');
     }
   }
-  if (p.domain && st.stations.includes('S0') && !(st.bind.S0?.knowledge || []).some(x => x.id === 'domain-pack')) addP('P8', 'yellow', null, `域[${p.domain}]未挂域上下文包,起跑慢`, 'T09', 'S0绑知识 domain-pack');
+  if (p.domain) for (const s of st.stations) {
+    if (!reg().wfMap[s]?.wantsDomainPack) continue;
+    if (!(st.bind[s]?.knowledge || []).some(x => x.id === 'domain-pack')) addP('P8', 'yellow', null, `域[${p.domain}]未挂域上下文包,起跑慢`, 'T09', `${s}绑知识 domain-pack`);
+  }
   const baseline = baselineBand(p.tables || 100);
   if (p.tables && !(baseline.low_h <= est.total_h && est.total_h <= baseline.high_h)) addP('P9', 'yellow', 'V6', `估窗${est.total_h}h落在同类批实测带[${baseline.low_h}~${baseline.high_h}h]之外`, 'K19实测D1-D4', '复核分片/并行度,或以实测带为基准调整死线');
   const red = problems.filter(x => x.level === 'red');
@@ -206,26 +206,28 @@ export function autoRebind(st: OrchState): [OrchState, string[]] {
   for (const s of ns.stations) {
     if (!ns.bind[s]) ns.bind[s] = stationBind(s);
     const b = ns.bind[s];
-    if (!(b.seats || []).length) { b.seats = [...WF_MAP[s].seats]; diffs.push(`${s}补默认席:${b.seats.join(',')}`); }
-    if (s === 'S6' || s === 'S9') {
+    if (!(b.seats || []).length) { b.seats = [...(reg().wfMap[s]?.seats || [])]; diffs.push(`${s}补默认席:${b.seats.join(',')}`); }
+    if (reg().wfMap[s]?.dual) {
       const mm = tierModels(b);
-      if (new Set(mm).size < mm.length || mm.length < 2) { b.seats = [...WF_MAP[s].seats]; diffs.push(`${s}复位双签席位组(异源):${b.seats.join(',')}`); }
+      if (new Set(mm).size < mm.length || mm.length < 2) { b.seats = [...(reg().wfMap[s]?.seats || [])]; diffs.push(`${s}复位双签席位组(异源):${b.seats.join(',')}`); }
     }
-    const tiers = b.seats.filter(x => SEAT_MAP[x]).map(x => SEAT_MAP[x].tier);
+    const tiers = b.seats.filter(x => reg().seatMap[x]).map(x => reg().seatMap[x].tier);
     if (tiers.length) {
       const auto = [...new Set(tiers)].sort().join('×');
       if (b.tier !== auto) { diffs.push(`${s}模型档自动配:${b.tier || '?'}→${auto}`); b.tier = auto; }
     }
   }
   const d = ns.params.domain;
-  if (d && ns.stations.includes('S0')) {
-    const k0 = (ns.bind.S0.knowledge = ns.bind.S0.knowledge || []);
-    if (!k0.some(x => x.id === 'domain-pack')) { k0.push({ id: 'domain-pack', version: '内容寻址' }); diffs.push(`S0自动挂域包[${d}]`); }
+  if (d) for (const s of ns.stations) {
+    if (!reg().wfMap[s]?.wantsDomainPack || !ns.bind[s]) continue;
+    const k0 = (ns.bind[s].knowledge = ns.bind[s].knowledge || []);
+    if (!k0.some(x => x.id === 'domain-pack')) { k0.push({ id: 'domain-pack', version: '内容寻址' }); diffs.push(`${s}自动挂域包[${d}]`); }
   }
-  for (const s of ['S8', 'S9']) {
-    if (ns.stations.includes(s)) {
+  for (const s of ns.stations) {
+    const anchor = reg().wfMap[s]?.assertAnchor;
+    if (anchor && ns.bind[s]) {
       const b = ns.bind[s];
-      if (!(b.knowledge || []).some(x => x.id === 'K18')) { (b.knowledge = b.knowledge || []).push({ id: 'K18', version: 'A0-20261110' }); diffs.push(`${s}统一锚定断言库K18@A0`); }
+      if (!(b.knowledge || []).some(x => x.id === anchor.id)) { (b.knowledge = b.knowledge || []).push({ id: anchor.id, version: anchor.version }); diffs.push(`${s}统一锚定断言库${anchor.id}@${anchor.version.split('-')[0]}`); }
     }
   }
   return [ns, diffs];
@@ -259,9 +261,9 @@ export function buildPublishCmds(st: OrchState): string[] {
   const cmds = [`multica issue create --title "[编排台] ${st.task}" --description "<派发单全文>" --priority high --output json  # ←取返回ID作 $PARENT`];
   st.stations.forEach((s, i) => {
     const b = st.bind[s] || ({} as Bind);
-    const seg = `【${s} ${WF_MAP[s].name}】席位:${(b.seats || []).join(',')}｜技能:${(b.skills || []).join(',') || '—'}｜知识:${(b.knowledge || []).map(k => `${k.id}@${k.version || '?'}`).join(';') || '—'}｜规则:${(b.rules || []).join(';') || '—'}｜模型档:${b.tier || ''}`;
+    const seg = `【${s} ${reg().wfMap[s]?.name || s}】席位:${(b.seats || []).join(',')}｜技能:${(b.skills || []).join(',') || '—'}｜知识:${(b.knowledge || []).map(k => `${k.id}@${k.version || '?'}`).join(';') || '—'}｜规则:${(b.rules || []).join(';') || '—'}｜模型档:${b.tier || ''}`;
     const due = st.params.deadline ? ` --due-date ${st.params.deadline}` : '';
-    cmds.push(`multica issue create --title "${s} ${WF_MAP[s].name} · ${st.task}" --description "${seg}" --assignee ${(b.seats || ['catalog-lead'])[0]} --parent $PARENT --stage ${i + 1}${due} --output json`);
+    cmds.push(`multica issue create --title "${s} ${reg().wfMap[s]?.name || s} · ${st.task}" --description "${seg}" --assignee ${(b.seats || [reg().heuristics.defaultSeat])[0]} --parent $PARENT --stage ${i + 1}${due} --output json`);
   });
   return cmds;
 }
@@ -278,9 +280,9 @@ export function progress(st: OrchState): { resource: number; flow: number } {
       let need = 1, got = 0;
       if (d === 'tier') { need = 1; got = b.tier ? 1 : 0; }
       else if (d === 'rules') { need = 1; got = (b.rules || []).length; }
-      else if (d === 'knowledge') { need = WF_MAP[s].knowledge.length; got = (b.knowledge || []).filter(x => x.version).length; }
-      else if (d === 'skills') { need = WF_MAP[s].skills.length; got = (b.skills || []).length; }
-      else { need = Math.max(1, WF_MAP[s].seats.length); got = (b.seats || []).length; }
+      else if (d === 'knowledge') { need = (reg().wfMap[s]?.knowledge || []).length; got = (b.knowledge || []).filter(x => x.version).length; }
+      else if (d === 'skills') { need = (reg().wfMap[s]?.skills || []).length; got = (b.skills || []).length; }
+      else { need = Math.max(1, (reg().wfMap[s]?.seats || []).length); got = (b.seats || []).length; }
       if (need <= 0) continue;
       total += need; filled += Math.min(got, need);
     }
@@ -290,11 +292,11 @@ export function progress(st: OrchState): { resource: number; flow: number } {
 }
 
 // ---------------- 场景/沿袭 ----------------
-export const SCENARIOS: Record<string, string[]> = {
-  '挂载批': ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10'],
-  '轻量批': ['S1', 'S8', 'S9'],
-  '全检': WORKFLOWS.map(w => w.id),
-};
+export function scenarioMap(): Record<string, string[]> {
+  const m: Record<string, string[]> = {};
+  for (const s of reg().scenarios) m[s.name] = [...s.ids];
+  return m;
+}
 
 export function ledgerKey(ws: string) { return `orch-console-ledgers-${ws}`; }
 export function loadLedgers(ws: string): LedgerRec[] {
@@ -338,15 +340,15 @@ export function cmd(st: OrchState, text: string, ws: string): string {
     const mt = t.match(RE.nTable) || t.match(RE.nTable2) || t.match(RE.nBare);
     if (mt) st.params.tables = parseInt(mt[1], 10);
     const md = t.match(RE.domain);
-    if (md && DOMAINS.includes(md[1])) st.params.domain = md[1];
-    else for (const d of DOMAINS) if (t.includes(d)) { st.params.domain = d; break; }
+    if (md && reg().domains.includes(md[1])) st.params.domain = md[1];
+    else for (const d of reg().domains) if (t.includes(d)) { st.params.domain = d; break; }
     return `✅ 任务[${st.task}]已建(表${st.params.tables}/域${st.params.domain || '未设'})。下一步: \`加工序 全部\` 或 \`场景 挂载批\``;
   }
   if (/^(重置|清空)$/.test(t)) { Object.assign(st, newState()); return '🔄 已重置'; }
   let m: RegExpMatchArray | null;
   if ((m = t.match(RE.add))) {
-    const ids = m[1].includes('全部') ? WORKFLOWS.map(w => w.id) : (m[1].match(/S\d{1,2}/g) || []);
-    const add = ids.filter(s => WF_MAP[s] && !st.stations.includes(s));
+    const ids = m[1].includes('全部') ? reg().workflows.map(w => w.id) : (m[1].match(/S\d{1,2}/g) || []);
+    const add = ids.filter(s => reg().wfMap[s] && !st.stations.includes(s));
     st.stations.push(...add);
     for (const s of add) st.bind[s] = stationBind(s);
     normStations(st);
@@ -360,8 +362,8 @@ export function cmd(st: OrchState, text: string, ws: string): string {
   }
   if ((m = t.match(RE.seat))) {
     const sid = m[1], seats = m[2].split(/[,，]/).filter(Boolean);
-    const bad = seats.filter(x => !SEAT_MAP[x]);
-    if (bad.length) return `⚠ 席位不在册: ${bad.join(',')}。在册: ${Object.keys(SEAT_MAP).join(',')}`;
+    const bad = seats.filter(x => !reg().seatMap[x]);
+    if (bad.length) return `⚠ 席位不在册: ${bad.join(',')}。在册: ${Object.keys(reg().seatMap).join(',')}`;
     if (!st.bind[sid]) return `⚠ ${sid} 未选,先 \`加工序 ${sid}\``;
     st.bind[sid].seats = seats;
     const models = tierModels(st.bind[sid]);
@@ -371,7 +373,7 @@ export function cmd(st: OrchState, text: string, ws: string): string {
   }
   if ((m = t.match(RE.skill))) {
     const sid = m[1], sk = m[2].split(/[,，]/).filter(Boolean);
-    const bad = sk.filter(x => !SKILL_MAP[x]);
+    const bad = sk.filter(x => !reg().skillMap[x]);
     if (bad.length) return `⚠ 技能不在册: ${bad.join(',')}`;
     if (!st.bind[sid]) return `⚠ ${sid} 未选`;
     st.bind[sid].skills = sk;
@@ -384,7 +386,7 @@ export function cmd(st: OrchState, text: string, ws: string): string {
     for (const part of m[2].split(/[,，]/)) {
       if (!part) continue;
       const [kid, ver] = part.split('@');
-      kn.push({ id: kid.trim(), version: (ver || KNOW_MAP[kid.trim()]?.version || '').trim() });
+      kn.push({ id: kid.trim(), version: (ver || reg().knowMap[kid.trim()]?.version || '').trim() });
     }
     st.bind[sid].knowledge = kn;
     return `✅ ${sid} 知识=${kn.map(x => `${x.id}@${x.version}`).join(';')}`;
@@ -394,15 +396,15 @@ export function cmd(st: OrchState, text: string, ws: string): string {
     if ((m = t.match(re as RegExp))) { (st.params as any)[key] = cast === 'int' ? parseInt(m[1], 10) : m[1]; return `✅ ${String(key)}=${m[1]}`; }
   }
   if ((m = t.match(RE.domainSet))) {
-    if (!DOMAINS.includes(m[1])) return `⚠ 域可选: ${DOMAINS.join(',')}`;
+    if (!reg().domains.includes(m[1])) return `⚠ 域可选: ${reg().domains.join(',')}`;
     st.params.domain = m[1];
     return `✅ 域=${m[1]}(域包将随发布自动挂载)`;
   }
-  if (t === '确认红线') { for (let i = 1; i <= 5; i++) st.redlines[String(i)] = true; return '✅ 五红线已全部确认(零写库/闸门异源/T5人工/断言不空转/拍板落规则)'; }
+  if (t === '确认红线') { for (const r of reg().redlines) st.redlines[String(r.id)] = true; return `✅ ${reg().redlines.length}红线已全部确认`; }
   if ((m = t.match(RE.redlineN))) {
     st.redlines[m[1]] = true;
-    const n = [1, 2, 3, 4, 5].filter(i => st.redlines[String(i)]).length;
-    return `✅ 红线${m[1]}已确认(${n}/5)`;
+    const n = reg().redlines.filter(r => st.redlines[String(r.id)]).length;
+    return `✅ 红线${m[1]}已确认(${n}/${reg().redlines.length})`;
   }
   if (t === '查状态' || t === '状态') {
     const v = validate(st), est = estimateWindow(st), p = st.params;
@@ -419,7 +421,7 @@ export function cmd(st: OrchState, text: string, ws: string): string {
   if ((m = t.match(RE.scenario))) {
     const sc = m[1];
     if (!st.task) st.task = '场景任务';
-    st.stations = [...SCENARIOS[sc]];
+    st.stations = [...(scenarioMap()[sc] || [])];
     st.bind = {};
     for (const s of st.stations) st.bind[s] = stationBind(s);
     return `✅ 场景[${sc}]已套用(替换工序集): ${st.stations.length}站(${st.stations.join(',')})\n按需改参数后 \`确认红线\` → \`跑沙盘\``;
@@ -445,7 +447,7 @@ export function cmd(st: OrchState, text: string, ws: string): string {
 }
 
 // ---------------- v2.4: 固化三件套（发布快照 / DSL导入 / 沿袭） ----------------
-const TOOL_ID_SET = new Set(TOOLS.map(t => t.id));
+const toolIdSet = () => new Set(reg().toolIds);
 
 export function publish(st: OrchState): { ok: boolean; reason?: string; version?: number; dsl?: string; md5?: string } {
   const v = validate(st);
@@ -468,13 +470,13 @@ export function importFromDsl(st: OrchState, text: string): { ok: boolean; error
   let d: WorkflowDsl;
   try { d = parseDsl(text); } catch (e) { return { ok: false, error: (e as Error).message }; }
   const customIds = new Set(d.custom.map(c => c.id));
-  for (const s of d.stations) if (!WF_MAP[s.id] && !customIds.has(s.id)) return { ok: false, error: `工序 ${s.id} 不在册(S0-S12)且不在自建工序表` };
+  for (const s of d.stations) if (!reg().wfMap[s.id] && !customIds.has(s.id)) return { ok: false, error: `工序 ${s.id} 不在册(S0-S12)且不在自建工序表` };
   const bad: string[] = [];
   for (const [sid, b] of Object.entries(d.bind)) {
-    (b.seats || []).forEach(x => { if (!SEAT_MAP[x]) bad.push(`席位${x}@${sid}`); });
-    (b.skills || []).forEach(x => { if (!SKILL_MAP[x]) bad.push(`技能${x}@${sid}`); });
-    (b.knowledge || []).forEach(k => { if (!KNOW_MAP[k.id] && k.id !== '官方模板原件') bad.push(`知识${k.id}@${sid}`); });
-    (b.tools || []).forEach(x => { if (!TOOL_ID_SET.has(x)) bad.push(`工具${x}@${sid}`); });
+    (b.seats || []).forEach(x => { if (!reg().seatMap[x]) bad.push(`席位${x}@${sid}`); });
+    (b.skills || []).forEach(x => { if (!reg().skillMap[x]) bad.push(`技能${x}@${sid}`); });
+    (b.knowledge || []).forEach(k => { if (!reg().knowMap[k.id] && k.id !== '官方模板原件') bad.push(`知识${k.id}@${sid}`); });
+    (b.tools || []).forEach(x => { if (!toolIdSet().has(x)) bad.push(`工具${x}@${sid}`); });
   }
   if (bad.length) return { ok: false, error: `资源不在册: ${bad.slice(0, 4).join(',')}` };
   st.task = d.meta.task;

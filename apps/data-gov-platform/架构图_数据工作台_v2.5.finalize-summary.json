@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-v25-20261113-161205/candidate.json",
+    "sha256": "031028485d483216142a23f9030e2041f5e88217f43ad6498a1e7d8667bf423c",
+    "bytes": 9756
+  },
+  "artifact": {
+    "path": "/workspace/apps/data-gov-platform/架构图_数据工作台_v2.5.html"
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Boundary label \"视图层\" extends outside the viewBox — move wrapped components away from the canvas edge, shorten the label, or increase the viewBox.",
+      "subject": {
+        "diagramType": "architecture"
+      }
+    },
+    {
+      "code": "layout/boundary-out-of-bounds",
+      "severity": "error",
+      "message": "Boundary \"视图层\" extends outside the viewBox (left by 10px) — preserve wraps membership and repair the measured canvas side.",
+      "subject": {
+        "diagramType": "architecture",
+        "boundary": {
+          "kind": "region",
+          "label": "视图层",
+          "wraps": [
+            "dashboard",
+            "studio",
+            "copilotui",
+            "ac"
+          ]
+        }
+      },
+      "evidence": {
+        "bounds": {
+          "x": -10,
+          "y": 140,
+          "width": 1010,
+          "height": 114
+        },
+        "viewBox": [
+          1040,
+          622
+        ],
+        "overflow": {
+          "left": 10,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "members": [
+          {
+            "id": "dashboard",
+            "type": "frontend",
+            "label": "驾驶舱",
+            "x": 20,
+            "y": 170,
+            "width": 140,
+            "height": 64,
+            "pos": [
+              20,
+              170
+            ]
+          },
+          {
+            "id": "studio",
+            "type": "frontend",
+            "label": "任务中心 Studio",
+            "x": 210,
+            "y": 170,
+            "width": 150,
+            "height": 64,
+            "pos": [
+              210,
+              170
+            ]
+          },
+          {
+            "id": "copilotui",
+            "type": "frontend",
+            "label": "共创侧栏",
+            "x": 620,
+            "y": 170,
+            "width": 150,
+            "height": 64,
+            "pos": [
+              620,
+              170
+            ]
+          },
+          {
+            "id": "ac",
+            "type": "frontend",
+            "label": "助理·能力中心",
+            "x": 800,
+            "y": 170,
+            "width": 170,
+            "height": 64,
+            "pos": [
+              800,
+              170
+            ]
+          }
+        ]
+      },
+      "supportedFixes": [
+        "move the wrapped components right by at least 10px and down by at least 0px, then revalidate connected routes and the opposite canvas sides; enlarging meta.viewBox cannot fix left/top overflow"
+      ]
+    },
+    {
+      "code": "layout/boundary-out-of-bounds",
+      "severity": "error",
+      "message": "Boundary \"逻辑层\" extends outside the viewBox (left by 20px) — preserve wraps membership and repair the measured canvas side.",
+      "subject": {
+        "diagramType": "architecture",
+        "boundary": {
+          "kind": "region",
+          "label": "逻辑层",
+          "wraps": [
+            "registries",
+            "engine",
+            "dsl",
+            "copilot"
+          ]
+        }
+      },
+      "evidence": {
+        "bounds": {
+          "x": -20,
+          "y": 300,
+          "width": 830,
+          "height": 114
+        },
+        "viewBox": [
+          1040,
+          622
+        ],
+        "overflow": {
+          "left": 20,
+          "top": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "members": [
+          {
+            "id": "registries",
+            "type": "database",
+            "label": "注册表",
+            "x": 10,
+            "y": 330,
+            "width": 140,
+            "height": 64,
+            "pos": [
+              10,
+              330
+            ]
+          },
+          {
+            "id": "engine",
+            "type": "backend",
+            "label": "engine.ts",
+            "x": 210,
+            "y": 330,
+            "width": 140,
+            "height": 64,
+            "pos": [
+              210,
+              330
+            ]
+          },
+          {
+            "id": "dsl",
+            "type": "backend",
+            "label": "dsl.ts",
+            "x": 420,
+            "y": 330,
+            "width": 140,
+            "height": 64,
+            "pos": [
+              420,
+              330
+            ]
+          },
+          {
+            "id": "copilot",
+            "type": "backend",
+            "label": "copilot.ts",
+            "x": 640,
+            "y": 330,
+            "width": 140,
+            "height": 64,
+            "pos": [
+              640,
+              330
+            ]
+          }
+        ]
+      },
+      "supportedFixes": [
+        "move the wrapped components right by at least 20px and down by at least 0px, then revalidate connected routes and the opposite canvas sides; enlarging meta.viewBox cannot fix left/top overflow"
+      ]
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Boundary label \"逻辑层\" extends outside the viewBox — move wrapped components away from the canvas edge, shorten the label, or increase the viewBox.",
+      "subject": {
+        "diagramType": "architecture"
+      }
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 4,
+    "shown": 4,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/apps/data-gov-platform/架构图_数据工作台_v2.5.finalize.json",
+    "summaryReceipt": "/workspace/apps/data-gov-platform/架构图_数据工作台_v2.5.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-12T07:45:32.825Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 711,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-v25-20261113-161205/candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

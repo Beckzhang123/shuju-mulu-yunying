@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "数据工作台 · 模块逻辑图",
+    "locale": "zh-CN",
+    "output": "架构图_数据工作台_模块逻辑.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "knodo", "type": "frontend", "label": "Knodo 工作空间", "sublabel": "面板宿主·浏览器运行", "pos": [60, 40], "size": [150, 60] },
+    { "id": "hostai", "type": "external", "label": "宿主 AI 对话", "sublabel": "chat 桥·免 key", "pos": [280, 40], "size": [140, 60] },
+    { "id": "dash", "type": "frontend", "label": "驾驶舱", "sublabel": "待办·决策卡·看板", "pos": [40, 180], "size": [130, 60] },
+    { "id": "studio", "type": "frontend", "label": "任务中心", "sublabel": "画布+流程编排", "pos": [230, 180], "size": [150, 64], "tag": "主编辑面" },
+    { "id": "copilot", "type": "frontend", "label": "共创侧栏", "sublabel": "三通道·plan/build", "pos": [450, 180], "size": [150, 64] },
+    { "id": "ac", "type": "frontend", "label": "助理·能力中心", "sublabel": "15席+自建·四库", "pos": [680, 180], "size": [160, 60] },
+    { "id": "engine", "type": "backend", "label": "核心引擎", "sublabel": "OrchState·八门·沙盘·发布", "tag": "单一状态源", "pos": [230, 350], "size": [160, 64] },
+    { "id": "brain", "type": "backend", "label": "AI 大脑", "sublabel": "PlanStep·三大脑·疫苗", "pos": [500, 350], "size": [140, 64] },
+    { "id": "dsl", "type": "backend", "label": "固化 DSL", "sublabel": "YAML·四件套快照", "pos": [230, 500], "size": [140, 60] },
+    { "id": "store", "type": "database", "label": "持久层", "sublabel": "localStorage·台账·YAML→git", "pos": [430, 500], "size": [200, 60] },
+    { "id": "multica", "type": "external", "label": "multica CLI", "sublabel": "任务总线", "pos": [40, 470], "size": [120, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "视图层", "wraps": ["dash", "studio", "copilot", "ac"] },
+    { "kind": "region", "label": "逻辑层", "wraps": ["engine", "brain"] },
+    { "kind": "region", "label": "固化持久层", "wraps": ["dsl", "store"] }
+  ],
+  "connections": [
+    { "id": "e1", "from": "knodo", "to": "dash", "label": "挂载" },
+    { "id": "e2", "from": "knodo", "to": "studio", "label": "挂载" },
+    { "id": "e3", "from": "knodo", "to": "ac", "label": "挂载" },
+    { "id": "e4", "from": "hostai", "to": "copilot", "label": "回贴 JSON", "variant": "dashed" },
+    { "id": "e5", "from": "copilot", "to": "hostai", "label": "chat.fill", "variant": "dashed" },
+    { "id": "e6", "from": "studio", "to": "engine", "label": "读写 OrchState·全模块联动", "variant": "emphasis" },
+    { "id": "e7", "from": "copilot", "to": "brain", "label": "自然语言", "variant": "emphasis" },
+    { "id": "e8", "from": "brain", "to": "engine", "label": "PlanStep", "variant": "emphasis" },
+    { "id": "e9", "from": "engine", "to": "dsl", "label": "publish/导入" },
+    { "id": "e10", "from": "dsl", "to": "store", "label": "YAML" },
+    { "id": "e11", "from": "engine", "to": "store", "label": "快照/台账" },
+    { "id": "e12", "from": "dash", "to": "store", "label": "待办/回执" },
+    { "id": "e13", "from": "ac", "to": "store", "label": "自建资产", "toSide": "right" },
+    { "id": "e14", "from": "engine", "to": "multica", "label": "发布命令", "variant": "dashed", "fromSide": "bottom", "toSide": "right" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "核心闭环（绿线）", "items": ["共创 → 精修 → 门禁（八门+决策卡）→ 固化（发布快照）→ 沉淀回流（台账/模板/技能）"] },
+    { "dot": "rose", "title": "三条铁律", "items": ["LLM 只转译不决策", "发布≠绑定", "全模块读写同一 OrchState 单源联动"] },
+    { "dot": "cyan", "title": "三大脑", "items": ["内置文法（默认）/ 宿主 AI 代驾（免 key）/ 网关直连（CORS 拦，仅服务端）"] }
+  ]
+}

@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "skipped",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-13T08:21:29.400Z",
+  "specification": {
+    "path": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/candidate.json",
+    "sha256": "6b68aaf29734f9d263a6e3ca4ce5eeb668c0ace6d0ea33a8ed753e4b8757dbe3",
+    "bytes": 4008
+  },
+  "artifact": {
+    "path": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+    "sha256": "8ed14a077f55446d45e34df2d3b3bde0aa67c80a4c3f5b271483937401f18b0c",
+    "bytes": 855035
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/usr/local/bin/node",
+        "/workspace/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/candidate.json",
+        "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "6b68aaf29734f9d263a6e3ca4ce5eeb668c0ace6d0ea33a8ed753e4b8757dbe3",
+          "bytes": 4008
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 932,
+      "command": [
+        "/usr/local/bin/node",
+        "/workspace/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/candidate.json",
+        "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "88d11528-b7bb-4f98-a173-518dd3aaa636",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/candidate.json",
+        "output": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+        "specification": {
+          "sha256": "6b68aaf29734f9d263a6e3ca4ce5eeb668c0ace6d0ea33a8ed753e4b8757dbe3",
+          "bytes": 4008
+        },
+        "artifact": {
+          "sha256": "8ed14a077f55446d45e34df2d3b3bde0aa67c80a4c3f5b271483937401f18b0c",
+          "bytes": 855035
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 333,
+      "command": [
+        "/usr/local/bin/node",
+        "/workspace/.agents/skills/archify/bin/archify.mjs",
+        "check",
+        "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+        "artifact": {
+          "sha256": "8ed14a077f55446d45e34df2d3b3bde0aa67c80a4c3f5b271483937401f18b0c",
+          "bytes": 855035
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 3,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 12,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 8,
+            "maxBends": 3,
+            "routesOverSuggestedBends": 2,
+            "maxStretch": 1.114,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 24,
+            "minInteriorSegmentPx": 62,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [
+              {
+                "left": {
+                  "id": "e2",
+                  "from": "knodo",
+                  "to": "studio",
+                  "label": "挂载",
+                  "collectionIndex": 1,
+                  "artifactIndex": 2
+                },
+                "right": {
+                  "id": "e3",
+                  "from": "knodo",
+                  "to": "ac",
+                  "label": "挂载",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "point": [
+                  194,
+                  156
+                ],
+                "sharedNode": "knodo"
+              },
+              {
+                "left": {
+                  "id": "e3",
+                  "from": "knodo",
+                  "to": "ac",
+                  "label": "挂载",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "e4",
+                  "from": "hostai",
+                  "to": "copilot",
+                  "label": "回贴 JSON",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "point": [
+                  525,
+                  156
+                ]
+              },
+              {
+                "left": {
+                  "id": "e3",
+                  "from": "knodo",
+                  "to": "ac",
+                  "label": "挂载",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "e5",
+                  "from": "copilot",
+                  "to": "hostai",
+                  "label": "chat.fill",
+                  "collectionIndex": 4,
+                  "artifactIndex": 5
+                },
+                "point": [
+                  511,
+                  156
+                ]
+              }
+            ],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "e12",
+                  "from": "dash",
+                  "to": "store",
+                  "label": "待办/回执",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "bends": 3,
+                "stretch": 1.114
+              },
+              {
+                "relationship": {
+                  "id": "e14",
+                  "from": "engine",
+                  "to": "multica",
+                  "label": "发布命令",
+                  "collectionIndex": 13,
+                  "artifactIndex": 14
+                },
+                "bends": 3,
+                "stretch": 1
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 35,
+            "emptyTopRatio": 0.054,
+            "occupiedTop": 35,
+            "viewBoxTop": 0,
+            "canvasHeight": 652,
+            "typicalNodeHeight": 60,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "e1",
+              "from": "knodo",
+              "to": "dash"
+            },
+            "minimumSourceTextPx": 8,
+            "minimumProjectedTextPx": 8,
+            "semanticTextCount": 39
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "88d11528-b7bb-4f98-a173-518dd3aaa636"
+      }
+    },
+    "browser-check": {
+      "status": "skipped",
+      "exitCode": 2,
+      "durationMs": 64,
+      "command": [
+        "/usr/local/bin/node",
+        "/workspace/.agents/skills/archify/bin/archify.mjs",
+        "browser-check",
+        "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "skipped",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "88d11528-b7bb-4f98-a173-518dd3aaa636",
+        "artifact": {
+          "path": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+          "sha256": "8ed14a077f55446d45e34df2d3b3bde0aa67c80a4c3f5b271483937401f18b0c",
+          "bytes": 855035
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "unavailable",
+          "executable": null
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/chrome-unavailable",
+            "severity": "warning",
+            "message": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path.",
+            "subject": {
+              "artifact": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html"
+            },
+            "evidence": {
+              "executable": null
+            },
+            "supportedFixes": [
+              "set ARCHIFY_CHROME to a Chrome/Chromium executable (or Microsoft Edge) and rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "skipped",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "readability": {
+          "status": "skipped",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "架构图_数据工作台_模块逻辑.browser-check.json",
+          "files": []
+        },
+        "error": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path."
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/chrome-unavailable",
+      "severity": "warning",
+      "message": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path.",
+      "subject": {
+        "artifact": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html"
+      },
+      "evidence": {
+        "executable": null
+      },
+      "supportedFixes": [
+        "set ARCHIFY_CHROME to a Chrome/Chromium executable (or Microsoft Edge) and rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.finalize.json",
+    "summaryReceipt": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-13T08:21:30.872Z",
+  "durationMs": 1472,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-12T07:45:32.825Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

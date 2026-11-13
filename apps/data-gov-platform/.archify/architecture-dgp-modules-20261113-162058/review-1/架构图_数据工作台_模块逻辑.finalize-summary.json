@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/candidate.json",
+    "sha256": "6b68aaf29734f9d263a6e3ca4ce5eeb668c0ace6d0ea33a8ed753e4b8757dbe3",
+    "bytes": 4008
+  },
+  "artifact": {
+    "path": "/workspace/apps/data-gov-platform/架构图_数据工作台_模块逻辑.html",
+    "sha256": "8ed14a077f55446d45e34df2d3b3bde0aa67c80a4c3f5b271483937401f18b0c",
+    "bytes": 855035
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/review-1/架构图_数据工作台_模块逻辑.finalize.json",
+    "summaryReceipt": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/review-1/架构图_数据工作台_模块逻辑.finalize-summary.json",
+    "browserCheckReceipt": "/workspace/apps/data-gov-platform/.archify/architecture-dgp-modules-20261113-162058/review-1/架构图_数据工作台_模块逻辑.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-11-12T07:45:32.825Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5769,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 3,
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "e2",
+            "from": "knodo",
+            "to": "studio",
+            "label": "挂载",
+            "collectionIndex": 1,
+            "artifactIndex": 2
+          },
+          "right": {
+            "id": "e3",
+            "from": "knodo",
+            "to": "ac",
+            "label": "挂载",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "point": [
+            194,
+            156
+          ],
+          "sharedNode": "knodo"
+        },
+        {
+          "left": {
+            "id": "e3",
+            "from": "knodo",
+            "to": "ac",
+            "label": "挂载",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "e4",
+            "from": "hostai",
+            "to": "copilot",
+            "label": "回贴 JSON",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "point": [
+            525,
+            156
+          ]
+        },
+        {
+          "left": {
+            "id": "e3",
+            "from": "knodo",
+            "to": "ac",
+            "label": "挂载",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "e5",
+            "from": "copilot",
+            "to": "hostai",
+            "label": "chat.fill",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "point": [
+            511,
+            156
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "e12",
+            "from": "dash",
+            "to": "store",
+            "label": "待办/回执",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 3,
+          "stretch": 1.114
+        },
+        {
+          "relationship": {
+            "id": "e14",
+            "from": "engine",
+            "to": "multica",
+            "label": "发布命令",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "knodo → studio and knodo → ac cross next to knodo: move node studio or ac so the two reach knodo from different sides (for example one level with it, one directly above or below it).",
+      "knodo → ac crosses hostai → copilot: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "knodo → ac crosses copilot → hostai: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "dash → store needs 3 bends: move node dash or store so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "engine → multica needs 3 bends: move node engine or multica so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

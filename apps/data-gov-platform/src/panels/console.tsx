@@ -6,6 +6,7 @@ import CapabilityCenter from '../views/CapabilityCenter';
 import Studio from '../views/Studio';
 import AssistantCenter from '../views/Experts';
 import { REG_SUM } from '../libs/platform';
+import { initRegistry } from '../libs/registry.ts';
 
 type View = 'dash' | 'tasks' | 'orchest' | 'experts' | 'skills' | 'knowledge';
 const NAV: { id: View; icon: string; label: string; sub: string }[] = [
@@ -16,6 +17,7 @@ const NAV: { id: View; icon: string; label: string; sub: string }[] = [
 ];
 
 export default function ConsolePanel(_props: { workspaceId?: string; executionEnvironmentId?: string }) {
+  initRegistry(_props.workspaceId); // v3.0: 注册表按空间初始化（无则百丽默认包）
   const [view, setView] = useState<View>('dash');
   return (
     <div className={styles.app} style={{ height: '100vh' }}>

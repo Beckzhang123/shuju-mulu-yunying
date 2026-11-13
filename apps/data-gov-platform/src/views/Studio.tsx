@@ -1,22 +1,22 @@
 // Studio.tsx — 任务中心（拖拽可视化编排画布）v2：十项交互重做
 import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from '../libs/platform.module.css';
-import { OrchState, newState, validate, simulate, estimateWindow, buildManifest, buildPublishCmds, SCENARIOS, stationBind, wfInfo } from '../libs/engine';
-import { SEATS, SKILLS, KNOWS, TOOLS, WORKFLOWS, SEAT_MAP, SKILL_MAP, KNOW_MAP, DOMAINS } from '../libs/elements';
+import { OrchState, newState, validate, simulate, estimateWindow, buildManifest, buildPublishCmds, scenarioMap, stationBind, wfInfo } from '../libs/engine';
+import { reg } from '../libs/registry.ts';
 import StudioCopilot from './StudioCopilot';
+import PackEditor from './PackEditor';
 
 type Kind = 'station' | 'seat' | 'skill' | 'know' | 'tool';
 interface Drag { kind: Kind; id: string }
 
-const seatGroups = Array.from(new Set(SEATS.map(s => s.role)));
 const GROUP_NAME: Record<string, string> = { 指挥: '指挥组', 专员: '工序组', 质检: '质检组', 修复: '修复组', 机动: '机动组', 前台: '服务组' };
 const SLOT_LABEL: Record<Kind, string> = { station: '', seat: '席位', skill: '技能', know: '知识', tool: '工具' };
 
 function confOf(st: OrchState, sid: string): { c: 'green' | 'yellow' | 'red'; label: string } {
   const b = st.bind[sid];
   if (!b || !b.seats.length) return { c: 'yellow', label: '未配席' };
-  const models = b.seats.map(x => SEAT_MAP[x]?.model).filter(Boolean);
-  if (WORKFLOWS.find(w => w.id === sid)?.dual && (new Set(models).size < models.length || models.length < 2)) return { c: 'red', label: '<0.6 拦截' };
+  const models = b.seats.map(x => reg().seatMap[x]?.model).filter(Boolean);
+  if (reg().workflows.find(w => w.id === sid)?.dual && (new Set(models).size < models.length || models.length < 2)) return { c: 'red', label: '<0.6 拦截' };
   if (!b.rules.length) return { c: 'yellow', label: '复核' };
   return { c: 'green', label: '>0.8' };
 }
@@ -38,7 +38,7 @@ function FlowEditor(props: {
   const [newName, setNewName] = useState('');
   const nodes = st.stations;
   const sel = selSid && nodes.includes(selSid) ? selSid : null;
-  const isCustom = !!sel && !WORKFLOWS.find(x => x.id === sel);
+  const isCustom = !!sel && !reg().workflows.find(x => x.id === sel);
   const w = sel ? wfInfo(st, sel) : null;
   const b = sel ? (st.bind[sel] ||= stationBind(sel)) : null;
   const endX = nodes.length ? nodeX(nodes.length - 1) + NW + FGAP : FPAD + FPILL + FGAP;
@@ -52,15 +52,15 @@ function FlowEditor(props: {
   };
   const addAsset = (kind: Kind, id: string) => {
     if (!b) return;
-    if (kind === 'seat' && !b.seats.includes(id)) { b.seats.push(id); b.tier = b.seats.map(x => SEAT_MAP[x]?.tier).filter(Boolean).join('×') || b.tier; }
+    if (kind === 'seat' && !b.seats.includes(id)) { b.seats.push(id); b.tier = b.seats.map(x => reg().seatMap[x]?.tier).filter(Boolean).join('×') || b.tier; }
     if (kind === 'skill' && !b.skills.includes(id)) b.skills.push(id);
-    if (kind === 'know' && !b.knowledge.some(k => k.id === id)) b.knowledge.push({ id, version: KNOW_MAP[id]?.version || '' });
+    if (kind === 'know' && !b.knowledge.some(k => k.id === id)) b.knowledge.push({ id, version: reg().knowMap[id]?.version || '' });
     if (kind === 'tool' && !b.tools.includes(id)) b.tools.push(id);
     commit();
   };
   const rmAsset = (kind: Kind, id: string) => {
     if (!b) return;
-    if (kind === 'seat') { b.seats = b.seats.filter(x => x !== id); b.tier = b.seats.map(x => SEAT_MAP[x]?.tier).filter(Boolean).join('×'); }
+    if (kind === 'seat') { b.seats = b.seats.filter(x => x !== id); b.tier = b.seats.map(x => reg().seatMap[x]?.tier).filter(Boolean).join('×'); }
     if (kind === 'skill') b.skills = b.skills.filter(x => x !== id);
     if (kind === 'know') b.knowledge = b.knowledge.filter(k => k.id !== id);
     if (kind === 'tool') b.tools = b.tools.filter(x => x !== id);
@@ -70,7 +70,7 @@ function FlowEditor(props: {
     <div className={styles.feRow}>
       <span className={styles.feLabel}>{label}</span>
       {(kind === 'seat' ? b!.seats.map(x => ({ id: x, t: x }))
-        : kind === 'skill' ? b!.skills.map(x => ({ id: x, t: SKILL_MAP[x]?.name || x }))
+        : kind === 'skill' ? b!.skills.map(x => ({ id: x, t: reg().skillMap[x]?.name || x }))
           : kind === 'know' ? b!.knowledge.map(k => ({ id: k.id, t: `${k.id}@${k.version || '?'}` }))
             : b!.tools.map(x => ({ id: x, t: x }))).map(c => (
         <span key={c.id} className={styles.chipB}>
@@ -94,7 +94,7 @@ function FlowEditor(props: {
           {palOpen ? (
             <div className={styles.fePal}>
               <div className={styles.dim} style={{ fontSize: 10, padding: '3px 0' }}>插入到{sel ? `「${sel}」之后` : '流程末尾'}</div>
-              {WORKFLOWS.filter(x => !nodes.includes(x.id)).map(x => (
+              {reg().workflows.filter(x => !nodes.includes(x.id)).map(x => (
                 <button key={x.id} className={styles.qbtn} style={{ textAlign: 'left' }} onClick={() => { onAdd(x.id); setPalOpen(false); }}>{x.id} {x.name}</button>
               ))}
               <div style={{ display: 'flex', gap: 4, borderTop: '1px dashed #e2e8f0', paddingTop: 4, marginTop: 4 }}>
@@ -185,10 +185,10 @@ function FlowEditor(props: {
               {['重', '中', '省'].map(x => <option key={x} value={x}>{x}</option>)}
             </select>
           </div>
-          {chipRow('seat', '席位', SEATS.map(x => ({ id: x.id, t: `${x.id} ${x.name}` })))}
-          {chipRow('skill', '技能', SKILLS.map(x => ({ id: x.id, t: x.name })))}
-          {chipRow('know', '知识', KNOWS.map(x => ({ id: x.id, t: `${x.id}@${x.version}` })))}
-          {chipRow('tool', '工具', TOOLS.map(x => ({ id: x.id, t: `${x.id} ${x.name}` })))}
+          {chipRow('seat', '席位', reg().seats.map(x => ({ id: x.id, t: `${x.id} ${x.name}` })))}
+          {chipRow('skill', '技能', reg().skills.map(x => ({ id: x.id, t: x.name })))}
+          {chipRow('know', '知识', reg().knows.map(x => ({ id: x.id, t: `${x.id}@${x.version}` })))}
+          {chipRow('tool', '工具', reg().tools.map(x => ({ id: x.id, t: `${x.id} ${x.name}` })))}
           <div className={styles.feRow}>
             <span className={styles.feLabel}>规则锚</span>
             <input className={styles.feInp} key={`r-${sel}-${(b.rules || []).join(',')}`} style={{ flex: 1 }} defaultValue={(b.rules || []).join(', ')} placeholder="逗号分隔，如 SP1, AS-01"
@@ -207,6 +207,8 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
   const histRef = useRef<string[]>([]);
   const prevSnapRef = useRef<string>(''); // v2.4：撤销栈存"变更前"快照（修off-by-one），AI批量落图=一次快照
   const [selSid, setSelSid] = useState<string | null>(null);
+  const [packOpen, setPackOpen] = useState(false);
+  const seatGroups = Array.from(new Set(reg().seats.map(s => s.role)));
   const [cpOpen, setCpOpen] = useState(true);
   const [ver, setVer] = useState(0);
   const [picked, setPicked] = useState<Drag | null>(null);
@@ -248,7 +250,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
 
   // ---- 编排操作（v2.5: 插入到选中节点之后，顺序=流程顺序，重排在流程编排模块） ----
   const addStation = (sid: string) => {
-    if (WORKFLOWS.find(w => w.id === sid) && !st.stations.includes(sid)) {
+    if (reg().workflows.find(w => w.id === sid) && !st.stations.includes(sid)) {
       const at = selSid && st.stations.includes(selSid) ? st.stations.indexOf(selSid) + 1 : st.stations.length;
       st.stations.splice(at, 0, sid);
       st.bind[sid] = defaultBind(sid);
@@ -274,22 +276,22 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
   const restoreStation = (sid: string) => { if (st.bind[sid]) { st.bind[sid] = defaultBind(sid); commit(); } };
   const bind = (sid: string, kind: Kind, id: string) => {
     const b = st.bind[sid]; if (!b) return;
-    if (kind === 'seat') { if (!b.seats.includes(id)) b.seats.push(id); b.tier = b.seats.map(x => SEAT_MAP[x]?.tier).filter(Boolean).join('×') || b.tier; }
+    if (kind === 'seat') { if (!b.seats.includes(id)) b.seats.push(id); b.tier = b.seats.map(x => reg().seatMap[x]?.tier).filter(Boolean).join('×') || b.tier; }
     if (kind === 'skill' && !b.skills.includes(id)) b.skills.push(id);
-    if (kind === 'know' && !b.knowledge.some(k => k.id === id)) b.knowledge.push({ id, version: KNOW_MAP[id]?.version || (id === '官方模板原件' ? '现行口径' : '') });
+    if (kind === 'know' && !b.knowledge.some(k => k.id === id)) b.knowledge.push({ id, version: reg().knowMap[id]?.version || (id === '官方模板原件' ? '现行口径' : '') });
     if (kind === 'tool' && !b.tools.includes(id)) b.tools.push(id);
     commit();
   };
   const unbind = (sid: string, kind: Kind, id: string) => {
     const b = st.bind[sid]; if (!b) return;
-    if (kind === 'seat') { b.seats = b.seats.filter(x => x !== id); b.tier = b.seats.map(x => SEAT_MAP[x]?.tier).filter(Boolean).join('×'); }
+    if (kind === 'seat') { b.seats = b.seats.filter(x => x !== id); b.tier = b.seats.map(x => reg().seatMap[x]?.tier).filter(Boolean).join('×'); }
     if (kind === 'skill') b.skills = b.skills.filter(x => x !== id);
     if (kind === 'know') b.knowledge = b.knowledge.filter(k => k.id !== id);
     if (kind === 'tool') b.tools = b.tools.filter(x => x !== id);
     commit();
   };
   const applyScenario = (name: string) => {
-    st.stations = [...SCENARIOS[name]];
+    st.stations = [...(scenarioMap()[name] || [])];
     st.bind = {};
     for (const s of st.stations) st.bind[s] = defaultBind(s);
     commit();
@@ -332,7 +334,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
   const chips = (sid: string, kind: Kind) => {
     const b = st.bind[sid];
     return (kind === 'seat' ? b.seats.map(x => ({ id: x, t: x }))
-      : kind === 'skill' ? b.skills.map(x => ({ id: x, t: SKILL_MAP[x]?.name || x }))
+      : kind === 'skill' ? b.skills.map(x => ({ id: x, t: reg().skillMap[x]?.name || x }))
         : kind === 'know' ? b.knowledge.map(k => ({ id: k.id, t: `${k.id}@${k.version || '?'}` }))
           : b.tools.map(x => ({ id: x, t: x })));
   };
@@ -341,15 +343,17 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
     <div style={{ display: 'grid', gridTemplateColumns: cpOpen ? '210px 1fr 250px 336px' : '215px 1fr 262px', gap: 10, height: '100%', minHeight: 0 }}>
       {/* 左：资源库（分类型页签） */}
       <div className={`${styles.card} ${styles.scroll}`} style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-        <div className={styles.cardTitle} style={{ marginBottom: 6 }}>资源库<span className={styles.dim}>点击或拖拽</span></div>
+        <div className={styles.cardTitle} style={{ marginBottom: 6 }}>资源库<span className={styles.dim}>点击或拖拽</span>
+          <button className={styles.qbtn} style={{ marginLeft: 'auto', padding: '2px 8px' }} title="工序/席位/技能/知识/工具/场景 全可编辑（平台不再限定S0-S12）" onClick={() => setPackOpen(true)}>🧩资源包</button>
+        </div>
         <div className={styles.tabs} style={{ marginBottom: 8 }}>
           {([['station', '工序'], ['seat', '席位'], ['skill', '技能'], ['know', '知识'], ['tool', '工具']] as [Kind, string][]).map(([k, label]) => {
-            const n = k === 'station' ? WORKFLOWS.length : k === 'seat' ? SEATS.length : k === 'skill' ? SKILLS.length : k === 'know' ? KNOWS.length : TOOLS.length;
+            const n = k === 'station' ? reg().workflows.length : k === 'seat' ? reg().seats.length : k === 'skill' ? reg().skills.length : k === 'know' ? reg().knows.length : reg().tools.length;
             return <button key={k} className={`${styles.tab} ${palTab === k ? styles.tabActive : ''}`} onClick={() => setPalTab(k)}>{label}·{n}</button>;
           })}
         </div>
         <div className={styles.palette} style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
-          {palTab === 'station' && WORKFLOWS.map(w => (
+          {palTab === 'station' && reg().workflows.map(w => (
             <div key={w.id} draggable onDragStart={e => onDragStart(e, { kind: 'station', id: w.id })}
               onClick={() => addStation(w.id)} title="单击即建站，也可拖入画布"
               className={`${styles.palItem} ${st.stations.includes(w.id) ? styles.palUsed : ''}`}>
@@ -359,7 +363,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
           {palTab === 'seat' && seatGroups.map(g => (
             <div key={g}>
               <div className={styles.dim} style={{ margin: '6px 0 3px' }}>{GROUP_NAME[g] || g}</div>
-              {SEATS.filter(x => x.role === g).map(x => (
+              {reg().seats.filter(x => x.role === g).map(x => (
                 <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'seat', id: x.id })}
                   onClick={() => setPicked(p => (p && p.kind === 'seat' && p.id === x.id ? null : { kind: 'seat', id: x.id }))}
                   className={`${styles.palItem} ${picked?.kind === 'seat' && picked?.id === x.id ? styles.palPick : ''}`}>
@@ -368,21 +372,21 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
               ))}
             </div>
           ))}
-          {palTab === 'skill' && SKILLS.map(x => (
+          {palTab === 'skill' && reg().skills.map(x => (
             <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'skill', id: x.id })}
               onClick={() => setPicked(p => (p && p.kind === 'skill' && p.id === x.id ? null : { kind: 'skill', id: x.id }))}
               className={`${styles.palItem} ${picked?.kind === 'skill' && picked?.id === x.id ? styles.palPick : ''}`}>
               <b>{x.name}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{x.id} ｜ {x.station.join('/')}</div>
             </div>
           ))}
-          {palTab === 'know' && KNOWS.map(x => (
+          {palTab === 'know' && reg().knows.map(x => (
             <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'know', id: x.id })}
               onClick={() => setPicked(p => (p && p.kind === 'know' && p.id === x.id ? null : { kind: 'know', id: x.id }))}
               className={`${styles.palItem} ${picked?.kind === 'know' && picked?.id === x.id ? styles.palPick : ''}`}>
               <b>{x.name}</b><div className={styles.dim} style={{ fontSize: 9.5 }}>{x.id}@{x.version}</div>
             </div>
           ))}
-          {palTab === 'tool' && TOOLS.map(x => (
+          {palTab === 'tool' && reg().tools.map(x => (
             <div key={x.id} draggable onDragStart={e => onDragStart(e, { kind: 'tool', id: x.id })}
               onClick={() => setPicked(p => (p && p.kind === 'tool' && p.id === x.id ? null : { kind: 'tool', id: x.id }))}
               className={`${styles.palItem} ${picked?.kind === 'tool' && picked?.id === x.id ? styles.palPick : ''}`}>
@@ -399,11 +403,11 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
             <input className={styles.inp} style={{ minWidth: 130 }} value={st.task || ''} placeholder="任务名" onChange={e => { st.task = e.target.value || null; commit(); }} />
             <input className={styles.inp} style={{ width: 76 }} type="number" value={P.tables} placeholder="表数" onChange={e => setP('tables', Number(e.target.value) || 0)} />
             <select className={styles.inp} value={P.domain || ''} onChange={e => setP('domain', e.target.value || null)}>
-              <option value="">域…</option>{DOMAINS.map(d => <option key={d} value={d}>{d}</option>)}
+              <option value="">域…</option>{reg().domains.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
             <input className={styles.inp} style={{ width: 60 }} type="number" value={P.shards} min={1} title="分片" onChange={e => setP('shards', Number(e.target.value) || 1)} />
             <input className={styles.inp} style={{ width: 130 }} type="date" value={P.deadline || ''} onChange={e => setP('deadline', e.target.value || null)} />
-            {Object.keys(SCENARIOS).map(s => <button key={s} className={styles.qbtn} onClick={() => applyScenario(s)}>{s}</button>)}
+            {Object.keys(scenarioMap()).map(s => <button key={s} className={styles.qbtn} onClick={() => applyScenario(s)}>{s}</button>)}
             <button className={styles.undoBtn} onClick={undo} title="撤销最近操作">↩ 撤销</button>
             <button className={styles.qbtn} onClick={reset}>清空</button>
             <span className={styles.confBadge} style={{ background: st.status === 'published' ? '#10b981' : '#94a3b8' }} title={st.status === 'published' ? `发布于 ${st.pub?.at?.slice(0, 19).replace('T', ' ')} ｜ 生产跑此版` : '编辑中——发布后生产指针锁定'}>
@@ -497,7 +501,9 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
         {pubOut ? <div className={styles.card} style={{ padding: 10 }}><div className={styles.cardTitle} style={{ marginBottom: 4 }}>multica 命令（{pubOut.split('\n\n').length}条）</div><div style={{ fontSize: 9, whiteSpace: 'pre-wrap', color: '#64748b', maxHeight: 200, overflow: 'auto' }} className={styles.scroll}>{pubOut}</div></div> : null}
       </div>
 
-      {/* v2.4：AI共创侧栏（三通道/决策卡/发布固化/台账沉淀） */}
+      <PackEditor open={packOpen} onClose={() => setPackOpen(false)} onSaved={() => setVer(v => v + 1)} />
+
+      {/* AI共创侧栏（三通道/决策卡/发布固化/台账沉淀） */}
       <StudioCopilot
         st={st} ver={ver} ws={workspaceId || 'default'} open={cpOpen} onClose={() => setCpOpen(false)}
         commit={() => commit()} selSid={selSid} sim={sim}

@@ -1,6 +1,6 @@
 // dsl.ts — 工作流 DSL（dgp-workflow/1）：YAML 受限子集 emit/parse + 资产四件套快照
 // 设计律（spec_v2.4 §6）：emit↔parse 往返必须恒等；标量只允许 双引号串/数字/布尔/null/[]/{}
-import { SEAT_MAP, WF_MAP } from './elements.ts';
+import { reg } from './registry.ts';
 import { wfInfo } from './engine.ts';
 import type { OrchState } from './engine.ts';
 
@@ -31,7 +31,7 @@ export function buildSnapshot(st: OrchState, o: { version: number; at: string; s
   manifest.knowledge = uq(allStations.flatMap(b => (b.knowledge || []).map(k => ({ id: k.id, version: k.version || '' }))), x => `${x.id}@${x.version}`);
   manifest.rules = uq(allStations.flatMap(b => b.rules || []), x => x);
   manifest.tools = uq(allStations.flatMap(b => b.tools || []), x => x);
-  manifest.models = uq(manifest.seats.map(s => SEAT_MAP[s]?.model).filter((m): m is string => !!m), x => x);
+  manifest.models = uq(manifest.seats.map(s => reg().seatMap[s]?.model).filter((m): m is string => !!m), x => x);
   const bind: WorkflowDsl['bind'] = {};
   for (const sid of st.stations) {
     const b = st.bind[sid];

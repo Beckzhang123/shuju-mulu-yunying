@@ -1,0 +1,474 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "数据工作台 v2.5 分层架构",
+    "locale": "zh-CN",
+    "output": "架构图_数据工作台_v2.5.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Beckzhang123/shuju-mulu-yunying",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "15fa3ccda6b55c648c1ee17a93871a45423b9e57"
+    }
+  },
+  "components": [
+    {
+      "id": "publish",
+      "type": "cloud",
+      "label": "发布通道",
+      "sublabel": "pack→bind·五步防线",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/scripts/bind_and_verify.sh"
+        }
+      ]
+    },
+    {
+      "id": "knodo",
+      "type": "frontend",
+      "label": "Knodo 工作空间面板",
+      "sublabel": "单面板挂载·浏览器运行",
+      "pos": [
+        240,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/panels/console.tsx"
+        }
+      ]
+    },
+    {
+      "id": "hostai",
+      "type": "external",
+      "label": "宿主 AI 对话",
+      "sublabel": "@knodo/api chat 桥·免 key",
+      "pos": [
+        470,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "external",
+      "label": "llm-gateway",
+      "sublabel": "belle.net.cn·浏览器 CORS 拦",
+      "tag": "仅服务端可用",
+      "pos": [
+        860,
+        330
+      ],
+      "size": [
+        140,
+        64
+      ]
+    },
+    {
+      "id": "dashboard",
+      "type": "frontend",
+      "label": "驾驶舱",
+      "sublabel": "统一待办·IM 三型卡·看板",
+      "pos": [
+        20,
+        170
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/views/Dashboard.tsx"
+        }
+      ]
+    },
+    {
+      "id": "studio",
+      "type": "frontend",
+      "label": "任务中心 Studio",
+      "sublabel": "FlowEditor 流程编排+画布+验证列",
+      "tag": "主编辑面",
+      "pos": [
+        210,
+        170
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/views/Studio.tsx"
+        }
+      ]
+    },
+    {
+      "id": "copilotui",
+      "type": "frontend",
+      "label": "共创侧栏",
+      "sublabel": "三通道·plan/build·diff 预览",
+      "pos": [
+        620,
+        170
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/views/StudioCopilot.tsx"
+        }
+      ]
+    },
+    {
+      "id": "ac",
+      "type": "frontend",
+      "label": "助理·能力中心",
+      "sublabel": "15 席+自建·四库",
+      "pos": [
+        800,
+        170
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/views/Experts.tsx"
+        },
+        {
+          "path": "apps/data-gov-platform/src/views/CapabilityCenter.tsx"
+        }
+      ]
+    },
+    {
+      "id": "registries",
+      "type": "database",
+      "label": "注册表",
+      "sublabel": "elements+platform·15席/18技能",
+      "pos": [
+        10,
+        330
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/libs/elements.ts"
+        },
+        {
+          "path": "apps/data-gov-platform/src/libs/platform.ts"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "engine.ts",
+      "sublabel": "OrchState·八门·沙盘·publish",
+      "tag": "单一状态源",
+      "pos": [
+        210,
+        330
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/libs/engine.ts"
+        }
+      ]
+    },
+    {
+      "id": "dsl",
+      "type": "backend",
+      "label": "dsl.ts",
+      "sublabel": "dgp-workflow/1·四件套快照",
+      "pos": [
+        420,
+        330
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/libs/dsl.ts"
+        }
+      ]
+    },
+    {
+      "id": "copilot",
+      "type": "backend",
+      "label": "copilot.ts",
+      "sublabel": "PlanStep·三大脑·错误疫苗",
+      "pos": [
+        640,
+        330
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/libs/copilot.ts"
+        }
+      ]
+    },
+    {
+      "id": "localstorage",
+      "type": "database",
+      "label": "localStorage",
+      "sublabel": "dgp-* 按空间隔离·台账20条·模板",
+      "pos": [
+        210,
+        470
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/libs/engine.ts"
+        }
+      ]
+    },
+    {
+      "id": "gityaml",
+      "type": "database",
+      "label": "YAML DSL → git",
+      "sublabel": "发布快照资产清单留存",
+      "pos": [
+        420,
+        470
+      ],
+      "size": [
+        140,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/libs/dsl.ts"
+        }
+      ]
+    },
+    {
+      "id": "multica",
+      "type": "external",
+      "label": "multica CLI",
+      "sublabel": "任务总线发布命令",
+      "pos": [
+        20,
+        470
+      ],
+      "size": [
+        130,
+        64
+      ],
+      "sources": [
+        {
+          "path": "apps/data-gov-platform/src/libs/engine.ts"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "宿主层",
+      "wraps": [
+        "publish",
+        "knodo",
+        "hostai"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "视图层",
+      "wraps": [
+        "dashboard",
+        "studio",
+        "copilotui",
+        "ac"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "逻辑层",
+      "wraps": [
+        "registries",
+        "engine",
+        "dsl",
+        "copilot"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "持久层",
+      "wraps": [
+        "localstorage",
+        "gityaml"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "pub-knodo",
+      "from": "publish",
+      "to": "knodo",
+      "label": "App 包发布+绑定"
+    },
+    {
+      "id": "knodo-studio",
+      "from": "knodo",
+      "to": "studio",
+      "label": "单面板挂载"
+    },
+    {
+      "id": "fill",
+      "from": "copilotui",
+      "to": "hostai",
+      "label": "chat.fill 转译任务",
+      "variant": "dashed"
+    },
+    {
+      "id": "pastejson",
+      "from": "hostai",
+      "to": "copilotui",
+      "label": "回贴 PlanStep JSON",
+      "variant": "dashed"
+    },
+    {
+      "id": "dash-reg",
+      "from": "dashboard",
+      "to": "registries",
+      "label": "种子/IM 卡"
+    },
+    {
+      "id": "ac-reg",
+      "from": "ac",
+      "to": "registries",
+      "label": "自建助理/技能·四库"
+    },
+    {
+      "id": "studio-engine",
+      "from": "studio",
+      "to": "engine",
+      "label": "读写 OrchState",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-copilot",
+      "from": "copilotui",
+      "to": "copilot",
+      "label": "自然语言/JSON",
+      "variant": "emphasis"
+    },
+    {
+      "id": "copilot-engine",
+      "from": "copilot",
+      "to": "engine",
+      "label": "PlanStep",
+      "variant": "emphasis"
+    },
+    {
+      "id": "engine-dsl",
+      "from": "engine",
+      "to": "dsl",
+      "label": "publish",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dsl-git",
+      "from": "dsl",
+      "to": "gityaml",
+      "label": "导出 YAML",
+      "variant": "emphasis"
+    },
+    {
+      "id": "engine-ls",
+      "from": "engine",
+      "to": "localstorage",
+      "label": "commit 快照/台账"
+    },
+    {
+      "id": "engine-reg",
+      "from": "engine",
+      "to": "registries",
+      "label": "wfInfo"
+    },
+    {
+      "id": "copilot-gw",
+      "from": "copilot",
+      "to": "gateway",
+      "label": "网关直连",
+      "variant": "dashed"
+    },
+    {
+      "id": "engine-multica",
+      "from": "engine",
+      "to": "multica",
+      "label": "发布命令",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "核心闭环（绿线）",
+      "items": [
+        "共创：对话/宿主AI JSON → diff 预览 → 人确认落图",
+        "精修：画布五件套 + FlowEditor 检视器（增删节点/重排/元数据）",
+        "门禁：八门 100% + 决策卡/评审卡（interrupt 持久化）",
+        "固化：发布快照生产指针锁 → 台账三通道沉淀（⧉复制/💾模板/⚡固化技能）回流复用"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "三条铁律",
+      "items": [
+        "LLM 只转译不决策——大脑只产 PlanStep，落图必经人确认",
+        "发布≠绑定——publish 只落快照，上线走五步防线",
+        "全模块读写同一 OrchState——画布/流程图/八门/沙盘/侧栏/撤销单源联动"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "三大脑",
+      "items": [
+        "内置文法（默认·离线）",
+        "网关直连（llm-gateway 浏览器 CORS 拦，服务端已验 200）",
+        "宿主 AI 代驾（chat.fill 出 + 回贴 JSON 进，免 key 免 CORS）"
+      ]
+    }
+  ]
+}

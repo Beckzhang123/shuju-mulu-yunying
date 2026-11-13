@@ -2,15 +2,16 @@
 // 运行：node --experimental-strip-types scripts/test_v230.mjs
 import assert from 'node:assert/strict';
 import { emitDsl, parseDsl, buildSnapshot } from '../src/libs/dsl.ts';
-import { newState, validate, simulate, publish, importFromDsl, inheritLedger, stationBind, wfInfo, SCENARIOS, buildManifest } from '../src/libs/engine.ts';
+import { newState, validate, simulate, publish, importFromDsl, inheritLedger, stationBind, wfInfo, scenarioMap, buildManifest } from '../src/libs/engine.ts';
 import { ruleTranslate, parseValidate, applySteps, vaccines, buildHostPrompt, parseHostJson } from '../src/libs/copilot.ts';
+import { reg, mutateReg, restorePack, exportPack, importPack } from '../src/libs/registry.ts';
 
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('✅', name); } catch (e) { fail++; console.log('❌', name, '—', e.message); } };
 const ctx = (st, mode = 'build', ws = 'test') => ({ st, ws, mode, selSid: null });
 const greenState = () => {
   const st = newState();
-  st.task = '第9批'; st.stations = [...SCENARIOS['挂载批']];
+  st.task = '第9批'; st.stations = [...scenarioMap()['挂载批']];
   for (const s of st.stations) st.bind[s] = stationBind(s);
   st.params.tables = 300; st.params.shards = 3; st.params.domain = '跨域';
   for (let i = 1; i <= 5; i++) st.redlines[String(i)] = true;
@@ -250,6 +251,55 @@ t('I2 回贴垃圾→报错不落地', () => {
 t('I3 代驾提示词自带输出契约+用户原话', () => {
   const p = buildHostPrompt('来个财务批300表', ctx(newState()));
   assert.ok(p.includes('输出契约') && p.includes('PlanStep') && p.includes('来个财务批300表') && p.includes('S0'));
+});
+
+
+// ---- J. v3.0 注册表数据化（自定义资源包=平台不再限定S0-S12） ----
+t('J1 自定义工序入册→AI共创按名命中', () => {
+  mutateReg(d => { d.workflows.push({ id: 'S20', name: '法务合规审查', outputs: '合规意见', duration_min: 30, tier: '中', seats: [], skills: [], knowledge: [], rules: [], tools: [] }); });
+  assert.ok(reg().wfMap['S20']);
+  const r = ruleTranslate('加工序 法务合规审查', ctx(newState()));
+  assert.deepEqual(r.steps[0].ids, ['S20']);
+});
+t('J2 dual标志泛化：自定义双签站触发V5', () => {
+  mutateReg(d => { const w = d.workflows.find(x => x.id === 'S20'); if (w) w.dual = true; });
+  const st = newState();
+  st.stations = ['S20'];
+  st.bind['S20'] = { ...stationBind('S20'), seats: ['Mika'] };
+  const v = validate(st);
+  assert.ok(String(v.gates.find(g => g.id === 'V5')?.detail).includes('S20'));
+});
+t('J3 qaGate泛化：自定义质检闸与生产席重叠拦截', () => {
+  mutateReg(d => { d.workflows.push({ id: 'S21', name: '交叉质检', duration_min: 30, tier: '重', qaGate: true, phase: 'qa', seats: [], skills: [], knowledge: [], rules: [], tools: [] }); });
+  const st = newState();
+  st.stations = ['S1', 'S21'];
+  st.bind['S1'] = stationBind('S1');
+  st.bind['S21'] = { ...stationBind('S21'), seats: ['meta-completer'] };
+  const v = validate(st);
+  assert.ok(String(v.gates.find(g => g.id === 'V5')?.detail).includes('S21'));
+});
+t('J4 包导出导入往返恒等', () => {
+  const json = exportPack();
+  const before = JSON.parse(json);
+  mutateReg(d => { d.packName = '临时改名'; });
+  const r = importPack(json);
+  assert.equal(r.ok, true);
+  assert.equal(reg().packName, before.packName);
+  assert.deepEqual(reg().workflows.map(w => w.id), before.workflows.map(w => w.id));
+  assert.equal(importPack('{"workflows": 1}').ok, false);
+});
+t('J5 恢复默认包回归', () => {
+  restorePack();
+  assert.equal(reg().wfMap['S0'].name, '域级表剖析');
+  assert.equal(reg().workflows.length, 13);
+  assert.equal(reg().redlines.length, 5);
+});
+t('J6 空特征包不误报（摘除S9 qaGate后V5不误伤）', () => {
+  mutateReg(d => { const s9 = d.workflows.find(w => w.id === 'S9'); if (s9) s9.qaGate = false; });
+  const st = greenState();
+  const v = validate(st);
+  assert.equal(v.gates.find(g => g.id === 'V5')?.pass, true);
+  restorePack();
 });
 
 console.log(`\n${fail === 0 ? '🎉' : '⚠️'} ${pass} 通过 / ${fail} 失败`);
