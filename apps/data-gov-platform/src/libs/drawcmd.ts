@@ -169,3 +169,62 @@ export function parseHostDrawJson(raw: string): { cmds: DrawCmd[]; summary: stri
   if (!cmds.length && !bad.length) throw new Error('commands为空');
   return { cmds, summary: String(o.summary || '') + (bad.length ? `（${bad.length}条无法识别已忽略）` : '') };
 }
+
+// ---------------- v5.2 对话成图：完整图接收 + 自动布局 ----------------
+export interface GenNode { id?: string; shape?: string; text?: string; x?: number; y?: number }
+export interface GenEdge { from?: string; to?: string; label?: string; style?: string }
+export interface GenDiagram { title?: string; nodes?: GenNode[]; edges?: GenEdge[]; diagram?: { title?: string; nodes?: GenNode[]; edges?: GenEdge[] } }
+const VALID_SHAPES = ['terminator', 'process', 'decision', 'data', 'document', 'predefined', 'preparation', 'manual', 'note', 'database', 'connector'];
+/** 解析AI产出的完整图JSON（容忍 {diagram:{...}} 包裹、无id、shape别称），返回规范画板数据；不合法抛错 */
+export function parseGenDiagram(raw: string): { title: string; nodes: { id: string; shape: Shape; text: string; x?: number; y?: number }[]; edges: { from: string; to: string; label: string; style: 'straight' | 'poly' }[] } {
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('内容不含JSON');
+  const o: GenDiagram = JSON.parse(m[0]);
+  const d = o.diagram || o;
+  const nodesIn = Array.isArray(d.nodes) ? d.nodes : [];
+  const edgesIn = Array.isArray(d.edges) ? d.edges : [];
+  if (!nodesIn.length) throw new Error('nodes为空');
+  const nodes = nodesIn.map((n, i) => {
+    let sh = String(n.shape || 'process');
+    if (!VALID_SHAPES.includes(sh)) sh = shapeOf(sh) || 'process';
+    return { id: String(n.id || `N${i + 1}`), shape: sh as Shape, text: String(n.text || n.id || '节点'), x: typeof n.x === 'number' ? n.x : undefined, y: typeof n.y === 'number' ? n.y : undefined };
+  });
+  const idSet = new Set(nodes.map(n => n.id));
+  const edges: { from: string; to: string; label: string; style: 'straight' | 'poly' }[] = [];
+  for (const e of edgesIn) {
+    const f = String(e.from || ''), t = String(e.to || '');
+    if (!idSet.has(f) || !idSet.has(t) || f === t) continue;
+    if (edges.some(x => x.from === f && x.to === t)) continue;
+    edges.push({ from: f, to: t, label: String(e.label || ''), style: e.style === 'poly' ? 'poly' : 'straight' });
+  }
+  return { title: String(d.title || 'AI生成流程图'), nodes, edges };
+}
+/** 无坐标节点自动布局：入度0为根 BFS 分层；同层横向排开；回路边改折线 */
+export function layoutComplete(nodes: { id: string; x?: number; y?: number }[], edges: { from: string; to: string }[], cx = 340): Record<string, { x: number; y: number }> {
+  const indeg = new Map(nodes.map(n => [n.id, 0]));
+  for (const e of edges) if (indeg.has(e.to)) indeg.set(e.to, (indeg.get(e.to) || 0) + 1);
+  const next = new Map<string, string[]>();
+  for (const e of edges) { if (!next.has(e.from)) next.set(e.from, []); next.get(e.from)!.push(e.to); }
+  const depth = new Map<string, number>();
+  const queue = nodes.filter(n => (indeg.get(n.id) || 0) === 0).map(n => n.id);
+  queue.forEach(id => depth.set(id, 0));
+  let head = 0;
+  const listed = nodes.map(n => n.id);
+  if (!queue.length && listed.length) { queue.push(listed[0]); depth.set(listed[0], 0); }
+  while (head < queue.length) {
+    const cur = queue[head++];
+    const d = depth.get(cur) || 0;
+    for (const nx of next.get(cur) || []) if (!depth.has(nx)) { depth.set(nx, d + 1); queue.push(nx); }
+  }
+  for (const id of listed) if (!depth.has(id)) depth.set(id, Math.max(0, ...[...depth.values()]) + 1); // 环上节点垫底
+  const byDepth = new Map<number, string[]>();
+  for (const n of nodes) { const d = depth.get(n.id) || 0; if (!byDepth.has(d)) byDepth.set(d, []); byDepth.get(d)!.push(n.id); }
+  const pos: Record<string, { x: number; y: number }> = {};
+  for (const [d, ids] of byDepth) {
+    const w = 186;
+    ids.forEach((id, i) => { pos[id] = { x: cx + (i - (ids.length - 1) / 2) * w, y: 36 + d * 116 } as never; });
+  }
+  // 已有坐标者保留
+  for (const n of nodes) if (typeof n.x === 'number' && typeof n.y === 'number') pos[n.id] = { x: n.x, y: n.y };
+  return pos;
+}

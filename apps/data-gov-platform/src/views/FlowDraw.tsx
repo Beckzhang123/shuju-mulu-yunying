@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import styles from '../libs/platform.module.css';
-import { nlToCmds, parseCmdLine, buildDrawHostPrompt, parseHostDrawJson, DRAW_CLI_HELP } from '../libs/drawcmd.ts';
+import { nlToCmds, parseCmdLine, buildDrawHostPrompt, parseHostDrawJson, DRAW_CLI_HELP, parseGenDiagram, layoutComplete } from '../libs/drawcmd.ts';
 import type { DrawCmd } from '../libs/drawcmd.ts';
 
 // ---------------- 数据模型 ----------------
@@ -723,7 +723,7 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
   };
   // ---- 聊天状态与发送 ----
   const [chat, setChat] = useState<{ role: 'u' | 'a' | 'sys'; text: string }[]>([
-    { role: 'a', text: '💬 说人话改画布（内置离线翻译）：\n"加一个菱形 审批通过? 在 500,200" · "连 开始 到 审批通过? 标签 提交" · "把审批通过变成流程框" · "把方案设计染成红色" · "删掉返工检修" · "清空"\n也可直敲 CLI（行首/ 开头）；help 看命令表；大段改图用 🧠宿主AI 代驾，回贴JSON即可。' },
+    { role: 'a', text: '🎨 对话成图：描述你要的流程，AI 理解后把完整图画上画布。\n· 点【🧠发给AI】：把需求送进宿主对话，与 AI 自由讨论/补充/修正；AI 画好写入同步文件后，这里自动（或点🔄）把完整图渲染上画布\n· 也可直接把完整图JSON {"title","nodes","edges"} 粘进本框回车\n· 细节微调仍可用命令：加/连/删/改/移（help 查表）' },
   ]);
   const [ctext, setCtext] = useState('');
   const pushC = (m: { role: 'u' | 'a' | 'sys'; text: string }) => setChat(cs => [...cs, m].slice(-120));
@@ -735,6 +735,7 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
     try {
       if (t === 'help') { pushC({ role: 'a', text: DRAW_CLI_HELP }); return; }
       if (t.startsWith('{')) {
+        if (/"nodes"\s*:/.test(t)) { renderComplete(t); return; }
         const { cmds, summary } = parseHostDrawJson(t);
         const res = applyCmds(cmds);
         pushC({ role: 'a', text: (summary ? summary + '\n' : '') + res.join('\n') });
@@ -753,16 +754,58 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
     if (!t) return;
     setCtext('');
     pushC({ role: 'u', text: t });
-    const digest = '节点: ' + docRef.current.nodes.map(n => `${n.id}「${n.text}」@${Math.round(n.x)},${Math.round(n.y)}`).join('；') + `；连线${docRef.current.edges.length}条`;
-    const prompt = buildDrawHostPrompt(digest, t);
     const bridge = (globalThis as unknown as { __KNODO_API__?: { chat?: { fill?: (s: string) => void } } }).__KNODO_API__;
+    const prompt = [
+      '【画布成图】' + t,
+      '',
+      '（你是流程图设计师，与用户对话澄清需求；理解完整后生成整图并【写入工作区文件】apps/data-gov-platform/示例图/画布同步.fdraw.json，格式：',
+      '{"title":"...","nodes":[{"id":"N1","shape":"...","text":"..."}],"edges":[{"from":"N1","to":"N2","label":"..."}]}',
+      'shape 只能取：terminator(开始/结束)/process/decision(判定)/data/document/predefined/preparation/manual/database/note；分支标签写在 edge.label；坐标可省略（画布自动布局）；小改动可直接把整图JSON贴给用户回对话框。写完文件后告诉用户：已生成，回画布点🔄同步成图。）',
+    ].join('\n');
     if (bridge?.chat?.fill) {
       bridge.chat.fill(prompt);
-      pushC({ role: 'sys', text: '🧠 转译任务已填入宿主对话 → 点发送 → 把回复的 {"commands":[...]} 整段复制贴回本框（以{开头），命令即执行' });
+      pushC({ role: 'sys', text: '🧠 需求已填入右侧宿主对话 → 点发送，与 AI 自由讨论；AI 写好同步文件后这里会自动上画布（也可点 🔄 立即同步）' });
     } else {
-      pushC({ role: 'sys', text: '预览态无宿主桥。提示词：\n' + prompt.slice(0, 600) });
+      pushC({ role: 'sys', text: '预览态无宿主桥。请把需求发给工作区AI助手，并让它写入：\napps/data-gov-platform/示例图/画布同步.fdraw.json\n然后点 🔄 同步成图。' });
     }
   };
+  // ---- v5.2 对话成图：同步文件拉取 → 整图渲染 ----
+  const SYNC_PATH = 'apps/data-gov-platform/示例图/画布同步.fdraw.json';
+  const SYNC_HASH_KEY = `dgp-diagram-sync-${workspaceId || 'default'}`;
+  const renderComplete = (jsonText: string) => {
+    try {
+      const gen = parseGenDiagram(jsonText);
+      const pos = layoutComplete(gen.nodes, gen.edges);
+      setDoc(doc => {
+        doc.title = gen.title;
+        doc.nodes = gen.nodes.map(n => {
+          const def = SHAPES.find(x => x.id === n.shape)!;
+          const p = pos[n.id] || { x: 90, y: 70 };
+          return { id: n.id, shape: n.shape as Shape, x: p.x, y: p.y, w: def.w, h: def.h, text: n.text, fill: def.fill, stroke: def.stroke, fontSize: def.fs || 12 } as DNode;
+        });
+        doc.edges = gen.edges.map((e, i) => ({ id: `E${i + 1}`, from: e.from, to: e.to, label: e.label, style: e.style, color: '#94a3b8' }));
+      });
+      setSel({ nodes: [], edges: [] });
+      pushC({ role: 'a', text: `🎨 完整图已上画布：《${gen.title}》 ${gen.nodes.length}节点 ${gen.edges.length}连线（↩ 可撤销找回原画板）` });
+      setTimeout(fit, 60);
+    } catch (e) { pushC({ role: 'a', text: `⚠ 成图失败: ${(e as Error).message}` }); }
+  };
+  const syncNow = async (silent = false) => {
+    try {
+      const r = await fetch(`/api/v1/workspaces/${workspaceId || 'default'}/files/content?filePath=${encodeURIComponent(SYNC_PATH)}`, { credentials: 'include' });
+      if (!r.ok) { if (!silent) pushC({ role: 'sys', text: `同步文件尚未就绪（http ${r.status}）——先把需求发给AI，让它写入 示例图/画布同步.fdraw.json` }); return; }
+      const text = await r.text();
+      let h = 0; for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0;
+      const last = localStorage.getItem(SYNC_HASH_KEY);
+      if (String(h) === last) { if (!silent) pushC({ role: 'sys', text: '同步文件无变化' }); return; }
+      localStorage.setItem(SYNC_HASH_KEY, String(h));
+      renderComplete(text);
+    } catch (e) { if (!silent) pushC({ role: 'sys', text: `⚠ 拉取失败: ${(e as Error).message}` }); }
+  };
+  useEffect(() => {
+    const t = setInterval(() => { syncNow(true); }, 6000);
+    return () => clearInterval(t);
+  }, []);
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '172px 1fr 276px', gap: 10, height: '100%', minHeight: 0 }}>
@@ -949,16 +992,17 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
           )}
         </div>
         <div className={styles.card} style={{ padding: 8, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <div className={styles.cardTitle} style={{ fontSize: 12, marginBottom: 4 }}>💬 AI 改图<span className={styles.dim}>说人话 → CLI 命令 → 画布</span></div>
+          <div className={styles.cardTitle} style={{ fontSize: 12, marginBottom: 4 }}>🎨 对话成图<span className={styles.dim}>聊清楚 → AI 画完整图上画布</span></div>
           <div className={styles.cpMsgs} style={{ flex: 1, minHeight: 0, background: '#fff', padding: '6px 8px', paddingBottom: 8 }}>
             {chat.map((m, i) => m.role === 'u'
               ? <div key={i} className={styles.cpUser}>{m.text}</div>
               : <div key={i} className={m.role === 'sys' ? styles.cpSys : styles.cpAI} style={{ maxWidth: '100%' }}>{m.text}</div>)}
           </div>
           <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
-            <input className={styles.cpInp} style={{ flex: 1 }} value={ctext} placeholder="如：加 菱形 审批 在 500,200 ／ 连 开始 到 审批 ／ help"
+            <input className={styles.cpInp} style={{ flex: 1 }} value={ctext} placeholder="描述你要的流程（点🧠发给AI成图）；微调可敲命令 ／ help"
               onChange={e => setCtext(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendChat(); }} />
-            <button className={styles.cpChip} onClick={askHost} title="宿主AI代驾（免key）：把改图任务填给宿主对话，回贴JSON执行">🧠</button>
+            <button className={styles.cpChip} onClick={askHost} title="把需求送进宿主AI对话（理解·澄清·成图写入同步文件）">🧠发给AI</button>
+            <button className={styles.cpChip} onClick={() => syncNow(false)} title="从 示例图/画布同步.fdraw.json 拉取AI画好的完整图">🔄同步成图</button>
             <button className={styles.cpSend} onClick={sendChat}>发送</button>
           </div>
         </div>

@@ -2096,18 +2096,6 @@ var DRAW_CLI_HELP = [
   "\u6539 <\u8282\u70B9> \u6587\u5B57=\u65B0\u6587\u5B57 \uFF5C \u586B\u5145=\u7EA2/\u9EC4/\u7EFF/\u84DD/\u7C89/\u7D2B/\u6A59/\u7070/#rrggbb \uFF5C \u5B57\u53F7=14 \uFF5C \u5BBD=140 \uFF5C \u53D8\u6210\u83F1\u5F62",
   "\u79FB <\u8282\u70B9> \u5230 x,y   \uFF5C \u6E05\u7A7A \uFF5C \u64A4\u9500 \uFF5C \u91CD\u505A \uFF5C \u793A\u4F8B"
 ].join("\n");
-function buildDrawHostPrompt(diagramDigest, userText) {
-  return [
-    "\u4F60\u662F\u6D41\u7A0B\u56FE\u753B\u5E03\u7684\u6539\u56FE\u52A9\u624B\u3002\u628A\u7528\u6237\u7684\u81EA\u7136\u8BED\u8A00\u8F6C\u8BD1\u4E3A\u753B\u5E03CLI\u547D\u4EE4\uFF08\u53EA\u8F6C\u8BD1\u4E0D\u51B3\u7B56\uFF09\u3002",
-    "## \u547D\u4EE4\u8BED\u6CD5\uFF08\u53EA\u80FD\u7528\u8FD9\u4E9B\u547D\u4EE4\uFF0C\u6BCF\u884C\u4E00\u6761\uFF09\uFF1A",
-    DRAW_CLI_HELP,
-    "## \u5F53\u524D\u753B\u5E03\uFF1A",
-    diagramDigest,
-    "## \u7528\u6237\u539F\u8BDD\uFF1A",
-    userText,
-    '## \u8F93\u51FA\u5951\u7EA6\uFF1A\u53EA\u8F93\u51FA\u4E00\u4E2AJSON\u5BF9\u8C61 {"commands":["\u547D\u4EE4\u884C",...],"summary":"\u4E00\u53E5\u8BDD"}\uFF0C\u4E0D\u8981\u5176\u4ED6\u6587\u5B57\u3002'
-  ].join("\n");
-}
 function parseHostDrawJson(raw) {
   const m = raw.match(/\{[\s\S]*\}/);
   if (!m) throw new Error("\u56DE\u590D\u4E0D\u542BJSON");
@@ -2122,6 +2110,72 @@ function parseHostDrawJson(raw) {
   }
   if (!cmds.length && !bad.length) throw new Error("commands\u4E3A\u7A7A");
   return { cmds, summary: String(o.summary || "") + (bad.length ? `\uFF08${bad.length}\u6761\u65E0\u6CD5\u8BC6\u522B\u5DF2\u5FFD\u7565\uFF09` : "") };
+}
+var VALID_SHAPES = ["terminator", "process", "decision", "data", "document", "predefined", "preparation", "manual", "note", "database", "connector"];
+function parseGenDiagram(raw) {
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("\u5185\u5BB9\u4E0D\u542BJSON");
+  const o = JSON.parse(m[0]);
+  const d = o.diagram || o;
+  const nodesIn = Array.isArray(d.nodes) ? d.nodes : [];
+  const edgesIn = Array.isArray(d.edges) ? d.edges : [];
+  if (!nodesIn.length) throw new Error("nodes\u4E3A\u7A7A");
+  const nodes = nodesIn.map((n, i) => {
+    let sh = String(n.shape || "process");
+    if (!VALID_SHAPES.includes(sh)) sh = shapeOf(sh) || "process";
+    return { id: String(n.id || `N${i + 1}`), shape: sh, text: String(n.text || n.id || "\u8282\u70B9"), x: typeof n.x === "number" ? n.x : void 0, y: typeof n.y === "number" ? n.y : void 0 };
+  });
+  const idSet = new Set(nodes.map((n) => n.id));
+  const edges = [];
+  for (const e of edgesIn) {
+    const f = String(e.from || ""), t = String(e.to || "");
+    if (!idSet.has(f) || !idSet.has(t) || f === t) continue;
+    if (edges.some((x) => x.from === f && x.to === t)) continue;
+    edges.push({ from: f, to: t, label: String(e.label || ""), style: e.style === "poly" ? "poly" : "straight" });
+  }
+  return { title: String(d.title || "AI\u751F\u6210\u6D41\u7A0B\u56FE"), nodes, edges };
+}
+function layoutComplete(nodes, edges, cx = 340) {
+  const indeg = new Map(nodes.map((n) => [n.id, 0]));
+  for (const e of edges) if (indeg.has(e.to)) indeg.set(e.to, (indeg.get(e.to) || 0) + 1);
+  const next = /* @__PURE__ */ new Map();
+  for (const e of edges) {
+    if (!next.has(e.from)) next.set(e.from, []);
+    next.get(e.from).push(e.to);
+  }
+  const depth = /* @__PURE__ */ new Map();
+  const queue = nodes.filter((n) => (indeg.get(n.id) || 0) === 0).map((n) => n.id);
+  queue.forEach((id) => depth.set(id, 0));
+  let head = 0;
+  const listed = nodes.map((n) => n.id);
+  if (!queue.length && listed.length) {
+    queue.push(listed[0]);
+    depth.set(listed[0], 0);
+  }
+  while (head < queue.length) {
+    const cur = queue[head++];
+    const d = depth.get(cur) || 0;
+    for (const nx of next.get(cur) || []) if (!depth.has(nx)) {
+      depth.set(nx, d + 1);
+      queue.push(nx);
+    }
+  }
+  for (const id of listed) if (!depth.has(id)) depth.set(id, Math.max(0, ...[...depth.values()]) + 1);
+  const byDepth = /* @__PURE__ */ new Map();
+  for (const n of nodes) {
+    const d = depth.get(n.id) || 0;
+    if (!byDepth.has(d)) byDepth.set(d, []);
+    byDepth.get(d).push(n.id);
+  }
+  const pos = {};
+  for (const [d, ids] of byDepth) {
+    const w = 186;
+    ids.forEach((id, i) => {
+      pos[id] = { x: cx + (i - (ids.length - 1) / 2) * w, y: 36 + d * 116 };
+    });
+  }
+  for (const n of nodes) if (typeof n.x === "number" && typeof n.y === "number") pos[n.id] = { x: n.x, y: n.y };
+  return pos;
 }
 
 // src/views/FlowDraw.tsx
@@ -2984,7 +3038,7 @@ function FlowDraw({ workspaceId }) {
     return out;
   };
   const [chat, setChat] = useState6([
-    { role: "a", text: '\u{1F4AC} \u8BF4\u4EBA\u8BDD\u6539\u753B\u5E03\uFF08\u5185\u7F6E\u79BB\u7EBF\u7FFB\u8BD1\uFF09\uFF1A\n"\u52A0\u4E00\u4E2A\u83F1\u5F62 \u5BA1\u6279\u901A\u8FC7? \u5728 500,200" \xB7 "\u8FDE \u5F00\u59CB \u5230 \u5BA1\u6279\u901A\u8FC7? \u6807\u7B7E \u63D0\u4EA4" \xB7 "\u628A\u5BA1\u6279\u901A\u8FC7\u53D8\u6210\u6D41\u7A0B\u6846" \xB7 "\u628A\u65B9\u6848\u8BBE\u8BA1\u67D3\u6210\u7EA2\u8272" \xB7 "\u5220\u6389\u8FD4\u5DE5\u68C0\u4FEE" \xB7 "\u6E05\u7A7A"\n\u4E5F\u53EF\u76F4\u6572 CLI\uFF08\u884C\u9996/ \u5F00\u5934\uFF09\uFF1Bhelp \u770B\u547D\u4EE4\u8868\uFF1B\u5927\u6BB5\u6539\u56FE\u7528 \u{1F9E0}\u5BBF\u4E3BAI \u4EE3\u9A7E\uFF0C\u56DE\u8D34JSON\u5373\u53EF\u3002' }
+    { role: "a", text: '\u{1F3A8} \u5BF9\u8BDD\u6210\u56FE\uFF1A\u63CF\u8FF0\u4F60\u8981\u7684\u6D41\u7A0B\uFF0CAI \u7406\u89E3\u540E\u628A\u5B8C\u6574\u56FE\u753B\u4E0A\u753B\u5E03\u3002\n\xB7 \u70B9\u3010\u{1F9E0}\u53D1\u7ED9AI\u3011\uFF1A\u628A\u9700\u6C42\u9001\u8FDB\u5BBF\u4E3B\u5BF9\u8BDD\uFF0C\u4E0E AI \u81EA\u7531\u8BA8\u8BBA/\u8865\u5145/\u4FEE\u6B63\uFF1BAI \u753B\u597D\u5199\u5165\u540C\u6B65\u6587\u4EF6\u540E\uFF0C\u8FD9\u91CC\u81EA\u52A8\uFF08\u6216\u70B9\u{1F504}\uFF09\u628A\u5B8C\u6574\u56FE\u6E32\u67D3\u4E0A\u753B\u5E03\n\xB7 \u4E5F\u53EF\u76F4\u63A5\u628A\u5B8C\u6574\u56FEJSON {"title","nodes","edges"} \u7C98\u8FDB\u672C\u6846\u56DE\u8F66\n\xB7 \u7EC6\u8282\u5FAE\u8C03\u4ECD\u53EF\u7528\u547D\u4EE4\uFF1A\u52A0/\u8FDE/\u5220/\u6539/\u79FB\uFF08help \u67E5\u8868\uFF09' }
   ]);
   const [ctext, setCtext] = useState6("");
   const pushC = (m) => setChat((cs) => [...cs, m].slice(-120));
@@ -2999,6 +3053,10 @@ function FlowDraw({ workspaceId }) {
         return;
       }
       if (t.startsWith("{")) {
+        if (/"nodes"\s*:/.test(t)) {
+          renderComplete(t);
+          return;
+        }
         const { cmds, summary } = parseHostDrawJson(t);
         const res2 = applyCmds(cmds);
         pushC({ role: "a", text: (summary ? summary + "\n" : "") + res2.join("\n") });
@@ -3022,16 +3080,70 @@ ${res.join("\n")}` + (reply.unknown.length ? `
     if (!t) return;
     setCtext("");
     pushC({ role: "u", text: t });
-    const digest = "\u8282\u70B9: " + docRef.current.nodes.map((n) => `${n.id}\u300C${n.text}\u300D@${Math.round(n.x)},${Math.round(n.y)}`).join("\uFF1B") + `\uFF1B\u8FDE\u7EBF${docRef.current.edges.length}\u6761`;
-    const prompt = buildDrawHostPrompt(digest, t);
     const bridge = globalThis.__KNODO_API__;
+    const prompt = [
+      "\u3010\u753B\u5E03\u6210\u56FE\u3011" + t,
+      "",
+      "\uFF08\u4F60\u662F\u6D41\u7A0B\u56FE\u8BBE\u8BA1\u5E08\uFF0C\u4E0E\u7528\u6237\u5BF9\u8BDD\u6F84\u6E05\u9700\u6C42\uFF1B\u7406\u89E3\u5B8C\u6574\u540E\u751F\u6210\u6574\u56FE\u5E76\u3010\u5199\u5165\u5DE5\u4F5C\u533A\u6587\u4EF6\u3011apps/data-gov-platform/\u793A\u4F8B\u56FE/\u753B\u5E03\u540C\u6B65.fdraw.json\uFF0C\u683C\u5F0F\uFF1A",
+      '{"title":"...","nodes":[{"id":"N1","shape":"...","text":"..."}],"edges":[{"from":"N1","to":"N2","label":"..."}]}',
+      "shape \u53EA\u80FD\u53D6\uFF1Aterminator(\u5F00\u59CB/\u7ED3\u675F)/process/decision(\u5224\u5B9A)/data/document/predefined/preparation/manual/database/note\uFF1B\u5206\u652F\u6807\u7B7E\u5199\u5728 edge.label\uFF1B\u5750\u6807\u53EF\u7701\u7565\uFF08\u753B\u5E03\u81EA\u52A8\u5E03\u5C40\uFF09\uFF1B\u5C0F\u6539\u52A8\u53EF\u76F4\u63A5\u628A\u6574\u56FEJSON\u8D34\u7ED9\u7528\u6237\u56DE\u5BF9\u8BDD\u6846\u3002\u5199\u5B8C\u6587\u4EF6\u540E\u544A\u8BC9\u7528\u6237\uFF1A\u5DF2\u751F\u6210\uFF0C\u56DE\u753B\u5E03\u70B9\u{1F504}\u540C\u6B65\u6210\u56FE\u3002\uFF09"
+    ].join("\n");
     if (bridge?.chat?.fill) {
       bridge.chat.fill(prompt);
-      pushC({ role: "sys", text: '\u{1F9E0} \u8F6C\u8BD1\u4EFB\u52A1\u5DF2\u586B\u5165\u5BBF\u4E3B\u5BF9\u8BDD \u2192 \u70B9\u53D1\u9001 \u2192 \u628A\u56DE\u590D\u7684 {"commands":[...]} \u6574\u6BB5\u590D\u5236\u8D34\u56DE\u672C\u6846\uFF08\u4EE5{\u5F00\u5934\uFF09\uFF0C\u547D\u4EE4\u5373\u6267\u884C' });
+      pushC({ role: "sys", text: "\u{1F9E0} \u9700\u6C42\u5DF2\u586B\u5165\u53F3\u4FA7\u5BBF\u4E3B\u5BF9\u8BDD \u2192 \u70B9\u53D1\u9001\uFF0C\u4E0E AI \u81EA\u7531\u8BA8\u8BBA\uFF1BAI \u5199\u597D\u540C\u6B65\u6587\u4EF6\u540E\u8FD9\u91CC\u4F1A\u81EA\u52A8\u4E0A\u753B\u5E03\uFF08\u4E5F\u53EF\u70B9 \u{1F504} \u7ACB\u5373\u540C\u6B65\uFF09" });
     } else {
-      pushC({ role: "sys", text: "\u9884\u89C8\u6001\u65E0\u5BBF\u4E3B\u6865\u3002\u63D0\u793A\u8BCD\uFF1A\n" + prompt.slice(0, 600) });
+      pushC({ role: "sys", text: "\u9884\u89C8\u6001\u65E0\u5BBF\u4E3B\u6865\u3002\u8BF7\u628A\u9700\u6C42\u53D1\u7ED9\u5DE5\u4F5C\u533AAI\u52A9\u624B\uFF0C\u5E76\u8BA9\u5B83\u5199\u5165\uFF1A\napps/data-gov-platform/\u793A\u4F8B\u56FE/\u753B\u5E03\u540C\u6B65.fdraw.json\n\u7136\u540E\u70B9 \u{1F504} \u540C\u6B65\u6210\u56FE\u3002" });
     }
   };
+  const SYNC_PATH = "apps/data-gov-platform/\u793A\u4F8B\u56FE/\u753B\u5E03\u540C\u6B65.fdraw.json";
+  const SYNC_HASH_KEY = `dgp-diagram-sync-${workspaceId || "default"}`;
+  const renderComplete = (jsonText) => {
+    try {
+      const gen = parseGenDiagram(jsonText);
+      const pos = layoutComplete(gen.nodes, gen.edges);
+      setDoc((doc) => {
+        doc.title = gen.title;
+        doc.nodes = gen.nodes.map((n) => {
+          const def = SHAPES.find((x) => x.id === n.shape);
+          const p = pos[n.id] || { x: 90, y: 70 };
+          return { id: n.id, shape: n.shape, x: p.x, y: p.y, w: def.w, h: def.h, text: n.text, fill: def.fill, stroke: def.stroke, fontSize: def.fs || 12 };
+        });
+        doc.edges = gen.edges.map((e, i) => ({ id: `E${i + 1}`, from: e.from, to: e.to, label: e.label, style: e.style, color: "#94a3b8" }));
+      });
+      setSel({ nodes: [], edges: [] });
+      pushC({ role: "a", text: `\u{1F3A8} \u5B8C\u6574\u56FE\u5DF2\u4E0A\u753B\u5E03\uFF1A\u300A${gen.title}\u300B ${gen.nodes.length}\u8282\u70B9 ${gen.edges.length}\u8FDE\u7EBF\uFF08\u21A9 \u53EF\u64A4\u9500\u627E\u56DE\u539F\u753B\u677F\uFF09` });
+      setTimeout(fit, 60);
+    } catch (e) {
+      pushC({ role: "a", text: `\u26A0 \u6210\u56FE\u5931\u8D25: ${e.message}` });
+    }
+  };
+  const syncNow = async (silent = false) => {
+    try {
+      const r2 = await fetch(`/api/v1/workspaces/${workspaceId || "default"}/files/content?filePath=${encodeURIComponent(SYNC_PATH)}`, { credentials: "include" });
+      if (!r2.ok) {
+        if (!silent) pushC({ role: "sys", text: `\u540C\u6B65\u6587\u4EF6\u5C1A\u672A\u5C31\u7EEA\uFF08http ${r2.status}\uFF09\u2014\u2014\u5148\u628A\u9700\u6C42\u53D1\u7ED9AI\uFF0C\u8BA9\u5B83\u5199\u5165 \u793A\u4F8B\u56FE/\u753B\u5E03\u540C\u6B65.fdraw.json` });
+        return;
+      }
+      const text = await r2.text();
+      let h = 0;
+      for (let i = 0; i < text.length; i++) h = h * 31 + text.charCodeAt(i) >>> 0;
+      const last = localStorage.getItem(SYNC_HASH_KEY);
+      if (String(h) === last) {
+        if (!silent) pushC({ role: "sys", text: "\u540C\u6B65\u6587\u4EF6\u65E0\u53D8\u5316" });
+        return;
+      }
+      localStorage.setItem(SYNC_HASH_KEY, String(h));
+      renderComplete(text);
+    } catch (e) {
+      if (!silent) pushC({ role: "sys", text: `\u26A0 \u62C9\u53D6\u5931\u8D25: ${e.message}` });
+    }
+  };
+  useEffect3(() => {
+    const t = setInterval(() => {
+      syncNow(true);
+    }, 6e3);
+    return () => clearInterval(t);
+  }, []);
   return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gridTemplateColumns: "172px 1fr 276px", gap: 10, height: "100%", minHeight: 0 }, children: [
     /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 8, overflowY: "auto", minHeight: 0 }, children: [
       /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 6 }, children: [
@@ -3382,8 +3494,8 @@ ${res.join("\n")}` + (reply.unknown.length ? `
       ] }),
       /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 8, flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: [
         /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 4 }, children: [
-          "\u{1F4AC} AI \u6539\u56FE",
-          /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u8BF4\u4EBA\u8BDD \u2192 CLI \u547D\u4EE4 \u2192 \u753B\u5E03" })
+          "\u{1F3A8} \u5BF9\u8BDD\u6210\u56FE",
+          /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u804A\u6E05\u695A \u2192 AI \u753B\u5B8C\u6574\u56FE\u4E0A\u753B\u5E03" })
         ] }),
         /* @__PURE__ */ jsx6("div", { className: platform_default.cpMsgs, style: { flex: 1, minHeight: 0, background: "#fff", padding: "6px 8px", paddingBottom: 8 }, children: chat.map((m, i) => m.role === "u" ? /* @__PURE__ */ jsx6("div", { className: platform_default.cpUser, children: m.text }, i) : /* @__PURE__ */ jsx6("div", { className: m.role === "sys" ? platform_default.cpSys : platform_default.cpAI, style: { maxWidth: "100%" }, children: m.text }, i)) }),
         /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 4, marginTop: 6 }, children: [
@@ -3393,14 +3505,15 @@ ${res.join("\n")}` + (reply.unknown.length ? `
               className: platform_default.cpInp,
               style: { flex: 1 },
               value: ctext,
-              placeholder: "\u5982\uFF1A\u52A0 \u83F1\u5F62 \u5BA1\u6279 \u5728 500,200 \uFF0F \u8FDE \u5F00\u59CB \u5230 \u5BA1\u6279 \uFF0F help",
+              placeholder: "\u63CF\u8FF0\u4F60\u8981\u7684\u6D41\u7A0B\uFF08\u70B9\u{1F9E0}\u53D1\u7ED9AI\u6210\u56FE\uFF09\uFF1B\u5FAE\u8C03\u53EF\u6572\u547D\u4EE4 \uFF0F help",
               onChange: (e) => setCtext(e.target.value),
               onKeyDown: (e) => {
                 if (e.key === "Enter") sendChat();
               }
             }
           ),
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: askHost, title: "\u5BBF\u4E3BAI\u4EE3\u9A7E\uFF08\u514Dkey\uFF09\uFF1A\u628A\u6539\u56FE\u4EFB\u52A1\u586B\u7ED9\u5BBF\u4E3B\u5BF9\u8BDD\uFF0C\u56DE\u8D34JSON\u6267\u884C", children: "\u{1F9E0}" }),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: askHost, title: "\u628A\u9700\u6C42\u9001\u8FDB\u5BBF\u4E3BAI\u5BF9\u8BDD\uFF08\u7406\u89E3\xB7\u6F84\u6E05\xB7\u6210\u56FE\u5199\u5165\u540C\u6B65\u6587\u4EF6\uFF09", children: "\u{1F9E0}\u53D1\u7ED9AI" }),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: () => syncNow(false), title: "\u4ECE \u793A\u4F8B\u56FE/\u753B\u5E03\u540C\u6B65.fdraw.json \u62C9\u53D6AI\u753B\u597D\u7684\u5B8C\u6574\u56FE", children: "\u{1F504}\u540C\u6B65\u6210\u56FE" }),
           /* @__PURE__ */ jsx6("button", { className: platform_default.cpSend, onClick: sendChat, children: "\u53D1\u9001" })
         ] })
       ] })
