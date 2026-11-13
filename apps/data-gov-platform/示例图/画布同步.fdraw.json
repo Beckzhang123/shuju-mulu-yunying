@@ -1,0 +1,88 @@
+{
+ "title": "员工报销审批流程",
+ "nodes": [
+  {
+   "id": "N1",
+   "shape": "terminator",
+   "text": "提交报销单"
+  },
+  {
+   "id": "N2",
+   "shape": "process",
+   "text": "财务初审"
+  },
+  {
+   "id": "N3",
+   "shape": "decision",
+   "text": "金额>5000?"
+  },
+  {
+   "id": "N4",
+   "shape": "process",
+   "text": "部门经理审批"
+  },
+  {
+   "id": "N5",
+   "shape": "decision",
+   "text": "票据合规?"
+  },
+  {
+   "id": "N6",
+   "shape": "process",
+   "text": "退回补票"
+  },
+  {
+   "id": "N7",
+   "shape": "process",
+   "text": "出纳付款"
+  },
+  {
+   "id": "N8",
+   "shape": "terminator",
+   "text": "归档"
+  }
+ ],
+ "edges": [
+  {
+   "from": "N1",
+   "to": "N2"
+  },
+  {
+   "from": "N2",
+   "to": "N3"
+  },
+  {
+   "from": "N3",
+   "to": "N4",
+   "label": "是"
+  },
+  {
+   "from": "N3",
+   "to": "N7",
+   "label": "否·直接付"
+  },
+  {
+   "from": "N4",
+   "to": "N5"
+  },
+  {
+   "from": "N5",
+   "to": "N7",
+   "label": "合规"
+  },
+  {
+   "from": "N5",
+   "to": "N6",
+   "label": "不合规"
+  },
+  {
+   "from": "N6",
+   "to": "N5",
+   "label": "补后重审"
+  },
+  {
+   "from": "N7",
+   "to": "N8"
+  }
+ ]
+}
