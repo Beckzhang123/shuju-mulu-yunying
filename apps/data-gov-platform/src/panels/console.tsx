@@ -24,7 +24,7 @@ export default function ConsolePanel(_props: { workspaceId?: string; executionEn
   return (
     <div className={styles.app} style={{ height: '100vh' }}>
       <div className={styles.topbar}>
-        <span className={styles.brand}>◆ 数据治理编排平台</span>
+        <span className={styles.brand}>◆ 数据工作台</span>
         <span className={styles.topdim}>睿治OPT推理版设计 × 自家体系活样本</span>
         <div className={styles.topRight}>
           <span className={styles.pill}>{REG_SUM.seats}席 · {REG_SUM.skills}技能 · {REG_SUM.knows}知识库 · {REG_SUM.rules}规则 · {REG_SUM.stations}工序</span>
@@ -36,7 +36,7 @@ export default function ConsolePanel(_props: { workspaceId?: string; executionEn
           <div className={styles.navSub}>平台模块</div>
           {NAV.map(n => (
             <button key={n.id} className={`${styles.navItem} ${view === n.id ? styles.navItemActive : ''}`} onClick={() => setView(n.id)}>
-              <span>{n.icon}</span>
+              <span className={styles.navIcon}>{n.icon}</span>
               <span>
                 <div>{n.label}</div>
                 <div className={styles.dim} style={{ fontSize: 10 }}>{n.sub}</div>

@@ -11,9 +11,10 @@ var platform_default = {
   pill: "platform_pill",
   mainBody: "platform_mainBody",
   nav: "platform_nav",
+  navSub: "platform_navSub",
   navItem: "platform_navItem",
   navItemActive: "platform_navItemActive",
-  navSub: "platform_navSub",
+  navIcon: "platform_navIcon",
   main: "platform_main",
   card: "platform_card",
   cardTitle: "platform_cardTitle",
@@ -24,7 +25,9 @@ var platform_default = {
   tagY: "platform_tagY",
   tagR: "platform_tagR",
   tagC: "platform_tagC",
-  scroll: "platform_scroll",
+  stateBadge: "platform_stateBadge",
+  confBadge: "platform_confBadge",
+  dotC: "platform_dotC",
   dashGrid: "platform_dashGrid",
   factors: "platform_factors",
   factor: "platform_factor",
@@ -38,14 +41,12 @@ var platform_default = {
   stateCell: "platform_stateCell",
   n: "platform_n",
   s: "platform_s",
-  dotC: "platform_dotC",
   triBar: "platform_triBar",
   triLegend: "platform_triLegend",
   fmRow: "platform_fmRow",
   tcWrap: "platform_tcWrap",
   taskItem: "platform_taskItem",
   taskItemActive: "platform_taskItemActive",
-  stateBadge: "platform_stateBadge",
   progressOuter: "platform_progressOuter",
   progressInner: "platform_progressInner",
   assemblyTbl: "platform_assemblyTbl",
@@ -61,17 +62,16 @@ var platform_default = {
   laneBody: "platform_laneBody",
   laneNode: "platform_laneNode",
   laneNodeHot: "platform_laneNodeHot",
-  confBadge: "platform_confBadge",
   selWarn: "platform_selWarn",
   resGrid: "platform_resGrid",
   groupItem: "platform_groupItem",
   groupItemActive: "platform_groupItemActive",
   seatCard: "platform_seatCard",
+  skillCard: "platform_skillCard",
   kv: "platform_kv",
   boundary: "platform_boundary",
   domTile: "platform_domTile",
   domTileActive: "platform_domTileActive",
-  skillCard: "platform_skillCard",
   fiveEl: "platform_fiveEl",
   kTable: "platform_kTable",
   layerPill: "platform_layerPill",
@@ -93,7 +93,8 @@ var platform_default = {
   slot: "platform_slot",
   slotHot: "platform_slotHot",
   chipB: "platform_chipB",
-  xbtn: "platform_xbtn"
+  xbtn: "platform_xbtn",
+  scroll: "platform_scroll"
 };
 
 // src/libs/elements.ts
@@ -1490,7 +1491,7 @@ function ConsolePanel(_props) {
   const [view, setView] = useState6("dash");
   return /* @__PURE__ */ jsxs7("div", { className: platform_default.app, style: { height: "100vh" }, children: [
     /* @__PURE__ */ jsxs7("div", { className: platform_default.topbar, children: [
-      /* @__PURE__ */ jsx7("span", { className: platform_default.brand, children: "\u25C6 \u6570\u636E\u6CBB\u7406\u7F16\u6392\u5E73\u53F0" }),
+      /* @__PURE__ */ jsx7("span", { className: platform_default.brand, children: "\u25C6 \u6570\u636E\u5DE5\u4F5C\u53F0" }),
       /* @__PURE__ */ jsx7("span", { className: platform_default.topdim, children: "\u777F\u6CBBOPT\u63A8\u7406\u7248\u8BBE\u8BA1 \xD7 \u81EA\u5BB6\u4F53\u7CFB\u6D3B\u6837\u672C" }),
       /* @__PURE__ */ jsxs7("div", { className: platform_default.topRight, children: [
         /* @__PURE__ */ jsxs7("span", { className: platform_default.pill, children: [
@@ -1512,7 +1513,7 @@ function ConsolePanel(_props) {
       /* @__PURE__ */ jsxs7("nav", { className: platform_default.nav, children: [
         /* @__PURE__ */ jsx7("div", { className: platform_default.navSub, children: "\u5E73\u53F0\u6A21\u5757" }),
         NAV.map((n) => /* @__PURE__ */ jsxs7("button", { className: `${platform_default.navItem} ${view === n.id ? platform_default.navItemActive : ""}`, onClick: () => setView(n.id), children: [
-          /* @__PURE__ */ jsx7("span", { children: n.icon }),
+          /* @__PURE__ */ jsx7("span", { className: platform_default.navIcon, children: n.icon }),
           /* @__PURE__ */ jsxs7("span", { children: [
             /* @__PURE__ */ jsx7("div", { children: n.label }),
             /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 10 }, children: n.sub })
