@@ -10,7 +10,7 @@ import { REG_SUM } from '../libs/platform';
 type View = 'dash' | 'tasks' | 'orchest' | 'experts' | 'skills' | 'knowledge';
 const NAV: { id: View; icon: string; label: string; sub: string }[] = [
   { id: 'dash', icon: '📊', label: '驾驶舱', sub: '体系健康·三色分流' },
-  { id: 'orchest', icon: '🎛', label: '编排画布', sub: '拖拽编排·实时验证' },
+  { id: 'orchest', icon: '🎛', label: '任务中心', sub: '拖拽编排·实时验证' },
   { id: 'experts', icon: '👥', label: '助理中心', sub: `业务·管理·分工` },
   { id: 'capability', icon: '🧰', label: '能力中心', sub: '能力·知识·任务·模型' },
 ];
