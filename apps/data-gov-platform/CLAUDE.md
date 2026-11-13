@@ -28,3 +28,4 @@ node --experimental-strip-types scripts/test_v240.mjs
 - `src/libs/engine.ts` 八门/沙盘/发布publish/导入importFromDsl/沿袭inheritLedger/待审卡PendingCard
 - `src/views/Studio.tsx` 画布（撤销栈=变更前快照，AI批量落图=一次快照）
 - `src/views/StudioCopilot.tsx` 共创侧栏（三通道/plan-build/决策卡/台账三通道沉淀）
+- `Studio.tsx FlowStrip` 流程脊信图（SVG节点×产物信息流×三闸徽标）

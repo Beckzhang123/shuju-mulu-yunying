@@ -21,6 +21,81 @@ function confOf(st: OrchState, sid: string): { c: 'green' | 'yellow' | 'red'; la
   return { c: 'green', label: '>0.8' };
 }
 const confColor = (c: string) => c === 'green' ? '#10b981' : c === 'yellow' ? '#f59e0b' : '#ef4444';
+
+// ---- v2.4.1: 流程脊信图（节点×产物信息流直观视图，画布下方） ----
+const FLOW_GATES: Record<string, string> = { S6: '闸①互证', S9: '闸②抽检', S10: '闸③终审' }; // 出处：编排链路三道质量闸
+function FlowStrip({ st, selSid, onSel }: { st: OrchState; selSid: string | null; onSel: (sid: string) => void }) {
+  const NW = 122, NH = 64, GAP = 64, PAD = 10, PILL = 58;
+  const nodes = st.stations;
+  const nodeX = (i: number) => PAD + PILL + GAP + i * (NW + GAP);
+  const endX = nodes.length ? nodeX(nodes.length - 1) + NW + GAP : PAD + PILL + GAP;
+  const totalW = endX + PILL + PAD;
+  const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '…' : s);
+  return (
+    <div className={styles.card} style={{ padding: '8px 10px', flexShrink: 0 }}>
+      <div className={styles.cardTitle} style={{ marginBottom: 4, fontSize: 12 }}>🔗 流程脊信图
+        <span className={styles.dim} style={{ fontWeight: 400 }}>节点=工序（边框=置信色）· 绿字=产物信息流 · 悬停看五件套 · 点节点设为AI上下文</span>
+      </div>
+      {!nodes.length ? (
+        <div className={styles.dim} style={{ fontSize: 11, padding: '6px 0' }}>画布为空——建站后此处显示节点链路与产物信息流</div>
+      ) : (
+        <div className={styles.scroll} style={{ overflowX: 'auto' }}>
+          <svg width={totalW} height={96} style={{ display: 'block' }}>
+            <defs>
+              <marker id="fl-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><polygon points="0 0, 7 3, 0 6" fill="#94a3b8" /></marker>
+            </defs>
+            <g><title>入口三路：@Mika 分拣 / Autopilot 定时建单 / 看板哨兵催办</title>
+              <rect x={PAD} y={30} width={PILL} height={24} rx={12} fill="#f1f5f9" stroke="#cbd5e1" />
+              <text x={PAD + PILL / 2} y={45} textAnchor="middle" fontSize={9.5} fill="#475569">入口三路</text>
+            </g>
+            <line x1={PAD + PILL} y1={42} x2={nodeX(0)} y2={42} stroke="#94a3b8" strokeWidth={1.2} markerEnd="url(#fl-arrow)" />
+            {nodes.map((sid, i) => {
+              const w0 = WORKFLOWS.find(x => x.id === sid)!;
+              const b = st.bind[sid]; const cf = confOf(st, sid);
+              const nx = nodeX(i); const isSel = selSid === sid;
+              const tip = [
+                `${sid} ${w0.name}`, `席位：${(b?.seats || []).join(',') || '—'}（${b?.tier || '—'}档）`,
+                `技能：${(b?.skills || []).join(',') || '—'}`,
+                `知识：${(b?.knowledge || []).map(k => `${k.id}@${k.version || '?'}`).join(';') || '—'}`,
+                `工具：${(b?.tools || []).join(',') || '—'}`, `规则锚：${(b?.rules || []).slice(0, 3).join(';') || '—'}`, `产物：${w0.outputs}`,
+              ].join('\n');
+              const arrow = i < nodes.length - 1 ? (() => {
+                const ax1 = nx + NW, ax2 = nodeX(i + 1);
+                return (
+                  <g>
+                    <line x1={ax1} y1={42} x2={ax2} y2={42} stroke="#94a3b8" strokeWidth={1.2} markerEnd="url(#fl-arrow)" />
+                    <text x={(ax1 + ax2) / 2} y={34} textAnchor="middle" fontSize={8.5} fill="#059669">{cut(w0.outputs, 8)}</text>
+                  </g>
+                );
+              })() : null;
+              return (
+                <g key={sid} onClick={() => onSel(sid)} style={{ cursor: 'pointer' }}>
+                  <title>{tip}</title>
+                  {FLOW_GATES[sid] ? (
+                    <g><rect x={nx + NW / 2 - 27} y={2} width={54} height={14} rx={7} fill="#ecfdf5" stroke="#a7f3d0" />
+                      <text x={nx + NW / 2} y={12} textAnchor="middle" fontSize={8.5} fill="#047857">{FLOW_GATES[sid]}</text></g>
+                  ) : null}
+                  <rect x={nx} y={20} width={NW} height={NH} rx={10} fill="#fff" stroke={confColor(cf.c)} strokeWidth={isSel ? 2.4 : 1.2} />
+                  {isSel ? <rect x={nx - 2} y={18} width={NW + 4} height={NH + 4} rx={11} fill="none" stroke="#10b981" strokeDasharray="3 3" /> : null}
+                  <text x={nx + 8} y={37} fontSize={10.5} fontWeight={700} fill="#0f172a">{sid} {cut(w0.name, 5)}</text>
+                  <text x={nx + 8} y={51} fontSize={9} fill="#64748b">{cut((b?.seats || [])[0] || '未配席', 14)} · {b?.tier || '—'}</text>
+                  <text x={nx + 8} y={64} fontSize={8.5} fill="#94a3b8">技{(b?.skills || []).length} 知{(b?.knowledge || []).length} 工{(b?.tools || []).length} 规{(b?.rules || []).length} ｜ {cut(w0.outputs, 6)}</text>
+                  {arrow}
+                </g>
+              );
+            })}
+            <g>
+              <line x1={endX - GAP} y1={42} x2={endX} y2={42} stroke="#94a3b8" strokeWidth={1.2} markerEnd="url(#fl-arrow)" />
+              <text x={endX - GAP / 2} y={34} textAnchor="middle" fontSize={8.5} fill="#059669">{cut(WORKFLOWS.find(x => x.id === nodes[nodes.length - 1])?.outputs || '交付包', 8)}</text>
+            </g>
+            <rect x={endX} y={30} width={PILL} height={24} rx={12} fill="#ecfdf5" stroke="#a7f3d0" />
+            <text x={endX + PILL / 2} y={45} textAnchor="middle" fontSize={9.5} fill="#047857">发布交付</text>
+          </svg>
+        </div>
+      )}
+    </div>
+  );
+}
 const defaultBind = (sid: string) => {
   const w = WORKFLOWS.find(x => x.id === sid)!;
   return { seats: [...w.seats], skills: [...w.skills], knowledge: w.knowledge.map(k => ({ ...k })), rules: [...w.rules], tools: [...w.tools], tier: w.tier };
@@ -273,6 +348,8 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
             );
           })}
         </div>
+        {/* v2.4.1: 流程脊信图（画布下方，节点×产物信息流直观视图） */}
+        <FlowStrip st={st} selSid={selSid} onSel={setSelSid} />
       </div>
 
       {/* 右：验证与发布 */}

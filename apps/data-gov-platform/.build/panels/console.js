@@ -3275,6 +3275,91 @@ function confOf(st, sid) {
   return { c: "green", label: ">0.8" };
 }
 var confColor = (c) => c === "green" ? "#10b981" : c === "yellow" ? "#f59e0b" : "#ef4444";
+var FLOW_GATES = { S6: "\u95F8\u2460\u4E92\u8BC1", S9: "\u95F8\u2461\u62BD\u68C0", S10: "\u95F8\u2462\u7EC8\u5BA1" };
+function FlowStrip({ st, selSid, onSel }) {
+  const NW = 122, NH = 64, GAP = 64, PAD = 10, PILL = 58;
+  const nodes = st.stations;
+  const nodeX = (i) => PAD + PILL + GAP + i * (NW + GAP);
+  const endX = nodes.length ? nodeX(nodes.length - 1) + NW + GAP : PAD + PILL + GAP;
+  const totalW = endX + PILL + PAD;
+  const cut = (s, n) => s.length > n ? s.slice(0, n) + "\u2026" : s;
+  return /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { padding: "8px 10px", flexShrink: 0 }, children: [
+    /* @__PURE__ */ jsxs7("div", { className: platform_default.cardTitle, style: { marginBottom: 4, fontSize: 12 }, children: [
+      "\u{1F517} \u6D41\u7A0B\u810A\u4FE1\u56FE",
+      /* @__PURE__ */ jsx7("span", { className: platform_default.dim, style: { fontWeight: 400 }, children: "\u8282\u70B9=\u5DE5\u5E8F\uFF08\u8FB9\u6846=\u7F6E\u4FE1\u8272\uFF09\xB7 \u7EFF\u5B57=\u4EA7\u7269\u4FE1\u606F\u6D41 \xB7 \u60AC\u505C\u770B\u4E94\u4EF6\u5957 \xB7 \u70B9\u8282\u70B9\u8BBE\u4E3AAI\u4E0A\u4E0B\u6587" })
+    ] }),
+    !nodes.length ? /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 11, padding: "6px 0" }, children: "\u753B\u5E03\u4E3A\u7A7A\u2014\u2014\u5EFA\u7AD9\u540E\u6B64\u5904\u663E\u793A\u8282\u70B9\u94FE\u8DEF\u4E0E\u4EA7\u7269\u4FE1\u606F\u6D41" }) : /* @__PURE__ */ jsx7("div", { className: platform_default.scroll, style: { overflowX: "auto" }, children: /* @__PURE__ */ jsxs7("svg", { width: totalW, height: 96, style: { display: "block" }, children: [
+      /* @__PURE__ */ jsx7("defs", { children: /* @__PURE__ */ jsx7("marker", { id: "fl-arrow", markerWidth: "7", markerHeight: "7", refX: "6", refY: "3", orient: "auto", children: /* @__PURE__ */ jsx7("polygon", { points: "0 0, 7 3, 0 6", fill: "#94a3b8" }) }) }),
+      /* @__PURE__ */ jsxs7("g", { children: [
+        /* @__PURE__ */ jsx7("title", { children: "\u5165\u53E3\u4E09\u8DEF\uFF1A@Mika \u5206\u62E3 / Autopilot \u5B9A\u65F6\u5EFA\u5355 / \u770B\u677F\u54E8\u5175\u50AC\u529E" }),
+        /* @__PURE__ */ jsx7("rect", { x: PAD, y: 30, width: PILL, height: 24, rx: 12, fill: "#f1f5f9", stroke: "#cbd5e1" }),
+        /* @__PURE__ */ jsx7("text", { x: PAD + PILL / 2, y: 45, textAnchor: "middle", fontSize: 9.5, fill: "#475569", children: "\u5165\u53E3\u4E09\u8DEF" })
+      ] }),
+      /* @__PURE__ */ jsx7("line", { x1: PAD + PILL, y1: 42, x2: nodeX(0), y2: 42, stroke: "#94a3b8", strokeWidth: 1.2, markerEnd: "url(#fl-arrow)" }),
+      nodes.map((sid, i) => {
+        const w0 = WORKFLOWS.find((x) => x.id === sid);
+        const b = st.bind[sid];
+        const cf = confOf(st, sid);
+        const nx = nodeX(i);
+        const isSel = selSid === sid;
+        const tip = [
+          `${sid} ${w0.name}`,
+          `\u5E2D\u4F4D\uFF1A${(b?.seats || []).join(",") || "\u2014"}\uFF08${b?.tier || "\u2014"}\u6863\uFF09`,
+          `\u6280\u80FD\uFF1A${(b?.skills || []).join(",") || "\u2014"}`,
+          `\u77E5\u8BC6\uFF1A${(b?.knowledge || []).map((k2) => `${k2.id}@${k2.version || "?"}`).join(";") || "\u2014"}`,
+          `\u5DE5\u5177\uFF1A${(b?.tools || []).join(",") || "\u2014"}`,
+          `\u89C4\u5219\u951A\uFF1A${(b?.rules || []).slice(0, 3).join(";") || "\u2014"}`,
+          `\u4EA7\u7269\uFF1A${w0.outputs}`
+        ].join("\n");
+        const arrow = i < nodes.length - 1 ? (() => {
+          const ax1 = nx + NW, ax2 = nodeX(i + 1);
+          return /* @__PURE__ */ jsxs7("g", { children: [
+            /* @__PURE__ */ jsx7("line", { x1: ax1, y1: 42, x2: ax2, y2: 42, stroke: "#94a3b8", strokeWidth: 1.2, markerEnd: "url(#fl-arrow)" }),
+            /* @__PURE__ */ jsx7("text", { x: (ax1 + ax2) / 2, y: 34, textAnchor: "middle", fontSize: 8.5, fill: "#059669", children: cut(w0.outputs, 8) })
+          ] });
+        })() : null;
+        return /* @__PURE__ */ jsxs7("g", { onClick: () => onSel(sid), style: { cursor: "pointer" }, children: [
+          /* @__PURE__ */ jsx7("title", { children: tip }),
+          FLOW_GATES[sid] ? /* @__PURE__ */ jsxs7("g", { children: [
+            /* @__PURE__ */ jsx7("rect", { x: nx + NW / 2 - 27, y: 2, width: 54, height: 14, rx: 7, fill: "#ecfdf5", stroke: "#a7f3d0" }),
+            /* @__PURE__ */ jsx7("text", { x: nx + NW / 2, y: 12, textAnchor: "middle", fontSize: 8.5, fill: "#047857", children: FLOW_GATES[sid] })
+          ] }) : null,
+          /* @__PURE__ */ jsx7("rect", { x: nx, y: 20, width: NW, height: NH, rx: 10, fill: "#fff", stroke: confColor(cf.c), strokeWidth: isSel ? 2.4 : 1.2 }),
+          isSel ? /* @__PURE__ */ jsx7("rect", { x: nx - 2, y: 18, width: NW + 4, height: NH + 4, rx: 11, fill: "none", stroke: "#10b981", strokeDasharray: "3 3" }) : null,
+          /* @__PURE__ */ jsxs7("text", { x: nx + 8, y: 37, fontSize: 10.5, fontWeight: 700, fill: "#0f172a", children: [
+            sid,
+            " ",
+            cut(w0.name, 5)
+          ] }),
+          /* @__PURE__ */ jsxs7("text", { x: nx + 8, y: 51, fontSize: 9, fill: "#64748b", children: [
+            cut((b?.seats || [])[0] || "\u672A\u914D\u5E2D", 14),
+            " \xB7 ",
+            b?.tier || "\u2014"
+          ] }),
+          /* @__PURE__ */ jsxs7("text", { x: nx + 8, y: 64, fontSize: 8.5, fill: "#94a3b8", children: [
+            "\u6280",
+            (b?.skills || []).length,
+            " \u77E5",
+            (b?.knowledge || []).length,
+            " \u5DE5",
+            (b?.tools || []).length,
+            " \u89C4",
+            (b?.rules || []).length,
+            " \uFF5C ",
+            cut(w0.outputs, 6)
+          ] }),
+          arrow
+        ] }, sid);
+      }),
+      /* @__PURE__ */ jsxs7("g", { children: [
+        /* @__PURE__ */ jsx7("line", { x1: endX - GAP, y1: 42, x2: endX, y2: 42, stroke: "#94a3b8", strokeWidth: 1.2, markerEnd: "url(#fl-arrow)" }),
+        /* @__PURE__ */ jsx7("text", { x: endX - GAP / 2, y: 34, textAnchor: "middle", fontSize: 8.5, fill: "#059669", children: cut(WORKFLOWS.find((x) => x.id === nodes[nodes.length - 1])?.outputs || "\u4EA4\u4ED8\u5305", 8) })
+      ] }),
+      /* @__PURE__ */ jsx7("rect", { x: endX, y: 30, width: PILL, height: 24, rx: 12, fill: "#ecfdf5", stroke: "#a7f3d0" }),
+      /* @__PURE__ */ jsx7("text", { x: endX + PILL / 2, y: 45, textAnchor: "middle", fontSize: 9.5, fill: "#047857", children: "\u53D1\u5E03\u4EA4\u4ED8" })
+    ] }) })
+  ] });
+}
 var defaultBind = (sid) => {
   const w = WORKFLOWS.find((x) => x.id === sid);
   return { seats: [...w.seats], skills: [...w.skills], knowledge: w.knowledge.map((k2) => ({ ...k2 })), rules: [...w.rules], tools: [...w.tools], tier: w.tier };
@@ -3672,7 +3757,8 @@ function Studio({ workspaceId }) {
             );
           })
         }
-      )
+      ),
+      /* @__PURE__ */ jsx7(FlowStrip, { st, selSid, onSel: setSelSid })
     ] }),
     /* @__PURE__ */ jsxs7("div", { className: `${platform_default.scroll}`, style: { overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }, children: [
       /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { padding: 10 }, children: [
