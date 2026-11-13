@@ -2,21 +2,17 @@
 import { useState } from 'react';
 import styles from '../libs/platform.module.css';
 import Dashboard from '../views/Dashboard';
-import TaskCenter from '../views/TaskCenter';
+import CapabilityCenter from '../views/CapabilityCenter';
 import Studio from '../views/Studio';
 import AssistantCenter from '../views/Experts';
-import SkillMarket from '../views/SkillMarket';
-import Knowledge from '../views/Knowledge';
 import { REG_SUM } from '../libs/platform';
 
 type View = 'dash' | 'tasks' | 'orchest' | 'experts' | 'skills' | 'knowledge';
 const NAV: { id: View; icon: string; label: string; sub: string }[] = [
   { id: 'dash', icon: '📊', label: '驾驶舱', sub: '体系健康·三色分流' },
-  { id: 'tasks', icon: '📋', label: '任务中心', sub: '13态·CLI审计线' },
   { id: 'orchest', icon: '🎛', label: '编排画布', sub: '拖拽编排·实时验证' },
   { id: 'experts', icon: '👥', label: '助理中心', sub: `业务·管理·分工` },
-  { id: 'skills', icon: '🧩', label: '技能市场', sub: '11域入口·能力卡' },
-  { id: 'knowledge', icon: '📚', label: '知识库', sub: '三层·健康度' },
+  { id: 'capability', icon: '🧰', label: '能力中心', sub: '能力·知识·任务·模型' },
 ];
 
 export default function ConsolePanel(_props: { workspaceId?: string; executionEnvironmentId?: string }) {
@@ -50,11 +46,9 @@ export default function ConsolePanel(_props: { workspaceId?: string; executionEn
         </nav>
         <main className={`${styles.main} ${styles.scroll}`}>
           {view === 'dash' ? <Dashboard workspaceId={_props.workspaceId} /> : null}
-          {view === 'tasks' ? <TaskCenter /> : null}
           {view === 'orchest' ? <Studio workspaceId={_props.workspaceId} /> : null}
           {view === 'experts' ? <AssistantCenter /> : null}
-          {view === 'skills' ? <SkillMarket /> : null}
-          {view === 'knowledge' ? <Knowledge /> : null}
+          {view === 'capability' ? <CapabilityCenter workspaceId={_props.workspaceId} /> : null}
         </main>
       </div>
     </div>

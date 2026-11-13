@@ -1,5 +1,5 @@
 // src/panels/console.tsx
-import { useState as useState7 } from "react";
+import { useState as useState8 } from "react";
 
 // src/libs/platform.module.css
 var platform_default = {
@@ -704,39 +704,210 @@ function Dashboard({ workspaceId }) {
   ] });
 }
 
-// src/views/TaskCenter.tsx
+// src/views/CapabilityCenter.tsx
+import { useState as useState5 } from "react";
+
+// src/views/SkillMarket.tsx
 import { useState as useState2 } from "react";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+var FIVE_EL = (id) => {
+  const s = SKILL_MAP[id];
+  return [
+    ["\u89E6\u53D1\u8BCD\u8DEF\u7531", `description=\u529F\u80FD\u5B9A\u4E49+\u89E6\u53D1\u573A\u666F+\u8D1F\u89E6\u53D1(NOT for ...) \u4E09\u6BB5\u5F0F \u22641024\u5B57\u7B26\uFF1B\u89E6\u53D1\u76EE\u6807\u91CF\u5316\uFF1A10-20\u6761\u5E94\u89E6\u53D1\u67E5\u8BE2\u81EA\u52A8\u52A0\u8F7D\u7387\u226590%`],
+    ["\u4E09\u5C42token\u7ECF\u6D4E", `L1 metadata(50-100tok)\u542F\u52A8\u5373\u8F7D \u2192 L2 SKILL.md\u6B63\u6587(<5000tok)\u6FC0\u6D3B\u624D\u8F7D \u2192 L3 references\u6309\u9700\u5BFC\u822A`],
+    ["\u4F9D\u8D56\u58F0\u660E", `frontmatter: source/version/owner + compatibility + \u81EA\u68C0\u547D\u4EE4(doctor\u4E09\u4EF6\u5957)\uFF1B\u8DEF\u5F84\u7528{baseDir}`],
+    ["\u7248\u672C\u517C\u5BB9", `\u7248\u672C\u53F7+\u6539\u524D\u5907\u4EFD\uFF1B\u5347\u7EA7\u56DE\u5F52\u57FA\u7EBF=\u8001\u7248\u672C\u800C\u975E"\u6CA1\u6280\u80FD"\uFF1B\u5FEB\u7167\u56DE\u6EDA snapshots/`],
+    ["\u6743\u9650\u8FB9\u754C", `\u7981\u5C16\u62EC\u53F7\u9632\u6CE8\u5165\uFF1B\u5165\u5E93\u56DB\u9053\u95E8=\u9759\u6001\u68C0\u67E5\u2192\u8BED\u4E49\u5BA1\u2192\u6C99\u7BB1\u8DD1\u2192\u6743\u9650\u5B9A\u7EA7(T1-T4\u4FE1\u4EFB\u5C42\u7EA7)`]
+  ];
+};
+function SkillMarket() {
+  const [d, setD] = useState2("D0");
+  const dom = SKILL_DOMAINS.find((x) => x.id === d) || SKILL_DOMAINS[0];
+  return /* @__PURE__ */ jsxs2("div", { style: { height: "100%", display: "flex", flexDirection: "column", gap: 10 }, children: [
+    /* @__PURE__ */ jsxs2("div", { className: platform_default.card, children: [
+      /* @__PURE__ */ jsxs2("div", { className: platform_default.cardTitle, children: [
+        "\u80FD\u529B\u5E93 \xB7 11 \u5206\u57DF\u8DEF\u7531\u5165\u53E3",
+        /* @__PURE__ */ jsx2("span", { className: platform_default.dim, children: '\u4E24\u7EA7\u5BFB\u5740\uFF1A\u628A"18\u4E2A\u6280\u80FD\u7684\u9009\u62E9\u9898"\u964D\u4E3A"11\u4E2A\u5305+\u80FD\u529B\u5361"\uFF0812C\uFF09' })
+      ] }),
+      /* @__PURE__ */ jsx2("div", { className: platform_default.row, children: SKILL_DOMAINS.map((x) => /* @__PURE__ */ jsxs2("div", { className: `${platform_default.domTile} ${x.id === d ? platform_default.domTileActive : ""}`, onClick: () => setD(x.id), style: { minWidth: 130 }, children: [
+        /* @__PURE__ */ jsxs2("div", { style: { fontWeight: 600 }, children: [
+          x.id,
+          " ",
+          x.name
+        ] }),
+        /* @__PURE__ */ jsx2("div", { className: platform_default.dim, children: x.skills.length ? `${x.skills.length}\u5F20\u80FD\u529B\u5361` : x.note })
+      ] }, x.id)) })
+    ] }),
+    /* @__PURE__ */ jsx2("div", { className: platform_default.scroll, style: { overflowY: "auto", flex: 1 }, children: /* @__PURE__ */ jsxs2("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }, children: [
+      dom.skills.map((id) => {
+        const s = SKILL_MAP[id];
+        if (!s) return null;
+        return /* @__PURE__ */ jsxs2("div", { className: platform_default.skillCard, children: [
+          /* @__PURE__ */ jsxs2("h4", { style: { color: "#37e05a", fontSize: 13 }, children: [
+            s.name,
+            " ",
+            /* @__PURE__ */ jsx2("span", { className: platform_default.dim, style: { fontSize: 11 }, children: id })
+          ] }),
+          /* @__PURE__ */ jsxs2("div", { className: platform_default.kv, children: [
+            /* @__PURE__ */ jsxs2("div", { children: [
+              /* @__PURE__ */ jsx2("b", { children: "\u7AD9\u70B9" }),
+              "\uFF1A",
+              s.station.join("/"),
+              " \uFF5C ",
+              /* @__PURE__ */ jsx2("b", { children: "\u8F93\u51FA\u5951\u7EA6" }),
+              "\uFF1A",
+              s.out
+            ] }),
+            /* @__PURE__ */ jsxs2("div", { children: [
+              /* @__PURE__ */ jsx2("b", { children: "\u5F62\u6001" }),
+              "\uFF1A",
+              /* @__PURE__ */ jsx2("span", { className: platform_default.tag, children: FORM_OF[id] || "SKILL\u5305" }),
+              " ",
+              /* @__PURE__ */ jsx2("span", { className: `${platform_default.tag} ${platform_default.tagC}`, children: "\u81EA\u5EFA\u3014\u4E8B\u5B9E\u3015" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx2("div", { className: platform_default.fiveEl, children: FIVE_EL(id).map(([k2, v]) => /* @__PURE__ */ jsxs2("div", { style: { padding: "1px 0" }, children: [
+            /* @__PURE__ */ jsx2("b", { style: { color: "#9fd8ab" }, children: k2 }),
+            "\uFF1A",
+            v
+          ] }, k2)) })
+        ] }, id);
+      }),
+      !dom.skills.length ? /* @__PURE__ */ jsx2("div", { className: platform_default.card, children: /* @__PURE__ */ jsx2("div", { className: platform_default.dim, children: "\u672C\u57DF\u9884\u7559\u2014\u2014\u5BF9\u6807 OPT \u5168\u57DF\u80FD\u529B\u9762\uFF0C\u6309\u75DB\u57DF\u6E10\u8FDB\u5F00\u901A\uFF0812A \u88C1\u51B33\uFF1A\u5148 meta/quality/mount \u4E09\u6761\uFF09" }) }) : null
+    ] }) })
+  ] });
+}
+
+// src/views/Knowledge.tsx
+import { useState as useState3 } from "react";
+import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+function Knowledge() {
+  const [l, setL] = useState3("L1");
+  const layer = KNOW_LAYERS.find((x) => x.id === l) || KNOW_LAYERS[0];
+  const [sel, setSel] = useState3("K16");
+  const [tab, setTab] = useState3("\u76EE\u5F55");
+  const k2 = sel ? KNOW_MAP[sel] : null;
+  return /* @__PURE__ */ jsxs3("div", { style: { height: "100%", display: "flex", flexDirection: "column", gap: 10 }, children: [
+    /* @__PURE__ */ jsxs3("div", { className: platform_default.card, children: [
+      /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, children: [
+        "\u77E5\u8BC6\u5E93\u4E09\u5C42 \xB7 \u5065\u5EB7\u5EA6\u4E09\u6307\u6807",
+        /* @__PURE__ */ jsx3("span", { className: platform_default.dim, children: "\u8986\u76D6\u2248\u7CBE\u5EFA+\u805A\u5408\uFF0C\u79C1\u57DF\u53E6\u8BA1\uFF1B\u6CBB\u7406\u5E73\u53F0\u5148\u6CBB\u7406\u81EA\u5DF1\u7684\u77E5\u8BC6\uFF0812D\uFF09" })
+      ] }),
+      /* @__PURE__ */ jsxs3("div", { className: platform_default.row, style: { marginBottom: 8 }, children: [
+        KNOW_LAYERS.map((x) => /* @__PURE__ */ jsxs3("div", { className: `${platform_default.domTile} ${x.id === l ? platform_default.domTileActive : ""}`, onClick: () => setL(x.id), style: { minWidth: 180 }, children: [
+          /* @__PURE__ */ jsxs3("div", { style: { fontWeight: 600 }, children: [
+            x.name,
+            " ",
+            /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, children: [
+              x.knowIds.length,
+              "\u5E93"
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx3("div", { className: platform_default.dim, children: x.desc })
+        ] }, x.id)),
+        KNOW_HEALTH.map((h) => /* @__PURE__ */ jsxs3("div", { className: platform_default.health, style: { minWidth: 130 }, children: [
+          /* @__PURE__ */ jsx3("div", { className: platform_default.v, children: h.value }),
+          /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, children: [
+            h.id,
+            "\uFF08\u8B66\u6212",
+            h.line,
+            "\uFF09"
+          ] })
+        ] }, h.id))
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { flex: 1, overflow: "auto" }, children: [
+      /* @__PURE__ */ jsxs3("table", { className: platform_default.kTable, children: [
+        /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
+          /* @__PURE__ */ jsx3("th", { children: "\u5E93" }),
+          /* @__PURE__ */ jsx3("th", { children: "\u5C42\u7EA7" }),
+          /* @__PURE__ */ jsx3("th", { children: "\u7248\u672C\uFF08\u653E\u884C\u7248\uFF09" }),
+          /* @__PURE__ */ jsx3("th", { children: "\u6D3B\u6027" }),
+          /* @__PURE__ */ jsx3("th", { children: "\u65F6\u6548\u7387" }),
+          /* @__PURE__ */ jsx3("th", { children: "\u7A7A\u5E93" }),
+          /* @__PURE__ */ jsx3("th", { children: "Owner" })
+        ] }) }),
+        /* @__PURE__ */ jsx3("tbody", { children: layer.knowIds.map((id) => {
+          const k3 = KNOW_MAP[id];
+          return /* @__PURE__ */ jsxs3("tr", { style: { cursor: "pointer", background: sel === id ? "#14261c" : void 0 }, onClick: () => setSel(id), children: [
+            /* @__PURE__ */ jsxs3("td", { children: [
+              /* @__PURE__ */ jsx3("b", { style: { color: "#9fd8ab" }, children: id }),
+              " ",
+              k3?.name
+            ] }),
+            /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: layer.id === "L1" ? "#37e05a" : layer.id === "L2" ? "#4dd7ff" : "#b48cff", color: "#04140a" }, children: layer.id }) }),
+            /* @__PURE__ */ jsx3("td", { children: k3?.version }),
+            /* @__PURE__ */ jsx3("td", { style: { color: "#37e05a" }, children: "\u2713 \u8FD190\u5929\u6709\u5F15\u7528" }),
+            /* @__PURE__ */ jsx3("td", { style: { color: "#37e05a" }, children: "0\u843D\u540E" }),
+            /* @__PURE__ */ jsx3("td", { style: { color: "#37e05a" }, children: "\u2014" }),
+            /* @__PURE__ */ jsx3("td", { className: platform_default.dim, children: layer.id === "L3" ? "\u5BA2\u6237+FDE" : "\u5E73\u53F0\u77E5\u8BC6\u5DE5\u7A0B" })
+          ] }, id);
+        }) })
+      ] }),
+      k2 ? /* @__PURE__ */ jsxs3("div", { style: { marginTop: 12 }, children: [
+        /* @__PURE__ */ jsxs3("div", { className: platform_default.tabs, children: [
+          ["\u76EE\u5F55", "\u5F15\u7528\u5173\u7CFB", "\u4EFB\u52A1\u8DB3\u8FF9"].map((t) => /* @__PURE__ */ jsx3("button", { className: `${platform_default.tab} ${tab === t ? platform_default.tabActive : ""}`, onClick: () => setTab(t), children: t }, t)),
+          /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, style: { marginLeft: 8, alignSelf: "center" }, children: [
+            k2.id,
+            " ",
+            k2.name,
+            " \xB7 ",
+            k2.scale
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs3("div", { className: platform_default.kv, children: [
+          tab === "\u76EE\u5F55" ? /* @__PURE__ */ jsxs3("div", { children: [
+            "\u7AE0\u8282\u7EA7\u5BFC\u822A\uFF08",
+            k2.scale,
+            "\uFF09\u2014\u2014\u7ED3\u6784\u5316\u68C0\u7D22+RAG\uFF1BDCMM\u7248\u672C\u8BD5\u7EB8\u4F4D\uFF1A\u951A\u5B9A\u6807\u51C6\u7248\u672C\u53F7+\u751F\u6548\u65E5\u671F+\u8DDD\u73B0\u884C\u7248\u5DEE\u8DDD"
+          ] }) : null,
+          tab === "\u5F15\u7528\u5173\u7CFB" ? /* @__PURE__ */ jsxs3("div", { children: [
+            "\u88AB\u5F15\u7528\u4E13\u5BB6\uFF1A",
+            k2.id === "K16" ? "logic-modeler/object-matcher/mount-matcher\uFF08\u5224\u5B9A\u9762\u5168\u5E2D\uFF09" : "\u6309\u57DF\u5206\u5E2D",
+            "\uFF1B\u88AB\u5F15\u7528\u6280\u80FD\uFF1A",
+            k2.id === "K18" ? "bdc-template-filling/bdc-official-rules-digest" : "\u6309\u7AD9\u70B9",
+            "\u2014\u2014\u53CC\u5411\u94FE\u63A5"
+          ] }) : null,
+          tab === "\u4EFB\u52A1\u8DB3\u8FF9" ? /* @__PURE__ */ jsx3("div", { children: "\u51FA\u73B0\u5728\u4EFB\u52A1\uFF1A2.1-2.9\u6279\u5168\u90E8\u6302\u8F7D\u6279 \xB7 \u5143\u6570\u636E\u8865\u5168\u4E13\u9879 \xB7 \u6CBF\u88AD\u901A\u9053\u590D\u7528\u6E05\u5355\uFF08\u4EFB\u52A1\u7EA7\u4E09\u5143\u5F15\u7528\u95ED\u73AF\uFF0C12D\uFF09" }) : null
+        ] })
+      ] }) : null
+    ] })
+  ] });
+}
+
+// src/views/TaskCenter.tsx
+import { useState as useState4 } from "react";
+import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 function StopReport({ t }) {
-  return /* @__PURE__ */ jsxs2("div", { className: platform_default.stopReport, children: [
-    /* @__PURE__ */ jsx2("div", { style: { color: "#ff5d5d", fontWeight: 700, marginBottom: 4 }, children: "\u23F9 \u505C\u6B62\u62A5\u544A\uFF08\u4E09\u8282 \xB7 L2\u505C\u6EDE\u7194\u65AD\uFF09" }),
-    /* @__PURE__ */ jsxs2("div", { children: [
-      /* @__PURE__ */ jsx2("b", { children: "\u2460 \u4ECD\u5931\u8D25\u9879" }),
+  return /* @__PURE__ */ jsxs4("div", { className: platform_default.stopReport, children: [
+    /* @__PURE__ */ jsx4("div", { style: { color: "#ff5d5d", fontWeight: 700, marginBottom: 4 }, children: "\u23F9 \u505C\u6B62\u62A5\u544A\uFF08\u4E09\u8282 \xB7 L2\u505C\u6EDE\u7194\u65AD\uFF09" }),
+    /* @__PURE__ */ jsxs4("div", { children: [
+      /* @__PURE__ */ jsx4("b", { children: "\u2460 \u4ECD\u5931\u8D25\u9879" }),
       "\uFF1A",
       t.note || "\u2014"
     ] }),
-    /* @__PURE__ */ jsxs2("div", { children: [
-      /* @__PURE__ */ jsx2("b", { children: "\u2461 \u5DF2\u5C1D\u8BD5\u4FEE\u590D" }),
+    /* @__PURE__ */ jsxs4("div", { children: [
+      /* @__PURE__ */ jsx4("b", { children: "\u2461 \u5DF2\u5C1D\u8BD5\u4FEE\u590D" }),
       "\uFF1ARETRY-3 \u5185\u81EA\u6108\u4E24\u8F6E\uFF08\u8865\u4E2D\u6587\u540D/\u8BCD\u6839\u56DE\u586B\uFF09\uFF0C\u5747\u590D\u7EA2"
     ] }),
-    /* @__PURE__ */ jsxs2("div", { children: [
-      /* @__PURE__ */ jsx2("b", { children: "\u2462 \u963B\u585E\u70B9\u5224\u65AD" }),
+    /* @__PURE__ */ jsxs4("div", { children: [
+      /* @__PURE__ */ jsx4("b", { children: "\u2462 \u963B\u585E\u70B9\u5224\u65AD" }),
       "\uFF1A\u4E0A\u6E38\u6E90\u6587\u4EF6\u7F3A\u4E2D\u6587\u540D\u5217\uFF0C\u8D85\u51FA\u6267\u884C\u5E2D\u6743\u9650 \u2192 \u8F6C\u4EBA\u5DE5\u63A5\u7BA1\uFF08\u7ED3\u6784\u5316\u4EA4\u63A5\uFF09"
     ] }),
-    /* @__PURE__ */ jsx2("div", { className: platform_default.dim, style: { marginTop: 4 }, children: "\u4E09\u7EA2\u7EBF\uFF1A\u4E0D\u5728\u65E0checker\u8F93\u51FA\u65F6\u62A5\u6210\u529F \xB7 \u4E0D\u5F31\u5316\u68C0\u67E5\u6C42\u7EFF\u706F \xB7 \u4E0D\u6539checker\u767D\u540D\u5355" })
+    /* @__PURE__ */ jsx4("div", { className: platform_default.dim, style: { marginTop: 4 }, children: "\u4E09\u7EA2\u7EBF\uFF1A\u4E0D\u5728\u65E0checker\u8F93\u51FA\u65F6\u62A5\u6210\u529F \xB7 \u4E0D\u5F31\u5316\u68C0\u67E5\u6C42\u7EFF\u706F \xB7 \u4E0D\u6539checker\u767D\u540D\u5355" })
   ] });
 }
 function TaskCenter() {
-  const [sel, setSel] = useState2(TASKS[0].id);
+  const [sel, setSel] = useState4(TASKS[0].id);
   const t = TASKS.find((x) => x.id === sel) || TASKS[0];
   const logs = CLI_LOGS[t.id] || [];
-  return /* @__PURE__ */ jsxs2("div", { className: platform_default.tcWrap, style: { height: "100%" }, children: [
-    /* @__PURE__ */ jsx2("div", { className: `${platform_default.scroll}`, style: { overflowY: "auto", paddingRight: 4 }, children: TASKS.map((x) => /* @__PURE__ */ jsxs2("div", { className: `${platform_default.taskItem} ${x.id === sel ? platform_default.taskItemActive : ""}`, onClick: () => setSel(x.id), children: [
-      /* @__PURE__ */ jsxs2("div", { style: { display: "flex", justifyContent: "space-between", gap: 6 }, children: [
-        /* @__PURE__ */ jsx2("span", { style: { fontWeight: 600 }, children: x.name }),
-        /* @__PURE__ */ jsx2("span", { className: platform_default.stateBadge, style: { background: STATE_COLOR[x.state] }, children: x.state })
+  return /* @__PURE__ */ jsxs4("div", { className: platform_default.tcWrap, style: { height: "100%" }, children: [
+    /* @__PURE__ */ jsx4("div", { className: `${platform_default.scroll}`, style: { overflowY: "auto", paddingRight: 4 }, children: TASKS.map((x) => /* @__PURE__ */ jsxs4("div", { className: `${platform_default.taskItem} ${x.id === sel ? platform_default.taskItemActive : ""}`, onClick: () => setSel(x.id), children: [
+      /* @__PURE__ */ jsxs4("div", { style: { display: "flex", justifyContent: "space-between", gap: 6 }, children: [
+        /* @__PURE__ */ jsx4("span", { style: { fontWeight: 600 }, children: x.name }),
+        /* @__PURE__ */ jsx4("span", { className: platform_default.stateBadge, style: { background: STATE_COLOR[x.state] }, children: x.state })
       ] }),
-      /* @__PURE__ */ jsxs2("div", { className: platform_default.dim, children: [
+      /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, children: [
         x.id,
         " \xB7 ",
         x.domain,
@@ -745,8 +916,8 @@ function TaskCenter() {
         "\u8868 \xB7 trace ",
         x.trace
       ] }),
-      /* @__PURE__ */ jsx2("div", { className: platform_default.progressOuter, children: /* @__PURE__ */ jsx2("div", { className: platform_default.progressInner, style: { width: `${x.progress}%` } }) }),
-      /* @__PURE__ */ jsxs2("div", { className: platform_default.dim, style: { marginTop: 3 }, children: [
+      /* @__PURE__ */ jsx4("div", { className: platform_default.progressOuter, children: /* @__PURE__ */ jsx4("div", { className: platform_default.progressInner, style: { width: `${x.progress}%` } }) }),
+      /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, style: { marginTop: 3 }, children: [
         "\u{1F7E2}",
         x.green,
         " \u{1F7E1}",
@@ -757,76 +928,76 @@ function TaskCenter() {
         x.deadline
       ] })
     ] }, x.id)) }),
-    /* @__PURE__ */ jsxs2("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
-      /* @__PURE__ */ jsxs2("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
-        /* @__PURE__ */ jsxs2("div", { className: platform_default.cardTitle, children: [
+    /* @__PURE__ */ jsxs4("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
+      /* @__PURE__ */ jsxs4("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
+        /* @__PURE__ */ jsxs4("div", { className: platform_default.cardTitle, children: [
           t.name,
-          /* @__PURE__ */ jsxs2("span", { className: platform_default.dim, children: [
+          /* @__PURE__ */ jsxs4("span", { className: platform_default.dim, children: [
             t.id,
             " \xB7 trace_id ",
             t.trace,
             "\uFF08\u4EFB\u52A1\u2192\u8C03\u7528\u2192\u5BA1\u8BA1\u4E09\u7EA7\u8DF3\u8F6C\u952E\uFF09"
           ] })
         ] }),
-        /* @__PURE__ */ jsxs2("div", { className: platform_default.row, children: [
-          /* @__PURE__ */ jsxs2("span", { className: platform_default.tag, children: [
+        /* @__PURE__ */ jsxs4("div", { className: platform_default.row, children: [
+          /* @__PURE__ */ jsxs4("span", { className: platform_default.tag, children: [
             t.domain,
             "\u57DF"
           ] }),
-          /* @__PURE__ */ jsxs2("span", { className: platform_default.tag, children: [
+          /* @__PURE__ */ jsxs4("span", { className: platform_default.tag, children: [
             t.tables,
             "\u8868"
           ] }),
-          /* @__PURE__ */ jsx2("span", { className: platform_default.stateBadge, style: { background: STATE_COLOR[t.state] }, children: t.state }),
-          /* @__PURE__ */ jsxs2("span", { className: platform_default.tagC + " " + platform_default.tag, children: [
+          /* @__PURE__ */ jsx4("span", { className: platform_default.stateBadge, style: { background: STATE_COLOR[t.state] }, children: t.state }),
+          /* @__PURE__ */ jsxs4("span", { className: platform_default.tagC + " " + platform_default.tag, children: [
             "\u8FDB\u5EA6 ",
             t.progress,
             "%"
           ] }),
-          /* @__PURE__ */ jsxs2("span", { className: platform_default.dim, children: [
+          /* @__PURE__ */ jsxs4("span", { className: platform_default.dim, children: [
             "\u6B7B\u7EBF ",
             t.deadline
           ] })
         ] }),
-        t.note ? /* @__PURE__ */ jsxs2("div", { className: platform_default.dim, style: { marginTop: 6 }, children: [
+        t.note ? /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, style: { marginTop: 6 }, children: [
           "\u26A0 ",
           t.note
         ] }) : null
       ] }),
-      /* @__PURE__ */ jsxs2("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
-        /* @__PURE__ */ jsx2("div", { className: platform_default.cardTitle, children: "\u56DB\u5217\u88C5\u914D \xB7 \u6B65\u9AA4\xD7\u4E13\u5BB6\xD7\u6280\u80FD\xD7\u77E5\u8BC6\u6302\u8F7D\uFF0812A\uFF09" }),
-        /* @__PURE__ */ jsxs2("table", { className: platform_default.assemblyTbl, children: [
-          /* @__PURE__ */ jsx2("thead", { children: /* @__PURE__ */ jsxs2("tr", { children: [
-            /* @__PURE__ */ jsx2("th", { children: "\u6B65\u9AA4" }),
-            /* @__PURE__ */ jsx2("th", { children: "\u4E13\u5BB6(\u4E3B\u8D23\u5E2D)" }),
-            /* @__PURE__ */ jsx2("th", { children: "\u6280\u80FD" }),
-            /* @__PURE__ */ jsx2("th", { children: "\u77E5\u8BC6\u6302\u8F7D" }),
-            /* @__PURE__ */ jsx2("th", { children: "\u4EA7\u51FA" })
+      /* @__PURE__ */ jsxs4("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
+        /* @__PURE__ */ jsx4("div", { className: platform_default.cardTitle, children: "\u56DB\u5217\u88C5\u914D \xB7 \u6B65\u9AA4\xD7\u4E13\u5BB6\xD7\u6280\u80FD\xD7\u77E5\u8BC6\u6302\u8F7D\uFF0812A\uFF09" }),
+        /* @__PURE__ */ jsxs4("table", { className: platform_default.assemblyTbl, children: [
+          /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsxs4("tr", { children: [
+            /* @__PURE__ */ jsx4("th", { children: "\u6B65\u9AA4" }),
+            /* @__PURE__ */ jsx4("th", { children: "\u4E13\u5BB6(\u4E3B\u8D23\u5E2D)" }),
+            /* @__PURE__ */ jsx4("th", { children: "\u6280\u80FD" }),
+            /* @__PURE__ */ jsx4("th", { children: "\u77E5\u8BC6\u6302\u8F7D" }),
+            /* @__PURE__ */ jsx4("th", { children: "\u4EA7\u51FA" })
           ] }) }),
-          /* @__PURE__ */ jsx2("tbody", { children: t.stations.map((s) => {
+          /* @__PURE__ */ jsx4("tbody", { children: t.stations.map((s) => {
             const w = WF_MAP[s];
             const b = w ? { seats: w.seats, skills: w.skills, knowledge: w.knowledge } : null;
-            return b ? /* @__PURE__ */ jsxs2("tr", { children: [
-              /* @__PURE__ */ jsxs2("td", { children: [
+            return b ? /* @__PURE__ */ jsxs4("tr", { children: [
+              /* @__PURE__ */ jsxs4("td", { children: [
                 s,
                 " ",
                 w.name
               ] }),
-              /* @__PURE__ */ jsx2("td", { children: b.seats.map((x) => SEAT_MAP[x]?.name || x).join("\uFF0C") }),
-              /* @__PURE__ */ jsx2("td", { children: b.skills.join(",") || "\u2014" }),
-              /* @__PURE__ */ jsx2("td", { children: b.knowledge.map((k2) => `${k2.id}@${k2.version}`).join(";") || "\u2014" }),
-              /* @__PURE__ */ jsx2("td", { children: w.outputs })
+              /* @__PURE__ */ jsx4("td", { children: b.seats.map((x) => SEAT_MAP[x]?.name || x).join("\uFF0C") }),
+              /* @__PURE__ */ jsx4("td", { children: b.skills.join(",") || "\u2014" }),
+              /* @__PURE__ */ jsx4("td", { children: b.knowledge.map((k2) => `${k2.id}@${k2.version}`).join(";") || "\u2014" }),
+              /* @__PURE__ */ jsx4("td", { children: w.outputs })
             ] }, s) : null;
           }) })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs2("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
-        /* @__PURE__ */ jsxs2("div", { className: platform_default.cardTitle, children: [
+      /* @__PURE__ */ jsxs4("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
+        /* @__PURE__ */ jsxs4("div", { className: platform_default.cardTitle, children: [
           "CLI \u5951\u7EA6\u4E94\u6BB5\u5F0F \xB7 \u8C03\u7528\u6D41\u6C34/\u5BA1\u8BA1\u7EBF",
-          /* @__PURE__ */ jsx2("span", { className: platform_default.dim, children: "code / data / meta.trace_id / auth_subject / cli_version" })
+          /* @__PURE__ */ jsx4("span", { className: platform_default.dim, children: "code / data / meta.trace_id / auth_subject / cli_version" })
         ] }),
-        logs.length ? logs.map((l, i) => /* @__PURE__ */ jsxs2("div", { className: platform_default.cliRow, children: [
-          /* @__PURE__ */ jsxs2("span", { className: l.code === 0 ? platform_default.code0 : l.code === 2 ? platform_default.code2 : platform_default.code1, children: [
+        logs.length ? logs.map((l, i) => /* @__PURE__ */ jsxs4("div", { className: platform_default.cliRow, children: [
+          /* @__PURE__ */ jsxs4("span", { className: l.code === 0 ? platform_default.code0 : l.code === 2 ? platform_default.code2 : platform_default.code1, children: [
             "[",
             l.time,
             "] exit=",
@@ -835,12 +1006,12 @@ function TaskCenter() {
           " ",
           l.cmd,
           " \u2014 ",
-          /* @__PURE__ */ jsx2("span", { style: { color: "#9fd8ab" }, children: l.msg }),
-          /* @__PURE__ */ jsxs2("div", { className: platform_default.dim, children: [
+          /* @__PURE__ */ jsx4("span", { style: { color: "#9fd8ab" }, children: l.msg }),
+          /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, children: [
             "data: ",
             l.data
           ] }),
-          /* @__PURE__ */ jsxs2("div", { className: platform_default.dim, children: [
+          /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, children: [
             "meta: trace_id=",
             l.trace,
             " \xB7 ",
@@ -850,15 +1021,97 @@ function TaskCenter() {
             " \xB7 ",
             l.who
           ] })
-        ] }, i)) : /* @__PURE__ */ jsx2("div", { className: platform_default.dim, children: "\u8BE5\u4EFB\u52A1\u5C1A\u65E0\u8C03\u7528\u6D41\u6C34" })
+        ] }, i)) : /* @__PURE__ */ jsx4("div", { className: platform_default.dim, children: "\u8BE5\u4EFB\u52A1\u5C1A\u65E0\u8C03\u7528\u6D41\u6C34" })
       ] }),
-      t.state === "\u5931\u8D25\u5F85\u63A5\u7BA1" ? /* @__PURE__ */ jsx2(StopReport, { t }) : null
+      t.state === "\u5931\u8D25\u5F85\u63A5\u7BA1" ? /* @__PURE__ */ jsx4(StopReport, { t }) : null
+    ] })
+  ] });
+}
+
+// src/views/CapabilityCenter.tsx
+import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
+var SUBS = [
+  { id: "skills", icon: "\u{1F9E9}", name: "\u80FD\u529B\u5E93", sub: "11\u57DF\u5165\u53E3\xB7\u80FD\u529B\u5361", count: 18 },
+  { id: "knowledge", icon: "\u{1F4DA}", name: "\u77E5\u8BC6\u5E93", sub: "\u4E09\u5C42\xB7\u5065\u5EB7\u5EA6", count: 12 },
+  { id: "tasks", icon: "\u{1F4CB}", name: "\u4EFB\u52A1\u5E93", sub: "13\u6001\xB7CLI\u5BA1\u8BA1\u7EBF", count: 7 },
+  { id: "models", icon: "\u{1F9E0}", name: "\u6A21\u578B\u5E93", sub: "\u7F51\u5173\u767D\u540D\u5355\xB7\u4E09\u6863", count: 9 }
+];
+function ModelLibrary() {
+  const tierOrder = ["\u91CD", "\u91CD\u65D7\u8230", "\u4E2D", "\u4E2D\u7A33\u5065", "\u7701", "\u89C6\u89C9", "\u975E\u5BF9\u8BDD", "\u88C1\u5B9A\u8BD5\u70B9"];
+  const usedBy = (mid) => SEATS.filter((s) => s.model === mid).map((s) => s.id);
+  return /* @__PURE__ */ jsxs5("div", { children: [
+    /* @__PURE__ */ jsxs5("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
+      /* @__PURE__ */ jsxs5("div", { className: platform_default.cardTitle, children: [
+        "\u6A21\u578B\u5E93 \xB7 \u79C1\u6709\u7F51\u5173\u767D\u540D\u5355 9 \u6B3E",
+        /* @__PURE__ */ jsx5("span", { className: platform_default.dim, children: "llm-gateway.belle.net.cn \xB7 \u767D\u540D\u5355\u5916\u4E00\u5F8B 403\uFF08\u786C\u9501\uFF09" })
+      ] }),
+      /* @__PURE__ */ jsx5("div", { className: platform_default.dim, children: "\u4E09\u6863\u7EAA\u5F8B\uFF1A\u5224\u5B9A/\u8D28\u68C0\u7528\u91CD\u6863 \xB7 \u5DE5\u5E8F\u4E2D\u6863 \xB7 \u4FEE\u590D/\u673A\u52A8\u7701\u6863 \xB7 \u591C\u5DE1\u6700\u7701\uFF08R-O4\uFF09\uFF5C \u5207\u6362\u4E09\u94C1\u5F8B\uFF1A\u4E0B\u4E00\u5F20\u65B0\u6D3E\u5355\u751F\u6548/\u4E09\u6CE2\u6E10\u520748h/\u5207\u540E\u9996\u6279\u62BD\u68C025%\u219250%" })
+    ] }),
+    /* @__PURE__ */ jsx5("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))" }, children: tierOrder.flatMap((t) => MODELS.filter((m) => m.tier === t).map((m) => {
+      const users = usedBy(m.id);
+      return /* @__PURE__ */ jsxs5("div", { className: platform_default.skillCard, children: [
+        /* @__PURE__ */ jsxs5("h4", { style: { color: "#7ef0b0", fontSize: 13 }, children: [
+          m.id,
+          /* @__PURE__ */ jsxs5("span", { className: `${platform_default.tag} ${t.includes("\u91CD") ? platform_default.tagY : t === "\u7701" ? platform_default.tagR : ""}`, style: { marginLeft: 8 }, children: [
+            t,
+            "\u6863"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs5("div", { className: platform_default.kv, children: [
+          /* @__PURE__ */ jsxs5("div", { children: [
+            /* @__PURE__ */ jsx5("b", { children: "\u7528\u9014" }),
+            "\uFF1A",
+            m.use
+          ] }),
+          /* @__PURE__ */ jsxs5("div", { children: [
+            /* @__PURE__ */ jsx5("b", { children: "\u5728\u7528\u5E2D\u4F4D" }),
+            "\uFF1A",
+            users.length ? users.join("\u3001") + `\uFF08${users.length}\u5E2D\uFF09` : "\u2014\uFF08\u6309\u9700\u8C03\u7528/\u50A8\u5907\uFF09"
+          ] }),
+          /* @__PURE__ */ jsxs5("div", { children: [
+            /* @__PURE__ */ jsx5("b", { children: "\u51C6\u5165\u72B6\u6001" }),
+            "\uFF1A",
+            /* @__PURE__ */ jsx5("span", { style: { color: "#7ef0b0" }, children: "\u767D\u540D\u5355\u5185" }),
+            t === "\u91CD\u65D7\u8230" ? " \xB7 \u672A\u6807\u5DE5\u5177\u8C03\u7528\uFF08\u9650\u7EAF\u63A8\u7406\u5E2D\uFF09" : t === "\u89C6\u89C9" ? " \xB7 \u56FE\u50CF\u8BC1\u636E\u5148OCR/\u89C6\u89C9\u89E3\u6790" : ""
+          ] })
+        ] })
+      ] }, m.id);
+    })) })
+  ] });
+}
+function CapabilityCenter({ workspaceId }) {
+  const [sub, setSub] = useState5("skills");
+  return /* @__PURE__ */ jsxs5("div", { className: platform_default.resGrid, style: { gridTemplateColumns: "190px 1fr" }, children: [
+    /* @__PURE__ */ jsxs5("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
+      SUBS.map((s) => /* @__PURE__ */ jsxs5("div", { className: `${platform_default.groupItem} ${sub === s.id ? platform_default.groupItemActive : ""}`, onClick: () => setSub(s.id), children: [
+        /* @__PURE__ */ jsxs5("div", { style: { fontWeight: 600, display: "flex", alignItems: "center", gap: 7 }, children: [
+          /* @__PURE__ */ jsx5("span", { className: platform_default.navIcon, style: { width: 22, height: 22, fontSize: 11 }, children: s.icon }),
+          s.name
+        ] }),
+        /* @__PURE__ */ jsxs5("div", { className: platform_default.dim, children: [
+          s.sub,
+          " \xB7 ",
+          s.count,
+          "\u9879"
+        ] })
+      ] }, s.id)),
+      /* @__PURE__ */ jsxs5("div", { className: platform_default.dim, style: { padding: "8px 2px" }, children: [
+        "\u80FD\u529B\u4E2D\u5FC3\uFF1A\u53EF\u590D\u7528\u8D44\u4EA7\u56DB\u5E93",
+        /* @__PURE__ */ jsx5("br", {}),
+        "\u80FD\u529B(\u600E\u4E48\u505A)\xB7\u77E5\u8BC6(\u51ED\u4EC0\u4E48)\xB7\u4EFB\u52A1(\u505A\u4EC0\u4E48)\xB7\u6A21\u578B(\u7528\u54EA\u4E2A\u8111)"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs5("div", { className: platform_default.scroll, style: { overflowY: "auto", minHeight: 0 }, children: [
+      sub === "skills" ? /* @__PURE__ */ jsx5(SkillMarket, {}) : null,
+      sub === "knowledge" ? /* @__PURE__ */ jsx5(Knowledge, {}) : null,
+      sub === "tasks" ? /* @__PURE__ */ jsx5(TaskCenter, {}) : null,
+      sub === "models" ? /* @__PURE__ */ jsx5(ModelLibrary, {}) : null
     ] })
   ] });
 }
 
 // src/views/Studio.tsx
-import { useEffect as useEffect2, useMemo, useRef, useState as useState3 } from "react";
+import { useEffect as useEffect2, useMemo, useRef, useState as useState6 } from "react";
 
 // src/libs/engine.ts
 var PROD = new Set(Array.from({ length: 9 }, (_, i) => `S${i}`));
@@ -1046,7 +1299,7 @@ var SCENARIOS = {
 };
 
 // src/views/Studio.tsx
-import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 var seatGroups = Array.from(new Set(SEATS.map((s) => s.role)));
 var GROUP_NAME = { \u6307\u6325: "\u6307\u6325\u7EC4", \u4E13\u5458: "\u5DE5\u5E8F\u7EC4", \u8D28\u68C0: "\u8D28\u68C0\u7EC4", \u4FEE\u590D: "\u4FEE\u590D\u7EC4", \u673A\u52A8: "\u673A\u52A8\u7EC4", \u524D\u53F0: "\u670D\u52A1\u7EC4" };
 function confOf(st, sid) {
@@ -1061,13 +1314,13 @@ var confColor = (c) => c === "green" ? "#37e05a" : c === "yellow" ? "#ffc94d" : 
 function Studio({ workspaceId }) {
   const KEY = `dgp-studio-${workspaceId || "default"}`;
   const stRef = useRef(newState());
-  const [ver, setVer] = useState3(0);
-  const [picked, setPicked] = useState3(null);
-  const [palTab, setPalTab] = useState3("station");
-  const [hover, setHover] = useState3(null);
-  const [mf, setMf] = useState3("");
-  const [pubOut, setPubOut] = useState3("");
-  const [sim, setSim] = useState3(null);
+  const [ver, setVer] = useState6(0);
+  const [picked, setPicked] = useState6(null);
+  const [palTab, setPalTab] = useState6("station");
+  const [hover, setHover] = useState6(null);
+  const [mf, setMf] = useState6("");
+  const [pubOut, setPubOut] = useState6("");
+  const [sim, setSim] = useState6(null);
   useEffect2(() => {
     try {
       const raw = localStorage.getItem(KEY);
@@ -1168,22 +1421,22 @@ function Studio({ workspaceId }) {
     P[k2] = val;
     commit();
   };
-  return /* @__PURE__ */ jsxs3("div", { style: { display: "grid", gridTemplateColumns: "215px 1fr 262px", gap: 10, height: "100%", minHeight: 0 }, children: [
-    /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", padding: 10, display: "flex", flexDirection: "column", minHeight: 0 }, children: [
-      /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, style: { marginBottom: 6 }, children: [
+  return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gridTemplateColumns: "215px 1fr 262px", gap: 10, height: "100%", minHeight: 0 }, children: [
+    /* @__PURE__ */ jsxs6("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", padding: 10, display: "flex", flexDirection: "column", minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { marginBottom: 6 }, children: [
         "\u8D44\u6E90\u5E93",
-        /* @__PURE__ */ jsx3("span", { className: platform_default.dim, children: "\u62D6\u5230\u753B\u5E03/\u69FD\u4F4D" })
+        /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u62D6\u5230\u753B\u5E03/\u69FD\u4F4D" })
       ] }),
-      /* @__PURE__ */ jsx3("div", { className: platform_default.tabs, style: { marginBottom: 8 }, children: [["station", "\u5DE5\u5E8F"], ["seat", "\u5E2D\u4F4D"], ["skill", "\u6280\u80FD"], ["know", "\u77E5\u8BC6"], ["tool", "\u5DE5\u5177"]].map(([k2, label]) => {
+      /* @__PURE__ */ jsx6("div", { className: platform_default.tabs, style: { marginBottom: 8 }, children: [["station", "\u5DE5\u5E8F"], ["seat", "\u5E2D\u4F4D"], ["skill", "\u6280\u80FD"], ["know", "\u77E5\u8BC6"], ["tool", "\u5DE5\u5177"]].map(([k2, label]) => {
         const n = k2 === "station" ? WORKFLOWS.length : k2 === "seat" ? SEATS.length : k2 === "skill" ? SKILLS.length : k2 === "know" ? KNOWS.length : TOOLS.length;
-        return /* @__PURE__ */ jsxs3("button", { className: `${platform_default.tab} ${palTab === k2 ? platform_default.tabActive : ""}`, onClick: () => setPalTab(k2), children: [
+        return /* @__PURE__ */ jsxs6("button", { className: `${platform_default.tab} ${palTab === k2 ? platform_default.tabActive : ""}`, onClick: () => setPalTab(k2), children: [
           label,
           "\xB7",
           n
         ] }, k2);
       }) }),
-      /* @__PURE__ */ jsxs3("div", { className: platform_default.palette, style: { flex: 1, overflowY: "auto", minHeight: 0 }, children: [
-        palTab === "station" && WORKFLOWS.map((w) => /* @__PURE__ */ jsxs3(
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.palette, style: { flex: 1, overflowY: "auto", minHeight: 0 }, children: [
+        palTab === "station" && WORKFLOWS.map((w) => /* @__PURE__ */ jsxs6(
           "div",
           {
             draggable: true,
@@ -1191,12 +1444,12 @@ function Studio({ workspaceId }) {
             onClick: () => setPicked((p) => p ? null : { kind: "station", id: w.id }),
             className: `${platform_default.palItem} ${picked?.kind === "station" && picked.id === w.id ? platform_default.palPick : ""} ${st.stations.includes(w.id) ? platform_default.palUsed : ""}`,
             children: [
-              /* @__PURE__ */ jsxs3("b", { children: [
+              /* @__PURE__ */ jsxs6("b", { children: [
                 w.id,
                 " ",
                 w.name
               ] }),
-              /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+              /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
                 w.seats.join(","),
                 " \uFF5C ",
                 w.tier,
@@ -1207,9 +1460,9 @@ function Studio({ workspaceId }) {
           },
           w.id
         )),
-        palTab === "seat" && seatGroups.map((g2) => /* @__PURE__ */ jsxs3("div", { children: [
-          /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { margin: "6px 0 3px" }, children: GROUP_NAME[g2] || g2 }),
-          SEATS.filter((x) => x.role === g2).map((x) => /* @__PURE__ */ jsxs3(
+        palTab === "seat" && seatGroups.map((g2) => /* @__PURE__ */ jsxs6("div", { children: [
+          /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { margin: "6px 0 3px" }, children: GROUP_NAME[g2] || g2 }),
+          SEATS.filter((x) => x.role === g2).map((x) => /* @__PURE__ */ jsxs6(
             "div",
             {
               draggable: true,
@@ -1217,8 +1470,8 @@ function Studio({ workspaceId }) {
               onClick: () => setPicked((p) => p && p.kind === "seat" && p.id === x.id ? null : { kind: "seat", id: x.id }),
               className: `${platform_default.palItem} ${picked?.kind === "seat" && picked?.id === x.id ? platform_default.palPick : ""}`,
               children: [
-                /* @__PURE__ */ jsx3("b", { children: x.id }),
-                /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+                /* @__PURE__ */ jsx6("b", { children: x.id }),
+                /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
                   x.name,
                   " \uFF5C ",
                   x.tier,
@@ -1230,7 +1483,7 @@ function Studio({ workspaceId }) {
             x.id
           ))
         ] }, g2)),
-        palTab === "skill" && SKILLS.map((x) => /* @__PURE__ */ jsxs3(
+        palTab === "skill" && SKILLS.map((x) => /* @__PURE__ */ jsxs6(
           "div",
           {
             draggable: true,
@@ -1238,8 +1491,8 @@ function Studio({ workspaceId }) {
             onClick: () => setPicked((p) => p && p.kind === "skill" && p.id === x.id ? null : { kind: "skill", id: x.id }),
             className: `${platform_default.palItem} ${picked?.kind === "skill" && picked?.id === x.id ? platform_default.palPick : ""}`,
             children: [
-              /* @__PURE__ */ jsx3("b", { children: x.name }),
-              /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+              /* @__PURE__ */ jsx6("b", { children: x.name }),
+              /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
                 x.id,
                 " \uFF5C ",
                 x.station.join("/"),
@@ -1250,7 +1503,7 @@ function Studio({ workspaceId }) {
           },
           x.id
         )),
-        palTab === "know" && KNOWS.map((x) => /* @__PURE__ */ jsxs3(
+        palTab === "know" && KNOWS.map((x) => /* @__PURE__ */ jsxs6(
           "div",
           {
             draggable: true,
@@ -1258,8 +1511,8 @@ function Studio({ workspaceId }) {
             onClick: () => setPicked((p) => p && p.kind === "know" && p.id === x.id ? null : { kind: "know", id: x.id }),
             className: `${platform_default.palItem} ${picked?.kind === "know" && picked?.id === x.id ? platform_default.palPick : ""}`,
             children: [
-              /* @__PURE__ */ jsx3("b", { children: x.name }),
-              /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+              /* @__PURE__ */ jsx6("b", { children: x.name }),
+              /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
                 x.id,
                 "@",
                 x.version,
@@ -1270,7 +1523,7 @@ function Studio({ workspaceId }) {
           },
           x.id
         )),
-        palTab === "tool" && TOOLS.map((x) => /* @__PURE__ */ jsxs3(
+        palTab === "tool" && TOOLS.map((x) => /* @__PURE__ */ jsxs6(
           "div",
           {
             draggable: true,
@@ -1278,64 +1531,64 @@ function Studio({ workspaceId }) {
             onClick: () => setPicked((p) => p && p.kind === "tool" && p.id === x.id ? null : { kind: "tool", id: x.id }),
             className: `${platform_default.palItem} ${picked?.kind === "tool" && picked?.id === x.id ? platform_default.palPick : ""}`,
             children: [
-              /* @__PURE__ */ jsxs3("b", { children: [
+              /* @__PURE__ */ jsxs6("b", { children: [
                 x.id,
                 " ",
                 x.name
               ] }),
-              /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: x.use })
+              /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: x.use })
             ]
           },
           x.id
         ))
       ] })
     ] }),
-    /* @__PURE__ */ jsxs3("div", { style: { display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }, children: [
-      /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { padding: 10 }, children: [
-        /* @__PURE__ */ jsxs3("div", { className: platform_default.inputRow, style: { padding: 0, flexWrap: "wrap" }, children: [
-          /* @__PURE__ */ jsx3("input", { className: platform_default.inp, style: { minWidth: 130 }, value: st.task || "", placeholder: "\u4EFB\u52A1\u540D", onChange: (e) => {
+    /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.inputRow, style: { padding: 0, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ jsx6("input", { className: platform_default.inp, style: { minWidth: 130 }, value: st.task || "", placeholder: "\u4EFB\u52A1\u540D", onChange: (e) => {
             st.task = e.target.value || null;
             commit();
           } }),
-          /* @__PURE__ */ jsx3("input", { className: platform_default.inp, style: { width: 76 }, type: "number", value: P.tables, placeholder: "\u8868\u6570", onChange: (e) => setP("tables", Number(e.target.value) || 0) }),
-          /* @__PURE__ */ jsxs3("select", { className: platform_default.inp, value: P.domain || "", onChange: (e) => setP("domain", e.target.value || null), children: [
-            /* @__PURE__ */ jsx3("option", { value: "", children: "\u57DF\u2026" }),
-            DOMAINS.map((d) => /* @__PURE__ */ jsx3("option", { value: d, children: d }, d))
+          /* @__PURE__ */ jsx6("input", { className: platform_default.inp, style: { width: 76 }, type: "number", value: P.tables, placeholder: "\u8868\u6570", onChange: (e) => setP("tables", Number(e.target.value) || 0) }),
+          /* @__PURE__ */ jsxs6("select", { className: platform_default.inp, value: P.domain || "", onChange: (e) => setP("domain", e.target.value || null), children: [
+            /* @__PURE__ */ jsx6("option", { value: "", children: "\u57DF\u2026" }),
+            DOMAINS.map((d) => /* @__PURE__ */ jsx6("option", { value: d, children: d }, d))
           ] }),
-          /* @__PURE__ */ jsx3("input", { className: platform_default.inp, style: { width: 60 }, type: "number", value: P.shards, min: 1, title: "\u5206\u7247", onChange: (e) => setP("shards", Number(e.target.value) || 1) }),
-          /* @__PURE__ */ jsx3("input", { className: platform_default.inp, style: { width: 130 }, type: "date", value: P.deadline || "", onChange: (e) => setP("deadline", e.target.value || null) }),
-          Object.keys(SCENARIOS).map((s) => /* @__PURE__ */ jsx3("button", { className: platform_default.qbtn, onClick: () => applyScenario(s), children: s }, s)),
-          /* @__PURE__ */ jsx3("button", { className: platform_default.qbtn, onClick: reset, children: "\u6E05\u7A7A" })
+          /* @__PURE__ */ jsx6("input", { className: platform_default.inp, style: { width: 60 }, type: "number", value: P.shards, min: 1, title: "\u5206\u7247", onChange: (e) => setP("shards", Number(e.target.value) || 1) }),
+          /* @__PURE__ */ jsx6("input", { className: platform_default.inp, style: { width: 130 }, type: "date", value: P.deadline || "", onChange: (e) => setP("deadline", e.target.value || null) }),
+          Object.keys(SCENARIOS).map((s) => /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => applyScenario(s), children: s }, s)),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: reset, children: "\u6E05\u7A7A" })
         ] }),
-        /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { marginTop: 4 }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { marginTop: 4 }, children: [
           picked ? `\u5DF2\u62FE\u53D6\uFF1A${picked.kind === "station" ? "\u5DE5\u5E8F " : ""}${picked.id} \u2014\u2014 \u62D6\u5230\u76EE\u6807\u6216\u70B9\u51FB\u69FD\u4F4D\u653E\u7F6E` : '\u62D6"\u5DE5\u5E8F\u6A21\u677F"\u5165\u4E0B\u65B9\u753B\u5E03\u5EFA\u7AD9\uFF1B\u518D\u62D6 \u5E2D\u4F4D/\u6280\u80FD/\u77E5\u8BC6/\u5DE5\u5177 \u5230\u7AD9\u70B9\u69FD\u4F4D',
           " \uFF5C K19 \u4F30\u7A97 ",
           est.total_h,
           "h"
         ] })
       ] }),
-      /* @__PURE__ */ jsx3(
+      /* @__PURE__ */ jsx6(
         "div",
         {
           className: `${platform_default.card} ${platform_default.canvas} ${platform_default.scroll}`,
           onDragOver: (e) => e.preventDefault(),
           onDrop: (e) => dropOn(e),
-          children: st.stations.length === 0 ? /* @__PURE__ */ jsx3("div", { className: platform_default.canvasEmpty, children: "\u753B\u5E03\u4E3A\u7A7A \u2014\u2014 \u4ECE\u5DE6\u4FA7\u62D6\u4E00\u5F20\u5DE5\u5E8F\u6A21\u677F\u5230\u8FD9\u91CC\uFF08\u6216\u70B9\u51FB\u5B83\u518D\u70B9\u753B\u5E03\uFF09" }) : st.stations.map((sid) => {
+          children: st.stations.length === 0 ? /* @__PURE__ */ jsx6("div", { className: platform_default.canvasEmpty, children: "\u753B\u5E03\u4E3A\u7A7A \u2014\u2014 \u4ECE\u5DE6\u4FA7\u62D6\u4E00\u5F20\u5DE5\u5E8F\u6A21\u677F\u5230\u8FD9\u91CC\uFF08\u6216\u70B9\u51FB\u5B83\u518D\u70B9\u753B\u5E03\uFF09" }) : st.stations.map((sid) => {
             const w = WORKFLOWS.find((x) => x.id === sid);
             const b = st.bind[sid];
             const cf = confOf(st, sid);
-            return /* @__PURE__ */ jsxs3("div", { className: platform_default.stCard, children: [
-              /* @__PURE__ */ jsxs3("div", { className: platform_default.stHead, children: [
-                /* @__PURE__ */ jsxs3("b", { style: { color: "#37e05a" }, children: [
+            return /* @__PURE__ */ jsxs6("div", { className: platform_default.stCard, children: [
+              /* @__PURE__ */ jsxs6("div", { className: platform_default.stHead, children: [
+                /* @__PURE__ */ jsxs6("b", { style: { color: "#37e05a" }, children: [
                   sid,
                   " ",
                   w.name
                 ] }),
-                /* @__PURE__ */ jsx3("span", { className: platform_default.confBadge, style: { background: confColor(cf.c) }, children: cf.label }),
-                /* @__PURE__ */ jsx3("span", { style: { marginLeft: "auto" } }),
-                /* @__PURE__ */ jsx3("button", { className: platform_default.xbtn, onClick: () => delStation(sid), children: "\u2715" })
+                /* @__PURE__ */ jsx6("span", { className: platform_default.confBadge, style: { background: confColor(cf.c) }, children: cf.label }),
+                /* @__PURE__ */ jsx6("span", { style: { marginLeft: "auto" } }),
+                /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, onClick: () => delStation(sid), children: "\u2715" })
               ] }),
-              /* @__PURE__ */ jsx3("div", { className: platform_default.slotRow, children: [["seat", "\u5E2D\u4F4D"], ["skill", "\u6280\u80FD"], ["know", "\u77E5\u8BC6"], ["tool", "\u5DE5\u5177"]].map(([kind, label]) => /* @__PURE__ */ jsxs3(
+              /* @__PURE__ */ jsx6("div", { className: platform_default.slotRow, children: [["seat", "\u5E2D\u4F4D"], ["skill", "\u6280\u80FD"], ["know", "\u77E5\u8BC6"], ["tool", "\u5DE5\u5177"]].map(([kind, label]) => /* @__PURE__ */ jsxs6(
                 "div",
                 {
                   className: `${platform_default.slot} ${hover === sid + kind ? platform_default.slotHot : ""}`,
@@ -1350,13 +1603,13 @@ function Studio({ workspaceId }) {
                   },
                   onClick: () => slotClick(sid, kind),
                   children: [
-                    /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
+                    /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
                       label,
                       "+"
                     ] }),
-                    (kind === "seat" ? b.seats.map((x) => ({ id: x, t: x })) : kind === "skill" ? b.skills.map((x) => ({ id: x, t: SKILL_MAP[x]?.name || x })) : kind === "know" ? b.knowledge.map((k2) => ({ id: k2.id, t: `${k2.id}@${k2.version || "?"}` })) : b.tools.map((x) => ({ id: x, t: x }))).map((chip) => /* @__PURE__ */ jsxs3("span", { className: platform_default.chipB, children: [
-                      /* @__PURE__ */ jsx3("span", { onClick: (e) => e.stopPropagation(), children: chip.t }),
-                      /* @__PURE__ */ jsx3("button", { className: platform_default.xbtn, style: { padding: "0 2px" }, onClick: (e) => {
+                    (kind === "seat" ? b.seats.map((x) => ({ id: x, t: x })) : kind === "skill" ? b.skills.map((x) => ({ id: x, t: SKILL_MAP[x]?.name || x })) : kind === "know" ? b.knowledge.map((k2) => ({ id: k2.id, t: `${k2.id}@${k2.version || "?"}` })) : b.tools.map((x) => ({ id: x, t: x }))).map((chip) => /* @__PURE__ */ jsxs6("span", { className: platform_default.chipB, children: [
+                      /* @__PURE__ */ jsx6("span", { onClick: (e) => e.stopPropagation(), children: chip.t }),
+                      /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, style: { padding: "0 2px" }, onClick: (e) => {
                         e.stopPropagation();
                         unbind(sid, kind, chip.id);
                       }, children: "\u2715" })
@@ -1365,7 +1618,7 @@ function Studio({ workspaceId }) {
                 },
                 kind
               )) }),
-              /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 10 }, children: [
+              /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: [
                 "\u89C4\u5219\u951A: ",
                 b.rules.slice(0, 3).join(";") || "\u2014",
                 " \uFF5C \u6863: ",
@@ -1376,33 +1629,33 @@ function Studio({ workspaceId }) {
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs3("div", { className: `${platform_default.scroll}`, style: { overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }, children: [
-      /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { padding: 10 }, children: [
-        /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, style: { marginBottom: 6 }, children: [
+    /* @__PURE__ */ jsxs6("div", { className: `${platform_default.scroll}`, style: { overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }, children: [
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { marginBottom: 6 }, children: [
           "\u9A8C\u8BC1 ",
-          /* @__PURE__ */ jsxs3("span", { style: { color: v.percent === 100 ? "#37e05a" : "#ffc94d" }, children: [
+          /* @__PURE__ */ jsxs6("span", { style: { color: v.percent === 100 ? "#37e05a" : "#ffc94d" }, children: [
             v.percent,
             "%\uFF08",
             v.passed,
             "/8\uFF09"
           ] })
         ] }),
-        v.gates.map((g2) => /* @__PURE__ */ jsxs3("div", { style: { fontSize: 10.5, padding: "3px 0", borderBottom: "1px dashed #1c2b23" }, children: [
+        v.gates.map((g2) => /* @__PURE__ */ jsxs6("div", { style: { fontSize: 10.5, padding: "3px 0", borderBottom: "1px dashed #1c2b23" }, children: [
           g2.pass ? "\u2705" : "\u274C",
           " ",
-          /* @__PURE__ */ jsx3("b", { children: g2.id }),
+          /* @__PURE__ */ jsx6("b", { children: g2.id }),
           " ",
-          /* @__PURE__ */ jsx3("span", { className: platform_default.dim, children: g2.detail })
+          /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: g2.detail })
         ] }, g2.id))
       ] }),
-      /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { padding: 10 }, children: [
-        /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
-          /* @__PURE__ */ jsx3("button", { className: platform_default.qbtn, onClick: () => setSim(simulate(st)), children: "\u25B6 \u6C99\u76D8" }),
-          /* @__PURE__ */ jsx3("button", { className: platform_default.qbtn, onClick: () => {
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
+        /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => setSim(simulate(st)), children: "\u25B6 \u6C99\u76D8" }),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => {
             const m = buildManifest(st);
             setMf(m.md);
           }, children: "\u{1F4C4} \u6D3E\u53D1\u5355" }),
-          /* @__PURE__ */ jsx3(
+          /* @__PURE__ */ jsx6(
             "button",
             {
               className: platform_default.qbtn,
@@ -1413,8 +1666,8 @@ function Studio({ workspaceId }) {
             }
           )
         ] }),
-        sim ? /* @__PURE__ */ jsxs3("div", { style: { marginTop: 8, fontSize: 11 }, children: [
-          /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, children: [
+        sim ? /* @__PURE__ */ jsxs6("div", { style: { marginTop: 8, fontSize: 11 }, children: [
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, children: [
             "\u4F30\u7A97 ",
             sim.window.total_h,
             "h \uFF5C K19\u5B9E\u6D4B\u5E26 ",
@@ -1423,297 +1676,127 @@ function Studio({ workspaceId }) {
             sim.baseline.high_h,
             "h"
           ] }),
-          sim.problems.map((p) => /* @__PURE__ */ jsxs3("div", { children: [
+          sim.problems.map((p) => /* @__PURE__ */ jsxs6("div", { children: [
             p.level === "red" ? "\u{1F534}" : "\u{1F7E1}",
             " ",
             p.id,
             " ",
             p.title
           ] }, p.id)),
-          !sim.problems.length && /* @__PURE__ */ jsx3("div", { style: { color: "#37e05a" }, children: "\u2705 \u65E0\u9884\u6D4B\u95EE\u9898" })
+          !sim.problems.length && /* @__PURE__ */ jsx6("div", { style: { color: "#37e05a" }, children: "\u2705 \u65E0\u9884\u6D4B\u95EE\u9898" })
         ] }) : null
       ] }),
-      mf ? /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { padding: 10 }, children: [
-        /* @__PURE__ */ jsx3("div", { className: platform_default.cardTitle, style: { marginBottom: 4 }, children: "\u6D3E\u53D1\u5355\u9884\u89C8" }),
-        /* @__PURE__ */ jsx3("div", { style: { fontSize: 9.5, whiteSpace: "pre-wrap", color: "#9fb3a9", maxHeight: 220, overflow: "auto" }, children: mf })
+      mf ? /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
+        /* @__PURE__ */ jsx6("div", { className: platform_default.cardTitle, style: { marginBottom: 4 }, children: "\u6D3E\u53D1\u5355\u9884\u89C8" }),
+        /* @__PURE__ */ jsx6("div", { style: { fontSize: 9.5, whiteSpace: "pre-wrap", color: "#9fb3a9", maxHeight: 220, overflow: "auto" }, children: mf })
       ] }) : null,
-      pubOut ? /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { padding: 10 }, children: [
-        /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, style: { marginBottom: 4 }, children: [
+      pubOut ? /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { marginBottom: 4 }, children: [
           "multica \u547D\u4EE4\uFF08",
           pubOut.split("\n\n").length,
           "\u6761\uFF09"
         ] }),
-        /* @__PURE__ */ jsx3("div", { style: { fontSize: 9, whiteSpace: "pre-wrap", color: "#9fb3a9", maxHeight: 200, overflow: "auto" }, children: pubOut })
+        /* @__PURE__ */ jsx6("div", { style: { fontSize: 9, whiteSpace: "pre-wrap", color: "#9fb3a9", maxHeight: 200, overflow: "auto" }, children: pubOut })
       ] }) : null
     ] })
   ] });
 }
 
 // src/views/Experts.tsx
-import { useState as useState4 } from "react";
-import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+import { useState as useState7 } from "react";
+import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
 function AssistantCenter() {
-  const [cat, setCat] = useState4(ASSISTANT_CATS[1].id);
+  const [cat, setCat] = useState7(ASSISTANT_CATS[1].id);
   const c = ASSISTANT_CATS.find((x) => x.id === cat) || ASSISTANT_CATS[1];
   const renderSeat = (sid) => {
     const s = SEAT_MAP[sid];
     if (!s) return null;
-    return /* @__PURE__ */ jsxs4("div", { className: platform_default.seatCard, children: [
-      /* @__PURE__ */ jsxs4("h4", { children: [
+    return /* @__PURE__ */ jsxs7("div", { className: platform_default.seatCard, children: [
+      /* @__PURE__ */ jsxs7("h4", { children: [
         s.name,
         " ",
-        /* @__PURE__ */ jsx4("span", { className: platform_default.dim, style: { fontSize: 11 }, children: sid })
+        /* @__PURE__ */ jsx7("span", { className: platform_default.dim, style: { fontSize: 11 }, children: sid })
       ] }),
-      /* @__PURE__ */ jsxs4("div", { className: platform_default.kv, children: [
-        /* @__PURE__ */ jsxs4("div", { children: [
-          /* @__PURE__ */ jsx4("b", { children: "\u89D2\u8272" }),
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.kv, children: [
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx7("b", { children: "\u89D2\u8272" }),
           "\uFF1A",
           s.role,
           " \uFF5C ",
-          /* @__PURE__ */ jsx4("b", { children: "\u6A21\u578B\u6863" }),
+          /* @__PURE__ */ jsx7("b", { children: "\u6A21\u578B\u6863" }),
           "\uFF1A",
           s.tier,
           "\uFF08",
           s.model,
           "\uFF09"
         ] }),
-        /* @__PURE__ */ jsxs4("div", { children: [
-          /* @__PURE__ */ jsx4("b", { children: "\u6280\u80FD\u88C5\u5907" }),
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx7("b", { children: "\u6280\u80FD\u88C5\u5907" }),
           "\uFF1A",
           s.skills.length ? s.skills.map((x) => SKILL_MAP[x]?.name || x).join("\u3001") : "\uFF08\u7EAA\u5F8B\u5185\u5316\u4E8E\u6307\u4EE4\uFF09"
         ] }),
-        /* @__PURE__ */ jsxs4("div", { children: [
-          /* @__PURE__ */ jsx4("b", { children: "\u5EA6\u91CF\u53E3\u5F84" }),
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx7("b", { children: "\u5EA6\u91CF\u53E3\u5F84" }),
           "\uFF1A",
           s.role === "\u8D28\u68C0" ? "FAIL\u9003\u9038\u7387/\u62BD\u68C0\u226525%" : s.role === "\u6307\u6325" ? "\u88C1\u51B3\u541E\u5410/\u6D3E\u53D1\u67E5\u91CD\u56DB\u5143\u7EC4" : "\u4EA4\u4ED8\u81EA\u8BC1\u5168\u7EFF\u7387"
         ] })
       ] }),
-      /* @__PURE__ */ jsxs4("div", { className: platform_default.boundary, children: [
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.boundary, children: [
         "\u804C\u8D23\u8FB9\u754C\uFF1A",
         s.role === "\u8D28\u68C0" ? "\u53EA\u9A8C\u8D27\u4E0D\u751F\u4EA7\uFF08\u4E0D\u9002\u7528\uFF1A\u6539\u4EA7\u7269\u2192\u4FEE\u590D\uFF09" : s.role === "\u6307\u6325" ? "\u53EA\u8C03\u5EA6\u4E0D\u4EB2\u81EA\u6539\u4EA7\u7269\uFF08\u4E0D\u9002\u7528\uFF1A\u6267\u884C\u2192\u5206\u5DE5\u52A9\u7406\uFF09" : s.role === "\u4FEE\u590D" ? "\u53EA\u6539\u8981\u6C42\u6539\u7684\uFF08\u4E0D\u9002\u7528\uFF1A\u5224\u5B9A\u2192\u8D28\u68C0\uFF09" : "\u6309\u6D3E\u53D1\u4EE4\u6267\u884C\uFF08\u4E0D\u9002\u7528\uFF1A\u8C03\u5EA6\u2192\u7BA1\u7406\u52A9\u7406\uFF09"
       ] })
     ] }, sid);
   };
-  return /* @__PURE__ */ jsxs4("div", { className: platform_default.resGrid, style: { height: "100%" }, children: [
-    /* @__PURE__ */ jsxs4("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
-      ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsxs4("div", { className: `${platform_default.groupItem} ${x.id === cat ? platform_default.groupItemActive : ""}`, onClick: () => setCat(x.id), children: [
-        /* @__PURE__ */ jsx4("div", { style: { fontWeight: 600 }, children: x.name }),
-        /* @__PURE__ */ jsx4("div", { className: platform_default.dim, children: x.seats.length ? `${x.seats.length} \u5E2D` : "\u6682\u65E0\u5E2D\u4F4D\xB7\u9884\u7559" })
+  return /* @__PURE__ */ jsxs7("div", { className: platform_default.resGrid, style: { height: "100%" }, children: [
+    /* @__PURE__ */ jsxs7("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
+      ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsxs7("div", { className: `${platform_default.groupItem} ${x.id === cat ? platform_default.groupItemActive : ""}`, onClick: () => setCat(x.id), children: [
+        /* @__PURE__ */ jsx7("div", { style: { fontWeight: 600 }, children: x.name }),
+        /* @__PURE__ */ jsx7("div", { className: platform_default.dim, children: x.seats.length ? `${x.seats.length} \u5E2D` : "\u6682\u65E0\u5E2D\u4F4D\xB7\u9884\u7559" })
       ] }, x.id)),
-      /* @__PURE__ */ jsx4("div", { className: platform_default.dim, style: { padding: "8px 2px" }, children: "\u4E09\u7C7B\u52A9\u7406\uFF1A\u4E1A\u52A1\uFF08\u9884\u7559\uFF09\xB7 \u7BA1\u7406\uFF08\u6307\u6325\u7EC4\uFF09\xB7 \u5206\u5DE5\uFF08\u5176\u4F59\u5168\u5E2D\uFF09" })
+      /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { padding: "8px 2px" }, children: "\u4E09\u7C7B\u52A9\u7406\uFF1A\u4E1A\u52A1\uFF08\u9884\u7559\uFF09\xB7 \u7BA1\u7406\uFF08\u6307\u6325\u7EC4\uFF09\xB7 \u5206\u5DE5\uFF08\u5176\u4F59\u5168\u5E2D\uFF09" })
     ] }),
-    /* @__PURE__ */ jsxs4("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
-      /* @__PURE__ */ jsx4("div", { className: platform_default.card, style: { marginBottom: 8 }, children: /* @__PURE__ */ jsxs4("div", { className: platform_default.cardTitle, children: [
+    /* @__PURE__ */ jsxs7("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
+      /* @__PURE__ */ jsx7("div", { className: platform_default.card, style: { marginBottom: 8 }, children: /* @__PURE__ */ jsxs7("div", { className: platform_default.cardTitle, children: [
         c.name,
-        /* @__PURE__ */ jsx4("span", { className: platform_default.dim, children: c.note })
+        /* @__PURE__ */ jsx7("span", { className: platform_default.dim, children: c.note })
       ] }) }),
-      c.id === "biz" ? /* @__PURE__ */ jsxs4("div", { className: platform_default.card, style: { textAlign: "center", padding: 40 }, children: [
-        /* @__PURE__ */ jsx4("div", { style: { fontSize: 30, marginBottom: 8 }, children: "\u{1F5C4}\uFE0F" }),
-        /* @__PURE__ */ jsx4("div", { style: { color: "#7ef0b0", fontWeight: 700, marginBottom: 6 }, children: "\u4E1A\u52A1\u52A9\u7406 \xB7 \u6682\u65E0\u5E2D\u4F4D" }),
-        /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, children: [
+      c.id === "biz" ? /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { textAlign: "center", padding: 40 }, children: [
+        /* @__PURE__ */ jsx7("div", { style: { fontSize: 30, marginBottom: 8 }, children: "\u{1F5C4}\uFE0F" }),
+        /* @__PURE__ */ jsx7("div", { style: { color: "#7ef0b0", fontWeight: 700, marginBottom: 6 }, children: "\u4E1A\u52A1\u52A9\u7406 \xB7 \u6682\u65E0\u5E2D\u4F4D" }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.dim, children: [
           "\u9884\u7559\u6269\u5C55\u4F4D\uFF1A\u9762\u5411\u4E1A\u52A1\u4FA7\u8BC9\u6C42\uFF08\u9700\u6C42\u53D7\u7406/\u4E1A\u52A1\u95EE\u7B54/\u5BA3\u8D2F\u6750\u6599\uFF09\u7684\u52A9\u7406\u5E2D\u4F4D\u3002",
-          /* @__PURE__ */ jsx4("br", {}),
+          /* @__PURE__ */ jsx7("br", {}),
           "\u5F53\u524D\u4F53\u7CFB\u4E1A\u52A1\u4FA7\u8BC9\u6C42\u7ECF Mika \u524D\u53F0\u5206\u62E3\u540E\u7531\u7BA1\u7406\u52A9\u7406\u8C03\u5EA6\u5206\u5DE5\u52A9\u7406\u627F\u63A5\u3002"
         ] })
-      ] }) : c.subgroups ? c.subgroups.map((sg) => /* @__PURE__ */ jsxs4("div", { style: { marginBottom: 12 }, children: [
-        /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, style: { margin: "0 0 8px", letterSpacing: 1 }, children: [
+      ] }) : c.subgroups ? c.subgroups.map((sg) => /* @__PURE__ */ jsxs7("div", { style: { marginBottom: 12 }, children: [
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.dim, style: { margin: "0 0 8px", letterSpacing: 1 }, children: [
           sg.name,
           " \xB7 ",
           sg.seats.length,
           "\u5E2D"
         ] }),
-        /* @__PURE__ */ jsx4("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: sg.seats.map(renderSeat) })
-      ] }, sg.name)) : /* @__PURE__ */ jsx4("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: c.seats.map(renderSeat) })
-    ] })
-  ] });
-}
-
-// src/views/SkillMarket.tsx
-import { useState as useState5 } from "react";
-import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
-var FIVE_EL = (id) => {
-  const s = SKILL_MAP[id];
-  return [
-    ["\u89E6\u53D1\u8BCD\u8DEF\u7531", `description=\u529F\u80FD\u5B9A\u4E49+\u89E6\u53D1\u573A\u666F+\u8D1F\u89E6\u53D1(NOT for ...) \u4E09\u6BB5\u5F0F \u22641024\u5B57\u7B26\uFF1B\u89E6\u53D1\u76EE\u6807\u91CF\u5316\uFF1A10-20\u6761\u5E94\u89E6\u53D1\u67E5\u8BE2\u81EA\u52A8\u52A0\u8F7D\u7387\u226590%`],
-    ["\u4E09\u5C42token\u7ECF\u6D4E", `L1 metadata(50-100tok)\u542F\u52A8\u5373\u8F7D \u2192 L2 SKILL.md\u6B63\u6587(<5000tok)\u6FC0\u6D3B\u624D\u8F7D \u2192 L3 references\u6309\u9700\u5BFC\u822A`],
-    ["\u4F9D\u8D56\u58F0\u660E", `frontmatter: source/version/owner + compatibility + \u81EA\u68C0\u547D\u4EE4(doctor\u4E09\u4EF6\u5957)\uFF1B\u8DEF\u5F84\u7528{baseDir}`],
-    ["\u7248\u672C\u517C\u5BB9", `\u7248\u672C\u53F7+\u6539\u524D\u5907\u4EFD\uFF1B\u5347\u7EA7\u56DE\u5F52\u57FA\u7EBF=\u8001\u7248\u672C\u800C\u975E"\u6CA1\u6280\u80FD"\uFF1B\u5FEB\u7167\u56DE\u6EDA snapshots/`],
-    ["\u6743\u9650\u8FB9\u754C", `\u7981\u5C16\u62EC\u53F7\u9632\u6CE8\u5165\uFF1B\u5165\u5E93\u56DB\u9053\u95E8=\u9759\u6001\u68C0\u67E5\u2192\u8BED\u4E49\u5BA1\u2192\u6C99\u7BB1\u8DD1\u2192\u6743\u9650\u5B9A\u7EA7(T1-T4\u4FE1\u4EFB\u5C42\u7EA7)`]
-  ];
-};
-function SkillMarket() {
-  const [d, setD] = useState5("D0");
-  const dom = SKILL_DOMAINS.find((x) => x.id === d) || SKILL_DOMAINS[0];
-  return /* @__PURE__ */ jsxs5("div", { style: { height: "100%", display: "flex", flexDirection: "column", gap: 10 }, children: [
-    /* @__PURE__ */ jsxs5("div", { className: platform_default.card, children: [
-      /* @__PURE__ */ jsxs5("div", { className: platform_default.cardTitle, children: [
-        "11 \u5206\u57DF\u8DEF\u7531\u5165\u53E3",
-        /* @__PURE__ */ jsx5("span", { className: platform_default.dim, children: '\u4E24\u7EA7\u5BFB\u5740\uFF1A\u628A"18\u4E2A\u6280\u80FD\u7684\u9009\u62E9\u9898"\u964D\u4E3A"11\u4E2A\u5305+\u80FD\u529B\u5361"\uFF0812C\uFF09' })
-      ] }),
-      /* @__PURE__ */ jsx5("div", { className: platform_default.row, children: SKILL_DOMAINS.map((x) => /* @__PURE__ */ jsxs5("div", { className: `${platform_default.domTile} ${x.id === d ? platform_default.domTileActive : ""}`, onClick: () => setD(x.id), style: { minWidth: 130 }, children: [
-        /* @__PURE__ */ jsxs5("div", { style: { fontWeight: 600 }, children: [
-          x.id,
-          " ",
-          x.name
-        ] }),
-        /* @__PURE__ */ jsx5("div", { className: platform_default.dim, children: x.skills.length ? `${x.skills.length}\u5F20\u80FD\u529B\u5361` : x.note })
-      ] }, x.id)) })
-    ] }),
-    /* @__PURE__ */ jsx5("div", { className: platform_default.scroll, style: { overflowY: "auto", flex: 1 }, children: /* @__PURE__ */ jsxs5("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }, children: [
-      dom.skills.map((id) => {
-        const s = SKILL_MAP[id];
-        if (!s) return null;
-        return /* @__PURE__ */ jsxs5("div", { className: platform_default.skillCard, children: [
-          /* @__PURE__ */ jsxs5("h4", { style: { color: "#37e05a", fontSize: 13 }, children: [
-            s.name,
-            " ",
-            /* @__PURE__ */ jsx5("span", { className: platform_default.dim, style: { fontSize: 11 }, children: id })
-          ] }),
-          /* @__PURE__ */ jsxs5("div", { className: platform_default.kv, children: [
-            /* @__PURE__ */ jsxs5("div", { children: [
-              /* @__PURE__ */ jsx5("b", { children: "\u7AD9\u70B9" }),
-              "\uFF1A",
-              s.station.join("/"),
-              " \uFF5C ",
-              /* @__PURE__ */ jsx5("b", { children: "\u8F93\u51FA\u5951\u7EA6" }),
-              "\uFF1A",
-              s.out
-            ] }),
-            /* @__PURE__ */ jsxs5("div", { children: [
-              /* @__PURE__ */ jsx5("b", { children: "\u5F62\u6001" }),
-              "\uFF1A",
-              /* @__PURE__ */ jsx5("span", { className: platform_default.tag, children: FORM_OF[id] || "SKILL\u5305" }),
-              " ",
-              /* @__PURE__ */ jsx5("span", { className: `${platform_default.tag} ${platform_default.tagC}`, children: "\u81EA\u5EFA\u3014\u4E8B\u5B9E\u3015" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx5("div", { className: platform_default.fiveEl, children: FIVE_EL(id).map(([k2, v]) => /* @__PURE__ */ jsxs5("div", { style: { padding: "1px 0" }, children: [
-            /* @__PURE__ */ jsx5("b", { style: { color: "#9fd8ab" }, children: k2 }),
-            "\uFF1A",
-            v
-          ] }, k2)) })
-        ] }, id);
-      }),
-      !dom.skills.length ? /* @__PURE__ */ jsx5("div", { className: platform_default.card, children: /* @__PURE__ */ jsx5("div", { className: platform_default.dim, children: "\u672C\u57DF\u9884\u7559\u2014\u2014\u5BF9\u6807 OPT \u5168\u57DF\u80FD\u529B\u9762\uFF0C\u6309\u75DB\u57DF\u6E10\u8FDB\u5F00\u901A\uFF0812A \u88C1\u51B33\uFF1A\u5148 meta/quality/mount \u4E09\u6761\uFF09" }) }) : null
-    ] }) })
-  ] });
-}
-
-// src/views/Knowledge.tsx
-import { useState as useState6 } from "react";
-import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
-function Knowledge() {
-  const [l, setL] = useState6("L1");
-  const layer = KNOW_LAYERS.find((x) => x.id === l) || KNOW_LAYERS[0];
-  const [sel, setSel] = useState6("K16");
-  const [tab, setTab] = useState6("\u76EE\u5F55");
-  const k2 = sel ? KNOW_MAP[sel] : null;
-  return /* @__PURE__ */ jsxs6("div", { style: { height: "100%", display: "flex", flexDirection: "column", gap: 10 }, children: [
-    /* @__PURE__ */ jsxs6("div", { className: platform_default.card, children: [
-      /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, children: [
-        "\u77E5\u8BC6\u5E93\u4E09\u5C42 \xB7 \u5065\u5EB7\u5EA6\u4E09\u6307\u6807",
-        /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u8986\u76D6\u2248\u7CBE\u5EFA+\u805A\u5408\uFF0C\u79C1\u57DF\u53E6\u8BA1\uFF1B\u6CBB\u7406\u5E73\u53F0\u5148\u6CBB\u7406\u81EA\u5DF1\u7684\u77E5\u8BC6\uFF0812D\uFF09" })
-      ] }),
-      /* @__PURE__ */ jsxs6("div", { className: platform_default.row, style: { marginBottom: 8 }, children: [
-        KNOW_LAYERS.map((x) => /* @__PURE__ */ jsxs6("div", { className: `${platform_default.domTile} ${x.id === l ? platform_default.domTileActive : ""}`, onClick: () => setL(x.id), style: { minWidth: 180 }, children: [
-          /* @__PURE__ */ jsxs6("div", { style: { fontWeight: 600 }, children: [
-            x.name,
-            " ",
-            /* @__PURE__ */ jsxs6("span", { className: platform_default.dim, children: [
-              x.knowIds.length,
-              "\u5E93"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx6("div", { className: platform_default.dim, children: x.desc })
-        ] }, x.id)),
-        KNOW_HEALTH.map((h) => /* @__PURE__ */ jsxs6("div", { className: platform_default.health, style: { minWidth: 130 }, children: [
-          /* @__PURE__ */ jsx6("div", { className: platform_default.v, children: h.value }),
-          /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, children: [
-            h.id,
-            "\uFF08\u8B66\u6212",
-            h.line,
-            "\uFF09"
-          ] })
-        ] }, h.id))
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxs6("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { flex: 1, overflow: "auto" }, children: [
-      /* @__PURE__ */ jsxs6("table", { className: platform_default.kTable, children: [
-        /* @__PURE__ */ jsx6("thead", { children: /* @__PURE__ */ jsxs6("tr", { children: [
-          /* @__PURE__ */ jsx6("th", { children: "\u5E93" }),
-          /* @__PURE__ */ jsx6("th", { children: "\u5C42\u7EA7" }),
-          /* @__PURE__ */ jsx6("th", { children: "\u7248\u672C\uFF08\u653E\u884C\u7248\uFF09" }),
-          /* @__PURE__ */ jsx6("th", { children: "\u6D3B\u6027" }),
-          /* @__PURE__ */ jsx6("th", { children: "\u65F6\u6548\u7387" }),
-          /* @__PURE__ */ jsx6("th", { children: "\u7A7A\u5E93" }),
-          /* @__PURE__ */ jsx6("th", { children: "Owner" })
-        ] }) }),
-        /* @__PURE__ */ jsx6("tbody", { children: layer.knowIds.map((id) => {
-          const k3 = KNOW_MAP[id];
-          return /* @__PURE__ */ jsxs6("tr", { style: { cursor: "pointer", background: sel === id ? "#14261c" : void 0 }, onClick: () => setSel(id), children: [
-            /* @__PURE__ */ jsxs6("td", { children: [
-              /* @__PURE__ */ jsx6("b", { style: { color: "#9fd8ab" }, children: id }),
-              " ",
-              k3?.name
-            ] }),
-            /* @__PURE__ */ jsx6("td", { children: /* @__PURE__ */ jsx6("span", { className: platform_default.layerPill, style: { background: layer.id === "L1" ? "#37e05a" : layer.id === "L2" ? "#4dd7ff" : "#b48cff", color: "#04140a" }, children: layer.id }) }),
-            /* @__PURE__ */ jsx6("td", { children: k3?.version }),
-            /* @__PURE__ */ jsx6("td", { style: { color: "#37e05a" }, children: "\u2713 \u8FD190\u5929\u6709\u5F15\u7528" }),
-            /* @__PURE__ */ jsx6("td", { style: { color: "#37e05a" }, children: "0\u843D\u540E" }),
-            /* @__PURE__ */ jsx6("td", { style: { color: "#37e05a" }, children: "\u2014" }),
-            /* @__PURE__ */ jsx6("td", { className: platform_default.dim, children: layer.id === "L3" ? "\u5BA2\u6237+FDE" : "\u5E73\u53F0\u77E5\u8BC6\u5DE5\u7A0B" })
-          ] }, id);
-        }) })
-      ] }),
-      k2 ? /* @__PURE__ */ jsxs6("div", { style: { marginTop: 12 }, children: [
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.tabs, children: [
-          ["\u76EE\u5F55", "\u5F15\u7528\u5173\u7CFB", "\u4EFB\u52A1\u8DB3\u8FF9"].map((t) => /* @__PURE__ */ jsx6("button", { className: `${platform_default.tab} ${tab === t ? platform_default.tabActive : ""}`, onClick: () => setTab(t), children: t }, t)),
-          /* @__PURE__ */ jsxs6("span", { className: platform_default.dim, style: { marginLeft: 8, alignSelf: "center" }, children: [
-            k2.id,
-            " ",
-            k2.name,
-            " \xB7 ",
-            k2.scale
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.kv, children: [
-          tab === "\u76EE\u5F55" ? /* @__PURE__ */ jsxs6("div", { children: [
-            "\u7AE0\u8282\u7EA7\u5BFC\u822A\uFF08",
-            k2.scale,
-            "\uFF09\u2014\u2014\u7ED3\u6784\u5316\u68C0\u7D22+RAG\uFF1BDCMM\u7248\u672C\u8BD5\u7EB8\u4F4D\uFF1A\u951A\u5B9A\u6807\u51C6\u7248\u672C\u53F7+\u751F\u6548\u65E5\u671F+\u8DDD\u73B0\u884C\u7248\u5DEE\u8DDD"
-          ] }) : null,
-          tab === "\u5F15\u7528\u5173\u7CFB" ? /* @__PURE__ */ jsxs6("div", { children: [
-            "\u88AB\u5F15\u7528\u4E13\u5BB6\uFF1A",
-            k2.id === "K16" ? "logic-modeler/object-matcher/mount-matcher\uFF08\u5224\u5B9A\u9762\u5168\u5E2D\uFF09" : "\u6309\u57DF\u5206\u5E2D",
-            "\uFF1B\u88AB\u5F15\u7528\u6280\u80FD\uFF1A",
-            k2.id === "K18" ? "bdc-template-filling/bdc-official-rules-digest" : "\u6309\u7AD9\u70B9",
-            "\u2014\u2014\u53CC\u5411\u94FE\u63A5"
-          ] }) : null,
-          tab === "\u4EFB\u52A1\u8DB3\u8FF9" ? /* @__PURE__ */ jsx6("div", { children: "\u51FA\u73B0\u5728\u4EFB\u52A1\uFF1A2.1-2.9\u6279\u5168\u90E8\u6302\u8F7D\u6279 \xB7 \u5143\u6570\u636E\u8865\u5168\u4E13\u9879 \xB7 \u6CBF\u88AD\u901A\u9053\u590D\u7528\u6E05\u5355\uFF08\u4EFB\u52A1\u7EA7\u4E09\u5143\u5F15\u7528\u95ED\u73AF\uFF0C12D\uFF09" }) : null
-        ] })
-      ] }) : null
+        /* @__PURE__ */ jsx7("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: sg.seats.map(renderSeat) })
+      ] }, sg.name)) : /* @__PURE__ */ jsx7("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: c.seats.map(renderSeat) })
     ] })
   ] });
 }
 
 // src/panels/console.tsx
-import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
+import { jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
 var NAV = [
   { id: "dash", icon: "\u{1F4CA}", label: "\u9A7E\u9A76\u8231", sub: "\u4F53\u7CFB\u5065\u5EB7\xB7\u4E09\u8272\u5206\u6D41" },
-  { id: "tasks", icon: "\u{1F4CB}", label: "\u4EFB\u52A1\u4E2D\u5FC3", sub: "13\u6001\xB7CLI\u5BA1\u8BA1\u7EBF" },
   { id: "orchest", icon: "\u{1F39B}", label: "\u7F16\u6392\u753B\u5E03", sub: "\u62D6\u62FD\u7F16\u6392\xB7\u5B9E\u65F6\u9A8C\u8BC1" },
   { id: "experts", icon: "\u{1F465}", label: "\u52A9\u7406\u4E2D\u5FC3", sub: `\u4E1A\u52A1\xB7\u7BA1\u7406\xB7\u5206\u5DE5` },
-  { id: "skills", icon: "\u{1F9E9}", label: "\u6280\u80FD\u5E02\u573A", sub: "11\u57DF\u5165\u53E3\xB7\u80FD\u529B\u5361" },
-  { id: "knowledge", icon: "\u{1F4DA}", label: "\u77E5\u8BC6\u5E93", sub: "\u4E09\u5C42\xB7\u5065\u5EB7\u5EA6" }
+  { id: "capability", icon: "\u{1F9F0}", label: "\u80FD\u529B\u4E2D\u5FC3", sub: "\u80FD\u529B\xB7\u77E5\u8BC6\xB7\u4EFB\u52A1\xB7\u6A21\u578B" }
 ];
 function ConsolePanel(_props) {
-  const [view, setView] = useState7("dash");
-  return /* @__PURE__ */ jsxs7("div", { className: platform_default.app, style: { height: "100vh" }, children: [
-    /* @__PURE__ */ jsxs7("div", { className: platform_default.topbar, children: [
-      /* @__PURE__ */ jsx7("span", { className: platform_default.brand, children: "\u25C6 \u6570\u636E\u5DE5\u4F5C\u53F0" }),
-      /* @__PURE__ */ jsx7("span", { className: platform_default.topdim, children: "\u777F\u6CBBOPT\u63A8\u7406\u7248\u8BBE\u8BA1 \xD7 \u81EA\u5BB6\u4F53\u7CFB\u6D3B\u6837\u672C" }),
-      /* @__PURE__ */ jsxs7("div", { className: platform_default.topRight, children: [
-        /* @__PURE__ */ jsxs7("span", { className: platform_default.pill, children: [
+  const [view, setView] = useState8("dash");
+  return /* @__PURE__ */ jsxs8("div", { className: platform_default.app, style: { height: "100vh" }, children: [
+    /* @__PURE__ */ jsxs8("div", { className: platform_default.topbar, children: [
+      /* @__PURE__ */ jsx8("span", { className: platform_default.brand, children: "\u25C6 \u6570\u636E\u5DE5\u4F5C\u53F0" }),
+      /* @__PURE__ */ jsx8("span", { className: platform_default.topdim, children: "\u777F\u6CBBOPT\u63A8\u7406\u7248\u8BBE\u8BA1 \xD7 \u81EA\u5BB6\u4F53\u7CFB\u6D3B\u6837\u672C" }),
+      /* @__PURE__ */ jsxs8("div", { className: platform_default.topRight, children: [
+        /* @__PURE__ */ jsxs8("span", { className: platform_default.pill, children: [
           REG_SUM.seats,
           "\u5E2D \xB7 ",
           REG_SUM.skills,
@@ -1725,37 +1808,35 @@ function ConsolePanel(_props) {
           REG_SUM.stations,
           "\u5DE5\u5E8F"
         ] }),
-        /* @__PURE__ */ jsx7("span", { className: platform_default.pill, children: "\u89C4\u5219\u951A K16@commit \xB7 \u65AD\u8A00\u951A K18@A0" })
+        /* @__PURE__ */ jsx8("span", { className: platform_default.pill, children: "\u89C4\u5219\u951A K16@commit \xB7 \u65AD\u8A00\u951A K18@A0" })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: platform_default.mainBody, children: [
-      /* @__PURE__ */ jsxs7("nav", { className: platform_default.nav, children: [
-        /* @__PURE__ */ jsx7("div", { className: platform_default.navSub, children: "\u5E73\u53F0\u6A21\u5757" }),
-        NAV.map((n) => /* @__PURE__ */ jsxs7("button", { className: `${platform_default.navItem} ${view === n.id ? platform_default.navItemActive : ""}`, onClick: () => setView(n.id), children: [
-          /* @__PURE__ */ jsx7("span", { className: platform_default.navIcon, children: n.icon }),
-          /* @__PURE__ */ jsxs7("span", { children: [
-            /* @__PURE__ */ jsx7("div", { children: n.label }),
-            /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 10 }, children: n.sub })
+    /* @__PURE__ */ jsxs8("div", { className: platform_default.mainBody, children: [
+      /* @__PURE__ */ jsxs8("nav", { className: platform_default.nav, children: [
+        /* @__PURE__ */ jsx8("div", { className: platform_default.navSub, children: "\u5E73\u53F0\u6A21\u5757" }),
+        NAV.map((n) => /* @__PURE__ */ jsxs8("button", { className: `${platform_default.navItem} ${view === n.id ? platform_default.navItemActive : ""}`, onClick: () => setView(n.id), children: [
+          /* @__PURE__ */ jsx8("span", { className: platform_default.navIcon, children: n.icon }),
+          /* @__PURE__ */ jsxs8("span", { children: [
+            /* @__PURE__ */ jsx8("div", { children: n.label }),
+            /* @__PURE__ */ jsx8("div", { className: platform_default.dim, style: { fontSize: 10 }, children: n.sub })
           ] })
         ] }, n.id)),
-        /* @__PURE__ */ jsx7("div", { className: platform_default.navSub, style: { marginTop: "auto" }, children: "\u8BBE\u8BA1\u5F8B" }),
-        /* @__PURE__ */ jsxs7("div", { className: platform_default.dim, style: { fontSize: 10, padding: "0 10px 6px" }, children: [
+        /* @__PURE__ */ jsx8("div", { className: platform_default.navSub, style: { marginTop: "auto" }, children: "\u8BBE\u8BA1\u5F8B" }),
+        /* @__PURE__ */ jsxs8("div", { className: platform_default.dim, style: { fontSize: 10, padding: "0 10px 6px" }, children: [
           "\u8D44\u6E90\u7981\u6B62\u5E73\u94FA\xB7\u4E24\u7EA7\u5BFB\u5740",
-          /* @__PURE__ */ jsx7("br", {}),
+          /* @__PURE__ */ jsx8("br", {}),
           "\u4EBA\u53EA\u770B\u4E09\u7C7B\u5361\xB7\u4E09\u8272\u5206\u6D41",
-          /* @__PURE__ */ jsx7("br", {}),
+          /* @__PURE__ */ jsx8("br", {}),
           "\u4EA4\u4ED8\u5FC5\u7ECF\u4EBA\u786E\u8BA4\u62C5\u8D23",
-          /* @__PURE__ */ jsx7("br", {}),
+          /* @__PURE__ */ jsx8("br", {}),
           "trace_id \u7B2C\u4E00\u5929\u5C31\u6709"
         ] })
       ] }),
-      /* @__PURE__ */ jsxs7("main", { className: `${platform_default.main} ${platform_default.scroll}`, children: [
-        view === "dash" ? /* @__PURE__ */ jsx7(Dashboard, { workspaceId: _props.workspaceId }) : null,
-        view === "tasks" ? /* @__PURE__ */ jsx7(TaskCenter, {}) : null,
-        view === "orchest" ? /* @__PURE__ */ jsx7(Studio, { workspaceId: _props.workspaceId }) : null,
-        view === "experts" ? /* @__PURE__ */ jsx7(AssistantCenter, {}) : null,
-        view === "skills" ? /* @__PURE__ */ jsx7(SkillMarket, {}) : null,
-        view === "knowledge" ? /* @__PURE__ */ jsx7(Knowledge, {}) : null
+      /* @__PURE__ */ jsxs8("main", { className: `${platform_default.main} ${platform_default.scroll}`, children: [
+        view === "dash" ? /* @__PURE__ */ jsx8(Dashboard, { workspaceId: _props.workspaceId }) : null,
+        view === "orchest" ? /* @__PURE__ */ jsx8(Studio, { workspaceId: _props.workspaceId }) : null,
+        view === "experts" ? /* @__PURE__ */ jsx8(AssistantCenter, {}) : null,
+        view === "capability" ? /* @__PURE__ */ jsx8(CapabilityCenter, { workspaceId: _props.workspaceId }) : null
       ] })
     ] })
   ] });

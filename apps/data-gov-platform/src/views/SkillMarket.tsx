@@ -20,7 +20,7 @@ export default function SkillMarket() {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div className={styles.card}>
-        <div className={styles.cardTitle}>11 分域路由入口<span className={styles.dim}>两级寻址：把"18个技能的选择题"降为"11个包+能力卡"（12C）</span></div>
+        <div className={styles.cardTitle}>能力库 · 11 分域路由入口<span className={styles.dim}>两级寻址：把"18个技能的选择题"降为"11个包+能力卡"（12C）</span></div>
         <div className={styles.row}>
           {SKILL_DOMAINS.map(x => (
             <div key={x.id} className={`${styles.domTile} ${x.id === d ? styles.domTileActive : ''}`} onClick={() => setD(x.id)} style={{ minWidth: 130 }}>
