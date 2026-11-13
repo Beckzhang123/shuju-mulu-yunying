@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import styles from '../libs/platform.module.css';
-import { nlToCmds, parseCmdLine, buildDrawHostPrompt, parseHostDrawJson, DRAW_CLI_HELP, parseGenDiagram, layoutComplete } from '../libs/drawcmd.ts';
+import { nlToCmds, parseCmdLine, DRAW_CLI_HELP, parseGenDiagram, layoutComplete, isAgentIntent, agentProtocol } from '../libs/drawcmd.ts';
 import type { DrawCmd } from '../libs/drawcmd.ts';
 
 // ---------------- 数据模型 ----------------
@@ -723,10 +723,46 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
   };
   // ---- 聊天状态与发送 ----
   const [chat, setChat] = useState<{ role: 'u' | 'a' | 'sys'; text: string }[]>([
-    { role: 'a', text: '🎨 对话成图：描述你要的流程，AI 理解后把完整图画上画布。\n· 点【🧠发给AI】：把需求送进宿主对话，与 AI 自由讨论/补充/修正；AI 画好写入同步文件后，这里自动（或点🔄）把完整图渲染上画布\n· 也可直接把完整图JSON {"title","nodes","edges"} 粘进本框回车\n· 细节微调仍可用命令：加/连/删/改/移（help 查表）' },
+    { role: 'a', text: '🎨 直接说话就行：描述你要的流程（如"画一个造房子的流程"），AI 会跟你聊清楚需求，再把完整图画上画布；有疑问直接问（"造房子要哪些流程"）。\n微调可敲命令：/加 菱形 xxx、/连 A 到 B（help 查表）；也可粘贴完整图JSON。' },
   ]);
   const [ctext, setCtext] = useState('');
   const pushC = (m: { role: 'u' | 'a' | 'sys'; text: string }) => setChat(cs => [...cs, m].slice(-120));
+  // ---- v5.3 真·大模型对话桥：chat.send 直达专职智能体，回复经文件回声 ----
+  const CONV_KEY = `dgp-diagram-conv-${workspaceId || 'default'}`;
+  const REPLY_PATH = 'apps/data-gov-platform/示例图/画布对话.fdraw.json';
+  const pendingRef = useRef(false);
+  const lastTsRef = useRef<string>(localStorage.getItem(`dgp-diagram-replyts-${workspaceId || 'default'}`) || '');
+  const sendToAgent = (t: string) => {
+    const bridge = (globalThis as unknown as { __KNODO_API__?: { chat?: { send?: (s: string, o?: Record<string, unknown>) => void } } }).__KNODO_API__;
+    if (!bridge?.chat?.send) { pushC({ role: 'sys', text: '当前环境无宿主对话桥（预览态）——请到工作空间对话里找助手说明需求，并让它写 示例图/画布同步.fdraw.json，再点🔄成图。' }); return; }
+    const convId = localStorage.getItem(CONV_KEY) || undefined;
+    const msg = (convId ? '' : agentProtocol() + '\n\n') + '用户：' + t;
+    bridge.chat.send(msg, {
+      conversationId: convId,
+      onConversationCreated: (id: string) => { try { localStorage.setItem(CONV_KEY, id); } catch { /* */ } },
+    });
+    pendingRef.current = true;
+    pushC({ role: 'sys', text: 'AI 思考中…' });
+  };
+  const pollReply = async () => {
+    try {
+      const r = await fetch(`/api/v1/workspaces/${workspaceId || 'default'}/files/content?filePath=${encodeURIComponent(REPLY_PATH)}`, { credentials: 'include' });
+      if (!r.ok) return;
+      const o = JSON.parse(await r.text());
+      const ts = String(o.ts || '');
+      if (!ts || ts === lastTsRef.current) return;
+      lastTsRef.current = ts;
+      try { localStorage.setItem(`dgp-diagram-replyts-${workspaceId || 'default'}`, ts); } catch { /* */ }
+      const reply = String(o.reply || '');
+      if (!reply) return;
+      setChat(cs => {
+        let out = cs;
+        if (pendingRef.current) { pendingRef.current = false; out = out.filter(m => !(m.role === 'sys' && m.text === 'AI 思考中…')); }
+        return [...out, { role: 'a' as const, text: reply }].slice(-120);
+      });
+      if (o.diagramReady) syncNow(true);
+    } catch { /* */ }
+  };
   const sendChat = () => {
     const t = ctext.trim();
     if (!t) return;
@@ -734,40 +770,15 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
     pushC({ role: 'u', text: t });
     try {
       if (t === 'help') { pushC({ role: 'a', text: DRAW_CLI_HELP }); return; }
-      if (t.startsWith('{')) {
-        if (/"nodes"\s*:/.test(t)) { renderComplete(t); return; }
-        const { cmds, summary } = parseHostDrawJson(t);
-        const res = applyCmds(cmds);
-        pushC({ role: 'a', text: (summary ? summary + '\n' : '') + res.join('\n') });
-        return;
-      }
+      if (t.startsWith('{') && /"nodes"\s*:/.test(t)) { renderComplete(t); return; }
+      if (isAgentIntent(t)) { sendToAgent(t); return; }
       const reply = t.startsWith('/')
         ? { cmds: t.split('\n').map(l => parseCmdLine(l)).filter((c): c is DrawCmd => !!c && c !== 'help'), summary: 'CLI 直执', unknown: [] as string[] }
         : nlToCmds(t);
-      if (!reply.cmds.length) { pushC({ role: 'a', text: '没听懂。可用动词：加/连/删/改/移/清空；help 看命令表；或 🧠宿主AI 代驾。' }); return; }
+      if (!reply.cmds.length) { sendToAgent(t); return; }
       const res = applyCmds(reply.cmds);
       pushC({ role: 'a', text: `${reply.summary || ''}\n${res.join('\n')}` + (reply.unknown.length ? `\n⚠ 未识别：${reply.unknown.join('；')}` : '') });
     } catch (e) { pushC({ role: 'a', text: `⚠ ${(e as Error).message}` }); }
-  };
-  const askHost = () => {
-    const t = ctext.trim();
-    if (!t) return;
-    setCtext('');
-    pushC({ role: 'u', text: t });
-    const bridge = (globalThis as unknown as { __KNODO_API__?: { chat?: { fill?: (s: string) => void } } }).__KNODO_API__;
-    const prompt = [
-      '【画布成图】' + t,
-      '',
-      '（你是流程图设计师，与用户对话澄清需求；理解完整后生成整图并【写入工作区文件】apps/data-gov-platform/示例图/画布同步.fdraw.json，格式：',
-      '{"title":"...","nodes":[{"id":"N1","shape":"...","text":"..."}],"edges":[{"from":"N1","to":"N2","label":"..."}]}',
-      'shape 只能取：terminator(开始/结束)/process/decision(判定)/data/document/predefined/preparation/manual/database/note；分支标签写在 edge.label；坐标可省略（画布自动布局）；小改动可直接把整图JSON贴给用户回对话框。写完文件后告诉用户：已生成，回画布点🔄同步成图。）',
-    ].join('\n');
-    if (bridge?.chat?.fill) {
-      bridge.chat.fill(prompt);
-      pushC({ role: 'sys', text: '🧠 需求已填入右侧宿主对话 → 点发送，与 AI 自由讨论；AI 写好同步文件后这里会自动上画布（也可点 🔄 立即同步）' });
-    } else {
-      pushC({ role: 'sys', text: '预览态无宿主桥。请把需求发给工作区AI助手，并让它写入：\napps/data-gov-platform/示例图/画布同步.fdraw.json\n然后点 🔄 同步成图。' });
-    }
   };
   // ---- v5.2 对话成图：同步文件拉取 → 整图渲染 ----
   const SYNC_PATH = 'apps/data-gov-platform/示例图/画布同步.fdraw.json';
@@ -803,8 +814,9 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
     } catch (e) { if (!silent) pushC({ role: 'sys', text: `⚠ 拉取失败: ${(e as Error).message}` }); }
   };
   useEffect(() => {
-    const t = setInterval(() => { syncNow(true); }, 6000);
-    return () => clearInterval(t);
+    const a = setInterval(() => { pollReply(); }, 2500);
+    const b = setInterval(() => { syncNow(true); }, 6000);
+    return () => { clearInterval(a); clearInterval(b); };
   }, []);
 
   return (
@@ -999,10 +1011,9 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
               : <div key={i} className={m.role === 'sys' ? styles.cpSys : styles.cpAI} style={{ maxWidth: '100%' }}>{m.text}</div>)}
           </div>
           <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
-            <input className={styles.cpInp} style={{ flex: 1 }} value={ctext} placeholder="描述你要的流程（点🧠发给AI成图）；微调可敲命令 ／ help"
+            <input className={styles.cpInp} style={{ flex: 1 }} value={ctext} placeholder="直接说话：画一个造房子的流程 ／ 追问 ／ /命令微调"
               onChange={e => setCtext(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendChat(); }} />
-            <button className={styles.cpChip} onClick={askHost} title="把需求送进宿主AI对话（理解·澄清·成图写入同步文件）">🧠发给AI</button>
-            <button className={styles.cpChip} onClick={() => syncNow(false)} title="从 示例图/画布同步.fdraw.json 拉取AI画好的完整图">🔄同步成图</button>
+            <button className={styles.cpChip} onClick={() => syncNow(false)} title="从 示例图/画布同步.fdraw.json 立即拉取AI画好的完整图">🔄成图</button>
             <button className={styles.cpSend} onClick={sendChat}>发送</button>
           </div>
         </div>

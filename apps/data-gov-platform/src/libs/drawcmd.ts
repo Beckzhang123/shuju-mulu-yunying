@@ -228,3 +228,24 @@ export function layoutComplete(nodes: { id: string; x?: number; y?: number }[], 
   for (const n of nodes) if (typeof n.x === 'number' && typeof n.y === 'number') pos[n.id] = { x: n.x, y: n.y };
   return pos;
 }
+
+// ---------------- v5.3 意图路由：整图/咨询/闲聊 → 交给大模型；明确编辑命令 → CLI ----------------
+const CLI_VERB = /^(\/|help$)|^(加|添加|新增|画一个|连|连接|连线|删|删除|移除|去掉|移|移动|改|修改|清空|撤销|重做|示例)/;
+export function isAgentIntent(t: string): boolean {
+  const x = t.trim();
+  if (x.startsWith('{')) return false;          // 整图JSON直渲染
+  if (x.startsWith('/')) return false;          // / 前缀强制CLI
+  if (/(流程图|流程|架构图|示意图|拓扑图|思维导图|哪些|什么|怎么|为什么|如何)/.test(x)) return true; // 整图/咨询 → 大模型
+  if (CLI_VERB.test(x)) return false;           // 明确编辑命令 → CLI
+  return true;                                   // 拿不准也交大模型（宁可对话不蠢）
+}
+// 首轮注入给智能体的协作协议（每轮覆盖写回复文件；成图写同步文件）
+export function agentProtocol(): string {
+  return [
+    '【你是"数据工作台·任务中心"画布AI，正在与用户对话成图。协议：】',
+    '1) 每轮回复前，先把给用户的话写入工作区文件 apps/data-gov-platform/示例图/画布对话.fdraw.json（覆盖，UTF-8，严格JSON：{"reply":"给用户的话(口语短句)","status":"thinking|done","diagramReady":false,"ts":"ISO时间戳"}）——先写文件再在对话里说同样内容。',
+    '2) 需求不清楚就追问（一次最多2问，口语化）；搞清楚后生成完整流程图并写入 apps/data-gov-platform/示例图/画布同步.fdraw.json（覆盖，格式 {"title":"...","nodes":[{"id":"N1","shape":"process","text":"..."}],"edges":[{"from":"N1","to":"N2","label":"..."}]}；shape∈terminator/process/decision/data/document/predefined/preparation/manual/database/note；分支语义用decision+edge.label；坐标省略由画布自动布局），写完把对话文件更新为 diagramReady:true 并告诉用户"已上画布"。',
+    '3) 用户后续微调诉求（加节点/改字/连线）也由你改同步文件重发整图。',
+    '4) 全程中文、简短、不许输出代码给用户。',
+  ].join('\n');
+}
