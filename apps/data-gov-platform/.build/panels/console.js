@@ -2821,7 +2821,7 @@ async function llmTranslate(text, ctx2, cfg) {
     const res = await fetch(cfg.endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {} },
-      body: JSON.stringify({ model: cfg.model || "default", temperature: 0.2, messages: msgs })
+      body: JSON.stringify({ model: cfg.model || "default", temperature: 0.2, max_tokens: 8e3, messages: msgs })
     });
     if (!res.ok) throw new Error(`\u7F51\u5173HTTP ${res.status}`);
     const data = await res.json();
@@ -2870,6 +2870,26 @@ async function translate(text, ctx2, cfg) {
     }
   }
   return ruleTranslate(text, ctx2);
+}
+function buildHostPrompt(text, ctx2) {
+  return sysPrompt(ctx2) + "\n\n## \u7528\u6237\u539F\u8BDD\n" + text + "\n\n\uFF08\u4F60\u662F\u5BBF\u4E3BAI\u4EE3\u9A7E\uFF1A\u6309\u8F93\u51FA\u5951\u7EA6\u53EA\u8F93\u51FA\u4E00\u4E2AJSON\u5BF9\u8C61\uFF0C\u4E0D\u8981\u8F93\u51FA\u5176\u4ED6\u6587\u5B57\uFF09";
+}
+function parseHostJson(raw, ctx2) {
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("\u7C98\u8D34\u5185\u5BB9\u4E0D\u542BJSON\u5BF9\u8C61");
+  const o = JSON.parse(m[0]);
+  if (!Array.isArray(o.steps)) throw new Error("steps\u4E0D\u662F\u6570\u7EC4");
+  const steps = o.steps;
+  const errs = parseValidate(steps, ctx2);
+  if (errs.length) throw new Error(`\u6821\u9A8C\u5931\u8D25: ${errs.join(";")}`);
+  return {
+    mode: ctx2.mode === "plan" ? "plan" : o.mode === "plan" ? "plan" : "build",
+    steps,
+    summary: String(o.summary || "\u5BBF\u4E3BAI\u8F6C\u8BD1"),
+    brain: "host",
+    confidence: 0.85,
+    warnings: vaccines(ctx2.st, steps)
+  };
 }
 
 // src/views/StudioCopilot.tsx
@@ -2934,6 +2954,19 @@ function StudioCopilot(props) {
       });
     }
   }, [props.sim]);
+  const askHost = () => {
+    const t = text.trim();
+    if (!t) return;
+    const prompt = buildHostPrompt(t, { st, ws, mode, selSid: props.selSid });
+    const bridge = globalThis.__KNODO_API__;
+    if (bridge?.chat?.fill) {
+      bridge.chat.fill(prompt);
+      push({ id: mid(), role: "sys", text: "\u{1F9E0} \u5DF2\u628A\u8F6C\u8BD1\u4EFB\u52A1\u586B\u5165\u53F3\u4FA7\u5BBF\u4E3B\u5BF9\u8BDD\uFF08\u81EA\u5E26\u8F93\u51FA\u5951\u7EA6+\u5F53\u524D\u753B\u5E03\u4E0A\u4E0B\u6587\uFF09\u2192 \u70B9\u53D1\u9001\uFF1B\u5BBF\u4E3BAI\u56DE\u590D\u540E\uFF0C\u628A\u5176\u4E2D\u7684 JSON \u6574\u6BB5\u590D\u5236\u8D34\u56DE\u672C\u8F93\u5165\u6846\u56DE\u8F66\uFF0C\u5373\u8D70\u6821\u9A8C\u2192\u75AB\u82D7\u2192diff\u2192\u843D\u56FE" });
+    } else {
+      push({ id: mid(), role: "sys", text: "\u672A\u68C0\u6D4B\u5230\u5BBF\u4E3B\u5BF9\u8BDD\u6865\uFF08\u9884\u89C8\u6001\uFF09\u2014\u2014\u628A\u4E0B\u9762\u63D0\u793A\u8BCD\u53D1\u7ED9\u4EFB\u610FAI\uFF0C\u56DE\u8D34JSON\u540C\u6837\u751F\u6548\uFF1A\n" + prompt });
+    }
+    setText("");
+  };
   const send = async () => {
     const t = text.trim();
     if (!t || busy) return;
@@ -2941,8 +2974,8 @@ function StudioCopilot(props) {
     setBusy(true);
     push({ id: mid(), role: "user", text: t });
     try {
-      const reply = await translate(t, { st, ws, mode, selSid: props.selSid }, cfg.endpoint ? cfg : null);
-      const out = [{ id: mid(), role: "ai", text: reply.summary, brain: reply.brain === "llm" ? "LLM" : "\u5185\u7F6E", conf: reply.confidence, warnings: reply.warnings, fallbackNote: reply.fallbackNote }];
+      const reply = t.startsWith("{") ? parseHostJson(t, { st, ws, mode, selSid: props.selSid }) : await translate(t, { st, ws, mode, selSid: props.selSid }, cfg.endpoint ? cfg : null);
+      const out = [{ id: mid(), role: "ai", text: reply.summary, brain: reply.brain === "llm" ? "LLM" : reply.brain === "host" ? "\u5BBF\u4E3BAI" : "\u5185\u7F6E", conf: reply.confidence, warnings: reply.warnings, fallbackNote: reply.fallbackNote }];
       const asks = reply.steps.filter((s) => s.kind === "ask");
       const wantsSim = reply.steps.some((s) => s.kind === "simulate");
       const wantsPub = reply.steps.some((s) => s.kind === "publish");
@@ -2959,7 +2992,7 @@ function StudioCopilot(props) {
       if (wantsSim) setTimeout(onRunSim, 60);
       if (wantsPub) raisePublishCard();
     } catch (e) {
-      push({ id: mid(), role: "sys", text: `\u26A0 \u8F6C\u8BD1\u5F02\u5E38: ${e.message}` });
+      push({ id: mid(), role: "sys", text: `\u26A0 ${t.startsWith("{") ? "JSON\u89E3\u6790" : "\u8F6C\u8BD1"}\u5F02\u5E38: ${e.message}` });
     } finally {
       setBusy(false);
     }
@@ -3126,7 +3159,7 @@ function StudioCopilot(props) {
       ] })
     ] }),
     showCfg ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpCfg, children: [
-      /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u53CC\u6A21\u5927\u8111\uFF1A\u9ED8\u8BA4\u5185\u7F6E\u786E\u5B9A\u6027\u8F6C\u8BD1\uFF08\u79BB\u7EBF\u53EF\u7528\uFF09\uFF1B\u914D\u7F6E\u7F51\u5173\u540E\u8D70 LLM\uFF08OpenAI \u517C\u5BB9 /chat/completions\uFF09\uFF0C\u5931\u8D25\u81EA\u52A8\u56DE\u9000\u3002key \u4EC5\u5B58\u672C\u7A7A\u95F4 localStorage\uFF0C\u4E0D\u56DE\u663E\u3002" }),
+      /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u4E09\u79CD\u5927\u8111\uFF1A\u2460\u5185\u7F6E\u6587\u6CD5\uFF08\u9ED8\u8BA4\uFF0C\u79BB\u7EBF\uFF09\uFF1B\u2461\u7F51\u5173\u76F4\u8FDE\uFF08OpenAI\u517C\u5BB9\uFF0C\u9700\u7AEF\u70B9\u5141\u8BB8\u6D4F\u89C8\u5668CORS\u2014\u2014\u767E\u4E3D\u7F51\u5173 llm-gateway.belle.net.cn \u5B9E\u6D4B\u670D\u52A1\u7AEF200\u4F46\u65E0ACAO\u5934\uFF0C\u6D4F\u89C8\u5668\u76F4\u8FDE\u4F1A\u88AB\u62E6\u5E76\u81EA\u52A8\u56DE\u9000\u5185\u7F6E\uFF09\uFF1B\u2462\u{1F9E0}\u5BBF\u4E3BAI\u4EE3\u9A7E\uFF08\u514Dkey\u514DCORS\uFF0C\u63A8\u8350\uFF09\u3002key \u4EC5\u5B58\u672C\u7A7A\u95F4 localStorage\uFF0C\u4E0D\u56DE\u663E\u3002" }),
       /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, placeholder: "\u7F51\u5173\u5730\u5740 https://\u2026/chat/completions", defaultValue: cfg.endpoint, onBlur: (e) => {
         const c = { ...cfg, endpoint: e.target.value.trim() };
         setCfg(c);
@@ -3273,9 +3306,10 @@ function StudioCopilot(props) {
         s.label
       ] }, s.label)) }) : null,
       /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 4 }, children: [
-        /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, style: { flex: 1 }, value: text, placeholder: "\u81EA\u7136\u8BED\u8A00\u5171\u521B\uFF0C\u5982\uFF1A\u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76 \uFF5C @\u5F15\u7528\u8D44\u6E90", onChange: (e) => setText(e.target.value), onKeyDown: (e) => {
+        /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, style: { flex: 1 }, value: text, placeholder: "\u81EA\u7136\u8BED\u8A00\u5171\u521B\uFF0C\u5982\uFF1A\u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76 \uFF5C @\u5F15\u7528\u8D44\u6E90 \uFF5C \u4E5F\u53EF\u76F4\u63A5\u8D34\u5BBF\u4E3BAI\u56DE\u7684JSON", onChange: (e) => setText(e.target.value), onKeyDown: (e) => {
           if (e.key === "Enter") send();
         } }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, title: "\u628A\u8F6C\u8BD1\u4EFB\u52A1\u586B\u7ED9\u5BBF\u4E3BAI\uFF08\u514Dkey\u514DCORS\uFF09\uFF0C\u56DE\u8D34JSON\u843D\u56FE", onClick: askHost, children: "\u{1F9E0}\u5BBF\u4E3BAI" }),
         /* @__PURE__ */ jsx6("button", { className: platform_default.cpSend, onClick: send, disabled: busy, children: busy ? "\u2026" : "\u53D1\u9001" })
       ] })
     ] })

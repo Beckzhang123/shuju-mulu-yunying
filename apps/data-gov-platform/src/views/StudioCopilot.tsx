@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import styles from '../libs/platform.module.css';
 import type { OrchState, PendingCard, Sim } from '../libs/engine.ts';
 import { autoRebind, publish, importFromDsl, inheritLedger, loadLedgers, saveLedger, buildManifest, validate } from '../libs/engine.ts';
-import { translate, applySteps, stepsToLines, loadCfg, saveCfg, maskKey } from '../libs/copilot.ts';
+import { translate, applySteps, stepsToLines, loadCfg, saveCfg, maskKey, buildHostPrompt, parseHostJson } from '../libs/copilot.ts';
 import type { PlanStep, BrainCfg } from '../libs/copilot.ts';
 import { buildSnapshot, emitDsl, dslFileName } from '../libs/dsl.ts';
 import { WF_MAP, SEATS, SKILLS, KNOWS, TOOLS } from '../libs/elements.ts';
@@ -64,14 +64,29 @@ export default function StudioCopilot(props: {
     }
   }, [props.sim]);
 
-  // ---- 发送（通道①：对话→画布，经diff预览） ----
+  // ---- 宿主AI代驾（免key免CORS：外部对话大脑+本地执行API） ----
+  const askHost = () => {
+    const t = text.trim(); if (!t) return;
+    const prompt = buildHostPrompt(t, { st, ws, mode, selSid: props.selSid });
+    const bridge = (globalThis as unknown as { __KNODO_API__?: { chat?: { fill?: (s: string) => void } } }).__KNODO_API__;
+    if (bridge?.chat?.fill) {
+      bridge.chat.fill(prompt);
+      push({ id: mid(), role: 'sys', text: '🧠 已把转译任务填入右侧宿主对话（自带输出契约+当前画布上下文）→ 点发送；宿主AI回复后，把其中的 JSON 整段复制贴回本输入框回车，即走校验→疫苗→diff→落图' });
+    } else {
+      push({ id: mid(), role: 'sys', text: '未检测到宿主对话桥（预览态）——把下面提示词发给任意AI，回贴JSON同样生效：\n' + prompt });
+    }
+    setText('');
+  };
+  // ---- 发送（通道①：对话→画布，经diff预览；也接受宿主AI回贴的JSON） ----
   const send = async () => {
     const t = text.trim(); if (!t || busy) return;
     setText(''); setBusy(true);
     push({ id: mid(), role: 'user', text: t });
     try {
-      const reply = await translate(t, { st, ws, mode, selSid: props.selSid }, cfg.endpoint ? cfg : null);
-      const out: CMsg[] = [{ id: mid(), role: 'ai', text: reply.summary, brain: reply.brain === 'llm' ? 'LLM' : '内置', conf: reply.confidence, warnings: reply.warnings, fallbackNote: reply.fallbackNote }];
+      const reply = t.startsWith('{')
+        ? parseHostJson(t, { st, ws, mode, selSid: props.selSid })
+        : await translate(t, { st, ws, mode, selSid: props.selSid }, cfg.endpoint ? cfg : null);
+      const out: CMsg[] = [{ id: mid(), role: 'ai', text: reply.summary, brain: reply.brain === 'llm' ? 'LLM' : reply.brain === 'host' ? '宿主AI' : '内置', conf: reply.confidence, warnings: reply.warnings, fallbackNote: reply.fallbackNote }];
       const asks = reply.steps.filter(s => s.kind === 'ask') as Extract<PlanStep, { kind: 'ask' }>[];
       const wantsSim = reply.steps.some(s => s.kind === 'simulate');
       const wantsPub = reply.steps.some(s => s.kind === 'publish');
@@ -86,7 +101,7 @@ export default function StudioCopilot(props: {
       if (wantsSim) setTimeout(onRunSim, 60);
       if (wantsPub) raisePublishCard();
     } catch (e) {
-      push({ id: mid(), role: 'sys', text: `⚠ 转译异常: ${(e as Error).message}` });
+      push({ id: mid(), role: 'sys', text: `⚠ ${t.startsWith('{') ? 'JSON解析' : '转译'}异常: ${(e as Error).message}` });
     } finally { setBusy(false); }
   };
   const applyDiff = (m: CMsg) => {
@@ -217,7 +232,7 @@ export default function StudioCopilot(props: {
       </div>
       {showCfg ? (
         <div className={styles.cpCfg}>
-          <div className={styles.dim} style={{ fontSize: 10 }}>双模大脑：默认内置确定性转译（离线可用）；配置网关后走 LLM（OpenAI 兼容 /chat/completions），失败自动回退。key 仅存本空间 localStorage，不回显。</div>
+          <div className={styles.dim} style={{ fontSize: 10 }}>三种大脑：①内置文法（默认，离线）；②网关直连（OpenAI兼容，需端点允许浏览器CORS——百丽网关 llm-gateway.belle.net.cn 实测服务端200但无ACAO头，浏览器直连会被拦并自动回退内置）；③🧠宿主AI代驾（免key免CORS，推荐）。key 仅存本空间 localStorage，不回显。</div>
           <input className={styles.cpInp} placeholder="网关地址 https://…/chat/completions" defaultValue={cfg.endpoint} onBlur={e => { const c = { ...cfg, endpoint: e.target.value.trim() }; setCfg(c); saveCfg(ws, c); }} />
           <input className={styles.cpInp} placeholder="模型名" defaultValue={cfg.model} onBlur={e => { const c = { ...cfg, model: e.target.value.trim() }; setCfg(c); saveCfg(ws, c); }} />
           <input className={styles.cpInp} type="password" placeholder={cfg.apiKey ? maskKey(cfg.apiKey) : 'API Key（留空=用内置大脑）'} onBlur={e => { const v = e.target.value.trim(); if (!v) return; const c = { ...cfg, apiKey: v }; setCfg(c); saveCfg(ws, c); }} />
@@ -337,7 +352,8 @@ export default function StudioCopilot(props: {
           </div>
         ) : null}
         <div style={{ display: 'flex', gap: 4 }}>
-          <input className={styles.cpInp} style={{ flex: 1 }} value={text} placeholder="自然语言共创，如：给S6绑技能 实体合并 ｜ @引用资源" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send(); }} />
+          <input className={styles.cpInp} style={{ flex: 1 }} value={text} placeholder="自然语言共创，如：给S6绑技能 实体合并 ｜ @引用资源 ｜ 也可直接贴宿主AI回的JSON" onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send(); }} />
+          <button className={styles.cpChip} title="把转译任务填给宿主AI（免key免CORS），回贴JSON落图" onClick={askHost}>🧠宿主AI</button>
           <button className={styles.cpSend} onClick={send} disabled={busy}>{busy ? '…' : '发送'}</button>
         </div>
       </div>

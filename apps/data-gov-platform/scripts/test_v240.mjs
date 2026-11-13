@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { emitDsl, parseDsl, buildSnapshot } from '../src/libs/dsl.ts';
 import { newState, validate, simulate, publish, importFromDsl, inheritLedger, stationBind, wfInfo, SCENARIOS, buildManifest } from '../src/libs/engine.ts';
-import { ruleTranslate, parseValidate, applySteps, vaccines } from '../src/libs/copilot.ts';
+import { ruleTranslate, parseValidate, applySteps, vaccines, buildHostPrompt, parseHostJson } from '../src/libs/copilot.ts';
 
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('✅', name); } catch (e) { fail++; console.log('❌', name, '—', e.message); } };
@@ -233,6 +233,23 @@ t('H4 导入不含自建定义的CX节点→拒绝', () => {
   const r = importFromDsl(newState(), bad);
   assert.equal(r.ok, false);
   assert.match(r.error, /不在自建工序表/);
+});
+
+// ---- I. v2.5.2 宿主AI代驾（外部对话大脑+本地执行API） ----
+t('I1 回贴合法JSON→同一校验流水线出diff', () => {
+  const r = parseHostJson('{"mode":"build","steps":[{"kind":"addStation","ids":["S3"]},{"kind":"bind","sid":"S3","slot":"seat","assetId":"qc-auditor"}],"summary":"加站并配席"}', ctx(newState()));
+  assert.equal(r.brain, 'host');
+  assert.equal(r.steps.length, 2);
+  assert.equal(r.confidence, 0.85);
+});
+t('I2 回贴垃圾→报错不落地', () => {
+  assert.throws(() => parseHostJson('宿主AI说：我搞不定', ctx(newState())), /不含JSON/);
+  assert.throws(() => parseHostJson('{"steps":"no"}', ctx(newState())), /steps不是数组/);
+  assert.throws(() => parseHostJson('{"steps":[{"kind":"bind","sid":"S9","slot":"skill","assetId":"nope"}]}', ctx(greenState())), /校验失败/);
+});
+t('I3 代驾提示词自带输出契约+用户原话', () => {
+  const p = buildHostPrompt('来个财务批300表', ctx(newState()));
+  assert.ok(p.includes('输出契约') && p.includes('PlanStep') && p.includes('来个财务批300表') && p.includes('S0'));
 });
 
 console.log(`\n${fail === 0 ? '🎉' : '⚠️'} ${pass} 通过 / ${fail} 失败`);

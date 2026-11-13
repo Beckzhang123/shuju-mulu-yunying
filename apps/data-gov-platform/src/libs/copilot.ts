@@ -361,7 +361,7 @@ export async function llmTranslate(text: string, ctx: BrainCtx, cfg: BrainCfg): 
     const res = await fetch(cfg.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}) },
-      body: JSON.stringify({ model: cfg.model || 'default', temperature: 0.2, messages: msgs }),
+      body: JSON.stringify({ model: cfg.model || 'default', temperature: 0.2, max_tokens: 8000, messages: msgs }),
     });
     if (!res.ok) throw new Error(`网关HTTP ${res.status}`);
     const data = await res.json();
@@ -408,4 +408,25 @@ export async function translate(text: string, ctx: BrainCtx, cfg: BrainCfg | nul
     }
   }
   return ruleTranslate(text, ctx);
+}
+
+// ---------------- v2.5.2: 宿主AI代驾（外部对话大脑+本地执行API；免key免CORS） ----------------
+// 背景：百丽网关 llm-gateway.belle.net.cn 服务端200但无CORS头（OPTIONS 404/POST无ACAO），浏览器直连必被拦；
+// knodo平台无补全API。故走 n8n MCP构建器同款路线：提示词交给宿主AI（平台glm-5.3），JSON贴回走同一校验流水线。
+export function buildHostPrompt(text: string, ctx: BrainCtx): string {
+  return sysPrompt(ctx) + '\n\n## 用户原话\n' + text + '\n\n（你是宿主AI代驾：按输出契约只输出一个JSON对象，不要输出其他文字）';
+}
+export function parseHostJson(raw: string, ctx: BrainCtx): BrainReply {
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('粘贴内容不含JSON对象');
+  const o = JSON.parse(m[0]);
+  if (!Array.isArray(o.steps)) throw new Error('steps不是数组');
+  const steps = o.steps as PlanStep[];
+  const errs = parseValidate(steps, ctx);
+  if (errs.length) throw new Error(`校验失败: ${errs.join(';')}`);
+  return {
+    mode: ctx.mode === 'plan' ? 'plan' : o.mode === 'plan' ? 'plan' : 'build',
+    steps, summary: String(o.summary || '宿主AI转译'), brain: 'host', confidence: 0.85,
+    warnings: vaccines(ctx.st, steps),
+  };
 }
