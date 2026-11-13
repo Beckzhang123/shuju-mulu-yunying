@@ -29,6 +29,303 @@ const nid = (p: string) => `${p}${Date.now().toString(36).slice(-4)}${seq++}`;
 
 function newDiagram(): Diagram { return { title: '未命名流程图', nodes: [], edges: [] }; }
 
+// 内置示例：造导弹流程图（14节点15连线，⇧JSON同款；首开预置/🎁按钮重载）
+const SAMPLE_DIAGRAM: Diagram = {
+ "title": "造导弹流程图",
+ "nodes": [
+  {
+   "id": "N1",
+   "shape": "terminator",
+   "x": 341,
+   "y": 30,
+   "w": 110,
+   "h": 44,
+   "text": "开始",
+   "fill": "#ecfdf5",
+   "stroke": "#6ee7b7",
+   "fontSize": 12
+  },
+  {
+   "id": "N2",
+   "shape": "process",
+   "x": 330,
+   "y": 108,
+   "w": 132,
+   "h": 58,
+   "text": "需求论证\n(作战需求)",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N3",
+   "shape": "process",
+   "x": 330,
+   "y": 196,
+   "w": 132,
+   "h": 58,
+   "text": "方案设计\n(总体/弹道/结构)",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N4",
+   "shape": "decision",
+   "x": 334,
+   "y": 284,
+   "w": 124,
+   "h": 76,
+   "text": "技术评审\n通过?",
+   "fill": "#fffbeb",
+   "stroke": "#f59e0b",
+   "fontSize": 12
+  },
+  {
+   "id": "N5",
+   "shape": "process",
+   "x": 330,
+   "y": 398,
+   "w": 132,
+   "h": 58,
+   "text": "零部件采购\n(发动机/制导/战斗部)",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N6",
+   "shape": "process",
+   "x": 330,
+   "y": 486,
+   "w": 132,
+   "h": 58,
+   "text": "部件制造\n与加工",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N7",
+   "shape": "decision",
+   "x": 334,
+   "y": 574,
+   "w": 124,
+   "h": 76,
+   "text": "来料检验\n合格?",
+   "fill": "#fffbeb",
+   "stroke": "#f59e0b",
+   "fontSize": 12
+  },
+  {
+   "id": "N8",
+   "shape": "process",
+   "x": 330,
+   "y": 696,
+   "w": 132,
+   "h": 58,
+   "text": "总装集成",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N9",
+   "shape": "process",
+   "x": 330,
+   "y": 784,
+   "w": 132,
+   "h": 58,
+   "text": "地面测试\n(电气/环境)",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N10",
+   "shape": "decision",
+   "x": 334,
+   "y": 872,
+   "w": 124,
+   "h": 76,
+   "text": "试飞验证\n通过?",
+   "fill": "#fffbeb",
+   "stroke": "#f59e0b",
+   "fontSize": 12
+  },
+  {
+   "id": "N11",
+   "shape": "process",
+   "x": 560,
+   "y": 884,
+   "w": 132,
+   "h": 58,
+   "text": "返工检修",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N12",
+   "shape": "process",
+   "x": 330,
+   "y": 1006,
+   "w": 132,
+   "h": 58,
+   "text": "质量验收\n(军代表)",
+   "fill": "#ffffff",
+   "stroke": "#64748b",
+   "fontSize": 12
+  },
+  {
+   "id": "N13",
+   "shape": "terminator",
+   "x": 341,
+   "y": 1100,
+   "w": 110,
+   "h": 44,
+   "text": "交付列装",
+   "fill": "#ecfdf5",
+   "stroke": "#6ee7b7",
+   "fontSize": 12
+  },
+  {
+   "id": "N14",
+   "shape": "note",
+   "x": 540,
+   "y": 120,
+   "w": 150,
+   "h": 56,
+   "text": "注：评审/检验节点须\n双签确认（设计+质量）",
+   "fill": "#fef9c3",
+   "stroke": "#eab308",
+   "fontSize": 12
+  }
+ ],
+ "edges": [
+  {
+   "id": "E1",
+   "from": "N1",
+   "to": "N2",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E2",
+   "from": "N2",
+   "to": "N3",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E3",
+   "from": "N3",
+   "to": "N4",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E4",
+   "from": "N4",
+   "to": "N5",
+   "label": "通过",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E5",
+   "from": "N5",
+   "to": "N6",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E6",
+   "from": "N6",
+   "to": "N7",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E7",
+   "from": "N7",
+   "to": "N8",
+   "label": "合格",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E8",
+   "from": "N8",
+   "to": "N9",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E9",
+   "from": "N9",
+   "to": "N10",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E10",
+   "from": "N10",
+   "to": "N12",
+   "label": "通过",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E11",
+   "from": "N12",
+   "to": "N13",
+   "label": "",
+   "style": "straight",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E12",
+   "from": "N4",
+   "to": "N3",
+   "label": "不通过·修改设计",
+   "style": "poly",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E13",
+   "from": "N7",
+   "to": "N5",
+   "label": "不合格·退回",
+   "style": "poly",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E14",
+   "from": "N10",
+   "to": "N11",
+   "label": "不通过",
+   "style": "poly",
+   "color": "#94a3b8"
+  },
+  {
+   "id": "E15",
+   "from": "N11",
+   "to": "N8",
+   "label": "修复后重总装",
+   "style": "poly",
+   "color": "#94a3b8"
+  }
+ ]
+};
+
 // ---------------- 形状渲染 ----------------
 function ShapeBody(props: { n: DNode }) {
   const { n } = props;
@@ -102,7 +399,11 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
   const [marq, setMarq] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 
   useEffect(() => {
-    try { const raw = localStorage.getItem(KEY); if (raw) setD(docRef.current = JSON.parse(raw)); } catch { /* */ }
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) setD(docRef.current = JSON.parse(raw));
+      else { docRef.current = JSON.parse(JSON.stringify(SAMPLE_DIAGRAM)); setD({ ...docRef.current }); persist(); }
+    } catch { /* */ }
   }, [KEY]);
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(docRef.current)); } catch { /* */ } };
   const commit = (snapshot = true) => {
@@ -396,6 +697,7 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
           <label className={styles.qbtn} style={{ cursor: 'pointer' }} title="导入画板JSON">⇧JSON
             <input type="file" accept=".json" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) importJSON(f); e.currentTarget.value = ''; }} />
           </label>
+          <button className={styles.qbtn} title="重载内置示例图（当前画板可撤销找回）" onClick={() => { if (confirm('载入示例图《造导弹流程图》？当前画板可用↩撤销找回')) { setDoc(doc => { doc.title = SAMPLE_DIAGRAM.title; doc.nodes = JSON.parse(JSON.stringify(SAMPLE_DIAGRAM.nodes)); doc.edges = JSON.parse(JSON.stringify(SAMPLE_DIAGRAM.edges)); }); setSel({ nodes: [], edges: [] }); } }}>🎁示例图</button>
           <button className={styles.qbtn} onClick={clearAll}>🧹清空</button>
         </div>
         <div ref={wrapRef} className={styles.fcWrap} style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
