@@ -21,7 +21,10 @@ node --experimental-strip-types scripts/test_v240.mjs
 - localStorage 键前缀 `dgp-`（按 workspaceId 隔离）；网关 key 永不回显完整值
 - DSL 只有 emit↔parse 往返恒等才能加字段（scripts/test_v240.mjs D 组用例守门）
 
-## v4.0 结构速查（ChatCanvas：一个聊天框+一块画布，ProcessOn AI绘图模式）
+## v5.0 结构速查（任务中心=FlowDraw 纯绘图器，ProcessOn能力复刻；推翻令②）
+
+- `src/views/FlowDraw.tsx` ProcessOn式编辑器：左形状库(11形状拖/点)｜中工具条(撤销重做/缩放/适应/网格/对齐同宽同高/复制粘贴副本删除/导出SVG·JSON·导入)+画布(拖动/四锚点连线/直线折线/框选Shift多选/右键菜单/双击改字/16px网格吸附)｜右属性面板(文字/形状/填充/边框/字号/宽高/线型/颜色)；独立画板文档 `dgp-diagram-${ws}` 自带undo栈(40步)
+- `src/views/Studio.tsx` 薄壳 → FlowDraw；v2.x-v4.x 编排组件(StudioCopilot/FlowCanvas/PackEditor/engine八门等)已不被任务中心引用，留库待后续清理
 
 - `src/libs/registry.ts` 活动注册表（工序/席位/技能/知识/工具/模型/场景/红线/域全数据化；百丽包=默认预装；mutateReg 即改即生效；包JSON导入导出）
 - 引擎/大脑/视图一律经 `reg()` 取数，**禁止直接 import elements.ts**（它只是预装包数据）；八门领域规则由工序特征标志驱动（dual/qaGate/needAssert/wantsDomainPack/finalManual/assertAnchor/phase）

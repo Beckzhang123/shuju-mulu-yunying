@@ -1,5 +1,5 @@
 // src/panels/console.tsx
-import { useState as useState11 } from "react";
+import { useState as useState8 } from "react";
 
 // src/libs/platform.module.css
 var platform_default = {
@@ -156,7 +156,11 @@ var platform_default = {
   fcBar: "platform_fcBar",
   fcSvg: "platform_fcSvg",
   fcInp: "platform_fcInp",
-  chatCol: "platform_chatCol"
+  chatCol: "platform_chatCol",
+  fdLibItem: "platform_fdLibItem",
+  fdMenu: "platform_fdMenu",
+  fdMenuItem: "platform_fdMenuItem",
+  fdColor: "platform_fdColor"
 };
 
 // src/views/Dashboard.tsx
@@ -1861,7 +1865,7 @@ var SUBS = [
 ];
 function ModelLibrary() {
   const tierOrder = ["\u91CD", "\u91CD\u65D7\u8230", "\u4E2D", "\u4E2D\u7A33\u5065", "\u7701", "\u89C6\u89C9", "\u975E\u5BF9\u8BDD", "\u88C1\u5B9A\u8BD5\u70B9"];
-  const usedBy = (mid2) => SEATS.filter((s) => s.model === mid2).map((s) => s.id);
+  const usedBy = (mid) => SEATS.filter((s) => s.model === mid).map((s) => s.id);
   return /* @__PURE__ */ jsxs5("div", { children: [
     /* @__PURE__ */ jsxs5("div", { className: platform_default.card, style: { marginBottom: 10 }, children: [
       /* @__PURE__ */ jsxs5("div", { className: platform_default.cardTitle, children: [
@@ -1933,8 +1937,1018 @@ function CapabilityCenter({ workspaceId }) {
   ] });
 }
 
+// src/views/FlowDraw.tsx
+import { useEffect as useEffect3, useRef, useState as useState6 } from "react";
+import { Fragment as Fragment2, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
+var SHAPES = [
+  { id: "terminator", label: "\u5F00\u59CB/\u7ED3\u675F", w: 110, h: 44, fill: "#ecfdf5", stroke: "#6ee7b7" },
+  { id: "process", label: "\u6D41\u7A0B", w: 130, h: 60, fill: "#ffffff", stroke: "#64748b" },
+  { id: "decision", label: "\u5224\u5B9A", w: 120, h: 76, fill: "#fffbeb", stroke: "#f59e0b" },
+  { id: "data", label: "\u6570\u636E", w: 130, h: 58, fill: "#f0f9ff", stroke: "#38bdf8" },
+  { id: "document", label: "\u6587\u6863", w: 130, h: 64, fill: "#fefce8", stroke: "#eab308" },
+  { id: "predefined", label: "\u9884\u5B9A\u4E49\u6D41\u7A0B", w: 134, h: 60, fill: "#f8fafc", stroke: "#94a3b8" },
+  { id: "preparation", label: "\u51C6\u5907", w: 130, h: 62, fill: "#fdf2f8", stroke: "#ec4899" },
+  { id: "manual", label: "\u624B\u52A8\u8F93\u5165", w: 130, h: 58, fill: "#f0fdf4", stroke: "#4ade80" },
+  { id: "database", label: "\u6570\u636E\u5E93", w: 110, h: 74, fill: "#eef2ff", stroke: "#818cf8" },
+  { id: "note", label: "\u6CE8\u91CA", w: 130, h: 60, fill: "#fef9c3", stroke: "#eab308" },
+  { id: "connector", label: "\u8FDE\u63A5\u70B9", w: 44, h: 44, fill: "#eef2ff", stroke: "#818cf8", fs: 10 }
+];
+var SHAPE_MAP = Object.fromEntries(SHAPES.map((s) => [s.id, s]));
+var seq = 1;
+var nid = (p) => `${p}${Date.now().toString(36).slice(-4)}${seq++}`;
+function newDiagram() {
+  return { title: "\u672A\u547D\u540D\u6D41\u7A0B\u56FE", nodes: [], edges: [] };
+}
+function ShapeBody(props) {
+  const { n } = props;
+  const { w, h, fill, stroke } = n;
+  const common = { fill, stroke, strokeWidth: 1.4 };
+  switch (n.shape) {
+    case "terminator":
+      return /* @__PURE__ */ jsx6("rect", { width: w, height: h, rx: h / 2, ...common });
+    case "decision":
+      return /* @__PURE__ */ jsx6("polygon", { points: `${w / 2},0 ${w},${h / 2} ${w / 2},${h} 0,${h / 2}`, ...common });
+    case "data":
+      return /* @__PURE__ */ jsx6("polygon", { points: `14,0 ${w},0 ${w - 14},${h} 0,${h}`, ...common });
+    case "document":
+      return /* @__PURE__ */ jsx6("path", { d: `M0,0 H${w} V${h - 10} Q${w * 0.75},${h - 22} ${w / 2},${h - 10} T0,${h - 10} Z`, ...common });
+    case "predefined":
+      return /* @__PURE__ */ jsxs6("g", { children: [
+        /* @__PURE__ */ jsx6("rect", { width: w, height: h, ...common }),
+        /* @__PURE__ */ jsx6("line", { x1: 14, y1: 0, x2: 14, y2: h, stroke, strokeWidth: 1.2 }),
+        /* @__PURE__ */ jsx6("line", { x1: w - 14, y1: 0, x2: w - 14, y2: h, stroke, strokeWidth: 1.2 })
+      ] });
+    case "preparation":
+      return /* @__PURE__ */ jsx6("polygon", { points: `22,0 ${w - 22},0 ${w},${h / 2} ${w - 22},${h} 22,${h} 0,${h / 2}`, ...common });
+    case "manual":
+      return /* @__PURE__ */ jsx6("polygon", { points: `0,14 ${w},0 ${w},${h} 0,${h}`, ...common });
+    case "database":
+      return /* @__PURE__ */ jsxs6("g", { children: [
+        /* @__PURE__ */ jsx6("path", { d: `M0,12 A${w / 2},12 0 0 1 ${w},12 V${h - 12} A${w / 2},12 0 0 1 0,${h - 12} Z`, ...common }),
+        /* @__PURE__ */ jsx6("ellipse", { cx: w / 2, cy: 12, rx: w / 2, ry: 12, fill, stroke, strokeWidth: 1.4 })
+      ] });
+    case "note":
+      return /* @__PURE__ */ jsx6("rect", { width: w, height: h, rx: 4, ...common, strokeDasharray: "5 3" });
+    case "connector":
+      return /* @__PURE__ */ jsx6("ellipse", { cx: w / 2, cy: h / 2, rx: w / 2, ry: h / 2, ...common });
+    default:
+      return /* @__PURE__ */ jsx6("rect", { width: w, height: h, rx: 2, ...common });
+  }
+}
+function textLines(n) {
+  const max = Math.max(4, Math.floor(n.w / (n.fontSize + 2)));
+  const out = [];
+  let cur = "";
+  for (const ch of n.text || "") {
+    cur += ch;
+    if (cur.length >= max) {
+      out.push(cur);
+      cur = "";
+    }
+  }
+  if (cur) out.push(cur);
+  return out.slice(0, 4);
+}
+function ShapeText(props) {
+  const { n } = props;
+  const fs = n.fontSize || 12;
+  const lines = textLines(n);
+  const y0 = n.h / 2 - (lines.length - 1) * fs / 2 + fs * 0.36;
+  return /* @__PURE__ */ jsx6("g", { pointerEvents: "none", children: lines.map((ln, i) => /* @__PURE__ */ jsx6("text", { x: n.w / 2, y: y0 + i * fs, textAnchor: "middle", fontSize: fs, fill: "#0f172a", children: ln }, i)) });
+}
+function FlowDraw({ workspaceId }) {
+  const KEY2 = `dgp-diagram-${workspaceId || "default"}`;
+  const [d, setD] = useState6(newDiagram());
+  const [sel, setSel] = useState6({ nodes: [], edges: [] });
+  const [zoom, setZoom] = useState6(1);
+  const [pan, setPan] = useState6({ x: 24, y: 18 });
+  const [grid, setGrid] = useState6(true);
+  const [hoverId, setHoverId] = useState6(null);
+  const [editing, setEditing] = useState6(null);
+  const [menu, setMenu] = useState6(null);
+  const svgRef = useRef(null);
+  const wrapRef = useRef(null);
+  const docRef = useRef(d);
+  const undoRef = useRef([]);
+  const redoRef = useRef([]);
+  const clipRef = useRef(null);
+  const [, force] = useState6(0);
+  const rerender = () => force((x) => x + 1);
+  const dragRef = useRef(null);
+  const panRef = useRef(null);
+  const linkRef = useRef(null);
+  const [linkGhost, setLinkGhost] = useState6(null);
+  const marqRef = useRef(null);
+  const [marq, setMarq] = useState6(null);
+  useEffect3(() => {
+    try {
+      const raw = localStorage.getItem(KEY2);
+      if (raw) setD(docRef.current = JSON.parse(raw));
+    } catch {
+    }
+  }, [KEY2]);
+  const persist = () => {
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(docRef.current));
+    } catch {
+    }
+  };
+  const commit = (snapshot = true) => {
+    if (snapshot) {
+      undoRef.current.push(JSON.stringify(docRef.current));
+      if (undoRef.current.length > 40) undoRef.current.shift();
+      redoRef.current = [];
+    }
+    persist();
+    rerender();
+  };
+  const setDoc = (fn, snapshot = true) => {
+    fn(docRef.current);
+    setD({ ...docRef.current });
+    commit(snapshot);
+  };
+  const svgPt = (e) => {
+    const r2 = svgRef.current.getBoundingClientRect();
+    return { x: (e.clientX - r2.left - pan.x) / zoom, y: (e.clientY - r2.top - pan.y) / zoom };
+  };
+  const node = (id) => docRef.current.nodes.find((n) => n.id === id);
+  const selNodes = () => docRef.current.nodes.filter((n) => sel.nodes.includes(n.id));
+  const isSel = (id) => sel.nodes.includes(id);
+  const toggleSel = (id, additive) => {
+    setSel((s) => {
+      const has = s.nodes.includes(id);
+      const nodes = additive ? has ? s.nodes.filter((x) => x !== id) : [...s.nodes, id] : has && s.nodes.length === 1 ? [id] : [id];
+      return { nodes, edges: additive ? s.edges : [] };
+    });
+  };
+  const addShape = (shape, at) => {
+    const def = SHAPE_MAP[shape];
+    const n = {
+      id: nid("N"),
+      shape,
+      x: at ? at.x : 90 + Math.random() * 120,
+      y: at ? at.y : 70 + Math.random() * 90,
+      w: def.w,
+      h: def.h,
+      text: def.label,
+      fill: def.fill,
+      stroke: def.stroke,
+      fontSize: def.fs || 12
+    };
+    setDoc((doc) => {
+      doc.nodes.push(n);
+    });
+    setSel({ nodes: [n.id], edges: [] });
+  };
+  const delSel = () => {
+    setDoc((doc) => {
+      doc.nodes = doc.nodes.filter((n) => !sel.nodes.includes(n.id));
+      doc.edges = doc.edges.filter((e) => !sel.edges.includes(e.id) && !sel.nodes.includes(e.from) && !sel.nodes.includes(e.to));
+    });
+    setSel({ nodes: [], edges: [] });
+  };
+  const dupSel = () => {
+    const olds = selNodes();
+    if (!olds.length) return;
+    const map = /* @__PURE__ */ new Map();
+    const news = olds.map((n) => {
+      const id = nid("N");
+      map.set(n.id, id);
+      return { ...n, id, x: n.x + 24, y: n.y + 24 };
+    });
+    const es = docRef.current.edges.filter((e) => map.has(e.from) && map.has(e.to)).map((e) => ({ ...e, id: nid("E"), from: map.get(e.from), to: map.get(e.to) }));
+    setDoc((doc) => {
+      doc.nodes.push(...news);
+      doc.edges.push(...es);
+    });
+    setSel({ nodes: news.map((n) => n.id), edges: [] });
+  };
+  const copySel = () => {
+    clipRef.current = { nodes: JSON.parse(JSON.stringify(selNodes())), edges: JSON.parse(JSON.stringify(docRef.current.edges.filter((e) => isSel(e.from) && isSel(e.to)))) };
+  };
+  const paste = () => {
+    const c = clipRef.current;
+    if (!c) return;
+    const map = /* @__PURE__ */ new Map();
+    const news = c.nodes.map((n) => {
+      const id = nid("N");
+      map.set(n.id, id);
+      return { ...n, id, x: n.x + 30, y: n.y + 30 };
+    });
+    const es = c.edges.map((e) => ({ ...e, id: nid("E"), from: map.get(e.from), to: map.get(e.to) }));
+    setDoc((doc) => {
+      doc.nodes.push(...news);
+      doc.edges.push(...es);
+    });
+    setSel({ nodes: news.map((n) => n.id), edges: [] });
+  };
+  const addEdge = (from, to) => {
+    if (from === to || docRef.current.edges.some((e) => e.from === from && e.to === to)) return;
+    setDoc((doc) => {
+      doc.edges.push({ id: nid("E"), from, to, label: "", style: "straight", color: "#94a3b8" });
+    });
+  };
+  const undo = () => {
+    const prev = undoRef.current.pop();
+    if (!prev) return;
+    redoRef.current.push(JSON.stringify(docRef.current));
+    docRef.current = JSON.parse(prev);
+    setD({ ...docRef.current });
+    persist();
+    rerender();
+  };
+  const redo = () => {
+    const next = redoRef.current.pop();
+    if (!next) return;
+    undoRef.current.push(JSON.stringify(docRef.current));
+    docRef.current = JSON.parse(next);
+    setD({ ...docRef.current });
+    persist();
+    rerender();
+  };
+  const zoomBy = (f) => setZoom((z) => Math.min(2.5, Math.max(0.35, Math.round(z * f * 100) / 100)));
+  const fit = () => {
+    const ns = docRef.current.nodes;
+    if (!ns.length) return;
+    const x0 = Math.min(...ns.map((n) => n.x)) - 50, y0 = Math.min(...ns.map((n) => n.y)) - 40;
+    const x1 = Math.max(...ns.map((n) => n.x + n.w)) + 50, y1 = Math.max(...ns.map((n) => n.y + n.h)) + 40;
+    const r2 = wrapRef.current.getBoundingClientRect();
+    const z = Math.min(1.5, Math.max(0.35, Math.min((r2.width - 16) / (x1 - x0), (r2.height - 16) / (y1 - y0))));
+    setZoom(Math.round(z * 100) / 100);
+    setPan({ x: 8 - x0 * z, y: 8 - y0 * z });
+  };
+  const clearAll = () => {
+    if (docRef.current.nodes.length && confirm("\u6E05\u7A7A\u753B\u677F\uFF1F")) {
+      setDoc((doc) => {
+        doc.nodes = [];
+        doc.edges = [];
+      });
+      setSel({ nodes: [], edges: [] });
+    }
+  };
+  const align = (mode) => {
+    const ns = selNodes();
+    if (ns.length < 2) return;
+    const x0 = Math.min(...ns.map((n) => n.x)), y0 = Math.min(...ns.map((n) => n.y));
+    const w0 = ns[0].w, h0 = ns[0].h;
+    setDoc((doc) => {
+      for (const n of doc.nodes) if (sel.nodes.includes(n.id)) {
+        if (mode === "l") n.x = x0;
+        if (mode === "t") n.y = y0;
+        if (mode === "sameW") n.w = w0;
+        if (mode === "sameH") n.h = h0;
+      }
+    });
+  };
+  const exportSVG = () => {
+    const ns = docRef.current.nodes;
+    const x0 = Math.min(...ns.map((n) => n.x), 0) - 40, y0 = Math.min(...ns.map((n) => n.y), 0) - 40;
+    const x1 = Math.max(...ns.map((n) => n.x + n.w), 400) + 40, y1 = Math.max(...ns.map((n) => n.y + n.h), 300) + 40;
+    const inner = svgRef.current.querySelector("g[data-world]").outerHTML;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" width="${x1 - x0}" height="${y1 - y0}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#fff"/><g>${inner.replace(/ stroke-dasharray="3 3"/g, "")}</g></svg>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    a.download = `${docRef.current.title || "flow"}.svg`;
+    a.click();
+  };
+  const exportJSON = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(docRef.current, null, 2)], { type: "application/json" }));
+    a.download = `${docRef.current.title || "flow"}.fdraw.json`;
+    a.click();
+  };
+  const importJSON = (f) => {
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const doc = JSON.parse(String(rd.result));
+        if (!Array.isArray(doc.nodes)) throw new Error("\u4E0D\u662F\u753B\u677FJSON");
+        docRef.current = { title: doc.title || "\u5BFC\u5165\u6D41\u7A0B\u56FE", nodes: doc.nodes, edges: doc.edges || [] };
+        setD({ ...docRef.current });
+        commit();
+      } catch (e) {
+        alert(`\u5BFC\u5165\u5931\u8D25: ${e.message}`);
+      }
+    };
+    rd.readAsText(f);
+  };
+  const box = (n) => ({ x: n.x, y: n.y, w: n.w, h: n.h, cx: n.x + n.w / 2, cy: n.y + n.h / 2 });
+  const anchorPt = (b, t) => {
+    const dx = t.cx - b.cx, dy = t.cy - b.cy;
+    if (Math.abs(dx) * b.h > Math.abs(dy) * b.w) return { x: dx > 0 ? b.x + b.w : b.x, y: b.cy };
+    return { x: b.cx, y: dy > 0 ? b.y + b.h : b.y };
+  };
+  const edgePath = (e) => {
+    const a = node(e.from), b = node(e.to);
+    if (!a || !b) return null;
+    const ba = box(a), bb = box(b);
+    const p1 = anchorPt(ba, bb), p2 = anchorPt(bb, ba);
+    if (e.style === "straight") return { p1, p2, d: `M${p1.x},${p1.y} L${p2.x},${p2.y}` };
+    const midX = (p1.x + p2.x) / 2;
+    return { p1, p2, d: `M${p1.x},${p1.y} L${midX},${p1.y} L${midX},${p2.y} L${p2.x},${p2.y}` };
+  };
+  useEffect3(() => {
+    const onKey = (ev) => {
+      const tag = ev.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const meta = ev.ctrlKey || ev.metaKey;
+      if (meta && ev.key.toLowerCase() === "z" && !ev.shiftKey) {
+        ev.preventDefault();
+        undo();
+      } else if (meta && (ev.key.toLowerCase() === "y" || ev.shiftKey && ev.key.toLowerCase() === "z")) {
+        ev.preventDefault();
+        redo();
+      } else if (meta && ev.key.toLowerCase() === "d") {
+        ev.preventDefault();
+        dupSel();
+      } else if (meta && ev.key.toLowerCase() === "c") {
+        ev.preventDefault();
+        copySel();
+      } else if (meta && ev.key.toLowerCase() === "v") {
+        ev.preventDefault();
+        paste();
+      } else if (meta && ev.key.toLowerCase() === "a") {
+        ev.preventDefault();
+        setSel({ nodes: docRef.current.nodes.map((n) => n.id), edges: [] });
+      } else if (ev.key === "Delete" || ev.key === "Backspace") {
+        if (sel.nodes.length || sel.edges.length) {
+          ev.preventDefault();
+          delSel();
+        }
+      } else if (ev.key === "Escape") {
+        setSel({ nodes: [], edges: [] });
+        setMenu(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  const onWheel = (e) => {
+    e.preventDefault();
+    const r2 = svgRef.current.getBoundingClientRect();
+    const z = Math.min(2.5, Math.max(0.35, zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    const mx = e.clientX - r2.left, my = e.clientY - r2.top;
+    setPan((p) => ({ x: mx - (mx - p.x) * (z / zoom), y: my - (my - p.y) * (z / zoom) }));
+    setZoom(Math.round(z * 100) / 100);
+  };
+  const snap = (v) => grid ? Math.round(v / 16) * 16 : Math.round(v);
+  const onMove = (e) => {
+    const p = svgPt(e);
+    if (dragRef.current) {
+      const nx = snap(p.x - dragRef.current.ox), ny = snap(p.y - dragRef.current.oy);
+      const first = dragRef.current.moved[0];
+      const dx = nx - first.x, dy = ny - first.y;
+      for (const m of dragRef.current.moved) {
+        const n = node(m.id);
+        if (n) {
+          n.x = m.x + dx;
+          n.y = m.y + dy;
+        }
+      }
+      rerender();
+    } else if (linkRef.current) {
+      linkRef.current = { ...linkRef.current, x: p.x, y: p.y };
+      const a = box(node(linkRef.current.from));
+      setLinkGhost({ x1: anchorPt(a, { cx: p.x, cy: p.y }).x, y1: anchorPt(a, { cx: p.x, cy: p.y }).y, x2: p.x, y2: p.y });
+    } else if (panRef.current) {
+      setPan({ x: panRef.current.x + (e.clientX - panRef.current.px), y: panRef.current.y + (e.clientY - panRef.current.py) });
+    } else if (marqRef.current) {
+      setMarq({ x: Math.min(marqRef.current.x0, p.x), y: Math.min(marqRef.current.y0, p.y), w: Math.abs(p.x - marqRef.current.x0), h: Math.abs(p.y - marqRef.current.y0) });
+    }
+  };
+  const onUp = (e) => {
+    if (dragRef.current) {
+      dragRef.current = null;
+      commit();
+    }
+    panRef.current = null;
+    if (linkRef.current) {
+      const el = e.target.closest?.("[data-nid]");
+      const to = el?.getAttribute("data-nid");
+      if (to) addEdge(linkRef.current.from, to);
+      linkRef.current = null;
+      setLinkGhost(null);
+    }
+    if (marqRef.current) {
+      const m = marq;
+      if (m && (m.w > 6 || m.h > 6)) {
+        const hit = docRef.current.nodes.filter((n) => n.x < m.x + m.w && n.x + n.w > m.x && n.y < m.y + m.h && n.y + n.h > m.y);
+        setSel({ nodes: hit.map((n) => n.id), edges: [] });
+      }
+      marqRef.current = null;
+      setMarq(null);
+    }
+  };
+  const applyEdit = () => {
+    if (!editing) return;
+    setDoc((doc) => {
+      if (editing.kind === "node") {
+        const n = doc.nodes.find((x) => x.id === editing.id);
+        if (n) n.text = editing.value;
+      } else {
+        const ed = doc.edges.find((x) => x.id === editing.id);
+        if (ed) ed.label = editing.value;
+      }
+    }, false);
+    setEditing(null);
+  };
+  const menuBtn = (label, fn, hint) => /* @__PURE__ */ jsx6("button", { className: platform_default.fdMenuItem, onClick: () => {
+    fn();
+    setMenu(null);
+  }, title: hint, children: label });
+  const one = selNodes().length === 1 ? selNodes()[0] : null;
+  const oneEdge = sel.edges.length === 1 ? docRef.current.edges.find((e) => e.id === sel.edges[0]) : void 0;
+  return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gridTemplateColumns: "172px 1fr 208px", gap: 10, height: "100%", minHeight: 0 }, children: [
+    /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 8, overflowY: "auto", minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 6 }, children: [
+        "\u5F62\u72B6\u5E93",
+        /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u62D6/\u70B9\u5230\u753B\u5E03" })
+      ] }),
+      SHAPES.map((s) => /* @__PURE__ */ jsxs6(
+        "div",
+        {
+          className: platform_default.fdLibItem,
+          title: `${s.label}\uFF08\u62D6\u5165\u6216\u70B9\u51FB\u6DFB\u52A0\uFF09`,
+          draggable: true,
+          onDragStart: (e) => e.dataTransfer.setData("text/plain", s.id),
+          onClick: () => addShape(s.id),
+          children: [
+            /* @__PURE__ */ jsx6("svg", { width: 72, height: 34, viewBox: "-6 -4 84 42", style: { pointerEvents: "none" }, children: /* @__PURE__ */ jsx6(ShapeBody, { n: { id: "x", shape: s.id, x: 0, y: 0, w: 72, h: 32, text: "", fill: s.fill, stroke: s.stroke, fontSize: 10 } }) }),
+            /* @__PURE__ */ jsx6("span", { className: platform_default.dim, style: { fontSize: 9.5 }, children: s.label })
+          ]
+        },
+        s.id
+      ))
+    ] }),
+    /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 8, minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: "6px 8px", display: "flex", flexWrap: "wrap", gap: 5, alignItems: "center", flexShrink: 0 }, children: [
+        /* @__PURE__ */ jsx6("input", { className: platform_default.inp, style: { minWidth: 96, padding: "4px 8px" }, value: d.title, onChange: (e) => {
+          docRef.current.title = e.target.value;
+          setD({ ...docRef.current });
+          persist();
+        }, placeholder: "\u6D41\u7A0B\u56FE\u540D" }),
+        /* @__PURE__ */ jsx6("span", { style: { width: 6 } }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: undo, title: "\u64A4\u9500 Ctrl+Z", children: "\u21A9" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: redo, title: "\u91CD\u505A Ctrl+Y", children: "\u21AA" }),
+        /* @__PURE__ */ jsx6("span", { style: { width: 6 } }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => zoomBy(0.9), children: "\u2212" }),
+        /* @__PURE__ */ jsxs6("span", { className: platform_default.dim, style: { fontSize: 10, minWidth: 32, textAlign: "center" }, children: [
+          Math.round(zoom * 100),
+          "%"
+        ] }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => zoomBy(1.1), children: "\uFF0B" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: fit, title: "\u9002\u5E94\u753B\u5E03", children: "\u2922" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => setGrid((g2) => !g2), children: grid ? "\u229E\u7F51\u683C" : "\u25A1\u7F51\u683C" }),
+        /* @__PURE__ */ jsx6("span", { style: { width: 6 } }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, disabled: sel.nodes.length < 2, style: { opacity: sel.nodes.length < 2 ? 0.4 : 1 }, onClick: () => align("l"), title: "\u5DE6\u5BF9\u9F50", children: "\u21E4" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, disabled: sel.nodes.length < 2, style: { opacity: sel.nodes.length < 2 ? 0.4 : 1 }, onClick: () => align("t"), title: "\u9876\u5BF9\u9F50", children: "\u21E7" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, disabled: sel.nodes.length < 2, style: { opacity: sel.nodes.length < 2 ? 0.4 : 1 }, onClick: () => align("sameW"), title: "\u540C\u5BBD", children: "\u2194" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, disabled: sel.nodes.length < 2, style: { opacity: sel.nodes.length < 2 ? 0.4 : 1 }, onClick: () => align("sameH"), title: "\u540C\u9AD8", children: "\u2195" }),
+        /* @__PURE__ */ jsx6("span", { style: { width: 6 } }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: dupSel, title: "\u521B\u5EFA\u526F\u672C Ctrl+D", children: "\u29C9" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: copySel, title: "\u590D\u5236 Ctrl+C", children: "\u590D\u5236" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: paste, title: "\u7C98\u8D34 Ctrl+V", children: "\u7C98\u8D34" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: delSel, title: "\u5220\u9664 Del", children: "\u{1F5D1}" }),
+        /* @__PURE__ */ jsx6("span", { style: { width: 6 } }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: exportSVG, title: "\u5BFC\u51FASVG\u56FE\u7247", children: "\u21E9SVG" }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: exportJSON, title: "\u5BFC\u51FA\u753B\u677FJSON", children: "\u21E9JSON" }),
+        /* @__PURE__ */ jsxs6("label", { className: platform_default.qbtn, style: { cursor: "pointer" }, title: "\u5BFC\u5165\u753B\u677FJSON", children: [
+          "\u21E7JSON",
+          /* @__PURE__ */ jsx6("input", { type: "file", accept: ".json", style: { display: "none" }, onChange: (e) => {
+            const f = e.target.files?.[0];
+            if (f) importJSON(f);
+            e.currentTarget.value = "";
+          } })
+        ] }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: clearAll, children: "\u{1F9F9}\u6E05\u7A7A" })
+      ] }),
+      /* @__PURE__ */ jsxs6("div", { ref: wrapRef, className: platform_default.fcWrap, style: { position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: [
+        /* @__PURE__ */ jsxs6(
+          "svg",
+          {
+            ref: svgRef,
+            className: platform_default.fcSvg,
+            style: { width: "100%", flex: 1, minHeight: 0, display: "block", cursor: panRef.current || dragRef.current ? "grabbing" : "default", background: grid ? "radial-gradient(circle, #dbe3ec 1px, transparent 1px) 0 0/16px 16px" : "#f6f8fa" },
+            onWheel,
+            onDragOver: (e) => e.preventDefault(),
+            onDrop: (e) => {
+              e.preventDefault();
+              const s = e.dataTransfer.getData("text/plain");
+              if (SHAPE_MAP[s]) addShape(s, svgPt(e));
+            },
+            onMouseDown: (e) => {
+              if (e.target === e.currentTarget || e.target.getAttribute("data-bg") === "1") {
+                panRef.current = { x: pan.x, y: pan.y, px: e.clientX, py: e.clientY };
+                marqRef.current = svgPt(e);
+                setSel({ nodes: [], edges: [] });
+              }
+            },
+            onMouseMove: onMove,
+            onMouseUp: onUp,
+            onMouseLeave: onUp,
+            onContextMenu: (e) => {
+              e.preventDefault();
+              const r2 = wrapRef.current.getBoundingClientRect();
+              const el = e.target.closest?.("[data-nid],[data-eid]");
+              const nid0 = el?.getAttribute("data-nid");
+              const eid = el?.getAttribute("data-eid");
+              setMenu({ x: e.clientX - r2.left, y: e.clientY - r2.top, target: nid0 ? { kind: "node", id: nid0 } : eid ? { kind: "edge", id: eid } : { kind: "canvas" } });
+            },
+            children: [
+              /* @__PURE__ */ jsxs6("defs", { children: [
+                /* @__PURE__ */ jsx6("marker", { id: "fd-a", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3.5", orient: "auto", children: /* @__PURE__ */ jsx6("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#94a3b8" }) }),
+                /* @__PURE__ */ jsx6("marker", { id: "fd-a-on", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3.5", orient: "auto", children: /* @__PURE__ */ jsx6("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#ef4444" }) })
+              ] }),
+              /* @__PURE__ */ jsx6("rect", { "data-bg": "1", x: -6e3, y: -6e3, width: 16e3, height: 16e3, fill: "transparent" }),
+              /* @__PURE__ */ jsxs6("g", { "data-world": true, transform: `translate(${pan.x},${pan.y}) scale(${zoom})`, children: [
+                docRef.current.edges.map((e) => {
+                  const ep = edgePath(e);
+                  if (!ep) return null;
+                  const on = sel.edges.includes(e.id);
+                  return /* @__PURE__ */ jsxs6(
+                    "g",
+                    {
+                      "data-eid": e.id,
+                      style: { cursor: "pointer" },
+                      onClick: (ev) => {
+                        ev.stopPropagation();
+                        setSel({ nodes: [], edges: [e.id] });
+                      },
+                      onDoubleClick: (ev) => {
+                        ev.stopPropagation();
+                        setEditing({ kind: "edge", id: e.id, value: e.label });
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx6("path", { d: ep.d, fill: "none", stroke: on ? "#ef4444" : e.color, strokeWidth: on ? 2 : 1.4, markerEnd: on ? "url(#fd-a-on)" : "url(#fd-a)" }),
+                        /* @__PURE__ */ jsx6("path", { d: ep.d, fill: "none", stroke: "transparent", strokeWidth: 10 }),
+                        e.label ? /* @__PURE__ */ jsx6("text", { x: (ep.p1.x + ep.p2.x) / 2, y: (ep.p1.y + ep.p2.y) / 2 - 5, textAnchor: "middle", fontSize: 9.5, fill: "#475569", pointerEvents: "none", children: e.label }) : null
+                      ]
+                    },
+                    e.id
+                  );
+                }),
+                linkGhost ? /* @__PURE__ */ jsx6("line", { x1: linkGhost.x1, y1: linkGhost.y1, x2: linkGhost.x2, y2: linkGhost.y2, stroke: "#10b981", strokeDasharray: "4 3", strokeWidth: 1.6, pointerEvents: "none" }) : null,
+                docRef.current.nodes.map((n) => {
+                  const on = isSel(n.id);
+                  const anchors = [[n.w / 2, -6], [n.w + 6, n.h / 2], [n.w / 2, n.h + 6], [-6, n.h / 2]];
+                  return /* @__PURE__ */ jsxs6(
+                    "g",
+                    {
+                      "data-nid": n.id,
+                      transform: `translate(${n.x},${n.y})`,
+                      style: { cursor: "move" },
+                      onMouseEnter: () => setHoverId(n.id),
+                      onMouseLeave: () => setHoverId((h) => h === n.id ? null : h),
+                      onMouseDown: (e) => {
+                        e.stopPropagation();
+                        if (!on) toggleSel(n.id, e.shiftKey);
+                        else if (e.shiftKey) toggleSel(n.id, true);
+                        const p = svgPt(e);
+                        const selNow = on || isSel(n.id) ? sel.nodes : [n.id];
+                        dragRef.current = { ox: p.x - n.x, oy: p.y - n.y, moved: docRef.current.nodes.filter((x) => selNow.includes(x.id) || x.id === n.id).map((x) => ({ id: x.id, x: x.x, y: x.y })) };
+                      },
+                      onDoubleClick: (e) => {
+                        e.stopPropagation();
+                        setEditing({ kind: "node", id: n.id, value: n.text });
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx6(ShapeBody, { n }),
+                        /* @__PURE__ */ jsx6(ShapeText, { n }),
+                        on ? /* @__PURE__ */ jsx6("rect", { x: -4, y: -4, width: n.w + 8, height: n.h + 8, rx: 6, fill: "none", stroke: "#10b981", strokeDasharray: "4 3", strokeWidth: 1.4, pointerEvents: "none" }) : null,
+                        hoverId === n.id ? anchors.map(([ax, ay], k2) => /* @__PURE__ */ jsx6(
+                          "circle",
+                          {
+                            cx: ax,
+                            cy: ay,
+                            r: 5,
+                            fill: "#10b981",
+                            stroke: "#fff",
+                            strokeWidth: 1.4,
+                            style: { cursor: "crosshair" },
+                            onMouseDown: (e) => {
+                              e.stopPropagation();
+                              const p = svgPt(e);
+                              linkRef.current = { from: n.id, x: p.x, y: p.y };
+                              setLinkGhost({ x1: ax + n.x, y1: ay + n.y, x2: p.x, y2: p.y });
+                            }
+                          },
+                          k2
+                        )) : null
+                      ]
+                    },
+                    n.id
+                  );
+                }),
+                marq ? /* @__PURE__ */ jsx6("rect", { x: marq.x, y: marq.y, width: marq.w, height: marq.h, fill: "rgba(16,185,129,.08)", stroke: "#10b981", strokeDasharray: "4 3", pointerEvents: "none" }) : null
+              ] })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 10, padding: "3px 8px", background: "#f8fafc", borderTop: "1px solid #e2e8f0" }, children: "\u62D6\u5F62\u72B6\u5165\u5E93 \xB7 \u62C9\u7EFF\u70B9\u8FDE\u7EBF \xB7 \u53CC\u51FB\u6539\u5B57 \xB7 \u6846\u9009/Shift\u591A\u9009 \xB7 \u53F3\u952E\u83DC\u5355 \xB7 \u6EDA\u8F6E\u7F29\u653E \xB7 \u62D6\u80CC\u666F\u5E73\u79FB \xB7 Del\u5220 \xB7 Ctrl+Z/Y/D/C/V/A" }),
+        menu ? /* @__PURE__ */ jsx6("div", { className: platform_default.fdMenu, style: { left: menu.x, top: menu.y }, children: menu.target.kind === "node" ? /* @__PURE__ */ jsxs6(Fragment2, { children: [
+          menuBtn("\u270F\uFE0F \u7F16\u8F91\u6587\u5B57", () => setEditing({ kind: "node", id: menu.target.id, value: node(menu.target.id)?.text || "" })),
+          menuBtn("\u29C9 \u521B\u5EFA\u526F\u672C", () => {
+            setSel({ nodes: [menu.target.id], edges: [] });
+            setTimeout(dupSel, 0);
+          }),
+          menuBtn("\u{1F5D1} \u5220\u9664", () => {
+            setSel({ nodes: [menu.target.id], edges: [] });
+            setTimeout(delSel, 0);
+          })
+        ] }) : menu.target.kind === "edge" ? /* @__PURE__ */ jsxs6(Fragment2, { children: [
+          menuBtn("\u270F\uFE0F \u7F16\u8F91\u6807\u7B7E", () => setEditing({ kind: "edge", id: menu.target.id, value: docRef.current.edges.find((x) => x.id === menu.target.id)?.label || "" })),
+          menuBtn("\u{1F501} \u53CD\u8F6C\u65B9\u5411", () => setDoc((doc) => {
+            const e0 = doc.edges.find((x) => x.id === menu.target.id);
+            if (e0) {
+              const t = e0.from;
+              e0.from = e0.to;
+              e0.to = t;
+            }
+          })),
+          menuBtn("\u{1F4D0} \u76F4\u7EBF\u2194\u6298\u7EBF", () => setDoc((doc) => {
+            const e0 = doc.edges.find((x) => x.id === menu.target.id);
+            if (e0) e0.style = e0.style === "straight" ? "poly" : "straight";
+          })),
+          menuBtn("\u{1F5D1} \u5220\u9664\u8FDE\u7EBF", () => setDoc((doc) => {
+            doc.edges = doc.edges.filter((x) => x.id !== menu.target.id);
+          }))
+        ] }) : /* @__PURE__ */ jsxs6(Fragment2, { children: [
+          menuBtn("\u{1F532} \u5168\u9009", () => setSel({ nodes: docRef.current.nodes.map((n) => n.id), edges: [] })),
+          menuBtn("\u{1F4CB} \u7C98\u8D34", paste),
+          menuBtn("\u2922 \u9002\u5E94\u753B\u5E03", fit)
+        ] }) }) : null,
+        editing ? (() => {
+          const left = editing.kind === "node" ? (node(editing.id).x + pan.x) * zoom : (() => {
+            const e0 = docRef.current.edges.find((x) => x.id === editing.id);
+            if (!e0) return 0;
+            const a = box(node(e0.from)), b = box(node(e0.to));
+            return ((a.cx + b.cx) / 2 - 40) * zoom + pan.x;
+          })();
+          const top = editing.kind === "node" ? (node(editing.id).y + node(editing.id).h / 2 - 10) * zoom + pan.y : (() => {
+            const e0 = docRef.current.edges.find((x) => x.id === editing.id);
+            if (!e0) return 0;
+            const a = box(node(e0.from)), b = box(node(e0.to));
+            return ((a.cy + b.cy) / 2 - 10) * zoom + pan.y;
+          })();
+          return /* @__PURE__ */ jsx6(
+            "input",
+            {
+              autoFocus: true,
+              className: platform_default.fcInp,
+              style: { position: "absolute", left, top, width: 160, zIndex: 50 },
+              value: editing.value,
+              onChange: (e) => setEditing({ ...editing, value: e.target.value }),
+              onBlur: applyEdit,
+              onKeyDown: (e) => {
+                if (e.key === "Enter") applyEdit();
+                if (e.key === "Escape") setEditing(null);
+              }
+            }
+          );
+        })() : null
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10, overflowY: "auto", minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 6 }, children: [
+        "\u5C5E\u6027",
+        /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: sel.nodes.length + sel.edges.length ? `\u5DF2\u9009 ${sel.nodes.length}\u8282\u70B9 ${sel.edges.length}\u8FDE\u7EBF` : "\u672A\u9009\u62E9" })
+      ] }),
+      one ? /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 7 }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u6587\u5B57" }),
+          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, style: { flex: 1 }, defaultValue: one.text, onBlur: (e) => setDoc((doc) => {
+            const n = doc.nodes.find((x) => x.id === one.id);
+            if (n) n.text = e.target.value;
+          }) }, `t-${one.id}`)
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5F62\u72B6" }),
+          /* @__PURE__ */ jsx6("select", { className: platform_default.feSel, value: one.shape, onChange: (e) => setDoc((doc) => {
+            const n = doc.nodes.find((x) => x.id === one.id);
+            if (n) n.shape = e.target.value;
+          }), children: SHAPES.map((s) => /* @__PURE__ */ jsx6("option", { value: s.id, children: s.label }, s.id)) })
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u586B\u5145" }),
+          /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: one.fill, onChange: (e) => setDoc((doc) => {
+            const n = doc.nodes.find((x) => x.id === one.id);
+            if (n) n.fill = e.target.value;
+          }, false) })
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u8FB9\u6846" }),
+          /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: one.stroke, onChange: (e) => setDoc((doc) => {
+            const n = doc.nodes.find((x) => x.id === one.id);
+            if (n) n.stroke = e.target.value;
+          }, false) })
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5B57\u53F7" }),
+          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 60 }, defaultValue: one.fontSize, onBlur: (e) => setDoc((doc) => {
+            const n = doc.nodes.find((x) => x.id === one.id);
+            if (n) n.fontSize = Number(e.target.value) || 12;
+          }) }, `fs-${one.id}`)
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5BBD/\u9AD8" }),
+          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 56 }, defaultValue: one.w, onBlur: (e) => setDoc((doc) => {
+            const n = doc.nodes.find((x) => x.id === one.id);
+            if (n) n.w = Math.max(30, Number(e.target.value) || 100);
+          }) }, `w-${one.id}`),
+          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 56 }, defaultValue: one.h, onBlur: (e) => setDoc((doc) => {
+            const n = doc.nodes.find((x) => x.id === one.id);
+            if (n) n.h = Math.max(24, Number(e.target.value) || 60);
+          }) }, `h-${one.id}`)
+        ] })
+      ] }) : oneEdge ? /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 7 }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u6807\u7B7E" }),
+          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, style: { flex: 1 }, defaultValue: oneEdge.label, onBlur: (e) => setDoc((doc) => {
+            const ed = doc.edges.find((x) => x.id === oneEdge.id);
+            if (ed) ed.label = e.target.value;
+          }) }, `l-${oneEdge.id}`)
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u7EBF\u578B" }),
+          /* @__PURE__ */ jsxs6("select", { className: platform_default.feSel, value: oneEdge.style, onChange: (e) => setDoc((doc) => {
+            const ed = doc.edges.find((x) => x.id === oneEdge.id);
+            if (ed) ed.style = e.target.value;
+          }), children: [
+            /* @__PURE__ */ jsx6("option", { value: "straight", children: "\u76F4\u7EBF" }),
+            /* @__PURE__ */ jsx6("option", { value: "poly", children: "\u6298\u7EBF" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u989C\u8272" }),
+          /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: oneEdge.color, onChange: (e) => setDoc((doc) => {
+            const ed = doc.edges.find((x) => x.id === oneEdge.id);
+            if (ed) ed.color = e.target.value;
+          }, false) })
+        ] }),
+        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => setDoc((doc) => {
+          const t = doc.edges.find((x) => x.id === oneEdge.id);
+          if (t) {
+            const f = t.from;
+            t.from = t.to;
+            t.to = f;
+          }
+        }), children: "\u{1F501} \u53CD\u8F6C\u65B9\u5411" })
+      ] }) : /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 11 }, children: "\u9009\u4E2D\u8282\u70B9\u6216\u8FDE\u7EBF\u7F16\u8F91\u5C5E\u6027\uFF1B\u591A\u9009\u53EF\u5BF9\u9F50\u3002\u6587\u6863\u81EA\u52A8\u4FDD\u5B58\u5728\u672C\u7A7A\u95F4\u3002" })
+    ] })
+  ] });
+}
+
 // src/views/Studio.tsx
-import { useEffect as useEffect5, useMemo, useRef as useRef4, useState as useState9 } from "react";
+import { jsx as jsx7 } from "react/jsx-runtime";
+function Studio({ workspaceId }) {
+  return /* @__PURE__ */ jsx7(FlowDraw, { workspaceId });
+}
+
+// src/views/Experts.tsx
+import { useEffect as useEffect4, useState as useState7 } from "react";
+import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
+var STARTER_HINT = "\u804C\u8D23\u8FB9\u754C\uFF1A\u2026\n\u5148\u68C0\u67E5\uFF1A\u2026\n\u5141\u8BB8\u6539\uFF1A\u2026\n\u7ED3\u679C\u63D0\u4EA4\u65B9\u5F0F\uFF1A\u2026\n\u4F55\u65F6\u9700\u786E\u8BA4\uFF1A\u2026";
+var blank2 = () => ({ id: "", name: "", desc: "", cat: "\u5206\u5DE5\u52A9\u7406", model: "Qwen3.6-35B-A3B", skills: [], knowledge: [], instructions: STARTER_HINT, starters: [], access: "\u4EC5\u81EA\u5DF1", concurrency: 6, custom: true });
+function AssistantCenter({ workspaceId }) {
+  const KEY2 = `dgp-agents-${workspaceId || "default"}`;
+  const [customs, setCustoms] = useState7([]);
+  const [overrides, setOverrides] = useState7({});
+  const [cat, setCat] = useState7(ASSISTANT_CATS[1].id);
+  const [edit, setEdit] = useState7(null);
+  useEffect4(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY2) || "{}");
+      setCustoms(d.customs || []);
+      setOverrides(d.overrides || {});
+    } catch {
+    }
+  }, [KEY2]);
+  const persist = (c2 = customs, o = overrides) => {
+    setCustoms(c2);
+    setOverrides(o);
+    try {
+      localStorage.setItem(KEY2, JSON.stringify({ customs: c2, overrides: o }));
+    } catch {
+    }
+  };
+  const save = () => {
+    if (!edit) return;
+    if (!edit.name.trim()) {
+      alert("\u540D\u79F0\u5FC5\u586B\uFF08\u5DE5\u4F5C\u533A\u5185\u552F\u4E00\uFF09");
+      return;
+    }
+    if (edit.id) {
+      const isCustom = customs.some((x) => x.id === edit.id);
+      if (isCustom) persist(customs.map((x) => x.id === edit.id ? edit : x), overrides);
+      else {
+        const { id, custom, ...fields } = edit;
+        persist(customs, { ...overrides, [id]: fields });
+      }
+    } else {
+      persist([{ ...edit, id: "ag-" + Date.now().toString(36) }, ...customs], overrides);
+    }
+    setEdit(null);
+  };
+  const remove = (id) => persist(customs.filter((x) => x.id !== id), overrides);
+  const resetOverride = (id) => {
+    const o = { ...overrides };
+    delete o[id];
+    persist(customs, o);
+  };
+  const c = ASSISTANT_CATS.find((x) => x.id === cat) || ASSISTANT_CATS[1];
+  const catName = (id) => ASSISTANT_CATS.find((x) => x.id === id)?.name || "";
+  const seatInCat = (sid) => {
+    const which = ASSISTANT_CATS.find((x) => x.seats.includes(sid));
+    return which ? which.id : "";
+  };
+  const customAgents = customs.filter((a) => a.cat === c.name);
+  const overrideAgents = c.seats.filter((sid) => overrides[sid]);
+  const plainSeats = c.seats.filter((sid) => !overrides[sid]);
+  const AgCard = ({ id, ag, ov }) => {
+    const name = ag ? ag.name : SEAT_MAP[id]?.name || id;
+    const desc = ag ? ag.desc : overrides[id]?.desc ?? SEAT_MAP[id]?.name;
+    const model = ag ? ag.model : overrides[id]?.model ?? SEAT_MAP[id]?.model;
+    const sk = ag ? ag.skills : overrides[id]?.skills ?? (SEAT_MAP[id]?.skills || []);
+    const instr = ag ? ag.instructions : overrides[id]?.instructions;
+    const acc = ag ? ag.access : overrides[id]?.access;
+    const conc = ag ? ag.concurrency : overrides[id]?.concurrency;
+    const starters = ag ? ag.starters : overrides[id]?.starters || [];
+    return /* @__PURE__ */ jsxs7("div", { className: platform_default.seatCard, style: { paddingTop: 14 }, children: [
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.editBtn, children: [
+        /* @__PURE__ */ jsx8("button", { className: platform_default.xbtn, title: "\u7F16\u8F91", onClick: () => setEdit(ag ? ag : { ...blank2(), id, name, cat: catName(seatInCat(id)) || "\u5206\u5DE5\u52A9\u7406", desc: "", model: SEAT_MAP[id]?.model || "Qwen3.6-35B-A3B", skills: [...SEAT_MAP[id]?.skills || []], knowledge: [], instructions: STARTER_HINT, starters: [], access: "\u4EC5\u81EA\u5DF1", concurrency: 6, custom: true }), children: "\u270E" }),
+        ag ? /* @__PURE__ */ jsx8("button", { className: platform_default.xbtn, title: "\u5220\u9664", onClick: () => remove(ag.id), children: "\u{1F5D1}" }) : null,
+        ov ? /* @__PURE__ */ jsx8("button", { className: platform_default.xbtn, title: "\u6062\u590D\u9ED8\u8BA4", onClick: () => resetOverride(id), children: "\u27F2" }) : null
+      ] }),
+      /* @__PURE__ */ jsxs7("h4", { children: [
+        name,
+        ag ? /* @__PURE__ */ jsx8("span", { className: platform_default.customBadge, children: "\u81EA\u5EFA" }) : null,
+        ov ? /* @__PURE__ */ jsx8("span", { className: platform_default.overrideBadge, children: "\u5DF2\u6539" }) : null
+      ] }),
+      desc ? /* @__PURE__ */ jsx8("div", { className: platform_default.dim, style: { marginBottom: 5 }, children: desc }) : null,
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.kv, children: [
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx8("b", { children: "\u6A21\u578B" }),
+          "\uFF1A",
+          model,
+          " \uFF5C ",
+          /* @__PURE__ */ jsx8("b", { children: "\u5E76\u53D1" }),
+          "\uFF1A",
+          conc ?? "\u9ED8\u8BA46",
+          " \uFF5C ",
+          /* @__PURE__ */ jsx8("b", { children: "Access" }),
+          "\uFF1A",
+          acc || "\u4EC5\u81EA\u5DF1"
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx8("b", { children: "\u6280\u80FD\u88C5\u5907" }),
+          "\uFF1A",
+          sk.length ? sk.map((x) => SKILL_MAP[x]?.name || x).join("\u3001") : "\uFF08\u7EAA\u5F8B\u5185\u5316\u4E8E\u6307\u4EE4\uFF09"
+        ] }),
+        starters.length ? /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx8("b", { children: "\u5F00\u573A\u5EFA\u8BAE" }),
+          "\uFF1A",
+          starters.map((s) => s.label).join(" / ")
+        ] }) : null
+      ] }),
+      instr ? /* @__PURE__ */ jsxs7("details", { style: { marginTop: 6 }, children: [
+        /* @__PURE__ */ jsx8("summary", { className: platform_default.dim, style: { cursor: "pointer", fontSize: 11 }, children: "\u6307\u4EE4\uFF08\u6BCF\u6B21\u6267\u884C\u63D0\u4F9B\uFF09" }),
+        /* @__PURE__ */ jsx8("div", { style: { whiteSpace: "pre-wrap", fontSize: 11, color: "#334155", background: "#f8fafc", borderRadius: 8, padding: 8, marginTop: 5 }, children: instr })
+      ] }) : null
+    ] });
+  };
+  return /* @__PURE__ */ jsxs7("div", { style: { display: "flex", flexDirection: "column", height: "100%", gap: 10 }, children: [
+    /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { display: "flex", alignItems: "center", gap: 10 }, children: [
+      /* @__PURE__ */ jsx8("div", { className: platform_default.tabs, style: { margin: 0 }, children: ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsxs7("button", { className: `${platform_default.tab} ${cat === x.id ? platform_default.tabActive : ""}`, onClick: () => setCat(x.id), children: [
+        x.name,
+        " \xB7 ",
+        x.seats.length + customs.filter((a) => a.cat === x.name).length
+      ] }, x.id)) }),
+      /* @__PURE__ */ jsx8("span", { style: { flex: 1 } }),
+      /* @__PURE__ */ jsx8("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: () => setEdit({ ...blank2(), cat: c.name }), children: "\uFF0B \u521B\u5EFA\u52A9\u7406" })
+    ] }),
+    /* @__PURE__ */ jsx8("div", { className: platform_default.scroll, style: { overflowY: "auto", flex: 1 }, children: c.id === "biz" && !customAgents.length && !overrideAgents.length ? /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { textAlign: "center", padding: 32 }, children: [
+      /* @__PURE__ */ jsx8("div", { style: { fontSize: 26, marginBottom: 6 }, children: "\u{1F5C4}\uFE0F" }),
+      /* @__PURE__ */ jsx8("div", { style: { color: "#047857", fontWeight: 700 }, children: "\u4E1A\u52A1\u52A9\u7406 \xB7 \u6682\u65E0\u5E2D\u4F4D" }),
+      /* @__PURE__ */ jsx8("div", { className: platform_default.dim, style: { marginTop: 4 }, children: "\u70B9\u53F3\u4E0A\u300C\uFF0B \u521B\u5EFA\u52A9\u7406\u300D\u5373\u53EF\u81EA\u7531\u521B\u5EFA\uFF08\u5BF9\u6807 Multica \u667A\u80FD\u4F53\u521B\u5EFA\uFF09" })
+    ] }) : /* @__PURE__ */ jsxs7("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", marginBottom: 12 }, children: [
+      customAgents.map((a) => /* @__PURE__ */ jsx8(AgCard, { ag: a }, a.id)),
+      overrideAgents.map((id) => /* @__PURE__ */ jsx8(AgCard, { id, ov: true }, id)),
+      plainSeats.map((id) => /* @__PURE__ */ jsx8(AgCard, { id }, id))
+    ] }) }),
+    edit ? /* @__PURE__ */ jsx8("div", { className: platform_default.modalMask, onClick: (e) => {
+      if (e.target === e.currentTarget) setEdit(null);
+    }, children: /* @__PURE__ */ jsxs7("div", { className: platform_default.modal, children: [
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalHead, children: [
+        edit.id ? "\u7F16\u8F91\u52A9\u7406" : "\u521B\u5EFA\u52A9\u7406",
+        /* @__PURE__ */ jsx8("button", { className: platform_default.xbtn, onClick: () => setEdit(null), children: "\u2715" })
+      ] }),
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalBody, children: [
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u540D\u79F0 *" }),
+          /* @__PURE__ */ jsx8("input", { className: platform_default.formInp, value: edit.name, placeholder: "\u5DE5\u4F5C\u533A\u5185\u552F\u4E00", onChange: (e) => setEdit({ ...edit, name: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u63CF\u8FF0" }),
+          /* @__PURE__ */ jsx8("input", { className: platform_default.formInp, value: edit.desc, placeholder: "\u7ED9\u56E2\u961F\u770B\u7684\u7B80\u4ECB\uFF08\u4E0D\u8FDB\u5165\u63D0\u793A\u8BCD\uFF09", onChange: (e) => setEdit({ ...edit, desc: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u5206\u7C7B" }),
+          /* @__PURE__ */ jsx8("div", { className: platform_default.chipSel, children: ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsx8("span", { className: `${platform_default.chipOpt} ${edit.cat === x.name ? platform_default.chipOptOn : ""}`, onClick: () => setEdit({ ...edit, cat: x.name }), children: x.name }, x.id)) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u6A21\u578B" }),
+          /* @__PURE__ */ jsx8("select", { className: platform_default.formSel, value: edit.model, onChange: (e) => setEdit({ ...edit, model: e.target.value }), children: MODELS.map((m) => /* @__PURE__ */ jsxs7("option", { value: m.id, children: [
+            m.id,
+            "\uFF08",
+            m.tier,
+            "\u6863\xB7",
+            m.use,
+            "\uFF09"
+          ] }, m.id)) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "Skill \u591A\u9009" }),
+          /* @__PURE__ */ jsx8("div", { className: platform_default.chipSel, children: SKILLS.map((s) => /* @__PURE__ */ jsx8(
+            "span",
+            {
+              className: `${platform_default.chipOpt} ${edit.skills.includes(s.id) ? platform_default.chipOptOn : ""}`,
+              onClick: () => setEdit({ ...edit, skills: edit.skills.includes(s.id) ? edit.skills.filter((x) => x !== s.id) : [...edit.skills, s.id] }),
+              children: s.name
+            },
+            s.id
+          )) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u7ED1\u5B9A\u77E5\u8BC6" }),
+          /* @__PURE__ */ jsx8("div", { className: platform_default.chipSel, children: KNOWS.map((k2) => /* @__PURE__ */ jsxs7(
+            "span",
+            {
+              className: `${platform_default.chipOpt} ${edit.knowledge.includes(k2.id) ? platform_default.chipOptOn : ""}`,
+              onClick: () => setEdit({ ...edit, knowledge: edit.knowledge.includes(k2.id) ? edit.knowledge.filter((x) => x !== k2.id) : [...edit.knowledge, k2.id] }),
+              children: [
+                k2.id,
+                " ",
+                k2.name
+              ]
+            },
+            k2.id
+          )) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u6307\u4EE4" }),
+          /* @__PURE__ */ jsx8("textarea", { className: platform_default.formTa, value: edit.instructions, placeholder: STARTER_HINT, onChange: (e) => setEdit({ ...edit, instructions: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u5F00\u573A\u5EFA\u8BAE" }),
+          /* @__PURE__ */ jsxs7("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: [
+            [0, 1, 2].map((i) => /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 5 }, children: [
+              /* @__PURE__ */ jsx8(
+                "input",
+                {
+                  className: platform_default.formInp,
+                  style: { width: 120 },
+                  placeholder: `\u6807\u7B7E${i + 1}`,
+                  value: edit.starters[i]?.label || "",
+                  onChange: (e) => {
+                    const s = [...edit.starters];
+                    s[i] = { label: e.target.value, prompt: s[i]?.prompt || "" };
+                    setEdit({ ...edit, starters: s.filter((x) => x && x.label !== void 0) });
+                  }
+                }
+              ),
+              /* @__PURE__ */ jsx8(
+                "input",
+                {
+                  className: platform_default.formInp,
+                  placeholder: "\u586B\u5165\u8F93\u5165\u6846\u7684\u63D0\u793A\u8BCD",
+                  value: edit.starters[i]?.prompt || "",
+                  onChange: (e) => {
+                    const s = [...edit.starters];
+                    s[i] = { label: s[i]?.label || "", prompt: e.target.value };
+                    setEdit({ ...edit, starters: s.filter((x) => x && x.label !== void 0) });
+                  }
+                }
+              )
+            ] }, i)),
+            /* @__PURE__ */ jsx8("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u22643 \u6761\uFF1B\u9009\u4E2D\u4EC5\u586B\u5165\u8F93\u5165\u6846\u4E0D\u81EA\u52A8\u6267\u884C\uFF08Multica \u540C\u6B3E\u8BED\u4E49\uFF09" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "Access" }),
+          /* @__PURE__ */ jsx8("div", { className: platform_default.chipSel, children: ["\u4EC5\u81EA\u5DF1", "\u6574\u4E2A\u5DE5\u4F5C\u533A", "\u6307\u5B9A\u6210\u5458"].map((a) => /* @__PURE__ */ jsx8("span", { className: `${platform_default.chipOpt} ${edit.access === a ? platform_default.chipOptOn : ""}`, onClick: () => setEdit({ ...edit, access: a }), children: a }, a)) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx8("div", { className: platform_default.formLabel, children: "\u5E76\u53D1\u4E0A\u9650" }),
+          /* @__PURE__ */ jsx8("input", { className: platform_default.formInp, style: { width: 110 }, type: "number", min: 1, value: edit.concurrency, onChange: (e) => setEdit({ ...edit, concurrency: Number(e.target.value) || 6 }) })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalFoot, children: [
+        /* @__PURE__ */ jsx8("button", { className: `${platform_default.miniBtn} ${platform_default.miniGhost}`, onClick: () => setEdit(null), children: "\u53D6\u6D88" }),
+        /* @__PURE__ */ jsx8("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: save, children: "\u4FDD\u5B58" })
+      ] })
+    ] }) }) : null
+  ] });
+}
 
 // src/libs/registry.ts
 function buildRegistry(raw) {
@@ -2000,2743 +3014,9 @@ function initRegistry(ws) {
   ACTIVE = bellePack();
   return ACTIVE;
 }
-function reg() {
-  return ACTIVE || initRegistry();
-}
-function persistRegistry() {
-  try {
-    localStorage.setItem(KEY(), JSON.stringify(rawOf(reg())));
-  } catch {
-  }
-}
-var rawOf = (r2) => ({
-  packName: r2.packName,
-  workflows: r2.workflows,
-  seats: r2.seats,
-  skills: r2.skills,
-  knows: r2.knows,
-  tools: r2.tools,
-  models: r2.models,
-  scenarios: r2.scenarios,
-  redlines: r2.redlines,
-  domains: r2.domains,
-  heuristics: r2.heuristics
-});
-function mutateReg(fn) {
-  const draft = rawOf(reg());
-  fn(draft);
-  ACTIVE = buildRegistry(draft);
-  persistRegistry();
-  return ACTIVE;
-}
-var restorePack = (pack = "belle") => {
-  ACTIVE = bellePack();
-  persistRegistry();
-  return ACTIVE;
-};
-var exportPack = () => JSON.stringify(rawOf(reg()), null, 2);
-function importPack(json) {
-  try {
-    const d = JSON.parse(json);
-    if (!d || !Array.isArray(d.workflows) || !Array.isArray(d.seats)) return { ok: false, error: "\u5305\u7ED3\u6784\u4E0D\u5B8C\u6574\uFF08\u7F3A workflows/seats\uFF09" };
-    for (const w of d.workflows) {
-      if (!w.id || !w.name) return { ok: false, error: `\u5DE5\u5E8F\u7F3A id/name: ${JSON.stringify(w).slice(0, 40)}` };
-      w.duration_min = Number(w.duration_min) || 30;
-      w.tier = w.tier || "\u4E2D";
-      w.seats = w.seats || [];
-      w.skills = w.skills || [];
-      w.knowledge = w.knowledge || [];
-      w.rules = w.rules || [];
-      w.tools = w.tools || [];
-    }
-    d.skills = d.skills || [];
-    d.knows = d.knows || [];
-    d.tools = d.tools || [];
-    d.models = d.models || [];
-    d.scenarios = d.scenarios || [];
-    d.redlines = d.redlines || [];
-    d.domains = d.domains || [];
-    d.heuristics = { defaultSeat: "catalog-lead", qaStations: [], k19Points: [[76, 13], [72, 8], [292, 13], [224, 11]], ...d.heuristics || {} };
-    ACTIVE = buildRegistry(d);
-    persistRegistry();
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: e.message };
-  }
-}
-
-// src/libs/dsl.ts
-function buildSnapshot(st, o, gates) {
-  const manifest = { seats: [], skills: [], knowledge: [], rules: [], tools: [], models: [] };
-  const uq = (arr, key) => {
-    const seen = /* @__PURE__ */ new Set();
-    return arr.filter((x) => {
-      const k2 = key(x);
-      if (seen.has(k2)) return false;
-      seen.add(k2);
-      return true;
-    });
-  };
-  const allStations = st.stations.map((s) => st.bind[s]).filter(Boolean);
-  manifest.seats = uq(allStations.flatMap((b) => b.seats || []), (x) => x);
-  manifest.skills = uq(allStations.flatMap((b) => b.skills || []), (x) => x);
-  manifest.knowledge = uq(allStations.flatMap((b) => (b.knowledge || []).map((k2) => ({ id: k2.id, version: k2.version || "" }))), (x) => `${x.id}@${x.version}`);
-  manifest.rules = uq(allStations.flatMap((b) => b.rules || []), (x) => x);
-  manifest.tools = uq(allStations.flatMap((b) => b.tools || []), (x) => x);
-  manifest.models = uq(manifest.seats.map((s) => reg().seatMap[s]?.model).filter((m) => !!m), (x) => x);
-  const bind = {};
-  for (const sid of st.stations) {
-    const b = st.bind[sid];
-    bind[sid] = {
-      seats: [...b?.seats || []],
-      skills: [...b?.skills || []],
-      knowledge: (b?.knowledge || []).map((k2) => ({ id: k2.id, version: k2.version || "" })),
-      rules: [...b?.rules || []],
-      tools: [...b?.tools || []],
-      tier: b?.tier || ""
-    };
-  }
-  return {
-    dsl: "dgp-workflow/1",
-    meta: { task: st.task || null, status: o.status, version: o.version, publishedAt: o.status === "published" ? o.at : null, md5: null },
-    params: { tables: st.params.tables, domain: st.params.domain, shards: st.params.shards, deadline: st.params.deadline, dbs: st.params.dbs },
-    redlines: { ...st.redlines },
-    stations: st.stations.map((id) => ({ id, name: wfInfo(st, id).name, outputs: wfInfo(st, id).outputs })),
-    custom: Object.values(st.custom || {}).map((c) => ({ id: c.id, name: c.name, outputs: c.outputs, duration_min: c.duration_min })),
-    flow: st.flow ? { nodes: Object.fromEntries(Object.entries(st.flow.nodes || {}).map(([k2, n]) => [k2, { x: n.x, y: n.y, shape: n.shape ?? null, text: n.text ?? null }])), edges: (st.flow.edges || []).map((e) => ({ from: e.from, to: e.to, label: e.label ?? null })) } : null,
-    bind,
-    gates: { percent: gates.percent, passed: gates.passed },
-    manifest
-  };
-}
-function emitDsl(d) {
-  const q = (s) => '"' + s.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
-  const sc = (v) => v === null || v === void 0 || v === "" ? "null" : typeof v === "number" || typeof v === "boolean" ? String(v) : q(v);
-  const strs = (key, arr, ind) => !arr || !arr.length ? [`${ind}${key}: []`] : [`${ind}${key}:`, ...arr.map((x) => `${ind}  - ${q(x)}`)];
-  const krefs = (key, arr, ind) => !arr || !arr.length ? [`${ind}${key}: []`] : [`${ind}${key}:`, ...arr.flatMap((k2) => [`${ind}  - id: ${q(k2.id)}`, `${ind}    version: ${sc(k2.version)}`])];
-  const L = [];
-  L.push(`dsl: ${q(d.dsl)}`);
-  L.push("meta:");
-  L.push(`  task: ${sc(d.meta.task)}`, `  status: ${sc(d.meta.status)}`, `  version: ${d.meta.version}`, `  publishedAt: ${sc(d.meta.publishedAt)}`, `  md5: ${sc(d.meta.md5)}`);
-  L.push("params:");
-  L.push(`  tables: ${d.params.tables}`, `  domain: ${sc(d.params.domain)}`, `  shards: ${d.params.shards}`, `  deadline: ${sc(d.params.deadline)}`, `  dbs: ${d.params.dbs}`);
-  L.push(d.stations.length ? "redlines:" : "redlines: {}");
-  for (const k2 of Object.keys(d.redlines).sort()) L.push(`  ${q(k2)}: ${d.redlines[k2]}`);
-  L.push(d.stations.length ? "stations:" : "stations: []");
-  for (const s of d.stations) L.push(`  - id: ${q(s.id)}`, `    name: ${q(s.name)}`, `    outputs: ${q(s.outputs)}`);
-  L.push(d.custom.length ? "custom:" : "custom: []");
-  for (const c of d.custom) L.push(`  - id: ${q(c.id)}`, `    name: ${q(c.name)}`, `    outputs: ${q(c.outputs)}`, `    duration_min: ${c.duration_min}`);
-  if (d.flow) {
-    L.push("flow:");
-    const nk = Object.keys(d.flow.nodes || {});
-    L.push(nk.length ? "  nodes:" : "  nodes: {}");
-    for (const k2 of nk) {
-      const n = d.flow.nodes[k2];
-      L.push(`    ${q(k2)}:`, `      x: ${n.x}`, `      y: ${n.y}`, `      shape: ${sc(n.shape)}`, `      text: ${sc(n.text)}`);
-    }
-    const ed = d.flow.edges || [];
-    L.push(ed.length ? "  edges:" : "  edges: []");
-    for (const e of ed) L.push(`    - from: ${q(e.from)}`, `      to: ${q(e.to)}`, `      label: ${sc(e.label)}`);
-  }
-  L.push("bind:");
-  for (const sid of Object.keys(d.bind).sort()) {
-    const b = d.bind[sid];
-    L.push(`  ${q(sid)}:`);
-    L.push(...strs("seats", b.seats, "    "), ...strs("skills", b.skills, "    "), ...krefs("knowledge", b.knowledge, "    "), ...strs("rules", b.rules, "    "), ...strs("tools", b.tools, "    "), `    tier: ${sc(b.tier)}`);
-  }
-  L.push("gates:", `  percent: ${d.gates.percent}`, `  passed: ${d.gates.passed}`);
-  L.push("manifest:");
-  L.push(...strs("seats", d.manifest.seats, "  "), ...strs("skills", d.manifest.skills, "  "), ...krefs("knowledge", d.manifest.knowledge, "  "), ...strs("rules", d.manifest.rules, "  "), ...strs("tools", d.manifest.tools, "  "), ...strs("models", d.manifest.models, "  "));
-  return L.join("\n") + "\n";
-}
-var err = (line, msg) => new Error(`YAML\u7B2C${line}\u884C: ${msg}`);
-function scalar(t, line) {
-  if (t === "[]") return [];
-  if (t === "{}") return {};
-  if (t === "null" || t === "") return null;
-  if (t === "true") return true;
-  if (t === "false") return false;
-  if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
-  if (t.length >= 2 && t.startsWith('"') && t.endsWith('"')) return t.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, "\\");
-  throw err(line, `\u4E0D\u652F\u6301\u7684\u6807\u91CF "${t}"\uFF08\u672CDSL\u4EC5\u63A5\u53D7\u53CC\u5F15\u53F7\u4E32/\u6570\u5B57/\u5E03\u5C14/null/[]/{})`);
-}
-function splitKV(t, line) {
-  const m = t.match(/^("[^"]*"|[A-Za-z0-9_\-]+):\s*(.*)$/);
-  if (!m) throw err(line, `\u65E0\u6CD5\u89E3\u6790\u952E\u503C\u884C "${t}"`);
-  const key = m[1].startsWith('"') ? m[1].slice(1, -1) : m[1];
-  return { key, rest: m[2] };
-}
-var isKV = (t) => /^("[^"]*"|[A-Za-z0-9_\-]+):(\s|$)/.test(t);
-function parseDsl(text) {
-  const lines = text.split(/\r?\n/).map((raw, i) => ({ n: i + 1, raw })).filter((l) => l.raw.trim() !== "" && !l.raw.trim().startsWith("#"));
-  let p = 0;
-  const ind = (s) => s.match(/^ */)[0].length;
-  function parseBlock(indent) {
-    if (p >= lines.length) return null;
-    if (lines[p].raw.trim().startsWith("- ")) {
-      const arr = [];
-      while (p < lines.length) {
-        const l = lines[p];
-        const i = ind(l.raw);
-        const t = l.raw.trim();
-        if (i < indent || i === indent && !t.startsWith("- ")) break;
-        if (i > indent) throw err(l.n, "\u610F\u5916\u7684\u7F29\u8FDB");
-        const rest = t.slice(2);
-        p++;
-        if (rest === "") arr.push(parseBlock(indent + 2));
-        else if (isKV(rest)) {
-          const m2 = {};
-          const { key, rest: r2 } = splitKV(rest, l.n);
-          m2[key] = r2 === "" ? parseBlock(indent + 4) : scalar(r2, l.n);
-          parseMapInto(m2, indent + 2);
-          arr.push(m2);
-        } else arr.push(scalar(rest, l.n));
-      }
-      return arr;
-    }
-    const m = {};
-    parseMapInto(m, indent);
-    return m;
-  }
-  function parseMapInto(m, indent) {
-    while (p < lines.length) {
-      const l = lines[p];
-      const i = ind(l.raw);
-      const t = l.raw.trim();
-      if (i < indent || t.startsWith("- ")) break;
-      if (i > indent) throw err(l.n, "\u610F\u5916\u7684\u7F29\u8FDB");
-      const { key, rest } = splitKV(t, l.n);
-      p++;
-      m[key] = rest === "" ? parseBlock(indent + 2) : scalar(rest, l.n);
-    }
-  }
-  const root = parseBlock(0);
-  if (!root || typeof root !== "object" || Array.isArray(root)) throw err(1, "\u6839\u8282\u70B9\u5FC5\u987B\u662F\u6620\u5C04");
-  const R = root;
-  if (R.dsl !== "dgp-workflow/1") throw err(1, `\u4E0D\u652F\u6301\u7684DSL\u7248\u672C: ${String(R.dsl)}`);
-  const meta = R.meta;
-  const params = R.params;
-  const gates = R.gates;
-  const mani = R.manifest;
-  const strArr = (v, where) => {
-    if (v === null || v === void 0) return [];
-    if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) throw err(1, `${where} \u5FC5\u987B\u662F\u5B57\u7B26\u4E32\u6570\u7EC4`);
-    return v;
-  };
-  const krefArr = (v, where) => {
-    if (v === null || v === void 0) return [];
-    if (!Array.isArray(v)) throw err(1, `${where} \u5FC5\u987B\u662F\u6570\u7EC4`);
-    return v.map((x) => ({ id: String(x.id), version: x.version === null || x.version === void 0 ? "" : String(x.version) }));
-  };
-  const stArr = Array.isArray(R.stations) ? R.stations : [];
-  const cuArr = Array.isArray(R.custom) ? R.custom : [];
-  const bindIn = R.bind && typeof R.bind === "object" && !Array.isArray(R.bind) ? R.bind : {};
-  const bind = {};
-  for (const sid of Object.keys(bindIn)) {
-    const b = bindIn[sid];
-    bind[sid] = { seats: strArr(b.seats, `bind.${sid}.seats`), skills: strArr(b.skills, `bind.${sid}.skills`), knowledge: krefArr(b.knowledge, `bind.${sid}.knowledge`), rules: strArr(b.rules, `bind.${sid}.rules`), tools: strArr(b.tools, `bind.${sid}.tools`), tier: b.tier === null || b.tier === void 0 ? "" : String(b.tier) };
-  }
-  const rl = R.redlines && typeof R.redlines === "object" && !Array.isArray(R.redlines) ? R.redlines : {};
-  const redlines = {};
-  for (const k2 of Object.keys(rl)) redlines[k2] = rl[k2] === true;
-  return {
-    dsl: "dgp-workflow/1",
-    meta: {
-      task: meta.task === null || meta.task === void 0 ? null : String(meta.task),
-      status: meta.status === "published" ? "published" : "draft",
-      version: Number(meta.version || 0),
-      publishedAt: meta.publishedAt ? String(meta.publishedAt) : null,
-      md5: meta.md5 ? String(meta.md5) : null
-    },
-    params: {
-      tables: Number(params.tables || 0),
-      domain: params.domain ? String(params.domain) : null,
-      shards: Number(params.shards || 1),
-      deadline: params.deadline ? String(params.deadline) : null,
-      dbs: Number(params.dbs || 1)
-    },
-    redlines,
-    stations: stArr.map((s) => ({ id: String(s.id), name: String(s.name || s.id), outputs: s.outputs === null || s.outputs === void 0 ? "" : String(s.outputs) })),
-    custom: cuArr.map((c) => ({ id: String(c.id), name: String(c.name || c.id), outputs: c.outputs === null || c.outputs === void 0 ? "" : String(c.outputs), duration_min: Number(c.duration_min || 45) })),
-    flow: R.flow && typeof R.flow === "object" && !Array.isArray(R.flow) ? (() => {
-      const fn = R.flow;
-      const nodesIn = fn.nodes && typeof fn.nodes === "object" && !Array.isArray(fn.nodes) ? fn.nodes : {};
-      const nodes = {};
-      for (const k2 of Object.keys(nodesIn)) {
-        const n = nodesIn[k2];
-        nodes[k2] = { x: Number(n.x || 0), y: Number(n.y || 0), shape: n.shape ? String(n.shape) : null, text: n.text ? String(n.text) : null };
-      }
-      const edges = Array.isArray(fn.edges) ? fn.edges.map((e) => ({ from: String(e.from), to: String(e.to), label: e.label ? String(e.label) : null })) : [];
-      return { nodes, edges };
-    })() : null,
-    bind,
-    gates: { percent: Number(gates.percent || 0), passed: Number(gates.passed || 0) },
-    manifest: {
-      seats: strArr(mani.seats, "manifest.seats"),
-      skills: strArr(mani.skills, "manifest.skills"),
-      knowledge: krefArr(mani.knowledge, "manifest.knowledge"),
-      rules: strArr(mani.rules, "manifest.rules"),
-      tools: strArr(mani.tools, "manifest.tools"),
-      models: strArr(mani.models, "manifest.models")
-    }
-  };
-}
-function dslFileName(d) {
-  const base = (d.meta.task || "workflow").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40);
-  return `${base}-v${d.meta.version}-${d.meta.status}.dgp.yaml`;
-}
-
-// src/libs/engine.ts
-function newState() {
-  return {
-    task: null,
-    stations: [],
-    bind: {},
-    params: { tables: 0, domain: null, shards: 1, deadline: null, dbs: 1 },
-    redlines: {},
-    history: [],
-    status: "draft",
-    pub: null,
-    pending: [],
-    custom: {},
-    meta: {},
-    flow: null
-  };
-}
-function wfInfo(st, sid) {
-  const base = reg().wfMap[sid] || { ...st.custom?.[sid], id: sid, name: st.custom?.[sid]?.name || sid, seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: "\u4E2D", duration_min: st.custom?.[sid]?.duration_min ?? 45, outputs: st.custom?.[sid]?.outputs || "" };
-  const ov = st.meta?.[sid];
-  return ov?.name || ov?.outputs ? { ...base, name: ov.name || base.name, outputs: ov.outputs || base.outputs } : base;
-}
-function stationBind(sid) {
-  const w = reg().wfMap[sid];
-  if (!w) return { seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: "\u4E2D" };
-  return {
-    seats: [...w.seats],
-    skills: [...w.skills],
-    knowledge: w.knowledge.map((k2) => ({ ...k2 })),
-    rules: [...w.rules],
-    tools: [...w.tools],
-    tier: w.tier
-  };
-}
-var tierModels = (b) => (b?.seats || []).filter((s) => reg().seatMap[s]).map((s) => reg().seatMap[s].model);
-var hasAssert = (b) => (b?.rules || []).some((r2) => r2.includes("AS-") || r2.includes("\u65AD\u8A00"));
-function producerSeats(st) {
-  const ps = /* @__PURE__ */ new Set();
-  for (const x of st.stations) if (reg().wfMap[x]?.phase === "produce") (st.bind[x]?.seats || []).forEach((s) => ps.add(s));
-  return ps;
-}
-function validate(st) {
-  const sel = st.stations;
-  const gates = [];
-  const miss = sel.filter((s) => !(st.bind[s]?.seats || []).length);
-  gates.push({ id: "V1", name: "\u5B8C\u6574\u6027", pass: sel.length > 0 && miss.length === 0, detail: !sel.length ? "\u672A\u9009\u4EFB\u4F55\u5DE5\u5E8F" : miss.length ? `\u7F3A\u4E3B\u8D23\u5E2D: ${miss.join(",")}` : "\u6BCF\u7AD9\u6709\u4E3B\u8D23\u5E2D" });
-  const nosk = [], noas = [];
-  for (const s of sel) {
-    const b = st.bind[s];
-    if ((reg().wfMap[s]?.skills || []).length && !(b?.skills || []).length) nosk.push(s);
-    if (reg().wfMap[s]?.needAssert && !hasAssert(b)) noas.push(s);
-  }
-  gates.push({ id: "V2", name: "\u80FD\u529B\u7ED1\u5B9A", pass: !nosk.length && !noas.length, detail: !nosk.length && !noas.length ? "\u6280\u80FD+\u65AD\u8A00\u9F50" : `\u7F3A\u6280\u80FD:${nosk.join(",") || "\u65E0"} \u7F3A\u65AD\u8A00:${noas.join(",") || "\u65E0"}` });
-  const nover = [];
-  for (const s of sel) for (const kk of st.bind[s]?.knowledge || []) if (!kk.version) nover.push(`${s}:${kk.id}`);
-  gates.push({ id: "V3", name: "\u7248\u672C\u951A", pass: !nover.length, detail: !nover.length ? "\u77E5\u8BC6\u5E26\u7248\u672C" : `\u7F3A\u7248\u672C: ${nover.join(",")}` });
-  const bad = [];
-  for (const s of sel) {
-    const b = st.bind[s];
-    (b?.seats || []).forEach((x) => {
-      if (!reg().seatMap[x]) bad.push(`\u5E2D\u4F4D${x}@${s}`);
-    });
-    (b?.skills || []).forEach((x) => {
-      if (!reg().skillMap[x]) bad.push(`\u6280\u80FD${x}@${s}`);
-    });
-    (b?.knowledge || []).forEach((kk) => {
-      if (!reg().knowMap[kk.id] && kk.id !== "\u5B98\u65B9\u6A21\u677F\u539F\u4EF6") bad.push(`\u77E5\u8BC6${kk.id}@${s}`);
-    });
-  }
-  gates.push({ id: "V4", name: "\u5B58\u5728\u6027", pass: !bad.length, detail: !bad.length ? "\u8981\u7D20\u5728\u518C" : `\u4E0D\u5728\u518C: ${bad.slice(0, 4).join(",")}` });
-  const v5d = [];
-  const pr = producerSeats(st);
-  for (const x of sel) {
-    const wd = reg().wfMap[x];
-    if (wd?.dual) {
-      const ms = tierModels(st.bind[x]);
-      if (new Set(ms).size < ms.length || ms.length < 2) v5d.push(`${x}\u53CC\u7B7E\u987B\u4E24\u5E2D\u4E14\u4E0D\u540C\u6A21\u578B(R-U30)`);
-    }
-    if (wd?.qaGate) {
-      const inter = [...new Set(st.bind[x]?.seats || [])].filter((p) => pr.has(p));
-      if (inter.length) v5d.push(`${x}\u8D28\u68C0\u5E2D\u4E0E\u751F\u4EA7\u5E2D\u91CD\u53E0(R-U45):${inter.join(",")}`);
-    }
-  }
-  gates.push({ id: "V5", name: "\u5F02\u6E90\u7EAA\u5F8B", pass: !v5d.length, detail: !v5d.length ? "\u95F8\u95E8\u5F02\u6E90" : v5d.join(";") });
-  const est = estimateWindow(st);
-  let avail = null;
-  if (st.params.deadline) {
-    const d1 = /* @__PURE__ */ new Date(st.params.deadline + "T00:00:00");
-    const d0 = /* @__PURE__ */ new Date();
-    if (!isNaN(d1.getTime())) avail = Math.max(0.5, (d1.getTime() - d0.getTime()) / 36e5);
-  }
-  const v6 = !sel.length || avail == null || est.total_h <= avail;
-  gates.push({ id: "V6", name: "\u53EF\u884C\u6027", pass: v6, detail: `K19\u4F30\u7A97${est.total_h}h${avail != null ? `\u2264\u6B7B\u7EBF${Math.round(avail)}h` : "(\u672A\u8BBE\u6B7B\u7EBF,\u4EC5\u4F30\u7A97)"}` });
-  const ok7 = !sel.length || (st.params.tables <= 200 || st.params.shards >= 3);
-  gates.push({ id: "V7", name: "\u9F50\u5957\u6027", pass: ok7, detail: !sel.length ? "\u672A\u9009\u5DE5\u5E8F" : ok7 ? "\u6A21\u677F\u968FS8\u6302\u8F7D;\u5206\u7247\u8FBE\u6807" : `${st.params.tables}\u8868>200\u987B\u5206\u7247\u22653(\u73B0${st.params.shards})` });
-  const rl = reg().redlines;
-  const nOk = rl.filter((r2) => st.redlines[String(r2.id)]).length;
-  gates.push({ id: "V8", name: "\u7EA2\u7EBF\u786E\u8BA4", pass: nOk === rl.length && sel.length > 0, detail: `${nOk}/${rl.length}\u5DF2\u786E\u8BA4${sel.length ? "" : ";\u672A\u9009\u5DE5\u5E8F"}` });
-  const passed = gates.filter((g2) => g2.pass).length;
-  return { gates, percent: Math.round(passed / gates.length * 100), passed };
-}
-function estimateWindow(st) {
-  const { tables, dbs, shards } = st.params;
-  const parallel = Math.max(1, new Set(st.stations.flatMap((s) => st.bind[s]?.seats || [])).size);
-  let rounds = 2 + dbs / 6;
-  if (st.params.domain && st.params.domain !== "\u8DE8\u57DF") rounds *= 0.6;
-  const base = st.stations.reduce((a, s) => a + wfInfo(st, s).duration_min, 0) / 60;
-  const load = tables ? Math.max(1, tables / Math.max(1, shards) / 100) : 1;
-  const flow = tables ? tables * 4 / 60 * Math.sqrt(rounds) / parallel : 0;
-  return { rounds: Math.round(rounds * 10) / 10, parallel, total_h: Math.round((base * load + flow + 2) * 10) / 10 };
-}
-function baselineBand(tables) {
-  const K19_POINTS = reg().heuristics.k19Points;
-  const n = K19_POINTS.length;
-  const sx = K19_POINTS.reduce((a, p) => a + p[0], 0), sy = K19_POINTS.reduce((a, p) => a + p[1], 0);
-  const sxx = K19_POINTS.reduce((a, p) => a + p[0] * p[0], 0), sxy = K19_POINTS.reduce((a, p) => a + p[0] * p[1], 0);
-  const b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
-  const a0 = (sy - b * sx) / n;
-  const fit = a0 + b * Math.max(tables, 1);
-  const r2 = (x) => Math.round(x * 10) / 10;
-  return { fit_h: r2(fit), low_h: r2(fit * 0.6), high_h: r2(fit * 1.4), points: n };
-}
-function simulate(st) {
-  const est = estimateWindow(st);
-  if (!st.stations.length) {
-    return { events: [], problems: [], window: est, baseline: baselineBand(st.params.tables || 100), ok: false, blocked: false };
-  }
-  const events = [];
-  let clock = 0;
-  const load = st.params.tables ? Math.max(1, st.params.tables / Math.max(1, st.params.shards) / 100) : 1;
-  for (const s of st.stations) {
-    const w = wfInfo(st, s);
-    const dur = w.duration_min / 60 * load;
-    events.push({ t: Math.round(clock * 10) / 10, station: s, name: w.name, dur_h: Math.round(dur * 10) / 10, seats: st.bind[s]?.seats || [], tier: st.bind[s]?.tier || "" });
-    clock += dur;
-  }
-  events.push({ t: Math.round(clock * 10) / 10, station: "DONE", name: "\u53D1\u5E03\u4EA4\u4ED8", dur_h: 2, seats: [reg().heuristics.defaultSeat], tier: "\u91CD" });
-  const problems = [];
-  const p = st.params;
-  const addP = (id, level, gate, title, ref, advice) => problems.push({ id, level, gate, title, ref, advice });
-  if (p.tables > 200 && p.shards < 3) addP("P1", "red", "V7", `${p.tables}\u8868>200\u672A\u5206\u7247`, "K19\u786C\u7EA6\u675F", "\u8BBE\u5206\u7247 3");
-  for (const s of st.stations) {
-    const wd = reg().wfMap[s];
-    if (wd?.dual) {
-      const ms = tierModels(st.bind[s]);
-      if (new Set(ms).size < ms.length || ms.length < 2) addP("P2", "red", "V5", `${s}\u53CC\u7B7E\u540C\u6E90/\u7F3A\u5E2D\uFF0C\u4E92\u8BC1\u5931\u6548`, "R-U30", "\u53CC\u7B7E\u4E24\u5E2D\u914D\u4E0D\u540C\u6863\u6A21\u578B");
-    }
-    if (wd?.qaGate) {
-      const inter = [...new Set(st.bind[s]?.seats || [])].filter((x) => producerSeats(st).has(x));
-      if (inter.length) addP("P3", "red", "V5", `\u8D28\u68C0\u5E2D${inter.join(",")}\u517C\u4EFB\u751F\u4EA7\u5E2D`, "R-U45", `\u6362 ${s} \u5E2D\u4F4D\u4E0E\u751F\u4EA7\u9762\u5F02\u6E90`);
-    }
-    if (wd?.finalManual && !(st.bind[s]?.rules || []).some((r2) => r2.includes("T5"))) addP("P4", "yellow", null, `${s}\u672A\u663E\u5F0F\u8BBET5\u7EC8\u5BA1\u901A\u9053`, "SP2(\u22641\u2030)", `${s}\u89C4\u5219\u542B T1-T6\u901A\u9053+T5\u7EC8\u5BA1\u4EBA\u5DE5`);
-  }
-  const assertSts = st.stations.filter((s) => reg().wfMap[s]?.needAssert);
-  if (assertSts.length >= 2 && new Set(assertSts.map((s) => hasAssert(st.bind[s]))).size > 1) addP("P5", "red", "V2", `${assertSts.join("/")}\u65AD\u8A00\u7ED1\u5B9A\u4E0D\u4E00\u81F4\uFF0C\u53E3\u5F84\u5DEE\u4E8B\u6545\u91CD\u6F14\u98CE\u9669`, "MUL-129", "\u7EDF\u4E00\u951A\u5B9A\u65AD\u8A00\u5E93\u540C\u7248\u672C");
-  for (const s of st.stations) for (const kk of st.bind[s]?.knowledge || []) if (!kk.version) addP("P6", "yellow", "V3", `${s}\u77E5\u8BC6${kk.id}\u65E0\u7248\u672C\u951A(\u5FEB\u7167\u65F6\u6548)`, "R-U8", "\u7ED1\u77E5\u8BC6\u65F6\u5E26@\u7248\u672C");
-  if (p.deadline) {
-    const d1 = /* @__PURE__ */ new Date(p.deadline + "T00:00:00");
-    if (!isNaN(d1.getTime())) {
-      const avail = Math.max(0.5, (d1.getTime() - Date.now()) / 36e5);
-      if (est.total_h > avail) addP("P7", "yellow", "V6", `\u4F30\u7A97${est.total_h}h>\u6B7B\u7EBF\u4F59\u91CF${Math.round(avail)}h`, "SP7\u6B7B\u7EBF\u6536\u655B", "\u52A0\u5206\u7247/\u5E76\u884C\u5E2D\u6216\u987A\u5EF6\u6B7B\u7EBF");
-    }
-  }
-  if (p.domain) for (const s of st.stations) {
-    if (!reg().wfMap[s]?.wantsDomainPack) continue;
-    if (!(st.bind[s]?.knowledge || []).some((x) => x.id === "domain-pack")) addP("P8", "yellow", null, `\u57DF[${p.domain}]\u672A\u6302\u57DF\u4E0A\u4E0B\u6587\u5305,\u8D77\u8DD1\u6162`, "T09", `${s}\u7ED1\u77E5\u8BC6 domain-pack`);
-  }
-  const baseline = baselineBand(p.tables || 100);
-  if (p.tables && !(baseline.low_h <= est.total_h && est.total_h <= baseline.high_h)) addP("P9", "yellow", "V6", `\u4F30\u7A97${est.total_h}h\u843D\u5728\u540C\u7C7B\u6279\u5B9E\u6D4B\u5E26[${baseline.low_h}~${baseline.high_h}h]\u4E4B\u5916`, "K19\u5B9E\u6D4BD1-D4", "\u590D\u6838\u5206\u7247/\u5E76\u884C\u5EA6,\u6216\u4EE5\u5B9E\u6D4B\u5E26\u4E3A\u57FA\u51C6\u8C03\u6574\u6B7B\u7EBF");
-  const red = problems.filter((x) => x.level === "red");
-  return { events, problems, window: est, baseline, ok: events.length > 1, blocked: red.length > 0 };
-}
-function autoRebind(st) {
-  const ns = JSON.parse(JSON.stringify(st));
-  const diffs = [];
-  for (const s of ns.stations) {
-    if (!ns.bind[s]) ns.bind[s] = stationBind(s);
-    const b = ns.bind[s];
-    if (!(b.seats || []).length) {
-      b.seats = [...reg().wfMap[s]?.seats || []];
-      diffs.push(`${s}\u8865\u9ED8\u8BA4\u5E2D:${b.seats.join(",")}`);
-    }
-    if (reg().wfMap[s]?.dual) {
-      const mm = tierModels(b);
-      if (new Set(mm).size < mm.length || mm.length < 2) {
-        b.seats = [...reg().wfMap[s]?.seats || []];
-        diffs.push(`${s}\u590D\u4F4D\u53CC\u7B7E\u5E2D\u4F4D\u7EC4(\u5F02\u6E90):${b.seats.join(",")}`);
-      }
-    }
-    const tiers = b.seats.filter((x) => reg().seatMap[x]).map((x) => reg().seatMap[x].tier);
-    if (tiers.length) {
-      const auto = [...new Set(tiers)].sort().join("\xD7");
-      if (b.tier !== auto) {
-        diffs.push(`${s}\u6A21\u578B\u6863\u81EA\u52A8\u914D:${b.tier || "?"}\u2192${auto}`);
-        b.tier = auto;
-      }
-    }
-  }
-  const d = ns.params.domain;
-  if (d) for (const s of ns.stations) {
-    if (!reg().wfMap[s]?.wantsDomainPack || !ns.bind[s]) continue;
-    const k0 = ns.bind[s].knowledge = ns.bind[s].knowledge || [];
-    if (!k0.some((x) => x.id === "domain-pack")) {
-      k0.push({ id: "domain-pack", version: "\u5185\u5BB9\u5BFB\u5740" });
-      diffs.push(`${s}\u81EA\u52A8\u6302\u57DF\u5305[${d}]`);
-    }
-  }
-  for (const s of ns.stations) {
-    const anchor = reg().wfMap[s]?.assertAnchor;
-    if (anchor && ns.bind[s]) {
-      const b = ns.bind[s];
-      if (!(b.knowledge || []).some((x) => x.id === anchor.id)) {
-        (b.knowledge = b.knowledge || []).push({ id: anchor.id, version: anchor.version });
-        diffs.push(`${s}\u7EDF\u4E00\u951A\u5B9A\u65AD\u8A00\u5E93${anchor.id}@${anchor.version.split("-")[0]}`);
-      }
-    }
-  }
-  return [ns, diffs];
-}
-function tinyHash(s) {
-  let h1 = 2166136261, h2 = 16777619;
-  for (let i = 0; i < s.length; i++) {
-    h1 = (h1 ^ s.charCodeAt(i)) * 16777619 >>> 0;
-    h2 = h2 + s.charCodeAt(i) * (i + 7) >>> 0;
-  }
-  return (h1.toString(16) + h2.toString(16)).padStart(12, "0").slice(0, 12);
-}
-function buildManifest(st) {
-  const v = validate(st), est = estimateWindow(st);
-  const lines = [
-    `# \u6D3E\u53D1\u5355 \xB7 ${st.task || "\u672A\u547D\u540D\u4EFB\u52A1"}`,
-    `- \u57DF:${st.params.domain || "\u672A\u8BBE"} \uFF5C \u8868\u6570:${st.params.tables} \uFF5C \u5206\u7247:${st.params.shards} \uFF5C \u8DE8\u5E93:${st.params.dbs}`,
-    `- \u6B7B\u7EBF:${st.params.deadline || "\u672A\u8BBE"} \uFF5C K19\u4F30\u7A97:${est.total_h}h(\u8F6E\u6B21${est.rounds}/\u5E76\u884C${est.parallel}\u5E2D)`,
-    `- \u9A8C\u8BC1:${v.percent}% (${v.passed}/8\u95E8) \uFF5C \u89C4\u5219\u951A:K16@commit \uFF5C \u65AD\u8A00\u951A:K18@A0-20261110`,
-    "",
-    "| \u5DE5\u5E8F | \u4E3B\u8D23\u5E2D | \u6A21\u578B\u6863 | \u6280\u80FD | \u77E5\u8BC6@\u7248\u672C | \u89C4\u5219 | \u5DE5\u5177 | \u4EA7\u7269 |",
-    "|---|---|---|---|---|---|---|---|"
-  ];
-  for (const s of st.stations) {
-    const b = st.bind[s] || {}, w = wfInfo(st, s);
-    lines.push(`| ${s} ${w.name} | ${(b.seats || []).join(",") || "\u2014"} | ${b.tier || ""} | ${(b.skills || []).join(",") || "\u2014"} | ${(b.knowledge || []).map((k2) => `${k2.id}@${k2.version || "?"}`).join(";") || "\u2014"} | ${(b.rules || []).join(";") || "\u2014"} | ${(b.tools || []).join(",") || "\u2014"} | ${w.outputs} |`);
-  }
-  const md = lines.join("\n");
-  return { md, md5: tinyHash(md), json: { task: st.task, params: st.params, stations: st.stations, bind: st.bind } };
-}
-function scenarioMap() {
-  const m = {};
-  for (const s of reg().scenarios) m[s.name] = [...s.ids];
-  return m;
-}
-function ledgerKey(ws) {
-  return `orch-console-ledgers-${ws}`;
-}
-function loadLedgers(ws) {
-  try {
-    return JSON.parse(localStorage.getItem(ledgerKey(ws)) || "[]");
-  } catch {
-    return [];
-  }
-}
-function saveLedger(ws, rec) {
-  try {
-    const xs = loadLedgers(ws);
-    xs.unshift(rec);
-    localStorage.setItem(ledgerKey(ws), JSON.stringify(xs.slice(0, 20)));
-  } catch {
-  }
-}
-var toolIdSet = () => new Set(reg().toolIds);
-function publish(st) {
-  const v = validate(st);
-  if (!st.stations.length) return { ok: false, reason: "\u753B\u5E03\u65E0\u5DE5\u5E8F" };
-  if (v.percent < 100) {
-    const bad = v.gates.filter((g2) => !g2.pass);
-    return { ok: false, reason: `\u516B\u95E8\u672A\u5168\u7EFF(${v.percent}%): ${bad.map((g2) => `${g2.id} ${g2.name}`).join(";")}` };
-  }
-  const version = (st.pub?.version || 0) + 1;
-  const at = (/* @__PURE__ */ new Date()).toISOString();
-  const snap = buildSnapshot(st, { version, at, status: "published" }, { percent: v.percent, passed: v.passed });
-  snap.meta.md5 = tinyHash(emitDsl(snap));
-  const dsl = emitDsl(snap);
-  st.status = "published";
-  st.pub = { version, at, dsl, md5: snap.meta.md5 || "" };
-  return { ok: true, version, dsl, md5: st.pub.md5 };
-}
-function importFromDsl(st, text) {
-  let d;
-  try {
-    d = parseDsl(text);
-  } catch (e) {
-    return { ok: false, error: e.message };
-  }
-  const customIds = new Set(d.custom.map((c) => c.id));
-  for (const s of d.stations) if (!reg().wfMap[s.id] && !customIds.has(s.id)) return { ok: false, error: `\u5DE5\u5E8F ${s.id} \u4E0D\u5728\u518C(S0-S12)\u4E14\u4E0D\u5728\u81EA\u5EFA\u5DE5\u5E8F\u8868` };
-  const bad = [];
-  for (const [sid, b] of Object.entries(d.bind)) {
-    (b.seats || []).forEach((x) => {
-      if (!reg().seatMap[x]) bad.push(`\u5E2D\u4F4D${x}@${sid}`);
-    });
-    (b.skills || []).forEach((x) => {
-      if (!reg().skillMap[x]) bad.push(`\u6280\u80FD${x}@${sid}`);
-    });
-    (b.knowledge || []).forEach((k2) => {
-      if (!reg().knowMap[k2.id] && k2.id !== "\u5B98\u65B9\u6A21\u677F\u539F\u4EF6") bad.push(`\u77E5\u8BC6${k2.id}@${sid}`);
-    });
-    (b.tools || []).forEach((x) => {
-      if (!toolIdSet().has(x)) bad.push(`\u5DE5\u5177${x}@${sid}`);
-    });
-  }
-  if (bad.length) return { ok: false, error: `\u8D44\u6E90\u4E0D\u5728\u518C: ${bad.slice(0, 4).join(",")}` };
-  st.task = d.meta.task;
-  st.params = { ...d.params };
-  st.redlines = { ...d.redlines };
-  st.stations = d.stations.map((s) => s.id);
-  st.bind = JSON.parse(JSON.stringify(d.bind));
-  st.custom = {};
-  for (const c of d.custom) st.custom[c.id] = { ...c };
-  st.flow = d.flow ? { nodes: d.flow.nodes || {}, edges: d.flow.edges || [] } : null;
-  st.meta = {};
-  for (const s of d.stations) st.meta[s.id] = { name: s.name, outputs: s.outputs };
-  for (const s of st.stations) if (!st.bind[s]) st.bind[s] = stationBind(s);
-  st.status = "draft";
-  st.pub = null;
-  return { ok: true };
-}
-function inheritLedger(st, rec) {
-  st.task = `${rec.manifest.task || "\u6CBF\u88AD"}\xB7\u6CBF\u88AD`;
-  st.stations = [...rec.manifest.stations];
-  st.bind = JSON.parse(JSON.stringify(rec.manifest.bind));
-  st.params = { ...rec.manifest.params };
-  st.status = "draft";
-  st.pub = null;
-}
-
-// src/views/StudioCopilot.tsx
-import { useEffect as useEffect3, useRef, useState as useState6 } from "react";
-
-// src/libs/copilot.ts
-var seq = 0;
-var now = () => (/* @__PURE__ */ new Date()).toISOString();
-function askCard(title, options, body, source = "copilot") {
-  return {
-    id: `c-${Date.now().toString(36)}-${seq++}`,
-    title,
-    body: body || "",
-    source,
-    createdAt: now(),
-    schema: { kind: "choice", options: options.map((o) => ({ label: o, value: o })), allowCustom: true }
-  };
-}
-var TOOL_IDS = () => new Set(reg().toolIds);
-function resolveWfs(tok) {
-  const t = tok.trim();
-  if (!t) return { ids: [], conf: 0.5 };
-  if (t === "\u5168\u90E8" || t === "\u6240\u6709") return { ids: reg().workflows.map((w) => w.id), conf: 0.95 };
-  const ids = t.match(/S\d{1,2}/g);
-  if (ids && ids.length && ids.join("") === t.replace(/[\s,，、和跟]/g, "")) return { ids: ids.filter((x) => reg().wfMap[x]), conf: 0.95 };
-  const exact = reg().workflows.filter((w) => w.name === t);
-  if (exact.length === 1) return { ids: [exact[0].id], conf: 0.9 };
-  const fuzzy = reg().workflows.filter((w) => w.name.includes(t) || t.includes(w.name));
-  if (fuzzy.length === 1) return { ids: [fuzzy[0].id], conf: 0.75 };
-  if (fuzzy.length > 1) return { ambiguous: fuzzy.map((w) => `${w.id} ${w.name}`) };
-  return { ids: [], conf: 0.5 };
-}
-function resolveAsset(slot, tok) {
-  const t = tok.trim().replace(/^(一个|这个|那个)\s*/, "");
-  if (slot === "seat") {
-    if (reg().seatMap[t]) return { assetId: t, conf: 0.95 };
-    const hit = reg().seats.filter((s) => s.name.includes(t) || t.includes(s.name));
-    if (hit.length === 1) return { assetId: hit[0].id, conf: 0.75 };
-  }
-  if (slot === "skill") {
-    if (reg().skillMap[t]) return { assetId: t, conf: 0.95 };
-    const hit = reg().skills.filter((s) => s.name === t);
-    if (hit.length === 1) return { assetId: hit[0].id, conf: 0.9 };
-    const fz = reg().skills.filter((s) => s.name.includes(t) || t.includes(s.name));
-    if (fz.length === 1) return { assetId: fz[0].id, conf: 0.75 };
-  }
-  if (slot === "know") {
-    if (reg().knowMap[t]) return { assetId: t, conf: 0.95 };
-    const fz = reg().knows.filter((s) => s.name.includes(t) || s.id === t);
-    if (fz.length === 1) return { assetId: fz[0].id, conf: 0.75 };
-  }
-  if (slot === "tool") {
-    if (TOOL_IDS().has(t)) return { assetId: t, conf: 0.95 };
-    const fz = reg().tools.filter((s) => s.name.includes(t) || t.includes(s.name) || s.id === t);
-    if (fz.length === 1) return { assetId: fz[0].id, conf: 0.75 };
-  }
-  return null;
-}
-function inferAssetAny(tok) {
-  for (const slot of ["skill", "seat", "know", "tool"]) {
-    const r2 = resolveAsset(slot, tok);
-    if (r2) return { slot, assetId: r2.assetId, conf: Math.min(r2.conf, 0.7) };
-  }
-  return null;
-}
-function paramsFrom(t) {
-  const o = {};
-  const mt = t.match(/(\d+)\s*表/) || t.match(/表数\s*(\d+)/);
-  if (mt) o.tables = parseInt(mt[1], 10);
-  const ms = t.match(/分片\s*(\d+)/);
-  if (ms) o.shards = parseInt(ms[1], 10);
-  const md = t.match(/死线\s*(\d{4}-\d{2}-\d{2})/);
-  if (md) o.deadline = md[1];
-  const dm = t.match(/域\s*([一-龥]{2,6})/);
-  if (dm && reg().domains.includes(dm[1])) o.domain = dm[1];
-  else for (const d of reg().domains) if (t.includes(d)) {
-    o.domain = d;
-    break;
-  }
-  return o;
-}
-function ruleTranslate(text, ctx2) {
-  const t = text.trim();
-  const planTone = ctx2.mode === "plan" || /^(规划|计划|方案|思路|怎么做|先看看)/.test(t);
-  const done = (steps, summary, confidence = 0.95, warnings = []) => ({ mode: planTone ? "plan" : "build", steps, summary, brain: "rule", confidence, warnings });
-  if (/^(帮助|help|你能做什么|\?|？)/.test(t)) {
-    return done([], "\u6211\u662F\u7F16\u6392\u526F\u9A7E\uFF0C\u53EA\u8F6C\u8BD1\u4E0D\u51B3\u7B56\u3002\u53EF\u8BF4\uFF1A\n\xB7 \u5EFA\u4EFB\u52A1 \u7B2C9\u6279 300\u8868 \u57DF \u8DE8\u57DF \u6B7B\u7EBF 2026-11-20\n\xB7 \u52A0\u5DE5\u5E8F S3 S4 \uFF5C \u573A\u666F \u6302\u8F7D\u6279\n\xB7 \u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76 \uFF5C S6\u6362\u91CD\u6863\n\xB7 \u8DD1\u6C99\u76D8 \uFF5C \u67E5\u7F3A\u53E3 \uFF5C \u53D1\u5E03 \uFF5C \u6CBF\u88AD 3.0", 0.95);
-  }
-  let m;
-  if ((m = t.match(/^(?:建|新建|创建|新)(?:个)?任务\s*(.*)$/)) || (m = t.match(/^任务名?\s*[:：]?\s*(\S+)\s*(.*)$/))) {
-    const rest = m[1] || "";
-    const nameTok = rest.split(/\s+/).find((x) => !/^\d+表$|表数|域|死线|分片/.test(x) && !/\d{4}-\d{2}-\d{2}/.test(x));
-    const steps = [{ kind: "setTask", task: nameTok || "\u672A\u547D\u540D\u4EFB\u52A1", ...paramsFrom(rest) }];
-    return done(steps, `\u4EFB\u52A1\u8349\u7A3F\uFF1A${nameTok || "\u672A\u547D\u540D"}${rest ? "\uFF08\u53C2\u6570\u5DF2\u63D0\u53D6\uFF09" : ""}`);
-  }
-  if (m = t.match(/^(?:设)?(表数|分片|死线)/)) {
-    const o = paramsFrom(t);
-    if (Object.keys(o).length) return done([{ kind: "setTask", ...o }], `\u53C2\u6570\u66F4\u65B0\uFF1A${Object.entries(o).map(([k2, v]) => `${k2}=${v}`).join(" ")}`);
-  }
-  if (m = t.match(/场景\s*(挂载批|轻量批|全检)/)) {
-    return done([{ kind: "applyScenario", name: m[1] }], `\u5957\u7528\u573A\u666F[${m[1]}]\uFF08${(scenarioMap()[m[1]] || []).length}\u7AD9\uFF0C\u5C06\u66FF\u6362\u5DE5\u5E8F\u96C6\u5E76\u5E26\u5165\u9ED8\u8BA4\u4E94\u4EF6\u5957\uFF09`);
-  }
-  if (m = t.match(/沿袭\s*(\S+)/)) {
-    return done([{ kind: "inherit", key: m[1] }], `\u6CBF\u88AD\u53F0\u8D26\u542B\u201C${m[1]}\u201D\u7684\u53D1\u5E03\u7EC8\u6001\u4E3A\u65B0\u8349\u7A3F`);
-  }
-  if ((m = t.match(/^(?:加|增加|添加|补|建)(?:上|个)?(?:工序|站点|工位|站)?\s*(.+)$/)) && !/技能|席位|知识|工具/.test(m[1])) {
-    const r2 = resolveWfs(m[1]);
-    if ("ambiguous" in r2) return done([{ kind: "ask", card: askCard(`\u201C${m[1]}\u201D\u5339\u914D\u591A\u9053\u5DE5\u5E8F\uFF0C\u9009\u54EA\u4E2A\uFF1F`, r2.ambiguous) }], "\u9700\u8981\u6F84\u6E05", 0.5);
-    if (!r2.ids.length) return done([{ kind: "ask", card: askCard("\u672A\u8BC6\u522B\u5230\u5DE5\u5E8F", ["\u6302\u8F7D\u6279\uFF08S0-S10\uFF09", "\u8F7B\u91CF\u6279", "\u5217\u51FA\u5168\u90E8\u5DE5\u5E8F"]) }], "\u9700\u8981\u6F84\u6E05", 0.5);
-    return done([{ kind: "addStation", ids: r2.ids }], `\u52A0 ${r2.ids.length} \u9053\u5DE5\u5E8F\uFF08\u9ED8\u8BA4\u4E94\u4EF6\u5957\u81EA\u52A8\u5E26\u5165\uFF09`, r2.conf);
-  }
-  if (m = t.match(/^(?:减|删|去掉|移除)(?:掉)?(?:工序|站点|工位|站)?\s*(.+)$/)) {
-    const r2 = resolveWfs(m[1]);
-    if ("ambiguous" in r2) return done([{ kind: "ask", card: askCard(`\u201C${m[1]}\u201D\u5339\u914D\u591A\u9053\u5DE5\u5E8F\uFF0C\u5220\u54EA\u4E2A\uFF1F`, r2.ambiguous) }], "\u9700\u8981\u6F84\u6E05", 0.5);
-    if (!r2.ids.length) return done([{ kind: "ask", card: askCard("\u8981\u5220\u54EA\u9053\u5DE5\u5E8F\uFF1F\uFF08\u753B\u5E03\u5185\u7F16\u53F7 S0-S12\uFF09", ["\u5217\u51FA\u753B\u5E03\u5DE5\u5E8F"]) }], "\u9700\u8981\u6F84\u6E05", 0.5);
-    return done([{ kind: "delStation", ids: r2.ids }], `\u5220 ${r2.ids.length} \u9053\u5DE5\u5E8F`, r2.conf);
-  }
-  if ((m = t.match(/(?:给)?(S\d{1,2})(?:号?站)?(?:的)?(?:模型?档|档位)?(?:换|设|用|调)(?:成|为|到)?(重|中|省)档?/)) || (m = t.match(/(?:给)?(S\d{1,2})(?:站)?\s*(重|中|省)档/))) {
-    return done([{ kind: "setTier", sid: m[1], tier: m[2] }], `${m[1]} \u6A21\u578B\u6863 \u2192 ${m[2]}`);
-  }
-  const bindA = t.match(/(?:给)?(S\d{1,2})(?:号?站)?\s*(?:绑|挂|配|安|加)(?:上|个)?(.+?)(?:到本站)?$/);
-  const bindB = t.match(/(?:把|将)\s*(.+?)\s*(?:绑|挂|配)\s*(?:到|进|给)\s*(?:了)?(S\d{1,2})/);
-  if (bindA || bindB) {
-    const sid = bindA ? bindA[1] : bindB[2];
-    const assetTok = bindA ? bindA[2] : bindB[1];
-    let slot = null;
-    if (/席|专家|助理/.test(assetTok)) slot = "seat";
-    else if (/技能/.test(assetTok)) slot = "skill";
-    else if (/知识|词根|词典|断言/.test(assetTok)) slot = "know";
-    else if (/工具/.test(assetTok)) slot = "tool";
-    const clean = assetTok.replace(/席位|席|技能|知识|工具|一个|这个/g, "").trim();
-    const hit = slot ? resolveAsset(slot, clean) : inferAssetAny(clean);
-    if (!hit) return done([{ kind: "ask", card: askCard(`\u201C${clean}\u201D\u6CA1\u5BF9\u4E0A\u6CE8\u518C\u8868`, ["\u5217\u51FA\u53EF\u7528\u5E2D\u4F4D", "\u5217\u51FA\u53EF\u7528\u6280\u80FD", "\u5217\u51FA\u77E5\u8BC6\u5E93", "\u5217\u51FA\u5DE5\u5177"]) }], "\u9700\u8981\u6F84\u6E05", 0.5);
-    const useSlot = slot ?? hit.slot;
-    return done([{ kind: "bind", sid, slot: useSlot, assetId: hit.assetId }], `${sid} \u7ED1${{ seat: "\u5E2D\u4F4D", skill: "\u6280\u80FD", know: "\u77E5\u8BC6", tool: "\u5DE5\u5177" }[useSlot]} ${hit.assetId}`, hit.conf);
-  }
-  if (m = t.match(/(?:解绑|卸下)(S\d{1,2})的?(席位|技能|知识|工具)?\s*(.+)?$/)) {
-    const slotMap = { \u5E2D\u4F4D: "seat", \u5E2D: "seat", \u6280\u80FD: "skill", \u77E5\u8BC6: "know", \u5DE5\u5177: "tool" };
-    const slot = m[2] ? slotMap[m[2]] : void 0;
-    const assetId = m[3]?.trim();
-    if (slot && !assetId) return done([{ kind: "unbind", sid: m[1], slot }], `${m[1]} \u89E3\u7ED1\u5168\u90E8${m[2]}`, 0.9);
-    if (slot && assetId) {
-      const hit = resolveAsset(slot, assetId);
-      if (hit) return done([{ kind: "unbind", sid: m[1], slot, assetId: hit.assetId }], `${m[1]} \u89E3\u7ED1${m[2]} ${hit.assetId}`);
-    }
-    return done([{ kind: "ask", card: askCard(`\u89E3\u7ED1 ${m[1]} \u7684\u4EC0\u4E48\uFF1F`, ["\u89E3\u7ED1\u5168\u90E8\u5E2D\u4F4D", "\u89E3\u7ED1\u5168\u90E8\u6280\u80FD", "\u89E3\u7ED1\u5168\u90E8\u77E5\u8BC6", "\u89E3\u7ED1\u5168\u90E8\u5DE5\u5177"]) }], "\u9700\u8981\u6F84\u6E05", 0.5);
-  }
-  if (/沙盘|模拟|试运行|跑一遍|跑一次/.test(t)) return done([{ kind: "simulate" }], "\u8FD0\u884C\u6C99\u76D8\uFF08\u7ED3\u679C\u5C06\u6309\u7AD9\u70B9\u56DE\u6D41\uFF09");
-  if (/发布|上线/.test(t)) return done([{ kind: "publish" }], "\u8D77\u8349\u53D1\u5E03\u2014\u2014\u987B\u8FC7\u516B\u95E8\u5E76\u7ECF\u8BC4\u5BA1\u5361\u786E\u8BA4\uFF08\u53D1\u5E03\u2260\u7ED1\u5B9A\uFF0C\u843D\u5730\u4ECD\u8D70\u4E94\u6B65\u9632\u7EBF\uFF09");
-  if (/^(查|看)?(状态|缺口|验证)/.test(t)) {
-    const v = validate(ctx2.st);
-    const bad = v.gates.filter((g2) => !g2.pass);
-    return done([], `${ctx2.st.task || "(\u672A\u5EFA\u4EFB\u52A1)"} \uFF5C ${v.percent}%(${v.passed}/8)
-` + (bad.length ? bad.map((g2) => `\u274C${g2.id} ${g2.name}: ${g2.detail}`).join("\n") : "\u5168\u7EFF \u2705"));
-  }
-  const tips = ["\u5EFA\u4EFB\u52A1 \u7B2C9\u6279 300\u8868 \u57DF \u8DE8\u57DF", "\u573A\u666F \u6302\u8F7D\u6279", "\u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76", "\u8DD1\u6C99\u76D8", "\u53D1\u5E03"].filter((x) => x.slice(0, 2).split("").some((c) => t.includes(c)));
-  return done([{ kind: "ask", card: askCard("\u6CA1\u542C\u61C2\u2014\u2014\u60F3\u505A\u4EC0\u4E48\uFF1F", tips.length ? tips.slice(0, 3) : ["\u5EFA\u4EFB\u52A1", "\u52A0\u5DE5\u5E8F", "\u8DD1\u6C99\u76D8"]) }], "\u4F4E\u7F6E\u4FE1\uFF0C\u8F6C\u51B3\u7B56\u5361\u7531\u4EBA\u5B9A", 0.5);
-}
-function vaccines(st, steps) {
-  const w = [];
-  const tables = Math.max(st.params?.tables || 0, ...steps.map((s) => s.kind === "setTask" && s.tables || 0));
-  for (const s of steps) {
-    if (s.kind === "bind" && s.slot === "tool") {
-      const cur = st.bind[s.sid]?.tools?.length || 0;
-      if (cur >= 3) w.push(`\u26A0\u5DE5\u5177\u75AB\u82D7: ${s.sid} \u5DF2\u6302 ${cur} \u4EF6\u5DE5\u5177\uFF0C\u518D\u52A0\u6613\u8FC7\u8F7D\uFF08KISS\uFF09`);
-    }
-    if (s.kind === "setTier" && s.tier === "\u7701" && (s.sid === "S6" || s.sid === "S9")) w.push(`\u26A0\u6863\u4F4D\u75AB\u82D7: ${s.sid} \u662F\u53CC\u7B7E\u95F8\u95E8\u7AD9\uFF0C\u4E0D\u5B9C\u7701\u6863\uFF08R-U30\uFF09`);
-    if (s.kind === "bind" && s.slot === "seat" && reg().wfMap[s.sid]?.qaGate) {
-      const producers = /* @__PURE__ */ new Set();
-      for (const x of st.stations) if (reg().wfMap[x]?.phase === "produce") (st.bind[x]?.seats || []).forEach((p) => producers.add(p));
-      if (producers.has(s.assetId)) w.push(`\u26A0\u5F02\u6E90\u75AB\u82D7: ${s.assetId} \u517C\u4EFB\u751F\u4EA7\u9762\uFF0C\u4E0D\u53EF\u518D\u4EFB ${s.sid} \u8D28\u68C0\uFF08R-U45\uFF09`);
-    }
-  }
-  const hasQa = st.stations.some((x) => reg().wfMap[x]?.qaGate) || steps.some((s) => s.kind === "addStation" && s.ids.some((i) => reg().wfMap[i]?.qaGate)) || steps.some((s) => s.kind === "applyScenario" && (scenarioMap()[s.name] || []).some((i) => reg().wfMap[i]?.qaGate));
-  if (tables > 200 && st.stations.length > 0 && !hasQa) w.push(`\u26A0\u8D28\u68C0\u75AB\u82D7: ${tables}\u8868>200\uFF0C\u5DE5\u5E8F\u96C6\u5EFA\u8BAE\u542B\u8D28\u68C0\u95F8\u7AD9\uFF08K19\uFF09`);
-  return w;
-}
-function parseValidate(steps, ctx2) {
-  const errs = [];
-  const avail = new Set(ctx2.st.stations);
-  const regOf = (slot, id) => slot === "seat" ? !!reg().seatMap[id] : slot === "skill" ? !!reg().skillMap[id] : slot === "know" ? !!reg().knowMap[id] || id === "\u5B98\u65B9\u6A21\u677F\u539F\u4EF6" : TOOL_IDS().has(id);
-  steps.forEach((s, i) => {
-    const at = `\u7B2C${i + 1}\u6B65`;
-    if (s.kind === "addStation") {
-      const bad = s.ids.filter((x) => !reg().wfMap[x] && !ctx2.st.custom?.[x]);
-      if (bad.length) errs.push(`${at}: \u5DE5\u5E8F\u4E0D\u5728\u518C(\u4E14\u975E\u81EA\u5EFA) ${bad.join(",")}`);
-      s.ids.forEach((x) => avail.add(x));
-    } else if (s.kind === "bind" || s.kind === "unbind" || s.kind === "setTier") {
-      if (!avail.has(s.sid)) errs.push(`${at}: ${s.sid} \u4E0D\u5728\u753B\u5E03`);
-      if (s.kind === "bind" && !regOf(s.slot, s.assetId)) errs.push(`${at}: \u8D44\u6E90\u4E0D\u5728\u518C ${s.assetId}(${s.slot})`);
-    } else if (s.kind === "applyScenario" && !scenarioMap()[s.name]) errs.push(`${at}: \u573A\u666F\u4E0D\u5B58\u5728 ${s.name}`);
-    else if (s.kind === "inherit" && !s.key) errs.push(`${at}: \u6CBF\u88AD\u5173\u952E\u8BCD\u4E3A\u7A7A`);
-    else if (s.kind === "setTask" && s.domain && !reg().domains.includes(s.domain)) errs.push(`${at}: \u57DF\u4E0D\u5728\u518C ${s.domain}`);
-  });
-  return errs;
-}
-function applySteps(st, steps, ws) {
-  const applied = [];
-  const deferred = [];
-  const ensureBind = (sid) => st.bind[sid] || (st.bind[sid] = stationBind(sid));
-  for (const s of steps) {
-    switch (s.kind) {
-      case "setTask": {
-        if (s.task !== void 0) st.task = s.task;
-        if (s.tables !== void 0) st.params.tables = s.tables;
-        if (s.domain !== void 0) st.params.domain = s.domain;
-        if (s.deadline !== void 0) st.params.deadline = s.deadline;
-        if (s.shards !== void 0) st.params.shards = s.shards;
-        applied.push(`~ \u4EFB\u52A1\u53C2\u6570 ${s.task || ""}${s.tables ? ` \u8868${s.tables}` : ""}${s.domain ? ` \u57DF${s.domain}` : ""}`);
-        break;
-      }
-      case "addStation": {
-        const add = s.ids.filter((x) => (reg().wfMap[x] || ctx.st.custom?.[x]) && !st.stations.includes(x));
-        st.stations.push(...add);
-        for (const x of add) ensureBind(x);
-        if (add.length) applied.push(`+ \u5EFA\u7AD9 ${add.map((x) => `${x} ${wfInfo(st, x).name}`).join("\u3001")}`);
-        st.status = "draft";
-        break;
-      }
-      case "delStation": {
-        st.stations = st.stations.filter((x) => !s.ids.includes(x));
-        s.ids.forEach((x) => delete st.bind[x]);
-        applied.push(`- \u5220\u7AD9 ${s.ids.join(",")}`);
-        st.status = "draft";
-        break;
-      }
-      case "bind": {
-        if (!st.stations.includes(s.sid)) {
-          deferred.push({ step: s, reason: `${s.sid} \u4E0D\u5728\u753B\u5E03` });
-          break;
-        }
-        const b = ensureBind(s.sid);
-        if (s.slot === "seat" && !b.seats.includes(s.assetId)) {
-          b.seats.push(s.assetId);
-          b.tier = b.seats.map((x) => reg().seatMap[x]?.tier).filter(Boolean).join("\xD7") || b.tier;
-        }
-        if (s.slot === "skill" && !b.skills.includes(s.assetId)) b.skills.push(s.assetId);
-        if (s.slot === "know" && !b.knowledge.some((k2) => k2.id === s.assetId)) b.knowledge.push({ id: s.assetId, version: reg().knowMap[s.assetId]?.version || "" });
-        if (s.slot === "tool" && !b.tools.includes(s.assetId)) b.tools.push(s.assetId);
-        applied.push(`~ ${s.sid} \u7ED1${{ seat: "\u5E2D\u4F4D", skill: "\u6280\u80FD", know: "\u77E5\u8BC6", tool: "\u5DE5\u5177" }[s.slot]} ${s.assetId}`);
-        st.status = "draft";
-        break;
-      }
-      case "unbind": {
-        const b = st.bind[s.sid];
-        if (!b) {
-          deferred.push({ step: s, reason: `${s.sid} \u65E0\u7ED1\u5B9A` });
-          break;
-        }
-        if (s.slot === "seat") {
-          b.seats = s.assetId ? b.seats.filter((x) => x !== s.assetId) : [];
-          b.tier = b.seats.map((x) => reg().seatMap[x]?.tier).filter(Boolean).join("\xD7");
-        }
-        if (s.slot === "skill") b.skills = s.assetId ? b.skills.filter((x) => x !== s.assetId) : [];
-        if (s.slot === "know") b.knowledge = s.assetId ? b.knowledge.filter((k2) => k2.id !== s.assetId) : [];
-        if (s.slot === "tool") b.tools = s.assetId ? b.tools.filter((x) => x !== s.assetId) : [];
-        applied.push(`~ ${s.sid} \u89E3\u7ED1${s.assetId || "\u5168\u90E8"}`);
-        st.status = "draft";
-        break;
-      }
-      case "setTier": {
-        const b = ensureBind(s.sid);
-        b.tier = s.tier;
-        applied.push(`~ ${s.sid} \u6863\u4F4D\u2192${s.tier}`);
-        st.status = "draft";
-        break;
-      }
-      case "applyScenario": {
-        st.stations = [...scenarioMap()[s.name] || []];
-        st.bind = {};
-        if (st.flow) st.flow = { ...st.flow, edges: [] };
-        for (const x of st.stations) ensureBind(x);
-        applied.push(`\u21BB \u573A\u666F[${s.name}] ${st.stations.length}\u7AD9`);
-        st.status = "draft";
-        break;
-      }
-      case "inherit": {
-        const rec = loadLedgers(ws).find((r2) => (r2.manifest.task || "").includes(s.key));
-        if (!rec) {
-          deferred.push({ step: s, reason: `\u53F0\u8D26\u65E0\u542B\u201C${s.key}\u201D\u7684\u8BB0\u5F55` });
-          break;
-        }
-        st.task = `${rec.manifest.task}\xB7\u6CBF\u88AD`;
-        st.stations = [...rec.manifest.stations];
-        st.bind = JSON.parse(JSON.stringify(rec.manifest.bind));
-        st.params = { ...rec.manifest.params };
-        st.status = "draft";
-        st.pub = null;
-        applied.push(`\u29C9 \u6CBF\u88AD[${rec.manifest.task}] ${st.stations.length}\u7AD9`);
-        break;
-      }
-      case "simulate":
-        deferred.push({ step: s, reason: "run" });
-        break;
-      case "publish":
-        deferred.push({ step: s, reason: "needsApproval" });
-        break;
-      case "ask":
-        deferred.push({ step: s, reason: "card" });
-        break;
-    }
-  }
-  return { applied, deferred };
-}
-function stepsToLines(steps) {
-  return steps.map((s) => {
-    switch (s.kind) {
-      case "setTask":
-        return `~ \u4EFB\u52A1\u53C2\u6570 ${s.task || ""}${s.tables ? ` \u8868${s.tables}` : ""}${s.domain ? ` \u57DF${s.domain}` : ""}${s.deadline ? ` \u6B7B\u7EBF${s.deadline}` : ""}`;
-      case "addStation":
-        return `+ \u5EFA\u7AD9 ${s.ids.join("\u3001")}\uFF08\u9ED8\u8BA4\u4E94\u4EF6\u5957\uFF09`;
-      case "delStation":
-        return `- \u5220\u7AD9 ${s.ids.join("\u3001")}`;
-      case "bind":
-        return `~ ${s.sid} \u7ED1${{ seat: "\u5E2D\u4F4D", skill: "\u6280\u80FD", know: "\u77E5\u8BC6", tool: "\u5DE5\u5177" }[s.slot]} ${s.assetId}`;
-      case "unbind":
-        return `~ ${s.sid} \u89E3\u7ED1${s.assetId || "\u5168\u90E8"}`;
-      case "setTier":
-        return `~ ${s.sid} \u6863\u4F4D\u2192${s.tier}`;
-      case "applyScenario":
-        return `\u21BB \u5957\u7528\u573A\u666F ${s.name}`;
-      case "simulate":
-        return "\u25B6 \u8FD0\u884C\u6C99\u76D8";
-      case "publish":
-        return "\u{1F9C0} \u53D1\u5E03\uFF08\u9700\u8BC4\u5BA1\u5361\u786E\u8BA4\uFF09";
-      case "inherit":
-        return `\u29C9 \u6CBF\u88AD ${s.key}`;
-      case "ask":
-        return `\u2753 \u51B3\u7B56\u5361\uFF1A${s.card.title}`;
-    }
-  });
-}
-function loadCfg(ws) {
-  try {
-    return { endpoint: "", apiKey: "", model: "", ...JSON.parse(localStorage.getItem(`dgp-copilot-cfg-${ws}`) || "{}") };
-  } catch {
-    return { endpoint: "", apiKey: "", model: "" };
-  }
-}
-function saveCfg(ws, cfg) {
-  try {
-    localStorage.setItem(`dgp-copilot-cfg-${ws}`, JSON.stringify(cfg));
-  } catch {
-  }
-}
-var maskKey = (k2) => !k2 ? "" : `${k2.slice(0, 3)}****${k2.slice(-4)}`;
-function sysPrompt(ctx2) {
-  const st = ctx2.st;
-  const bindDig = st.stations.map((s) => `${s}:${(st.bind[s]?.seats || []).join("/")}|${st.bind[s]?.tier || ""}`).join(" ");
-  return [
-    '\u4F60\u662F"\u6570\u636E\u5DE5\u4F5C\u53F0\xB7\u4EFB\u52A1\u4E2D\u5FC3"\u7684\u7F16\u6392\u526F\u9A7E\uFF0C\u53EA\u628A\u81EA\u7136\u8BED\u8A00\u8F6C\u8BD1\u4E3APlanStep\u8BA1\u5212\uFF08\u53EA\u8F6C\u8BD1\u4E0D\u51B3\u7B56\uFF0C\u7EDD\u4E0D\u76F4\u63A5\u6539\u72B6\u6001\uFF09\u3002',
-    '## \u8F93\u51FA\u5951\u7EA6\uFF1A\u4EC5\u8F93\u51FA\u4E00\u4E2AJSON\u5BF9\u8C61 {"mode":"plan"\u6216"build","steps":[...],"summary":"\u4E00\u53E5\u8BDD\u4E2D\u6587"}\uFF0C\u4E0D\u8981\u8F93\u51FA\u5176\u4ED6\u6587\u5B57\u3002',
-    "## PlanStep \u79CD\u7C7B\uFF1A",
-    '{"kind":"setTask","task":"...","tables":300,"domain":"\u8DE8\u57DF","deadline":"2026-11-20","shards":3}(\u5B57\u6BB5\u5747\u53EF\u7701)',
-    '{"kind":"addStation","ids":["S3","S4"]} {"kind":"delStation","ids":["S7"]}',
-    '{"kind":"bind","sid":"S6","slot":"seat|skill|know|tool","assetId":"..."} {"kind":"unbind",...} {"kind":"setTier","sid":"S6","tier":"\u91CD|\u4E2D|\u7701"}',
-    '{"kind":"applyScenario","name":"\u6302\u8F7D\u6279|\u8F7B\u91CF\u6279|\u5168\u68C0"} {"kind":"simulate"} {"kind":"publish"} {"kind":"inherit","key":"\u5173\u952E\u8BCD"}',
-    `## \u6CE8\u518C\u8868\uFF08\u5305:${reg().packName}\uFF09\uFF1A\u5DE5\u5E8F ${reg().workflows.map((w) => `${w.id}${w.name}`).join("\uFF1B")}\uFF1B\u5E2D\u4F4D ${reg().seats.map((s) => s.id).join(",")}\uFF1B\u6280\u80FD ${reg().skills.map((s) => s.id).join(",")}\uFF1B\u77E5\u8BC6 ${reg().knows.map((k2) => k2.id).join(",")}\uFF1B\u5DE5\u5177 ${reg().tools.map((t) => t.id).join(",")}`,
-    `## \u5F53\u524D\u753B\u5E03\uFF1Atask=${st.task || "\u65E0"}\uFF1Bstations=[${st.stations.join(",")}]\uFF1Bbind=${bindDig || "\u7A7A"}`,
-    '## \u5E73\u53F0\u75AB\u82D7\uFF08\u8FDD\u53CD\u65F6\u8C03\u6574step\u5E76\u5728summary\u8BF4\u660E\uFF09\uFF1A\u67D0\u7AD9\u5DF2\u6302\u22653\u4EF6\u5DE5\u5177\u5219\u4E0D\u518D\u8FFD\u52A0\u5DE5\u5177\uFF1BS6/S9\u53CC\u7B7E\u7AD9\u4E0D\u5F97\u8BBE"\u7701"\u6863\uFF1B\u8868\u6570>200\u65F6\u5DE5\u5E8F\u96C6\u5FC5\u987B\u542BS9\u3002',
-    "## \u8BED\u6C14\u89C4\u5219\uFF1A\u7528\u6237\u53EA\u8981\u89C4\u5212/\u65B9\u6848/\u600E\u4E48\u505A\u2192mode=plan\uFF08\u53EA\u7ED9\u6B65\u9AA4\u6E05\u5355\uFF09\uFF1B\u660E\u786E\u6307\u4EE4\u2192mode=build\u3002\u8D44\u6E90\u4E00\u5F8B\u7528\u6CE8\u518C\u8868ID\u3002"
-  ].join("\n");
-}
-async function llmTranslate(text, ctx2, cfg) {
-  const call = async (msgs) => {
-    const res = await fetch(cfg.endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {} },
-      body: JSON.stringify({ model: cfg.model || "default", temperature: 0.2, max_tokens: 8e3, messages: msgs })
-    });
-    if (!res.ok) throw new Error(`\u7F51\u5173HTTP ${res.status}`);
-    const data = await res.json();
-    const c = data?.choices?.[0]?.message?.content ?? data?.content;
-    if (typeof c !== "string" || !c.trim()) throw new Error("\u7F51\u5173\u8FD4\u56DE\u4E3A\u7A7A");
-    return c;
-  };
-  const parseReply = (raw) => {
-    const m = raw.match(/\{[\s\S]*\}/);
-    if (!m) throw new Error("\u8FD4\u56DE\u4E0D\u542BJSON\u5BF9\u8C61");
-    const o = JSON.parse(m[0]);
-    if (!Array.isArray(o.steps)) throw new Error("steps\u4E0D\u662F\u6570\u7EC4");
-    const steps = o.steps;
-    const errs = parseValidate(steps, ctx2);
-    if (errs.length) throw new Error(`\u6821\u9A8C\u5931\u8D25: ${errs.join(";")}`);
-    return {
-      mode: ctx2.mode === "plan" ? "plan" : o.mode === "plan" ? "plan" : "build",
-      steps,
-      summary: String(o.summary || ""),
-      brain: "llm",
-      confidence: 0.9,
-      warnings: vaccines(ctx2.st, steps)
-    };
-  };
-  const sys = sysPrompt(ctx2);
-  try {
-    return parseReply(await call([{ role: "system", content: sys }, { role: "user", content: text }]));
-  } catch (e1) {
-    const second = await call([
-      { role: "system", content: sys },
-      { role: "user", content: text },
-      { role: "assistant", content: "\uFF08\u4E0A\u6B21\u8F93\u51FA\u4E0D\u5408\u683C\uFF09" },
-      { role: "user", content: `\u4E0A\u6B21\u9519\u8BEF: ${e1.message}\u3002\u8BF7\u4E25\u683C\u6309\u8F93\u51FA\u5951\u7EA6\u91CD\u7ED9JSON\u3002` }
-    ]);
-    return parseReply(second);
-  }
-}
-async function translate(text, ctx2, cfg) {
-  if (cfg && cfg.endpoint) {
-    try {
-      return await llmTranslate(text, ctx2, cfg);
-    } catch (e) {
-      const r2 = ruleTranslate(text, ctx2);
-      r2.fallbackNote = `LLM\u5927\u8111\u4E0D\u53EF\u7528\uFF08${e.message}\uFF09\uFF0C\u5DF2\u56DE\u9000\u5185\u7F6E\u8F6C\u8BD1\u5668`;
-      return r2;
-    }
-  }
-  return ruleTranslate(text, ctx2);
-}
-function buildHostPrompt(text, ctx2) {
-  return sysPrompt(ctx2) + "\n\n## \u7528\u6237\u539F\u8BDD\n" + text + "\n\n\uFF08\u4F60\u662F\u5BBF\u4E3BAI\u4EE3\u9A7E\uFF1A\u6309\u8F93\u51FA\u5951\u7EA6\u53EA\u8F93\u51FA\u4E00\u4E2AJSON\u5BF9\u8C61\uFF0C\u4E0D\u8981\u8F93\u51FA\u5176\u4ED6\u6587\u5B57\uFF09";
-}
-function parseHostJson(raw, ctx2) {
-  const m = raw.match(/\{[\s\S]*\}/);
-  if (!m) throw new Error("\u7C98\u8D34\u5185\u5BB9\u4E0D\u542BJSON\u5BF9\u8C61");
-  const o = JSON.parse(m[0]);
-  if (!Array.isArray(o.steps)) throw new Error("steps\u4E0D\u662F\u6570\u7EC4");
-  const steps = o.steps;
-  const errs = parseValidate(steps, ctx2);
-  if (errs.length) throw new Error(`\u6821\u9A8C\u5931\u8D25: ${errs.join(";")}`);
-  return {
-    mode: ctx2.mode === "plan" ? "plan" : o.mode === "plan" ? "plan" : "build",
-    steps,
-    summary: String(o.summary || "\u5BBF\u4E3BAI\u8F6C\u8BD1"),
-    brain: "host",
-    confidence: 0.85,
-    warnings: vaccines(ctx2.st, steps)
-  };
-}
-
-// src/views/StudioCopilot.tsx
-import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
-var mseq = 0;
-var mid = () => `m-${Date.now().toString(36)}-${mseq++}`;
-function StudioCopilot(props) {
-  const { st, ws, commit, onRunSim } = props;
-  const CHAT_KEY = `dgp-copilot-${ws}`;
-  const [msgs, setMsgs] = useState6([]);
-  const [text, setText] = useState6("");
-  const [mode, setMode] = useState6("build");
-  const [cfg, setCfg] = useState6({ endpoint: "", apiKey: "", model: "" });
-  const [showCfg, setShowCfg] = useState6(false);
-  const [showLedger, setShowLedger] = useState6(true);
-  const [busy, setBusy] = useState6(false);
-  const [customAns, setCustomAns] = useState6({});
-  const msgsRef = useRef(null);
-  const fileRef = useRef(null);
-  const lastSim = useRef(null);
-  useEffect3(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
-      if (Array.isArray(raw) && raw.length) setMsgs(raw);
-      else seed();
-    } catch {
-      seed();
-    }
-    setCfg(loadCfg(ws));
-  }, [CHAT_KEY, ws]);
-  const seed = () => setMsgs([{ id: mid(), role: "ai", text: '\u{1F91D} \u5171\u521B\u526F\u9A7E\u5C31\u4F4D\u2014\u2014\u53EA\u8F6C\u8BD1\u4E0D\u51B3\u7B56\u3002\u8BD5\u8BD5\uFF1A\n"\u5EFA\u4EFB\u52A1 \u7B2C9\u6279 300\u8868 \u57DF \u8DE8\u57DF" \u2192 "\u573A\u666F \u6302\u8F7D\u6279" \u2192 "\u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76" \u2192 "\u8DD1\u6C99\u76D8" \u2192 "\u53D1\u5E03"\n\u89C4\u5212\u7528 \u{1F9ED}plan\uFF0C\u843D\u56FE\u7528 \u{1F528}build\uFF08\u5148\u51FAdiff\u9884\u89C8\uFF0C\u786E\u8BA4\u624D\u843D\u69FD\uFF09\u3002' }]);
-  const push = (m) => setMsgs((prev) => {
-    const next = [...prev, m].slice(-200);
-    try {
-      localStorage.setItem(CHAT_KEY, JSON.stringify(next));
-    } catch {
-    }
-    return next;
-  });
-  const pushMany = (ms) => setMsgs((prev) => {
-    const next = [...prev, ...ms].slice(-200);
-    try {
-      localStorage.setItem(CHAT_KEY, JSON.stringify(next));
-    } catch {
-    }
-    return next;
-  });
-  useEffect3(() => {
-    msgsRef.current?.scrollTo({ top: msgsRef.current.scrollHeight });
-  }, [msgs.length]);
-  useEffect3(() => {
-    if (props.sim && props.sim !== lastSim.current && props.sim.events.length) {
-      lastSim.current = props.sim;
-      push({
-        id: mid(),
-        role: "run",
-        text: `\u25B6 \u6C99\u76D8\uFF1A\u4F30\u7A97 ${props.sim.window.total_h}h\uFF08\u5B9E\u6D4B\u5E26 ${props.sim.baseline.low_h}~${props.sim.baseline.high_h}h\uFF09`,
-        run: {
-          ok: props.sim.events.map((e) => `${e.t}h ${e.station} ${e.name}\xB7${e.seats.join("/") || "\u2014"}\xB7${e.dur_h}h`),
-          problems: props.sim.problems.map((p) => ({ id: p.id, level: p.level, title: `${p.id} ${p.title}`, advice: p.advice }))
-        }
-      });
-    }
-  }, [props.sim]);
-  const askHost = () => {
-    const t = text.trim();
-    if (!t) return;
-    const prompt2 = buildHostPrompt(t, { st, ws, mode, selSid: props.selSid });
-    const bridge = globalThis.__KNODO_API__;
-    if (bridge?.chat?.fill) {
-      bridge.chat.fill(prompt2);
-      push({ id: mid(), role: "sys", text: "\u{1F9E0} \u5DF2\u628A\u8F6C\u8BD1\u4EFB\u52A1\u586B\u5165\u53F3\u4FA7\u5BBF\u4E3B\u5BF9\u8BDD\uFF08\u81EA\u5E26\u8F93\u51FA\u5951\u7EA6+\u5F53\u524D\u753B\u5E03\u4E0A\u4E0B\u6587\uFF09\u2192 \u70B9\u53D1\u9001\uFF1B\u5BBF\u4E3BAI\u56DE\u590D\u540E\uFF0C\u628A\u5176\u4E2D\u7684 JSON \u6574\u6BB5\u590D\u5236\u8D34\u56DE\u672C\u8F93\u5165\u6846\u56DE\u8F66\uFF0C\u5373\u8D70\u6821\u9A8C\u2192\u75AB\u82D7\u2192diff\u2192\u843D\u56FE" });
-    } else {
-      push({ id: mid(), role: "sys", text: "\u672A\u68C0\u6D4B\u5230\u5BBF\u4E3B\u5BF9\u8BDD\u6865\uFF08\u9884\u89C8\u6001\uFF09\u2014\u2014\u628A\u4E0B\u9762\u63D0\u793A\u8BCD\u53D1\u7ED9\u4EFB\u610FAI\uFF0C\u56DE\u8D34JSON\u540C\u6837\u751F\u6548\uFF1A\n" + prompt2 });
-    }
-    setText("");
-  };
-  const send = async () => {
-    const t = text.trim();
-    if (!t || busy) return;
-    setText("");
-    setBusy(true);
-    push({ id: mid(), role: "user", text: t });
-    try {
-      const reply = t.startsWith("{") ? parseHostJson(t, { st, ws, mode, selSid: props.selSid }) : await translate(t, { st, ws, mode, selSid: props.selSid }, cfg.endpoint ? cfg : null);
-      const out = [{ id: mid(), role: "ai", text: reply.summary, brain: reply.brain === "llm" ? "LLM" : reply.brain === "host" ? "\u5BBF\u4E3BAI" : "\u5185\u7F6E", conf: reply.confidence, warnings: reply.warnings, fallbackNote: reply.fallbackNote }];
-      const asks = reply.steps.filter((s) => s.kind === "ask");
-      const wantsSim = reply.steps.some((s) => s.kind === "simulate");
-      const wantsPub = reply.steps.some((s) => s.kind === "publish");
-      const actionable = reply.steps.filter((s) => !["ask", "simulate", "publish"].includes(s.kind));
-      if (asks.length) {
-        (st.pending = st.pending || []).push(...asks.map((a) => a.card));
-      }
-      if (asks.length) out.push({ id: mid(), role: "sys", text: `\u2753 \u5DF2\u53D1 ${asks.length} \u5F20\u51B3\u7B56\u5361\uFF08\u89C1\u4E0A\u65B9\u5F85\u529E\u533A\uFF09\uFF0C\u4EBA\u7B54\u6211\u624D\u52A8` });
-      if (reply.mode === "build" && actionable.length) out.push({ id: mid(), role: "diff", steps: actionable, text: `\u5EFA\u8BAE\u53D8\u66F4 ${actionable.length} \u6B65\u2014\u2014\u786E\u8BA4\u540E\u843D\u56FE\uFF08\u4E00\u6B21\u64A4\u9500\u53EF\u6574\u6279\u56DE\u9000\uFF09` });
-      if (reply.mode === "plan" && actionable.length) out.push({ id: mid(), role: "sys", text: '\uFF08\u{1F9ED}\u89C4\u5212\u6001\uFF1A\u53EA\u51FA\u8BA1\u5212\u4E0D\u51FA\u56FE\uFF1B\u5207\u{1F528}build\u6216\u8BF4"\u6267\u884C"\u518D\u843D\u56FE\uFF09' });
-      if (reply.warnings?.length) out.push({ id: mid(), role: "sys", text: reply.warnings.join("\n") });
-      pushMany(out);
-      if (asks.length) commit();
-      if (wantsSim) setTimeout(onRunSim, 60);
-      if (wantsPub) raisePublishCard();
-    } catch (e) {
-      push({ id: mid(), role: "sys", text: `\u26A0 ${t.startsWith("{") ? "JSON\u89E3\u6790" : "\u8F6C\u8BD1"}\u5F02\u5E38: ${e.message}` });
-    } finally {
-      setBusy(false);
-    }
-  };
-  const applyDiff = (m) => {
-    if (!m.steps) return;
-    const r2 = applySteps(st, m.steps, ws);
-    commit();
-    m.resolved = true;
-    pushMany([
-      m,
-      { id: mid(), role: "sys", text: `\u2705 \u5DF2\u5E94\u7528 ${r2.applied.length} \u6B65\uFF08\u21A9 \u64A4\u9500\u4E00\u6B21\u6574\u6279\u56DE\u9000\uFF09` + (r2.deferred.length ? `\uFF1B${r2.deferred.length} \u6B65\u9700\u4EBA\u5DE5/\u6C99\u76D8\u5904\u7406` : "") }
-    ]);
-    if (r2.deferred.some((d) => d.reason === "run")) setTimeout(onRunSim, 60);
-    setMsgs((prev) => prev.filter((x) => x.id !== m.id));
-  };
-  const answer = (card, value) => {
-    st.pending = (st.pending || []).filter((p) => p.id !== card.id);
-    commit();
-    pushMany([{ id: mid(), role: "sys", text: `\u{1F3AB} \u5DF2\u56DE\u6267\u300C${card.title}\u300D\u2192 ${value}` }]);
-    if (card.source === "publish" && /^确认/.test(value)) doPublish();
-  };
-  const raisePublishCard = () => {
-    const v = validate(st);
-    if ((st.pending || []).some((p) => p.source === "publish")) return;
-    if (!st.stations.length) {
-      push({ id: mid(), role: "sys", text: "\u274C \u753B\u5E03\u65E0\u5DE5\u5E8F\uFF0C\u4E0D\u80FD\u53D1\u5E03" });
-      return;
-    }
-    if (v.percent < 100) {
-      const bad = v.gates.filter((g2) => !g2.pass).map((g2) => `${g2.id} ${g2.detail}`).join("; ");
-      push({ id: mid(), role: "sys", text: `\u26D4 \u516B\u95E8\u672A\u5168\u7EFF(${v.percent}%)\uFF1A${bad}` });
-      return;
-    }
-    const mani = buildManifest(st);
-    (st.pending = st.pending || []).push({
-      id: `pub-${Date.now().toString(36)}`,
-      title: `\u53D1\u5E03\u8BC4\u5BA1 \xB7 ${(st.pub?.version || 0) + 1} \u7248`,
-      source: "publish",
-      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-      body: `${st.stations.length}\u7AD9 \uFF5C \u516B\u95E8${v.percent}% \uFF5C \u56DB\u4EF6\u5957\uFF1A\u5E2D\u4F4D${new Set(st.stations.flatMap((s) => st.bind[s]?.seats || [])).size}/\u6280\u80FD${new Set(st.stations.flatMap((s) => st.bind[s]?.skills || [])).size}/\u77E5\u8BC6${new Set(st.stations.flatMap((s) => (st.bind[s]?.knowledge || []).map((k2) => k2.id))).size}/\u5DE5\u5177${new Set(st.stations.flatMap((s) => st.bind[s]?.tools || [])).size} \uFF5C md5 ${mani.md5}`,
-      schema: { kind: "choice", options: [{ label: `\u786E\u8BA4\u53D1\u5E03 v${(st.pub?.version || 0) + 1}`, value: "\u786E\u8BA4\u53D1\u5E03" }, { label: "\u518D\u6539\u6539", value: "\u53D6\u6D88" }] }
-    });
-    commit();
-  };
-  const doPublish = () => {
-    const r2 = publish(st);
-    if (!r2.ok) {
-      push({ id: mid(), role: "sys", text: `\u274C \u53D1\u5E03\u5931\u8D25: ${r2.reason}` });
-      return;
-    }
-    const mf = buildManifest(st);
-    saveLedger(ws, { ts: (/* @__PURE__ */ new Date()).toISOString(), task: st.task, manifestMd5: mf.md5, manifest: mf.json, version: r2.version, dsl: r2.dsl });
-    commit();
-    push({ id: mid(), role: "sys", text: `\u{1F9C0} \u5DF2\u53D1\u5E03 v${r2.version}\uFF08\u5FEB\u7167md5 ${r2.md5?.slice(0, 8)}\uFF09\u2014\u2014\u751F\u4EA7\u8DD1\u6B64\u7248\uFF0C\u7EE7\u7EED\u7F16\u8F91\u53EA\u52A8\u8349\u7A3F\uFF1B\u70B9 \u21E9YAML \u7559\u5B58\u8FDB git` });
-  };
-  const exportYaml = () => {
-    const snap = buildSnapshot(st, { version: st.pub?.version || 0, at: st.pub?.at || "", status: st.status === "published" ? "published" : "draft" }, { percent: validate(st).percent, passed: validate(st).passed });
-    const blob = new Blob([emitDsl(snap)], { type: "text/yaml" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = dslFileName(snap);
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5e3);
-  };
-  const importYml = (f) => {
-    const rd = new FileReader();
-    rd.onload = () => {
-      const r2 = importFromDsl(st, String(rd.result || ""));
-      if (r2.ok) {
-        commit();
-        pushMany([{ id: mid(), role: "sys", text: `\u21E7 \u5DF2\u5BFC\u5165\u4E3A\u8349\u7A3F\uFF08\u21A9 \u64A4\u9500\u53EF\u6574\u6279\u56DE\u9000\uFF09` }]);
-      } else push({ id: mid(), role: "sys", text: `\u274C \u5BFC\u5165\u5931\u8D25: ${r2.error}` });
-    };
-    rd.readAsText(f);
-  };
-  const TPL_KEY = `dgp-wf-tpls-${ws}`;
-  const tpls = (() => {
-    try {
-      return JSON.parse(localStorage.getItem(TPL_KEY) || "[]");
-    } catch {
-      return [];
-    }
-  })();
-  const saveTpl = (name, dsl) => {
-    const xs = [{ id: `tpl-${Date.now().toString(36)}`, name, at: (/* @__PURE__ */ new Date()).toISOString(), dsl }, ...tpls].slice(0, 20);
-    try {
-      localStorage.setItem(TPL_KEY, JSON.stringify(xs));
-    } catch {
-    }
-  };
-  const loadDsl = (dsl) => {
-    const r2 = importFromDsl(st, dsl);
-    if (r2.ok) {
-      commit();
-      push({ id: mid(), role: "sys", text: "\u29C9 \u5DF2\u590D\u5236\u5230\u753B\u5E03\uFF08\u65B0\u8349\u7A3F\uFF09" });
-    } else push({ id: mid(), role: "sys", text: `\u274C ${r2.error}` });
-  };
-  const toSkill = (task, dslText) => {
-    const SK_KEY = `dgp-skills-${ws}`;
-    let store = { customs: [], overrides: {} };
-    try {
-      store = JSON.parse(localStorage.getItem(SK_KEY) || "{}");
-      store.customs = store.customs || [];
-    } catch {
-    }
-    const d = JSON.parse(JSON.stringify({ stations: st.stations.map((s) => `${s} ${WF_MAP[s]?.name || ""}`) }));
-    const body = [
-      `# ${task}`,
-      "## \u9002\u7528\u573A\u666F",
-      `\u7531\u4EFB\u52A1\u4E2D\u5FC3\u53D1\u5E03\u6D41\u7A0B\u56FA\u5316\uFF08${(/* @__PURE__ */ new Date()).toLocaleString()}\uFF09`,
-      "## \u6267\u884C\u6B65\u9AA4",
-      ...dslText ? d.stations.map((s, i) => `${i + 1}. ${s} \u2014\u2014 \u4E94\u4EF6\u5957\u89C1\u6D3E\u53D1\u5355`) : d.stations.map((s, i) => `${i + 1}. ${s}`),
-      "## \u505C\u6B62\u786E\u8BA4",
-      "\u516B\u95E8\u5168\u7EFF + \u4EBA\u5DE5\u786E\u8BA4\u540E\u65B9\u53EF\u5165BDC\uFF08T5\u7EC8\u5BA1\u4EBA\u5DE5\uFF09"
-    ].join("\n");
-    store.customs.unshift({ id: `wf-${Date.now().toString(36)}`, name: `${task}\xB7\u6D41\u7A0B\u6280\u80FD`, desc: "\u4EFB\u52A1\u4E2D\u5FC3\u4E00\u952E\u56FA\u5316\uFF08\u6267\u884C\u6B65\u9AA4=\u53D1\u5E03\u6D41\u7A0B\u810A\u67F1\u7EBF\uFF09", domain: "D0", form: "SKILL\u5305", body, files: [], version: "1.0.0", custom: true });
-    try {
-      localStorage.setItem(SK_KEY, JSON.stringify(store));
-      push({ id: mid(), role: "sys", text: "\u26A1 \u5DF2\u56FA\u5316\u4E3A\u81EA\u5EFA\u6280\u80FD\uFF08\u80FD\u529B\u5E93\u2192\u81EA\u5EFA\u53EF\u89C1\uFF09" });
-    } catch {
-    }
-  };
-  const aiFix = () => {
-    const [ns, diffs] = autoRebind(st);
-    if (!diffs.length) {
-      push({ id: mid(), role: "sys", text: "\u267B \u65E0\u81EA\u52A8\u4FEE\u590D\u5EFA\u8BAE\uFF08\u6216\u5DF2\u9F50\uFF09" });
-      return;
-    }
-    pushMany([
-      { id: mid(), role: "diff", text: `\u267B \u8D44\u6E90\u91CD\u7F16\u6392\u5EFA\u8BAE ${diffs.length} \u6761`, steps: [], resolved: false },
-      { id: mid(), role: "sys", text: diffs.join("\n") + '\n\u2192 \u70B9\u53F3\u4FA7"\u5E94\u7528\u4FEE\u590D"\u843D\u56FE' }
-    ]);
-  };
-  const applyFix = () => {
-    const [ns] = autoRebind(st);
-    st.stations = ns.stations;
-    st.bind = ns.bind;
-    st.params = ns.params;
-    st.redlines = ns.redlines;
-    commit();
-    push({ id: mid(), role: "sys", text: "\u2705 \u4FEE\u590D\u5DF2\u5E94\u7528\uFF08\u21A9 \u53EF\u56DE\u9000\uFF09" });
-  };
-  const atMention = /@([\w一-龥]*)$/.exec(text);
-  const suggestions = atMention ? [
-    ...SEATS.slice(0, 15).map((s) => ({ t: "\u5E2D\u4F4D", label: `${s.id} ${s.name}` })),
-    ...SKILLS.map((s) => ({ t: "\u6280\u80FD", label: `${s.id} ${s.name}` })),
-    ...KNOWS.map((s) => ({ t: "\u77E5\u8BC6", label: `${s.id} ${s.name}` })),
-    ...TOOLS.map((s) => ({ t: "\u5DE5\u5177", label: `${s.id} ${s.name}` }))
-  ].filter((x) => atMention[1] && x.label.includes(atMention[1])).slice(0, 8) : [];
-  const pend = st.pending || [];
-  const brainBadge = cfg.endpoint ? `LLM:${cfg.model || "?"}` : "\u5185\u7F6E\u8F6C\u8BD1";
-  return /* @__PURE__ */ jsxs6("div", { className: platform_default.cpWrap, children: [
-    /* @__PURE__ */ jsxs6("div", { className: platform_default.cpHead, children: [
-      /* @__PURE__ */ jsx6("b", { children: "\u{1F91D} AI \u5171\u521B" }),
-      /* @__PURE__ */ jsx6("span", { className: platform_default.cpBadge, children: brainBadge }),
-      /* @__PURE__ */ jsx6("span", { className: platform_default.cpBadge, children: st.status === "published" ? `\u5DF2\u53D1\u5E03 v${st.pub?.version}` : "\u8349\u7A3F" }),
-      /* @__PURE__ */ jsxs6("div", { style: { marginLeft: "auto", display: "flex", gap: 4 }, children: [
-        /* @__PURE__ */ jsx6("button", { className: `${platform_default.cpModeBtn} ${mode === "plan" ? platform_default.cpModeOn : ""}`, onClick: () => setMode("plan"), title: "\u53EA\u51FA\u8BA1\u5212\u4E0D\u51FA\u56FE", children: "\u{1F9ED}plan" }),
-        /* @__PURE__ */ jsx6("button", { className: `${platform_default.cpModeBtn} ${mode === "build" ? platform_default.cpModeOn : ""}`, onClick: () => setMode("build"), title: "diff\u786E\u8BA4\u540E\u843D\u56FE", children: "\u{1F528}build" }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpModeBtn, onClick: () => setShowCfg((v) => !v), children: "\u2699" })
-      ] })
-    ] }),
-    showCfg ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpCfg, children: [
-      /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u4E09\u79CD\u5927\u8111\uFF1A\u2460\u5185\u7F6E\u6587\u6CD5\uFF08\u9ED8\u8BA4\uFF0C\u79BB\u7EBF\uFF09\uFF1B\u2461\u7F51\u5173\u76F4\u8FDE\uFF08OpenAI\u517C\u5BB9\uFF0C\u9700\u7AEF\u70B9\u5141\u8BB8\u6D4F\u89C8\u5668CORS\u2014\u2014\u767E\u4E3D\u7F51\u5173 llm-gateway.belle.net.cn \u5B9E\u6D4B\u670D\u52A1\u7AEF200\u4F46\u65E0ACAO\u5934\uFF0C\u6D4F\u89C8\u5668\u76F4\u8FDE\u4F1A\u88AB\u62E6\u5E76\u81EA\u52A8\u56DE\u9000\u5185\u7F6E\uFF09\uFF1B\u2462\u{1F9E0}\u5BBF\u4E3BAI\u4EE3\u9A7E\uFF08\u514Dkey\u514DCORS\uFF0C\u63A8\u8350\uFF09\u3002key \u4EC5\u5B58\u672C\u7A7A\u95F4 localStorage\uFF0C\u4E0D\u56DE\u663E\u3002" }),
-      /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, placeholder: "\u7F51\u5173\u5730\u5740 https://\u2026/chat/completions", defaultValue: cfg.endpoint, onBlur: (e) => {
-        const c = { ...cfg, endpoint: e.target.value.trim() };
-        setCfg(c);
-        saveCfg(ws, c);
-      } }),
-      /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, placeholder: "\u6A21\u578B\u540D", defaultValue: cfg.model, onBlur: (e) => {
-        const c = { ...cfg, model: e.target.value.trim() };
-        setCfg(c);
-        saveCfg(ws, c);
-      } }),
-      /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, type: "password", placeholder: cfg.apiKey ? maskKey(cfg.apiKey) : "API Key\uFF08\u7559\u7A7A=\u7528\u5185\u7F6E\u5927\u8111\uFF09", onBlur: (e) => {
-        const v = e.target.value.trim();
-        if (!v) return;
-        const c = { ...cfg, apiKey: v };
-        setCfg(c);
-        saveCfg(ws, c);
-      } })
-    ] }) : null,
-    props.selSid ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpCtx, children: [
-      "\u{1F3AF} \u4E0A\u4E0B\u6587\uFF1A",
-      props.selSid,
-      " ",
-      WF_MAP[props.selSid]?.name || "",
-      "\uFF08\u70B9\u7AD9\u70B9\u5361\u6807\u9898\u5207\u6362\uFF1B@ \u53EF\u5F15\u7528\u8D44\u6E90\uFF09"
-    ] }) : null,
-    pend.length ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpCardBox, children: [
-      /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 10, marginBottom: 4 }, children: [
-        "\u5F85\u529E\u51B3\u7B56\u5361\uFF08",
-        pend.length,
-        "\uFF09\u2014\u2014\u5BA1\u6279\u7B49\u5F85=\u6301\u4E45\u72B6\u6001\uFF0C\u5237\u65B0\u4E0D\u4E22"
-      ] }),
-      pend.map((card) => /* @__PURE__ */ jsxs6("div", { className: platform_default.cpCard, children: [
-        /* @__PURE__ */ jsxs6("b", { style: { fontSize: 11.5 }, children: [
-          card.source === "publish" ? "\u{1F9C0}" : "\u2753",
-          " ",
-          card.title
-        ] }),
-        card.body ? /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 10.5, margin: "3px 0" }, children: card.body }) : null,
-        card.schema.kind === "choice" ? /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 4, flexWrap: "wrap" }, children: [
-          card.schema.options.map((o) => /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: () => answer(card, o.value), children: o.label }, o.value)),
-          card.schema.allowCustom ? /* @__PURE__ */ jsxs6("span", { style: { display: "flex", gap: 3 }, children: [
-            /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, style: { width: 110 }, placeholder: "\u81EA\u5B9A\u4E49\u2026", value: customAns[card.id] || "", onChange: (e) => setCustomAns({ ...customAns, [card.id]: e.target.value }) }),
-            /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, disabled: !customAns[card.id], onClick: () => answer(card, customAns[card.id]), children: "\u9001" })
-          ] }) : null
-        ] }) : card.schema.kind === "input" ? /* @__PURE__ */ jsxs6("span", { style: { display: "flex", gap: 3 }, children: [
-          /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, placeholder: card.schema.placeholder, value: customAns[card.id] || "", onChange: (e) => setCustomAns({ ...customAns, [card.id]: e.target.value }) }),
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, disabled: !customAns[card.id], onClick: () => answer(card, customAns[card.id] || ""), children: "\u9001" })
-        ] }) : /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 4 }, children: [
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: () => answer(card, "\u786E\u8BA4"), children: "\u786E\u8BA4" }),
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: () => answer(card, "\u53D6\u6D88"), children: "\u53D6\u6D88" })
-        ] })
-      ] }, card.id))
-    ] }) : null,
-    /* @__PURE__ */ jsx6("div", { ref: msgsRef, className: platform_default.cpMsgs, children: msgs.map((m) => /* @__PURE__ */ jsxs6("div", { children: [
-      m.role === "user" ? /* @__PURE__ */ jsx6("div", { className: platform_default.cpUser, children: m.text }) : null,
-      m.role === "ai" ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpAI, children: [
-        m.text,
-        m.brain ? /* @__PURE__ */ jsxs6("span", { className: platform_default.cpBadge, children: [
-          m.brain,
-          "\xB7",
-          Math.round((m.conf || 0) * 100),
-          "%"
-        ] }) : null,
-        m.fallbackNote ? /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 10, marginTop: 3 }, children: [
-          "\u26A0 ",
-          m.fallbackNote
-        ] }) : null,
-        m.warnings?.length ? /* @__PURE__ */ jsx6("div", { style: { fontSize: 10, color: "#b45309", marginTop: 3 }, children: m.warnings.join("\uFF1B") }) : null
-      ] }) : null,
-      m.role === "sys" ? /* @__PURE__ */ jsx6("div", { className: platform_default.cpSys, children: m.text }) : null,
-      m.role === "run" ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpRun, children: [
-        m.run?.ok.map((l, i) => /* @__PURE__ */ jsxs6("div", { style: { fontSize: 10, color: i === m.run.ok.length - 1 ? "#059669" : "#475569" }, children: [
-          "\u25AA ",
-          l
-        ] }, i)),
-        m.run?.problems.map((p) => /* @__PURE__ */ jsxs6("div", { style: { fontSize: 10.5, marginTop: 3 }, children: [
-          p.level === "red" ? "\u{1F534}" : "\u{1F7E1}",
-          " ",
-          p.title,
-          " ",
-          /* @__PURE__ */ jsxs6("span", { className: platform_default.dim, children: [
-            "\u2192 ",
-            p.advice
-          ] })
-        ] }, p.id)),
-        m.run && !m.run.problems.length ? /* @__PURE__ */ jsx6("div", { style: { fontSize: 10.5, color: "#059669" }, children: "\u2705 \u65E0\u9884\u6D4B\u95EE\u9898" }) : null,
-        m.run?.problems.length ? /* @__PURE__ */ jsxs6("div", { style: { marginTop: 4, display: "flex", gap: 4 }, children: [
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: aiFix, children: "\u{1F527} \u8BA9AI\u4FEE\uFF08autoRebind\uFF09" }),
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: applyFix, children: "\u5E94\u7528\u4FEE\u590D" })
-        ] }) : null
-      ] }) : null,
-      m.role === "diff" && !m.resolved ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpDiff, children: [
-        /* @__PURE__ */ jsxs6("div", { style: { fontSize: 11, fontWeight: 700, marginBottom: 4 }, children: [
-          "\u{1F4CB} ",
-          m.text
-        ] }),
-        m.steps?.length ? m.steps.map((l, i) => /* @__PURE__ */ jsxs6("div", { style: { fontSize: 10.5, fontFamily: "inherit" }, children: [
-          "\xB7 ",
-          stepsToLines([l])[0]
-        ] }, i)) : null,
-        /* @__PURE__ */ jsxs6("div", { style: { marginTop: 5, display: "flex", gap: 4 }, children: [
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: () => applyDiff(m), disabled: !m.steps?.length, children: "\u2705 \u5E94\u7528\u5230\u753B\u5E03" }),
-          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: () => setMsgs((prev) => prev.filter((x) => x.id !== m.id)), children: "\u2715 \u4E22\u5F03" })
-        ] })
-      ] }) : null
-    ] }, m.id)) }),
-    showLedger ? /* @__PURE__ */ jsxs6("div", { className: platform_default.cpLedger, children: [
-      /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 10, display: "flex", alignItems: "center", gap: 6 }, children: [
-        "\u{1F5C2} \u53D1\u5E03\u53F0\u8D26\xB7\u4E09\u901A\u9053\u6C89\u6DC0\uFF08\u6700\u8FD1",
-        Math.min(loadLedgers(ws).length, 5),
-        "\u6761\uFF09",
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, style: { marginLeft: "auto" }, onClick: () => setShowLedger(false), children: "\u6536\u8D77" })
-      ] }),
-      loadLedgers(ws).slice(0, 5).map((r2, i) => /* @__PURE__ */ jsxs6("div", { style: { fontSize: 10.5, display: "flex", gap: 4, alignItems: "center", padding: "2px 0", borderBottom: "1px dashed #e2e8f0" }, children: [
-        /* @__PURE__ */ jsxs6("span", { style: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: [
-          r2.task || "\u672A\u547D\u540D",
-          r2.version ? `\xB7v${r2.version}` : ""
-        ] }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, title: "\u590D\u5236\u5230\u753B\u5E03\uFF08\u65B0\u8349\u7A3F\uFF09", onClick: () => r2.dsl ? loadDsl(r2.dsl) : (inheritLedger(st, r2), commit()), children: "\u29C9" }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, title: "\u53E6\u5B58\u4E3A\u6A21\u677F", onClick: () => saveTpl(r2.task || "\u672A\u547D\u540D", r2.dsl || ""), disabled: !r2.dsl, children: "\u{1F4BE}" }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, title: "\u4E00\u952E\u56FA\u5316\u4E3A\u6280\u80FD", onClick: () => toSkill(r2.task || "\u6D41\u7A0B", r2.dsl || ""), disabled: !r2.dsl, children: "\u26A1" })
-      ] }, i)),
-      tpls.length ? /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 10, marginTop: 3 }, children: [
-        "\u6A21\u677F\uFF1A",
-        tpls.slice(0, 4).map((tp) => /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, style: { marginLeft: 3 }, onClick: () => loadDsl(tp.dsl), title: tp.at, children: tp.name.slice(0, 12) }, tp.id))
-      ] }) : null,
-      !loadLedgers(ws).length ? /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u6682\u65E0\u53D1\u5E03\u8BB0\u5F55\u2014\u2014\u516B\u95E8\u5168\u7EFF\u540E\u7ECF\u8BC4\u5BA1\u5361\u53D1\u5E03\uFF0C\u5373\u53EF\u6C89\u6DC0" }) : null
-    ] }) : /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, style: { margin: "0 8px 4px", order: 5 }, onClick: () => setShowLedger(true), children: "\u{1F5C2} \u53F0\u8D26\u4E0E\u6C89\u6DC0" }),
-    /* @__PURE__ */ jsxs6("div", { className: platform_default.cpInputRow, children: [
-      /* @__PURE__ */ jsx6("input", { ref: fileRef, type: "file", accept: ".yaml,.yml,.txt", style: { display: "none" }, onChange: (e) => {
-        const f = e.target.files?.[0];
-        if (f) importYml(f);
-        e.currentTarget.value = "";
-      } }),
-      /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 4, marginBottom: 4 }, children: [
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: raisePublishCard, children: "\u{1F9C0} \u53D1\u5E03" }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: exportYaml, children: "\u21E9YAML" }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: () => fileRef.current?.click(), children: "\u21E7YAML" }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: onRunSim, children: "\u25B6\u6C99\u76D8" })
-      ] }),
-      suggestions.length ? /* @__PURE__ */ jsx6("div", { style: { display: "flex", gap: 3, flexWrap: "wrap", marginBottom: 4 }, children: suggestions.map((s) => /* @__PURE__ */ jsxs6("button", { className: platform_default.cpChip, onClick: () => setText(text.replace(/@[\w一-龥]*$/, `${s.label} `)), children: [
-        s.t,
-        "\xB7",
-        s.label
-      ] }, s.label)) }) : null,
-      /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 4 }, children: [
-        /* @__PURE__ */ jsx6("input", { className: platform_default.cpInp, style: { flex: 1 }, value: text, placeholder: "\u81EA\u7136\u8BED\u8A00\u5171\u521B\uFF0C\u5982\uFF1A\u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76 \uFF5C @\u5F15\u7528\u8D44\u6E90 \uFF5C \u4E5F\u53EF\u76F4\u63A5\u8D34\u5BBF\u4E3BAI\u56DE\u7684JSON", onChange: (e) => setText(e.target.value), onKeyDown: (e) => {
-          if (e.key === "Enter") send();
-        } }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, title: "\u628A\u8F6C\u8BD1\u4EFB\u52A1\u586B\u7ED9\u5BBF\u4E3BAI\uFF08\u514Dkey\u514DCORS\uFF09\uFF0C\u56DE\u8D34JSON\u843D\u56FE", onClick: askHost, children: "\u{1F9E0}\u5BBF\u4E3BAI" }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.cpSend, onClick: send, disabled: busy, children: busy ? "\u2026" : "\u53D1\u9001" })
-      ] })
-    ] })
-  ] });
-}
-
-// src/views/PackEditor.tsx
-import { useRef as useRef2, useState as useState7 } from "react";
-import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
-var SECTIONS = [
-  {
-    key: "workflows",
-    title: "\u5DE5\u5E8F\u6A21\u677F",
-    fields: [
-      { key: "id", label: "ID", type: "text", w: 52 },
-      { key: "name", label: "\u540D\u79F0", type: "text", w: 96 },
-      { key: "outputs", label: "\u4EA7\u7269", type: "text", w: 96 },
-      { key: "duration_min", label: "\u5206\u949F", type: "number", w: 46 },
-      { key: "tier", label: "\u6863", type: "text", w: 40 },
-      { key: "dual", label: "\u53CC\u7B7E", type: "bool" },
-      { key: "qaGate", label: "\u8D28\u68C0\u95F8", type: "bool" },
-      { key: "needAssert", label: "\u65AD\u8A00", type: "bool" },
-      { key: "wantsDomainPack", label: "\u57DF\u5305", type: "bool" },
-      { key: "finalManual", label: "T5\u7EC8\u5BA1", type: "bool" }
-    ],
-    blank: () => ({ id: "", name: "", outputs: "", duration_min: 30, tier: "\u4E2D", seats: [], skills: [], knowledge: [], rules: [], tools: [] })
-  },
-  {
-    key: "seats",
-    title: "\u5E2D\u4F4D\uFF08\u667A\u80FD\u4F53\uFF09",
-    fields: [{ key: "id", label: "ID", type: "text", w: 96 }, { key: "name", label: "\u540D\u79F0", type: "text", w: 120 }, { key: "role", label: "\u89D2\u8272\u7EC4", type: "text", w: 70 }, { key: "tier", label: "\u6863", type: "text", w: 40 }, { key: "model", label: "\u6A21\u578B", type: "text", w: 120 }],
-    blank: () => ({ id: "", name: "", role: "\u4E13\u5458", tier: "\u4E2D", model: "", skills: [] })
-  },
-  {
-    key: "skills",
-    title: "\u6280\u80FD",
-    fields: [{ key: "id", label: "ID", type: "text", w: 110 }, { key: "name", label: "\u540D\u79F0", type: "text", w: 110 }, { key: "out", label: "\u4EA7\u51FA", type: "text", w: 110 }],
-    blank: () => ({ id: "", name: "", station: [], out: "" })
-  },
-  {
-    key: "knows",
-    title: "\u77E5\u8BC6",
-    fields: [{ key: "id", label: "ID", type: "text", w: 60 }, { key: "name", label: "\u540D\u79F0", type: "text", w: 110 }, { key: "version", label: "\u7248\u672C\u951A", type: "text", w: 90 }],
-    blank: () => ({ id: "", name: "", version: "", scale: "" })
-  },
-  {
-    key: "tools",
-    title: "\u5DE5\u5177",
-    fields: [{ key: "id", label: "ID", type: "text", w: 50 }, { key: "name", label: "\u540D\u79F0", type: "text", w: 100 }, { key: "use", label: "\u7528\u9014", type: "text", w: 110 }],
-    blank: () => ({ id: "", name: "", use: "" })
-  },
-  {
-    key: "scenarios",
-    title: "\u573A\u666F\uFF08\u540D\u79F0=\u5DE5\u5E8FID\u4E32\uFF09",
-    fields: [{ key: "name", label: "\u540D\u79F0", type: "text", w: 90 }, { key: "ids", label: "\u5DE5\u5E8FIDs", type: "csv", w: 190 }],
-    blank: () => ({ name: "", ids: [] })
-  }
-];
-var csv = (v) => Array.isArray(v) ? v.join(",") : String(v ?? "");
-var fmt = (v) => typeof v === "boolean" ? v : v == null ? "" : String(v);
-function PackEditor({ open, onClose, onSaved }) {
-  const [rev, setRev] = useState7(0);
-  const [jsonOpen, setJsonOpen] = useState7(null);
-  const [confirmRestore, setConfirmRestore] = useState7(false);
-  const [note, setNote] = useState7("");
-  const fileRef = useRef2(null);
-  if (!open) return null;
-  const R = reg();
-  const bump = (msg) => {
-    setRev((r2) => r2 + 1);
-    onSaved();
-    if (msg) setNote(msg);
-  };
-  const setField = (sec, idx, key, raw) => {
-    mutateReg((d) => {
-      const arr = d[sec.key];
-      const item = arr[idx];
-      const f = sec.fields.find((x) => x.key === key);
-      if (f.type === "number") item[key] = Number(raw) || 0;
-      else if (f.type === "bool") item[key] = Boolean(raw);
-      else if (f.type === "csv") item[key] = String(raw).split(/[,，]/).map((x) => x.trim()).filter(Boolean);
-      else item[key] = String(raw);
-    });
-    bump();
-  };
-  const removeItem = (sec, idx) => {
-    mutateReg((d) => {
-      d[sec.key].splice(idx, 1);
-    });
-    bump(`\u5DF2\u5220 ${sec.title} \u7B2C${idx + 1}\u6761`);
-  };
-  const addItem = (sec) => {
-    mutateReg((d) => {
-      d[sec.key].push(sec.blank());
-    });
-    bump(`\u5DF2\u52A0 ${sec.title} \u7A7A\u884C\uFF0C\u586B\u5B8C\u5373\u751F\u6548`);
-  };
-  const applyJson = (sec, idx, text) => {
-    try {
-      const obj = JSON.parse(text);
-      mutateReg((d) => {
-        d[sec.key][idx] = obj;
-      });
-      bump("JSON \u5DF2\u5E94\u7528");
-    } catch (e) {
-      setNote(`JSON \u9519\u8BEF: ${e.message}`);
-    }
-  };
-  const download = () => {
-    const blob = new Blob([exportPack()], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${R.packName || "pack"}-registry.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5e3);
-  };
-  const upload = (f) => {
-    const rd = new FileReader();
-    rd.onload = () => {
-      const r2 = importPack(String(rd.result || ""));
-      setNote(r2.ok ? "\u2705 \u5305\u5DF2\u5BFC\u5165\u751F\u6548" : `\u274C ${r2.error}`);
-      if (r2.ok) bump();
-      else setRev((r3) => r3 + 1);
-    };
-    rd.readAsText(f);
-  };
-  return /* @__PURE__ */ jsxs7("div", { className: platform_default.modalMask, onClick: (e) => {
-    if (e.target === e.currentTarget) onClose();
-  }, children: [
-    ": ",
-    /* @__PURE__ */ jsxs7("div", { className: platform_default.modal, style: { width: "min(1060px, 94vw)", maxHeight: "88vh", display: "flex", flexDirection: "column" }, children: [
-      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalHead, children: [
-        /* @__PURE__ */ jsxs7("span", { children: [
-          "\u{1F9E9} \u8D44\u6E90\u5305\u7BA1\u7406 ",
-          /* @__PURE__ */ jsx7("span", { className: platform_default.dim, children: "\u2014\u2014\u5DE5\u5E8F/\u8D44\u6E90\u5168\u6570\u636E\u5316\uFF0C\u6539\u5B8C\u5168\u5E73\u53F0\u5373\u6539\u5373\u751F\u6548\uFF08\u753B\u5E03\xB7\u6D41\u7A0B\u7F16\u6392\xB7AI\u5171\u521B\xB7@\u8054\u60F3\uFF09" })
-        ] }),
-        /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, onClick: onClose, children: "\u2715" })
-      ] }),
-      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalBody, style: { flex: 1, minHeight: 0 }, children: [
-        /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }, children: [
-          /* @__PURE__ */ jsx7("input", { className: platform_default.formInp, style: { width: 200 }, defaultValue: R.packName, placeholder: "\u5305\u540D", onBlur: (e) => {
-            const v = e.target.value.trim();
-            if (v && v !== R.packName) {
-              mutateReg((d) => {
-                d.packName = v;
-              });
-              bump();
-            }
-          } }),
-          /* @__PURE__ */ jsxs7("span", { className: platform_default.dim, style: { fontSize: 11 }, children: [
-            "\u5DE5\u5E8F",
-            R.workflows.length,
-            "\xB7\u5E2D",
-            R.seats.length,
-            "\xB7\u6280",
-            R.skills.length,
-            "\xB7\u77E5",
-            R.knows.length,
-            "\xB7\u5668",
-            R.tools.length,
-            "\xB7\u573A\u666F",
-            R.scenarios.length,
-            "\xB7\u7EA2\u7EBF",
-            R.redlines.length,
-            "\xB7\u57DF",
-            R.domains.length
-          ] }),
-          /* @__PURE__ */ jsxs7("span", { style: { marginLeft: "auto", display: "flex", gap: 5 }, children: [
-            /* @__PURE__ */ jsx7("input", { ref: fileRef, type: "file", accept: ".json", style: { display: "none" }, onChange: (e) => {
-              const f = e.target.files?.[0];
-              if (f) upload(f);
-              e.currentTarget.value = "";
-            } }),
-            /* @__PURE__ */ jsx7("button", { className: platform_default.miniBtn + " " + platform_default.miniGhost, onClick: download, children: "\u21E9 \u5BFC\u51FA\u5305" }),
-            /* @__PURE__ */ jsx7("button", { className: platform_default.miniBtn + " " + platform_default.miniGhost, onClick: () => fileRef.current?.click(), children: "\u21E7 \u5BFC\u5165\u5305" }),
-            /* @__PURE__ */ jsx7(
-              "button",
-              {
-                className: platform_default.miniBtn + " " + (confirmRestore ? platform_default.miniPrimary : platform_default.miniGhost),
-                onClick: () => {
-                  if (!confirmRestore) {
-                    setConfirmRestore(true);
-                    setNote("\u518D\u70B9\u4E00\u6B21\u786E\u8BA4\u6062\u590D\u767E\u4E3D\u9ED8\u8BA4\u5305\uFF08\u5F53\u524D\u81EA\u5B9A\u4E49\u5C06\u4E22\u5931\uFF09");
-                    return;
-                  }
-                  restorePack();
-                  setConfirmRestore(false);
-                  bump("\u2705 \u5DF2\u6062\u590D\u767E\u4E3D\u9ED8\u8BA4\u5305");
-                },
-                children: confirmRestore ? "\u786E\u8BA4\u6062\u590D?" : "\u27F2 \u6062\u590D\u9ED8\u8BA4\u5305"
-              }
-            )
-          ] })
-        ] }),
-        note ? /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 11, marginBottom: 6 }, children: note }) : null,
-        SECTIONS.map((sec) => {
-          const arr = R[sec.key];
-          return /* @__PURE__ */ jsxs7("div", { style: { marginBottom: 10 }, children: [
-            /* @__PURE__ */ jsxs7("div", { style: { display: "flex", alignItems: "center", gap: 6, margin: "4px 0" }, children: [
-              /* @__PURE__ */ jsxs7("b", { style: { fontSize: 12 }, children: [
-                sec.title,
-                "\uFF08",
-                arr.length,
-                "\uFF09"
-              ] }),
-              /* @__PURE__ */ jsx7("button", { className: platform_default.miniBtn + " " + platform_default.miniGhost, onClick: () => addItem(sec), children: "\uFF0B \u65B0\u589E" })
-            ] }),
-            /* @__PURE__ */ jsxs7("div", { style: { maxHeight: 170, overflowY: "auto" }, className: platform_default.scroll, children: [
-              arr.map((item, idx) => /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 4, alignItems: "center", padding: "2px 0", borderBottom: "1px dashed #e2e8f0" }, children: [
-                sec.fields.map((f) => f.type === "bool" ? /* @__PURE__ */ jsxs7("label", { style: { fontSize: 10.5, color: "#475569", whiteSpace: "nowrap" }, title: f.label, children: [
-                  /* @__PURE__ */ jsx7("input", { type: "checkbox", checked: !!item[f.key], onChange: (e) => setField(sec, idx, f.key, e.target.checked) }),
-                  f.label
-                ] }, f.key) : /* @__PURE__ */ jsx7(
-                  "input",
-                  {
-                    className: platform_default.feInp,
-                    style: { width: f.w || 90 },
-                    title: f.label,
-                    placeholder: f.label,
-                    defaultValue: f.type === "csv" ? csv(item[f.key]) : fmt(item[f.key]),
-                    onBlur: (e) => setField(sec, idx, f.key, e.target.value)
-                  },
-                  f.key
-                )),
-                /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, title: "\u7F16\u8F91\u6574\u884CJSON", onClick: () => setJsonOpen(jsonOpen === `${sec.key}-${idx}` ? null : `${sec.key}-${idx}`), children: "{ }" }),
-                /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, title: "\u5220\u9664", onClick: () => removeItem(sec, idx), children: "\u2715" }),
-                jsonOpen === `${sec.key}-${idx}` ? /* @__PURE__ */ jsx7("textarea", { className: platform_default.formTa, style: { width: "100%" }, defaultValue: JSON.stringify(item, null, 1), onBlur: (e) => applyJson(sec, idx, e.target.value) }) : null
-              ] }, idx)),
-              !arr.length ? /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 11 }, children: "\uFF08\u7A7A\uFF09" }) : null
-            ] })
-          ] }, sec.key);
-        }),
-        /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }, children: [
-          /* @__PURE__ */ jsxs7("b", { style: { fontSize: 12 }, children: [
-            "\u7EA2\u7EBF\uFF08",
-            R.redlines.length,
-            "\uFF09"
-          ] }),
-          R.redlines.map((r2, i) => /* @__PURE__ */ jsxs7("span", { style: { display: "flex", gap: 3, alignItems: "center" }, children: [
-            /* @__PURE__ */ jsx7("input", { className: platform_default.feInp, style: { width: 64 }, defaultValue: r2.name, onBlur: (e) => {
-              mutateReg((d) => {
-                d.redlines[i].name = e.target.value;
-              });
-              bump();
-            } }),
-            /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, onClick: () => {
-              mutateReg((d) => {
-                d.redlines.splice(i, 1);
-              });
-              bump();
-            }, children: "\u2715" })
-          ] }, r2.id)),
-          /* @__PURE__ */ jsx7("button", { className: platform_default.miniBtn + " " + platform_default.miniGhost, onClick: () => {
-            mutateReg((d) => {
-              d.redlines.push({ id: Math.max(0, ...d.redlines.map((x) => x.id)) + 1, name: "\u65B0\u7EA2\u7EBF", desc: "" });
-            });
-            bump();
-          }, children: "\uFF0B" })
-        ] }),
-        /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap" }, children: [
-          /* @__PURE__ */ jsxs7("b", { style: { fontSize: 12 }, children: [
-            "\u57DF\uFF08",
-            R.domains.length,
-            "\uFF09"
-          ] }),
-          R.domains.map((d0, i) => /* @__PURE__ */ jsxs7("span", { style: { display: "flex", gap: 2, alignItems: "center" }, children: [
-            /* @__PURE__ */ jsx7("span", { className: platform_default.cpChip, children: d0 }),
-            /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, onClick: () => {
-              mutateReg((d) => {
-                d.domains.splice(i, 1);
-              });
-              bump();
-            }, children: "\u2715" })
-          ] }, d0)),
-          /* @__PURE__ */ jsx7("button", { className: platform_default.miniBtn + " " + platform_default.miniGhost, onClick: () => {
-            const v = prompt("\u65B0\u57DF\u540D");
-            if (v) {
-              mutateReg((d) => {
-                d.domains.push(v);
-              });
-              bump();
-            }
-          }, children: "\uFF0B" })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalFoot, children: [
-        /* @__PURE__ */ jsxs7("span", { className: platform_default.dim, style: { fontSize: 11, marginRight: "auto" }, children: [
-          "\u63D0\u793A\uFF1A\u9AD8\u7EA7\u5B57\u6BB5\uFF08\u5E2D\u4F4D\u9ED8\u8BA4\u7EC4/\u77E5\u8BC6\u951A/\u89C4\u5219/\u5DE5\u5177\uFF09\u7528\u884C\u5C3E ",
-          "{ }",
-          " JSON \u7F16\u8F91\uFF1B\u5BFC\u5165\u5305\u524D\u5148\u5BFC\u51FA\u5907\u4EFD"
-        ] }),
-        /* @__PURE__ */ jsx7("button", { className: platform_default.miniBtn + " " + platform_default.miniPrimary, onClick: onClose, children: "\u5B8C\u6210" })
-      ] })
-    ] })
-  ] });
-}
-
-// src/views/FlowCanvas.tsx
-import { useEffect as useEffect4, useRef as useRef3, useState as useState8 } from "react";
-import { jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
-var NW = 132;
-var NH = 64;
-var ANN_W = 118;
-var ANN_H = 54;
-var GAP_X = 186;
-var FLOW_GATES = { S6: "\u95F8\u2460\u4E92\u8BC1", S9: "\u95F8\u2461\u62BD\u68C0", S10: "\u95F8\u2462\u7EC8\u5BA1" };
-var cut = (s, n) => s.length > n ? s.slice(0, n) + "\u2026" : s;
-function confOf(st, sid) {
-  const b = st.bind[sid];
-  if (!b || !b.seats.length) return "yellow";
-  const models = b.seats.map((x) => reg().seatMap[x]?.model).filter(Boolean);
-  if (reg().wfMap[sid]?.dual && (new Set(models).size < models.length || models.length < 2)) return "red";
-  if (!b.rules.length) return "yellow";
-  return "green";
-}
-var confColor = (c) => c === "green" ? "#10b981" : c === "yellow" ? "#f59e0b" : "#ef4444";
-function FlowCanvas(props) {
-  const { st, commit, selSid, onSel } = props;
-  const [zoom, setZoom] = useState8(1);
-  const [pan, setPan] = useState8({ x: 20, y: 14 });
-  const [grid, setGrid] = useState8(true);
-  const [hoverSid, setHoverSid] = useState8(null);
-  const [drag, setDrag] = useState8(null);
-  const [link, setLink] = useState8(null);
-  const [selEdge, setSelEdge] = useState8(-1);
-  const [editing, setEditing] = useState8(null);
-  const wrapRef = useRef3(null);
-  const svgRef = useRef3(null);
-  const stations = st.stations;
-  const annexes = Object.entries(st.flow?.nodes || {}).filter(([, n]) => n.shape === "note" || n.shape === "decision" || n.shape === "start" || n.shape === "end");
-  const posOf = (sid, i) => {
-    const f = st.flow?.nodes?.[sid];
-    return f ? { x: f.x, y: f.y } : { x: 70 + i * GAP_X, y: 90 };
-  };
-  const annPos = (id) => ({ x: st.flow?.nodes?.[id]?.x ?? 300, y: st.flow?.nodes?.[id]?.y ?? 10 });
-  const nodeBox = (sid) => {
-    const isAnnex = !stations.includes(sid);
-    const p = isAnnex ? annPos(sid) : posOf(sid, stations.indexOf(sid));
-    const w = isAnnex ? ANN_W : NW, h = isAnnex ? ANN_H : NH;
-    return { x: p.x, y: p.y, w, h, cx: p.x + w / 2, cy: p.y + h / 2 };
-  };
-  const edges = (st.flow?.edges || []).length ? st.flow.edges : stations.slice(0, -1).map((s, i) => ({ from: s, to: stations[i + 1], label: cut(wfInfo(st, s).outputs || "", 10) }));
-  const allNodeIds = [...stations, ...annexes.map(([id]) => id)];
-  const ensureFlow = () => st.flow = st.flow || { nodes: {}, edges: [] };
-  const svgPt = (e) => {
-    const r2 = svgRef.current.getBoundingClientRect();
-    return { x: (e.clientX - r2.left - pan.x) / zoom, y: (e.clientY - r2.top - pan.y) / zoom };
-  };
-  const anchorPt = (b, toward) => {
-    const dx = toward.cx - b.cx, dy = toward.cy - b.cy;
-    if (Math.abs(dx) * b.h > Math.abs(dy) * b.w) return { x: dx > 0 ? b.x + b.w : b.x, y: b.cy };
-    return { x: b.cx, y: dy > 0 ? b.y + b.h : b.y };
-  };
-  const onWheel = (e) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.1 : 0.9;
-    const z = Math.min(2, Math.max(0.4, zoom * factor));
-    const r2 = svgRef.current.getBoundingClientRect();
-    const mx = e.clientX - r2.left, my = e.clientY - r2.top;
-    setPan({ x: mx - (mx - pan.x) * (z / zoom), y: my - (my - pan.y) * (z / zoom) });
-    setZoom(Math.round(z * 100) / 100);
-  };
-  const panState = useRef3(null);
-  const onMouseMove = (e) => {
-    const p = svgPt(e);
-    if (drag) {
-      ensureFlow();
-      st.flow.nodes[drag.sid] = { ...st.flow.nodes[drag.sid] || { x: p.x - drag.ox, y: p.y - drag.oy }, x: p.x - drag.ox, y: p.y - drag.oy };
-      props.commit();
-    } else if (link) setLink({ ...link, x: p.x, y: p.y });
-    else if (panState.current) setPan({ x: panState.current.x + (e.clientX - panState.current.px), y: panState.current.y + (e.clientY - panState.current.py) });
-  };
-  const endInteraction = (e) => {
-    if (drag) setDrag(null);
-    panState.current = null;
-    if (link) {
-      const el = e.target.closest?.("[data-sid]");
-      const to = el?.getAttribute("data-sid");
-      if (to && to !== link.from) {
-        ensureFlow();
-        const es = st.flow.edges;
-        if (!es.some((x) => x.from === link.from && x.to === to)) {
-          es.push({ from: link.from, to, label: null });
-          props.commit();
-        }
-      }
-      setLink(null);
-    }
-  };
-  const addAnnex = (shape, text) => {
-    ensureFlow();
-    let n = 1;
-    while (st.flow.nodes[`N${n}`]) n++;
-    const id = `N${n}`;
-    st.flow.nodes[id] = { x: 70 + allNodeIds.length % 5 * 60, y: 190 + Math.floor(allNodeIds.length / 5) * 70, shape, text };
-    props.commit();
-  };
-  const delAnnex = (id) => {
-    if (!st.flow?.nodes) return;
-    delete st.flow.nodes[id];
-    if (st.flow.edges) st.flow.edges = st.flow.edges.filter((e) => e.from !== id && e.to !== id);
-    props.commit();
-    onSel(null);
-  };
-  const autoLayout = () => {
-    st.flow = null;
-    props.commit();
-  };
-  const fitView = () => {
-    if (!allNodeIds.length) return;
-    const boxes = allNodeIds.map(nodeBox);
-    const x0 = Math.min(...boxes.map((b) => b.x)) - 40, y0 = Math.min(...boxes.map((b) => b.y)) - 30;
-    const x1 = Math.max(...boxes.map((b) => b.x + b.w)) + 40, y1 = Math.max(...boxes.map((b) => b.y + b.h)) + 30;
-    const r2 = wrapRef.current.getBoundingClientRect();
-    const z = Math.min(1.4, Math.max(0.4, Math.min((r2.width - 20) / (x1 - x0), (r2.height - 20) / (y1 - y0))));
-    setZoom(Math.round(z * 100) / 100);
-    setPan({ x: 10 - x0 * z, y: 10 - y0 * z });
-  };
-  const applyEdit = () => {
-    if (!editing) return;
-    ensureFlow();
-    if (editing.kind === "text") {
-      const n = st.flow.nodes[editing.id];
-      if (n) n.text = editing.value || null;
-    } else {
-      const e0 = st.flow.edges;
-      if (e0[editing.idx]) e0[editing.idx].label = editing.value || null;
-    }
-    props.commit();
-    setEditing(null);
-  };
-  useEffect4(() => {
-    const onKey = (e) => {
-      const tag = e.target?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "Delete" || e.key === "Backspace") {
-        if (selEdge >= 0 && st.flow?.edges) {
-          st.flow.edges.splice(selEdge, 1);
-          commit();
-          setSelEdge(-1);
-        } else if (selSid && !stations.includes(selSid)) delAnnex(selSid);
-      }
-      if (e.key === "Escape") {
-        setLink(null);
-        setDrag(null);
-        onSel(null);
-        setSelEdge(-1);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [selEdge, selSid, st.flow, stations]);
-  const toolbarBtn = (label, title, fn) => /* @__PURE__ */ jsx8("button", { className: platform_default.cpChip, title, onClick: fn, children: label });
-  const edgeOverlayPos = (i) => {
-    const e0 = edges[i];
-    const a = nodeBox(e0.from), b = nodeBox(e0.to);
-    const mx = (a.cx + b.cx) / 2 * zoom + pan.x, my = ((a.cy + b.cy) / 2 - 12) * zoom + pan.y;
-    return { left: mx, top: my };
-  };
-  return /* @__PURE__ */ jsxs8("div", { ref: wrapRef, className: platform_default.fcWrap, style: { position: "relative", height: "100%", display: "flex", flexDirection: "column" }, children: [
-    /* @__PURE__ */ jsxs8("div", { className: platform_default.fcBar, children: [
-      props.extraTools,
-      /* @__PURE__ */ jsx8("span", { style: { width: 8 } }),
-      toolbarBtn("\uFF0B\u4FBF\u7B7E", "\u81EA\u7531\u6CE8\u91CA\u8282\u70B9\uFF08ProcessOn\u4FBF\u7B7E\uFF09", () => addAnnex("note", "\u53CC\u51FB\u7F16\u8F91")),
-      toolbarBtn("\uFF0B\u5224\u65AD", "\u83F1\u5F62\u5224\u65AD/\u5206\u652F\u8282\u70B9", () => addAnnex("decision", "\u5224\u65AD")),
-      toolbarBtn("\uFF0B\u5F00\u59CB", "\u5F00\u59CB\u80F6\u56CA", () => addAnnex("start", "\u5F00\u59CB")),
-      toolbarBtn("\uFF0B\u7ED3\u675F", "\u7ED3\u675F\u80F6\u56CA", () => addAnnex("end", "\u7ED3\u675F")),
-      /* @__PURE__ */ jsx8("span", { style: { width: 8 } }),
-      toolbarBtn("\u2212", "\u7F29\u5C0F", () => setZoom((z) => Math.max(0.4, Math.round(z * 0.9 * 100) / 100))),
-      /* @__PURE__ */ jsxs8("span", { className: platform_default.dim, style: { fontSize: 10, minWidth: 34, textAlign: "center" }, children: [
-        Math.round(zoom * 100),
-        "%"
-      ] }),
-      toolbarBtn("\uFF0B", "\u653E\u5927", () => setZoom((z) => Math.min(2, Math.round(z * 1.1 * 100) / 100))),
-      toolbarBtn("\u2922\u9002\u5E94", "\u7F29\u653E\u5230\u5B8C\u6574\u6D41\u7A0B", fitView),
-      toolbarBtn(grid ? "\u229E\u7F51\u683C" : "\u25A1\u7F51\u683C", "\u7F51\u683C\u5438\u9644\u663E\u793A", () => setGrid((g2) => !g2)),
-      toolbarBtn("\u27F2\u81EA\u52A8\u6392\u5217", "\u6E05\u7A7A\u81EA\u5B9A\u4E49\u5750\u6807\u4E0E\u8FDE\u7EBF\uFF0C\u56DE\u5F52\u81EA\u52A8\u810A\u67F1\u5E03\u5C40", autoLayout),
-      /* @__PURE__ */ jsx8("span", { className: platform_default.dim, style: { fontSize: 10, marginLeft: "auto" }, children: "\u62D6\u8282\u70B9=\u5B9A\u4F4D \xB7 \u62C9\u951A\u70B9=\u8FDE\u7EBF \xB7 \u53CC\u51FB=\u7F16\u8F91 \xB7 \u70B9\u7EBF+Del=\u5220\u7EBF \xB7 \u6EDA\u8F6E=\u7F29\u653E \xB7 \u62D6\u80CC\u666F=\u5E73\u79FB" })
-    ] }),
-    /* @__PURE__ */ jsxs8(
-      "svg",
-      {
-        ref: svgRef,
-        className: platform_default.fcSvg,
-        style: { width: "100%", flex: 1, minHeight: 0, display: "block", background: grid ? "radial-gradient(circle, #dbe3ec 1px, transparent 1px) 0 0/16px 16px" : "#f6f8fa", cursor: panState.current || drag ? "grabbing" : "default" },
-        onWheel,
-        onMouseDown: (e) => {
-          if (e.target === e.currentTarget || e.target.getAttribute("data-bg") === "1") {
-            panState.current = { x: pan.x, y: pan.y, px: e.clientX, py: e.clientY };
-            setSelEdge(-1);
-          }
-        },
-        onMouseMove,
-        onMouseUp: endInteraction,
-        onMouseLeave: endInteraction,
-        children: [
-          /* @__PURE__ */ jsxs8("defs", { children: [
-            /* @__PURE__ */ jsx8("marker", { id: "fc-arrow", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3.5", orient: "auto", children: /* @__PURE__ */ jsx8("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#94a3b8" }) }),
-            /* @__PURE__ */ jsx8("marker", { id: "fc-arrow-sel", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3.5", orient: "auto", children: /* @__PURE__ */ jsx8("polygon", { points: "0 0, 8 3.5, 0 7", fill: "#ef4444" }) })
-          ] }),
-          /* @__PURE__ */ jsx8("rect", { "data-bg": "1", x: -4e3, y: -4e3, width: 12e3, height: 12e3, fill: "transparent" }),
-          /* @__PURE__ */ jsxs8("g", { transform: `translate(${pan.x},${pan.y}) scale(${zoom})`, children: [
-            edges.map((e0, i) => {
-              const a = nodeBox(e0.from), b = nodeBox(e0.to);
-              const p1 = anchorPt(a, b), p2 = anchorPt(b, a);
-              const on = selEdge === i;
-              return /* @__PURE__ */ jsxs8("g", { onClick: (ev) => {
-                ev.stopPropagation();
-                setSelEdge(i);
-              }, style: { cursor: "pointer" }, children: [
-                /* @__PURE__ */ jsx8("line", { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: on ? "#ef4444" : "#94a3b8", strokeWidth: on ? 2 : 1.3, markerEnd: on ? "url(#fc-arrow-sel)" : "url(#fc-arrow)" }),
-                /* @__PURE__ */ jsx8("line", { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: "transparent", strokeWidth: 10 }),
-                e0.label ? /* @__PURE__ */ jsx8("text", { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 - 5, textAnchor: "middle", fontSize: 9, fill: "#059669", onDoubleClick: (ev) => {
-                  ev.stopPropagation();
-                  setEditing({ id: "", kind: "label", idx: i, value: e0.label || "" });
-                }, style: { cursor: "text" }, children: e0.label }) : null
-              ] }, i);
-            }),
-            link ? (() => {
-              const a = nodeBox(link.from);
-              const p1 = anchorPt(a, { cx: link.x, cy: link.y });
-              return /* @__PURE__ */ jsx8("line", { x1: p1.x, y1: p1.y, x2: link.x, y2: link.y, stroke: "#10b981", strokeDasharray: "4 3", strokeWidth: 1.6 });
-            })() : null,
-            stations.map((sid) => {
-              const b = nodeBox(sid);
-              const cf = confOf(st, sid);
-              const w0 = wfInfo(st, sid);
-              const bind = st.bind[sid];
-              const isSel = selSid === sid;
-              const tip = [`${sid} ${w0.name}`, `\u5E2D\u4F4D\uFF1A${(bind?.seats || []).join(",") || "\u2014"}\uFF08${bind?.tier || "\u2014"}\u6863\uFF09`, `\u6280\u80FD\uFF1A${(bind?.skills || []).join(",") || "\u2014"}`, `\u77E5\u8BC6\uFF1A${(bind?.knowledge || []).map((k2) => `${k2.id}@${k2.version || "?"}`).join(";") || "\u2014"}`, `\u5DE5\u5177\uFF1A${(bind?.tools || []).join(",") || "\u2014"}`, `\u4EA7\u7269\uFF1A${w0.outputs}`].join("\n");
-              const anchors = [[b.cx, b.y - 5], [b.x + b.w + 5, b.cy], [b.cx, b.y + b.h + 5], [b.x - 5, b.cy]];
-              return /* @__PURE__ */ jsxs8(
-                "g",
-                {
-                  "data-sid": sid,
-                  transform: `translate(${b.x},${b.y})`,
-                  onMouseEnter: () => setHoverSid(sid),
-                  onMouseLeave: () => setHoverSid((h) => h === sid ? null : h),
-                  onMouseDown: (e) => {
-                    e.stopPropagation();
-                    const p = svgPt(e);
-                    setDrag({ sid, ox: p.x - b.x, oy: p.y - b.y });
-                  },
-                  onDoubleClick: (e) => {
-                    e.stopPropagation();
-                    onSel(sid);
-                  },
-                  onClick: (e) => {
-                    e.stopPropagation();
-                    onSel(isSel ? null : sid);
-                  },
-                  style: { cursor: "move" },
-                  children: [
-                    /* @__PURE__ */ jsx8("title", { children: tip }),
-                    FLOW_GATES[sid] ? /* @__PURE__ */ jsxs8("g", { children: [
-                      /* @__PURE__ */ jsx8("rect", { x: b.w / 2 - 27, y: -16, width: 54, height: 14, rx: 7, fill: "#ecfdf5", stroke: "#a7f3d0" }),
-                      /* @__PURE__ */ jsx8("text", { x: b.w / 2, y: -6, textAnchor: "middle", fontSize: 8.5, fill: "#047857", children: FLOW_GATES[sid] })
-                    ] }) : null,
-                    /* @__PURE__ */ jsx8("rect", { width: b.w, height: b.h, rx: 10, fill: "#fff", stroke: confColor(cf), strokeWidth: isSel ? 2.4 : 1.2 }),
-                    isSel ? /* @__PURE__ */ jsx8("rect", { x: -2, y: -2, width: b.w + 4, height: b.h + 4, rx: 11, fill: "none", stroke: "#10b981", strokeDasharray: "3 3" }) : null,
-                    /* @__PURE__ */ jsxs8("text", { x: 8, y: 17, fontSize: 10.5, fontWeight: 700, fill: "#0f172a", children: [
-                      sid,
-                      " ",
-                      cut(w0.name, 5)
-                    ] }),
-                    /* @__PURE__ */ jsxs8("text", { x: 8, y: 31, fontSize: 9, fill: "#64748b", children: [
-                      cut((bind?.seats || [])[0] || "\u672A\u914D\u5E2D", 14),
-                      " \xB7 ",
-                      bind?.tier || "\u2014"
-                    ] }),
-                    /* @__PURE__ */ jsxs8("text", { x: 8, y: 44, fontSize: 8.5, fill: "#94a3b8", children: [
-                      "\u6280",
-                      (bind?.skills || []).length,
-                      " \u77E5",
-                      (bind?.knowledge || []).length,
-                      " \u5DE5",
-                      (bind?.tools || []).length,
-                      " \u89C4",
-                      (bind?.rules || []).length,
-                      " \uFF5C ",
-                      cut(w0.outputs, 6)
-                    ] }),
-                    hoverSid === sid ? anchors.map(([ax, ay], k2) => /* @__PURE__ */ jsx8(
-                      "circle",
-                      {
-                        cx: ax,
-                        cy: ay,
-                        r: 4.5,
-                        fill: "#10b981",
-                        stroke: "#fff",
-                        strokeWidth: 1.2,
-                        style: { cursor: "crosshair" },
-                        onMouseDown: (e) => {
-                          e.stopPropagation();
-                          const p = svgPt(e);
-                          setLink({ from: sid, x: p.x, y: p.y });
-                        }
-                      },
-                      k2
-                    )) : null
-                  ]
-                },
-                sid
-              );
-            }),
-            annexes.map(([id, n]) => {
-              const b = nodeBox(id);
-              const isSel = selSid === id;
-              const shape = n.shape;
-              return /* @__PURE__ */ jsxs8(
-                "g",
-                {
-                  "data-sid": id,
-                  transform: `translate(${b.x},${b.y})`,
-                  onMouseEnter: () => setHoverSid(id),
-                  onMouseLeave: () => setHoverSid((h) => h === id ? null : h),
-                  onMouseDown: (e) => {
-                    e.stopPropagation();
-                    const p = svgPt(e);
-                    setDrag({ sid: id, ox: p.x - b.x, oy: p.y - b.y });
-                  },
-                  onDoubleClick: (e) => {
-                    e.stopPropagation();
-                    setEditing({ id, kind: "text", idx: -1, value: n.text || "" });
-                  },
-                  onClick: (e) => {
-                    e.stopPropagation();
-                    onSel(isSel ? null : id);
-                  },
-                  style: { cursor: "move" },
-                  children: [
-                    shape === "note" ? /* @__PURE__ */ jsxs8("g", { children: [
-                      /* @__PURE__ */ jsx8("rect", { width: b.w, height: b.h, rx: 4, fill: "#fef9c3", stroke: "#eab308", strokeDasharray: "4 2" }),
-                      /* @__PURE__ */ jsx8("text", { x: 8, y: 20, fontSize: 10, fill: "#713f12", children: cut(n.text || "\u4FBF\u7B7E", 12) }),
-                      /* @__PURE__ */ jsx8("text", { x: 8, y: 34, fontSize: 8.5, fill: "#a16207", children: "\u53CC\u51FB\u7F16\u8F91\xB7Del\u5220\u9664" })
-                    ] }) : shape === "decision" ? /* @__PURE__ */ jsxs8("g", { children: [
-                      /* @__PURE__ */ jsx8("polygon", { points: `${b.w / 2},0 ${b.w},${b.h / 2} ${b.w / 2},${b.h} 0,${b.h / 2}`, fill: "#fffbeb", stroke: "#f59e0b", strokeWidth: isSel ? 2.2 : 1.2 }),
-                      /* @__PURE__ */ jsx8("text", { x: b.w / 2, y: b.h / 2 + 3, textAnchor: "middle", fontSize: 10, fill: "#92400e", children: cut(n.text || "\u5224\u65AD", 5) })
-                    ] }) : /* @__PURE__ */ jsxs8("g", { children: [
-                      /* @__PURE__ */ jsx8("rect", { width: b.w, height: 34, rx: 17, fill: shape === "start" ? "#ecfdf5" : "#f1f5f9", stroke: shape === "start" ? "#a7f3d0" : "#cbd5e1", y: (b.h - 34) / 2 }),
-                      /* @__PURE__ */ jsx8("text", { x: b.w / 2, y: (b.h + 8) / 2, textAnchor: "middle", fontSize: 10.5, fill: "#475569", children: cut(n.text || (shape === "start" ? "\u5F00\u59CB" : "\u7ED3\u675F"), 6) })
-                    ] }),
-                    isSel && shape !== "note" ? /* @__PURE__ */ jsx8("rect", { x: -2, y: (b.h - 38) / 2, width: b.w + 4, height: 38, rx: 19, fill: "none", stroke: "#10b981", strokeDasharray: "3 3" }) : null,
-                    hoverSid === id ? [[b.w / 2, -5], [b.w + 5, b.h / 2], [b.w / 2, b.h + 5], [-5, b.h / 2]].map(([ax, ay], k2) => /* @__PURE__ */ jsx8(
-                      "circle",
-                      {
-                        cx: ax,
-                        cy: ay,
-                        r: 4.5,
-                        fill: "#10b981",
-                        stroke: "#fff",
-                        strokeWidth: 1.2,
-                        style: { cursor: "crosshair" },
-                        onMouseDown: (e) => {
-                          e.stopPropagation();
-                          const p = svgPt(e);
-                          setLink({ from: id, x: p.x, y: p.y });
-                        }
-                      },
-                      k2
-                    )) : null
-                  ]
-                },
-                id
-              );
-            })
-          ] })
-        ]
-      }
-    ),
-    editing ? (() => {
-      const pos = editing.kind === "text" ? (() => {
-        const b = nodeBox(editing.id);
-        return { left: b.x * zoom + pan.x, top: b.y * zoom + pan.y };
-      })() : edgeOverlayPos(editing.idx);
-      return /* @__PURE__ */ jsx8(
-        "input",
-        {
-          autoFocus: true,
-          className: platform_default.fcInp,
-          style: { position: "absolute", left: pos.left, top: pos.top, width: 150 },
-          value: editing.value,
-          onChange: (e) => setEditing({ ...editing, value: e.target.value }),
-          onBlur: applyEdit,
-          onKeyDown: (e) => {
-            if (e.key === "Enter") applyEdit();
-            if (e.key === "Escape") setEditing(null);
-          }
-        }
-      );
-    })() : null
-  ] });
-}
-
-// src/views/Studio.tsx
-import { jsx as jsx9, jsxs as jsxs9 } from "react/jsx-runtime";
-function NodeInspector(props) {
-  var _a;
-  const { st, selSid, onSel, commit, onDel, onRestore, onMove } = props;
-  const nodes = st.stations;
-  const isAnnexSel = !!selSid && !nodes.includes(selSid);
-  const sel = selSid && !isAnnexSel ? selSid : null;
-  const isCustom = !!sel && !reg().workflows.find((x) => x.id === sel);
-  const w = sel ? wfInfo(st, sel) : null;
-  const b = sel ? (_a = st.bind)[sel] || (_a[sel] = stationBind(sel)) : null;
-  const setMetaField = (field, v) => {
-    if (!sel || !v.trim()) return;
-    if (isCustom) st.custom[sel] = { ...st.custom[sel], [field]: v };
-    else st.meta[sel] = { ...st.meta[sel] || {}, [field]: v };
-    commit();
-  };
-  const addAsset = (kind, id) => {
-    if (!b) return;
-    if (kind === "seat" && !b.seats.includes(id)) {
-      b.seats.push(id);
-      b.tier = b.seats.map((x) => reg().seatMap[x]?.tier).filter(Boolean).join("\xD7") || b.tier;
-    }
-    if (kind === "skill" && !b.skills.includes(id)) b.skills.push(id);
-    if (kind === "know" && !b.knowledge.some((k2) => k2.id === id)) b.knowledge.push({ id, version: reg().knowMap[id]?.version || "" });
-    if (kind === "tool" && !b.tools.includes(id)) b.tools.push(id);
-    commit();
-  };
-  const rmAsset = (kind, id) => {
-    if (!b) return;
-    if (kind === "seat") {
-      b.seats = b.seats.filter((x) => x !== id);
-      b.tier = b.seats.map((x) => reg().seatMap[x]?.tier).filter(Boolean).join("\xD7");
-    }
-    if (kind === "skill") b.skills = b.skills.filter((x) => x !== id);
-    if (kind === "know") b.knowledge = b.knowledge.filter((k2) => k2.id !== id);
-    if (kind === "tool") b.tools = b.tools.filter((x) => x !== id);
-    commit();
-  };
-  const chipRow = (kind, label, all) => /* @__PURE__ */ jsxs9("div", { className: platform_default.feRow, children: [
-    /* @__PURE__ */ jsx9("span", { className: platform_default.feLabel, children: label }),
-    (kind === "seat" ? b.seats.map((x) => ({ id: x, t: x })) : kind === "skill" ? b.skills.map((x) => ({ id: x, t: reg().skillMap[x]?.name || x })) : kind === "know" ? b.knowledge.map((k2) => ({ id: k2.id, t: `${k2.id}@${k2.version || "?"}` })) : b.tools.map((x) => ({ id: x, t: x }))).map((c) => /* @__PURE__ */ jsxs9("span", { className: platform_default.chipB, children: [
-      /* @__PURE__ */ jsx9("span", { children: c.t.length > 12 ? c.t.slice(0, 12) + "\u2026" : c.t }),
-      /* @__PURE__ */ jsx9("button", { className: platform_default.xbtn, style: { padding: "0 2px" }, onClick: () => rmAsset(kind, c.id), children: "\u2715" })
-    ] }, c.id)),
-    /* @__PURE__ */ jsxs9("select", { className: platform_default.feSel, value: "", onChange: (e) => {
-      if (e.target.value) addAsset(kind, e.target.value);
-    }, children: [
-      /* @__PURE__ */ jsx9("option", { value: "", children: "\uFF0B" }),
-      all.filter((x) => !(kind === "seat" ? b.seats : kind === "skill" ? b.skills : kind === "know" ? b.knowledge.map((k2) => k2.id) : b.tools).includes(x.id)).map((x) => /* @__PURE__ */ jsx9("option", { value: x.id, children: x.t }, x.id))
-    ] })
-  ] });
-  if (isAnnexSel && selSid && st.flow?.nodes?.[selSid]) {
-    const nd = st.flow.nodes[selSid];
-    return /* @__PURE__ */ jsxs9("div", { className: platform_default.card, style: { padding: "8px 10px", flexShrink: 0 }, children: [
-      /* @__PURE__ */ jsxs9("div", { style: { display: "flex", gap: 5, alignItems: "center", marginBottom: 5 }, children: [
-        /* @__PURE__ */ jsxs9("b", { style: { fontSize: 12 }, children: [
-          selSid,
-          " \xB7 \u9644\u5C5E\u8282\u70B9"
-        ] }),
-        /* @__PURE__ */ jsxs9("span", { className: platform_default.dim, style: { fontSize: 10 }, children: [
-          nd.shape === "note" ? "\u4FBF\u7B7E" : nd.shape === "decision" ? "\u5224\u65AD" : nd.shape === "start" ? "\u5F00\u59CB" : "\u7ED3\u675F",
-          "\uFF08\u753B\u5E03\u53EF\u62D6\u52A8/\u8FDE\u7EBF\uFF0C\u53CC\u51FB\u6539\u5B57\uFF09"
-        ] }),
-        /* @__PURE__ */ jsx9("span", { style: { marginLeft: "auto" }, children: /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, title: "\u5220\u9664\u9644\u5C5E\u8282\u70B9\u53CA\u5176\u8FDE\u7EBF", onClick: () => {
-          delete st.flow.nodes[selSid];
-          st.flow.edges = (st.flow.edges || []).filter((e) => e.from !== selSid && e.to !== selSid);
-          commit();
-          onSel(null);
-        }, children: "\u2715\u5220\u8282\u70B9" }) })
-      ] }),
-      /* @__PURE__ */ jsxs9("div", { className: platform_default.feRow, children: [
-        /* @__PURE__ */ jsx9("span", { className: platform_default.feLabel, children: "\u6587\u5B57" }),
-        /* @__PURE__ */ jsx9("input", { className: platform_default.feInp, style: { flex: 1 }, defaultValue: nd.text || "", onBlur: (e) => {
-          nd.text = e.target.value || null;
-          commit();
-        } }, `t-${selSid}-${nd.text}`)
-      ] })
-    ] });
-  }
-  if (!sel || !w || !b) return null;
-  return /* @__PURE__ */ jsxs9("div", { className: platform_default.card, style: { padding: "8px 10px", flexShrink: 0 }, children: [
-    /* @__PURE__ */ jsxs9("div", { style: { display: "flex", gap: 5, alignItems: "center", marginBottom: 5, flexWrap: "wrap" }, children: [
-      /* @__PURE__ */ jsxs9("b", { style: { fontSize: 12 }, children: [
-        sel,
-        " \xB7 \u5143\u6570\u636E\u7F16\u8F91"
-      ] }),
-      /* @__PURE__ */ jsx9("span", { className: platform_default.dim, style: { fontSize: 10 }, children: isCustom ? "\u81EA\u5EFA\u5DE5\u5E8F" : "\u5185\u7F6E\u5DE5\u5E8F\uFF08\u7F16\u8F91\u5B58\u8986\u76D6\uFF0C\u27F2\u8FD8\u539F\u9ED8\u8BA4\uFF09" }),
-      /* @__PURE__ */ jsxs9("span", { style: { marginLeft: "auto", display: "flex", gap: 3 }, children: [
-        /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, title: "\u4E1A\u52A1\u987A\u5E8F\u524D\u79FB", onClick: () => onMove(sel, -1), children: "\u25C0" }),
-        /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, title: "\u4E1A\u52A1\u987A\u5E8F\u540E\u79FB", onClick: () => onMove(sel, 1), children: "\u25B6" }),
-        !isCustom ? /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, title: "\u8FD8\u539F\u9ED8\u8BA4\u4E94\u4EF6\u5957", onClick: () => onRestore(sel), children: "\u27F2" }) : null,
-        /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, title: "\u5220\u9664\u8282\u70B9", onClick: () => {
-          onDel(sel);
-          onSel(null);
-        }, children: "\u2715\u5220" }),
-        /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, onClick: () => onSel(null), children: "\u6536\u8D77" })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxs9("div", { className: platform_default.feRow, children: [
-      /* @__PURE__ */ jsx9("span", { className: platform_default.feLabel, children: "\u540D\u79F0" }),
-      /* @__PURE__ */ jsx9("input", { className: platform_default.feInp, style: { width: 150 }, defaultValue: w.name, onBlur: (e) => setMetaField("name", e.target.value) }, `n-${sel}-${w.name}`),
-      /* @__PURE__ */ jsx9("span", { className: platform_default.feLabel, children: "\u4EA7\u7269" }),
-      /* @__PURE__ */ jsx9("input", { className: platform_default.feInp, style: { width: 150 }, defaultValue: w.outputs, placeholder: "\u2192 \u4E0B\u6E38\u7684\u4FE1\u606F\u6D41", onBlur: (e) => setMetaField("outputs", e.target.value) }, `o-${sel}-${w.outputs}`),
-      /* @__PURE__ */ jsx9("span", { className: platform_default.feLabel, children: "\u6863\u4F4D" }),
-      /* @__PURE__ */ jsx9("select", { className: platform_default.feSel, value: b.tier.includes("\u91CD") ? "\u91CD" : b.tier.includes("\u7701") ? "\u7701" : "\u4E2D", onChange: (e) => {
-        b.tier = e.target.value;
-        commit();
-      }, children: ["\u91CD", "\u4E2D", "\u7701"].map((x) => /* @__PURE__ */ jsx9("option", { value: x, children: x }, x)) })
-    ] }),
-    chipRow("seat", "\u5E2D\u4F4D", reg().seats.map((x) => ({ id: x.id, t: `${x.id} ${x.name}` }))),
-    chipRow("skill", "\u6280\u80FD", reg().skills.map((x) => ({ id: x.id, t: x.name }))),
-    chipRow("know", "\u77E5\u8BC6", reg().knows.map((x) => ({ id: x.id, t: `${x.id}@${x.version}` }))),
-    chipRow("tool", "\u5DE5\u5177", reg().tools.map((x) => ({ id: x.id, t: `${x.id} ${x.name}` }))),
-    /* @__PURE__ */ jsxs9("div", { className: platform_default.feRow, children: [
-      /* @__PURE__ */ jsx9("span", { className: platform_default.feLabel, children: "\u89C4\u5219\u951A" }),
-      /* @__PURE__ */ jsx9(
-        "input",
-        {
-          className: platform_default.feInp,
-          style: { flex: 1 },
-          defaultValue: (b.rules || []).join(", "),
-          placeholder: "\u9017\u53F7\u5206\u9694\uFF0C\u5982 SP1, AS-01",
-          onBlur: (e) => {
-            b.rules = e.target.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
-            commit();
-          }
-        },
-        `r-${sel}-${(b.rules || []).join(",")}`
-      )
-    ] })
-  ] });
-}
-function Studio({ workspaceId }) {
-  const KEY2 = `dgp-studio-${workspaceId || "default"}`;
-  const stRef = useRef4(newState());
-  const histRef = useRef4([]);
-  const prevSnapRef = useRef4("");
-  const [selSid, setSelSid] = useState9(null);
-  const [packOpen, setPackOpen] = useState9(false);
-  const [ver, setVer] = useState9(0);
-  const [sim, setSim] = useState9(null);
-  const [palOpen, setPalOpen] = useState9(false);
-  const [newName, setNewName] = useState9("");
-  useEffect5(() => {
-    try {
-      const raw = localStorage.getItem(KEY2);
-      if (raw) stRef.current = { ...newState(), ...JSON.parse(raw) };
-    } catch {
-    }
-    prevSnapRef.current = JSON.stringify(stRef.current);
-    setVer((v2) => v2 + 1);
-  }, [KEY2]);
-  useEffect5(() => {
-    const esc = (e) => {
-      if (e.key === "Escape") setSelSid(null);
-    };
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, []);
-  const st = stRef.current;
-  const commit = (snapshot = true) => {
-    const cur = JSON.stringify(stRef.current);
-    if (snapshot) {
-      histRef.current.push(prevSnapRef.current || cur);
-      if (histRef.current.length > 12) histRef.current.shift();
-    }
-    prevSnapRef.current = cur;
-    try {
-      localStorage.setItem(KEY2, cur);
-    } catch {
-    }
-    setVer((v2) => v2 + 1);
-  };
-  const undo = () => {
-    const prev = histRef.current.pop();
-    if (prev) {
-      stRef.current = JSON.parse(prev);
-      commit(false);
-    }
-  };
-  const v = useMemo(() => validate(st), [ver, st]);
-  const addStation = (sid) => {
-    if (reg().workflows.find((w) => w.id === sid) && !st.stations.includes(sid)) {
-      const at = selSid && st.stations.includes(selSid) ? st.stations.indexOf(selSid) + 1 : st.stations.length;
-      st.stations.splice(at, 0, sid);
-      st.bind[sid] = stationBind(sid);
-      commit();
-    }
-  };
-  const addCustomNode = (name) => {
-    let n = 1;
-    while (st.custom && st.custom[`CX-${n}`]) n++;
-    const id = `CX-${n}`;
-    (st.custom = st.custom || {})[id] = { id, name, outputs: "\u5F85\u5B9A\u4EA7\u7269", duration_min: 45 };
-    const at = selSid && st.stations.includes(selSid) ? st.stations.indexOf(selSid) + 1 : st.stations.length;
-    st.stations.splice(at, 0, id);
-    st.bind[id] = stationBind(id);
-    commit();
-  };
-  const moveStation = (sid, dir) => {
-    const i = st.stations.indexOf(sid), j = i + dir;
-    if (i < 0 || j < 0 || j >= st.stations.length) return;
-    [st.stations[i], st.stations[j]] = [st.stations[j], st.stations[i]];
-    commit();
-  };
-  const delStation = (sid) => {
-    st.stations = st.stations.filter((x) => x !== sid);
-    delete st.bind[sid];
-    commit();
-  };
-  const restoreStation = (sid) => {
-    if (st.bind[sid]) {
-      st.bind[sid] = stationBind(sid);
-      commit();
-    }
-  };
-  const applyScenario = (name) => {
-    st.stations = [...scenarioMap()[name] || []];
-    st.bind = {};
-    if (st.flow) st.flow = { ...st.flow, edges: [] };
-    for (const s of st.stations) st.bind[s] = stationBind(s);
-    commit();
-  };
-  const reset = () => {
-    stRef.current = newState();
-    commit();
-  };
-  const setP = (k2, val) => {
-    st.params[k2] = val;
-    commit();
-  };
-  const P = st.params;
-  return /* @__PURE__ */ jsxs9("div", { style: { display: "grid", gridTemplateColumns: "390px 1fr", gap: 10, height: "100%", minHeight: 0 }, children: [
-    /* @__PURE__ */ jsx9("div", { className: platform_default.chatCol, children: /* @__PURE__ */ jsx9(
-      StudioCopilot,
-      {
-        st,
-        ver,
-        ws: workspaceId || "default",
-        commit: () => commit(),
-        selSid,
-        sim,
-        onRunSim: () => setSim(simulate(st))
-      }
-    ) }),
-    /* @__PURE__ */ jsxs9("div", { style: { display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }, children: [
-      /* @__PURE__ */ jsxs9("div", { className: platform_default.card, style: { padding: "7px 10px", display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", flexShrink: 0 }, children: [
-        /* @__PURE__ */ jsx9("span", { className: platform_default.confBadge, style: { background: st.status === "published" ? "#10b981" : "#94a3b8" }, children: st.status === "published" ? `\u5DF2\u53D1\u5E03 v${st.pub?.version}` : "\u8349\u7A3F" }),
-        /* @__PURE__ */ jsxs9("span", { className: platform_default.confBadge, style: { background: v.percent === 100 ? "#10b981" : v.percent >= 60 ? "#f59e0b" : "#ef4444" }, title: v.gates.filter((g2) => !g2.pass).map((g2) => `${g2.id} ${g2.detail}`).join("\n") || "\u516B\u95E8\u5168\u7EFF", children: [
-          "\u516B\u95E8 ",
-          v.percent,
-          "%"
-        ] }),
-        /* @__PURE__ */ jsx9("input", { className: platform_default.inp, style: { minWidth: 110, padding: "4px 8px" }, value: st.task || "", placeholder: "\u4EFB\u52A1\u540D", onChange: (e) => {
-          st.task = e.target.value || null;
-          commit();
-        } }),
-        /* @__PURE__ */ jsx9("input", { className: platform_default.inp, style: { width: 66, padding: "4px 8px" }, type: "number", value: P.tables, title: "\u8868\u6570", onChange: (e) => setP("tables", Number(e.target.value) || 0) }),
-        /* @__PURE__ */ jsxs9("select", { className: platform_default.inp, style: { padding: "4px 6px" }, value: P.domain || "", onChange: (e) => setP("domain", e.target.value || null), children: [
-          /* @__PURE__ */ jsx9("option", { value: "", children: "\u57DF\u2026" }),
-          reg().domains.map((d) => /* @__PURE__ */ jsx9("option", { value: d, children: d }, d))
-        ] }),
-        /* @__PURE__ */ jsx9("input", { className: platform_default.inp, style: { width: 108, padding: "4px 8px" }, type: "date", value: P.deadline || "", onChange: (e) => setP("deadline", e.target.value || null) }),
-        Object.keys(scenarioMap()).map((s) => /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, onClick: () => applyScenario(s), children: s }, s)),
-        /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, onClick: () => setSim(simulate(st)), children: "\u25B6\u6C99\u76D8" }),
-        /* @__PURE__ */ jsx9("button", { className: platform_default.undoBtn, onClick: undo, title: "\u64A4\u9500", children: "\u21A9" }),
-        /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, onClick: reset, children: "\u{1F9F9}\u6E05\u7A7A" }),
-        /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, onClick: () => setPackOpen(true), children: "\u{1F9E9}\u8D44\u6E90\u5305" })
-      ] }),
-      /* @__PURE__ */ jsx9(
-        NodeInspector,
-        {
-          st,
-          selSid,
-          onSel: setSelSid,
-          commit: () => commit(),
-          onDel: delStation,
-          onRestore: restoreStation,
-          onMove: moveStation
-        }
-      ),
-      /* @__PURE__ */ jsx9("div", { style: { flex: 1, minHeight: 0 }, children: /* @__PURE__ */ jsx9(
-        FlowCanvas,
-        {
-          st,
-          commit: () => commit(),
-          selSid,
-          onSel: setSelSid,
-          extraTools: /* @__PURE__ */ jsxs9("span", { style: { position: "relative", display: "inline-block" }, children: [
-            /* @__PURE__ */ jsx9("button", { className: platform_default.cpChip, onClick: () => setPalOpen((o) => !o), children: "\uFF0B\u5DE5\u5E8F" }),
-            palOpen ? /* @__PURE__ */ jsxs9("div", { className: platform_default.fePal, children: [
-              /* @__PURE__ */ jsxs9("div", { className: platform_default.dim, style: { fontSize: 10, padding: "3px 0" }, children: [
-                "\u52A0\u5165\u6D41\u7A0B\uFF08",
-                reg().workflows.filter((x) => !st.stations.includes(x.id)).length,
-                " \u4E2A\u5728\u518C\uFF09"
-              ] }),
-              reg().workflows.filter((x) => !st.stations.includes(x.id)).map((x) => /* @__PURE__ */ jsxs9("button", { className: platform_default.qbtn, style: { textAlign: "left" }, onClick: () => {
-                addStation(x.id);
-                setPalOpen(false);
-              }, children: [
-                x.id,
-                " ",
-                x.name
-              ] }, x.id)),
-              /* @__PURE__ */ jsxs9("div", { style: { display: "flex", gap: 4, borderTop: "1px dashed #e2e8f0", paddingTop: 4, marginTop: 4 }, children: [
-                /* @__PURE__ */ jsx9("input", { className: platform_default.feInp, style: { flex: 1 }, placeholder: "\u81EA\u5EFA\u5DE5\u5E8F\u540D\u2026", value: newName, onChange: (e) => setNewName(e.target.value) }),
-                /* @__PURE__ */ jsx9("button", { className: platform_default.qbtn, disabled: !newName.trim(), onClick: () => {
-                  addCustomNode(newName.trim());
-                  setNewName("");
-                  setPalOpen(false);
-                }, children: "\uFF0B\u81EA\u5EFA" })
-              ] })
-            ] }) : null
-          ] })
-        }
-      ) })
-    ] }),
-    /* @__PURE__ */ jsx9(PackEditor, { open: packOpen, onClose: () => setPackOpen(false), onSaved: () => setVer((v2) => v2 + 1) })
-  ] });
-}
-
-// src/views/Experts.tsx
-import { useEffect as useEffect6, useState as useState10 } from "react";
-import { jsx as jsx10, jsxs as jsxs10 } from "react/jsx-runtime";
-var STARTER_HINT = "\u804C\u8D23\u8FB9\u754C\uFF1A\u2026\n\u5148\u68C0\u67E5\uFF1A\u2026\n\u5141\u8BB8\u6539\uFF1A\u2026\n\u7ED3\u679C\u63D0\u4EA4\u65B9\u5F0F\uFF1A\u2026\n\u4F55\u65F6\u9700\u786E\u8BA4\uFF1A\u2026";
-var blank2 = () => ({ id: "", name: "", desc: "", cat: "\u5206\u5DE5\u52A9\u7406", model: "Qwen3.6-35B-A3B", skills: [], knowledge: [], instructions: STARTER_HINT, starters: [], access: "\u4EC5\u81EA\u5DF1", concurrency: 6, custom: true });
-function AssistantCenter({ workspaceId }) {
-  const KEY2 = `dgp-agents-${workspaceId || "default"}`;
-  const [customs, setCustoms] = useState10([]);
-  const [overrides, setOverrides] = useState10({});
-  const [cat, setCat] = useState10(ASSISTANT_CATS[1].id);
-  const [edit, setEdit] = useState10(null);
-  useEffect6(() => {
-    try {
-      const d = JSON.parse(localStorage.getItem(KEY2) || "{}");
-      setCustoms(d.customs || []);
-      setOverrides(d.overrides || {});
-    } catch {
-    }
-  }, [KEY2]);
-  const persist = (c2 = customs, o = overrides) => {
-    setCustoms(c2);
-    setOverrides(o);
-    try {
-      localStorage.setItem(KEY2, JSON.stringify({ customs: c2, overrides: o }));
-    } catch {
-    }
-  };
-  const save = () => {
-    if (!edit) return;
-    if (!edit.name.trim()) {
-      alert("\u540D\u79F0\u5FC5\u586B\uFF08\u5DE5\u4F5C\u533A\u5185\u552F\u4E00\uFF09");
-      return;
-    }
-    if (edit.id) {
-      const isCustom = customs.some((x) => x.id === edit.id);
-      if (isCustom) persist(customs.map((x) => x.id === edit.id ? edit : x), overrides);
-      else {
-        const { id, custom, ...fields } = edit;
-        persist(customs, { ...overrides, [id]: fields });
-      }
-    } else {
-      persist([{ ...edit, id: "ag-" + Date.now().toString(36) }, ...customs], overrides);
-    }
-    setEdit(null);
-  };
-  const remove = (id) => persist(customs.filter((x) => x.id !== id), overrides);
-  const resetOverride = (id) => {
-    const o = { ...overrides };
-    delete o[id];
-    persist(customs, o);
-  };
-  const c = ASSISTANT_CATS.find((x) => x.id === cat) || ASSISTANT_CATS[1];
-  const catName = (id) => ASSISTANT_CATS.find((x) => x.id === id)?.name || "";
-  const seatInCat = (sid) => {
-    const which = ASSISTANT_CATS.find((x) => x.seats.includes(sid));
-    return which ? which.id : "";
-  };
-  const customAgents = customs.filter((a) => a.cat === c.name);
-  const overrideAgents = c.seats.filter((sid) => overrides[sid]);
-  const plainSeats = c.seats.filter((sid) => !overrides[sid]);
-  const AgCard = ({ id, ag, ov }) => {
-    const name = ag ? ag.name : SEAT_MAP[id]?.name || id;
-    const desc = ag ? ag.desc : overrides[id]?.desc ?? SEAT_MAP[id]?.name;
-    const model = ag ? ag.model : overrides[id]?.model ?? SEAT_MAP[id]?.model;
-    const sk = ag ? ag.skills : overrides[id]?.skills ?? (SEAT_MAP[id]?.skills || []);
-    const instr = ag ? ag.instructions : overrides[id]?.instructions;
-    const acc = ag ? ag.access : overrides[id]?.access;
-    const conc = ag ? ag.concurrency : overrides[id]?.concurrency;
-    const starters = ag ? ag.starters : overrides[id]?.starters || [];
-    return /* @__PURE__ */ jsxs10("div", { className: platform_default.seatCard, style: { paddingTop: 14 }, children: [
-      /* @__PURE__ */ jsxs10("div", { className: platform_default.editBtn, children: [
-        /* @__PURE__ */ jsx10("button", { className: platform_default.xbtn, title: "\u7F16\u8F91", onClick: () => setEdit(ag ? ag : { ...blank2(), id, name, cat: catName(seatInCat(id)) || "\u5206\u5DE5\u52A9\u7406", desc: "", model: SEAT_MAP[id]?.model || "Qwen3.6-35B-A3B", skills: [...SEAT_MAP[id]?.skills || []], knowledge: [], instructions: STARTER_HINT, starters: [], access: "\u4EC5\u81EA\u5DF1", concurrency: 6, custom: true }), children: "\u270E" }),
-        ag ? /* @__PURE__ */ jsx10("button", { className: platform_default.xbtn, title: "\u5220\u9664", onClick: () => remove(ag.id), children: "\u{1F5D1}" }) : null,
-        ov ? /* @__PURE__ */ jsx10("button", { className: platform_default.xbtn, title: "\u6062\u590D\u9ED8\u8BA4", onClick: () => resetOverride(id), children: "\u27F2" }) : null
-      ] }),
-      /* @__PURE__ */ jsxs10("h4", { children: [
-        name,
-        ag ? /* @__PURE__ */ jsx10("span", { className: platform_default.customBadge, children: "\u81EA\u5EFA" }) : null,
-        ov ? /* @__PURE__ */ jsx10("span", { className: platform_default.overrideBadge, children: "\u5DF2\u6539" }) : null
-      ] }),
-      desc ? /* @__PURE__ */ jsx10("div", { className: platform_default.dim, style: { marginBottom: 5 }, children: desc }) : null,
-      /* @__PURE__ */ jsxs10("div", { className: platform_default.kv, children: [
-        /* @__PURE__ */ jsxs10("div", { children: [
-          /* @__PURE__ */ jsx10("b", { children: "\u6A21\u578B" }),
-          "\uFF1A",
-          model,
-          " \uFF5C ",
-          /* @__PURE__ */ jsx10("b", { children: "\u5E76\u53D1" }),
-          "\uFF1A",
-          conc ?? "\u9ED8\u8BA46",
-          " \uFF5C ",
-          /* @__PURE__ */ jsx10("b", { children: "Access" }),
-          "\uFF1A",
-          acc || "\u4EC5\u81EA\u5DF1"
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { children: [
-          /* @__PURE__ */ jsx10("b", { children: "\u6280\u80FD\u88C5\u5907" }),
-          "\uFF1A",
-          sk.length ? sk.map((x) => SKILL_MAP[x]?.name || x).join("\u3001") : "\uFF08\u7EAA\u5F8B\u5185\u5316\u4E8E\u6307\u4EE4\uFF09"
-        ] }),
-        starters.length ? /* @__PURE__ */ jsxs10("div", { children: [
-          /* @__PURE__ */ jsx10("b", { children: "\u5F00\u573A\u5EFA\u8BAE" }),
-          "\uFF1A",
-          starters.map((s) => s.label).join(" / ")
-        ] }) : null
-      ] }),
-      instr ? /* @__PURE__ */ jsxs10("details", { style: { marginTop: 6 }, children: [
-        /* @__PURE__ */ jsx10("summary", { className: platform_default.dim, style: { cursor: "pointer", fontSize: 11 }, children: "\u6307\u4EE4\uFF08\u6BCF\u6B21\u6267\u884C\u63D0\u4F9B\uFF09" }),
-        /* @__PURE__ */ jsx10("div", { style: { whiteSpace: "pre-wrap", fontSize: 11, color: "#334155", background: "#f8fafc", borderRadius: 8, padding: 8, marginTop: 5 }, children: instr })
-      ] }) : null
-    ] });
-  };
-  return /* @__PURE__ */ jsxs10("div", { style: { display: "flex", flexDirection: "column", height: "100%", gap: 10 }, children: [
-    /* @__PURE__ */ jsxs10("div", { className: platform_default.card, style: { display: "flex", alignItems: "center", gap: 10 }, children: [
-      /* @__PURE__ */ jsx10("div", { className: platform_default.tabs, style: { margin: 0 }, children: ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsxs10("button", { className: `${platform_default.tab} ${cat === x.id ? platform_default.tabActive : ""}`, onClick: () => setCat(x.id), children: [
-        x.name,
-        " \xB7 ",
-        x.seats.length + customs.filter((a) => a.cat === x.name).length
-      ] }, x.id)) }),
-      /* @__PURE__ */ jsx10("span", { style: { flex: 1 } }),
-      /* @__PURE__ */ jsx10("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: () => setEdit({ ...blank2(), cat: c.name }), children: "\uFF0B \u521B\u5EFA\u52A9\u7406" })
-    ] }),
-    /* @__PURE__ */ jsx10("div", { className: platform_default.scroll, style: { overflowY: "auto", flex: 1 }, children: c.id === "biz" && !customAgents.length && !overrideAgents.length ? /* @__PURE__ */ jsxs10("div", { className: platform_default.card, style: { textAlign: "center", padding: 32 }, children: [
-      /* @__PURE__ */ jsx10("div", { style: { fontSize: 26, marginBottom: 6 }, children: "\u{1F5C4}\uFE0F" }),
-      /* @__PURE__ */ jsx10("div", { style: { color: "#047857", fontWeight: 700 }, children: "\u4E1A\u52A1\u52A9\u7406 \xB7 \u6682\u65E0\u5E2D\u4F4D" }),
-      /* @__PURE__ */ jsx10("div", { className: platform_default.dim, style: { marginTop: 4 }, children: "\u70B9\u53F3\u4E0A\u300C\uFF0B \u521B\u5EFA\u52A9\u7406\u300D\u5373\u53EF\u81EA\u7531\u521B\u5EFA\uFF08\u5BF9\u6807 Multica \u667A\u80FD\u4F53\u521B\u5EFA\uFF09" })
-    ] }) : /* @__PURE__ */ jsxs10("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", marginBottom: 12 }, children: [
-      customAgents.map((a) => /* @__PURE__ */ jsx10(AgCard, { ag: a }, a.id)),
-      overrideAgents.map((id) => /* @__PURE__ */ jsx10(AgCard, { id, ov: true }, id)),
-      plainSeats.map((id) => /* @__PURE__ */ jsx10(AgCard, { id }, id))
-    ] }) }),
-    edit ? /* @__PURE__ */ jsx10("div", { className: platform_default.modalMask, onClick: (e) => {
-      if (e.target === e.currentTarget) setEdit(null);
-    }, children: /* @__PURE__ */ jsxs10("div", { className: platform_default.modal, children: [
-      /* @__PURE__ */ jsxs10("div", { className: platform_default.modalHead, children: [
-        edit.id ? "\u7F16\u8F91\u52A9\u7406" : "\u521B\u5EFA\u52A9\u7406",
-        /* @__PURE__ */ jsx10("button", { className: platform_default.xbtn, onClick: () => setEdit(null), children: "\u2715" })
-      ] }),
-      /* @__PURE__ */ jsxs10("div", { className: platform_default.modalBody, children: [
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u540D\u79F0 *" }),
-          /* @__PURE__ */ jsx10("input", { className: platform_default.formInp, value: edit.name, placeholder: "\u5DE5\u4F5C\u533A\u5185\u552F\u4E00", onChange: (e) => setEdit({ ...edit, name: e.target.value }) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u63CF\u8FF0" }),
-          /* @__PURE__ */ jsx10("input", { className: platform_default.formInp, value: edit.desc, placeholder: "\u7ED9\u56E2\u961F\u770B\u7684\u7B80\u4ECB\uFF08\u4E0D\u8FDB\u5165\u63D0\u793A\u8BCD\uFF09", onChange: (e) => setEdit({ ...edit, desc: e.target.value }) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u5206\u7C7B" }),
-          /* @__PURE__ */ jsx10("div", { className: platform_default.chipSel, children: ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsx10("span", { className: `${platform_default.chipOpt} ${edit.cat === x.name ? platform_default.chipOptOn : ""}`, onClick: () => setEdit({ ...edit, cat: x.name }), children: x.name }, x.id)) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u6A21\u578B" }),
-          /* @__PURE__ */ jsx10("select", { className: platform_default.formSel, value: edit.model, onChange: (e) => setEdit({ ...edit, model: e.target.value }), children: MODELS.map((m) => /* @__PURE__ */ jsxs10("option", { value: m.id, children: [
-            m.id,
-            "\uFF08",
-            m.tier,
-            "\u6863\xB7",
-            m.use,
-            "\uFF09"
-          ] }, m.id)) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "Skill \u591A\u9009" }),
-          /* @__PURE__ */ jsx10("div", { className: platform_default.chipSel, children: SKILLS.map((s) => /* @__PURE__ */ jsx10(
-            "span",
-            {
-              className: `${platform_default.chipOpt} ${edit.skills.includes(s.id) ? platform_default.chipOptOn : ""}`,
-              onClick: () => setEdit({ ...edit, skills: edit.skills.includes(s.id) ? edit.skills.filter((x) => x !== s.id) : [...edit.skills, s.id] }),
-              children: s.name
-            },
-            s.id
-          )) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u7ED1\u5B9A\u77E5\u8BC6" }),
-          /* @__PURE__ */ jsx10("div", { className: platform_default.chipSel, children: KNOWS.map((k2) => /* @__PURE__ */ jsxs10(
-            "span",
-            {
-              className: `${platform_default.chipOpt} ${edit.knowledge.includes(k2.id) ? platform_default.chipOptOn : ""}`,
-              onClick: () => setEdit({ ...edit, knowledge: edit.knowledge.includes(k2.id) ? edit.knowledge.filter((x) => x !== k2.id) : [...edit.knowledge, k2.id] }),
-              children: [
-                k2.id,
-                " ",
-                k2.name
-              ]
-            },
-            k2.id
-          )) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u6307\u4EE4" }),
-          /* @__PURE__ */ jsx10("textarea", { className: platform_default.formTa, value: edit.instructions, placeholder: STARTER_HINT, onChange: (e) => setEdit({ ...edit, instructions: e.target.value }) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u5F00\u573A\u5EFA\u8BAE" }),
-          /* @__PURE__ */ jsxs10("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: [
-            [0, 1, 2].map((i) => /* @__PURE__ */ jsxs10("div", { style: { display: "flex", gap: 5 }, children: [
-              /* @__PURE__ */ jsx10(
-                "input",
-                {
-                  className: platform_default.formInp,
-                  style: { width: 120 },
-                  placeholder: `\u6807\u7B7E${i + 1}`,
-                  value: edit.starters[i]?.label || "",
-                  onChange: (e) => {
-                    const s = [...edit.starters];
-                    s[i] = { label: e.target.value, prompt: s[i]?.prompt || "" };
-                    setEdit({ ...edit, starters: s.filter((x) => x && x.label !== void 0) });
-                  }
-                }
-              ),
-              /* @__PURE__ */ jsx10(
-                "input",
-                {
-                  className: platform_default.formInp,
-                  placeholder: "\u586B\u5165\u8F93\u5165\u6846\u7684\u63D0\u793A\u8BCD",
-                  value: edit.starters[i]?.prompt || "",
-                  onChange: (e) => {
-                    const s = [...edit.starters];
-                    s[i] = { label: s[i]?.label || "", prompt: e.target.value };
-                    setEdit({ ...edit, starters: s.filter((x) => x && x.label !== void 0) });
-                  }
-                }
-              )
-            ] }, i)),
-            /* @__PURE__ */ jsx10("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u22643 \u6761\uFF1B\u9009\u4E2D\u4EC5\u586B\u5165\u8F93\u5165\u6846\u4E0D\u81EA\u52A8\u6267\u884C\uFF08Multica \u540C\u6B3E\u8BED\u4E49\uFF09" })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "Access" }),
-          /* @__PURE__ */ jsx10("div", { className: platform_default.chipSel, children: ["\u4EC5\u81EA\u5DF1", "\u6574\u4E2A\u5DE5\u4F5C\u533A", "\u6307\u5B9A\u6210\u5458"].map((a) => /* @__PURE__ */ jsx10("span", { className: `${platform_default.chipOpt} ${edit.access === a ? platform_default.chipOptOn : ""}`, onClick: () => setEdit({ ...edit, access: a }), children: a }, a)) })
-        ] }),
-        /* @__PURE__ */ jsxs10("div", { className: platform_default.formRow, children: [
-          /* @__PURE__ */ jsx10("div", { className: platform_default.formLabel, children: "\u5E76\u53D1\u4E0A\u9650" }),
-          /* @__PURE__ */ jsx10("input", { className: platform_default.formInp, style: { width: 110 }, type: "number", min: 1, value: edit.concurrency, onChange: (e) => setEdit({ ...edit, concurrency: Number(e.target.value) || 6 }) })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxs10("div", { className: platform_default.modalFoot, children: [
-        /* @__PURE__ */ jsx10("button", { className: `${platform_default.miniBtn} ${platform_default.miniGhost}`, onClick: () => setEdit(null), children: "\u53D6\u6D88" }),
-        /* @__PURE__ */ jsx10("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: save, children: "\u4FDD\u5B58" })
-      ] })
-    ] }) }) : null
-  ] });
-}
 
 // src/panels/console.tsx
-import { jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
+import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
 var NAV = [
   { id: "dash", icon: "\u{1F4CA}", label: "\u9A7E\u9A76\u8231", sub: "\u4F53\u7CFB\u5065\u5EB7\xB7\u4E09\u8272\u5206\u6D41" },
   { id: "orchest", icon: "\u{1F39B}", label: "\u4EFB\u52A1\u4E2D\u5FC3", sub: "\u62D6\u62FD\u7F16\u6392\xB7\u5B9E\u65F6\u9A8C\u8BC1" },
@@ -4745,13 +3025,13 @@ var NAV = [
 ];
 function ConsolePanel(_props) {
   initRegistry(_props.workspaceId);
-  const [view, setView] = useState11("dash");
-  return /* @__PURE__ */ jsxs11("div", { className: platform_default.app, style: { height: "100vh" }, children: [
-    /* @__PURE__ */ jsxs11("div", { className: platform_default.topbar, children: [
-      /* @__PURE__ */ jsx11("span", { className: platform_default.brand, children: "\u25C6 \u6570\u636E\u5DE5\u4F5C\u53F0" }),
-      /* @__PURE__ */ jsx11("span", { className: platform_default.topdim, children: "\u777F\u6CBBOPT\u63A8\u7406\u7248\u8BBE\u8BA1 \xD7 \u81EA\u5BB6\u4F53\u7CFB\u6D3B\u6837\u672C" }),
-      /* @__PURE__ */ jsxs11("div", { className: platform_default.topRight, children: [
-        /* @__PURE__ */ jsxs11("span", { className: platform_default.pill, children: [
+  const [view, setView] = useState8("dash");
+  return /* @__PURE__ */ jsxs8("div", { className: platform_default.app, style: { height: "100vh" }, children: [
+    /* @__PURE__ */ jsxs8("div", { className: platform_default.topbar, children: [
+      /* @__PURE__ */ jsx9("span", { className: platform_default.brand, children: "\u25C6 \u6570\u636E\u5DE5\u4F5C\u53F0" }),
+      /* @__PURE__ */ jsx9("span", { className: platform_default.topdim, children: "\u777F\u6CBBOPT\u63A8\u7406\u7248\u8BBE\u8BA1 \xD7 \u81EA\u5BB6\u4F53\u7CFB\u6D3B\u6837\u672C" }),
+      /* @__PURE__ */ jsxs8("div", { className: platform_default.topRight, children: [
+        /* @__PURE__ */ jsxs8("span", { className: platform_default.pill, children: [
           REG_SUM.seats,
           "\u5E2D \xB7 ",
           REG_SUM.skills,
@@ -4763,35 +3043,35 @@ function ConsolePanel(_props) {
           REG_SUM.stations,
           "\u5DE5\u5E8F"
         ] }),
-        /* @__PURE__ */ jsx11("span", { className: platform_default.pill, children: "\u89C4\u5219\u951A K16@commit \xB7 \u65AD\u8A00\u951A K18@A0" })
+        /* @__PURE__ */ jsx9("span", { className: platform_default.pill, children: "\u89C4\u5219\u951A K16@commit \xB7 \u65AD\u8A00\u951A K18@A0" })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs11("div", { className: platform_default.mainBody, children: [
-      /* @__PURE__ */ jsxs11("nav", { className: platform_default.nav, children: [
-        /* @__PURE__ */ jsx11("div", { className: platform_default.navSub, children: "\u5E73\u53F0\u6A21\u5757" }),
-        NAV.map((n) => /* @__PURE__ */ jsxs11("button", { className: `${platform_default.navItem} ${view === n.id ? platform_default.navItemActive : ""}`, onClick: () => setView(n.id), children: [
-          /* @__PURE__ */ jsx11("span", { className: platform_default.navIcon, children: n.icon }),
-          /* @__PURE__ */ jsxs11("span", { children: [
-            /* @__PURE__ */ jsx11("div", { children: n.label }),
-            /* @__PURE__ */ jsx11("div", { className: platform_default.dim, style: { fontSize: 10 }, children: n.sub })
+    /* @__PURE__ */ jsxs8("div", { className: platform_default.mainBody, children: [
+      /* @__PURE__ */ jsxs8("nav", { className: platform_default.nav, children: [
+        /* @__PURE__ */ jsx9("div", { className: platform_default.navSub, children: "\u5E73\u53F0\u6A21\u5757" }),
+        NAV.map((n) => /* @__PURE__ */ jsxs8("button", { className: `${platform_default.navItem} ${view === n.id ? platform_default.navItemActive : ""}`, onClick: () => setView(n.id), children: [
+          /* @__PURE__ */ jsx9("span", { className: platform_default.navIcon, children: n.icon }),
+          /* @__PURE__ */ jsxs8("span", { children: [
+            /* @__PURE__ */ jsx9("div", { children: n.label }),
+            /* @__PURE__ */ jsx9("div", { className: platform_default.dim, style: { fontSize: 10 }, children: n.sub })
           ] })
         ] }, n.id)),
-        /* @__PURE__ */ jsx11("div", { className: platform_default.navSub, style: { marginTop: "auto" }, children: "\u8BBE\u8BA1\u5F8B" }),
-        /* @__PURE__ */ jsxs11("div", { className: platform_default.dim, style: { fontSize: 10, padding: "0 10px 6px" }, children: [
+        /* @__PURE__ */ jsx9("div", { className: platform_default.navSub, style: { marginTop: "auto" }, children: "\u8BBE\u8BA1\u5F8B" }),
+        /* @__PURE__ */ jsxs8("div", { className: platform_default.dim, style: { fontSize: 10, padding: "0 10px 6px" }, children: [
           "\u8D44\u6E90\u7981\u6B62\u5E73\u94FA\xB7\u4E24\u7EA7\u5BFB\u5740",
-          /* @__PURE__ */ jsx11("br", {}),
+          /* @__PURE__ */ jsx9("br", {}),
           "\u4EBA\u53EA\u770B\u4E09\u7C7B\u5361\xB7\u4E09\u8272\u5206\u6D41",
-          /* @__PURE__ */ jsx11("br", {}),
+          /* @__PURE__ */ jsx9("br", {}),
           "\u4EA4\u4ED8\u5FC5\u7ECF\u4EBA\u786E\u8BA4\u62C5\u8D23",
-          /* @__PURE__ */ jsx11("br", {}),
+          /* @__PURE__ */ jsx9("br", {}),
           "trace_id \u7B2C\u4E00\u5929\u5C31\u6709"
         ] })
       ] }),
-      /* @__PURE__ */ jsxs11("main", { className: `${platform_default.main} ${platform_default.scroll}`, children: [
-        view === "dash" ? /* @__PURE__ */ jsx11(Dashboard, { workspaceId: _props.workspaceId }) : null,
-        view === "orchest" ? /* @__PURE__ */ jsx11(Studio, { workspaceId: _props.workspaceId }) : null,
-        view === "experts" ? /* @__PURE__ */ jsx11(AssistantCenter, { workspaceId: _props.workspaceId }) : null,
-        view === "capability" ? /* @__PURE__ */ jsx11(CapabilityCenter, { workspaceId: _props.workspaceId }) : null
+      /* @__PURE__ */ jsxs8("main", { className: `${platform_default.main} ${platform_default.scroll}`, children: [
+        view === "dash" ? /* @__PURE__ */ jsx9(Dashboard, { workspaceId: _props.workspaceId }) : null,
+        view === "orchest" ? /* @__PURE__ */ jsx9(Studio, { workspaceId: _props.workspaceId }) : null,
+        view === "experts" ? /* @__PURE__ */ jsx9(AssistantCenter, { workspaceId: _props.workspaceId }) : null,
+        view === "capability" ? /* @__PURE__ */ jsx9(CapabilityCenter, { workspaceId: _props.workspaceId }) : null
       ] })
     ] })
   ] });
