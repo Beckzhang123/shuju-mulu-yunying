@@ -5,6 +5,7 @@ import { emitDsl, parseDsl, buildSnapshot } from '../src/libs/dsl.ts';
 import { newState, validate, simulate, publish, importFromDsl, inheritLedger, stationBind, wfInfo, scenarioMap, buildManifest } from '../src/libs/engine.ts';
 import { ruleTranslate, parseValidate, applySteps, vaccines, buildHostPrompt, parseHostJson } from '../src/libs/copilot.ts';
 import { reg, mutateReg, restorePack, exportPack, importPack } from '../src/libs/registry.ts';
+import { nlToCmds, parseCmdLine, parseHostDrawJson } from '../src/libs/drawcmd.ts';
 
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('✅', name); } catch (e) { fail++; console.log('❌', name, '—', e.message); } };
@@ -300,6 +301,43 @@ t('J6 空特征包不误报（摘除S9 qaGate后V5不误伤）', () => {
   const v = validate(st);
   assert.equal(v.gates.find(g => g.id === 'V5')?.pass, true);
   restorePack();
+});
+
+
+// ---- L. v5.1 画布CLI（AI对话框执行层） ----
+t('L1 CLI：加形状带坐标', () => {
+  const c = parseCmdLine('加 菱形 审批通过? 在 500,200');
+  assert.deepEqual(c, { op: 'add', shape: 'decision', text: '审批通过?', x: 500, y: 200 });
+});
+t('L2 CLI：连A到B带标签折线', () => {
+  const c = parseCmdLine('连 开始 到 审批通过? 标签 提交 折线');
+  assert.equal(c && c.op, 'connect');
+  if (c && c.op === 'connect') { assert.equal(c.from, '开始'); assert.equal(c.to, '审批通过?'); assert.equal(c.label, '提交'); assert.equal(c.style, 'poly'); }
+});
+t('L3 NL：一句多段（加+连+改色+删）', () => {
+  const r = nlToCmds('加一个菱形 审批 在 500,200；连 开始 到 审批；把方案设计染成红色；删掉 返工检修');
+  assert.equal(r.cmds.length, 4);
+  assert.deepEqual(r.cmds.map(c => c.op), ['add', 'connect', 'style', 'del']);
+  const st = r.cmds[2];
+  if (st.op === 'style') { assert.equal(st.id, '方案设计'); assert.equal(st.fill, '#fee2e2'); }
+});
+t('L4 NL：X变成形状 / 文字替换', () => {
+  const r1 = nlToCmds('把审批变成流程框');
+  const s1 = r1.cmds[0];
+  if (s1.op === 'style') assert.equal(s1.shape, 'process');
+  const r2 = nlToCmds('把审批的文字改成终审');
+  const s2 = r2.cmds[0];
+  if (s2.op === 'text') { assert.equal(s2.id, '审批'); assert.equal(s2.text, '终审'); }
+});
+t('L5 宿主AI回贴JSON→命令（含坏行忽略）', () => {
+  const r = parseHostDrawJson('{"commands":["加 流程 复核","坏命令xxx"],"summary":"ok"}');
+  assert.equal(r.cmds.length, 1);
+  assert.match(r.summary, /忽略/);
+});
+t('L6 未识别走unknown不误伤', () => {
+  const r = nlToCmds('今天天气不错');
+  assert.equal(r.cmds.length, 0);
+  assert.equal(r.unknown.length, 1);
 });
 
 console.log(`\n${fail === 0 ? '🎉' : '⚠️'} ${pass} 通过 / ${fail} 失败`);

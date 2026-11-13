@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import styles from '../libs/platform.module.css';
+import { nlToCmds, parseCmdLine, buildDrawHostPrompt, parseHostDrawJson, DRAW_CLI_HELP } from '../libs/drawcmd.ts';
+import type { DrawCmd } from '../libs/drawcmd.ts';
 
 // ---------------- 数据模型 ----------------
-export type Shape = 'terminator' | 'process' | 'decision' | 'data' | 'document' | 'predefined' | 'preparation' | 'manual' | 'note' | 'database' | 'connector';
+type Shape = 'terminator' | 'process' | 'decision' | 'data' | 'document' | 'predefined' | 'preparation' | 'manual' | 'note' | 'database' | 'connector';
 export interface DNode { id: string; shape: Shape; x: number; y: number; w: number; h: number; text: string; fill: string; stroke: string; fontSize: number }
 export interface DEdge { id: string; from: string; to: string; label: string; style: 'straight' | 'poly'; color: string }
 export interface Diagram { title: string; nodes: DNode[]; edges: DEdge[] }
@@ -650,8 +652,120 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
   const one = selNodes().length === 1 ? selNodes()[0] : null;
   const oneEdge = sel.edges.length === 1 ? docRef.current.edges.find(e => e.id === sel.edges[0]) : undefined;
 
+  // ---- AI改图：命令执行器（一批=一次撤销点） ----
+  const resolveNode = (token: string): DNode | null => {
+    const doc = docRef.current;
+    const byId = doc.nodes.find(n => n.id === token);
+    if (byId) return byId;
+    const t = token.replace(/["'\u201c\u201d]/g, '').trim();
+    if (!t) return null;
+    return doc.nodes.find(n => (n.text || '').includes(t)) || null;
+  };
+  const applyCmds = (cmds: DrawCmd[]): string[] => {
+    const out: string[] = [];
+    let changed = false;
+    const touch = () => { if (!changed) { changed = true; undoRef.current.push(JSON.stringify(docRef.current)); if (undoRef.current.length > 40) undoRef.current.shift(); redoRef.current = []; } };
+    for (const c of cmds) {
+      switch (c.op) {
+        case 'add': {
+          touch();
+          const def = SHAPES.find(x => x.id === c.shape)!;
+          const last = docRef.current.nodes[docRef.current.nodes.length - 1];
+          const n: DNode = { id: nid('N'), shape: c.shape as Shape, x: c.x ?? (last ? last.x + 176 : 90), y: c.y ?? (last ? last.y + 112 : 70), w: def.w, h: def.h, text: c.text, fill: def.fill, stroke: def.stroke, fontSize: def.fs || 12 };
+          docRef.current.nodes.push(n);
+          out.push(`+ ${n.id} ${def.label}「${c.text}」@${Math.round(n.x)},${Math.round(n.y)}`);
+          break;
+        }
+        case 'connect': {
+          const a = resolveNode(c.from), b = resolveNode(c.to);
+          if (!a || !b) { out.push(`⚠ 连线跳过：找不到「${!a ? c.from : c.to}」`); break; }
+          if (docRef.current.edges.some(e => e.from === a.id && e.to === b.id)) { out.push(`· ${a.id}→${b.id} 已存在`); break; }
+          touch();
+          const e = { id: nid('E'), from: a.id, to: b.id, label: c.label || '', style: c.style || 'straight', color: '#94a3b8' };
+          docRef.current.edges.push(e);
+          out.push(`+ ${e.id} ${a.id}→${b.id}${c.label ? ` 标签「${c.label}」` : ''}${c.style === 'poly' ? ' 折线' : ''}`);
+          break;
+        }
+        case 'text': { const n = resolveNode(c.id); if (!n) { out.push(`⚠ 找不到「${c.id}」`); break; } touch(); n.text = c.text; out.push(`~ ${n.id} 文字→「${c.text}」`); break; }
+        case 'move': { const n = resolveNode(c.id); if (!n) { out.push(`⚠ 找不到「${c.id}」`); break; } touch(); n.x = c.x; n.y = c.y; out.push(`~ ${n.id} 移到 ${c.x},${c.y}`); break; }
+        case 'style': {
+          const n = resolveNode(c.id); if (!n) { out.push(`⚠ 找不到「${c.id}」`); break; }
+          touch();
+          if (c.fill) n.fill = c.fill;
+          if (c.stroke) n.stroke = c.stroke;
+          if (c.fontSize) n.fontSize = c.fontSize;
+          if (c.w) n.w = c.w;
+          if (c.h) n.h = c.h;
+          if (c.shape) { const def = SHAPES.find(x => x.id === c.shape)!; n.shape = c.shape as Shape; if (!c.w) n.w = def.w; if (!c.h) n.h = def.h; }
+          out.push(`~ ${n.id} 样式更新`);
+          break;
+        }
+        case 'del': {
+          const gone: string[] = [];
+          for (const t0 of c.ids) {
+            const n = resolveNode(t0);
+            const e0 = docRef.current.edges.find(x => x.id === t0);
+            if (n) { touch(); docRef.current.nodes = docRef.current.nodes.filter(x => x.id !== n.id); docRef.current.edges = docRef.current.edges.filter(x => x.from !== n.id && x.to !== n.id); gone.push(n.id); }
+            else if (e0) { touch(); docRef.current.edges = docRef.current.edges.filter(x => x.id !== e0.id); gone.push(e0.id); }
+            else out.push(`⚠ 找不到「${t0}」`);
+          }
+          if (gone.length) out.push(`- 删除 ${gone.join(',')}`);
+          break;
+        }
+        case 'clear': { touch(); docRef.current.nodes = []; docRef.current.edges = []; out.push('🧹 已清空'); break; }
+        case 'sample': { touch(); docRef.current.title = SAMPLE_DIAGRAM.title; docRef.current.nodes = JSON.parse(JSON.stringify(SAMPLE_DIAGRAM.nodes)); docRef.current.edges = JSON.parse(JSON.stringify(SAMPLE_DIAGRAM.edges)); out.push('🎁 已载入示例图'); break; }
+        case 'undo': out.push('(撤销请点工具条 ↩)'); break;
+        case 'redo': out.push('(重做请点工具条 ↪)'); break;
+      }
+    }
+    if (changed) { persist(); setD({ ...docRef.current }); rerender(); }
+    return out;
+  };
+  // ---- 聊天状态与发送 ----
+  const [chat, setChat] = useState<{ role: 'u' | 'a' | 'sys'; text: string }[]>([
+    { role: 'a', text: '💬 说人话改画布（内置离线翻译）：\n"加一个菱形 审批通过? 在 500,200" · "连 开始 到 审批通过? 标签 提交" · "把审批通过变成流程框" · "把方案设计染成红色" · "删掉返工检修" · "清空"\n也可直敲 CLI（行首/ 开头）；help 看命令表；大段改图用 🧠宿主AI 代驾，回贴JSON即可。' },
+  ]);
+  const [ctext, setCtext] = useState('');
+  const pushC = (m: { role: 'u' | 'a' | 'sys'; text: string }) => setChat(cs => [...cs, m].slice(-120));
+  const sendChat = () => {
+    const t = ctext.trim();
+    if (!t) return;
+    setCtext('');
+    pushC({ role: 'u', text: t });
+    try {
+      if (t === 'help') { pushC({ role: 'a', text: DRAW_CLI_HELP }); return; }
+      if (t.startsWith('{')) {
+        const { cmds, summary } = parseHostDrawJson(t);
+        const res = applyCmds(cmds);
+        pushC({ role: 'a', text: (summary ? summary + '\n' : '') + res.join('\n') });
+        return;
+      }
+      const reply = t.startsWith('/')
+        ? { cmds: t.split('\n').map(l => parseCmdLine(l)).filter((c): c is DrawCmd => !!c && c !== 'help'), summary: 'CLI 直执', unknown: [] as string[] }
+        : nlToCmds(t);
+      if (!reply.cmds.length) { pushC({ role: 'a', text: '没听懂。可用动词：加/连/删/改/移/清空；help 看命令表；或 🧠宿主AI 代驾。' }); return; }
+      const res = applyCmds(reply.cmds);
+      pushC({ role: 'a', text: `${reply.summary || ''}\n${res.join('\n')}` + (reply.unknown.length ? `\n⚠ 未识别：${reply.unknown.join('；')}` : '') });
+    } catch (e) { pushC({ role: 'a', text: `⚠ ${(e as Error).message}` }); }
+  };
+  const askHost = () => {
+    const t = ctext.trim();
+    if (!t) return;
+    setCtext('');
+    pushC({ role: 'u', text: t });
+    const digest = '节点: ' + docRef.current.nodes.map(n => `${n.id}「${n.text}」@${Math.round(n.x)},${Math.round(n.y)}`).join('；') + `；连线${docRef.current.edges.length}条`;
+    const prompt = buildDrawHostPrompt(digest, t);
+    const bridge = (globalThis as unknown as { __KNODO_API__?: { chat?: { fill?: (s: string) => void } } }).__KNODO_API__;
+    if (bridge?.chat?.fill) {
+      bridge.chat.fill(prompt);
+      pushC({ role: 'sys', text: '🧠 转译任务已填入宿主对话 → 点发送 → 把回复的 {"commands":[...]} 整段复制贴回本框（以{开头），命令即执行' });
+    } else {
+      pushC({ role: 'sys', text: '预览态无宿主桥。提示词：\n' + prompt.slice(0, 600) });
+    }
+  };
+
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '172px 1fr 208px', gap: 10, height: '100%', minHeight: 0 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '172px 1fr 276px', gap: 10, height: '100%', minHeight: 0 }}>
       {/* 左：形状库 */}
       <div className={styles.card} style={{ padding: 8, overflowY: 'auto', minHeight: 0 }}>
         <div className={styles.cardTitle} style={{ fontSize: 12, marginBottom: 6 }}>形状库<span className={styles.dim}>拖/点到画布</span></div>
@@ -796,42 +910,58 @@ export default function FlowDraw({ workspaceId }: { workspaceId?: string }) {
         </div>
       </div>
 
-      {/* 右：属性面板 */}
-      <div className={styles.card} style={{ padding: 10, overflowY: 'auto', minHeight: 0 }}>
-        <div className={styles.cardTitle} style={{ fontSize: 12, marginBottom: 6 }}>属性<span className={styles.dim}>{sel.nodes.length + sel.edges.length ? `已选 ${sel.nodes.length}节点 ${sel.edges.length}连线` : '未选择'}</span></div>
-        {one ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-            <div className={styles.feRow}><span className={styles.feLabel}>文字</span>
-              <input className={styles.feInp} style={{ flex: 1 }} defaultValue={one.text} key={`t-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.text = e.target.value; })} /></div>
-            <div className={styles.feRow}><span className={styles.feLabel}>形状</span>
-              <select className={styles.feSel} value={one.shape} onChange={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.shape = e.target.value as Shape; })}>
-                {SHAPES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-              </select></div>
-            <div className={styles.feRow}><span className={styles.feLabel}>填充</span>
-              <input type="color" className={styles.fdColor} value={one.fill} onChange={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.fill = e.target.value; }, false)} /></div>
-            <div className={styles.feRow}><span className={styles.feLabel}>边框</span>
-              <input type="color" className={styles.fdColor} value={one.stroke} onChange={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.stroke = e.target.value; }, false)} /></div>
-            <div className={styles.feRow}><span className={styles.feLabel}>字号</span>
-              <input className={styles.feInp} type="number" style={{ width: 60 }} defaultValue={one.fontSize} key={`fs-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.fontSize = Number(e.target.value) || 12; })} /></div>
-            <div className={styles.feRow}><span className={styles.feLabel}>宽/高</span>
-              <input className={styles.feInp} type="number" style={{ width: 56 }} defaultValue={one.w} key={`w-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.w = Math.max(30, Number(e.target.value) || 100); })} />
-              <input className={styles.feInp} type="number" style={{ width: 56 }} defaultValue={one.h} key={`h-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.h = Math.max(24, Number(e.target.value) || 60); })} /></div>
+      {/* 右：属性面板 + 💬AI改图对话框 */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0 }}>
+        <div className={styles.card} style={{ padding: 10, overflowY: 'auto', flexShrink: 0, maxHeight: '38%' }}>
+          <div className={styles.cardTitle} style={{ fontSize: 12, marginBottom: 6 }}>属性<span className={styles.dim}>{sel.nodes.length + sel.edges.length ? `已选 ${sel.nodes.length}节点 ${sel.edges.length}连线` : '未选择'}</span></div>
+          {one ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div className={styles.feRow}><span className={styles.feLabel}>文字</span>
+                <input className={styles.feInp} style={{ flex: 1 }} defaultValue={one.text} key={`t-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.text = e.target.value; })} /></div>
+              <div className={styles.feRow}><span className={styles.feLabel}>形状</span>
+                <select className={styles.feSel} value={one.shape} onChange={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.shape = e.target.value as Shape; })}>
+                  {SHAPES.map(sp => <option key={sp.id} value={sp.id}>{sp.label}</option>)}
+                </select></div>
+              <div className={styles.feRow}><span className={styles.feLabel}>填充</span>
+                <input type="color" className={styles.fdColor} value={one.fill} onChange={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.fill = e.target.value; }, false)} /></div>
+              <div className={styles.feRow}><span className={styles.feLabel}>边框</span>
+                <input type="color" className={styles.fdColor} value={one.stroke} onChange={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.stroke = e.target.value; }, false)} /></div>
+              <div className={styles.feRow}><span className={styles.feLabel}>字号</span>
+                <input className={styles.feInp} type="number" style={{ width: 60 }} defaultValue={one.fontSize} key={`fs-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.fontSize = Number(e.target.value) || 12; })} /></div>
+              <div className={styles.feRow}><span className={styles.feLabel}>宽/高</span>
+                <input className={styles.feInp} type="number" style={{ width: 56 }} defaultValue={one.w} key={`w-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.w = Math.max(30, Number(e.target.value) || 100); })} />
+                <input className={styles.feInp} type="number" style={{ width: 56 }} defaultValue={one.h} key={`h-${one.id}`} onBlur={e => setDoc(doc => { const n = doc.nodes.find(x => x.id === one.id); if (n) n.h = Math.max(24, Number(e.target.value) || 60); })} /></div>
+            </div>
+          ) : oneEdge ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div className={styles.feRow}><span className={styles.feLabel}>标签</span>
+                <input className={styles.feInp} style={{ flex: 1 }} defaultValue={oneEdge.label} key={`l-${oneEdge.id}`} onBlur={e => setDoc(doc => { const ed = doc.edges.find(x => x.id === oneEdge.id); if (ed) ed.label = e.target.value; })} /></div>
+              <div className={styles.feRow}><span className={styles.feLabel}>线型</span>
+                <select className={styles.feSel} value={oneEdge.style} onChange={e => setDoc(doc => { const ed = doc.edges.find(x => x.id === oneEdge.id); if (ed) ed.style = e.target.value as 'straight' | 'poly'; })}>
+                  <option value="straight">直线</option><option value="poly">折线</option>
+                </select></div>
+              <div className={styles.feRow}><span className={styles.feLabel}>颜色</span>
+                <input type="color" className={styles.fdColor} value={oneEdge.color} onChange={e => setDoc(doc => { const ed = doc.edges.find(x => x.id === oneEdge.id); if (ed) ed.color = e.target.value; }, false)} /></div>
+              <button className={styles.qbtn} onClick={() => setDoc(doc => { const t0 = doc.edges.find(x => x.id === oneEdge.id); if (t0) { const f = t0.from; t0.from = t0.to; t0.to = f; } })}>🔁 反转方向</button>
+            </div>
+          ) : (
+            <div className={styles.dim} style={{ fontSize: 11 }}>选中节点或连线编辑属性；多选可对齐。也可以直接在下方对话框里说人话改图。</div>
+          )}
+        </div>
+        <div className={styles.card} style={{ padding: 8, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div className={styles.cardTitle} style={{ fontSize: 12, marginBottom: 4 }}>💬 AI 改图<span className={styles.dim}>说人话 → CLI 命令 → 画布</span></div>
+          <div className={styles.cpMsgs} style={{ flex: 1, minHeight: 0, background: '#fff', padding: '6px 8px', paddingBottom: 8 }}>
+            {chat.map((m, i) => m.role === 'u'
+              ? <div key={i} className={styles.cpUser}>{m.text}</div>
+              : <div key={i} className={m.role === 'sys' ? styles.cpSys : styles.cpAI} style={{ maxWidth: '100%' }}>{m.text}</div>)}
           </div>
-        ) : oneEdge ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-            <div className={styles.feRow}><span className={styles.feLabel}>标签</span>
-              <input className={styles.feInp} style={{ flex: 1 }} defaultValue={oneEdge.label} key={`l-${oneEdge.id}`} onBlur={e => setDoc(doc => { const ed = doc.edges.find(x => x.id === oneEdge.id); if (ed) ed.label = e.target.value; })} /></div>
-            <div className={styles.feRow}><span className={styles.feLabel}>线型</span>
-              <select className={styles.feSel} value={oneEdge.style} onChange={e => setDoc(doc => { const ed = doc.edges.find(x => x.id === oneEdge.id); if (ed) ed.style = e.target.value as 'straight' | 'poly'; })}>
-                <option value="straight">直线</option><option value="poly">折线</option>
-              </select></div>
-            <div className={styles.feRow}><span className={styles.feLabel}>颜色</span>
-              <input type="color" className={styles.fdColor} value={oneEdge.color} onChange={e => setDoc(doc => { const ed = doc.edges.find(x => x.id === oneEdge.id); if (ed) ed.color = e.target.value; }, false)} /></div>
-            <button className={styles.qbtn} onClick={() => setDoc(doc => { const t = doc.edges.find(x => x.id === oneEdge.id); if (t) { const f = t.from; t.from = t.to; t.to = f; } })}>🔁 反转方向</button>
+          <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
+            <input className={styles.cpInp} style={{ flex: 1 }} value={ctext} placeholder="如：加 菱形 审批 在 500,200 ／ 连 开始 到 审批 ／ help"
+              onChange={e => setCtext(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendChat(); }} />
+            <button className={styles.cpChip} onClick={askHost} title="宿主AI代驾（免key）：把改图任务填给宿主对话，回贴JSON执行">🧠</button>
+            <button className={styles.cpSend} onClick={sendChat}>发送</button>
           </div>
-        ) : (
-          <div className={styles.dim} style={{ fontSize: 11 }}>选中节点或连线编辑属性；多选可对齐。文档自动保存在本空间。</div>
-        )}
+        </div>
       </div>
     </div>
   );

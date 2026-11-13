@@ -1939,6 +1939,192 @@ function CapabilityCenter({ workspaceId }) {
 
 // src/views/FlowDraw.tsx
 import { useEffect as useEffect3, useRef, useState as useState6 } from "react";
+
+// src/libs/drawcmd.ts
+var SHAPE_WORDS = [
+  { shape: "terminator", words: ["\u5F00\u59CB", "\u7ED3\u675F", "\u7EC8\u6B62", "\u80F6\u56CA", "\u8D77\u6B62"] },
+  { shape: "process", words: ["\u6D41\u7A0B", "\u77E9\u5F62", "\u65B9\u6846", "\u5904\u7406"] },
+  { shape: "decision", words: ["\u83F1\u5F62", "\u5224\u65AD", "\u5224\u5B9A", "\u5206\u652F"] },
+  { shape: "data", words: ["\u6570\u636E", "\u5E73\u884C\u56DB\u8FB9\u5F62"] },
+  { shape: "document", words: ["\u6587\u6863", "\u6587\u4EF6"] },
+  { shape: "predefined", words: ["\u9884\u5B9A\u4E49", "\u5B50\u6D41\u7A0B"] },
+  { shape: "preparation", words: ["\u51C6\u5907", "\u516D\u8FB9\u5F62"] },
+  { shape: "manual", words: ["\u624B\u52A8\u8F93\u5165"] },
+  { shape: "database", words: ["\u6570\u636E\u5E93", "\u5706\u67F1", "\u5B58\u50A8"] },
+  { shape: "note", words: ["\u6CE8\u91CA", "\u4FBF\u7B7E", "\u5907\u6CE8"] },
+  { shape: "connector", words: ["\u8FDE\u63A5\u70B9"] }
+];
+var COLOR_WORDS = {
+  \u7EA2: ["#fee2e2", "#ef4444"],
+  \u9EC4: ["#fef9c3", "#eab308"],
+  \u7EFF: ["#ecfdf5", "#10b981"],
+  \u84DD: ["#eff6ff", "#3b82f6"],
+  \u7C89: ["#fdf2f8", "#ec4899"],
+  \u7D2B: ["#eef2ff", "#818cf8"],
+  \u6A59: ["#fff7ed", "#f97316"],
+  \u7070: ["#f1f5f9", "#94a3b8"],
+  \u767D: ["#ffffff", "#64748b"]
+};
+function shapeOf(token) {
+  for (const s of SHAPE_WORDS) if (s.words.some((w) => token.includes(w))) return s.shape;
+  return null;
+}
+function colorOf(token) {
+  for (const k2 of Object.keys(COLOR_WORDS)) if (token.includes(k2)) {
+    const [f, s] = COLOR_WORDS[k2];
+    return { fill: f, stroke: s };
+  }
+  const hex = token.match(/#[0-9a-fA-F]{6}/);
+  return hex ? { fill: hex[0], stroke: hex[0] } : null;
+}
+var coord = (t) => {
+  const m = t.match(/(\d{1,4})\s*[,，]\s*(\d{1,4})/);
+  return m ? { x: +m[1], y: +m[2] } : null;
+};
+function parseCmdLine(line) {
+  const t = line.trim().replace(/^\//, "");
+  if (!t) return null;
+  if (/^(帮助|help|\?)$/.test(t)) return "help";
+  if (/^清空$/.test(t)) return { op: "clear" };
+  if (/^撤销$/.test(t)) return { op: "undo" };
+  if (/^重做$/.test(t)) return { op: "redo" };
+  if (/^(示例|示例图)$/.test(t)) return { op: "sample" };
+  let m;
+  if (m = t.match(/^(?:加|添加|新增|画一个|画|新建)\s*(.+)$/)) {
+    const rest = m[1];
+    const shape = shapeOf(rest) || "process";
+    const at = coord(rest);
+    let text = rest.replace(new RegExp(SHAPE_WORDS.find((s) => s.shape === shape).words.join("|"), "g"), "").replace(/一个|一块|个|在.*$/g, "").replace(/^[\s'"“”·]+|[\s'"“”·]+$/g, "");
+    return { op: "add", shape, text: text || "\u8282\u70B9", x: at?.x, y: at?.y };
+  }
+  if (m = t.match(/^(?:连|连接|连线)\s*(.+?)\s*(?:到|和|与|→|->)\s*(.+)$/)) {
+    const [a, bRaw] = [m[1], m[2]];
+    const label = bRaw.match(/标签\s*(.+)$/)?.[1] || a.match(/标签\s*(.+)$/)?.[1] || "";
+    const style = /折线/.test(t) ? "poly" : "straight";
+    const clean = (s) => s.replace(/标签.*$/, "").replace(/折线|直线/g, "").replace(/^[\s'"“”·]+|[\s'"“”·]+$/g, "");
+    return { op: "connect", from: clean(a), to: clean(bRaw), label: label.replace(/折线|直线/g, "").trim(), style };
+  }
+  if (m = t.match(/^(?:删掉|删除|移除|去掉|删)\s*(.+)$/)) {
+    const ids = m[1].split(/和|、|，|,/).map((x) => x.trim().replace(/^[\s'"“”·]+|[\s'"“”·]+$/g, "")).filter(Boolean);
+    return { op: "del", ids };
+  }
+  if (m = t.match(/^(?:移|移动)\s*(.+?)\s*(?:到|至)\s*(\d{1,4})\s*[,，]\s*(\d{1,4})$/)) {
+    return { op: "move", id: m[1].trim(), x: +m[2], y: +m[3] };
+  }
+  if (m = t.match(/^(?:改|修改|设置)\s*(.+)$/)) {
+    const rest = m[1];
+    const idM = rest.match(/^(N\d+|E\d+|[^ ]+?)(?=\s|$)/);
+    const id = idM ? idM[1] : rest;
+    const body = rest.slice(id.length);
+    const style = { op: "style", id: id.trim() };
+    const kv = {};
+    for (const pair of body.match(/[一-龥A-Za-z]+=[^\s]+/g) || []) {
+      const [k2, v] = pair.split("=");
+      kv[k2] = v;
+    }
+    if (kv.\u6587\u5B57 !== void 0 || kv.\u6587\u672C !== void 0) return { op: "text", id: id.trim(), text: kv.\u6587\u5B57 ?? kv.\u6587\u672C };
+    if (kv.\u586B\u5145) {
+      const c = colorOf(kv.\u586B\u5145) || { fill: kv.\u586B\u5145, stroke: kv.\u586B\u5145 };
+      style.fill = c.fill;
+      style.stroke = c.stroke;
+    }
+    if (kv.\u8FB9\u6846) style.stroke = colorOf(kv.\u8FB9\u6846)?.stroke || kv.\u8FB9\u6846;
+    if (kv.\u5B57\u53F7) style.fontSize = +kv.\u5B57\u53F7 || 12;
+    if (kv.\u5BBD) style.w = +kv.\u5BBD || 100;
+    if (kv.\u9AD8) style.h = +kv.\u9AD8 || 60;
+    const become = body.match(/变成|改为|换成为?\s*(.+)$/)?.[1] || "";
+    const sh = shapeOf(become) || shapeOf(rest);
+    if (sh) style.shape = sh;
+    return style;
+  }
+  return null;
+}
+function nlToCmds(input) {
+  const segs = input.split(/[；;\n。]+/).map((s) => s.trim()).filter(Boolean);
+  const cmds = [];
+  const unknown = [];
+  for (const seg of segs) {
+    let s = seg.replace(/帮我|请|麻烦|一下|我想|先/g, "").replace(/(.)个/g, "$1\u4E2A").trim();
+    const c = parseCmdLine(s);
+    if (c === "help") {
+      unknown.push(seg);
+      continue;
+    }
+    if (c) {
+      cmds.push(c);
+      continue;
+    }
+    let m;
+    if (m = s.match(/^(?:把|将)?\s*(.+?)(?:的文字|文本)?(?:改成|改为|换成|修改成|变成|变为|更名成)\s*(.+)$/)) {
+      const [a, b] = [m[1].trim(), m[2].trim()];
+      const sh = shapeOf(b);
+      const co = colorOf(b);
+      if (sh) {
+        cmds.push({ op: "style", id: a, shape: sh });
+        continue;
+      }
+      if (co) {
+        cmds.push({ op: "style", id: a, fill: co.fill, stroke: co.stroke });
+        continue;
+      }
+      cmds.push({ op: "text", id: a, text: b });
+      continue;
+    }
+    if (m = s.match(/^(?:把|将)?\s*(.+?)\s*(?:染成|上色|涂成|标成)\s*(.+)$/)) {
+      const co = colorOf(m[2]);
+      if (co) {
+        cmds.push({ op: "style", id: m[1].trim(), fill: co.fill, stroke: co.stroke });
+        continue;
+      }
+    }
+    if (m = s.match(/(?:连接|连|加上?连线)\s*(.+?)\s*(?:和|与|到|→)\s*(.+)$/)) {
+      cmds.push({ op: "connect", from: m[1].trim(), to: m[2].trim() });
+      continue;
+    }
+    if (m = s.match(/(?:删除|删掉|去掉|移除)\s*(.+)$/)) {
+      cmds.push({ op: "del", ids: [m[1].trim()] });
+      continue;
+    }
+    unknown.push(seg);
+  }
+  return { cmds, summary: cmds.length ? `\u5DF2\u751F\u6210 ${cmds.length} \u6761\u753B\u5E03\u547D\u4EE4` : "", unknown };
+}
+var DRAW_CLI_HELP = [
+  "\u52A0 <\u5F62\u72B6> <\u6587\u5B57> [\u5728 x,y]   \u5F62\u72B6\uFF1A\u5F00\u59CB/\u6D41\u7A0B/\u83F1\u5F62/\u6570\u636E/\u6587\u6863/\u9884\u5B9A\u4E49/\u51C6\u5907/\u624B\u52A8\u8F93\u5165/\u6570\u636E\u5E93/\u6CE8\u91CA/\u8FDE\u63A5\u70B9",
+  "\u8FDE <\u8282\u70B9> \u5230 <\u8282\u70B9> [\u6807\u7B7E \u6587\u5B57] [\u6298\u7EBF]   \u8282\u70B9\u53EF\u7528\u7F16\u53F7(\u5982N3)\u6216\u6587\u5B57\u7247\u6BB5",
+  "\u5220 <\u8282\u70B9>[\u548C<\u8282\u70B9>]",
+  "\u6539 <\u8282\u70B9> \u6587\u5B57=\u65B0\u6587\u5B57 \uFF5C \u586B\u5145=\u7EA2/\u9EC4/\u7EFF/\u84DD/\u7C89/\u7D2B/\u6A59/\u7070/#rrggbb \uFF5C \u5B57\u53F7=14 \uFF5C \u5BBD=140 \uFF5C \u53D8\u6210\u83F1\u5F62",
+  "\u79FB <\u8282\u70B9> \u5230 x,y   \uFF5C \u6E05\u7A7A \uFF5C \u64A4\u9500 \uFF5C \u91CD\u505A \uFF5C \u793A\u4F8B"
+].join("\n");
+function buildDrawHostPrompt(diagramDigest, userText) {
+  return [
+    "\u4F60\u662F\u6D41\u7A0B\u56FE\u753B\u5E03\u7684\u6539\u56FE\u52A9\u624B\u3002\u628A\u7528\u6237\u7684\u81EA\u7136\u8BED\u8A00\u8F6C\u8BD1\u4E3A\u753B\u5E03CLI\u547D\u4EE4\uFF08\u53EA\u8F6C\u8BD1\u4E0D\u51B3\u7B56\uFF09\u3002",
+    "## \u547D\u4EE4\u8BED\u6CD5\uFF08\u53EA\u80FD\u7528\u8FD9\u4E9B\u547D\u4EE4\uFF0C\u6BCF\u884C\u4E00\u6761\uFF09\uFF1A",
+    DRAW_CLI_HELP,
+    "## \u5F53\u524D\u753B\u5E03\uFF1A",
+    diagramDigest,
+    "## \u7528\u6237\u539F\u8BDD\uFF1A",
+    userText,
+    '## \u8F93\u51FA\u5951\u7EA6\uFF1A\u53EA\u8F93\u51FA\u4E00\u4E2AJSON\u5BF9\u8C61 {"commands":["\u547D\u4EE4\u884C",...],"summary":"\u4E00\u53E5\u8BDD"}\uFF0C\u4E0D\u8981\u5176\u4ED6\u6587\u5B57\u3002'
+  ].join("\n");
+}
+function parseHostDrawJson(raw) {
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("\u56DE\u590D\u4E0D\u542BJSON");
+  const o = JSON.parse(m[0]);
+  const lines = Array.isArray(o.commands) ? o.commands.map(String) : [];
+  const cmds = [];
+  const bad = [];
+  for (const ln of lines) {
+    const c = parseCmdLine(ln);
+    if (c && c !== "help") cmds.push(c);
+    else bad.push(ln);
+  }
+  if (!cmds.length && !bad.length) throw new Error("commands\u4E3A\u7A7A");
+  return { cmds, summary: String(o.summary || "") + (bad.length ? `\uFF08${bad.length}\u6761\u65E0\u6CD5\u8BC6\u522B\u5DF2\u5FFD\u7565\uFF09` : "") };
+}
+
+// src/views/FlowDraw.tsx
 import { Fragment as Fragment2, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 var SHAPES = [
   { id: "terminator", label: "\u5F00\u59CB/\u7ED3\u675F", w: 110, h: 44, fill: "#ecfdf5", stroke: "#6ee7b7" },
@@ -2658,7 +2844,195 @@ function FlowDraw({ workspaceId }) {
   }, title: hint, children: label });
   const one = selNodes().length === 1 ? selNodes()[0] : null;
   const oneEdge = sel.edges.length === 1 ? docRef.current.edges.find((e) => e.id === sel.edges[0]) : void 0;
-  return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gridTemplateColumns: "172px 1fr 208px", gap: 10, height: "100%", minHeight: 0 }, children: [
+  const resolveNode = (token) => {
+    const doc = docRef.current;
+    const byId = doc.nodes.find((n) => n.id === token);
+    if (byId) return byId;
+    const t = token.replace(/["'\u201c\u201d]/g, "").trim();
+    if (!t) return null;
+    return doc.nodes.find((n) => (n.text || "").includes(t)) || null;
+  };
+  const applyCmds = (cmds) => {
+    const out = [];
+    let changed = false;
+    const touch = () => {
+      if (!changed) {
+        changed = true;
+        undoRef.current.push(JSON.stringify(docRef.current));
+        if (undoRef.current.length > 40) undoRef.current.shift();
+        redoRef.current = [];
+      }
+    };
+    for (const c of cmds) {
+      switch (c.op) {
+        case "add": {
+          touch();
+          const def = SHAPES.find((x) => x.id === c.shape);
+          const last = docRef.current.nodes[docRef.current.nodes.length - 1];
+          const n = { id: nid("N"), shape: c.shape, x: c.x ?? (last ? last.x + 176 : 90), y: c.y ?? (last ? last.y + 112 : 70), w: def.w, h: def.h, text: c.text, fill: def.fill, stroke: def.stroke, fontSize: def.fs || 12 };
+          docRef.current.nodes.push(n);
+          out.push(`+ ${n.id} ${def.label}\u300C${c.text}\u300D@${Math.round(n.x)},${Math.round(n.y)}`);
+          break;
+        }
+        case "connect": {
+          const a = resolveNode(c.from), b = resolveNode(c.to);
+          if (!a || !b) {
+            out.push(`\u26A0 \u8FDE\u7EBF\u8DF3\u8FC7\uFF1A\u627E\u4E0D\u5230\u300C${!a ? c.from : c.to}\u300D`);
+            break;
+          }
+          if (docRef.current.edges.some((e2) => e2.from === a.id && e2.to === b.id)) {
+            out.push(`\xB7 ${a.id}\u2192${b.id} \u5DF2\u5B58\u5728`);
+            break;
+          }
+          touch();
+          const e = { id: nid("E"), from: a.id, to: b.id, label: c.label || "", style: c.style || "straight", color: "#94a3b8" };
+          docRef.current.edges.push(e);
+          out.push(`+ ${e.id} ${a.id}\u2192${b.id}${c.label ? ` \u6807\u7B7E\u300C${c.label}\u300D` : ""}${c.style === "poly" ? " \u6298\u7EBF" : ""}`);
+          break;
+        }
+        case "text": {
+          const n = resolveNode(c.id);
+          if (!n) {
+            out.push(`\u26A0 \u627E\u4E0D\u5230\u300C${c.id}\u300D`);
+            break;
+          }
+          touch();
+          n.text = c.text;
+          out.push(`~ ${n.id} \u6587\u5B57\u2192\u300C${c.text}\u300D`);
+          break;
+        }
+        case "move": {
+          const n = resolveNode(c.id);
+          if (!n) {
+            out.push(`\u26A0 \u627E\u4E0D\u5230\u300C${c.id}\u300D`);
+            break;
+          }
+          touch();
+          n.x = c.x;
+          n.y = c.y;
+          out.push(`~ ${n.id} \u79FB\u5230 ${c.x},${c.y}`);
+          break;
+        }
+        case "style": {
+          const n = resolveNode(c.id);
+          if (!n) {
+            out.push(`\u26A0 \u627E\u4E0D\u5230\u300C${c.id}\u300D`);
+            break;
+          }
+          touch();
+          if (c.fill) n.fill = c.fill;
+          if (c.stroke) n.stroke = c.stroke;
+          if (c.fontSize) n.fontSize = c.fontSize;
+          if (c.w) n.w = c.w;
+          if (c.h) n.h = c.h;
+          if (c.shape) {
+            const def = SHAPES.find((x) => x.id === c.shape);
+            n.shape = c.shape;
+            if (!c.w) n.w = def.w;
+            if (!c.h) n.h = def.h;
+          }
+          out.push(`~ ${n.id} \u6837\u5F0F\u66F4\u65B0`);
+          break;
+        }
+        case "del": {
+          const gone = [];
+          for (const t0 of c.ids) {
+            const n = resolveNode(t0);
+            const e0 = docRef.current.edges.find((x) => x.id === t0);
+            if (n) {
+              touch();
+              docRef.current.nodes = docRef.current.nodes.filter((x) => x.id !== n.id);
+              docRef.current.edges = docRef.current.edges.filter((x) => x.from !== n.id && x.to !== n.id);
+              gone.push(n.id);
+            } else if (e0) {
+              touch();
+              docRef.current.edges = docRef.current.edges.filter((x) => x.id !== e0.id);
+              gone.push(e0.id);
+            } else out.push(`\u26A0 \u627E\u4E0D\u5230\u300C${t0}\u300D`);
+          }
+          if (gone.length) out.push(`- \u5220\u9664 ${gone.join(",")}`);
+          break;
+        }
+        case "clear": {
+          touch();
+          docRef.current.nodes = [];
+          docRef.current.edges = [];
+          out.push("\u{1F9F9} \u5DF2\u6E05\u7A7A");
+          break;
+        }
+        case "sample": {
+          touch();
+          docRef.current.title = SAMPLE_DIAGRAM.title;
+          docRef.current.nodes = JSON.parse(JSON.stringify(SAMPLE_DIAGRAM.nodes));
+          docRef.current.edges = JSON.parse(JSON.stringify(SAMPLE_DIAGRAM.edges));
+          out.push("\u{1F381} \u5DF2\u8F7D\u5165\u793A\u4F8B\u56FE");
+          break;
+        }
+        case "undo":
+          out.push("(\u64A4\u9500\u8BF7\u70B9\u5DE5\u5177\u6761 \u21A9)");
+          break;
+        case "redo":
+          out.push("(\u91CD\u505A\u8BF7\u70B9\u5DE5\u5177\u6761 \u21AA)");
+          break;
+      }
+    }
+    if (changed) {
+      persist();
+      setD({ ...docRef.current });
+      rerender();
+    }
+    return out;
+  };
+  const [chat, setChat] = useState6([
+    { role: "a", text: '\u{1F4AC} \u8BF4\u4EBA\u8BDD\u6539\u753B\u5E03\uFF08\u5185\u7F6E\u79BB\u7EBF\u7FFB\u8BD1\uFF09\uFF1A\n"\u52A0\u4E00\u4E2A\u83F1\u5F62 \u5BA1\u6279\u901A\u8FC7? \u5728 500,200" \xB7 "\u8FDE \u5F00\u59CB \u5230 \u5BA1\u6279\u901A\u8FC7? \u6807\u7B7E \u63D0\u4EA4" \xB7 "\u628A\u5BA1\u6279\u901A\u8FC7\u53D8\u6210\u6D41\u7A0B\u6846" \xB7 "\u628A\u65B9\u6848\u8BBE\u8BA1\u67D3\u6210\u7EA2\u8272" \xB7 "\u5220\u6389\u8FD4\u5DE5\u68C0\u4FEE" \xB7 "\u6E05\u7A7A"\n\u4E5F\u53EF\u76F4\u6572 CLI\uFF08\u884C\u9996/ \u5F00\u5934\uFF09\uFF1Bhelp \u770B\u547D\u4EE4\u8868\uFF1B\u5927\u6BB5\u6539\u56FE\u7528 \u{1F9E0}\u5BBF\u4E3BAI \u4EE3\u9A7E\uFF0C\u56DE\u8D34JSON\u5373\u53EF\u3002' }
+  ]);
+  const [ctext, setCtext] = useState6("");
+  const pushC = (m) => setChat((cs) => [...cs, m].slice(-120));
+  const sendChat = () => {
+    const t = ctext.trim();
+    if (!t) return;
+    setCtext("");
+    pushC({ role: "u", text: t });
+    try {
+      if (t === "help") {
+        pushC({ role: "a", text: DRAW_CLI_HELP });
+        return;
+      }
+      if (t.startsWith("{")) {
+        const { cmds, summary } = parseHostDrawJson(t);
+        const res2 = applyCmds(cmds);
+        pushC({ role: "a", text: (summary ? summary + "\n" : "") + res2.join("\n") });
+        return;
+      }
+      const reply = t.startsWith("/") ? { cmds: t.split("\n").map((l) => parseCmdLine(l)).filter((c) => !!c && c !== "help"), summary: "CLI \u76F4\u6267", unknown: [] } : nlToCmds(t);
+      if (!reply.cmds.length) {
+        pushC({ role: "a", text: "\u6CA1\u542C\u61C2\u3002\u53EF\u7528\u52A8\u8BCD\uFF1A\u52A0/\u8FDE/\u5220/\u6539/\u79FB/\u6E05\u7A7A\uFF1Bhelp \u770B\u547D\u4EE4\u8868\uFF1B\u6216 \u{1F9E0}\u5BBF\u4E3BAI \u4EE3\u9A7E\u3002" });
+        return;
+      }
+      const res = applyCmds(reply.cmds);
+      pushC({ role: "a", text: `${reply.summary || ""}
+${res.join("\n")}` + (reply.unknown.length ? `
+\u26A0 \u672A\u8BC6\u522B\uFF1A${reply.unknown.join("\uFF1B")}` : "") });
+    } catch (e) {
+      pushC({ role: "a", text: `\u26A0 ${e.message}` });
+    }
+  };
+  const askHost = () => {
+    const t = ctext.trim();
+    if (!t) return;
+    setCtext("");
+    pushC({ role: "u", text: t });
+    const digest = "\u8282\u70B9: " + docRef.current.nodes.map((n) => `${n.id}\u300C${n.text}\u300D@${Math.round(n.x)},${Math.round(n.y)}`).join("\uFF1B") + `\uFF1B\u8FDE\u7EBF${docRef.current.edges.length}\u6761`;
+    const prompt = buildDrawHostPrompt(digest, t);
+    const bridge = globalThis.__KNODO_API__;
+    if (bridge?.chat?.fill) {
+      bridge.chat.fill(prompt);
+      pushC({ role: "sys", text: '\u{1F9E0} \u8F6C\u8BD1\u4EFB\u52A1\u5DF2\u586B\u5165\u5BBF\u4E3B\u5BF9\u8BDD \u2192 \u70B9\u53D1\u9001 \u2192 \u628A\u56DE\u590D\u7684 {"commands":[...]} \u6574\u6BB5\u590D\u5236\u8D34\u56DE\u672C\u6846\uFF08\u4EE5{\u5F00\u5934\uFF09\uFF0C\u547D\u4EE4\u5373\u6267\u884C' });
+    } else {
+      pushC({ role: "sys", text: "\u9884\u89C8\u6001\u65E0\u5BBF\u4E3B\u6865\u3002\u63D0\u793A\u8BCD\uFF1A\n" + prompt.slice(0, 600) });
+    }
+  };
+  return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gridTemplateColumns: "172px 1fr 276px", gap: 10, height: "100%", minHeight: 0 }, children: [
     /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 8, overflowY: "auto", minHeight: 0 }, children: [
       /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 6 }, children: [
         "\u5F62\u72B6\u5E93",
@@ -2918,92 +3292,118 @@ function FlowDraw({ workspaceId }) {
         })() : null
       ] })
     ] }),
-    /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10, overflowY: "auto", minHeight: 0 }, children: [
-      /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 6 }, children: [
-        "\u5C5E\u6027",
-        /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: sel.nodes.length + sel.edges.length ? `\u5DF2\u9009 ${sel.nodes.length}\u8282\u70B9 ${sel.edges.length}\u8FDE\u7EBF` : "\u672A\u9009\u62E9" })
-      ] }),
-      one ? /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 7 }, children: [
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u6587\u5B57" }),
-          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, style: { flex: 1 }, defaultValue: one.text, onBlur: (e) => setDoc((doc) => {
-            const n = doc.nodes.find((x) => x.id === one.id);
-            if (n) n.text = e.target.value;
-          }) }, `t-${one.id}`)
+    /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10, overflowY: "auto", flexShrink: 0, maxHeight: "38%" }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 6 }, children: [
+          "\u5C5E\u6027",
+          /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: sel.nodes.length + sel.edges.length ? `\u5DF2\u9009 ${sel.nodes.length}\u8282\u70B9 ${sel.edges.length}\u8FDE\u7EBF` : "\u672A\u9009\u62E9" })
         ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5F62\u72B6" }),
-          /* @__PURE__ */ jsx6("select", { className: platform_default.feSel, value: one.shape, onChange: (e) => setDoc((doc) => {
-            const n = doc.nodes.find((x) => x.id === one.id);
-            if (n) n.shape = e.target.value;
-          }), children: SHAPES.map((s) => /* @__PURE__ */ jsx6("option", { value: s.id, children: s.label }, s.id)) })
-        ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u586B\u5145" }),
-          /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: one.fill, onChange: (e) => setDoc((doc) => {
-            const n = doc.nodes.find((x) => x.id === one.id);
-            if (n) n.fill = e.target.value;
-          }, false) })
-        ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u8FB9\u6846" }),
-          /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: one.stroke, onChange: (e) => setDoc((doc) => {
-            const n = doc.nodes.find((x) => x.id === one.id);
-            if (n) n.stroke = e.target.value;
-          }, false) })
-        ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5B57\u53F7" }),
-          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 60 }, defaultValue: one.fontSize, onBlur: (e) => setDoc((doc) => {
-            const n = doc.nodes.find((x) => x.id === one.id);
-            if (n) n.fontSize = Number(e.target.value) || 12;
-          }) }, `fs-${one.id}`)
-        ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5BBD/\u9AD8" }),
-          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 56 }, defaultValue: one.w, onBlur: (e) => setDoc((doc) => {
-            const n = doc.nodes.find((x) => x.id === one.id);
-            if (n) n.w = Math.max(30, Number(e.target.value) || 100);
-          }) }, `w-${one.id}`),
-          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 56 }, defaultValue: one.h, onBlur: (e) => setDoc((doc) => {
-            const n = doc.nodes.find((x) => x.id === one.id);
-            if (n) n.h = Math.max(24, Number(e.target.value) || 60);
-          }) }, `h-${one.id}`)
-        ] })
-      ] }) : oneEdge ? /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 7 }, children: [
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u6807\u7B7E" }),
-          /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, style: { flex: 1 }, defaultValue: oneEdge.label, onBlur: (e) => setDoc((doc) => {
-            const ed = doc.edges.find((x) => x.id === oneEdge.id);
-            if (ed) ed.label = e.target.value;
-          }) }, `l-${oneEdge.id}`)
-        ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u7EBF\u578B" }),
-          /* @__PURE__ */ jsxs6("select", { className: platform_default.feSel, value: oneEdge.style, onChange: (e) => setDoc((doc) => {
-            const ed = doc.edges.find((x) => x.id === oneEdge.id);
-            if (ed) ed.style = e.target.value;
-          }), children: [
-            /* @__PURE__ */ jsx6("option", { value: "straight", children: "\u76F4\u7EBF" }),
-            /* @__PURE__ */ jsx6("option", { value: "poly", children: "\u6298\u7EBF" })
+        one ? /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 7 }, children: [
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u6587\u5B57" }),
+            /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, style: { flex: 1 }, defaultValue: one.text, onBlur: (e) => setDoc((doc) => {
+              const n = doc.nodes.find((x) => x.id === one.id);
+              if (n) n.text = e.target.value;
+            }) }, `t-${one.id}`)
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5F62\u72B6" }),
+            /* @__PURE__ */ jsx6("select", { className: platform_default.feSel, value: one.shape, onChange: (e) => setDoc((doc) => {
+              const n = doc.nodes.find((x) => x.id === one.id);
+              if (n) n.shape = e.target.value;
+            }), children: SHAPES.map((sp) => /* @__PURE__ */ jsx6("option", { value: sp.id, children: sp.label }, sp.id)) })
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u586B\u5145" }),
+            /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: one.fill, onChange: (e) => setDoc((doc) => {
+              const n = doc.nodes.find((x) => x.id === one.id);
+              if (n) n.fill = e.target.value;
+            }, false) })
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u8FB9\u6846" }),
+            /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: one.stroke, onChange: (e) => setDoc((doc) => {
+              const n = doc.nodes.find((x) => x.id === one.id);
+              if (n) n.stroke = e.target.value;
+            }, false) })
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5B57\u53F7" }),
+            /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 60 }, defaultValue: one.fontSize, onBlur: (e) => setDoc((doc) => {
+              const n = doc.nodes.find((x) => x.id === one.id);
+              if (n) n.fontSize = Number(e.target.value) || 12;
+            }) }, `fs-${one.id}`)
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u5BBD/\u9AD8" }),
+            /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 56 }, defaultValue: one.w, onBlur: (e) => setDoc((doc) => {
+              const n = doc.nodes.find((x) => x.id === one.id);
+              if (n) n.w = Math.max(30, Number(e.target.value) || 100);
+            }) }, `w-${one.id}`),
+            /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, type: "number", style: { width: 56 }, defaultValue: one.h, onBlur: (e) => setDoc((doc) => {
+              const n = doc.nodes.find((x) => x.id === one.id);
+              if (n) n.h = Math.max(24, Number(e.target.value) || 60);
+            }) }, `h-${one.id}`)
           ] })
+        ] }) : oneEdge ? /* @__PURE__ */ jsxs6("div", { style: { display: "flex", flexDirection: "column", gap: 7 }, children: [
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u6807\u7B7E" }),
+            /* @__PURE__ */ jsx6("input", { className: platform_default.feInp, style: { flex: 1 }, defaultValue: oneEdge.label, onBlur: (e) => setDoc((doc) => {
+              const ed = doc.edges.find((x) => x.id === oneEdge.id);
+              if (ed) ed.label = e.target.value;
+            }) }, `l-${oneEdge.id}`)
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u7EBF\u578B" }),
+            /* @__PURE__ */ jsxs6("select", { className: platform_default.feSel, value: oneEdge.style, onChange: (e) => setDoc((doc) => {
+              const ed = doc.edges.find((x) => x.id === oneEdge.id);
+              if (ed) ed.style = e.target.value;
+            }), children: [
+              /* @__PURE__ */ jsx6("option", { value: "straight", children: "\u76F4\u7EBF" }),
+              /* @__PURE__ */ jsx6("option", { value: "poly", children: "\u6298\u7EBF" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
+            /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u989C\u8272" }),
+            /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: oneEdge.color, onChange: (e) => setDoc((doc) => {
+              const ed = doc.edges.find((x) => x.id === oneEdge.id);
+              if (ed) ed.color = e.target.value;
+            }, false) })
+          ] }),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => setDoc((doc) => {
+            const t0 = doc.edges.find((x) => x.id === oneEdge.id);
+            if (t0) {
+              const f = t0.from;
+              t0.from = t0.to;
+              t0.to = f;
+            }
+          }), children: "\u{1F501} \u53CD\u8F6C\u65B9\u5411" })
+        ] }) : /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 11 }, children: "\u9009\u4E2D\u8282\u70B9\u6216\u8FDE\u7EBF\u7F16\u8F91\u5C5E\u6027\uFF1B\u591A\u9009\u53EF\u5BF9\u9F50\u3002\u4E5F\u53EF\u4EE5\u76F4\u63A5\u5728\u4E0B\u65B9\u5BF9\u8BDD\u6846\u91CC\u8BF4\u4EBA\u8BDD\u6539\u56FE\u3002" })
+      ] }),
+      /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 8, flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: [
+        /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { fontSize: 12, marginBottom: 4 }, children: [
+          "\u{1F4AC} AI \u6539\u56FE",
+          /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u8BF4\u4EBA\u8BDD \u2192 CLI \u547D\u4EE4 \u2192 \u753B\u5E03" })
         ] }),
-        /* @__PURE__ */ jsxs6("div", { className: platform_default.feRow, children: [
-          /* @__PURE__ */ jsx6("span", { className: platform_default.feLabel, children: "\u989C\u8272" }),
-          /* @__PURE__ */ jsx6("input", { type: "color", className: platform_default.fdColor, value: oneEdge.color, onChange: (e) => setDoc((doc) => {
-            const ed = doc.edges.find((x) => x.id === oneEdge.id);
-            if (ed) ed.color = e.target.value;
-          }, false) })
-        ] }),
-        /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => setDoc((doc) => {
-          const t = doc.edges.find((x) => x.id === oneEdge.id);
-          if (t) {
-            const f = t.from;
-            t.from = t.to;
-            t.to = f;
-          }
-        }), children: "\u{1F501} \u53CD\u8F6C\u65B9\u5411" })
-      ] }) : /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 11 }, children: "\u9009\u4E2D\u8282\u70B9\u6216\u8FDE\u7EBF\u7F16\u8F91\u5C5E\u6027\uFF1B\u591A\u9009\u53EF\u5BF9\u9F50\u3002\u6587\u6863\u81EA\u52A8\u4FDD\u5B58\u5728\u672C\u7A7A\u95F4\u3002" })
+        /* @__PURE__ */ jsx6("div", { className: platform_default.cpMsgs, style: { flex: 1, minHeight: 0, background: "#fff", padding: "6px 8px", paddingBottom: 8 }, children: chat.map((m, i) => m.role === "u" ? /* @__PURE__ */ jsx6("div", { className: platform_default.cpUser, children: m.text }, i) : /* @__PURE__ */ jsx6("div", { className: m.role === "sys" ? platform_default.cpSys : platform_default.cpAI, style: { maxWidth: "100%" }, children: m.text }, i)) }),
+        /* @__PURE__ */ jsxs6("div", { style: { display: "flex", gap: 4, marginTop: 6 }, children: [
+          /* @__PURE__ */ jsx6(
+            "input",
+            {
+              className: platform_default.cpInp,
+              style: { flex: 1 },
+              value: ctext,
+              placeholder: "\u5982\uFF1A\u52A0 \u83F1\u5F62 \u5BA1\u6279 \u5728 500,200 \uFF0F \u8FDE \u5F00\u59CB \u5230 \u5BA1\u6279 \uFF0F help",
+              onChange: (e) => setCtext(e.target.value),
+              onKeyDown: (e) => {
+                if (e.key === "Enter") sendChat();
+              }
+            }
+          ),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, onClick: askHost, title: "\u5BBF\u4E3BAI\u4EE3\u9A7E\uFF08\u514Dkey\uFF09\uFF1A\u628A\u6539\u56FE\u4EFB\u52A1\u586B\u7ED9\u5BBF\u4E3B\u5BF9\u8BDD\uFF0C\u56DE\u8D34JSON\u6267\u884C", children: "\u{1F9E0}" }),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.cpSend, onClick: sendChat, children: "\u53D1\u9001" })
+        ] })
+      ] })
     ] })
   ] });
 }

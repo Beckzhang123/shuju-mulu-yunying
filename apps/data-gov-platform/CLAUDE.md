@@ -23,7 +23,8 @@ node --experimental-strip-types scripts/test_v240.mjs
 
 ## v5.0 结构速查（任务中心=FlowDraw 纯绘图器，ProcessOn能力复刻；推翻令②）
 
-- `src/views/FlowDraw.tsx` ProcessOn式编辑器：左形状库(11形状拖/点)｜中工具条(撤销重做/缩放/适应/网格/对齐同宽同高/复制粘贴副本删除/导出SVG·JSON·导入)+画布(拖动/四锚点连线/直线折线/框选Shift多选/右键菜单/双击改字/16px网格吸附)｜右属性面板(文字/形状/填充/边框/字号/宽高/线型/颜色)；独立画板文档 `dgp-diagram-${ws}` 自带undo栈(40步)
+- `src/libs/drawcmd.ts` 画布CLI（NL/CLI行→DrawCmd：加连删改移清空示例；宿主AI代驾提示词/回贴JSON解析）
+- `src/views/FlowDraw.tsx` ProcessOn式编辑器+💬AI改图对话框（右栏=属性+聊天；applyCmds一批=一次撤销点）：左形状库(11形状拖/点)｜中工具条(撤销重做/缩放/适应/网格/对齐同宽同高/复制粘贴副本删除/导出SVG·JSON·导入)+画布(拖动/四锚点连线/直线折线/框选Shift多选/右键菜单/双击改字/16px网格吸附)｜右属性面板(文字/形状/填充/边框/字号/宽高/线型/颜色)；独立画板文档 `dgp-diagram-${ws}` 自带undo栈(40步)
 - `src/views/Studio.tsx` 薄壳 → FlowDraw；v2.x-v4.x 编排组件(StudioCopilot/FlowCanvas/PackEditor/engine八门等)已不被任务中心引用，留库待后续清理
 
 - `src/libs/registry.ts` 活动注册表（工序/席位/技能/知识/工具/模型/场景/红线/域全数据化；百丽包=默认预装；mutateReg 即改即生效；包JSON导入导出）
