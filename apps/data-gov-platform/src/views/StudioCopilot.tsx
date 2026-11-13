@@ -17,10 +17,10 @@ let mseq = 0;
 const mid = () => `m-${Date.now().toString(36)}-${mseq++}`;
 
 export default function StudioCopilot(props: {
-  st: OrchState; ver: number; ws: string; open: boolean; onClose: () => void;
+  st: OrchState; ver: number; ws: string;
   commit: () => void; selSid: string | null; onRunSim: () => void; sim: Sim | null;
 }) {
-  const { st, ws, open, onClose, commit, onRunSim } = props;
+  const { st, ws, commit, onRunSim } = props;
   const CHAT_KEY = `dgp-copilot-${ws}`;
   const [msgs, setMsgs] = useState<CMsg[]>([]);
   const [text, setText] = useState('');
@@ -213,7 +213,6 @@ export default function StudioCopilot(props: {
     ...TOOLS.map(s => ({ t: '工具', label: `${s.id} ${s.name}` })),
   ].filter(x => atMention[1] && x.label.includes(atMention[1])).slice(0, 8) : [];
 
-  if (!open) return null;
   const pend = st.pending || [];
   const brainBadge = cfg.endpoint ? `LLM:${cfg.model || '?'}` : '内置转译';
 
@@ -227,7 +226,6 @@ export default function StudioCopilot(props: {
           <button className={`${styles.cpModeBtn} ${mode === 'plan' ? styles.cpModeOn : ''}`} onClick={() => setMode('plan')} title="只出计划不出图">🧭plan</button>
           <button className={`${styles.cpModeBtn} ${mode === 'build' ? styles.cpModeOn : ''}`} onClick={() => setMode('build')} title="diff确认后落图">🔨build</button>
           <button className={styles.cpModeBtn} onClick={() => setShowCfg(v => !v)}>⚙</button>
-          <button className={styles.cpModeBtn} onClick={onClose}>✕</button>
         </div>
       </div>
       {showCfg ? (
