@@ -1,6 +1,7 @@
 // dsl.ts — 工作流 DSL（dgp-workflow/1）：YAML 受限子集 emit/parse + 资产四件套快照
 // 设计律（spec_v2.4 §6）：emit↔parse 往返必须恒等；标量只允许 双引号串/数字/布尔/null/[]/{}
 import { SEAT_MAP, WF_MAP } from './elements.ts';
+import { wfInfo } from './engine.ts';
 import type { OrchState } from './engine.ts';
 
 export interface DslMeta { task: string | null; status: 'draft' | 'published'; version: number; publishedAt: string | null; md5: string | null }
@@ -10,7 +11,8 @@ export interface WorkflowDsl {
   meta: DslMeta;
   params: { tables: number; domain: string | null; shards: number; deadline: string | null; dbs: number };
   redlines: Record<string, boolean>;
-  stations: { id: string; name: string }[];
+  custom: { id: string; name: string; outputs: string; duration_min: number }[];
+  stations: { id: string; name: string; outputs: string }[];
   bind: Record<string, { seats: string[]; skills: string[]; knowledge: { id: string; version: string }[]; rules: string[]; tools: string[]; tier: string }>;
   gates: { percent: number; passed: number };
   manifest: Manifest;
@@ -44,7 +46,8 @@ export function buildSnapshot(st: OrchState, o: { version: number; at: string; s
     meta: { task: st.task || null, status: o.status, version: o.version, publishedAt: o.status === 'published' ? o.at : null, md5: null },
     params: { tables: st.params.tables, domain: st.params.domain, shards: st.params.shards, deadline: st.params.deadline, dbs: st.params.dbs },
     redlines: { ...st.redlines },
-    stations: st.stations.map(id => ({ id, name: WF_MAP[id]?.name || id })),
+    stations: st.stations.map(id => ({ id, name: wfInfo(st, id).name, outputs: wfInfo(st, id).outputs })),
+    custom: Object.values(st.custom || {}).map(c => ({ id: c.id, name: c.name, outputs: c.outputs, duration_min: c.duration_min })),
     bind,
     gates: { percent: gates.percent, passed: gates.passed },
     manifest,
@@ -69,7 +72,9 @@ export function emitDsl(d: WorkflowDsl): string {
   L.push(d.stations.length ? 'redlines:' : 'redlines: {}');
   for (const k of Object.keys(d.redlines).sort()) L.push(`  ${q(k)}: ${d.redlines[k]}`);
   L.push(d.stations.length ? 'stations:' : 'stations: []');
-  for (const s of d.stations) L.push(`  - id: ${q(s.id)}`, `    name: ${q(s.name)}`);
+  for (const s of d.stations) L.push(`  - id: ${q(s.id)}`, `    name: ${q(s.name)}`, `    outputs: ${q(s.outputs)}`);
+  L.push(d.custom.length ? 'custom:' : 'custom: []');
+  for (const c of d.custom) L.push(`  - id: ${q(c.id)}`, `    name: ${q(c.name)}`, `    outputs: ${q(c.outputs)}`, `    duration_min: ${c.duration_min}`);
   L.push('bind:');
   for (const sid of Object.keys(d.bind).sort()) {
     const b = d.bind[sid];
@@ -163,6 +168,7 @@ export function parseDsl(text: string): WorkflowDsl {
     return (v as Record<string, Node>[]).map(x => ({ id: String(x.id), version: x.version === null || x.version === undefined ? '' : String(x.version) }));
   };
   const stArr = Array.isArray(R.stations) ? R.stations as Record<string, Node>[] : [];
+  const cuArr = Array.isArray(R.custom) ? R.custom as Record<string, Node>[] : [];
   const bindIn = (R.bind && typeof R.bind === 'object' && !Array.isArray(R.bind)) ? R.bind as Record<string, Node> : {};
   const bind: WorkflowDsl['bind'] = {};
   for (const sid of Object.keys(bindIn)) {
@@ -185,7 +191,8 @@ export function parseDsl(text: string): WorkflowDsl {
       shards: Number(params.shards || 1), deadline: params.deadline ? String(params.deadline) : null, dbs: Number(params.dbs || 1),
     },
     redlines,
-    stations: stArr.map(s => ({ id: String(s.id), name: String(s.name) })),
+    stations: stArr.map(s => ({ id: String(s.id), name: String(s.name || s.id), outputs: s.outputs === null || s.outputs === undefined ? '' : String(s.outputs) })),
+    custom: cuArr.map(c => ({ id: String(c.id), name: String(c.name || c.id), outputs: c.outputs === null || c.outputs === undefined ? '' : String(c.outputs), duration_min: Number(c.duration_min || 45) })),
     bind,
     gates: { percent: Number(gates.percent || 0), passed: Number(gates.passed || 0) },
     manifest: {

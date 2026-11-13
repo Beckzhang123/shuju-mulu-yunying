@@ -22,10 +22,14 @@ export type CardSchema =
   | { kind: 'confirm' };
 export interface PendingCard { id: string; title: string; body?: string; source: 'copilot' | 'run' | 'publish'; schema: CardSchema; createdAt: string }
 export interface PubInfo { version: number; at: string; dsl: string; md5: string }
+export interface CustomWF { id: string; name: string; outputs: string; duration_min: number }
+export interface StMeta { name?: string; outputs?: string }
 export interface OrchState {
   task: string | null; stations: string[]; bind: Record<string, Bind>;
   params: Params; redlines: Record<string, boolean>; history: { q: string; a: string }[];
   status?: 'draft' | 'published'; pub?: PubInfo | null; pending?: PendingCard[];
+  custom?: Record<string, CustomWF>;   // v2.5: 自建工序（流程编排模块自由增节点）
+  meta?: Record<string, StMeta>;       // v2.5: 内置工序的名称/产物覆盖（元数据可编辑）
 }
 export interface LedgerRec { ts: string; task: string | null; manifestMd5: string; manifest: { task: string | null; params: Params; stations: string[]; bind: Record<string, Bind> }; version?: number; dsl?: string }
 
@@ -37,11 +41,20 @@ export function newState(): OrchState {
     task: null, stations: [], bind: {},
     params: { tables: 0, domain: null, shards: 1, deadline: null, dbs: 1 },
     redlines: {}, history: [], status: 'draft', pub: null, pending: [],
+    custom: {}, meta: {},
   };
+}
+
+// v2.5: 统一工序取值器——注册表 ∪ 自建(st.custom) ∪ 元数据覆盖(st.meta)；渲染/引擎一律走此函数
+export function wfInfo(st: OrchState, sid: string): WF {
+  const base: WF = WF_MAP[sid] || { ...st.custom?.[sid], id: sid, name: st.custom?.[sid]?.name || sid, seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: '中', duration_min: st.custom?.[sid]?.duration_min ?? 45, outputs: st.custom?.[sid]?.outputs || '' } as WF;
+  const ov = st.meta?.[sid];
+  return ov?.name || ov?.outputs ? { ...base, name: ov.name || base.name, outputs: ov.outputs || base.outputs } : base;
 }
 
 export function stationBind(sid: string): Bind {
   const w = WF_MAP[sid];
+  if (!w) return { seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: '中' }; // v2.5: 自建工序空五件套起步
   return {
     seats: [...w.seats], skills: [...w.skills],
     knowledge: w.knowledge.map(k => ({ ...k })),
@@ -74,7 +87,7 @@ export function validate(st: OrchState): VResult {
   const nosk: string[] = [], noas: string[] = [];
   for (const s of sel) {
     const b = st.bind[s];
-    if ((WF_MAP[s].skills || []).length && !(b?.skills || []).length) nosk.push(s);
+    if ((WF_MAP[s]?.skills || []).length && !(b?.skills || []).length) nosk.push(s);
     if (s === 'S8' || s === 'S9') if (!hasAssert(b)) noas.push(s);
   }
   gates.push({ id: 'V2', name: '能力绑定', pass: !nosk.length && !noas.length, detail: !nosk.length && !noas.length ? '技能+断言齐' : `缺技能:${nosk.join(',') || '无'} 缺断言:${noas.join(',') || '无'}` });
@@ -124,7 +137,7 @@ export function estimateWindow(st: OrchState): Window {
   const parallel = Math.max(1, new Set(st.stations.flatMap(s => st.bind[s]?.seats || [])).size);
   let rounds = 2 + dbs / 6;
   if (st.params.domain && st.params.domain !== '跨域') rounds *= 0.6;
-  const base = st.stations.reduce((a, s) => a + WF_MAP[s].duration_min, 0) / 60;
+  const base = st.stations.reduce((a, s) => a + wfInfo(st, s).duration_min, 0) / 60;
   const load = tables ? Math.max(1.0, tables / Math.max(1, shards) / 100) : 1.0;
   const flow = tables ? (tables * 4 / 60 * Math.sqrt(rounds)) / parallel : 0;
   return { rounds: Math.round(rounds * 10) / 10, parallel, total_h: Math.round((base * load + flow + 2) * 10) / 10 };
@@ -150,7 +163,7 @@ export function simulate(st: OrchState): Sim {
   let clock = 0;
   const load = st.params.tables ? Math.max(1.0, st.params.tables / Math.max(1, st.params.shards) / 100) : 1.0;
   for (const s of st.stations) {
-    const w = WF_MAP[s];
+    const w = wfInfo(st, s);
     const dur = (w.duration_min / 60) * load;
     events.push({ t: Math.round(clock * 10) / 10, station: s, name: w.name, dur_h: Math.round(dur * 10) / 10, seats: st.bind[s]?.seats || [], tier: st.bind[s]?.tier || '' });
     clock += dur;
@@ -235,7 +248,7 @@ export function buildManifest(st: OrchState) {
     '', '| 工序 | 主责席 | 模型档 | 技能 | 知识@版本 | 规则 | 工具 | 产物 |', '|---|---|---|---|---|---|---|---|',
   ];
   for (const s of st.stations) {
-    const b = st.bind[s] || ({} as Bind), w: WF = WF_MAP[s];
+    const b = st.bind[s] || ({} as Bind), w: WF = wfInfo(st, s);
     lines.push(`| ${s} ${w.name} | ${(b.seats || []).join(',') || '—'} | ${b.tier || ''} | ${(b.skills || []).join(',') || '—'} | ${(b.knowledge || []).map(k => `${k.id}@${k.version || '?'}`).join(';') || '—'} | ${(b.rules || []).join(';') || '—'} | ${(b.tools || []).join(',') || '—'} | ${w.outputs} |`);
   }
   const md = lines.join('\n');
@@ -454,7 +467,8 @@ export function publish(st: OrchState): { ok: boolean; reason?: string; version?
 export function importFromDsl(st: OrchState, text: string): { ok: boolean; error?: string } {
   let d: WorkflowDsl;
   try { d = parseDsl(text); } catch (e) { return { ok: false, error: (e as Error).message }; }
-  for (const s of d.stations) if (!WF_MAP[s.id]) return { ok: false, error: `工序 ${s.id} 不在册(S0-S12)` };
+  const customIds = new Set(d.custom.map(c => c.id));
+  for (const s of d.stations) if (!WF_MAP[s.id] && !customIds.has(s.id)) return { ok: false, error: `工序 ${s.id} 不在册(S0-S12)且不在自建工序表` };
   const bad: string[] = [];
   for (const [sid, b] of Object.entries(d.bind)) {
     (b.seats || []).forEach(x => { if (!SEAT_MAP[x]) bad.push(`席位${x}@${sid}`); });
@@ -468,6 +482,10 @@ export function importFromDsl(st: OrchState, text: string): { ok: boolean; error
   st.redlines = { ...d.redlines };
   st.stations = d.stations.map(s => s.id);
   st.bind = JSON.parse(JSON.stringify(d.bind));
+  st.custom = {};
+  for (const c of d.custom) st.custom[c.id] = { ...c };            // v2.5: 自建工序随包恢复
+  st.meta = {};
+  for (const s of d.stations) st.meta[s.id] = { name: s.name, outputs: s.outputs }; // v2.5: 名称/产物覆盖随包恢复
   for (const s of st.stations) if (!st.bind[s]) st.bind[s] = stationBind(s);
   st.status = 'draft'; st.pub = null;
   return { ok: true };

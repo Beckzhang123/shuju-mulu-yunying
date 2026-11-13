@@ -1,7 +1,7 @@
 // copilot.ts — AI 共创副驾（v2.4）：PlanStep 中间表示 × 双模大脑（RuleBrain 默认 / LLMBrain 可配）
 // 铁律：大脑只转译不决策——一切 steps 落画布前必经人确认（diff 预览），publish/ask 必经决策卡
 import { SEATS, SKILLS, KNOWS, TOOLS, WORKFLOWS, SEAT_MAP, SKILL_MAP, KNOW_MAP, WF_MAP, DOMAINS } from './elements.ts';
-import { SCENARIOS, loadLedgers, stationBind, validate } from './engine.ts';
+import { SCENARIOS, loadLedgers, stationBind, validate, wfInfo } from './engine.ts';
 import type { OrchState, PendingCard } from './engine.ts';
 
 export type Slot = 'seat' | 'skill' | 'know' | 'tool';
@@ -35,7 +35,6 @@ export function askCard(title: string, options: string[], body?: string, source:
 }
 
 // ---------------- 注册表解析 ----------------
-const WF_ORDER: Record<string, number> = {}; WORKFLOWS.forEach((w, i) => (WF_ORDER[w.id] = i));
 const TOOL_IDS = new Set(TOOLS.map(t => t.id));
 function resolveWfs(tok: string): { ids: string[]; conf: number } | { ambiguous: string[] } {
   const t = tok.trim();
@@ -214,7 +213,7 @@ export function parseValidate(steps: PlanStep[], ctx: BrainCtx): string[] {
   steps.forEach((s, i) => {
     const at = `第${i + 1}步`;
     if (s.kind === 'addStation') {
-      const bad = s.ids.filter(x => !WF_MAP[x]); if (bad.length) errs.push(`${at}: 工序不在册 ${bad.join(',')}`);
+      const bad = s.ids.filter(x => !WF_MAP[x] && !ctx.st.custom?.[x]); if (bad.length) errs.push(`${at}: 工序不在册(且非自建) ${bad.join(',')}`);
       s.ids.forEach(x => avail.add(x));
     } else if (s.kind === 'bind' || s.kind === 'unbind' || s.kind === 'setTier') {
       if (!avail.has(s.sid)) errs.push(`${at}: ${s.sid} 不在画布`);
@@ -244,11 +243,10 @@ export function applySteps(st: OrchState, steps: PlanStep[], ws: string): ApplyR
         break;
       }
       case 'addStation': {
-        const add = s.ids.filter(x => WF_MAP[x] && !st.stations.includes(x));
-        st.stations.push(...add);
+        const add = s.ids.filter(x => (WF_MAP[x] || ctx.st.custom?.[x]) && !st.stations.includes(x));
+        st.stations.push(...add); // v2.5: 不再按注册表强排序——插入顺序=流程顺序，重排在流程编排模块做
         for (const x of add) ensureBind(x);
-        st.stations.sort((a, b) => (WF_ORDER[a] ?? 99) - (WF_ORDER[b] ?? 99));
-        if (add.length) applied.push(`+ 建站 ${add.map(x => `${x} ${WF_MAP[x].name}`).join('、')}`);
+        if (add.length) applied.push(`+ 建站 ${add.map(x => `${x} ${wfInfo(st, x).name}`).join('、')}`);
         st.status = 'draft';
         break;
       }

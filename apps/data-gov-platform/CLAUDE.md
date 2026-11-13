@@ -7,7 +7,7 @@
 ```bash
 # 纯逻辑 eval（dsl/copilot/engine，不依赖浏览器）——改任何 libs/*.ts 后必跑
 node --experimental-strip-types scripts/test_v240.mjs
-# 健康样例：末行输出 "🎉 28 通过 / 0 失败"（用例数只增不减；失败=改代码，不是改测试）
+# 健康样例：末行输出 "🎉 32 通过 / 0 失败"（用例数只增不减；失败=改代码，不是改测试）
 
 # 构建+发布走 javis:app-developer skill 流程（TSX → .build/panels/console.js → dist zip → 发布）
 # 发布后必跑防"发布≠绑定"：bash scripts/bind_and_verify.sh <appId>
@@ -28,4 +28,4 @@ node --experimental-strip-types scripts/test_v240.mjs
 - `src/libs/engine.ts` 八门/沙盘/发布publish/导入importFromDsl/沿袭inheritLedger/待审卡PendingCard
 - `src/views/Studio.tsx` 画布（撤销栈=变更前快照，AI批量落图=一次快照）
 - `src/views/StudioCopilot.tsx` 共创侧栏（三通道/plan-build/决策卡/台账三通道沉淀）
-- `Studio.tsx FlowStrip` 流程脊信图（SVG节点×产物信息流×三闸徽标）
+- `Studio.tsx FlowEditor` 流程编排模块（可编辑节点链×检视器×自建CX节点×重排；st.custom自建工序+st.meta元数据覆盖随DSL固化）

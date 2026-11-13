@@ -2,7 +2,7 @@
 // 运行：node --experimental-strip-types scripts/test_v230.mjs
 import assert from 'node:assert/strict';
 import { emitDsl, parseDsl, buildSnapshot } from '../src/libs/dsl.ts';
-import { newState, validate, publish, importFromDsl, inheritLedger, stationBind, SCENARIOS, buildManifest } from '../src/libs/engine.ts';
+import { newState, validate, simulate, publish, importFromDsl, inheritLedger, stationBind, wfInfo, SCENARIOS, buildManifest } from '../src/libs/engine.ts';
 import { ruleTranslate, parseValidate, applySteps, vaccines } from '../src/libs/copilot.ts';
 
 let pass = 0, fail = 0;
@@ -176,13 +176,13 @@ t('F3 沿袭台账→复刻终态', () => {
 });
 
 // ---- G. applySteps ----
-t('G1 批量应用：建站+绑定+一次返回变更清单', () => {
+t('G1 批量应用：建站保持插入序+绑定生效（v2.5行为变更：不再按注册表强排序）', () => {
   const st = newState();
   const r = applySteps(st, [
     { kind: 'addStation', ids: ['S3', 'S1'] },
     { kind: 'bind', sid: 'S3', slot: 'seat', assetId: 'qc-auditor' },
   ], 'test');
-  assert.deepEqual(st.stations, ['S1', 'S3']); // 脊柱序自动排序
+  assert.deepEqual(st.stations, ['S3', 'S1']); // 插入顺序=流程顺序
   assert.ok(st.bind.S3.seats.includes('qc-auditor'));
   assert.equal(r.applied.length, 2);
 });
@@ -191,6 +191,48 @@ t('G2 publish 永远 deferred（needsApproval）', () => {
   const r = applySteps(st, [{ kind: 'publish' }], 'test');
   assert.equal(r.deferred[0].reason, 'needsApproval');
   assert.equal(st.status !== 'published', true);
+});
+
+// ---- H. v2.5 流程编排模块：自建节点/元数据覆盖/DSL随包 ----
+t('H1 自建工序空五件套起步', () => {
+  assert.deepEqual(stationBind('CX-9'), { seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: '中' });
+});
+t('H2 自建节点+元数据覆盖全链不崩（validate/simulate/manifest）', () => {
+  const st = greenState();
+  st.custom = { 'CX-1': { id: 'CX-1', name: '人工复核', outputs: '复核单', duration_min: 30 } };
+  st.meta = { S5: { name: '建模会审V2', outputs: '会审定稿V2' } };
+  st.stations.push('CX-1');
+  st.bind['CX-1'] = stationBind('CX-1');
+  const v = validate(st);
+  assert.ok(Array.isArray(v.gates) && v.gates.length === 8);
+  const sim = simulate(st);
+  assert.ok(sim.events.some(e => e.station === 'CX-1' && e.name === '人工复核'));
+  assert.ok(buildManifest(st).md.includes('建模会审V2'));
+  assert.equal(wfInfo(st, 'S5').name, '建模会审V2');
+  assert.equal(wfInfo(st, 'CX-1').outputs, '复核单');
+});
+t('H3 DSL 往返含 custom+meta（发布包可复原自建节点与覆盖）', () => {
+  const st = greenState();
+  st.custom = { 'CX-1': { id: 'CX-1', name: '人工复核', outputs: '复核单', duration_min: 30 } };
+  st.meta = { S5: { name: '建模会审V2', outputs: '会审定稿V2' } };
+  st.stations.push('CX-1');
+  st.bind['CX-1'] = { ...stationBind('CX-1'), seats: ['Mika'], tier: '重' };
+  const snap = buildSnapshot(st, { version: 1, at: '2026-11-13T00:00:00.000Z', status: 'published' }, { percent: 100, passed: 8 });
+  const back = parseDsl(emitDsl(snap));
+  assert.deepEqual(back, snap);
+  const target = newState();
+  const r = importFromDsl(target, emitDsl(snap));
+  assert.equal(r.ok, true);
+  assert.equal(target.custom['CX-1'].name, '人工复核');
+  assert.equal(wfInfo(target, 'CX-1').name, '人工复核');
+  assert.equal(wfInfo(target, 'S5').name, '建模会审V2');
+  assert.deepEqual(target.stations, st.stations);
+});
+t('H4 导入不含自建定义的CX节点→拒绝', () => {
+  const bad = 'dsl: "dgp-workflow/1"\nmeta:\n  task: "x"\n  status: "draft"\n  version: 1\n  publishedAt: null\n  md5: null\nparams:\n  tables: 1\n  domain: null\n  shards: 1\n  deadline: null\n  dbs: 1\nredlines: {}\ncustom: []\nstations:\n  - id: "CX-7"\n    name: "野节点"\n    outputs: ""\nbind: {}\ngates:\n  percent: 0\n  passed: 0\nmanifest:\n  seats: []\n  skills: []\n  knowledge: []\n  rules: []\n  tools: []\n  models: []\n';
+  const r = importFromDsl(newState(), bad);
+  assert.equal(r.ok, false);
+  assert.match(r.error, /不在自建工序表/);
 });
 
 console.log(`\n${fail === 0 ? '🎉' : '⚠️'} ${pass} 通过 / ${fail} 失败`);

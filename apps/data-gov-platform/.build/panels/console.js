@@ -145,7 +145,13 @@ var platform_default = {
   cpLedger: "platform_cpLedger",
   cpInputRow: "platform_cpInputRow",
   cpInp: "platform_cpInp",
-  cpSend: "platform_cpSend"
+  cpSend: "platform_cpSend",
+  feBox: "platform_feBox",
+  feRow: "platform_feRow",
+  feLabel: "platform_feLabel",
+  feInp: "platform_feInp",
+  feSel: "platform_feSel",
+  fePal: "platform_fePal"
 };
 
 // src/views/Dashboard.tsx
@@ -1954,7 +1960,8 @@ function buildSnapshot(st, o, gates) {
     meta: { task: st.task || null, status: o.status, version: o.version, publishedAt: o.status === "published" ? o.at : null, md5: null },
     params: { tables: st.params.tables, domain: st.params.domain, shards: st.params.shards, deadline: st.params.deadline, dbs: st.params.dbs },
     redlines: { ...st.redlines },
-    stations: st.stations.map((id) => ({ id, name: WF_MAP[id]?.name || id })),
+    stations: st.stations.map((id) => ({ id, name: wfInfo(st, id).name, outputs: wfInfo(st, id).outputs })),
+    custom: Object.values(st.custom || {}).map((c) => ({ id: c.id, name: c.name, outputs: c.outputs, duration_min: c.duration_min })),
     bind,
     gates: { percent: gates.percent, passed: gates.passed },
     manifest
@@ -1974,7 +1981,9 @@ function emitDsl(d) {
   L.push(d.stations.length ? "redlines:" : "redlines: {}");
   for (const k2 of Object.keys(d.redlines).sort()) L.push(`  ${q(k2)}: ${d.redlines[k2]}`);
   L.push(d.stations.length ? "stations:" : "stations: []");
-  for (const s of d.stations) L.push(`  - id: ${q(s.id)}`, `    name: ${q(s.name)}`);
+  for (const s of d.stations) L.push(`  - id: ${q(s.id)}`, `    name: ${q(s.name)}`, `    outputs: ${q(s.outputs)}`);
+  L.push(d.custom.length ? "custom:" : "custom: []");
+  for (const c of d.custom) L.push(`  - id: ${q(c.id)}`, `    name: ${q(c.name)}`, `    outputs: ${q(c.outputs)}`, `    duration_min: ${c.duration_min}`);
   L.push("bind:");
   for (const sid of Object.keys(d.bind).sort()) {
     const b = d.bind[sid];
@@ -2066,6 +2075,7 @@ function parseDsl(text) {
     return v.map((x) => ({ id: String(x.id), version: x.version === null || x.version === void 0 ? "" : String(x.version) }));
   };
   const stArr = Array.isArray(R.stations) ? R.stations : [];
+  const cuArr = Array.isArray(R.custom) ? R.custom : [];
   const bindIn = R.bind && typeof R.bind === "object" && !Array.isArray(R.bind) ? R.bind : {};
   const bind = {};
   for (const sid of Object.keys(bindIn)) {
@@ -2092,7 +2102,8 @@ function parseDsl(text) {
       dbs: Number(params.dbs || 1)
     },
     redlines,
-    stations: stArr.map((s) => ({ id: String(s.id), name: String(s.name) })),
+    stations: stArr.map((s) => ({ id: String(s.id), name: String(s.name || s.id), outputs: s.outputs === null || s.outputs === void 0 ? "" : String(s.outputs) })),
+    custom: cuArr.map((c) => ({ id: String(c.id), name: String(c.name || c.id), outputs: c.outputs === null || c.outputs === void 0 ? "" : String(c.outputs), duration_min: Number(c.duration_min || 45) })),
     bind,
     gates: { percent: Number(gates.percent || 0), passed: Number(gates.passed || 0) },
     manifest: {
@@ -2123,11 +2134,19 @@ function newState() {
     history: [],
     status: "draft",
     pub: null,
-    pending: []
+    pending: [],
+    custom: {},
+    meta: {}
   };
+}
+function wfInfo(st, sid) {
+  const base = WF_MAP[sid] || { ...st.custom?.[sid], id: sid, name: st.custom?.[sid]?.name || sid, seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: "\u4E2D", duration_min: st.custom?.[sid]?.duration_min ?? 45, outputs: st.custom?.[sid]?.outputs || "" };
+  const ov = st.meta?.[sid];
+  return ov?.name || ov?.outputs ? { ...base, name: ov.name || base.name, outputs: ov.outputs || base.outputs } : base;
 }
 function stationBind(sid) {
   const w = WF_MAP[sid];
+  if (!w) return { seats: [], skills: [], knowledge: [], rules: [], tools: [], tier: "\u4E2D" };
   return {
     seats: [...w.seats],
     skills: [...w.skills],
@@ -2152,7 +2171,7 @@ function validate(st) {
   const nosk = [], noas = [];
   for (const s of sel) {
     const b = st.bind[s];
-    if ((WF_MAP[s].skills || []).length && !(b?.skills || []).length) nosk.push(s);
+    if ((WF_MAP[s]?.skills || []).length && !(b?.skills || []).length) nosk.push(s);
     if (s === "S8" || s === "S9") {
       if (!hasAssert(b)) noas.push(s);
     }
@@ -2208,7 +2227,7 @@ function estimateWindow(st) {
   const parallel = Math.max(1, new Set(st.stations.flatMap((s) => st.bind[s]?.seats || [])).size);
   let rounds = 2 + dbs / 6;
   if (st.params.domain && st.params.domain !== "\u8DE8\u57DF") rounds *= 0.6;
-  const base = st.stations.reduce((a, s) => a + WF_MAP[s].duration_min, 0) / 60;
+  const base = st.stations.reduce((a, s) => a + wfInfo(st, s).duration_min, 0) / 60;
   const load = tables ? Math.max(1, tables / Math.max(1, shards) / 100) : 1;
   const flow = tables ? tables * 4 / 60 * Math.sqrt(rounds) / parallel : 0;
   return { rounds: Math.round(rounds * 10) / 10, parallel, total_h: Math.round((base * load + flow + 2) * 10) / 10 };
@@ -2232,7 +2251,7 @@ function simulate(st) {
   let clock = 0;
   const load = st.params.tables ? Math.max(1, st.params.tables / Math.max(1, st.params.shards) / 100) : 1;
   for (const s of st.stations) {
-    const w = WF_MAP[s];
+    const w = wfInfo(st, s);
     const dur = w.duration_min / 60 * load;
     events.push({ t: Math.round(clock * 10) / 10, station: s, name: w.name, dur_h: Math.round(dur * 10) / 10, seats: st.bind[s]?.seats || [], tier: st.bind[s]?.tier || "" });
     clock += dur;
@@ -2332,7 +2351,7 @@ function buildManifest(st) {
     "|---|---|---|---|---|---|---|---|"
   ];
   for (const s of st.stations) {
-    const b = st.bind[s] || {}, w = WF_MAP[s];
+    const b = st.bind[s] || {}, w = wfInfo(st, s);
     lines.push(`| ${s} ${w.name} | ${(b.seats || []).join(",") || "\u2014"} | ${b.tier || ""} | ${(b.skills || []).join(",") || "\u2014"} | ${(b.knowledge || []).map((k2) => `${k2.id}@${k2.version || "?"}`).join(";") || "\u2014"} | ${(b.rules || []).join(";") || "\u2014"} | ${(b.tools || []).join(",") || "\u2014"} | ${w.outputs} |`);
   }
   const md = lines.join("\n");
@@ -2395,7 +2414,8 @@ function importFromDsl(st, text) {
   } catch (e) {
     return { ok: false, error: e.message };
   }
-  for (const s of d.stations) if (!WF_MAP[s.id]) return { ok: false, error: `\u5DE5\u5E8F ${s.id} \u4E0D\u5728\u518C(S0-S12)` };
+  const customIds = new Set(d.custom.map((c) => c.id));
+  for (const s of d.stations) if (!WF_MAP[s.id] && !customIds.has(s.id)) return { ok: false, error: `\u5DE5\u5E8F ${s.id} \u4E0D\u5728\u518C(S0-S12)\u4E14\u4E0D\u5728\u81EA\u5EFA\u5DE5\u5E8F\u8868` };
   const bad = [];
   for (const [sid, b] of Object.entries(d.bind)) {
     (b.seats || []).forEach((x) => {
@@ -2417,6 +2437,10 @@ function importFromDsl(st, text) {
   st.redlines = { ...d.redlines };
   st.stations = d.stations.map((s) => s.id);
   st.bind = JSON.parse(JSON.stringify(d.bind));
+  st.custom = {};
+  for (const c of d.custom) st.custom[c.id] = { ...c };
+  st.meta = {};
+  for (const s of d.stations) st.meta[s.id] = { name: s.name, outputs: s.outputs };
   for (const s of st.stations) if (!st.bind[s]) st.bind[s] = stationBind(s);
   st.status = "draft";
   st.pub = null;
@@ -2447,8 +2471,6 @@ function askCard(title, options, body, source = "copilot") {
     schema: { kind: "choice", options: options.map((o) => ({ label: o, value: o })), allowCustom: true }
   };
 }
-var WF_ORDER = {};
-WORKFLOWS.forEach((w, i) => WF_ORDER[w.id] = i);
 var TOOL_IDS = new Set(TOOLS.map((t) => t.id));
 function resolveWfs(tok) {
   const t = tok.trim();
@@ -2512,9 +2534,9 @@ function paramsFrom(t) {
   }
   return o;
 }
-function ruleTranslate(text, ctx) {
+function ruleTranslate(text, ctx2) {
   const t = text.trim();
-  const planTone = ctx.mode === "plan" || /^(规划|计划|方案|思路|怎么做|先看看)/.test(t);
+  const planTone = ctx2.mode === "plan" || /^(规划|计划|方案|思路|怎么做|先看看)/.test(t);
   const done = (steps, summary, confidence = 0.95, warnings = []) => ({ mode: planTone ? "plan" : "build", steps, summary, brain: "rule", confidence, warnings });
   if (/^(帮助|help|你能做什么|\?|？)/.test(t)) {
     return done([], "\u6211\u662F\u7F16\u6392\u526F\u9A7E\uFF0C\u53EA\u8F6C\u8BD1\u4E0D\u51B3\u7B56\u3002\u53EF\u8BF4\uFF1A\n\xB7 \u5EFA\u4EFB\u52A1 \u7B2C9\u6279 300\u8868 \u57DF \u8DE8\u57DF \u6B7B\u7EBF 2026-11-20\n\xB7 \u52A0\u5DE5\u5E8F S3 S4 \uFF5C \u573A\u666F \u6302\u8F7D\u6279\n\xB7 \u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76 \uFF5C S6\u6362\u91CD\u6863\n\xB7 \u8DD1\u6C99\u76D8 \uFF5C \u67E5\u7F3A\u53E3 \uFF5C \u53D1\u5E03 \uFF5C \u6CBF\u88AD 3.0", 0.95);
@@ -2581,9 +2603,9 @@ function ruleTranslate(text, ctx) {
   if (/沙盘|模拟|试运行|跑一遍|跑一次/.test(t)) return done([{ kind: "simulate" }], "\u8FD0\u884C\u6C99\u76D8\uFF08\u7ED3\u679C\u5C06\u6309\u7AD9\u70B9\u56DE\u6D41\uFF09");
   if (/发布|上线/.test(t)) return done([{ kind: "publish" }], "\u8D77\u8349\u53D1\u5E03\u2014\u2014\u987B\u8FC7\u516B\u95E8\u5E76\u7ECF\u8BC4\u5BA1\u5361\u786E\u8BA4\uFF08\u53D1\u5E03\u2260\u7ED1\u5B9A\uFF0C\u843D\u5730\u4ECD\u8D70\u4E94\u6B65\u9632\u7EBF\uFF09");
   if (/^(查|看)?(状态|缺口|验证)/.test(t)) {
-    const v = validate(ctx.st);
+    const v = validate(ctx2.st);
     const bad = v.gates.filter((g2) => !g2.pass);
-    return done([], `${ctx.st.task || "(\u672A\u5EFA\u4EFB\u52A1)"} \uFF5C ${v.percent}%(${v.passed}/8)
+    return done([], `${ctx2.st.task || "(\u672A\u5EFA\u4EFB\u52A1)"} \uFF5C ${v.percent}%(${v.passed}/8)
 ` + (bad.length ? bad.map((g2) => `\u274C${g2.id} ${g2.name}: ${g2.detail}`).join("\n") : "\u5168\u7EFF \u2705"));
   }
   const tips = ["\u5EFA\u4EFB\u52A1 \u7B2C9\u6279 300\u8868 \u57DF \u8DE8\u57DF", "\u573A\u666F \u6302\u8F7D\u6279", "\u7ED9S6\u7ED1\u6280\u80FD \u5B9E\u4F53\u5408\u5E76", "\u8DD1\u6C99\u76D8", "\u53D1\u5E03"].filter((x) => x.slice(0, 2).split("").some((c) => t.includes(c)));
@@ -2609,15 +2631,15 @@ function vaccines(st, steps) {
   if (tables > 200 && st.stations.length > 0 && !hasS9) w.push(`\u26A0\u8D28\u68C0\u75AB\u82D7: ${tables}\u8868>200\uFF0C\u5DE5\u5E8F\u96C6\u5EFA\u8BAE\u542B S9 \u5168\u91CF\u8D28\u68C0\uFF08K19\uFF09`);
   return w;
 }
-function parseValidate(steps, ctx) {
+function parseValidate(steps, ctx2) {
   const errs = [];
-  const avail = new Set(ctx.st.stations);
+  const avail = new Set(ctx2.st.stations);
   const regOf = (slot, id) => slot === "seat" ? !!SEAT_MAP[id] : slot === "skill" ? !!SKILL_MAP[id] : slot === "know" ? !!KNOW_MAP[id] || id === "\u5B98\u65B9\u6A21\u677F\u539F\u4EF6" : TOOL_IDS.has(id);
   steps.forEach((s, i) => {
     const at = `\u7B2C${i + 1}\u6B65`;
     if (s.kind === "addStation") {
-      const bad = s.ids.filter((x) => !WF_MAP[x]);
-      if (bad.length) errs.push(`${at}: \u5DE5\u5E8F\u4E0D\u5728\u518C ${bad.join(",")}`);
+      const bad = s.ids.filter((x) => !WF_MAP[x] && !ctx2.st.custom?.[x]);
+      if (bad.length) errs.push(`${at}: \u5DE5\u5E8F\u4E0D\u5728\u518C(\u4E14\u975E\u81EA\u5EFA) ${bad.join(",")}`);
       s.ids.forEach((x) => avail.add(x));
     } else if (s.kind === "bind" || s.kind === "unbind" || s.kind === "setTier") {
       if (!avail.has(s.sid)) errs.push(`${at}: ${s.sid} \u4E0D\u5728\u753B\u5E03`);
@@ -2644,11 +2666,10 @@ function applySteps(st, steps, ws) {
         break;
       }
       case "addStation": {
-        const add = s.ids.filter((x) => WF_MAP[x] && !st.stations.includes(x));
+        const add = s.ids.filter((x) => (WF_MAP[x] || ctx.st.custom?.[x]) && !st.stations.includes(x));
         st.stations.push(...add);
         for (const x of add) ensureBind(x);
-        st.stations.sort((a, b) => (WF_ORDER[a] ?? 99) - (WF_ORDER[b] ?? 99));
-        if (add.length) applied.push(`+ \u5EFA\u7AD9 ${add.map((x) => `${x} ${WF_MAP[x].name}`).join("\u3001")}`);
+        if (add.length) applied.push(`+ \u5EFA\u7AD9 ${add.map((x) => `${x} ${wfInfo(st, x).name}`).join("\u3001")}`);
         st.status = "draft";
         break;
       }
@@ -2778,8 +2799,8 @@ function saveCfg(ws, cfg) {
   }
 }
 var maskKey = (k2) => !k2 ? "" : `${k2.slice(0, 3)}****${k2.slice(-4)}`;
-function sysPrompt(ctx) {
-  const st = ctx.st;
+function sysPrompt(ctx2) {
+  const st = ctx2.st;
   const bindDig = st.stations.map((s) => `${s}:${(st.bind[s]?.seats || []).join("/")}|${st.bind[s]?.tier || ""}`).join(" ");
   return [
     '\u4F60\u662F"\u6570\u636E\u5DE5\u4F5C\u53F0\xB7\u4EFB\u52A1\u4E2D\u5FC3"\u7684\u7F16\u6392\u526F\u9A7E\uFF0C\u53EA\u628A\u81EA\u7136\u8BED\u8A00\u8F6C\u8BD1\u4E3APlanStep\u8BA1\u5212\uFF08\u53EA\u8F6C\u8BD1\u4E0D\u51B3\u7B56\uFF0C\u7EDD\u4E0D\u76F4\u63A5\u6539\u72B6\u6001\uFF09\u3002',
@@ -2795,7 +2816,7 @@ function sysPrompt(ctx) {
     "## \u8BED\u6C14\u89C4\u5219\uFF1A\u7528\u6237\u53EA\u8981\u89C4\u5212/\u65B9\u6848/\u600E\u4E48\u505A\u2192mode=plan\uFF08\u53EA\u7ED9\u6B65\u9AA4\u6E05\u5355\uFF09\uFF1B\u660E\u786E\u6307\u4EE4\u2192mode=build\u3002\u8D44\u6E90\u4E00\u5F8B\u7528\u6CE8\u518C\u8868ID\u3002"
   ].join("\n");
 }
-async function llmTranslate(text, ctx, cfg) {
+async function llmTranslate(text, ctx2, cfg) {
   const call = async (msgs) => {
     const res = await fetch(cfg.endpoint, {
       method: "POST",
@@ -2814,18 +2835,18 @@ async function llmTranslate(text, ctx, cfg) {
     const o = JSON.parse(m[0]);
     if (!Array.isArray(o.steps)) throw new Error("steps\u4E0D\u662F\u6570\u7EC4");
     const steps = o.steps;
-    const errs = parseValidate(steps, ctx);
+    const errs = parseValidate(steps, ctx2);
     if (errs.length) throw new Error(`\u6821\u9A8C\u5931\u8D25: ${errs.join(";")}`);
     return {
-      mode: ctx.mode === "plan" ? "plan" : o.mode === "plan" ? "plan" : "build",
+      mode: ctx2.mode === "plan" ? "plan" : o.mode === "plan" ? "plan" : "build",
       steps,
       summary: String(o.summary || ""),
       brain: "llm",
       confidence: 0.9,
-      warnings: vaccines(ctx.st, steps)
+      warnings: vaccines(ctx2.st, steps)
     };
   };
-  const sys = sysPrompt(ctx);
+  const sys = sysPrompt(ctx2);
   try {
     return parseReply(await call([{ role: "system", content: sys }, { role: "user", content: text }]));
   } catch (e1) {
@@ -2838,17 +2859,17 @@ async function llmTranslate(text, ctx, cfg) {
     return parseReply(second);
   }
 }
-async function translate(text, ctx, cfg) {
+async function translate(text, ctx2, cfg) {
   if (cfg && cfg.endpoint) {
     try {
-      return await llmTranslate(text, ctx, cfg);
+      return await llmTranslate(text, ctx2, cfg);
     } catch (e) {
-      const r2 = ruleTranslate(text, ctx);
+      const r2 = ruleTranslate(text, ctx2);
       r2.fallbackNote = `LLM\u5927\u8111\u4E0D\u53EF\u7528\uFF08${e.message}\uFF09\uFF0C\u5DF2\u56DE\u9000\u5185\u7F6E\u8F6C\u8BD1\u5668`;
       return r2;
     }
   }
-  return ruleTranslate(text, ctx);
+  return ruleTranslate(text, ctx2);
 }
 
 // src/views/StudioCopilot.tsx
@@ -3276,39 +3297,117 @@ function confOf(st, sid) {
 }
 var confColor = (c) => c === "green" ? "#10b981" : c === "yellow" ? "#f59e0b" : "#ef4444";
 var FLOW_GATES = { S6: "\u95F8\u2460\u4E92\u8BC1", S9: "\u95F8\u2461\u62BD\u68C0", S10: "\u95F8\u2462\u7EC8\u5BA1" };
-function FlowStrip({ st, selSid, onSel }) {
-  const NW = 122, NH = 64, GAP = 64, PAD = 10, PILL = 58;
+var NW = 122;
+var NH = 64;
+var FGAP = 64;
+var FPAD = 10;
+var FPILL = 58;
+var nodeX = (i) => FPAD + FPILL + FGAP + i * (NW + FGAP);
+var cut = (s, n) => s.length > n ? s.slice(0, n) + "\u2026" : s;
+function FlowEditor(props) {
+  var _a;
+  const { st, selSid, onSel, commit, onAdd, onAddCustom, onDel, onRestore, onMove } = props;
+  const [palOpen, setPalOpen] = useState7(false);
+  const [newName, setNewName] = useState7("");
   const nodes = st.stations;
-  const nodeX = (i) => PAD + PILL + GAP + i * (NW + GAP);
-  const endX = nodes.length ? nodeX(nodes.length - 1) + NW + GAP : PAD + PILL + GAP;
-  const totalW = endX + PILL + PAD;
-  const cut = (s, n) => s.length > n ? s.slice(0, n) + "\u2026" : s;
+  const sel = selSid && nodes.includes(selSid) ? selSid : null;
+  const isCustom = !!sel && !WORKFLOWS.find((x) => x.id === sel);
+  const w = sel ? wfInfo(st, sel) : null;
+  const b = sel ? (_a = st.bind)[sel] || (_a[sel] = stationBind(sel)) : null;
+  const endX = nodes.length ? nodeX(nodes.length - 1) + NW + FGAP : FPAD + FPILL + FGAP;
+  const totalW = endX + FPILL + FPAD;
+  const setMetaField = (field, v) => {
+    if (!sel || !v.trim()) return;
+    if (isCustom) st.custom[sel] = { ...st.custom[sel], [field]: v };
+    else st.meta[sel] = { ...st.meta[sel] || {}, [field]: v };
+    commit();
+  };
+  const addAsset = (kind, id) => {
+    if (!b) return;
+    if (kind === "seat" && !b.seats.includes(id)) {
+      b.seats.push(id);
+      b.tier = b.seats.map((x) => SEAT_MAP[x]?.tier).filter(Boolean).join("\xD7") || b.tier;
+    }
+    if (kind === "skill" && !b.skills.includes(id)) b.skills.push(id);
+    if (kind === "know" && !b.knowledge.some((k2) => k2.id === id)) b.knowledge.push({ id, version: KNOW_MAP[id]?.version || "" });
+    if (kind === "tool" && !b.tools.includes(id)) b.tools.push(id);
+    commit();
+  };
+  const rmAsset = (kind, id) => {
+    if (!b) return;
+    if (kind === "seat") {
+      b.seats = b.seats.filter((x) => x !== id);
+      b.tier = b.seats.map((x) => SEAT_MAP[x]?.tier).filter(Boolean).join("\xD7");
+    }
+    if (kind === "skill") b.skills = b.skills.filter((x) => x !== id);
+    if (kind === "know") b.knowledge = b.knowledge.filter((k2) => k2.id !== id);
+    if (kind === "tool") b.tools = b.tools.filter((x) => x !== id);
+    commit();
+  };
+  const chipRow = (kind, label, all) => /* @__PURE__ */ jsxs7("div", { className: platform_default.feRow, children: [
+    /* @__PURE__ */ jsx7("span", { className: platform_default.feLabel, children: label }),
+    (kind === "seat" ? b.seats.map((x) => ({ id: x, t: x })) : kind === "skill" ? b.skills.map((x) => ({ id: x, t: SKILL_MAP[x]?.name || x })) : kind === "know" ? b.knowledge.map((k2) => ({ id: k2.id, t: `${k2.id}@${k2.version || "?"}` })) : b.tools.map((x) => ({ id: x, t: x }))).map((c) => /* @__PURE__ */ jsxs7("span", { className: platform_default.chipB, children: [
+      /* @__PURE__ */ jsx7("span", { children: cut(c.t, 12) }),
+      /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, style: { padding: "0 2px" }, onClick: () => rmAsset(kind, c.id), children: "\u2715" })
+    ] }, c.id)),
+    /* @__PURE__ */ jsxs7("select", { className: platform_default.feSel, value: "", onChange: (e) => {
+      if (e.target.value) addAsset(kind, e.target.value);
+    }, children: [
+      /* @__PURE__ */ jsx7("option", { value: "", children: "\uFF0B" }),
+      all.filter((x) => !(kind === "seat" ? b.seats : kind === "skill" ? b.skills : kind === "know" ? b.knowledge.map((k2) => k2.id) : b.tools).includes(x.id)).map((x) => /* @__PURE__ */ jsx7("option", { value: x.id, children: x.t }, x.id))
+    ] })
+  ] });
   return /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { padding: "8px 10px", flexShrink: 0 }, children: [
     /* @__PURE__ */ jsxs7("div", { className: platform_default.cardTitle, style: { marginBottom: 4, fontSize: 12 }, children: [
-      "\u{1F517} \u6D41\u7A0B\u810A\u4FE1\u56FE",
-      /* @__PURE__ */ jsx7("span", { className: platform_default.dim, style: { fontWeight: 400 }, children: "\u8282\u70B9=\u5DE5\u5E8F\uFF08\u8FB9\u6846=\u7F6E\u4FE1\u8272\uFF09\xB7 \u7EFF\u5B57=\u4EA7\u7269\u4FE1\u606F\u6D41 \xB7 \u60AC\u505C\u770B\u4E94\u4EF6\u5957 \xB7 \u70B9\u8282\u70B9\u8BBE\u4E3AAI\u4E0A\u4E0B\u6587" })
+      "\u{1F517} \u6D41\u7A0B\u7F16\u6392",
+      /* @__PURE__ */ jsx7("span", { className: platform_default.dim, style: { fontWeight: 400 }, children: "\u8282\u70B9\u53EF\u589E\u5220/\u91CD\u6392/\u7F16\u8F91\u5143\u6570\u636E \xB7 \u4E0E\u753B\u5E03\xB7\u516B\u95E8\xB7\u6C99\u76D8\xB7AI\u5171\u521B\u5B9E\u65F6\u8054\u52A8 \xB7 \u21A9\u64A4\u9500\u540C\u6808" }),
+      /* @__PURE__ */ jsxs7("span", { style: { marginLeft: "auto", position: "relative" }, children: [
+        /* @__PURE__ */ jsx7("button", { className: platform_default.qbtn, onClick: () => setPalOpen((v) => !v), children: "\uFF0B\u8282\u70B9" }),
+        palOpen ? /* @__PURE__ */ jsxs7("div", { className: platform_default.fePal, children: [
+          /* @__PURE__ */ jsxs7("div", { className: platform_default.dim, style: { fontSize: 10, padding: "3px 0" }, children: [
+            "\u63D2\u5165\u5230",
+            sel ? `\u300C${sel}\u300D\u4E4B\u540E` : "\u6D41\u7A0B\u672B\u5C3E"
+          ] }),
+          WORKFLOWS.filter((x) => !nodes.includes(x.id)).map((x) => /* @__PURE__ */ jsxs7("button", { className: platform_default.qbtn, style: { textAlign: "left" }, onClick: () => {
+            onAdd(x.id);
+            setPalOpen(false);
+          }, children: [
+            x.id,
+            " ",
+            x.name
+          ] }, x.id)),
+          /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 4, borderTop: "1px dashed #e2e8f0", paddingTop: 4, marginTop: 4 }, children: [
+            /* @__PURE__ */ jsx7("input", { className: platform_default.feInp, style: { flex: 1 }, placeholder: "\u81EA\u5EFA\u8282\u70B9\u540D\u2026", value: newName, onChange: (e) => setNewName(e.target.value) }),
+            /* @__PURE__ */ jsx7("button", { className: platform_default.qbtn, disabled: !newName.trim(), onClick: () => {
+              onAddCustom(newName.trim());
+              setNewName("");
+              setPalOpen(false);
+            }, children: "\uFF0B\u81EA\u5EFA" })
+          ] })
+        ] }) : null
+      ] })
     ] }),
-    !nodes.length ? /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 11, padding: "6px 0" }, children: "\u753B\u5E03\u4E3A\u7A7A\u2014\u2014\u5EFA\u7AD9\u540E\u6B64\u5904\u663E\u793A\u8282\u70B9\u94FE\u8DEF\u4E0E\u4EA7\u7269\u4FE1\u606F\u6D41" }) : /* @__PURE__ */ jsx7("div", { className: platform_default.scroll, style: { overflowX: "auto" }, children: /* @__PURE__ */ jsxs7("svg", { width: totalW, height: 96, style: { display: "block" }, children: [
+    !nodes.length ? /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 11, padding: "6px 0" }, children: "\u6D41\u7A0B\u4E3A\u7A7A\u2014\u2014\u70B9\u300C\uFF0B\u8282\u70B9\u300D\u6DFB\u52A0\u5DE5\u5E8F\u6216\u81EA\u5EFA\u8282\u70B9" }) : /* @__PURE__ */ jsx7("div", { className: platform_default.scroll, style: { overflowX: "auto" }, children: /* @__PURE__ */ jsxs7("svg", { width: totalW, height: 96, style: { display: "block" }, children: [
       /* @__PURE__ */ jsx7("defs", { children: /* @__PURE__ */ jsx7("marker", { id: "fl-arrow", markerWidth: "7", markerHeight: "7", refX: "6", refY: "3", orient: "auto", children: /* @__PURE__ */ jsx7("polygon", { points: "0 0, 7 3, 0 6", fill: "#94a3b8" }) }) }),
       /* @__PURE__ */ jsxs7("g", { children: [
         /* @__PURE__ */ jsx7("title", { children: "\u5165\u53E3\u4E09\u8DEF\uFF1A@Mika \u5206\u62E3 / Autopilot \u5B9A\u65F6\u5EFA\u5355 / \u770B\u677F\u54E8\u5175\u50AC\u529E" }),
-        /* @__PURE__ */ jsx7("rect", { x: PAD, y: 30, width: PILL, height: 24, rx: 12, fill: "#f1f5f9", stroke: "#cbd5e1" }),
-        /* @__PURE__ */ jsx7("text", { x: PAD + PILL / 2, y: 45, textAnchor: "middle", fontSize: 9.5, fill: "#475569", children: "\u5165\u53E3\u4E09\u8DEF" })
+        /* @__PURE__ */ jsx7("rect", { x: FPAD, y: 30, width: FPILL, height: 24, rx: 12, fill: "#f1f5f9", stroke: "#cbd5e1" }),
+        /* @__PURE__ */ jsx7("text", { x: FPAD + FPILL / 2, y: 45, textAnchor: "middle", fontSize: 9.5, fill: "#475569", children: "\u5165\u53E3\u4E09\u8DEF" })
       ] }),
-      /* @__PURE__ */ jsx7("line", { x1: PAD + PILL, y1: 42, x2: nodeX(0), y2: 42, stroke: "#94a3b8", strokeWidth: 1.2, markerEnd: "url(#fl-arrow)" }),
+      /* @__PURE__ */ jsx7("line", { x1: FPAD + FPILL, y1: 42, x2: nodeX(0), y2: 42, stroke: "#94a3b8", strokeWidth: 1.2, markerEnd: "url(#fl-arrow)" }),
       nodes.map((sid, i) => {
-        const w0 = WORKFLOWS.find((x) => x.id === sid);
-        const b = st.bind[sid];
+        const w0 = wfInfo(st, sid);
+        const bb = st.bind[sid];
         const cf = confOf(st, sid);
         const nx = nodeX(i);
-        const isSel = selSid === sid;
+        const isSel = sel === sid;
         const tip = [
           `${sid} ${w0.name}`,
-          `\u5E2D\u4F4D\uFF1A${(b?.seats || []).join(",") || "\u2014"}\uFF08${b?.tier || "\u2014"}\u6863\uFF09`,
-          `\u6280\u80FD\uFF1A${(b?.skills || []).join(",") || "\u2014"}`,
-          `\u77E5\u8BC6\uFF1A${(b?.knowledge || []).map((k2) => `${k2.id}@${k2.version || "?"}`).join(";") || "\u2014"}`,
-          `\u5DE5\u5177\uFF1A${(b?.tools || []).join(",") || "\u2014"}`,
-          `\u89C4\u5219\u951A\uFF1A${(b?.rules || []).slice(0, 3).join(";") || "\u2014"}`,
+          `\u5E2D\u4F4D\uFF1A${(bb?.seats || []).join(",") || "\u2014"}\uFF08${bb?.tier || "\u2014"}\u6863\uFF09`,
+          `\u6280\u80FD\uFF1A${(bb?.skills || []).join(",") || "\u2014"}`,
+          `\u77E5\u8BC6\uFF1A${(bb?.knowledge || []).map((k2) => `${k2.id}@${k2.version || "?"}`).join(";") || "\u2014"}`,
+          `\u5DE5\u5177\uFF1A${(bb?.tools || []).join(",") || "\u2014"}`,
+          `\u89C4\u5219\u951A\uFF1A${(bb?.rules || []).slice(0, 3).join(";") || "\u2014"}`,
           `\u4EA7\u7269\uFF1A${w0.outputs}`
         ].join("\n");
         const arrow = i < nodes.length - 1 ? (() => {
@@ -3318,7 +3417,7 @@ function FlowStrip({ st, selSid, onSel }) {
             /* @__PURE__ */ jsx7("text", { x: (ax1 + ax2) / 2, y: 34, textAnchor: "middle", fontSize: 8.5, fill: "#059669", children: cut(w0.outputs, 8) })
           ] });
         })() : null;
-        return /* @__PURE__ */ jsxs7("g", { onClick: () => onSel(sid), style: { cursor: "pointer" }, children: [
+        return /* @__PURE__ */ jsxs7("g", { onClick: () => onSel(isSel ? null : sid), style: { cursor: "pointer" }, children: [
           /* @__PURE__ */ jsx7("title", { children: tip }),
           FLOW_GATES[sid] ? /* @__PURE__ */ jsxs7("g", { children: [
             /* @__PURE__ */ jsx7("rect", { x: nx + NW / 2 - 27, y: 2, width: 54, height: 14, rx: 7, fill: "#ecfdf5", stroke: "#a7f3d0" }),
@@ -3332,19 +3431,19 @@ function FlowStrip({ st, selSid, onSel }) {
             cut(w0.name, 5)
           ] }),
           /* @__PURE__ */ jsxs7("text", { x: nx + 8, y: 51, fontSize: 9, fill: "#64748b", children: [
-            cut((b?.seats || [])[0] || "\u672A\u914D\u5E2D", 14),
+            cut((bb?.seats || [])[0] || "\u672A\u914D\u5E2D", 14),
             " \xB7 ",
-            b?.tier || "\u2014"
+            bb?.tier || "\u2014"
           ] }),
           /* @__PURE__ */ jsxs7("text", { x: nx + 8, y: 64, fontSize: 8.5, fill: "#94a3b8", children: [
             "\u6280",
-            (b?.skills || []).length,
+            (bb?.skills || []).length,
             " \u77E5",
-            (b?.knowledge || []).length,
+            (bb?.knowledge || []).length,
             " \u5DE5",
-            (b?.tools || []).length,
+            (bb?.tools || []).length,
             " \u89C4",
-            (b?.rules || []).length,
+            (bb?.rules || []).length,
             " \uFF5C ",
             cut(w0.outputs, 6)
           ] }),
@@ -3352,18 +3451,66 @@ function FlowStrip({ st, selSid, onSel }) {
         ] }, sid);
       }),
       /* @__PURE__ */ jsxs7("g", { children: [
-        /* @__PURE__ */ jsx7("line", { x1: endX - GAP, y1: 42, x2: endX, y2: 42, stroke: "#94a3b8", strokeWidth: 1.2, markerEnd: "url(#fl-arrow)" }),
-        /* @__PURE__ */ jsx7("text", { x: endX - GAP / 2, y: 34, textAnchor: "middle", fontSize: 8.5, fill: "#059669", children: cut(WORKFLOWS.find((x) => x.id === nodes[nodes.length - 1])?.outputs || "\u4EA4\u4ED8\u5305", 8) })
+        /* @__PURE__ */ jsx7("line", { x1: endX - FGAP, y1: 42, x2: endX, y2: 42, stroke: "#94a3b8", strokeWidth: 1.2, markerEnd: "url(#fl-arrow)" }),
+        /* @__PURE__ */ jsx7("text", { x: endX - FGAP / 2, y: 34, textAnchor: "middle", fontSize: 8.5, fill: "#059669", children: cut(wfInfo(st, nodes[nodes.length - 1]).outputs || "\u4EA4\u4ED8\u5305", 8) })
       ] }),
-      /* @__PURE__ */ jsx7("rect", { x: endX, y: 30, width: PILL, height: 24, rx: 12, fill: "#ecfdf5", stroke: "#a7f3d0" }),
-      /* @__PURE__ */ jsx7("text", { x: endX + PILL / 2, y: 45, textAnchor: "middle", fontSize: 9.5, fill: "#047857", children: "\u53D1\u5E03\u4EA4\u4ED8" })
-    ] }) })
+      /* @__PURE__ */ jsx7("rect", { x: endX, y: 30, width: FPILL, height: 24, rx: 12, fill: "#ecfdf5", stroke: "#a7f3d0" }),
+      /* @__PURE__ */ jsx7("text", { x: endX + FPILL / 2, y: 45, textAnchor: "middle", fontSize: 9.5, fill: "#047857", children: "\u53D1\u5E03\u4EA4\u4ED8" })
+    ] }) }),
+    sel && w && b ? /* @__PURE__ */ jsxs7("div", { className: platform_default.feBox, children: [
+      /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 5, alignItems: "center", marginBottom: 5 }, children: [
+        /* @__PURE__ */ jsxs7("b", { style: { fontSize: 12 }, children: [
+          sel,
+          " \xB7 \u5143\u6570\u636E\u7F16\u8F91"
+        ] }),
+        /* @__PURE__ */ jsx7("span", { className: platform_default.dim, style: { fontSize: 10 }, children: isCustom ? "\u81EA\u5EFA\u8282\u70B9" : "\u5185\u7F6E\u5DE5\u5E8F\uFF08\u7F16\u8F91\u5B58\u8986\u76D6\uFF0C\u27F2\u8FD8\u539F\u9ED8\u8BA4\uFF09" }),
+        /* @__PURE__ */ jsxs7("span", { style: { marginLeft: "auto", display: "flex", gap: 3 }, children: [
+          /* @__PURE__ */ jsx7("button", { className: platform_default.qbtn, title: "\u524D\u79FB", onClick: () => onMove(sel, -1), children: "\u25C0" }),
+          /* @__PURE__ */ jsx7("button", { className: platform_default.qbtn, title: "\u540E\u79FB", onClick: () => onMove(sel, 1), children: "\u25B6" }),
+          !isCustom ? /* @__PURE__ */ jsx7("button", { className: platform_default.qbtn, title: "\u8FD8\u539F\u9ED8\u8BA4\u4E94\u4EF6\u5957", onClick: () => onRestore(sel), children: "\u27F2" }) : null,
+          /* @__PURE__ */ jsx7("button", { className: platform_default.qbtn, title: "\u5220\u9664\u8282\u70B9", onClick: () => {
+            onDel(sel);
+            onSel(null);
+          }, children: "\u2715\u5220" }),
+          /* @__PURE__ */ jsx7("button", { className: platform_default.qbtn, title: "\u6536\u8D77\u68C0\u89C6\u5668", onClick: () => onSel(null), children: "\u6536\u8D77" })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.feRow, children: [
+        /* @__PURE__ */ jsx7("span", { className: platform_default.feLabel, children: "\u540D\u79F0" }),
+        /* @__PURE__ */ jsx7("input", { className: platform_default.feInp, style: { width: 150 }, defaultValue: w.name, onBlur: (e) => setMetaField("name", e.target.value) }, `n-${sel}-${w.name}`),
+        /* @__PURE__ */ jsx7("span", { className: platform_default.feLabel, children: "\u4EA7\u7269" }),
+        /* @__PURE__ */ jsx7("input", { className: platform_default.feInp, style: { width: 150 }, defaultValue: w.outputs, placeholder: "\u2192 \u4E0B\u6E38\u7684\u4FE1\u606F\u6D41", onBlur: (e) => setMetaField("outputs", e.target.value) }, `o-${sel}-${w.outputs}`),
+        /* @__PURE__ */ jsx7("span", { className: platform_default.feLabel, children: "\u6863\u4F4D" }),
+        /* @__PURE__ */ jsx7("select", { className: platform_default.feSel, value: b.tier.includes("\u91CD") ? "\u91CD" : b.tier.includes("\u7701") ? "\u7701" : "\u4E2D", onChange: (e) => {
+          b.tier = e.target.value;
+          commit();
+        }, children: ["\u91CD", "\u4E2D", "\u7701"].map((x) => /* @__PURE__ */ jsx7("option", { value: x, children: x }, x)) })
+      ] }),
+      chipRow("seat", "\u5E2D\u4F4D", SEATS.map((x) => ({ id: x.id, t: `${x.id} ${x.name}` }))),
+      chipRow("skill", "\u6280\u80FD", SKILLS.map((x) => ({ id: x.id, t: x.name }))),
+      chipRow("know", "\u77E5\u8BC6", KNOWS.map((x) => ({ id: x.id, t: `${x.id}@${x.version}` }))),
+      chipRow("tool", "\u5DE5\u5177", TOOLS.map((x) => ({ id: x.id, t: `${x.id} ${x.name}` }))),
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.feRow, children: [
+        /* @__PURE__ */ jsx7("span", { className: platform_default.feLabel, children: "\u89C4\u5219\u951A" }),
+        /* @__PURE__ */ jsx7(
+          "input",
+          {
+            className: platform_default.feInp,
+            style: { flex: 1 },
+            defaultValue: (b.rules || []).join(", "),
+            placeholder: "\u9017\u53F7\u5206\u9694\uFF0C\u5982 SP1, AS-01",
+            onBlur: (e) => {
+              b.rules = e.target.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+              commit();
+            }
+          },
+          `r-${sel}-${(b.rules || []).join(",")}`
+        )
+      ] })
+    ] }) : null
   ] });
 }
-var defaultBind = (sid) => {
-  const w = WORKFLOWS.find((x) => x.id === sid);
-  return { seats: [...w.seats], skills: [...w.skills], knowledge: w.knowledge.map((k2) => ({ ...k2 })), rules: [...w.rules], tools: [...w.tools], tier: w.tier };
-};
+var defaultBind = (sid) => stationBind(sid);
 function Studio({ workspaceId }) {
   const KEY = `dgp-studio-${workspaceId || "default"}`;
   const stRef = useRef2(newState());
@@ -3420,11 +3567,27 @@ function Studio({ workspaceId }) {
   const est = estimateWindow(st);
   const addStation = (sid) => {
     if (WORKFLOWS.find((w) => w.id === sid) && !st.stations.includes(sid)) {
-      st.stations.push(sid);
-      st.stations.sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+      const at = selSid && st.stations.includes(selSid) ? st.stations.indexOf(selSid) + 1 : st.stations.length;
+      st.stations.splice(at, 0, sid);
       st.bind[sid] = defaultBind(sid);
       commit();
     }
+  };
+  const addCustomNode = (name) => {
+    let n = 1;
+    while (st.custom && st.custom[`CX-${n}`]) n++;
+    const id = `CX-${n}`;
+    (st.custom = st.custom || {})[id] = { id, name, outputs: "\u5F85\u5B9A\u4EA7\u7269", duration_min: 45 };
+    const at = selSid && st.stations.includes(selSid) ? st.stations.indexOf(selSid) + 1 : st.stations.length;
+    st.stations.splice(at, 0, id);
+    st.bind[id] = stationBind(id);
+    commit();
+  };
+  const moveStation = (sid, dir) => {
+    const i = st.stations.indexOf(sid), j = i + dir;
+    if (i < 0 || j < 0 || j >= st.stations.length) return;
+    [st.stations[i], st.stations[j]] = [st.stations[j], st.stations[i]];
+    commit();
   };
   const delStation = (sid) => {
     st.stations = st.stations.filter((x) => x !== sid);
@@ -3690,7 +3853,7 @@ function Studio({ workspaceId }) {
             if (e.target === e.currentTarget) setPicked(null);
           },
           children: st.stations.length === 0 ? /* @__PURE__ */ jsx7("div", { className: platform_default.canvasEmpty, children: "\u753B\u5E03\u4E3A\u7A7A \u2014\u2014 \u5355\u51FB\u5DE6\u4FA7\u4EFB\u4E00\u5DE5\u5E8F\u5361\u7ACB\u5373\u5EFA\u7AD9\uFF08\u6216\u62D6\u5165\u6B64\u5904\uFF09" }) : st.stations.map((sid, i) => {
-            const w = WORKFLOWS.find((x) => x.id === sid);
+            const w = wfInfo(st, sid);
             const b = st.bind[sid];
             const cf = confOf(st, sid);
             return /* @__PURE__ */ jsxs7(
@@ -3758,7 +3921,20 @@ function Studio({ workspaceId }) {
           })
         }
       ),
-      /* @__PURE__ */ jsx7(FlowStrip, { st, selSid, onSel: setSelSid })
+      /* @__PURE__ */ jsx7(
+        FlowEditor,
+        {
+          st,
+          selSid,
+          onSel: setSelSid,
+          commit: () => commit(),
+          onAdd: addStation,
+          onAddCustom: addCustomNode,
+          onDel: delStation,
+          onRestore: restoreStation,
+          onMove: moveStation
+        }
+      )
     ] }),
     /* @__PURE__ */ jsxs7("div", { className: `${platform_default.scroll}`, style: { overflowY: "auto", display: "flex", flexDirection: "column", gap: 10 }, children: [
       /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { padding: 10 }, children: [

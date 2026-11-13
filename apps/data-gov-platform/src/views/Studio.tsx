@@ -1,7 +1,7 @@
 // Studio.tsx — 任务中心（拖拽可视化编排画布）v2：十项交互重做
 import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from '../libs/platform.module.css';
-import { OrchState, newState, validate, simulate, estimateWindow, buildManifest, buildPublishCmds, SCENARIOS } from '../libs/engine';
+import { OrchState, newState, validate, simulate, estimateWindow, buildManifest, buildPublishCmds, SCENARIOS, stationBind, wfInfo } from '../libs/engine';
 import { SEATS, SKILLS, KNOWS, TOOLS, WORKFLOWS, SEAT_MAP, SKILL_MAP, KNOW_MAP, DOMAINS } from '../libs/elements';
 import StudioCopilot from './StudioCopilot';
 
@@ -22,22 +22,91 @@ function confOf(st: OrchState, sid: string): { c: 'green' | 'yellow' | 'red'; la
 }
 const confColor = (c: string) => c === 'green' ? '#10b981' : c === 'yellow' ? '#f59e0b' : '#ef4444';
 
-// ---- v2.4.1: 流程脊信图（节点×产物信息流直观视图，画布下方） ----
+// ---- v2.5: 流程编排模块（可编辑：增删节点/自建节点/重排/元数据全字段编辑，与画布·八门·沙盘·AI共创共用同一状态源联动） ----
 const FLOW_GATES: Record<string, string> = { S6: '闸①互证', S9: '闸②抽检', S10: '闸③终审' }; // 出处：编排链路三道质量闸
-function FlowStrip({ st, selSid, onSel }: { st: OrchState; selSid: string | null; onSel: (sid: string) => void }) {
-  const NW = 122, NH = 64, GAP = 64, PAD = 10, PILL = 58;
+const NW = 122, NH = 64, FGAP = 64, FPAD = 10, FPILL = 58;
+const nodeX = (i: number) => FPAD + FPILL + FGAP + i * (NW + FGAP);
+const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '…' : s);
+
+function FlowEditor(props: {
+  st: OrchState; selSid: string | null; onSel: (sid: string | null) => void; commit: () => void;
+  onAdd: (sid: string) => void; onAddCustom: (name: string) => void; onDel: (sid: string) => void;
+  onRestore: (sid: string) => void; onMove: (sid: string, dir: -1 | 1) => void;
+}) {
+  const { st, selSid, onSel, commit, onAdd, onAddCustom, onDel, onRestore, onMove } = props;
+  const [palOpen, setPalOpen] = useState(false);
+  const [newName, setNewName] = useState('');
   const nodes = st.stations;
-  const nodeX = (i: number) => PAD + PILL + GAP + i * (NW + GAP);
-  const endX = nodes.length ? nodeX(nodes.length - 1) + NW + GAP : PAD + PILL + GAP;
-  const totalW = endX + PILL + PAD;
-  const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n) + '…' : s);
+  const sel = selSid && nodes.includes(selSid) ? selSid : null;
+  const isCustom = !!sel && !WORKFLOWS.find(x => x.id === sel);
+  const w = sel ? wfInfo(st, sel) : null;
+  const b = sel ? (st.bind[sel] ||= stationBind(sel)) : null;
+  const endX = nodes.length ? nodeX(nodes.length - 1) + NW + FGAP : FPAD + FPILL + FGAP;
+  const totalW = endX + FPILL + FPAD;
+
+  const setMetaField = (field: 'name' | 'outputs', v: string) => {
+    if (!sel || !v.trim()) return;
+    if (isCustom) st.custom[sel] = { ...st.custom[sel], [field]: v };
+    else st.meta[sel] = { ...(st.meta[sel] || {}), [field]: v };
+    commit();
+  };
+  const addAsset = (kind: Kind, id: string) => {
+    if (!b) return;
+    if (kind === 'seat' && !b.seats.includes(id)) { b.seats.push(id); b.tier = b.seats.map(x => SEAT_MAP[x]?.tier).filter(Boolean).join('×') || b.tier; }
+    if (kind === 'skill' && !b.skills.includes(id)) b.skills.push(id);
+    if (kind === 'know' && !b.knowledge.some(k => k.id === id)) b.knowledge.push({ id, version: KNOW_MAP[id]?.version || '' });
+    if (kind === 'tool' && !b.tools.includes(id)) b.tools.push(id);
+    commit();
+  };
+  const rmAsset = (kind: Kind, id: string) => {
+    if (!b) return;
+    if (kind === 'seat') { b.seats = b.seats.filter(x => x !== id); b.tier = b.seats.map(x => SEAT_MAP[x]?.tier).filter(Boolean).join('×'); }
+    if (kind === 'skill') b.skills = b.skills.filter(x => x !== id);
+    if (kind === 'know') b.knowledge = b.knowledge.filter(k => k.id !== id);
+    if (kind === 'tool') b.tools = b.tools.filter(x => x !== id);
+    commit();
+  };
+  const chipRow = (kind: Kind, label: string, all: { id: string; t: string }[]) => (
+    <div className={styles.feRow}>
+      <span className={styles.feLabel}>{label}</span>
+      {(kind === 'seat' ? b!.seats.map(x => ({ id: x, t: x }))
+        : kind === 'skill' ? b!.skills.map(x => ({ id: x, t: SKILL_MAP[x]?.name || x }))
+          : kind === 'know' ? b!.knowledge.map(k => ({ id: k.id, t: `${k.id}@${k.version || '?'}` }))
+            : b!.tools.map(x => ({ id: x, t: x }))).map(c => (
+        <span key={c.id} className={styles.chipB}>
+          <span>{cut(c.t, 12)}</span>
+          <button className={styles.xbtn} style={{ padding: '0 2px' }} onClick={() => rmAsset(kind, c.id)}>✕</button>
+        </span>
+      ))}
+      <select className={styles.feSel} value="" onChange={e => { if (e.target.value) addAsset(kind, e.target.value); }}>
+        <option value="">＋</option>
+        {all.filter(x => !(kind === 'seat' ? b!.seats : kind === 'skill' ? b!.skills : kind === 'know' ? b!.knowledge.map(k => k.id) : b!.tools).includes(x.id)).map(x => <option key={x.id} value={x.id}>{x.t}</option>)}
+      </select>
+    </div>
+  );
+
   return (
     <div className={styles.card} style={{ padding: '8px 10px', flexShrink: 0 }}>
-      <div className={styles.cardTitle} style={{ marginBottom: 4, fontSize: 12 }}>🔗 流程脊信图
-        <span className={styles.dim} style={{ fontWeight: 400 }}>节点=工序（边框=置信色）· 绿字=产物信息流 · 悬停看五件套 · 点节点设为AI上下文</span>
+      <div className={styles.cardTitle} style={{ marginBottom: 4, fontSize: 12 }}>🔗 流程编排
+        <span className={styles.dim} style={{ fontWeight: 400 }}>节点可增删/重排/编辑元数据 · 与画布·八门·沙盘·AI共创实时联动 · ↩撤销同栈</span>
+        <span style={{ marginLeft: 'auto', position: 'relative' }}>
+          <button className={styles.qbtn} onClick={() => setPalOpen(v => !v)}>＋节点</button>
+          {palOpen ? (
+            <div className={styles.fePal}>
+              <div className={styles.dim} style={{ fontSize: 10, padding: '3px 0' }}>插入到{sel ? `「${sel}」之后` : '流程末尾'}</div>
+              {WORKFLOWS.filter(x => !nodes.includes(x.id)).map(x => (
+                <button key={x.id} className={styles.qbtn} style={{ textAlign: 'left' }} onClick={() => { onAdd(x.id); setPalOpen(false); }}>{x.id} {x.name}</button>
+              ))}
+              <div style={{ display: 'flex', gap: 4, borderTop: '1px dashed #e2e8f0', paddingTop: 4, marginTop: 4 }}>
+                <input className={styles.feInp} style={{ flex: 1 }} placeholder="自建节点名…" value={newName} onChange={e => setNewName(e.target.value)} />
+                <button className={styles.qbtn} disabled={!newName.trim()} onClick={() => { onAddCustom(newName.trim()); setNewName(''); setPalOpen(false); }}>＋自建</button>
+              </div>
+            </div>
+          ) : null}
+        </span>
       </div>
       {!nodes.length ? (
-        <div className={styles.dim} style={{ fontSize: 11, padding: '6px 0' }}>画布为空——建站后此处显示节点链路与产物信息流</div>
+        <div className={styles.dim} style={{ fontSize: 11, padding: '6px 0' }}>流程为空——点「＋节点」添加工序或自建节点</div>
       ) : (
         <div className={styles.scroll} style={{ overflowX: 'auto' }}>
           <svg width={totalW} height={96} style={{ display: 'block' }}>
@@ -45,19 +114,19 @@ function FlowStrip({ st, selSid, onSel }: { st: OrchState; selSid: string | null
               <marker id="fl-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><polygon points="0 0, 7 3, 0 6" fill="#94a3b8" /></marker>
             </defs>
             <g><title>入口三路：@Mika 分拣 / Autopilot 定时建单 / 看板哨兵催办</title>
-              <rect x={PAD} y={30} width={PILL} height={24} rx={12} fill="#f1f5f9" stroke="#cbd5e1" />
-              <text x={PAD + PILL / 2} y={45} textAnchor="middle" fontSize={9.5} fill="#475569">入口三路</text>
+              <rect x={FPAD} y={30} width={FPILL} height={24} rx={12} fill="#f1f5f9" stroke="#cbd5e1" />
+              <text x={FPAD + FPILL / 2} y={45} textAnchor="middle" fontSize={9.5} fill="#475569">入口三路</text>
             </g>
-            <line x1={PAD + PILL} y1={42} x2={nodeX(0)} y2={42} stroke="#94a3b8" strokeWidth={1.2} markerEnd="url(#fl-arrow)" />
+            <line x1={FPAD + FPILL} y1={42} x2={nodeX(0)} y2={42} stroke="#94a3b8" strokeWidth={1.2} markerEnd="url(#fl-arrow)" />
             {nodes.map((sid, i) => {
-              const w0 = WORKFLOWS.find(x => x.id === sid)!;
-              const b = st.bind[sid]; const cf = confOf(st, sid);
-              const nx = nodeX(i); const isSel = selSid === sid;
+              const w0 = wfInfo(st, sid);
+              const bb = st.bind[sid]; const cf = confOf(st, sid);
+              const nx = nodeX(i); const isSel = sel === sid;
               const tip = [
-                `${sid} ${w0.name}`, `席位：${(b?.seats || []).join(',') || '—'}（${b?.tier || '—'}档）`,
-                `技能：${(b?.skills || []).join(',') || '—'}`,
-                `知识：${(b?.knowledge || []).map(k => `${k.id}@${k.version || '?'}`).join(';') || '—'}`,
-                `工具：${(b?.tools || []).join(',') || '—'}`, `规则锚：${(b?.rules || []).slice(0, 3).join(';') || '—'}`, `产物：${w0.outputs}`,
+                `${sid} ${w0.name}`, `席位：${(bb?.seats || []).join(',') || '—'}（${bb?.tier || '—'}档）`,
+                `技能：${(bb?.skills || []).join(',') || '—'}`,
+                `知识：${(bb?.knowledge || []).map(k => `${k.id}@${k.version || '?'}`).join(';') || '—'}`,
+                `工具：${(bb?.tools || []).join(',') || '—'}`, `规则锚：${(bb?.rules || []).slice(0, 3).join(';') || '—'}`, `产物：${w0.outputs}`,
               ].join('\n');
               const arrow = i < nodes.length - 1 ? (() => {
                 const ax1 = nx + NW, ax2 = nodeX(i + 1);
@@ -69,7 +138,7 @@ function FlowStrip({ st, selSid, onSel }: { st: OrchState; selSid: string | null
                 );
               })() : null;
               return (
-                <g key={sid} onClick={() => onSel(sid)} style={{ cursor: 'pointer' }}>
+                <g key={sid} onClick={() => onSel(isSel ? null : sid)} style={{ cursor: 'pointer' }}>
                   <title>{tip}</title>
                   {FLOW_GATES[sid] ? (
                     <g><rect x={nx + NW / 2 - 27} y={2} width={54} height={14} rx={7} fill="#ecfdf5" stroke="#a7f3d0" />
@@ -78,28 +147,59 @@ function FlowStrip({ st, selSid, onSel }: { st: OrchState; selSid: string | null
                   <rect x={nx} y={20} width={NW} height={NH} rx={10} fill="#fff" stroke={confColor(cf.c)} strokeWidth={isSel ? 2.4 : 1.2} />
                   {isSel ? <rect x={nx - 2} y={18} width={NW + 4} height={NH + 4} rx={11} fill="none" stroke="#10b981" strokeDasharray="3 3" /> : null}
                   <text x={nx + 8} y={37} fontSize={10.5} fontWeight={700} fill="#0f172a">{sid} {cut(w0.name, 5)}</text>
-                  <text x={nx + 8} y={51} fontSize={9} fill="#64748b">{cut((b?.seats || [])[0] || '未配席', 14)} · {b?.tier || '—'}</text>
-                  <text x={nx + 8} y={64} fontSize={8.5} fill="#94a3b8">技{(b?.skills || []).length} 知{(b?.knowledge || []).length} 工{(b?.tools || []).length} 规{(b?.rules || []).length} ｜ {cut(w0.outputs, 6)}</text>
+                  <text x={nx + 8} y={51} fontSize={9} fill="#64748b">{cut((bb?.seats || [])[0] || '未配席', 14)} · {bb?.tier || '—'}</text>
+                  <text x={nx + 8} y={64} fontSize={8.5} fill="#94a3b8">技{(bb?.skills || []).length} 知{(bb?.knowledge || []).length} 工{(bb?.tools || []).length} 规{(bb?.rules || []).length} ｜ {cut(w0.outputs, 6)}</text>
                   {arrow}
                 </g>
               );
             })}
             <g>
-              <line x1={endX - GAP} y1={42} x2={endX} y2={42} stroke="#94a3b8" strokeWidth={1.2} markerEnd="url(#fl-arrow)" />
-              <text x={endX - GAP / 2} y={34} textAnchor="middle" fontSize={8.5} fill="#059669">{cut(WORKFLOWS.find(x => x.id === nodes[nodes.length - 1])?.outputs || '交付包', 8)}</text>
+              <line x1={endX - FGAP} y1={42} x2={endX} y2={42} stroke="#94a3b8" strokeWidth={1.2} markerEnd="url(#fl-arrow)" />
+              <text x={endX - FGAP / 2} y={34} textAnchor="middle" fontSize={8.5} fill="#059669">{cut(wfInfo(st, nodes[nodes.length - 1]).outputs || '交付包', 8)}</text>
             </g>
-            <rect x={endX} y={30} width={PILL} height={24} rx={12} fill="#ecfdf5" stroke="#a7f3d0" />
-            <text x={endX + PILL / 2} y={45} textAnchor="middle" fontSize={9.5} fill="#047857">发布交付</text>
+            <rect x={endX} y={30} width={FPILL} height={24} rx={12} fill="#ecfdf5" stroke="#a7f3d0" />
+            <text x={endX + FPILL / 2} y={45} textAnchor="middle" fontSize={9.5} fill="#047857">发布交付</text>
           </svg>
         </div>
       )}
+      {sel && w && b ? (
+        <div className={styles.feBox}>
+          <div style={{ display: 'flex', gap: 5, alignItems: 'center', marginBottom: 5 }}>
+            <b style={{ fontSize: 12 }}>{sel} · 元数据编辑</b>
+            <span className={styles.dim} style={{ fontSize: 10 }}>{isCustom ? '自建节点' : '内置工序（编辑存覆盖，⟲还原默认）'}</span>
+            <span style={{ marginLeft: 'auto', display: 'flex', gap: 3 }}>
+              <button className={styles.qbtn} title="前移" onClick={() => onMove(sel, -1)}>◀</button>
+              <button className={styles.qbtn} title="后移" onClick={() => onMove(sel, 1)}>▶</button>
+              {!isCustom ? <button className={styles.qbtn} title="还原默认五件套" onClick={() => onRestore(sel)}>⟲</button> : null}
+              <button className={styles.qbtn} title="删除节点" onClick={() => { onDel(sel); onSel(null); }}>✕删</button>
+              <button className={styles.qbtn} title="收起检视器" onClick={() => onSel(null)}>收起</button>
+            </span>
+          </div>
+          <div className={styles.feRow}>
+            <span className={styles.feLabel}>名称</span>
+            <input className={styles.feInp} key={`n-${sel}-${w.name}`} style={{ width: 150 }} defaultValue={w.name} onBlur={e => setMetaField('name', e.target.value)} />
+            <span className={styles.feLabel}>产物</span>
+            <input className={styles.feInp} key={`o-${sel}-${w.outputs}`} style={{ width: 150 }} defaultValue={w.outputs} placeholder="→ 下游的信息流" onBlur={e => setMetaField('outputs', e.target.value)} />
+            <span className={styles.feLabel}>档位</span>
+            <select className={styles.feSel} value={b.tier.includes('重') ? '重' : b.tier.includes('省') ? '省' : '中'} onChange={e => { b.tier = e.target.value; commit(); }}>
+              {['重', '中', '省'].map(x => <option key={x} value={x}>{x}</option>)}
+            </select>
+          </div>
+          {chipRow('seat', '席位', SEATS.map(x => ({ id: x.id, t: `${x.id} ${x.name}` })))}
+          {chipRow('skill', '技能', SKILLS.map(x => ({ id: x.id, t: x.name })))}
+          {chipRow('know', '知识', KNOWS.map(x => ({ id: x.id, t: `${x.id}@${x.version}` })))}
+          {chipRow('tool', '工具', TOOLS.map(x => ({ id: x.id, t: `${x.id} ${x.name}` })))}
+          <div className={styles.feRow}>
+            <span className={styles.feLabel}>规则锚</span>
+            <input className={styles.feInp} key={`r-${sel}-${(b.rules || []).join(',')}`} style={{ flex: 1 }} defaultValue={(b.rules || []).join(', ')} placeholder="逗号分隔，如 SP1, AS-01"
+              onBlur={e => { b.rules = e.target.value.split(/[,，]/).map(x => x.trim()).filter(Boolean); commit(); }} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
-const defaultBind = (sid: string) => {
-  const w = WORKFLOWS.find(x => x.id === sid)!;
-  return { seats: [...w.seats], skills: [...w.skills], knowledge: w.knowledge.map(k => ({ ...k })), rules: [...w.rules], tools: [...w.tools], tier: w.tier };
-};
+const defaultBind = (sid: string) => stationBind(sid);
 
 export default function Studio({ workspaceId }: { workspaceId?: string }) {
   const KEY = `dgp-studio-${workspaceId || 'default'}`;
@@ -146,14 +246,29 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
   const v = useMemo(() => validate(st), [ver, st]);
   const est = estimateWindow(st);
 
-  // ---- 编排操作 ----
+  // ---- 编排操作（v2.5: 插入到选中节点之后，顺序=流程顺序，重排在流程编排模块） ----
   const addStation = (sid: string) => {
     if (WORKFLOWS.find(w => w.id === sid) && !st.stations.includes(sid)) {
-      st.stations.push(sid);
-      st.stations.sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+      const at = selSid && st.stations.includes(selSid) ? st.stations.indexOf(selSid) + 1 : st.stations.length;
+      st.stations.splice(at, 0, sid);
       st.bind[sid] = defaultBind(sid);
       commit();
     }
+  };
+  const addCustomNode = (name: string) => {
+    let n = 1; while (st.custom && st.custom[`CX-${n}`]) n++;
+    const id = `CX-${n}`;
+    (st.custom = st.custom || {})[id] = { id, name, outputs: '待定产物', duration_min: 45 };
+    const at = selSid && st.stations.includes(selSid) ? st.stations.indexOf(selSid) + 1 : st.stations.length;
+    st.stations.splice(at, 0, id);
+    st.bind[id] = stationBind(id);
+    commit();
+  };
+  const moveStation = (sid: string, dir: -1 | 1) => {
+    const i = st.stations.indexOf(sid), j = i + dir;
+    if (i < 0 || j < 0 || j >= st.stations.length) return;
+    [st.stations[i], st.stations[j]] = [st.stations[j], st.stations[i]];
+    commit();
   };
   const delStation = (sid: string) => { st.stations = st.stations.filter(x => x !== sid); delete st.bind[sid]; commit(); };
   const restoreStation = (sid: string) => { if (st.bind[sid]) { st.bind[sid] = defaultBind(sid); commit(); } };
@@ -312,7 +427,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
           {st.stations.length === 0 ? (
             <div className={styles.canvasEmpty}>画布为空 —— 单击左侧任一工序卡立即建站（或拖入此处）</div>
           ) : st.stations.map((sid, i) => {
-            const w = WORKFLOWS.find(x => x.id === sid)!;
+            const w = wfInfo(st, sid);
             const b = st.bind[sid]; const cf = confOf(st, sid);
             return (
               <div key={sid} className={styles.stCard} data-idx={i + 1}
@@ -348,8 +463,9 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
             );
           })}
         </div>
-        {/* v2.4.1: 流程脊信图（画布下方，节点×产物信息流直观视图） */}
-        <FlowStrip st={st} selSid={selSid} onSel={setSelSid} />
+        {/* v2.5: 流程编排模块（画布下方：可编辑节点链×信息流×检视器，与画布/八门/沙盘/AI共创联动） */}
+        <FlowEditor st={st} selSid={selSid} onSel={setSelSid} commit={() => commit()}
+          onAdd={addStation} onAddCustom={addCustomNode} onDel={delStation} onRestore={restoreStation} onMove={moveStation} />
       </div>
 
       {/* 右：验证与发布 */}
