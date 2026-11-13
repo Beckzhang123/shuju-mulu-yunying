@@ -4,7 +4,7 @@ import styles from '../libs/platform.module.css';
 import Dashboard from '../views/Dashboard';
 import TaskCenter from '../views/TaskCenter';
 import Studio from '../views/Studio';
-import Experts from '../views/Experts';
+import AssistantCenter from '../views/Experts';
 import SkillMarket from '../views/SkillMarket';
 import Knowledge from '../views/Knowledge';
 import { REG_SUM } from '../libs/platform';
@@ -14,7 +14,7 @@ const NAV: { id: View; icon: string; label: string; sub: string }[] = [
   { id: 'dash', icon: '📊', label: '驾驶舱', sub: '体系健康·三色分流' },
   { id: 'tasks', icon: '📋', label: '任务中心', sub: '13态·CLI审计线' },
   { id: 'orchest', icon: '🎛', label: '编排画布', sub: '拖拽编排·实时验证' },
-  { id: 'experts', icon: '👥', label: '专家席', sub: `${REG_SUM.seats}席·六组` },
+  { id: 'experts', icon: '👥', label: '助理中心', sub: `业务·管理·分工` },
   { id: 'skills', icon: '🧩', label: '技能市场', sub: '11域入口·能力卡' },
   { id: 'knowledge', icon: '📚', label: '知识库', sub: '三层·健康度' },
 ];
@@ -52,7 +52,7 @@ export default function ConsolePanel(_props: { workspaceId?: string; executionEn
           {view === 'dash' ? <Dashboard workspaceId={_props.workspaceId} /> : null}
           {view === 'tasks' ? <TaskCenter /> : null}
           {view === 'orchest' ? <Studio workspaceId={_props.workspaceId} /> : null}
-          {view === 'experts' ? <Experts /> : null}
+          {view === 'experts' ? <AssistantCenter /> : null}
           {view === 'skills' ? <SkillMarket /> : null}
           {view === 'knowledge' ? <Knowledge /> : null}
         </main>

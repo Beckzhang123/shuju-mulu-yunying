@@ -1,7 +1,21 @@
 // platform.ts — OPT推理版结构（12A-12E）× 自家体系要素
 import { SEATS, SKILLS, KNOWS, WORKFLOWS, RULE_FAMS } from './elements';
 
-// ---------- 席位分组（12B S0-S5两级裁决 → 自家六组） ----------
+// ---------- v1.5: 助理中心三分类 ----------
+export const ASSISTANT_CATS: { id: string; name: string; note: string; seats: string[]; subgroups?: { name: string; seats: string[] }[] }[] = [
+  { id: 'biz', name: '业务助理', note: '面向业务侧的助理（暂无席位，预留扩展）', seats: [] },
+  { id: 'mgmt', name: '管理助理', note: '指挥组：调度·裁决·把关——catalog-lead/architect/vice-lead-quality', seats: ['catalog-lead', 'architect', 'vice-lead-quality'] },
+  { id: 'division', name: '分工助理', note: '工序执行·质量闸门·修复·机动·服务（12席）', seats: ['table-profiler', 'meta-completer', 'object-matcher', 'logic-modeler', 'mount-matcher', 'template-formatter', 'qc-auditor', 'qc-2', 'fix-runner', 'fix-runner-2', 'flex-executor-2', 'Mika'],
+    subgroups: [
+      { name: '工序执行', seats: ['table-profiler', 'meta-completer', 'object-matcher', 'logic-modeler', 'mount-matcher', 'template-formatter'] },
+      { name: '质量闸门', seats: ['qc-auditor', 'qc-2'] },
+      { name: '修复', seats: ['fix-runner', 'fix-runner-2'] },
+      { name: '机动', seats: ['flex-executor-2'] },
+      { name: '服务', seats: ['Mika'] },
+    ] },
+];
+
+// ---------- 席位分组（12B S0-S5两级裁决 → 自家六组，编排泳道用） ----------
 export const SEAT_GROUPS: { id: string; name: string; lead: string; desc: string; seats: string[] }[] = [
   { id: 'G0', name: '治理中枢（指挥组）', lead: 'catalog-lead', desc: '任务拆解·专家匹配·技能装配·知识挂载·唯一冲突裁决位', seats: ['catalog-lead', 'architect', 'vice-lead-quality'] },
   { id: 'G1', name: '工序执行组', lead: 'table-profiler', desc: 'S0-S8 产线六道工序专席（判断+交付物）', seats: ['table-profiler', 'meta-completer', 'object-matcher', 'logic-modeler', 'mount-matcher', 'template-formatter'] },

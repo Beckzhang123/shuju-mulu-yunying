@@ -256,13 +256,22 @@ var REG_COUNTS = {
 };
 
 // src/libs/platform.ts
-var SEAT_GROUPS = [
-  { id: "G0", name: "\u6CBB\u7406\u4E2D\u67A2\uFF08\u6307\u6325\u7EC4\uFF09", lead: "catalog-lead", desc: "\u4EFB\u52A1\u62C6\u89E3\xB7\u4E13\u5BB6\u5339\u914D\xB7\u6280\u80FD\u88C5\u914D\xB7\u77E5\u8BC6\u6302\u8F7D\xB7\u552F\u4E00\u51B2\u7A81\u88C1\u51B3\u4F4D", seats: ["catalog-lead", "architect", "vice-lead-quality"] },
-  { id: "G1", name: "\u5DE5\u5E8F\u6267\u884C\u7EC4", lead: "table-profiler", desc: "S0-S8 \u4EA7\u7EBF\u516D\u9053\u5DE5\u5E8F\u4E13\u5E2D\uFF08\u5224\u65AD+\u4EA4\u4ED8\u7269\uFF09", seats: ["table-profiler", "meta-completer", "object-matcher", "logic-modeler", "mount-matcher", "template-formatter"] },
-  { id: "G2", name: "\u8D28\u91CF\u95F8\u95E8\u7EC4", lead: "qc-auditor", desc: "\u72EC\u7ACB\u8D28\u68C0\xB7maker-checker\u4E09\u5F02\uFF08\u5F02\u6A21\u578B/\u5F02\u4E0A\u4E0B\u6587/\u5F02\u5224\u636E\uFF09", seats: ["qc-auditor", "qc-2"] },
-  { id: "G3", name: "\u4FEE\u590D\u7EC4", lead: "fix-runner", desc: "\u6309\u8D28\u68C0\u5FC5\u6539\u6E05\u5355\u9010\u6761\u8FD4\u5DE5\xB7\u53EA\u6539\u8981\u6C42\u6539\u7684", seats: ["fix-runner", "fix-runner-2"] },
-  { id: "G4", name: "\u673A\u52A8\u7EC4", lead: "flex-executor-2", desc: "\u6280\u80FD\u5305\u4E34\u65F6\u6388\u4E88/\u6536\u56DE\xB7G20\u770B\u677F\u6D3E\u5C97", seats: ["flex-executor-2"] },
-  { id: "G5", name: "\u670D\u52A1\u7EC4", lead: "Mika", desc: "\u524D\u53F0\u5206\u62E3\xB7\u65E5\u62A5\xB7\u975E\u751F\u4EA7\u94FE\u670D\u52A1\u57DF", seats: ["Mika"] }
+var ASSISTANT_CATS = [
+  { id: "biz", name: "\u4E1A\u52A1\u52A9\u7406", note: "\u9762\u5411\u4E1A\u52A1\u4FA7\u7684\u52A9\u7406\uFF08\u6682\u65E0\u5E2D\u4F4D\uFF0C\u9884\u7559\u6269\u5C55\uFF09", seats: [] },
+  { id: "mgmt", name: "\u7BA1\u7406\u52A9\u7406", note: "\u6307\u6325\u7EC4\uFF1A\u8C03\u5EA6\xB7\u88C1\u51B3\xB7\u628A\u5173\u2014\u2014catalog-lead/architect/vice-lead-quality", seats: ["catalog-lead", "architect", "vice-lead-quality"] },
+  {
+    id: "division",
+    name: "\u5206\u5DE5\u52A9\u7406",
+    note: "\u5DE5\u5E8F\u6267\u884C\xB7\u8D28\u91CF\u95F8\u95E8\xB7\u4FEE\u590D\xB7\u673A\u52A8\xB7\u670D\u52A1\uFF0812\u5E2D\uFF09",
+    seats: ["table-profiler", "meta-completer", "object-matcher", "logic-modeler", "mount-matcher", "template-formatter", "qc-auditor", "qc-2", "fix-runner", "fix-runner-2", "flex-executor-2", "Mika"],
+    subgroups: [
+      { name: "\u5DE5\u5E8F\u6267\u884C", seats: ["table-profiler", "meta-completer", "object-matcher", "logic-modeler", "mount-matcher", "template-formatter"] },
+      { name: "\u8D28\u91CF\u95F8\u95E8", seats: ["qc-auditor", "qc-2"] },
+      { name: "\u4FEE\u590D", seats: ["fix-runner", "fix-runner-2"] },
+      { name: "\u673A\u52A8", seats: ["flex-executor-2"] },
+      { name: "\u670D\u52A1", seats: ["Mika"] }
+    ]
+  }
 ];
 var SKILL_DOMAINS = [
   { id: "D0", name: "\u6CBB\u7406\u54A8\u8BE2\u57DF", skills: ["system-architecture-design", "decision-card", "biz-interview-asking", "interview-adjudge", "stage-dispatch-template"], note: "\u5BF9\u8BDD/\u88C1\u5B9A/\u8BBF\u8C08/\u53D1\u5355" },
@@ -1443,65 +1452,78 @@ function Studio({ workspaceId }) {
 // src/views/Experts.tsx
 import { useState as useState4 } from "react";
 import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
-function Experts() {
-  const [g2, setG] = useState4(SEAT_GROUPS[0].id);
-  const group = SEAT_GROUPS.find((x) => x.id === g2) || SEAT_GROUPS[0];
+function AssistantCenter() {
+  const [cat, setCat] = useState4(ASSISTANT_CATS[1].id);
+  const c = ASSISTANT_CATS.find((x) => x.id === cat) || ASSISTANT_CATS[1];
+  const renderSeat = (sid) => {
+    const s = SEAT_MAP[sid];
+    if (!s) return null;
+    return /* @__PURE__ */ jsxs4("div", { className: platform_default.seatCard, children: [
+      /* @__PURE__ */ jsxs4("h4", { children: [
+        s.name,
+        " ",
+        /* @__PURE__ */ jsx4("span", { className: platform_default.dim, style: { fontSize: 11 }, children: sid })
+      ] }),
+      /* @__PURE__ */ jsxs4("div", { className: platform_default.kv, children: [
+        /* @__PURE__ */ jsxs4("div", { children: [
+          /* @__PURE__ */ jsx4("b", { children: "\u89D2\u8272" }),
+          "\uFF1A",
+          s.role,
+          " \uFF5C ",
+          /* @__PURE__ */ jsx4("b", { children: "\u6A21\u578B\u6863" }),
+          "\uFF1A",
+          s.tier,
+          "\uFF08",
+          s.model,
+          "\uFF09"
+        ] }),
+        /* @__PURE__ */ jsxs4("div", { children: [
+          /* @__PURE__ */ jsx4("b", { children: "\u6280\u80FD\u88C5\u5907" }),
+          "\uFF1A",
+          s.skills.length ? s.skills.map((x) => SKILL_MAP[x]?.name || x).join("\u3001") : "\uFF08\u7EAA\u5F8B\u5185\u5316\u4E8E\u6307\u4EE4\uFF09"
+        ] }),
+        /* @__PURE__ */ jsxs4("div", { children: [
+          /* @__PURE__ */ jsx4("b", { children: "\u5EA6\u91CF\u53E3\u5F84" }),
+          "\uFF1A",
+          s.role === "\u8D28\u68C0" ? "FAIL\u9003\u9038\u7387/\u62BD\u68C0\u226525%" : s.role === "\u6307\u6325" ? "\u88C1\u51B3\u541E\u5410/\u6D3E\u53D1\u67E5\u91CD\u56DB\u5143\u7EC4" : "\u4EA4\u4ED8\u81EA\u8BC1\u5168\u7EFF\u7387"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs4("div", { className: platform_default.boundary, children: [
+        "\u804C\u8D23\u8FB9\u754C\uFF1A",
+        s.role === "\u8D28\u68C0" ? "\u53EA\u9A8C\u8D27\u4E0D\u751F\u4EA7\uFF08\u4E0D\u9002\u7528\uFF1A\u6539\u4EA7\u7269\u2192\u4FEE\u590D\uFF09" : s.role === "\u6307\u6325" ? "\u53EA\u8C03\u5EA6\u4E0D\u4EB2\u81EA\u6539\u4EA7\u7269\uFF08\u4E0D\u9002\u7528\uFF1A\u6267\u884C\u2192\u5206\u5DE5\u52A9\u7406\uFF09" : s.role === "\u4FEE\u590D" ? "\u53EA\u6539\u8981\u6C42\u6539\u7684\uFF08\u4E0D\u9002\u7528\uFF1A\u5224\u5B9A\u2192\u8D28\u68C0\uFF09" : "\u6309\u6D3E\u53D1\u4EE4\u6267\u884C\uFF08\u4E0D\u9002\u7528\uFF1A\u8C03\u5EA6\u2192\u7BA1\u7406\u52A9\u7406\uFF09"
+      ] })
+    ] }, sid);
+  };
   return /* @__PURE__ */ jsxs4("div", { className: platform_default.resGrid, style: { height: "100%" }, children: [
     /* @__PURE__ */ jsxs4("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
-      SEAT_GROUPS.map((x) => /* @__PURE__ */ jsxs4("div", { className: `${platform_default.groupItem} ${x.id === g2 ? platform_default.groupItemActive : ""}`, onClick: () => setG(x.id), children: [
+      ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsxs4("div", { className: `${platform_default.groupItem} ${x.id === cat ? platform_default.groupItemActive : ""}`, onClick: () => setCat(x.id), children: [
         /* @__PURE__ */ jsx4("div", { style: { fontWeight: 600 }, children: x.name }),
-        /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, children: [
-          x.seats.length,
-          "\u5E2D \xB7 \u7EC4\u957F ",
-          x.lead
-        ] })
+        /* @__PURE__ */ jsx4("div", { className: platform_default.dim, children: x.seats.length ? `${x.seats.length} \u5E2D` : "\u6682\u65E0\u5E2D\u4F4D\xB7\u9884\u7559" })
       ] }, x.id)),
-      /* @__PURE__ */ jsx4("div", { className: platform_default.dim, style: { padding: "8px 2px" }, children: "\u4E24\u7EA7\u5BFB\u5740\uFF1A\u7EC4\u2192\u5E2D\u4F4D\u5361\uFF08\u7981\u6B62\u5E73\u94FA\uFF0C12B\uFF09" })
+      /* @__PURE__ */ jsx4("div", { className: platform_default.dim, style: { padding: "8px 2px" }, children: "\u4E09\u7C7B\u52A9\u7406\uFF1A\u4E1A\u52A1\uFF08\u9884\u7559\uFF09\xB7 \u7BA1\u7406\uFF08\u6307\u6325\u7EC4\uFF09\xB7 \u5206\u5DE5\uFF08\u5176\u4F59\u5168\u5E2D\uFF09" })
     ] }),
     /* @__PURE__ */ jsxs4("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
       /* @__PURE__ */ jsx4("div", { className: platform_default.card, style: { marginBottom: 8 }, children: /* @__PURE__ */ jsxs4("div", { className: platform_default.cardTitle, children: [
-        group.name,
-        /* @__PURE__ */ jsx4("span", { className: platform_default.dim, children: group.desc })
+        c.name,
+        /* @__PURE__ */ jsx4("span", { className: platform_default.dim, children: c.note })
       ] }) }),
-      /* @__PURE__ */ jsx4("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: group.seats.map((sid) => {
-        const s = SEAT_MAP[sid];
-        if (!s) return null;
-        return /* @__PURE__ */ jsxs4("div", { className: platform_default.seatCard, children: [
-          /* @__PURE__ */ jsxs4("h4", { children: [
-            s.name,
-            " ",
-            /* @__PURE__ */ jsx4("span", { className: platform_default.dim, style: { fontSize: 11 }, children: sid })
-          ] }),
-          /* @__PURE__ */ jsxs4("div", { className: platform_default.kv, children: [
-            /* @__PURE__ */ jsxs4("div", { children: [
-              /* @__PURE__ */ jsx4("b", { children: "\u89D2\u8272" }),
-              "\uFF1A",
-              s.role,
-              " \uFF5C ",
-              /* @__PURE__ */ jsx4("b", { children: "\u6A21\u578B\u6863" }),
-              "\uFF1A",
-              s.tier,
-              "\uFF08",
-              s.model,
-              "\uFF09"
-            ] }),
-            /* @__PURE__ */ jsxs4("div", { children: [
-              /* @__PURE__ */ jsx4("b", { children: "\u6280\u80FD\u88C5\u5907" }),
-              "\uFF1A",
-              s.skills.length ? s.skills.map((x) => SKILL_MAP[x]?.name || x).join("\u3001") : "\uFF08\u7EAA\u5F8B\u5185\u5316\u4E8E\u6307\u4EE4\uFF09"
-            ] }),
-            /* @__PURE__ */ jsxs4("div", { children: [
-              /* @__PURE__ */ jsx4("b", { children: "\u5EA6\u91CF\u53E3\u5F84" }),
-              "\uFF1A",
-              s.role === "\u8D28\u68C0" ? "FAIL\u9003\u9038\u7387/\u62BD\u68C0\u226525%" : s.role === "\u6307\u6325" ? "\u88C1\u51B3\u541E\u5410/\u6D3E\u53D1\u67E5\u91CD\u56DB\u5143\u7EC4" : "\u4EA4\u4ED8\u81EA\u8BC1\u5168\u7EFF\u7387"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxs4("div", { className: platform_default.boundary, children: [
-            "\u804C\u8D23\u8FB9\u754C\uFF1A",
-            s.role === "\u8D28\u68C0" ? "\u53EA\u9A8C\u8D27\u4E0D\u751F\u4EA7\uFF08\u4E0D\u9002\u7528\uFF1A\u6539\u4EA7\u7269\u2192\u4FEE\u590D\u7EC4\uFF09" : s.role === "\u4FEE\u590D" ? "\u53EA\u6539\u8981\u6C42\u6539\u7684\uFF08\u4E0D\u9002\u7528\uFF1A\u5224\u5B9A\u2192\u8D28\u68C0\u7EC4\uFF09" : s.role === "\u6307\u6325" ? "\u53EA\u8C03\u5EA6\u4E0D\u4EB2\u81EA\u6539\u4EA7\u7269\uFF08\u4E0D\u9002\u7528\uFF1A\u6267\u884C\u2192\u5DE5\u5E8F\u7EC4\uFF09" : "\u6309\u6D3E\u53D1\u4EE4\u6267\u884C\uFF08\u4E0D\u9002\u7528\uFF1A\u8C03\u5EA6\u2192\u6307\u6325\u7EC4\uFF09"
-          ] })
-        ] }, sid);
-      }) })
+      c.id === "biz" ? /* @__PURE__ */ jsxs4("div", { className: platform_default.card, style: { textAlign: "center", padding: 40 }, children: [
+        /* @__PURE__ */ jsx4("div", { style: { fontSize: 30, marginBottom: 8 }, children: "\u{1F5C4}\uFE0F" }),
+        /* @__PURE__ */ jsx4("div", { style: { color: "#7ef0b0", fontWeight: 700, marginBottom: 6 }, children: "\u4E1A\u52A1\u52A9\u7406 \xB7 \u6682\u65E0\u5E2D\u4F4D" }),
+        /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, children: [
+          "\u9884\u7559\u6269\u5C55\u4F4D\uFF1A\u9762\u5411\u4E1A\u52A1\u4FA7\u8BC9\u6C42\uFF08\u9700\u6C42\u53D7\u7406/\u4E1A\u52A1\u95EE\u7B54/\u5BA3\u8D2F\u6750\u6599\uFF09\u7684\u52A9\u7406\u5E2D\u4F4D\u3002",
+          /* @__PURE__ */ jsx4("br", {}),
+          "\u5F53\u524D\u4F53\u7CFB\u4E1A\u52A1\u4FA7\u8BC9\u6C42\u7ECF Mika \u524D\u53F0\u5206\u62E3\u540E\u7531\u7BA1\u7406\u52A9\u7406\u8C03\u5EA6\u5206\u5DE5\u52A9\u7406\u627F\u63A5\u3002"
+        ] })
+      ] }) : c.subgroups ? c.subgroups.map((sg) => /* @__PURE__ */ jsxs4("div", { style: { marginBottom: 12 }, children: [
+        /* @__PURE__ */ jsxs4("div", { className: platform_default.dim, style: { margin: "0 0 8px", letterSpacing: 1 }, children: [
+          sg.name,
+          " \xB7 ",
+          sg.seats.length,
+          "\u5E2D"
+        ] }),
+        /* @__PURE__ */ jsx4("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: sg.seats.map(renderSeat) })
+      ] }, sg.name)) : /* @__PURE__ */ jsx4("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: c.seats.map(renderSeat) })
     ] })
   ] });
 }
@@ -1680,7 +1702,7 @@ var NAV = [
   { id: "dash", icon: "\u{1F4CA}", label: "\u9A7E\u9A76\u8231", sub: "\u4F53\u7CFB\u5065\u5EB7\xB7\u4E09\u8272\u5206\u6D41" },
   { id: "tasks", icon: "\u{1F4CB}", label: "\u4EFB\u52A1\u4E2D\u5FC3", sub: "13\u6001\xB7CLI\u5BA1\u8BA1\u7EBF" },
   { id: "orchest", icon: "\u{1F39B}", label: "\u7F16\u6392\u753B\u5E03", sub: "\u62D6\u62FD\u7F16\u6392\xB7\u5B9E\u65F6\u9A8C\u8BC1" },
-  { id: "experts", icon: "\u{1F465}", label: "\u4E13\u5BB6\u5E2D", sub: `${REG_SUM.seats}\u5E2D\xB7\u516D\u7EC4` },
+  { id: "experts", icon: "\u{1F465}", label: "\u52A9\u7406\u4E2D\u5FC3", sub: `\u4E1A\u52A1\xB7\u7BA1\u7406\xB7\u5206\u5DE5` },
   { id: "skills", icon: "\u{1F9E9}", label: "\u6280\u80FD\u5E02\u573A", sub: "11\u57DF\u5165\u53E3\xB7\u80FD\u529B\u5361" },
   { id: "knowledge", icon: "\u{1F4DA}", label: "\u77E5\u8BC6\u5E93", sub: "\u4E09\u5C42\xB7\u5065\u5EB7\u5EA6" }
 ];
@@ -1731,7 +1753,7 @@ function ConsolePanel(_props) {
         view === "dash" ? /* @__PURE__ */ jsx7(Dashboard, { workspaceId: _props.workspaceId }) : null,
         view === "tasks" ? /* @__PURE__ */ jsx7(TaskCenter, {}) : null,
         view === "orchest" ? /* @__PURE__ */ jsx7(Studio, { workspaceId: _props.workspaceId }) : null,
-        view === "experts" ? /* @__PURE__ */ jsx7(Experts, {}) : null,
+        view === "experts" ? /* @__PURE__ */ jsx7(AssistantCenter, {}) : null,
         view === "skills" ? /* @__PURE__ */ jsx7(SkillMarket, {}) : null,
         view === "knowledge" ? /* @__PURE__ */ jsx7(Knowledge, {}) : null
       ] })
