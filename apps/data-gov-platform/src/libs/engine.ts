@@ -1,4 +1,4 @@
-// engine.ts — 指令引擎 TS 移植（与容器版 server.py 同源同语义）＋ v2.3 固化扩展（发布快照/DSL导入/待审卡）
+// engine.ts — 指令引擎 TS 移植（与容器版 server.py 同源同语义）＋ v2.4 固化扩展（发布快照/DSL导入/待审卡）
 import {
   SEAT_MAP, SKILL_MAP, KNOW_MAP, KNOWN_KNOWS, WF_MAP, WORKFLOWS, DOMAINS, REDLINES, TOOLS,
 } from './elements.ts';
@@ -15,7 +15,7 @@ export interface Window { rounds: number; parallel: number; total_h: number }
 export interface Baseline { fit_h: number; low_h: number; high_h: number; points: number }
 export interface Gate { id: string; name: string; pass: boolean; detail: string }
 export interface VResult { gates: Gate[]; percent: number; passed: number }
-// ---- v2.3: 类型化决策卡（interrupt 语义，pending 随 OrchState 持久化=引擎持久状态） ----
+// ---- v2.4: 类型化决策卡（interrupt 语义，pending 随 OrchState 持久化=引擎持久状态） ----
 export type CardSchema =
   | { kind: 'choice'; options: { label: string; value: string; desc?: string }[]; allowCustom?: boolean }
   | { kind: 'input'; inputType: 'text' | 'number'; placeholder?: string; defaultValue?: string }
@@ -431,7 +431,7 @@ export function cmd(st: OrchState, text: string, ws: string): string {
   return `⚠ 未识别指令。试试: ${near.slice(0, 4).join(' / ') || '建任务 测试 300表 域 跨域'}\n点击下方快捷指令或输入 \`帮助\``;
 }
 
-// ---------------- v2.3: 固化三件套（发布快照 / DSL导入 / 沿袭） ----------------
+// ---------------- v2.4: 固化三件套（发布快照 / DSL导入 / 沿袭） ----------------
 const TOOL_ID_SET = new Set(TOOLS.map(t => t.id));
 
 export function publish(st: OrchState): { ok: boolean; reason?: string; version?: number; dsl?: string; md5?: string } {

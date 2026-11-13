@@ -17,6 +17,7 @@ export default function Dashboard({ workspaceId }: { workspaceId?: string }) {
   const [board, setBoard] = useState<'项目' | '成本' | '需求分析'>('项目');
   const [cards, setCards] = useState<ImCard[]>(SEED_IMCARDS);
   const [decided, setDecided] = useState<{ id: string; pick: string }[]>([]);
+  const [customIn, setCustomIn] = useState<Record<string, string>>({}); // v2.3：input型决策卡（改参放行）
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
@@ -112,6 +113,15 @@ export default function Dashboard({ workspaceId }: { workspaceId?: string }) {
                 {c.advice ? <div style={{ fontSize: 11, color: '#7ef0b0', marginBottom: 4 }}>建议：{c.advice}{c.kind === '决策卡' ? '（R-D1 回一个字母即可）' : ''}</div> : null}
                 <div className={styles.row} style={{ gap: 5 }}>
                   {d ? <span className={styles.tag} style={{ borderColor: 'rgba(52,211,153,.4)' }}>✅ 已回执：{d.pick} → 沉淀规则 +1（R-D2）</span>
+                    : c.input ? (
+                      <span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                        <input className={styles.inp} style={{ width: 150, padding: '4px 8px' }} placeholder={c.input.placeholder}
+                          value={customIn[c.id] || ''} onChange={e => setCustomIn({ ...customIn, [c.id]: e.target.value })}
+                          onKeyDown={e => { if (e.key === 'Enter' && customIn[c.id]) decide(c.id, customIn[c.id]); }} />
+                        <button className={styles.qbtn} disabled={!customIn[c.id]} onClick={() => decide(c.id, customIn[c.id])}>改参送出</button>
+                        <span className={styles.dim} style={{ fontSize: 10 }}>人可改AI入参后放行（interrupt 覆盖）</span>
+                      </span>
+                    )
                     : (c.options || []).map(o => (
                       <button key={o} className={styles.qbtn} onClick={() => (c.kind === '决策卡' ? decide(c.id, o) : (o === '忽略' ? dropCard(c.id) : decide(c.id, o)))}>{o}</button>
                     ))}

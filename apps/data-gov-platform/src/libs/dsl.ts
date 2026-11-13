@@ -1,5 +1,5 @@
 // dsl.ts — 工作流 DSL（dgp-workflow/1）：YAML 受限子集 emit/parse + 资产四件套快照
-// 设计律（spec_v2.3 §6）：emit↔parse 往返必须恒等；标量只允许 双引号串/数字/布尔/null/[]/{}
+// 设计律（spec_v2.4 §6）：emit↔parse 往返必须恒等；标量只允许 双引号串/数字/布尔/null/[]/{}
 import { SEAT_MAP, WF_MAP } from './elements.ts';
 import type { OrchState } from './engine.ts';
 

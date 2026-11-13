@@ -1,4 +1,4 @@
-// copilot.ts — AI 共创副驾（v2.3）：PlanStep 中间表示 × 双模大脑（RuleBrain 默认 / LLMBrain 可配）
+// copilot.ts — AI 共创副驾（v2.4）：PlanStep 中间表示 × 双模大脑（RuleBrain 默认 / LLMBrain 可配）
 // 铁律：大脑只转译不决策——一切 steps 落画布前必经人确认（diff 预览），publish/ask 必经决策卡
 import { SEATS, SKILLS, KNOWS, TOOLS, WORKFLOWS, SEAT_MAP, SKILL_MAP, KNOW_MAP, WF_MAP, DOMAINS } from './elements.ts';
 import { SCENARIOS, loadLedgers, stationBind, validate } from './engine.ts';

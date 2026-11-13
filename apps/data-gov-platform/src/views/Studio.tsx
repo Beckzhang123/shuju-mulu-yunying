@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from '../libs/platform.module.css';
 import { OrchState, newState, validate, simulate, estimateWindow, buildManifest, buildPublishCmds, SCENARIOS } from '../libs/engine';
 import { SEATS, SKILLS, KNOWS, TOOLS, WORKFLOWS, SEAT_MAP, SKILL_MAP, KNOW_MAP, DOMAINS } from '../libs/elements';
+import StudioCopilot from './StudioCopilot';
 
 type Kind = 'station' | 'seat' | 'skill' | 'know' | 'tool';
 interface Drag { kind: Kind; id: string }
@@ -29,6 +30,9 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
   const KEY = `dgp-studio-${workspaceId || 'default'}`;
   const stRef = useRef<OrchState>(newState());
   const histRef = useRef<string[]>([]);
+  const prevSnapRef = useRef<string>(''); // v2.4：撤销栈存"变更前"快照（修off-by-one），AI批量落图=一次快照
+  const [selSid, setSelSid] = useState<string | null>(null);
+  const [cpOpen, setCpOpen] = useState(true);
   const [ver, setVer] = useState(0);
   const [picked, setPicked] = useState<Drag | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -43,6 +47,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
       const raw = localStorage.getItem(KEY);
       if (raw) stRef.current = { ...newState(), ...JSON.parse(raw) };
     } catch { /* */ }
+    prevSnapRef.current = JSON.stringify(stRef.current);
     setVer(v => v + 1);
   }, [KEY]);
   useEffect(() => {
@@ -53,8 +58,10 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
 
   const st = stRef.current;
   const commit = (snapshot = true) => {
-    if (snapshot) { histRef.current.push(JSON.stringify(st)); if (histRef.current.length > 12) histRef.current.shift(); }
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* */ }
+    const cur = JSON.stringify(stRef.current);
+    if (snapshot) { histRef.current.push(prevSnapRef.current || cur); if (histRef.current.length > 12) histRef.current.shift(); }
+    prevSnapRef.current = cur;
+    try { localStorage.setItem(KEY, cur); } catch { /* */ }
     setVer(v => v + 1);
   };
   const undo = () => {
@@ -141,7 +148,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
   };
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '215px 1fr 262px', gap: 10, height: '100%', minHeight: 0 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: cpOpen ? '210px 1fr 250px 336px' : '215px 1fr 262px', gap: 10, height: '100%', minHeight: 0 }}>
       {/* 左：资源库（分类型页签） */}
       <div className={`${styles.card} ${styles.scroll}`} style={{ overflowY: 'auto', padding: 10, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <div className={styles.cardTitle} style={{ marginBottom: 6 }}>资源库<span className={styles.dim}>点击或拖拽</span></div>
@@ -209,6 +216,10 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
             {Object.keys(SCENARIOS).map(s => <button key={s} className={styles.qbtn} onClick={() => applyScenario(s)}>{s}</button>)}
             <button className={styles.undoBtn} onClick={undo} title="撤销最近操作">↩ 撤销</button>
             <button className={styles.qbtn} onClick={reset}>清空</button>
+            <span className={styles.confBadge} style={{ background: st.status === 'published' ? '#10b981' : '#94a3b8' }} title={st.status === 'published' ? `发布于 ${st.pub?.at?.slice(0, 19).replace('T', ' ')} ｜ 生产跑此版` : '编辑中——发布后生产指针锁定'}>
+              {st.status === 'published' ? `已发布 v${st.pub?.version}` : '草稿'}
+            </span>
+            <button className={styles.qbtn} style={{ fontWeight: 700 }} onClick={() => setCpOpen(v => !v)}>{cpOpen ? '✕ AI共创' : '🤝 AI共创'}</button>
           </div>
           <div className={styles.dim} style={{ marginTop: 4 }}>
             {picked ? `已拾取 ${picked.kind === 'station' ? '工序' : SLOT_LABEL[picked.kind as Kind]}「${picked.id}」——${picked.kind === 'station' ? '点击画布空白或直接单击左卡建站' : '点击发亮的槽位放置（Esc 取消）'}` : '单击工序卡即建站；资源卡单击进入挂载模式或直接拖到站点'} ｜ K19 估窗 {est.total_h}h
@@ -233,7 +244,7 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
                 onDragOver={e => { e.preventDefault(); setHover(sid); }}
                 onDragLeave={() => setHover(null)}
                 onDrop={e => dropOnStation(e, sid)}>
-                <div className={styles.stHead}>
+                <div className={styles.stHead} style={{ cursor: 'pointer' }} onClick={() => setSelSid(sid)} title="点击设为AI共创上下文（通道②）">
                   <b style={{ color: '#047857' }}>{sid} {w.name}</b>
                   <span className={styles.confBadge} style={{ background: confColor(cf.c) }}>{cf.label}</span>
                   <button className={styles.xbtn} title="还原默认五件套" onClick={() => restoreStation(sid)}>⟲</button>
@@ -292,6 +303,13 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
         {mf ? <div className={styles.card} style={{ padding: 10 }}><div className={styles.cardTitle} style={{ marginBottom: 4 }}>派发单预览</div><div style={{ fontSize: 9.5, whiteSpace: 'pre-wrap', color: '#64748b', maxHeight: 220, overflow: 'auto' }} className={styles.scroll}>{mf}</div></div> : null}
         {pubOut ? <div className={styles.card} style={{ padding: 10 }}><div className={styles.cardTitle} style={{ marginBottom: 4 }}>multica 命令（{pubOut.split('\n\n').length}条）</div><div style={{ fontSize: 9, whiteSpace: 'pre-wrap', color: '#64748b', maxHeight: 200, overflow: 'auto' }} className={styles.scroll}>{pubOut}</div></div> : null}
       </div>
+
+      {/* v2.4：AI共创侧栏（三通道/决策卡/发布固化/台账沉淀） */}
+      <StudioCopilot
+        st={st} ver={ver} ws={workspaceId || 'default'} open={cpOpen} onClose={() => setCpOpen(false)}
+        commit={() => commit()} selSid={selSid} sim={sim}
+        onRunSim={() => setSim(simulate(st))}
+      />
     </div>
   );
 }

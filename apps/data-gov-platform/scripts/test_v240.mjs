@@ -1,4 +1,4 @@
-// test_v230.mjs — v2.3 eval 用例：转译/校验/疫苗/YAML往返/发布状态机/沿袭
+// test_v230.mjs — v2.4 eval 用例：转译/校验/疫苗/YAML往返/发布状态机/沿袭
 // 运行：node --experimental-strip-types scripts/test_v230.mjs
 import assert from 'node:assert/strict';
 import { emitDsl, parseDsl, buildSnapshot } from '../src/libs/dsl.ts';

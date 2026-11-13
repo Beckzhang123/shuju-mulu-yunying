@@ -1,6 +1,6 @@
-# spec_v2.3.md — 任务中心 AI 共创编排 v2.3.0 设计规格
+# spec_v2.4.md — 任务中心 AI 共创编排 v2.4.0 设计规格
 
-> Stage 2 ｜ 2026-11-13 ｜ 输入：intent_v2.3.md + 侦察报告（HEAD=40716a37）+ SDLC/安全约束
+> Stage 2 ｜ 2026-11-13 ｜ 输入：intent_v2.4.md + 侦察报告（HEAD=40716a37）+ SDLC/安全约束
 > 标注 ★矛盾关注点 = 设计中已识别并给出裁决的张力点，评审时重点看
 
 ## 1. 模块总览
@@ -92,7 +92,7 @@ type BrainReply { mode:'plan'|'build'; steps:PlanStep[]; summary:string; brain:'
 | src/views/TaskCenter.tsx | 三通道沉淀 | +~55 行 |
 | src/libs/platform.ts | ImCard 类型扩展 | +~10 行 |
 | src/libs/platform.module.css | 侧栏/diff/卡片样式 | +~120 行 |
-| app.yaml | version 2.3.0 | 1 行 |
+| app.yaml | version 2.4.0 | 1 行 |
 | CLAUDE.md（应用目录） | 新建：构建/测试/健康样例+"修代码不修测试" | ~30 行 |
 | scripts/test_v230.mjs | eval 用例（node --experimental-strip-types 直跑 TS 纯逻辑库） | ~150 行 |
 

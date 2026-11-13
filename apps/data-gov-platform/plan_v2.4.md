@@ -1,6 +1,6 @@
-# plan_v2.3.md — 任务中心 AI 共创编排 v2.3.0 实施计划
+# plan_v2.4.md — 任务中心 AI 共创编排 v2.4.0 实施计划
 
-> Stage 3 ｜ 2026-11-13 ｜ 输入：spec_v2.3.md ｜ 顺序原则：纯逻辑库先行（可独立 eval），UI 后接，最后构建验证
+> Stage 3 ｜ 2026-11-13 ｜ 输入：spec_v2.4.md ｜ 顺序原则：纯逻辑库先行（可独立 eval），UI 后接，最后构建验证
 
 ## Files that change
 
@@ -16,9 +16,9 @@
 6. **Dashboard.tsx + platform.ts**：ImCard schema 化渲染（向后兼容）
 7. **TaskCenter.tsx**：台账三通道沉淀按钮
 8. **platform.module.css**：侧栏/浮层/卡片/呼吸态样式（沿用浅色 SaaS 皮肤变量）
-9. **app.yaml** → 2.3.0；CLAUDE.md 落构建/测试/健康样例
+9. **app.yaml** → 2.4.0；CLAUDE.md 落构建/测试/健康样例
 10. **构建+验证**：javis:app-developer 打包 → 实时预览走查三通道 → bind_and_verify.sh
-11. **提交**：`feat(平台): v2.3.0任务中心AI共创编排——四段闭环…`（含 Co-Authored-By）
+11. **提交**：`feat(平台): v2.4.0任务中心AI共创编排——四段闭环…`（含 Co-Authored-By）
 
 ## Proof（怎么证明做对了）
 

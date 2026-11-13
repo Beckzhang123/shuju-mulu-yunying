@@ -173,10 +173,11 @@ export const BOARD_DEMAND = {
   gap: '需求-交付缺口：196 表（第3.0批处女地在途）｜ 沿袭通道使边际成本递减（表数×5.7 提交数反降）',
 };
 
-// ---------- v1.4: IM互动卡片 ----------
+// ---------- v1.4: IM互动卡片（v2.3 支持 input 型=改参放行） ----------
 export interface ImCard {
   id: string; kind: '决策卡' | '风险预警' | '超支预警'; title: string; body: string;
   options?: string[]; advice?: string; level: 'info' | 'warn' | 'danger';
+  input?: { placeholder: string };
 }
 export const SEED_IMCARDS: ImCard[] = [
   { id: 'im-1', kind: '决策卡', title: '第3.0批·196表四族裁定', body: '四族裁定建议：字典族 T2规则挂载｜日志族 EXCLUDE｜业务族 T1挂靠｜孪生族复核。证据：跨族孪生核对3对。', options: ['A 全部采纳', 'B 字典族改T4沿用', 'C 上呈南山终审'], advice: '建议A', level: 'info' },
@@ -184,6 +185,7 @@ export const SEED_IMCARDS: ImCard[] = [
   { id: 'im-3', kind: '风险预警', title: '🔴 同源互证风险', body: '某编排草案 S6 双签两席同为 Qwen3.5-122B——互证失效（R-U30）。沙盘已拦截，需人工调整席位。', options: ['升级给catalog-lead', '忽略'], level: 'danger' },
   { id: 'im-4', kind: '风险预警', title: '🟡 死线余量不足', body: '第2.8批 K19 估窗 18.7h > 死线余量 12h。建议加分片或顺延一天（SP7 三轮上限）。', options: ['顺延一天', '加分片', '忽略'], level: 'warn' },
   { id: 'im-5', kind: '超支预警', title: '🟡 Token 预算 63%', body: '今日已耗 6,300 万/1 亿。按排产矩阵 P3 可延任务建议转夜间谷时（R-O4）。80% 触发自动停 P3。', options: ['确认转夜间', '忽略'], level: 'warn' },
+  { id: 'im-6', kind: '决策卡', title: '改参放行 · S7 挂载方案阈值', body: 'AI 建议 margin<10 转人工的阈值收紧为 <8（本轮 3 表贴边）。人可改参数后放行——回复值将覆盖 AI 调用入参。', input: { placeholder: '输入新阈值，如 8' }, advice: '默认建议 8', level: 'info' },
 ];
 
 // ---------- v2.1: 知识目录树与内容包（对标数据目录：三层>七类>库） ----------
