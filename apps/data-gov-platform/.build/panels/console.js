@@ -81,6 +81,7 @@ var platform_default = {
   inputRow: "platform_inputRow",
   inp: "platform_inp",
   qbtn: "platform_qbtn",
+  qbtnOn: "platform_qbtnOn",
   palette: "platform_palette",
   palItem: "platform_palItem",
   palPick: "platform_palPick",
@@ -92,12 +93,15 @@ var platform_default = {
   slotRow: "platform_slotRow",
   slot: "platform_slot",
   slotHot: "platform_slotHot",
+  slotReady: "platform_slotReady",
+  slotPulse: "platform_slotPulse",
   chipB: "platform_chipB",
   xbtn: "platform_xbtn",
-  scroll: "platform_scroll",
+  attachBanner: "platform_attachBanner",
+  undoBtn: "platform_undoBtn",
   todoItem: "platform_todoItem",
-  qbtnOn: "platform_qbtnOn",
-  imCard: "platform_imCard"
+  imCard: "platform_imCard",
+  scroll: "platform_scroll"
 };
 
 // src/views/Dashboard.tsx
@@ -1302,6 +1306,7 @@ var SCENARIOS = {
 import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 var seatGroups = Array.from(new Set(SEATS.map((s) => s.role)));
 var GROUP_NAME = { \u6307\u6325: "\u6307\u6325\u7EC4", \u4E13\u5458: "\u5DE5\u5E8F\u7EC4", \u8D28\u68C0: "\u8D28\u68C0\u7EC4", \u4FEE\u590D: "\u4FEE\u590D\u7EC4", \u673A\u52A8: "\u673A\u52A8\u7EC4", \u524D\u53F0: "\u670D\u52A1\u7EC4" };
+var SLOT_LABEL = { station: "", seat: "\u5E2D\u4F4D", skill: "\u6280\u80FD", know: "\u77E5\u8BC6", tool: "\u5DE5\u5177" };
 function confOf(st, sid) {
   const b = st.bind[sid];
   if (!b || !b.seats.length) return { c: "yellow", label: "\u672A\u914D\u5E2D" };
@@ -1310,17 +1315,23 @@ function confOf(st, sid) {
   if (!b.rules.length) return { c: "yellow", label: "\u590D\u6838" };
   return { c: "green", label: ">0.8" };
 }
-var confColor = (c) => c === "green" ? "#37e05a" : c === "yellow" ? "#ffc94d" : "#ff5d5d";
+var confColor = (c) => c === "green" ? "#10b981" : c === "yellow" ? "#f59e0b" : "#ef4444";
+var defaultBind = (sid) => {
+  const w = WORKFLOWS.find((x) => x.id === sid);
+  return { seats: [...w.seats], skills: [...w.skills], knowledge: w.knowledge.map((k2) => ({ ...k2 })), rules: [...w.rules], tools: [...w.tools], tier: w.tier };
+};
 function Studio({ workspaceId }) {
   const KEY = `dgp-studio-${workspaceId || "default"}`;
   const stRef = useRef(newState());
+  const histRef = useRef([]);
   const [ver, setVer] = useState6(0);
   const [picked, setPicked] = useState6(null);
-  const [palTab, setPalTab] = useState6("station");
   const [hover, setHover] = useState6(null);
   const [mf, setMf] = useState6("");
   const [pubOut, setPubOut] = useState6("");
   const [sim, setSim] = useState6(null);
+  const [palTab, setPalTab] = useState6("station");
+  const canvasRef = useRef(null);
   useEffect2(() => {
     try {
       const raw = localStorage.getItem(KEY);
@@ -1329,13 +1340,31 @@ function Studio({ workspaceId }) {
     }
     setVer((v2) => v2 + 1);
   }, [KEY]);
+  useEffect2(() => {
+    const esc = (e) => {
+      if (e.key === "Escape") setPicked(null);
+    };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, []);
   const st = stRef.current;
-  const commit = () => {
+  const commit = (snapshot = true) => {
+    if (snapshot) {
+      histRef.current.push(JSON.stringify(st));
+      if (histRef.current.length > 12) histRef.current.shift();
+    }
     try {
       localStorage.setItem(KEY, JSON.stringify(st));
     } catch {
     }
     setVer((v2) => v2 + 1);
+  };
+  const undo = () => {
+    const prev = histRef.current.pop();
+    if (prev) {
+      stRef.current = JSON.parse(prev);
+      commit(false);
+    }
   };
   const v = useMemo(() => validate(st), [ver, st]);
   const est = estimateWindow(st);
@@ -1343,8 +1372,7 @@ function Studio({ workspaceId }) {
     if (WORKFLOWS.find((w) => w.id === sid) && !st.stations.includes(sid)) {
       st.stations.push(sid);
       st.stations.sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
-      const w = WORKFLOWS.find((x) => x.id === sid);
-      st.bind[sid] = { seats: [...w.seats], skills: [...w.skills], knowledge: w.knowledge.map((k2) => ({ ...k2 })), rules: [...w.rules], tools: [...w.tools], tier: w.tier };
+      st.bind[sid] = defaultBind(sid);
       commit();
     }
   };
@@ -1352,6 +1380,12 @@ function Studio({ workspaceId }) {
     st.stations = st.stations.filter((x) => x !== sid);
     delete st.bind[sid];
     commit();
+  };
+  const restoreStation = (sid) => {
+    if (st.bind[sid]) {
+      st.bind[sid] = defaultBind(sid);
+      commit();
+    }
   };
   const bind = (sid, kind, id) => {
     const b = st.bind[sid];
@@ -1380,10 +1414,7 @@ function Studio({ workspaceId }) {
   const applyScenario = (name) => {
     st.stations = [...SCENARIOS[name]];
     st.bind = {};
-    for (const s of st.stations) {
-      const w = WORKFLOWS.find((x) => x.id === s);
-      st.bind[s] = { seats: [...w.seats], skills: [...w.skills], knowledge: w.knowledge.map((k2) => ({ ...k2 })), rules: [...w.rules], tools: [...w.tools], tier: w.tier };
-    }
+    for (const s of st.stations) st.bind[s] = defaultBind(s);
     commit();
   };
   const reset = () => {
@@ -1392,40 +1423,60 @@ function Studio({ workspaceId }) {
   };
   const onDragStart = (e, d) => {
     e.dataTransfer.setData("text/plain", JSON.stringify(d));
+    e.dataTransfer.effectAllowed = "copy";
     setPicked(d);
   };
-  const dropOn = (e, sid, kind) => {
-    e.preventDefault();
-    setHover(null);
-    let d = picked;
+  const parseDrag = (e) => {
     try {
-      d = JSON.parse(e.dataTransfer.getData("text/plain"));
+      return JSON.parse(e.dataTransfer.getData("text/plain"));
     } catch {
+      return picked;
     }
+  };
+  const dropOnStation = (e, sid) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setHover(null);
+    const d = parseDrag(e);
     if (!d) return;
     if (d.kind === "station") {
       addStation(d.id);
       return;
     }
-    if (sid && kind && d.kind === kind) bind(sid, kind, d.id);
+    if (d.kind !== "station") bind(sid, d.kind, d.id);
     setPicked(null);
   };
-  const slotClick = (sid, kind) => {
-    if (picked && picked.kind === kind) {
-      bind(sid, kind, picked.id);
-      setPicked(null);
-    }
+  const dropOnCanvas = (e) => {
+    e.preventDefault();
+    setHover(null);
+    const d = parseDrag(e);
+    if (d?.kind === "station") addStation(d.id);
+    setPicked(null);
+  };
+  const canvasDragOver = (e) => {
+    e.preventDefault();
+    const el = canvasRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const y2 = e.clientY;
+    if (y2 - rect.top < 60) el.scrollTop -= 14;
+    else if (rect.bottom - y2 < 60) el.scrollTop += 14;
   };
   const P = st.params;
   const setP = (k2, val) => {
     P[k2] = val;
     commit();
   };
+  const pickedKind = picked && picked.kind !== "station" ? picked.kind : null;
+  const chips = (sid, kind) => {
+    const b = st.bind[sid];
+    return kind === "seat" ? b.seats.map((x) => ({ id: x, t: x })) : kind === "skill" ? b.skills.map((x) => ({ id: x, t: SKILL_MAP[x]?.name || x })) : kind === "know" ? b.knowledge.map((k2) => ({ id: k2.id, t: `${k2.id}@${k2.version || "?"}` })) : b.tools.map((x) => ({ id: x, t: x }));
+  };
   return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gridTemplateColumns: "215px 1fr 262px", gap: 10, height: "100%", minHeight: 0 }, children: [
     /* @__PURE__ */ jsxs6("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", padding: 10, display: "flex", flexDirection: "column", minHeight: 0 }, children: [
       /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { marginBottom: 6 }, children: [
         "\u8D44\u6E90\u5E93",
-        /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u62D6\u5230\u753B\u5E03/\u69FD\u4F4D" })
+        /* @__PURE__ */ jsx6("span", { className: platform_default.dim, children: "\u70B9\u51FB\u6216\u62D6\u62FD" })
       ] }),
       /* @__PURE__ */ jsx6("div", { className: platform_default.tabs, style: { marginBottom: 8 }, children: [["station", "\u5DE5\u5E8F"], ["seat", "\u5E2D\u4F4D"], ["skill", "\u6280\u80FD"], ["know", "\u77E5\u8BC6"], ["tool", "\u5DE5\u5177"]].map(([k2, label]) => {
         const n = k2 === "station" ? WORKFLOWS.length : k2 === "seat" ? SEATS.length : k2 === "skill" ? SKILLS.length : k2 === "know" ? KNOWS.length : TOOLS.length;
@@ -1441,8 +1492,9 @@ function Studio({ workspaceId }) {
           {
             draggable: true,
             onDragStart: (e) => onDragStart(e, { kind: "station", id: w.id }),
-            onClick: () => setPicked((p) => p ? null : { kind: "station", id: w.id }),
-            className: `${platform_default.palItem} ${picked?.kind === "station" && picked.id === w.id ? platform_default.palPick : ""} ${st.stations.includes(w.id) ? platform_default.palUsed : ""}`,
+            onClick: () => addStation(w.id),
+            title: "\u5355\u51FB\u5373\u5EFA\u7AD9\uFF0C\u4E5F\u53EF\u62D6\u5165\u753B\u5E03",
+            className: `${platform_default.palItem} ${st.stations.includes(w.id) ? platform_default.palUsed : ""}`,
             children: [
               /* @__PURE__ */ jsxs6("b", { children: [
                 w.id,
@@ -1453,8 +1505,7 @@ function Studio({ workspaceId }) {
                 w.seats.join(","),
                 " \uFF5C ",
                 w.tier,
-                "\u6863 \uFF5C ",
-                w.outputs
+                "\u6863 \uFF5C \u70B9\u51FB\u5EFA\u7AD9"
               ] })
             ]
           },
@@ -1475,8 +1526,7 @@ function Studio({ workspaceId }) {
                   x.name,
                   " \uFF5C ",
                   x.tier,
-                  "\u6863",
-                  x.model ? "\xB7" + x.model.replace("Qwen", "Q") : ""
+                  "\u6863"
                 ] })
               ]
             },
@@ -1495,9 +1545,7 @@ function Studio({ workspaceId }) {
               /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
                 x.id,
                 " \uFF5C ",
-                x.station.join("/"),
-                " \uFF5C ",
-                x.out
+                x.station.join("/")
               ] })
             ]
           },
@@ -1515,9 +1563,7 @@ function Studio({ workspaceId }) {
               /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
                 x.id,
                 "@",
-                x.version,
-                " \uFF5C ",
-                x.scale
+                x.version
               ] })
             ]
           },
@@ -1558,73 +1604,105 @@ function Studio({ workspaceId }) {
           /* @__PURE__ */ jsx6("input", { className: platform_default.inp, style: { width: 60 }, type: "number", value: P.shards, min: 1, title: "\u5206\u7247", onChange: (e) => setP("shards", Number(e.target.value) || 1) }),
           /* @__PURE__ */ jsx6("input", { className: platform_default.inp, style: { width: 130 }, type: "date", value: P.deadline || "", onChange: (e) => setP("deadline", e.target.value || null) }),
           Object.keys(SCENARIOS).map((s) => /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: () => applyScenario(s), children: s }, s)),
+          /* @__PURE__ */ jsx6("button", { className: platform_default.undoBtn, onClick: undo, title: "\u64A4\u9500\u6700\u8FD1\u64CD\u4F5C", children: "\u21A9 \u64A4\u9500" }),
           /* @__PURE__ */ jsx6("button", { className: platform_default.qbtn, onClick: reset, children: "\u6E05\u7A7A" })
         ] }),
         /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { marginTop: 4 }, children: [
-          picked ? `\u5DF2\u62FE\u53D6\uFF1A${picked.kind === "station" ? "\u5DE5\u5E8F " : ""}${picked.id} \u2014\u2014 \u62D6\u5230\u76EE\u6807\u6216\u70B9\u51FB\u69FD\u4F4D\u653E\u7F6E` : '\u62D6"\u5DE5\u5E8F\u6A21\u677F"\u5165\u4E0B\u65B9\u753B\u5E03\u5EFA\u7AD9\uFF1B\u518D\u62D6 \u5E2D\u4F4D/\u6280\u80FD/\u77E5\u8BC6/\u5DE5\u5177 \u5230\u7AD9\u70B9\u69FD\u4F4D',
+          picked ? `\u5DF2\u62FE\u53D6 ${picked.kind === "station" ? "\u5DE5\u5E8F" : SLOT_LABEL[picked.kind]}\u300C${picked.id}\u300D\u2014\u2014${picked.kind === "station" ? "\u70B9\u51FB\u753B\u5E03\u7A7A\u767D\u6216\u76F4\u63A5\u5355\u51FB\u5DE6\u5361\u5EFA\u7AD9" : "\u70B9\u51FB\u53D1\u4EAE\u7684\u69FD\u4F4D\u653E\u7F6E\uFF08Esc \u53D6\u6D88\uFF09"}` : "\u5355\u51FB\u5DE5\u5E8F\u5361\u5373\u5EFA\u7AD9\uFF1B\u8D44\u6E90\u5361\u5355\u51FB\u8FDB\u5165\u6302\u8F7D\u6A21\u5F0F\u6216\u76F4\u63A5\u62D6\u5230\u7AD9\u70B9",
           " \uFF5C K19 \u4F30\u7A97 ",
           est.total_h,
           "h"
         ] })
       ] }),
+      pickedKind ? /* @__PURE__ */ jsxs6("div", { className: platform_default.attachBanner, children: [
+        "\u{1F9F2} \u6302\u8F7D\u6A21\u5F0F\uFF1A",
+        /* @__PURE__ */ jsxs6("b", { children: [
+          SLOT_LABEL[pickedKind],
+          "\u300C",
+          picked?.id,
+          "\u300D"
+        ] }),
+        " \u2014\u2014 \u70B9\u51FB\u4EFB\u610F\u7AD9\u70B9\u7684\u300C",
+        SLOT_LABEL[pickedKind],
+        "\u300D\u69FD\u4F4D\u653E\u7F6E \uFF5C \u5DF2\u9009\u69FD\u4F4D\u9AD8\u4EAE\u547C\u5438\u4E2D \uFF5C ",
+        /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, onClick: () => setPicked(null), children: "\u53D6\u6D88(Esc)" })
+      ] }) : null,
       /* @__PURE__ */ jsx6(
         "div",
         {
+          ref: canvasRef,
           className: `${platform_default.card} ${platform_default.canvas} ${platform_default.scroll}`,
-          onDragOver: (e) => e.preventDefault(),
-          onDrop: (e) => dropOn(e),
-          children: st.stations.length === 0 ? /* @__PURE__ */ jsx6("div", { className: platform_default.canvasEmpty, children: "\u753B\u5E03\u4E3A\u7A7A \u2014\u2014 \u4ECE\u5DE6\u4FA7\u62D6\u4E00\u5F20\u5DE5\u5E8F\u6A21\u677F\u5230\u8FD9\u91CC\uFF08\u6216\u70B9\u51FB\u5B83\u518D\u70B9\u753B\u5E03\uFF09" }) : st.stations.map((sid) => {
+          onDragOver: (e) => canvasDragOver(e),
+          onDrop: (e) => dropOnCanvas(e),
+          onClick: (e) => {
+            if (e.target === e.currentTarget) setPicked(null);
+          },
+          children: st.stations.length === 0 ? /* @__PURE__ */ jsx6("div", { className: platform_default.canvasEmpty, children: "\u753B\u5E03\u4E3A\u7A7A \u2014\u2014 \u5355\u51FB\u5DE6\u4FA7\u4EFB\u4E00\u5DE5\u5E8F\u5361\u7ACB\u5373\u5EFA\u7AD9\uFF08\u6216\u62D6\u5165\u6B64\u5904\uFF09" }) : st.stations.map((sid, i) => {
             const w = WORKFLOWS.find((x) => x.id === sid);
             const b = st.bind[sid];
             const cf = confOf(st, sid);
-            return /* @__PURE__ */ jsxs6("div", { className: platform_default.stCard, children: [
-              /* @__PURE__ */ jsxs6("div", { className: platform_default.stHead, children: [
-                /* @__PURE__ */ jsxs6("b", { style: { color: "#37e05a" }, children: [
-                  sid,
-                  " ",
-                  w.name
-                ] }),
-                /* @__PURE__ */ jsx6("span", { className: platform_default.confBadge, style: { background: confColor(cf.c) }, children: cf.label }),
-                /* @__PURE__ */ jsx6("span", { style: { marginLeft: "auto" } }),
-                /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, onClick: () => delStation(sid), children: "\u2715" })
-              ] }),
-              /* @__PURE__ */ jsx6("div", { className: platform_default.slotRow, children: [["seat", "\u5E2D\u4F4D"], ["skill", "\u6280\u80FD"], ["know", "\u77E5\u8BC6"], ["tool", "\u5DE5\u5177"]].map(([kind, label]) => /* @__PURE__ */ jsxs6(
-                "div",
-                {
-                  className: `${platform_default.slot} ${hover === sid + kind ? platform_default.slotHot : ""}`,
-                  onDragOver: (e) => {
-                    e.preventDefault();
-                    setHover(sid + kind);
-                  },
-                  onDragLeave: () => setHover(null),
-                  onDrop: (e) => {
-                    e.stopPropagation();
-                    dropOn(e, sid, kind);
-                  },
-                  onClick: () => slotClick(sid, kind),
-                  children: [
-                    /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5 }, children: [
-                      label,
-                      "+"
-                    ] }),
-                    (kind === "seat" ? b.seats.map((x) => ({ id: x, t: x })) : kind === "skill" ? b.skills.map((x) => ({ id: x, t: SKILL_MAP[x]?.name || x })) : kind === "know" ? b.knowledge.map((k2) => ({ id: k2.id, t: `${k2.id}@${k2.version || "?"}` })) : b.tools.map((x) => ({ id: x, t: x }))).map((chip) => /* @__PURE__ */ jsxs6("span", { className: platform_default.chipB, children: [
-                      /* @__PURE__ */ jsx6("span", { onClick: (e) => e.stopPropagation(), children: chip.t }),
-                      /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, style: { padding: "0 2px" }, onClick: (e) => {
-                        e.stopPropagation();
-                        unbind(sid, kind, chip.id);
-                      }, children: "\u2715" })
-                    ] }, chip.id))
-                  ]
+            return /* @__PURE__ */ jsxs6(
+              "div",
+              {
+                className: platform_default.stCard,
+                "data-idx": i + 1,
+                onDragOver: (e) => {
+                  e.preventDefault();
+                  setHover(sid);
                 },
-                kind
-              )) }),
-              /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: [
-                "\u89C4\u5219\u951A: ",
-                b.rules.slice(0, 3).join(";") || "\u2014",
-                " \uFF5C \u6863: ",
-                b.tier || "\u2014"
-              ] })
-            ] }, sid);
+                onDragLeave: () => setHover(null),
+                onDrop: (e) => dropOnStation(e, sid),
+                children: [
+                  /* @__PURE__ */ jsxs6("div", { className: platform_default.stHead, children: [
+                    /* @__PURE__ */ jsxs6("b", { style: { color: "#047857" }, children: [
+                      sid,
+                      " ",
+                      w.name
+                    ] }),
+                    /* @__PURE__ */ jsx6("span", { className: platform_default.confBadge, style: { background: confColor(cf.c) }, children: cf.label }),
+                    /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, title: "\u8FD8\u539F\u9ED8\u8BA4\u4E94\u4EF6\u5957", onClick: () => restoreStation(sid), children: "\u27F2" }),
+                    /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, title: "\u5220\u9664\u7AD9\u70B9", onClick: () => delStation(sid), children: "\u2715" })
+                  ] }),
+                  /* @__PURE__ */ jsx6("div", { className: platform_default.slotRow, children: ["seat", "skill", "know", "tool"].map((kind) => {
+                    const list = chips(sid, kind);
+                    const ready = pickedKind === kind;
+                    return /* @__PURE__ */ jsxs6(
+                      "div",
+                      {
+                        className: `${platform_default.slot} ${hover === sid + kind ? platform_default.slotHot : ""} ${ready ? platform_default.slotReady : ""}`,
+                        onClick: () => {
+                          if (picked && picked.kind === kind) {
+                            bind(sid, kind, picked.id);
+                            setPicked(null);
+                          }
+                        },
+                        children: [
+                          /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 9.5, width: "100%" }, children: [
+                            SLOT_LABEL[kind],
+                            list.length ? "" : " \uFF0B \u62D6\u5165/\u70B9\u9009"
+                          ] }),
+                          list.map((chip) => /* @__PURE__ */ jsxs6("span", { className: platform_default.chipB, children: [
+                            /* @__PURE__ */ jsx6("span", { onClick: (e) => e.stopPropagation(), children: chip.t }),
+                            /* @__PURE__ */ jsx6("button", { className: platform_default.xbtn, style: { padding: "0 2px" }, onClick: (e) => {
+                              e.stopPropagation();
+                              unbind(sid, kind, chip.id);
+                            }, children: "\u2715" })
+                          ] }, chip.id))
+                        ]
+                      },
+                      kind
+                    );
+                  }) }),
+                  /* @__PURE__ */ jsxs6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: [
+                    "\u89C4\u5219\u951A: ",
+                    b.rules.slice(0, 3).join(";") || "\u2014",
+                    " \uFF5C \u6863: ",
+                    b.tier || "\u2014"
+                  ] })
+                ]
+              },
+              sid
+            );
           })
         }
       )
@@ -1633,14 +1711,14 @@ function Studio({ workspaceId }) {
       /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
         /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { marginBottom: 6 }, children: [
           "\u9A8C\u8BC1 ",
-          /* @__PURE__ */ jsxs6("span", { style: { color: v.percent === 100 ? "#37e05a" : "#ffc94d" }, children: [
+          /* @__PURE__ */ jsxs6("span", { style: { color: v.percent === 100 ? "#059669" : "#d97706" }, children: [
             v.percent,
             "%\uFF08",
             v.passed,
             "/8\uFF09"
           ] })
         ] }),
-        v.gates.map((g2) => /* @__PURE__ */ jsxs6("div", { style: { fontSize: 10.5, padding: "3px 0", borderBottom: "1px dashed #1c2b23" }, children: [
+        v.gates.map((g2) => /* @__PURE__ */ jsxs6("div", { style: { fontSize: 10.5, padding: "3px 0", borderBottom: "1px dashed #e2e8f0" }, children: [
           g2.pass ? "\u2705" : "\u274C",
           " ",
           /* @__PURE__ */ jsx6("b", { children: g2.id }),
@@ -1683,12 +1761,12 @@ function Studio({ workspaceId }) {
             " ",
             p.title
           ] }, p.id)),
-          !sim.problems.length && /* @__PURE__ */ jsx6("div", { style: { color: "#37e05a" }, children: "\u2705 \u65E0\u9884\u6D4B\u95EE\u9898" })
+          !sim.problems.length && /* @__PURE__ */ jsx6("div", { style: { color: "#059669" }, children: "\u2705 \u65E0\u9884\u6D4B\u95EE\u9898" })
         ] }) : null
       ] }),
       mf ? /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
         /* @__PURE__ */ jsx6("div", { className: platform_default.cardTitle, style: { marginBottom: 4 }, children: "\u6D3E\u53D1\u5355\u9884\u89C8" }),
-        /* @__PURE__ */ jsx6("div", { style: { fontSize: 9.5, whiteSpace: "pre-wrap", color: "#9fb3a9", maxHeight: 220, overflow: "auto" }, children: mf })
+        /* @__PURE__ */ jsx6("div", { style: { fontSize: 9.5, whiteSpace: "pre-wrap", color: "#64748b", maxHeight: 220, overflow: "auto" }, className: platform_default.scroll, children: mf })
       ] }) : null,
       pubOut ? /* @__PURE__ */ jsxs6("div", { className: platform_default.card, style: { padding: 10 }, children: [
         /* @__PURE__ */ jsxs6("div", { className: platform_default.cardTitle, style: { marginBottom: 4 }, children: [
@@ -1696,7 +1774,7 @@ function Studio({ workspaceId }) {
           pubOut.split("\n\n").length,
           "\u6761\uFF09"
         ] }),
-        /* @__PURE__ */ jsx6("div", { style: { fontSize: 9, whiteSpace: "pre-wrap", color: "#9fb3a9", maxHeight: 200, overflow: "auto" }, children: pubOut })
+        /* @__PURE__ */ jsx6("div", { style: { fontSize: 9, whiteSpace: "pre-wrap", color: "#64748b", maxHeight: 200, overflow: "auto" }, className: platform_default.scroll, children: pubOut })
       ] }) : null
     ] })
   ] });
