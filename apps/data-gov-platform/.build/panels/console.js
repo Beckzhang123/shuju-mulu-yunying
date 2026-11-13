@@ -101,7 +101,31 @@ var platform_default = {
   undoBtn: "platform_undoBtn",
   todoItem: "platform_todoItem",
   imCard: "platform_imCard",
-  scroll: "platform_scroll"
+  scroll: "platform_scroll",
+  modalMask: "platform_modalMask",
+  modal: "platform_modal",
+  modalHead: "platform_modalHead",
+  modalBody: "platform_modalBody",
+  modalFoot: "platform_modalFoot",
+  formRow: "platform_formRow",
+  formLabel: "platform_formLabel",
+  formInp: "platform_formInp",
+  formSel: "platform_formSel",
+  formTa: "platform_formTa",
+  chipSel: "platform_chipSel",
+  chipOpt: "platform_chipOpt",
+  chipOptOn: "platform_chipOptOn",
+  miniBtn: "platform_miniBtn",
+  miniPrimary: "platform_miniPrimary",
+  miniGhost: "platform_miniGhost",
+  treeNode: "platform_treeNode",
+  treeRow: "platform_treeRow",
+  treeRowOn: "platform_treeRowOn",
+  treeCount: "platform_treeCount",
+  treeKids: "platform_treeKids",
+  editBtn: "platform_editBtn",
+  customBadge: "platform_customBadge",
+  overrideBadge: "platform_overrideBadge"
 };
 
 // src/views/Dashboard.tsx
@@ -311,11 +335,6 @@ var FORM_OF = {
   "interview-adjudge": "SKILL\u5305",
   "stage-dispatch-template": "CLI\u547D\u4EE4"
 };
-var KNOW_LAYERS = [
-  { id: "L1", name: "L1 \u7CBE\u5EFA\u5C42", desc: "\u6DF1\u5EA6\u52A0\u5DE5\xB7\u5E26\u7248\u672C\u53F7\u4E0E\u8D28\u68C0\u8BB0\u5F55\xB7\u7ED3\u6784\u5316\u68C0\u7D22", knowIds: ["K01", "K02", "K03", "K05", "K16", "K18", "K19"] },
-  { id: "L2", name: "L2 \u805A\u5408\u5C42", desc: "\u805A\u5408\u5F62\u6001\xB7\u5168\u6587\u68C0\u7D22\xB7\u6309\u9700\u6302\u8F7D", knowIds: ["K04", "K06", "K14", "evals-golden"] },
-  { id: "L3", name: "L3 \u79C1\u57DF\u5C42", desc: "\u57DF\u6CE8\u5165\u5EFA\u8BBE\xB7\u6DF7\u5408\u68C0\u7D22\xB7\u4E0D\u51FA\u5BA2\u6237\u57DF", knowIds: ["domain-pack"] }
-];
 var KNOW_HEALTH = [
   { id: "\u6D3B\u6027", value: "83%", line: "\u226560%", pass: true, note: "\u8FD190\u5929\u88AB\u4E13\u5BB6\u68C0\u7D22\u5F15\u7528\u5360\u6BD4\uFF0812D\u53E3\u5F84\uFF09" },
   { id: "\u65F6\u6548\u7387", value: "0\u843D\u540E", line: "=0", pass: true, note: "\u5185\u5BB9\u7248\u672C\u843D\u540E\u4E8E\u6240\u4F9D\u6807\u51C6\u7684\u5E93\u6570" },
@@ -426,6 +445,34 @@ var SEED_IMCARDS = [
   { id: "im-4", kind: "\u98CE\u9669\u9884\u8B66", title: "\u{1F7E1} \u6B7B\u7EBF\u4F59\u91CF\u4E0D\u8DB3", body: "\u7B2C2.8\u6279 K19 \u4F30\u7A97 18.7h > \u6B7B\u7EBF\u4F59\u91CF 12h\u3002\u5EFA\u8BAE\u52A0\u5206\u7247\u6216\u987A\u5EF6\u4E00\u5929\uFF08SP7 \u4E09\u8F6E\u4E0A\u9650\uFF09\u3002", options: ["\u987A\u5EF6\u4E00\u5929", "\u52A0\u5206\u7247", "\u5FFD\u7565"], level: "warn" },
   { id: "im-5", kind: "\u8D85\u652F\u9884\u8B66", title: "\u{1F7E1} Token \u9884\u7B97 63%", body: "\u4ECA\u65E5\u5DF2\u8017 6,300 \u4E07/1 \u4EBF\u3002\u6309\u6392\u4EA7\u77E9\u9635 P3 \u53EF\u5EF6\u4EFB\u52A1\u5EFA\u8BAE\u8F6C\u591C\u95F4\u8C37\u65F6\uFF08R-O4\uFF09\u300280% \u89E6\u53D1\u81EA\u52A8\u505C P3\u3002", options: ["\u786E\u8BA4\u8F6C\u591C\u95F4", "\u5FFD\u7565"], level: "warn" }
 ];
+var KNOW_TREE = [
+  { layer: "L1", layerName: "L1 \u7CBE\u5EFA\u5C42", cats: [
+    { name: "\u65B9\u6CD5\u8BBA\u6807\u51C6", libs: ["K02", "K16", "K18"] },
+    { name: "\u6A21\u677F\u5E93", libs: ["K03"] },
+    { name: "\u901A\u7528\u77E5\u8BC6", libs: ["K01", "K05", "K19"] }
+  ] },
+  { layer: "L2", layerName: "L2 \u805A\u5408\u5C42", cats: [
+    { name: "\u884C\u4E1A\u767D\u76AE\u4E66\u4E0E\u884C\u6807", libs: ["K14"] },
+    { name: "\u901A\u7528\u77E5\u8BC6", libs: ["K04", "K06"] }
+  ] },
+  { layer: "L3", layerName: "L3 \u79C1\u57DF\u5C42", cats: [
+    { name: "\u4F01\u4E1A\u79C1\u57DF", libs: ["domain-pack", "evals-golden"] }
+  ] }
+];
+var KNOW_CONTENT = {
+  K01: { updated: "2026-11-12", source: "04_\u77E5\u8BC6/\u767E\u4E3D\u76EE\u5F55\u951A\u70B9.txt\uFF08614\u6743\u5A01\u6E90\uFF09", points: ["\u5B9E\u6D4B\u53E3\u5F84 L1\xD79 \uFF5C L2\xD751 \uFF5C L2-1\xD750 \uFF5C L3\xD7453", "README \u5DF2\u6CE8\u8BB0\u4E0E\u65E7\u6587\u6863 59/614 \u53E3\u5F84\u5DEE\u5F02\uFF0C\u5F85\u4E0A\u6E38\u88C1\u5B9A", "\u4F5C\u7528\uFF1A\u5168\u5224\u5B9A\u9762\u5BF9\u9F50\u57FA\u51C6\uFF08S3/S4 \u951A\u70B9\uFF09"] },
+  K02: { updated: "2026-11-12", source: "\u534E\u4E3A\u5C01\u88C5\u7248 p32-p47 + 3A p8-p55", points: ["BI=\u4E1A\u52A1\u8981\u7D20/\u4E1A\u52A1\u9879\u7684\u6743\u5A01\u53E3\u5F84\u51FA\u5904\uFF08\u7269\u7406\u8868\u2192BI\u5F52\u7EB3\u8DEF\u5F84\uFF09", "p45\uFF1ABI \u662F L3 \u627F\u8F7D\u7684\u4E1A\u52A1\u4FE1\u606F\u5355\u5143", "p97\uFF1A\u89C1\u8868\u753B\u50CF\u89C4\u5219\u603B\u7ED3\u5F15\u7528"] },
+  K03: { updated: "2026-11-03", source: "\u8868\u753B\u50CFv2\u7EC8\u7248_20261103.xlsx\uFF08591\u8868\uFF09", points: ["591 \u8868 \xD7 10 \u5217\u5DF2\u8D28\u68C0 PASS", "\u4E1A\u52A1\u8868 412 \uFF5C \u975E\u4E1A\u52A1\u8868 179", "\u96F6\u552E\u8BD5\u70B9 7 \u8868\u9010\u884C\u5BF9\u8D26\u7528\u57FA\u51C6"] },
+  K04: { updated: "2026-11-03", source: "\u4E1A\u52A1\u6570\u636E\u76EE\u5F55_\u6DF7\u540820261103.xlsx", points: ["46,443 \u5B58\u6863\u884C + 932 \u589E\u5F3A\u884C = 47,375 \u884C \xD7 27 \u5217", "L1-L5 \u5C42\u7EA7 + \u6302\u8F7D\u5173\u7CFB\u5168\u91CF", "\u73AF\u82828 L0 \u663E\u5F0F\u767B\u8BB0\u76F4\u67E5\u6E90\uFF08\u6302\u8F7D\u4E94\u7EA7\u7EA7\u8054 99 \u5206\u6863\uFF09"] },
+  K05: { updated: "2026-11-12", source: "04_\u77E5\u8BC6/\u8BCD\u6839\u8BCD\u5178/\uFF088\u57DFCSV\uFF09", points: ["8 \u4E2A L1 \u57DF 776 \u6761\u8BCD\u6839\uFF1A\u8D22\u52A1169/\u96F6\u552E154/\u751F\u4EA7143/\u4EBA\u8D4495/\u9884\u7B9792/\u4FE1\u79D162/\u5546\u91C752/\u54C1\u724C9", "\u6E90=\u5728\u6302\u5FEB\u7167 59,630 \u884C\uFF1B\u9891\u7387\u22653 \u4E14 60% \u4E2D\u6587\u540D\u4E00\u81F4", "\u6E90\u5FEB\u7167\u66F4\u65B0\u5373\u5E42\u7B49\u91CD\u5EFA\uFF08SOP\uFF1Ametadata-completion \xA75.5\uFF09"] },
+  K06: { updated: "2026-11-03", source: "\u9700\u8981\u6302\u8F7D\u8868_\u5143\u6570\u636E\u8865\u5168_20261103.xlsx", points: ["56,654 \u884C \xD7 10 \u5217\uFF08\u8865\u5168\u540E\u5168\u91CF\uFF09", "\u8865\u5168\u660E\u7EC6 1,883\xD77 \uFF5C \u6570\u636E\u5E93 L1L2 \u5EFA\u8BAE 64\xD77", "\u65B0\u57DF\u8865\u5168\u7684\u5BF9\u8D26\u57FA\u51C6 + business_system_name \u4FE1\u53F7"] },
+  K14: { updated: "2026-11-07", source: "05_\u6280\u80FD\u5E95\u7A3F/qc \u89C4\u5219\u5305/\uFF08\u89C4\u5219\u7248\u672C K16@acf8399\uFF09", points: ["\u4E09\u5C42\u7ED3\u6784\uFF1AA \u673A\u68B0\u9762\u81EA\u8BC1 / B \u8BED\u4E49\u62BD\u68C0 / C \u5168\u5C40\u4E00\u81F4", "\u81EA\u8BC1\u4EF6\u4E94\u5217\u5951\u7EA6\uFF1A\u7F16\u53F7/\u65AD\u8A00/\u671F\u671B/\u7ED3\u8BBA/\u5B9E\u6D4B", "\u62BD\u68C0\u7387\u4E0B\u9650 25% \u4EFB\u4F55\u6863\u4E0D\u964D\u7A7F \uFF5C \u4E09\u5305\u5206\u754C qc-meta S0-S2 / qc-model S3-S6 / qc-template S7-S9", "R-N1/N2/N3 = \u56FA\u5B9A FAIL \u9879\uFF08\u5404\u9644\u9996\u4F8B fixture\uFF09"] },
+  K16: { updated: "2026-11-11", source: "05_\u6280\u80FD\u5E95\u7A3F/\u547D\u540D\u6CBB\u7406\u89C4\u5219.md\uFF081,247\u884C/178KB\uFF09", points: ["\u516D\u65CF 158 \u6761\u5B9A\u4E49\u6BB5\uFF1AR-N36 \uFF5C R-A63 \uFF5C SP7 \uFF5C R-D2 \uFF5C R-O4 \uFF5C R-U46", "\u7248\u672C\u951A=K16@commit\uFF08\u6D3E\u53D1\u5355\u5FC5\u5F15\uFF09", "\u56DB\u5C42\u843D\u76D8\uFF1A\u6B63\u672C+\u53F0\u8D26+\u6280\u80FD\u5FC5\u8BFB\u8282+\u4E91\u7AEF\uFF08hash \u9010\u5B57\u8282\u76F8\u7B49\uFF09", "R-U22 \u5DF2\u4E09\u5C42\u5206\u79BB\u7626\u8EAB\uFF08\u539F\u5219/\u5224\u5B9A\u51FD\u6570/\u5224\u4F8B\uFF09"] },
+  K18: { updated: "2026-11-10", source: "05_\u6280\u80FD\u5E95\u7A3F/\u65AD\u8A00\u5E93/README.md\uFF08\u7248\u672CA0\uFF09", points: ["AS-01~AS-23 \u5168\u4F53\u7CFB\u552F\u4E00\u673A\u68B0\u9762\u65AD\u8A00\u6B63\u672C", "S8 \u81EA\u8BC1\u4EF6\u4E0E S9 \u7EC8\u68C0\u540C\u5E93\u540C\u7248\u672C\uFF08\u706D MUL-129 \u53E3\u5F84\u5DEE\uFF09", "\u9632\u76D7\u95E8\u4E24\u6761\uFF1A\u65E0\u53CD\u4F8B\u4E0D\u5165\u5E93\uFF08\u53CC\u8F6C\u9A8C\u8BC1\uFF09\uFF5C \u65AD\u8A00\u5728\u5E93\u2260\u88AB\u6267\u884C\uFF08\u987B\u9010\u6761\u62A5\u5DF2\u8C03/\u672A\u8C03\uFF09"] },
+  K19: { updated: "2026-11-10", source: "04_\u77E5\u8BC6/\u541E\u5410\u57FA\u7EBF\u8868_V1.md", points: ["\u516C\u5F0F\uFF1A\u5FAA\u73AF\u8F6E\u6B21\u22482+\u8DE8\u5E93\u6570/6\uFF08\u540C\u57DF\u805A\u7C07\xD70.6\uFF09", "\u6700\u5C0F\u7A97\u53E3\u2248\u8868\u6570\xD74min\xD7\u8F6E\u6B21^0.5/\u5E76\u884C\u5E2D+2h \u8D28\u68C0\u5C3E", "\u786C\u7EA6\u675F\uFF1A>200\u8868\u5206\u7247\u22653 \uFF5C >2\u6279\u5E76\u884C qc\u6C60\u22652", "\u56DB\u5B9E\u6D4B\u70B9 D1-D4\uFF0876\u886813h\u2192224\u886811h\uFF09"] },
+  "domain-pack": { updated: "2026-11-12", source: "04_\u77E5\u8BC6/\u57DF\u4E0A\u4E0B\u6587\u5305/\uFF085\u57DFJSON+\u7D22\u5F15\uFF09", points: ["5 \u57DF JSON\uFF08\u96F6\u552E/\u8D22\u52A1/\u4FE1\u79D1/\u751F\u4EA7/\u5546\u91C7\uFF09\uFF0C11 \u952E\uFF1A\u951A\u70B9/\u5728\u6302\u7D22\u5F15/\u8BED\u5883\u8BCD\u8868/\u57DF\u7EA7\u6863/\u7F3A\u53E3", "L4 \u7D22\u5F15 5 CSV \u5171 2,654 \u884C", "\u7248\u672C\u53F7=\u5185\u5BB9\u786E\u5B9A\u6027\u8BA1\u7B97\uFF08\u91CD\u5EFA\u5E42\u7B49\uFF09\uFF5C S0 \u6D3E\u53D1/\u540C\u57DF\u5171\u4EAB"] },
+  "evals-golden": { updated: "2026-11-11", source: "04_\u77E5\u8BC6/evals/\u9EC4\u91D1\u96C6/", points: ["35 \u6761\u7528\u4F8B\uFF08\u5EFA\u96C630+\u6EDA\u52A8\u6269\u5145\uFF1A\u5FEB12/\u4E2D12/\u61626\uFF09", "FAIL \u53CD\u4F8B 9 \u6761 \uFF5C 2 \u4EFD\u6A21\u578B\u5207\u6362\u56DE\u5F52\u62A5\u544A\uFF08deepseek/qwen\uFF09", "\u89E6\u53D1\u5668=git \u76D1\u542C\u6280\u80FD/\u6307\u4EE4\u53D8\u66F4\u81EA\u52A8\u56DE\u5F52\uFF1B\u901A\u8FC7\u7387<100% \u4E0D\u5F97\u4E0A\u7EBF"] }
+};
 
 // src/views/Dashboard.tsx
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -712,73 +759,186 @@ function Dashboard({ workspaceId }) {
 import { useState as useState5 } from "react";
 
 // src/views/SkillMarket.tsx
-import { useState as useState2 } from "react";
+import { useEffect as useEffect2, useState as useState2 } from "react";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
-var FIVE_EL = (id) => {
-  const s = SKILL_MAP[id];
-  return [
-    ["\u89E6\u53D1\u8BCD\u8DEF\u7531", `description=\u529F\u80FD\u5B9A\u4E49+\u89E6\u53D1\u573A\u666F+\u8D1F\u89E6\u53D1(NOT for ...) \u4E09\u6BB5\u5F0F \u22641024\u5B57\u7B26\uFF1B\u89E6\u53D1\u76EE\u6807\u91CF\u5316\uFF1A10-20\u6761\u5E94\u89E6\u53D1\u67E5\u8BE2\u81EA\u52A8\u52A0\u8F7D\u7387\u226590%`],
-    ["\u4E09\u5C42token\u7ECF\u6D4E", `L1 metadata(50-100tok)\u542F\u52A8\u5373\u8F7D \u2192 L2 SKILL.md\u6B63\u6587(<5000tok)\u6FC0\u6D3B\u624D\u8F7D \u2192 L3 references\u6309\u9700\u5BFC\u822A`],
-    ["\u4F9D\u8D56\u58F0\u660E", `frontmatter: source/version/owner + compatibility + \u81EA\u68C0\u547D\u4EE4(doctor\u4E09\u4EF6\u5957)\uFF1B\u8DEF\u5F84\u7528{baseDir}`],
-    ["\u7248\u672C\u517C\u5BB9", `\u7248\u672C\u53F7+\u6539\u524D\u5907\u4EFD\uFF1B\u5347\u7EA7\u56DE\u5F52\u57FA\u7EBF=\u8001\u7248\u672C\u800C\u975E"\u6CA1\u6280\u80FD"\uFF1B\u5FEB\u7167\u56DE\u6EDA snapshots/`],
-    ["\u6743\u9650\u8FB9\u754C", `\u7981\u5C16\u62EC\u53F7\u9632\u6CE8\u5165\uFF1B\u5165\u5E93\u56DB\u9053\u95E8=\u9759\u6001\u68C0\u67E5\u2192\u8BED\u4E49\u5BA1\u2192\u6C99\u7BB1\u8DD1\u2192\u6743\u9650\u5B9A\u7EA7(T1-T4\u4FE1\u4EFB\u5C42\u7EA7)`]
-  ];
-};
-function SkillMarket() {
+var BODY_TPL = "## \u9002\u7528\u573A\u666F\n\u2026\n\n## \u5F00\u59CB\u524D\u68C0\u67E5\n\u2026\n\n## \u6267\u884C\u6B65\u9AA4\n1. \u2026\n\n## \u7ED3\u679C\u63D0\u4EA4\u5F62\u5F0F\n\u2026\n\n## \u505C\u6B62\u5E76\u5411\u6210\u5458\u786E\u8BA4\u7684\u60C5\u51B5\n\u2026";
+var DESC_TPL = "\u3010\u505A\u4EC0\u4E48\u3011\u2026\n\u3010\u4F55\u65F6\u7528\u6211\u3011\u2026\n\u3010NOT for\u3011\u2026\uFF08\u8D1F\u89E6\u53D1\uFF1A\u4F55\u65F6\u4E0D\u8981\u52A0\u8F7D\u6211\uFF09";
+var blank = () => ({ id: "", name: "", desc: DESC_TPL, domain: "D0", form: "SKILL\u5305", body: BODY_TPL, files: [], version: "1.0.0", custom: true });
+function SkillMarket({ workspaceId }) {
+  const KEY = `dgp-skills-${workspaceId || "default"}`;
+  const [customs, setCustoms] = useState2([]);
+  const [overrides, setOverrides] = useState2({});
   const [d, setD] = useState2("D0");
+  const [edit, setEdit] = useState2(null);
+  useEffect2(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || "{}");
+      setCustoms(s.customs || []);
+      setOverrides(s.overrides || {});
+    } catch {
+    }
+  }, [KEY]);
+  const persist = (c = customs, o = overrides) => {
+    setCustoms(c);
+    setOverrides(o);
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ customs: c, overrides: o }));
+    } catch {
+    }
+  };
+  const save = () => {
+    if (!edit) return;
+    if (!edit.name.trim()) {
+      alert("\u6280\u80FD\u540D\u5FC5\u586B");
+      return;
+    }
+    if (edit.id) {
+      if (customs.some((x) => x.id === edit.id)) persist(customs.map((x) => x.id === edit.id ? edit : x), overrides);
+      else {
+        const { id, custom, ...f } = edit;
+        persist(customs, { ...overrides, [id]: f });
+      }
+    } else persist([{ ...edit, id: "sk-" + Date.now().toString(36) }, ...customs], overrides);
+    setEdit(null);
+  };
+  const remove = (id) => persist(customs.filter((x) => x.id !== id), overrides);
+  const resetOv = (id) => {
+    const o = { ...overrides };
+    delete o[id];
+    persist(customs, o);
+  };
   const dom = SKILL_DOMAINS.find((x) => x.id === d) || SKILL_DOMAINS[0];
+  const customsInDom = customs.filter((s) => s.domain === dom.id);
+  const builtinInDom = dom.skills;
+  const ovOf = (id) => overrides[id] ? { ...SKILL_MAP[id], ...overrides[id] } : SKILL_MAP[id];
+  const FILE_HINT = "\u652F\u6301\u6587\u4EF6\uFF08references/templates/scripts \u8DEF\u5F84\u540D\uFF0C\u56DE\u8F66\u6DFB\u52A0\uFF09";
+  const Card = ({ sk, builtin, ov }) => /* @__PURE__ */ jsxs2("div", { className: platform_default.skillCard, style: { paddingTop: 14, position: "relative" }, children: [
+    /* @__PURE__ */ jsxs2("div", { className: platform_default.editBtn, children: [
+      /* @__PURE__ */ jsx2("button", { className: platform_default.xbtn, title: "\u7F16\u8F91", onClick: () => setEdit(builtin ? { ...blank(), id: sk.id, name: sk.name || "", desc: ovOf(sk.id).name !== sk.name ? sk.desc || DESC_TPL : DESC_TPL, domain: dom.id, form: FORM_OF[sk.id] || "SKILL\u5305", body: BODY_TPL, files: [], version: "1.0.0", custom: true, ...overrides[sk.id] || {} } : sk), children: "\u270E" }),
+      !builtin ? /* @__PURE__ */ jsx2("button", { className: platform_default.xbtn, title: "\u5220\u9664", onClick: () => remove(sk.id), children: "\u{1F5D1}" }) : null,
+      ov ? /* @__PURE__ */ jsx2("button", { className: platform_default.xbtn, title: "\u6062\u590D\u9ED8\u8BA4\uFF08\u5BF9\u6807refresh\u53CD\u5411\uFF09", onClick: () => resetOv(sk.id), children: "\u27F2" }) : null
+    ] }),
+    /* @__PURE__ */ jsxs2("h4", { style: { color: "#047857", fontSize: 13 }, children: [
+      sk.name || sk.id,
+      builtin ? /* @__PURE__ */ jsx2("span", { className: platform_default.tag, style: { marginLeft: 8 }, children: "\u5185\u7F6E\xB7\u6258\u7BA1" }) : /* @__PURE__ */ jsx2("span", { className: platform_default.customBadge, children: "\u81EA\u5EFA" }),
+      ov ? /* @__PURE__ */ jsx2("span", { className: platform_default.overrideBadge, children: "\u5DF2\u6539" }) : null
+    ] }),
+    /* @__PURE__ */ jsxs2("div", { className: platform_default.dim, style: { fontSize: 10.5, marginBottom: 5 }, children: [
+      sk.id,
+      " \uFF5C ",
+      sk.form || (builtin ? FORM_OF[sk.id] : "SKILL\u5305"),
+      " \uFF5C v",
+      sk.version || "\u2014"
+    ] }),
+    /* @__PURE__ */ jsx2("div", { className: platform_default.kv, children: /* @__PURE__ */ jsx2("div", { style: { whiteSpace: "pre-wrap", fontSize: 11, color: "#475569" }, children: (sk.desc || "").slice(0, 160) }) }),
+    /* @__PURE__ */ jsxs2("details", { style: { marginTop: 6 }, children: [
+      /* @__PURE__ */ jsx2("summary", { className: platform_default.dim, style: { cursor: "pointer", fontSize: 11 }, children: "SKILL.md\uFF08\u667A\u80FD\u4F53\u6309\u63CF\u8FF0\u5224\u65AD\u4F55\u65F6\u52A0\u8F7D\uFF09" }),
+      /* @__PURE__ */ jsx2("div", { style: { whiteSpace: "pre-wrap", fontSize: 10.5, color: "#334155", background: "#f8fafc", borderRadius: 8, padding: 8, marginTop: 5, maxHeight: 200, overflow: "auto" }, children: sk.body || "\uFF08\u672A\u63D0\u4F9B\u6B63\u6587\uFF09" })
+    ] }),
+    sk.files && sk.files.length ? /* @__PURE__ */ jsxs2("div", { className: platform_default.dim, style: { fontSize: 10, marginTop: 5 }, children: [
+      "\u{1F4CE} ",
+      sk.files.join(" \uFF5C ")
+    ] }) : null
+  ] });
   return /* @__PURE__ */ jsxs2("div", { style: { height: "100%", display: "flex", flexDirection: "column", gap: 10 }, children: [
     /* @__PURE__ */ jsxs2("div", { className: platform_default.card, children: [
       /* @__PURE__ */ jsxs2("div", { className: platform_default.cardTitle, children: [
-        "\u80FD\u529B\u5E93 \xB7 11 \u5206\u57DF\u8DEF\u7531\u5165\u53E3",
-        /* @__PURE__ */ jsx2("span", { className: platform_default.dim, children: '\u4E24\u7EA7\u5BFB\u5740\uFF1A\u628A"18\u4E2A\u6280\u80FD\u7684\u9009\u62E9\u9898"\u964D\u4E3A"11\u4E2A\u5305+\u80FD\u529B\u5361"\uFF0812C\uFF09' })
+        "\u80FD\u529B\u5E93 \xB7 \u5206\u57DF\u8DEF\u7531\u5165\u53E3",
+        /* @__PURE__ */ jsx2("span", { className: platform_default.dim, children: "\u4E24\u7EA7\u5BFB\u5740 + \u81EA\u7531\u7F16\u8F91\uFF08\u5BF9\u6807 Multica Skills\uFF09" })
       ] }),
-      /* @__PURE__ */ jsx2("div", { className: platform_default.row, children: SKILL_DOMAINS.map((x) => /* @__PURE__ */ jsxs2("div", { className: `${platform_default.domTile} ${x.id === d ? platform_default.domTileActive : ""}`, onClick: () => setD(x.id), style: { minWidth: 130 }, children: [
-        /* @__PURE__ */ jsxs2("div", { style: { fontWeight: 600 }, children: [
-          x.id,
-          " ",
-          x.name
-        ] }),
-        /* @__PURE__ */ jsx2("div", { className: platform_default.dim, children: x.skills.length ? `${x.skills.length}\u5F20\u80FD\u529B\u5361` : x.note })
-      ] }, x.id)) })
+      /* @__PURE__ */ jsx2("div", { className: platform_default.row, children: SKILL_DOMAINS.map((x) => {
+        const n = x.skills.length + customs.filter((s) => s.domain === x.id).length;
+        return /* @__PURE__ */ jsxs2("div", { className: `${platform_default.domTile} ${x.id === d ? platform_default.domTileActive : ""}`, onClick: () => setD(x.id), style: { minWidth: 126 }, children: [
+          /* @__PURE__ */ jsxs2("div", { style: { fontWeight: 600 }, children: [
+            x.id,
+            " ",
+            x.name
+          ] }),
+          /* @__PURE__ */ jsx2("div", { className: platform_default.dim, children: n ? `${n} \u5F20\u80FD\u529B\u5361` : x.note })
+        ] }, x.id);
+      }) })
+    ] }),
+    /* @__PURE__ */ jsxs2("div", { className: platform_default.card, style: { display: "flex", alignItems: "center", gap: 10 }, children: [
+      /* @__PURE__ */ jsxs2("span", { className: platform_default.dim, children: [
+        dom.id,
+        " ",
+        dom.name,
+        " \xB7 ",
+        customsInDom.length + builtinInDom.length,
+        " \u5F20"
+      ] }),
+      /* @__PURE__ */ jsx2("span", { style: { flex: 1 } }),
+      /* @__PURE__ */ jsx2("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: () => setEdit({ ...blank(), domain: dom.id }), children: "\uFF0B \u65B0\u5EFA\u6280\u80FD" })
     ] }),
     /* @__PURE__ */ jsx2("div", { className: platform_default.scroll, style: { overflowY: "auto", flex: 1 }, children: /* @__PURE__ */ jsxs2("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }, children: [
-      dom.skills.map((id) => {
-        const s = SKILL_MAP[id];
-        if (!s) return null;
-        return /* @__PURE__ */ jsxs2("div", { className: platform_default.skillCard, children: [
-          /* @__PURE__ */ jsxs2("h4", { style: { color: "#37e05a", fontSize: 13 }, children: [
-            s.name,
+      customsInDom.map((s) => /* @__PURE__ */ jsx2(Card, { sk: s }, s.id)),
+      builtinInDom.map((id) => SKILL_MAP[id] ? /* @__PURE__ */ jsx2(Card, { sk: { id, ...overrides[id] || {} }, builtin: true, ov: !!overrides[id] }, id) : null)
+    ] }) }),
+    edit ? /* @__PURE__ */ jsx2("div", { className: platform_default.modalMask, onClick: (e) => {
+      if (e.target === e.currentTarget) setEdit(null);
+    }, children: /* @__PURE__ */ jsxs2("div", { className: platform_default.modal, children: [
+      /* @__PURE__ */ jsxs2("div", { className: platform_default.modalHead, children: [
+        edit.id ? "\u7F16\u8F91\u6280\u80FD" : "\u65B0\u5EFA\u6280\u80FD",
+        /* @__PURE__ */ jsx2("button", { className: platform_default.xbtn, onClick: () => setEdit(null), children: "\u2715" })
+      ] }),
+      /* @__PURE__ */ jsxs2("div", { className: platform_default.modalBody, children: [
+        /* @__PURE__ */ jsxs2("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx2("div", { className: platform_default.formLabel, children: "\u6280\u80FD\u540D *" }),
+          /* @__PURE__ */ jsx2("input", { className: platform_default.formInp, value: edit.name, onChange: (e) => setEdit({ ...edit, name: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs2("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx2("div", { className: platform_default.formLabel, children: "\u63CF\u8FF0\uFF08\u52A0\u8F7D\u4F9D\u636E\uFF09" }),
+          /* @__PURE__ */ jsx2("textarea", { className: platform_default.formTa, style: { minHeight: 64 }, value: edit.desc, placeholder: DESC_TPL, onChange: (e) => setEdit({ ...edit, desc: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs2("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx2("div", { className: platform_default.formLabel, children: "\u6240\u5C5E\u57DF" }),
+          /* @__PURE__ */ jsx2("select", { className: platform_default.formSel, value: edit.domain, onChange: (e) => setEdit({ ...edit, domain: e.target.value }), children: SKILL_DOMAINS.map((x) => /* @__PURE__ */ jsxs2("option", { value: x.id, children: [
+            x.id,
             " ",
-            /* @__PURE__ */ jsx2("span", { className: platform_default.dim, style: { fontSize: 11 }, children: id })
-          ] }),
-          /* @__PURE__ */ jsxs2("div", { className: platform_default.kv, children: [
-            /* @__PURE__ */ jsxs2("div", { children: [
-              /* @__PURE__ */ jsx2("b", { children: "\u7AD9\u70B9" }),
-              "\uFF1A",
-              s.station.join("/"),
-              " \uFF5C ",
-              /* @__PURE__ */ jsx2("b", { children: "\u8F93\u51FA\u5951\u7EA6" }),
-              "\uFF1A",
-              s.out
-            ] }),
-            /* @__PURE__ */ jsxs2("div", { children: [
-              /* @__PURE__ */ jsx2("b", { children: "\u5F62\u6001" }),
-              "\uFF1A",
-              /* @__PURE__ */ jsx2("span", { className: platform_default.tag, children: FORM_OF[id] || "SKILL\u5305" }),
-              " ",
-              /* @__PURE__ */ jsx2("span", { className: `${platform_default.tag} ${platform_default.tagC}`, children: "\u81EA\u5EFA\u3014\u4E8B\u5B9E\u3015" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx2("div", { className: platform_default.fiveEl, children: FIVE_EL(id).map(([k2, v]) => /* @__PURE__ */ jsxs2("div", { style: { padding: "1px 0" }, children: [
-            /* @__PURE__ */ jsx2("b", { style: { color: "#9fd8ab" }, children: k2 }),
-            "\uFF1A",
-            v
-          ] }, k2)) })
-        ] }, id);
-      }),
-      !dom.skills.length ? /* @__PURE__ */ jsx2("div", { className: platform_default.card, children: /* @__PURE__ */ jsx2("div", { className: platform_default.dim, children: "\u672C\u57DF\u9884\u7559\u2014\u2014\u5BF9\u6807 OPT \u5168\u57DF\u80FD\u529B\u9762\uFF0C\u6309\u75DB\u57DF\u6E10\u8FDB\u5F00\u901A\uFF0812A \u88C1\u51B33\uFF1A\u5148 meta/quality/mount \u4E09\u6761\uFF09" }) }) : null
-    ] }) })
+            x.name
+          ] }, x.id)) })
+        ] }),
+        /* @__PURE__ */ jsxs2("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx2("div", { className: platform_default.formLabel, children: "\u5F62\u6001" }),
+          /* @__PURE__ */ jsx2("div", { className: platform_default.chipSel, children: ["SKILL\u5305", "CLI\u547D\u4EE4", "MCP\u5DE5\u5177", "\u6DF7\u5408"].map((f) => /* @__PURE__ */ jsx2("span", { className: `${platform_default.chipOpt} ${edit.form === f ? platform_default.chipOptOn : ""}`, onClick: () => setEdit({ ...edit, form: f }), children: f }, f)) })
+        ] }),
+        /* @__PURE__ */ jsxs2("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx2("div", { className: platform_default.formLabel, children: "SKILL.md \u6B63\u6587" }),
+          /* @__PURE__ */ jsx2("textarea", { className: platform_default.formTa, style: { minHeight: 200 }, value: edit.body, placeholder: BODY_TPL, onChange: (e) => setEdit({ ...edit, body: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs2("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx2("div", { className: platform_default.formLabel, children: "\u652F\u6301\u6587\u4EF6" }),
+          /* @__PURE__ */ jsxs2("div", { children: [
+            /* @__PURE__ */ jsx2(
+              "input",
+              {
+                className: platform_default.formInp,
+                placeholder: FILE_HINT,
+                onKeyDown: (e) => {
+                  if (e.key === "Enter" && e.currentTarget.value.trim()) {
+                    setEdit({ ...edit, files: [...edit.files, e.currentTarget.value.trim()] });
+                    e.currentTarget.value = "";
+                  }
+                }
+              }
+            ),
+            /* @__PURE__ */ jsx2("div", { className: platform_default.chipSel, style: { marginTop: 5 }, children: edit.files.map((f) => /* @__PURE__ */ jsxs2("span", { className: platform_default.chipOpt, onClick: () => setEdit({ ...edit, files: edit.files.filter((x) => x !== f) }), children: [
+              f,
+              " \u2715"
+            ] }, f)) }),
+            /* @__PURE__ */ jsx2("div", { className: platform_default.dim, style: { fontSize: 10, marginTop: 4 }, children: "\u5178\u578B\u5E03\u5C40\uFF1Areferences/\u2026 templates/\u2026 scripts/\u2026\uFF08\u4E0E\u4E3B\u6587\u4EF6\u4E00\u540C\u63D0\u4F9B\u7ED9\u667A\u80FD\u4F53\uFF09" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs2("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx2("div", { className: platform_default.formLabel, children: "\u7248\u672C" }),
+          /* @__PURE__ */ jsx2("input", { className: platform_default.formInp, style: { width: 110 }, value: edit.version, onChange: (e) => setEdit({ ...edit, version: e.target.value }) })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs2("div", { className: platform_default.modalFoot, children: [
+        /* @__PURE__ */ jsx2("button", { className: `${platform_default.miniBtn} ${platform_default.miniGhost}`, onClick: () => setEdit(null), children: "\u53D6\u6D88" }),
+        /* @__PURE__ */ jsx2("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: save, children: "\u4FDD\u5B58" })
+      ] })
+    ] }) }) : null
   ] });
 }
 
@@ -786,95 +946,138 @@ function SkillMarket() {
 import { useState as useState3 } from "react";
 import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 function Knowledge() {
-  const [l, setL] = useState3("L1");
-  const layer = KNOW_LAYERS.find((x) => x.id === l) || KNOW_LAYERS[0];
-  const [sel, setSel] = useState3("K16");
-  const [tab, setTab] = useState3("\u76EE\u5F55");
-  const k2 = sel ? KNOW_MAP[sel] : null;
+  const [openLayers, setOpenLayers] = useState3(["L1", "L2", "L3"]);
+  const [sel, setSel] = useState3({ lib: "K16" });
+  const [q, setQ] = useState3("");
+  const allLibs = KNOW_TREE.flatMap((t) => t.cats.flatMap((c) => c.libs));
+  const shown = allLibs.filter((id) => {
+    const k3 = KNOW_MAP[id];
+    const hitQ = !q || id.includes(q) || (k3?.name || "").includes(q);
+    const inLayer = !sel.layer || KNOW_TREE.find((t) => t.layer === sel.layer)?.cats.flatMap((c) => c.libs).includes(id);
+    const inCat = !sel.cat || KNOW_TREE.flatMap((t) => t.cats).find((c) => c.name === sel.cat)?.libs.includes(id);
+    return hitQ && inLayer && inCat;
+  });
+  const cur = sel.lib && KNOW_MAP[sel.lib] ? sel.lib : shown[0];
+  const content = cur ? KNOW_CONTENT[cur] : null;
+  const k2 = cur ? KNOW_MAP[cur] : null;
+  const layerOf = (id) => KNOW_TREE.find((t) => t.cats.some((c) => c.libs.includes(id)));
+  const catOf = (id) => KNOW_TREE.flatMap((t) => t.cats).find((c) => c.libs.includes(id));
+  const toggle = (l) => setOpenLayers((xs) => xs.includes(l) ? xs.filter((x) => x !== l) : [...xs, l]);
   return /* @__PURE__ */ jsxs3("div", { style: { height: "100%", display: "flex", flexDirection: "column", gap: 10 }, children: [
-    /* @__PURE__ */ jsxs3("div", { className: platform_default.card, children: [
-      /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, children: [
-        "\u77E5\u8BC6\u5E93\u4E09\u5C42 \xB7 \u5065\u5EB7\u5EA6\u4E09\u6307\u6807",
-        /* @__PURE__ */ jsx3("span", { className: platform_default.dim, children: "\u8986\u76D6\u2248\u7CBE\u5EFA+\u805A\u5408\uFF0C\u79C1\u57DF\u53E6\u8BA1\uFF1B\u6CBB\u7406\u5E73\u53F0\u5148\u6CBB\u7406\u81EA\u5DF1\u7684\u77E5\u8BC6\uFF0812D\uFF09" })
+    /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }, children: [
+      /* @__PURE__ */ jsx3("div", { style: { fontWeight: 700 }, children: "\u{1F4DA} \u77E5\u8BC6\u5E93 \xB7 \u6570\u636E\u76EE\u5F55\u5F0F\u6D4F\u89C8" }),
+      /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, children: [
+        "\u4E09\u5C42 ",
+        KNOW_TREE.reduce((a, t) => a + t.cats.reduce((x, c) => x + c.libs.length, 0), 0),
+        " \u5E93"
       ] }),
-      /* @__PURE__ */ jsxs3("div", { className: platform_default.row, style: { marginBottom: 8 }, children: [
-        KNOW_LAYERS.map((x) => /* @__PURE__ */ jsxs3("div", { className: `${platform_default.domTile} ${x.id === l ? platform_default.domTileActive : ""}`, onClick: () => setL(x.id), style: { minWidth: 180 }, children: [
-          /* @__PURE__ */ jsxs3("div", { style: { fontWeight: 600 }, children: [
-            x.name,
-            " ",
-            /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, children: [
-              x.knowIds.length,
-              "\u5E93"
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx3("div", { className: platform_default.dim, children: x.desc })
-        ] }, x.id)),
-        KNOW_HEALTH.map((h) => /* @__PURE__ */ jsxs3("div", { className: platform_default.health, style: { minWidth: 130 }, children: [
-          /* @__PURE__ */ jsx3("div", { className: platform_default.v, children: h.value }),
-          /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, children: [
-            h.id,
-            "\uFF08\u8B66\u6212",
-            h.line,
-            "\uFF09"
-          ] })
-        ] }, h.id))
-      ] })
+      /* @__PURE__ */ jsx3("input", { className: platform_default.inp, style: { width: 180 }, placeholder: "\u{1F50D} \u641C\u7D22\u5E93\u53F7/\u540D\u79F0\u2026", value: q, onChange: (e) => setQ(e.target.value) }),
+      KNOW_HEALTH.map((h) => /* @__PURE__ */ jsxs3("span", { className: platform_default.tag, style: { borderColor: "#a7f3d0", background: "#ecfdf5", color: "#047857" }, children: [
+        h.id,
+        " ",
+        h.value
+      ] }, h.id))
     ] }),
-    /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { flex: 1, overflow: "auto" }, children: [
-      /* @__PURE__ */ jsxs3("table", { className: platform_default.kTable, children: [
-        /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
-          /* @__PURE__ */ jsx3("th", { children: "\u5E93" }),
-          /* @__PURE__ */ jsx3("th", { children: "\u5C42\u7EA7" }),
-          /* @__PURE__ */ jsx3("th", { children: "\u7248\u672C\uFF08\u653E\u884C\u7248\uFF09" }),
-          /* @__PURE__ */ jsx3("th", { children: "\u6D3B\u6027" }),
-          /* @__PURE__ */ jsx3("th", { children: "\u65F6\u6548\u7387" }),
-          /* @__PURE__ */ jsx3("th", { children: "\u7A7A\u5E93" }),
-          /* @__PURE__ */ jsx3("th", { children: "Owner" })
-        ] }) }),
-        /* @__PURE__ */ jsx3("tbody", { children: layer.knowIds.map((id) => {
-          const k3 = KNOW_MAP[id];
-          return /* @__PURE__ */ jsxs3("tr", { style: { cursor: "pointer", background: sel === id ? "#14261c" : void 0 }, onClick: () => setSel(id), children: [
-            /* @__PURE__ */ jsxs3("td", { children: [
-              /* @__PURE__ */ jsx3("b", { style: { color: "#9fd8ab" }, children: id }),
-              " ",
-              k3?.name
-            ] }),
-            /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: layer.id === "L1" ? "#37e05a" : layer.id === "L2" ? "#4dd7ff" : "#b48cff", color: "#04140a" }, children: layer.id }) }),
-            /* @__PURE__ */ jsx3("td", { children: k3?.version }),
-            /* @__PURE__ */ jsx3("td", { style: { color: "#37e05a" }, children: "\u2713 \u8FD190\u5929\u6709\u5F15\u7528" }),
-            /* @__PURE__ */ jsx3("td", { style: { color: "#37e05a" }, children: "0\u843D\u540E" }),
-            /* @__PURE__ */ jsx3("td", { style: { color: "#37e05a" }, children: "\u2014" }),
-            /* @__PURE__ */ jsx3("td", { className: platform_default.dim, children: layer.id === "L3" ? "\u5BA2\u6237+FDE" : "\u5E73\u53F0\u77E5\u8BC6\u5DE5\u7A0B" })
-          ] }, id);
-        }) })
+    /* @__PURE__ */ jsxs3("div", { style: { flex: 1, display: "grid", gridTemplateColumns: "235px 1fr", gap: 10, minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", padding: 10 }, children: [
+        KNOW_TREE.map((t) => /* @__PURE__ */ jsxs3("div", { className: platform_default.treeNode, children: [
+          /* @__PURE__ */ jsxs3(
+            "div",
+            {
+              className: `${platform_default.treeRow} ${sel.layer === t.layer && !sel.cat && !sel.lib ? platform_default.treeRowOn : ""}`,
+              onClick: () => {
+                setSel({ layer: t.layer });
+                setOpenLayers((xs) => xs.includes(t.layer) ? xs : [...xs, t.layer]);
+              },
+              children: [
+                /* @__PURE__ */ jsx3("span", { onClick: (e) => {
+                  e.stopPropagation();
+                  toggle(t.layer);
+                }, style: { cursor: "pointer", width: 14, display: "inline-block" }, children: openLayers.includes(t.layer) ? "\u25BE" : "\u25B8" }),
+                /* @__PURE__ */ jsx3("b", { children: t.layerName }),
+                /* @__PURE__ */ jsx3("span", { className: platform_default.treeCount, children: t.cats.reduce((a, c) => a + c.libs.length, 0) })
+              ]
+            }
+          ),
+          openLayers.includes(t.layer) ? /* @__PURE__ */ jsx3("div", { className: platform_default.treeKids, children: t.cats.map((c) => /* @__PURE__ */ jsxs3(
+            "div",
+            {
+              className: `${platform_default.treeRow} ${sel.cat === c.name ? platform_default.treeRowOn : ""} ${!sel.lib && sel.layer === t.layer && sel.cat === c.name ? platform_default.treeRowOn : ""}`,
+              onClick: () => setSel({ layer: t.layer, cat: c.name }),
+              children: [
+                /* @__PURE__ */ jsx3("span", { style: { width: 14 } }),
+                c.name,
+                /* @__PURE__ */ jsx3("span", { className: platform_default.treeCount, children: c.libs.length })
+              ]
+            },
+            c.name
+          )) }) : null
+        ] }, t.layer)),
+        /* @__PURE__ */ jsxs3("div", { className: `${platform_default.treeRow} ${!sel.layer && !sel.cat && !sel.lib ? platform_default.treeRowOn : ""}`, style: { marginTop: 6 }, onClick: () => setSel({}), children: [
+          "\u{1F4D6} \u5168\u90E8\u5E93",
+          /* @__PURE__ */ jsx3("span", { className: platform_default.treeCount, children: allLibs.length })
+        ] })
       ] }),
-      k2 ? /* @__PURE__ */ jsxs3("div", { style: { marginTop: 12 }, children: [
-        /* @__PURE__ */ jsxs3("div", { className: platform_default.tabs, children: [
-          ["\u76EE\u5F55", "\u5F15\u7528\u5173\u7CFB", "\u4EFB\u52A1\u8DB3\u8FF9"].map((t) => /* @__PURE__ */ jsx3("button", { className: `${platform_default.tab} ${tab === t ? platform_default.tabActive : ""}`, onClick: () => setTab(t), children: t }, t)),
-          /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, style: { marginLeft: 8, alignSelf: "center" }, children: [
+      /* @__PURE__ */ jsxs3("div", { style: { display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }, children: [
+        /* @__PURE__ */ jsx3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", maxHeight: 200 }, children: /* @__PURE__ */ jsxs3("table", { className: platform_default.kTable, children: [
+          /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
+            /* @__PURE__ */ jsx3("th", { children: "\u5E93" }),
+            /* @__PURE__ */ jsx3("th", { children: "\u5C42\u7EA7" }),
+            /* @__PURE__ */ jsx3("th", { children: "\u5206\u7C7B" }),
+            /* @__PURE__ */ jsx3("th", { children: "\u7248\u672C\uFF08\u653E\u884C\u7248\uFF09" }),
+            /* @__PURE__ */ jsx3("th", { children: "\u66F4\u65B0" }),
+            /* @__PURE__ */ jsx3("th", { children: "\u6D3B\u6027" })
+          ] }) }),
+          /* @__PURE__ */ jsx3("tbody", { children: shown.map((id) => {
+            const kk = KNOW_MAP[id];
+            const ly = layerOf(id);
+            const ct = catOf(id);
+            return /* @__PURE__ */ jsxs3("tr", { style: { cursor: "pointer", background: cur === id ? "#ecfdf5" : void 0 }, onClick: () => setSel({ lib: id }), children: [
+              /* @__PURE__ */ jsxs3("td", { children: [
+                /* @__PURE__ */ jsx3("b", { style: { color: "#065f46" }, children: id }),
+                " ",
+                kk?.name
+              ] }),
+              /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: ly?.layer === "L1" ? "#10b981" : ly?.layer === "L2" ? "#0ea5e9" : "#8b5cf6" }, children: ly?.layer }) }),
+              /* @__PURE__ */ jsx3("td", { className: platform_default.dim, children: ct?.name }),
+              /* @__PURE__ */ jsx3("td", { children: kk?.version }),
+              /* @__PURE__ */ jsx3("td", { className: platform_default.dim, children: KNOW_CONTENT[id]?.updated || "\u2014" }),
+              /* @__PURE__ */ jsx3("td", { style: { color: "#059669" }, children: "\u2713" })
+            ] }, id);
+          }) })
+        ] }) }),
+        k2 ? /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", flex: 1 }, children: [
+          /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, children: [
             k2.id,
             " ",
             k2.name,
-            " \xB7 ",
-            k2.scale
+            /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, children: [
+              k2.scale,
+              " \uFF5C \u7248\u672C ",
+              k2.version,
+              " \uFF5C \u540C\u6B65 ",
+              content?.updated,
+              " \xB7 ",
+              content?.source
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs3("div", { className: platform_default.row, style: { marginBottom: 10 }, children: [
+            /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: layerOf(cur)?.layer === "L1" ? "#10b981" : layerOf(cur)?.layer === "L2" ? "#0ea5e9" : "#8b5cf6" }, children: layerOf(cur)?.layerName }),
+            /* @__PURE__ */ jsx3("span", { className: platform_default.tag, children: catOf(cur)?.name }),
+            /* @__PURE__ */ jsx3("span", { className: `${platform_default.tag} ${platform_default.tagC}`, style: { borderColor: "#a7f3d0", background: "#ecfdf5", color: "#047857" }, children: "\u25CF \u5DF2\u540C\u6B65\uFF08\u5FEB\u7167\u6E90\u81EA\u6743\u5A01\u6B63\u672C\uFF09" })
+          ] }),
+          /* @__PURE__ */ jsx3("div", { style: { fontWeight: 700, fontSize: 12.5, marginBottom: 6, color: "#0f172a" }, children: "\u77E5\u8BC6\u5177\u4F53\u5185\u5BB9" }),
+          (content?.points || []).map((p, i) => /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: 8, padding: "6px 0", borderBottom: "1px dashed #e2e8f0", fontSize: 12, color: "#334155", lineHeight: 1.65 }, children: [
+            /* @__PURE__ */ jsx3("span", { style: { color: "#10b981", fontWeight: 800, flexShrink: 0 }, children: String(i + 1).padStart(2, "0") }),
+            /* @__PURE__ */ jsx3("span", { children: p })
+          ] }, i)),
+          /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { marginTop: 10, fontSize: 10.5 }, children: [
+            "\u540C\u6B65\u8BF4\u660E\uFF1A\u5185\u5BB9\u4E3A\u6743\u5A01\u6B63\u672C\u5FEB\u7167\uFF08\u6E90\uFF1A",
+            content?.source,
+            '\uFF09\uFF1B\u6B63\u672C\u5347\u7248\u540E\u6B64\u89C6\u56FE\u968F\u5E73\u53F0\u53D1\u7248\u540C\u6B65\u66F4\u65B0\u2014\u2014\u4E0E\u767E\u4E3D\u6570\u636E\u5E73\u53F0"\u76EE\u5F55\u770B\u6570\u3001\u8BE6\u60C5\u770B\u5185\u5BB9"\u540C\u6784\u3002'
           ] })
-        ] }),
-        /* @__PURE__ */ jsxs3("div", { className: platform_default.kv, children: [
-          tab === "\u76EE\u5F55" ? /* @__PURE__ */ jsxs3("div", { children: [
-            "\u7AE0\u8282\u7EA7\u5BFC\u822A\uFF08",
-            k2.scale,
-            "\uFF09\u2014\u2014\u7ED3\u6784\u5316\u68C0\u7D22+RAG\uFF1BDCMM\u7248\u672C\u8BD5\u7EB8\u4F4D\uFF1A\u951A\u5B9A\u6807\u51C6\u7248\u672C\u53F7+\u751F\u6548\u65E5\u671F+\u8DDD\u73B0\u884C\u7248\u5DEE\u8DDD"
-          ] }) : null,
-          tab === "\u5F15\u7528\u5173\u7CFB" ? /* @__PURE__ */ jsxs3("div", { children: [
-            "\u88AB\u5F15\u7528\u4E13\u5BB6\uFF1A",
-            k2.id === "K16" ? "logic-modeler/object-matcher/mount-matcher\uFF08\u5224\u5B9A\u9762\u5168\u5E2D\uFF09" : "\u6309\u57DF\u5206\u5E2D",
-            "\uFF1B\u88AB\u5F15\u7528\u6280\u80FD\uFF1A",
-            k2.id === "K18" ? "bdc-template-filling/bdc-official-rules-digest" : "\u6309\u7AD9\u70B9",
-            "\u2014\u2014\u53CC\u5411\u94FE\u63A5"
-          ] }) : null,
-          tab === "\u4EFB\u52A1\u8DB3\u8FF9" ? /* @__PURE__ */ jsx3("div", { children: "\u51FA\u73B0\u5728\u4EFB\u52A1\uFF1A2.1-2.9\u6279\u5168\u90E8\u6302\u8F7D\u6279 \xB7 \u5143\u6570\u636E\u8865\u5168\u4E13\u9879 \xB7 \u6CBF\u88AD\u901A\u9053\u590D\u7528\u6E05\u5355\uFF08\u4EFB\u52A1\u7EA7\u4E09\u5143\u5F15\u7528\u95ED\u73AF\uFF0C12D\uFF09" }) : null
-        ] })
-      ] }) : null
+        ] }) : null
+      ] })
     ] })
   ] });
 }
@@ -1115,7 +1318,7 @@ function CapabilityCenter({ workspaceId }) {
 }
 
 // src/views/Studio.tsx
-import { useEffect as useEffect2, useMemo, useRef, useState as useState6 } from "react";
+import { useEffect as useEffect3, useMemo, useRef, useState as useState6 } from "react";
 
 // src/libs/engine.ts
 var PROD = new Set(Array.from({ length: 9 }, (_, i) => `S${i}`));
@@ -1332,7 +1535,7 @@ function Studio({ workspaceId }) {
   const [sim, setSim] = useState6(null);
   const [palTab, setPalTab] = useState6("station");
   const canvasRef = useRef(null);
-  useEffect2(() => {
+  useEffect3(() => {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) stRef.current = { ...newState(), ...JSON.parse(raw) };
@@ -1340,7 +1543,7 @@ function Studio({ workspaceId }) {
     }
     setVer((v2) => v2 + 1);
   }, [KEY]);
-  useEffect2(() => {
+  useEffect3(() => {
     const esc = (e) => {
       if (e.key === "Escape") setPicked(null);
     };
@@ -1781,81 +1984,248 @@ function Studio({ workspaceId }) {
 }
 
 // src/views/Experts.tsx
-import { useState as useState7 } from "react";
+import { useEffect as useEffect4, useState as useState7 } from "react";
 import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
-function AssistantCenter() {
+var STARTER_HINT = "\u804C\u8D23\u8FB9\u754C\uFF1A\u2026\n\u5148\u68C0\u67E5\uFF1A\u2026\n\u5141\u8BB8\u6539\uFF1A\u2026\n\u7ED3\u679C\u63D0\u4EA4\u65B9\u5F0F\uFF1A\u2026\n\u4F55\u65F6\u9700\u786E\u8BA4\uFF1A\u2026";
+var blank2 = () => ({ id: "", name: "", desc: "", cat: "\u5206\u5DE5\u52A9\u7406", model: "Qwen3.6-35B-A3B", skills: [], knowledge: [], instructions: STARTER_HINT, starters: [], access: "\u4EC5\u81EA\u5DF1", concurrency: 6, custom: true });
+function AssistantCenter({ workspaceId }) {
+  const KEY = `dgp-agents-${workspaceId || "default"}`;
+  const [customs, setCustoms] = useState7([]);
+  const [overrides, setOverrides] = useState7({});
   const [cat, setCat] = useState7(ASSISTANT_CATS[1].id);
+  const [edit, setEdit] = useState7(null);
+  useEffect4(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "{}");
+      setCustoms(d.customs || []);
+      setOverrides(d.overrides || {});
+    } catch {
+    }
+  }, [KEY]);
+  const persist = (c2 = customs, o = overrides) => {
+    setCustoms(c2);
+    setOverrides(o);
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ customs: c2, overrides: o }));
+    } catch {
+    }
+  };
+  const save = () => {
+    if (!edit) return;
+    if (!edit.name.trim()) {
+      alert("\u540D\u79F0\u5FC5\u586B\uFF08\u5DE5\u4F5C\u533A\u5185\u552F\u4E00\uFF09");
+      return;
+    }
+    if (edit.id) {
+      const isCustom = customs.some((x) => x.id === edit.id);
+      if (isCustom) persist(customs.map((x) => x.id === edit.id ? edit : x), overrides);
+      else {
+        const { id, custom, ...fields } = edit;
+        persist(customs, { ...overrides, [id]: fields });
+      }
+    } else {
+      persist([{ ...edit, id: "ag-" + Date.now().toString(36) }, ...customs], overrides);
+    }
+    setEdit(null);
+  };
+  const remove = (id) => persist(customs.filter((x) => x.id !== id), overrides);
+  const resetOverride = (id) => {
+    const o = { ...overrides };
+    delete o[id];
+    persist(customs, o);
+  };
   const c = ASSISTANT_CATS.find((x) => x.id === cat) || ASSISTANT_CATS[1];
-  const renderSeat = (sid) => {
-    const s = SEAT_MAP[sid];
-    if (!s) return null;
-    return /* @__PURE__ */ jsxs7("div", { className: platform_default.seatCard, children: [
-      /* @__PURE__ */ jsxs7("h4", { children: [
-        s.name,
-        " ",
-        /* @__PURE__ */ jsx7("span", { className: platform_default.dim, style: { fontSize: 11 }, children: sid })
+  const catName = (id) => ASSISTANT_CATS.find((x) => x.id === id)?.name || "";
+  const seatInCat = (sid) => {
+    const which = ASSISTANT_CATS.find((x) => x.seats.includes(sid));
+    return which ? which.id : "";
+  };
+  const customAgents = customs.filter((a) => a.cat === c.name);
+  const overrideAgents = c.seats.filter((sid) => overrides[sid]);
+  const plainSeats = c.seats.filter((sid) => !overrides[sid]);
+  const AgCard = ({ id, ag, ov }) => {
+    const name = ag ? ag.name : SEAT_MAP[id]?.name || id;
+    const desc = ag ? ag.desc : overrides[id]?.desc ?? SEAT_MAP[id]?.name;
+    const model = ag ? ag.model : overrides[id]?.model ?? SEAT_MAP[id]?.model;
+    const sk = ag ? ag.skills : overrides[id]?.skills ?? (SEAT_MAP[id]?.skills || []);
+    const instr = ag ? ag.instructions : overrides[id]?.instructions;
+    const acc = ag ? ag.access : overrides[id]?.access;
+    const conc = ag ? ag.concurrency : overrides[id]?.concurrency;
+    const starters = ag ? ag.starters : overrides[id]?.starters || [];
+    return /* @__PURE__ */ jsxs7("div", { className: platform_default.seatCard, style: { paddingTop: 14 }, children: [
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.editBtn, children: [
+        /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, title: "\u7F16\u8F91", onClick: () => setEdit(ag ? ag : { ...blank2(), id, name, cat: catName(seatInCat(id)) || "\u5206\u5DE5\u52A9\u7406", desc: "", model: SEAT_MAP[id]?.model || "Qwen3.6-35B-A3B", skills: [...SEAT_MAP[id]?.skills || []], knowledge: [], instructions: STARTER_HINT, starters: [], access: "\u4EC5\u81EA\u5DF1", concurrency: 6, custom: true }), children: "\u270E" }),
+        ag ? /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, title: "\u5220\u9664", onClick: () => remove(ag.id), children: "\u{1F5D1}" }) : null,
+        ov ? /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, title: "\u6062\u590D\u9ED8\u8BA4", onClick: () => resetOverride(id), children: "\u27F2" }) : null
       ] }),
+      /* @__PURE__ */ jsxs7("h4", { children: [
+        name,
+        ag ? /* @__PURE__ */ jsx7("span", { className: platform_default.customBadge, children: "\u81EA\u5EFA" }) : null,
+        ov ? /* @__PURE__ */ jsx7("span", { className: platform_default.overrideBadge, children: "\u5DF2\u6539" }) : null
+      ] }),
+      desc ? /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { marginBottom: 5 }, children: desc }) : null,
       /* @__PURE__ */ jsxs7("div", { className: platform_default.kv, children: [
         /* @__PURE__ */ jsxs7("div", { children: [
-          /* @__PURE__ */ jsx7("b", { children: "\u89D2\u8272" }),
+          /* @__PURE__ */ jsx7("b", { children: "\u6A21\u578B" }),
           "\uFF1A",
-          s.role,
+          model,
           " \uFF5C ",
-          /* @__PURE__ */ jsx7("b", { children: "\u6A21\u578B\u6863" }),
+          /* @__PURE__ */ jsx7("b", { children: "\u5E76\u53D1" }),
           "\uFF1A",
-          s.tier,
-          "\uFF08",
-          s.model,
-          "\uFF09"
+          conc ?? "\u9ED8\u8BA46",
+          " \uFF5C ",
+          /* @__PURE__ */ jsx7("b", { children: "Access" }),
+          "\uFF1A",
+          acc || "\u4EC5\u81EA\u5DF1"
         ] }),
         /* @__PURE__ */ jsxs7("div", { children: [
           /* @__PURE__ */ jsx7("b", { children: "\u6280\u80FD\u88C5\u5907" }),
           "\uFF1A",
-          s.skills.length ? s.skills.map((x) => SKILL_MAP[x]?.name || x).join("\u3001") : "\uFF08\u7EAA\u5F8B\u5185\u5316\u4E8E\u6307\u4EE4\uFF09"
+          sk.length ? sk.map((x) => SKILL_MAP[x]?.name || x).join("\u3001") : "\uFF08\u7EAA\u5F8B\u5185\u5316\u4E8E\u6307\u4EE4\uFF09"
         ] }),
-        /* @__PURE__ */ jsxs7("div", { children: [
-          /* @__PURE__ */ jsx7("b", { children: "\u5EA6\u91CF\u53E3\u5F84" }),
+        starters.length ? /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsx7("b", { children: "\u5F00\u573A\u5EFA\u8BAE" }),
           "\uFF1A",
-          s.role === "\u8D28\u68C0" ? "FAIL\u9003\u9038\u7387/\u62BD\u68C0\u226525%" : s.role === "\u6307\u6325" ? "\u88C1\u51B3\u541E\u5410/\u6D3E\u53D1\u67E5\u91CD\u56DB\u5143\u7EC4" : "\u4EA4\u4ED8\u81EA\u8BC1\u5168\u7EFF\u7387"
+          starters.map((s) => s.label).join(" / ")
+        ] }) : null
+      ] }),
+      instr ? /* @__PURE__ */ jsxs7("details", { style: { marginTop: 6 }, children: [
+        /* @__PURE__ */ jsx7("summary", { className: platform_default.dim, style: { cursor: "pointer", fontSize: 11 }, children: "\u6307\u4EE4\uFF08\u6BCF\u6B21\u6267\u884C\u63D0\u4F9B\uFF09" }),
+        /* @__PURE__ */ jsx7("div", { style: { whiteSpace: "pre-wrap", fontSize: 11, color: "#334155", background: "#f8fafc", borderRadius: 8, padding: 8, marginTop: 5 }, children: instr })
+      ] }) : null
+    ] });
+  };
+  return /* @__PURE__ */ jsxs7("div", { style: { display: "flex", flexDirection: "column", height: "100%", gap: 10 }, children: [
+    /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { display: "flex", alignItems: "center", gap: 10 }, children: [
+      /* @__PURE__ */ jsx7("div", { className: platform_default.tabs, style: { margin: 0 }, children: ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsxs7("button", { className: `${platform_default.tab} ${cat === x.id ? platform_default.tabActive : ""}`, onClick: () => setCat(x.id), children: [
+        x.name,
+        " \xB7 ",
+        x.seats.length + customs.filter((a) => a.cat === x.name).length
+      ] }, x.id)) }),
+      /* @__PURE__ */ jsx7("span", { style: { flex: 1 } }),
+      /* @__PURE__ */ jsx7("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: () => setEdit({ ...blank2(), cat: c.name }), children: "\uFF0B \u521B\u5EFA\u52A9\u7406" })
+    ] }),
+    /* @__PURE__ */ jsx7("div", { className: platform_default.scroll, style: { overflowY: "auto", flex: 1 }, children: c.id === "biz" && !customAgents.length && !overrideAgents.length ? /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { textAlign: "center", padding: 32 }, children: [
+      /* @__PURE__ */ jsx7("div", { style: { fontSize: 26, marginBottom: 6 }, children: "\u{1F5C4}\uFE0F" }),
+      /* @__PURE__ */ jsx7("div", { style: { color: "#047857", fontWeight: 700 }, children: "\u4E1A\u52A1\u52A9\u7406 \xB7 \u6682\u65E0\u5E2D\u4F4D" }),
+      /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { marginTop: 4 }, children: "\u70B9\u53F3\u4E0A\u300C\uFF0B \u521B\u5EFA\u52A9\u7406\u300D\u5373\u53EF\u81EA\u7531\u521B\u5EFA\uFF08\u5BF9\u6807 Multica \u667A\u80FD\u4F53\u521B\u5EFA\uFF09" })
+    ] }) : /* @__PURE__ */ jsxs7("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", marginBottom: 12 }, children: [
+      customAgents.map((a) => /* @__PURE__ */ jsx7(AgCard, { ag: a }, a.id)),
+      overrideAgents.map((id) => /* @__PURE__ */ jsx7(AgCard, { id, ov: true }, id)),
+      plainSeats.map((id) => /* @__PURE__ */ jsx7(AgCard, { id }, id))
+    ] }) }),
+    edit ? /* @__PURE__ */ jsx7("div", { className: platform_default.modalMask, onClick: (e) => {
+      if (e.target === e.currentTarget) setEdit(null);
+    }, children: /* @__PURE__ */ jsxs7("div", { className: platform_default.modal, children: [
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalHead, children: [
+        edit.id ? "\u7F16\u8F91\u52A9\u7406" : "\u521B\u5EFA\u52A9\u7406",
+        /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, onClick: () => setEdit(null), children: "\u2715" })
+      ] }),
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalBody, children: [
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u540D\u79F0 *" }),
+          /* @__PURE__ */ jsx7("input", { className: platform_default.formInp, value: edit.name, placeholder: "\u5DE5\u4F5C\u533A\u5185\u552F\u4E00", onChange: (e) => setEdit({ ...edit, name: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u63CF\u8FF0" }),
+          /* @__PURE__ */ jsx7("input", { className: platform_default.formInp, value: edit.desc, placeholder: "\u7ED9\u56E2\u961F\u770B\u7684\u7B80\u4ECB\uFF08\u4E0D\u8FDB\u5165\u63D0\u793A\u8BCD\uFF09", onChange: (e) => setEdit({ ...edit, desc: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u5206\u7C7B" }),
+          /* @__PURE__ */ jsx7("div", { className: platform_default.chipSel, children: ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsx7("span", { className: `${platform_default.chipOpt} ${edit.cat === x.name ? platform_default.chipOptOn : ""}`, onClick: () => setEdit({ ...edit, cat: x.name }), children: x.name }, x.id)) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u6A21\u578B" }),
+          /* @__PURE__ */ jsx7("select", { className: platform_default.formSel, value: edit.model, onChange: (e) => setEdit({ ...edit, model: e.target.value }), children: MODELS.map((m) => /* @__PURE__ */ jsxs7("option", { value: m.id, children: [
+            m.id,
+            "\uFF08",
+            m.tier,
+            "\u6863\xB7",
+            m.use,
+            "\uFF09"
+          ] }, m.id)) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "Skill \u591A\u9009" }),
+          /* @__PURE__ */ jsx7("div", { className: platform_default.chipSel, children: SKILLS.map((s) => /* @__PURE__ */ jsx7(
+            "span",
+            {
+              className: `${platform_default.chipOpt} ${edit.skills.includes(s.id) ? platform_default.chipOptOn : ""}`,
+              onClick: () => setEdit({ ...edit, skills: edit.skills.includes(s.id) ? edit.skills.filter((x) => x !== s.id) : [...edit.skills, s.id] }),
+              children: s.name
+            },
+            s.id
+          )) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u7ED1\u5B9A\u77E5\u8BC6" }),
+          /* @__PURE__ */ jsx7("div", { className: platform_default.chipSel, children: KNOWS.map((k2) => /* @__PURE__ */ jsxs7(
+            "span",
+            {
+              className: `${platform_default.chipOpt} ${edit.knowledge.includes(k2.id) ? platform_default.chipOptOn : ""}`,
+              onClick: () => setEdit({ ...edit, knowledge: edit.knowledge.includes(k2.id) ? edit.knowledge.filter((x) => x !== k2.id) : [...edit.knowledge, k2.id] }),
+              children: [
+                k2.id,
+                " ",
+                k2.name
+              ]
+            },
+            k2.id
+          )) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u6307\u4EE4" }),
+          /* @__PURE__ */ jsx7("textarea", { className: platform_default.formTa, value: edit.instructions, placeholder: STARTER_HINT, onChange: (e) => setEdit({ ...edit, instructions: e.target.value }) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u5F00\u573A\u5EFA\u8BAE" }),
+          /* @__PURE__ */ jsxs7("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: [
+            [0, 1, 2].map((i) => /* @__PURE__ */ jsxs7("div", { style: { display: "flex", gap: 5 }, children: [
+              /* @__PURE__ */ jsx7(
+                "input",
+                {
+                  className: platform_default.formInp,
+                  style: { width: 120 },
+                  placeholder: `\u6807\u7B7E${i + 1}`,
+                  value: edit.starters[i]?.label || "",
+                  onChange: (e) => {
+                    const s = [...edit.starters];
+                    s[i] = { label: e.target.value, prompt: s[i]?.prompt || "" };
+                    setEdit({ ...edit, starters: s.filter((x) => x && x.label !== void 0) });
+                  }
+                }
+              ),
+              /* @__PURE__ */ jsx7(
+                "input",
+                {
+                  className: platform_default.formInp,
+                  placeholder: "\u586B\u5165\u8F93\u5165\u6846\u7684\u63D0\u793A\u8BCD",
+                  value: edit.starters[i]?.prompt || "",
+                  onChange: (e) => {
+                    const s = [...edit.starters];
+                    s[i] = { label: s[i]?.label || "", prompt: e.target.value };
+                    setEdit({ ...edit, starters: s.filter((x) => x && x.label !== void 0) });
+                  }
+                }
+              )
+            ] }, i)),
+            /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u22643 \u6761\uFF1B\u9009\u4E2D\u4EC5\u586B\u5165\u8F93\u5165\u6846\u4E0D\u81EA\u52A8\u6267\u884C\uFF08Multica \u540C\u6B3E\u8BED\u4E49\uFF09" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "Access" }),
+          /* @__PURE__ */ jsx7("div", { className: platform_default.chipSel, children: ["\u4EC5\u81EA\u5DF1", "\u6574\u4E2A\u5DE5\u4F5C\u533A", "\u6307\u5B9A\u6210\u5458"].map((a) => /* @__PURE__ */ jsx7("span", { className: `${platform_default.chipOpt} ${edit.access === a ? platform_default.chipOptOn : ""}`, onClick: () => setEdit({ ...edit, access: a }), children: a }, a)) })
+        ] }),
+        /* @__PURE__ */ jsxs7("div", { className: platform_default.formRow, children: [
+          /* @__PURE__ */ jsx7("div", { className: platform_default.formLabel, children: "\u5E76\u53D1\u4E0A\u9650" }),
+          /* @__PURE__ */ jsx7("input", { className: platform_default.formInp, style: { width: 110 }, type: "number", min: 1, value: edit.concurrency, onChange: (e) => setEdit({ ...edit, concurrency: Number(e.target.value) || 6 }) })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs7("div", { className: platform_default.boundary, children: [
-        "\u804C\u8D23\u8FB9\u754C\uFF1A",
-        s.role === "\u8D28\u68C0" ? "\u53EA\u9A8C\u8D27\u4E0D\u751F\u4EA7\uFF08\u4E0D\u9002\u7528\uFF1A\u6539\u4EA7\u7269\u2192\u4FEE\u590D\uFF09" : s.role === "\u6307\u6325" ? "\u53EA\u8C03\u5EA6\u4E0D\u4EB2\u81EA\u6539\u4EA7\u7269\uFF08\u4E0D\u9002\u7528\uFF1A\u6267\u884C\u2192\u5206\u5DE5\u52A9\u7406\uFF09" : s.role === "\u4FEE\u590D" ? "\u53EA\u6539\u8981\u6C42\u6539\u7684\uFF08\u4E0D\u9002\u7528\uFF1A\u5224\u5B9A\u2192\u8D28\u68C0\uFF09" : "\u6309\u6D3E\u53D1\u4EE4\u6267\u884C\uFF08\u4E0D\u9002\u7528\uFF1A\u8C03\u5EA6\u2192\u7BA1\u7406\u52A9\u7406\uFF09"
+      /* @__PURE__ */ jsxs7("div", { className: platform_default.modalFoot, children: [
+        /* @__PURE__ */ jsx7("button", { className: `${platform_default.miniBtn} ${platform_default.miniGhost}`, onClick: () => setEdit(null), children: "\u53D6\u6D88" }),
+        /* @__PURE__ */ jsx7("button", { className: `${platform_default.miniBtn} ${platform_default.miniPrimary}`, onClick: save, children: "\u4FDD\u5B58" })
       ] })
-    ] }, sid);
-  };
-  return /* @__PURE__ */ jsxs7("div", { className: platform_default.resGrid, style: { height: "100%" }, children: [
-    /* @__PURE__ */ jsxs7("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
-      ASSISTANT_CATS.map((x) => /* @__PURE__ */ jsxs7("div", { className: `${platform_default.groupItem} ${x.id === cat ? platform_default.groupItemActive : ""}`, onClick: () => setCat(x.id), children: [
-        /* @__PURE__ */ jsx7("div", { style: { fontWeight: 600 }, children: x.name }),
-        /* @__PURE__ */ jsx7("div", { className: platform_default.dim, children: x.seats.length ? `${x.seats.length} \u5E2D` : "\u6682\u65E0\u5E2D\u4F4D\xB7\u9884\u7559" })
-      ] }, x.id)),
-      /* @__PURE__ */ jsx7("div", { className: platform_default.dim, style: { padding: "8px 2px" }, children: "\u4E09\u7C7B\u52A9\u7406\uFF1A\u4E1A\u52A1\uFF08\u9884\u7559\uFF09\xB7 \u7BA1\u7406\uFF08\u6307\u6325\u7EC4\uFF09\xB7 \u5206\u5DE5\uFF08\u5176\u4F59\u5168\u5E2D\uFF09" })
-    ] }),
-    /* @__PURE__ */ jsxs7("div", { className: platform_default.scroll, style: { overflowY: "auto" }, children: [
-      /* @__PURE__ */ jsx7("div", { className: platform_default.card, style: { marginBottom: 8 }, children: /* @__PURE__ */ jsxs7("div", { className: platform_default.cardTitle, children: [
-        c.name,
-        /* @__PURE__ */ jsx7("span", { className: platform_default.dim, children: c.note })
-      ] }) }),
-      c.id === "biz" ? /* @__PURE__ */ jsxs7("div", { className: platform_default.card, style: { textAlign: "center", padding: 40 }, children: [
-        /* @__PURE__ */ jsx7("div", { style: { fontSize: 30, marginBottom: 8 }, children: "\u{1F5C4}\uFE0F" }),
-        /* @__PURE__ */ jsx7("div", { style: { color: "#7ef0b0", fontWeight: 700, marginBottom: 6 }, children: "\u4E1A\u52A1\u52A9\u7406 \xB7 \u6682\u65E0\u5E2D\u4F4D" }),
-        /* @__PURE__ */ jsxs7("div", { className: platform_default.dim, children: [
-          "\u9884\u7559\u6269\u5C55\u4F4D\uFF1A\u9762\u5411\u4E1A\u52A1\u4FA7\u8BC9\u6C42\uFF08\u9700\u6C42\u53D7\u7406/\u4E1A\u52A1\u95EE\u7B54/\u5BA3\u8D2F\u6750\u6599\uFF09\u7684\u52A9\u7406\u5E2D\u4F4D\u3002",
-          /* @__PURE__ */ jsx7("br", {}),
-          "\u5F53\u524D\u4F53\u7CFB\u4E1A\u52A1\u4FA7\u8BC9\u6C42\u7ECF Mika \u524D\u53F0\u5206\u62E3\u540E\u7531\u7BA1\u7406\u52A9\u7406\u8C03\u5EA6\u5206\u5DE5\u52A9\u7406\u627F\u63A5\u3002"
-        ] })
-      ] }) : c.subgroups ? c.subgroups.map((sg) => /* @__PURE__ */ jsxs7("div", { style: { marginBottom: 12 }, children: [
-        /* @__PURE__ */ jsxs7("div", { className: platform_default.dim, style: { margin: "0 0 8px", letterSpacing: 1 }, children: [
-          sg.name,
-          " \xB7 ",
-          sg.seats.length,
-          "\u5E2D"
-        ] }),
-        /* @__PURE__ */ jsx7("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: sg.seats.map(renderSeat) })
-      ] }, sg.name)) : /* @__PURE__ */ jsx7("div", { className: platform_default.grid, style: { gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }, children: c.seats.map(renderSeat) })
-    ] })
+    ] }) }) : null
   ] });
 }
 
@@ -1913,7 +2283,7 @@ function ConsolePanel(_props) {
       /* @__PURE__ */ jsxs8("main", { className: `${platform_default.main} ${platform_default.scroll}`, children: [
         view === "dash" ? /* @__PURE__ */ jsx8(Dashboard, { workspaceId: _props.workspaceId }) : null,
         view === "orchest" ? /* @__PURE__ */ jsx8(Studio, { workspaceId: _props.workspaceId }) : null,
-        view === "experts" ? /* @__PURE__ */ jsx8(AssistantCenter, {}) : null,
+        view === "experts" ? /* @__PURE__ */ jsx8(AssistantCenter, { workspaceId: _props.workspaceId }) : null,
         view === "capability" ? /* @__PURE__ */ jsx8(CapabilityCenter, { workspaceId: _props.workspaceId }) : null
       ] })
     ] })

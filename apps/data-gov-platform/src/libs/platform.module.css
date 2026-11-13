@@ -178,3 +178,32 @@
 .scroll::-webkit-scrollbar-track { background: transparent; }
 .scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 .scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* v2.1 Modal 编辑器 + 知识目录树 */
+.modalMask { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.modal { background: #fff; border-radius: 14px; width: min(720px, 92vw); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px -20px rgba(15,23,42,.4); }
+.modalHead { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #e2e8f0; font-weight: 700; font-size: 14px; }
+.modalBody { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.modalFoot { padding: 12px 18px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; justify-content: flex-end; }
+.formRow { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; }
+.formLabel { font-size: 11.5px; color: #475569; padding-top: 7px; font-weight: 600; }
+.formInp, .formSel, .formTa { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #0f172a; outline: none; width: 100%; box-sizing: border-box; }
+.formInp:focus, .formTa:focus, .formSel:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.14); }
+.formTa { min-height: 96px; line-height: 1.6; font-family: inherit; resize: vertical; }
+.chipSel { display: flex; flex-wrap: wrap; gap: 5px; }
+.chipOpt { font-size: 11px; padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #475569; cursor: pointer; transition: all .12s; }
+.chipOptOn { border-color: #10b981; background: #ecfdf5; color: #047857; font-weight: 700; }
+.miniBtn { font-size: 11px; padding: 6px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 700; }
+.miniPrimary { background: #10b981; color: #fff; }
+.miniPrimary:hover { background: #059669; }
+.miniGhost { background: #fff; color: #475569; border: 1px solid #cbd5e1; }
+.treeNode { padding: 3px 0; }
+.treeRow { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; cursor: pointer; font-size: 12px; color: #334155; }
+.treeRow:hover { background: #f1f5f9; }
+.treeRowOn { background: #ecfdf5; color: #047857; font-weight: 700; }
+.treeCount { font-size: 9.5px; color: #94a3b8; margin-left: auto; background: #f1f5f9; border-radius: 8px; padding: 0 7px; }
+.treeKids { margin-left: 16px; border-left: 1px dashed #e2e8f0; padding-left: 6px; }
+.editBtn { position: absolute; top: 8px; right: 10px; display: flex; gap: 4px; }
+.seatCard { position: relative; }
+.customBadge { font-size: 9px; padding: 1px 7px; border-radius: 999px; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; margin-left: 6px; }
+.overrideBadge { font-size: 9px; padding: 1px 7px; border-radius: 999px; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; margin-left: 6px; }

@@ -843,3 +843,184 @@
 .platform_scroll::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+.platform_modalMask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.platform_modal {
+  background: #fff;
+  border-radius: 14px;
+  width: min(720px, 92vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px -20px rgba(15, 23, 42, .4);
+}
+.platform_modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 700;
+  font-size: 14px;
+}
+.platform_modalBody {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.platform_modalFoot {
+  padding: 12px 18px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.platform_formRow {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.platform_formLabel {
+  font-size: 11.5px;
+  color: #475569;
+  padding-top: 7px;
+  font-weight: 600;
+}
+.platform_formInp,
+.platform_formSel,
+.platform_formTa {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: #0f172a;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.platform_formInp:focus,
+.platform_formTa:focus,
+.platform_formSel:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
+}
+.platform_formTa {
+  min-height: 96px;
+  line-height: 1.6;
+  font-family: inherit;
+  resize: vertical;
+}
+.platform_chipSel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.platform_chipOpt {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  transition: all .12s;
+}
+.platform_chipOptOn {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 700;
+}
+.platform_miniBtn {
+  font-size: 11px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+.platform_miniPrimary {
+  background: #10b981;
+  color: #fff;
+}
+.platform_miniPrimary:hover {
+  background: #059669;
+}
+.platform_miniGhost {
+  background: #fff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+.platform_treeNode {
+  padding: 3px 0;
+}
+.platform_treeRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #334155;
+}
+.platform_treeRow:hover {
+  background: #f1f5f9;
+}
+.platform_treeRowOn {
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 700;
+}
+.platform_treeCount {
+  font-size: 9.5px;
+  color: #94a3b8;
+  margin-left: auto;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 0 7px;
+}
+.platform_treeKids {
+  margin-left: 16px;
+  border-left: 1px dashed #e2e8f0;
+  padding-left: 6px;
+}
+.platform_editBtn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+}
+.platform_seatCard {
+  position: relative;
+}
+.platform_customBadge {
+  font-size: 9px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+  margin-left: 6px;
+}
+.platform_overrideBadge {
+  font-size: 9px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+  margin-left: 6px;
+}

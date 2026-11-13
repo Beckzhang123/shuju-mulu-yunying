@@ -185,3 +185,46 @@ export const SEED_IMCARDS: ImCard[] = [
   { id: 'im-4', kind: '风险预警', title: '🟡 死线余量不足', body: '第2.8批 K19 估窗 18.7h > 死线余量 12h。建议加分片或顺延一天（SP7 三轮上限）。', options: ['顺延一天', '加分片', '忽略'], level: 'warn' },
   { id: 'im-5', kind: '超支预警', title: '🟡 Token 预算 63%', body: '今日已耗 6,300 万/1 亿。按排产矩阵 P3 可延任务建议转夜间谷时（R-O4）。80% 触发自动停 P3。', options: ['确认转夜间', '忽略'], level: 'warn' },
 ];
+
+// ---------- v2.1: 知识目录树与内容包（对标数据目录：三层>七类>库） ----------
+export interface KnowCat { name: string; libs: string[] }
+export const KNOW_TREE: { layer: string; layerName: string; cats: KnowCat[] }[] = [
+  { layer: 'L1', layerName: 'L1 精建层', cats: [
+    { name: '方法论标准', libs: ['K02', 'K16', 'K18'] },
+    { name: '模板库', libs: ['K03'] },
+    { name: '通用知识', libs: ['K01', 'K05', 'K19'] },
+  ] },
+  { layer: 'L2', layerName: 'L2 聚合层', cats: [
+    { name: '行业白皮书与行标', libs: ['K14'] },
+    { name: '通用知识', libs: ['K04', 'K06'] },
+  ] },
+  { layer: 'L3', layerName: 'L3 私域层', cats: [
+    { name: '企业私域', libs: ['domain-pack', 'evals-golden'] },
+  ] },
+];
+export const KNOW_CONTENT: Record<string, { updated: string; source: string; points: string[] }> = {
+  K01: { updated: '2026-11-12', source: '04_知识/百丽目录锚点.txt（614权威源）', points: ['实测口径 L1×9 ｜ L2×51 ｜ L2-1×50 ｜ L3×453', 'README 已注记与旧文档 59/614 口径差异，待上游裁定', '作用：全判定面对齐基准（S3/S4 锚点）'] },
+  K02: { updated: '2026-11-12', source: '华为封装版 p32-p47 + 3A p8-p55', points: ['BI=业务要素/业务项的权威口径出处（物理表→BI归纳路径）', 'p45：BI 是 L3 承载的业务信息单元', 'p97：见表画像规则总结引用'] },
+  K03: { updated: '2026-11-03', source: '表画像v2终版_20261103.xlsx（591表）', points: ['591 表 × 10 列已质检 PASS', '业务表 412 ｜ 非业务表 179', '零售试点 7 表逐行对账用基准'] },
+  K04: { updated: '2026-11-03', source: '业务数据目录_混合20261103.xlsx', points: ['46,443 存档行 + 932 增强行 = 47,375 行 × 27 列', 'L1-L5 层级 + 挂载关系全量', '环节8 L0 显式登记直查源（挂载五级级联 99 分档）'] },
+  K05: { updated: '2026-11-12', source: '04_知识/词根词典/（8域CSV）', points: ['8 个 L1 域 776 条词根：财务169/零售154/生产143/人资95/预算92/信科62/商采52/品牌9', '源=在挂快照 59,630 行；频率≥3 且 60% 中文名一致', '源快照更新即幂等重建（SOP：metadata-completion §5.5）'] },
+  K06: { updated: '2026-11-03', source: '需要挂载表_元数据补全_20261103.xlsx', points: ['56,654 行 × 10 列（补全后全量）', '补全明细 1,883×7 ｜ 数据库 L1L2 建议 64×7', '新域补全的对账基准 + business_system_name 信号'] },
+  K14: { updated: '2026-11-07', source: '05_技能底稿/qc 规则包/（规则版本 K16@acf8399）', points: ['三层结构：A 机械面自证 / B 语义抽检 / C 全局一致', '自证件五列契约：编号/断言/期望/结论/实测', '抽检率下限 25% 任何档不降穿 ｜ 三包分界 qc-meta S0-S2 / qc-model S3-S6 / qc-template S7-S9', 'R-N1/N2/N3 = 固定 FAIL 项（各附首例 fixture）'] },
+  K16: { updated: '2026-11-11', source: '05_技能底稿/命名治理规则.md（1,247行/178KB）', points: ['六族 158 条定义段：R-N36 ｜ R-A63 ｜ SP7 ｜ R-D2 ｜ R-O4 ｜ R-U46', '版本锚=K16@commit（派发单必引）', '四层落盘：正本+台账+技能必读节+云端（hash 逐字节相等）', 'R-U22 已三层分离瘦身（原则/判定函数/判例）'] },
+  K18: { updated: '2026-11-10', source: '05_技能底稿/断言库/README.md（版本A0）', points: ['AS-01~AS-23 全体系唯一机械面断言正本', 'S8 自证件与 S9 终检同库同版本（灭 MUL-129 口径差）', '防盗门两条：无反例不入库（双转验证）｜ 断言在库≠被执行（须逐条报已调/未调）'] },
+  K19: { updated: '2026-11-10', source: '04_知识/吞吐基线表_V1.md', points: ['公式：循环轮次≈2+跨库数/6（同域聚簇×0.6）', '最小窗口≈表数×4min×轮次^0.5/并行席+2h 质检尾', '硬约束：>200表分片≥3 ｜ >2批并行 qc池≥2', '四实测点 D1-D4（76表13h→224表11h）'] },
+  'domain-pack': { updated: '2026-11-12', source: '04_知识/域上下文包/（5域JSON+索引）', points: ['5 域 JSON（零售/财务/信科/生产/商采），11 键：锚点/在挂索引/语境词表/域级档/缺口', 'L4 索引 5 CSV 共 2,654 行', '版本号=内容确定性计算（重建幂等）｜ S0 派发/同域共享'] },
+  'evals-golden': { updated: '2026-11-11', source: '04_知识/evals/黄金集/', points: ['35 条用例（建集30+滚动扩充：快12/中12/慢6）', 'FAIL 反例 9 条 ｜ 2 份模型切换回归报告（deepseek/qwen）', '触发器=git 监听技能/指令变更自动回归；通过率<100% 不得上线'] },
+};
+
+// ---------- v2.1: 自定义助理/技能的存储契约 ----------
+export interface CustomAgent {
+  id: string; name: string; desc: string; cat: '业务助理' | '管理助理' | '分工助理';
+  model: string; skills: string[]; knowledge: string[];
+  instructions: string; starters: { label: string; prompt: string }[];
+  access: '仅自己' | '整个工作区' | '指定成员'; concurrency: number; custom: true;
+}
+export interface CustomSkill {
+  id: string; name: string; desc: string; domain: string; form: string;
+  body: string; files: string[]; version: string; custom: true;
+}
