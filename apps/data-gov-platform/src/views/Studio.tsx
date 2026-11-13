@@ -420,6 +420,9 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
             🧲 挂载模式：<b>{SLOT_LABEL[pickedKind]}「{picked?.id}」</b> —— 点击任意站点的「{SLOT_LABEL[pickedKind]}」槽位放置 ｜ 已选槽位高亮呼吸中 ｜ <button className={styles.xbtn} onClick={() => setPicked(null)}>取消(Esc)</button>
           </div>
         ) : null}
+        {/* v2.5.1: 流程编排模块（画布上方：可编辑节点链×信息流×检视器，与画布/八门/沙盘/AI共创联动） */}
+        <FlowEditor st={st} selSid={selSid} onSel={setSelSid} commit={() => commit()}
+          onAdd={addStation} onAddCustom={addCustomNode} onDel={delStation} onRestore={restoreStation} onMove={moveStation} />
         <div ref={canvasRef} className={`${styles.card} ${styles.canvas} ${styles.scroll}`}
           onDragOver={e => canvasDragOver(e)}
           onDrop={e => dropOnCanvas(e)}
@@ -463,9 +466,6 @@ export default function Studio({ workspaceId }: { workspaceId?: string }) {
             );
           })}
         </div>
-        {/* v2.5: 流程编排模块（画布下方：可编辑节点链×信息流×检视器，与画布/八门/沙盘/AI共创联动） */}
-        <FlowEditor st={st} selSid={selSid} onSel={setSelSid} commit={() => commit()}
-          onAdd={addStation} onAddCustom={addCustomNode} onDel={delStation} onRestore={restoreStation} onMove={moveStation} />
       </div>
 
       {/* 右：验证与发布 */}

@@ -26,6 +26,6 @@ node --experimental-strip-types scripts/test_v240.mjs
 - `src/libs/copilot.ts` PlanStep/双模大脑(RuleBrain+LLMBrain)/疫苗/applySteps/diff
 - `src/libs/dsl.ts` dgp-workflow/1 YAML 受限子集 + 资产四件套快照
 - `src/libs/engine.ts` 八门/沙盘/发布publish/导入importFromDsl/沿袭inheritLedger/待审卡PendingCard
-- `src/views/Studio.tsx` 画布（撤销栈=变更前快照，AI批量落图=一次快照）
+- `src/views/Studio.tsx` 中列顺序：参数卡→流程编排(上方)→画布(下方)；撤销栈=变更前快照，AI批量落图=一次快照
 - `src/views/StudioCopilot.tsx` 共创侧栏（三通道/plan-build/决策卡/台账三通道沉淀）
 - `Studio.tsx FlowEditor` 流程编排模块（可编辑节点链×检视器×自建CX节点×重排；st.custom自建工序+st.meta元数据覆盖随DSL固化）

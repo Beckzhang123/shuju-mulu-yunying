@@ -3843,6 +3843,20 @@ function Studio({ workspaceId }) {
         /* @__PURE__ */ jsx7("button", { className: platform_default.xbtn, onClick: () => setPicked(null), children: "\u53D6\u6D88(Esc)" })
       ] }) : null,
       /* @__PURE__ */ jsx7(
+        FlowEditor,
+        {
+          st,
+          selSid,
+          onSel: setSelSid,
+          commit: () => commit(),
+          onAdd: addStation,
+          onAddCustom: addCustomNode,
+          onDel: delStation,
+          onRestore: restoreStation,
+          onMove: moveStation
+        }
+      ),
+      /* @__PURE__ */ jsx7(
         "div",
         {
           ref: canvasRef,
@@ -3919,20 +3933,6 @@ function Studio({ workspaceId }) {
               sid
             );
           })
-        }
-      ),
-      /* @__PURE__ */ jsx7(
-        FlowEditor,
-        {
-          st,
-          selSid,
-          onSel: setSelSid,
-          commit: () => commit(),
-          onAdd: addStation,
-          onAddCustom: addCustomNode,
-          onDel: delStation,
-          onRestore: restoreStation,
-          onMove: moveStation
         }
       )
     ] }),
