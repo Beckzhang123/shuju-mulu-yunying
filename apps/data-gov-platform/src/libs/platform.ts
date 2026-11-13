@@ -228,3 +228,91 @@ export interface CustomSkill {
   id: string; name: string; desc: string; domain: string; form: string;
   body: string; files: string[]; version: string; custom: true;
 }
+
+// ---------- v2.2: 华为AI数据资产目录框架（理论校正版） ----------
+export type L4Type = '训练数据集' | '事实' | '事理模型' | '推理结果';
+export type L5Unit = '文件' | 'Chunk' | '字段' | 'Triple' | '单条语义' | '推理实例';
+export interface AiAsset {
+  id: string; name: string; l4: L4Type; l4sub: string; l5: L5Unit[];
+  owner: string; version: string; privacyTag: '公开' | '内部' | '高密';
+  admit: { quality: boolean; owner: boolean; privacy: boolean; source: boolean }; // 准入四规则
+  links?: string[]; // 推理结果四关联
+  audit?: string; updated: string; scale: string;
+  points: string[]; source: string;
+}
+export const AI_L1L2L3: { l1: string; l2: string[]; l3: { name: string; mode: '任务态' | '本体态' }[] }[] = [
+  { l1: '数据资源域', l2: ['存量目录', '元数据'],
+    l3: [{ name: '目录挂载任务', mode: '任务态' }, { name: '百丽业务对象', mode: '本体态' }, { name: '元数据补全任务', mode: '任务态' }] },
+  { l1: '能力与规则域', l2: ['技能资产', '规则与断言'],
+    l3: [{ name: '表画像任务', mode: '任务态' }, { name: '挂载事理', mode: '本体态' }, { name: '质检任务', mode: '任务态' }] },
+  { l1: '反馈与语义域', l2: ['评测与回流', '域语义'],
+    l3: [{ name: '黄金集评测任务', mode: '任务态' }, { name: '域语义模型', mode: '本体态' }] },
+];
+export const AI_ASSETS: AiAsset[] = [
+  { id: 'K04', name: '混合目录（存量+增强）', l4: '事实', l4sub: '结构化事实', l5: ['字段', '文件'],
+    owner: 'catalog-lead', version: '20261103', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-03', scale: '47,375行×27列', points: ['46,443 存档 + 932 增强', 'L1-L5 挂载关系全量', '环节8 L0 显式登记直查源'], source: '业务数据目录_混合20261103' },
+  { id: 'K06', name: '补全成品', l4: '事实', l4sub: '结构化事实', l5: ['字段'],
+    owner: 'meta-completer', version: '20261103', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-03', scale: '56,654行×10列', points: ['补全后全量', '补全明细1,883×7', 'business_system_name 信号源'], source: '需要挂载表_元数据补全' },
+  { id: 'K05', name: '词根词典', l4: '事实', l4sub: '结构化事实', l5: ['字段'],
+    owner: 'meta-completer', version: '776条-8域', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-12', scale: '8域776条', points: ['财务169/零售154/生产143…', '源快照59,630行幂等重建', 'S1推断通道词典'], source: '词根词典/8域CSV' },
+  { id: 'K01', name: '目录锚点（614权威源）', l4: '事实', l4sub: '结构化事实', l5: ['字段'],
+    owner: 'catalog-lead', version: '614', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-12', scale: 'L1×9/L2×51/L3×453', points: ['全判定面对齐基准', '与旧口径59/614差异待上游裁定'], source: '百丽目录锚点.txt' },
+  { id: 'K03', name: '表画像基准', l4: '事实', l4sub: '结构化事实', l5: ['文件'],
+    owner: 'table-profiler', version: 'v2-20261103', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-03', scale: '591表×10列', points: ['业务412/非业务179', '质检PASS对账基准'], source: '表画像v2终版' },
+  { id: 'domain-pack', name: '域上下文包', l4: '事实', l4sub: '非结构化事实', l5: ['Chunk', '单条语义'],
+    owner: 'architect', version: '内容寻址', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-12', scale: '5域JSON+2654行索引', points: ['11键：锚点/索引/词表/缺口', '版本=内容确定性计算'], source: '域上下文包/' },
+  { id: 'evals-golden', name: '黄金集（评测资产化）', l4: '训练数据集', l4sub: '评测集（SFT/COT验证用）', l5: ['文件', '单条语义'],
+    owner: 'vice-lead-quality', version: '35用例', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-11', scale: '快12/中12/慢6+反例9', points: ['变更自动回归触发器', '通过率<100%不得上线', '2份模型切换回归报告'], source: 'evals/黄金集/' },
+  { id: 'K19', name: '吞吐基线数据点', l4: '训练数据集', l4sub: '实测基线（D1-D4）', l5: ['字段'],
+    owner: 'catalog-lead', version: 'V1', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-10', scale: '4实测点', points: ['76表13h→224表11h', '轮次≈2+跨库/6公式源'], source: '吞吐基线表_V1' },
+  { id: 'K16', name: '规则正本（六族158条）', l4: '事理模型', l4sub: '命名治理/裁定规则', l5: ['单条语义', 'Triple'],
+    owner: 'catalog-lead', version: 'K16@commit', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-11', scale: 'R-N36/R-A63/SP7/R-D2/R-O4/R-U46', points: ['版本锚=commit', '四层落盘hash相等', 'R-U22三层分离样板'], source: '命名治理规则.md' },
+  { id: 'K18', name: '断言库（AS-01~23）', l4: '事理模型', l4sub: '机械面判据', l5: ['单条语义'],
+    owner: 'qc-auditor', version: 'A0-20261110', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-10', scale: '23条断言', points: ['S8/S9同库同版本', '无反例不入库（双转验证）', '断言在库≠被执行'], source: '断言库/README' },
+  { id: 'K14', name: '质检三包规则', l4: '事理模型', l4sub: 'qc-meta/model/template', l5: ['单条语义', '文件'],
+    owner: 'qc-auditor', version: 'K16@acf8399', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-07', scale: '三包+总纲', points: ['抽检≥25%不降穿', 'R-N1/2/3固定FAIL项', '自证件五列契约'], source: 'qc 规则包/' },
+  { id: 'K02', name: 'BI口径（华为方法论）', l4: '事理模型', l4sub: '业务要素口径', l5: ['单条语义'],
+    owner: 'table-profiler', version: 'p32-p47', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: '2026-11-12', scale: '封装版+3A', points: ['BI=业务要素权威口径', '物理表→BI归纳路径'], source: 'bi_口径材料' },
+  { id: 'ADJ', name: '裁定台账（164条）', l4: '推理结果', l4sub: '裁定实例', l5: ['推理实例'],
+    owner: 'catalog-lead', version: '滚动', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    links: ['来源任务(MUL)', '事理(沉淀规则R-xx)', '行动(规则入库)', '评测(同类直判率)'],
+    audit: '可审计：台账钉commit可复跑', updated: '2026-11-11', scale: 'ADJ-01~164',
+    points: ['问题/结论/沉淀规则闭环', '拍板→R-D2立即落规则', '同类问题机器直判R-A1~A5'], source: '裁定台账.csv' },
+  { id: 'SIM', name: '沙盘预演问题卡', l4: '推理结果', l4sub: '风险预测实例', l5: ['推理实例'],
+    owner: 'architect', version: 'P1-P9', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    links: ['来源任务(编排草案)', '事理(K19/R-U30依据)', '行动(调整席位/分片)', '评测(验证门V5/V6/V7)'],
+    audit: '可解释：每卡带规则出处', updated: '2026-11-13', scale: '9类预测',
+    points: ['同源互证P2(R-U30)', '死线不足P7(SP7)', '带外预警P9(K19实测带)'], source: '任务中心沙盘引擎' },
+  { id: 'DECISION', name: '决策卡回执（IM卡）', l4: '推理结果', l4sub: '决策建议实例', l5: ['推理实例'],
+    owner: 'Mika', version: 'S17六段卡', privacyTag: '内部',
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    links: ['来源任务(待裁定事项)', '事理(六段卡结构)', '行动(选项A/B/C)', '评测(沉淀规则计数)'],
+    audit: '可控：只改述不改判', updated: '2026-11-13', scale: '2张在办',
+    points: ['R-D1回一个字母', '回执即沉淀规则+1', '四族裁定/S6增席等实例'], source: '驾驶舱IM卡' },
+];

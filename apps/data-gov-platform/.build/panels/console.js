@@ -445,34 +445,256 @@ var SEED_IMCARDS = [
   { id: "im-4", kind: "\u98CE\u9669\u9884\u8B66", title: "\u{1F7E1} \u6B7B\u7EBF\u4F59\u91CF\u4E0D\u8DB3", body: "\u7B2C2.8\u6279 K19 \u4F30\u7A97 18.7h > \u6B7B\u7EBF\u4F59\u91CF 12h\u3002\u5EFA\u8BAE\u52A0\u5206\u7247\u6216\u987A\u5EF6\u4E00\u5929\uFF08SP7 \u4E09\u8F6E\u4E0A\u9650\uFF09\u3002", options: ["\u987A\u5EF6\u4E00\u5929", "\u52A0\u5206\u7247", "\u5FFD\u7565"], level: "warn" },
   { id: "im-5", kind: "\u8D85\u652F\u9884\u8B66", title: "\u{1F7E1} Token \u9884\u7B97 63%", body: "\u4ECA\u65E5\u5DF2\u8017 6,300 \u4E07/1 \u4EBF\u3002\u6309\u6392\u4EA7\u77E9\u9635 P3 \u53EF\u5EF6\u4EFB\u52A1\u5EFA\u8BAE\u8F6C\u591C\u95F4\u8C37\u65F6\uFF08R-O4\uFF09\u300280% \u89E6\u53D1\u81EA\u52A8\u505C P3\u3002", options: ["\u786E\u8BA4\u8F6C\u591C\u95F4", "\u5FFD\u7565"], level: "warn" }
 ];
-var KNOW_TREE = [
-  { layer: "L1", layerName: "L1 \u7CBE\u5EFA\u5C42", cats: [
-    { name: "\u65B9\u6CD5\u8BBA\u6807\u51C6", libs: ["K02", "K16", "K18"] },
-    { name: "\u6A21\u677F\u5E93", libs: ["K03"] },
-    { name: "\u901A\u7528\u77E5\u8BC6", libs: ["K01", "K05", "K19"] }
-  ] },
-  { layer: "L2", layerName: "L2 \u805A\u5408\u5C42", cats: [
-    { name: "\u884C\u4E1A\u767D\u76AE\u4E66\u4E0E\u884C\u6807", libs: ["K14"] },
-    { name: "\u901A\u7528\u77E5\u8BC6", libs: ["K04", "K06"] }
-  ] },
-  { layer: "L3", layerName: "L3 \u79C1\u57DF\u5C42", cats: [
-    { name: "\u4F01\u4E1A\u79C1\u57DF", libs: ["domain-pack", "evals-golden"] }
-  ] }
+var AI_L1L2L3 = [
+  {
+    l1: "\u6570\u636E\u8D44\u6E90\u57DF",
+    l2: ["\u5B58\u91CF\u76EE\u5F55", "\u5143\u6570\u636E"],
+    l3: [{ name: "\u76EE\u5F55\u6302\u8F7D\u4EFB\u52A1", mode: "\u4EFB\u52A1\u6001" }, { name: "\u767E\u4E3D\u4E1A\u52A1\u5BF9\u8C61", mode: "\u672C\u4F53\u6001" }, { name: "\u5143\u6570\u636E\u8865\u5168\u4EFB\u52A1", mode: "\u4EFB\u52A1\u6001" }]
+  },
+  {
+    l1: "\u80FD\u529B\u4E0E\u89C4\u5219\u57DF",
+    l2: ["\u6280\u80FD\u8D44\u4EA7", "\u89C4\u5219\u4E0E\u65AD\u8A00"],
+    l3: [{ name: "\u8868\u753B\u50CF\u4EFB\u52A1", mode: "\u4EFB\u52A1\u6001" }, { name: "\u6302\u8F7D\u4E8B\u7406", mode: "\u672C\u4F53\u6001" }, { name: "\u8D28\u68C0\u4EFB\u52A1", mode: "\u4EFB\u52A1\u6001" }]
+  },
+  {
+    l1: "\u53CD\u9988\u4E0E\u8BED\u4E49\u57DF",
+    l2: ["\u8BC4\u6D4B\u4E0E\u56DE\u6D41", "\u57DF\u8BED\u4E49"],
+    l3: [{ name: "\u9EC4\u91D1\u96C6\u8BC4\u6D4B\u4EFB\u52A1", mode: "\u4EFB\u52A1\u6001" }, { name: "\u57DF\u8BED\u4E49\u6A21\u578B", mode: "\u672C\u4F53\u6001" }]
+  }
 ];
-var KNOW_CONTENT = {
-  K01: { updated: "2026-11-12", source: "04_\u77E5\u8BC6/\u767E\u4E3D\u76EE\u5F55\u951A\u70B9.txt\uFF08614\u6743\u5A01\u6E90\uFF09", points: ["\u5B9E\u6D4B\u53E3\u5F84 L1\xD79 \uFF5C L2\xD751 \uFF5C L2-1\xD750 \uFF5C L3\xD7453", "README \u5DF2\u6CE8\u8BB0\u4E0E\u65E7\u6587\u6863 59/614 \u53E3\u5F84\u5DEE\u5F02\uFF0C\u5F85\u4E0A\u6E38\u88C1\u5B9A", "\u4F5C\u7528\uFF1A\u5168\u5224\u5B9A\u9762\u5BF9\u9F50\u57FA\u51C6\uFF08S3/S4 \u951A\u70B9\uFF09"] },
-  K02: { updated: "2026-11-12", source: "\u534E\u4E3A\u5C01\u88C5\u7248 p32-p47 + 3A p8-p55", points: ["BI=\u4E1A\u52A1\u8981\u7D20/\u4E1A\u52A1\u9879\u7684\u6743\u5A01\u53E3\u5F84\u51FA\u5904\uFF08\u7269\u7406\u8868\u2192BI\u5F52\u7EB3\u8DEF\u5F84\uFF09", "p45\uFF1ABI \u662F L3 \u627F\u8F7D\u7684\u4E1A\u52A1\u4FE1\u606F\u5355\u5143", "p97\uFF1A\u89C1\u8868\u753B\u50CF\u89C4\u5219\u603B\u7ED3\u5F15\u7528"] },
-  K03: { updated: "2026-11-03", source: "\u8868\u753B\u50CFv2\u7EC8\u7248_20261103.xlsx\uFF08591\u8868\uFF09", points: ["591 \u8868 \xD7 10 \u5217\u5DF2\u8D28\u68C0 PASS", "\u4E1A\u52A1\u8868 412 \uFF5C \u975E\u4E1A\u52A1\u8868 179", "\u96F6\u552E\u8BD5\u70B9 7 \u8868\u9010\u884C\u5BF9\u8D26\u7528\u57FA\u51C6"] },
-  K04: { updated: "2026-11-03", source: "\u4E1A\u52A1\u6570\u636E\u76EE\u5F55_\u6DF7\u540820261103.xlsx", points: ["46,443 \u5B58\u6863\u884C + 932 \u589E\u5F3A\u884C = 47,375 \u884C \xD7 27 \u5217", "L1-L5 \u5C42\u7EA7 + \u6302\u8F7D\u5173\u7CFB\u5168\u91CF", "\u73AF\u82828 L0 \u663E\u5F0F\u767B\u8BB0\u76F4\u67E5\u6E90\uFF08\u6302\u8F7D\u4E94\u7EA7\u7EA7\u8054 99 \u5206\u6863\uFF09"] },
-  K05: { updated: "2026-11-12", source: "04_\u77E5\u8BC6/\u8BCD\u6839\u8BCD\u5178/\uFF088\u57DFCSV\uFF09", points: ["8 \u4E2A L1 \u57DF 776 \u6761\u8BCD\u6839\uFF1A\u8D22\u52A1169/\u96F6\u552E154/\u751F\u4EA7143/\u4EBA\u8D4495/\u9884\u7B9792/\u4FE1\u79D162/\u5546\u91C752/\u54C1\u724C9", "\u6E90=\u5728\u6302\u5FEB\u7167 59,630 \u884C\uFF1B\u9891\u7387\u22653 \u4E14 60% \u4E2D\u6587\u540D\u4E00\u81F4", "\u6E90\u5FEB\u7167\u66F4\u65B0\u5373\u5E42\u7B49\u91CD\u5EFA\uFF08SOP\uFF1Ametadata-completion \xA75.5\uFF09"] },
-  K06: { updated: "2026-11-03", source: "\u9700\u8981\u6302\u8F7D\u8868_\u5143\u6570\u636E\u8865\u5168_20261103.xlsx", points: ["56,654 \u884C \xD7 10 \u5217\uFF08\u8865\u5168\u540E\u5168\u91CF\uFF09", "\u8865\u5168\u660E\u7EC6 1,883\xD77 \uFF5C \u6570\u636E\u5E93 L1L2 \u5EFA\u8BAE 64\xD77", "\u65B0\u57DF\u8865\u5168\u7684\u5BF9\u8D26\u57FA\u51C6 + business_system_name \u4FE1\u53F7"] },
-  K14: { updated: "2026-11-07", source: "05_\u6280\u80FD\u5E95\u7A3F/qc \u89C4\u5219\u5305/\uFF08\u89C4\u5219\u7248\u672C K16@acf8399\uFF09", points: ["\u4E09\u5C42\u7ED3\u6784\uFF1AA \u673A\u68B0\u9762\u81EA\u8BC1 / B \u8BED\u4E49\u62BD\u68C0 / C \u5168\u5C40\u4E00\u81F4", "\u81EA\u8BC1\u4EF6\u4E94\u5217\u5951\u7EA6\uFF1A\u7F16\u53F7/\u65AD\u8A00/\u671F\u671B/\u7ED3\u8BBA/\u5B9E\u6D4B", "\u62BD\u68C0\u7387\u4E0B\u9650 25% \u4EFB\u4F55\u6863\u4E0D\u964D\u7A7F \uFF5C \u4E09\u5305\u5206\u754C qc-meta S0-S2 / qc-model S3-S6 / qc-template S7-S9", "R-N1/N2/N3 = \u56FA\u5B9A FAIL \u9879\uFF08\u5404\u9644\u9996\u4F8B fixture\uFF09"] },
-  K16: { updated: "2026-11-11", source: "05_\u6280\u80FD\u5E95\u7A3F/\u547D\u540D\u6CBB\u7406\u89C4\u5219.md\uFF081,247\u884C/178KB\uFF09", points: ["\u516D\u65CF 158 \u6761\u5B9A\u4E49\u6BB5\uFF1AR-N36 \uFF5C R-A63 \uFF5C SP7 \uFF5C R-D2 \uFF5C R-O4 \uFF5C R-U46", "\u7248\u672C\u951A=K16@commit\uFF08\u6D3E\u53D1\u5355\u5FC5\u5F15\uFF09", "\u56DB\u5C42\u843D\u76D8\uFF1A\u6B63\u672C+\u53F0\u8D26+\u6280\u80FD\u5FC5\u8BFB\u8282+\u4E91\u7AEF\uFF08hash \u9010\u5B57\u8282\u76F8\u7B49\uFF09", "R-U22 \u5DF2\u4E09\u5C42\u5206\u79BB\u7626\u8EAB\uFF08\u539F\u5219/\u5224\u5B9A\u51FD\u6570/\u5224\u4F8B\uFF09"] },
-  K18: { updated: "2026-11-10", source: "05_\u6280\u80FD\u5E95\u7A3F/\u65AD\u8A00\u5E93/README.md\uFF08\u7248\u672CA0\uFF09", points: ["AS-01~AS-23 \u5168\u4F53\u7CFB\u552F\u4E00\u673A\u68B0\u9762\u65AD\u8A00\u6B63\u672C", "S8 \u81EA\u8BC1\u4EF6\u4E0E S9 \u7EC8\u68C0\u540C\u5E93\u540C\u7248\u672C\uFF08\u706D MUL-129 \u53E3\u5F84\u5DEE\uFF09", "\u9632\u76D7\u95E8\u4E24\u6761\uFF1A\u65E0\u53CD\u4F8B\u4E0D\u5165\u5E93\uFF08\u53CC\u8F6C\u9A8C\u8BC1\uFF09\uFF5C \u65AD\u8A00\u5728\u5E93\u2260\u88AB\u6267\u884C\uFF08\u987B\u9010\u6761\u62A5\u5DF2\u8C03/\u672A\u8C03\uFF09"] },
-  K19: { updated: "2026-11-10", source: "04_\u77E5\u8BC6/\u541E\u5410\u57FA\u7EBF\u8868_V1.md", points: ["\u516C\u5F0F\uFF1A\u5FAA\u73AF\u8F6E\u6B21\u22482+\u8DE8\u5E93\u6570/6\uFF08\u540C\u57DF\u805A\u7C07\xD70.6\uFF09", "\u6700\u5C0F\u7A97\u53E3\u2248\u8868\u6570\xD74min\xD7\u8F6E\u6B21^0.5/\u5E76\u884C\u5E2D+2h \u8D28\u68C0\u5C3E", "\u786C\u7EA6\u675F\uFF1A>200\u8868\u5206\u7247\u22653 \uFF5C >2\u6279\u5E76\u884C qc\u6C60\u22652", "\u56DB\u5B9E\u6D4B\u70B9 D1-D4\uFF0876\u886813h\u2192224\u886811h\uFF09"] },
-  "domain-pack": { updated: "2026-11-12", source: "04_\u77E5\u8BC6/\u57DF\u4E0A\u4E0B\u6587\u5305/\uFF085\u57DFJSON+\u7D22\u5F15\uFF09", points: ["5 \u57DF JSON\uFF08\u96F6\u552E/\u8D22\u52A1/\u4FE1\u79D1/\u751F\u4EA7/\u5546\u91C7\uFF09\uFF0C11 \u952E\uFF1A\u951A\u70B9/\u5728\u6302\u7D22\u5F15/\u8BED\u5883\u8BCD\u8868/\u57DF\u7EA7\u6863/\u7F3A\u53E3", "L4 \u7D22\u5F15 5 CSV \u5171 2,654 \u884C", "\u7248\u672C\u53F7=\u5185\u5BB9\u786E\u5B9A\u6027\u8BA1\u7B97\uFF08\u91CD\u5EFA\u5E42\u7B49\uFF09\uFF5C S0 \u6D3E\u53D1/\u540C\u57DF\u5171\u4EAB"] },
-  "evals-golden": { updated: "2026-11-11", source: "04_\u77E5\u8BC6/evals/\u9EC4\u91D1\u96C6/", points: ["35 \u6761\u7528\u4F8B\uFF08\u5EFA\u96C630+\u6EDA\u52A8\u6269\u5145\uFF1A\u5FEB12/\u4E2D12/\u61626\uFF09", "FAIL \u53CD\u4F8B 9 \u6761 \uFF5C 2 \u4EFD\u6A21\u578B\u5207\u6362\u56DE\u5F52\u62A5\u544A\uFF08deepseek/qwen\uFF09", "\u89E6\u53D1\u5668=git \u76D1\u542C\u6280\u80FD/\u6307\u4EE4\u53D8\u66F4\u81EA\u52A8\u56DE\u5F52\uFF1B\u901A\u8FC7\u7387<100% \u4E0D\u5F97\u4E0A\u7EBF"] }
-};
+var AI_ASSETS = [
+  {
+    id: "K04",
+    name: "\u6DF7\u5408\u76EE\u5F55\uFF08\u5B58\u91CF+\u589E\u5F3A\uFF09",
+    l4: "\u4E8B\u5B9E",
+    l4sub: "\u7ED3\u6784\u5316\u4E8B\u5B9E",
+    l5: ["\u5B57\u6BB5", "\u6587\u4EF6"],
+    owner: "catalog-lead",
+    version: "20261103",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-03",
+    scale: "47,375\u884C\xD727\u5217",
+    points: ["46,443 \u5B58\u6863 + 932 \u589E\u5F3A", "L1-L5 \u6302\u8F7D\u5173\u7CFB\u5168\u91CF", "\u73AF\u82828 L0 \u663E\u5F0F\u767B\u8BB0\u76F4\u67E5\u6E90"],
+    source: "\u4E1A\u52A1\u6570\u636E\u76EE\u5F55_\u6DF7\u540820261103"
+  },
+  {
+    id: "K06",
+    name: "\u8865\u5168\u6210\u54C1",
+    l4: "\u4E8B\u5B9E",
+    l4sub: "\u7ED3\u6784\u5316\u4E8B\u5B9E",
+    l5: ["\u5B57\u6BB5"],
+    owner: "meta-completer",
+    version: "20261103",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-03",
+    scale: "56,654\u884C\xD710\u5217",
+    points: ["\u8865\u5168\u540E\u5168\u91CF", "\u8865\u5168\u660E\u7EC61,883\xD77", "business_system_name \u4FE1\u53F7\u6E90"],
+    source: "\u9700\u8981\u6302\u8F7D\u8868_\u5143\u6570\u636E\u8865\u5168"
+  },
+  {
+    id: "K05",
+    name: "\u8BCD\u6839\u8BCD\u5178",
+    l4: "\u4E8B\u5B9E",
+    l4sub: "\u7ED3\u6784\u5316\u4E8B\u5B9E",
+    l5: ["\u5B57\u6BB5"],
+    owner: "meta-completer",
+    version: "776\u6761-8\u57DF",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-12",
+    scale: "8\u57DF776\u6761",
+    points: ["\u8D22\u52A1169/\u96F6\u552E154/\u751F\u4EA7143\u2026", "\u6E90\u5FEB\u716759,630\u884C\u5E42\u7B49\u91CD\u5EFA", "S1\u63A8\u65AD\u901A\u9053\u8BCD\u5178"],
+    source: "\u8BCD\u6839\u8BCD\u5178/8\u57DFCSV"
+  },
+  {
+    id: "K01",
+    name: "\u76EE\u5F55\u951A\u70B9\uFF08614\u6743\u5A01\u6E90\uFF09",
+    l4: "\u4E8B\u5B9E",
+    l4sub: "\u7ED3\u6784\u5316\u4E8B\u5B9E",
+    l5: ["\u5B57\u6BB5"],
+    owner: "catalog-lead",
+    version: "614",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-12",
+    scale: "L1\xD79/L2\xD751/L3\xD7453",
+    points: ["\u5168\u5224\u5B9A\u9762\u5BF9\u9F50\u57FA\u51C6", "\u4E0E\u65E7\u53E3\u5F8459/614\u5DEE\u5F02\u5F85\u4E0A\u6E38\u88C1\u5B9A"],
+    source: "\u767E\u4E3D\u76EE\u5F55\u951A\u70B9.txt"
+  },
+  {
+    id: "K03",
+    name: "\u8868\u753B\u50CF\u57FA\u51C6",
+    l4: "\u4E8B\u5B9E",
+    l4sub: "\u7ED3\u6784\u5316\u4E8B\u5B9E",
+    l5: ["\u6587\u4EF6"],
+    owner: "table-profiler",
+    version: "v2-20261103",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-03",
+    scale: "591\u8868\xD710\u5217",
+    points: ["\u4E1A\u52A1412/\u975E\u4E1A\u52A1179", "\u8D28\u68C0PASS\u5BF9\u8D26\u57FA\u51C6"],
+    source: "\u8868\u753B\u50CFv2\u7EC8\u7248"
+  },
+  {
+    id: "domain-pack",
+    name: "\u57DF\u4E0A\u4E0B\u6587\u5305",
+    l4: "\u4E8B\u5B9E",
+    l4sub: "\u975E\u7ED3\u6784\u5316\u4E8B\u5B9E",
+    l5: ["Chunk", "\u5355\u6761\u8BED\u4E49"],
+    owner: "architect",
+    version: "\u5185\u5BB9\u5BFB\u5740",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-12",
+    scale: "5\u57DFJSON+2654\u884C\u7D22\u5F15",
+    points: ["11\u952E\uFF1A\u951A\u70B9/\u7D22\u5F15/\u8BCD\u8868/\u7F3A\u53E3", "\u7248\u672C=\u5185\u5BB9\u786E\u5B9A\u6027\u8BA1\u7B97"],
+    source: "\u57DF\u4E0A\u4E0B\u6587\u5305/"
+  },
+  {
+    id: "evals-golden",
+    name: "\u9EC4\u91D1\u96C6\uFF08\u8BC4\u6D4B\u8D44\u4EA7\u5316\uFF09",
+    l4: "\u8BAD\u7EC3\u6570\u636E\u96C6",
+    l4sub: "\u8BC4\u6D4B\u96C6\uFF08SFT/COT\u9A8C\u8BC1\u7528\uFF09",
+    l5: ["\u6587\u4EF6", "\u5355\u6761\u8BED\u4E49"],
+    owner: "vice-lead-quality",
+    version: "35\u7528\u4F8B",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-11",
+    scale: "\u5FEB12/\u4E2D12/\u61626+\u53CD\u4F8B9",
+    points: ["\u53D8\u66F4\u81EA\u52A8\u56DE\u5F52\u89E6\u53D1\u5668", "\u901A\u8FC7\u7387<100%\u4E0D\u5F97\u4E0A\u7EBF", "2\u4EFD\u6A21\u578B\u5207\u6362\u56DE\u5F52\u62A5\u544A"],
+    source: "evals/\u9EC4\u91D1\u96C6/"
+  },
+  {
+    id: "K19",
+    name: "\u541E\u5410\u57FA\u7EBF\u6570\u636E\u70B9",
+    l4: "\u8BAD\u7EC3\u6570\u636E\u96C6",
+    l4sub: "\u5B9E\u6D4B\u57FA\u7EBF\uFF08D1-D4\uFF09",
+    l5: ["\u5B57\u6BB5"],
+    owner: "catalog-lead",
+    version: "V1",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-10",
+    scale: "4\u5B9E\u6D4B\u70B9",
+    points: ["76\u886813h\u2192224\u886811h", "\u8F6E\u6B21\u22482+\u8DE8\u5E93/6\u516C\u5F0F\u6E90"],
+    source: "\u541E\u5410\u57FA\u7EBF\u8868_V1"
+  },
+  {
+    id: "K16",
+    name: "\u89C4\u5219\u6B63\u672C\uFF08\u516D\u65CF158\u6761\uFF09",
+    l4: "\u4E8B\u7406\u6A21\u578B",
+    l4sub: "\u547D\u540D\u6CBB\u7406/\u88C1\u5B9A\u89C4\u5219",
+    l5: ["\u5355\u6761\u8BED\u4E49", "Triple"],
+    owner: "catalog-lead",
+    version: "K16@commit",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-11",
+    scale: "R-N36/R-A63/SP7/R-D2/R-O4/R-U46",
+    points: ["\u7248\u672C\u951A=commit", "\u56DB\u5C42\u843D\u76D8hash\u76F8\u7B49", "R-U22\u4E09\u5C42\u5206\u79BB\u6837\u677F"],
+    source: "\u547D\u540D\u6CBB\u7406\u89C4\u5219.md"
+  },
+  {
+    id: "K18",
+    name: "\u65AD\u8A00\u5E93\uFF08AS-01~23\uFF09",
+    l4: "\u4E8B\u7406\u6A21\u578B",
+    l4sub: "\u673A\u68B0\u9762\u5224\u636E",
+    l5: ["\u5355\u6761\u8BED\u4E49"],
+    owner: "qc-auditor",
+    version: "A0-20261110",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-10",
+    scale: "23\u6761\u65AD\u8A00",
+    points: ["S8/S9\u540C\u5E93\u540C\u7248\u672C", "\u65E0\u53CD\u4F8B\u4E0D\u5165\u5E93\uFF08\u53CC\u8F6C\u9A8C\u8BC1\uFF09", "\u65AD\u8A00\u5728\u5E93\u2260\u88AB\u6267\u884C"],
+    source: "\u65AD\u8A00\u5E93/README"
+  },
+  {
+    id: "K14",
+    name: "\u8D28\u68C0\u4E09\u5305\u89C4\u5219",
+    l4: "\u4E8B\u7406\u6A21\u578B",
+    l4sub: "qc-meta/model/template",
+    l5: ["\u5355\u6761\u8BED\u4E49", "\u6587\u4EF6"],
+    owner: "qc-auditor",
+    version: "K16@acf8399",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-07",
+    scale: "\u4E09\u5305+\u603B\u7EB2",
+    points: ["\u62BD\u68C0\u226525%\u4E0D\u964D\u7A7F", "R-N1/2/3\u56FA\u5B9AFAIL\u9879", "\u81EA\u8BC1\u4EF6\u4E94\u5217\u5951\u7EA6"],
+    source: "qc \u89C4\u5219\u5305/"
+  },
+  {
+    id: "K02",
+    name: "BI\u53E3\u5F84\uFF08\u534E\u4E3A\u65B9\u6CD5\u8BBA\uFF09",
+    l4: "\u4E8B\u7406\u6A21\u578B",
+    l4sub: "\u4E1A\u52A1\u8981\u7D20\u53E3\u5F84",
+    l5: ["\u5355\u6761\u8BED\u4E49"],
+    owner: "table-profiler",
+    version: "p32-p47",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    updated: "2026-11-12",
+    scale: "\u5C01\u88C5\u7248+3A",
+    points: ["BI=\u4E1A\u52A1\u8981\u7D20\u6743\u5A01\u53E3\u5F84", "\u7269\u7406\u8868\u2192BI\u5F52\u7EB3\u8DEF\u5F84"],
+    source: "bi_\u53E3\u5F84\u6750\u6599"
+  },
+  {
+    id: "ADJ",
+    name: "\u88C1\u5B9A\u53F0\u8D26\uFF08164\u6761\uFF09",
+    l4: "\u63A8\u7406\u7ED3\u679C",
+    l4sub: "\u88C1\u5B9A\u5B9E\u4F8B",
+    l5: ["\u63A8\u7406\u5B9E\u4F8B"],
+    owner: "catalog-lead",
+    version: "\u6EDA\u52A8",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    links: ["\u6765\u6E90\u4EFB\u52A1(MUL)", "\u4E8B\u7406(\u6C89\u6DC0\u89C4\u5219R-xx)", "\u884C\u52A8(\u89C4\u5219\u5165\u5E93)", "\u8BC4\u6D4B(\u540C\u7C7B\u76F4\u5224\u7387)"],
+    audit: "\u53EF\u5BA1\u8BA1\uFF1A\u53F0\u8D26\u9489commit\u53EF\u590D\u8DD1",
+    updated: "2026-11-11",
+    scale: "ADJ-01~164",
+    points: ["\u95EE\u9898/\u7ED3\u8BBA/\u6C89\u6DC0\u89C4\u5219\u95ED\u73AF", "\u62CD\u677F\u2192R-D2\u7ACB\u5373\u843D\u89C4\u5219", "\u540C\u7C7B\u95EE\u9898\u673A\u5668\u76F4\u5224R-A1~A5"],
+    source: "\u88C1\u5B9A\u53F0\u8D26.csv"
+  },
+  {
+    id: "SIM",
+    name: "\u6C99\u76D8\u9884\u6F14\u95EE\u9898\u5361",
+    l4: "\u63A8\u7406\u7ED3\u679C",
+    l4sub: "\u98CE\u9669\u9884\u6D4B\u5B9E\u4F8B",
+    l5: ["\u63A8\u7406\u5B9E\u4F8B"],
+    owner: "architect",
+    version: "P1-P9",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    links: ["\u6765\u6E90\u4EFB\u52A1(\u7F16\u6392\u8349\u6848)", "\u4E8B\u7406(K19/R-U30\u4F9D\u636E)", "\u884C\u52A8(\u8C03\u6574\u5E2D\u4F4D/\u5206\u7247)", "\u8BC4\u6D4B(\u9A8C\u8BC1\u95E8V5/V6/V7)"],
+    audit: "\u53EF\u89E3\u91CA\uFF1A\u6BCF\u5361\u5E26\u89C4\u5219\u51FA\u5904",
+    updated: "2026-11-13",
+    scale: "9\u7C7B\u9884\u6D4B",
+    points: ["\u540C\u6E90\u4E92\u8BC1P2(R-U30)", "\u6B7B\u7EBF\u4E0D\u8DB3P7(SP7)", "\u5E26\u5916\u9884\u8B66P9(K19\u5B9E\u6D4B\u5E26)"],
+    source: "\u4EFB\u52A1\u4E2D\u5FC3\u6C99\u76D8\u5F15\u64CE"
+  },
+  {
+    id: "DECISION",
+    name: "\u51B3\u7B56\u5361\u56DE\u6267\uFF08IM\u5361\uFF09",
+    l4: "\u63A8\u7406\u7ED3\u679C",
+    l4sub: "\u51B3\u7B56\u5EFA\u8BAE\u5B9E\u4F8B",
+    l5: ["\u63A8\u7406\u5B9E\u4F8B"],
+    owner: "Mika",
+    version: "S17\u516D\u6BB5\u5361",
+    privacyTag: "\u5185\u90E8",
+    admit: { quality: true, owner: true, privacy: true, source: true },
+    links: ["\u6765\u6E90\u4EFB\u52A1(\u5F85\u88C1\u5B9A\u4E8B\u9879)", "\u4E8B\u7406(\u516D\u6BB5\u5361\u7ED3\u6784)", "\u884C\u52A8(\u9009\u9879A/B/C)", "\u8BC4\u6D4B(\u6C89\u6DC0\u89C4\u5219\u8BA1\u6570)"],
+    audit: "\u53EF\u63A7\uFF1A\u53EA\u6539\u8FF0\u4E0D\u6539\u5224",
+    updated: "2026-11-13",
+    scale: "2\u5F20\u5728\u529E",
+    points: ["R-D1\u56DE\u4E00\u4E2A\u5B57\u6BCD", "\u56DE\u6267\u5373\u6C89\u6DC0\u89C4\u5219+1", "\u56DB\u65CF\u88C1\u5B9A/S6\u589E\u5E2D\u7B49\u5B9E\u4F8B"],
+    source: "\u9A7E\u9A76\u8231IM\u5361"
+  }
+];
 
 // src/views/Dashboard.tsx
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -945,137 +1167,246 @@ function SkillMarket({ workspaceId }) {
 // src/views/Knowledge.tsx
 import { useState as useState3 } from "react";
 import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+var L4_TABS = ["\u5168\u90E8", "\u8BAD\u7EC3\u6570\u636E\u96C6", "\u4E8B\u5B9E", "\u4E8B\u7406\u6A21\u578B", "\u63A8\u7406\u7ED3\u679C"];
+var L4_COLOR = { "\u8BAD\u7EC3\u6570\u636E\u96C6": "#8b5cf6", "\u4E8B\u5B9E": "#0ea5e9", "\u4E8B\u7406\u6A21\u578B": "#10b981", "\u63A8\u7406\u7ED3\u679C": "#f59e0b" };
 function Knowledge() {
-  const [openLayers, setOpenLayers] = useState3(["L1", "L2", "L3"]);
-  const [sel, setSel] = useState3({ lib: "K16" });
+  const [side, setSide] = useState3("\u8BAD\u7EC3\u8D44\u4EA7");
+  const [l1, setL1] = useState3(null);
+  const [l2, setL2] = useState3(null);
+  const [l3, setL3] = useState3(null);
+  const [l4, setL4] = useState3("\u5168\u90E8");
+  const [sel, setSel] = useState3("K16");
   const [q, setQ] = useState3("");
-  const allLibs = KNOW_TREE.flatMap((t) => t.cats.flatMap((c) => c.libs));
-  const shown = allLibs.filter((id) => {
-    const k3 = KNOW_MAP[id];
-    const hitQ = !q || id.includes(q) || (k3?.name || "").includes(q);
-    const inLayer = !sel.layer || KNOW_TREE.find((t) => t.layer === sel.layer)?.cats.flatMap((c) => c.libs).includes(id);
-    const inCat = !sel.cat || KNOW_TREE.flatMap((t) => t.cats).find((c) => c.name === sel.cat)?.libs.includes(id);
-    return hitQ && inLayer && inCat;
+  const [openL1, setOpenL1] = useState3([AI_L1L2L3[0].l1]);
+  const sideAssets = AI_ASSETS.filter((a) => side === "\u8BAD\u7EC3\u8D44\u4EA7" ? a.l4 !== "\u63A8\u7406\u7ED3\u679C" : a.l4 === "\u63A8\u7406\u7ED3\u679C");
+  const shown = sideAssets.filter((a) => {
+    const hitQ = !q || a.id.includes(q.toUpperCase()) || a.name.includes(q);
+    const hitL4 = l4 === "\u5168\u90E8" || a.l4 === l4;
+    const k2 = KNOW_MAP[a.id];
+    const hitL1 = !l1 || l1 === "\u6570\u636E\u8D44\u6E90\u57DF" && ["K04", "K06", "K05", "K01", "K03", "domain-pack"].includes(a.id) || l1 === "\u80FD\u529B\u4E0E\u89C4\u5219\u57DF" && ["K16", "K18", "K14", "K02"].includes(a.id) || l1 === "\u53CD\u9988\u4E0E\u8BED\u4E49\u57DF" && ["evals-golden", "K19", "ADJ", "SIM", "DECISION"].includes(a.id);
+    return hitQ && hitL4 && hitL1;
   });
-  const cur = sel.lib && KNOW_MAP[sel.lib] ? sel.lib : shown[0];
-  const content = cur ? KNOW_CONTENT[cur] : null;
-  const k2 = cur ? KNOW_MAP[cur] : null;
-  const layerOf = (id) => KNOW_TREE.find((t) => t.cats.some((c) => c.libs.includes(id)));
-  const catOf = (id) => KNOW_TREE.flatMap((t) => t.cats).find((c) => c.libs.includes(id));
-  const toggle = (l) => setOpenLayers((xs) => xs.includes(l) ? xs.filter((x) => x !== l) : [...xs, l]);
+  const cur = AI_ASSETS.find((a) => a.id === sel) || shown[0];
+  const admitOk = cur && Object.values(cur.admit).every(Boolean);
   return /* @__PURE__ */ jsxs3("div", { style: { height: "100%", display: "flex", flexDirection: "column", gap: 10 }, children: [
     /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }, children: [
-      /* @__PURE__ */ jsx3("div", { style: { fontWeight: 700 }, children: "\u{1F4DA} \u77E5\u8BC6\u5E93 \xB7 \u6570\u636E\u76EE\u5F55\u5F0F\u6D4F\u89C8" }),
-      /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, children: [
-        "\u4E09\u5C42 ",
-        KNOW_TREE.reduce((a, t) => a + t.cats.reduce((x, c) => x + c.libs.length, 0), 0),
-        " \u5E93"
+      /* @__PURE__ */ jsxs3("div", { style: { fontWeight: 700 }, children: [
+        "\u{1F9E0} AI\u6570\u636E\u8D44\u4EA7\u76EE\u5F55",
+        /* @__PURE__ */ jsx3("span", { className: platform_default.dim, style: { fontWeight: 400 }, children: "\uFF08\u4EFF\u534E\u4E3A\u6846\u67B6\xB7\u7406\u8BBA\u6821\u6B63\u7248\uFF09" })
       ] }),
-      /* @__PURE__ */ jsx3("input", { className: platform_default.inp, style: { width: 180 }, placeholder: "\u{1F50D} \u641C\u7D22\u5E93\u53F7/\u540D\u79F0\u2026", value: q, onChange: (e) => setQ(e.target.value) }),
+      /* @__PURE__ */ jsxs3("div", { className: platform_default.tabs, style: { margin: 0 }, children: [
+        /* @__PURE__ */ jsx3("button", { className: `${platform_default.tab} ${side === "\u8BAD\u7EC3\u8D44\u4EA7" ? platform_default.tabActive : ""}`, onClick: () => {
+          setSide("\u8BAD\u7EC3\u8D44\u4EA7");
+          setL4("\u5168\u90E8");
+          setSel("K16");
+        }, children: "\u8BAD\u7EC3\u8D44\u4EA7\uFF08\u652F\u6491AI\u8BAD\u7EC3\uFF09" }),
+        /* @__PURE__ */ jsx3("button", { className: `${platform_default.tab} ${side === "\u63A8\u7406\u8D44\u4EA7" ? platform_default.tabActive : ""}`, onClick: () => {
+          setSide("\u63A8\u7406\u8D44\u4EA7");
+          setL4("\u63A8\u7406\u7ED3\u679C");
+          setSel("ADJ");
+        }, children: "\u63A8\u7406\u8D44\u4EA7\uFF08\u652F\u6491AI\u63A8\u7406\uFF09" })
+      ] }),
+      /* @__PURE__ */ jsx3("input", { className: platform_default.inp, style: { width: 170 }, placeholder: "\u{1F50D} \u641C\u7D22\u8D44\u4EA7\u2026", value: q, onChange: (e) => setQ(e.target.value) }),
       KNOW_HEALTH.map((h) => /* @__PURE__ */ jsxs3("span", { className: platform_default.tag, style: { borderColor: "#a7f3d0", background: "#ecfdf5", color: "#047857" }, children: [
         h.id,
         " ",
         h.value
       ] }, h.id))
     ] }),
-    /* @__PURE__ */ jsxs3("div", { style: { flex: 1, display: "grid", gridTemplateColumns: "235px 1fr", gap: 10, minHeight: 0 }, children: [
+    /* @__PURE__ */ jsxs3("div", { style: { flex: 1, display: "grid", gridTemplateColumns: "225px 1fr", gap: 10, minHeight: 0 }, children: [
       /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", padding: 10 }, children: [
-        KNOW_TREE.map((t) => /* @__PURE__ */ jsxs3("div", { className: platform_default.treeNode, children: [
+        /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { fontSize: 10, letterSpacing: 1, marginBottom: 6 }, children: "L1 \u4E3B\u9898\u57DF\u5206\u7EC4 \u2192 L2 \u4E3B\u9898\u57DF \u2192 L3 \u4EFB\u52A1/\u672C\u4F53" }),
+        AI_L1L2L3.map((t) => /* @__PURE__ */ jsxs3("div", { className: platform_default.treeNode, children: [
           /* @__PURE__ */ jsxs3(
             "div",
             {
-              className: `${platform_default.treeRow} ${sel.layer === t.layer && !sel.cat && !sel.lib ? platform_default.treeRowOn : ""}`,
+              className: `${platform_default.treeRow} ${l1 === t.l1 && !l2 ? platform_default.treeRowOn : ""}`,
               onClick: () => {
-                setSel({ layer: t.layer });
-                setOpenLayers((xs) => xs.includes(t.layer) ? xs : [...xs, t.layer]);
+                setL1(l1 === t.l1 ? null : t.l1);
+                setL2(null);
+                setL3(null);
+                setOpenL1((xs) => xs.includes(t.l1) ? xs.filter((x) => x !== t.l1) : [...xs, t.l1]);
               },
               children: [
-                /* @__PURE__ */ jsx3("span", { onClick: (e) => {
+                /* @__PURE__ */ jsx3("span", { style: { width: 14, display: "inline-block", cursor: "pointer" }, onClick: (e) => {
                   e.stopPropagation();
-                  toggle(t.layer);
-                }, style: { cursor: "pointer", width: 14, display: "inline-block" }, children: openLayers.includes(t.layer) ? "\u25BE" : "\u25B8" }),
-                /* @__PURE__ */ jsx3("b", { children: t.layerName }),
-                /* @__PURE__ */ jsx3("span", { className: platform_default.treeCount, children: t.cats.reduce((a, c) => a + c.libs.length, 0) })
+                  setOpenL1((xs) => xs.includes(t.l1) ? xs.filter((x) => x !== t.l1) : [...xs, t.l1]);
+                }, children: openL1.includes(t.l1) ? "\u25BE" : "\u25B8" }),
+                /* @__PURE__ */ jsx3("b", { children: t.l1 })
               ]
             }
           ),
-          openLayers.includes(t.layer) ? /* @__PURE__ */ jsx3("div", { className: platform_default.treeKids, children: t.cats.map((c) => /* @__PURE__ */ jsxs3(
-            "div",
-            {
-              className: `${platform_default.treeRow} ${sel.cat === c.name ? platform_default.treeRowOn : ""} ${!sel.lib && sel.layer === t.layer && sel.cat === c.name ? platform_default.treeRowOn : ""}`,
-              onClick: () => setSel({ layer: t.layer, cat: c.name }),
-              children: [
-                /* @__PURE__ */ jsx3("span", { style: { width: 14 } }),
-                c.name,
-                /* @__PURE__ */ jsx3("span", { className: platform_default.treeCount, children: c.libs.length })
-              ]
-            },
-            c.name
-          )) }) : null
-        ] }, t.layer)),
-        /* @__PURE__ */ jsxs3("div", { className: `${platform_default.treeRow} ${!sel.layer && !sel.cat && !sel.lib ? platform_default.treeRowOn : ""}`, style: { marginTop: 6 }, onClick: () => setSel({}), children: [
-          "\u{1F4D6} \u5168\u90E8\u5E93",
-          /* @__PURE__ */ jsx3("span", { className: platform_default.treeCount, children: allLibs.length })
+          openL1.includes(t.l1) ? /* @__PURE__ */ jsx3("div", { className: platform_default.treeKids, children: t.l2.map((l2name) => /* @__PURE__ */ jsxs3("div", { children: [
+            /* @__PURE__ */ jsxs3("div", { className: `${platform_default.treeRow} ${l2 === l2name ? platform_default.treeRowOn : ""}`, onClick: () => {
+              setL1(t.l1);
+              setL2(l2 === l2name ? null : l2name);
+              setL3(null);
+            }, children: [
+              /* @__PURE__ */ jsx3("span", { style: { width: 14 } }),
+              l2name
+            ] }),
+            t.l3.filter((x) => x.name.slice(0, 2) === l2name.slice(0, 2) || true).slice(0, 3).map((x) => /* @__PURE__ */ jsxs3(
+              "div",
+              {
+                className: `${platform_default.treeRow} ${l3 === x.name ? platform_default.treeRowOn : ""}`,
+                style: { paddingLeft: 24, fontSize: 11 },
+                onClick: () => {
+                  setL1(t.l1);
+                  setL2(l2name);
+                  setL3(x.name);
+                },
+                children: [
+                  /* @__PURE__ */ jsx3("span", { className: platform_default.tag, style: { padding: "0 6px", fontSize: 9, background: x.mode === "\u672C\u4F53\u6001" ? "#f5f3ff" : "#f0f9ff", color: x.mode === "\u672C\u4F53\u6001" ? "#6d28d9" : "#0369a1", borderColor: x.mode === "\u672C\u4F53\u6001" ? "#ddd6fe" : "#bae6fd" }, children: x.mode }),
+                  x.name
+                ]
+              },
+              x.name
+            ))
+          ] }, l2name)) }) : null
+        ] }, t.l1)),
+        /* @__PURE__ */ jsxs3("div", { className: `${platform_default.treeRow} ${!l1 ? platform_default.treeRowOn : ""}`, style: { marginTop: 6 }, onClick: () => {
+          setL1(null);
+          setL2(null);
+          setL3(null);
+        }, children: [
+          "\u{1F4D6} \u5168\u90E8\u8D44\u4EA7",
+          /* @__PURE__ */ jsx3("span", { className: platform_default.treeCount, children: AI_ASSETS.length })
+        ] }),
+        /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 9.5, marginTop: 8, lineHeight: 1.6 }, children: [
+          "L3 \u53CC\u6001\uFF1A\u4EFB\u52A1\u6001\uFF08Prompt\u767B\u8BB0\xB7\u590D\u7528\u4FE1\u53F7\u89E6\u53D1\u5347\u7EA7\uFF09\u2192 \u672C\u4F53\u6001",
+          /* @__PURE__ */ jsx3("br", {}),
+          "L5 \u591A\u6001\u5355\u5143\u89C1\u8D44\u4EA7\u8BE6\u60C5"
         ] })
       ] }),
       /* @__PURE__ */ jsxs3("div", { style: { display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }, children: [
-        /* @__PURE__ */ jsx3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", maxHeight: 200 }, children: /* @__PURE__ */ jsxs3("table", { className: platform_default.kTable, children: [
-          /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
-            /* @__PURE__ */ jsx3("th", { children: "\u5E93" }),
-            /* @__PURE__ */ jsx3("th", { children: "\u5C42\u7EA7" }),
-            /* @__PURE__ */ jsx3("th", { children: "\u5206\u7C7B" }),
-            /* @__PURE__ */ jsx3("th", { children: "\u7248\u672C\uFF08\u653E\u884C\u7248\uFF09" }),
-            /* @__PURE__ */ jsx3("th", { children: "\u66F4\u65B0" }),
-            /* @__PURE__ */ jsx3("th", { children: "\u6D3B\u6027" })
-          ] }) }),
-          /* @__PURE__ */ jsx3("tbody", { children: shown.map((id) => {
-            const kk = KNOW_MAP[id];
-            const ly = layerOf(id);
-            const ct = catOf(id);
-            return /* @__PURE__ */ jsxs3("tr", { style: { cursor: "pointer", background: cur === id ? "#ecfdf5" : void 0 }, onClick: () => setSel({ lib: id }), children: [
-              /* @__PURE__ */ jsxs3("td", { children: [
-                /* @__PURE__ */ jsx3("b", { style: { color: "#065f46" }, children: id }),
-                " ",
-                kk?.name
+        /* @__PURE__ */ jsxs3("div", { className: platform_default.card, style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ jsx3("span", { className: platform_default.dim, children: "L4 \u8D44\u4EA7\u7C7B\u578B" }),
+          L4_TABS.filter((t) => side === "\u8BAD\u7EC3\u8D44\u4EA7" || t === "\u63A8\u7406\u7ED3\u679C" || t === "\u5168\u90E8").map((t) => /* @__PURE__ */ jsx3("span", { className: `${platform_default.chipOpt} ${l4 === t ? platform_default.chipOptOn : ""}`, onClick: () => setL4(t), children: t }, t)),
+          /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, style: { marginLeft: "auto" }, children: [
+            shown.length,
+            " \u9879\u8D44\u4EA7"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", maxHeight: 235 }, children: shown.map((a) => /* @__PURE__ */ jsxs3(
+          "div",
+          {
+            onClick: () => setSel(a.id),
+            style: { display: "flex", alignItems: "center", gap: 9, padding: "7px 8px", borderRadius: 9, cursor: "pointer", background: cur?.id === a.id ? "#ecfdf5" : void 0, borderBottom: "1px dashed #f1f5f9" },
+            children: [
+              /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: L4_COLOR[a.l4] }, children: a.l4 }),
+              /* @__PURE__ */ jsxs3("div", { style: { flex: 1, minWidth: 0 }, children: [
+                /* @__PURE__ */ jsxs3("div", { style: { fontSize: 12, fontWeight: 600 }, children: [
+                  a.id !== "ADJ" && a.id !== "SIM" && a.id !== "DECISION" ? `${a.id} ` : "",
+                  a.name
+                ] }),
+                /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { fontSize: 10 }, children: [
+                  a.l4sub,
+                  " \uFF5C L5: ",
+                  a.l5.join("/"),
+                  " \uFF5C ",
+                  a.scale
+                ] })
               ] }),
-              /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: ly?.layer === "L1" ? "#10b981" : ly?.layer === "L2" ? "#0ea5e9" : "#8b5cf6" }, children: ly?.layer }) }),
-              /* @__PURE__ */ jsx3("td", { className: platform_default.dim, children: ct?.name }),
-              /* @__PURE__ */ jsx3("td", { children: kk?.version }),
-              /* @__PURE__ */ jsx3("td", { className: platform_default.dim, children: KNOW_CONTENT[id]?.updated || "\u2014" }),
-              /* @__PURE__ */ jsx3("td", { style: { color: "#059669" }, children: "\u2713" })
-            ] }, id);
-          }) })
-        ] }) }),
-        k2 ? /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", flex: 1 }, children: [
+              /* @__PURE__ */ jsx3("span", { className: platform_default.tag, style: { borderColor: a.privacyTag === "\u9AD8\u5BC6" ? "#fecaca" : "#a7f3d0", background: a.privacyTag === "\u9AD8\u5BC6" ? "#fef2f2" : "#ecfdf5", color: a.privacyTag === "\u9AD8\u5BC6" ? "#b91c1c" : "#047857" }, children: a.privacyTag }),
+              /* @__PURE__ */ jsx3("span", { className: platform_default.dim, style: { fontSize: 10 }, children: a.updated })
+            ]
+          },
+          a.id
+        )) }),
+        cur ? /* @__PURE__ */ jsxs3("div", { className: `${platform_default.card} ${platform_default.scroll}`, style: { overflowY: "auto", flex: 1 }, children: [
           /* @__PURE__ */ jsxs3("div", { className: platform_default.cardTitle, children: [
-            k2.id,
-            " ",
-            k2.name,
+            cur.id.startsWith("K") || cur.id === "domain-pack" || cur.id === "evals-golden" ? `${cur.id} ` : "",
+            cur.name,
             /* @__PURE__ */ jsxs3("span", { className: platform_default.dim, children: [
-              k2.scale,
+              cur.l4,
+              "\xB7",
+              cur.l4sub,
+              " \uFF5C Owner ",
+              cur.owner,
               " \uFF5C \u7248\u672C ",
-              k2.version,
-              " \uFF5C \u540C\u6B65 ",
-              content?.updated,
-              " \xB7 ",
-              content?.source
+              cur.version,
+              " \uFF5C \u66F4\u65B0 ",
+              cur.updated
             ] })
           ] }),
-          /* @__PURE__ */ jsxs3("div", { className: platform_default.row, style: { marginBottom: 10 }, children: [
-            /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: layerOf(cur)?.layer === "L1" ? "#10b981" : layerOf(cur)?.layer === "L2" ? "#0ea5e9" : "#8b5cf6" }, children: layerOf(cur)?.layerName }),
-            /* @__PURE__ */ jsx3("span", { className: platform_default.tag, children: catOf(cur)?.name }),
-            /* @__PURE__ */ jsx3("span", { className: `${platform_default.tag} ${platform_default.tagC}`, style: { borderColor: "#a7f3d0", background: "#ecfdf5", color: "#047857" }, children: "\u25CF \u5DF2\u540C\u6B65\uFF08\u5FEB\u7167\u6E90\u81EA\u6743\u5A01\u6B63\u672C\uFF09" })
+          /* @__PURE__ */ jsxs3("div", { className: platform_default.row, style: { marginBottom: 9 }, children: [
+            /* @__PURE__ */ jsx3("span", { className: platform_default.layerPill, style: { background: L4_COLOR[cur.l4] }, children: cur.l4 }),
+            cur.l5.map((u) => /* @__PURE__ */ jsxs3("span", { className: platform_default.tag, children: [
+              "L5\xB7",
+              u
+            ] }, u)),
+            /* @__PURE__ */ jsxs3("span", { className: platform_default.tag, style: { borderColor: cur.privacyTag === "\u9AD8\u5BC6" ? "#fecaca" : "#a7f3d0", background: cur.privacyTag === "\u9AD8\u5BC6" ? "#fef2f2" : "#ecfdf5", color: cur.privacyTag === "\u9AD8\u5BC6" ? "#b91c1c" : "#047857" }, children: [
+              "\u5B89\u5168\u9690\u79C1\u6807\u7B7E\uFF1A",
+              cur.privacyTag
+            ] }),
+            /* @__PURE__ */ jsx3("span", { className: `${platform_default.tag} ${platform_default.tagC}`, children: "\u25CF \u5DF2\u540C\u6B65\uFF08\u5FEB\u7167\u6E90\u81EA\u6743\u5A01\u6B63\u672C\uFF09" })
           ] }),
-          /* @__PURE__ */ jsx3("div", { style: { fontWeight: 700, fontSize: 12.5, marginBottom: 6, color: "#0f172a" }, children: "\u77E5\u8BC6\u5177\u4F53\u5185\u5BB9" }),
-          (content?.points || []).map((p, i) => /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: 8, padding: "6px 0", borderBottom: "1px dashed #e2e8f0", fontSize: 12, color: "#334155", lineHeight: 1.65 }, children: [
-            /* @__PURE__ */ jsx3("span", { style: { color: "#10b981", fontWeight: 800, flexShrink: 0 }, children: String(i + 1).padStart(2, "0") }),
+          /* @__PURE__ */ jsxs3("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 9 }, children: [
+            /* @__PURE__ */ jsxs3("div", { style: { border: "1px solid #e2e8f0", borderRadius: 10, padding: 9 }, children: [
+              /* @__PURE__ */ jsx3("div", { style: { fontWeight: 700, fontSize: 11.5, marginBottom: 5 }, children: side === "\u8BAD\u7EC3\u8D44\u4EA7" ? "\u51C6\u5165\u56DB\u89C4\u5219\uFF08\u767B\u8BB0\u95E8\u69DB\uFF09" : "\u63A8\u7406\u7ED3\u679C\u56DB\u5173\u8054\uFF08\u56DE\u6D41\u95ED\u73AF\uFF09" }),
+              side === "\u8BAD\u7EC3\u8D44\u4EA7" ? /* @__PURE__ */ jsxs3("div", { className: platform_default.kv, style: { fontSize: 11 }, children: [
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  cur.admit.quality ? "\u2705" : "\u274C",
+                  " \u8D28\u91CF\uFF08\u8D28\u68C0PASS/\u6821\u51C6\u5C65\u5386\uFF09"
+                ] }),
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  cur.admit.owner ? "\u2705" : "\u274C",
+                  " Owner \u8D23\u4EFB\u5B57\u6BB5\uFF08",
+                  cur.owner,
+                  "\uFF09"
+                ] }),
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  cur.admit.privacy ? "\u2705" : "\u274C",
+                  " \u5B89\u5168\u9690\u79C1\u6807\u7B7E\uFF08",
+                  cur.privacyTag,
+                  "\uFF09"
+                ] }),
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  cur.admit.source ? "\u2705" : "\u274C",
+                  " \u5408\u6CD5\u6765\u6E90\uFF08",
+                  cur.source,
+                  "\uFF09"
+                ] }),
+                /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { marginTop: 3 }, children: admitOk ? "\u56DB\u9879\u5168\u8FC7 \xB7 \u51C6\u5165\u653E\u884C" : "\u7F3A\u9879\u4E0D\u5F97\u767B\u8BB0" })
+              ] }) : /* @__PURE__ */ jsxs3("div", { className: platform_default.kv, style: { fontSize: 11 }, children: [
+                (cur.links || []).map((l) => /* @__PURE__ */ jsxs3("div", { children: [
+                  "\u{1F517} ",
+                  l
+                ] }, l)),
+                /* @__PURE__ */ jsx3("div", { className: platform_default.dim, style: { marginTop: 3 }, children: cur.audit })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxs3("div", { style: { border: "1px solid #e2e8f0", borderRadius: 10, padding: 9 }, children: [
+              /* @__PURE__ */ jsx3("div", { style: { fontWeight: 700, fontSize: 11.5, marginBottom: 5 }, children: "\u901A\u7528\u5B57\u6BB5\uFF08\u56DB\u4EF6\u627F\u88AD\u9AA8\u67B6\uFF09" }),
+              /* @__PURE__ */ jsxs3("div", { className: platform_default.kv, style: { fontSize: 11 }, children: [
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  "\u4E94\u5C42\u6302\u8F7D\u4F4D\u7F6E\uFF1A",
+                  l1 || "\u672A\u9009\u57DF",
+                  " / ",
+                  cur.l4,
+                  " / L5\xB7",
+                  cur.l5[0]
+                ] }),
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  "Owner\uFF1A",
+                  cur.owner
+                ] }),
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  "\u8BA4\u8BC1/\u51C6\u5165\u72B6\u6001\uFF1A",
+                  admitOk ? "\u5DF2\u8BA4\u8BC1" : "\u5F85\u8865"
+                ] }),
+                /* @__PURE__ */ jsxs3("div", { children: [
+                  "\u5206\u7C7B\u5206\u7EA7\u6807\u7B7E\uFF1A",
+                  cur.privacyTag
+                ] })
+              ] })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx3("div", { style: { fontWeight: 700, fontSize: 12, marginBottom: 5 }, children: "\u8D44\u4EA7\u5177\u4F53\u5185\u5BB9" }),
+          cur.points.map((p, i) => /* @__PURE__ */ jsxs3("div", { style: { display: "flex", gap: 8, padding: "5px 0", borderBottom: "1px dashed #e2e8f0", fontSize: 12, color: "#334155" }, children: [
+            /* @__PURE__ */ jsx3("span", { style: { color: "#10b981", fontWeight: 800 }, children: String(i + 1).padStart(2, "0") }),
             /* @__PURE__ */ jsx3("span", { children: p })
-          ] }, i)),
-          /* @__PURE__ */ jsxs3("div", { className: platform_default.dim, style: { marginTop: 10, fontSize: 10.5 }, children: [
-            "\u540C\u6B65\u8BF4\u660E\uFF1A\u5185\u5BB9\u4E3A\u6743\u5A01\u6B63\u672C\u5FEB\u7167\uFF08\u6E90\uFF1A",
-            content?.source,
-            '\uFF09\uFF1B\u6B63\u672C\u5347\u7248\u540E\u6B64\u89C6\u56FE\u968F\u5E73\u53F0\u53D1\u7248\u540C\u6B65\u66F4\u65B0\u2014\u2014\u4E0E\u767E\u4E3D\u6570\u636E\u5E73\u53F0"\u76EE\u5F55\u770B\u6570\u3001\u8BE6\u60C5\u770B\u5185\u5BB9"\u540C\u6784\u3002'
-          ] })
+          ] }, i))
         ] }) : null
       ] })
     ] })
