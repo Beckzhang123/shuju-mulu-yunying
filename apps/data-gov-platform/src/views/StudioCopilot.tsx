@@ -336,7 +336,7 @@ export default function StudioCopilot(props: {
           ))}</div> : null}
           {!loadLedgers(ws).length ? <div className={styles.dim} style={{ fontSize: 10 }}>暂无发布记录——八门全绿后经评审卡发布，即可沉淀</div> : null}
         </div>
-      ) : <button className={styles.cpChip} style={{ margin: '0 8px 4px' }} onClick={() => setShowLedger(true)}>🗂 台账与沉淀</button>}
+      ) : <button className={styles.cpChip} style={{ margin: '0 8px 4px', order: 5 }} onClick={() => setShowLedger(true)}>🗂 台账与沉淀</button>}
 
       <div className={styles.cpInputRow}>
         <input ref={fileRef} type="file" accept=".yaml,.yml,.txt" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) importYml(f); e.currentTarget.value = ''; }} />

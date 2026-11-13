@@ -128,12 +128,14 @@ var platform_default = {
   overrideBadge: "platform_overrideBadge",
   cpWrap: "platform_cpWrap",
   cpHead: "platform_cpHead",
+  cpCfg: "platform_cpCfg",
+  cpCtx: "platform_cpCtx",
+  cpInputRow: "platform_cpInputRow",
+  cpCardBox: "platform_cpCardBox",
+  cpLedger: "platform_cpLedger",
   cpBadge: "platform_cpBadge",
   cpModeBtn: "platform_cpModeBtn",
   cpModeOn: "platform_cpModeOn",
-  cpCfg: "platform_cpCfg",
-  cpCtx: "platform_cpCtx",
-  cpCardBox: "platform_cpCardBox",
   cpCard: "platform_cpCard",
   cpMsgs: "platform_cpMsgs",
   cpUser: "platform_cpUser",
@@ -142,8 +144,6 @@ var platform_default = {
   cpRun: "platform_cpRun",
   cpDiff: "platform_cpDiff",
   cpChip: "platform_cpChip",
-  cpLedger: "platform_cpLedger",
-  cpInputRow: "platform_cpInputRow",
   cpInp: "platform_cpInp",
   cpSend: "platform_cpSend",
   feBox: "platform_feBox",
@@ -3287,7 +3287,7 @@ function StudioCopilot(props) {
         tpls.slice(0, 4).map((tp) => /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, style: { marginLeft: 3 }, onClick: () => loadDsl(tp.dsl), title: tp.at, children: tp.name.slice(0, 12) }, tp.id))
       ] }) : null,
       !loadLedgers(ws).length ? /* @__PURE__ */ jsx6("div", { className: platform_default.dim, style: { fontSize: 10 }, children: "\u6682\u65E0\u53D1\u5E03\u8BB0\u5F55\u2014\u2014\u516B\u95E8\u5168\u7EFF\u540E\u7ECF\u8BC4\u5BA1\u5361\u53D1\u5E03\uFF0C\u5373\u53EF\u6C89\u6DC0" }) : null
-    ] }) : /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, style: { margin: "0 8px 4px" }, onClick: () => setShowLedger(true), children: "\u{1F5C2} \u53F0\u8D26\u4E0E\u6C89\u6DC0" }),
+    ] }) : /* @__PURE__ */ jsx6("button", { className: platform_default.cpChip, style: { margin: "0 8px 4px", order: 5 }, onClick: () => setShowLedger(true), children: "\u{1F5C2} \u53F0\u8D26\u4E0E\u6C89\u6DC0" }),
     /* @__PURE__ */ jsxs6("div", { className: platform_default.cpInputRow, children: [
       /* @__PURE__ */ jsx6("input", { ref: fileRef, type: "file", accept: ".yaml,.yml,.txt", style: { display: "none" }, onChange: (e) => {
         const f = e.target.files?.[0];
