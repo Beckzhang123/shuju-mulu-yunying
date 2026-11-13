@@ -119,3 +119,55 @@ export const CONF = {
   thresholds: { metadata: [0.8, 0.6], master: [0.95, 0.75] },
   humanOnly: ['越阈异常', '跨组冲突', '关键人机协同点'],
 };
+
+// ---------- v1.4: 统一待办 ----------
+export interface Todo { id: string; type: '派单' | '订阅'; title: string; meta: string; due: string; done: boolean }
+export const SEED_TODOS: Todo[] = [
+  { id: 'td-1', type: '派单', title: '第3.0批·处女地196表 预建S0域级剖析', meta: 'catalog-lead 派发 · 跨域 · 分片3', due: '11-16', done: false },
+  { id: 'td-2', type: '派单', title: '第2.8批·财务291表 S3-S4 判定复核', meta: 'object-matcher · 11条QC必改', due: '11-13', done: false },
+  { id: 'td-3', type: '派单', title: '元数据补全专项 验收单签署', meta: 'qc-auditor 终检 · 62表', due: '11-13', done: false },
+  { id: 'td-4', type: '派单', title: '第2.9批·单库290表 S2画像启动', meta: 'table-profiler · 生产制造域', due: '11-14', done: true },
+  { id: 'td-5', type: '订阅', title: '[财务域] 第2.8批进度日报', meta: '订阅源：财务域新批次', due: '每日', done: false },
+  { id: 'td-6', type: '订阅', title: '[跨域] 第3.0批裁定动态', meta: '订阅源：跨域新裁定', due: '实时', done: false },
+];
+
+// ---------- v1.4: 数据看板 ----------
+export const BOARD_PROJECTS = [
+  { batch: '2.9批', domain: '生产制造', tables: 290, state: '执行中', progress: 42, deadline: '11-14' },
+  { batch: '2.8批', domain: '财务', tables: 291, state: '执行中', progress: 67, deadline: '11-13' },
+  { batch: '2.7批', domain: '跨域', tables: 296, state: '待审定', progress: 100, deadline: '11-12' },
+  { batch: '2.6批', domain: '跨域', tables: 434, state: '已交付', progress: 100, deadline: '11-11' },
+  { batch: '2.5批', domain: '财务系统部', tables: 375, state: '已交付', progress: 100, deadline: '11-10' },
+  { batch: '2.4批', domain: '跨域', tables: 224, state: '已交付', progress: 100, deadline: '11-10' },
+  { batch: '2.3批', domain: '跨域', tables: 292, state: '已交付', progress: 100, deadline: '11-09' },
+  { batch: '2.2批', domain: '跨域', tables: 72, state: '已交付', progress: 100, deadline: '11-09' },
+  { batch: '2.1批', domain: '零售ISP', tables: 76, state: '已交付', progress: 100, deadline: '11-09' },
+];
+export const BOARD_COST = {
+  budgetDaily: '1亿 tokens', usedPct: 63, trend: '排产 P0生产60%/P1体系20%/P2回归10%/P3可延10%',
+  perTable: '¥0.70/表 → 私有部署(11-11起) ¥0',
+  tiers: [
+    { name: '重档 122B', seats: '判定/指挥/质检×4席', share: 38 },
+    { name: '中档 35B', seats: '工序量产×6席', share: 44 },
+    { name: '省档 27B', seats: '修复/机动/交叉×5席', share: 18 },
+  ],
+  audit: '审计件:交付件 ≈ 1:3（647:~200）',
+};
+export const BOARD_DEMAND = {
+  domains: [{ d: '跨域', n: 1046 }, { d: '财务', n: 666 }, { d: '生产制造', n: 290 }, { d: '零售', n: 76 }],
+  trend: '批次表数 76→72→292→224→375→434→296→291→290（九批累计 3,350 表）',
+  gap: '需求-交付缺口：196 表（第3.0批处女地在途）｜ 沿袭通道使边际成本递减（表数×5.7 提交数反降）',
+};
+
+// ---------- v1.4: IM互动卡片 ----------
+export interface ImCard {
+  id: string; kind: '决策卡' | '风险预警' | '超支预警'; title: string; body: string;
+  options?: string[]; advice?: string; level: 'info' | 'warn' | 'danger';
+}
+export const SEED_IMCARDS: ImCard[] = [
+  { id: 'im-1', kind: '决策卡', title: '第3.0批·196表四族裁定', body: '四族裁定建议：字典族 T2规则挂载｜日志族 EXCLUDE｜业务族 T1挂靠｜孪生族复核。证据：跨族孪生核对3对。', options: ['A 全部采纳', 'B 字典族改T4沿用', 'C 上呈南山终审'], advice: '建议A', level: 'info' },
+  { id: 'im-2', kind: '决策卡', title: 'S6双签席位补充裁定', body: '2.8批出现 qc 席位兼任生产面（R-U45），需裁定是否增设 qc-3 专职终检。触发条件：双席在途>6 持续3天。', options: ['A 增设qc-3', 'B 维持双席+平衡路由', 'C 触发式备编'], advice: '建议C（触发式）', level: 'info' },
+  { id: 'im-3', kind: '风险预警', title: '🔴 同源互证风险', body: '某编排草案 S6 双签两席同为 Qwen3.5-122B——互证失效（R-U30）。沙盘已拦截，需人工调整席位。', options: ['升级给catalog-lead', '忽略'], level: 'danger' },
+  { id: 'im-4', kind: '风险预警', title: '🟡 死线余量不足', body: '第2.8批 K19 估窗 18.7h > 死线余量 12h。建议加分片或顺延一天（SP7 三轮上限）。', options: ['顺延一天', '加分片', '忽略'], level: 'warn' },
+  { id: 'im-5', kind: '超支预警', title: '🟡 Token 预算 63%', body: '今日已耗 6,300 万/1 亿。按排产矩阵 P3 可延任务建议转夜间谷时（R-O4）。80% 触发自动停 P3。', options: ['确认转夜间', '忽略'], level: 'warn' },
+];

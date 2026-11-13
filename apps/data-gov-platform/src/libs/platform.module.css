@@ -188,3 +188,12 @@
 .scroll::-webkit-scrollbar-track { background: transparent; }
 .scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .1); border-radius: 4px; }
 .scroll::-webkit-scrollbar-thumb:hover { background: rgba(52, 211, 153, .35); }
+
+/* v1.4 待办/IM卡 */
+.todoItem { display: flex; align-items: center; gap: 9px; padding: 7px 6px; border-radius: 9px; transition: background .15s; }
+.todoItem:hover { background: rgba(52, 211, 153, .04); }
+.qbtnOn { border-color: rgba(52, 211, 153, .5); color: #7ef0b0; background: rgba(52, 211, 153, .08); }
+.imCard { border: 1px solid rgba(255, 255, 255, .07); border-left: 3px solid #38bdf8; border-radius: 11px;
+  padding: 10px 12px; margin-bottom: 8px; background: linear-gradient(180deg, rgba(23, 31, 39, .9), rgba(16, 22, 29, .88)); }
+.imCard[data-level='danger'] { border-left-color: #ff5d5d; background: linear-gradient(180deg, rgba(44, 22, 25, .85), rgba(24, 13, 15, .9)); }
+.imCard[data-level='warn'] { border-left-color: #fde047; }

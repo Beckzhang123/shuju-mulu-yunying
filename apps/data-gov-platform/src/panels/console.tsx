@@ -49,7 +49,7 @@ export default function ConsolePanel(_props: { workspaceId?: string; executionEn
           </div>
         </nav>
         <main className={`${styles.main} ${styles.scroll}`}>
-          {view === 'dash' ? <Dashboard /> : null}
+          {view === 'dash' ? <Dashboard workspaceId={_props.workspaceId} /> : null}
           {view === 'tasks' ? <TaskCenter /> : null}
           {view === 'orchest' ? <Studio workspaceId={_props.workspaceId} /> : null}
           {view === 'experts' ? <Experts /> : null}
