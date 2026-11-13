@@ -1,0 +1,197 @@
+// test_v230.mjs — v2.3 eval 用例：转译/校验/疫苗/YAML往返/发布状态机/沿袭
+// 运行：node --experimental-strip-types scripts/test_v230.mjs
+import assert from 'node:assert/strict';
+import { emitDsl, parseDsl, buildSnapshot } from '../src/libs/dsl.ts';
+import { newState, validate, publish, importFromDsl, inheritLedger, stationBind, SCENARIOS, buildManifest } from '../src/libs/engine.ts';
+import { ruleTranslate, parseValidate, applySteps, vaccines } from '../src/libs/copilot.ts';
+
+let pass = 0, fail = 0;
+const t = (name, fn) => { try { fn(); pass++; console.log('✅', name); } catch (e) { fail++; console.log('❌', name, '—', e.message); } };
+const ctx = (st, mode = 'build', ws = 'test') => ({ st, ws, mode, selSid: null });
+const greenState = () => {
+  const st = newState();
+  st.task = '第9批'; st.stations = [...SCENARIOS['挂载批']];
+  for (const s of st.stations) st.bind[s] = stationBind(s);
+  st.params.tables = 300; st.params.shards = 3; st.params.domain = '跨域';
+  for (let i = 1; i <= 5; i++) st.redlines[String(i)] = true;
+  return st;
+};
+
+// ---- A. RuleBrain 转译 ----
+t('A1 建任务+参数提取', () => {
+  const r = ruleTranslate('建任务 第9批 300表 域 跨域', ctx(newState()));
+  assert.equal(r.steps[0].kind, 'setTask');
+  assert.equal(r.steps[0].task, '第9批');
+  assert.equal(r.steps[0].tables, 300);
+  assert.equal(r.steps[0].domain, '跨域');
+  assert.equal(r.mode, 'build');
+});
+t('A2 规划语气→mode=plan（只出计划不出图）', () => {
+  const r = ruleTranslate('规划 场景 挂载批', ctx(newState(), 'build'));
+  assert.equal(r.steps[0].kind, 'applyScenario');
+  assert.equal(r.mode, 'plan');
+});
+t('A3 加工序 S3 S4', () => {
+  const r = ruleTranslate('加工序 S3 S4', ctx(newState()));
+  assert.deepEqual(r.steps[0].ids, ['S3', 'S4']);
+});
+t('A4 加工序 全部', () => {
+  const r = ruleTranslate('加工序 全部', ctx(newState()));
+  assert.equal(r.steps[0].ids.length, 13);
+});
+t('A5 名称模糊匹配→唯一命中', () => {
+  const r = ruleTranslate('加工序 质检', ctx(newState()));
+  assert.deepEqual(r.steps[0].ids, ['S9']);
+  assert.equal(r.confidence, 0.75);
+});
+t('A6 名称多义→降级 ask 决策卡', () => {
+  const r = ruleTranslate('加工序 复检', ctx(newState()));
+  assert.equal(r.steps[0].kind, 'ask');
+  assert.ok(r.steps[0].card.schema.kind === 'choice' && r.steps[0].card.schema.options.length >= 2);
+  assert.equal(r.confidence, 0.5);
+});
+t('A7 给S6绑技能 实体合并', () => {
+  const r = ruleTranslate('给S6绑技能 实体合并', ctx(greenState()));
+  assert.deepEqual(r.steps[0], { kind: 'bind', sid: 'S6', slot: 'skill', assetId: 'l4-merge' });
+});
+t('A8 把表画像绑到S2（语序B）', () => {
+  const r = ruleTranslate('把 表画像 绑到 S2', ctx(greenState()));
+  assert.deepEqual(r.steps[0], { kind: 'bind', sid: 'S2', slot: 'skill', assetId: 'table-profile' });
+});
+t('A9 给S6换重档', () => {
+  const r = ruleTranslate('给S6换重档', ctx(greenState()));
+  assert.deepEqual(r.steps[0], { kind: 'setTier', sid: 'S6', tier: '重' });
+});
+t('A10 沙盘/发布', () => {
+  assert.equal(ruleTranslate('跑沙盘', ctx(greenState())).steps[0].kind, 'simulate');
+  assert.equal(ruleTranslate('发布', ctx(greenState())).steps[0].kind, 'publish');
+});
+t('A11 低置信输入→ask', () => {
+  const r = ruleTranslate('帮我把事情搞好一点', ctx(newState()));
+  assert.equal(r.steps[0].kind, 'ask');
+});
+
+// ---- B. parse-validate ----
+t('B1 bind 目标站不在画布', () => {
+  const errs = parseValidate([{ kind: 'bind', sid: 'S3', slot: 'skill', assetId: 'l4-merge' }], ctx(newState()));
+  assert.ok(errs.some(e => e.includes('不在画布')));
+});
+t('B2 资源不在册', () => {
+  const errs = parseValidate([{ kind: 'bind', sid: 'S6', slot: 'skill', assetId: 'no-such' }], ctx(greenState()));
+  assert.ok(errs.some(e => e.includes('不在册')));
+});
+t('B3 addStation 先行则 bind 合法', () => {
+  const errs = parseValidate([
+    { kind: 'addStation', ids: ['S6'] },
+    { kind: 'bind', sid: 'S6', slot: 'skill', assetId: 'l4-merge' },
+  ], ctx(newState()));
+  assert.equal(errs.length, 0);
+});
+
+// ---- C. 平台错误疫苗 ----
+t('C1 工具超限疫苗', () => {
+  const st = greenState();
+  st.bind.S1.tools = ['T01', 'T02', 'T03'];
+  const w = vaccines(st, [{ kind: 'bind', sid: 'S1', slot: 'tool', assetId: 'T04' }]);
+  assert.ok(w.some(x => x.includes('工具疫苗')));
+});
+t('C2 双签站省档疫苗 + >200表缺S9疫苗', () => {
+  const st = greenState();
+  st.params.tables = 300;
+  st.stations = ['S1', 'S8']; st.bind = { S1: stationBind('S1'), S8: stationBind('S8') };
+  const w = vaccines(st, [{ kind: 'setTier', sid: 'S6', tier: '省' }]);
+  assert.ok(w.some(x => x.includes('档位疫苗')));
+  assert.ok(w.some(x => x.includes('质检疫苗')));
+});
+
+// ---- D. YAML DSL 往返 ----
+t('D1 emit→parse→deepEqual（含四件套manifest）', () => {
+  const st = greenState();
+  const snap = buildSnapshot(st, { version: 1, at: '2026-11-13T00:00:00.000Z', status: 'published' }, { percent: 100, passed: 8 });
+  snap.meta.md5 = 'abc123def456';
+  const back = parseDsl(emitDsl(snap));
+  assert.deepEqual(back, snap);
+  assert.ok(back.manifest.seats.length > 0 && back.manifest.models.length > 0 && back.manifest.knowledge.length > 0);
+});
+t('D2 非法文本→行级报错', () => {
+  assert.throws(() => parseDsl('foo: "bar"'), /DSL版本/);
+});
+t('D3 受限子集外的标量→拒绝', () => {
+  assert.throws(() => parseDsl('dsl: "dgp-workflow/1"\nparams:\n  tables: 裸串'), /不支持的标量/);
+});
+
+// ---- E. 发布状态机 ----
+t('E1 空画布→拒绝发布', () => {
+  const r = publish(newState());
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /无工序/);
+});
+t('E2 八门未全绿→拦截并给原因', () => {
+  const st = greenState(); delete st.redlines['1'];
+  const r = publish(st);
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /八门未全绿/);
+});
+t('E3 全绿→发布成功且快照不被后续编辑污染', () => {
+  const st = greenState();
+  const r = publish(st);
+  assert.equal(r.ok, true); assert.equal(r.version, 1);
+  assert.ok(r.dsl && r.dsl.includes('dgp-workflow/1') && r.dsl.includes('manifest:'));
+  assert.ok(st.pub);
+  const dslLen = st.pub.dsl.length;
+  st.stations.pop(); st.task = '改了草稿'; // 继续编辑只动草稿
+  assert.equal(st.pub.dsl.length, dslLen);
+  assert.equal(st.pub.version, 1);
+});
+t('E4 再发布→版本递增', () => {
+  const st = greenState();
+  publish(st); const r2 = publish(st);
+  assert.equal(r2.version, 2);
+});
+
+// ---- F. 导入/沿袭 ----
+t('F1 发布DSL→导入为新草稿', () => {
+  const st = greenState(); publish(st);
+  assert.ok(st.pub);
+  const target = newState();
+  const r = importFromDsl(target, st.pub.dsl);
+  assert.equal(r.ok, true);
+  assert.deepEqual(target.stations, st.stations);
+  assert.equal(target.status, 'draft');
+});
+t('F2 导入坏DSL→报错不落地', () => {
+  const target = newState();
+  const r = importFromDsl(target, '垃圾内容');
+  assert.equal(r.ok, false); assert.ok(r.error);
+  assert.equal(target.stations.length, 0);
+});
+t('F3 沿袭台账→复刻终态', () => {
+  const st = greenState();
+  const mf = buildManifest(st);
+  const rec = { ts: '2026-11-13', task: st.task, manifestMd5: mf.md5, manifest: mf.json };
+  const target = newState();
+  inheritLedger(target, rec);
+  assert.deepEqual(target.stations, st.stations);
+  assert.match(target.task, /沿袭/);
+});
+
+// ---- G. applySteps ----
+t('G1 批量应用：建站+绑定+一次返回变更清单', () => {
+  const st = newState();
+  const r = applySteps(st, [
+    { kind: 'addStation', ids: ['S3', 'S1'] },
+    { kind: 'bind', sid: 'S3', slot: 'seat', assetId: 'qc-auditor' },
+  ], 'test');
+  assert.deepEqual(st.stations, ['S1', 'S3']); // 脊柱序自动排序
+  assert.ok(st.bind.S3.seats.includes('qc-auditor'));
+  assert.equal(r.applied.length, 2);
+});
+t('G2 publish 永远 deferred（needsApproval）', () => {
+  const st = greenState();
+  const r = applySteps(st, [{ kind: 'publish' }], 'test');
+  assert.equal(r.deferred[0].reason, 'needsApproval');
+  assert.equal(st.status !== 'published', true);
+});
+
+console.log(`\n${fail === 0 ? '🎉' : '⚠️'} ${pass} 通过 / ${fail} 失败`);
+process.exit(fail === 0 ? 0 : 1);

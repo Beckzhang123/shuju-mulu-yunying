@@ -1,8 +1,10 @@
-// engine.ts — 指令引擎 TS 移植（与容器版 server.py 同源同语义）
+// engine.ts — 指令引擎 TS 移植（与容器版 server.py 同源同语义）＋ v2.3 固化扩展（发布快照/DSL导入/待审卡）
 import {
-  SEAT_MAP, SKILL_MAP, KNOW_MAP, KNOWN_KNOWS, WF_MAP, WORKFLOWS, DOMAINS, REDLINES,
-} from './elements';
-import type { KRef, WF } from './elements';
+  SEAT_MAP, SKILL_MAP, KNOW_MAP, KNOWN_KNOWS, WF_MAP, WORKFLOWS, DOMAINS, REDLINES, TOOLS,
+} from './elements.ts';
+import { buildSnapshot, emitDsl, parseDsl } from './dsl.ts';
+import type { KRef, WF } from './elements.ts';
+import type { WorkflowDsl } from './dsl.ts';
 
 export interface Bind { seats: string[]; skills: string[]; knowledge: KRef[]; rules: string[]; tools: string[]; tier: string }
 export interface Params { tables: number; domain: string | null; shards: number; deadline: string | null; dbs: number }
@@ -13,11 +15,19 @@ export interface Window { rounds: number; parallel: number; total_h: number }
 export interface Baseline { fit_h: number; low_h: number; high_h: number; points: number }
 export interface Gate { id: string; name: string; pass: boolean; detail: string }
 export interface VResult { gates: Gate[]; percent: number; passed: number }
+// ---- v2.3: 类型化决策卡（interrupt 语义，pending 随 OrchState 持久化=引擎持久状态） ----
+export type CardSchema =
+  | { kind: 'choice'; options: { label: string; value: string; desc?: string }[]; allowCustom?: boolean }
+  | { kind: 'input'; inputType: 'text' | 'number'; placeholder?: string; defaultValue?: string }
+  | { kind: 'confirm' };
+export interface PendingCard { id: string; title: string; body?: string; source: 'copilot' | 'run' | 'publish'; schema: CardSchema; createdAt: string }
+export interface PubInfo { version: number; at: string; dsl: string; md5: string }
 export interface OrchState {
   task: string | null; stations: string[]; bind: Record<string, Bind>;
   params: Params; redlines: Record<string, boolean>; history: { q: string; a: string }[];
+  status?: 'draft' | 'published'; pub?: PubInfo | null; pending?: PendingCard[];
 }
-export interface LedgerRec { ts: string; task: string | null; manifestMd5: string; manifest: { task: string | null; params: Params; stations: string[]; bind: Record<string, Bind> } }
+export interface LedgerRec { ts: string; task: string | null; manifestMd5: string; manifest: { task: string | null; params: Params; stations: string[]; bind: Record<string, Bind> }; version?: number; dsl?: string }
 
 const PROD = new Set(Array.from({ length: 9 }, (_, i) => `S${i}`)); // S0-S8 生产面
 const K19_POINTS = [[76, 13.0], [72, 8.0], [292, 13.0], [224, 11.0]];
@@ -26,11 +36,11 @@ export function newState(): OrchState {
   return {
     task: null, stations: [], bind: {},
     params: { tables: 0, domain: null, shards: 1, deadline: null, dbs: 1 },
-    redlines: {}, history: [],
+    redlines: {}, history: [], status: 'draft', pub: null, pending: [],
   };
 }
 
-function stationBind(sid: string): Bind {
+export function stationBind(sid: string): Bind {
   const w = WF_MAP[sid];
   return {
     seats: [...w.seats], skills: [...w.skills],
@@ -419,6 +429,56 @@ export function cmd(st: OrchState, text: string, ws: string): string {
   }
   const near = ['建任务', '加工序', '场景', '沿袭', '换席位', '绑技能', '绑知识', '设表数', '设域', '设分片', '设死线', '查缺口', '跑沙盘', '生成派发单', '确认红线', '发布'].filter(k => t && (k.includes(t.slice(0, 2)) || t.includes(k.slice(0, 2))));
   return `⚠ 未识别指令。试试: ${near.slice(0, 4).join(' / ') || '建任务 测试 300表 域 跨域'}\n点击下方快捷指令或输入 \`帮助\``;
+}
+
+// ---------------- v2.3: 固化三件套（发布快照 / DSL导入 / 沿袭） ----------------
+const TOOL_ID_SET = new Set(TOOLS.map(t => t.id));
+
+export function publish(st: OrchState): { ok: boolean; reason?: string; version?: number; dsl?: string; md5?: string } {
+  const v = validate(st);
+  if (!st.stations.length) return { ok: false, reason: '画布无工序' };
+  if (v.percent < 100) {
+    const bad = v.gates.filter(g => !g.pass);
+    return { ok: false, reason: `八门未全绿(${v.percent}%): ${bad.map(g => `${g.id} ${g.name}`).join(';')}` };
+  }
+  const version = (st.pub?.version || 0) + 1;
+  const at = new Date().toISOString();
+  const snap = buildSnapshot(st, { version, at, status: 'published' }, { percent: v.percent, passed: v.passed });
+  snap.meta.md5 = tinyHash(emitDsl(snap)); // 对 md5=null 的文本取指纹，再写入
+  const dsl = emitDsl(snap);
+  st.status = 'published';
+  st.pub = { version, at, dsl, md5: snap.meta.md5 || '' };
+  return { ok: true, version, dsl, md5: st.pub.md5 };
+}
+
+export function importFromDsl(st: OrchState, text: string): { ok: boolean; error?: string } {
+  let d: WorkflowDsl;
+  try { d = parseDsl(text); } catch (e) { return { ok: false, error: (e as Error).message }; }
+  for (const s of d.stations) if (!WF_MAP[s.id]) return { ok: false, error: `工序 ${s.id} 不在册(S0-S12)` };
+  const bad: string[] = [];
+  for (const [sid, b] of Object.entries(d.bind)) {
+    (b.seats || []).forEach(x => { if (!SEAT_MAP[x]) bad.push(`席位${x}@${sid}`); });
+    (b.skills || []).forEach(x => { if (!SKILL_MAP[x]) bad.push(`技能${x}@${sid}`); });
+    (b.knowledge || []).forEach(k => { if (!KNOW_MAP[k.id] && k.id !== '官方模板原件') bad.push(`知识${k.id}@${sid}`); });
+    (b.tools || []).forEach(x => { if (!TOOL_ID_SET.has(x)) bad.push(`工具${x}@${sid}`); });
+  }
+  if (bad.length) return { ok: false, error: `资源不在册: ${bad.slice(0, 4).join(',')}` };
+  st.task = d.meta.task;
+  st.params = { ...d.params };
+  st.redlines = { ...d.redlines };
+  st.stations = d.stations.map(s => s.id);
+  st.bind = JSON.parse(JSON.stringify(d.bind));
+  for (const s of st.stations) if (!st.bind[s]) st.bind[s] = stationBind(s);
+  st.status = 'draft'; st.pub = null;
+  return { ok: true };
+}
+
+export function inheritLedger(st: OrchState, rec: LedgerRec): void {
+  st.task = `${rec.manifest.task || '沿袭'}·沿袭`;
+  st.stations = [...rec.manifest.stations];
+  st.bind = JSON.parse(JSON.stringify(rec.manifest.bind));
+  st.params = { ...rec.manifest.params };
+  st.status = 'draft'; st.pub = null;
 }
 
 export const GATE_NAMES = GATE_DEFS;

@@ -1,7 +1,8 @@
 // 知识库 v2.2 —— 仿华为AI数据资产目录：五层钻取 + L3双态 + L4四类资产 + L5多态单元 + 训练/推理两管理面
 import { useState } from 'react';
 import styles from '../libs/platform.module.css';
-import { AI_L1L2L3, AI_ASSETS, AiAsset, L4Type, KNOW_HEALTH } from '../libs/platform';
+import { AI_ASSETS, AiAsset, L4Type, KNOW_HEALTH } from '../libs/platform';
+import { BELLE_CATALOG, CATALOG_STATS } from '../libs/catalog';
 import { KNOW_MAP } from '../libs/elements';
 
 const L4_TABS: (L4Type | '全部')[] = ['全部', '训练数据集', '事实', '事理模型', '推理结果'];
@@ -16,17 +17,14 @@ export default function Knowledge() {
   const [l4, setL4] = useState<L4Type | '全部'>('全部');
   const [sel, setSel] = useState<string>('K16');
   const [q, setQ] = useState('');
-  const [openL1, setOpenL1] = useState<string[]>([AI_L1L2L3[0].l1]);
+  const [openL1, setOpenL1] = useState<string[]>([BELLE_CATALOG[0].l1]);
+  const [openL2, setOpenL2] = useState<string[]>([BELLE_CATALOG[0].l2[0].name]);
 
   const sideAssets = AI_ASSETS.filter(a => (side === '训练资产' ? a.l4 !== '推理结果' : a.l4 === '推理结果'));
   const shown = sideAssets.filter(a => {
     const hitQ = !q || a.id.includes(q.toUpperCase()) || a.name.includes(q);
     const hitL4 = l4 === '全部' || a.l4 === l4;
-    const k = KNOW_MAP[a.id];
-    const hitL1 = !l1 || (l1 === '数据资源域' && ['K04', 'K06', 'K05', 'K01', 'K03', 'domain-pack'].includes(a.id))
-      || (l1 === '能力与规则域' && ['K16', 'K18', 'K14', 'K02'].includes(a.id))
-      || (l1 === '反馈与语义域' && ['evals-golden', 'K19', 'ADJ', 'SIM', 'DECISION'].includes(a.id));
-    return hitQ && hitL4 && hitL1;
+    return hitQ && hitL4;
   });
   const cur = AI_ASSETS.find(a => a.id === sel) || shown[0];
   const admitOk = cur && Object.values(cur.admit).every(Boolean);
@@ -45,43 +43,54 @@ export default function Knowledge() {
       </div>
 
       <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '225px 1fr', gap: 10, minHeight: 0 }}>
-        {/* 左：L1>L2>L3 五层钻取树 */}
-        <div className={`${styles.card} ${styles.scroll}`} style={{ overflowY: 'auto', padding: 10 }}>
-          <div className={styles.dim} style={{ fontSize: 10, letterSpacing: 1, marginBottom: 6 }}>L1 主题域分组 → L2 主题域 → L3 任务/本体</div>
-          {AI_L1L2L3.map(t => (
-            <div key={t.l1} className={styles.treeNode}>
-              <div className={`${styles.treeRow} ${l1 === t.l1 && !l2 ? styles.treeRowOn : ''}`}
-                onClick={() => { setL1(l1 === t.l1 ? null : t.l1); setL2(null); setL3(null); setOpenL1(xs => (xs.includes(t.l1) ? xs.filter(x => x !== t.l1) : [...xs, t.l1])); }}>
-                <span style={{ width: 14, display: 'inline-block', cursor: 'pointer' }} onClick={e => { e.stopPropagation(); setOpenL1(xs => (xs.includes(t.l1) ? xs.filter(x => x !== t.l1) : [...xs, t.l1])); }}>{openL1.includes(t.l1) ? '▾' : '▸'}</span>
-                <b>{t.l1}</b>
-              </div>
-              {openL1.includes(t.l1) ? (
-                <div className={styles.treeKids}>
-                  {t.l2.map(l2name => (
-                    <div key={l2name}>
-                      <div className={`${styles.treeRow} ${l2 === l2name ? styles.treeRowOn : ''}`} onClick={() => { setL1(t.l1); setL2(l2 === l2name ? null : l2name); setL3(null); }}>
-                        <span style={{ width: 14 }} />{l2name}
-                      </div>
-                      {t.l3.filter(x => x.name.slice(0, 2) === l2name.slice(0, 2) || true).slice(0, 3).map(x => (
-                        <div key={x.name} className={`${styles.treeRow} ${l3 === x.name ? styles.treeRowOn : ''}`} style={{ paddingLeft: 24, fontSize: 11 }}
-                          onClick={() => { setL1(t.l1); setL2(l2name); setL3(x.name); }}>
-                          <span className={styles.tag} style={{ padding: '0 6px', fontSize: 9, background: x.mode === '本体态' ? '#f5f3ff' : '#f0f9ff', color: x.mode === '本体态' ? '#6d28d9' : '#0369a1', borderColor: x.mode === '本体态' ? '#ddd6fe' : '#bae6fd' }}>{x.mode}</span>
-                          {x.name}
+        {/* 左：L1九域 > L2主题域 > L3任务锚点 */}
+          <div className={`${styles.card} ${styles.scroll}`} style={{ overflowY: 'auto', padding: 10 }}>
+            <div className={styles.dim} style={{ fontSize: 10, letterSpacing: 1, marginBottom: 6 }}>
+              {CATALOG_STATS.l1} 主题域分组 · {CATALOG_STATS.l2} 主题域 · {CATALOG_STATS.l3} AI任务锚点
+            </div>
+            {BELLE_CATALOG.map(t => {
+              const anchorN = t.l2.reduce((a, c) => a + c.l3.length, 0);
+              return (
+                <div key={t.l1} className={styles.treeNode}>
+                  <div className={`${styles.treeRow} ${l1 === t.l1 && !l2 ? styles.treeRowOn : ''}`}
+                    onClick={() => { setL1(l1 === t.l1 ? null : t.l1); setL2(null); setL3(null); setOpenL1(xs => (xs.includes(t.l1) ? xs.filter(x => x !== t.l1) : [...xs, t.l1])); }}>
+                    <span style={{ width: 14, display: 'inline-block', cursor: 'pointer' }} onClick={e => { e.stopPropagation(); setOpenL1(xs => (xs.includes(t.l1) ? xs.filter(x => x !== t.l1) : [...xs, t.l1])); }}>{openL1.includes(t.l1) ? '▾' : '▸'}</span>
+                    <b>{t.l1}</b>
+                    <span className={styles.treeCount}>{t.l2.length}·{anchorN}</span>
+                  </div>
+                  {openL1.includes(t.l1) ? (
+                    <div className={styles.treeKids}>
+                      {t.l2.map(l2o => (
+                        <div key={l2o.name}>
+                          <div className={`${styles.treeRow} ${l2 === l2o.name ? styles.treeRowOn : ''}`}
+                            onClick={() => { setL1(t.l1); setL2(l2 === l2o.name ? null : l2o.name); setL3(null); setOpenL2(xs => (xs.includes(l2o.name) ? xs.filter(x => x !== l2o.name) : [...xs, l2o.name])); }}>
+                            <span style={{ width: 14, display: 'inline-block', cursor: 'pointer' }} onClick={e => { e.stopPropagation(); setOpenL2(xs => (xs.includes(l2o.name) ? xs.filter(x => x !== l2o.name) : [...xs, l2o.name])); }}>{openL2.includes(l2o.name) ? '▾' : '▸'}</span>
+                            {l2o.name}
+                            <span className={styles.treeCount}>{l2o.l3.length}</span>
+                          </div>
+                          {openL2.includes(l2o.name) ? (
+                            <div className={styles.treeKids}>
+                              {l2o.l3.map(a3 => (
+                                <div key={a3} className={`${styles.treeRow} ${l3 === a3 ? styles.treeRowOn : ''}`} style={{ fontSize: 10.5, paddingLeft: 6 }}
+                                  onClick={() => { setL1(t.l1); setL2(l2o.name); setL3(a3); }}>
+                                  <span className={styles.tag} style={{ padding: '0 5px', fontSize: 8.5, background: '#f0f9ff', color: '#0369a1', borderColor: '#bae6fd' }}>任务</span>
+                                  {a3}
+                                </div>
+                              ))}
+                              {!l2o.l3.length ? <div className={styles.dim} style={{ fontSize: 10, padding: '2px 8px' }}>（零锚注记·确定性规则不宜模型化）</div> : null}
+                            </div>
+                          ) : null}
                         </div>
                       ))}
                     </div>
-                  ))}
+                  ) : null}
                 </div>
-              ) : null}
+              );
+            })}
+            <div className={`${styles.treeRow} ${!l1 ? styles.treeRowOn : ''}`} style={{ marginTop: 6 }} onClick={() => { setL1(null); setL2(null); setL3(null); }}>
+              📖 全部域<span className={styles.treeCount}>{CATALOG_STATS.l3}</span>
             </div>
-          ))}
-          <div className={`${styles.treeRow} ${!l1 ? styles.treeRowOn : ''}`} style={{ marginTop: 6 }} onClick={() => { setL1(null); setL2(null); setL3(null); }}>
-            📖 全部资产<span className={styles.treeCount}>{AI_ASSETS.length}</span>
           </div>
-          <div className={styles.dim} style={{ fontSize: 9.5, marginTop: 8, lineHeight: 1.6 }}>
-            L3 双态：任务态（Prompt登记·复用信号触发升级）→ 本体态<br />L5 多态单元见资产详情
-          </div>
-        </div>
 
         {/* 右：L4类型筛选 + 资产列表 + 详情 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 0 }}>
@@ -90,7 +99,7 @@ export default function Knowledge() {
             {L4_TABS.filter(t => side === '训练资产' || t === '推理结果' || t === '全部').map(t => (
               <span key={t} className={`${styles.chipOpt} ${l4 === t ? styles.chipOptOn : ''}`} onClick={() => setL4(t)}>{t}</span>
             ))}
-            <span className={styles.dim} style={{ marginLeft: 'auto' }}>{shown.length} 项资产</span>
+            <span className={styles.dim} style={{ marginLeft: 'auto' }}>{l3 ? `${l1} › ${l2} › ${l3}` : l2 ? `${l1} › ${l2}` : l1 || '未选目录位'} ｜ {shown.length} 项资产</span>
           </div>
           <div className={`${styles.card} ${styles.scroll}`} style={{ overflowY: 'auto', maxHeight: 235 }}>
             {shown.map(a => (
