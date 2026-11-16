@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "producer": "A5 字体设计（zhangbailippt Phase 4 工序五）",
+    "date": "2026-11-16",
+    "inputs": ["text_layout.json（A4终稿，含两批新术语体系）", "Phase 0 需求卡：宣贯大会投屏45-60分钟（投屏档）", "structure_skeleton.json density_mode（投屏档行高预留）", "text_fit_lint.py v2.3.2硬规则"],
+    "term_policy": "本文件示例文字均按2026-11-16两批术语裁定（助理/能力编排/任务编排/八项质检关卡/阶段关卡/告警通知/复用机制/调度指令/停止机制/三条主线/自动化率等）；旧术语仅存于A2骨架zone名作join标识符不渲染"
+  },
+  "mode": "投屏档（全片34页：31内容页+3目录页，宣贯大会投屏）",
+  "scale": {
+    "title": 20,
+    "label": 14,
+    "body": 13.2,
+    "note": 12
+  },
+  "levels_detail": {
+    "title": "20pt 加粗 #0D0D0D——标题区(45,28)869×32，左绿竖条5×32、文字x=59；单行，最长标题（P12，30字×20pt=600pt）≤857pt",
+    "subtitle": "12.6pt #404040 两行内（y=59起，U2溯源槽）；全片已逐行校验≤857pt/行、≤2行",
+    "label": "14pt 区块头/标签pill/表头/卡头/行标签（图示标签12+2）",
+    "body": "13.2pt 正文要点（11+2）",
+    "note": "12pt 小字注：口径/honesty（灰系#808080级）/印证/用法/参数/自问",
+    "closure": "12.6pt 白字——底部结论条(45,476)869×40主绿#00B900实心，两行内（U6三选一收口，全局固定件）",
+    "display": "大号视觉字，仅限page_overrides白名单页出现（见page_overrides），不参与四级阶梯",
+    "chrome": "母版固定件不参与阶梯：右上页码13.1pt绿/右下零填充页码11.9pt绿（仅逻辑页P2-P30）/logo 47×26/二维码148×146"
+  },
+  "spacing": {
+    "line_height": "1.25×字号（与text_fit_lint行容量同口径：lines_fit=h/(sz*1.25)）",
+    "text_margin": "文本可用宽=框宽-6pt（左右合计6pt，lint avail=w-6）",
+    "column_gutter": "区块列间距恒14pt（A2骨架约定）",
+    "zone_gutter": "区块间垂直缝隙≥6pt",
+    "subtitle_band": "副标槽预算2行×12.6pt×1.25=31.5pt（y59-y89）"
+  },
+  "consistency_check": {
+    "rule": "同层级同字号：title/label/body/note四档全片34页零漂移",
+    "method": "A5估宽器按level取值逐块校验，无页间字号覆盖（display除外，且display仅出现在page_overrides登记页）",
+    "result": "PASS——四级阶梯+display白名单，层级数=4（不超四级红线）"
+  },
+  "reading_vs_projection": {
+    "projection": "本片投屏档：title20/label14/body13.2/note12/subtitle12.6/closure12.6，display放大（数字卡主值40pt级/七步单字28pt/落版主张44pt级）",
+    "reading": "阅读档（如需分发版）＝参考档原值：title18/label12/body11/note10，display同比例回落（数字卡36/单字25/落版40）",
+    "difference": "投屏档=阅读档整体+2pt（A5任务书投屏原则）；出阅读档时全片统一-2pt回落即可，区块布局与文字零改动",
+    "basis": "2026母版实测参考档（标题18加粗/图示标签10-12/正文9-12/页脚10）+2pt"
+  },
+  "page_overrides": [
+    {"no": "P1", "sizes": {"cover_title": 40}, "reason": "封面主标题母版大字（母版p1占位，A6落地）"},
+    {"no": "P2", "sizes": {"diamond_word": 18}, "reason": "中心菱形『组织系统』白字18pt（60×60深绿菱形内两行：组织/系统）"},
+    {"no": "P4", "sizes": {"step_char": 28, "gate_diamond_label": 11}, "reason": "七步单字28pt大号（节点118×120内）；G1-G6菱形内标签11pt白字"},
+    {"no": "P15", "sizes": {"diamond_word": 18}, "reason": "中心菱形『渐进』白字18pt"},
+    {"no": "P16", "sizes": {"diamond_word": 18}, "reason": "中心菱形『收敛』白字18pt"},
+    {"no": "P17", "sizes": {"band_white_label": 14}, "reason": "AI产线带主绿实心白字14pt（714×74横带，本页唯一深色大块）"},
+    {"no": "P24", "sizes": {"kpi_value": 40}, "reason": "五张数字大卡主值40pt级（卡宽165：卡①主值『10.1%→100%』按两行排，每行≤153pt；其余四卡单行）"},
+    {"no": "P25", "sizes": {"center_circle": 18, "arc_label": 14}, "reason": "飞轮中心圆100×100『越干越聪明』白字18pt；四弧标签14pt"},
+    {"no": "S0", "sizes": {"toc_title": 18}, "reason": "母版p3目录版式实测font_sizes=18（结构页，A6经母版取用）"},
+    {"no": "S1", "sizes": {"toc_title": 18}, "reason": "同S0（目录复用）"},
+    {"no": "S2", "sizes": {"toc_title": 18}, "reason": "同S0（目录复用）"},
+    {"no": "P31", "sizes": {"end_claim": 44}, "reason": "落版主张『编制不等于能力，运行才算数』44pt级大字（母版p429占位）"}
+  ],
+  "lint_report": {
+    "tool": "text_fit_lint.py v2.3.2硬规则（CJK 1.0×字号+ASCII 0.55×字号；可用宽=框宽-6pt；估宽>可用宽×1.02报警；行容量=框高/(字号×1.25)；文本框交叠>2pt报）",
+    "stage_note": "原工具入参为pptx（A6生成后必跑复验）；A5阶段按同一公式与阈值对text_layout.json×structure_skeleton.json区块坐标移植估宽——352个文字块全量跑批",
+    "overflow": 0,
+    "wrap": 68,
+    "wrap_note": "68处WRAP均为横排子格（卡片/chevron节点/表格单元）两行内设计内换行，lint口径可接受非阻断；无一处需3行以上",
+    "master_skip": 9,
+    "master_skip_note": "P1主标题/溯源meta槽、P31落版/署名槽、S0目录标题槽——母版占位（UNKNOWN-master-placeholder），A6经ZhangBaili_PPT复制管线取用时按母版实测字号落地",
+    "subtitle_check": "全片34页副标槽逐行校验通过（≤857pt/行、≤2行）——P2/P6/P27第二行为interpret级长句均达标",
+    "rework_ledger": "估宽共触发三轮重排（全部区块内精排，零缩字号零删内容）：①13处初始重排（竖排改型/长注移位/卡片两行主值/honesty角标一行化）②11处容量修复（P2瓶颈句移左框/P6 interpret句移副标/P8走样印证移列区/P11回带一行化/P12印证两行化/P15落地注压缩/P25压力测试句并入曲线/P28底条拆行与配套带两行化）③3处终修（P27副标压缩/S1S2目录槽块删除/P28 Owner句移左列）"
+  },
+  "density_verdict": {
+    "UNKNOWN-a5-density-cap": "已裁决关闭：三页均不拆页，无DENSITY_FLAG",
+    "P4": {
+      "verdict": "不拆页",
+      "plan": "标题20pt+副标12.6两行；门禁列y118-152（G菱形34×34标签11pt+一行note12）；七步主链带y150-270：每节点单字28pt（35pt行）+全称/产出行body13.2（最多4行66pt），单节点实测101pt/120pt=84%；反馈弧线通道两行note12；三横切带3×28pt行label14；归纳括标一行body13.2；honesty角标『V1.0构想版』一行12pt（细节移页脚note）",
+      "evidence": "352块估宽中P4零OVERFLOW；主链带560%为7节点横排纵向累加假象，单节点84%"
+    },
+    "P12": {
+      "verdict": "不拆页",
+      "plan": "十行斑马表行高33pt（body13.2单行，容量2行，实测最长行『模板契约｜式｜按什么格式进出｜④…』251pt≤614pt单行）；表头label14；能力编排公式竖条五段×44pt白字14（『×知识@版本』64pt≤209pt单行）；版本锚琥珀框82%占用；印证小注2行/31pt=97%（容差1.06内）",
+      "evidence": "零OVERFLOW；表格区总占用53%"
+    },
+    "P27": {
+      "verdict": "不拆页",
+      "plan": "表头34pt（步别/案例一绿头/案例二灰头label14+右列honesty小注note12，单列32.5/34=96%）；七行×44pt（行内body13.2单行：最长行『协』行左221pt/右235pt≤384pt列宽）；用法带1行note12；『同构的含义』interpret句移副标第二行（12.6pt单行）",
+      "evidence": "零OVERFLOW；头标199%为三列并排纵向累加假象，单列96%；对照表区总占用34%"
+    },
+    "note": "若主控仍判任一页需拆页：拆=增页破坏31页对齐，须用户确认后由A2重排（A4/A5无拆页权限）"
+  },
+  "warnings": [
+    "WRAP×68：横排子格两行内换行（可接受），A6生成后跑text_fit_lint.py本体复验并目检",
+    "MASTER-SKIP×9：母版占位槽字号以母版实测为准（p1封面/p429结尾/p3目录18pt），A6落地",
+    "P24卡①主值『10.1%→100%』40pt两行排——数字逐字保持，仅排版换行",
+    "P12印证小注占用97%、P27头标单列96%：贴线达标，A6渲染后重点目检这两处",
+    "术语zone名留痕：A2骨架zone名含旧术语（五件套公式竖条/中层·八门主链/通栏1·判带三档/三横切带/出口·单一前台席位/底带·导演口令三要素）——仅为join标识符不渲染，渲染文字已全量按新术语（grep禁用列26词全清零）",
+    "S1/S2物理位置以text_layout.json顶层physical_order为准（S1=P6后、S2=P22后，按设计合同§〇；骨架数组序与之不一致已留痕主控复核）"
+  ]
+}
