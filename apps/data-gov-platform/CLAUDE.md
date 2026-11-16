@@ -21,11 +21,7 @@ node --experimental-strip-types scripts/test_v240.mjs
 - localStorage 键前缀 `dgp-`（按 workspaceId 隔离）；网关 key 永不回显完整值
 - DSL 只有 emit↔parse 往返恒等才能加字段（scripts/test_v240.mjs D 组用例守门）
 
-## v5.0 结构速查（任务中心=FlowDraw 纯绘图器，ProcessOn能力复刻；推翻令②）
-
-- `src/libs/drawcmd.ts` 画布CLI（NL/CLI行→DrawCmd：加连删改移清空示例；宿主AI代驾提示词/回贴JSON解析）
-- `src/views/FlowDraw.tsx` ProcessOn式编辑器+💬AI改图对话框（右栏=属性+聊天；applyCmds一批=一次撤销点）：左形状库(11形状拖/点)｜中工具条(撤销重做/缩放/适应/网格/对齐同宽同高/复制粘贴副本删除/导出SVG·JSON·导入)+画布(拖动/四锚点连线/直线折线/框选Shift多选/右键菜单/双击改字/16px网格吸附)｜右属性面板(文字/形状/填充/边框/字号/宽高/线型/颜色)；独立画板文档 `dgp-diagram-${ws}` 自带undo栈(40步)
-- `src/views/Studio.tsx` 薄壳 → FlowDraw；v2.x-v4.x 编排组件(StudioCopilot/FlowCanvas/PackEditor/engine八门等)已不被任务中心引用，留库待后续清理
+## v3.0 结构速查（注册表数据化：平台不再限定 S0-S12）
 
 - `src/libs/registry.ts` 活动注册表（工序/席位/技能/知识/工具/模型/场景/红线/域全数据化；百丽包=默认预装；mutateReg 即改即生效；包JSON导入导出）
 - 引擎/大脑/视图一律经 `reg()` 取数，**禁止直接 import elements.ts**（它只是预装包数据）；八门领域规则由工序特征标志驱动（dual/qaGate/needAssert/wantsDomainPack/finalManual/assertAnchor/phase）
@@ -33,9 +29,8 @@ node --experimental-strip-types scripts/test_v240.mjs
 - `src/libs/copilot.ts` PlanStep/三大脑(内置/网关/宿主AI代驾)/疫苗/applySteps/diff
 - `src/libs/dsl.ts` dgp-workflow/1 YAML 受限子集 + 资产四件套快照
 - `src/libs/engine.ts` 八门/沙盘/发布publish/导入importFromDsl/沿袭inheritLedger/待审卡PendingCard/scenarioMap()
-- `src/views/Studio.tsx` ChatCanvas：左=StudioCopilot聊天列，右=顶条(状态/八门/参数/场景/沙盘/撤销/资源包)+NodeInspector(选中即出)+FlowCanvas(flex:1)
-- `src/views/StudioCopilot.tsx` 聊天列（常驻；输入行置顶防宿主聊天条遮挡）
-- `src/views/FlowCanvas.tsx` ProcessOn式自由画布（拖放/锚点连线/缩放平移/便签判断/⤢适应/⟲自动排列；st.flow图形层随DSL固化）
+- `src/views/Studio.tsx` 中列：参数卡→流程编排(上)→画布(下)；撤销栈=变更前快照
+- `src/views/StudioCopilot.tsx` 共创侧栏（输入行置顶防宿主聊天条遮挡）
 
 - `src/libs/copilot.ts` PlanStep/双模大脑(RuleBrain+LLMBrain)/疫苗/applySteps/diff
 - `src/libs/dsl.ts` dgp-workflow/1 YAML 受限子集 + 资产四件套快照

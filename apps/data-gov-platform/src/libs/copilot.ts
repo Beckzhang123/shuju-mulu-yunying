@@ -285,7 +285,6 @@ export function applySteps(st: OrchState, steps: PlanStep[], ws: string): ApplyR
       }
       case 'applyScenario': {
         st.stations = [...(scenarioMap()[s.name] || [])]; st.bind = {};
-        if (st.flow) st.flow = { ...st.flow, edges: [] }; // 工序集替换→连线退回自动脊柱
         for (const x of st.stations) ensureBind(x);
         applied.push(`↻ 场景[${s.name}] ${st.stations.length}站`); st.status = 'draft';
         break;

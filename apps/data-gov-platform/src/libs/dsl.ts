@@ -2,7 +2,7 @@
 // 设计律（spec_v2.4 §6）：emit↔parse 往返必须恒等；标量只允许 双引号串/数字/布尔/null/[]/{}
 import { reg } from './registry.ts';
 import { wfInfo } from './engine.ts';
-import type { OrchState, FlowState } from './engine.ts';
+import type { OrchState } from './engine.ts';
 
 export interface DslMeta { task: string | null; status: 'draft' | 'published'; version: number; publishedAt: string | null; md5: string | null }
 export interface Manifest { seats: string[]; skills: string[]; knowledge: { id: string; version: string }[]; rules: string[]; tools: string[]; models: string[] }
@@ -12,7 +12,6 @@ export interface WorkflowDsl {
   params: { tables: number; domain: string | null; shards: number; deadline: string | null; dbs: number };
   redlines: Record<string, boolean>;
   custom: { id: string; name: string; outputs: string; duration_min: number }[];
-  flow: FlowState | null;
   stations: { id: string; name: string; outputs: string }[];
   bind: Record<string, { seats: string[]; skills: string[]; knowledge: { id: string; version: string }[]; rules: string[]; tools: string[]; tier: string }>;
   gates: { percent: number; passed: number };
@@ -49,7 +48,6 @@ export function buildSnapshot(st: OrchState, o: { version: number; at: string; s
     redlines: { ...st.redlines },
     stations: st.stations.map(id => ({ id, name: wfInfo(st, id).name, outputs: wfInfo(st, id).outputs })),
     custom: Object.values(st.custom || {}).map(c => ({ id: c.id, name: c.name, outputs: c.outputs, duration_min: c.duration_min })),
-    flow: st.flow ? { nodes: Object.fromEntries(Object.entries(st.flow.nodes || {}).map(([k, n]) => [k, { x: n.x, y: n.y, shape: n.shape ?? null, text: n.text ?? null }])), edges: (st.flow.edges || []).map(e => ({ from: e.from, to: e.to, label: e.label ?? null })) } : null,
     bind,
     gates: { percent: gates.percent, passed: gates.passed },
     manifest,
@@ -77,15 +75,6 @@ export function emitDsl(d: WorkflowDsl): string {
   for (const s of d.stations) L.push(`  - id: ${q(s.id)}`, `    name: ${q(s.name)}`, `    outputs: ${q(s.outputs)}`);
   L.push(d.custom.length ? 'custom:' : 'custom: []');
   for (const c of d.custom) L.push(`  - id: ${q(c.id)}`, `    name: ${q(c.name)}`, `    outputs: ${q(c.outputs)}`, `    duration_min: ${c.duration_min}`);
-  if (d.flow) {
-    L.push('flow:');
-    const nk = Object.keys(d.flow.nodes || {});
-    L.push(nk.length ? '  nodes:' : '  nodes: {}');
-    for (const k of nk) { const n = d.flow.nodes![k]!; L.push(`    ${q(k)}:`, `      x: ${n.x}`, `      y: ${n.y}`, `      shape: ${sc(n.shape)}`, `      text: ${sc(n.text)}`); }
-    const ed = d.flow.edges || [];
-    L.push(ed.length ? '  edges:' : '  edges: []');
-    for (const e of ed) L.push(`    - from: ${q(e.from)}`, `      to: ${q(e.to)}`, `      label: ${sc(e.label)}`);
-  }
   L.push('bind:');
   for (const sid of Object.keys(d.bind).sort()) {
     const b = d.bind[sid];
@@ -204,17 +193,6 @@ export function parseDsl(text: string): WorkflowDsl {
     redlines,
     stations: stArr.map(s => ({ id: String(s.id), name: String(s.name || s.id), outputs: s.outputs === null || s.outputs === undefined ? '' : String(s.outputs) })),
     custom: cuArr.map(c => ({ id: String(c.id), name: String(c.name || c.id), outputs: c.outputs === null || c.outputs === undefined ? '' : String(c.outputs), duration_min: Number(c.duration_min || 45) })),
-    flow: R.flow && typeof R.flow === 'object' && !Array.isArray(R.flow) ? (() => {
-      const fn = R.flow as Record<string, Node>;
-      const nodesIn = (fn.nodes && typeof fn.nodes === 'object' && !Array.isArray(fn.nodes)) ? fn.nodes as Record<string, Node> : {};
-      const nodes: FlowState['nodes'] = {};
-      for (const k of Object.keys(nodesIn)) {
-        const n = nodesIn[k] as Record<string, Node>;
-        nodes[k] = { x: Number(n.x || 0), y: Number(n.y || 0), shape: n.shape ? String(n.shape) as never : null, text: n.text ? String(n.text) : null };
-      }
-      const edges = Array.isArray(fn.edges) ? (fn.edges as Record<string, Node>[]).map(e => ({ from: String(e.from), to: String(e.to), label: e.label ? String(e.label) : null })) : [];
-      return { nodes, edges };
-    })() : null,
     bind,
     gates: { percent: Number(gates.percent || 0), passed: Number(gates.passed || 0) },
     manifest: {

@@ -20,11 +20,6 @@ export type CardSchema =
   | { kind: 'confirm' };
 export interface PendingCard { id: string; title: string; body?: string; source: 'copilot' | 'run' | 'publish'; schema: CardSchema; createdAt: string }
 export interface PubInfo { version: number; at: string; dsl: string; md5: string }
-// v3.1: 自由画布图形层（ProcessOn式）——业务真源仍是 stations/bind，flow 仅承载坐标/连线/便签
-export type FlowShape = 'process' | 'start' | 'end' | 'decision' | 'note';
-export interface FlowNode { x: number; y: number; shape?: FlowShape | null; text?: string | null }
-export interface FlowEdge { from: string; to: string; label?: string | null }
-export interface FlowState { nodes?: Record<string, FlowNode>; edges?: FlowEdge[] }
 export interface CustomWF { id: string; name: string; outputs: string; duration_min: number }
 export interface StMeta { name?: string; outputs?: string }
 export interface OrchState {
@@ -33,7 +28,6 @@ export interface OrchState {
   status?: 'draft' | 'published'; pub?: PubInfo | null; pending?: PendingCard[];
   custom?: Record<string, CustomWF>;   // v2.5: 自建工序（流程编排模块自由增节点）
   meta?: Record<string, StMeta>;       // v2.5: 内置工序的名称/产物覆盖（元数据可编辑）
-  flow?: FlowState | null;             // v3.1: 自由画布（null=自动脊柱布局）
 }
 export interface LedgerRec { ts: string; task: string | null; manifestMd5: string; manifest: { task: string | null; params: Params; stations: string[]; bind: Record<string, Bind> }; version?: number; dsl?: string }
 
@@ -43,7 +37,7 @@ export function newState(): OrchState {
     task: null, stations: [], bind: {},
     params: { tables: 0, domain: null, shards: 1, deadline: null, dbs: 1 },
     redlines: {}, history: [], status: 'draft', pub: null, pending: [],
-    custom: {}, meta: {}, flow: null,
+    custom: {}, meta: {},
   };
 }
 
@@ -428,7 +422,6 @@ export function cmd(st: OrchState, text: string, ws: string): string {
     const sc = m[1];
     if (!st.task) st.task = '场景任务';
     st.stations = [...(scenarioMap()[sc] || [])];
-    if (st.flow) st.flow = { ...st.flow, edges: [] }; // 工序集替换→连线退回自动脊柱
     st.bind = {};
     for (const s of st.stations) st.bind[s] = stationBind(s);
     return `✅ 场景[${sc}]已套用(替换工序集): ${st.stations.length}站(${st.stations.join(',')})\n按需改参数后 \`确认红线\` → \`跑沙盘\``;
@@ -493,7 +486,6 @@ export function importFromDsl(st: OrchState, text: string): { ok: boolean; error
   st.bind = JSON.parse(JSON.stringify(d.bind));
   st.custom = {};
   for (const c of d.custom) st.custom[c.id] = { ...c };            // v2.5: 自建工序随包恢复
-  st.flow = d.flow ? { nodes: d.flow.nodes || {}, edges: d.flow.edges || [] } : null; // v3.1: 画布随包恢复
   st.meta = {};
   for (const s of d.stations) st.meta[s.id] = { name: s.name, outputs: s.outputs }; // v2.5: 名称/产物覆盖随包恢复
   for (const s of st.stations) if (!st.bind[s]) st.bind[s] = stationBind(s);

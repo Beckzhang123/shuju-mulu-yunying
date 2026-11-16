@@ -5,7 +5,6 @@ import { emitDsl, parseDsl, buildSnapshot } from '../src/libs/dsl.ts';
 import { newState, validate, simulate, publish, importFromDsl, inheritLedger, stationBind, wfInfo, scenarioMap, buildManifest } from '../src/libs/engine.ts';
 import { ruleTranslate, parseValidate, applySteps, vaccines, buildHostPrompt, parseHostJson } from '../src/libs/copilot.ts';
 import { reg, mutateReg, restorePack, exportPack, importPack } from '../src/libs/registry.ts';
-import { nlToCmds, parseCmdLine, parseHostDrawJson, parseGenDiagram, layoutComplete } from '../src/libs/drawcmd.ts';
 
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('✅', name); } catch (e) { fail++; console.log('❌', name, '—', e.message); } };
@@ -301,66 +300,6 @@ t('J6 空特征包不误报（摘除S9 qaGate后V5不误伤）', () => {
   const v = validate(st);
   assert.equal(v.gates.find(g => g.id === 'V5')?.pass, true);
   restorePack();
-});
-
-
-// ---- L. v5.1 画布CLI（AI对话框执行层） ----
-t('L1 CLI：加形状带坐标', () => {
-  const c = parseCmdLine('加 菱形 审批通过? 在 500,200');
-  assert.deepEqual(c, { op: 'add', shape: 'decision', text: '审批通过?', x: 500, y: 200 });
-});
-t('L2 CLI：连A到B带标签折线', () => {
-  const c = parseCmdLine('连 开始 到 审批通过? 标签 提交 折线');
-  assert.equal(c && c.op, 'connect');
-  if (c && c.op === 'connect') { assert.equal(c.from, '开始'); assert.equal(c.to, '审批通过?'); assert.equal(c.label, '提交'); assert.equal(c.style, 'poly'); }
-});
-t('L3 NL：一句多段（加+连+改色+删）', () => {
-  const r = nlToCmds('加一个菱形 审批 在 500,200；连 开始 到 审批；把方案设计染成红色；删掉 返工检修');
-  assert.equal(r.cmds.length, 4);
-  assert.deepEqual(r.cmds.map(c => c.op), ['add', 'connect', 'style', 'del']);
-  const st = r.cmds[2];
-  if (st.op === 'style') { assert.equal(st.id, '方案设计'); assert.equal(st.fill, '#fee2e2'); }
-});
-t('L4 NL：X变成形状 / 文字替换', () => {
-  const r1 = nlToCmds('把审批变成流程框');
-  const s1 = r1.cmds[0];
-  if (s1.op === 'style') assert.equal(s1.shape, 'process');
-  const r2 = nlToCmds('把审批的文字改成终审');
-  const s2 = r2.cmds[0];
-  if (s2.op === 'text') { assert.equal(s2.id, '审批'); assert.equal(s2.text, '终审'); }
-});
-t('L5 宿主AI回贴JSON→命令（含坏行忽略）', () => {
-  const r = parseHostDrawJson('{"commands":["加 流程 复核","坏命令xxx"],"summary":"ok"}');
-  assert.equal(r.cmds.length, 1);
-  assert.match(r.summary, /忽略/);
-});
-t('L6 未识别走unknown不误伤', () => {
-  const r = nlToCmds('今天天气不错');
-  assert.equal(r.cmds.length, 0);
-  assert.equal(r.unknown.length, 1);
-});
-
-
-// ---- M. v5.2 对话成图（完整图接收+自动布局） ----
-t('M1 AI整图JSON：shape别称归一+坏边剔除+diagram包裹', () => {
-  const g = parseGenDiagram(JSON.stringify({ diagram: { title: '采购审批', nodes: [{ shape: '开始', text: '提交' }, { shape: '菱形', text: '主管审批' }, { text: '归档' }], edges: [{ from: 'N1', to: 'N2', label: '提交' }, { from: 'N2', to: 'N9' }] } }));
-  assert.equal(g.nodes[0].shape, 'terminator');
-  assert.equal(g.nodes[1].shape, 'decision');
-  assert.equal(g.edges.length, 1);
-});
-t('M2 自动布局：BFS分层主干纵排+并列横排', () => {
-  const g = parseGenDiagram(JSON.stringify({ nodes: [{ id: 'A', text: 'a' }, { id: 'B', text: 'b' }, { id: 'C', text: 'c' }, { id: 'D', text: 'd' }], edges: [{ from: 'A', to: 'B' }, { from: 'A', to: 'C' }, { from: 'B', to: 'D' }] }));
-  const pos = layoutComplete(g.nodes, g.edges);
-  assert.equal(pos.A.y, pos.B.y - 116);          // A→B 下一层
-  assert.equal(pos.B.y, pos.C.y);                // B/C 同层
-  assert.notEqual(pos.B.x, pos.C.x);             // 同层横排错开
-  assert.ok(pos.D.y > pos.B.y);                  // D 更深
-});
-t('M3 已带坐标保留、空nodes报错', () => {
-  const g = parseGenDiagram('{"nodes":[{"id":"A","text":"a","x":10,"y":20}],"edges":[]}');
-  const pos = layoutComplete(g.nodes, g.edges);
-  assert.deepEqual(pos.A, { x: 10, y: 20 });
-  assert.throws(() => parseGenDiagram('{"nodes":[],"edges":[]}'), /nodes为空/);
 });
 
 console.log(`\n${fail === 0 ? '🎉' : '⚠️'} ${pass} 通过 / ${fail} 失败`);
