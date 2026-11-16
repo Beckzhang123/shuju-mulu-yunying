@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>SOP·数据目录协作体系——批次挂载全流程</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif+SC:ital@0;1&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', 'Noto Sans SC', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif SC', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1280px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+               text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400;
+         letter-spacing: -0.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">SOP V1.0 · FLOWCHART · DIAGRAM DESIGN</p>
+    <h1>数据目录协作体系 · 批次挂载全流程</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sopcmf-title sopcmf-desc">
+        <title id="sopcmf-title">数据目录协作体系批次挂载全流程</title>
+        <desc id="sopcmf-desc">五分区流程图：接收准备、施工、质检纠偏、终审发布、沉淀，含三道质量闸、返工与决策卡回路和沿袭闭环。</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- ===== 分区容器（先画） ===== -->
+        <g>
+          <rect x="24"  y="88" width="232" height="460" rx="8" fill="#ececec"/>
+          <rect x="280" y="88" width="232" height="460" rx="8" fill="#ececec"/>
+          <rect x="536" y="88" width="232" height="460" rx="8" fill="#ececec"/>
+          <rect x="792" y="88" width="232" height="460" rx="8" fill="#ececec"/>
+          <rect x="1048" y="88" width="232" height="460" rx="8" fill="#ececec"/>
+          <text x="36"   y="106" font-family="Geist Mono, monospace" font-size="8" letter-spacing="0.14em" fill="#4f5d75">A · 接收准备 PREPARE</text>
+          <text x="292"  y="106" font-family="Geist Mono, monospace" font-size="8" letter-spacing="0.14em" fill="#4f5d75">B · 施工 BUILD</text>
+          <text x="548"  y="106" font-family="Geist Mono, monospace" font-size="8" letter-spacing="0.14em" fill="#4f5d75">C · 质检纠偏 QC &amp; FIX</text>
+          <text x="804"  y="106" font-family="Geist Mono, monospace" font-size="8" letter-spacing="0.14em" fill="#4f5d75">D · 终审发布 RELEASE</text>
+          <text x="1060" y="106" font-family="Geist Mono, monospace" font-size="8" letter-spacing="0.14em" fill="#4f5d75">E · 沉淀 SETTLE</text>
+        </g>
+
+        <!-- ===== 连接线（先于节点） ===== -->
+        <!-- 主流程 muted -->
+        <g stroke="#4f5d75" stroke-width="1.5" fill="none">
+          <path d="M144,184 V224" marker-end="url(#arrow)"/>
+          <path d="M144,280 V324" marker-end="url(#arrow)"/>
+          <path d="M236,356 H252 Q260,356 260,348 V164 Q260,156 268,156 H304" marker-end="url(#arrow)"/>
+          <path d="M400,184 V220" marker-end="url(#arrow)"/>
+          <path d="M400,280 V314" marker-end="url(#arrow)"/>
+          <path d="M496,356 H516 Q524,356 524,348 V164 Q524,156 532,156 H560" marker-end="url(#arrow)"/>
+          <path d="M656,184 V210" marker-end="url(#arrow)"/>
+          <path d="M732,252 H772 Q780,252 780,244 V176 Q780,168 788,168 H852" marker-end="url(#arrow)"/>
+          <path d="M912,196 V216" marker-end="url(#arrow)"/>
+          <path d="M912,280 V324" marker-end="url(#arrow)"/>
+          <path d="M1004,356 H1028 Q1036,356 1036,348 V164 Q1036,156 1044,156 H1072" marker-end="url(#arrow)"/>
+          <path d="M1168,184 V220" marker-end="url(#arrow)"/>
+        </g>
+
+        <!-- 回路：闸①打回 -->
+        <g stroke="#4f5d75" stroke-width="1.5" fill="none">
+          <path d="M344,356 H306 Q298,356 298,348 V260 Q298,252 306,252 H304" marker-end="url(#arrow)"/>
+          <path d="M656,290 V324" marker-end="url(#arrow)"/>
+          <path d="M564,356 H554 Q546,356 546,348 V180 Q546,172 554,172 H560" marker-end="url(#arrow)"/>
+          <path d="M836,156 H810 Q802,156 802,164 V368 Q802,376 810,376 H744" marker-end="url(#arrow)"/>
+        </g>
+
+        <!-- 三轮封顶 → 人工接管（虚线终止） -->
+        <g stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" fill="none">
+          <path d="M676,384 V412" marker-end="url(#arrow)"/>
+        </g>
+        <circle cx="676" cy="420" r="4" fill="#2d3142"/>
+
+        <!-- 八门未过 → 回对应工序（虚线上走廊） -->
+        <g stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" fill="none">
+          <path d="M1004,252 H1022 Q1030,252 1030,244 V72 Q1030,64 1022,64 H408 Q400,64 400,72 V124" marker-end="url(#arrow)"/>
+        </g>
+
+        <!-- 决策卡：触发 / 链 / 回归 -->
+        <g stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" fill="none">
+          <path d="M308,240 H298 Q290,240 290,248 V568 Q290,576 298,576 H572 Q580,576 580,584 V600" marker-end="url(#arrow)"/>
+          <path d="M975,604 V568 Q975,560 967,560 H818 Q810,560 810,552 V260 Q810,252 818,252 H816" marker-end="url(#arrow)"/>
+        </g>
+        <g stroke="#4f5d75" stroke-width="1.5" fill="none">
+          <path d="M660,632 H696" marker-end="url(#arrow)"/>
+          <path d="M850,632 H886" marker-end="url(#arrow)"/>
+        </g>
+
+        <!-- 沿袭闭环（accent 主循环） -->
+        <path d="M1260,252 H1264 Q1272,252 1272,244 V52 Q1272,44 1264,44 H252 Q244,44 244,52 V244 Q244,252 252,252 H234"
+              stroke="#bf4520" stroke-width="2" fill="none" marker-end="url(#arrow-accent)"/>
+
+        <!-- ===== 连接线标签（先于节点，带纸色蒙版） ===== -->
+        <g font-family="Geist Mono, monospace" font-size="8" letter-spacing="0.08em">
+          <rect x="530" y="240" width="26" height="12" fill="#f5f5f5"/><text x="543" y="249" text-anchor="middle" fill="#4f5d75">一致</text>
+          <rect x="298" y="363" width="44" height="12" fill="#ececec"/><text x="320" y="372" text-anchor="middle" fill="#4f5d75">不一致</text>
+          <rect x="786" y="196" width="26" height="12" fill="#ececec"/><text x="799" y="205" text-anchor="middle" fill="#4f5d75">全过</text>
+          <rect x="662" y="298" width="50" height="12" fill="#f5f5f5"/><text x="687" y="307" text-anchor="middle" fill="#4f5d75">抽检不过</text>
+          <rect x="500" y="294" width="38" height="12" fill="#ececec"/><text x="519" y="303" text-anchor="middle" fill="#4f5d75">修复后</text>
+          <rect x="918" y="202" width="14" height="12" fill="#ececec"/><text x="925" y="211" text-anchor="middle" fill="#4f5d75">过</text>
+          <rect x="836" y="137" width="50" height="12" fill="#ececec"/><text x="861" y="146" text-anchor="middle" fill="#4f5d75">终审不过</text>
+          <rect x="680" y="399" width="112" height="12" fill="#ececec"/><text x="736" y="408" text-anchor="middle" fill="#4f5d75">三轮封顶→人工接管</text>
+          <rect x="648" y="477" width="72" height="12" fill="#f5f5f5"/><text x="684" y="486" text-anchor="middle" fill="#4f5d75">回对应工序</text>
+          <rect x="300" y="557" width="96" height="12" fill="#f5f5f5"/><text x="348" y="566" text-anchor="middle" fill="#4f5d75">置信&lt;0.6 · 拿不准</text>
+          <rect x="838" y="541" width="64" height="12" fill="#f5f5f5"/><text x="870" y="550" text-anchor="middle" fill="#4f5d75">落规则 · 回归</text>
+          <rect x="560" y="25" width="112" height="12" fill="#f5f5f5"/><text x="616" y="34" text-anchor="middle" fill="#bf4520">沿袭 · 下一批复用</text>
+        </g>
+
+        <!-- ===== 节点 ===== -->
+        <!-- A 列 -->
+        <g>
+          <rect x="52" y="128" width="184" height="56" rx="28" fill="#2d3142"/>
+          <text x="144" y="152" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#f5f5f5">接收批次 · 范围核对</text>
+          <text x="144" y="168" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#bfc0c0">SOP① @Mika·定时·哨兵</text>
+
+          <rect x="52" y="224" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="60" y="230" width="24" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="72" y="239" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">②</text>
+          <text x="144" y="249" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">定参 · 选场景</text>
+          <text x="144" y="266" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">表数·域·死线·分片≥3</text>
+
+          <rect x="52" y="328" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="60" y="334" width="24" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="72" y="343" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">③</text>
+          <text x="144" y="353" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">派发单 · 五件套绑定</text>
+          <text x="144" y="370" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">席位×技能×知识×规则×工具</text>
+        </g>
+
+        <!-- B 列 -->
+        <g>
+          <rect x="308" y="128" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="316" y="134" width="40" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="336" y="143" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">④ S0-S2</text>
+          <text x="400" y="153" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">打底画像</text>
+          <text x="400" y="170" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">剖析→补全→表画像</text>
+
+          <rect x="308" y="224" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="316" y="230" width="40" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="336" y="239" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">⑤ S3-S5</text>
+          <text x="400" y="249" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">归属会审</text>
+          <text x="400" y="266" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">L4→L3 · T5终审通道</text>
+
+          <rect x="346" y="320" width="152" height="72" fill="#f5f5f5" stroke="none"/>
+          <polygon points="344,356 420,318 496,356 420,394" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="420" y="348" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="11" font-weight="600" fill="#2d3142">双法互证 S6</text>
+          <text x="420" y="364" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7.5" fill="#4f5d75">闸① · 两席异源</text>
+        </g>
+
+        <!-- C 列 -->
+        <g>
+          <rect x="564" y="128" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="572" y="134" width="46" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="595" y="143" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">⑥ S7-S8</text>
+          <text x="656" y="153" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">落位填表</text>
+          <text x="656" y="170" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">五级级联 · 零占位行</text>
+
+          <rect x="602" y="216" width="152" height="72" fill="#f5f5f5" stroke="none"/>
+          <polygon points="580,252 656,214 732,252 656,290" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="656" y="244" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="11" font-weight="600" fill="#2d3142">全量质检 S9</text>
+          <text x="656" y="260" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7.5" fill="#4f5d75">闸② · 抽检≥25%</text>
+
+          <rect x="564" y="328" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="572" y="334" width="46" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="595" y="343" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">⑦ S11-S12</text>
+          <text x="656" y="353" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">复检返工 · 裁定</text>
+          <text x="656" y="370" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">四件套修复 · 三轮封顶</text>
+        </g>
+
+        <!-- D 列 -->
+        <g>
+          <rect x="836" y="122" width="152" height="68" fill="#ececec" stroke="none"/>
+          <polygon points="836,156 912,118 988,156 912,194" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="912" y="148" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="11" font-weight="600" fill="#2d3142">终审入BDC S10</text>
+          <text x="912" y="164" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7.5" fill="#4f5d75">闸③ · 人工≤1‰</text>
+
+          <rect x="820" y="224" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="828" y="230" width="40" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="848" y="239" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">⑨ V1-V8</text>
+          <text x="912" y="249" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">八门验证 100%</text>
+          <text x="912" y="266" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">差一门 · 禁发布</text>
+
+          <rect x="820" y="328" width="184" height="56" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.4"/>
+          <rect x="828" y="334" width="26" height="12" rx="2" fill="transparent" stroke="#bf4520" stroke-width="0.8" opacity="0.6"/>
+          <text x="841" y="343" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#bf4520">⑩</text>
+          <text x="912" y="353" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">发布五步防线</text>
+          <text x="912" y="370" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">校验→发布→绑定→USABLE→截图</text>
+        </g>
+
+        <!-- E 列 -->
+        <g>
+          <rect x="1076" y="128" width="184" height="56" rx="28" fill="#2d3142"/>
+          <text x="1168" y="152" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#f5f5f5">交付 · 台账落库</text>
+          <text x="1168" y="168" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#bfc0c0">SOP⑪ md5留痕</text>
+
+          <rect x="1076" y="224" width="184" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <rect x="1084" y="230" width="30" height="12" rx="2" fill="transparent" stroke="#bfc0c0" stroke-width="0.8"/>
+          <text x="1099" y="239" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#4f5d75">⑪+</text>
+          <text x="1168" y="249" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="12" font-weight="600" fill="#2d3142">规则自举 · 批间复盘</text>
+          <text x="1168" y="266" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">拍板落规则 · G19喂K19</text>
+        </g>
+
+        <!-- 底部决策卡横轨 -->
+        <text x="500" y="596" font-family="Geist Mono, monospace" font-size="8" letter-spacing="0.14em" fill="#4f5d75">跨段机制 · 决策卡（SOP⑧）</text>
+        <g>
+          <rect x="500" y="604" width="160" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <text x="580" y="628" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="600" fill="#2d3142">六段决策卡</text>
+          <text x="580" y="644" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">任意工序可触发</text>
+
+          <rect x="700" y="604" width="150" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <text x="775" y="628" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="600" fill="#2d3142">领导回 A/B/C</text>
+          <text x="775" y="644" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">只回一个字母</text>
+
+          <rect x="890" y="604" width="170" height="56" rx="6" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/>
+          <text x="975" y="628" text-anchor="middle" font-family="Geist, 'Noto Sans SC', sans-serif" font-size="11.5" font-weight="600" fill="#2d3142">落规则 R-D2</text>
+          <text x="975" y="644" text-anchor="middle" font-family="Geist Mono, monospace" font-size="8" fill="#5a6580">同类问题下次直判</text>
+        </g>
+
+        <!-- ===== 图例 + 注脚 ===== -->
+        <g font-family="Geist Mono, monospace" font-size="9" fill="#4f5d75">
+          <ellipse cx="52" cy="720" rx="16" ry="9" fill="#2d3142"/><text x="76" y="724">起止</text>
+          <rect x="116" y="711" width="32" height="18" rx="4" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1"/><text x="156" y="724">工序</text>
+          <polygon points="204,707 220,720 204,733 188,720" fill="#f5f5f5" stroke="#2d3142" stroke-width="1"/><text x="230" y="724">质量闸</text>
+          <line x1="288" y1="720" x2="324" y2="720" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4"/><text x="330" y="724">回路 / 人工介入</text>
+          <line x1="452" y1="720" x2="488" y2="720" stroke="#bf4520" stroke-width="2"/><text x="494" y="724">沿袭闭环（体系主循环）</text>
+          <line x1="668" y1="720" x2="704" y2="720" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#arrow)"/><text x="710" y="724">主流程</text>
+        </g>
+        <text x="1256" y="722" text-anchor="end" font-family="'Instrument Serif', 'Noto Serif SC', serif" font-style="italic" font-size="11.5" fill="#4f5d75">五红线全程生效：零写库 · 闸门异源 · T5终审人工 · 断言不空转 · 拍板落规则</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
