@@ -46,6 +46,26 @@ def load_model(path):
     # BPMN节点表剔除孤岛本体(以注释呈现)；Mermaid节点表保留全部
     bpmn_acts = {k: v for k, v in acts.items() if k not in attach}
     mmd_acts = acts
+    # 自动阶段分箱：BFS最短路深度→K分位（K=4,节点<9取3）；阶段名通用四段式
+    PHASE_NAMES4 = ['受理与发起', '执行与流转', '判定与复核', '交付与收尾']
+    K = 4 if len(acts) >= 9 else 3
+    names = (PHASE_NAMES4 if K == 4 else ['受理与发起', '执行与流转', '交付与收尾'])
+    from collections import deque
+    depth = {aid: 0 for aid in acts}
+    starts_q = deque(aid for aid, a in acts.items() if a.get('type') in ('start', 'timer_start') or (aid not in has_in and a['id'] not in attach))
+    seen = set(starts_q)
+    while starts_q:
+        cur = starts_q.popleft()
+        for n in (acts[cur].get('next') or []):
+            if n in acts and n not in seen:
+                depth[n] = depth[cur] + 1
+                seen.add(n)
+                starts_q.append(n)
+    maxd = max(depth.values()) if depth else 0
+    for aid, dv in depth.items():
+        bin_i = min(K - 1, dv * K // (maxd + 1))
+        acts[aid]['phase'] = names[bin_i]
+
     # 泳道序=活动首现序
     roles = []
     for aid in list(acts):
@@ -88,6 +108,8 @@ def bpmn_xml(d, acts, roles, fixes):
     for aid, a in acts.items():
         el = tag(a)
         P.append('    <bpmn:%s id="%s" name="%s">' % (el, aid, escape(a.get('name', ''))))
+        if a.get('phase'):
+            P.append('      <bpmn:documentation>PHASE:%s</bpmn:documentation>' % a['phase'])
         if a.get('type') == 'timer_start':
             P.append('      <bpmn:timerEventDefinition id="Td_%s"/>' % aid)
         for (s, t), fid in flow_ids.items():

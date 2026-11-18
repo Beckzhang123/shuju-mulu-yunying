@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="Defs_sm" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="C1">
+    <bpmn:participant id="P1" name="物理表五态状态机（附图）" processRef="PR1" />
+  </bpmn:collaboration>
+  <bpmn:process id="PR1" isExecutable="false">
+    <bpmn:laneSet id="LS1">
+      <bpmn:lane id="L0" name="① AI 助手·路径推荐">
+        <bpmn:flowNodeRef>R0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R1N</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R2N</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R3N</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>R4N</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L1" name="② 物理表·平台系统">
+        <bpmn:flowNodeRef>P0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NOTE</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:task id="R0" name="生成+评分≥70·查投产·未用建议下线" />
+    <bpmn:task id="R1N" name="活跃+评分≥70·活跃度降·预警监控" />
+    <bpmn:task id="R2N" name="衰退+评分≥70·先归档再评估销毁" />
+    <bpmn:task id="R3N" name="归档+评分≥70·超保留期·建议销毁" />
+    <bpmn:task id="R4N" name="销毁phase4·检查实际清理状态" />
+    <bpmn:task id="P0" name="生成·phase0·阶段分60" />
+    <bpmn:task id="P2" name="衰退·phase2·阶段分80" />
+    <bpmn:task id="P3" name="归档·phase3·阶段分95" />
+    <bpmn:task id="P4" name="销毁·phase4·阶段分100" />
+    <bpmn:task id="NOTE" name="平台字段life_cycle_phase_type五态·素材未编码回退边·综合评分=阶段30%+查询活跃25%+引用依赖20%+更新时间10%+存储成本15%" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_C1">
+    <bpmndi:BPMNPlane id="BPMNPlane_C1" bpmnElement="C1">
+      <bpmndi:BPMNShape id="P1_di" bpmnElement="P1" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="318" height="1068" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L0_di" bpmnElement="L0" isHorizontal="true">
+        <dc:Bounds x="60" y="30" width="228" height="504" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L1_di" bpmnElement="L1" isHorizontal="true">
+        <dc:Bounds x="60" y="534" width="228" height="504" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="R0_di" bpmnElement="R0">
+        <dc:Bounds x="124" y="54" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="R1N_di" bpmnElement="R1N">
+        <dc:Bounds x="124" y="148" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="R2N_di" bpmnElement="R2N">
+        <dc:Bounds x="124" y="242" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="R3N_di" bpmnElement="R3N">
+        <dc:Bounds x="124" y="336" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="R4N_di" bpmnElement="R4N">
+        <dc:Bounds x="124" y="430" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P0_di" bpmnElement="P0">
+        <dc:Bounds x="124" y="558" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_di" bpmnElement="P2">
+        <dc:Bounds x="124" y="652" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P3_di" bpmnElement="P3">
+        <dc:Bounds x="124" y="746" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P4_di" bpmnElement="P4">
+        <dc:Bounds x="124" y="840" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NOTE_di" bpmnElement="NOTE">
+        <dc:Bounds x="124" y="934" width="100" height="80" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

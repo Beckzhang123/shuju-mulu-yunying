@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="Defs_sm" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="C1">
+    <bpmn:participant id="P1" name="指标状态机（附图）" processRef="PR1" />
+  </bpmn:collaboration>
+  <bpmn:process id="PR1" isExecutable="false">
+    <bpmn:laneSet id="LS1">
+      <bpmn:lane id="L0" name="① 域推进对接人">
+        <bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L1" name="② 数据Owner">
+        <bpmn:flowNodeRef>T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="L2" name="③ 指标目录系统">
+        <bpmn:flowNodeRef>ST</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RV</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>UP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DN</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DP</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NOTE</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:task id="T1" name="提交变更申请·指标进入流程" />
+    <bpmn:task id="T2" name="审批通过 ▲KCP·本域单签/跨域双签" />
+    <bpmn:task id="T3" name="下架审批通过·须提供4类下架原因" />
+    <bpmn:task id="ST" name="草稿·尚未提交审核" />
+    <bpmn:task id="RV" name="审核中·正在流程中" />
+    <bpmn:task id="UP" name="已上架·唯一处理状态" />
+    <bpmn:task id="DN" name="已下架·已退出目录" />
+    <bpmn:task id="DP" name="已停用·因其他原因停用" />
+    <bpmn:task id="NOTE" name="校验范围注记·仅已上架可处理下架校验·其余状态均不在校验范围" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_C1">
+    <bpmndi:BPMNPlane id="BPMNPlane_C1" bpmnElement="C1">
+      <bpmndi:BPMNShape id="P1_di" bpmnElement="P1" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="318" height="1030" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L0_di" bpmnElement="L0" isHorizontal="true">
+        <dc:Bounds x="60" y="30" width="228" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L1_di" bpmnElement="L1" isHorizontal="true">
+        <dc:Bounds x="60" y="180" width="228" height="222" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="L2_di" bpmnElement="L2" isHorizontal="true">
+        <dc:Bounds x="60" y="402" width="228" height="598" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T1_di" bpmnElement="T1">
+        <dc:Bounds x="124" y="65" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T2_di" bpmnElement="T2">
+        <dc:Bounds x="124" y="204" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T3_di" bpmnElement="T3">
+        <dc:Bounds x="124" y="298" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ST_di" bpmnElement="ST">
+        <dc:Bounds x="124" y="426" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="RV_di" bpmnElement="RV">
+        <dc:Bounds x="124" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="UP_di" bpmnElement="UP">
+        <dc:Bounds x="124" y="614" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DN_di" bpmnElement="DN">
+        <dc:Bounds x="124" y="708" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DP_di" bpmnElement="DP">
+        <dc:Bounds x="124" y="802" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NOTE_di" bpmnElement="NOTE">
+        <dc:Bounds x="124" y="896" width="100" height="80" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_D3" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collab_1">
+    <bpmn:participant id="Pool_1" name="四层新增事实表建设" processRef="Proc_1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_1" isExecutable="false">
+    <bpmn:laneSet id="LS_1">
+      <bpmn:lane id="Lane_0" name="数据开发工程师">
+        <bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>D2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="AI 助手">
+        <bpmn:flowNodeRef>A1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>D1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A8</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="业务需求方">
+        <bpmn:flowNodeRef>A1b</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="数据标准服务">
+        <bpmn:flowNodeRef>A6</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S1" name="发起事实表建模请求并提供需求信息（最小化输入 4 项：层级/主题/来源表/业务过程）">
+      <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:outgoing>SF1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="A1" name="步骤1 按层识别业务定义（DWD 业务过程/数据来源系统/数据域；DWS 汇总粒度定义；DWT 数据主题定义；ADS 业务场景分析）">
+      <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:incoming>SF1</bpmn:incoming>
+      <bpmn:outgoing>SF2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="D1" name="判定建设层级是否为 ADS">
+      <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:incoming>SF2</bpmn:incoming>
+      <bpmn:outgoing>SF3</bpmn:outgoing>
+      <bpmn:outgoing>SF4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="A1b" name="确认数据需求与指标口径（仅 ADS 层步骤1）">
+      <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:incoming>SF3</bpmn:incoming>
+      <bpmn:outgoing>SF5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A2" name="步骤2 需求收集（各层差异化必填项：来源 ODS/DWD/DWS 表、度量、维度外键、退化维度、分区粒度）+BP-0 确认后方可进入步骤3">
+      <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:incoming>SF4</bpmn:incoming>
+      <bpmn:incoming>SF5</bpmn:incoming>
+      <bpmn:outgoing>SF6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A3" name="步骤3 生成表名（模板 dwd_{主题简写}_{数据来源}_{业务过程}_{分区后缀}，查词根速查表，长度不超过 40 字符；调 T1）">
+      <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:incoming>SF6</bpmn:incoming>
+      <bpmn:outgoing>SF7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A4" name="步骤4 设计字段七组顺序（主键→退化维度→维度外键→度量→属性→时间→技术；DWT 加 act_type 业务类型标识；调 T2）">
+      <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:incoming>SF7</bpmn:incoming>
+      <bpmn:outgoing>SF8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A5" name="步骤5 层级差异化设计（DWD 数据修剪仅保留外键不冗余属性+BP-1 确认；DWS 代理键转换 LEFT JOIN dim 表；DWT 跨 DWS 表 UNION ALL 整合；ADS 冗余属性设计）">
+      <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:incoming>SF8</bpmn:incoming>
+      <bpmn:outgoing>SF9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:serviceTask id="A6" name="步骤6 生成 DDL+自动执行命名检查（调 B1，输出合规字段数/需修正字段数/违规清单四列）+BP-2 DDL 确认">
+      <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:incoming>SF9</bpmn:incoming>
+      <bpmn:outgoing>SF10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="D2" name="判定命名检查是否有违规">
+      <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:incoming>SF10</bpmn:incoming>
+      <bpmn:outgoing>SF11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="A7" name="步骤7 生成 DML（INSERT OVERWRITE+主键非空+度量校验 qty&#62;=0/amt&#62;=0+DISTRIBUTE BY+数据质量检查 SQL 四项：主键唯一/维度外键完整/度量合理/数据量对比 ODS）">
+      <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:incoming>SF11</bpmn:incoming>
+      <bpmn:outgoing>SF12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A8" name="步骤8 输出三件套（对话输出→询问保存→用户确认→Write 保存）+BP-3 文档询问后方可结束">
+      <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:incoming>SF12</bpmn:incoming>
+      <bpmn:outgoing>SF13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="E1" name="事实表建设交付完成（脚本执行上线环节不在本技能内）">
+      <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:incoming>SF13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />
+    <bpmn:sequenceFlow id="SF2" sourceRef="A1" targetRef="D1" />
+    <bpmn:sequenceFlow id="SF3" sourceRef="D1" targetRef="A1b" />
+    <bpmn:sequenceFlow id="SF4" sourceRef="D1" targetRef="A2" />
+    <bpmn:sequenceFlow id="SF5" sourceRef="A1b" targetRef="A2" />
+    <bpmn:sequenceFlow id="SF6" sourceRef="A2" targetRef="A3" />
+    <bpmn:sequenceFlow id="SF7" sourceRef="A3" targetRef="A4" />
+    <bpmn:sequenceFlow id="SF8" sourceRef="A4" targetRef="A5" />
+    <bpmn:sequenceFlow id="SF9" sourceRef="A5" targetRef="A6" />
+    <bpmn:sequenceFlow id="SF10" sourceRef="A6" targetRef="D2" />
+    <bpmn:sequenceFlow id="SF11" sourceRef="D2" targetRef="A7" />
+    <bpmn:sequenceFlow id="SF12" sourceRef="A7" targetRef="A8" />
+    <bpmn:sequenceFlow id="SF13" sourceRef="A8" targetRef="E1" />
+    <bpmn:group id="Phase_G1" categoryValueRef="PhaseCatV_1" />
+    <bpmn:group id="Phase_G2" categoryValueRef="PhaseCatV_2" />
+    <bpmn:group id="Phase_G3" categoryValueRef="PhaseCatV_3" />
+    <bpmn:group id="Phase_G4" categoryValueRef="PhaseCatV_4" />
+  </bpmn:process>
+  <bpmn:category id="PhaseCat_1">
+    <bpmn:categoryValue id="PhaseCatV_1" value="受理与发起" />
+  </bpmn:category>
+  <bpmn:category id="PhaseCat_2">
+    <bpmn:categoryValue id="PhaseCatV_2" value="执行与流转" />
+  </bpmn:category>
+  <bpmn:category id="PhaseCat_3">
+    <bpmn:categoryValue id="PhaseCatV_3" value="判定与复核" />
+  </bpmn:category>
+  <bpmn:category id="PhaseCat_4">
+    <bpmn:categoryValue id="PhaseCatV_4" value="交付与收尾" />
+  </bpmn:category>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Collab_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_Collab_1" bpmnElement="Collab_1">
+      <bpmndi:BPMNShape id="Pool_1_di" bpmnElement="Pool_1" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="1020" height="826" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="60" y="30" width="930" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="60" y="180" width="930" height="316" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true">
+        <dc:Bounds x="60" y="496" width="930" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true">
+        <dc:Bounds x="60" y="646" width="930" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S1_di" bpmnElement="S1">
+        <dc:Bounds x="156" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1">
+        <dc:Bounds x="124" y="266" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D1_di" bpmnElement="D1">
+        <dc:Bounds x="149" y="360" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1b_di" bpmnElement="A1b">
+        <dc:Bounds x="358" y="531" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A2_di" bpmnElement="A2">
+        <dc:Bounds x="358" y="204" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A3_di" bpmnElement="A3">
+        <dc:Bounds x="358" y="298" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A4_di" bpmnElement="A4">
+        <dc:Bounds x="358" y="392" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A5_di" bpmnElement="A5">
+        <dc:Bounds x="592" y="298" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A6_di" bpmnElement="A6">
+        <dc:Bounds x="592" y="681" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D2_di" bpmnElement="D2">
+        <dc:Bounds x="617" y="80" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A7_di" bpmnElement="A7">
+        <dc:Bounds x="826" y="251" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A8_di" bpmnElement="A8">
+        <dc:Bounds x="826" y="345" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E1_di" bpmnElement="E1">
+        <dc:Bounds x="858" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Phase_G1_di" bpmnElement="Phase_G1">
+        <dc:Bounds x="80" y="30" width="188" height="766" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Phase_G2_di" bpmnElement="Phase_G2">
+        <dc:Bounds x="314" y="30" width="188" height="766" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Phase_G3_di" bpmnElement="Phase_G3">
+        <dc:Bounds x="548" y="30" width="188" height="766" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Phase_G4_di" bpmnElement="Phase_G4">
+        <dc:Bounds x="782" y="30" width="188" height="766" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF1_di" bpmnElement="SF1">
+        <di:waypoint x="174" y="123" />
+        <di:waypoint x="174" y="266" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF2_di" bpmnElement="SF2">
+        <di:waypoint x="174" y="346" />
+        <di:waypoint x="174" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF3_di" bpmnElement="SF3">
+        <di:waypoint x="199" y="385" />
+        <di:waypoint x="279" y="385" />
+        <di:waypoint x="279" y="571" />
+        <di:waypoint x="358" y="571" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF4_di" bpmnElement="SF4">
+        <di:waypoint x="199" y="385" />
+        <di:waypoint x="279" y="385" />
+        <di:waypoint x="279" y="244" />
+        <di:waypoint x="358" y="244" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF5_di" bpmnElement="SF5">
+        <di:waypoint x="358" y="571" />
+        <di:waypoint x="344" y="571" />
+        <di:waypoint x="344" y="244" />
+        <di:waypoint x="358" y="244" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF6_di" bpmnElement="SF6">
+        <di:waypoint x="408" y="284" />
+        <di:waypoint x="408" y="298" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF7_di" bpmnElement="SF7">
+        <di:waypoint x="408" y="378" />
+        <di:waypoint x="408" y="392" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF8_di" bpmnElement="SF8">
+        <di:waypoint x="458" y="432" />
+        <di:waypoint x="525" y="432" />
+        <di:waypoint x="525" y="338" />
+        <di:waypoint x="592" y="338" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF9_di" bpmnElement="SF9">
+        <di:waypoint x="642" y="378" />
+        <di:waypoint x="642" y="681" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF10_di" bpmnElement="SF10">
+        <di:waypoint x="592" y="721" />
+        <di:waypoint x="569" y="721" />
+        <di:waypoint x="569" y="105" />
+        <di:waypoint x="617" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF11_di" bpmnElement="SF11">
+        <di:waypoint x="667" y="105" />
+        <di:waypoint x="747" y="105" />
+        <di:waypoint x="747" y="291" />
+        <di:waypoint x="826" y="291" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF12_di" bpmnElement="SF12">
+        <di:waypoint x="876" y="331" />
+        <di:waypoint x="876" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF13_di" bpmnElement="SF13">
+        <di:waypoint x="826" y="385" />
+        <di:waypoint x="812" y="385" />
+        <di:waypoint x="812" y="105" />
+        <di:waypoint x="858" y="105" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
