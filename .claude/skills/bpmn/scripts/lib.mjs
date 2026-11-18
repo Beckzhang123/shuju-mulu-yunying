@@ -694,13 +694,51 @@ function stripGeneratedPhases(defs, proc) {
   if (defs.rootElements) defs.rootElements = defs.rootElements.filter((r) => !isGen(r.id));
 }
 
-function orthoWaypoints(moddle, a, b) {
-  const P = (x, y) => moddle.create('dc:Point', { x, y });
-  const ay = a.y + a.height / 2, by = b.y + b.height / 2;
-  const ax = a.x + a.width, bx = b.x;
-  if (Math.abs(ay - by) < 1) return [P(ax, ay), P(bx, by)];
-  const midX = Math.round((ax + bx) / 2);
-  return [P(ax, ay), P(midX, ay), P(midX, by), P(bx, by)];
+// Position-aware orthogonal edge router for lane/matrix layouts. Picks a route
+// from the relative position of source (a) and target (b), checking candidate
+// segments against obstacle node bounds so arrows never cut through nodes:
+//   1. straight above/below with x overlap, gap clear  -> straight vertical
+//   2. target starts right of source                   -> mid-x elbow
+//   3. same column / diagonal (x ranges overlap or back left) -> left gutter
+//      between phase columns, in through the target's left edge
+//   4. fallback (far backward loop)                     -> channel below every
+//      shape, up into the target's bottom - reads as a rework loop
+// `jig` staggers parallel gutter/channel lines a few px apart per edge.
+function routeEdge(moddle, a, b, obstacles, jig = 0) {
+  const P = (x, y) => moddle.create('dc:Point', { x: Math.round(x), y: Math.round(y) });
+  const aR = a.x + a.width, bR = b.x + b.width;
+  const aBot = a.y + a.height, bBot = b.y + b.height;
+  const aCx = (a.x + aR) / 2, bCx = (b.x + bR) / 2;
+  const aCy = a.y + a.height / 2, bCy = b.y + b.height / 2;
+  const others = (obstacles || []).filter((o) => o !== a && o !== b);
+  const segClear = (x0, y0, x1, y1) => {
+    const loX = Math.min(x0, x1), hiX = Math.max(x0, x1), loY = Math.min(y0, y1), hiY = Math.max(y0, y1);
+    return !others.some((r) => loX < r.x + r.width - 1 && hiX > r.x + 1 && loY < r.y + r.height - 1 && hiY > r.y + 1);
+  };
+  const xOverlap = Math.min(aR, bR) - Math.max(a.x, b.x);
+
+  // 1) directly above/below with x overlap, vertical gap clear of other nodes
+  if (xOverlap > 24) {
+    const cx = (Math.max(a.x, b.x) + Math.min(aR, bR)) / 2;
+    if (b.y >= aBot - 2 && segClear(cx, aBot, cx, b.y)) return [P(cx, aBot), P(cx, b.y)];
+    if (a.y >= bBot - 2 && segClear(cx, a.y, cx, bBot)) return [P(cx, a.y), P(cx, bBot)];
+  }
+  // 2) forward: right edge -> mid-x elbow -> left edge
+  if (b.x >= aR - 2) {
+    if (Math.abs(aCy - bCy) < 1) return [P(aR, aCy), P(b.x, bCy)];
+    const midX = (aR + b.x) / 2;
+    if (segClear(midX, Math.min(aCy, bCy), midX, Math.max(aCy, bCy)))
+      return [P(aR, aCy), P(midX, aCy), P(midX, bCy), P(b.x, bCy)];
+  }
+  // 3) same-column / diagonal: left gutter between columns, into target's left edge
+  if (xOverlap > 0 || b.x < aR) {
+    const gx = Math.min(a.x, b.x) - 14 - (jig % 4) * 9;
+    if (gx > 4 && segClear(gx, Math.min(aCy, bCy), gx, Math.max(aCy, bCy)))
+      return [P(a.x, aCy), P(gx, aCy), P(gx, bCy), P(b.x, bCy)];
+  }
+  // 4) backward loop: channel below every shape, up into the target's bottom
+  const chY = Math.max(aBot, bBot, ...others.map((r) => r.y + r.height)) + 28 + (jig % 4) * 9;
+  return [P(aCx, aBot), P(aCx, chY), P(bCx, chY), P(bCx, bBot)];
 }
 
 // Take bpmn-auto-layout's horizontal placement (x positions) and re-stack the
@@ -781,6 +819,9 @@ async function generateLanedLayout(semXml, layoutProcess) {
     addShapeAbs(fm, plane, elemById.get(lane.id), { x: LANE_LABEL_W, y: bandTop.get(lane.id), width: laneW, height: laneHeight.get(lane.id) }, false, true);
   });
 
+  // final placements (matrix coordinates) - the edge router must anchor to
+  // THESE, never to the raw bpmn-auto-layout base positions
+  const placed = new Map();
   if (columns.size) {
     // matrix placement: x = phase column, y = lane band; stack per (lane, phase) cell
     for (const [k, list] of cells) {
@@ -793,7 +834,9 @@ async function generateLanedLayout(semXml, layoutProcess) {
       for (const s of list) {
         const el = elemById.get(s.id);
         if (!el) continue;
-        addShapeAbs(fm, plane, el, { x: Math.round(col.x + (col.w - s.width) / 2), y: Math.round(y), width: s.width, height: s.height }, s.isExpanded);
+        const bx = Math.round(col.x + (col.w - s.width) / 2), by = Math.round(y);
+        addShapeAbs(fm, plane, el, { x: bx, y: by, width: s.width, height: s.height }, s.isExpanded);
+        placed.set(s.id, { id: s.id, x: bx, y: by, width: s.width, height: s.height });
         y += s.height + CELL_GAP;
       }
     }
@@ -813,16 +856,18 @@ async function generateLanedLayout(semXml, layoutProcess) {
       const el = elemById.get(s.id);
       if (!el) continue;
       const top = bandTop.has(laneOfNode.get(s.id)) ? bandTop.get(laneOfNode.get(s.id)) : 0;
-      addShapeAbs(fm, plane, el, { x: s.x + dx, y: top + (laneHeight.get(laneOfNode.get(s.id)) - s.height) / 2, width: s.width, height: s.height }, s.isExpanded);
+      const bx = Math.round(s.x + dx), by = Math.round(top + (laneHeight.get(laneOfNode.get(s.id)) - s.height) / 2);
+      addShapeAbs(fm, plane, el, { x: bx, y: by, width: s.width, height: s.height }, s.isExpanded);
+      placed.set(s.id, { id: s.id, x: bx, y: by, width: s.width, height: s.height });
     }
   }
 
-  const boundsIn = (id) => { const sh = plane.planeElement.find((pe) => pe.bpmnElement && pe.bpmnElement.id === id && pe.bounds); return sh ? sh.bounds : null; };
+  let jig = 0;
   for (const fe of proc.flowElements || []) {
     if (shortType(fe) !== 'SequenceFlow') continue;
-    const a = boundsIn(fe.sourceRef && fe.sourceRef.id);
-    const b = boundsIn(fe.targetRef && fe.targetRef.id);
-    if (a && b) plane.planeElement.push(fm.create('bpmndi:BPMNEdge', { id: fe.id + '_di', bpmnElement: fe, waypoint: orthoWaypoints(fm, a, b) }));
+    const a = placed.get(fe.sourceRef && fe.sourceRef.id);
+    const b = placed.get(fe.targetRef && fe.targetRef.id);
+    if (a && b) plane.planeElement.push(fm.create('bpmndi:BPMNEdge', { id: fe.id + '_di', bpmnElement: fe, waypoint: routeEdge(fm, a, b, [...placed.values()], jig++) }));
   }
 
   const { xml } = await fm.toXML(defs, { format: true });
@@ -959,12 +1004,33 @@ function placeRightmost(moddle, plane, el) {
   makeShape(moddle, plane, el, maxRight + GAP, 30, width, height);
 }
 
+// Plain node rectangles on a plane, for obstacle-aware routing outside the
+// lane layout (resync paths, artifact edges). allRectsOn also admits text
+// annotations so association edges can anchor on them; nodeRectsOn (routing
+// obstacles) keeps annotations out.
+const shapeRectsOn = (plane, exclude) => (plane.planeElement || [])
+  .filter((pe) => localName(pe) === 'BPMNShape' && pe.bounds && pe.bpmnElement)
+  .filter((pe) => !(exclude || []).includes(shortType(pe.bpmnElement)))
+  .map((pe) => ({ id: pe.bpmnElement.id, x: pe.bounds.x, y: pe.bounds.y, width: pe.bounds.width, height: pe.bounds.height }));
+const nodeRectsOn = (plane) => shapeRectsOn(plane, ['Lane', 'Participant', 'Group', 'TextAnnotation']);
+
 function addEdge(moddle, plane, flow) {
-  const s = boundsOf(plane, flow.sourceRef && flow.sourceRef.id);
-  const t = boundsOf(plane, flow.targetRef && flow.targetRef.id);
-  if (!s || !t) return; // an endpoint isn't on this plane; leave it for a modeler
-  const edge = moddle.create('bpmndi:BPMNEdge', { id: flow.id + '_di', bpmnElement: flow, waypoint: orthoWaypoints(moddle, s, t) });
+  const rects = nodeRectsOn(plane);
+  const a = rects.find((r) => r.id === (flow.sourceRef && flow.sourceRef.id));
+  const b = rects.find((r) => r.id === (flow.targetRef && flow.targetRef.id));
+  if (!a || !b) return; // an endpoint isn't on this plane; leave it for a modeler
+  const edge = moddle.create('bpmndi:BPMNEdge', { id: flow.id + '_di', bpmnElement: flow, waypoint: routeEdge(moddle, a, b, rects) });
   (plane.planeElement || (plane.planeElement = [])).push(edge);
+}
+
+// Minimal bounds-only elbow (no obstacle context available) - fallback path.
+function orthoWaypointsSimple(moddle, a, b) {
+  const P = (x, y) => moddle.create('dc:Point', { x: Math.round(x), y: Math.round(y) });
+  const aCy = a.y + a.height / 2, bCy = b.y + b.height / 2;
+  const ax = a.x + a.width, bx = b.x;
+  if (Math.abs(aCy - bCy) < 1) return [P(ax, aCy), P(bx, bCy)];
+  const midX = (ax + bx) / 2;
+  return [P(ax, aCy), P(midX, aCy), P(midX, bCy), P(bx, bCy)];
 }
 
 const pointNearBounds = (p, b, tol = 12) =>
@@ -986,7 +1052,12 @@ function rerouteStaleEdges(defs, moddle) {
       if (!s || !t) continue;
       const wp = pe.waypoint || [];
       const ok = wp.length >= 2 && pointNearBounds(wp[0], s) && pointNearBounds(wp[wp.length - 1], t);
-      if (!ok) pe.waypoint = orthoWaypoints(moddle, s, t);
+      if (!ok) {
+        const rects = nodeRectsOn(plane);
+        const ra = rects.find((r) => r.id === (pe.bpmnElement.sourceRef && pe.bpmnElement.sourceRef.id));
+        const rb = rects.find((r) => r.id === (pe.bpmnElement.targetRef && pe.bpmnElement.targetRef.id));
+        pe.waypoint = (ra && rb) ? routeEdge(moddle, ra, rb, rects) : orthoWaypointsSimple(moddle, s, t);
+      }
     }
   }
 }
@@ -1078,10 +1149,11 @@ export async function validateModel(xml) {
 // --- Data objects, text annotations, associations (auto-layout draws none) ---
 
 function addArtifactEdge(moddle, plane, el, srcId, tgtId) {
-  const a = boundsOf(plane, srcId);
-  const b = boundsOf(plane, tgtId);
+  const rects = shapeRectsOn(plane, ['Lane', 'Participant', 'Group']);
+  const a = rects.find((r) => r.id === srcId);
+  const b = rects.find((r) => r.id === tgtId);
   if (!a || !b) return;
-  plane.planeElement.push(moddle.create('bpmndi:BPMNEdge', { id: el.id + '_di', bpmnElement: el, waypoint: orthoWaypoints(moddle, a, b) }));
+  plane.planeElement.push(moddle.create('bpmndi:BPMNEdge', { id: el.id + '_di', bpmnElement: el, waypoint: routeEdge(moddle, a, b, rects) }));
 }
 
 function dataAnchor(container, dataId, plane) {
