@@ -18,42 +18,50 @@
         <bpmn:flowNodeRef>ENDR</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起项目权限查询或作业同步请求（提供 DAAS_USER/DAAS_PWD 环境变量）">
+    <bpmn:startEvent id="S1" name="S1·发起项目权限查询或作业同">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起项目权限查询或作业同步请求（提供 DAAS_USER/DAAS_PWD 环境变量）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:serviceTask id="A1" name="登录 IAM（取 RSA 公钥 → 查询串按每 60 字节切片 PKCS#1 v1.5 加密 → POST /oauth/token；Token 只在内存不落盘，进程退出即失效）">
+    <bpmn:serviceTask id="A1" name="A1·登录 IAM">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:登录 IAM（取 RSA 公钥 → 查询串按每 60 字节切片 PKCS#1 v1.5 加密 → POST /oauth/token；Token 只在内存不落盘，进程退出即失效）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="A0" name="拉取当前账号项目权限列表（GET /deepexi-daas-security/api/v1/projects；v2.3 修复：项目列表在 payload.content 字段下）">
+    <bpmn:serviceTask id="A0" name="A0·拉取当前账号项目权限列表">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:拉取当前账号项目权限列表（GET /deepexi-daas-security/api/v1/projects；v2.3 修复：项目列表在 payload.content 字段下）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D1" name="执行 IAM 用户级权限闸门比对">
+    <bpmn:exclusiveGateway id="D1" name="D1·执行 IAM 用户级权限闸门？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:执行 IAM 用户级权限闸门比对</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="A2" name="OpenAPI 分页拉取作业（limit=1000 offset=N 循环直到返回行数＜1000；解析 job_content 抽 sqlContent 作文件正文）">
+    <bpmn:serviceTask id="A2" name="A2·OpenAPI 分页拉取">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:OpenAPI 分页拉取作业（limit=1000 offset=N 循环直到返回行数＜1000；解析 job_content 抽 sqlContent 作文件正文）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:task id="A3" name="清洗路径并落盘（非法字符 / \ : * ? &#34; &#60; &#62; | 替换 _；同名冲突自动加 __dupN；作业类型映射后缀：2/3/10/12→.sql、7/17/19→.json、8→.sh、9→.py、其他→unknown/.sql）">
+    <bpmn:task id="A3" name="A3·清洗路径并落盘">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:清洗路径并落盘（非法字符 / \ : * ? " &lt; &gt; | 替换 _；同名冲突自动加 __dupN；作业类型映射后缀：2/3/10/12→.sql、7/17/19→.json、8→.sh、9→.py、其他→unknown/.sql）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="END" name="交付本地脚本目录（默认 ./output，已 gitignore）">
+    <bpmn:endEvent id="END" name="END·交付本地脚本目录">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:交付本地脚本目录（默认 ./output，已 gitignore）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="ENDR" name="拒绝同步并输出可访问项目清单">
+    <bpmn:endEvent id="ENDR" name="ENDR·拒绝同步并输出可访问项目">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:拒绝同步并输出可访问项目清单</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

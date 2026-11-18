@@ -34,84 +34,96 @@
         <bpmn:flowNodeRef>A3</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="提交指标目录变更申请(新增/修改/下架)">
+    <bpmn:startEvent id="S1" name="S1·提交指标目录变更申请">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提交指标目录变更申请(新增/修改/下架)</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:serviceTask id="A1" name="执行前置校验(新增4阶段校验/修改5阶段合规审查/下架5阶段影响分析)">
+    <bpmn:serviceTask id="A1" name="A1·执行前置校验">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:执行前置校验(新增4阶段校验/修改5阶段合规审查/下架5阶段影响分析)</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D1" name="判定校验门禁">
+    <bpmn:exclusiveGateway id="D1" name="D1·校验门禁？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定校验门禁</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="AF" name="按建议修正版修改后重新提交">
+    <bpmn:task id="AF" name="AF·按建议修正版修改后重新提">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:按建议修正版修改后重新提交</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:incoming>SF14</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="复核AI报告+补充人工判断后提交审批">
+    <bpmn:task id="A2" name="A2·复核AI报告+补充人工判">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:复核AI报告+补充人工判断后提交审批</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定本域或跨域审批">
+    <bpmn:exclusiveGateway id="D2" name="D2·本域或跨域审批？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定本域或跨域审批</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="AP1" name="源域审批(推进负责人抄送)">
+    <bpmn:exclusiveGateway id="AP1" name="AP1·源域审批？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:源域审批(推进负责人抄送)</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
       <bpmn:outgoing>SF9</bpmn:outgoing>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="D3" name="判定源域意见(仅跨域经过)">
+    <bpmn:exclusiveGateway id="D3" name="D3·源域意见？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:判定源域意见(仅跨域经过)</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="AP2" name="受影响域第二签(跨域双签)">
+    <bpmn:exclusiveGateway id="AP2" name="AP2·受影响域第二签？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:受影响域第二签(跨域双签)</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="SY1" name="目录自动更新(状态流转见附图G2s)">
+    <bpmn:serviceTask id="SY1" name="SY1·目录自动更新">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:目录自动更新(状态流转见附图G2s)</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF15</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:task id="A3" name="跟踪变更落地">
+    <bpmn:task id="A3" name="A3·跟踪变更落地">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
       <bpmn:incoming>SF17</bpmn:incoming>
       <bpmn:outgoing>SF16</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="指标目录变更完成">
+    <bpmn:endEvent id="E1" name="E1·指标目录变更完成">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
       <bpmn:incoming>SF16</bpmn:incoming>
       <bpmn:incoming>SF18</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:exclusiveGateway id="GX_SY1" name="目录自动更新(状？">
+    <bpmn:exclusiveGateway id="GX_SY1" name="GX_SY1·目录自动更新？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:目录自动更新(状？</bpmn:documentation>
       <bpmn:incoming>SF15</bpmn:incoming>
       <bpmn:incoming>SF19</bpmn:incoming>
       <bpmn:outgoing>SF17</bpmn:outgoing>
       <bpmn:outgoing>SF18</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:startEvent id="TS_GX_SY1" name="定时触发：目录自动更新(状？">
+    <bpmn:startEvent id="TS_GX_SY1" name="TS_GX_SY1·定时触发：目录自动更新">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:定时触发：目录自动更新(状？</bpmn:documentation>
       <bpmn:outgoing>SF19</bpmn:outgoing>
       <bpmn:timerEventDefinition id="Td_TS_GX_SY1" />
     </bpmn:startEvent>

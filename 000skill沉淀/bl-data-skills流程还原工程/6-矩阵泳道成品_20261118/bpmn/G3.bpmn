@@ -25,67 +25,78 @@
         <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="提出挂载需求并填写输入模板">
+    <bpmn:startEvent id="S1" name="S1·提出挂载需求并填写输入模">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提出挂载需求并填写输入模板</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="D0" name="判定操作场景">
+    <bpmn:exclusiveGateway id="D0" name="D0·操作场景？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定操作场景</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A1" name="推断L1/L2归属">
+    <bpmn:task id="A1" name="A1·推断L1">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:推断L1/L2归属</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="匹配或新建L4">
+    <bpmn:task id="A2" name="A2·匹配或新建L4">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定L4匹配置信度">
+    <bpmn:exclusiveGateway id="D1" name="D1·L4匹配置信度？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定L4匹配置信度</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A3" name="逐字段映射L5(未匹配标需新增)">
+    <bpmn:task id="A3" name="A3·逐字段映射L5">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:逐字段映射L5(未匹配标需新增)</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="执行质量检查8项">
+    <bpmn:task id="A4" name="A4·执行质量检查8项">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="输出3-Sheet推荐报告+人工确认清单">
+    <bpmn:task id="A5" name="A5·输出3-Sheet推荐报">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:输出3-Sheet推荐报告+人工确认清单</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="AP1" name="审核确认挂载结果">
+    <bpmn:exclusiveGateway id="AP1" name="AP1·审核确认挂载结果？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:审核确认挂载结果</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A6" name="回写数据目录Excel(关联数据表/关闭安字段列)">
+    <bpmn:task id="A6" name="A6·回写数据目录Excel">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:回写数据目录Excel(关联数据表/关闭安字段列)</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="挂载完成流转下游(敏感识别→分类分级→枚举贯标)">
+    <bpmn:endEvent id="E1" name="E1·挂载完成流转下游">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:挂载完成流转下游(敏感识别→分类分级→枚举贯标)</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:task id="A7" name="执行旧表替换(搜旧表L5关联行→改关联表名→逐字段更新→增删差异行)">
+    <bpmn:task id="A7" name="A7·执行旧表替换">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:执行旧表替换(搜旧表L5关联行→改关联表名→逐字段更新→增删差异行)</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E2" name="旧表挂载关系被新表覆盖(差异人工核对人【待确认】)">
+    <bpmn:endEvent id="E2" name="E2·旧表挂载关系被新表覆盖">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:旧表挂载关系被新表覆盖(差异人工核对人【待确认】)</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="D0" />

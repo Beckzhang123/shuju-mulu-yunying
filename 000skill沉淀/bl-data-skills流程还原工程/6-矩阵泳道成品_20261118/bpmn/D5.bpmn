@@ -30,74 +30,87 @@
         <bpmn:flowNodeRef>A6</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起词根需求（新增：命名时发现无对应词根；修改：发现同义词冲突/含义变更/缩写不合理；废弃/评审：由数据资产组负责人触发）">
+    <bpmn:startEvent id="S1" name="S1·发起词根需求">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起词根需求（新增：命名时发现无对应词根；修改：发现同义词冲突/含义变更/缩写不合理；废弃/评审：由数据资产组负责人触发）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="检索现有词根库（新增流程强制前置自查）">
+    <bpmn:task id="A1" name="A1·检索现有词根库">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:检索现有词根库（新增流程强制前置自查）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定词根是否已存在">
+    <bpmn:exclusiveGateway id="D1" name="D1·词根是否已存在？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定词根是否已存在</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A2" name="提交词根新增申请表（含业务含义/英文词根/缩写/适用场景/示例字段）">
+    <bpmn:task id="A2" name="A2·提交词根新增申请表">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:提交词根新增申请表（含业务含义/英文词根/缩写/适用场景/示例字段）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="A3" name="两级审批（1 级标准词根负责人审→2 级数据资产组负责人审；SLA：自申请提交之日起 2 个工作日内完成评审）">
+    <bpmn:exclusiveGateway id="A3" name="A3·两级审批？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:两级审批（1 级标准词根负责人审→2 级数据资产组负责人审；SLA：自申请提交之日起 2 个工作日内完成评审）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A4" name="录入词根字典（xlsx 为主、md 为衍生，xlsx 为权威数据源），自录入之日起新建/修改表字段必须使用新词根">
+    <bpmn:task id="A4" name="A4·录入词根字典">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:录入词根字典（xlsx 为主、md 为衍生，xlsx 为权威数据源），自录入之日起新建/修改表字段必须使用新词根</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定后续治理触发类型">
+    <bpmn:exclusiveGateway id="D2" name="D2·后续治理触发类型？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定后续治理触发类型</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
       <bpmn:outgoing>SF9</bpmn:outgoing>
       <bpmn:outgoing>SF10</bpmn:outgoing>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="执行词根修改（强制前置影响评估扫描存量使用→数据资产组评审+负责人确认→钉钉群通知相关方→1 个月过渡期新旧并用→存量字段按迭代替换）">
+    <bpmn:task id="A5" name="A5·执行词根修改">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:执行词根修改（强制前置影响评估扫描存量使用→数据资产组评审+负责人确认→钉钉群通知相关方→1 个月过渡期新旧并用→存量字段按迭代替换）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A6" name="扫描使用频率（元数据平台判废弃判据）">
+    <bpmn:serviceTask id="A6" name="A6·扫描使用频率">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:扫描使用频率（元数据平台判废弃判据）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D3" name="判定词根是否仍在使用">
+    <bpmn:exclusiveGateway id="D3" name="D3·词根是否仍在使用？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:判定词根是否仍在使用</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A7" name="主持季度评审六项内容（同义词消歧/新业务词根补充/废弃清理/规则合理性/文档一致性 xlsx 与 md 同步/校验规则更新），提前 1 周发送评审通知">
+    <bpmn:task id="A7" name="A7·主持季度评审六项内容">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:主持季度评审六项内容（同义词消歧/新业务词根补充/废弃清理/规则合理性/文档一致性 xlsx 与 md 同步/校验规则更新），提前 1 周发送评审通知</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF15</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="更新字典与文档+更新 YAML 校验规则+发布变更公告（邮件/企业微信）→相关方执行存量迁移">
+    <bpmn:task id="A8" name="A8·更新字典与文档+更新">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:更新字典与文档+更新 YAML 校验规则+发布变更公告（邮件/企业微信）→相关方执行存量迁移</bpmn:documentation>
       <bpmn:incoming>SF15</bpmn:incoming>
       <bpmn:outgoing>SF16</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E0" name="直接使用现有词根（流程结束）">
+    <bpmn:endEvent id="E0" name="E0·直接使用现有词根">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:直接使用现有词根（流程结束）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="E1" name="词根字典更新发布完成">
+    <bpmn:endEvent id="E1" name="E1·词根字典更新发布完成">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:incoming>SF12</bpmn:incoming>

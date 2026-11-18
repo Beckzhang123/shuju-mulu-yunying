@@ -25,74 +25,88 @@
       </bpmn:lane>
       <bpmn:lane id="Lane_2" name="DaaS 查询服务" />
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="下达校验指令并提供参数（缺省参数将按规则跳过对应步）">
+    <bpmn:startEvent id="S1" name="S1·下达校验指令并提供参数">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:下达校验指令并提供参数（缺省参数将按规则跳过对应步）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="Step0.2 对比输入契约并展示缺失影响（强制门禁：逐参数标注已提供/缺失/默认值；granularity 缺→Step2 跳过、etl_path 缺→M02/M03 跳过、join_keys 缺→Step5 命中率跳过）">
+    <bpmn:task id="A1" name="A1·对比输入契约并展示缺失影">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:Step0.2 对比输入契约并展示缺失影响（强制门禁：逐参数标注已提供/缺失/默认值；granularity 缺→Step2 跳过、etl_path 缺→M02/M03 跳过、join_keys 缺→Step5 命中率跳过）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="A2" name="Step0.3 等待用户确认锁定参数（回复确认/继续/开始锁定；补充→重新展示；跳过/全部默认→默认值锁定 start=当前-3 个月；取消→终止）">
+    <bpmn:exclusiveGateway id="A2" name="A2·等待用户确认锁定参数？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:Step0.3 等待用户确认锁定参数（回复确认/继续/开始锁定；补充→重新展示；跳过/全部默认→默认值锁定 start=当前-3 个月；取消→终止）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A3" name="Step0.4-0.5 获取表结构并校验参数（仅在确认后执行避免无效请求；granularity 字段不存在→WARN 回退让用户修正；etl_path 不可读→降级跳过）">
+    <bpmn:task id="A3" name="A3·获取表结构并校验参数">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:Step0.4-0.5 获取表结构并校验参数（仅在确认后执行避免无效请求；granularity 字段不存在→WARN 回退让用户修正；etl_path 不可读→降级跳过）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="Step1-2 校验数据量与粒度唯一性（空分区检测 ERROR；DQ_G01 按业务粒度 GROUP BY 后 COUNT(1) 必须=1，粒度未提供→跳过记 INFO）">
+    <bpmn:task id="A4" name="A4·校验数据量与粒度唯一性">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:Step1-2 校验数据量与粒度唯一性（空分区检测 ERROR；DQ_G01 按业务粒度 GROUP BY 后 COUNT(1) 必须=1，粒度未提供→跳过记 INFO）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定 Step2 粒度唯一性是否 ERROR（唯一返工环）">
+    <bpmn:exclusiveGateway id="D1" name="D1·粒度唯一性是否 ERROR？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定 Step2 粒度唯一性是否 ERROR（唯一返工环）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A6" name="Step3 字段完整性全量校验（强制锁定全量字段清单；覆盖率门禁四量相等：metadata=generated_sql=executed=report 字段数，任一不等→标 PARTIAL 不得 PASS；宽表分批：不超过 50 字段单条 SQL、51-150 分 2-5 批、大于 150 批次清单合并；七条禁止项禁抽样替代）">
+    <bpmn:task id="A6" name="A6·字段完整性全量校验">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:Step3 字段完整性全量校验（强制锁定全量字段清单；覆盖率门禁四量相等：metadata=generated_sql=executed=report 字段数，任一不等→标 PARTIAL 不得 PASS；宽表分批：不超过 50 字段单条 SQL、51-150 分 2-5 批、大于 150 批次清单合并；七条禁止项禁抽样替代）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="Step4-6 指标准确性+关联正确性+异常数据（M02 上游明细 SUM vs 下游汇总 SUM=ERROR；行数比值合理区间 0.8~1.2；日环比阈值±50%、周末节假日±100%；TOP10/BOTTOM10 极值抽样 WARN）">
+    <bpmn:task id="A7" name="A7·指标准确性+关联正确性+">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:Step4-6 指标准确性+关联正确性+异常数据（M02 上游明细 SUM vs 下游汇总 SUM=ERROR；行数比值合理区间 0.8~1.2；日环比阈值±50%、周末节假日±100%；TOP10/BOTTOM10 极值抽样 WARN）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="Step7 调度配置六查出清单（SCH01 任务名一致 ERROR/SCH02 上游依赖完整 ERROR/SCH03 依赖类型/SCH04 重试建议 5 次每 1 分钟/SCH05 时间窗口/SCH06 标准资源模板；输出清单供人工核对）">
+    <bpmn:task id="A8" name="A8·调度配置六查出清单">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:Step7 调度配置六查出清单（SCH01 任务名一致 ERROR/SCH02 上游依赖完整 ERROR/SCH03 依赖类型/SCH04 重试建议 5 次每 1 分钟/SCH05 时间窗口/SCH06 标准资源模板；输出清单供人工核对）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A9" name="人工核对平台实际调度配置（对照校验清单逐项确认）">
+    <bpmn:task id="A9" name="A9·人工核对平台实际调度配置">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:人工核对平台实际调度配置（对照校验清单逐项确认）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A10" name="Step8A 生成 DQ 持续监控规则（每表至少 6 条：主键非空 NULL=0/唯一性重复=0/准确性差异率小于 0.01%/一致性比值 0.8~1.2/合理性负值=0/及时性 etl_time 距当前小于 24h；P0 不过→告警+阻断下游）+Step8B 血缘影响校验（迭代模式必检，BL02 下游影响/BL04 删除字段=ERROR）">
+    <bpmn:task id="A10" name="A10·生成 DQ 持续监控规则">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:Step8A 生成 DQ 持续监控规则（每表至少 6 条：主键非空 NULL=0/唯一性重复=0/准确性差异率小于 0.01%/一致性比值 0.8~1.2/合理性负值=0/及时性 etl_time 距当前小于 24h；P0 不过→告警+阻断下游）+Step8B 血缘影响校验（迭代模式必检，BL02 下游影响/BL04 删除字段=ERROR）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定 ERROR 级校验项是否全部通过（上线放行门禁）">
+    <bpmn:exclusiveGateway id="D2" name="D2·ERROR 级校验项是否全部？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:判定 ERROR 级校验项是否全部通过（上线放行门禁）</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="EF" name="阻断上线（修复后重新校验）">
+    <bpmn:endEvent id="EF" name="EF·阻断上线">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:阻断上线（修复后重新校验）</bpmn:documentation>
       <bpmn:incoming>SF14</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="E1" name="校验通过上线（十章报告+监控规则交付）">
+    <bpmn:endEvent id="E1" name="E1·校验通过上线">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:校验通过上线（十章报告+监控规则交付）</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

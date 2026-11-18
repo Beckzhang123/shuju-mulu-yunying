@@ -26,77 +26,91 @@
         <bpmn:flowNodeRef>A5</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="填写指标/维度配置清单 Excel 并下达装配指令（单条或批量 batch）">
+    <bpmn:startEvent id="S1" name="S1·填写指标/维度配置清单">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:填写指标/维度配置清单 Excel 并下达装配指令（单条或批量 batch）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="D1" name="判定装配对象类型">
+    <bpmn:exclusiveGateway id="D1" name="D1·装配对象类型？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定装配对象类型</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="D2" name="判定指标标准库是否已有定义">
+    <bpmn:exclusiveGateway id="D2" name="D2·指标标准库是否已有定义？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定指标标准库是否已有定义</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A2" name="同步指标标准到项目空间（查标准 API 取 standardId/分类/类型，分类匹配不到自动创建；输出指标ID/标准ID/分类ID/BASIC或DERIVED）">
+    <bpmn:task id="A2" name="A2·同步指标标准到项目空间">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:同步指标标准到项目空间（查标准 API 取 standardId/分类/类型，分类匹配不到自动创建；输出指标ID/标准ID/分类ID/BASIC或DERIVED）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="批量创建自定义指标（名称查重：重名跳过不覆盖；分类缺失记失败；编码留空自动生成 8 位；类型默认 BASIC）">
+    <bpmn:task id="A3" name="A3·批量创建自定义指标">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:批量创建自定义指标（名称查重：重名跳过不覆盖；分类缺失记失败；编码留空自动生成 8 位；类型默认 BASIC）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D4" name="判定同步指标类型是否为衍生（DERIVED）">
+    <bpmn:exclusiveGateway id="D4" name="D4·同步指标类型是否为衍生？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定同步指标类型是否为衍生（DERIVED）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A4" name="配置基础指标加工规则（表达式三态解析 $MODEL 补全；数值类型条件必填：小数→小数位数 0-6 必填/整数→取整方式必填；中文聚合映射 SUM/AVG 等）">
+    <bpmn:task id="A4" name="A4·配置基础指标加工规则">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:配置基础指标加工规则（表达式三态解析 $MODEL 补全；数值类型条件必填：小数→小数位数 0-6 必填/整数→取整方式必填；中文聚合映射 SUM/AVG 等）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A5" name="指标中心平台自动发布指标（配置完成即自动触发无人工放行；版本号 DEVELOP/RELEASE 两态 minor 自增，版本冲突自动递增重试最多 20 次）">
+    <bpmn:serviceTask id="A5" name="A5·指标中心平台自动发布指标">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:指标中心平台自动发布指标（配置完成即自动触发无人工放行；版本号 DEVELOP/RELEASE 两态 minor 自增，版本冲突自动递增重试最多 20 次）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:task id="A6" name="配置衍生指标加工规则（中文名称转 $METRICS.code；同环比八种计算类型；类 SQL 过滤条件解析 restrictionRule；dry-run 预览只校验不执行）">
+    <bpmn:task id="A6" name="A6·配置衍生指标加工规则">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:配置衍生指标加工规则（中文名称转 $METRICS.code；同环比八种计算类型；类 SQL 过滤条件解析 restrictionRule；dry-run 预览只校验不执行）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D3" name="判定维度标准库是否已有定义">
+    <bpmn:exclusiveGateway id="D3" name="D3·维度标准库是否已有定义？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定维度标准库是否已有定义</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A7" name="同步维度标准一步到位（名称全半角字符标准化匹配→匹配/创建分类→查模型与字段→创建维度→发布，等价 create+config+publish 三动作）">
+    <bpmn:task id="A7" name="A7·同步维度标准一步到位">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:同步维度标准一步到位（名称全半角字符标准化匹配→匹配/创建分类→查模型与字段→创建维度→发布，等价 create+config+publish 三动作）</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF15</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="创建自定义维度（按清单查/建分类后创建，输出维度ID/分类ID）">
+    <bpmn:task id="A8" name="A8·创建自定义维度">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:创建自定义维度（按清单查/建分类后创建，输出维度ID/分类ID）</bpmn:documentation>
       <bpmn:incoming>SF14</bpmn:incoming>
       <bpmn:outgoing>SF16</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A9" name="配置维度加工规则并发布（维度→模型→字段三级 ID 链解析，任一断链即跳过；配置后发布为流程内固定动作）">
+    <bpmn:task id="A9" name="A9·配置维度加工规则并发布">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:配置维度加工规则并发布（维度→模型→字段三级 ID 链解析，任一断链即跳过；配置后发布为流程内固定动作）</bpmn:documentation>
       <bpmn:incoming>SF16</bpmn:incoming>
       <bpmn:outgoing>SF17</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="装配完成（结果 Excel 回写状态列+控制台统计）">
+    <bpmn:endEvent id="E1" name="E1·装配完成">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:装配完成（结果 Excel 回写状态列+控制台统计）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:incoming>SF15</bpmn:incoming>

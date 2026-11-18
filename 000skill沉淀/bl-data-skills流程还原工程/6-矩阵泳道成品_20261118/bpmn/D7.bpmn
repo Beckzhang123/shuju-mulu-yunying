@@ -23,64 +23,76 @@
         <bpmn:flowNodeRef>TS_GX_A3</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="下达四查指令并指定检查范围（项目级最常用，可达数千任务）">
+    <bpmn:startEvent id="S1" name="S1·下达四查指令并指定检查范">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:下达四查指令并指定检查范围（项目级最常用，可达数千任务）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="自动认证并解析项目空间 ID（调 deepexi-auth 取 Token；ID 相等优于名称相等优于后缀匹配，未匹配列出全部项目供修正）">
+    <bpmn:task id="A1" name="A1·自动认证并解析项目空间">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:自动认证并解析项目空间 ID（调 deepexi-auth 取 Token；ID 相等优于名称相等优于后缀匹配，未匹配列出全部项目供修正）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="查询任务树筛选 SparkSQL 任务并并发拉取 SQL 脚本（type=3 且非文件夹；默认 50/150 并发）+查询项目变量配置生成库名→层级映射">
+    <bpmn:task id="A2" name="A2·查询任务树筛选">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:查询任务树筛选 SparkSQL 任务并并发拉取 SQL 脚本（type=3 且非文件夹；默认 50/150 并发）+查询项目变量配置生成库名→层级映射</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="解析 SQL（移除注释避免误识别/提取 INSERT 目标表/提取库名/正则提取 FROM 与 JOIN 依赖表/过滤 CTE 临时表与自引用）">
+    <bpmn:task id="A3" name="A3·解析 SQL">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:解析 SQL（移除注释避免误识别/提取 INSERT 目标表/提取库名/正则提取 FROM 与 JOIN 依赖表/过滤 CTE 临时表与自引用）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="查一：判任务名与 INSERT 目标表一致（至少一个目标表名与任务名匹配；严重程度低）">
+    <bpmn:task id="A4" name="A4·查一：判任务名与">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:查一：判任务名与 INSERT 目标表一致（至少一个目标表名与任务名匹配；严重程度低）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="查二：判库名变量使用（核心原则：任何库名不允许硬编码，必须 ${变量} 格式；严重程度高）">
+    <bpmn:task id="A5" name="A5·查二：判库名变量使用">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:查二：判库名变量使用（核心原则：任何库名不允许硬编码，必须 ${变量} 格式；严重程度高）</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="查三：判跨层依赖合规（按分层依赖矩阵：DWD 禁依赖 DWS/DWT/ADS；DWS 禁依赖 ODS/STG/DWT/ADS；DWT 禁依赖 ODS/STG/DWD/ADS；ADS 禁依赖 ODS/STG/DWD 及其他项目 ADS；识别不出层级的库跳过不报；严重程度高）">
+    <bpmn:task id="A6" name="A6·查三：判跨层依赖合规">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:查三：判跨层依赖合规（按分层依赖矩阵：DWD 禁依赖 DWS/DWT/ADS；DWS 禁依赖 ODS/STG/DWT/ADS；DWT 禁依赖 ODS/STG/DWD/ADS；ADS 禁依赖 ODS/STG/DWD 及其他项目 ADS；识别不出层级的库跳过不报；严重程度高）</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="查四：判上游依赖配置完整（表名→产出任务四级映射：项目空间判定→精确匹配→关键词+INSERT 确认→手工表兜底；本流程与异流程依赖两组核对；有产出任务未配置=缺失依赖中；严重程度中）">
+    <bpmn:task id="A7" name="A7·查四：判上游依赖配置完整">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:查四：判上游依赖配置完整（表名→产出任务四级映射：项目空间判定→精确匹配→关键词+INSERT 确认→手工表兜底；本流程与异流程依赖两组核对；有产出任务未配置=缺失依赖中；严重程度中）</bpmn:documentation>
       <bpmn:incoming>SF14</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="查询违规任务开发责任人并按责任人汇总输出双格式报告（MD 汇总+xlsx 明细；仅对有违规的任务查责任人避免全量调用）">
+    <bpmn:task id="A8" name="A8·查询违规任务开发责任人并">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:查询违规任务开发责任人并按责任人汇总输出双格式报告（MD 汇总+xlsx 明细；仅对有违规的任务查责任人避免全量调用）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A9" name="按报告认领整改（责任人依据明细修复任务名/硬编码/依赖配置）">
+    <bpmn:task id="A9" name="A9·按报告认领整改">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:按报告认领整改（责任人依据明细修复任务名/硬编码/依赖配置）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="四查报告交付完成（无阻断权，整改闭环缺失）">
+    <bpmn:endEvent id="E1" name="E1·四查报告交付完成">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:四查报告交付完成（无阻断权，整改闭环缺失）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:exclusiveGateway id="GX_A3" name="解析 SQL（移？">
+    <bpmn:exclusiveGateway id="GX_A3" name="GX_A3·解析 SQL？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:解析 SQL（移？</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:incoming>SF15</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
@@ -88,8 +100,9 @@
       <bpmn:outgoing>SF13</bpmn:outgoing>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:startEvent id="TS_GX_A3" name="定时触发：解析 SQL（移？">
+    <bpmn:startEvent id="TS_GX_A3" name="TS_GX_A3·定时触发：解析 SQL">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:定时触发：解析 SQL（移？</bpmn:documentation>
       <bpmn:outgoing>SF15</bpmn:outgoing>
       <bpmn:timerEventDefinition id="Td_TS_GX_A3" />
     </bpmn:startEvent>

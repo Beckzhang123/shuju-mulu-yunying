@@ -23,61 +23,72 @@
         <bpmn:flowNodeRef>A2</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="提出 ADS 表开发需求（新建/修改/DDL 转换；新建需业务场景、更新策略、表名、上游表、字段列表、计算逻辑、过滤条件）">
+    <bpmn:startEvent id="S1" name="S1·提出 ADS 表开发需求">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提出 ADS 表开发需求（新建/修改/DDL 转换；新建需业务场景、更新策略、表名、上游表、字段列表、计算逻辑、过滤条件）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="D0" name="判定开发分支">
+    <bpmn:exclusiveGateway id="D0" name="D0·开发分支？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定开发分支</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A1" name="确认表名与结尾标识（ads_项目简写_粒度简写_业务过程_自定义标签_结尾标识：dd 日明细/ds 日汇总/md 月明细/ms 月汇总/info 维表/dtl 全量明细/rt 伪实时；查命名权威防重名）">
+    <bpmn:task id="A1" name="A1·确认表名与结尾标识">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:确认表名与结尾标识（ads_项目简写_粒度简写_业务过程_自定义标签_结尾标识：dd 日明细/ds 日汇总/md 月明细/ms 月汇总/info 维表/dtl 全量明细/rt 伪实时；查命名权威防重名）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A2" name="返回上游表 columns/partition_keys/comment（必须经 bdc-plt-meta-hive-query-skill 获取；API 失败→要求用户提供字段清单；上游 ADS 不存在且不在本批次→提示需先开发上游表）">
+    <bpmn:serviceTask id="A2" name="A2·返回上游表">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:返回上游表 columns/partition_keys/comment（必须经 bdc-plt-meta-hive-query-skill 获取；API 失败→要求用户提供字段清单；上游 ADS 不存在且不在本批次→提示需先开发上游表）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:task id="A3" name="设计字段并生成 SQL（字段顺序 period_sdate→维度→度量→etl_time→分区、必备 etl_time STRING；主表 t1 事实表、维表 t2 起、同名字段冲突规则；更新策略五选一；调度窗口语义未说明必须询问不得硬编码；示例不得作默认项目/品类/品牌/过滤条件）">
+    <bpmn:task id="A3" name="A3·设计字段并生成 SQL">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:设计字段并生成 SQL（字段顺序 period_sdate→维度→度量→etl_time→分区、必备 etl_time STRING；主表 t1 事实表、维表 t2 起、同名字段冲突规则；更新策略五选一；调度窗口语义未说明必须询问不得硬编码；示例不得作默认项目/品类/品牌/过滤条件）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="B1" name="解析存量 SQL 并确认变更方式（新增/删除字段或改类型必须先 AskUserQuestion 确认：ALTER 增量（ADD COLUMNS 只能追加到非分区字段末尾，不丢数据但字段顺序可能不合规范）vs 删表重建（字段顺序规范但 DROP 需人工执行有数据丢失风险）；分区字段修改优先删表重建或专项迁移）">
+    <bpmn:task id="B1" name="B1·解析存量 SQL 并确认">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:解析存量 SQL 并确认变更方式（新增/删除字段或改类型必须先 AskUserQuestion 确认：ALTER 增量（ADD COLUMNS 只能追加到非分区字段末尾，不丢数据但字段顺序可能不合规范）vs 删表重建（字段顺序规范但 DROP 需人工执行有数据丢失风险）；分区字段修改优先删表重建或专项迁移）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="C1" name="映射类型转换 DDL（STRING 长度四优先级：已有字段类型＞stats.maxLen×padding 取标准档位＞字段语义后缀推断＞无法判断询问用户；KEY/分区/分桶字段不得用未定长 STRING；分桶默认 Doris/StarRocks 分区表 1、全量表 3，单桶数据量推荐 3-5GB）">
+    <bpmn:task id="C1" name="C1·映射类型转换 DDL">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:映射类型转换 DDL（STRING 长度四优先级：已有字段类型＞stats.maxLen×padding 取标准档位＞字段语义后缀推断＞无法判断询问用户；KEY/分区/分桶字段不得用未定长 STRING；分桶默认 Doris/StarRocks 分区表 1、全量表 3，单桶数据量推荐 3-5GB）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="执行自检八项（字段完整性/字段注释行尾/语法/与原 SQL 兼容（修改）/命名合规（人工）/INSERT 字段一致性/GROUP BY 一致性/同步 DDL 合理性；自检失败 ≤3 次返回生成步骤返工）">
+    <bpmn:task id="A4" name="A4·执行自检八项">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:执行自检八项（字段完整性/字段注释行尾/语法/与原 SQL 兼容（修改）/命名合规（人工）/INSERT 字段一致性/GROUP BY 一致性/同步 DDL 合理性；自检失败 ≤3 次返回生成步骤返工）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="A5" name="审阅生成结果">
+    <bpmn:exclusiveGateway id="A5" name="A5·审阅生成结果？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:审阅生成结果</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A6" name="询问同步 DDL 四选一并保存（不生成/MySQL/StarRocks/Doris，新建与表结构修改场景必问；统一文件结构落盘；修改加工逻辑仅输出新 INSERT、表结构不变默认不需同步 DDL）">
+    <bpmn:task id="A6" name="A6·询问同步 DDL 四选一">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:询问同步 DDL 四选一并保存（不生成/MySQL/StarRocks/Doris，新建与表结构修改场景必问；统一文件结构落盘；修改加工逻辑仅输出新 INSERT、表结构不变默认不需同步 DDL）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="END" name="交付 ADS SQL 文件（交数仓调度，period_run_start/period_run_end 为调度系统注入参数）">
+    <bpmn:endEvent id="END" name="END·交付 ADS SQL 文">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:交付 ADS SQL 文件（交数仓调度，period_run_start/period_run_end 为调度系统注入参数）</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="D0" />

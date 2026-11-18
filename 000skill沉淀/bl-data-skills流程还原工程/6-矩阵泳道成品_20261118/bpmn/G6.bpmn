@@ -27,77 +27,91 @@
         <bpmn:flowNodeRef>E3</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:task id="S1" name="钉钉群发起活跃度分析(冷数据/退役候选)">
+    <bpmn:task id="S1" name="S1·钉钉群发起活跃度分析">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:钉钉群发起活跃度分析(冷数据/退役候选)</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定分析范围">
+    <bpmn:exclusiveGateway id="D1" name="D1·分析范围？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定分析范围</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A1" name="执行4阶段分析(加载映射→分批查IM每批50张→评分→生成报告)">
+    <bpmn:task id="A1" name="A1·执行4阶段分析">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:执行4阶段分析(加载映射→分批查IM每批50张→评分→生成报告)</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="计算5维综合评分">
+    <bpmn:task id="A2" name="A2·计算5维综合评分">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定综合评分三档">
+    <bpmn:exclusiveGateway id="D2" name="D2·综合评分三档？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定综合评分三档</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A3" name="按五态状态机推荐路径(附图G6s)">
+    <bpmn:task id="A3" name="A3·按五态状态机推荐路径">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:按五态状态机推荐路径(附图G6s)</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="钉钉推送摘要卡片+报告附件+Top3退役候选引导">
+    <bpmn:task id="A4" name="A4·钉钉推送摘要卡片+报告附">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:钉钉推送摘要卡片+报告附件+Top3退役候选引导</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="接收活跃度报告(群聊引导:说&#34;退役XX&#34;触发退役流)">
+    <bpmn:endEvent id="E1" name="E1·接收活跃度报告">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:接收活跃度报告(群聊引导:说"退役XX"触发退役流)</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:startEvent id="S2" name="发出退役指令(&#34;退役XX&#34;)">
+    <bpmn:startEvent id="S2" name="S2·发出退役指令">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发出退役指令("退役XX")</bpmn:documentation>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="D3" name="判定是否已有生命周期报告">
+    <bpmn:exclusiveGateway id="D3" name="D3·是否已有生命周期报告？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定是否已有生命周期报告</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="K1" name="确认退役意图(第一道确认)">
+    <bpmn:exclusiveGateway id="K1" name="K1·确认退役意图？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:确认退役意图(第一道确认)</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="级联影响分析并生成影响报告(下游L5/受影响指标/任务依赖)+钉钉发送">
+    <bpmn:task id="A5" name="A5·级联影响分析并生成影响报">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:级联影响分析并生成影响报告(下游L5/受影响指标/任务依赖)+钉钉发送</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="K2" name="最终确认执行退役(第二道确认)">
+    <bpmn:exclusiveGateway id="K2" name="K2·最终确认执行退役？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:最终确认执行退役(第二道确认)</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A6" name="保存状态文件并提交OA审批建议(走G1目录下架审批)">
+    <bpmn:task id="A6" name="A6·保存状态文件并提交OA审">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:保存状态文件并提交OA审批建议(走G1目录下架审批)</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E3" name="退役决策交付(退役执行后结果通知闭环【待确认】)">
+    <bpmn:endEvent id="E3" name="E3·退役决策交付">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:退役决策交付(退役执行后结果通知闭环【待确认】)</bpmn:documentation>
       <bpmn:incoming>SF14</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="D1" />

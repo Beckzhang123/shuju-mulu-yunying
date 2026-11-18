@@ -23,67 +23,80 @@
         <bpmn:flowNodeRef>A10</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="提供 OceanBase/MySQL CREATE TABLE DDL">
+    <bpmn:startEvent id="S1" name="S1·提供 OceanBase">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提供 OceanBase/MySQL CREATE TABLE DDL</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="①解析输入 DDL（识别表名/列/约束/索引/分区）">
+    <bpmn:task id="A1" name="A1·①解析输入 DDL">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:①解析输入 DDL（识别表名/列/约束/索引/分区）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="②转换数据类型（TINYINT(1)→TINYINT 保留数值非 BOOLEAN；所有字符串类型→VARCHAR(65533)；DECIMAL(m,d) 精确保留（财务数据关键）；TIMESTAMP→DATETIME 避时区；BIT(1)→TINYINT、BIT(n＞1)→VARCHAR；TIME→VARCHAR 或 INT 秒数；YEAR→SMALLINT；移除 INT 显示宽度）">
+    <bpmn:task id="A2" name="A2·②转换数据类型">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:②转换数据类型（TINYINT(1)→TINYINT 保留数值非 BOOLEAN；所有字符串类型→VARCHAR(65533)；DECIMAL(m,d) 精确保留（财务数据关键）；TIMESTAMP→DATETIME 避时区；BIT(1)→TINYINT、BIT(n＞1)→VARCHAR；TIME→VARCHAR 或 INT 秒数；YEAR→SMALLINT；移除 INT 显示宽度）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="③移除不支持子句并处理默认值（COLLATE utf8mb4_bin/DEFAULT CHARSET/ROW_FORMAT/ENGINE=InnoDB→ENGINE=OLAP/AUTO_INCREMENT=n/ON UPDATE CURRENT_TIMESTAMP/FOREIGN KEY 移除；DEFAULT CURRENT_TIMESTAMP/NULL/0.0000 保持不变）">
+    <bpmn:task id="A3" name="A3·③移除不支持子句并处理默">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:③移除不支持子句并处理默认值（COLLATE utf8mb4_bin/DEFAULT CHARSET/ROW_FORMAT/ENGINE=InnoDB→ENGINE=OLAP/AUTO_INCREMENT=n/ON UPDATE CURRENT_TIMESTAMP/FOREIGN KEY 移除；DEFAULT CURRENT_TIMESTAMP/NULL/0.0000 保持不变）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="④选择表模型（有 PRIMARY KEY 或 UNIQUE 约束→UNIQUE KEY；无键约束→DUPLICATE KEY；汇总表→AGGREGATE KEY）">
+    <bpmn:task id="A4" name="A4·④选择表模型">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:④选择表模型（有 PRIMARY KEY 或 UNIQUE 约束→UNIQUE KEY；无键约束→DUPLICATE KEY；汇总表→AGGREGATE KEY）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="⑤保留原主键为 Doris UNIQUE KEY（未经用户确认绝不删除或替换主键；AUTO_INCREMENT 主键→移除子句＋INT/BIGINT 转 VARCHAR＋保持 UNIQUE KEY＋迁移保留所有 ID 值；PK＋UK 并存→PK 作 UNIQUE KEY、原 UK 建独立 UNIQUE INDEX）">
+    <bpmn:task id="A5" name="A5·⑤保留原主键为">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:⑤保留原主键为 Doris UNIQUE KEY（未经用户确认绝不删除或替换主键；AUTO_INCREMENT 主键→移除子句＋INT/BIGINT 转 VARCHAR＋保持 UNIQUE KEY＋迁移保留所有 ID 值；PK＋UK 并存→PK 作 UNIQUE KEY、原 UK 建独立 UNIQUE INDEX）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定无键场景">
+    <bpmn:exclusiveGateway id="D1" name="D1·无键场景？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定无键场景</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A6" name="⑥转换索引（高基数→INVERTED、低基数→BITMAP、文本搜索→NGRAM_BLOOM_FILTER；输出 CREATE INDEX＋BUILD INDEX）">
+    <bpmn:task id="A6" name="A6·⑥转换索引">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:⑥转换索引（高基数→INVERTED、低基数→BITMAP、文本搜索→NGRAM_BLOOM_FILTER；输出 CREATE INDEX＋BUILD INDEX）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="⑦转换分区（PARTITION BY KEY→DISTRIBUTED BY HASH 同桶数；时序数据推荐动态分区 RANGE）">
+    <bpmn:task id="A7" name="A7·⑦转换分区">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:⑦转换分区（PARTITION BY KEY→DISTRIBUTED BY HASH 同桶数；时序数据推荐动态分区 RANGE）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="⑧强制添加 etl_update_time DATETIME 列（每张表必须有，位置在 PK/UK 定义之前最后一列）">
+    <bpmn:task id="A8" name="A8·⑧强制添加 etl_">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:⑧强制添加 etl_update_time DATETIME 列（每张表必须有，位置在 PK/UK 定义之前最后一列）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A9" name="⑨设置表属性（标准 replication_num=3/in_memory=false/storage_format=V2；UNIQUE KEY 表加 enable_unique_key_merge_on_write=true）">
+    <bpmn:task id="A9" name="A9·⑨设置表属性">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:⑨设置表属性（标准 replication_num=3/in_memory=false/storage_format=V2；UNIQUE KEY 表加 enable_unique_key_merge_on_write=true）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A10" name="⑩输出四件套＋迁移 SQL 样例（含注释解释关键转换；外键移除后在 ETL 过程中确保参照完整性）">
+    <bpmn:task id="A10" name="A10·⑩输出四件套＋迁移">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:⑩输出四件套＋迁移 SQL 样例（含注释解释关键转换；外键移除后在 ETL 过程中确保参照完整性）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="END" name="保存 Doris DDL 文件（最佳实践第 1 条：在 Doris 测试环境验证转换后的 DDL）">
+    <bpmn:endEvent id="END" name="END·保存">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:保存 Doris DDL 文件（最佳实践第 1 条：在 Doris 测试环境验证转换后的 DDL）</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

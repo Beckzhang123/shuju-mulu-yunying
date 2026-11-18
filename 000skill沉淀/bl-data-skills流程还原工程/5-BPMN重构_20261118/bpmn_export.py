@@ -7,6 +7,26 @@
 #   ③定时入口：无入非start任务(周期活动)→前置 timerStartEvent(BPMN正统多入口)
 import json, sys, pathlib, re
 from xml.sax.saxutils import escape as _esc
+
+_ASCII = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 '
+
+def short_name(name, limit=12, gw_limit=14):
+    """规范流程图节点短名：切参数/说明段→去Step编号→去判定前缀→词边界截断。"""
+    n = (name or '').strip()
+    for sep in ['（', '(', '：', ':', '，', '、', '→', '/', '；', ';']:
+        i = n.find(sep)
+        if 3 <= i < len(n):
+            n = n[:i]
+            break
+    n = re.sub(r'Step[\d.\-A-Za-z]*\s*', '', n)
+    n = re.sub(r'^[A-Z]+\d+\s*', '', n)  # 卡名自带的编号前缀(label已有id)
+    if n.startswith('判定'):
+        n = n[2:]
+    n = n.strip().rstrip('。。，、；;')
+    if len(n) > limit:
+        n = n[:limit].rstrip(_ASCII).rstrip()
+    return n or (name or '')[:limit]
+
 def escape(s):
     return _esc(s, {'"': '&quot;'})
 
@@ -107,9 +127,15 @@ def bpmn_xml(d, acts, roles, fixes):
             if n in acts: fid_of(aid, n)
     for aid, a in acts.items():
         el = tag(a)
-        P.append('    <bpmn:%s id="%s" name="%s">' % (el, aid, escape(a.get('name', ''))))
+        is_gw = a.get('type') in ('decision', 'approval')
+        short = short_name(a.get('name', ''), 14 if is_gw else 12)
+        if is_gw and not short.endswith(('？', '?', '！')):
+            short += '？'
+        P.append('    <bpmn:%s id="%s" name="%s">' % (el, aid, escape(f'{aid}·{short}')))
         if a.get('phase'):
             P.append('      <bpmn:documentation>PHASE:%s</bpmn:documentation>' % a['phase'])
+        if a.get('name', '') and a['name'] != short:
+            P.append('      <bpmn:documentation>FULL:%s</bpmn:documentation>' % escape(a['name']))
         if a.get('type') == 'timer_start':
             P.append('      <bpmn:timerEventDefinition id="Td_%s"/>' % aid)
         for (s, t), fid in flow_ids.items():
@@ -134,7 +160,10 @@ def esc_mmd(s): return s.replace('"', "'").replace('\n', ' ').replace(';', '；'
 def cut(s): return s if len(s) <= CUT else s[:CUT-1] + '…'
 def shape_mmd(a):
     t = a.get('type', 'task')
-    label = f'{a["id"]}·{cut(esc_mmd(a.get("name","")))}'
+    is_gw = a.get('type') in ('decision', 'approval')
+    lbl = short_name(a.get('name', ''), 14 if is_gw else 12)
+    if is_gw and not lbl.endswith(('？', '?', '！')): lbl += '？'
+    label = f'{a["id"]}·{esc_mmd(lbl)}'
     if t in ('start', 'end', 'timer_start'): return f'{a["id"]}(["{label}"])'
     if t in ('decision', 'approval'): return f'{a["id"]}{{"{label}"}}'
     if t == 'system': return f'{a["id"]}[("{label}")]'

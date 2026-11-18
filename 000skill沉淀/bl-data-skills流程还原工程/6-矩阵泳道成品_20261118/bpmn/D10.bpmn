@@ -28,74 +28,87 @@
         <bpmn:flowNodeRef>TS_A6</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="输入命名需求或 DDL（业务描述+层级→T1；业务含义+字段类型→T2；DDL 脚本→B1；违规清单→B4）">
+    <bpmn:startEvent id="S1" name="S1·输入命名需求或 DDL">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:输入命名需求或 DDL（业务描述+层级→T1；业务含义+字段类型→T2；DDL 脚本→B1；违规清单→B4）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="T1/T2 生成规范名（解析业务描述→匹配词根字典→按层级模板拼装表名如 dwd_[mid_]{主题}_{来源}_{业务过程}[_标签] 或按词根公式拼装字段名，字段六步推导）">
+    <bpmn:task id="A1" name="A1·/T2 生成规范名">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:T1/T2 生成规范名（解析业务描述→匹配词根字典→按层级模板拼装表名如 dwd_[mid_]{主题}_{来源}_{业务过程}[_标签] 或按词根公式拼装字段名，字段六步推导）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定 R01-R14 合规校验是否通过">
+    <bpmn:exclusiveGateway id="D1" name="D1·R01-R14 合规校验是否？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定 R01-R14 合规校验是否通过</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A2" name="输出规范名+结构解析并按用户确认落盘（文件命名 {年月日}_{摘要}_v1.0 起版，修正递增 v1.1，重大变更 v2.0；文档开头含生成时间+用户提问原文）">
+    <bpmn:task id="A2" name="A2·输出规范名+结构解析并按">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:输出规范名+结构解析并按用户确认落盘（文件命名 {年月日}_{摘要}_v1.0 起版，修正递增 v1.1，重大变更 v2.0；文档开头含生成时间+用户提问原文）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="B1-B3 批量合规校验（ddl_validator 解析提取表名/字段名→逐项执行 R01-R14：R01 长度不超过 30=WARN、R02 全小写=ERROR、R03 仅 a-z/0-9/_=ERROR、R05 词根存在性=ERROR、R06 度量后缀在最后=ERROR、R08 同义词混用=WARN、R14 词根数建议不超过 5=WARN 等→统计+按模板生成报告至 output/validation/）">
+    <bpmn:task id="A3" name="A3·-B3 批量合规校验">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:B1-B3 批量合规校验（ddl_validator 解析提取表名/字段名→逐项执行 R01-R14：R01 长度不超过 30=WARN、R02 全小写=ERROR、R03 仅 a-z/0-9/_=ERROR、R05 词根存在性=ERROR、R06 度量后缀在最后=ERROR、R08 同义词混用=WARN、R14 词根数建议不超过 5=WARN 等→统计+按模板生成报告至 output/validation/）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A4" name="提交 DDL 触发实时自动扫描（加载 YAML 校验规则文件）">
+    <bpmn:serviceTask id="A4" name="A4·提交 DDL 触发实时自">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:提交 DDL 触发实时自动扫描（加载 YAML 校验规则文件）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D2" name="判定是否存在 ERROR 级违规（CI 卡点）">
+    <bpmn:exclusiveGateway id="D2" name="D2·是否存在 ERROR 级违规？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:判定是否存在 ERROR 级违规（CI 卡点）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="修复 ERROR 后重新提交 DDL">
+    <bpmn:task id="A5" name="A5·修复 ERROR 后重新">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:修复 ERROR 后重新提交 DDL</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="定期全面审查存量命名（元数据平台每周一次扫描全表字段命名出合规性报告，形成《命名规范不合规列表》）">
+    <bpmn:task id="A6" name="A6·定期全面审查存量命名">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:定期全面审查存量命名（元数据平台每周一次扫描全表字段命名出合规性报告，形成《命名规范不合规列表》）</bpmn:documentation>
       <bpmn:incoming>SF14</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="B4 生成存量治理方案（compliance_report 统计问题分布→批量修正建议→治理时间与进度建议→报告至 output/governance/）">
+    <bpmn:task id="A7" name="A7·生成存量治理方案">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:B4 生成存量治理方案（compliance_report 统计问题分布→批量修正建议→治理时间与进度建议→报告至 output/governance/）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="按整改计划执行存量修正">
+    <bpmn:task id="A8" name="A8·按整改计划执行存量修正">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E0" name="CI 放行（合格 DDL 合并/发布）">
+    <bpmn:endEvent id="E0" name="E0·CI 放行">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:CI 放行（合格 DDL 合并/发布）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="E1" name="治理方案报告交付（整改闭环缺失）">
+    <bpmn:endEvent id="E1" name="E1·治理方案报告交付">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:治理方案报告交付（整改闭环缺失）</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:startEvent id="TS_A6" name="定时触发：定期全面审查存量命名">
+    <bpmn:startEvent id="TS_A6" name="TS_A6·定时触发">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:定时触发：定期全面审查存量命名</bpmn:documentation>
       <bpmn:outgoing>SF14</bpmn:outgoing>
       <bpmn:timerEventDefinition id="Td_TS_A6" />
     </bpmn:startEvent>

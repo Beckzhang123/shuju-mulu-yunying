@@ -23,57 +23,67 @@
         <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="钉钉群@机器人发起盘点(提交标准模板)">
+    <bpmn:startEvent id="S1" name="S1·钉钉群@机器人发起盘点">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:钉钉群@机器人发起盘点(提交标准模板)</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="解析输入并标准化校验(必填/类型/Sheet一致性)">
+    <bpmn:task id="A1" name="A1·解析输入并标准化校验">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:解析输入并标准化校验(必填/类型/Sheet一致性)</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="四级策略补齐元数据">
+    <bpmn:task id="A2" name="A2·四级策略补齐元数据">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="K1" name="群内确认补齐结果(关卡一)">
+    <bpmn:exclusiveGateway id="K1" name="K1·群内确认补齐结果？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:群内确认补齐结果(关卡一)</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A3" name="对比目录挂载状态(完全/部分/未挂载/同名不同库)">
+    <bpmn:task id="A3" name="A3·对比目录挂载状态">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:对比目录挂载状态(完全/部分/未挂载/同名不同库)</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="分析L1-L5归属(L4判定:名称相似≥70%或字段重叠≥50%且≥3字段)">
+    <bpmn:task id="A4" name="A4·分析L1-L5归属">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:分析L1-L5归属(L4判定:名称相似≥70%或字段重叠≥50%且≥3字段)</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="K2" name="群内确认归属报告(关卡二)">
+    <bpmn:exclusiveGateway id="K2" name="K2·群内确认归属报告？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:群内确认归属报告(关卡二)</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="生成盘点报告(5 Sheet)">
+    <bpmn:task id="A5" name="A5·生成盘点报告">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:生成盘点报告(5 Sheet)</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="生成待挂载清单(对齐挂载推荐输入模板)">
+    <bpmn:task id="A6" name="A6·生成待挂载清单">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:生成待挂载清单(对齐挂载推荐输入模板)</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="钉钉发送完成通知+清单Excel">
+    <bpmn:task id="A7" name="A7·钉钉发送完成通知+清单">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:钉钉发送完成通知+清单Excel</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="接收待挂载清单转入挂载推荐流程">
+    <bpmn:endEvent id="E1" name="E1·接收待挂载清单转入挂载推">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:接收待挂载清单转入挂载推荐流程</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

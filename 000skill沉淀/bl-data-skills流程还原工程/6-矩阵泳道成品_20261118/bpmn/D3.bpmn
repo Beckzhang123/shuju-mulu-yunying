@@ -27,69 +27,82 @@
         <bpmn:flowNodeRef>A6</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起事实表建模请求并提供需求信息（最小化输入 4 项：层级/主题/来源表/业务过程）">
+    <bpmn:startEvent id="S1" name="S1·发起事实表建模请求并提供">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起事实表建模请求并提供需求信息（最小化输入 4 项：层级/主题/来源表/业务过程）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="步骤1 按层识别业务定义（DWD 业务过程/数据来源系统/数据域；DWS 汇总粒度定义；DWT 数据主题定义；ADS 业务场景分析）">
+    <bpmn:task id="A1" name="A1·步骤1 按层识别业务定义">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤1 按层识别业务定义（DWD 业务过程/数据来源系统/数据域；DWS 汇总粒度定义；DWT 数据主题定义；ADS 业务场景分析）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定建设层级是否为 ADS">
+    <bpmn:exclusiveGateway id="D1" name="D1·建设层级是否为 ADS？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定建设层级是否为 ADS</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A1b" name="确认数据需求与指标口径（仅 ADS 层步骤1）">
+    <bpmn:task id="A1b" name="A1b·确认数据需求与指标口径">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:确认数据需求与指标口径（仅 ADS 层步骤1）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="步骤2 需求收集（各层差异化必填项：来源 ODS/DWD/DWS 表、度量、维度外键、退化维度、分区粒度）+BP-0 确认后方可进入步骤3">
+    <bpmn:task id="A2" name="A2·步骤2 需求收集">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤2 需求收集（各层差异化必填项：来源 ODS/DWD/DWS 表、度量、维度外键、退化维度、分区粒度）+BP-0 确认后方可进入步骤3</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="步骤3 生成表名（模板 dwd_{主题简写}_{数据来源}_{业务过程}_{分区后缀}，查词根速查表，长度不超过 40 字符；调 T1）">
+    <bpmn:task id="A3" name="A3·步骤3 生成表名">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤3 生成表名（模板 dwd_{主题简写}_{数据来源}_{业务过程}_{分区后缀}，查词根速查表，长度不超过 40 字符；调 T1）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="步骤4 设计字段七组顺序（主键→退化维度→维度外键→度量→属性→时间→技术；DWT 加 act_type 业务类型标识；调 T2）">
+    <bpmn:task id="A4" name="A4·步骤4 设计字段七组顺序">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤4 设计字段七组顺序（主键→退化维度→维度外键→度量→属性→时间→技术；DWT 加 act_type 业务类型标识；调 T2）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="步骤5 层级差异化设计（DWD 数据修剪仅保留外键不冗余属性+BP-1 确认；DWS 代理键转换 LEFT JOIN dim 表；DWT 跨 DWS 表 UNION ALL 整合；ADS 冗余属性设计）">
+    <bpmn:task id="A5" name="A5·步骤5 层级差异化设计">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤5 层级差异化设计（DWD 数据修剪仅保留外键不冗余属性+BP-1 确认；DWS 代理键转换 LEFT JOIN dim 表；DWT 跨 DWS 表 UNION ALL 整合；ADS 冗余属性设计）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A6" name="步骤6 生成 DDL+自动执行命名检查（调 B1，输出合规字段数/需修正字段数/违规清单四列）+BP-2 DDL 确认">
+    <bpmn:serviceTask id="A6" name="A6·步骤6 生成 DDL+自">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤6 生成 DDL+自动执行命名检查（调 B1，输出合规字段数/需修正字段数/违规清单四列）+BP-2 DDL 确认</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D2" name="判定命名检查是否有违规">
+    <bpmn:exclusiveGateway id="D2" name="D2·命名检查是否有违规？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定命名检查是否有违规</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A7" name="步骤7 生成 DML（INSERT OVERWRITE+主键非空+度量校验 qty&#62;=0/amt&#62;=0+DISTRIBUTE BY+数据质量检查 SQL 四项：主键唯一/维度外键完整/度量合理/数据量对比 ODS）">
+    <bpmn:task id="A7" name="A7·步骤7 生成 DML">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤7 生成 DML（INSERT OVERWRITE+主键非空+度量校验 qty&gt;=0/amt&gt;=0+DISTRIBUTE BY+数据质量检查 SQL 四项：主键唯一/维度外键完整/度量合理/数据量对比 ODS）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="步骤8 输出三件套（对话输出→询问保存→用户确认→Write 保存）+BP-3 文档询问后方可结束">
+    <bpmn:task id="A8" name="A8·步骤8 输出三件套">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:步骤8 输出三件套（对话输出→询问保存→用户确认→Write 保存）+BP-3 文档询问后方可结束</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="事实表建设交付完成（脚本执行上线环节不在本技能内）">
+    <bpmn:endEvent id="E1" name="E1·事实表建设交付完成">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:事实表建设交付完成（脚本执行上线环节不在本技能内）</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

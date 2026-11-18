@@ -105,9 +105,17 @@ def mmd_to_bpmn(mmd_text, pool_name):
     tagmap = {'event': 'task', 'task': 'task', 'gateway': 'exclusiveGateway'}
     for nid, (nm, shp) in nodes.items():
         P.append('    <bpmn:%s id="%s" name="%s"/>' % (tagmap[shp], nid, esc(nm)))
+    import re as _re
+    def short_lbl(s):
+        for sep in ['·', '（', '(', '，', '：']:
+            i = s.find(sep)
+            if 2 <= i < len(s):
+                s = s[:i]
+                break
+        return s[:10]
     for i, (a, b, lbl) in enumerate(edges):
         if a in nodes and b in nodes:
-            P.append('    <bpmn:sequenceFlow id="F%d" name="%s" sourceRef="%s" targetRef="%s"/>' % (i + 1, esc(lbl), a, b))
+            P.append('    <bpmn:sequenceFlow id="F%d" name="%s" sourceRef="%s" targetRef="%s"/>' % (i + 1, esc(short_lbl(lbl)), a, b))
     P.append('  </bpmn:process></bpmn:definitions>')
     return '\n'.join(P)
 

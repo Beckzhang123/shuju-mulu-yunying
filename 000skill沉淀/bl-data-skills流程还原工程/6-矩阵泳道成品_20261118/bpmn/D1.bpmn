@@ -24,57 +24,68 @@
       </bpmn:lane>
       <bpmn:lane id="Lane_3" name="DAAS 平台" />
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="填写并提交 BI 报表需求文档">
+    <bpmn:startEvent id="S1" name="S1·填写并提交 BI 报表需">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:填写并提交 BI 报表需求文档</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="运行解析脚本 main.py（--file 需求文档 --output 输出目录）">
+    <bpmn:task id="A1" name="A1·运行解析脚本 main.">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:运行解析脚本 main.py（--file 需求文档 --output 输出目录）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="解析需求文档提取五要素（数据来源表含粒度/表间关联/分析维度/指标清单）">
+    <bpmn:task id="A2" name="A2·解析需求文档提取五要素">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:解析需求文档提取五要素（数据来源表含粒度/表间关联/分析维度/指标清单）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="查询维度与指标标准库及中心详情（判维度、指标标准注册状态）">
+    <bpmn:task id="A3" name="A3·查询维度与指标标准库及中">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:查询维度与指标标准库及中心详情（判维度、指标标准注册状态）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="探查源表元数据（SHOW CREATE TABLE 解析 PARTITIONED BY，只能通过子句确认分区字段、不能按字段名推断）">
+    <bpmn:task id="A4" name="A4·探查源表元数据">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:探查源表元数据（SHOW CREATE TABLE 解析 PARTITIONED BY，只能通过子句确认分区字段、不能按字段名推断）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定源表是否分区表">
+    <bpmn:exclusiveGateway id="D1" name="D1·源表是否分区表？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定源表是否分区表</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="探查源表数据质量（数据量统计/粒度验证 COUNT(*) vs COUNT(DISTINCT CONCAT) 计算重复率/关键字段空值率）">
+    <bpmn:task id="A5" name="A5·探查源表数据质量">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:探查源表数据质量（数据量统计/粒度验证 COUNT(*) vs COUNT(DISTINCT CONCAT) 计算重复率/关键字段空值率）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="验证表关联关系（FULL JOIN 计算关联率+检测粒度冲突：关联后行数大于左表行数为 N:N 发散）">
+    <bpmn:task id="A6" name="A6·验证表关联关系">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:验证表关联关系（FULL JOIN 计算关联率+检测粒度冲突：关联后行数大于左表行数为 N:N 发散）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定 validation_status 三态">
+    <bpmn:exclusiveGateway id="D2" name="D2·validation_？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定 validation_status 三态</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A7" name="按六部分报告结构生成分析报告（含探查 SQL 清单与风险提示）">
+    <bpmn:task id="A7" name="A7·按六部分报告结构生成分析">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:按六部分报告结构生成分析报告（含探查 SQL 清单与风险提示）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="交付建模建议书（作为 dim/fact 建模技能的需求输入）">
+    <bpmn:endEvent id="E1" name="E1·交付建模建议书">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:交付建模建议书（作为 dim/fact 建模技能的需求输入）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

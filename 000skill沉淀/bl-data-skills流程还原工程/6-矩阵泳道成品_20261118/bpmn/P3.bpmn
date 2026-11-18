@@ -20,58 +20,68 @@
         <bpmn:flowNodeRef>A6</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起任务查询或报告请求（查询/指定日期日报/日期范围周报）">
+    <bpmn:startEvent id="S1" name="S1·发起任务查询或报告请求">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起任务查询或报告请求（查询/指定日期日报/日期范围周报）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="解析意图并选定参数（--status FINISHED|FAILED|RUNNING|WAITING|INITIAL、--task-type MERGE|CLEAN|MERGEV2、库表/时间/分页/格式）">
+    <bpmn:task id="A1" name="A1·解析意图并选定参数">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:解析意图并选定参数（--status FINISHED|FAILED|RUNNING|WAITING|INITIAL、--task-type MERGE|CLEAN|MERGEV2、库表/时间/分页/格式）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D0" name="判定请求类型">
+    <bpmn:exclusiveGateway id="D0" name="D0·请求类型？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定请求类型</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="A2" name="调用 DaaS 平台 API 分页拉取任务（后端每页最多 2000 条，先确定总数再考虑分页；Agent 优先 --format json 便于程序化解析）">
+    <bpmn:serviceTask id="A2" name="A2·调用 DaaS 平台">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:调用 DaaS 平台 API 分页拉取任务（后端每页最多 2000 条，先确定总数再考虑分页；Agent 优先 --format json 便于程序化解析）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:task id="A3" name="检查已有日报复用判据（生成时间 ≥ 当日 23:59:59 即该日全天数据产生后生成 → 数据完整，秒级复用）">
+    <bpmn:task id="A3" name="A3·检查已有日报复用判据">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:检查已有日报复用判据（生成时间 ≥ 当日 23:59:59 即该日全天数据产生后生成 → 数据完整，秒级复用）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定日报完整性">
+    <bpmn:exclusiveGateway id="D1" name="D1·日报完整性？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定日报完整性</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A4" name="后台生成日报与当日 CSV（分页拉取 API 需 30~60 秒；八大维度分析）">
+    <bpmn:task id="A4" name="A4·后台生成日报与当日">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:后台生成日报与当日 CSV（分页拉取 API 需 30~60 秒；八大维度分析）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="逐日补齐缺失日报后汇总 CSV 生成周报（generate_weekly_report.py ＜5 秒；跨天失败表趋势/长耗时表/高频低效表）">
+    <bpmn:task id="A5" name="A5·逐日补齐缺失日报后汇总">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:逐日补齐缺失日报后汇总 CSV 生成周报（generate_weekly_report.py ＜5 秒；跨天失败表趋势/长耗时表/高频低效表）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="输出结果并自然语言总结（如有失败任务提示用户关注；指定日期 0 条则明确告知无记录）">
+    <bpmn:task id="A6" name="A6·输出结果并自然语言总结">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:输出结果并自然语言总结（如有失败任务提示用户关注；指定日期 0 条则明确告知无记录）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="END" name="交付查询结果或日报/周报">
+    <bpmn:endEvent id="END" name="END·交付查询结果或日报">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:交付查询结果或日报/周报</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

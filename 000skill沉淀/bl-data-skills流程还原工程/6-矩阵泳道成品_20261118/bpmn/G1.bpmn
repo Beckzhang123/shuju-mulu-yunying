@@ -33,71 +33,84 @@
         <bpmn:flowNodeRef>A4</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="提出业务目录L1-L3变更需求">
+    <bpmn:startEvent id="S1" name="S1·提出业务目录L1-L3变">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提出业务目录L1-L3变更需求</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="提交变更申请(Excel模板)">
+    <bpmn:task id="A1" name="A1·提交变更申请">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提交变更申请(Excel模板)</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A2" name="生成AI校验报告(5阶段)">
+    <bpmn:serviceTask id="A2" name="A2·生成AI校验报告">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:生成AI校验报告(5阶段)</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D1" name="判定校验是否存在阻塞错误">
+    <bpmn:exclusiveGateway id="D1" name="D1·校验是否存在阻塞错误？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定校验是否存在阻塞错误</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="AP1" name="标准审查">
+    <bpmn:exclusiveGateway id="AP1" name="AP1·标准审查？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:标准审查</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="D2" name="判定变更层级">
+    <bpmn:exclusiveGateway id="D2" name="D2·变更层级？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定变更层级</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="AP2" name="最终审批(L2/L3)">
+    <bpmn:exclusiveGateway id="AP2" name="AP2·最终审批？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:最终审批(L2/L3)</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="AP3" name="层面审批(L1)">
+    <bpmn:exclusiveGateway id="AP3" name="AP3·层面审批？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:层面审批(L1)</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="SY1" name="自动更新目录并生效(L2变更同步l2_rules.yaml)">
+    <bpmn:endEvent id="SY1" name="SY1·自动更新目录并生效">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:自动更新目录并生效(L2变更同步l2_rules.yaml)</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:incoming>SF11</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:startEvent id="S2" name="发起L4-L5变更(新增/下架/合并)">
+    <bpmn:startEvent id="S2" name="S2·发起L4-L5变更">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起L4-L5变更(新增/下架/合并)</bpmn:documentation>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A3" name="核查数据源与逻辑实体是否已存在">
+    <bpmn:task id="A3" name="A3·核查数据源与逻辑实体是否">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:核查数据源与逻辑实体是否已存在</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="平台维护逻辑实体并发布(无需正式OA)">
+    <bpmn:task id="A4" name="A4·平台维护逻辑实体并发布">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:平台维护逻辑实体并发布(无需正式OA)</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="SY2" name="发布并自动通知相关数据对接人">
+    <bpmn:endEvent id="SY2" name="SY2·发布并自动通知相关数据对">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:发布并自动通知相关数据对接人</bpmn:documentation>
       <bpmn:incoming>SF14</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

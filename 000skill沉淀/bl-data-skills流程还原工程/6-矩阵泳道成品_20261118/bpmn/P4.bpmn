@@ -23,58 +23,68 @@
         <bpmn:flowNodeRef>A2</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="提出即席 SQL 执行请求（只读测试，必要时要求导出 Excel）">
+    <bpmn:startEvent id="S1" name="S1·提出即席 SQL 执行请">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提出即席 SQL 执行请求（只读测试，必要时要求导出 Excel）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="D0" name="执行只读白名单校验（三层防护）">
+    <bpmn:exclusiveGateway id="D0" name="D0·执行只读白名单校验？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:执行只读白名单校验（三层防护）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="A1" name="登录 DaaS IAM（GET /sso/public-key 取公钥 → 查询串分段加密 → POST /oauth/token → 读 access_token/tenantId/userId）">
+    <bpmn:serviceTask id="A1" name="A1·登录 DaaS IAM">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:登录 DaaS IAM（GET /sso/public-key 取公钥 → 查询串分段加密 → POST /oauth/token → 读 access_token/tenantId/userId）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="A2" name="受理异步执行并返回 historyId（POST /adHoc/async/run）">
+    <bpmn:serviceTask id="A2" name="A2·受理异步执行并返回">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:受理异步执行并返回 historyId（POST /adHoc/async/run）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="A3" name="轮询执行状态（GET /adHoc/status?historyId；间隔/超时由 DAAS_ADHOC_POLL_SEC_TEST/DAAS_ADHOC_TIMEOUT_SEC_TEST 配置，代码实际默认 1.0 秒/600 秒）">
+    <bpmn:serviceTask id="A3" name="A3·轮询执行状态">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:轮询执行状态（GET /adHoc/status?historyId；间隔/超时由 DAAS_ADHOC_POLL_SEC_TEST/DAAS_ADHOC_TIMEOUT_SEC_TEST 配置，代码实际默认 1.0 秒/600 秒）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D1" name="判定执行完成">
+    <bpmn:exclusiveGateway id="D1" name="D1·执行完成？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定执行完成</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A4" name="拉取结果并标准化输出（columns/data/table/rows_raw；兼容 list[dict] 按 key 序提取、list[list] 首行为表头；columnsDetail 为空不视为失败）">
+    <bpmn:task id="A4" name="A4·拉取结果并标准化输出">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:拉取结果并标准化输出（columns/data/table/rows_raw；兼容 list[dict] 按 key 序提取、list[list] 首行为表头；columnsDetail 为空不视为失败）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定是否需要文件交付">
+    <bpmn:exclusiveGateway id="D2" name="D2·是否需要文件交付？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:判定是否需要文件交付</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="导出 Excel 文件（meta 工作表含 SQL、historyId、runStatus、结果条数、导出时间）">
+    <bpmn:task id="A5" name="A5·导出 Excel 文件">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:导出 Excel 文件（meta 工作表含 SQL、historyId、runStatus、结果条数、导出时间）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="END" name="返回标准化 JSON 结果（含 excelFile 路径）">
+    <bpmn:endEvent id="END" name="END·返回标准化 JSON 结">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:返回标准化 JSON 结果（含 excelFile 路径）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:incoming>SF11</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="ENDR" name="拒绝执行并说明安全策略">
+    <bpmn:endEvent id="ENDR" name="ENDR·拒绝执行并说明安全策略">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
     </bpmn:endEvent>

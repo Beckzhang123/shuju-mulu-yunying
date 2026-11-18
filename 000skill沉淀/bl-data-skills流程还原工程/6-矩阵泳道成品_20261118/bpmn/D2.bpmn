@@ -25,67 +25,80 @@
         <bpmn:flowNodeRef>A6</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起维度表建设需求（按需求输入模板提交）">
+    <bpmn:startEvent id="S1" name="S1·发起维度表建设需求">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起维度表建设需求（按需求输入模板提交）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="引导维度类型判定三问（Q1 属性是否随时间变化/Q2 是否需追踪历史/Q3 是否存在层级结构）">
+    <bpmn:task id="A1" name="A1·引导维度类型判定三问">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:引导维度类型判定三问（Q1 属性是否随时间变化/Q2 是否需追踪历史/Q3 是否存在层级结构）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定维度类型（判定树）">
+    <bpmn:exclusiveGateway id="D1" name="D1·维度类型？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定维度类型（判定树）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A2" name="提交差异化需求信息（必填：维度名称/来源表/业务主键/业务含义；SCD/父子补特殊字段说明）">
+    <bpmn:task id="A2" name="A2·提交差异化需求信息">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:提交差异化需求信息（必填：维度名称/来源表/业务主键/业务含义；SCD/父子补特殊字段说明）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="A3" name="输出需求确认表并阻塞等待用户回复确认（BP-0：回复确认后方可继续）">
+    <bpmn:exclusiveGateway id="A3" name="A3·输出需求确认表并阻塞等待用户？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:输出需求确认表并阻塞等待用户回复确认（BP-0：回复确认后方可继续）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A4" name="设计表名（dim_{维度简写}_{维度定义}，后缀 _info常规/_his或_scd SCD/_hier 父子；查词根速查表，表名长度不超过 40 字符；调 T1）">
+    <bpmn:task id="A4" name="A4·设计表名">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:设计表名（dim_{维度简写}_{维度定义}，后缀 _info常规/_his或_scd SCD/_hier 父子；查词根速查表，表名长度不超过 40 字符；调 T1）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="设计字段（代理键 MD5+自然键+属性字段+特殊字段：SCD 版本管理 4+2 字段/父子层级 5 字段+技术字段 etl_time；调 T2；BP-1 仅 SCD/父子阻塞确认特殊字段）">
+    <bpmn:task id="A5" name="A5·设计字段">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:设计字段（代理键 MD5+自然键+属性字段+特殊字段：SCD 版本管理 4+2 字段/父子层级 5 字段+技术字段 etl_time；调 T2；BP-1 仅 SCD/父子阻塞确认特殊字段）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A6" name="生成 DDL 并调 B1 合规校验（输出 ERROR/WARN/PASS 统计+问题清单）">
+    <bpmn:serviceTask id="A6" name="A6·生成 DDL 并调">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:生成 DDL 并调 B1 合规校验（输出 ERROR/WARN/PASS 统计+问题清单）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="D2" name="判定 B1 校验结果三态（BP-2 阻塞确认）">
+    <bpmn:exclusiveGateway id="D2" name="D2·B1 校验结果三态？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定 B1 校验结果三态（BP-2 阻塞确认）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A7" name="生成 DML（SCD 两步：关闭旧版本+新增新版本；父子：递归 CTE 计算层级路径；末尾附代理键唯一性/版本链/层级路径质量检查 SQL）">
+    <bpmn:task id="A7" name="A7·生成 DML">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:生成 DML（SCD 两步：关闭旧版本+新增新版本；父子：递归 CTE 计算层级路径；末尾附代理键唯一性/版本链/层级路径质量检查 SQL）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D3" name="判定是否需要建模文档（BP-3 询问）">
+    <bpmn:exclusiveGateway id="D3" name="D3·是否需要建模文档？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:判定是否需要建模文档（BP-3 询问）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A8" name="输出三件套交付物（DDL+DML+建模文档）">
+    <bpmn:task id="A8" name="A8·输出三件套交付物">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:输出三件套交付物（DDL+DML+建模文档）</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="维度表建设交付完成（脚本执行上线环节不在本技能内）">
+    <bpmn:endEvent id="E1" name="E1·维度表建设交付完成">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:维度表建设交付完成（脚本执行上线环节不在本技能内）</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

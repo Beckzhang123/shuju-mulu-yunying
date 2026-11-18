@@ -23,64 +23,75 @@
         <bpmn:flowNodeRef>A6</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="触发 API 测试（新建衔接/修改验证/目录批量 --dir/指标对比 --compare）">
+    <bpmn:startEvent id="S1" name="S1·触发 API 测试">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:触发 API 测试（新建衔接/修改验证/目录批量 --dir/指标对比 --compare）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="D0" name="判定测试场景">
+    <bpmn:exclusiveGateway id="D0" name="D0·测试场景？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定测试场景</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A1" name="补全参数并校准场景（缺参检测→查库补全：有依赖按已有参数关联查询、无依赖 DISTINCT 取前 N 条→场景 ≤5 组、粒度枚举全覆盖（分支间 GROUP BY/日期格式/返回列不同必须全覆盖，仅 WHERE 不同做代表性覆盖）、月/年两种粒度必须都跑通）">
+    <bpmn:task id="A1" name="A1·补全参数并校准场景">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:补全参数并校准场景（缺参检测→查库补全：有依赖按已有参数关联查询、无依赖 DISTINCT 取前 N 条→场景 ≤5 组、粒度枚举全覆盖（分支间 GROUP BY/日期格式/返回列不同必须全覆盖，仅 WHERE 不同做代表性覆盖）、月/年两种粒度必须都跑通）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="检测基线并推断变更类型（仅认同目录 *_基线.sql，未检测到打回 develop；新增/删除/修改指标→原有指标一致性强校验、修改逻辑→改跑全量业务校验、结构调整→100% 一致）">
+    <bpmn:task id="A2" name="A2·检测基线并推断变更类型">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:检测基线并推断变更类型（仅认同目录 *_基线.sql，未检测到打回 develop；新增/删除/修改指标→原有指标一致性强校验、修改逻辑→改跑全量业务校验、结构调整→100% 一致）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="批量回归逐 API 执行（配置发现→场景校准→测试报告生成；准入/准出标准文件未展开【待确认】）">
+    <bpmn:task id="A3" name="A3·批量回归逐 API 执行">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:批量回归逐 API 执行（配置发现→场景校准→测试报告生成；准入/准出标准文件未展开【待确认】）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="对比指标修改前后（compare.json 同一入参分别执行基线与当前 SQL；主键 key_column 省略按项目历史高频 GROUP BY 自动推断；公共比对字段取两者列交集）">
+    <bpmn:task id="A4" name="A4·对比指标修改前后">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:对比指标修改前后（compare.json 同一入参分别执行基线与当前 SQL；主键 key_column 省略按项目历史高频 GROUP BY 自动推断；公共比对字段取两者列交集）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A6" name="连库执行 SQL 并返回结果集（StarRocks/Doris/MySQL；表空→等待；返回 0 行→数据源诊断调整参数重测；数据源无法解析→引导补 .env 与 datasource.yaml，禁改 test-skill 内部文件）">
+    <bpmn:serviceTask id="A6" name="A6·连库执行 SQL 并返回">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:连库执行 SQL 并返回结果集（StarRocks/Doris/MySQL；表空→等待；返回 0 行→数据源诊断调整参数重测；数据源无法解析→引导补 .env 与 datasource.yaml，禁改 test-skill 内部文件）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:task id="A5" name="执行三层校验 KPI 门禁（执行层：全场景成功且返回行数非 0→数据完整性层：无整行重复、空值比例指标列≤50%、零值比例≤80%、时间序列按粒度连续→业务指标层：占比合计≈1.0、同比范围[-90%,900%]、非负指标≥0、占比[0,1]、IFNULL-COALESCE 空值兜底、分母 NULLIF(val,0) 除零处理）">
+    <bpmn:task id="A5" name="A5·执行三层校验 KPI 门">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:执行三层校验 KPI 门禁（执行层：全场景成功且返回行数非 0→数据完整性层：无整行重复、空值比例指标列≤50%、零值比例≤80%、时间序列按粒度连续→业务指标层：占比合计≈1.0、同比范围[-90%,900%]、非负指标≥0、占比[0,1]、IFNULL-COALESCE 空值兜底、分母 NULLIF(val,0) 除零处理）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定全部通过">
+    <bpmn:exclusiveGateway id="D1" name="D1·全部通过？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定全部通过</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A7" name="分类未通过项三类（SQL 错误→交 develop-skill 修复；工具误判→报告说明合理性不重复测试；合理业务场景→确认通过；误报不计入 develop 重试次数）">
+    <bpmn:task id="A7" name="A7·分类未通过项三类">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:分类未通过项三类（SQL 错误→交 develop-skill 修复；工具误判→报告说明合理性不重复测试；合理业务场景→确认通过；误报不计入 develop 重试次数）</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="END" name="生成测试报告（通过则询问是否生成 API 参考文档）">
+    <bpmn:endEvent id="END" name="END·生成测试报告">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:生成测试报告（通过则询问是否生成 API 参考文档）</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:incoming>SF14</bpmn:incoming>
     </bpmn:endEvent>

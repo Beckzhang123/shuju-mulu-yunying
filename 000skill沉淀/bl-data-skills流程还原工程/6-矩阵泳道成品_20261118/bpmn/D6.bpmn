@@ -27,83 +27,98 @@
         <bpmn:flowNodeRef>A8</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="下达采集指令并选择入口（auto 自动/interactive 交互确认/main.py 完全交互）">
+    <bpmn:startEvent id="S1" name="S1·下达采集指令并选择入口">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:下达采集指令并选择入口（auto 自动/interactive 交互确认/main.py 完全交互）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="查询 dct_system_config 获取系统 7 参数并生成 pipeline_id（8 位 UUID）">
+    <bpmn:task id="A1" name="A1·查询 dct_">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:查询 dct_system_config 获取系统 7 参数并生成 pipeline_id（8 位 UUID）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定系统是否在配置表">
+    <bpmn:exclusiveGateway id="D1" name="D1·系统是否在配置表？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定系统是否在配置表</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="A2" name="首次录入系统 7 参数（逐项询问，用户输入 y 确认后写入配置表），interactive 模式每阶段前文件确认（回复 1 确认/2 跳过/3 退出，不设超时）">
+    <bpmn:exclusiveGateway id="A2" name="A2·首次录入系统 7 参数？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:首次录入系统 7 参数（逐项询问，用户输入 y 确认后写入配置表），interactive 模式每阶段前文件确认（回复 1 确认/2 跳过/3 退出，不设超时）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A3" name="Stage1 停旧任务并配置全量采集（查找任务→运行中 20/22/30/32 则停止，轮询不超过 90 秒每 3 秒一次→预检测→追加 divRule 映射→配置 collectModel=0 从停止位采集→固定等待 60 秒→启动并验证状态）">
+    <bpmn:task id="A3" name="A3·Stage1 停旧任务并">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:Stage1 停旧任务并配置全量采集（查找任务→运行中 20/22/30/32 则停止，轮询不超过 90 秒每 3 秒一次→预检测→追加 divRule 映射→配置 collectModel=0 从停止位采集→固定等待 60 秒→启动并验证状态）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定起始位置配置是否失败（Fail-Fast 守卫）">
+    <bpmn:exclusiveGateway id="D2" name="D2·起始位置配置是否失败？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定起始位置配置是否失败（Fail-Fast 守卫）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A4" name="Stage2 获取表结构并执行主键守卫（get_schema 后立即校验 schema.primary_keys）">
+    <bpmn:task id="A4" name="A4·Stage2 获取表结构">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:Stage2 获取表结构并执行主键守卫（get_schema 后立即校验 schema.primary_keys）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D3" name="判定源表主键是否为空（主键守卫）">
+    <bpmn:exclusiveGateway id="D3" name="D3·源表主键是否为空？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定源表主键是否为空（主键守卫）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="Stage2 建 Iceberg 表并同步（行数大于 500 万加时间分区 truncate(7)；主键列 NOT NULL+bloom-filter；Sqoop 全量同步 mapper 动态：小于 10 万=1 至大于 2000 万=16）→建 STG 视图（CAST AS string+追加 ods_update_time）→建 ODS 表">
+    <bpmn:task id="A5" name="A5·Stage2 建">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:Stage2 建 Iceberg 表并同步（行数大于 500 万加时间分区 truncate(7)；主键列 NOT NULL+bloom-filter；Sqoop 全量同步 mapper 动态：小于 10 万=1 至大于 2000 万=16）→建 STG 视图（CAST AS string+追加 ods_update_time）→建 ODS 表</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="Stage3 配置增量采集（停任务→追加 includeTable 不带 db 前缀→offset=auto.offset.reset 往前 1 小时→启动验证；offset 配置失败→中止不启动）">
+    <bpmn:task id="A6" name="A6·Stage3 配置增量采">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:Stage3 配置增量采集（停任务→追加 includeTable 不带 db 前缀→offset=auto.offset.reset 往前 1 小时→启动验证；offset 配置失败→中止不启动）</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="Stage4 建离线任务并按序执行 5 项配置（ThreadPoolExecutor 最多 5 并发；顺序：Kyuubi 提交→出错重试 3 次/1 分钟→挂开始节点依赖→保存 INSERT OVERWRITE SQL→commit_lock 提交保护必须最后）">
+    <bpmn:task id="A7" name="A7·Stage4 建离线任务">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:Stage4 建离线任务并按序执行 5 项配置（ThreadPoolExecutor 最多 5 并发；顺序：Kyuubi 提交→出错重试 3 次/1 分钟→挂开始节点依赖→保存 INSERT OVERWRITE SQL→commit_lock 提交保护必须最后）</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D4" name="判定 Stage4 是否失败">
+    <bpmn:exclusiveGateway id="D4" name="D4·Stage4 是否失败？">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:判定 Stage4 是否失败</bpmn:documentation>
       <bpmn:incoming>SF14</bpmn:incoming>
       <bpmn:outgoing>SF15</bpmn:outgoing>
       <bpmn:outgoing>SF16</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="A8" name="推送钉钉汇总卡片（无论成败：渲染 Markdown 卡片→HMAC-SHA256 加签→POST Webhook；成功含行数/耗时/表清单，失败@所有人）">
+    <bpmn:serviceTask id="A8" name="A8·推送钉钉汇总卡片">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:推送钉钉汇总卡片（无论成败：渲染 Markdown 卡片→HMAC-SHA256 加签→POST Webhook；成功含行数/耗时/表清单，失败@所有人）</bpmn:documentation>
       <bpmn:incoming>SF15</bpmn:incoming>
       <bpmn:outgoing>SF17</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:endEvent id="EF" name="Pipeline 中止（前一阶段失败立即停止不执行后续阶段；不支持回滚需手动清理，Stage 1 已追加的 divRule 需手动去 DCT UI 清理）">
+    <bpmn:endEvent id="EF" name="EF·Pipeline 中止">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:Pipeline 中止（前一阶段失败立即停止不执行后续阶段；不支持回滚需手动清理，Stage 1 已追加的 divRule 需手动去 DCT UI 清理）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:incoming>SF16</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="E1" name="入湖完成（BI 文档模式另由 bi_doc_writer 回填采集后库名表名）">
+    <bpmn:endEvent id="E1" name="E1·入湖完成">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:入湖完成（BI 文档模式另由 bi_doc_writer 回填采集后库名表名）</bpmn:documentation>
       <bpmn:incoming>SF17</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

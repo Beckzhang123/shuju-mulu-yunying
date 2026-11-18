@@ -26,62 +26,74 @@
         <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起Skill/插件变更(新建/修Bug/改文档/重构/发版)">
+    <bpmn:startEvent id="S1" name="S1·发起Skill/插件变更">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起Skill/插件变更(新建/修Bug/改文档/重构/发版)</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="更新main并建分支(类型/人名-描述:feature/fix/docs/refactor/chore)">
+    <bpmn:task id="A1" name="A1·更新main并建分支">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:更新main并建分支(类型/人名-描述:feature/fix/docs/refactor/chore)</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="开发Skill并自检(场景A新建:bdc-命名+查重;场景B拖入六查)">
+    <bpmn:task id="A2" name="A2·开发Skill并自检">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:开发Skill并自检(场景A新建:bdc-命名+查重;场景B拖入六查)</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="AI辅助生成规范commit并核对改动清单">
+    <bpmn:task id="A3" name="A3·AI辅助生成规范">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:AI辅助生成规范commit并核对改动清单</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="确认危险命令">
+    <bpmn:exclusiveGateway id="D1" name="D1·确认危险命令？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:确认危险命令</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A4" name="bump版本并执行validate(内容迭代patch/新增Skill minor/删除重命名major)">
+    <bpmn:task id="A4" name="A4·bump版本并执行">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:bump版本并执行validate(内容迭代patch/新增Skill minor/删除重命名major)</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="push分支并在GitLab发起MR(描述四节:改动内容/原因/关联Skill/检查项)">
+    <bpmn:task id="A5" name="A5·push分支并在">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:push分支并在GitLab发起MR(描述四节:改动内容/原因/关联Skill/检查项)</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="AP1" name="Review门禁(至少一人)">
+    <bpmn:exclusiveGateway id="AP1" name="AP1·Review门禁？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:Review门禁(至少一人)</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A6" name="合并后删除源分支(git branch -d)">
+    <bpmn:task id="A6" name="A6·合并后删除源分支">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:合并后删除源分支(git branch -d)</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="发布插件(push插件仓库;首发先插件仓后marketplace仓登记marketplace.json)">
+    <bpmn:task id="A7" name="A7·发布插件">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:发布插件(push插件仓库;首发先插件仓后marketplace仓登记marketplace.json)</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="安装插件(/plugin marketplace update+install,重启Claude Code)">
+    <bpmn:task id="A8" name="A8·安装插件">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:安装插件(/plugin marketplace update+install,重启Claude Code)</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="插件可被安装使用(/plugin install name@bl-marketplace)">
+    <bpmn:endEvent id="E1" name="E1·插件可被安装使用">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:插件可被安装使用(/plugin install name@bl-marketplace)</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

@@ -21,57 +21,68 @@
         <bpmn:flowNodeRef>A8</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起 ETL 任务建设（确定任务类型 Spark SQL 或 Flink 或 Python 或 Shell）">
+    <bpmn:startEvent id="S1" name="S1·发起 ETL 任务建设">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起 ETL 任务建设（确定任务类型 Spark SQL 或 Flink 或 Python 或 Shell）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="按表命名规范命名任务（任务名称一定与最终输出的目标表名一致；跑未来周期的表命名 {表名}_last）">
+    <bpmn:task id="A1" name="A1·按表命名规范命名任务">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:按表命名规范命名任务（任务名称一定与最终输出的目标表名一致；跑未来周期的表命名 {表名}_last）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="配置任务基础属性（任务 ID 系统生成/任务名称/任务类型/Spark 版本/任务描述/开发责任人——均必填）">
+    <bpmn:task id="A2" name="A2·配置任务基础属性">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:配置任务基础属性（任务 ID 系统生成/任务名称/任务类型/Spark 版本/任务描述/开发责任人——均必填）</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="配置运行参数（资源模板=数据中台部-统一数仓_默认模板必填；Kyuubi 提交可选）">
+    <bpmn:task id="A3" name="A3·配置运行参数">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:配置运行参数（资源模板=数据中台部-统一数仓_默认模板必填；Kyuubi 提交可选）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="配置跑数设置（跑数类型=历史周期/未来周期/指定日期；跑数周期=日/周/月；跑数范围与步长）">
+    <bpmn:task id="A4" name="A4·配置跑数设置">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:配置跑数设置（跑数类型=历史周期/未来周期/指定日期；跑数周期=日/周/月；跑数范围与步长）</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="配置依赖（强依赖=上游必须成功才执行用于数据依赖；自依赖=依赖自身上一周期用于增量同步；跨项目依赖+依赖周期+依赖时间范围今天/昨天/前两日/前三日/前七日+等待依赖超时按实际填示例 480 分钟）">
+    <bpmn:task id="A5" name="A5·配置依赖">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:配置依赖（强依赖=上游必须成功才执行用于数据依赖；自依赖=依赖自身上一周期用于增量同步；跨项目依赖+依赖周期+依赖时间范围今天/昨天/前两日/前三日/前七日+等待依赖超时按实际填示例 480 分钟）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定单任务依赖数是否不超过 10">
+    <bpmn:exclusiveGateway id="D1" name="D1·单任务依赖数是否不超过 10？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定单任务依赖数是否不超过 10</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A6" name="配置调度策略（优先级高/中/低必填；出错重试=开启，最大 5 次，间隔 1 分钟）">
+    <bpmn:task id="A6" name="A6·配置调度策略">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:配置调度策略（优先级高/中/低必填；出错重试=开启，最大 5 次，间隔 1 分钟）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="校验依赖编排方向（单向依赖只允许上层依赖下层禁止反向；双线并行 DIM 与 DWD 互不阻塞；同层并行；跨层串行 DWD→DWS→DWT→ADS；维度关联不阻塞事实流）">
+    <bpmn:task id="A7" name="A7·校验依赖编排方向">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:校验依赖编排方向（单向依赖只允许上层依赖下层禁止反向；双线并行 DIM 与 DWD 互不阻塞；同层并行；跨层串行 DWD→DWS→DWT→ADS；维度关联不阻塞事实流）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:serviceTask id="A8" name="按分层时间窗口调度执行（ODS 00:00-04:00 高，源系统就绪/DIM 05:00-02:00 高，维度优先准备/DWD 01:30-05:00 高/DWS 02:00-06:00 中/DWT 05:00-07:00 中/ADS 06:00-08:00 低，供报表使用）">
+    <bpmn:serviceTask id="A8" name="A8·按分层时间窗口调度执行">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:按分层时间窗口调度执行（ODS 00:00-04:00 高，源系统就绪/DIM 05:00-02:00 高，维度优先准备/DWD 01:30-05:00 高/DWS 02:00-06:00 中/DWT 05:00-07:00 中/ADS 06:00-08:00 低，供报表使用）</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:endEvent id="E1" name="任务上线运行（出错自动重试最多 5 次）">
+    <bpmn:endEvent id="E1" name="E1·任务上线运行">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:任务上线运行（出错自动重试最多 5 次）</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

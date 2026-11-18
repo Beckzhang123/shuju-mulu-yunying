@@ -25,69 +25,80 @@
         <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起字段敏感打标(输入盘点/挂载字段清单)">
+    <bpmn:startEvent id="S1" name="S1·发起字段敏感打标">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起字段敏感打标(输入盘点/挂载字段清单)</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="加载敏感规则库(16高置信+4中置信+2排除)">
+    <bpmn:task id="A1" name="A1·加载敏感规则库">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:加载敏感规则库(16高置信+4中置信+2排除)</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="逐字段规则匹配定级S1-S4">
+    <bpmn:task id="A2" name="A2·逐字段规则匹配定级S1-">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:逐字段规则匹配定级S1-S4</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定S3/S4低置信度">
+    <bpmn:exclusiveGateway id="D1" name="D1·S3？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定S3/S4低置信度</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="TAG" name="标记待人工确认(随报告进复核清单)">
+    <bpmn:task id="TAG" name="TAG·标记待人工确认">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:标记待人工确认(随报告进复核清单)</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A3" name="逐字段分类C1-C6(排除→联合规则→S级→L1域推断→语义→默认C2)">
+    <bpmn:task id="A3" name="A3·逐字段分类C1-C6">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:逐字段分类C1-C6(排除→联合规则→S级→L1域推断→语义→默认C2)</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="分级L1-L5四步判定">
+    <bpmn:task id="A4" name="A4·分级L1-L5四步判定">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D2" name="判定L5候选与待确认字段">
+    <bpmn:exclusiveGateway id="D2" name="D2·L5候选与待确认字段？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:判定L5候选与待确认字段</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
       <bpmn:outgoing>SF9</bpmn:outgoing>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:exclusiveGateway id="K1" name="人工复核待确认字段与L5候选">
+    <bpmn:exclusiveGateway id="K1" name="K1·人工复核待确认字段与L5候选？">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:人工复核待确认字段与L5候选</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A5" name="审批后回写目录密级列(不直接改数)">
+    <bpmn:task id="A5" name="A5·审批后回写目录密级列">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:审批后回写目录密级列(不直接改数)</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
       <bpmn:outgoing>SF12</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="生成防护建议(6阶段×5密级矩阵,仅参考非强制)">
+    <bpmn:task id="A6" name="A6·生成防护建议">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:生成防护建议(6阶段×5密级矩阵,仅参考非强制)</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF13</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A7" name="钉钉发送(摘要卡片→L5提醒卡片→Excel附件)">
+    <bpmn:task id="A7" name="A7·钉钉发送">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:钉钉发送(摘要卡片→L5提醒卡片→Excel附件)</bpmn:documentation>
       <bpmn:incoming>SF13</bpmn:incoming>
       <bpmn:outgoing>SF14</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="分类分级结果回写目录">
+    <bpmn:endEvent id="E1" name="E1·分类分级结果回写目录">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
       <bpmn:incoming>SF12</bpmn:incoming>
       <bpmn:incoming>SF14</bpmn:incoming>

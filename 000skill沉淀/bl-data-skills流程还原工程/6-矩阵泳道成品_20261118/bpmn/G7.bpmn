@@ -26,68 +26,82 @@
         <bpmn:flowNodeRef>E3</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起标准库管理(导入枚举标准/新增枚举值)">
+    <bpmn:startEvent id="S1" name="S1·发起标准库管理">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起标准库管理(导入枚举标准/新增枚举值)</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A1" name="CLI维护标准库(init/import/add/update/delete软删除)">
+    <bpmn:task id="A1" name="A1·CLI维护标准库">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:CLI维护标准库(init/import/add/update/delete软删除)</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A2" name="query查询验证唯一性(本部+品牌+属性名+编码)">
+    <bpmn:task id="A2" name="A2·query查询验证唯一性">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:query查询验证唯一性(本部+品牌+属性名+编码)</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E1" name="标准库更新完成(禁手动编辑Excel)">
+    <bpmn:endEvent id="E1" name="E1·标准库更新完成">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:标准库更新完成(禁手动编辑Excel)</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:startEvent id="S2" name="发起贯标检查(提交检查输入模板)">
+    <bpmn:startEvent id="S2" name="S2·发起贯标检查">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起贯标检查(提交检查输入模板)</bpmn:documentation>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A3" name="作用域匹配(品牌有值→精确索引→回退全量→店铺属性;空→全量并提示指定品牌)">
+    <bpmn:task id="A3" name="A3·作用域匹配">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:作用域匹配(品牌有值→精确索引→回退全量→店铺属性;空→全量并提示指定品牌)</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A4" name="三阶段比对定级(精确→宽松→编码不存在)">
+    <bpmn:task id="A4" name="A4·三阶段比对定级">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:三阶段比对定级(精确→宽松→编码不存在)</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A5" name="差异分级(编码缺失严重/名称不一致中等/写法差异轻微)">
+    <bpmn:task id="A5" name="A5·差异分级">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:差异分级(编码缺失严重/名称不一致中等/写法差异轻微)</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="生成4-Sheet检查报告(合规率统计)">
+    <bpmn:task id="A6" name="A6·生成4-Sheet检查报">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:生成4-Sheet检查报告(合规率统计)</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E2" name="检查报告交付(整改责任人与复检【待确认:无整改闭环编码】)">
+    <bpmn:endEvent id="E2" name="E2·检查报告交付">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:检查报告交付(整改责任人与复检【待确认:无整改闭环编码】)</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:startEvent id="S3" name="发起贯标引导(提交字段清单)">
+    <bpmn:startEvent id="S3" name="S3·发起贯标引导">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起贯标引导(提交字段清单)</bpmn:documentation>
       <bpmn:outgoing>SF9</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:task id="A7" name="匹配属性名并定品牌作用域(置信1.0/0.90/0.80/0.70)">
+    <bpmn:task id="A7" name="A7·匹配属性名并定品牌作用域">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:匹配属性名并定品牌作用域(置信1.0/0.90/0.80/0.70)</bpmn:documentation>
       <bpmn:incoming>SF9</bpmn:incoming>
       <bpmn:outgoing>SF10</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A8" name="输出标准枚举值清单(跨品牌去重≤50条)+当前值合规检查">
+    <bpmn:task id="A8" name="A8·输出标准枚举值清单">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:输出标准枚举值清单(跨品牌去重≤50条)+当前值合规检查</bpmn:documentation>
       <bpmn:incoming>SF10</bpmn:incoming>
       <bpmn:outgoing>SF11</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="E3" name="贯标引导报告交付(低置信标待确认)">
+    <bpmn:endEvent id="E3" name="E3·贯标引导报告交付">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:贯标引导报告交付(低置信标待确认)</bpmn:documentation>
       <bpmn:incoming>SF11</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />

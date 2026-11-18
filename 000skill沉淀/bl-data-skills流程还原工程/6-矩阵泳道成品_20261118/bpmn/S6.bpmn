@@ -23,47 +23,56 @@
         <bpmn:flowNodeRef>A4</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:startEvent id="S1" name="发起迁移命令（migrate 单表/batch 批量[可 --incremental/--force-update]/diff 对比）">
+    <bpmn:startEvent id="S1" name="S1·发起迁移命令">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:发起迁移命令（migrate 单表/batch 批量[可 --incremental/--force-update]/diff 对比）</bpmn:documentation>
       <bpmn:outgoing>SF1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:serviceTask id="A1" name="只读返回 SHOW CREATE TABLE 与 SHOW PARTITIONS（源库只读铁律：不执行任何 DDL）">
+    <bpmn:serviceTask id="A1" name="A1·只读返回">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:只读返回 SHOW CREATE TABLE 与 SHOW PARTITIONS（源库只读铁律：不执行任何 DDL）</bpmn:documentation>
       <bpmn:incoming>SF1</bpmn:incoming>
       <bpmn:outgoing>SF2</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:exclusiveGateway id="A2" name="判定表类型">
+    <bpmn:exclusiveGateway id="A2" name="A2·表类型？">
       <bpmn:documentation>PHASE:受理与发起</bpmn:documentation>
+      <bpmn:documentation>FULL:判定表类型</bpmn:documentation>
       <bpmn:incoming>SF2</bpmn:incoming>
       <bpmn:outgoing>SF3</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:task id="A3" name="转换 DDL（CREATE TABLE→CREATE TABLE IF NOT EXISTS；移除 StarRocks 特有属性 storage_format/enable_persistent_index/compression；replication_num→replication_allocation；清理多余逗号）">
+    <bpmn:task id="A3" name="A3·转换 DDL">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:转换 DDL（CREATE TABLE→CREATE TABLE IF NOT EXISTS；移除 StarRocks 特有属性 storage_format/enable_persistent_index/compression；replication_num→replication_allocation；清理多余逗号）</bpmn:documentation>
       <bpmn:incoming>SF3</bpmn:incoming>
       <bpmn:outgoing>SF4</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:exclusiveGateway id="D1" name="判定目标表存在性">
+    <bpmn:exclusiveGateway id="D1" name="D1·目标表存在性？">
       <bpmn:documentation>PHASE:执行与流转</bpmn:documentation>
+      <bpmn:documentation>FULL:判定目标表存在性</bpmn:documentation>
       <bpmn:incoming>SF4</bpmn:incoming>
       <bpmn:outgoing>SF5</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="A4" name="建库建表并验证创建成功（Doris 中数据库不存在则先创建，执行转换后 DDL，验证表创建成功）">
+    <bpmn:serviceTask id="A4" name="A4·建库建表并验证创建成功">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:建库建表并验证创建成功（Doris 中数据库不存在则先创建，执行转换后 DDL，验证表创建成功）</bpmn:documentation>
       <bpmn:incoming>SF5</bpmn:incoming>
       <bpmn:outgoing>SF6</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:task id="A5" name="批量逐表迁移并汇总统计（单表失败不中断，输出成功/更新/跳过/失败计数）">
+    <bpmn:task id="A5" name="A5·批量逐表迁移并汇总统计">
       <bpmn:documentation>PHASE:判定与复核</bpmn:documentation>
+      <bpmn:documentation>FULL:批量逐表迁移并汇总统计（单表失败不中断，输出成功/更新/跳过/失败计数）</bpmn:documentation>
       <bpmn:incoming>SF6</bpmn:incoming>
       <bpmn:outgoing>SF7</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:task id="A6" name="增量三态判定并输出 diff 对比报告（新表→需迁移；存在且结构相同→跳过；存在但结构变化→可选更新需 --force-update；diff 四分类：新表/已变更/未变更/仅目标库存在＋建议操作命令，diff 模式不执行迁移）">
+    <bpmn:task id="A6" name="A6·增量三态判定并输出">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:增量三态判定并输出 diff 对比报告（新表→需迁移；存在且结构相同→跳过；存在但结构变化→可选更新需 --force-update；diff 四分类：新表/已变更/未变更/仅目标库存在＋建议操作命令，diff 模式不执行迁移）</bpmn:documentation>
       <bpmn:incoming>SF7</bpmn:incoming>
       <bpmn:outgoing>SF8</bpmn:outgoing>
     </bpmn:task>
-    <bpmn:endEvent id="END" name="输出建表文件与迁移/diff 报告（仅迁移结构，数据迁移需另外处理）">
+    <bpmn:endEvent id="END" name="END·输出建表文件与迁移/">
       <bpmn:documentation>PHASE:交付与收尾</bpmn:documentation>
+      <bpmn:documentation>FULL:输出建表文件与迁移/diff 报告（仅迁移结构，数据迁移需另外处理）</bpmn:documentation>
       <bpmn:incoming>SF8</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />
