@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 矩阵泳道骨架（纵向=角色泳道 × 横向=流程阶段列）。抄走改三处：①lane 名=角色
+     ②flowNodeRef 归道 ③PHASE: 声明（列序=首现序）。写完跑 layout → validate → lint。
+     完整规则见同目录 bpmn-reference.md 的 "Phase columns (matrix swimlanes)"。 -->
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    id="Defs_tpl"
+    targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collab_1">
+    <bpmn:participant id="Pool_1" name="流程池名" processRef="Proc_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_1" isExecutable="false">
+    <bpmn:laneSet id="LS_1">
+      <bpmn:lane id="Lane_a" name="角色A">
+        <bpmn:flowNodeRef>St_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_a1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_c1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_b" name="角色B">
+        <bpmn:flowNodeRef>T_b1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="St_1" name="触发事件">
+      <bpmn:documentation>PHASE:阶段一名称</bpmn:documentation>
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="T_a1" name="角色A做什么">
+      <bpmn:documentation>PHASE:阶段一名称</bpmn:documentation>
+      <bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="T_b1" name="角色B做什么">
+      <bpmn:documentation>PHASE:阶段二名称</bpmn:documentation>
+      <bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="G_1" name="判定问题？" gatewayDirection="Diverging">
+      <bpmn:documentation>PHASE:阶段二名称</bpmn:documentation>
+      <bpmn:incoming>F3</bpmn:incoming><bpmn:outgoing>F4</bpmn:outgoing><bpmn:outgoing>F5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="T_c1" name="不通过时的返工">
+      <bpmn:documentation>PHASE:阶段三名称</bpmn:documentation>
+      <bpmn:incoming>F5</bpmn:incoming><bpmn:outgoing>F6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_1" name="流程闭环">
+      <bpmn:documentation>PHASE:阶段三名称</bpmn:documentation>
+      <bpmn:incoming>F4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="St_1" targetRef="T_a1"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="T_a1" targetRef="T_b1"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="T_b1" targetRef="G_1"/>
+    <bpmn:sequenceFlow id="F4" name="是" sourceRef="G_1" targetRef="End_1"/>
+    <bpmn:sequenceFlow id="F5" name="否" sourceRef="G_1" targetRef="T_c1"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="T_c1" targetRef="T_b1"/>
+  </bpmn:process>
+</bpmn:definitions>

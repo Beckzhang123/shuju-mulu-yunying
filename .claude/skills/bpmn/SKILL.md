@@ -8,6 +8,9 @@ description: >-
   say "BPMN" explicitly but works with a .bpmn file, a process model/diagram, a
   workflow description they want turned into a diagram, or Camunda/Zeebe/Flowable/
   bpmn.io models. Produces valid BPMN 2.0 XML with a clean, auto-generated layout.
+  Supports matrix swimlanes (vertical = role lanes, horizontal = process phase
+  columns declared with `PHASE:` documentation) with obstacle-aware arrow
+  routing.
 compatibility: Requires Node.js >= 18 and npm. On first use, run `npm install` in the skill folder to fetch bpmn-moddle and bpmn-auto-layout.
 ---
 
@@ -99,6 +102,24 @@ start/end; an **implicit split** (non-gateway node with several outgoing flows);
 boundary event on a **non-activity**; a node in **no lane** when the process uses
 lanes; and a message flow that stays **inside one pool**. Read its finding,
 confirm it against the model, then explain it in plain terms.
+
+## Quickstart: matrix swimlane (roles x stages)
+
+The fastest path to a V0.3-style swimlane (vertical = roles, horizontal =
+process phases), used by the 数据目录批次挂载 flow:
+
+1. Author a semantics-only file (no `bpmndi:`): one pool, one lane per role,
+   and a `PHASE:` documentation line on each flow node. Copy the skeleton from
+   `references/example-matrix-swimlane.bpmn`.
+2. `layout` once — lane bands, phase columns (labeled dashed group bands), and
+   obstacle-aware arrow routing are generated for you.
+3. `validate` + `lint` — both must pass before the file is done.
+
+Phase rules in one line: column order = first appearance; undeclared nodes
+inherit their nearest declared upstream phase; `Phase_G*`/`PhaseCat*` elements
+are tool-generated and idempotently regenerated — never hand-edit them. Full
+rules and recipes: "Phase columns (matrix swimlanes)" in
+`references/bpmn-reference.md`.
 
 ## Creating or editing a diagram
 
