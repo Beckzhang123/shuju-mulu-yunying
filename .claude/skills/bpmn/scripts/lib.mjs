@@ -764,10 +764,15 @@ async function generateLanedLayout(semXml, layoutProcess) {
   const laneOfNode = new Map();
   for (const lane of lanes) for (const ref of lane.flowNodeRef || []) laneOfNode.set(ref.id, lane.id);
 
-  const { phaseOf, order: phaseOrder } = phasesOfModel(proc);
+  let { phaseOf, order: phaseOrder } = phasesOfModel(proc);
+  if (!phaseOf) phaseOf = new Map();
   stripGeneratedPhases(defs, proc);
 
-  // phase column geometry: width fits the widest node in the column
+  // phase column geometry: width fits the widest node in the column.
+  // Without declared phases, synthesize columns by clustering the base x
+  // positions - lane rows then reuse the cell stacking (and dynamic lane
+  // heights) instead of collapsing into one overlapping row.
+  const syntheticCols = !phaseOrder.length;
   const columns = new Map();
   if (phaseOrder.length) {
     let cx = LANE_LABEL_W + LANE_PAD;
@@ -775,6 +780,23 @@ async function generateLanedLayout(semXml, layoutProcess) {
       const inPhase = base.shapes.filter((s) => phaseOf.get(s.id) === p);
       const w = Math.max(120, ...inPhase.map((s) => s.width)) + PHASE_PAD * 2;
       columns.set(p, { x: cx, w });
+      cx += w + PHASE_GAP;
+    }
+  } else if (base.shapes.length) {
+    const sorted = [...base.shapes].sort((a, b) => a.x - b.x);
+    let ci = -1, lastRight = -Infinity;
+    const SYN_GAP = 40;
+    for (const s of sorted) {
+      if (s.x > lastRight + SYN_GAP) ci++;
+      lastRight = Math.max(lastRight, s.x + s.width);
+      phaseOf.set(s.id, 'col' + ci);
+    }
+    let cx = LANE_LABEL_W + LANE_PAD;
+    for (let i = 0; i <= ci; i++) {
+      const inCol = base.shapes.filter((s) => phaseOf.get(s.id) === 'col' + i);
+      if (!inCol.length) continue;
+      const w = Math.max(120, ...inCol.map((s) => s.width)) + PHASE_PAD * 2;
+      columns.set('col' + i, { x: cx, w });
       cx += w + PHASE_GAP;
     }
   }
@@ -841,7 +863,8 @@ async function generateLanedLayout(semXml, layoutProcess) {
       }
     }
     // labeled dashed group band per phase, spanning all lanes (the stage axis)
-    phaseOrder.forEach((p, i) => {
+    // - only for author-declared phases, never for synthetic x-columns
+    if (!syntheticCols) phaseOrder.forEach((p, i) => {
       const cat = fm.create('bpmn:Category', { id: `PhaseCat_${i + 1}` });
       const cv = fm.create('bpmn:CategoryValue', { id: `PhaseCatV_${i + 1}`, value: p });
       cat.categoryValue = [cv];

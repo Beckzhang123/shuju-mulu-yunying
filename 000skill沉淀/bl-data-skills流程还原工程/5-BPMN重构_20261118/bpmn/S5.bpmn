@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_S5" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collab_1">
+    <bpmn:participant id="Pool_1" name="OceanBase 到 Doris DDL 迁移（14 项检查清单）" processRef="Proc_1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_1" isExecutable="false">
+    <bpmn:laneSet id="LS_1">
+      <bpmn:lane id="Lane_0" name="数据服务开发工程师">
+        <bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>END</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="AI 助手">
+        <bpmn:flowNodeRef>A1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A4</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>D1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A8</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>A10</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S1" name="提供 OceanBase/MySQL CREATE TABLE DDL">
+      <bpmn:outgoing>SF1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="A1" name="①解析输入 DDL（识别表名/列/约束/索引/分区）">
+      <bpmn:incoming>SF1</bpmn:incoming>
+      <bpmn:outgoing>SF2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A2" name="②转换数据类型（TINYINT(1)→TINYINT 保留数值非 BOOLEAN；所有字符串类型→VARCHAR(65533)；DECIMAL(m,d) 精确保留（财务数据关键）；TIMESTAMP→DATETIME 避时区；BIT(1)→TINYINT、BIT(n＞1)→VARCHAR；TIME→VARCHAR 或 INT 秒数；YEAR→SMALLINT；移除 INT 显示宽度）">
+      <bpmn:incoming>SF2</bpmn:incoming>
+      <bpmn:outgoing>SF3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A3" name="③移除不支持子句并处理默认值（COLLATE utf8mb4_bin/DEFAULT CHARSET/ROW_FORMAT/ENGINE=InnoDB→ENGINE=OLAP/AUTO_INCREMENT=n/ON UPDATE CURRENT_TIMESTAMP/FOREIGN KEY 移除；DEFAULT CURRENT_TIMESTAMP/NULL/0.0000 保持不变）">
+      <bpmn:incoming>SF3</bpmn:incoming>
+      <bpmn:outgoing>SF4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A4" name="④选择表模型（有 PRIMARY KEY 或 UNIQUE 约束→UNIQUE KEY；无键约束→DUPLICATE KEY；汇总表→AGGREGATE KEY）">
+      <bpmn:incoming>SF4</bpmn:incoming>
+      <bpmn:outgoing>SF5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A5" name="⑤保留原主键为 Doris UNIQUE KEY（未经用户确认绝不删除或替换主键；AUTO_INCREMENT 主键→移除子句＋INT/BIGINT 转 VARCHAR＋保持 UNIQUE KEY＋迁移保留所有 ID 值；PK＋UK 并存→PK 作 UNIQUE KEY、原 UK 建独立 UNIQUE INDEX）">
+      <bpmn:incoming>SF5</bpmn:incoming>
+      <bpmn:outgoing>SF6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="D1" name="判定无键场景">
+      <bpmn:incoming>SF6</bpmn:incoming>
+      <bpmn:outgoing>SF7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="A6" name="⑥转换索引（高基数→INVERTED、低基数→BITMAP、文本搜索→NGRAM_BLOOM_FILTER；输出 CREATE INDEX＋BUILD INDEX）">
+      <bpmn:incoming>SF7</bpmn:incoming>
+      <bpmn:outgoing>SF8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A7" name="⑦转换分区（PARTITION BY KEY→DISTRIBUTED BY HASH 同桶数；时序数据推荐动态分区 RANGE）">
+      <bpmn:incoming>SF8</bpmn:incoming>
+      <bpmn:outgoing>SF9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A8" name="⑧强制添加 etl_update_time DATETIME 列（每张表必须有，位置在 PK/UK 定义之前最后一列）">
+      <bpmn:incoming>SF9</bpmn:incoming>
+      <bpmn:outgoing>SF10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A9" name="⑨设置表属性（标准 replication_num=3/in_memory=false/storage_format=V2；UNIQUE KEY 表加 enable_unique_key_merge_on_write=true）">
+      <bpmn:incoming>SF10</bpmn:incoming>
+      <bpmn:outgoing>SF11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A10" name="⑩输出四件套＋迁移 SQL 样例（含注释解释关键转换；外键移除后在 ETL 过程中确保参照完整性）">
+      <bpmn:incoming>SF11</bpmn:incoming>
+      <bpmn:outgoing>SF12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="END" name="保存 Doris DDL 文件（最佳实践第 1 条：在 Doris 测试环境验证转换后的 DDL）">
+      <bpmn:incoming>SF12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />
+    <bpmn:sequenceFlow id="SF2" sourceRef="A1" targetRef="A2" />
+    <bpmn:sequenceFlow id="SF3" sourceRef="A2" targetRef="A3" />
+    <bpmn:sequenceFlow id="SF4" sourceRef="A3" targetRef="A4" />
+    <bpmn:sequenceFlow id="SF5" sourceRef="A4" targetRef="A5" />
+    <bpmn:sequenceFlow id="SF6" sourceRef="A5" targetRef="D1" />
+    <bpmn:sequenceFlow id="SF7" sourceRef="D1" targetRef="A6" />
+    <bpmn:sequenceFlow id="SF8" sourceRef="A6" targetRef="A7" />
+    <bpmn:sequenceFlow id="SF9" sourceRef="A7" targetRef="A8" />
+    <bpmn:sequenceFlow id="SF10" sourceRef="A8" targetRef="A9" />
+    <bpmn:sequenceFlow id="SF11" sourceRef="A9" targetRef="A10" />
+    <bpmn:sequenceFlow id="SF12" sourceRef="A10" targetRef="END" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Collab_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_Collab_1" bpmnElement="Collab_1">
+      <bpmndi:BPMNShape id="Pool_1_di" bpmnElement="Pool_1" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="3126" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="60" y="30" width="3036" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="60" y="180" width="3036" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S1_di" bpmnElement="S1">
+        <dc:Bounds x="156" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1">
+        <dc:Bounds x="358" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A2_di" bpmnElement="A2">
+        <dc:Bounds x="592" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A3_di" bpmnElement="A3">
+        <dc:Bounds x="826" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A4_di" bpmnElement="A4">
+        <dc:Bounds x="1060" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A5_di" bpmnElement="A5">
+        <dc:Bounds x="1294" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D1_di" bpmnElement="D1">
+        <dc:Bounds x="1553" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A6_di" bpmnElement="A6">
+        <dc:Bounds x="1762" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A7_di" bpmnElement="A7">
+        <dc:Bounds x="1996" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A8_di" bpmnElement="A8">
+        <dc:Bounds x="2230" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A9_di" bpmnElement="A9">
+        <dc:Bounds x="2464" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A10_di" bpmnElement="A10">
+        <dc:Bounds x="2698" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="END_di" bpmnElement="END">
+        <dc:Bounds x="2964" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF1_di" bpmnElement="SF1">
+        <di:waypoint x="192" y="105" />
+        <di:waypoint x="275" y="105" />
+        <di:waypoint x="275" y="255" />
+        <di:waypoint x="358" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF2_di" bpmnElement="SF2">
+        <di:waypoint x="458" y="255" />
+        <di:waypoint x="592" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF3_di" bpmnElement="SF3">
+        <di:waypoint x="692" y="255" />
+        <di:waypoint x="826" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF4_di" bpmnElement="SF4">
+        <di:waypoint x="926" y="255" />
+        <di:waypoint x="1060" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF5_di" bpmnElement="SF5">
+        <di:waypoint x="1160" y="255" />
+        <di:waypoint x="1294" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF6_di" bpmnElement="SF6">
+        <di:waypoint x="1394" y="255" />
+        <di:waypoint x="1553" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF7_di" bpmnElement="SF7">
+        <di:waypoint x="1603" y="255" />
+        <di:waypoint x="1762" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF8_di" bpmnElement="SF8">
+        <di:waypoint x="1862" y="255" />
+        <di:waypoint x="1996" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF9_di" bpmnElement="SF9">
+        <di:waypoint x="2096" y="255" />
+        <di:waypoint x="2230" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF10_di" bpmnElement="SF10">
+        <di:waypoint x="2330" y="255" />
+        <di:waypoint x="2464" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF11_di" bpmnElement="SF11">
+        <di:waypoint x="2564" y="255" />
+        <di:waypoint x="2698" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF12_di" bpmnElement="SF12">
+        <di:waypoint x="2798" y="255" />
+        <di:waypoint x="2881" y="255" />
+        <di:waypoint x="2881" y="105" />
+        <di:waypoint x="2964" y="105" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

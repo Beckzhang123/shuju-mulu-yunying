@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_G2" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collab_1">
+    <bpmn:participant id="Pool_1" name="指标目录全流程" processRef="Proc_1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_1" isExecutable="false">
+    <bpmn:laneSet id="LS_1">
+      <bpmn:lane id="Lane_0" name="业务方">
+        <bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>AF</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1" name="AI 助手">
+        <bpmn:flowNodeRef>A1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>D1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="数据治理专员">
+        <bpmn:flowNodeRef>A2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>D2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="数据Owner（源域）">
+        <bpmn:flowNodeRef>AP1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>D3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_4" name="数据Owner（受影响域）">
+        <bpmn:flowNodeRef>AP2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_5" name="目录平台">
+        <bpmn:flowNodeRef>SY1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GX_SY1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>TS_GX_SY1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_6" name="数仓开发工程师">
+        <bpmn:flowNodeRef>A3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S1" name="提交指标目录变更申请(新增/修改/下架)">
+      <bpmn:outgoing>SF1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="A1" name="执行前置校验(新增4阶段校验/修改5阶段合规审查/下架5阶段影响分析)">
+      <bpmn:incoming>SF1</bpmn:incoming>
+      <bpmn:incoming>SF5</bpmn:incoming>
+      <bpmn:outgoing>SF2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="D1" name="判定校验门禁">
+      <bpmn:incoming>SF2</bpmn:incoming>
+      <bpmn:outgoing>SF3</bpmn:outgoing>
+      <bpmn:outgoing>SF4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="AF" name="按建议修正版修改后重新提交">
+      <bpmn:incoming>SF4</bpmn:incoming>
+      <bpmn:incoming>SF10</bpmn:incoming>
+      <bpmn:incoming>SF12</bpmn:incoming>
+      <bpmn:incoming>SF14</bpmn:incoming>
+      <bpmn:outgoing>SF5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="A2" name="复核AI报告+补充人工判断后提交审批">
+      <bpmn:incoming>SF3</bpmn:incoming>
+      <bpmn:outgoing>SF6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="D2" name="判定本域或跨域审批">
+      <bpmn:incoming>SF6</bpmn:incoming>
+      <bpmn:outgoing>SF7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="AP1" name="源域审批(推进负责人抄送)">
+      <bpmn:incoming>SF7</bpmn:incoming>
+      <bpmn:outgoing>SF8</bpmn:outgoing>
+      <bpmn:outgoing>SF9</bpmn:outgoing>
+      <bpmn:outgoing>SF10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="D3" name="判定源域意见(仅跨域经过)">
+      <bpmn:incoming>SF9</bpmn:incoming>
+      <bpmn:outgoing>SF11</bpmn:outgoing>
+      <bpmn:outgoing>SF12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="AP2" name="受影响域第二签(跨域双签)">
+      <bpmn:incoming>SF11</bpmn:incoming>
+      <bpmn:outgoing>SF13</bpmn:outgoing>
+      <bpmn:outgoing>SF14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SY1" name="目录自动更新(状态流转见附图G2s)">
+      <bpmn:incoming>SF8</bpmn:incoming>
+      <bpmn:incoming>SF13</bpmn:incoming>
+      <bpmn:outgoing>SF15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:task id="A3" name="跟踪变更落地">
+      <bpmn:incoming>SF17</bpmn:incoming>
+      <bpmn:outgoing>SF16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="E1" name="指标目录变更完成">
+      <bpmn:incoming>SF16</bpmn:incoming>
+      <bpmn:incoming>SF18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GX_SY1" name="目录自动更新(状？">
+      <bpmn:incoming>SF15</bpmn:incoming>
+      <bpmn:incoming>SF19</bpmn:incoming>
+      <bpmn:outgoing>SF17</bpmn:outgoing>
+      <bpmn:outgoing>SF18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:startEvent id="TS_GX_SY1" name="定时触发：目录自动更新(状？">
+      <bpmn:outgoing>SF19</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Td_TS_GX_SY1" />
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="SF1" sourceRef="S1" targetRef="A1" />
+    <bpmn:sequenceFlow id="SF2" sourceRef="A1" targetRef="D1" />
+    <bpmn:sequenceFlow id="SF3" sourceRef="D1" targetRef="A2" />
+    <bpmn:sequenceFlow id="SF4" sourceRef="D1" targetRef="AF" />
+    <bpmn:sequenceFlow id="SF5" sourceRef="AF" targetRef="A1" />
+    <bpmn:sequenceFlow id="SF6" sourceRef="A2" targetRef="D2" />
+    <bpmn:sequenceFlow id="SF7" sourceRef="D2" targetRef="AP1" />
+    <bpmn:sequenceFlow id="SF8" sourceRef="AP1" targetRef="SY1" />
+    <bpmn:sequenceFlow id="SF9" sourceRef="AP1" targetRef="D3" />
+    <bpmn:sequenceFlow id="SF10" sourceRef="AP1" targetRef="AF" />
+    <bpmn:sequenceFlow id="SF11" sourceRef="D3" targetRef="AP2" />
+    <bpmn:sequenceFlow id="SF12" sourceRef="D3" targetRef="AF" />
+    <bpmn:sequenceFlow id="SF13" sourceRef="AP2" targetRef="SY1" />
+    <bpmn:sequenceFlow id="SF14" sourceRef="AP2" targetRef="AF" />
+    <bpmn:sequenceFlow id="SF15" sourceRef="SY1" targetRef="GX_SY1" />
+    <bpmn:sequenceFlow id="SF16" sourceRef="A3" targetRef="E1" />
+    <bpmn:sequenceFlow id="SF17" sourceRef="GX_SY1" targetRef="A3" />
+    <bpmn:sequenceFlow id="SF18" sourceRef="GX_SY1" targetRef="E1" />
+    <bpmn:sequenceFlow id="SF19" sourceRef="TS_GX_SY1" targetRef="GX_SY1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Collab_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_Collab_1" bpmnElement="Collab_1">
+      <bpmndi:BPMNShape id="Pool_1_di" bpmnElement="Pool_1" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="1956" height="1110" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0_di" bpmnElement="Lane_0" isHorizontal="true">
+        <dc:Bounds x="60" y="30" width="1866" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true">
+        <dc:Bounds x="60" y="180" width="1866" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true">
+        <dc:Bounds x="60" y="330" width="1866" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true">
+        <dc:Bounds x="60" y="480" width="1866" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_4_di" bpmnElement="Lane_4" isHorizontal="true">
+        <dc:Bounds x="60" y="630" width="1866" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_5_di" bpmnElement="Lane_5" isHorizontal="true">
+        <dc:Bounds x="60" y="780" width="1866" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_6_di" bpmnElement="Lane_6" isHorizontal="true">
+        <dc:Bounds x="60" y="930" width="1866" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S1_di" bpmnElement="S1">
+        <dc:Bounds x="156" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1">
+        <dc:Bounds x="358" y="215" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D1_di" bpmnElement="D1">
+        <dc:Bounds x="617" y="230" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A2_di" bpmnElement="A2">
+        <dc:Bounds x="826" y="365" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D2_di" bpmnElement="D2">
+        <dc:Bounds x="1085" y="380" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AP1_di" bpmnElement="AP1">
+        <dc:Bounds x="1319" y="530" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SY1_di" bpmnElement="SY1">
+        <dc:Bounds x="1528" y="815" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TS_GX_SY1_di" bpmnElement="TS_GX_SY1">
+        <dc:Bounds x="156" y="837" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GX_SY1_di" bpmnElement="GX_SY1">
+        <dc:Bounds x="383" y="830" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A3_di" bpmnElement="A3">
+        <dc:Bounds x="592" y="965" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AF_di" bpmnElement="AF">
+        <dc:Bounds x="826" y="65" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D3_di" bpmnElement="D3">
+        <dc:Bounds x="1553" y="530" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AP2_di" bpmnElement="AP2">
+        <dc:Bounds x="1787" y="680" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E1_di" bpmnElement="E1">
+        <dc:Bounds x="624" y="87" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SF1_di" bpmnElement="SF1">
+        <di:waypoint x="192" y="105" />
+        <di:waypoint x="275" y="105" />
+        <di:waypoint x="275" y="255" />
+        <di:waypoint x="358" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF2_di" bpmnElement="SF2">
+        <di:waypoint x="458" y="255" />
+        <di:waypoint x="617" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF3_di" bpmnElement="SF3">
+        <di:waypoint x="667" y="255" />
+        <di:waypoint x="747" y="255" />
+        <di:waypoint x="747" y="405" />
+        <di:waypoint x="826" y="405" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF4_di" bpmnElement="SF4">
+        <di:waypoint x="667" y="255" />
+        <di:waypoint x="747" y="255" />
+        <di:waypoint x="747" y="105" />
+        <di:waypoint x="826" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF5_di" bpmnElement="SF5">
+        <di:waypoint x="826" y="105" />
+        <di:waypoint x="344" y="105" />
+        <di:waypoint x="344" y="255" />
+        <di:waypoint x="358" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF6_di" bpmnElement="SF6">
+        <di:waypoint x="926" y="405" />
+        <di:waypoint x="1085" y="405" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF7_di" bpmnElement="SF7">
+        <di:waypoint x="1135" y="405" />
+        <di:waypoint x="1227" y="405" />
+        <di:waypoint x="1227" y="555" />
+        <di:waypoint x="1319" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF8_di" bpmnElement="SF8">
+        <di:waypoint x="1369" y="555" />
+        <di:waypoint x="1449" y="555" />
+        <di:waypoint x="1449" y="855" />
+        <di:waypoint x="1528" y="855" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF9_di" bpmnElement="SF9">
+        <di:waypoint x="1369" y="555" />
+        <di:waypoint x="1553" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF10_di" bpmnElement="SF10">
+        <di:waypoint x="1319" y="555" />
+        <di:waypoint x="803" y="555" />
+        <di:waypoint x="803" y="105" />
+        <di:waypoint x="826" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF11_di" bpmnElement="SF11">
+        <di:waypoint x="1603" y="555" />
+        <di:waypoint x="1695" y="555" />
+        <di:waypoint x="1695" y="705" />
+        <di:waypoint x="1787" y="705" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF12_di" bpmnElement="SF12">
+        <di:waypoint x="1553" y="555" />
+        <di:waypoint x="785" y="555" />
+        <di:waypoint x="785" y="105" />
+        <di:waypoint x="826" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF13_di" bpmnElement="SF13">
+        <di:waypoint x="1787" y="705" />
+        <di:waypoint x="1514" y="705" />
+        <di:waypoint x="1514" y="855" />
+        <di:waypoint x="1528" y="855" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF14_di" bpmnElement="SF14">
+        <di:waypoint x="1787" y="705" />
+        <di:waypoint x="803" y="705" />
+        <di:waypoint x="803" y="105" />
+        <di:waypoint x="826" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF15_di" bpmnElement="SF15">
+        <di:waypoint x="1528" y="855" />
+        <di:waypoint x="351" y="855" />
+        <di:waypoint x="351" y="855" />
+        <di:waypoint x="383" y="855" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF16_di" bpmnElement="SF16">
+        <di:waypoint x="592" y="1005" />
+        <di:waypoint x="551" y="1005" />
+        <di:waypoint x="551" y="105" />
+        <di:waypoint x="624" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF17_di" bpmnElement="SF17">
+        <di:waypoint x="433" y="855" />
+        <di:waypoint x="513" y="855" />
+        <di:waypoint x="513" y="1005" />
+        <di:waypoint x="592" y="1005" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF18_di" bpmnElement="SF18">
+        <di:waypoint x="433" y="855" />
+        <di:waypoint x="529" y="855" />
+        <di:waypoint x="529" y="105" />
+        <di:waypoint x="624" y="105" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF19_di" bpmnElement="SF19">
+        <di:waypoint x="192" y="855" />
+        <di:waypoint x="383" y="855" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
