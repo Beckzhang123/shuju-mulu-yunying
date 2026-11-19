@@ -1,0 +1,1140 @@
+{
+ "D10": {
+  "S1": {
+   "label": "输入命名需求或 DDL",
+   "steps": [
+    "业务描述+层级",
+    "业务含义+字段类型",
+    "DDL 脚本"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A1": {
+   "label": "T1/T2 生成规范名",
+   "steps": [
+    "解析业务描述",
+    "匹配词根字典",
+    "按层级模板拼装表名如 dwd_[mid_]{主题}_{来源}_{业务过程}[_标签] 或按词根公式拼装字段名，字段六步推导"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A2": {
+   "label": "输出规范名+结构解析并按用户",
+   "steps": [
+    "文件命名 {年月日}_{摘要}_v",
+    "0 起版，修正递增 v",
+    "1，重大变更 v",
+    "文档开头含生成时间+用户提问原文"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A3": {
+   "label": "B1-B3 批量合规校验",
+   "steps": [
+    "R01 长度不超过 30=WARN、R02 全小写=ERROR、R03 仅 a-z/0-9/_=ERROR、R05 词根存在性=ERROR、R06 度量后缀在最后=ERROR、R08 同义词混用=WARN、R14 词根数建议不超过 5=WARN 等",
+    "统计+按模板生成报告至 output/validation/"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A7": {
+   "label": "B4 生成存量治理方案",
+   "steps": [
+    "compliance_report 统计问题分布",
+    "批量修正建议",
+    "治理时间与进度建议",
+    "报告至 output/governance/"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  }
+ },
+ "D1": {
+  "A2": {
+   "label": "解析需求文档",
+   "steps": [
+    "数据来源表含粒度/表间关联/分析维度/指标清单",
+    "提取数据来源表（含：源表粒度、粒度业务含义）",
+    "提取表间关联关系",
+    "提取分析维度清单",
+    "提取指标清单"
+   ],
+   "skill": "bdc-dev-requirement-analysis-skill"
+  },
+  "A4": {
+   "label": "探查源表元数据（含分区判断）",
+   "steps": [
+    "SHOW CREATE TABLE 解析 PARTITIONED BY，只能通过子句确认分区字段、不能按字段名推断",
+    "检查表是否存在",
+    "获取建表语句 → 解析 PARTITIONED BY",
+    "获取分区字段类型（从字段声明）",
+    "记录分区字段和样例值"
+   ],
+   "skill": "bdc-dev-requirement-analysis-skill"
+  },
+  "A5": {
+   "label": "探查源表数据质量",
+   "steps": [
+    "数据量统计/粒度验证 COUNT(*) vs COUNT(DISTINCT CONCAT) 计算重复率/关键字段空值率",
+    "数据量统计（分区表：近3年，非分区表：全量）",
+    "粒度验证（重复率分析）",
+    "关键字段空值率"
+   ],
+   "skill": "bdc-dev-requirement-analysis-skill"
+  },
+  "A6": {
+   "label": "验证表关联关系",
+   "steps": [
+    "关联后行数大于左表行数为 N:N 发散",
+    "使用 FULL JOIN 验证关联完整性",
+    "验证粒度冲突（N:N问题）"
+   ],
+   "skill": "bdc-dev-requirement-analysis-skill"
+  },
+  "A7": {
+   "label": "生成分析报告",
+   "steps": [
+    "含探查 SQL 清单与风险提示",
+    "输出：数据开发与建模建议书.md"
+   ],
+   "skill": "bdc-dev-requirement-analysis-skill"
+  },
+  "A0": {
+   "label": "DAAS 平台执行异步 SQ",
+   "steps": [
+    "提交后每 5 秒轮询，超时 180 秒",
+    "FAIL 提取 Caused by 错误日志"
+   ],
+   "skill": "bdc-dev-requirement-analysis-skill"
+  }
+ },
+ "D2": {
+  "A2": {
+   "label": "提交差异化需求信息",
+   "steps": [
+    "维度名称/来源表/业务主键/业务含义",
+    "SCD/父子补特殊字段说明"
+   ],
+   "skill": "bdc-dev-dim-modeling-skill"
+  },
+  "A4": {
+   "label": "设计表名",
+   "steps": [
+    "dim_{维度简写}_{维度定义}，后缀 _info常规/_his或_scd SCD/_hier 父子",
+    "查词根速查表，表名长度不超过 40 字符"
+   ],
+   "skill": "bdc-dev-dim-modeling-skill"
+  },
+  "A5": {
+   "label": "设计字段",
+   "steps": [
+    "SCD 版本管理 4+2 字段/父子层级 5 字段+技术字段 etl_time",
+    "BP-1 仅 SCD/父子阻塞确认特殊字段"
+   ],
+   "skill": "bdc-dev-dim-modeling-skill"
+  },
+  "A7": {
+   "label": "生成 DML",
+   "steps": [
+    "关闭旧版本+新增新版本",
+    "父子：递归 CTE 计算层级路径",
+    "末尾附代理键唯一性/版本链/层级路径质量检查 SQL"
+   ],
+   "skill": "bdc-dev-dim-modeling-skill"
+  }
+ },
+ "D3": {
+  "A1": {
+   "label": "步骤1 按层识别业务定义",
+   "steps": [
+    "DWD 业务过程/数据来源系统/数据域",
+    "DWS 汇总粒度定义",
+    "DWT 数据主题定义",
+    "ADS 业务场景分析"
+   ],
+   "skill": "bdc-dev-fact-modeling-skill"
+  },
+  "A5": {
+   "label": "步骤5 层级差异化设计",
+   "steps": [
+    "DWD 数据修剪仅保留外键不冗余属性+BP-1 确认",
+    "DWS 代理键转换 LEFT JOIN dim 表",
+    "DWT 跨 DWS 表 UNION ALL 整合",
+    "ADS 冗余属性设计"
+   ],
+   "skill": "bdc-dev-fact-modeling-skill"
+  }
+ },
+ "D4": {
+  "A2": {
+   "label": "同步指标标准到项目空间",
+   "steps": [
+    "查标准 API 取 standardId/分类/类型，分类匹配不到自动创建",
+    "输出指标ID/标准ID/分类ID/BASIC或DERIVED"
+   ],
+   "skill": "?"
+  },
+  "A3": {
+   "label": "批量创建自定义指标",
+   "steps": [
+    "重名跳过不覆盖",
+    "分类缺失记失败",
+    "编码留空自动生成 8 位",
+    "类型默认 BASIC"
+   ],
+   "skill": "?"
+  },
+  "A4": {
+   "label": "配置基础指标加工规则",
+   "steps": [
+    "小数位数 0-6 必填/整数",
+    "取整方式必填",
+    "中文聚合映射 SUM/AVG 等"
+   ],
+   "skill": "?"
+  },
+  "A5": {
+   "label": "指标中心平台自动发布指标",
+   "steps": [
+    "配置完成即自动触发无人工放行",
+    "版本号 DEVELOP/RELEASE 两态 minor 自增，版本冲突自动递增重试最多 20 次"
+   ],
+   "skill": "?"
+  },
+  "A6": {
+   "label": "配置衍生指标加工规则",
+   "steps": [
+    "中文名称转 $METRICS.code",
+    "同环比八种计算类型",
+    "类 SQL 过滤条件解析 restrictionRule",
+    "dry-run 预览只校验不执行"
+   ],
+   "skill": "?"
+  },
+  "A7": {
+   "label": "同步维度标准一步到位",
+   "steps": [
+    "名称全半角字符标准化匹配",
+    "匹配/创建分类",
+    "查模型与字段",
+    "发布，等价 create+config+publish 三动作"
+   ],
+   "skill": "?"
+  },
+  "A9": {
+   "label": "配置维度加工规则并发布",
+   "steps": [
+    "字段三级 ID 链解析，任一断链即跳过",
+    "配置后发布为流程内固定动作"
+   ],
+   "skill": "?"
+  }
+ },
+ "D5": {
+  "S1": {
+   "label": "发起词根需求",
+   "steps": [
+    "命名时发现无对应词根",
+    "修改：发现同义词冲突/含义变更/缩写不合理",
+    "废弃/评审：由数据资产组负责人触发"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A5": {
+   "label": "执行词根修改",
+   "steps": [
+    "强制前置影响评估扫描存量使用",
+    "数据资产组评审+负责人确认",
+    "钉钉群通知相关方",
+    "1 个月过渡期新旧并用",
+    "存量字段按迭代替换"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A8": {
+   "label": "更新字典与文档+更新 YAM",
+   "steps": [
+    "邮件/企业微信）",
+    "相关方执行存量迁移"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  }
+ },
+ "D6": {
+  "A3": {
+   "label": "Stage1 停旧任务并配置",
+   "steps": [
+    "运行中 20/22/30/32 则停止，轮询不超过 90 秒每 3 秒一次",
+    "追加 divRule 映射",
+    "配置 collectModel=0 从停止位采集",
+    "固定等待 60 秒",
+    "启动并验证状态"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  },
+  "A4": {
+   "label": "Stage2 获取表结构并执",
+   "steps": [
+    "属性 tab → \"启用Kyuubi提交方式\" toggle 应为 ON",
+    "调度 tab → \"出错重试\" ON + 3次/1分；\"添加当前流程下节点作为上游节点\" 表格中应有开始节点",
+    "SQL tab → SELECT / INSERT 内容与生成的一致",
+    "依赖存在性检查：重复 PUT 同一 dependency，返回 code=31100103 \"已经存在相同的连线\" →",
+    "v2 批处理端点 /api/v2/offline-tasks/{jobId}/stage4/all 返回 500 且",
+    "lockStatus 字段永远读回 0（即使 commit_lock 成功）→ 只能通过 UI 或尝试修改验证",
+    "~~dependency PUT 返回 code:400 \"系统异常\"~~ → 根因：_encode_body()",
+    "~~_apply_all() 无短路逻辑，commit_lock 锁定不完整配置~~ → 修复：任一步骤失败立即中止"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  },
+  "A5": {
+   "label": "Stage2 建 Icebe",
+   "steps": [
+    "小于 10 万=1 至大于 2000 万=16）",
+    "建 STG 视图（CAST AS string+追加 ods_update_time）",
+    "建 ODS 表"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  },
+  "A6": {
+   "label": "Stage3 配置增量采集",
+   "steps": [
+    "追加 includeTable 不带 db 前缀",
+    "offset=auto.offset.reset 往前 1 小时",
+    "offset 配置失败",
+    "中止不启动"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  },
+  "A7": {
+   "label": "Stage4 建离线任务并按",
+   "steps": [
+    "Kyuubi 提交",
+    "出错重试 3 次/1 分钟",
+    "挂开始节点依赖",
+    "保存 INSERT OVERWRITE SQL",
+    "commit_lock 提交保护必须最后"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  },
+  "D4": {
+   "label": "判定 Stage4 是否失败",
+   "steps": [
+    "属性 tab → \"启用Kyuubi提交方式\" toggle 应为 ON",
+    "调度 tab → \"出错重试\" ON + 3次/1分；\"添加当前流程下节点作为上游节点\" 表格中应有开始节点",
+    "SQL tab → SELECT / INSERT 内容与生成的一致",
+    "依赖存在性检查：重复 PUT 同一 dependency，返回 code=31100103 \"已经存在相同的连线\" →",
+    "v2 批处理端点 /api/v2/offline-tasks/{jobId}/stage4/all 返回 500 且",
+    "lockStatus 字段永远读回 0（即使 commit_lock 成功）→ 只能通过 UI 或尝试修改验证",
+    "~~dependency PUT 返回 code:400 \"系统异常\"~~ → 根因：_encode_body()",
+    "~~_apply_all() 无短路逻辑，commit_lock 锁定不完整配置~~ → 修复：任一步骤失败立即中止"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  },
+  "A8": {
+   "label": "推送钉钉汇总卡片",
+   "steps": [
+    "渲染 Markdown 卡片",
+    "HMAC-SHA256 加签",
+    "POST Webhook",
+    "成功含行数/耗时/表清单，失败@所有人"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  },
+  "EF": {
+   "label": "Pipeline 中止",
+   "steps": [
+    "前一阶段失败立即停止不执行后续阶段",
+    "不支持回滚需手动清理，Stage 1 已追加的 divRule 需手动去 DCT UI 清理"
+   ],
+   "skill": "bdc-dev-dct-pipeline-skill"
+  }
+ },
+ "D7": {
+  "A1": {
+   "label": "自动认证并解析项目空间 ID",
+   "steps": [
+    "调 deepexi-auth 取 Token",
+    "ID 相等优于名称相等优于后缀匹配，未匹配列出全部项目供修正"
+   ],
+   "skill": "?"
+  },
+  "A2": {
+   "label": "查询任务树筛选 SparkS",
+   "steps": [
+    "type=3 且非文件夹",
+    "默认 50/150 并发）+查询项目变量配置生成库名"
+   ],
+   "skill": "?"
+  },
+  "A4": {
+   "label": "查一",
+   "steps": [
+    "至少一个目标表名与任务名匹配",
+    "严重程度低"
+   ],
+   "skill": "?"
+  },
+  "A5": {
+   "label": "查二",
+   "steps": [
+    "核心原则：任何库名不允许硬编码，必须 ${变量} 格式",
+    "严重程度高"
+   ],
+   "skill": "?"
+  },
+  "A6": {
+   "label": "查三",
+   "steps": [
+    "按分层依赖矩阵：DWD 禁依赖 DWS/DWT/ADS",
+    "DWS 禁依赖 ODS/STG/DWT/ADS",
+    "DWT 禁依赖 ODS/STG/DWD/ADS",
+    "ADS 禁依赖 ODS/STG/DWD 及其他项目 ADS",
+    "识别不出层级的库跳过不报",
+    "严重程度高"
+   ],
+   "skill": "?"
+  },
+  "A7": {
+   "label": "查四",
+   "steps": [
+    "产出任务四级映射：项目空间判定",
+    "关键词+INSERT 确认",
+    "手工表兜底",
+    "本流程与异流程依赖两组核对",
+    "有产出任务未配置=缺失依赖中",
+    "严重程度中"
+   ],
+   "skill": "?"
+  },
+  "A8": {
+   "label": "查询违规任务开发责任人并按责",
+   "steps": [
+    "MD 汇总+xlsx 明细",
+    "仅对有违规的任务查责任人避免全量调用"
+   ],
+   "skill": "?"
+  }
+ },
+ "D8": {
+  "A1": {
+   "label": "Step0.2 对比输入契约",
+   "steps": [
+    "逐参数标注已提供/缺失/默认值",
+    "granularity 缺",
+    "Step2 跳过、etl_path 缺",
+    "M02/M03 跳过、join_keys 缺",
+    "Step5 命中率跳过"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "A2": {
+   "label": "Step0.3 等待用户确认",
+   "steps": [
+    "回复确认/继续/开始锁定",
+    "跳过/全部默认",
+    "默认值锁定 start=当前-3 个月"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "A3": {
+   "label": "Step0.4-0.5 获取",
+   "steps": [
+    "仅在确认后执行避免无效请求",
+    "granularity 字段不存在",
+    "WARN 回退让用户修正",
+    "etl_path 不可读"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "A4": {
+   "label": "Step1-2 校验数据量与",
+   "steps": [
+    "空分区检测 ERROR",
+    "DQ_G01 按业务粒度 GROUP BY 后 COUNT(",
+    "必须=1，粒度未提供",
+    "跳过记 INFO"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "D1": {
+   "label": "判定 Step2 粒度唯一性",
+   "steps": [
+    "DQ_D01：上游源表行数（INFO）",
+    "DQ_D02：目标表行数（INFO）",
+    "DQ_D03：行数比值合理性（WARN）",
+    "DQ_D04：日环比波动（WARN，阈值 ±50%）",
+    "DQ_D05：周同比波动（WARN）",
+    "DQ_D06：空分区检测（ERROR）"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "A6": {
+   "label": "Step3 字段完整性全量校",
+   "steps": [
+    "metadata=generated_sql=executed=report 字段数，任一不等",
+    "标 PARTIAL 不得 PASS",
+    "宽表分批：不超过 50 字段单条 SQL、51-150 分 2-5 批、大于 150 批次清单合并",
+    "七条禁止项禁抽样替代"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "A7": {
+   "label": "Step4-6 指标准确性+",
+   "steps": [
+    "M02 上游明细 SUM vs 下游汇总 SUM=ERROR",
+    "行数比值合理区间",
+    "日环比阈值±50%、周末节假日±100%",
+    "TOP10/BOTTOM10 极值抽样 WARN"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "A8": {
+   "label": "Step7 调度配置六查出清",
+   "steps": [
+    "SCH01 任务名一致 ERROR/SCH02 上游依赖完整 ERROR/SCH03 依赖类型/SCH04 重试建议 5 次每 1 分钟/SCH05 时间窗口/SCH06 标准资源模板",
+    "输出清单供人工核对"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  },
+  "A10": {
+   "label": "Step8A 生成 DQ 持",
+   "steps": [
+    "主键非空 NULL=0/唯一性重复=0/准确性差异率小于",
+    "01%/一致性比值",
+    "2/合理性负值=0/及时性 etl_time 距当前小于 24h",
+    "P0 不过",
+    "告警+阻断下游）+Step8B 血缘影响校验（迭代模式必检，BL02 下游影响/BL04 删除字段=ERROR"
+   ],
+   "skill": "bdc-dev-data-quality-skill"
+  }
+ },
+ "D9": {
+  "A1": {
+   "label": "按表命名规范命名任务",
+   "steps": [
+    "任务名称一定与最终输出的目标表名一致",
+    "跑未来周期的表命名 {表名}_last"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A3": {
+   "label": "配置运行参数",
+   "steps": [
+    "资源模板=数据中台部-统一数仓_默认模板必填",
+    "Kyuubi 提交可选"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A4": {
+   "label": "配置跑数设置",
+   "steps": [
+    "跑数类型=历史周期/未来周期/指定日期",
+    "跑数周期=日/周/月",
+    "跑数范围与步长"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A5": {
+   "label": "配置依赖",
+   "steps": [
+    "强依赖=上游必须成功才执行用于数据依赖",
+    "自依赖=依赖自身上一周期用于增量同步",
+    "跨项目依赖+依赖周期+依赖时间范围今天/昨天/前两日/前三日/前七日+等待依赖超时按实际填示例 480 分钟"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A6": {
+   "label": "配置调度策略",
+   "steps": [
+    "优先级高/中/低必填",
+    "出错重试=开启，最大 5 次，间隔 1 分钟"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  },
+  "A7": {
+   "label": "校验依赖编排方向",
+   "steps": [
+    "单向依赖只允许上层依赖下层禁止反向",
+    "双线并行 DIM 与 DWD 互不阻塞",
+    "跨层串行 DWD",
+    "维度关联不阻塞事实流"
+   ],
+   "skill": "bdc-dev-data-standard-skill"
+  }
+ },
+ "G1": {},
+ "G2": {},
+ "G3": {
+  "A7": {
+   "label": "执行旧表替换(搜旧表L5关联",
+   "steps": [
+    "搜旧表L5关联行",
+    "改关联表名",
+    "逐字段更新",
+    "增删差异行"
+   ],
+   "skill": "bdc-gov-table-mount-recommend-skill"
+  }
+ },
+ "G4": {},
+ "G5": {
+  "A7": {
+   "label": "钉钉发送(摘要卡片→L5提醒",
+   "steps": [
+    "L5提醒卡片",
+    "Excel附件"
+   ],
+   "skill": "bdc-gov-sensitive-data-identify-skill"
+  }
+ },
+ "G6": {},
+ "G7": {},
+ "P1": {
+  "A3": {
+   "label": "比对阈值并定级问题",
+   "steps": [
+    "WARN/CRIT 双档阈值表或 100 分扣分制",
+    "问题分级 P0-P3，kyuubi 无 P0"
+   ],
+   "skill": "?"
+  },
+  "A4": {
+   "label": "生成三态报告",
+   "steps": [
+    "百丽 HTML 风格规范 V",
+    "0＋JSON 结构化＋stdout Markdown 概览",
+    "强制标准命名保证下游汇总归档识别"
+   ],
+   "skill": "?"
+  },
+  "A5": {
+   "label": "执行 AI 深度分析",
+   "steps": [
+    "大文件分段解析",
+    "根因/影响范围/解决方案，P0 必带可执行命令",
+    "kafka/k8s 追加近 7 天历史趋势对比＋容量规划"
+   ],
+   "skill": "?"
+  },
+  "A6": {
+   "label": "推送钉钉 AI 分析摘要",
+   "steps": [
+    "钉钉机器人 send_dingtalk_ai_summary/dingtalk_send.py --robot default",
+    "Markdown 摘要＋Knodo html-viewer 报告链接"
+   ],
+   "skill": "?"
+  }
+ },
+ "P2": {
+  "A4": {
+   "label": "分类六类错误模式",
+   "steps": [
+    "最内层 Caused by 大于 YARN diagnostics 大于 AM stderr/stdout 大于 Executor 重复异常大于 REST 指标信号",
+    "数据倾斜判据 P95 task duration/median＞3 或 shuffle 读写分布极不均"
+   ],
+   "skill": "?"
+  },
+  "A5": {
+   "label": "汇总 Stage/Task/",
+   "steps": [
+    "JSON 或 --text",
+    "只读诊断不执行生产变更，不直接承诺生产收益"
+   ],
+   "skill": "?"
+  }
+ },
+ "P3": {
+  "A1": {
+   "label": "解析意图并选定参数",
+   "steps": [
+    "--status FINISHED|FAILED|RUNNING|WAITING|INITIAL、--task-type MERGE|CLEAN|MERGEV",
+    "库表/时间/分页/格式"
+   ],
+   "skill": "?"
+  },
+  "A2": {
+   "label": "调用 DaaS 平台 API",
+   "steps": [
+    "后端每页最多 2000 条，先确定总数再考虑分页",
+    "Agent 优先 --format json 便于程序化解析"
+   ],
+   "skill": "?"
+  },
+  "A3": {
+   "label": "检查已有日报复用判据",
+   "steps": [
+    "59:59 即该日全天数据产生后生成",
+    "数据完整，秒级复用"
+   ],
+   "skill": "?"
+  },
+  "A4": {
+   "label": "后台生成日报与当日 CSV",
+   "steps": [
+    "分页拉取 API 需 30~60 秒",
+    "八大维度分析"
+   ],
+   "skill": "?"
+  },
+  "A5": {
+   "label": "逐日补齐缺失日报后汇总 CS",
+   "steps": [
+    "generate_weekly_report.py ＜5 秒",
+    "跨天失败表趋势/长耗时表/高频低效表"
+   ],
+   "skill": "?"
+  },
+  "A6": {
+   "label": "输出结果并自然语言总结",
+   "steps": [
+    "如有失败任务提示用户关注",
+    "指定日期 0 条则明确告知无记录"
+   ],
+   "skill": "?"
+  }
+ },
+ "P4": {
+  "A1": {
+   "label": "登录 DaaS IAM",
+   "steps": [
+    "GET /sso/public-key 取公钥",
+    "查询串分段加密",
+    "POST /oauth/token",
+    "读 access_token/tenantId/userId"
+   ],
+   "skill": "bdc-plt-daas-adhoc-skill"
+  },
+  "A3": {
+   "label": "轮询执行状态",
+   "steps": [
+    "GET /adHoc/status?historyId",
+    "间隔/超时由 DAAS_ADHOC_POLL_SEC_TEST/DAAS_ADHOC_TIMEOUT_SEC_TEST 配置，代码实际默认",
+    "0 秒/600 秒"
+   ],
+   "skill": "bdc-plt-daas-adhoc-skill"
+  },
+  "A4": {
+   "label": "拉取结果并标准化输出",
+   "steps": [
+    "columns/data/table/rows_raw",
+    "兼容 list[dict] 按 key 序提取、list[list] 首行为表头",
+    "columnsDetail 为空不视为失败"
+   ],
+   "skill": "bdc-plt-daas-adhoc-skill"
+  }
+ },
+ "P5": {
+  "A1": {
+   "label": "登录 IAM",
+   "steps": [
+    "取 RSA 公钥",
+    "查询串按每 60 字节切片 PKCS#1 v",
+    "POST /oauth/token",
+    "Token 只在内存不落盘，进程退出即失效"
+   ],
+   "skill": "?"
+  },
+  "A2": {
+   "label": "OpenAPI 分页拉取作业",
+   "steps": [
+    "limit=1000 offset=N 循环直到返回行数＜1000",
+    "解析 job_content 抽 sqlContent 作文件正文"
+   ],
+   "skill": "?"
+  },
+  "A3": {
+   "label": "清洗路径并落盘",
+   "steps": [
+    "2/3/10/12",
+    ".sql、7/17/19",
+    ".json、8",
+    ".sh、9",
+    ".py、其他",
+    "unknown/.sql"
+   ],
+   "skill": "?"
+  }
+ },
+ "S1": {
+  "R1": {
+   "label": "同步元数据",
+   "steps": [
+    ".env 连库配置",
+    "datasource.yaml/modules.yaml",
+    "--check-connections 连通性校验",
+    "生成 *_metadata.md",
+    "tables 必须显式配置",
+    "缺失不阻塞开发，降级为用户逐项确认"
+   ],
+   "skill": "?"
+  },
+  "R2": {
+   "label": "提取项目规范",
+   "steps": [
+    "rule_extractor",
+    "五级优先级分类判定",
+    "conflict_detector 四类冲突",
+    "用户确认 pending/冲突",
+    "rule_writer 写入",
+    "基线 references 默认只读",
+    "无法判断归属的规则不得写入"
+   ],
+   "skill": "?"
+  },
+  "R3": {
+   "label": "开发 API SQL",
+   "steps": [
+    "元数据定主事实表/字段/粒度",
+    "参考同类 API ≤2 个＋技术模式 ≤1 个",
+    "MyBatis 动态 SQL＋头部注释",
+    "linter 自检退出码 0，表别名/外层别名/行内注释三项为阻断性 Error"
+   ],
+   "skill": "?"
+  },
+  "R5": {
+   "label": "执行连库测试三层校验",
+   "steps": [
+    "执行层全场景成功且行数非 0",
+    "数据完整性层空值≤50%/零值≤80%/时序连续",
+    "业务指标层占比合计≈",
+    "0/同比范围[-90%,900%]",
+    "场景≤5 组，月/年两种粒度必须都跑通"
+   ],
+   "skill": "?"
+  },
+  "R6": {
+   "label": "生成 API 参考文档",
+   "steps": [
+    "基本信息/请求参数/响应参数/成功返回示例/失败返回示例，禁增删章节",
+    "成功示例占位符禁真实数据"
+   ],
+   "skill": "?"
+  },
+  "R7": {
+   "label": "旁路诊断存量 API",
+   "steps": [
+    "结构化分析＋指标算法公式结构比对",
+    "按模板生成诊断报告",
+    "手动触发不自动衔接，修复建议由用户手动带回开发环"
+   ],
+   "skill": "?"
+  }
+ },
+ "S2": {
+  "A2": {
+   "label": "设计并开发 SQL",
+   "steps": [
+    "参考同类 API ≤2 个同模块＋技术模式 ≤1 个全局",
+    "按命名规范命名指标/参数/表别名",
+    "多 CTE 验证下游引用字段包含于输出字段"
+   ],
+   "skill": "?"
+  },
+  "A3": {
+   "label": "执行 linter 自检门禁",
+   "steps": [
+    "新建传 --check-header",
+    "表别名/外层别名/行内注释三项阻断性 Error",
+    "退出码 0 才可衔接测试"
+   ],
+   "skill": "?"
+  },
+  "M2": {
+   "label": "理解结构并做影响分析后确认方",
+   "steps": [
+    "依赖字段/派生字段/GROUP BY/分支条件",
+    "方案经确认后才改代码"
+   ],
+   "skill": "?"
+  },
+  "M3": {
+   "label": "执行修改并自检",
+   "steps": [
+    "修改场景不传 --check-header，避免无注释存量误报",
+    "首次失败计数=0"
+   ],
+   "skill": "?"
+  },
+  "T2": {
+   "label": "修改代码并重新自检",
+   "steps": [
+    "实现问题连续失败 ≤3 次",
+    "满 3 次用基线恢复原文件/新建清空重写，重置计数回设计阶段"
+   ],
+   "skill": "?"
+  }
+ },
+ "S3": {
+  "A1": {
+   "label": "补全参数并校准场景",
+   "steps": [
+    "有依赖按已有参数关联查询、无依赖 DISTINCT 取前 N 条",
+    "场景 ≤5 组、粒度枚举全覆盖（分支间 GROUP BY/日期格式/返回列不同必须全覆盖，仅 WHERE 不同做代表性覆盖）、月/年两种粒度必须都跑通"
+   ],
+   "skill": "?"
+  },
+  "A2": {
+   "label": "检测基线并推断变更类型",
+   "steps": [
+    "仅认同目录 *_基线.sql，未检测到打回 develop",
+    "新增/删除/修改指标",
+    "原有指标一致性强校验、修改逻辑",
+    "改跑全量业务校验、结构调整",
+    "100% 一致"
+   ],
+   "skill": "?"
+  },
+  "A3": {
+   "label": "批量回归逐 API 执行",
+   "steps": [
+    "测试报告生成",
+    "准入/准出标准文件未展开【待确认】"
+   ],
+   "skill": "?"
+  },
+  "A4": {
+   "label": "对比指标修改前后",
+   "steps": [
+    "compare.json 同一入参分别执行基线与当前 SQL",
+    "主键 key_column 省略按项目历史高频 GROUP BY 自动推断",
+    "公共比对字段取两者列交集"
+   ],
+   "skill": "?"
+  },
+  "A6": {
+   "label": "连库执行 SQL 并返回结果",
+   "steps": [
+    "StarRocks/Doris/MySQL",
+    "返回 0 行",
+    "数据源诊断调整参数重测",
+    "数据源无法解析",
+    "引导补 .env 与 datasource.yaml，禁改 test-skill 内部文件"
+   ],
+   "skill": "?"
+  },
+  "A5": {
+   "label": "执行三层校验 KPI 门禁",
+   "steps": [
+    "全场景成功且返回行数非 0",
+    "数据完整性层：无整行重复、空值比例指标列≤50%、零值比例≤80%、时间序列按粒度连续",
+    "业务指标层：占比合计≈",
+    "同比范围[-90%,900%]、非负指标≥",
+    "占比[0,1]、IFNULL-COALESCE 空值兜底、分母 NULLIF(val"
+   ],
+   "skill": "?"
+  },
+  "A7": {
+   "label": "分类未通过项三类",
+   "steps": [
+    "SQL 错误",
+    "交 develop-skill 修复",
+    "报告说明合理性不重复测试",
+    "合理业务场景",
+    "误报不计入 develop 重试次数"
+   ],
+   "skill": "?"
+  }
+ },
+ "S4": {
+  "S1": {
+   "label": "提出 ADS 表开发需求",
+   "steps": [
+    "新建/修改/DDL 转换",
+    "新建需业务场景、更新策略、表名、上游表、字段列表、计算逻辑、过滤条件"
+   ],
+   "skill": "?"
+  },
+  "A1": {
+   "label": "确认表名与结尾标识",
+   "steps": [
+    "dd 日明细/ds 日汇总/md 月明细/ms 月汇总/info 维表/dtl 全量明细/rt 伪实时",
+    "查命名权威防重名"
+   ],
+   "skill": "?"
+  },
+  "A2": {
+   "label": "返回上游表 columns/",
+   "steps": [
+    "必须经 bdc-plt-meta-hive-query-skill 获取",
+    "API 失败",
+    "要求用户提供字段清单",
+    "上游 ADS 不存在且不在本批次",
+    "提示需先开发上游表"
+   ],
+   "skill": "?"
+  },
+  "A3": {
+   "label": "设计字段并生成 SQL",
+   "steps": [
+    "字段顺序 period_sdate",
+    "etl_time",
+    "分区、必备 etl_time STRING",
+    "主表 t1 事实表、维表 t2 起、同名字段冲突规则",
+    "更新策略五选一",
+    "调度窗口语义未说明必须询问不得硬编码",
+    "示例不得作默认项目/品类/品牌/过滤条件"
+   ],
+   "skill": "?"
+  },
+  "B1": {
+   "label": "解析存量 SQL 并确认变更",
+   "steps": [
+    "ALTER 增量（ADD COLUMNS 只能追加到非分区字段末尾，不丢数据但字段顺序可能不合规范）vs 删表重建（字段顺序规范但 DROP 需人工执行有数据丢失风险）",
+    "分区字段修改优先删表重建或专项迁移"
+   ],
+   "skill": "?"
+  },
+  "C1": {
+   "label": "映射类型转换 DDL",
+   "steps": [
+    "已有字段类型＞stats.maxLen×padding 取标准档位＞字段语义后缀推断＞无法判断询问用户",
+    "KEY/分区/分桶字段不得用未定长 STRING",
+    "分桶默认 Doris/StarRocks 分区表",
+    "全量表 3，单桶数据量推荐 3-5GB"
+   ],
+   "skill": "?"
+  },
+  "A4": {
+   "label": "执行自检八项",
+   "steps": [
+    "字段完整性/字段注释行尾/语法/与原 SQL 兼容（修改）/命名合规（人工）/INSERT 字段一致性/GROUP BY 一致性/同步 DDL 合理性",
+    "自检失败 ≤3 次返回生成步骤返工"
+   ],
+   "skill": "?"
+  },
+  "A6": {
+   "label": "询问同步 DDL 四选一并保",
+   "steps": [
+    "不生成/MySQL/StarRocks/Doris，新建与表结构修改场景必问",
+    "统一文件结构落盘",
+    "修改加工逻辑仅输出新 INSERT、表结构不变默认不需同步 DDL"
+   ],
+   "skill": "?"
+  }
+ },
+ "S5": {
+  "A2": {
+   "label": "②转换数据类型",
+   "steps": [
+    "TINYINT(",
+    "TINYINT 保留数值非 BOOLEAN",
+    "所有字符串类型",
+    "VARCHAR(",
+    "DECIMAL(m,d) 精确保留（财务数据关键）",
+    "TIMESTAMP",
+    "DATETIME 避时区",
+    "TINYINT、BIT(n＞",
+    "VARCHAR",
+    "VARCHAR 或 INT 秒数"
+   ],
+   "skill": "?"
+  },
+  "A3": {
+   "label": "③移除不支持子句并处理默认值",
+   "steps": [
+    "COLLATE utf8mb4_bin/DEFAULT CHARSET/ROW_FORMAT/ENGINE=InnoDB",
+    "ENGINE=OLAP/AUTO_INCREMENT=n/ON UPDATE CURRENT_TIMESTAMP/FOREIGN KEY 移除",
+    "DEFAULT CURRENT_TIMESTAMP/NULL/",
+    "0000 保持不变"
+   ],
+   "skill": "?"
+  },
+  "A4": {
+   "label": "④选择表模型",
+   "steps": [
+    "有 PRIMARY KEY 或 UNIQUE 约束",
+    "UNIQUE KEY",
+    "DUPLICATE KEY",
+    "AGGREGATE KEY"
+   ],
+   "skill": "?"
+  },
+  "A5": {
+   "label": "⑤保留原主键为 Doris ",
+   "steps": [
+    "未经用户确认绝不删除或替换主键",
+    "AUTO_INCREMENT 主键",
+    "移除子句＋INT/BIGINT 转 VARCHAR＋保持 UNIQUE KEY＋迁移保留所有 ID 值",
+    "PK＋UK 并存",
+    "PK 作 UNIQUE KEY、原 UK 建独立 UNIQUE INDEX"
+   ],
+   "skill": "?"
+  },
+  "A6": {
+   "label": "⑥转换索引",
+   "steps": [
+    "INVERTED、低基数",
+    "BITMAP、文本搜索",
+    "NGRAM_BLOOM_FILTER",
+    "输出 CREATE INDEX＋BUILD INDEX"
+   ],
+   "skill": "?"
+  },
+  "A7": {
+   "label": "⑦转换分区",
+   "steps": [
+    "PARTITION BY KEY",
+    "DISTRIBUTED BY HASH 同桶数",
+    "时序数据推荐动态分区 RANGE"
+   ],
+   "skill": "?"
+  },
+  "A9": {
+   "label": "⑨设置表属性",
+   "steps": [
+    "标准 replication_num=3/in_memory=false/storage_format=V2",
+    "UNIQUE KEY 表加 enable_unique_key_merge_on_write=true"
+   ],
+   "skill": "?"
+  },
+  "A10": {
+   "label": "⑩输出四件套＋迁移 SQL ",
+   "steps": [
+    "含注释解释关键转换",
+    "外键移除后在 ETL 过程中确保参照完整性"
+   ],
+   "skill": "?"
+  }
+ },
+ "S6": {
+  "A3": {
+   "label": "转换 DDL",
+   "steps": [
+    "CREATE TABLE",
+    "CREATE TABLE IF NOT EXISTS",
+    "移除 StarRocks 特有属性 storage_format/enable_persistent_index/compression",
+    "replication_num",
+    "replication_allocation",
+    "清理多余逗号"
+   ],
+   "skill": "?"
+  }
+ },
+ "X1": {
+  "S1": {
+   "label": "发起Skill/插件变更(新",
+   "steps": [
+    "插件名以 bl- 打头，与仓库名一致",
+    "输出完整 .claude-plugin/plugin.json（参考 2.2）",
+    "输出追加到 belle-skills-marketplace/.claude-plugin/marketplace.j",
+    "提醒先 push 插件仓库、再 push marketplace 仓库",
+    "不擅自 git commit，交用户决定"
+   ],
+   "skill": "bdc-gov-standard-skill"
+  },
+  "A2": {
+   "label": "开发Skill并自检(场景A",
+   "steps": [
+    "bdc-命名+查重",
+    "场景B拖入六查"
+   ],
+   "skill": "bdc-gov-standard-skill"
+  },
+  "A7": {
+   "label": "发布插件(push插件仓库;",
+   "steps": [
+    "push插件仓库",
+    "首发先插件仓后marketplace仓登记marketplace.json"
+   ],
+   "skill": "bdc-gov-standard-skill"
+  }
+ }
+}
