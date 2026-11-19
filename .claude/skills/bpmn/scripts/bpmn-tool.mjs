@@ -18,6 +18,7 @@ import {
   summarizeText, summarizeJson, layoutModel, validateModel, lintModel,
   diffModels, findModel,
 } from './lib.mjs';
+import { importFlow } from './flow-import.mjs';
 
 async function summarize(path, asJson) {
   const xml = readFileSync(path, 'utf-8');
@@ -90,14 +91,40 @@ async function find(path, term) {
   for (const h of hits) console.log(`  - ${h.name ? JSON.stringify(h.name) + ' ' : ''}[${h.type} #${h.id}]`);
 }
 
-async function main() {
-  const argv = process.argv.slice(2);
+// import-flow <flow.json> [--bpmn out.bpmn] [--mmd out.mmd]
+// One-shot: flow JSON -> semantic fixes + auto phases -> BPMN (laid out,
+// gated) + Mermaid (ProcessOn-ready swimlane). Prints the fix/gate report.
+async function importFlowCmd(path, flags, pos) {
+  const flow = JSON.parse(readFileSync(path, 'utf-8'));
+  const bpmnOut = flagValue(flags, pos, '--bpmn');
+  const mmdOut = flagValue(flags, pos, '--mmd');
+  const r = await importFlow(flow);
+  if (bpmnOut) { writeFileSync(bpmnOut, r.bpmnXml, 'utf-8'); }
+  if (mmdOut) { writeFileSync(mmdOut, r.mermaid, 'utf-8'); }
+  const f = r.report.fixes;
+  console.log(`import-flow: ${flow.code || ''} ${flow.name || ''}`);
+  console.log(`  nodes ${r.report.nodes} · lanes ${r.report.lanes} · phases ${r.report.phases.join(' / ')}`);
+  console.log(`  fixes: gateways +${f.gateways.length} (${f.gateways.map((g) => g.from).join(',') || '-'}) · timers +${f.timers.length} (${f.timers.map((t) => t.before).join(',') || '-'}) · annotations +${f.annotations.length} (${f.annotations.map((x) => x.id).join(',') || '-'}) · demoted ${f.demoted.length} (${f.demoted.join(',') || '-'})`);
+  console.log(`  validate: ${r.report.validateOk ? '✅ VALID' : '❌ ' + r.report.validateMsg}`);
+  console.log(`  lint:     ${r.report.lintOk ? '✅ clean' : '❌ ' + r.report.lintMsg}`);
+  if (bpmnOut) console.log(`  → ${bpmnOut}`);
+  if (mmdOut) console.log(`  → ${mmdOut}`);
+  if (!(r.report.validateOk && r.report.lintOk)) process.exit(1);
+}
+const flagValue = (flags, pos, name) => {
+  const i = pos.indexOf(name);
+  if (i >= 0 && pos[i + 1]) return pos[i + 1];
+  return null;
+};
+
+async function main() {  const argv = process.argv.slice(2);
   const cmd = argv[0];
   const flags = argv.filter((a) => a.startsWith('--'));
   const pos = argv.slice(1).filter((a) => !a.startsWith('--'));
   const [a, b] = pos;
   try {
     if (cmd === 'summarize' && a) await summarize(a, flags.includes('--json'));
+    else if (cmd === 'import-flow' && a) await importFlowCmd(a, flags, pos);
     else if (cmd === 'layout' && a) await layout(a, b, flags.includes('--rebuild'));
     else if (cmd === 'validate' && a) await validate(a);
     else if (cmd === 'lint' && a) await lint(a);

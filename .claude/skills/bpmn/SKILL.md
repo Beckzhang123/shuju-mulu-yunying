@@ -10,7 +10,11 @@ description: >-
   bpmn.io models. Produces valid BPMN 2.0 XML with a clean, auto-generated layout.
   Supports matrix swimlanes (vertical = role lanes, horizontal = process phase
   columns declared with `PHASE:` documentation) with obstacle-aware arrow
-  routing.
+  routing. Also imports structured flow definitions (JSON: roles + typed
+  activities) and turns them into standardized swimlane BPMN plus a
+  ProcessOn-ready Mermaid twin in one shot (`import-flow`), applying semantic
+  fixes (explicit gateways, timer starts, side-call annotations, synth start)
+  and regulation-grade short names with full text preserved in documentation.
 compatibility: Requires Node.js >= 18 and npm. On first use, run `npm install` in the skill folder to fetch bpmn-moddle and bpmn-auto-layout.
 ---
 
@@ -102,6 +106,24 @@ start/end; an **implicit split** (non-gateway node with several outgoing flows);
 boundary event on a **non-activity**; a node in **no lane** when the process uses
 lanes; and a message flow that stays **inside one pool**. Read its finding,
 confirm it against the model, then explain it in plain terms.
+
+## Quickstart: import a flow definition (JSON) -> standardized swimlane
+
+When the process is already structured as data (roles + typed steps - e.g. an
+extracted process card), skip hand-writing XML entirely:
+
+```bash
+node scripts/bpmn-tool.mjs import-flow flow.json --bpmn out.bpmn --mmd out.mmd
+```
+
+One shot gives you: semantic fixes (implicit splits -> explicit XOR gateways,
+orphan periodic tasks -> timer starts, side-call islands -> text annotations,
+backflow-mislabeled starts demoted + a synthetic entry if the chain loses its
+start), auto phase binning (roles x stages matrix), regulation-grade short
+node names (<=12 chars, gateway questions <=14 + `？`, full text kept in
+`FULL:` documentation), a laid-out BPMN gated by validate+lint, and a
+ProcessOn-ready Mermaid twin (lane subgraphs + styles, semicolon-hardened).
+Flow JSON format and every rule: `references/flow-import.md`.
 
 ## Quickstart: matrix swimlane (roles x stages)
 
