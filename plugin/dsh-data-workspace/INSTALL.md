@@ -2,6 +2,10 @@
 
 本插件通过 **Git 源插件市场**（Custom plugin indexes）分发，在任意电脑上都能装。
 
+> ⚠️ **先看这一条**：安装对话框里如果有 **Registry / 注册源** 选项，**必须留默认（npm / npmmirror）**，
+> 千万不要把下面这个「市场索引地址」粘到 Registry 输入框里——索引不是 npm 注册表，
+> 粘进去会让 pnpm 把索引地址当 registry，所有依赖都 404。详见 [六、故障排查](#六故障排查)。
+
 ---
 
 ## 一、先装市场索引（一次性）
@@ -13,7 +17,13 @@ DSH 的「插件市场」面板（Plugin Market）默认只认官方源。这个
 
 1. 打开 DSH → **插件 / Plugin** → **插件市场 / Marketplace**
 2. 找到 **Custom plugin indexes**（自定义插件索引），点 **Add / 添加**
-3. 填入索引地址：
+3. 填入索引地址（国内网络优先用 jsDelivr 那条，GitHub raw 常被重置）：
+
+   ```
+   https://cdn.jsdelivr.net/gh/Beckzhang123/shuju-mulu-yunying@master/plugin-market/index.json
+   ```
+
+   备用：
 
    ```
    https://raw.githubusercontent.com/Beckzhang123/shuju-mulu-yunying/master/plugin-market/index.json
@@ -23,20 +33,17 @@ DSH 的「插件市场」面板（Plugin Market）默认只认官方源。这个
 
 **方式 B：改 profile 文件**
 
-在 DSH 的 profile 目录里加一个 `plugin-indexes.json`（或把下面这段并入已有的索引配置）：
+在 profile 的 `cordis.patch.yml` 里加（这是 DSH 实际使用的配置位置）：
 
-```json
-[
-  {
-    "id": "shuju-mulu-yunying",
-    "name": "数据目录运营",
-    "url": "https://raw.githubusercontent.com/Beckzhang123/shuju-mulu-yunying/master/plugin-market/index.json"
-  }
-]
+```yaml
+- id: plugin-market
+  name: "@deepseek-ai/dsh-plugin-market"
+  config:
+    indexes:
+      - https://cdn.jsdelivr.net/gh/Beckzhang123/shuju-mulu-yunying@master/plugin-market/index.json
 ```
 
-> profile 目录位置：DSH 设置 → 关于 / 高级 → Profile 路径；一般在
-> `~/.deepseek-harness/profiles/<profile-name>/` 或应用数据目录内。
+> profile 目录：`~/.dsh/profiles/<profile-name>/`（macOS / Linux）。
 
 ---
 
@@ -52,21 +59,22 @@ DSH 的「插件市场」面板（Plugin Market）默认只认官方源。这个
 
 ---
 
-## 三、从命令行安装（备选）
+## 三、从命令行安装（备选，也是最稳的方式）
 
-不想点界面时，用 DSH 自带的插件管理命令：
-
-```bash
-dsh plugin install dsh-data-workspace
-```
-
-若 DSH 未提供该子命令，直接用 pnpm 把 Git 源包装进 profile：
+不想点界面、或界面安装报错时，用 DSH 自带的插件命令（实测可用）：
 
 ```bash
-pnpm add "git+https://github.com/Beckzhang123/shuju-mulu-yunying.git#master:plugin/dsh-data-workspace"
+# 方式 1：从 tarball 装（最快，秒级，完全不碰 git 和 registry）
+dsh plugin --profile <你的profile> add "/绝对路径/dsh-data-workspace-1.0.0.tgz"
+
+# 方式 2：从 Git 源装（要先克隆仓库，国内网络约 10+ 分钟）
+dsh plugin --profile <你的profile> add "git+https://github.com/Beckzhang123/shuju-mulu-yunying.git#<40位commit>&path:/plugin/dsh-data-workspace"
 ```
 
-装完在 profile 的插件列表里启用 `dsh-data-workspace`。
+`<40位commit>` 取市场索引里 `plugins[0].versions[0].source.commit` 的值。
+装完 profile 的 `package.json` 会自动多出 dependency 和 `dsh.profile.bundles` 条目，**重启 DSH** 生效。
+
+`dsh` 可执行文件位置（macOS 桌面版）：`/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh`。
 
 ---
 
@@ -148,7 +156,31 @@ pnpm add "git+https://github.com/Beckzhang123/shuju-mulu-yunying.git#master:plug
 
 ---
 
-## 六、常见问题
+## 六、故障排查
+
+### ❌ 安装失败：`pnpm ... 404` / `ECONNRESET`，且错误 URL 里带着 `plugin-market/index.json`
+
+**症状**：安装时 pnpm 报
+
+```
+GET https://raw.githubusercontent.com/Beckzhang123/shuju-mulu-yunying/master/plugin-market/index.json/@xmanrui%2Fdsh-im ... (ECONNRESET)
+[ERR_PNPM_FETCH_404] ... Not Found - 404
+```
+
+**原因**：安装对话框里有一个 **Registry / 注册源** 选项，DSH 会**记住上次的选择**。
+如果曾把「市场索引地址」粘进这个 Registry 输入框，之后每次安装都会把索引地址当成 npm 注册表，
+去索引地址后面拼包名（于是变成 `index.json/@scope/pkg`），必然 404。
+
+**修法（任选其一）**：
+
+1. **界面里改回来**（最快）：安装对话框 → 展开「注册源 / Registry」→ 选**默认**（npm 或 npmmirror）→ 再装。
+   注意：那里填的是**注册表地址**，不是市场索引地址；索引地址要填在「Custom plugin indexes」里。
+2. **清掉记忆值**：彻底退出 DSH 桌面版，删除/改写浏览器 localStorage 里
+   `dsh.plugin-manager.install-registry` 这一项（存于
+   `~/Library/Application Support/@deepseek-ai/dsh-desktop/Local Storage/leveldb/`），发版后重启即恢复默认。
+3. **绕开界面**：用 [三、从命令行安装](#三从命令行安装备选也是最稳的方式) 里的 tarball 方式，不经过 registry。
+
+### 其它常见问题
 
 **Q：插件市场里看不到「Data workspace」。**
 A：先确认第 1 步的索引已添加并保存。索引是 GitHub 上的静态 JSON，若刚推完可等 1–2 分钟让 CDN 刷新，
