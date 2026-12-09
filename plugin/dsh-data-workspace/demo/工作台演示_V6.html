@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>数据工作台 · 智能化工作流搭建演示（V6）</title>
+<style>
+:root{
+  --dsw-alias-bg-base:#ffffff;--dsw-alias-label-primary:#1b1b1f;--dsw-alias-label-secondary:#4a4a55;--dsw-alias-label-tertiary:#8a8a96;
+  --dsw-alias-border-l3:#dcdce4;--dsw-alias-border-l4:#ececf1;
+  --dsw-alias-interactive-bg-hover:#f3f3f7;
+  --dsw-alias-state-business-primary:#3b5bdb;--dsw-alias-state-error-primary:#d64545;--dsw-alias-state-warn-primary:#c9821c;--dsw-alias-state-success-primary:#2f9e44;
+}
+@media (prefers-color-scheme: dark){
+  :root{--dsw-alias-bg-base:#141416;--dsw-alias-label-primary:#ececf1;--dsw-alias-label-secondary:#b6b6c2;--dsw-alias-label-tertiary:#7d7d8a;
+  --dsw-alias-border-l3:#33333d;--dsw-alias-border-l4:#26262e;--dsw-alias-interactive-bg-hover:#202028;
+  --dsw-alias-state-business-primary:#748ffc;--dsw-alias-state-error-primary:#ff8787;--dsw-alias-state-warn-primary:#ffd43b;--dsw-alias-state-success-primary:#69db7c;}
+}
+*{box-sizing:border-box;}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);}
+.wb-page{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);}.wb-topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-bottom:0.5px solid var(--dsw-alias-border-l4);flex:none;}.wb-topTitle{font-size:14px;font-weight:600;color:var(--dsw-alias-label-primary);}.wb-topHint{font-size:12px;color:var(--dsw-alias-label-tertiary);}.wb-topStatus{display:inline-flex;align-items:center;gap:6px;margin-left:auto;}.wb-topPlanName{font-size:12px;color:var(--dsw-alias-label-secondary);}.wb-request{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:0.5px solid var(--dsw-alias-border-l4);flex:none;}.wb-requestLabel{font-size:12px;color:var(--dsw-alias-label-tertiary);flex:none;}.wb-requestInput{flex:1;min-width:0;height:32px;padding:0 12px;border:0.5px solid var(--dsw-alias-border-l3);border-radius:16px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;outline:0;transition:border-color .12s ease;}.wb-requestInput:focus{border-color:var(--dsw-alias-state-business-primary);}.wb-requestInput::placeholder{color:var(--dsw-alias-label-tertiary);}.wb-col{display:flex;flex-direction:column;min-height:0;min-width:0;}.wb-body{display:flex;flex:1;min-height:0;}.wb-flows{flex:0 0 252px;border-right:0.5px solid var(--dsw-alias-border-l4);}.wb-matrix{flex:1 1 auto;}.wb-side{flex:0 0 340px;border-left:0.5px solid var(--dsw-alias-border-l4);}.wb-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;}.wb-inner{padding:16px 16px 40px;display:flex;flex-direction:column;gap:12px;}.wb-headRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.wb-colTitle{font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary);}.wb-colHint{font-size:12px;color:var(--dsw-alias-label-tertiary);}.wb-row{display:flex;align-items:flex-start;gap:8px;width:100%;padding:8px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:pointer;font:inherit;color:inherit;}.wb-row:hover{background:var(--dsw-alias-interactive-bg-hover);}.wb-row[data-active="true"]{background:var(--dsw-alias-interactive-bg-hover);}.wb-rowBody{flex:1;min-width:0;}.wb-rowTitle{font-size:13px;line-height:19px;color:var(--dsw-alias-label-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.wb-rowMeta{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);}.wb-empty{font-size:12px;line-height:20px;color:var(--dsw-alias-label-tertiary);padding:10px 2px;}.wb-node{border:0.5px solid var(--dsw-alias-border-l3);border-radius:12px;padding:10px 12px;margin-bottom:8px;}.wb-nodeHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.wb-nodeTitle{font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary);}.wb-nodeCore{font-size:12px;line-height:19px;color:var(--dsw-alias-label-secondary);margin-top:4px;}.wb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;}@media (max-width:1400px){.wb-grid{grid-template-columns:minmax(0,1fr);}}.wb-colHead{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);margin-bottom:4px;}.wb-chipList{display:flex;flex-wrap:wrap;gap:4px;}.wb-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 8px;border-radius:10px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary);font-size:11px;line-height:17px;max-width:100%;}.wb-chip[data-missing="true"]{color:var(--dsw-alias-state-error-primary);}.wb-chip[data-scope="dedicated"]{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent);}.wb-chip[data-layer="slot"]{background:color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent);}.wb-chipX{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:0;border-radius:50%;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;cursor:pointer;flex:none;}.wb-chipX:hover{color:var(--dsw-alias-label-primary);}.wb-chipMeta{font-size:10px;line-height:14px;color:var(--dsw-alias-label-tertiary);}.wb-addRow{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}.wb-addBtn{border:0.5px dashed var(--dsw-alias-border-l3);border-radius:9px;background:transparent;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px;padding:2px 7px;cursor:pointer;font-family:inherit;}.wb-addBtn:hover{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary);}.wb-issue{border:0.5px solid var(--dsw-alias-border-l3);border-radius:10px;padding:8px 10px;margin-bottom:6px;}.wb-issue[data-level="error"]{border-color:color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, var(--dsw-alias-border-l3));}.wb-issue[data-level="warn"]{border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, var(--dsw-alias-border-l3));}.wb-issueMsg{font-size:12px;line-height:19px;color:var(--dsw-alias-label-primary);}.wb-issueFix{font-size:11px;line-height:17px;color:var(--dsw-alias-label-tertiary);margin-top:3px;}.wb-step{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:19px;color:var(--dsw-alias-label-secondary);padding:3px 0;}.wb-stepDot{flex:none;width:16px;height:16px;border-radius:50%;border:0.5px solid var(--dsw-alias-border-l3);display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:var(--dsw-alias-label-tertiary);margin-top:2px;}.wb-step[data-state="done"]{color:var(--dsw-alias-label-primary);}.wb-step[data-state="done"] .wb-stepDot{border-color:var(--dsw-alias-state-success-primary);color:var(--dsw-alias-state-success-primary);}.wb-step[data-state="active"] .wb-stepDot{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary);}.wb-stat{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:20px;color:var(--dsw-alias-label-secondary);}.wb-stat b{font-weight:600;color:var(--dsw-alias-label-primary);}.wb-full{width:100%;justify-content:center;}.wb-groupHead{display:flex;align-items:center;gap:8px;margin:14px 0 6px;}.wb-groupTitle{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);}.wb-l5Head{display:flex;align-items:center;gap:6px;margin:10px 0 4px;padding:0 4px;}.wb-l5Title{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary);}.wb-l5Node{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:8px;font-size:11px;line-height:17px;color:var(--dsw-alias-label-tertiary);cursor:pointer;}.wb-l5Node:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary);}.wb-l5NodeId{flex:none;font-weight:600;color:var(--dsw-alias-label-secondary);}.wb-l5Node[data-gate="true"]{color:var(--dsw-alias-state-warn-primary);}.wb-slotRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}.wb-slotName{color:var(--dsw-alias-label-secondary);}.wb-modelName{color:var(--dsw-alias-label-tertiary);font-size:10px;}@media (max-width:1180px){.wb-flows{flex:0 0 210px;}.wb-side{flex:0 0 290px;}}@media (max-width:900px){.wb-page{flex-direction:column;overflow:auto;}.wb-body{flex-direction:column;overflow:visible;}.wb-flows,.wb-side{flex:0 0 auto;border:0;border-bottom:0.5px solid var(--dsw-alias-border-l4);}.wb-scroll{overflow:visible;}}
+.wb-demoBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-bottom:0.5px solid var(--dsw-alias-border-l4);font-size:12px;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-interactive-bg-hover);}
+.wb-demoBar b{color:var(--dsw-alias-label-primary);}
+.wb-btn{border:0.5px solid var(--dsw-alias-border-l3);border-radius:8px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;}
+.wb-btn:hover{border-color:var(--dsw-alias-state-business-primary);}
+.wb-btn[data-on="true"]{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary);}
+.wb-badge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:9px;font-size:11px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);}
+.wb-badge[data-tone="error"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 16%,transparent);color:var(--dsw-alias-state-error-primary);}
+.wb-badge[data-tone="warn"]{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 18%,transparent);color:var(--dsw-alias-state-warn-primary);}
+.wb-badge[data-tone="ok"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 16%,transparent);color:var(--dsw-alias-state-success-primary);}
+.wb-badge[data-tone="info"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 16%,transparent);color:var(--dsw-alias-state-business-primary);}
+.wb-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);padding:8px 16px;border-radius:20px;font-size:12px;z-index:99;}
+</style>
+</head>
+<body>
+<div class="wb-demoBar">
+  <b>数据工作台 · 智能化工作流搭建演示</b>
+  <span>数据源：业务数据目录挂载工作流资源目录导入.xlsx</span>
+  <span id="wb-cats"></span>
+  <span id="wb-gen"></span>
+  <button class="wb-btn" id="wb-replay">回放完整闭环</button>
+</div>
+<div id="root"></div>
+<script>
+const DATA = {"meta":{"generatedAt":"2026-12-09T06:58:19.125Z","source":"业务数据目录挂载工作流资源目录导入.xlsx","flowId":"chain-mount-pipeline","flowTitle":"挂载全流程总编排"},"plan":{"id":"plan-mxfs12ln-8639v5","name":"业务数据目录挂载 · 自动化","request":"把这批 30 张业务表挂到业务数据目录，产出变更申请和导入清单两张单据","status":"ready"},"nodes":[{"id":"S1","title":"挂载任务接收","core":"比对待挂载表清单规范格式，识别范围外与待补全信息；信息缺失或全部范围外的转人工处理。","who":"自动","groupId":"L5-1","groupTitle":"挂载任务确定","gate":null,"outputs":["00_task/范围底稿.csv","越界清单.csv","scope.json","任务卡.md"],"declaredTemplates":["TP-01"],"declaredModels":["discriminative","rules"],"resources":{"skill":[{"id":"sk-01-intake-scope","label":"范围界定","scope":"dedicated"}],"knowledge":[{"id":"KN-26","label":"业务表挂载目录输入模版","scope":"general"},{"id":"KN-01","label":"L1主题域分组与L2主题域清单","scope":"general"},{"id":"KN-02","label":"词根词典","scope":"general"},{"id":"KN-09","label":"角色权限清单","scope":"dedicated"},{"id":"KN-10","label":"卡片口径","scope":"dedicated"},{"id":"KN-15","label":"目录导出与表挂载归属口径","scope":"general"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"}],"tool":[{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-01","label":"责任主体识别","scope":"dedicated"},{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-01","label":"任务卡模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-2","modelName":"jev-1.13"},{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S2","title":"元数据补全","core":"优先取真实注释，其次按词根推断，无法补全的部分转入元数据缺口清单交人工补全。","who":"自动","groupId":"L5-1","groupTitle":"挂载任务确定","gate":null,"outputs":["01_enrich/补全表.csv","缺口清单.csv"],"declaredTemplates":["TP-07"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-02-metadata-enrich","label":"元数据补全","scope":"general"}],"knowledge":[{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"},{"id":"KN-02","label":"词根词典","scope":"general"},{"id":"KN-03","label":"元数据标准","scope":"general"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"}],"tool":[{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-07","label":"表画像查询","scope":"dedicated"},{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-07","label":"批次台账模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S3","title":"表使用场景分析","core":"推断表使用场景，产出十列表使用场景画像；非业务表判为「无需挂载」，转人工审核。","who":"自动","groupId":"L5-1","groupTitle":"挂载任务确定","gate":null,"outputs":["02_scenario/场景说明.csv"],"declaredTemplates":["TP-20"],"declaredModels":["rules","discriminative"],"resources":{"skill":[{"id":"sk-03-scenario-analysis","label":"表使用场景分析","scope":"general"}],"knowledge":[{"id":"KN-03","label":"元数据标准","scope":"general"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"},{"id":"KN-04","label":"表使用场景分析库","scope":"general"},{"id":"KN-02","label":"词根词典","scope":"general"},{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-20","label":"表使用场景分析模板","scope":"general"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"},{"id":"SLOT-2","modelName":"jev-1.13"}]},{"id":"S4","title":"挂载任务确定","core":"将表使用场景画像交数据所有者审核，人可直接改表发回；助理逐行比对纠正并沉淀判据；形成待挂载表清单并建立挂载任务。","who":"自动","groupId":"L5-1","groupTitle":"挂载任务确定","gate":{"label":"门一","rule":"永不自动，必须人工签署","signers":["数据 Owner"]},"outputs":["04_confirm/十列画像_待审.xlsx","门一回执"],"declaredTemplates":["TP-02"],"declaredModels":["general"],"resources":{"skill":[{"id":"sk-04-mount-confirm","label":"挂载任务确定","scope":"dedicated"}],"knowledge":[{"id":"KN-03","label":"元数据标准","scope":"general"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"}],"template":[{"id":"TP-02","label":"问题卡模板","scope":"dedicated"}]},"assistants":[{"id":"asst-control-plane","label":"控制面智能体","scope":"general"}],"slots":[{"id":"SLOT-1","modelName":"deepseek-v4.1-flash-1017"}]},{"id":"S5","title":"逻辑实体匹配","core":"将物理表字段归并为逻辑实体，给出置信度与证据。","who":"自动","groupId":"L5-2","groupTitle":"挂载方案生成","gate":null,"outputs":["03_attribution/实体候选.csv"],"declaredTemplates":["TP-09"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-05-object-entity-matching","label":"逻辑实体与业务对象匹配","scope":"dedicated"}],"knowledge":[{"id":"KN-05","label":"业务对象清单","scope":"general"},{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-08","label":"挂载判据与匹配规则","scope":"dedicated"},{"id":"KN-09","label":"角色权限清单","scope":"dedicated"},{"id":"KN-02","label":"词根词典","scope":"general"},{"id":"KN-15","label":"目录导出与表挂载归属口径","scope":"general"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-07","label":"表画像查询","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-09","label":"逻辑实体导入模板（JSON 契约）","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S6","title":"业务对象匹配","core":"将逻辑实体映射到业务对象（含 L1/L2 主题域级匹配），输出证据链与冲突项。","who":"自动","groupId":"L5-2","groupTitle":"挂载方案生成","gate":null,"outputs":["03_attribution/对象候选.csv","证据链.csv"],"declaredTemplates":["TP-10"],"declaredModels":["general","rules"],"resources":{"skill":[{"id":"sk-05-object-entity-matching","label":"逻辑实体与业务对象匹配","scope":"dedicated"}],"knowledge":[{"id":"KN-05","label":"业务对象清单","scope":"general"},{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-08","label":"挂载判据与匹配规则","scope":"dedicated"},{"id":"KN-09","label":"角色权限清单","scope":"dedicated"},{"id":"KN-02","label":"词根词典","scope":"general"},{"id":"KN-15","label":"目录导出与表挂载归属口径","scope":"general"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-07","label":"表画像查询","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-10","label":"逻辑实体候选与证据链模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-1","modelName":"deepseek-v4.1-flash-1017"},{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S7","title":"概念模型构建","core":"校验业务对象—逻辑实体—逻辑属性—关系的一致性，产出概念模型与冲突清单。","who":"自动","groupId":"L5-2","groupTitle":"挂载方案生成","gate":null,"outputs":["03_attribution/attribution.json","一致性冲突.csv"],"declaredTemplates":["TP-11"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-06-concept-model","label":"概念模型构建","scope":"general"}],"knowledge":[{"id":"KN-05","label":"业务对象清单","scope":"general"},{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-08","label":"挂载判据与匹配规则","scope":"dedicated"},{"id":"KN-09","label":"角色权限清单","scope":"dedicated"},{"id":"KN-07","label":"概念模型定义","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-11","label":"概念模型模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S8","title":"挂载方案分析","core":"生成 2–3 个挂载方案（最小改动 / 语义最优 / 新建对象），按三判据打分并说明代价。","who":"自动","groupId":"L5-2","groupTitle":"挂载方案生成","gate":null,"outputs":["04_plan/方案选项.csv","方案比对.csv","决策卡稿.md"],"declaredTemplates":[],"declaredModels":["rules","general"],"resources":{"skill":[{"id":"sk-07-plan-compare","label":"挂载方案生成与比对","scope":"dedicated"}],"knowledge":[{"id":"KN-08","label":"挂载判据与匹配规则","scope":"dedicated"},{"id":"KN-05","label":"业务对象清单","scope":"general"},{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-07","label":"概念模型定义","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"},{"id":"SLOT-1","modelName":"deepseek-v4.1-flash-1017"}]},{"id":"S9","title":"挂载决策获取","core":"将主题域、归属、方案、低置信项编制为决策卡，请数据所有者一次决策。","who":"人·单签","groupId":"L5-2","groupTitle":"挂载方案生成","gate":{"label":"门二","rule":"客观条件全满足时可自动放行，留审计、可撤销","signers":["数据 Owner"]},"outputs":["04_plan/plan.json + 决策卡 + 回执"],"declaredTemplates":["TP-05"],"declaredModels":["general","rules"],"resources":{"skill":[{"id":"sk-08-decision-card","label":"挂载决策获取","scope":"dedicated"}],"knowledge":[{"id":"KN-09","label":"角色权限清单","scope":"dedicated"},{"id":"KN-10","label":"卡片口径","scope":"dedicated"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"}],"tool":[{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"},{"id":"TL-02","label":"卡片推送","scope":"general"}],"template":[{"id":"TP-05","label":"决策卡模板","scope":"general"}]},"assistants":[{"id":"asst-control-plane","label":"控制面智能体","scope":"general"}],"slots":[{"id":"SLOT-1","modelName":"deepseek-v4.1-flash-1017"},{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S10","title":"挂载方案生成","core":"按第二道门决策结果定稿挂载方案。","who":"自动","groupId":"L5-2","groupTitle":"挂载方案生成","gate":null,"outputs":["04_plan/plan.json"],"declaredTemplates":["TP-15"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-07-plan-compare","label":"挂载方案生成与比对","scope":"dedicated"}],"knowledge":[{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"},{"id":"KN-08","label":"挂载判据与匹配规则","scope":"dedicated"},{"id":"KN-05","label":"业务对象清单","scope":"general"},{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-07","label":"概念模型定义","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-15","label":"运行状态卡模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S11","title":"变更申请填写","core":"填写变更申请，写明声明应有多少行，作为行数对账的独立基准。","who":"自动","groupId":"L5-2","groupTitle":"挂载方案生成","gate":null,"outputs":["05_draft/变更申请.json",".md"],"declaredTemplates":["TP-04"],"declaredModels":["rules","discriminative"],"resources":{"skill":[{"id":"sk-09-document-gen","label":"单据与清单生成","scope":"dedicated"}],"knowledge":[{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"},{"id":"KN-08","label":"挂载判据与匹配规则","scope":"dedicated"},{"id":"KN-24","label":"L3变更模版","scope":"general"},{"id":"KN-25","label":"L4/L5变更模版","scope":"general"},{"id":"KN-03","label":"元数据标准","scope":"general"},{"id":"KN-14","label":"单据模板口径","scope":"dedicated"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"},{"id":"TL-12","label":"模板填充","scope":"general"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-04","label":"变更申请模板","scope":"general"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"},{"id":"SLOT-2","modelName":"jev-1.13"}]},{"id":"S12","title":"导入清单填写","core":"填写 26 列导入清单并做导入前预检（占位、必填、重复）。","who":"自动","groupId":"L5-2","groupTitle":"挂载方案生成","gate":null,"outputs":["05_draft/导入清单.csv","预检结果.json"],"declaredTemplates":["TP-03"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-09-document-gen","label":"单据与清单生成","scope":"dedicated"}],"knowledge":[{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"},{"id":"KN-08","label":"挂载判据与匹配规则","scope":"dedicated"},{"id":"KN-24","label":"L3变更模版","scope":"general"},{"id":"KN-25","label":"L4/L5变更模版","scope":"general"},{"id":"KN-03","label":"元数据标准","scope":"general"},{"id":"KN-14","label":"单据模板口径","scope":"dedicated"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-06","label":"元数据查询","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"},{"id":"TL-12","label":"模板填充","scope":"general"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-03","label":"导入清单模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S13","title":"挂载方案质检","core":"执行五条机械规则与官方校验，产出质检终检结果；任一 FAIL 不得进入验收。","who":"自动","groupId":"L5-3","groupTitle":"挂载方案验收","gate":null,"outputs":["06_qc/终检结果.json","终检报告.md"],"declaredTemplates":["TP-12"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-10-rule-qc","label":"挂载方案质检","scope":"dedicated"}],"knowledge":[{"id":"KN-11","label":"质检规则与反例","scope":"dedicated"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"}],"tool":[{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"},{"id":"TL-12","label":"模板填充","scope":"general"}],"template":[{"id":"TP-12","label":"质检终检报告模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S14","title":"挂载方案修复","core":"定位失败项并做最小修复，不得为通过规则而修改判定。","who":"自动","groupId":"L5-3","groupTitle":"挂载方案验收","gate":null,"outputs":["06_qc/修复记录_第N轮.md","失败明细.csv"],"declaredTemplates":[],"declaredModels":["rules","discriminative"],"resources":{"skill":[{"id":"sk-11-defect-fix","label":"挂载方案修复","scope":"dedicated"}],"knowledge":[{"id":"KN-11","label":"质检规则与反例","scope":"dedicated"},{"id":"KN-17","label":"元数据质量判定规则","scope":"dedicated"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"}],"tool":[{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"},{"id":"TL-12","label":"模板填充","scope":"general"}],"template":[]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"},{"id":"SLOT-2","modelName":"jev-1.13"}]},{"id":"S15","title":"挂载方案验收","core":"独立复核（写者不能自证），产出复核差异与裁定建议，交数据所有者决定是否接收。","who":"人·单签","groupId":"L5-3","groupTitle":"挂载方案验收","gate":{"label":"门三","rule":"客观条件全满足时可自动放行，留审计、可撤销","signers":["数据 Owner"]},"outputs":["07_accept/accept.json","复核差异.csv","裁定建议.md + 回执"],"declaredTemplates":[],"declaredModels":["rules","general"],"resources":{"skill":[{"id":"sk-12-acceptance-review","label":"挂载方案验收与复核","scope":"dedicated"}],"knowledge":[{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-10","label":"卡片口径","scope":"dedicated"},{"id":"KN-11","label":"质检规则与反例","scope":"dedicated"}],"tool":[{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"}],"template":[]},"assistants":[{"id":"asst-control-plane","label":"控制面智能体","scope":"general"}],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"},{"id":"SLOT-1","modelName":"deepseek-v4.1-flash-1017"}]},{"id":"S16","title":"挂载操作申请","core":"组审批包：范围、方案、行数、风险、回读方案、权限、签署人。","who":"自动","groupId":"L5-4","groupTitle":"执行上线发布","gate":null,"outputs":["08_release/审批包.json",".md"],"declaredTemplates":["TP-06"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-13-release-readback","label":"挂载操作与上线回读","scope":"dedicated"}],"knowledge":[{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-12","label":"上线与回写规范","scope":"dedicated"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"}],"tool":[{"id":"TL-13","label":"出站发布","scope":"dedicated"},{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"}],"template":[{"id":"TP-06","label":"验收与审批包模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S17","title":"挂载操作审批","core":"双签放行：数据所有者与数据治理专员各签一条，唯一永不自动的门。","who":"人·双签","groupId":"L5-4","groupTitle":"执行上线发布","gate":{"label":"门四","rule":"永不自动，必须人工签署","signers":["数据 Owner","数据治理专员"]},"outputs":["08_release/ + 两条回执"],"declaredTemplates":[],"declaredModels":[],"resources":{"skill":[{"id":"sk-13-release-readback","label":"挂载操作与上线回读","scope":"dedicated"}],"knowledge":[{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-12","label":"上线与回写规范","scope":"dedicated"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"}],"tool":[{"id":"TL-13","label":"出站发布","scope":"dedicated"},{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"}],"template":[]},"assistants":[{"id":"CM-ASSISTANT","label":"业务数据目录挂载助理","scope":"dedicated"}],"slots":[{"id":"SLOT-1","modelName":"deepseek-v4.1-flash-1017"}]},{"id":"S18","title":"系统上线发布","core":"人工执行导入，助理只回读核对并产出回读台账与对账结果。","who":"人执行","groupId":"L5-4","groupTitle":"执行上线发布","gate":null,"outputs":["08_release/回读台账.csv","回读对账.json","readback.json"],"declaredTemplates":["TP-13"],"declaredModels":["rules"],"resources":{"skill":[{"id":"sk-13-release-readback","label":"挂载操作与上线回读","scope":"dedicated"}],"knowledge":[{"id":"KN-06","label":"数据资产目录分层口径","scope":"general"},{"id":"KN-12","label":"上线与回写规范","scope":"dedicated"},{"id":"KN-16","label":"逻辑实体导入模板规范","scope":"general"}],"tool":[{"id":"TL-17","label":"平台回读","scope":"dedicated"},{"id":"TL-13","label":"出站发布","scope":"dedicated"},{"id":"TL-05","label":"目录检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"},{"id":"TL-11","label":"规则预检","scope":"dedicated"}],"template":[{"id":"TP-13","label":"回读台账模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]},{"id":"S19","title":"知识库更新迭代","core":"将信号与人工修订沉淀为候选知识 / 候选规则，复盘并形成下一批改进项。","who":"自动","groupId":"L5-4","groupTitle":"执行上线发布","gate":null,"outputs":["09_retro/复盘.json","复盘报告.md"],"declaredTemplates":["TP-08"],"declaredModels":["general","rules"],"resources":{"skill":[{"id":"sk-14-retrospect-knowledge","label":"知识库更新迭代","scope":"general"}],"knowledge":[{"id":"KN-07","label":"概念模型定义","scope":"dedicated"},{"id":"KN-11","label":"质检规则与反例","scope":"dedicated"},{"id":"KN-13","label":"信号与归因口径","scope":"dedicated"}],"tool":[{"id":"TL-17","label":"平台回读","scope":"dedicated"},{"id":"TL-08","label":"知识检索","scope":"dedicated"},{"id":"TL-09","label":"工作区读取","scope":"dedicated"},{"id":"TL-10","label":"交付物写入","scope":"dedicated"}],"template":[{"id":"TP-08","label":"复盘报告模板","scope":"dedicated"}]},"assistants":[],"slots":[{"id":"SLOT-1","modelName":"deepseek-v4.1-flash-1017"},{"id":"SLOT-3","modelName":"自研代码（app/rules_impl.py、app/matcher.py）"}]}],"slotDefs":[{"id":"SLOT-1","label":"通用大语言模型","modelName":"deepseek-v4.1-flash-1017","key":"general"},{"id":"SLOT-2","label":"判别式小模型","modelName":"jev-1.13","key":"discriminative"},{"id":"SLOT-3","label":"确定性规则引擎","modelName":"自研代码（app/rules_impl.py、app/matcher.py）","key":"rules"},{"id":"SLOT-4","label":"向量模型","modelName":"Qwen3-Embedding-0.6B","key":"embedding"}],"l5Tree":[{"id":"L5-1","name":"挂载任务确定","nodes":[{"id":"S1","title":"挂载任务接收","core":"比对待挂载表清单规范格式，识别范围外与待补全信息；信息缺失或全部范围外的转人工处理。","gate":null,"templates":["TP-01"],"models":["discriminative","rules"],"outputs":["00_task/范围底稿.csv","越界清单.csv","scope.json","任务卡.md"]},{"id":"S2","title":"元数据补全","core":"优先取真实注释，其次按词根推断，无法补全的部分转入元数据缺口清单交人工补全。","gate":null,"templates":["TP-07"],"models":["rules"],"outputs":["01_enrich/补全表.csv","缺口清单.csv"]},{"id":"S3","title":"表使用场景分析","core":"推断表使用场景，产出十列表使用场景画像；非业务表判为「无需挂载」，转人工审核。","gate":null,"templates":["TP-20"],"models":["rules","discriminative"],"outputs":["02_scenario/场景说明.csv"]},{"id":"S4","title":"挂载任务确定","core":"将表使用场景画像交数据所有者审核，人可直接改表发回；助理逐行比对纠正并沉淀判据；形成待挂载表清单并建立挂载任务。","gate":"gate-1","templates":["TP-02"],"models":["general"],"outputs":["04_confirm/十列画像_待审.xlsx","门一回执"]}]},{"id":"L5-2","name":"挂载方案生成","nodes":[{"id":"S5","title":"逻辑实体匹配","core":"将物理表字段归并为逻辑实体，给出置信度与证据。","gate":null,"templates":["TP-09"],"models":["rules"],"outputs":["03_attribution/实体候选.csv"]},{"id":"S6","title":"业务对象匹配","core":"将逻辑实体映射到业务对象（含 L1/L2 主题域级匹配），输出证据链与冲突项。","gate":null,"templates":["TP-10"],"models":["general","rules"],"outputs":["03_attribution/对象候选.csv","证据链.csv"]},{"id":"S7","title":"概念模型构建","core":"校验业务对象—逻辑实体—逻辑属性—关系的一致性，产出概念模型与冲突清单。","gate":null,"templates":["TP-11"],"models":["rules"],"outputs":["03_attribution/attribution.json","一致性冲突.csv"]},{"id":"S8","title":"挂载方案分析","core":"生成 2–3 个挂载方案（最小改动 / 语义最优 / 新建对象），按三判据打分并说明代价。","gate":null,"templates":[],"models":["rules","general"],"outputs":["04_plan/方案选项.csv","方案比对.csv","决策卡稿.md"]},{"id":"S9","title":"挂载决策获取","core":"将主题域、归属、方案、低置信项编制为决策卡，请数据所有者一次决策。","gate":"gate-2","templates":["TP-05"],"models":["general","rules"],"outputs":["04_plan/plan.json + 决策卡 + 回执"]},{"id":"S10","title":"挂载方案生成","core":"按第二道门决策结果定稿挂载方案。","gate":null,"templates":["TP-15"],"models":["rules"],"outputs":["04_plan/plan.json"]},{"id":"S11","title":"变更申请填写","core":"填写变更申请，写明声明应有多少行，作为行数对账的独立基准。","gate":null,"templates":["TP-04"],"models":["rules","discriminative"],"outputs":["05_draft/变更申请.json",".md"]},{"id":"S12","title":"导入清单填写","core":"填写 26 列导入清单并做导入前预检（占位、必填、重复）。","gate":null,"templates":["TP-03"],"models":["rules"],"outputs":["05_draft/导入清单.csv","预检结果.json"]}]},{"id":"L5-3","name":"挂载方案验收","nodes":[{"id":"S13","title":"挂载方案质检","core":"执行五条机械规则与官方校验，产出质检终检结果；任一 FAIL 不得进入验收。","gate":null,"templates":["TP-12"],"models":["rules"],"outputs":["06_qc/终检结果.json","终检报告.md"]},{"id":"S14","title":"挂载方案修复","core":"定位失败项并做最小修复，不得为通过规则而修改判定。","gate":null,"templates":[],"models":["rules","discriminative"],"outputs":["06_qc/修复记录_第N轮.md","失败明细.csv"]},{"id":"S15","title":"挂载方案验收","core":"独立复核（写者不能自证），产出复核差异与裁定建议，交数据所有者决定是否接收。","gate":"gate-3","templates":[],"models":["rules","general"],"outputs":["07_accept/accept.json","复核差异.csv","裁定建议.md + 回执"]}]},{"id":"L5-4","name":"执行上线发布","nodes":[{"id":"S16","title":"挂载操作申请","core":"组审批包：范围、方案、行数、风险、回读方案、权限、签署人。","gate":null,"templates":["TP-06"],"models":["rules"],"outputs":["08_release/审批包.json",".md"]},{"id":"S17","title":"挂载操作审批","core":"双签放行：数据所有者与数据治理专员各签一条，唯一永不自动的门。","gate":"gate-4","templates":[],"models":[],"outputs":["08_release/ + 两条回执"]},{"id":"S18","title":"系统上线发布","core":"人工执行导入，助理只回读核对并产出回读台账与对账结果。","gate":null,"templates":["TP-13"],"models":["rules"],"outputs":["08_release/回读台账.csv","回读对账.json","readback.json"]},{"id":"S19","title":"知识库更新迭代","core":"将信号与人工修订沉淀为候选知识 / 候选规则，复盘并形成下一批改进项。","gate":null,"templates":["TP-08"],"models":["general","rules"],"outputs":["09_retro/复盘.json","复盘报告.md"]}]}],"flows":[{"id":"chain-mount-pipeline","title":"挂载全流程总编排","source":"4 个 L5 任务、19 个任务节点、14 个流程技能 + decision-card 串成一条可恢复的链","level":"L4","origin":"catalog","nodeCount":19,"decisionCount":4},{"id":"chain-L5-1-mount-task","title":"L5-1 挂载任务确定","source":"串联运行「挂载任务确定」这一个 L5 任务的全部节点：S1 挂载任务接收 → S4 挂载任务确定 → S2 元数据补全 → S3 表使用场景分析，产出范围底稿、补全表、场景说明，并把批次交给 L5-2。 当用户说\"这批表帮我挂一下\"\"先定范围\"\"这批表是干嘛的\"\"把表清单吃进来\"， 或一个批次刚建立需要跑完前四个节点时使用。 本链**不需要人拍板**，全程自动；唯一会停的情况是表清单为空或全部越界。","level":"L4","origin":"catalog","nodeCount":4,"decisionCount":1},{"id":"chain-L5-2-plan-build","title":"L5-2 挂载方案生成","source":"串联运行「挂载方案生成」这一个 L5 任务的全部节点：S5 逻辑实体匹配 → S6 业务对象匹配 → S6 L1/L2域级匹配 → S7 概念模型构建 → S8 挂载方案分析 → **S9 挂载决策获取（门一，需人拍板）** → S10 挂载方案生成 → S11 变更申请填写 → S12 导入清单填写， 产出挂载方案与 26 列导入清单，交给 L5-3 验收。 当用户说\"表挂到哪\"\"给个挂载方案\"\"这批怎么落\"\"低置信项给我选\"， 或 L5-1 已出范围底稿需要继续往下做时使用。 本链有**一道人工门**（门一）：机器判不动的交 Owner 拍板，条件全满足时自动放行并留审计。","level":"L4","origin":"catalog","nodeCount":8,"decisionCount":1},{"id":"chain-L5-3-acceptance","title":"L5-3 挂载方案验收","source":"串联运行「挂载方案验收」这一个 L5 任务的全部节点：S13 挂载方案质检 → S14 挂载方案修复 → **S15 挂载方案验收（门二，需人拍板）**，产出质检终检报告与验收裁定，交给 L5-4 上线。 当用户说\"质检查一下\"\"有没有占位内容\"\"这批能过吗\"\"验收出裁定\"， 或 L5-2 已出导入清单需要质检与验收时使用。 本链有**一道人工门**（门二）：客观条件全满足时可自动放行并留审计，否则交 Owner 裁定。","level":"L4","origin":"catalog","nodeCount":3,"decisionCount":1},{"id":"chain-L5-4-release","title":"L5-4 执行上线发布","source":"串联运行「执行上线发布」这一个 L5 任务的全部节点：S16 挂载操作申请 → **S17 挂载操作审批（门三，必须双签，永不自动）** → S18 系统上线发布（人执行导入，Agent 只回读核对） → S19 知识库更新迭代，产出审批包、回读台账与复盘候选清单。 当用户说\"准备上线\"\"组审批包\"\"签完了去导\"\"导完了核一下\"\"出回读台账\"\"这批复盘\"， 或 L5-3 已验收通过需要上线时使用。 本链有**一道永不自动的门**（门三）：Owner + 治理专员双签，缺一不可；导入由人执行，Agent 只核对。","level":"L4","origin":"catalog","nodeCount":4,"decisionCount":1}],"steps":{"compose":{"added":{"resources":215,"assistants":4,"slots":27},"summary":"补齐 215 项资源、4 个助理、27 个模型槽位"},"test1":{"id":"test-mxfs12lv-6w1f1p","at":1796799499123,"nodeCount":19,"bindingCount":219,"slotCount":27,"errors":0,"warnings":5,"issues":[{"nodeId":"S8","level":"warn","code":"no-template","message":"S8 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"},{"nodeId":"S14","level":"warn","code":"no-template","message":"S14 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"},{"nodeId":"S15","level":"warn","code":"no-template","message":"S15 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"},{"nodeId":"S17","level":"warn","code":"no-template","message":"S17 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"},{"nodeId":"S17","level":"warn","code":"no-slot","message":"S17 没有分配模型槽位，推理依据未声明","fix":"为该节点分配一个模型槽位（通用大模型 / 小模型 / 规则引擎 / 向量模型）"}]},"repair":{"fixed":["S17：补齐模型槽位「SLOT-1 通用大语言模型」"],"summary":"自动补足 1 处"},"test2":{"id":"test-mxfs12lw-r1lcan","at":1796799499124,"nodeCount":19,"bindingCount":219,"slotCount":28,"errors":0,"warnings":4,"issues":[{"nodeId":"S8","level":"warn","code":"no-template","message":"S8 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"},{"nodeId":"S14","level":"warn","code":"no-template","message":"S14 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"},{"nodeId":"S15","level":"warn","code":"no-template","message":"S15 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"},{"nodeId":"S17","level":"warn","code":"no-template","message":"S17 有产出物但没挂模板，产出格式无契约","fix":"为该节点绑定一个模板（产出格式契约）"}]}},"catalog":{"counts":{"skill":15,"flow":5,"tool":17,"model":4,"knowledge":42,"template":21,"assistant":4,"command":6},"stats":{"kinds":{"skill":15,"flow":5,"tool":17,"model":4,"knowledge":42,"template":21,"assistant":4,"command":6},"resources":114,"nodes":19,"chains":5,"gates":4,"docChars":71360,"generatedAt":"2026-12-09T06:45:27.262Z","sourceRoot":"/Users/apple/catalog-mount-agent"},"assistants":[{"id":"CM-ASSISTANT","label":"业务数据目录挂载助理","tier":"dual","duties":["只读源库；按 4 个 L5 任务 / 19 个节点把物理表挂到业务数据目录的逻辑实体上；产两张单据交人导入；不签字、不写生产库。"]},{"id":"asst-mount-agent","label":"业务数据目录挂载智能体","tier":"dual","duties":["总智能体：接单、控制、执行三层编排，串起 4 个 L5 任务 19 个节点"]},{"id":"asst-control-plane","label":"控制面智能体","tier":"single","duties":["入口强度判定、派工、出站三前置、门签字校验；装配 TL-01..04/13/15/16"]},{"id":"asst-execution-plane","label":"执行面智能体","tier":"single","duties":["只读检索、批次工作区读写、质检、模板填充；装配 TL-05..12/17"]}]}};
+</script>
+<script>
+(function(){
+  const { nodes, plan, slotDefs, l5Tree, flows, steps, catalog } = DATA;
+  const el = (tag, attrs, ...kids) => {
+    const node = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') node.className = v;
+      else if (k === 'style') node.setAttribute('style', v);
+      else if (k === 'text') node.textContent = v;
+      else if (k.startsWith('on')) node.addEventListener(k.slice(2).toLowerCase(), v);
+      else node.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      node.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+    }
+    return node;
+  };
+
+  const state = {
+    request: plan.request,
+    stage: 'compose',
+    test: null,
+    published: false,
+    open: new Set(['S1']),
+  };
+
+  const root = document.getElementById('root');
+  let toastTimer = null;
+  function toast(msg) {
+    const old = document.querySelector('.wb-toast');
+    if (old) old.remove();
+    const node = el('div', { class: 'wb-toast', text: msg });
+    document.body.appendChild(node);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.remove(), 2200);
+  }
+
+  document.getElementById('wb-cats').textContent =
+    '底库：技能 ' + catalog.counts.skill + ' · 知识 ' + catalog.counts.knowledge + ' · 工具 ' + catalog.counts.tool +
+    ' · 模板 ' + catalog.counts.template + ' · 助理 ' + catalog.counts.assistant;
+  document.getElementById('wb-gen').textContent = '生成于 ' + DATA.meta.generatedAt.slice(0, 16).replace('T', ' ');
+
+  const STEP_FLOW = [
+    { id: 'request', label: '写清一句话需求' },
+    { id: 'flow', label: '选一条任务流作为底座' },
+    { id: 'compose', label: '自动编排：补齐资源 / 模板 / 槽位 / 助理' },
+    { id: 'test', label: 'AI 模拟测试：逐节点体检' },
+    { id: 'repair', label: '补足细节：自动修可修的问题' },
+    { id: 'confirm', label: '人工确认' },
+    { id: 'publish', label: '发布为自动化任务' },
+  ];
+
+  function stepState(id) {
+    if (id === 'request') return 'done';
+    if (id === 'flow') return 'done';
+    if (id === 'compose') return state.stage === 'compose' ? 'active' : 'done';
+    if (id === 'test') return state.test ? 'done' : '';
+    if (id === 'repair') return state.stage === 'repair' ? 'active' : (state.test && state.test.fixed ? 'done' : '');
+    if (id === 'confirm') return state.test && state.test.errors === 0 ? 'active' : '';
+    if (id === 'publish') return state.published ? 'done' : '';
+    return '';
+  }
+
+  function chip(item, tone) {
+    return el('span', { class: 'wb-chip', 'data-scope': item.scope === 'dedicated' ? 'dedicated' : undefined },
+      el('span', { text: item.label }),
+      item.scope === 'dedicated' ? el('span', { class: 'wb-chipMeta', text: '专用' }) : null,
+      tone ? el('span', { class: 'wb-chipMeta', text: tone }) : null);
+  }
+
+  function group(title, items, tone) {
+    return el('div', null,
+      el('div', { class: 'wb-colHead', text: title }),
+      items.length ? el('div', { class: 'wb-chipList' }, items.map((item) => chip(item, tone))) : el('div', { class: 'wb-empty', text: '未绑定' }));
+  }
+
+  function nodeBlock(node) {
+    const assigned = new Map(node.slots.map((item) => [item.id, item.modelName]));
+    const open = state.open.has(node.id);
+    return el('div', { class: 'wb-node' },
+      el('div', { class: 'wb-nodeHead' },
+        el('span', { class: 'wb-nodeTitle', text: node.id }),
+        el('span', { class: 'wb-nodeTitle', text: node.title }),
+        el('span', { class: 'wb-badge', text: node.who }),
+        node.gate ? el('span', { class: 'wb-badge', 'data-tone': 'warn', text: '决策点' }) : null,
+        el('button', {
+          class: 'wb-addBtn', style: 'margin-left:auto',
+          onclick: () => { if (open) state.open.delete(node.id); else state.open.add(node.id); render(); },
+          text: open ? '收起' : '展开',
+        })),
+      node.core ? el('div', { class: 'wb-nodeCore', text: node.core }) : null,
+      open ? el('div', null,
+        el('div', { class: 'wb-grid' },
+          el('div', null,
+            group('技能（怎么做）', node.resources.skill),
+            group('知识（依据什么）', node.resources.knowledge)),
+          el('div', null,
+            group('工具（调什么）', node.resources.tool),
+            group('模板（做成什么样）', node.resources.template))),
+        el('div', { style: 'margin-top:8px' },
+          el('div', { class: 'wb-colHead', text: '模型槽位（用什么脑子做）' }),
+          el('div', { class: 'wb-slotRow' }, slotDefs.map((slot) =>
+            el('span', { class: 'wb-chip', 'data-layer': 'slot' },
+              el('span', { class: 'wb-slotName', text: slot.id + ' ' + slot.label }),
+              el('span', { class: 'wb-modelName', text: assigned.get(slot.id) || '未分配' }))))),
+        el('div', { style: 'margin-top:8px' },
+          el('div', { class: 'wb-colHead', text: '助理（谁来做 / 谁签字）' }),
+          node.assistants.length
+            ? el('div', { class: 'wb-chipList' }, node.assistants.map((item) => chip(item)))
+            : el('div', { class: 'wb-empty', text: '未绑定助理' })),
+        node.outputs.length ? el('div', { class: 'wb-nodeCore', text: '产出：' + node.outputs.join('、') }) : null,
+        node.gate ? el('div', { class: 'wb-nodeCore', text: '决策点：' + node.gate.label + '｜' + node.gate.rule }) : null,
+      ) : null);
+  }
+
+  function leftColumn() {
+    return el('div', { class: 'wb-col wb-flows' },
+      el('div', { class: 'wb-scroll' },
+        el('div', { class: 'wb-inner' },
+          el('div', { class: 'wb-headRow' }, el('span', { class: 'wb-colTitle', text: '任务流' })),
+          el('div', { class: 'wb-colHint', text: '左列：任务库的任务流 + L5 任务树' }),
+          el('button', { class: 'wb-row', 'data-active': 'true', style: 'margin-top:6px' },
+            el('span', { class: 'wb-rowBody' },
+              el('span', { class: 'wb-rowTitle', text: DATA.meta.flowTitle }),
+              el('span', { class: 'wb-rowMeta', text: nodes.length + ' 节点 · 3 决策点' })),
+            el('span', { class: 'wb-badge', 'data-tone': 'info', text: '底库链' })),
+          flows.filter((f) => f.id !== DATA.meta.flowId).map((f) =>
+            el('div', { class: 'wb-row' },
+              el('span', { class: 'wb-rowBody' },
+                el('span', { class: 'wb-rowTitle', text: f.title }),
+                el('span', { class: 'wb-rowMeta', text: f.nodeCount + ' 节点' })))),
+          el('div', { class: 'wb-groupHead' }, el('span', { class: 'wb-groupTitle', text: 'L5 任务树' })),
+          el('div', { class: 'wb-colHint', text: '4 个 L5 任务 · 19 个任务节点' }),
+          l5Tree.map((task) =>
+            el('div', null,
+              el('div', { class: 'wb-l5Head' }, el('span', { class: 'wb-l5Title', text: task.id + ' ' + task.name })),
+              task.nodes.map((n) =>
+                el('div', {
+                  class: 'wb-l5Node', 'data-gate': n.gate ? 'true' : undefined, title: n.core,
+                  onclick: () => { state.open.add(n.id); render(); },
+                },
+                  el('span', { class: 'wb-l5NodeId', text: n.id }),
+                  el('span', { text: n.title }),
+                  n.templates.length ? el('span', { class: 'wb-chipMeta', text: n.templates.join('/') }) : null
+                )
+              )
+            )
+          )
+        )
+      )
+    );
+  }
+
+  function middleColumn() {
+    return el('div', { class: 'wb-col wb-matrix' },
+      el('div', { class: 'wb-scroll' },
+        el('div', { class: 'wb-inner' },
+          el('div', { class: 'wb-headRow' }, el('span', { class: 'wb-colTitle', text: '任务节点对齐' })),
+          el('div', { class: 'wb-colHint', text: '每个任务节点绑三层：资源（技能/知识/工具）· 模板（产出契约）· 槽位（模型）' }),
+          nodes.map(nodeBlock))));
+  }
+
+  function rightColumn() {
+    const test = state.test;
+    const issues = test ? test.issues : [];
+    return el('div', { class: 'wb-col wb-side' },
+      el('div', { class: 'wb-scroll' },
+        el('div', { class: 'wb-inner' },
+          el('div', { class: 'wb-headRow' }, el('span', { class: 'wb-colTitle', text: '编排流程' })),
+          el('div', null, STEP_FLOW.map((step, index) =>
+            el('div', { class: 'wb-step', 'data-state': stepState(step.id) },
+              el('span', { class: 'wb-stepDot', text: String(index + 1) }),
+              el('span', { text: step.label })))),
+          el('div', { class: 'wb-groupHead' }, el('span', { class: 'wb-groupTitle', text: '动作' })),
+          el('button', { class: 'wb-btn wb-full', onclick: () => { state.stage = 'compose'; state.test = null; toast(steps.compose.summary); render(); }, text: '① 自动编排' }),
+          el('button', { class: 'wb-btn wb-full', style: 'margin-top:6px', onclick: () => { state.stage = 'test'; state.test = steps.test1; toast('模拟测试：' + steps.test1.errors + ' 错误 / ' + steps.test1.warnings + ' 警告'); render(); }, text: '② AI 模拟测试' }),
+          el('button', { class: 'wb-btn wb-full', style: 'margin-top:6px', onclick: () => { state.stage = 'repair'; state.test = steps.test2; toast(steps.repair.summary); render(); }, text: '③ 补足细节' }),
+          el('button', { class: 'wb-btn wb-full', style: 'margin-top:6px', onclick: () => { state.published = true; toast('已发布为自动化任务：' + plan.name); render(); }, text: '④ 发布为自动化任务' }),
+          el('div', { class: 'wb-groupHead' }, el('span', { class: 'wb-groupTitle', text: '体检' })),
+          test
+            ? el('div', null,
+              el('div', { class: 'wb-stat' }, el('span', { text: '错误' }), el('b', { text: String(test.errors) })),
+              el('div', { class: 'wb-stat' }, el('span', { text: '警告' }), el('span', { class: 'wb-stat' }, el('b', { text: String(test.warnings) }))),
+              el('div', { class: 'wb-stat' }, el('span', { text: '节点' }), el('b', { text: String(test.nodeCount) })),
+              el('div', { class: 'wb-stat' }, el('span', { text: '绑定' }), el('b', { text: String(test.bindingCount) })),
+              el('div', { class: 'wb-stat' }, el('span', { text: '槽位' }), el('b', { text: String(test.slotCount) })))
+            : el('div', { class: 'wb-empty', text: '还没有测试记录' }),
+          issues.length ? el('div', null,
+            el('div', { class: 'wb-groupHead' }, el('span', { class: 'wb-groupTitle', text: '问题（' + issues.length + '）' })),
+            issues.map((issue, index) =>
+              el('div', { class: 'wb-issue', 'data-level': issue.level },
+                el('div', { class: 'wb-issueMsg', text: issue.message }),
+                el('div', { class: 'wb-issueFix', text: issue.fix })))) : null,
+          el('div', { class: 'wb-groupHead' }, el('span', { class: 'wb-groupTitle', text: '补足记录' })),
+          steps.repair.fixed.length
+            ? el('div', null, steps.repair.fixed.map((text) => el('div', { class: 'wb-step', 'data-state': 'done' },
+              el('span', { class: 'wb-stepDot', text: '✓' }), el('span', { text: text }))))
+            : el('div', { class: 'wb-empty', text: '没有可自动补足的问题' }),
+          el('div', { class: 'wb-groupHead' }, el('span', { class: 'wb-groupTitle', text: '已发布自动化任务（' + (state.published ? 1 : 0) + '）' })),
+          state.published
+            ? el('div', { class: 'wb-stat' }, el('span', { text: plan.name }), el('b', { text: '已发布' }))
+            : el('div', { class: 'wb-empty', text: '还没有发布' }))));
+  }
+
+  function render() {
+    root.innerHTML = '';
+    root.appendChild(el('div', { class: 'wb-page' },
+      el('div', { class: 'wb-topbar' },
+        el('span', { class: 'wb-topTitle', text: '工作台' }),
+        el('span', { class: 'wb-topHint', text: '把任务流、资源、助理编排成一条可发布的自动化任务' }),
+        el('span', { class: 'wb-topStatus' },
+          el('span', { class: 'wb-badge', 'data-tone': state.published ? 'ok' : 'info', text: state.published ? '已发布' : '可发布' }),
+          el('span', { class: 'wb-topPlanName', text: plan.name }))),
+      el('div', { class: 'wb-request' },
+        el('span', { class: 'wb-requestLabel', text: '一句话需求' }),
+        el('input', {
+          class: 'wb-requestInput', value: state.request,
+          'aria-label': '一句话需求',
+          oninput: (event) => { state.request = event.target.value; },
+          placeholder: '例如：把这批 30 张业务表挂到业务数据目录，产出变更申请和导入清单两张单据',
+        })),
+      el('div', { class: 'wb-body' }, leftColumn(), middleColumn(), rightColumn())));
+  }
+
+  document.getElementById('wb-replay').addEventListener('click', async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    state.stage = 'compose'; state.test = null; state.published = false; render();
+    await wait(500); toast(steps.compose.summary);
+    await wait(1200); state.stage = 'test'; state.test = steps.test1; render();
+    await wait(1200); toast('模拟测试：' + steps.test1.errors + ' 错误 / ' + steps.test1.warnings + ' 警告');
+    await wait(1400); state.stage = 'repair'; state.test = steps.test2; render();
+    await wait(1200); toast(steps.repair.summary);
+    await wait(1400); state.published = true; render();
+    await wait(600); toast('已发布为自动化任务');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

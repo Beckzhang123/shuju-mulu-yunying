@@ -1,0 +1,57 @@
+{
+  "name": "dsh-data-workspace",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "数据工作台：资源库 / 任务库 / 助理库 / 工作台 / 自动化任务，按宿主「自动化任务」列表-详情版式重做的五个侧边栏面板",
+  "license": "MIT",
+  "author": "Beckzhang123",
+  "homepage": "https://github.com/Beckzhang123/shuju-mulu-yunying/tree/master/plugin/dsh-data-workspace",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Beckzhang123/shuju-mulu-yunying.git"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "data-catalog",
+    "workbench",
+    "automation"
+  ],
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}
