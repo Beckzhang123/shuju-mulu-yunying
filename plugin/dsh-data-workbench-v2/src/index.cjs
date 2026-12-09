@@ -8,6 +8,7 @@
  * 技能库 / 知识库 / 工具库 / 模型库），应用内部自带深色侧边栏与路由。
  */
 const { WorkbenchV2Panel, WorkbenchV2Icon } = require('./panel.cjs');
+const { installBridge } = require('./bridge.cjs');
 
 const name = 'data-workbench-v2';
 const inject = ['slots', 'layout'];
@@ -20,6 +21,20 @@ const PANEL = {
 
 function apply(ctx) {
   if (typeof ctx.inject !== 'function') return;
+
+  // The page's eight assistants talk to real DSH sessions; the bridge needs the
+  // client sessions service, which only exists in a browser/mobile shell.
+  try {
+    ctx.inject(['sessions'], (sessionCtx) => {
+      try {
+        installBridge(sessionCtx);
+      } catch (error) {
+        console.error('[data-workbench] agent bridge skipped:', error);
+      }
+    });
+  } catch (error) {
+    console.error('[data-workbench] agent bridge inject failed:', error);
+  }
   ctx.inject(['layout'], (pageCtx) => {
     const disposers = [];
 

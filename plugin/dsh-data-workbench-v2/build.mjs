@@ -21,7 +21,10 @@ const PACKAGE_ID = 'dsh-data-workbench-v2';
 
 /* ---------- 1. 单文件应用 → 字符串模块 ---------- */
 
-const appHtml = await readFile(uiFile, 'utf8');
+const appHtmlRaw = await readFile(uiFile, 'utf8');
+const agentClient = await readFile(join(packageRoot, 'ui', 'agent-client.js'), 'utf8');
+const appHtml = appHtmlRaw.replace('/*WB_AGENT*/', () => agentClient);
+if (!appHtml.includes('__wbAgentInstalled')) throw new Error('ui/agent-client.js was not inlined into ui/app.html');
 if (!appHtml.includes('<html')) throw new Error('ui/app.html 不是完整的 HTML 文档');
 await mkdir(dirname(generatedFile), { recursive: true });
 await writeFile(

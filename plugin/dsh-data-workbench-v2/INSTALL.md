@@ -95,7 +95,23 @@ dsh --profile desktop plugin install ./dsh-data-workbench-v2
 - 流程库：左树点 L1→L5 逐级下钻，右侧出详情与面包屑；SOP 四份可预览；右下 AI 任务库可检索
 - 技能库 / 知识库 / 工具库 / 模型库：搜索、分类筛选、新建、编辑、删除，右侧 AI 库管理员
 
-> 所有数据都在页面内存里，**刷新即重置为初始演示态**——这是设计如此，不是 bug。
+> 所有演示数据由插件宿主半维护，**刷新即重置为初始演示态**——这是设计如此，不是 bug。
+
+### 3.4 AI 助手（真实 agent，不是问答脚本）
+
+每页右侧的助手是一个**独立的 DSH agent 会话**，有自己的 preset、人设、上下文和工具集：
+
+| 页面 | preset | 能干什么（工具） |
+|---|---|---|
+| 工作台 | `wb-workbench` | 改名字/核心动作/交付物/人工门、加删节点、挂资源、发起发布 |
+| 自动化任务 | `wb-automations` | 统计口径、启动/暂停、立即运行、查台账 |
+| 助理库 | `wb-assistants` | 新建草稿、挂接/取消技能与知识、改四维档案 |
+| 流程库 | `wb-tasks` | 查 L1–L5 与节点详情、SOP、AI 任务库生成 |
+| 技能库 / 知识库 / 工具库 / 模型库 | `wb-skills` … `wb-models` | 搜索、新建、编辑、删除本库条目（`wb_resource_op`） |
+
+运行前提：当前 DSH profile 里**有可用模型**（已登录或配了 API key）。第一次发送会为该页面创建一个
+DSH 会话（标题形如 `数据工作台 · 工作台`），之后每页各用各的会话；工具调用会真实改上面的数据，
+页面上能立刻看到结果。
 
 ---
 
@@ -115,6 +131,8 @@ dsh --profile desktop plugin install ./dsh-data-workbench-v2
 | 面板空白 | 先 `node build.mjs` 重新构建再装；本仓库 `client.js` 是构建产物，不要手改 |
 | 版本显示旧 | 市场缓存；jsDelivr 有分钟级缓存，等一会或改用 raw 地址 |
 | 页面数据被改乱 | 刷新页面即恢复初始态 |
+| AI 助手一直转圈 / 不回 | 当前 profile 模型不可用（未登录、key 失效、被限流）；先在普通会话里试一句，能回再回来试 |
+| AI 说「没有可用工具」 | 插件版本低于 2.1.0（没有宿主半与 `wb_*` 工具）；升级到 2.1.0 后重开 DSH |
 
 ---
 
@@ -123,6 +141,7 @@ dsh --profile desktop plugin install ./dsh-data-workbench-v2
 ```bash
 node build.mjs                       # 构建 client.js
 node test/e2e/run.mjs                # 45 条 E2E 单轮
+node test/e2e/agent-matrix.mjs       # 8 页 AI 助手真实工具调用矩阵
 node test/e2e/run.mjs --rounds 3     # 验收三轮
 ```
 

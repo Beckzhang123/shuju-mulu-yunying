@@ -1,4 +1,4 @@
-# 数据工作台 V2.0
+# 数据工作台 V2.1
 
 DSH 客户端插件：在侧边栏挂**一个入口**——「数据工作台V2.0」，点进去就是完整的**数据治理工作空间**，
 内含 8 个页面：
@@ -12,6 +12,10 @@ DSH 客户端插件：在侧边栏挂**一个入口**——「数据工作台V2.
 | 技能库 / 知识库 / 工具库 / 模型库 | 20 技能、63 知识、17 工具、4 模型槽位，搜索 / 筛选 / 新建 / 编辑 / 删除，配库管理 AI |
 
 全部按《数据治理工作空间_功能规格说明书_V1.0》（`docs/spec.md`，179 KB，12 章 + 附录 A–D）实现。
+
+**每页右侧的 AI 助手不是预设文案机器人**：8 个页面各接一个**真实 DSH agent 会话**（独立 preset、独立上下文），
+助手能调用 20 个 `wb_*` 工具真正读写领域数据——改节点名与人工门、启停自动化、给助理挂技能、增删资源库条目，
+页面上立刻能看到变化。
 
 ## 页面预览
 
@@ -29,8 +33,13 @@ DSH 客户端插件：在侧边栏挂**一个入口**——「数据工作台V2.
   不重画宿主 shell（规格 §0.2 视觉基线要求）。
 - **页面与宿主隔离**：主面板把一份自包含的单文件应用（`ui/app.html`，内联 CSS + 原生 JS）
   放进 `srcDoc` iframe，应用自身的 `html/body` 样式不会污染宿主，宿主换主题也不会串色。
-- **零后端、零网络请求**：所有数据内置在应用里（4 个实验对象、4 个助理、19 个节点、63 条知识……），
-  状态只活在页面内存；刷新即回到初始态——这是规格刻意要求的「演示可重复」。
+- **宿主半 + 领域仓库**：`host/` 在宿主进程内维护领域数据（workflow / automations / assistants / resources），
+  通过本地 HTTP API（`/state`、`/reset`、`/sse`）与页面实时同步；不接外部数据库、不发外部网络请求。
+- **8 个真实 AI 助手**：`src/bridge.cjs` 为每个页面 `createSession` 一个独立 DSH 会话（preset 见 `cordis.patch.yml`
+  的 8 个 `wb-*` 行），把 `assistant/live-chunk` 与落稿消息转成 `agent-delta` 推给页面；助手可调用
+  `wb_update_node` / `wb_automation_action` / `wb_assistant_resources` / `wb_resource_op` 等工具真正改数据。
+- **模型沿用当前 profile**：助手用该 DSH profile 的默认模型，换 profile 模型即换底座，插件不绑定模型。
+- **刷新即重置**：演示数据仍可一键回到初始态（宿主半 `POST /reset`）——规格要求的「演示可重复」。
 - **零运行时依赖**：客户端只用到宿主提供的 `react` 与 `slots` / `layout` 能力，没有额外 npm 包。
 
 ## 安装
@@ -52,7 +61,13 @@ E2E 用本机 Chrome 无头驱动真实 DSH Web 宿主：起一个隔离 `e2e` p
 
 ```
 build.mjs                 # 两步构建：单文件应用打进字符串模块 → src/**/*.cjs 打成 client.js
-index.js                  # 宿主半（当前空实现，保留 bundle 入口以便未来长 Host 能力）
+index.js                  # 宿主半：装载 host/（领域仓库 + HTTP 路由 + wb_* 工具）并导出 client bundle
+host/store.js             # 进程内领域仓库：node:sqlite 持久化 + SSE 广播 + 版本号
+host/routes.js            # 本地 HTTP API：GET /state、POST /reset、GET /sse
+host/tools.js             # 20 个 wb_* agent 工具（改节点/自动化/助理/资源库）
+host/ops.js               # 工具的业务实现
+src/bridge.cjs            # 页面 ↔ DSH 会话桥：每页 createSession + 流式回复转 agent-delta
+ui/agent-client.js        # 页面侧桥：token 注入、iframe 内 fetch/SSE、发送与停止
 client.js                 # 构建产物：宿主 __ModuleLoader__ 期望的单文件 bundle（勿手改）
 cordis.patch.yml          # bundle patch：插入 data-workbench-v2 行
 ui/app.html               # 应用源码：8 个页面 + 内置数据（唯一需要改 UI 的地方）
@@ -65,12 +80,24 @@ docs/spec.md              # 功能规格说明书（验收基线）
 docs/DETAIL.md            # 插件设计说明（市场「详情」页用这份）
 docs/verification.md      # 验收与人工点检手册
 test/e2e/                 # 45 条 E2E 用例、无头宿主、报告
+test/e2e/agent-matrix.mjs # 8 页 × 真实 agent 工具调用矩阵（8/8）
+test/e2e/agent-live.mjs   # 单条 live：页面发指令 → agent 回合 → 仓库变化
+test/e2e/agent-probe.mjs  # 会话调试探针（排查桥接用）
+scripts/                  # 打包/提审辅助脚本
 ```
 
 ## 验收
 
 `docs/spec.md` §11.2 的 45 条 E2E 用例（TC-01 … TC-45），三轮（1440 / 1280 / 1040 视口、第二三轮打乱顺序）
 全部通过才算交付。当前状态见 [docs/verification.md](docs/verification.md)。
+
+AI 助手另有三层验证：
+
+```bash
+node test/e2e/agent-matrix.mjs   # 8 页各发一条要求真调工具的指令，断言仓库被改（每页独立 preset）
+node test/e2e/agent-live.mjs     # 页面气泡发指令 → 真实 agent 回合 → 仓库状态变化
+node test/e2e/agent-probe.mjs    # 单会话探针，排查「大会话不产生事件」这类问题
+```
 
 ## License
 

@@ -9,13 +9,13 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const APP = '/Applications/DeepSeek Harness.app';
-export const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 /** Isolated DSH_HOME for acceptance runs; override with DSH_E2E_HOME. */
 export const DEFAULT_HOME = process.env.DSH_E2E_HOME || '/tmp/dsh-e2e';
 
@@ -25,6 +25,22 @@ export const DEFAULT_HOME = process.env.DSH_E2E_HOME || '/tmp/dsh-e2e';
  *   profiles/e2e/package.json  → deps: link:<plugin root>, bundles: base+web+plugin
  *   profiles/e2e/node_modules/dsh-data-workbench-v2 → symlink to the checkout
  */
+/**
+ * Isolated acceptance profiles start without the machine's model routing, so a
+ * session would fall back to the api-key provider and every turn would fail with
+ * "DeepSeek Messages transport failed". Copy the two routing rows the desktop
+ * profile already uses (llm-pi-ai provider table + default model) verbatim.
+ */
+export function modelRoutingRows() {
+  const desktopPatch = join(homedir(), '.dsh', 'profiles', 'desktop', 'cordis.patch.yml');
+  if (!existsSync(desktopPatch)) return '';
+  const text = readFileSync(desktopPatch, 'utf8');
+  const parts = text.split(/\n(?=- id: )/);
+  const keep = parts.filter((part) => /^- id: (llm-pi-ai|agent-default-model|permission)\b/m.test(part));
+  if (!keep.length) return '';
+  return '\n' + keep.map((part) => part.trimEnd()).join('\n') + '\n';
+}
+
 export function ensureProfile({ home = DEFAULT_HOME, profile = 'e2e', pluginRoot = PLUGIN_ROOT } = {}) {
   const profileDir = join(home, 'profiles', profile);
   const modulesDir = join(profileDir, 'node_modules');
@@ -36,8 +52,14 @@ export function ensureProfile({ home = DEFAULT_HOME, profile = 'e2e', pluginRoot
     dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', 'dsh-data-workbench-v2'] } },
   };
   writeFileSync(join(profileDir, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
+  // The bundle patch carries the plugin row plus the eight wb-* agent presets.
+  // An isolated profile starts empty, so the acceptance host must install the
+  // same rows the delivery installs into a user profile.
   const patch = join(profileDir, 'cordis.patch.yml');
-  if (!existsSync(patch)) writeFileSync(patch, '# patch layer for the isolated acceptance profile\n[]\n');
+  const bundlePatch = readFileSync(join(pluginRoot, 'cordis.patch.yml'), 'utf8');
+  const current = existsSync(patch) ? readFileSync(patch, 'utf8') : '';
+  const desired = bundlePatch + modelRoutingRows();
+  if (current !== desired) writeFileSync(patch, desired);
   const link = join(modulesDir, 'dsh-data-workbench-v2');
   if (!existsSync(link)) symlinkSync(pluginRoot, link, 'dir');
   return { home, profile, profileDir, pluginRoot };
@@ -85,9 +107,28 @@ export async function killPort(port) {
  * Boots `dsh web` from an isolated DSH_HOME whose `e2e` profile already links
  * this plugin. Returns the tokened URL and a stop() function.
  */
+function seedCredentials(home) {
+  // The isolated profile needs the model credential of the real user profile,
+  // otherwise every assistant turn fails with "no API key". Copy (never link)
+  // the store so acceptance runs cannot mutate the user's credentials.
+  const source = join(process.env.HOME || '/Users/apple', '.dsh', '.credentials.yaml');
+  const target = join(home, '.credentials.yaml');
+  try {
+    if (existsSync(source) && !existsSync(target)) {
+      mkdirSync(home, { recursive: true });
+      const text = readFileSync(source);
+      writeFileSync(target, text, { mode: 0o600 });
+    }
+  } catch { /* best effort: demo-mode cases still run without a model */ }
+}
+
 export async function bootHost({ home = DEFAULT_HOME, profile = 'e2e', port = 7789 } = {}) {
   await killPort(port);
   ensureProfile({ home, profile });
+  // A previous run's persisted domain would leak into this one (renamed nodes,
+  // E2E resources, running automations), so every boot starts from fixtures.
+  try { rmSync(join(home, 'storages', 'data-workbench-v2'), { recursive: true, force: true }); } catch { /* first boot */ }
+  seedCredentials(home);
   const bin = join(APP, 'Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js');
   const exe = join(APP, 'Contents/MacOS/DeepSeek Harness');
   const logPath = join(home, `boot-${port}.log`);
