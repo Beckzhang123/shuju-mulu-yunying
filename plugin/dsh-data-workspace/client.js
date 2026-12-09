@@ -5142,6 +5142,9 @@ function normalizeProfile(input, meta = {}) {
     description: String(meta.description || raw.description || raw.summary || ''),
     category: String(meta.category || raw.category || ''),
     model: String(meta.model || raw.model || ''),
+    scope: ['dedicated', 'general', 'unmarked'].includes(String(meta.scope || raw.scope || '').trim())
+      ? String(meta.scope || raw.scope).trim()
+      : 'unmarked',
     origin: meta.origin || raw.origin || 'local',
     source: String(meta.source || raw.source || ''),
     status: 'review',
@@ -5339,6 +5342,10 @@ function updateDraft(draftId, patch) {
   if (next.description !== undefined) draft.description = String(next.description);
   if (next.category !== undefined) draft.category = String(next.category);
   if (next.model !== undefined) draft.model = String(next.model);
+  if (next.scope !== undefined) {
+    const state = String(next.scope || '').trim() || 'unmarked';
+    draft.scope = ['dedicated', 'general', 'unmarked'].includes(state) ? state : 'unmarked';
+  }
   draft.updatedAt = nowStamp();
   persist();
   return { ok: true, draft, stats: draftStats(draft) };
@@ -5417,6 +5424,7 @@ function publishDraft(draftId) {
     category: draft.category,
     role: identity[0] || draft.description || '',
     model: draft.model,
+    scope: draft.scope || 'unmarked',
     duties,
     boundaries,
     discipline,
@@ -5484,6 +5492,8 @@ function listPublished() {
       description: item.description || '',
       category: item.category || '',
       model: item.model || '',
+      scope: item.scope || 'unmarked',
+      scopeLabel: item.scopeLabel || (item.scope === 'general' ? '通用' : item.scope === 'dedicated' ? '专用' : '未标记'),
       duties: item.duties || [],
       boundaries: item.boundaries || [],
       discipline: item.discipline || [],
@@ -6485,8 +6495,8 @@ function validate(resource, candidate) {
   if (r.kind === 'model' && !String(r.modelName || '').trim()) {
     pushIssue(issues, 'warn', 'model', '模型键名为空，导出时会用占位符');
   }
-  if (r.scope && !['dedicated', 'general'].includes(String(r.scope))) {
-    pushIssue(issues, 'error', 'scope', '复用范围只能是专用（dedicated）或通用（general）');
+  if (r.scope && !['dedicated', 'general', 'unmarked'].includes(String(r.scope))) {
+    pushIssue(issues, 'error', 'scope', '复用范围只能是专用（dedicated）、通用（general）或未标记（unmarked）');
   }
   if (r.kind === 'template' && !String(r.title || r.label || '').trim()) {
     pushIssue(issues, 'error', 'title', '模板名称不能为空');
@@ -6528,6 +6538,13 @@ function edit(key, patch) {
   const clean = {};
   for (const [field, value] of Object.entries(patch || {})) {
     if (EDITABLE_FIELDS.has(field)) clean[field] = value;
+  }
+  /* 复用范围三态联动：scope 与中文标签必须一致，避免出现「专用 + 通用」这种自相矛盾的记录 */
+  if ('scope' in clean) {
+    const state = String(clean.scope || '').trim() || 'unmarked';
+    clean.scope = state;
+    clean.scopeType = state === 'dedicated' ? '专用' : state === 'general' ? '通用' : '';
+    clean.scopeLabel = state === 'dedicated' ? '专用' : state === 'general' ? '通用' : '未标记';
   }
   const next = { ...before, ...clean };
   const verdict = validate(next, next);
@@ -6571,11 +6588,17 @@ function addResource(input) {
   const key = `${kind}:${id}`;
   const overlay = loadOverlay();
   if (registry.get(key) || overlay.added[key]) return { ok: false, error: '同类型下标识已存在' };
+  const scopeState = ['dedicated', 'general', 'unmarked'].includes(String(input.scope || '').trim())
+    ? String(input.scope).trim()
+    : 'unmarked';
   const resource = {
     kind,
     id,
     label: String(input.label || id),
     description: String(input.description || ''),
+    scope: scopeState,
+    scopeType: scopeState === 'dedicated' ? '专用' : scopeState === 'general' ? '通用' : '',
+    scopeLabel: scopeState === 'dedicated' ? '专用' : scopeState === 'general' ? '通用' : '未标记',
     doc: String(input.doc || ''),
     docTitle: kind === 'skill' ? '技能全文（SKILL.md）' : '档案',
     docFormat: 'markdown',
@@ -6607,6 +6630,9 @@ function publishAssistant(profile) {
   if (!label) return { ok: false, error: '助理名称不能为空' };
   const overlay = loadOverlay();
   const list = (input.duties || []).map((item) => String(item));
+  const scopeState = ['dedicated', 'general', 'unmarked'].includes(String(input.scope || '').trim())
+    ? String(input.scope).trim()
+    : 'unmarked';
   const resource = {
     kind: 'assistant',
     id,
@@ -6616,6 +6642,9 @@ function publishAssistant(profile) {
     role: String(input.role || ''),
     model: String(input.model || ''),
     duties: list,
+    scope: scopeState,
+    scopeType: scopeState === 'dedicated' ? '专用' : scopeState === 'general' ? '通用' : '',
+    scopeLabel: scopeState === 'dedicated' ? '专用' : scopeState === 'general' ? '通用' : '未标记',
     boundaries: (input.boundaries || []).map((item) => String(item)),
     discipline: (input.discipline || []).map((item) => String(item)),
     doc: String(input.doc || ''),
@@ -6914,7 +6943,7 @@ const KIND_LABEL = {
  *   dedicated 专用 → 绑定当前流程，不跨流程复用
  *   general   通用 → 可被任意编排引用
  */
-const SCOPE_LABEL = { dedicated: '专用', general: '通用' };
+const SCOPE_LABEL = { dedicated: '专用', general: '通用', unmarked: '未标记' };
 
 const ID_PREFIX_KIND = [
   [/^TL-\d+$/i, 'tool'],
@@ -6972,27 +7001,64 @@ function libraryResources() {
 }
 
 /**
- * 复用范围标签：'dedicated' | 'general'。
+ * 复用范围三态：
+ *   'dedicated' 标记了「专用」
+ *   'general'   标记了「通用」
+ *   'unmarked'  没有做任何标记
+ *
  * 底库缺字段时按 id 推断：CM-ASSISTANT 与编排链为专用，其余按资源自身声明。
  */
-function scopeOf(resource) {
-  if (!resource) return 'general';
+function scopeStateOf(resource) {
+  if (!resource) return 'unmarked';
   if (resource.scope === 'dedicated' || resource.scope === 'general') return resource.scope;
+  if (resource.scope === 'unmarked') return 'unmarked';
   if (resource.scopeType === '专用') return 'dedicated';
   if (resource.scopeType === '通用') return 'general';
-  return 'general';
+  if (resource.scopeLabel === '专用') return 'dedicated';
+  if (resource.scopeLabel === '通用') return 'general';
+  return 'unmarked';
 }
 
-/** 复用范围的中文标签。 */
+/**
+ * 归属两态（用户口径）：
+ *   公共 public  = 标记了「通用」
+ *   私有 private = 标记了「专用」+ 没有做任何标记
+ */
+function accessOf(resource) {
+  return scopeStateOf(resource) === 'general' ? 'public' : 'private';
+}
+
+/** 归属标签。 */
+function accessLabelOf(resource) {
+  return accessOf(resource) === 'public' ? '公共' : '私有';
+}
+
+/** 复用范围标签（兼容旧调用）。 */
 function scopeLabelOf(resource) {
-  return SCOPE_LABEL[scopeOf(resource)];
+  const state = scopeStateOf(resource);
+  if (state === 'unmarked') return '未标记';
+  return SCOPE_LABEL[state];
 }
 
-/** 某类别下按范围分组的计数（资源库筛选器用）。 */
+/** 某类别下按归属分组的计数（工作台两级选择器用）。 */
+function accessCounts(kind) {
+  const pool = kind ? resourcesByKind.get(kind) || [] : libraryResources();
+  const out = { private: 0, public: 0 };
+  for (const r of pool) out[accessOf(r)] += 1;
+  return out;
+}
+
+/** 某类别下按归属分组的资源清单。 */
+function resourcesByAccess(kind, access) {
+  const pool = kind ? resourcesByKind.get(kind) || [] : libraryResources();
+  return pool.filter((r) => accessOf(r) === access);
+}
+
+/** 某类别下按归属分组的计数（资源库筛选器用）。 */
 function scopeCounts(kind) {
   const pool = kind ? resourcesByKind.get(kind) || [] : libraryResources();
-  const out = { dedicated: 0, general: 0 };
-  for (const r of pool) out[scopeOf(r)] += 1;
+  const out = { dedicated: 0, general: 0, unmarked: 0 };
+  for (const r of pool) out[scopeStateOf(r)] += 1;
   return out;
 }
 
@@ -7009,8 +7075,10 @@ function modelSlots() {
       key: r.key || '',
       label: r.slotLabel || r.label,
       modelName: r.modelName || '',
-      scope: scopeOf(r),
+      scope: scopeStateOf(r),
       scopeLabel: scopeLabelOf(r),
+      access: accessOf(r),
+      accessLabel: accessLabelOf(r),
       duty: r.duty || '',
       seededStatus: r.seededStatus || 'active',
       resource: r,
@@ -7301,9 +7369,14 @@ module.exports = {
   libraryKinds,
   isLibraryKind,
   libraryResources,
-  scopeOf,
+  scopeOf: scopeStateOf,
+  scopeStateOf,
   scopeLabelOf,
   scopeCounts,
+  accessOf,
+  accessLabelOf,
+  accessCounts,
+  resourcesByAccess,
   modelSlots,
   l5Tasks,
   resources,
@@ -8389,6 +8462,7 @@ function resourceMatrix(plan) {
             id: item.id,
             label: resource ? resource.label : item.id,
             scope: registry.scopeLabelOf(resource),
+            access: registry.accessOf(resource),
             missing: !resource,
           };
         }),
@@ -8408,6 +8482,8 @@ function assistantMatrix(plan) {
         return {
           id: item.id,
           label: resource ? resource.label : item.id,
+          scope: registry.scopeStateOf(resource),
+          access: registry.accessOf(resource),
           duties: (resource && resource.duties) || [],
           missing: !resource,
         };
@@ -8558,6 +8634,8 @@ function listAssistants() {
     label: item.label,
     origin: 'published',
     tier: 'single',
+    scope: item.scope || 'unmarked',
+    access: registry.accessOf({ scope: item.scope || 'unmarked' }),
     duties: item.duties || [],
   }));
   for (const item of registry.resources('assistant')) {
@@ -8566,7 +8644,51 @@ function listAssistants() {
       label: item.label,
       origin: 'catalog',
       tier: item.id === 'CM-ASSISTANT' || item.id === 'asst-mount-agent' ? 'dual' : 'single',
+      scope: registry.scopeStateOf(item),
+      access: registry.accessOf(item),
       duties: item.duties || (item.role ? [item.role] : []),
+    });
+  }
+  return out;
+}
+
+/**
+ * 某个类别的可选资源清单（工作台两级选择器用）。
+ * access: 'private' 私有（专用 + 未标记） | 'public' 公共（通用）
+ */
+function resourcePool(kind) {
+  const list = overlay
+    .effectiveResources(kind)
+    .map((item) => ({
+      id: item.id,
+      label: item.label,
+      scope: registry.scopeStateOf(item),
+      scopeLabel: registry.scopeLabelOf(item),
+      access: registry.accessOf(item),
+    }));
+  const out = { private: [], public: [] };
+  for (const item of list) out[item.access].push(item);
+  return out;
+}
+
+/** 助理的可选清单，按私有/公共分组。 */
+function assistantPool() {
+  const out = { private: [], public: [] };
+  for (const item of listAssistants()) out[item.access].push(item);
+  return out;
+}
+
+/** 模型槽位的可选清单，按私有/公共分组（模型层同样走两级选择）。 */
+function modelPool() {
+  const out = { private: [], public: [] };
+  for (const slot of registry.modelSlots()) {
+    out[slot.access].push({
+      id: slot.id,
+      label: slot.label,
+      modelName: slot.modelName,
+      scope: slot.scope,
+      scopeLabel: slot.scopeLabel,
+      access: slot.access,
     });
   }
   return out;
@@ -8914,6 +9036,9 @@ module.exports = {
   modelsInPlan,
   autoCompose,
   listAssistants,
+  resourcePool,
+  assistantPool,
+  modelPool,
   simulate,
   repair,
   publish,
@@ -9374,6 +9499,22 @@ function DraftEditor({ draft, refresh, pushToast }) {
       h(S.InlineEditRow, { label: '简介', value: draft.description, multiline: true, placeholder: '一句话说明这个助理做什么', onSave: (value) => act(assistantlib.updateDraft(draft.id, { description: value }), '已保存') }),
       h(S.InlineEditRow, { label: '分类', value: draft.category, placeholder: '例如：质量', onSave: (value) => act(assistantlib.updateDraft(draft.id, { category: value }), '已保存') }),
       h(S.InlineEditRow, { label: '绑定模型', value: draft.model, placeholder: '例如：deepseek-v4.1-flash-1017', onSave: (value) => act(assistantlib.updateDraft(draft.id, { model: value }), '已保存') }),
+      h(
+        S.FieldRow,
+        { label: '归属' },
+        h(
+          S.ChipBar,
+          {
+            groups: [
+              { id: 'unmarked', label: '私有（未标记）' },
+              { id: 'dedicated', label: '私有（专用）' },
+              { id: 'general', label: '公共（通用）' },
+            ],
+            value: draft.scope || 'unmarked',
+            onChange: (next) => act(assistantlib.updateDraft(draft.id, { scope: next }), '已保存'),
+          },
+        ),
+      ),
     ),
     h(
       S.SectionTitle,
@@ -10616,6 +10757,7 @@ const EDIT_FIELDS = {
     ['description', '说明'],
     ['version', '版本'],
     ['license', '许可'],
+    ['scope', '复用范围'],
   ],
   tool: [
     ['label', '名称'],
@@ -10623,6 +10765,7 @@ const EDIT_FIELDS = {
     ['fn', '功能'],
     ['level', '风险层'],
     ['layers', '所属层（逗号分隔）'],
+    ['scope', '复用范围'],
   ],
   model: [
     ['label', '名称'],
@@ -10631,6 +10774,7 @@ const EDIT_FIELDS = {
     ['provider', '提供方'],
     ['duty', '分工'],
     ['endpoint', '接入点'],
+    ['scope', '复用范围'],
   ],
   knowledge: [
     ['label', '名称'],
@@ -10691,11 +10835,11 @@ const CSS = [
   '@media (max-width:760px){.rs-fieldValue{max-width:55%;}}',
 ].join('');
 
-function useResourceList(kind, query, scope) {
+function useResourceList(kind, query, access) {
   const q = String(query || '').trim().toLowerCase();
   return overlay.effectiveResources(kind === 'all' ? undefined : kind).filter((resource) => {
     if (!registry.isLibraryKind(resource.kind)) return false; // 资源库只保留五类
-    if (scope && scope !== 'all' && registry.scopeOf(resource) !== scope) return false;
+    if (access && access !== 'all' && registry.accessOf(resource) !== access) return false;
     if (!q) return true;
     return [resource.label, resource.id, resource.description, resource.doc, resource.title, KIND_LABEL[resource.kind]]
       .filter(Boolean)
@@ -10761,10 +10905,16 @@ function FieldEditor(props) {
   );
 }
 
-/** 复用范围的可选值（专用 / 通用）。 */
+/**
+ * 复用范围的可选值（三态）。
+ *   general   标记「通用」→ 归入公共
+ *   dedicated 标记「专用」→ 归入私有
+ *   unmarked  没有做标记  → 归入私有
+ */
 const SCOPE_OPTIONS = [
-  { value: 'general', label: '通用（可跨编排复用）' },
-  { value: 'dedicated', label: '专用（只服务本流程）' },
+  { value: 'general', label: '通用（归入公共，可跨编排复用）' },
+  { value: 'dedicated', label: '专用（归入私有，只服务本编排）' },
+  { value: 'unmarked', label: '未标记（归入私有）' },
 ];
 
 function IssueList({ issues }) {
@@ -10845,7 +10995,8 @@ function DetailPanel(props) {
       'div',
       { className: 'rs-meta' },
       h('span', null, resource.id),
-      h('span', null, `复用范围：${SCOPE_LABEL[registry.scopeOf(resource)]}`),
+      h('span', null, `归属：${registry.accessLabelOf(resource)}`),
+      h('span', null, `标记：${SCOPE_LABEL[registry.scopeStateOf(resource)]}`),
       resource.sourcePath ? h('span', null, resource.sourcePath) : null,
       overlay.isAdded(key) ? h('span', null, '本地新增') : null,
       overlay.isEdited(key) ? h('span', { className: 'rs-editedMark' }, '已修改') : null,
@@ -10903,7 +11054,8 @@ function DetailPanel(props) {
             null,
             h(S.FieldRow, { label: '类型' }, h(S.ValueFace, null, KIND_LABEL[resource.kind] || resource.kind)),
             h(S.FieldRow, { label: '标识' }, h(S.ValueFace, null, resource.id)),
-            h(S.FieldRow, { label: '复用范围' }, h(S.ValueFace, null, SCOPE_LABEL[registry.scopeOf(resource)])),
+            h(S.FieldRow, { label: '归属' }, h(S.ValueFace, null, registry.accessLabelOf(resource))),
+            h(S.FieldRow, { label: '复用范围' }, h(S.ValueFace, null, SCOPE_LABEL[registry.scopeStateOf(resource)])),
             fields.map(([field, label]) =>
               h(S.FieldRow, { key: field, label }, h(S.ValueFace, { title: fieldValue(resource, field) }, fieldValue(resource, field) || '—')),
             ),
@@ -11047,8 +11199,7 @@ function Manager({ kind = 'all', initialKey }) {
   const [tab, setTab] = React.useState('doc');
   const [recycleOpen, setRecycleOpen] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
-  const [scope, setScope] = React.useState('all');
-  const [draft, setDraft] = React.useState({ kind: 'skill', id: '', label: '', description: '' });
+  const [access, setAccess] = React.useState('all');  const [draft, setDraft] = React.useState({ kind: 'skill', id: '', label: '', description: '' });
   const [, refresh] = useStore();
   const [toastView, pushToast] = useToast();
   const [navTarget] = nav.useNav('resources');
@@ -11069,39 +11220,41 @@ function Manager({ kind = 'all', initialKey }) {
     if (specKind && specKind !== 'resources' && registry.isLibraryKind(specKind)) setCurrentKind(specKind);
   }, [specKind]);
 
-  const list = useResourceList(currentKind, query, scope);
+  const list = useResourceList(currentKind, query, access);
   const resource = selectedKey ? overlay.effectiveGet(selectedKey) : null;
   const removedAll = overlay.removedList().filter((item) => registry.isLibraryKind(item.kind));
   const specs = [{ id: 'all', label: '全部', count: null }].concat(
     registry.libraryKinds().map((item) => ({ id: item.kind, label: KIND_LABEL[item.kind], count: item.count })),
   );
-  const scopeCounts = registry.scopeCounts(currentKind === 'all' ? undefined : currentKind);
+  const accessCounts = registry.accessCounts(currentKind === 'all' ? undefined : currentKind);
   const scopeSpecs = [
-    { id: 'all', label: `全部范围 ${scopeCounts.dedicated + scopeCounts.general}` },
-    { id: 'general', label: `通用 ${scopeCounts.general}` },
-    { id: 'dedicated', label: `专用 ${scopeCounts.dedicated}` },
+    { id: 'all', label: `全部 ${accessCounts.private + accessCounts.public}` },
+    { id: 'private', label: `私有 ${accessCounts.private}` },
+    { id: 'public', label: `公共 ${accessCounts.public}` },
   ];
 
   const rows = list.map((item) => {
     const key = registry.keyOf(item);
     const used = registry.refCount(key);
-    const scopeOfItem = registry.scopeOf(item);
+    const scopeOfItem = registry.scopeStateOf(item);
+    const accessOfItem = registry.accessOf(item);
     return {
       key,
       title: item.label,
       meta: [
         KIND_LABEL[item.kind] || item.kind,
         item.id,
-        scopeOfItem === 'dedicated' ? '专用' : '通用',
+        accessOfItem === 'public' ? '公共' : '私有',
+        scopeOfItem === 'unmarked' ? '未标记' : scopeOfItem === 'dedicated' ? '专用' : '通用',
         used ? `被引用 ${used}` : null,
       ],
       end: overlay.isEdited(key)
         ? h(S.Badge, { tone: 'busy' }, '已改')
         : overlay.isAdded(key)
           ? h(S.Badge, { tone: 'success' }, '新增')
-          : scopeOfItem === 'dedicated'
-            ? h(S.Badge, { tone: 'neutral' }, '专用')
-            : null,
+          : accessOfItem === 'public'
+            ? h(S.Badge, { tone: 'neutral' }, '公共')
+            : h(S.Badge, { tone: 'neutral' }, '私有'),
       active: key === selectedKey,
       onClick: () => {
         setSelectedKey(key);
@@ -11139,8 +11292,8 @@ function Manager({ kind = 'all', initialKey }) {
           }),
           h(S.ChipBar, {
             groups: scopeSpecs.map((item) => ({ id: item.id, label: item.label })),
-            value: scope,
-            onChange: setScope,
+            value: access,
+            onChange: setAccess,
           }),
           h(S.SearchTools, {
             value: query,
@@ -12884,6 +13037,24 @@ const CSS = [
   '.wb-addRow{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}',
   '.wb-addBtn{border:0.5px dashed var(--dsw-alias-border-l3);border-radius:9px;background:transparent;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px;padding:2px 7px;cursor:pointer;font-family:inherit;}',
   '.wb-addBtn:hover{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary);}',
+  '.wb-scopeTabs{display:flex;gap:4px;margin-top:6px;}',
+  '.wb-scopeTab{border:0.5px solid var(--dsw-alias-border-l3);border-radius:9px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;padding:3px 9px;cursor:pointer;font-family:inherit;}',
+  '.wb-scopeTab[data-active="true"]{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary);background:color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);font-weight:600;}',
+  '.wb-scopeHint{font-size:10px;line-height:15px;color:var(--dsw-alias-label-tertiary);margin-top:4px;}',
+  '.wb-pickList{display:flex;flex-direction:column;gap:3px;margin-top:4px;max-height:168px;overflow:auto;}',
+  '.wb-pickItem{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0.5px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font-size:11px;line-height:17px;padding:3px 7px;cursor:pointer;font-family:inherit;}',
+  '.wb-pickItem:hover{background:var(--dsw-alias-interactive-bg-hover);border-color:var(--dsw-alias-border-l3);}',
+  '.wb-pickName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+  '.wb-pickTag{flex:none;font-size:10px;line-height:14px;color:var(--dsw-alias-label-tertiary);}',
+  '.wb-pickItem[data-readonly="true"]{cursor:default;}',
+  '.wb-pickItem[data-readonly="true"]:hover{background:transparent;border-color:transparent;}',
+  '.wb-poolTable{display:flex;flex-direction:column;gap:4px;margin-top:4px;}',
+  '.wb-poolRow{display:flex;align-items:center;gap:4px;}',
+  '.wb-poolKind{flex:0 0 44px;font-size:11px;line-height:17px;color:var(--dsw-alias-label-secondary);}',
+  '.wb-poolCell{flex:1;border:0.5px solid var(--dsw-alias-border-l3);border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:17px;padding:3px 6px;cursor:pointer;font-family:inherit;text-align:center;}',
+  '.wb-poolCell:hover{border-color:var(--dsw-alias-state-business-primary);color:var(--dsw-alias-state-business-primary);}',
+  '.wb-poolCell[data-access="private"]{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 10%, transparent);}',
+  '.wb-poolCell[data-access="public"]{background:color-mix(in srgb, var(--dsw-alias-state-business-primary) 10%, transparent);}',
   '.wb-issue{border:0.5px solid var(--dsw-alias-border-l3);border-radius:10px;padding:8px 10px;margin-bottom:6px;}',
   '.wb-issue[data-level="error"]{border-color:color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, var(--dsw-alias-border-l3));}',
   '.wb-issue[data-level="warn"]{border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, var(--dsw-alias-border-l3));}',
@@ -13021,6 +13192,80 @@ function FlowColumn({ flows, l5Tree, selectedFlowId, activeNodeId, onPickFlow, o
 /* --------------------------------------------------------- 中：资源矩阵 - */
 
 /**
+ * 两级资源选择器（V7）：第一级选归属（私有 / 公共），第二级选具体资源名。
+ *
+ *   私有 = 标记了「专用」+ 没有做任何标记的资源
+ *   公共 = 标记了「通用」的资源
+ *
+ * pools: { private: [...], public: [...] }，每项 { id, label, scopeLabel? }
+ */
+function ScopePicker({ pools, boundIds, onPick, onClose, emptyText, readonly, access: accessProp, onAccessChange }) {
+  const [accessLocal, setAccessLocal] = React.useState(pools.private.length ? 'private' : 'public');
+  const access = accessProp || accessLocal;
+  const setAccess = (key) => {
+    setAccessLocal(key);
+    if (onAccessChange) onAccessChange(key);
+  };
+  const list = (pools[access] || []).filter((item) => !boundIds.includes(item.id));
+  return h(
+    'div',
+    { className: 'wb-picker' },
+    h(
+      'div',
+      { className: 'wb-scopeTabs' },
+      ['private', 'public'].map((key) =>
+        h(
+          'button',
+          {
+            key,
+            type: 'button',
+            className: 'wb-scopeTab',
+            'data-active': access === key ? 'true' : undefined,
+            onClick: () => setAccess(key),
+          },
+          `${key === 'private' ? '私有' : '公共'}（${(pools[key] || []).length}）`,
+        ),
+      ),
+    ),
+    h(
+      'div',
+      { className: 'wb-scopeHint' },
+      access === 'private'
+        ? '私有：标记了「专用」或没有做标记的资源，只服务本编排。'
+        : '公共：标记了「通用」的资源，可跨编排复用。',
+    ),
+    list.length
+      ? h(
+          'div',
+          { className: 'wb-pickList' },
+          list.map((item) =>
+            h(
+              readonly
+                ? 'div'
+                : 'button',
+              {
+                key: item.id,
+                ...(readonly
+                  ? { className: 'wb-pickItem', 'data-readonly': 'true' }
+                  : { type: 'button', className: 'wb-pickItem', onClick: () => onPick(item) }),
+              },
+              h('span', { className: 'wb-pickName' }, item.label),
+              item.scopeLabel && item.scopeLabel !== '未标记'
+                ? h('span', { className: 'wb-pickTag' }, item.scopeLabel)
+                : null,
+            ),
+          ),
+        )
+      : h('div', { className: 'wb-empty' }, emptyText || '这一类下暂无可选资源'),
+    h(
+      'div',
+      { className: 'wb-addRow' },
+      h('button', { type: 'button', className: 'wb-addBtn', onClick: onClose }, '收起'),
+    ),
+  );
+}
+
+/**
  * 节点块：一个任务节点 × 三层绑定（资源层 / 模板层 / 槽位层）+ 助理。
  */
 function NodeBlock({ row, slots, onBind, onUnbind, onAssignSlot, onUnassignSlot }) {
@@ -13028,10 +13273,9 @@ function NodeBlock({ row, slots, onBind, onUnbind, onAssignSlot, onUnassignSlot 
   const [picking, setPicking] = React.useState('');
 
   const pool = (kind) => {
-    if (kind === 'assistant') return workbench.listAssistants();
-    return overlay
-      .effectiveResources(kind)
-      .map((item) => ({ id: item.id, label: item.label, scope: registry.scopeOf(item) }));
+    if (kind === 'assistant') return workbench.assistantPool();
+    if (kind === 'model') return workbench.modelPool();
+    return workbench.resourcePool(kind);
   };
 
   const chip = (item, kind) =>
@@ -13079,32 +13323,23 @@ function NodeBlock({ row, slots, onBind, onUnbind, onAssignSlot, onUnassignSlot 
           },
           picking === kind ? '收起' : '+ 绑定',
         ),
-        picking === kind
-          ? pool(kind)
-              .filter((item) => !group.items.some((bound) => bound.id === item.id))
-              .slice(0, 14)
-              .map((item) =>
-                h(
-                  'button',
-                  {
-                    key: item.id,
-                    type: 'button',
-                    className: 'wb-addBtn',
-                    onClick: () => {
-                      onBind(node.id, kind, item.id);
-                      setPicking('');
-                    },
-                  },
-                  item.label,
-                ),
-              )
-          : null,
       ),
+      picking === kind
+        ? h(ScopePicker, {
+            pools: pool(kind),
+            boundIds: group.items.map((bound) => bound.id),
+            onPick: (item) => {
+              onBind(node.id, kind, item.id);
+              setPicking('');
+            },
+            onClose: () => setPicking(''),
+          })
+        : null,
     );
   };
 
   const assistantGroup = row.assistants || [];
-  const slotRow = row.slots || [];
+  const slotRow = (row.slots || []).filter((item) => item.assigned);
 
   return h(
     'div',
@@ -13127,30 +13362,57 @@ function NodeBlock({ row, slots, onBind, onUnbind, onAssignSlot, onUnassignSlot 
     h(
       'div',
       { style: { marginTop: '8px' } },
-      h('div', { className: 'wb-colHead' }, '模型槽位（用什么脑子做）'),
+      h('div', { className: 'wb-colHead' }, '模型（用什么脑子做）'),
+      slotRow.length
+        ? h(
+            'div',
+            { className: 'wb-chipList' },
+            slotRow.map((item) => {
+              const slot = slots.find((s) => s.id === item.id);
+              return h(
+                'span',
+                { key: item.id, className: 'wb-chip', 'data-layer': 'slot' },
+                h('span', { className: 'wb-slotName' }, `${item.id} ${slot ? slot.label : ''}`.trim()),
+                h('span', { className: 'wb-modelName' }, item.modelName || ''),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'wb-chipX',
+                    'aria-label': `撤销 ${item.id}`,
+                    onClick: () => onUnassignSlot(node.id, item.id),
+                  },
+                  '×',
+                ),
+              );
+            }),
+          )
+        : h('div', { className: 'wb-empty' }, '未分配模型'),
       h(
         'div',
-        { className: 'wb-slotRow' },
-        slots.map((slot) => {
-          const assigned = slotRow.find((item) => item.id === slot.id);
-          return h(
-            'span',
-            { key: slot.id, className: 'wb-chip', 'data-layer': 'slot' },
-            h('span', { className: 'wb-slotName' }, `${slot.id} ${slot.label}`),
-            h('span', { className: 'wb-modelName' }, assigned ? assigned.modelName : '未分配'),
-            h(
-              'button',
-              {
-                type: 'button',
-                className: 'wb-chipX',
-                'aria-label': assigned ? `撤销 ${slot.label}` : `分配 ${slot.label}`,
-                onClick: () => (assigned ? onUnassignSlot(node.id, slot.id) : onAssignSlot(node.id, slot.id)),
-              },
-              assigned ? '×' : '＋',
-            ),
-          );
-        }),
+        { className: 'wb-addRow' },
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'wb-addBtn',
+            onClick: () => setPicking(picking === 'model' ? '' : 'model'),
+          },
+          picking === 'model' ? '收起' : '+ 绑定模型',
+        ),
       ),
+      picking === 'model'
+        ? h(ScopePicker, {
+            pools: pool('model'),
+            boundIds: slotRow.map((item) => item.id),
+            onPick: (item) => {
+              onAssignSlot(node.id, item.id);
+              setPicking('');
+            },
+            onClose: () => setPicking(''),
+            emptyText: '这一类下暂无可选模型',
+          })
+        : null,
     ),
     h(
       'div',
@@ -13171,27 +13433,19 @@ function NodeBlock({ row, slots, onBind, onUnbind, onAssignSlot, onUnassignSlot 
           },
           picking === 'assistant' ? '收起' : '+ 绑定助理',
         ),
-        picking === 'assistant'
-          ? workbench
-              .listAssistants()
-              .filter((item) => !assistantGroup.some((bound) => bound.id === item.id))
-              .map((item) =>
-                h(
-                  'button',
-                  {
-                    key: item.id,
-                    type: 'button',
-                    className: 'wb-addBtn',
-                    onClick: () => {
-                      onBind(node.id, 'assistant', item.id);
-                      setPicking('');
-                    },
-                  },
-                  item.label,
-                ),
-              )
-          : null,
       ),
+      picking === 'assistant'
+        ? h(ScopePicker, {
+            pools: pool('assistant'),
+            boundIds: assistantGroup.map((item) => item.id),
+            onPick: (item) => {
+              onBind(node.id, 'assistant', item.id);
+              setPicking('');
+            },
+            onClose: () => setPicking(''),
+            emptyText: '这一类下暂无可选助理',
+          })
+        : null,
     ),
     node.outputs.length ? h('div', { className: 'wb-nodeCore' }, `产出：${node.outputs.join('、')}`) : null,
     node.gate ? h('div', { className: 'wb-nodeCore' }, `决策点：${node.gate.label}｜${node.gate.rule}`) : null,
@@ -13258,6 +13512,73 @@ function MatrixColumn({ plan, slots, onBind, onUnbind, onAssignSlot, onUnassignS
   );
 }
 
+/* ------------------------------------------------- 资源池（私有 / 公共） - */
+
+const POOL_KINDS = [
+  { kind: 'skill', label: '技能' },
+  { kind: 'knowledge', label: '知识' },
+  { kind: 'tool', label: '工具' },
+  { kind: 'template', label: '模板' },
+  { kind: 'model', label: '模型' },
+  { kind: 'assistant', label: '助理' },
+];
+
+/** 资源池总览：每一类按「私有 / 公共」两级陈列，点开可看具体资源名。 */
+function PoolPanel() {
+  const [open, setOpen] = React.useState(null);
+
+  const poolsOf = (kind) => {
+    if (kind === 'assistant') return workbench.assistantPool();
+    if (kind === 'model') return workbench.modelPool();
+    return workbench.resourcePool(kind);
+  };
+
+  return h(
+    'div',
+    null,
+    h('div', { className: 'wb-groupHead' }, h('span', { className: 'wb-groupTitle' }, '资源池（私有 / 公共）')),
+    h('div', { className: 'wb-colHint' }, '编排时先选归属，再从该归属下选具体资源名'),
+    h(
+      'div',
+      { className: 'wb-poolTable' },
+      POOL_KINDS.map((entry) => {
+        const pools = poolsOf(entry.kind);
+        return h(
+          'div',
+          { key: entry.kind, className: 'wb-poolRow' },
+          h('span', { className: 'wb-poolKind' }, entry.label),
+          ['private', 'public'].map((access) =>
+            h(
+              'button',
+              {
+                key: access,
+                type: 'button',
+                className: 'wb-poolCell',
+                'data-access': access,
+                onClick: () =>
+                  setOpen(open && open.kind === entry.kind && open.access === access ? null : { kind: entry.kind, access }),
+              },
+              `${access === 'private' ? '私有' : '公共'} ${(pools[access] || []).length}`,
+            ),
+          ),
+        );
+      }),
+    ),
+    open
+      ? h(ScopePicker, {
+          pools: poolsOf(open.kind),
+          boundIds: [],
+          onPick: () => {},
+          onClose: () => setOpen(null),
+          emptyText: '这一类下暂无可选资源',
+          readonly: true,
+          access: open.access,
+          onAccessChange: (access) => setOpen({ kind: open.kind, access }),
+        })
+      : null,
+  );
+}
+
 /* -------------------------------------------------------- 右：测试与发布 - */
 
 function SideColumn({ plan, onCompose, onTest, onRepair, onPublish, onDelete, published, pushToast }) {
@@ -13302,6 +13623,7 @@ function SideColumn({ plan, onCompose, onTest, onRepair, onPublish, onDelete, pu
       h(
         'div',
         { className: 'wb-inner' },
+        h(PoolPanel),
         h('div', { className: 'wb-headRow' }, h('span', { className: 'wb-colTitle' }, '编排流程')),
         h(
           'div',
