@@ -144,3 +144,20 @@ node test/panels.smoke.cjs                       # 五面板渲染冒烟
 - 编排、模拟测试与导出是**本地装配**：不调用真实模型、不触发外部服务，导出的是契约文件与可安装的插件包。
 - 助理库草案由骨架与关键词生成，是**起点**而非成品，需逐条审核打磨。
 - 资源库正文为 Markdown 原文，不做富文本渲染。
+
+## 安装
+
+DSH 插件市场 → Custom plugin indexes 添加：
+
+```
+https://cdn.jsdelivr.net/gh/Beckzhang123/shuju-mulu-yunying@master/plugin-market/index.json
+```
+
+> 安装对话框的「**安装源 / Registry**」必须保持「默认安装源」，**不要**把上面的索引地址粘进去——
+> 索引不是 npm 注册表，粘进去会让后续安装全部 404。详见 [INSTALL.md](INSTALL.md) 的「六、故障排查」。
+
+命令行安装（最快，不依赖上面任何设置）：
+
+```bash
+dsh plugin --profile <profile> add "https://cdn.jsdelivr.net/gh/Beckzhang123/shuju-mulu-yunying@master/plugin/dsh-data-workspace/dsh-data-workspace-1.0.0.tgz"
+```

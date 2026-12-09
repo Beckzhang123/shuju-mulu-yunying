@@ -167,18 +167,25 @@ GET https://raw.githubusercontent.com/Beckzhang123/shuju-mulu-yunying/master/plu
 [ERR_PNPM_FETCH_404] ... Not Found - 404
 ```
 
-**原因**：安装对话框里有一个 **Registry / 注册源** 选项，DSH 会**记住上次的选择**。
-如果曾把「市场索引地址」粘进这个 Registry 输入框，之后每次安装都会把索引地址当成 npm 注册表，
-去索引地址后面拼包名（于是变成 `index.json/@scope/pkg`），必然 404。
+**原因**：安装对话框里有一个「**安装源**」（Registry）折叠项，DSH 会**记住上次的选择**并自动套用。
+如果把「市场索引地址」粘进了「自定义地址」，之后每次安装都会把索引地址当成 npm 注册表，
+去它后面拼包名（变成 `index.json/@scope/pkg`），所以全部 404 / ECONNRESET。
 
 **修法（任选其一）**：
 
-1. **界面里改回来**（最快）：安装对话框 → 展开「注册源 / Registry」→ 选**默认**（npm 或 npmmirror）→ 再装。
-   注意：那里填的是**注册表地址**，不是市场索引地址；索引地址要填在「Custom plugin indexes」里。
-2. **清掉记忆值**：彻底退出 DSH 桌面版，删除/改写浏览器 localStorage 里
-   `dsh.plugin-manager.install-registry` 这一项（存于
-   `~/Library/Application Support/@deepseek-ai/dsh-desktop/Local Storage/leveldb/`），发版后重启即恢复默认。
-3. **绕开界面**：用 [三、从命令行安装](#三从命令行安装备选也是最稳的方式) 里的 tarball 方式，不经过 registry。
+1. **界面里改回来**（最快，一次修好并记住）：安装对话框 → 点「**安装源**」展开 →
+   选「**默认安装源**」（或「npm 官方源 / 中国大陆镜像源」）→ 再装。
+   如果刚失败过，失败面板上也有「**更换安装源**」按钮，点它改。
+   ⚠️ 「安装源」填的是 **npm 注册表地址**；GitHub 仓库索引地址属于「Custom plugin indexes」，
+   不要填到这里。
+2. **绕开界面**：用 [三、从命令行安装](#三从命令行安装备选也是最稳的方式) 的 tarball 方式。
+   命令行走 profile 的 registry 配置，不受对话框这个记忆值影响（实测 3.3 秒装完）。
+3. **清掉记忆值**：彻底退出 DSH 桌面版后，清掉 localStorage 键
+   `dsh.plugin-manager.install-registry`（位置：
+   `~/Library/Application Support/@deepseek-ai/dsh-desktop/Local Storage/leveldb/`），重启后恢复默认。
+
+> 附：git 源 / `.tgz` 直链本身「不经过安装源」，但安装时 pnpm 会用当前 registry 重新解析整个 profile，
+> 所以这个记忆值有毒时，**照样会失败**——这也是为什么必须先把它改回默认。
 
 ### 其它常见问题
 
