@@ -13,6 +13,16 @@ DSH 客户端插件：在侧边栏挂**一个入口**——「数据工作台V2.
 
 全部按《数据治理工作空间_功能规格说明书_V1.0》（`docs/spec.md`，179 KB，12 章 + 附录 A–D）实现。
 
+## 页面预览
+
+| 工作台（五步闭环） | 自动化任务 |
+|---|---|
+| ![工作台](docs/screenshots/workbench.png) | ![自动化任务](docs/screenshots/automations.png) |
+
+| 助理库（四维档案） | 流程库（五级树 + 节点详情） |
+|---|---|
+| ![助理库](docs/screenshots/assistants.png) | ![流程库](docs/screenshots/tasks.png) |
+
 ## 设计要点
 
 - **单入口**：左侧栏只注册一个面板，内部自带深色导航与 8 页路由；导航配色沿用宿主深色侧栏样式，
