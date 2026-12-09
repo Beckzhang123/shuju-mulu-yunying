@@ -66,6 +66,17 @@ export function registerRoutes(ctx, webServer) {
 
   disposers.push(webServer.register({
     kind: 'exact',
+    path: `${BASE}/mode`,
+    handler: async (req, res) => {
+      if (!sameOrigin(req)) return sendJson(res, 403, { ok: false, error: 'cross-origin' });
+      // 面板运行在浏览器侧，无法读 process.env；由宿主把「是否启用真实 agent」告诉面板。
+      const agent = process.env.DSH_DATA_WORKBENCH_AGENT !== 'off';
+      sendJson(res, 200, { ok: true, agent });
+    }
+  }));
+
+  disposers.push(webServer.register({
+    kind: 'exact',
     path: `${BASE}/state`,
     handler: async (req, res) => {
       if (!sameOrigin(req)) return sendJson(res, 403, { ok: false, error: 'cross-origin' });

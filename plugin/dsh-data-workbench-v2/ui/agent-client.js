@@ -25,6 +25,11 @@
     timer: null,
   };
 
+  // 演示/确定性测试模式：45 条 spec 用例要求 AI 面板保持页面内置脚本。
+  // 宿主在面板 srcdoc 的 <head> 里注入 window.__WB_AGENT_OFF=1 时关闭真实 agent 接管
+  // （注意这里不能出现字面量 script 结束标签，否则会把内联脚本提前截断）。
+  if (window.__WB_AGENT_OFF) return;
+
   var DOMAIN_KEYS = ['templateId', 'workflow', 'matched', 'published', 'publishedAuto', 'proposal',
     'batch', 'resources', 'assistants', 'activeAssistant', 'automations', 'aiTasks'];
 

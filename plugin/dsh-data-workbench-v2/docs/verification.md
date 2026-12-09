@@ -13,11 +13,13 @@ node test/e2e/run.mjs --rounds 3    # 三轮：1440 / 1280 / 1040 视口，后�
 E2E 做的事：
 
 1. 用隔离的 `e2e` profile 起一个真实 DSH Web 宿主（不碰你的 desktop profile 与登录态）；
-2. 把本插件链接进该 profile，打开宿主页面，点侧边栏「数据工作台V2.0」入口；
+2. 把本插件链接进该 profile，打开宿主页面，点侧边栏「数据工作台V2.1」入口；
 3. 在全屏 iframe 里逐条跑用例（真实点击/输入/拖拽视口）；
 4. 每条失败自动截图，报告写 `test/reports/`。
 
 **通过标准**：三轮 45/45 全绿，无控制台报错。
+
+> 45 条用例跑的是**确定性演示模式**：宿主以 `DSH_DATA_WORKBENCH_AGENT=off` 启动，面板通过 `/api/mode` 得知后注入 `window.__WB_AGENT_OFF`，页面 AI 面板走内置脚本，真人 agent 不参与这些断言。真实 agent 由 §1.1 的 `agent-matrix` 单独验收——两套互补，避免「模型回复措辞」让 45 条基线用例变成不稳定测试。
 报告：`test/reports/round-<时间戳>.json`；失败截图：`test/reports/fail-r<N>-<TC>.png`。
 
 单轮（开发中快速回归）：
@@ -95,4 +97,4 @@ node test/e2e/agent-live.mjs       # 单条链路：页面气泡 → agent 回�
 
 以 `test/reports/` 最新一轮报告为准；三轮全绿后本文档不再更新状态，只维护方法。
 
-- 2.1.0 交付记录：45 条 E2E 三轮全绿；`agent-matrix` 8/8（8 页助手均真实调用 `wb_*` 工具并改到数据）。
+- 2.1.0 交付记录：45 条 E2E 三轮全绿（135/135，报告 `test/reports/round-2026-12-09T14-2*.json`）；`agent-matrix` 8/8（8 页助手均真实调用 `wb_*` 工具并改到数据）。

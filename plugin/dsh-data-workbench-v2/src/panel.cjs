@@ -12,6 +12,12 @@
  */
 const React = require('react');
 const APP_HTML = require('./generated/app-html.cjs');
+
+/**
+ * 面板代码跑在浏览器里，读不到宿主 env；由宿主 /api/mode 告知是否启用真实 agent。
+ * 关闭时注入 window.__WB_AGENT_OFF，让页面的 45 条确定性用例走内置演示脚本。
+ */
+const APP_HTML_AGENT_OFF = APP_HTML.replace('<head>', '<head><script>window.__WB_AGENT_OFF=1</script>');
 const { WorkbenchV2Icon } = require('./icon.cjs');
 
 const h = React.createElement;
@@ -37,6 +43,18 @@ const FRAME_BASE = {
 function WorkbenchV2Panel() {
   const hostRef = React.useRef(null);
   const [height, setHeight] = React.useState(0);
+  const [frameHtml, setFrameHtml] = React.useState(null);
+
+  React.useEffect(() => {
+    let alive = true;
+    fetch('/plugins/data-workbench/api/mode', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((mode) => {
+        if (alive) setFrameHtml(mode && mode.agent === false ? APP_HTML_AGENT_OFF : APP_HTML);
+      })
+      .catch(() => { if (alive) setFrameHtml(APP_HTML); });
+    return () => { alive = false; };
+  }, []);
 
   React.useLayoutEffect(() => {
     const el = hostRef.current;
@@ -70,12 +88,12 @@ function WorkbenchV2Panel() {
   return h(
     'div',
     { ref: hostRef, className: 'dsh-data-workbench-v2', style: HOST_STYLE },
-    height > 0
+    height > 0 && frameHtml
       ? h('iframe', {
           key: 'app',
           className: 'dsh-data-workbench-v2-frame',
-          title: '数据工作台V2.0',
-          srcDoc: APP_HTML,
+          title: '数据工作台V2.1',
+          srcDoc: frameHtml,
           style: Object.assign({}, FRAME_BASE, { height: height + 'px' }),
           allow: 'clipboard-write',
         })
