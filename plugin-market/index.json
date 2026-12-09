@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Data Catalog Operations",
+    "zh": "数据目录运营"
+  },
+  "description": {
+    "en": "Plugins for the business data catalog operating chain: resource library, task library, assistant library, workbench and automations.",
+    "zh": "业务数据目录运营链插件：资源库、任务库、助理库、工作台与自动化任务。"
+  },
+  "metadata": {
+    "categories": {
+      "productivity": { "title": { "en": "Productivity", "zh": "效率工具" } }
+    },
+    "labels": {
+      "data-catalog": { "title": { "en": "Data Catalog", "zh": "数据目录" } },
+      "workflow": { "title": { "en": "Workflow", "zh": "工作流" } }
+    },
+    "sortKeys": {
+      "updated": { "title": { "en": "Recently updated", "zh": "最近更新" }, "order": "desc" }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-data-workspace",
+      "title": {
+        "en": "Data workspace",
+        "zh": "数据工作台"
+      },
+      "description": {
+        "en": "Five sidebar panels rebuilt on the host Automations list-detail layout: a resource library for skills, knowledge, model slots, tools, templates and assistants; a task library that decomposes work into L4 → L5 → nodes for step-by-step review; an assistant library with four-dimension profiles; a workbench that composes flows, resources and assistants into tested automations; and an automations panel that aggregates host schedules with published workbench artifacts.",
+        "zh": "五个侧边栏面板，仿照宿主「自动化任务」的列表-详情版式重做：资源库统一管理技能、知识、模型槽位、工具、模板、助理六类资源；任务库把复杂任务拆成 L4→L5→节点并逐节点审核入库；助理库用四维档案管理助理并逐条审核发布；工作台把任务流、资源与助理编排成自动化任务，走自动编排→模拟测试→补足细节→人工确认→发布的闭环；自动化任务面板汇总宿主定时任务与工作台已发布成品。"
+      },
+      "icon": "https://raw.githubusercontent.com/Beckzhang123/shuju-mulu-yunying/master/plugin/dsh-data-workspace/icon.svg",
+      "author": "Beckzhang123",
+      "homepage": "https://github.com/Beckzhang123/shuju-mulu-yunying/tree/master/plugin/dsh-data-workspace",
+      "repository": {
+        "url": "https://github.com/Beckzhang123/shuju-mulu-yunying",
+        "directory": "plugin/dsh-data-workspace"
+      },
+      "metadata": {
+        "category": "productivity",
+        "keywords": [
+          "data-catalog",
+          "workflow",
+          "workbench",
+          "automation",
+          "knowledge-base",
+          "data-governance"
+        ],
+        "labels": ["data-catalog", "workflow"],
+        "sortKeys": { "updated": 20261209 }
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1765270000,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Beckzhang123/shuju-mulu-yunying.git",
+            "commit": "fb746e2ddc75ba7802339251226af92976988550",
+            "path": "plugin/dsh-data-workspace"
+          },
+          "engines": { "dsh": ">=0.1.0" }
+        }
+      ]
+    }
+  ]
+}
