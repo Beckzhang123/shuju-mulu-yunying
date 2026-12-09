@@ -34,9 +34,9 @@
 ```
 宿主进程（DSH）
 ├─ index.js → host/                     领域仓库 + 本地 API + agent 工具
-│   ├─ store.js                         node:sqlite 持久化、版本号、SSE 广播
+│   ├─ store.js                         JSON 持久化、版本号、SSE 广播
 │   ├─ routes.js                        GET /state · POST /reset · GET /sse
-│   ├─ tools.js / ops.js                20 个 wb_* 工具（真改数据）
+│   ├─ tools.js / ops.js                16 个 wb_* 工具（真改数据）
 │   ├─ src/bridge.cjs                   每页 createSession('wb-<page>')，转发 assistant 流
 │   ├─ src/index.cjs                    注册 sidebar.panellist + main
 │   └─ src/panel.cjs                    WorkbenchV2Panel：iframe 铺满主面板
@@ -58,6 +58,19 @@
   推给 iframe；用户的指令走 `session.prompt([{type:'text',text}], 'queue')`。
 - **iframe 与宿主半的通道**：主面板把一次性 token 注入 iframe，页面用 `http()`（fetch `/state`、`POST /reset`）
   与 `EventSource('/sse')` 读写领域仓库；token 只对本次面板实例有效。
+
+### 3.1 `wb_*` 工具（16 个，全部真改领域仓库）
+
+| 域 | 工具 | 作用 |
+|---|---|---|
+| 流程 | `wb_status` / `wb_list_nodes` / `wb_get_node` | 流程概况、19 节点列表、单节点详情 |
+| 流程 | `wb_update_node` / `wb_add_node` / `wb_delete_node` | 改节点名/人工门/输出物、增删节点 |
+| 流程 | `wb_attach_resources` / `wb_auto_match` / `wb_publish_flow` | 给节点挂资源、自动匹配、发布上线 |
+| 自动化 | `wb_list_automations` / `wb_automation_action` | 列实例、启停/立即运行 |
+| 助理 | `wb_assistant_resources` | 读/改助理挂接的技能与知识 |
+| 资源库 | `wb_list_resources` / `wb_resource_op` | 四库条目的查、增、改、删（编号规则与去重一致） |
+| 任务库 | `wb_create_ai_task` | 生成并回填 AI 任务文档 |
+| 通用 | `wb_open_ui` | 让页面跳到指定路由/抽屉，便于用户核对结果 |
 
 ## 4. 数据与状态
 
@@ -107,7 +120,7 @@ src/**/*.cjs ──(require 重写→__req)──> client.js   ← 宿主 __Modu
 
 ## 9. 版本
 
-- 2.1.0：8 页 AI 助手升级为**真实 DSH agent 会话**（8 个专属 preset + 20 个 `wb_*` 工具）；
-  新增宿主半领域仓库（`node:sqlite` 持久化 + SSE 同步）；新增 agent 矩阵与 live E2E。
+- 2.1.0：8 页 AI 助手升级为**真实 DSH agent 会话**（8 个专属 preset + 16 个 `wb_*` 工具）；
+  新增宿主半领域仓库（JSON 持久化 + SSE 增量同步）；新增 agent 矩阵与 live E2E。
 - 2.0.0：单入口 V2 版（工作台五步闭环、自动化任务、助理库、流程库、四资源库、AI 面板）。
 - 与 1.x（`dsh-data-workspace`，多入口侧栏版）并存会多出入口，建议停用旧版。

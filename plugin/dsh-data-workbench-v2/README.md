@@ -14,7 +14,7 @@ DSH 客户端插件：在侧边栏挂**一个入口**——「数据工作台V2.
 全部按《数据治理工作空间_功能规格说明书_V1.0》（`docs/spec.md`，179 KB，12 章 + 附录 A–D）实现。
 
 **每页右侧的 AI 助手不是预设文案机器人**：8 个页面各接一个**真实 DSH agent 会话**（独立 preset、独立上下文），
-助手能调用 20 个 `wb_*` 工具真正读写领域数据——改节点名与人工门、启停自动化、给助理挂技能、增删资源库条目，
+助手能调用 16 个 `wb_*` 工具真正读写领域数据——改节点名与人工门、启停自动化、给助理挂技能、增删资源库条目，
 页面上立刻能看到变化。
 
 ## 页面预览
@@ -64,7 +64,7 @@ build.mjs                 # 两步构建：单文件应用打进字符串模块 
 index.js                  # 宿主半：装载 host/（领域仓库 + HTTP 路由 + wb_* 工具）并导出 client bundle
 host/store.js             # 进程内领域仓库：node:sqlite 持久化 + SSE 广播 + 版本号
 host/routes.js            # 本地 HTTP API：GET /state、POST /reset、GET /sse
-host/tools.js             # 20 个 wb_* agent 工具（改节点/自动化/助理/资源库）
+host/tools.js             # 16 个 wb_* agent 工具（改节点/自动化/助理/资源库）
 host/ops.js               # 工具的业务实现
 src/bridge.cjs            # 页面 ↔ DSH 会话桥：每页 createSession + 流式回复转 agent-delta
 ui/agent-client.js        # 页面侧桥：token 注入、iframe 内 fetch/SSE、发送与停止
